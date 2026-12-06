@@ -12,8 +12,10 @@
 A Lead and a workflow run hold one level of initiative from 1 to 5
 (`AutoLevel`, `packages/core/src/auto/level.ts`). The level is initiative inside
 the goal: no level releases or deploys, and every level reaches at most a pull
-request. Whether that pull request merges is the workspace's merging choice
-([publish.md](publish.md#merging)), never the level. The default is 3 (`DEFAULT_AUTO_LEVEL`).
+request. From which level the Lead opens it without asking is the workspace's
+open choice (`reach.pullRequest`, [below](#permission-rows)). Whether it merges
+is the workspace's merging choice ([publish.md](publish.md#merging)), never the
+level. The default is 3 (`DEFAULT_AUTO_LEVEL`).
 
 | Level | Name                    | Rows it opens                                                                       |
 | ----- | ----------------------- | ----------------------------------------------------------------------------------- |
@@ -93,7 +95,8 @@ stored setting gains a grant.
 menu lists the five levels; hovering one swaps the help text with a soft fade
 and leaving returns to the picked one. The menu's reach line follows the
 workspace's merging choice (`LEVEL_REACH`, `shared/hooks/useMergeReachLine/`) on
-the Lead and on Start.
+the Lead and on Start. A second line says whether the hovered level opens a
+pull request by itself (`pullRequestLineOf`, `shared/hooks/usePullRequestFromSetting/`).
 
 - `LevelSetting` sits in the composer toolbar of the Lead; ⌘⇧P
   (`session.permissions`) opens it. A plain agent keeps its tool mode picker on
@@ -109,7 +112,8 @@ the Lead and on Start.
 ## Permission rows
 
 A level presets ten rows (`packages/core/src/auto/permissions.ts`, values in
-`LEAD_PERMISSION_VALUES`). Only the pull request row is stored.
+`LEAD_PERMISSION_VALUES`). The level presets nine of them; the pull request row
+is not a preset (below). Only that row can be stored.
 
 | Row                           | Values                                 |
 | ----------------------------- | -------------------------------------- |
@@ -130,10 +134,17 @@ branch). Any other force push asks with a backup. The spend limit is the tree's
 `cap_usd`. The locked rows are not stored: agents never push and the Lead never writes.
 Merging is the workspace's own row, never a level row.
 
-`leadPermissionsOf` takes the level and the pull request row, which is reach,
-not level: the Lead's own row (`auto_trees.permissions`), then the workspace row
-(`auto.permissions`), then allow. `readLeadPermissions.ts` reads a tree, session
-or workspace target.
+The pull request row is decided by one function, `pullRequestRowOf`
+(`packages/core/src/auto/pullRequestReach.ts`), through `leadPermissionsOf`:
+the Lead's own row (`auto_trees.permissions`), then the workspace row
+(`auto.permissions`), then allow when the goal or the run guidance asks for a
+pull request in words (`readIsPullRequestAsked`, the same words as
+`canReachPullRequest`), then allow when the run's level is at or above the
+workspace threshold (`reach.pullRequest`, a JSON level 1 to 5 or `"never"`,
+default 3, `readPullRequestFrom`), otherwise ask. A failed read of the setting
+asks. The publish path (`scribePublicationOf`, `openOrHoldPullRequest`), the
+asks and the level menu all read this one function; no second computation.
+`readLeadPermissions.ts` reads a tree, session or workspace target.
 
 ## Admission rows
 
@@ -245,11 +256,14 @@ The scenes are `work-lead-push` and `work-lead-dependency`.
 
 ## Tests
 
-- `permissions.test.ts`: each level, the presets only open upward.
+- `permissions.test.ts`, `pullRequestReach.test.ts`: each level, the presets only
+  open upward, the threshold per level.
 - `leadPermissions.sqlite.test.ts`: the rows of each level, pull request reach.
 - `levelUpgrade.sqlite.test.ts`, `m254-initiative-levels.test.ts`: the upgrade
   grants nothing new.
 - `LevelSetting/index.test.tsx`: ⌘⇧P, the upgrade note, a failed write.
+- `PullRequestFromRow/index.test.tsx`, `pullRequestFrom.sqlite.test.ts`: the open
+  choice saves at once, a failed save and Retry, ask or open per level and goal.
 - `MergeReachSection/index.test.tsx`, `mergeReach.sqlite.test.ts`: the merging choice
   saves at once, a failed save and Retry, the host auto merge per choice.
 - `publishGates.sqlite.test.ts`: force push on the run's own branch per level.

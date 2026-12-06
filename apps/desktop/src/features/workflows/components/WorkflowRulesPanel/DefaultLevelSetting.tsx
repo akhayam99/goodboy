@@ -1,4 +1,5 @@
 import type { WorkspaceId } from '@goodboy/types';
+import { usePullRequestFromSetting } from '../../../../shared/hooks/usePullRequestFromSetting';
 import { SettingRow } from '../../../settings/settingRow';
 import { LevelChip } from '../../../auto/level/LevelChip';
 import { LEVEL_COPY } from '../../../auto/level/levelCopy';
@@ -12,6 +13,7 @@ type Props = {
 
 export const DefaultLevelSetting = ({ workspaceId }: Props) => {
   const { stops, isBusy, pick } = useStopsLevel({ workspaceId });
+  const pullRequestFrom = usePullRequestFromSetting({ workspaceId });
   const value = stops.kind === 'same' ? stops.level : stops.lead;
   const help =
     stops.kind === 'split'
@@ -22,6 +24,7 @@ export const DefaultLevelSetting = ({ workspaceId }: Props) => {
       <LevelChip
         value={value}
         reach={null}
+        pullRequestFrom={pullRequestFrom}
         isDisabled={isBusy}
         hasShortcut={false}
         notice={<LevelUpgradeNotice workspaceId={workspaceId} />}

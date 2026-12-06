@@ -138,6 +138,16 @@ export type { OutcomeLine } from './outcome';
 
 export { AUTO_SYSTEM_PROMPT, buildAutoSystemPrompt } from './prompt';
 export {
+  DEFAULT_PULL_REQUEST_FROM,
+  FAIL_CLOSED_PULL_REQUEST_FROM,
+  PULL_REQUEST_FROM_VALUES,
+  parsePullRequestFrom,
+  pullRequestLineOf,
+  pullRequestRowOf,
+  type PullRequestFrom,
+  type PullRequestRow,
+} from './pullRequestReach';
+export {
   DEFAULT_MERGE_REACH,
   FAIL_CLOSED_MERGE_REACH,
   MERGE_REACH_METHODS,

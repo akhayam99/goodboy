@@ -15,7 +15,10 @@ describe('Lead permissions in the database', () => {
     const { db } = await makeAutoWorld();
     await writeAutoLevel({ db, target: { sessionId: AUTO_SEED_SESSION }, level });
     const permissions = await readLeadPermissions({ db, target: tree });
-    expect(permissions.rows).toEqual(LEAD_PERMISSION_PRESETS[level]);
+    expect(permissions.rows).toEqual({
+      ...LEAD_PERMISSION_PRESETS[level],
+      pullRequest: level >= 3 ? 'allow' : 'ask',
+    });
     expect(permissions.level).toBe(level);
     expect(permissions.spendLimitUsd).toBe(5);
     expect(permissions.locked).toContain('mergeIsYou');
