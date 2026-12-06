@@ -56,7 +56,7 @@ Merge several pull requests, across sessions and repositories, with one gesture.
 - **Stop after this one** lets the pull request in flight finish and stops there.
 - The train stops at the first pull request it can't merge and says why. A conflict goes to the Lead, which resolves the rebase. The train never resolves it alone.
 
-Nothing merges without your gesture: the train starts from the button and stops when you say so.
+Nothing merges until you start the train, and it stops when you say so.
 
 **Merge when green**, in the branch page menu while checks run, hands the merge to GitHub: it merges the reviewed head once every check passes. **Cancel auto-merge** takes it back.
 
@@ -118,7 +118,7 @@ The signal is the first of these that applies:
 
 While an agent works, a line says what it does, such as "Running pnpm test in payments-api". The hover card, the Now chip and Sessions say the same line. When the signal already names the action that waits on you, such as "1 question for you", the signal itself is the button.
 
-Rest the pointer on a card, or focus its title with the keyboard, to open the hover card with age, linked issues, agent count, cost, the pin and draft review comments. Esc, a click elsewhere or another page closes it. The card's right-click menu holds the rest of the session's verbs, among them **Mark as unread** and **Mark as read**.
+Hover a card, or focus its title with the keyboard, to open the hover card with age, linked issues, agent count, cost, the pin and draft review comments. Esc, a click elsewhere or another page closes it. The card's right-click menu holds the rest of the session's verbs, among them **Mark as unread** and **Mark as read**.
 
 **Mark as read** covers only what you have looked at. A reply that lands after the log you saw stays unread. A save that fails keeps the row unread and says so. A second window, or an answer from your phone, shows the same unread rows, questions and Slack drafts without a reload.
 

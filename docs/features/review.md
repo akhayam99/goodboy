@@ -229,7 +229,7 @@ Notes take one fix at a time. While a fix waits for review on the branch, a note
 
 ### Pull request on the Branch page
 
-Click a branch under **Projects** in a session, and the Branch page opens on **Conversation**, or on the branch page when the branch has no pull request yet. The Session pages stay on the session, so any other branch is one click away.
+Click a branch under **Projects** in a session, and the Branch page opens on **Conversation**. A branch with no pull request yet opens on its own branch page. The Session pages stay on the session, so any other branch is one click away.
 
 #### Tabs
 
@@ -351,7 +351,7 @@ When only the saving of the link failed, Goodboy still returns the number with a
 
 ### PR description follows the push
 
-Goodboy updates a description it wrote after a history push, so it keeps matching the branch. It leaves a description you edited yourself alone.
+After a history push, Goodboy updates a description it wrote, so it keeps matching the branch. It leaves a description you edited yourself alone.
 
 ### Read the code
 

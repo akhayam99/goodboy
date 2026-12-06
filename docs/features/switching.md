@@ -40,10 +40,10 @@ A click opens a list. Each running row jumps to its session and says what its ag
 
 #### Sessions that need you
 
-- An amber number on **Board** in the places rail counts them. It turns red when one of them is broken and shows 9+ above nine. The top bar doesn't repeat the number.
+- An amber number on **Board** in the places rail counts them. It turns red when one of them is broken, and it shows 9+ above nine. The top bar doesn't repeat the number.
 - **⌥⌘↓** goes to the next one. Click the number for the board, where what needs you leads **Running**.
 - The count ignores the project filter, so a session in another project is still counted.
-- A run that stopped, paused at its limit or waits for you to continue counts like a question does. So does a Lead waiting for your OK and a Slack reply waiting for approval.
+- A run that stopped, paused at its limit or waits for you to continue counts like a question does. So do a Lead waiting for your OK and a Slack reply waiting for approval.
 - A reply to read or an approval to merge shows only a quiet gray dot, not a number.
 
 <picture>

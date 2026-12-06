@@ -21,7 +21,7 @@ Manage the worktrees of a project from its block on the session overview. **3 wo
 
 - Each row shows the branch, the session, the size, the last change and the state, which is **Clean**, **2 ahead** or **Unsaved changes**.
 - Click a row to open its session. **Open in Terminal** and **Remove** sit at its end, and **Remove** asks in the row first. The branch stays.
-- **Remove 2 safe · 1.2 GB** at the foot removes only the folders Goodboy can remove safely. It names each one with its size first and offers **Undo**.
+- **Remove 2 safe · 1.2 GB** at the foot removes only the folders Goodboy can remove safely. It names each one with its size before it removes them, and offers **Undo**.
 - **Clean up in Storage** opens this page. **New branch** sits on the block head, next to the worktrees.
 
 ⌘K finds the sheet as **Worktrees in ledger-core**.
@@ -32,7 +32,7 @@ Free disk space from the checkout folders of archived, deleted or gone sessions.
 
 - **Remove** for one folder sits in its **⋯**, and **Remove 3 safe folders in Harborline** clears them together.
 - Goodboy skips folders with changes, running agents or a process inside, and says why.
-- Goodboy only proposes. It never removes anything by itself, nothing goes until you click, and a notice after a removal names what it freed.
+- Goodboy only proposes and never removes anything by itself. Nothing goes until you click, and a notice after a removal names what it freed.
 - **Suggest cleanup after**, the last row of **Worktrees**, sets how long a clean folder sits idle before it counts as safe to remove.
 - A clean folder with a terminal open in it reads **A terminal is open here** and leaves the safe list. **Close terminals** names each terminal and asks first.
 

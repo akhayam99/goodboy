@@ -20,7 +20,7 @@ You can keep writing while an answer runs. **Enter** adds your message to a tray
 
 - Archiving a chat, from the list or the chat header, shows one toast with **Undo**, and ⌘Z does the same. The chat below takes its place.
 - Chats you stop using move to **Idle**, so you can archive them.
-- **Archived** at the foot of the list shows in the studio bar as **Chat › Archived**, and **Chat** goes back to the list.
+- When you open **Archived** at the foot of the list, the studio bar reads **Chat › Archived**, and **Chat** goes back to the list.
 - A rename stays open with its error and **Retry** until it saves.
 
 <picture>
@@ -34,7 +34,7 @@ You can keep writing while an answer runs. **Enter** adds your message to a tray
 
 Ask what is happening in a session without leaving it. **Ask** in the right rail, or **⌘L**, opens a pane beside the page. It stays open while you move between Overview, Runs, Artifacts and Context. On a narrow window it lies over the right of the page until you close it.
 
-A suggested question asks at once. Answers link to the agents and files they mention. The last answer stays open, earlier ones fold to one line, and **Earlier** brings back a past question.
+A suggested question goes out as soon as you click it. Answers link to the agents and files they mention. The last answer stays open, earlier ones fold to one line, and **Earlier** brings back a past question.
 
 The pane is read only, so it never acts for you. Ask and Chat answer the same way. **Stop** keeps what was written and marks the answer stopped, and a failure keeps the text so far with its reason.
 
@@ -121,13 +121,13 @@ Follow one agent's work as one conversation you can write in. Each finished turn
 - A message you send sits near the top of the view, and the reply grows below it. The view doesn't follow the reply. **Scroll to latest** shows when the reply passes the bottom and takes you to the last line.
 - A finished answer of plain text shows its first 12 lines with **Show more**. An answer that holds a code block or a table always shows whole. Earlier notes stay folded.
 - **Copy** appears at the end of a message when you point at it or tab to it, and the right click menu of a message always has it.
-- A message you type shows once, as you wrote it. Text Goodboy writes for an agent, such as a Lead delivery or a delegated brief, never shows as yours and never shows at all.
+- A message you type shows once, as you wrote it. Text Goodboy writes for an agent, such as a Lead delivery or a delegated brief, stays out of the view, so it never shows as yours.
 
 #### Footer and Steps
 
 Each turn ends with a quiet footer with its time. The footer shows the provider mark and the model once, and again when they change and on a stopped or failed turn. Its tokens and cost are one click away.
 
-**Steps** on the right holds only the tool rows of every turn, meaning each tool call and file with its input and output, and no message and no action.
+**Steps** on the right lists each tool call and file of every turn with its input and output, and nothing else.
 
 #### The head
 
@@ -187,7 +187,7 @@ A Lead run and every agent under it share one page, with one session head and no
 
 #### Using the page
 
-- In the chat and in an agent's conversation, each agent it started is a line with a glyph tinted by state, the task, the state word and **Open**. The role is the glyph's tooltip.
+- In the chat and in an agent's conversation, each agent the Lead started is a line with a glyph tinted by state, the task, the state word and **Open**. The role is the glyph's tooltip.
 - A page has one **Stop**. On a running agent it sits in the box you type in. **Esc** goes up one crumb.
 - The run has the same name in its crumb and on the run page. A deep agent keeps the first crumb and the last two, and the crumbs between them fold into one **…** that lists them.
 
@@ -247,7 +247,7 @@ Stop an agent without losing its work.
 - **Stop** waits until the process has exited, and the button and the line read **Stopping** and stay busy. When the exit takes more than 5 seconds, they read **Still stopping** with **Force stop**, which asks again.
 - If Goodboy can't stop the agent, the agent stays running with the error shown.
 
-Each word halts one thing: **Stop** halts an agent, **Stop run** halts a run, and **Pause run** halts a run from the run page only. **Stop run** acts at once, and its toast offers **Continue**. **Continue** picks up an agent, a step or a run, and **Continue all** picks up several.
+**Stop** halts an agent and **Stop run** halts a run. **Pause run** sits on the run page only. **Stop run** acts at once, and its toast offers **Continue**. **Continue** picks up an agent, a step or a run, and **Continue all** picks up several.
 
 #### Stop all
 
@@ -303,7 +303,7 @@ Goodboy tells you when an agent steps outside its role, like a planner editing f
 
 ### Subagents from plan parts
 
-Run a plan part by part. An implementer given a plan splits into one sub-agent per part, shown as 3.1 and 3.2. A plan can give each part done-when checks and the files it expects to touch.
+Run a plan part by part. An implementer given a plan splits into one subagent per part, shown as 3.1 and 3.2. A plan can give each part done-when checks and the files it expects to touch.
 
 ### Lead
 
@@ -327,7 +327,7 @@ When the provider a role would use is at its usage limit, the work moves to anot
 
 When no provider can take a role, the Lead hears each provider and why. It reads "Claude: usage limit until 16:10. Cursor: runs only reading roles for Auto." and points to **Settings › This workspace › Models**.
 
-Goodboy refuses a new Implementer child once when its task fits a narrower role, and names that role. The Lead can resend it with a reason.
+When a new Implementer child's task fits a narrower role, Goodboy refuses it once and names that role. The Lead can resend it with a reason.
 
 A Reviewer starts only for a change past 200 lines, a change to a protected file or a force push. A smaller change is finished without a review, and the Lead says what it checked.
 
@@ -421,7 +421,7 @@ When the Lead needs a choice, it shows one **Next step** card, never a yes or no
 
 #### When the Lead stops
 
-A Lead goes on while your settings allow it. Four things stop it:
+A Lead goes on while your settings allow it, and stops when one of these happens:
 
 - Its limit: "The run reached its limit." with **Raise limit**.
 - Three replies that leave the work where it was: "The Lead replied 3 times with no next step." with **Retry**.

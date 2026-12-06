@@ -22,7 +22,7 @@ The goal sits above the page when it says more than the title. The Overview then
 
 - **The facts** are one quiet line with the ticket the session came from, the spend, which opens its limit, and the agent time. The ticket opens the task, and its **⋯** holds **Open in Linear**, or the tracker the task lives in. With more linked work, **+2** opens the Linked list in Context. **Summary, 5m ago** opens the written summary in Context.
 - **Notices** appear when a branch needs a decision, for example a branch that moved, a branch off its pull request's commits, a project not yet published or a stopped rebase. A closed worktree shows a notice with **Reopen**. A branch you deleted here leaves the session instead, and Goodboy never suggests a rebase or a push for a folder that is gone.
-- **Needs you** is a yellow dot and one row per item, like Projects. A row says what happened, with one quiet line for who, where and when, and its verbs. The first verb is filled. An open question sits there too, as a tile you answer in place. It also opens in place wherever it shows, which means the dock, the chat, the run page and a document, and **Answer** on a run stays on the run. A Lead that waits on a permission gets one row, with **Allow and continue**. The row goes once you answer, and **Show full request** reads the whole call before you allow it. The project row of that Lead stays quiet about it.
+- **Needs you** is a yellow dot and one row per item, like Projects. A row says what happened, adds one quiet line with who, where and when, and ends with its verbs. The first verb is filled. An open question sits there too, as a tile you answer in place. It also opens in place in the dock, the chat, the run page and a document, and **Answer** on a run stays on the run. A Lead that waits on a permission gets one row, with **Allow and continue**. The row goes once you answer, and **Show full request** reads the whole call before you allow it. The project row of that Lead stays quiet about it.
 - **Now** lists each agent once, with a live turn that shows who, the project, what it's doing right now and for how long. It shows three rows and **N more**, and a click on a row opens that agent.
 - **Next** holds up to three moves.
 - **Projects** has one block per project, with its branches inside.
@@ -156,7 +156,7 @@ Next never merges. You merge on the pull request page when you choose. After the
 
 #### Checks and scripts
 
-- **Analyze** starts the Debugger on a failing check. Its next moves, which are to open the analysis, **Start fix** and **Push**, then sit on that run.
+- **Analyze** starts the Debugger on a failing check. Its next moves then sit on that run: open the analysis, **Start fix** and **Push**.
 - **Run the failing test** names the test a failed GitHub Actions check points at and writes the command in the terminal of that worktree. It waits for your Enter.
 - **Rerun integration-tests** shows when the job log says the check timed out, and it reruns only the failed jobs. A check outside GitHub Actions shows **Open on** and the host instead of a log.
 - After a turn that changed a migration, a lockfile or a schema, the script that follows is offered with the file as its reason.

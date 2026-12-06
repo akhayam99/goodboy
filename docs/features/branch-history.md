@@ -12,7 +12,7 @@ Clean up a branch by hand in the **Commits** section. Each edit updates the loca
 
 Each commit takes one line, grouped by Today, Yesterday or date. Goodboy hides your author label when it matches the repository's configured git name.
 
-Rest the pointer on the mark of a planned row (squash into, fixup into, reworded) and a fact card opens. The card shows the commits it takes in or the new message. A step that may conflict in two or more files lists them.
+Hover the mark of a planned row (squash into, fixup into, reworded) to open a fact card. The card shows the commits it takes in or the new message. A step that may conflict in two or more files lists them.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/history-rewrite-dark.webp">
@@ -25,7 +25,7 @@ Rest the pointer on the mark of a planned row (squash into, fixup into, reworded
 
 **Undo** and **Redo**, also **⌘Z** and **⌘⇧Z**, restore edits while the Commits page stays open. Each edit checks a temporary copy and saves a backup before the branch moves.
 
-You can't edit while an agent writes in the worktree, and uncommitted files that overlap ask for your consent to stash them.
+You can't edit while an agent writes in the worktree, and when your uncommitted files overlap, Goodboy asks before it stashes them.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/history-trial-dark.webp">

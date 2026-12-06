@@ -185,8 +185,8 @@ read.
 - **Commits are grouped by concern.** One commit, one reason to change.
 - **A PR body answers What, Why and Test plan in full sentences.** It
   describes a fix by what now works. The repository is public, so the PR body
-  follows the same never list as the changelog: no mechanism of how bad a bug
-  was, no real site, no personal data. Semicolons and middots are not
+  follows the same never list as the changelog: no mechanism, not how bad a
+  bug was, no real site, no personal data. Semicolons and middots are not
   sentence glue: "Every row starts ticked. Untick what you want to keep, then
   press Clean.", not "Rows start ticked; untick, then Clean".
 

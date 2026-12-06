@@ -264,7 +264,7 @@ Or pick a package from the [latest release](https://github.com/akhayam99/goodboy
 - **macOS**: the `.dmg`, then drop Goodboy in Applications
 - **Linux**: `AppImage`, `.deb` or `.rpm`
 
-Sign in to each coding agent from the app, or paste its key. Keys stay in your system credential store.
+Sign in to each coding agent from the app, or paste its key.
 
 <br>
 

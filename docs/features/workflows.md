@@ -61,7 +61,7 @@ The run count link opens the runs of that workflow beside the list, newest first
 
 **Import workflows…** and **Restore built-in workflows…** sit in the page menu.
 
-A run moves its session to the top of **Running** on the board and under **Needs you** in Sessions. It does that when the run stops on a failure, pauses at its limit, or finishes a step and waits to continue. Both use the same words as the run's row.
+A run moves its session to the top of **Running** on the board and under **Needs you** in Sessions. It does that when the run stops on a failure, pauses at its limit, or finishes a step and waits to continue. Both places use the same words as the run's row.
 
 ### Create and edit a workflow
 

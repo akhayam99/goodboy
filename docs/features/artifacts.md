@@ -19,7 +19,7 @@ Rows sit under plain labels, and the groups that need you come first:
 
 #### Rows
 
-A row has the same shape as a Runs or Questions row: a state dot, the kind, the title, the state word, the age and the action. A plan with parts opens them from the arrow before its title. Resting on the state word opens a fact card.
+A row has the same shape as a Runs or Questions row: a state dot, the kind, the title, the state word, the age and the action. A plan with parts opens them from the arrow before its title. Hovering the state word opens a fact card.
 
 Each row has one action, such as **Run plan**, **Approve** or **Answer**. **Delete** moves an artifact to **Recently deleted**, where **Restore** brings it back.
 
@@ -27,7 +27,7 @@ A row action that fails leaves the row as it was and writes one line to the log 
 
 #### By branch
 
-With two or more branches among the artifacts, a switch groups the list **By branch** or **By state**, the same choice as on Runs and Questions. Goodboy takes the branch from the mounts the artifact was made for, or from its agent, or from its run.
+With two or more branches among the artifacts, a switch groups the list **By branch** or **By state**, the same choice as on Runs and Questions. Goodboy takes the branch from the mounts the artifact was made for, and falls back to its agent, then to its run.
 
 Each branch or series is its own group, and the groups that need you come first. **No branch** holds what isn't tied to one. An artifact on two branches shows in both, marked **Also on**.
 
@@ -40,7 +40,7 @@ Each branch or series is its own group, and the groups that need you come first.
 
 ### Plan parts and Run plan
 
-Check a plan before it runs. A plan can give each part done-when checks and the files it expects to touch, and **Run plan** turns each part into a sub-agent.
+Check a plan before it runs. A plan can give each part done-when checks and the files it expects to touch, and **Run plan** turns each part into a subagent.
 
 Parts that touch the same file never run at the same time. The plan page groups the parts into **Runs first** and **Then, in parallel**, names a shared file and shows each part as a block of its files.
 
