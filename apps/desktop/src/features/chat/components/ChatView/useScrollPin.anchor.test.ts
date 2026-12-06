@@ -2,6 +2,8 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
+import { brandId, type AgentId } from '@goodboy/types';
+import { ownSends } from '../../../../store/slices/agentQueue/ownSends';
 import { useScrollPin } from './useScrollPin';
 
 type Box = {
@@ -80,7 +82,7 @@ const openDom = ({ onRevealOverflow, ...geometry }: OpenParams) => {
     ({ key }: { key: string }) =>
       useScrollPin({
         deps: [key],
-        resetKey: key,
+        agentId: brandId<AgentId>({ value: key }),
         ...(onRevealOverflow !== undefined && { onRevealOverflow }),
       }),
     { initialProps: { key: 'a' } },
@@ -277,12 +279,14 @@ const turnScroller = ({ box }: BoxParams) => {
   return { el, tail };
 };
 
+const AGENT = brandId<AgentId>({ value: 'agent-ledger-core' });
+
 const INITIAL_KEYS: TurnKeys = { key: 'a', anchorKey: '2026-03-04T09:01:00.000Z' };
 
 const openTurn = ({ box }: BoxParams) => {
   const { el, tail } = turnScroller({ box });
   const hook = renderHook(
-    ({ key, anchorKey }: TurnKeys) => useScrollPin({ deps: [key], resetKey: 'a', anchorKey }),
+    ({ key, anchorKey }: TurnKeys) => useScrollPin({ deps: [key], agentId: AGENT, anchorKey }),
     { initialProps: INITIAL_KEYS },
   );
   hook.result.current.scrollerRef.current = el;
@@ -296,6 +300,7 @@ type SendParams = {
 };
 
 const sendOn = ({ rerender }: SendParams) => {
+  ownSends.mark({ agentId: AGENT });
   act(() => rerender({ key: 'c', anchorKey: '2026-03-04T09:02:00.000Z' }));
 };
 
@@ -443,6 +448,7 @@ describe('useScrollPin send anchor', () => {
 
     box.turnTop = 1400;
     box.turnHeight = 60;
+    ownSends.mark({ agentId: AGENT });
     act(() => rerender({ key: 'd', anchorKey: '2026-03-04T09:03:00.000Z' }));
 
     expect(box.scrollTop).toBe(1400 - ANCHOR_TOP);

@@ -168,7 +168,7 @@ export const ChatView = ({
   const { scrollerRef, tailRef, pinned, isBehind, onScroll, userInput, jumpToLatest, isHolding } =
     useScrollPin({
       deps: [deferredItems, agentQuestionCount],
-      resetKey: selectedAgentId,
+      agentId: selectedAgentId,
       anchorKey,
       onRevealOverflow: ({ keys }) => {
         for (const key of keys) {

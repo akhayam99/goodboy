@@ -26,6 +26,7 @@ import { dayKey, rowAnchorOf } from './lib';
 import { DayDivider } from './DayDivider';
 import { planBlockVersions } from './planBlockVersions';
 import { splitTurns } from './splitTurns';
+import { turnKeyOf } from './turnKeyOf';
 import { lastRowIndexByRun } from './lastRowIndexByRun';
 import { heightKeyOf } from './heightKeyOf';
 import { NoStepsRow } from './NoStepsRow';
@@ -136,13 +137,8 @@ export const TranscriptRows = ({
     if (railGroup.length === 0 || railGroupKey === null) {
       return;
     }
-    const railKey = heightKeyOf({
-      agentId: selectedAgentId,
-      isStepsOnly,
-      key: `workflow-rail-${railGroupKey}-${railGroup.length}`,
-    });
     out.push(
-      <li key={`workflow-rail-${railGroupKey}`} data-anchor-key={railKey} className="flex flex-col">
+      <li key={`workflow-rail-${railGroupKey}`} className="flex flex-col">
         {railGroup}
       </li>,
     );
@@ -344,7 +340,7 @@ export const TranscriptRows = ({
   return (
     <>
       {splitTurns({ nodes: out, starts: turnStarts }).map((nodes, turn) => (
-        <li key={`turn-${turn}`} data-turn="">
+        <li key={`turn-${turnKeyOf({ nodes }) ?? turn}`} data-turn="">
           <ul className={PANE_RHYTHM.transcript.blocks}>{nodes}</ul>
         </li>
       ))}

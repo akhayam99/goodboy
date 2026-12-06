@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { appScrollTo } from '@goodboy/ui';
+import type { AgentId } from '@goodboy/types';
+import { ownSends } from '../../../../store/slices/agentQueue/ownSends';
 import { anchorTopOf } from './anchorTopOf';
 
 const PIN_TOLERANCE_PX = 32;
@@ -48,7 +50,7 @@ const isLaterAnchor = ({ anchorKey, seen, openedAtMs }: LaterAnchorParams): bool
 
 type Params = {
   readonly deps: ReadonlyArray<unknown>;
-  readonly resetKey?: unknown;
+  readonly agentId: AgentId | null;
   readonly anchorKey?: string | null | undefined;
   readonly onRevealOverflow?: (params: OverflowParams) => void;
 };
@@ -108,7 +110,7 @@ const overflowKeysOf = ({ scroller, answers }: OverflowKeysParams): ReadonlyArra
     .filter((key) => key !== '');
 };
 
-export const useScrollPin = ({ deps, resetKey, anchorKey, onRevealOverflow }: Params) => {
+export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Params) => {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const tailRef = useRef<HTMLDivElement>(null);
   const settleFrame = useRef<number | null>(null);
@@ -248,7 +250,7 @@ export const useScrollPin = ({ deps, resetKey, anchorKey, onRevealOverflow }: Pa
     seenAnchorRef.current = undefined;
     openedAtRef.current = Date.now();
     fitTail();
-  }, [resetKey, writePinned, clearAnchor, fitTail]);
+  }, [agentId, writePinned, clearAnchor, fitTail]);
 
   useEffect(() => {
     if (anchorKey === undefined) {
@@ -266,6 +268,10 @@ export const useScrollPin = ({ deps, resetKey, anchorKey, onRevealOverflow }: Pa
       return;
     }
     seenAnchorRef.current = anchorKey;
+    if (agentId === null || !ownSends.claim({ agentId })) {
+      measureBehind();
+      return;
+    }
     isSpacerOnRef.current = true;
     isTurnAnchorRef.current = true;
     isAnchoredRef.current = true;
@@ -274,7 +280,7 @@ export const useScrollPin = ({ deps, resetKey, anchorKey, onRevealOverflow }: Pa
     fitTail();
     applyFollow();
     measureBehind();
-  }, [anchorKey, resetKey, writePinned, fitTail, applyFollow, measureBehind]);
+  }, [anchorKey, agentId, writePinned, fitTail, applyFollow, measureBehind]);
 
   const onContentResize = useCallback(() => {
     fitTail();

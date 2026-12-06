@@ -19,9 +19,6 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 
-const bodyRenders = vi.hoisted(() => ({ count: 0 }));
-const viewRenders = vi.hoisted(() => ({ count: 0 }));
-
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
@@ -35,6 +32,8 @@ vi.mock('@goodboy/db', async () =>
   (await import('../../../../store/storyHarness')).dbModuleMock({
     listPendingSlackDraftsForSession: async () => [],
     listArtifactComments: async () => [],
+    saveAgentQueuedMessages: async () => undefined,
+    getAgentHandoff: async () => null,
   }),
 );
 vi.mock('../../../../features/chat/turn', async () => {
@@ -43,6 +42,7 @@ vi.mock('../../../../features/chat/turn', async () => {
     ...(await import('../../../../store/storyHarness')).turnModuleMock(),
     encodeAuthRequiredMessage: actual.encodeAuthRequiredMessage,
     decodeAuthRequiredMessage: actual.decodeAuthRequiredMessage,
+    decodeCliTooOldMessage: actual.decodeCliTooOldMessage,
   };
 });
 vi.mock('../../../../features/permissions/permissions', async () =>
@@ -69,28 +69,8 @@ vi.mock('../../../../shared/lib/repo', async () =>
 vi.mock('../../../../features/plans/plans', async () =>
   (await import('../../../../store/storyHarness')).plansModuleMock(),
 );
-vi.mock('../TranscriptCards/AssistantText', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../TranscriptCards/AssistantText')>();
-  const { createElement } = await import('react');
-  return {
-    AssistantText: (props: Parameters<typeof actual.AssistantText>[0]) => {
-      bodyRenders.count += 1;
-      return createElement(actual.AssistantText, props);
-    },
-  };
-});
-
-vi.mock('./useTranscriptLoad', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('./useTranscriptLoad')>();
-  return {
-    useTranscriptLoad: (params: Parameters<typeof actual.useTranscriptLoad>[0]) => {
-      viewRenders.count += 1;
-      return actual.useTranscriptLoad(params);
-    },
-  };
-});
-
 import { ToastProvider } from '../../../../shared/components/Toast';
+import { ownSends } from '../../../../store/slices/agentQueue/ownSends';
 import { ChatView } from './index';
 
 const VIEW_PX = 600;
@@ -133,10 +113,38 @@ type ScrollParams = {
   readonly top: number;
 };
 
+type Counter = { count: number };
+
 type Mounted = {
   readonly viewport: HTMLElement;
   readonly layout: Layout;
-  readonly commits: { count: number };
+  readonly commits: Counter;
+  readonly rows: Counter;
+};
+
+type Fiber = {
+  readonly type: unknown;
+  readonly flags: number;
+  readonly alternate: Fiber | null;
+  readonly child: Fiber | null;
+  readonly sibling: Fiber | null;
+};
+
+type HostRoot = {
+  readonly stateNode: { readonly current: Fiber };
+};
+
+type FiberParams = {
+  readonly fiber: Fiber | null;
+};
+
+type ContainerParams = {
+  readonly container: HTMLElement;
+};
+
+type SentParams = {
+  readonly text: string;
+  readonly extra: Partial<Extract<TurnEvent, { kind: 'user_text' }>>;
 };
 
 type MinuteParams = {
@@ -145,6 +153,39 @@ type MinuteParams = {
 
 type TurnsParams = {
   readonly turns: ReadonlyArray<Turn>;
+};
+
+const PERFORMED_WORK = 1;
+const ROW_COMPONENTS: ReadonlySet<string> = new Set(['TranscriptCardImpl', 'AssistantText']);
+const PAGE_EVENTS = 50;
+
+const isRowRender = ({ fiber }: FiberParams): boolean => {
+  if (fiber === null || typeof fiber.type !== 'function') {
+    return false;
+  }
+  if (!ROW_COMPONENTS.has(fiber.type.name)) {
+    return false;
+  }
+  return fiber.alternate === null || (fiber.flags & PERFORMED_WORK) !== 0;
+};
+
+const rowRendersIn = ({ fiber }: FiberParams): number => {
+  if (fiber === null) {
+    return 0;
+  }
+  const own = isRowRender({ fiber }) ? 1 : 0;
+  const isUntouched = fiber.alternate !== null && fiber.alternate.child === fiber.child;
+  const below = isUntouched ? 0 : rowRendersIn({ fiber: fiber.child });
+  return own + below + rowRendersIn({ fiber: fiber.sibling });
+};
+
+const currentFiberOf = ({ container }: ContainerParams): Fiber | null => {
+  const key = Object.keys(container).find((name) => name.startsWith('__reactContainer$'));
+  if (key === undefined) {
+    return null;
+  }
+  const hostRoot: HostRoot = Reflect.get(container, key);
+  return hostRoot.stateNode.current;
 };
 
 const atOf = ({ minute }: MinuteParams): IsoDateTime =>
@@ -174,6 +215,14 @@ const LATEST: ReadonlyArray<Turn> = [
 let useAppStore: StoryStore;
 let session: Session;
 let agentId: AgentId;
+
+const sentNow = ({ text, extra }: SentParams): TurnEvent => ({
+  kind: 'user_text',
+  runId: nextProviderRunId(),
+  text,
+  at: brandId<IsoDateTime>({ value: new Date(Date.now() + 1000).toISOString() }),
+  ...extra,
+});
 
 const eventsOf = ({ turns }: TurnsParams): ReadonlyArray<TurnEvent> =>
   turns.flatMap((turn) => turnEvents({ turn, runId: nextProviderRunId() }));
@@ -207,18 +256,22 @@ const setTranscript = ({ events }: EventsParams) => {
 
 const mount = ({ events }: MountParams): Mounted => {
   setTranscript({ events });
-  const commits = { count: 0 };
+  const commits: Counter = { count: 0 };
+  const rows: Counter = { count: 0 };
+  const container = document.body.appendChild(document.createElement('div'));
   render(
     <ToastProvider>
       <Profiler
         id="chat"
         onRender={() => {
           commits.count += 1;
+          rows.count += rowRendersIn({ fiber: currentFiberOf({ container }) });
         }}
       >
         <ChatView session={session} agentId={agentId} hasComposer={false} mode="conversation" />
       </Profiler>
     </ToastProvider>,
+    { container },
   );
   const layout: Layout = { scrollTop: 0, writes: 0 };
   const viewport = fakeViewport({ layout });
@@ -226,7 +279,7 @@ const mount = ({ events }: MountParams): Mounted => {
   act(() => {
     viewport.dispatchEvent(new Event('scroll'));
   });
-  return { viewport, layout, commits };
+  return { viewport, layout, commits, rows };
 };
 
 const userScroll = ({ viewport, layout, top }: ScrollParams) => {
@@ -263,7 +316,6 @@ beforeEach(async () => {
       [session.id]: [anAgent({ id: agentId, sessionId: session.id, status: 'completed' })],
     },
   });
-  bodyRenders.count = 0;
 });
 
 afterEach(() => {
@@ -308,8 +360,10 @@ describe('ChatView scroll', () => {
   });
 
   it('never re-renders a transcript row while the reader scrolls', () => {
-    const { viewport, layout } = mount({ events: eventsOf({ turns: [...OLDER, ...LATEST] }) });
-    const before = bodyRenders.count;
+    const { viewport, layout, rows } = mount({
+      events: eventsOf({ turns: [...OLDER, ...LATEST] }),
+    });
+    const before = rows.count;
 
     for (const top of [2350, 2200, 1900, 1500, 1100, 700, 300, 20, 0, 400]) {
       userScroll({ viewport, layout, top });
@@ -317,17 +371,16 @@ describe('ChatView scroll', () => {
     endGesture();
 
     expect(before).toBeGreaterThan(0);
-    expect(bodyRenders.count).toBe(before);
+    expect(rows.count).toBe(before);
   });
 
-  it('sets no state while the reader scrolls up to the first message', () => {
+  it('commits nothing while the reader scrolls up to the first message', () => {
     const { viewport, layout, commits } = mount({
       events: eventsOf({ turns: [...OLDER, ...LATEST] }),
     });
     userScroll({ viewport, layout, top: 1800 });
     endGesture();
     const before = commits.count;
-    const rendersBefore = viewRenders.count;
 
     for (const top of [1400, 1000, 600, 200, 20, 0]) {
       userScroll({ viewport, layout, top });
@@ -335,6 +388,85 @@ describe('ChatView scroll', () => {
     endGesture();
 
     expect(commits.count).toBe(before);
-    expect(viewRenders.count).toBe(rendersBefore);
+  });
+
+  it('moves a reader who scrolled up to the message they send from this window', async () => {
+    const latest = eventsOf({ turns: LATEST });
+    const { viewport, layout } = mount({ events: latest });
+    userScroll({ viewport, layout, top: READ_PX });
+    endGesture();
+    const text = 'Tag the Acme release';
+
+    await act(async () => {
+      await useAppStore.getState().sendAgentMessage({
+        sessionId: session.id,
+        turn: { id: 'turn-acme', agentId, content: text, attachments: [], override: undefined },
+      });
+    });
+    setTranscript({ events: [...latest, sentNow({ text, extra: {} })] });
+    endGesture();
+
+    expect(layout.scrollTop).not.toBe(READ_PX);
+  });
+
+  it('keeps a reader who scrolled up in place when a handoff arrives', () => {
+    const latest = eventsOf({ turns: LATEST });
+    const { viewport, layout } = mount({ events: latest });
+    userScroll({ viewport, layout, top: READ_PX });
+    endGesture();
+    const writes = layout.writes;
+
+    setTranscript({
+      events: [
+        ...latest,
+        sentNow({ text: 'Cascadia review is yours now', extra: { handoffId: nextAgentId() } }),
+      ],
+    });
+    endGesture();
+
+    expect(layout.scrollTop).toBe(READ_PX);
+    expect(layout.writes).toBe(writes);
+  });
+
+  it('keeps a reader who scrolled up in place when a queued message is delivered', () => {
+    const latest = eventsOf({ turns: LATEST });
+    const { viewport, layout } = mount({ events: latest });
+    userScroll({ viewport, layout, top: READ_PX });
+    endGesture();
+    const writes = layout.writes;
+
+    setTranscript({
+      events: [
+        ...latest,
+        sentNow({
+          text: 'Then bump notify-relay',
+          extra: { sentVia: 'queued', deliveryId: 'queue:notify-relay' },
+        }),
+      ],
+    });
+    endGesture();
+
+    expect(layout.scrollTop).toBe(READ_PX);
+    expect(layout.writes).toBe(writes);
+  });
+
+  it('keeps every row of the first page mounted when the full transcript is read', () => {
+    const turns: ReadonlyArray<Turn> = Array.from({ length: 18 }, (_, step) => ({
+      ask: `Check Northwind build ${step}`,
+      answer: `Build ${step} is green.`,
+      minute: step * 3,
+    }));
+    const full = eventsOf({ turns });
+    const { viewport } = mount({ events: full.slice(-PAGE_EVENTS) });
+    const before = Array.from(viewport.querySelectorAll('li')).slice(-10);
+
+    setTranscript({ events: full });
+    endGesture();
+    const after = Array.from(viewport.querySelectorAll('li')).slice(-10);
+
+    expect(before.length).toBe(10);
+    after.forEach((row, place) => {
+      expect(row).toBe(before[place]);
+    });
   });
 });
