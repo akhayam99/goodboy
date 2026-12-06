@@ -561,17 +561,19 @@ describe('navigation slice', () => {
     expect(store.getState().drawer).toEqual(transcriptOf(RESOLVER));
   });
 
-  it('goes up with a back when the previous voice is the parent', () => {
+  it('goes up to the parent as it was left, and Back returns to the page it left', () => {
     const store = makeStore();
     store.getState().navigate({ to: sessionPlace({ sessionId: S1 }) });
     store.getState().amendFocus({ patch: { scroll: { list: 300 } } });
     store.getState().navigate({ to: agentPlace({ sessionId: S1, agentId: AGENT }) });
+    const depth = store.getState().navigation[WS]?.index ?? 0;
     store.getState().up();
-    const stack = store.getState().navigation[WS];
-    expect(stack?.index).toBe(1);
-    expect(stack?.entries).toHaveLength(3);
-    expect(stack?.entries[1]?.focus.scroll).toEqual({ list: 300 });
+    const top = store.getState().navigation[WS]?.entries[depth + 1];
+    expect(top?.focus.scroll).toEqual({ list: 300 });
     expect(store.getState().selectedAgentId[S1]).toBeNull();
+
+    store.getState().back();
+    expect(store.getState().selectedAgentId[S1]).toBe(AGENT);
   });
 
   it('goes up with a clean push when the user did not come from the parent', () => {
