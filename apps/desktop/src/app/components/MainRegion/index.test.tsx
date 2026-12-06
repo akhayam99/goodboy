@@ -13,6 +13,7 @@ vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
+import { SKELETON_SHOW_AFTER_MS } from '@goodboy/ui';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -41,12 +42,14 @@ beforeEach(async () => {
   await openStorySqlite();
   stubStoryInvoke({
     gh_run: { stdout: 'harborline/ledger-core\n', stderr: '', exitCode: 0 },
+    worktree_status: null,
   });
   seedBoardScene();
 });
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -64,10 +67,58 @@ const regionOf = ({ isDraftShown }: { readonly isDraftShown: boolean }) => (
 
 const draftButton = () => screen.queryByRole('button', { name: /Start blank/ });
 
+const firstSession = () => {
+  const first = useAppStore.getState().sessions[0];
+  if (first === undefined) {
+    throw new Error('the board seed has no session');
+  }
+  return first;
+};
+
 describe('MainRegion', () => {
+  it('shows the place skeleton while a restored session surface loads, never an empty frame', async () => {
+    vi.stubGlobal('requestIdleCallback', () => 1);
+    vi.stubGlobal('cancelIdleCallback', () => undefined);
+    const first = firstSession();
+    useAppStore.getState().navigate({ to: sessionPlace({ sessionId: first.id }) });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+
+    const view = render(
+      <ToastProvider>
+        <MainRegion
+          workspaceId={WORKSPACE_ID}
+          currentSession={first}
+          isDraftShown={false}
+          renderedIds={[first.id]}
+          activeId={first.id}
+        />
+      </ToastProvider>,
+    );
+    act(() => {
+      vi.advanceTimersByTime(SKELETON_SHOW_AFTER_MS);
+    });
+
+    expect(screen.getByRole('status', { name: 'Loading the session' })).not.toBeNull();
+    view.unmount();
+    vi.useRealTimers();
+    await act(async () => undefined);
+  });
+
+  it('cancels the chunk warm-up when it leaves before the app is idle', () => {
+    const cancelIdle = vi.fn();
+    vi.stubGlobal('requestIdleCallback', () => 7);
+    vi.stubGlobal('cancelIdleCallback', cancelIdle);
+
+    const view = render(regionOf({ isDraftShown: false }));
+    view.unmount();
+
+    expect(cancelIdle).toHaveBeenCalledWith(7);
+  });
+
   it('schedules the chunk warm-up after boot, then opens the draft page', async () => {
     const idleRuns: Array<() => void> = [];
     vi.stubGlobal('requestIdleCallback', (run: () => void) => idleRuns.push(run));
+    vi.stubGlobal('cancelIdleCallback', () => undefined);
     const view = render(regionOf({ isDraftShown: false }));
     expect(idleRuns).toHaveLength(1);
     expect(draftButton()).toBeNull();
