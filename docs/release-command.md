@@ -209,8 +209,7 @@ One pass, in this order. Do not write a line of the notes before steps 1 and 2.
 2. **Sort every change into one of four bins.**
    - **Entry** (`New` or `Improved`): a user can see or do something they
      could not before, and would notice at a glance. One entry per capability.
-   - **Fixed line**: a bug a user hit. One line, what they saw before and what
-     they see now.
+   - **Fixed line**: a bug a user hit. One line on what works now.
    - **Grouped line**: several small visible changes on one screen (a label, a
      spacing, a tooltip) become one `Fixed` bullet that names the screen,
      such as `Settings labels read clearer: ...`. Never a title, never a picture.
@@ -272,7 +271,7 @@ doc.
 ```text
 ## Goodboy v0.7.0
 
-Plans and reports are saved as files you can open, review fixes land on a branch that moved, and replies to reviewers sound like you.
+You can open plans and reports as files, and replies to reviewers now sound like you.
 
 This version updates your data in one direction. To go back to 0.6, restore the backup Goodboy made before updating.
 
@@ -285,7 +284,7 @@ Replies to review comments follow two templates, one for a fix and one for a cha
 
 ### Fixed
 
-- Learning your reply style skips a provider that reached its usage limit, like other tasks on Auto. <!-- gb area=review pr=1886 -->
+- Learning your reply style keeps going when a provider reaches its usage limit. <!-- gb area=review pr=1886 -->
 ```
 
 - Section heading `## Goodboy vX.Y.Z`, exact. Add it above the previous one.
