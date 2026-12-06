@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
-import type { AutoLevel } from '@goodboy/core/auto';
+import type { AutoLevel, PullRequestFrom } from '@goodboy/core/auto';
 import type { WorkflowAutonomy, WorkflowSpendLimitMode, WorkspaceId } from '@goodboy/types';
 import { AutoLimitChip } from '../../../auto/AutoLimitChip';
 import type { AutoLimitKind } from '../../../auto/autoLimitCopy';
@@ -48,6 +48,7 @@ type Params = {
   };
   readonly replies: string;
   readonly reach: string;
+  readonly pullRequestFrom: PullRequestFrom;
 };
 
 type ShownLevelParams = {
@@ -75,6 +76,7 @@ export const startSettingItemsOf = ({
   limit,
   replies,
   reach,
+  pullRequestFrom,
 }: Params): ReadonlyArray<StartSettingItem> => {
   const shown = shownLevelOf({ asks, level: level.value, autonomy: autonomy.value });
   return startSettingsOf({
@@ -99,6 +101,7 @@ export const startSettingItemsOf = ({
           <LevelChip
             value={shown}
             reach={asks === 'level' ? reach : null}
+            pullRequestFrom={asks === 'level' ? pullRequestFrom : null}
             isDisabled={isDisabled}
             hasShortcut={false}
             onPick={asks === 'level' ? level.onPick : autonomy.onPick}

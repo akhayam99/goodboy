@@ -13,7 +13,8 @@ type Params = {
     | 'home.layout'
     | 'session.language'
     | 'calendar.span'
-    | 'reach.merging';
+    | 'reach.merging'
+    | 'reach.pullRequest';
 };
 
 export const announceWorkspaceChange = ({ get, workspaceId, key }: Params): void => {
