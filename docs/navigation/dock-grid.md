@@ -182,8 +182,9 @@ with the default layout, and a build that knows only version 2 shows the default
   moved or replaced, and a Terminal keeps its shell. A panel of a session that no
   longer exists drops out (`slotWithGrid`).
 - **Entering a session** reads its row (`recallDockGrid`) and lays the saved sizes,
-  splits, columns and tab choice onto the tools already open (`layoutOntoGrid`). The row
-  never opens a tool and never closes one, so a row saved with other tools changes
+  splits, columns and tab choice onto the tools already open (`layoutOntoGrid`). A tool
+  the saved place reopened counts as open (`appliedDockGrid`), so it keeps its saved cell
+  after a restart. The row never opens a tool and never closes one, so a row saved with other tools changes
   nothing but the layout. That swap is not a change: `watchSessionDockGrid` skips a
   grid arriving with a new `dockScope`, so a window passing through never writes the
   row. A Terminal whose tab is gone closes itself (`TerminalDrawer`) and the next save
@@ -195,9 +196,8 @@ with the default layout, and a build that knows only version 2 shows the default
   ([versioning.md](../versioning.md#retired-state)). A double click writes the tier
   default, and a column with no saved width starts there. A detail keeps its width
   per kind, so a drag on Ask never moves a Terminal.
-- **No pull request panel is saved.** The row and the saved place leave a `pull-request`
-  panel out (`storedDockGridOf`, `UNSAVED_DRAWER_KINDS`), so 0.51.0 still reads both; the
-  reader already knows the kind, so a later minor release can start writing it.
+- **A pull request panel is saved** in the row and the saved place since 0.52.0, so it
+  comes back after a restart. 0.51.1 already reads the kind.
 - **No face is saved.** The row has no `face` and no `detail`: a
   row an older build wrote with them reads as a plain layout, and the next save leaves
   them out. An older build reads a row without them as the Overview.

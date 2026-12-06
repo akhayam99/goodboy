@@ -1,6 +1,8 @@
 import type { SessionId } from '@goodboy/types';
 import type { LatestClaim } from '../../../runtime/state-writes/latestOnly';
 import type { SliceDeps } from '../../../slice-types';
+import { gridWithDock } from '../gridWithDock';
+import { panelsOf } from '../panelsOf';
 import { slotWithGrid } from '../slotWithGrid';
 import { EMPTY_DRAWER_GRID, type DrawerGrid } from '../state';
 import { parseStoredDockGrid, storedDockGridOf } from './storedDockGrid';
@@ -42,10 +44,13 @@ export const appliedDockGrid = ({
   if (record === null || !claim.isCurrent() || (state.drawerGrid ?? EMPTY_DRAWER_GRID) !== before) {
     return null;
   }
+  const drawer = state.drawer ?? null;
+  const back = state.drawerBack ?? null;
+  const { dock } = panelsOf({ top: drawer, back, grid: before });
   const slot = slotWithGrid({
-    drawer: state.drawer ?? null,
-    back: state.drawerBack ?? null,
-    grid: layoutOntoGrid({ live: before, saved: record }),
+    drawer,
+    back,
+    grid: layoutOntoGrid({ live: gridWithDock({ grid: before, dock }), saved: record }),
     knownSessionIds: new Set(state.sessions.map((session) => session.id)),
   });
   set(slot);

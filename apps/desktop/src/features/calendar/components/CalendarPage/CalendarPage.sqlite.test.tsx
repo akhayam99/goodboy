@@ -42,6 +42,8 @@ const MAC: CalendarSource = {
   createdAt: 10,
 };
 
+const MIDDAY = new Date(2026, 11, 2, 12, 0);
+
 const todayAt = ({ hour }: { readonly hour: number }): number => {
   const now = new Date();
   return new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour).getTime();
@@ -377,6 +379,15 @@ describe('Your list on the calendar page', () => {
 });
 
 describe('a card in the week grid', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(MIDDAY);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('shows a live call with its state and joins it from the card', async () => {
     stubStoryInvoke({
       calendar_list_events: () => ({ items: [liveCallOf()], failedSources: [] }),
