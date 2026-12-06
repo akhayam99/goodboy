@@ -20,7 +20,6 @@ import {
 } from '../../store/storyHarness';
 import { sessionPlace } from '../../store/slices/navigation/place';
 import { QUESTION_KIND } from '../actions/kinds/question';
-import { WORKFLOW_RUN_KIND } from '../actions/kinds/workflowRun';
 import type { ActionEnv } from '../actions/types';
 import { useOpenAgentQuestion } from '../context/hooks/useOpenAgentQuestion';
 import { focusQuestionAnswer } from '../context/focusQuestionAnswer';
@@ -149,16 +148,6 @@ const DOORS: ReadonlyArray<Door> = [
         env,
         choice: null,
       });
-    },
-  },
-  {
-    name: 'the run menu Answer',
-    open: async ({ questionId }) => {
-      const action = WORKFLOW_RUN_KIND.actions.find(
-        (candidate) => candidate.id === 'workflowRun.answer',
-      );
-      const facts = JSON.parse(JSON.stringify({ sessionId: SESSION, openQuestionId: questionId }));
-      await action?.run({ facts, env, choice: null });
     },
   },
   {

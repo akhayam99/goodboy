@@ -46,7 +46,7 @@ export const DropZone = ({ readingName, isBusy, onChoose, onDrop }: Props) => {
         <Upload size={ICON_SIZE.hero} weight={ICON_WEIGHT.hero} aria-hidden />
       </span>
       <span className="flex flex-col items-center gap-1">
-        <span className="text-row text-foreground">
+        <span className="text-ui text-foreground">
           {readingName === null ? 'Drop a folder here' : `Reading ${readingName}`}
         </span>
         <span className="text-meta text-faint-foreground">

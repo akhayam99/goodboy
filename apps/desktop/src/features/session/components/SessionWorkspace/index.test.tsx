@@ -192,8 +192,8 @@ vi.mock('../AgentDetailPane', () => ({
 }));
 vi.mock('../../../artifacts/components/ArtifactStudio', () => ({ ArtifactStudio: () => null }));
 vi.mock('../../../worktree/worktree', () => ({ worktreeStatus: vi.fn() }));
-vi.mock('./parts/WorkflowsPane', () => ({
-  WorkflowsPane: ({ session }: { session: Session }) => {
+vi.mock('./parts/RunsLanding', () => ({
+  RunsLanding: ({ session }: { session: Session }) => {
     useEffect(() => {
       hooks.agentsLaneMounts += 1;
       return () => {

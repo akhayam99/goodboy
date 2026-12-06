@@ -28,11 +28,7 @@ import { startRoutedRun } from '../../../startRun/startRoutedRun';
 import { suggestedWorkflowOf } from '../../../startRun/suggestedWorkflowOf';
 import { workspaceGuidanceOf } from '../../../startRun/workspaceGuidanceOf';
 import type { StartLimit } from '../../../../auto/startLimitOf';
-import {
-  agentRoutingOfPin,
-  orchestratorRoutingOfPin,
-  type RunModelPin,
-} from '../../../startRun/runModelPin';
+import { agentRoutingOfPin, type RunModelPin } from '../../../startRun/runModelPin';
 import {
   AUTO_AGENT_SLOT,
   runModelSlotOf,
@@ -163,18 +159,11 @@ const factsOf = ({
 };
 
 type PinnedParams = {
-  readonly result: RunRouteResult;
   readonly pin: RunModelPin | null;
 };
 
-const pinnedRoutingOf = ({ result, pin }: PinnedParams) => {
-  if (pin === null) {
-    return {};
-  }
-  return result.route.shape === 'plan'
-    ? { orchestratorRouting: orchestratorRoutingOfPin({ pin }) }
-    : { routing: agentRoutingOfPin({ pin }) };
-};
+const pinnedRoutingOf = ({ pin }: PinnedParams) =>
+  pin === null ? {} : { routing: agentRoutingOfPin({ pin }) };
 
 export const useStartRun = ({
   workspaceId,
@@ -387,18 +376,14 @@ export const useStartRun = ({
       }
       const pin: RunModelPin | null =
         role === null ? pinFor({ slot: runModelSlotOf({ result }) }) : null;
-      const pinned = pinnedRoutingOf({ result, pin });
+      const pinned = pinnedRoutingOf({ pin });
       const guidanceNow = guidanceToSendOf({
         picked:
           sessionId === null ? selectSessionDraft({ state, workspaceId }).guidance : pickedGuidance,
         workspace: workspaceGuidanceOf({ state, workspaceId }),
       });
-      const autonomyNow =
-        result.route.shape === 'plan' && autonomyPick !== null ? autonomyPick : null;
       const toolMode =
-        result.role === null
-          ? toolModeOfLevel({ level: autonomyNow ?? pickedLevel ?? appliedLevel })
-          : null;
+        result.role === null ? toolModeOfLevel({ level: pickedLevel ?? appliedLevel }) : null;
       const run = async (created: Session): Promise<void> => {
         await applyStartEdits({ sessionId: created.id, mode: toolMode });
         await startRoutedRun({
@@ -406,7 +391,6 @@ export const useStartRun = ({
           result,
           attachments,
           level: pickedLevel,
-          autonomy: autonomyNow,
           limit,
           ...(guidanceNow !== null && { guidance: guidanceNow }),
           ...pinned,
@@ -422,7 +406,6 @@ export const useStartRun = ({
             result,
             attachments,
             level: pickedLevel,
-            autonomy: autonomyNow,
             limit,
             ...(guidanceNow !== null && { guidance: guidanceNow }),
             ...pinned,
@@ -459,7 +442,6 @@ export const useStartRun = ({
     }
   }, [
     clearAsked,
-    autonomyPick,
     mountId,
     clearModel,
     file,

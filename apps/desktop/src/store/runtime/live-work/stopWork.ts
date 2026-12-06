@@ -16,13 +16,7 @@ export type StopWorkResult = Readonly<{
 
 export type StopWorkState = Pick<
   AppStore,
-  | 'sessions'
-  | 'sessionPhaseRuns'
-  | 'agentTurnState'
-  | 'orchestratingWorkflowRuns'
-  | 'cancelTurnConfirmed'
-  | 'stopWorkflowRunNow'
-  | 'reportError'
+  'sessions' | 'sessionPhaseRuns' | 'agentTurnState' | 'cancelTurnConfirmed' | 'reportError'
 >;
 
 type Params = Readonly<{
@@ -95,12 +89,5 @@ export const stopWork = async ({ getState, scope, reason }: Params): Promise<Sto
       stoppedAgentIds.push(target.agent.id);
     }
   }
-  const { decidingRuns } = stopPlanOf({ state: getState(), scope, keptRuns });
-  const runOutcomes = await Promise.all(
-    decidingRuns.map(({ sessionId, workflowRunId }) =>
-      getState().stopWorkflowRunNow(sessionId, workflowRunId),
-    ),
-  );
-  stillRunning += runOutcomes.filter((outcome) => outcome !== 'stopped').length;
   return { stopped, stillRunning, stoppedAgentIds };
 };

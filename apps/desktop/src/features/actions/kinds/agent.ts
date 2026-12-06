@@ -9,7 +9,7 @@ import {
   Tag,
 } from '@goodboy/ui/icons';
 import { parseHiddenModels, visibleCatalog } from '@goodboy/core/providers';
-import { AUTO_GATES, isAdoptableKind } from '@goodboy/core/auto';
+import { isAdoptableKind } from '@goodboy/core/auto';
 import type { Agent, AgentStatus, ProviderId, SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { lensPlace } from '../../../store/slices/navigation/canonicalLocation';
@@ -53,7 +53,6 @@ export type AgentFacts = {
   readonly provider: ProviderId;
   readonly modelKey: string | null;
   readonly hiddenModels: string | null;
-  readonly isAutoOn: boolean;
   readonly canMoveToAuto: boolean;
   readonly isAdopted: boolean;
   readonly autoRest: AutoRest | null;
@@ -114,7 +113,6 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
         'anthropic',
       modelKey: state.agentModelOverride[agent.id] ?? agent.modelOverride ?? null,
       hiddenModels: state.settings?.[SETTING_HIDDEN_MODELS] ?? null,
-      isAutoOn: AUTO_GATES.isDelegationEnabled,
       canMoveToAuto:
         isAdoptableKind({ kind }) &&
         agent.workflowRunId == null &&
@@ -227,7 +225,7 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
       icon: CONCEPT_ICONS.auto,
       group: 'act',
       description: () => 'The Lead takes over this work and decides what comes next',
-      when: ({ facts }) => facts.isAutoOn && facts.canMoveToAuto,
+      when: ({ facts }) => facts.canMoveToAuto,
       blockedReason: ({ facts }) => (facts.isTurnLive ? WAIT_FOR_TURN_REASON : null),
       run: ({ facts, env }) => {
         openAgent({ env, facts });

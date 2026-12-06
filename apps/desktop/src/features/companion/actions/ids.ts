@@ -3,7 +3,6 @@ import {
   type AgentId,
   type AutoTreeId,
   type SessionId,
-  type WorkflowRunId,
   type WorkspaceId,
 } from '@goodboy/types';
 
@@ -19,6 +18,3 @@ export const workspaceIdOf = ({ value }: ValueParams): WorkspaceId =>
   brandId<WorkspaceId>({ value });
 
 export const treeIdOf = ({ value }: ValueParams): AutoTreeId => brandId<AutoTreeId>({ value });
-
-export const workflowRunIdOf = ({ value }: ValueParams): WorkflowRunId =>
-  brandId<WorkflowRunId>({ value });

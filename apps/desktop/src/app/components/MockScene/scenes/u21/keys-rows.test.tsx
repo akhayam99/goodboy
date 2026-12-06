@@ -40,7 +40,7 @@ describe('the activity-run-hover scene', () => {
     renderHoverScene();
 
     const activity = await screen.findByRole('region', { name: 'Log entries' });
-    const rows = Array.from(activity.querySelectorAll<HTMLElement>('[data-row-id^="run:"]'));
+    const rows = Array.from(activity.querySelectorAll<HTMLElement>('[data-log-row]'));
 
     expect(rows.length).toBeGreaterThan(1);
     expect(within(activity).queryByRole('button', { name: 'Activity actions' })).toBeNull();

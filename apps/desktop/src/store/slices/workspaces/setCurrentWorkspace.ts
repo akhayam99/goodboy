@@ -586,18 +586,6 @@ export const setCurrentWorkspace = (set: SetFn, get: GetFn) => {
         void resumeInterruptedAgents({ get }).catch((error) =>
           console.error('resume interrupted agents failed', error),
         );
-        for (const session of get().sessions) {
-          const hasQueuedChain = session.workflowRuns.some(
-            (run) =>
-              run.discardedAt == null &&
-              run.triggerMode === 'after_run' &&
-              run.chainAfterId != null,
-          );
-          if (!hasQueuedChain) {
-            continue;
-          }
-          void get().maybeAutoAdvanceWorkflow(session.id);
-        }
         console.log(`[perf] workspace:deferred ${(performance.now() - tWsDefer).toFixed(0)}ms`);
       })();
       void get().loadWorkspaceOverrides(id);

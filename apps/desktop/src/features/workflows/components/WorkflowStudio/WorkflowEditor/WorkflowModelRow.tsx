@@ -47,7 +47,7 @@ export const WorkflowModelRow = ({
   return (
     <div data-workflow-model={role} className="flex min-w-0 flex-col gap-2">
       <div className="flex min-h-9 min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
-        <span className="min-w-20 text-control text-foreground">{label}</span>
+        <span className="min-w-20 text-meta text-foreground">{label}</span>
         <div className="flex min-w-0 items-center gap-2">
           {pin.kind === 'follows' ? (
             <span className="min-w-0 truncate text-meta text-faint-foreground">{everyRun}</span>

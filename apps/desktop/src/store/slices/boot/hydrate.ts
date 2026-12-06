@@ -29,7 +29,6 @@ import { recoverStagedFileVersions } from '../file-versions/recoverStagedFileVer
 import { createFolderSnapshotPort } from '../file-versions/createFolderSnapshotPort';
 import { startFolderVersions } from '../file-versions/startFolderVersions';
 import { inPlaceSnapshot } from '../turn/inPlaceSnapshot';
-import { applyQaDecidingPreview } from '../workflows/applyQaDecidingPreview';
 import { adoptLegacyIntegrationSecrets } from '../integrations/adoptLegacyIntegrationSecrets';
 import type { LaunchReads } from '../workspaces/launchReads';
 import { drainAuditRetryQueue } from './auditRetryQueue';
@@ -326,10 +325,6 @@ export const hydrate = (set: SetFn, get: GetFn) => {
           }),
           failingIn({ phase: 'loading-workspaces', run: () => loadIntegrationKeys({ get }) }),
           failingIn({ phase: 'loading-workspaces', run: () => recoverFileVersions({ set, get }) }),
-          failingIn({
-            phase: 'loading-workspaces',
-            run: () => applyQaDecidingPreview({ set }).catch(() => {}),
-          }),
         ]);
         countBootStep({ step: 'launch-reads' });
         const launch: LaunchReads = { projects, liveRunIds };

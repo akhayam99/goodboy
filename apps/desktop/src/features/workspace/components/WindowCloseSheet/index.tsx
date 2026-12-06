@@ -12,7 +12,6 @@ import { windowCloseCopyOf } from './windowCloseCopyOf';
 
 type Ask = Readonly<{
   count: number;
-  runCount?: number;
   isStuck: boolean;
 }>;
 
@@ -32,11 +31,11 @@ export const WindowCloseSheet = ({ initialAsk = null }: Props) => {
             return 'hide';
           }
           const keptRuns = await endedWaitingRunsOf({ state: useAppStore.getState() });
-          const { agents, runs } = liveWorkCountOf({ state: useAppStore.getState(), keptRuns });
-          if (agents === 0 && runs === 0) {
+          const { agents } = liveWorkCountOf({ state: useAppStore.getState(), keptRuns });
+          if (agents === 0) {
             return 'close';
           }
-          setAsk({ count: agents, runCount: runs, isStuck: false });
+          setAsk({ count: agents, isStuck: false });
           return 'hold';
         },
       }),

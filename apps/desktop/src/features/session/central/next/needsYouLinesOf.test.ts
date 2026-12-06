@@ -73,7 +73,7 @@ describe('needsYouLinesOf', () => {
     expect(lines.meta).toBe('Lead · The provider refused. · ledger-core');
   });
 
-  it.each(['question', 'agent', 'run', 'fixRun', 'rebase'] as const)(
+  it.each(['question', 'agent', 'fixRun', 'rebase'] as const)(
     'shows a %s owner by its text, where it waits and how long ago',
     (kind) => {
       const [card] = actionCardsOf({

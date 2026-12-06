@@ -23,18 +23,11 @@ import {
   type AutoWaitState,
 } from '../../store/slices/session-view/autoRoots/autoWaitRootsOf';
 import { heldFirstRootsOf } from '../../store/slices/session-view/autoRoots/heldFirstRootsOf';
-import {
-  runWaitEntriesOf,
-  type RunWaitEntry,
-  type RunWaitState,
-} from '../../store/slices/session-view/runWaitEntriesOf';
 import { questionOwnPlace } from './questionOwnPlace';
 import { waitingQuestionsOf } from './waitingQuestionsOf';
-import { runAwaitsPlanReview } from '../plans/runAwaitsPlanReview';
 import { attentionThreadMountIdOf, type AttentionThreadState } from './attentionThreadMountIdOf';
 
 type State = AutoWaitState &
-  RunWaitState &
   AttentionThreadState & {
     readonly sessions: ReadonlyArray<Session>;
     readonly sessionPhaseRuns: Readonly<Record<string, ReadonlyArray<Agent>>>;
@@ -83,12 +76,6 @@ const latestAgent = ({ agents }: { readonly agents: ReadonlyArray<Agent> }): Age
     null,
   );
 
-const RUN_WAIT_BY_REASON: Partial<Record<NotificationPlaceReason, RunWaitEntry['wait']>> = {
-  'run-stopped': 'stopped',
-  'run-paused-at-limit': 'limit',
-  'run-waits-for-go': 'go',
-};
-
 export const attentionPlace = ({
   state,
   sessionId,
@@ -100,32 +87,15 @@ export const attentionPlace = ({
     mountId ??
     (reason === null ? null : attentionThreadMountIdOf({ state, sessionId, reason, subject }));
   const mountPath = mountPathOf({ state, sessionId, mountId: threadMountId });
-  const runWait = reason === null ? undefined : RUN_WAIT_BY_REASON[reason];
-  if (runWait !== undefined) {
+  if (reason === 'run-paused-at-limit') {
     const session = sessionById(state.sessions, sessionId);
-    const entry =
+    const [limitRoot] =
       session === undefined
-        ? undefined
-        : runWaitEntriesOf({
-            state,
-            session,
-            agents: state.sessionPhaseRuns[sessionId] ?? [],
-          }).find((candidate) => candidate.wait === runWait);
-    if (entry === undefined) {
-      const [limitRoot] =
-        reason === 'run-paused-at-limit' && session !== undefined
-          ? autoLimitRootsOf({ state, session, agents: state.sessionPhaseRuns[sessionId] ?? [] })
-          : [];
-      if (limitRoot !== undefined) {
-        return agentPlace({ sessionId, agentId: limitRoot.id });
-      }
-      return sessionPlace({ sessionId, lens: 'workflows' });
-    }
-    return sessionPlace({
-      sessionId,
-      lens: 'workflows',
-      target: { kind: 'run', runId: entry.runId },
-    });
+        ? []
+        : autoLimitRootsOf({ state, session, agents: state.sessionPhaseRuns[sessionId] ?? [] });
+    return limitRoot === undefined
+      ? sessionPlace({ sessionId })
+      : agentPlace({ sessionId, agentId: limitRoot.id });
   }
   if (reason === 'auto-needs-you') {
     const session = sessionById(state.sessions, sessionId);
@@ -152,20 +122,8 @@ export const attentionPlace = ({
     });
     return questionOwnPlace({ sessionId, question: waiting });
   }
-  if (reason === 'plan-approval') {
-    const heldRun = state.sessions
-      .find((session) => session.id === sessionId)
-      ?.workflowRuns.find(
-        (run) => run.discardedAt == null && runAwaitsPlanReview({ state, sessionId, run }),
-      );
-    if (heldRun === undefined) {
-      return sessionPlace({ sessionId, lens: 'workflows' });
-    }
-    return sessionPlace({
-      sessionId,
-      lens: 'workflows',
-      target: { kind: 'run', runId: heldRun.id },
-    });
+  if (reason === 'plan-approval' || reason === 'run-stopped' || reason === 'run-waits-for-go') {
+    return sessionPlace({ sessionId });
   }
   if (reason === 'push-failed') {
     return branchPlace({ sessionId, mountPath, tab: 'comments' });

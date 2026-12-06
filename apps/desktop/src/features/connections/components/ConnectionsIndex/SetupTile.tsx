@@ -23,7 +23,7 @@ export const SetupTile = ({ id, glyph, name, verb, line, onOpen }: Props) => (
   >
     <span className="flex min-w-0 items-center gap-2">
       {glyph}
-      <span className="min-w-0 flex-1 truncate text-row text-foreground">{name}</span>
+      <span className="min-w-0 flex-1 truncate text-ui text-foreground">{name}</span>
       <span className="flex shrink-0 items-center gap-1 text-meta text-muted-foreground">
         {verb}
         <ChevronRight size={ICON_SIZE.row} aria-hidden />

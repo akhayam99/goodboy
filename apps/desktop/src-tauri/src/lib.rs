@@ -61,7 +61,6 @@ mod mount_port;
 mod overlap;
 mod path_env;
 mod permissions;
-mod planner;
 mod platform;
 mod proc;
 mod process_group;
@@ -75,7 +74,6 @@ mod provider_standing_log;
 mod providers;
 mod pty_ring;
 mod publish;
-mod qa_preview;
 mod query_bridge;
 mod releases;
 mod remote;
@@ -165,7 +163,6 @@ pub(crate) fn stop_running_work(app: &tauri::AppHandle) {
     chat::shutdown(&app.state::<chat::ChatRegistry>());
     summarize::shutdown(&app.state::<summarize::SummarizeRegistry>());
     meeting_report::shutdown(&app.state::<meeting_report::MeetingReportRegistry>());
-    planner::shutdown(&app.state::<planner::PlannerRegistry>());
     repo_clone::shutdown(&app.state::<repo_clone::CloneRegistry>());
     scripts::shutdown(&app.state::<scripts::ScriptRegistry>());
     terminal::shutdown(
@@ -207,7 +204,6 @@ pub fn run() {
     let chat_registry = chat::ChatRegistry::new();
     let summarize_registry = summarize::SummarizeRegistry::new();
     let meeting_report_registry = meeting_report::MeetingReportRegistry::new();
-    let planner_registry = planner::PlannerRegistry::new();
     let script_registry = scripts::ScriptRegistry::new();
     let terminal_registry = terminal::TerminalRegistry::new();
     let writer_leases = worktree_writer::WriterLeases::new();
@@ -303,7 +299,6 @@ pub fn run() {
         .manage(writer_leases)
         .manage(summarize_registry)
         .manage(meeting_report_registry)
-        .manage(planner_registry)
         .manage(repo_clone::CloneRegistry::new())
         .manage(script_registry)
         .manage(terminal_registry)
@@ -701,8 +696,6 @@ pub fn run() {
             summarize::summarize_cancel,
             meeting_report::meeting_report_run,
             meeting_report::meeting_report_cancel,
-            planner::planner_run,
-            planner::planner_cancel,
             codex_rollout::codex_rollout_context,
             codex_rollout::codex_rate_limits_latest,
             usage_probe::claude_usage_probe,
@@ -893,7 +886,6 @@ pub fn run() {
             slack::slack_list_users,
             slack::slack_post_reply,
             slack::slack_add_reaction,
-            qa_preview::qa_deciding_workflow_runs,
             browser::commands::browser_tab_open,
             browser::commands::browser_tab_open_local,
             browser::commands::browser_tab_place,

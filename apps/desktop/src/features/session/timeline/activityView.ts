@@ -60,7 +60,6 @@ const activityViewOf = ({
   settledStopIds,
 }: Params): ActivityView | null => {
   switch (entry.kind) {
-    case 'run':
     case 'agent':
       return 'activity';
     case 'plan':

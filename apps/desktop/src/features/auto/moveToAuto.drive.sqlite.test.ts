@@ -74,7 +74,6 @@ afterEach(() => {
 const move = () =>
   moveToAuto({
     db,
-    isReleased: true,
     sessionId: AUTO_SEED_SESSION,
     agentId: SOURCE,
     instruction: 'Test it, then review it.',

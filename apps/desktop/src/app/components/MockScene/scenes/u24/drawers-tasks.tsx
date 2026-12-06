@@ -45,7 +45,7 @@ const DrawerSplitTasks = () => {
             <InboxStudioLayout
               main={
                 <PaneShell scroll="body" title="Tasks" meta={`${ROWS.length} items`}>
-                  <ul className="flex flex-col gap-2 text-row text-foreground">
+                  <ul className="flex flex-col gap-2 text-ui text-foreground">
                     {ROWS.map((row) => (
                       <li key={row}>{row}</li>
                     ))}

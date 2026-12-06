@@ -261,7 +261,7 @@ state is a `StateDot` or a glyph in a 16px column.
 
 - `align: 'end'` with `isNumeric` right aligns a number in tabular figures, so
   "1m 12s" and "12m 40s" end on one edge.
-- `isTitle` marks the `fill` column: foreground, `text-row` (level 4). Every other
+- `isTitle` marks the `fill` column: foreground, `text-ui` (level 4). Every other
   cell is `text-meta` (level 5), muted, or `tone: 'hint'` for ids and ages, so the
   name leads the row.
 - A row with `onSelect` is one button: the row is the action, it carries no
@@ -410,7 +410,7 @@ drops days first: 7 days from 724px, 5 from 612, 3 from 400, 1 below, and an
 empty weekend at half width or hidden.
 
 The head sticks to the top of the one `ScrollFade`: each day as its weekday in
-`text-eyebrow` and its date in `text-heading`, today's date filled
+`text-meta` and its date in `text-heading`, today's date filled
 `bg-primary-solid`, then an All day strip when a day has one. The gutter carries
 one `text-chip` label per hour and the now time in a `bg-primary` pill with `text-background` (9.3:1 dark, 5.9:1 light), which hides the hour label under it. A day column
 is a named region with a hour line per hour, a `bg-subtle` tint for a weekend
@@ -486,25 +486,24 @@ only, so emphasis gets a synthetic slant. The boot shell in
 `apps/desktop/index.html` stays on `system-ui`, because it paints before the
 stylesheet loads, and the exported report embeds the same file as a data URI.
 
-| role            | measure              | used for                                                                                      |
-| --------------- | -------------------- | --------------------------------------------------------------------------------------------- |
-| `text-display`  | 24/32, 600, -0.01em  | onboarding titles and the Impact title                                                        |
-| `text-title`    | 18/28, 600, -0.012em | level 1: the one pane title (h1) of a surface                                                 |
-| `text-heading`  | 15/24, 600           | level 2: a page-grade section, a popover title, a kickoff question, h1 to h3 inside a message |
-| `text-row`      | 13/20, 500           | level 4: a top-level row label, a card title                                                  |
-| `text-body`     | 14/20                | running text; text with no class inherits it from the body                                    |
-| `text-prose`    | 15/24                | level 3, the one reading size: messages, markdown, artifacts, goals, descriptions             |
-| `text-comment`  | 14/22                | the body of a comment: `CommentBody` in the review pane, the diff and the pull request page   |
-| `text-eyebrow`  | 12/16, sentence case | a section label: `Eyebrow`, or direct in a sidebar group, `SettingChip`, `LevelCard`          |
-| `text-meta`     | 12/16                | level 5: controls, a nested row, a status label, time, ordinal, cost, count, a second line    |
-| `text-control`  | 12/16                | a control label: a field label, a tooltip, a small button, a name inside a level 5 row        |
-| `text-chip`     | 11/16, 500           | the label inside a chip, a badge, a key cap, a count pill                                     |
-| `text-rail`     | 9/12                 | the caption under every icon and over each group of the session tool rail                     |
-| `text-code`     | mono 12.5/20         | branch, path, command, inline code                                                            |
-| `text-code-row` | mono 13/20           | a branch row of the session rail, beside a level 4 name                                       |
-| `text-ui`       | 13/20                | level 4: every line of a list surface that is not its title or prose                          |
-| `text-lead`     | 15/24, 500           | the title of a list surface                                                                   |
-| `document`      | 15/25                | the report document body (screen and file); a reading exception, not a `--text-*` role        |
+| role           | measure              | used for                                                                                                         |
+| -------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `text-display` | 24/32, 600, -0.01em  | onboarding titles and the Impact title                                                                           |
+| `text-title`   | 18/28, 600, -0.012em | level 1: the one pane title (h1) of a surface                                                                    |
+| `text-heading` | 15/24, 600           | level 2: a page-grade section, the title of a list surface, a popover title, h1 to h3 inside a message           |
+| `text-prose`   | 15/24                | level 3, the one reading size: what a person or an agent says, markdown, artifacts, goals, comments              |
+| `text-body`    | 14/20                | running text; text with no class inherits it from the body                                                       |
+| `text-ui`      | 13/20                | level 4: a row label, a card title, a control, every line of a list surface that is not its title or prose       |
+| `text-meta`    | 12/16                | level 5: a section label, a field label, a tooltip, a status, a time, an ordinal, a cost, a count, a second line |
+| `text-chip`    | 11/16, 500           | the label inside a chip, a badge, a key cap, a count pill, a caption under an icon                               |
+| `text-code`    | mono 12.5/20         | branch, path, command, inline code                                                                               |
+| `document`     | 15/25                | the report document body (screen and file); a reading exception, not a `--text-*` role                           |
+
+Nine roles, no more. What an agent says is `text-prose`; what the machine
+reports about it is one `text-meta` line under it. The names `text-lead`,
+`text-comment`, `text-row`, `text-row-strong`, `text-control`, `text-eyebrow`,
+`text-rail` and `text-code-row` are retired: `retired-type-role` in
+`forbidden-patterns.test.ts` counts them and its baseline is empty.
 
 Mono is for code: a branch, a path, a command, a sha and code. Money, counts,
 durations, percentages, ages and key letters are the sans stack with
@@ -524,15 +523,15 @@ outside `ArtifactDocument`.
 Every text on a page has one of five levels. They step by size and weight
 first, and by colour second.
 
-| level | role                     | measure           | colour                              |
-| ----- | ------------------------ | ----------------- | ----------------------------------- |
-| 1     | `text-title`             | 18/28, 600        | foreground                          |
-| 2     | `text-heading`           | 15/24, 600        | foreground                          |
-| 3     | `text-prose`             | 15/24, 400        | foreground                          |
-| 4     | `text-row` and `text-ui` | 13/20, 500 or 400 | foreground                          |
-| 5     | `text-meta`              | 12/16, 400        | muted, or faint for time and counts |
+| level | role           | measure    | colour                              |
+| ----- | -------------- | ---------- | ----------------------------------- |
+| 1     | `text-title`   | 18/28, 600 | foreground                          |
+| 2     | `text-heading` | 15/24, 600 | foreground                          |
+| 3     | `text-prose`   | 15/24, 400 | foreground                          |
+| 4     | `text-ui`      | 13/20, 400 | foreground                          |
+| 5     | `text-meta`    | 12/16, 400 | muted, or faint for time and counts |
 
-`text-row-strong` is level 4 at 600, for the one live item of a list. A run's steps are activity rows and all read `text-ui`: the node and the state word carry the live one. `SectionLabel` draws a section label at level 2 with its count faint after it, as a span or as an `h2` or `h3`, and `PANE_RHYTHM.groups` spaces the groups of a page 32px apart.
+`text-strong` is the one weight modifier, 600, owned by the type system (`TYPE_WEIGHTS` in `typeRoles.ts`): `text-ui text-strong` is a name that leads its row, such as the author of an activity or the host of a stand-in. It sets no size, `cn` keeps it beside a role and a colour, and the font-weight guards do not count it. A run's steps are activity rows and all read `text-ui`: the node and the state word carry the live one. `SectionLabel` draws a section label at level 2 with its count faint after it, as a span or as an `h2` or `h3`, and `PANE_RHYTHM.groups` spaces the groups of a page 32px apart.
 
 `text-prose` is the only reading size, and `levels.test.ts` fails on a
 `text-read`. `text-chip` (11/16) stays for tags and moves to 12 later. The sidebar has three
@@ -542,13 +541,13 @@ steps. A door, a session row and a rail entry are one 28px row in `text-ui`
 foreground for the selected row, and a trailing slot drawn by `countSlotText`
 in faint tabular figures. The selected door keeps `text-ui`: the selected
 surface says it, never a heavier weight. A group
-label (Projects, Linked) is level 5, `text-eyebrow` in faint, with 16px between
-groups; a project name is level 4, `text-row` in foreground. A branch row stays
-mono in `text-code-row` (13/20) in muted, never louder than the project name.
+label (Projects, Linked) is level 5, `text-meta` in faint, with 16px between
+groups; a project name is level 4, `text-ui` in foreground. A branch row stays
+mono in `text-code` in muted, never louder than the project name.
 Nothing appears on hover; a shortcut lives in the tooltip.
 
 `SettingChip` is the one setting of a header line: a faint label and a
-`text-eyebrow` value at level 5, no border and no chevron at rest. Hover and
+`text-meta` value at level 5, no border and no chevron at rest. Hover and
 keyboard focus draw the 1px border and the chevron, and an open popover keeps
 both. The line sits under the title, the model in the same line. In the
 status line of a run or an agent page the same setting is a fact instead: the
@@ -557,22 +556,21 @@ point and while its menu is open, no label and no border, a faint `·` before
 it ("Stops after the plan · Ask first · Limit $10.00"). `SettingLookContext`
 picks the look, so one setting component serves both; its tooltip says what the
 word changes.
-A page uses the five levels: its title is level 1 (or `text-lead` in a list
+A page uses the five levels: its title is level 1 (or `text-heading` in a list
 surface), its sections are level 2, its prose is level 3, its names are level
-4 (`text-row` for a row's name and a group label, `text-ui` for the rest of a
-list cell) and its second lines, times, counts and costs are level 5. Weight
+4 (`text-ui`) and its second lines, times, counts and costs are level 5. Weight
 is 400, 500 or 600 and comes with the role, never a `font-*` utility. Colour
 follows the three grays of the text hierarchy. A branch or a path in such a
 surface is `text-ui font-mono`, listed in `scale-rules.mono-code.json` like
 any other code. `levels.test.ts` reads the five sizes from `styles.css` and
 fails when a file that renders `ListGrid` reaches for `text-display`,
-`text-body` or `text-eyebrow`. Scene `u31-text-levels` shows the five levels
+`text-body` or `text-meta`. Scene `u31-text-levels` shows the five levels
 on a title, a list with times, counts and costs, a chip and a meta line.
 
-A role carries its weight: `text-control` is the `text-meta` measure at 400, and `text-chip` a chip at 500. Weights are 400, 500 and 600, and
-600 belongs to display, title and heading. `text-row`, `text-lead` and `text-chip`
-carry 500 themselves, so a weight utility next to a role is redundant, and
-`forbidden-patterns.test.ts` counts it (`role-weight-override`). Tracking lives only inside
+A role carries its weight: `text-chip` is a chip at 500. Weights are 400, 500 and 600, and
+600 belongs to display, title, heading and `text-strong`. `text-chip`
+carries 500 itself, so a weight utility next to a role is redundant, and
+`forbidden-patterns.test.ts` counts it (`raw-font-weight`). Tracking lives only inside
 the roles. A leading utility still composes with a role
 (`text-chip leading-none` for a one-line badge), because the role reads
 the leading before its own line box.
@@ -583,7 +581,7 @@ fails on any `text-xs`, `text-sm`, `text-lg` and the rest, and
 `forbidden-patterns.test.ts` counts raw weights, leadings and tracking per file,
 where the count only goes down. `scripts/codemods/type-roles.mjs`
 (`pnpm codemod:type-roles`) rewrites the combinations that map one to one
-(`text-sm font-medium` to `text-row`, `text-3xs` to `text-chip`,
+(`text-sm font-medium` to `text-ui`, `text-3xs` to `text-chip`,
 `text-sm leading-relaxed` to `text-prose`). Arbitrary sizes are covered by
 [docs/styling.md](../../docs/styling.md).
 
@@ -1209,21 +1207,8 @@ Three limits keep identity small:
 - Identity colours the lane, the running border, the workspace dot and the
   calendar dot, nothing else. A dot takes it through `StatusDot`'s `color`. Stage stays in the marker on top of the lane, which still goes through
   `tintClasses(tone)` like everything else.
-- `TimelineRunChip` is an 18px glyph circle with the icon of the run's origin
-  and no word. It is neutral at rest and fainter on a discarded run, whatever
-  the run state. The palette never enters `packages/ui`.
 
-A run row carries the glyph, one title and at most one short status line.
-`TimelineRunLabel` prints the run title (`run.title`, falling back to the
-workflow name) with a single `truncate`, and never the run goal: a goal is a
-document and lives in the workflow detail. A preset or custom workflow names itself in the glyph's hover card and
-accessible name.
-When any step of the run, at any depth, waits on an open question,
-`runOpenQuestion` picks the oldest one. The run row then takes the question
-node, says "Needs your answer in step 4.2" in the warning tone, and shows a
-visible Answer as a neutral secondary button. Answer calls `openQuestion` and
-stays on the run and opens that exact question where it shows, scrolled into view and focused. Every Answer on the feed
-(agent and run rows) is the same action.
+Every Answer on the feed is the same action.
 
 One waiting launch is marked once. The agent or run row keeps the amber
 question node and "Needs you" and its one Answer, and everything around it

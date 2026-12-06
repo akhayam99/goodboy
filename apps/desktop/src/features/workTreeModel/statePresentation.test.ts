@@ -45,18 +45,13 @@ describe('statePresentationOf', () => {
     }
   });
 
-  it('gives a closed and a skipped agent an icon, and a question or a ready step a word', () => {
+  it('gives a closed and a skipped agent an icon, and a question a word', () => {
     const closed: RowState = { phase: 'closed', reason: { kind: 'closed' }, ask: null };
     const skipped: RowState = { phase: 'skipped', reason: { kind: 'skipped' }, ask: null };
     const asking: RowState = {
       phase: 'waiting',
       reason: { kind: 'question', stepLabel: '2' },
       ask: { kind: 'answer', question: null },
-    };
-    const ready: RowState = {
-      phase: 'waiting',
-      reason: { kind: 'ready', stepLabel: '3' },
-      ask: null,
     };
 
     expect(statePresentationOf({ state: closed })?.icon).not.toBeNull();
@@ -66,10 +61,6 @@ describe('statePresentationOf', () => {
       word: 'Needs your answer in step 2',
       short: 'Needs you',
       tone: 'warning',
-    });
-    expect(statePresentationOf({ state: ready })).toMatchObject({
-      icon: null,
-      short: 'Step 3 ready',
     });
   });
 

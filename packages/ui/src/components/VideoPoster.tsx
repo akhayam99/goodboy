@@ -26,7 +26,7 @@ export const VideoPoster = ({ url, className, onPlay, reason }: Props) => {
     >
       <Play size={ICON_SIZE.control} aria-hidden className="shrink-0 text-muted-foreground" />
       <span className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-row text-foreground">Video</span>
+        <span className="text-ui text-foreground">Video</span>
         <span className={cn('text-meta text-muted-foreground', !isFailed && 'truncate')}>
           {reason ?? hostOf({ url })}
         </span>

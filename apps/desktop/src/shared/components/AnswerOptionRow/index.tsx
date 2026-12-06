@@ -70,7 +70,7 @@ export const AnswerOptionRow = ({
           aria-disabled={disabled ? true : undefined}
           onClick={disabled ? undefined : onToggle}
           className={cn(
-            'flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-sm text-left text-row text-foreground',
+            'flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-sm text-left text-ui text-foreground',
             FOCUS_RING,
             'after:absolute after:inset-0 after:rounded-md after:content-[""]',
             disabled ? 'cursor-default' : 'cursor-pointer',

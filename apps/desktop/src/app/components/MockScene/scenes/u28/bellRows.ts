@@ -44,4 +44,3 @@ export const rowOf = ({
 });
 
 export const RETRY: NotificationAction = { kind: 'retry-summarizer', sessionId: BELL_SESSION_ID };
-export const OPEN: NotificationAction = { kind: 'open-activity', sessionId: BELL_SESSION_ID };

@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { disconnectWorkspaceAndProjects } from '@goodboy/db';
 import { brandId, type ProviderRunId, type TurnState } from '@goodboy/types';
-import { aSession, aWorkflowRun, aWorkspace, anAgent, TEST_NOW } from '@goodboy/types/testing';
+import { aSession, aWorkspace, anAgent, TEST_NOW } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -67,7 +67,6 @@ describe('disconnectWorkspace stops all live work', () => {
     useAppStore.setState({
       workspaces: [workspace],
       currentWorkspaceId: workspace.id,
-      stopWorkflowRunNow: vi.fn(async () => 'stopped' as const),
       emitNotification: vi.fn(async () => undefined),
     });
   });
@@ -79,7 +78,7 @@ describe('disconnectWorkspace stops all live work', () => {
   const disconnect = () =>
     disconnectWorkspace(useAppStore.setState, useAppStore.getState)(workspace.id);
 
-  it('stops a blocked turn as stopped by you and stops a deciding workflow run', async () => {
+  it('stops a blocked turn as stopped by you', async () => {
     storySpies.listLiveRunIds.mockResolvedValueOnce(new Set(['run-blocked']));
     const waiting = aSession({ workspaceId: workspace.id });
     const agent = anAgent({ sessionId: waiting.id });
@@ -88,10 +87,8 @@ describe('disconnectWorkspace stops all live work', () => {
       status: 'stopped',
       stoppedBy: 'you',
     });
-    const run = aWorkflowRun();
-    const deciding = aSession({ workspaceId: workspace.id, workflowRuns: [run] });
     useAppStore.setState({
-      sessions: [waiting, deciding],
+      sessions: [waiting],
       sessionPhaseRuns: { [waiting.id]: [agent] },
       agentTurnState: {
         [agent.id]: {
@@ -100,10 +97,7 @@ describe('disconnectWorkspace stops all live work', () => {
           blockedAt: TEST_NOW,
         },
       },
-      orchestratingWorkflowRuns: { [run.id]: true },
     });
-    const { stopWorkflowRunNow } = useAppStore.getState();
-
     await disconnect();
 
     expect(storySpies.cancelTurn).toHaveBeenCalledWith('run-blocked');
@@ -111,7 +105,6 @@ describe('disconnectWorkspace stops all live work', () => {
       agent.id,
       expect.objectContaining({ status: 'stopped', stoppedBy: 'you' }),
     );
-    expect(stopWorkflowRunNow).toHaveBeenCalledWith(deciding.id, run.id);
   });
 
   describe('when an agent does not stop', () => {

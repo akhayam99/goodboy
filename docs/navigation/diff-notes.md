@@ -7,7 +7,7 @@
 A comment reads the same in the diff, the review pane and the page.
 
 - `CommentBody` (`shared/components/CommentBody`) draws every body at
-  `text-comment`, 14/22.
+  `text-prose`, 14/22.
 - The diff sets `font-sans` once on the container that holds its threads
   (`DiffFile`), so a thread and a composer inside a mono row never undo it. The
   `diff-font-sans` guard counts `font-sans` written under `features/diff` and only

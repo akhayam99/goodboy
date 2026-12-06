@@ -365,16 +365,16 @@ describe('the workflow section of the prompt', () => {
   });
 
   it('changes nothing in the prompt of a run without a workflow', () => {
-    const base = buildAutoSystemPrompt({ isDelegationEnabled: true });
+    const base = buildAutoSystemPrompt({});
 
-    expect(buildAutoSystemPrompt({ isDelegationEnabled: true, guide: null })).toBe(base);
+    expect(buildAutoSystemPrompt({ guide: null })).toBe(base);
     expect(base).not.toContain('WORKFLOW FOR THIS RUN');
   });
 
   it('adds only the section when a workflow is followed', () => {
     const guide = recordOf({ slug: 'fix-a-bug' });
-    const base = buildAutoSystemPrompt({ isDelegationEnabled: true });
-    const guided = buildAutoSystemPrompt({ isDelegationEnabled: true, guide });
+    const base = buildAutoSystemPrompt({});
+    const guided = buildAutoSystemPrompt({ guide });
 
     expect(guided.replace(`${guideSectionOf({ guide })}\n\n`, '')).toBe(base);
   });

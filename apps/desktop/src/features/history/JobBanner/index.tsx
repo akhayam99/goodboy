@@ -84,7 +84,7 @@ export const JobBanner = ({ sessionId, worktreePath }: Props) => {
         )}
         <span
           className={cn(
-            'min-w-0 flex-1 truncate text-row text-foreground',
+            'min-w-0 flex-1 truncate text-ui text-foreground',
             job.isRunning && 'text-shimmer',
           )}
         >

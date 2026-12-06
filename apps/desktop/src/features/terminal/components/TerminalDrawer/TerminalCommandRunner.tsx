@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import type { Agent, MountId, Session } from '@goodboy/types';
+import type { MountId, Session } from '@goodboy/types';
 import type { TerminalTab } from '../../../../shared/types/terminal';
 import { useAppStore } from '../../../../store';
 import { choiceKey } from '../../../suggestions/choiceKey';
@@ -13,7 +13,6 @@ import { TerminalCommandStrip } from './TerminalCommandStrip';
 
 type Props = {
   readonly session: Session;
-  readonly agents: ReadonlyArray<Agent>;
   readonly moves: ReadonlyArray<NextMove>;
   readonly mountId: MountId;
   readonly tab: TerminalTab;
@@ -33,14 +32,7 @@ const TYPE_HERE = 'type-here';
 
 const NO_QUESTIONS = (): void => undefined;
 
-export const TerminalCommandRunner = ({
-  session,
-  agents,
-  moves,
-  mountId,
-  tab,
-  isTabBusy,
-}: Props) => {
+export const TerminalCommandRunner = ({ session, moves, mountId, tab, isTabBusy }: Props) => {
   const record = useAppStore((state) => state.recordTerminalScriptRun);
   const reportError = useAppStore((state) => state.reportError);
   const [failures, setFailures] = useState<ReadonlyMap<string, string>>(new Map());
@@ -52,7 +44,6 @@ export const TerminalCommandRunner = ({
   }, []);
   const runner = useSuggestionRunner({
     session,
-    agents,
     onSelectQuestions: NO_QUESTIONS,
     onFailure,
   });

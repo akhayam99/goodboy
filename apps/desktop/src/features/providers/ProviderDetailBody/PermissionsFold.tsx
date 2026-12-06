@@ -17,7 +17,7 @@ export const PermissionsFold = ({ providerId }: Props) => {
   return (
     <Band ariaLabel={label}>
       <Disclosure
-        label={<span className="min-w-0 flex-1 truncate text-row text-foreground">{label}</span>}
+        label={<span className="min-w-0 flex-1 truncate text-ui text-foreground">{label}</span>}
         isOpen={isOpen}
         onToggle={() => setIsOpen((wasOpen) => !wasOpen)}
         actions={

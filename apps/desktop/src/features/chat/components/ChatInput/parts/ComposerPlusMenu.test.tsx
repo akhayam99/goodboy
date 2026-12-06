@@ -12,8 +12,6 @@ describe('ComposerPlusMenu', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add to message' }));
     screen.getByText('Run a script');
     screen.getByText('$');
-    screen.getByText('Workflows');
-    screen.getByText('~');
     screen.getByText('Message an agent');
     screen.getByText('@');
     screen.getByText('Attach files');
@@ -32,8 +30,8 @@ describe('ComposerPlusMenu', () => {
     const onInsertPrefix = vi.fn();
     render(<ComposerPlusMenu onAttachFiles={vi.fn()} onInsertPrefix={onInsertPrefix} />);
     fireEvent.click(screen.getByRole('button', { name: 'Add to message' }));
-    fireEvent.click(screen.getByText('Workflows'));
-    expect(onInsertPrefix).toHaveBeenCalledWith('~');
+    fireEvent.click(screen.getByText('Run a script'));
+    expect(onInsertPrefix).toHaveBeenCalledWith('$');
   });
 
   it('opens on the first entry and moves with the arrow keys', () => {

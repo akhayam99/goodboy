@@ -61,19 +61,13 @@ const env = (): ActionEnv => ({
 type TargetParams = {
   readonly suggestion: SessionSuggestion;
   readonly startsRole?: SuggestionActionTarget['startsRole'];
-  readonly isAutoOn?: boolean;
 };
 
-const targetOf = ({
-  suggestion,
-  startsRole = null,
-  isAutoOn = false,
-}: TargetParams): SuggestionActionTarget => ({
+const targetOf = ({ suggestion, startsRole = null }: TargetParams): SuggestionActionTarget => ({
   kind: 'suggestion',
   sessionId: SESSION,
   suggestion,
   startsRole,
-  isAutoOn,
 });
 
 type RunParams = {
@@ -134,7 +128,6 @@ describe('suggestion actions', () => {
     const target = targetOf({
       suggestion: checkChangesSuggestion(),
       startsRole: 'reviewer',
-      isAutoOn: true,
     });
 
     await run({ target, actionId: 'suggestion.talkWithAuto' });
@@ -148,11 +141,9 @@ describe('suggestion actions', () => {
     expect(spawnAgent).not.toHaveBeenCalled();
   });
 
-  it('never runs the talk while the experiment is off or when the card starts no role', async () => {
-    const off = targetOf({ suggestion: checkChangesSuggestion(), startsRole: 'reviewer' });
-    const noRole = targetOf({ suggestion: pushSuggestion(), isAutoOn: true });
+  it('never runs the talk when the card starts no role', async () => {
+    const noRole = targetOf({ suggestion: pushSuggestion() });
 
-    expect(await run({ target: off, actionId: 'suggestion.talkWithAuto' })).toBe('unchanged');
     expect(await run({ target: noRole, actionId: 'suggestion.talkWithAuto' })).toBe('unchanged');
     expect(navigate).not.toHaveBeenCalled();
   });

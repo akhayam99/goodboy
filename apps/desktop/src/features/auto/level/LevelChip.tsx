@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { AutoLevel } from '@goodboy/core/auto';
+import type { AutoLevel, PullRequestFrom } from '@goodboy/core/auto';
 import {
   AnchoredPopover,
   Chip,
@@ -23,6 +23,7 @@ type PickParams = {
 type Props = {
   readonly value: AutoLevel;
   readonly reach: string | null;
+  readonly pullRequestFrom?: PullRequestFrom | null;
   readonly isDisabled: boolean;
   readonly hasShortcut: boolean;
   readonly notice?: ReactNode;
@@ -31,7 +32,15 @@ type Props = {
 
 const OPEN_EVENT = 'goodboy:open-permission-picker';
 
-export const LevelChip = ({ value, reach, isDisabled, hasShortcut, notice, onPick }: Props) => {
+export const LevelChip = ({
+  value,
+  reach,
+  pullRequestFrom = null,
+  isDisabled,
+  hasShortcut,
+  notice,
+  onPick,
+}: Props) => {
   const dropdown = useDropdown({
     width: POPOVER_WIDTH_CLASS.wide,
     expectedWidth: POPOVER_WIDTH_PX.wide,
@@ -96,6 +105,7 @@ export const LevelChip = ({ value, reach, isDisabled, hasShortcut, notice, onPic
       <LevelMenu
         value={value}
         reach={reach}
+        pullRequestFrom={pullRequestFrom}
         isDisabled={isDisabled}
         hasShortcut={hasShortcut}
         notice={notice}

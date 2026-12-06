@@ -1,9 +1,8 @@
 import { PROVIDER_ID_TO_NAME } from '@goodboy/core/budget';
-import type { AgentId, SessionId, WorkflowRun } from '@goodboy/types';
+import type { AgentId, SessionId } from '@goodboy/types';
 import { invokeBudgetRuleList, invokeSessionBudgetGet } from '../../../../features/budget/budget';
 import { autoRoutableProviders } from '../../../../features/providers/autoRoutableProviders';
 import { READ_FAILED } from '../../notifications/errorRecovery';
-import { sessionById } from '../../sessions/sessionIndex';
 import { isWorkflowRunLimited } from './isWorkflowRunLimited';
 import type { GetFn } from '../types';
 
@@ -15,7 +14,6 @@ type Params = {
 
 export type AgentRunLimit = Readonly<{
   isLimited: boolean;
-  run: WorkflowRun | null;
 }>;
 
 export const readAgentRunLimit = async ({
@@ -25,13 +23,6 @@ export const readAgentRunLimit = async ({
 }: Params): Promise<AgentRunLimit> => {
   const state = get();
   const agent = (state.sessionPhaseRuns[sessionId] ?? []).find((run) => run.id === agentId);
-  const runId = agent?.workflowRunId ?? null;
-  const run =
-    runId === null
-      ? null
-      : (sessionById(state.sessions, sessionId)?.workflowRuns.find(
-          (candidate) => candidate.id === runId,
-        ) ?? null);
   const pinned = agent?.providerOverride ?? null;
   const routable = autoRoutableProviders({ providers: state.providers, pinned });
   const providers = [...new Set([...routable, ...(pinned === null ? [] : [pinned])])].map(
@@ -43,8 +34,7 @@ export const readAgentRunLimit = async ({
       invokeBudgetRuleList(),
     ]);
     return {
-      isLimited: isWorkflowRunLimited({ run, sessionBudget, budgetRules, providers }),
-      run,
+      isLimited: isWorkflowRunLimited({ sessionBudget, budgetRules, providers }),
     };
   } catch (error) {
     void get().reportError({
@@ -53,6 +43,6 @@ export const readAgentRunLimit = async ({
       error,
       sessionId,
     });
-    return { isLimited: false, run };
+    return { isLimited: false };
   }
 };

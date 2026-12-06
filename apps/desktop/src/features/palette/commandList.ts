@@ -31,7 +31,6 @@ type Params = {
   readonly isScopeSession?: boolean;
   readonly allActions?: PaletteEntry | null;
   readonly next?: ReadonlyArray<PaletteEntry>;
-  readonly runs?: ReadonlyArray<PaletteEntry>;
   readonly needsYou?: ReadonlyArray<PaletteEntry>;
   readonly extra?: ReadonlyArray<PaletteEntry>;
 };
@@ -84,8 +83,6 @@ const EMPTY_SECTION_KINDS: ReadonlyArray<readonly [string, ReadonlySet<PaletteKi
 
 const NEXT_TITLE = 'Next';
 
-const RUNS_TITLE = 'Runs';
-
 const NEEDS_YOU_TITLE = 'Needs you';
 
 const GROUP_TITLES: Readonly<Record<ActionGroup, string>> = {
@@ -117,7 +114,6 @@ export const buildCommandList = ({
   isScopeSession = false,
   allActions = null,
   next = [],
-  runs = [],
   needsYou = [],
   extra = [],
 }: Params): ReadonlyArray<CommandSection> => {
@@ -179,7 +175,6 @@ export const buildCommandList = ({
     { title: NEXT_TITLE, rows: next.map(plain) },
     { title: scopeTitle, rows: verbs.map(plain) },
     { title: parentTitle, rows: parents.map(plain) },
-    { title: RUNS_TITLE, rows: runs.map(plain) },
     { title: 'Recent', rows: recents.map(plain) },
     ...EMPTY_SECTION_KINDS.map(([title, kinds]) => ({
       title,

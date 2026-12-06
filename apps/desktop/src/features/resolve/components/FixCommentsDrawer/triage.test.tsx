@@ -19,7 +19,7 @@ import { SESSION } from '../../../../app/components/MockScene/scenes/resolveSeed
 import {
   commentsTriageSeed,
   type CommentsTriagePhase,
-} from '../../../../app/components/MockScene/scenes/u24/commentsTriageSeed';
+} from '../../../../app/components/MockScene/scenes/testing/commentsTriageSeed';
 import { FixCommentsDrawer } from '.';
 
 type StoreState = ReturnType<StoryStore['getState']>;

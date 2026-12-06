@@ -178,8 +178,8 @@ const TONE_BORDER_RAIL = /(?<![\w-])(?:[\w-]+:)*border-l-(?:2|4)(?![\w-])/;
 const ROUNDED = /(?<![\w-])(?:[\w-]+:)*rounded(?:-|\b)/;
 const HALF_STEP_SPACING =
   /(?<![\w-])(?:[\w-]+:)*-?(?:p|px|py|pt|pb|pl|pr|ps|pe|gap|gap-x|gap-y|m|mx|my|mt|mb|ml|mr|space-x|space-y)-[1-5]\.5(?![\w-])/;
-const ROLE_CLASS = /(?<![\w-])(?:[\w-]+:)*text-(?:row|label|heading|title)(?![\w-])/;
-const WEIGHT_CLASS = /(?<![\w-])(?:[\w-]+:)*font-(?:medium|semibold|bold)(?![\w-])/;
+const RETIRED_TYPE_ROLE =
+  /(?<![\w-])(?:[\w-]+:)*text-(?:row-strong|row|lead|comment|control|eyebrow|rail|code-row)(?![\w-])/;
 const FORMAT_ERROR_OWNER = 'packages/ui/src/formatError.ts';
 const INVOKE_OWNER = 'apps/desktop/src/shared/lib/invokeCommand.ts';
 const CAUGHT_SOURCE = /^(?:apps[/]desktop[/]src|packages[/]ui[/]src|packages[/]core[/]src)[/]/;
@@ -399,7 +399,7 @@ export const RULES = [
     id: 'raw-font-weight',
     kinds: ['ts'],
     count: (file) => countClassLines({ file, pattern: RAW_FONT_WEIGHT }),
-    hint: 'the weight comes with the role: text-row, text-heading, text-title, text-eyebrow',
+    hint: 'the weight comes with the role: text-heading, text-title, text-chip',
   },
   {
     id: 'raw-leading',
@@ -411,7 +411,7 @@ export const RULES = [
     id: 'raw-tracking',
     kinds: ['ts'],
     count: (file) => countClassLines({ file, pattern: RAW_TRACKING }),
-    hint: 'tracking lives inside the roles: text-display, text-title, text-eyebrow',
+    hint: 'tracking lives inside the roles: text-display, text-title',
   },
   {
     id: 'raw-scroller',
@@ -446,9 +446,9 @@ export const RULES = [
   },
   HAND_WRITTEN_AGE_RULE,
   lineRule({
-    id: 'role-weight-override',
-    matches: (line) => ROLE_CLASS.test(line) && WEIGHT_CLASS.test(line),
-    hint: 'a type role carries its own weight: drop font-medium, font-semibold or font-bold next to text-row, text-meta, text-heading and text-title',
+    id: 'retired-type-role',
+    matches: (line) => RETIRED_TYPE_ROLE.test(line),
+    hint: 'the nine roles are display, title, heading, prose, body, ui, meta, chip and code: text-lead is text-heading, text-comment is text-prose, text-row and text-row-strong are text-ui, text-control and text-eyebrow are text-meta, text-rail is text-chip, text-code-row is text-code',
   }),
   astRule({
     id: 'param-shape',

@@ -1,7 +1,7 @@
 import { CHECK_STATE } from '../../../../../../store/slices/notifications/errorRecovery';
 import { useCallback, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import type { Agent, Session, Workflow } from '@goodboy/types';
+import type { Agent, Session } from '@goodboy/types';
 import {
   EMPTY_ARRAY,
   useAppStore,
@@ -12,7 +12,6 @@ import { parseQuery } from '../../../../../quick-actions/grammar';
 import {
   buildAgentActions,
   buildScriptActions,
-  buildWorkflowActions,
   type ScriptPick,
 } from '../../../../../quick-actions/registry';
 import type { QuickActionItem } from '../../../../../quick-actions/types';
@@ -24,7 +23,6 @@ import { CHAT_PREFIX_RE } from '../../lib';
 const NO_RUNS: Readonly<Record<string, { readonly status: string }>> = {};
 
 const QUICK_EMPTY_HINT: Readonly<Record<string, string>> = {
-  '~': 'no workflows yet. create one in workspace settings',
   '@': 'no agents in this session yet',
 };
 
@@ -39,15 +37,11 @@ export const useChatPrefix = ({ session, value, setValue }: Params) => {
   const runDiscoveredScript = useAppStore((s) => s.runDiscoveredScript);
   const openDrawer = useAppStore((s) => s.openDrawer);
   const scriptRuns = useAppStore((s) => s.scriptRuns[session.id] ?? NO_RUNS);
-  const workspaceWorkflows = useAppStore(
-    useShallow((s) => s.phaseTemplates[session.workspaceId] ?? EMPTY_ARRAY),
-  ) as ReadonlyArray<Workflow>;
   const sessionAgents = useAppStore(
     useShallow((s) => s.sessionPhaseRuns[session.id] ?? EMPTY_ARRAY),
   ) as ReadonlyArray<Agent>;
   const sessionAgentKindOverrides = useAgentKindOverrides({ agents: sessionAgents });
   const navigate = useAppStore((s) => s.navigate);
-  const attachWorkflowToSession = useAppStore((s) => s.attachWorkflowToSession);
   const spawnAgent = useAppStore((s) => s.spawnAgent);
   const reportError = useAppStore((s) => s.reportError);
 
@@ -98,24 +92,6 @@ export const useChatPrefix = ({ session, value, setValue }: Params) => {
     [openDrawer, runDiscoveredScript, runScript, setValue, session.id],
   );
 
-  const onPickWorkflow = useCallback(
-    async (workflow: Workflow) => {
-      setValue('');
-      setShowPopover(false);
-      try {
-        await attachWorkflowToSession(session.id, workflow.id, { navigate: true });
-      } catch (error) {
-        void reportError({
-          recovery: CHECK_STATE,
-          title: `Couldn't start ${workflow.name}`,
-          error,
-          sessionId: session.id,
-        });
-      }
-    },
-    [attachWorkflowToSession, reportError, session.id, setValue],
-  );
-
   const onSwitchAgent = useCallback(
     (agent: Agent) => {
       setValue('');
@@ -149,9 +125,6 @@ export const useChatPrefix = ({ session, value, setValue }: Params) => {
         onPick: onPickScript,
       });
     }
-    if (symbol === '~') {
-      return buildWorkflowActions(workspaceWorkflows, (workflow) => void onPickWorkflow(workflow));
-    }
     if (symbol === '@') {
       return buildAgentActions(
         sessionAgents,
@@ -165,11 +138,9 @@ export const useChatPrefix = ({ session, value, setValue }: Params) => {
     parsed.prefix,
     sessionScripts.groups,
     runningScriptKeys,
-    workspaceWorkflows,
     sessionAgents,
     sessionAgentKindOverrides,
     onPickScript,
-    onPickWorkflow,
     onSwitchAgent,
     onSpawnAgent,
   ]);

@@ -146,25 +146,6 @@ const PATCHES: Readonly<Record<RebaseJobSceneState, Patch>> = {
   },
 };
 
-const DIRTY_STATES: ReadonlySet<RebaseJobSceneState> = new Set<RebaseJobSceneState>([
-  'dirty',
-  'done',
-]);
-
-const isRebaseJobSceneState = (value: string | null): value is RebaseJobSceneState =>
-  REBASE_JOB_SCENE_STATES.some((state) => state === value);
-
-export const rebaseJobSceneStateOf = (): RebaseJobSceneState => {
-  const value = new URLSearchParams(window.location.search).get('state');
-  return isRebaseJobSceneState(value) ? value : 'replaying';
-};
-
-export const dirtyCountOfRebaseJobState = ({
-  state,
-}: {
-  readonly state: RebaseJobSceneState;
-}): number => (DIRTY_STATES.has(state) ? 11 : 0);
-
 export const rebaseJobRunOf = ({
   state,
   sessionId,

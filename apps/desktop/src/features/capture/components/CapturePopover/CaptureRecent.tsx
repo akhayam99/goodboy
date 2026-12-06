@@ -30,7 +30,7 @@ export const CaptureRecent = ({ workspaceId }: Props) => {
           <li
             key={entry.id}
             data-capture-recent={entry.id}
-            className="flex min-w-0 items-center gap-2 text-row"
+            className="flex min-w-0 items-center gap-2 text-ui"
           >
             <span className="w-14 shrink-0 text-meta text-faint-foreground">
               {captureKindWordOf({ kind: entry.kind })}

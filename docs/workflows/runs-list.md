@@ -2,7 +2,7 @@
 
 > **Read this when** you change how the Runs tab lands, the run switcher in the
 > title, the list of runs it holds, or how a run is started from a session.
-> **Not for** the page a run opens ([run-pages.md](run-pages.md)) or the Branch
+> **Not for** the Branch
 > page itself ([../navigation/branch-page.md](../navigation/branch-page.md)).
 
 There is no list page. The Runs tab, ⌘⌥A, a saved Runs address and every
@@ -28,7 +28,7 @@ The session title and the run title sit in one row on the Lead page
 ([../auto/lead-page.md](../auto/lead-page.md)). When the session has two runs or
 more (`sessionRunCountsOf`), a chevron after the run title opens **Runs**
 (`LeadRunMenu`): every run that is not archived, newest first, with its state
-dot and word (`SessionRun.dot`, `stateWord`, both from `runRowFactsOf`). A pick
+dot and word (`SessionRun.dot`, `stateWord`). A pick
 opens the run (`openSessionRun`): a Lead or agent on its page, a workflow run on
 its run page. The row of the open Lead is current. Archived runs stay out; the
 timeline keeps them and the run page restores them.
@@ -136,10 +136,8 @@ opens that run. A session with no run shows the field alone.
 - **Start a run** always routes to the `lead` shape (`runRouteOf`). One agent
   goes to `spawnAgent`: the Lead or, for a role named with `@`, that role
   (`kindOverride`).
-- The `plan` shape is reached only when `changeRunRoute` restarts an older run
-  as a plan (`olderPlanRouteOf`). It creates an `origin: 'orchestrated'`
-  workflow with no steps and attaches it with `executionMode: 'dynamic'`
-  ([orchestrator.md](orchestrator.md#plan-from-a-preset)).
+- `changeRunRoute` starts a second Lead run from a finished one; no route
+  makes a plan run any more.
 
 The route (`RunRoute`) rides in the run's rules snapshot as `rules.route`,
 parsed by `parseWorkflowRules`. One agent keeps its route in the settings key
@@ -168,21 +166,12 @@ blocked, **Start a new run as** once it finished.
   `rules.route` and the run's `processText`.
 - A change after work started refuses while a step is going, else calls
   `startRoutedRun` with the findings (`runFindingsOf`).
-- On a stopped run the first run is then closed (`closeWorkflowRun`), so two
+- On a stopped run the first run is then closed, so two
   runs never edit one branch. On a finished run, or an agent that finished,
   nothing is written to the first (`route.changedTo` is only parsed, for older
   runs).
 
-### Writing a run's rules
-
-Every rules write (route, plan changes, the preset answer, autonomy) goes
-through `updateWorkflowRunRules`. It keeps one queue per run in this window and
-a compare and swap on the stored `rules_snapshot` text
-(`replaceWorkflowRunRulesIfUnchanged`). When another window saved first, it
-re-reads and re-applies the patch, so no write drops another.
-
 ## Opening a run
 
-A pick in the switcher opens [its run page](run-pages.md); the session rail stays on the
-session and the run's agents are lines in its chat. A saved `orchestrated` lens opens
-Runs (`foldedLensOf`). Esc and Back go up to the Overview (`leaveRunLevel`, `upTo`).
+A pick in the switcher opens its run; the session rail stays on the
+session and the run's agents are lines in its chat. Esc and Back go up to the Overview.

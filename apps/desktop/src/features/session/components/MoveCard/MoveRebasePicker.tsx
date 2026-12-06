@@ -120,7 +120,7 @@ export const MoveRebasePicker = ({ pick, trigger }: Props) => {
                 onChange={(isChecked) => toggleTarget({ id: target.id, isChecked })}
                 label={
                   <span className="flex min-w-0 items-baseline gap-2">
-                    <span className="truncate text-row text-foreground">{target.projectName}</span>
+                    <span className="truncate text-ui text-foreground">{target.projectName}</span>
                     <span className="truncate text-meta text-muted-foreground">
                       {target.branch}, {target.behind} behind {target.baseBranch}
                     </span>

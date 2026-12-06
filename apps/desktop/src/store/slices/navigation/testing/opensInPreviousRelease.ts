@@ -115,6 +115,7 @@ const PREVIOUS_RELEASE_DRAWERS: ReadonlySet<string> = new Set([
   'history-versions',
   'file-diff',
   'identifier-peek',
+  'pull-request',
 ]);
 
 const PREVIOUS_RELEASE_STUDIOS: ReadonlySet<string> = new Set([

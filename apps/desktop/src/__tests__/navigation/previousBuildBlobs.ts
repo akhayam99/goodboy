@@ -80,6 +80,7 @@ const DRAWERS: Readonly<Record<string, unknown>> = {
   question: { questionId: 'question-1' },
   new: { form: 'report' },
   'fix-comments': { mountId: null },
+  'pull-request': { mountId: 'mount-1' },
   artifact: { artifactId: 'artifact-1', tab: 'details' },
   'artifact-document': { artifactId: 'artifact-1', revision: null },
   'plan-part': { planId: 'artifact-2', index: 0 },

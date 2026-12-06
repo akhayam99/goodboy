@@ -6,7 +6,7 @@ import type {
   ProviderName,
   WorkflowRunId,
 } from '@goodboy/types';
-import { agentRanModels, modelsSummary, runRanModels } from './ranModels';
+import { agentRanModels, modelsSummary } from './ranModels';
 
 const AGENT = 'agent-1' as AgentId;
 const RUN = 'run-1' as WorkflowRunId;
@@ -225,61 +225,6 @@ describe('agentRanModels', () => {
     });
 
     expect(models).toEqual([]);
-  });
-});
-
-describe('runRanModels', () => {
-  it('counts the steps and sums the cost of each model, in the order they first ran', () => {
-    const models = runRanModels({
-      spans: [
-        spanOf({ ...SONNET, startedAtMs: 1_000, agentId: 'a', costUsd: 0.3 }),
-        spanOf({ ...KIMI, startedAtMs: 2_000, agentId: 'b', costUsd: 0.1 }),
-        spanOf({ ...SONNET, startedAtMs: 3_000, agentId: 'c', costUsd: 0.2 }),
-        spanOf({ ...SONNET, startedAtMs: 4_000, agentId: 'c', costUsd: 0.1 }),
-      ],
-      runId: RUN,
-    });
-
-    expect(models.map((model) => [model.name, model.stepCount])).toEqual([
-      ['Sonnet 5.5', 2],
-      ['Kimi K3', 1],
-    ]);
-    expect(models[0]?.costUsd).toBeCloseTo(0.6);
-    expect(models[1]?.costUsd).toBeCloseTo(0.1);
-  });
-
-  it('credits a subagent turn to the step that owns it', () => {
-    const models = runRanModels({
-      spans: [
-        spanOf({ ...SONNET, startedAtMs: 1_000, agentId: 'step' }),
-        spanOf({ ...SONNET, startedAtMs: 2_000, agentId: 'child', parentAgentId: 'step' }),
-      ],
-      runId: RUN,
-    });
-
-    expect(models[0]?.stepCount).toBe(1);
-  });
-
-  it('leaves out turns of other runs and turns outside any run', () => {
-    const models = runRanModels({
-      spans: [
-        spanOf({ ...KIMI, startedAtMs: 1_000, runId: 'run-2' }),
-        spanOf({ ...KIMI, startedAtMs: 2_000, runId: null }),
-        spanOf({ ...SONNET, startedAtMs: 3_000 }),
-      ],
-      runId: RUN,
-    });
-
-    expect(models.map((model) => model.name)).toEqual(['Sonnet 5.5']);
-  });
-
-  it('treats a turn with no cost as free rather than as an error', () => {
-    const models = runRanModels({
-      spans: [spanOf({ ...SONNET, startedAtMs: 1_000, costUsd: null })],
-      runId: RUN,
-    });
-
-    expect(models[0]?.costUsd).toBe(0);
   });
 });
 

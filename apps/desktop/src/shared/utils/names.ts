@@ -42,7 +42,6 @@ export const NAMES = {
   send: 'Send',
   sendAndDeny: 'Send and deny',
   stopping: 'Stopping',
-  stopReply: 'Stop this reply',
   forceStop: 'Force stop',
   continue: 'Continue',
   continueAll: 'Continue all',

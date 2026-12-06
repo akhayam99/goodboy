@@ -2,9 +2,11 @@ import { expect } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { selectOpenDrawer } from '../../../store/slices/drawer/selectOpenDrawer';
+import { sessionTerminalOwner } from '../../../store/slices/terminal/terminalOwner';
 import { pressShortcut } from '../../helpers/pressKey';
 import { openLens } from '../../../features/session/openLens';
-import { type Ctx, type Row, WAIT, settle, useAppStore } from './harness';
+import { branchPlace } from '../../../store';
+import { type Ctx, type Row, WAIT, branchPageReady, lens, settle, useAppStore } from './harness';
 
 const DRAFT = 'why is the build red on payments-api';
 
@@ -95,5 +97,41 @@ export const DRAWER_CHROME_ROWS: ReadonlyArray<Row> = [
       expect(reopened.value).toBe(DRAFT);
       await waitFor(() => expect(document.activeElement).toBe(reopened), WAIT);
     },
+  },
+  {
+    name: 'dock: dropping a terminal card on the dock opens it in the grid',
+    covers: ['openDockTool'],
+    open: async ({ sessionId }) => {
+      const terminalId = useAppStore
+        .getState()
+        .addTerminalTab({ owner: sessionTerminalOwner({ sessionId }), cwd: null });
+      const isOpened = await useAppStore.getState().openDockTool({
+        sessionId,
+        request: { kind: 'terminal', sessionId, payload: { terminalId } },
+        target: { at: 'bottom', index: 0 },
+      });
+      expect(isOpened).toBe(true);
+      await settle();
+    },
+    lands: async () => {
+      await waitFor(
+        () =>
+          expect(
+            (useAppStore.getState().drawerGrid?.columns ?? []).flat().map((panel) => panel.kind),
+          ).toContain('terminal'),
+        WAIT,
+      );
+    },
+  },
+  {
+    name: 'Esc on the branch page goes one crumb up and lands on the session Overview',
+    covers: ['navigate', 'up'],
+    open: async ({ sessionId }) => {
+      useAppStore.getState().navigate({ to: branchPlace({ sessionId }) });
+      await settle();
+      await branchPageReady();
+      await pressEscape();
+    },
+    lands: lens(null),
   },
 ];

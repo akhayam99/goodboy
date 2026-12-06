@@ -106,7 +106,6 @@ export type TurnProgress = {
   streamFailure: string | null;
   failureReason: TurnFailureReason | null;
   turnWasCancelled: boolean;
-  shouldAutoAdvanceWorkflow: boolean;
   readonly filesTouchedThisTurn: Set<string>;
   readonly editedPathsThisTurn: Set<string>;
 };

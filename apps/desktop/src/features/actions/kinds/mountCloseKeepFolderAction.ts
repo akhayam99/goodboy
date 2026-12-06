@@ -9,11 +9,7 @@ export const MOUNT_CLOSE_KEEP_FOLDER_ACTION: ActionDefinition<MountFacts> = {
   label: `${NAMES.closeBranch}, ${NAMES.keepTheFolder.toLowerCase()}`,
   icon: CONCEPT_ICONS.worktree,
   group: 'danger',
-  when: ({ facts }) =>
-    !facts.isClosed &&
-    facts.worktreePath !== null &&
-    !facts.isRebasing &&
-    facts.pinnedRunIds.length === 0,
+  when: ({ facts }) => !facts.isClosed && facts.worktreePath !== null && !facts.isRebasing,
   slot: () => 'menu',
   placement: 'palette',
   pendingLabel: () => NAMES.closing,

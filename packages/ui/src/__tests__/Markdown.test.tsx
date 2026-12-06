@@ -166,7 +166,7 @@ describe('Markdown document rhythm', () => {
   it('sets the four mandated summary headings as eyebrows', () => {
     const { container } = render(<Markdown text="#### Problem" />);
     const heading = container.querySelector('h4');
-    expect(heading?.className).toContain('text-eyebrow');
+    expect(heading?.className).toContain('text-meta');
     expect(heading?.className).toContain('text-muted-foreground');
   });
 
@@ -199,7 +199,6 @@ describe('Markdown document rhythm', () => {
       <Markdown text={['| Name | Value |', '| --- | --- |', '| a | 1 |'].join('\n')} />,
     );
     expect(container.querySelector('th')?.className).toContain('text-meta');
-    expect(container.querySelector('th')?.className).not.toContain('text-eyebrow');
     expect(container.querySelector('td')?.className).not.toMatch(/\btext-(xs|sm|base)\b/);
     expect(container.querySelector('table')?.className).not.toMatch(/\btext-(xs|sm|base)\b/);
   });

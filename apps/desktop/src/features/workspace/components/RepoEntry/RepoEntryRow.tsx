@@ -136,7 +136,7 @@ export const RepoEntryRow = ({
             aria-label={project.name}
             onClick={onToggle}
             className={cn(
-              'flex min-w-0 flex-1 items-center gap-1 rounded-sm text-left text-row',
+              'flex min-w-0 flex-1 items-center gap-1 rounded-sm text-left text-ui',
               ROW_INTERACTIVE,
             )}
           >

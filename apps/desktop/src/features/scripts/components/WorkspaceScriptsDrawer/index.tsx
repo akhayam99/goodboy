@@ -58,7 +58,7 @@ export const WorkspaceScriptsDrawer = ({ workspaceId, projectId, onClose }: Prop
             className="flex flex-col gap-1"
           >
             <header className="flex h-8 items-center px-2">
-              <span className="truncate text-row text-foreground">{group.projectName}</span>
+              <span className="truncate text-ui text-foreground">{group.projectName}</span>
             </header>
             {group.status === 'loading' ? (
               <SkeletonRow label={`Loading scripts of ${group.projectName}`} />

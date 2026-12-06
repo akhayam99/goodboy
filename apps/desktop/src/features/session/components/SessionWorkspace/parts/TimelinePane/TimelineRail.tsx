@@ -3,26 +3,13 @@ import { runIdentityStroke } from '../../../../timeline/runIdentity';
 import {
   RAIL_EDGE_BLEED,
   railColumnX,
-  railLaneSpans,
   type RailRow,
   type RailSegment,
 } from '../../../../../workTreeModel/railGeometry';
-import { TimelineLaneHit } from './TimelineLaneHit';
-
-export type TimelineLaneTarget = {
-  readonly laneId: string;
-  readonly title: string;
-  readonly open: () => void;
-};
-
-export type TimelineLaneControl = {
-  readonly targetFor: (params: { readonly laneId: string }) => TimelineLaneTarget | null;
-};
 
 type Props = {
   readonly rail: RailRow;
   readonly width: number;
-  readonly lanes?: TimelineLaneControl | null;
 };
 
 const RAIL_STROKE = 1;
@@ -55,14 +42,7 @@ const bleedSegmentEnds = ({ segment, height }: BleedParams) => {
   };
 };
 
-export const TimelineRail = ({ rail, width, lanes = null }: Props) => {
-  const hits =
-    lanes === null
-      ? []
-      : railLaneSpans({ rail }).flatMap((span) => {
-          const target = lanes.targetFor({ laneId: span.laneId });
-          return target === null ? [] : [{ span, target }];
-        });
+export const TimelineRail = ({ rail, width }: Props) => {
   return (
     <>
       <svg
@@ -100,9 +80,6 @@ export const TimelineRail = ({ rail, width, lanes = null }: Props) => {
           />
         ))}
       </svg>
-      {hits.map(({ span, target }) => (
-        <TimelineLaneHit key={`hit:${span.laneId}:${span.column}`} span={span} target={target} />
-      ))}
     </>
   );
 };

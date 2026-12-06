@@ -52,14 +52,8 @@ export const settleTurn = async ({ set, get, ctx }: Params) => {
     resolveAttemptId,
     resolvedPrompt,
   } = ctx;
-  const {
-    assistantText,
-    lastError,
-    failureReason,
-    turnWasCancelled,
-    shouldAutoAdvanceWorkflow,
-    filesTouchedThisTurn,
-  } = ctx.progress;
+  const { assistantText, lastError, failureReason, turnWasCancelled, filesTouchedThisTurn } =
+    ctx.progress;
   if (isScribeTurn && !turnWasCancelled) {
     void get()
       .settleScribe({
@@ -263,10 +257,6 @@ export const settleTurn = async ({ set, get, ctx }: Params) => {
   }
 
   void get().recheckSessionMounts({ sessionId, reason: 'turn-end' });
-
-  if (!lastError && shouldAutoAdvanceWorkflow) {
-    void get().maybeAutoAdvanceWorkflow(sessionId);
-  }
 
   if (resolveAttemptId !== undefined && (lastError !== null || turnWasCancelled)) {
     await get().recordResolvePhase({

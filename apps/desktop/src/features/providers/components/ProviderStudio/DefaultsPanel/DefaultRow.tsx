@@ -35,7 +35,7 @@ export const DefaultRow = ({
       <div className={ROLE_GRID.route}>{children}</div>
       <span className={ROLE_GRID.source}>{status}</span>
     </div>
-    <span aria-hidden className="invisible text-row">
+    <span aria-hidden className="invisible text-ui">
       ›
     </span>
   </BandRow>

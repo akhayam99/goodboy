@@ -110,7 +110,7 @@ export const ProviderConnect = ({ providerId, chrome, autoStart = false, onDone 
           />
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="text-row text-foreground">
+          <span className="text-ui text-foreground">
             {chrome === 'inline' ? `Connect ${label}` : label}
           </span>
           {view.status !== null && (

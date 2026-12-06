@@ -8,7 +8,7 @@ import {
 import { isTurnStateLive } from '../../../features/session/agent-lifecycle';
 import { isKeptWait } from './isKeptWait';
 import { liveAgentsOf } from './liveAgentsOf';
-import { selectLiveWork, type LiveWork, type LiveWorkState } from './selectLiveWork';
+import type { LiveWorkState } from './selectLiveWork';
 
 export type StopWorkScope =
   Readonly<{ kind: 'all' }> | Readonly<{ kind: 'session'; sessionId: SessionId }>;
@@ -23,7 +23,6 @@ export type StopPlan = Readonly<{
   targets: ReadonlyArray<Target>;
   orphanRunIds: ReadonlyArray<ProviderRunId>;
   startingAgentIds: ReadonlyArray<AgentId>;
-  decidingRuns: LiveWork['decidingRuns'];
 }>;
 
 type ScopeParams = Readonly<{
@@ -114,8 +113,5 @@ export const stopPlanOf = ({ state, scope, keptRuns }: Params): StopPlan => {
   return {
     targets,
     ...orphansOf({ state, scope, targets, keptRuns }),
-    decidingRuns: selectLiveWork({ state }).decidingRuns.filter((run) =>
-      isInScope({ scope, sessionId: run.sessionId }),
-    ),
   };
 };

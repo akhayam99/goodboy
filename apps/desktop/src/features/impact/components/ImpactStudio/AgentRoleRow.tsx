@@ -77,7 +77,7 @@ export const AgentRoleRow = ({ entry, isOpen, onToggle }: Props) => {
                 isDecorative
               />
             ) : null}
-            <span className="min-w-0 truncate text-row text-foreground">{name}</span>
+            <span className="min-w-0 truncate text-ui text-foreground">{name}</span>
           </Button>
         </td>
         <td className={cn(NUMBER_CELL, 'text-foreground')}>{entry.turns}</td>
@@ -105,7 +105,7 @@ export const AgentRoleRow = ({ entry, isOpen, onToggle }: Props) => {
           <td colSpan={COLUMN_COUNT} className="px-3 pb-3 pt-1">
             <div className="flex flex-col gap-2 rounded-md border border-border-soft bg-fill py-2">
               <table className="w-full text-left text-meta" aria-label={`${name} models`}>
-                <thead className="text-eyebrow text-faint-foreground">
+                <thead className="text-meta text-faint-foreground">
                   <tr>
                     <th className={CELL}>Model</th>
                     <th className={cn(CELL, 'text-right')}>Turns</th>

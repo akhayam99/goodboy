@@ -32,7 +32,7 @@ export const HistoryKeysHint = () => {
       >
         How to edit commits
       </SelectableRow>
-      <p className="px-1 text-eyebrow text-faint-foreground">Keys for this page</p>
+      <p className="px-1 text-meta text-faint-foreground">Keys for this page</p>
       <ul className="flex flex-col gap-2">
         {HISTORY_KEYS.map((hint) => (
           <li key={hint.label} className="flex items-center gap-3 text-meta">

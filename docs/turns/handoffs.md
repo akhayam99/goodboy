@@ -59,8 +59,7 @@ Pending until you type.
   Unlike `initialPrompt`, it does not stop an implementer from fanning a
   clustered plan out.
 - A plan the kickoff carries is marked used (`recordPlanConsumption`) only once
-  that turn started or was lane queued, in `spawnAgent` and
-  `activateWorkflowAgent` alike. A refused kickoff keeps the plan active and
+  that turn started or was lane queued, in `spawnAgent`. A refused kickoff keeps the plan active and
   reports "The agent didn't start".
 - Until then the plan reads starting (`planStarts`, held through
   `planStartLock`), and a second Run plan in this window is refused with "This

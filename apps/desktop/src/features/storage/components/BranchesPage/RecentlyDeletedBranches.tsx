@@ -83,7 +83,7 @@ export const RecentlyDeletedBranches = ({ scope }: Props) => {
               isOpen && 'rotate-90',
             )}
           />
-          <span className="text-row text-foreground">Recently deleted</span>
+          <span className="text-ui text-foreground">Recently deleted</span>
         </span>
         <span className="text-meta text-faint-foreground">
           {isLoaded ? (

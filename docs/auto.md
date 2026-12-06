@@ -60,15 +60,13 @@ New runs never start the orchestrator. Since 0.51.0 boot saves every older run
 as a read only note in its session's Artifacts and marks it `saved`
 (`exportOlderRunsOfSession`), so no button restarts an older run, a step button included
 ([features/workflows.md](features/workflows.md#older-runs)). The engine code
-goes in a later release. No migration moves a row between the two engines.
+is gone. No migration moves a row between the two engines; m256 deletes the
+rows of a session that holds the done marker.
 
 ## Status
 
-The feature is on: `AUTO_GATES.isDelegationEnabled` is `true` and is the only
-gate. It reaches the screens through `AutoReleaseContext`, and `useIsAutoOn`, the
-agent menu facts and `moveToAuto` read only the gate. A build with the gate false
-hides the Auto start and every Auto control and keeps the role start, and
-`autoUnavailableReason` says "The Lead isn't available in this build."
+The feature is always on: there is no gate, no setting and no context to read.
+`autoUnavailableReason` only says when no provider is connected.
 
 The runtime (`startAutoRuntime`) runs in the main window, ticks every 15 seconds
 from its start (`AUTO_TICK_MS`) and drives the trees that exist. Another window

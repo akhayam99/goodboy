@@ -2,7 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { ProviderRunId, TurnState, WorkflowRunId } from '@goodboy/types';
+import type { ProviderRunId, TurnState } from '@goodboy/types';
 
 const { listArtifactRevisions } = vi.hoisted(() => ({ listArtifactRevisions: vi.fn() }));
 
@@ -10,9 +10,7 @@ vi.mock('../../artifacts', () => ({ listArtifactRevisions }));
 
 import { useAppStore } from '../../../../store';
 import { agentPlace, sessionPlace } from '../../../../store/slices/navigation/place';
-import type { ApprovePlanResult } from '../../../../store/slices/workflows/types';
 import { ToastProvider } from '../../../../shared/components/Toast';
-import { isUserStart } from '../../../../shared/lib/userStarts';
 import {
   PLAN_FIXTURE_AT,
   PLAN_FIXTURE_ID,
@@ -21,7 +19,6 @@ import {
 } from '../../../../test/planFixtures';
 import {
   PLAN_IMPLEMENTER,
-  PLAN_RUN_ID,
   aPlanDraft,
   aPlannerQuestion,
   seedPlanDrawer,
@@ -68,24 +65,6 @@ const toolbarButtons = (): ReadonlyArray<string> =>
     (button) => button.getAttribute('aria-label') ?? button.textContent?.trim() ?? '',
   );
 
-const stubApprove = (result: ApprovePlanResult) => {
-  const approve = vi.fn(async () => result);
-  useAppStore.setState({ approveWorkflowRunPlan: approve });
-  return approve;
-};
-
-const openRunPageWithDrawer = () => {
-  useAppStore.setState({
-    activeLens: { [PLAN_FIXTURE_SESSION]: 'workflows' },
-    focusedWorkflowRunId: { [PLAN_FIXTURE_SESSION]: PLAN_RUN_ID },
-    drawer: {
-      kind: 'artifact-document',
-      sessionId: PLAN_FIXTURE_SESSION,
-      payload: { artifactId: PLAN_FIXTURE_ID, revision: null },
-    },
-  });
-};
-
 beforeEach(() => {
   listArtifactRevisions.mockReset();
   listArtifactRevisions.mockResolvedValue([]);
@@ -107,18 +86,6 @@ describe('plan document drawer header', () => {
     );
   });
 
-  it('puts the one primary and Edit on the second row, with no overflow', () => {
-    seedAndRender({ run: 'held' });
-
-    const toolbar = screen.getByTestId('plan-drawer-toolbar');
-    expect(within(toolbar).getByTestId('plan-primary').textContent).toBe(
-      'Approve and start Implement',
-    );
-    expect(within(toolbar).getByRole('button', { name: 'Edit' })).toBeDefined();
-    expect(screen.queryByRole('button', { name: 'More plan actions' })).toBeNull();
-    expect(toolbarButtons()).toEqual(['Edit', 'Approve and start Implement']);
-  });
-
   it('holds two icon buttons between the title and Close, and no Expand', () => {
     seedAndRender({ run: 'held' });
 
@@ -133,32 +100,10 @@ describe('plan document drawer header', () => {
     expect(screen.queryByRole('menuitem', { name: 'Expand' })).toBeNull();
   });
 
-  it('has exactly one filled button for a plan a run holds for', () => {
-    seedAndRender({ run: 'held' });
-
-    expect(filledButtons()).toEqual(['Approve and start Implement']);
-  });
-
-  it('has exactly one filled button for a plan whose run feeds its next step', () => {
-    seedAndRender({ run: 'feeding' });
-
-    expect(filledButtons()).toEqual(['Approve and start Implement']);
-  });
-
   it('has exactly one filled button, Run plan, for a session plan', () => {
     seedAndRender({ run: 'none' });
 
     expect(filledButtons()).toEqual(['Run plan']);
-  });
-
-  it('keeps the one button, off and with its reason printed beside it, while the planner revises', () => {
-    seedAndRender({ run: 'held', turn: running('run-2') });
-
-    expect(filledButtons()).toEqual(['Approve and start Implement']);
-    const primary = screen.getByTestId('plan-primary');
-    expect(primary.hasAttribute('disabled')).toBe(true);
-    expect(primary.getAttribute('title')).toBe(REVISING_REASON);
-    expect(screen.getByTestId('plan-drawer-reason').textContent).toBe(REVISING_REASON);
   });
 
   it('has no button for a plan that already ran', () => {
@@ -166,12 +111,6 @@ describe('plan document drawer header', () => {
 
     expect(screen.queryByTestId('plan-primary')).toBeNull();
     expect(filledButtons()).toEqual([]);
-  });
-
-  it('has no button for a plan its run took already', () => {
-    seedAndRender({ run: 'took' });
-
-    expect(screen.queryByTestId('plan-primary')).toBeNull();
   });
 
   it('makes Send the one filled button and turns the header primary secondary with unsent comments', async () => {
@@ -272,232 +211,6 @@ describe('plan document drawer header', () => {
       sessionId: PLAN_FIXTURE_SESSION,
       payload: { artifactId: PLAN_FIXTURE_ID, revision: null },
     });
-  });
-});
-
-describe('a plan whose run was approved and has not chosen its next step', () => {
-  it('offers no primary and says the run is choosing the next step', () => {
-    seedAndRender({ run: 'orchestrated' });
-
-    expect(screen.queryByTestId('plan-primary')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Run plan' })).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Approve and start Implement' })).toBeNull();
-    expect(screen.queryByTestId('artifact-state-chip')).toBeNull();
-    expect(screen.getByTestId('plan-drawer-reason').textContent).toContain(
-      'The run is choosing the next step',
-    );
-  });
-
-  it('keeps the same answer for a run that took the plan and has a step waiting', () => {
-    seedAndRender({ run: 'took' });
-
-    expect(screen.queryByTestId('plan-primary')).toBeNull();
-    expect(screen.getByTestId('plan-drawer-reason').textContent).toContain(
-      'The run is choosing the next step',
-    );
-  });
-});
-
-describe('approving from the drawer', () => {
-  it('asks inline about unsent comments, and approves once it is confirmed', async () => {
-    seedPlanDrawer({ run: 'held', drafts: [aPlanDraft(), aPlanDraft({ id: 'comment-2' })] });
-    const approve = stubApprove({ kind: 'approved', next: 'continues', agentId: null });
-    renderDrawer();
-
-    fireEvent.click(screen.getByTestId('plan-primary'));
-
-    expect(approve).not.toHaveBeenCalled();
-    const question = screen.getByRole('group', {
-      name: 'Approve without your 2 comments?',
-    });
-    fireEvent.click(within(question).getByRole('button', { name: 'Approve anyway' }));
-    await waitFor(() => expect(approve).toHaveBeenCalledWith(PLAN_FIXTURE_SESSION, PLAN_RUN_ID));
-  });
-
-  it('keeps the plan unapproved when the question is cancelled', () => {
-    seedPlanDrawer({ run: 'held', drafts: [aPlanDraft()] });
-    const approve = stubApprove({ kind: 'approved', next: 'continues', agentId: null });
-    renderDrawer();
-
-    fireEvent.click(screen.getByTestId('plan-primary'));
-    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-
-    expect(approve).not.toHaveBeenCalled();
-    expect(screen.queryByRole('group', { name: /not sent/ })).toBeNull();
-  });
-
-  it('marks the start as the user own before the store approves', async () => {
-    const runId = 'run-own-start' as WorkflowRunId;
-    seedPlanDrawer({ run: 'held', runId });
-    const seen: boolean[] = [];
-    useAppStore.setState({
-      approveWorkflowRunPlan: async () => {
-        seen.push(isUserStart({ key: runId }));
-        return { kind: 'approved', next: 'continues', agentId: null };
-      },
-    });
-    renderDrawer();
-
-    fireEvent.click(screen.getByTestId('plan-primary'));
-
-    await waitFor(() => expect(seen).toEqual([true]));
-  });
-
-  it('closes the drawer over the run page and raises no toast, the run page in sight says it (U58)', async () => {
-    seedPlanDrawer({ run: 'held' });
-    stubApprove({ kind: 'approved', next: 'continues', agentId: null });
-    useAppStore.getState().navigate({
-      to: sessionPlace({
-        sessionId: PLAN_FIXTURE_SESSION,
-        lens: 'workflows',
-        target: { kind: 'run', runId: PLAN_RUN_ID },
-      }),
-    });
-    openRunPageWithDrawer();
-    renderDrawer();
-
-    fireEvent.click(screen.getByTestId('plan-primary'));
-
-    await waitFor(() => expect(useAppStore.getState().drawer).toBeNull());
-    expect(screen.queryByText('Plan approved')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Follow the run' })).toBeNull();
-  });
-
-  it('empties the slot with its chip when the approved plan moves to the run page', async () => {
-    seedPlanDrawer({ run: 'held' });
-    stubApprove({ kind: 'approved', next: 'continues', agentId: null });
-    useAppStore.getState().navigate({
-      to: sessionPlace({
-        sessionId: PLAN_FIXTURE_SESSION,
-        lens: 'workflows',
-        target: { kind: 'run', runId: PLAN_RUN_ID },
-      }),
-    });
-    openRunPageWithDrawer();
-    useAppStore.setState({
-      drawerBack: { kind: 'scripts', sessionId: PLAN_FIXTURE_SESSION, payload: null },
-    });
-    renderDrawer();
-
-    fireEvent.click(screen.getByTestId('plan-primary'));
-
-    await waitFor(() => expect(useAppStore.getState().drawer).toBeNull());
-    expect(useAppStore.getState().drawerBack).toBeNull();
-  });
-
-  it('names the step that started, closes the drawer wherever it is, and keeps a Follow the run action', async () => {
-    seedPlanDrawer({ run: 'held' });
-    stubApprove({ kind: 'approved', next: 'started', agentId: PLAN_IMPLEMENTER });
-    useAppStore.setState({
-      drawer: {
-        kind: 'artifact-document',
-        sessionId: PLAN_FIXTURE_SESSION,
-        payload: { artifactId: PLAN_FIXTURE_ID, revision: null },
-      },
-    });
-    renderDrawer();
-
-    fireEvent.click(screen.getByTestId('plan-primary'));
-
-    expect(await screen.findByText('Implement started')).toBeDefined();
-    expect(screen.getAllByText('Plan approved')).toHaveLength(1);
-    expect(useAppStore.getState().drawer).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Follow the run' }));
-    expect(useAppStore.getState().activeLens[PLAN_FIXTURE_SESSION]).toBe('workflows');
-    expect(useAppStore.getState().focusedWorkflowRunId[PLAN_FIXTURE_SESSION]).toBe(PLAN_RUN_ID);
-  });
-
-  it('shows Approving, off, until the approval resolves, then closes the drawer', async () => {
-    seedPlanDrawer({ run: 'held' });
-    const gate: { release: (result: ApprovePlanResult) => void } = { release: () => undefined };
-    useAppStore.setState({
-      approveWorkflowRunPlan: () =>
-        new Promise<ApprovePlanResult>((resolve) => {
-          gate.release = resolve;
-        }),
-      drawer: {
-        kind: 'artifact-document',
-        sessionId: PLAN_FIXTURE_SESSION,
-        payload: { artifactId: PLAN_FIXTURE_ID, revision: null },
-      },
-    });
-    renderDrawer();
-
-    fireEvent.click(screen.getByTestId('plan-primary'));
-
-    const pending = await screen.findByRole('button', { name: 'Approving' });
-    expect(pending.hasAttribute('disabled')).toBe(true);
-    expect(screen.queryByRole('button', { name: 'Run plan' })).toBeNull();
-    expect(useAppStore.getState().drawer).not.toBeNull();
-    gate.release({ kind: 'approved', next: 'continues', agentId: null });
-    await waitFor(() => expect(useAppStore.getState().drawer).toBeNull());
-    expect(await screen.findAllByText('Plan approved')).toHaveLength(1);
-  });
-
-  it('raises nothing and closes nothing when there was nothing to approve', async () => {
-    seedPlanDrawer({ run: 'held' });
-    const approve = stubApprove({ kind: 'noop', reason: 'not-held' });
-    openRunPageWithDrawer();
-    renderDrawer();
-
-    fireEvent.click(screen.getByTestId('plan-primary'));
-
-    await waitFor(() => expect(approve).toHaveBeenCalledTimes(1));
-    expect(screen.queryByText('Plan approved')).toBeNull();
-    expect(useAppStore.getState().drawer).not.toBeNull();
-  });
-
-  it('reports a failure and keeps the drawer open', async () => {
-    seedPlanDrawer({ run: 'held' });
-    stubApprove({ kind: 'failed', message: 'The planner is revising this plan' });
-    const reportError = vi.fn(async () => undefined);
-    useAppStore.setState({ reportError });
-    openRunPageWithDrawer();
-    renderDrawer();
-
-    fireEvent.click(screen.getByTestId('plan-primary'));
-
-    await waitFor(() => expect(reportError).toHaveBeenCalledTimes(1));
-    expect(reportError).toHaveBeenCalledWith({
-      recovery: { clause: 'check-state' },
-      title: "Couldn't approve the plan",
-      error: new Error('The planner is revising this plan'),
-      sessionId: PLAN_FIXTURE_SESSION,
-    });
-    expect(screen.queryByText('Plan approved')).toBeNull();
-    expect(useAppStore.getState().drawer).not.toBeNull();
-  });
-
-  it('approves a plan whose run feeds its next step through the run, and says what started', async () => {
-    seedPlanDrawer({ run: 'feeding' });
-    const runPlan = vi.fn(async () => ({
-      kind: 'started' as const,
-      agentId: PLAN_IMPLEMENTER,
-      scope: 'workflow' as const,
-    }));
-    useAppStore.setState({ runPlan });
-    renderDrawer();
-
-    fireEvent.click(screen.getByTestId('plan-primary'));
-
-    expect(await screen.findByText('Implement started')).toBeDefined();
-    expect(runPlan).toHaveBeenCalledWith(PLAN_FIXTURE_SESSION, PLAN_FIXTURE_ID);
-  });
-
-  it('runs a session plan and keeps the Run plan toast of the follow unit', async () => {
-    seedPlanDrawer({ run: 'none' });
-    const runPlan = vi.fn(async () => ({
-      kind: 'started' as const,
-      agentId: PLAN_IMPLEMENTER,
-      scope: 'session' as const,
-    }));
-    useAppStore.setState({ runPlan });
-    renderDrawer();
-
-    fireEvent.click(screen.getByTestId('plan-primary'));
-
-    expect(await screen.findByText('Implementer started')).toBeDefined();
-    expect(screen.queryByText('Plan approved')).toBeNull();
   });
 });
 
@@ -692,16 +405,6 @@ describe('the bar in the drawer', () => {
       false,
     );
     expect(screen.queryByTestId('plan-bar-approve')).toBeNull();
-  });
-
-  it('says Approve once, in the header, and keeps only the hint in the bar with no comment', () => {
-    seedAndRender({ run: 'held' });
-
-    const bar = screen.getByTestId('plan-comment-bar');
-    expect(within(bar).queryByRole('button', { name: 'Approve and start Implement' })).toBeNull();
-    expect(within(bar).queryByRole('button', { name: 'Send to planner' })).toBeNull();
-    expect(bar.textContent).toContain('Select text or click a block to comment');
-    expect(screen.getAllByRole('button', { name: 'Approve and start Implement' })).toHaveLength(1);
   });
 
   it('turns Send off with the revising reason while the planner revises', () => {

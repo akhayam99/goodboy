@@ -9,8 +9,6 @@ import { AgentOverlay } from './parts/AgentOverlay';
 import { SessionLensPane } from './parts/SessionLensPane';
 import { useSessionBranchSync } from '../../hooks/useSessionBranchSync';
 import { resolveSessionSurfaceLayer } from '../../resolveSessionSurfaceLayer';
-import { PresetRunPage } from '../PresetRun';
-import { usePresetRunFocus } from '../../hooks/usePresetRunFocus';
 import { useIsBranchlessSession } from '../../hooks/useIsBranchlessSession';
 import { SIMPLE_LENSES } from '../../lens-labels';
 import { resolveLensSurface, type LensSurface } from '../../lens-surface';
@@ -55,12 +53,10 @@ export const SessionWorkspace = ({ session }: Props) => {
   if (keptSurfaces !== visitedSurfaces) {
     setVisitedSurfaces(keptSurfaces);
   }
-  const runFocus = usePresetRunFocus({ sessionId });
   const surfaceLayer = resolveSessionSurfaceLayer({
     lens,
     selectedAgentId,
     artifactConversationAgentId,
-    hasRunFocus: runFocus !== null,
   });
   const showAgentOverlay = surfaceLayer === 'agent';
   const showLens = surfaceLayer === 'lens';
@@ -93,13 +89,6 @@ export const SessionWorkspace = ({ session }: Props) => {
             </PaneBannerContext.Provider>
           </div>
 
-          {surfaceLayer === 'run' && runFocus !== null ? (
-            <PaneBannerContext.Provider value={banner}>
-              <div className="absolute inset-0 z-20 flex flex-col bg-background">
-                <PresetRunPage session={session} focus={runFocus} />
-              </div>
-            </PaneBannerContext.Provider>
-          ) : null}
           {showAgentOverlay ? (
             <PaneBannerContext.Provider value={banner}>
               <AgentOverlay

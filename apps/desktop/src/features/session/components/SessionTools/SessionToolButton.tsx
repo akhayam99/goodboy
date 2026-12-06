@@ -83,7 +83,7 @@ export const SessionToolButton = ({
           data-slot="tool-caption"
           data-tone={isLit ? 'open' : 'closed'}
           className={cn(
-            'whitespace-nowrap text-rail [@media(max-height:480px)]:hidden',
+            'whitespace-nowrap text-chip [@media(max-height:480px)]:hidden',
             isLit ? TEXT_ROLE.label : TEXT_ROLE.secondary,
             isDisabled && DISABLED,
           )}

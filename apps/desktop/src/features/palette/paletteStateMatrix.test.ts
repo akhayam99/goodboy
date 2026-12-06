@@ -4,7 +4,7 @@ import type { AgentId, SessionId } from '@goodboy/types';
 import { aSession, anAgent } from '@goodboy/types/testing';
 import { buildCommandList, flattenRows } from './commandList';
 import { EMPTY_FRECENCY } from './frecency';
-import { orderRunVerbs, paletteTierOf, type PaletteTier } from './paletteTiers';
+import { paletteTierOf, type PaletteTier } from './paletteTiers';
 import { liveAgentVerbs } from './sources/liveAgentEntries';
 import type { PaletteEntry } from './types';
 import { AGENT_KIND, type AgentFacts } from '../actions/kinds/agent';
@@ -61,7 +61,6 @@ const AGENT: AgentFacts = {
   provider: 'anthropic',
   modelKey: null,
   hiddenModels: null,
-  isAutoOn: false,
   canMoveToAuto: true,
   isAdopted: false,
   autoRest: null,
@@ -413,7 +412,6 @@ const emptyScreen = ({ tier, facts = LIVE, agent = AGENT, next = [], runs = [] }
     isScopeSession: true,
     allActions: ALL_ACTIONS,
     next,
-    runs,
   });
 
 type Screen = ReturnType<typeof emptyScreen>;
@@ -540,17 +538,6 @@ describe('the empty palette puts Next and Runs around the verbs', () => {
     row('verb:workflowRun.close', 'Stop run', 'verb'),
   ];
 
-  it('lists Next first, the verbs, then Runs, then Go to, App and Help', () => {
-    expect(titles(emptyScreen({ tier: 'ship', next: NEXT, runs: RUNS }))).toEqual([
-      'Next',
-      'For this session',
-      'Runs',
-      'Go to',
-      'App',
-      'Help',
-    ]);
-  });
-
   it('hides Next and Runs when there is nothing to put in them', () => {
     expect(titles(emptyScreen({ tier: 'ship' }))).not.toContain('Next');
     expect(titles(emptyScreen({ tier: 'ship' }))).not.toContain('Runs');
@@ -599,27 +586,5 @@ describe('the empty palette on the Board', () => {
 
     expect(board.map((section) => section.title)).toEqual(['Needs you', 'Go to', 'App', 'Help']);
     expect(labelsOf(board, 'Needs you')).toEqual(['Retry policy for 429s']);
-  });
-});
-
-describe('the run verbs follow the run state', () => {
-  const verbs = (...labels: ReadonlyArray<readonly [string, string]>) =>
-    labels.map(([id, label]): PaletteEntry => ({
-      ...row(`verb:${id}`, label, 'verb'),
-      action: { id } as PaletteEntry['action'],
-    }));
-
-  it('orders answer, continue, restart and stop, and drops what is not a run verb', () => {
-    const ordered = orderRunVerbs({
-      verbs: verbs(
-        ['workflowRun.close', 'Stop run'],
-        ['workflowRun.copySummary', 'Copy run summary'],
-        ['workflowRun.restartStep', 'Retry step'],
-        ['workflowRun.continue', 'Continue'],
-        ['workflowRun.answer', 'Answer'],
-      ),
-    }).map((entry) => entry.label);
-
-    expect(ordered).toEqual(['Answer', 'Continue', 'Retry step', 'Stop run']);
   });
 });

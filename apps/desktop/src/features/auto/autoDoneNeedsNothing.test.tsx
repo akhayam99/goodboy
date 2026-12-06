@@ -198,11 +198,10 @@ describe('a plan held by an Auto tree', () => {
     expect(isPlanHeldByAuto({ views: [], planId: PLAN_FIXTURE_ID })).toBe(false);
     const primary = planPrimaryOf({
       plan: aPlan(),
-      run: null,
       drafts: [],
       isHeldByAuto: true,
     });
     expect(primary.kind).toBe('none');
-    expect(planPrimaryOf({ plan: aPlan(), run: null, drafts: [] }).kind).toBe('run');
+    expect(planPrimaryOf({ plan: aPlan(), drafts: [] }).kind).toBe('run');
   });
 });

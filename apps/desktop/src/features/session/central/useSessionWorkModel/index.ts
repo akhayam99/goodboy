@@ -19,11 +19,7 @@ import { useAutoTrees } from '../../../auto/useAutoTrees';
 import { withoutAutoChildren } from '../../../auto/withoutAutoChildren';
 import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
 import type { JobActivityFacts } from '../../../../store/slices/history/jobFactsByAgentId';
-import type { AttachedRun } from '../../../workflows/activeWorkflowRuns';
-import type { WorkflowAdvanceState } from '../../../workflows/advanceGate';
 import { useRebaseStatuses } from '../../../history/useRebaseStatuses';
-import { useAttachedWorkflowRuns } from '../../../workflows/useAttachedWorkflowRuns';
-import { useWorkflowAdvanceStates } from '../../../workflows/useWorkflowAdvanceStates';
 import { useJobActivity } from '../../hooks/useJobActivity';
 import { useLiveAgentTurns } from '../../../../shared/hooks/useLiveAgentTurns';
 import { useResolveActivity } from '../../hooks/useResolveActivity';
@@ -47,9 +43,6 @@ export type SessionWorkModel = {
   readonly settledStopIds: ReadonlySet<string>;
   readonly events: ReadonlyArray<SessionEvent>;
   readonly autoTrees: ReadonlyArray<AutoTreeView>;
-  readonly workflows: ReadonlyArray<AttachedRun>;
-  readonly advanceByRunId: ReadonlyMap<string, WorkflowAdvanceState>;
-  readonly decidingRunIds: ReadonlySet<string>;
   readonly unreadAgentIds: ReadonlySet<string>;
   readonly liveAgentIds: ReadonlySet<string> | undefined;
   readonly owners: ReadonlyArray<NeedsYouOwner>;
@@ -86,14 +79,6 @@ export const useSessionWorkModel = ({ session }: Params): SessionWorkModel => {
   const openQuestions = useSessionOpenQuestions(sessionId);
   const answeredQuestions = useSessionAnsweredQuestions(sessionId);
   const dismissedQuestions = useSessionDismissedQuestions(sessionId);
-  const workflows = useAttachedWorkflowRuns({ session });
-  const orchestratingRunIds = useAppStore(
-    useShallow((s) =>
-      workflows
-        .filter(({ run }) => s.orchestratingWorkflowRuns?.[run.id] === true)
-        .map(({ run }) => run.id),
-    ),
-  );
   const resolveActivity = useResolveActivity({ sessionId });
   const jobActivity = useJobActivity({ sessionId });
   const autoTrees = useAutoTrees({ sessionId });
@@ -127,7 +112,6 @@ export const useSessionWorkModel = ({ session }: Params): SessionWorkModel => {
       buildTimelineGroups({
         sessionId,
         agents: topLevelAgents,
-        workflows,
         plans,
         artifacts,
         externalTasks,
@@ -147,12 +131,10 @@ export const useSessionWorkModel = ({ session }: Params): SessionWorkModel => {
       plans,
       questions,
       sessionId,
-      workflows,
       worktrees,
     ],
   );
 
-  const advanceByRunId = useWorkflowAdvanceStates({ sessionId, workflows, agents });
   const turnByAgentId = useLiveAgentTurns({ agents });
 
   const unreadAgentIds = useMemo(
@@ -168,16 +150,12 @@ export const useSessionWorkModel = ({ session }: Params): SessionWorkModel => {
   const settledStopIds = useMemo(() => new Set(settledStops), [settledStops]);
   const openMountIds = useOpenStopMountIds({ sessionId });
 
-  const decidingRunIds = useMemo(() => new Set<string>(orchestratingRunIds), [orchestratingRunIds]);
-
   const owners = useMemo(
     () =>
       needsYouOwners({
         items: buildTimelineStream({
           entries: model.entries,
           unreadAgentIds,
-          advanceByRunId,
-          decidingRunIds,
           dayLabelFor: dayLabel,
           showQuestions: false,
           resolveFactsByAgentId: resolveActivity.factsByAgentId,
@@ -193,9 +171,7 @@ export const useSessionWorkModel = ({ session }: Params): SessionWorkModel => {
         openMountIds,
       }),
     [
-      advanceByRunId,
       autoFactsByAgentId,
-      decidingRunIds,
       events,
       jobActivity,
       liveAgentIds,
@@ -215,9 +191,6 @@ export const useSessionWorkModel = ({ session }: Params): SessionWorkModel => {
     settledStopIds,
     events,
     autoTrees,
-    workflows,
-    advanceByRunId,
-    decidingRunIds,
     unreadAgentIds,
     liveAgentIds,
     owners,

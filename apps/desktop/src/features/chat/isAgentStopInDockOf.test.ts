@@ -44,9 +44,7 @@ describe('isAgentStopInDockOf', () => {
         stop: () => undefined,
       },
       scoped: null,
-      stopLabel: null,
       isRunning: isAgentRunningOf({ turn, status }),
-      sentence: null,
       hasOpenAsk: false,
       isStoppedAnswer: false,
     });

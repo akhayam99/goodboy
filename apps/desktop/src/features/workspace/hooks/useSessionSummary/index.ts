@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import type {
-  Agent,
   PullRequestStateKind,
   Session,
   SessionAttentionReason,
@@ -26,8 +25,6 @@ import {
 import { distinctTasks } from '../../../../shared/utils/distinctTasks';
 import { stateDescription } from '../../../../shared/utils/statePresentation';
 import { formatAge } from '../../../../shared/utils/time/formatAge';
-import { useAttachedWorkflowRuns } from '../../../workflows/useAttachedWorkflowRuns';
-import { workflowProgress, type WorkflowProgress } from './workflowProgress';
 import { useNow } from '../../../../shared/hooks/useNow';
 
 export type SessionSummary = {
@@ -42,10 +39,8 @@ export type SessionSummary = {
   readonly addsFact: boolean;
   readonly description: string;
   readonly prState: PullRequestStateKind | null;
-  readonly progress: WorkflowProgress | null;
   readonly tasks: ReadonlyArray<SessionExternalTask>;
   readonly agentCount: number | null;
-  readonly isAutorun: boolean;
   readonly cost: number | null;
   readonly isCountsLoading: boolean;
   readonly age: string;
@@ -59,10 +54,6 @@ export const useSessionSummary = ({ session }: Params): SessionSummary => {
   const now = useNow(30_000);
   const id = session.id as SessionId;
   const stageInfo = useSessionStageInfo(session);
-  const phaseRuns = useAppStore(
-    (s) => s.sessionPhaseRuns[id] ?? (EMPTY_ARRAY as ReadonlyArray<Agent>),
-  );
-  const runs = useAttachedWorkflowRuns({ session });
   const linkedTasks = useAppStore(
     (s) => s.sessionExternalTasks[id] ?? (EMPTY_ARRAY as ReadonlyArray<SessionExternalTask>),
   );
@@ -79,16 +70,11 @@ export const useSessionSummary = ({ session }: Params): SessionSummary => {
   const cost = isCostLoaded ? spent : null;
   const isCountsLoading = !isAgentsLoaded || (!isCostLoaded && isCostPending);
 
-  const progress = useMemo(() => workflowProgress({ runs, agents: phaseRuns }), [runs, phaseRuns]);
-
   const presentation = describeSessionStage(stageInfo);
   const words =
     stageInfo.attention === null
       ? null
       : attentionWordsOf({ reason: stageInfo.attention, counts: stageInfo });
-  const isAutorun =
-    stageInfo.stage === 'running' &&
-    session.workflowRuns.some((run) => run.autoRun && run.discardedAt == null);
 
   return {
     stage: stageInfo.stage,
@@ -104,10 +90,8 @@ export const useSessionSummary = ({ session }: Params): SessionSummary => {
       presentation: words === null ? presentation : { ...presentation, reason: words },
     }),
     prState: stageInfo.prState,
-    progress,
     tasks,
     agentCount,
-    isAutorun,
     cost,
     isCountsLoading,
     age: formatAge({ from: session.updatedAt, now }),

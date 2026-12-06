@@ -1,12 +1,9 @@
-import { useEffect, useState } from 'react';
 import type { MountId } from '@goodboy/types';
 import { brandedId } from '../../../../../features/history/testing/brandedId';
-import { TerminalStudio } from '../../../../../features/terminal/components/TerminalStudio';
 import type { TerminalTab, TerminalTabId } from '../../../../../shared/types/terminal';
 import { useAppStore } from '../../../../../store';
 import { sessionTerminalOwner } from '../../../../../store/slices/terminal/terminalOwner';
-import { SESSION, SESSION_ID, seedActivityRunScene } from '../activityRunSeed';
-import { PageSheet } from '../PageSheet';
+import { SESSION_ID } from '../activityRunSeed';
 import { mockSceneIpc } from '../mockSceneIpc';
 import {
   devServerLines,
@@ -20,9 +17,7 @@ const WORKTREE = '~/code/harborline/payments-api/.goodboy/worktrees/gb-7k2q9x';
 const SESSION_TERMINAL = brandedId<TerminalTabId>({ value: `${SESSION_ID}::t1` });
 const SECOND_TERMINAL = brandedId<TerminalTabId>({ value: `${SESSION_ID}::t2` });
 const THIRD_TERMINAL = brandedId<TerminalTabId>({ value: `${SESSION_ID}::t3` });
-const FOLDER = '~/code/harborline';
 const STAGE_WIDTH = 1280;
-const NOOP = () => undefined;
 const PAYMENTS_MOUNT_ID = brandedId<MountId>({ value: 'mock-run-mount-payments' });
 const CONSOLE_MOUNT_ID = brandedId<MountId>({ value: 'mock-run-mount-console' });
 
@@ -91,64 +86,8 @@ const openDrawerOnFirst = ({}: SeedParams): void => {
   });
 };
 
-const TerminalPageScene = ({}: SeedParams) => {
-  const [isReady, setIsReady] = useState(false);
-
-  useEffect(() => {
-    seedActivityRunScene();
-    seedTabs({});
-    const workspaceId = useAppStore.getState().currentWorkspaceId;
-    if (workspaceId !== null) {
-      useAppStore.setState({
-        terminalTabs: {
-          ...useAppStore.getState().terminalTabs,
-          [`ws:${workspaceId}`]: [
-            {
-              id: brandedId<TerminalTabId>({ value: `ws:${workspaceId}::t1` }),
-              owner: { kind: 'workspace', workspaceId },
-              title: 'harborline',
-              cwd: FOLDER,
-              status: 'running',
-              createdAt: 0,
-            },
-          ],
-        },
-      });
-      useAppStore.getState().navigate({
-        studio: {
-          kind: 'terminal',
-          terminalId: SESSION_TERMINAL,
-          sessionId: SESSION_ID,
-          worktree: `${SESSION_ID}#m:${PAYMENTS_MOUNT_ID}`,
-        },
-      });
-    }
-    setIsReady(true);
-  }, []);
-
-  const workspaceId = useAppStore((state) => state.currentWorkspaceId);
-  if (!isReady || workspaceId === null) {
-    return null;
-  }
-
-  return (
-    <main className="flex h-screen overflow-hidden bg-background text-foreground">
-      <PageSheet>
-        <TerminalStudio
-          workspaceId={workspaceId}
-          terminalId={SESSION_TERMINAL}
-          sessionId={SESSION.id}
-          worktree={`${SESSION_ID}#m:${PAYMENTS_MOUNT_ID}`}
-          onClose={NOOP}
-        />
-      </PageSheet>
-    </main>
-  );
-};
-
 export const U25_B_TERMINAL_DRAWER_SCENES = {
   'terminal-drawer-session': () => (
     <DrawerStage width={STAGE_WIDTH} prepare={() => openDrawerOnFirst({})} />
   ),
-  'terminal-drawer-page': TerminalPageScene,
 };

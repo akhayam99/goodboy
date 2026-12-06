@@ -111,6 +111,7 @@ import { m252AcpAgents } from './m252-acp-agents';
 import { m253ChatsAnyProvider } from './m253-chats-any-provider';
 import { m254InitiativeLevels } from './m254-initiative-levels';
 import { m255RunRoute } from './m255-run-route';
+import { m256DropExportedRuns } from './m256-drop-exported-runs';
 import { m001Initial } from './m001-initial';
 import { m002TelemetryKind } from './m002-telemetry-kind';
 import { m003SessionProvider } from './m003-session-provider';
@@ -515,4 +516,5 @@ export const migrations: ReadonlyArray<Migration> = [
   { version: 253, sql: m253ChatsAnyProvider },
   { version: 254, sql: m254InitiativeLevels },
   { version: 255, sql: m255RunRoute },
+  { version: 256, sql: m256DropExportedRuns },
 ];

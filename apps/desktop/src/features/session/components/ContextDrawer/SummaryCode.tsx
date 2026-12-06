@@ -1,7 +1,7 @@
 import { FOCUS_RING, Tooltip, cn } from '@goodboy/ui';
 import { shortPathOf } from './shortPathOf';
 
-const CODE_CLASS = 'text-code-row text-muted-foreground [overflow-wrap:anywhere]';
+const CODE_CLASS = 'text-code text-muted-foreground [overflow-wrap:anywhere]';
 
 type Props = {
   readonly value: string;

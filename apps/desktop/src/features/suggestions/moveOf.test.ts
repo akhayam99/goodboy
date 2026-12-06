@@ -10,7 +10,6 @@ const SESSION = brandId<SessionId>({ value: 'session-northwind' });
 
 const SIGNALS: NextStepSignals = {
   sessionId: SESSION,
-  workflowRuns: [],
   plans: [],
   consumedPlanIds: new Set(),
   openQuestionCount: 0,

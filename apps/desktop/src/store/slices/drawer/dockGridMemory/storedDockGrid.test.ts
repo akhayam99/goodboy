@@ -82,7 +82,7 @@ describe('the dock grid as the session stores it', () => {
     expect(parseStoredDockGrid({ raw: storedDockGridOf({ grid }) })?.columns).toEqual(grid.columns);
   });
 
-  it('leaves the pull request panel out of the saved row, so the previous release reads it', () => {
+  it('keeps the pull request panel and its focus in the saved row', () => {
     const grid: DrawerGrid = {
       ...GRID,
       columns: [
@@ -99,10 +99,7 @@ describe('the dock grid as the session stores it', () => {
       focus: { at: 'tool', kind: 'pull-request' },
     };
 
-    const stored = storedDockGridOf({ grid });
-
-    expect(stored).not.toContain('pull-request');
-    expect(parseStoredDockGrid({ raw: stored })).toEqual({ ...GRID, focus: { at: 'page' } });
+    expect(parseStoredDockGrid({ raw: storedDockGridOf({ grid }) })).toEqual(grid);
   });
 
   it('writes no face and no detail, and still reads a row an older build saved with them', () => {

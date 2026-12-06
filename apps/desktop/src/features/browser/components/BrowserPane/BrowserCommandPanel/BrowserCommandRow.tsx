@@ -92,7 +92,7 @@ export const BrowserCommandRow = ({ row, id, isSelected, onHover, onRun }: Props
         {commandIconOf({ row })}
       </span>
       <span className="flex min-w-0 flex-1 items-baseline gap-2">
-        <span className="min-w-0 truncate text-row text-foreground">{title}</span>
+        <span className="min-w-0 truncate text-ui text-foreground">{title}</span>
         <span
           className={cn(
             'min-w-0 flex-1 truncate text-faint-foreground',

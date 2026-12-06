@@ -9,8 +9,6 @@ import {
   type PullRequestState,
   type SessionEventId,
   type SessionId,
-  type StepId,
-  type WorkflowId,
   type WorkflowRunId,
 } from '@goodboy/types';
 import {
@@ -77,15 +75,9 @@ const derive = ({
 }) =>
   deriveFrom({
     sessionId,
-    workflowRuns: [
-      {
-        id: 'run-1' as WorkflowRunId,
-        title: 'Build',
-        advanceState: { kind: 'ready', stepId: 'step-1' as StepId },
-        isRunning,
-      },
+    plans: [
+      { id: planId, title: 'Plan', status: 'active', creatorHasOpenQuestions, isHeldByAuto: false },
     ],
-    plans: [{ id: planId, title: 'Plan', status: 'active', creatorHasOpenQuestions, isOwnedByRun }],
     consumedPlanIds,
     openQuestionCount,
     hasPullRequest,
@@ -122,38 +114,6 @@ describe('deriveNextSteps', () => {
       'rebase-project',
     ]);
     expect(suggestions[0]?.payload).toEqual({ count: 2, firstQuestion: null, rootAgentId: null });
-  });
-
-  it('uses the shared plan-ready union gates', () => {
-    expect(derive({ isRunning: true }).some((suggestion) => suggestion.kind === 'plan-ready')).toBe(
-      false,
-    );
-    expect(
-      derive({ creatorHasOpenQuestions: true }).some(
-        (suggestion) => suggestion.kind === 'plan-ready',
-      ),
-    ).toBe(false);
-    expect(
-      derive({ consumedPlanIds: new Set([planId]) }).some(
-        (suggestion) => suggestion.kind === 'plan-ready',
-      ),
-    ).toBe(false);
-    expect(derive({}).some((suggestion) => suggestion.kind === 'plan-ready')).toBe(true);
-  });
-
-  it('never offers the plan while a live run owns it, running step or not', () => {
-    expect(
-      derive({ isOwnedByRun: true }).some((suggestion) => suggestion.kind === 'plan-ready'),
-    ).toBe(false);
-    expect(
-      derive({ isOwnedByRun: true, isRunning: false }).some(
-        (suggestion) => suggestion.kind === 'plan-ready',
-      ),
-    ).toBe(false);
-  });
-
-  it('leaves the ready step of a started run to the Start of its Activity row', () => {
-    expect(derive({}).some((suggestion) => suggestion.kind === 'workflow-next-step')).toBe(false);
   });
 
   it('carries the fixable comment count of the selected source, on any host', () => {
@@ -245,7 +205,6 @@ describe('deriveNextSteps', () => {
     }) =>
       deriveFrom({
         sessionId,
-        workflowRuns: [],
         plans: [],
         consumedPlanIds: new Set<PlanId>(),
         openQuestionCount: 0,
@@ -281,7 +240,6 @@ describe('deriveNextSteps', () => {
   it('collapses two mounts of one project into one ordered rebase suggestion', () => {
     const suggestions = deriveFrom({
       sessionId,
-      workflowRuns: [],
       plans: [],
       consumedPlanIds: new Set<PlanId>(),
       openQuestionCount: 0,
@@ -327,7 +285,6 @@ describe('deriveNextSteps', () => {
   it('sorts several projects by distance and then project name without reordering ties', () => {
     const suggestions = deriveFrom({
       sessionId,
-      workflowRuns: [],
       plans: [],
       consumedPlanIds: new Set<PlanId>(),
       openQuestionCount: 0,
@@ -416,7 +373,6 @@ describe('deriveNextSteps', () => {
     const rebaseOf = (projects: ReadonlyArray<ReturnType<typeof behindProject>>) =>
       deriveFrom({
         sessionId,
-        workflowRuns: [],
         plans: [],
         consumedPlanIds: new Set<PlanId>(),
         openQuestionCount: 0,
@@ -499,7 +455,6 @@ describe('deriveNextSteps', () => {
 
 const BASE_PARAMS = {
   sessionId,
-  workflowRuns: [],
   plans: [],
   consumedPlanIds: new Set<PlanId>(),
   openQuestionCount: 0,
@@ -664,89 +619,6 @@ describe('deriveNextSteps eleven new kinds', () => {
       agents: [agent({ status: 'failed', workflowRunId: 'run-1' as WorkflowRunId })],
     });
     expect(suggestions.some((candidate) => candidate.kind === 'retry-agent')).toBe(false);
-  });
-
-  it('suggests continuing with the recommended workflow once a standalone scout finishes', () => {
-    const suggestions = deriveFrom({
-      ...BASE_PARAMS,
-      agents: [agent({ status: 'completed', roleKind: 'scout', label: 'Scout' })],
-      hasGoal: true,
-      recommendedWorkflow: { id: 'workflow-1' as WorkflowId, name: 'Plan and ship' },
-    });
-    const suggestion = suggestions.find((candidate) => candidate.kind === 'continue-with-workflow');
-    expect(suggestion?.title).toBe('Continue with a workflow');
-    expect(suggestion?.detail).toBe('Plan and ship picks up from what Scout found');
-    expect(suggestion?.payload).toEqual({
-      workflowId: 'workflow-1',
-      workflowName: 'Plan and ship',
-    });
-  });
-
-  it('suggests continuing with a workflow once a standalone generic agent finishes too', () => {
-    const suggestions = deriveFrom({
-      ...BASE_PARAMS,
-      agents: [agent({ status: 'completed', roleKind: 'generic' })],
-      hasGoal: true,
-      recommendedWorkflow: { id: 'workflow-1' as WorkflowId, name: 'Plan and ship' },
-    });
-    expect(suggestions.some((candidate) => candidate.kind === 'continue-with-workflow')).toBe(true);
-  });
-
-  it('never suggests continuing with a workflow for an implementer, a running workflow, no goal, or no preset', () => {
-    const implementerFinished = deriveFrom({
-      ...BASE_PARAMS,
-      agents: [agent({ status: 'completed', roleKind: 'implementer' })],
-      hasGoal: true,
-      recommendedWorkflow: { id: 'workflow-1' as WorkflowId, name: 'Plan and ship' },
-    });
-    expect(
-      implementerFinished.some((candidate) => candidate.kind === 'continue-with-workflow'),
-    ).toBe(false);
-
-    const workflowAlreadyAttached = deriveFrom({
-      ...BASE_PARAMS,
-      agents: [agent({ status: 'completed', roleKind: 'scout' })],
-      workflowRuns: [
-        {
-          id: 'run-1' as WorkflowRunId,
-          title: 'Existing run',
-          advanceState: { kind: 'blocked' },
-          isRunning: false,
-        },
-      ],
-      hasGoal: true,
-      recommendedWorkflow: { id: 'workflow-1' as WorkflowId, name: 'Plan and ship' },
-    });
-    expect(
-      workflowAlreadyAttached.some((candidate) => candidate.kind === 'continue-with-workflow'),
-    ).toBe(false);
-
-    const noGoal = deriveFrom({
-      ...BASE_PARAMS,
-      agents: [agent({ status: 'completed', roleKind: 'scout' })],
-      hasGoal: false,
-      recommendedWorkflow: { id: 'workflow-1' as WorkflowId, name: 'Plan and ship' },
-    });
-    expect(noGoal.some((candidate) => candidate.kind === 'continue-with-workflow')).toBe(false);
-
-    const noPreset = deriveFrom({
-      ...BASE_PARAMS,
-      agents: [agent({ status: 'completed', roleKind: 'scout' })],
-      hasGoal: true,
-      recommendedWorkflow: null,
-    });
-    expect(noPreset.some((candidate) => candidate.kind === 'continue-with-workflow')).toBe(false);
-  });
-
-  it('offers continuing with a workflow again once the session only has a discarded run', () => {
-    const suggestions = deriveFrom({
-      ...BASE_PARAMS,
-      agents: [agent({ status: 'completed', roleKind: 'scout' })],
-      hasGoal: true,
-      hasEverAttachedWorkflow: false,
-      recommendedWorkflow: { id: 'workflow-1' as WorkflowId, name: 'Plan and ship' },
-    });
-    expect(suggestions.some((candidate) => candidate.kind === 'continue-with-workflow')).toBe(true);
   });
 
   it('suggests fixing failing checks on an open PR', () => {
@@ -1156,19 +1028,6 @@ describe('deriveNextSteps eleven new kinds', () => {
       ['an agent runs', { agents: [agent({ status: 'running' })] }],
       ['an agent waits to start', { agents: [agent({ status: 'pending' })] }],
       ['an agent is blocked', { agents: [agent({ status: 'blocked' })] }],
-      [
-        'a run is working',
-        {
-          workflowRuns: [
-            {
-              id: brandId<WorkflowRunId>({ value: 'run-1' }),
-              title: 'Build',
-              advanceState: { kind: 'running' },
-              isRunning: true,
-            },
-          ],
-        },
-      ],
     ])('offers nothing while %s', (_name, over) => {
       const suggestions = deriveFrom({ ...BASE_PARAMS, settledBranches: MERGED, ...over });
 

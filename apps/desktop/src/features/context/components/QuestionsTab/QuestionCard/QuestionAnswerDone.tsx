@@ -11,7 +11,7 @@ export const QuestionAnswerDone = ({ label, answer, onUndo }: Props) => (
   <div data-question-result="" className="flex min-w-0 flex-col gap-1">
     {answer !== null && (
       <Tooltip content={answer}>
-        <p data-question-answer="" className="truncate text-row text-foreground select-text">
+        <p data-question-answer="" className="truncate text-ui text-foreground select-text">
           {answer}
         </p>
       </Tooltip>

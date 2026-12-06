@@ -2,8 +2,7 @@
 
 > **Read this when** you change how workflows and saved steps are listed,
 > imported, restored, edited or titled, or when a preset run starts. **Not
-> for** the Every run tab ([rules.md](rules.md)) or the pages of a run
-> ([run-pages.md](run-pages.md)).
+> for** the Every run tab ([rules.md](rules.md)) or the pages of a run.
 
 The Workflows studio keeps the workflows of a workspace. Its tabs are
 **Workflows**, **Every run** and **Saved steps** (`StudioHomeTabs`).
@@ -67,8 +66,6 @@ and the model.
 - The footer has one primary, **Done**, and a `⋯` with **Duplicate**, **Save
   as step**, **Move up**, **Move down** and **Delete step** (at once, with
   **Undo**). The grip drags a step and its arrow keys move it.
-- A step added to a running run opens the same editor (`RunStepDraft`), with
-  **Add step** as its primary and **Discard step** in place of Delete.
 
 ### Saved steps
 
@@ -109,8 +106,7 @@ Until the title arrives, or when the run has no goal, screens show the workflow
 name. An orchestrated run keeps the name generated for its workflow
 (`generateWorkflowTitle` renames one that started on the fallback name) and
 gets no second title. You
-rename a run from its title on the run page or its row on Runs
-(`useRunTitleRename`, `useRunRowRename`). That name stays with the run, and
+rename a run from its row on Runs. That name stays with the run, and
 the preset keeps its own name.
 
 ## When a run starts
@@ -125,7 +121,7 @@ change them (`stopsOfLevel`):
 
 - **1**: the run waits for your go after each step.
 - **2** and **3**: the run goes on its own but holds once the plan is
-  written, until you approve it ([plans.md](plans.md)).
+  written, until you approve it.
 - **4** and **5**: each next step starts by itself.
 
 No level merges, releases or deploys. Search finds older names such as

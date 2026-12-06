@@ -74,7 +74,6 @@ export const modelOf = ({
   const { entries } = buildTimelineGroups({
     sessionId: SESSION_ID,
     agents,
-    workflows: runs,
     plans: [],
     artifacts: [],
     externalTasks: [],

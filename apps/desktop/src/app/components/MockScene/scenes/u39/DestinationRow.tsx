@@ -31,7 +31,7 @@ export const DestinationRow = ({ destination, entry }: Props) => {
   const { shortcutId, menuId } = destination;
   return (
     <tr data-destination={destination.id}>
-      <th scope="row" className="px-3 py-2 text-left text-row">
+      <th scope="row" className="px-3 py-2 text-left text-ui">
         {destination.label}
       </th>
       <td className="px-3 py-2">

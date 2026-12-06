@@ -25,8 +25,6 @@ vi.mock('../../permissions/permissions', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ProviderRunId } from '@goodboy/types';
-
-const FIX_RUN: ProviderRunId = JSON.parse(JSON.stringify('run-fix'));
 import { insertAgent, insertSession, insertWorkspace } from '@goodboy/db';
 import { aSession } from '@goodboy/types/testing';
 import {
@@ -35,7 +33,6 @@ import {
   injectDbFault,
   openStorySqlite,
   resetStoryStore,
-  rowsOf,
   storySqlite,
   storySpies,
   STORE_IMPORT_TIMEOUT_MS,
@@ -54,6 +51,8 @@ import { buildTimelineStream } from '../../session/timeline/buildTimelineStream'
 import { needsYouOwners } from '../../session/timeline/needsYou';
 import { dayLabel } from '../../session/timeline/dayLabel';
 import { resetWorktreeStatusCache } from '../../../store/runtime/worktreeStatuses/cache';
+
+const FIX_RUN: ProviderRunId = JSON.parse(JSON.stringify('run-fix'));
 
 let store: StoryStore;
 let seed: ReturnType<typeof checksAnalyzeSeed>;
@@ -404,7 +403,6 @@ describe('Apply fix with the real store and SQLite', () => {
     const { entries } = buildTimelineGroups({
       sessionId: seed.sessionId,
       agents,
-      workflows: [],
       plans: [],
       artifacts: [],
       externalTasks: [],
@@ -428,7 +426,6 @@ describe('Apply fix with the real store and SQLite', () => {
     const { entries } = buildTimelineGroups({
       sessionId: seed.sessionId,
       agents,
-      workflows: [],
       plans: [],
       artifacts: [],
       externalTasks: [],
@@ -440,8 +437,6 @@ describe('Apply fix with the real store and SQLite', () => {
     const { items } = buildTimelineStream({
       entries,
       unreadAgentIds: new Set(),
-      advanceByRunId: new Map(),
-      decidingRunIds: new Set(),
       dayLabelFor: ({ at }) => dayLabel({ at, now: new Date(at) }),
     });
     expect(needsYouOwners({ items, entries: [], events: [] })).toEqual([]);

@@ -24,8 +24,8 @@
   line-height: 28px;
 }
 .artifact-prose :where(table) {
-  font-size: var(--text-row);
-  line-height: var(--text-row--line-height);
+  font-size: var(--text-ui);
+  line-height: var(--text-ui--line-height);
 }
 .artifact-prose :where(pre) {
   font-size: var(--text-meta);

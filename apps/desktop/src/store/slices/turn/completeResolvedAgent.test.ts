@@ -8,7 +8,6 @@ import type {
   ResolveThread,
   Session,
   SessionId,
-  StepId,
   WorkflowId,
   WorkflowRunId,
   WorkspaceId,
@@ -85,14 +84,6 @@ const session: Session = {
   titleUserEdited: false,
   createdAt: NOW,
   updatedAt: NOW,
-};
-
-const plannerStepAgent: Agent = {
-  ...agent,
-  name: 'plan the work',
-  kind: 'planner',
-  stepId: 'step-1' as StepId,
-  workflowRunId: 'run-1' as WorkflowRunId,
 };
 
 const sessionWithWorkflowRun: Session = {
@@ -523,163 +514,6 @@ describe('completeResolvedAgent', () => {
       expect.objectContaining({ output: assistantText }),
     );
   });
-  it('counts a plan artifact envelope as the workflow step output', async () => {
-    const { state, set, get } = createHarness({});
-    const finalizeWorkflowStep = vi.fn(async () => ({ shouldAutoAdvance: true }));
-    Object.assign(state, { finalizeWorkflowStep });
-    state.sessionPhaseRuns = { [SESSION_ID]: [plannerStepAgent] };
-    const body = JSON.stringify({
-      title: 'Ship it',
-      format: 'markdown',
-      content: 'step one',
-    });
-
-    const advance = await completeResolvedAgent({
-      set,
-      get,
-      sessionId: SESSION_ID,
-      resolvedAgentId: AGENT_ID,
-      assistantText: `<<artifact v=1 kind=plan>>\n${body}\n<</artifact>>`,
-      now: () => NOW,
-    });
-
-    expect(finalizeWorkflowStep).toHaveBeenCalledWith(
-      SESSION_ID,
-      AGENT_ID,
-      expect.any(String),
-      true,
-      { didAgentDie: false },
-    );
-    expect(advance).toBe(true);
-  });
-
-  it('still counts the legacy plan marker as the workflow step output', async () => {
-    const { state, set, get } = createHarness({});
-    const finalizeWorkflowStep = vi.fn(async () => ({ shouldAutoAdvance: true }));
-    Object.assign(state, { finalizeWorkflowStep });
-    state.sessionPhaseRuns = { [SESSION_ID]: [plannerStepAgent] };
-
-    await completeResolvedAgent({
-      set,
-      get,
-      sessionId: SESSION_ID,
-      resolvedAgentId: AGENT_ID,
-      assistantText: '<<plan>>\nShip it\nstep one\n<</plan>>',
-      now: () => NOW,
-    });
-
-    expect(finalizeWorkflowStep).toHaveBeenCalledWith(
-      SESSION_ID,
-      AGENT_ID,
-      expect.any(String),
-      true,
-      { didAgentDie: false },
-    );
-  });
-
-  it('leaves the step open when the plan arrives with a blocking question', async () => {
-    const { state, set, get } = createHarness({});
-    const finalizeWorkflowStep = vi.fn(async () => ({ shouldAutoAdvance: false }));
-    Object.assign(state, { finalizeWorkflowStep });
-    state.sessionPhaseRuns = { [SESSION_ID]: [plannerStepAgent] };
-    const body = JSON.stringify({
-      title: 'Ship it',
-      format: 'markdown',
-      content: 'step one',
-    });
-    const question =
-      '<<ctx-question suggestions="renew the key|drop the provider" recommended="renew the key" select="one" blocking="true">>renew the expired key?<</ctx-question>>';
-
-    const advance = await completeResolvedAgent({
-      set,
-      get,
-      sessionId: SESSION_ID,
-      resolvedAgentId: AGENT_ID,
-      assistantText: `${question}\n<<artifact v=1 kind=plan>>\n${body}\n<</artifact>>`,
-      now: () => NOW,
-    });
-
-    expect(finalizeWorkflowStep).toHaveBeenCalledWith(
-      SESSION_ID,
-      AGENT_ID,
-      expect.any(String),
-      false,
-      { didAgentDie: false },
-    );
-    expect(advance).toBe(false);
-  });
-
-  it('does not let a report envelope stand in for the plan a step owes', async () => {
-    const { state, set, get } = createHarness({});
-    const finalizeWorkflowStep = vi.fn(async () => ({ shouldAutoAdvance: false }));
-    Object.assign(state, { finalizeWorkflowStep });
-    state.sessionPhaseRuns = { [SESSION_ID]: [plannerStepAgent] };
-    const body = JSON.stringify({ title: 'Report', format: 'markdown', content: '## Outcome' });
-
-    await completeResolvedAgent({
-      set,
-      get,
-      sessionId: SESSION_ID,
-      resolvedAgentId: AGENT_ID,
-      assistantText: `<<artifact v=1 kind=report>>\n${body}\n<</artifact>>`,
-      now: () => NOW,
-    });
-
-    expect(finalizeWorkflowStep).toHaveBeenCalledWith(
-      SESSION_ID,
-      AGENT_ID,
-      expect.any(String),
-      false,
-      { didAgentDie: false },
-    );
-  });
-
-  it('routes a question delegate to its own branch, above the fan-out branch', async () => {
-    const { state, set, get } = createHarness({});
-    const resolveQuestionDelegate = vi.fn(async () => undefined);
-    const advanceScoutTree = vi.fn(async () => undefined);
-    const advanceClusterImplementation = vi.fn(async () => undefined);
-    Object.assign(state, {
-      resolveQuestionDelegate,
-      advanceScoutTree,
-      advanceClusterImplementation,
-    });
-    state.sessionPhaseRuns = {
-      [SESSION_ID]: [
-        {
-          ...agent,
-          kind: 'scout',
-          name: 'answer: pick a database',
-          parentAgentId: 'asker-1' as AgentId,
-          sourceKind: 'open_question',
-          sourceThreadId: 'oq-1',
-          sourceThreadIds: undefined,
-        },
-      ],
-    };
-    const assistantText =
-      '<<fan-out>>\n- area: a\n- area: b\n<</fan-out>>\n<<oq-answer>>Postgres<</oq-answer>>';
-
-    const advance = await completeResolvedAgent({
-      set,
-      get,
-      sessionId: SESSION_ID,
-      resolvedAgentId: AGENT_ID,
-      assistantText,
-      now: () => NOW,
-    });
-
-    expect(resolveQuestionDelegate).toHaveBeenCalledWith({
-      sessionId: SESSION_ID,
-      agentId: AGENT_ID,
-      assistantText,
-    });
-    expect(advanceScoutTree).not.toHaveBeenCalled();
-    expect(advanceClusterImplementation).not.toHaveBeenCalled();
-    expect(h.invokeAgentUpdateStatus).not.toHaveBeenCalled();
-    expect(advance).toBeNull();
-  });
-
   it('settles a follow-up of another kind on its own instead of as a cluster part', async () => {
     const { state, set, get } = createHarness({});
     const advanceScoutTree = vi.fn(async () => undefined);
@@ -858,31 +692,6 @@ describe('completeResolvedAgent', () => {
     expect(rowFor({ state, threadId: 'PRRT_OTHER' })).toBeUndefined();
   });
 
-  it('pauses a workflow step run with needs-approval instead of finalizing it', async () => {
-    const { state, set, get } = createHarness({ sessionOverride: sessionWithWorkflowRun });
-    state.sessionPhaseRuns[SESSION_ID] = [plannerStepAgent];
-    state.agentTurnState[AGENT_ID] = { kind: 'blocked' };
-
-    const shouldAutoAdvance = await completeResolvedAgent({
-      set,
-      get,
-      sessionId: SESSION_ID,
-      resolvedAgentId: AGENT_ID,
-      assistantText: 'the model tried to run a command and was blocked',
-      now: () => NOW,
-    });
-
-    expect(shouldAutoAdvance).toBe(false);
-    expect(h.invokeAgentUpdateStatus).not.toHaveBeenCalled();
-    expect(h.updateWorkflowRunOrchestrationStop).toHaveBeenCalledWith(
-      expect.anything(),
-      'run-1',
-      expect.objectContaining({ kind: 'needs-approval' }),
-    );
-    const run = state.sessions[0]?.workflowRuns[0];
-    expect(run?.orchestrationStop?.kind).toBe('needs-approval');
-  });
-
   describe('artifact outcome', () => {
     const reportAgent: Agent = {
       ...agent,
@@ -890,14 +699,8 @@ describe('completeResolvedAgent', () => {
       kind: 'report',
       sourceThreadIds: undefined,
     };
-    const reportStepAgent: Agent = {
-      ...reportAgent,
-      stepId: 'step-1' as StepId,
-      workflowRunId: 'run-1' as WorkflowRunId,
-    };
     const header = JSON.stringify({ title: 'Acme weekly', format: 'markdown' });
     const capturedReport = `<<artifact v=1 kind=report>>\n${header}\n## Week\nAll "green".\n<</artifact>>`;
-    const brokenReport = '<<artifact v=1 kind=report>>\ntitle: Acme weekly\n<</artifact>>';
 
     const run = async ({
       rows,
@@ -925,20 +728,6 @@ describe('completeResolvedAgent', () => {
       });
       return { advance, finalizeWorkflowStep };
     };
-
-    it('blocks a report agent whose block could not be captured instead of completing it', async () => {
-      const { advance } = await run({ rows: [reportAgent], assistantText: brokenReport });
-
-      expect(advance).toBeNull();
-      expect(h.invokeAgentUpdateStatus).toHaveBeenCalledWith(
-        AGENT_ID,
-        expect.objectContaining({ status: 'blocked' }),
-      );
-      expect(h.invokeAgentUpdateStatus).not.toHaveBeenCalledWith(
-        AGENT_ID,
-        expect.objectContaining({ status: 'completed' }),
-      );
-    });
 
     it('blocks a report agent that ended its first turn without any artifact block', async () => {
       await run({ rows: [reportAgent], assistantText: 'here is the report in prose' });
@@ -970,67 +759,5 @@ describe('completeResolvedAgent', () => {
         expect.objectContaining({ status: 'completed' }),
       );
     });
-
-    it('blocks a report step that claims done without a captured artifact', async () => {
-      const { advance, finalizeWorkflowStep } = await run({
-        rows: [reportStepAgent],
-        assistantText: `${brokenReport}\n<<step-done id="${AGENT_ID}">>`,
-      });
-
-      expect(advance).toBe(false);
-      expect(finalizeWorkflowStep).not.toHaveBeenCalled();
-      expect(h.invokeAgentUpdateStatus).toHaveBeenCalledWith(
-        AGENT_ID,
-        expect.objectContaining({ status: 'blocked' }),
-      );
-    });
-
-    it('lets a captured report satisfy its step even when the repair turn has no step marker', async () => {
-      const { advance, finalizeWorkflowStep } = await run({
-        rows: [reportStepAgent],
-        assistantText: capturedReport,
-      });
-
-      expect(advance).toBe(true);
-      expect(finalizeWorkflowStep).toHaveBeenCalledWith(
-        SESSION_ID,
-        AGENT_ID,
-        expect.any(String),
-        true,
-        { didAgentDie: false },
-      );
-    });
-
-    it('leaves a report step without a block and without a marker to the continue path', async () => {
-      const { finalizeWorkflowStep } = await run({
-        rows: [reportStepAgent],
-        assistantText: 'still reading the evidence',
-      });
-
-      expect(finalizeWorkflowStep).toHaveBeenCalledWith(
-        SESSION_ID,
-        AGENT_ID,
-        expect.any(String),
-        false,
-        { didAgentDie: false },
-      );
-    });
-  });
-
-  it('leaves a plain blocked agent alone instead of marking it completed', async () => {
-    const { state, set, get } = createHarness({});
-    state.agentTurnState[AGENT_ID] = { kind: 'blocked' };
-
-    const shouldAutoAdvance = await completeResolvedAgent({
-      set,
-      get,
-      sessionId: SESSION_ID,
-      resolvedAgentId: AGENT_ID,
-      assistantText: 'the model tried to run a command and was blocked',
-      now: () => NOW,
-    });
-
-    expect(shouldAutoAdvance).toBeNull();
-    expect(h.invokeAgentUpdateStatus).not.toHaveBeenCalled();
   });
 });

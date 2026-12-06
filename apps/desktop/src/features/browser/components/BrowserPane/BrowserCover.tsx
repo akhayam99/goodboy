@@ -19,7 +19,7 @@ export const BrowserCover = ({ tab, title, reason }: Props) => {
       className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-subtle p-6 text-center"
     >
       <BrowserFavicon url={tab.url} />
-      <span className="max-w-full truncate text-row text-foreground">
+      <span className="max-w-full truncate text-ui text-foreground">
         {title === '' ? hostOf({ url: tab.url }) : title}
       </span>
       <span className="max-w-full truncate text-meta text-muted-foreground">

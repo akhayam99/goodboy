@@ -223,7 +223,7 @@ export const reattachLiveTurn = async ({ set, get, runId, cursor }: Params): Pro
         boundMountId: owner.mountId,
       });
     }
-    const shouldAutoAdvance = await completeResolvedAgent({
+    await completeResolvedAgent({
       set,
       get,
       sessionId,
@@ -265,9 +265,6 @@ export const reattachLiveTurn = async ({ set, get, runId, cursor }: Params): Pro
         sourceTurnId: runId,
         ...(owner.workflowRunId !== null && { workflowRunId: owner.workflowRunId }),
       });
-    }
-    if (shouldAutoAdvance === true) {
-      void get().maybeAutoAdvanceWorkflow(sessionId);
     }
   } finally {
     markTurnSettled({ agentId });

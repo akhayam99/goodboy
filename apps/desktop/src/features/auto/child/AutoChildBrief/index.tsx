@@ -48,7 +48,7 @@ export const AutoChildBrief = ({ card, routing, images, given }: Props) => {
     card.doneWhen !== null;
   return (
     <section aria-label="The task" className="flex min-w-0 flex-col gap-1 text-ui">
-      <span className="text-eyebrow text-faint-foreground">Task</span>
+      <span className="text-meta text-faint-foreground">Task</span>
       {task === null ? null : (
         <p
           data-auto-child-task=""

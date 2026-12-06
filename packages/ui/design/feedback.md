@@ -351,7 +351,7 @@ to the drafts and the delegate controls; every place uses that one.
   `text-body` muted, and file paths quoted as code become `text-code` chips in
   the full card.
 - **Options.** One tile per answer (`AnswerOptionRow`): the keyboard number in
-  a `text-meta` key cap, the label in `text-row`, a primary `Chip`
+  a `text-meta` key cap, the label in `text-ui`, a primary `Chip`
   "Recommended" on the recommended one, and a radio or checkbox indicator on
   the right. A tile at rest is `bg-fill` plus `border-soft`; hover takes
   `border`; a picked tile takes `bg-selected`, never a primary tint. "Something

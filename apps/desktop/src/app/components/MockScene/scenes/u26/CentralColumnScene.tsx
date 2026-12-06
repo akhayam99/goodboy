@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { AppShell } from '@goodboy/ui';
-import { AutoReleaseContext } from '../../../../../features/auto/autoReleaseContext';
 import { brandId, type IsoDateTime } from '@goodboy/types';
 import { applyDocumentTheme } from '../../../../../shared/lib/theme';
 import { useAppStore } from '../../../../../store';
@@ -66,20 +65,18 @@ export const CentralColumnScene = ({
     return null;
   }
   return (
-    <AutoReleaseContext.Provider value>
-      <div
-        data-shot
-        style={{ width: WIDTH, height: HEIGHT }}
-        className="[&>div]:h-full [&>div]:w-full"
-      >
-        <AppShell
-          leftRail={<ScenePlacesRail />}
-          main={<CentralColumnPane isLogOpen={isLogOpen} />}
-          drawer={isDrawerOpen ? <DrawerHost /> : null}
-          drawerSizing={drawerSizing}
-          drawerPlacement={drawerPlacement}
-        />
-      </div>
-    </AutoReleaseContext.Provider>
+    <div
+      data-shot
+      style={{ width: WIDTH, height: HEIGHT }}
+      className="[&>div]:h-full [&>div]:w-full"
+    >
+      <AppShell
+        leftRail={<ScenePlacesRail />}
+        main={<CentralColumnPane isLogOpen={isLogOpen} />}
+        drawer={isDrawerOpen ? <DrawerHost /> : null}
+        drawerSizing={drawerSizing}
+        drawerPlacement={drawerPlacement}
+      />
+    </div>
   );
 };

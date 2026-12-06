@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { AppShell } from '@goodboy/ui';
-import { AutoReleaseContext } from '../../../../../../features/auto/autoReleaseContext';
 import { applyDocumentTheme } from '../../../../../../shared/lib/theme';
 import { ScenePlacesRail } from '../../ScenePlacesRail';
 import { CentralColumnPane } from '../../u26/CentralColumnPane';
@@ -25,14 +24,12 @@ export const ArchivedWorkScene = ({ theme, variant }: Props) => {
     return null;
   }
   return (
-    <AutoReleaseContext.Provider value>
-      <div
-        data-shot
-        style={{ width: WIDTH, height: HEIGHT }}
-        className="[&>div]:h-full [&>div]:w-full"
-      >
-        <AppShell leftRail={<ScenePlacesRail />} main={<CentralColumnPane />} drawer={null} />
-      </div>
-    </AutoReleaseContext.Provider>
+    <div
+      data-shot
+      style={{ width: WIDTH, height: HEIGHT }}
+      className="[&>div]:h-full [&>div]:w-full"
+    >
+      <AppShell leftRail={<ScenePlacesRail />} main={<CentralColumnPane />} drawer={null} />
+    </div>
   );
 };

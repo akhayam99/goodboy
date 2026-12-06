@@ -14,14 +14,10 @@ import {
 import { aProject, anAgent } from '@goodboy/types/testing';
 import type { AutoTreeView } from '../../store/slices/auto-view/state';
 import { aDelegation, aView, FIXTURE_NOW, FIXTURE_ROOT } from '../auto/testing/autoViewFixtures';
-import type { AttachedRun } from '../workflows/activeWorkflowRuns';
-import { NO_BRANCH_KEY, branchGroupsOf } from './branchGroupsOf';
+import { branchGroupsOf } from './branchGroupsOf';
 import { liveGroupsOf } from './central/now/liveGroupsOf';
 import {
   aNowAgent,
-  aNowRun,
-  aNowStepAgent,
-  aNowWorkflow,
   NOW_MOUNT_API,
   NOW_MOUNT_LEDGER,
   NOW_SESSION,
@@ -56,7 +52,6 @@ afterEach(() => {
 });
 
 type WorldParams = {
-  readonly runs?: ReadonlyArray<AttachedRun>;
   readonly agents?: ReadonlyArray<Agent>;
   readonly autoViews?: ReadonlyArray<AutoTreeView>;
   readonly questions?: ReadonlyArray<OpenQuestion>;
@@ -72,7 +67,6 @@ const BLOCKED: TurnState = {
 };
 
 const runsOf = ({
-  runs = [],
   agents = [],
   autoViews = [],
   questions = [],
@@ -81,42 +75,15 @@ const runsOf = ({
   touchedMountIds,
 }: WorldParams) =>
   sessionRunsOf({
-    attachedRuns: runs,
     agents,
     kindOverride: {},
     autoViews,
-    orchestrating: {},
     questions,
     rootTurns: {},
     turnByAgentId: turns,
-    revisingStarts: {},
     mounts,
     projects: [PAYMENTS_PROJECT, LEDGER_PROJECT],
     ...(touchedMountIds !== undefined && { touchedMountIds }),
-  });
-
-const presetRun = () =>
-  aNowRun({
-    key: 'preset',
-    title: 'Center the profile page',
-    workflow: aNowWorkflow({
-      key: 'preset',
-      name: 'Fix a layout',
-      stepNames: ['Find', 'Center', 'Check'],
-    }),
-  });
-
-const orchestratedRun = () =>
-  aNowRun({
-    key: 'plan',
-    title: 'Center every member page',
-    isDynamic: true,
-    workflow: aNowWorkflow({
-      key: 'plan',
-      name: 'Orchestrated',
-      stepNames: ['Find', 'Center'],
-      origin: 'orchestrated',
-    }),
   });
 
 type StatusParams = {
@@ -155,70 +122,6 @@ const handScout = ({ status }: StatusParams): Agent =>
   });
 
 describe('sessionRunsOf', () => {
-  it('gives one row per request, never one per step or child', () => {
-    const preset = presetRun();
-    const plan = orchestratedRun();
-    const agents = [
-      aNowStepAgent({ attached: preset, stepIndex: 0, status: 'completed', name: 'Find' }),
-      aNowStepAgent({ attached: preset, stepIndex: 1, status: 'running', name: 'Center' }),
-      aNowStepAgent({ attached: plan, stepIndex: 0, status: 'running', name: 'Find' }),
-      autoRoot({ status: 'running' }),
-      autoChild(),
-      handScout({ status: 'completed' }),
-    ];
-    const runs = runsOf({
-      runs: [preset, plan],
-      agents,
-      autoViews: [aView({ phase: 'waiting' })],
-    });
-
-    expect(runs.map((run) => run.kind).sort()).toEqual(['agent', 'auto', 'orchestrated', 'preset']);
-    expect(runs.find((run) => run.kind === 'preset')?.agentIds).toHaveLength(2);
-    expect(runs.find((run) => run.kind === 'auto')?.agentIds).toEqual([
-      FIXTURE_ROOT,
-      'agent-fixer',
-    ]);
-  });
-
-  it('reads old rows of the four kinds in place, with what they were', () => {
-    const preset = presetRun();
-    const plan = orchestratedRun();
-    const runs = runsOf({
-      runs: [preset, plan],
-      agents: [autoRoot({ status: 'completed' }), handScout({ status: 'completed' })],
-      autoViews: [aView({ phase: 'finished', rootAsk: 'Fix the team page header on mobile' })],
-    });
-    const byKind = new Map(runs.map((run) => [run.kind, run]));
-
-    expect(byKind.get('preset')).toMatchObject({
-      shape: 'plan',
-      title: 'Center the profile page',
-      origin: 'Workflow · Preset Fix a layout',
-      open: { kind: 'run', runId: preset.run.id },
-    });
-    expect(byKind.get('preset')?.isOlderRun).toBe(false);
-    expect(byKind.get('orchestrated')).toMatchObject({
-      shape: 'plan',
-      origin: 'Workflow · Orchestrated',
-      isOlderRun: true,
-      open: { kind: 'run', runId: plan.run.id },
-    });
-    expect(byKind.get('auto')).toMatchObject({
-      shape: 'lead',
-      origin: 'Lead',
-      isOlderRun: false,
-      stateWord: 'Done',
-      open: { kind: 'auto', agentId: FIXTURE_ROOT },
-    });
-    expect(byKind.get('agent')).toMatchObject({
-      shape: 'lead',
-      origin: 'Agent · Scout',
-      stateWord: 'Done',
-      progress: '1 agent',
-      open: { kind: 'agent', agentId: 'agent-scout' },
-    });
-  });
-
   it('names the preset a Lead follows from the saved route of its run', () => {
     const route = {
       shape: 'lead',
@@ -230,15 +133,12 @@ describe('sessionRunsOf', () => {
       why: 'you picked it',
     } satisfies RunRoute;
     const routed = sessionRunsOf({
-      attachedRuns: [],
       agents: [autoRoot({ status: 'running' })],
       kindOverride: {},
       autoViews: [aView({ phase: 'waiting' })],
-      orchestrating: {},
       questions: [],
       rootTurns: {},
       turnByAgentId: new Map(),
-      revisingStarts: {},
       mounts: [],
       projects: [],
       routes: { [FIXTURE_ROOT]: route, 'agent-elsewhere': { ...route, presetName: 'Other' } },
@@ -255,7 +155,6 @@ describe('sessionRunsOf', () => {
   it('says a run started from comments comes from them, with the place when there is one', () => {
     const fromComments = ({ threadIds }: ThreadParams) =>
       sessionRunsOf({
-        attachedRuns: [],
         agents: [
           {
             ...autoRoot({ status: 'running' }),
@@ -265,11 +164,9 @@ describe('sessionRunsOf', () => {
         ],
         kindOverride: {},
         autoViews: [aView({ phase: 'waiting' })],
-        orchestrating: {},
         questions: [],
         rootTurns: {},
         turnByAgentId: new Map(),
-        revisingStarts: {},
         mounts: [],
         projects: [],
         commentPlaces: { 'note:ledger-header': 'LedgerPage.tsx:24' },
@@ -282,19 +179,6 @@ describe('sessionRunsOf', () => {
     expect(
       fromComments({ threadIds: ['note:ledger-header', 'PRRT_harborline_import_order'] }),
     ).toEqual(['From 2 comments']);
-  });
-
-  it('lists the newest request first', () => {
-    const preset = presetRun();
-    const later = aNowRun({
-      key: 'later',
-      title: 'Later',
-      workflow: aNowWorkflow({ key: 'later', name: 'Fix a layout', stepNames: ['Find'] }),
-      overrides: { createdAt: brandId<IsoDateTime>({ value: '2026-10-13T12:00:00.000Z' }) },
-    });
-    const runs = runsOf({ runs: [preset, later] });
-
-    expect(runs.map((run) => run.title)).toEqual(['Later', 'Center the profile page']);
   });
 
   it('marks a hand agent with an open question as needing you', () => {
@@ -313,101 +197,6 @@ describe('sessionRunsOf', () => {
     const [row] = runsOf({ agents: [scout], questions: [question] });
 
     expect(row).toMatchObject({ dot: 'needsYou', stateWord: 'Needs you', isWaiting: true });
-  });
-});
-
-describe('the rail count, the Runs list and the Now card', () => {
-  const preset = presetRun();
-  const plan = orchestratedRun();
-  type World = Required<Pick<WorldParams, 'runs' | 'agents'>> & WorldParams;
-  const worlds: ReadonlyArray<readonly [string, World]> = [
-    [
-      'a running hand agent blocked on a permission and a running preset step',
-      {
-        runs: [preset],
-        agents: [
-          aNowStepAgent({ attached: preset, stepIndex: 0, status: 'running', name: 'Find' }),
-          handScout({ status: 'running' }),
-        ],
-        turns: new Map([['agent-scout', BLOCKED]]),
-      },
-    ],
-    [
-      'a running preset run and a running hand agent',
-      {
-        runs: [preset],
-        agents: [
-          aNowStepAgent({ attached: preset, stepIndex: 0, status: 'running', name: 'Find' }),
-          handScout({ status: 'running' }),
-        ],
-      },
-    ],
-    [
-      'a running orchestrated run, a working Auto and a finished agent',
-      {
-        runs: [plan],
-        agents: [
-          aNowStepAgent({ attached: plan, stepIndex: 0, status: 'running', name: 'Find' }),
-          autoRoot({ status: 'running' }),
-          autoChild(),
-          handScout({ status: 'completed' }),
-        ],
-        autoViews: [
-          aView({
-            phase: 'waiting',
-            delegations: [aDelegation({ key: 'fixer', role: 'implementer', state: 'running' })],
-          }),
-        ],
-      },
-    ],
-    [
-      'a failed hand agent and a finished preset run',
-      {
-        runs: [preset],
-        agents: [
-          aNowStepAgent({ attached: preset, stepIndex: 0, status: 'completed', name: 'Find' }),
-          aNowStepAgent({ attached: preset, stepIndex: 1, status: 'completed', name: 'Center' }),
-          aNowStepAgent({ attached: preset, stepIndex: 2, status: 'completed', name: 'Check' }),
-          handScout({ status: 'failed' }),
-        ],
-      },
-    ],
-  ];
-
-  it.each(worlds)('agree on %s', (_name, world) => {
-    const runs = runsOf(world);
-    const counts = sessionRunCountsOf({ runs });
-    const groups = liveGroupsOf({
-      model: nowModelOf({
-        agents: world.agents,
-        runs: world.runs,
-        autoTrees: world.autoViews ?? [],
-        turnByAgentId: world.turns ?? new Map(),
-      }),
-      agents: world.agents,
-      now: FIXTURE_NOW,
-    });
-    const listed = runs.filter((run) => !run.isArchived && run.isInProgress);
-    const slot = pageSlotOf({
-      page: 'runs',
-      facts: {
-        changedFiles: 0,
-        runs: counts.runs,
-        runningRuns: counts.runningRuns,
-        waitingRuns: counts.waitingRuns,
-        artifacts: 0,
-      },
-    });
-
-    expect(counts.runningRuns + counts.waitingRuns).toBe(listed.length);
-    expect(groups).toHaveLength(counts.runningRuns + counts.waitingRuns);
-    expect(Number(slot.text ?? '0')).toBe(
-      counts.waitingRuns > 0
-        ? counts.waitingRuns
-        : counts.runningRuns > 0
-          ? counts.runningRuns
-          : counts.runs,
-    );
   });
 });
 
@@ -529,75 +318,6 @@ describe('the Runs grid order and the states it files', () => {
 });
 
 describe('the verb on a stopped or ready run', () => {
-  const OPERATOR_STOP = { kind: 'operator', message: 'You stopped this run.' } as const;
-
-  const rowOf = (world: WorldParams) => {
-    const [row] = runsOf(world);
-    return row;
-  };
-
-  it('continues the step an operator stop cut in a preset run', () => {
-    const preset = aNowRun({
-      key: 'preset',
-      title: 'Center the profile page',
-      workflow: aNowWorkflow({
-        key: 'preset',
-        name: 'Fix a layout',
-        stepNames: ['Find', 'Center'],
-      }),
-      overrides: { orchestrationStop: OPERATOR_STOP },
-    });
-    const cut = aNowStepAgent({ attached: preset, stepIndex: 0, status: 'stopped', name: 'Find' });
-    const next = aNowStepAgent({
-      attached: preset,
-      stepIndex: 1,
-      status: 'pending',
-      name: 'Center',
-    });
-
-    expect(rowOf({ runs: [preset], agents: [cut, next] })).toMatchObject({
-      stateWord: 'Stopped',
-      verb: { kind: 'continue', agentId: cut.id },
-    });
-  });
-
-  it('continues the cut step of an orchestrated run, or the run when no step was cut', () => {
-    const plan = aNowRun({
-      key: 'plan',
-      title: 'Center every member page',
-      isDynamic: true,
-      workflow: aNowWorkflow({
-        key: 'plan',
-        name: 'Orchestrated',
-        stepNames: ['Find', 'Center'],
-        origin: 'orchestrated',
-      }),
-      overrides: { orchestrationStop: OPERATOR_STOP },
-    });
-    const cut = aNowStepAgent({ attached: plan, stepIndex: 0, status: 'stopped', name: 'Find' });
-    const done = aNowStepAgent({ attached: plan, stepIndex: 0, status: 'completed', name: 'Find' });
-
-    expect(rowOf({ runs: [plan], agents: [cut] })?.verb).toEqual({
-      kind: 'continue',
-      agentId: cut.id,
-    });
-    expect(rowOf({ runs: [plan], agents: [done] })).toMatchObject({
-      stateWord: 'Stopped',
-      verb: { kind: 'continueRun', runId: plan.run.id },
-    });
-  });
-
-  it('gives a run the person closed no verb', () => {
-    const closed = aNowRun({
-      key: 'closed',
-      title: 'Center the profile page',
-      workflow: aNowWorkflow({ key: 'closed', name: 'Fix a layout', stepNames: ['Find'] }),
-      overrides: { orchestrationStop: { kind: 'closed', message: 'Closed.' } },
-    });
-
-    expect(rowOf({ runs: [closed] })).toMatchObject({ stateWord: 'Stopped', verb: null });
-  });
-
   it('continues a stopped Auto through its root, and gives a closed one nothing', () => {
     const view = aView({ phase: 'stopped' });
 
@@ -612,56 +332,6 @@ describe('the verb on a stopped or ready run', () => {
         autoViews: [view],
       }).find((run) => run.kind === 'auto')?.verb,
     ).toBeNull();
-  });
-
-  it('starts a queued manual run as a run, whether it is a preset or orchestrated', () => {
-    const preset = aNowRun({
-      key: 'preset',
-      title: 'Center the profile page',
-      workflow: aNowWorkflow({ key: 'preset', name: 'Fix a layout', stepNames: ['Find'] }),
-      overrides: { triggerMode: 'manual' },
-    });
-    const plan = aNowRun({
-      key: 'plan',
-      title: 'Center every member page',
-      isDynamic: true,
-      workflow: aNowWorkflow({
-        key: 'plan',
-        name: 'Orchestrated',
-        stepNames: ['Find'],
-        origin: 'orchestrated',
-      }),
-      overrides: { triggerMode: 'manual' },
-    });
-
-    const rows = runsOf({ runs: [preset, plan] });
-
-    expect(rows.map((row) => [row.kind, row.stateWord, row.verb])).toEqual(
-      expect.arrayContaining([
-        ['preset', 'Ready', { kind: 'startRun', runId: preset.run.id }],
-        ['orchestrated', 'Ready', { kind: 'startRun', runId: plan.run.id }],
-      ]),
-    );
-  });
-
-  it('starts the next step of a started preset run, never the run', () => {
-    const preset = aNowRun({
-      key: 'preset',
-      title: 'Center the profile page',
-      workflow: aNowWorkflow({ key: 'preset', name: 'Fix a layout', stepNames: ['Find'] }),
-      overrides: { triggerMode: 'manual' },
-    });
-    const pending = aNowStepAgent({
-      attached: preset,
-      stepIndex: 0,
-      status: 'pending',
-      name: 'Find',
-    });
-
-    expect(rowOf({ runs: [preset], agents: [pending] })?.verb).toEqual({
-      kind: 'start',
-      agentId: pending.id,
-    });
   });
 });
 
@@ -700,34 +370,6 @@ describe('the branches a run works on', () => {
     branch: 'rec/2-backfill',
   });
 
-  it('reads every kind of run through the same owner', () => {
-    const plan = orchestratedRun();
-    const agents = [
-      aNowStepAgent({
-        attached: plan,
-        stepIndex: 0,
-        status: 'completed',
-        name: 'Find',
-        mountId: NOW_MOUNT_API,
-      }),
-      aNowStepAgent({ attached: plan, stepIndex: 1, status: 'running', name: 'Center' }),
-      { ...autoRoot({ status: 'running' }), mountId: NOW_MOUNT_LEDGER },
-      handScout({ status: 'completed' }),
-    ];
-    const runs = runsOf({
-      runs: [plan],
-      agents,
-      autoViews: [aView({ phase: 'waiting' })],
-      mounts: [API, LEDGER],
-    });
-    const branchesOf = (kind: string) =>
-      runs.find((run) => run.kind === kind)?.branches.map((branch) => branch.branch);
-
-    expect(branchesOf('orchestrated')).toEqual(['fix/duplicate-credit']);
-    expect(branchesOf('auto')).toEqual(['rec/2-backfill']);
-    expect(branchesOf('agent')).toEqual([]);
-  });
-
   it('keeps the branch of a removed worktree apart as a gone branch', () => {
     const agents = [{ ...autoRoot({ status: 'completed' }), mountId: NOW_MOUNT_LEDGER }];
     const runs = runsOf({ agents, mounts: [API, { ...LEDGER, isAttached: false }] });
@@ -735,22 +377,6 @@ describe('the branches a run works on', () => {
 
     expect(auto?.branches).toEqual([]);
     expect(auto?.goneBranches.map((branch) => branch.branch)).toEqual(['rec/2-backfill']);
-  });
-
-  it('files runs that recorded no branch under No branch, even in a one mount session', () => {
-    const plan = orchestratedRun();
-    const agents = [
-      autoRoot({ status: 'running' }),
-      autoChild(),
-      aNowStepAgent({ attached: plan, stepIndex: 0, status: 'running', name: 'Find' }),
-      handScout({ status: 'completed' }),
-    ];
-    const runs = runsOf({ runs: [plan], agents, mounts: [API] });
-    const groups = branchGroupsOf({ runs, mounts: [] });
-    const unplaced = groups.find((group) => group.key === NO_BRANCH_KEY);
-
-    expect(groups.map((group) => group.key)).toEqual([NO_BRANCH_KEY]);
-    expect(unplaced?.runs.map((run) => run.kind).sort()).toEqual(['agent', 'auto', 'orchestrated']);
   });
 
   it('keeps the old runs on the old branch after the mount moves to another branch', () => {

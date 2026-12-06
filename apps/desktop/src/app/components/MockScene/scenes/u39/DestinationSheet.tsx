@@ -14,7 +14,7 @@ export const DestinationSheet = () => {
         <thead>
           <tr>
             {HEADERS.map((header) => (
-              <th key={header} scope="col" className="px-3 py-2 text-eyebrow text-muted-foreground">
+              <th key={header} scope="col" className="px-3 py-2 text-meta text-muted-foreground">
                 {header}
               </th>
             ))}

@@ -86,7 +86,7 @@ const NewWorktreeScene = ({ variant }: Props) => {
   return (
     <ToastProvider>
       <main className="mx-auto flex max-w-2xl flex-col gap-2 p-6">
-        <h1 className="text-row text-foreground">payments-api</h1>
+        <h1 className="text-ui text-foreground">payments-api</h1>
         {variant === 'offer' ? (
           <WorktreeSetupOffer
             sessionId={SESSION}

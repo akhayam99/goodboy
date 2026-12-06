@@ -17,7 +17,7 @@ export const DelegateWaitingRow = ({ onOpen, onTakeBack }: Props) => (
       onClick={onOpen ?? undefined}
       className={cn(
         'group flex min-w-0 flex-1 items-center gap-2 rounded-md border border-border-soft px-2 py-2',
-        'text-left text-row text-muted-foreground',
+        'text-left text-ui text-muted-foreground',
         'transition-[color,background-color,border-color] duration-150',
         'enabled:hover:border-border enabled:hover:bg-hover enabled:hover:text-foreground',
         FOCUS_RING,

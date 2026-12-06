@@ -1,14 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { PlanWithCount, SessionId } from '@goodboy/types';
 import { useSessionOpenQuestions } from '../../../../store';
-import { isRunHeldForPlan } from '../../../../store/slices/workflows/workflowPlanApproval';
 import { useCopyText } from '../../../../shared/hooks/useCopyText';
 import { PlanCommentsContext } from '../../../plans/planComments/planCommentsContext';
 import { usePlanComments } from '../../../plans/planComments/usePlanComments';
 import type { SendArtifactCommentsResult } from '../../../../store/slices/artifact-comments/types';
 import { PLANNER_QUESTION_REASON, plannerQuestionsOf } from '../../../plans/plannerQuestions';
-import { usePlanPrimaryAction } from '../../../plans/usePlanPrimaryAction';
-import { usePlanRevising } from '../../../plans/useRevisingPlans';
 import { PlanCommentBar, type PlanCommentBarRan } from './PlanCommentBar';
 
 type Props = {
@@ -20,16 +17,12 @@ type Props = {
 
 export const PlanCommentsProvider = ({ sessionId, plan, onSent, children }: Props) => {
   const model = usePlanComments({ sessionId, plan });
-  const revising = usePlanRevising({ sessionId, planId: plan.id });
   const questions = useSessionOpenQuestions(sessionId);
-  const action = usePlanPrimaryAction({ sessionId, plan, revising, isRunning: false });
   const copyText = useCopyText();
   const [status, setStatus] = useState<string | null>(null);
   const [isSendingToAgent, setIsSendingToAgent] = useState(false);
   const { send, sendToAgent, target, requestText, isPlanRan, draftSavesOk } = model;
-  const { run, primary } = action;
   const hasQuestion = plannerQuestionsOf({ questions, plan }).length > 0;
-  const waitsOnPlan = run !== null && isRunHeldForPlan({ run }) && primary.kind === 'approve';
   const guard = useMemo(
     () => (hasQuestion ? { canSend: false, reason: PLANNER_QUESTION_REASON } : model.guard),
     [hasQuestion, model.guard],
@@ -87,7 +80,7 @@ export const PlanCommentsProvider = ({ sessionId, plan, onSent, children }: Prop
   return (
     <PlanCommentsContext.Provider value={model.api}>
       {children}
-      {model.drafts.length === 0 && !waitsOnPlan && status === null ? null : (
+      {model.drafts.length === 0 && status === null ? null : (
         <PlanCommentBar
           count={model.drafts.length}
           guard={guard}
