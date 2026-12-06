@@ -22,7 +22,7 @@ export const STATIC_PAGES = {
     path: SITE.features,
     title: 'Goodboy features: workflows, git worktrees and agent review',
     description:
-      'Everything Goodboy does: workflows that split a goal into agent steps, a git worktree per branch, shared context, a stage board, review and spend limits.',
+      'See how Goodboy splits a goal into agent steps, gives each branch a git worktree, shares context, tracks work on a board, reviews it and limits spend.',
     ogType: 'website',
     kind: 'features',
     crumbs: [HOME, { name: 'Features', path: SITE.features }],

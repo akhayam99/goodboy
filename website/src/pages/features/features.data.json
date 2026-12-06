@@ -537,7 +537,7 @@
     {
       "id": "context",
       "title": "Shared context and folders",
-      "lead": "What one agent learns, the next one reads, across every repo your work touches.",
+      "lead": "Agents hand the goal, decisions and summary to each other, across every repo your work touches.",
       "groups": ["Shared context", "Workspaces and folders"],
       "mocks": ["handoff"],
       "guides": [
@@ -875,7 +875,7 @@
     {
       "id": "review",
       "title": "Review and branches",
-      "lead": "One Branch page holds the pull request, its changes, commits, checks, runs and comments. Clean up the history, turn comments into commits and push once.",
+      "lead": "The Branch page shows the pull request with its changes, commits, checks, runs and comments. From there you clean up the history, turn comments into commits and push once.",
       "groups": ["Commits and history", "Review and resolve on the Branch page"],
       "mocks": ["diff"],
       "guides": [
