@@ -23,6 +23,9 @@ A spawn may carry a `deliveryId`. `turn_spawn` records it in
 back. `turn_delivery_lookup(deliveryId)` (`lookupDeliveryRun`) answers the run
 and whether it is live, for the life of the app process: the newest 2048 are
 remembered, and a live run is never forgotten.
+Auto asks it every 50 ms, then every 500 ms after two seconds, and refuses a
+start only once its window has passed on the clock (`startDeliveredTurn`), so a
+sleep that returns early never shortens the window.
 
 - `sendTurn` mints `hand:<uuid>` for a turn the caller gave none, and for every
   fallback retry, which is a new attempt.
