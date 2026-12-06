@@ -40,6 +40,9 @@ A launch fetches about a sixth less code. The session page loads in the first qu
 ### Fixed
 
 - The pull request panel in the dock now comes back after a restart. <!-- gb area=app -->
+- The session name at the top of a run opens the Overview again and stays there. <!-- gb area=sessions -->
+- Agent pages show every level of the trail above them, and a crumb that is still loading shows a placeholder. <!-- gb area=sessions -->
+- A Board row with no branch opens the session Overview. <!-- gb area=sessions -->
 
 ## Goodboy v0.51.2
 
