@@ -24,12 +24,14 @@ type WorldParams = {
   readonly level: AutoLevel;
   readonly from: PullRequestFrom | null;
   readonly goal?: string;
+  readonly stored?: Readonly<Record<string, string>>;
 };
 
 const worldOf = async ({
   level,
   from,
   goal = 'Add the ledger export',
+  stored = {},
 }: WorldParams): Promise<RuntimeWorld> => {
   const world = await makeRuntimeWorld({ capUsd: 10 });
   world.state.ports.setMounts([LEDGER_MOUNT]);
@@ -45,6 +47,10 @@ const worldOf = async ({
       value: JSON.stringify(from),
     });
   }
+  await db.execute('UPDATE auto_trees SET permissions = ? WHERE id = ?', [
+    JSON.stringify(stored),
+    world.treeId,
+  ]);
   await userSays({ world, id: 'outbox-user-1', text: 'ship the ledger export' });
   return world;
 };
@@ -151,5 +157,16 @@ describe('from which level the Lead opens a pull request by itself', () => {
     const asking = await worldOf({ level: 3, from: 4 });
     await runScribe({ world: asking });
     expect(asking.state.ports.publications).toEqual([]);
+  });
+
+  it('keeps a stored row of another key from pinning the pull request, and honours a stored pull request row', async () => {
+    const other = await worldOf({ level: 2, from: null, stored: { dependencies: 'allow' } });
+    await runScribe({ world: other });
+    expect(other.state.ports.publications).toEqual([]);
+    expect(await askCountOf({ world: other })).toBe(1);
+
+    const pinned = await worldOf({ level: 2, from: null, stored: { pullRequest: 'allow' } });
+    await runScribe({ world: pinned });
+    expect(pinned.state.ports.publications).toHaveLength(1);
   });
 });
