@@ -1,9 +1,8 @@
-import { brandId } from '@goodboy/types';
 import { expect } from 'vitest';
-import type { TerminalTabId } from '../../../shared/types/terminal';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { selectOpenDrawer } from '../../../store/slices/drawer/selectOpenDrawer';
+import { sessionTerminalOwner } from '../../../store/slices/terminal/terminalOwner';
 import { pressShortcut } from '../../helpers/pressKey';
 import { openLens } from '../../../features/session/openLens';
 import { branchPlace } from '../../../store';
@@ -103,13 +102,12 @@ export const DRAWER_CHROME_ROWS: ReadonlyArray<Row> = [
     name: 'dock: dropping a terminal card on the dock opens it in the grid',
     covers: ['openDockTool'],
     open: async ({ sessionId }) => {
+      const terminalId = useAppStore
+        .getState()
+        .addTerminalTab({ owner: sessionTerminalOwner({ sessionId }), cwd: null });
       const isOpened = await useAppStore.getState().openDockTool({
         sessionId,
-        request: {
-          kind: 'terminal',
-          sessionId,
-          payload: { terminalId: brandId<TerminalTabId>({ value: 'terminal-1' }) },
-        },
+        request: { kind: 'terminal', sessionId, payload: { terminalId } },
         target: { at: 'bottom', index: 0 },
       });
       expect(isOpened).toBe(true);
