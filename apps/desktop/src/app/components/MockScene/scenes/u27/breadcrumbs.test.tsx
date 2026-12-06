@@ -128,7 +128,7 @@ describe('breadcrumbs scenes', () => {
     });
   });
 
-  it('goes back in history to the branch page when one sits below the file', async () => {
+  it('closes the file to the branch page as a new entry, and Back reopens the file', async () => {
     mount({ id: 'u27-breadcrumbs-after-branch-file-light' });
     await screen.findByRole('navigation', { name: 'Breadcrumb' });
     const file = captureLocation({ state: useAppStore.getState() }).place;
@@ -149,6 +149,11 @@ describe('breadcrumbs scenes', () => {
     await waitFor(() => {
       expect(useAppStore.getState().diffFocus[FLOW_SESSION_ID]?.path ?? null).toBeNull();
     });
-    expect(useAppStore.getState().navigation[stackKeyOf()]?.index).toBe(depth - 1);
+    expect(useAppStore.getState().navigation[stackKeyOf()]?.index).toBe(depth + 1);
+
+    act(() => useAppStore.getState().back());
+    await waitFor(() => {
+      expect(useAppStore.getState().diffFocus[FLOW_SESSION_ID]?.path ?? null).not.toBeNull();
+    });
   });
 });

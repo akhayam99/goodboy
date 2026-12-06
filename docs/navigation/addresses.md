@@ -130,8 +130,11 @@ request, terminals and agents by `mountId`. The journeys are the rows of
 
 ## Up and the two Backs
 
-**Up goes to the parent.** When the previous entry is the parent, Up is Back;
-otherwise it pushes the parent (`upTo({ to })`, called by `up()` and every crumb).
+**Up goes to the parent.** Inside a session, Up pushes the parent as it was
+left, its scroll and rows taken from the entry below, so Back returns to the page
+you left (`upTo({ to })`, called by `up()`, every crumb and the run head's session
+title). Out of a session, when the previous entry is the parent, Up is Back;
+otherwise it pushes the parent.
 Closing an app studio is Back, so Up from a studio and Close land alike. `crumbsOf`
 walks `parentPlace` up to the session.
 
