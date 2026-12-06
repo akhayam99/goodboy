@@ -50,7 +50,7 @@ import {
 import { seedShellChrome } from '../MockScene/scenes/shellChrome';
 import { seedWorkflowRun } from '../MockScene/scenes/flow-audit/seeds';
 import { SessionHead } from '.';
-import { SessionCrumbs } from './SessionCrumbs';
+import { SessionCrumbs } from '../../../features/session/components/SessionCrumbs';
 
 const TABS: ReadonlyArray<readonly [string, LensKind | null]> = [
   ['Overview', null],

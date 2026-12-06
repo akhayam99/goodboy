@@ -61,7 +61,7 @@ const WAYS_UP = new Set([
   DRAWER_FRAME,
   ...drawerFrameParts(),
   'app/components/AppTopBar/NavCluster/HistoryArrow.tsx',
-  'app/components/SessionHead/SessionCrumbs.tsx',
+  'features/session/components/SessionCrumbs/index.tsx',
   'shared/components/StudioShell/StudioBackButton.tsx',
 ]);
 

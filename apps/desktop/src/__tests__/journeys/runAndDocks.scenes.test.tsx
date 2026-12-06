@@ -40,15 +40,19 @@ describe('journey: the Lead page is the chat', () => {
 
     expect(screen.queryByRole('complementary', { name: 'Agents' })).toBeNull();
     expect(screen.queryByRole('tree', { name: 'Agents' })).toBeNull();
-    expect(journey.crumbsOf()).toEqual([]);
+    expect(journey.crumbsOf()[0]).toBe(
+      journey.partOf({ selector: '[data-lead-session-title]' }).textContent,
+    );
     expect(journey.partOf({ selector: '[data-session-head-row] h1' }).textContent).not.toBe('');
     expect(journey.partOf({ selector: '[data-session-aside]' }).childElementCount).toBe(0);
   });
 
-  it('opens an agent page with one head row, no crumbs and no back arrow, and its chat', async () => {
+  it('opens an agent page with one head row, its trail and no back arrow, and its chat', async () => {
     await journey.mount({ name: 'agentlead' });
 
-    expect(journey.crumbsOf()).toEqual([]);
+    expect(journey.crumbsOf()[0]).toBe(
+      journey.partOf({ selector: '[data-lead-session-title]' }).textContent,
+    );
     const row = journey.partOf({ selector: '[data-session-head-row]' });
     expect(within(row).queryByRole('button', { name: /^Back/ })).toBeNull();
     expect(within(row).getByRole('heading', { level: 1 }).textContent).not.toBe('');

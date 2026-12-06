@@ -162,6 +162,11 @@ row and draws crumbs in place of the tabs (`SessionCrumbs`).
   rest become one `…` crumb with a menu (`SessionCrumbFold`); a middle crumb is
   capped at 192px.
 - Session crumbs carry no status dot and no segment menu: each is one link.
+- An agent page and the Lead page draw the same trail in their one head row
+  (`SessionCrumbs` with `root` and `current`, `features/session/components/SessionCrumbs/`):
+  the session title stands for the first crumb and opens the Overview, every level
+  between follows with the same fold, and the agent title is the last crumb.
+  `run-agent.test.tsx` opens each level of a three deep chain.
 
 ### What each place reads
 

@@ -7,7 +7,7 @@ import {
   type MenuEntry,
   useDropdown,
 } from '@goodboy/ui';
-import { AppMenuList } from '../../../features/actions/AppMenuList';
+import { AppMenuList } from '../../../actions/AppMenuList';
 
 type FoldedCrumb = Readonly<{
   index: number;

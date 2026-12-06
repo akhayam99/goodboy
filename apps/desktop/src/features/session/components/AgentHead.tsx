@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import { PaneRowTitle, StatusDot } from '@goodboy/ui';
 import type { Agent, Session } from '@goodboy/types';
-import { HeadSlotPortal } from '../HeadSlotPortal';
-import { LeadSessionTitle } from '../LeadHead/LeadSessionTitle';
-import { useAgentGlance } from '../AgentDetailPane/useAgentGlance';
-import { useReadingClaim } from '../AgentDetailPane/useReadingClaim';
-import { AgentHeadParent } from './AgentHeadParent';
+import { HeadSlotPortal } from './HeadSlotPortal';
+import { LeadSessionTitle } from './LeadHead/LeadSessionTitle';
+import { SessionCrumbs } from './SessionCrumbs';
+import { useAgentGlance } from './AgentDetailPane/useAgentGlance';
+import { useReadingClaim } from './AgentDetailPane/useReadingClaim';
 
 type Props = {
   readonly session: Session;
@@ -19,12 +19,11 @@ export const AgentHead = ({ session, agent, title, tail }: Props) => {
   useReadingClaim();
   return (
     <HeadSlotPortal slot="row">
-      <LeadSessionTitle session={session} />
-      <span aria-hidden className="shrink-0 text-faint-foreground">
-        /
-      </span>
-      <AgentHeadParent sessionId={session.id} />
-      <PaneRowTitle>{title}</PaneRowTitle>
+      <SessionCrumbs
+        session={session}
+        root={<LeadSessionTitle session={session} />}
+        current={<PaneRowTitle>{title}</PaneRowTitle>}
+      />
       <StatusDot
         tone={glance.tone}
         size="sm"

@@ -7,7 +7,7 @@ import { isTabView } from '../../../store/slices/navigation/isTabView';
 import { OverviewTitle } from '../../../features/session/components/SessionOverviewPane/OverviewTitle';
 import { SessionHeadSlotsContext } from '../../../features/session/sessionHeadSlotsContext';
 import { SessionPageTabs } from '../SessionPageTabs';
-import { SessionCrumbs } from './SessionCrumbs';
+import { SessionCrumbs } from '../../../features/session/components/SessionCrumbs';
 import { SessionHeadActions } from './SessionHeadActions';
 
 type Props = {

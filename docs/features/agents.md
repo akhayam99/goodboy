@@ -131,7 +131,7 @@ Each turn ends with a quiet footer with its time. It shows the provider mark and
 
 #### The head
 
-The agent's name is the last crumb of the session head. Its state, spend and settings sit on the line under it, with the one action and the menu at its end. A Lead is the exception. Its head is one row. It holds the session title that opens the Overview, the run title with a switcher between runs, the state, one spend chip and a menu with the reply length.
+The agent's name is the last crumb of the session head, after the session title and every agent above it. Its state, spend and settings sit on the line under it, with the one action and the menu at its end. A Lead is the exception. Its head is one row. It holds the session title that opens the Overview, the run title with a switcher between runs, the state, one spend chip and a menu with the reply length.
 
 A Lead reads its conversation as notes: goal, what was decided, what you said binds the work, open questions and what failed and why. They update after every turn, the chat stays whole, and a line says "Notes updated" with **See notes**. **See notes** opens a **Notes** drawer where each heading and the open questions can be edited; an edit is never overwritten, and editing one heading leaves the others to update. When your message starts a new goal, a card offers two choices. **Start a new Lead** opens a new task with the notes carried over, your limit and your guidance. **Keep it here** moves the goal here and asks no more for it.
 

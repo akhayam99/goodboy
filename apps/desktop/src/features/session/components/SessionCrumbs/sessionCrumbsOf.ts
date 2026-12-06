@@ -8,11 +8,12 @@ type Params = {
   readonly sessionId: SessionId;
 };
 
-export const parentCrumbOf = ({ state, sessionId }: Params): Crumb | null => {
+const NO_CRUMBS: ReadonlyArray<Crumb> = [];
+
+export const sessionCrumbsOf = ({ state, sessionId }: Params): ReadonlyArray<Crumb> => {
   const { place } = captureLocation({ state });
   if (place.at !== 'session' || place.sessionId !== sessionId) {
-    return null;
+    return NO_CRUMBS;
   }
-  const crumbs = crumbsOf({ state, place });
-  return crumbs.length < 3 ? null : (crumbs[crumbs.length - 2] ?? null);
+  return crumbsOf({ state, place });
 };
