@@ -10,9 +10,9 @@ Clean up a branch by hand in the **Commits** section. Each edit updates the loca
 - Drop it onto another to fixup into it.
 - Reword or drop it.
 
-Commits use one line, grouped by Today, Yesterday or date. Your author label is hidden when it matches the repository's configured git name.
+Each commit takes one line, grouped by Today, Yesterday or date. Goodboy hides your author label when it matches the repository's configured git name.
 
-A mark on a planned row (squash into, fixup into, reworded) opens a fact card on rest. The card shows the commits it takes in or the new message. A step that may conflict in two or more files lists them.
+Rest the pointer on the mark of a planned row (squash into, fixup into, reworded) and a fact card opens. The card shows the commits it takes in or the new message. A step that may conflict in two or more files lists them.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/history-rewrite-dark.webp">
@@ -25,7 +25,7 @@ A mark on a planned row (squash into, fixup into, reworded) opens a fact card on
 
 **Undo** and **Redo**, also **⌘Z** and **⌘⇧Z**, restore edits while the Commits page stays open. Each edit checks a temporary copy and saves a backup before the branch moves.
 
-An agent writing in the worktree blocks edits, and overlapping uncommitted files require stash consent.
+You can't edit while an agent writes in the worktree, and uncommitted files that overlap ask for your consent to stash them.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/history-trial-dark.webp">
@@ -180,7 +180,7 @@ Whatever its reason, the pull request's Merge says **Conflicts with main. Resolv
 
 A branch that conflicts goes to one Lead run. The Lead resolves the conflicts one by one and asks only when one is ambiguous.
 
-- While it runs, the card line reads **Rebasing 2 of 9** with **Abort**. Once The Lead has the rest, it reads **The Lead has the rest**.
+- While it runs, the card line reads **Rebasing 2 of 9** with **Abort**. Once the Lead has the rest, it reads **The Lead has the rest**.
 - **Abort** stops the branches that haven't started and leaves the finished ones rebased. A failure on one branch never undoes the others.
 - Each branch shows its own state on its row in the tree:
 
@@ -222,7 +222,7 @@ The backup stays, so **Undo** is still in the commits history.
 
 ### After a pull request merges
 
-Decide what happens to a merged branch: **Ask first**, **Delete on this Mac** or **Also on origin**, per workspace or project, with 14 days to restore it. A branch with later commits, uncommitted changes, or one Goodboy didn't create is left alone.
+Choose what happens to a merged branch: **Ask first**, **Delete on this Mac** or **Also on origin**, per workspace or project. You have 14 days to restore a deleted branch. Goodboy leaves alone a branch with later commits, uncommitted changes, or one it didn't create.
 
 A merged branch is done. It shows no behind count, no warning dot, no rebase offer and no rebase conflict, and says "Merged, work complete".
 
