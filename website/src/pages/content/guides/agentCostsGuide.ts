@@ -69,7 +69,7 @@ export const AGENT_COSTS_GUIDE = {
       id: 'see-spend',
       heading: 'See the spend while it happens',
       paragraphs: [
-        'The cost in the top bar opens Spend. There, Impact shows what Goodboy got done and what it cost over 7 days, 30 days or all time. Agents shows which roles did the work, on which models and at which effort.',
+        'The cost in the top bar opens Spend. Impact shows what Goodboy got done and what it cost over 7 days, 30 days or all time. Agents shows which roles did the work, on which models and at which effort.',
         'A chip in the top bar shows how much of your Claude and Codex plans is left, as the tighter of the 5-hour window and the week. Copilot bills in premium requests, so its turns show that count instead of a cost.',
         'The cost on screen is an estimate. Goodboy works it out on your machine from provider prices.',
       ],

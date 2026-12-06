@@ -32,7 +32,7 @@ export const CONTEXT_HANDOFF_GUIDE = {
       id: 'good-handoff',
       heading: 'What a good handoff contains',
       paragraphs: [
-        "A handoff summary answers four questions for the agent that reads it. What is the goal, and what's already decided? What's done, and what's still failing or open? And what comes next?",
+        "A handoff summary answers four questions for the agent that reads it: what the goal is, what's already decided, what's done and what's still failing or open, and what comes next.",
         "Name the files and the commands that matter, and say what the last agent tried and dropped, so the next one doesn't repeat it. Leave out the chat itself.",
         'In Goodboy the goal, the decisions and the running summary cover those answers. Open questions wait under Needs you, and the Next list of the summary holds the steps in order.',
       ],

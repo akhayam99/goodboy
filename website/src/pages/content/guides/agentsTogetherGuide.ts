@@ -17,7 +17,7 @@ export const AGENTS_TOGETHER_GUIDE = {
       id: 'sign-in',
       heading: 'Connect the agents you have',
       paragraphs: [
-        "Setup opens on your agents. Each command line agent has a row that tells you where its command line tool stands. You see Ready with its version and account, Not signed in with Sign in, or Not installed with the exact command to install it. You also see Can't start with the output of the tool and Check again, or Update needed.",
+        "Setup opens on your agents. Each command line agent has a row that tells you where its command line tool stands. It reads Ready with its version and account, Not signed in with Sign in, Not installed with the exact command to install it, Can't start with the output of the tool and Check again, or Update needed.",
         'One ready agent is enough to start. Rows check again when you come back to the window. A provider billed by API key sits behind Use an API key instead, and your keys stay in your system password store.',
         'Each provider has its own page in Accounts. It shows the usage first, then the models, your account and what works with it.',
       ],

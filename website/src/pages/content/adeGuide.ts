@@ -152,7 +152,7 @@ export const ADE_GUIDE = {
         id: 'choose-review',
         question: 'Do you review the result before it merges?',
         answer:
-          'Look for review comments, changed files and checks in one place, and for a way to turn comments into commits. Nothing should reach your main branch without your gesture.',
+          'Look for review comments, changed files and checks in one place, and for a way to turn comments into commits. Nothing should reach your main branch until you say so.',
       },
       {
         id: 'choose-cost',
