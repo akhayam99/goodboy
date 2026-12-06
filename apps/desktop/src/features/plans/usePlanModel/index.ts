@@ -7,7 +7,6 @@ import { usePlanPartRows } from '../components/PlanParts/usePlanPartRows';
 import type { PlanRevising } from '../planRevising';
 import { planStateInputsOf } from '../planStateInputs';
 import { planHandoffOf } from '../planHandoffOf';
-import { usePlanOwner } from '../usePlanOwner';
 import { usePlanRevising } from '../useRevisingPlans';
 
 export type PlanModel = Readonly<{
@@ -39,11 +38,10 @@ export const usePlanModel = ({ sessionId, planId }: Params): PlanModel | null =>
   const plan = plans.find((candidate) => candidate.id === planId) ?? null;
   const stored = artifacts.find((candidate) => candidate.id === planId) ?? null;
   const rows = usePlanPartRows({ sessionId, plan, agents });
-  const owner = usePlanOwner({ sessionId, plan });
   const handoff = useAppStore((s) =>
     plan === null
       ? 'none'
-      : planHandoffOf({ plan, run: owner, views: s.autoTreeViews[sessionId] ?? EMPTY_ARRAY }),
+      : planHandoffOf({ plan, views: s.autoTreeViews[sessionId] ?? EMPTY_ARRAY }),
   );
   return useMemo((): PlanModel | null => {
     if (plan === null) {

@@ -70,7 +70,15 @@ const { state } = vi.hoisted(() => ({
     clearNotifications: vi.fn(async () => undefined),
     dismissNotificationGroup: vi.fn(async () => undefined),
     retrySummarizer: vi.fn(),
-    retryStepSummary: vi.fn(async () => undefined),
+    summarizerStatus: {
+      'session-1': {
+        status: 'error',
+        lastUpdate: null,
+        error: null,
+        lastUsage: null,
+        lastAttempt: { turnInput: 'ask', turnOutput: 'reply', workingDir: null },
+      },
+    },
     sessions: [] as ReadonlyArray<{
       readonly id: string;
       readonly goal: string;
@@ -720,9 +728,8 @@ describe('NotificationCenter', () => {
       {
         ...buildNotification({ id: 'n1', title: 'step summary failed', coalesceKey: 'retry' }),
         action: {
-          kind: 'retry-step-summary',
+          kind: 'retry-summarizer',
           sessionId: 'session-1' as SessionId,
-          agentId: 'agent-1' as AgentId,
         },
       },
     ];
@@ -788,9 +795,8 @@ describe('NotificationCenter', () => {
           title: 'push failed',
           coalesceKey: 'a',
           action: {
-            kind: 'retry-step-summary',
+            kind: 'retry-summarizer',
             sessionId: MOCK_SESSION,
-            agentId: brandId<AgentId>({ value: 'agent-1' }),
           },
         }),
       ];

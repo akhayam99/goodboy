@@ -17,7 +17,6 @@ const AGENT_COMPOSERS: Readonly<Record<string, ReadonlyArray<Kind>>> = {
   'features/history/JobBanner/JobBannerNote.tsx': ['document'],
   'features/workspace-chat/components/ChatComposer/index.tsx': ['message'],
   'features/session/ask/components/AskDrawer/AskComposer.tsx': ['message'],
-  'features/workflows/components/OrchestratorStrip/OrchestratorHintComposer.tsx': ['message'],
   'features/session/components/StartRun/StartRun.tsx': ['message'],
   'features/session/components/StartForm/StartGuidanceChip.tsx': ['document'],
   'features/session/components/SessionKickoff/StartTaskField.tsx': ['message'],

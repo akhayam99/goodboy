@@ -6,7 +6,6 @@ import {
   type OpenQuestionId,
   type ProjectId,
   type SessionId,
-  type WorkflowId,
   type WorkspaceId,
 } from '@goodboy/types';
 import { storedQuestionDrafts } from '../features/context/storedQuestionDrafts';
@@ -102,19 +101,6 @@ describe('store on sqlite: createSession', () => {
 });
 
 describe('store on sqlite: a write that fails halfway', () => {
-  it('createSession leaves no session row when the workflow run row is rejected', async () => {
-    await expect(
-      useAppStore.getState().createSession({
-        workspaceId: WORKSPACE_ID,
-        goal: 'Reconcile the Harborline ledger export',
-        workflowId: 'workflow-not-in-the-db' as WorkflowId,
-      }),
-    ).rejects.toThrow();
-
-    expect(await sessionRows()).toEqual([]);
-    expect(useAppStore.getState().sessions).toEqual([]);
-  });
-
   it('createSession discards the session when the project mount fails', async () => {
     storySpies.createWorktree.mockRejectedValue(new Error('git worktree add failed'));
 

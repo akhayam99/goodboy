@@ -43,23 +43,23 @@ other mode runs the `plan` agent without the flag.
 write outside the folder. It does not wait. The `plan` agent's shell ask has not
 been checked, so `ensure_confinement` still refuses every reading role on an
 opencode binary, and Auto stays off the whole family (`AUTO_UNCONFINED_PROVIDERS`).
-The app's own planner and summarizer runs do not pass the flag.
+The app's own summarizer runs do not pass the flag.
 
 ### Cursor read-only jobs
 
 - `--mode plan` is read-only planning with no edits, passed without `--force`.
   Whether read-only shell commands still run is unchecked on a real turn, so
   Cursor's Read only stays Partly
-- The planner and the summarizer never pass `--force` and ask for `--mode plan`.
-  Only a Full access turn passes `--force`
+- The summarizer never passes `--force` and asks for `--mode plan`. Only a Full
+  access turn passes `--force`
 - `providers/cli_args.rs` holds one read-only policy per provider and job, and
-  every planner and summarizer argument list is checked against it before the CLI
-  starts. A new side job flag goes through that policy, not into `planner.rs` or
-  `summarize.rs`. The fake CLI tests check what really spawns
+  every summarizer argument list is checked against it before the CLI starts. A
+  new side job flag goes through that policy, not into `summarize.rs`. The fake
+  CLI tests check what really spawns
 
 Since `cursor-agent` 2026.10.22 a headless run stops with "Workspace Trust
 Required" in an untrusted directory unless it gets `--force` or `--trust`. A
-read-only Cursor run (Auto turn, planner, summarizer, chat) gets `--trust`, which
+read-only Cursor run (Auto turn, summarizer, chat) gets `--trust`, which
 grants no write or shell right, and only when the repository's agent config is
 trusted or absent ([cli-flags.md](cli-flags.md#repository-agent-config)); `--force`, `-f` and `--yolo` stay forbidden there.
 

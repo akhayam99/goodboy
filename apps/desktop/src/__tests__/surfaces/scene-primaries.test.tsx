@@ -10,7 +10,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { ToastProvider } from '../../shared/components/Toast';
 import { MOCK_SCENES } from '../../app/components/MockScene/registry';
 import { STORE_IMPORT_TIMEOUT_MS, importStore, resetStoryStore } from '../../store/storyHarness';
@@ -33,8 +33,6 @@ const CURATED = [
   'fix-run',
   'overview-full',
   'session-states',
-  'workflow-run',
-  'workflow-run-plan-review',
   'plan-drawer-waiting',
   'artifact-states',
   'scripts-lens',
@@ -42,30 +40,9 @@ const CURATED = [
   'header-overview-overflow',
   'header-agent',
   'header-artifact-details',
-  'header-run',
   'header-branch-push-confirm',
   'header-scripts',
-  'run-header-held',
-  'run-header-paused',
-  'run-header-failed',
-  'run-header-archived',
 ] as const;
-
-const RUN_SCENES = [
-  'header-run',
-  'workflow-run',
-  'workflow-run-scrolled',
-  'workflow-run-plan-review',
-  'workflow-run-plan-question',
-  'workflow-run-step-question',
-  'run-header-held',
-  'run-header-paused',
-  'run-header-failed',
-  'run-header-archived',
-] as const;
-
-const PLAN_ENTRY = /^(Review|Open|Approve) plan$/;
-const MENU_TRIGGER_IN_HEADER = `${PAGE_HEADER} button[aria-haspopup="menu"][data-size]`;
 
 const ALLOW: Readonly<Record<string, number>> = allowed;
 
@@ -97,39 +74,6 @@ const confirmPrimaryBesidesHeader = (): boolean =>
   Array.from(document.querySelectorAll(`${PAGE_HEADER} button[data-variant="primary"]`)).some(
     (button) => button.closest(CONFIRM) === null,
   );
-
-const settleScene = async (id: string): Promise<void> => {
-  const Scene = MOCK_SCENES[id];
-  expect(Scene, `${id} is a registered scene`).toBeDefined();
-  if (Scene === undefined) {
-    return;
-  }
-  render(
-    <ToastProvider>
-      <Scene />
-    </ToastProvider>,
-  );
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(SCENE_SETTLE_MS);
-  });
-  vi.useRealTimers();
-};
-
-describe('one entry per intent on the run page', () => {
-  it.each(RUN_SCENES)('scene %s offers the plan at most once', async (id) => {
-    await settleScene(id);
-
-    const entries = screen.queryAllByRole('button', { name: PLAN_ENTRY });
-    expect(entries.length).toBeLessThanOrEqual(1);
-  });
-
-  it.each(RUN_SCENES)('scene %s draws at most one menu trigger in its header', async (id) => {
-    await settleScene(id);
-
-    const objectMenus = Array.from(document.querySelectorAll(MENU_TRIGGER_IN_HEADER));
-    expect(objectMenus.length).toBeLessThanOrEqual(1);
-  });
-});
 
 describe('one filled primary per surface', () => {
   it.each(CURATED)('scene %s', async (id) => {

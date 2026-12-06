@@ -10,12 +10,12 @@ The screens call the root Auto agent the Lead and its tree a run; the tables,
 the role `auto` and the code keep the engine name ([auto.md](../auto.md#names)).
 The runtime lives in `store/runtime/auto/`.
 
-- `AUTO_GATES.isDelegationEnabled` in `packages/core/src/auto/limits.ts` is
-  `true` and is the only gate. Auto has no setting, and an old
-  `agents.autoExperiment` row is never read.
+- Auto has no gate and no setting, and an old `agents.autoExperiment` row is
+  never read.
 - Auto decides through the `<<auto>>` block, not through a bridge verb.
-- Older orchestrated runs stay in `session_workflows` on their own engine; no
-  migration moves a row between the two.
+- Older orchestrated runs stay in `session_workflows` on their own engine until
+  m256 deletes the rows of an exported session; no migration moves a row
+  between the two.
 
 ## The tables
 

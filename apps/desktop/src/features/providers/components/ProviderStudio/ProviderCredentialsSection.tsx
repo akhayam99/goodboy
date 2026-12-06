@@ -126,7 +126,7 @@ export const ProviderCredentialsSection = ({ providerId }: Props) => {
                 <KeyRound size={ICON_SIZE.control} />
               </span>
               <div className="flex min-w-0 flex-col">
-                <span className="truncate text-row text-foreground">{c.label}</span>
+                <span className="truncate text-ui text-foreground">{c.label}</span>
                 <span className="font-mono text-meta text-faint-foreground">{c.hint}</span>
               </div>
               <div className="flex-1" />

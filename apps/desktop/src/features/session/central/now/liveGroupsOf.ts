@@ -1,25 +1,13 @@
-import { isRunEntryFinished } from '../done/isRunEntryFinished';
-import type { Agent, AgentId, MountId, Step, TurnState } from '@goodboy/types';
+import type { Agent, AgentId, MountId, TurnState } from '@goodboy/types';
 import { autoGroupOf, type AutoGroup } from '../../../auto/autoGroupOf';
-import { classifyStep, type AgentKind } from '../../agent-kind';
+import type { AgentKind } from '../../agent-kind';
 import { agentStateOf } from '../../../workTreeModel/agentStateOf';
 import type { RowPhase, RowState } from '../../../workTreeModel/rowState';
-import { runWorkflowKind } from '../../timeline/runWorkflowKind';
-import {
-  runStepCounts,
-  runStepStates,
-  type RunStepCounts,
-  type RunStepState,
-} from '../../timeline/runStepProgress';
 import { buildTimelineStream } from '../../timeline/buildTimelineStream';
-import type {
-  TimelineAgentEntry,
-  TimelineRunEntry,
-  TimelineTopLevelEntry,
-} from '../../timeline/buildTimelineGroups';
+import type { TimelineAgentEntry, TimelineTopLevelEntry } from '../../timeline/buildTimelineGroups';
 import type { SessionWorkModel } from '../useSessionWorkModel';
 
-export type LiveGroupState = 'failed' | 'waiting' | 'working' | 'deciding';
+export type LiveGroupState = 'failed' | 'waiting' | 'working';
 
 export type LiveChild = Readonly<{
   agentId: AgentId;
@@ -35,33 +23,6 @@ type LiveGroupBase = Readonly<{
   mountId: MountId | null;
   startedAt: number;
 }>;
-
-type LiveRunStep = Readonly<{
-  number: number;
-  title: string;
-}>;
-
-export type LiveRunStepModel = LiveRunStep &
-  Readonly<{
-    kind: AgentKind;
-    state: RunStepState;
-  }>;
-
-export type LiveRunGroup = LiveGroupBase &
-  Readonly<{
-    kind: 'run' | 'orchestrated';
-    entry: TimelineRunEntry;
-    rowState: RowState;
-    counts: RunStepCounts;
-    stepStates: ReadonlyArray<RunStepState>;
-    steps: ReadonlyArray<LiveRunStepModel>;
-    doneCount: number;
-    currentStep: LiveRunStep | null;
-    waitingStepNumber: number | null;
-    failedStep: LiveRunStep | null;
-    isDeciding: boolean;
-    children: ReadonlyArray<LiveChild>;
-  }>;
 
 export type LiveAutoGroup = LiveGroupBase &
   Readonly<{
@@ -80,7 +41,7 @@ export type LiveAgentGroup = LiveGroupBase &
     children: ReadonlyArray<LiveChild>;
   }>;
 
-export type LiveGroupModel = LiveRunGroup | LiveAutoGroup | LiveAgentGroup;
+export type LiveGroupModel = LiveAutoGroup | LiveAgentGroup;
 
 type Params = {
   readonly model: SessionWorkModel;
@@ -182,73 +143,6 @@ const liveChildrenOf = ({ entries, turnByAgentId }: LiveChildrenParams): Readonl
       (child) => child.phase === 'running' || child.phase === 'waiting' || child.phase === 'failed',
     );
 
-type StepOfParams = {
-  readonly steps: ReadonlyArray<Step>;
-  readonly index: number;
-};
-
-const stepOf = ({ steps, index }: StepOfParams): LiveRunStep | null => {
-  const step = steps[index];
-  return step === undefined ? null : { number: index + 1, title: step.name };
-};
-
-type RunParams = {
-  readonly entry: TimelineRunEntry;
-  readonly rowState: RowState;
-  readonly model: SessionWorkModel;
-};
-
-const runGroupOf = ({ entry, rowState, model }: RunParams): LiveRunGroup | null => {
-  if (isRunEntryFinished({ entry })) {
-    return null;
-  }
-  const baseState = stateOfPhase({ phase: rowState.phase });
-  if (baseState === null) {
-    return null;
-  }
-  const isDeciding = model.decidingRunIds.has(entry.run.id);
-  const state = baseState === 'working' && isDeciding ? 'deciding' : baseState;
-  const advance = model.advanceByRunId.get(entry.run.id) ?? null;
-  const counts = runStepCounts({ entry });
-  const stepStates = runStepStates({ entry, advance });
-  const steps = entry.workflow.steps.filter((step) => step.deletedAt == null);
-  const stepAgents = entry.children.flatMap((child) => (child.kind === 'agent' ? [child] : []));
-  const runningIndex = steps.findIndex((step) =>
-    stepAgents.some((child) => child.agent.stepId === step.id && child.agent.status === 'running'),
-  );
-  const startedIndex = counts.started === 0 ? -1 : Math.min(counts.started, steps.length) - 1;
-  const currentIndex = runningIndex === -1 ? startedIndex : runningIndex;
-  const waitingIndex = stepStates.indexOf('waiting');
-  const failedIndex = stepStates.indexOf('failed');
-  const runningEntries = stepAgents.filter((child) => child.agent.status === 'running');
-  return {
-    kind: runWorkflowKind({ workflow: entry.workflow }) === 'orchestrator' ? 'orchestrated' : 'run',
-    id: entry.run.id,
-    title: entry.run.title ?? entry.workflow.name,
-    state,
-    mountId: mountIdOf({ agents: flatAgentsOf({ entries: stepAgents }) }),
-    startedAt: timeOf({ value: entry.run.createdAt ?? entry.at }),
-    entry,
-    rowState,
-    counts,
-    stepStates,
-    steps: steps.map((step, index) => ({
-      number: index + 1,
-      title: step.name,
-      kind:
-        stepAgents.find((child) => child.agent.stepId === step.id)?.agentKind ??
-        classifyStep({ step }),
-      state: stepStates[index] ?? 'notStarted',
-    })),
-    doneCount: stepStates.filter((stepState) => stepState === 'done').length,
-    currentStep: currentIndex === -1 ? null : stepOf({ steps, index: currentIndex }),
-    waitingStepNumber: waitingIndex === -1 ? null : waitingIndex + 1,
-    failedStep: failedIndex === -1 ? null : stepOf({ steps, index: failedIndex }),
-    isDeciding,
-    children: liveChildrenOf({ entries: runningEntries, turnByAgentId: model.turnByAgentId }),
-  };
-};
-
 type AgentParams = TurnsParams & {
   readonly entry: TimelineAgentEntry;
   readonly rowState: RowState;
@@ -341,8 +235,6 @@ const rowStatesOf = ({ model }: RowStatesParams): ReadonlyMap<string, RowState> 
   const stream = buildTimelineStream({
     entries: model.entries,
     unreadAgentIds: model.unreadAgentIds,
-    advanceByRunId: model.advanceByRunId,
-    decidingRunIds: model.decidingRunIds,
     dayLabelFor: () => null,
     showQuestions: false,
     resolveFactsByAgentId: model.resolveFactsByAgentId,
@@ -365,9 +257,6 @@ type EntryParams = {
 };
 
 const groupOfEntry = ({ entry, rowState, model }: EntryParams): LiveGroupModel | null => {
-  if (entry.kind === 'run') {
-    return runGroupOf({ entry, rowState, model });
-  }
   if (entry.kind === 'agent') {
     return agentGroupOf({ entry, rowState, turnByAgentId: model.turnByAgentId });
   }
@@ -377,8 +266,7 @@ const groupOfEntry = ({ entry, rowState, model }: EntryParams): LiveGroupModel |
 const STATE_RANK: Readonly<Record<LiveGroupState, number>> = {
   failed: 0,
   waiting: 1,
-  deciding: 2,
-  working: 3,
+  working: 2,
 };
 
 const compareGroups = (first: LiveGroupModel, second: LiveGroupModel): number => {

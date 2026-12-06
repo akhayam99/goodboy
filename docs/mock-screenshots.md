@@ -162,7 +162,7 @@ Use real branded id casts (e.g. `'x' as Agent['id']`) and real enum values.
 Pass it straight in. No store involved.
 
 **The component reads the zustand store.** `SessionOverviewPane`,
-`OrchestratedRunPage`, `DefaultsPanel` and `StageBoard` work
+`DefaultsPanel` and `StageBoard` work
 this way. `useAppStore` is a bare `create()` store: no `persist` middleware,
 and no Tauri side effect on `setState`. So it is safe to fill it directly:
 
@@ -854,24 +854,10 @@ need a Tauri runtime.
 
 Scenes that share one seed live in a folder, with one file per scene, a
 `fixtures.ts` for the data and a `seeds.ts` that writes it into the store.
-`scenes/flow-audit/` covers the workflow builder, a workflow run, the open
-questions cluster, the transcript and the command palette over one Harborline
-session. `?scene=open-question-prose` shows one blocking question the agent
+`scenes/flow-audit/` covers the open questions cluster, the transcript and the
+command palette over one Harborline session. `?scene=open-question-prose` shows one blocking question the agent
 asked in prose, with an answer written under it and **Send as message** beside
 **Answer** (`scenes/flow-audit/OpenQuestionProseScene.tsx`).
-`?scene=workflow-run&run=parallel` shows the same run earlier, on its
-first step: three scouts working side by side, one done, and the orchestrator
-waiting on the step (`scenes/flow-audit/parallelRun.ts`).
-`?scene=workflow-run&run=finished` shows the run done, with every step complete
-and no NOW (`scenes/flow-audit/finishedRun.ts`).
-`?scene=workflow-run&run=plan-hold` shows it as a custom run held in Ask after
-the plan, with **Review plan** in the header, the approve button in its menu and
-the **Guidance** tag on the steps the standing guidance went to
-(`scenes/flow-audit/planHoldRun.ts`). The same file seeds the orchestrated
-hold behind `?scene=workflow-run-plan-review` (the plan drawer open over the
-page) and `?scene=workflow-run-plan-question` (the planner asked, the strip
-says what), and `?scene=workflow-run-scrolled` scrolls the steps 40px so the
-edge line shows (`scenes/u21/run-page.tsx`).
 
 The README and feature-area guide docs are captured from these scenes. The
 `brand-*` scenes in `scenes/brand/` tell one Harborline story (issue HBL-412,

@@ -100,22 +100,6 @@ type InkAboveParams = {
   readonly topY: number;
 };
 
-export const railInkAbove = ({ rail, topY }: InkAboveParams): RailInk | null => {
-  const segment = rail.segments.find(
-    (candidate) => candidate.column === 0 && candidate.fromY <= topY && candidate.toY > topY,
-  );
-  if (segment === undefined) {
-    return null;
-  }
-  return {
-    column: segment.column,
-    laneId: segment.laneId,
-    identityIndex: segment.identityIndex,
-    isMuted: segment.isMuted,
-    dash: segment.dash,
-  };
-};
-
 type ThroughParams = {
   readonly id: string;
   readonly height: number;
@@ -123,24 +107,6 @@ type ThroughParams = {
   readonly ink: RailInk | null;
   readonly hasLineBelow: boolean;
 };
-
-export const railThroughOf = ({
-  id,
-  height,
-  markerY,
-  ink,
-  hasLineBelow,
-}: ThroughParams): RailRow => ({
-  id,
-  height,
-  segments:
-    ink === null
-      ? []
-      : [{ ...ink, fromY: 0, toY: hasLineBelow ? height : markerY } satisfies RailSegment],
-  joins: [],
-  markerColumn: 0,
-  markerY,
-});
 
 export const RAIL_MARKER_RADIUS = 10;
 export const RAIL_COUNT_RADIUS = 5;
@@ -232,37 +198,6 @@ const mergeRailSegments = ({
     }
   }
   return merged;
-};
-
-export type RailLaneSpan = {
-  readonly laneId: string;
-  readonly column: number;
-  readonly identityIndex: number;
-  readonly fromY: number;
-  readonly toY: number;
-};
-
-export const railLaneSpans = ({
-  rail,
-}: {
-  readonly rail: RailRow;
-}): ReadonlyArray<RailLaneSpan> => {
-  const spans = new Map<string, RailLaneSpan>();
-  for (const segment of rail.segments) {
-    if (segment.laneId === null || segment.identityIndex === null) {
-      continue;
-    }
-    const key = `${segment.laneId}:${segment.column}`;
-    const known = spans.get(key);
-    spans.set(key, {
-      laneId: segment.laneId,
-      column: segment.column,
-      identityIndex: segment.identityIndex,
-      fromY: known === undefined ? segment.fromY : Math.min(known.fromY, segment.fromY),
-      toY: known === undefined ? segment.toY : Math.max(known.toY, segment.toY),
-    });
-  }
-  return [...spans.values()];
 };
 
 const overlaps = ({ first, second }: { readonly first: Interval; readonly second: Interval }) =>

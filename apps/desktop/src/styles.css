@@ -237,32 +237,17 @@
   --text-heading: 15px;
   --text-heading--line-height: 24px;
   --text-heading--font-weight: 600;
-  --text-row: 13px;
-  --text-row--line-height: 20px;
-  --text-row--font-weight: 500;
-  --text-row-strong: 13px;
-  --text-row-strong--line-height: 20px;
-  --text-row-strong--font-weight: 600;
   --text-body: 14px;
   --text-body--line-height: 20px;
   --text-prose: 15px;
   --text-prose--line-height: 24px;
-  --text-comment: 14px;
-  --text-comment--line-height: 22px;
   --text-meta: 12px;
   --text-meta--line-height: 16px;
-  --text-control: 12px;
-  --text-control--line-height: 16px;
   --text-chip: 11px;
   --text-chip--line-height: 16px;
   --text-chip--font-weight: 500;
-  --text-rail: 9px;
-  --text-rail--line-height: 12px;
   --text-ui: 13px;
   --text-ui--line-height: 20px;
-  --text-lead: 15px;
-  --text-lead--line-height: 24px;
-  --text-lead--font-weight: 500;
 
   --column-max: 960px;
   --column-frame: calc(var(--column-max) + 48px);
@@ -1248,15 +1233,8 @@ body {
   }
 }
 
-@utility text-eyebrow {
-  font-size: var(--text-xs);
-  line-height: 16px;
-}
-
-@utility text-code-row {
-  font-family: var(--font-mono);
-  font-size: var(--text-ui);
-  line-height: 20px;
+@utility text-strong {
+  font-weight: 600;
 }
 
 @utility text-code {

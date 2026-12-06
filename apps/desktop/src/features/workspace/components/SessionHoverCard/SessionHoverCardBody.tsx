@@ -14,7 +14,6 @@ import type { Session, SessionId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { useReviewDraftCount } from './useReviewDraftCount';
 import { useFleetPhrase } from '../../hooks/useFleetPhrase';
-import { SessionProgress } from '../SessionProgress';
 import { useSessionRowFacts } from '../../hooks/useSessionRowFacts';
 import { getLinkedRequest } from '../StageBoard/StageBoardCard/getLinkedRequest';
 import { ExternalTaskChip } from '../../../integrations/components/ExternalTaskChip';
@@ -54,7 +53,6 @@ export const SessionHoverCardBody = ({ session, isArchived }: Props) => {
   const facts = [
     isPinned && !isArchived ? 'Pinned' : null,
     isNamedByGoodboy ? 'Named by Goodboy' : null,
-    summary.isAutorun ? 'Starts steps on its own' : null,
     summary.agentCount === null ? null : `${summary.agentCount} ${agentWord}`,
     draftCount > 0 ? `${draftCount} ${draftWord}` : null,
     summary.cost !== null && summary.cost > 0 ? formatUsd(summary.cost) : null,
@@ -101,9 +99,6 @@ export const SessionHoverCardBody = ({ session, isArchived }: Props) => {
           </span>
         )}
       </div>
-      {summary.progress === null ? null : (
-        <SessionProgress progress={summary.progress} tone={summary.tone} />
-      )}
       {request !== null || summary.tasks.length > 0 || projectMounts.length > 0 ? (
         <div className="flex flex-wrap gap-1">
           {request !== null && RequestIcon !== undefined ? (

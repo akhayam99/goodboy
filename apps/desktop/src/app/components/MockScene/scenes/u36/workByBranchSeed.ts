@@ -143,59 +143,6 @@ const setLens = ({ lens }: LensParams): void => {
   useAppStore.setState({ activeLens: { ...state.activeLens, [C08_SESSION_ID]: lens } });
 };
 
-export const seedWorkQuestions = (): void => {
-  seedRunsByBranch();
-  withNewAgents();
-  const open: ReadonlyArray<OpenQuestion> = [
-    questionOf({
-      id: 'limit',
-      text: 'Should the limit apply per endpoint or per event?',
-      askerId: LEAD_ID,
-      minute: '40',
-    }),
-    questionOf({
-      id: 'queue',
-      text: 'Which queue should delivery retries run on?',
-      askerId: docsAgentId(),
-      isBlocking: true,
-      minute: '44',
-    }),
-    questionOf({
-      id: 'pause',
-      text: 'Can the backfill pause during the cutover?',
-      askerId: flakyAgentId(),
-      minute: '47',
-    }),
-  ];
-  const answered: ReadonlyArray<OpenQuestion> = [
-    questionOf({
-      id: 'paging',
-      text: 'How long may a delivery stay stuck before paging?',
-      askerId: stoppedAgentId(),
-      answer: 'Ten minutes',
-      minute: '20',
-    }),
-    questionOf({
-      id: 'table',
-      text: 'Keep the old postings table for a month?',
-      askerId: flakyAgentId(),
-      answer: 'Yes',
-      minute: '10',
-    }),
-    questionOf({
-      id: 'guide',
-      text: 'Should the retry guide cover Northwind?',
-      answer: 'Yes',
-      minute: '05',
-    }),
-  ];
-  useAppStore.setState({
-    sessionOpenQuestions: { [C08_SESSION_ID]: open },
-    sessionAnsweredQuestions: { [C08_SESSION_ID]: answered },
-  });
-  setLens({ lens: 'activity' });
-};
-
 type PlanParams = {
   readonly id: string;
   readonly title: string;

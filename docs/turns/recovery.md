@@ -23,6 +23,9 @@ A spawn may carry a `deliveryId`. `turn_spawn` records it in
 back. `turn_delivery_lookup(deliveryId)` (`lookupDeliveryRun`) answers the run
 and whether it is live, for the life of the app process: the newest 2048 are
 remembered, and a live run is never forgotten.
+Auto asks it every 50 ms, then every 500 ms after two seconds, and refuses a
+start only once its window has passed on the clock (`startDeliveredTurn`), so a
+sleep that returns early never shortens the window.
 
 - `sendTurn` mints `hand:<uuid>` for a turn the caller gave none, and for every
   fallback retry, which is a new attempt.
@@ -147,9 +150,8 @@ provider is disconnected, shows "Stopped by restart" with **Continue**, which
 runs the same resume (`continueStoppedAgent`). Nothing restarts on its own
 after a crash.
 
-Next steps offers one **Continue all** per session, and a workflow run offers
-**Continue** or **Continue all** on its run tail (`runTailOf`,
-`orchestratedTailOf`). Both run `resumeStoppedAgents`, which resumes each
+Next steps offers one **Continue all** per session, and the Lead's tail offers
+**Continue** or **Continue all**. Both run `resumeStoppedAgents`, which resumes each
 `isStoppedByRestart` agent (never one you stopped), resumes the children
 instead of a fan-out container with an unfinished child, skips an agent a
 second click is already resuming, and reports a failure only after trying the

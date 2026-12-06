@@ -8,7 +8,6 @@ import type {
   PlanWithCount,
   ProviderId,
   SessionId,
-  StepId,
   WorkflowRoutingDecision,
   WorkflowRoutingLock,
   WorkflowRunId,
@@ -16,12 +15,6 @@ import type {
 } from '@goodboy/types';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resolveModelArgs, resolveStoredModelSelection } from '@goodboy/core/providers';
-import {
-  isWorkflowRoutingDecision,
-  isWorkflowTaskProfile,
-  parseRoutingJson,
-  stringifyRoutingJson,
-} from '@goodboy/db';
 import type { GetFn, SetFn } from './types';
 import type { SummarizeAgentOutputResult } from './summarizeAgentOutput';
 
@@ -81,10 +74,8 @@ import {
   advanceClusterImplementation,
   composeClusterBoundary,
   fanOutClusters,
-  resumeClusterChildren,
   selectClustersPlan,
   selectFanOutPlan,
-  unsettledClusterChildren,
 } from './clusterImplementation';
 
 const plan = (over: Partial<Omit<PlanWithCount, 'id'>> & { id?: string }): PlanWithCount =>
@@ -354,67 +345,6 @@ const routingUpdates = (): ReadonlyArray<RoutingUpdate> =>
     (call) => (call as ReadonlyArray<unknown>)[0] as RoutingUpdate,
   );
 
-const backendRows =
-  ({ base }: { readonly base: ReadonlyArray<Agent> }) =>
-  async (): Promise<Array<Agent>> =>
-    base.map((agent) => {
-      const update = [...routingUpdates()].reverse().find((candidate) => candidate.id === agent.id);
-      if (update === undefined) {
-        return agent;
-      }
-      return {
-        ...agent,
-        routingLock: update.routingLock ?? undefined,
-        routingDecision: update.routingDecision,
-        taskProfile: update.taskProfile ?? undefined,
-        providerOverride: update.providerOverride,
-        modelOverride: update.modelOverride,
-        ...(update.effort !== null && { effort: update.effort }),
-      } as Agent;
-    });
-
-const reloadedChild = ({
-  id,
-  ordinal,
-  args,
-}: {
-  readonly id: string;
-  readonly ordinal: number;
-  readonly args: Record<string, unknown>;
-}): Agent => {
-  const decision = parseRoutingJson({
-    value: stringifyRoutingJson({
-      value: (args.routingDecision ?? null) as WorkflowRoutingDecision | null,
-      isValid: isWorkflowRoutingDecision,
-      field: 'routing decision',
-    }),
-    isValid: isWorkflowRoutingDecision,
-    field: 'routing decision',
-  });
-  const profile = parseRoutingJson({
-    value: stringifyRoutingJson({
-      value: (args.taskProfile ?? null) as WorkflowTaskProfile | null,
-      isValid: isWorkflowTaskProfile,
-      field: 'task profile',
-    }),
-    isValid: isWorkflowTaskProfile,
-    field: 'task profile',
-  });
-  return childAgent({
-    id,
-    ordinal,
-    status: 'pending',
-    name: args.name as string,
-    ...(args.providerOverride !== undefined && {
-      providerOverride: args.providerOverride as ProviderId,
-    }),
-    ...(args.modelOverride !== undefined && { modelOverride: args.modelOverride as string }),
-    ...(args.effort !== undefined && { effort: args.effort as EffortLevel }),
-    ...(decision !== null && { routingDecision: decision }),
-    ...(profile !== null && { taskProfile: profile }),
-  });
-};
-
 const container = (over: Partial<Agent> = {}): Agent =>
   ({
     id: PARENT,
@@ -656,53 +586,6 @@ describe('fanOutClusters', () => {
     expect(call.agentId).toBe('child-1');
   });
 
-  it('resume uses stored child routing rather than parent routing', async () => {
-    const c = container({
-      status: 'running',
-      providerOverride: 'anthropic',
-      modelOverride: 'opus-5',
-      effort: 'high',
-    });
-    const child = childAgent({
-      id: 'child-1',
-      ordinal: 1,
-      status: 'pending',
-      providerOverride: 'anthropic',
-      modelOverride: 'sonnet-5',
-      effort: 'low',
-      routingDecision: {
-        version: 1,
-        proposal: storedClusters[0]!.routingProposal ?? null,
-        selected: { provider: 'anthropic', model: 'sonnet-5', effort: 'low' },
-        source: 'agent',
-        reason: 'A mechanical rename does not need a frontier model.',
-        adjustment: 'none',
-        executed: null,
-      },
-    });
-    const { get, set, state, sendTurn } = makeStore({
-      sessionPhaseRuns: { [SID]: [c, child] },
-      sessionPlans: { [SID]: [plan({ clusters: storedClusters, status: 'active' })] },
-      providers: CONNECTED_PROVIDERS,
-    });
-    hoisted.invokeAgentList.mockResolvedValue([c, child]);
-    const executions = captureExecutions({ state, sendTurn });
-
-    const resumed = await resumeClusterChildren({ set, get, sessionId: SID, container: c });
-
-    expect(resumed).toBe(true);
-    expect(executions).toEqual([
-      {
-        agentId: 'child-1',
-        provider: 'anthropic',
-        model: 'sonnet-5',
-        effort: 'low',
-        args: ['--model', 'claude-sonnet-5', '--effort', 'low'],
-      },
-    ]);
-    expect(hoisted.invokeWorkflowNodeRoutingUpdate).not.toHaveBeenCalled();
-  });
-
   it('kicks off only the first child and seeds its turn state to idle', async () => {
     const c = container();
     const { get, set, sendTurn, state } = makeStore({ sessionPhaseRuns: { [SID]: [c] } });
@@ -788,154 +671,6 @@ describe('cluster child routing lifecycle', () => {
       expect(decision.proposal).toBeNull();
       expect(args.routingLock).toBeUndefined();
     }
-  });
-
-  it('routing survives database reopen and reaches execution', async () => {
-    const c = container();
-    const first = makeStore({
-      sessionPhaseRuns: { [SID]: [c] },
-      providers: CONNECTED_PROVIDERS,
-    });
-
-    await fanOutClusters(first.set, first.get, SID, c, storedClusters, 'goal');
-
-    expect(hoisted.insertArgs).toHaveLength(2);
-    expect(hoisted.insertArgs[0]?.modelOverride).toBe('sonnet-5');
-    expect(hoisted.insertArgs[1]?.modelOverride).toBe('opus-5');
-
-    const reopened = [
-      reloadedChild({ id: 'child-1', ordinal: 1, args: hoisted.insertArgs[0]! }),
-      reloadedChild({ id: 'child-2', ordinal: 2, args: hoisted.insertArgs[1]! }),
-    ];
-    expect(reopened[0]?.routingDecision?.selected).toEqual({
-      provider: 'anthropic',
-      model: 'sonnet-5',
-      effort: 'low',
-    });
-    expect(reopened[1]?.routingDecision?.selected).toEqual({
-      provider: 'anthropic',
-      model: 'opus-5',
-      effort: 'high',
-    });
-
-    hoisted.invokeWorkflowNodeRoutingUpdate.mockClear();
-    const running = container({ status: 'running' });
-    const second = makeStore({
-      sessionPhaseRuns: { [SID]: [running, ...reopened] },
-      sessionPlans: { [SID]: [plan({ clusters: storedClusters, status: 'active' })] },
-      providers: CONNECTED_PROVIDERS,
-    });
-    hoisted.invokeAgentList.mockImplementation(backendRows({ base: [running, ...reopened] }));
-    const executions = captureExecutions({ state: second.state, sendTurn: second.sendTurn });
-
-    const resumed = await resumeClusterChildren({
-      set: second.set,
-      get: second.get,
-      sessionId: SID,
-      container: running,
-    });
-
-    expect(resumed).toBe(true);
-    expect(executions).toEqual([
-      {
-        agentId: 'child-1',
-        provider: 'anthropic',
-        model: 'sonnet-5',
-        effort: 'low',
-        args: ['--model', 'claude-sonnet-5', '--effort', 'low'],
-      },
-    ]);
-    expect(routingUpdates()).toHaveLength(0);
-  });
-
-  it('availability changes before activation: an automatic child recovers', async () => {
-    const running = container({ status: 'running' });
-    const child = childAgent({
-      id: 'child-1',
-      ordinal: 1,
-      status: 'pending',
-      name: 'heavy rewrite',
-      providerOverride: 'codex',
-      modelOverride: 'gpt-5.6-sol',
-      effort: 'high',
-      routingDecision: {
-        version: 1,
-        proposal: {
-          pick: { provider: 'codex', model: 'gpt-5.6-sol', effort: 'high' },
-          reason: 'A resolver rewrite touches the precedence contract.',
-          source: 'agent',
-          profile: { taskType: 'implementation', difficulty: 'heavy', basis: 'agent' },
-        },
-        selected: { provider: 'codex', model: 'gpt-5.6-sol', effort: 'high' },
-        source: 'agent',
-        reason: 'A resolver rewrite touches the precedence contract.',
-        adjustment: 'none',
-        executed: null,
-      },
-    });
-    const { state, set, get, sendTurn } = makeStore({
-      sessionPhaseRuns: { [SID]: [running, child] },
-      sessionPlans: { [SID]: [plan({ clusters: storedClusters, status: 'active' })] },
-      providers: [{ id: 'anthropic', connection: 'connected' }],
-    });
-    hoisted.invokeAgentList.mockImplementation(backendRows({ base: [running, child] }));
-    const executions = captureExecutions({ state, sendTurn });
-
-    const resumed = await resumeClusterChildren({ set, get, sessionId: SID, container: running });
-
-    expect(resumed).toBe(true);
-    const updates = routingUpdates();
-    expect(updates).toHaveLength(1);
-    expect(updates[0]?.id).toBe('child-1');
-    expect(updates[0]?.routingDecision.source).toBe('kind_default');
-    expect(updates[0]?.routingDecision.adjustment).toBe('disconnected');
-    expect(updates[0]?.providerOverride).toBe('anthropic');
-    expect(updates[0]?.routingLock).toBeNull();
-    expect(executions).toHaveLength(1);
-    expect(executions[0]?.agentId).toBe('child-1');
-    expect(executions[0]?.provider).toBe('anthropic');
-    expect(executions[0]?.model).toBe(updates[0]?.modelOverride);
-    expect(executions[0]?.args.length).toBeGreaterThan(0);
-  });
-
-  it('availability changes before activation: a locked child blocks', async () => {
-    const running = container({ status: 'running' });
-    const child = childAgent({
-      id: 'child-1',
-      ordinal: 1,
-      status: 'pending',
-      name: 'heavy rewrite',
-      providerOverride: 'codex',
-      modelOverride: 'gpt-5.6-sol',
-      effort: 'high',
-      routingLock: {
-        version: 1,
-        pick: { provider: 'codex', model: 'gpt-5.6-sol', effort: 'high' },
-        origin: 'user',
-      },
-    });
-    const { state, set, get, sendTurn, emitNotification } = makeStore({
-      sessionPhaseRuns: { [SID]: [running, child] },
-      sessionPlans: { [SID]: [plan({ clusters: storedClusters, status: 'active' })] },
-      providers: [{ id: 'anthropic', connection: 'connected' }],
-    });
-    hoisted.invokeAgentList.mockImplementation(backendRows({ base: [running, child] }));
-    const executions = captureExecutions({ state, sendTurn });
-
-    const resumed = await resumeClusterChildren({ set, get, sessionId: SID, container: running });
-
-    expect(resumed).toBe(false);
-    expect(executions).toHaveLength(0);
-    expect(routingUpdates()).toHaveLength(0);
-    expect(emitNotification).toHaveBeenCalledWith(
-      expect.objectContaining({
-        kind: 'error',
-        severity: 'warning',
-        title: 'Subagent heavy rewrite is blocked',
-        body: expect.stringContaining('codex/gpt-5.6-sol'),
-        sessionId: SID,
-      }),
-    );
   });
 
   it('availability changes before activation: a hard budget spawns nothing', async () => {
@@ -1334,56 +1069,6 @@ describe('advanceClusterImplementation', () => {
     );
   });
 
-  it('stores the fallback and emits one keyed warning when summarization fails', async () => {
-    const child = childAgent({
-      id: 'degraded-child',
-      ordinal: 0,
-      status: 'running',
-      workflowRunId: 'wf-1' as WorkflowRunId,
-      stepId: 'step-1' as StepId,
-    });
-    const { get, set, emitNotification } = makeStore({
-      sessionPhaseRuns: { [SID]: [container({ status: 'running' }), child] },
-    });
-    hoisted.summarizeAgentOutput.mockResolvedValue({
-      summary: 'deterministic fallback',
-      degraded: true,
-      error: 'provider failed',
-      model: { providerId: 'anthropic', model: 'claude-haiku-4-5' },
-      attempts: [
-        {
-          model: { providerId: 'anthropic', model: 'claude-haiku-4-5' },
-          error: 'provider failed',
-          failure: 'other',
-        },
-      ],
-    });
-    hoisted.invokeAgentList.mockResolvedValue([
-      container({ status: 'running' }),
-      childAgent({ id: 'degraded-child', ordinal: 0, status: 'completed' }),
-    ]);
-
-    await advanceClusterImplementation(set, get)(SID, child.id, 'raw output', { force: true });
-
-    expect(emitNotification).toHaveBeenCalledTimes(1);
-    expect(emitNotification).toHaveBeenCalledWith(
-      expect.objectContaining({
-        kind: 'summarizer-degraded',
-        severity: 'warning',
-        title: 'Step summary unavailable',
-        body: expect.stringContaining('child-0'),
-        sessionId: SID,
-        action: { kind: 'retry-step-summary', sessionId: SID, agentId: child.id },
-        coalesceKey: `step-summary-degraded:${SID}`,
-        isOnce: true,
-      }),
-    );
-    expect(hoisted.invokeAgentUpdateStatus).toHaveBeenCalledWith(
-      child.id,
-      expect.objectContaining({ outputSummary: 'deterministic fallback' }),
-    );
-  });
-
   it('does not notify degraded when the child advances with no output to summarize', async () => {
     const child = childAgent({ id: 'manual-advance', ordinal: 0, status: 'running' });
     const { get, set, emitNotification } = makeStore({
@@ -1577,31 +1262,6 @@ describe('advanceClusterImplementation', () => {
     expect(store.maybeAutoAdvanceWorkflow).not.toHaveBeenCalled();
   });
 
-  it('completes the container and auto-advances when the last child finishes', async () => {
-    const c0 = childAgent({ id: 'm0', ordinal: 0, status: 'completed' });
-    const c1 = childAgent({ id: 'm1', ordinal: 1 });
-    const p = plan({});
-    const { get, set, sendTurn, refreshUnreadWorkspaces, maybeAutoAdvanceWorkflow } = makeStore({
-      sessionPhaseRuns: { [SID]: [container({ status: 'running' }), c0, c1] },
-      sessionPlans: { [SID]: [p] },
-    });
-    hoisted.invokeAgentList.mockResolvedValue([
-      container({ status: 'running' }),
-      c0,
-      childAgent({ id: 'm1', ordinal: 1, status: 'completed' }),
-    ]);
-
-    await advanceClusterImplementation(set, get)(SID, 'm1' as AgentId, done('m1'));
-
-    expect(hoisted.invokeAgentUpdateStatus).toHaveBeenCalledWith(
-      PARENT,
-      expect.objectContaining({ status: 'completed' }),
-    );
-    expect(sendTurn).not.toHaveBeenCalled();
-    expect(refreshUnreadWorkspaces).toHaveBeenCalledTimes(1);
-    expect(maybeAutoAdvanceWorkflow).toHaveBeenCalledWith(SID);
-  });
-
   const threeClusters = (): PlanWithCount =>
     plan({
       clusters: [
@@ -1610,31 +1270,6 @@ describe('advanceClusterImplementation', () => {
         { title: 'c2', instructions: 'do 2' },
       ],
     });
-
-  it('never re-kicks the last child when a skipped sibling sits before it', async () => {
-    const c0 = childAgent({ id: 'sk0', ordinal: 0, status: 'completed' });
-    const c1 = childAgent({ id: 'sk1', ordinal: 1, status: 'skipped' });
-    const c2 = childAgent({ id: 'sk2', ordinal: 2, status: 'running' });
-    const { get, set, sendTurn, maybeAutoAdvanceWorkflow } = makeStore({
-      sessionPhaseRuns: { [SID]: [container({ status: 'running' }), c0, c1, c2] },
-      sessionPlans: { [SID]: [threeClusters()] },
-    });
-    hoisted.invokeAgentList.mockResolvedValue([
-      container({ status: 'running' }),
-      c0,
-      c1,
-      childAgent({ id: 'sk2', ordinal: 2, status: 'completed' }),
-    ]);
-
-    await advanceClusterImplementation(set, get)(SID, 'sk2' as AgentId, done('sk2'));
-
-    expect(sendTurn).not.toHaveBeenCalled();
-    expect(hoisted.invokeAgentUpdateStatus).toHaveBeenCalledWith(
-      PARENT,
-      expect.objectContaining({ status: 'completed' }),
-    );
-    expect(maybeAutoAdvanceWorkflow).toHaveBeenCalledWith(SID);
-  });
 
   it('keeps a skipped container skipped when its last cluster finishes', async () => {
     const c0 = childAgent({ id: 'ks0', ordinal: 0, status: 'completed' });
@@ -1693,141 +1328,6 @@ describe('advanceClusterImplementation', () => {
     expect(sendTurn).toHaveBeenCalledTimes(1);
     const call = (sendTurn.mock.calls[0]! as unknown[])[0] as { agentId: AgentId };
     expect(call.agentId).toBe('st1');
-  });
-
-  it('completes the container when a stale list still shows the last child running', async () => {
-    const c0 = childAgent({ id: 'sl0', ordinal: 0, status: 'completed' });
-    const c1 = childAgent({ id: 'sl1', ordinal: 1, status: 'running' });
-    const { get, set, sendTurn, maybeAutoAdvanceWorkflow } = makeStore({
-      sessionPhaseRuns: { [SID]: [container({ status: 'running' }), c0, c1] },
-      sessionPlans: { [SID]: [plan({})] },
-    });
-    hoisted.invokeAgentList.mockResolvedValue([container({ status: 'running' }), c0, c1]);
-
-    await advanceClusterImplementation(set, get)(SID, 'sl1' as AgentId, done('sl1'));
-
-    expect(sendTurn).not.toHaveBeenCalled();
-    expect(hoisted.invokeAgentUpdateStatus).toHaveBeenCalledWith(
-      PARENT,
-      expect.objectContaining({ status: 'completed' }),
-    );
-    expect(hoisted.invokeAgentUpdateStatus).not.toHaveBeenCalledWith(
-      PARENT,
-      expect.objectContaining({ status: 'failed' }),
-    );
-    expect(maybeAutoAdvanceWorkflow).toHaveBeenCalledWith(SID);
-  });
-});
-
-describe('unsettledClusterChildren', () => {
-  it('counts every child that has not reached a settled status', () => {
-    const runs = [
-      container(),
-      childAgent({ id: 'c0', ordinal: 1, status: 'completed' }),
-      childAgent({ id: 'c1', ordinal: 2, status: 'skipped' }),
-      childAgent({ id: 'c2', ordinal: 3, status: 'pending' }),
-      childAgent({ id: 'c3', ordinal: 4, status: 'running' }),
-      childAgent({ id: 'c4', ordinal: 5, status: 'failed' }),
-    ];
-
-    expect(unsettledClusterChildren(runs, PARENT).map((child) => child.id)).toEqual([
-      'c2',
-      'c3',
-      'c4',
-    ]);
-  });
-
-  it('is empty for a container whose children all settled', () => {
-    const runs = [container(), childAgent({ id: 'c0', ordinal: 1, status: 'completed' })];
-
-    expect(unsettledClusterChildren(runs, PARENT)).toHaveLength(0);
-  });
-});
-
-describe('resumeClusterChildren', () => {
-  const consumedPlan = plan({ status: 'consumed', workflowRunId: 'wf-1' as WorkflowRunId });
-
-  it('starts the first pending child from the plan the container already consumed', async () => {
-    const c = container({ status: 'pending', workflowRunId: 'wf-1' as WorkflowRunId });
-    const children = [
-      childAgent({ id: 'c0', ordinal: 1, status: 'completed' }),
-      childAgent({ id: 'c1', ordinal: 2, status: 'pending' }),
-    ];
-    const { get, set, sendTurn } = makeStore({
-      sessionPhaseRuns: { [SID]: [c, ...children] },
-      sessionPlans: { [SID]: [consumedPlan] },
-      planConsumptions: { p1: [{ agentId: PARENT }] },
-    });
-
-    const resumed = await resumeClusterChildren({ set, get, sessionId: SID, container: c });
-
-    expect(resumed).toBe(true);
-    expect(hoisted.invokeAgentUpdateStatus).toHaveBeenCalledWith(PARENT, { status: 'running' });
-    const call = (sendTurn.mock.calls[0]! as unknown[])[0] as {
-      sessionId: SessionId;
-      agentId: AgentId;
-      content: string;
-    };
-    expect(call.sessionId).toBe(SID);
-    expect(call.agentId).toBe('c1');
-    expect(call.content).toContain('do 1');
-    expect(call.content).toContain('<<cluster-done id="c1">>');
-  });
-
-  it('does nothing when the next unsettled child is already in flight', async () => {
-    const c = container({ status: 'running', workflowRunId: 'wf-1' as WorkflowRunId });
-    const children = [childAgent({ id: 'c0', ordinal: 1, status: 'running' })];
-    const { get, set, sendTurn } = makeStore({
-      sessionPhaseRuns: { [SID]: [c, ...children] },
-      sessionPlans: { [SID]: [consumedPlan] },
-      planConsumptions: { p1: [{ agentId: PARENT }] },
-    });
-
-    const resumed = await resumeClusterChildren({ set, get, sessionId: SID, container: c });
-
-    expect(resumed).toBe(false);
-    expect(sendTurn).not.toHaveBeenCalled();
-  });
-
-  it('returns false when every child already settled', async () => {
-    const c = container({ status: 'running', workflowRunId: 'wf-1' as WorkflowRunId });
-    const children = [childAgent({ id: 'c0', ordinal: 1, status: 'completed' })];
-    const { get, set, sendTurn } = makeStore({
-      sessionPhaseRuns: { [SID]: [c, ...children] },
-      sessionPlans: { [SID]: [consumedPlan] },
-      planConsumptions: { p1: [{ agentId: PARENT }] },
-    });
-
-    expect(await resumeClusterChildren({ set, get, sessionId: SID, container: c })).toBe(false);
-    expect(sendTurn).not.toHaveBeenCalled();
-  });
-
-  it('blocks the child and warns when the plan no longer carries its instructions', async () => {
-    const c = container({ status: 'pending', workflowRunId: 'wf-1' as WorkflowRunId });
-    const children = [childAgent({ id: 'c0', ordinal: 1, status: 'pending' })];
-    const { get, set, sendTurn, emitNotification } = makeStore({
-      sessionPhaseRuns: { [SID]: [c, ...children] },
-      sessionPlans: { [SID]: [] },
-      planConsumptions: {},
-    });
-
-    const resumed = await resumeClusterChildren({ set, get, sessionId: SID, container: c });
-
-    expect(resumed).toBe(false);
-    expect(sendTurn).not.toHaveBeenCalled();
-    expect(hoisted.invokeAgentUpdateStatus).toHaveBeenCalledWith(
-      'c0',
-      expect.objectContaining({ status: 'blocked' }),
-    );
-    expect(emitNotification).toHaveBeenCalledWith(
-      expect.objectContaining({
-        kind: 'error',
-        severity: 'warning',
-        title: 'Subagent child-1 is blocked',
-        body: expect.any(String),
-        sessionId: SID,
-      }),
-    );
   });
 });
 

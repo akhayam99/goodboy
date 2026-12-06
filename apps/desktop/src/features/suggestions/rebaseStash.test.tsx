@@ -93,7 +93,6 @@ describe('the rebase suggestion with dirty files', () => {
     const suggestions = deriveNextSteps({
       signals: {
         sessionId: session.id,
-        workflowRuns: [],
         plans: [],
         consumedPlanIds: new Set(),
         openQuestionCount: 0,
@@ -121,7 +120,7 @@ describe('the rebase suggestion with dirty files', () => {
       throw new Error('Missing rebase suggestion');
     }
     const { result } = renderHook(
-      () => useSuggestionActions({ session, agents: [], onSelectQuestions: () => undefined }),
+      () => useSuggestionActions({ session, onSelectQuestions: () => undefined }),
       { wrapper },
     );
     const actions = result.current({ suggestion });

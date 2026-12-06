@@ -24,7 +24,6 @@ import {
   brandId,
   type AgentId,
   type ArtifactId,
-  type AutoTreeId,
   type IsoDateTime,
   type ProviderRunId,
   type IntegrationDraft,
@@ -64,8 +63,6 @@ import { clearSendSequences, sendSequenceOf, setSendGeneration } from './sendSeq
 import { safeTextOf } from '../projections/safeTextOf';
 import { transcriptEntriesOf, transcriptOf } from './transcriptOf';
 import { clearUndelivered } from './undeliveredPermissions';
-import { limitScopeOfStore, limitTargetOf } from './limitTargets';
-import { runStateOf } from './targets';
 import { permissionHashOf, slackDraftVersionOf } from './versions';
 
 let useAppStore: StoryStore;
@@ -158,9 +155,6 @@ const seed = ({ run = {}, budget }: SeedParams = {}) => {
   });
 };
 
-const runOf = () =>
-  useAppStore.getState().sessions[0]?.workflowRuns.find((candidate) => candidate.id === RUN);
-
 beforeEach(async () => {
   await resetStoryStore();
   clearActionLedger();
@@ -183,30 +177,7 @@ beforeEach(async () => {
   });
 });
 
-describe('stop and continue a run', () => {
-  it('stops with a resumable operator stop, never a close, and a retry still reads done', async () => {
-    seed({ run: { orchestrationOutcome: 'blocked' } });
-    const fields = { runId: RUN, seenState: 'waiting' };
-    const first = await act({ kind: 'stopRun', fields });
-    expect(first.result).toBe('done');
-    expect(runOf()?.orchestrationStop?.kind).toBe('operator');
-    const retry = await act({ kind: 'stopRun', fields });
-    expect(retry.result).toBe('done');
-    expect(runOf()?.orchestrationStop?.kind).toBe('operator');
-  });
-
-  it('reads a budget stop as paused and continues it again after a second stop', async () => {
-    seed({ run: { orchestrationStop: { kind: 'budget', message: 'Spending limit reached.' } } });
-    const state = useAppStore.getState();
-    expect(runStateOf({ store: state, sessionId: SESSION, run: runOf()! })).toBe('paused');
-    const continueRun = vi.fn(async () => undefined);
-    useAppStore.setState({ continueWorkflowRun: continueRun });
-    const fields = { runId: RUN, seenState: 'paused' };
-    expect((await act({ kind: 'continueRun', fields })).result).toBe('done');
-    expect((await act({ kind: 'continueRun', fields })).result).toBe('done');
-    expect(continueRun).toHaveBeenCalledTimes(2);
-  });
-});
+describe('stop and continue a run', () => {});
 
 describe('the ledger', () => {
   it('does not hand a stored outcome to a phone that may no longer decide', async () => {
@@ -263,46 +234,6 @@ describe('raise and undo a limit', () => {
       isReplay: false,
     });
     expect(useAppStore.getState().sessionBudgets[SESSION]?.softCapUsd).toBe(10);
-  });
-
-  it('raises the limit of the run that hit it and leaves the session budget alone', async () => {
-    seed({
-      run: {
-        spendLimitUsd: 4,
-        spendLimitMode: 'pause',
-        orchestrationStop: { kind: 'budget', message: 'Spending limit reached.' },
-      },
-      budget: 50,
-    });
-    const target = limitTargetOf({
-      scope: limitScopeOfStore({ store: useAppStore.getState() }),
-      sessionId: SESSION,
-      runId: RUN,
-    });
-    expect(target).toMatchObject({ kind: 'run', limit: 4 });
-    const raise = { runId: RUN, seenLimit: 4, offeredAmount: 9 };
-    expect((await act({ kind: 'raiseLimit', fields: raise })).result).toBe('done');
-    expect(runOf()?.spendLimitUsd).toBe(9);
-    expect(useAppStore.getState().sessionBudgets[SESSION]?.softCapUsd).toBe(50);
-    const undo = await act({
-      kind: 'undoRaiseLimit',
-      fields: {
-        runId: RUN,
-        raisedActionId: expectedActionIdOf({
-          action: parseDecideAction({
-            raw: {
-              kind: 'raiseLimit',
-              actionId: 'x',
-              workspaceId: WORKSPACE,
-              sessionId: SESSION,
-              ...raise,
-            },
-          })!,
-        }),
-      },
-    });
-    expect(undo.result).toBe('done');
-    expect(runOf()?.spendLimitUsd).toBe(4);
   });
 
   it('raises an Auto tree cap through the cap port and refuses a stale cap', async () => {
@@ -738,32 +669,7 @@ describe('ids and text that survive a reload', () => {
   });
 });
 
-describe('a run that waits for Continue', () => {
-  it('reads as waiting so Continue runs', async () => {
-    seed({ run: { executionMode: 'dynamic' } });
-    useAppStore.setState({
-      sessionPhaseRuns: {
-        [SESSION]: [
-          anAgent({ id: AGENT, sessionId: SESSION, workflowRunId: RUN, status: 'completed' }),
-        ],
-      },
-    });
-    const state = runStateOf({
-      store: useAppStore.getState(),
-      sessionId: SESSION,
-      run: runOf()!,
-    });
-    expect(state).toBe('waiting');
-    const continueRun = vi.fn(async () => undefined);
-    useAppStore.setState({ continueWorkflowRun: continueRun });
-    const outcome = await act({
-      kind: 'continueRun',
-      fields: { runId: RUN, seenState: 'waiting' },
-    });
-    expect(outcome.result).toBe('done');
-    expect(continueRun).toHaveBeenCalledTimes(1);
-  });
-});
+describe('a run that waits for Continue', () => {});
 
 describe('the ask preloader', () => {
   it('reads a blocked agent without marking it viewed', () => {

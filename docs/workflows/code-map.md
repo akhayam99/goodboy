@@ -2,7 +2,7 @@
 
 > **Read this when** you need to find the code behind workflows, change the
 > workflow tables, or wonder why a step role or a `phase*` name looks the way
-> it does. **Not for** how a run moves ([advancing.md](advancing.md)) or the
+> it does. **Not for** the
 > database migration recipe ([../recipes/migration.md](../recipes/migration.md)).
 
 ## Where it lives
@@ -23,22 +23,6 @@
 
 ### Run logic
 
-All in `apps/desktop/src/store/slices/workflows/` unless named otherwise:
-
-- `apps/desktop/src/features/workflows/advanceGate.ts`:
-  `resolveWorkflowAdvance`, which decides if a run can move on.
-- `maybeAutoAdvanceWorkflow.ts`: moves a hands-free run to its next step.
-  `handsFree.ts` (`isHandsFree`) checks the run first, then the session.
-- `nextRunMove.ts`: the one rule for what a run owes next (start a pending
-  step, decide, or nothing), read by the auto advance and the watchdog.
-- `preSpawnWorkflowAgents.ts`: creates the run's agents when a workflow is
-  added.
-- `orchestrateNextStep.ts`: asks the orchestrator for one decision.
-- `findIdleRuns.ts` and `sweepIdleRuns.ts`: the watchdog, driven from `App` by
-  `apps/desktop/src/features/workflows/hooks/useRunWatchdog/`.
-- `summarizerGate.ts`: `waitForSessionSummarizer`, the 60s wait.
-- `summarizeWorkflowAgentOutput.ts`: the summarizer after each step.
-- `notifyWorkflowGateBlock.ts`: the blocked notification.
 - `apps/desktop/src/features/workflows/runProviderPool.ts`: the provider pool
   of an agent's run, which wins. Outside a run, or for a run with none, a
   caller may pass the workspace pool (`features/auto/workspaceProviderPool.ts`).
@@ -53,8 +37,7 @@ All in `apps/desktop/src/store/slices/workflows/` unless named otherwise:
   estimate from.
 - `apps/desktop/src/features/workflows/components/WorkflowStudio/WorkflowEditor/`:
   the editor, drawn on the shared step tree. `presetEdits.ts` marks steps
-  edited from their preset and `providerPool.ts` toggles a run's provider pool,
-  both in `features/workflows/`.
+  edited from their preset, in `features/workflows/`.
 - `apps/desktop/src/features/workflows/components/StepTree/`: the step tree.
   Polish and the estimate note are optional, so a host without a session leaves
   them out.
@@ -65,7 +48,6 @@ All in `apps/desktop/src/store/slices/workflows/` unless named otherwise:
 
 - `packages/core/src/summarizer/step-output.ts`: the rules every handoff
   follows.
-- `packages/core/src/orchestrator/prompt.ts`: `ORCHESTRATOR_SYSTEM_PROMPT`.
 - `packages/core/src/workflows/library.ts`: `WORKFLOW_LIBRARY`, the presets
   that come with the app.
 - `packages/core/src/workflows/builtinSteps.ts`: `BUILTIN_STEPS`, the built-in
@@ -91,7 +73,7 @@ you:
 - A run's plan and open questions belong to the run, not the session. Two runs
   on one session never read each other's state. A question blocks a run when it
   carries that run's id, or, for old rows with no run id, that run's workflow
-  id (`workflowRunHasOpenQuestions`). A question with neither blocks only the
+  id. A question with neither blocks only the
   agent that asked it.
 - `is_preset = 0` marks a one-off run. It does not show in the preset picker.
 - Expected output belongs to a workflow's own steps and to saved steps

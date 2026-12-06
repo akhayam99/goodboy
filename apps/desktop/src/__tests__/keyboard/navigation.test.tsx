@@ -1,125 +1,75 @@
 // @vitest-environment happy-dom
 
-vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }));
-vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn() }));
-vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
-vi.mock('@tauri-apps/plugin-shell', () => ({ Command: { create: vi.fn() } }));
-vi.mock('@tauri-apps/plugin-sql', () => ({
-  default: { load: vi.fn().mockResolvedValue({}) },
-}));
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('@goodboy/db', async () => (await import('../../store/storyHarness')).dbModuleMock());
+vi.mock('../../shared/lib/db', async () =>
+  (await import('../../store/storyHarness')).dbLibModuleMock(),
+);
 
-vi.mock('../../store', () => ({
-  useAppStore: vi.fn((selector: (s: unknown) => unknown) => {
-    const state = {
-      budgetAlerts: [],
-      providers: [],
-      settings: {},
-      phaseTemplates: {},
-      sessionBudgets: {},
-      sessionWorktrees: {},
-      sessionBranches: {},
-      sessionTelemetry: {},
-      sessionSummary: null,
-      workspaces: [],
-      projects: [],
-      workspaceIntegrations: {},
-      newSessionDrafts: {},
-      loadBudgetAlerts: vi.fn(),
-      dismissBudgetAlert: vi.fn(),
-      refreshProviders: vi.fn(),
-      loadSkills: vi.fn(),
-      saveSkill: vi.fn(),
-      deleteSkill: vi.fn(),
-      rescanSkills: vi.fn(),
-      createSession: vi.fn(),
-      setNewSessionDraft: vi.fn(),
-      clearNewSessionDraft: vi.fn(),
-      loadSetting: vi.fn().mockResolvedValue(null),
-      saveSetting: vi.fn(),
-      setSessionBudget: vi.fn(),
-      loadSessionBudget: vi.fn(),
-      setCurrentWorkspace: vi.fn(),
-      setCurrentSession: vi.fn(),
-      addWorkspace: vi.fn(),
-      deleteTask: vi.fn(),
-      archiveTask: vi.fn(),
-      sendTurn: vi.fn(),
-      cancelCurrentTurn: vi.fn(),
-      hydrate: vi.fn(),
-      hydrated: true,
-      bootPhase: 'ready' as const,
-      error: null,
-    };
-    return selector(state);
-  }),
-  useCurrentSession: vi.fn().mockReturnValue(null),
-  useCurrentWorkspace: vi.fn().mockReturnValue(null),
-  useWorkspaces: vi.fn().mockReturnValue([]),
-  useSessions: vi.fn().mockReturnValue([]),
-  useSessionSlots: vi.fn().mockReturnValue([]),
-  EMPTY_ARRAY: [] as never[],
-}));
-
-vi.mock('../../features/permissions/permissions', () => ({
-  useEffectivePermissionRules: vi.fn().mockReturnValue([]),
-  invokePermissionRuleList: vi.fn().mockResolvedValue([]),
-  invokePermissionRuleUpsert: vi.fn().mockResolvedValue(undefined),
-  invokePermissionRuleDelete: vi.fn().mockResolvedValue(undefined),
-}));
-
-vi.mock('../../shared/lib/editor', () => ({
-  openInEditor: vi.fn(),
-  openUrl: vi.fn(),
-}));
-
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import type { Session, SessionId, WorkspaceId } from '@goodboy/types';
-vi.mock('../../features/session/hooks/useSessionArchive', () => ({
-  useSessionArchive: () => ({
-    archive: vi.fn(async () => undefined),
-    restore: vi.fn(async () => undefined),
-  }),
-}));
-
+import { aSession, aWorkspace } from '@goodboy/types/testing';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  stubStoryInvoke,
+  type StoryStore,
+} from '../../store/storyHarness';
 import { DeleteSessionConfirm } from '../../features/session/components/DeleteSessionConfirm';
 import { QuickActionsPopover } from '../../features/quick-actions/QuickActionsPopover';
 import type { QuickActionItem } from '../../features/quick-actions/types';
 import { ToastProvider } from '../../shared/components/Toast';
 
+const workspace = aWorkspace({ name: 'Harborline', slug: 'harborline' });
+const session = aSession({ workspaceId: workspace.id, goal: 'Retry failed webhook deliveries' });
+
+let useAppStore: StoryStore;
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  stubStoryInvoke({ db_select: [], scratch_dir_remove: null });
+  useAppStore.setState({
+    workspaces: [workspace],
+    currentWorkspaceId: workspace.id,
+    sessions: [session],
+  });
+});
+
 afterEach(cleanup);
-
-const WS_ID = 'ws-test' as WorkspaceId;
-
-function makeSession(overrides: Partial<Session> = {}): Session {
-  return {
-    id: 'sess-1' as SessionId,
-    workspaceId: WS_ID,
-    goal: 'test goal',
-    branchPrefix: 'test',
-    createdAt: '2026-01-01T00:00:00.000Z' as never,
-    state: { kind: 'idle' },
-    providerPreference: { defaultProvider: 'anthropic', allowTurnOverride: true },
-    ...overrides,
-  } as Session;
-}
 
 const mountDelete = async () => {
   const user = userEvent.setup();
+  const onClose = vi.fn();
   render(
-    <DeleteSessionConfirm
-      session={makeSession()}
-      onClose={vi.fn()}
-      trigger={({ arm }) => (
-        <button type="button" onClick={arm}>
-          Delete session
-        </button>
-      )}
-    />,
+    <ToastProvider>
+      <DeleteSessionConfirm
+        session={session}
+        onClose={onClose}
+        trigger={({ arm }) => (
+          <button type="button" onClick={arm}>
+            Delete session
+          </button>
+        )}
+      />
+    </ToastProvider>,
   );
   await user.click(screen.getByRole('button', { name: 'Delete session' }));
-  return { user, dialog: screen.getByRole('dialog', { name: 'Delete test goal?' }) };
+  return {
+    user,
+    onClose,
+    dialog: screen.getByRole('dialog', { name: 'Delete Retry failed webhook deliveries?' }),
+  };
 };
 
 describe('keyboard, DeleteSessionConfirm', () => {
@@ -136,10 +86,18 @@ describe('keyboard, DeleteSessionConfirm', () => {
     expect(document.activeElement).not.toBe(document.body);
   });
 
-  it('exposes both archive and delete actions', async () => {
-    const { dialog } = await mountDelete();
-    expect(within(dialog).getByRole('button', { name: /archive instead/i })).toBeDefined();
-    expect(within(dialog).getByRole('button', { name: 'Delete session' })).toBeDefined();
+  it('removes the session from the store on Delete session, and closes', async () => {
+    const { user, onClose, dialog } = await mountDelete();
+    await user.click(within(dialog).getByRole('button', { name: 'Delete session' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(useAppStore.getState().sessions.some((entry) => entry.id === session.id)).toBe(false);
+  });
+
+  it('keeps the session when Cancel is pressed', async () => {
+    const { user, onClose, dialog } = await mountDelete();
+    await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(useAppStore.getState().sessions.map((entry) => entry.id)).toEqual([session.id]);
   });
 
   it('Tab cycles through the popover controls and stays inside it', async () => {
@@ -214,6 +172,6 @@ describe('keyboard, QuickActionsPopover arrow / tab navigation', () => {
         onDismiss={vi.fn()}
       />,
     );
-    expect(screen.getByText(/nothing here/i)).toBeDefined();
+    screen.getByText(/nothing here/i);
   });
 });

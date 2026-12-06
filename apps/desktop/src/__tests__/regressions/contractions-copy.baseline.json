@@ -4,7 +4,7 @@
   "features/chat/components/ArtifactCaptureNoticeCard/index.tsx": 1,
   "features/chat/spawn-from-comment.ts": 2,
   "features/chat/utils/operatorNotesGuidance.ts": 1,
-  "features/companion/commandExecutor.ts": 11,
+  "features/companion/commandExecutor.ts": 9,
   "features/companion/mobileConfinement.ts": 1,
   "features/history/pushErrorLine.ts": 1,
   "features/reports/buildReportContext.ts": 2,

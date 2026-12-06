@@ -8,7 +8,12 @@ type Params = {
   readonly workspaceId: WorkspaceId;
   readonly key: Extract<
     WorkspaceValueKey,
-    'home.layout' | 'session.language' | 'calendar.span' | 'auto.levelNotice' | 'reach.merging'
+    | 'home.layout'
+    | 'session.language'
+    | 'calendar.span'
+    | 'auto.levelNotice'
+    | 'reach.merging'
+    | 'reach.pullRequest'
   >;
   readonly value: string | null;
 };

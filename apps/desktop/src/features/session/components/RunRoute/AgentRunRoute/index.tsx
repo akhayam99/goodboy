@@ -51,12 +51,7 @@ export const AgentRunRoute = ({ session, agentId }: Props) => {
       target={target}
       route={route}
       changeCount={changeCount}
-      phase={runKindPhaseOf({
-        agentCount: 1,
-        isFinished: false,
-        phase: null,
-        status: status ?? null,
-      })}
+      phase={runKindPhaseOf({ status: status ?? null })}
     />
   );
 };

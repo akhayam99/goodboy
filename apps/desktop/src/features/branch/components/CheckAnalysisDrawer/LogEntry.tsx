@@ -15,7 +15,7 @@ export const LogEntry = ({ log }: Props) => {
     <Disclosure
       label={
         <span className="flex min-w-0 items-baseline gap-2">
-          <span className="truncate text-row text-foreground">{log.name}</span>
+          <span className="truncate text-ui text-foreground">{log.name}</span>
           <span className="shrink-0 text-meta text-muted-foreground">
             {log.lineCount === 1 ? '1 line' : `${log.lineCount} lines`}
           </span>

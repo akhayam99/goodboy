@@ -76,7 +76,6 @@ pub(crate) fn partial_output_flag(cli: Cli) -> Option<&'static str> {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Job {
     Turn,
-    Planner,
     Summarizer,
 }
 
@@ -144,13 +143,6 @@ pub(crate) fn read_only_policy(cli: Cli, job: Job) -> Policy {
             pairs: &[("--permission-mode", "plan")],
             switches: &[],
             forbidden: &["--dangerously-skip-permissions"],
-            prompt_after_separator: false,
-            prompt_on_stdin: true,
-        },
-        (Cli::Claude, Job::Planner) => Policy {
-            pairs: &[],
-            switches: &["--no-session-persistence"],
-            forbidden: &["--dangerously-skip-permissions", "--allowedTools"],
             prompt_after_separator: false,
             prompt_on_stdin: true,
         },
@@ -267,41 +259,6 @@ pub(crate) fn read_only_violations(cli: Cli, job: Job, argv: &[String]) -> Vec<S
     for switch in policy.switches {
         if !flags.contains(switch) {
             found.push(format!("{switch} is missing"));
-        }
-    }
-    if cli == Cli::Claude && job == Job::Planner {
-        found.extend(claude_planner_tool_violations(&flags));
-    }
-    found
-}
-
-fn flag_value<'a>(flags: &[&'a str], name: &str) -> Option<&'a str> {
-    flags
-        .windows(2)
-        .find(|pair| pair[0] == name)
-        .map(|pair| pair[1])
-}
-
-fn claude_planner_tool_violations(flags: &[&str]) -> Vec<String> {
-    let tools = flag_value(flags, "--tools");
-    let denied: Vec<&str> = flag_value(flags, "--disallowedTools")
-        .unwrap_or("")
-        .split(',')
-        .collect();
-    let mut found = Vec::new();
-    if tools != Some("") && tools != Some(READ_ONLY_CLAUDE_TOOLS) {
-        found.push(format!(
-            "--tools must be empty or {READ_ONLY_CLAUDE_TOOLS:?}"
-        ));
-    }
-    if !denied.contains(&"mcp__*") {
-        found.push("--disallowedTools must deny mcp__*".to_string());
-    }
-    if tools == Some(READ_ONLY_CLAUDE_TOOLS) {
-        for tool in PLANNER_READING_DENIED_TOOLS {
-            if !denied.contains(tool) {
-                found.push(format!("--disallowedTools must deny {tool:?}"));
-            }
         }
     }
     found
@@ -890,7 +847,7 @@ mod tests {
     #[test]
     fn the_trust_flag_is_not_a_read_only_violation() {
         let argv = strings(&["-p", "x", "--mode", "plan", "--trust"]);
-        assert!(read_only_violations(Cli::Cursor, Job::Planner, &argv).is_empty());
+        assert!(read_only_violations(Cli::Cursor, Job::Summarizer, &argv).is_empty());
         assert!(read_only_violations(Cli::Cursor, Job::Turn, &argv).is_empty());
     }
 
@@ -970,25 +927,6 @@ mod tests {
     }
 
     #[test]
-    fn a_tool_enabled_claude_planner_gets_an_add_dir_per_read_dir() {
-        let dirs = strings(&["/data/scratch/session-a"]);
-        let mut planner = side("anthropic", Job::Planner);
-        planner.read_dirs = &dirs;
-        let argv = side_job_args(&planner).expect("argv");
-        assert_eq!(
-            value_after(&argv, "--add-dir").as_deref(),
-            Some("/data/scratch/session-a")
-        );
-        assert_eq!(
-            read_only_violations(Cli::Claude, Job::Planner, &argv),
-            Vec::<String>::new()
-        );
-        planner.tools_disabled = true;
-        let without_tools = side_job_args(&planner).expect("argv");
-        assert!(!without_tools.contains(&"--add-dir".to_string()));
-    }
-
-    #[test]
     fn every_side_job_builds_an_argv_that_passes_its_own_policy() {
         for provider_id in [
             "anthropic",
@@ -999,10 +937,11 @@ mod tests {
             "opencode",
         ] {
             let cli = Cli::of_provider(provider_id).unwrap();
-            for job in [Job::Planner, Job::Summarizer] {
-                let argv = side_job_args(&side(provider_id, job)).expect("argv");
-                assert_eq!(read_only_violations(cli, job, &argv), Vec::<String>::new());
-            }
+            let argv = side_job_args(&side(provider_id, Job::Summarizer)).expect("argv");
+            assert_eq!(
+                read_only_violations(cli, Job::Summarizer, &argv),
+                Vec::<String>::new()
+            );
         }
     }
 
@@ -1010,7 +949,7 @@ mod tests {
     fn the_policy_rejects_a_cursor_argv_with_force() {
         let argv = strings(&["-p", "x", "--mode", "plan", "--force"]);
         assert_eq!(
-            read_only_violations(Cli::Cursor, Job::Planner, &argv),
+            read_only_violations(Cli::Cursor, Job::Summarizer, &argv),
             strings(&["--force must not be set"])
         );
     }
@@ -1037,12 +976,10 @@ mod tests {
     fn side_jobs_reject_every_bypass_flag_but_an_opencode_turn_keeps_its_own() {
         for flag in ["--dangerously-skip-permissions", "--force", "--yolo"] {
             let argv = strings(&["run", "--agent", "plan", flag, "--", "a prompt"]);
-            for job in [Job::Planner, Job::Summarizer] {
-                assert_eq!(
-                    read_only_violations(Cli::Opencode, job, &argv),
-                    vec![format!("{flag} must not be set")]
-                );
-            }
+            assert_eq!(
+                read_only_violations(Cli::Opencode, Job::Summarizer, &argv),
+                vec![format!("{flag} must not be set")]
+            );
         }
         let turn = strings(&[
             "run",
@@ -1058,73 +995,13 @@ mod tests {
     #[test]
     fn a_prompt_that_looks_like_a_flag_is_not_a_violation() {
         let argv = strings(&["-p", "--force", "--mode", "plan"]);
-        assert!(read_only_violations(Cli::Cursor, Job::Planner, &argv).is_empty());
+        assert!(read_only_violations(Cli::Cursor, Job::Summarizer, &argv).is_empty());
     }
 
     #[test]
     fn a_side_job_for_an_unknown_provider_is_rejected() {
-        let err = side_job_args(&side("nonexistent", Job::Planner)).expect_err("unknown");
+        let err = side_job_args(&side("nonexistent", Job::Summarizer)).expect_err("unknown");
         assert_eq!(err, ArgsError::UnknownProvider("nonexistent".to_string()));
-    }
-
-    #[test]
-    fn the_planner_reads_files_unless_disabled_and_the_summarizer_never_has_tools() {
-        let mut planner = side("anthropic", Job::Planner);
-        let with_tools = side_job_args(&planner).expect("argv");
-        planner.tools_disabled = true;
-        let without_tools = side_job_args(&planner).expect("argv");
-        let summarizer = side_job_args(&side("anthropic", Job::Summarizer)).expect("argv");
-        assert_eq!(
-            value_after(&with_tools, "--tools").as_deref(),
-            Some("Read,Grep,Glob")
-        );
-        assert_eq!(value_after(&without_tools, "--tools").as_deref(), Some(""));
-        assert_eq!(value_after(&summarizer, "--tools").as_deref(), Some(""));
-    }
-
-    #[test]
-    fn a_planner_that_reads_files_can_never_write_run_or_fetch() {
-        let argv = side_job_args(&side("anthropic", Job::Planner)).expect("argv");
-        let denied = value_after(&argv, "--disallowedTools").expect("deny list");
-        for tool in [
-            "Bash",
-            "Edit",
-            "Write",
-            "MultiEdit",
-            "NotebookEdit",
-            "WebFetch",
-            "WebSearch",
-            "Task",
-            "Agent",
-            "mcp__*",
-        ] {
-            assert!(denied.split(',').any(|entry| entry == tool), "{tool}");
-        }
-        assert!(!argv.contains(&"--allowedTools".to_string()));
-    }
-
-    #[test]
-    fn a_claude_planner_argv_that_opens_more_tools_is_a_violation() {
-        let open = strings(&["-p", "--disallowedTools", "mcp__*"]);
-        let found = read_only_violations(Cli::Claude, Job::Planner, &open);
-        assert!(found.iter().any(|message| message.contains("--tools")));
-        let partial = strings(&[
-            "-p",
-            "--tools",
-            "Read,Grep,Glob",
-            "--disallowedTools",
-            "mcp__*",
-        ]);
-        let found = read_only_violations(Cli::Claude, Job::Planner, &partial);
-        assert!(found.iter().any(|message| message.contains("\"Bash\"")));
-    }
-
-    #[test]
-    fn the_other_clis_run_their_planner_in_a_read_only_mode_with_or_without_file_reads() {
-        for provider in ["cursor", "gemini", "codex", "opencode", "copilot"] {
-            let planner = side_job_args(&side(provider, Job::Planner));
-            assert!(planner.is_ok(), "{provider}: {planner:?}");
-        }
     }
 
     fn spawn_args<'a>(
@@ -1516,7 +1393,7 @@ mod tests {
                     "{role} in {mode}: {argv:?}"
                 );
                 assert_eq!(value_after(&argv, "--agent").as_deref(), Some("plan"));
-                assert!(read_only_violations(Cli::Opencode, Job::Planner, &argv).is_empty());
+                assert!(read_only_violations(Cli::Opencode, Job::Summarizer, &argv).is_empty());
             }
             for role in [Some("implementer"), Some("tester"), Some("docs"), None] {
                 let args = spawn_args(mode, role, &[], &[], &[]);
@@ -1685,7 +1562,7 @@ mod tests {
     #[test]
     fn the_copilot_policy_rejects_a_missing_deny_and_a_blanket_grant() {
         let missing = strings(&["-p", "plan", "--allow-all-tools", "--deny-tool=write"]);
-        let found = read_only_violations(Cli::Copilot, Job::Planner, &missing);
+        let found = read_only_violations(Cli::Copilot, Job::Summarizer, &missing);
         assert!(found.contains(&"--deny-tool=shell is missing".to_string()));
         assert!(found.contains(&"--deny-tool=memory is missing".to_string()));
         let granted = strings(&[
@@ -1747,17 +1624,10 @@ mod tests {
     }
 
     #[test]
-    fn a_copilot_side_job_denies_reads_and_urls_only_when_it_has_no_tools() {
-        let planner = side_job_args(&side("copilot", Job::Planner)).expect("argv");
-        assert!(!planner.contains(&"--deny-tool=read".to_string()));
+    fn a_copilot_side_job_denies_reads_and_urls() {
         let summarizer = side_job_args(&side("copilot", Job::Summarizer)).expect("argv");
         assert!(summarizer.contains(&"--deny-tool=read".to_string()));
         assert!(summarizer.contains(&"--deny-tool=url".to_string()));
-        let mut bare = side("copilot", Job::Planner);
-        bare.tools_disabled = true;
-        let argv = side_job_args(&bare).expect("argv");
-        assert!(argv.contains(&"--deny-tool=read".to_string()));
-        assert!(argv.contains(&"--deny-tool=url".to_string()));
     }
 
     #[test]

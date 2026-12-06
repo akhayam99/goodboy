@@ -80,7 +80,7 @@ export const InitGuide = ({ rootPath, state, onStart }: Props) => {
               </span>
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="min-w-0 flex-1 text-row leading-5 text-foreground">
+                  <span className="min-w-0 flex-1 text-ui leading-5 text-foreground">
                     {step.title}
                   </span>
                   <CopyButton

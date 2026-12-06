@@ -13,7 +13,6 @@
   "apps/desktop/src/features/settings/components/SettingsStudio/BranchTemplateField/BranchTemplateOption.tsx": 1,
   "apps/desktop/src/features/workflows/components/AddStepMenu/index.tsx": 1,
   "apps/desktop/src/features/workflows/components/StepTree/StepFieldLabel.tsx": 1,
-  "apps/desktop/src/features/workflows/components/WorkflowNextStepCta/index.tsx": 1,
   "apps/desktop/src/features/workflows/components/WorkflowRulesPanel/RulesGuidanceBand.tsx": 1,
   "apps/desktop/src/features/workflows/components/WorkflowStudio/WorkflowEditor/GoalField.tsx": 1,
   "apps/desktop/src/shared/components/Conversation/MessageAction.tsx": 1,

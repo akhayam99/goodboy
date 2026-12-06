@@ -38,7 +38,7 @@ const ALL_PREFIXES: ReadonlyArray<PrefixMeta> = [
     noun: 'workflows',
     hint: 'workflows',
     group: 'workflow',
-    meaning: { palette: 'A workflow', composer: 'A workflow' },
+    meaning: { palette: 'A workflow', composer: null },
   },
   {
     symbol: '$',

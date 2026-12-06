@@ -84,7 +84,7 @@ const ROW: ArtifactListRow = {
   kind: 'plan',
   title: 'Harborline plan',
   state: {
-    key: 'approved',
+    key: 'ready',
     group: 'running',
     label: 'Approved',
     reason: '',

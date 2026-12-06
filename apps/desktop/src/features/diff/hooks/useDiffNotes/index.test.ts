@@ -16,7 +16,7 @@ import {
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { CTX_SESSION_ID } from '../../../../app/components/MockScene/scenes/brand/contextBase';
 import { NOTE_IDS } from '../../../../app/components/MockScene/scenes/resolveNotesSeed';
-import { seedNotesScene } from '../../../../app/components/MockScene/scenes/u23/notesSeed';
+import { seedNotesScene } from '../../../../app/components/MockScene/scenes/testing/notesSeed';
 import { useDiffNotes } from './index';
 
 let useAppStore: StoryStore;

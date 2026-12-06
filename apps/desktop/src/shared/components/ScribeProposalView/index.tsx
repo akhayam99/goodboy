@@ -40,9 +40,7 @@ export const ScribeProposalView = ({
           <ScribeProposalChip state={state} />
         </header>
       ) : null}
-      {proposal.title !== null ? (
-        <p className="text-row text-foreground">{proposal.title}</p>
-      ) : null}
+      {proposal.title !== null ? <p className="text-ui text-foreground">{proposal.title}</p> : null}
       {proposal.body !== null ? (
         <div className="flex flex-col items-start gap-1">
           <div className={isClamped && hasLongBody ? 'max-h-40 overflow-hidden' : undefined}>

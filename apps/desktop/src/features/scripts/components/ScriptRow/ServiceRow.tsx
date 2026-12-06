@@ -64,7 +64,7 @@ export const ServiceRow = ({
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex min-w-0 items-baseline gap-2">
-          <span className="min-w-0 truncate text-row text-foreground">{script.name}</span>
+          <span className="min-w-0 truncate text-ui text-foreground">{script.name}</span>
           {hasSecondLine ? null : (
             <span className="min-w-0 flex-1 truncate text-code text-faint-foreground">
               {script.invocation}

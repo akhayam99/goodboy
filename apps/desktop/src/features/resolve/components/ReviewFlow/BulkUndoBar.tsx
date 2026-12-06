@@ -16,7 +16,7 @@ export const BulkUndoBar = ({ count, hint, isBusy, onUndo }: Props) => (
       'flex max-w-full items-center gap-2 py-1 pl-3 pr-1 motion-safe:animate-studio-in',
     )}
   >
-    <span className="whitespace-nowrap text-row tabular-nums text-foreground">
+    <span className="whitespace-nowrap text-ui tabular-nums text-foreground">
       {acceptedLine({ count })}
     </span>
     <Button size="sm" variant="ghost" isBusy={isBusy} onClick={onUndo}>

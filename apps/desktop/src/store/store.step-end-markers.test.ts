@@ -125,15 +125,6 @@ describe('a workflow step turn that ends with a handoff marker and a step-done m
     });
   });
 
-  it('completes the step when both markers arrive in one delta', async () => {
-    await sendStepTurn([
-      'Report written.\n<<handoff kind=planner reason="plan the fix">>\n<<step-done id="agent-scout-harborline">>',
-    ]);
-
-    await vi.waitFor(() => expect(completedAgentIds()).toContain(AGENT_ID));
-    expect(useAppStore.getState().sessionNudges?.[session.id] ?? null).toBeNull();
-  });
-
   it('completes the step when the step-done marker is split across deltas', async () => {
     await sendStepTurn([
       'Report written.\n<<handoff kind=planner reason="plan the fix">>\n',
@@ -185,46 +176,5 @@ describe('a workflow step turn that stops without a step-done marker', () => {
       ],
       ...connectedAnthropicState(),
     });
-  });
-
-  it('nudges it once with the same step-done instruction as the kickoff', async () => {
-    storySpies.runTurn.mockImplementation(deltas(['Looked at the pages, more to read.']));
-    await useAppStore.getState().sendTurn({
-      sessionId: handsFreeSession.id,
-      agentId: AGENT_ID,
-      content: 'scout the ledger-core pages',
-    });
-
-    await vi.waitFor(() => expect(storySpies.runTurn).toHaveBeenCalledTimes(2));
-    const second: unknown = storySpies.runTurn.mock.calls[1]?.[0];
-    const prompt = String(Reflect.get(Object(second), 'prompt'));
-    expect(prompt).toContain('You stopped before finishing this workflow step.');
-    expect(prompt).toContain(`<<step-done id="${AGENT_ID}">>`);
-    expect(prompt).toContain('<<ctx-question blocking="true">>');
-  });
-
-  it('writes no ended-without-result line when the normal path already blocked the step', async () => {
-    vi.useFakeTimers();
-    useAppStore.setState({
-      sessions: [
-        aSession({
-          id: handsFreeSession.id,
-          workspaceId: handsFreeSession.workspaceId,
-          workflowRuns: [aWorkflowRun({ id: handsFreeRun.id, autoRun: false })],
-        }),
-      ],
-    });
-    storySpies.runTurn.mockImplementation(deltas(['Looked at the pages, more to read.']));
-    await useAppStore.getState().sendTurn({
-      sessionId: handsFreeSession.id,
-      agentId: AGENT_ID,
-      content: 'scout the ledger-core pages',
-    });
-    await vi.advanceTimersByTimeAsync(5000);
-    vi.useRealTimers();
-
-    expect(row.status).toBe('blocked');
-    const lines = storySpies.tauriInvoke.mock.calls.filter(([name]) => name === 'log_step_end');
-    expect(lines).toEqual([]);
   });
 });

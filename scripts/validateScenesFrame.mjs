@@ -7,9 +7,6 @@ export const FRAME_CTX_RAIL_QUERY = '&ctx=rail';
 
 export const FRAME_SCENES = [
   { scene: 'overview-full', rail: FRAME_RAIL_QUERY },
-  { scene: 'runs-list-empty', rail: FRAME_RAIL_QUERY },
-  { scene: 'step-rows-runs', rail: FRAME_RAIL_QUERY },
-  { scene: 'run-header-failed', rail: FRAME_RAIL_QUERY },
   { scene: 'agentlead', rail: FRAME_RAIL_QUERY },
   { scene: 'tasks-rail', rail: null, isBare: true },
   { scene: 'drawer-split-tasks', rail: FRAME_RAIL_QUERY },
@@ -17,7 +14,6 @@ export const FRAME_SCENES = [
   { scene: 'frame-studio-workflows', rail: null },
   { scene: 'frame-studio-impact', rail: null },
   { scene: 'frame&view=settings', rail: FRAME_CTX_RAIL_QUERY, isBare: true },
-  { scene: 'scripts-empty', rail: FRAME_RAIL_QUERY, isBare: true },
   { scene: 'artifact-states', rail: FRAME_RAIL_QUERY },
   { scene: 'storage-other-tools', rail: FRAME_RAIL_QUERY, isBare: true },
   { scene: 'board-shell', rail: FRAME_RAIL_QUERY, isBare: true },

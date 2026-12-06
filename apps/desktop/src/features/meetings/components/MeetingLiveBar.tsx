@@ -48,7 +48,7 @@ export const MeetingLiveBar = ({ detail, prepare }: Props) => {
         {view.dot === null ? null : (
           <StatusDot tone={view.dot} size="sm" pulsing={view.isPulsing} />
         )}
-        <span role="status" className="text-row tabular-nums text-foreground">
+        <span role="status" className="text-ui tabular-nums text-foreground">
           {view.text}
         </span>
         {view.hint === null ? null : (

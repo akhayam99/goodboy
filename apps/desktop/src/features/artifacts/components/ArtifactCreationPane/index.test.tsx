@@ -92,12 +92,10 @@ vi.mock('../../../../shared/components/RoutingPicker', () => ({
 }));
 
 import { ArtifactCreationPane } from './index';
-import { chooseListboxValue, listboxValueOf } from '../../../../__tests__/helpers/listbox';
 import { tooltipTextOf } from '../../../../__tests__/helpers/tooltip';
 
 const SESSION_ID = JSON.parse(JSON.stringify('session-harborline'));
 const WORKTREE = '/tmp/harborline-worktree';
-const RUN_ID = JSON.parse(JSON.stringify('run-ledger-1'));
 const WORKSPACE_ID = JSON.parse(JSON.stringify('workspace-harborline'));
 
 const session = (runs: ReadonlyArray<Record<string, unknown>> = []) =>
@@ -298,68 +296,13 @@ describe('ArtifactCreationPane', () => {
     expect(list.querySelectorAll('[role="tab"]')).toHaveLength(2);
   });
 
-  it('prefills based on with the run it was opened from', () => {
-    state.artifactDrafts = {
-      [SESSION_ID]: {
-        report: {
-          kind: 'report',
-          reportType: 'session-summary',
-          brief: '',
-          attachments: [],
-          mountIds: [],
-          basedOn: { kind: 'workflow-run', workflowRunId: RUN_ID },
-          routing: null,
-          updatedAt: '2026-09-16T10:00:00.000Z',
-        },
-      },
-    };
-    state.phaseTemplates = { [WORKSPACE_ID]: [{ id: 'wf-1', name: 'Ship it', steps: [] }] };
-    renderPane({ runs: [{ id: RUN_ID, workflowId: 'wf-1', ordinal: 0 }] });
-    openContext();
-    expect(listboxValueOf({ trigger: screen.getByTestId('artifact-based-on') })).toBe(RUN_ID);
-  });
-
-  it('falls back to the session when the drafted run was discarded', () => {
-    state.artifactDrafts = {
-      [SESSION_ID]: {
-        report: {
-          kind: 'report',
-          reportType: 'session-summary',
-          brief: '',
-          attachments: [],
-          mountIds: [],
-          basedOn: { kind: 'workflow-run', workflowRunId: RUN_ID },
-          routing: null,
-          updatedAt: '2026-09-16T10:00:00.000Z',
-        },
-      },
-    };
-    renderPane({ runs: [] });
-    openContext();
-    expect(listboxValueOf({ trigger: screen.getByTestId('artifact-based-on') })).toBe('');
-  });
-
-  it('says the run scope leaves events, checks and the local change session wide', () => {
-    state.phaseTemplates = { [WORKSPACE_ID]: [{ id: 'wf-1', name: 'Ship it', steps: [] }] };
-    renderPane({ runs: [{ id: RUN_ID, workflowId: 'wf-1', ordinal: 0 }] });
-    expect(
-      screen.queryByText('No folder in this session, so no local change evidence.'),
-    ).toBeNull();
-    openContext();
-    chooseListboxValue({ trigger: screen.getByTestId('artifact-based-on'), value: RUN_ID });
-    screen.getByText(
-      'Agents and artifacts come from this run. Session events, checks and the local change are session wide either way.',
-    );
-    screen.getByText('No folder in this session, so no local change evidence.');
-  });
-
   it('folds Read from, Based on and the repository line into one Context disclosure', () => {
     renderPane();
-    expect(screen.queryByTestId('artifact-based-on')).toBeNull();
+    expect(screen.queryByText('Based on')).toBeNull();
     expect(screen.queryByText(/No folder in this session/)).toBeNull();
     openContext();
-    const basedOn = screen.getByTestId('artifact-based-on').closest('section');
-    expect(basedOn?.querySelectorAll('span.text-meta')).toHaveLength(1);
+    const basedOn = screen.getByText('Based on').closest('section');
+    expect(basedOn?.querySelectorAll('span.text-meta')).toHaveLength(2);
     expect(screen.getByText(/No folder in this session/)).toBeDefined();
   });
 
@@ -373,32 +316,6 @@ describe('ArtifactCreationPane', () => {
     expect(labels.some((text) => text?.includes('tool calls, tool output, transcripts'))).toBe(
       true,
     );
-  });
-
-  it('generates a report with the brief and the picked run', async () => {
-    state.phaseTemplates = { [WORKSPACE_ID]: [{ id: 'wf-1', name: 'Ship it', steps: [] }] };
-    state.sessionPhaseRuns = {
-      [SESSION_ID]: [finishedAgent({ workflowRunId: RUN_ID })],
-    };
-    renderPane({ runs: [{ id: RUN_ID, workflowId: 'wf-1', ordinal: 0 }] });
-    fireEvent.change(screen.getByTestId('artifact-brief'), {
-      target: { value: 'call out the residual convention' },
-    });
-    openContext();
-    chooseListboxValue({ trigger: screen.getByTestId('artifact-based-on'), value: RUN_ID });
-    fireEvent.click(screen.getByTestId('artifact-generate'));
-    await waitFor(() => {
-      expect(state.spawnReportAgent).toHaveBeenCalledWith({
-        sessionId: SESSION_ID,
-        reportType: 'session-summary',
-        workflowRunId: RUN_ID,
-        routing: null,
-        brief: 'call out the residual convention',
-        attachments: [],
-        mountIds: [],
-        focus: 'none',
-      });
-    });
   });
 
   it('generates a wireframe on a brief alone when nothing has run', async () => {

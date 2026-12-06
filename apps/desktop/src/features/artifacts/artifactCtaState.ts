@@ -12,7 +12,6 @@ type ArtifactEvidenceParams = Readonly<{
 
 export type ArtifactCtaParams = Readonly<{
   agents: ReadonlyArray<Agent>;
-  runAgents: ReadonlyArray<Agent> | null;
   hasSourceActiveTurn: boolean;
   hasSessionActiveTurn: boolean;
   isSummarizerRunning: boolean;
@@ -34,23 +33,17 @@ const hasArtifactEvidence = ({ agents }: ArtifactEvidenceParams): boolean =>
 
 export const resolveArtifactCtaState = ({
   agents,
-  runAgents,
   hasSourceActiveTurn,
   hasSessionActiveTurn,
   isSummarizerRunning,
 }: ArtifactCtaParams): ArtifactCtaState => {
-  const source = runAgents ?? agents;
-  if (source.some((agent) => agent.status === 'running') || hasSourceActiveTurn) {
+  if (agents.some((agent) => agent.status === 'running') || hasSourceActiveTurn) {
     return { kind: 'blocked', reason: 'run-active' };
   }
-  if (
-    agents.some((agent) => agent.status === 'running') ||
-    hasSessionActiveTurn ||
-    isSummarizerRunning
-  ) {
+  if (hasSessionActiveTurn || isSummarizerRunning) {
     return { kind: 'blocked', reason: 'session-busy' };
   }
-  if (hasArtifactEvidence({ agents: source }) === false) {
+  if (hasArtifactEvidence({ agents }) === false) {
     return { kind: 'blocked', reason: 'no-evidence' };
   }
   return { kind: 'ready' };

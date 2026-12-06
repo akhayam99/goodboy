@@ -32,8 +32,6 @@ export const retryOpenQuestionDelivery = ({ set, get }: FactoryParams) => {
       clearPendingOpenQuestionDelivery({ set, sessionId, attemptId });
     } catch (cause) {
       failPendingOpenQuestionDelivery({ set, sessionId, attemptId, error: formatError(cause) });
-    } finally {
-      void get().maybeAutoAdvanceWorkflow(sessionId);
     }
   };
 };

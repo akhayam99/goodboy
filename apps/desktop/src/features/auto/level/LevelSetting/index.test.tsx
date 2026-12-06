@@ -95,7 +95,38 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
+const storePullRequestFrom = ({ from }: { readonly from: string }) =>
+  useAppStore.setState((state) => ({
+    workspaceValues: {
+      ...state.workspaceValues,
+      [workspace.id]: { ...state.workspaceValues[workspace.id], 'reach.pullRequest': from },
+    },
+  }));
+
+const pullRequestLine = () => document.querySelector('[data-level-pull-request]')?.textContent;
+
 describe('the level chip on the Lead', () => {
+  it('says per level whether the Lead opens a pull request, from the workspace setting', async () => {
+    render(<Harness />);
+    openMenu();
+
+    await waitFor(() => expect(pullRequestLine()).toBe('Opens a pull request by itself.'));
+    fireEvent.mouseEnter(menu().getByText(LEVEL_COPY[2].name).closest('li') ?? document.body);
+    expect(pullRequestLine()).toBe('Asks before it opens a pull request.');
+    fireEvent.mouseEnter(menu().getByText(LEVEL_COPY[5].name).closest('li') ?? document.body);
+    expect(pullRequestLine()).toBe('Opens a pull request by itself.');
+  });
+
+  it('asks at every level when the setting is Never, ask me', async () => {
+    storePullRequestFrom({ from: '"never"' });
+    render(<Harness />);
+    openMenu();
+
+    await waitFor(() => expect(pullRequestLine()).toBe('Asks before it opens a pull request.'));
+    fireEvent.mouseEnter(menu().getByText(LEVEL_COPY[5].name).closest('li') ?? document.body);
+    expect(pullRequestLine()).toBe('Asks before it opens a pull request.');
+  });
+
   it('opens on the permissions shortcut and shows the help of the level it holds', async () => {
     render(<Harness />);
 

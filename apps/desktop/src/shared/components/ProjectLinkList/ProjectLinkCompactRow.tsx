@@ -63,7 +63,7 @@ export const ProjectLinkCompactRow = ({
               event.stopPropagation();
               toggleEditor();
             }}
-            className="truncate rounded-sm text-row text-foreground hover:underline"
+            className="truncate rounded-sm text-ui text-foreground hover:underline"
           >
             {project.name}
           </button>

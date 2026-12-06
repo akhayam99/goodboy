@@ -35,7 +35,7 @@ export const BrowserFavicon = ({ url, isPin = false, isAsleep = false }: Props) 
     <span
       aria-hidden
       className={cn(
-        'flex size-4 shrink-0 items-center justify-center rounded-sm text-rail',
+        'flex size-4 shrink-0 items-center justify-center rounded-sm text-chip',
         isPin ? cn(PIN_TINT.bg, PIN_TINT.text) : 'bg-muted text-muted-foreground',
         isAsleep && 'opacity-50',
       )}

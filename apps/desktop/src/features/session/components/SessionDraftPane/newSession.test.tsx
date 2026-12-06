@@ -11,15 +11,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import type { AutoLevel } from '@goodboy/core/auto';
 import { DEFAULT_WORKFLOW_RULES } from '@goodboy/types';
 import { EMPTY_OVERRIDES } from '@goodboy/types/testing';
-import type {
-  AgentId,
-  IsoDateTime,
-  Session,
-  SessionId,
-  StepId,
-  Workflow,
-  WorkflowId,
-} from '@goodboy/types';
+import type { AgentId, IsoDateTime, Session, StepId, Workflow, WorkflowId } from '@goodboy/types';
 import { brandedId } from '../../../history/testing/brandedId';
 import type { ProviderDisplayInfo } from '../../../providers/providers';
 import type { IssueCandidate } from '../../../integrations/fetchIssueCandidates';
@@ -72,7 +64,6 @@ const PRESET: Workflow = {
   updatedAt: STAMP,
 };
 
-const attach = vi.fn<AppStore['attachWorkflowToSession']>();
 const save = vi.fn<AppStore['savePhaseTemplate']>();
 const createSession = vi.fn<AppStore['createSession']>();
 const spawnAgent = vi.fn<AppStore['spawnAgent']>();
@@ -90,8 +81,6 @@ beforeEach(async () => {
     throw new Error('the board seed has no session');
   }
   cameFrom = first;
-  attach.mockReset();
-  attach.mockResolvedValue(undefined);
   save.mockReset();
   save.mockImplementation(async (args): Promise<Workflow> => ({
     id: args.id ?? brandedId<WorkflowId>({ value: 'wf-saved' }),
@@ -110,7 +99,6 @@ beforeEach(async () => {
   setToolMode.mockResolvedValue(undefined);
   useAppStore.setState({
     phaseTemplates: { [WORKSPACE_ID]: [PRESET] },
-    attachWorkflowToSession: attach,
     savePhaseTemplate: save,
     createSession,
     spawnAgent,
@@ -467,7 +455,6 @@ describe('New session page', () => {
       cameFrom.id,
       expect.objectContaining({ kindOverride: 'auto', initialPrompt: GOAL }),
     );
-    expect(attach).not.toHaveBeenCalled();
   });
 
   it('starts a Lead with the preset named with ~ as its plan after creating the session', async () => {
@@ -481,7 +468,6 @@ describe('New session page', () => {
     expect(spawnAgent.mock.calls[0]?.[0]).toBe(cameFrom.id);
     expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ kindOverride: 'auto' });
     expect(spawnAgent.mock.calls[0]?.[1].initialPrompt).toBe(GOAL);
-    expect(attach).not.toHaveBeenCalled();
   });
 
   it('starts an older Orchestrated pick as a Lead', async () => {
@@ -501,7 +487,6 @@ describe('New session page', () => {
       cameFrom.id,
       expect.objectContaining({ kindOverride: 'auto', initialPrompt: GOAL }),
     );
-    expect(attach).not.toHaveBeenCalled();
   });
 
   it('shows the level on every kind but a plain agent, named like the run page', async () => {
@@ -534,12 +519,10 @@ describe('New session page', () => {
     expect(changeAutoLevel).toHaveBeenCalledWith(
       expect.objectContaining({ sessionId: cameFrom.id, level: 4 }),
     );
-    expect(attach).not.toHaveBeenCalled();
   });
 
   it('names the workflow that fits on the Auto pill, and picking it is free to change steps', async () => {
     useAppStore.setState({
-      generateWorkflowTitle: vi.fn(async () => undefined),
       startSessionFromDraft: startThenRun,
       loadSetting: noSetting,
     });
@@ -590,7 +573,6 @@ describe('New session page', () => {
 
   it('writes no workflow for Auto and the workflow id for a pick', async () => {
     useAppStore.setState({
-      generateWorkflowTitle: vi.fn(async () => undefined),
       startSessionFromDraft: startThenRun,
       loadSetting: noSetting,
     });
@@ -606,7 +588,6 @@ describe('New session page', () => {
 
   it('starts the preset you picked and follows it when you say so', async () => {
     useAppStore.setState({
-      generateWorkflowTitle: vi.fn(async () => undefined),
       startSessionFromDraft: startThenRun,
       loadSetting: noSetting,
     });
@@ -621,7 +602,6 @@ describe('New session page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
-    expect(attach).not.toHaveBeenCalled();
     expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ kindOverride: 'auto' });
     expect(spawnAgent.mock.calls[0]?.[1].initialPrompt).toBe(GOAL);
   });
@@ -651,7 +631,6 @@ describe('New session page', () => {
         effort: 'high',
       }),
     );
-    expect(attach).not.toHaveBeenCalled();
   });
 
   it('picks the Agent model from the same Model chip as every other kind', async () => {
@@ -711,7 +690,6 @@ describe('New session page', () => {
     useAppStore.setState({
       startSessionFromDraft: failOnce,
       loadSetting: noSetting,
-      generateWorkflowTitle: vi.fn(async () => undefined),
     });
     await openPage();
     await pickKind({ name: /^Preset/ });
@@ -806,7 +784,6 @@ const withRunDefault = (): void => {
         workflowRules: { ...DEFAULT_WORKFLOW_RULES, spendLimitUsd: 8 },
       },
     },
-    generateWorkflowTitle: vi.fn(async () => undefined),
     startSessionFromDraft: startThenRun,
     loadSetting: noSetting,
   });
@@ -854,7 +831,6 @@ describe('New session limit by kind', () => {
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ kindOverride: 'auto' });
-    expect(attach).not.toHaveBeenCalled();
   });
 
   it('keeps a typed amount when the kind changes', async () => {
@@ -964,7 +940,6 @@ describe('New session guidance', () => {
       },
       startSessionFromDraft: startThenRun,
       loadSetting: noSetting,
-      generateWorkflowTitle: vi.fn(async () => undefined),
     });
   };
 

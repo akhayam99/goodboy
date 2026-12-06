@@ -13,7 +13,8 @@ type WorkspaceDataKey =
   | 'home.layout'
   | 'session.language'
   | 'calendar.span'
-  | 'reach.merging';
+  | 'reach.merging'
+  | 'reach.pullRequest';
 
 export type SessionFactKind = 'open-question' | 'slack-draft' | 'agent-seen';
 

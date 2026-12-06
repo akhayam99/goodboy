@@ -13,7 +13,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, renderHook } from '@testing-library/react';
-import { aWorkflowRun, anAgent } from '@goodboy/types/testing';
+import { anAgent } from '@goodboy/types/testing';
 import {
   brandId,
   type AgentId,
@@ -22,10 +22,6 @@ import {
   type PlanArtifact,
   type Session,
   type SessionId,
-  type StepId,
-  type Workflow,
-  type WorkflowId,
-  type WorkflowRunId,
 } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -69,29 +65,6 @@ const planOf = (index: number): PlanArtifact => ({
   updatedAt: '2026-10-05T09:00:00.000Z' as IsoDateTime,
   openedAt: null,
 });
-
-const WORKFLOW_ID = brandId<WorkflowId>({ value: 'workflow-fix-flaky' });
-
-const workflow: Workflow = {
-  id: WORKFLOW_ID,
-  workspaceId: base.workspaceId,
-  name: 'Fix flaky tests',
-  description: '',
-  steps: [1, 2].map((ordinal) => ({
-    id: brandId<StepId>({ value: `step-${ordinal}` }),
-    workflowId: WORKFLOW_ID,
-    ordinal: ordinal - 1,
-    name: `Step ${ordinal}`,
-    promptPrefix: '',
-  })),
-  createdAt: brandId<IsoDateTime>({ value: '2026-10-05T09:00:00.000Z' }),
-  updatedAt: brandId<IsoDateTime>({ value: '2026-10-05T09:00:00.000Z' }),
-};
-
-const seedRuns = (session: Session): void => {
-  seedColumn({ store: useAppStore, sessions: [session], currentSessionId: sessionId });
-  useAppStore.setState({ sessionWorkflows: { [sessionId]: [workflow] } });
-};
 
 const factsOf = (session: Session) =>
   renderHook(() => usePageCountFacts({ session })).result.current;
@@ -142,85 +115,6 @@ describe('usePageCountFacts', () => {
       sessionArtifacts: { [sessionId]: [planOf(1), planOf(2), planOf(3), planOf(4)] },
     });
     expect(factsOf(base).artifacts).toBe(4);
-  });
-
-  it('counts every kept run, and the ones running', () => {
-    const first = aWorkflowRun({ ordinal: 0, workflowId: WORKFLOW_ID });
-    const second = aWorkflowRun({ ordinal: 1, workflowId: WORKFLOW_ID });
-    const dropped = aWorkflowRun({
-      ordinal: 2,
-      workflowId: WORKFLOW_ID,
-      discardedAt: '2026-10-05T09:00:00.000Z' as IsoDateTime,
-    });
-    const withRuns: Session = { ...base, workflowRuns: [first, second, dropped] };
-    seedRuns(withRuns);
-    expect(factsOf(withRuns)).toMatchObject({ runs: 2, runningRuns: 0 });
-
-    useAppStore.setState({
-      sessionPhaseRuns: {
-        [sessionId]: [
-          anAgent({
-            sessionId,
-            status: 'running',
-            workflowRunId: first.id as WorkflowRunId,
-            stepId: 'step-1' as StepId,
-          }),
-        ],
-      },
-    });
-    expect(factsOf(withRuns)).toMatchObject({ runs: 2, runningRuns: 1 });
-  });
-
-  it('counts orchestrated and preset runs in the one Runs count', () => {
-    const preset = aWorkflowRun({ ordinal: 0, workflowId: WORKFLOW_ID });
-    const orchestrated = aWorkflowRun({
-      ordinal: 1,
-      workflowId: WORKFLOW_ID,
-      executionMode: 'dynamic',
-    });
-    const withRuns: Session = { ...base, workflowRuns: [preset, orchestrated] };
-    seedRuns(withRuns);
-    useAppStore.setState({
-      sessionPhaseRuns: {
-        [sessionId]: [
-          anAgent({
-            sessionId,
-            status: 'running',
-            workflowRunId: orchestrated.id as WorkflowRunId,
-            stepId: 'step-1' as StepId,
-          }),
-        ],
-      },
-    });
-
-    expect(factsOf(withRuns)).toMatchObject({ runs: 2, runningRuns: 1 });
-  });
-
-  it('counts a run that waits on you or failed apart from a running one, the same dot the Runs row draws', () => {
-    const waiting = aWorkflowRun({ ordinal: 0, workflowId: WORKFLOW_ID });
-    const running = aWorkflowRun({ ordinal: 1, workflowId: WORKFLOW_ID });
-    const withRuns: Session = { ...base, workflowRuns: [waiting, running] };
-    seedRuns(withRuns);
-    useAppStore.setState({
-      sessionPhaseRuns: {
-        [sessionId]: [
-          anAgent({
-            sessionId,
-            status: 'failed',
-            workflowRunId: waiting.id,
-            stepId: brandId<StepId>({ value: 'step-1' }),
-          }),
-          anAgent({
-            sessionId,
-            status: 'running',
-            workflowRunId: running.id,
-            stepId: brandId<StepId>({ value: 'step-1' }),
-          }),
-        ],
-      },
-    });
-
-    expect(factsOf(withRuns)).toMatchObject({ runs: 2, runningRuns: 1, waitingRuns: 1 });
   });
 
   it('counts the agents you started as runs, and the ones running', () => {

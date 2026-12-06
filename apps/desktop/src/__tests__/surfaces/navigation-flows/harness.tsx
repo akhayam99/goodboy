@@ -131,6 +131,7 @@ const BRIDGE: Readonly<Record<string, unknown>> = {
 
 const SELECTS: ReadonlyArray<readonly [RegExp, unknown]> = [
   [/FROM history_plans /, []],
+  [/FROM session_dock_grids /, []],
   [/SELECT MAX\(ordinal\) as max_ordinal FROM session_workflows/, [{ max_ordinal: null }]],
   [/^SELECT \* FROM settings WHERE key = \?$/, []],
 ];
@@ -467,6 +468,10 @@ export const boot = async ({ seed }: { readonly seed: Seed }): Promise<Ctx> => {
     bootPhase: 'ready',
   });
   traceActions();
+  await Promise.all([
+    import('../../../app/components/KeepAliveWorkSurface'),
+    import('../../../features/session/components/SessionDraftPane'),
+  ]);
   renderApp();
   await waitFor(() => {
     expect(document.querySelector('[data-shell-rail]')).not.toBeNull();
@@ -620,18 +625,6 @@ export const shownAll = (selector: string): ReadonlyArray<Element> =>
 
 export const visible = async (role: string, name: RegExp | string): Promise<void> => {
   expect(await screen.findByRole(role, { name }, WAIT)).toBeDefined();
-};
-
-export const crumbNamed = async (name: string): Promise<void> => {
-  await waitFor(
-    () =>
-      expect(
-        within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('button', {
-          name,
-        }),
-      ).toBeDefined(),
-    WAIT,
-  );
 };
 
 const SESSION_TAB_NAMES: ReadonlySet<string> = new Set(['Runs', 'Artifacts', 'Context']);

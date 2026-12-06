@@ -56,7 +56,7 @@ export const HistoryNowList = ({
               className="grid min-h-7 grid-cols-[36px_minmax(0,1fr)] items-center"
             >
               <span aria-hidden />
-              <span className="px-2 text-row text-faint-foreground">{day.label}</span>
+              <span className="px-2 text-ui text-faint-foreground">{day.label}</span>
             </div>
             {day.commits.map(renderRow)}
           </Fragment>

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { brandId, type AgentId, type AutoTreeId, type WorkflowRunId } from '@goodboy/types';
-import { anAgent, aSession, aWorkflowRun } from '@goodboy/types/testing';
+import { brandId, type AgentId, type AutoTreeId } from '@goodboy/types';
+import { anAgent, aSession } from '@goodboy/types/testing';
 import {
   aPlanRow,
   aView,
@@ -149,33 +149,5 @@ describe('waitingRunOf', () => {
         reason: 'auto-needs-you',
       }),
     ).toBeNull();
-  });
-
-  it('names the first held run by its title and counts the others', () => {
-    const held = { kind: 'plan-approval', message: 'The plan needs approval' } as const;
-    const session = aSession({
-      id: FIXTURE_SESSION,
-      workflowRuns: [
-        aWorkflowRun({
-          id: brandId<WorkflowRunId>({ value: 'run-relay' }),
-          title: 'Rotate the relay key',
-          orchestrationStop: held,
-        }),
-        aWorkflowRun({
-          id: brandId<WorkflowRunId>({ value: 'run-ledger' }),
-          title: 'Batch the ledger export',
-          orchestrationStop: held,
-        }),
-      ],
-    });
-
-    expect(
-      waitingRunOf({ state: stateOf({ views: [] }), session, reason: 'plan-approval' }),
-    ).toEqual({
-      title: 'Rotate the relay key',
-      words: 'Needs approval',
-      verb: 'Review plan',
-      more: 1,
-    });
   });
 });

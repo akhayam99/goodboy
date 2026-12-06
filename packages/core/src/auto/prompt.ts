@@ -2,7 +2,7 @@ import { AUTO_APPROVE_SHAPE } from './autoBlock';
 import { LEAD_EDIT_MAX_FILES, LEAD_EDIT_MAX_LINES } from './leadEditBoundsOf';
 import { AUTO_EDIT_SHAPE } from './leadEditSpec';
 import { autoCapabilityTable } from './capabilityTable';
-import { AUTO_GATES, AUTO_MAX_RUNNING_CHILDREN, AUTO_TREE_LIMITS } from './limits';
+import { AUTO_MAX_RUNNING_CHILDREN, AUTO_TREE_LIMITS } from './limits';
 import { guideSectionOf, type GuideRecord } from './guideSpec';
 import { DEFAULT_AUTO_LEVEL, type AutoLevel } from './level';
 import { READING_ORDER_RULE } from './readingOrderRule';
@@ -43,9 +43,6 @@ const AUTO_FLOW_RULES = [
 const AUTO_NEVER_REFUSE_RULE =
   'NEVER STOP AT "I CANNOT": a request that needs a role you lack goes to the role that can, and a refusal or a plan gate is a step forward.';
 
-const AUTO_ANSWER_ONLY =
-  'Handing work to other agents is not available yet. Answer what you can, and when the request needs work that only another role can do, say which role it needs and stop there.';
-
 export const AUTO_DELEGATE_EXAMPLE =
   '<<auto>>{"action":"delegate","requestId":"r1","children":[{"role":"scout","mount":"<mount id>","title":"Find the retry limit","task":"Find where it is set.","reason":"Reading code.","difficulty":"light"}]}<</auto>>';
 
@@ -82,7 +79,6 @@ const delegationRules = ({ closer }: DelegationRulesParams): string =>
   ].join('\n');
 
 type AutoSystemPromptParams = {
-  readonly isDelegationEnabled: boolean;
   readonly level?: AutoLevel;
   readonly guidance?: string | null;
   readonly isLeadClosing?: boolean;
@@ -103,7 +99,6 @@ const guidanceBlockOf = ({ guidance }: GuidanceBlockParams): ReadonlyArray<strin
 };
 
 export const buildAutoSystemPrompt = ({
-  isDelegationEnabled,
   level = DEFAULT_AUTO_LEVEL,
   guidance = null,
   isLeadClosing = false,
@@ -111,17 +106,14 @@ export const buildAutoSystemPrompt = ({
 }: AutoSystemPromptParams): string =>
   [
     AUTO_IDENTITY,
-    isDelegationEnabled
-      ? delegationRules({ closer: isLeadClosing ? 'lead' : 'you' })
-      : AUTO_ANSWER_ONLY,
-    ...(isDelegationEnabled
-      ? [AUTO_LEVEL_RULES[level], AUTO_NEVER_REFUSE_RULE, AUTO_FLOW_RULES, READING_ORDER_RULE]
-      : []),
+    delegationRules({ closer: isLeadClosing ? 'lead' : 'you' }),
+    AUTO_LEVEL_RULES[level],
+    AUTO_NEVER_REFUSE_RULE,
+    AUTO_FLOW_RULES,
+    READING_ORDER_RULE,
     ...guidanceBlockOf({ guidance }),
-    ...(guide === null || !isDelegationEnabled ? [] : [guideSectionOf({ guide })]),
+    ...(guide === null ? [] : [guideSectionOf({ guide })]),
     autoCapabilityTable(),
   ].join('\n\n');
 
-export const AUTO_SYSTEM_PROMPT = buildAutoSystemPrompt({
-  isDelegationEnabled: AUTO_GATES.isDelegationEnabled,
-});
+export const AUTO_SYSTEM_PROMPT = buildAutoSystemPrompt({});

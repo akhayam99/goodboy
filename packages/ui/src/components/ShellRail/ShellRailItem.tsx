@@ -139,7 +139,7 @@ export const ShellRailItem = ({
           aria-hidden
           data-slot="rail-word"
           className={cn(
-            'max-w-full truncate px-0.5 text-rail',
+            'max-w-full truncate px-0.5 text-chip',
             isLit ? TEXT_ROLE.label : tinted === null ? TEXT_ROLE.secondary : tinted.text,
             isFaint && TEXT_ROLE.hint,
           )}

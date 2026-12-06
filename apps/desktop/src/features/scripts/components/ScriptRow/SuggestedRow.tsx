@@ -34,7 +34,7 @@ export const SuggestedRow = ({
     <>
       <span className="flex min-w-0 flex-1 items-baseline gap-2">
         <Tooltip content={`Runs ${script.invocation}`}>
-          <span className="shrink-0 truncate text-row text-foreground">{script.name}</span>
+          <span className="shrink-0 truncate text-ui text-foreground">{script.name}</span>
         </Tooltip>
         <span className="min-w-0 truncate text-code text-faint-foreground">{script.body}</span>
       </span>

@@ -1,29 +1,22 @@
 import type {
-  Agent,
   ArtifactComment,
   OpenQuestion,
   PlanWithCount,
   Session,
   SessionArtifact,
   SessionId,
-  Workflow,
-  WorkflowRun,
 } from '@goodboy/types';
 import type { AppStore } from '../../../store/store';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { isPlanHeldByAuto } from '../../auto/isPlanHeldByAuto';
 import { plannerQuestionsOf } from '../../plans/plannerQuestions';
-import { planNextStepNameOf } from '../../plans/planNextStepNameOf';
-import { planOwnerOf } from '../../plans/planOwnerOf';
 import { NOT_REVISING, planRevisingOf, type PlanRevising } from '../../plans/planRevising';
 
 export type ArtifactPlanFacts = Readonly<{
   planRevising: PlanRevising;
-  planRun: WorkflowRun | null;
   planDrafts: ReadonlyArray<ArtifactComment>;
   plannerQuestionCount: number;
   isPlanHeldByAuto: boolean;
-  planNextStepName: string | null;
 }>;
 
 type Params = {
@@ -42,10 +35,6 @@ const NO_VIEWS: ReadonlyArray<AutoTreeView> = [];
 
 const NO_QUESTIONS: ReadonlyArray<OpenQuestion> = [];
 
-const NO_AGENTS: ReadonlyArray<Agent> = [];
-
-const NO_TEMPLATES: ReadonlyArray<Workflow> = [];
-
 export const artifactPlanFactsOf = ({
   state,
   sessionId,
@@ -55,19 +44,11 @@ export const artifactPlanFactsOf = ({
   plan,
   isPlan,
 }: Params): ArtifactPlanFacts => {
-  const agents = state.sessionPhaseRuns[sessionId] ?? NO_AGENTS;
-  const templates =
-    session === null ? NO_TEMPLATES : (state.phaseTemplates[session.workspaceId] ?? NO_TEMPLATES);
-  const planRun =
-    plan === null || session === null
-      ? null
-      : planOwnerOf({ plan, agents, runs: session.workflowRuns, templates });
   return {
     planRevising:
       artifact === null || artifact.kind !== 'plan'
         ? NOT_REVISING
         : planRevisingOf({ artifact, turn: state.agentTurnState[artifact.agentId] }),
-    planRun,
     planDrafts: isPlan
       ? (state.artifactComments[sessionId] ?? NO_DRAFTS).filter(
           (comment) => comment.artifactId === artifactId && comment.status === 'draft',
@@ -84,6 +65,5 @@ export const artifactPlanFactsOf = ({
       views: state.autoTreeViews[sessionId] ?? NO_VIEWS,
       planId: artifactId,
     }),
-    planNextStepName: planNextStepNameOf({ run: planRun, templates, agents }),
   };
 };

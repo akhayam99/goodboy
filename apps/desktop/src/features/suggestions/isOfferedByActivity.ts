@@ -35,8 +35,6 @@ export const isOfferedByActivity = ({ suggestion }: Params): boolean => {
   switch (suggestion.kind) {
     case 'fix-checks':
       return isCheckRunFollowUp({ progress: suggestion.payload.progress ?? null });
-    case 'workflow-next-step':
-      return true;
     case 'plan-ready':
     case 'resolve-threads':
     case 'rebase-project':
@@ -53,7 +51,6 @@ export const isOfferedByActivity = ({ suggestion }: Params): boolean => {
     case 'move-tracker-item':
     case 'close-worktree':
     case 'archive-session':
-    case 'continue-with-workflow':
     case 'run-failing-test':
     case 'next-script':
     case 'rerun-check':

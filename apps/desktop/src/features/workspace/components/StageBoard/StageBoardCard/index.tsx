@@ -53,7 +53,7 @@ const NO_SELECTION: ReadonlyArray<SessionId> = [];
 const noSelectedIds = (): ReadonlyArray<SessionId> => NO_SELECTION;
 
 const TITLE_CLASS: Record<StageBoardCardDensity, string> = {
-  card: 'line-clamp-2 text-row text-foreground',
+  card: 'line-clamp-2 text-ui text-foreground',
   row: 'line-clamp-1 text-ui text-foreground',
 };
 
@@ -92,7 +92,7 @@ export const StageBoardCard = memo(function StageBoardCard({
   });
   const phrase = useFleetPhrase({ sessionId: id });
   const livePhrase = isArchived ? null : phrase;
-  const dynamicActions = useDynamicActions(session, nav, stage);
+  const dynamicActions = useDynamicActions(session, nav);
 
   const [visibleAction = attentionAction ?? undefined] = waitingRun === null ? dynamicActions : [];
   const signalAction = signalActionOf({ signal, action: visibleAction, isArchived, waitingRun });

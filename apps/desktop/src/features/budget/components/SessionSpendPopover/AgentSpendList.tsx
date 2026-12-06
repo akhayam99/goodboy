@@ -16,7 +16,7 @@ export const AgentSpendList = ({ agents }: Props) => {
 
   return (
     <section aria-label="By agent" className="flex flex-col gap-2">
-      <span className="text-row text-foreground">By agent</span>
+      <span className="text-ui text-foreground">By agent</span>
       {agents.length === 0 ? (
         <EmptyLine className="text-meta text-muted-foreground">
           No agent has spent anything yet.

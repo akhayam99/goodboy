@@ -8,6 +8,7 @@ type WaitParams = {
 
 const waitedMs = async ({ acceptTimeoutMs }: WaitParams): Promise<ReadonlyArray<number>> => {
   const sleeps: Array<number> = [];
+  const clock = { ms: 0 };
   const outcome = await startDeliveredTurn({
     deps: {
       sendTurn: () => new Promise(() => undefined),
@@ -15,8 +16,9 @@ const waitedMs = async ({ acceptTimeoutMs }: WaitParams): Promise<ReadonlyArray<
       readRunCostUsd: vi.fn(async () => null),
       sleep: async ({ ms }) => {
         sleeps.push(ms);
+        clock.ms += ms;
       },
-      nowMs: () => 0,
+      nowMs: () => clock.ms,
     },
     input: { sessionId: brandId<SessionId>({ value: 'session-harborline' }), content: 'Go' },
     runId: undefined,
@@ -86,5 +88,32 @@ describe('how often the registry is asked whether a turn started', () => {
     expect((await waitedMs({ acceptTimeoutMs: 2_000 })).length).toBe(40);
     expect((await waitedMs({ acceptTimeoutMs: 20_000 })).length).toBe(76);
     expect((await waitedMs({ acceptTimeoutMs: 31 * 60_000 })).length).toBeLessThan(4_000);
+  });
+});
+
+describe('a writer slower than the asks', () => {
+  it('keeps asking until the start window has passed on the clock, however fast a sleep returns', async () => {
+    const runId = brandId<ProviderRunId>({ value: 'run-harborline' });
+    const asks = { count: 0 };
+    const outcome = await startDeliveredTurn({
+      deps: {
+        sendTurn: () => new Promise(() => undefined),
+        lookupDeliveryRun: vi.fn(async () => {
+          asks.count += 1;
+          return asks.count > 200 ? { runId, isLive: true } : null;
+        }),
+        readRunCostUsd: vi.fn(async () => null),
+        sleep: async () => undefined,
+        nowMs: () => asks.count,
+      },
+      input: { sessionId: brandId<SessionId>({ value: 'session-harborline' }), content: 'Go' },
+      runId,
+      deliveryId: 'delivery-harborline',
+      acceptTimeoutMs: 1_000,
+      onEnded: vi.fn(),
+    });
+
+    expect(outcome).toEqual({ kind: 'started', runId });
+    expect(asks.count).toBe(201);
   });
 });

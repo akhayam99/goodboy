@@ -122,7 +122,6 @@ A workflow runs several agents in one session, each step with its own role, mode
 - **Run a preset**: To run a preset, pick it in the Workflow pill of Start a run, or type ~ and its name.
 - **Older runs**: A run started before every run had a Lead is kept as a note.
 - **Every run**: Set what every new run starts with on the Every run tab of Workflows, between Workflows and Saved steps.
-- **Workflow run**: Follow a run step by step, with its sub-agents under their agent and one button that moves it on.
 - **Limit**: Cap what a run or a session can spend, and choose Pause runs or Warn only.
 
 [More on workflows](docs/features/workflows.md)

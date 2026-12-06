@@ -317,8 +317,7 @@ glyph with `WORK_NODE_GLYPH_SIZE`, not `ICON_SIZE`, because every rail node is
 20px on every grade. The glyph itself still comes from the registry: an event
 through `sessionEventGlyph`, every other row kind through `activityRowConcept`
 (`features/session/timeline/activityRowConcept.ts`), the one map from an
-Activity row kind to its concept. The run glyph (`RUN_KIND_GLYPH`) and the
-**Needs you** rows read the same function, and `activityRowConcept.test.ts`
+Activity row kind to its concept. The **Needs you** rows read the same function, and `activityRowConcept.test.ts`
 pins every kind and every event to a registry glyph.
 
 | Entry           | Glyph                                                        |

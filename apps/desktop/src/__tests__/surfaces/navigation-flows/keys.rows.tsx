@@ -50,7 +50,6 @@ import {
   clickButton,
   heading,
   lens,
-  pane,
   openCrumb,
   openPalette,
   sessionLevel,
@@ -621,28 +620,6 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
     lands: lens(null),
   }),
   pressRow({ id: 'lens.workflows', lands: both(lens('workflows'), () => heading('Runs')) }),
-  keyRow({
-    id: 'lens.workflows',
-    note: 'on a run that is gone, lands on the Runs list',
-    open: async (ctx) => {
-      useAppStore.getState().navigate({
-        to: sessionPlace({
-          sessionId: ctx.sessionId,
-          lens: 'workflows',
-          target: { kind: 'run', runId: 'keys-run-gone' },
-        }),
-      });
-      await settle();
-      await screen.findByText('This run is no longer in this session', undefined);
-      await press('lens.workflows')();
-    },
-    lands: both(lens('workflows'), async (ctx) => {
-      await waitFor(() =>
-        expect(useAppStore.getState().focusedWorkflowRunId[ctx.sessionId] ?? null).toBeNull(),
-      );
-      await heading('Runs');
-    }),
-  }),
   keyRow({
     id: 'lens.workflows',
     note: 'pressed again on the Runs list, stays on the list',
@@ -1720,40 +1697,6 @@ export const WORLD_ROWS: ReadonlyArray<WorldRow> = [
     world: 'resolve',
     open: reviewKey('review.edit', THREADS.metrics),
     lands: async () => waitFor(() => expect(document.activeElement?.tagName).toBe('TEXTAREA')),
-  }),
-  worldRow({
-    id: 'activity.openRun',
-    world: 'run',
-    open: async () => {
-      const sessionId = useAppStore.getState().currentSessionId;
-      if (sessionId === null) {
-        throw new Error('the run world has no current session');
-      }
-      useAppStore.getState().navigate({ to: sessionPlace({ sessionId }) });
-      const openActivity = await waitFor(() => {
-        const link = document.querySelector<HTMLElement>('[data-overview-log] [role="link"]');
-        if (link === null) {
-          throw new Error('the overview has no activity link');
-        }
-        return link;
-      });
-      openActivity.click();
-      const lane = await waitFor(() => {
-        const row = Array.from(
-          document.querySelectorAll<HTMLElement>('button[aria-keyshortcuts="Shift+Enter"]'),
-        ).find((button) => /Open run/.test(button.getAttribute('aria-description') ?? ''));
-        if (row === undefined) {
-          throw new Error('the full log has no run row');
-        }
-        return row;
-      });
-      lane.focus();
-      await pressed('activity.openRun', lane);
-    },
-    lands: async () =>
-      waitFor(() =>
-        expect(Object.values(useAppStore.getState().activeLens)).toContain('workflows'),
-      ),
   }),
 ];
 

@@ -114,51 +114,6 @@ beforeEach(() => {
 });
 
 describe('reattachLiveTurn', () => {
-  it('stores the rest of the stream and settles the step so the workflow moves on', async () => {
-    h.events = [
-      { kind: 'assistant_text', runId: RUN_ID, delta: 'done ', at: AT },
-      { kind: 'assistant_text', runId: RUN_ID, delta: 'here', at: AT },
-    ];
-    const store = buildStore();
-
-    await reattachLiveTurn({
-      set: store.set,
-      get: store.get,
-      runId: RUN_ID,
-      cursor: { seq: 4, index: 0, owner: OWNER },
-    });
-
-    expect(h.attachTurn).toHaveBeenCalledWith(
-      expect.objectContaining({ runId: RUN_ID, provider: 'anthropic' }),
-    );
-    expect(store.appended.map((event) => event.kind)).toEqual(['assistant_text', 'assistant_text']);
-    expect(h.recordTurnSpan).toHaveBeenCalledWith(
-      expect.objectContaining({
-        span: expect.objectContaining({
-          runId: RUN_ID,
-          workflowRunId: 'wfrun-1',
-          startedAt: AT,
-          endReason: 'succeeded',
-        }),
-      }),
-    );
-    expect(h.updateProviderRunStatus).toHaveBeenCalledWith({}, RUN_ID, {
-      kind: 'succeeded',
-      finishedAt: expect.any(String),
-    });
-    expect(h.completeResolvedAgent).toHaveBeenCalledWith(
-      expect.objectContaining({ resolvedAgentId: AGENT_ID, assistantText: 'done here' }),
-    );
-    expect(h.enqueueSummarizer).toHaveBeenCalledWith(
-      expect.objectContaining({ turnInput: 'build it', turnOutput: 'done here' }),
-    );
-    expect(store.maybeAutoAdvanceWorkflow).toHaveBeenCalledWith(SESSION_ID);
-    expect(store.drainAgentQueue).toHaveBeenCalledWith({
-      sessionId: SESSION_ID,
-      agentId: AGENT_ID,
-    });
-  });
-
   it('marks the agent failed with a retryable error when the run is gone', async () => {
     h.failure = new Error('This run ended while the window reloaded.');
     const store = buildStore();

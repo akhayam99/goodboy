@@ -26,7 +26,7 @@ import { currentStack } from '../../../../../../store/slices/navigation/currentS
 import { sessionPlace } from '../../../../../../store/slices/navigation/place';
 import { aNowAgent, NOW_SESSION } from '../../../../central/now/testing/nowModelOf';
 import { openStartRun } from '../../../../startRun/openStartRun';
-import { WorkflowsPane } from '../WorkflowsPane';
+import { RunsLanding } from '.';
 
 const session = aSession({ id: NOW_SESSION });
 
@@ -75,7 +75,7 @@ const seedLeads = () => {
 const renderPane = ({ isShown = true }: { readonly isShown?: boolean } = {}) =>
   render(
     <ToastProvider>
-      <WorkflowsPane session={session} isShown={isShown} />
+      <RunsLanding session={session} isShown={isShown} />
     </ToastProvider>,
   );
 

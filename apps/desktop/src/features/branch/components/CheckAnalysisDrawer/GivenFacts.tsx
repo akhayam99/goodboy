@@ -60,7 +60,7 @@ export const GivenFacts = ({ text }: Props) => {
       {given.paths.length === 0 ? null : (
         <Disclosure
           label={
-            <span className="text-row text-foreground">
+            <span className="text-ui text-foreground">
               {given.paths.length === 1 ? '1 file' : `${given.paths.length} files`}
             </span>
           }

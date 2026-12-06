@@ -7,14 +7,12 @@ import type {
   PullRequestState,
   ResolveThread,
   SessionId,
-  WorkflowId,
   WorkspaceId,
 } from '@goodboy/types';
 import {
   clearMobileCreateRateState,
   evaluateMobileCreateSession,
   evaluateMobileMerge,
-  evaluateMobileSpawnWorkflow,
   isMergeMethod,
   mobileMergeFactsOf,
 } from './mobileConfinement';
@@ -572,71 +570,5 @@ describe('evaluateMobileCreateSession', () => {
       expect(next.ok).toBe(true);
       if (next.ok) next.reservation.commit(3_000);
     }
-  });
-});
-
-describe('evaluateMobileSpawnWorkflow (server-side gate)', () => {
-  const sessions = [
-    { id: sid('s1'), workspaceId: 'w1' as WorkspaceId },
-    { id: sid('s2'), workspaceId: 'w2' as WorkspaceId },
-  ];
-  const w1Workflows = [{ id: 'wf-a' as WorkflowId }, { id: 'wf-b' as WorkflowId }];
-
-  it('passes for a known session + a workflow in that session workspace', () => {
-    const gate = evaluateMobileSpawnWorkflow({
-      sessionId: 's1',
-      workflowId: 'wf-a',
-      sessions,
-      workflowsForWorkspace: w1Workflows,
-    });
-    expect(gate.ok).toBe(true);
-    if (gate.ok) {
-      expect(gate.sessionId).toBe('s1');
-      expect(gate.workflowId).toBe('wf-a');
-    }
-  });
-
-  it('refuses a missing sessionId', () => {
-    const gate = evaluateMobileSpawnWorkflow({
-      sessionId: '',
-      workflowId: 'wf-a',
-      sessions,
-      workflowsForWorkspace: w1Workflows,
-    });
-    expect(gate).toMatchObject({ ok: false });
-  });
-
-  it('refuses a missing workflowId', () => {
-    const gate = evaluateMobileSpawnWorkflow({
-      sessionId: 's1',
-      workflowId: undefined,
-      sessions,
-      workflowsForWorkspace: w1Workflows,
-    });
-    expect(gate).toMatchObject({ ok: false });
-  });
-
-  it('refuses an unknown (forged) session id', () => {
-    const gate = evaluateMobileSpawnWorkflow({
-      sessionId: 'nope',
-      workflowId: 'wf-a',
-      sessions,
-      workflowsForWorkspace: w1Workflows,
-    });
-    expect(gate.ok).toBe(false);
-    if (!gate.ok) expect(gate.reason).toMatch(/unknown session/);
-  });
-
-  it('refuses a workflow that is not in the session workspace', () => {
-    // caller passes only the session's own workspace templates; a cross-workspace
-    // workflow id is therefore absent and refused.
-    const gate = evaluateMobileSpawnWorkflow({
-      sessionId: 's1',
-      workflowId: 'wf-from-w2',
-      sessions,
-      workflowsForWorkspace: w1Workflows,
-    });
-    expect(gate.ok).toBe(false);
-    if (!gate.ok) expect(gate.reason).toMatch(/unknown workflow/);
   });
 });

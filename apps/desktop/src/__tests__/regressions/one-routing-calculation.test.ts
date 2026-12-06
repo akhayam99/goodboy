@@ -52,6 +52,20 @@ const callers = (): ReadonlyArray<string> =>
     .map((path) => relative(SRC, path).split(sep).join('/'));
 
 describe('one routing calculation', () => {
+  it('spots a bare kindRouting call and leaves the scoped selectors alone', () => {
+    expect(BARE_KIND_ROUTING.test('const routing = kindRouting({ kind });')).toBe(true);
+    expect(BARE_KIND_ROUTING.test('const routing = selectKindRouting({ state });')).toBe(false);
+    expect(BARE_KIND_ROUTING.test('const routing = scopedKindRouting({ state });')).toBe(false);
+  });
+
+  it('reads the body of a step routing call, and sees a call with no scope', () => {
+    const text =
+      'resolveStepRouting({ step, scope: { workspaceId } }); resolveStepRouting({ step });';
+    const calls = stepRoutingCalls(text);
+    expect(calls).toHaveLength(2);
+    expect(calls.filter((call) => !/\bscope\b/.test(call))).toHaveLength(1);
+  });
+
   it('asks what runs here only through selectKindRouting and its workspace twin', () => {
     expect(callers().filter((path) => path !== CALCULATION)).toEqual([]);
   });
@@ -59,7 +73,7 @@ describe('one routing calculation', () => {
   it('hands every step routing the workspace scope, so no path skips the provider policy', () => {
     expect(
       walk(SRC).filter((path) => stepRoutingCalls(readFileSync(path, 'utf8')).length > 0).length,
-    ).toBeGreaterThan(3);
+    ).toBeGreaterThan(1);
     expect(stepRoutingCallsWithoutScope()).toEqual([]);
   });
 });

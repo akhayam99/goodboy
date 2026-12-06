@@ -40,7 +40,7 @@ export const TargetHead = ({
           title={runTitle}
           aria-label={`Switch run, ${runTitle}`}
           aria-haspopup="menu"
-          className="flex min-w-0 items-center gap-1 text-row text-foreground"
+          className="flex min-w-0 items-center gap-1 text-ui text-foreground"
         >
           <span className="truncate">{runTitle}</span>
           <ChevronDown
@@ -64,7 +64,7 @@ export const TargetHead = ({
           <button
             type="button"
             title={agentTitle}
-            className="min-w-0 truncate text-row text-foreground hover:text-muted-foreground"
+            className="min-w-0 truncate text-ui text-foreground hover:text-muted-foreground"
           >
             {agentTitle}
           </button>

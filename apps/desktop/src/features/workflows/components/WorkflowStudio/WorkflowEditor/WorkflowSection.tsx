@@ -10,7 +10,7 @@ type Props = {
 export const WorkflowSection = ({ label, help, htmlFor, children }: Props) => (
   <section className="flex min-w-0 flex-col gap-2">
     <div className="flex min-w-0 flex-col gap-0.5">
-      <h2 className="text-eyebrow text-muted-foreground">
+      <h2 className="text-meta text-muted-foreground">
         {htmlFor === undefined ? label : <label htmlFor={htmlFor}>{label}</label>}
       </h2>
       {help === undefined ? null : <p className="text-meta text-faint-foreground">{help}</p>}

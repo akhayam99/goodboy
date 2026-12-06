@@ -1,6 +1,5 @@
 import type { ArtifactId, SearchHit } from '@goodboy/types';
 import type { AppStore } from '../../store/store';
-import { sessionById } from '../../store/slices/sessions/sessionIndex';
 import { askingAgentIdsOf } from '../plans/askingAgentIdsOf';
 import { buildArtifactListRows } from '../artifacts/artifactListRows';
 import type { ObjectTarget } from '../actions/types';
@@ -14,14 +13,11 @@ export const hitPlanRunning = ({ hit, state }: Params): boolean => {
   if (hit.sessionId === null) {
     return false;
   }
-  const session = sessionById(state.sessions, hit.sessionId);
   const rows = buildArtifactListRows({
     plans: state.sessionPlans[hit.sessionId] ?? [],
     artifacts: state.sessionArtifacts[hit.sessionId] ?? [],
     generations: [],
     agents: state.sessionPhaseRuns[hit.sessionId] ?? [],
-    runs: session?.workflowRuns ?? [],
-    templates: session === undefined ? [] : (state.phaseTemplates[session.workspaceId] ?? []),
     openQuestions: state.sessionOpenQuestions[hit.sessionId] ?? [],
     now: Date.now(),
     revising: new Map(),

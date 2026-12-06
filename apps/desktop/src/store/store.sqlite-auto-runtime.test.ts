@@ -102,7 +102,7 @@ const seedTree = async (db: StoryDb): Promise<void> => {
 };
 
 describe('the Auto runtime on the real store', () => {
-  it('starts and stops without touching anything while delegation is off', async () => {
+  it('starts and stops without ticking when the loop is switched off', async () => {
     const stop = await startAutoRuntime({ isEnabled: false, tickMs: 10 });
     stops.push(stop);
 

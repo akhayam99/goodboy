@@ -1,7 +1,5 @@
-import { ROW_INTERACTIVE, SegmentedTabs, cn } from '@goodboy/ui';
-import type { RunRouteCloseness, WorkflowId } from '@goodboy/types';
+import { ROW_INTERACTIVE, cn } from '@goodboy/ui';
 import type { RunRouteChoice } from '../../startRun/changeRunRoute';
-import { RUN_ROUTE_COPY } from '../../startRun/runRouteCopy';
 import type { RunKindChoice } from './runKindChoicesOf';
 
 type ChooseParams = {
@@ -10,42 +8,14 @@ type ChooseParams = {
 
 type Props = {
   readonly choices: ReadonlyArray<RunKindChoice>;
-  readonly closeness: RunRouteCloseness | null;
-  readonly presetId: WorkflowId | null;
   readonly heading: string;
   readonly isBusy: boolean;
   readonly onChoose: (params: ChooseParams) => void;
 };
 
-const CLOSENESS_KEYS: ReadonlyArray<RunRouteCloseness> = ['follow', 'adapt'];
-
-export const RunKindChoices = ({
-  choices,
-  closeness,
-  presetId,
-  heading,
-  isBusy,
-  onChoose,
-}: Props) => {
+export const RunKindChoices = ({ choices, heading, isBusy, onChoose }: Props) => {
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      {closeness === null || presetId === null ? null : (
-        <div className="flex min-w-0 flex-col gap-1">
-          <span className="text-meta text-faint-foreground">{RUN_ROUTE_COPY.withPreset}</span>
-          <SegmentedTabs<RunRouteCloseness>
-            fill
-            size="xs"
-            ariaLabel={RUN_ROUTE_COPY.withPreset}
-            options={CLOSENESS_KEYS.map((key) => ({
-              value: key,
-              label: RUN_ROUTE_COPY.closeness[key],
-              disabled: isBusy,
-            }))}
-            value={closeness}
-            onChange={(next) => onChoose({ choice: { shape: 'plan', presetId, closeness: next } })}
-          />
-        </div>
-      )}
       {choices.length === 0 ? null : (
         <div role="group" aria-label={heading} className="flex min-w-0 flex-col gap-1">
           <span aria-hidden className="text-meta text-muted-foreground">

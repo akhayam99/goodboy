@@ -85,8 +85,6 @@ const ownerBandOf = ({ owner }: OwnerParams): NextStepBand => {
     case 'question':
     case 'agent':
       return 0;
-    case 'run':
-      return owner.question === null ? 1 : 0;
     case 'fixRun':
     case 'rebase':
       return 1;

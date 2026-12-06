@@ -54,7 +54,7 @@ export const PhoneRow = ({
         <Smartphone size={ICON_SIZE.control} aria-hidden />
       </span>
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-row text-foreground">{phone.name}</span>
+        <span className="text-ui text-foreground">{phone.name}</span>
         <span className="flex items-center gap-1 text-meta text-muted-foreground">
           <StatusMark
             mark={{

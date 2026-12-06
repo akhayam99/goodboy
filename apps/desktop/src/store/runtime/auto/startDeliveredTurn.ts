@@ -162,7 +162,7 @@ export const startDeliveredTurn = async ({
       return reportEnd();
     });
   const polls = pollCountOf({ acceptTimeoutMs });
-  for (let poll = 0; poll < polls; poll += 1) {
+  for (let poll = 0; poll < polls || deps.nowMs() - startedAt < acceptTimeoutMs; poll += 1) {
     const run = await deps.lookupDeliveryRun({ deliveryId });
     if (run !== null) {
       isAccepted = run.runId === runId;

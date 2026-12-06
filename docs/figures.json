@@ -255,17 +255,9 @@
     "version": "0.40.1",
     "recipe": "--scene 'board-shell&brand=1' --click 2 --window 1500x600 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
-  "features/workflow-hints": {
-    "version": "0.40.1",
-    "recipe": "--scene 'workflow-run-step-question&brand=1' --clip 148,582,1000,198 --window 1280x800 --frozen-at 2026-11-05T16:00:00 --wait 8000"
-  },
   "features/workflow-question-agent": {
     "version": "0.40.1",
     "recipe": "--scene 'r4-questions-drawer&brand=1' --click 'More,Let an agent decide' --window 1500x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
-  },
-  "features/workflow-run": {
-    "version": "0.40.1",
-    "recipe": "--scene 'workflow-run&run=finished&brand=1' --window 1500x1000 --scale 2 --frozen-at 2026-11-05T16:00:00 --wait 30000"
   },
   "features/workflow-studio-steps": {
     "version": "0.40.1",

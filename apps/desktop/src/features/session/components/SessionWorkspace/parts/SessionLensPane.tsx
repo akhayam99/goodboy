@@ -13,7 +13,7 @@ import type { LensSurface } from '../../../lens-surface';
 import { SessionOverviewPane } from '../../SessionOverviewPane';
 import { LinkIssueAction } from '../../SessionOverviewPane/LinkIssueAction';
 import { SessionOverviewLoading } from './SessionOverviewLoading';
-import { WorkflowsPane } from './WorkflowsPane';
+import { RunsLanding } from './RunsLanding';
 
 const BranchPage = lazyNamed({
   load: () => import('../../../../branch/components/BranchPage'),
@@ -115,7 +115,7 @@ export const SessionLensPane = ({ session, target, isShown }: Props) => {
     );
   }
   if (target === 'workflows') {
-    return <WorkflowsPane session={session} isShown={isShown} />;
+    return <RunsLanding session={session} isShown={isShown} />;
   }
   if (target === 'branch') {
     return (

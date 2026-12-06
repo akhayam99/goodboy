@@ -29,7 +29,7 @@ export const NeedsYouTile = ({
   >
     <div className="flex min-h-10 min-w-0 items-center gap-3">
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <TruncatedText lines={2} isFocusable className="min-w-0 text-row text-foreground">
+        <TruncatedText lines={2} isFocusable className="min-w-0 text-ui text-foreground">
           {title}
         </TruncatedText>
         {meta === '' ? null : (

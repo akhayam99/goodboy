@@ -27,7 +27,7 @@ export const NeedsYouCard = ({ sessionId, title, context, reason, meta, onOpen }
           {context}
         </TruncatedText>
       )}
-      <TruncatedText lines={2} className="text-row text-foreground">
+      <TruncatedText lines={2} className="text-ui text-foreground">
         {title}
       </TruncatedText>
     </span>

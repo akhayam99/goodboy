@@ -29,7 +29,6 @@ const REAL = useAppStore.getState();
 
 const REAL_ACTIONS = {
   navigate: REAL.navigate,
-  approveWorkflowRunPlan: REAL.approveWorkflowRunPlan,
   runPlan: REAL.runPlan,
   reportError: REAL.reportError,
   updatePlanBody: REAL.updatePlanBody,

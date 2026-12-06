@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { Agent, IsoDateTime, ProviderRunId, Session, TurnState } from '@goodboy/types';
-import { aSession, aWorkflowRun, anAgent, TEST_NOW } from '@goodboy/types/testing';
+import { aSession, anAgent, TEST_NOW } from '@goodboy/types/testing';
 import { liveWorkOfSession, selectLiveWork, type LiveWorkState } from './selectLiveWork';
 
 const RUN = 'provider-run-1' as ProviderRunId;
@@ -16,15 +16,9 @@ type Params = {
   readonly sessions?: ReadonlyArray<Session>;
   readonly agents?: ReadonlyArray<Agent>;
   readonly turns?: Readonly<Record<string, TurnState>>;
-  readonly deciding?: Readonly<Record<string, boolean>>;
 };
 
-const stateOf = ({
-  sessions = [],
-  agents = [],
-  turns = {},
-  deciding = {},
-}: Params): LiveWorkState => {
+const stateOf = ({ sessions = [], agents = [], turns = {} }: Params): LiveWorkState => {
   const byAgents: Record<string, Agent[]> = {};
   for (const agent of agents) {
     byAgents[agent.sessionId] = [...(byAgents[agent.sessionId] ?? []), agent];
@@ -33,7 +27,6 @@ const stateOf = ({
     sessions,
     sessionPhaseRuns: byAgents,
     agentTurnState: turns,
-    orchestratingWorkflowRuns: deciding,
   };
 };
 
@@ -47,8 +40,6 @@ describe('selectLiveWork', () => {
     expect(live).toEqual({
       runningAgentIds: [],
       blockedAgentIds: [],
-      decidingRunIds: [],
-      decidingRuns: [],
       liveSessionIds: [],
     });
   });
@@ -77,21 +68,8 @@ describe('selectLiveWork', () => {
     expect(liveWorkOfSession({ state, session })).toEqual({
       isRunning: false,
       isBlocked: true,
-      isDeciding: false,
     });
     expect(selectLiveWork({ state }).liveSessionIds).toEqual([session.id]);
-  });
-
-  it('counts a workflow run that is deciding, and skips a discarded one', () => {
-    const live = aWorkflowRun();
-    const discarded = aWorkflowRun({ discardedAt: AT });
-    const session = aSession({ workflowRuns: [live, discarded] });
-    const result = selectLiveWork({
-      state: stateOf({ sessions: [session], deciding: { [live.id]: true, [discarded.id]: true } }),
-    });
-    expect(result.decidingRunIds).toEqual([live.id]);
-    expect(result.decidingRuns).toEqual([{ sessionId: session.id, workflowRunId: live.id }]);
-    expect(result.liveSessionIds).toEqual([session.id]);
   });
 
   it('trusts the persisted running status when no turn state exists yet', () => {

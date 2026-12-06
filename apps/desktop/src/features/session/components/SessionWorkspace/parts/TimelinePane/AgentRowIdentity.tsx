@@ -1,4 +1,3 @@
-import type { Step } from '@goodboy/types';
 import type { RowState } from '../../../../../workTreeModel/rowState';
 import type { AgentRowWork } from '../../../../hooks/useAgentRowWork';
 import type { TimelineAgentEntry } from '../../../../timeline/buildTimelineGroups';
@@ -9,7 +8,6 @@ import type { TimelineRowIdentity } from './timelineRowIdentity';
 type Params = {
   readonly entry: TimelineAgentEntry;
   readonly ordinal: string | null;
-  readonly step: Step | null;
   readonly work: AgentRowWork;
   readonly rowModels: AgentRowModels;
   readonly rowState: RowState;
@@ -19,7 +17,6 @@ type Params = {
 export const agentRowIdentity = ({
   entry,
   ordinal,
-  step,
   work,
   rowModels,
   rowState,
@@ -30,7 +27,6 @@ export const agentRowIdentity = ({
   const hasRole = !(
     entry.agent.parentAgentId == null &&
     entry.agent.stepId != null &&
-    step?.role == null &&
     entry.agentKind === 'generic'
   );
   return {

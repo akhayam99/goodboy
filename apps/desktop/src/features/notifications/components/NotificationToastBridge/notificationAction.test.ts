@@ -40,8 +40,6 @@ vi.mock('../../openNotificationSession', () => ({
 import { mapNotificationAction } from './mapNotificationAction';
 
 const retrySummarizerSpy = vi.fn();
-const retryStepSummarySpy = vi.fn(async () => undefined);
-const orchestrateNextStepSpy = vi.fn(async () => undefined);
 const retryPublicationSpy = vi.fn(async () => ({
   publicationId: 'pub-1',
   repo: 'acme/web',
@@ -87,8 +85,6 @@ const buildStore = (overrides: Partial<Store> = {}): Store => {
   useAppStore.setState({
     summarizerStatus: {},
     retrySummarizer: retrySummarizerSpy,
-    retryStepSummary: retryStepSummarySpy,
-    orchestrateNextStep: orchestrateNextStepSpy,
     retryPublication: retryPublicationSpy,
     publishConversations: publishConversationsSpy,
     navigate: navigateSpy,
@@ -137,17 +133,15 @@ describe('mapNotificationAction', () => {
     expect(navigateSpy).not.toHaveBeenCalled();
   });
 
-  it('retry-orchestrator: asks the orchestrator again for that run, past the gate', () => {
-    const action: NotificationAction = {
-      kind: 'retry-orchestrator',
-      sessionId: SESSION_ID,
-      workflowRunId: RUN_ID,
-    };
-    const toastAction = mapAction(action, buildStore());
+  it('retired engine retries offer no toast action', () => {
+    const retired: ReadonlyArray<NotificationAction> = [
+      { kind: 'retry-orchestrator', sessionId: SESSION_ID, workflowRunId: RUN_ID },
+      { kind: 'retry-step-summary', sessionId: SESSION_ID, agentId: AGENT_ID },
+    ];
 
-    expect(toastAction?.label).toBe('Retry');
-    toastAction?.onClick();
-    expect(orchestrateNextStepSpy).toHaveBeenCalledWith(SESSION_ID, RUN_ID, { bypassGate: true });
+    for (const action of retired) {
+      expect(mapAction(action, buildStore())).toBeUndefined();
+    }
   });
 
   it('retry-notification-scope: switches the bell again to the scope that failed', () => {
@@ -184,29 +178,6 @@ describe('mapNotificationAction', () => {
     const toastAction = mapAction(action, store);
     toastAction?.onClick();
     expect(retrySummarizerSpy).toHaveBeenCalledWith(SESSION_ID);
-  });
-
-  it('retry-step-summary: returns action with Retry label', () => {
-    const action: NotificationAction = {
-      kind: 'retry-step-summary',
-      sessionId: SESSION_ID,
-      agentId: AGENT_ID,
-    };
-    const store = buildStore();
-    const toastAction = mapAction(action, store);
-    expect(toastAction?.label).toBe('Retry');
-  });
-
-  it('retry-step-summary: onClick calls retryStepSummary with correct params', () => {
-    const action: NotificationAction = {
-      kind: 'retry-step-summary',
-      sessionId: SESSION_ID,
-      agentId: AGENT_ID,
-    };
-    const store = buildStore();
-    const toastAction = mapAction(action, store);
-    toastAction?.onClick();
-    expect(retryStepSummarySpy).toHaveBeenCalledWith({ sessionId: SESSION_ID, agentId: AGENT_ID });
   });
 
   it.each([

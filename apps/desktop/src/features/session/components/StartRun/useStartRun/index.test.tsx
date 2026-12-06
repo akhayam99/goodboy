@@ -57,7 +57,6 @@ let useAppStore: StoryStore;
 
 type StoryState = ReturnType<StoryStore['getState']>;
 type SpawnFn = StoryState['spawnAgent'];
-type AttachFn = StoryState['attachWorkflowToSession'];
 
 type StartParams = {
   readonly text: string;
@@ -99,7 +98,6 @@ beforeEach(async () => {
     workspaceOverrides: {},
     phaseTemplates: {},
     savePhaseTemplate: vi.fn<StoryState['savePhaseTemplate']>(async () => WORKFLOW),
-    generateWorkflowTitle: vi.fn<StoryState['generateWorkflowTitle']>(async () => undefined),
   });
 });
 
@@ -153,8 +151,7 @@ describe('useStartRun guidance', () => {
 
   it('hands the guidance to the Lead a task with an end starts', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
-    const attachWorkflowToSession = vi.fn<AttachFn>(async () => undefined);
-    useAppStore.setState({ spawnAgent, attachWorkflowToSession });
+    useAppStore.setState({ spawnAgent });
 
     await startWith({ text: TASK, guidance: GUIDANCE });
 
@@ -162,7 +159,6 @@ describe('useStartRun guidance', () => {
       kindOverride: 'auto',
       guidance: GUIDANCE,
     });
-    expect(attachWorkflowToSession).not.toHaveBeenCalled();
   });
 
   it('hands the workspace guidance to the agent when the form picked none', async () => {

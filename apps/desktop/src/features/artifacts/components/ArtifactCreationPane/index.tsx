@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { runsForWorkflowRun } from '@goodboy/core/workflows';
 import { PANE_RHYTHM, SectionHeader, cn, formatError } from '@goodboy/ui';
 import type { Agent, AgentId, ProviderId, Session, SessionId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore, useSessionSlots, useSessionSlotsLoad } from '../../../../store';
@@ -8,8 +7,6 @@ import { selectSelectedMountId } from '../../../../store/slices/project-mounts/s
 import { Docked } from '../../../../shared/components/Docked';
 import { workflowAvailabilitySnapshot } from '../../../workflows/workflowAvailabilitySnapshot';
 import { workspacePolicyAvailability } from '../../../../store/slices/providerLimits/workspacePolicyAvailability';
-import { useAttachedWorkflowRuns } from '../../../workflows/useAttachedWorkflowRuns';
-import { workflowKindName } from '../../../workflows/workflowKindName';
 import { ARTIFACT_BRIEF_LIMITS } from '../../artifactBrief';
 import { sessionGoalText } from '../../sessionGoalText';
 import { briefInventoryRow, replaceInventoryRow } from '../../artifactContextInventory';
@@ -23,7 +20,7 @@ import {
   toggleArtifactMountId,
 } from '../../artifactMountChoice';
 import type { GeneratedArtifactKind } from '../../artifactCollection';
-import { ArtifactBasedOnField, type ArtifactRunOption } from './ArtifactBasedOnField';
+import { ArtifactBasedOnField } from './ArtifactBasedOnField';
 import { ArtifactBriefField } from './ArtifactBriefField';
 import { ArtifactChoiceRows } from './ArtifactChoiceRows';
 import { ArtifactMountRows } from './ArtifactMountRows';
@@ -56,23 +53,6 @@ const emptyBriefLine = ({ kind, choiceLabel }: EmptyBriefParams): string => {
   return choiceLabel === null
     ? 'Leave it empty for the default report.'
     : `Leave it empty for a ${choiceLabel.toLowerCase()}.`;
-};
-
-type RunOptionsParams = {
-  readonly attached: ReturnType<typeof useAttachedWorkflowRuns>;
-};
-
-const runOptions = ({ attached }: RunOptionsParams): ReadonlyArray<ArtifactRunOption> => {
-  const live = attached.filter(({ run }) => run.discardedAt == null);
-  const names = live.map(({ run, workflow }) => run.title ?? workflowKindName({ workflow }));
-  return live.map(({ run, workflow }) => {
-    const name = run.title ?? workflowKindName({ workflow });
-    const isAmbiguous = names.filter((entry) => entry === name).length > 1;
-    return {
-      workflowRunId: run.id,
-      label: isAmbiguous ? `${name} #${run.ordinal}` : name,
-    };
-  });
 };
 
 export const ArtifactCreationPane = ({
@@ -114,20 +94,13 @@ export const ArtifactCreationPane = ({
     void ensureSessionSlots(sessionId);
   }, [ensureSessionSlots, sessionId]);
 
-  const attached = useAttachedWorkflowRuns({ session });
-  const runs = useMemo(() => runOptions({ attached }), [attached]);
   const agents = useAppStore(
     (s) => s.sessionPhaseRuns[sessionId] ?? (EMPTY_ARRAY as ReadonlyArray<Agent>),
   );
   const isSummarizerRunning = useAppStore(
     (s) => s.summarizerStatus?.[sessionId]?.status === 'running',
   );
-  const workflowRunId = basedOn.kind === 'workflow-run' ? basedOn.workflowRunId : null;
-  const runAgents = useMemo(
-    () => (workflowRunId === null ? null : runsForWorkflowRun(agents, workflowRunId)),
-    [agents, workflowRunId],
-  );
-  const sourceAgents = runAgents ?? agents;
+  const sourceAgents = agents;
   const hasSourceActiveTurn = useAppStore((s) =>
     sourceAgents.some((agent) => {
       const turn = s.agentTurnState?.[agent.id];
@@ -181,16 +154,6 @@ export const ArtifactCreationPane = ({
   const setArtifactFilter = useAppStore((s) => s.setArtifactFilter);
   const clearArtifactDraft = useAppStore((s) => s.clearArtifactDraft);
 
-  const { setBasedOn } = handle;
-  useEffect(() => {
-    if (
-      basedOn.kind === 'workflow-run' &&
-      !runs.some((run) => run.workflowRunId === basedOn.workflowRunId)
-    ) {
-      setBasedOn({ kind: 'session' });
-    }
-  }, [basedOn, runs, setBasedOn]);
-
   const preview = useArtifactContextPreview({
     sessionId,
     kind,
@@ -207,7 +170,6 @@ export const ArtifactCreationPane = ({
 
   const ctaState = resolveArtifactCtaState({
     agents,
-    runAgents,
     hasSourceActiveTurn,
     hasSessionActiveTurn,
     isSummarizerRunning,
@@ -306,14 +268,7 @@ export const ArtifactCreationPane = ({
               />
             </section>
           )}
-          <ArtifactBasedOnField
-            runs={runs}
-            value={basedOn}
-            scopeLine={
-              basedOn.kind === 'workflow-run' ? adapter.scopeCopy.run : adapter.scopeCopy.session
-            }
-            onChange={setBasedOn}
-          />
+          <ArtifactBasedOnField scopeLine={adapter.scopeCopy.session} />
         </ArtifactContextDisclosure>
       </div>
       <Docked node={actionsHost}>

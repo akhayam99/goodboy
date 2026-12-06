@@ -24,7 +24,7 @@ export const ChapterPager = ({ previous, next, onGo }: Props) => (
         className={cn(CARD, 'items-start text-left')}
       >
         <span className="text-ui text-faint-foreground">Previous</span>
-        <span className="max-w-full truncate text-row text-foreground">{previous.title}</span>
+        <span className="max-w-full truncate text-ui text-foreground">{previous.title}</span>
       </button>
     )}
     {next === null ? (
@@ -37,7 +37,7 @@ export const ChapterPager = ({ previous, next, onGo }: Props) => (
         className={cn(CARD, 'items-end text-right')}
       >
         <span className="text-ui text-faint-foreground">Next</span>
-        <span className="max-w-full truncate text-row text-foreground">{next.title}</span>
+        <span className="max-w-full truncate text-ui text-foreground">{next.title}</span>
       </button>
     )}
   </nav>

@@ -12,7 +12,6 @@ export {
   AUTO_FACTS_MOUNTS_MAX,
   AUTO_FACTS_THREAD_CHARS,
   AUTO_FACTS_THREADS_MAX,
-  AUTO_GATES,
   AUTO_LEAD_EXCHANGES,
   AUTO_LEDGER_MAX_ARTIFACTS,
   AUTO_LEDGER_OUTLINE_CHARS,
@@ -138,6 +137,16 @@ export { outcomeLineOf, parseOutcomeLine, stripOutcomeLine } from './outcome';
 export type { OutcomeLine } from './outcome';
 
 export { AUTO_SYSTEM_PROMPT, buildAutoSystemPrompt } from './prompt';
+export {
+  DEFAULT_PULL_REQUEST_FROM,
+  FAIL_CLOSED_PULL_REQUEST_FROM,
+  PULL_REQUEST_FROM_VALUES,
+  parsePullRequestFrom,
+  pullRequestLineOf,
+  pullRequestRowOf,
+  type PullRequestFrom,
+  type PullRequestRow,
+} from './pullRequestReach';
 export {
   DEFAULT_MERGE_REACH,
   FAIL_CLOSED_MERGE_REACH,

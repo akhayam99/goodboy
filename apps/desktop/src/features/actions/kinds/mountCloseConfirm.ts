@@ -3,7 +3,6 @@ import { NAMES } from '../../../shared/utils/names';
 import type { ActionConfirm } from '../types';
 import type { MountFacts } from './mountFacts';
 import { hasWorkOnlyInFolderOf } from './hasWorkOnlyInFolderOf';
-import { pinnedRunConfirm } from './pinnedRunConfirm';
 
 type Params = {
   readonly facts: MountFacts;
@@ -22,9 +21,6 @@ const workWordsOf = ({ facts }: Params): string =>
     .join(' and ');
 
 export const mountCloseConfirm = ({ facts }: Params): ActionConfirm => {
-  if (facts.pinnedRunIds.length > 0) {
-    return pinnedRunConfirm({ facts });
-  }
   const title = `Close the branch for ${facts.label}?`;
   if (hasWorkOnlyInFolderOf({ facts })) {
     const work = workWordsOf({ facts });

@@ -213,19 +213,12 @@ the run` when the target is not what the title names; it pushes, so Back returns
 ### One toast per start
 
 1. The caller passes a `startKey` (a run or agent id) to `useFollowToast`.
-2. The key marks the run or agent user-started for 5 seconds
-   (`shared/lib/userStarts.ts`) and becomes the `dedupeKey` `follow:<startKey>`.
-3. `WorkflowFollowToastBridge` skips a step start that carries the mark, so Approve or
-   Run plan never raises a second toast, while a step the orchestrator starts keeps
-   its one `Follow` toast.
-4. A caller that starts work and then awaits it marks the key first
-   (`markUserStart`), because the bridge hears the step start first.
+2. The key becomes the `dedupeKey` `follow:<startKey>`, so a repeat start folds into the
+   first toast.
 
 `dedupeKey` is one part of a toast's identity with its kind, title and message: an
 identical repeat folds into the first with a count, and a different title under the
 same key is a second toast. The title reaches assistive tech through the toast card,
 a polite `status` region for every non-warning toast. Code that cannot call a hook
 builds the same params: `planRunToast` for Run plan, which marks the agent. Starts
-that already land on their page raise nothing: the run header's Start run navigates
-to the run page (`RunPrimaryAction`), so `WorkflowRunStartButton` toasts only for a
-start that does not.
+that already land on their page raise nothing.

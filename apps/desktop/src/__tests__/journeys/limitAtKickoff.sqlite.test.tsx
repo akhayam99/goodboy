@@ -145,15 +145,10 @@ afterEach(() => {
 
 const spies = () => {
   const spawnAgent = vi.fn<StoryState['spawnAgent']>(async () => AGENT_ID);
-  const attachWorkflowToSession = vi.fn<StoryState['attachWorkflowToSession']>(
-    async () => undefined,
-  );
   useAppStore.setState({
     spawnAgent,
-    attachWorkflowToSession,
-    generateWorkflowTitle: vi.fn<StoryState['generateWorkflowTitle']>(async () => undefined),
   });
-  return { spawnAgent, attachWorkflowToSession };
+  return { spawnAgent };
 };
 
 const open = () => {

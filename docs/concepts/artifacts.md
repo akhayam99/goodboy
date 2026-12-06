@@ -72,8 +72,7 @@ a folder only when it belongs to one part.
 When waves matter, the plan page groups parts under **Runs first** and **Then**,
 with **, in parallel** for a wave of several (`PlanParts`, `planPartOrder`,
 `hasWaveGroups`), names each shared file and the order it forces, and says why
-the planner's order was dropped. A plain chain stays a flat list. On the run,
-each part's subagent shows its wave (`waveLabelsOf`, `RunTree`).
+the planner's order was dropped. A plain chain stays a flat list.
 
 ### Comments on a plan
 
@@ -99,9 +98,7 @@ version, or `open` when it did not.
    planner is idle.
 
 Send is refused, with its reason, when the planner is gone or working, the plan
-was consumed or replaced, or a later step of its workflow run left `pending`. A
-run held for plan approval is the exception, since it does not advance
-(`workflowPlanApproval.ts`), and the bar offers **Approve** beside Send.
+was consumed or replaced, or a later step of its workflow run left `pending`.
 Comments are removed with their artifact.
 
 ## Wireframes

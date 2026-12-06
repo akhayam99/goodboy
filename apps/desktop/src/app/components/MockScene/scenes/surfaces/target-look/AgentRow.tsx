@@ -10,7 +10,7 @@ export const AgentRow = () => (
   >
     <div className="flex items-center gap-2 text-ui">
       <AgentKindChip kind="implementer" density="bare" />
-      <span className="text-row text-foreground">Implementer</span>
+      <span className="text-ui text-foreground">Implementer</span>
       <span className="min-w-0 flex-1 truncate text-muted-foreground">
         Align the list bullets inside the card
       </span>

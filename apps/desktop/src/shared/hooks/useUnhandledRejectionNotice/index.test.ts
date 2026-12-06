@@ -1,26 +1,40 @@
 // @vitest-environment happy-dom
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('@goodboy/db', async () => (await import('../../../store/storyHarness')).dbModuleMock());
+vi.mock('../../lib/db', async () =>
+  (await import('../../../store/storyHarness')).dbLibModuleMock(),
+);
+
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
-
-const { reportError } = vi.hoisted(() => ({
-  reportError: vi.fn(async () => undefined),
-}));
-
-vi.mock('../../../store', () => ({
-  useAppStore: { getState: () => ({ reportError }) },
-}));
-
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  type StoryStore,
+} from '../../../store/storyHarness';
 import { useUnhandledRejectionNotice } from './index';
+
+let useAppStore: StoryStore;
 
 const rejectionEvent = (reason: unknown): Event =>
   Object.assign(new Event('unhandledrejection'), { reason });
 
-afterEach(() => {
-  cleanup();
-  reportError.mockClear();
-  reportError.mockImplementation(async () => undefined);
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
 });
+
+afterEach(cleanup);
 
 describe('useUnhandledRejectionNotice', () => {
   it('turns an unhandled rejection into a notification carrying the failure', async () => {
@@ -28,26 +42,27 @@ describe('useUnhandledRejectionNotice', () => {
 
     window.dispatchEvent(rejectionEvent(new Error('agent list refused')));
 
-    await waitFor(() => expect(reportError).toHaveBeenCalledTimes(1));
-    expect(reportError).toHaveBeenCalledWith(
-      expect.objectContaining({
-        severity: 'warning',
-        title: 'An action failed in the background',
-        error: expect.objectContaining({ message: 'agent list refused' }),
-      }),
-    );
+    await waitFor(() => expect(useAppStore.getState().notifications).toHaveLength(1));
+    const [row] = useAppStore.getState().notifications;
+    expect(row).toMatchObject({
+      kind: 'error',
+      severity: 'warning',
+      title: 'An action failed in the background',
+    });
+    expect(row?.body).toContain('agent list refused');
   });
 
-  it('does not notify again when the notification itself fails', async () => {
-    reportError.mockImplementation(async () => {
+  it('does not notify again while the notification itself is failing', async () => {
+    const reportError = vi.fn(async () => {
       throw new Error('database is gone');
     });
+    useAppStore.setState({ reportError });
     renderHook(() => useUnhandledRejectionNotice());
 
     window.dispatchEvent(rejectionEvent(new Error('agent list refused')));
+    window.dispatchEvent(rejectionEvent(new Error('second refusal')));
 
     await waitFor(() => expect(reportError).toHaveBeenCalledTimes(1));
-    await new Promise((resolve) => setTimeout(resolve, 10));
     expect(reportError).toHaveBeenCalledTimes(1);
   });
 
@@ -57,6 +72,6 @@ describe('useUnhandledRejectionNotice', () => {
 
     window.dispatchEvent(rejectionEvent(new Error('agent list refused')));
 
-    expect(reportError).not.toHaveBeenCalled();
+    expect(useAppStore.getState().notifications).toEqual([]);
   });
 });

@@ -574,9 +574,9 @@ const FIXTURES = {
     flagged: 'try {\n  run();\n} catch (error) {\n  show(String(error));\n}',
     allowed: 'try {\n  run();\n} catch (error) {\n  show(formatError(error));\n}',
   },
-  'raw-font-weight': { path: TS, flagged: "'font-medium'", allowed: "'text-row'" },
+  'raw-font-weight': { path: TS, flagged: "'font-medium'", allowed: "'text-heading'" },
   'raw-leading': { path: TS, flagged: "'leading-relaxed'", allowed: "'text-prose'" },
-  'raw-tracking': { path: TS, flagged: "'tracking-wide'", allowed: "'text-eyebrow'" },
+  'raw-tracking': { path: TS, flagged: "'tracking-wide'", allowed: "'text-title'" },
   'raw-scroller': { path: TS, flagged: "'overflow-y-auto'", allowed: "'overflow-hidden'" },
   'tone-border-rail': { path: TS, flagged: "'rounded-md border-l-2'", allowed: "'border-l-2'" },
   'absolute-popover': {
@@ -602,7 +602,11 @@ const FIXTURES = {
     flagged: 'const label = `${minutes} minutes ago`;',
     allowed: 'const label = formatAge({ at });',
   },
-  'role-weight-override': { path: TS, flagged: "'text-row font-medium'", allowed: "'text-row'" },
+  'retired-type-role': {
+    path: TS,
+    flagged: "'text-eyebrow text-faint-foreground'",
+    allowed: "'text-meta text-faint-foreground'",
+  },
   'if-without-braces': {
     path: TS,
     flagged: 'if (a) ids.add(a);',

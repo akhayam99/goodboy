@@ -21,7 +21,7 @@ export const IphoneIntro = () => (
     <ul className="flex flex-col gap-3">
       {POINTS.map(({ title, body }) => (
         <li key={title} className="flex flex-col">
-          <span className="text-row text-foreground">{title}</span>
+          <span className="text-ui text-foreground">{title}</span>
           <span className="text-meta text-muted-foreground">{body}</span>
         </li>
       ))}

@@ -4,7 +4,7 @@ const ROLE_SAMPLES = [
   { role: 'text-display', className: 'text-display', sample: 'Connect your first provider' },
   { role: 'text-title', className: 'text-title', sample: 'Fix the half-cent rounding drift' },
   { role: 'text-heading', className: 'text-heading', sample: 'How do you want to start?' },
-  { role: 'text-row', className: 'text-row', sample: 'Rewrite the Harborline retry queue' },
+  { role: 'text-ui', className: 'text-ui', sample: 'Rewrite the Harborline retry queue' },
   {
     role: 'text-body',
     className: 'text-body',
@@ -15,9 +15,7 @@ const ROLE_SAMPLES = [
     className: 'text-prose',
     sample: 'The ledger-core cache keeps a failed lookup for the whole session.',
   },
-  { role: 'text-ui', className: 'text-ui', sample: 'Search sessions and branches' },
   { role: 'text-meta', className: 'text-meta', sample: 'PR #231 awaiting review' },
-  { role: 'text-eyebrow', className: 'text-eyebrow', sample: 'In review' },
   { role: 'text-chip', className: 'text-chip', sample: 'Needs you' },
   { role: 'text-code', className: 'text-code', sample: 'nw/fix-posting-rounding' },
 ] as const;
@@ -74,15 +72,15 @@ export const DesignScaleScene = () => (
         <div
           className={cn('flex items-center gap-2 rounded-md bg-selected', PANE_RHYTHM.navRail.row)}
         >
-          <span className="min-w-0 flex-1 truncate text-row text-foreground">Sidebar row</span>
+          <span className="min-w-0 flex-1 truncate text-ui text-foreground">Sidebar row</span>
           <span className="text-meta text-faint-foreground">2h</span>
         </div>
         <div className={cn('flex flex-col rounded-md bg-fill', PANE_RHYTHM.navRail.rowTwo)}>
-          <span className="truncate text-row text-foreground">Sidebar row, two lines</span>
+          <span className="truncate text-ui text-foreground">Sidebar row, two lines</span>
           <span className="truncate text-meta text-muted-foreground">PR #231 awaiting review</span>
         </div>
         <div className="flex h-8 items-center gap-2 rounded-md bg-fill px-2">
-          <span className="min-w-0 flex-1 truncate text-row text-foreground">Activity row</span>
+          <span className="min-w-0 flex-1 truncate text-ui text-foreground">Activity row</span>
           <span className="text-meta text-faint-foreground">19:34</span>
         </div>
         <div className="flex flex-col gap-2 rounded-lg border border-border-soft bg-elevated p-3">

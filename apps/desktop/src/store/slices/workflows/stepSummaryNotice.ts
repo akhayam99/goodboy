@@ -1,5 +1,5 @@
 import type { BackgroundAttempt } from '@goodboy/core/providers';
-import type { Agent, AgentId, SessionId } from '@goodboy/types';
+import type { Agent, SessionId } from '@goodboy/types';
 import { PROVIDER_LABEL } from '../../../features/providers/providerLabel';
 import type { GetFn } from './types';
 
@@ -32,9 +32,8 @@ export const notifyStepSummaryFailed = ({
     kind: 'summarizer-degraded',
     severity: 'warning',
     title: 'Step summary unavailable',
-    body: `${cause}, so the output of ${agent.name} was carried over unsummarized. Retry once a provider is back.`,
+    body: `${cause}, so the output of ${agent.name} was carried over unsummarized.`,
     sessionId,
-    action: { kind: 'retry-step-summary', sessionId, agentId: agent.id as AgentId },
     coalesceKey: stepSummaryNoticeKey({ sessionId }),
     isOnce: true,
   });

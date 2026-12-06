@@ -69,10 +69,7 @@ export const U21_PLAN_DRAWER_SCENES = {
   'plan-drawer-waiting': () => <PlanDrawerScene variant="waiting" />,
   'plan-drawer-drafts': () => <PlanDrawerScene variant="drafts" />,
   'plan-drawer-revising': () => <PlanDrawerScene variant="revising" />,
-  'plan-drawer-unchanged': () => <PlanDrawerScene variant="unchanged" />,
   'plan-drawer-question': () => <PlanDrawerScene variant="question" />,
-  'plan-drawer-editing': () => <PlanDrawerScene variant="editing" />,
   'plan-drawer-conflict': () => <PlanDrawerScene variant="conflict" />,
-  'plan-drawer-split': () => <PlanDrawerScene variant="split" />,
   'plan-drawer-follow': () => <PlanDrawerScene variant="follow" />,
 };

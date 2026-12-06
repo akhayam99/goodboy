@@ -28,7 +28,7 @@ export const SiteDataPanel = ({ siteRecords, readKey }: Props) => {
   return (
     <div data-site-data-panel="" className="flex min-w-0 flex-col gap-1">
       <div className="flex min-w-0 flex-col gap-1 px-3 pt-3">
-        <h2 className="text-row text-foreground">Site data</h2>
+        <h2 className="text-ui text-foreground">Site data</h2>
         <p role="status" className="text-meta text-muted-foreground">
           {summary}
         </p>

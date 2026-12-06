@@ -35,7 +35,6 @@ import type {
 import { sessionMenuOf } from '../../app/components/SessionActions/sessionMenuOf';
 import { agentHeaderOmitOf } from '../../features/session/components/AgentDetailPane/agentHeaderOmitOf';
 import { AGENT_HEADER_MENU_IDS } from '../../features/session/components/agentHeaderMenuIds';
-import { runPageOmitOf } from '../../features/session/components/PresetRun/runPageOmitOf';
 import { artifactHeaderOmitOf } from '../../features/artifacts/components/ArtifactShell/artifactHeaderOmitOf';
 import type { RecordVerb } from '../../shared/components/StudioDetail/RecordActions/types';
 import { recordHeaderOnlyOf } from '../../shared/components/StudioDetail/RecordHeader/recordHeaderOnlyOf';
@@ -51,7 +50,6 @@ import { MAX_OVERFLOW_ROWS } from '../../features/actions/overflowCutOf';
 import { branchMenuRowsOf } from '../../features/branch/branchPrimary';
 import {
   AGENT,
-  RUN,
   SESSION,
   checkChangesSuggestion,
   planReadySuggestion,
@@ -81,7 +79,6 @@ import {
   PORT_ROW_STATES,
   WORKTREE_ROW_STATES,
 } from '../helpers/rowMenuStates';
-import { RUN_STATES } from '../helpers/runMenuStates';
 import { SESSION_STATES } from '../helpers/sessionMenuStates';
 
 let useAppStore: StoryStore;
@@ -158,7 +155,6 @@ const seed = (value: ActionSeed): void => seedActionState({ useAppStore, seed: v
 const SESSION_TARGET: ObjectTarget = { kind: 'session', sessionId: SESSION };
 const AGENT_TARGET: ObjectTarget = { kind: 'agent', sessionId: SESSION, agentId: AGENT };
 const AGENT_VIEWING: ActionViewing = { kind: 'agent', id: AGENT };
-const RUN_VIEWING: ActionViewing = { kind: 'workflowRun', id: RUN };
 
 describe('a header or row ⋯ holds at most five rows in any one state', () => {
   describe('session row in the rail', () => {
@@ -189,40 +185,6 @@ describe('a header or row ⋯ holds at most five rows in any one state', () => {
             only: AGENT_HEADER_MENU_IDS,
           }),
         });
-      });
-    });
-  });
-
-  describe('run page header', () => {
-    const ENDED_STATES: ReadonlySet<string> = new Set(['done', 'discarded']);
-    const LIVE_VERBS: ReadonlySet<string> = new Set(['workflowRun.pause', 'workflowRun.resume']);
-    const stepTargets = [
-      { kind: 'workflowRun', sessionId: SESSION, runId: RUN, stepAgentId: null },
-      {
-        kind: 'workflowRun',
-        sessionId: SESSION,
-        runId: RUN,
-        stepAgentId: brandId<AgentId>({ value: 'agent-plan' }),
-      },
-    ] as const satisfies ReadonlyArray<ObjectTarget>;
-    it.each(RUN_STATES)('%s', (state, value) => {
-      seed(value);
-      const isEnded = ENDED_STATES.has(state);
-      stepTargets.forEach((target) => {
-        const offered = bindTarget({ state: useAppStore.getState(), target })?.resolve() ?? [];
-        const hasLiveVerb = offered.some((action) => LIVE_VERBS.has(action.id));
-        [true, false]
-          .filter((isLive) => isLive || !hasLiveVerb)
-          .forEach((isLive) => {
-            expectWithinFive({
-              kinds: ['workflowRun'],
-              rows: rowsOfTarget({
-                target,
-                viewing: RUN_VIEWING,
-                omit: runPageOmitOf({ isEnded, isLive }),
-              }),
-            });
-          });
       });
     });
   });
@@ -410,7 +372,6 @@ const suggestionFactsOf = ({
   sessionId: SESSION,
   suggestion,
   startsRole: 'implementer',
-  isAutoOn: true,
   onNotNow: () => undefined,
   foldedVerbs,
 });
@@ -591,10 +552,8 @@ const CALLER_KINDS: Readonly<Record<string, ReadonlyArray<ObjectTarget['kind']>>
   'features/resolve/components/ReviewFlow/ThreadOverflowMenu.tsx': ['reviewComment', 'fixRun'],
   'features/review/components/WriteReview/index.tsx': ['writeReview'],
   'features/session/components/AgentHeaderActions.tsx': ['agent'],
-  'features/session/components/AgentTree/RunOverflowMenu.tsx': ['workflowRun'],
   'features/session/components/ContextDrawer/SlotSourceActions.tsx': ['contextSlot'],
   'features/session/components/MountRowMenuButton.tsx': ['mount'],
-  'features/session/components/PresetRun/RunStepActions.tsx': ['workflowRun'],
   'features/session/components/SessionOverviewPane/OverviewTicket.tsx': ['task'],
   'features/storage/components/StoragePage/WorktreeRowActions.tsx': ['worktree'],
   'features/workspace/components/StageBoard/StageColumn/DoneLaneMenu/index.tsx': ['doneLane'],

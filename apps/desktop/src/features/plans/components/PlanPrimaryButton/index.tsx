@@ -1,4 +1,4 @@
-import { Check, Play } from '@goodboy/ui/icons';
+import { Play } from '@goodboy/ui/icons';
 import { Button, ICON_SIZE } from '@goodboy/ui';
 
 import type { PlanPrimaryAction } from '../../usePlanPrimaryAction';
@@ -9,26 +9,8 @@ type Props = {
   readonly isReasonShown?: boolean;
 };
 
-const APPROVING_LABEL = 'Approving';
-
 export const PlanPrimaryButton = ({ action, isReasonShown = true }: Props) => {
-  const { primary, isBusy, isApproving, error, press, confirm } = action;
-  if (isApproving) {
-    return (
-      <Button
-        variant="primary"
-        size="sm"
-        disabled
-        isBusy
-        data-testid="plan-primary"
-        data-plan-primary="approving"
-        data-filled="true"
-      >
-        <Check size={ICON_SIZE.row} aria-hidden />
-        {APPROVING_LABEL}
-      </Button>
-    );
-  }
+  const { primary, isBusy, error, press, confirm } = action;
   if (primary.kind === 'none' || primary.label === null) {
     return null;
   }

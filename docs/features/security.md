@@ -19,7 +19,11 @@ Load a repository's agent settings, hooks and tool servers only once you trust t
 
 ### What a goal may reach
 
-Choose when a run's pull request merges. **Settings › Permissions › What a goal may reach** saves each choice at once.
+Choose from which level the Lead opens a pull request by itself, and when that pull request merges. **Settings › Permissions › What a goal may reach** saves each choice at once.
+
+**Open pull requests by itself** is **From level 3** by default. From the level you pick up to level 5 the Lead opens the pull request without asking; below it the Lead asks first. **Never, ask me** asks at every level. A goal that asks for a pull request in words opens it at any level. The level menu says, level by level, whether the Lead opens a pull request by itself.
+
+Merging is set separately:
 
 - **When the goal or the workflow says so** is the default. A pull request merges only when your goal or the workflow asks for it in words.
 - **Never merge** keeps every merge yours, even when a goal asks.

@@ -144,10 +144,7 @@ describe('useBoardNavigation', () => {
     expect(reveals.seen).toHaveLength(1);
   });
 
-  it.each([
-    ['openQuestions', null],
-    ['openWorkflows', 'workflows'],
-  ] as const)('%s opens the %s lens', (action, lens) => {
+  it.each([['openQuestions', null]] as const)('%s opens the %s lens', (action, lens) => {
     const { result } = renderHook(() => useBoardNavigation());
     act(() => result.current[action](session));
     expect(useAppStore.getState().activeLens[SESSION_ID] ?? null).toBe(lens);

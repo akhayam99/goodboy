@@ -26,7 +26,7 @@ describe('the workspace merging choice', () => {
   });
 
   it('tells the Lead to mark the scribe only when asked, and keeps release and deploy out', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+    const prompt = buildAutoSystemPrompt({});
 
     expect(prompt).toContain(
       '- scribe: open the pull request; `"merge":true` if goal or guidance asks to merge.',

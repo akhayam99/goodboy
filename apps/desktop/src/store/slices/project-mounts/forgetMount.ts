@@ -2,7 +2,6 @@ import { deleteSessionMount, getSessionMount } from '@goodboy/db';
 import type { SessionMount, SessionMountView } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { MOUNT_CLEANUP_BLOCKER_REASON, mountCleanupBlockers } from '../mount-cleanup/cleanupPolicy';
-import { pinnedRunsOf } from '../workflows/runMount/pinnedRunsOf';
 import { clearMountBranchObservation } from './mountBranchObservations';
 import { mountError } from './mountErrors';
 import { withRepositoryAndMountLock } from './mountLocks';
@@ -35,14 +34,6 @@ export const forgetMount = (set: SetFn, get: GetFn) => {
       throw mountError({
         code: 'directory-busy',
         message: 'unmount the branch before removing it from the session',
-        mountId,
-      });
-    }
-    const [pinnedRun] = pinnedRunsOf({ state: get(), sessionId, mountId });
-    if (pinnedRun !== undefined) {
-      throw mountError({
-        code: 'directory-busy',
-        message: `the run "${pinnedRun.label}" still uses this branch: stop the run before removing it from the session`,
         mountId,
       });
     }

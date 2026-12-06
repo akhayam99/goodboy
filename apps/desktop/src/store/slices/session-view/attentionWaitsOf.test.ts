@@ -6,10 +6,6 @@ import {
   type IntegrationDraft,
   type IsoDateTime,
   type SessionId,
-  type StepId,
-  type Workflow,
-  type WorkflowId,
-  type WorkflowRunId,
   type WorkspaceId,
 } from '@goodboy/types';
 import { AUTO_BLOCK_TEXT } from '@goodboy/core/auto';
@@ -23,20 +19,8 @@ import {
   aView,
 } from '../../../features/auto/testing/autoViewFixtures';
 import { attentionWaitsOf } from './attentionWaitsOf';
-
-const WORKFLOW_ID = brandId<WorkflowId>({ value: 'workflow-release' });
 const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 const AT = brandId<IsoDateTime>({ value: '2026-10-07T09:00:00.000Z' });
-
-const WORKFLOW: Workflow = {
-  id: WORKFLOW_ID,
-  workspaceId: WORKSPACE_ID,
-  name: 'Release checklist',
-  description: '',
-  steps: [],
-  createdAt: AT,
-  updatedAt: AT,
-};
 
 const SESSION_ID = FIXTURE_SESSION;
 
@@ -47,16 +31,6 @@ const CHILD = anAgent({
   sessionId: SESSION_ID,
   parentAgentId: FIXTURE_ROOT,
 });
-
-const NONE = {
-  hasStoppedRun: false,
-  stoppedRunWord: null,
-  hasLimitPausedRun: false,
-  hasRunWaitingForGo: false,
-  hasAutoNeedsYou: false,
-  hasAutoFailed: false,
-  hasSlackReplyWaiting: false,
-};
 
 type Over = Partial<Parameters<typeof attentionWaitsOf>[0]['state']>;
 
@@ -71,106 +45,10 @@ const waitsOf = ({
     state: {
       sessionPhaseRuns: {},
       agentTurnState: {},
-      sessionWorkflows: { [SESSION_ID]: [WORKFLOW] },
       ...state,
     },
     session: aSession({ id: SESSION_ID, workspaceId: WORKSPACE_ID, workflowRuns }),
   });
-
-const run = (over: Parameters<typeof aWorkflowRun>[0] = {}) =>
-  aWorkflowRun({ workflowId: WORKFLOW_ID, executionMode: 'dynamic', ...over });
-
-type StepAgentParams = {
-  readonly runId: WorkflowRunId;
-};
-
-const stepAgentOf = ({ runId }: StepAgentParams) =>
-  anAgent({
-    sessionId: SESSION_ID,
-    status: 'completed',
-    stepId: brandId<StepId>({ value: 'step-1' }),
-    workflowRunId: runId,
-  });
-
-describe('attentionWaitsOf and the runs of a session', () => {
-  it('holds nothing for a quiet session', () => {
-    expect(waitsOf({})).toEqual(NONE);
-  });
-
-  it('raises a run that stopped on a failure', () => {
-    const stopped = run({ orchestrationStop: { kind: 'failure', message: 'Failed.' } });
-
-    expect(waitsOf({ workflowRuns: [stopped] })).toEqual({
-      ...NONE,
-      hasStoppedRun: true,
-      stoppedRunWord: 'Failed',
-    });
-  });
-
-  it('raises a run that paused at its limit', () => {
-    const paused = run({ orchestrationStop: { kind: 'budget', message: 'Limit.' } });
-
-    expect(waitsOf({ workflowRuns: [paused] })).toEqual({ ...NONE, hasLimitPausedRun: true });
-  });
-
-  it('raises a run that waits for Continue', () => {
-    const waiting = run({ id: brandId<WorkflowRunId>({ value: 'run-go' }) });
-    const state = { sessionPhaseRuns: { [SESSION_ID]: [stepAgentOf({ runId: waiting.id })] } };
-
-    expect(waitsOf({ state, workflowRuns: [waiting] })).toEqual({
-      ...NONE,
-      hasRunWaitingForGo: true,
-    });
-  });
-
-  it.each([
-    ['blocked', 'Not finished'],
-    ['failed', 'Failed'],
-  ] as const)('raises a run with a %s step and reads the word of the table', (status, word) => {
-    const halted = run({ id: brandId<WorkflowRunId>({ value: 'run-halted' }) });
-    const agent = { ...stepAgentOf({ runId: halted.id }), status };
-    const state = { sessionPhaseRuns: { [SESSION_ID]: [agent] } };
-
-    expect(waitsOf({ state, workflowRuns: [halted] })).toEqual({
-      ...NONE,
-      hasStoppedRun: true,
-      stoppedRunWord: word,
-    });
-  });
-
-  it('raises nothing for a run whose workflow is not loaded', () => {
-    const stopped = run({ orchestrationStop: { kind: 'failure', message: 'Failed.' } });
-
-    expect(waitsOf({ state: { sessionWorkflows: {} }, workflowRuns: [stopped] })).toEqual(NONE);
-  });
-
-  it('raises nothing for a run the person closed, paused or archived', () => {
-    const runs = [
-      run({ orchestrationStop: { kind: 'closed', message: 'Closed.' } }),
-      run({ orchestrationStop: { kind: 'paused', message: 'Paused.' } }),
-      run({
-        orchestrationStop: { kind: 'failure', message: 'Failed.' },
-        discardedAt: AT,
-      }),
-    ];
-
-    expect(waitsOf({ workflowRuns: runs })).toEqual(NONE);
-  });
-
-  it('keeps the orchestrator out of it while it decides the next step', () => {
-    const deciding = run({ id: brandId<WorkflowRunId>({ value: 'run-deciding' }) });
-
-    expect(
-      waitsOf({
-        state: {
-          sessionPhaseRuns: { [SESSION_ID]: [stepAgentOf({ runId: deciding.id })] },
-          orchestratingWorkflowRuns: { [deciding.id]: true },
-        },
-        workflowRuns: [deciding],
-      }),
-    ).toEqual(NONE);
-  });
-});
 
 describe('attentionWaitsOf and Auto', () => {
   const stateOf = ({

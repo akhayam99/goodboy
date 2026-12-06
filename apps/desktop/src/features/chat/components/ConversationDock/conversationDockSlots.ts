@@ -7,7 +7,5 @@ export type ConversationDockSlots = Readonly<{
   hasAsks: boolean;
   live: ConversationLive;
   stop: ConversationStop | null;
-  stopLabel: string | null;
-  liveSentence: string | null;
   failure: DockFailure | null;
 }>;

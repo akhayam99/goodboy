@@ -303,7 +303,7 @@ stays on the right click menu, which is not bound.
   key, then Refresh) and `drawerMenuOmitOf` for the comment drawer (Copy link, then
   Agent transcript).
 - The agent, run, session and branch menus list their rows
-  (`AGENT_HEADER_MENU_IDS`, `runPageOmitOf`, `sessionMenuOf`, `branchMenuRowsOf`).
+  (`AGENT_HEADER_MENU_IDS`, `sessionMenuOf`, `branchMenuRowsOf`).
 - Hover row menus list theirs per state. The rail branch row (`onlyOf`,
   `mountRowMenuOf`): open is Open pull request, Open, Switch branch, Copy and Close
   branch; merged is Open pull request, Open, Copy and Delete local branch; closed is

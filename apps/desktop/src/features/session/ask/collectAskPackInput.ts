@@ -9,14 +9,13 @@ import type {
 import type { AppStore } from '../../../store/store';
 import { pullRequestKindOf } from '../../../shared/utils/pullRequestKind';
 import { sessionById } from '../../../store/slices/sessions/sessionIndex';
-import { WORKFLOW_RUN_KIND } from '../../actions/kinds/workflowRun';
 import { classifyAgent } from '../agent-kind';
 import { sessionTitle } from '../../../shared/utils/sessionTitle';
 import { reviewRowsOf, rowStateOf } from '../../resolve/reviewRows';
 import { resolveWordOfState } from '../../resolve/commentProjection';
 import { isPushFailure } from '../../resolve/reviewCommentState';
 import { threadLocationOf } from '../../resolve/threadLocationOf';
-import type { AskPackAgent, AskPackComment, AskPackInput, AskPackRun } from './buildAskPack';
+import type { AskPackAgent, AskPackComment, AskPackInput } from './buildAskPack';
 import type { AskRightNowInput } from './askRightNow';
 import { askLiveOf } from './askLiveOf';
 
@@ -152,31 +151,6 @@ const agentsOf = ({ state, sessionId }: Params): ReadonlyArray<AskPackAgent> => 
   });
 };
 
-const runsOf = ({ state, sessionId }: Params): ReadonlyArray<AskPackRun> => {
-  const session = sessionById(state.sessions, sessionId);
-  return (session?.workflowRuns ?? [])
-    .filter((run) => run.discardedAt == null)
-    .flatMap((run) => {
-      const facts = WORKFLOW_RUN_KIND.facts({
-        state,
-        target: { kind: 'workflowRun', sessionId, runId: run.id },
-      });
-      if (facts === null) {
-        return [];
-      }
-      return [
-        {
-          id: run.id,
-          title: facts.name,
-          isRunning: facts.state !== 'done',
-          detail: [facts.state, run.orchestratorSummary ?? '']
-            .filter((part) => part !== '')
-            .join(' · '),
-        },
-      ];
-    });
-};
-
 const commentsOf = ({ state, sessionId }: Params): ReadonlyArray<AskPackComment> =>
   commentRowsOf({ state, sessionId }).map(({ row, word }) => ({
     threadId: row.thread.threadId,
@@ -217,7 +191,6 @@ export const collectAskPackInput = ({
       answer: question.userAnswer,
       suggestions: question.suggestedAnswers,
     })),
-    runs: runsOf({ state, sessionId }),
     comments: commentsOf({ state, sessionId }),
     branches: (state.sessionProjectMounts[sessionId] ?? []).map((mount) => ({
       mountName: mount.mountName,

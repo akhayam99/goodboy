@@ -164,25 +164,6 @@ the overflow `...`, all 28 tall, the last on the column edge. No actions, no `..
   page with one toast; a plan whose run was approved reads Approved with no primary
   until the run starts the step.
 
-### Run pages
-
-The preset run level and the orchestrated document hold one primary
-(`runHeaderPrimaryOf`), first match wins: **Answer** for an open question, **Raise
-limit** at the limit, the verb of `runPrimaryOf` (**Review plan**, **Approve and
-continue**, **Continue**, **Retry**, **Decide next step**, **Start step 2**, **Start
-run**, **Restore**), else **Pause run** or, once paused, **Continue** in the same
-place (`RunLiveVerbs`, the `workflowRun` registry's own `when`).
-
-- The tail says the state and keeps only its own step verbs.
-- The `⋯` follows See, Steer, Settings, Copy, End: View diff, Skip step N (and Pause
-  or Continue while the header holds another primary), Step routing (orchestrated),
-  Save as workflow, Copy run summary, **Stop run** (asks first), Archive run, Delete
-  run, never the approve button.
-- A failed Pause, Continue or Stop leaves the run as it was, reports the error and
-  keeps the word, so pressing again is the retry.
-- The title is the page's only h1. The head's crumbs (the first, `Back to Overview`,
-  and the Runs crumb) or Esc go back, and no other chevron does.
-
 ## Loading
 
 **A number that has not loaded is a skeleton, never 0.**

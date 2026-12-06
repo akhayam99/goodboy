@@ -192,7 +192,6 @@ describe('the attention registry, one table for every reason', () => {
         state: {
           sessionPhaseRuns: { [SESSION_ID]: [agent] },
           agentTurnState: { [agent.id]: turn },
-          orchestratingWorkflowRuns: {},
         },
         session: SESSION,
       });

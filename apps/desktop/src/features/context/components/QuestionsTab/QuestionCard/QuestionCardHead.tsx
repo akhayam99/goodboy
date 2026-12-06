@@ -52,7 +52,7 @@ export const QuestionCardHead = ({
           )}
         >
           {isDocked ? (
-            <span className={cn('min-w-0 flex-1 truncate text-row', tintClasses('warning').text)}>
+            <span className={cn('min-w-0 flex-1 truncate text-ui', tintClasses('warning').text)}>
               {askerKind === null ? 'The agent' : AGENT_KIND_META[askerKind].noun} asks
             </span>
           ) : null}

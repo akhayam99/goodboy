@@ -1,14 +1,11 @@
 // @vitest-environment happy-dom
 
-vi.mock('@tauri-apps/api/core', () => ({
-  invoke: vi.fn((command: string) =>
-    Promise.resolve(command === 'db_select' || command.includes('_list') ? [] : null),
-  ),
-}));
-vi.mock('@tauri-apps/api/event', () => ({
-  listen: vi.fn(async () => () => undefined),
-  emit: vi.fn(async () => undefined),
-}));
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../store/storyHarness')).tauriEventModuleMock(),
+);
 
 import type { ReactNode } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -18,6 +15,7 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../store/storyHarness';
 import { ObjectMenuProvider } from '../../features/actions/components/ObjectMenuProvider';
@@ -30,7 +28,6 @@ import { ArtifactShellHeader } from '../../features/artifacts/components/Artifac
 import { artifactHeaderOmitOf } from '../../features/artifacts/components/ArtifactShell/artifactHeaderOmitOf';
 import { ArtifactShellActions } from '../../features/artifacts/components/ArtifactShell/ArtifactShellActions';
 import { bindTarget } from '../../features/actions/registry';
-import { OrchestratedRunPage } from '../../features/session/components/OrchestratedRun';
 import { AgentHeaderActions } from '../../features/session/components/AgentHeaderActions';
 import { agentHeaderOmitOf } from '../../features/session/components/AgentDetailPane/agentHeaderOmitOf';
 import type { ArtifactActionTarget, CommitActionTarget } from '../../features/actions/types';
@@ -44,17 +41,12 @@ import type { RunnableScript } from '../../features/scripts/buildSessionScripts'
 import {
   AGENT,
   FIXTURE_NOW,
-  RUN,
   SESSION,
-  STEP_PLAN,
   WORKSPACE,
   agentFixture,
   mountFixture,
-  runFixture,
   seedActionState,
   sessionFixture,
-  stepAgent,
-  workflowFixture,
 } from '../helpers/actionFixtures';
 
 let useAppStore: StoryStore;
@@ -65,6 +57,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  stubStoryInvoke({ db_select: [], worktree_status: null });
 });
 
 afterEach(cleanup);
@@ -127,7 +120,6 @@ const NAV: BoardNavigation = {
   openUnreadReply: vi.fn(),
   openIDE: vi.fn(),
   openQuestions: vi.fn(),
-  openWorkflows: vi.fn(),
   openPullRequest: vi.fn(),
   openReview: vi.fn(),
 };
@@ -338,58 +330,6 @@ describe('every ⋯ menu and its right click list the same actions in the same o
     expect(fromOverflow.length).toBeLessThanOrEqual(5);
     expect(fromOverflow).toEqual(registry.filter((label) => !cut.has(label)));
     expect(fromContext).toEqual(registry);
-  });
-
-  it('run page: the right click lists every action, the header shows Pause, and the ⋯ keeps the rest in See, Steer, Settings, Copy, End order', async () => {
-    const session = sessionFixture({ workflowRuns: [runFixture({ executionMode: 'dynamic' })] });
-    seedActionState({
-      useAppStore,
-      seed: {
-        session,
-        workflows: [workflowFixture()],
-        agents: [stepAgent({ id: 'agent-plan', stepId: STEP_PLAN, status: 'running' })],
-        mounts: [mountFixture()],
-      },
-    });
-    withMenus(
-      <OrchestratedRunPage
-        session={session}
-        run={session.workflowRuns[0]!}
-        workflow={workflowFixture()}
-      />,
-    );
-    const registry = (
-      bindTarget({
-        state: useAppStore.getState(),
-        target: {
-          kind: 'workflowRun',
-          sessionId: SESSION,
-          runId: RUN,
-          stepAgentId: JSON.parse('"agent-plan"'),
-        },
-      })?.resolve({ viewing: { kind: 'workflowRun', id: RUN } }) ?? []
-    ).map((action) => action.label);
-    const { fromOverflow, fromContext } = await overflowThenContext({
-      overflow: screen.getByRole('button', { name: /run actions$/ }),
-      context: within(screen.getByRole('heading', { name: 'Settlement export' })).getByText(
-        'Settlement export',
-      ),
-    });
-
-    expect(fromContext).toEqual(registry);
-    expect(fromContext).not.toContain('Open run');
-    expect(fromOverflow).toEqual([
-      'Skip step 1',
-      'Rename',
-      'Step routing',
-      'Stop run',
-      'Archive run',
-    ]);
-    const live = screen
-      .getAllByRole('button')
-      .filter((button) => button.hasAttribute('data-run-verb'));
-    expect(live.map((button) => button.textContent)).toEqual(['Pause run']);
-    expect(fromOverflow.filter((label) => !fromContext.includes(label))).toEqual([]);
   });
 
   it('agent header: the ⋯ keeps five rows at most, in the right click order, never Open agent', async () => {
@@ -632,36 +572,6 @@ describe('⌘K lists the same set as the registry, in the order of the state', (
       firstScreen.filter((label) => registry.includes(label.replace(/^Open /, '').toLowerCase()))
         .length,
     ).toBeLessThanOrEqual(8);
-  });
-
-  it('run verbs: the Runs section lists only verbs of the run page', () => {
-    const session = sessionFixture({ workflowRuns: [runFixture()] });
-    seedActionState({
-      useAppStore,
-      seed: { session, workflows: [workflowFixture()], mounts: [mountFixture()] },
-    });
-    act(() => useAppStore.setState({ currentSessionId: SESSION }));
-    const registry = (
-      bindTarget({
-        state: useAppStore.getState(),
-        target: { kind: 'workflowRun', sessionId: SESSION, runId: RUN },
-      })?.resolve() ?? []
-    ).map((action) => action.label);
-    render(
-      <ToastProvider>
-        <PaletteOverlay onClose={vi.fn()} />
-      </ToastProvider>,
-    );
-    const labels = optionLabels();
-    const runs = labels.slice(
-      labels.indexOf('Settlement export'),
-      labels.findIndex((label) => label === 'Board' || label === 'Open Runs'),
-    );
-
-    expect(runs[0]).toBe('Settlement export');
-    for (const label of runs.slice(1)) {
-      expect(registry).toContain(label.replace(/…$/, ''));
-    }
   });
 });
 

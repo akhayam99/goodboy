@@ -21,7 +21,6 @@ import {
   type IsoDateTime,
   type OpenQuestion,
   type OpenQuestionId,
-  type WorkflowRunId,
 } from '@goodboy/types';
 import { aProject, aSession } from '@goodboy/types/testing';
 import { ToastProvider } from '../../../../../shared/components/Toast';
@@ -216,41 +215,6 @@ describe('BranchWorkRuns', () => {
 
     screen.getByRole('button', { name: '1 archived' });
     expect(screen.queryByRole('button', { name: /finished/ })).toBeNull();
-  });
-
-  it('presses Start on a run that offers Start from its row', () => {
-    const startWorkflowRun = vi.fn(async () => undefined);
-    useAppStore.setState({ startWorkflowRun });
-    const run = aSessionRun({
-      id: 'queued',
-      title: 'Queued run',
-      branches: [BRANCH],
-      verb: { kind: 'startRun', runId: brandId<WorkflowRunId>({ value: 'queued' }) },
-    });
-    renderRuns({ runs: [run], questions: [] });
-
-    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
-
-    expect(startWorkflowRun).toHaveBeenCalledWith(NOW_SESSION, 'queued');
-  });
-
-  it('presses Continue on a stopped run that offers Continue from its row', () => {
-    const retryWorkflowOrchestration = vi.fn(async () => undefined);
-    useAppStore.setState({ retryWorkflowOrchestration });
-    const run = aSessionRun({
-      id: 'stalled',
-      title: 'Stalled run',
-      dot: 'failed',
-      stateWord: 'Failed',
-      branches: [BRANCH],
-      verb: { kind: 'continueRun', runId: brandId<WorkflowRunId>({ value: 'stalled' }) },
-    });
-    renderRuns({ runs: [run], questions: [] });
-
-    expect(screen.queryByRole('button', { name: 'Review' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
-
-    expect(retryWorkflowOrchestration).toHaveBeenCalledWith(NOW_SESSION, 'stalled');
   });
 
   it('leads Back to the Runs tab from the tile reached with Answer', () => {

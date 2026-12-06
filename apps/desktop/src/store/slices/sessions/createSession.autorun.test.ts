@@ -40,9 +40,6 @@ vi.mock('../../../shared/lib/db', () => ({ tauriDatabase: {} }));
 vi.mock('../../../features/workflows/workflows', () => ({
   invokeAgentInsert: invokeAgentInsertSpy,
 }));
-vi.mock('../workflows/orchestrateNextStep', () => ({
-  persistOrchestrationStop: vi.fn(async () => undefined),
-}));
 vi.mock('./materializationSeeds', () => ({ rememberMaterializationSeed: vi.fn() }));
 
 import { createSession } from './createSession';
@@ -148,24 +145,5 @@ describe('createSession autorun', () => {
 
     expect(session.autoRun).toBe(false);
     expect(persisted().autoRun).toBe(false);
-  });
-
-  it('keeps the workflow run and the session in step when a workflow is attached', async () => {
-    const state = baseState();
-    const { set, get } = harness(state);
-
-    const { session } = await createSession(
-      set,
-      get,
-    )({
-      workspaceId: WS_ID,
-      goal: 'run the flow',
-      workflowId: WF_ID,
-      autoRun: true,
-    });
-
-    expect(session.autoRun).toBe(true);
-    expect(session.workflowRuns[0]?.autoRun).toBe(true);
-    expect(persisted().workflowRuns[0]?.autoRun).toBe(true);
   });
 });

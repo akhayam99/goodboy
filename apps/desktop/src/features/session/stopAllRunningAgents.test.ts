@@ -54,8 +54,6 @@ const worldOf = ({ outcomes, idleTurns = [] }: WorldParams) => {
   ];
   const state: StopAllState = {
     sessions: [],
-    orchestratingWorkflowRuns: {},
-    stopWorkflowRunNow: vi.fn(async () => 'stopped' as const),
     sessionPhaseRuns: {
       [SESSION_ID]: agents.filter((agent) => agent.sessionId === SESSION_ID),
       [OTHER_SESSION_ID]: agents.filter((agent) => agent.sessionId === OTHER_SESSION_ID),

@@ -203,7 +203,7 @@ describe('roleCannotRunCommandsMessage', () => {
 
 describe('the Auto prompt', () => {
   it('lists the roles that have a shell in the capability table', () => {
-    const prompt = buildAutoSystemPrompt({ isDelegationEnabled: true });
+    const prompt = buildAutoSystemPrompt({});
     expect(prompt).toContain(
       `Has a shell, for a task that runs a command: ${AUTO_COMMAND_ROLES.join(', ')}.`,
     );

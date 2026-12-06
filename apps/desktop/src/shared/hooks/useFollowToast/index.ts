@@ -6,7 +6,6 @@ import { useToast } from '../../components/Toast';
 import type { ShowToast } from '../../components/Toast/toastContext';
 import { useShowToast } from '../../components/Toast/useShowToast';
 import { FOLLOW_LABEL, followDedupeKey } from '../../lib/followToast';
-import { markUserStart } from '../../lib/userStarts';
 import { isTargetShown } from './isTargetShown';
 
 type FollowTarget = {
@@ -36,9 +35,6 @@ const useFollowOn = ({
   const navigate = useAppStore((state) => state.navigate);
   return useCallback(
     ({ title, message = '', target, label = FOLLOW_LABEL, startKey, onFollow }: FollowParams) => {
-      if (startKey !== undefined) {
-        markUserStart({ key: startKey });
-      }
       const drawer = target.drawer ?? null;
       const isShown = isTargetShown({
         state: useAppStore.getState(),

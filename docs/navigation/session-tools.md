@@ -33,7 +33,7 @@ under a 1100px window) at the window's right edge on every workspace screen,
 
 ### Buttons
 
-- `SessionToolButton` names each tool under its icon in the 9px `text-rail` role:
+- `SessionToolButton` names each tool under its icon in the `text-chip` role:
   secondary (`TEXT_ROLE.secondary`) closed, label strength open, so captions keep
   their contrast in light mode. One grid cell each, icon over label on one centre
   column; the open tool is a quiet filled tile (`bg-selected`, no border).
@@ -124,7 +124,7 @@ under a 1100px window) at the window's right edge on every workspace screen,
 - **An agent opens in the centre.** Every door to an agent (the Overview, a
   delegation line, a run step, Who asked, a notification, the palette) lands on its
   page (`AgentDetailPane`, with the Auto notice for an Auto child; a preset run step
-  reads as its step page through `presetRunFocusOf`). A window saved with the old
+  reads as its step page). A window saved with the old
   `auto-child` or `run-step` drawer opens the page.
 - **A saved level 2 lands on its page.** A window saved on a run or on the Auto
   level opens that page with no panel (`withoutRemovedPages` drops `sidebar-level`);

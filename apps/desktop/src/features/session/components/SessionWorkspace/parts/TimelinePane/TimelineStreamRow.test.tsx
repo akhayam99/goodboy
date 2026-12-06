@@ -4,17 +4,12 @@ import { FactCard } from '@goodboy/ui';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { Agent, AgentId, IsoDateTime, SessionId } from '@goodboy/types';
-import type {
-  TimelineAgentEntry,
-  TimelineRunEntry,
-} from '../../../../timeline/buildTimelineGroups';
+import type { TimelineAgentEntry } from '../../../../timeline/buildTimelineGroups';
 import { factCardOf } from '../../../../../../__tests__/helpers/factCard';
 import type { TimelineRowItem } from '../../../../timeline/buildTimelineStream';
 import { DONE_ROW_STATE, type RowState } from '../../../../../workTreeModel/rowState';
 import type { RailRow } from '../../../../../workTreeModel/railGeometry';
-import { runIdentity } from '../../../../timeline/runIdentity';
 import { TIMELINE_RHYTHM } from '../../../../../workTreeModel/timelineRhythm';
-import { ORCHESTRATOR_DECIDING_SENTENCE } from '../../../../../workflows/orchestratorCopy';
 
 vi.mock('../../../../../../store', () => ({
   EMPTY_ARRAY: Object.freeze([]),
@@ -81,29 +76,6 @@ const itemOf = (): TimelineRowItem => ({
   gap: 'sibling',
 });
 
-const runEntryOf = (): TimelineRunEntry =>
-  ({
-    kind: 'run',
-    id: 'run:one',
-    at: '2026-08-17T09:04:00Z',
-    run: { id: 'one', goal: 'Ship the parser', discardedAt: null },
-    workflow: { name: 'Orchestrated workflow 3', origin: 'orchestrated' },
-    identity: runIdentity({ laneIndex: 0, seed: 0 }),
-    children: [],
-    producedPlan: null,
-  }) as unknown as TimelineRunEntry;
-
-const runItemOf = ({ rowState }: { readonly rowState: RowState }): TimelineRowItem => ({
-  ...itemOf(),
-  id: 'run:one',
-  grade: 'entry',
-  entry: runEntryOf(),
-  identity: runIdentity({ laneIndex: 0, seed: 0 }),
-  ordinal: null,
-  rowState,
-  groupId: null,
-});
-
 const railOf = (): RailRow => ({
   id: 'agent:one',
   height: TIMELINE_RHYTHM.grade.step.height + TIMELINE_RHYTHM.gap.sibling,
@@ -167,22 +139,6 @@ describe('TimelineStreamRow', () => {
 
     expect(row.getAttribute('aria-label')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Open chat' })).toBeNull();
-  });
-
-  it('centres the marker on the rail anchor rather than on the row box, for a row that is not an agent', () => {
-    const { container } = render(
-      <TimelineStreamRow
-        item={runItemOf({ rowState: DONE_ROW_STATE })}
-        rail={railOf()}
-        railWidth={32}
-        sessionId={SESSION_ID}
-        openTarget={null}
-      />,
-    );
-    const marker = container.querySelector('[style*="top: 18px"]');
-
-    expect(marker).not.toBeNull();
-    expect(marker?.className).toContain('-translate-y-1/2');
   });
 
   it('draws no gutter node and no curved connector on an agent row, the glyph is its only marker', () => {
@@ -276,51 +232,6 @@ describe('TimelineStreamRow', () => {
     );
   });
 
-  it('spins the run marker in its lane hue while the orchestrator is choosing', () => {
-    const { container } = render(
-      <TimelineStreamRow
-        item={runItemOf({
-          rowState: { phase: 'running', reason: { kind: 'deciding' }, ask: null },
-        })}
-        rail={railOf()}
-        railWidth={32}
-        sessionId={SESSION_ID}
-        openTarget={null}
-        meta={
-          <TimelineRowMeta
-            layout="feed"
-            state={
-              <TimelineFeedState
-                state={{ phase: 'running', reason: { kind: 'deciding' }, ask: null }}
-              />
-            }
-          />
-        }
-      />,
-    );
-    const marker = container.querySelector('[class*="spin-border"]');
-
-    expect(marker?.className).toContain(runIdentity({ laneIndex: 0, seed: 0 }).spin);
-    expect(screen.getByText(ORCHESTRATOR_DECIDING_SENTENCE)).toBeDefined();
-    expect(screen.queryByLabelText('Queued')).toBeNull();
-  });
-
-  it('leaves a run with no decision in flight on the idle clock and no sentence', () => {
-    const { container } = render(
-      <TimelineStreamRow
-        item={runItemOf({ rowState: { phase: 'queued', reason: null, ask: null } })}
-        rail={railOf()}
-        railWidth={32}
-        sessionId={SESSION_ID}
-        openTarget={null}
-      />,
-    );
-
-    expect(screen.getByLabelText('Queued')).toBeDefined();
-    expect(container.querySelector('[class*="spin-border"]')).toBeNull();
-    expect(screen.queryByText(ORCHESTRATOR_DECIDING_SENTENCE)).toBeNull();
-  });
-
   it('reserves the same box for a step whatever trailing metadata it carries', () => {
     renderRow();
     const button = screen.getByRole('button', { name: /Implement the parser/ });
@@ -373,48 +284,6 @@ describe('TimelineStreamRow', () => {
 
     renderStateRow({ rowState: DONE_ROW_STATE });
     expect(screen.queryByTestId('tone-bar')).toBeNull();
-  });
-
-  const laneRailOf = (): RailRow => ({
-    ...railOf(),
-    segments: [
-      {
-        column: 1,
-        laneId: 'lane:run:one',
-        identityIndex: 0,
-        isMuted: false,
-        dash: 'solid',
-        fromY: 0,
-        toY: 36,
-      },
-    ],
-  });
-
-  const renderLaneRow = ({ onOpen = vi.fn(), openRun = vi.fn() } = {}) =>
-    render(
-      <TimelineStreamRow
-        item={itemOf()}
-        rail={laneRailOf()}
-        railWidth={32}
-        sessionId={SESSION_ID}
-        openTarget={{ label: 'Open chat', open: onOpen }}
-        runLane={{ laneId: 'lane:run:one', title: 'Orchestrated workflow 3', open: openRun }}
-      />,
-    );
-
-  it('opens the run of the focused row on Shift+Enter', () => {
-    const onOpen = vi.fn();
-    const openRun = vi.fn();
-    renderLaneRow({ onOpen, openRun });
-    const row = screen.getByRole('button', { name: /Implement the parser/ });
-
-    expect(row.getAttribute('aria-keyshortcuts')).toBe('Shift+Enter');
-    fireEvent.keyDown(row, { code: 'Enter', key: 'Enter', shiftKey: true });
-    expect(openRun).toHaveBeenCalledTimes(1);
-
-    fireEvent.keyDown(row, { code: 'Enter', key: 'Enter' });
-    expect(openRun).toHaveBeenCalledTimes(1);
-    expect(onOpen).not.toHaveBeenCalled();
   });
 });
 

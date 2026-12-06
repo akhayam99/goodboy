@@ -97,8 +97,6 @@ import { createStartHintsSlice } from './slices/startHints';
 import { createRebaseAllSlice } from './slices/rebaseAll';
 import { createWorkflowStudioSlice } from './slices/workflowStudio';
 import { workflowStudioInitialState } from './slices/workflowStudio/state';
-import { createWorkflowRoutingSlice } from './slices/workflowRouting';
-import { workflowRoutingInitialState } from './slices/workflowRouting/state';
 import { createSlotsSlice } from './slices/slots';
 import { createOverridesSlice } from './slices/overrides';
 import { createCredentialsSlice } from './slices/credentials';
@@ -159,8 +157,6 @@ import { updaterInitialState } from './slices/updater/state';
 import { createChangelogSlice } from './slices/changelog';
 import { changelogInitialState } from './slices/changelog/state';
 import { createBugReportDraftSlice } from './slices/bugReportDraft';
-import { createOrchestratorHintDraftsSlice } from './slices/orchestratorHintDrafts';
-import { orchestratorHintDraftsInitialState } from './slices/orchestratorHintDrafts/state';
 import { createSessionDraftSlice } from './slices/sessionDraft';
 import { createContextDrawerSlice } from './slices/contextDrawer';
 import { contextDrawerInitialState } from './slices/contextDrawer/state';
@@ -271,7 +267,6 @@ export type AppStore = AppState &
   ReturnType<typeof createUpdaterSlice> &
   ReturnType<typeof createChangelogSlice> &
   ReturnType<typeof createBugReportDraftSlice> &
-  ReturnType<typeof createOrchestratorHintDraftsSlice> &
   ReturnType<typeof createSessionDraftSlice> &
   ReturnType<typeof createContextDrawerSlice> &
   ReturnType<typeof createContextItemsSlice> &
@@ -331,7 +326,6 @@ export type AppStore = AppState &
   ReturnType<typeof createStartHintsSlice> &
   ReturnType<typeof createRebaseAllSlice> &
   ReturnType<typeof createWorkflowStudioSlice> &
-  ReturnType<typeof createWorkflowRoutingSlice> &
   ReturnType<typeof createSlotsSlice> &
   ReturnType<typeof createOverridesSlice> &
   ReturnType<typeof createCredentialsSlice> &
@@ -361,7 +355,6 @@ const initialState: AppState = {
   ...updaterInitialState,
   ...changelogInitialState,
   ...bugReportDraftInitialState,
-  ...orchestratorHintDraftsInitialState,
   ...sessionDraftInitialState,
   ...homeInitialState,
   ...contextDrawerInitialState,
@@ -458,7 +451,6 @@ const initialState: AppState = {
   ...rebaseAllInitialState,
   ...artifactDraftsInitialState,
   ...workflowStudioInitialState,
-  ...workflowRoutingInitialState,
   ...agentQueueInitialState,
   ...diffCommentsInitialState,
   ...fileVersionsInitialState,
@@ -546,7 +538,6 @@ const appStoreApi = createStore<AppStore>((set, get) => ({
   ...createRebaseAllSlice({ set, get }),
   ...createArtifactDraftsSlice({ set, get }),
   ...createWorkflowStudioSlice({ set, get }),
-  ...createWorkflowRoutingSlice({ set, get }),
   ...createSlotsSlice({ set, get }),
   ...createOverridesSlice({ set, get }),
   ...createCredentialsSlice({ set, get }),
@@ -591,7 +582,6 @@ const appStoreApi = createStore<AppStore>((set, get) => ({
   ...createUpdaterSlice({ set, get }),
   ...createChangelogSlice({ set, get }),
   ...createBugReportDraftSlice({ set, get }),
-  ...createOrchestratorHintDraftsSlice({ set, get }),
   ...createSessionDraftSlice({ set, get }),
   ...createContextDrawerSlice({ set, get }),
   ...createContextItemsSlice({ set, get }),

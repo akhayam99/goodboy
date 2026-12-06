@@ -62,7 +62,6 @@ const wsA = 'ws-a' as WorkspaceId;
 const wsB = 'ws-b' as WorkspaceId;
 
 const AGENT_ID = 'agent-1' as Agent['id'];
-const RUN_ID = 'run-1' as Agent['workflowRunId'];
 
 const runningSession = (): Session =>
   aSession({
@@ -191,16 +190,6 @@ describe('presence slice', () => {
         'sess-1': [anAgent({ id: AGENT_ID, sessionId: 'sess-1' as Session['id'] })],
       },
       agentTurnState: { [AGENT_ID]: blockedTurn },
-    });
-    const result = await slice.openWorkspace({ id: wsB, title: 'B' });
-    expect(result).toEqual({ kind: 'needs-confirm', running: 1 });
-  });
-
-  it('asks for confirmation while a workflow run is deciding its next step', async () => {
-    const { slice } = harness({
-      currentWorkspaceId: wsA,
-      sessions: [idleSession()],
-      orchestratingWorkflowRuns: { 'run-1': true },
     });
     const result = await slice.openWorkspace({ id: wsB, title: 'B' });
     expect(result).toEqual({ kind: 'needs-confirm', running: 1 });

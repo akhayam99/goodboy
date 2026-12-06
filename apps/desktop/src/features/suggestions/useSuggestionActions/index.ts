@@ -1,13 +1,7 @@
 import { NAMES } from '../../../shared/utils/names';
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import type {
-  Agent,
-  ArtifactComment,
-  ProviderId,
-  Session,
-  SessionProjectMount,
-} from '@goodboy/types';
+import type { ArtifactComment, ProviderId, Session, SessionProjectMount } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore, agentPlace } from '../../../store';
 import { isMountCompleted } from '../../../store/slices/project-mounts/mountRowModel';
 import { startRebaseTarget } from '../startRebaseTarget';
@@ -18,7 +12,6 @@ import type { UnsentCommentsConfirm } from '../../plans/unsentCommentsConfirmOf'
 import type { AgentKind } from '../../session/agent-kind';
 import { REBASE_FAILURE_TITLE, useRebaseBranch } from '../../session/hooks/useRebaseBranch';
 import { useWorktreeStatuses } from '../../session/hooks/useWorktreeStatuses';
-import { useAdvanceWorkflowAgent } from '../../workflows/useAdvanceWorkflowAgent';
 import { REVIEW_LAUNCH_LABEL } from '../../resolve/reviewLaunchCopy';
 import { requestReview } from '../../review/reviewRequest';
 import { useFixableThreadIds } from '../../resolve/useFixableThreadIds';
@@ -54,7 +47,6 @@ const openProviderSignIn = ({ providerId }: { readonly providerId: ProviderId })
 
 type Params = {
   readonly session: Session;
-  readonly agents: ReadonlyArray<Agent>;
   readonly onSelectQuestions: () => void;
 };
 
@@ -92,7 +84,6 @@ type StartRebaseParams = {
 
 export const useSuggestionActions = ({
   session,
-  agents,
   onSelectQuestions,
 }: Params): SuggestionActionResolver => {
   const sessionId = session.id;
@@ -112,7 +103,6 @@ export const useSuggestionActions = ({
   const spawnAgent = useAppStore((state) => state.spawnAgent);
   const resumeStoppedAgents = useAppStore((state) => state.resumeStoppedAgents);
   const navigate = useAppStore((state) => state.navigate);
-  const advanceAgent = useAdvanceWorkflowAgent({ sessionId });
   const proposalActions = useMountProposalActions({ sessionId });
   const runPlan = useAppStore((state) => state.runPlan);
   const pushBranch = useAppStore((state) => state.pushBranch);
@@ -133,7 +123,6 @@ export const useSuggestionActions = ({
   const bulkArchiveTask = useAppStore((state) => state.bulkArchiveTask);
   const bulkUnarchiveTask = useAppStore((state) => state.bulkUnarchiveTask);
   const showToast = useShowToast();
-  const attachWorkflowToSession = useAppStore((state) => state.attachWorkflowToSession);
   const announcePlanRun = usePlanRunToast();
   const sessionComments = useAppStore((state) => state.artifactComments[sessionId]) ?? NO_COMMENTS;
 
@@ -198,21 +187,6 @@ export const useSuggestionActions = ({
     startRebaseTarget({ openRewriteHistory, sessionId, target });
   };
 
-  const startWorkflowStep = ({
-    suggestion,
-  }: {
-    readonly suggestion: Extract<SessionSuggestion, { readonly kind: 'workflow-next-step' }>;
-  }): Promise<void> => {
-    const next =
-      agents.find(
-        (agent) =>
-          agent.workflowRunId === suggestion.payload.runId &&
-          agent.stepId === suggestion.payload.stepId &&
-          agent.status === 'pending',
-      ) ?? null;
-    return advanceAgent({ agent: next });
-  };
-
   const proposalTarget = ({
     suggestion,
   }: {
@@ -224,17 +198,6 @@ export const useSuggestionActions = ({
   });
 
   return ({ suggestion }) => {
-    if (suggestion.kind === 'workflow-next-step') {
-      return {
-        primary: {
-          label: 'Continue',
-          isDisabled: false,
-          failureTitle: "The next step didn't start",
-          run: () => startWorkflowStep({ suggestion }),
-        },
-        onDismiss: null,
-      };
-    }
     if (suggestion.kind === 'resolve-threads') {
       return {
         primary: {
@@ -516,22 +479,6 @@ export const useSuggestionActions = ({
           agentLabel: suggestion.payload.agentLabel,
           sendAgentMessage,
         }),
-        onDismiss: null,
-      };
-    }
-    if (suggestion.kind === 'continue-with-workflow') {
-      return {
-        primary: {
-          label: 'Set up',
-          isDisabled: false,
-          failureTitle: "Couldn't attach the workflow",
-          run: async () => {
-            await attachWorkflowToSession(sessionId, suggestion.payload.workflowId, {
-              goal: session.goal,
-              navigate: true,
-            });
-          },
-        },
         onDismiss: null,
       };
     }

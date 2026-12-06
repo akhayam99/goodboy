@@ -1,5 +1,3 @@
-export const AUTO_GATES = { isDelegationEnabled: true } as const;
-
 export const AUTO_TURN_CEILING_USD = 0.5;
 
 export const AUTO_DELEGATION_DEADLINE_MINUTES = 30;

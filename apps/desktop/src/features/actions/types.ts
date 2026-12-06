@@ -10,7 +10,6 @@ import type {
   ReminderId,
   SessionExternalTaskProvider,
   SessionId,
-  WorkflowRunId,
   WorkspaceId,
   WorktreeStatus,
 } from '@goodboy/types';
@@ -143,7 +142,7 @@ export type ActionOrigin = 'menu' | 'overflow' | 'palette' | 'button';
 export type ActionPlacement = 'everywhere' | 'palette';
 
 export type ActionViewing = {
-  readonly kind: 'artifact' | 'agent' | 'workflowRun' | 'selection';
+  readonly kind: 'artifact' | 'agent' | 'selection';
   readonly id: string;
 };
 
@@ -267,19 +266,6 @@ export type AgentActionTarget = {
   readonly kind: 'agent';
   readonly sessionId: SessionId;
   readonly agentId: AgentId;
-};
-
-export type WorkflowRunActionTarget = {
-  readonly kind: 'workflowRun';
-  readonly sessionId: SessionId;
-  readonly runId: WorkflowRunId;
-  readonly stepAgentId?: AgentId | null;
-};
-
-export type RunRowActionTarget = {
-  readonly kind: 'runRow';
-  readonly sessionId: SessionId;
-  readonly runId: WorkflowRunId;
 };
 
 export type QuestionActionTarget = {
@@ -560,7 +546,6 @@ export type SuggestionActionTarget = {
   readonly sessionId: SessionId;
   readonly suggestion: SessionSuggestion;
   readonly startsRole: AgentKind | null;
-  readonly isAutoOn: boolean;
   readonly onNotNow?: () => void;
   readonly foldedVerbs?: ReadonlyArray<FoldedVerb>;
 };
@@ -588,8 +573,6 @@ export type ObjectTarget =
   | SessionsActionTarget
   | DoneLaneActionTarget
   | AgentActionTarget
-  | WorkflowRunActionTarget
-  | RunRowActionTarget
   | PlanPartActionTarget
   | QuestionActionTarget
   | ArtifactActionTarget

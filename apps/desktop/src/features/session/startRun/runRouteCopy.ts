@@ -1,4 +1,3 @@
-import { runKindLineOf } from '../startKind/runKindLineOf';
 import { START_KIND_COPY } from '../startKind/startKindCopy';
 
 type CountParams = {
@@ -13,8 +12,6 @@ type NameParams = {
   readonly name: string;
 };
 
-const ORCHESTRATED_LINE = runKindLineOf({ line: { kind: 'orchestrated' } });
-
 const LEAD_LINE = 'Lead';
 
 export const RUN_ROUTE_COPY = {
@@ -22,7 +19,6 @@ export const RUN_ROUTE_COPY = {
   fromPreset: ({ name }: NameParams) => `Start from ${name}`,
   placeholder: 'What should the Lead get done?',
   leadPlan: ({ name }: NameParams) => `${LEAD_LINE} · plan ${name}`,
-  olderPresetWhat: 'A saved list of steps, followed or adapted.',
   hint: '~ workflows, @ roles',
   runAs: {
     startsAs: 'Starts as',
@@ -42,7 +38,6 @@ export const RUN_ROUTE_COPY = {
   retry: 'Retry',
   failed: START_KIND_COPY.failed,
   shapes: {
-    plan: ORCHESTRATED_LINE,
     lead: LEAD_LINE,
   },
   closeness: {
@@ -53,7 +48,6 @@ export const RUN_ROUTE_COPY = {
   setAtStart: 'set at start',
   startNewAs: 'Start a new run as',
   restartAs: 'Restart as',
-  changeTo: 'Change it to',
   secondRun: 'Starts a new run with the same goal.',
   restart: 'Ends this run and starts a new one with what it did so far.',
   liveReadOnly: 'Fixed while the run is going. Stop it to restart as something else.',
@@ -61,7 +55,6 @@ export const RUN_ROUTE_COPY = {
   notEnded: "The new run started, but this one didn't end. Stop it so only one keeps going.",
   oldRunLeft: "Couldn't end the old run",
   newRunKept: 'The new run started and keeps going.',
-  inPlace: 'Changes this run before its first step.',
   withPreset: 'With the workflow',
   changeFailed: "Couldn't change the run",
   findings: 'What an earlier run found:',

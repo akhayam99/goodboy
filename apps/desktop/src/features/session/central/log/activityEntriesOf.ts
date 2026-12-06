@@ -5,7 +5,6 @@ import type {
   TimelineEventEntry,
   TimelineLearningEntry,
   TimelinePlanEntry,
-  TimelineRunEntry,
   TimelineTopLevelEntry,
 } from '../../timeline/buildTimelineGroups';
 import { activityEntryMatches, type ActivityFilter } from './activityEntryMatches';
@@ -18,11 +17,6 @@ type Params = {
 
 type AgentParams = {
   readonly entry: TimelineAgentEntry;
-  readonly mountIds: ReadonlySet<MountId>;
-};
-
-type RunParams = {
-  readonly entry: TimelineRunEntry;
   readonly mountIds: ReadonlySet<MountId>;
 };
 
@@ -70,20 +64,6 @@ const agentInMountsOf = ({ entry, mountIds }: AgentParams): TimelineAgentEntry |
   return children.length === entry.children.length ? entry : { ...entry, children };
 };
 
-const runInMountsOf = ({ entry, mountIds }: RunParams): TimelineRunEntry | null => {
-  const children = entry.children.flatMap((child) => {
-    if (child.kind !== 'agent') {
-      return [];
-    }
-    const kept = agentInMountsOf({ entry: child, mountIds });
-    return kept === null ? [] : [kept];
-  });
-  if (children.length === 0) {
-    return null;
-  }
-  return children.length === entry.children.length ? entry : { ...entry, children };
-};
-
 const narrowedEntryOf = ({ entry, filter, mounts }: NarrowParams): TimelineTopLevelEntry | null => {
   if (!activityEntryMatches({ entry, filter, mounts })) {
     return null;
@@ -93,9 +73,6 @@ const narrowedEntryOf = ({ entry, filter, mounts }: NarrowParams): TimelineTopLe
   }
   if (entry.kind === 'agent') {
     return agentInMountsOf({ entry, mountIds: filter.mountIds });
-  }
-  if (entry.kind === 'run') {
-    return runInMountsOf({ entry, mountIds: filter.mountIds });
   }
   return entry;
 };
@@ -108,14 +85,6 @@ const agentIdsOf = ({ entry }: AgentIdsParams): ReadonlyArray<string> => [
 const entryIdsOf = ({ entry }: EntryParams): ReadonlyArray<string> => {
   if (entry.kind === 'agent') {
     return agentIdsOf({ entry });
-  }
-  if (entry.kind === 'run') {
-    return [
-      entry.id,
-      ...entry.children.flatMap((child) =>
-        child.kind === 'agent' ? agentIdsOf({ entry: child }) : [child.id],
-      ),
-    ];
   }
   return [entry.id];
 };
@@ -151,7 +120,6 @@ const detachedEntryOf = ({ entry, ids }: DetachParams): TimelineTopLevelEntry =>
       return laneKept.kind === 'event' ? laneKept : launchKeptOf({ entry: laneKept, ids });
     }
     case 'agent':
-    case 'run':
     case 'branch':
     case 'work':
     case 'issue':

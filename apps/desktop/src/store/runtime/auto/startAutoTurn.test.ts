@@ -25,6 +25,7 @@ const harness = ({ send, lookups, loadPicks = async () => undefined }: Script): 
   const inputs: Array<SendTurnInput> = [];
   const ended: Array<AutoTurnEnded> = [];
   let poll = 0;
+  const clock = { ms: 0 };
   const start = makeStartAutoTurn({
     loadAgentPicks: loadPicks,
     sendTurn: (input) => {
@@ -37,8 +38,10 @@ const harness = ({ send, lookups, loadPicks = async () => undefined }: Script): 
       return found;
     },
     readRunCostUsd: async () => 0.25,
-    sleep: async () => undefined,
-    nowMs: () => 0,
+    sleep: async ({ ms }) => {
+      clock.ms += ms;
+    },
+    nowMs: () => clock.ms,
   });
   return {
     start,

@@ -31,7 +31,7 @@ export const ProjectWorktreesSheet = ({
   return (
     <div className="flex flex-col gap-2 p-2">
       <div className="flex min-w-0 items-baseline gap-2 px-2">
-        <span className="min-w-0 truncate text-control text-foreground">{`${NAMES.worktrees} in ${projectName}`}</span>
+        <span className="min-w-0 truncate text-meta text-foreground">{`${NAMES.worktrees} in ${projectName}`}</span>
         {worktrees.count > 0 ? (
           <span className="shrink-0 text-meta text-muted-foreground">
             {worktreesSummaryOf({ worktrees })}

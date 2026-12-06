@@ -1,91 +1,98 @@
 // @vitest-environment happy-dom
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, renderHook } from '@testing-library/react';
-import type { Session } from '@goodboy/types';
-import { aSession, aWorkflowRun } from '@goodboy/types/testing';
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('@goodboy/db', async () => (await import('../../../../store/storyHarness')).dbModuleMock());
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).dbLibModuleMock(),
+);
 
-const { state } = vi.hoisted(() => ({
-  state: {
-    updateQueuedUntilIdle: false,
-    agentTurnState: {} as Record<string, { kind: string }>,
-    sessions: [] as ReadonlyArray<Session>,
-    sessionPhaseRuns: {},
-    orchestratingWorkflowRuns: {} as Record<string, boolean>,
-    applyUpdate: vi.fn(async () => undefined),
-    setUpdateQueuedUntilIdle: vi.fn(({ queued }: { readonly queued: boolean }) => {
-      state.updateQueuedUntilIdle = queued;
-    }),
-  },
-}));
-
-vi.mock('../../../../store', () => ({
-  useAppStore: <T>(selector: (s: typeof state) => T) => selector(state),
-}));
-
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, renderHook } from '@testing-library/react';
+import type { AgentId, IsoDateTime, ProviderRunId } from '@goodboy/types';
+import { aSession, aWorkspace } from '@goodboy/types/testing';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  type StoryStore,
+} from '../../../../store/storyHarness';
 import { useRestartWhenIdle } from './index';
 
-beforeEach(() => {
-  vi.clearAllMocks();
-  state.updateQueuedUntilIdle = false;
-  state.agentTurnState = {};
-  state.sessions = [];
-  state.orchestratingWorkflowRuns = {};
+const workspace = aWorkspace({ name: 'Harborline', slug: 'harborline' });
+const session = aSession({ workspaceId: workspace.id, goal: 'Retry failed webhook deliveries' });
+
+const AGENT_ID: AgentId = JSON.parse(JSON.stringify('agent-1'));
+const RUN_ID: ProviderRunId = JSON.parse(JSON.stringify('run-1'));
+const STARTED_AT: IsoDateTime = JSON.parse(JSON.stringify('2026-10-06T10:00:00.000Z'));
+
+let useAppStore: StoryStore;
+const applyUpdate = vi.fn(async () => undefined);
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  applyUpdate.mockClear();
+  useAppStore.setState({
+    workspaces: [workspace],
+    sessions: [session],
+    applyUpdate,
+    updateQueuedUntilIdle: false,
+  });
 });
 
 afterEach(cleanup);
 
+const runOneAgent = (): void => {
+  useAppStore.setState({
+    agentTurnState: { [AGENT_ID]: { kind: 'running', runId: RUN_ID, startedAt: STARTED_AT } },
+  });
+};
+
 describe('useRestartWhenIdle', () => {
-  it('does nothing when not queued, even with zero agents running', () => {
+  it('does nothing when no update is queued, even with no agent running', () => {
     renderHook(() => useRestartWhenIdle());
 
-    expect(state.applyUpdate).not.toHaveBeenCalled();
+    expect(applyUpdate).not.toHaveBeenCalled();
   });
 
-  it('does nothing while queued and agents are still running', () => {
-    state.updateQueuedUntilIdle = true;
-    state.agentTurnState = { a: { kind: 'running' } };
-
-    renderHook(() => useRestartWhenIdle());
-
-    expect(state.applyUpdate).not.toHaveBeenCalled();
-  });
-
-  it('applies the update and clears the queue once agents reach zero while queued', () => {
-    state.updateQueuedUntilIdle = true;
-    state.agentTurnState = {};
+  it('keeps the update queued while an agent is still running', () => {
+    useAppStore.setState({ updateQueuedUntilIdle: true });
+    runOneAgent();
 
     renderHook(() => useRestartWhenIdle());
 
-    expect(state.setUpdateQueuedUntilIdle).toHaveBeenCalledWith({ queued: false });
-    expect(state.applyUpdate).toHaveBeenCalledOnce();
+    expect(applyUpdate).not.toHaveBeenCalled();
+    expect(useAppStore.getState().updateQueuedUntilIdle).toBe(true);
   });
 
-  it('applies the update on the render right after the count drops to zero', () => {
-    state.updateQueuedUntilIdle = true;
-    state.agentTurnState = { a: { kind: 'running' } };
+  it('applies the update and clears the queue when nothing is running', () => {
+    useAppStore.setState({ updateQueuedUntilIdle: true });
 
-    const { rerender } = renderHook(() => useRestartWhenIdle());
-    expect(state.applyUpdate).not.toHaveBeenCalled();
+    renderHook(() => useRestartWhenIdle());
 
-    state.agentTurnState = {};
-    rerender();
-
-    expect(state.applyUpdate).toHaveBeenCalledOnce();
+    expect(applyUpdate).toHaveBeenCalledOnce();
+    expect(useAppStore.getState().updateQueuedUntilIdle).toBe(false);
   });
 
-  it('waits while a workflow run is deciding its next step between two agents', () => {
-    const run = aWorkflowRun();
-    state.updateQueuedUntilIdle = true;
-    state.sessions = [aSession({ workflowRuns: [run] })];
-    state.orchestratingWorkflowRuns = { [run.id]: true };
+  it('applies the update once the last running agent finishes', () => {
+    useAppStore.setState({ updateQueuedUntilIdle: true });
+    runOneAgent();
+    renderHook(() => useRestartWhenIdle());
+    expect(applyUpdate).not.toHaveBeenCalled();
 
-    const { rerender } = renderHook(() => useRestartWhenIdle());
-    expect(state.applyUpdate).not.toHaveBeenCalled();
+    act(() => {
+      useAppStore.setState({ agentTurnState: {} });
+    });
 
-    state.orchestratingWorkflowRuns = {};
-    rerender();
-
-    expect(state.applyUpdate).toHaveBeenCalledOnce();
+    expect(applyUpdate).toHaveBeenCalledOnce();
+    expect(useAppStore.getState().updateQueuedUntilIdle).toBe(false);
   });
 });

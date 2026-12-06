@@ -362,88 +362,6 @@ const resolveClustersPlan = async ({
   return selectClustersPlan(plans, workflowRunId);
 };
 
-export const unsettledClusterChildren = (
-  runs: ReadonlyArray<Agent>,
-  containerId: AgentId,
-): ReadonlyArray<Agent> =>
-  childrenIn(runs, containerId).filter((child) => !isAgentStatusSettled({ status: child.status }));
-
-type ResumeClusterChildrenParams = {
-  readonly set: SetFn;
-  readonly get: GetFn;
-  readonly sessionId: SessionId;
-  readonly container: Agent;
-};
-
-export const resumeClusterChildren = async ({
-  set,
-  get,
-  sessionId,
-  container,
-}: ResumeClusterChildrenParams): Promise<boolean> => {
-  const runs = get().sessionPhaseRuns[sessionId] ?? [];
-  const children = childrenIn(runs, container.id);
-  if (!children.some((child) => child.status === 'pending')) {
-    return false;
-  }
-  const plan = await resolveClustersPlan({
-    set,
-    get,
-    sessionId,
-    containerId: container.id,
-    workflowRunId: container.workflowRunId,
-  });
-  const clusters = plan?.clusters ?? [];
-  const next = launchableChildren({ children, clusters })[0];
-  if (next === undefined) {
-    return false;
-  }
-  const index = children.indexOf(next);
-  if (!hasInstructions(clusters[index])) {
-    await blockUnreadablePart({ set, get, sessionId, child: next });
-    return false;
-  }
-  const revalidated = await revalidateChildRouting({
-    set,
-    get,
-    sessionId,
-    child: next,
-    role: 'implementer',
-    promptText: `${next.name}\n${clusters[index]?.instructions ?? ''}`,
-  });
-  if (revalidated.kind === 'blocked') {
-    void get().emitNotification({
-      kind: 'error',
-      severity: 'warning',
-      title: `Subagent ${next.name} is blocked`,
-      body: revalidated.reason,
-      sessionId,
-    });
-    return false;
-  }
-  if (!clusterLaunching.claim({ childId: next.id })) {
-    return false;
-  }
-  await invokeAgentUpdateStatus(container.id, { status: 'running' });
-  const refreshed = await invokeAgentList(sessionId);
-  set((s) => ({ sessionPhaseRuns: { ...s.sessionPhaseRuns, [sessionId]: refreshed } }));
-  startChild({
-    set,
-    get,
-    sessionId,
-    containerId: container.id,
-    childId: next.id,
-    content: composeClusterKickoff(next.id, plan?.title ?? 'the plan', clusters, index),
-    handoff: clusterHandoff({
-      containerId: container.id,
-      goalTitle: plan?.title ?? 'the plan',
-      clusters,
-      index,
-    }),
-  });
-  return true;
-};
-
 export const selectFanOutPlan = (
   get: GetFn,
   sessionId: SessionId,
@@ -575,7 +493,6 @@ export const advanceClusterImplementation = (set: SetFn, get: GetFn) => {
         set((s) => ({ sessionPhaseRuns: { ...s.sessionPhaseRuns, [sessionId]: refreshed } }));
       }
       void get().refreshUnreadWorkspaces();
-      void get().maybeAutoAdvanceWorkflow(sessionId);
       return;
     }
 

@@ -47,7 +47,6 @@ const move: NextMove = {
 
 const signals = (isDone: boolean): NextStepSignals => ({
   sessionId: SESSION,
-  workflowRuns: [],
   plans: [],
   consumedPlanIds: new Set(),
   openQuestionCount: 0,

@@ -12,7 +12,7 @@ import {
   WORKSPACE,
   WORKSPACE_ID,
 } from '../u24/monitoringSeed';
-import { answerOf } from '../u25/ports';
+import { answerOf } from '../u25/portsAnswer';
 import { PORTS_LEARNED, PORTS_SETTINGS } from '../u25/portsSeed';
 
 const NOOP = () => undefined;

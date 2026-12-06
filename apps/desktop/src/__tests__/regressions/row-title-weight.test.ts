@@ -4,7 +4,7 @@ import * as ui from '@goodboy/ui';
 import { productSources } from './scanControls';
 
 const WEIGHT_BY_STATE =
-  /\b(?:is|has)(?:Unread|New|Active|Current|Selected|Lit)\b[^;'"`{}]*?(?:\?|&&)\s*['"`][^'"`]*(?<![\w-])(?:font-(?:medium|semibold|bold)|text-row-strong)(?![\w-])/g;
+  /\b(?:is|has)(?:Unread|New|Active|Current|Selected|Lit)\b[^;'"`{}]*?(?:\?|&&)\s*['"`][^'"`]*(?<![\w-])font-(?:medium|semibold|bold)(?![\w-])/g;
 
 type Hit = {
   readonly path: string;
@@ -32,7 +32,7 @@ describe('a row title keeps one weight whatever its state', () => {
     const shapes = [
       "isActive && 'font-medium text-foreground'",
       "isUnread ? 'font-medium text-foreground' : 'text-muted-foreground'",
-      "item.rowState.phase === 'running' || item.hasUnread\n  ? 'text-row-strong'\n  : 'text-ui'",
+      "item.rowState.phase === 'running' || item.hasUnread\n  ? 'font-semibold'\n  : 'text-ui'",
     ];
     for (const shape of shapes) {
       expect(shape.match(WEIGHT_BY_STATE), shape).not.toBeNull();

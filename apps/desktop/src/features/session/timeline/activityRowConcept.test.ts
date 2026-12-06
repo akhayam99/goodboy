@@ -18,7 +18,6 @@ import {
 import type { SessionEventKind } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { PULL_REQUEST_PRESENTATION } from '../../../shared/utils/pullRequestPresentation';
-import { RUN_KIND_GLYPH } from '../components/SessionWorkspace/parts/TimelinePane/runKindGlyph';
 import { activityRowConcept, type ActivityRowKind } from './activityRowConcept';
 import { sessionEventGlyph } from './sessionEventPresentation';
 
@@ -97,12 +96,6 @@ const GLYPHS_BY_SOURCE: Readonly<Record<EventGlyphSource, ReadonlySet<IconGlyph>
 describe('activityRowConcept', () => {
   it.each(KINDS)('draws the %s row with the glyph its concept owns', (kind) => {
     expect(CONCEPT_ICONS[activityRowConcept({ kind })]).toBe(EXPECTED[kind]);
-  });
-
-  it('gives a workflow run the Workflows glyph of the New menu, whatever its origin', () => {
-    expect(RUN_KIND_GLYPH.preset.icon).toBe(CONCEPT_ICONS.workflows);
-    expect(RUN_KIND_GLYPH.custom.icon).toBe(CONCEPT_ICONS.workflows);
-    expect(RUN_KIND_GLYPH.orchestrator.icon).toBe(CONCEPT_ICONS.orchestrator);
   });
 
   it.each(EVENT_KINDS)('draws the %s event with a glyph from its registry', (kind) => {

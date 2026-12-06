@@ -53,23 +53,6 @@ describe('artifactStateOf', () => {
     expect([state?.label, state?.group]).toEqual([label, group]);
   });
 
-  it('says Approved in the success tone while the run chooses the next step', () => {
-    const state = artifactStateOf({
-      ...NO_PLAN,
-      kind: 'plan',
-      status: 'active',
-      isNew: false,
-      handoff: 'approved-waiting',
-    });
-    expect(state).toMatchObject({
-      key: 'approved',
-      label: 'Approved',
-      reason: 'The run is choosing the next step',
-      tone: 'success',
-      group: 'running',
-    });
-  });
-
   it('says Approved, not Ready to run, for a plan Auto approved and works from', () => {
     const state = artifactStateOf({
       ...NO_PLAN,
@@ -130,18 +113,6 @@ describe('artifactStateOf', () => {
       hasPartAgents: true,
     });
     expect(state).toMatchObject({ key: 'running', label: 'Running' });
-  });
-
-  it('keeps a planner question above Approved', () => {
-    const state = artifactStateOf({
-      ...NO_PLAN,
-      kind: 'plan',
-      status: 'active',
-      isNew: false,
-      handoff: 'approved-waiting',
-      plannerQuestionCount: 1,
-    });
-    expect(state).toMatchObject({ key: 'needs' });
   });
 
   it('says waiting for your answer when the open question is the planner own', () => {
@@ -347,8 +318,6 @@ describe('the list and the document agree', () => {
       artifacts: [],
       generations: [],
       agents,
-      runs: [],
-      templates: [],
       openQuestions: [],
       askingAgentIds: NO_ASKING,
       revising: new Map(),
@@ -388,8 +357,6 @@ describe('the list and the document agree', () => {
       artifacts: [],
       generations: [],
       agents: [],
-      runs: [],
-      templates: [],
       openQuestions,
       askingAgentIds: NO_ASKING,
       revising: new Map(),

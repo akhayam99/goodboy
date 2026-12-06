@@ -16,7 +16,6 @@ import { STORE_IMPORT_TIMEOUT_MS, importStore, resetStoryStore } from '../../sto
 import type { StoryStore } from '../../store/storyHarness';
 import { clearSceneInvoke } from '../../test/sceneInvoke';
 import { MOCK_SCENES } from '../../app/components/MockScene/registry';
-import { WORKSPACE_ID } from '../../app/components/MockScene/scenes/BoardScene';
 import { SessionHoverCardBody } from '../../features/workspace/components/SessionHoverCard/SessionHoverCardBody';
 import { runObjectAction } from '../../features/actions/registry';
 import { TALK_ACTION_ID } from '../../features/actions/kinds/suggestion';
@@ -163,7 +162,6 @@ describe('New session draft and the New forms', () => {
           payload: { planId: brandedId({ value: 'plan-1' }) },
         },
         startsRole: 'implementer',
-        isAutoOn: true,
       },
       actionId: TALK_ACTION_ID,
       env,
