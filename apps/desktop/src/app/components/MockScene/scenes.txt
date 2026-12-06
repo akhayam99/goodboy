@@ -317,7 +317,6 @@ dock-pair
 dock-stack
 dock-three
 dock-under-page
-drawer-headers
 drawer-overlay-narrow
 drawer-split-chat
 drawer-split-plan
