@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { brandId, type WorkspaceId } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -84,6 +85,11 @@ beforeAll(async () => {
 }, STORE_IMPORT_TIMEOUT_MS);
 
 let idleCallbacks: Array<() => void> = [];
+
+const HARBORLINE_ID = brandId<WorkspaceId>({ value: 'workspace-harborline' });
+
+const openHarborline = (): Promise<void> =>
+  useAppStore.getState().setCurrentWorkspace({ id: HARBORLINE_ID });
 
 const runIdleCallbacks = async (): Promise<void> => {
   while (idleCallbacks.length > 0) {
@@ -205,13 +211,14 @@ describe('hydrate order of repairs', () => {
 
     expect(isReadyWhenGhostsStop).toBe(false);
     expect(isReadyWhenOrphansRepair).toBeNull();
+    await openHarborline();
     await runIdleCallbacks();
     expect(isReadyWhenOrphansRepair).toBe(true);
   });
 });
 
 describe('hydrate after ready', () => {
-  it('leaves the hygiene and the background loads for idle time after the app shows', async () => {
+  it('leaves the hygiene and the background loads until a workspace shows', async () => {
     const { runDbHygiene } = await import('../../../shared/lib/dbBoot');
     const started: Array<string> = [];
     useAppStore.setState({
@@ -232,8 +239,10 @@ describe('hydrate after ready', () => {
     await useAppStore.getState().hydrate();
 
     expect(useAppStore.getState().hydrated).toBe(true);
+    await runIdleCallbacks();
     expect(started).toEqual([]);
     expect(runDbHygiene).not.toHaveBeenCalled();
+    await openHarborline();
     await runIdleCallbacks();
     expect(started).toEqual([
       'ended-work',
@@ -249,6 +258,7 @@ describe('hydrate after ready', () => {
     vi.mocked(runDbHygiene).mockRejectedValueOnce(new Error('database busy'));
 
     await useAppStore.getState().hydrate();
+    await openHarborline();
     await runIdleCallbacks();
 
     expect(useAppStore.getState().bootPhase).toBe('ready');

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { Database } from '../client';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { runDatabaseHygiene } from './runDatabaseHygiene';
+import { HANDOFF_PROMPT_BATCH_ROWS } from './retention';
+import { UNUSED_HANDOFF_PROMPT_ROWIDS } from './unusedHandoffPromptRowids';
 
 const NOW = Date.UTC(2026, 11, 5, 12, 0, 0);
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -11,6 +13,24 @@ const RECENT = NOW - 2 * DAY_MS;
 const count = async ({ db, table }: { readonly db: Database; readonly table: string }) => {
   const rows = await db.select<{ n: number }>(`SELECT COUNT(*) AS n FROM ${table}`);
   return rows[0]?.n ?? 0;
+};
+
+type PlanRow = {
+  readonly detail: string;
+};
+
+type PromptParams = {
+  readonly db: Database;
+  readonly total: number;
+};
+
+const seedUnusedPrompts = async ({ db, total }: PromptParams): Promise<void> => {
+  await db.transaction({
+    statements: Array.from({ length: total }, (_, index) => ({
+      sql: 'INSERT INTO handoff_prompts (hash, text) VALUES (?, ?)',
+      params: [`unused-${index}`, `System prompt ${index} for payments-api`],
+    })),
+  });
 };
 
 const seed = async ({ db }: { readonly db: Database }): Promise<void> => {
@@ -179,6 +199,39 @@ describe('database retention', () => {
 
     await db.execute("DELETE FROM agents WHERE id = 'agent-2'");
     expect((await runDatabaseHygiene({ db, now: NOW })).handoffPromptsDeleted).toBe(1);
+    expect(await count({ db, table: 'handoff_prompts' })).toBe(0);
+  });
+
+  it('reads the handoff list once instead of once per prompt', async () => {
+    const db = await makeMigratedTestDatabase();
+
+    const plan = await db.select<PlanRow>(`EXPLAIN QUERY PLAN ${UNUSED_HANDOFF_PROMPT_ROWIDS}`, [
+      HANDOFF_PROMPT_BATCH_ROWS,
+    ]);
+    const details = plan.map((row) => row.detail);
+
+    expect(details.some((detail) => detail.startsWith('LIST SUBQUERY'))).toBe(true);
+    expect(details.some((detail) => detail.includes('CORRELATED'))).toBe(false);
+  });
+
+  it('drops unused handoff prompts in small batches', async () => {
+    const db = await makeMigratedTestDatabase();
+    await seed({ db });
+    await seedUnusedPrompts({ db, total: HANDOFF_PROMPT_BATCH_ROWS * 2 + 3 });
+    const batches: Array<number> = [];
+    const execute = db.execute.bind(db);
+    db.execute = async (sql, params) => {
+      const result = await execute(sql, params);
+      if (sql.startsWith('DELETE FROM handoff_prompts')) {
+        batches.push(result.rowsAffected);
+      }
+      return result;
+    };
+
+    const result = await runDatabaseHygiene({ db, now: NOW });
+
+    expect(result.handoffPromptsDeleted).toBe(HANDOFF_PROMPT_BATCH_ROWS * 2 + 3);
+    expect(batches).toEqual([HANDOFF_PROMPT_BATCH_ROWS, HANDOFF_PROMPT_BATCH_ROWS, 3]);
     expect(await count({ db, table: 'handoff_prompts' })).toBe(0);
   });
 });

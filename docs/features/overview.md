@@ -125,7 +125,7 @@ Every tile has the same **⋯** menu as the branch on the **Projects** card: ope
 
 #### Not on a branch and long lists
 
-The **Not on a branch** tile holds work that has no branch. It names itself by its next step, such as the open question, and opens Runs. It shows only while that work runs or needs you.
+The **Not on a branch** tile holds work that has no branch. It names itself by its next step, such as the open question. A click on it opens the session Overview, never the Lead's page. It shows only while that work runs or needs you.
 
 With many tiles, merged and closed branches fold after the first few and **Show 4 more** opens the rest of that block. The head of the first block with a merged branch holds one button that removes every merged worktree. A failed removal keeps its reason and offers a retry for what is left.
 

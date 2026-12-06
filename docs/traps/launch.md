@@ -35,7 +35,7 @@ Only the migration runner and its version probe use `migrationDatabase`, which n
 
 ### A board fact read after the first paint moves cards
 
-`stageInfoOf` reads only memory, so a fact loaded on session open is empty at launch and the session jumps lanes when opened. `loadWorkspaceFacts` reads every session's open questions, Not now and Auto trees inside `loadWorkspaceSnapshot`, in the same `set` as `boardReady`. A new `stageInfoOf` input is read there too, in one query for all sessions (like `listOpenQuestionsForSessions`), and counted in `loadWorkspaceFacts.sqlite.test.ts`. Resolve threads, Slack drafts and artifacts still load on open.
+`stageInfoOf` reads only memory, so a fact loaded on session open is empty at launch and the session jumps lanes when opened. `loadWorkspaceFacts` reads every session's open questions, Not now and Auto trees inside `loadBoardSnapshot` (`setCurrentWorkspace.ts`), in the same `set` as `boardReady`. A new `stageInfoOf` input is read there too, in one query for all sessions (like `listOpenQuestionsForSessions`), and counted in `loadWorkspaceFacts.sqlite.test.ts`. Resolve threads, Slack drafts and artifacts still load on open.
 
 Only `listAutoTreesToRecover` sessions get an Auto view at load, because `autoWaitRootsOf` never waits on a resting tree. A board input that needs a resting tree's view is read there too.
 

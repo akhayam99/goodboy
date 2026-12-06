@@ -1,9 +1,7 @@
 import type {
   Agent,
   IsoDateTime,
-  MountId,
   Project,
-  ProjectId,
   Session,
   SessionExternalTask,
   SessionId,
@@ -60,17 +58,17 @@ import { clearedWorkspaceState } from './clearedWorkspaceState';
 import { failWorkspaceSwitch } from './failWorkspaceSwitch';
 import { refuseWorkspaceSwitch } from './refuseWorkspaceSwitch';
 import { loadWorkspaceFacts, type WorkspaceFacts } from './loadWorkspaceFacts';
-import { workspaceFactsPatchOf } from './workspaceFactsPatchOf';
 import { switchEpoch } from './switchEpoch';
 import type { LaunchReads } from './launchReads';
-import { loadLaunchAgents } from './loadLaunchAgents';
+import { loadLaunchAgents, type LaunchAgents } from './loadLaunchAgents';
+import { firstWorkspacePaint } from '../boot/firstWorkspacePaint';
 import * as mountHistory from '../project-mounts/workRecord/loadWorkspaceMountHistory';
+import type { MountRecords, SessionMountHydration } from './sessionMountHydration';
+import { writeHydration } from './writeHydration';
+import { sessionAfterHydration } from './sessionAfterHydration';
+import { workspaceDetailPatchOf, type WorkspaceDetail } from './workspaceDetailPatchOf';
+import { workspaceFactsPatchOf } from './workspaceFactsPatchOf';
 import type { GetFn, SetFn } from './types';
-
-type RepairedDestination = {
-  readonly mountId: MountId;
-  readonly projectId: ProjectId;
-};
 
 type SnapshotParams = {
   readonly get: GetFn;
@@ -79,39 +77,27 @@ type SnapshotParams = {
   readonly launch: LaunchReads | undefined;
 };
 
-type MountRecords = {
-  sessionWorktrees: Record<string, ReadonlyArray<string>>;
-  sessionWorktreeRecords: Record<string, ReadonlyArray<SessionWorktree>>;
-  sessionProjectMounts: Record<string, ReturnType<typeof buildSessionProjectMounts>>;
-  sessionActiveProject: Record<string, ProjectId>;
-  sessionActiveMount: Record<string, MountId | null>;
-  sessionBranches: Record<string, string>;
-};
-
-type WorkspaceSnapshot = MountRecords & {
+type BoardSnapshot = {
   readonly touchedAt: IsoDateTime;
   readonly loadStartedAt: number;
-  readonly projects: ReadonlyArray<Project>;
+  readonly liveRunIds: ReadonlySet<string>;
   readonly sessions: ReadonlyArray<Session>;
-  readonly worktreesBySession: ReadonlyMap<SessionId, ReadonlyArray<SessionWorktree>>;
-  readonly sessionPhaseRuns: Record<string, ReadonlyArray<Agent>>;
-  readonly lightAgentSessions: Readonly<Record<SessionId, true>>;
-  readonly waitingTurns: Record<string, TurnState>;
+  readonly launchAgents: LaunchAgents;
   readonly kindOverridesFromDb: Record<string, AgentKind>;
-  readonly sessionExternalTasks: Record<string, SessionExternalTask[]>;
-  readonly history: mountHistory.WorkspaceMountHistory;
   readonly facts: WorkspaceFacts | null;
   readonly factsError: string | null;
 };
 
-type SessionMountHydration = {
-  readonly rows: ReadonlyArray<SessionWorktree>;
-  readonly mounts: ReturnType<typeof buildSessionProjectMounts>;
-  readonly activeMount: MountId | undefined;
-  readonly activeProject: ProjectId | undefined;
-  readonly branch: string | undefined;
-  readonly repair: RepairedDestination | undefined;
-  readonly isActiveProjectInvalid: boolean;
+type DetailParams = {
+  readonly get: GetFn;
+  readonly id: WorkspaceId;
+  readonly board: BoardSnapshot;
+  readonly isCurrent: () => boolean;
+  readonly launch: LaunchReads | undefined;
+};
+
+type KindOverridesParams = {
+  readonly launchAgents: LaunchAgents;
 };
 
 type HydrateParams = {
@@ -122,17 +108,6 @@ type HydrateParams = {
 
 type UnverifiedParams = {
   readonly candidates: ReadonlyArray<SessionWorktree>;
-};
-
-type WriteHydrationParams = {
-  readonly records: MountRecords;
-  readonly sessionId: SessionId;
-  readonly hydration: SessionMountHydration;
-};
-
-type AfterHydrationParams = {
-  readonly session: Session;
-  readonly hydration: SessionMountHydration;
 };
 
 type BackgroundVerifyParams = {
@@ -206,42 +181,6 @@ const hydrateSessionMounts = async ({
   };
 };
 
-const writeHydration = ({ records, sessionId, hydration }: WriteHydrationParams): void => {
-  records.sessionWorktreeRecords[sessionId] = hydration.rows;
-  records.sessionProjectMounts[sessionId] = hydration.mounts;
-  delete records.sessionWorktrees[sessionId];
-  delete records.sessionActiveMount[sessionId];
-  delete records.sessionActiveProject[sessionId];
-  delete records.sessionBranches[sessionId];
-  if (hydration.rows.length > 0) {
-    records.sessionWorktrees[sessionId] = hydration.rows.map((row) => row.worktreePath);
-  }
-  if (hydration.activeMount !== undefined) {
-    records.sessionActiveMount[sessionId] = hydration.activeMount;
-  }
-  if (hydration.activeProject !== undefined) {
-    records.sessionActiveProject[sessionId] = hydration.activeProject;
-  }
-  if (hydration.branch !== undefined) {
-    records.sessionBranches[sessionId] = hydration.branch;
-  }
-};
-
-const sessionAfterHydration = ({ session, hydration }: AfterHydrationParams): Session => {
-  if (hydration.repair !== undefined) {
-    return {
-      ...session,
-      activeMountId: hydration.repair.mountId,
-      activeProjectId: hydration.repair.projectId,
-    };
-  }
-  if (!hydration.isActiveProjectInvalid) {
-    return session;
-  }
-  const { activeProjectId: _drop, ...validSession } = session;
-  return validSession;
-};
-
 const verifyWorkspaceInBackground = async ({
   set,
   get,
@@ -306,26 +245,26 @@ const verifyWorkspaceInBackground = async ({
   });
 };
 
-const loadWorkspaceSnapshot = async ({
+const kindOverridesOf = ({ launchAgents }: KindOverridesParams) => {
+  const overrides: Record<string, AgentKind> = {};
+  for (const runs of launchAgents.agentsBySession.values()) {
+    for (const run of runs) {
+      if (run.kind) {
+        overrides[run.id] = storedAgentKind({ kind: run.kind });
+      }
+    }
+  }
+  return overrides;
+};
+
+const loadBoardSnapshot = async ({
   get,
   id,
   isCurrent,
   launch,
-}: SnapshotParams): Promise<WorkspaceSnapshot | null> => {
+}: SnapshotParams): Promise<BoardSnapshot | null> => {
   const touchedAt = new Date().toISOString() as IsoDateTime;
   touchWorkspaceLastAccessed({ db: tauriDatabase, id }).catch(() => undefined);
-
-  const projects =
-    launch === undefined
-      ? await listProjectsForWorkspace({ db: tauriDatabase, workspaceId: id })
-      : launch.projects.filter((project) => project.workspaceId === id);
-  await get()
-    .loadIntegrations(id)
-    .catch(() => undefined);
-  if (!isCurrent()) {
-    return null;
-  }
-
   const loadStartedAt = performance.now();
   const loadedSessions = await listSessionsForWorkspace(tauriDatabase, id);
   const liveRunIds = launch === undefined ? await listLiveRunIds() : launch.liveRunIds;
@@ -336,64 +275,12 @@ const loadWorkspaceSnapshot = async ({
     now: recoveryNow,
   });
   const sessionIds = sessions.map((s) => s.id);
-  const [worktreesBySession, launchAgents, externalTasks, history] = await Promise.all([
-    listWorktreesForSessions(tauriDatabase, sessionIds),
-    loadLaunchAgents({ sessionIds }),
-    listExternalTasksForWorkspace({ db: tauriDatabase, workspaceId: id }),
-    mountHistory.loadWorkspaceMountHistory({ projects, sessionIds }),
-  ]);
-  if (!isCurrent()) {
-    return null;
-  }
-  const records: MountRecords = {
-    sessionWorktrees: {},
-    sessionWorktreeRecords: {},
-    sessionProjectMounts: {},
-    sessionActiveProject: {},
-    sessionActiveMount: {},
-    sessionBranches: {},
-  };
-  const sessionPhaseRuns: Record<string, ReadonlyArray<Agent>> = {};
-  const waitingTurns: Record<string, TurnState> = {};
-  const kindOverridesFromDb: Record<string, AgentKind> = {};
-  const hydratedSessions: Array<Session> = [];
-  for (const s of sessions) {
-    const hydration = await hydrateSessionMounts({
-      session: s,
-      rows: unverifiedRows({ candidates: worktreesBySession.get(s.id) ?? [] }),
-      projects,
-    });
-    writeHydration({ records, sessionId: s.id, hydration });
-    hydratedSessions.push(sessionAfterHydration({ session: s, hydration }));
-    const reconciled = await Promise.all(
-      (launchAgents.agentsBySession.get(s.id) ?? []).map((agent) =>
-        reconcileLoadedAgent({ agent, liveRunIds }),
-      ),
-    );
-    const runs = reconciled.map(({ agent }) => agent);
-    for (const { agent, waiting } of reconciled) {
-      if (waiting !== null) {
-        waitingTurns[agent.id] = waiting;
-      }
-    }
-    sessionPhaseRuns[s.id] = runs;
-    for (const run of runs) {
-      if (run.kind) {
-        kindOverridesFromDb[run.id] = storedAgentKind({ kind: run.kind });
-      }
-    }
-  }
-  const sessionExternalTasks: Record<string, SessionExternalTask[]> = {};
-  for (const task of externalTasks) {
-    sessionExternalTasks[task.sessionId] = [...(sessionExternalTasks[task.sessionId] ?? []), task];
-  }
-  for (const s of sessions) {
-    sessionExternalTasks[s.id] = sessionExternalTasks[s.id] ?? [];
-  }
+  const launchAgents = await loadLaunchAgents({ sessionIds });
+  const kindOverridesFromDb = kindOverridesOf({ launchAgents });
   const factsRead = await loadWorkspaceFacts({
     db: tauriDatabase,
     sessionIds,
-    sessionPhaseRuns,
+    sessionPhaseRuns: Object.fromEntries(launchAgents.agentsBySession),
     kindOverride: { ...get().agentKindOverride, ...kindOverridesFromDb },
   })
     .then((facts) => ({ facts, factsError: facts.error }))
@@ -404,17 +291,80 @@ const loadWorkspaceSnapshot = async ({
   return {
     touchedAt,
     loadStartedAt,
-    projects,
-    sessions: hydratedSessions,
-    worktreesBySession,
-    ...records,
-    sessionPhaseRuns,
-    lightAgentSessions: launchAgents.lightAgentSessions,
-    waitingTurns,
+    liveRunIds,
+    sessions,
+    launchAgents,
     kindOverridesFromDb,
+    ...factsRead,
+  };
+};
+
+const loadWorkspaceDetail = async ({
+  get,
+  id,
+  board,
+  isCurrent,
+  launch,
+}: DetailParams): Promise<WorkspaceDetail | null> => {
+  const { sessions, launchAgents, liveRunIds } = board;
+  const sessionIds = sessions.map((s) => s.id);
+  const projects =
+    launch === undefined
+      ? await listProjectsForWorkspace({ db: tauriDatabase, workspaceId: id })
+      : launch.projects.filter((project) => project.workspaceId === id);
+  const [worktreesBySession, externalTasks, history] = await Promise.all([
+    listWorktreesForSessions(tauriDatabase, sessionIds),
+    listExternalTasksForWorkspace({ db: tauriDatabase, workspaceId: id }),
+    mountHistory.loadWorkspaceMountHistory({ projects, sessionIds }),
+    get()
+      .loadIntegrations(id)
+      .catch(() => undefined),
+  ]);
+  if (!isCurrent()) {
+    return null;
+  }
+  const hydrations = new Map<SessionId, SessionMountHydration>();
+  const sessionPhaseRuns: Record<string, ReadonlyArray<Agent>> = {};
+  const waitingTurns: Record<string, TurnState> = {};
+  for (const s of sessions) {
+    hydrations.set(
+      s.id,
+      await hydrateSessionMounts({
+        session: s,
+        rows: unverifiedRows({ candidates: worktreesBySession.get(s.id) ?? [] }),
+        projects,
+      }),
+    );
+    const reconciled = await Promise.all(
+      (launchAgents.agentsBySession.get(s.id) ?? []).map((agent) =>
+        reconcileLoadedAgent({ agent, liveRunIds }),
+      ),
+    );
+    for (const { agent, waiting } of reconciled) {
+      if (waiting !== null) {
+        waitingTurns[agent.id] = waiting;
+      }
+    }
+    sessionPhaseRuns[s.id] = reconciled.map(({ agent }) => agent);
+  }
+  const sessionExternalTasks: Record<string, SessionExternalTask[]> = {};
+  for (const s of sessions) {
+    sessionExternalTasks[s.id] = [];
+  }
+  for (const task of externalTasks) {
+    sessionExternalTasks[task.sessionId] = [...(sessionExternalTasks[task.sessionId] ?? []), task];
+  }
+  if (!isCurrent()) {
+    return null;
+  }
+  return {
+    projects,
+    hydrations,
+    worktreesBySession,
+    sessionPhaseRuns,
+    waitingTurns,
     sessionExternalTasks,
     history,
-    ...factsRead,
   };
 };
 
@@ -424,7 +374,11 @@ export const setCurrentWorkspace = (set: SetFn, get: GetFn) => {
     const claimed = latest.claim({ key: SWITCH_KEY });
     switchEpoch.value += 1;
     const isOpeningAnother = id != null && id !== get().currentWorkspaceId;
-    beginWorkspaceSwitch({ set, id: isOpeningAnother ? id : null });
+    const isSwitchShown =
+      get().switchingToWorkspaceId !== null || get().workspaceSwitchError !== null;
+    if (isOpeningAnother || isSwitchShown) {
+      beginWorkspaceSwitch({ set, id: isOpeningAnother ? id : null });
+    }
     const { stillRunning } = await stopWork({
       getState: get,
       scope: { kind: 'all' },
@@ -439,39 +393,31 @@ export const setCurrentWorkspace = (set: SetFn, get: GetFn) => {
     }
 
     if (id != null) {
-      let snapshot: WorkspaceSnapshot | null = null;
+      clearPendingTurnEvents();
+      if (isOpeningAnother) {
+        set({
+          ...clearedWorkspaceState(),
+          currentWorkspaceId: id,
+          openHomeWorkspaceId: id,
+          switchingToWorkspaceId: id,
+          workspaceSwitchError: null,
+        });
+      }
+      let board: BoardSnapshot | null = null;
       try {
-        snapshot = await loadWorkspaceSnapshot({ get, id, isCurrent: claimed.isCurrent, launch });
+        board = await loadBoardSnapshot({ get, id, isCurrent: claimed.isCurrent, launch });
       } catch (error) {
         if (claimed.isCurrent()) {
           failWorkspaceSwitch({ set, id, message: formatError(error) });
+          firstWorkspacePaint.open();
         }
         return;
       }
-      if (snapshot === null || !claimed.isCurrent()) {
+      if (board === null || !claimed.isCurrent()) {
         return;
       }
-      const {
-        touchedAt,
-        loadStartedAt,
-        projects,
-        sessions: sessionsWithValidActiveMounts,
-        sessionWorktrees,
-        sessionWorktreeRecords,
-        sessionProjectMounts,
-        sessionActiveProject,
-        sessionActiveMount,
-        sessionBranches,
-        sessionPhaseRuns,
-        lightAgentSessions,
-        waitingTurns,
-        kindOverridesFromDb,
-        sessionExternalTasks,
-        worktreesBySession,
-        history,
-        facts,
-        factsError,
-      } = snapshot;
+      const { touchedAt, loadStartedAt, sessions, launchAgents, kindOverridesFromDb, facts } =
+        board;
       clearPendingTurnEvents();
       set((state) => ({
         ...clearedWorkspaceState(),
@@ -482,25 +428,45 @@ export const setCurrentWorkspace = (set: SetFn, get: GetFn) => {
         workspaces: state.workspaces.map((w) =>
           w.id === id ? { ...w, lastAccessedAt: touchedAt } : w,
         ),
-        projects: [...state.projects.filter((project) => project.workspaceId !== id), ...projects],
-        sessions: sessionsWithValidActiveMounts,
-        sessionWorktrees,
-        sessionWorktreeRecords,
-        sessionProjectMounts,
-        sessionActiveProject,
-        sessionActiveMount,
-        sessionBranches,
-        sessionPhaseRuns,
-        lightAgentSessions,
-        agentTurnState: waitingTurns,
+        sessions,
+        sessionPhaseRuns: Object.fromEntries(
+          sessions.map((s) => [s.id, launchAgents.agentsBySession.get(s.id) ?? []]),
+        ),
+        lightAgentSessions: launchAgents.lightAgentSessions,
         agentKindOverride: { ...state.agentKindOverride, ...kindOverridesFromDb },
-        sessionExternalTasks,
-        ...mountHistory.mountHistoryPatchOf({ state, mounts: sessionProjectMounts, history }),
         ...(facts === null ? {} : workspaceFactsPatchOf({ state, facts, now: Date.now() })),
-        workspaceFactsError: factsError,
+        workspaceFactsError: board.factsError,
         boardReady: true,
       }));
-      for (const runs of Object.values(sessionPhaseRuns)) {
+      console.log(
+        `[perf] workspace:firstPaint ${(performance.now() - loadStartedAt).toFixed(0)}ms`,
+      );
+      let detail: WorkspaceDetail | null = null;
+      try {
+        detail = await loadWorkspaceDetail({
+          get,
+          id,
+          board,
+          isCurrent: claimed.isCurrent,
+          launch,
+        });
+      } catch (error) {
+        if (claimed.isCurrent()) {
+          failWorkspaceSwitch({ set, id, message: formatError(error) });
+          firstWorkspacePaint.open();
+        }
+        return;
+      }
+      if (detail === null || !claimed.isCurrent()) {
+        return;
+      }
+      const { projects, hydrations, worktreesBySession } = detail;
+      const hydratedSessions = sessions.map((session) => {
+        const hydration = hydrations.get(session.id);
+        return hydration === undefined ? session : sessionAfterHydration({ session, hydration });
+      });
+      set((state) => workspaceDetailPatchOf({ state, id, detail }));
+      for (const runs of Object.values(detail.sessionPhaseRuns)) {
         for (const agent of runs) {
           const turn = reattachableTurn({ agent });
           if (turn !== null) {
@@ -510,16 +476,14 @@ export const setCurrentWorkspace = (set: SetFn, get: GetFn) => {
           }
         }
       }
-      console.log(
-        `[perf] workspace:firstPaint ${(performance.now() - loadStartedAt).toFixed(0)}ms`,
-      );
+      firstWorkspacePaint.open();
       workspaceVerification.track({
         promise: verifyWorkspaceInBackground({
           set,
           get,
           isCurrent: claimed.isCurrent,
           projects,
-          sessions: sessionsWithValidActiveMounts,
+          sessions: hydratedSessions,
           worktreesBySession,
         }),
       });

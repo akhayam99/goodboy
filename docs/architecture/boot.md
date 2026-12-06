@@ -40,20 +40,37 @@ launch error screen.
 
 ## Shell before data
 
+Every open shows the workspace before its data, the launch open and a pick in
+the launcher or the switcher alike.
+
 `openLaunchWorkspace` (`store/slices/boot/openLaunchWorkspace.ts`) opens the
 launch workspace, whether the reload intent, the saved layout, the window hash
-or the last workspace picked it.
+or the last workspace picked it. It commits the shell first (`showLaunchShell`:
+that workspace id, `boardReady` false, `isShellReady` true), so `App` mounts
+with skeletons.
 
-1. It commits the shell first (`showLaunchShell`: that workspace id,
-   `boardReady` false, `isShellReady` true), so `App` mounts with skeletons.
-2. `setCurrentWorkspace` loads the snapshot and commits rows, cards and counts
-   with `boardReady` in one set. The id is passed down, never read back after
-   an await.
+`setCurrentWorkspace` (`store/slices/workspaces/setCurrentWorkspace.ts`) then
+loads in priority order. The id is passed down, never read back after an await.
 
-- **A switch during the load** claims the latest (`switchEpoch`): the launch
-  load drops and the last session is not restored. The shell stays on its
-  skeletons while the switch runs; if it fails, its error stays in
+1. A pick of another workspace commits that id with the cleared state and
+   `boardReady` false before any read, so the workspace screen shows at once
+   with the Board skeletons. Projects come from the store (or `LaunchReads`),
+   not from a new read.
+2. The board read: sessions, the live run reconcile, the agents and the facts
+   that place a card in its lane (`loadBoardSnapshot`). One set commits rows
+   and cards with `boardReady`.
+3. The detail read after that set: integrations, worktrees, linked issues,
+   mount history, the per-session mount repair and agent reconcile
+   (`loadWorkspaceDetail`). `workspaceDetailPatchOf` patches the state,
+   so a change made after the board set is kept.
+
+- **A switch during the load** claims the latest (`switchEpoch`): a late board
+  or detail read of the older workspace is dropped. On launch the last session
+  is not restored; if the switch fails, its error stays in
   `workspaceSwitchError` and the launch shell is put back.
+- **A read that fails after a pick** keeps the workspace screen on its
+  skeletons and sets `workspaceSwitchError`; the rail shows the error with
+  Retry, which opens the same workspace again.
 - **A launch load that fails or does not commit** puts the shell back (id
   null, `isShellReady` false), and `openWorkspaceOrFail` throws to the launch
   error screen.
@@ -81,18 +98,30 @@ workflow advance and an orchestration step load them first
 (`ensureFullAgents`). The stage, the "needs you" reasons and the unread label
 read only light fields, so they do not change on open.
 
-## After ready, on idle
+## After the first workspace paint, one at a time
 
-`runEachOnIdle` starts one task per idle slot (`waitForIdle`): ended work,
-orphan worktrees, provider limits and their probe, the audit retry drain, stale
-browser tabs, then `runDbHygiene` (retention pruning and orphan attachments).
-None holds the one database connection before the first paint. A hygiene
-failure is a warning notification, never the launch error screen. The first
-pull request sweep (`sweepRequests({ isCurrentFirst: true })` from
-`useGithubPolling`) refreshes the open session at once and the others on idle.
+All database work in the background shares the one connection with the open,
+so none starts before a workspace has loaded. `firstWorkspacePaint`
+(`store/slices/boot/firstWorkspacePaint.ts`) closes when `hydrate` starts and
+opens when `setCurrentWorkspace` has committed a workspace (or failed to). A
+launch that stays on the launcher runs none of it until a workspace opens.
+
+`runEachOnIdle` then runs one task per idle slot (`waitForIdle`) and awaits
+each before the next: ended work, orphan worktrees, provider limits and their
+probe, the audit retry drain, stale browser tabs, `runDbHygiene` (retention
+pruning and orphan attachments), then the search backfill. Hygiene deletes in
+batches so it never holds the connection for long: unused handoff prompts go
+`HANDOFF_PROMPT_BATCH_ROWS` at a time, picked with one list read of
+`agent_handoffs` instead of one scan per prompt. A hygiene failure is a warning
+notification, never the launch error screen. The first pull request sweep
+(`sweepRequests({ isCurrentFirst: true })` from `useGithubPolling`) refreshes
+the open session at once and the others on idle.
 
 ## Tests
 
 - `bootBudgets.test.ts` holds the store commits before idle work starts.
+- `openWorkspaceFirstPaint.test.ts` holds the paint before the data, the
+  dropped late read, the failure with Retry, and a held tidy that does not
+  stop the open.
 - `store.sqlite-light-agents.test.ts` holds the light fields equal before and
   after a session opens.

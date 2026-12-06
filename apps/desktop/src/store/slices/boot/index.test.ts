@@ -23,6 +23,7 @@ import { isChatImagesOn } from '../chats/isChatImagesOn';
 import { SETTING_CHANGELOG_SEEN } from '../changelog/state';
 import { SETTING_UNAVAILABLE_MODELS } from '../providers/unavailableModelsSetting';
 import { NewerDatabaseError } from '../../../shared/lib/newerDatabase';
+import { brandId } from '@goodboy/types';
 import type {
   Agent,
   AgentId,
@@ -639,7 +640,7 @@ describe('store contract', () => {
           updatedAt: '2026-01-01T00:00:00.000Z' as IsoDateTime,
         },
       ]);
-      storySpies.listProjectsForWorkspace.mockResolvedValueOnce([
+      storySpies.listProjectsForWorkspace.mockResolvedValue([
         {
           id: 'project-1' as ProjectId,
           workspaceId: 'ws-1' as WorkspaceId,
@@ -678,6 +679,7 @@ describe('store contract', () => {
       ]);
 
       await store.getState().hydrate();
+      await store.getState().setCurrentWorkspace({ id: brandId<WorkspaceId>({ value: 'ws-1' }) });
 
       await vi.waitFor(() => {
         expect(store.getState().orphanWorktrees['ws-1']).toHaveLength(1);
