@@ -1,17 +1,20 @@
 import type { OpenDrawer } from '../../../store/slices/drawer/state';
-import { pullRequestNumberLabel } from '../../../features/branch/pullRequestNumberLabel';
 import {
   sessionPullRequestHostOf,
   sessionPullRequestOf,
   type RequestState,
 } from '../../../store/slices/review-source/sessionPullRequestOf';
+import { pullRequestTabOf, type PullRequestTab } from './pullRequestTabOf';
 
 type Params = {
   readonly state: RequestState;
   readonly panels: ReadonlyArray<OpenDrawer>;
 };
 
-export const pullRequestLabelsOf = ({ state, panels }: Params): Readonly<Record<string, string>> =>
+export const pullRequestTabsOf = ({
+  state,
+  panels,
+}: Params): Readonly<Record<string, PullRequestTab>> =>
   Object.fromEntries(
     panels.flatMap((panel) => {
       if (panel.kind !== 'pull-request') {
@@ -19,14 +22,13 @@ export const pullRequestLabelsOf = ({ state, panels }: Params): Readonly<Record<
       }
       const { sessionId } = panel;
       const { mountId } = panel.payload;
-      const pr = sessionPullRequestOf({ state, sessionId, mountId });
-      const host = sessionPullRequestHostOf({ state, sessionId, mountId });
       return [
         [
           mountId,
-          pr === null
-            ? 'Pull request'
-            : `${pullRequestNumberLabel({ host, number: pr.number })} ${pr.title}`,
+          pullRequestTabOf({
+            host: sessionPullRequestHostOf({ state, sessionId, mountId }),
+            pr: sessionPullRequestOf({ state, sessionId, mountId }),
+          }),
         ],
       ];
     }),
