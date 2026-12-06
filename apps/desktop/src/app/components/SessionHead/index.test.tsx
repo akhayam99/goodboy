@@ -383,7 +383,9 @@ describe('the session head', () => {
     render(<SessionCrumbs session={FLOW_SESSION} />);
 
     const current = document.querySelector('[data-crumb-current]');
-    expect(current?.querySelector('[data-crumb-loading]')).not.toBeNull();
-    expect(current?.textContent).toBe('Loading');
+    expect(current?.querySelector('[data-crumb-loading]')?.getAttribute('aria-label')).toBe(
+      'Loading',
+    );
+    expect(current?.textContent).toBe('');
   });
 });

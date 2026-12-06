@@ -49,7 +49,8 @@ type LabelParams = {
   readonly label: string | null;
 };
 
-const labelOf = ({ label }: LabelParams): ReactNode => (label === null ? <CrumbLoading /> : label);
+const crumbLabelOf = ({ label }: LabelParams): ReactNode =>
+  label === null ? <CrumbLoading /> : label;
 
 export const SessionCrumbs = ({ session, root, current }: Props) => {
   const sessionId = session.id;
@@ -80,7 +81,7 @@ export const SessionCrumbs = ({ session, root, current }: Props) => {
     }
     return (
       <>
-        {slots?.isTitleClaimed === true ? null : labelOf({ label })}
+        {slots?.isTitleClaimed === true ? null : crumbLabelOf({ label })}
         <span
           ref={slots?.setTitle}
           data-crumb-title-slot=""
@@ -135,7 +136,7 @@ export const SessionCrumbs = ({ session, root, current }: Props) => {
                   onClick={() => open({ index })}
                 >
                   {index === 0 ? <ArrowLeft size={ICON_SIZE.row} aria-hidden /> : null}
-                  <span className="min-w-0 truncate">{labelOf({ label })}</span>
+                  <span className="min-w-0 truncate">{crumbLabelOf({ label })}</span>
                 </Button>
               )}
             </li>
