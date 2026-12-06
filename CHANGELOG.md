@@ -23,7 +23,7 @@ This version updates your data in one direction. To go back to 0.51, restore the
 #### Choose from which level the Lead opens a pull request
 <!-- gb area=settings pr=2710 -->
 
-Settings has a row for when the Lead opens a pull request by itself: from level 1 to 5, or never. Under that level it asks first, and at levels 1 and 2 it now asks by default. The initiative picker says for each level whether the Lead opens one.
+Settings has a row for when the Lead opens a pull request by itself: from level 1 to 5, or never. Under that level it asks first, and at levels 1 and 2 it now asks by default. The initiative picker says for each level whether the Lead opens one. If you had set the Lead to ask before every pull request, the row starts on never.
 
 ### Improved
 
