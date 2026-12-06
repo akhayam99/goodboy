@@ -19,6 +19,8 @@ import type { AgentKindRouting } from '../agent-kind';
 import type { RunRouteResult } from './runRouteOf';
 import { runRoutesKey, writeRunRoute } from './runRoutesSetting';
 import { soleTurnMountIdOf } from './soleTurnMountIdOf';
+import { sessionOwnLevelOf } from '../../../store/runtime/auto/level/sessionOwnLevelOf';
+import { restoreStartLevel } from './restoreStartLevel';
 
 const COMMENT_RUN = 'comment_run' satisfies AgentSourceKind;
 
@@ -76,6 +78,8 @@ export const startRoutedRun = async ({
     await state.addGoalAttachments({ type: 'session', id: sessionId }, attachments);
   }
   const startLevel = role !== null ? null : level;
+  const levelBefore =
+    startLevel === null ? null : await sessionOwnLevelOf({ db: tauriDatabase, sessionId });
   if (startLevel !== null) {
     await state.changeAutoLevel({
       workspaceId: session.workspaceId,
@@ -92,22 +96,34 @@ export const startRoutedRun = async ({
       : presetSnapshotOf({ preset }).steps.flatMap(({ role: stepRole, routingLock }) =>
           stepRole === null || routingLock === null ? [] : [{ role: stepRole, routingLock }],
         );
-  const agentId = await state.spawnAgent(sessionId, {
-    kindOverride: role ?? 'auto',
-    ...(leadMountId !== null && { mountId: leadMountId }),
-    initialPrompt: preset === null || role !== null ? work : workflowNotesOf({ work, preset }),
-    runRoute: route,
-    focus: 'agent',
-    ...(guidance !== null && { guidance }),
-    ...(role === null && limit !== null && { limitUsd: limit.usd }),
-    ...(stepLocks.length > 0 && { stepLocks }),
-    ...(isFromComments && { sourceKind: COMMENT_RUN, sourceThreadIds: threadIds }),
-    ...(routing !== null && {
-      provider: routing.provider,
-      model: routing.model,
-      effort: routing.effort,
-    }),
-  });
+  const agentId = await state
+    .spawnAgent(sessionId, {
+      kindOverride: role ?? 'auto',
+      ...(leadMountId !== null && { mountId: leadMountId }),
+      initialPrompt: preset === null || role !== null ? work : workflowNotesOf({ work, preset }),
+      runRoute: route,
+      focus: 'agent',
+      ...(guidance !== null && { guidance }),
+      ...(role === null && limit !== null && { limitUsd: limit.usd }),
+      ...(stepLocks.length > 0 && { stepLocks }),
+      ...(isFromComments && { sourceKind: COMMENT_RUN, sourceThreadIds: threadIds }),
+      ...(routing !== null && {
+        provider: routing.provider,
+        model: routing.model,
+        effort: routing.effort,
+      }),
+    })
+    .catch(async (error: unknown) => {
+      if (startLevel !== null) {
+        await restoreStartLevel({
+          state,
+          workspaceId: session.workspaceId,
+          sessionId,
+          level: levelBefore,
+        });
+      }
+      throw error;
+    });
   await writeRunRoute({ db: tauriDatabase, sessionId, agentId, route });
   await useAppStore.getState().loadSetting(runRoutesKey({ sessionId }));
   window.dispatchEvent(openAgentRevealEvent());

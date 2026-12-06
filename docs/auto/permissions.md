@@ -102,7 +102,9 @@ pull request by itself (`pullRequestLineOf`, `shared/hooks/usePullRequestFromSet
   (`session.permissions`) opens it. A plain agent keeps its tool mode picker on
   the same key.
 - Start shows the chip in its settings (`startSettingItemsOf`); a picked level
-  is written by `startRoutedRun` before the Lead starts.
+  is written by `startRoutedRun` before the Lead starts. When the Lead fails to
+  start, `restoreStartLevel` puts back the session's own level, or none, so
+  the workspace default applies again (`startRoutedRun.level.sqlite.test.ts`).
 - The workspace default is the **New runs** row of Workflows › **Every run**,
   shared with workflows (`changeStopsLevel`, [workflows.md](../workflows.md)).
 - `useAutoLevel` (`shared/hooks/`) reads `auto.level` and writes through
