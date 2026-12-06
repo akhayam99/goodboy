@@ -18,6 +18,7 @@ import { type ArtifactScanState } from '@goodboy/core/artifacts';
 import { permissionSubjectOf } from '../../permissions/permissionSubjectOf';
 import { decodeAuthRequiredMessage, decodeCliTooOldMessage, type CliTooOldPayload } from '../turn';
 import { failedToolUseIdOf } from './failedToolUseIdOf';
+import { eventStampOf } from './eventStampOf';
 import { isRepeatedStepTransition, repeatsEarlierFallbackNotice } from './repeatedNotices';
 import { splitArtifactText } from './split-artifact-blocks';
 import { handoffItemOf } from './handoffItemOf';
@@ -216,6 +217,7 @@ type ReduceSnapshot = {
   readonly textScan: ArtifactScanState | null;
   readonly textRunId: ProviderRunId | null;
   readonly hasUserText: boolean;
+  readonly stampCounts: ReadonlyMap<string, number>;
 };
 
 const snapshots = new WeakMap<TurnEvent, ReduceSnapshot>();
@@ -304,6 +306,8 @@ export const reduceTranscript = (
   let textScan: ArtifactScanState | null = resumed !== null ? resumed.textScan : null;
   let textRunId: ProviderRunId | null = resumed !== null ? resumed.textRunId : null;
   let hasUserText = resumed !== null ? resumed.hasUserText : false;
+  const stampCounts =
+    resumed !== null ? new Map<string, number>(resumed.stampCounts) : new Map<string, number>();
 
   const flushText = () => {
     if (textBuffer.length > 0 && textKey !== null) {
@@ -320,6 +324,7 @@ export const reduceTranscript = (
 
   for (let i = resumed !== null ? resumed.length : 0; i < events.length; i += 1) {
     const event = events[i]!;
+    const stampOf = () => eventStampOf({ event, counts: stampCounts });
     if (import.meta.env.DEV) {
       reduceTranscriptTrace.processed += 1;
     }
@@ -328,7 +333,7 @@ export const reduceTranscript = (
         flushText();
       }
       if (textKey === null) {
-        textKey = `text-${i}`;
+        textKey = `text-${stampOf()}`;
         textRunId = event.runId;
       }
       textBuffer += event.delta;
@@ -339,13 +344,13 @@ export const reduceTranscript = (
     switch (event.kind) {
       case 'operator_text':
         hasUserText = true;
-        items.push(operatorTextItemOf({ event, index: i }));
+        items.push(operatorTextItemOf({ event, stamp: stampOf() }));
         break;
       case 'user_text':
         if (event.deliveredBy === 'auto') {
           items.push({
             kind: 'auto_delivery',
-            key: `auto-delivery-${i}`,
+            key: `auto-delivery-${stampOf()}`,
             runId: event.runId,
             text: event.text,
             ...(event.outboxIds !== undefined && { outboxIds: event.outboxIds }),
@@ -354,15 +359,17 @@ export const reduceTranscript = (
           break;
         }
         if (isOpenQuestionAnswerText(event.text)) {
-          items.push({ kind: 'oq_answer', key: `oq-answer-${i}` });
+          items.push({ kind: 'oq_answer', key: `oq-answer-${stampOf()}` });
           break;
         }
         if (event.handoffId !== undefined || !hasUserText) {
           hasUserText = true;
-          items.push(handoffItemOf({ event, index: i, handoffId: event.handoffId ?? null }));
+          items.push(
+            handoffItemOf({ event, stamp: stampOf(), handoffId: event.handoffId ?? null }),
+          );
           break;
         }
-        items.push(userTextItemOf({ event, index: i }));
+        items.push(userTextItemOf({ event, stamp: stampOf() }));
         break;
       case 'tool_call_start': {
         const key = `tool-${event.toolUseId}`;
@@ -401,7 +408,7 @@ export const reduceTranscript = (
       case 'file_edit':
         items.push({
           kind: 'file_edit',
-          key: `edit-${i}`,
+          key: `edit-${stampOf()}`,
           path: event.path,
           editType: event.editType,
         });
@@ -418,7 +425,7 @@ export const reduceTranscript = (
         }
         items.push({
           kind: 'usage',
-          key: `usage-${i}`,
+          key: `usage-${stampOf()}`,
           usage: event.usage,
           runId: event.runId,
           at: event.at,
@@ -430,7 +437,7 @@ export const reduceTranscript = (
         if (authPayload !== null) {
           items.push({
             kind: 'auth_required',
-            key: `auth-${i}`,
+            key: `auth-${stampOf()}`,
             providerId: authPayload.providerId,
             identity: authPayload.identity,
           });
@@ -440,7 +447,7 @@ export const reduceTranscript = (
         if (cliPayload !== null) {
           items.push({
             kind: 'cli_too_old',
-            key: `cli-${i}`,
+            key: `cli-${stampOf()}`,
             ...(event.runId !== undefined && { runId: event.runId }),
             payload: cliPayload,
           });
@@ -449,7 +456,7 @@ export const reduceTranscript = (
         const failedToolUseId = failedToolUseIdOf({ items, runId: event.runId });
         items.push({
           kind: 'error',
-          key: `error-${i}`,
+          key: `error-${stampOf()}`,
           message: event.message,
           runId: event.runId,
           retryable: event.retryable,
@@ -464,7 +471,7 @@ export const reduceTranscript = (
         }
         items.push({
           kind: 'decision_note',
-          key: `decision-${i}`,
+          key: `decision-${stampOf()}`,
           message: event.message,
           runId: event.runId,
         });
@@ -475,7 +482,7 @@ export const reduceTranscript = (
       case 'processes_stopped':
         items.push({
           kind: 'processes_stopped',
-          key: `processes-stopped-${i}`,
+          key: `processes-stopped-${stampOf()}`,
           runId: event.runId,
           stopped: event.stopped,
         });
@@ -483,7 +490,7 @@ export const reduceTranscript = (
       case 'artifact_capture_failed':
         items.push({
           kind: 'artifact_capture_failed',
-          key: `artifact-capture-${i}`,
+          key: `artifact-capture-${stampOf()}`,
           code: event.code,
           message: event.message,
           runId: event.runId,
@@ -492,7 +499,7 @@ export const reduceTranscript = (
       case 'skill_invocation':
         items.push({
           kind: 'skill_invocation',
-          key: `skill-${i}`,
+          key: `skill-${stampOf()}`,
           skillName: event.skillName,
           args: event.args,
         });
@@ -500,7 +507,7 @@ export const reduceTranscript = (
       case 'step_transition': {
         const transition: Extract<TranscriptItem, { kind: 'step_transition' }> = {
           kind: 'step_transition',
-          key: `phase-${i}`,
+          key: `phase-${stampOf()}`,
           fromStep: event.fromStep,
           toStep: event.toStep,
           carryForwardContext: event.carryForwardContext,
@@ -518,7 +525,7 @@ export const reduceTranscript = (
       case 'orchestrator_decision':
         items.push({
           kind: 'orchestrator_decision',
-          key: `orchestrator-${i}`,
+          key: `orchestrator-${stampOf()}`,
           action: event.action,
           reason: event.reason,
           ...(event.stepName != null && { stepName: event.stepName }),
@@ -528,7 +535,7 @@ export const reduceTranscript = (
         });
         break;
       case 'done':
-        items.push({ kind: 'done', key: `done-${i}`, runId: event.runId });
+        items.push({ kind: 'done', key: `done-${stampOf()}`, runId: event.runId });
         break;
       case 'permission_request':
         permToolNames.set(event.toolUseId, event.toolName);
@@ -538,7 +545,7 @@ export const reduceTranscript = (
         );
         items.push({
           kind: 'permission_request',
-          key: `perm-req-${event.toolUseId}-${i}`,
+          key: `perm-req-${event.toolUseId}-${stampOf()}`,
           toolUseId: event.toolUseId,
           toolName: event.toolName,
           runId: event.runId,
@@ -549,7 +556,7 @@ export const reduceTranscript = (
       case 'permission_decision':
         items.push({
           kind: 'permission_decision',
-          key: `perm-dec-${event.toolUseId}-${i}`,
+          key: `perm-dec-${event.toolUseId}-${stampOf()}`,
           toolUseId: event.toolUseId,
           toolName: permToolNames.get(event.toolUseId) ?? event.toolUseId,
           subject: permSubjects.get(event.toolUseId) ?? null,
@@ -586,6 +593,7 @@ export const reduceTranscript = (
       textScan,
       textRunId,
       hasUserText,
+      stampCounts,
     });
   }
 

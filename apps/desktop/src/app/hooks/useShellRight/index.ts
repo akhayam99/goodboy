@@ -25,7 +25,8 @@ import { dockScopeHintsOf } from './dockScopeHintsOf';
 import { dockToolIconOf } from './dockToolIconOf';
 import { dockToolLabelOf } from './dockToolLabelOf';
 import { incomingCellsOf } from './incomingCellsOf';
-import { pullRequestLabelsOf } from './pullRequestLabelsOf';
+import { pullRequestTabOf } from './pullRequestTabOf';
+import { pullRequestTabsOf } from './pullRequestTabsOf';
 import { selectDrawerPlacement } from '../../../store/slices/drawer/selectDrawerPlacement';
 import { useAppStore } from '../../../store';
 import { isAskStreaming } from '../../../store/slices/ask/isAskStreaming';
@@ -94,9 +95,9 @@ export const useShellRight = ({}: Params): ShellRight => {
       }),
     ),
   );
-  const pullRequestLabels = useAppStore(
+  const pullRequestTabs = useAppStore(
     useShallow((state) =>
-      pullRequestLabelsOf({
+      pullRequestTabsOf({
         state,
         panels: (state.drawerGrid ?? EMPTY_DRAWER_GRID).columns.flat(),
       }),
@@ -127,10 +128,10 @@ export const useShellRight = ({}: Params): ShellRight => {
         savedWidth: drawerGrid.widths[panel.kind],
         rowMin: DRAWER_KINDS[panel.kind].rowMin,
         hasActivity: busy.includes(panel.kind),
-        label:
-          panel.kind === 'pull-request'
-            ? (pullRequestLabels[panel.payload.mountId] ?? 'Pull request')
-            : dockToolLabelOf({ key: panel.kind }),
+        ...(panel.kind === 'pull-request'
+          ? (pullRequestTabs[panel.payload.mountId] ??
+            pullRequestTabOf({ host: 'github', pr: null }))
+          : { label: dockToolLabelOf({ key: panel.kind }) }),
         ...(icon === undefined ? {} : { icon }),
         ...(hint === undefined ? {} : { hint }),
         ...(panel.kind === 'terminal'
@@ -191,13 +192,14 @@ export const useShellRight = ({}: Params): ShellRight => {
     hasDownPin,
     isAskBusy,
     scopeHints,
-    pullRequestLabels,
+    pullRequestTabs,
   ]);
   return {
     dockGrid,
     placement,
     rightRail: isRailInStudio ? null : createElement(ShellToolRail),
-    isDrawerMounted: isDrawerMounted || dockGrid.columns.length > 0,
+    isDrawerMounted:
+      isDrawerMounted || dockGrid.columns.length > 0 || (dockGrid.bottom?.cells.length ?? 0) > 0,
     isDrawerParked: false,
     isDockInStudio: isRailInStudio,
     isDetailMounted,

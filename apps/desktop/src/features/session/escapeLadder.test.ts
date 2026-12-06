@@ -166,15 +166,19 @@ describe('the Esc ladder', () => {
     expect(depthNow()).toBe(depth);
   });
 
-  it('comes back with history instead of a new entry when the parent is the page below', () => {
+  it('goes up to the page below as a new entry, so Back returns to the run', () => {
     useAppStore.getState().navigate({ to: sessionPlace({ sessionId: SESSION }) });
     useAppStore.getState().navigate({ to: RUN });
     const depth = depthNow();
+    const runKey = keyNow();
 
     escapeLadder({});
 
-    expect(depthNow()).toBe(depth);
-    expect(useAppStore.getState().navigation[WORKSPACE]?.index).toBe(depth - 2);
+    expect(depthNow()).toBe(depth + 1);
     expect(keyNow()).toBe(`s/${SESSION}`);
+
+    useAppStore.getState().back();
+    expect(depthNow()).toBe(depth + 1);
+    expect(keyNow()).toBe(runKey);
   });
 });

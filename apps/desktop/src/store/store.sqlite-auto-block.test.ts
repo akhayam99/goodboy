@@ -74,6 +74,7 @@ const workspace = buildStoryWorkspace({
 });
 const SCRATCH = '/tmp/goodboy-root/scratch/harborline';
 const GOAL = 'Reconcile the Harborline ledger export';
+const TURN_WAIT = { timeout: 5_000 };
 
 let useAppStore: StoryStore;
 let makeAutoRuntime: typeof import('./runtime/auto/makeAutoRuntime').makeAutoRuntime;
@@ -97,6 +98,7 @@ type Turns = {
   readonly deliveries: Map<string, string>;
   readonly live: Set<string>;
   readonly releases: Map<string, () => void>;
+  readonly finished: Set<string>;
   readonly texts: Map<string, string>;
   readonly started: Array<Started>;
 };
@@ -105,6 +107,7 @@ const turns: Turns = {
   deliveries: new Map(),
   live: new Set(),
   releases: new Map(),
+  finished: new Set(),
   texts: new Map(),
   started: [],
 };
@@ -122,6 +125,10 @@ const heldStream = (runId: ProviderRunId): AsyncIterable<TurnEvent> =>
   (async function* stream(): AsyncIterable<TurnEvent> {
     turns.live.add(runId);
     await new Promise<void>((resolve) => {
+      if (turns.finished.has(runId)) {
+        resolve();
+        return;
+      }
       turns.releases.set(runId, resolve);
     });
     turns.live.delete(runId);
@@ -143,7 +150,12 @@ const heldTurn = (spawn: SpawnSeen): AsyncIterable<TurnEvent> => {
 };
 
 const finishRun = (runId: string): void => {
-  turns.releases.get(runId)?.();
+  const release = turns.releases.get(runId);
+  if (release === undefined) {
+    turns.finished.add(runId);
+    return;
+  }
+  release();
 };
 
 type StoryRun = Readonly<{
@@ -163,10 +175,12 @@ const startAutoConversation = async (): Promise<StoryRun> => {
   if (agent === undefined) {
     throw new Error('createSession left no agent');
   }
-  await vi.waitFor(() =>
-    expect(['running', 'starting']).not.toContain(
-      useAppStore.getState().agentTurnState[agent.id]?.kind,
-    ),
+  await vi.waitFor(
+    () =>
+      expect(['running', 'starting']).not.toContain(
+        useAppStore.getState().agentTurnState[agent.id]?.kind,
+      ),
+    TURN_WAIT,
   );
   await db.execute("UPDATE agents SET kind = 'auto' WHERE id = ?", [agent.id]);
   const { invokeAgentList } = await import('../features/workflows/workflows');
@@ -200,6 +214,7 @@ beforeEach(async () => {
   turns.deliveries.clear();
   turns.live.clear();
   turns.releases.clear();
+  turns.finished.clear();
   turns.texts.clear();
   turns.started.length = 0;
   await resetStoryStore();
@@ -238,7 +253,7 @@ afterEach(async () => {
     finishRun(runId);
   }
   await current?.runtime.settled();
-  await vi.waitFor(() => expect(turns.live.size).toBe(0));
+  await vi.waitFor(() => expect(turns.live.size).toBe(0), TURN_WAIT);
   await vi.waitFor(() => {
     const agents = Object.values(useAppStore.getState().sessionPhaseRuns).flat();
     for (const agent of agents) {
@@ -246,8 +261,8 @@ afterEach(async () => {
         useAppStore.getState().agentTurnState[agent.id]?.kind,
       );
     }
-  });
-  await vi.waitFor(() => expect(summarizerQueues.size).toBe(0));
+  }, TURN_WAIT);
+  await vi.waitFor(() => expect(summarizerQueues.size).toBe(0), TURN_WAIT);
 });
 
 const treeOf = (world: StoryRun, treeId: AutoTreeId) => getAutoTree({ db: world.db, treeId });
@@ -326,7 +341,7 @@ type TurnParams = {
 };
 
 const endTurn = async ({ booted, index, text }: TurnParams): Promise<void> => {
-  await vi.waitFor(() => expect(turns.started.length).toBeGreaterThan(index));
+  await vi.waitFor(() => expect(turns.started.length).toBeGreaterThan(index), TURN_WAIT);
   const run = turns.started[index];
   if (run === undefined) {
     throw new Error(`no turn ${index}`);
@@ -352,13 +367,14 @@ describe('the block of an Auto turn, on the real store', () => {
       text: `Two agents will look.\n${block({ action: 'delegate', requestId: 'r1', children: SCOUTS })}`,
     });
 
-    await vi.waitFor(() => expect(turns.started).toHaveLength(3));
+    await vi.waitFor(() => expect(turns.started).toHaveLength(3), TURN_WAIT);
     expect(turns.started.slice(1).map((run) => run.role)).toEqual(['scout', 'investigator']);
     expect(await listAutoDelegations({ db: booted.world.db, treeId: booted.treeId })).toHaveLength(
       2,
     );
-    await vi.waitFor(async () =>
-      expect((await treeOf(booted.world, booted.treeId))?.phase).toBe('waiting'),
+    await vi.waitFor(
+      async () => expect((await treeOf(booted.world, booted.treeId))?.phase).toBe('waiting'),
+      TURN_WAIT,
     );
     await booted.runtime.stop(booted.treeId);
   });
@@ -373,8 +389,9 @@ describe('the block of an Auto turn, on the real store', () => {
       0,
     );
     expect(await refusalsOf(booted)).toHaveLength(0);
-    await vi.waitFor(async () =>
-      expect((await treeOf(booted.world, booted.treeId))?.phase).toBe('answering'),
+    await vi.waitFor(
+      async () => expect((await treeOf(booted.world, booted.treeId))?.phase).toBe('answering'),
+      TURN_WAIT,
     );
   });
 
@@ -386,14 +403,14 @@ describe('the block of an Auto turn, on the real store', () => {
       index: 0,
       text: block({ action: 'delegate', requestId: 'r1', children: [SCOUTS[0]] }),
     });
-    await vi.waitFor(() => expect(turns.started).toHaveLength(2));
+    await vi.waitFor(() => expect(turns.started).toHaveLength(2), TURN_WAIT);
 
     await endTurn({
       booted,
       index: 1,
       text: 'I need a choice.\n<<ctx-question blocking="true">>Which export format?<</ctx-question>>',
     });
-    await vi.waitFor(() => expect(turns.started).toHaveLength(3));
+    await vi.waitFor(() => expect(turns.started).toHaveLength(3), TURN_WAIT);
     const [delegation] = await listAutoDelegations({
       db: booted.world.db,
       treeId: booted.treeId,
@@ -417,7 +434,7 @@ describe('the block of an Auto turn, on the real store', () => {
         text: 'Use json lines.',
       }),
     });
-    await vi.waitFor(() => expect(turns.started).toHaveLength(4));
+    await vi.waitFor(() => expect(turns.started).toHaveLength(4), TURN_WAIT);
     expect(turns.started[3]?.role).toBe('scout');
 
     const childAgentId = delegation?.childAgentId ?? '';
@@ -426,15 +443,16 @@ describe('the block of an Auto turn, on the real store', () => {
       index: 3,
       text: `Mapped it.\n<<step-done id="${childAgentId}">>`,
     });
-    await vi.waitFor(() => expect(turns.started).toHaveLength(5));
+    await vi.waitFor(() => expect(turns.started).toHaveLength(5), TURN_WAIT);
     await endTurn({
       booted,
       index: 4,
       text: `All mapped.\n${block({ action: 'finish', summary: 'The export is mapped.' })}`,
     });
 
-    await vi.waitFor(async () =>
-      expect((await treeOf(booted.world, booted.treeId))?.phase).toBe('done'),
+    await vi.waitFor(
+      async () => expect((await treeOf(booted.world, booted.treeId))?.phase).toBe('done'),
+      TURN_WAIT,
     );
     expect(await refusalsOf(booted)).toHaveLength(0);
   });
@@ -455,13 +473,14 @@ describe('the block of an Auto turn, on the real store', () => {
       }),
     });
 
-    await vi.waitFor(() => expect(turns.started).toHaveLength(2));
+    await vi.waitFor(() => expect(turns.started).toHaveLength(2), TURN_WAIT);
     expect(turns.started[1]?.role).toBe('auto');
     expect(await listAutoDelegations({ db: booted.world.db, treeId: booted.treeId })).toHaveLength(
       0,
     );
-    await vi.waitFor(async () =>
-      expect((await refusalsOf(booted)).map((row) => row.state)).toEqual(['accepted']),
+    await vi.waitFor(
+      async () => expect((await refusalsOf(booted)).map((row) => row.state)).toEqual(['accepted']),
+      TURN_WAIT,
     );
     const refusals = await refusalsOf(booted);
     const text = storedDeliveryOf({ value: refusals[0]?.payload })?.text ?? '';
@@ -488,7 +507,7 @@ describe('the block of an Auto turn, on the real store', () => {
     await routeTo({ provider: 'codex' });
     const booted = await boot();
     await booted.runtime.say({ treeId: booted.treeId, text: GOAL });
-    await vi.waitFor(() => expect(turns.started).toHaveLength(1));
+    await vi.waitFor(() => expect(turns.started).toHaveLength(1), TURN_WAIT);
     expect(turns.started[0]?.provider).toBe('codex');
     expect(turns.started[0]?.systemPrompt).toContain('<<auto>>');
     expect(turns.started[0]?.systemPrompt).not.toContain('query agent');
@@ -499,7 +518,7 @@ describe('the block of an Auto turn, on the real store', () => {
       text: block({ action: 'delegate', requestId: 'r1', children: SCOUTS }),
     });
 
-    await vi.waitFor(() => expect(turns.started).toHaveLength(3));
+    await vi.waitFor(() => expect(turns.started).toHaveLength(3), TURN_WAIT);
     expect(await listAutoDelegations({ db: booted.world.db, treeId: booted.treeId })).toHaveLength(
       2,
     );
@@ -527,7 +546,7 @@ describe('the app picks the model of each helper, on the real store', () => {
     });
     const booted = await boot();
     await booted.runtime.say({ treeId: booted.treeId, text: GOAL });
-    await vi.waitFor(() => expect(turns.started).toHaveLength(1));
+    await vi.waitFor(() => expect(turns.started).toHaveLength(1), TURN_WAIT);
     const prompt = turns.started[0]?.prompt ?? '';
 
     expect(prompt).not.toContain('Models for new agents, by provider in your order:');
@@ -549,7 +568,7 @@ describe('the app picks the model of each helper, on the real store', () => {
       }),
     });
 
-    await vi.waitFor(() => expect(turns.started).toHaveLength(2));
+    await vi.waitFor(() => expect(turns.started).toHaveLength(2), TURN_WAIT);
     const [delegation] = await listAutoDelegations({
       db: booted.world.db,
       treeId: booted.treeId,

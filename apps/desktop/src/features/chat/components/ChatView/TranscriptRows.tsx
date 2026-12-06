@@ -25,11 +25,9 @@ import { SlackDraftCard } from './SlackDraftCard';
 import { dayKey, rowAnchorOf } from './lib';
 import { DayDivider } from './DayDivider';
 import { planBlockVersions } from './planBlockVersions';
-import { rowBoxOf } from './rowBoxOf';
-import { answerClampOf } from './answerClampOf';
 import { splitTurns } from './splitTurns';
+import { turnKeyOf } from './turnKeyOf';
 import { lastRowIndexByRun } from './lastRowIndexByRun';
-import { rowEstimatePx } from './rowEstimatePx';
 import { heightKeyOf } from './heightKeyOf';
 import { NoStepsRow } from './NoStepsRow';
 import { isWorkflowRailRow } from './workflowRailGroup';
@@ -64,8 +62,6 @@ type Props = {
   newFromKey?: string | null;
   scrollerRef?: RefObject<HTMLElement | null>;
 };
-
-const RAIL_ROW_PX = 56;
 
 type FlushParams = {
   readonly beforeMs: number | null;
@@ -141,19 +137,8 @@ export const TranscriptRows = ({
     if (railGroup.length === 0 || railGroupKey === null) {
       return;
     }
-    const railKey = heightKeyOf({
-      agentId: selectedAgentId,
-      isStepsOnly,
-      key: `workflow-rail-${railGroupKey}-${railGroup.length}`,
-    });
-    const box = rowBoxOf({ heightKey: railKey, estimate: () => RAIL_ROW_PX * railGroup.length });
     out.push(
-      <li
-        key={`workflow-rail-${railGroupKey}`}
-        data-anchor-key={railKey}
-        className={`flex flex-col ${box.className}`}
-        style={box.style}
-      >
+      <li key={`workflow-rail-${railGroupKey}`} className="flex flex-col">
         {railGroup}
       </li>,
     );
@@ -252,7 +237,6 @@ export const TranscriptRows = ({
     }
     flushRailGroup();
     const heightKey = heightKeyOf({ agentId: selectedAgentId, isStepsOnly, key: row.key });
-    const clampLines = answerClampOf({ row, activeRunId: activeRunId ?? null });
     const turn = Math.max(0, turnIndex);
     const stepHead = isStepHeadDue ? { 'data-turn-heading': turn } : null;
     isStepHeadDue = false;
@@ -262,10 +246,6 @@ export const TranscriptRows = ({
         ref={(element) => register({ key: row.key, element })}
         {...rowAnchorOf({ row, heightKey })}
         {...stepHead}
-        {...rowBoxOf({
-          heightKey,
-          estimate: () => rowEstimatePx({ row, isClusterOpen: isStepsOnly, clampLines }),
-        })}
       >
         {row.kind !== 'item' ? (
           <TranscriptSteps
@@ -360,7 +340,7 @@ export const TranscriptRows = ({
   return (
     <>
       {splitTurns({ nodes: out, starts: turnStarts }).map((nodes, turn) => (
-        <li key={`turn-${turn}`} data-turn="">
+        <li key={`turn-${turnKeyOf({ nodes }) ?? turn}`} data-turn="">
           <ul className={PANE_RHYTHM.transcript.blocks}>{nodes}</ul>
         </li>
       ))}

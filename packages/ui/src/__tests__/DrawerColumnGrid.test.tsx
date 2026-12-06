@@ -260,4 +260,17 @@ describe('DrawerColumn dock grid widths saved on the session', () => {
     expect(onResize).toHaveBeenCalledWith({ key: 'terminal', width: 468 });
     expect(localStorage.getItem(RIGHT_DRAWER_STORAGE_KEY)).toBeNull();
   });
+
+  it('shows a tool alone under the page in its bottom cell and opens no side panel', () => {
+    stubColumn({ column: 2600 });
+    const { spec } = specOf({ columns: [], focus: 'terminal' });
+    renderGrid({ spec: { ...spec, bottom: { cells: [TERMINAL], height: null } } });
+
+    const bottom = document.querySelector('[data-dock-bottom-pane="terminal"]');
+    expect(bottom?.textContent).toBe('terminalterminal body');
+    expect(panes()).toHaveLength(0);
+    expect(screen.getByRole('complementary', { name: 'Side panel' }).dataset.drawerMode).toBe(
+      'closed',
+    );
+  });
 });

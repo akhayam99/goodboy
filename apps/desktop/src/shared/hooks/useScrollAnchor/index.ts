@@ -7,19 +7,12 @@ const SCROLL_IDLE_MS = 150;
 const GESTURE_LIVE_MS = 120;
 const INPUT_EVENTS = ['keydown', 'pointerdown'] as const;
 const GESTURE_EVENTS = ['wheel', 'touchmove'] as const;
-const ANCHOR_KEY_ATTRIBUTE = 'data-anchor-key';
-
-type MeasuredParams = {
-  readonly key: string;
-  readonly px: number;
-};
 
 type Params = {
   readonly viewportRef: RefObject<HTMLElement | null>;
   readonly rowSelector: string;
   readonly shouldHold?: () => boolean;
   readonly isTopTracked?: boolean;
-  readonly onRowMeasured?: (params: MeasuredParams) => void;
 };
 
 type Anchor = {
@@ -27,24 +20,14 @@ type Anchor = {
   readonly offset: number;
 };
 
-type SizeParams = {
-  readonly entry: ResizeObserverEntry;
-};
-
-const heightOf = ({ entry }: SizeParams): number =>
-  entry.borderBoxSize?.[0]?.blockSize ?? entry.contentRect.height;
-
 export const useScrollAnchor = ({
   viewportRef,
   rowSelector,
   shouldHold,
   isTopTracked = false,
-  onRowMeasured,
 }: Params) => {
   const holdRef = useRef(shouldHold);
   holdRef.current = shouldHold;
-  const measuredRef = useRef(onRowMeasured);
-  measuredRef.current = onRowMeasured;
   const holdAppScroll = useHoldAppScroll();
   const holdAppScrollRef = useRef(holdAppScroll);
   holdAppScrollRef.current = holdAppScroll;
@@ -167,19 +150,7 @@ export const useScrollAnchor = ({
     };
     releaseRef.current = scheduleRelease;
 
-    const resize = new ResizeObserver((entries) => {
-      const measured = measuredRef.current;
-      if (measured !== undefined) {
-        for (const entry of entries) {
-          const key = entry.target.getAttribute(ANCHOR_KEY_ATTRIBUTE);
-          const px = heightOf({ entry });
-          if (key !== null && px > 0) {
-            measured({ key, px });
-          }
-        }
-      }
-      compensate();
-    });
+    const resize = new ResizeObserver(compensate);
 
     if (isTopTracked) {
       resize.observe(viewport);

@@ -1,5 +1,6 @@
 import { waitTurnSettled } from '../turn/turnSettled';
 import { deliverQueuedTurn } from './deliverQueuedTurn';
+import { ownSends } from './ownSends';
 import { beginHandoff, endHandoff } from './handoff';
 import { readAgentQueue, writeAgentQueue } from './queueStore';
 import type { AgentQueueItemInSessionParams, GetFn, SetFn } from './types';
@@ -14,6 +15,7 @@ export const sendQueuedNow = (set: SetFn, get: GetFn) => {
     if (!beginHandoff({ agentId })) {
       return;
     }
+    ownSends.mark({ agentId });
     writeAgentQueue({
       set,
       agentId,
@@ -27,6 +29,15 @@ export const sendQueuedNow = (set: SetFn, get: GetFn) => {
     } finally {
       endHandoff({ agentId });
     }
-    await deliverQueuedTurn({ set, get, sessionId, turn: target, sentVia: 'interrupt' });
+    const delivery = await deliverQueuedTurn({
+      set,
+      get,
+      sessionId,
+      turn: target,
+      sentVia: 'interrupt',
+    });
+    if (!delivery.isDelivered) {
+      ownSends.drop({ agentId });
+    }
   };
 };

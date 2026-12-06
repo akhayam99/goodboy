@@ -16,6 +16,8 @@ export type DockGridCell = {
   readonly rowMin?: number;
   readonly hasActivity?: boolean;
   readonly label?: string;
+  readonly ariaLabel?: string;
+  readonly tooltip?: string;
   readonly icon?: IconGlyph;
   readonly hint?: string;
   readonly tabNode?: (params: SegmentNodeParams) => ReactNode;
