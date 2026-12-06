@@ -12,7 +12,7 @@ export const CLAUDE_SESSIONS_GUIDE = {
     'Run several Claude Code sessions in parallel: a git worktree and a branch per session, the commands to start them, and what breaks after the second one.',
   summary: 'The commands to start each session in its own worktree, and what goes wrong next.',
   definition:
-    'To run several Claude Code sessions at once, start each one in its own git worktree, on its own branch, in its own terminal. The worktree flag of Claude Code does that in one command. Starting them is the easy part. After the second session, the trouble is ports, shared databases, one usage limit for all of them and a pile of diffs to review.',
+    'To run several Claude Code sessions at once, start each one in its own git worktree, on its own branch, in its own terminal. Running claude --worktree with a name creates the worktree and the branch in one command. Starting them is the easy part. After the second session, the trouble is ports, shared databases, one usage limit for all of them and a pile of diffs to review.',
   sections: [
     {
       id: 'one-folder',
@@ -31,11 +31,11 @@ export const CLAUDE_SESSIONS_GUIDE = {
       ],
       steps: [
         {
-          text: 'From the root of the repository, start the first session. Claude Code creates a git worktree under .claude/worktrees on a new branch and starts the session inside it.',
+          text: 'From the root of the repository, start the first session. Claude Code creates the folder .claude/worktrees/webhook-retry on a new branch called worktree-webhook-retry and starts the session inside it.',
           command: 'claude --worktree webhook-retry',
         },
         {
-          text: 'Open a second terminal in the same repository and start the next task the same way. A name makes the session easy to find later.',
+          text: 'Open a second terminal in the same repository and start the next task the same way. The name shows in the terminal title and in the resume list, so you can tell the sessions apart.',
           command: 'claude --worktree refund-rounding --name "refund rounding"',
         },
         {
@@ -43,16 +43,17 @@ export const CLAUDE_SESSIONS_GUIDE = {
           command: 'pnpm install',
         },
         {
-          text: 'If a task starts a dev server, give each session its own port, or they block each other.',
+          text: "If a task starts a dev server, give each session its own port, or the second server finds the port taken. This works when your dev server reads PORT. If it doesn't, pass the port the way your framework expects.",
           command: 'PORT=3001 pnpm dev',
         },
         {
-          text: 'When you come back to a terminal, continue the last conversation in that folder, or pick one by name.',
+          text: 'When you come back to a terminal, continue the last conversation in that folder, or pick one by name. Run claude --resume with no name to choose from a list.',
           command: 'claude --continue\nclaude --resume "refund rounding"',
         },
         {
-          text: 'List your worktrees when you lose track, and remove one after its branch is merged.',
-          command: 'git worktree list\ngit worktree remove .claude/worktrees/webhook-retry',
+          text: 'List your worktrees when you lose track. Once a branch is merged, remove its worktree and delete the branch.',
+          command:
+            'git worktree list\ngit worktree remove .claude/worktrees/webhook-retry\ngit branch -d worktree-webhook-retry',
         },
       ],
     },
@@ -76,7 +77,7 @@ export const CLAUDE_SESSIONS_GUIDE = {
       heading: 'What goes wrong after the second session',
       paragraphs: [
         "A worktree keeps the files apart and nothing else. Two sessions still share your ports, your local database, your queues and caches. If both tasks write to the same database, they see each other's data, so point each one at its own test data.",
-        'Every session draws on the same Claude plan. More sessions reach the limit sooner, and when the plan runs out, they all stop together.',
+        'Every session draws on the same Claude plan. More sessions reach the limit sooner, and when the plan runs out, they all stop at once.',
         "The sessions don't know about each other. A decision you make in one never reaches the next, so rules every session must follow belong in the CLAUDE.md of the repository, where each worktree reads it.",
         'Then the reviews pile up. Each session ends in a diff you have to read, and two branches that change the same lines still conflict when you merge them. Start with two or three sessions, and add one only when you keep up with the reviews.',
       ],
@@ -89,17 +90,17 @@ export const CLAUDE_SESSIONS_GUIDE = {
       id: 'in-goodboy',
       heading: 'Where Goodboy takes over',
       paragraphs: [
-        'Goodboy runs the Claude Code you already have, signed in with your own plan, and does the setup above for every session. You write the goal, it starts the agents and tells you when one needs you.',
+        'Goodboy runs the Claude Code you already have, signed in with your own plan. You write the goal, it starts the agents in their own worktrees, and it tells you when one needs you.',
       ],
       items: [
         {
           id: 'session-per-goal',
           title: 'A session for each goal',
           paragraphs: [
-            'Write the goal or pick an issue, press Start, and a Lead plans the run and starts the agents it needs. One session runs up to four agents at once, and two sessions can work on the same repository at the same time.',
+            'Write the goal or pick an issue and press Start. A Lead plans the run and starts the agents it needs. Each branch gets its own worktree, so two sessions can work on the same repository at the same time.',
           ],
           links: [
-            { label: 'The New session page', href: `${SITE.doc('start')}#the-new-session-page` },
+            { label: 'Start a run', href: `${SITE.doc('start')}#start-a-run` },
             { label: 'Run coding agents in parallel', href: SITE.guides.parallel },
           ],
         },
@@ -107,7 +108,7 @@ export const CLAUDE_SESSIONS_GUIDE = {
           id: 'worktree-ready',
           title: 'A worktree that is ready to use',
           paragraphs: [
-            'Every branch gets its own worktree. You tick the git-ignored files to copy into each new one, and the install command is filled in from your lockfile. It runs only when you click Run.',
+            'You tick the git-ignored files, like .env.local, to copy into each worktree Goodboy creates, and the install command is filled in from your lockfile. It runs only when you click Run.',
           ],
           links: [
             {
@@ -136,7 +137,7 @@ export const CLAUDE_SESSIONS_GUIDE = {
           id: 'limits',
           title: 'Your Claude limit in the top bar',
           paragraphs: [
-            'The top bar shows how much of your Claude plan is left, the 5-hour window or the week, whichever is closer to its cap. If you connect Codex or another agent, a turn can move there when Claude runs out.',
+            'The top bar shows how much of your Claude plan is left, from the 5-hour window or the week, whichever is closer to its cap. If you also connect Codex, a turn can move there when Claude runs out.',
           ],
           links: [
             { label: 'Usage limits chip', href: `${SITE.doc('providers')}#usage-limits-chip` },
@@ -163,7 +164,7 @@ export const CLAUDE_SESSIONS_GUIDE = {
       {
         question: 'Can I run multiple Claude Code sessions at the same time?',
         answer:
-          'Yes. Start each one in its own terminal with the worktree flag and a name, so each session works in its own folder on its own branch.',
+          'Yes. Start each one in its own terminal with claude --worktree and a name, so each session works in its own folder on its own branch.',
       },
       {
         question: 'Do multiple Claude Code sessions share one usage limit?',
@@ -188,7 +189,7 @@ export const CLAUDE_SESSIONS_GUIDE = {
       {
         question: 'Can I run Claude Code and Codex side by side?',
         answer:
-          'Yes. In Goodboy each run, role and workflow step can use its own agent, so a Claude Code session and a Codex session can work on the same repository at once.',
+          'Yes. In Goodboy each role can run on Claude or Codex, and each branch gets its own worktree, so a Claude Code agent and a Codex agent can work on the same repository at once.',
       },
     ],
   },
