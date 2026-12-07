@@ -13,7 +13,10 @@ frontend page:
 
 - `cargo check --locked`
 - `cargo clippy --locked --all-targets -- -D warnings`
-- `cargo test --locked --no-run`: the tests compile, they do not run yet.
+- `cargo test --locked --no-run`: every test compiles.
+- `cargo test --locked --lib 'path_env::'`: the spawn tests run, the Windows
+  ones included (`path_env/windows_tests.rs`). Other modules' tests run here
+  once their Windows half lands; add their filter to this step.
 
 On a pull request its steps skip unless the change touches
 `apps/desktop/src-tauri/**`, `rust-toolchain.toml` or `rust.yml`. The cargo

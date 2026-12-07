@@ -13,6 +13,22 @@ A Copilot run gets `GH_TOKEN` or `GITHUB_TOKEN` only when it is fine-grained (`g
 
 `strip_tokens_copilot_refuses` runs after `apply_git_host_access`; before it, the stored token would be set over the stripped one.
 
+### On Windows the extensionless npm shim is never spawned
+
+An npm global folder holds `codex` (a sh script), `codex.cmd` and `codex.ps1`. A lookup that tries the bare name first, as portable-pty and a plain `is_file` check do, picks the sh script and the Windows process start fails with error 193. `path_env::launch::resolve` tries `PATHEXT` first and takes a bare file only when `GetBinaryTypeW` says it is a native binary. Directories never match.
+
+### On Windows a batch file never takes user text
+
+Windows runs a `.cmd` or `.bat` through `cmd.exe`, where `%`, `&` and line breaks in an argument are live. Prompts go over stdin. An npm shim is unwrapped to `node.exe <script>`, so its arguments never meet cmd. For any other batch file std builds the `cmd.exe` line, and `guard_windows_spawn` refuses an argument with `%`, CR or LF before the spawn. A terminal spawn refuses a batch file outright: portable-pty quotes for the C runtime, not for cmd.
+
+### On Windows portable-pty needs a resolved program, a PATH and a checked folder
+
+portable-pty 0.9 on Windows walks `PATH` itself (bare name first), rebuilds the environment from the registry unless `PATH` is set on the `CommandBuilder`, and starts in `%USERPROFILE%` without an error when the folder is missing. Spawn every terminal through `path_env::spawn_pty`, which fixes all three before the spawn.
+
+### `creation_flags` replaces, it does not add
+
+On Windows `CommandExt::creation_flags` overwrites the flags set before it. `guard_windows_spawn` sets `CREATE_NO_WINDOW`; a flag another step needs (a suspended start for a job, say) is combined there, not set in a second call.
+
 ### A spawned Claude never thinks it is nested
 
 `aux_spawn.rs` strips the variables that mark a run inside another Claude Code or Agent SDK session. Passed on, they make the claude CLI refuse with a nested-session error or fail its sign-in.
