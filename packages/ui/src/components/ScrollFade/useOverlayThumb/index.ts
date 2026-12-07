@@ -13,6 +13,7 @@ type Params = {
 };
 
 type Result = {
+  readonly trackRef: RefObject<HTMLDivElement | null>;
   readonly thumbRef: RefObject<HTMLDivElement | null>;
   readonly hasOverflow: boolean;
   readonly visible: boolean;
@@ -29,6 +30,7 @@ type DragOrigin = {
 };
 
 export const useOverlayThumb = ({ viewportRef, orientation, alwaysVisible }: Params): Result => {
+  const trackRef = useRef<HTMLDivElement>(null);
   const thumbRef = useRef<HTMLDivElement>(null);
   const [hasOverflow, setHasOverflow] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -63,7 +65,9 @@ export const useOverlayThumb = ({ viewportRef, orientation, alwaysVisible }: Par
     const scrollSize = horizontal ? viewport.scrollWidth : viewport.scrollHeight;
     const clientSize = horizontal ? viewport.clientWidth : viewport.clientHeight;
     const scrollPos = horizontal ? viewport.scrollLeft : viewport.scrollTop;
-    const geometry = thumbGeometry({ scrollSize, clientSize, scrollPos });
+    const measuredTrack = horizontal ? 0 : (trackRef.current?.clientHeight ?? 0);
+    const trackLength = measuredTrack > 0 ? measuredTrack : undefined;
+    const geometry = thumbGeometry({ scrollSize, clientSize, scrollPos, trackLength });
     setHasOverflow(geometry.hasOverflow);
     const thumb = thumbRef.current;
     if (!geometry.hasOverflow || thumb === null) {
@@ -79,6 +83,16 @@ export const useOverlayThumb = ({ viewportRef, orientation, alwaysVisible }: Par
     if (hasOverflow) {
       layout();
     }
+  }, [hasOverflow, layout]);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!hasOverflow || track === null) {
+      return;
+    }
+    const resize = new ResizeObserver(layout);
+    resize.observe(track);
+    return () => resize.disconnect();
   }, [hasOverflow, layout]);
 
   useEffect(() => {
@@ -152,7 +166,9 @@ export const useOverlayThumb = ({ viewportRef, orientation, alwaysVisible }: Par
       }
       const scrollSize = horizontal ? viewport.scrollWidth : viewport.scrollHeight;
       const clientSize = horizontal ? viewport.clientWidth : viewport.clientHeight;
-      const trackLength = clientSize - TRACK_INSET;
+      const trackBox = trackRef.current;
+      const measuredTrack = horizontal || trackBox === null ? 0 : trackBox.clientHeight;
+      const trackLength = measuredTrack > 0 ? measuredTrack : clientSize - TRACK_INSET;
       const rect = thumb.getBoundingClientRect();
       const thumbLength = horizontal ? rect.width : rect.height;
       const maxThumbOffset = trackLength - thumbLength;
@@ -199,6 +215,7 @@ export const useOverlayThumb = ({ viewportRef, orientation, alwaysVisible }: Par
   };
 
   return {
+    trackRef,
     thumbRef,
     hasOverflow,
     visible: alwaysVisible || visible || dragging,

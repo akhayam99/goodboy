@@ -659,7 +659,12 @@ Every scroll region is wrapped in `ScrollFade` from `@goodboy/ui`. Raw
 `overflow-y-auto` is forbidden (the `raw-scroller` ratchet only ever shrinks).
 The viewport hides its native scrollbar, and `ScrollFade` draws its own thumb
 in overlay: a track 2px from the edge, a 6px pill that grows to 8px under the
-pointer, in the `scrollbar-thumb` / `scrollbar-thumb-active` tokens. It never
+pointer, in the `scrollbar-thumb` / `scrollbar-thumb-active` tokens. Under a
+pinned zone (`isUnderPinned`) the track starts at the head's hairline
+(`top: var(--reveal-inset)` plus 4px) and runs the full content height, and the
+thumb length comes from the visible height over the content height, never the
+whole box, so the head costs no vertical space and the track follows the inset
+when the head folds. It never
 takes width from the content, so a mouse user can see how long a list
 is without scrolling first, and the fade is not the only sign a region scrolls. It shows on scroll or on hover, hides 900ms after the last of either,
 and stays lit permanently under the system's "always show scrollbars" setting
