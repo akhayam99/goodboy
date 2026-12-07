@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { useAppStore } from '../../../../store';
-import type { BrowserTab } from '../../../../store/slices/browser/types';
-import { workspaceBrowserScope } from '../../../../store/slices/browser/workspaceBrowserScope';
-import { WORKSPACE_BROWSER_TITLE } from '../../workspaceBrowserTitle';
-import type { BrowserPageSession } from '../../types';
+import { useAppStore } from '../../../store';
+import type { BrowserTab } from '../../../store/slices/browser/types';
+import { workspaceBrowserScope } from '../../../store/slices/browser/workspaceBrowserScope';
+import { WORKSPACE_BROWSER_TITLE } from '../workspaceBrowserTitle';
+import type { BrowserPageSession } from '../types';
 
 const NO_TABS: ReadonlyArray<BrowserTab> = [];
 
