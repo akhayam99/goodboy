@@ -3,7 +3,7 @@ import type { ProjectId, SearchQuery, SessionId } from '@goodboy/types';
 import type { Database } from '../client';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { SEARCH_WORLD, seedSearchWorld } from '../test-helpers/search-fixtures';
-import { searchIndex } from './search';
+import { readSearchIndexStatus, searchIndex } from './search';
 
 const QUERY: SearchQuery = {
   text: '',
@@ -113,5 +113,30 @@ describe('search query plans', () => {
 
     expect(joins.length).toBeGreaterThan(0);
     expect(joins.filter((detail) => !detail.includes('USING INDEX'))).toEqual([]);
+  });
+});
+
+describe('the search index size', () => {
+  it('reads the pages of the search tables only, not the whole file', async () => {
+    const db = await makeMigratedTestDatabase();
+    const statements: Array<string> = [];
+    const recording: Database = {
+      ...db,
+      select: async <T>(sql: string, params: ReadonlyArray<unknown> = []) => {
+        statements.push(sql);
+        return db.select<T>(sql, params);
+      },
+    };
+
+    await readSearchIndexStatus({ db: recording });
+    const sizeSql = statements.find((sql) => sql.includes('FROM dbstat'));
+    if (sizeSql === undefined) {
+      throw new Error('readSearchIndexStatus did not read the index size');
+    }
+    const plan = await db.select<PlanRow>(`EXPLAIN QUERY PLAN ${sizeSql}`);
+    const dbstatScans = plan.map((row) => row.detail).filter((detail) => detail.includes('dbstat'));
+
+    expect(dbstatScans.length).toBeGreaterThan(0);
+    expect(dbstatScans.every((detail) => !detail.includes('INDEX 0x0'))).toBe(true);
   });
 });

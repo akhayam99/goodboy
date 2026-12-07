@@ -1,23 +1,60 @@
-import { Button, ICON_SIZE } from '@goodboy/ui';
+import { useEffect } from 'react';
+import {
+  AnchoredPopover,
+  Button,
+  ICON_SIZE,
+  POPOVER_WIDTH_CLASS,
+  POPOVER_WIDTH_PX,
+  useDropdown,
+} from '@goodboy/ui';
 import { ChevronDown } from '@goodboy/ui/icons';
 import { joinFacts } from '../../../../shared/utils/joinFacts';
 import { useAppStore } from '../../../../store';
+import { CalendarSources } from '../../connect/CalendarSources';
 
 type Props = {
-  readonly isOpen: boolean;
-  readonly onToggle: () => void;
+  readonly isOpenRequested: boolean;
+  readonly onOpenHandled: () => void;
 };
 
-export const CalendarSourcesButton = ({ isOpen, onToggle }: Props) => {
+const EXPECTED_HEIGHT_PX = 480;
+
+export const CalendarSourcesButton = ({ isOpenRequested, onOpenHandled }: Props) => {
   const sources = useAppStore((state) => state.calendarSources);
+  const dropdown = useDropdown({
+    width: POPOVER_WIDTH_CLASS.studio,
+    expectedWidth: POPOVER_WIDTH_PX.studio,
+    expectedHeight: EXPECTED_HEIGHT_PX,
+  });
+  const { open: isOpen, toggle } = dropdown;
   const summary = joinFacts({
     facts: sources.map((source) => (source.kind === 'eventkit' ? 'This Mac' : source.label)),
   });
+
+  useEffect(() => {
+    if (!isOpenRequested) {
+      return;
+    }
+    if (!isOpen) {
+      toggle();
+    }
+    onOpenHandled();
+  }, [isOpenRequested, isOpen, toggle, onOpenHandled]);
+
   return (
-    <Button size="xs" variant="quiet" aria-expanded={isOpen} title={summary} onClick={onToggle}>
-      Calendars
-      <span className="max-w-40 truncate text-faint-foreground">{summary}</span>
-      <ChevronDown size={ICON_SIZE.row} aria-hidden />
-    </Button>
+    <AnchoredPopover
+      dropdown={dropdown}
+      role="dialog"
+      ariaLabel="Calendars"
+      trigger={
+        <Button size="xs" variant="quiet" aria-expanded={isOpen} title={summary} onClick={toggle}>
+          Calendars
+          <span className="max-w-40 truncate text-faint-foreground">{summary}</span>
+          <ChevronDown size={ICON_SIZE.row} aria-hidden />
+        </Button>
+      }
+    >
+      <CalendarSources />
+    </AnchoredPopover>
   );
 };

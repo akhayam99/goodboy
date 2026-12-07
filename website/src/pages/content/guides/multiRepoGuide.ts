@@ -19,7 +19,7 @@ export const MULTI_REPO_GUIDE = {
       heading: 'Put the repos in one workspace',
       paragraphs: [
         'A workspace keeps your folders together, and one session can work across several of them. The Projects card of a session lists each repository it touches, with its branch and the size of its changes.',
-        'A folder gets a branch only when an agent needs to edit it, so reading a repository costs no branch. The plus on the card adds another folder of the workspace, or connects a new one.',
+        'A folder gets a branch only when an agent needs to edit it, so reading a repository costs no branch. The plus on the card adds another folder of the workspace or connects a new one.',
       ],
       links: [
         {
@@ -32,7 +32,7 @@ export const MULTI_REPO_GUIDE = {
       id: 'which-folders',
       heading: 'Let the goal pick the folders, or pin them',
       paragraphs: [
-        'On the New session page, Projects reads Auto picks. The folders the goal needs are mounted on start: the only repository of the workspace, the repository of a linked issue, and the repositories the goal names by their exact name. Later an agent mounts the folder it must edit by itself.',
+        'On the New session page, Projects reads Auto picks. Goodboy mounts the folders the goal needs when the session starts. These are the only repository of the workspace, the repository of a linked issue, and the repositories the goal names by their exact name. Later an agent mounts the folder it must edit by itself.',
         'Both share one allowance: the active folder, a folder linked by the issue and up to two more for each session. More wait for your approval.',
         'To choose yourself, open Projects and pin the folders. A pin always wins, and with a folder pinned nothing else is mounted on start.',
       ],
@@ -60,8 +60,8 @@ export const MULTI_REPO_GUIDE = {
       id: 'merge-order',
       heading: 'Merge in the right order',
       paragraphs: [
-        'Merge in order merges approved pull requests with green checks one at a time, across sessions and repositories, the smallest change first and a branch before the one that builds on it. Before each merge Goodboy reads the pull request again.',
-        'It stops at the first pull request it cannot merge and says why. A conflict goes to the Lead, which resolves the rebase. You start it and you can stop it.',
+        'Merge in order merges approved pull requests with green checks one at a time, across sessions and repositories. It takes the smallest change first and a branch before the one that builds on it. Before each merge, Goodboy reads the pull request again.',
+        "It stops at the first pull request it can't merge and says why. A conflict goes to the Lead, which resolves the rebase. You start it, and you can stop it.",
       ],
       links: [{ label: 'Merge train', href: `${SITE.doc('board')}#merge-train` }],
     },

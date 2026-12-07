@@ -8,7 +8,7 @@ import { pageTypeScript } from './pageTypeScript';
 
 const OG_IMAGE = `${SITE.origin}/og-image.png?v=5`;
 const OG_IMAGE_ALT =
-  'Goodboy, a free desktop ADE built in public: Stop re-explaining yourself, with the coding agents and tools it works with';
+  'The Goodboy card, a free desktop ADE built in public, says Stop re-explaining yourself above the coding agents and tools it works with';
 const AUTHOR = 'Amin Khayam';
 const X_HANDLE = '@GoodboyWorks';
 

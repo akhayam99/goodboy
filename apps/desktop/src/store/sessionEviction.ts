@@ -244,6 +244,7 @@ export const NON_SESSION_STATE_KEYS = [
   'switchingToWorkspaceId',
   'workspaceSwitchError',
   'workspaceFactsError',
+  'workspaceDetailError',
   'windowPresence',
   'companionStatus',
   'companionPhones',

@@ -4,27 +4,31 @@ See your meetings next to your agents. Goodboy only reads your calendar, and nev
 
 ### Your day and your week
 
-Calendar in the places rail shows your meetings on an hour axis, with the date of each day and a line at the time now. **Week** shows seven days and **Day** shows one. Each workspace remembers which. The grid opens at your working hours, or an hour before the first meeting, and what already ended goes quiet. The now line runs over every meeting in the primary colour, with its time in a pill. Each calendar keeps one colour. A calendar shown as busy only says Busy and never its title. A focus block says your agents keep working through it.
+Calendar in the places rail shows your meetings on an hour axis, with the date of each day and a line at the time now. **Week** shows seven days and **Day** shows one. Each workspace remembers which.
+
+The grid opens at your working hours, or an hour before the first meeting, and what already ended goes quiet. The now line runs over every meeting in the primary colour, with its time in a pill. Each calendar keeps one colour. A calendar shown as busy only says Busy and never its title. A focus block says your agents keep working through it.
 
 A meeting that lasts the whole day, such as a birthday or a holiday, sits in a strip at the top of its day. A day with no meeting says Nothing today. A week with none says Nothing this week.
 
-**Previous**, **Next** and **Today** in the page head move the grid. So do the keys. Left and right arrows, or K and J, step a week or a day. T goes to today, D shows the day and W the week. The palette lists them while Calendar is open.
+**Previous**, **Next** and **Today** in the page head move the grid, and so do the keys. The left and right arrows, or K and J, step a week or a day. T goes to today, D shows the day and W shows the week. The palette lists them while Calendar is open.
 
-A month jumps to any day. It sits on the left of a wide page, and opens from the date in the head on a narrow one. The head always names the range on screen.
+A month calendar lets you jump to any day. It sits on the left of a wide page, and opens from the date in the head on a narrow one. The head always names the range on screen.
 
-The grid fills the page and loses days before it loses width. From 724px of page it shows seven days, with an empty weekend at half width. From 612px it shows five days, from 400px three days around the shown day, and below that one. In three days, Next and Previous never skip a date.
+The grid fills the page and drops days before it gets too narrow. From 724px of page it shows seven days, with an empty weekend at half width. From 612px it shows five days, from 400px three days around the shown day, and below that one. In three days, Next and Previous never skip a date.
 
-The page counts, not the window, so an open Terminal or Browser beside it changes the grid too. When five days leave out a weekend that has meetings, the head says how many, and opens Saturday.
+The grid follows the width of the page, not the window, so an open Terminal or Browser beside it changes the grid too. When five days leave out a weekend that has meetings, the head says how many, and opens Saturday.
 
 Meetings that overlap sit side by side in equal lanes, each with its title first. Two fit in Week and four in Day, never narrower than 76px. A short meeting keeps its title and time on one line, and a narrow lane shows the title alone. What doesn't fit folds into **+N**, which sits at the top of the overlap and lists them. Today is marked by its date and the now line, not by a tint.
 
 A meeting shows its state without opening it. A meeting that is on says **Live** with a soft pulse. One that starts within ten minutes says how many minutes are left. Both offer **Join call** when Goodboy knows the call link.
 
-A meeting that waits for your answer has a dashed blue edge and says **Reply**. A maybe has a dashed grey edge on a light tint. A title always keeps its row: the state sits after the time, or is a small mark on a short block. A meeting you declined is struck through and muted. A cancelled meeting stays in its place, struck through and quiet, says Cancelled and never offers Join. A call link, a transcript and a report show as small icons next to the time, each with a tooltip. What already ended stays readable, only quieter.
+A meeting that waits for your answer has a dashed blue edge and says **Reply**. A maybe has a dashed grey edge on a light tint. A title always keeps its row, and the state sits after the time or shows as a small mark on a short block. A meeting you declined is struck through and muted. A cancelled meeting stays in its place, struck through and quiet, says Cancelled and never offers Join.
+
+A call link, a transcript and a report show as small icons next to the time, each with a tooltip. What already ended stays readable, only quieter.
 
 The page never shows an empty grid for a calendar it can't read. While the first answer is on its way, it says Reading your calendar.
 
-When every meeting sits in a calendar set to Hide, a notice says so. **Choose calendars** opens the list.
+When every meeting sits in a calendar set to Hide, a notice says so. **Choose calendars** opens the list under **Calendars**.
 
 When macOS has closed access, a notice says so. **Reconnect** asks again, or points to System Settings. When a calendar, a link or the saved connections can't be read, a notice names it. **Retry** reads it once more.
 
@@ -34,7 +38,7 @@ With no calendar connected, the page asks you to connect one right there. On a M
 
 If macOS says no, a line says so and **Open System Settings** opens the right pane. A link that isn't https, or one that can't be read, says why and keeps nothing. **Retry** tries again.
 
-With a calendar connected, **Calendars** in the page head lists each one as a row with its calendars. There you choose whether each calendar shows, shows as busy only, counts as focus or hides. You can also add another, or **Disconnect calendars**. **Accounts**, **Calendar** shows the same list.
+With a calendar connected, **Calendars** in the page head opens a popover under it, and the grid stays where it is. It lists each calendar as a row with its calendars, and scrolls inside when the list is long. Esc or a click elsewhere closes it. Connecting your first calendar opens it too. There you choose whether each calendar shows, shows as busy only, counts as focus or hides. You can also add another, or **Disconnect calendars**. **Accounts**, **Calendar** shows the same list.
 
 ### Before a call
 
@@ -74,7 +78,7 @@ A call with no calendar event is named after the app and the time it started, fo
 
 Joining from the chip or the card, from five minutes before the start, holds banners until the meeting ends. A failed check or a failed push still shows. Then the chip lists what happened while you were away, each with **Open**.
 
-**Show the call chip** in Settings, under Notifications, is on by default. Off, a banner opens Goodboy on the calendar instead. Off also stops Goodboy from noticing calls, so it reads nothing.
+**Show the call chip** in Settings, under Notifications, is on by default. When it's off, a banner opens Goodboy on the calendar instead, and Goodboy stops noticing calls, so it reads nothing.
 
 While it is on and this Mac can transcribe, Goodboy asks macOS once a second which apps use sound. It keeps only the call apps and browsers it knows and drops the rest. It reads no audio. The chip doesn't yet know when you share your screen.
 
@@ -92,7 +96,7 @@ The Calendar page has no reminders section. The pen in the top bar jots a todo, 
 - Moving through time: the shown day is `calendarShownDay` in the calendar slice (`null` follows today), set by `showCalendarDay`. `useCalendarLoad` reads the week of the shown day, and `CalendarBody` says Reading your calendar until `calendarDay.range` is that week, so a late answer for another week is dropped. `calendarStepOf` steps a week, three days or a day. In three days it pages from the window `windowStartOf` gives, the same one `visibleDaysOf` draws. `CalendarMonth` draws the month, in the rail or in a popover from `CalendarToolbar`. The day or week choice is the `calendar.span` row of `workspace_values`, saved by `saveCalendarSpan` and read by `useCalendarSpan`. The keys are `CALENDAR_SHORTCUTS` in `apps/desktop/src/shared/keyboard/calendarShortcuts.ts`, bound by `useCalendarKeys`; the palette entries are `calendarEntries`. Tested in `CalendarNavigation.sqlite.test.tsx` and `keys.calendar.tsx`.
 - Loading and failures: `useCalendarLoad` loads the stored sources, then the week, and returns `reload` for **Retry**. A failed read keeps its text in `calendarSourcesError` and `calendarEventsError`. `CalendarBody` and `FailedSourcesNotice` draw them, and `MacAccessLostNotice` asks macOS again.
 - Empty weeks: `CalendarBody` says Reading your calendar until `calendarDay.range` is the shown week. `calendarDay.hiddenCount` feeds `CalendarHiddenNotice`; `hiddenCountOf` counts only the events of calendars set to Hide, never cancelled ones. On macOS `new_ready_store` in `apps/desktop/src-tauri/src/platform/event_kit.rs` asks the system once per read. `events` asks a cold store again up to twice through `retry_while_empty`.
-- Connect a calendar: `CalendarBody` draws `CalendarConnect` with no source. `CalendarSourcesButton` in the page head toggles `CalendarSources` once one exists. Both live in `apps/desktop/src/features/calendar/connect/` and share `CalendarConnectActions`, which the Accounts Calendar tab reuses (`CalendarAccounts`).
+- Connect a calendar: `CalendarBody` draws `CalendarConnect` with no source. `CalendarSourcesButton` in the page head opens `CalendarSources` in an `AnchoredPopover` once one exists; `onConnected` and **Choose calendars** set a request the button takes when it is drawn. Both live in `apps/desktop/src/features/calendar/connect/` and share `CalendarConnectActions`, which the Accounts Calendar tab reuses (`CalendarAccounts`).
 - Connect on a Mac: `connectMacCalendars` is the only call that may show the macOS prompt. `useCalendarAccess` reads the state on open and never asks. `AccessRefusedNotice` opens the Calendars privacy pane (`open_privacy_settings` with `pane: 'calendars'`).
 - Connect a link: `CalendarLinkForm` checks https with `calendarLinkErrorOf`. `connectCalendarLink` lets Rust read the link, keep it in the Keychain and save the source. It takes the link off the Keychain again when the row is not saved.
 - A connected source: `ConnectedCalendarSource` lists its calendars through `useCalendarList`, which keeps only the latest answer. Focus is offered to a calendar named Focus or already set to it (`calendarRoleOptionsOf`). A role is written through `setCalendarRole`, after the write.

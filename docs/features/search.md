@@ -1,21 +1,21 @@
 # Search and navigation
 
-Find any session, message, plan or action, and reach it from the keyboard. The places rail keeps workspace navigation on the left, and **⌘K** and **⌘F** cover the rest.
+Find any session, message, plan or action, and reach it from the keyboard. The places rail keeps workspace navigation on the left, and **⌘K** and **⌘F** cover everything else.
 
 ### Places rail
 
-Move between your places from the rail on the left, in one even column, with set up at the foot. Hover a place to read what it is for.
+Move between your places from the rail on the left, in one even column, with setup at the foot. Hover a place to read what it's for.
 
 #### The rail
 
 - **New** sits first and opens **New session**. A dot marks a draft waiting there.
-- Every day: **Home**, **Board**, **Tasks**, **Chat** and **Calendar**. They hold what waits for you, your sessions, what your tools send you, a quick question and your time.
-- After a space, the places you open when you set up or check: **Workflows** and **Impact**. They are quieter.
-- At the foot, after another space, sit **Accounts**, **Settings** and **Help**. With an update waiting, an **Update** mark sits above **Help**.
+- **Home**, **Board**, **Tasks**, **Chat** and **Calendar** are the places you use every day. They hold what waits for you, your sessions, what your tools send you, a quick question and your time.
+- After a space come **Workflows** and **Impact**, the places you open when you set up or check something. They're quieter.
+- At the foot, after another space, sit **Accounts**, **Settings** and **Help**. When an update is waiting, an **Update** mark sits above **Help**.
 - An amber number on **Board** counts sessions that need you. A dot on **Tasks** marks new tasks.
-- **Help**, the Goodboy dog, opens a small menu: **Guide**, **What's new**, **Keyboard shortcuts** and **Report a bug**. A dot on the dog says there are unread release notes.
+- **Help**, the Goodboy dog, opens a small menu with **Guide**, **What's new**, **Keyboard shortcuts** and **Report a bug**. A dot on the dog means there are unread release notes.
 
-The rail holds no session list and never folds. In a window narrower than 1100 pixels, the words below the icons move into tooltips. **Ports** opens from the tools rail or **⌘K**. Each place has a number on hover, **⌃1** to **⌃9** in rail order.
+The rail holds no session list and never folds. In a window narrower than 1100 pixels, the words below the icons move into tooltips. **Ports** opens from the tools rail or **⌘K**. Hover a place to see its number, **⌃1** to **⌃9** in rail order.
 
 #### Find a session
 
@@ -23,24 +23,24 @@ Open **Sessions** in the top bar, or press **⌘B**, to find a session by title 
 
 #### Session pages
 
-A session opens on its Overview, with its title, **New** and **⋯** above the page tabs. The tabs are **Overview**, **Runs**, **Artifacts**, **Questions** and **Context**. Runs, Artifacts and Questions carry counts.
+A session opens on its Overview, with its title, **New** and **⋯** above the page tabs. The tabs are **Overview**, **Runs**, **Artifacts**, **Questions** and **Context**, and Runs, Artifacts and Questions show counts.
 
 - The **Context** tab holds a **Projects** card that folds each folder and branch, and a **Linked** card with the work linked to it.
 - Click a branch's pull request icon to open its Branch page, with the tabs **Conversation**, **Changes**, **Review**, **Checks**, **Commits** and **Runs**.
-- The **⋯** holds **Ask about this session**, **Pin session**, **Refresh session**, **Archive** and **Delete**.
+- The **⋯** menu has **Ask about this session**, **Pin session**, **Refresh session**, **Archive** and **Delete**.
 
-A branch, an artifact or a run keeps the head and shows crumbs such as **Overview › Artifacts › Plan** in place of the tabs. Each crumb is a link, and **Esc** goes one crumb up.
+A branch, an artifact or a run keeps the head and shows crumbs such as **Overview › Artifacts › Plan** in place of the tabs. Each crumb is a link, and **Esc** goes up one crumb.
 
 #### Ask about this session
 
-**Ask about this session**, from the **⋯** or ⌘L, opens the Ask pane as a dock at the right edge. The page and its title move together. In a narrow window the dock lies over the page. A suggestion under **Try asking** asks at once and never fills the field. Type in the field to write a question first.
+**Ask about this session**, from the **⋯** or ⌘L, opens the Ask pane as a dock at the right edge, and the page and its title move together. In a narrow window the dock lies over the page. A suggestion under **Try asking** asks at once and never fills the field, so type in the field if you want to write a question first.
 
 #### Tools rail
 
-The tools rail sits at the right edge of every page: **Terminal**, **Browser**, **Scripts**, **Ask** and **Ports**, each named with its shortcut on hover. A click opens the tool to its left. Tools stay open as you move between pages, and each session keeps its own.
+The tools rail sits at the right edge of every page and holds **Terminal**, **Browser**, **Scripts**, **Ask** and **Ports**. Hover a tool to see its name and shortcut. A click opens the tool to its left. Tools stay open as you move between pages, and each session keeps its own.
 
 - **Open full page** in a tool's header makes it a page, and **Show beside**, last in the page's first row, puts it back.
-- Open more tools and they share the space, up to four in two columns of two, each in its own card.
+- When you open more tools they share the space, up to four in two columns of two, each in its own card.
 - Drag a tool by its head onto a labeled card to place it above, below, left or right, or to merge it as a tab.
 - **F6** moves between the page and the panels, and **⌘⇧W** closes the one with the focus.
 
@@ -48,9 +48,9 @@ In a window narrower than 1100 pixels the tools rail shows icons only. A narrow 
 
 #### Fold a side list
 
-**⌥⌘B** folds the list beside the page you are on, such as the files of the Changes page, Chat, Terminal, the Guide or Settings. Each of those lists has its Hide button at its top left.
+**⌥⌘B** folds the list beside the page you're on, such as the files of the Changes page, Chat, Terminal, the Guide or Settings. Each of those lists has its Hide button at its top left.
 
-A drawer that opens in the side slot keeps the one it replaced in a chip at the left of the drawer head. **Esc**, the close button or **⌘⇧W** brings it back with its state.
+A drawer that opens in the side slot keeps the one it replaced in a chip at the left of the drawer head. **Esc**, the close button or **⌘⇧W** brings the replaced one back with its state.
 
 ### Go anywhere
 
@@ -65,7 +65,7 @@ Reach any screen without the mouse. **⌘K** opens a window where a few letters 
 
 ### Search or run
 
-Press **⌘K**, or click **Search or run** in the top bar, to act on what you are looking at. Inside a session it opens on **Next**, the step Goodboy would take now, then the actions that fit the session, ranked by how often you use them. Any text you type can also go to **Ask in chat** as a new question. Delete stays out of the default list; typing its name finds it.
+Press **⌘K**, or click **Search or run** in the top bar, to act on what you're looking at. Inside a session it opens on **Next**, the step Goodboy would take now, then the actions that fit the session, ranked by how often you use them. Any text you type can also go to **Ask in chat** as a new question. Delete stays out of the default list, but typing its name finds it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/search-command-palette-dark.webp">
@@ -76,7 +76,7 @@ Press **⌘K**, or click **Search or run** in the top bar, to act on what you ar
 
 ### Search
 
-Find a message, a plan, a decision, an issue or a branch with **⌘F**. Search starts in the open session and widens to the workspace or everything, with filters for type, project and date. **Open in transcript** lands on the hit in context, and the index stays on your computer.
+Find a message, a plan, a decision, an issue or a branch with **⌘F**. Search starts in the open session and widens to the workspace or everything, with filters for type, project and date. **Open in transcript** lands on the hit in context. The index stays on your computer.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/search-overlay-dark.webp">

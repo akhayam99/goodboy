@@ -13,23 +13,23 @@ export const FORGET_GUIDE = {
   summary:
     'Why a new session lacks the earlier chat, what compaction loses and what to write down.',
   definition:
-    'A coding agent forgets because a new session starts without the chat history of the last one. What it knows of the task sits in its context window, and a new window is empty. Project instructions and saved notes load again, but they do not hold the goal or the decisions of one task. The fix is to write them down outside the chat.',
+    "A coding agent forgets because a new session starts without the chat history of the last one. What it knows of the task sits in its context window, and a new window is empty. Project instructions and saved notes load again, but they don't hold the goal or the decisions of one task. The fix is to write them down outside the chat.",
   sections: [
     {
       id: 'why-it-forgets',
       heading: 'Why an agent forgets',
       paragraphs: [
-        'The context window holds the conversation, the files the agent read, the output of its commands and the instructions it loaded. It is all the agent sees. Close the session and the window is gone.',
-        'In Claude Code, each new session starts with a fresh context window, without the conversation history of earlier sessions. It does load your CLAUDE.md, and the notes it saved itself when auto memory is on. History is what is missing, and those two only cover what you or the tool wrote down.',
-        "The same happens when you switch agents. A second agent cannot read the first one's chat unless you give it something to read.",
+        "The context window holds the conversation, the files the agent read, the output of its commands and the instructions it loaded. It's all the agent sees. Close the session and the window is gone.",
+        "In Claude Code, each new session starts with a fresh context window, without the conversation history of earlier sessions. It does load your CLAUDE.md, and the notes it saved itself when auto memory is on. The history is what's missing. Those two only cover what you or the tool wrote down.",
+        "The same happens when you switch agents. A second agent can't read the first one's chat unless you give it something to read.",
       ],
     },
     {
       id: 'long-sessions',
       heading: 'What happens in a long session',
       paragraphs: [
-        'A session also forgets while it runs. The window fills with file contents and command output, and the tool compacts the conversation into a summary before it runs out. Claude Code documents that the summary keeps your requests and key code snippets, and that detailed instructions from early in the conversation may be lost.',
-        'Developers call the slow loss of quality in a long session context rot. The Claude Code documentation gives no number for it, so treat any threshold you read as a rule of thumb. The signs are familiar: the agent repeats a mistake you corrected, drops a rule you stated at the start, or reopens a choice you settled.',
+        'A session also forgets while it runs. The window fills with file contents and command output. Before it runs out, the tool compacts the conversation into a summary. Claude Code documents that the summary keeps your requests and key code snippets. It also says detailed instructions from early in the conversation may be lost.',
+        'Developers call the slow loss of quality in a long session context rot. The Claude Code documentation gives no number for it, so treat any threshold you read as a rule of thumb. The signs are familiar. The agent repeats a mistake you corrected, drops a rule you stated at the start, or reopens a choice you settled.',
         'Long sessions also cost more, because every request sends the whole conversation again.',
       ],
       links: [{ label: 'Control coding agent costs', href: SITE.guides.costs }],
@@ -38,16 +38,16 @@ export const FORGET_GUIDE = {
       id: 'when-to-start-fresh',
       heading: 'When to start a fresh session',
       paragraphs: [
-        'Start a new session when the task changes. Claude Code recommends clearing the session between unrelated tasks, so the next task does not carry the history of the last one.',
+        "Start a new session when the task changes. Claude Code recommends clearing the session between unrelated tasks, so the next task doesn't carry the history of the last one.",
         'Start fresh when you have corrected the same mistake twice. A third correction adds to a conversation that already holds two failed attempts. The Claude Code documentation says to clear the session and write one better prompt that folds in what you learned.',
-        'Start fresh for a different job. A review gets better when the reviewer has not watched the code being written. Write down what the next session needs first.',
+        "Start fresh for a different job. A review gets better when the reviewer hasn't watched the code being written. First, write down what the next session needs.",
       ],
     },
     {
       id: 'what-to-write-down',
       heading: 'What to write down',
       paragraphs: [
-        'A good note is short and written for a reader who was not there. It has four parts.',
+        "A good note is short and written for a reader who wasn't there. It has four parts.",
       ],
       items: [
         {
@@ -60,7 +60,7 @@ export const FORGET_GUIDE = {
           id: 'decisions',
           title: 'The decisions',
           paragraphs: [
-            'What is settled, with the reason. "Retries run on the ledger-core queue, because payments-api must not hold the lock." A decision without a reason gets reopened.',
+            'What\'s settled, with the reason. "Retries run on the ledger-core queue, because payments-api must not hold the lock." A decision without a reason gets reopened.',
           ],
           links: [],
         },
@@ -68,7 +68,7 @@ export const FORGET_GUIDE = {
           id: 'state',
           title: 'Where the work stands',
           paragraphs: [
-            'What is done, what is half done and what is next. Name the failing check and the file.',
+            "What's done, what's half done and what's next. Name the failing check and the file.",
           ],
           links: [],
         },
@@ -86,7 +86,7 @@ export const FORGET_GUIDE = {
       id: 'where-to-keep-it',
       heading: 'Where to keep it',
       paragraphs: [
-        'Rules that hold for every task belong in the brief file of the repository. A file read at the start of every session is the right place for build commands and conventions. The task is different: its goal and decisions change daily, so they do not belong in a file you commit once.',
+        "Rules that hold for every task belong in the brief file of the repository. A file read at the start of every session is the right place for build commands and conventions. The task is different: its goal and decisions change daily, so they don't belong in a file you commit once.",
         'Claude Code also lets you add a Compact Instructions section to CLAUDE.md, or run a compact with a focus, to control what the summary keeps.',
       ],
       links: [{ label: 'AGENTS.md vs CLAUDE.md', href: SITE.guides.agentsMd }],
@@ -95,8 +95,8 @@ export const FORGET_GUIDE = {
       id: 'doing-it-automatically',
       heading: 'How Goodboy keeps it for you',
       paragraphs: [
-        'Goodboy keeps the goal, the decisions and a running summary with the session, so a new agent starts informed instead of from a blank chat. A decision is recorded once with its reason. The summary lists what comes next and what the work learned.',
-        'A step on a model that does not keep the conversation, such as Cursor, Codex or Gemini, gets the earlier chat replayed as at most 8,000 estimated tokens. The original request is kept, shortened when it is very long, and the shared context and your new message come separately. The Context tab shows how full the context of each running agent is, and Copy context takes the three parts with you.',
+        'Goodboy keeps the goal, the decisions and a running summary with the session, so a new agent starts informed instead of from a blank chat. Goodboy records a decision once with its reason. The summary lists what comes next and what the work learned.',
+        "A step on a model that doesn't keep the conversation, such as Cursor, Codex or Gemini, gets the earlier chat replayed as at most 8,000 estimated tokens. Goodboy keeps the original request, shortened when it's very long. The shared context and your new message come separately. The Context tab shows how full the context of each running agent is, and Copy context lets you take the three parts with you.",
       ],
       links: [
         { label: 'Shared context', href: SITE.doc('context') },
@@ -116,7 +116,7 @@ export const FORGET_GUIDE = {
       {
         question: 'What is context rot?',
         answer:
-          'The loss of quality in a long session: repeated mistakes, forgotten rules, reopened decisions. The Claude Code documentation gives no fixed threshold, so judge by those signs.',
+          'The loss of quality in a long session, shown by repeated mistakes, forgotten rules and reopened decisions. The Claude Code documentation gives no fixed threshold, so judge by those signs.',
       },
       {
         question: 'When should I start a new session?',
@@ -126,12 +126,12 @@ export const FORGET_GUIDE = {
       {
         question: 'Is compaction safe?',
         answer:
-          'It keeps your requests and key code, and detailed instructions from early in the conversation can be lost. Put lasting rules in the brief file, not in the chat.',
+          'It keeps your requests and key code, but detailed instructions from early in the conversation can be lost. Put lasting rules in the brief file, not in the chat.',
       },
       {
         question: 'Do I need a memory tool, or is a file enough?',
         answer:
-          'A file covers rules that hold for every task. The goal and decisions of one task change too fast for it, so keep them with the session. Goodboy does that for you.',
+          'A file covers rules that hold for every task. The goal and decisions of one task change too fast for a file, so keep them with the session. Goodboy does that for you.',
       },
     ],
   },

@@ -12,6 +12,7 @@ export type WorkspacesState = {
   readonly switchingToWorkspaceId: WorkspaceId | null;
   readonly workspaceSwitchError: WorkspaceSwitchError | null;
   readonly workspaceFactsError: string | null;
+  readonly workspaceDetailError: WorkspaceSwitchError | null;
 };
 
 export const workspacesInitialState: WorkspacesState = {
@@ -21,4 +22,5 @@ export const workspacesInitialState: WorkspacesState = {
   switchingToWorkspaceId: null,
   workspaceSwitchError: null,
   workspaceFactsError: null,
+  workspaceDetailError: null,
 };
