@@ -11,8 +11,8 @@
 
 Each delegation is a line in the conversation (`AutoDelegationLines`). Lines
 read the delegation, attempt and agent rows, never the message text, so a
-reload draws the same lines. The lines after one reply share one list
-(`mergedBatchesOf`).
+reload draws the same lines. One Lead turn is one list, and a turn ends at your
+next message. An agent shows once, in its latest state (`turnAgentsOf`).
 
 - A settled line is bare: role chip, the task Auto gave and **Open**.
 - A line in flight (`AutoChildCard`, facts from `autoChildCardFactsOf`, no

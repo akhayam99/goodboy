@@ -7,7 +7,7 @@ import { useSessionRunHistory } from '../../../../../../../shared/hooks/useSessi
 import { useSessionWorkModel } from '../../../../../central/useSessionWorkModel';
 import { entriesOfView, type EntriesView } from '../../../../../timeline/activityView';
 import { logEntriesMatching } from '../../../../../timeline/logSearch';
-import { agentSpendById } from '../../../../../timeline/agentSpendById';
+import { agentSpendById } from '../../../../../../../shared/utils/agentSpendById';
 import type { TimelineTopLevelEntry } from '../../../../../timeline/buildTimelineGroups';
 import {
   buildTimelineStream,

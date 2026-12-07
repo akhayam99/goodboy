@@ -1,13 +1,22 @@
 import type { ReactNode } from 'react';
 import type { AutoDelegation } from '@goodboy/db';
+import type { Agent } from '@goodboy/types';
 import { cn } from '@goodboy/ui';
-import type { InsertionReply } from '../../../shared/types/transcriptInsertion';
+import type { InsertionLeadLine, InsertionReply } from '../../../shared/types/transcriptInsertion';
+import type { AutoTreeView } from '../../../store/slices/auto-view/state';
+import { AgentsCardStrip } from './AgentsCardStrip';
+import { agentRowsOf } from './agentRowsOf';
+import { agentsCardProgressOf } from './agentsCardProgressOf';
+import { AutoCardLead } from './AutoCardLead';
 import { AutoCardReply } from './AutoCardReply';
 import { autoCardHeadOf, type AutoCardHead } from './autoCardHeadOf';
 
 type Props = {
+  readonly view: AutoTreeView;
   readonly delegations: ReadonlyArray<AutoDelegation>;
+  readonly agents: ReadonlyArray<Agent>;
   readonly replies?: ReadonlyArray<InsertionReply>;
+  readonly leadLines?: ReadonlyArray<InsertionLeadLine>;
   readonly children: ReactNode;
 };
 
@@ -25,26 +34,53 @@ const wordClassOf = ({ head }: WordParams): string => {
   return head.isOpen ? 'text-foreground' : 'text-muted-foreground';
 };
 
-export const AutoTurnCard = ({ delegations, replies = [], children }: Props) => {
+export const AutoTurnCard = ({
+  view,
+  delegations,
+  agents,
+  replies = [],
+  leadLines = [],
+  children,
+}: Props) => {
   const head = autoCardHeadOf({ delegations });
+  const rows = agentRowsOf({ view, delegations, agents });
+  const progress = agentsCardProgressOf({ states: rows.map((row) => row.state) });
   return (
     <div
       role="group"
       data-soft-card=""
       aria-label={head.name}
-      className="flex min-w-0 flex-col gap-2"
+      className="flex min-w-0 flex-col gap-2 rounded-lg bg-elevated py-2"
     >
       <div className="flex min-h-6 min-w-0 items-center gap-2 px-3">
         <span className="text-ui text-foreground">{head.name}</span>
         <span className="min-w-0 truncate text-meta text-faint-foreground">{head.meta}</span>
         <span className="flex-1" />
+        {progress === null ? null : (
+          <span
+            data-agents-progress=""
+            className="shrink-0 text-meta tabular-nums text-faint-foreground"
+          >
+            {progress}
+          </span>
+        )}
         {head.isWordShown ? (
           <span className={cn('shrink-0 text-meta', wordClassOf({ head }))}>{head.word}</span>
         ) : null}
       </div>
+      <AgentsCardStrip
+        segments={rows.map((row) => ({
+          key: row.delegation.id,
+          state: row.state,
+          role: row.card.role,
+          agentId: row.card.childAgentId,
+          estimateKey: row.estimateKey,
+        }))}
+      />
       {replies.map((reply) => (
         <AutoCardReply key={reply.key} reply={reply} />
       ))}
+      {leadLines.length === 0 ? null : <AutoCardLead lines={leadLines} />}
       {children}
     </div>
   );

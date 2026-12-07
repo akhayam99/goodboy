@@ -110,10 +110,12 @@ reads is in
 Spend on screen is worked out from the telemetry rows of each agent's runs,
 background summaries left out. One function owns each number.
 
-- `agentOwnSpendById` (`features/session/timeline/`) is an agent's own spend:
-  every run in its history and its current run. Tree rows, branch lines and the
-  phone read it, so a helper of a helper counts once.
-- `agentSpendById` adds every agent under it. Timeline rows and run costs read it.
+- `agentOwnSpendById` (`shared/utils/`) is an agent's own spend: every run in
+  its history and its current run. Tree rows, branch lines and the phone read it,
+  so a helper of a helper counts once.
+- `agentSpendById` adds every agent under it. Timeline rows, run costs and the
+  cost of a row in the agents card (`useAgentSpendById`, worded by `spendTextOf`)
+  read it, so a row cost is the same number as that agent's part of the head split.
 - `leadSpendOf` gives one agent both, and `leadSpendRowsOf` words them: the chip
   says the total once, and the popover lists **Lead** and the three costliest
   direct agents (each with everything under it, from `agentSpendById`), the rest

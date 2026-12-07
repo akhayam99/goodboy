@@ -470,6 +470,7 @@ type ViewParams = {
   readonly spentUsd: number;
   readonly reservedUsd: number;
   readonly pendingRefusal?: AutoPendingRefusal | null;
+  readonly askTimes?: ReadonlyArray<number>;
 };
 
 const viewOf = ({
@@ -479,8 +480,10 @@ const viewOf = ({
   spentUsd,
   reservedUsd,
   pendingRefusal = null,
+  askTimes = [],
 }: ViewParams): AutoTreeView => ({
   pendingRefusal,
+  askTimes,
   pendingMessages: [],
   droppedMessageIds: [],
   deliveredResults: [],
@@ -759,6 +762,7 @@ export const autoSceneOf = ({ state }: SceneParams): AutoSceneData => {
           artifacts: [PLAN_APPROVED],
           spentUsd: 0.53,
           reservedUsd: 0,
+          askTimes: [Date.parse(at({ time: '12:09:00' }))],
         }),
         agents: [
           root('completed', '12:15:30'),
