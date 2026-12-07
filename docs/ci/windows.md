@@ -1,0 +1,41 @@
+# Windows CI
+
+> **Read this when** you change Rust that may compile differently on Windows,
+> a `cfg(unix)` or `cfg(windows)` gate, or the Windows bundle config. **Not
+> for** the macOS checks ([macos.md](macos.md)) or the release steps
+> ([../release.md](../release.md)).
+
+## What runs
+
+The `windows` job in `.github/workflows/rust.yml` runs on `windows-latest`
+for the app crate, with the same features as the Linux job and a stub
+frontend page:
+
+- `cargo check --locked`
+- `cargo clippy --locked --all-targets -- -D warnings`
+- `cargo test --locked --no-run`: the tests compile, they do not run yet.
+
+On a pull request its steps skip unless the change touches
+`apps/desktop/src-tauri/**`, `rust-toolchain.toml` or `rust.yml`. The cargo
+cache is keyed on `Cargo.lock` and the toolchain, like the Linux one. The
+job is advisory: it is not a required check. `rust.yml` also has a manual
+trigger, so a branch without a pull request can run it with
+`gh workflow run rust.yml --ref <branch>`.
+
+## Keeping it green
+
+- Code only unix uses (a unix socket, `ps`, a sh fake CLI) stays behind
+  `cfg(unix)`. When a whole module waits for its Windows half, it carries
+  `cfg_attr(not(unix), allow(dead_code))`, the pattern the macOS-only modules
+  already use; the Windows half removes it.
+- A test that stages a sh fake CLI (`fake_cli.rs`) or calls
+  `std::os::unix::fs::symlink` is gated `#[cfg(unix)]` one test at a time,
+  with the imports only it uses, so the pure tests in the same module still
+  build on Windows.
+
+## Bundle
+
+`apps/desktop/src-tauri/tauri.windows.conf.json` is merged over
+`tauri.conf.json` on Windows only. It builds one NSIS installer that installs
+per user (no admin prompt). The speech helper in `bundle.macOS.files` is read
+by the macOS bundler only, so a Windows bundle never asks for it.
