@@ -7,6 +7,8 @@ import { showTerminalTab } from '../../showTerminalTab';
 import { TerminalCloseArmContext } from './terminalCloseArmContext';
 import { useTerminalCloseArm } from './useTerminalCloseArm';
 import { TerminalHeadTab } from './TerminalHeadTab';
+import { TerminalHeadWidthContext } from './terminalHeadWidthContext';
+import { terminalTabWidthOf } from '../../terminalTabWidthOf';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -32,7 +34,9 @@ export const TerminalHeadTabsList = ({ workspaceId, isShown, handleKey, onShow }
   const stripId = useId();
   const own = useTerminalCloseArm();
   const closeArm = useContext(TerminalCloseArmContext) ?? own;
+  const head = useContext(TerminalHeadWidthContext);
   const tabs = terminals.map((terminal) => terminal.tab);
+  const width = head === null ? null : terminalTabWidthOf({ head, count: tabs.length });
   const domIdOf = ({ tab }: ShowParams): string => `${stripId}-${tab.id}`;
 
   const show = ({ tab }: ShowParams): void => {
@@ -80,6 +84,7 @@ export const TerminalHeadTabsList = ({ workspaceId, isShown, handleKey, onShow }
           key={terminal.tab.id}
           terminal={terminal}
           domId={domIdOf({ tab: terminal.tab })}
+          width={width}
           handleKey={handleKey}
           isSelected={isShown && terminal.tab.id === selectedId}
           isBusy={dock.busyIds.has(terminal.tab.id)}

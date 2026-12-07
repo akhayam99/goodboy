@@ -324,6 +324,7 @@ diff-tree-indent
 dock-card-pull-request
 dock-chrome-merged
 dock-chrome-monitor
+dock-chrome-shells
 dock-merged-tabs
 dock-pair
 dock-stack

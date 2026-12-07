@@ -138,6 +138,8 @@ Close the last tool and the page is whole again. The tools stay open as you move
 
 The terminal has one tab per worktree of the session, named after its project. A shell that ends with an error keeps its output and offers Restart.
 
+As shells multiply, the tabs shrink evenly like browser tabs, down to the icon and its status dot. Past that the strip scrolls on its own and keeps the tab you picked in view.
+
 Above the prompt, the terminal suggests one command at a time, such as the failing test or a new migration. It shows the whole command and its folder, with **Run** or **Add to prompt**, and **Not now**.
 
 - Only a script Goodboy found, with nothing added from outside, runs on the click.

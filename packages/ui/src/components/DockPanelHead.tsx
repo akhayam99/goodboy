@@ -144,7 +144,7 @@ export const DockPanelHead = ({
             />
           )}
           {titleContent != null ? (
-            <div className="flex min-w-0 items-center text-heading text-foreground">
+            <div className="flex min-w-0 flex-1 items-center text-heading text-foreground">
               {titleContent}
             </div>
           ) : (

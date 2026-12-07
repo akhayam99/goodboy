@@ -50,8 +50,16 @@ owner `ws:<workspaceId>`, drawer `sessionId: null`).
   tabs in its own strip, beside Browser and Ask (`DockGridCell.tabNode`, `tabAdd`). The
   strip is the only row: no tool row stacks under the head, and the folder chip and the
   Run menu sit at the head's end, before More and Close.
-- **A tab** is a state dot, the name (double click renames) and an x that shows on hover
-  and on the shown tab. The dot is `running`, `idle`, `stopped` (the shell exited),
+- **The strip shrinks like a browser.** The head measures its free width
+  (`TerminalDockHead`, `useElementWidth`) and every tab takes one even width from
+  `terminalTabWidthOf`: 160px down to a 64px floor that holds only the dot and the
+  terminal icon; the name stays the tab's label and in its hover card. Past the floor
+  the strip scrolls in its own `ScrollFade`, so it never runs under the chip, Run or the
+  menu, and the selected tab scrolls into view. A merged cell keeps natural widths in
+  its own scroller.
+- **A tab** is a state dot, the terminal icon, the name (double click renames) and an x,
+  on every tab at any width (no action shows only on hover). Below 96px an exited tab
+  keeps its Restart only while it is the shown tab. The dot is `running`, `idle`, `stopped` (the shell exited),
   `failed` (the last command exited non-zero, or the shell did not open) or `needsYou`
   (a run that opened no port in 30 seconds and still runs), from `terminalTabStateOf`. An exited tab keeps a Restart beside the x. There is no port chip.
 - **Hover on a tab** (`TerminalTabCard` on the shared `HoverCard`, a registered hover
