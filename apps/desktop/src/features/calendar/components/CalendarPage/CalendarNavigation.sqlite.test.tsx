@@ -33,7 +33,7 @@ import {
 } from '../../../../store/storyHarness';
 import { pressShortcut } from '../../../../__tests__/helpers/pressKey';
 import { dayStartOf } from '../../dayStartOf';
-import { weekRangeOf } from '../../weekRangeOf';
+import { calendarRangeOf } from '../../calendarRangeOf';
 import { CalendarPage } from './index';
 
 const MAC: CalendarSource = {
@@ -74,8 +74,9 @@ const eventOf = ({ id, title, start, minutes }: EventParams): CalendarEvent => (
 
 const NOW = new Date(2026, 10, 12, 9, 0, 0).getTime();
 const TODAY = dayStartOf({ at: NOW });
-const THIS_WEEK = weekRangeOf({ now: TODAY });
-const NEXT_WEEK = weekRangeOf({ now: dayStartOf({ at: TODAY, dayOffset: 7 }) });
+const THIS_WEEK = calendarRangeOf({ from: TODAY, days: 7 });
+const NEXT_WEEK = calendarRangeOf({ from: dayStartOf({ at: TODAY, dayOffset: 7 }), days: 7 });
+const EARLIER_WEEK = calendarRangeOf({ from: dayStartOf({ at: TODAY, dayOffset: -7 }), days: 7 });
 const HOUR_MS = 3_600_000;
 
 const SYNC = eventOf({
@@ -92,16 +93,31 @@ const PLANNING = eventOf({
   minutes: 60,
 });
 
+const RETRO = eventOf({
+  id: 'retro',
+  title: 'Cascadia retro',
+  start: EARLIER_WEEK.from + 24 * HOUR_MS + 11 * HOUR_MS,
+  minutes: 30,
+});
+
 type ListArgs = {
   readonly from: number;
+  readonly to: number;
 };
 
 const listed: Array<number> = [];
+const ranges: Array<ListArgs> = [];
 
 const answerByWeek = (args: ListArgs) => {
   listed.push(args.from);
-  const items = args.from === THIS_WEEK.from ? [SYNC] : [PLANNING];
-  return { items, failedSources: [] };
+  ranges.push({ from: args.from, to: args.to });
+  if (args.from === THIS_WEEK.from) {
+    return { items: [SYNC], failedSources: [] };
+  }
+  if (args.from === EARLIER_WEEK.from) {
+    return { items: [RETRO], failedSources: [] };
+  }
+  return { items: [PLANNING], failedSources: [] };
 };
 
 let useAppStore: StoryStore;
@@ -121,6 +137,7 @@ afterAll(() => {
 
 beforeEach(async () => {
   listed.length = 0;
+  ranges.length = 0;
   await resetStoryStore();
   const db = await openStorySqlite();
   workspaceId = nextWorkspaceId();
@@ -132,6 +149,81 @@ beforeEach(async () => {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+});
+
+describe('the range the calendar page opens on', () => {
+  it('reads today and the six days after it, and nothing before', async () => {
+    showPage();
+    await screen.findByText('Harborline weekly sync');
+
+    expect(ranges[0]).toEqual({ from: TODAY, to: dayStartOf({ at: TODAY, dayOffset: 7 }) });
+    expect(ranges.every((range) => range.from >= TODAY)).toBe(true);
+  });
+
+  it('reads only the days on screen when the day view is chosen', async () => {
+    showPage();
+    await screen.findByText('Harborline weekly sync');
+    ranges.length = 0;
+
+    await act(async () => pressShortcut({ id: 'calendar.day' }));
+
+    await waitFor(() =>
+      expect(ranges).toContainEqual({ from: TODAY, to: dayStartOf({ at: TODAY, dayOffset: 1 }) }),
+    );
+  });
+
+  it('steps one whole span back on purpose, then Today returns', async () => {
+    showPage();
+    await screen.findByText('Harborline weekly sync');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
+
+    expect(await screen.findByText('Cascadia retro')).toBeTruthy();
+    expect(useAppStore.getState().calendarShownDay).toBe(EARLIER_WEEK.from);
+    expect(ranges).toContainEqual({ from: EARLIER_WEEK.from, to: TODAY });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Today' }));
+
+    expect(await screen.findByText('Harborline weekly sync')).toBeTruthy();
+    expect(screen.queryByText('Cascadia retro')).toBeNull();
+    expect(useAppStore.getState().calendarShownDay).toBeNull();
+  });
+
+  it.each([
+    ['Monday', new Date(2026, 10, 9, 9, 0, 0), 'Mon Nov 9 to Sun Nov 15'],
+    ['Wednesday', new Date(2026, 10, 11, 9, 0, 0), 'Wed Nov 11 to Tue Nov 17'],
+    ['Saturday', new Date(2026, 10, 14, 10, 5, 0), 'Sat Nov 14 to Fri Nov 20'],
+    ['Sunday', new Date(2026, 10, 15, 22, 40, 0), 'Sun Nov 15 to Sat Nov 21'],
+    ['the last Saturday of a month', new Date(2026, 10, 28, 9, 0, 0), 'Sat Nov 28 to Fri Dec 4'],
+  ])('opens on %s with that day first and the six days after', async (_name, opened, label) => {
+    vi.setSystemTime(opened);
+    const day = dayStartOf({ at: opened.getTime() });
+    try {
+      showPage();
+      await waitFor(() => expect(ranges.length).toBeGreaterThan(0));
+
+      expect(ranges[0]).toEqual({ from: day, to: dayStartOf({ at: day, dayOffset: 7 }) });
+      expect(await screen.findByText(label)).toBeTruthy();
+    } finally {
+      vi.setSystemTime(NOW);
+    }
+  });
+
+  it('starts a week that holds a daylight saving change at midnight on every day', async () => {
+    const opened = new Date(2026, 9, 24, 9, 0, 0);
+    vi.setSystemTime(opened);
+    try {
+      showPage();
+      await waitFor(() => expect(ranges.length).toBeGreaterThan(0));
+
+      const range = ranges[0];
+      expect(new Date(range?.from ?? 0).getHours()).toBe(0);
+      expect(new Date(range?.to ?? 0).getHours()).toBe(0);
+      expect(new Date(range?.to ?? 0).getDate()).toBe(31);
+    } finally {
+      vi.setSystemTime(NOW);
+    }
+  });
 });
 
 describe('moving through time on the calendar page', () => {

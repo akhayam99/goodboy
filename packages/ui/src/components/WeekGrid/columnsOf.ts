@@ -4,7 +4,6 @@ import type { WeekGridDay } from './types';
 type Params = {
   readonly days: ReadonlyArray<WeekGridDay>;
   readonly width: number;
-  readonly weekendShare: number;
 };
 
 export type Columns = {
@@ -12,8 +11,8 @@ export type Columns = {
   readonly widths: ReadonlyArray<number>;
 };
 
-export const columnsOf = ({ days, width, weekendShare }: Params): Columns => {
-  const shares = days.map((day) => (day.isWeekend ? weekendShare : 1));
+export const columnsOf = ({ days, width }: Params): Columns => {
+  const shares = days.map(() => 1);
   const total = Math.max(
     shares.reduce((sum, share) => sum + share, 0),
     1,

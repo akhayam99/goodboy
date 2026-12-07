@@ -7,8 +7,8 @@ import {
   type CalendarSourceId,
 } from '@goodboy/types';
 import { calendarWeekOf } from './calendarWeekOf';
+import { dayStartOf } from './dayStartOf';
 import { eventCardOf } from './eventCardOf';
-import { weekRangeOf } from './weekRangeOf';
 
 const MINUTE = 60_000;
 const NOW = new Date(2026, 11, 2, 11, 20).getTime();
@@ -128,7 +128,8 @@ describe('eventCardOf', () => {
       events: [event],
       roles: [],
       now: NOW,
-      shown: weekRangeOf({ now: NOW }).from,
+      shown: dayStartOf({ at: NOW }),
+      days: 7,
     });
     const block = week.days.flatMap((day) => day.blocks)[0];
     expect(block).toMatchObject({

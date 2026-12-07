@@ -223,7 +223,6 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
           span: calendarSpan,
           onStep: ({ direction }) =>
             stepShownDay({
-              span: calendarSpan,
               days: calendarSpan === 'day' ? 1 : 7,
               direction,
               now: Date.now(),
