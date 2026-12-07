@@ -89,7 +89,8 @@ describe('the run page scenes', () => {
     expect(titles[0]?.textContent).toMatch(/^Why does the ledger retry post a second credit/);
     const page = partOf({ root: head, selector: '[data-session-head-page]' });
     expect(page.contains(titles[0] ?? page)).toBe(true);
-    expect(within(head).queryByRole('button', { name: /Limit: / })).toBeNull();
+    expect(within(head).queryByRole('button', { name: /^Limit: / })).toBeNull();
+    within(head).getByRole('button', { name: /^Spend .*\. Limit: / });
     expect(screen.getAllByRole('button', { name: /^Limit: / })).toHaveLength(1);
     expect(head.querySelectorAll('[data-session-crumbs]')).toHaveLength(1);
     expect(head.querySelector('[data-session-head-meta]')).toBeNull();
