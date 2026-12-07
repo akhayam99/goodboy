@@ -464,6 +464,7 @@ fn spawn_one<E: TurnEmitter>(
             session_id: args.session_id,
             mount_id: args.mount_id,
             run_id: Some(args.run_id),
+            cli: crate::providers::cli_args::Cli::of_binary(args.binary),
         },
     );
 

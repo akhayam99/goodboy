@@ -75,6 +75,10 @@ This matters only where `--add-dir` confines: Codex in `workspace-write` and Cla
 
 A named pipe created without security attributes gets a default DACL that lets Everyone and the anonymous account read it, so the pipe in `proc/named_pipe.rs` carries a protected DACL for the current user's SID only; a test opens it with an anonymous token and expects access denied. Do not check that the pipe exists with `Path::exists` or any other file call: opening the name takes a pipe instance, so `serving` on Windows reads only the listener flag.
 
+### On Windows the prompt writes the call for the shell of the provider
+
+`"$GOODBOY_BIN" query` only expands in bash. In PowerShell it runs nothing, and a quoted path needs `& "$env:GOODBOY_BIN" query`. `apps/desktop/src-tauri/src/query_bridge/invocation.rs` picks the form from the provider and whether Git Bash is found, and a test pins each provider on each platform. A provider whose shell is not read from its docs stays on the bash form: add its row to the test when you read it. The rebase prompt in `useRebaseAgent` still writes the bash form and falls back to `git push`.
+
 ### Codex needs the own git folder of a linked worktree, not only the common one
 
 A session worktree keeps its index, `HEAD` and `rebase-merge` in `<repo>/.git/worktrees/<name>`. With only `<repo>/.git` as an `--add-dir` root, Codex in `workspace-write` fails a commit on `index.lock` and a rebase on `rebase-merge` ("Operation not permitted"); adding the per-worktree folder fixes both (checked with Codex 0.162.1).

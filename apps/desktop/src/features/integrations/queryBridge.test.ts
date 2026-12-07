@@ -5,7 +5,30 @@ const { invoke } = vi.hoisted(() => ({ invoke: vi.fn() }));
 
 vi.mock('@tauri-apps/api/core', () => ({ invoke }));
 
-import { isQueryBridgeServing } from './queryBridge';
+import { isQueryBridgeServing, queryBridgeInvocation } from './queryBridge';
+
+describe('queryBridgeInvocation', () => {
+  beforeEach(() => {
+    invoke.mockReset();
+  });
+
+  it('asks the backend for the form of one provider', async () => {
+    invoke.mockResolvedValueOnce('& "$env:GOODBOY_BIN" query');
+
+    await expect(queryBridgeInvocation({ provider: 'codex' })).resolves.toBe(
+      '& "$env:GOODBOY_BIN" query',
+    );
+    expect(invoke).toHaveBeenCalledWith('query_bridge_invocation', { provider: 'codex' });
+  });
+
+  it('falls back to the bash form when the command is unreachable', async () => {
+    invoke.mockRejectedValueOnce(new Error('command not found'));
+
+    await expect(queryBridgeInvocation({ provider: 'codex' })).resolves.toBe(
+      '"$GOODBOY_BIN" query',
+    );
+  });
+});
 
 describe('isQueryBridgeServing', () => {
   beforeEach(() => {
