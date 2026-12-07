@@ -42,8 +42,8 @@ Choose which providers a workspace uses and in what order. Open **Settings › T
 
 **Provider priority** decides which provider wins when several fit:
 
-- **By order**: your order wins, and a provider at 80% of its limit goes after the rest. New workspaces start here.
-- **By load**: the provider that has used the least of its limit wins, then the one with fewer recent agents, then your order.
+- **By order** lets your order win, and a provider at 80% of its limit goes after the rest. New workspaces start here.
+- **By load** picks the provider that has used the least of its limit, then the one with fewer recent agents, then your order.
 
 Under the order, three lines help you read the state:
 
@@ -70,15 +70,17 @@ While the workspace has an older plan run, the **Older plan runs** band of **Wor
 
 ### Your own provider
 
-Add any service that answers like the OpenAI API, such as a gateway, a hosted model or a local server. Open **Connections**, **Providers**, then **Add a provider**, and give it a name, a base URL and a key. **Test the key** asks the service for its models first: when it refuses, you see its host and status and nothing is saved. Then untick or rename models, and add a price per million tokens if you know it. Without a price, spend says price unknown. The key stays in your system keychain, and a provider you add stays off for Auto until you turn it on in **Provider order**.
+Add any service that answers like the OpenAI API, such as a gateway, a hosted model or a local server. Open **Connections**, **Providers**, then **Add a provider**, and give it a name, a base URL and a key. **Test the key** asks the service for its models first. When it refuses, you see its host and status and nothing is saved. Then untick or rename models, and add a price per million tokens if you know it. Without a price, spend says price unknown.
+
+The key stays in your system keychain, and a provider you add stays off for Auto until you turn it on in **Provider order**.
 
 ### Agents you run
 
-Run any agent that speaks the Agent Client Protocol. Open **Connections**, **Providers**, then **Add an agent**, and give it a name, a command and its arguments. **Test the agent** starts it once. If it is not found, is not an agent, needs a sign in or never asks before it changes something, you see why and nothing is saved.
+Run any agent that speaks the Agent Client Protocol. Open **Connections**, **Providers**, then **Add an agent**, and give it a name, a command and its arguments. **Test the agent** starts it once. If it isn't found, isn't an agent, needs a sign in or never asks before it changes something, you see why and nothing is saved.
 
-**Add Grok Build** fills in the name, the command and the arguments for you. If Grok Build is not installed, or needs a sign in, the message names the step to take and nothing is saved.
+**Add Grok Build** fills in the name, the command and the arguments for you. If Grok Build isn't installed, or needs a sign in, the message names the step to take and nothing is saved.
 
-The agent runs in the safest mode it offers, and your level decides each ask. Spend says price unknown. It stays off for Auto.
+The agent runs in the safest mode it offers, and your level decides each ask. Spend says price unknown, and the agent stays off for Auto.
 
 ### Model picker
 
@@ -93,9 +95,9 @@ Pick a model with the reason next to it. The picker leads with **Auto** and what
 
 ### Impact
 
-See what Goodboy got done and what it cost over **7 days**, **30 days** or **All time**. Impact has three tabs: **Overview**, **Spend** and **Agents**. **Overview** shows sessions, merged pull requests, resolved reviews and runs by workflows, then **Shipped** and **Flow** as sections below; a tile jumps to the section it counts. The top bar doesn't show the cost: **Spend** is here. A provider or a session opened from **Spend** names itself in the studio bar as **Impact › Spend › Claude**; **Spend** goes back to the list and **Impact** to the overview.
+See what Goodboy got done and what it cost over **7 days**, **30 days** or **All time**. Impact has three tabs: **Overview**, **Spend** and **Agents**. **Overview** shows sessions, merged pull requests, resolved reviews and runs by workflows, then **Shipped** and **Flow** as sections below. A tile jumps to the section it counts. The top bar doesn't show the cost, but **Spend** does. A provider or a session opened from **Spend** names itself in the studio bar as **Impact › Spend › Claude**. There, **Spend** goes back to the list and **Impact** goes back to the overview.
 
-**Agents** shows which roles did the work, on which models, at which effort and for what cost; open a role to see its models. **Pinned** is the share of turns that ran on a model you pinned. Goodboy records how each turn was picked as it starts: the Lead's pick, a fallback, a pin or the best candidate. A turn stays pinned after you remove the pin. Turns from before that stay not known, and a line says so. Its cost counts agent turns only, so it is lower than **Spend**, and a turn with no recorded cost is left out of the cost instead of counted as free.
+**Agents** shows which roles did the work, on which models, at which effort and for what cost. Open a role to see its models. **Pinned** is the share of turns that ran on a model you pinned. Goodboy records how each turn was picked as it starts: the Lead's pick, a fallback, a pin or the best candidate. A turn stays pinned after you remove the pin. Turns from before that stay not known, and a line says so. Its cost counts agent turns only, so it is lower than **Spend**, and a turn with no recorded cost is left out of the cost instead of counted as free.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-impact-overview-dark.webp">

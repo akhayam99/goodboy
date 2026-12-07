@@ -346,8 +346,11 @@ type ExcludedRow = {
 export const readSearchIndexStatus = async ({ db }: DatabaseParams): Promise<SearchIndexStatus> => {
   const [size] = await db.select<SizeRow>(
     `SELECT SUM(pgsize) AS bytes FROM dbstat
-     WHERE name LIKE 'search\\_%' ESCAPE '\\' OR name LIKE 'idx\\_search\\_%' ESCAPE '\\'
-       OR name LIKE 'sqlite\\_autoindex\\_search\\_%' ESCAPE '\\'`,
+     WHERE name IN (
+       SELECT name FROM sqlite_schema
+       WHERE name LIKE 'search\\_%' ESCAPE '\\' OR name LIKE 'idx\\_search\\_%' ESCAPE '\\'
+         OR name LIKE 'sqlite\\_autoindex\\_search\\_%' ESCAPE '\\'
+     )`,
   );
   const [docs] = await db.select<CountRow>('SELECT COUNT(*) AS count FROM search_docs');
   const excluded = await db.select<ExcludedRow>(

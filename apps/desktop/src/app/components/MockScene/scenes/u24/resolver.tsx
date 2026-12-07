@@ -49,11 +49,6 @@ const CODEX_ONLY: ProviderPolicy = [
   { id: 'anthropic', state: 'off' },
 ];
 
-const ANTHROPIC_ON: ProviderPolicy = [
-  { id: 'anthropic', state: 'on' },
-  { id: 'codex', state: 'on' },
-];
-
 type SeedParams = {
   readonly policy: ProviderPolicy;
 };
@@ -197,11 +192,4 @@ const ModelsOverApp = ({ policy, openRole, scrollTo, page }: Props) => {
 
 export const U24_RESOLVER_SCENES: Readonly<Record<string, ComponentType>> = {
   'models-codex-only': () => <ModelsOverApp policy={CODEX_ONLY} page="every" />,
-  'models-anthropic-on': () => <ModelsOverApp policy={ANTHROPIC_ON} page="every" />,
-  'models-anthropic-sized': () => (
-    <ModelsOverApp policy={ANTHROPIC_ON} openRole="Implementer" page="every" />
-  ),
-  'models-anthropic-tasks': () => (
-    <ModelsOverApp policy={ANTHROPIC_ON} scrollTo="Background tasks" page="models" />
-  ),
 };

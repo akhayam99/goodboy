@@ -17,7 +17,7 @@ type RequestParams = {
   readonly facts?: Partial<BrowserRequestFacts>;
 };
 
-const requestOf = ({
+const networkRequestOf = ({
   seq,
   method,
   text,
@@ -59,7 +59,7 @@ export const NETWORK_READ: BrowserConsoleRead = {
   watermark: 0,
   isHeard: true,
   entries: [
-    requestOf({
+    networkRequestOf({
       seq: 1,
       method: 'GET',
       text: '/checkout',
@@ -69,7 +69,7 @@ export const NETWORK_READ: BrowserConsoleRead = {
       start: 0,
       duration: 612,
     }),
-    requestOf({
+    networkRequestOf({
       seq: 2,
       method: 'GET',
       text: '/src/main.tsx',
@@ -79,7 +79,7 @@ export const NETWORK_READ: BrowserConsoleRead = {
       start: 44,
       duration: 8,
     }),
-    requestOf({
+    networkRequestOf({
       seq: 3,
       method: 'GET',
       text: '/src/app.css',
@@ -89,7 +89,7 @@ export const NETWORK_READ: BrowserConsoleRead = {
       start: 46,
       duration: 6,
     }),
-    requestOf({
+    networkRequestOf({
       seq: 4,
       method: 'GET',
       text: '/@vite/hmr',
@@ -100,7 +100,7 @@ export const NETWORK_READ: BrowserConsoleRead = {
       duration: null,
       facts: { socket: { phase: 'open', sent: 1, received: 3, code: null } },
     }),
-    requestOf({
+    networkRequestOf({
       seq: 5,
       method: 'GET',
       text: '/api/session',
@@ -110,7 +110,7 @@ export const NETWORK_READ: BrowserConsoleRead = {
       start: 120,
       duration: 21,
     }),
-    requestOf({
+    networkRequestOf({
       seq: 6,
       method: 'GET',
       text: '/api/cart',
@@ -125,7 +125,7 @@ export const NETWORK_READ: BrowserConsoleRead = {
         phases: { wait: 51, download: 13 },
       },
     }),
-    requestOf({
+    networkRequestOf({
       seq: 7,
       method: 'GET',
       text: '/api/rates',
@@ -135,7 +135,7 @@ export const NETWORK_READ: BrowserConsoleRead = {
       start: 130,
       duration: 92,
     }),
-    requestOf({
+    networkRequestOf({
       seq: 8,
       method: 'GET',
       text: '/img/ledger.svg',
@@ -145,7 +145,7 @@ export const NETWORK_READ: BrowserConsoleRead = {
       start: 200,
       duration: 12,
     }),
-    requestOf({
+    networkRequestOf({
       seq: 9,
       method: 'POST',
       text: '/api/charge',
@@ -162,7 +162,7 @@ export const NETWORK_READ: BrowserConsoleRead = {
         phases: { wait: 304, download: 76 },
       },
     }),
-    requestOf({
+    networkRequestOf({
       seq: 10,
       method: 'POST',
       text: '/api/events',

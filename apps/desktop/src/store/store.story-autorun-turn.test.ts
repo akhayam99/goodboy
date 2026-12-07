@@ -310,75 +310,6 @@ beforeEach(async () => {
 });
 
 describe('story: an autorun step turn and what follows it', () => {
-  it('summarizes a step that emits its done marker and starts the next step', async () => {
-    storySpies.runTurn
-      .mockImplementationOnce(
-        streamOf({ text: `ledger export done <<step-done id="${IMPLEMENT_AGENT}">>` }),
-      )
-      .mockImplementation(streamOf({ text: '<<ctx-question>>ship it now?<</ctx-question>>' }));
-
-    await sendStepTurn({ content: 'implement the export' });
-
-    expect(statusWrites({ agentId: IMPLEMENT_AGENT })).toContainEqual(
-      expect.objectContaining({ status: 'completed', outputSummary: STEP_SUMMARY }),
-    );
-    await vi.waitFor(() =>
-      expect(statusWrites({ agentId: REVIEW_AGENT })).toContainEqual(
-        expect.objectContaining({ status: 'running' }),
-      ),
-    );
-    await vi.waitFor(() => expect(storySpies.runTurn).toHaveBeenCalledTimes(2));
-  });
-
-  it('continues a step without its marker exactly once, then skips it as not finished', async () => {
-    storySpies.runTurn.mockImplementation(streamOf({ text: 'stopped before the end' }));
-
-    await sendStepTurn({ content: 'implement the export' });
-    await vi.waitFor(() =>
-      expect(statusWrites({ agentId: IMPLEMENT_AGENT })).toContainEqual(
-        expect.objectContaining({
-          status: 'skipped',
-          outputSummary: 'The agent stopped without finishing and without saying why.',
-        }),
-      ),
-    );
-
-    await vi.waitFor(() =>
-      expect(statusWrites({ agentId: REVIEW_AGENT })).toContainEqual(
-        expect.objectContaining({ status: 'running' }),
-      ),
-    );
-    const continuePrompt = String(
-      (storySpies.runTurn.mock.calls[1]?.[0] as { readonly prompt?: unknown } | undefined)
-        ?.prompt ?? '',
-    );
-    expect(continuePrompt).toContain('Continue with the remaining work now.');
-    expect(continuePrompt).toContain('a question in plain prose never reaches the user');
-    expect(statusWrites({ agentId: IMPLEMENT_AGENT })).not.toContainEqual(
-      expect.objectContaining({ status: 'failed' }),
-    );
-    expect(notificationTitles()).toContain('Implement did not finish');
-    expect(useAppStore.getState().workflowContinueAttempts).toEqual({});
-  });
-
-  it('neither advances nor continues a step that stopped to ask a question', async () => {
-    storySpies.runTurn.mockImplementation(
-      streamOf({ text: 'I need input. <<ctx-question>>which export format?<</ctx-question>>' }),
-    );
-
-    await sendStepTurn({ content: 'implement the export' });
-
-    expect(storySpies.runTurn).toHaveBeenCalledTimes(1);
-    expect(statusWrites({ agentId: IMPLEMENT_AGENT })).not.toContainEqual(
-      expect.objectContaining({ status: 'failed' }),
-    );
-    expect(statusWrites({ agentId: IMPLEMENT_AGENT })).not.toContainEqual(
-      expect.objectContaining({ status: 'completed' }),
-    );
-    expect(statusWrites({ agentId: REVIEW_AGENT })).toEqual([]);
-    expect(notificationTitles()).not.toContain('Step paused on Implement');
-  });
-
   it('waits for the user when the step asks for approval in prose', async () => {
     storySpies.runTurn.mockImplementation(
       streamOf({ text: 'Checks are green.\n\nConfermi il force-push prima che proceda?' }),
@@ -418,49 +349,6 @@ describe('story: an autorun step turn and what follows it', () => {
       expect.objectContaining({ status: 'completed' }),
     );
     expect(statusWrites({ agentId: REVIEW_AGENT })).toEqual([]);
-  });
-
-  it('plans a fallback onto another connected provider when the provider fails', async () => {
-    useAppStore.setState({
-      providers: [
-        ...connectedAnthropicState().providers,
-        {
-          id: 'codex',
-          binary: 'codex',
-          connection: 'connected',
-          name: 'Codex',
-          installation: 'installed',
-        },
-      ],
-      authResults: {
-        anthropic: { state: 'connected', identity: 'test' },
-        codex: { state: 'connected', identity: 'test' },
-      },
-    } as never);
-    storySpies.runTurn
-      .mockImplementationOnce(async function* failing(): AsyncIterable<TurnEvent> {
-        yield* [];
-        throw new Error('Claude usage limit reached');
-      })
-      .mockImplementationOnce(
-        streamOf({ text: `picked up on the fallback <<step-done id="${IMPLEMENT_AGENT}">>` }),
-      )
-      .mockImplementation(streamOf({ text: '<<ctx-question>>ship it now?<</ctx-question>>' }));
-
-    await sendStepTurn({ content: 'implement the export' });
-
-    const attempts = storySpies.runTurn.mock.calls.map(([args]) => {
-      const { provider, model } = args as { readonly provider?: unknown; readonly model?: unknown };
-      return `${String(provider)}/${String(model)}`;
-    });
-    expect(attempts.slice(0, 2)).toEqual([
-      'anthropic/claude-sonnet-5-5',
-      expect.stringMatching(/^codex\//),
-    ]);
-    expect(statusWrites({ agentId: IMPLEMENT_AGENT })).toContainEqual(
-      expect.objectContaining({ status: 'completed' }),
-    );
-    await vi.waitFor(() => expect(storySpies.runTurn).toHaveBeenCalledTimes(3));
   });
 
   it('gives the writer lease back after a resolver turn and drains the queue once', async () => {

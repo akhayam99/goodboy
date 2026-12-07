@@ -23,7 +23,7 @@ type ValueParams = {
   readonly label: string;
 };
 
-const valueOf = ({ line, label }: ValueParams) =>
+const givenValueOf = ({ line, label }: ValueParams) =>
   line.startsWith(`${label}: `) ? line.slice(label.length + 2).trim() : null;
 
 export const givenOf = ({ text }: Params): Given => {
@@ -35,7 +35,7 @@ export const givenOf = ({ text }: Params): Given => {
   for (const raw of text.split('\n')) {
     const line = raw.trim();
     const current = checks.at(-1);
-    const check = valueOf({ line, label: 'Check' });
+    const check = givenValueOf({ line, label: 'Check' });
     if (check !== null) {
       isPaths = false;
       checks.push({ name: check, conclusion: null, url: null, log: null });
@@ -51,14 +51,14 @@ export const givenOf = ({ text }: Params): Given => {
       }
       continue;
     }
-    pullRequest = valueOf({ line, label: 'Pull request' }) ?? pullRequest;
-    head = valueOf({ line, label: 'Head' }) ?? head;
+    pullRequest = givenValueOf({ line, label: 'Pull request' }) ?? pullRequest;
+    head = givenValueOf({ line, label: 'Head' }) ?? head;
     if (current === undefined) {
       continue;
     }
-    current.conclusion = valueOf({ line, label: 'Conclusion' }) ?? current.conclusion;
-    current.url = valueOf({ line, label: 'Check URL' }) ?? current.url;
-    current.log = valueOf({ line, label: 'Log' }) ?? current.log;
+    current.conclusion = givenValueOf({ line, label: 'Conclusion' }) ?? current.conclusion;
+    current.url = givenValueOf({ line, label: 'Check URL' }) ?? current.url;
+    current.log = givenValueOf({ line, label: 'Log' }) ?? current.log;
   }
   return { pullRequest, head, checks, paths };
 };

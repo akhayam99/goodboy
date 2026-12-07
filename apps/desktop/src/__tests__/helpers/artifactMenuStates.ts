@@ -78,11 +78,9 @@ export const base: Omit<
   workspaceSlug: 'harborline',
   isPlanRunning: false,
   planRevising: NOT_REVISING,
-  planRun: null,
   planDrafts: [],
   plannerQuestionCount: 0,
   isPlanHeldByAuto: false,
-  planNextStepName: null,
   generation: null,
   ports: {},
 };

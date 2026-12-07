@@ -45,13 +45,6 @@ import {
   WORKSPACE_ID,
 } from './fixtures';
 import { sceneClock } from '../../sceneClock';
-import { FINISHED_AGENTS, FINISHED_SESSION } from './finishedRun';
-import {
-  PARALLEL_AGENTS,
-  PARALLEL_SESSIONS,
-  PARALLEL_TELEMETRY,
-  PARALLEL_TURNS,
-} from './parallelRun';
 import { studioOnlyNavigate } from '../studioOnlyNavigate';
 
 const clock = sceneClock({ anchor: '2026-09-16T11:20:00.000Z' });
@@ -204,35 +197,10 @@ export const seedWorkflowRun = () => {
         startedAt: clock.iso({ at: '2026-09-16T10:34:00.000Z' }),
       },
     },
-    orchestratingWorkflowRuns: { [DYNAMIC_RUN_ID]: false },
     selectedAgentId: {},
     focusedWorkflowRunId: { [FLOW_SESSION_ID]: DYNAMIC_RUN_ID },
     sessionOpenQuestions: { [FLOW_SESSION_ID]: [] },
     budgetAlerts: [],
-  });
-};
-
-export const seedWorkflowRunFinished = () => {
-  seedWorkflowRun();
-  useAppStore.setState({
-    sessions: SESSIONS.map((session) =>
-      session.id === FINISHED_SESSION.id ? FINISHED_SESSION : session,
-    ),
-    sessionPhaseRuns: { [FLOW_SESSION_ID]: FINISHED_AGENTS, [CHAT_SESSION_ID]: CHAT_AGENTS },
-    sessionTelemetry: { [FLOW_SESSION_ID]: FLOW_TELEMETRY },
-    agentTurnState: {},
-    selectedAgentId: {},
-  });
-};
-
-export const seedWorkflowRunParallel = () => {
-  seedWorkflowRun();
-  useAppStore.setState({
-    sessions: PARALLEL_SESSIONS,
-    sessionPhaseRuns: { [FLOW_SESSION_ID]: PARALLEL_AGENTS, [CHAT_SESSION_ID]: CHAT_AGENTS },
-    sessionTelemetry: { [FLOW_SESSION_ID]: PARALLEL_TELEMETRY },
-    agentTurnState: PARALLEL_TURNS,
-    selectedAgentId: {},
   });
 };
 

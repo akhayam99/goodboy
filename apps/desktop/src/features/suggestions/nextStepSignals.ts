@@ -11,8 +11,6 @@ import type {
   SuggestionMount,
   SuggestionPlan,
   SuggestionProject,
-  SuggestionRecommendedWorkflow,
-  SuggestionWorkflowRun,
 } from './deriveNextSteps';
 import type { SuggestionKind, SuggestionQuestion } from './types';
 
@@ -78,7 +76,6 @@ export type SignalIdleMount = {
 
 export type NextStepSignals = {
   readonly sessionId: SessionId;
-  readonly workflowRuns: ReadonlyArray<SuggestionWorkflowRun>;
   readonly plans: ReadonlyArray<SuggestionPlan>;
   readonly consumedPlanIds: ReadonlySet<PlanId>;
   readonly openQuestionCount: number;
@@ -99,8 +96,6 @@ export type NextStepSignals = {
   readonly checkChains?: ReadonlyArray<SuggestionCheckChain>;
   readonly isActivityShown?: boolean;
   readonly hasGoal?: boolean;
-  readonly hasEverAttachedWorkflow?: boolean;
-  readonly recommendedWorkflow?: SuggestionRecommendedWorkflow | null;
   readonly now?: () => number;
   readonly dismissedFingerprints?: ReadonlySet<string>;
   readonly demotedKinds?: ReadonlySet<SuggestionKind>;

@@ -119,7 +119,7 @@ starting a session."). Ports has no item (`home: 'menu'` in `destinations.ts`).
 - **The mark's count** is the number of sessions that need you in other
   workspaces, amber, or red when one is broken; a dot says another workspace had
   activity. While a switch loads the word names the target and the mark is busy; a
-  failed switch keeps your workspace and says `Couldn't open {name}.` with **Retry**.
+  failed switch stays on the target and says `Couldn't open {name}.` with **Retry**.
 - **One lit item**, from the column place through `railPlaceOf`: a session keeps the
   Board lit, a page lights its own. A current item does nothing, except the Board lit
   under a session, which goes to the Board (`canReselect` on `ShellRailItem`).
@@ -163,25 +163,6 @@ the overflow `...`, all 28 tall, the last on the column edge. No actions, no `..
 - Approve on a plan reads Approving until it resolves, then closes the drawer on any
   page with one toast; a plan whose run was approved reads Approved with no primary
   until the run starts the step.
-
-### Run pages
-
-The preset run level and the orchestrated document hold one primary
-(`runHeaderPrimaryOf`), first match wins: **Answer** for an open question, **Raise
-limit** at the limit, the verb of `runPrimaryOf` (**Review plan**, **Approve and
-continue**, **Continue**, **Retry**, **Decide next step**, **Start step 2**, **Start
-run**, **Restore**), else **Pause run** or, once paused, **Continue** in the same
-place (`RunLiveVerbs`, the `workflowRun` registry's own `when`).
-
-- The tail says the state and keeps only its own step verbs.
-- The `⋯` follows See, Steer, Settings, Copy, End: View diff, Skip step N (and Pause
-  or Continue while the header holds another primary), Step routing (orchestrated),
-  Save as workflow, Copy run summary, **Stop run** (asks first), Archive run, Delete
-  run, never the approve button.
-- A failed Pause, Continue or Stop leaves the run as it was, reports the error and
-  keeps the word, so pressing again is the retry.
-- The title is the page's only h1. The head's crumbs (the first, `Back to Overview`,
-  and the Runs crumb) or Esc go back, and no other chevron does.
 
 ## Loading
 

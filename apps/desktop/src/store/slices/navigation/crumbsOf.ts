@@ -5,12 +5,13 @@ import { doorMountPath } from './doorMountPath';
 import { isTabView } from './isTabView';
 import { parentPlace } from './parentPlace';
 import { sessionPlace } from './place';
-import { placeTitleOf } from './placeTitleOf';
+import { LOADING_TITLE, placeTitleOf, type PlaceTitle } from './placeTitleOf';
 import type { Place, SessionView } from './types';
 
 export type Crumb = {
   readonly key: string;
   readonly label: string;
+  readonly isLoading: boolean;
   readonly place: Place;
 };
 
@@ -65,22 +66,32 @@ const branchLabelOf = ({ state, place }: SessionPlaceParams): string => {
   return branch === null || branch.trim() === '' ? NAMES.branch : branch;
 };
 
-const crumbLabelOf = ({ state, place }: SessionPlaceParams): string => {
+type LabelParams = {
+  readonly title: string;
+};
+
+const labelled = ({ title }: LabelParams): PlaceTitle => ({
+  title,
+  isName: true,
+  isLoading: false,
+});
+
+const crumbTitleOf = ({ state, place }: SessionPlaceParams): PlaceTitle => {
   const { sessionId, view } = place;
   if (isOverviewView({ view })) {
-    return NAMES.overview;
+    return labelled({ title: NAMES.overview });
   }
   if (view.agentId === null && view.target?.kind === 'artifact') {
     const { artifactId } = view.target;
     const artifact = (state.sessionArtifacts[sessionId] ?? []).find(
       (candidate) => candidate.id === artifactId,
     );
-    return artifact?.title ?? 'Artifact';
+    return artifact === undefined ? LOADING_TITLE : labelled({ title: artifact.title });
   }
   if (view.agentId === null && view.target?.kind === 'branch') {
-    return branchLabelOf({ state, place });
+    return labelled({ title: branchLabelOf({ state, place }) });
   }
-  return placeTitleOf({ state, place }).title;
+  return placeTitleOf({ state, place });
 };
 
 const chainOf = ({ state, place }: SessionPlaceParams): ReadonlyArray<SessionPlace> => {
@@ -113,7 +124,8 @@ export const crumbsOf = ({ state, place }: Params): ReadonlyArray<Crumb> => {
     if (crumbs[crumbs.length - 1]?.key === key) {
       continue;
     }
-    crumbs.push({ key, label: crumbLabelOf({ state, place: step }), place: step });
+    const { title, isLoading } = crumbTitleOf({ state, place: step });
+    crumbs.push({ key, label: title, isLoading, place: step });
   }
   return crumbs;
 };

@@ -58,7 +58,6 @@ export const revalidateChildRouting = async ({
   await applyWorkflowNodeRouting({
     set,
     sessionId,
-    nodeKind: 'agent',
     id: child.id,
     lock,
     decision: resolved,

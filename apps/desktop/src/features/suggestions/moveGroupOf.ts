@@ -20,7 +20,6 @@ export const moveGroupOf = ({ suggestion }: Params): MoveGroup => {
     case 'rerun-check':
     case 'ask-agent':
     case 'resolve-threads':
-    case 'workflow-next-step':
       return 'unblock';
     case 'rebase-project':
       return suggestion.priority < 40 ? 'unblock' : 'advance';
@@ -30,7 +29,6 @@ export const moveGroupOf = ({ suggestion }: Params): MoveGroup => {
     case 'merge-series':
     case 'check-changes':
     case 'move-tracker-item':
-    case 'continue-with-workflow':
     case 'run-failing-test':
     case 'next-script':
       return 'advance';

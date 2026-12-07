@@ -1,5 +1,10 @@
 import { useState, type ReactNode } from 'react';
-import { AUTO_LEVELS, type AutoLevel } from '@goodboy/core/auto';
+import {
+  AUTO_LEVELS,
+  pullRequestLineOf,
+  type AutoLevel,
+  type PullRequestFrom,
+} from '@goodboy/core/auto';
 import { ICON_SIZE, SelectableRow, cn } from '@goodboy/ui';
 import { GitPullRequestArrow } from '@goodboy/ui/icons';
 import { shortcutGlyphs } from '../../../shared/keyboard/registry';
@@ -13,13 +18,22 @@ type PickParams = {
 type Props = {
   readonly value: AutoLevel;
   readonly reach: string | null;
+  readonly pullRequestFrom?: PullRequestFrom | null;
   readonly isDisabled: boolean;
   readonly hasShortcut: boolean;
   readonly notice?: ReactNode;
   readonly onPick: (params: PickParams) => void;
 };
 
-export const LevelMenu = ({ value, reach, isDisabled, hasShortcut, notice, onPick }: Props) => {
+export const LevelMenu = ({
+  value,
+  reach,
+  pullRequestFrom = null,
+  isDisabled,
+  hasShortcut,
+  notice,
+  onPick,
+}: Props) => {
   const [hovered, setHovered] = useState<AutoLevel | null>(null);
   const shown = hovered ?? value;
   const isPreview = shown !== value;
@@ -68,6 +82,15 @@ export const LevelMenu = ({ value, reach, isDisabled, hasShortcut, notice, onPic
       >
         {LEVEL_COPY[shown].help}
       </p>
+      {pullRequestFrom === null ? null : (
+        <p
+          data-level-pull-request={shown}
+          className="flex items-center gap-2 px-2 text-meta text-muted-foreground"
+        >
+          <GitPullRequestArrow size={ICON_SIZE.row} aria-hidden />
+          {pullRequestLineOf({ level: shown, from: pullRequestFrom })}
+        </p>
+      )}
       {reach === null ? null : (
         <p className="flex items-center gap-2 px-2 text-meta text-muted-foreground">
           <GitPullRequestArrow size={ICON_SIZE.row} aria-hidden />

@@ -230,6 +230,6 @@ in page).
 ## Settings
 
 **Settings › This Mac › Storage and search** ends with a Search band
-(`SearchIndexBand`): the size of the index (from `dbstat`) and its item count, the backfill progress while it runs, Rebuild,
+(`SearchIndexBand`): the size of the index (from `dbstat`, read for the search tables by name only, never the whole file) and its item count, the backfill progress while it runs, Rebuild,
 and the projects search leaves out. There is no switch to turn search off:
 the index costs little and holds nothing new.

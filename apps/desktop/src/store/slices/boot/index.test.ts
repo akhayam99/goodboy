@@ -23,6 +23,7 @@ import { isChatImagesOn } from '../chats/isChatImagesOn';
 import { SETTING_CHANGELOG_SEEN } from '../changelog/state';
 import { SETTING_UNAVAILABLE_MODELS } from '../providers/unavailableModelsSetting';
 import { NewerDatabaseError } from '../../../shared/lib/newerDatabase';
+import { brandId } from '@goodboy/types';
 import type {
   Agent,
   AgentId,
@@ -107,90 +108,6 @@ vi.mock('../../../features/terminal/terminal', async () =>
 vi.mock('../../../features/settings/config-export', async () =>
   (await import('../../storyHarness')).configExportModuleMock(),
 );
-
-const WS_ID = 'workspace-1' as WorkspaceId;
-const WS_ID_2 = 'workspace-2' as WorkspaceId;
-const SESSION_ID = 'session-1' as SessionId;
-const SESSION_ID_2 = 'session-2' as SessionId;
-const AGENT_ID = 'agent-1' as AgentId;
-const AGENT_ID_2 = 'agent-2' as AgentId;
-const RUN_ID = 'run-1' as ProviderRunId;
-const PLAN_ID = 'plan-1' as PlanId;
-const NOW = '2026-05-28T00:00:00.000Z' as IsoDateTime;
-
-function buildWorkspace(overrides: Partial<Workspace> = {}): Workspace {
-  return {
-    id: WS_ID,
-    name: 'ws',
-    slug: 'ws',
-    overrides: {
-      defaultProviderId: null,
-      defaultBranchPrefix: null,
-      defaultVerbosity: null,
-      providerBindings: null,
-      taskModels: null,
-      roleModels: null,
-      parallelAgents: null,
-      providerPool: null,
-      attributionFooter: null,
-      replyVoice: null,
-      replyStyleNote: null,
-      replyTemplateFixed: null,
-      replyTemplateNoChange: null,
-      resolveOnGithub: null,
-      resolveCommitStyle: null,
-      afterMerge: null,
-      defaultBranchTemplate: null,
-    },
-    createdAt: NOW,
-    updatedAt: NOW,
-    lastAccessedAt: NOW,
-    ...overrides,
-  };
-}
-
-function buildSession(overrides: Partial<Session> = {}): Session {
-  return {
-    id: SESSION_ID,
-    workspaceId: WS_ID,
-    goal: 'do a thing',
-    state: { kind: 'idle', lastActivityAt: NOW },
-    contextSlots: [],
-    providerPreference: { defaultProvider: 'anthropic', allowTurnOverride: false },
-    permissionMode: 'bypassPermissions',
-    autoRun: false,
-    titleUserEdited: false,
-    workflowRuns: [],
-    createdAt: NOW,
-    updatedAt: NOW,
-    ...overrides,
-  };
-}
-
-function buildAgent(overrides: Partial<Agent> & Pick<Agent, 'id'>): Agent {
-  return {
-    sessionId: SESSION_ID,
-    ordinal: 0,
-    name: 'agent 1',
-    status: 'pending',
-    ...overrides,
-  };
-}
-
-function buildPlan(overrides: Partial<PlanWithCount> = {}): PlanWithCount {
-  return {
-    id: PLAN_ID,
-    sessionId: SESSION_ID,
-    agentId: AGENT_ID,
-    title: 't',
-    bodyMd: 'b',
-    status: 'active',
-    consumptionCount: 0,
-    createdAt: NOW,
-    updatedAt: NOW,
-    ...overrides,
-  };
-}
 
 let useAppStore: StoryStore;
 
@@ -387,6 +304,32 @@ describe('store contract', () => {
       const [readAt] = storySpies.listWorkspaces.mock.invocationCallOrder;
       expect(exportedAt).toBeGreaterThan(migratedAt!);
       expect(exportedAt).toBeLessThan(readAt!);
+    });
+
+    it('drops the saved older runs after every session is exported, on each launch', async () => {
+      olderRunsSpies.listSessionsWithOlderRuns.mockResolvedValueOnce(['session-1', 'session-2']);
+
+      await useAppStore.getState().hydrate();
+
+      expect(olderRunsSpies.dropExportedOlderRuns).toHaveBeenCalledOnce();
+      const [droppedAt] = olderRunsSpies.dropExportedOlderRuns.mock.invocationCallOrder;
+      const lastExportedAt = Math.max(
+        ...olderRunsSpies.exportOlderRunsOfSession.mock.invocationCallOrder,
+      );
+      const [readAt] = storySpies.listWorkspaces.mock.invocationCallOrder;
+      expect(droppedAt).toBeGreaterThan(lastExportedAt);
+      expect(droppedAt).toBeLessThan(readAt!);
+    });
+
+    it('boots on and reports when the saved older runs cannot be dropped', async () => {
+      olderRunsSpies.dropExportedOlderRuns.mockRejectedValueOnce(new Error('database is locked'));
+      const reportError = vi.fn(async () => undefined);
+      useAppStore.setState({ reportError });
+
+      await useAppStore.getState().hydrate();
+
+      expect(useAppStore.getState().bootPhase).toBe('ready');
+      expect(reportError).toHaveBeenCalledOnce();
     });
 
     it('boots on, exports the other sessions and reports once when one session fails', async () => {
@@ -594,21 +537,6 @@ describe('store contract', () => {
       expect(bootPhaseAtCall).not.toBe('ready');
     });
 
-    it('applies the qa deciding preview named by the environment at boot', async () => {
-      const store = useAppStore;
-      store.setState({ orchestratingWorkflowRuns: {} } as never);
-      storySpies.tauriInvoke.mockImplementation(async (command: unknown) => {
-        if (command === 'qa_deciding_workflow_runs') {
-          return ['run-qa-preview'];
-        }
-        return null;
-      });
-
-      await store.getState().hydrate();
-
-      expect(store.getState().orchestratingWorkflowRuns).toEqual({ 'run-qa-preview': true });
-    });
-
     it('finds the session folders left behind on disk without a notification of its own', async () => {
       const store = useAppStore;
       storySpies.listWorkspaces.mockResolvedValueOnce([
@@ -639,7 +567,7 @@ describe('store contract', () => {
           updatedAt: '2026-01-01T00:00:00.000Z' as IsoDateTime,
         },
       ]);
-      storySpies.listProjectsForWorkspace.mockResolvedValueOnce([
+      storySpies.listProjectsForWorkspace.mockResolvedValue([
         {
           id: 'project-1' as ProjectId,
           workspaceId: 'ws-1' as WorkspaceId,
@@ -669,7 +597,7 @@ describe('store contract', () => {
           updatedAt: '2026-01-01T00:00:00.000Z' as IsoDateTime,
         },
       ]);
-      storySpies.scanOrphanWorktrees.mockResolvedValueOnce([
+      storySpies.scanOrphanWorktrees.mockResolvedValue([
         {
           path: '/repo/.goodboy/worktrees/gb-ghost',
           name: 'gb-ghost',
@@ -677,11 +605,16 @@ describe('store contract', () => {
         },
       ]);
 
-      await store.getState().hydrate();
+      try {
+        await store.getState().hydrate();
+        await store.getState().setCurrentWorkspace({ id: brandId<WorkspaceId>({ value: 'ws-1' }) });
 
-      await vi.waitFor(() => {
-        expect(store.getState().orphanWorktrees['ws-1']).toHaveLength(1);
-      });
+        await vi.waitFor(() => {
+          expect(store.getState().orphanWorktrees['ws-1']).toHaveLength(1);
+        });
+      } finally {
+        storySpies.scanOrphanWorktrees.mockReset();
+      }
       expect(storySpies.insertNotification).not.toHaveBeenCalledWith(
         expect.anything(),
         expect.objectContaining({ kind: 'orphan-worktrees' }),

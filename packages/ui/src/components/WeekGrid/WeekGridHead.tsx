@@ -31,7 +31,7 @@ export const WeekGridHead = ({ days, template, selectedKey, onSelect }: Props) =
           >
             <span
               className={cn(
-                'text-eyebrow',
+                'text-meta',
                 day.isToday ? 'text-primary' : 'text-muted-foreground',
                 day.isWeekend && !day.isToday && 'text-faint-foreground',
               )}

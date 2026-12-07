@@ -41,7 +41,7 @@ export const BranchRowLine = ({ facts, chip, ariaLabel, reason, isShown, onSelec
             data-title-kind={facts.isBranchTitle ? 'branch' : 'request'}
             className={cn(
               'min-w-0 flex-1 truncate text-left',
-              facts.isBranchTitle && 'text-code-row text-muted-foreground',
+              facts.isBranchTitle && 'text-code text-muted-foreground',
               facts.isFinished && 'text-muted-foreground',
             )}
           >

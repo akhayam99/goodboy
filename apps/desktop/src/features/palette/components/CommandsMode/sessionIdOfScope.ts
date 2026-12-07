@@ -7,9 +7,6 @@ type Params = {
 
 export const sessionIdOfScope = ({ scope }: Params): SessionId | null =>
   scope !== null &&
-  (scope.kind === 'session' ||
-    scope.kind === 'agent' ||
-    scope.kind === 'workflowRun' ||
-    scope.kind === 'pullRequest')
+  (scope.kind === 'session' || scope.kind === 'agent' || scope.kind === 'pullRequest')
     ? scope.sessionId
     : null;

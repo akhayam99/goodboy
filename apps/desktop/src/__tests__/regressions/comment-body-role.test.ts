@@ -23,13 +23,10 @@ describe('one comment body role on every surface', () => {
     expect(text).not.toMatch(/<Markdown[^>]*variant="preview"/);
   });
 
-  it('sets the one role at 14/22 on CommentBody and nowhere else', () => {
+  it('sets CommentBody in the one reading role, text-prose', () => {
     const body = read('shared/components/CommentBody/index.tsx');
-    expect(body).toContain('text-comment');
-    expect(body).not.toMatch(/text-prose|text-body/);
-    const css = read('styles.css');
-    expect(css).toMatch(/--text-comment:\s*14px;/);
-    expect(css).toMatch(/--text-comment--line-height:\s*22px;/);
+    expect(body).toContain('text-prose');
+    expect(body).not.toMatch(/text-body/);
   });
 });
 

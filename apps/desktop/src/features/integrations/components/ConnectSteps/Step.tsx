@@ -51,7 +51,7 @@ export const ConnectStepsStep = ({ step, ordinal, isLast }: Props) => {
       <div className={cn('flex min-w-0 flex-1 flex-col gap-1', !isLast && 'pb-4')}>
         <span
           className={cn(
-            'text-row',
+            'text-ui',
             step.status === 'later' ? 'text-faint-foreground' : 'text-foreground',
           )}
         >

@@ -4,7 +4,6 @@ import type {
   EffortLevel,
   MeasuredTurnSpan,
   ProviderId,
-  WorkflowRunId,
 } from '@goodboy/types';
 import { modelLineOf } from '../../providers/modelLine/modelLineOf';
 
@@ -17,14 +16,6 @@ export type RanModel = {
   readonly effortLevels?: ReadonlyArray<EffortLevel>;
   readonly endReason: AgentTurnSpanEndReason | null;
   readonly endedAtMs: number | null;
-};
-
-export type RunModel = {
-  readonly key: string;
-  readonly provider: ProviderId | null;
-  readonly name: string;
-  readonly stepCount: number;
-  readonly costUsd: number;
 };
 
 export type ModelsSummary = {
@@ -111,41 +102,6 @@ export const agentRanModels = ({
     return { models: ran, isPlanned: false };
   }
   return { models: [...ran, running], isPlanned: false };
-};
-
-type RunParams = {
-  readonly spans: ReadonlyArray<MeasuredTurnSpan>;
-  readonly runId: WorkflowRunId;
-};
-
-type RunAccumulator = {
-  readonly route: Route;
-  readonly steps: Set<AgentId>;
-  costUsd: number;
-};
-
-export const runRanModels = ({ spans, runId }: RunParams): ReadonlyArray<RunModel> => {
-  const ordered = spans
-    .filter((span) => span.workflowRunId === runId)
-    .sort((left, right) => left.startedAtMs - right.startedAtMs);
-  const byKey = new Map<string, RunAccumulator>();
-  for (const span of ordered) {
-    const route = routeOf(span);
-    if (route === null) {
-      continue;
-    }
-    const known = byKey.get(route.key) ?? { route, steps: new Set<AgentId>(), costUsd: 0 };
-    known.steps.add(span.parentAgentId ?? span.agentId);
-    known.costUsd += span.costUsd ?? 0;
-    byKey.set(route.key, known);
-  }
-  return Array.from(byKey.values(), ({ route, steps, costUsd }) => ({
-    key: route.key,
-    provider: route.provider,
-    name: route.name,
-    stepCount: steps.size,
-    costUsd,
-  }));
 };
 
 type SummaryModel = Pick<RanModel, 'key' | 'provider' | 'name'> & {

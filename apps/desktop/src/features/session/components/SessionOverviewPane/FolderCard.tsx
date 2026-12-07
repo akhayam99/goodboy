@@ -72,7 +72,7 @@ export const FolderCard = ({ sessionId }: Props) => {
                 className="shrink-0 text-muted-foreground"
               />
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="truncate text-row text-foreground">{folder.name}</span>
+                <span className="truncate text-ui text-foreground">{folder.name}</span>
                 <span className="truncate text-code text-faint-foreground">
                   {tildePath({ path: folder.rootPath, home })}
                 </span>

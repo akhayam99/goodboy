@@ -25,6 +25,7 @@ export const olderRunsExportModuleMock = async () => ({
   ...(await vi.importActual<Record<string, unknown>>('@goodboy/db/older-runs-export')),
   listSessionsWithOlderRuns: olderRunsSpies.listSessionsWithOlderRuns,
   exportOlderRunsOfSession: olderRunsSpies.exportOlderRunsOfSession,
+  dropExportedOlderRuns: olderRunsSpies.dropExportedOlderRuns,
 });
 
 export const tauriCoreModuleMock = () => ({

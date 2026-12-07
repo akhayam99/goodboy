@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { AgentId, ArtifactId, OpenQuestionId, WorkflowRunId } from '@goodboy/types';
+import type { AgentId, ArtifactId, OpenQuestionId } from '@goodboy/types';
 import { buildAskPack, type AskPackAgent, type AskPackInput } from './buildAskPack';
 import type { AskLiveInput } from './askLiveSection';
 import { ASK_LIVE_BUDGET_TOKENS } from './ASK_LIVE_BUDGET_TOKENS';
@@ -35,7 +35,6 @@ const input = (overrides: Partial<AskPackInput>): AskPackInput => ({
   summary: '',
   agents: [],
   questions: [],
-  runs: [],
   comments: [],
   branches: [],
   pullRequest: null,
@@ -62,9 +61,6 @@ describe('buildAskPack', () => {
             suggestions: ['Stop after 5', 'Keep backing off'],
           },
         ],
-        runs: [
-          { id: 'run-fix' as WorkflowRunId, title: 'Fix run', isRunning: true, detail: 'running' },
-        ],
         comments: [
           {
             threadId: 'thread-88',
@@ -89,7 +85,6 @@ describe('buildAskPack', () => {
       ['A1', 'Planner'],
       ['A2', 'Implementer'],
       ['Q1', 'Question 1'],
-      ['R1', 'Fix run'],
       ['C1', 'webhook.ts:88'],
       ['PR', '#318'],
       ['D1', 'Plan v2'],
@@ -214,14 +209,6 @@ describe('buildAskPack', () => {
           isOpen: false,
           answer: leak('answer'),
           suggestions: [],
-        },
-      ],
-      runs: [
-        {
-          id: 'run-1' as WorkflowRunId,
-          title: leak('runtitle'),
-          isRunning: true,
-          detail: leak('rundetail'),
         },
       ],
       comments: [

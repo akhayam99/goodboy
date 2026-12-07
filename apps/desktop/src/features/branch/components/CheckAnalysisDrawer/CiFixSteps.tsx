@@ -21,7 +21,7 @@ export const CiFixSteps = ({ sessionId, steps }: Props) => {
             className="flex min-h-8 min-w-0 items-center gap-3"
           >
             <StatusDot tone={step.tone} pulsing={step.isRunning} size="sm" />
-            <span className="min-w-0 truncate text-row text-foreground">{step.name}</span>
+            <span className="min-w-0 truncate text-ui text-foreground">{step.name}</span>
             <span className="min-w-0 flex-1 truncate text-meta text-muted-foreground">
               {step.detail}
             </span>

@@ -183,6 +183,26 @@ describe('journey: from a run back to the Overview', () => {
     expect(placeNow()).toEqual(branch);
   });
 
+  it('opens the Overview from a Board card of a session with a Lead and a run', async () => {
+    const { sessionId } = await boot({ seed: 'pr' });
+    seedLeads({ sessionId });
+    await pressBoardKey();
+
+    const card = await waitFor(() => {
+      const found = document.querySelector<HTMLElement>(`article[data-select-id="${sessionId}"]`);
+      if (found === null) {
+        throw new Error('the Board has no card for the session');
+      }
+      return found;
+    }, WAIT);
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(card);
+    await settle();
+
+    expect(placeNow()).toEqual(sessionPlace({ sessionId }));
+    expect(selectedTab()).toBe('Overview');
+    expect(document.querySelector('[data-lead-page]')).toBeNull();
+  });
+
   it('opens the Overview from a Needs you card in Running even when an agent waits', async () => {
     const { sessionId } = await boot({ seed: 'pr' });
     seedWaitingAgent({ sessionId });

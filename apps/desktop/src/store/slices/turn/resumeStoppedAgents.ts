@@ -23,7 +23,7 @@ export const resumeStoppedAgents = (get: GetFn) => {
         !isRunReadOnlyIn({
           sessions: get().sessions,
           sessionId,
-          workflowRunId: agent.workflowRunId,
+          agent,
         }) &&
         (workflowRunId === undefined || agent.workflowRunId === workflowRunId),
     );

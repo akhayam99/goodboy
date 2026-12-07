@@ -15,11 +15,15 @@ Catch a token pasted into a saved script before it travels. Each time you save a
 
 ### Repository agent config
 
-Load a repository's agent settings, hooks and tool servers only once you trust them. A cloned repository starts untrusted: its agents still run, and its own config waits. A Cursor agent on Full access waits too, because it would load that config. **Settings › Permissions › Repository agent config** lists each repository that ships one, with **Trust this config** and **Stop trusting**. A change to the config asks again, and a branch from a fork never loads it. Trust never changes what an agent may do. Projects you had before this update stay trusted, and a notice says so once.
+Load a repository's agent settings, hooks and tool servers only once you trust them. A cloned repository starts untrusted, so its agents still run and its own config waits. A Cursor agent on Full access waits too, because it would load that config. **Settings › Permissions › Repository agent config** lists each repository that ships one, with **Trust this config** and **Stop trusting**. If the config changes, Goodboy asks again, and it never loads the config of a branch from a fork. Trust never changes what an agent may do. Projects you had before this update stay trusted, and a notice says so once.
 
 ### What a goal may reach
 
-Choose when a run's pull request merges. **Settings › Permissions › What a goal may reach** saves each choice at once.
+Choose from which level the Lead opens a pull request by itself, and when that pull request merges. **Settings › Permissions › What a goal may reach** saves each choice at once.
+
+**Open pull requests by itself** is **From level 3** by default. From the level you pick up to level 5 the Lead opens the pull request without asking; below it the Lead asks first. **Never, ask me** asks at every level. A goal that asks for a pull request in words opens it at any level. The level menu says, level by level, whether the Lead opens a pull request by itself.
+
+Merging is set separately:
 
 - **When the goal or the workflow says so** is the default. A pull request merges only when your goal or the workflow asks for it in words.
 - **Never merge** keeps every merge yours, even when a goal asks.
@@ -29,7 +33,7 @@ Every merge goes through the host's own auto merge, so only GitHub pull requests
 
 ### Findings kept out of the export
 
-Move your setup to a new machine without carrying a flagged token: an export leaves out the script that holds it, unless you include it on purpose.
+Move your setup to a new machine without carrying a flagged token. An export leaves out the script that holds it, unless you include it on purpose.
 
 ### Export and import your setup
 
@@ -37,7 +41,7 @@ Move your setup to another Mac, or keep a copy.
 
 #### Export
 
-**Settings › This Mac › Backup and reset** exports in groups such as workspaces, workflows and saved scripts. **Never included** lists what always stays behind, keys and sign-ins first.
+Export from **Settings › This Mac › Backup and reset** in groups such as workspaces, workflows and saved scripts. **Never included** lists what always stays behind, keys and sign-ins first.
 
 A finished export says **Saved** with the file name and a button to show the file.
 
@@ -61,7 +65,7 @@ A failed export or import goes to the log with **Retry**. A file that moved says
 
 ### Backup before a data update
 
-Update without worrying about your data. Before an update changes it, Goodboy makes a full copy and keeps the last two, and if the copy fails, the update doesn't start. A release that changes data in one direction says so in its changelog entry.
+Goodboy copies your data before an update changes it. It makes a full copy and keeps the last two, and if the copy fails, the update doesn't start. A release that changes data in one direction says so in its changelog entry.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-backup-notice-dark.webp">

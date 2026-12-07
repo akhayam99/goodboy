@@ -16,9 +16,9 @@ const TURN_COUNT = 40;
 
 const SESSION = ACTIVITY_QUESTION_SESSION;
 
-type Lead = 'stopped' | 'next' | 'firstlap' | 'all';
+type Lead = 'stopped' | 'firstlap' | 'all';
 
-const LEADS: ReadonlyArray<Lead> = ['stopped', 'next', 'firstlap', 'all'];
+const LEADS: ReadonlyArray<Lead> = ['stopped', 'firstlap', 'all'];
 
 const leadFromAddress = (): Lead => {
   const value = sceneParam({ key: 'lead' });
@@ -53,8 +53,7 @@ const seed = ({ lead }: SceneParams): AgentId => {
   const agents: ReadonlyArray<Agent> = useAppStore.getState().sessionPhaseRuns[SESSION.id] ?? [];
   const first = agents[0] as Agent;
   const isStopped = lead === 'stopped' || lead === 'all';
-  const isNext = lead === 'next' || lead === 'all';
-  const root: Agent = { ...first, status: isNext ? 'blocked' : 'completed' };
+  const root: Agent = { ...first, status: 'completed' };
   const child: Agent = {
     id: CHILD_ID,
     sessionId: SESSION.id,

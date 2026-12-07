@@ -9,13 +9,13 @@ type Props = {
 };
 
 const COMMENT_BODY_CLASS =
-  'text-comment text-foreground [&_li]:text-comment [&_p]:text-comment [&_img]:max-h-80';
+  'text-prose text-foreground [&_li]:text-prose [&_p]:text-prose [&_img]:max-h-80';
 
 export const CommentBody = ({ body, isClamped = false, sessionId = null }: Props) => {
   const text = body.trim();
 
   if (text === '') {
-    return <p className="text-comment italic text-faint-foreground">(empty)</p>;
+    return <p className="text-prose italic text-faint-foreground">(empty)</p>;
   }
   if (isClamped) {
     return <ClampedProse text={text} lines={3} className={COMMENT_BODY_CLASS} />;

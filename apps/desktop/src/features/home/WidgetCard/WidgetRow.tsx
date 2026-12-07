@@ -21,7 +21,7 @@ export const WidgetRow = ({ lead, title, meta, label, onOpen, trailing }: Props)
     >
       <span className="flex size-4 shrink-0 items-center justify-center">{lead}</span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <TruncatedText className="text-row text-foreground">{title}</TruncatedText>
+        <TruncatedText className="text-ui text-foreground">{title}</TruncatedText>
         <TruncatedText className="text-meta text-faint-foreground tabular-nums">
           {meta}
         </TruncatedText>

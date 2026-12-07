@@ -451,35 +451,3 @@ describe('a stuck part in waves', () => {
     );
   });
 });
-
-describe('resume in waves', () => {
-  const runs = (statuses: ReadonlyArray<Agent['status']>): ReadonlyArray<Agent> => [
-    parent(),
-    ...statuses.map((status, index) => child(index, status)),
-  ];
-
-  const resume = async (agents: ReadonlyArray<Agent>) => {
-    const { resumeClusterChildren } = await import('./clusterImplementation');
-    seed({ agents, clusters: sharedThenTwo });
-    return resumeClusterChildren({
-      set: useAppStore.setState,
-      get: useAppStore.getState,
-      sessionId: SESSION_ID,
-      container: parent(),
-    });
-  };
-
-  it('starts a pending part whose blockers are done while its sibling still runs', async () => {
-    const hasStarted = await resume(runs(['completed', 'running', 'pending', 'pending']));
-
-    expect(hasStarted).toBe(true);
-    expect(sentTo()).toEqual(['part-2']);
-  });
-
-  it('starts nothing when every pending part waits on a running one', async () => {
-    const hasStarted = await resume(runs(['completed', 'running', 'running', 'pending']));
-
-    expect(hasStarted).toBe(false);
-    expect(sentTo()).toEqual([]);
-  });
-});

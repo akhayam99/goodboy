@@ -75,8 +75,6 @@ export const answerOpenQuestions = (set: SetFn, get: GetFn) => {
         pending: { attemptId, pairs: valid, askingAgentIds: [...askingAgentIds], error },
       });
       throw new OpenQuestionDeliveryError(error);
-    } finally {
-      void get().maybeAutoAdvanceWorkflow(sessionId);
     }
   };
 };

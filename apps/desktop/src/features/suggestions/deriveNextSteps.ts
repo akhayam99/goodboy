@@ -7,7 +7,6 @@ import type {
   ProjectId,
   PullRequestState,
   StepId,
-  WorkflowId,
   WorkflowRunId,
 } from '@goodboy/types';
 import { pendingMountEvents } from '../../store/slices/project-mounts/materializationProposals';
@@ -45,19 +44,13 @@ import type {
   SessionSuggestion,
 } from './types';
 
-export type SuggestionWorkflowRun = {
-  readonly id: WorkflowRunId;
-  readonly title: string;
-  readonly advanceState: { readonly kind: string; readonly stepId?: StepId };
-  readonly isRunning: boolean;
-};
-
 export type SuggestionAgent = {
   readonly id: AgentId;
   readonly label: string;
   readonly roleKind: AgentKind;
   readonly status: string;
   readonly workflowRunId: WorkflowRunId | null;
+  readonly stepId?: StepId | null;
   readonly sourceKind?: AgentSourceKind;
   readonly ordinal: number;
   readonly pendingSignal: PendingAgentSignal | null;
@@ -96,11 +89,6 @@ export type SuggestionCheckChain = FixChecksProgress & {
   readonly mountId: MountId;
 };
 
-export type SuggestionRecommendedWorkflow = {
-  readonly id: WorkflowId;
-  readonly name: string;
-};
-
 export type SuggestionCleanupProposal = {
   readonly requestId: string;
   readonly mountId: MountId;
@@ -119,7 +107,7 @@ export type SuggestionPlan = {
   readonly title: string;
   readonly status: string;
   readonly creatorHasOpenQuestions: boolean;
-  readonly isOwnedByRun: boolean;
+  readonly isHeldByAuto: boolean;
 };
 
 export type SuggestionRebaseRequest = {
@@ -164,7 +152,6 @@ type Params = {
 export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> => {
   const {
     sessionId,
-    workflowRuns,
     plans,
     consumedPlanIds,
     openQuestionCount,
@@ -183,9 +170,6 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
     settledMountIds = [],
     checkChains = [],
     isActivityShown = true,
-    hasGoal = false,
-    hasEverAttachedWorkflow = workflowRuns.length > 0,
-    recommendedWorkflow = null,
     now = () => Date.now(),
     dismissedFingerprints,
     demotedKinds,
@@ -306,7 +290,7 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
     });
   }
   const lastStandaloneAgent = [...agents]
-    .filter((agent) => agent.workflowRunId === null)
+    .filter((agent) => agent.workflowRunId === null && agent.stepId == null)
     .sort((first, second) => second.ordinal - first.ordinal)[0];
   const isLastAgentSettled =
     lastStandaloneAgent !== undefined &&
@@ -344,52 +328,12 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
       payload: { agentId: lastStandaloneAgent.id },
     });
   }
-  if (
-    lastStandaloneAgent?.status === 'completed' &&
-    !isLastAgentSettled &&
-    (lastStandaloneAgent.roleKind === 'scout' || lastStandaloneAgent.roleKind === 'generic') &&
-    hasGoal &&
-    !hasEverAttachedWorkflow &&
-    recommendedWorkflow != null
-  ) {
-    suggestions.push({
-      id: `continue-with-workflow:${lastStandaloneAgent.id}`,
-      kind: 'continue-with-workflow',
-      priority: 52,
-      band: 3,
-      title: 'Continue with a workflow',
-      detail: `${recommendedWorkflow.name} picks up from what ${lastStandaloneAgent.label} found`,
-      sessionId,
-      targetKey: `agent:${lastStandaloneAgent.id}`,
-      fingerprint: `continue-with-workflow:${lastStandaloneAgent.id}:${recommendedWorkflow.id}`,
-      payload: { workflowId: recommendedWorkflow.id, workflowName: recommendedWorkflow.name },
-    });
-  }
-  for (const run of workflowRuns) {
-    if (run.advanceState.kind !== 'ready' || run.advanceState.stepId == null) {
-      continue;
-    }
-    suggestions.push({
-      id: `workflow-next-step:${run.id}`,
-      kind: 'workflow-next-step',
-      priority: 10,
-      band: 1,
-      title: `Continue ${run.title}`,
-      detail: 'The next step is ready to run',
-      sessionId,
-      targetKey: `workflow-run:${run.id}`,
-      fingerprint: `workflow-next-step:${run.id}:${run.advanceState.stepId}`,
-      payload: { runId: run.id, stepId: run.advanceState.stepId },
-    });
-  }
   const activePlan = [...plans].reverse().find((plan) => plan.status === 'active') ?? null;
-  const hasRunningWorkflow = workflowRuns.some((run) => run.isRunning);
   if (
     activePlan != null &&
     !activePlan.creatorHasOpenQuestions &&
-    !activePlan.isOwnedByRun &&
-    !consumedPlanIds.has(activePlan.id) &&
-    !hasRunningWorkflow
+    !activePlan.isHeldByAuto &&
+    !consumedPlanIds.has(activePlan.id)
   ) {
     suggestions.push({
       id: `plan-ready:${activePlan.id}`,
@@ -559,9 +503,7 @@ export const deriveNextSteps = ({ signals }: Params): ReadonlyArray<NextMove> =>
     sessionId,
     settled: settledBranches,
     isBusy:
-      openQuestionCount > 0 ||
-      agents.some((agent) => LIVE_AGENT_STATUSES.includes(agent.status)) ||
-      workflowRuns.some((run) => run.isRunning),
+      openQuestionCount > 0 || agents.some((agent) => LIVE_AGENT_STATUSES.includes(agent.status)),
   });
   if (archive !== null) {
     suggestions.push(archive);

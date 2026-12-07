@@ -6,15 +6,30 @@ import {
   type Database,
 } from '@goodboy/db';
 import { autoLevelSetting, type AutoLevelTarget } from './autoLevelSetting';
-import { parseAutoLevelSetting } from './parseAutoLevelSetting';
+import { parseAutoLevelSetting, type AutoLevelSettings } from './parseAutoLevelSetting';
 
 type Params = {
   readonly db: Database;
   readonly target: AutoLevelTarget;
-  readonly level: AutoLevel;
+  readonly level: AutoLevel | null;
 };
 
 const MAX_ATTEMPTS = 2;
+
+type SessionLevelsParams = {
+  readonly current: AutoLevelSettings;
+  readonly sessionId: string;
+  readonly level: AutoLevel | null;
+};
+
+const sessionLevelsWith = ({
+  current,
+  sessionId,
+  level,
+}: SessionLevelsParams): AutoLevelSettings['sessions'] =>
+  level === null
+    ? Object.fromEntries(Object.entries(current.sessions).filter(([id]) => id !== sessionId))
+    : { ...current.sessions, [sessionId]: level };
 
 export const writeAutoLevel = async ({ db, target, level }: Params): Promise<void> => {
   const initial = await autoLevelSetting({ db, target });
@@ -24,13 +39,16 @@ export const writeAutoLevel = async ({ db, target, level }: Params): Promise<voi
     const raw = attempt === 0 ? initial.raw : await getWorkspaceValue({ db, workspaceId, key });
     const current = parseAutoLevelSetting({ raw });
     const previous =
-      'sessionId' in target ? current.sessions[target.sessionId] : current.defaultLevel;
+      'sessionId' in target ? (current.sessions[target.sessionId] ?? null) : current.defaultLevel;
     if (previous === level) {
       return;
     }
     const next =
       'sessionId' in target
-        ? { ...current, sessions: { ...current.sessions, [target.sessionId]: level } }
+        ? {
+            ...current,
+            sessions: sessionLevelsWith({ current, sessionId: target.sessionId, level }),
+          }
         : { ...current, defaultLevel: level };
     const value = JSON.stringify(next);
     const isWritten =

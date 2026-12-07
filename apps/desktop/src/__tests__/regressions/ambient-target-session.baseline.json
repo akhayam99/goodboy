@@ -28,8 +28,6 @@
   "apps/desktop/src/store/slices/turn/cancelCurrentTurn.ts": 1,
   "apps/desktop/src/store/slices/turn/prepareTurn.ts": 3,
   "apps/desktop/src/store/slices/turn/sendTurn.ts": 1,
-  "apps/desktop/src/store/slices/workflows/activateWorkflowAgent.ts": 1,
-  "apps/desktop/src/store/slices/workflows/isWatchingWorkflowLens.ts": 1,
   "apps/desktop/src/store/slices/workflows/scoutTree.ts": 1,
   "apps/desktop/src/store/slices/workspaces/setCurrentWorkspace.ts": 6
 }

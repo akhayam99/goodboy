@@ -19,14 +19,7 @@ vi.mock('../../../features/plans/plans', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup } from '@testing-library/react';
-import { aWorkflowRun } from '@goodboy/types/testing';
-import {
-  brandId,
-  type ResolveThread,
-  type SessionId,
-  type WorkflowRun,
-  type WorkflowRunId,
-} from '@goodboy/types';
+import { type ResolveThread } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -44,7 +37,6 @@ import { aDelegation, aView, FIXTURE_ROOT } from '../../../features/auto/testing
 import { applyAgentTurnState } from '../sessions/sessionMutators';
 import {
   REPLAY_HOSTS,
-  REPLAY_RELEASE_ID,
   REPLAY_TIMES,
   replayAgent,
   replayErrorState,
@@ -587,53 +579,5 @@ describe('replay: Leads and runs keep what has not been replaced or cleared', ()
     });
 
     expect(stageOf(session)).toMatchObject({ stage: 'attention', attention: 'agent-error' });
-  });
-
-  const runOf = ({
-    id,
-    overrides,
-  }: {
-    readonly id: string;
-    readonly overrides: Partial<WorkflowRun>;
-  }): WorkflowRun =>
-    aWorkflowRun({
-      id: brandId<WorkflowRunId>({ value: id }),
-      workflowId: REPLAY_RELEASE_ID,
-      executionMode: 'dynamic',
-      ...overrides,
-    });
-
-  it('keeps run-stopped on a run that has a stop while another run of the session succeeds', () => {
-    const session = sessionIn({ goal: 'Roll out the Northwind release' });
-    const stopped = runOf({
-      id: 'run-stopped',
-      overrides: { orchestrationStop: { kind: 'failure', message: 'The orchestrator failed.' } },
-    });
-    const finished = runOf({
-      id: 'run-finished',
-      overrides: { orchestrationOutcome: 'done', ordinal: 1 },
-    });
-    useAppStore.setState((state) => ({
-      sessions: state.sessions.map((candidate) =>
-        candidate.id === session.id
-          ? { ...candidate, workflowRuns: [stopped, finished] }
-          : candidate,
-      ),
-    }));
-    seedReplayAgents({
-      store: useAppStore,
-      session,
-      agents: [
-        replayAgent({
-          session,
-          slug: 'later-step',
-          status: 'completed',
-          completedAt: REPLAY_TIMES.afterMerge,
-          overrides: { workflowRunId: finished.id },
-        }),
-      ],
-    });
-
-    expect(stageOf(session)).toMatchObject({ stage: 'attention', attention: 'run-stopped' });
   });
 });

@@ -84,7 +84,7 @@ export const RunSpendLimitPopover = ({
       }
     >
       <>
-        <header className="px-3 pb-1 pt-3 text-row text-foreground">Limit for this run</header>
+        <header className="px-3 pb-1 pt-3 text-ui text-foreground">Limit for this run</header>
         <div className="flex flex-col gap-2 px-3 pb-3 pt-2">
           <RunLimitFields run={run} limit={limit} />
           <p className="text-meta leading-relaxed text-muted-foreground">

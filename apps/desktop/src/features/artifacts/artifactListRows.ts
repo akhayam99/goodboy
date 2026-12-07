@@ -7,8 +7,6 @@ import type {
   OpenQuestion,
   PlanWithCount,
   SessionArtifact,
-  Workflow,
-  WorkflowRun,
 } from '@goodboy/types';
 import type { ArtifactFilter, ArtifactGeneration } from './artifactCollection';
 import {
@@ -29,7 +27,6 @@ import {
 import type { WorkBranch } from '../session/workBranchesOf';
 import { planPartRows } from '../plans/components/PlanParts/planPartRows';
 import { planHandoffOf } from '../plans/planHandoffOf';
-import { planOwnerOf } from '../plans/planOwnerOf';
 import { NO_PLAN_STATE_INPUTS, planStateInputsOf } from '../plans/planStateInputs';
 import { NOT_REVISING, type PlanRevising } from '../plans/planRevising';
 
@@ -67,8 +64,6 @@ type Params = Readonly<{
   artifacts: ReadonlyArray<SessionArtifact>;
   generations: ReadonlyArray<ArtifactGeneration>;
   agents: ReadonlyArray<Agent>;
-  runs: ReadonlyArray<WorkflowRun>;
-  templates: ReadonlyArray<Workflow>;
   openQuestions: ReadonlyArray<OpenQuestion>;
   askingAgentIds: ReadonlySet<AgentId>;
   revising: ReadonlyMap<ArtifactId, PlanRevising>;
@@ -120,8 +115,6 @@ const generationRow = ({
 const planRow = ({
   plan,
   agents,
-  runs,
-  templates,
   openQuestions,
   askingAgentIds,
   revising,
@@ -129,21 +122,18 @@ const planRow = ({
 }: {
   readonly plan: PlanWithCount;
   readonly agents: ReadonlyArray<Agent>;
-  readonly runs: ReadonlyArray<WorkflowRun>;
-  readonly templates: ReadonlyArray<Workflow>;
   readonly openQuestions: ReadonlyArray<OpenQuestion>;
   readonly askingAgentIds: ReadonlySet<AgentId>;
   readonly revising: PlanRevising;
   readonly autoViews: ReadonlyArray<AutoTreeView>;
 }): ArtifactListRow => {
   const partRows = planPartRows({ plan, agents, askingAgentIds });
-  const owner = planOwnerOf({ plan, agents, runs, templates });
   const inputs = planStateInputsOf({
     plan,
     rows: partRows,
     revising,
     openQuestions,
-    handoff: planHandoffOf({ plan, run: owner, views: autoViews }),
+    handoff: planHandoffOf({ plan, views: autoViews }),
   });
   const state = artifactStateOf({
     kind: 'plan',
@@ -223,8 +213,6 @@ export const buildArtifactListRows = ({
   artifacts,
   generations,
   agents,
-  runs,
-  templates,
   openQuestions,
   askingAgentIds,
   revising,
@@ -237,8 +225,6 @@ export const buildArtifactListRows = ({
       planRow({
         plan,
         agents,
-        runs,
-        templates,
         openQuestions,
         askingAgentIds,
         revising: revising.get(plan.id) ?? NOT_REVISING,

@@ -323,14 +323,4 @@ describe('opening a session replaces its light rows with full rows', () => {
     expect(useAppStore.getState().sessionAgentsError[RELAY_ID]).toBeUndefined();
     expect(textsOf({ sessionId: RELAY_ID })).toHaveLength(3);
   });
-
-  it('gives an engine the full rows of a session nobody opened', async () => {
-    await launch();
-
-    await useAppStore.getState().maybeAutoAdvanceWorkflow(RELAY_ID);
-
-    expect(useAppStore.getState().currentSessionId).toBe(LEDGER_ID);
-    expect(useAppStore.getState().lightAgentSessions[RELAY_ID]).toBeUndefined();
-    expect(textsOf({ sessionId: RELAY_ID })).toHaveLength(3);
-  });
 });

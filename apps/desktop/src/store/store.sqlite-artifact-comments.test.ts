@@ -488,36 +488,6 @@ describe('store on sqlite: plan comments', () => {
       });
     });
 
-    it('refuses when the next workflow step already started', async () => {
-      useAppStore.setState({
-        sessions: [
-          buildStorySession({
-            id: SESSION_ID,
-            workspaceId: WORKSPACE_ID,
-            workflowRuns: [run()],
-          }),
-        ],
-        sessionPhaseRuns: {
-          [SESSION_ID]: [
-            planner({ stepId: PLAN_STEP_ID, workflowRunId: RUN_ID }),
-            buildStoryAgent({
-              id: 'agent-implementer' as AgentId,
-              sessionId: SESSION_ID,
-              name: 'Implementer',
-              ordinal: 1,
-              status: 'running',
-              stepId: IMPLEMENT_STEP_ID,
-              workflowRunId: RUN_ID,
-            }),
-          ],
-        },
-      });
-      expect(await blockedBy()).toEqual({
-        kind: 'blocked',
-        reason: "The next step (Implementer) already started. Comments can't change the plan.",
-      });
-    });
-
     it('sends while the next workflow step has not started', async () => {
       useAppStore.setState({
         sessions: [

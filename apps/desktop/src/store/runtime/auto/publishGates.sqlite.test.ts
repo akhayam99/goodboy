@@ -7,7 +7,12 @@ import {
   type MountSnapshot,
   type PickableMount,
 } from '@goodboy/core/auto';
-import { getAutoGrant, listAutoDelegations, type AutoGrantId } from '@goodboy/db';
+import {
+  getAutoGrant,
+  listAutoDelegations,
+  setWorkspaceValue,
+  type AutoGrantId,
+} from '@goodboy/db';
 import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
 import { brandId, type WorkspaceId } from '@goodboy/types';
 import { readAutoTreeViews } from '../../slices/auto-view/readAutoTreeViews';
@@ -25,6 +30,7 @@ import {
   type RuntimeWorld,
 } from './testing/runtimeWorld';
 
+const WORKSPACE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 const TITLE = 'Add the ledger export';
 const BODY = 'Exports the ledger as CSV.\n\n  Keeps the indent  and the double space.';
 
@@ -42,10 +48,12 @@ type PullRequestParams = {
 };
 
 const setPullRequest = ({ world, value }: PullRequestParams) =>
-  world.state.world.db.execute(
-    "UPDATE auto_trees SET permissions = json_set(permissions, '$.pullRequest', ?) WHERE id = ?",
-    [value, world.treeId],
-  );
+  setWorkspaceValue({
+    db: world.state.world.db,
+    workspaceId: WORKSPACE,
+    key: 'reach.pullRequest',
+    value: value === 'ask' ? JSON.stringify('never') : JSON.stringify(1),
+  });
 
 type OwnBranchParams = {
   readonly world: RuntimeWorld;
@@ -273,7 +281,7 @@ describe('a plain push when its row says Ask', () => {
     const world = await worldOf({});
     await writeAutoLevel({
       db: world.state.world.db,
-      target: { workspaceId: brandId<WorkspaceId>({ value: 'workspace-harborline' }) },
+      target: { workspaceId: WORKSPACE },
       level: 2,
     });
     await runChild({ world, child: pusher({}), text: done });

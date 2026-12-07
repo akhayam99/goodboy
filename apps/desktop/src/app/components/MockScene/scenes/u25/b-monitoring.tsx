@@ -113,5 +113,4 @@ const BusyMonitoringScene = ({ variant }: Props) => {
 
 export const U25_B_MONITORING_SCENES = {
   'b-monitoring-busy': () => <BusyMonitoringScene variant="busy" />,
-  'b-monitoring-expanded': () => <BusyMonitoringScene variant="expanded" />,
 };

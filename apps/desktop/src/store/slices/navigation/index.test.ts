@@ -721,7 +721,7 @@ describe('navigation slice', () => {
     expect(keyOf(store)).toBe(`s/${S1}/workflows`);
   });
 
-  it('goes up from a run to the Overview, not back into the run', () => {
+  it('opens an older run as the Overview, with no run in focus', () => {
     const store = makeStore();
     const runId = brandId<WorkflowRunId>({ value: 'run-plan' });
     store.setState({
@@ -732,12 +732,9 @@ describe('navigation slice', () => {
     store.getState().navigate({
       to: sessionPlace({ sessionId: S1, lens: 'workflows', target: { kind: 'run', runId } }),
     });
-    expect(store.getState().focusedWorkflowRunId[S1]).toBe(runId);
-
-    store.getState().up();
 
     expect(keyOf(store)).toBe(`s/${S1}`);
-    expect(store.getState().focusedWorkflowRunId[S1]).toBeNull();
+    expect(store.getState().focusedWorkflowRunId[S1] ?? null).toBeNull();
   });
 
   it('goes up out of an app studio before it leaves the page', () => {

@@ -1,11 +1,5 @@
 import { useObjectMenuTrigger } from '../../../../../actions/useObjectMenuTrigger';
-import type {
-  EffortLevel,
-  ProviderId,
-  RoleModelPreferences,
-  SessionId,
-  Step,
-} from '@goodboy/types';
+import type { EffortLevel, ProviderId, RoleModelPreferences, SessionId } from '@goodboy/types';
 import type { MountDiffStat } from '../../../../../../store';
 import type { RailRow } from '../../../../../workTreeModel/railGeometry';
 import { useAgentRowWork } from '../../../../hooks/useAgentRowWork';
@@ -17,7 +11,6 @@ import { CiFixStrip } from './CiFixStrip';
 import { agentRowIdentity } from './AgentRowIdentity';
 import { useAgentRowModels } from './useAgentRowModels';
 import { TimelineFeedState } from './TimelineFeedState';
-import type { TimelineLaneControl, TimelineLaneTarget } from './TimelineRail';
 import { TimelineStreamRow, type TimelineBranchKey } from './TimelineStreamRow';
 
 type Props = {
@@ -29,13 +22,10 @@ type Props = {
   readonly openTarget: TimelineOpenTarget | null;
   readonly diffStat: MountDiffStat | null;
   readonly worktrees: ReadonlyArray<string>;
-  readonly runLane: TimelineLaneTarget | null;
-  readonly step: Step | null;
   readonly roleModels: RoleModelPreferences | null;
   readonly sessionProvider: ProviderId | null;
   readonly sessionEffort: EffortLevel | null;
   readonly costUsd: number;
-  readonly lanes: TimelineLaneControl | null;
   readonly onBranchKey: TimelineBranchKey | null;
 };
 
@@ -55,13 +45,10 @@ export const TimelineAgentStreamRow = ({
   openTarget,
   diffStat,
   worktrees,
-  runLane,
-  step,
   roleModels,
   sessionProvider,
   sessionEffort,
   costUsd,
-  lanes,
   onBranchKey,
 }: Props) => {
   const contextMenu = useObjectMenuTrigger({
@@ -71,7 +58,6 @@ export const TimelineAgentStreamRow = ({
   const work = useAgentRowWork({
     agent: entry.agent,
     kind: entry.agentKind,
-    step,
     roleModels,
     sessionProvider,
     sessionEffort,
@@ -81,7 +67,6 @@ export const TimelineAgentStreamRow = ({
   const identity = agentRowIdentity({
     entry,
     ordinal: item.ordinal,
-    step,
     work,
     rowModels,
     rowState: item.rowState,
@@ -116,8 +101,6 @@ export const TimelineAgentStreamRow = ({
         </>
       }
       progress={work.time?.progress ?? null}
-      runLane={runLane}
-      lanes={lanes}
       onBranchKey={onBranchKey}
     />
   );

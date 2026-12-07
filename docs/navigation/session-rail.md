@@ -41,7 +41,7 @@ with or without a branch, from one list (`pagesOf` in
   its content: the total in tabular gray (`countSlotText`) at rest; the running
   count beside the 6px info dot while something runs; the warning dot first with
   its own count for a run that waits on you or failed (the dot of
-  `runRowFactsOf`). There is no Questions tab: an open question is a row of Needs
+  ). There is no Questions tab: an open question is a row of Needs
   you on the Overview, and the answered ones are a section of the Activity.
 - Every number comes from `pageSlotOf` over `usePageCountFacts` (its count word
   from `pageCountWordOf`, `features/session/pageCountWord.ts`), so the label, the
@@ -162,6 +162,11 @@ row and draws crumbs in place of the tabs (`SessionCrumbs`).
   rest become one `…` crumb with a menu (`SessionCrumbFold`); a middle crumb is
   capped at 192px.
 - Session crumbs carry no status dot and no segment menu: each is one link.
+- An agent page and the Lead page draw the same trail in their one head row
+  (`SessionCrumbs` with `root` and `current`, `features/session/components/SessionCrumbs/`):
+  the session title stands for the first crumb and opens the Overview, every level
+  between follows with the same fold, and the agent title is the last crumb.
+  `run-agent.test.tsx` opens each level of a three deep chain.
 
 ### What each place reads
 
@@ -177,6 +182,9 @@ read too.
 | A branch or pull request                                  | `Overview › {branch name}`                           |
 | A GitHub issue, a linked task, a branchless Changes place | `Overview › {page}`                                  |
 
+- A crumb whose agent or artifact is not loaded yet, as after a deep link, draws a
+  loading placeholder (`isLoading` on the crumb, `LOADING_TITLE`), never a word such
+  as Agent or Artifact. The history menu names that place by its session.
 - A run is named by its title, else its workflow's name, else `Run`. An Auto run
   and every agent under it use `autoRunTitleOf` (`features/session`: the first line
   of the ask, else of the run's first message, else `Lead`, never `Auto`), also
@@ -233,18 +241,14 @@ address yet.
   studio or drawer over the list, and a generating artifact page
   (`focusedRunAgentId`, cleared by the key), count as below it. ⌘⌥L is free.
 - Runs stays selected while any run, agent or Auto conversation is in the centre
-  (`pageLensOf`). An Auto row opens that conversation and no tool. A preset run
-  (`executionMode` not `dynamic`) shows its spawned agents on
-  the run page; an orchestrated run shows its document
-  ([workflows.md](../workflows.md#the-orchestrated-document)).
+  An Auto row opens that conversation and no tool.
 
 ### A gone object says so
 
 A deleted or moved run, agent, artifact or plan part shows one empty state, "This
 run is no longer in this session" (`GoneObject`), with Back on a page; a drawer
 waits for its collection to load first. A run still in the session whose steps did
-not load says "Couldn't load this run" with Retry and Back (`RunMetadataMissing`,
-an `ErrorStrip`), never that it is gone.
+not load says "Couldn't load this run" with Retry and Back (an `ErrorStrip`), never that it is gone.
 
 ## Moving between sessions
 

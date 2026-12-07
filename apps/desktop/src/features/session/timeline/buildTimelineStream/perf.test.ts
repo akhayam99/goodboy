@@ -52,7 +52,6 @@ const others = Array.from({ length: ROWS }, (_, index) =>
 const entries = buildTimelineGroups({
   sessionId: SESSION_ID,
   agents: [lead, ...subagents, ...others],
-  workflows: [],
   plans: [],
   artifacts: [],
   externalTasks: [],
@@ -68,8 +67,6 @@ const streamOf = ({ expanded }: { readonly expanded: ReadonlyArray<string> }) =>
   buildTimelineStream({
     entries,
     unreadAgentIds: new Set(),
-    advanceByRunId: new Map(),
-    decidingRunIds: new Set(),
     dayLabelFor: ({ at: when }) => dayLabel({ at: when, now: NOW }),
     expandedGroupIds: new Set(expanded),
     foldsFinished: true,
@@ -117,7 +114,6 @@ const chainAgents = Array.from({ length: CHAINS }, (_, chain) => {
 const chainEntries = buildTimelineGroups({
   sessionId: SESSION_ID,
   agents: chainAgents,
-  workflows: [],
   plans: [],
   artifacts: [],
   externalTasks: [],
@@ -131,8 +127,6 @@ const chainStreamOf = ({ expanded }: { readonly expanded: ReadonlyArray<string> 
   buildTimelineStream({
     entries: chainEntries,
     unreadAgentIds: new Set(),
-    advanceByRunId: new Map(),
-    decidingRunIds: new Set(),
     dayLabelFor: ({ at: when }) => dayLabel({ at: when, now: NOW }),
     expandedGroupIds: new Set(expanded),
     foldsFinished: true,

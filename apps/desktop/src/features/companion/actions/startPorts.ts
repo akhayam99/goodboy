@@ -9,6 +9,7 @@ import { workspaceGuidanceOf } from '../../session/startRun/workspaceGuidanceOf'
 import type { StartShape } from '../../../store/slices/sessionDraft/state';
 import type { StartKind } from '../contract/vocabulary';
 import type { StartPorts } from './handlerTypes';
+import { startLevelOf } from './startLevelOf';
 
 const SHAPE_OF: Readonly<Record<StartKind, StartShape>> = {
   lead: 'orchestrated',
@@ -33,8 +34,7 @@ export const startPortsOf = ({ resolveTask }: Params): StartPorts => ({
     await startRoutedRun({
       sessionId,
       result: pickedRouteOf({ shape, ask, preset, closeness: 'adapt', role: 'scout' }),
-      level: startKind === 'lead' ? level : null,
-      autonomy: startKind === 'leadPlan' ? level : null,
+      level: startLevelOf({ startKind, level }),
       limit,
       guidance: guidanceToSendOf({
         picked: null,

@@ -6,14 +6,11 @@ const SUMMARY_RESUME_PROVIDERS: ReadonlySet<ProviderId> = new Set(['codex', 'cur
 
 const AUTO_READS = 'The Lead reads the result.';
 
-const RUN_PAUSED = 'The run is paused.';
-
 type Params = {
   readonly agent: Agent;
   readonly provider: ProviderId;
   readonly isProviderConnected: boolean;
   readonly isAutoChild: boolean;
-  readonly isRunStep: boolean;
 };
 
 export type AgentStoppedCopy = {
@@ -27,16 +24,8 @@ export const agentStoppedCopy = ({
   provider,
   isProviderConnected,
   isAutoChild,
-  isRunStep,
 }: Params): AgentStoppedCopy => {
   const label = PROVIDER_LABEL[provider];
-  if (isRunStep) {
-    return {
-      title: stoppedSentenceOf({ agent, kept: RUN_PAUSED }),
-      body: null,
-      canContinue: false,
-    };
-  }
   if (isAutoChild) {
     return {
       title: stoppedSentenceOf({ agent, kept: AUTO_READS }),

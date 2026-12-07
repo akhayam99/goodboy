@@ -79,7 +79,7 @@ export const WorkflowListRow = ({
         className={cn('col-start-1 col-end-[-4]', ROW_BUTTON)}
       >
         <span className="col-start-2 flex min-w-0 items-baseline gap-2">
-          <span className={cn('shrink-0 text-row', TEXT_ROLE.label)}>{workflow.name}</span>
+          <span className={cn('shrink-0 text-ui', TEXT_ROLE.label)}>{workflow.name}</span>
           <span data-workflow-use-when="" className={cn('min-w-0 truncate', TEXT_ROLE.hint)}>
             {workflow.description}
           </span>

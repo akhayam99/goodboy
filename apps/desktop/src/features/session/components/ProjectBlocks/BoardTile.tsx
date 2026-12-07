@@ -89,7 +89,7 @@ const BoardTileView = ({ rowId }: Props) => {
     navigate({
       to:
         entry === null
-          ? sessionPlace({ sessionId: session.id, lens: 'workflows' })
+          ? sessionPlace({ sessionId: session.id })
           : branchTabPlaceOf({ sessionId: session.id, mountId: entry.fact.mountId, tab: 'pr' }),
     });
   const openChanges = () => {
@@ -130,7 +130,7 @@ const BoardTileView = ({ rowId }: Props) => {
             </Tooltip>
           ) : null}
           {row.branch === null ? (
-            <span className="min-w-0 truncate text-row text-foreground">{title}</span>
+            <span className="min-w-0 truncate text-ui text-foreground">{title}</span>
           ) : (
             <BoardBranchName name={row.branch} />
           )}

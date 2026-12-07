@@ -26,7 +26,8 @@ updated, only in the local database and with the workspace profile:
 - The exact text sent: the system prompt only for Claude, `sent_message` for
   every provider. A system prompt is stored once in `handoff_prompts`, keyed by
   its SHA-256, and the row points to it through `sent_system_hash`. Boot hygiene
-  deletes a prompt that no handoff points to. `getAgentHandoff` joins it back, so
+  deletes a prompt that no handoff points to, a few at a time, since
+  `sent_system_hash` has no index. `getAgentHandoff` joins it back, so
   As sent still shows the whole prompt.
 
 ### Who sent it
@@ -59,8 +60,7 @@ Pending until you type.
   Unlike `initialPrompt`, it does not stop an implementer from fanning a
   clustered plan out.
 - A plan the kickoff carries is marked used (`recordPlanConsumption`) only once
-  that turn started or was lane queued, in `spawnAgent` and
-  `activateWorkflowAgent` alike. A refused kickoff keeps the plan active and
+  that turn started or was lane queued, in `spawnAgent`. A refused kickoff keeps the plan active and
   reports "The agent didn't start".
 - Until then the plan reads starting (`planStarts`, held through
   `planStartLock`), and a second Run plan in this window is refused with "This

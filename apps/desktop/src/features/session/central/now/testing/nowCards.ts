@@ -34,21 +34,3 @@ export const aQuestionCard = ({ where }: QuestionParams): ActionCardModel => {
     evidence: [],
   };
 };
-
-type AutoParams = {
-  readonly target: AutoActionTarget;
-};
-
-export const anAutoCard = ({ target }: AutoParams): ActionCardModel => ({
-  id: `auto:${target.agentId}:${target.kind}`,
-  band: 0,
-  priority: 0,
-  kind: target.kind,
-  title: 'Auto is stuck',
-  detail: `"${target.role}" never started.`,
-  mountId: null,
-  source: { kind: 'auto', target },
-  folded: [],
-  reason: null,
-  evidence: [],
-});

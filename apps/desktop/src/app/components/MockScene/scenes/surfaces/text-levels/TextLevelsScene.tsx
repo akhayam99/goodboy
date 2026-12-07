@@ -26,7 +26,7 @@ export const TextLevelsScene = () => (
               rowHeight="stack"
               cells={[
                 <span key="title" className="flex min-w-0 flex-col">
-                  <span className="truncate text-row text-foreground">{run.title}</span>
+                  <span className="truncate text-ui text-foreground">{run.title}</span>
                   <span className="truncate text-meta text-muted-foreground">{run.second}</span>
                 </span>,
                 <Chip key="state" tone={run.tone} label={run.state} />,

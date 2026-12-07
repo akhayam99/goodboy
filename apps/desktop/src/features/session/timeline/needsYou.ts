@@ -7,16 +7,14 @@ import { isRowNeedingYou } from '../../workTreeModel/rowState';
 import type {
   TimelineAgentEntry,
   TimelineQuestionEntry,
-  TimelineRunEntry,
   TimelineTopLevelEntry,
 } from './buildTimelineGroups';
 import type { TimelineRowItem, TimelineStreamItem } from './buildTimelineStream';
-import { runOpenQuestion } from './runOpenQuestion';
 import type { ResolveActivityFacts } from './resolveActivity';
 import { historyStopDetailOf } from '../../history/historyStopDetailOf';
 import { historyStopTitleOf, segmentsToText, sessionEventLabel } from './sessionEventPresentation';
 
-export type NeedsYouOwnerKind = 'fixRun' | 'run' | 'agent' | 'question' | 'rebase';
+export type NeedsYouOwnerKind = 'fixRun' | 'agent' | 'question' | 'rebase';
 
 type FixRunTarget = {
   readonly threadId: string;
@@ -189,15 +187,6 @@ const openQuestionsOfAgent = ({
   ...entry.children.flatMap((child) => openQuestionsOfAgent({ entry: child })),
 ];
 
-const openQuestionsOfRun = ({
-  entry,
-}: {
-  readonly entry: TimelineRunEntry;
-}): ReadonlyArray<OpenQuestion> =>
-  entry.children.flatMap((child) =>
-    child.kind === 'agent' ? openQuestionsOfAgent({ entry: child }) : [],
-  );
-
 const oldest = ({
   questions,
 }: {
@@ -227,12 +216,6 @@ const askLine = ({
   if (question !== null && (ask == null || ask.kind === 'answer')) {
     return { text: question.text, where: title };
   }
-  if (ask?.kind === 'restartStep') {
-    return { text: 'A step failed', where: title };
-  }
-  if (ask?.kind === 'runStep') {
-    return { text: `${ask.step.name} is ready`, where: title };
-  }
   if (ask?.kind === 'reviewComment') {
     const word = item.rowState.reason?.kind === 'review' ? item.rowState.reason.word : null;
     return word === null ? { text: title, where: null } : { text: word, where: title };
@@ -244,12 +227,7 @@ type AskingParams = { readonly item: TimelineRowItem };
 
 const isAskingRow = ({ item }: AskingParams): boolean => {
   const { entry } = item;
-  const questions =
-    entry.kind === 'run'
-      ? openQuestionsOfRun({ entry })
-      : entry.kind === 'agent'
-        ? openQuestionsOfAgent({ entry })
-        : [];
+  const questions = entry.kind === 'agent' ? openQuestionsOfAgent({ entry }) : [];
   return (
     questions.length > 0 ||
     isRowNeedingYou({ state: item.rowState }) ||
@@ -257,36 +235,8 @@ const isAskingRow = ({ item }: AskingParams): boolean => {
   );
 };
 
-const runOwnerOf = ({
-  runItem,
-  askItem,
-}: {
-  readonly runItem: TimelineRowItem;
-  readonly askItem: TimelineRowItem;
-}): NeedsYouOwner | null => {
-  const { entry } = runItem;
-  if (entry.kind !== 'run') {
-    return null;
-  }
-  const questions = openQuestionsOfRun({ entry });
-  const question = runOpenQuestion({ entry })?.question ?? oldest({ questions });
-  return {
-    id: runItem.id,
-    kind: 'run',
-    ...askLine({ title: entry.run.title ?? entry.workflow.name, item: askItem, question }),
-    at: runItem.at,
-    item: runItem,
-    question,
-    questionIds: questions.map((question) => question.id),
-    prNumber: null,
-    owed: null,
-    mountId: null,
-  };
-};
-
 const ownerOfRow = ({
   item,
-  itemById,
   events,
   factsByAgentId,
   liveAgentIds,
@@ -294,7 +244,6 @@ const ownerOfRow = ({
   openMountIds,
 }: {
   readonly item: TimelineRowItem;
-  readonly itemById: ReadonlyMap<string, TimelineRowItem>;
   readonly events: ReadonlyArray<SessionEvent>;
   readonly factsByAgentId: ReadonlyMap<string, ResolveActivityFacts>;
   readonly liveAgentIds: ReadonlySet<string> | undefined;
@@ -341,9 +290,6 @@ const ownerOfRow = ({
       },
     };
   }
-  if (entry.kind === 'run') {
-    return isAskingRow({ item }) ? runOwnerOf({ runItem: item, askItem: item }) : null;
-  }
   const facts = entry.kind === 'agent' ? factsByAgentId.get(entry.agent.id) : undefined;
   if (facts !== undefined) {
     const owed = owedOf({ facts });
@@ -361,10 +307,6 @@ const ownerOfRow = ({
   }
   if (entry.kind !== 'agent' || !isAskingRow({ item })) {
     return null;
-  }
-  const runItem = item.familyId === null ? undefined : itemById.get(item.familyId);
-  if (runItem !== undefined && runItem.entry.kind === 'run') {
-    return runOwnerOf({ runItem, askItem: item });
   }
   const questions = openQuestionsOfAgent({ entry });
   const question = oldest({ questions });
@@ -429,12 +371,10 @@ export const needsYouOwners = ({
   openMountIds,
 }: Params): ReadonlyArray<NeedsYouOwner> => {
   const rowItems = items.filter((item): item is TimelineRowItem => item.kind === 'row');
-  const itemById = new Map(rowItems.map((item) => [item.id, item]));
   const byId = new Map<string, NeedsYouOwner>();
   for (const item of rowItems) {
     const owner = ownerOfRow({
       item,
-      itemById,
       events,
       factsByAgentId: resolveFactsByAgentId,
       liveAgentIds,

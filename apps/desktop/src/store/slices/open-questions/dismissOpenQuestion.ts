@@ -60,6 +60,5 @@ export const dismissOpenQuestion = (set: SetFn, get: GetFn) => {
       return;
     }
     await settleDismissedQuestion({ set, get, sessionId, question });
-    void get().maybeAutoAdvanceWorkflow(sessionId);
   };
 };

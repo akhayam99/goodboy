@@ -6,7 +6,7 @@
 > ([permission-modes.md](permission-modes.md)) or the effort flags
 > ([models-and-effort.md](models-and-effort.md#effort)).
 
-Turns, the planner and the summarizer get their arguments from
+Goodboy starts each provider CLI with its own arguments, environment and prompt, and reads what it prints as a stream. Turns, the planner and the summarizer get their arguments from
 `providers/cli_args.rs` under `apps/desktop/src-tauri/src/`, and `turn.rs` adds a
 turn's environment. CLI docs: [Claude Code](https://docs.anthropic.com/en/docs/claude-code/getting-started),
 [Cursor CLI](https://docs.cursor.com/en/cli/installation),

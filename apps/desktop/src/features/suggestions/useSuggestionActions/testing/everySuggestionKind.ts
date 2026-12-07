@@ -7,17 +7,12 @@ import {
   type ProjectId,
   type SessionEventId,
   type SessionId,
-  type StepId,
-  type WorkflowId,
-  type WorkflowRunId,
 } from '@goodboy/types';
 import { aTrackerMove } from '../../../../store/slices/tracker-moves/testing/aTrackerMove';
 import type { SessionSuggestion, SuggestionKind } from '../../types';
 
 type Params = {
   readonly sessionId: SessionId;
-  readonly runId: WorkflowRunId;
-  readonly stepId: StepId;
   readonly agentId: AgentId;
   readonly webId: ProjectId;
   readonly webMountId: MountId;
@@ -29,8 +24,6 @@ type EveryKind = {
 
 export const everySuggestionKind = ({
   sessionId,
-  runId,
-  stepId,
   agentId,
   webId,
   webMountId,
@@ -45,12 +38,6 @@ export const everySuggestionKind = ({
     targetKey: null,
   };
   return {
-    'workflow-next-step': {
-      ...base,
-      id: 'workflow-next-step:run-1',
-      kind: 'workflow-next-step',
-      payload: { runId: runId, stepId: stepId },
-    },
     'plan-ready': {
       ...base,
       id: 'plan-ready:plan-1',
@@ -186,15 +173,6 @@ export const everySuggestionKind = ({
       id: 'archive-session:session-1',
       kind: 'archive-session',
       payload: { branchCount: 1 },
-    },
-    'continue-with-workflow': {
-      ...base,
-      id: 'continue-with-workflow:agent-1',
-      kind: 'continue-with-workflow',
-      payload: {
-        workflowId: brandId<WorkflowId>({ value: 'workflow-1' }),
-        workflowName: 'Plan and ship',
-      },
     },
     'run-failing-test': {
       ...base,

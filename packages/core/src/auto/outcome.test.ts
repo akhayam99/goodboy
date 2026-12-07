@@ -118,9 +118,8 @@ describe('the outcome line shown for a result', () => {
 });
 
 describe('the reading order text in prompts', () => {
-  it('asks Auto for the outcome line when delegation is on', () => {
-    expect(buildAutoSystemPrompt({ isDelegationEnabled: true })).toContain(READING_ORDER_RULE);
-    expect(buildAutoSystemPrompt({ isDelegationEnabled: false })).not.toContain(READING_ORDER_RULE);
+  it('asks the Lead for the outcome line', () => {
+    expect(buildAutoSystemPrompt({})).toContain(READING_ORDER_RULE);
   });
 
   it('asks every child for the outcome line in its expected output', () => {

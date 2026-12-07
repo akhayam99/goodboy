@@ -2,7 +2,7 @@
 
 > **Read this when** you are changing, building or checking the landing page
 > under `website/`. **Not for** the words on it (see
-> [docs/tone-of-voice.md](../docs/tone-of-voice.md)) or the brand assets
+> [docs/writing.md](../docs/writing.md)) or the brand assets
 > (see [docs/brand.md](../docs/brand.md)).
 
 The landing page is a Vite and React app outside the pnpm workspace, built and
@@ -18,7 +18,7 @@ Find a file by what you want to change.
 | a product mock shown on the page              | `src/mocks/` (`kit/` is the shared app look)                                                                     |
 | the features page or its copy                 | `src/pages/features/`, copy in `features.data.json`                                                              |
 | the ADE guide page and its copy               | `src/pages/content/AdePage.tsx`, copy in `adeGuide.ts`                                                           |
-| one of the thirteen topic guides and its copy | `src/pages/content/GuidePage.tsx`, copy in `src/pages/content/guides/<name>Guide.ts`, list in `guides/GUIDES.ts` |
+| one of the fourteen topic guides and its copy | `src/pages/content/GuidePage.tsx`, copy in `src/pages/content/guides/<name>Guide.ts`, list in `guides/GUIDES.ts` |
 | docs, changelog, release or 404 pages         | `src/pages/content/`                                                                                             |
 | titles, JSON-LD, sitemap, feed, markdown      | `src/prerender/`                                                                                                 |
 | a release snapshot                            | `src/data/releases/` (written by the release flow)                                                               |
@@ -202,9 +202,10 @@ is too long.
   `/#install`, because a prerendered content page cannot pick a platform build.
   The footer line under the logo links to it on every page, and sits in place of a
   sixth Product link, which would push the home page past its height budget.
-  The ADE page ends with a Guides section that links the thirteen topic guides below.
-- The thirteen topic guides, one URL each, each answering one search:
+  The ADE page ends with a Guides section that links the fourteen topic guides below.
+- The fourteen topic guides, one URL each, each answering one search:
   `/git-worktrees-for-ai-coding-agents`, `/run-multiple-coding-agents-in-parallel`,
+  `/run-multiple-claude-code-sessions-at-once`,
   `/fix-pr-review-comments-with-ai`, `/context-handoff-between-coding-agents`,
   `/control-coding-agent-costs`,
   `/use-claude-code-codex-cursor-gemini-copilot-together`,
@@ -218,7 +219,7 @@ is too long.
   links to the `/docs/<area>` heading that holds it, and each guide links to the ADE
   guide and to at least two sibling guides. The footer has a Guides column of five of
   them, short labels from `GUIDE_NAV`, because a longer column pushes the home page past
-  its height budget; the ADE page lists all thirteen.
+  its height budget; the ADE page lists all fourteen.
 - `/changelog`, every release newest first, and `/changelog/<version>`, one
   page per release, titled `Goodboy <version>: <summary theme>` in 60 characters or fewer and described by its summary, plus the first note entries when the summary is short: its date and summary from the snapshot in
   `website/src/data/releases/`, and its New, Improved and Fixed notes from the
@@ -524,7 +525,7 @@ cluster, every item is a `###` entry or a small features table row of one of
 them, and every main item is a main item of the `FEATURES.md` index. `--shots <dir>` also saves every heading, and `--verify-icons`
 compares the provider mark paths with their pinned simple-icons files over the
 network. The fill is free, since the marks carry brand colours. The heading rule
-itself lives in [docs/tone-of-voice.md](../docs/tone-of-voice.md).
+itself lives in [docs/writing.md](../docs/writing.md).
 
 ## One invented world
 

@@ -1,6 +1,6 @@
 import type { FactCardSpec } from '@goodboy/ui';
 import { formatClock } from '../../../../../../shared/utils/time/formatClock';
-import { clockSpanCardOf, latestFinishOf } from '../../../../timeline/clockSpan';
+import { clockSpanCardOf } from '../../../../timeline/clockSpan';
 import type { TimelineRowItem } from '../../../../timeline/buildTimelineStream';
 
 type ItemParams = {
@@ -19,15 +19,6 @@ export const clockCardOf = ({ item }: ItemParams): FactCardSpec | null => {
     return clockSpanCardOf({
       startedAt: entry.agent.startedAt ?? at,
       finishedAt: entry.agent.completedAt ?? entry.agent.lastFinishedAt ?? null,
-      phase: rowState.phase,
-    });
-  }
-  if (entry.kind === 'run') {
-    return clockSpanCardOf({
-      startedAt: at,
-      finishedAt: latestFinishOf({
-        entries: entry.children.flatMap((child) => (child.kind === 'agent' ? [child] : [])),
-      }),
       phase: rowState.phase,
     });
   }

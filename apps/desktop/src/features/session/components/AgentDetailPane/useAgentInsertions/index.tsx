@@ -1,4 +1,4 @@
-import { useMemo, type ReactNode } from 'react';
+import { useMemo } from 'react';
 import type { Agent, Session } from '@goodboy/types';
 import {
   useAppStore,
@@ -15,7 +15,6 @@ type Params = {
   readonly agent: Agent;
   readonly isAutoRoot: boolean;
   readonly autoInsertions: ReadonlyArray<TranscriptInsertion> | undefined;
-  readonly runTail: ReactNode | undefined;
 };
 
 export const useAgentInsertions = ({
@@ -23,7 +22,6 @@ export const useAgentInsertions = ({
   agent,
   isAutoRoot,
   autoInsertions,
-  runTail,
 }: Params): ReadonlyArray<TranscriptInsertion> => {
   const runs = useAppStore((state) => state.sessionPhaseRuns[session.id] ?? null);
   const openQuestions = useSessionOpenQuestions(session.id);
@@ -70,8 +68,6 @@ export const useAgentInsertions = ({
           },
         ]
       : [];
-    const tail: ReadonlyArray<TranscriptInsertion> =
-      runTail === undefined ? [] : [{ key: `run-tail-${agent.id}`, beforeMs: null, node: runTail }];
-    return [...leading, ...(autoInsertions ?? []), ...end, ...tail];
-  }, [agent, answeredQuestion, asker, autoInsertions, isAutoRoot, runs, session, runTail]);
+    return [...leading, ...(autoInsertions ?? []), ...end];
+  }, [agent, answeredQuestion, asker, autoInsertions, isAutoRoot, runs, session]);
 };

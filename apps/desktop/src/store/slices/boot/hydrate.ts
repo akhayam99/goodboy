@@ -14,6 +14,8 @@ import { reopenSecondaryWindows } from './reopenSecondaryWindows';
 import { openWorkspaceOrFail } from './openWorkspaceOrFail';
 import { exportOlderRuns } from './exportOlderRuns';
 import { runEachOnIdle } from './runEachOnIdle';
+import { firstWorkspacePaint } from './firstWorkspacePaint';
+import { waitForIdle } from '../search-index/scheduleIdle';
 import {
   SETTING_CHAT_IMAGES,
   SETTING_CONTEXT_LEARNINGS,
@@ -29,7 +31,6 @@ import { recoverStagedFileVersions } from '../file-versions/recoverStagedFileVer
 import { createFolderSnapshotPort } from '../file-versions/createFolderSnapshotPort';
 import { startFolderVersions } from '../file-versions/startFolderVersions';
 import { inPlaceSnapshot } from '../turn/inPlaceSnapshot';
-import { applyQaDecidingPreview } from '../workflows/applyQaDecidingPreview';
 import { adoptLegacyIntegrationSecrets } from '../integrations/adoptLegacyIntegrationSecrets';
 import type { LaunchReads } from '../workspaces/launchReads';
 import { drainAuditRetryQueue } from './auditRetryQueue';
@@ -207,24 +208,33 @@ const stopGhostRuns = async (): Promise<ReadonlySet<string>> => {
   return new Set(liveRunIds ?? []);
 };
 
-const runAfterReadyOnIdle = ({ get }: Pick<StoreParams, 'get'>): void => {
-  void runEachOnIdle({
+const openGateWhenNothingOpens = async ({ get }: Pick<StoreParams, 'get'>): Promise<void> => {
+  await waitForIdle();
+  if (get().switchingToWorkspaceId === null) {
+    firstWorkspacePaint.open();
+  }
+};
+
+const runAfterFirstPaint = async ({ get }: Pick<StoreParams, 'get'>): Promise<void> => {
+  void openGateWhenNothingOpens({ get });
+  await firstWorkspacePaint.wait();
+  await runEachOnIdle({
     tasks: [
-      () => void seedRepoTrustOnBoot({ get }),
-      () => void get().loadEndedWork(),
+      () => seedRepoTrustOnBoot({ get }),
+      () => get().loadEndedWork(),
       () =>
-        void get()
+        get()
           .reconcileOrphanWorktrees()
           .catch(() => {}),
       () =>
-        void get()
+        get()
           .loadProviderLimits()
           .then(() => get().probeProviderLimits())
           .catch(() => {}),
-      () => void drainAuditRetryQueue(get),
-      () => void get().closeStaleBrowserTabs(),
+      () => drainAuditRetryQueue(get),
+      () => get().closeStaleBrowserTabs(),
       () =>
-        void runDbHygiene().catch((error: unknown) =>
+        runDbHygiene().catch((error: unknown) =>
           get().reportError({
             recovery: CHECK_STATE,
             severity: 'warning',
@@ -233,6 +243,7 @@ const runAfterReadyOnIdle = ({ get }: Pick<StoreParams, 'get'>): void => {
             coalesceKey: DATABASE_HYGIENE_COALESCE_KEY,
           }),
         ),
+      () => scheduleSearchBackfill({ get }),
     ],
   });
 };
@@ -272,6 +283,7 @@ export const hydrate = (set: SetFn, get: GetFn) => {
       };
 
       try {
+        firstWorkspacePaint.close();
         recordBootBreadcrumb({ phase: 'pending', detail: 'start' });
         countBootStep({ step: 'pending' });
         const migratingAt = Date.now();
@@ -326,10 +338,6 @@ export const hydrate = (set: SetFn, get: GetFn) => {
           }),
           failingIn({ phase: 'loading-workspaces', run: () => loadIntegrationKeys({ get }) }),
           failingIn({ phase: 'loading-workspaces', run: () => recoverFileVersions({ set, get }) }),
-          failingIn({
-            phase: 'loading-workspaces',
-            run: () => applyQaDecidingPreview({ set }).catch(() => {}),
-          }),
         ]);
         countBootStep({ step: 'launch-reads' });
         const launch: LaunchReads = { projects, liveRunIds };
@@ -434,8 +442,7 @@ export const hydrate = (set: SetFn, get: GetFn) => {
 
         void get().refreshGithubStatus();
         scheduleStorageCheck({ get });
-        scheduleSearchBackfill({ get });
-        runAfterReadyOnIdle({ get });
+        void runAfterFirstPaint({ get });
       } catch (err) {
         recordBootBreadcrumb({ phase: 'error', detail: 'error' });
         set({

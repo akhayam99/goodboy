@@ -3,7 +3,6 @@ import { COLLAPSED_RAIL_WIDTH, DrawerColumn } from '@goodboy/ui';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import { brandId, type AgentId, type IsoDateTime } from '@goodboy/types';
 import type { AgentQueuedTurn } from '../../../../../store/slices/agentQueue/types';
-import { AutoReleaseContext } from '../../../../../features/auto/autoReleaseContext';
 import { AgentDetailPane } from '../../../../../features/session/components/AgentDetailPane';
 import { LeadPage } from '../../../../../features/session/components/LeadPage';
 import { useAppStore } from '../../../../../store';
@@ -155,37 +154,30 @@ export const AutoChatScene = ({
     return null;
   }
   return (
-    <AutoReleaseContext.Provider value>
-      <main className="flex h-screen bg-background text-foreground">
-        <nav
-          aria-label="Sidebar"
-          className="flex h-full shrink-0 flex-col border-r border-border-soft pt-1"
-          style={{ width: COLLAPSED_RAIL_WIDTH }}
-        />
-        <DrawerColumn
-          main={
-            hasLeadPage ? (
-              <LeadPage
-                session={AUTO_SESSION}
-                agent={agent}
-                isChatActive
-                onBack={() => undefined}
-              />
-            ) : (
-              <AgentDetailPane
-                session={AUTO_SESSION}
-                agent={agent}
-                isChatActive
-                onBack={() => undefined}
-              />
-            )
-          }
-          drawer={isDrawerOpen ? <DrawerHost /> : null}
-          sizing={sizing}
-          ariaLabel="Side panel"
-          resizeLabel="Resize side panel"
-        />
-      </main>
-    </AutoReleaseContext.Provider>
+    <main className="flex h-screen bg-background text-foreground">
+      <nav
+        aria-label="Sidebar"
+        className="flex h-full shrink-0 flex-col border-r border-border-soft pt-1"
+        style={{ width: COLLAPSED_RAIL_WIDTH }}
+      />
+      <DrawerColumn
+        main={
+          hasLeadPage ? (
+            <LeadPage session={AUTO_SESSION} agent={agent} isChatActive onBack={() => undefined} />
+          ) : (
+            <AgentDetailPane
+              session={AUTO_SESSION}
+              agent={agent}
+              isChatActive
+              onBack={() => undefined}
+            />
+          )
+        }
+        drawer={isDrawerOpen ? <DrawerHost /> : null}
+        sizing={sizing}
+        ariaLabel="Side panel"
+        resizeLabel="Resize side panel"
+      />
+    </main>
   );
 };

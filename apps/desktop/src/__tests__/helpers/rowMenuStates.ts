@@ -1,10 +1,4 @@
-import {
-  brandId,
-  type MountId,
-  type ProjectId,
-  type SessionId,
-  type WorkflowRunId,
-} from '@goodboy/types';
+import { brandId, type MountId, type ProjectId, type SessionId } from '@goodboy/types';
 import type { CommitFacts } from '../../features/actions/kinds/commit';
 import type { MountFacts } from '../../features/actions/kinds/mountFacts';
 import type { PortKindFacts } from '../../features/actions/kinds/port';
@@ -49,8 +43,6 @@ const BASE_MOUNT: MountFacts = {
   canStartTurnsHere: false,
   isScribeWriting: false,
   blockers: [],
-  pinnedRunIds: [],
-  pinnedRunLabel: null,
   editors: [{ binary: 'code', label: 'VS Code' }],
 };
 
@@ -81,8 +73,6 @@ export const MOUNT_ROW_STATES: ReadonlyArray<readonly [string, MountFacts]> = [
     mountWith({
       pr: 'merged',
       ahead: 0,
-      pinnedRunIds: [brandId<WorkflowRunId>({ value: 'run-import' })],
-      pinnedRunLabel: 'Import',
     }),
   ],
   ['PR closed', mountWith({ pr: 'closed' })],

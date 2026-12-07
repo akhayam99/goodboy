@@ -1,7 +1,7 @@
 export const COLUMN_NAMES = ['model', 'stack', 'action'];
 export const COLUMN_TOLERANCE_PX = 1;
 export const COLUMN_WIDTHS = [1100, 1440, 1920];
-export const COLUMN_SCENES = ['step-rows-activity', 'step-rows-runs', 'workflow-run-plan-review'];
+export const COLUMN_SCENES = ['steprows-models'];
 
 export const COLUMN_ROW_SELECTOR = '[data-row-id], [data-testid^="run-tree-row-"]';
 

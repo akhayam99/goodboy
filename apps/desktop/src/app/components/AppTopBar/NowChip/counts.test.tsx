@@ -13,8 +13,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { aWorkflowRun } from '@goodboy/types/testing';
-import type { Session, WorkflowRunId } from '@goodboy/types';
+import type { Session } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -44,15 +43,6 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 const asking = sessionOf({ goal: 'Running and asking', state: runningState() });
-const planHeld: Session = {
-  ...sessionOf({ goal: 'Plan held', updatedAt: '2026-10-06T09:00:00.000Z' }),
-  workflowRuns: [
-    aWorkflowRun({
-      id: 'run-plan-held' as WorkflowRunId,
-      orchestrationStop: { kind: 'plan-approval', message: 'The plan is ready.' },
-    }),
-  ],
-};
 const working = sessionOf({ goal: 'Running and quiet', state: runningState() });
 
 const seed = (sessions: ReadonlyArray<Session>, questions: ReadonlyArray<Session> = []) => {
@@ -122,15 +112,6 @@ describe('the Board on the rail and the Now chip count sessions by their stage',
     expect(markOf().childElementCount).toBe(1);
     expect(document.querySelector('[data-now-needs-you]')).toBeNull();
     expect(screen.queryByRole('button', { name: /running/ })).toBeNull();
-  });
-
-  it('counts a held plan beside the question, each reason once', () => {
-    seed([asking, planHeld], [asking]);
-    renderShell();
-
-    expect(sessionsDoor().getAttribute('aria-label')).toBe(
-      'Board, 2 sessions need you: 1 question for you, Needs approval',
-    );
   });
 
   it('keeps a running session that has a question out of the Now chip: it counts on the Board door', async () => {

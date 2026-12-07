@@ -19,6 +19,10 @@ A hidden page keeps its state, drafts and pending turns, its effects are
 cleaned up, and it does not re-render on store writes. So a hook that must work
 for a hidden page cannot live in a page effect: `useSessionBranchSync` runs
 only for the visible session and re-reads the branch when it shows again.
+For the same reason a form never resets its draft in an effect cleanup: hiding
+runs the cleanup and the typed text is gone. `useStartRun` resets only when its
+session or workspace changes, and `RunsLanding` keeps the start form rendered
+while hidden once it has shown.
 
 ## Render errors
 

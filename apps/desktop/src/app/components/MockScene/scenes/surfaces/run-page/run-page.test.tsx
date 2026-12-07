@@ -90,7 +90,11 @@ describe('the run page scenes', () => {
     const row = partOf({ root: head, selector: '[data-session-head-row]' });
     expect(row.contains(titles[0] ?? row)).toBe(true);
     within(row).getByRole('button', { name: /^Spend .*Limit: / });
-    expect(head.querySelector('[data-session-crumbs]')).toBeNull();
+    expect(
+      [...head.querySelectorAll('[data-session-crumbs]')].map(
+        (nav) => nav.closest('[data-session-head-row]') !== null,
+      ),
+    ).toEqual([true]);
     expect(head.querySelector('[data-session-head-meta]')).toBeNull();
     expect(container.querySelectorAll('[data-glance]')).toHaveLength(0);
     expect(container.querySelectorAll('[data-agent-settings]')).toHaveLength(0);

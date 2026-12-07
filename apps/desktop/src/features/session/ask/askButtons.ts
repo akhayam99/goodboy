@@ -42,7 +42,7 @@ type Params = {
 const MAX_BUTTONS = 3;
 
 const isReviewCitation = (handle: AskHandle): boolean =>
-  handle.target.kind === 'pr' || handle.target.kind === 'run' || handle.target.kind === 'comment';
+  handle.target.kind === 'pr' || handle.target.kind === 'comment';
 
 export const askButtons = ({ answer, facts }: Params): ReadonlyArray<AskButton> => {
   const buttons: Array<AskButton> = [];

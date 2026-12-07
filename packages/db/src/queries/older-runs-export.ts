@@ -289,3 +289,45 @@ export const exportOlderRunsOfSession = async ({
     ? { status: 'skipped' }
     : { status: 'exported', runs: runs.length };
 };
+
+const EXPORTED_OLDER_RUN_IDS = `(
+  SELECT sw.workflow_run_id FROM session_workflows sw
+  WHERE ${isExportedOlderRunSql({ alias: 'sw' })}
+)`;
+
+type UnlinkParams = {
+  readonly table: string;
+  readonly column: string;
+};
+
+const unlinkExportedRuns = ({ table, column }: UnlinkParams): PlainStatement => ({
+  sql: `UPDATE ${table} SET ${column} = NULL WHERE ${column} IN ${EXPORTED_OLDER_RUN_IDS}`,
+});
+
+type DropParams = {
+  readonly db: Database;
+};
+
+export const dropExportedOlderRuns = async ({ db }: DropParams): Promise<void> => {
+  await db.transaction({
+    statements: [
+      {
+        sql: `UPDATE goal_attachments
+          SET session_id = (
+                SELECT sw.session_id FROM session_workflows sw
+                WHERE sw.workflow_run_id = goal_attachments.workflow_run_id
+              ),
+              workflow_run_id = NULL
+          WHERE workflow_run_id IN ${EXPORTED_OLDER_RUN_IDS}`,
+      },
+      unlinkExportedRuns({ table: 'agents', column: 'workflow_run_id' }),
+      unlinkExportedRuns({ table: 'open_questions', column: 'workflow_run_id' }),
+      unlinkExportedRuns({ table: 'session_artifacts', column: 'workflow_run_id' }),
+      unlinkExportedRuns({ table: 'agent_turn_spans', column: 'workflow_run_id' }),
+      unlinkExportedRuns({ table: 'artifact_provenance', column: 'source_workflow_run_id' }),
+      unlinkExportedRuns({ table: 'artifact_provenance', column: 'executing_workflow_run_id' }),
+      unlinkExportedRuns({ table: 'session_workflows', column: 'chain_after_run_id' }),
+      { sql: `DELETE FROM session_workflows WHERE workflow_run_id IN ${EXPORTED_OLDER_RUN_IDS}` },
+    ],
+  });
+};

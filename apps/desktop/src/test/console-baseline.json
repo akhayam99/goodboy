@@ -1,10 +1,6 @@
 {
   "entries": [
     {
-      "file": "src/features/chat/components/WriteDestinationControl/useWriteDestination/index.test.tsx",
-      "message": "The current testing environment is not configured to support act(...)"
-    },
-    {
       "file": "src/features/chat/turn.test.ts",
       "message": "[cursor-adapter] dropped a stream-json line that is not json"
     },
@@ -39,26 +35,6 @@
     {
       "file": "src/store/slices/session-events/index.test.ts",
       "message": "[session-events] persist pr_closed failed Error: disk full"
-    },
-    {
-      "file": "src/store/slices/workflows/activateWorkflowAgent.test.ts",
-      "message": "[artifact-provenance] report agent-step: database is locked"
-    },
-    {
-      "file": "src/store/slices/workflows/attachWorkflowToSession.navigation.test.ts",
-      "message": "[roles] unknown role \"engineer\"; using custom"
-    },
-    {
-      "file": "src/store/slices/workflows/generateWorkflowRunTitle.test.ts",
-      "message": "[workflow] run title generation failed: provider unavailable"
-    },
-    {
-      "file": "src/store/slices/workflows/generateWorkflowTitle.test.ts",
-      "message": "[workflow] title generation failed: provider unavailable"
-    },
-    {
-      "file": "src/store/slices/workflows/preSpawnWorkflowAgents.test.ts",
-      "message": "[role-models] invalid scout model gpt-#.#-sol for cursor; using the anthropic default model"
     },
     {
       "file": "src/store/slices/turn/turnHelpers.artifact-capture.test.ts",

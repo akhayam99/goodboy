@@ -9,16 +9,8 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefi
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ReactNode } from 'react';
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
-import {
-  DEFAULT_WORKFLOW_RULES,
-  type AgentId,
-  type ArtifactId,
-  type SessionId,
-  type StepId,
-  type WorkflowRunId,
-  type WorkspaceId,
-} from '@goodboy/types';
-import { aSession, aWorkflowRun, anAgent } from '@goodboy/types/testing';
+import type { AgentId, ArtifactId, SessionId, WorkspaceId } from '@goodboy/types';
+import { aSession, anAgent } from '@goodboy/types/testing';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -33,7 +25,6 @@ import { useSuggestionCards } from './useSuggestionCards';
 
 const SESSION_ID = 'session-harborline' as SessionId;
 const WORKSPACE_ID = 'workspace-harborline' as WorkspaceId;
-const RUN_ID = 'run-orchestrated' as WorkflowRunId;
 const PLANNER_ID = 'agent-planner' as AgentId;
 const PLAN_ID = 'plan-retries' as ArtifactId;
 
@@ -66,54 +57,24 @@ const wrapper = ({ children }: { readonly children: ReactNode }) => (
   <ToastProvider>{children}</ToastProvider>
 );
 
-const seed = ({ run }: { readonly run: 'none' | 'held' | 'approved' }) => {
-  const runs =
-    run === 'none'
-      ? []
-      : [
-          aWorkflowRun({
-            id: RUN_ID,
-            executionMode: 'dynamic',
-            ...(run === 'held'
-              ? { orchestrationStop: { kind: 'plan-approval' as const, message: 'Approve it' } }
-              : {}),
-            rulesSnapshot: {
-              ...DEFAULT_WORKFLOW_RULES,
-              autonomy: 3,
-              ...(run === 'approved' ? { planApproved: true } : {}),
-            },
-          }),
-        ];
-  const session = aSession({ id: SESSION_ID, workspaceId: WORKSPACE_ID, workflowRuns: runs });
+const seed = () => {
+  const session = aSession({ id: SESSION_ID, workspaceId: WORKSPACE_ID });
   useAppStore.setState({
     sessions: [session],
     currentSessionId: SESSION_ID,
     sessionPlans: {
-      [SESSION_ID]: [
-        aPlan({
-          id: PLAN_ID,
-          agentId: PLANNER_ID,
-          ...(run === 'none' ? {} : { workflowRunId: RUN_ID }),
-        }),
-      ],
+      [SESSION_ID]: [aPlan({ id: PLAN_ID, agentId: PLANNER_ID })],
     },
     sessionPhaseRuns: {
-      [SESSION_ID]: [
-        anAgent({
-          id: PLANNER_ID,
-          sessionId: SESSION_ID,
-          status: 'completed',
-          ...(run === 'none' ? {} : { workflowRunId: RUN_ID, stepId: 'step-plan' as StepId }),
-        }),
-      ],
+      [SESSION_ID]: [anAgent({ id: PLANNER_ID, sessionId: SESSION_ID, status: 'completed' })],
     },
     sessionOpenQuestions: { [SESSION_ID]: [] },
   });
   return session;
 };
 
-const keysFor = async ({ run }: { readonly run: 'none' | 'held' | 'approved' }) => {
-  const session = seed({ run });
+const keysFor = async () => {
+  const session = seed();
   const { result } = renderHook(
     () =>
       useSuggestionCards({
@@ -138,24 +99,10 @@ const keysFor = async ({ run }: { readonly run: 'none' | 'held' | 'approved' }) 
   return result;
 };
 
-describe('the plan-ready nudge and the run that owns the plan', () => {
-  it('offers the nudge for a plan no run owns', async () => {
-    const keys = await keysFor({ run: 'none' });
+describe('the plan-ready nudge', () => {
+  it('offers the nudge for a plan', async () => {
+    const keys = await keysFor();
 
     await waitFor(() => expect(keys.current).toEqual(['plan-ready']));
-  });
-
-  it('offers nothing for a plan an approved run owns before it picks the next step', async () => {
-    const keys = await keysFor({ run: 'approved' });
-
-    await new Promise<void>((resolve) => window.setTimeout(resolve, 200));
-    expect(keys.current).toEqual([]);
-  });
-
-  it('offers nothing for a plan a run still holds for approval', async () => {
-    const keys = await keysFor({ run: 'held' });
-
-    await new Promise<void>((resolve) => window.setTimeout(resolve, 200));
-    expect(keys.current).toEqual([]);
   });
 });

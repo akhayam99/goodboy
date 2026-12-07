@@ -79,9 +79,6 @@ const seenAgentIdsOf = ({ entry }: TargetParams): ReadonlyArray<AgentId> => {
   if (entry.kind === 'agent') {
     return [entry.agent.id];
   }
-  if (entry.kind === 'run') {
-    return entry.children.flatMap((child) => (child.kind === 'agent' ? [child.agent.id] : []));
-  }
   return [];
 };
 
@@ -92,20 +89,6 @@ export const useTimelineOpen = ({
   const targetOf = useCallback(
     ({ entry }: TargetParams): TimelineOpenTarget | null => {
       const store = useAppStore.getState();
-      if (entry.kind === 'run') {
-        return {
-          label: 'Open run',
-          open: () => {
-            store.navigate({
-              to: sessionPlace({
-                sessionId,
-                lens: 'workflows',
-                target: { kind: 'run', runId: entry.run.id },
-              }),
-            });
-          },
-        };
-      }
       if (entry.kind === 'agent' && entry.agentKind === 'rewriter') {
         const { mountPath, isRebase } = jobMountPathOf({
           state: store,

@@ -24,7 +24,7 @@ export const CalendarLinkFields = ({
 }: Props) => (
   <ConnectSection label="Link">
     <div className="flex min-w-0 flex-col gap-2">
-      <label htmlFor={URL_ID} className="text-row text-foreground">
+      <label htmlFor={URL_ID} className="text-ui text-foreground">
         Calendar link
       </label>
       <Input
@@ -42,7 +42,7 @@ export const CalendarLinkFields = ({
       <FieldError id={URL_ERROR_ID} error={error} />
     </div>
     <div className="flex min-w-0 flex-col gap-2">
-      <label htmlFor={LABEL_ID} className="text-row text-foreground">
+      <label htmlFor={LABEL_ID} className="text-ui text-foreground">
         Name
       </label>
       <Input

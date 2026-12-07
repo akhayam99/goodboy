@@ -2,18 +2,17 @@ import { cn } from '@goodboy/ui';
 import type { TimelineNowItem } from '../../../../timeline/buildTimelineStream';
 import { RAIL_SPINE_X, type RailRow } from '../../../../../workTreeModel/railGeometry';
 import { TIMELINE_GUTTER, TIMELINE_GUTTER_FALLBACK } from './timelineLayout';
-import { TimelineRail, type TimelineLaneControl } from './TimelineRail';
+import { TimelineRail } from './TimelineRail';
 
 type Props = {
   readonly item: TimelineNowItem;
   readonly rail: RailRow;
   readonly railWidth: number;
-  readonly lanes?: TimelineLaneControl | null;
 };
 
 const LABEL_CLASS = 'absolute -translate-y-1/2 text-meta text-muted-foreground';
 
-export const TimelineNowRule = ({ item, rail, railWidth, lanes = null }: Props) => (
+export const TimelineNowRule = ({ item, rail, railWidth }: Props) => (
   <div className="flex min-w-0" style={{ height: item.height }}>
     <span className={cn('relative shrink-0', TIMELINE_GUTTER)}>
       <span className={cn(LABEL_CLASS, 'right-2')} style={{ top: item.ruleY }}>
@@ -21,7 +20,7 @@ export const TimelineNowRule = ({ item, rail, railWidth, lanes = null }: Props) 
       </span>
     </span>
     <span className="relative shrink-0" style={{ width: railWidth }}>
-      <TimelineRail rail={rail} width={railWidth} lanes={lanes} />
+      <TimelineRail rail={rail} width={railWidth} />
       <span
         data-testid="timeline-now-dot"
         aria-hidden

@@ -1,5 +1,5 @@
-import { isRecord } from '@goodboy/types/helpers';
 import type { AutoLevel } from './level';
+import { pullRequestRowOf, type PullRequestFrom } from './pullRequestReach';
 
 export const LEAD_PERMISSION_VALUES = {
   approvePlan: ['ask', 'skip'],
@@ -21,6 +21,8 @@ export type LeadPermissionValue<K extends LeadPermissionKey> =
 
 export type LeadPermissionRows = { readonly [K in LeadPermissionKey]: LeadPermissionValue<K> };
 
+type PresetRows = Omit<LeadPermissionRows, 'pullRequest'>;
+
 export const LEAD_PERMISSION_KEYS = [
   'approvePlan',
   'startReaders',
@@ -40,24 +42,23 @@ const ASKS_OFTEN = {
   startWriters: 'ask',
   push: 'ask',
   forcePush: 'ask',
-  pullRequest: 'allow',
   dependencies: 'ask',
   protectedFiles: 'ask',
   addProject: 'ask',
   closeWork: 'you',
-} as const satisfies LeadPermissionRows;
+} as const satisfies PresetRows;
 
 const ASKS_BEFORE_RISKY_STEPS = {
   ...ASKS_OFTEN,
   startReaders: 'free',
-} as const satisfies LeadPermissionRows;
+} as const satisfies PresetRows;
 
 const WORKS_ON_ITS_OWN = {
   ...ASKS_BEFORE_RISKY_STEPS,
   startWriters: 'afterPlan',
   push: 'whenChecksPass',
   addProject: 'whenAllowed',
-} as const satisfies LeadPermissionRows;
+} as const satisfies PresetRows;
 
 const ASKS_ONLY_WHEN_UNCLEAR = {
   ...WORKS_ON_ITS_OWN,
@@ -67,12 +68,12 @@ const ASKS_ONLY_WHEN_UNCLEAR = {
   dependencies: 'allow',
   protectedFiles: 'allow',
   addProject: 'allow',
-} as const satisfies LeadPermissionRows;
+} as const satisfies PresetRows;
 
 const FREE_TO_ACT = {
   ...ASKS_ONLY_WHEN_UNCLEAR,
   closeWork: 'lead',
-} as const satisfies LeadPermissionRows;
+} as const satisfies PresetRows;
 
 export const LEAD_PERMISSION_PRESETS = {
   1: ASKS_OFTEN,
@@ -80,7 +81,7 @@ export const LEAD_PERMISSION_PRESETS = {
   3: WORKS_ON_ITS_OWN,
   4: ASKS_ONLY_WHEN_UNCLEAR,
   5: FREE_TO_ACT,
-} as const satisfies Readonly<Record<AutoLevel, LeadPermissionRows>>;
+} as const satisfies Readonly<Record<AutoLevel, PresetRows>>;
 
 export const LEAD_LOCKED_ROWS = ['mergeIsYou', 'agentsNeverPush', 'leadNeverWrites'] as const;
 
@@ -93,38 +94,25 @@ export type LeadPermissions = Readonly<{
   locked: ReadonlyArray<LeadLockedRow>;
 }>;
 
-type StoredParams = { readonly raw: string | null };
-
-export const storedPullRequestOf = ({
-  raw,
-}: StoredParams): LeadPermissionValue<'pullRequest'> | null => {
-  let parsed: unknown = null;
-  try {
-    parsed = JSON.parse(raw ?? 'null');
-  } catch {
-    parsed = null;
-  }
-  if (!isRecord(parsed)) {
-    return null;
-  }
-  const value = parsed['pullRequest'];
-  return value === 'ask' || value === 'allow' ? value : null;
-};
-
 export type LeadPermissionsParams = {
   readonly level: AutoLevel;
-  readonly pullRequest: LeadPermissionValue<'pullRequest'> | null;
+  readonly pullRequestFrom: PullRequestFrom;
+  readonly isPullRequestAsked: boolean;
   readonly spendLimitUsd: number | null;
 };
 
 export const leadPermissionsOf = ({
   level,
-  pullRequest,
+  pullRequestFrom,
+  isPullRequestAsked,
   spendLimitUsd,
 }: LeadPermissionsParams): LeadPermissions => {
-  const preset: LeadPermissionRows = LEAD_PERMISSION_PRESETS[level];
+  const preset: PresetRows = LEAD_PERMISSION_PRESETS[level];
   return {
-    rows: { ...preset, pullRequest: pullRequest ?? preset.pullRequest },
+    rows: {
+      ...preset,
+      pullRequest: pullRequestRowOf({ level, from: pullRequestFrom, isAsked: isPullRequestAsked }),
+    },
     level,
     spendLimitUsd,
     locked: LEAD_LOCKED_ROWS,

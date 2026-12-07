@@ -236,7 +236,7 @@
       "items": [
         {
           "title": "Session overview",
-          "text": "Read a session as one page: the goal, what needs you, what runs and where each branch stands.",
+          "text": "Read a session as one page, with its goal, what needs you, what runs and where each branch stands.",
           "group": "Overview and activity",
           "main": true
         },
@@ -279,7 +279,7 @@
         },
         {
           "title": "Sessions",
-          "text": "Sessions in the top bar opens the list of the workspace's sessions, from any screen.",
+          "text": "Sessions in the top bar lists the workspace's sessions from any screen, and ⌘B opens and closes it.",
           "group": "Switch between tasks",
           "main": true
         },
@@ -537,7 +537,7 @@
     {
       "id": "context",
       "title": "Shared context and folders",
-      "lead": "What one agent learns, the next one reads, across every repo your work touches.",
+      "lead": "Agents hand the goal, decisions and summary to each other, across every repo your work touches.",
       "groups": ["Shared context", "Workspaces and folders"],
       "mocks": ["handoff"],
       "guides": [
@@ -553,7 +553,7 @@
       "items": [
         {
           "title": "Decisions",
-          "text": "Record a decision once and have the agents after it read it.",
+          "text": "Record a decision once for the roles that receive it.",
           "group": "Shared context",
           "main": true
         },
@@ -566,7 +566,7 @@
         },
         {
           "title": "Running summary",
-          "text": "Hand the next agent where things stand.",
+          "text": "After a reply, the Context tab opens on the State, so you see where things stand.",
           "group": "Shared context",
           "main": true
         },
@@ -792,24 +792,10 @@
           "shown": true
         },
         {
-          "title": "Initiative",
-          "text": "Choose how much a run does on its own, from 1 to 5. No level merges, releases or deploys. A guard stops an agent after four unattended turns in an hour.",
-          "group": "Workflows",
-          "also": "autonomy",
-          "shown": true
-        },
-        {
           "title": "Limit",
           "text": "Cap what a run or a session can spend, and choose Pause runs or Warn only.",
           "group": "Workflows",
           "main": true
-        },
-        {
-          "title": "Pause, resume and skip",
-          "text": "Pause lets the step in flight finish and starts nothing new, even after a restart. Continue picks up from there, and Skip passes a step that hasn't finished.",
-          "group": "Workflows",
-          "also": "pause and resume",
-          "shown": true
         },
         {
           "title": "Every run",
@@ -817,38 +803,6 @@
           "group": "Workflows",
           "also": "run defaults",
           "shown": true
-        },
-        {
-          "title": "Workflow run",
-          "text": "Follow a run step by step, with its sub-agents under their agent and one button that moves it on.",
-          "group": "Workflows",
-          "main": true
-        },
-        {
-          "title": "Hints to the orchestrator",
-          "text": "Steer a run while it goes. Queue a hint for the next decision, or read it now to stop the step in flight.",
-          "group": "Workflows",
-          "also": "hints",
-          "shown": true
-        },
-        {
-          "title": "Steps that cannot finish",
-          "text": "A step that can't finish ends as Not finished, and the level you picked decides if the run goes on.",
-          "group": "Workflows",
-          "also": "steps that cannot finish",
-          "shown": true
-        },
-        {
-          "title": "Why each step, and the run recap",
-          "text": "See why each step was picked, with a short recap of what is done and what is left.",
-          "group": "Workflows",
-          "also": "run recap"
-        },
-        {
-          "title": "Step handoff summary",
-          "text": "Each step starts from a short brief instead of the whole previous conversation. A failed summary retries on your other models first. Only if all fail is the brief marked degraded.",
-          "group": "Workflows",
-          "also": "handoff summary"
         },
         {
           "title": "Open questions",
@@ -875,7 +829,7 @@
     {
       "id": "review",
       "title": "Review and branches",
-      "lead": "One Branch page holds the pull request, its changes, commits, checks, runs and comments. Clean up the history, turn comments into commits and push once.",
+      "lead": "The Branch page shows the pull request with its changes, commits, checks, runs and comments. From there you clean up the history, turn comments into commits and push once.",
       "groups": ["Commits and history", "Review and resolve on the Branch page"],
       "mocks": ["diff"],
       "guides": [
@@ -1424,7 +1378,7 @@
         },
         {
           "title": "Roles",
-          "text": "Give each agent the job it is good at.",
+          "text": "Give each agent the job it's good at.",
           "group": "Agents",
           "main": true
         },
@@ -1681,7 +1635,7 @@
         },
         {
           "title": "What a goal may reach",
-          "text": "Choose when a run's pull request merges: when the goal or the workflow says so, never, or when green through GitHub's own auto merge.",
+          "text": "Choose from which level the Lead opens a pull request by itself, and when it merges: when the goal or the workflow says so, never, or when green through GitHub's own auto merge.",
           "group": "Security, backup and updates",
           "also": "merging"
         },

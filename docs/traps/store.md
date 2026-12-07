@@ -101,7 +101,7 @@ It is the cards of `CentralColumn`, in `overviewCardsOf` order. An old `overview
 
 ### `buildTimelineStream` is a folder of pieces
 
-It lives in `features/session/timeline/buildTimelineStream/`, and callers import `from '.../buildTimelineStream'`. `index.ts` holds only the entry points (`buildTimelineStream`, `buildRunTreeStream`) and re-exports; each kind of row, the folds, the order (newest first, then a run's execution order) and the decorations have a file of their own, with tests beside them. A rule about one kind of row goes in its piece, never into `index.ts`.
+It lives in `features/session/timeline/buildTimelineStream/`, and callers import `from '.../buildTimelineStream'`. `index.ts` holds only the entry points (`buildTimelineStream`) and re-exports; each kind of row, the folds, the order (newest first, then a run's execution order) and the decorations have a file of their own, with tests beside them. A rule about one kind of row goes in its piece, never into `index.ts`.
 
 ### A large session must open fast
 
@@ -135,7 +135,7 @@ A null `checks` or `reviewDecision` can mean unread or unreadable. `branchStoryO
 
 ### A row title is one sentence
 
-`firstSentenceOf` keeps the first sentence, the first step before an arrow, or the first done line of a recap parsed by `parseRunSummaryText`. Other structured text yields null and the kind fallback, never raw JSON; the full summary goes in `detail.fullText`. A run step's model comes from `agentRanModels`, never `modelOverride` or `effort`. `cardsOutsideRunningOf` drops a running run's gate card (`workflow-next-step`) from the board so the gate shows once.
+`firstSentenceOf` keeps the first sentence, the first step before an arrow. Other structured text yields null and the kind fallback, never raw JSON; the full summary goes in `detail.fullText`. A run step's model comes from `agentRanModels`, never `modelOverride` or `effort`.
 
 ### Board row counts come from the rows drawn
 

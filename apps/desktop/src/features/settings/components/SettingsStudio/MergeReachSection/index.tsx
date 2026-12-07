@@ -5,6 +5,7 @@ import { useAppStore } from '../../../../../store';
 import { useMergeReach } from '../../../hooks/useMergeReach';
 import { MERGE_REACH_COPY } from '../../../mergeReachCopy';
 import { mergeReachSentenceOf } from '../../../mergeReachSentenceOf';
+import { PullRequestFromRow } from '../PullRequestFromRow';
 import { SettingRow } from '../SettingRow';
 
 type Props = {
@@ -39,6 +40,7 @@ export const MergeReachSection = ({ workspaceId }: Props) => {
 
   return (
     <Band inset="content" label={LABEL} headingLevel={2} ariaLabel={LABEL}>
+      <PullRequestFromRow workspaceId={workspaceId} />
       <SettingRow label="Merging" layout="stacked" save={save}>
         <ChoiceCards
           ariaLabel="Merging"

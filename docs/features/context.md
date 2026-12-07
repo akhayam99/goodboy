@@ -1,14 +1,14 @@
 # Shared context
 
-What one agent learns, the next one reads. The goal, decisions and a running summary travel with the session, so a new agent starts informed instead of from a blank chat.
+Goodboy keeps the goal, the decisions and a running summary with the session, so each new agent starts where the last one stopped.
 
 ### Decisions
 
-Record a decision once and have the agents after it read it. Each one gets a number, and replacing or withdrawing it needs a reason that stays next to it.
+Record a decision once for the roles that receive it. Each decision gets a number, and replacing or withdrawing one needs a reason, which stays next to it.
 
-Changed decisions appear first, marked **Added**, **Reworded**, **Withdrawn** or with their replacement number. Closed rows stay struck through until **Mark as read** succeeds.
+Changed decisions come first, marked **Added**, **Reworded**, **Withdrawn** or with their replacement number. Closed rows stay struck through until **Mark as read** succeeds.
 
-Click a decision for **Edit** and **Remove**. **Undo** stays while the **Context** tab is open.
+Click a decision to **Edit** or **Remove** it. **Undo** stays available while the **Context** tab is open.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/context-decisions-dark.webp">
@@ -19,18 +19,18 @@ Click a decision for **Edit** and **Remove**. **Undo** stays while the **Context
 
 ### See why each decision was made
 
-Read the reason behind a decision without opening the run. When Goodboy records a decision from a session, it keeps the reason and shows it as a muted line under the decision, with **Show more** when it runs long.
+You can read the reason behind a decision without opening the run. When Goodboy records a decision from a session, it keeps the reason and shows it as a muted line under the decision, with **Show more** when it runs long.
 
 ### Running summary
 
-Hand the next agent where things stand. After a reply the Context tab opens on the **State**: a glyph, a count of blockers or of steps left, and the State's first sentence. Each blocker gets its own row with a warning glyph.
+After a reply, the Context tab opens on the **State**, so you see where things stand. It shows a glyph, a count of blockers or of steps left, and the State's first sentence. Each blocker gets its own row with a warning glyph.
 
-The Summary card has two groups:
+The Summary card has two groups.
 
 - **Next**: numbered steps, the first one leading.
 - **Learned**: facts.
 
-Each group shows three and opens the rest with **Show all**. A long path is shortened in the middle, with the full path on hover. Open questions wait under **Needs you** on the Overview. Copied context and agent prompts keep the complete summary.
+Each group shows three items, and **Show all** opens the rest. A long path is shortened in the middle, and hovering shows the full path. Open questions wait under **Needs you** on the Overview. Copied context and agent prompts keep the complete summary.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/context-summary-dark.webp">
@@ -41,11 +41,11 @@ Each group shows three and opens the rest with **Show all**. A long path is shor
 
 ### Context tab
 
-Open goal, decisions, summary and explanations in the **Context** tab, with Projects and Linked beside them, and copy them with **Copy context**. The **State** of the running summary leads the tab, then Projects and Linked, then the cards from Goal down.
+The **Context** tab holds the goal, decisions, summary and explanations, with Projects and Linked beside them, and **Copy context** copies them. The **State** of the running summary leads the tab, then Projects and Linked, then the cards from Goal down.
 
-Every card has the same head: its title, a count from two, and its actions on the right. Goal, Decisions and Summary each have one menu with **Edit**, **Versions** and **Change visibility**. An empty card says what it will hold and offers one action.
+Every card has the same head, with its title, a count from two and its actions on the right. Goal, Decisions and Summary each have one menu with **Edit**, **Versions** and **Change visibility**. An empty card says what it will hold and offers one action.
 
-**Context updates** heads the tab, with **Copy context** on the same line. It shows the last update with its model and cost, and **Update now** runs one on demand. The Goal section can write a title and goal from linked work, and nothing changes until you apply it.
+**Context updates** heads the tab, with **Copy context** on the same line. It shows the last update with its model and cost, and **Update now** runs one on demand. The Goal section can write a title and goal from linked work, but nothing changes until you apply it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/context-drawer-dark.webp">
@@ -56,29 +56,29 @@ Every card has the same head: its title, a count from two, and its actions on th
 
 ### Who receives what
 
-See which agents read each part of the context. **Change visibility** in the card menu lists the roles that receive that part.
+**Change visibility** in the card menu shows which roles receive each part of the context.
 
-- Planners, implementers, reviewers, debuggers and resolvers get the decisions. Scouts and docs agents don't.
+- Planners, implementers, reviewers, debuggers and resolvers get the decisions, but scouts and docs agents don't.
 - You always see everything.
 - Agents the Lead starts read only their brief, so every part but the goal says "Lead children read only their brief".
 
-The **What Goodboy sends** card shows what each agent gets before it starts. It lists the default parts for each role, and roles that receive the same parts share a row. Each part shows its size in tokens, and each row its total against the brief's limit. A part with nothing in it is greyed out.
+The **What Goodboy sends** card shows what each agent gets before it starts. It lists the default parts for each role, and roles that receive the same parts share a row. Each part shows its size in tokens, and each row shows its total against the brief's limit. A part with nothing in it is greyed out.
 
-Two roles have their own row. Agents the Lead starts read only the goal. An Ask question shows its live work limit. Under **Context window**, each running agent shows how full its context is.
+Two roles have their own row. Agents the Lead starts read only the goal, and an Ask question shows its live work limit. Under **Context window**, each running agent shows how full its context is.
 
 ### Explanations
 
-Read back what agents explained about the topics you follow. List topics under **Explain more when it touches** in About you, and a short explanation appears on the **Explanations** card when an agent explains one. **Dismiss** hides it, with **Undo**. It isn't the summary's **Learned** block, which is what the work found out, written for the next agent.
+The **Explanations** card shows what agents explained about the topics you follow. List topics under **Explain more when it touches** in About you, and a short explanation appears when an agent explains one. **Dismiss** hides it, with **Undo**. It isn't the summary's **Learned** block, which holds what the work found out, written for the next agent.
 
 ### Context budgets
 
-Keep prompts small as a session grows. Each part of the shared brief has its own size, and when decisions run over, the newest are kept.
+Prompts stay small as a session grows. Each part of the shared brief has its own size, and when decisions run over, Goodboy keeps the newest.
 
-An Ask question reads the live work, not only the summary: the last ten tool calls of each running agent, every check with its result, the state of each worktree and each script run with the end of its output. That part stays under 4,000 tokens, and secrets in terminal and script output are hidden before it is sent.
+An Ask question reads the live work, not only the summary. That means the last ten tool calls of each running agent, every check with its result, the state of each worktree and each script run with the end of its output. That part stays under 4,000 tokens, and Goodboy hides secrets in terminal and script output before sending it.
 
 ### Plans handed to the next agent
 
-Hand a plan straight to the implementer. The plan goes from **Ready to run** to **Ran** and shows which agent used it.
+A plan goes straight to the implementer. It moves from **Ready to run** to **Ran** and shows which agent used it.
 
 ## Under the hood
 

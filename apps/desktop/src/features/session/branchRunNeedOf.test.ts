@@ -5,7 +5,6 @@ import {
   type IsoDateTime,
   type OpenQuestion,
   type OpenQuestionId,
-  type WorkflowRunId,
 } from '@goodboy/types';
 import { branchRunNeedOf, waitingQuestionOf } from './branchRunNeedOf';
 import { aSessionRun } from './testing/aSessionRun';
@@ -67,36 +66,6 @@ describe('branchRunNeedOf', () => {
     const verb = {
       kind: 'continue',
       agentId: brandId<AgentId>({ value: 'agent-ledger-core' }),
-    } as const;
-    const run = aSessionRun({ id: 'ledger-core', dot: 'failed', stateWord: 'Failed', verb });
-
-    expect(branchRunNeedOf({ run, questions: [] })).toEqual({ kind: 'verb', verb });
-  });
-
-  it('offers Start for a waiting run whose next step can start', () => {
-    const verb = {
-      kind: 'start',
-      agentId: brandId<AgentId>({ value: 'agent-ledger-core' }),
-    } as const;
-    const run = aSessionRun({ id: 'ledger-core', dot: 'needsYou', stateWord: 'Ready', verb });
-
-    expect(branchRunNeedOf({ run, questions: [] })).toEqual({ kind: 'verb', verb });
-  });
-
-  it('offers Start for a waiting run that is queued to start', () => {
-    const verb = {
-      kind: 'startRun',
-      runId: brandId<WorkflowRunId>({ value: 'ledger-core' }),
-    } as const;
-    const run = aSessionRun({ id: 'ledger-core', dot: 'needsYou', stateWord: 'Ready', verb });
-
-    expect(branchRunNeedOf({ run, questions: [] })).toEqual({ kind: 'verb', verb });
-  });
-
-  it('offers Continue for a waiting orchestrated run that stalled', () => {
-    const verb = {
-      kind: 'continueRun',
-      runId: brandId<WorkflowRunId>({ value: 'ledger-core' }),
     } as const;
     const run = aSessionRun({ id: 'ledger-core', dot: 'failed', stateWord: 'Failed', verb });
 

@@ -8,7 +8,7 @@ export const StartFirstSession = () => (
     aria-label="Start your first session"
     className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-border-soft bg-elevated p-3"
   >
-    <span className="min-w-0 truncate text-row text-foreground">Start your first session</span>
+    <span className="min-w-0 truncate text-ui text-foreground">Start your first session</span>
     <Button size="sm" onClick={requestNewSession}>
       <Plus size={ICON_SIZE.row} aria-hidden />
       {NAMES.start}

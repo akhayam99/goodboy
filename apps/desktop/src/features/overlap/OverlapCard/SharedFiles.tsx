@@ -16,7 +16,7 @@ export const SharedFiles = ({ paths, label }: Props) => {
   const more = paths.length - SHOWN;
   return (
     <section aria-label={label} className="flex min-w-0 flex-col gap-1">
-      <h3 className="text-eyebrow text-muted-foreground">{label}</h3>
+      <h3 className="text-meta text-muted-foreground">{label}</h3>
       {isExpanded ? (
         <ScrollFade className="max-h-40 min-h-0" viewportClassName="min-h-0" fadeFrom="floating">
           <SharedPathList paths={paths} />

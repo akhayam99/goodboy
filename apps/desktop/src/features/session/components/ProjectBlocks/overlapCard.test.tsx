@@ -18,7 +18,6 @@ import {
 import { installFakeResizeObserver } from '../../../../test/fakeResizeObserver';
 import { sceneInvoke, clearSceneInvoke } from '../../../../test/sceneInvoke';
 import { resetWorktreeStatusCache } from '../../../../store/runtime/worktreeStatuses/cache';
-import { AutoReleaseContext } from '../../../auto/autoReleaseContext';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
 import { liveMounts } from '../../../overlap/liveMounts';
 import {
@@ -114,9 +113,7 @@ const show = async () => {
   render(
     <ToastProvider>
       <ObjectMenuProvider>
-        <AutoReleaseContext.Provider value>
-          <SessionOverviewPane session={session} />
-        </AutoReleaseContext.Provider>
+        <SessionOverviewPane session={session} />
       </ObjectMenuProvider>
     </ToastProvider>,
   );

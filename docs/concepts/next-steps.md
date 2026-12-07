@@ -101,7 +101,7 @@ A dismissal that carries an outside decision (`onDismiss`: a project proposal,
   its role on the glyph.
 - The **⋯** menu is the `suggestion` kind of the action registry
   (`features/actions/kinds/suggestion.ts`). `useActionCardActions` builds its
-  target from the suggestion, `agentKind` and `useIsAutoOn`, not from closures of
+  target from the suggestion and `agentKind`, not from closures of
   `useSuggestionActions`. `useSuggestionRunner` wraps each alternative with
   `track`, so the primary and the menu are held while one runs.
 
@@ -144,9 +144,6 @@ Twenty-four kinds ship, in `SUGGESTION_KINDS` (`features/suggestions/types.ts`).
 
 ### Runs and plans
 
-- continue a workflow's ready step (left to its Activity row by
-  `isOfferedByActivity`). The board card's "Continue" and the Next primary both
-  call `activateWorkflowAgent` on the same pending agent.
 - run a ready plan. Accepting it raises the Follow toast every start uses
   (`planRunToast`, `docs/navigation/model.md` Follow toasts).
 - continue with a workflow once a standalone scout or generic agent finishes

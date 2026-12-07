@@ -10,15 +10,10 @@ import {
 } from './storyHarness';
 import type {
   Agent,
-  AgentHandoff,
   AgentId,
-  AgentRole,
-  IsoDateTime,
   SessionId,
   StepId,
   TurnEvent,
-  Workflow,
-  WorkflowId,
   ProjectId,
   WorkspaceId,
 } from '@goodboy/types';
@@ -84,37 +79,6 @@ const wireStoryDefaults = () => {
 };
 
 const WS_ID = 'ws-1' as WorkspaceId;
-const WORKFLOW_ID = 'wf-settle' as WorkflowId;
-const NOW = '2026-05-10T00:00:00.000Z' as IsoDateTime;
-
-const settleWorkflow = (): Workflow => ({
-  id: WORKFLOW_ID,
-  workspaceId: WS_ID,
-  name: 'Settlement rounding recovery',
-  description: 'scout, plan, implement',
-  steps: [
-    {
-      id: 's-scout' as StepId,
-      workflowId: WORKFLOW_ID,
-      ordinal: 0,
-      name: 'Trace the rounding',
-      promptPrefix: 'Trace where ledger-core rounds settlement totals.',
-      role: 'scout' as AgentRole,
-    },
-    {
-      id: 's-implement' as StepId,
-      workflowId: WORKFLOW_ID,
-      ordinal: 1,
-      name: 'Round once per batch',
-      promptPrefix: 'Move rounding from post_line to settle_batch.',
-      role: 'implementer' as AgentRole,
-      expectedOutput: 'Totals match on the fixture batch.',
-    },
-  ],
-  createdAt: NOW,
-  updatedAt: NOW,
-});
-
 let inserted: Agent[] = [];
 
 const wirePhaseSpies = () => {
@@ -193,94 +157,6 @@ describe('text sent to the CLI at spawn', () => {
 
   afterEach(() => {
     vi.clearAllMocks();
-  });
-
-  const startSecondStep = async () => {
-    useAppStore.setState({
-      currentWorkspaceId: WS_ID,
-      phaseTemplates: { [WS_ID]: [settleWorkflow()] },
-    });
-    const { session } = await useAppStore.getState().createSession({
-      workspaceId: WS_ID,
-      goal: 'Settlement totals are off by a few cents per batch',
-      branchPrefix: 'nw',
-      workflowId: WORKFLOW_ID,
-    });
-    await settle();
-    runTurnSpy.mockClear();
-    inserted = inserted.map((row) =>
-      row.stepId === ('s-scout' as StepId)
-        ? {
-            ...row,
-            status: 'completed' as const,
-            outputSummary: 'Every posting rounds itself, 3,100 lines per batch.',
-          }
-        : row,
-    );
-    useAppStore.setState((state) => ({
-      sessionPhaseRuns: { ...state.sessionPhaseRuns, [session.id]: inserted },
-    }));
-    const implementer = inserted.find((row) => row.stepId === ('s-implement' as StepId));
-    await useAppStore
-      .getState()
-      .activateWorkflowAgent({ sessionId: session.id, agentId: implementer!.id, bypassGate: true });
-    await settle();
-  };
-
-  it('keeps the workflow step kickoff on Claude byte for byte', async () => {
-    await routeTo({ provider: 'anthropic', model: 'claude-sonnet-5' });
-    await startSecondStep();
-
-    expect(runTurnSpy).toHaveBeenCalledTimes(1);
-    const sent = lastSent();
-    await expect(sent.prompt).toMatchFileSnapshot(
-      './__prompts__/handoff-claude-step-kickoff.prompt.txt',
-    );
-    await expect(sent.systemPrompt).toMatchFileSnapshot(
-      './__prompts__/handoff-claude-step-kickoff.system.txt',
-    );
-  });
-
-  it('keeps the workflow step kickoff on Codex byte for byte', async () => {
-    await routeTo({ provider: 'codex', model: 'gpt-5.6-terra' });
-    await startSecondStep();
-
-    expect(runTurnSpy).toHaveBeenCalledTimes(1);
-    const sent = lastSent();
-    await expect(sent.prompt).toMatchFileSnapshot(
-      './__prompts__/handoff-codex-step-kickoff.prompt.txt',
-    );
-    await expect(sent.systemPrompt).toMatchFileSnapshot(
-      './__prompts__/handoff-codex-step-kickoff.system.txt',
-    );
-  });
-
-  it('stores one handoff per agent with the exact text sent', async () => {
-    await routeTo({ provider: 'codex', model: 'gpt-5.6-terra' });
-    await startSecondStep();
-    const db = await import('@goodboy/db');
-    const insert = db.insertAgentHandoff as ReturnType<typeof vi.fn>;
-
-    const implementer = inserted.find((row) => row.stepId === ('s-implement' as StepId));
-    const stored = insert.mock.calls
-      .map((call) => (call[0] as { handoff: AgentHandoff }).handoff)
-      .filter((candidate) => candidate.agentId === implementer?.id);
-    expect(stored).toHaveLength(1);
-    const handoff = stored[0]!;
-    expect(handoff.sentMessage).toBe(lastSent().prompt);
-    expect(handoff.sentSystem).toBeNull();
-    expect(handoff.sender).toEqual({
-      kind: 'workflowStep',
-      workflowRunId: expect.any(String),
-      stepOrdinal: 2,
-      stepCount: 2,
-    });
-    expect(handoff.doneWhen).toBe('Totals match on the fixture batch.');
-    expect(handoff.sections.map((section) => section.kind)).toContain('earlierSteps');
-    const userText = useAppStore
-      .getState()
-      .transcripts[handoff.agentId]?.find((event) => event.kind === 'user_text');
-    expect(userText).toMatchObject({ handoffId: handoff.agentId });
   });
 
   it('keeps a message you write to a new agent byte for byte', async () => {

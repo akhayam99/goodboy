@@ -2,8 +2,6 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { Play } from '@goodboy/ui/icons';
-import { findGlyph } from '@goodboy/ui/icons/testing/findGlyph';
 import type { PlanArtifact, PlanWithCount, ProviderRunId, TurnState } from '@goodboy/types';
 import { anAgent } from '@goodboy/types/testing';
 import { useAppStore } from '../../../../store';
@@ -16,7 +14,7 @@ import {
   aPlan,
   aStoredPlan,
 } from '../../../../test/planFixtures';
-import { PLAN_RUN_ID, aPlanDraft, seedPlanDrawer } from '../../../../test/planDrawerFixtures';
+import { aPlanDraft, seedPlanDrawer } from '../../../../test/planDrawerFixtures';
 import { PlanRow } from './index';
 
 const seed = ({
@@ -124,40 +122,6 @@ describe('PlanRow', () => {
 });
 
 describe('PlanRow primary for a plan that belongs to a run', () => {
-  it('is Approve, filled, when the run waits on the plan, and approves the run', async () => {
-    seedPlanDrawer({ run: 'held' });
-    const approve = vi.fn(async () => ({
-      kind: 'approved' as const,
-      next: 'continues' as const,
-      agentId: null,
-    }));
-    useAppStore.setState({ approveWorkflowRunPlan: approve });
-    renderRow();
-
-    const primary = screen.getByTestId('plan-primary');
-    expect(primary.textContent).toBe('Approve and start Implement');
-    expect(findGlyph({ root: primary, icon: Play })).not.toBeNull();
-    expect(primary.getAttribute('data-filled')).toBe('true');
-    fireEvent.click(primary);
-
-    await waitFor(() => expect(approve).toHaveBeenCalledWith(PLAN_FIXTURE_SESSION, PLAN_RUN_ID));
-  });
-
-  it('asks in a popover beside Approve about unsent comments before it approves', () => {
-    seedPlanDrawer({ run: 'held', drafts: [aPlanDraft()] });
-    const approve = vi.fn();
-    useAppStore.setState({ approveWorkflowRunPlan: approve });
-    renderRow();
-
-    fireEvent.click(screen.getByTestId('plan-primary'));
-
-    expect(approve).not.toHaveBeenCalled();
-    const dialog = screen.getByRole('dialog', { name: 'Approve without your comment?' });
-    expect(screen.getByTestId('plan-row').contains(dialog)).toBe(false);
-    expect(dialog.closest('[data-dropdown-portal]')).not.toBeNull();
-    expect(screen.getByTestId('plan-primary').getAttribute('data-filled')).toBe('false');
-  });
-
   it('asks before Run plan too, and runs only after Run anyway', async () => {
     seedPlanDrawer({ run: 'none', drafts: [aPlanDraft()] });
     const runPlan = vi.fn(async () => ({

@@ -277,10 +277,5 @@ export const installScenePlanEngine = ({
     removeArtifactComment,
     sendArtifactComments,
     updatePlanBody,
-    orchestrateNextStep: async () => undefined,
-    maybeAutoAdvanceWorkflow: async () => undefined,
-    activateWorkflowAgent: async ({ onStarted }) => {
-      onStarted?.();
-    },
   });
 };

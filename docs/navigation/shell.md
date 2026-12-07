@@ -21,7 +21,7 @@ edits this section first.
    Browser everywhere. They stay open across every move inside the place they were
    opened in, and on Tasks, Chat and Workflows the page's panel and the dock stay
    open together, the panel left of the dock (`toolsStay.test.ts`,
-   `StudioFrame/panelAndDock.test.tsx`, `p10-right-dock.test.tsx`).
+   `StudioFrame/panelAndDock.test.tsx`).
 3. **One home, one name. Target.** Owned by Column doors.
 4. **A page replaces the page. Target.** Owned by Surfaces.
 5. **The top bar is identity, movement and live state. Target.** It holds no

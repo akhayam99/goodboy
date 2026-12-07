@@ -18,7 +18,7 @@ export const REVIEW_COMMENTS_GUIDE = {
       id: 'the-loop',
       heading: 'The loop on the Branch page',
       paragraphs: [
-        'The Branch page holds one branch: its pull request, review comments, changed files, commits and checks. Open a branch from the Projects card of a session, then open its Comments tab.',
+        'The Branch page shows one branch with its pull request, review comments, changed files, commits and checks. Open a branch from the Projects card of a session, then open its Comments tab.',
       ],
       steps: [
         {
@@ -43,9 +43,9 @@ export const REVIEW_COMMENTS_GUIDE = {
       id: 'what-you-see',
       heading: 'What each comment tells you',
       paragraphs: [
-        'The list groups comments under Needs you, Working, Done and Left open, and each comment names its state, such as Question, Fix ready or Failed.',
-        'Open a comment to read it in a drawer beside the list, with the code around the line. Fix, Reply and Skip have a key each (F, R and S), and J and K move to the next and the previous comment.',
-        'If the reviewer edits a comment after the agent drafted an answer, you choose to redraft it or keep the draft.',
+        'The list groups comments under Needs you, Working, Done and Left open. Each comment names its state, such as Question, Fix ready or Failed.',
+        'Open a comment to read it in a drawer beside the list, with the code around the line. Fix, Reply and Skip have a key each (F, R and S). J and K move to the next and the previous comment.',
+        'If the reviewer edits a comment after the agent drafted an answer, you can redraft it or keep the draft.',
       ],
       links: [
         { label: 'Comment states', href: `${SITE.doc('review')}#comment-states` },
@@ -56,8 +56,8 @@ export const REVIEW_COMMENTS_GUIDE = {
       id: 'many-at-once',
       heading: 'Handle many comments at once',
       paragraphs: [
-        'Fix comments checks every open comment, Use the recommended answers answers the open questions of the agent in one go, and Apply fix takes every waiting fix, with Undo right after.',
-        'A comment that asks for a rework starts a run instead of a quick fix. The goal is written from the comment, and you can add up to three more open comments from the branch.',
+        'Three actions cover a whole batch. Fix comments checks every open comment. Use the recommended answers answers the open questions of the agent in one go. Apply fix takes every waiting fix, with Undo right after.',
+        'A comment that asks for a rework starts a run instead of a quick fix. Goodboy writes the goal from the comment, and you can add up to three more open comments from the branch.',
       ],
       links: [
         { label: 'Bulk actions', href: `${SITE.doc('review')}#bulk-actions` },
@@ -68,7 +68,7 @@ export const REVIEW_COMMENTS_GUIDE = {
       id: 'your-voice',
       heading: 'Replies in your voice',
       paragraphs: [
-        'Choose the tone of the replies the agent drafts: Terse, Friendly, Formal or Like your replies, which learns from your last 20 review replies on GitHub.',
+        'You choose the tone of the replies the agent drafts. Pick Terse, Friendly or Formal, or pick Like your replies, which learns from your last 20 review replies on GitHub.',
       ],
       links: [
         { label: 'Replies in your voice', href: `${SITE.doc('review')}#replies-in-your-voice` },
@@ -78,7 +78,7 @@ export const REVIEW_COMMENTS_GUIDE = {
       id: 'tidy-and-notes',
       heading: 'Tidy the commits and review your own diff',
       paragraphs: [
-        'Before reviewers see the fix commits, fold a fix into the commit it belongs to, squash, reword or drop it. Goodboy keeps a backup, and Undo rewrite restores the branch.',
+        'Before reviewers see the fix commits, you can fold a fix into the commit it belongs to, squash it, reword it or drop it. Goodboy keeps a backup, and Undo rewrite restores the branch.',
         'The same loop works before a pull request exists. Leave notes on lines or whole files in the Changes section and hand the open ones to an agent. A note fix starts from your working tree as it is, and Apply refuses to overwrite a file of yours.',
       ],
       links: [
@@ -97,7 +97,7 @@ export const REVIEW_COMMENTS_GUIDE = {
       heading: 'What stays on your machine',
       paragraphs: [
         'The agent works in its own copy of your branch, and its fixes are commits on your computer. They reach GitHub, GitLab or Bitbucket when you push, and you merge. The prompts go to the provider you chose.',
-        'If a check of the repository stops the push, the failure card names the check, and an agent can fix what the check reports without skipping it.',
+        'If a check of the repository stops the push, the failure card names the check. An agent can then fix what the check reports without skipping it.',
       ],
     },
   ],
@@ -112,7 +112,7 @@ export const REVIEW_COMMENTS_GUIDE = {
       {
         question: 'Does it work on GitLab and Bitbucket?',
         answer:
-          'Yes. The Branch page works the same on GitHub, GitLab and Bitbucket. Bitbucket cannot resolve a thread, so a Bitbucket thread stays open.',
+          "Yes. The Branch page works the same on GitHub, GitLab and Bitbucket. Bitbucket can't resolve a thread, so a Bitbucket thread stays open.",
       },
       {
         question: 'Can the agent answer a comment without changing code?',
@@ -122,7 +122,7 @@ export const REVIEW_COMMENTS_GUIDE = {
       {
         question: 'What if the branch moved while the agent worked?',
         answer:
-          'You can still accept the fix. It lands on top of the latest commit, and on a conflict the branch goes back to its old head.',
+          "You can still accept the fix. It lands on top of the latest commit, and if there's a conflict the branch goes back to its old head.",
       },
     ],
   },

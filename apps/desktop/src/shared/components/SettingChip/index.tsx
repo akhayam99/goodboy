@@ -64,12 +64,10 @@ export const SettingChip = ({
       {chipText === undefined ? (
         <>
           <span className="shrink-0 text-faint-foreground">{label}:</span>
-          <span className="min-w-0 max-w-56 truncate text-eyebrow text-foreground">
-            {words.value}
-          </span>
+          <span className="min-w-0 max-w-56 truncate text-meta text-foreground">{words.value}</span>
         </>
       ) : (
-        <span className="tabular-nums text-eyebrow text-foreground">{chipText}</span>
+        <span className="tabular-nums text-meta text-foreground">{chipText}</span>
       )}
     </Button>
   );
@@ -105,7 +103,7 @@ export const SettingChip = ({
       }
     >
       <div className="flex min-w-0 items-baseline justify-between gap-2">
-        <span className="text-row text-foreground">{title}</span>
+        <span className="text-ui text-foreground">{title}</span>
         <span className="flex shrink-0 items-baseline gap-2">
           {words.source === '' ? null : words.isFromWorkspace === true &&
             onOpenSource !== undefined ? (

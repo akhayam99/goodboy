@@ -77,15 +77,10 @@ export const parentPlace = ({ state, place }: Params): Place | null => {
     }
     const root = resolveRootAgent({ agents, agentId: view.agentId });
     const isRunHome = root?.workflowRunId != null && root.stepId != null;
-    const runId = isRunHome ? (agent?.workflowRunId ?? null) : null;
-    if (runId === null && home === 'workflows') {
+    if (isRunHome || home === 'workflows') {
       return sessionPlace({ sessionId });
     }
-    return sessionPlace({
-      sessionId,
-      lens: home,
-      target: runId === null ? null : { kind: 'run', runId },
-    });
+    return sessionPlace({ sessionId, lens: home });
   }
   if (view.target?.kind === 'github-issue' || view.target?.kind === 'external-task') {
     return sessionPlace({ sessionId });

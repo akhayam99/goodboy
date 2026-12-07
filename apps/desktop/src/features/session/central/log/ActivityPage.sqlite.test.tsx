@@ -130,7 +130,7 @@ const renderActivity = () =>
     </ToastProvider>,
   );
 
-const runRowCount = (): number => document.querySelectorAll('[data-row-id^="run:"]').length;
+const runRowCount = (): number => document.querySelectorAll('[data-log-row]').length;
 
 describe('the Activity page', () => {
   it('keeps the timeline rows of the log and adds the script runs read from work_events', async () => {
@@ -150,7 +150,7 @@ describe('the Activity page', () => {
     fireEvent.click(kinds);
     fireEvent.click(await screen.findByRole('option', { name: 'Scripts' }));
 
-    await waitFor(() => expect(runRowCount()).toBe(0));
+    await waitFor(() => expect(runRowCount()).toBeLessThan(runs));
     expect(queryRow({ pattern: SCRIPT_ROW })).not.toBeNull();
 
     fireEvent.click(kinds);

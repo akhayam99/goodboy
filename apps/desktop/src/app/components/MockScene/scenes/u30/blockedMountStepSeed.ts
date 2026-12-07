@@ -358,8 +358,6 @@ export const seedBlockedMountStep = (): Session => {
         endMinute: '09:10',
       }),
     },
-    orchestratingWorkflowRuns: { [BLOCKED_MOUNT_RUN_ID]: false },
-    orchestratorReadingHints: { [BLOCKED_MOUNT_RUN_ID]: [] },
     messages: { [BLOCKED_MOUNT_SESSION_ID]: [] },
     loadAgentTranscript: async () => undefined,
     loadSessionTelemetry: async () => undefined,

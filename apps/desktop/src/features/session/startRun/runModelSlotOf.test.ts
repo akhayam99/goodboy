@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { agentRoutingOfPin, orchestratorRoutingOfPin } from './runModelPin';
+import { agentRoutingOfPin } from './runModelPin';
 import {
   AUTO_AGENT_SLOT,
   ORCHESTRATOR_SLOT,
@@ -78,13 +78,6 @@ describe('runModelPin', () => {
     expect(agentRoutingOfPin({ pin })).toEqual({
       provider: 'anthropic',
       model: 'claude-opus-5-5',
-      effort: 'high',
-    });
-  });
-
-  it('hands the orchestrator the pin in the provider scoped shape', () => {
-    expect(orchestratorRoutingOfPin({ pin })).toMatchObject({
-      providerId: 'anthropic',
       effort: 'high',
     });
   });

@@ -27,6 +27,10 @@ The order and `LaunchReads` are in [architecture.md](../architecture.md) → Boo
 
 A new step that reads agents or projects goes after the group. One that writes what the workspace load reads goes into `runDbMigrations` or the group, never after ready. Prune-only hygiene goes to `runEachOnIdle` after ready.
 
+### The background gate also opens on the launcher
+
+`firstWorkspacePaint` opens when a workspace has painted, and also at the first idle slot after ready when no workspace is opening ([architecture/boot.md](../architecture/boot.md) → After the first workspace paint). So a background task can hold the connection when you pick a workspace from the launcher: keep each task in short batches, as hygiene does, so the open waits at most one batch. A path that ends a load without a paint (a refused switch, the launcher) opens the gate too, or the tasks never run.
+
 ### No query runs before the migrations of this build
 
 `App` starts its subscriptions (the resolve drain, the Auto runtime, the polls) in the render that calls `hydrate`, before migrations finish. Without the schema gate ([architecture.md](../architecture.md) → Database migrations) the first launch after an update reads the old schema, crash capture saves the "no such table" or "no such column" rejection, and the next launch says "The app hit an error last time".
@@ -35,7 +39,7 @@ Only the migration runner and its version probe use `migrationDatabase`, which n
 
 ### A board fact read after the first paint moves cards
 
-`stageInfoOf` reads only memory, so a fact loaded on session open is empty at launch and the session jumps lanes when opened. `loadWorkspaceFacts` reads every session's open questions, Not now and Auto trees inside `loadWorkspaceSnapshot`, in the same `set` as `boardReady`. A new `stageInfoOf` input is read there too, in one query for all sessions (like `listOpenQuestionsForSessions`), and counted in `loadWorkspaceFacts.sqlite.test.ts`. Resolve threads, Slack drafts and artifacts still load on open.
+`stageInfoOf` reads only memory, so a fact loaded on session open is empty at launch and the session jumps lanes when opened. `loadWorkspaceFacts` reads every session's open questions, Not now and Auto trees inside `loadBoardSnapshot` (`setCurrentWorkspace.ts`), in the same `set` as `boardReady`. A new `stageInfoOf` input is read there too, in one query for all sessions (like `listOpenQuestionsForSessions`), and counted in `loadWorkspaceFacts.sqlite.test.ts`. Resolve threads, Slack drafts and artifacts still load on open.
 
 Only `listAutoTreesToRecover` sessions get an Auto view at load, because `autoWaitRootsOf` never waits on a resting tree. A board input that needs a resting tree's view is read there too.
 
@@ -43,12 +47,12 @@ Only `listAutoTreesToRecover` sessions get an Auto view at load, because `autoWa
 
 At launch a session without live work holds light rows in `sessionPhaseRuns` ([architecture.md](../architecture.md) → Boot path): no `outputSummary` (but the newest unread), no `domains`, no `sourceThreadIds`, no routing fields. The `Agent` type keeps them optional, so the compiler cannot tell the rows apart.
 
-Code that may read a heavy field of an unopened session (a turn, a workflow advance, an orchestration step, any background engine) awaits `ensureFullAgents` first, as `sendTurn`, `maybeAutoAdvanceWorkflow` and `orchestrateNextStep` do. A new shell input that needs a heavy field is added to the light row and to `agent-summary.test.ts` instead.
+Code that may read a heavy field of an unopened session (a turn, a workflow advance, an orchestration step, any background engine) awaits `ensureFullAgents` first, as `sendTurn` and `maybeAutoAdvanceWorkflow` do. A new shell input that needs a heavy field is added to the light row and to `agent-summary.test.ts` instead.
 
 ## Code loaded on first open
 
 ### Some drawers load on first open
 
-Many drawers, panels, forms and lenses load their code on first open so the first load stays under `bundle-budget.json`: the `Lazy*` drawers (`LazyTerminalDrawer` and the like, one status line while loading), the drawers registered with `lazyNamed` inside a `Suspense`, panels such as `WritePanel`, `PublishPanel` and `ReportStudio` (`SkeletonRows` while loading), and the Context, Activity, Files, Questions and tracker lenses from `SessionLensPane` (a lens skeleton). The Impact agents query loads from `@goodboy/db/turn-role-insight` inside `readTurnRoleInsight`, so the `@goodboy/db` root exports only types.
+Many drawers, panels, forms and lenses load their code on first open so the first load stays under `bundle-budget.json`: the session surface (`KeepAliveWorkSurface`) and the new session page (`SessionDraftPane`) from `MainRegion`, each behind its own `Suspense` with a `PlaceSkeleton`, and warmed in the first idle slot by `onIdle`, which `MainRegion` cancels when it unmounts, the `Lazy*` drawers (`LazyTerminalDrawer` and the like, one status line while loading), the drawers registered with `lazyNamed` inside a `Suspense`, panels such as `WritePanel`, `PublishPanel` and `ReportStudio` (`SkeletonRows` while loading), and the Context, Activity, Files, Questions and tracker lenses from `SessionLensPane` (a lens skeleton). The Impact agents query loads from `@goodboy/db/turn-role-insight` inside `readTurnRoleInsight`, so the `@goodboy/db` root exports only types.
 
-A test that renders one and queries at once fails on a loaded runner. Await a `findBy` query (`vi.waitFor` under fake timers; `findByTestId('context-tab')` for Context), or import the module in `beforeAll` as `b-terminal-drawer.test.tsx` and `checks-analyze.test.tsx` do. Under fake timers always import it in `beforeAll`: the first dynamic import is transformed in real time, which a fake clock never reaches.
+A test that renders one and queries at once fails on a loaded runner. Await a `findBy` query (`vi.waitFor` under fake timers; `findByTestId('context-tab')` for Context), or import the module in `beforeAll` as `SessionsPopover/index.test.tsx` does. Under fake timers always import it in `beforeAll`: the first dynamic import is transformed in real time, which a fake clock never reaches.

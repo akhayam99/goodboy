@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { AgentId, OpenQuestionId, WorkflowRunId } from '@goodboy/types';
+import type { AgentId, OpenQuestionId } from '@goodboy/types';
 import { askButtons, type AskButtonFacts } from './askButtons';
 import type { AskHandle } from './askHandles';
 import { parseAskAnswer } from './parseAskAnswer';
@@ -11,7 +11,7 @@ const QUESTION = 'q-1' as OpenQuestionId;
 const HANDLES: ReadonlyArray<AskHandle> = [
   { key: 'A2', label: 'Implementer', target: { kind: 'agent', agentId: IMPLEMENTER } },
   { key: 'Q1', label: 'Question 1', target: { kind: 'question', questionId: QUESTION } },
-  { key: 'R1', label: 'Fix run', target: { kind: 'run', runId: 'run-fix' as WorkflowRunId } },
+  { key: 'P1', label: 'Pull request 318', target: { kind: 'pr', number: 318 } },
 ];
 
 const FACTS: AskButtonFacts = {
@@ -28,7 +28,7 @@ describe('askButtons', () => {
   it('offers answer, review and tell when the verbs are available', () => {
     const buttons = askButtons({
       answer: answer(
-        '**[[Q1]] blocks [[A2]].** [[R1]] has 5 ready.\n<<suggest target="Q1">>Stop after 5.<</suggest>>',
+        '**[[Q1]] blocks [[A2]].** [[P1]] has 5 ready.\n<<suggest target="Q1">>Stop after 5.<</suggest>>',
       ),
       facts: FACTS,
     });
@@ -43,7 +43,7 @@ describe('askButtons', () => {
 
   it('shows no button for a verb the registry does not offer right now', () => {
     const buttons = askButtons({
-      answer: answer('**[[Q1]] blocks [[A2]].** [[R1]] runs.'),
+      answer: answer('**[[Q1]] blocks [[A2]].** [[P1]] is open.'),
       facts: { openQuestions: [], messageableAgents: [], readyCount: 0 },
     });
     expect(buttons).toEqual([]);

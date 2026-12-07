@@ -1,10 +1,4 @@
-import type {
-  AgentId,
-  AgentStatus,
-  ArtifactId,
-  OpenQuestionId,
-  WorkflowRunId,
-} from '@goodboy/types';
+import type { AgentId, AgentStatus, ArtifactId, OpenQuestionId } from '@goodboy/types';
 import { redactSecrets } from '../../../shared/utils/redactSecrets';
 import { clipToBoundary } from '../../reports/allocateReportContext';
 import { RESOLVE_WORD_LABEL, type ResolveWord } from '../../resolve/commentProjection';
@@ -21,7 +15,6 @@ const ASK_PACK_LIMITS = {
   settledPreview: 280,
   settledAgents: 15,
   answeredQuestions: 3,
-  finishedRuns: 2,
   comments: 10,
   events: 20,
   artifacts: 12,
@@ -46,13 +39,6 @@ type AskPackQuestion = {
   readonly isOpen: boolean;
   readonly answer: string | null;
   readonly suggestions: ReadonlyArray<string>;
-};
-
-export type AskPackRun = {
-  readonly id: WorkflowRunId;
-  readonly title: string;
-  readonly isRunning: boolean;
-  readonly detail: string;
 };
 
 export type AskPackComment = {
@@ -91,7 +77,6 @@ export type AskPackInput = {
   readonly summary: string;
   readonly agents: ReadonlyArray<AskPackAgent>;
   readonly questions: ReadonlyArray<AskPackQuestion>;
-  readonly runs: ReadonlyArray<AskPackRun>;
   readonly comments: ReadonlyArray<AskPackComment>;
   readonly branches: ReadonlyArray<AskPackBranch>;
   readonly pullRequest: AskPackPullRequest | null;
@@ -241,23 +226,6 @@ const questionSection = ({
   ];
 };
 
-const runSection = ({
-  runs,
-  collector,
-}: {
-  readonly runs: ReadonlyArray<AskPackRun>;
-  readonly collector: Collector;
-}): Section => {
-  const running = runs.filter((run) => run.isRunning);
-  const finished = runs.filter((run) => !run.isRunning).slice(-ASK_PACK_LIMITS.finishedRuns);
-  const lines = [...running, ...finished].map((run, index) => {
-    const key = `R${index + 1}`;
-    collector.handles.push({ key, label: run.title, target: { kind: 'run', runId: run.id } });
-    return `- [${key}] ${run.title} · ${run.isRunning ? 'running' : 'finished'} · ${oneLine(run.detail)}`;
-  });
-  return { title: 'Runs', lines };
-};
-
 const WORD_ORDER: ReadonlyArray<ResolveWord> = [
   'question',
   'push_failed',
@@ -391,7 +359,6 @@ export const buildAskPack = (input: AskPackInput): AskPack => {
     }),
     agentSection({ agents: input.agents, collector }),
     ...questionSection({ questions: input.questions, collector }),
-    runSection({ runs: input.runs, collector }),
     commentSection({ comments: input.comments, pullRequest: input.pullRequest, collector }),
     branchSection({ branches: input.branches, pullRequest: input.pullRequest, collector }),
     artifactSection({ artifacts: input.artifacts, collector }),

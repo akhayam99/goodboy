@@ -86,7 +86,7 @@ export const ProjectTree = ({
           onClick={() => tree.toggle(node)}
           className="h-7 min-w-0 flex-1 items-center gap-1 pl-1 pr-0 text-ui"
         >
-          <span className="min-w-0 truncate text-left text-row text-foreground">
+          <span className="min-w-0 truncate text-left text-ui text-foreground">
             {group.projectName}
           </span>
           {isOpen ? null : (

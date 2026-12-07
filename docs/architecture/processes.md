@@ -27,10 +27,10 @@ Every process starts and stops through `src-tauri/src/proc/`.
   `proc::spawn` gives stdin to `/dev/null` unless there is a prompt to pipe,
   pipes stdout and stderr, and kills the child before returning an error when
   a pipe is missing.
-- **Side jobs.** A planner and a summary run through `live_child::run_side_job`:
-  stdout and stderr are kept to their last 16 MiB and 256 KiB, the run goes
-  under the caller's `runId` (`summarize_cancel`, `planner_cancel`) or an
-  anonymous key, and the idle cap below stops a silent run.
+- **Side jobs.** A summary and a meeting report run through
+  `live_child::run_side_job`: stdout and stderr are kept to their last 16 MiB
+  and 256 KiB, the run goes under the caller's `runId` (`summarize_cancel`,
+  `meeting_report_cancel`) or an anonymous key, and the idle cap below stops a silent run.
 - **Output.** A turn and a chat share `turn::forward_lines` over the
   `EventSink` trait. Lines travel as `Arc<str>`, so the backlog and the window
   event share one copy. The turn backlog keeps at most 50,000 events and 16 MiB

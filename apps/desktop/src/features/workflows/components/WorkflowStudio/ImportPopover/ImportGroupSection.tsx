@@ -32,7 +32,7 @@ export const ImportGroupSection = ({
         : null;
   return (
     <section aria-label={group.workspaceName} className="flex min-w-0 flex-col gap-1">
-      <h3 className="flex min-w-0 items-baseline gap-1 px-2 text-eyebrow text-faint-foreground">
+      <h3 className="flex min-w-0 items-baseline gap-1 px-2 text-meta text-faint-foreground">
         <span className="shrink-0">{group.workspaceName}</span>
         {detail === null ? null : (
           <span className="truncate font-normal normal-case tracking-normal">{`· ${detail}`}</span>

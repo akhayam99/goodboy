@@ -4,7 +4,7 @@ Get from install to a first agent. Check the agents on this Mac, make a workspac
 
 ### Your agents
 
-Setup opens on your agents, step one of three from install to a first agent reading your code. The steps are **Agents**, **Workspace** and **First session**, and the first one opens with the welcome and the line that Goodboy pushes nothing until you say so.
+Setup opens on your agents, step one of three from install to a first agent reading your code. The three steps are **Agents**, **Workspace** and **First session**, and the first opens with the welcome and the line that Goodboy pushes nothing until you say so.
 
 #### Check your agents
 
@@ -32,7 +32,7 @@ Nothing is saved until you create a workspace.
 
 The last step is **Write your first task**: the same **Start a run** field a session uses, empty. A Lead plans the task in its own branch, and nothing is pushed. Under the field one line says who works, and **Change** opens the rest.
 
-- With a task tool connected and an open issue, the issues list above the field. Picking one writes its goal into the field, and you can edit it. **Start** starts the Lead on it, with the issue linked. No second form opens.
+- With a task tool connected and an open issue, the issues appear above the field. Picking one writes its goal into the field, and you can edit it. **Start** starts the Lead on it, with the issue linked. No second form opens.
 - With no tool, a **Connect Linear or Jira** link opens the tools and brings you back.
 - **Skip** ends setup and keeps what you wrote.
 
@@ -51,7 +51,7 @@ A workspace is what you work on: one repository, or a folder that holds several.
 
 Drop a folder or press **Choose folder** (⌘O). The workspace takes the folder's name, so acme-web becomes Acme web, which you can edit in place.
 
-- A folder of repositories lists them checked.
+- A folder of repositories shows them all checked.
 - A plain folder asks whether it is a **Code project** or **Documents**. The answer is preselected from what the folder holds, with git offered at **Create** for code.
 - A folder another workspace holds asks whether to move it here.
 

@@ -1,10 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { Session } from '@goodboy/types';
 import { PaneShell } from '@goodboy/ui';
 import { agentPlace, useAppStore, useIsSessionCollectionLoaded } from '../../../../../../store';
 import { PlaceSkeleton } from '../../../../../../shared/components/PlaceSkeleton';
-import { runPlace } from '../../../../../workflows/runPlace';
 import { useIsStartRunOpen } from '../../../../hooks/useIsStartRunOpen';
 import { latestRunOf } from '../../../../latestRunOf';
 import { clearStartRun } from '../../../../startRun/clearStartRun';
@@ -22,24 +21,24 @@ export const RunsLanding = ({ session, isShown }: Props) => {
   const isLoaded = useIsSessionCollectionLoaded({ sessionId, collection: 'agents' });
   const latest = useAppStore(useShallow((state) => latestRunOf({ state, sessionId })));
   const isLeaving = isShown && isLoaded && !isStartOpen && latest !== null;
+  const [wasStartShown, setWasStartShown] = useState(false);
 
   useEffect(() => {
     if (!isLeaving) {
       return;
     }
-    navigate({
-      to:
-        latest.kind === 'lead'
-          ? agentPlace({ sessionId, agentId: latest.agentId })
-          : runPlace({ sessionId, runId: latest.runId }),
-      mode: 'replace',
-    });
+    navigate({ to: agentPlace({ sessionId, agentId: latest.agentId }), mode: 'replace' });
   }, [isLeaving, latest, navigate, sessionId]);
 
-  if (!isShown) {
+  const isStartShown = isShown && (isLoaded || isStartOpen) && !isLeaving;
+  if (isStartShown && !wasStartShown) {
+    setWasStartShown(true);
+  }
+
+  if (!isShown && !wasStartShown) {
     return null;
   }
-  if (!isLoaded && !isStartOpen) {
+  if (isShown && !isLoaded && !isStartOpen) {
     return <PlaceSkeleton shape="rows" page="runs" label="Loading runs" />;
   }
   if (isLeaving) {

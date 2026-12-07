@@ -12,7 +12,7 @@ import {
   importStore,
   resetStoryStore,
 } from '../../../../store/storyHarness';
-import { useAppStore } from '../../../../store';
+import { sessionPlace, useAppStore } from '../../../../store';
 import { captureLocation } from '../../../../store/slices/navigation/captureLocation';
 import { SESSION } from './workflowSeed';
 import { ShellScene } from './ShellScene';
@@ -48,26 +48,11 @@ const renderShell = async () => {
 };
 
 describe('the shell scene mounts the real session workspace', () => {
-  it('opens the step of its preset run with the page tabs on the session, Ask and no trail band', async () => {
-    await renderShell();
-    expect(document.querySelector('[data-slot="trail-bar"]')).toBeNull();
-    expect(screen.getAllByRole('navigation', { name: 'Breadcrumb' }).length).toBeGreaterThan(0);
-    expect(
-      [...document.querySelectorAll('[data-session-back]')].filter(
-        (back) => back.closest('[data-session-head]') === null,
-      ),
-    ).toEqual([]);
-    expect(useAppStore.getState().currentSessionId).toBe(SESSION.id);
-  });
-
   it('moves to Artifacts, then Runs opens the run of the session', async () => {
     await renderShell();
-    const session = document.querySelector('[data-session-crumbs] [data-session-back]');
-    if (session !== null) {
-      act(() => {
-        fireEvent.click(session);
-      });
-    }
+    act(() => {
+      useAppStore.getState().navigate({ to: sessionPlace({ sessionId: SESSION.id }) });
+    });
     await waitFor(() => expect(screen.getAllByRole('tab').length).toBeGreaterThan(0));
     act(() => {
       fireEvent.click(pageTab('Artifacts'));

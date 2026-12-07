@@ -146,8 +146,8 @@ export const RebaseReviewScene = ({ isExpanded = true }: Props) => {
       )}
       <section aria-label="Commits" className="flex flex-col gap-3">
         <h2 className="text-heading">Commits</h2>
-        <span className="text-row">Guard webhook retries</span>
-        <span className="text-row">Stream export batches</span>
+        <span className="text-ui">Guard webhook retries</span>
+        <span className="text-ui">Stream export batches</span>
       </section>
     </main>
   );

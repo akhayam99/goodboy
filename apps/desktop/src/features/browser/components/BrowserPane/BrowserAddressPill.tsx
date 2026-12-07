@@ -64,7 +64,7 @@ export const BrowserAddressPill = ({
             className="h-full w-full min-w-0 justify-start rounded-md px-2 text-left font-normal"
           >
             <BrowserFavicon url={model.address} isPin={model.shown?.isPin === true} />
-            <span className="min-w-0 truncate text-row text-foreground">{title}</span>
+            <span className="min-w-0 truncate text-ui text-foreground">{title}</span>
             {isHostShown ? (
               <span className="min-w-0 truncate text-meta text-muted-foreground">{host}</span>
             ) : null}

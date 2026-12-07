@@ -1,10 +1,9 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { sessionPlace } from '../../../../store/slices/navigation/place';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Agent, AgentId, SessionId } from '@goodboy/types';
-import { anAgent, aSession, aWorkflowRun } from '@goodboy/types/testing';
+import { anAgent, aSession } from '@goodboy/types/testing';
 
 type ToastAction = { readonly label: string; readonly onClick: () => void };
 
@@ -107,15 +106,6 @@ afterEach(cleanup);
 describe('HandoffChip', () => {
   it('renders nothing when no handoff is detected', () => {
     extractHandoffMock.mockReturnValue(null);
-    const { container } = render(
-      <HandoffChip assistantText="x" sessionId={SESSION_ID} sourceAgentId={SOURCE_AGENT_ID} />,
-    );
-    expect(container.firstChild).toBeNull();
-  });
-
-  it('renders nothing when the session belongs to a workflow', () => {
-    extractHandoffMock.mockReturnValue({ kind: 'implementer', reason: 'r' });
-    state.sessions = [aSession({ id: SESSION_ID, workflowRuns: [aWorkflowRun()] })];
     const { container } = render(
       <HandoffChip assistantText="x" sessionId={SESSION_ID} sourceAgentId={SOURCE_AGENT_ID} />,
     );

@@ -383,5 +383,12 @@
     "count": 3,
     "reason": "initiative level replaces the stops, edits and asks names (#2680)",
     "release": "0.51.0"
+  },
+  {
+    "rule": "names-freeze",
+    "file": "apps/desktop/src/__tests__/regressions/names-freeze.lock.json",
+    "count": 2,
+    "reason": "stopReply goes with the retired workflow engine (#2695)",
+    "release": "0.52.0"
   }
 ]

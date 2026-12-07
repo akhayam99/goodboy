@@ -21,13 +21,14 @@ export const historyLabel = ({ location, state }: Params): HistoryLabel => {
     return { label: STUDIO_META[location.studio.kind].title, context: null };
   }
   const { place } = location;
-  const { title } = placeTitleOf({ state, place });
+  const { title, isLoading } = placeTitleOf({ state, place });
   if (place.at !== 'session') {
     return { label: title, context: null };
   }
   const session = sessionById(state.sessions, place.sessionId) ?? null;
-  return {
-    label: title,
-    context: session === null ? null : plainText({ text: sessionTitle({ session }) }),
-  };
+  const context = session === null ? null : plainText({ text: sessionTitle({ session }) });
+  if (isLoading) {
+    return { label: context ?? '', context: null };
+  }
+  return { label: title, context };
 };

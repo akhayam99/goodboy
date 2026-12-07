@@ -125,8 +125,8 @@ left edge, the row's own padding.
 Every door (a tree row, a delegation line, the Overview, a notification, Search
 or run) lands on one page with one box (`useAutoChildChat`, `AgentDetailPane`);
 a saved window that held a removed panel opens it too (`withoutRemovedPages`).
-The head is one row (`AgentHead`): the session title and the Lead run as plain
-links up, the role mark with the role and the task, and a state dot that names
+The head is one row (`AgentHead`): the session title and every agent above it as
+the crumb trail of every session page (`SessionCrumbs`), the role mark with the role and the task, and a state dot that names
 the state on hover. It holds no model, no state word, no spend and no settings
 line. Top to bottom:
 

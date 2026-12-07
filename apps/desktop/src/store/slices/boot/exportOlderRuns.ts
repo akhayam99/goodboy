@@ -1,4 +1,8 @@
-import { exportOlderRunsOfSession, listSessionsWithOlderRuns } from '@goodboy/db/older-runs-export';
+import {
+  dropExportedOlderRuns,
+  exportOlderRunsOfSession,
+  listSessionsWithOlderRuns,
+} from '@goodboy/db/older-runs-export';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { CHECK_STATE } from '../notifications/errorRecovery';
 import type { GetFn } from './types';
@@ -25,6 +29,9 @@ export const exportOlderRuns = async ({ get }: Params): Promise<void> => {
       },
     );
   }
+  await dropExportedOlderRuns({ db: tauriDatabase }).catch((error: unknown) => {
+    failures.push(error);
+  });
   const [firstFailure] = failures;
   if (failures.length === 0) {
     return;

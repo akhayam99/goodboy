@@ -60,7 +60,7 @@ export const FolderRow = ({
         onClick={onToggle}
         style={{ paddingLeft: treeIndentPx({ depth: row.depth }), height: rowHeightOf(row) }}
         className={cn(
-          'flex w-full min-w-0 items-center gap-2 rounded-sm pr-2 text-left text-row',
+          'flex w-full min-w-0 items-center gap-2 rounded-sm pr-2 text-left text-ui',
           ROW_INTERACTIVE,
         )}
       >

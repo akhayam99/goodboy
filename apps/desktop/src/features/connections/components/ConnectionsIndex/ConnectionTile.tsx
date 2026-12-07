@@ -27,7 +27,7 @@ export const ConnectionTile = ({ id, glyph, name, state, onOpen, children }: Pro
   >
     <span className="flex min-w-0 items-center gap-2">
       {glyph}
-      <span className="min-w-0 flex-1 truncate text-row text-foreground">{name}</span>
+      <span className="min-w-0 flex-1 truncate text-ui text-foreground">{name}</span>
       <StateWord state={state} />
     </span>
     <span className="flex min-w-0 flex-col gap-2">{children}</span>

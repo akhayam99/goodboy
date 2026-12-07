@@ -15,7 +15,7 @@ import {
 } from '../../../../store/storyHarness';
 import { CTX_SESSION_ID } from '../../../../app/components/MockScene/scenes/brand/contextBase';
 import { NOTE_IDS } from '../../../../app/components/MockScene/scenes/resolveNotesSeed';
-import { seedNotesScene } from '../../../../app/components/MockScene/scenes/u23/notesSeed';
+import { seedNotesScene } from '../../../../app/components/MockScene/scenes/testing/notesSeed';
 import type { IsoDateTime, PullRequestState } from '@goodboy/types';
 import { useNoteFixes } from './index';
 

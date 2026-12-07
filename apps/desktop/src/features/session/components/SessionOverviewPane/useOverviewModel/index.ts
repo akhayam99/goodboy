@@ -6,7 +6,6 @@ import { autoRetryTargetsOf } from '../../../../auto/autoRetryTargetsOf';
 import { branchEntriesOf } from '../../../central/branches/branchStoryOf';
 import { useBranchDetails } from '../../../central/branches/useBranchDetails';
 import { useBranchFacts } from '../../../central/branches/useBranchFacts';
-import { cardsOutsideRunningOf } from '../../../central/cards/cardsOutsideRunningOf';
 import { cardsOnBoardOf } from '../../../central/next/cardsOnBoardOf';
 import { overviewMovesOf } from '../../../central/next/overviewMovesOf';
 import { useNextCards } from '../../../central/next/useNextCards';
@@ -51,14 +50,9 @@ export const useOverviewModel = ({ session }: Params) => {
   const moves = useMemo(
     () =>
       overviewMovesOf({
-        cards: isArchived
-          ? EMPTY_ARRAY
-          : cardsOnBoardOf({
-              cards: cardsOutsideRunningOf({ cards, groups }),
-              reasons: boardReasons,
-            }),
+        cards: isArchived ? EMPTY_ARRAY : cardsOnBoardOf({ cards, reasons: boardReasons }),
       }),
-    [boardReasons, cards, groups, isArchived],
+    [boardReasons, cards, isArchived],
   );
   const openQuestions = useSessionOpenQuestions(sessionId);
   const looseQuestions = isArchived ? EMPTY_ARRAY : openQuestions;

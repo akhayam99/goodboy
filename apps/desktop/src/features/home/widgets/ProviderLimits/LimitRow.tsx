@@ -14,7 +14,7 @@ export const LimitRow = ({ row, providerLabel, nowMs }: Props) => {
   return (
     <li className="flex min-h-12 min-w-0 flex-1 flex-col justify-center gap-1">
       <span className="flex min-w-0 items-baseline justify-between gap-2">
-        <TruncatedText className="text-row text-foreground">{name}</TruncatedText>
+        <TruncatedText className="text-ui text-foreground">{name}</TruncatedText>
         <span className="shrink-0 text-meta text-muted-foreground tabular-nums">
           {facts.percentText ?? 'Within limits'}
         </span>

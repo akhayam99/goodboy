@@ -12,6 +12,7 @@ const SKIP_SEGMENTS = new Set(['__tests__', 'node_modules', 'dist']);
 
 type Rule = {
   readonly pattern: RegExp;
+  readonly hit: string;
   readonly allow: ReadonlyArray<string>;
   readonly why: string;
 };
@@ -22,81 +23,96 @@ const TONE_ALPHA_ALLOW = ['packages/ui/src/tint.ts', 'packages/ui/src/components
 const RULES = [
   {
     pattern: /placeholder:text-muted-foreground/,
+    hit: 'className="placeholder:text-muted-foreground"',
     allow: NO_ALLOW,
     why: 'a placeholder is faint-foreground, so an empty field reads apart from a filled one',
   },
   {
     pattern: /(?:^|[^-\w])(?:hover:|focus-visible:)?text-provider-/,
+    hit: 'className="text-provider-anthropic"',
     allow: NO_ALLOW,
     why: 'provider colors are logo colors for glyphs, never text: label text is foreground or muted-foreground',
   },
   {
     pattern: /(?:text|placeholder:text)-(?:muted-)?foreground\/\d+/,
+    hit: 'className="text-muted-foreground/70"',
     allow: NO_ALLOW,
     why: 'text hierarchy uses foreground, muted, faint or disabled tokens without opacity',
   },
   {
     pattern:
       /focus-visible:ring-1(?!\d)|focus-visible:ring-\[|focus-(?:visible|within):ring-primary\/\d+/,
+    hit: 'className="focus-visible:ring-1"',
     allow: NO_ALLOW,
     why: 'focus treatment uses the two-pixel focus-ring token',
   },
   {
     pattern:
       /(?:bg|text|border|ring|divide)-(?:primary|info|success|warning|danger|merged|draft)\/(?:\d+|\[[^\]]+\])/,
+    hit: 'className="bg-primary/10"',
     allow: TONE_ALPHA_ALLOW,
     why: 'tone alpha is owned by tintClasses and solid button hover treatment',
   },
   {
     pattern: /hover:bg-(?:muted(?:\/(?:\d+|\[[^\]]+\]))?|foreground\/(?:\d+|\[[^\]]+\]))/,
+    hit: 'className="hover:bg-muted/50"',
     allow: NO_ALLOW,
     why: 'interactive hover surfaces use the shared hover overlay',
   },
   {
     pattern:
       /(?:bg-(?:muted|subtle|background|elevated|foreground)|(?:bg|border)-(?:muted|faint|disabled)-foreground|border-foreground|border-soft|divide-border-soft)\/(?:\d+|\[[^\]]+\])|bg-(?:black|white)\/|shadow-2xl|rgba\(/,
+    hit: 'className="bg-muted/40"',
     allow: NO_ALLOW,
     why: 'neutral surfaces use the opaque ramp or named overlays and shadows',
   },
   {
     pattern:
       /\b(?:bg|text|border|ring|fill|stroke|from|via|to|outline|decoration|divide|shadow|caret|accent)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/,
+    hit: 'className="bg-red-500"',
     allow: NO_ALLOW,
     why: 'colour comes from theme tokens, never the raw Tailwind palette',
   },
   {
     pattern: /\b(?:LoaderCircle|Loader2|animate-spin)\b/,
+    hit: 'className="animate-spin"',
     allow: NO_ALLOW,
     why: 'spinners are forbidden: loading is a skeleton, running is a moving border',
   },
   {
     pattern: /\banimate-(?:pulse|ping)\b/,
+    hit: 'className="animate-pulse"',
     allow: ['packages/ui/src/components/Skeleton.tsx'],
     why: 'standing motion is the registered soft pulse; only the skeleton pulses to load',
   },
   {
     pattern: /<select\b|\bSelect\b[^'"`]*\bfrom '@goodboy\/ui'|^\s*Select,\s*$|components\/Select'/,
+    hit: '<select value={value}>',
     allow: NO_ALLOW,
     why: 'a value picker is a Listbox: the native select ignores theme, density and keyboard',
   },
   {
     pattern: /\bz-\[/,
+    hit: 'className="z-[60]"',
     allow: NO_ALLOW,
     why: 'global layers use the named z-index tokens',
   },
   {
     pattern: /(?<![\w-])(?:[\w-]+:)*z-(?:4[1-9]|[5-9]\d|\d{3,})(?![\w-])/,
+    hit: 'className="z-50"',
     allow: NO_ALLOW,
     why: 'a layer above the content takes a named z-index token (z-studio, z-drag, z-popover, z-boot), never a bare number',
   },
   {
     pattern:
       /^(?=.*\bz-(?:popover|toast|command-palette)(?![\w-]))(?=.*(?<![\w:-])bg-(?!(?:floating|hover|selected|transparent)(?![\w-])))/,
+    hit: 'className="z-popover bg-elevated"',
     allow: NO_ALLOW,
     why: 'floating layers sit on the floating surface',
   },
   {
     pattern: /(?<![\w-])(?:bg|from|via|to)-chrome(?![\w-])/,
+    hit: 'className="bg-chrome"',
     allow: [
       'packages/ui/src/components/AppShell.tsx',
       'apps/desktop/src/app/components/MockScene/scenes/DesignScaleScene.tsx',
@@ -108,6 +124,7 @@ const RULES = [
   },
   {
     pattern: /(?<![\w-])bg-surround(?![\w-])/,
+    hit: 'className="bg-surround"',
     allow: [
       'apps/desktop/src/app/components/MockScene/demo/DemoPlayground.tsx',
       'apps/desktop/src/app/components/MockScene/demo/DemoSpotlight.tsx',
@@ -116,15 +133,16 @@ const RULES = [
   },
   {
     pattern: /(?<![\w-])bg-backdrop(?![\w-])/,
+    hit: 'className="bg-backdrop"',
     allow: [
       'packages/ui/src/components/AppShell.tsx',
-      'apps/desktop/src/app/components/MockScene/scenes/u25/c02LevelsScene.tsx',
       'apps/desktop/src/app/components/MockScene/scenes/u42/SidebarFrameColumn.tsx',
     ],
     why: 'the window backdrop is painted once, on the app shell (or a scene that stands in for it), behind the top bar and the sidebar column',
   },
   {
     pattern: /(?<![\w-])bg-backdrop-cover(?![\w-])/,
+    hit: 'className="bg-backdrop-cover"',
     allow: [
       'apps/desktop/src/app/components/BootSplash/BootCover.tsx',
       'apps/desktop/src/app/components/BootSplash/index.tsx',
@@ -135,39 +153,46 @@ const RULES = [
   },
   {
     pattern: /\bduration-\[/,
+    hit: 'className="duration-[250ms]"',
     allow: NO_ALLOW,
     why: 'durations use the numeric scale, never an arbitrary value',
   },
   {
     pattern:
       /(?<![\w:$.{-])rounded(?=['"`]|\s+(?:[\w:[\]/.-]*-[\w\]/.-]|border\b|flex\b|block\b|grid\b|truncate\b|inline\b|hidden\b|shadow\b|relative\b|absolute\b|transition\b))|\brounded-\[/,
+    hit: 'className="rounded border"',
     allow: NO_ALLOW,
     why: 'radius comes from the sm, md, lg and full steps',
   },
   {
     pattern: /(?<![\w-])(?:[\w-]+:)*rounded(?:-[trblse]{1,2})?-(?:xs|xl|2xl|3xl)(?![\w-])/,
+    hit: 'className="rounded-xl"',
     allow: NO_ALLOW,
     why: 'radius stays on the concentric sm, md, lg and frame steps',
   },
   {
     pattern: /(?<![\w-])(?:[\w-]+:)*font-(?:bold|extrabold|black)(?![\w-])/,
+    hit: 'className="font-bold"',
     allow: NO_ALLOW,
     why: 'weights stop at 600: text-heading, text-title or font-semibold',
   },
   {
     pattern:
       /(?<![\w-])(?:[\w-]+:)*text-(?:\[[\d.]+(?:px|rem)\]|3xs|2xs|xs|sm|base|lg|xl|[2-9]xl)(?![\w-])/,
+    hit: 'className="text-sm"',
     allow: NO_ALLOW,
-    why: 'type takes a role: text-row, text-ui, text-meta, text-chip, text-body, text-title; only em sizes relative to prose stay arbitrary',
+    why: 'type takes a role: text-ui, text-meta, text-chip, text-body, text-title; only em sizes relative to prose stay arbitrary',
   },
   {
     pattern: /(?<![\w-])(?:[\w-]+:)*shadow-\[/,
+    hit: 'className="shadow-[0_0_0_1px_red]"',
     allow: ['apps/desktop/src/features/diff/lib/lineTone.ts'],
     why: 'shadows come from the elevation levels; only the diff line rail paints an inset edge',
   },
   {
     pattern:
       /(?<![\w&#])#(?=[0-9a-fA-F]*[a-fA-F])(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![\w-])/,
+    hit: "const edge = '#ff8800';",
     allow: [
       'apps/desktop/src/features/wireframes/wireframePalette.ts',
       'apps/desktop/src/app/components/MockScene/scenes/artifactSeed.ts',
@@ -267,6 +292,10 @@ describe('token boundaries', () => {
       }
     }
     expect(offenders, offenders.join('\n')).toEqual([]);
+  });
+
+  it.each(RULES)('catches its own sample: $why', ({ pattern, hit }) => {
+    expect(pattern.test(hit)).toBe(true);
   });
 
   it.each(RULES)('$why', ({ pattern, allow }) => {

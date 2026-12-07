@@ -392,7 +392,7 @@ describe('Analyze with the real store and SQLite', () => {
       throw new Error('The session is missing');
     }
     const { result } = renderHook(
-      () => useSuggestionActions({ session, agents: [], onSelectQuestions: () => undefined }),
+      () => useSuggestionActions({ session, onSelectQuestions: () => undefined }),
       { wrapper: ToastProvider },
     );
     const actions = result.current({
@@ -478,7 +478,7 @@ describe('Analyze with the real store and SQLite', () => {
     });
     const spawn = vi.spyOn(store.getState(), 'spawnAgent');
     const { result } = renderHook(
-      () => useSuggestionActions({ session, agents: [], onSelectQuestions: () => undefined }),
+      () => useSuggestionActions({ session, onSelectQuestions: () => undefined }),
       { wrapper: ToastProvider },
     );
     const actions = result.current({
@@ -544,7 +544,7 @@ describe('Analyze with the real store and SQLite', () => {
     }
     const spawn = vi.spyOn(store.getState(), 'spawnAgent');
     const { result } = renderHook(
-      () => useSuggestionActions({ session, agents: [], onSelectQuestions: () => undefined }),
+      () => useSuggestionActions({ session, onSelectQuestions: () => undefined }),
       { wrapper: ToastProvider },
     );
     const actions = result.current({

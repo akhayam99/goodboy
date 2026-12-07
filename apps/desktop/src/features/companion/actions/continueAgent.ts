@@ -17,9 +17,7 @@ export const continueAgent = async ({
     return refusedResult({ code: 'unknown-target', message: "This agent isn't on your Mac." });
   }
   const owner = (store.sessionPhaseRuns[sessionId] ?? []).find((agent) => agent.id === agentId);
-  if (
-    isRunReadOnlyIn({ sessions: store.sessions, sessionId, workflowRunId: owner?.workflowRunId })
-  ) {
+  if (isRunReadOnlyIn({ sessions: store.sessions, sessionId, agent: owner })) {
     return refusedResult({ code: 'invalid-request', message: READ_ONLY_RUN_MESSAGE });
   }
   const state = agentStateOf({ store, sessionId, agentId });

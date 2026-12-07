@@ -1,8 +1,7 @@
-import type { AgentId, ArtifactId, OpenQuestionId, WorkflowRunId } from '@goodboy/types';
+import type { AgentId, ArtifactId, OpenQuestionId } from '@goodboy/types';
 
 export type AskTarget =
   | { readonly kind: 'agent'; readonly agentId: AgentId }
-  | { readonly kind: 'run'; readonly runId: WorkflowRunId }
   | { readonly kind: 'question'; readonly questionId: OpenQuestionId }
   | { readonly kind: 'comment'; readonly threadId: string }
   | { readonly kind: 'pr'; readonly number: number }
@@ -22,7 +21,7 @@ export type AskDossierFile = {
 
 const FILE_REFERENCE = /^([A-Za-z0-9_.\-/]+\.[A-Za-z0-9]+)(?::(\d+))?$/;
 
-const STABLE_REFERENCE = /^(agent|run|question|comment|pr|plan|doc|file):([^|]+)\|(.+)$/;
+const STABLE_REFERENCE = /^(agent|question|comment|pr|plan|doc|file):([^|]+)\|(.+)$/;
 
 type TextParams = {
   readonly text: string;
@@ -47,8 +46,6 @@ const targetRef = (target: AskTarget): string => {
   switch (target.kind) {
     case 'agent':
       return `agent:${target.agentId}`;
-    case 'run':
-      return `run:${target.runId}`;
     case 'question':
       return `question:${target.questionId}`;
     case 'comment':
@@ -81,8 +78,6 @@ const targetOf = ({
   switch (kind) {
     case 'agent':
       return { kind: 'agent', agentId: id as AgentId };
-    case 'run':
-      return { kind: 'run', runId: id as WorkflowRunId };
     case 'question':
       return { kind: 'question', questionId: id as OpenQuestionId };
     case 'comment':

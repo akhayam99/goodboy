@@ -65,7 +65,7 @@ export const AllFilesRow = ({
           selected={false}
           onClick={onPick}
           tabIndex={-1}
-          className={cn(BUTTON, 'text-row', hasChanges && 'text-foreground')}
+          className={cn(BUTTON, 'text-ui', hasChanges && 'text-foreground')}
         >
           <span style={lane} className="flex min-w-0 flex-1 items-center gap-2">
             <ChevronRight

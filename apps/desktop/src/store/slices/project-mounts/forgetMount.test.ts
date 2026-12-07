@@ -184,13 +184,6 @@ describe('forgetMount', () => {
     expect(result.keptPath).toBe('/container/api');
   });
 
-  it('refuses a mount an unfinished run still has pinned and names the run', async () => {
-    const store = withPinnedRun({ store: makeStore(), run: { title: 'Payout export' } });
-
-    await expect(run(store)).rejects.toThrow('the run "Payout export" still uses this branch');
-    expect(deleteSessionMount).not.toHaveBeenCalled();
-  });
-
   it('lets a mount go once the run that pinned it is stopped, discarded or done', async () => {
     for (const settled of [
       { orchestrationStop: { kind: 'failure', message: 'x' } },

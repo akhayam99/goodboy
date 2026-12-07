@@ -747,7 +747,7 @@ describe('one agent per branch, whichever door starts it', () => {
       throw new Error('The session is missing');
     }
     const { result } = renderHook(
-      () => useSuggestionActions({ session, agents: [], onSelectQuestions: () => undefined }),
+      () => useSuggestionActions({ session, onSelectQuestions: () => undefined }),
       { wrapper: ToastProvider },
     );
 

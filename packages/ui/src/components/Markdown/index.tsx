@@ -143,9 +143,9 @@ const HEADING_CLASS: Record<1 | 2 | 3 | 4 | 5 | 6, string> = {
   1: 'text-heading text-foreground',
   2: 'text-heading text-foreground',
   3: 'text-heading text-foreground',
-  4: 'text-eyebrow text-muted-foreground',
-  5: 'text-eyebrow text-muted-foreground',
-  6: 'text-eyebrow text-muted-foreground',
+  4: 'text-meta text-muted-foreground',
+  5: 'text-meta text-muted-foreground',
+  6: 'text-meta text-muted-foreground',
 };
 
 const TASK_ICON: Record<TaskState, IconGlyph> = {
@@ -369,7 +369,7 @@ const renderBlock = ({ block, id, variant, depth }: RenderParams): ReactNode => 
           />
           <div
             data-block="callout-label"
-            className="inline-flex items-center gap-2 text-eyebrow text-muted-foreground"
+            className="inline-flex items-center gap-2 text-meta text-muted-foreground"
           >
             <Icon size={ICON_SIZE.mark} aria-hidden className={style.iconClass} />
             {label}
@@ -533,7 +533,7 @@ const renderBlock = ({ block, id, variant, depth }: RenderParams): ReactNode => 
             const width = Math.max(4, Math.round((barMagnitude(entry.value) / max) * 300));
             return (
               <div key={`${key}-ba${ei}`} data-block="bar" className="flex flex-col gap-1">
-                <span className="text-eyebrow text-muted-foreground">
+                <span className="text-meta text-muted-foreground">
                   {renderInline(entry.label, `${key}-ba${ei}-l`, variant)}
                 </span>
                 <svg

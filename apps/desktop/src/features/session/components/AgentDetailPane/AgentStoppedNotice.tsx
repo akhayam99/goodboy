@@ -13,22 +13,21 @@ type Props = {
   readonly agent: Agent;
   readonly isAutoChild: boolean;
   readonly isDocked: boolean;
-  readonly isRunStep: boolean;
 };
 
 const STOPPED_TONE = glanceOf({ state: 'stopped', sentence: '' }).tone;
 
-export const AgentStoppedNotice = ({ session, agent, isAutoChild, isDocked, isRunStep }: Props) => {
+export const AgentStoppedNotice = ({ session, agent, isAutoChild, isDocked }: Props) => {
   const continueStoppedAgent = useAppStore((state) => state.continueStoppedAgent);
   const pending = usePendingAction({ sessionId: session.id });
-  const { copy } = useAgentStoppedCopy({ session, agent, isAutoChild, isRunStep });
+  const { copy } = useAgentStoppedCopy({ session, agent, isAutoChild });
   if (agent.status !== 'stopped') {
     return null;
   }
   const isReadOnly = isRunReadOnlyIn({
     sessions: [session],
     sessionId: session.id,
-    workflowRunId: agent.workflowRunId,
+    agent,
   });
   const action =
     copy.canContinue && !isReadOnly ? (
