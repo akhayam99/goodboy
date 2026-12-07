@@ -192,6 +192,11 @@ jobs:
         working-directory: apps/desktop/src-tauri
         run: cargo test --locked --lib -- 'windows_shell::' 'secrets::' 'provider_commands::'
 
+      - name: windows launch smoke tests
+        if: steps.changes.outputs.rust == 'true'
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --locked --lib -- 'launch_smoke::'
+
   helper:
     name: speech helper fmt + clippy + test
     runs-on: ubuntu-latest
