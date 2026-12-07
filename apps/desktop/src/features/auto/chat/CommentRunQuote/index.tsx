@@ -20,7 +20,8 @@ const SINGLE_LINES = 3;
 const MANY_LINES = 2;
 
 export const CommentRunQuote = ({ agentId, items, hostLabel }: Props) => (
-  <section
+  <div
+    role="group"
     aria-label={COMMENT_RUN_COPY.fromComments({ count: items.length })}
     data-comment-run-quote={agentId}
     className="flex min-w-0 flex-col gap-3 rounded-lg bg-subtle p-3 ring-1 ring-border-soft"
@@ -54,5 +55,5 @@ export const CommentRunQuote = ({ agentId, items, hostLabel }: Props) => (
         </div>
       );
     })}
-  </section>
+  </div>
 );
