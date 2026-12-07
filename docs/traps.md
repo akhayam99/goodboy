@@ -92,6 +92,10 @@ Before you change something that looks wrong:
 - [Uncommitted work never moves with clean or stash](traps/git.md#uncommitted-work-never-moves-with-git-clean-or-git-stash)
 - [An install never goes through a link](traps/git.md#an-install-never-goes-through-a-link)
 - [A push fix outlives its card](traps/git.md#a-push-fix-outlives-its-card)
+- [Windows removes a worktree by renaming it first](traps/git.md#on-windows-a-worktree-is-removed-by-renaming-it-first)
+- [Windows git calls turn long paths on](traps/git.md#on-windows-every-git-call-turns-long-paths-on)
+- [Windows paths compare through native_path](traps/git.md#on-windows-compare-paths-with-native_path)
+- [Windows dependency links fall back to a junction](traps/git.md#on-windows-a-dependency-link-falls-back-to-a-junction)
 
 ### History stashes are shared across worktrees
 

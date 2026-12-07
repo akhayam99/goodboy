@@ -20,7 +20,7 @@ fn registered_worktrees_with(
 }
 
 pub(crate) fn canonical_path(path: &Path) -> Option<PathBuf> {
-    std::fs::canonicalize(path).ok()
+    crate::util::native_path::canonical(path)
 }
 
 pub(super) fn common_git_dir_with(path: &Path, run_git: RunGit<'_>) -> Option<PathBuf> {

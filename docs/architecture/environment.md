@@ -55,8 +55,15 @@ The login shell probe is skipped. The child `PATH` is the app's own `PATH`
 plus, when the folder exists: the npm global prefix (`npm config get prefix`,
 asked once), `%APPDATA%\npm`, `%USERPROFILE%\.local\bin`,
 `%LOCALAPPDATA%\Programs`, Git for Windows (`Git\cmd` and `Git\bin` under the
-Program Files folders and `%LOCALAPPDATA%\Programs`), Volta and Scoop shims.
+Program Files folders and `%LOCALAPPDATA%\Programs`), the GitHub CLI
+(`GitHub CLI` under the same folders), Volta and Scoop shims.
 Home is `%USERPROFILE%`, never `HOME` (`path_env::home_dir`).
+
+Every git call made through `command` starts with `-c core.longpaths=true`
+(`launch::git_call_args`), so a checkout deeper than 260 characters works. The
+user's git config is never written and `core.autocrlf` is left as the user set
+it. When git is missing, a git error reads "Git was not found. Install Git for
+Windows from git-scm.com, then restart Goodboy." (`proc::git`).
 
 `command(binary)` resolves the program before it builds the `Command`
 (`path_env/launch.rs`):

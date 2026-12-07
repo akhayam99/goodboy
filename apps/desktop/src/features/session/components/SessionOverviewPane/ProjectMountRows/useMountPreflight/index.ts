@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { formatError } from '@goodboy/ui';
 import type { MountId, Project, SessionId } from '@goodboy/types';
+import { worktreesParentOf } from '../../../../../worktree/worktreesParentOf';
 import { listBranchNames, worktreeBranchHolder } from '../../../../../worktree/worktree';
 import { useAppStore } from '../../../../../../store';
 import { allocateMountDirName } from '../../../../../../store/slices/project-mounts/allocateMountDirName';
@@ -70,7 +71,7 @@ export const useMountPreflight = ({
       allocateMountDirName({
         mountId: plan.mountId,
         repoPath: project.rootPath,
-        parentDir: `${project.rootPath}/.goodboy/worktrees`,
+        parentDir: worktreesParentOf({ rootPath: project.rootPath }),
       }),
     ])
       .then(([scan, dirName]) => {

@@ -33,6 +33,12 @@ and `apps/desktop/src/store/slices/mount-cleanup/`.
   `session_worktrees.worktree_path` and in the mount row, and nothing
   recomputes it. Re-attaching a removed mount reuses the folder name of its
   last stored path. The local branch outlives the worktree.
+- On Windows the worktree lives at `~\.goodboy\wt\<8 chars>\gb-<6 chars>`
+  instead, so a deep repository stays under the 260 character limit that
+  some tools still keep. The eight characters come from the repository's own
+  path. The app still asks for `<repo>/.goodboy/worktrees` and Rust moves that
+  request to the short folder (`worktree/root.rs`); the Path row in the mount
+  preview shows the in-repository path until the worktree exists.
 - Branch and directory names come from one slug rule: ASCII letters and digits,
   everything else becomes a dash, at most 48 characters, and a short hash when
   nothing is left. `slugify` in `@goodboy/core` and `slugify` in `worktree/slug.rs`
@@ -472,7 +478,8 @@ foreign key, so a root outlives its project and its workspace. An orphan row
 never blocks a mount or a retained transfer from taking its path: the owner
 replaces it.
 
-Removing an orphan only touches a direct child of `<repo>/.goodboy/worktrees/`.
+Removing an orphan only touches a direct child of `<repo>/.goodboy/worktrees/`
+(on Windows, of the repository's short folder).
 A symlink, a nested path, a folder in any other worktree root and a clone of
 another repository are refused. A folder git still registers goes through the
 same checked removal as an unmount, so uncommitted work keeps it. So do

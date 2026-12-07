@@ -59,6 +59,35 @@ fn add_worktree(root: &Path, name: &str) -> PathBuf {
     std::fs::canonicalize(target).unwrap()
 }
 
+#[test]
+fn removing_through_trash_unregisters_the_worktree_and_leaves_no_trash() {
+    let root = init_repo("trash-remove");
+    let target = add_worktree(&root, "trash");
+    std::fs::write(target.join("scratch.txt"), "x\n").unwrap();
+
+    let result =
+        super::remove_through_trash(&root, &target, &[], &mut |cwd, args| git(cwd, args)).unwrap();
+
+    assert!(matches!(result, WorktreeRemovalResult::Removed { .. }));
+    assert!(!target.exists());
+    let listing = git_ok(&root, &["worktree", "list", "--porcelain"]);
+    assert!(!listing.contains("test/trash"), "{listing}");
+    let leftovers = std::fs::read_dir(target.parent().unwrap())
+        .unwrap()
+        .flatten()
+        .count();
+    assert_eq!(leftovers, 0);
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
+fn a_missing_folder_is_an_error_when_no_retry_is_left() {
+    let root = temp_root("retry-missing");
+
+    assert!(super::remove_dir_all_with(&root.join("gone"), &[]).is_err());
+    let _ = std::fs::remove_dir_all(&root);
+}
+
 fn remove(root: &Path, target: &Path) -> WorktreeRemovalResult {
     remove_with_mode(root, target, WorktreeRemovalMode::Safe)
 }

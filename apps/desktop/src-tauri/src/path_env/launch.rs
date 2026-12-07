@@ -108,6 +108,19 @@ pub(crate) fn has_extension(path: &Path, wanted: &[&str]) -> bool {
         .is_some_and(|ext| wanted.iter().any(|want| ext.eq_ignore_ascii_case(want)))
 }
 
+pub(crate) const GIT_LONG_PATHS: [&str; 2] = ["-c", "core.longpaths=true"];
+
+pub(crate) fn git_call_args(program: &Path) -> &'static [&'static str] {
+    let is_git = program
+        .file_stem()
+        .and_then(|stem| stem.to_str())
+        .is_some_and(|stem| stem.eq_ignore_ascii_case("git"));
+    if !is_git {
+        return &[];
+    }
+    &GIT_LONG_PATHS
+}
+
 pub(crate) fn is_batch(path: &Path) -> bool {
     has_extension(path, &["cmd", "bat"])
 }

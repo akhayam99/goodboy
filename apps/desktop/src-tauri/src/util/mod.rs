@@ -70,10 +70,13 @@ impl From<&str> for MessageError {
 impl_error_serialize!(MessageError);
 
 mod atomic_write;
+#[cfg(windows)]
+pub(crate) mod dir_link;
 mod encoding;
 mod ids;
 pub(crate) mod limits;
 mod lock;
+pub(crate) mod native_path;
 pub(crate) mod open_guard;
 pub(crate) mod redact;
 pub(crate) mod scoped_path;

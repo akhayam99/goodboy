@@ -352,6 +352,7 @@ impl Git {
         crate::logging::timed(&slow_label, || {
             execute(command, self.input, timeout, self.cancel_id.as_deref())
                 .ok_or_timeout(label, timeout, class)
+                .map_err(explain_missing_git)
         })
     }
 
@@ -378,6 +379,21 @@ impl Git {
             .stdout(Stdio::piped())
             .stderr(Stdio::null());
         command.spawn()
+    }
+}
+
+pub(crate) const GIT_MISSING_ON_WINDOWS: &str =
+    "Git was not found. Install Git for Windows from git-scm.com, then restart Goodboy.";
+
+fn explain_missing_git(error: GitError) -> GitError {
+    if !cfg!(windows) {
+        return error;
+    }
+    match error {
+        GitError::Spawn(inner) if inner.kind() == std::io::ErrorKind::NotFound => GitError::Spawn(
+            std::io::Error::new(std::io::ErrorKind::NotFound, GIT_MISSING_ON_WINDOWS),
+        ),
+        other => other,
     }
 }
 

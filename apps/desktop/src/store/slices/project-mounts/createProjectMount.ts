@@ -10,6 +10,7 @@ import type { MountId, Project, Session, SessionId, SessionProjectMount } from '
 import { tauriDatabase } from '../../../shared/lib/db';
 import { tauriGhRunner } from '../../../features/integrations/github/github';
 import { createWorktree, listBranchNames } from '../../../features/worktree/worktree';
+import { worktreesParentOf } from '../../../features/worktree/worktreesParentOf';
 import { consumeAdoptionSeed, materializationSeedFor } from '../sessions/materializationSeeds';
 import { mountPlan } from '../sessions/mountPlan';
 import { branchInUseError } from './mountErrors';
@@ -142,7 +143,7 @@ export const createProjectMount = async ({
         adoptedBranch === undefined ? undefined : seed?.existingWorktreePath;
       const existingWorktreePath =
         restore === undefined ? seededWorktreePath : (restore.worktreePath ?? undefined);
-      const parentDir = `${project.rootPath}/.goodboy/worktrees`;
+      const parentDir = worktreesParentOf({ rootPath: project.rootPath });
       let created;
       await rememberWorktreeRoot({ repoRoot: project.rootPath, addedBy: 'mount' });
       try {

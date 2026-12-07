@@ -7,8 +7,27 @@ use super::types::{
     WorktreeRemovalResult,
 };
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 
-const REMOVE_RETRY_DELAY: std::time::Duration = std::time::Duration::from_millis(300);
+const REMOVE_RETRY_DELAY: Duration = Duration::from_millis(300);
+const TRASH_PREFIX: &str = ".trash-";
+
+pub(super) const LOCKED_RETRY_DELAYS: &[Duration] = &[
+    Duration::from_millis(250),
+    Duration::from_millis(500),
+    Duration::from_millis(1000),
+    Duration::from_millis(2000),
+];
+
+#[cfg(not(windows))]
+const LOCKED_DELETE_DELAYS: &[Duration] = &[];
+
+#[cfg(windows)]
+const LOCKED_DELETE_DELAYS: &[Duration] = LOCKED_RETRY_DELAYS;
+
+const ERROR_ACCESS_DENIED: i32 = 5;
+const ERROR_SHARING_VIOLATION: i32 = 32;
+const ERROR_DIR_NOT_EMPTY: i32 = 145;
 
 fn is_directory_not_empty(error: &WorktreeError) -> bool {
     let WorktreeError::Git { message } = error else {
@@ -16,6 +35,81 @@ fn is_directory_not_empty(error: &WorktreeError) -> bool {
     };
     let lowered = message.to_ascii_lowercase();
     lowered.contains("directory not empty") || lowered.contains("failed to delete")
+}
+
+fn is_locked(error: &std::io::Error) -> bool {
+    matches!(
+        error.raw_os_error(),
+        Some(ERROR_ACCESS_DENIED | ERROR_SHARING_VIOLATION | ERROR_DIR_NOT_EMPTY)
+    )
+}
+
+fn remove_dir_all_with(path: &Path, delays: &[Duration]) -> std::io::Result<()> {
+    let mut waits = delays.iter();
+    loop {
+        let error = match std::fs::remove_dir_all(path) {
+            Ok(()) => return Ok(()),
+            Err(error) => error,
+        };
+        let Some(delay) = waits.next().filter(|_| is_locked(&error)) else {
+            return Err(error);
+        };
+        std::thread::sleep(*delay);
+    }
+}
+
+pub(super) fn remove_dir_all_retrying(path: &Path) -> std::io::Result<()> {
+    remove_dir_all_with(path, LOCKED_DELETE_DELAYS)
+}
+
+fn rename_with(from: &Path, to: &Path, delays: &[Duration]) -> std::io::Result<()> {
+    let mut waits = delays.iter();
+    loop {
+        let error = match std::fs::rename(from, to) {
+            Ok(()) => return Ok(()),
+            Err(error) => error,
+        };
+        let Some(delay) = waits.next().filter(|_| is_locked(&error)) else {
+            return Err(error);
+        };
+        std::thread::sleep(*delay);
+    }
+}
+
+fn trash_name_for(target: &Path) -> Option<PathBuf> {
+    let parent = target.parent()?;
+    let name = target.file_name()?.to_string_lossy().into_owned();
+    Some(parent.join(format!(
+        "{TRASH_PREFIX}{name}-{:08x}",
+        rand::random::<u32>()
+    )))
+}
+
+pub(super) fn remove_through_trash(
+    repo_path: &Path,
+    target: &Path,
+    delays: &[Duration],
+    run_git: RunGit<'_>,
+) -> Result<WorktreeRemovalResult, WorktreeError> {
+    let target_string = target.to_string_lossy().into_owned();
+    let Some(trash) = trash_name_for(target) else {
+        return Ok(WorktreeRemovalResult::Kept {
+            path: target_string,
+            reasons: vec![WorktreeRemovalReason::UnexpectedDirectory],
+        });
+    };
+    if let Err(error) = rename_with(target, &trash, delays) {
+        return Err(WorktreeError::Git {
+            message: format!(
+                "worktree folder is in use: {target_string}. close the programs using files inside it and try again ({error})"
+            ),
+        });
+    }
+    crate::logging::note_failure("worktree prune", run_git(repo_path, &["worktree", "prune"]));
+    crate::logging::note_failure("worktree trash delete", remove_dir_all_with(&trash, delays));
+    Ok(WorktreeRemovalResult::Removed {
+        path: target_string,
+    })
 }
 
 pub(super) fn foreign_directory_reason_with(
@@ -168,6 +262,9 @@ pub(crate) fn remove_worktree_checked_with(
     if is_lease_live(&target) {
         return Ok(leased);
     }
+    if cfg!(windows) {
+        return remove_through_trash(repo_path, &target, LOCKED_RETRY_DELAYS, run_git);
+    }
     let remove_args: Vec<&str> = match mode {
         WorktreeRemovalMode::Safe => vec!["worktree", "remove", target_string.as_str()],
         WorktreeRemovalMode::Confirmed => {
@@ -218,7 +315,7 @@ pub(crate) fn remove_worktree_checked_with(
         Err(result) => return Ok(result),
     }
     if target.exists() {
-        std::fs::remove_dir_all(&target)?;
+        remove_dir_all_retrying(&target)?;
     }
     crate::logging::note_failure("worktree prune", run_git(repo_path, &["worktree", "prune"]));
     if target.exists() {

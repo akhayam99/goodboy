@@ -1,11 +1,10 @@
 use super::error::WorktreeError;
 use super::git::git;
 use super::inspect::parse_porcelain;
+use super::root::worktrees_parent;
 use super::types::WorktreeDirectorySize;
 use serde::Serialize;
 use std::path::{Path, PathBuf};
-
-pub(super) const WORKTREE_PARENT: [&str; 2] = [".goodboy", "worktrees"];
 
 #[derive(Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -13,10 +12,6 @@ pub struct OrphanWorktree {
     pub path: String,
     pub name: String,
     pub is_registered: bool,
-}
-
-pub(super) fn worktrees_parent(repo_path: &Path) -> PathBuf {
-    repo_path.join(WORKTREE_PARENT[0]).join(WORKTREE_PARENT[1])
 }
 
 fn canonical_key(path: &Path) -> String {
