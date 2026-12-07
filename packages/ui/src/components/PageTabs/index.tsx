@@ -94,7 +94,7 @@ export const PageTabs = <T extends string>({ options, value, onChange, ariaLabel
                 onClick={() => onChange(option.value)}
                 onKeyDown={(event) => moveTabFocus({ event, index, options, tablistRef, onChange })}
                 className={cn(
-                  'relative flex h-7 max-w-[200px] shrink-0 items-center gap-2 rounded-sm px-3 text-ui motion-safe:transition-colors',
+                  'relative flex max-w-[200px] shrink-0 items-center gap-2 rounded-sm px-3 text-ui motion-safe:transition-colors',
                   isActive
                     ? 'text-foreground [&_[data-muted-count]]:text-muted-foreground'
                     : 'text-muted-foreground hover:bg-hover hover:text-foreground',
