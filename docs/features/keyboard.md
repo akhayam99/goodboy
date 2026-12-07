@@ -8,7 +8,7 @@ Open a real login shell in the workspace folder or any linked worktree.
 
 #### Open a terminal
 
-- **Terminal** at the foot of the right rail, **⌃** with the backtick key, or **⌘⌥T** shows or hides the Terminal dock, on any page. In a session it opens on the session's worktree. Anywhere else it opens in the workspace folder.
+- On any page, **Terminal** at the foot of the right rail, **⌃** with the backtick key, or **⌘⌥T** shows or hides the Terminal dock. In a session it opens on the session's worktree. Anywhere else it opens in the workspace folder.
 - The dock stays open as you move between pages. Each session keeps its own terminals running while you are away. The rail button shows how many run.
 - The worktree menu and ⌘K **Open <repo · branch> in terminal** open that worktree in the dock.
 - **File › New Terminal** and ⌘K **New terminal** add a fresh tab in the dock, on the active worktree or on the workspace folder when the session has no branch.
@@ -34,16 +34,16 @@ The exit status comes from a small hook a zsh terminal adds when it starts. Your
 #### The tab strip
 
 - **Change folder** is disabled while a command runs. It clears what is typed on the prompt, then types `cd`.
-- **⋯** holds **Send last output**, **Copy worktree path** and **Open session**. In the dock it also holds **Open full page**. A folder with no session has a quiet **Copy folder path** instead.
+- The **⋯** menu holds **Send last output**, **Copy worktree path** and **Open session**. In the dock it also holds **Open full page**. A folder with no session has a quiet **Copy folder path** instead.
 - **Send last output** attaches the end of the tab's scrollback to the session's composer. It is sent only when you send.
 - Selecting text in a terminal shows **Add to message**, which attaches just the selection the same way.
 - Each terminal tab starts with a status dot. Hover a tab to see what runs, the folder, the branch and its ports. A click on a port opens localhost in the session's browser, **⌘-click** in your own. Only TCP ports are detected.
 
 #### Run a script
 
-- **Run** at the end of the dock head lists the scripts of the folder, one **Run** each. A pick opens a new tab and starts the script.
+- **Run** at the end of the dock head lists the scripts of the folder, one **Run** each. Picking one opens a new tab and starts the script.
 - The first port the script opens shows in the browser beside the session, once per run. The browser names where it came from, for example **from dev in payments-api**. If a browser tab is already on that port, nothing opens.
-- With no port after 30 seconds, the tab's dot asks for you and its hover says so. A script that exits with an error shows its exit code and the last lines of output.
+- If the script opens no port within 30 seconds, the tab's dot asks for you and its hover says so. A script that exits with an error shows its exit code and the last lines of output.
 
 #### Close a tab
 
@@ -63,8 +63,8 @@ The exit status comes from a small hook a zsh terminal adds when it starts. Your
 #### Reload and restart
 
 - Shells survive a reload. The tabs come back in the same order with the same active tab.
-- A restart reopens each tab on its folder with the saved scrollback, up to 256 KiB per tab. It is kept in the app data in files only you can read, with keys and tokens masked, and goes after a week if the tab never comes back.
-- The tab shows the line "Session restored. The previous process ended." It says so when the folder is gone.
+- A restart reopens each tab on its folder with the saved scrollback, up to 256 KiB per tab. Goodboy keeps it in the app data in files only you can read, with keys and tokens masked, and deletes it after a week if the tab never comes back.
+- The tab shows the line "Session restored. The previous process ended." It also says so when the folder is gone.
 
 #### What a tab runs
 
@@ -221,7 +221,7 @@ Pin the scripts you use and run them from the session.
 
 Jump into VS Code, Cursor, Zed, the JetBrains IDEs, Sublime Text, Vim or Neovim, at the worktree or the file.
 
-- **Open with**, in **Settings › This Mac › Editor, terminal, git**, picks the editor, the terminal app and the browser that links and artifacts open in.
+- In **Settings › This Mac › Editor, terminal, git**, **Open with** picks the editor, the terminal app and the browser that links and artifacts open in.
 - **Open in external terminal** sits in the menus of a session, a branch folder, a worktree and a folder in Files. It opens the folder in Terminal.app, iTerm, Warp or Ghostty, whichever are installed. Linux uses the system terminal.
 - A file path with a line number in a terminal opens at that line in your editor. `code -g`, `zed` and `subl` take `file:line:col`. The JetBrains IDEs take `--line` and `--column`.
 
@@ -241,8 +241,8 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 #### Open the browser
 
 - **Browser** at the foot of the right rail, or Go › **Show or Hide Browser**, shows or hides the browser beside the work, on any page. Its tooltip counts the open tabs.
-- In a narrow window the right rail keeps its icons only, with the names in the tooltips. The Browser then lies over the page, behind a veil. A click on the veil or **⌘⇧W** closes it.
-- **Open full page** makes it full size on the Browser page. Its row holds the pins of each project, then every session's tabs behind the session's name. Click a name to fold its tabs; the name keeps their count. **Show beside**, last in the row, puts it back. The page never reloads, so a half-typed form stays.
+- In a narrow window the right rail keeps its icons only, with the names in the tooltips. The Browser then opens over the page, behind a veil. A click on the veil or **⌘⇧W** closes it.
+- **Open full page** makes it full size on the Browser page. Its row holds the pins of each project, then every session's tabs behind the session's name. Click a name to fold its tabs, and the name keeps their count. **Show beside**, last in the row, puts it back. The page never reloads, so a half-typed form stays.
 - Pick a tab on the Browser page to show it there. The trail at the top goes back to its session.
 
 #### The address bar
@@ -270,7 +270,7 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 
 #### Links
 
-- A terminal's port, a running Service's port, a link in a conversation, a decision or an artifact and a web address in a terminal open beside the session. The tab already on that page is shown when there is one. Sign-in and connect links keep opening your own browser.
+- Goodboy opens these beside the session: a terminal's port, a running Service's port, a link in a conversation, a decision or an artifact, and a web address in a terminal. The tab already on that page is shown when there is one. Sign-in and connect links keep opening your own browser.
 - **⌘-click** opens your own browser instead.
 - **Settings › This Mac › Editor, terminal, git › Open with › Links in a session** picks where a plain click goes: **In Goodboy** or **In your browser**.
 - A terminal with no session sends its links to your own browser.

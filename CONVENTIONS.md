@@ -24,7 +24,8 @@ These are the base rules for the Goodboy monorepo. Each workspace has its own `C
 ## Git workflow
 
 The repository language is English for identifiers, commits, issues, and
-documentation. Product copy follows its own rule in
+documentation. How docs, commits and PR bodies read is in
+[docs/writing.md](./docs/writing.md). Product copy follows its own rule in
 [docs/tone-of-voice.md](./docs/tone-of-voice.md).
 
 ### Branches
@@ -41,8 +42,8 @@ Format: `type(scope): subject`
 
 - **types**: `feat`, `fix`, `refactor`, `docs`, `chore`, `test`, `ci`, `style`, `perf`.
 - **scopes**: `desktop`, `ui`, `core`, `db`, `types`, `repo` (for root config and website), `ci`.
-- Subject: imperative, lowercase, no period. Max 72 chars.
-- Body: optional, explains WHY. Wrap at 80 chars max.
+- Subject: lowercase, no period, max 72 chars. It says what changes in plain words ([docs/writing.md](./docs/writing.md) → Commits and pull requests).
+- Body: optional, explains WHY in full sentences. Wrap at 80 chars max.
 - Footer: reference issues, `Closes #12`, `Refs #34`.
 
 Example: `feat(core): add the moonshot model catalog`

@@ -24,13 +24,13 @@ The call is never sent anywhere to be turned into text. The only network calls a
 
 ### What it writes
 
-Your microphone and the call are decoded apart, in windows of 30 seconds. Inside a window the speech is cut at the pauses, with a little overlap. A channel with no voice makes no lines, even after ten silent minutes. A line the model repeats is dropped.
+Your microphone and the call are decoded apart, in windows of 30 seconds. Inside a window the speech is cut at the pauses, with a little overlap. A channel with no voice makes no lines, even after ten silent minutes. Goodboy drops a line the model repeats.
 
-The transcript reads in the order the lines were said, even though each channel is written as it finishes. A tie goes to **You** before **Call**. A call you paused and resumed keeps its parts in the order they were recorded.
+The transcript reads in the order the lines were said, even though each channel is written as it finishes. On a tie, **You** comes before **Call**. A call you paused and resumed keeps its parts in the order they were recorded.
 
 When the call comes out of your speakers and your microphone hears it, the echo isn't written a second time. A line of yours that repeats the call at the same moment isn't written twice. Your own words stay, and a short reply such as "okay" or "sounds good" is never dropped.
 
-The language is found from the first words of the meeting and kept until the next one.
+Goodboy finds the language from the first words of the meeting and keeps it until the next meeting.
 
 ### Who said what
 
@@ -40,19 +40,19 @@ A voice on your microphone that is clearly not yours, such as a colleague next t
 
 When it is on, Goodboy needs about 20 seconds of your voice. Your voice must also run at least one and a half times as long as the next voice on the microphone. Otherwise every microphone line stays **You**. A colleague who talks far more than you can be taken for you.
 
-A line under 2 seconds is never **Room**. A voice that speaks for under 6 seconds in all stays **You**. **Room** has no name to pick. Time you paused with **Pause me** is never **Room**.
+A line under 2 seconds is never **Room**, and a voice that speaks for under 6 seconds in all stays **You**. You can't pick a name for **Room**, and time you paused with **Pause me** is never **Room**.
 
-Every Speaker label is marked automatic on the meeting page. A note above the transcript says the match can be wrong, and the copied Markdown carries it too. The note shows when a call line was labelled. Voices are compared in memory during one run and thrown away. Nothing about a voice is stored.
+Every Speaker label is marked automatic on the meeting page. A note above the transcript says the match can be wrong, and the copied Markdown carries it too. The note shows when a call line was labelled. Goodboy compares voices in memory during one run and throws them away, so nothing about a voice is stored.
 
-A line that holds two voices is split where the speaker changes. Each part takes its words in proportion to its time.
+Goodboy splits a line that holds two voices where the speaker changes. Each part takes its words in proportion to its time.
 
 Click a label and choose **Name this speaker**. The picker lists the people invited to the event, with **Someone else** to type a name. **Undo** puts the earlier label back. A name belongs to one meeting only.
 
 ### When it ends
 
-A transcript ends by itself, so a call that ran late doesn't keep writing. **Stop transcript** on the chip stays and works at any time. The text is kept.
+A transcript ends by itself, so a call that ran late doesn't keep writing. **Stop transcript** on the chip stays and works at any time, and Goodboy keeps the text.
 
-Four clocks run, and the first to run out wins. Each shows a line on the chip with the time left, and **Keep going** beside **Stop transcript**. Paused by you, the chip shows **Resume transcript** instead of **Keep going**.
+Four clocks run, and the first to run out wins. Each shows a line on the chip with the time left, and **Keep going** beside **Stop transcript**. When you paused it yourself, the chip shows **Resume transcript** instead of **Keep going**.
 
 - **The event ends.** When the meeting's end time passes, the chip asks quietly: **The meeting ended. Stop transcript?** with **Stop transcript** and **Keep going**. Ten minutes after the end the transcript stops, and the last minute is shown. While people still talk, or a call app known to Goodboy still holds the call, it doesn't ask and doesn't stop there. A transcript you start after that point stops after 20 minutes with nothing written.
 - **The next call starts.** The line says the next call started and the transcript stops 30 seconds later, so the next call gets its own notice. A call with no event watches for the next calendar call from the moment it started. A call you declined is never the next call.
@@ -77,7 +77,7 @@ A transcript you paused yourself is never resumed by a rejoin. If another call a
 
 After your Mac wakes from sleep with the app gone, a live transcript is paused first and gets the two minutes, with **Keep going** on screen. Goodboy ends a paused one at once only when two reads five seconds apart both say you are gone. A transcript you paused yourself, and an app that only pauses, are never ended this way.
 
-Turning the call detection off, or a model state that flickers, never reads as leaving the call.
+Turning call detection off, or a model state that flickers, never counts as leaving the call.
 
 A second part of the same meeting, started after a stop, continues the times of the first part, so the lines never overlap. Time spent paused counts too: after a rejoin, the lines carry the minutes you were away.
 

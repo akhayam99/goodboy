@@ -7,7 +7,7 @@
 > or how a screen should look (`DESIGN.md`).
 
 Goodboy is built from a handful of objects. This page gives each one a few
-lines and links to the page in [concepts/](concepts/) that holds the detail. The other docs link here instead of explaining them again.
+lines and links to the page in [concepts/](concepts/) that holds the detail. The other docs link here, so they don't explain them again.
 
 ## At a glance
 
@@ -140,8 +140,7 @@ triggers, mounts and Storage.
 
 ## Next steps
 
-One engine, `deriveNextSteps`, decides everything the app suggests next, and a
-suggestion is a move with a reason. [concepts/next-steps.md](concepts/next-steps.md)
+The app suggests what to do next, and each suggestion comes with its reason. One engine, `deriveNextSteps`, decides all of them. [concepts/next-steps.md](concepts/next-steps.md)
 has the kinds, per-branch gating and dismissal.
 
 ## Agents
@@ -153,8 +152,8 @@ queue, the Lead, the kinds and open questions.
 
 ## Workflows
 
-A **workflow** is a list of steps you can reuse, and each attach starts a
-separate run. [workflows.md](workflows.md) explains how a run starts and moves
+A **workflow** is a list of steps you can reuse, and each time you attach one it
+starts a separate run. [workflows.md](workflows.md) explains how a run starts and moves
 from step to step.
 
 ## Vocabulary rules

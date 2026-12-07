@@ -4,18 +4,18 @@ A workflow runs several agents in one session, each step with its own role, mode
 
 ### Run a preset
 
-To run a preset, pick it in the **Workflow** pill of **Start a run**, or type `~` and its name. The run gets a Lead with the preset as its plan, and its row reads "Lead · plan Fix a layout". A preset's steps, roles and models are edited in the Workflows studio.
+To run a preset, pick it in the **Workflow** pill of **Start a run**, or type `~` and its name. The run gets a Lead with the preset as its plan, and its row reads "Lead · plan Fix a layout". You edit a preset's steps, roles and models in the Workflows studio.
 
 ### Older runs
 
 A run started before every run had a Lead is kept as a note.
 
 - The first launch of 0.51.0 saves each older run as a read only note in the Artifacts of its session. The note is a report titled "Older run" and the run's goal. It holds the goal, the summary, why the run stopped and every step with its status and what it wrote.
-- The run reads Done with the line "Saved as a note", and its page has an **Open the note** button. The steps that had not started are skipped. A step that failed, stopped or waited for you keeps that status. It offers no way to restart. There is no **Continue**, **Start**, **Retry**, **Skip and go on**, answer field or hint box, on the run or on a step. To go on, start a new run and let the Lead read the note.
-- A session is saved all at once. If the save fails, the session keeps its runs as they were and the next launch tries again. The other sessions are not held back.
+- The run reads Done with the line "Saved as a note", and its page has an **Open the note** button. The steps that had not started are skipped. A step that failed, stopped or waited for you keeps that status. You can't restart it: neither the run nor a step has **Continue**, **Start**, **Retry**, **Skip and go on**, an answer field or a hint box. To go on, start a new run and let the Lead read the note.
+- Goodboy saves each session all at once. If the save fails, the session keeps its runs as they were and the next launch tries again. The other sessions aren't held back.
 - A session whose step is still working at that launch waits for a later launch. A run you start after the first launch of 0.51.0 is never touched.
 - New runs never start the orchestrator. A draft left on **Orchestrated** opens on **Lead**.
-- The orchestrator engine goes in a later release, and the rows stay readable after that.
+- A later release removes the orchestrator engine, and the rows stay readable after that.
 
 ### A preset as the plan a run starts from
 
@@ -36,7 +36,7 @@ When the check fails, the run stops and the Lead page shows one card:
 - **Continue with Fix a bug** keeps this workflow. Any message to the Lead does the same.
 - **Stop the run** ends it.
 
-On the Board the stopped run is one card, and its click lands on this choice. **Usual steps**, under the Lead page header, marks each step done, running, skipped, added or moved.
+On the Board the stopped run is one card, and clicking it opens this choice. Under the Lead page header, **Usual steps** marks each step done, running, skipped, added or moved.
 
 ### Preset and Custom
 
@@ -48,7 +48,7 @@ Start from **Refactor**, **Plan and ship** or **Fix a bug**. A built-in you dele
 
 ### Runs of a workflow
 
-The Workflows list is one grid. Each row shows:
+The Workflows list is one grid, and each row shows:
 
 - the name, with its **Use it when** line, and **Built in** or **Edited** in gray;
 - the roles of its steps in gray ("Scout, Implementer +1");
@@ -61,7 +61,7 @@ The run count link opens the runs of that workflow beside the list, newest first
 
 **Import workflows…** and **Restore built-in workflows…** sit in the page menu.
 
-A run puts its session at the top of **Running** on the board, and under **Needs you** in Sessions, when it stopped on a failure or paused at its limit. It does the same when it finished a step and waits to continue. It uses the same words as the run's row.
+A run moves its session to the top of **Running** on the board and under **Needs you** in Sessions. It does that when the run stops on a failure, pauses at its limit, or finishes a step and waits to continue. Both places use the same words as the run's row.
 
 ### Create and edit a workflow
 
@@ -107,7 +107,7 @@ Choose how much a run does on its own, from 1 to 5:
 
 That limit is on the run, the session, or a monthly limit on every provider the run can use.
 
-With no limit, an agent that ran 4 times in an hour without you reads **Needs you**. A notice says "Ran 4 times in an hour with no limit set." Its page says the same. Anything you write to it resets the count.
+With no limit, an agent that ran 4 times in an hour without you shows **Needs you**. A notice says "Ran 4 times in an hour with no limit set.", and so does its page. Anything you write to it resets the count.
 
 ### Pause, resume and skip
 
@@ -132,7 +132,7 @@ With no limit, an agent that ran 4 times in an hour without you reads **Needs yo
 
 A step that can't finish ends as **Not finished**, and the level you picked decides if the run goes on.
 
-An agent that can't finish a step says so. Goodboy also decides it for an agent that forgot to: a step that stops twice without saying it is done isn't finished.
+An agent that can't finish a step says so. Goodboy also decides it for an agent that forgets to say so, because a step that stops twice without saying it is done isn't finished.
 
 #### With level 2 to 5
 
@@ -151,7 +151,7 @@ Two steps in a row that don't finish stop the run at any level, and it asks. The
 
 ### Every run
 
-Set what every new run starts with on the **Every run** tab of Workflows, between **Workflows** and **Saved steps**. It is the one home of these rows: Settings has no Runs page, and its last row, **Run defaults are in Workflows**, opens this tab.
+Set what every new run starts with on the **Every run** tab of Workflows, between **Workflows** and **Saved steps**. These rows live only here. Settings has no Runs page, and its last row, **Run defaults are in Workflows**, opens this tab.
 
 - **Agents** holds the models, **Reply length** and **Preferred language**. **Runs** holds the Lead, and **Roles** holds each role.
 - **Older plan runs** holds the Orchestrator and **Models in older plan runs**, while the workspace has a plan run that isn't discarded.
@@ -176,7 +176,7 @@ Follow a run step by step, with its sub-agents under their agent and one button 
 
 #### The run page
 
-A preset run and an orchestrated run draw one page: the goal, one status line, the steps top down, and on a preset run **Add step** under them.
+A preset run and an orchestrated run share one page. It shows the goal, one status line and the steps top down, and on a preset run **Add step** under them.
 
 - **Agents** beside the page holds the same steps with their sub-agents.
 - Pick a step and it opens as its page, with **Back** to the run.
@@ -217,7 +217,7 @@ The checklist sits under a **Steps** label and reads top down. Each step is one 
 
 - The step that works now says **Running**, and a queued step says **Queued**.
 - Only a step that needs you or failed takes a colored node and a thin bar at its edge.
-- Rest on the role icon to see the role card.
+- Hover the role icon to see the role card.
 - A set of finished sub-agents folds to one line, such as **3 scouts**, with a check. A step opens beside it.
 - The time on a step row and on the line at the end counts only the time the agents worked, never the time a step waited for you.
 
@@ -230,7 +230,7 @@ The checklist sits under a **Steps** label and reads top down. Each step is one 
 
 #### Runs
 
-Runs opens your newest Lead. The other runs are the switcher after the run title, newest first. Each shows its state dot and word, and a run from an older release carries an **older run** tag.
+Runs opens your newest Lead. The other runs sit in the switcher after the run title, newest first. Each shows its state dot and word, and a run from an older release carries an **older run** tag.
 
 **New** in the head starts the next run. **Start a run** from ⌘K opens the field, where **Esc** closes it. With no run yet the field is the page. Back and **Esc** from a run return to the Overview.
 
@@ -291,13 +291,13 @@ Questions from agents arrive as cards. An open one waits under **Needs you** on 
 
 #### The question card
 
-- Each question arrives as one card with whether it is **Blocking**, and numbered answers with the recommended one tagged and already picked.
+- Each question arrives as one card. It says whether the question is **Blocking** and lists numbered answers, with the recommended one tagged and already picked.
 - Press **Enter** to send it, pick another with a number key, or write your own.
-- **Let an agent decide**, **Send as message** and **Dismiss question** sit in the **More** menu of the card, so **Answer** is the one filled button.
+- The **More** menu of the card holds **Let an agent decide**, **Send as message** and **Dismiss question**, so **Answer** is the one filled button.
 - A blocking question holds its step until you answer or choose **Send as message**.
 - When an agent asks again in a later turn, only its newest blocking question stays open.
 - A run page shows the same card.
-- Several questions from one agent page as "1 of 3" with the number left, and the last **Answer** sends them together.
+- When one agent asks several questions, they page as "1 of 3" with the number left, and the last **Answer** sends them together.
 
 #### Questions in the Activity
 
@@ -314,7 +314,7 @@ The **Questions** section at the top of the Activity page lists them under **Nee
 
 Hand a question to another agent with a hint and a model from **Let an agent decide**, then press **Send to agent**. Its answer counts as yours, and **Answer it yourself** takes it back.
 
-From initiative level 3 a new question goes to that agent on its own. The step by hand stays for levels 1 and 2, and for an agent that could not answer. Under its answer, **Answer differently** sends yours as the next turn.
+From initiative level 3 a new question goes to that agent on its own. At levels 1 and 2 you hand it over yourself, and when that agent can't answer you can hand it over again. Under its answer, **Answer differently** sends yours as the next turn.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-question-agent-dark.webp">
@@ -325,7 +325,7 @@ From initiative level 3 a new question goes to that agent on its own. The step b
 
 ### Import workflows
 
-Bring custom workflows over from your other workspaces with **Import** in the Workflows studio. Edits are reversible with the **Undo** toast or **⌘Z** outside text fields.
+Bring custom workflows over from your other workspaces with **Import** in the Workflows studio. You can undo edits with the **Undo** toast or **⌘Z** outside text fields.
 
 ## Under the hood
 

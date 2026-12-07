@@ -27,7 +27,7 @@ export const MULTI_AGENT_WORKFLOW_GUIDE = {
       heading: 'Why one agent per step',
       paragraphs: [
         'A single long session carries every dead end it explored. By the time it reviews its own code, it has seen the reasoning behind each line and tends to agree with it.',
-        'The Claude Code documentation makes the same point: a fresh reviewer helps because it has not seen your reasoning, and a second session is the easiest independent reviewer you can get. Subagents also work in their own context window, and the main conversation gets a summary back.',
+        "The Claude Code documentation makes the same point: a fresh reviewer helps because it hasn't seen your reasoning, and a second session is the easiest independent reviewer you can get. Subagents also work in their own context window, and the main conversation gets a summary back.",
         'Separate agents also let you match the model to the step. A light model can read the code as a scout while a stronger one plans.',
       ],
     },
@@ -35,8 +35,8 @@ export const MULTI_AGENT_WORKFLOW_GUIDE = {
       id: 'spec-first',
       heading: 'Spec first',
       paragraphs: [
-        'Write down what done means before anyone writes code. A spec is one short file: the goal, what is out of scope, the checks that must pass and the decisions already made.',
-        'The Claude Code documentation suggests the same order: have the agent interview you until it can write the spec to a file, then start a fresh session to build from it, so the build begins with a clean context and a written definition of done. The same file is what you point the reviewer at.',
+        "Write down what done means before anyone writes code. A spec is one short file. It holds the goal, what's out of scope, the checks that must pass and the decisions already made.",
+        'The Claude Code documentation suggests the same order. Have the agent interview you until it can write the spec to a file. Then start a fresh session to build from it, so the build begins with a clean context and a written definition of done. You point the reviewer at the same file.',
         'Keep the spec short. A page the reviewer can check line by line is worth more than ten pages nobody reads.',
       ],
     },
@@ -44,7 +44,7 @@ export const MULTI_AGENT_WORKFLOW_GUIDE = {
       id: 'pass-between-steps',
       heading: 'What to pass between steps',
       paragraphs: [
-        'Pass a brief, not the chat. The brief has the goal, the decisions, and what the last step found. The scout hands the planner the files and facts. The planner hands the implementer the steps and the checks. The implementer hands the reviewer the diff and the spec.',
+        'Pass a brief, not the chat. The brief has the goal, the decisions and what the last step found. The scout hands the planner the files and facts. The planner hands the implementer the steps and the checks. The implementer hands the reviewer the diff and the spec.',
         'Each agent should be able to start from the brief alone. If it needs the earlier chat to make sense, the brief is missing something.',
       ],
       links: [{ label: 'Context handoff between coding agents', href: SITE.guides.handoff }],
@@ -53,7 +53,7 @@ export const MULTI_AGENT_WORKFLOW_GUIDE = {
       id: 'by-hand',
       heading: 'How to wire it by hand',
       paragraphs: [
-        'You need nothing but a repository and the agents you already use. The cost is that you carry the messages.',
+        'You need nothing but a repository and the agents you already use. The cost is that you carry the messages yourself.',
       ],
       steps: [
         {
@@ -79,8 +79,8 @@ export const MULTI_AGENT_WORKFLOW_GUIDE = {
       id: 'stop-rules',
       heading: 'Stop rules',
       paragraphs: [
-        'A plan and review loop can go on without end, because a reviewer asked to find problems will always find something. Set a cap on the rounds and a cap on the spend before the first step starts.',
-        'Tell the reviewer what to skip, such as style a linter already checks, or you end up with extra layers for cases that cannot happen.',
+        'A plan and review loop can go on forever, because a reviewer asked to find problems will always find something. Set a cap on the rounds and a cap on the spend before the first step starts.',
+        "Tell the reviewer what to skip, such as style a linter already checks. Otherwise you end up with extra layers for cases that can't happen.",
       ],
       links: [{ label: 'Control coding agent costs', href: SITE.guides.costs }],
     },
@@ -88,9 +88,9 @@ export const MULTI_AGENT_WORKFLOW_GUIDE = {
       id: 'in-goodboy',
       heading: 'How Goodboy runs it',
       paragraphs: [
-        'A Goodboy workflow puts several agents in one session, each step with its own role, model and effort. Nine roles come with the app: Scout, Debug, Plan, Implement, Review, Test, Resolve, Docs and Generalist. The built-in steps are Scout, Investigate, Plan, Implement, Test, Review and Update docs, and the built-in workflows are Refactor, Plan and ship, and Fix a bug.',
-        'Each step starts from a short brief and not from the whole previous chat. The goal, the decisions and the running summary travel with the session, and a plan goes straight to the implementer.',
-        'One Initiative level from 1 to 5 sets how far a run goes on its own, from Asks often to Free to act. A limit on the run, the session or the month caps what it can spend, and Pin a model gives one step its own provider, model and effort. The board shows the session in its lane while it runs.',
+        'A Goodboy workflow puts several agents in one session, each step with its own role, model and effort. Nine roles come with the app: Scout, Debug, Plan, Implement, Review, Test, Resolve, Docs and Generalist. It also ships built-in steps (Scout, Investigate, Plan, Implement, Test, Review and Update docs) and built-in workflows (Refactor, Plan and ship, and Fix a bug).',
+        'Each step starts from a short brief, not from the whole previous chat. The goal, the decisions and the running summary travel with the session, and a plan goes straight to the implementer.',
+        'One Initiative level from 1 to 5 sets how far a run goes on its own, from Asks often to Free to act. A limit on the run, the session or the month caps what it can spend. Pin a model gives one step its own provider, model and effort. While a run is going, the board shows the session in its lane.',
       ],
       links: [
         { label: 'Workflows', href: SITE.doc('workflows') },
@@ -112,7 +112,7 @@ export const MULTI_AGENT_WORKFLOW_GUIDE = {
       {
         question: 'Should the reviewing agent be a different model?',
         answer:
-          'It must be a fresh session at least, so it has not seen how the code was written. A different model adds a second view, and Goodboy lets you pin one to the Review step.',
+          "It must be a fresh session at least, so it hasn't seen how the code was written. A different model adds a second view, and Goodboy lets you pin one to the Review step.",
       },
       {
         question: 'How many agents do I need for a feature?',

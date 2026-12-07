@@ -71,7 +71,7 @@ if (isMain) {
     console.log(result.lines.join('\n'));
   } else {
     console.error(
-      `doc budget grew: docs/tone-of-voice.md and docs/recipes/feature-doc.md list the rules.\n${result.lines.join('\n')}\n\nA count only falls. Fix the page instead of the baseline.`,
+      `doc budget grew: docs/writing.md and docs/recipes/feature-doc.md list the rules.\n${result.lines.join('\n')}\n\nA count only falls. Fix the page instead of the baseline.`,
     );
     process.exitCode = 1;
   }
