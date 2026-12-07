@@ -8,5 +8,6 @@
   { "id": "openrouter", "name": "OpenRouter", "agent": "OpenRouter", "mark": "shipped" },
   { "id": "moonshot", "name": "Moonshot", "agent": "Moonshot", "mark": "shipped" },
   { "id": "grok-build", "name": "Grok Build", "agent": "Grok Build", "mark": "initial" },
-  { "id": "droid", "name": "Droid", "agent": "Droid", "mark": "initial" }
+  { "id": "droid", "name": "Droid", "agent": "Droid", "mark": "initial" },
+  { "id": "kimi-code", "name": "Kimi Code", "agent": "Kimi Code", "mark": "initial" }
 ]

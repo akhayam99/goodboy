@@ -78,7 +78,7 @@ The key stays in your system keychain, and a provider you add stays off for Auto
 
 Run any agent that speaks the Agent Client Protocol. Open **Connections**, **Providers**, then **Add an agent**, and give it a name, a command and its arguments. **Test the agent** starts it once. If it isn't found, isn't an agent, needs a sign in or never asks before it changes something, you see why and nothing is saved.
 
-**Add Grok Build** and **Add Droid** fill in the name, the command and the arguments for you. If the agent isn't installed, or needs a sign in, the message names the step to take and nothing is saved.
+**Add Grok Build**, **Add Droid** and **Add Kimi Code** fill in the name, the command and the arguments for you. If the agent isn't installed, or needs a sign in, the message names the step to take and nothing is saved.
 
 The agent runs in the safest mode it offers, and your level decides each ask. Spend says price unknown, and the agent stays off for Auto.
 

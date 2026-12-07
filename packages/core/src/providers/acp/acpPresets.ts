@@ -24,4 +24,12 @@ export const ACP_PRESETS: ReadonlyArray<AcpPreset> = [
     installCommand: 'curl -fsSL https://app.factory.ai/cli | sh',
     signInStep: 'droid in a terminal and type /login',
   },
+  {
+    key: 'kimi-code',
+    name: 'Kimi Code',
+    command: 'kimi',
+    argsText: 'acp',
+    installCommand: 'npm install -g @moonshot-ai/kimi-code',
+    signInStep: 'kimi login in a terminal',
+  },
 ];

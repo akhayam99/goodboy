@@ -40,6 +40,7 @@ Goodboy runs your tasks on the coding agents you already pay for. This page says
 | Your own   | A base URL and a key  | Add a provider         |
 | Grok Build | Its `grok` command    | Add Grok Build         |
 | Droid      | Its `droid` command   | Add Droid              |
+| Kimi Code  | Its `kimi` command    | Add Kimi Code          |
 | Any agent  | Its command           | Add an agent           |
 
 Every provider has a page in **Connections** (**Go to Connections** in ⌘K) that
