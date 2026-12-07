@@ -1,3 +1,5 @@
+#![cfg_attr(not(unix), allow(dead_code))]
+
 mod args;
 mod auto_child;
 mod cli;
@@ -22,7 +24,7 @@ use protocol::{
 pub(crate) use auto_child::{spawn_turn, SpawnTurnParams, TurnKind, TurnProcess, TurnScope};
 pub(crate) use cli::dispatch as run_cli;
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 pub(crate) use auto_child::{caller_of, kind_of_pid, Caller};
 
 #[cfg(test)]

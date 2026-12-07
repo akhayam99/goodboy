@@ -1,10 +1,13 @@
 use super::{grep_word, is_identifier};
+#[cfg(unix)]
 use crate::fake_cli::FakeCli;
 use crate::proc::git::Git;
 use crate::worktree::git::git;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::{Duration, Instant};
+use std::time::Duration;
+#[cfg(unix)]
+use std::time::Instant;
 
 static NEXT_REPOSITORY: AtomicU64 = AtomicU64::new(0);
 
@@ -109,6 +112,7 @@ fn trims_long_lines() {
     assert_eq!(result.matches[0].text.chars().count(), 240);
 }
 
+#[cfg(unix)]
 #[test]
 fn refuses_an_invalid_word_before_any_process_starts() {
     let fake = FakeCli::stage("hang");
@@ -136,6 +140,7 @@ fn identifier_rules() {
     assert!(!is_identifier(&"a".repeat(129)));
 }
 
+#[cfg(unix)]
 #[test]
 fn a_slow_git_times_out_cleanly() {
     let fake = FakeCli::stage("hang");

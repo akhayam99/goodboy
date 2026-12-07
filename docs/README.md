@@ -400,6 +400,8 @@ only when your task reaches the case it covers.
 - [ci/macos.md](ci/macos.md): when you change macOS-only Rust, an
   entitlement or a plist, or you tag a release candidate and need the clean
   machine matrix.
+- [ci/windows.md](ci/windows.md): when you change Rust that may compile
+  differently on Windows, a unix or Windows gate, or the Windows bundle.
 - [versioning.md](versioning.md): when you pick the next version number or
   wonder why a pull request with a migration waits for a minor release.
 - [styling.md](styling.md): when you write spacing, radius, scroll,

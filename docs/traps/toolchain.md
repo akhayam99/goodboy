@@ -49,7 +49,7 @@ Whatever file you name. `main` is fmt-clean and `rust.yml` blocks on it, so a ru
 
 ### CI has no "run workflow" button
 
-`ci.yml` and `rust.yml` have no `workflow_dispatch`. Push another commit, or re-run a finished run from the Actions UI; closing and reopening the PR is the last resort.
+`ci.yml` has no `workflow_dispatch`; `rust.yml` has one (`gh workflow run rust.yml --ref <branch>`). For `ci.yml`, push another commit, or re-run a finished run from the Actions UI; closing and reopening the PR is the last resort.
 
 ## The build and the webview
 

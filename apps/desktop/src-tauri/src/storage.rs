@@ -346,9 +346,10 @@ mod wire_shape;
 
 #[cfg(test)]
 mod tests {
+    #[cfg(unix)]
+    use super::disk_free_blocking;
     use super::{
-        app_data_usage_blocking, disk_free_blocking, folder_facts_with, registered_worktrees,
-        reveal_blocking,
+        app_data_usage_blocking, folder_facts_with, registered_worktrees, reveal_blocking,
     };
     use crate::worktree::{git, FolderVerdict, WorktreeRemovalReason};
     use std::path::{Path, PathBuf};

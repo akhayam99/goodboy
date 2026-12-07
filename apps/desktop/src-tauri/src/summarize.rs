@@ -164,9 +164,11 @@ fn build_cli_args(args: &SummarizeArgs) -> Result<Vec<String>, SummarizeError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(unix)]
     use crate::live_child::LiveChild;
     use std::collections::HashMap;
     use std::sync::Mutex;
+    #[cfg(unix)]
     use std::thread;
 
     fn make_args(provider_id: &str) -> SummarizeArgs {

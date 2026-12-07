@@ -1,9 +1,13 @@
 use super::{collect_rewrite, RewriterCollectArgs};
-use crate::history::copies::{copy_git_dirs, create_copy};
+#[cfg(unix)]
+use crate::history::copies::copy_git_dirs;
+use crate::history::copies::create_copy;
 use crate::history::fixtures::{
     branch, commit, git_ok, init_repo, ledger, plan, slug, step, subjects, temp_root,
 };
-use crate::history::reservation::{copy_path_of, discard_copy};
+#[cfg(unix)]
+use crate::history::reservation::copy_path_of;
+use crate::history::reservation::discard_copy;
 use crate::history::runner::git_run;
 use crate::history::trial::trial;
 use crate::history::types::{HistoryVerb, ShaMove};
@@ -242,6 +246,7 @@ fn set_writable(path: &Path, is_writable: bool, keep: &[PathBuf]) {
     let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(next));
 }
 
+#[cfg(unix)]
 fn snapshot(root: &Path, paths: &[PathBuf]) -> std::collections::BTreeMap<PathBuf, Vec<u8>> {
     let mut found = std::collections::BTreeMap::new();
     let mut pending: Vec<PathBuf> = paths.to_vec();
@@ -261,6 +266,7 @@ fn snapshot(root: &Path, paths: &[PathBuf]) -> std::collections::BTreeMap<PathBu
     found
 }
 
+#[cfg(unix)]
 fn git_in(copy: &Path, args: &[&str], todo: Option<&str>) -> std::process::Output {
     let mut command = crate::path_env::command("git");
     command
