@@ -6,7 +6,7 @@ import type { Guide } from '../Guide';
 export const PARALLEL_AGENTS_GUIDE = {
   path: SITE.guides.parallel,
   published: '2026-11-25',
-  updated: '2026-12-04',
+  updated: '2026-12-06',
   title: 'How to run multiple coding agents in parallel',
   navLabel: GUIDE_NAV.parallel,
   description:
@@ -22,7 +22,10 @@ export const PARALLEL_AGENTS_GUIDE = {
         'Several terminals are the usual start, and they break down in three places. The agents share one checkout, you lose track of which one is stuck, and nothing tells you when one is waiting.',
         "Parallel coding agents need a separate folder for each agent, one place that shows where each task stands, and a way to be called when an agent can't go on.",
       ],
-      links: [{ label: 'Git worktrees for coding agents', href: SITE.guides.worktrees }],
+      links: [
+        { label: 'Git worktrees for coding agents', href: SITE.guides.worktrees },
+        { label: 'Run multiple Claude Code sessions at once', href: SITE.guides.claudeSessions },
+      ],
     },
     {
       id: 'how-many',
@@ -79,7 +82,7 @@ export const PARALLEL_AGENTS_GUIDE = {
       id: 'cards-that-wait',
       heading: 'Cards that wait on you',
       paragraphs: [
-        'A session that waits on you shows once, as a card in the Needs you row above the lanes, with the oldest wait first. The card gives the reason, such as the question itself, and how long it has waited.',
+        'A session that waits on you shows once, as a card at the top of the Running lane, with the oldest wait first. The card gives the reason, such as the question itself, and how long it has waited.',
         'A click opens the session at the exact point that needs you: a question on its answer, a plan on its review, a stopped or paused run on its run. A key jumps to the next session that needs you. While no Goodboy window is in front, the app icon counts the sessions that wait.',
         'A blocking question holds its step until you answer. You can answer it, send it as a message, or hand it to another agent with Let an agent decide.',
       ],
@@ -150,5 +153,10 @@ export const PARALLEL_AGENTS_GUIDE = {
     heading: 'Run your next two tasks side by side',
     lead: 'Install Goodboy, sign in to an agent you already use and start a session for each task.',
   },
-  related: [SITE.guides.sessions, SITE.guides.worktrees, SITE.guides.handoff, SITE.guides.together],
+  related: [
+    SITE.guides.claudeSessions,
+    SITE.guides.sessions,
+    SITE.guides.worktrees,
+    SITE.guides.together,
+  ],
 } as const satisfies Guide;

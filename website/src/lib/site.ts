@@ -23,6 +23,7 @@ export const SITE = {
     workflow: '/multi-agent-coding-workflow',
     reviewPrs: '/review-ai-generated-pull-requests',
     sessions: '/manage-multiple-coding-agent-sessions',
+    claudeSessions: '/run-multiple-claude-code-sessions-at-once',
   },
   demo: 'https://demo.goodboy-ai.dev',
   howItWorks: '/#tour',

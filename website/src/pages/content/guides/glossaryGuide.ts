@@ -5,7 +5,7 @@ import type { Guide } from '../Guide';
 export const GLOSSARY_GUIDE = {
   path: SITE.guides.glossary,
   published: '2026-11-25',
-  updated: '2026-12-04',
+  updated: '2026-12-06',
   title: 'Agentic coding glossary: terms and definitions',
   navLabel: GUIDE_NAV.glossary,
   description:
@@ -59,7 +59,7 @@ export const GLOSSARY_GUIDE = {
           id: 'board',
           title: 'Board',
           paragraphs: [
-            'The page that shows every session of a workspace in lanes by stage: Open, Running, In review, Done and Archive. Sessions that wait on you sit above the lanes.',
+            'The page that shows every session of a workspace in lanes by stage: Open, Running, In review, Done and Archive. Sessions that wait on you sit at the top of Running.',
           ],
           links: [
             { label: 'Stage board', href: `${SITE.doc('board')}#stage-board` },

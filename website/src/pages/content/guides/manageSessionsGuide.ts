@@ -5,11 +5,11 @@ import type { Guide } from '../Guide';
 export const MANAGE_SESSIONS_GUIDE = {
   path: SITE.guides.sessions,
   published: '2026-12-04',
-  updated: '2026-12-04',
+  updated: '2026-12-06',
   title: 'Manage multiple coding agent sessions without losing track',
   navLabel: GUIDE_NAV.sessions,
   description:
-    'How to run several Claude Code, Codex or Cursor sessions at once: one task per session, a worktree each, and a clear view of which one is waiting on you.',
+    'How to keep track of several coding agent sessions: one task per session, a worktree each, and a clear view of which one is waiting on you.',
   summary: 'Run fewer sessions than you think, keep each one small, and never miss one that waits.',
   definition:
     'Running several coding agent sessions works when each session has one task and its own copy of the code, and when you can see at a glance which session is waiting for you. Past two or three sessions, the limit is your review time, not the agents.',
@@ -102,5 +102,5 @@ export const MANAGE_SESSIONS_GUIDE = {
     heading: 'See every agent session in one place',
     lead: 'Install Goodboy, start a session for each goal and let the board tell you which one needs you.',
   },
-  related: [SITE.guides.parallel, SITE.guides.worktrees, SITE.guides.together],
+  related: [SITE.guides.parallel, SITE.guides.claudeSessions, SITE.guides.worktrees],
 } as const satisfies Guide;
