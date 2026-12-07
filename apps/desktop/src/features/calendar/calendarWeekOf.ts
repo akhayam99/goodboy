@@ -8,12 +8,10 @@ import { dayStartOf } from './dayStartOf';
 import { eventCardOf } from './eventCardOf';
 import { eventKindOf } from './eventKindOf';
 import { eventTitleOf } from './eventTitleOf';
-import { weekRangeOf } from './weekRangeOf';
 
 export type CalendarWeek = {
   readonly days: ReadonlyArray<WeekGridDay>;
   readonly isEmpty: boolean;
-  readonly weekendEventCount: number;
 };
 
 type Params = {
@@ -21,11 +19,12 @@ type Params = {
   readonly roles: ReadonlyArray<CalendarRoleEntry>;
   readonly now: number;
   readonly shown: number;
+  readonly days: number;
 };
 
 const MINUTE_MS = 60_000;
-const WEEK_DAYS = 7;
-const WORK_DAYS = 5;
+const SUNDAY = 0;
+const SATURDAY = 6;
 const DAY_MINUTES = 24 * 60;
 
 type EventParams = {
@@ -107,12 +106,27 @@ const dayLabelOf = ({ dayStart }: LabelParams): string =>
     options: { day: 'numeric', month: 'short' },
   })}`;
 
-export const calendarWeekOf = ({ events, roles, now, shown }: Params): CalendarWeek => {
-  const { from } = weekRangeOf({ now: shown });
+type WeekendParams = {
+  readonly dayStart: number;
+};
+
+const isWeekendDay = ({ dayStart }: WeekendParams): boolean => {
+  const weekday = new Date(dayStart).getDay();
+  return weekday === SATURDAY || weekday === SUNDAY;
+};
+
+export const calendarWeekOf = ({
+  events,
+  roles,
+  now,
+  shown,
+  days: count,
+}: Params): CalendarWeek => {
+  const from = dayStartOf({ at: shown });
   const today = dayStartOf({ at: now });
   const timed = events.filter((event) => !event.isAllDay);
   const allDay = events.filter((event) => event.isAllDay);
-  const days = Array.from({ length: WEEK_DAYS }, (_, offset): WeekGridDay => {
+  const days = Array.from({ length: count }, (_, offset): WeekGridDay => {
     const dayStart = dayStartOf({ at: from, dayOffset: offset });
     const dayEnd = dayStartOf({ at: from, dayOffset: offset + 1 });
     return {
@@ -121,7 +135,7 @@ export const calendarWeekOf = ({ events, roles, now, shown }: Params): CalendarW
       weekday: formatWeekday({ at: dayStart, isShort: true }),
       date: formatIntl({ at: dayStart, options: { day: 'numeric' } }),
       isToday: dayStart === today,
-      isWeekend: offset >= WORK_DAYS,
+      isWeekend: isWeekendDay({ dayStart }),
       allDay: allDay
         .filter((event) => isOnDay({ event, dayStart, dayEnd }))
         .sort((first, second) => first.title.localeCompare(second.title))
@@ -132,13 +146,5 @@ export const calendarWeekOf = ({ events, roles, now, shown }: Params): CalendarW
         .map((event) => blockOf({ event, roles, dayStart, now })),
     };
   });
-  const weekend = days.slice(WORK_DAYS);
-  return {
-    days,
-    isEmpty: !days.some((day) => hasEventsOf({ day })),
-    weekendEventCount: weekend.reduce(
-      (sum, day) => sum + day.blocks.length + (day.allDay?.length ?? 0),
-      0,
-    ),
-  };
+  return { days, isEmpty: !days.some((day) => hasEventsOf({ day })) };
 };

@@ -17,7 +17,7 @@ type Props = {
 export const CalendarGrid = ({ model, span, events, selectedId, onSelect, onMore }: Props) => {
   const onJoin = useJoinEvent({ events });
   if (span === 'week' && model.isEmpty) {
-    return <EmptyLine>Nothing this week</EmptyLine>;
+    return <EmptyLine>Nothing on these days</EmptyLine>;
   }
   const only = model.days[0];
   const isDayEmpty =
@@ -37,7 +37,6 @@ export const CalendarGrid = ({ model, span, events, selectedId, onSelect, onMore
           fromMinute={model.window.fromMinute}
           toMinute={model.window.toMinute}
           width={model.gridWidth}
-          weekendShare={model.fit.weekendShare}
           lanesMax={model.fit.lanesMax}
           nowMinute={model.window.nowMinute}
           nowLabel={model.window.nowLabel}

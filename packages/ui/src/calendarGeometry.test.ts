@@ -29,23 +29,18 @@ type ColumnParams = {
   readonly fit: CalendarFit;
 };
 
-const weekdayColumnOf = ({ contentWidth, fit }: ColumnParams): number => {
+const columnOf = ({ contentWidth, fit }: ColumnParams): number => {
   const railWidth = fit.hasRail ? CAL_RAIL_PX + CAL_RAIL_GAP_PX : 0;
-  const grid = contentWidth - railWidth - CAL_GUTTER_PX;
-  const weekdays = Math.min(fit.days, 5);
-  const weekends = fit.days === 7 ? 2 * fit.weekendShare : 0;
-  return grid / (weekdays + weekends);
+  return (contentWidth - railWidth - CAL_GUTTER_PX) / fit.days;
 };
 
 describe('calendarFitOf', () => {
-  it('keeps every weekday column at the floor from 360 to 1600 wide', () => {
-    const narrow: Array<string> = [];
+  it('keeps every column at the floor from 360 to 1600 wide', () => {
+    const narrow: Array<number> = [];
     for (let contentWidth = 360; contentWidth <= 1600; contentWidth += 4) {
-      for (const hasWeekendEvents of [false, true]) {
-        const fit = calendarFitOf({ contentWidth, hasWeekendEvents, span: 'week' });
-        if (weekdayColumnOf({ contentWidth, fit }) < CAL_COL_MIN_PX) {
-          narrow.push(`${contentWidth} ${String(hasWeekendEvents)}`);
-        }
+      const fit = calendarFitOf({ contentWidth, span: 'week' });
+      if (columnOf({ contentWidth, fit }) < CAL_COL_MIN_PX) {
+        narrow.push(contentWidth);
       }
     }
 
@@ -53,9 +48,9 @@ describe('calendarFitOf', () => {
   });
 
   it.each(WINDOW_CONTENT_WIDTHS)('fits %s without a column under the floor', (_name, width) => {
-    const fit = calendarFitOf({ contentWidth: width, hasWeekendEvents: false, span: 'week' });
+    const fit = calendarFitOf({ contentWidth: width, span: 'week' });
 
-    expect(weekdayColumnOf({ contentWidth: width, fit })).toBeGreaterThanOrEqual(CAL_COL_MIN_PX);
+    expect(columnOf({ contentWidth: width, fit })).toBeGreaterThanOrEqual(CAL_COL_MIN_PX);
   });
 
   it.each([
@@ -63,41 +58,20 @@ describe('calendarFitOf', () => {
     [1052, 7, true],
     [1051, 7, false],
     [836, 7, false],
-    [724, 7, false],
-    [723, 5, false],
+    [835, 5, false],
     [612, 5, false],
     [611, 3, false],
     [400, 3, false],
     [399, 1, false],
   ] as const)('shows %i wide as %i days with the rail %s', (contentWidth, days, hasRail) => {
-    const fit = calendarFitOf({ contentWidth, hasWeekendEvents: false, span: 'week' });
+    const fit = calendarFitOf({ contentWidth, span: 'week' });
 
     expect(fit.days).toBe(days);
     expect(fit.hasRail).toBe(hasRail);
   });
 
-  it('widens a weekend that has meetings and halves an empty one when there is room', () => {
-    const empty = calendarFitOf({ contentWidth: 900, hasWeekendEvents: false, span: 'week' });
-    const used = calendarFitOf({ contentWidth: 900, hasWeekendEvents: true, span: 'week' });
-    const tight = calendarFitOf({ contentWidth: 760, hasWeekendEvents: true, span: 'week' });
-
-    expect(empty.weekendShare).toBe(0.5);
-    expect(used.weekendShare).toBe(1);
-    expect(tight.weekendShare).toBe(0.5);
-  });
-
-  it('folds the weekend into a note when five days show and the weekend has meetings', () => {
-    const fit = calendarFitOf({ contentWidth: 650, hasWeekendEvents: true, span: 'week' });
-
-    expect(fit.days).toBe(5);
-    expect(fit.isWeekendFolded).toBe(true);
-    expect(
-      calendarFitOf({ contentWidth: 650, hasWeekendEvents: false, span: 'week' }).isWeekendFolded,
-    ).toBe(false);
-  });
-
   it('shows one day in the day view at any width and allows more lanes', () => {
-    const fit = calendarFitOf({ contentWidth: 1500, hasWeekendEvents: true, span: 'day' });
+    const fit = calendarFitOf({ contentWidth: 1500, span: 'day' });
 
     expect(fit.days).toBe(1);
     expect(fit.lanesMax).toBe(4);
