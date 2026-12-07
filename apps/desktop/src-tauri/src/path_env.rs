@@ -5,6 +5,15 @@ use std::time::{Duration, Instant};
 
 use crate::proc::probe;
 
+mod install_dirs;
+mod launch;
+
+#[cfg(test)]
+mod launch_tests;
+
+#[cfg(all(test, windows))]
+mod windows_tests;
+
 struct Slot<T: 'static> {
     value: Option<&'static T>,
     failures: u8,
@@ -45,12 +54,130 @@ pub fn resolved_path() -> &'static str {
 }
 
 pub fn command(binary: &str) -> Command {
-    let mut cmd = Command::new(binary);
+    let mut cmd = program_command(binary);
     cmd.env("PATH", resolved_path());
+    hide_console(&mut cmd);
     cmd
 }
 
+#[cfg(not(windows))]
+fn program_command(binary: &str) -> Command {
+    Command::new(binary)
+}
+
+#[cfg(windows)]
+fn program_command(binary: &str) -> Command {
+    let Some(planned) = launch::plan(binary, &child_env(resolved_path())) else {
+        return Command::new(binary);
+    };
+    let mut cmd = Command::new(planned.program);
+    cmd.args(planned.args);
+    cmd
+}
+
+#[cfg(windows)]
+fn child_env(path: &str) -> Vec<(std::ffi::OsString, std::ffi::OsString)> {
+    let mut env = vec![("PATH".into(), path.into())];
+    if let Some(pathext) = std::env::var_os("PATHEXT") {
+        env.push(("PATHEXT".into(), pathext));
+    }
+    env
+}
+
+#[cfg(windows)]
+pub fn hide_console(command: &mut Command) {
+    use std::os::windows::process::CommandExt;
+    command.creation_flags(windows_sys::Win32::System::Threading::CREATE_NO_WINDOW);
+}
+
+#[cfg(not(windows))]
+pub fn hide_console(_command: &mut Command) {}
+
+#[cfg(windows)]
+pub fn guard_windows_spawn(command: &mut Command) -> std::io::Result<()> {
+    hide_console(command);
+    if !launch::is_batch(std::path::Path::new(command.get_program())) {
+        return Ok(());
+    }
+    let Some(arg) = launch::unsafe_batch_arg(command.get_args()) else {
+        return Ok(());
+    };
+    Err(std::io::Error::new(
+        std::io::ErrorKind::InvalidInput,
+        format!("a batch file cannot take the argument {arg:?}; pass it over stdin"),
+    ))
+}
+
+pub fn home_dir() -> Option<std::path::PathBuf> {
+    if cfg!(windows) {
+        return install_dirs::windows_home(&|name| std::env::var(name).ok());
+    }
+    std::env::var("HOME").ok().map(std::path::PathBuf::from)
+}
+
+pub fn spawn_pty(
+    slave: &dyn portable_pty::SlavePty,
+    mut command: portable_pty::CommandBuilder,
+) -> Result<Box<dyn portable_pty::Child + Send + Sync>, String> {
+    prepare_pty(&mut command)?;
+    slave.spawn_command(command).map_err(|e| e.to_string())
+}
+
+#[cfg(not(windows))]
+fn prepare_pty(_command: &mut portable_pty::CommandBuilder) -> Result<(), String> {
+    Ok(())
+}
+
+#[cfg(windows)]
+fn prepare_pty(command: &mut portable_pty::CommandBuilder) -> Result<(), String> {
+    if let Some(cwd) = command.get_cwd() {
+        if !std::path::Path::new(cwd).is_dir() {
+            return Err(format!(
+                "The folder {} does not exist",
+                std::path::Path::new(cwd).display()
+            ));
+        }
+    }
+    let path = command
+        .get_env("PATH")
+        .map(|value| value.to_string_lossy().into_owned())
+        .unwrap_or_else(|| resolved_path().to_string());
+    command.env("PATH", &path);
+    let mut env = child_env(&path);
+    if let Some(pathext) = command.get_env("PATHEXT") {
+        env.push(("PATHEXT".into(), pathext.to_os_string()));
+    }
+    let program = command
+        .get_argv()
+        .first()
+        .map(|value| value.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    let planned = launch::plan(&program, &env)
+        .ok_or_else(|| format!("{program} was not found on the PATH"))?;
+    if launch::is_batch(&planned.program) {
+        return Err(format!(
+            "{} is a batch file and cannot run in a terminal",
+            planned.program.display()
+        ));
+    }
+    apply_launch(command, planned);
+    Ok(())
+}
+
+#[cfg_attr(not(any(windows, test)), allow(dead_code))]
+fn apply_launch(command: &mut portable_pty::CommandBuilder, planned: launch::Launch) {
+    let argv = command.get_argv_mut();
+    let rest: Vec<std::ffi::OsString> = argv.iter().skip(1).cloned().collect();
+    argv.clear();
+    argv.push(planned.program.into_os_string());
+    argv.extend(planned.args);
+    argv.extend(rest);
+}
+
 pub fn which(binary: &str) -> Option<String> {
+    if cfg!(windows) {
+        return which_windows(binary);
+    }
     if binary.contains('/') {
         return Some(binary.to_string());
     }
@@ -58,6 +185,17 @@ pub fn which(binary: &str) -> Option<String> {
         .map(|dir| dir.join(binary))
         .find(|candidate| is_executable_file(candidate))
         .map(|found| found.to_string_lossy().into_owned())
+}
+
+#[cfg(windows)]
+fn which_windows(binary: &str) -> Option<String> {
+    launch::resolve(binary, &child_env(resolved_path()))
+        .map(|found| found.to_string_lossy().into_owned())
+}
+
+#[cfg(not(windows))]
+fn which_windows(_binary: &str) -> Option<String> {
+    None
 }
 
 #[cfg(unix)]
@@ -78,11 +216,12 @@ pub fn resolved_env() -> &'static [(String, String)] {
 }
 
 pub fn command_with_login_env(binary: &str) -> Command {
-    let mut cmd = Command::new(binary);
+    let mut cmd = program_command(binary);
     for (key, value) in resolved_env() {
         cmd.env(key, value);
     }
     cmd.env("PATH", resolved_path());
+    hide_console(&mut cmd);
     cmd
 }
 
@@ -101,6 +240,7 @@ pub fn login_shell() -> String {
     "/bin/sh".to_string()
 }
 
+#[cfg(not(windows))]
 fn compute_path() -> (String, bool) {
     let inherited = std::env::var("PATH").unwrap_or_default();
     let (shell, npm_bin) = probe_login_shell();
@@ -108,23 +248,52 @@ fn compute_path() -> (String, bool) {
     let shell = shell.unwrap_or_default();
     let npm_bin = npm_bin.unwrap_or_default();
     let common = common_install_paths();
+    let sources = [shell, inherited, npm_bin, common].map(std::ffi::OsString::from);
+    (merge_path_sources(&sources), is_complete)
+}
 
+#[cfg(windows)]
+fn compute_path() -> (String, bool) {
+    let inherited = std::env::var_os("PATH").unwrap_or_default();
+    let lookup = |name: &str| std::env::var(name).ok();
+    let static_dirs = install_dirs::windows_install_dirs(&lookup, None);
+    let search =
+        std::env::join_paths(std::env::split_paths(&inherited).chain(static_dirs.iter().cloned()))
+            .unwrap_or_else(|_| inherited.clone());
+    let prefix = install_dirs::npm_prefix(&search);
+    let extra: Vec<std::path::PathBuf> = install_dirs::windows_install_dirs(&lookup, prefix)
+        .into_iter()
+        .filter(|dir| dir.is_dir())
+        .collect();
+    let extra = std::env::join_paths(extra).unwrap_or_default();
+    (merge_path_sources(&[inherited, extra]), true)
+}
+
+fn path_key(segment: &str) -> String {
+    if cfg!(windows) {
+        return segment.trim_end_matches(['\\', '/']).to_lowercase();
+    }
+    segment.to_string()
+}
+
+fn merge_path_sources(sources: &[std::ffi::OsString]) -> String {
     let mut parts: Vec<String> = Vec::new();
     let mut seen: HashSet<String> = HashSet::new();
-    for source in [
-        shell.as_str(),
-        inherited.as_str(),
-        npm_bin.as_str(),
-        common.as_str(),
-    ] {
-        for segment in source.split(':') {
+    for source in sources {
+        for segment in std::env::split_paths(source) {
+            let segment = segment.to_string_lossy();
             let segment = segment.trim();
-            if !segment.is_empty() && seen.insert(segment.to_string()) {
+            if segment.is_empty() || std::env::join_paths([segment]).is_err() {
+                continue;
+            }
+            if seen.insert(path_key(segment)) {
                 parts.push(segment.to_string());
             }
         }
     }
-    (parts.join(":"), is_complete)
+    std::env::join_paths(&parts)
+        .map(|joined| joined.to_string_lossy().into_owned())
+        .unwrap_or_default()
 }
 
 #[cfg(target_os = "macos")]
@@ -147,6 +316,7 @@ fn shell_candidates() -> &'static [&'static str] {
     &[]
 }
 
+#[cfg_attr(windows, allow(dead_code))]
 const SHELL_PROBE_SCRIPT: &str =
     "printf 'GBPATH:%s\\n' \"$PATH\"; printf 'GBNPM:%s\\n' \"$(npm prefix -g 2>/dev/null)\"";
 
@@ -157,6 +327,7 @@ fn login_flag(sh: &str) -> &'static str {
     "-ilc"
 }
 
+#[cfg_attr(windows, allow(dead_code))]
 fn probe_login_shell() -> (Option<String>, Option<String>) {
     for sh in shell_candidates() {
         if !std::path::Path::new(sh).exists() {
@@ -176,6 +347,7 @@ fn probe_login_shell() -> (Option<String>, Option<String>) {
     (None, None)
 }
 
+#[cfg_attr(windows, allow(dead_code))]
 fn parse_shell_probe(out: &str) -> (Option<String>, Option<String>) {
     let mut path = None;
     let mut prefix = None;
@@ -198,6 +370,9 @@ fn parse_shell_probe(out: &str) -> (Option<String>, Option<String>) {
 }
 
 fn compute_env() -> (Vec<(String, String)>, bool) {
+    if cfg!(windows) {
+        return (Vec::new(), true);
+    }
     let raw = probe_login_shell_env();
     let is_complete = raw.is_some();
     (parse_env(&raw.unwrap_or_default()), is_complete)
@@ -261,10 +436,12 @@ fn run_with_timeout(bin: &str, args: &[&str]) -> Option<String> {
     Some(out.stdout)
 }
 
+#[cfg_attr(windows, allow(dead_code))]
 fn common_install_paths() -> String {
     common_install_paths_for(&std::env::var("HOME").unwrap_or_default())
 }
 
+#[cfg_attr(windows, allow(dead_code))]
 fn node_version_key(name: &str) -> Vec<u64> {
     name.trim_start_matches('v')
         .split('.')
@@ -272,6 +449,7 @@ fn node_version_key(name: &str) -> Vec<u64> {
         .collect()
 }
 
+#[cfg_attr(windows, allow(dead_code))]
 fn nvm_bin_dirs(home: &str) -> Vec<String> {
     let root = std::path::Path::new(home).join(".nvm/versions/node");
     let Ok(entries) = std::fs::read_dir(&root) else {
@@ -289,6 +467,7 @@ fn nvm_bin_dirs(home: &str) -> Vec<String> {
         .collect()
 }
 
+#[cfg_attr(windows, allow(dead_code))]
 fn common_install_paths_for(home: &str) -> String {
     let mut parts: Vec<String> = vec![
         "/opt/homebrew/bin".into(),
@@ -334,6 +513,7 @@ mod tests {
         assert_eq!(which("goodboy-no-such-binary"), None);
     }
 
+    #[cfg(unix)]
     #[test]
     fn resolved_path_is_non_empty_and_contains_bin() {
         let p = resolved_path();
@@ -360,13 +540,12 @@ mod tests {
     #[test]
     fn compute_path_dedups_segments() {
         let (merged, _) = compute_path();
-        let segments: Vec<&str> = merged.split(':').collect();
         let mut unique = HashSet::new();
-        for s in &segments {
+        for s in std::env::split_paths(&merged) {
             assert!(
-                unique.insert(*s),
+                unique.insert(path_key(&s.to_string_lossy())),
                 "duplicate segment in resolved PATH: {}",
-                s
+                s.display()
             );
         }
     }
@@ -496,6 +675,88 @@ mod tests {
         assert!(finds_in(&paths, "goodboy-shim-a").is_some());
         assert!(finds_in(&paths, "goodboy-shim-b").is_some());
         let _ = std::fs::remove_dir_all(&home);
+    }
+
+    #[cfg(unix)]
+    fn colon_merge(sources: &[&str]) -> String {
+        let mut parts: Vec<String> = Vec::new();
+        let mut seen: HashSet<String> = HashSet::new();
+        for source in sources {
+            for segment in source.split(':') {
+                let segment = segment.trim();
+                if !segment.is_empty() && seen.insert(segment.to_string()) {
+                    parts.push(segment.to_string());
+                }
+            }
+        }
+        parts.join(":")
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_unix_path_merge_matches_the_colon_split_it_replaced() {
+        let cases: [[&str; 4]; 5] = [
+            [
+                "/opt/homebrew/bin:/usr/bin",
+                "/usr/bin:/bin",
+                "",
+                "/usr/local/bin:/bin",
+            ],
+            ["::/a::/b:", " /c : /a ", "/d", ""],
+            ["", "", "", ""],
+            [
+                "/Users/acme/My Tools/bin:/x",
+                "/x:/y",
+                "/Users/acme/.nvm/versions/node/v22.0.0/bin",
+                "/x",
+            ],
+            ["/a/", "/a", "/A", "/a/"],
+        ];
+        for case in cases {
+            let sources = case.map(std::ffi::OsString::from);
+            assert_eq!(merge_path_sources(&sources), colon_merge(&case), "{case:?}");
+        }
+        let (merged, _) = compute_path();
+        let inherited = std::env::var("PATH").unwrap_or_default();
+        for segment in inherited
+            .split(':')
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+        {
+            assert!(
+                merged.split(':').any(|part| part == segment),
+                "inherited {segment} kept"
+            );
+        }
+    }
+
+    #[test]
+    fn a_planned_launch_replaces_only_the_program_of_a_pty_command() {
+        let mut command = portable_pty::CommandBuilder::new("gemini");
+        command.arg("--model");
+        command.arg("pro");
+        apply_launch(
+            &mut command,
+            launch::Launch {
+                program: std::path::PathBuf::from("node"),
+                args: vec!["cli.js".into()],
+            },
+        );
+        let argv: Vec<String> = command
+            .get_argv()
+            .iter()
+            .map(|arg| arg.to_string_lossy().into_owned())
+            .collect();
+        assert_eq!(argv, ["node", "cli.js", "--model", "pro"]);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_unix_pty_spawn_keeps_its_bare_program_and_missing_cwd_behavior() {
+        let mut command = portable_pty::CommandBuilder::new("sh");
+        command.cwd("/goodboy/no/such/folder");
+        assert!(prepare_pty(&mut command).is_ok());
+        assert_eq!(command.get_argv()[0], std::ffi::OsString::from("sh"));
     }
 
     #[test]

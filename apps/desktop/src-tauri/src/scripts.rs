@@ -268,10 +268,7 @@ fn spawn_script<R: Runtime>(request: ScriptSpawnRequest<R>) -> Result<(), Script
         request.port,
     );
     let tag = crate::aux_spawn::tag_pty_spawn(&mut cmd, crate::aux_spawn::SpawnKind::Script);
-    let child = pair
-        .slave
-        .spawn_command(cmd)
-        .map_err(|error| ScriptError::Io(error.to_string()))?;
+    let child = crate::path_env::spawn_pty(pair.slave.as_ref(), cmd).map_err(ScriptError::Io)?;
     drop(pair.slave);
 
     let reader = pair

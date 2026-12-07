@@ -229,7 +229,9 @@ fn start_lifecycle_pty<R: Runtime>(params: StartParams<R>) -> Result<(), Lifecyc
         let mut cmd = CommandBuilder::new("bash");
         cmd.arg("-c");
         cmd.arg(&command);
-        let cwd = std::env::var("HOME").unwrap_or_else(|_| "/".to_string());
+        let cwd = crate::path_env::home_dir()
+            .map(|home| home.to_string_lossy().into_owned())
+            .unwrap_or_else(|| "/".to_string());
         cmd.cwd(&cwd);
         for (key, value) in crate::path_env::resolved_env() {
             cmd.env(key, value);
@@ -247,10 +249,8 @@ fn start_lifecycle_pty<R: Runtime>(params: StartParams<R>) -> Result<(), Lifecyc
             cmd.env(key, value);
         }
 
-        let child = pair
-            .slave
-            .spawn_command(cmd)
-            .map_err(|e| LifecycleError::Io(e.to_string()))?;
+        let child =
+            crate::path_env::spawn_pty(pair.slave.as_ref(), cmd).map_err(LifecycleError::Io)?;
         drop(pair.slave);
 
         let reader = pair
