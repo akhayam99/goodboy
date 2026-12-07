@@ -26,7 +26,7 @@ fn quoted_for_cmd(path: &Path) -> io::Result<String> {
     if !path.is_absolute() || text.contains(['%', '"', '\r', '\n']) {
         return Err(io::Error::new(
             io::ErrorKind::InvalidInput,
-            format!("cannot link {text}: the folder name needs a plain absolute path"),
+            format!("link_path_not_plain: {text}"),
         ));
     }
     Ok(format!("\"{text}\""))

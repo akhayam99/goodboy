@@ -185,7 +185,7 @@ fn a_worktree_that_stays_locked_keeps_its_folder_and_registration_and_reports_wh
         &[Duration::from_millis(50), Duration::from_millis(100)],
         &mut |cwd, args| git_english(cwd, args),
     )
-    .expect_err("a held folder cannot be removed");
+    .expect_err("held folder stays");
 
     assert!(error.to_string().contains("in use"), "{error}");
     assert!(worktree.join("README.md").is_file());
