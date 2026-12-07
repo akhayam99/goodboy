@@ -330,6 +330,7 @@ jobs:
   windows:
     name: build windows installer
     runs-on: windows-latest
+    continue-on-error: true
     timeout-minutes: 90
     permissions:
       contents: read
@@ -422,6 +423,7 @@ jobs:
     name: attach windows installer to the draft
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    continue-on-error: true
     needs: [macos, windows]
     timeout-minutes: 15
     concurrency:

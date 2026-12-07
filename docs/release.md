@@ -238,7 +238,9 @@ install mode. Never change that mode between releases: an installed copy
 updates in place only into the same mode. The updater key secrets sign the
 installer itself, so the job uploads `Goodboy_<version>_x64-setup.exe` and its
 `.sig` as the workflow artifact `goodboy-windows-installer`. It has read-only
-permissions.
+permissions. Both Windows jobs run with `continue-on-error`, so a failed
+Windows build never holds the macOS and Linux release: the run still ends
+green and the release page simply has no installer.
 
 Before the upload, the job installs the build silently (`/S`) and runs the
 installed app with `--launch-smoke` under a 120 second bound. That entry
