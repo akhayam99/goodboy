@@ -1,6 +1,6 @@
 import type { Agent, AgentId, ProviderRunId, TelemetryRecord } from '@goodboy/types';
-import { agentOwnSpendById } from './agentOwnSpendById';
-import { agentSpendById } from './agentSpendById';
+import { agentOwnSpendById } from '../../../shared/utils/agentOwnSpendById';
+import { agentSpendById } from '../../../shared/utils/agentSpendById';
 
 type Params = {
   readonly records: ReadonlyArray<TelemetryRecord>;

@@ -3,6 +3,8 @@ import type { AutoDelegation } from '@goodboy/db';
 import type { Agent, AgentId, SessionId } from '@goodboy/types';
 import { Button } from '@goodboy/ui';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
+import { useAgentSpendById } from '../../../shared/hooks/useAgentSpendById';
+import { spendTextOf } from '../../../shared/utils/spendTextOf';
 import { AgentsCardRow } from './AgentsCardRow';
 import { agentRowsOf } from './agentRowsOf';
 import { agentsCardFoldOf } from './agentsCardFoldOf';
@@ -31,6 +33,7 @@ export const AutoDelegationLines = ({
   onOpenArtifact,
 }: Props) => {
   const publishing = usePublishAct();
+  const spend = useAgentSpendById({ sessionId });
   const [isExpanded, setIsExpanded] = useState(false);
   const rows = agentRowsOf({ view, delegations, agents });
   const arrivals = useRowArrivals({
@@ -66,6 +69,8 @@ export const AutoDelegationLines = ({
               card={row.card}
               name={row.name}
               revision={row.revision}
+              estimateKey={row.estimateKey}
+              costText={spendTextOf({ spentUsd: spend.get(row.card.childAgentId) ?? 0 })}
               isEntering={!arrivals.presentIds.has(delegation.id)}
               isSettling={row.state === 'done' && !arrivals.settledIds.has(delegation.id)}
               onOpen={onOpenChild}

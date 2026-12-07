@@ -1,3 +1,4 @@
+import type { EstimateKey } from '@goodboy/core/estimates';
 import type { AutoDelegation } from '@goodboy/db';
 import type { AgentId, SessionId } from '@goodboy/types';
 import {
@@ -21,6 +22,8 @@ type Props = {
   readonly card: DelegationCardModel;
   readonly name: string;
   readonly revision: string | null;
+  readonly estimateKey: EstimateKey | null;
+  readonly costText: string | null;
   readonly isEntering: boolean;
   readonly isSettling: boolean;
   readonly onOpen: (agentId: AgentId) => void;
@@ -32,6 +35,8 @@ export const AgentsCardRow = ({
   card,
   name,
   revision,
+  estimateKey,
+  costText,
   isEntering,
   isSettling,
   onOpen,
@@ -82,7 +87,19 @@ export const AgentsCardRow = ({
           {revision === null ? null : (
             <span className="shrink-0 text-muted-foreground">{revision}</span>
           )}
-          <DelegationClock agentId={card.childAgentId} isLive={card.status.isLive} />
+          <span className="flex w-28 shrink-0 justify-end">
+            <DelegationClock
+              agentId={card.childAgentId}
+              isLive={card.status.isLive}
+              estimateKey={estimateKey}
+            />
+          </span>
+          <span
+            data-agents-cost=""
+            className="w-12 shrink-0 text-right text-meta tabular-nums text-faint-foreground"
+          >
+            {costText}
+          </span>
         </InteractiveRow>
       </ObjectMenuArea>
     </div>

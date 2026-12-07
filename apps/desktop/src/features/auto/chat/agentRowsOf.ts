@@ -1,8 +1,10 @@
+import type { EstimateKey } from '@goodboy/core/estimates';
 import type { AutoDelegation } from '@goodboy/db';
 import type { Agent } from '@goodboy/types';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { autoChildLabelsOf } from '../autoChildLabelsOf';
 import { isAutoDelegationReplaced } from '../isAutoDelegationReplaced';
+import { agentEstimateKeyOf } from './agentEstimateKeyOf';
 import { agentRowStateOf, type AgentRowState } from './agentRowStateOf';
 import { cardTitleOf } from './cardTitleOf';
 import { delegationCardOf, type DelegationCardModel } from './delegationCardOf';
@@ -14,6 +16,7 @@ export type AgentRow = Readonly<{
   name: string;
   revision: string | null;
   state: AgentRowState;
+  estimateKey: EstimateKey | null;
 }>;
 
 type Params = {
@@ -36,6 +39,7 @@ export const agentRowsOf = ({ view, delegations, agents }: Params): ReadonlyArra
       name: labels.get(card.childAgentId) ?? card.task ?? cardTitleOf({ card }),
       revision: revisionWordOf({ card }),
       state: agentRowStateOf({ card }),
+      estimateKey: agentEstimateKeyOf({ delegation, card }),
     };
   });
 };

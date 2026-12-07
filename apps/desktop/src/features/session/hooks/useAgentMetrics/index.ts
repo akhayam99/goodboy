@@ -5,7 +5,7 @@ import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import type { ProviderContextUsage } from '../../components/AgentTree/ContextWindowBar';
 import type { AgentAggregate } from '../../agentAggregate';
 import { useSessionRunHistory } from '../../../../shared/hooks/useSessionRunHistory';
-import { agentSpendById } from '../../timeline/agentSpendById';
+import { agentSpendById } from '../../../../shared/utils/agentSpendById';
 import { childAgentsByParent } from '../../../../shared/utils/childAgentsByParent';
 
 export type AgentMetrics = {

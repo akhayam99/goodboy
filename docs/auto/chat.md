@@ -104,10 +104,19 @@ The trace keeps `AutoChildCard` ([children.md](children.md)).
 
 - A row reads: state mark (`AgentsCardMark`: a breathing dot while it runs, a
   check once done, a cross for failed, a stop mark, an amber dot when it needs
-  you), the role, one line and the active time (`DelegationClock`). The line
-  is the title while it runs and the last summary once done; a failed, stopped or
-  blocked row with a result reads **Failed: reason**. The model is the tooltip of
-  the role, never on the row. A row opens its agent, and keeps its menu.
+  you), the role, one line, the time and the cost, in two right-aligned
+  tabular columns so the numbers line up from row to row. The line is the title
+  while it runs and the last summary once done; a failed, stopped or blocked row
+  reads **Failed: reason** (`agentRowLineOf`): the words the agent gave, else
+  what it needs, else the checks that failed, else the title with the state on
+  the mark. Raw step tags never show. The model is the tooltip of the role,
+  never on the row. A row opens its agent, and keeps its menu.
+- The time is the active clock (`DelegationClock`). While the agent runs and
+  the workspace has history for its role and model, it reads **1m 40s of ≈ 4m**
+  (`workEstimateFor`, key from `agentEstimateKeyOf`); with no history it is the
+  plain clock, never a guess, and a settled row keeps its final time. The cost
+  is the agent's spend (`useAgentSpendById`) and stays empty until it is at
+  least a cent.
 - A row that appears after the card was first drawn fades in (`animate-fade-in`),
   and the mark of an agent that settles pops in (`mark-pop`). `useRowArrivals`
   remembers the rows of the first draw, so nothing moves on load. Under reduced

@@ -9,7 +9,9 @@ vi.mock('@tauri-apps/api/event', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { AutoDelegation } from '@goodboy/db';
-import type { AgentId } from '@goodboy/types';
+import type { Agent, AgentId, TelemetryRecord } from '@goodboy/types';
+import { formatUsd } from '@goodboy/ui';
+import { leadSpendOf } from '../../session/timeline/leadSpendOf';
 import { ToastProvider } from '../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -205,6 +207,85 @@ describe('the agents card', () => {
     const row = firstRow();
     expect(within(row).queryByRole('img', { name: 'Failed' })).not.toBeNull();
     expect(within(row).queryByText('work for impl')).not.toBeNull();
+  });
+});
+
+const fixtureOf = <Value,>({ value }: { readonly value: unknown }): Value =>
+  JSON.parse(JSON.stringify(value));
+
+describe('the facts of a row', () => {
+  it('shows the cost of its agent, the same number the head split sums', () => {
+    const lead = fixtureOf<Agent>({ value: { id: 'agent-lead', runId: 'run-lead' } });
+    const child = fixtureOf<Agent>({
+      value: { id: 'agent-impl-0', parentAgentId: 'agent-lead', runId: 'run-impl-0' },
+    });
+    const records = [
+      fixtureOf<TelemetryRecord>({
+        value: { kind: 'turn', runId: 'run-lead', estimatedCostUsd: 0.4 },
+      }),
+      fixtureOf<TelemetryRecord>({
+        value: { kind: 'turn', runId: 'run-impl-0', estimatedCostUsd: 1.25 },
+      }),
+    ];
+    useAppStore.setState({
+      sessionPhaseRuns: { [FIXTURE_SESSION]: [lead, child] },
+      sessionTelemetry: { [FIXTURE_SESSION]: records },
+    });
+    show({ delegations: runningOf({ count: 1 }) });
+
+    const split = leadSpendOf({
+      records,
+      agents: [lead, child],
+      agentRunHistory: {},
+      agentId: lead.id,
+    });
+    const cost = firstRow().querySelector('[data-agents-cost]');
+    expect(cost?.textContent).toBe(formatUsd(split.runUsd - split.ownUsd));
+    expect(cost?.textContent).toBe('$1.25');
+  });
+
+  it('keeps the cost slot empty when the agent spent nothing yet', () => {
+    show({ delegations: runningOf({ count: 1 }) });
+
+    expect(firstRow().querySelector('[data-agents-cost]')?.textContent).toBe('');
+  });
+
+  it('never prints a raw tag in the line of a row', () => {
+    show({
+      delegations: [
+        specOf({
+          key: 'impl',
+          role: 'implementer',
+          state: 'settled',
+          outcome: 'failed',
+          summary: 'Lint still red <<step-done id="x" verdict="not_ok">>',
+        }),
+      ],
+    });
+
+    expect(firstRow().textContent).not.toMatch(/verdict|<<|not_ok/);
+    expect(screen.queryByText(/^Failed: Lint still red/)).not.toBeNull();
+  });
+
+  it('names the failed check when the agent gave no words', () => {
+    show({
+      delegations: [
+        aDelegation({
+          key: 'impl',
+          role: 'implementer',
+          state: 'settled',
+          outcome: 'failed',
+          settledAt: 1_000,
+          result: {
+            schemaVersion: 1,
+            declared: {},
+            verified: { checks: [{ name: 'lint', status: 'fail', source: 'harness' }] },
+          },
+        }),
+      ],
+    });
+
+    expect(screen.queryByText('Failed: lint failed')).not.toBeNull();
   });
 });
 
