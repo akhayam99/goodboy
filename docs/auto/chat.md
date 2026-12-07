@@ -99,7 +99,12 @@ Every agent the Lead starts in one turn is one agents card (`AutoTurnCard`, head
 `autoCardHeadOf`): the noun of its work (**Plan**, **Build**, **Review**), the
 agent count, `agentsCardProgressOf` (**2 of 3 done**) and the word of the
 loudest child. Under the head, `AgentsCardStrip` draws one segment per agent
-(running pulses, done is quiet, failed red, needs you amber), then one row each
+in the hue of its role (`agentRoleToneOf`, neutral for an unknown role). Done is
+solid. Running is solid up to its time over the expected time
+(`agentRunFractionOf`, the estimate the row clock shows) and the same hue
+translucent after it; with no estimate the whole segment is translucent and
+pulses. Queued is a thin translucent segment. Failed stays red and needs you
+amber. Reduced motion draws no growth transition. Then one row each
 (`AgentsCardRow`, rows from `agentRowsOf`, one state from `agentRowStateOf`).
 The trace keeps `AutoChildCard` ([children.md](children.md)).
 

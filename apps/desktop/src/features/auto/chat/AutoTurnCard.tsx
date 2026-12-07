@@ -69,7 +69,13 @@ export const AutoTurnCard = ({
         ) : null}
       </div>
       <AgentsCardStrip
-        segments={rows.map((row) => ({ key: row.delegation.id, state: row.state }))}
+        segments={rows.map((row) => ({
+          key: row.delegation.id,
+          state: row.state,
+          role: row.card.role,
+          agentId: row.card.childAgentId,
+          estimateKey: row.estimateKey,
+        }))}
       />
       {replies.map((reply) => (
         <AutoCardReply key={reply.key} reply={reply} />

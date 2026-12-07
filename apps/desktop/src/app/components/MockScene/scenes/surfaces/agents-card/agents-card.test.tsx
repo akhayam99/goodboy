@@ -118,6 +118,21 @@ describe('the agents card scenes', () => {
     expect(container.querySelector('[data-segment="running"]')).not.toBeNull();
   });
 
+  it('hues each strip segment by role and fills the running ones to their share', async () => {
+    const { container } = mount({ id: 'agents-card-3-running-dark' });
+
+    await screen.findByText('1 of 3 done', undefined, WAIT);
+    const roles = [...container.querySelectorAll('[data-segment]')].map((node) =>
+      node.getAttribute('data-role'),
+    );
+    expect(roles).toEqual(['implementer', 'tester', 'ci-fixer']);
+    const running = container.querySelector('[data-segment="running"]');
+    expect(running?.getAttribute('data-tone')).toBe('success');
+    expect(running?.querySelector('[data-segment-base]')?.getAttribute('data-translucent')).toBe(
+      'true',
+    );
+  });
+
   it('shows a cost on each row that has spent', async () => {
     const { container } = mount({ id: 'agents-card-3-finished-light' });
 
