@@ -14,12 +14,11 @@ type Props = {
 
 type Claims = Readonly<Record<HeadClaimParams['part'], number>>;
 
-const NO_CLAIMS: Claims = { page: 0, reading: 0, row: 0 };
+const NO_CLAIMS: Claims = { page: 0, reading: 0 };
 
 export const SessionHeadFrame = ({ head, children }: Props) => {
   const [frame, setFrame] = useState<HTMLElement | null>(null);
   const [page, setPage] = useState<HTMLElement | null>(null);
-  const [row, setRow] = useState<HTMLElement | null>(null);
   const [aside, setAside] = useState<HTMLElement | null>(null);
   const [lead, setLead] = useState<HTMLElement | null>(null);
   const [claims, setClaims] = useState<Claims>(NO_CLAIMS);
@@ -35,18 +34,15 @@ export const SessionHeadFrame = ({ head, children }: Props) => {
   const slots = useMemo<SessionHeadSlots>(
     () => ({
       page,
-      row,
       aside,
       lead,
       frame,
       isPageClaimed: claims.page > 0,
       isReadingClaimed: claims.reading > 0,
-      isRowClaimed: claims.row > 0,
       setPage,
-      setRow,
       claim,
     }),
-    [page, row, aside, lead, frame, claims, claim],
+    [page, aside, lead, frame, claims, claim],
   );
   return (
     <SessionHeadSlotsContext.Provider value={slots}>

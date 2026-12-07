@@ -147,12 +147,12 @@ const mountLead = async ({ hasSecondRun = false }: SeedParams = {}) => {
   return view;
 };
 
-const rowOf = (): HTMLElement => {
-  const row = document.querySelector<HTMLElement>('[data-session-head-row]');
-  if (row === null) {
-    throw new Error('no head row');
+const headOf = (): HTMLElement => {
+  const head = document.querySelector<HTMLElement>('[data-session-head]');
+  if (head === null) {
+    throw new Error('no session head');
   }
-  return row;
+  return head;
 };
 
 const verbosityOfLead = async () =>
@@ -183,26 +183,31 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('the Lead page head', () => {
-  it('is one row: session title, run title, role, state and a menu', async () => {
+  it('is one page head: session name, crumbs, the Lead title with its state and a menu', async () => {
     const { container } = await mountLead();
 
-    const row = await waitFor(rowOf);
-    within(row).getByRole('button', { name: 'Fix the Northwind drawer links' });
-    within(row).getByRole('heading', { name: 'Release checks for payments-api' });
-    within(row).getByRole('img', { name: 'Lead' });
-    within(row).getByRole('img', { name: 'Idle' });
-    expect(within(row).queryByRole('button', { name: /^Limit: / })).toBeNull();
-    within(row).getByRole('button', { name: 'More agent actions' });
-    expect(within(row).queryByRole('button', { name: /^Back/ })).toBeNull();
+    const head = await waitFor(headOf);
+    within(head).getByRole('button', { name: 'Fix the Northwind drawer links' });
+    const page = head.querySelector<HTMLElement>('[data-session-head-page]');
+    if (page === null) {
+      throw new Error('no page slot');
+    }
+    within(page).getByRole('heading', { name: 'Release checks for payments-api' });
+    within(page).getByRole('img', { name: 'Lead' });
+    within(page).getByRole('img', { name: 'Idle' });
+    expect(within(head).queryByRole('button', { name: /Limit: / })).toBeNull();
+    within(page).getByRole('button', { name: 'More agent actions' });
+    within(head).getByRole('button', { name: 'Back to Overview' });
     expect(
       [...container.querySelectorAll('[data-session-crumbs]')].map(
-        (nav) => nav.closest('[data-session-head-row]') !== null,
+        (nav) => nav.closest('[data-session-head]') !== null,
       ),
     ).toEqual([true]);
-    expect(container.querySelector('[data-slot="pane-title-row"]')).toBeNull();
+    expect(container.querySelectorAll('[data-session-head]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-head-nav]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-slot="pane-title-row"]')).toHaveLength(2);
     expect(container.querySelector('[data-agent-settings]')).toBeNull();
     expect(container.querySelector('[data-glance]')).toBeNull();
-    expect(container.querySelectorAll('[data-session-head-row]')).toHaveLength(1);
   });
 
   it('opens the Overview in one click on the session title, with no menu', async () => {
@@ -294,6 +299,6 @@ describe('the Lead page head', () => {
 
     const chip = await screen.findByRole('button', { name: /^Initiative level \d/ });
     expect(chip.closest('[data-composer-toolbar]')).not.toBeNull();
-    expect(container.querySelector('[data-session-head-row]')?.contains(chip)).toBe(false);
+    expect(container.querySelector('[data-session-head]')?.contains(chip)).toBe(false);
   });
 });

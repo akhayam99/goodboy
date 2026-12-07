@@ -147,7 +147,7 @@ describe('Auto: every capability keeps a home in Auto', () => {
 
     expect(await screen.findByRole('region', { name: 'The task' }, WAIT)).toBeDefined();
     expect(screen.queryByText('Open the Lead')).toBeNull();
-    const row = document.querySelector<HTMLElement>('[data-session-head-row]');
+    const row = document.querySelector<HTMLElement>('[data-session-head]');
     expect([...(row?.querySelectorAll('button[data-crumb]') ?? [])].at(-1)?.textContent).toMatch(
       /^Why does the ledger retry post a second credit/,
     );

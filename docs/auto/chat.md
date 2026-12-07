@@ -39,15 +39,15 @@ a message reopens it to **Deciding**.
 
 ## The page
 
-The head is one row (`LeadHead`, `features/session/components/LeadHead/`): the
-session title, the run title with a run switcher, the Lead mark, the state word,
-**Stop** while it runs and a `⋯` menu. There is no back arrow, no
-crumbs, no title row above it and no settings or glance line under it.
+The head is the one page head every session page shares (`SessionPageHead`): the
+session name, the crumbs, then the run title with the Lead mark, the state word and
+a run switcher right after it (`AgentPageHead`, `LeadStateBadge`), and at the right
+**Stop** while it runs and a `⋯` menu (`LeadHeadTail`). The limit sits in the chat
+box footer (`LeadLimitSetting`). No settings or glance line sits under it.
 
-- The session title is one click to the Overview (`upTo`), with no menu, and Back
-  from the Overview returns to the run. A long
-  title cuts the session title first, then the run title; both show whole on
-  hover.
+- The session name is one click to the Overview (`OverviewTitle`), with no menu,
+  and Back from the Overview returns to the run. The first crumb, **Back to
+  Overview**, does the same. A long run title cuts first; both show whole on hover.
 - The run title is the first line of the ask (`autoRootTitleOf`), carried by the
   tree view (`AutoTreeView.rootAsk`, `readFirstUserText`) so no transcript loads:
   the root's first `operator_text`, else its first `user_text` not marked
@@ -82,8 +82,8 @@ a plain agent outside the session head): a dot, the state word, one sentence, th
 spend and the run settings as words, built by `agentGlanceOf`
 through `glanceOf`. It sets `SettingLookContext` to `fact`, so each setting is
 one dotted word that opens its own menu. The Lead page and an agent page in the
-session head draw none: their head row holds a state dot (`AgentHead`,
-`useAgentGlance`).
+session head draw none: their page head holds the state right after the title
+(`AgentStateBadge`, `LeadStateBadge`, `useAgentGlance`).
 
 - The words are always mounted, so an open event
   (`goodboy:open-permission-picker`) opens its popover on its word. The composer's

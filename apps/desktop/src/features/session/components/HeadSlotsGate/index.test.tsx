@@ -12,15 +12,12 @@ const node = (): HTMLElement => document.createElement('div');
 
 const SLOTS: SessionHeadSlots = {
   page: node(),
-  row: node(),
   aside: node(),
   lead: node(),
   frame: node(),
   isPageClaimed: false,
   isReadingClaimed: false,
-  isRowClaimed: false,
   setPage: () => undefined,
-  setRow: () => undefined,
   claim: () => undefined,
 };
 

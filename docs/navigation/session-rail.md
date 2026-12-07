@@ -72,17 +72,15 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
   (`OverviewTitle`).
 - A detail page is drawn by `SessionPageHead` (`SessionHead/SessionPageHead`):
   the session title, the crumbs, then one `page` slot (`data-session-head-page`).
-  The branch, diff, review, pull request and artifact pages fill that slot with
-  `PageHeadFill`: title with its state
-  pill right after it, actions at the right, one details line, then the page's
-  own tabs. A page with no head frame (a mock scene) keeps its own `PaneShell`
+  The Lead page, the agent pages and the branch, diff, review, pull request and
+  artifact pages fill that slot with `PageHeadFill`: title with its state
+  right after it, actions at the right, one details line, then the page's
+  own tabs. `SessionHead` has one detail mode, so no page draws a second head in
+  its body. A page with no head frame (a mock scene) keeps its own `PaneShell`
   header; `useIsHeadFramed` picks which. The slot is null on a hidden kept page
   (`HeadSlotsGate`), so a kept page never draws a head.
-
-- The Lead page is the one head with a single row. When its page claims the `row`
-  slot (`HeadSlotPortal slot="row"`, `isRowClaimed`), `SessionHead` draws only that
-  row: no title row, no crumbs, no back arrow. The session title in it is one
-  click to the Overview ([auto/chat.md](../auto/chat.md#the-page)).
+- On the Lead page and the agent pages the session name is one click to the
+  Overview ([auto/chat.md](../auto/chat.md#the-page)).
 
 ### The title row
 
