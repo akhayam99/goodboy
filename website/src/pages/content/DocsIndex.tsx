@@ -17,7 +17,7 @@ export const DocsIndex = ({ crumbs, docs }: Props) => (
   <ContentPage
     crumbs={crumbs}
     title="Feature guide"
-    lead="How each part of Goodboy works, one area per page."
+    lead="Each page explains how one part of Goodboy works."
     links={
       <a className="refLink" href={SITE.featureGuide}>
         Docs on GitHub

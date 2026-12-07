@@ -8,7 +8,7 @@
 
 ## How Auto picks
 
-Auto picks the same way for roles and tasks: the model chosen for that job on the
+When you leave a model on **Auto**, Goodboy picks the provider, model and effort for you. Auto picks the same way for roles and tasks: the model chosen for that job on the
 default provider, then the next model in that list when your CLI is too old for
 the first, then the next provider in the fallback order when the default is not
 connected.

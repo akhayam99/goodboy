@@ -3,7 +3,7 @@
 > **Read this when** you are drawing the mascot, the lockup, an app icon, a
 > social image or anything else that carries Goodboy's identity. **Not for**
 > in-product color, spacing and component rules (see [DESIGN.md](../DESIGN.md))
-> or the words inside any of it (see [tone-of-voice.md](./tone-of-voice.md)).
+> or the words on any of it (see [writing.md](./writing.md)).
 
 This file covers the identity: the mascot, the lockup, and how both hold up on
 screens nobody here controls. It is how people recognise Goodboy before they

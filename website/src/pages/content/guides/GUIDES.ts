@@ -2,6 +2,7 @@ import type { Guide } from '../Guide';
 import { AGENT_COSTS_GUIDE } from './agentCostsGuide';
 import { AGENTS_MD_GUIDE } from './agentsMdGuide';
 import { AGENTS_TOGETHER_GUIDE } from './agentsTogetherGuide';
+import { CLAUDE_SESSIONS_GUIDE } from './claudeSessionsGuide';
 import { CONTEXT_HANDOFF_GUIDE } from './contextHandoffGuide';
 import { FORGET_GUIDE } from './forgetGuide';
 import { GLOSSARY_GUIDE } from './glossaryGuide';
@@ -16,6 +17,7 @@ import { WORKTREES_GUIDE } from './worktreesGuide';
 export const GUIDES: readonly Guide[] = [
   WORKTREES_GUIDE,
   PARALLEL_AGENTS_GUIDE,
+  CLAUDE_SESSIONS_GUIDE,
   REVIEW_COMMENTS_GUIDE,
   CONTEXT_HANDOFF_GUIDE,
   AGENT_COSTS_GUIDE,

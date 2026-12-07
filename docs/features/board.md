@@ -9,7 +9,7 @@ Home is the first page of a workspace: what needs you, what runs and how much is
 Home is where a workspace opens. It is a short page of cards, each a count with the rows behind it. Home holds no number of its own: each one is the number the Board and the badge show. A count that is still loading draws a skeleton, never a zero. The first Home has **Sessions to finish**, **Needs you** and **Tasks**, and **Next up** once a calendar is connected.
 
 - **Sessions to finish** counts what isn't done yet and splits it by what needs you, what runs, what is in review and what is open. **Open Board** goes to the list.
-- **Needs you** lists the sessions that wait on you, the oldest first. A row names the reason and how long it waited. A permission wait says **Allow and continue** and answers in place; the row leaves once the answer went through. Any other row opens the place that needs you.
+- **Needs you** lists the sessions that wait on you, the oldest first. A row names the reason and how long it waited. A permission wait says **Allow and continue** and answers in place. The row leaves once the answer went through. Any other row opens the place that needs you.
 - **Running now** lists the sessions that run, with how long each has run. It starts hidden: the **Now** pill in the top bar says the same.
 - **Usage** starts hidden. It shows each window of your connected providers with its meter, its percent and when it resets. Without a connected provider it says so and offers **Connect**.
 - **Spend** starts hidden. It shows today with its change from yesterday, the week, a chart of the seven days and the sessions that cost the most. Without spend it says it fills as agents run.
@@ -25,7 +25,7 @@ The corner handle changes the size. Drag it, click it to step through the sizes,
 
 With Customize on, a hidden card waits under **Hidden** at the bottom as **Show …**, in a fixed order. It returns last, at the size it had. **⌘K** has **Hide widget** and **Show widget** for each card.
 
-The layout is saved per workspace right after each change. If saving fails, the layout stays as you made it. **Retry** shows above the list.
+Goodboy saves the layout per workspace right after each change. If saving fails, the layout stays as you made it. **Retry** shows above the list.
 
 With Customize on, a short tip sits above the cards, one at a time. Close it once and it doesn't return. If the close fails, the tip stays and says so.
 
@@ -54,9 +54,9 @@ Merge several pull requests, across sessions and repositories, with one gesture.
 - Before each merge Goodboy reads the pull request again. When an earlier one landed in the same repository, it updates the next branch on the base its pull request targets and waits for its checks to report.
 - While it runs, one line takes the place of the button: "Merging 1 of 2 · #76 notify-relay", then "Updating #305 on main · checks running", then "Merged 2 of 2".
 - **Stop after this one** lets the pull request in flight finish and stops there.
-- The train stops at the first pull request it can't merge and says why. A conflict goes to the Lead, which resolves the rebase; the train never resolves it alone.
+- The train stops at the first pull request it can't merge and says why. A conflict goes to the Lead, which resolves the rebase. The train never resolves it alone.
 
-Nothing merges without your gesture: the train starts from the button and stops when you say so.
+Nothing merges until you start the train, and it stops when you say so.
 
 **Merge when green**, in the branch page menu while checks run, hands the merge to GitHub: it merges the reviewed head once every check passes. **Cancel auto-merge** takes it back.
 
@@ -118,7 +118,7 @@ The signal is the first of these that applies:
 
 While an agent works, a line says what it does, such as "Running pnpm test in payments-api". The hover card, the Now chip and Sessions say the same line. When the signal already names the action that waits on you, such as "1 question for you", the signal itself is the button.
 
-Rest the pointer on a card, or focus its title with the keyboard, to open the hover card with age, linked issues, agent count, cost, the pin and draft review comments. Esc, a click elsewhere or another page closes it. The card's right-click menu holds the rest of the session's verbs, among them **Mark as unread** and **Mark as read**.
+Hover a card, or focus its title with the keyboard, to open the hover card with age, linked issues, agent count, cost, the pin and draft review comments. Esc, a click elsewhere or another page closes it. The card's right-click menu holds the rest of the session's verbs, among them **Mark as unread** and **Mark as read**.
 
 **Mark as read** covers only what you have looked at. A reply that lands after the log you saw stays unread. A save that fails keeps the row unread and says so. A second window, or an answer from your phone, shows the same unread rows, questions and Slack drafts without a reload.
 

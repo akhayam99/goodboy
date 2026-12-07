@@ -39,4 +39,5 @@ export const clearedWorkspaceState = () => ({
   lightAgentSessions: {},
   sessionAgentsError: {},
   boardReady: false,
+  workspaceDetailError: null,
 });

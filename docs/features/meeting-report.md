@@ -6,7 +6,7 @@ Turn the transcript of a call into a short report, with its decisions and action
 
 **Create report** sits in the head of the meeting page and on the card of a meeting that has a transcript. Home never offers it. The report never starts on its own. The button opens a hint field with three chips: **Shorter**, **More numbers** and **For a non developer**. Write your own hint or leave it empty.
 
-Next to the button you pick the agent, with the same picker the start forms use. The choice lasts until you leave the page. The Report tab shows a line before you click. It says how many words it sends. It says too that a copy may remain in the history of your provider. **Show what is sent** opens the exact text.
+Next to the button you pick the agent, with the same picker the start forms use. The choice lasts until you leave the page. The Report tab shows a line before you click. It says how many words it sends and that a copy may remain in the history of your provider. **Show what is sent** opens the exact text.
 
 Once a report exists, the same button reads **Regenerate** and opens the same hint field. The new report replaces the old one in place. While it writes, the old report stays readable and **Stop** keeps it. When the new one lands, **Undo** brings the report before back. Undo lasts until the next regenerate or until you leave the page.
 
@@ -18,7 +18,7 @@ The transcript travels as quoted text. A line in a call may tell the model to re
 
 ### Long calls
 
-A call longer than one request holds is cut by time, each part gets its own answer, and the answers are joined in order. The report then shows the real number of words that were sent. It never shows an estimate.
+Goodboy cuts a call longer than one request holds by time, gets an answer for each part and joins the answers in order. The report then shows the real number of words that were sent. It never shows an estimate.
 
 ### When it fails
 

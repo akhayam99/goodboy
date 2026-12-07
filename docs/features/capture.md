@@ -4,20 +4,20 @@ Jot a todo, a note or a reminder from the top bar, and find it again on one page
 
 ### The pen
 
-The pen sits right of the search in the top bar. Click it, or press **⌘⇧K** (**Ctrl+Shift+K** off macOS), and a box opens under it. Type one line and press Enter. The box clears and a toast offers **Undo**.
+The pen sits right of the search in the top bar. Click it, or press **⌘⇧K** (**Ctrl+Shift+K** off macOS), and a box opens under it. Type one line and press Enter. The box clears, and a toast lets you **Undo** it.
 
-The line under the box shows what will be saved before you save it. It names the kind, the due time, the meeting after **@** and the repo after **#**. The date words are struck out of the text. A reminder says **Fires only while the app is open.** A bare hour such as "alle 5" says whether it read 05:00 or 17:00. A time that has passed moves to the next day, and the line says so.
+Before you save, the line under the box shows what Goodboy will store: the kind, the due time, the meeting after **@** and the repo after **#**. It strikes the date words out of the text. For a reminder, it says **Fires only while the app is open.** For a bare hour such as "alle 5", it tells you whether it read 05:00 or 17:00. If the time has already passed, Goodboy moves it to the next day and the line says so.
 
 - A date or a time makes a **Reminder**. A line that starts with **note:** or **nota:** makes a **Note**. Anything else is a **Todo**. **Tab** changes the kind.
 - Dates and times work in English and Italian: today, tomorrow, tonight, a weekday, "at 9:30", "in 2 hours", "domani alle 9", "venerdì", "tra due ore", "fine giornata". A reminder with no time is due tomorrow at 09:00.
-- Examples sit under the box until you type. Click one to try it.
+- Until you type, examples sit under the box. Click one to try it.
 - **Recent** lists the five latest lines of the workspace. **Open your list** opens the page.
-- While you are in a call you joined from Goodboy, new lines link to that meeting and say so. A switch turns that off.
+- During a call you joined from Goodboy, new lines link to that meeting and say so. A switch turns that off.
 - If the save fails, the box keeps your text and shows why.
 
 ### Your list
 
-**Your list** opens from the Calendar head, beside the day and week choice, with the number of reminders that are due. The pen's **Open your list** and the search (**Todos**, **Notes**, **Reminders**) open it too. The page starts with a link back to Calendar, and says that Tasks stays for what your tools send.
+**Your list** opens from the Calendar head, beside the day and week choice, and shows how many reminders are due. The pen's **Open your list** and the search (**Todos**, **Notes**, **Reminders**) open it too. The page starts with a link back to Calendar and explains that Tasks stays for what your tools send.
 
 - **Today** holds what is due today and anything overdue, which shows in amber. **Later** holds what is due after today. **No date** holds todos and the reminders that wait for CI, an agent or a call, with the trigger written out, for example "When CI is green on #412".
 - **Notes** and **Done** come last. The page shows this workspace, or **All workspaces**.

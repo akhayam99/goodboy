@@ -101,13 +101,14 @@ A response applies only while it is the answer to the newest request.
   value back under the row with Retry, and a toast shows only when the page
   closed first (test: `workspaceSaveErrors.test.tsx`).
 - Worked example: `setCurrentWorkspace` in `store/slices/workspaces/`. It
-  claims one token per switch, reads everything first, and checks `isCurrent()`
-  after each await. Only then does one `set()` clear the old workspace and fill
-  the new one, so a failed read rejects and leaves the old workspace on screen
-  for the caller to report with a retry. A switch that lost to a newer one
-  returns without writing.
-- Test: `setCurrentWorkspace.test.ts` (a late answer for an older workspace is
-  dropped, a failed read keeps the old workspace, the retry switches);
+  claims one token per switch, names the target on screen with its skeletons,
+  then reads the board and the detail, checking `isCurrent()` after each await.
+  Each phase lands in one `set()` only once its reads succeeded, so a failed
+  read leaves the skeletons and names the error with a retry. A switch that
+  lost to a newer one returns without writing.
+- Test: `setCurrentWorkspace.test.ts` and `openWorkspaceFirstPaint.test.ts` (a
+  late answer for an older workspace is dropped, a failed read stays on the
+  target with its error, the retry fills it);
   `latestOnly.test.ts` (a newer request wins, tokens are per key, a stale
   error is dropped, a claim loses to a newer one);
   `store.sqlite-auto-plan-consumed.test.ts` (a late session load and a late

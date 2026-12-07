@@ -269,7 +269,8 @@ describe('audit retry queue, drain worker (happy path)', () => {
       identity: 'test',
     });
     await useAppStore.getState().hydrate();
-    for (let tick = 0; tick < 100; tick += 1) {
+    await useAppStore.getState().setCurrentWorkspace({ id: WORKSPACE_ID });
+    for (let tick = 0; tick < 400; tick += 1) {
       await Promise.resolve();
     }
   }

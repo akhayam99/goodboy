@@ -1,22 +1,10 @@
 import type { GetFn } from './types';
 
-const SEARCH_BACKFILL_DELAY_MS = 5_000;
-
 type Params = {
   readonly get: GetFn;
-  readonly delayMs?: number;
 };
 
-export const scheduleSearchBackfill = ({
-  get,
-  delayMs = SEARCH_BACKFILL_DELAY_MS,
-}: Params): void => {
-  setTimeout(() => {
-    if (!get().hydrated) {
-      return;
-    }
-    void get()
-      .backfillSearchIndex()
-      .catch(() => undefined);
-  }, delayMs);
-};
+export const scheduleSearchBackfill = ({ get }: Params): Promise<void> =>
+  get()
+    .backfillSearchIndex()
+    .catch(() => undefined);

@@ -117,6 +117,7 @@
   "/multi-agent-coding-workflow",
   "/multi-repo-changes-with-coding-agents",
   "/review-ai-generated-pull-requests",
+  "/run-multiple-claude-code-sessions-at-once",
   "/run-multiple-coding-agents-in-parallel",
   "/use-claude-code-codex-cursor-gemini-copilot-together",
   "/why-ai-coding-agents-forget"

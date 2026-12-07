@@ -1,5 +1,7 @@
 ## What
 
+Full sentences: what now works and why.
+
 ## Why
 
 ## Test plan

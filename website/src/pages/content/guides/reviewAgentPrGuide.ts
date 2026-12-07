@@ -19,7 +19,7 @@ export const REVIEW_AGENT_PR_GUIDE = {
       id: 'scope',
       heading: 'Start with scope: does the diff match the goal',
       paragraphs: [
-        "Before you read a line of code, compare the list of changed files with the goal. An agent that was asked to retry a failed refund in payments-api shouldn't touch the invoice formatter. When it did, find out why before you review the rest.",
+        "Before you read a line of code, compare the list of changed files with the goal. An agent that was asked to retry a failed refund in payments-api shouldn't touch the invoice formatter. If it did, find out why before you review the rest.",
         'Look at the size next. A diff ten times larger than you expected usually means the agent solved a wider problem than yours, or rewrote code it could have left alone.',
       ],
       links: [{ label: 'Read the code', href: `${SITE.doc('review')}#read-the-code` }],
@@ -28,8 +28,8 @@ export const REVIEW_AGENT_PR_GUIDE = {
       id: 'plan-and-decisions',
       heading: 'Read the plan and decisions before the diff',
       paragraphs: [
-        'You supervised this agent, so you have more than the diff. You have the goal, the plan you approved and the decisions made along the way. Read them first and review the code as a check of that plan.',
-        'In Goodboy the Context tab of the session holds the goal, the decisions with the reason behind each, and the running summary. Copy context puts them in one paste if you want a second agent to review with the same brief.',
+        'You supervised this agent, so you have more than the diff. You have the goal, the plan you approved and the decisions you made along the way. Read them first and review the code as a check of that plan.',
+        'In Goodboy the Context tab of the session holds the goal, the decisions with the reason behind each, and the running summary. If you want a second agent to review with the same brief, Copy context gives you all three in one paste.',
       ],
       links: [
         { label: 'Decisions', href: `${SITE.doc('context')}#decisions` },
@@ -40,14 +40,14 @@ export const REVIEW_AGENT_PR_GUIDE = {
       id: 'failure-modes',
       heading: 'Six failures to look for',
       paragraphs: [
-        'These come up again and again in agent code, and a quick read of the diff misses most of them because the code looks fluent.',
+        'These come up again and again in agent code. A quick read of the diff misses most of them, because the code looks fluent.',
       ],
       items: [
         {
           id: 'invented-calls',
           title: "A method or package that doesn't exist",
           paragraphs: [
-            'The call reads naturally, and a loosened type can make it compile. Check every new import and every call into a library you did not write against its real documentation.',
+            "The call reads naturally, and a loosened type can make it compile. Check every new import and every call into a library you didn't write against its real documentation.",
           ],
           links: [],
         },
@@ -97,9 +97,9 @@ export const REVIEW_AGENT_PR_GUIDE = {
       id: 'green-build',
       heading: "Don't trust a green build",
       paragraphs: [
-        'A passing check says the tests that exist passed. It says nothing about tests the agent never wrote, or checks that did not run.',
+        "A passing check says the tests that exist passed. It says nothing about tests the agent never wrote, or checks that didn't run.",
         "Open the Checks tab and read the failing and skipped groups, not only the count. Then ask whether the agent ran its checks at all. When a Goodboy fix run couldn't, it says Checks were skipped with the reason, but other runs can stay quiet, so silence isn't proof that anything ran.",
-        'Run the change yourself when it touches something a test cannot see, such as a screen or a script.',
+        "Run the change yourself when it touches something a test can't see, such as a screen or a script.",
       ],
       links: [
         { label: 'Checks', href: `${SITE.doc('review')}#checks-tab` },
@@ -122,7 +122,7 @@ export const REVIEW_AGENT_PR_GUIDE = {
       id: 'checklist',
       heading: 'A one-page checklist',
       paragraphs: [
-        'Work through these in order. Stop at the first one that fails and send it back.',
+        'Work through these in order. Stop at the first one that fails, and send the pull request back.',
       ],
       steps: [
         { text: 'The changed files match the goal, and nothing outside it moved.' },
@@ -148,7 +148,7 @@ export const REVIEW_AGENT_PR_GUIDE = {
       {
         question: "Should I let an agent review another agent's pull request?",
         answer:
-          "It's a useful first pass if the reviewer is a fresh session that has not seen how the code was written, ideally on a different model. It doesn't replace your read, because you hold the goal and the decisions. In Goodboy you can pin a model to the Review step.",
+          "It's a useful first pass if the reviewer is a fresh session that hasn't seen how the code was written, ideally on a different model. It doesn't replace your read, because you hold the goal and the decisions. In Goodboy you can pin a model to the Review step.",
       },
       {
         question: 'How big should an agent pull request be?',
@@ -158,7 +158,7 @@ export const REVIEW_AGENT_PR_GUIDE = {
       {
         question: 'Who is accountable for AI-generated code?',
         answer:
-          'The person who merges it. A pull request opened by an agent still needs an owner, and review is where you take that ownership.',
+          'The person who merges it. A pull request opened by an agent still needs an owner, and review is where you take on that ownership.',
       },
       {
         question: 'Can an agent fix the comments I leave?',

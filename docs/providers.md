@@ -4,8 +4,7 @@
 > Goodboy installs a provider CLI, checks its sign-in or starts it.
 > **Not for** how the model picker groups and shows models ([model-picker.md](model-picker.md)).
 
-Goodboy runs your tasks on the coding agents you already pay for. The detail
-pages for each part are linked below.
+Goodboy runs your tasks on the coding agents you already pay for. This page says how you connect and pick a provider, and links the detail pages for each part.
 
 ## How providers work
 
