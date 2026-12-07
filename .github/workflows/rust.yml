@@ -187,6 +187,10 @@ jobs:
         working-directory: apps/desktop/src-tauri
         run: cargo test --locked --lib -- windows_git_tests native_path dir_link worktree::root
 
+      - name: windows shell and secret tests
+        if: steps.changes.outputs.rust == 'true'
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --locked --lib -- 'windows_shell::' 'secrets::' 'provider_commands::'
       - name: windows query bridge tests
         if: steps.changes.outputs.rust == 'true'
         working-directory: apps/desktop/src-tauri

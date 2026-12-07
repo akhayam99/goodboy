@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { PROVIDER_CONNECT_CAPABILITIES, canLogout, isApiProvider } from '@goodboy/core/providers';
+import { currentPlatform } from '../../../../shared/platform';
 import { useAppStore } from '../../../../store';
 import type { ProviderActionTarget } from '../../../actions/types';
 import { canTestConnection } from '../../components/ProviderStudio/ProviderPage/AccountGroup/ConnectionTest/canTestConnection';
@@ -51,7 +52,7 @@ export const useProviderTarget = ({ info, isReady }: Params): ProviderTarget => 
         isChecking,
         canReauth: isReady && !isApi && capability.tier !== 'manual',
         willSignOutOnReauth: capability.reauthSignsOut === true,
-        canDisconnect: isReady && !isApi && canLogout({ id }),
+        canDisconnect: isReady && !isApi && canLogout({ id, platform: currentPlatform() }),
         onCheck: async () => {
           await refresh();
           if (canTestConnection({ providerId: id })) {

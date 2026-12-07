@@ -116,6 +116,7 @@ mod usage_probe;
 mod util;
 mod window_close;
 mod window_heartbeat;
+mod windows_shell;
 mod work_ledger;
 mod workflows;
 mod worktree;

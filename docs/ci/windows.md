@@ -23,6 +23,12 @@ frontend page:
 - `cargo test --locked --lib` filtered to `windows_git_tests`, `native_path`,
   `dir_link` and `worktree::root`: a worktree past 260 characters, a locked
   file during removal, the short worktree folder, junctions and path compare.
+- `cargo test --locked --lib -- 'windows_shell::' 'secrets::' 'provider_commands::'`:
+  the shells (PowerShell terminal marks, the terminal without marks, a cmd
+  terminal, a script in Git Bash and in a `.cmd` file, the Git Bash env), the
+  Credential Manager round trip of a secret over 2560 bytes, and the
+  PowerShell lifecycle script with a fake `npm.cmd`. The runner ships Git for
+  Windows, so the Git Bash test fails if it is not found.
 - `cargo test --locked --lib -- 'query_bridge::' 'proc::named_pipe::'`: the
   query bridge over its named pipe (a round trip, an anonymous client
   refused, a squatted name never served, a turn's grandchild found by its

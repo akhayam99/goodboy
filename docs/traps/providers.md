@@ -37,6 +37,22 @@ portable-pty kills only the root process. A pty child that `path_env::spawn_pty`
 
 portable-pty 0.9 opens ConPTY with inherit cursor, so the console asks `ESC[6n` and waits about 3 seconds (or hangs on older builds) for a reply. xterm.js answers it for the terminal and the provider login; a pty whose output no terminal view reads passes `CursorReply::FromApp` to `pty::attach`. Never pass `FromApp` to a pty a view also answers: the second reply lands in the shell as typed text.
 
+### On Windows cmd.exe does not read a C runtime command line
+
+portable-pty quotes each argument for the C runtime (`\"` inside quotes). `cmd.exe /c` keeps those backslashes, so a script body handed to it as an argument breaks on the first quote. A script without Git Bash is written to a `.cmd` file of ours and only the file path goes on the line (`windows_shell::script_launch`).
+
+### On Windows a fixed PowerShell script travels encoded
+
+A multi-line script with quotes passed after `-Command` is reparsed by PowerShell's own rules. The terminal prompt hook and the lifecycle scripts go through `-EncodedCommand` (base64 of UTF-16LE), which needs no quoting at all. Never encode text the user typed into it.
+
+### On Windows `$?` after `| Out-Null` is the pipe's, not the command's
+
+`npm ping | Out-Null` leaves `$?` true even when npm failed. Read `$LASTEXITCODE` after a piped native command. A command PowerShell cannot find leaves `$LASTEXITCODE` untouched, so the npm install script checks `Get-Command npm` first.
+
+### On Windows a saved credential holds 2560 bytes
+
+Credential Manager refuses a larger blob, and keyring stores a password as UTF-16, two bytes per unit. `secrets::set` splits a larger value into numbered entries; reach Credential Manager only through `secrets`.
+
 ### `creation_flags` replaces, it does not add
 
 On Windows `CommandExt::creation_flags` overwrites the flags set before it. `guard_windows_spawn` sets `CREATE_NO_WINDOW`; a flag another step needs (a suspended start for a job, say) is combined there, not set in a second call.

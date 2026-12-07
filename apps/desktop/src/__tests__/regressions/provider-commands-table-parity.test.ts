@@ -5,6 +5,7 @@ import {
   PROVIDER_LIFECYCLE_COMMANDS,
   PROVIDER_CONNECT_CAPABILITIES,
 } from '@goodboy/core/providers';
+import type { ProviderActionCommand } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
 
 const RUST_TABLE = readFileSync(
@@ -14,20 +15,30 @@ const RUST_TABLE = readFileSync(
 
 const asRustLiteral = (command: string): string => `"${command.replaceAll('"', '\\"')}"`;
 
+type ListedParams = {
+  readonly command: ProviderActionCommand | undefined;
+};
+
+const listedOf = ({ command }: ListedParams): ReadonlyArray<string> => {
+  if (command === undefined) {
+    return [];
+  }
+  if (typeof command === 'string') {
+    return [command];
+  }
+  return Object.values(command).filter((value): value is string => value !== null);
+};
+
 const commandsOf = (): ReadonlyArray<string> => {
   const found: string[] = [];
   for (const entry of Object.values(PROVIDER_LIFECYCLE_COMMANDS)) {
     if (entry === undefined) {
       continue;
     }
-    found.push(...Object.values(entry.install));
-    found.push(...Object.values(entry.update ?? {}));
-    if (entry.login !== undefined) {
-      found.push(entry.login);
-    }
-    if (entry.logout !== undefined) {
-      found.push(entry.logout);
-    }
+    found.push(...listedOf({ command: entry.install }));
+    found.push(...listedOf({ command: entry.update }));
+    found.push(...listedOf({ command: entry.login }));
+    found.push(...listedOf({ command: entry.logout }));
   }
   return found;
 };

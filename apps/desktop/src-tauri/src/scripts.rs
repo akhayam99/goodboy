@@ -164,10 +164,33 @@ fn exit_code_of(status: &portable_pty::ExitStatus) -> i32 {
     i32::try_from(status.exit_code()).unwrap_or(1)
 }
 
-fn build_script_command(body: &str, cwd: &str, login_env: &[(String, String)]) -> CommandBuilder {
+#[cfg_attr(windows, allow(dead_code))]
+fn bash_command(body: &str) -> CommandBuilder {
     let mut cmd = CommandBuilder::new("bash");
     cmd.arg("-c");
     cmd.arg(body);
+    cmd
+}
+
+#[cfg(not(windows))]
+fn shell_launch(body: &str) -> Result<crate::windows_shell::ScriptLaunch, String> {
+    Ok(crate::windows_shell::ScriptLaunch {
+        command: bash_command(body),
+        note: None,
+        file: None,
+    })
+}
+
+#[cfg(windows)]
+fn shell_launch(body: &str) -> Result<crate::windows_shell::ScriptLaunch, String> {
+    crate::windows_shell::script_launch(body)
+}
+
+fn script_env(
+    mut cmd: CommandBuilder,
+    cwd: &str,
+    login_env: &[(String, String)],
+) -> CommandBuilder {
     cmd.cwd(cwd);
     for (key, value) in login_env {
         cmd.env(key, value);
@@ -177,17 +200,32 @@ fn build_script_command(body: &str, cwd: &str, login_env: &[(String, String)]) -
     cmd
 }
 
+fn mount_env(mut cmd: CommandBuilder, port: Option<u16>) -> CommandBuilder {
+    for (key, value) in crate::mount_port::port_env(port) {
+        cmd.env(key, value);
+    }
+    cmd
+}
+
+#[cfg(test)]
+fn build_script_command(body: &str, cwd: &str, login_env: &[(String, String)]) -> CommandBuilder {
+    script_env(bash_command(body), cwd, login_env)
+}
+
+#[cfg(test)]
 fn script_command_in_mount(
     body: &str,
     cwd: &str,
     login_env: &[(String, String)],
     port: Option<u16>,
 ) -> CommandBuilder {
-    let mut cmd = build_script_command(body, cwd, login_env);
-    for (key, value) in crate::mount_port::port_env(port) {
-        cmd.env(key, value);
+    mount_env(build_script_command(body, cwd, login_env), port)
+}
+
+fn remove_launch_file(file: Option<&std::path::Path>) {
+    if let Some(file) = file {
+        crate::windows_shell::remove_script_file(&std::env::temp_dir(), file);
     }
-    cmd
 }
 
 struct ScriptSpawnRequest<R: Runtime> {
@@ -261,22 +299,36 @@ fn spawn_script<R: Runtime>(request: ScriptSpawnRequest<R>) -> Result<(), Script
         })
         .map_err(|error| ScriptError::Io(error.to_string()))?;
 
-    let mut cmd = script_command_in_mount(
-        &request.body,
-        &request.cwd,
-        crate::path_env::resolved_env(),
+    let launch = shell_launch(&request.body).map_err(ScriptError::Io)?;
+    let script_file = launch.file;
+    let note = launch.note;
+    let mut cmd = mount_env(
+        script_env(
+            launch.command,
+            &request.cwd,
+            crate::path_env::resolved_env(),
+        ),
         request.port,
     );
     let tag = crate::aux_spawn::tag_pty_spawn(&mut cmd, crate::aux_spawn::SpawnKind::Script);
-    let child = crate::path_env::spawn_pty(pair.slave.as_ref(), cmd).map_err(ScriptError::Io)?;
+    let spawned = crate::path_env::spawn_pty(pair.slave.as_ref(), cmd);
+    let child = match spawned {
+        Ok(child) => child,
+        Err(error) => {
+            remove_launch_file(script_file.as_deref());
+            return Err(ScriptError::Io(error));
+        }
+    };
     drop(pair.slave);
 
     let Attached {
         master,
         reader,
         input,
-    } = crate::proc::pty::attach(pair.master, &child, CursorReply::FromApp)
-        .map_err(ScriptError::Io)?;
+    } = crate::proc::pty::attach(pair.master, &child, CursorReply::FromApp).map_err(|error| {
+        remove_launch_file(script_file.as_deref());
+        ScriptError::Io(error)
+    })?;
     let pid = child.process_id();
     if let Some(pid) = pid {
         crate::proc::ledger::record(
@@ -323,6 +375,17 @@ fn spawn_script<R: Runtime>(request: ScriptSpawnRequest<R>) -> Result<(), Script
     };
 
     let ring = new_shared_ring();
+    if let Some(note) = note {
+        let offset = push_shared(&ring, note.as_bytes());
+        let _ = request.app.emit(
+            "script-output",
+            ScriptOutputPayload {
+                run_id: request.run_id.clone(),
+                data: STANDARD.encode(note.as_bytes()),
+                offset,
+            },
+        );
+    }
     let was_stopped = Arc::new(AtomicBool::new(false));
     let registered = register_run(
         &request.registry,
@@ -338,6 +401,7 @@ fn spawn_script<R: Runtime>(request: ScriptSpawnRequest<R>) -> Result<(), Script
         if let Some(mut run) = lock_or_recover(&slot).take() {
             crate::proc::pty::stop(&mut run.child, &run.spawn_id, "duplicate script kill");
         }
+        remove_launch_file(script_file.as_deref());
         return Err(ScriptError::Duplicate(request.run_id));
     }
     request.exited.forget(&request.run_id);
@@ -372,6 +436,7 @@ fn spawn_script<R: Runtime>(request: ScriptSpawnRequest<R>) -> Result<(), Script
         let exit_code = crate::proc::pty::wait_for_exit(&reader_slot, |run| &mut run.child)
             .map(|status| exit_code_of(&status))
             .unwrap_or(-1);
+        remove_launch_file(script_file.as_deref());
 
         crate::proc::ledger::forget(&spawn_id);
         if !owns_run(&registry, &run_id, &reader_slot) {

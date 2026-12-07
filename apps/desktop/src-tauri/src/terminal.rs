@@ -212,8 +212,29 @@ fn locale_fallback(vars: &[(String, String)]) -> Option<&'static str> {
     Some(FALLBACK_LOCALE)
 }
 
+#[cfg_attr(windows, allow(dead_code))]
 fn login_shell() -> String {
     crate::path_env::login_shell()
+}
+
+#[cfg(not(windows))]
+fn shell_command(_is_marked: bool) -> (CommandBuilder, String) {
+    let shell = login_shell();
+    let mut cmd = CommandBuilder::new(&shell);
+    cmd.arg("-l");
+    cmd.arg("-i");
+    (cmd, shell)
+}
+
+#[cfg(windows)]
+fn shell_command(is_marked: bool) -> (CommandBuilder, String) {
+    let cmd = crate::windows_shell::terminal_command(is_marked);
+    let shell = cmd
+        .get_argv()
+        .first()
+        .map(|program| program.to_string_lossy().into_owned())
+        .unwrap_or_default();
+    (cmd, shell)
 }
 
 #[tauri::command]
@@ -323,10 +344,7 @@ fn spawn_terminal<R: Runtime>(request: TerminalSpawnRequest<R>) -> Result<(), Te
         })
         .map_err(|e| TerminalError::Io(e.to_string()))?;
 
-    let shell = login_shell();
-    let mut cmd = CommandBuilder::new(&shell);
-    cmd.arg("-l");
-    cmd.arg("-i");
+    let (mut cmd, shell) = shell_command(hook_dir.is_some());
 
     let effective_cwd = cwd.unwrap_or_else(|| {
         crate::path_env::home_dir()
@@ -345,7 +363,9 @@ fn spawn_terminal<R: Runtime>(request: TerminalSpawnRequest<R>) -> Result<(), Te
     cmd.env("PATH", crate::path_env::resolved_path());
     cmd.env("TERM", "xterm-256color");
     cmd.env("COLORTERM", "truecolor");
-    cmd.env("SHELL", &shell);
+    if cfg!(not(windows)) {
+        cmd.env("SHELL", &shell);
+    }
     for (key, value) in crate::mount_port::port_env(port) {
         cmd.env(key, value);
     }
@@ -1219,6 +1239,7 @@ mod tests {
         assert!(registry.0.lock().unwrap().is_empty());
     }
 
+    #[cfg(unix)]
     #[test]
     fn login_shell_returns_existing_executable() {
         let shell = login_shell();
