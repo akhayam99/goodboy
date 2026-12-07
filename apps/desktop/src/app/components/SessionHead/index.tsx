@@ -32,6 +32,7 @@ export const SessionHead = ({ session }: Props) => {
           'flex min-w-0 shrink-0 flex-col',
           PANE_RHYTHM.head.rows,
           PANE_RHYTHM.headerInset,
+          'group-data-[head-fold=folded]/head:pt-1',
         )}
       >
         <PaneTitleRow
@@ -39,7 +40,7 @@ export const SessionHead = ({ session }: Props) => {
           isHeading
           actions={<SessionHeadActions session={session} isDetail={false} />}
         />
-        <div className="flex min-w-0 items-center gap-3">
+        <div data-head-folds="" className="flex min-w-0 items-center gap-3">
           <div className="flex min-w-0 flex-1 flex-col">
             <SessionPageTabs session={session} />
           </div>

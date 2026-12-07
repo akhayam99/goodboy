@@ -243,3 +243,153 @@ describe('revealEngine with lanes', () => {
     expect(headerState({ region })).toBe('hidden');
   });
 });
+
+const FOLD_ROOM_PX = 60;
+
+type Folding = Page & {
+  readonly head: HTMLElement;
+  readonly stop: HTMLButtonElement;
+  readonly scroller: PageScroller;
+  readonly detach: () => void;
+};
+
+const foldingOf = (): Folding => {
+  const head = document.createElement('div');
+  const stop = document.createElement('button');
+  stop.textContent = 'Stop run';
+  head.append(stop);
+  const region = document.createElement('div');
+  const header = document.createElement('div');
+  const body = document.createElement('div');
+  region.append(header, body);
+  document.body.append(head, region);
+  const engine = revealEngine({
+    regionRef: { current: region },
+    headerRef: { current: header },
+    bodyRef: { current: body },
+    fold: {
+      headRef: { current: head },
+      roomOf: () => FOLD_ROOM_PX,
+      setFolded: ({ isFolded }) =>
+        head.setAttribute('data-head-fold', isFolded ? 'folded' : 'open'),
+    },
+  });
+  const detach = engine.attach();
+  const scroller = scrollerOf({ body });
+  engine.reveal.register(scroller);
+  return { region, body, engine, head, stop, scroller, detach };
+};
+
+type HeadParams = {
+  readonly head: HTMLElement;
+};
+
+const foldOf = ({ head }: HeadParams): string | null => head.getAttribute('data-head-fold');
+
+describe('revealEngine with a head that folds', () => {
+  it('folds the head after 24px down and opens it after 8px up', () => {
+    const { head, scroller } = foldingOf();
+    userScroll({ viewport: scroller.viewport, top: 20 });
+    expect(foldOf({ head })).toBe('open');
+
+    userScroll({ viewport: scroller.viewport, top: 30 });
+    expect(foldOf({ head })).toBe('folded');
+    flushFrames();
+
+    userScroll({ viewport: scroller.viewport, top: 25 });
+    expect(foldOf({ head })).toBe('folded');
+    userScroll({ viewport: scroller.viewport, top: 22 });
+
+    expect(foldOf({ head })).toBe('open');
+  });
+
+  it('opens the head at the top of the page', () => {
+    const { head, scroller } = foldingOf();
+    userScroll({ viewport: scroller.viewport, top: 900 });
+    flushFrames();
+    expect(foldOf({ head })).toBe('folded');
+
+    appScroll({ viewport: scroller.viewport, top: 0 });
+
+    expect(foldOf({ head })).toBe('open');
+  });
+
+  it('opens the head when a click lands on the folded row, not on its buttons', () => {
+    const { head, stop, scroller } = foldingOf();
+    userScroll({ viewport: scroller.viewport, top: 900 });
+    flushFrames();
+
+    stop.click();
+    expect(foldOf({ head })).toBe('folded');
+    head.click();
+
+    expect(foldOf({ head })).toBe('open');
+  });
+
+  it('opens the head when keyboard focus lands inside it', () => {
+    const { head, stop, scroller } = foldingOf();
+    userScroll({ viewport: scroller.viewport, top: 900 });
+    flushFrames();
+
+    vi.spyOn(stop, 'matches').mockReturnValue(true);
+    stop.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+
+    expect(foldOf({ head })).toBe('open');
+  });
+
+  it('opens the head on a reset, the way a tab change does', () => {
+    const { head, scroller, engine } = foldingOf();
+    userScroll({ viewport: scroller.viewport, top: 900 });
+    flushFrames();
+
+    engine.reset();
+
+    expect(foldOf({ head })).toBe('open');
+  });
+
+  it('keeps the head open while less than its fold room is left to scroll', () => {
+    const { head, scroller } = foldingOf();
+    const end = CONTENT_PX - VIEW_PX;
+
+    userScroll({ viewport: scroller.viewport, top: end - FOLD_ROOM_PX + 10 });
+
+    expect(foldOf({ head })).toBe('open');
+  });
+
+  it('keeps a reader pinned to the end in place and folded while the app follows new lines', () => {
+    const { head, scroller } = foldingOf();
+    userScroll({ viewport: scroller.viewport, top: 900 });
+    flushFrames();
+    const end = CONTENT_PX - VIEW_PX;
+
+    appScroll({ viewport: scroller.viewport, top: end });
+    flushFrames();
+
+    expect(scroller.viewport.scrollTop).toBe(end);
+    expect(foldOf({ head })).toBe('folded');
+  });
+
+  it('never lets a page kept behind an inert layer fold the head', () => {
+    const { head, region, scroller, engine } = foldingOf();
+    userScroll({ viewport: scroller.viewport, top: 900 });
+    flushFrames();
+    head.setAttribute('data-head-fold', 'open');
+
+    region.setAttribute('inert', '');
+    engine.reset();
+    userScroll({ viewport: scroller.viewport, top: 1000 });
+    flushFrames();
+
+    expect(foldOf({ head })).toBe('open');
+  });
+
+  it('opens the head when the page leaves', () => {
+    const { head, scroller, detach } = foldingOf();
+    userScroll({ viewport: scroller.viewport, top: 900 });
+    flushFrames();
+
+    detach();
+
+    expect(foldOf({ head })).toBe('open');
+  });
+});

@@ -15,7 +15,7 @@ type Props = {
 export const BranchTools = ({ sessionId, canStartRun }: Props) => {
   const { mountPath, mount } = useBranchIdentity({ sessionId });
   return (
-    <div data-slot="branch-tools" className="flex shrink-0 items-center gap-1">
+    <div data-slot="branch-tools" data-head-folds="" className="flex shrink-0 items-center gap-1">
       {canStartRun ? (
         <IconButton
           icon={Plus}

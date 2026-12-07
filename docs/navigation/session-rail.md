@@ -83,6 +83,13 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
   (`HeadSlotsGate`), so a kept page never draws a head.
 - On the Lead page and the agent pages the session name is one click to the
   Overview ([auto/chat.md](../auto/chat.md#the-page)).
+- While you read, the head folds to one 40px row: the session name and a
+  chevron, the page title with its state, its actions, then New and Close. The
+  trail, the details line, the tabs, the tab actions and the branch tools fold
+  away (`data-head-folds`); a running job's banner stays. The Overview keeps its title row and
+  folds its tabs. It folds and opens with the numbers of every page header
+  ([styling.md](../styling.md#a-header-that-steps-aside-while-you-read)), and a
+  click on the folded row, off its buttons, opens it.
 
 ### The title row
 
@@ -403,3 +410,7 @@ sessions), **Mark all as read**, and **Reset** while anything is off its default
 - `SessionPageHead/index.test.tsx` pins the trail (name first, no crumb equal to
   the title row, New and Close as icons). `validate-scenes --only head-height`
   measures the head heights and the head on the content's left edge.
+- `SessionPageHead/fold.test.tsx` folds and opens the head on the Lead, Branch
+  and Overview pages (24px down, 8px up, the top, focus, a click, a tab change)
+  and keeps the page frame and a pinned chat in place; the `session-head-folded-*`
+  scenes draw it folded.
