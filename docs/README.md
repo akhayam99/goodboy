@@ -214,9 +214,11 @@ The recipe column links the steps for the change you are about to make: [recipes
     [Comments](navigation/branch-comments.md),
     [Commits](navigation/branch-commits.md) and
     [Checks and Work](navigation/branch-work.md).
-- [tone-of-voice.md](tone-of-voice.md): when you write any text a user
-  reads, like the README, the website, release notes, in-app copy or error
-  messages.
+- [writing.md](writing.md): when you write words a person reads outside
+  the app, like docs, the README, the website, release notes, commits or a
+  PR body.
+- [tone-of-voice.md](tone-of-voice.md): when you write a string inside the
+  product, like a label, help text, an error or what the Lead says.
 - [iconography.md](iconography.md): when you put a glyph on a surface, or
   check which glyph a concept already owns.
 - [brand.md](brand.md): when you draw the mascot, the logo with its name,
@@ -421,7 +423,7 @@ that matches its task. Whoever starts the agent points it here.
   `docs/versioning.md`, `docs/ci/macos.md`.
 - Reviewing a PR: `AGENTS.md`, `CONVENTIONS.md`, `docs/testing.md`.
 - Editing docs: this map, the doc that already covers the topic, and
-  `docs/tone-of-voice.md` only for text users read.
+  `docs/writing.md`.
 
 ## Writing and registering docs
 

@@ -18,7 +18,7 @@ export const AGENTS_MD_GUIDE = {
       id: 'what-each-file-is',
       heading: 'What each file is for',
       paragraphs: [
-        'Both files hold the same kind of text: build and test commands, conventions, and rules the agent cannot guess from the code. The agent reads the file at the start of a session, so you stop repeating those facts in every prompt.',
+        "Both files hold the same kind of text: build and test commands, conventions, and rules the agent can't guess from the code. The agent reads the file at the start of a session, so you don't repeat those facts in every prompt.",
         'AGENTS.md is the file Codex looks for. CLAUDE.md is the file Claude Code looks for. They differ in the name and in the tool that reads them, not in what belongs inside.',
       ],
     },
@@ -26,9 +26,9 @@ export const AGENTS_MD_GUIDE = {
       id: 'who-reads-which',
       heading: 'Which agent reads which file',
       paragraphs: [
-        'Codex reads AGENTS.md. It starts at the project root and walks down to the folder you work in, reads at most one file per folder, and joins them from the root down, so the file closest to your work comes last. It builds this chain once when it starts, and by default it stops adding files once the combined text reaches 32 KiB.',
-        'Claude Code reads CLAUDE.md at the start of every session. It can also read AGENTS.md, but by default only when your working folder and the folders above it hold no CLAUDE.md, .claude/CLAUDE.md or CLAUDE.local.md. When one of them exists, it reads those files and skips AGENTS.md. In /config, the Project instructions setting changes this: claude-md-and-agents-md loads both files. An @AGENTS.md import in CLAUDE.md does the same without the setting.',
-        'Check the version you run, because this behavior is recent. Claude Code reads AGENTS.md directly from version 2.1.277, and some sessions cannot read it at all.',
+        'Codex reads AGENTS.md. It starts at the project root and walks down to the folder you work in, reading at most one file per folder. It joins the files from the root down, so the file closest to your work comes last. It builds this chain once when it starts. By default it stops adding files once the combined text reaches 32 KiB.',
+        'Claude Code reads CLAUDE.md at the start of every session. It can also read AGENTS.md. By default it does so only when your working folder and the folders above it hold no CLAUDE.md, .claude/CLAUDE.md or CLAUDE.local.md. When one of them exists, it reads those files and skips AGENTS.md. To change this, set Project instructions to claude-md-and-agents-md in /config, and it loads both files. An @AGENTS.md import in CLAUDE.md does the same without the setting.',
+        "Check the version you run, because this behavior is recent. Claude Code reads AGENTS.md directly from version 2.1.277, and some sessions can't read it at all.",
       ],
     },
     {
@@ -36,7 +36,7 @@ export const AGENTS_MD_GUIDE = {
       heading: 'Keep one brief for every agent',
       paragraphs: [
         'Two files that say the same thing drift apart. Write the brief once in AGENTS.md and point Claude Code at it. The Claude Code documentation describes two ways.',
-        'The import keeps room for instructions only Claude Code needs. The symlink is fine when you need none, but it is a poor fit on Windows, where a clone can end up with a one-line text file in place of your brief.',
+        "The import keeps room for instructions only Claude Code needs. The symlink is fine when you need none, but it's a poor fit on Windows. There, a clone can end up with a one-line text file in place of your brief.",
       ],
       steps: [
         {
@@ -56,9 +56,9 @@ export const AGENTS_MD_GUIDE = {
       id: 'what-to-put-in',
       heading: 'What to put in it, what to leave out',
       paragraphs: [
-        'Write what the agent cannot read from the code. Name the exact commands to build, test and lint. State the conventions a linter will not catch, and the things the agent must never do. Write "run pnpm test before you commit", not "test your changes".',
+        'Write what the agent can\'t read from the code. Name the exact commands to build, test and lint. State the conventions a linter won\'t catch, and the things the agent must never do. Write "run pnpm test before you commit", not "test your changes".',
         'Keep it short. The Claude Code documentation targets under 200 lines per CLAUDE.md file, because a longer file uses more context and the agent follows it less well. Move rules that matter for one folder into that folder.',
-        "Leave out what changes by the hour. The current goal, yesterday's decisions and the state of the work do not belong in a file you commit once. They go stale, and nobody deletes them.",
+        "Leave out what changes by the hour. The current goal, yesterday's decisions and the state of the work don't belong in a file you commit once. They go stale, and nobody deletes them.",
       ],
     },
     {
@@ -79,7 +79,7 @@ export const AGENTS_MD_GUIDE = {
       id: 'not-enough',
       heading: 'Why a brief file is not enough',
       paragraphs: [
-        'A brief file describes the project. It does not describe the task. When one agent hands work to the next, the next agent also needs the goal, what is already decided and where the work stands.',
+        "A brief file describes the project. It doesn't describe the task. When one agent hands work to the next, the next agent also needs the goal, what's already decided and where the work stands.",
         'Goodboy carries those three with the session, on top of whatever brief file each agent reads. A decision is recorded once with its reason, and planners, implementers, reviewers, debuggers and resolvers read it. A running summary lists what comes next and what the work learned, written for the next agent.',
       ],
       links: [

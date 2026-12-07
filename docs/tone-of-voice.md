@@ -1,12 +1,14 @@
 # Tone of voice
 
-> **Read this when** writing any user-facing string: README, website,
-> release notes, in-app copy, error messages. **Not for** repository language
-> outside product copy (see `CONVENTIONS.md`) or visual layout and typography
-> (see `DESIGN.md`).
+> **Read this when** writing a string inside the product: labels, help text,
+> empty states, errors, toasts, the Lead's messages, the in-app Guide. **Not
+> for** docs, the README, the website, the changelog, commits or PR bodies
+> (see [writing.md](writing.md)), repository language (see `CONVENTIONS.md`)
+> or visual layout and typography (see `DESIGN.md`).
 
-How Goodboy talks. If a human reads the string, these rules apply. That
-covers the README, the website, release notes, in-app copy and error messages.
+How Goodboy talks inside the app. Two sections here, Words to avoid and
+Punctuation, also hold for everything [writing.md](writing.md) covers, and
+that doc links to them instead of repeating them.
 
 ## The shape
 
@@ -14,7 +16,7 @@ Write like someone who's been in the trenches with the reader, not a brand
 talking to a market. There are three voices:
 
 - **Product voice** ("Goodboy does X"): direct, second person, concrete.
-  README, feature sections, in-app labels.
+  In-app labels, help text and errors.
 - **Author voice** ("I built this because…"): first person, conversational.
   Only for the founder note and release blog posts. It never leaks into
   product copy.
@@ -113,8 +115,7 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
 - **Say panel.** A side region of the window is a panel on screen ("Close the
   panel"); column, lane, grid, tier and drawer stay in code.
 - **No trailing period on titles, eyebrows, button labels, or list items.**
-  Body sentences keep theirs. The one exception is a hero line that stands
-  alone, because it is read like a spoken beat ("Stop re-explaining yourself.").
+  Body sentences keep theirs.
 - **Contractions everywhere.** "Couldn't", "haven't", "can't", never "could
   not" or "cannot" in a string the reader sees. `contractions-copy.test.ts`
   scans the rendered copy for could not, cannot, do not, does not, is not, are
@@ -133,7 +134,7 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
 - **One sentence says what Goodboy is.** "One goal in, a reviewed branch
   out." opens the README, the Agents step and the Guide chapter What is
   Goodboy, and `one-sentence.test.ts` keeps them equal. The website hero has
-  its own line, "Your subscription, our harness", and is not bound to it. The
+  its own two lines ([writing.md](writing.md) → Website) and is not bound to it. The
   claim that Goodboy pushes nothing until you say so keeps the same words in
   the README and the Agents step; the README says the app has no servers of
   ours and links Your data. ADE is spelled out once, where the site defines it, and
@@ -167,219 +168,17 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
 
 ### Structure
 
-- **Show the problem, then the fix.** "You have four CLIs open, each holding a
-  different version of the same task. Goodboy holds the context once and
-  hands it to whichever one you run next." Not "Goodboy is an AI orchestration
-  platform."
-- **Concrete over abstract.** "A cheap model to scout, a smart one to plan, a
-  mid one to implement" beats "intelligent multi-model routing".
-- **Specific friction the reader has felt.** "Re-pasting the goal into a new
-  window." "Burning Opus on a one-liner."
-- **No feature inventory dumps.** Pick the few features that matter and write
-  them as scenarios. Leave the rest in a short list, one line each.
-- **Headings name the feature, in one register.** A heading in the README or
-  a feature-area guide names the feature in plain words: "Search and navigation", not
-  "Go anywhere, find anything". A site eyebrow copies the `FEATURES.md` index group
-  name verbatim. A
-  site h2 says what you get in one plain sentence of seven words or fewer,
-  never a question or a slogan. The one brand line, "Stop re-explaining
-  yourself.", heads the Shared context chapter, where the page delivers on
-  it, and stands alone as the last block before the footer.
-- **Don't echo the label in its own title.** Eyebrow "Workflow Studio", title
-  "Build it once, reuse it forever", not "Build the workflow once".
-- **Don't repeat a phrase across sections.** "In one place", then "in one
-  rail", then "all in one place" reads as a tic. Say it once, then vary it.
 - **Don't leak internals.** No internal names ("rail", "slice", "turn blob").
   No mechanism either: which thread, function or table, or why it broke in the
   code. Name what the reader sees on screen and what changed for them.
-- **A feature page stays short and plain.** Sentences have 30 words or fewer,
-  paragraphs 120 or fewer and a picture description 25 or fewer. The body
-  holds no code identifier and no source path: those go in the
-  `## Under the hood` section at the end of the page. It never says
-  "Experimental" and never names a platform the app does not ship for
-  (macOS and Linux). It names no screen the app retired, such as an Auto
-  agents entry in the session rail. Agents names only the tree of a run's
-  agents. `scripts/check-doc-budget.mjs` counts the breaches per
-  page and a count only falls. The README, `docs/first-session.md` and the
-  `docs/walkthroughs/` pages sit under the same count. A walkthrough has numbered steps,
-  Harborline data, one line on why it works and 150 to 200 words.
-- **Phrase titles so they still fit as the app grows.** "Turn any issue into a
-  session" outlives "Turn a Linear issue into a session". Name the integration
-  in the body, not the title.
 - **A generated reply's structure is the app's, not the model's.** In the
   resolver, the app writes the verdict and resolution lines, and the agent's
   block fills only the middle. If the agent's block opens with "Fixed in
   `abc1234`.", the reader reads the outcome twice.
-- **Thread the headline through the page.** If the hero promises "stop
-  re-explaining yourself", bring it back where the page delivers on it.
-
-### Layout
-
-- **Put the reassurance next to the action.** "Goodboy is free and
-  source-available" belongs right above the Install button, where the cursor already is.
-- **Keep the sharp word.** "You micromanage which model gets which task" lands
-  harder than "you babysit". Between two true words, take the one with edge.
-
-### Site copy
-
-The home page is the reference. Copy for a new section reads like the one next
-to it.
-
-- **The hero is two short lines.** "Your subscription" and "Our harness", one
-  per line, no comma and no full stop. The eyebrow above says what it is and
-  where it runs. The lead under it is one sentence on what the developer does
-  with it.
-- **An h2 is the outcome, not the feature.** "The same task for a third of the
-  bill", "Connect your repos once", "Stop re-explaining yourself". Seven words
-  or fewer.
-- **A lead has two sentences, and each one gets its own line.** The first is
-  the developer's situation ("You probably work across more than one
-  project."). The second is what Goodboy does about it. Break the line where a
-  sentence ends, never in the middle of one. Put a small gap between the two
-  lines when they are two thoughts, none when the second carries on the first.
-- **One beat per caption.** A caption under a mock is ten words or fewer, in
-  the present tense, and says the one thing that just moved on screen ("The
-  old one stays, marked Replaced.").
-- **One link per section, and no repeats.** A section ends on one centred
-  "See more". The hero has no second call to action when the header already
-  has it.
-- **Leave out what the picture already says.** No count of repos next to a
-  goal, no label on a chip that only needs its colour.
-- **Mock data is believable.** Each role picks its own model and effort from
-  the models the app ships, and two agents with the same role do not have to
-  share one. Never write a model the catalog does not have.
-- **Proper words, not cute ones.** "Read" in the past tense, "it's" only for
-  "it is", no "babysitting", no "seamless".
-
-### Release notes
-
-The changelog is the one place allowed to sell a little, and it earns that by
-being short. The lead line is the pitch. Everything under it is plain fact.
-The exact contract Goodboy reads (headings, the one-way paragraph, the hidden
-`area`/`screen`/`image`/`pr` meta) is [release-command.md](release-command.md)
-Format; this section is about how the words in it should read.
-
-- **The heading names the capability, not a mood.** "Pull requests carry the
-  queued check state" not "The pull request tells the truth". Objects do not
-  tell, know, feel or remember.
-- **Budget the length.** The headline feature gets a lead line plus at most
-  three short paragraphs. Every other feature gets one or two. A fix gets one
-  line. Cut any paragraph that explains why the old behavior existed.
-- **Never explain the mechanism.** A fix says what the reader saw before and
-  what they see now, then stops. No thread names, no function, variable, table
-  or module names, no "the cause was X", no account of how the bug happened or
-  how the fix works inside. The internals belong in the PR description and the
-  commit message. Nobody outside the team reads a changelog to learn them. The
-  announcement post follows this rule too.
-- **Say what ships, and stop there.** Public copy (README, docs, website,
-  changelog, posts) describes what Goodboy does. Some things belong in the pull
-  request description and the issue tracker, not in the copy: verification
-  status, open gaps, trade-offs and work not done yet. No "Follow-up:" lines,
-  no "known limits" sections, no "not yet", no caveat paragraphs.
-
-### What stays out
-
-A line earns its place by being something a user can see or do. Keep these out
-of every entry, title and fixed line:
-
-- Anything a user cannot see: refactors, tests, CI, tooling, docs, file or
-  store layout, renames, performance work nobody can feel, and things the
-  previous release already said.
-- File paths, function, module, setting-key and tool names, and any
-  "how it works" detail. Names a user reads in the app are fine.
-- Filler that says a change happened without saying which: "generic copy
-  improvements", "various fixes", "polish", "cleanup". Name the one thing the
-  user will notice, fold several small ones on one screen into a single
-  `Fixed` line that names the screen, or drop them.
-- A one-line wording tweak as an entry or a picture. It is a grouped line, or
-  nothing.
-- Sales words and tells of generated text: "seamless", "powerful",
-  "supercharge", "unlock", titles shaped like "Your X, made better", grand
-  absolutes ("always", "never", "everything"), and lists of three nouns joined
-  by middots or commas for rhythm.
-
-Write each sentence as a developer would say it to a teammate: verb first, one
-concrete thing, the screen or key by its name in the app.
-
-### Grounded
-
-- **Don't oversell.** "Reads and comments on Linear issues" not "Full Linear
-  integration". Claim what the app does today, nothing bigger.
-- **Invite, don't disclaim.** "Try it on real work, open an issue when
-  something feels off" beats "Production-ready since day one" and beats a list
-  of what is missing.
-- **The license is one line.** Name it, link it, stop. Its terms live in
-  `LICENSE.md`.
+- **Don't repeat a phrase across a screen.** "In one place", then "in one
+  rail", then "all in one place" reads as a tic. Say it once, then vary it.
 
 ## Examples
-
-### Headlines
-
-Bad:
-
-> Revolutionize Your AI Workflow with Unified Multi-Provider Orchestration
-
-Good:
-
-> Stop re-explaining yourself.
-
-Bad:
-
-> AI-Powered Workspace for the Modern Developer
-
-Good:
-
-> One inbox for every pull request
-
-### Feature copy
-
-Bad:
-
-> Goodboy leverages advanced AI routing to seamlessly orchestrate your agents
-> across providers, unlocking unprecedented productivity gains.
-
-Good:
-
-> Each task goes to the right model, and Goodboy gives you a heads-up before you
-> burn Opus on a one-liner. Every session shows its cost in real time.
-
-### Workflow description
-
-Bad:
-
-> Create powerful multi-step automations with our intuitive workflow builder.
-
-Good:
-
-> Refactor incoming? Set up a sequence: a cheap model to scout, a smart one to
-> plan, a mid one to implement, another to review, and a final one to open the
-> PR. Each step uses the right model, so you're never paying Opus prices to run
-> a grep.
-
-### Install instructions
-
-Bad:
-
-> Get started instantly with our blazing-fast installer.
-
-Good:
-
-> No waitlist, no email, no sign-up. Plug in the Claude, Cursor, Codex or
-> Antigravity you already pay for and you'll be running on your own machine in a
-> minute.
-
-### Fix line
-
-Bad:
-
-> Five of seven launches used to show a window with a title bar and nothing in
-> it. Every database call the boot makes ran on the thread that paints, so a
-> slow query parked the thread. Those calls now run off it.
-
-Good:
-
-> Goodboy used to open with a blank window five times out of seven. It now
-> paints on every launch.
 
 ### Errors
 
