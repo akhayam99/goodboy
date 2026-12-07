@@ -12,7 +12,12 @@ describe('PROVIDER_LIFECYCLE_COMMANDS', () => {
   });
 
   it('offers a logout on every provider except copilot and agents you run', () => {
-    const without = PROVIDER_IDS.filter((id) => !canLogout({ id }));
+    const without = PROVIDER_IDS.filter((id) => !canLogout({ id, platform: 'darwin' }));
     expect(without).toEqual(['copilot', 'acp']);
+  });
+
+  it('offers no logout on Windows where the vendor documents none', () => {
+    const without = PROVIDER_IDS.filter((id) => !canLogout({ id, platform: 'win32' }));
+    expect(without).toEqual(['cursor', 'gemini', 'copilot', 'acp']);
   });
 });

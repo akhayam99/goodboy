@@ -80,3 +80,47 @@ Windows from git-scm.com, then restart Goodboy." (`proc::git`).
 
 A terminal spawn goes through `path_env::spawn_pty`. On Windows it gets an
 absolute program, an explicit `PATH`, and an error when its folder is missing.
+
+### Shells on Windows
+
+The shells live in `windows_shell.rs`:
+
+- **The embedded terminal** runs the newest `pwsh.exe` under the Program Files
+  folders, then `pwsh` on `PATH`, then the inbox `powershell.exe`, then
+  `System32\cmd.exe`. With `terminal.exitStatus` on, PowerShell starts with
+  `-NoExit -EncodedCommand` and a script that wraps the user's `prompt`
+  function to print the same `633;D;<code>;<command>` mark the zsh hook prints.
+  Nothing is written to a profile or to disk. The code is 0 when `$?` holds, 1
+  when a cmdlet of that history entry failed, else `$LASTEXITCODE`. cmd gets no
+  marks. `SHELL` is not set.
+- **A project script** runs as `bash -c <body>` in Git Bash when it is found
+  (`git-bash.exe` and `bin\bash.exe` up to three folders above `git.exe`, or
+  under `Git` in the Program Files folders and `%LOCALAPPDATA%\Programs`).
+  Without Git Bash the body is written to `%TEMP%\goodboy-scripts\<random>.cmd`
+  and run with `cmd.exe /d /c`, after a note in the output that bash syntax may
+  not work. The file is removed when the run ends, and only a `.cmd` in that
+  folder is ever removed.
+- **A provider install, sign-in or sign-out** runs the row's command in
+  PowerShell with `-NoProfile -ExecutionPolicy Bypass -EncodedCommand` (the
+  policy is for that process only, so the npm `.ps1` shims run). An npm global
+  install keeps the public registry retry, written in PowerShell
+  (`provider_commands::powershell_script`).
+- **Git Bash for agents.** When Git Bash is found and the user has not set it,
+  `command`, `command_with_login_env` and `spawn_pty` set
+  `CLAUDE_CODE_GIT_BASH_PATH` to its `bash.exe`.
+
+The lifecycle rows have a Windows column (`win32` in
+`packages/core/src/providers/provider-commands.ts` and in
+`provider_commands.rs`). A vendor's own documented Windows command goes there.
+When none is documented the column is `null` (`None` in Rust): the step is
+refused as `unavailable` and the card shows the provider's docs link instead of
+running a guess.
+
+### Saved secrets on Windows
+
+Credential Manager holds at most 2560 bytes per credential. `secrets::set`
+stores a larger value as `<key>.part1` to `<key>.partN` plus a marker in
+`<key>`, writes the parts before the marker, and removes parts left from a
+longer value; `read` joins them and fails when a part is missing; `clear`
+removes the marker first (`secrets/chunked.rs`). Writes are serialized. macOS
+and Linux store one entry as before.

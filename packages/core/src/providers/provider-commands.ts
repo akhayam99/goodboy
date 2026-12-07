@@ -1,4 +1,22 @@
-import type { ProviderId, ProviderLifecycleCommands } from '@goodboy/types';
+import type { ProviderId, ProviderLifecycleCommands, ProviderPlatform } from '@goodboy/types';
+
+const OPENCODE_DOCS = 'https://opencode.ai/docs';
+
+const OPENCODE_COMMANDS: ProviderLifecycleCommands = {
+  install: {
+    darwin: 'npm install -g opencode-ai',
+    linux: 'npm install -g opencode-ai',
+    win32: 'npm install -g opencode-ai',
+  },
+  update: {
+    darwin: 'npm install -g opencode-ai@latest',
+    linux: 'npm install -g opencode-ai@latest',
+    win32: 'npm install -g opencode-ai@latest',
+  },
+  login: 'opencode auth login',
+  logout: 'opencode auth logout',
+  docsUrl: OPENCODE_DOCS,
+};
 
 export const PROVIDER_LIFECYCLE_COMMANDS: Partial<Record<ProviderId, ProviderLifecycleCommands>> = {
   anthropic: {
@@ -14,15 +32,17 @@ export const PROVIDER_LIFECYCLE_COMMANDS: Partial<Record<ProviderId, ProviderLif
     },
     login: 'claude auth login --claudeai',
     logout: 'claude auth logout',
+    docsUrl: 'https://code.claude.com/docs/en/setup',
   },
   cursor: {
     install: {
       darwin: 'curl https://cursor.com/install -fsS | bash',
       linux: 'curl https://cursor.com/install -fsS | bash',
-      win32: 'powershell -Command "irm https://cursor.com/install.ps1 | iex"',
+      win32: "irm 'https://cursor.com/install?win32=true' | iex",
     },
-    login: 'cursor-agent login',
-    logout: 'cursor-agent logout',
+    login: { darwin: 'cursor-agent login', linux: 'cursor-agent login', win32: null },
+    logout: { darwin: 'cursor-agent logout', linux: 'cursor-agent logout', win32: null },
+    docsUrl: 'https://cursor.com/docs/cli/installation',
   },
   codex: {
     install: {
@@ -37,14 +57,20 @@ export const PROVIDER_LIFECYCLE_COMMANDS: Partial<Record<ProviderId, ProviderLif
     },
     login: 'codex login',
     logout: 'codex logout',
+    docsUrl: 'https://github.com/openai/codex#installation',
   },
   gemini: {
     install: {
       darwin: 'curl -fsSL https://antigravity.google/cli/install.sh | bash',
       linux: 'curl -fsSL https://antigravity.google/cli/install.sh | bash',
-      win32: 'curl -fsSL https://antigravity.google/cli/install.sh | bash',
+      win32: null,
     },
-    logout: 'rm -rf ~/.gemini/antigravity-cli && echo "antigravity credentials removed"',
+    logout: {
+      darwin: 'rm -rf ~/.gemini/antigravity-cli && echo "antigravity credentials removed"',
+      linux: 'rm -rf ~/.gemini/antigravity-cli && echo "antigravity credentials removed"',
+      win32: null,
+    },
+    docsUrl: 'https://antigravity.google/cli',
   },
   copilot: {
     install: {
@@ -58,68 +84,26 @@ export const PROVIDER_LIFECYCLE_COMMANDS: Partial<Record<ProviderId, ProviderLif
       win32: 'npm install -g @github/copilot@latest',
     },
     login: 'copilot login',
+    docsUrl: 'https://docs.github.com/copilot/how-tos/copilot-cli',
   },
-  opencode: {
-    install: {
-      darwin: 'npm install -g opencode-ai',
-      linux: 'npm install -g opencode-ai',
-      win32: 'npm install -g opencode-ai',
-    },
-    update: {
-      darwin: 'npm install -g opencode-ai@latest',
-      linux: 'npm install -g opencode-ai@latest',
-      win32: 'npm install -g opencode-ai@latest',
-    },
-    login: 'opencode auth login',
-    logout: 'opencode auth logout',
-  },
-  openrouter: {
-    install: {
-      darwin: 'npm install -g opencode-ai',
-      linux: 'npm install -g opencode-ai',
-      win32: 'npm install -g opencode-ai',
-    },
-    update: {
-      darwin: 'npm install -g opencode-ai@latest',
-      linux: 'npm install -g opencode-ai@latest',
-      win32: 'npm install -g opencode-ai@latest',
-    },
-    login: 'opencode auth login',
-    logout: 'opencode auth logout',
-  },
-  moonshot: {
-    install: {
-      darwin: 'npm install -g opencode-ai',
-      linux: 'npm install -g opencode-ai',
-      win32: 'npm install -g opencode-ai',
-    },
-    update: {
-      darwin: 'npm install -g opencode-ai@latest',
-      linux: 'npm install -g opencode-ai@latest',
-      win32: 'npm install -g opencode-ai@latest',
-    },
-    login: 'opencode auth login',
-    logout: 'opencode auth logout',
-  },
-  custom: {
-    install: {
-      darwin: 'npm install -g opencode-ai',
-      linux: 'npm install -g opencode-ai',
-      win32: 'npm install -g opencode-ai',
-    },
-    update: {
-      darwin: 'npm install -g opencode-ai@latest',
-      linux: 'npm install -g opencode-ai@latest',
-      win32: 'npm install -g opencode-ai@latest',
-    },
-    login: 'opencode auth login',
-    logout: 'opencode auth logout',
-  },
+  opencode: OPENCODE_COMMANDS,
+  openrouter: OPENCODE_COMMANDS,
+  moonshot: OPENCODE_COMMANDS,
+  custom: OPENCODE_COMMANDS,
 };
 
 type LogoutParams = {
   readonly id: ProviderId;
+  readonly platform: ProviderPlatform;
 };
 
-export const canLogout = ({ id }: LogoutParams): boolean =>
-  PROVIDER_LIFECYCLE_COMMANDS[id]?.logout !== undefined;
+export const canLogout = ({ id, platform }: LogoutParams): boolean => {
+  const logout = PROVIDER_LIFECYCLE_COMMANDS[id]?.logout;
+  if (logout === undefined) {
+    return false;
+  }
+  if (typeof logout === 'string') {
+    return true;
+  }
+  return logout[platform] !== null;
+};
