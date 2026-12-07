@@ -61,10 +61,15 @@ box footer (`LeadLimitSetting`). No settings or glance line sits under it.
   the head; the Runs rows say them.
 - The limit setting (`LeadLimitSetting`) sits in the composer footer after the
   level chip, and is the only limit control of a Lead. Its popover, **Spend
-  and limit**, holds the figures (`leadSpendRowsOf`: this run or this request, then
-  the Lead and its agents and the Lead share only when agents spent), **Counted to limit**,
-  **Reserved**, **Turns** and the limit form. A share above a quarter on a run above 0.50 USD
-  reads in the warning tone.
+  and limit**, holds **Counted to limit**, **Reserved** and **Turns**
+  (`leadLimitFiguresOf`) and the limit form.
+- The spend chip in the head (`LeadSpendChip`, named "Spend $x") opens a read only
+  popover: the total of this run or this request on top, then the Lead with its
+  share, then the three costliest agents and the rest folded into "n more"
+  (`leadSpendRowsOf`), then counted and reserved on one quiet line from the same
+  `leadLimitFiguresOf`, then **Change the limit**, which opens the footer setting
+  (`autoLimitOpenEvent`). A share above a quarter on a run above 0.50 USD reads in
+  the warning tone.
 - The menu holds **Reply length** first (`LeadReplyLength`, `useLeadReplyLength`,
   one write of `setAgentVerbosity` for this Lead that keeps the latest pick and,
   on a failure, keeps the old length and says why), then **Rename** and **Mark
