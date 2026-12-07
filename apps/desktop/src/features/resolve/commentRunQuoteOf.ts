@@ -16,6 +16,9 @@ type QuoteParams = {
 
 const HEADING = 'The comments this run comes from, word for word:';
 
+const ALREADY_QUOTED =
+  "The chat already quotes these comments for the user. Don't paste them again.";
+
 const locationOf = ({ comment }: QuoteParams): string => {
   if (comment.path === null || comment.path === '') {
     return 'the whole change';
@@ -36,4 +39,4 @@ const quoteOf = ({ comment }: QuoteParams): string => {
 export const commentRunQuoteOf = ({ comments }: Params): string =>
   comments.length === 0
     ? ''
-    : [HEADING, ...comments.map((comment) => quoteOf({ comment }))].join('\n\n');
+    : [HEADING, ...comments.map((comment) => quoteOf({ comment })), ALREADY_QUOTED].join('\n\n');

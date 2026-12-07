@@ -34,7 +34,7 @@ import {
   SETTING_LAST_WORKSPACE_ID,
   SETTING_REOPEN_LAST,
 } from '../features/settings/settings';
-import { agentSpendById } from '../features/session/timeline/agentSpendById';
+import { agentSpendById } from '../shared/utils/agentSpendById';
 import { switchEpoch } from './slices/workspaces/switchEpoch';
 
 vi.mock('@tauri-apps/api/core', async () => (await import('./storyHarness')).tauriCoreModuleMock());

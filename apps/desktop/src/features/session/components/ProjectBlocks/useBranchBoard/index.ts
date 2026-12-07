@@ -16,7 +16,7 @@ import type { BranchBoard } from '../../../central/board/boardTypes';
 import { sessionKpisOf, type SessionKpis } from '../../../central/board/sessionKpisOf';
 import { useTouchedMountIds } from '../../../hooks/useTouchedMountIds';
 import { placedAgentsOf } from '../../../placedAgentsOf';
-import { agentOwnSpendById } from '../../../timeline/agentOwnSpendById';
+import { agentOwnSpendById } from '../../../../../shared/utils/agentOwnSpendById';
 
 type Params = {
   readonly session: Session;

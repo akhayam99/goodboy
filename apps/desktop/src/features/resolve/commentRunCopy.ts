@@ -6,6 +6,10 @@ type PlaceParams = {
   readonly place: string;
 };
 
+type HostParams = {
+  readonly label: string | null;
+};
+
 type TitleParams = {
   readonly title: string;
 };
@@ -52,6 +56,7 @@ export const COMMENT_RUN_COPY = {
   inRun: 'This comment is already in a run.',
   fixing: 'A fix is already working on this comment.',
   note: 'Note',
+  yourNote: 'Your note',
   startRun: 'Start a run',
   startRunNote: 'The Lead plans it first and asks you before anything is kept.',
   fixAsOne: 'Fix as one change',
@@ -71,10 +76,11 @@ export const COMMENT_RUN_COPY = {
   fromComments: ({ count }: CountParams): string =>
     count === 1 ? 'From 1 comment' : `From ${count} comments`,
   fromComment: 'From comment',
-  yourNote: 'Your note',
   reviewComment: 'Review comment',
   open: 'Open',
   resolved: 'Resolved',
+  resolvedOn: ({ label }: HostParams): string =>
+    label === null ? 'Resolved' : `Resolved on ${label}`,
   comments: ({ count }: CountParams): string => `${count} comments`,
   openCount: ({ count }: CountParams): string => `${count} open`,
   showComment: ({ who, place, state, isNote }: ShowParams): string => {

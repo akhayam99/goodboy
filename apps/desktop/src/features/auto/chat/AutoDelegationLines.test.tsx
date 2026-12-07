@@ -68,10 +68,10 @@ describe('AutoDelegationLines', () => {
 
     const line = screen.getByRole('listitem');
     expect(within(line).queryByText('Delegated to')).toBeNull();
-    expect(within(line).getByRole('img', { name: 'Implementer' })).toBeDefined();
+    expect(within(line).getByText('Implementer')).toBeDefined();
     expect(within(line).getByText('work for impl')).toBeDefined();
     expect(within(line).queryByText(/Reserved up to/)).toBeNull();
-    within(line).getByText('Running');
+    within(line).getByRole('img', { name: 'Running' });
     fireEvent.click(within(line).getByRole('button', { name: /^Open / }));
     expect(onOpenChild).toHaveBeenCalledWith('agent-impl');
   });
@@ -139,7 +139,7 @@ describe('AutoDelegationLines', () => {
     const lines = screen.getAllByRole('listitem');
     expect(within(lines[0] ?? document.body).getByText('work for review-a')).toBeDefined();
     expect(within(lines[1] ?? document.body).getByText('work for review-b')).toBeDefined();
-    expect(within(lines[1] ?? document.body).getByRole('img', { name: 'Reviewer' })).toBeDefined();
+    expect(within(lines[1] ?? document.body).getByText('Reviewer')).toBeDefined();
   });
 
   it('draws no plan ask in the transcript, the dock owns it', () => {
@@ -353,7 +353,7 @@ describe('the live child card', () => {
     renderLines({ view: aView({ phase: 'done', delegations: [SETTLED_PLAN] }), onOpenChild });
     const row = screen.getByRole('listitem');
     within(row).getByText('A three part plan.');
-    within(row).getByText('Done');
+    within(row).getByRole('img', { name: 'Done' });
     expect(within(row).getAllByRole('button', { name: /^Open / })).toHaveLength(1);
     expect(within(row).queryByText('Open')).toBeNull();
     fireEvent.click(within(row).getByRole('button', { name: /^Open / }));

@@ -1,7 +1,7 @@
 import { formatUsd } from '@goodboy/ui';
 import type { Agent } from '@goodboy/types';
 import { formatSpan } from '../../../shared/utils/time/formatSpan';
-import { agentOwnSpendById } from '../../session/timeline/agentOwnSpendById';
+import { agentOwnSpendById } from '../../../shared/utils/agentOwnSpendById';
 import { agentEndOf } from './agentEndOf';
 import { agentRunIdsOf } from './agentRunIdsOf';
 import type { WorkspaceScope } from './workspaceScope';
