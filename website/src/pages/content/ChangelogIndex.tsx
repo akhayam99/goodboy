@@ -18,7 +18,7 @@ export const ChangelogIndex = ({ crumbs, releases }: Props) => (
   <ContentPage
     crumbs={crumbs}
     title="Changelog"
-    lead="What each Goodboy release adds, improves and fixes, newest first."
+    lead="See what each Goodboy release adds, improves and fixes, newest first."
     links={
       <>
         <a className="refLink" href={SITE.changelogFeed}>

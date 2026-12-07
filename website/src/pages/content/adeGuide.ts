@@ -30,7 +30,7 @@ export type AdeChoice = {
 
 export const ADE_GUIDE = {
   published: '2026-11-24',
-  updated: '2026-12-04',
+  updated: '2026-12-06',
   title: 'What is an agentic development environment (ADE)?',
   definition:
     'An agentic development environment (ADE) is where you run several coding agents at once and stay in charge of the work. Each agent works on its own branch in an isolated copy of the code, shares context with the others and hands you a diff to review before anything merges. An IDE helps you write code, and an ADE helps you direct the agents that write it.',
@@ -79,7 +79,7 @@ export const ADE_GUIDE = {
         id: 'parallel-sessions',
         title: 'Run agents in parallel',
         need: 'Several goals move at once, and you can see where each one stands.',
-        how: 'Goodboy starts one session for each goal and shows them all on the board, in five lanes from Open to Archive. Each session moves to the lane that matches what is happening in it, and the ones that wait on you sit as cards above the lanes.',
+        how: 'Goodboy starts one session for each goal and shows them all on the board, in five lanes from Open to Archive. Each session moves to the lane that matches what is happening in it, and the ones that wait on you sit at the top of the Running lane.',
         links: [{ label: 'The stage board', href: `${SITE.doc('board')}#stage-board` }],
       },
       {
@@ -134,7 +134,7 @@ export const ADE_GUIDE = {
         id: 'choose-parallel',
         question: 'Can it run several agents at once, and show where each stands?',
         answer:
-          'Look for one place that lists every task, its stage and what waits on you. Several terminals do not count.',
+          "Look for one place that lists every task, its stage and what waits on you. Several terminals don't count.",
       },
       {
         id: 'choose-isolation',
@@ -152,7 +152,7 @@ export const ADE_GUIDE = {
         id: 'choose-review',
         question: 'Do you review the result before it merges?',
         answer:
-          'Look for review comments, changed files and checks in one place, and for a way to turn comments into commits. Nothing should reach your main branch without your gesture.',
+          'Look for review comments, changed files and checks in one place, and for a way to turn comments into commits. Nothing should reach your main branch until you say so.',
       },
       {
         id: 'choose-cost',

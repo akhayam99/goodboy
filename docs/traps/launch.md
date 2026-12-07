@@ -27,6 +27,10 @@ The order and `LaunchReads` are in [architecture.md](../architecture.md) → Boo
 
 A new step that reads agents or projects goes after the group. One that writes what the workspace load reads goes into `runDbMigrations` or the group, never after ready. Prune-only hygiene goes to `runEachOnIdle` after ready.
 
+### The background gate also opens on the launcher
+
+`firstWorkspacePaint` opens when a workspace has painted, and also at the first idle slot after ready when no workspace is opening ([architecture/boot.md](../architecture/boot.md) → After the first workspace paint). So a background task can hold the connection when you pick a workspace from the launcher: keep each task in short batches, as hygiene does, so the open waits at most one batch. A path that ends a load without a paint (a refused switch, the launcher) opens the gate too, or the tasks never run.
+
 ### No query runs before the migrations of this build
 
 `App` starts its subscriptions (the resolve drain, the Auto runtime, the polls) in the render that calls `hydrate`, before migrations finish. Without the schema gate ([architecture.md](../architecture.md) → Database migrations) the first launch after an update reads the old schema, crash capture saves the "no such table" or "no such column" rejection, and the next launch says "The app hit an error last time".
@@ -35,7 +39,7 @@ Only the migration runner and its version probe use `migrationDatabase`, which n
 
 ### A board fact read after the first paint moves cards
 
-`stageInfoOf` reads only memory, so a fact loaded on session open is empty at launch and the session jumps lanes when opened. `loadWorkspaceFacts` reads every session's open questions, Not now and Auto trees inside `loadWorkspaceSnapshot`, in the same `set` as `boardReady`. A new `stageInfoOf` input is read there too, in one query for all sessions (like `listOpenQuestionsForSessions`), and counted in `loadWorkspaceFacts.sqlite.test.ts`. Resolve threads, Slack drafts and artifacts still load on open.
+`stageInfoOf` reads only memory, so a fact loaded on session open is empty at launch and the session jumps lanes when opened. `loadWorkspaceFacts` reads every session's open questions, Not now and Auto trees inside `loadBoardSnapshot` (`setCurrentWorkspace.ts`), in the same `set` as `boardReady`. A new `stageInfoOf` input is read there too, in one query for all sessions (like `listOpenQuestionsForSessions`), and counted in `loadWorkspaceFacts.sqlite.test.ts`. Resolve threads, Slack drafts and artifacts still load on open.
 
 Only `listAutoTreesToRecover` sessions get an Auto view at load, because `autoWaitRootsOf` never waits on a resting tree. A board input that needs a resting tree's view is read there too.
 

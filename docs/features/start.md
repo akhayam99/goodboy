@@ -9,16 +9,16 @@ Write what you want done and press Start. A Lead runs it: it plans only when the
 #### Where the field is
 
 - On a session's Runs place, the **Start a run** field is the page while it has no run. With runs, Runs opens the newest Lead and **New** in the head starts one.
-- **Start** in a session's New menu and ⌘K opens the field. ⌘K also offers **Start from** each preset, which opens it with `~` and the preset name.
+- **Start** in a session's New menu, and ⌘K, open the field. ⌘K also offers **Start from** each preset, which opens it with `~` and the preset name.
 - The branch page header has **Start a run on this branch**. It opens the field on Runs with that branch picked.
-- Setup's last step draws this field too, for a first task the Lead plans, so the first start teaches the second.
+- The last step of setup shows this field too, for a first task the Lead plans.
 
 #### Write the ask
 
 - Under the box, a line reads "Starts as ..." with the reason. It changes as you type, before you press Start.
 - Typing `~` or `@` in an empty field opens the same menu as the chat box. Pick a workflow or a role and the **Plan** row shows it. A name typed in the text still wins over the Plan row.
 - The paperclip, paste and drop attach files and images, whatever the kind. They go with the run to its first agent. A file that can't be attached says why on the box, and the text and the other files stay.
-- ↵ starts, ⇧↵ adds a line.
+- Press ↵ to start and ⇧↵ to add a line.
 
 #### How Goodboy picks
 
@@ -35,10 +35,10 @@ The pick is a rule table in the app, with no model call. Goodboy reads it top to
 - A Lead never follows a workflow you didn't pick.
 - When the ask names a saved workflow, or shares two words of its description and steps, the **Workflow** pill reads "Auto · likely Fix a layout".
 - Picking it from the pill makes it the plan. The Lead may change its steps.
-- A workflow you pick becomes the Lead's plan. The Lead reads its steps every turn, with **Keep steps** or **May change steps**. The first message is your ask, with the process text the workflow holds. The Lead reads each step with its brief and its pinned model every turn.
+- A workflow you pick becomes the Lead's plan, with **Keep steps** or **May change steps**. The first message is your ask with the process text the workflow holds, and every turn the Lead reads each step with its brief and its pinned model.
 - A step pinned to a model keeps that model.
 - A role you named starts that one agent, with no Lead.
-- The reason is kept with the run.
+- Goodboy keeps the reason with the run.
 - If the start fails, the field keeps your text and Start becomes **Retry**.
 
 #### Start on a branch
@@ -49,7 +49,7 @@ The run starts on the picked branch and keeps it for good: it stays under that b
 
 ### One start form
 
-Every door draws the same form: the New session page, a session's Runs page (and so the New menu's **Start**), ⌘K, and the setup first task. The comment drawer of the Branch page draws it too.
+Every place you can start from shows the same form. These are the New session page, a session's Runs page (and so the New menu's **Start**), ⌘K and the setup first task. The comment drawer of the Branch page shows it too.
 
 The New session page and the setup first task show the goal, Pick from Tasks, files and Start, and one line under the goal. Everything else waits behind **Change**. A new session always opens on the Lead. It doesn't reopen on the plan or workflow you used last.
 
@@ -70,7 +70,7 @@ The goal comes first. On the New session page and in setup, the **Plan** row sit
 - **The Lead plans it** is the default, with the **Workflow** pill beside it.
 - The pill reads **Auto**: the Lead picks a workflow or plans alone. It names the one that fits your ask.
 - Open the pill to pick a workflow, each with its "use it when" line. **Auto** writes no workflow. A pick writes that workflow.
-- A pick shows the box **Keep its steps as written** and the steps below. Empty, the Lead may change a step and says why.
+- A pick shows the box **Keep its steps as written** and the steps below. With the box empty, the Lead may change a step and says why.
 - **One agent** shows the role picker in the same row.
 - The line by Start gives one hint on a session's Runs page: what the Lead does, or what the picked workflow checks first. The New session page shows it only for a picked workflow.
 - Start says why it is off, on the New session page and on a session's Runs page alike.
@@ -130,7 +130,7 @@ A run's initiative is one level from 1 to 5: how much the Lead or a workflow doe
 
 A higher level never asks for more than a lower one.
 
-From level 3 a doubt goes first to an agent that knows the product. Its answer shows in the thread with its model, and **Answer differently** sends yours as the next turn without undoing what was done. At 3 and 4 you are asked when it cannot answer; at 5 it never asks you inside the goal.
+From level 3 a doubt goes first to an agent that knows the product. Its answer shows in the thread with its model, and **Answer differently** sends yours as the next turn without undoing what was done. At 3 and 4 you are asked when it can't answer. At 5 it never asks you inside the goal.
 
 #### On a run
 
@@ -187,7 +187,7 @@ Start a session from your goal: write it or pick an issue, then choose the kind 
 
 - The first field is **Goal** ("Describe the goal, or pick one from Tasks"). Write it, or press **Pick from Tasks** in its bottom row to pick an open issue. The issue fills the goal when it is empty and links to the session.
 - **Pick from Tasks** lists your open tasks by source, newest first. Tabs on top narrow it to one source (Linear, GitHub, Sentry, whatever is connected) and count what matches the search.
-- Each row shows the key, the title, its state and its repo or project. Arrows move, Enter picks, Tab reaches the source tabs.
+- Each row shows the key, the title, its state and its repo or project. Use the arrows to move, Enter to pick and Tab to reach the source tabs.
 - A source that didn't load says so in the list with **Retry**.
 - A picked issue whose repository Goodboy recognizes pins that repository in **Projects**.
 
@@ -246,7 +246,7 @@ A pull request waiting on you in Tasks shows **Review pull request** in place of
 **New** in a session opens a menu: **Start**, **Write a report** and **Draw a wireframe**.
 
 - **Start** opens Runs with the field focused.
-- Report and Wireframe draft one from the session in the drawer.
+- Report and Wireframe each draft one from the session in the drawer.
 - Inside a session the field keeps routing on its own. Write the ask, or type `@Scout` or `~Fix a layout` in the field.
 - ⌘K offers the same **Start** and **Start from** each preset.
 - A run you like can be kept from its page with **Save as workflow**.
@@ -274,7 +274,7 @@ The other views of a session open from its head and from the keyboard:
 
 #### Agents
 
-**Agents** lists every agent of the session as a tree, the same set as the run switcher. Each run sits with its agents under it, a Lead first, and an agent you started yourself is a launch of one row with its state word.
+**Agents** lists every agent of the session as a tree, the same set as the run switcher. Each run sits with its agents under it, a Lead first, and an agent you started yourself shows as one row with its state word.
 
 - The tree follows the run you have open, or shows only what is live when nothing is open. **All runs** opens the newest Lead.
 - Click an agent, or press Enter on it, to read it in the page beside the tree. The tree stays open with that agent selected.
@@ -297,7 +297,7 @@ All the work of a session lives in one rail entry, **Runs**: the runs a Lead lea
 
 ### Start blank
 
-Start from the goal instead. **Start blank** opens the session straight on its Overview, where you add the goal, projects and work. The Overview is as wide as Runs, Artifacts and the branch pages, so nothing shifts as you move between them. Once you link an issue, **Write title and goal** drafts both from it for you to review.
+Open an empty session and add the goal, projects and work yourself. **Start blank** opens the session straight on its Overview. The Overview is as wide as Runs, Artifacts and the branch pages, so nothing shifts as you move between them. Once you link an issue, **Write title and goal** drafts both from it for you to review.
 
 ### Named by Goodboy
 

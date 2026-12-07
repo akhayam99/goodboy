@@ -12,11 +12,11 @@ Agents on any provider can read and act on the tools you connected, without hold
 
 ### Tasks
 
-Work from one list instead of seven tabs. Issues, Slack threads, Sentry errors and your pull and merge requests sit together, and the header reads **Tasks** with how many are open in a chip beside it. Tasks opens on **For you**: issues assigned to you, what you starred and what is linked to your sessions. **All** next to it shows everything your tools sent.
+Work from one list instead of seven tabs. Issues, Slack threads, Sentry errors and your pull and merge requests sit together, and the header reads **Tasks** with how many are open in a chip beside it. Tasks opens on **For you**, which holds issues assigned to you, what you starred and what is linked to your sessions. **All** next to it shows everything your tools sent.
 
 #### Read the list
 
-Items come in groups, by source unless you pick **Status**, **Project** or **None** from the grouping button. Items tied to no project sit under **No project**. Each group names its total, shows its first five rows and a **Show all** row.
+Goodboy groups items by source unless you pick **Status**, **Project** or **None** from the grouping button. Items tied to no project sit under **No project**. Each group names its total, shows its first five rows and a **Show all** row.
 
 Every row has the same columns: source, key, title, status, priority and age. A Slack thread has no key and no status. The row is the button, and rows carry no other buttons.
 
@@ -39,7 +39,7 @@ What arrived since you last looked has a small dot before its title, and the chi
 
 #### Open an item
 
-Click a row or press **Enter** to open it in the pane on the right, and move with **j** and **k** while the pane follows. **Open** in the pane shows it at full width; **Back** at the top returns to the list.
+Click a row or press **Enter** to open it in the pane on the right, and move with **j** and **k** while the pane follows. **Open** in the pane shows it at full width, and **Back** at the top returns to the list.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-list-dark.webp">
@@ -73,7 +73,7 @@ Attach a task to work that already exists with **Link to a session**, under the 
 
 ### Trackers
 
-Read Sentry errors with stack trace, breadcrumbs and tags inside Goodboy, and filter them by project. Comment, assign, edit and move issues in Linear and Jira the same way. Sentry stays read and start only: Goodboy never changes a Sentry error. When the work for a Linear or Jira item ships, Next offers to move that item to Done, with Undo.
+Read Sentry errors with stack trace, breadcrumbs and tags inside Goodboy, and filter them by project. Comment, assign, edit and move issues in Linear and Jira the same way. Sentry stays read and start only, so Goodboy never changes a Sentry error. When the work for a Linear or Jira item ships, Next offers to move that item to Done, with Undo.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-sentry-dark.webp">
@@ -90,7 +90,7 @@ A GitLab merge request merges from Tasks the way it does from its Branch page: w
 
 ### Slack: what agents can do
 
-Decide how far agents go in Slack. Tick the channels they follow, then set each action: reading threads is **Allowed** or **Off**, and replying and reacting are **Allowed**, **Ask first** or **Never**. Replies default to **Ask first**, and agents never start new conversations or send direct messages.
+Decide how far agents go in Slack. Tick the channels they follow, then set each action. Reading threads is **Allowed** or **Off**, and replying and reacting are **Allowed**, **Ask first** or **Never**. Replies default to **Ask first**, and agents never start new conversations or send direct messages.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-slack-permissions-dark.webp">
@@ -120,9 +120,9 @@ See screenshots attached in Linear, Jira and GitHub inside Goodboy. Your key goe
 
 ### Records read the same way
 
-Read items from any tool the same way. The header holds the tool mark, the key and the star, with the start action, **Open** and `⋯` (open in the tool, copy the link, refresh) beside them. The title sits on its own line.
+Read items from any tool the same way. The header shows the tool mark, the key and the star. Beside them sit the start action, **Open** and `⋯`, which opens the item in the tool, copies the link or refreshes it. The title sits on its own line.
 
-Under it, the properties come in groups: status, priority and assignee, then project and labels, then pull requests and sessions, then details. Values you can change, like the status or the assignee of a Linear issue, open their menu from the value.
+Under the title, the properties sit in groups: status, priority and assignee, then project and labels, then pull requests and sessions, then details. Click a value you can change, like the status or the assignee of a Linear issue, to open its menu.
 
 The conversation ends with its reply box, **Reply on Linear** or **Reply on GitHub**. On the full page the studio band reads **Tasks › key**, and the Tasks crumb leads back.
 

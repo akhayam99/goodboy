@@ -283,24 +283,34 @@ export const useStartRun = ({
   const startFromDraft = useStartFromDraft();
   const latestRef = useRef(createLatestOnly());
 
+  const targetRef = useRef({ sessionId, workspaceId });
+
   useEffect(() => {
     const latest = latestRef.current;
-    const seed = seedRef;
     return () => {
       latest.cancel({ key: DRAFT_KEY });
       isStartingRef.current = false;
-      setLocalText(seed.current.text);
-      setFile(null);
-      setMountId(seed.current.mountId);
-      setRunAs(seed.current.runAs);
-      setPickedLevel(null);
-      setPickedAutonomy(null);
-      setPickedGuidance(null);
-      clearModel();
-      clearFilesRef.current();
-      setError(null);
       setIsStarting(false);
     };
+  }, [sessionId, workspaceId]);
+
+  useEffect(() => {
+    const target = targetRef.current;
+    if (target.sessionId === sessionId && target.workspaceId === workspaceId) {
+      return;
+    }
+    targetRef.current = { sessionId, workspaceId };
+    setLocalText(seedRef.current.text);
+    setFile(null);
+    setMountId(seedRef.current.mountId);
+    setRunAs(seedRef.current.runAs);
+    setPickedLevel(null);
+    setPickedAutonomy(null);
+    setPickedGuidance(null);
+    clearModel();
+    clearFilesRef.current();
+    setError(null);
+    setIsStarting(false);
   }, [clearModel, sessionId, workspaceId]);
 
   const clearAsked = useCallback(

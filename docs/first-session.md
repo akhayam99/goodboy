@@ -15,7 +15,7 @@ Go from install to a merged pull request in one session. The steps use Harborlin
 
 ### 2. Write the ask
 
-Press ⌘K and choose **Start a run**. On the New session page, write the goal in your own words, such as "Stop retried webhooks posting a second credit". Press **Start**. A Lead runs it: it plans only when the work has parts, then starts the agents it needs.
+Press ⌘K and choose **Start a run**. On the New session page, write the goal in your own words, such as "Stop retried webhooks posting a second credit". Press **Start**. A Lead runs it. It plans only when the work has parts, and then it starts the agents it needs.
 
 ### 3. Watch it on the board
 
@@ -52,11 +52,11 @@ Press **Push** in the Branch header. A short confirm counts the fixes, replies a
 
 ### Next
 
-- [Set up](features/setup.md): agents, workspaces and your tools
-- [Start a task](features/start.md): how Goodboy picks what runs
-- [The board](features/board.md): lanes, cards and bulk select
-- [Review and resolve](features/review.md): the Branch page in full
-- [Workflows](features/workflows.md): steps with their own role, model and effort
+- [Set up](features/setup.md) covers agents, workspaces and your tools.
+- [Start a task](features/start.md) explains how Goodboy picks what runs.
+- [The board](features/board.md) covers lanes, cards and bulk select.
+- [Review and resolve](features/review.md) walks through the Branch page in full.
+- [Workflows](features/workflows.md) explains steps with their own role, model and effort.
 - [Fix a failing check from the board](walkthroughs/fix-a-failing-check.md)
 - [Comment on a plan, then run it](walkthroughs/comment-on-a-plan.md)
 - [Review a pull request with comments in place](walkthroughs/review-with-comments.md)

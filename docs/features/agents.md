@@ -1,26 +1,26 @@
 # Agents
 
-Talk to agents, watch what they do and steer them while they work. You can ask questions without starting a session, see exactly what each agent was told and cost, and stop or redirect one without losing its work.
+Talk to agents, watch what they do and steer them while they work. You can ask questions without starting a session, see exactly what each agent was told and what it cost, and stop or redirect one without losing its work.
 
 ### Workspace chat
 
 Ask about the workspace without starting a session. **Chat**, in the places rail after **Workflows**, reads every project and never changes a file.
 
-Your first visit opens a new chat, with the message box ready when you opened Chat yourself. An answer writes itself in as it arrives and is there at once when you open the chat again. Every answer names its model beside the provider's mark.
+Your first visit opens a new chat, and if you opened Chat yourself, the message box is ready. An answer appears as it arrives, and it's already there when you open the chat again. Every answer names its model beside the provider's mark.
 
 #### Act on an answer
 
-When an answer is worth acting on, **Start work from chat** drafts a session from it. It opens **Start a run** with the brief, routed like any ask. Once the session is saved, the answer keeps one quiet line, **Started** and the session title, that opens it.
+When an answer is worth acting on, **Start work from chat** drafts a session from it. It opens **Start a run** with the brief, routed like any ask. Once you save the session, the answer keeps one quiet line, **Started** and the session title, and a click on it opens the session.
 
 #### Queue a message
 
-Keep writing while an answer runs. **Enter** adds your message to a tray above the box, and it goes out by itself, in order, when the answer ends. Click a queued message to move it back to the box, or remove it. **Stop** keeps the queue. It waits and goes out after your next reply, or at once with **Send now**. A message that couldn't be sent stays in the tray with its reason and **Retry**. A failed answer sends nothing more. Each chat keeps its own queue, so switching chats loses nothing.
+You can keep writing while an answer runs. **Enter** adds your message to a tray above the box, and the tray sends your messages in order when the answer ends. Click a queued message to move it back to the box, or remove it. **Stop** keeps the queue, which goes out after your next reply or at once with **Send now**. A message that couldn't be sent stays in the tray with its reason and **Retry**. A failed answer sends nothing more. Each chat keeps its own queue, so switching chats loses nothing.
 
 #### Archive and rename
 
-- Archive, from the list or the chat header, shows one toast with **Undo**, and ⌘Z does the same. The chat below takes its place.
-- Chats you stop using move to **Idle** so you can archive them.
-- **Archived** at the foot of the list names itself in the studio bar as **Chat › Archived**, and **Chat** goes back to the list.
+- Archiving a chat, from the list or the chat header, shows one toast with **Undo**, and ⌘Z does the same. The chat below takes its place.
+- Chats you stop using move to **Idle**, so you can archive them.
+- When you open **Archived** at the foot of the list, the studio bar reads **Chat › Archived**, and **Chat** goes back to the list.
 - A rename stays open with its error and **Retry** until it saves.
 
 <picture>
@@ -32,63 +32,63 @@ Keep writing while an answer runs. **Enter** adds your message to a tray above t
 
 ### Ask in a session
 
-Ask what is happening in a session without leaving it. **Ask** in the right rail, or **⌘L**, opens a pane beside the page. It stays while you move between Overview, Runs, Artifacts and Context. On a narrow window it lies over the right of the page until you close it.
+Ask what is happening in a session without leaving it. **Ask** in the right rail, or **⌘L**, opens a pane beside the page. It stays open while you move between Overview, Runs, Artifacts and Context. On a narrow window it lies over the right of the page until you close it.
 
-A question to try asks at once. Answers name the agents and files they mention as links. The last answer stays open and earlier ones fold to one line, and **Earlier** brings back a past question.
+A suggested question goes out as soon as you click it. Answers link to the agents and files they mention. The last answer stays open, earlier ones fold to one line, and **Earlier** brings back a past question.
 
-The pane is read only, so it never acts for you. Ask and Chat answer the same way: **Stop** keeps what was written and marks the answer stopped, and a failure keeps the text so far with its reason.
+The pane is read only, so it never acts for you. Ask and Chat answer the same way. **Stop** keeps what was written and marks the answer stopped, and a failure keeps the text so far with its reason.
 
 ### Images in chat
 
-Paste, drop or attach images in the chat message box, up to 10 per message, in PNG, JPEG, GIF or WebP. The model reads them with your question, on Claude and on Codex. The image shows as a thumbnail in the message box and in your message, and a click on it opens it large.
+Paste, drop or attach images in the chat message box, up to 10 per message, in PNG, JPEG, GIF or WebP. The model reads them with your question, on Claude and on Codex. Each image shows as a thumbnail in the message box and in your message, and a click opens it large.
 
-Images of a message or of a hint show as one row of small thumbnails, and what doesn't fit folds into **+N**. The goal keeps every image in view, each with its Remove control. Other files keep their file chip.
+The images of a message or a hint show as one row of small thumbnails, and what doesn't fit folds into **+N**. The goal keeps every image in view, each with its Remove control. Other files keep their file chip.
 
-Opening one image shows the others in a rail on the left. Press the arrow keys or click a thumbnail to move, and Esc to close.
+When you open one image, the others show in a rail on the left. Press the arrow keys or click a thumbnail to move, and press Esc to close.
 
 ### Roles
 
-Give each agent the job it is good at. Nine roles come with the app: **Scout**, **Debug**, **Plan**, **Implement**, **Review**, **Test**, **Resolve**, **Docs** and **Generalist**. A role sets the agent's instructions, its default model and what it hands back.
+Give each agent the job it's good at. The app comes with nine roles: **Scout**, **Debug**, **Plan**, **Implement**, **Review**, **Test**, **Resolve**, **Docs** and **Generalist**. A role sets the agent's instructions, its default model and what it hands back.
 
 **Analyze** on a failing check starts the Debugger. It reproduces the failure and proposes one fix, or two or three options with a recommended one, and you start the one you pick.
 
 ### Agent header
 
-Find an agent, then read who it is before you read its work.
+Find an agent, and see who it is before you read its work.
 
 #### The Runs grid
 
-**Runs** in a session lists every run and every agent you started on one aligned grid: state dot, kind, name, origin, state word, progress, cost and age.
+**Runs** in a session lists every run and every agent you started on one aligned grid, with a state dot, kind, name, origin, state word, progress, cost and age.
 
-- The groups are **Needs you**, **Running**, **Idle** and **Finished**, newest first inside each. A group header counts its rows from two.
+- The groups are **Needs you**, **Running**, **Idle** and **Finished**, with the newest first inside each. A group header counts its rows from two.
 - **Finished** holds the done and closed agents. A reply you haven't read lifts its row and shows a dot.
 - An archived run leaves Runs and stays on its branch page behind **N archived**.
-- A row opens the agent, and its other actions are in the right click menu.
-- A new agent starts from **Start a run** on Runs, or with `@` and a role in its field.
+- Click a row to open the agent, and use the right click menu for its other actions.
+- Start a new agent from **Start a run** on Runs, or type `@` and a role in its field.
 
 #### State words
 
-The grid, the page count and the Running card use the same words:
+The grid, the page count and the Running card use the same words.
 
 - **Needs permission**: the agent waits for a permission.
 - **Needs you**: the agent has an open question.
 - **Needs you**, in the amber of a warning: the agent stopped without asking.
 
-An agent you or a restart stopped stays under **Idle** as **Stopped** until you close it. Its row shows **Continue** (**Connect** when its provider is signed out). **Continue all** at the top of the page brings back two or more that a restart stopped.
+An agent that you or a restart stopped stays under **Idle** as **Stopped** until you close it. Its row shows **Continue**, or **Connect** when its provider is signed out. **Continue all** at the top of the page brings back two or more agents that a restart stopped.
 
 #### On the agent
 
-The role, the task and the mark of the provider the agent runs on share one row with its menu. The menu holds at most five actions: **Rename**, **Send to Lead, read only** (or **Take over from the Lead**, or **Mark finished** on a Lead) and **Delete agent**. **Open in Changes**, **Message this agent**, **Copy name** and **Change model** stay in the right click menu, and the model control stays on the page.
+The role, the task and the mark of the agent's provider share one row with its menu. The menu holds at most five actions: **Rename**, **Send to Lead, read only** (or **Take over from the Lead**, or **Mark finished** on a Lead) and **Delete agent**. **Open in Changes**, **Message this agent**, **Copy name** and **Change model** stay in the right click menu, and the model control stays on the page.
 
-An agent still named by its role is titled by its brief, and a click on the title opens the full text. A double click on the title renames the agent, a run step or a Lead. A step keeps the new name in that run only. A save that fails keeps the old name and shows the error.
+An agent still named by its role is titled by its brief, and a click on the title opens the full text. A double click on the title renames the agent, a run step or a Lead. A step keeps the new name in that run only. If a save fails, the old name stays and the error shows.
 
 The header never repeats the agent's state or model. The state is the line at the end of the conversation, and a footer names the model when it changes.
 
 ### One page per agent
 
-Open any agent or step on its own page, in every kind of run. Every door lands there: the Runs grid, a chat card and a notification.
+Open any agent or step on its own page, in every kind of run. The Runs grid, a chat card and a notification all land there.
 
-The page says who the agent is, why it started, its brief and what came back. Its composer talks to that agent. The panel beside a chat reads **Steps** and keeps the error that **Failed here** points at. A failed child of a Lead has one **Retry** in the dock.
+The page says who the agent is, why it started, what its brief was and what came back. Its composer talks to that agent. The panel beside a chat reads **Steps** and keeps the error that **Failed here** points at. A failed child of a Lead has one **Retry** in the dock.
 
 A row of Now opens that agent's page.
 
@@ -105,12 +105,12 @@ Check exactly what an agent was told. The top of each chat shows the message and
 
 ### Transcript
 
-Follow one agent's work as one conversation you can write in. Each finished turn says in one quiet line what it did ("Read 4 files, ran 8 commands (2 errors)"). A click on the line opens **Steps** beside the conversation at that turn. Then comes the answer, never the running commentary.
+Follow one agent's work as one conversation you can write in. Each finished turn says in one quiet line what the agent did ("Read 4 files, ran 8 commands (2 errors)"). A click on the line opens **Steps** beside the conversation at that turn. The answer follows, without the running commentary.
 
 #### While a turn runs
 
-- The line at the end says what the agent does right now ("Running pnpm in payments-api", "Reading webhook.ts", "Editing ledger.ts", "Writing the answer", or "Thinking" when nothing has happened yet).
-- The answer writes itself in as the turn ends, never trailing the agent by more than a second and a half. A click, a selection or find shows it whole.
+- The line at the end says what the agent is doing right now, such as "Running pnpm in payments-api", "Reading webhook.ts", "Editing ledger.ts" or "Writing the answer". It reads "Thinking" when nothing has happened yet.
+- The answer appears as the turn ends and never trails the agent by more than a second and a half. A click, a selection or find shows it whole.
 - An agent that keeps a task list shows it once, as a checklist that updates in place.
 - The plan, report and wireframe it writes show as chips under its answer.
 - Questions and permission requests appear where you answer them.
@@ -118,22 +118,22 @@ Follow one agent's work as one conversation you can write in. Each finished turn
 
 #### Reading it
 
-- A message you send sits near the top of the view and the reply grows below it. The view doesn't follow the reply: **Scroll to latest** shows when it passes the bottom and takes you to the last line.
+- A message you send sits near the top of the view, and the reply grows below it. The view doesn't follow the reply. **Scroll to latest** shows when the reply passes the bottom and takes you to the last line.
 - A finished answer of plain text shows its first 12 lines with **Show more**. An answer that holds a code block or a table always shows whole. Earlier notes stay folded.
 - **Copy** appears at the end of a message when you point at it or tab to it, and the right click menu of a message always has it.
-- A message you type shows once, as you wrote it. Text Goodboy writes for an agent (a Lead delivery, a delegated brief) never shows as yours and never shows at all.
+- A message you type shows once, as you wrote it. Text Goodboy writes for an agent, such as a Lead delivery or a delegated brief, stays out of the view, so it never shows as yours.
 
 #### Footer and Steps
 
-Each turn ends with a quiet footer with its time. It shows the provider mark and the model once, again when they change, and on a stopped or failed turn. Its tokens and cost are one click away.
+Each turn ends with a quiet footer with its time. The footer shows the provider mark and the model once, and again when they change and on a stopped or failed turn. Its tokens and cost are one click away.
 
-**Steps** on the right holds only the tool rows of every turn: each tool call and file, with its input and output, and no message and no action.
+**Steps** on the right lists each tool call and file of every turn with its input and output, and nothing else.
 
 #### The head
 
-The agent's name is the last crumb of the session head, after the session title and every agent above it. Its state, spend and settings sit on the line under it, with the one action and the menu at its end. A Lead is the exception. Its head is one row. It holds the session title that opens the Overview, the run title with a switcher between runs, the state, one spend chip and a menu with the reply length.
+The agent's name is the last crumb of the session head, after the session title and every agent above it. Its state, spend and settings sit on the line under it, with the one action and the menu at its end. A Lead is the exception, and its head is one row. That row holds the session title that opens the Overview, the run title with a switcher between runs, the state, one spend chip and a menu with the reply length.
 
-A Lead reads its conversation as notes: goal, what was decided, what you said binds the work, open questions and what failed and why. They update after every turn, the chat stays whole, and a line says "Notes updated" with **See notes**. **See notes** opens a **Notes** drawer where each heading and the open questions can be edited; an edit is never overwritten, and editing one heading leaves the others to update. When your message starts a new goal, a card offers two choices. **Start a new Lead** opens a new task with the notes carried over, your limit and your guidance. **Keep it here** moves the goal here and asks no more for it.
+A Lead turns its conversation into notes: the goal, what was decided, what you said binds the work, open questions, and what failed and why. The notes update after every turn, the chat stays whole, and a line says "Notes updated" with **See notes**. **See notes** opens a **Notes** drawer where you can edit each heading and the open questions. Goodboy never overwrites an edit, and editing one heading leaves the others to update. When your message starts a new goal, a card offers two choices. **Start a new Lead** opens a new task with the notes carried over, your limit and your guidance. **Keep it here** moves the goal here and stops asking about it.
 
 A Lead has no side column: its page is the chat. Each agent the Lead starts is a line in the chat, with its role glyph tinted by its state and its task as the title.
 
@@ -146,23 +146,23 @@ A Lead has no side column: its page is the chat. Each agent the Lead starts is a
 
 #### A chain or a plan in the chat
 
-When the Lead runs several agents in order, the chat shows one block instead of one card each. A bar at the top has one segment per agent: green done, blue running, red not ok, empty waiting.
+When the Lead runs several agents in order, the chat shows one block instead of one card each. A bar at the top has one segment per agent: green for done, blue for running, red for not ok and empty for waiting.
 
-Each agent is its card with its step number. A step of a plan with no agent yet is a waiting line. Between two steps, one line says what the first handed to the next. Up to five agents, everything stays open. Past five, done steps fold into one row. Running agents, the next step and any agent that isn't ok stay open. A row you open stays open in that window.
+Each agent gets its own card with its step number. A step of a plan with no agent yet is a waiting line. Between two steps, one line says what the first handed to the next. Up to five agents stay open. Past five, done steps fold into one row, while running agents, the next step and any agent that isn't ok stay open. A row you open stays open in that window.
 
-While agents run, the dock says which step is running and how many run. **Show in chat** scrolls to the block.
+While agents run, the dock says which step is running and how many are running. **Show in chat** scrolls to the block.
 
 ### Agent suggests
 
-When an agent recommends another role, its transcript shows **Agent suggests** with the reason. Pick the provider, model and effort on the card, then press **Start**. The new agent starts with that reason and what the previous agent wrote.
+When an agent recommends another role, its transcript shows **Agent suggests** with the reason. Pick the provider, model and effort on the card, then press **Start**, and the new agent starts with that reason and what the previous agent wrote.
 
 ### Queue or send now
 
-Keep talking while an agent works. **Enter** queues your message for its next turn. **Send now** (**⌘Enter**), in view beside **Queue** for as long as the turn runs, reads it now, interrupting the turn.
+You can keep talking while an agent works. **Enter** queues your message for the agent's next turn. **Send now** (**⌘Enter**) sits beside **Queue** for as long as the turn runs, and it interrupts the turn so the agent reads your message now.
 
 The queue survives a restart. A queued message stays saved until the provider accepts it, so a refused send puts it back and a crash doesn't lose it.
 
-**Send** to an idle agent saves the message the same way first. When it starts at once, you see nothing extra. When it can't start, the message stays above the box:
+**Send** to an idle agent saves the message the same way first. When the agent starts at once, you see nothing extra. When it can't start, the message stays above the box:
 
 - **Not delivered**: the row shows the reason on hover and **Retry**. Click the row to put the text back in the box. It keeps that state after a reload and waits for **Retry**.
 - **Sends when you Continue**: the agent is stopped.
@@ -173,50 +173,50 @@ Other saved messages start on their own when the session opens, and never twice.
 
 Write to an agent the same way everywhere.
 
-- Every message and document field takes markdown with **Write** and **Preview**, and files by paste, drop or **Attach**.
-- A message sends on **Enter** with the same **Send** button in the session, Ask and Chat composers. A document saves on **⌘Enter**.
+- Every message and document field takes markdown with **Write** and **Preview**, and takes files by paste, drop or **Attach**.
+- A message sends on **Enter**, with the same **Send** button in the session, Ask and Chat composers. A document saves on **⌘Enter**.
 - What you type in the message box, in **New session** and in an answer to a question survives a reload and an archive. A send that lands clears it.
 - When every provider is over its limit, a button that sends says so instead of doing nothing.
 - Files go wherever text goes to an agent. That covers Chat, Ask, a reply, an answer to a question, a hint and a denial reason. It also covers a wireframe change, **Move to Auto**, **Launch session** and **Turn into work**.
-- A model chip sits where a turn starts: Chat, Ask, a reply and **Move to Auto**. A field that stays on your machine offers neither.
-- Files on an answer wait in memory until the agent gets them. A reload before that drops them.
+- A model chip sits wherever a turn starts: Chat, Ask, a reply and **Move to Auto**. A field that stays on your machine has none.
+- Files on an answer wait in memory until the agent gets them, so a reload before that drops them.
 
 ### The Lead page
 
-A Lead run and every agent under it share one page, with one session head and no side column. The chat takes the page at the reading width. The dock above the message box shows only the action that applies: **Stop** while agents run, **Approve** while a plan waits. A push is asked on its row in the chat.
+A Lead run and every agent under it share one page, with one session head and no side column. The chat takes the page at the reading width. The dock above the message box shows only the action that applies, which is **Stop** while agents run and **Approve** while a plan waits. A push is asked on its row in the chat.
 
 #### Using the page
 
-- In the chat and in an agent's conversation, the agents it started are lines: a glyph tinted by state, the task, the state word and **Open**. The role is the glyph's tooltip.
-- A page has one **Stop**. On a running agent it sits in the box you type in. **Esc** goes one crumb up.
-- A step of an older run has no run crumb: the Overview comes first. A deep agent keeps the first crumb and the last two, and the crumbs between them fold into one **…** that lists them.
+- In the chat and in an agent's conversation, each agent the Lead started is a line with a glyph tinted by state, the task, the state word and **Open**. The role is the glyph's tooltip.
+- A page has one **Stop**. On a running agent it sits in the box you type in. **Esc** goes up one crumb.
+- A step of an older run has no run crumb, so the Overview comes first. A deep agent keeps the first crumb and the last two, and the crumbs between them fold into one **…** that lists them.
 
 #### An agent's page
 
-An agent's page starts with its task and when it is done. Then come where it runs and what it was given. Where it runs names the provider, the model and the step size. The box you type in names the agent's model.
+An agent's page starts with its task and when it is done, then shows where it runs and what it was given. Where it runs names the provider, the model and the step size. The box you type in names the agent's model.
 
-Under the model, one line says why it runs there, in the Lead's words or by your rule. When a guard moved the Lead's pick or changed its effort, the line says why and the Lead's own words follow. When your account can't run the model asked for, the agent runs on another model of the same strength, on another provider when needed. The first such agent says so and names the model it ran on. An agent started before this release has no why line.
+Under the model, one line says why the agent runs there, in the Lead's words or by your rule. When a guard moved the Lead's pick or changed its effort, the line says why and the Lead's own words follow. When your account can't run the model asked for, the agent runs on another model of the same strength, on another provider when needed. The first such agent says so and names the model it ran on. An agent started before this release has no why line.
 
-**Candidates it weighed** lists every model it weighed when it started. Each shows how much room was left and its agents in the last hour. The first row of a provider also says where that provider sits in your order. A model it couldn't use is struck with the reason.
+**Candidates it weighed** lists every model the agent weighed when it started. Each shows how much room was left and its agents in the last hour. The first row of a provider also says where that provider sits in your order. A model it couldn't use is struck through, with the reason.
 
-Rest on an agent's role glyph to read its whole story. The card shows the task in full and its state with the time. Each model it ran on gets a line with the provider's mark and a small effort meter. Then come its start, its tokens and its cost.
+Hover an agent's role glyph to read its whole story. The card shows the task in full and its state with the time. Each model it ran on gets a line with the provider's mark and a small effort meter, followed by its start, its tokens and its cost.
 
 ### One dock
 
-Everything that needs you sits in one block joined to the box you type in. The header keeps the state word and the spend, and the dock says the sentence.
+Everything that needs you sits in one block joined to the box you type in. The header keeps the state word and the spend, and the dock says what's needed in a sentence.
 
 #### Permissions and questions
 
 - A permission asks there, with **Allow and continue**, **Always allow**, **Deny** and a `⋯` for the rarer answers. One line stays in the chat for each answer, such as "Allowed rm -rf node_modules".
 - A question asks there too, with its options and **Write an answer** in the dock, and the chat keeps "You answered". **Undo** takes the answer back until the agent starts on it.
-- When two asks wait, the dock shows `1 of 2` and the agent goes on once you answered both.
+- When two asks wait, the dock shows `1 of 2`, and the agent goes on once you've answered both.
 - On a Lead, a subagent's permission reaches the same dock and names the agent. **Open Implementer** goes to its page.
 - On a read, **Always allow** names the folder ("Always allow reads in apps/billing") and a session or workspace allow stops the ask. The Lead never asks to read inside your projects, and in Full access it runs without asking, still read only.
 - An **Always allow** that couldn't resume reads **Stopped before your answer** with a filled **Continue**.
 
 #### Failed and stopped
 
-- A failed turn keeps **Retry** in the dock and **Failed here** in the chat. The latter opens its explanation in Steps, even after a later success.
+- A failed turn keeps **Retry** in the dock and **Failed here** in the chat. **Failed here** opens its explanation in Steps, even after a later success.
 - A stopped agent reads **Stopped by you. What it wrote is kept.** with a filled **Continue**. A stopped subagent offers **Continue**, never **Retry**.
 - The Lead's limit, failure and project ask sit there too: **Raise to $20.00**, **Retry**, **Use payments-api**. A next step the Lead proposes waits there as well.
 - When a run ends with changes, the dock lists each branch it works on. A row reads **hl/reinstall-deps 2 files changed** or **hl/ledger-sync 10 commits**, and opens that branch's changes.
@@ -227,7 +227,7 @@ Everything that needs you sits in one block joined to the box you type in. The h
 
 #### Writing while a permission waits
 
-A message you send while a permission waits denies it, and your text is the reason the agent reads.
+A message you send while a permission waits denies it, and your text becomes the reason the agent reads.
 
 - The box says so first: **Your message will deny this, with your text as the reason**. Send reads **Send and deny**, and so does Retry on a **Not delivered** row.
 - On a Lead the message goes to the agent that asks. If that agent can't take it, the message comes back to the box with the reason.
@@ -241,19 +241,19 @@ Stop an agent without losing its work.
 #### Stop
 
 - While a turn runs, the dock says what the agent does now, with its clock and one labeled **Stop**.
-- On a Lead it names what it stops, as in **Stop Lead and 2 agents**. On a step page it reads **Stop this reply**: the step reads Stopped and the run is paused. A single subagent stops from its right click, or from its own page.
+- On a Lead it names what it stops, as in **Stop Lead and 2 agents**. On a step page it reads **Stop this reply**, and then the step reads Stopped and the run is paused. You stop a single subagent from its right click menu or from its own page.
 - Search or run and the right click menu say **Stop** too. **Esc** twice presses that same button, when no menu, drawer or dialog is open.
 - Stopping keeps what the agent wrote and offers **Continue**. A turn that waits on a permission ask stops the same way, and the ask stays undecided.
-- **Stop** waits until the process has exited: the button and the line read **Stopping** and stay busy. When the exit takes more than 5 seconds they read **Still stopping** with **Force stop**, which asks again.
+- **Stop** waits until the process has exited, and the button and the line read **Stopping** and stay busy. When the exit takes more than 5 seconds, they read **Still stopping** with **Force stop**, which asks again.
 - If Goodboy can't stop the agent, the agent stays running with the error shown.
 
-One word halts each thing: **Stop** an agent, **Stop run** a run, and **Pause run** on the run page only. **Stop run** acts at once, and its toast offers **Continue**. One word picks it up: **Continue** an agent, a step or a run, and **Continue all** several.
+**Stop** halts an agent and **Stop run** halts a run. **Pause run** sits on the run page only. **Stop run** acts at once, and its toast offers **Continue**. **Continue** picks up an agent, a step or a run, and **Continue all** picks up several.
 
 #### Stop all
 
-**Stop all running agents (N)** in the session menu and Search or run, and **Stop all (N)** at the top of Runs, stop every running agent of the session without asking. An agent waiting for your permission is included.
+**Stop all running agents (N)** in the session menu and Search or run, and **Stop all (N)** at the top of Runs, stop every running agent of the session. They don't ask first. An agent waiting for your permission is included.
 
-A toast reports "Stopped 4, 1 still running". Its **Continue** brings back each agent that really stopped, with its work kept. It never touches one that is still running, retries only the agents not yet brought back, and skips an agent that has started again.
+A toast reports "Stopped 4, 1 still running". Its **Continue** brings back each agent that really stopped, with its work kept. It never touches an agent that is still running, retries only the agents not yet brought back, and skips an agent that has started again.
 
 #### After a restart
 
@@ -263,11 +263,11 @@ A toast reports "Stopped 4, 1 still running". Its **Continue** brings back each 
 
 ### Quiet agents
 
-Tell a working agent from a stuck one. When a running agent has written nothing and used no processor time for 5 minutes, its row says **Quiet for 12 min** instead of showing only the running time. It keeps running until you stop it, and the note clears the moment it writes again. Goodboy looks every 30 seconds and only says it when it can read the processor time of the agent's processes.
+Tell a working agent from a stuck one. When a running agent has written nothing and used no processor time for 5 minutes, its row says **Quiet for 12 min** instead of showing only the running time. The agent keeps running until you stop it, and the note clears the moment it writes again. Goodboy checks every 30 seconds and only shows the note when it can read the processor time of the agent's processes.
 
 ### Turn footer
 
-See what each turn cost: the model with its provider mark, the duration and the estimated cost on the line, and tokens, cache share and context window in its detail.
+See what each turn cost. The line shows the model with its provider mark, the duration and the estimated cost, and the detail adds tokens, cache share and context window.
 
 ### Tool call states
 
@@ -295,25 +295,25 @@ Do more from the message box. The **+**, named **Add to message**, opens **Attac
 
 ### Attach files
 
-Hand an agent images, PDFs, CSV and text files, up to 10 at a time and 10 MB each, by paste, drop or pick. The reply to an agent takes them too. **Add to message** on a script's output or a terminal adds the text the same way, as a file titled with where it came from, redacted and cut to its last 24,000 characters.
+Hand an agent images, PDFs, CSV and text files, up to 10 at a time and 10 MB each, by paste, drop or pick. The reply to an agent takes them too. **Add to message** on a script's output or a terminal adds the text the same way. It arrives as a file titled with where it came from, redacted and cut to its last 24,000 characters.
 
 ### Drift warning
 
-Hear about it when an agent steps outside its role, like a planner editing files. Goodboy checks each turn against the role and sends a notification.
+Goodboy tells you when an agent steps outside its role, like a planner editing files. It checks each turn against the role and sends a notification.
 
 ### Subagents from plan parts
 
-Run a plan part by part. An implementer given a plan splits into one sub-agent per part, shown as 3.1 and 3.2, and a plan can give each part done-when checks and the files it expects to touch.
+Run a plan part by part. An implementer given a plan splits into one subagent per part, shown as 3.1 and 3.2. A plan can give each part done-when checks and the files it expects to touch.
 
 ### Lead
 
-A Lead hands work to helpers, plans only work with parts and asks you only when your [level of initiative](start.md#initiative) says so. It answers a question itself and reads the code itself. A small change goes to one helper with no review, and the Lead doesn't wake up after it. The Lead fixes a typo itself, in up to 3 files and 30 lines. Its chat shows one card with the files. **Undo edit** takes it back until you push.
+A Lead hands work to helpers, writes a plan only for work with parts, and asks you only when your [level of initiative](start.md#initiative) says so. It answers a question and reads the code itself. A small change goes to one helper with no review, and the Lead doesn't wake up after it. The Lead fixes a typo itself, in up to 3 files and 30 lines. Its chat shows one card with the files, and **Undo edit** takes the change back until you push.
 
-Work with parts gets a plan: a short approach and its steps. Each helper says which step it works. The Lead can add, split or drop a step later, and each change is one line in the chat. A change that only drops steps keeps your approval, and an added or split step asks you again.
+Work with parts gets a plan with a short approach and its steps, and each helper says which step it works on. The Lead can add, split or drop a step later, and each change is one line in the chat. A change that only drops steps keeps your approval, but an added or split step asks you again.
 
-The Lead writes in the first person, in at most three plain sentences. It handles a refusal or a limit itself and speaks up only when you must act, naming your setting and the button.
+The Lead writes in the first person, in at most three plain sentences. It handles a refusal or a limit itself, and it speaks up only when you must act, naming your setting and the button.
 
-When there is something to make, it hands the work to the narrowest role that fits:
+When there is something to make, the Lead hands the work to the narrowest role that fits:
 
 - a CI fixer for a red check
 - a Scribe for pull request text
@@ -321,48 +321,48 @@ When there is something to make, it hands the work to the narrowest role that fi
 - Docs for the README or changelog
 - the Implementer for code changes, as the fallback
 
-The Lead picks the provider and model of each from the providers you turned on, and reads what comes back. When its pick can't run, the helper starts on the best model left and its reason says why. A helper you continue keeps its model.
+The Lead picks the provider and model of each from the providers you turned on, and reads what comes back. When its pick can't run, the helper starts on the best model left, and its reason says why. A helper you continue keeps its model.
 
-When the provider a role would use is at its usage limit, the work moves to another connected provider on a model you haven't hidden. A Scout, a Planner, an Investigator or a Reviewer can run wherever the Lead can, Cursor included. A role that writes code runs only on Claude or Codex.
+When the provider a role would use is at its usage limit, the work moves to another connected provider, on a model you haven't hidden. A Scout, a Planner, an Investigator or a Reviewer can run wherever the Lead can, Cursor included. A role that writes code runs only on Claude or Codex.
 
 When no provider can take a role, the Lead hears each provider and why. It reads "Claude: usage limit until 16:10. Cursor: runs only reading roles for Auto." and points to **Settings › This workspace › Models**.
 
-A new Implementer child whose task fits a narrower role is refused once, with the role named. The Lead can resend it with a reason.
+When a new Implementer child's task fits a narrower role, Goodboy refuses it once and names that role. The Lead can resend it with a reason.
 
 A Reviewer starts only for a change past 200 lines, a change to a protected file or a force push. A smaller change is finished without a review, and the Lead says what it checked.
 
-Every new run from **Start a run** has a Lead, unless you named one role. There is no switch in Settings. Its row on Runs and in the Overview reads "Lead", or "Lead · plan Fix flaky tests" when it follows a preset. A run started from review comments reads "From comment LedgerPage.tsx:24", or "From 2 comments".
+Every new run from **Start a run** has a Lead, unless you named one role, and there is no switch in Settings. Its row on Runs and in the Overview reads "Lead", or "Lead · plan Fix flaky tests" when it follows a preset. A run started from review comments reads "From comment LedgerPage.tsx:24", or "From 2 comments".
 
 #### The Lead page
 
-- A Lead reads the same words as every other row: **Running**, **Needs you**, **Idle**, **Stopped** or **Done**. A plan that waits for you reads **Needs approval**. The reason for a wait, a question, the limit or a failure, stands next to it.
+- A Lead uses the same words as every other row: **Running**, **Needs you**, **Idle**, **Stopped** or **Done**. A plan that waits for you reads **Needs approval**. The reason for a wait, such as a question, the limit or a failure, stands next to it.
 - The Lead page is the page of its run, inside Runs. It shows the chat and the tree of its agents. For the agent you select it also shows the record of what it was given at launch. Under 860 pixels of width the tree opens from the **Agents** count in the header.
 - A run started from review comments opens with **From N comments**. Each comment is quoted with its source and whether it is still open. **Open comment** opens it on its branch.
-- Write to a Lead while its agents work and the note goes in at once. Its tree row reads **Not read yet** and you can still edit or remove it until it is read. Once read, the row leaves the list. A permission answer, an automatic continue or an answers message is never a note, and a note shows your own words, with nothing in front.
-- A note sits quietly under the agent that was newest when you wrote it, in smaller faint text on two lines, and the agents keep the stronger weight. A queued note is never folded away, so you can still edit it. A note opens the Lead.
-- A permission you allowed or denied is a small icon on the agent that asked, with a count when there are several. Hover it for the tool names. It never adds a line to the list.
-- A plan or a report an agent wrote is a chip on that agent's line in the chat. One click opens it in Artifacts. The list has no row for it.
+- When you write to a Lead while its agents work, the note goes in at once. Its tree row reads **Not read yet**, and you can edit or remove it until the Lead reads it. Once it's read, the row leaves the list. A permission answer, an automatic continue or an answers message is never a note, and a note shows your own words, with nothing in front.
+- A note sits quietly under the agent that was newest when you wrote it, in smaller faint text on two lines, and the agents keep the stronger weight. Goodboy never folds a queued note away, so you can still edit it. A click on a note opens the Lead.
+- A permission you allowed or denied shows as a small icon on the agent that asked, with a count when there are several. Hover it for the tool names. It never adds a line to the list.
+- A plan or a report an agent wrote is a chip on that agent's line in the chat, and one click opens it in Artifacts. The list has no row for it.
 - One task is one row. A task the Lead handed to another agent after a failure shows once, with the state of the last try, and a settled row shows no cost.
 - An ask to push, open a pull request, add a dependency or change a protected file appears in the action bar. It has one main answer and one quiet one.
 - With **Close the work** at Lead, a Lead that decides the work is done ends in **Finished**, once no agent is open and nothing waits. A message from you opens it again.
-- ⌘K lists one row per open Lead, and the [Board](board.md#session-card) shows which session waits for you. There is no Work page: a window left on it opens on the Board.
-- The Lead's state shows once, in the dock, as in **Implementer running, Tester queued**. While any agent waits on you the run reads **Needs you** everywhere, and the dock keeps only its actions.
+- ⌘K lists one row per open Lead, and the [Board](board.md#session-card) shows which session waits for you. There is no Work page, and a window left on it opens on the Board.
+- The Lead's state shows once, in the dock, as in **Implementer running, Tester queued**. While any agent waits on you, the run reads **Needs you** everywhere, and the dock keeps only its actions.
 - Each Lead conversation is titled by what you asked it.
 
 #### Its agents in the chat
 
-- Each agent has a short name for what it does, such as **Review the payments-api side**. The Lead gives it, or the first sentence of the task stands in. The role is the glyph beside it. The same name shows in the chat lines, the result cards and what the Lead reads.
-- A Lead can hand work to as many agents as it wants. Four run at once. The others wait under **Queued**, and each starts by itself when a running one ends. **Stop** clears the queued ones too.
-- An agent takes two lines. The first is its name. The second is its role, then who asked it when another agent did ("from Planner"), then its time.
-- In the list of all conversations, a finished conversation keeps its helpers behind one line under it, such as "3 helpers", with the most urgent state of those helpers beside the count. An agent with helpers of its own folds the same way. A fold opens by itself when a hidden helper needs you.
+- Each agent has a short name for what it does, such as **Review the payments-api side**. The Lead gives the name, or the first sentence of the task stands in. The role is the glyph beside it. The same name shows in the chat lines, the result cards and what the Lead reads.
+- A Lead can hand work to as many agents as it wants, and four run at once. The others wait under **Queued**, and each starts by itself when a running one ends. **Stop** clears the queued ones too.
+- An agent takes two lines. The first is its name. The second is its role, then who asked for it when another agent did ("from Planner"), then its time.
+- In the list of all conversations, a finished conversation keeps its helpers behind one line under it, such as "3 helpers". The most urgent state of those helpers sits beside the count. An agent with helpers of its own folds the same way, and a fold opens by itself when a hidden helper needs you.
 
 #### Agents in the chat
 
-- The chat shows each agent the Lead starts as a short card with its role, task, verdict and elapsed time. The whole card opens the agent, by a click or by Enter. To stop that agent, right click the card and pick **Stop**.
+- The chat shows each agent the Lead starts as a short card with its role, task, verdict and elapsed time. A click or Enter on the card opens the agent. To stop that agent, right click the card and pick **Stop**.
 - **Open** on a finished agent reveals it in **Agents** and keeps the Lead in view.
 - When an agent reports back, its card reads **ok**, **not ok** or **blocked**. Under it, one sentence says what the agent did. A not ok or blocked agent also says what it needs.
-- The last line of a card counts the files that changed and says who ran the checks. **Transcript** and **Changes** sit beside it. **Changes** shows only when files changed.
-- A running agent shows on its card what it is doing now.
+- The last line of a card counts the files that changed and says who ran the checks. **Transcript** and **Changes** sit beside it, and **Changes** shows only when files changed.
+- A running agent shows on its card what it's doing now.
 - The Lead's reply adds only what the reports mean together.
 - When you write to an agent the Lead started, your message goes on with that agent's work, in its role and on its model. The answer goes to the Lead. While the agent works, your message waits for its turn to end.
 
@@ -379,10 +379,10 @@ The plan waits in the dock joined to the message field with **Approve and start 
 
 #### How the Lead manages its agents
 
-- An agent that can't finish comes back to the Lead at once, while the others keep working. The Lead must decide about it: go on with it, give the task to another role, let it go with a reason, or ask you with a **Next step** card. An agent comes back twice at most, and a task is handed over three times at most before the Lead asks you.
+- An agent that can't finish comes back to the Lead at once, while the others keep working. The Lead must then decide to go on with it, give the task to another role, let it go with a reason, or ask you with a **Next step** card. An agent comes back twice at most, and a task is handed over three times at most before the Lead asks you.
 - Each task goes to the narrowest role that fits.
-- The Lead talks to the agents it started. It can give one that ended new instructions, and it keeps its role and its work. It can send a working one a message, which the agent reads when its turn ends. It sends one agent four messages at most.
-- It can stop one. The line reads **Stopped by the Lead** with the reason.
+- The Lead talks to the agents it started. It can give new instructions to one that ended, and that agent keeps its role and its work. It can send a working agent a message, which the agent reads when its turn ends. It sends one agent four messages at most.
+- The Lead can stop an agent, and the line reads **Stopped by the Lead** with the reason.
 - The Lead also tidies its own work, so the run never waits for nothing. It can close an agent as done, mark a step skipped, or discard an agent. A working agent stops first. A discarded agent leaves the chat, and its conversation is kept.
 - The agent's line reads **Closed by the Lead**, **Skipped by the Lead** or **Discarded by the Lead**, with the reason, and a skipped step counts as done.
 
@@ -391,24 +391,24 @@ The plan waits in the dock joined to the message field with **Approve and start 
 - Set a **Limit** once per workspace.
 - Change, raise or remove the **Limit** of a running conversation from its word under the title, such as "Limit $5.00". Clear the amount to remove it. **Undo** is there. When the limit comes from the workspace, the "from Harborline" tag in the popover is a link to Workflows, Every run.
 - The smallest limit pauses the Lead. A session limit under the Lead's own lowers it, and the chip says which one wins.
-- An agent's page, a run's page and a Lead page have the same one line under their title: the state, one sentence, what that agent spent and its settings. A Lead reads "Stops after the plan · Ask first · Limit $10.00", an agent "Ask first · No limit". Each word opens one choice, and its tooltip says what it changes.
+- An agent's page, a run's page and a Lead page have the same line under their title, with the state, one sentence, what that agent spent and its settings. A Lead reads "Stops after the plan · Ask first · Limit $10.00", an agent "Ask first · No limit". Each word opens one choice, and its tooltip says what it changes.
 - A Lead that started agents shows two amounts there. **Lead** is what its own conversation cost. **Run total** adds every agent under it.
 - Next to the total, **Lead share 18%** says how much of the run the Lead itself cost. On a run over $0.50, a share above 25% reads **Lead used 41% of this request** in the warning color. The Lead's figures count from your last message to it, so an old run doesn't inflate them.
 - The **Limit** popover shows **Counted to limit**, the amount the limit is checked against. It can differ from **Run total**.
 - The model is picked in the message box, beside **Send**. A dot on it means this message is off the default, and the picker names the default with **Use default**. **⌘⇧M** opens the picker, **⌘⇧E** opens it on the effort row.
-- A Lead page shows its level of initiative in the message box; **⌘⇧P** opens it. It starts on the workspace default, a pick changes this Lead only, and it applies to what the Lead starts next. An agent already waiting for your go keeps waiting.
+- A Lead page shows its level of initiative in the message box, and **⌘⇧P** opens it. It starts on the workspace default, a pick changes this Lead only, and it applies to what the Lead starts next. An agent already waiting for your go keeps waiting.
 
 #### Messages to a Lead
 
 A message to the Lead takes the same files as the session chat, a PDF included, and the Lead reads them with your words.
 
-A message you send while the Lead works waits in one list above the message box, in the order you sent it. It stays there until the Lead has read it. Each row reads:
+A message you send while the Lead works waits in one list above the message box, in the order you sent it, until the Lead has read it. Each row reads:
 
 - **Waits for this reply**
 - **Waits for** the task it waits for
 - **Not delivered**, with the reason on hover
 
-**Send now**, **Retry** or **Change limit** sit on the row. **Edit** or **Remove** take the message back, with its text and files, until the Lead has read it. Once it has, the message shows in the chat before the turn that read it.
+**Send now**, **Retry** or **Change limit** sit on the row. **Edit** or **Remove** take the message back, with its text and files, until the Lead has read it. Once the Lead has, the message shows in the chat before the turn that read it.
 
 #### The Next step card
 
@@ -421,7 +421,7 @@ When the Lead needs a choice, it shows one **Next step** card, never a yes or no
 
 #### When the Lead stops
 
-A Lead goes on while your settings allow it. These stop it:
+A Lead goes on while your settings allow it, and stops when one of these happens:
 
 - Its limit: "The run reached its limit." with **Raise limit**.
 - Three replies that leave the work where it was: "The Lead replied 3 times with no next step." with **Retry**.
@@ -431,23 +431,23 @@ A Lead goes on while your settings allow it. These stop it:
 
 An agent of a Lead has no time limit. One that shows no output for 30 minutes, with no tool still running, reads **Needs you**: "No output for 30 minutes." with **Retry**. An agent waiting on a question waits as long as you need.
 
-Two helpers of one agent run at once. A third waits under **Queued** and starts when one is done. It leaves if the agent stops waiting for it.
+Two helpers of one agent run at once. A third waits under **Queued** and starts when one is done, and it leaves if the agent stops waiting for it.
 
-When the work rests, the Lead reads **Idle**. **Mark finished** in its header menu closes it, and writing to it again reopens it. **Stop** and **Retry** work from every Goodboy window. A failure says why under them.
+When the work rests, the Lead reads **Idle**. **Mark finished** in its header menu closes it, and writing to it again reopens it. **Stop** and **Retry** work from every Goodboy window, and a failure says why under them.
 
 #### Hand an agent to a Lead
 
 Use **Send to Lead, read only** in the menu of an agent you started yourself. That means an Implementer, Tester, analysis agent or Generalist that isn't part of a Run. The agent is read only from then on. Agents started from Start a run never show it.
 
-The **Continue** cards at the end of a finished agent, such as **Continue with Planner**, do the same. The card says what the Lead should do next, so the next role starts inside that run. A Next card that names a role sends the same message to the Lead run of the session. When there is none, it starts that role at once. Say what the Lead should do next, or leave the field empty and the Lead decides from the chat.
+The **Continue** cards at the end of a finished agent, such as **Continue with Planner**, do the same. The card says what the Lead should do next, so the next role starts inside that run. A Next card that names a role sends the same message to the Lead run of the session, and when there is none, it starts that role at once. Say what the Lead should do next, or leave the field empty and the Lead decides from the chat.
 
-The agent keeps its chat and its files, but you can only read it from then on. **Take over from the Lead** takes it back. Inside a Lead conversation, the other next-step buttons stay out of the way.
+The agent keeps its chat and its files, but you can only read them from then on. **Take over from the Lead** takes the agent back. Inside a Lead conversation, the other next-step buttons stay out of the way.
 
 #### Checks and push
 
 - In a project's settings, a script row has a second button, **Use as an Auto check**.
-- After an agent that writes finishes on a clean tree, Goodboy runs the scripts you ticked. It runs them one at a time with a 5 minute limit each.
-- The agent's card says **Checks green**, **Checks red** with the script names, or **Not checked** with the reason. The Lead reads the same line. With no script ticked the card says nothing about checks.
+- After an agent that writes finishes on a clean tree, Goodboy runs the scripts you ticked, one at a time, with a 5 minute limit each.
+- The agent's card says **Checks green**, **Checks red** with the script names, or **Not checked** with the reason. The Lead reads the same line. With no script ticked, the card says nothing about checks.
 - **Not checked** gives one of these reasons: timed out, the tree changed or has uncommitted changes, or the checks couldn't run.
 - **Retry checks** on the card repeats them on the same commit from any window.
 - When you ask the Lead to push, Goodboy pushes the checked commit after the agent finishes and its checks aren't red. The Lead's row says **Pushed**, **Not pushed** with the reason, or **Waiting for you to confirm**. An agent's own page never shows the push.
@@ -458,14 +458,14 @@ The agent keeps its chat and its files, but you can only read it from then on. *
 
 #### Safety
 
-- Goodboy refuses an agent the Lead started that asks it to push your branch, open a pull request or merge one. It gives that agent no git host token.
-- The agent can read and comment. Its report says what should be pushed.
+- When an agent the Lead started asks Goodboy to push your branch, open a pull request or merge one, Goodboy refuses. It gives that agent no git host token.
+- The agent can read and comment, and its report says what should be pushed.
 - When an agent that writes finishes and its branch changed online while it worked, its card says so: "The branch changed online while this agent worked." The report the Lead reads says so too. When Goodboy couldn't check, the card says that instead.
 - The files an agent that writes changed include the ones it committed.
 
 #### Helpers
 
-An agent that waits on a question can say it needs a Scout or an Investigator. The Lead answers it itself or starts one. The helper shows one level under the agent that waits in the chat, and the Lead hands its report back with the answer.
+An agent that waits on a question can say it needs a Scout or an Investigator. The Lead answers it itself or starts one. The helper shows one level under the waiting agent in the chat, and the Lead hands its report back with the answer.
 
 A helper counts as one agent and two attempts of the limit. An agent has two helpers at most.
 
@@ -475,7 +475,7 @@ Let two helpers work on your history and your pull request text without the powe
 
 ### One language per session
 
-Get agents and summaries in the language of your goal. To fix the language instead, pick a **Preferred language** under **Agents** on the **Every run** tab. **Auto** keeps following the language you write in. A chosen language holds for agent replies, session titles, summaries and Ask, and never translates your own words, your code or your commit messages.
+Get agents and summaries in the language of your goal. To fix the language instead, pick a **Preferred language** under **Agents** on the **Every run** tab, and **Auto** keeps following the language you write in. A chosen language holds for agent replies, session titles, summaries and Ask. It never translates your own words, your code or your commit messages.
 
 ## Under the hood
 

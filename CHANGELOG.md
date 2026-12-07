@@ -40,9 +40,18 @@ A launch fetches about a sixth less code. The session page loads in the first qu
 ### Fixed
 
 - The pull request panel in the dock now comes back after a restart. <!-- gb area=app -->
-- The session name at the top of a run opens the Overview again and stays there. <!-- gb area=sessions -->
 - Agent pages show every level of the trail above them, and a crumb that is still loading shows a placeholder. <!-- gb area=sessions -->
 - A Board row with no branch opens the session Overview. <!-- gb area=sessions -->
+
+## Goodboy v0.51.3
+
+A workspace opens at once, the session name takes you to the Overview, and the calendar list opens under its button.
+
+### Fixed
+
+- Opening a workspace shows it at once, and its sessions fill in right after. <!-- gb area=app -->
+- The session name at the top of a run opens the Overview again and stays there. <!-- gb area=sessions pr=2717 -->
+- The calendar list opens in a popover under its button instead of pushing the week down. <!-- gb area=app pr=2716 -->
 
 ## Goodboy v0.51.2
 

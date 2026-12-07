@@ -13,6 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
+  DEFAULT_WORKFLOW_RULES,
   brandId,
   type Agent,
   type AgentId,
@@ -21,7 +22,12 @@ import {
   type OpenQuestionId,
   type SessionId,
   type StepId,
+  type Workflow,
+  type WorkflowId,
+  type WorkflowRun,
+  type WorkflowRunId,
 } from '@goodboy/types';
+import { STORY_NOW } from '../../store/storyHarness';
 import { anAgent } from '@goodboy/types/testing';
 import { HOME_PLACE, agentPlace, sessionPlace } from '../../store/slices/navigation/place';
 import { captureLocation } from '../../store/slices/navigation/captureLocation';
@@ -106,6 +112,67 @@ const seedRun = ({ sessionId }: SeedParams): void => {
       agentKindOverride: { ...state.agentKindOverride, [LEAD]: 'auto' },
       sessionOpenQuestions: { ...state.sessionOpenQuestions, [sessionId]: [question] },
       answerOpenQuestions: vi.fn(async () => undefined),
+    }));
+  });
+};
+
+const WORKFLOW_ID = brandId<WorkflowId>({ value: 'workflow-settle-ledger-core' });
+const RUN_ID = brandId<WorkflowRunId>({ value: 'run-settle-ledger-core' });
+const RUN_STEP = brandId<AgentId>({ value: 'agent-run-step-ledger-core' });
+const RUN_STEP_ID = brandId<StepId>({ value: 'step-settle-ledger-core' });
+
+const runPage = ({ sessionId }: SeedParams) =>
+  sessionPlace({ sessionId, lens: 'workflows', target: { kind: 'run', runId: RUN_ID } });
+
+const seedPresetRun = ({ sessionId }: SeedParams): void => {
+  const state = useAppStore.getState();
+  const session = state.sessions.find((candidate) => candidate.id === sessionId);
+  if (session === undefined) {
+    throw new Error('the seed has no session');
+  }
+  const { workspaceId } = session;
+  const workflow: Workflow = {
+    id: WORKFLOW_ID,
+    workspaceId,
+    name: 'Settle the ledger',
+    description: '',
+    steps: [
+      { id: RUN_STEP_ID, workflowId: WORKFLOW_ID, ordinal: 0, name: 'Settle', promptPrefix: '' },
+    ],
+    createdAt: STORY_NOW,
+    updatedAt: STORY_NOW,
+  };
+  const run: WorkflowRun = {
+    id: RUN_ID,
+    workflowId: WORKFLOW_ID,
+    ordinal: session.workflowRuns.length,
+    currentStep: 0,
+    autoRun: false,
+    triggerMode: 'immediate',
+    executionMode: 'static',
+    rulesSnapshot: DEFAULT_WORKFLOW_RULES,
+  };
+  const step: Agent = anAgent({
+    id: RUN_STEP,
+    sessionId,
+    kind: 'implementer',
+    name: 'Settle',
+    status: 'running',
+    workflowRunId: RUN_ID,
+    stepId: RUN_STEP_ID,
+  });
+  act(() => {
+    useAppStore.setState((current) => ({
+      phaseTemplates: { ...current.phaseTemplates, [workspaceId]: [workflow] },
+      sessions: current.sessions.map((candidate) =>
+        candidate.id === sessionId
+          ? { ...candidate, workflowRuns: [...candidate.workflowRuns, run] }
+          : candidate,
+      ),
+      sessionPhaseRuns: {
+        ...current.sessionPhaseRuns,
+        [sessionId]: [...(current.sessionPhaseRuns[sessionId] ?? []), step],
+      },
     }));
   });
 };
@@ -224,6 +291,20 @@ describe('journey: the session name inside a run opens the Overview, with the pa
     await backTo({ agentId: LEAD });
   });
 
+  it('from a step of a run whose page is gone, and Back returns to the step', async () => {
+    const sessionId = await startOnOverview();
+    seedPresetRun({ sessionId });
+    act(() => {
+      useAppStore.getState().navigate({ to: runPage({ sessionId }) });
+    });
+    await settle(LONG_SETTLE_ROUNDS);
+    expect(placeNow()).toEqual(sessionPlace({ sessionId }));
+
+    await openAgent({ sessionId, agentId: RUN_STEP });
+    await clickNameAndStay({ sessionId });
+    await backTo({ agentId: RUN_STEP });
+  });
+
   it.each([
     ['a step agent of the live run', CHILD],
     ['a child agent two levels down', GRANDCHILD],
@@ -292,5 +373,23 @@ describe('journey: the session name inside a run opens the Overview, with the pa
 
     await clickNameAndStay({ sessionId });
     await backTo({ agentId: GRANDCHILD });
+  });
+
+  it('from a deep link to a run page that is gone, with no history', async () => {
+    const { sessionId } = await boot({ seed: 'pr' });
+    seedRun({ sessionId });
+    seedPresetRun({ sessionId });
+    const location = captureLocation({ state: useAppStore.getState() });
+    await act(async () => {
+      await useAppStore.getState().restoreLocation({
+        location: { ...location, place: runPage({ sessionId }) },
+      });
+    });
+    await settle(LONG_SETTLE_ROUNDS);
+    expect(placeNow()).toEqual(sessionPlace({ sessionId }));
+
+    await openAgent({ sessionId, agentId: RUN_STEP });
+    await clickNameAndStay({ sessionId });
+    await backTo({ agentId: RUN_STEP });
   });
 });

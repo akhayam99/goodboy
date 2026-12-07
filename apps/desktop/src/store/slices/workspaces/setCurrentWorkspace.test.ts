@@ -552,7 +552,7 @@ describe('setCurrentWorkspace latest only and read first', () => {
     expect(store.state.sessions.map((row) => row.id)).toEqual([northwindRow.id]);
   });
 
-  it('keeps the previous workspace whole and names the failure when a read fails', async () => {
+  it('stays on the new workspace with its skeletons and names the failure when a read fails', async () => {
     const harborlineRow = aSession({ workspaceId: HARBORLINE_ID });
     vi.mocked(listSessionsForWorkspace).mockRejectedValueOnce(new Error('disk read failed'));
     const store = harness({
@@ -563,9 +563,9 @@ describe('setCurrentWorkspace latest only and read first', () => {
 
     await setCurrentWorkspace(store.set, store.get)({ id: NORTHWIND_ID });
 
-    expect(store.state.currentWorkspaceId).toBe(HARBORLINE_ID);
-    expect(store.state.sessions).toEqual([harborlineRow]);
-    expect(store.state.boardReady).toBe(true);
+    expect(store.state.currentWorkspaceId).toBe(NORTHWIND_ID);
+    expect(store.state.sessions).toEqual([]);
+    expect(store.state.boardReady).toBe(false);
     expect(store.state.switchingToWorkspaceId).toBeNull();
     expect(store.state.workspaceSwitchError).toEqual({
       workspaceId: NORTHWIND_ID,
@@ -589,7 +589,7 @@ describe('setCurrentWorkspace latest only and read first', () => {
     expect(store.state.workspaceSwitchError).toBeNull();
   });
 
-  it('names the target at the click and flips the id and the rows together', async () => {
+  it('shows the target at the click with skeletons, then fills its rows', async () => {
     const harborlineRow = aSession({ workspaceId: HARBORLINE_ID });
     const northwindRow = aSession({ workspaceId: NORTHWIND_ID });
     let releaseNorthwind: (rows: ReadonlyArray<Session>) => void = () => undefined;
@@ -611,8 +611,9 @@ describe('setCurrentWorkspace latest only and read first', () => {
     await vi.waitFor(() => {
       expect(listSessionsForWorkspace).toHaveBeenCalled();
     });
-    expect(store.state.currentWorkspaceId).toBe(HARBORLINE_ID);
-    expect(store.state.sessions).toEqual([harborlineRow]);
+    expect(store.state.currentWorkspaceId).toBe(NORTHWIND_ID);
+    expect(store.state.sessions).toEqual([]);
+    expect(store.state.boardReady).toBe(false);
 
     releaseNorthwind([northwindRow]);
     await switching;

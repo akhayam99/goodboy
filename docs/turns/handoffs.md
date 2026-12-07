@@ -26,7 +26,8 @@ updated, only in the local database and with the workspace profile:
 - The exact text sent: the system prompt only for Claude, `sent_message` for
   every provider. A system prompt is stored once in `handoff_prompts`, keyed by
   its SHA-256, and the row points to it through `sent_system_hash`. Boot hygiene
-  deletes a prompt that no handoff points to. `getAgentHandoff` joins it back, so
+  deletes a prompt that no handoff points to, a few at a time, since
+  `sent_system_hash` has no index. `getAgentHandoff` joins it back, so
   As sent still shows the whole prompt.
 
 ### Who sent it

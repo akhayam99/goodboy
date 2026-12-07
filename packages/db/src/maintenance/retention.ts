@@ -11,3 +11,5 @@ export const DATABASE_RETENTION = {
 } as const;
 
 export const PRUNE_BATCH_ROWS = 5000;
+
+export const HANDOFF_PROMPT_BATCH_ROWS = 10;
