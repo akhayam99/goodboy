@@ -289,6 +289,59 @@ describe('the facts of a row', () => {
   });
 });
 
+describe('the Lead line of a card', () => {
+  const LINES = [
+    { key: 'a1', text: 'Starting the rebase in ledger-core.' },
+    { key: 'a2', text: 'Tests are green, opening the review.' },
+  ];
+
+  const showLead = ({ lines }: { readonly lines: typeof LINES }) => {
+    const delegations = runningOf({ count: 1 });
+    const view = aView({ phase: 'waiting', delegations: [...delegations] });
+    render(
+      <ToastProvider>
+        <ObjectMenuProvider>
+          <AutoTurnCard view={view} delegations={delegations} agents={[]} leadLines={lines}>
+            <span />
+          </AutoTurnCard>
+        </ObjectMenuProvider>
+      </ToastProvider>,
+    );
+  };
+
+  it('folds the in between messages into one faint line with a count', () => {
+    showLead({ lines: LINES });
+
+    const lead = screen.getByTestId('card-lead');
+    expect(within(lead).queryByText('Starting the rebase in ledger-core.')).not.toBeNull();
+    expect(within(lead).queryByText('+1')).not.toBeNull();
+    expect(within(lead).queryByText('Tests are green, opening the review.')).toBeNull();
+  });
+
+  it('expands to every message on click and folds again', () => {
+    showLead({ lines: LINES });
+
+    const toggle = within(screen.getByTestId('card-lead')).getByRole('button');
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+
+    fireEvent.click(toggle);
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(screen.queryByText('Tests are green, opening the review.')).not.toBeNull();
+    expect(screen.queryByText('Starting the rebase in ledger-core.')).not.toBeNull();
+
+    fireEvent.click(toggle);
+
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('draws no line when nothing was folded', () => {
+    showLead({ lines: [] });
+
+    expect(screen.queryByTestId('card-lead')).toBeNull();
+  });
+});
+
 describe('the fold of a settled card', () => {
   it('shows every row up to six', () => {
     show({ delegations: doneOf({ count: 6 }) });

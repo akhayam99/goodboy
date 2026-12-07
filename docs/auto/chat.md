@@ -132,6 +132,13 @@ The trace keeps `AutoChildCard` ([children.md](children.md)).
   Approved plan v1**, never a bubble: an insertion with `claimsReply` takes the
   replies `claimedRepliesOf` gives it, text from `approvedPlanReply`. A message
   you write stays a bubble.
+- The short messages the Lead writes between its spawns in one turn fold into
+  the card as one faint **Lead** line with a count (`AutoCardLead`, a message is
+  short when `isFoldableLeadText` says so: at most 280 characters and no
+  question). The line expands on click and folds again. The Lead's last message
+  of the turn and every longer message or question stay in the chat, whole. The
+  card asks for them with `claimsLead`, and `claimedLeadLinesOf` gives it the
+  messages between your two messages, in the same pass as the replies.
 - The text Auto built for its Lead is never drawn.
 
 ### The trace
