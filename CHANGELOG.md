@@ -12,6 +12,17 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.51.3
+
+A workspace opens at once, the session name takes you to the Overview, and the calendar list opens under its button.
+
+### Fixed
+
+- Opening a workspace shows it at once, and its sessions fill in right after. <!-- gb area=app -->
+- The session name at the top of a run opens the Overview again and stays there. <!-- gb area=sessions pr=2717 -->
+- The calendar list opens in a popover under its button instead of pushing the week down. <!-- gb area=app pr=2716 -->
+
+
 ## Goodboy v0.51.2
 
 The chat stays where you scroll, a session title takes you back to the Overview, and a tool under the page shows its panel.

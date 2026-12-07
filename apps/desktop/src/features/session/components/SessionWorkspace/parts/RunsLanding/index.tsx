@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import type { Session } from '@goodboy/types';
 import { PaneShell } from '@goodboy/ui';
@@ -22,6 +22,7 @@ export const RunsLanding = ({ session, isShown }: Props) => {
   const isLoaded = useIsSessionCollectionLoaded({ sessionId, collection: 'agents' });
   const latest = useAppStore(useShallow((state) => latestRunOf({ state, sessionId })));
   const isLeaving = isShown && isLoaded && !isStartOpen && latest !== null;
+  const [wasStartShown, setWasStartShown] = useState(false);
 
   useEffect(() => {
     if (!isLeaving) {
@@ -36,10 +37,15 @@ export const RunsLanding = ({ session, isShown }: Props) => {
     });
   }, [isLeaving, latest, navigate, sessionId]);
 
-  if (!isShown) {
+  const isStartShown = isShown && (isLoaded || isStartOpen) && !isLeaving;
+  if (isStartShown && !wasStartShown) {
+    setWasStartShown(true);
+  }
+
+  if (!isShown && !wasStartShown) {
     return null;
   }
-  if (!isLoaded && !isStartOpen) {
+  if (isShown && !isLoaded && !isStartOpen) {
     return <PlaceSkeleton shape="rows" page="runs" label="Loading runs" />;
   }
   if (isLeaving) {

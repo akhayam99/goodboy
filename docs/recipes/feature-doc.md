@@ -1,7 +1,7 @@
 # Recipe: a feature doc entry
 
 > **Read this when** a change adds, removes or renames a main feature item.
-> **Not for** the style of the page ([tone-of-voice.md](../tone-of-voice.md)).
+> **Not for** the style of the page ([writing.md](../writing.md)).
 
 ## Steps
 

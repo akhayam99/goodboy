@@ -119,7 +119,7 @@ starting a session."). Ports has no item (`home: 'menu'` in `destinations.ts`).
 - **The mark's count** is the number of sessions that need you in other
   workspaces, amber, or red when one is broken; a dot says another workspace had
   activity. While a switch loads the word names the target and the mark is busy; a
-  failed switch keeps your workspace and says `Couldn't open {name}.` with **Retry**.
+  failed switch stays on the target and says `Couldn't open {name}.` with **Retry**.
 - **One lit item**, from the column place through `railPlaceOf`: a session keeps the
   Board lit, a page lights its own. A current item does nothing, except the Board lit
   under a session, which goes to the Board (`canReselect` on `ShellRailItem`).
