@@ -15,8 +15,12 @@ frontend page:
 - `cargo clippy --locked --all-targets -- -D warnings`
 - `cargo test --locked --no-run`: every test compiles.
 - `cargo test --locked --lib 'path_env::'`: the spawn tests run, the Windows
-  ones included (`path_env/windows_tests.rs`). Other modules' tests run here
-  once their Windows half lands; add their filter to this step.
+  ones included (`path_env/windows_tests.rs`).
+- `cargo test --locked --lib -- 'proc::conpty::' 'bootstrap::lock::' 'proc::pty::'`:
+  the process lifecycle tests (a pty tree ended by a close and by a dropped
+  job, an interactive cmd echo with resize and exit, exit code 259, lock
+  liveness). Other modules' tests run here once their Windows half lands; add
+  their filter as a step of its own.
 
 On a pull request its steps skip unless the change touches
 `apps/desktop/src-tauri/**`, `rust-toolchain.toml` or `rust.yml`. The cargo

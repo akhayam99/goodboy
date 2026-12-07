@@ -25,6 +25,18 @@ Windows runs a `.cmd` or `.bat` through `cmd.exe`, where `%`, `&` and line break
 
 portable-pty 0.9 on Windows walks `PATH` itself (bare name first), rebuilds the environment from the registry unless `PATH` is set on the `CommandBuilder`, and starts in `%USERPROFILE%` without an error when the folder is missing. Spawn every terminal through `path_env::spawn_pty`, which fixes all three before the spawn.
 
+### On Windows a pty's output never ends while its console is open
+
+The ConPTY output pipe stays open after the child exits, until the pseudo console closes, and closing it blocks until the output is drained on builds before Windows 11 24H2. Wait on the process handle for the exit, close the console from another thread while the reader keeps reading, and never drop the master on the reader thread. `pty::attach` does all three; a new pty caller goes through it.
+
+### On Windows a pty child spawned without a job keeps its children alive
+
+portable-pty kills only the root process. A pty child that `path_env::spawn_pty` did not start has no job, so its node or git grandchildren outlive a stop and a crash of the app.
+
+### On Windows a pty nobody answers stalls on the cursor query
+
+portable-pty 0.9 opens ConPTY with inherit cursor, so the console asks `ESC[6n` and waits about 3 seconds (or hangs on older builds) for a reply. xterm.js answers it for the terminal and the provider login; a pty whose output no terminal view reads passes `CursorReply::FromApp` to `pty::attach`. Never pass `FromApp` to a pty a view also answers: the second reply lands in the shell as typed text.
+
 ### `creation_flags` replaces, it does not add
 
 On Windows `CommandExt::creation_flags` overwrites the flags set before it. `guard_windows_spawn` sets `CREATE_NO_WINDOW`; a flag another step needs (a suspended start for a job, say) is combined there, not set in a second call.
