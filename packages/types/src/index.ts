@@ -279,6 +279,7 @@ export type { ProviderCredential } from './provider-credential';
 export type * from './custom-provider';
 export type * from './acp-agent';
 export type {
+  ProviderActionCommand,
   ProviderLifecycleAction,
   ProviderLifecycleCommands,
   ProviderPlatform,

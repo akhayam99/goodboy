@@ -13,7 +13,7 @@ struct Row {
     action: &'static str,
     darwin: &'static str,
     linux: &'static str,
-    win32: &'static str,
+    win32: Option<&'static str>,
 }
 
 const fn same(provider: &'static str, action: &'static str, command: &'static str) -> Row {
@@ -22,8 +22,35 @@ const fn same(provider: &'static str, action: &'static str, command: &'static st
         action,
         darwin: command,
         linux: command,
-        win32: command,
+        win32: Some(command),
     }
+}
+
+const fn unix_only(provider: &'static str, action: &'static str, command: &'static str) -> Row {
+    Row {
+        provider,
+        action,
+        darwin: command,
+        linux: command,
+        win32: None,
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Platform {
+    Darwin,
+    Linux,
+    Win32,
+}
+
+const fn this_platform() -> Platform {
+    if cfg!(target_os = "macos") {
+        return Platform::Darwin;
+    }
+    if cfg!(target_os = "windows") {
+        return Platform::Win32;
+    }
+    Platform::Linux
 }
 
 const OPENCODE_FAMILY: [&str; 4] = ["opencode", "openrouter", "moonshot", "custom"];
@@ -42,10 +69,10 @@ const ROWS: &[Row] = &[
         action: "install",
         darwin: "curl https://cursor.com/install -fsS | bash",
         linux: "curl https://cursor.com/install -fsS | bash",
-        win32: "powershell -Command \"irm https://cursor.com/install.ps1 | iex\"",
+        win32: Some("irm 'https://cursor.com/install?win32=true' | iex"),
     },
-    same("cursor", "login", "cursor-agent login"),
-    same("cursor", "logout", "cursor-agent logout"),
+    unix_only("cursor", "login", "cursor-agent login"),
+    unix_only("cursor", "logout", "cursor-agent logout"),
     same("codex", "install", NPM_CODEX),
     same("codex", "update", "npm install -g @openai/codex@latest"),
     same("codex", "login", "codex login"),
@@ -53,8 +80,8 @@ const ROWS: &[Row] = &[
     same("copilot", "install", NPM_COPILOT),
     same("copilot", "update", "npm install -g @github/copilot@latest"),
     same("copilot", "login", "copilot login"),
-    same("gemini", "install", CURL_GEMINI),
-    same(
+    unix_only("gemini", "install", CURL_GEMINI),
+    unix_only(
         "gemini",
         "logout",
         "rm -rf ~/.gemini/antigravity-cli && echo \"antigravity credentials removed\"",
@@ -74,6 +101,8 @@ pub enum ProviderCommandError {
     Unknown { provider: String, action: String },
     #[error("environment variable not allowed: {0}")]
     EnvNotAllowed(String),
+    #[error("{action} for {provider} cannot run on this system yet; follow the provider's docs")]
+    Unavailable { provider: String, action: String },
 }
 
 crate::util::impl_error_serialize!(ProviderCommandError);
@@ -83,23 +112,23 @@ impl ProviderCommandError {
         match self {
             ProviderCommandError::Unknown { .. } => "unknown_command",
             ProviderCommandError::EnvNotAllowed(_) => "env_not_allowed",
+            ProviderCommandError::Unavailable { .. } => "unavailable",
         }
     }
 }
 
-fn pick(row: &Row) -> &'static str {
-    if cfg!(target_os = "macos") {
-        return row.darwin;
+fn pick(row: &Row, platform: Platform) -> Option<&'static str> {
+    match platform {
+        Platform::Darwin => Some(row.darwin),
+        Platform::Linux => Some(row.linux),
+        Platform::Win32 => row.win32,
     }
-    if cfg!(target_os = "windows") {
-        return row.win32;
-    }
-    row.linux
 }
 
-pub fn lifecycle_command(
+fn command_for(
     provider: &str,
     action: &str,
+    platform: Platform,
 ) -> Result<&'static str, ProviderCommandError> {
     let unknown = || ProviderCommandError::Unknown {
         provider: provider.to_string(),
@@ -112,15 +141,27 @@ pub fn lifecycle_command(
             .map(|(_, command)| *command)
             .ok_or_else(unknown);
     }
-    ROWS.iter()
+    let row = ROWS
+        .iter()
         .find(|row| row.provider == provider && row.action == action)
-        .map(pick)
-        .ok_or_else(unknown)
+        .ok_or_else(unknown)?;
+    pick(row, platform).ok_or_else(|| ProviderCommandError::Unavailable {
+        provider: provider.to_string(),
+        action: action.to_string(),
+    })
+}
+
+pub fn lifecycle_command(
+    provider: &str,
+    action: &str,
+) -> Result<&'static str, ProviderCommandError> {
+    command_for(provider, action, this_platform())
 }
 
 const NPM_GLOBAL_INSTALL: &str = "npm install -g ";
 const PUBLIC_NPM_REGISTRY: &str = "https://registry.npmjs.org/";
 
+#[cfg_attr(windows, allow(dead_code))]
 fn official_installer_hint(provider: &str) -> &'static str {
     match provider {
         "anthropic" => "printf '\\nnpm did not install Claude Code. The official installer does not use npm: curl -fsSL https://claude.ai/install.sh | bash\\n'\n",
@@ -128,6 +169,7 @@ fn official_installer_hint(provider: &str) -> &'static str {
     }
 }
 
+#[cfg_attr(windows, allow(dead_code))]
 fn with_registry_fallback(provider: &str, command: &str) -> String {
     if !command.starts_with(NPM_GLOBAL_INSTALL) {
         return command.to_string();
@@ -145,8 +187,61 @@ fn with_registry_fallback(provider: &str, command: &str) -> String {
     )
 }
 
+#[cfg_attr(not(windows), allow(dead_code))]
+fn official_installer_note(provider: &str) -> &'static str {
+    match provider {
+        "anthropic" => "Write-Host ''\nWrite-Host 'npm did not install Claude Code. The official installer does not use npm: irm https://claude.ai/install.ps1 | iex'\n",
+        _ => "",
+    }
+}
+
+#[cfg_attr(not(windows), allow(dead_code))]
+fn powershell_script(provider: &str, command: &str) -> String {
+    if !command.starts_with(NPM_GLOBAL_INSTALL) {
+        return format!(
+            r#"{command}
+if ($?) {{ exit 0 }}
+if ($LASTEXITCODE -is [int] -and $LASTEXITCODE -ne 0) {{ exit $LASTEXITCODE }}
+exit 1
+"#
+        );
+    }
+    format!(
+        r#"if ($null -eq (Get-Command npm -ErrorAction SilentlyContinue)) {{
+  Write-Host 'npm was not found. Install Node.js from nodejs.org, then try again.'
+  exit 1
+}}
+{command}
+if ($?) {{ exit 0 }}
+$status = 1
+if ($LASTEXITCODE -is [int] -and $LASTEXITCODE -ne 0) {{ $status = $LASTEXITCODE }}
+$registry = "$(npm config get registry)".Trim()
+if ($registry.StartsWith('{PUBLIC_NPM_REGISTRY}')) {{ exit $status }}
+npm ping --fetch-timeout=10000 --fetch-retries=0 | Out-Null
+if ($LASTEXITCODE -eq 0) {{ exit $status }}
+Write-Host ''
+Write-Host "npm could not reach the registry it is set to use ($registry). Installing from the public npm registry for this install only. Your npm settings stay as they are."
+Write-Host ''
+{command} --registry={PUBLIC_NPM_REGISTRY}
+if ($?) {{ exit 0 }}
+{note}exit 1
+"#,
+        note = official_installer_note(provider),
+    )
+}
+
+#[cfg(not(windows))]
+fn platform_script(provider: &str, command: &str) -> String {
+    with_registry_fallback(provider, command)
+}
+
+#[cfg(windows)]
+fn platform_script(provider: &str, command: &str) -> String {
+    powershell_script(provider, command)
+}
+
 pub fn shell_command(provider: &str, action: &str) -> Result<String, ProviderCommandError> {
-    lifecycle_command(provider, action).map(|command| with_registry_fallback(provider, command))
+    lifecycle_command(provider, action).map(|command| platform_script(provider, command))
 }
 
 pub fn checked_env(
@@ -178,7 +273,8 @@ mod tests {
     #[test]
     fn every_listed_row_resolves() {
         for row in ROWS {
-            assert!(lifecycle_command(row.provider, row.action).is_ok());
+            assert!(command_for(row.provider, row.action, Platform::Darwin).is_ok());
+            assert!(command_for(row.provider, row.action, Platform::Linux).is_ok());
         }
         for provider in OPENCODE_FAMILY {
             for (action, _) in OPENCODE_ROWS {
@@ -212,6 +308,150 @@ mod tests {
         );
     }
 
+    #[test]
+    fn macos_and_linux_keep_their_rows_and_windows_gets_its_own() {
+        for platform in [Platform::Darwin, Platform::Linux] {
+            assert_eq!(
+                command_for("cursor", "install", platform).unwrap(),
+                "curl https://cursor.com/install -fsS | bash"
+            );
+            assert_eq!(
+                command_for("cursor", "login", platform).unwrap(),
+                "cursor-agent login"
+            );
+            assert_eq!(
+                command_for("gemini", "install", platform).unwrap(),
+                CURL_GEMINI
+            );
+        }
+        assert_eq!(
+            command_for("cursor", "install", Platform::Win32).unwrap(),
+            "irm 'https://cursor.com/install?win32=true' | iex"
+        );
+        for (provider, action) in [
+            ("anthropic", "install"),
+            ("anthropic", "login"),
+            ("codex", "logout"),
+            ("copilot", "install"),
+            ("opencode", "login"),
+        ] {
+            assert_eq!(
+                command_for(provider, action, Platform::Win32).unwrap(),
+                command_for(provider, action, Platform::Darwin).unwrap()
+            );
+        }
+    }
+
+    #[test]
+    fn a_step_with_no_documented_windows_command_is_unavailable_not_guessed() {
+        for (provider, action) in [
+            ("gemini", "install"),
+            ("gemini", "logout"),
+            ("cursor", "login"),
+            ("cursor", "logout"),
+        ] {
+            let refused = command_for(provider, action, Platform::Win32).unwrap_err();
+            assert!(
+                matches!(refused, ProviderCommandError::Unavailable { .. }),
+                "{provider} {action}"
+            );
+        }
+        assert!(matches!(
+            command_for("gemini", "login", Platform::Win32),
+            Err(ProviderCommandError::Unknown { .. })
+        ));
+    }
+
+    #[test]
+    fn no_windows_row_pipes_a_remote_script_into_bash_or_deletes_a_folder() {
+        for row in ROWS {
+            let Some(command) = row.win32 else {
+                continue;
+            };
+            assert!(
+                !command.contains("| bash") && !command.contains("rm -rf"),
+                "{command}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_windows_script_keeps_the_exit_code_and_the_npm_fallback() {
+        let plain = powershell_script("anthropic", "claude update");
+        assert!(plain.starts_with("claude update\nif ($?) { exit 0 }\n"));
+        assert!(plain.contains("exit $LASTEXITCODE"));
+        let install = powershell_script("anthropic", "npm install -g @anthropic-ai/claude-code");
+        assert!(install.contains("Get-Command npm"));
+        assert!(install.contains(
+            "npm install -g @anthropic-ai/claude-code --registry=https://registry.npmjs.org/"
+        ));
+        assert!(install.contains("irm https://claude.ai/install.ps1 | iex"));
+        assert!(!install.contains("npm config set"));
+        let codex = powershell_script("codex", "npm install -g @openai/codex");
+        assert!(!codex.contains("install.ps1"));
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_windows_install_retries_once_on_the_public_registry_through_powershell() {
+        let dir = std::env::temp_dir().join(format!(
+            "goodboy-fake-npm-win-{:016x}",
+            rand::random::<u64>()
+        ));
+        std::fs::create_dir_all(&dir).expect("fake npm dir");
+        let calls = dir.join("calls");
+        std::fs::write(
+            dir.join("npm.cmd"),
+            format!(
+                "@echo off\r\n>>\"{calls}\" echo %*\r\nif \"%1\"==\"config\" (echo https://npm.acme.test/& exit /b 0)\r\nif \"%1\"==\"ping\" exit /b 1\r\necho %* | findstr /c:\"registry.npmjs.org\" >nul && exit /b 0\r\nexit /b 1\r\n",
+                calls = calls.display()
+            ),
+        )
+        .expect("fake npm");
+        let script = shell_command("anthropic", "install").unwrap();
+        let path = std::env::join_paths(std::iter::once(dir.clone()).chain(std::env::split_paths(
+            &std::env::var_os("PATH").unwrap_or_default(),
+        )))
+        .expect("path");
+        let shell = crate::windows_shell::powershell().expect("powershell");
+        let out = std::process::Command::new(shell)
+            .args(crate::windows_shell::hidden_script_args(&script))
+            .env("PATH", path)
+            .output()
+            .expect("run powershell");
+        let stdout = String::from_utf8_lossy(&out.stdout);
+        assert_eq!(out.status.code(), Some(0), "{stdout}");
+        assert!(stdout.contains("https://npm.acme.test/"), "{stdout}");
+        let logged: Vec<String> = std::fs::read_to_string(&calls)
+            .unwrap_or_default()
+            .lines()
+            .map(|line| line.trim().to_string())
+            .collect();
+        assert_eq!(
+            logged,
+            vec![
+                "install -g @anthropic-ai/claude-code",
+                "config get registry",
+                "ping --fetch-timeout=10000 --fetch-retries=0",
+                "install -g @anthropic-ai/claude-code --registry=https://registry.npmjs.org/",
+            ]
+        );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn a_failing_windows_step_reports_its_own_exit_code() {
+        let shell = crate::windows_shell::powershell().expect("powershell");
+        let out = std::process::Command::new(shell)
+            .args(crate::windows_shell::hidden_script_args(
+                &powershell_script("anthropic", "cmd /c exit 7"),
+            ))
+            .output()
+            .expect("run powershell");
+        assert_eq!(out.status.code(), Some(7));
+    }
+
+    #[cfg(not(windows))]
     #[test]
     fn only_a_global_npm_install_gets_the_registry_fallback() {
         assert_eq!(

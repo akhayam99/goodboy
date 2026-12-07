@@ -57,6 +57,7 @@ pub fn command(binary: &str) -> Command {
     let mut cmd = program_command(binary);
     cmd.env("PATH", resolved_path());
     hide_console(&mut cmd);
+    add_git_bash(&mut cmd);
     cmd
 }
 
@@ -83,6 +84,27 @@ fn child_env(path: &str) -> Vec<(std::ffi::OsString, std::ffi::OsString)> {
     }
     env
 }
+
+#[cfg(windows)]
+const GIT_BASH_ENV: &str = "CLAUDE_CODE_GIT_BASH_PATH";
+
+#[cfg(windows)]
+fn git_bash_env() -> Option<(&'static str, &'static std::path::Path)> {
+    if std::env::var_os(GIT_BASH_ENV).is_some() {
+        return None;
+    }
+    crate::windows_shell::git_bash().map(|bash| (GIT_BASH_ENV, bash))
+}
+
+#[cfg(windows)]
+fn add_git_bash(command: &mut Command) {
+    if let Some((key, value)) = git_bash_env() {
+        command.env(key, value);
+    }
+}
+
+#[cfg(not(windows))]
+fn add_git_bash(_command: &mut Command) {}
 
 #[cfg(windows)]
 pub fn hide_console(command: &mut Command) {
@@ -146,6 +168,11 @@ fn prepare_pty(command: &mut portable_pty::CommandBuilder) -> Result<(), String>
         .map(|value| value.to_string_lossy().into_owned())
         .unwrap_or_else(|| resolved_path().to_string());
     command.env("PATH", &path);
+    if let Some((key, value)) = git_bash_env() {
+        if command.get_env(key).is_none() {
+            command.env(key, value);
+        }
+    }
     let mut env = child_env(&path);
     if let Some(pathext) = command.get_env("PATHEXT") {
         env.push(("PATHEXT".into(), pathext.to_os_string()));
@@ -225,6 +252,7 @@ pub fn command_with_login_env(binary: &str) -> Command {
     }
     cmd.env("PATH", resolved_path());
     hide_console(&mut cmd);
+    add_git_bash(&mut cmd);
     cmd
 }
 

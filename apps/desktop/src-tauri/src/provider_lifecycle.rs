@@ -202,6 +202,19 @@ struct StartParams<R: Runtime> {
     env: HashMap<String, String>,
 }
 
+#[cfg(not(windows))]
+fn lifecycle_shell(command: &str) -> CommandBuilder {
+    let mut cmd = CommandBuilder::new("bash");
+    cmd.arg("-c");
+    cmd.arg(command);
+    cmd
+}
+
+#[cfg(windows)]
+fn lifecycle_shell(command: &str) -> CommandBuilder {
+    crate::windows_shell::hidden_script_command(command)
+}
+
 fn start_lifecycle_pty<R: Runtime>(params: StartParams<R>) -> Result<(), LifecycleError> {
     let StartParams {
         app,
@@ -226,9 +239,7 @@ fn start_lifecycle_pty<R: Runtime>(params: StartParams<R>) -> Result<(), Lifecyc
             })
             .map_err(|e| LifecycleError::Io(e.to_string()))?;
 
-        let mut cmd = CommandBuilder::new("bash");
-        cmd.arg("-c");
-        cmd.arg(&command);
+        let mut cmd = lifecycle_shell(&command);
         let cwd = crate::path_env::home_dir()
             .map(|home| home.to_string_lossy().into_owned())
             .unwrap_or_else(|| "/".to_string());

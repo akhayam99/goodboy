@@ -19,6 +19,7 @@ import {
   resolveLifecycleCommand,
   type LifecycleExitPayload,
 } from '../../../features/providers/provider-lifecycle';
+import { unavailableStepLine } from '../../../features/providers/unavailableStepLine';
 import { applyProviderProbe, takeProbeSeq } from './applyProviderProbe';
 import { detectAuthUrl } from './detectAuthUrl';
 import { base64Bytes } from '../../../shared/utils/base64Bytes';
@@ -158,8 +159,24 @@ export const runLifecycle = async (
     return;
   }
 
+  const picked = resolveLifecycleCommand(providerId, action);
+  if (picked.kind === 'unavailable') {
+    set((state) => ({
+      providerLifecycle: {
+        ...state.providerLifecycle,
+        [providerId]: {
+          ...IDLE_LIFECYCLE,
+          phase: 'error',
+          action,
+          command: '',
+          errorTail: unavailableStepLine({ docsUrl: picked.docsUrl }),
+        },
+      },
+    }));
+    return;
+  }
+  const command = picked.command;
   const runId = crypto.randomUUID();
-  const command = resolveLifecycleCommand(providerId, action);
   const startedAt = Date.now();
 
   set((state) => ({
