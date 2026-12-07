@@ -1,5 +1,6 @@
 import type { SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
+import { isWindows } from '../../../shared/platform/isWindows';
 import { openBeside } from '../../browser/openBeside';
 import { openInBrowser } from '../../browser/openInBrowser';
 import { typedAddressOf } from '../../browser/typedAddressOf';
@@ -25,12 +26,12 @@ export const browserOpenEntries = ({ query, sessionId }: Params): ReadonlyArray<
         kind: 'action',
         group: null,
         icon: CONCEPT_ICONS.browser,
-        detail: sessionId === null ? 'In your browser' : 'Beside this session',
+        detail: sessionId === null || isWindows() ? 'In your browser' : 'Beside this session',
         run: () => void openInBrowser({ sessionId, url }),
       },
     ];
   }
-  if (path === null || sessionId === null) {
+  if (path === null || sessionId === null || isWindows()) {
     return [];
   }
   return [

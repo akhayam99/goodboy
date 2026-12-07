@@ -98,6 +98,14 @@ mod tests {
         assert_eq!(clean_version(""), None);
     }
 
+    #[cfg(windows)]
+    #[test]
+    fn windows_reports_its_os_and_spawns_no_unix_tool() {
+        let platform = app_platform();
+        assert_eq!(platform.os, "windows");
+        assert_eq!(platform.os_version, None);
+    }
+
     #[test]
     fn app_platform_reports_the_compile_target() {
         let platform = app_platform();

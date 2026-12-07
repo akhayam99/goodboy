@@ -1,10 +1,14 @@
 pub(crate) mod cancel;
+#[cfg(windows)]
+pub(crate) mod conpty;
 pub(crate) mod detach;
 pub(crate) mod engine_helper;
 #[cfg(windows)]
 pub(crate) mod final_path;
 pub(crate) mod git;
 pub(crate) mod git_head;
+#[cfg(windows)]
+pub(crate) mod job;
 pub(crate) mod kernel;
 pub(crate) mod ledger;
 #[cfg(windows)]

@@ -178,6 +178,10 @@ jobs:
         working-directory: apps/desktop/src-tauri
         run: cargo test --locked --lib 'path_env::'
 
+      - name: windows process lifecycle tests
+        if: steps.changes.outputs.rust == 'true'
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --locked --lib -- 'proc::conpty::' 'bootstrap::lock::' 'proc::pty::'
       - name: windows git and path tests
         if: steps.changes.outputs.rust == 'true'
         working-directory: apps/desktop/src-tauri

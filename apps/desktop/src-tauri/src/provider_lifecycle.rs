@@ -9,7 +9,7 @@ use portable_pty::{native_pty_system, CommandBuilder, PtySize};
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Runtime, State};
 
-use crate::proc::pty::{InputError, PtyChild, PtyInput};
+use crate::proc::pty::{CursorReply, InputError, PtyChild, PtyInput, PtyMaster};
 use crate::providers::{
     check_provider_auth_blocking, detect_provider as detect_provider_status, AuthState,
     ProviderStatus,
@@ -17,7 +17,7 @@ use crate::providers::{
 
 struct PtyRun {
     spawn_id: String,
-    master: Box<dyn portable_pty::MasterPty + Send>,
+    master: PtyMaster,
     child: PtyChild,
 }
 
@@ -253,14 +253,12 @@ fn start_lifecycle_pty<R: Runtime>(params: StartParams<R>) -> Result<(), Lifecyc
             crate::path_env::spawn_pty(pair.slave.as_ref(), cmd).map_err(LifecycleError::Io)?;
         drop(pair.slave);
 
-        let reader = pair
-            .master
-            .try_clone_reader()
-            .map_err(|e| LifecycleError::Io(e.to_string()))?;
-        let writer = pair
-            .master
-            .take_writer()
-            .map_err(|e| LifecycleError::Io(e.to_string()))?;
+        let crate::proc::pty::Attached {
+            master,
+            reader,
+            input,
+        } = crate::proc::pty::attach(pair.master, &child, CursorReply::FromView)
+            .map_err(LifecycleError::Io)?;
 
         let pid = child.process_id();
         if let Some(pid) = pid {
@@ -276,7 +274,7 @@ fn start_lifecycle_pty<R: Runtime>(params: StartParams<R>) -> Result<(), Lifecyc
         let spawn_id = tag.id.clone();
         let slot: PtySlot = Arc::new(Mutex::new(Some(PtyRun {
             spawn_id: tag.id,
-            master: pair.master,
+            master,
             child,
         })));
 
@@ -287,7 +285,7 @@ fn start_lifecycle_pty<R: Runtime>(params: StartParams<R>) -> Result<(), Lifecyc
                 run_id.clone(),
                 LifecycleRun {
                     slot: Arc::clone(&slot),
-                    input: PtyInput::spawn(writer),
+                    input,
                 },
             );
 

@@ -121,7 +121,10 @@ pub fn spawn_pty(
     mut command: portable_pty::CommandBuilder,
 ) -> Result<Box<dyn portable_pty::Child + Send + Sync>, String> {
     prepare_pty(&mut command)?;
-    slave.spawn_command(command).map_err(|e| e.to_string())
+    let child = slave.spawn_command(command).map_err(|e| e.to_string())?;
+    #[cfg(windows)]
+    let child = crate::proc::conpty::adopt(child);
+    Ok(child)
 }
 
 #[cfg(not(windows))]
