@@ -8,12 +8,14 @@ type Orientation = 'vertical' | 'horizontal';
 type Props = {
   readonly viewportRef: RefObject<HTMLDivElement | null>;
   readonly orientation: Orientation;
+  readonly isUnderPinned: boolean;
 };
 
-export const OverlayThumb = ({ viewportRef, orientation }: Props) => {
+export const OverlayThumb = ({ viewportRef, orientation, isUnderPinned }: Props) => {
   const scrollerStyle = useContext(ScrollerStyleContext);
   const horizontal = orientation === 'horizontal';
   const {
+    trackRef,
     thumbRef,
     hasOverflow,
     visible,
@@ -30,11 +32,15 @@ export const OverlayThumb = ({ viewportRef, orientation }: Props) => {
 
   return (
     <div
+      ref={trackRef}
       aria-hidden
+      data-slot="scroll-track"
+      data-under-pinned={isUnderPinned ? '' : undefined}
       onPointerDown={onTrackPointerDown}
       className={cn(
         'pointer-events-auto absolute',
-        horizontal ? 'inset-x-1 bottom-0.5 h-3' : 'inset-y-1 end-0.5 w-3',
+        horizontal ? 'inset-x-1 bottom-0.5 h-3' : 'bottom-1 end-0.5 w-3',
+        !horizontal && (isUnderPinned ? 'top-[calc(var(--reveal-inset,0px)+0.25rem)]' : 'top-1'),
       )}
     >
       <div

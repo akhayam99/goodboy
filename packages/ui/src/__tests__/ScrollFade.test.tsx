@@ -381,6 +381,40 @@ describe('ScrollFade overlay thumb', () => {
     expect(tracks[0]?.className).not.toContain('right-0.5');
   });
 
+  it('starts the track at the pinned head bottom when the scroller reaches under it', () => {
+    runFrames();
+    const { container } = render(
+      <ScrollFade className="h-40" isUnderPinned>
+        <p>content</p>
+      </ScrollFade>,
+    );
+    makeOverflow({ viewport: viewportOf(container) });
+    act(() => {
+      fireEvent.scroll(viewportOf(container));
+    });
+
+    const track = container.querySelector('[data-slot="scroll-track"]');
+    expect(track?.className).toContain('top-[calc(var(--reveal-inset,0px)+0.25rem)]');
+    expect(track?.className).toContain('bottom-1');
+  });
+
+  it('keeps the track at the top of a scroller with no pinned head', () => {
+    runFrames();
+    const { container } = render(
+      <ScrollFade className="h-40">
+        <p>content</p>
+      </ScrollFade>,
+    );
+    makeOverflow({ viewport: viewportOf(container) });
+    act(() => {
+      fireEvent.scroll(viewportOf(container));
+    });
+
+    const track = container.querySelector('[data-slot="scroll-track"]');
+    expect(track?.className).toContain('top-1');
+    expect(track?.className).not.toContain('reveal-inset');
+  });
+
   it('never takes width away from the content, only overlays it', () => {
     const { container } = render(
       <ScrollFade className="h-40">
