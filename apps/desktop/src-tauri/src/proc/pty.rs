@@ -39,7 +39,7 @@ impl PtyMaster {
         master.resize(size).map_err(|error| error.to_string())
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, unix))]
     pub(crate) fn get_size(&self) -> Result<PtySize, String> {
         let guard = lock_or_recover(&self.0);
         let Some(master) = guard.as_ref() else {
