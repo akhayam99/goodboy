@@ -1,4 +1,5 @@
 import type { RefObject } from 'react';
+import type { HeadFold } from '../headFoldContext';
 import { isKeyboardFocus } from '../isKeyboardFocus';
 import type { HeaderReveal, PageScroller } from './headerRevealContext';
 import { headerRevealOf } from './headerRevealOf';
@@ -12,6 +13,7 @@ type Params = {
   readonly bodyRef: RefObject<HTMLElement | null>;
   readonly pinnedRef?: RefObject<HTMLElement | null>;
   readonly hasLanes?: boolean;
+  readonly fold?: HeadFold | null;
 };
 
 export type RevealEngine = {
@@ -32,6 +34,11 @@ type ScrollerParams = {
   readonly scroller: PageScroller;
 };
 
+type HoldParams = {
+  readonly element: HTMLElement;
+  readonly signal: AbortSignal;
+};
+
 type Drag = {
   readonly viewport: HTMLElement;
   readonly startTop: number;
@@ -45,12 +52,15 @@ const rangeOf = ({ viewport }: ViewportParams): number =>
 
 const NO_RELEASE = (): void => {};
 
+const CONTROL_SELECTOR = 'button, a, input, textarea, select, [role="button"], [role="tab"]';
+
 export const revealEngine = ({
   regionRef,
   headerRef,
   bodyRef,
   pinnedRef,
   hasLanes = false,
+  fold = null,
 }: Params): RevealEngine => {
   const intent = scrollIntent();
   let state: HeaderRevealState = { isShown: true, anchor: 0 };
@@ -70,6 +80,10 @@ export const revealEngine = ({
     if (region === null) {
       return;
     }
+    const isBehind = fold !== null && region.closest('[inert]') !== null;
+    if (isBehind && !state.isShown) {
+      state = { isShown: true, anchor: state.anchor };
+    }
     const isShown = !isSliding || state.isShown;
     const shift = isShown ? '0px' : `${headerHeight}px`;
     region.setAttribute('data-reveal', isSliding ? 'slide' : 'static');
@@ -83,6 +97,9 @@ export const revealEngine = ({
       isShown ? 'var(--duration-base)' : 'var(--duration-quick)',
     );
     region.style.setProperty('--reveal-ease', isShown ? 'var(--ease-enter)' : 'var(--ease-exit)');
+    if (!isBehind) {
+      fold?.setFolded({ isFolded: !isShown });
+    }
   };
 
   const liveViewport = (): HTMLElement | null => {
@@ -107,7 +124,7 @@ export const revealEngine = ({
       state,
       scrollTop: clampedTopOf({ viewport }),
       range: rangeOf({ viewport }),
-      headerHeight,
+      headerHeight: headerHeight + (fold?.roomOf() ?? 0),
       pending: isUserScroll ? intent.pendingDownOf({ viewport }) : 0,
       isUserScroll,
       isFocusHeld,
@@ -295,19 +312,8 @@ export const revealEngine = ({
 
   const reveal: HeaderReveal = { register, holdAppScroll: intent.hold };
 
-  const attach = (): (() => void) => {
-    const header = headerRef.current;
-    const body = bodyRef.current;
-    const region = regionRef.current;
-    const pinned = pinnedRef?.current ?? null;
-    if (region !== null) {
-      REVEALS_BY_REGION.set(region, reveal);
-    }
-    const controller = new AbortController();
-    const { signal } = controller;
-    window.addEventListener('pointerup', endDrag, { signal });
-    window.addEventListener('pointercancel', endDrag, { signal });
-    header?.addEventListener(
+  const holdFocus = ({ element, signal }: HoldParams) => {
+    element.addEventListener(
       'focusin',
       (event) => {
         if (!(event.target instanceof Element) || !isKeyboardFocus({ target: event.target })) {
@@ -320,16 +326,50 @@ export const revealEngine = ({
       },
       { signal },
     );
-    header?.addEventListener(
+    element.addEventListener(
       'focusout',
       (event) => {
-        if (event.relatedTarget instanceof Node && header.contains(event.relatedTarget)) {
+        if (event.relatedTarget instanceof Node && element.contains(event.relatedTarget)) {
           return;
         }
         isFocusHeld = false;
       },
       { signal },
     );
+  };
+
+  const attach = (): (() => void) => {
+    const header = headerRef.current;
+    const body = bodyRef.current;
+    const region = regionRef.current;
+    const pinned = pinnedRef?.current ?? null;
+    if (region !== null) {
+      REVEALS_BY_REGION.set(region, reveal);
+    }
+    const controller = new AbortController();
+    const { signal } = controller;
+    window.addEventListener('pointerup', endDrag, { signal });
+    window.addEventListener('pointercancel', endDrag, { signal });
+    if (header !== null) {
+      holdFocus({ element: header, signal });
+    }
+    const head = fold?.headRef.current ?? null;
+    if (head !== null) {
+      holdFocus({ element: head, signal });
+      head.addEventListener(
+        'click',
+        (event) => {
+          if (state.isShown || !(event.target instanceof Element)) {
+            return;
+          }
+          if (event.target.closest(CONTROL_SELECTOR) !== null) {
+            return;
+          }
+          reset();
+        },
+        { signal },
+      );
+    }
     const resize = new ResizeObserver(measure);
     observer = resize;
     if (header !== null) {
@@ -354,6 +394,7 @@ export const revealEngine = ({
       }
       forget();
       isFocusHeld = false;
+      fold?.setFolded({ isFolded: false });
     };
   };
 

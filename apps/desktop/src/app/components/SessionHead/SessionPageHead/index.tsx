@@ -1,5 +1,6 @@
 import { useContext } from 'react';
-import { PageColumn, PANE_RHYTHM, cn } from '@goodboy/ui';
+import { ChevronRight } from '@goodboy/ui/icons';
+import { ICON_SIZE, PageColumn, PANE_RHYTHM, cn } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
 import { OverviewTitle } from '../../../../features/session/components/SessionOverviewPane/OverviewTitle';
 import { SessionCrumbs } from '../../../../features/session/components/SessionCrumbs';
@@ -9,6 +10,16 @@ import { SessionHeadActions } from '../SessionHeadActions';
 type Props = {
   readonly session: Session;
 };
+
+const FOLDED = {
+  head: 'group-data-[head-fold=folded]/head:flex-row group-data-[head-fold=folded]/head:items-center group-data-[head-fold=folded]/head:pt-1',
+  trail: 'group-data-[head-fold=folded]/head:contents',
+  crumbs:
+    'group-data-[head-fold=folded]/head:max-w-48 group-data-[head-fold=folded]/head:flex-none group-data-[head-fold=folded]/head:[&_li:not(:first-child)]:hidden',
+  separator: 'hidden shrink-0 text-faint-foreground group-data-[head-fold=folded]/head:block',
+  page: 'group-data-[head-fold=folded]/head:order-2 group-data-[head-fold=folded]/head:flex-1',
+  actions: 'group-data-[head-fold=folded]/head:order-3',
+} as const;
 
 export const SessionPageHead = ({ session }: Props) => {
   const slots = useContext(SessionHeadSlotsContext);
@@ -21,18 +32,31 @@ export const SessionPageHead = ({ session }: Props) => {
           'flex min-w-0 shrink-0 flex-col',
           PANE_RHYTHM.head.rows,
           PANE_RHYTHM.headerInset,
+          FOLDED.head,
         )}
       >
         <div
           data-session-trail=""
-          className={cn('flex min-w-0 items-center justify-between gap-3', PANE_RHYTHM.head.trail)}
+          className={cn(
+            'flex min-w-0 items-center justify-between gap-3',
+            PANE_RHYTHM.head.trail,
+            FOLDED.trail,
+          )}
         >
-          <SessionCrumbs
-            session={session}
-            name={<OverviewTitle session={session} isTrail />}
-            isPageNamed={slots?.isPageClaimed === true}
+          <div data-session-trail-crumbs="" className={cn('flex min-w-0 flex-1', FOLDED.crumbs)}>
+            <SessionCrumbs
+              session={session}
+              name={<OverviewTitle session={session} isTrail />}
+              isPageNamed={slots?.isPageClaimed === true}
+            />
+          </div>
+          <ChevronRight
+            size={ICON_SIZE.row}
+            aria-hidden
+            data-head-fold-separator=""
+            className={FOLDED.separator}
           />
-          <div className="flex shrink-0 items-center gap-1">
+          <div className={cn('flex shrink-0 items-center gap-1', FOLDED.actions)}>
             <SessionHeadActions session={session} isDetail />
           </div>
         </div>
@@ -40,7 +64,7 @@ export const SessionPageHead = ({ session }: Props) => {
           <div
             ref={slots.setPage}
             data-session-head-page=""
-            className="flex min-w-0 flex-col empty:hidden"
+            className={cn('flex min-w-0 flex-col empty:hidden', FOLDED.page)}
           />
         )}
       </header>

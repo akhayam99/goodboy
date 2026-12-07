@@ -616,7 +616,17 @@ the document scrolls under both. The header's `top` (`--reveal-top`) and the bod
 compositor a frame apart and makes a pinned last line wobble. A page with less
 than 24px left to scroll once the header is gone never hides it, and a hidden
 page that runs out of room brings it back, so a short diff never strands the
-header. Near the end the header stays too: it hides only while a full header
+header. The session head folds on the same decision instead of sliding: the
+page's outermost region under the head (`RevealRegion` `isUnderHead`) reads
+`HeadFoldContext` from `SessionHeadFrame` and, on each paint, writes
+`data-head-fold` (`folded` or `open`) on the head band (`useHeadFold`). Folded,
+the band hides its `[data-head-folds]` rows and the `pane-meta` line and draws
+one 40px row; `useHeadInset` follows the new height, so the page frame and the
+composer never move, and the room the fold gives back counts in the near-end
+rule above. Keyboard focus in the head, a click on the folded row off its
+buttons, a reset (a tab change) and the page leaving open it. A region behind an
+`inert` layer (a lens kept under an agent page) never writes the fold. The swap is
+instant; rows that come back fade in under `motion-safe` only. Near the end the header stays too: it hides only while a full header
 height of content is left below where the scroll will land (its position plus
 the wheel or key distance still on its way), since hiding there would shrink
 the range under the scroll and snap the page back. Only the reader moves the header
