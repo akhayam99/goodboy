@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
 
 # Build the macOS universal (.dmg) on tag push and publish it as a draft
 # GitHub Release. Signing + notarization run automatically when the APPLE_*
@@ -17,6 +18,7 @@ permissions:
 jobs:
   macos:
     name: build universal dmg
+    if: github.event_name == 'push'
     runs-on: macos-15
     # Apple notarization can be slow, especially the first submission from a new
     # Developer ID account. Keep generous headroom so the runner does not get
@@ -177,6 +179,7 @@ jobs:
 
   linux:
     name: build linux bundles
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -252,6 +255,9 @@ jobs:
     runs-on: ubuntu-latest
     needs: [macos, linux]
     timeout-minutes: 15
+    concurrency:
+      group: release-assets-${{ github.ref }}
+      cancel-in-progress: false
     permissions:
       contents: write
     env:
@@ -320,3 +326,242 @@ jobs:
               exit 1
             fi
           done
+
+  windows:
+    name: build windows installer
+    runs-on: windows-latest
+    continue-on-error: true
+    timeout-minutes: 90
+    permissions:
+      contents: read
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: setup pnpm
+        uses: pnpm/action-setup@0e279bb959325dab635dd2c09392533439d90093 # v4
+
+      - name: setup node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: setup rust
+        uses: dtolnay/rust-toolchain@29eef336d9b2848a0b548edc03f92a220660cdb8 # stable
+        with:
+          toolchain: 1.98.1
+
+      - name: install
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: build workspace deps
+        run: pnpm turbo run build --filter=@goodboy/desktop^...
+
+      - name: build installer
+        env:
+          GOODBOY_BUILD_SHA: ${{ github.sha }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: pnpm --filter @goodboy/desktop exec tauri build --bundles nsis
+
+      - name: collect installer
+        id: bundle
+        run: |
+          set -euo pipefail
+          dir=apps/desktop/src-tauri/target/release/bundle/nsis
+          count=$(find "$dir" -maxdepth 1 -type f -name '*-setup.exe' | wc -l | tr -d ' ')
+          if [ "$count" != "1" ]; then
+            echo "expected exactly one installer, found $count"
+            exit 1
+          fi
+          installer=$(find "$dir" -maxdepth 1 -type f -name '*-setup.exe')
+          if [ ! -s "$installer.sig" ]; then
+            echo "the installer has no updater signature"
+            exit 1
+          fi
+          echo "installer=$installer" >> "$GITHUB_OUTPUT"
+
+      - name: install and launch smoke
+        env:
+          INSTALLER: ${{ steps.bundle.outputs.installer }}
+          GOODBOY_DB_FILE: launch-smoke.db
+        run: |
+          set -euo pipefail
+          MSYS_NO_PATHCONV=1 "$INSTALLER" /S
+          root="$(cygpath -u "$LOCALAPPDATA")/Goodboy"
+          app=$(find "$root" -maxdepth 1 -type f -iname '*.exe' ! -iname 'uninstall.exe' | head -n 1)
+          if [ -z "$app" ]; then
+            echo "the installer left no app in $root"
+            exit 1
+          fi
+          agent_dir="$(cygpath -u "$GITHUB_WORKSPACE")/apps/desktop/src-tauri/tests/fixtures/smoke-agent"
+          status=0
+          PATH="$agent_dir:$PATH" timeout 120 "$app" --launch-smoke > smoke.out 2> smoke.err || status=$?
+          cat smoke.out smoke.err
+          if [ "$status" != "0" ]; then
+            echo "launch smoke exited $status"
+            exit 1
+          fi
+          grep -q '^launch_smoke_ok' smoke.out
+
+      - name: upload installer
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: goodboy-windows-installer
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+          path: |
+            apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe
+            apps/desktop/src-tauri/target/release/bundle/nsis/*-setup.exe.sig
+
+  attach-windows:
+    name: attach windows installer to the draft
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    needs: [macos, windows]
+    timeout-minutes: 15
+    concurrency:
+      group: release-assets-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: download installer
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: goodboy-windows-installer
+          path: windows-installer
+
+      - name: find the draft
+        id: draft
+        run: |
+          set -euo pipefail
+          count=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '[.[] | select(.tagName == env.TAG)] | length')
+          if [ "$count" != "1" ]; then
+            echo "expected exactly one release for $TAG, found $count"
+            exit 1
+          fi
+          if ! release=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json databaseId,isDraft --jq '"\(.databaseId) \(.isDraft)"'); then
+            echo "could not read the release for $TAG, see the gh error above"
+            exit 1
+          fi
+          if [ "${release#* }" != "true" ]; then
+            echo "the release for $TAG is not a draft"
+            exit 1
+          fi
+          echo "id=${release% *}" >> "$GITHUB_OUTPUT"
+
+      - name: attach installer and merge latest.json
+        env:
+          RELEASE_ID: ${{ steps.draft.outputs.id }}
+        run: |
+          set -euo pipefail
+          count=$(find windows-installer -type f -name '*-setup.exe' | wc -l | tr -d ' ')
+          if [ "$count" != "1" ]; then
+            echo "expected exactly one installer, found $count"
+            exit 1
+          fi
+          installer=$(find windows-installer -type f -name '*-setup.exe')
+          signature="$installer.sig"
+          if [ ! -s "$signature" ]; then
+            echo "the installer has no updater signature"
+            exit 1
+          fi
+          assets="repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets?per_page=100"
+          replace() {
+            local file=$1 name=$2 encoded old_ids
+            encoded=$(jq -rn --arg name "$name" '$name | @uri')
+            old_ids=$(ASSET_NAME="$name" gh api "$assets" --jq '.[] | select(.name == env.ASSET_NAME) | .id')
+            for old_id in $old_ids; do
+              gh api --method DELETE "repos/$GITHUB_REPOSITORY/releases/assets/$old_id"
+            done
+            for attempt in 1 2 3; do
+              if gh api --method POST "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets?name=$encoded" \
+                -H "Content-Type: application/octet-stream" --input "$file" --jq '.id'; then
+                return 0
+              fi
+              echo "upload of $name failed, attempt $attempt" >&2
+              sleep 5
+            done
+            return 1
+          }
+          installer_id=$(replace "$installer" "$(basename "$installer")")
+          replace "$signature" "$(basename "$signature")" > /dev/null
+          manifest_id=$(gh api "$assets" --jq '.[] | select(.name == "latest.json") | .id')
+          if [ -z "$manifest_id" ]; then
+            echo "the draft has no latest.json from the macOS job"
+            exit 1
+          fi
+          gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$manifest_id" > latest.darwin.json
+          version="${TAG#v}"
+          version="${version%%-rc.*}"
+          node scripts/release-latest-json.mjs latest.darwin.json "$signature" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/assets/$installer_id" "$version" > latest.json
+          replace latest.json latest.json > /dev/null
+
+      - name: check the draft holds the windows assets
+        env:
+          RELEASE_ID: ${{ steps.draft.outputs.id }}
+        run: |
+          set -euo pipefail
+          names=$(gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" --jq '.assets[].name')
+          printf '%s\n' "$names"
+          for pattern in '-setup\.exe$' '-setup\.exe\.sig$' '^latest\.json$'; do
+            if ! printf '%s\n' "$names" | grep -qE -- "$pattern"; then
+              echo "the draft has no asset matching $pattern"
+              exit 1
+            fi
+          done
+          jq -e '.platforms | has("darwin-universal") and has("windows-x86_64") and has("windows-x86_64-nsis")' latest.json
+
+  windows-dry-run:
+    name: windows latest.json dry run
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    needs: [windows]
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: download installer
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: goodboy-windows-installer
+          path: windows-installer
+
+      - name: merge into the published latest.json
+        run: |
+          set -euo pipefail
+          installer=$(find windows-installer -type f -name '*-setup.exe')
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern latest.json --output latest.darwin.json
+          name=$(jq -rn --arg name "$(basename "$installer")" '$name | @uri')
+          node scripts/release-latest-json.mjs latest.darwin.json "$installer.sig" \
+            "https://github.com/$GITHUB_REPOSITORY/releases/download/dry-run/$name" > latest.json
+          jq -e '.platforms | has("darwin-universal") and has("darwin-aarch64") and has("windows-x86_64") and has("windows-x86_64-nsis")' latest.json
+          jq '{version, platforms: (.platforms | keys)}' latest.json
+
+      - name: upload the merged latest.json
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: goodboy-latest-json-dry-run
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+          path: latest.json

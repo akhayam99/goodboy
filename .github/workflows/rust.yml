@@ -196,6 +196,11 @@ jobs:
         working-directory: apps/desktop/src-tauri
         run: cargo test --locked --lib -- 'query_bridge::' 'proc::named_pipe::'
 
+      - name: windows launch smoke tests
+        if: steps.changes.outputs.rust == 'true'
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --locked --lib -- 'launch_smoke::'
+
   helper:
     name: speech helper fmt + clippy + test
     runs-on: ubuntu-latest

@@ -35,6 +35,10 @@ frontend page:
   ancestry).
   Other modules' tests run here once their Windows half lands; add their
   filter as a step of its own.
+- `cargo test --locked --lib -- 'launch_smoke::'`: the launch smoke the
+  release job runs on the installed app (a fake npm agent shim answers one
+  pty turn, a wrong answer and a failing exit are caught, the database opens
+  in WAL mode).
 
 On a pull request its steps skip unless the change touches
 `apps/desktop/src-tauri/**`, `rust-toolchain.toml` or `rust.yml`. The cargo
@@ -60,6 +64,9 @@ trigger, so a branch without a pull request can run it with
 `tauri.conf.json` on Windows only. It builds one NSIS installer that installs
 per user (no admin prompt). The speech helper in `bundle.macOS.files` is read
 by the macOS bundler only, so a Windows bundle never asks for it.
+
+The release build, its launch smoke and its updater entry are in
+[../release.md](../release.md#windows).
 
 On Windows `build.rs` embeds `windows-app-manifest.xml` (common controls v6)
 through the linker into every binary, test binaries included, and turns off

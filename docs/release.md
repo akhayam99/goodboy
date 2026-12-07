@@ -9,13 +9,17 @@ runs, in order, live in [release-command.md](release-command.md). That file is
 the only place that says what to run and when. This file says what the pieces
 are and why they behave the way they do.
 
-There are two targets, both attached to the same draft release:
+There are three targets, all attached to the same draft release:
 
 - macOS **universal** `.dmg` (Intel + Apple Silicon), signed + notarized,
   published to GitHub Releases and Homebrew.
 - Linux **x86_64** AppImage, `.deb` and `.rpm`, built on `ubuntu-latest`. So
   they need that runner's minimum glibc (Ubuntu 24.04 and Debian 13 or newer).
   They have no updater manifest and no signatures.
+- Windows **x86_64** NSIS installer that installs per user (no admin prompt),
+  built on `windows-latest`, with an updater signature and its own entry in
+  `latest.json`. It is an unsigned beta: not on the website, not in Homebrew,
+  one line in the changelog. See [Windows](#windows).
 
 ## How it works
 
@@ -42,13 +46,13 @@ There are two targets, both attached to the same draft release:
   It then uploads the three Linux files by release id through the REST asset
   upload endpoint, deleting an asset of the same name first, so nothing
   resolves the draft through the list. It checks that all seven assets are on
-  the draft. macOS alone owns the release: name, body, `latest.json` and the
-  signatures. Nothing here publishes the draft, so a red Linux or macOS job
-  leaves a draft that is missing assets and never a public partial release. A
+  the draft. macOS owns the release: name, body, `latest.json` and the
+  signatures; Windows only adds its entry ([Windows](#windows)). Nothing here
+  publishes the draft, so a red Linux or macOS job leaves a draft that is missing assets and never a public partial release. A
   red job means do not publish that draft. Re-run the failed jobs; the attach
   job is safe to run again.
 - The Linux job publishes **no `latest.json` and no `.sig`**, so in-app updates
-  stay macOS-only. A Linux user takes the next package from the release page.
+  never reach Linux. A Linux user takes the next package from the release page.
 - Publishing the draft triggers `.github/workflows/homebrew.yml`, which bumps
   the cask in the tap. If the release event does not fire, run that workflow
   by hand with the tag (see Homebrew tap).
@@ -210,7 +214,7 @@ calls `restart_abort`. The next launch resumes those agents and reopens every wi
 ([turns.md](turns.md#surviving-a-reload-or-a-restart),
 [navigation/model.md](navigation/model.md#addresses-and-history)).
 
-This is macOS only. The Linux job writes no
+This covers macOS and Windows. The Linux job writes no
 `latest.json` and no `.sig`, so nothing tells a Linux build that a newer
 version exists. Adding it would mean signing the AppImage with the updater
 keypair and pointing the plugin at a Linux target.
@@ -225,6 +229,62 @@ release body.
 `latest.json` points at `releases/latest`, so installed apps only see a
 **published** release. Never remove the pubkey or the plugin without a
 migration plan. Otherwise installed apps can no longer update.
+
+## Windows
+
+The `windows` job in `release.yml` builds the installer with
+`tauri build --bundles nsis`; `tauri.windows.conf.json` sets the per-user
+install mode. Never change that mode between releases: an installed copy
+updates in place only into the same mode. The updater key secrets sign the
+installer itself, so the job uploads `Goodboy_<version>_x64-setup.exe` and its
+`.sig` as the workflow artifact `goodboy-windows-installer`. It has read-only
+permissions. Both Windows jobs run with `continue-on-error`, so a failed
+Windows build never holds the macOS and Linux release: the run still ends
+green and the release page simply has no installer.
+
+Before the upload, the job installs the build silently (`/S`) and runs the
+installed app with `--launch-smoke` under a 120 second bound. That entry
+exists on Windows only (`apps/desktop/src-tauri/src/launch_smoke.rs`). It opens the
+database, then resolves `goodboy-smoke-agent` on the PATH the way an agent is
+resolved: the fixture in `apps/desktop/src-tauri/tests/fixtures/smoke-agent` is an npm
+style `.cmd` shim, unwrapped to `node` and its script. It sends one prompt over
+the pty and exits 0 only when the agent answered it and exited 0. A failure
+prints a reason code such as `turn_output` and exits 1. A stuck agent is
+stopped with its whole job through `proc::pty::stop`, like any agent session.
+
+The `attach-windows` job runs when both the macOS and the Windows job
+succeeded (`needs: [macos, windows]`). It finds the draft the same way as
+`attach`, uploads the installer and its signature, reads the `latest.json`
+the macOS job wrote and merges `windows-x86_64` and `windows-x86_64-nsis` into
+it (`scripts/release-latest-json.mjs`). The merge keeps every darwin entry and
+the notes, and refuses a manifest without darwin entries or of another
+version. `attach` and `attach-windows` share one concurrency group, so they
+never edit the draft's assets at the same time. A red Windows job leaves the
+macOS `latest.json` as it was; publishing that draft ships no Windows update,
+and Windows users stay on their version until the next release.
+
+The Windows build is **unsigned**. SmartScreen warns on the first run of the
+installer, and the user picks "More info", then "Run anyway". Authenticode
+signing (a certificate or a cloud signing service, set as
+`bundle.windows.signCommand` in `tauri.windows.conf.json`) is an owner
+decision; it costs a monthly fee and needs secrets only the owner can add.
+
+The Windows job has no warmed cargo cache, so it builds from cold. It
+installs with `pnpm install --ignore-scripts`: the only native build script
+in the workspace is `better-sqlite3`, a test dependency of `packages/db`, and
+its node-gyp step finds no Visual Studio on the runner. The release build
+needs none of the install scripts.
+
+To prove the pipeline without a tag, run
+`gh workflow run release.yml --ref <branch>`. A manual run builds and smokes
+the Windows installer only, then `windows-dry-run` merges its entry into the
+`latest.json` of the latest published release and uploads the result as the
+artifact `goodboy-latest-json-dry-run`. It never creates, edits or publishes a
+release.
+
+The website download list and the Homebrew cask pick assets by name
+(`website/src/lib/downloads.ts`, `homebrew.yml`), so the `.exe` never shows up
+in either.
 
 ## Homebrew tap
 

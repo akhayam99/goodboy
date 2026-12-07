@@ -136,13 +136,23 @@ describe('release workflow guardrails', () => {
   const macos = jobBlock(blocks, 'macos');
   const linux = jobBlock(blocks, 'linux');
   const attach = jobBlock(blocks, 'attach');
+  const windows = jobBlock(blocks, 'windows');
+  const attachWindows = jobBlock(blocks, 'attach-windows');
+  const windowsDryRun = jobBlock(blocks, 'windows-dry-run');
   const workflow = stripComments(content);
 
   const effectiveContents = (block: string): string =>
     contentsPermission(block) ?? contentsPermission(header) ?? 'write';
 
-  it('has exactly the macos, linux and attach jobs', () => {
-    expect([...blocks.keys()].sort()).toEqual(['attach', 'linux', 'macos']);
+  it('has exactly the macos, linux, attach and windows jobs', () => {
+    expect([...blocks.keys()].sort()).toEqual([
+      'attach',
+      'attach-windows',
+      'linux',
+      'macos',
+      'windows',
+      'windows-dry-run',
+    ]);
   });
 
   it('restores the keychain search list on exit with every path kept whole', () => {
@@ -192,7 +202,7 @@ describe('release workflow guardrails', () => {
   it('lets attach upload only the three linux bundles and nothing else', () => {
     const upload = stepBlock({ block: attach, name: 'attach linux bundles' });
     expect(/gh release upload/.test(workflow), 'no upload through the tag lookup').toBe(false);
-    expect(countMatches(workflow, /--method POST/), 'exactly one upload call').toBe(1);
+    expect(countMatches(attach, /--method POST/), 'exactly one upload call').toBe(1);
     expect(
       /--method POST "https:\/\/uploads\.github\.com\/repos\/\$GITHUB_REPOSITORY\/releases\/\$RELEASE_ID\/assets\?name=/.test(
         upload,
@@ -280,15 +290,88 @@ describe('release workflow guardrails', () => {
     expect(parseNeeds(attach)).toEqual(['linux', 'macos']);
   });
 
-  it('gives contents: write only to macos and attach, and keeps linux read-only', () => {
+  it('gives contents: write only to macos, attach and attach-windows, and keeps linux read-only', () => {
     const writers = [...blocks.entries()]
       .filter(([, block]) => canWrite(effectiveContents(block)))
       .map(([name]) => name)
       .sort();
-    expect(writers).toEqual(['attach', 'macos']);
+    expect(writers).toEqual(['attach', 'attach-windows', 'macos']);
     expect(contentsPermission(attach)).toBe('write');
     expect(contentsPermission(linux)).toBe('read');
     expect(/:\s*write/.test(linux), 'linux must not request any write scope').toBe(false);
+  });
+
+  it('keeps the windows build and the dry run read-only', () => {
+    expect(contentsPermission(windows)).toBe('read');
+    expect(contentsPermission(windowsDryRun)).toBe('read');
+    expect(contentsPermission(attachWindows)).toBe('write');
+    for (const [name, block] of [
+      ['windows', windows],
+      ['windows-dry-run', windowsDryRun],
+    ] as const) {
+      expect(/:\s*write/.test(block), `${name} must not request any write scope`).toBe(false);
+    }
+  });
+
+  it('never lets a windows failure hold the macos release', () => {
+    expect(/^\s*continue-on-error:\s*true\s*$/m.test(windows)).toBe(true);
+    expect(/^\s*continue-on-error:\s*true\s*$/m.test(attachWindows)).toBe(true);
+    for (const [name, block] of [
+      ['macos', macos],
+      ['linux', linux],
+      ['attach', attach],
+    ] as const) {
+      expect(/continue-on-error/.test(block), `${name} must stay required`).toBe(false);
+    }
+    expect(parseNeeds(attachWindows)).toEqual(['macos', 'windows']);
+    expect(parseNeeds(windows)).toEqual([]);
+    expect(
+      [macos, linux, attach].some((block) => /needs:[^\n]*windows/.test(block)),
+      'no macos or linux job waits for windows',
+    ).toBe(false);
+  });
+
+  it('lets attach-windows run on a tag push only and upload only the windows assets', () => {
+    expect(/^\s*if:\s*github\.event_name == 'push'\s*$/m.test(attachWindows)).toBe(true);
+    expect(/workflow_dispatch/.test(attachWindows)).toBe(false);
+    expect(/gh release upload/.test(attachWindows)).toBe(false);
+    expect(countMatches(attachWindows, /--method POST/), 'one upload helper').toBe(1);
+    expect(/TAURI_SIGNING|APPLE_/.test(attachWindows), 'no signing secrets').toBe(false);
+    const upload = stepBlock({
+      block: attachWindows,
+      name: 'attach installer and merge latest.json',
+    });
+    const calls = [...upload.matchAll(/^\s*(?:\w+=\$\()?replace (\S+) /gm)].map(
+      (match) => match[1],
+    );
+    expect(calls).toEqual(['"$installer"', '"$signature"', 'latest.json']);
+    expect(/find windows-installer -type f -name '\*-setup\.exe'/.test(upload)).toBe(true);
+    expect(/signature="\$installer\.sig"/.test(upload)).toBe(true);
+    const secrets = [...attachWindows.matchAll(/secrets\.([A-Z0-9_]+)/g)].map((match) => match[1]);
+    expect(secrets.length).toBeGreaterThan(0);
+    expect(secrets.every((secret) => secret === 'GITHUB_TOKEN')).toBe(true);
+  });
+
+  it('keeps the windows dry run to manual runs and away from every release write', () => {
+    expect(/^\s*if:\s*github\.event_name == 'workflow_dispatch'\s*$/m.test(windowsDryRun)).toBe(
+      true,
+    );
+    expect(/gh release (upload|edit|create|delete)/.test(windowsDryRun)).toBe(false);
+    expect(/gh release/.test(windowsDryRun.replace(/gh release download/g, ''))).toBe(false);
+    expect(/--method\s+(POST|PUT|PATCH|DELETE)/.test(windowsDryRun)).toBe(false);
+    expect(/uploads\.github\.com/.test(windowsDryRun)).toBe(false);
+    expect(/releases\/assets/.test(windowsDryRun)).toBe(false);
+    expect(/tauri-apps\/tauri-action/.test(windowsDryRun)).toBe(false);
+  });
+
+  it('builds the windows installer without tauri-action and without apple or release writes', () => {
+    expect(/tauri-apps\/tauri-action/.test(windows)).toBe(false);
+    expect(/APPLE_/.test(windows)).toBe(false);
+    expect(/gh release/.test(windows)).toBe(false);
+    expect(/--method\s+(POST|PUT|PATCH|DELETE)/.test(windows)).toBe(false);
+    expect(/^\s*name:\s*goodboy-windows-installer\s*$/m.test(windows)).toBe(true);
+    expect(/^\s*name:\s*goodboy-windows-installer\s*$/m.test(attachWindows)).toBe(true);
+    expect(/^\s*name:\s*goodboy-windows-installer\s*$/m.test(windowsDryRun)).toBe(true);
   });
 
   it('exposes attach to the github token only', () => {
