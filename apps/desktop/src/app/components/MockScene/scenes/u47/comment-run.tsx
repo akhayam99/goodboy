@@ -11,6 +11,10 @@ export const U47_COMMENT_RUN_SCENES = {
   'u47-comment-run-compose': () => <CommentRunComposeScene extraThreadIds={TWO_COMMENTS} />,
   'u47-comment-run-working': () => <CommentRunWorkingScene />,
   'u47-comment-run-working-page': () => <CommentRunPageScene theme="dark" />,
+  'u47-comment-run-origin-one': () => <CommentRunPageScene theme="dark" count={1} />,
+  'u47-comment-run-origin-one-light': () => <CommentRunPageScene theme="light" count={1} />,
+  'u47-comment-run-origin-drawer': () => <CommentRunPageScene theme="dark" isDrawerOpen />,
+  'u47-comment-run-origin-drawer-light': () => <CommentRunPageScene theme="light" isDrawerOpen />,
   'u47-comment-run-finished': () => (
     <CommentRunWorkingScene status="completed" outputSummary={LEAD_SUMMARY} />
   ),
