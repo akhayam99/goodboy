@@ -15,6 +15,26 @@ pub const SOCKET_SUFFIX: &str = ".sock";
 pub const BIN_ENV: &str = "GOODBOY_BIN";
 pub const SUBCOMMAND: &str = "query";
 pub const INVOCATION: &str = "\"$GOODBOY_BIN\" query";
+pub const POWERSHELL_INVOCATION: &str = "& \"$env:GOODBOY_BIN\" query";
+pub const SHELL_ENV: &str = "GOODBOY_QUERY_SHELL";
+pub const SHELL_POWERSHELL: &str = "powershell";
+
+pub fn invocation_named(shell: Option<&str>) -> &'static str {
+    match shell {
+        Some(SHELL_POWERSHELL) => POWERSHELL_INVOCATION,
+        _ => INVOCATION,
+    }
+}
+
+#[cfg(windows)]
+pub fn invocation() -> &'static str {
+    invocation_named(std::env::var(SHELL_ENV).ok().as_deref())
+}
+
+#[cfg(not(windows))]
+pub fn invocation() -> &'static str {
+    INVOCATION
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct QueryRequest {
@@ -901,7 +921,7 @@ pub fn requires_explicit_mount(provider: &str, verb: &str) -> bool {
 }
 
 pub fn usage(spec: &VerbSpec) -> String {
-    let mut line = format!("{} {} {}", INVOCATION, spec.provider, spec.verb);
+    let mut line = format!("{} {} {}", invocation(), spec.provider, spec.verb);
     if requires_explicit_mount(spec.provider, spec.verb) {
         line.push_str(" --mount <id>");
     }
@@ -982,13 +1002,16 @@ pub fn parse_argv(argv: &[String]) -> Result<ArgvOutcome, String> {
     let Some(verb) = positional.get(1) else {
         return Err(format!(
             "missing verb. try: {} {} --help",
-            INVOCATION, provider
+            invocation(),
+            provider
         ));
     };
     let Some(spec) = spec_for(provider, verb) else {
         return Err(format!(
             "unknown command: {} {}. try: {} --help",
-            provider, verb, INVOCATION
+            provider,
+            verb,
+            invocation()
         ));
     };
 
@@ -1061,14 +1084,17 @@ pub fn help_text(provider: Option<&str>) -> String {
     let mut lines: Vec<String> = Vec::new();
     match provider {
         Some(provider) => {
-            lines.push(format!("{} {} commands", INVOCATION, provider));
+            lines.push(format!("{} {} commands", invocation(), provider));
             for spec in specs_for_provider(provider) {
                 lines.push(format!("  {}", usage(spec)));
                 lines.push(format!("      {}", spec.summary));
             }
         }
         None => {
-            lines.push(format!("usage: {} <provider> <verb> [options]", INVOCATION));
+            lines.push(format!(
+                "usage: {} <provider> <verb> [options]",
+                invocation()
+            ));
             lines.push(String::new());
             lines.push("providers:".to_string());
             for provider in providers() {
@@ -1078,7 +1104,7 @@ pub fn help_text(provider: Option<&str>) -> String {
             lines.push(String::new());
             lines.push(format!(
                 "run `{} <provider> --help` for that provider's commands",
-                INVOCATION
+                invocation()
             ));
             lines.push(format!(
                 "the workspace comes from {}; override it with --workspace <id>",
@@ -1576,6 +1602,22 @@ mod tests {
     fn the_advertised_invocation_quotes_a_binary_path_that_may_hold_spaces() {
         assert_eq!(INVOCATION, format!("\"${}\" {}", BIN_ENV, SUBCOMMAND));
         assert!(help_text(Some("linear")).contains("\"$GOODBOY_BIN\" query linear issue"));
+    }
+
+    #[test]
+    fn the_powershell_shell_name_swaps_the_advertised_invocation() {
+        assert_eq!(invocation_named(None), INVOCATION);
+        assert_eq!(invocation_named(Some("posix")), INVOCATION);
+        assert_eq!(
+            invocation_named(Some(SHELL_POWERSHELL)),
+            "& \"$env:GOODBOY_BIN\" query"
+        );
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn on_macos_and_linux_the_help_never_reads_the_shell_variable() {
+        assert_eq!(invocation(), INVOCATION);
     }
 
     #[test]

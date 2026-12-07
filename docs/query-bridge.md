@@ -100,6 +100,7 @@ Each turn Goodboy starts gets these environment variables:
 - `GOODBOY_QUERY_SOCKET`: the socket this running copy listens on
 - `GOODBOY_WORKSPACE_ID`, `GOODBOY_SESSION_ID`: the workspace and session of the turn
 - `GOODBOY_MOUNT_ID`, `GOODBOY_RUN_ID`: the mount (one checkout of a project in the session) and the run the turn belongs to
+- `GOODBOY_QUERY_SHELL`: `powershell` when the turn's agent runs its commands in PowerShell, absent otherwise. It only changes how the CLI help writes the call.
 
 The prompt shows the call as `"$GOODBOY_BIN" query <provider> <verb>`. The path is quoted because it may contain a space. Output is plain text, and `--json` returns the raw payload. `"$GOODBOY_BIN" query <provider> --help` prints the exact arguments of each verb.
 
@@ -344,6 +345,8 @@ Because of this check, the block does not appear before the listener is up or af
 
 **On Windows, a named pipe.** The same newline framed JSON runs over `\\.\pipe\goodboy-<user key>-query-<pid>`, where the user key is a hash of the user's SID, and `GOODBOY_QUERY_SOCKET` holds that name. The pipe is created as the first instance of its name, rejects remote clients and carries a protected DACL that grants only the current user's SID, so another user cannot even open it. A name someone else already holds is never served. After each connect the app reads the client pid from the pipe and drops the connection unless that process runs as the same SID; the CLI opens the pipe at identification level and checks the server pid the same way. The caller checks above walk the parent chain from a process snapshot, with the creation time as the start. There is no folder and no sweep: a pipe goes away with its process, and a turn gets no `--add-dir` for it. The serving check reads only the listener flag, because opening the pipe name to test it would take a connection. The CLI attaches to the parent console when it starts without a stdout, since the app is a windowed binary.
 
+**The call follows the shell of the agent.** `"$GOODBOY_BIN" query` is bash syntax, so the form is a function of the provider and the platform (`apps/desktop/src-tauri/src/query_bridge/invocation.rs`). On macOS and Linux every provider gets the bash form, unchanged. On Windows, Claude gets the bash form when Git Bash is found, which is when `CLAUDE_CODE_GIT_BASH_PATH` is set, and otherwise the PowerShell form, because Claude's own tool then falls back to PowerShell. Codex gets the PowerShell form, since its shell detection prefers `pwsh`, then `powershell`. Every other provider keeps the bash form until its shell is read from its docs. The PowerShell form is `& "$env:GOODBOY_BIN" query`: the call operator is needed to run a quoted path. The frontend asks `query_bridge_invocation` with the provider id and writes the answer into the scope and integrations blocks (`localizeInvocation`). The CLI help reads `GOODBOY_QUERY_SHELL` for the same form. No form puts user text on a `.cmd` command line.
+
 ### Code map
 
 - `apps/desktop/src-tauri/src/query_bridge/protocol.rs`: request and response types, env var names, error codes, `CATALOG`, argv parsing and help text
@@ -352,6 +355,7 @@ Because of this check, the block does not appear before the listener is up or af
 - `apps/desktop/src-tauri/src/query_bridge/mount.rs`: mount verbs and request creation, passed to the frontend on `query-bridge://mount-command`
 - `apps/desktop/src-tauri/src/query_bridge/series.rs`: series verbs
 - `apps/desktop/src-tauri/src/query_bridge/project.rs`: `project materialize`, passed to the frontend on `query-bridge://project-materialize`
+- `apps/desktop/src-tauri/src/query_bridge/invocation.rs`: the shell of each provider and the call written for it
 - `apps/desktop/src-tauri/src/query_bridge/cli.rs`: the `query` entry point that `run_cli` runs
 - `apps/desktop/src-tauri/src/query_bridge/mod.rs`: socket path, sweep of stale sockets, listener, `query_bridge_serving`, `apply_turn_env`
 - `apps/desktop/src-tauri/src/query_bridge/pipe.rs`: the Windows pipe name, listener and client

@@ -5,6 +5,7 @@ mod auto_child;
 mod cli;
 mod dispatch;
 mod github;
+mod invocation;
 mod limits;
 pub mod mount;
 #[cfg(windows)]
@@ -19,7 +20,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::OnceLock;
 
 use protocol::{
-    QueryRequest, QueryResponse, BIN_ENV, MOUNT_ENV, RUN_ENV, SESSION_ENV, SOCKET_ENV,
+    QueryRequest, QueryResponse, BIN_ENV, MOUNT_ENV, RUN_ENV, SESSION_ENV, SHELL_ENV, SOCKET_ENV,
     SOCKET_PREFIX, SOCKET_SUFFIX, WORKSPACE_ENV,
 };
 
@@ -126,11 +127,17 @@ pub fn query_bridge_serving() -> bool {
     is_serving()
 }
 
+#[tauri::command]
+pub async fn query_bridge_invocation(provider: String) -> String {
+    invocation::invocation_for_provider(&provider).to_string()
+}
+
 pub(crate) struct TurnBinding<'a> {
     pub(crate) workspace_id: Option<&'a str>,
     pub(crate) session_id: Option<&'a str>,
     pub(crate) mount_id: Option<&'a str>,
     pub(crate) run_id: Option<&'a str>,
+    pub(crate) cli: Option<crate::providers::cli_args::Cli>,
 }
 
 pub(crate) fn apply_turn_env(command: &mut Command, binding: TurnBinding<'_>) {
@@ -155,6 +162,10 @@ pub(crate) fn apply_turn_env(command: &mut Command, binding: TurnBinding<'_>) {
     }
     if let Some(exe) = exe_path() {
         command.env(BIN_ENV, exe);
+    }
+    let shell = invocation::tool_shell_of(binding.cli);
+    if let Some(name) = invocation::shell_name_of(shell) {
+        command.env(SHELL_ENV, name);
     }
 }
 
@@ -831,6 +842,7 @@ mod tests {
                 session_id,
                 mount_id: None,
                 run_id: None,
+                cli: None,
             },
         );
     }

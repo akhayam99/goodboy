@@ -2,7 +2,12 @@ import { renderHandoff } from '@goodboy/core/handoff';
 import { formatError } from '@goodboy/ui';
 import type { AgentTurnSpan } from '@goodboy/types';
 import { AGENT_KIND_DEFAULTS, kindWritesFiles } from '../../../features/session/agent-kind';
-import { isQueryBridgeServing } from '../../../features/integrations/queryBridge';
+import { localizeInvocation } from '../../../features/integrations/localizeInvocation';
+import {
+  BASH_QUERY_INVOCATION,
+  isQueryBridgeServing,
+  queryBridgeInvocation,
+} from '../../../features/integrations/queryBridge';
 import { autoSystemPromptOf } from '../../runtime/auto/level/autoSystemPromptOf';
 import { buildIntegrationsGuard } from './integrationsGuard';
 import { buildProfileGuard, explainMoreTopicsFor } from './profileGuard';
@@ -254,9 +259,15 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
       : turnRole;
   const profileGuard = buildProfileGuard({ profile, audience: profileAudience });
   const explainMoreTopics = explainMoreTopicsFor({ profile, audience: profileAudience });
-  const guards = [scopeGuard, languageGuard, integrationsGuard, profileGuard]
-    .filter((block) => block.length > 0)
-    .join('\n\n');
+  const invocation = isBridgeServing
+    ? await queryBridgeInvocation({ provider })
+    : BASH_QUERY_INVOCATION;
+  const guards = localizeInvocation({
+    text: [scopeGuard, languageGuard, integrationsGuard, profileGuard]
+      .filter((block) => block.length > 0)
+      .join('\n\n'),
+    invocation,
+  });
   const renderedHandoff = renderHandoff({
     ...handoffBodyLayers,
     provider,

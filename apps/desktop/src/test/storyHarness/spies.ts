@@ -144,6 +144,7 @@ export const storySummarizeSession =
 const storyInvokeHandlers = {
   gh_status: GH_STATUS_ABSENT,
   query_bridge_serving: false,
+  query_bridge_invocation: '"$GOODBOY_BIN" query',
   bridge_phones: [],
   ...IDLE_MEETING_HANDLERS,
   bridge_link_hint: { priorPhoneCount: 0, fault: null },
