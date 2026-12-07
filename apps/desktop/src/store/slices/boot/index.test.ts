@@ -24,6 +24,7 @@ import { SETTING_CHANGELOG_SEEN } from '../changelog/state';
 import { SETTING_UNAVAILABLE_MODELS } from '../providers/unavailableModelsSetting';
 import { NewerDatabaseError } from '../../../shared/lib/newerDatabase';
 import { brandId } from '@goodboy/types';
+import { firstWorkspacePaint } from './firstWorkspacePaint';
 import type {
   Agent,
   AgentId,
@@ -291,34 +292,52 @@ describe('store contract', () => {
       expect(store.getState().bootPhase).toBe('ready');
     });
 
-    it('saves older runs as notes after the migrations and before the workspaces are read', async () => {
+    it('saves older runs as notes after the first workspace paint and never before the workspaces are read', async () => {
       olderRunsSpies.listSessionsWithOlderRuns.mockResolvedValueOnce(['session-1']);
+      const openGate = vi.spyOn(firstWorkspacePaint, 'open');
 
       await useAppStore.getState().hydrate();
+      await vi.waitFor(() => {
+        expect(olderRunsSpies.exportOlderRunsOfSession).toHaveBeenCalledWith(
+          expect.objectContaining({ sessionId: 'session-1' }),
+        );
+      });
 
-      expect(olderRunsSpies.exportOlderRunsOfSession).toHaveBeenCalledWith(
-        expect.objectContaining({ sessionId: 'session-1' }),
-      );
       const [exportedAt] = olderRunsSpies.exportOlderRunsOfSession.mock.invocationCallOrder;
       const [migratedAt] = storySpies.runDbMigrations.mock.invocationCallOrder;
       const [readAt] = storySpies.listWorkspaces.mock.invocationCallOrder;
+      const [paintedAt] = openGate.mock.invocationCallOrder;
+      openGate.mockRestore();
       expect(exportedAt).toBeGreaterThan(migratedAt!);
-      expect(exportedAt).toBeLessThan(readAt!);
+      expect(exportedAt).toBeGreaterThan(readAt!);
+      expect(exportedAt).toBeGreaterThan(paintedAt!);
+    });
+
+    it('saves older runs as notes when no workspace opens at launch', async () => {
+      olderRunsSpies.listSessionsWithOlderRuns.mockResolvedValueOnce(['session-1']);
+      storySpies.listWorkspaces.mockResolvedValueOnce([]);
+
+      await useAppStore.getState().hydrate();
+
+      await vi.waitFor(() => {
+        expect(olderRunsSpies.exportOlderRunsOfSession).toHaveBeenCalledOnce();
+      });
+      expect(useAppStore.getState().bootPhase).toBe('ready');
     });
 
     it('drops the saved older runs after every session is exported, on each launch', async () => {
       olderRunsSpies.listSessionsWithOlderRuns.mockResolvedValueOnce(['session-1', 'session-2']);
 
       await useAppStore.getState().hydrate();
+      await vi.waitFor(() => {
+        expect(olderRunsSpies.dropExportedOlderRuns).toHaveBeenCalledOnce();
+      });
 
-      expect(olderRunsSpies.dropExportedOlderRuns).toHaveBeenCalledOnce();
       const [droppedAt] = olderRunsSpies.dropExportedOlderRuns.mock.invocationCallOrder;
       const lastExportedAt = Math.max(
         ...olderRunsSpies.exportOlderRunsOfSession.mock.invocationCallOrder,
       );
-      const [readAt] = storySpies.listWorkspaces.mock.invocationCallOrder;
       expect(droppedAt).toBeGreaterThan(lastExportedAt);
-      expect(droppedAt).toBeLessThan(readAt!);
     });
 
     it('boots on and reports when the saved older runs cannot be dropped', async () => {
@@ -327,9 +346,11 @@ describe('store contract', () => {
       useAppStore.setState({ reportError });
 
       await useAppStore.getState().hydrate();
+      await vi.waitFor(() => {
+        expect(reportError).toHaveBeenCalledOnce();
+      });
 
       expect(useAppStore.getState().bootPhase).toBe('ready');
-      expect(reportError).toHaveBeenCalledOnce();
     });
 
     it('boots on, exports the other sessions and reports once when one session fails', async () => {
@@ -346,10 +367,12 @@ describe('store contract', () => {
       useAppStore.setState({ reportError });
 
       await useAppStore.getState().hydrate();
+      await vi.waitFor(() => {
+        expect(reportError).toHaveBeenCalledOnce();
+      });
 
       expect(useAppStore.getState().bootPhase).toBe('ready');
       expect(olderRunsSpies.exportOlderRunsOfSession).toHaveBeenCalledTimes(3);
-      expect(reportError).toHaveBeenCalledOnce();
       expect(reportError).toHaveBeenCalledWith(
         expect.objectContaining({
           title: "Couldn't save older runs as notes",
@@ -365,10 +388,12 @@ describe('store contract', () => {
       useAppStore.setState({ reportError });
 
       await useAppStore.getState().hydrate();
+      await vi.waitFor(() => {
+        expect(reportError).toHaveBeenCalledOnce();
+      });
 
       expect(useAppStore.getState().bootPhase).toBe('ready');
       expect(olderRunsSpies.exportOlderRunsOfSession).not.toHaveBeenCalled();
-      expect(reportError).toHaveBeenCalledOnce();
     });
 
     it('runs the database migrations once when two hydrations start concurrently', async () => {

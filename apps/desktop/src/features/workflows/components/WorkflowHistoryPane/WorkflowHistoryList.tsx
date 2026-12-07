@@ -6,6 +6,7 @@ import { sessionTitle } from '../../../../shared/utils/sessionTitle';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { formatAge } from '../../../../shared/utils/time/formatAge';
 import { runHistoryState, type RunHistoryStateKey } from '../../runHistoryState';
+import { historyRunLabelOf } from '../../historyRunLinkOf';
 import { HISTORY_COLUMNS } from './historyColumns';
 
 type Props = {
@@ -58,7 +59,7 @@ export const WorkflowHistoryList = ({ workflowName, runs, onOpenRun }: Props) =>
           return (
             <ListGridRow
               key={run.workflowRunId}
-              ariaLabel={`Open the run in ${title}`}
+              ariaLabel={historyRunLabelOf({ run, title })}
               tooltip={`${title} · ${state.label}`}
               onSelect={() => onOpenRun(run)}
               cells={[

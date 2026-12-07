@@ -28,18 +28,16 @@ const BRANCH = {
 };
 
 describe('ownerChainOf', () => {
-  it('chains session, agent and run, each with its own place', () => {
+  it('chains session and agent, each with its own place, and no second link to the same page', () => {
     const chain = ownerChainOf({
       owner: AGENT_OWNER,
       sessionTitle: 'Stop retried webhooks posting a second credit',
       agentName: 'Implementer',
-      runTitle: 'Fix duplicate credit',
       branch: BRANCH,
     });
     expect(chain.map((link) => [link.kind, link.word, link.label])).toEqual([
       ['session', null, 'Stop retried webhooks posting a second credit'],
       ['agent', 'Agent', 'Implementer'],
-      ['run', 'run', 'Fix duplicate credit'],
     ]);
     expect(chain[0]?.to).toMatchObject({ at: 'session', sessionId: 's-northwind' });
     expect(chain[1]?.to).toEqual({
@@ -47,9 +45,23 @@ describe('ownerChainOf', () => {
       sessionId: 's-northwind',
       agentId: 'agent-implementer',
     });
-    expect(chain[2]?.to).toMatchObject({
+  });
+
+  it('labels a run link for the session overview it lands on when no agent is known', () => {
+    const chain = ownerChainOf({
+      owner: { ...AGENT_OWNER, agentId: undefined },
+      sessionTitle: 'Stop retried webhooks posting a second credit',
+      agentName: null,
+      branch: BRANCH,
+    });
+    expect(chain.map((link) => [link.kind, link.word, link.label])).toEqual([
+      ['session', null, 'Stop retried webhooks posting a second credit'],
+      ['run', 'Run', 'Overview'],
+    ]);
+    expect(chain[1]?.to).toMatchObject({
       at: 'session',
-      view: { lens: 'workflows', target: { kind: 'run', runId: 'run-fix-credit' } },
+      sessionId: 's-northwind',
+      view: { lens: null, agentId: null, target: null },
     });
   });
 
@@ -58,7 +70,6 @@ describe('ownerChainOf', () => {
       owner: AGENT_OWNER,
       sessionTitle: null,
       agentName: 'Implementer',
-      runTitle: null,
       branch: BRANCH,
     });
     expect(chain.map((link) => link.kind)).toEqual(['agent']);
@@ -69,7 +80,6 @@ describe('ownerChainOf', () => {
       owner: TERMINAL_OWNER,
       sessionTitle: 'Stop retried webhooks posting a second credit',
       agentName: null,
-      runTitle: null,
       branch: BRANCH,
     });
     expect(chain.map((link) => [link.kind, link.word, link.label])).toEqual([
@@ -90,7 +100,6 @@ describe('ownerChainOf', () => {
       owner: TERMINAL_OWNER,
       sessionTitle: 'Stop retried webhooks posting a second credit',
       agentName: null,
-      runTitle: null,
       branch: { ...BRANCH, mountPath: null },
     });
     expect(chain.map((link) => [link.kind, link.label])).toEqual([
@@ -106,7 +115,6 @@ describe('ownerChainOf', () => {
         owner: { kind: 'external', name: 'postgres' },
         sessionTitle: null,
         agentName: null,
-        runTitle: null,
         branch: null,
       }),
     ).toEqual([]);
@@ -115,7 +123,6 @@ describe('ownerChainOf', () => {
         owner: { ...TERMINAL_OWNER, sessionId: null },
         sessionTitle: 'Acme',
         agentName: null,
-        runTitle: null,
         branch: BRANCH,
       }),
     ).toEqual([]);
