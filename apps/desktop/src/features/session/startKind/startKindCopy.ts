@@ -24,11 +24,7 @@ type LikelyParams = {
 
 export const START_KIND_COPY = {
   plan: {
-    label: 'Plan',
-    lead: 'The Lead plans it',
-    agent: 'One agent',
     leadLine: 'The Lead writes a plan first, then starts the agents it needs.',
-    agentLine: 'One role you pick, on the model you pick. You answer between turns.',
     followLine: ({ count }: CountParams) =>
       count === 1
         ? 'The Lead runs its one step as written.'
@@ -42,7 +38,6 @@ export const START_KIND_COPY = {
     title: 'Guidance for this run',
     readers: {
       auto: 'Read by the Lead and the agents it starts.',
-      agent: 'Read by the agent at the start of its brief.',
       orchestrator: 'Read by the orchestrator, which carries it into each step.',
     },
     field: 'Guidance text',
@@ -76,7 +71,6 @@ export const START_KIND_COPY = {
   likelyMark: ({ name }: LikelyParams) => `Likely ${name}`,
   presetSteps: 'Workflow steps',
   keepSteps: 'Keep its steps as written',
-  role: 'Role',
   starting: 'Starting',
   discard: 'Discard',
   goalNeeded: 'Write the goal first.',
@@ -87,9 +81,6 @@ export const START_KIND_COPY = {
     },
     preset: {
       what: 'The Lead follows a saved workflow as its plan.',
-    },
-    agent: {
-      what: 'One role you pick, on the model you pick.',
     },
     autoAgent: {
       what: 'The Lead plans it and starts the agents it needs, under your limit.',

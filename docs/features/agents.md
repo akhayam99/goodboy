@@ -439,7 +439,7 @@ When the work rests, the Lead reads **Idle**. **Mark finished** in its header me
 
 Use **Send to Lead, read only** in the menu of an agent you started yourself. That means an Implementer, Tester, analysis agent or Generalist that isn't part of a Run. The agent is read only from then on. Agents started from Start a run never show it.
 
-The **Continue** cards at the end of a finished agent, such as **Continue with Planner**, do the same. The card says what the Lead should do next, so the next role starts inside that run. A Next card that names a role sends the same message to the Lead run of the session, and when there is none, it starts that role at once. Say what the Lead should do next, or leave the field empty and the Lead decides from the chat.
+A finished agent offers no **Continue with** card for a next role. Say what should happen next to the Lead, or leave the field empty and the Lead decides from the chat.
 
 The agent keeps its chat and its files, but you can only read them from then on. **Take over from the Lead** takes the agent back. Inside a Lead conversation, the other next-step buttons stay out of the way.
 

@@ -128,7 +128,6 @@ describe('sessionRunsOf', () => {
       row: 1,
       presetName: 'Fix flaky tests',
       closeness: 'adapt',
-      role: null,
       choice: 'Lead',
       why: 'you picked it',
     } satisfies RunRoute;

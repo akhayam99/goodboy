@@ -288,7 +288,7 @@ Which action goes in which zone is decided in [DESIGN.md](../../../DESIGN.md#act
 - The `tabs` slot of the detail layout keeps the tab strip at its own width. It never stretches across the header.
 - A section-scoped action uses `SectionHeader.action`. A field control uses `FieldRow`. Neither one moves itself up into global chrome.
 - A region that can start several kinds of work shows one primary, never a row of peer buttons. The less frequent starts sit behind an `OverflowMenu`. Each menu item names the kind and carries a one-line `description` and a concept colour on its icon (`iconClassName`), and `OverflowMenu` renders its `entries` through `MenuList`.
-- The New session page picks who plans the run with one `SegmentedTabs` pair, The Lead plans it or One agent (`StartPlanRow`, words from `START_KIND_COPY.plan`), and keeps one primary. A grid of tiles is not an action zone.
+- The New session page asks for no plan: every start is a Lead, and the workflow pill is its only choice above the box. It keeps one primary. A grid of tiles is not an action zone.
 - The session overview's actions are one secondary `New` button that opens a menu of every start: Start a run, then Report and Wireframe. It is the one control of its kind on the page, so nothing sits beside it.
 - An overflow menu that has to confirm one of its items in place gives the entry a `confirm` (`MenuList` swaps the list for a plain `InlineConfirm` in its own popover) and swaps to a plain `InlineConfirm`, as the orchestrator strip does for **Stop now**.
 - An on or off setting is a `Switch`: the label names the setting and the knob says its state, so the label never reads "on" or "off". A page header holds no switch: the session's Stops is the Never stops checkbox in the limit popover.

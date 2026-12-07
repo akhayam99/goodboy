@@ -224,9 +224,8 @@ export const CREATE_AND_SEARCH_ROWS: ReadonlyArray<Row> = [
     lands: async () => {
       expect(await screen.findByRole('textbox', { name: 'Start a run' }, WAIT)).toBeDefined();
       expect(screen.queryByRole('region', { name: 'Run a workflow' })).toBeNull();
-      expect(
-        screen.getByRole('tab', { name: 'The Lead plans it' }).getAttribute('aria-selected'),
-      ).toBe('true');
+      expect(screen.queryByRole('tablist', { name: 'Plan' })).toBeNull();
+      expect(screen.getByRole('combobox', { name: 'Workflow' }).textContent).toBe('WorkflowAuto');
       const settings = startFooterOf();
       settings.getByRole('button', { name: /^Initiative level \d/ });
       expect(settings.queryByRole('combobox', { name: 'Projects' })).toBeNull();

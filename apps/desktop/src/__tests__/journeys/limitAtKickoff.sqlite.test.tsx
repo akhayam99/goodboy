@@ -166,14 +166,14 @@ const open = () => {
 };
 
 describe('journey: the limit chip at the kickoff', () => {
-  it('gives the agent kind no limit chip, since a plain agent has no limit to enforce', async () => {
+  it('offers no Plan row and no Role field, and keeps the Limit chip on the one kind', async () => {
     spies();
     open();
     const row = startFooterOf();
-    fireEvent.click(screen.getByRole('tab', { name: 'One agent' }));
 
-    screen.getByRole('combobox', { name: 'Role' });
-    expect(row.queryByRole('button', { name: /^Limit / })).toBeNull();
+    expect(screen.queryByRole('tablist', { name: 'Plan' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Role' })).toBeNull();
+    await row.findByRole('button', { name: 'Limit: $8.00 · default' });
   });
 
   it('names a run, not Auto, in the Limit popover, which starts from the Run defaults', async () => {
@@ -190,7 +190,6 @@ describe('journey: the limit chip at the kickoff', () => {
     spies();
     open();
     const row = startFooterOf();
-    fireEvent.click(screen.getByRole('tab', { name: 'The Lead plans it' }));
 
     fireEvent.click(await row.findByRole('button', { name: 'Limit: $8.00 · default' }));
 

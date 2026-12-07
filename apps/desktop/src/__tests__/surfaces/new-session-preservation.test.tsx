@@ -84,7 +84,8 @@ describe('New session draft and the New forms', () => {
     const kickoff = within(screen.getByRole('region', { name: 'Kickoff' }));
     expect(kickoff.queryByRole('region', { name: 'Projects' })).toBeNull();
     startFooterOf().getByRole('button', { name: /^Model: / });
-    kickoff.getByRole('tablist', { name: 'Plan' });
+    expect(kickoff.queryByRole('tablist', { name: 'Plan' })).toBeNull();
+    kickoff.getByRole('combobox', { name: 'Workflow' });
     expect(kickoff.getByRole('textbox', { name: 'Goal' })).toHaveProperty(
       'value',
       'Make ledger posts in payments-api safe to retry end to end, and keep ledger-core balances unchanged',

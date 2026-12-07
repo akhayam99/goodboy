@@ -10,7 +10,7 @@ export const startSessionFromCapture = ({ entry }: Params): void => {
   state.patchSessionDraft({
     workspaceId: entry.workspaceId,
     patch: {
-      startKind: 'agent',
+      startKind: 'auto',
       startShape: 'autoAgent',
       hasChosenStart: true,
       agentPrompt: entry.text,

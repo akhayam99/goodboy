@@ -80,11 +80,6 @@ type KindParams = {
   readonly name: string;
 };
 
-const PLAN_CHOICES: Readonly<Record<string, string>> = {
-  Lead: 'The Lead plans it',
-  Agent: 'One agent',
-};
-
 const pickKind = ({ name }: KindParams): void => {
   if (name === 'Preset') {
     fireEvent.click(screen.getByRole('combobox', { name: 'Workflow' }));
@@ -92,16 +87,10 @@ const pickKind = ({ name }: KindParams): void => {
     return;
   }
   const pill = screen.queryByRole('combobox', { name: 'Workflow' });
-  if (name === 'Lead' && pill?.textContent?.includes('Auto') === false) {
+  if (pill?.textContent?.includes('Auto') === false) {
     fireEvent.click(pill);
     fireEvent.click(screen.getByRole('option', { name: /^Auto/ }));
-    return;
   }
-  fireEvent.click(
-    within(screen.getByRole('tablist', { name: 'Plan' })).getByRole('tab', {
-      name: PLAN_CHOICES[name] ?? name,
-    }),
-  );
 };
 
 type RenderParams = {
@@ -240,7 +229,7 @@ describe('StartRun limit by kind', () => {
     expect(engines.spawnAgent.mock.calls[0]?.[1]).toMatchObject({ kindOverride: 'auto' });
   });
 
-  it('shows the Run defaults limit on every kind, and no chip on Agent', async () => {
+  it('shows the Run defaults limit on every kind', async () => {
     renderField({ sessionId: SESSION.id });
     await screen.findByRole('button', { name: RUN_DEFAULT });
 
@@ -248,8 +237,6 @@ describe('StartRun limit by kind', () => {
     screen.getByRole('button', { name: RUN_DEFAULT });
     pickKind({ name: 'Preset' });
     screen.getByRole('button', { name: RUN_DEFAULT });
-    pickKind({ name: 'Agent' });
-    expect(screen.queryByRole('button', { name: /^Limit: / })).toBeNull();
   });
 
   it('says the chip limit pauses the run, with a kind and without one', async () => {

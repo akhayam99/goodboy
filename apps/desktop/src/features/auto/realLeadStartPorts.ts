@@ -57,7 +57,6 @@ export const realLeadStartPorts: LeadStartPorts = {
         route: leadRouteOf({ row: 1, why: RUN_ROUTE_COPY.why.picked }),
         ask,
         preset: null,
-        role: null,
       },
       level: carry.level,
       limit: carry.limitUsd === null ? null : { usd: carry.limitUsd, source: 'run' },

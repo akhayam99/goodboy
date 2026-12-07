@@ -4,7 +4,6 @@
   "apps/desktop/src/features/artifacts/artifactProvenance.test.ts": 1,
   "apps/desktop/src/features/artifacts/artifacts.test.ts": 1,
   "apps/desktop/src/features/artifacts/recordArtifactOpened.test.ts": 1,
-  "apps/desktop/src/features/chat/components/ChatInput/hooks/useScopeNudge.test.ts": 1,
   "apps/desktop/src/features/integrations/slack/drafts.test.ts": 1,
   "apps/desktop/src/features/onboarding/onboardingSettings.test.ts": 1,
   "apps/desktop/src/features/session/mountQueryBridge/index.test.ts": 1,

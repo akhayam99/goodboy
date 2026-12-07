@@ -10,7 +10,6 @@ export type RunRoute = Readonly<{
   presetName: string | null;
   workflowId?: string;
   closeness: RunRouteCloseness | null;
-  role: string | null;
   choice: string;
   why: string;
   ask?: string;
@@ -18,6 +17,8 @@ export type RunRoute = Readonly<{
 }>;
 
 const textOrNull = (value: unknown): string | null => (typeof value === 'string' ? value : null);
+
+const LEAD_CHOICE = 'Lead';
 
 type ParseParams = {
   readonly value: unknown;
@@ -31,13 +32,24 @@ export const parseRunRoute = ({ value }: ParseParams): RunRoute | null => {
   if (shape === null || typeof value.choice !== 'string' || typeof value.why !== 'string') {
     return null;
   }
+  const row = typeof value.row === 'number' && Number.isInteger(value.row) ? value.row : 6;
+  if (textOrNull(value.role) !== null) {
+    return {
+      shape: 'lead',
+      row,
+      presetName: null,
+      closeness: null,
+      choice: LEAD_CHOICE,
+      why: value.why,
+      ...(typeof value.ask === 'string' && { ask: value.ask }),
+    };
+  }
   return {
     shape,
-    row: typeof value.row === 'number' && Number.isInteger(value.row) ? value.row : 6,
+    row,
     presetName: textOrNull(value.presetName),
     ...(typeof value.workflowId === 'string' && { workflowId: value.workflowId }),
     closeness: value.closeness === 'follow' || value.closeness === 'adapt' ? value.closeness : null,
-    role: textOrNull(value.role),
     choice: value.choice,
     why: value.why,
     ...(typeof value.ask === 'string' && { ask: value.ask }),

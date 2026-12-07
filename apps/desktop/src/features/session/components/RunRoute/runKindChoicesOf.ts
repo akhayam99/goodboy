@@ -15,7 +15,7 @@ export type RunKindChoice = Readonly<{
 
 export const runKindChoicesOf = ({ route, presets }: Params): ReadonlyArray<RunKindChoice> => {
   const closeness = route.closeness ?? 'adapt';
-  const isLeadPlan = route.shape === 'lead' && route.role === null;
+  const isLeadPlan = route.shape === 'lead';
   const isPlainLead = isLeadPlan && route.presetName === null;
   const lead: ReadonlyArray<RunKindChoice> = isPlainLead
     ? []

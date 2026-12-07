@@ -16,8 +16,6 @@ type UseAgentSwitchSyncArgs = {
   readonly setEffortState: (v: EffortLevel) => void;
   readonly setRightSizePending: (v: null) => void;
   readonly setRightSizeDismissed: (v: boolean) => void;
-  readonly setScopePending: (v: null) => void;
-  readonly setScopeNudgeEventId: (v: null) => void;
 };
 
 export const useAgentSwitchSync = ({
@@ -32,8 +30,6 @@ export const useAgentSwitchSync = ({
   setEffortState,
   setRightSizePending,
   setRightSizeDismissed,
-  setScopePending,
-  setScopeNudgeEventId,
 }: UseAgentSwitchSyncArgs) => {
   const storeSetAgentConfig = useAppStore((s) => s.setAgentConfig);
   const lastAgentIdRef = useRef(selectedAgentId);
@@ -88,7 +84,5 @@ export const useAgentSwitchSync = ({
 
     setRightSizePending(null);
     setRightSizeDismissed(false);
-    setScopePending(null);
-    setScopeNudgeEventId(null);
   }, [selectedAgentId]);
 };

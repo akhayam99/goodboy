@@ -64,7 +64,6 @@ const ROUTE: RunRoute = {
   row: 2,
   presetName: null,
   closeness: null,
-  role: null,
   choice: 'One agent',
   why: 'Your ask is one job',
   ask: 'Center the member pages',

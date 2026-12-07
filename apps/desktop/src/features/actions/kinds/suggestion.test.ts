@@ -24,7 +24,6 @@ import type { ActionEnv, SuggestionActionTarget } from '../types';
 import type { SessionSuggestion } from '../../suggestions/types';
 import { startRunDetailOf } from '../../session/startRun/startRunDetailOf';
 import { startRunEventName } from '../../session/startRun/startRunEventName';
-import { anAgent } from '@goodboy/types/testing';
 
 let useAppStore: StoryStore;
 
@@ -37,7 +36,6 @@ const openRewriteHistory = vi.fn();
 const openDrawer = vi.fn();
 const navigate = vi.fn();
 const sendTurn = vi.fn(async () => ({ blockedOverBudget: false }));
-const AUTO_ROOT = brandId<AgentId>({ value: 'agent-auto-root' });
 
 beforeEach(async () => {
   await resetStoryStore();
@@ -79,33 +77,13 @@ const run = ({ target, actionId }: RunParams) =>
   runObjectActionWithOutcome({ target, actionId, env: env(), choice: null });
 
 describe('suggestion actions', () => {
-  it('sends Continue with Tester or Implementer to the Auto run of the session', async () => {
-    useAppStore.setState({
-      sessionPhaseRuns: {
-        [SESSION]: [anAgent({ id: AUTO_ROOT, sessionId: SESSION, kind: 'auto' })],
-      },
-    });
+  it('offers no Tester or Implementer continuation on a check-changes card', async () => {
     const target = targetOf({ suggestion: checkChangesSuggestion(), startsRole: 'reviewer' });
 
-    await run({ target, actionId: 'suggestion.startTester' });
-    await run({ target, actionId: 'suggestion.startImplementer' });
+    expect(await run({ target, actionId: 'suggestion.startTester' })).toBe('unchanged');
+    expect(await run({ target, actionId: 'suggestion.startImplementer' })).toBe('unchanged');
 
-    expect(sendTurn.mock.calls).toEqual([
-      [
-        {
-          sessionId: SESSION,
-          agentId: AUTO_ROOT,
-          content: 'Continue with Tester: Writes tests for the changes',
-        },
-      ],
-      [
-        {
-          sessionId: SESSION,
-          agentId: AUTO_ROOT,
-          content: 'Continue with Implementer: Makes the changes itself',
-        },
-      ],
-    ]);
+    expect(sendTurn).not.toHaveBeenCalled();
     expect(spawnAgent).not.toHaveBeenCalled();
   });
 

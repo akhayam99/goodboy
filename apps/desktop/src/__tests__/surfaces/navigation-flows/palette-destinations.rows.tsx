@@ -236,7 +236,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'palette next step: Review the changes',
-    covers: ['spawnAgent', 'palette:Review the changes'],
+    covers: ['navigate', 'palette:Review the changes'],
     seed: 'pr',
     open: async () => {
       spawned = vi.fn(async () => undefined);
@@ -244,15 +244,10 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
       keepLedgerMount();
       await openPalette(/^Review the changes/);
     },
-    lands: () =>
-      waitFor(
-        () =>
-          expect(spawned).toHaveBeenCalledWith(
-            expect.anything(),
-            expect.objectContaining({ kindOverride: 'reviewer' }),
-          ),
-        WAIT,
-      ),
+    lands: async () => {
+      expect(await screen.findByRole('textbox', { name: 'Start a run' }, WAIT)).toBeDefined();
+      expect(spawned).not.toHaveBeenCalled();
+    },
   },
   {
     name: 'palette: Pull main in all linked repos pulls every repo and says so',

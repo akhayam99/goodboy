@@ -356,9 +356,8 @@ describe('primary surfaces mount on real store selectors', () => {
 
     screen.getByRole('textbox', { name: 'Goal' });
     startFooterOf().getByRole('button', { name: /^Model: / });
-    expect(
-      screen.getByRole('tab', { name: 'The Lead plans it' }).getAttribute('aria-selected'),
-    ).toBe('true');
+    expect(screen.getByRole('combobox', { name: 'Workflow' }).textContent).toBe('WorkflowAuto');
+    expect(screen.queryByRole('tablist', { name: 'Plan' })).toBeNull();
     expect(screen.queryByRole('tablist', { name: 'How do you want to start?' })).toBeNull();
     expectNoRenderLoop();
   });

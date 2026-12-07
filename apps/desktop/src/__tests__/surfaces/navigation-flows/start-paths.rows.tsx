@@ -242,9 +242,7 @@ export const START_PATHS_ROWS: ReadonlyArray<Row> = [
       await screen.findByRole('list', { name: 'Picked issues' }, WAIT);
       expect(screen.queryByRole('group', { name: 'Run settings' })).toBeNull();
       const settings = startFooterOf();
-      expect(
-        screen.getByRole('tab', { name: 'The Lead plans it' }).getAttribute('aria-selected'),
-      ).toBe('true');
+      expect(screen.queryByRole('tablist', { name: 'Plan' })).toBeNull();
       expect(screen.getByRole('combobox', { name: 'Workflow' }).textContent).toBe('WorkflowAuto');
       settings.getByRole('combobox', { name: 'Projects' });
       settings.getByRole('button', { name: /^Initiative level \d/ });

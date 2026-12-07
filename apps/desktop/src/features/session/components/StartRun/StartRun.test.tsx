@@ -111,16 +111,6 @@ type KindParams = {
   readonly name: string;
 };
 
-const PLAN_CHOICES: Readonly<Record<string, string>> = {
-  Lead: 'The Lead plans it',
-  Agent: 'One agent',
-};
-
-const planTab = ({ name }: KindParams): HTMLElement =>
-  within(screen.getByRole('tablist', { name: 'Plan' })).getByRole('tab', {
-    name: PLAN_CHOICES[name] ?? name,
-  });
-
 const workflowPill = (): HTMLElement | null => screen.queryByRole('combobox', { name: 'Workflow' });
 
 const pillOption = ({ name }: KindParams): void => {
@@ -137,22 +127,14 @@ const pickKind = ({ name }: KindParams): void => {
     pillOption({ name: 'Fix a layout' });
     return;
   }
-  if (name === 'Lead' && workflowPill()?.textContent?.includes('Auto') === false) {
+  if (workflowPill()?.textContent?.includes('Auto') === false) {
     pillOption({ name: 'Auto' });
-    return;
   }
-  fireEvent.click(planTab({ name }));
 };
 
 const isPicked = ({ name }: KindParams): boolean => {
-  if (name === 'Agent') {
-    return planTab({ name }).getAttribute('aria-selected') === 'true';
-  }
   const isAuto = workflowPill()?.textContent?.includes('Auto') === true;
-  return (
-    planTab({ name: 'Lead' }).getAttribute('aria-selected') === 'true' &&
-    isAuto === (name === 'Lead')
-  );
+  return isAuto === (name === 'Lead');
 };
 
 type RenderParams = {
@@ -214,7 +196,7 @@ describe('StartRun', () => {
     expect(JSON.parse(raw ?? '{}')[AGENT]).toMatchObject({ row: 5, shape: 'lead' });
   });
 
-  it('starts one Scout at once for @Scout, with no Auto turn first', async () => {
+  it('starts a Lead for @Scout and writes no role into its route', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
     useAppStore.setState({ spawnAgent });
     renderField({ sessionId: SESSION.id });
@@ -225,10 +207,12 @@ describe('StartRun', () => {
     expect(spawnAgent).toHaveBeenCalledTimes(1);
     expect(spawnAgent).toHaveBeenCalledWith(
       SESSION.id,
-      expect.objectContaining({ kindOverride: 'scout', initialPrompt: QUESTION }),
+      expect.objectContaining({ kindOverride: 'auto', initialPrompt: `@Scout ${QUESTION}` }),
     );
     const raw = await getSetting(storySqlite(), runRoutesKey({ sessionId: SESSION.id }));
-    expect(JSON.parse(raw ?? '{}')[AGENT]).toMatchObject({ row: 1, shape: 'lead', role: 'scout' });
+    const route = JSON.parse(raw ?? '{}')[AGENT];
+    expect(route).toMatchObject({ shape: 'lead' });
+    expect(route).not.toHaveProperty('role');
   });
 
   it('starts a Lead for a task with an end, never an orchestrated run', async () => {
@@ -369,24 +353,14 @@ const pickFromMenu = ({ label }: PickParams) => {
 const routeLine = () => document.querySelector('[data-run-route-line]')?.textContent ?? '';
 
 describe('StartRun run as', () => {
-  it('opens the role menu on @ and starts the role it picked', async () => {
-    const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
-    useAppStore.setState({ spawnAgent });
+  it('opens no role menu on @', () => {
     renderField({ sessionId: SESSION.id });
 
     fireEvent.change(field(), { target: { value: '@' } });
-    pickFromMenu({ label: 'Scout' });
 
-    expect(field()).toHaveProperty('value', '');
-    expect(isPicked({ name: 'Agent' })).toBe(true);
-    expect(screen.getByRole('combobox', { name: 'Role' }).textContent).toContain('Scout');
-    ask({ text: QUESTION });
-
-    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
-    expect(spawnAgent).toHaveBeenCalledWith(
-      SESSION.id,
-      expect.objectContaining({ kindOverride: 'scout', initialPrompt: QUESTION }),
-    );
+    expect(screen.queryAllByRole('option')).toHaveLength(0);
+    expect(screen.queryByRole('combobox', { name: 'Role' })).toBeNull();
+    expect(field()).toHaveProperty('value', '@');
   });
 
   it('opens the preset menu on ~ and gives a Lead the preset it picked as its plan', async () => {
@@ -427,7 +401,7 @@ describe('StartRun run as', () => {
     expect(document.body.textContent).not.toMatch(/preset/i);
   });
 
-  it('shows the limit chip for a Lead or a preset and none for an agent', () => {
+  it('shows the limit chip for a Lead and a preset', () => {
     useAppStore.setState({ phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
     renderField({ sessionId: SESSION.id });
 
@@ -436,13 +410,9 @@ describe('StartRun run as', () => {
     pickKind({ name: 'Preset' });
 
     screen.getByRole('button', { name: /^Limit: \$5\.00 · default$/ });
-
-    pickKind({ name: 'Agent' });
-
-    expect(screen.queryByRole('button', { name: /^Limit: / })).toBeNull();
   });
 
-  it('shows the level for a Lead and a preset, and none for an agent', async () => {
+  it('shows the level for a Lead and a preset', async () => {
     useAppStore.setState({ phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
     renderField({ sessionId: SESSION.id });
 
@@ -452,10 +422,6 @@ describe('StartRun run as', () => {
     pickKind({ name: 'Preset' });
 
     await screen.findByRole('button', { name: levelNameOf({ level: 3 }) });
-
-    pickKind({ name: 'Agent' });
-
-    expect(screen.queryByRole('button', { name: new RegExp(`^${LEVEL_TITLE} level`) })).toBeNull();
   });
 
   it('shows the level the session already has, and a run started untouched keeps it', async () => {
@@ -499,14 +465,10 @@ describe('StartRun run as', () => {
     await screen.findByRole('button', { name: levelNameOf({ level: 4 }) });
   });
 
-  it('offers two plans and a workflow pill, lists the roles on one agent and keeps a workflow for a saved one', () => {
+  it('offers a workflow pill and no Plan row or Role field, and lists a saved workflow', () => {
     renderField({ sessionId: SESSION.id });
 
-    expect(
-      within(screen.getByRole('tablist', { name: 'Plan' }))
-        .getAllByRole('tab')
-        .map((tab) => tab.textContent),
-    ).toEqual(['The Lead plans it', 'One agent']);
+    expect(screen.queryByRole('tablist', { name: 'Plan' })).toBeNull();
     expect(isPicked({ name: 'Lead' })).toBe(true);
     fireEvent.click(screen.getByRole('combobox', { name: 'Workflow' }));
     expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
@@ -518,10 +480,7 @@ describe('StartRun run as', () => {
     renderField({ sessionId: SESSION.id });
     fireEvent.click(screen.getByRole('combobox', { name: 'Workflow' }));
     expect(screen.getAllByRole('option')).toHaveLength(2);
-    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
-    pickKind({ name: 'Agent' });
-    fireEvent.click(screen.getByRole('combobox', { name: 'Role' }));
-    screen.getByRole('option', { name: /^Scout/ });
+    expect(screen.queryByRole('combobox', { name: 'Role' })).toBeNull();
   });
 
   it('gives a Lead the workflow the Plan row names, free to change its steps', async () => {
@@ -567,7 +526,7 @@ describe('StartRun run as', () => {
     });
   });
 
-  it('keeps a typed token ahead of the kind', async () => {
+  it('starts a Lead on the picked workflow when the text names a role with @', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
     useAppStore.setState({ spawnAgent, phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
     renderField({ sessionId: SESSION.id });
@@ -576,7 +535,7 @@ describe('StartRun run as', () => {
     ask({ text: `@Scout ${QUESTION}` });
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
-    expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ kindOverride: 'scout' });
+    expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ kindOverride: 'auto' });
   });
 
   it('starts a preset Lead on the level picked, and leaves the mode of the session alone', async () => {
@@ -735,7 +694,7 @@ describe('StartRun model', () => {
     expect(isModelPinned()).toBe(false);
   });
 
-  it('sits in the footer of the box and follows the kind', () => {
+  it('sits in the footer of the box', () => {
     connectProviders();
     renderField({ sessionId: SESSION.id });
     fireEvent.change(field(), { target: { value: QUESTION } });
@@ -745,11 +704,6 @@ describe('StartRun model', () => {
     expect(leadLine).not.toContain('Claude');
     expect(document.querySelector('[data-composer-footer]')?.contains(modelChip())).toBe(true);
     expect(document.querySelector('[data-where-it-runs]')).toBeNull();
-
-    pickKind({ name: 'Agent' });
-    fireEvent.click(modelChip());
-
-    screen.getByRole('dialog', { name: 'Scout model' });
   });
 
   it('starts the Auto agent on the model picked for this run only', async () => {
@@ -794,42 +748,6 @@ describe('StartRun model', () => {
     });
   });
 
-  it('picks the model of a plain Agent from the same chip, for this run only', async () => {
-    connectProviders();
-    const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
-    useAppStore.setState({ spawnAgent });
-    renderField({ sessionId: SESSION.id });
-    pickKind({ name: 'Agent' });
-    fireEvent.change(field(), { target: { value: QUESTION } });
-
-    expect(modelChip().getAttribute('aria-label')).toMatch(/, Auto$/);
-    fireEvent.click(modelChip());
-    fireEvent.click(screen.getByRole('button', { name: 'Cursor' }));
-    expect(isModelPinned()).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: /^(Start|Retry)/ }));
-
-    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
-    expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ provider: 'cursor' });
-  });
-
-  it('keeps a model picked for one kind off the other kind', async () => {
-    connectProviders();
-    const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
-    useAppStore.setState({ spawnAgent });
-    renderField({ sessionId: SESSION.id });
-    pickKind({ name: 'Agent' });
-    fireEvent.click(modelChip());
-    fireEvent.click(screen.getByRole('button', { name: 'Cursor' }));
-    expect(isModelPinned()).toBe(true);
-
-    pickKind({ name: 'Lead' });
-
-    expect(isModelPinned()).toBe(false);
-    ask({ text: QUESTION });
-    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
-    expect(spawnAgent.mock.calls[0]?.[1]).not.toHaveProperty('provider');
-  });
-
   it('links the picker to its default on Every run, not to Models', () => {
     connectProviders();
     renderField({ sessionId: SESSION.id });
@@ -870,11 +788,12 @@ describe('StartRun guidance', () => {
     fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
   };
 
-  it('shows the workspace guidance with its tag on every kind', () => {
+  it('shows the workspace guidance with its tag on a Lead and on a preset', () => {
     withWorkspaceGuidance();
+    useAppStore.setState({ phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
     renderField({ sessionId: SESSION.id });
 
-    for (const name of ['Lead', 'Agent']) {
+    for (const name of ['Lead', 'Preset']) {
       pickKind({ name });
       expect(chip().getAttribute('aria-label')).toBe(
         `Guidance: ${WORKSPACE_GUIDANCE}, from Cascadia`,
@@ -892,24 +811,6 @@ describe('StartRun guidance', () => {
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ guidance: WORKSPACE_GUIDANCE });
-  });
-
-  it('hands the guidance you wrote to a role agent', async () => {
-    withWorkspaceGuidance();
-    const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
-    useAppStore.setState({ spawnAgent });
-    renderField({ sessionId: SESSION.id });
-    pickKind({ name: 'Agent' });
-    edit(RUN_GUIDANCE);
-    expect(chip().getAttribute('aria-label')).toBe(`Guidance: ${RUN_GUIDANCE}, this run`);
-
-    ask({ text: QUESTION });
-
-    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
-    expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({
-      kindOverride: 'scout',
-      guidance: RUN_GUIDANCE,
-    });
   });
 
   it('hands the guidance you wrote to the Lead a task with an end starts', async () => {
@@ -960,8 +861,9 @@ describe('StartRun guidance', () => {
 
   it('keeps the guidance when you switch kind', () => {
     withWorkspaceGuidance();
+    useAppStore.setState({ phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
     renderField({ sessionId: SESSION.id });
-    pickKind({ name: 'Agent' });
+    pickKind({ name: 'Preset' });
     edit(RUN_GUIDANCE);
 
     pickKind({ name: 'Lead' });

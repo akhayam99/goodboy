@@ -1,14 +1,13 @@
 import type { WorkflowId } from '@goodboy/types';
 import type { StartKind, StartShape } from '../../../../store/slices/sessionDraft/state';
 
-export type StartFormKind = 'lead' | 'preset' | 'agent';
+export type StartFormKind = 'lead' | 'preset';
 
 export type StartSettingKey = 'where' | 'level' | 'limit' | 'guidance';
 
 const START_KIND_SETTINGS = {
   lead: ['where', 'level', 'limit', 'guidance'],
   preset: ['where', 'level', 'limit', 'guidance'],
-  agent: ['where', 'level', 'guidance'],
 } as const satisfies Record<StartFormKind, ReadonlyArray<StartSettingKey>>;
 
 const START_PICK_SETTINGS = [
@@ -43,11 +42,8 @@ export const startFormKindOfDraft = ({
   startShape,
   workflowId,
 }: DraftParams): StartFormKind | null => {
-  if (startKind !== 'workflow' && startKind !== 'agent') {
+  if (startKind !== 'workflow' || startShape !== 'preset') {
     return null;
   }
-  if (startShape === 'preset') {
-    return workflowId === null ? null : 'preset';
-  }
-  return startShape === 'agent' ? 'agent' : null;
+  return workflowId === null ? null : 'preset';
 };

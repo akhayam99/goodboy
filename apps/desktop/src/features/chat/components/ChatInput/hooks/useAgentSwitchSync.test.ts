@@ -22,8 +22,6 @@ const spies = {
   setEffortState: vi.fn(),
   setRightSizePending: vi.fn(),
   setRightSizeDismissed: vi.fn(),
-  setScopePending: vi.fn(),
-  setScopeNudgeEventId: vi.fn(),
 };
 
 type MountParams = {
@@ -104,8 +102,6 @@ describe('useAgentSwitchSync', () => {
     expect(spies.setEffortState).toHaveBeenCalledWith('low');
     expect(spies.setRightSizePending).toHaveBeenCalledWith(null);
     expect(spies.setRightSizeDismissed).toHaveBeenCalledWith(false);
-    expect(spies.setScopePending).toHaveBeenCalledWith(null);
-    expect(spies.setScopeNudgeEventId).toHaveBeenCalledWith(null);
   });
 
   it('restores a live workflow routing override before the original agent routing', () => {

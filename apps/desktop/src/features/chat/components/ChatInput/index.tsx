@@ -10,7 +10,6 @@ import { useAttachments } from './hooks/useAttachments';
 import { useChatPrefix } from './hooks/useChatPrefix';
 import { useTurnRouting } from '../../../../shared/hooks/useTurnRouting';
 import { useTurnDispatch } from './hooks/useTurnDispatch';
-import { useScopeNudge } from './hooks/useScopeNudge';
 import { useRightSizeNudge } from './hooks/useRightSizeNudge';
 import { useAgentSwitchSync } from './hooks/useAgentSwitchSync';
 import { useAgentSelection } from './hooks/useAgentSelection';
@@ -101,7 +100,6 @@ export const ChatInput = ({
     wrapperRef,
   });
 
-  const scope = useScopeNudge({ session, activeAgentKind, isRunning });
   const rightSize = useRightSizeNudge({
     sessionId: session.id,
     isFirstTurnForAgent,
@@ -125,8 +123,6 @@ export const ChatInput = ({
     setEffortState: routing.setEffortState,
     setRightSizePending: rightSize.setRightSizePending,
     setRightSizeDismissed: rightSize.setRightSizeDismissed,
-    setScopePending: scope.setScopePending,
-    setScopeNudgeEventId: scope.setScopeNudgeEventId,
   });
 
   useComposerDataLoad({ session });
@@ -143,7 +139,6 @@ export const ChatInput = ({
     setAttachments,
     routing,
     dispatch,
-    scope,
     rightSize,
     enqueue,
     sendNow,
@@ -151,11 +146,9 @@ export const ChatInput = ({
 
   const suggestions = useComposerSuggestions({
     session,
-    activeAgentKind,
     setValue,
     setAttachments,
     routing,
-    scope,
     rightSize,
     sendWith,
   });

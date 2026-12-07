@@ -240,7 +240,7 @@
   "apps/desktop/src/features/search/components/SearchMode/index.test.tsx": 4,
   "apps/desktop/src/features/session/ask/components/AskDrawer/AskComposer.test.tsx": 1,
   "apps/desktop/src/features/session/components/AgentCard/AgentStatusIcon.test.tsx": 1,
-  "apps/desktop/src/features/session/components/AgentDetailPane/AgentFollowUps.test.tsx": 8,
+  "apps/desktop/src/features/session/components/AgentDetailPane/AgentFollowUps.test.tsx": 4,
   "apps/desktop/src/features/session/components/AgentDetailPane/AgentTitle.test.tsx": 5,
   "apps/desktop/src/features/session/components/AgentHeaderActions.test.tsx": 3,
   "apps/desktop/src/features/session/components/DeleteSessionConfirm/index.test.tsx": 1,

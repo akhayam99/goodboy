@@ -71,9 +71,6 @@ const startOf = ({ value }: { readonly value: string | null }): Partial<SessionD
   if (value === 'workflow') {
     return { startKind: 'workflow', startShape: 'preset', hasChosenStart: true };
   }
-  if (value === 'scout') {
-    return { startKind: 'agent', startShape: 'agent', hasChosenStart: true };
-  }
   return {};
 };
 

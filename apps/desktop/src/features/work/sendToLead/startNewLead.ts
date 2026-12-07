@@ -50,7 +50,6 @@ export const startNewLead = async ({ item }: Params): Promise<void> => {
       route: leadRouteOf({ row: 1, why: RUN_ROUTE_COPY.why.picked }),
       ask: item.text,
       preset: null,
-      role: null,
     },
     attachments: (item.attachments ?? []).map(storedToAttachmentInput),
     sourceThreadIds: item.threadId === null ? [] : [item.threadId],

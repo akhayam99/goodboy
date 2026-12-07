@@ -10,7 +10,7 @@ import { applyStartEdits } from '../../../startRun/applyStartEdits';
 import { draftStartOf } from '../../../startRun/draftStartOf';
 import { pickedRouteOf } from '../../../startRun/pickedRouteOf';
 import { agentRoutingOfPin } from '../../../startRun/runModelPin';
-import { runModelSlotOfShape } from '../../../startRun/runModelSlotOf';
+import { AUTO_AGENT_SLOT } from '../../../startRun/runModelSlotOf';
 import { guidanceToSendOf } from '../../../startRun/guidanceToSendOf';
 import { startRoutedRun } from '../../../startRun/startRoutedRun';
 import { workspaceGuidanceOf } from '../../../startRun/workspaceGuidanceOf';
@@ -114,32 +114,25 @@ export const useStartShape = ({
     setIsStarting(true);
     setError(null);
     try {
-      const limit = shape === 'agent' ? null : prepare();
+      const limit = prepare();
       const result = pickedRouteOf({
         shape,
         ask,
         preset,
         closeness: draft.presetCloseness,
-        role: draft.agentKind,
       });
-      const slot = runModelSlotOfShape({ shape, agentKind: draft.agentKind });
-      const pin = shape === 'agent' ? null : pinFor({ slot });
-      const routing =
-        shape === 'agent'
-          ? draft.agentRouting
-          : pin !== null && slot.kind === 'agent'
-            ? agentRoutingOfPin({ pin })
-            : null;
+      const pin = pinFor({ slot: AUTO_AGENT_SLOT });
+      const routing = pin === null ? null : agentRoutingOfPin({ pin });
       const staged = filesRef.current.attachments;
       const attachments = await toAttachmentInputs(staged);
       const run = async (created: Session): Promise<void> => {
-        await applyStartEdits({ sessionId: created.id, mode: shape === 'agent' ? null : toolMode });
+        await applyStartEdits({ sessionId: created.id, mode: toolMode });
         await startRoutedRun({
           sessionId: created.id,
           result,
           attachments,
           routing,
-          level: shape === 'agent' ? null : level,
+          level,
           limit,
           guidance: guidanceToSendOf({
             picked: draft.guidance,

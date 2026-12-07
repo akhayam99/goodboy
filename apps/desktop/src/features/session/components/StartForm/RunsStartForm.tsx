@@ -3,19 +3,15 @@ import { Button, OptionalTooltip } from '@goodboy/ui';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { NAMES } from '../../../../shared/utils/names';
 import type { AutoTreeLimitModel } from '../../../auto/useAutoTreeLimit';
-import type { AgentKind } from '../../agent-kind';
 import { limitKindOfRoute } from '../../startRun/limitKindOfRoute';
 import { routeLineOf } from '../../startRun/routeLineOf';
 import { AUTO_RUN_AS } from '../../startRun/runAsOf';
 import { RUN_ROUTE_COPY } from '../../startRun/runRouteCopy';
-import { StartRoleField } from '../SessionKickoff/StartRoleField';
 import { RunModelChip } from '../StartRun/RunModelChip';
 import { StartRunBranchChip } from '../StartRun/StartRunBranchChip';
 import type { StartRunModel } from '../StartRun/useStartRun';
 import { liveStepsOf } from './liveStepsOf';
 import { StartForm, type StartFieldSlots } from './StartForm';
-import { runAsOfStartFormKind, startFormKindOfRunAs } from './runAsOfStartKind';
-import { StartPlanRow, type StartPlanKind } from './StartPlanRow';
 import { StartWorkflowPill } from './StartWorkflowPill';
 import { StartWorkflowSteps } from './StartWorkflowSteps';
 import {
@@ -32,7 +28,6 @@ import { startSettingItemsOf } from './startSettingItemsOf';
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly sessionId: SessionId | null;
-  readonly role: AgentKind | null;
   readonly run: StartRunModel;
   readonly limit: AutoTreeLimitModel;
   readonly demoAnchor?: string;
@@ -45,14 +40,9 @@ type Props = {
   readonly isPlanHidden?: boolean;
 };
 
-type PickParams = {
-  readonly next: StartPlanKind;
-};
-
 export const RunsStartForm = ({
   workspaceId,
   sessionId,
-  role,
   run,
   limit,
   demoAnchor,
@@ -65,10 +55,9 @@ export const RunsStartForm = ({
   isPlanHidden = false,
 }: Props) => {
   const { runAs, route, presets, isStarting } = run;
-  const isPinned = role !== null;
-  const kind = isPinned ? 'agent' : startFormKindOfRunAs({ runAs });
+  const kind = runAs.kind === 'preset' ? 'preset' : null;
   const hasText = run.text.trim() !== '';
-  const isAutoLead = route.route.shape === 'lead' && route.role === null;
+  const isAutoLead = route.route.shape === 'lead';
   const isPlan = route.route.shape === 'plan';
   const asks = startAsksOf({ kind, isAutoLead, isPlan });
   const guidanceReader = startGuidanceReaderOf({ kind, isAutoLead, isPlan });
@@ -76,7 +65,7 @@ export const RunsStartForm = ({
     kind,
     routeKind: limitKindOfRoute({ route: route.route }),
   });
-  const isRouting = isPinned || kind === null;
+  const isRouting = kind === null;
   const shownHint = isRouting && hasText ? routeLineOf({ result: route }) : null;
   const workflow =
     runAs.kind === 'preset'
@@ -87,16 +76,10 @@ export const RunsStartForm = ({
   const suggestion = kind === null ? run.suggestion : null;
   const reason = blockedReason ?? startReasonOf({ hasGoal: hasText });
 
-  const pickKind = ({ next }: PickParams): void => {
-    if (next === (kind === 'agent' ? 'agent' : 'lead')) {
-      return;
-    }
-    run.setRunAs(runAsOfStartFormKind({ kind: next, presets }));
-  };
   const note =
     fixedNote !== undefined
       ? fixedNote
-      : isPinned || shownHint !== null
+      : shownHint !== null
         ? null
         : startFormNoteOf({ kind, workflow, closeness });
 
@@ -135,46 +118,33 @@ export const RunsStartForm = ({
   return (
     <StartForm
       plan={
-        isPinned || isPlanHidden ? null : (
-          <StartPlanRow
-            kind={kind ?? 'lead'}
-            isDisabled={isStarting}
-            onPick={(next) => pickKind({ next })}
-            pick={
-              runAs.kind === 'role' ? (
-                <StartRoleField
-                  value={runAs.role}
-                  isDisabled={isStarting}
-                  onChange={(next) => run.setRunAs({ kind: 'role', role: next })}
-                />
-              ) : (
-                <StartWorkflowPill
-                  presets={presets}
-                  workflow={workflow}
-                  likely={suggestion}
-                  closeness={closeness}
-                  isDisabled={isStarting}
-                  onPick={({ next }) =>
-                    run.setRunAs(
-                      next === null
-                        ? AUTO_RUN_AS
-                        : {
-                            kind: 'preset',
-                            presetId: next.id,
-                            closeness: runAs.kind === 'preset' ? closeness : 'adapt',
-                          },
-                    )
-                  }
-                  onCloseness={({ next }) =>
-                    runAs.kind === 'preset'
-                      ? run.setRunAs({ ...runAs, closeness: next })
-                      : undefined
-                  }
-                />
-              )
-            }
-            detail={steps.length > 0 ? <StartWorkflowSteps steps={steps} /> : null}
-          />
+        isPlanHidden ? null : (
+          <div className="flex min-w-0 flex-col gap-2">
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <StartWorkflowPill
+                presets={presets}
+                workflow={workflow}
+                likely={suggestion}
+                closeness={closeness}
+                isDisabled={isStarting}
+                onPick={({ next }) =>
+                  run.setRunAs(
+                    next === null
+                      ? AUTO_RUN_AS
+                      : {
+                          kind: 'preset',
+                          presetId: next.id,
+                          closeness: runAs.kind === 'preset' ? closeness : 'adapt',
+                        },
+                  )
+                }
+                onCloseness={({ next }) =>
+                  runAs.kind === 'preset' ? run.setRunAs({ ...runAs, closeness: next }) : undefined
+                }
+              />
+            </div>
+            {steps.length > 0 ? <StartWorkflowSteps steps={steps} /> : null}
+          </div>
         )
       }
       model={<RunModelChip workspaceId={workspaceId} model={run.model} isDisabled={isStarting} />}

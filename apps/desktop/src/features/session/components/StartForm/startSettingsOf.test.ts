@@ -24,10 +24,6 @@ describe('startSettingsOf', () => {
     expect(keysOf({ kind: 'preset' })).toEqual(expected);
   });
 
-  it('drops Limit for one agent, whose role sits in the Plan row', () => {
-    expect(keysOf({ kind: 'agent' })).toEqual(['where', 'level', 'guidance']);
-  });
-
   it('has no replies setting, which stays in Settings', () => {
     expect(keysOf({ kind: 'lead' })).not.toContain('replies');
   });

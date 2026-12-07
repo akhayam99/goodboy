@@ -5,7 +5,7 @@ type AmountParams = {
   readonly usd: number | null;
 };
 
-export type AutoLimitKind = Exclude<StartShape, 'agent'>;
+export type AutoLimitKind = StartShape;
 
 type KindParams = {
   readonly kind: AutoLimitKind;

@@ -11,9 +11,6 @@ type NoteParams = {
 };
 
 export const startFormNoteOf = ({ kind, workflow, closeness }: NoteParams): string | null => {
-  if (kind === 'agent') {
-    return START_KIND_COPY.plan.agentLine;
-  }
   if (kind !== 'preset') {
     return START_KIND_COPY.plan.leadLine;
   }
@@ -37,12 +34,8 @@ type LimitParams = {
   readonly routeKind: AutoLimitKind | null;
 };
 
-export const startLimitKindOf = ({ kind, routeKind }: LimitParams): AutoLimitKind | null => {
-  if (kind === null) {
-    return routeKind;
-  }
-  return kind === 'agent' ? null : 'autoAgent';
-};
+export const startLimitKindOf = ({ kind, routeKind }: LimitParams): AutoLimitKind | null =>
+  kind === null ? routeKind : 'autoAgent';
 
 export type StartAsksKind = 'level' | 'steps';
 
@@ -59,24 +52,13 @@ export const startAsksOf = ({ kind, isAutoLead, isPlan }: AsksParams): StartAsks
     }
     return isPlan ? 'steps' : null;
   }
-  return kind === 'agent' ? null : 'level';
+  return 'level';
 };
 
 export type StartGuidanceReader = keyof typeof START_KIND_COPY.guidance.readers;
 
-export const startGuidanceReaderOf = ({
-  kind,
-  isAutoLead,
-  isPlan,
-}: AsksParams): StartGuidanceReader => {
-  if (kind === null) {
-    if (isPlan) {
-      return 'orchestrator';
-    }
-    return isAutoLead ? 'auto' : 'agent';
-  }
-  return kind === 'agent' ? 'agent' : 'auto';
-};
+export const startGuidanceReaderOf = ({ kind, isPlan }: AsksParams): StartGuidanceReader =>
+  kind === null && isPlan ? 'orchestrator' : 'auto';
 
 type ReasonParams = {
   readonly hasGoal: boolean;

@@ -67,7 +67,6 @@ const LAYOUT: Workflow = {
 const FACTS: RunRouteFacts = {
   text: '',
   presets: [LAYOUT],
-  roles: [],
   lastPresetId: null,
   hasTask: false,
   mountCount: 1,
@@ -249,20 +248,6 @@ describe('startRoutedRun keeps the reason with the run', () => {
     });
   });
 
-  it('sends the ask alone when one role runs it', async () => {
-    const engines = mockEngines();
-
-    await startRoutedRun({
-      sessionId: SESSION.id,
-      result: { ...routeOf({ text: '~Fix a layout the totals table' }), role: 'implementer' },
-    });
-
-    expect(engines.spawnAgent.mock.calls[0]?.[1]).toMatchObject({
-      kindOverride: 'implementer',
-      initialPrompt: 'the totals table',
-    });
-  });
-
   it('writes no reason when the agent fails to start', async () => {
     useAppStore.setState({
       spawnAgent: vi.fn<StoryState['spawnAgent']>(async () => {
@@ -315,18 +300,6 @@ describe('startRoutedRun files the Lead on its branch', () => {
 
     expect(engines.spawnAgent.mock.calls[0]?.[1]).not.toHaveProperty('mountId');
   });
-
-  it('leaves the mount of a one role run to its turn', async () => {
-    useAppStore.setState({ sessionMounts: { [SESSION.id]: [API] } });
-    const engines = mockEngines();
-
-    await startRoutedRun({
-      sessionId: SESSION.id,
-      result: { ...routeOf({ text: 'Fix the totals' }), role: 'implementer' },
-    });
-
-    expect(engines.spawnAgent.mock.calls[0]?.[1]).not.toHaveProperty('mountId');
-  });
 });
 
 describe('startRoutedRun links a run to the comments it comes from', () => {
@@ -365,25 +338,6 @@ describe('startRoutedRun links a run to the comments it comes from', () => {
       mountId: LEDGER.id,
       sourceKind: 'comment_run',
       sourceThreadIds: [HEADER_NOTE, LAYOUT_THREAD],
-    });
-  });
-
-  it('links the one agent of a role run to its comment', async () => {
-    useAppStore.setState({ sessionMounts: { [SESSION.id]: [API] } });
-    const engines = mockEngines();
-
-    await startRoutedRun({
-      sessionId: SESSION.id,
-      result: { ...routeOf({ text: 'Move the ledger header' }), role: 'implementer' },
-      sourceThreadIds: [LAYOUT_THREAD],
-      sourceMountId: API.id,
-    });
-
-    expect(engines.spawnAgent.mock.calls[0]?.[1]).toMatchObject({
-      kindOverride: 'implementer',
-      mountId: API.id,
-      sourceKind: 'comment_run',
-      sourceThreadIds: [LAYOUT_THREAD],
     });
   });
 
@@ -559,15 +513,18 @@ describe('startRoutedRun carries the limit of one run', () => {
     expect(engines.spawnAgent.mock.calls[0]?.[1]).not.toHaveProperty('limitUsd');
   });
 
-  it('hands no limit to one role, which runs outside a Lead tree', async () => {
+  it('hands the picked limit to a Lead that starts with no workflow', async () => {
     const engines = mockEngines();
 
     await startRoutedRun({
       sessionId: SESSION.id,
-      result: { ...routeOf({ text: '~Fix a layout the totals table' }), role: 'implementer' },
+      result: routeOf({ text: 'Why does the ledger-core importer drop rows?' }),
       limit: { usd: 3, source: 'run' },
     });
 
-    expect(engines.spawnAgent.mock.calls[0]?.[1]).not.toHaveProperty('limitUsd');
+    expect(engines.spawnAgent.mock.calls[0]?.[1]).toMatchObject({
+      kindOverride: 'auto',
+      limitUsd: 3,
+    });
   });
 });

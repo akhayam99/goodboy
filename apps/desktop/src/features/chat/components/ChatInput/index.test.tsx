@@ -908,62 +908,21 @@ describe('ChatInput, all providers over budget', () => {
     });
   });
 
-  it('a forced send retires the pending scope nudge instead of leaving it armed', async () => {
+  it('sends a request for another role to the agent that is open, with no role card', async () => {
     mockStore.setState({ agentKindOverride: { 'agent-1': 'planner' } });
-    resolveProviderMock.mockResolvedValue({
-      selectedProvider: 'anthropic',
-      selectedModel: 'claude-sonnet-4-6',
-      reason: 'all-exceeded',
-    });
-    const user = userEvent.setup();
-    render(<ChatInput session={makeSession()} />);
-
-    const textarea = screen.getByRole('textbox');
-    await user.type(textarea, 'implement the retry');
-    await user.keyboard('{Enter}');
-
-    expect(await screen.findByTestId('scope-mismatch-nudge')).toBeTruthy();
-    expect(sendTurnMock).not.toHaveBeenCalled();
-
-    const sendAnyway = await screen.findByRole('button', { name: 'Send anyway' });
-    await user.click(sendAnyway);
-
-    await waitFor(() => {
-      expect(sendTurnMock).toHaveBeenCalledWith(
-        expect.objectContaining({ content: 'implement the retry', force: true }),
-      );
-    });
-    await waitFor(() => {
-      expect(screen.queryByTestId('scope-mismatch-nudge')).toBeNull();
-    });
-    expect(sendTurnMock).toHaveBeenCalledOnce();
-  });
-});
-
-describe('ChatInput, scope nudge', () => {
-  it('reads the persisted agent kind when no override is set', async () => {
-    mockStore.setState({
-      sessionPhaseRuns: {
-        'session-1': [
-          {
-            id: 'agent-1',
-            sessionId: 'session-1',
-            ordinal: 0,
-            name: 'agent 1',
-            status: 'pending',
-            kind: 'planner',
-          },
-        ],
-      },
-    });
     const user = userEvent.setup();
     render(<ChatInput session={makeSession()} />);
 
     await user.type(screen.getByRole('textbox'), 'implement the retry');
     await user.keyboard('{Enter}');
 
-    expect(await screen.findByTestId('scope-mismatch-nudge')).toBeTruthy();
-    expect(sendTurnMock).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(sendTurnMock).toHaveBeenCalledWith(
+        expect.objectContaining({ content: 'implement the retry' }),
+      );
+    });
+    expect(screen.queryByTestId('scope-mismatch-nudge')).toBeNull();
+    expect(sendTurnMock).toHaveBeenCalledOnce();
   });
 });
 

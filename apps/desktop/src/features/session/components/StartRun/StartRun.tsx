@@ -3,7 +3,6 @@ import type { MountId, SessionId, WorkspaceId } from '@goodboy/types';
 import { PromptField } from '../../../../shared/components/PromptField';
 import { useAutoTreeLimit } from '../../../auto/useAutoTreeLimit';
 import { QuickActionsPopover } from '../../../quick-actions/QuickActionsPopover';
-import type { AgentKind } from '../../agent-kind';
 import type { RunAs } from '../../startRun/runAsOf';
 import { RUN_ROUTE_COPY } from '../../startRun/runRouteCopy';
 import { startRunMountOf } from '../../startRun/startRunMountOf';
@@ -31,7 +30,6 @@ type Props = {
   readonly workspaceId: WorkspaceId;
   readonly sessionId: SessionId | null;
   readonly mount?: SessionDraftMount | null;
-  readonly role?: AgentKind | null;
   readonly label?: string;
   readonly fieldLabel?: string;
   readonly placeholder?: string;
@@ -57,7 +55,6 @@ export const StartRun = ({
   workspaceId,
   sessionId,
   mount = null,
-  role = null,
   label = RUN_ROUTE_COPY.label,
   fieldLabel = label,
   placeholder = RUN_ROUTE_COPY.placeholder,
@@ -83,7 +80,6 @@ export const StartRun = ({
     workspaceId,
     sessionId,
     mount,
-    role,
     seedText,
     seedMountId,
     startRunAs,
@@ -149,7 +145,6 @@ export const StartRun = ({
       <RunsStartForm
         workspaceId={workspaceId}
         sessionId={sessionId}
-        role={role}
         run={run}
         limit={limit}
         demoAnchor={demoAnchor}

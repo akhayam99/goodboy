@@ -234,21 +234,9 @@ const renderPage = async (): Promise<void> => {
   await settle();
 };
 
-const PLAN = 'Plan';
-
-const PLAN_CHOICES: Readonly<Record<string, string>> = {
-  '^Lead': 'The Lead plans it',
-  '^Agent': 'One agent',
-};
-
 type KindParams = {
   readonly name: RegExp;
 };
-
-const planTab = ({ name }: KindParams): HTMLElement =>
-  within(screen.getByRole('tablist', { name: PLAN })).getByRole('tab', {
-    name: PLAN_CHOICES[name.source] ?? name,
-  });
 
 const workflowPill = (): HTMLElement | null => screen.queryByRole('combobox', { name: 'Workflow' });
 
@@ -256,28 +244,15 @@ const isAuto = (): boolean => workflowPill()?.textContent?.includes('Auto') === 
 
 const pickKind = async ({ name }: KindParams): Promise<void> => {
   if (name.source === '^Preset') {
-    if (workflowPill() === null) {
-      fireEvent.click(planTab({ name: /^Lead/ }));
-      await settle();
-    }
     await chooseOption({ box: 'Workflow', option: /Scout, plan, build/ });
     return;
   }
-  if (name.source === '^Lead' && workflowPill() !== null && !isAuto()) {
+  if (!isAuto()) {
     await chooseOption({ box: 'Workflow', option: /^Auto/ });
-    return;
   }
-  fireEvent.click(planTab({ name }));
-  await settle();
 };
 
-const isPicked = ({ name }: KindParams): boolean => {
-  if (name.source === '^Agent') {
-    return planTab({ name }).getAttribute('aria-selected') === 'true';
-  }
-  const isLead = planTab({ name: /^Lead/ }).getAttribute('aria-selected') === 'true';
-  return isLead && isAuto() === (name.source === '^Lead');
-};
+const isPicked = ({ name }: KindParams): boolean => isAuto() === (name.source === '^Lead');
 
 describe('New session page', () => {
   it('opens on the task first, with Tasks and Projects in the one footer of the box', async () => {
@@ -312,20 +287,13 @@ describe('New session page', () => {
     expect(screen.queryByText(/~ workflows/)).toBeNull();
   });
 
-  it('keeps the Plan row of two kinds and the Workflow pill above the box for now', async () => {
+  it('has no Plan row and no Role field, only the Workflow pill above the box for now', async () => {
     await openPage();
 
-    const kinds = within(screen.getByRole('tablist', { name: PLAN }));
-    expect(kinds.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
-      'The Lead plans it',
-      'One agent',
-    ]);
+    expect(screen.queryByRole('tablist', { name: 'Plan' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Role' })).toBeNull();
+    expect(screen.queryByText('One agent')).toBeNull();
     expect(workflowPill()?.textContent).toBe('WorkflowAuto');
-    expect(kinds.queryByRole('tab', { name: /^Orchestrated/ })).toBeNull();
-    expect(kinds.getAllByRole('tab').map((tab) => tab.getAttribute('aria-selected'))).toEqual([
-      'true',
-      'false',
-    ]);
     expect(screen.queryByRole('button', { name: /^How: / })).toBeNull();
   });
 
@@ -334,8 +302,6 @@ describe('New session page', () => {
 
     expect(startButton().textContent).toBe('Start');
     await pickKind({ name: /^Preset/ });
-    expect(startButton().textContent).toBe('Start');
-    await pickKind({ name: /^Agent/ });
     expect(startButton().textContent).toBe('Start');
     await pickKind({ name: /^Lead/ });
     expect(startButton().textContent).toBe('Start');
@@ -365,7 +331,7 @@ describe('New session page', () => {
       patch: { workflowGoal: GOAL },
     });
 
-    await pickKind({ name: /^Agent/ });
+    await pickKind({ name: /^Lead/ });
     await pickKind({ name: /^Preset/ });
 
     expect(useAppStore.getState().sessionDrafts[WORKSPACE_ID]?.workflowGoal).toBe(GOAL);
@@ -373,7 +339,7 @@ describe('New session page', () => {
     levelChipOf({ level: 4 });
   });
 
-  it('keeps the Limit chip under Auto picks, and drops it once the route is an agent', async () => {
+  it('keeps the Limit chip when the goal names a role with an at sign', async () => {
     await openPage();
 
     screen.getByRole('button', { name: /^Limit: \$5\.00 · default$/ });
@@ -381,7 +347,8 @@ describe('New session page', () => {
     typeGoal('@Scout list every page that uses the old layout');
     await settle();
 
-    expect(screen.queryByRole('button', { name: /^Limit: / })).toBeNull();
+    screen.getByRole('button', { name: /^Limit: / });
+    screen.getByRole('button', { name: LEVEL_CHIP });
   });
 
   it('pins folders from Where, and clearing them gives the choice back to Auto', async () => {
@@ -413,20 +380,20 @@ describe('New session page', () => {
     expect(workflowPill()?.textContent).toBe('WorkflowAuto');
   });
 
-  it('keeps the pick of this window when the page opens again', async () => {
+  it('starts a Lead with the goal after an old agent start was saved for the workspace', async () => {
+    const loadSetting: AppStore['loadSetting'] = async (key) =>
+      key === `newSession.lastStart.${WORKSPACE_ID}` ? 'agent' : null;
+    useAppStore.setState({ startSessionFromDraft: startThenRun, loadSetting });
     await openPage();
-    await pickKind({ name: /^Agent/ });
 
-    cleanup();
-    render(
-      <ToastProvider>
-        <SessionDraftPane workspaceId={WORKSPACE_ID} />
-      </ToastProvider>,
+    typeGoal(GOAL);
+    fireEvent.click(startButton());
+
+    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
+    expect(spawnAgent).toHaveBeenCalledWith(
+      cameFrom.id,
+      expect.objectContaining({ kindOverride: 'auto', initialPrompt: GOAL }),
     );
-    await settle();
-
-    expect(isPicked({ name: /^Agent/ })).toBe(true);
-    expect(isPicked({ name: /^Preset/ })).toBe(false);
   });
 
   it('keeps Start blank in the header and Discard in the actions row once something is written', async () => {
@@ -486,16 +453,13 @@ describe('New session page', () => {
     );
   });
 
-  it('shows the level on every kind but a plain agent, named like the run page', async () => {
+  it('shows the level on every start, named like the run page', async () => {
     await openPage();
     await pickKind({ name: /^Preset/ });
     screen.getByRole('button', { name: LEVEL_CHIP });
 
     await pickKind({ name: /^Lead/ });
     screen.getByRole('button', { name: LEVEL_CHIP });
-
-    await pickKind({ name: /^Agent/ });
-    expect(screen.queryByRole('button', { name: LEVEL_CHIP })).toBeNull();
   });
 
   it('starts the preset Lead on the level you picked', async () => {
@@ -602,67 +566,6 @@ describe('New session page', () => {
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ kindOverride: 'auto' });
     expect(spawnAgent.mock.calls[0]?.[1].initialPrompt).toBe(GOAL);
-  });
-
-  it('starts the role you picked on the model you picked', async () => {
-    useAppStore.setState({ startSessionFromDraft: startThenRun, loadSetting: noSetting });
-    await openPage();
-    await pickKind({ name: /^Agent/ });
-
-    expect(screen.queryByRole('button', { name: /^Limit/ })).toBeNull();
-    await chooseOption({ box: 'Role', option: /^Planner/ });
-    useAppStore.getState().patchSessionDraft({
-      workspaceId: WORKSPACE_ID,
-      patch: { agentRouting: { provider: 'anthropic', model: 'opus', effort: 'high' } },
-    });
-    typeGoal(GOAL);
-    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
-
-    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
-    expect(spawnAgent).toHaveBeenCalledWith(
-      cameFrom.id,
-      expect.objectContaining({
-        kindOverride: 'planner',
-        initialPrompt: GOAL,
-        provider: 'anthropic',
-        model: 'opus',
-        effort: 'high',
-      }),
-    );
-  });
-
-  it('picks the Agent model from the same Model chip as every other kind', async () => {
-    useAppStore.setState({
-      startSessionFromDraft: startThenRun,
-      loadSetting: noSetting,
-      providers: [providerOf({ id: 'anthropic' }), providerOf({ id: 'cursor' })],
-    });
-    await openPage();
-    await pickKind({ name: /^Agent/ });
-    await chooseOption({ box: 'Role', option: /^Planner/ });
-    const chip = screen.getByRole('button', { name: /^Model: .*, Auto$/ });
-    expect(chip.hasAttribute('data-setting-changed')).toBe(false);
-
-    fireEvent.click(chip);
-    await settle();
-    screen.getByRole('button', { name: 'Change the default in Every run' });
-    fireEvent.click(screen.getByRole('button', { name: 'Cursor' }));
-    await settle();
-
-    const picked = useAppStore.getState().sessionDrafts[WORKSPACE_ID]?.agentRouting;
-    expect(picked).toMatchObject({ provider: 'cursor' });
-    expect(
-      screen
-        .getByRole('button', { name: /^Model: .*, pinned$/ })
-        .hasAttribute('data-setting-changed'),
-    ).toBe(true);
-    typeGoal(GOAL);
-    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
-    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
-    expect(spawnAgent).toHaveBeenCalledWith(
-      cameFrom.id,
-      expect.objectContaining({ provider: 'cursor' }),
-    );
   });
 
   it('starts a Lead with the goal', async () => {
@@ -803,7 +706,7 @@ describe('New session limit by kind', () => {
     await settle();
   };
 
-  it('starts every kind from the Run defaults limit, and Agent has no limit', async () => {
+  it('starts every kind from the Run defaults limit', async () => {
     withRunDefault();
     await openPage();
 
@@ -812,8 +715,18 @@ describe('New session limit by kind', () => {
     screen.getByRole('button', { name: RUN_DEFAULT });
     await pickKind({ name: /^Lead/ });
     screen.getByRole('button', { name: RUN_DEFAULT });
-    await pickKind({ name: /^Agent/ });
-    expect(screen.queryByRole('button', { name: /^Limit: / })).toBeNull();
+  });
+
+  it('starts a Lead in the named session with the limit you typed', async () => {
+    withRunDefault();
+    await openPage();
+    await typeLimit({ usd: '3' });
+    typeGoal(GOAL);
+    fireEvent.click(startButton());
+
+    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
+    expect(spawnAgent.mock.calls[0]?.[0]).toBe(cameFrom.id);
+    expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ kindOverride: 'auto', limitUsd: 3 });
   });
 
   it('starts a Preset run as a Lead under the Run defaults limit', async () => {
@@ -864,10 +777,7 @@ describe('New session settings row', () => {
       expect.arrayContaining([expect.stringMatching(/level 3/), expect.stringMatching(/^Limit/)]),
     );
     expect(chipNames()).not.toContain('Edits');
-    await pickKind({ name: /^Agent/ });
-    expect(chipNames().some((name) => name.startsWith('Limit') || name === 'Edits')).toBe(false);
-    expect(screen.queryByRole('button', { name: LEVEL_CHIP })).toBeNull();
-    screen.getByRole('combobox', { name: 'Role' });
+    expect(screen.queryByRole('combobox', { name: 'Role' })).toBeNull();
   });
 
   it('opens a popover from every chip of the row', async () => {
@@ -900,17 +810,6 @@ describe('New session settings row', () => {
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(setToolMode).toHaveBeenCalledWith(cameFrom.id, 'acceptEdits');
-  });
-
-  it('writes no tool mode for a plain agent', async () => {
-    useAppStore.setState({ startSessionFromDraft: startThenRun, loadSetting: noSetting });
-    await openPage();
-    await pickKind({ name: /^Agent/ });
-    typeGoal(GOAL);
-    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
-
-    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
-    expect(setToolMode).not.toHaveBeenCalled();
   });
 
   it('starts the Lead on the level picked for it', async () => {
@@ -974,7 +873,7 @@ describe('New session guidance', () => {
     withWorkspaceGuidance();
     await openPage();
 
-    for (const name of [/^Lead/, /^Preset/, /^Agent/]) {
+    for (const name of [/^Lead/, /^Preset/]) {
       await pickKind({ name });
       expect(guidanceChip().getAttribute('aria-label')).toBe(
         `Guidance: ${WORKSPACE_GUIDANCE}, from Harborline`,
@@ -987,7 +886,6 @@ describe('New session guidance', () => {
     await openPage();
     const readers: ReadonlyArray<readonly [RegExp, string]> = [
       [/^Lead/, 'Read by the Lead and the agents it starts.'],
-      [/^Agent/, 'Read by the agent at the start of its brief.'],
       [/^Preset/, 'Read by the Lead and the agents it starts.'],
     ];
     for (const [name, line] of readers) {
@@ -1000,10 +898,10 @@ describe('New session guidance', () => {
     }
   });
 
-  it('hands the guidance you wrote to the agent kickoff', async () => {
+  it('hands the guidance you wrote to the Lead kickoff', async () => {
     withWorkspaceGuidance();
     await openPage();
-    await pickKind({ name: /^Agent/ });
+    await pickKind({ name: /^Lead/ });
     await editGuidance(RUN_GUIDANCE);
     expect(guidanceChip().getAttribute('aria-label')).toBe(`Guidance: ${RUN_GUIDANCE}, this run`);
     typeGoal(GOAL);
@@ -1085,7 +983,6 @@ describe('New session guidance', () => {
     await pickKind({ name: /^Preset/ });
     await editGuidance(RUN_GUIDANCE);
 
-    await pickKind({ name: /^Agent/ });
     await pickKind({ name: /^Lead/ });
 
     expect(useAppStore.getState().sessionDrafts[WORKSPACE_ID]?.guidance).toBe(RUN_GUIDANCE);

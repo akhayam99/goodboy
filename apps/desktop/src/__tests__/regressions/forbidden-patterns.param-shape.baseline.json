@@ -276,7 +276,6 @@
     "apps/desktop/src/features/chat/components/ChatInput/hooks/useComposerSend/index.ts": 2,
     "apps/desktop/src/features/chat/components/ChatInput/hooks/useComposerSuggestions/index.ts": 1,
     "apps/desktop/src/features/chat/components/ChatInput/hooks/useRightSizeNudge.ts": 1,
-    "apps/desktop/src/features/chat/components/ChatInput/hooks/useScopeNudge.ts": 2,
     "apps/desktop/src/features/chat/components/ChatInput/index.tsx": 1,
     "apps/desktop/src/features/chat/components/ChatInput/lib.ts": 1,
     "apps/desktop/src/features/chat/components/ChatInput/parts/SuggestionStack.tsx": 1,

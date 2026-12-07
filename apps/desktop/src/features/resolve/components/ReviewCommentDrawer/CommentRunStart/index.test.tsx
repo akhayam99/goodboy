@@ -348,11 +348,11 @@ describe('the start a run form in the comment drawer', () => {
     expect(line?.textContent).toMatch(/Starts as Lead/);
   });
 
-  it('keeps the form and names the one agent when the plan changes to One agent', async () => {
+  it('offers no Plan tabs and starts only a Lead', async () => {
     await mount();
     await openForm({ threadId: EXPANDED_THREAD_ID });
-    fireEvent.click(within(shownForm()).getByRole('tab', { name: 'One agent' }));
-    await waitFor(() => expect(shownForm().querySelector('[data-run-route-line]')).toBeNull());
+    expect(within(shownForm()).queryByRole('tab', { name: 'One agent' })).toBeNull();
+    expect(within(shownForm()).queryByRole('tablist', { name: 'Plan' })).toBeNull();
     within(shownForm()).getByRole('button', { name: 'Start' });
   });
 });

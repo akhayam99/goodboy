@@ -27,7 +27,7 @@
   "scripts -> actions": 2,
   "search -> actions": 2,
   "session -> actions": 12,
-  "session -> auto": 9,
+  "session -> auto": 8,
   "session -> bootstrap": 1,
   "session -> file-versions": 6,
   "session -> history": 2,
