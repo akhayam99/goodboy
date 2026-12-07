@@ -1,5 +1,6 @@
 import { useState, type KeyboardEvent } from 'react';
-import { cn, useEscapeLayer } from '@goodboy/ui';
+import { ICON_SIZE, cn, useEscapeLayer } from '@goodboy/ui';
+import { TerminalSquare } from '@goodboy/ui/icons';
 import { eventMatches } from '../../../../shared/keyboard/dispatcher';
 import { SHORTCUTS } from '../../../../shared/keyboard/registry';
 
@@ -85,13 +86,20 @@ export const TerminalRowName = ({
         event.preventDefault();
         setDraft(name);
       }}
-      style={isTab ? { minWidth: 48 } : undefined}
+      aria-label={isTab ? name : undefined}
       className={cn(
         'min-w-0 flex-1 truncate text-left focus-visible:outline-none',
-        !isTab && 'text-meta',
+        isTab ? 'flex items-center gap-1' : 'text-meta',
       )}
     >
-      {name}
+      {isTab ? (
+        <>
+          <TerminalSquare size={ICON_SIZE.row} aria-hidden className="shrink-0" />
+          <span className="min-w-0 truncate">{name}</span>
+        </>
+      ) : (
+        name
+      )}
     </button>
   );
 };

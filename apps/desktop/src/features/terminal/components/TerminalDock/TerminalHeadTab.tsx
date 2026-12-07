@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { RotateCcw } from '@goodboy/ui/icons';
 import { IconButton, StateDot, cn, segmentTabClassName } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
@@ -10,9 +11,12 @@ import { CloseTerminal } from '../TerminalStudio/CloseTerminal';
 import { TerminalRowName } from '../TerminalStudio/TerminalRowName';
 import { TerminalTabCard } from './TerminalTabCard';
 
+const RESTART_ROOM_PX = 96;
+
 type Props = {
   readonly terminal: DockTerminal;
   readonly domId: string;
+  readonly width: number | null;
   readonly handleKey: string | undefined;
   readonly isSelected: boolean;
   readonly isBusy: boolean;
@@ -32,6 +36,7 @@ type Props = {
 export const TerminalHeadTab = ({
   terminal,
   domId,
+  width,
   handleKey,
   isSelected,
   isBusy,
@@ -52,21 +57,34 @@ export const TerminalHeadTab = ({
   const run = useAppStore((store) => store.terminalRuns[tab.id]);
   const state = terminalTabStateOf({ tab, isBusy, exit, run });
   const isBusyNow = state === 'running';
+  useEffect(() => {
+    if (!isSelected) {
+      return;
+    }
+    document
+      .getElementById(domId)
+      ?.closest('[data-terminal-tab]')
+      ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [isSelected, domId]);
+
   return (
     <>
       <div
         {...hover.anchorProps}
         data-dock-tab={handleKey}
         data-terminal-tab={tab.id}
+        data-selected={isSelected ? '' : undefined}
         onClick={(event) => {
           if (event.target instanceof Element && event.target.closest('button, input') !== null) {
             return;
           }
           onSelect();
         }}
+        style={width === null ? undefined : { width }}
         className={cn(
           'max-w-40 shrink-0 cursor-pointer gap-1 pr-0.5 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus-ring',
           segmentTabClassName({ isActive: isSelected, step: 'xs' }),
+          width !== null && 'justify-start',
         )}
       >
         <StateDot
@@ -83,7 +101,7 @@ export const TerminalHeadTab = ({
           onSelect={onSelect}
           onRename={onRename}
         />
-        {state === 'stopped' ? (
+        {state === 'stopped' && (isSelected || width === null || width >= RESTART_ROOM_PX) ? (
           <IconButton
             icon={RotateCcw}
             label={`Restart ${tab.title}`}

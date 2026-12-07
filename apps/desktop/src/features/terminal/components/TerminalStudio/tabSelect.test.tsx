@@ -85,10 +85,13 @@ describe('the terminal tabs', () => {
     expect(onSelect).toHaveBeenCalledWith(FIRST);
   });
 
-  it('keeps a width floor on the name of a tab', () => {
+  it('lets the name of a tab give way to its icon when the tab shrinks', () => {
     mountStrip(SECOND);
 
-    expect(screen.getByRole('tab', { name: 'pnpm dev' }).style.minWidth).toBe('48px');
+    const name = screen.getByRole('tab', { name: 'pnpm dev' });
+    expect(name.style.minWidth).toBe('');
+    expect(name.querySelector('svg')).not.toBeNull();
+    expect(name.querySelector('span')?.textContent).toBe('pnpm dev');
   });
 
   it('keeps port chips off the strip and lists the ports in the hover card of the tab', async () => {

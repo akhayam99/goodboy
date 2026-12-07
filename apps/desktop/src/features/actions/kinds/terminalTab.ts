@@ -1,5 +1,5 @@
 import type { SessionId } from '@goodboy/types';
-import { ArrowUpRight } from '@goodboy/ui/icons';
+import { ArrowUpRight, LayoutGrid } from '@goodboy/ui/icons';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { NAMES } from '../../../shared/utils/names';
 import type { ObjectKindDefinition, TerminalTabActionTarget } from '../types';
@@ -18,6 +18,12 @@ export type TerminalTabFacts = {
   readonly onOpenSession: () => void;
   readonly sendOutput?: TerminalSendOutputFacts;
   readonly onOpenPage?: () => void;
+  readonly dockPlace?: TerminalDockPlaceFacts;
+};
+
+type TerminalDockPlaceFacts = {
+  readonly label: string;
+  readonly onMove: () => void;
 };
 
 export const TERMINAL_TAB_KIND: ObjectKindDefinition<TerminalTabActionTarget, TerminalTabFacts> = {
@@ -39,6 +45,14 @@ export const TERMINAL_TAB_KIND: ObjectKindDefinition<TerminalTabActionTarget, Te
       group: 'open',
       when: ({ facts }) => facts.onOpenPage !== undefined,
       run: ({ facts }) => facts.onOpenPage?.(),
+    },
+    {
+      id: 'terminalTab.moveDockPlace',
+      label: ({ facts }) => facts.dockPlace?.label ?? 'Move Terminal to the bottom',
+      icon: LayoutGrid,
+      group: 'open',
+      when: ({ facts }) => facts.dockPlace !== undefined,
+      run: ({ facts }) => facts.dockPlace?.onMove(),
     },
     {
       id: 'terminalTab.sendLastOutput',

@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { useRailToolDrag } from '../../hooks/useRailToolDrag';
 import type { SessionId } from '@goodboy/types';
 import { PANE_RHYTHM, TOOL_RAIL_WIDTH_PX, cn, useShellRailForm } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
@@ -20,6 +21,10 @@ import type { ToolSignal } from './ToolSignal';
 type Props = {
   readonly sessionId: SessionId | null;
   readonly terminalSignal: ToolSignal | null;
+};
+
+type DragStartParams = {
+  readonly event: PointerEvent<HTMLElement>;
 };
 
 type IndexParams = {
@@ -51,6 +56,7 @@ export const ToolRailFrame = ({ sessionId, terminalSignal }: Props) => {
     (state) => (monitoringSignalOf({ state })?.downPins.length ?? 0) > 0,
   );
   const form = useShellRailForm();
+  const drag = useRailToolDrag({ sessionId });
   const tools = RAIL_TOOLS;
   const count = tools.length;
   const [focusIndex, setFocusIndex] = useState(() =>
@@ -143,6 +149,12 @@ export const ToolRailFrame = ({ sessionId, terminalSignal }: Props) => {
             signal={tool.pane === 'terminal' ? terminalSignal : null}
             {...rovingOf({ index })}
             onToggle={() => toggleRailTool({ pane: tool.pane, sessionId })}
+            {...(drag === null
+              ? {}
+              : {
+                  onDragStart: ({ event }: DragStartParams) =>
+                    drag.start({ event, pane: tool.pane, title: tool.label }),
+                })}
           />
         );
       })}

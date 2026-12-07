@@ -289,3 +289,96 @@ describe('the hover on a terminal tab', () => {
     await waitFor(() => expect(opened).toEqual(['http://localhost:5173']));
   });
 });
+
+type StripParams = {
+  readonly head: number;
+  readonly count: number;
+};
+
+const SHELL_COUNTS = [1, 4, 8, 20] as const;
+const HEAD_WIDTHS = [240, 480, 900] as const;
+const STRIP_CASES = HEAD_WIDTHS.flatMap((head) => SHELL_COUNTS.map((count) => ({ head, count })));
+
+const renderStrip = async ({ head, count }: StripParams): Promise<ReadonlyArray<HTMLElement>> => {
+  const shells = Array.from({ length: count - 1 }, (_, index) =>
+    tabOf({
+      id: `${other.id}::t${index + 2}`,
+      title: `shell ${index + 2}`,
+      sessionId: other.id,
+      mount: ledger,
+    }),
+  );
+  store.setState({ terminalTabs: { [session.id]: [DEV], [other.id]: shells } });
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function measure(
+    this: HTMLElement,
+  ) {
+    const width = this.hasAttribute('data-terminal-strip') ? head : 0;
+    return {
+      x: 0,
+      y: 0,
+      top: 0,
+      left: 0,
+      right: width,
+      bottom: 0,
+      width,
+      height: 0,
+      toJSON: () => ({}),
+    };
+  });
+  renderDock();
+  await screen.findByRole('tablist', { name: 'Terminals' });
+  return Array.from(document.querySelectorAll<HTMLElement>('[data-terminal-tab]'));
+};
+
+describe('the terminal strip shrinks its tabs like a browser', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each(STRIP_CASES)(
+    'gives $count shells one even width at $head px, never under the floor, in its own scroller',
+    async ({ head, count }) => {
+      const tabs = await renderStrip({ head, count });
+
+      expect(tabs).toHaveLength(count);
+      expect(new Set(tabs.map((tab) => tab.style.width)).size).toBe(1);
+      const width = Number.parseInt(tabs[0]?.style.width ?? '0', 10);
+      expect(width).toBeGreaterThanOrEqual(64);
+      expect(width).toBeLessThanOrEqual(160);
+      const strip = document.querySelector<HTMLElement>('[data-terminal-strip]');
+      const scroller = tabs[0]?.closest('.overflow-x-auto') ?? null;
+      expect(scroller).not.toBeNull();
+      expect(strip?.contains(scroller)).toBe(true);
+      expect(strip?.querySelector('[aria-label="Terminal folder"]') ?? null).toBeNull();
+    },
+  );
+
+  it('keeps the name and a close button on every tab at the floor', async () => {
+    const tabs = await renderStrip({ head: 240, count: 20 });
+
+    const last = tabs.at(-1);
+    if (last === undefined) {
+      throw new Error('the strip shows twenty tabs');
+    }
+    expect(last.style.width).toBe('64px');
+    expect(within(last).getByRole('tab').textContent).toBe('shell 20');
+    fireEvent.click(within(last).getByRole('button', { name: 'Close shell 20' }));
+    expect((store.getState().terminalTabs[other.id] ?? []).map((tab) => tab.title)).not.toContain(
+      'shell 20',
+    );
+  });
+
+  it('scrolls the selected tab into view when you pick another one', async () => {
+    const scrolled: Array<string | null> = [];
+    vi.spyOn(HTMLElement.prototype, 'scrollIntoView').mockImplementation(function record(
+      this: HTMLElement,
+    ) {
+      scrolled.push(this.getAttribute('data-terminal-tab'));
+    });
+    await renderStrip({ head: 240, count: 20 });
+
+    fireEvent.click(screen.getByRole('tab', { name: 'shell 20' }));
+
+    await waitFor(() => expect(scrolled).toContain(`${other.id}::t20`));
+  });
+});

@@ -70,6 +70,14 @@ export const watchSessionDockGrid = ({
       });
   };
 
+  const schedule = ({ sessionId }: SessionParams): void => {
+    pending = { sessionId, grid, at: now() };
+    if (timer !== null) {
+      clearTimeout(timer);
+    }
+    timer = setTimeout(flush, delayMs);
+  };
+
   const recall = ({ sessionId }: SessionParams): void => {
     queueMicrotask(() => {
       if (store.getState().currentSessionId !== sessionId) {
@@ -78,9 +86,13 @@ export const watchSessionDockGrid = ({
       void store
         .getState()
         .recallDockGrid({ sessionId })
-        .then((stored) => {
-          if (stored !== null) {
-            known.set(sessionId, stored);
+        .then((recalled) => {
+          if (recalled.kind === 'shown') {
+            known.set(sessionId, recalled.stored);
+            return;
+          }
+          if (recalled.kind === 'outdated' && owner === sessionId) {
+            schedule({ sessionId });
           }
         });
     });
@@ -114,11 +126,7 @@ export const watchSessionDockGrid = ({
     if (owner === null || isSwap) {
       return;
     }
-    pending = { sessionId: owner, grid: nextGrid, at: now() };
-    if (timer !== null) {
-      clearTimeout(timer);
-    }
-    timer = setTimeout(flush, delayMs);
+    schedule({ sessionId: owner });
   });
 
   const rereadOnFocus = (): void => {

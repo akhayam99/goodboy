@@ -21,7 +21,7 @@ vi.mock('@goodboy/db', async () =>
       if (db.holdLoads) {
         await new Promise<void>((resolve) => db.heldLoads.push(resolve));
       }
-      return db.rows.get(sessionId)?.grid ?? null;
+      return db.rows.get(sessionId) ?? null;
     }),
     saveSessionDockGrid: vi.fn(
       async ({
@@ -485,6 +485,94 @@ describe('moving a panel and resetting the layout', () => {
     expect(JSON.parse(db.rows.get(S1)?.grid ?? '{}')).toMatchObject({
       columns: [[{ kind: 'browser' }, { kind: 'terminal' }]],
     });
+  });
+
+  it('keeps the terminal at the bottom of a session after the Board and another session', async () => {
+    watch();
+    await goTo({ sessionId: S1 });
+    state().openDrawer(TERMINAL);
+    await settle();
+    const isMoved = await state().moveDockPanel({
+      sessionId: S1,
+      kind: 'terminal',
+      target: { at: 'bottom', index: 0 },
+    });
+    await settle();
+    expect(isMoved).toBe(true);
+    expect(state().drawerGrid.bottom?.keys).toEqual(['terminal']);
+
+    await goTo({ sessionId: null });
+    await goTo({ sessionId: S1 });
+    expect(state().drawerGrid.bottom?.keys).toEqual(['terminal']);
+
+    await goTo({ sessionId: S2 });
+    await goTo({ sessionId: S1 });
+    expect(state().drawerGrid.bottom?.keys).toEqual(['terminal']);
+    expect(JSON.parse(db.rows.get(S1)?.grid ?? '{}')).toMatchObject({
+      bottom: { keys: ['terminal'] },
+    });
+  });
+
+  it('keeps a move made on the Board when a session saved an older layout', async () => {
+    saveRow({ sessionId: S1, grid: { ...SAVED, columns: [[TERMINAL], [BROWSER]] } });
+    watch();
+    state().openDrawer(BROWSER);
+    state().openDrawer(TERMINAL);
+    await settle();
+    const isMoved = await state().moveDockPanel({
+      sessionId: null,
+      kind: 'terminal',
+      target: { at: 'bottom', index: 0 },
+    });
+    expect(isMoved).toBe(true);
+
+    await goTo({ sessionId: S1 });
+
+    expect(state().drawerGrid.bottom?.keys).toEqual(['terminal']);
+    expect(JSON.parse(db.rows.get(S1)?.grid ?? '{}')).toMatchObject({
+      bottom: { keys: ['terminal'] },
+    });
+  });
+
+  it('carries a move into a session whose saved layout is older, and back', async () => {
+    saveRow({ sessionId: S2, grid: { ...SAVED, columns: [[TERMINAL], [BROWSER]] } });
+    watch();
+    await goTo({ sessionId: S1 });
+    state().openDrawer(BROWSER);
+    state().openDrawer(TERMINAL);
+    await settle();
+    await state().moveDockPanel({
+      sessionId: S1,
+      kind: 'terminal',
+      target: { at: 'bottom', index: 0 },
+    });
+
+    await goTo({ sessionId: S2 });
+    expect(state().drawerGrid.bottom?.keys).toEqual(['terminal']);
+    await goTo({ sessionId: S1 });
+    expect(state().drawerGrid.bottom?.keys).toEqual(['terminal']);
+    await goTo({ sessionId: S2 });
+    expect(state().drawerGrid.bottom?.keys).toEqual(['terminal']);
+  });
+
+  it('shows a layout another window saved after the last move in this one', async () => {
+    watch();
+    await goTo({ sessionId: S1 });
+    state().openDrawer(BROWSER);
+    state().openDrawer(TERMINAL);
+    await settle();
+    await state().moveDockPanel({
+      sessionId: S1,
+      kind: 'terminal',
+      target: { at: 'bottom', index: 0 },
+    });
+    await goTo({ sessionId: S2 });
+    saveRow({ sessionId: S1, grid: SAVED, savedAt: Date.now() + 1000 });
+
+    await goTo({ sessionId: S1 });
+
+    expect(state().drawerGrid.bottom?.keys ?? []).toEqual([]);
+    expect(toolKinds()).toEqual([['browser'], ['terminal']]);
   });
 
   it('merges a panel into another cell, saves the tab list and focuses the panel', async () => {

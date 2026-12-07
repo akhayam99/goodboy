@@ -14,7 +14,7 @@ vi.mock(
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -77,5 +77,32 @@ describe('the dock chrome scenes', () => {
     });
     expect(document.querySelectorAll('[data-dock-tool-row]')).toHaveLength(0);
     expect(document.querySelectorAll('[data-dock-cell-tabs]')).toHaveLength(1);
+  });
+
+  it('holds twelve shells in a strip that scrolls inside its own box, the last one selected', async () => {
+    const Scene = DOCK_CHROME_SCENES['dock-chrome-shells'];
+    render(<Scene />);
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-terminal-tab]')).toHaveLength(12);
+    });
+    const strip = document.querySelector('[data-terminal-strip]');
+    const tabs = Array.from(document.querySelectorAll('[data-terminal-tab]'));
+    expect(tabs.every((tab) => strip?.contains(tab.closest('.overflow-x-auto')) === true)).toBe(
+      true,
+    );
+    expect(tabs.at(-1)?.hasAttribute('data-selected')).toBe(true);
+  });
+
+  it('shows the terminal at the bottom and offers to move it back to the right', async () => {
+    const Scene = DOCK_CHROME_SCENES['dock-chrome-bottom-terminal'];
+    render(<Scene />);
+
+    await waitFor(() => {
+      expect(document.querySelectorAll('[data-terminal-tab]')).toHaveLength(1);
+    });
+    const region = await screen.findByRole('region', { name: 'Terminal' });
+    fireEvent.click(await within(region).findByRole('button', { name: /^More on / }));
+    await screen.findByRole('menuitem', { name: 'Move Terminal to the right' });
   });
 });
