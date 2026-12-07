@@ -3,4 +3,4 @@ type Params = {
 };
 
 export const unavailableStepLine = ({ docsUrl }: Params): string =>
-  `Goodboy cannot run this step on this computer yet. Follow the steps in the docs: ${docsUrl}`;
+  `This step can't run on this computer yet. Follow the steps in the docs: ${docsUrl}`;

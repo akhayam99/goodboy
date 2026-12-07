@@ -101,7 +101,7 @@ pub enum ProviderCommandError {
     Unknown { provider: String, action: String },
     #[error("environment variable not allowed: {0}")]
     EnvNotAllowed(String),
-    #[error("{action} for {provider} cannot run on this system yet; follow the provider's docs")]
+    #[error("{action} for {provider} is unavailable on this system")]
     Unavailable { provider: String, action: String },
 }
 
@@ -220,7 +220,7 @@ if ($registry.StartsWith('{PUBLIC_NPM_REGISTRY}')) {{ exit $status }}
 npm ping --fetch-timeout=10000 --fetch-retries=0 | Out-Null
 if ($LASTEXITCODE -eq 0) {{ exit $status }}
 Write-Host ''
-Write-Host "npm could not reach the registry it is set to use ($registry). Installing from the public npm registry for this install only. Your npm settings stay as they are."
+Write-Host "npm did not reach the registry it is set to use ($registry). Installing from the public npm registry for this install only. Your npm settings stay as they are."
 Write-Host ''
 {command} --registry={PUBLIC_NPM_REGISTRY}
 if ($?) {{ exit 0 }}
