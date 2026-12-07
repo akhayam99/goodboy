@@ -351,7 +351,8 @@ mounts it directly. No page sets its own header padding: the Settings detail,
 the board frame and the terminal drop their own top rows.
 
 Tabs versus filters: the tabs that change what a page is (Overview, Comments, Changes on a pull
-request) are `PageTabs`, an underlined 36px row under the title that adds 36 to the band. A
+request) are `PageTabs`, a 36px row of pills under the title with one sliding selected fill, no
+underline and no hairline, that adds 36 to the band. A
 segmented control (`SegmentedTabs`) is a filter on a list, such as Open and Resolved, and sits in
 the body toolbar. A page never stacks two boxed groups.
 

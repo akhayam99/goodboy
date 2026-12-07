@@ -135,7 +135,7 @@ search, filter or group control written in the `actions` of a `PaneShell` or
 `PageHeader`, and its baseline only falls.
 
 **Tabs and counts.** Moving between the pages of one object is `PageTabs`,
-underlined, in the tab row. A `SegmentedTabs` pill is only a filter or a mode
+pills with a sliding fill, in the tab row. A `SegmentedTabs` pill is only a filter or a mode
 inside a page, at one size in a panel. A count on a tab stays when the tab is
 picked. Counts have two looks: `CountBadge` for attention (the bar, a corner,
 a filter, "N similar") and a muted `tabular-nums` number for tabs, groups and

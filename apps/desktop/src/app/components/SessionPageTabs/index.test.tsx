@@ -102,6 +102,20 @@ describe('the session page tabs', () => {
     expect(store.getState().activeLens[session.id]).toBe('context');
   });
 
+  it('opens the last page on End and the first on Home, with the fill under the open tab', () => {
+    render(<SessionPageTabs session={session} />);
+
+    fireEvent.keyDown(pageTabs().getByRole('tab', { name: /Overview/ }), { key: 'End' });
+    expect(store.getState().activeLens[session.id]).toBe('context');
+    expect(document.activeElement).toBe(pageTabs().getByRole('tab', { name: /Context/ }));
+    expect(selectedTab()).toContain('Context');
+
+    fireEvent.keyDown(pageTabs().getByRole('tab', { name: /Context/ }), { key: 'Home' });
+    expect(store.getState().activeLens[session.id]).toBeNull();
+    expect(selectedTab()).toContain('Overview');
+    expect(document.querySelector('[data-slot="page-tabs-fill"]')).not.toBeNull();
+  });
+
   it('draws a tab count like a door count: one toned number, no dot beside it', () => {
     const source = readFileSync(join(__dirname, 'index.tsx'), 'utf8');
 
