@@ -129,6 +129,10 @@ An agent you add is off for Auto until you turn it on in **Provider order**.
 
 **What you need:** the `grok` command and a Grok sign-in. It is an agent you run, so the steps above apply, and **Add Grok Build** fills in the name `Grok Build`, the command `grok` and the arguments `agent stdio`. Install it first with `curl -fsSL https://x.ai/cli/unified/install.sh | bash` and sign in with `grok login` (`grok login --device-auth` over SSH). **Test the agent** names whichever of the two is missing. Grok Build picks its own model, set in its own tool (its `-m` flag or `~/.grok/config.toml`); Goodboy does not list its models.
 
+## Droid
+
+**What you need:** the `droid` command and a Factory sign-in. It is an agent you run, so the steps above apply, and **Add Droid** fills in the name `Droid`, the command `droid` and the arguments `exec --output-format acp`. Install it first with `curl -fsSL https://app.factory.ai/cli | sh`, then run `droid` in a terminal and type `/login` to finish its browser sign-in. **Test the agent** names whichever of the two is missing. Droid picks its own model, set in its own tool; Goodboy does not list its models.
+
 Grok Build is off for Auto until you turn it on in **Provider order**.
 
 ## API keys per workspace

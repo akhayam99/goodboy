@@ -175,4 +175,41 @@ describe('Agents you run', () => {
     screen.getByText('G');
     expect(await listAcpAgents({ db: storySqlite() })).toHaveLength(1);
   });
+
+  it('offers Droid in its protocol mode, names the install and the login step, then adds it once', async () => {
+    await renderSection();
+    await userEvent.click(screen.getByRole('button', { name: 'Add Droid' }));
+    expect(screen.getByRole('textbox', { name: 'Name' })).toBe(screen.getByDisplayValue('Droid'));
+    expect(screen.getByRole('textbox', { name: 'Command' })).toBe(
+      screen.getByDisplayValue('droid'),
+    );
+    expect(screen.getByRole('textbox', { name: 'Arguments' })).toBe(
+      screen.getByDisplayValue('exec --output-format acp'),
+    );
+
+    answer = { kind: 'notFound' };
+    await userEvent.click(screen.getByRole('button', { name: 'Test the agent' }));
+    await screen.findByText(/Droid isn't installed on this Mac/);
+    screen.getByText(/curl -fsSL https:\/\/app\.factory\.ai\/cli \| sh/);
+
+    answer = { kind: 'authRequired', message: 'Authentication required' };
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await screen.findByText(
+      /Droid needs you to sign in first. Run droid in a terminal and type \/login, then try again/,
+    );
+    expect(await listAcpAgents({ db: storySqlite() })).toEqual([]);
+
+    answer = { kind: 'ok', agentName: 'Droid' };
+    await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Add agent' }));
+
+    await screen.findByText('droid exec --output-format acp');
+    expect(probed.at(-1)).toEqual({
+      command: 'droid',
+      args: ['exec', '--output-format', 'acp'],
+    });
+    expect(screen.queryByRole('button', { name: 'Add Droid' })).toBeNull();
+    screen.getByRole('button', { name: 'Add Grok Build' });
+    expect(await listAcpAgents({ db: storySqlite() })).toHaveLength(1);
+  });
 });
