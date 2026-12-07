@@ -129,6 +129,16 @@ An agent you add is off for Auto until you turn it on in **Provider order**.
 
 **What you need:** the `grok` command and a Grok sign-in. It is an agent you run, so the steps above apply, and **Add Grok Build** fills in the name `Grok Build`, the command `grok` and the arguments `agent stdio`. Install it first with `curl -fsSL https://x.ai/cli/unified/install.sh | bash` and sign in with `grok login` (`grok login --device-auth` over SSH). **Test the agent** names whichever of the two is missing. Grok Build picks its own model, set in its own tool (its `-m` flag or `~/.grok/config.toml`); Goodboy does not list its models.
 
+## Droid
+
+**What you need:** the `droid` command and a Factory sign-in. It is an agent you run, so the steps above apply, and **Add Droid** fills in the name `Droid`, the command `droid` and the arguments `exec --output-format acp`. Install it first with `curl -fsSL https://app.factory.ai/cli | sh`, then run `droid` in a terminal and type `/login` to finish its browser sign-in. **Test the agent** names whichever of the two is missing. Droid picks its own model, set in its own tool; Goodboy does not list its models.
+
+## Kimi Code
+
+**What you need:** the `kimi` command and a Kimi Code sign-in. It is an agent you run, so the steps above apply, and **Add Kimi Code** fills in the name `Kimi Code`, the command `kimi` and the argument `acp`. Install it first with `npm install -g @moonshot-ai/kimi-code` and sign in with `kimi login`. **Test the agent** names whichever of the two is missing. Kimi Code picks its own model, its default from its own config; Goodboy does not list its models.
+
+Moonshot with a key stays a separate provider, under **OpenRouter and Moonshot**.
+
 Grok Build is off for Auto until you turn it on in **Provider order**.
 
 ## API keys per workspace

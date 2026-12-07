@@ -61,7 +61,10 @@ folders.
 
 Cursor, Gemini, Copilot, opencode, OpenRouter and Moonshot are refused with
 "Chat needs a provider that can run read-only: Claude or Codex". An agent you
-run is refused the same way. The column `chats.provider` has no list since m253,
+added (provider `acp`) is refused too: the agent runs its own tools and asks
+for a permission only when it chooses to, so no flag Goodboy can check holds
+it to read-only. The picker names each added agent with that reason
+(`ACP_CHAT_REFUSAL`), and `chat.rs` refuses `acp` with `not_read_only`. The column `chats.provider` has no list since m253,
 so a row written with another provider id is kept and reads as a generic agent
 (`providerIdOf`); `CHAT_PROVIDER_IDS` in `@goodboy/types` is the list of
 providers a chat may run on, and lists `anthropic` and `codex`.

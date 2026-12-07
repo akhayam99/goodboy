@@ -1,4 +1,4 @@
-import { AGENT_NAMES } from '../lib/agentNames';
+import { LEAD_AGENT_NAMES } from '../lib/leadAgentNames';
 import { SITE } from '../lib/site';
 import { ADE_GUIDE } from '../pages/content/adeGuide';
 import { guideTitle } from './guideTitle';
@@ -11,7 +11,7 @@ export const STATIC_PAGES = {
   home: {
     path: '/',
     title: 'Goodboy: agentic development environment for coding agents',
-    description: `Free agentic development environment (ADE) for ${AGENT_NAMES}.`,
+    description: `Free agentic development environment (ADE) for ${LEAD_AGENT_NAMES} coding agents.`,
     ogType: 'website',
     kind: 'home',
     crumbs: [HOME],

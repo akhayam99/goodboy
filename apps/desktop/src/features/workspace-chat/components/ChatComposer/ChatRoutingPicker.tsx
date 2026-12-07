@@ -1,7 +1,9 @@
 import { useShallow } from 'zustand/react/shallow';
 import { Button } from '@goodboy/ui';
 import { CHAT_PROVIDER_IDS, isChatProvider } from '@goodboy/types';
+import { providerFlags } from '@goodboy/core/providers';
 import { CHAT_PROVIDER_REFUSAL } from '../../chatProviderRefusal';
+import { ACP_CHAT_REFUSAL } from '../../acpChatRefusal';
 import type { ProviderId, WorkspaceId } from '@goodboy/types';
 import { PROVIDER_LABEL } from '../../../providers/providerLabel';
 import { useAppStore } from '../../../../store';
@@ -41,8 +43,16 @@ export const ChatRoutingPicker = ({ workspaceId, routing, onChange }: Props) => 
     defaultModel.saved.provider === routing.provider &&
     defaultModel.saved.model === routing.model &&
     shownChatEffort(defaultModel.saved) === shownChatEffort(routing);
-  const refused = connected.filter((candidate) => !isChatProvider(candidate));
+  const acpAgentNames = useAppStore(
+    useShallow((state) => (state.acpAgents ?? []).map((agent) => agent.name)),
+  );
+  const refused = connected.filter(
+    (candidate) => !isChatProvider(candidate) && !providerFlags({ id: candidate }).hasAcpAgent,
+  );
   const refusedLabels = refused.map((candidate) => PROVIDER_LABEL[candidate]).join(', ');
+  const isAcpRefused =
+    connected.some((candidate) => providerFlags({ id: candidate }).hasAcpAgent) &&
+    acpAgentNames.length > 0;
 
   return (
     <ConversationRoutingPicker
@@ -57,6 +67,11 @@ export const ChatRoutingPicker = ({ workspaceId, routing, onChange }: Props) => 
               {refusedLabels} can&apos;t chat. {CHAT_PROVIDER_REFUSAL}.
             </p>
           )}
+          {isAcpRefused ? (
+            <p>
+              {acpAgentNames.join(', ')} {ACP_CHAT_REFUSAL}.
+            </p>
+          ) : null}
           <p>Applies to the next message in this chat.</p>
           {isDefault ? (
             <div className="flex items-center justify-between gap-2">
