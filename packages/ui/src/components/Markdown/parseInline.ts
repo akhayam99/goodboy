@@ -20,11 +20,21 @@ const CTX_TAG_RE = /^([a-zA-Z][a-zA-Z0-9_-]*)(?::[^\S\n]*([^<>\n]{1,48}?))?[^\S\
 const CTX_CODE_RE = /^<<([a-zA-Z][a-zA-Z0-9_-]*)>>$/;
 const EM_BOUNDARY_RE = /\s|[(\[{,.!?]/;
 const SAFE_LINK_RE = /^https?:/i;
+const ESCAPABLE_RE = /^[!-/:-@[-`{-~]$/;
 
 const BARE_LINK_START_RE = /^https?:\/\/[^\s<>"'`]/i;
 const BARE_LINK_BEFORE_RE = /\s|[(\[{:]/;
 const BARE_LINK_STOP_RE = /[\s<>"'`]/;
 const BARE_LINK_TRAIL = '.,;:)!?';
+
+type CodeSpanParams = {
+  readonly inner: string;
+};
+
+const codeSpanValueOf = ({ inner }: CodeSpanParams): string => {
+  const isPadded = inner.length > 2 && inner.startsWith(' ') && inner.endsWith(' ');
+  return isPadded && inner.trim() !== '' ? inner.slice(1, -1) : inner;
+};
 
 type BareLinkParams = {
   readonly text: string;
@@ -64,6 +74,15 @@ export const parseInline = ({ text, isInLink = false }: Params): ReadonlyArray<I
   while (i < text.length) {
     const ch = text[i];
 
+    if (ch === '\\') {
+      const next = text[i + 1];
+      if (next !== undefined && ESCAPABLE_RE.test(next)) {
+        buf += next;
+        i += 2;
+        continue;
+      }
+    }
+
     if (ch === '<' && text[i + 1] === '<') {
       const close = text.indexOf('>>', i + 2);
       if (close > i) {
@@ -99,7 +118,7 @@ export const parseInline = ({ text, isInLink = false }: Params): ReadonlyArray<I
           i = end + 1;
           continue;
         }
-        out.push({ kind: 'code', value: inner });
+        out.push({ kind: 'code', value: codeSpanValueOf({ inner }) });
         i = end + 1;
         continue;
       }

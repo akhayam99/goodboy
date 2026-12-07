@@ -1,7 +1,7 @@
 import { formatUsd } from '@goodboy/ui';
 import type { LeadSpend } from '../timeline/leadSpendOf';
 import { leadShareOf } from '../timeline/leadShareOf';
-import { spendTextOf } from './spendTextOf';
+import { spendTextOf } from '../../../shared/utils/spendTextOf';
 
 type Params = {
   readonly spend: LeadSpend;

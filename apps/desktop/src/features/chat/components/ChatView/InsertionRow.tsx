@@ -8,7 +8,7 @@ export const InsertionRow = ({ insertion }: Props) =>
   insertion.node === null ? null : (
     <li>
       {typeof insertion.node === 'function'
-        ? insertion.node({ replies: insertion.replies })
+        ? insertion.node({ replies: insertion.replies, leadLines: insertion.leadLines })
         : insertion.node}
     </li>
   );
