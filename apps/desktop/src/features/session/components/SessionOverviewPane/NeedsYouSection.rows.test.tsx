@@ -101,7 +101,7 @@ const KINDS = [
   'blocked',
 ] as const satisfies ReadonlyArray<AutoActionTarget['kind']>;
 
-const OWNERS = ['question', 'agent', 'run', 'fixRun', 'rebase'] as const;
+const OWNERS = ['question', 'agent', 'fixRun', 'rebase'] as const;
 
 const show = () => {
   const cards = actionCardsOf({

@@ -2,7 +2,6 @@
   "apps/desktop/src/features/providers/components/ProviderIcon.tsx": 1,
   "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/UsageGroup/index.tsx": 4,
   "apps/desktop/src/features/providers/providers.ts": 3,
-  "apps/desktop/src/features/workflows/components/WorkflowNodeRouting/lockableEffort.ts": 1,
   "apps/desktop/src/shared/components/RoutingPicker/resolveRouting.ts": 2,
   "apps/desktop/src/shared/components/RoutingPicker/RoutingPickerBody.tsx": 4,
   "apps/desktop/src/shared/components/RoutingPicker/routingSummary.ts": 1,

@@ -511,14 +511,6 @@
     "width": 4740,
     "height": 2040
   },
-  "features/workflow-hints-dark.webp": {
-    "width": 3240,
-    "height": 834
-  },
-  "features/workflow-hints-light.webp": {
-    "width": 3240,
-    "height": 834
-  },
   "features/workflow-question-agent-dark.webp": {
     "width": 4740,
     "height": 2640
@@ -526,14 +518,6 @@
   "features/workflow-question-agent-light.webp": {
     "width": 4740,
     "height": 2640
-  },
-  "features/workflow-run-dark.webp": {
-    "width": 3160,
-    "height": 2160
-  },
-  "features/workflow-run-light.webp": {
-    "width": 3160,
-    "height": 2160
   },
   "features/workflow-studio-steps-dark.webp": {
     "width": 4080,

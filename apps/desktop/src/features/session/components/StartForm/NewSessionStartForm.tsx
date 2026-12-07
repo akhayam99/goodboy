@@ -35,6 +35,7 @@ import {
 } from './startFormWords';
 import { startModelWordsOf } from './startModelWordsOf';
 import { useMergeReachLine } from '../../../../shared/hooks/useMergeReachLine';
+import { usePullRequestFromSetting } from '../../../../shared/hooks/usePullRequestFromSetting';
 import { startSettingItemsOf } from './startSettingItemsOf';
 
 type Props = {
@@ -132,8 +133,10 @@ export const NewSessionStartForm = ({
   };
 
   const reach = useMergeReachLine({ workspaceId });
+  const pullRequestFrom = usePullRequestFromSetting({ workspaceId });
   const settings = startSettingItemsOf({
     reach,
+    pullRequestFrom,
     kind,
     workspaceId,
     isDisabled,

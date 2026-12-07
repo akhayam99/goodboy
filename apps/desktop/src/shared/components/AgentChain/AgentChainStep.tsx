@@ -29,7 +29,7 @@ export const AgentChainStep = ({
     <li className="flex items-center gap-2">
       <StatusDot tone={resolvedTone} pulsing={isRunning} size="sm" />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <span className="text-row text-foreground">{name}</span>
+        <span className="text-ui text-foreground">{name}</span>
         <span className="text-meta text-muted-foreground">
           {detail ??
             (agent === null ? '' : `${agent.name} · ${isRunning ? 'Running' : agent.status}`)}

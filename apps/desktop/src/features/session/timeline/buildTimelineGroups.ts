@@ -12,8 +12,6 @@ import type {
   SessionExternalTask,
   SessionId,
   WireframeArtifact,
-  Workflow,
-  WorkflowRun,
 } from '@goodboy/types';
 import { classifyAgent, type AgentKind } from '../agent-kind';
 import { ciFixRoleOf } from '../../branch/checks/ciFixRole';
@@ -124,19 +122,6 @@ export type TimelineQuestionEntry = {
   readonly lane: TimelineQuestionLane | null;
 };
 
-type TimelineRunChild = TimelineAgentEntry | TimelinePlanEntry | TimelineArtifactEntry;
-
-export type TimelineRunEntry = {
-  readonly kind: 'run';
-  readonly id: string;
-  readonly at: string;
-  readonly run: WorkflowRun;
-  readonly workflow: Workflow;
-  readonly identity: RunIdentity;
-  readonly children: ReadonlyArray<TimelineRunChild>;
-  readonly producedPlan: PlanWithCount | null;
-};
-
 export type TimelineTopLevelEntry =
   | TimelineAgentEntry
   | TimelinePlanEntry
@@ -146,22 +131,15 @@ export type TimelineTopLevelEntry =
   | TimelineWorkEntry
   | TimelineEventEntry
   | TimelineLearningEntry
-  | TimelineRunEntry
   | TimelineQuestionEntry;
 
 export type TimelineModel = {
   readonly entries: ReadonlyArray<TimelineTopLevelEntry>;
 };
 
-type AttachedWorkflow = {
-  readonly run: WorkflowRun;
-  readonly workflow: Workflow;
-};
-
 type Params = {
   readonly sessionId: SessionId;
   readonly agents: ReadonlyArray<Agent>;
-  readonly workflows: ReadonlyArray<AttachedWorkflow>;
   readonly plans: ReadonlyArray<PlanWithCount>;
   readonly artifacts: ReadonlyArray<SessionArtifact>;
   readonly externalTasks: ReadonlyArray<SessionExternalTask>;
@@ -174,32 +152,6 @@ type Params = {
 
 type WorktreeParams = {
   readonly worktree: SessionWorktree;
-};
-
-type RunOwned = {
-  readonly workflowRunId?: string | null;
-};
-
-type GroupByRunParams<T extends RunOwned> = {
-  readonly items: ReadonlyArray<T>;
-};
-
-const groupByRunId = <T extends RunOwned>({
-  items,
-}: GroupByRunParams<T>): ReadonlyMap<string, ReadonlyArray<T>> => {
-  const grouped = new Map<string, T[]>();
-  for (const item of items) {
-    if (item.workflowRunId == null) {
-      continue;
-    }
-    const group = grouped.get(item.workflowRunId);
-    if (group === undefined) {
-      grouped.set(item.workflowRunId, [item]);
-      continue;
-    }
-    group.push(item);
-  }
-  return grouped;
 };
 
 type SortableEntry = {
@@ -263,27 +215,9 @@ const agentIdsOfTree = ({
   ...entry.children.flatMap((child) => agentIdsOfTree({ entry: child })),
 ];
 
-const runLaneByAgentIdOf = ({
-  runEntries,
-}: {
-  readonly runEntries: ReadonlyArray<TimelineRunEntry>;
-}): ReadonlyMap<string, TimelineArtifactLane> => {
-  const laneByAgentId = new Map<string, TimelineArtifactLane>();
-  for (const runEntry of runEntries) {
-    const lane = { identity: runEntry.identity, rootEntryId: runEntry.id };
-    for (const child of runEntry.children) {
-      if (child.kind === 'agent') {
-        agentIdsOfTree({ entry: child }).forEach((agentId) => laneByAgentId.set(agentId, lane));
-      }
-    }
-  }
-  return laneByAgentId;
-};
-
 export const buildTimelineGroups = ({
   sessionId,
   agents,
-  workflows,
   plans,
   artifacts,
   externalTasks,
@@ -332,9 +266,6 @@ export const buildTimelineGroups = ({
   );
   const chainRootIds = new Set(chainRoots.map((agent) => agent.id));
   const laneOwners: ReadonlyArray<LaneOwner> = [
-    ...workflows.flatMap(({ run }) =>
-      run.createdAt == null ? [] : [{ id: run.id, createdAt: run.createdAt }],
-    ),
     ...chainRoots.map((agent) => ({
       id: agent.id,
       createdAt: earliestEvidence({ agent }),
@@ -353,12 +284,6 @@ export const buildTimelineGroups = ({
     }
     return runIdentity({ laneIndex, seed });
   };
-
-  const stepsByRunId = groupByRunId({
-    items: byOrdinal.filter((agent) => agent.parentAgentId == null && agent.stepId != null),
-  });
-  const plansByRunId = groupByRunId({ items: plans });
-  const artifactsByRunId = groupByRunId({ items: readableArtifacts });
 
   const creationOf = ({ agent }: { readonly agent: Agent }): AgentCreation =>
     creations.get(agent.id) ?? { at: null, ordinal: agent.ordinal, isRecorded: false };
@@ -404,82 +329,8 @@ export const buildTimelineGroups = ({
     };
   };
 
-  const runEntries: ReadonlyArray<TimelineRunEntry> = workflows.flatMap(({ run, workflow }) => {
-    if (run.createdAt == null) {
-      return [];
-    }
-    const steps = stepsByRunId.get(run.id) ?? [];
-    const stepEntries = steps.map((agent, index) =>
-      buildAgentEntry({ agent, stepLabel: `${index + 1}`, chain: null }),
-    );
-    const plansOfRun = plansByRunId.get(run.id) ?? [];
-    const runPlans: ReadonlyArray<TimelinePlanEntry> = plansOfRun.map((plan) => ({
-      kind: 'plan',
-      id: `plan:${plan.id}`,
-      at: plan.createdAt,
-      plan,
-    }));
-    const runArtifacts: ReadonlyArray<TimelineArtifactEntry> = (
-      artifactsByRunId.get(run.id) ?? []
-    ).map((artifact) => ({
-      kind: 'artifact',
-      id: `artifact:${artifact.id}`,
-      at: artifact.createdAt,
-      artifact,
-    }));
-    const children: ReadonlyArray<TimelineRunChild> = [
-      ...stepEntries,
-      ...runPlans,
-      ...runArtifacts,
-    ].sort((first, second) =>
-      compareNewestFirst(
-        { at: first.at, ordinal: first.kind === 'agent' ? first.ordinal : 0, id: first.id },
-        { at: second.at, ordinal: second.kind === 'agent' ? second.ordinal : 0, id: second.id },
-      ),
-    );
-    const producedPlan =
-      [...plansOfRun].sort((first, second) => second.createdAt.localeCompare(first.createdAt))[0] ??
-      null;
-    return [
-      {
-        kind: 'run',
-        id: `run:${run.id}`,
-        at: run.createdAt,
-        run,
-        workflow,
-        identity: identityFor({ runId: run.id }),
-        children,
-        producedPlan,
-      },
-    ];
-  });
-
-  const runIds = new Set(runEntries.map((entry) => entry.run.id));
-  const runLaneByAgentId = runLaneByAgentIdOf({ runEntries });
-  const contextLaneFor = ({
-    agentId,
-  }: {
-    readonly agentId: string | null | undefined;
-  }): { readonly lane: TimelineArtifactLane } | Record<string, never> => {
-    const lane = agentId == null ? undefined : runLaneByAgentId.get(agentId);
-    return lane === undefined ? {} : { lane };
-  };
-  const groupedPlanIds = new Set(
-    runEntries
-      .flatMap((entry) => entry.children)
-      .flatMap((child) => (child.kind === 'plan' ? [child.plan.id] : [])),
-  );
-  const groupedArtifactIds = new Set(
-    runEntries
-      .flatMap((entry) => entry.children)
-      .flatMap((child) => (child.kind === 'artifact' ? [child.artifact.id] : [])),
-  );
   const standaloneAgents = byOrdinal
-    .filter(
-      (agent) =>
-        agent.parentAgentId == null &&
-        !(agent.workflowRunId != null && agent.stepId != null && runIds.has(agent.workflowRunId)),
-    )
+    .filter((agent) => agent.parentAgentId == null)
     .map((agent) => {
       const hasDescendants = (childrenByParentId.get(agent.id) ?? []).length > 0;
       return buildAgentEntry({
@@ -511,9 +362,7 @@ export const buildTimelineGroups = ({
     if (author === undefined || author.parentAgentId != null || chainRootIds.has(author.id)) {
       return {};
     }
-    const isRunStep =
-      author.workflowRunId != null && author.stepId != null && runIds.has(author.workflowRunId);
-    return isRunStep ? {} : { launchEntryId: `agent:${author.id}` };
+    return { launchEntryId: `agent:${author.id}` };
   };
   const outputPlacementFor = ({
     agentId,
@@ -527,24 +376,22 @@ export const buildTimelineGroups = ({
     return 'lane' in laned ? laned : launchForAuthor({ agentId });
   };
 
-  const standalonePlans: ReadonlyArray<TimelinePlanEntry> = plans
-    .filter((plan) => !groupedPlanIds.has(plan.id))
-    .map((plan) => ({
-      kind: 'plan',
-      id: `plan:${plan.id}`,
-      at: plan.createdAt,
-      plan,
-      ...outputPlacementFor({ agentId: plan.agentId }),
-    }));
-  const standaloneArtifacts: ReadonlyArray<TimelineArtifactEntry> = readableArtifacts
-    .filter((artifact) => !groupedArtifactIds.has(artifact.id))
-    .map((artifact) => ({
+  const standalonePlans: ReadonlyArray<TimelinePlanEntry> = plans.map((plan) => ({
+    kind: 'plan',
+    id: `plan:${plan.id}`,
+    at: plan.createdAt,
+    plan,
+    ...outputPlacementFor({ agentId: plan.agentId }),
+  }));
+  const standaloneArtifacts: ReadonlyArray<TimelineArtifactEntry> = readableArtifacts.map(
+    (artifact) => ({
       kind: 'artifact',
       id: `artifact:${artifact.id}`,
       at: artifact.createdAt,
       artifact,
       ...outputPlacementFor({ agentId: artifact.agentId }),
-    }));
+    }),
+  );
 
   const authorAgentIdByQuestionId = new Map<string, Agent['id']>();
   for (const candidate of byOrdinal) {
@@ -564,18 +411,6 @@ export const buildTimelineGroups = ({
       return null;
     }
     const rootId = chainRootIdByAgentId.get(authorAgentId) ?? authorAgentId;
-    const rootAgent = liveAgentById.get(rootId);
-    if (
-      rootAgent != null &&
-      rootAgent.workflowRunId != null &&
-      rootAgent.stepId != null &&
-      runIds.has(rootAgent.workflowRunId)
-    ) {
-      return {
-        identity: identityFor({ runId: rootAgent.workflowRunId }),
-        rootEntryId: `run:${rootAgent.workflowRunId}`,
-      };
-    }
     if (chainRootIds.has(rootId)) {
       return { identity: identityFor({ runId: rootId }), rootEntryId: `agent:${rootId}` };
     }
@@ -642,9 +477,6 @@ export const buildTimelineGroups = ({
         id: `event:${event.id}`,
         at: event.createdAt,
         event,
-        ...(event.kind === 'decisions_changed'
-          ? contextLaneFor({ agentId: event.payload?.agentId })
-          : {}),
       },
     ];
   });
@@ -657,10 +489,7 @@ export const buildTimelineGroups = ({
     | { readonly lane: TimelineArtifactLane }
     | { readonly launchEntryId: string }
     | Record<string, never> => {
-    const laned = contextLaneFor({ agentId });
-    return 'lane' in laned
-      ? laned
-      : launchForAuthor({ agentId: agentId as Agent['id'] | null | undefined });
+    return launchForAuthor({ agentId: agentId as Agent['id'] | null | undefined });
   };
   const learningEntries: ReadonlyArray<TimelineLearningEntry> = learnings
     .filter((item) => item.kind === 'learning' && item.status === 'active')
@@ -673,7 +502,6 @@ export const buildTimelineGroups = ({
     }));
 
   const entries = [
-    ...runEntries,
     ...standaloneAgents,
     ...standalonePlans,
     ...standaloneArtifacts,

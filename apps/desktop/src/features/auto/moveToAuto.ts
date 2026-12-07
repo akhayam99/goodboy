@@ -1,6 +1,5 @@
 import { CHECK_STATE } from '../../store/slices/notifications/errorRecovery';
 import {
-  AUTO_GATES,
   autoTreeCapUsd,
   isUsableMount,
   primaryMountIdOf,
@@ -33,7 +32,6 @@ import { autoDefaultRouting } from './autoDefaultRouting';
 import { currentAutoDrivePort } from './autoDrivePort';
 import { runDefaultLimitOf } from '../../store/slices/workflows/runLimit/runDefaultLimitOf';
 
-const OFF_MESSAGE = "The Lead isn't available in this build.";
 const GONE_MESSAGE = 'This agent is no longer in the session.';
 const DEFAULT_EFFORT = 'medium';
 const DEFAULT_PROVIDER = 'anthropic';
@@ -41,7 +39,6 @@ const DEFAULT_MODEL = 'default';
 
 export type MoveToAutoParams = Readonly<{
   db?: Database;
-  isReleased?: boolean;
   sessionId: SessionId;
   agentId: AgentId;
   instruction: string;
@@ -50,7 +47,7 @@ export type MoveToAutoParams = Readonly<{
   routing?: Readonly<{ provider: ProviderId; model: string; effort: string }>;
 }>;
 
-export type MoveToAutoResult = AdoptOutcome | Readonly<{ kind: 'off'; message: string }>;
+export type MoveToAutoResult = AdoptOutcome;
 
 type MountLabelParams = {
   readonly mounts: ReadonlyArray<PickableMount>;
@@ -87,7 +84,6 @@ const driveAtOnce = async ({ treeId, sessionId }: DriveAtOnceParams): Promise<vo
 
 export const moveToAuto = async ({
   db = tauriDatabase,
-  isReleased = AUTO_GATES.isDelegationEnabled,
   sessionId,
   agentId,
   instruction,
@@ -95,9 +91,6 @@ export const moveToAuto = async ({
   guidance = null,
   routing: pickedRouting,
 }: MoveToAutoParams): Promise<MoveToAutoResult> => {
-  if (!isReleased) {
-    return { kind: 'off', message: OFF_MESSAGE };
-  }
   const state = useAppStore.getState();
   const agent = (state.sessionPhaseRuns[sessionId] ?? []).find((entry) => entry.id === agentId);
   const session = sessionById(state.sessions, sessionId);

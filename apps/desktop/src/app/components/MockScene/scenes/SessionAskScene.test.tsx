@@ -172,11 +172,10 @@ describe('the session Ask scene', () => {
     expect(useOpenQuestions.getState().drafts[questionId ?? '']?.customAnswer).toBe(
       'Stop after 5 attempts, then move the message to the dead-letter queue.',
     );
-    expect(
-      await screen.findByDisplayValue(
-        'Stop after 5 attempts, then move the message to the dead-letter queue.',
-      ),
-    ).toBeDefined();
+    expect(await screen.findByRole('textbox', { name: 'Your answer' })).toHaveProperty(
+      'value',
+      'Stop after 5 attempts, then move the message to the dead-letter queue.',
+    );
     expect(useAppStore.getState().drawer?.kind).toBe('ask');
   });
 

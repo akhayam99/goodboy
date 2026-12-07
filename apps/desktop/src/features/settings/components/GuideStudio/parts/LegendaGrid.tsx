@@ -26,7 +26,7 @@ export const LegendaGrid = ({ rows }: Props) => (
             {row.node}
           </span>
         )}
-        <span className="w-28 shrink-0 text-row text-foreground">{row.label}</span>
+        <span className="w-28 shrink-0 text-ui text-foreground">{row.label}</span>
         <span className="text-body text-muted-foreground">{row.desc}</span>
       </li>
     ))}

@@ -78,7 +78,7 @@ export const NeedsYouSessionRow = ({
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <InlineMarkdown
             text={sessionTitle({ session })}
-            className="truncate text-control text-foreground"
+            className="truncate text-meta text-foreground"
           />
           <span
             data-fleet-phrase={phrase === null ? undefined : ''}

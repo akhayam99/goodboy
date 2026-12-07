@@ -43,7 +43,7 @@ These hold for each change that touches a test, and they come from tests that st
 4. A mock scene proves that a surface mounts with no console error and no error boundary, in both themes, and nothing more. A scene test that must see the scene's own IPC answers mocks `@tauri-apps/api/core` with `sceneInvoke` (`src/test/sceneInvoke.ts`), which forwards to the `mockIPC` bridge the scene installed, because an `invoke` that never answers hides a crash the browser shows. A scene with clickable writes installs `installSceneDatabase` and `installScenePlanEngine` ([mock-screenshots.md](./mock-screenshots.md)), and its test clicks the real controls. Behavior is proved in harness tests, and geometry by capturing the scene and looking at it. Add a scene with [recipes/mock-scene.md](recipes/mock-scene.md).
 5. Delete a test that only checks that a fake function was called, one that repeats a ratchet, and one for text you removed.
 6. No new real wait with `setTimeout`. Use fake timers or wait on the condition. `no-real-wait.test.ts` counts a promise that resolves on a `setTimeout` per file, skips a file that uses fake timers, and only falls. `no-wall-clock-in-unit.test.ts` counts a clock read compared with a budget in a file that is not `*.perf.test.ts`, and only falls. `no-skipped-tests.test.ts` fails on any skipped, focused or todo test, with no baseline.
-7. New behavior goes in a new test file beside the old one. The huge files (`buildTimelineStream/index.test.ts`, `orchestrateNextStep.test.ts`) only get shorter: `file-lines.test.ts` keeps every test file past 1,000 lines in `test-file-lines.baseline.json` and fails when one grows or a new one crosses it.
+7. New behavior goes in a new test file beside the old one. The huge files (`buildTimelineStream/index.test.ts`, `stateMatrix.test.ts`) only get shorter: `file-lines.test.ts` keeps every test file past 1,000 lines in `test-file-lines.baseline.json` and fails when one grows or a new one crosses it.
 8. The PR body says "tests removed n, replaced by m, files converted k".
 9. A ratchet baseline never grows. `pnpm run check:baselines` fails on growth, and only the owner lists an exception: [ratchets.md](ratchets.md).
 10. A layout claim (width, position, which column) is proved by geometry in a scene probe (`scripts/validate-scenes.mjs`), never by `data-width` or a class in a test. `no-layout-by-attribute.test.ts` counts the claims left in `__tests__/surfaces` and, in `no-layout-by-attribute.elsewhere.baseline.json`, in every other desktop and package test, and only falls.
@@ -113,10 +113,10 @@ A test that must prove what the store writes runs on the real `@goodboy/db` over
 - Do not mock `@goodboy/db`. Mock `../shared/lib/db` with `sqliteDbLibModuleMock()` instead, and take every other module mock from the harness as usual. `await resetStoryStore()` then `await openStorySqlite()` in `beforeEach` give each test a fresh database (a clone of the migrated template). Seed rows with the real `insertWorkspace`, `insertProject` and the like, or through the store action under test.
 - Read rows back with `rowsOf({ sql, params })`. `storySqlite()` is the database itself.
 - `injectDbFault({ match, message, skip })` arms a one-shot failure for the next statement whose SQL matches `match` (`skip` lets the first n matches through). On a plain `execute`, `select` or `exec` it throws before the statement runs. Inside `transaction` it swaps that statement for one the database rejects, so the statements before it run and the real rollback undoes them: a test that expects "no half rows" tests the transaction, not the mock.
-- `injectDbHook({ match, before })` runs `before` once, right before the next plain `execute` whose SQL matches `match`. Use it to land a second action in the middle of the first one's await, such as a Close that completes while Continue clears the outcome (`continueWorkflowRun.sqlite.test.ts`).
+- `injectDbHook({ match, before })` runs `before` once, right before the next plain `execute` whose SQL matches `match`. Use it to land a second action in the middle of the first one's await.
 - Writes of agents and workflow definitions (`invokeAgentInsert`, `invokeWorkflowUpsert`) are `@goodboy/db` functions (`insertAgent`, `saveWorkflow`), so their behavior is tested in `packages/db/src/queries/agent-write.test.ts` and `workflow-save.test.ts`. The harness keeps them as spies; a sqlite test that needs the rows calls the real function from the spy: `storySpies.invokeAgentInsert.mockImplementation((run) => insertAgent(storySqlite(), run))`.
 - `store.sqlite-turn.test.ts` drives `sendTurn` on this database: cancel, retry and cleanup leave the rows it asserts. The session summarizer writes its own `provider_runs` row after a turn, without a `routingDecision`, so a test that counts a turn's runs filters on that key and an `afterEach` waits for `summarizerQueues` to empty before the next database replaces the first.
-- `apps/desktop/src/__tests__/journeys/<name>.sqlite.test.tsx` holds the A1 journeys, one file per flow: start a session from an issue, Auto delegates and a child finishes, an orchestrated run to completion, a preset run advanced by hand, remove a merged worktree from Next. A journey is stateful: it drives every transition through the real store over the migrated database, mocks only the provider IPC, renders the screen that shows the state where one exists, and asserts each step between the start and the end, not only the last one. The shared setup (`stubProviderRouting`, `bindAgentRowsToSqlite`, `createHeldTurns`) is in `__tests__/helpers/journeyHarness.ts`.
+- `apps/desktop/src/__tests__/journeys/<name>.sqlite.test.tsx` holds the A1 journeys, one file per flow: start a session from an issue, Auto delegates and a child finishes, a task to its pull request, the model and the limit at kickoff, remove a merged worktree from Next. A journey is stateful: it drives every transition through the real store over the migrated database, mocks only the provider IPC, renders the screen that shows the state where one exists, and asserts each step between the start and the end, not only the last one. The shared setup (`stubProviderRouting`, `bindAgentRowsToSqlite`) is in `__tests__/helpers/journeyHarness.ts`.
 - After a fault, assert both sides: the rows through `rowsOf` and the store through `useAppStore.getState()`. Break the code once on purpose (drop the transaction, drop the store rollback) and see the test go red.
 
 ## Test data comes from the builders
@@ -391,27 +391,3 @@ hand.
    Open it: the Web Inspector attaches and shows the page's DOM.
 3. Another tab that was not inspected is not listed.
 4. On macOS 13.2 or earlier the row answers "Inspect needs macOS 13.3 or later."
-
-## Reaching a state that only exists in memory
-
-The orchestrator "stopping" state lives only in the store while a decision is
-in progress. `orchestratingWorkflowRuns` is never persisted, because a decision
-does not outlive the process that started it. So no database row you seed can
-reach this state.
-
-To see it in a real build without starting agents, put the run ids in
-`GOODBOY_QA_DECIDING_RUNS` when you launch the binary:
-
-```
-GOODBOY_QA_DECIDING_RUNS=<run-id>[,<run-id>] \
-  GOODBOY_DB_FILE=<path> .../Goodboy.app/Contents/MacOS/goodboy-desktop
-```
-
-At boot, those runs are marked as deciding, in memory only. Seed the operator
-stop as a normal `session_workflows` row keyed by `workflow_run_id`. A
-non-empty `orchestration_error` carries the message. Empty means no stop at all
-(see `toStop` in `packages/db/src/queries/session-workflow.ts`). And
-`orchestration_stop_kind` must be `'operator'`. The run reads **Stopping**
-while its decision remains in flight (`runStateOf` and `orchestratorState` in
-`features/workflows/`). Nothing is written back. Relaunch without the variable and it
-shows **Stopped** again. Never persist the in-flight flag.

@@ -21,8 +21,8 @@ const TILE_CLASS: Record<PersonSize, string> = {
 
 const NAME_CLASS: Record<PersonSize, string> = {
   xs: 'text-meta',
-  sm: 'text-row',
-  md: 'text-row',
+  sm: 'text-ui',
+  md: 'text-ui',
 };
 
 export const Person = ({

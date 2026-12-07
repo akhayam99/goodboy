@@ -194,7 +194,11 @@ describe('the Lead page head', () => {
     within(row).getByRole('button', { name: /^Spend \$2\.00\./ });
     within(row).getByRole('button', { name: 'More agent actions' });
     expect(within(row).queryByRole('button', { name: /^Back/ })).toBeNull();
-    expect(container.querySelector('[data-session-crumbs]')).toBeNull();
+    expect(
+      [...container.querySelectorAll('[data-session-crumbs]')].map(
+        (nav) => nav.closest('[data-session-head-row]') !== null,
+      ),
+    ).toEqual([true]);
     expect(container.querySelector('[data-slot="pane-title-row"]')).toBeNull();
     expect(container.querySelector('[data-agent-settings]')).toBeNull();
     expect(container.querySelector('[data-glance]')).toBeNull();

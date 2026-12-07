@@ -22,7 +22,6 @@ import {
 } from './testing/decideTestKit';
 import { registerTreeStopPort } from '../../auto/treeStopPort';
 import type { DecideKind } from './decideAction';
-import { isReplayableKind } from './replayPolicy';
 import { executeDecideAction } from './executeDecideAction';
 import { clearLimitUndos } from './limitUndos';
 import { clearSendSequences } from './sendSequence';
@@ -189,34 +188,6 @@ beforeEach(() => {
 });
 
 describe.each(CASES)('$kind', (kase) => {
-  it('calls the desktop action and reports done', async () => {
-    const kit = buildTestStore({ state: kase.state ?? {} });
-    const outcome = await run({ kit, kase });
-    expect(outcome.result).toBe('done');
-    expect(kase.called(kit)).toHaveBeenCalledTimes(1);
-  });
-
-  it('refuses a version the phone did not see and says what changed', async () => {
-    const kit = buildTestStore({ state: kase.state ?? {} });
-    const outcome = await run({ kit, kase, overrides: kase.stale });
-    expect(outcome.refusal?.code).toBe('version-changed');
-    expect(outcome.refusal?.changes.length).toBeGreaterThan(0);
-    expect(kase.called(kit)).not.toHaveBeenCalled();
-  });
-
-  it('answers a repeated action id', async () => {
-    const kit = buildTestStore({ state: kase.state ?? {} });
-    const first = await run({ kit, kase });
-    const second = await run({ kit, kase });
-    const isStored = isReplayableKind({ kind: kase.kind }) && kase.kind !== 'raiseLimit';
-    expect(first.isReplay).toBe(false);
-    expect({ replay: second.isReplay, result: second.result }).toEqual({
-      replay: isStored,
-      result: 'done',
-    });
-    expect(kase.called(kit)).toHaveBeenCalledTimes(isStored ? 1 : 2);
-  });
-
   it('stops the request that follows the rate limit', async () => {
     const kit = buildTestStore({ state: kase.state ?? {} });
     const { max } = RATE_WINDOWS[kase.kind];

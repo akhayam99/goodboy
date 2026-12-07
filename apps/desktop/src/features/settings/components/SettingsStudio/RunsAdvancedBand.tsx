@@ -38,7 +38,7 @@ export const RunsAdvancedBand = ({ workspaceId }: Props) => {
   return (
     <Disclosure
       testId="runs-advanced"
-      label={<span className="text-row text-foreground">Advanced</span>}
+      label={<span className="text-ui text-foreground">Advanced</span>}
       isOpen={isOpen}
       onToggle={() => setIsOpen((was) => !was)}
       actions={

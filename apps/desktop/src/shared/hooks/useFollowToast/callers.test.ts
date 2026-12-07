@@ -7,9 +7,7 @@ const SRC = join(__dirname, '..', '..', '..');
 const CALLERS: ReadonlyArray<string> = [
   'features/chat/components/ChatInput/hooks/useComposerSuggestions/index.ts',
   'features/chat/components/HandoffChip/index.tsx',
-  'features/workflows/components/WorkflowFollowToastBridge/index.tsx',
   'features/integrations/components/LaunchSessionPanel/index.tsx',
-  'features/session/components/AgentTree/WorkflowRunStartButton.tsx',
   'features/resolve/hooks/useFixStartedToast/index.ts',
   'features/session/components/SessionKickoff/useStartFromDraft/index.ts',
   'features/inbox/usePullRequestReviewStart/index.ts',

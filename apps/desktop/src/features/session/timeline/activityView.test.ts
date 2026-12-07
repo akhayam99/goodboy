@@ -165,7 +165,6 @@ const homesOf = ({
   const { entries } = buildTimelineGroups({
     sessionId: SESSION_ID,
     agents: world.agents ?? [],
-    workflows: [],
     plans: world.plans ?? [],
     artifacts: world.artifacts ?? [],
     externalTasks: world.externalTasks ?? [],
@@ -401,7 +400,6 @@ describe('logEntriesMatching', () => {
   const { entries } = buildTimelineGroups({
     sessionId: SESSION_ID,
     agents: [],
-    workflows: [],
     plans: [plan({ id: 'webhooks', agentId: 'gone' })],
     artifacts: [],
     externalTasks: [

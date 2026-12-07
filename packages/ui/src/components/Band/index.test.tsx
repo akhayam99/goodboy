@@ -54,7 +54,7 @@ describe('Band', () => {
 
     const band = bandOf('Scout');
     const label = within(band).getByText('Explore and plan');
-    expect(label.className).toContain('text-control');
+    expect(label.className).toContain('text-meta');
     expect(label.className).not.toContain('uppercase');
     expect(within(band).getByText('3 roles').className).toContain('text-faint-foreground');
   });
@@ -69,7 +69,7 @@ describe('Band', () => {
     render(<Band label="Expected output">commits on the branch</Band>);
 
     expect(screen.queryByRole('heading')).toBeNull();
-    expect(screen.getByText('Expected output').className).toContain('text-eyebrow');
+    expect(screen.getByText('Expected output').className).toContain('text-meta');
   });
 
   it('promotes the label to a heading when a reading surface asks for one', () => {

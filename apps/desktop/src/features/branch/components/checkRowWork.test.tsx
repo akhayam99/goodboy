@@ -19,7 +19,7 @@ import {
 } from '../../../store/storyHarness';
 import { sceneInvoke, clearSceneInvoke } from '../../../test/sceneInvoke';
 import { mockSceneIpc } from '../../../app/components/MockScene/scenes/mockSceneIpc';
-import { analyzeFixSeed } from '../../../app/components/MockScene/scenes/u24/analyzeFixSeed';
+import { analyzeFixSeed } from '../../../app/components/MockScene/scenes/testing/analyzeFixSeed';
 import { checksAnalyzeSeed } from '../../../app/components/MockScene/scenes/u24/checksAnalyzeSeed';
 import { BranchChecks } from './BranchChecks';
 

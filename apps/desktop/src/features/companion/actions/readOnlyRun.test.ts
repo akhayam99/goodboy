@@ -73,20 +73,6 @@ describe.each(CASES)('a $stop.kind run with a $status step', ({ stop, status }) 
     sessionPhaseRuns: { [SESSION]: [{ id: AGENT, status, workflowRunId: RUN }] },
   });
 
-  it('refuses Continue run from the phone and starts nothing', async () => {
-    const kit = buildTestStore({ state: stateOf() });
-
-    const outcome = await run({
-      kit,
-      kind: 'continueRun',
-      fields: { runId: RUN, seenState: 'stopped' },
-    });
-
-    expect(outcome.refusal?.code).toBe('invalid-request');
-    expect(outcome.refusal?.message).toContain('read only');
-    expect(kit.actions.continueWorkflowRun).not.toHaveBeenCalled();
-  });
-
   it('refuses Continue agent from the phone and starts nothing', async () => {
     const kit = buildTestStore({ state: stateOf() });
 

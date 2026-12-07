@@ -18,7 +18,6 @@ export const RunContinueVerb = ({ session, agent, isBusy, onPress }: Props) => {
     session,
     agent,
     isAutoChild: false,
-    isRunStep: false,
   });
   const connection = useAppStore(
     (state): ProviderConnectionState =>

@@ -71,23 +71,6 @@ describe('dismissed open question restoration', () => {
     vi.clearAllMocks();
   });
 
-  it('round-trips a dismissed question through persistence and store state', async () => {
-    const store = makeStore([question]);
-    const dismiss = dismissOpenQuestion(store.setState as never, store.getState as never);
-    const restore = restoreDismissedOpenQuestion(store.setState as never, store.getState as never);
-
-    await dismiss(sessionId, question);
-    expect(store.getState().sessionOpenQuestions[sessionId]).toEqual([]);
-    expect(markOpenQuestionDismissed).toHaveBeenCalledWith(expect.anything(), question.id);
-    expect(store.getState().loadSessionDismissedQuestions).toHaveBeenCalledWith(sessionId);
-
-    await restore(sessionId, question);
-    expect(store.getState().sessionOpenQuestions[sessionId]).toEqual([question]);
-    expect(restoreOpenQuestion).toHaveBeenCalledWith(expect.anything(), question.id);
-    expect(store.getState().loadSessionDismissedQuestions).toHaveBeenCalledTimes(2);
-    expect(store.getState().maybeAutoAdvanceWorkflow).toHaveBeenCalledWith(sessionId);
-  });
-
   it('writes the discard and the recovery to the session timeline', async () => {
     const store = makeStore([question]);
     const dismiss = dismissOpenQuestion(store.setState as never, store.getState as never);
@@ -145,16 +128,5 @@ describe('blocking question dismissal', () => {
         coalesceKey: `blocking-question:${blocking.id}`,
       }),
     );
-  });
-
-  it('still dismisses a non blocking question', async () => {
-    const store = makeStore([question]);
-    const dismiss = dismissOpenQuestion(store.setState as never, store.getState as never);
-
-    await dismiss(sessionId, question);
-
-    expect(markOpenQuestionDismissed).toHaveBeenCalledWith(expect.anything(), question.id);
-    expect(store.getState().sessionOpenQuestions[sessionId]).toEqual([]);
-    expect(store.getState().maybeAutoAdvanceWorkflow).toHaveBeenCalledWith(sessionId);
   });
 });

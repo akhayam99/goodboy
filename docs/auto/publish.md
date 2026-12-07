@@ -70,6 +70,13 @@ The port carries the extracted `output`, so the host gets the title and body the
 ask showed; the host path still adds its closing references and the hidden
 Scribe signature, as on the Branch page.
 
+## Opening
+
+Whether the Lead opens a pull request without asking is the workspace's open
+choice (`reach.pullRequest`, the first row of `MergeReachSection`), not the
+level; see [permissions.md](permissions.md#permission-rows). A held pull request
+still follows the ask flow above.
+
 ## Merging
 
 A pull request a run opens merges only through the host's own auto merge, never

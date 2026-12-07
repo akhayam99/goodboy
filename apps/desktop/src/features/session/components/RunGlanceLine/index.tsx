@@ -35,7 +35,7 @@ export const RunGlanceLine = ({ glance, spend, settings, isStateShown = true }: 
         className="flex min-w-0 items-center gap-2 empty:hidden"
       >
         {isStateShown ? (
-          <span className={cn('shrink-0 text-row', tint.text)}>{glance.word}</span>
+          <span className={cn('shrink-0 text-ui', tint.text)}>{glance.word}</span>
         ) : null}
         {glance.sentence === '' ? null : (
           <>

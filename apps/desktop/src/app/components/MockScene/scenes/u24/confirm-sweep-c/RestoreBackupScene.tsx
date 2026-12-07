@@ -15,7 +15,7 @@ export const RestoreBackupScene = () => {
           <span className="shrink-0 font-mono text-meta tabular-nums text-muted-foreground">
             a1f3c20
           </span>
-          <span className="min-w-0 flex-1 truncate text-row text-foreground">
+          <span className="min-w-0 flex-1 truncate text-ui text-foreground">
             Add ledger export endpoint
           </span>
           <span className="shrink-0 text-meta text-faint-foreground">3 Oct</span>
@@ -46,7 +46,7 @@ export const RestoreBackupScene = () => {
           <span className="shrink-0 font-mono text-meta tabular-nums text-muted-foreground">
             7be90d1
           </span>
-          <span className="min-w-0 flex-1 truncate text-row text-foreground">
+          <span className="min-w-0 flex-1 truncate text-ui text-foreground">
             Stream rows in batches of 500
           </span>
           <span className="shrink-0 text-meta text-faint-foreground">29 Sep</span>

@@ -93,7 +93,7 @@ The store builds the inputs once (`selectModelContext`, `selectResolution` in
 `autoModelOn` answers what Auto would pick on a provider the user chose.
 
 The Models rows, the run and builder pills, the orchestrator defaults
-(`roleDefaultsFor`), helper tasks (`selectTaskModel`), turn fallbacks
+helper tasks (`selectTaskModel`), turn fallbacks
 (`selectModelOnProvider`), the History rewriter (`historyRewriterConfig`) and
 Scribe (`scribeModelConfig`), the report and wireframe spawns all read it, and a
 session's own layer reaches each of them. Workflow child and node picks
@@ -232,8 +232,7 @@ the call `spawnAgent` makes, with role pins, the default provider and
 `autoLimitContext` (limits, hidden models, CLI versions), so the model a launch
 shows is the model it runs.
 
-- Step routing (`resolveStepRouting`) takes the same scope from
-  `selectRoutingScope`, or `useRoutingScope` in a component
+- Step routing (`resolveStepRouting`) takes the same scope from `useRoutingScope` in a component
 - Pre-spawned step agents take the candidates instead
   ([workflows.md](../workflows.md#provider-priority-for-steps))
 - An Off provider is never offered or estimated there, even as the session default

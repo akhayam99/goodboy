@@ -20,7 +20,6 @@ import {
 } from '../../store/storyHarness';
 import { sessionPlace } from '../../store/slices/navigation/place';
 import { QUESTION_KIND } from '../actions/kinds/question';
-import { WORKFLOW_RUN_KIND } from '../actions/kinds/workflowRun';
 import type { ActionEnv } from '../actions/types';
 import { useOpenAgentQuestion } from '../context/hooks/useOpenAgentQuestion';
 import { focusQuestionAnswer } from '../context/focusQuestionAnswer';
@@ -152,16 +151,6 @@ const DOORS: ReadonlyArray<Door> = [
     },
   },
   {
-    name: 'the run menu Answer',
-    open: async ({ questionId }) => {
-      const action = WORKFLOW_RUN_KIND.actions.find(
-        (candidate) => candidate.id === 'workflowRun.answer',
-      );
-      const facts = JSON.parse(JSON.stringify({ sessionId: SESSION, openQuestionId: questionId }));
-      await action?.run({ facts, env, choice: null });
-    },
-  },
-  {
     name: 'a Needs you row, with or without an asker',
     open: ({ questionId }) => {
       const { result } = renderHook(() => useOpenAgentQuestion({ sessionId: SESSION }));
@@ -233,17 +222,17 @@ describe('every door to a question', () => {
   }
 
   for (const door of DOORS.filter((candidate) => candidate.name !== BOARD_DOOR)) {
-    it(`lands on the run of the question from ${door.name}`, async () => {
+    it(`lands on the Overview for a question of an older run from ${door.name}`, async () => {
       await door.open({ questionId: SECOND });
       await act(async () => {
         await vi.advanceTimersByTimeAsync(60);
       });
 
-      expect(topPlace()).toEqual(RUN_PLACE);
+      expect(topPlace()).toEqual(sessionPlace({ sessionId: SESSION }));
     });
   }
 
-  it('keeps the Answer of a run header on the run page', async () => {
+  it('keeps the Answer of a question of an older run on the Overview', async () => {
     await act(async () => {
       state().navigate({ to: RUN_PLACE });
     });
@@ -253,7 +242,7 @@ describe('every door to a question', () => {
       result.current({ question: { id: SECOND, createdByAgentId: null } });
     });
 
-    expect(topPlace()).toEqual(RUN_PLACE);
+    expect(topPlace()).toEqual(sessionPlace({ sessionId: SESSION }));
     expect(state().drawer ?? null).toBeNull();
     expect(state().questionFocusTarget).toBe(SECOND);
   });

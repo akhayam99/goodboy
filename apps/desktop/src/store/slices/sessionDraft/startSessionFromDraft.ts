@@ -6,7 +6,6 @@ import {
   type AgentKind,
   type AgentKindRouting,
 } from '../../../features/session/agent-kind';
-import { markUserStart } from '../../../shared/lib/userStarts';
 import { discardUncreatedSession } from '../sessions/discardUncreatedSession';
 import { branchChoiceInputOf } from './branchChoiceInputOf';
 import { draftGoalText } from './draftGoalText';
@@ -210,7 +209,6 @@ const runStart = (set: SetFn, get: GetFn) => {
       }),
     });
     set({ openSessionDraftWorkspaceId: null });
-    markUserStart({ key: session.id });
     try {
       await launch({ get, session, start });
     } catch (error) {

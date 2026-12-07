@@ -11,7 +11,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { getSetting, insertSession, insertWorkspace, setSetting } from '@goodboy/db';
 import {
   brandId,
@@ -122,8 +122,7 @@ afterEach(cleanup);
 describe('StartRun workflow suggestion', () => {
   it('suggests the workflow, then starts a Lead without it', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
-    const attachWorkflowToSession = vi.fn(async () => undefined);
-    useAppStore.setState({ spawnAgent, attachWorkflowToSession });
+    useAppStore.setState({ spawnAgent });
     renderField();
 
     fireEvent.change(field(), { target: { value: LAYOUT_ASK } });
@@ -133,7 +132,6 @@ describe('StartRun workflow suggestion', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
-    expect(attachWorkflowToSession).not.toHaveBeenCalled();
     expect(spawnAgent.mock.calls[0]?.[1].initialPrompt).toBe(LAYOUT_ASK);
     expect(await storedRoute()).toMatchObject({ shape: 'lead', presetName: null });
   });

@@ -207,6 +207,11 @@ const canonicalPlace = ({ state, request: asked }: PlaceParams): Place => {
     request: { ...asked, view: { ...asked.view, lens: foldedLensOf({ lens: asked.view.lens }) } },
   });
   const { view, sessionId } = request;
+  if (view.target?.kind === 'run') {
+    return view.agentId === null
+      ? sessionPlace({ sessionId })
+      : sessionPlace({ sessionId, lens: view.lens, agentId: view.agentId });
+  }
   if (isProviderListLens({ lens: view.lens }) && view.target === null) {
     return sessionPlace({ sessionId });
   }
@@ -250,13 +255,8 @@ const latestRunPlace = ({
   if (latest === null) {
     return null;
   }
-  return latest.kind === 'lead'
-    ? canonicalAgent({ state, request: { at: 'agent', sessionId, agentId: latest.agentId } }).place
-    : sessionPlace({
-        sessionId,
-        lens: 'workflows',
-        target: { kind: 'run', runId: latest.runId },
-      });
+  return canonicalAgent({ state, request: { at: 'agent', sessionId, agentId: latest.agentId } })
+    .place;
 };
 
 export const lensPlace = ({ state, sessionId, lens, mountPath }: LensParams): Place => {

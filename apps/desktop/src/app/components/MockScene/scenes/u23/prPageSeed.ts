@@ -621,21 +621,6 @@ export const prPageHandlers = ({
   worktree_status: () => prPageStatus({ behind, unpushed, isRebasing }),
 });
 
-type RailGithubParams = {
-  readonly number: number;
-  readonly title: string;
-  readonly headBranch: string;
-  readonly checks: PullRequestState['checks'];
-};
-
-export const railPullRequestGithubOf = ({
-  number,
-  title,
-  headBranch,
-  checks,
-}: RailGithubParams): MountGithubState =>
-  githubOf({ pr: { ...BASE_PR, number, title, headBranch, checks }, detail: null });
-
 const UNPUSHED_BEFORE_PR = 3;
 
 type UnpushedParams = {
@@ -692,37 +677,6 @@ export const prPageIpc = ({
 
 export const installPrPageIpc = ({ behind, unpushed, isRebasing }: StatusParams): void => {
   mockSceneIpc(prPageIpc({ behind, unpushed, isRebasing }));
-};
-
-export const applyRemovedMountSeed = (): void => {
-  useAppStore.setState({
-    sessionProjectMounts: { [SESSION_ID]: [] },
-    sessionActiveMount: {},
-    diffMountPath: {},
-    sessionWorktreeRecords: {},
-    sessionMounts: {
-      [SESSION_ID]: [
-        {
-          id: MOUNT_ID,
-          sessionId: SESSION_ID,
-          projectId: MOUNT.projectId,
-          worktreePath: null,
-          lastWorktreePath: PR_PAGE_WORKTREE,
-          branch: MOUNT.branch,
-          baseBranch: null,
-          parallelIndex: 0,
-          mountName: MOUNT.mountName,
-          repoSlug: null,
-          repoRoot: MOUNT.repoRoot,
-          isAttached: false,
-          diskState: 'removed',
-          revision: 2,
-          createdAt: NOW_ISO,
-          updatedAt: NOW_ISO,
-        },
-      ],
-    },
-  });
 };
 
 export const applyPrPageSeed = ({ variant }: { readonly variant: PrPageVariant }): void => {

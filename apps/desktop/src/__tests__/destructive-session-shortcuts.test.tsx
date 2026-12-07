@@ -86,9 +86,6 @@ vi.mock('../shared/components/Toast', () => ({
   ToastProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
   useToast: () => ({ showToast: vi.fn() }),
 }));
-vi.mock('../features/workflows/components/WorkflowFollowToastBridge', () => ({
-  WorkflowFollowToastBridge: () => null,
-}));
 vi.mock('../features/notifications/components/NotificationToastBridge', () => ({
   NotificationToastBridge: () => null,
 }));

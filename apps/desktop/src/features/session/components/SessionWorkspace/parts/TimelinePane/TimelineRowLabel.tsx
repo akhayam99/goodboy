@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { ActivityRow, cn, Tooltip, ValueToken, WORK_ROW } from '@goodboy/ui';
 import type { MountDiffStat } from '../../../../../../store';
-import type { TimelineRunEntry } from '../../../../timeline/buildTimelineGroups';
 import { ARTIFACT_KIND_MARKER_LABEL } from '../../../../../artifacts/artifactPresentation';
 import {
   decisionCountsText,
@@ -23,7 +22,6 @@ import { leadTreeInkOf } from '../../../../leadTreeInkOf';
 import { rowStateNode } from '../../../../../workTreeModel/rowStateCopy';
 import type { TimelineRowIdentity } from './timelineRowIdentity';
 import { TimelineRowWorktrees } from './TimelineRowWorktrees';
-import { TimelineRunLabel } from './TimelineRunLabel';
 import { timelineRowTone } from './timelineRowTone';
 import { DiffStat } from '../../../../../../shared/components/DiffStat';
 
@@ -37,7 +35,7 @@ type Props = {
 };
 
 type FactParams = {
-  readonly entry: LabelEntry;
+  readonly entry: TimelineStreamEntry;
   readonly grade: TimelineRowGrade;
 };
 
@@ -82,10 +80,8 @@ const detailOf = ({ entry, grade }: FactParams): string | null => {
 
 const NO_WORKTREES: ReadonlyArray<string> = [];
 
-type LabelEntry = Exclude<TimelineStreamEntry, TimelineRunEntry>;
-
 type EntryParams = {
-  readonly entry: LabelEntry;
+  readonly entry: TimelineStreamEntry;
 };
 
 type TitleParams = EntryParams & {
@@ -151,21 +147,6 @@ export const TimelineRowLabel = ({
 }: Props) => {
   const { entry, grade } = item;
   const tone = timelineRowTone({ state: item.rowState });
-  if (entry.kind === 'run') {
-    return (
-      <ActivityRow
-        density="feed"
-        tone={tone}
-        textSize="body"
-        text={
-          <span className="flex min-w-0 items-center gap-2">
-            <TimelineRunLabel entry={entry} identity={identity} isCardOpen={isCardOpen} />
-          </span>
-        }
-        meta={meta}
-      />
-    );
-  }
   const isStep = grade !== 'entry';
   const emphasis =
     entry.kind === 'event' ? sessionEventEmphasis({ kind: entry.event.kind }) : 'plain';

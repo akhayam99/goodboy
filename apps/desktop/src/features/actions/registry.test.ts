@@ -40,7 +40,6 @@ import { RECORD_KIND } from './kinds/record';
 import { SESSION_KIND } from './kinds/session';
 import { DONE_LANE_KIND } from './kinds/doneLane';
 import { SESSIONS_KIND } from './kinds/sessions';
-import { WORKFLOW_RUN_KIND } from './kinds/workflowRun';
 import { REVIEW_KIND } from './kinds/review';
 import { REVIEW_COMMENT_KIND } from './kinds/reviewComment';
 import { WRITE_REVIEW_KIND } from './kinds/writeReview';
@@ -58,7 +57,6 @@ const KINDS: ReadonlyArray<readonly [string, ReadonlyArray<AnyDefinition>]> = [
   ['sessions', SESSIONS_KIND.actions],
   ['doneLane', DONE_LANE_KIND.actions],
   ['agent', AGENT_KIND.actions],
-  ['workflowRun', WORKFLOW_RUN_KIND.actions],
   ['planPart', PLAN_PART_KIND.actions],
   ['artifact', ARTIFACT_KIND.actions],
   ['record', RECORD_KIND.actions],

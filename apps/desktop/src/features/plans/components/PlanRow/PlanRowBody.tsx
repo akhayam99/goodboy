@@ -41,7 +41,7 @@ export const PlanRowBody = ({ sessionId, model }: Props) => {
         )}
       >
         <CONCEPT_ICONS.plans size={ICON_SIZE.row} aria-hidden className={planTint.icon} />
-        <span className="min-w-0 truncate text-row text-foreground">Plan · {plan.title}</span>
+        <span className="min-w-0 truncate text-ui text-foreground">Plan · {plan.title}</span>
         <span className="shrink-0 text-meta tabular-nums text-faint-foreground">v{version}</span>
         <ArtifactStateChip state={state} />
         {revising.kind === 'newVersion' ? (

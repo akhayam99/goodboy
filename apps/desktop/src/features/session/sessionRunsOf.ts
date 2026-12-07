@@ -6,8 +6,6 @@ import type {
   SessionMountView,
   TurnEvent,
   TurnState,
-  WorkflowRun,
-  WorkflowRunId,
 } from '@goodboy/types';
 import { agentStateOf } from '../workTreeModel/agentStateOf';
 import { NAMES } from '../../shared/utils/names';
@@ -17,11 +15,6 @@ import type { DotState } from '@goodboy/ui';
 import type { AutoTreeView } from '../../store/slices/auto-view/state';
 import { autoDotOf } from '../auto/autoDotOf';
 import { autoTreeWordOf, type AutoTreeWord } from '../auto/autoTreeWordOf';
-import type { AttachedRun } from '../workflows/activeWorkflowRuns';
-import { splitWorkflowRuns } from '../workflows/activeWorkflowRuns';
-import { cutStepIdOf } from '../workflows/cutStepIdOf';
-import { runRowFactsOf, type RunRowFacts } from '../workflows/runRowFactsOf';
-import { workflowKindName } from '../workflows/workflowKindName';
 import {
   agentKindPalette,
   classifyAgent,
@@ -39,22 +32,15 @@ import { placedAgentsOf } from './placedAgentsOf';
 import { NO_TOUCHED_MOUNT_IDS, type TouchedMountIds } from './touchedMountIdsOf';
 import { workBranchesOf, type WorkBranch, type WorkBranchProject } from './workBranchesOf';
 
-type SessionRunKind = 'preset' | 'orchestrated' | 'auto' | 'agent';
+type SessionRunKind = 'auto' | 'agent';
 
-type SessionRunShape = 'plan' | 'lead';
+type SessionRunShape = 'lead';
 
 type SessionRunOpen = Readonly<
-  | { kind: 'run'; runId: WorkflowRunId }
-  | { kind: 'auto'; agentId: AgentId }
-  | { kind: 'agent'; agentId: AgentId }
+  { kind: 'auto'; agentId: AgentId } | { kind: 'agent'; agentId: AgentId }
 >;
 
-export type SessionRunVerb = Readonly<
-  | { kind: 'continue'; agentId: AgentId }
-  | { kind: 'start'; agentId: AgentId }
-  | { kind: 'continueRun'; runId: WorkflowRunId }
-  | { kind: 'startRun'; runId: WorkflowRunId }
->;
+export type SessionRunVerb = Readonly<{ kind: 'continue'; agentId: AgentId }>;
 
 export type SessionRun = Readonly<{
   id: string;
@@ -70,10 +56,8 @@ export type SessionRun = Readonly<{
   isFinished: boolean;
   isUnread: boolean;
   isRestartStopped: boolean;
-  isOlderRun: boolean;
   progress: string;
   startedAt: number;
-  revisingSince: number | null;
   agentIds: ReadonlyArray<AgentId>;
   open: SessionRunOpen;
   verb: SessionRunVerb | null;
@@ -84,15 +68,12 @@ export type SessionRun = Readonly<{
 type SessionRunRow = Omit<SessionRun, 'branches' | 'goneBranches'>;
 
 type Params = {
-  readonly attachedRuns: ReadonlyArray<AttachedRun>;
   readonly agents: ReadonlyArray<Agent>;
   readonly kindOverride: Readonly<Record<string, AgentKind>>;
   readonly autoViews: ReadonlyArray<AutoTreeView>;
-  readonly orchestrating: Readonly<Record<string, boolean>> | undefined;
   readonly questions: ReadonlyArray<OpenQuestion>;
   readonly rootTurns: Readonly<Record<string, TurnState | undefined>>;
   readonly turnByAgentId: ReadonlyMap<string, TurnState>;
-  readonly revisingStarts: Readonly<Record<string, number>>;
   readonly mounts: ReadonlyArray<SessionMountView>;
   readonly projects: ReadonlyArray<WorkBranchProject>;
   readonly routes?: Readonly<Record<string, RunRoute>>;
@@ -115,8 +96,6 @@ const originOf = ({ agent, places, fallback }: OriginParams): string =>
     ? commentRunOriginOf({ threadIds: agentThreadIds(agent), places })
     : fallback();
 
-const NO_AGENTS: ReadonlyArray<Agent> = [];
-
 const NO_EVENTS: ReadonlyArray<TurnEvent> = [];
 
 const IN_PROGRESS_DOTS: ReadonlySet<DotState> = new Set<DotState>([
@@ -128,8 +107,6 @@ const IN_PROGRESS_DOTS: ReadonlySet<DotState> = new Set<DotState>([
 const WAITING_DOTS: ReadonlySet<DotState> = new Set<DotState>(['needsYou', 'failed']);
 
 const FINISHED_DOTS: ReadonlySet<DotState> = new Set<DotState>(['done', 'stopped']);
-
-const ORCHESTRATED_LINE = runKindLineOf({ line: { kind: 'orchestrated' } });
 
 type TimeParams = {
   readonly value: string | number | null | undefined;
@@ -163,17 +140,6 @@ type UnreadParams = {
 const isUnreadOf = ({ agents, agentIds }: UnreadParams): boolean =>
   agents.some((agent) => agentIds.includes(agent.id) && agentHasUnread(agent, false));
 
-type StartParams = {
-  readonly agents: ReadonlyArray<Agent>;
-};
-
-const startVerbOf = ({ agents }: StartParams): SessionRunVerb | null => {
-  const next = agents
-    .filter((agent) => agent.status === 'pending' && agent.parentAgentId == null)
-    .sort((left, right) => left.ordinal - right.ordinal)[0];
-  return next === undefined ? null : { kind: 'start', agentId: next.id };
-};
-
 type ContinueAgentParams = {
   readonly agent: Agent;
 };
@@ -182,97 +148,6 @@ const continueAgentVerbOf = ({ agent }: ContinueAgentParams): SessionRunVerb | n
   agent.status === 'stopped' && agent.doneAt == null
     ? { kind: 'continue', agentId: agent.id }
     : null;
-
-type WorkflowVerbParams = {
-  readonly run: WorkflowRun;
-  readonly facts: RunRowFacts;
-  readonly stepAgents: ReadonlyArray<Agent>;
-};
-
-const continueRunVerbOf = ({
-  run,
-  stepAgents,
-}: Omit<WorkflowVerbParams, 'facts'>): SessionRunVerb | null => {
-  const cutStepId = cutStepIdOf({ agents: stepAgents, workflowRunId: run.id });
-  if (cutStepId !== null) {
-    return { kind: 'continue', agentId: cutStepId };
-  }
-  if (run.executionMode === 'dynamic') {
-    return { kind: 'continueRun', runId: run.id };
-  }
-  return startVerbOf({ agents: stepAgents });
-};
-
-const workflowVerbOf = ({ run, facts, stepAgents }: WorkflowVerbParams): SessionRunVerb | null => {
-  if (facts.isQueuedManual) {
-    return { kind: 'startRun', runId: run.id };
-  }
-  if (facts.isStartable) {
-    return startVerbOf({ agents: stepAgents });
-  }
-  return facts.isContinuable ? continueRunVerbOf({ run, stepAgents }) : null;
-};
-
-type WorkflowRowsParams = Pick<
-  Params,
-  'attachedRuns' | 'agents' | 'orchestrating' | 'questions' | 'revisingStarts'
->;
-
-const workflowRowsOf = ({
-  attachedRuns,
-  agents,
-  orchestrating,
-  questions,
-  revisingStarts,
-}: WorkflowRowsParams): ReadonlyArray<SessionRunRow> => {
-  const { agentsByRunId } = splitWorkflowRuns({ attachedRuns, agents });
-  const nameByRunId = new Map(
-    attachedRuns.map(({ run, workflow }) => [run.id, run.title ?? workflowKindName({ workflow })]),
-  );
-  return attachedRuns.map(({ run, workflow }) => {
-    const stepAgents = agentsByRunId.get(run.id) ?? NO_AGENTS;
-    const facts = runRowFactsOf({
-      run,
-      workflow,
-      agents: stepAgents,
-      predecessorName:
-        run.chainAfterId == null ? 'previous' : (nameByRunId.get(run.chainAfterId) ?? 'previous'),
-      isOrchestrating: orchestrating?.[run.id] ?? false,
-      questions,
-      isPlanRevising: revisingStarts[run.id] !== undefined,
-    });
-    const isOrchestrated = run.executionMode === 'dynamic';
-    const isArchived = run.discardedAt != null;
-    const agentIds = agents
-      .filter((agent) => agent.workflowRunId === run.id)
-      .map((agent) => agent.id);
-    return {
-      id: run.id,
-      kind: isOrchestrated ? 'orchestrated' : 'preset',
-      shape: 'plan',
-      title: nameByRunId.get(run.id) ?? workflowKindName({ workflow }),
-      origin: isOrchestrated
-        ? ORCHESTRATED_LINE
-        : runKindLineOf({
-            line: { kind: 'preset', presetName: workflowKindName({ workflow }) },
-          }),
-      dot: facts.dot,
-      stateWord: facts.word,
-      ...(isArchived ? { isInProgress: false, isWaiting: false } : progressStateOf(facts)),
-      isArchived,
-      isFinished: !facts.isActive,
-      isUnread: isUnreadOf({ agents, agentIds }),
-      isRestartStopped: false,
-      isOlderRun: isOrchestrated,
-      progress: facts.progress,
-      startedAt: timeOf({ value: run.createdAt }),
-      revisingSince: revisingStarts[run.id] ?? null,
-      agentIds,
-      open: { kind: 'run', runId: run.id },
-      verb: workflowVerbOf({ run, facts, stepAgents }),
-    };
-  });
-};
 
 type AutoRowParams = {
   readonly root: Agent;
@@ -328,12 +203,10 @@ const autoRowOf = ({
     isFinished: FINISHED_DOTS.has(dot),
     isUnread: isUnreadOf({ agents, agentIds }),
     isRestartStopped: false,
-    isOlderRun: false,
     progress: agentCountLabelOf({
       count: runAgentCountOf({ agentIds: children.map((child) => child.id) }),
     }),
     startedAt: view === undefined ? timeOf({ value: root.startedAt }) : view.tree.createdAt,
-    revisingSince: null,
     agentIds,
     open: { kind: 'auto', agentId: root.id },
     verb: dot === 'stopped' ? continueAgentVerbOf({ agent: root }) : null,
@@ -384,10 +257,8 @@ const agentRowOf = ({
     isFinished: state.isFinished,
     isUnread: isUnreadOf({ agents, agentIds }),
     isRestartStopped: state.status === 'stopped' && !state.isFinished && agent.stoppedBy === 'app',
-    isOlderRun: false,
     progress: agentCountLabelOf({ count: runAgentCountOf({ agentIds }) }),
     startedAt: timeOf({ value: agent.startedAt }),
-    revisingSince: null,
     agentIds,
     open: { kind: 'agent', agentId: agent.id },
     verb: state.word === NAMES.stopped ? continueAgentVerbOf({ agent }) : null,
@@ -414,15 +285,12 @@ const compareRuns = (first: SessionRun, second: SessionRun): number => {
 };
 
 export const sessionRunsOf = ({
-  attachedRuns,
   agents,
   kindOverride,
   autoViews,
-  orchestrating,
   questions,
   rootTurns,
   turnByAgentId,
-  revisingStarts,
   mounts,
   projects,
   routes = NO_ROUTES,
@@ -459,11 +327,7 @@ export const sessionRunsOf = ({
       }),
     );
   const placedAgents = placedAgentsOf({ agents, autoViews, mounts, touchedMountIds });
-  return [
-    ...workflowRowsOf({ attachedRuns, agents, orchestrating, questions, revisingStarts }),
-    ...autoRows,
-    ...agentRows,
-  ]
+  return [...autoRows, ...agentRows]
     .map((row) => {
       const branches = workBranchesOf({
         agentIds: row.agentIds,

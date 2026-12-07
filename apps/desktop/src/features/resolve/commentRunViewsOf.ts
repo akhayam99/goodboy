@@ -58,9 +58,7 @@ export const commentRunViewsOf = ({
     .filter((agent) => agent.deletedAt == null && holdsCommentThreads({ agent }))
     .sort((left, right) => left.ordinal - right.ordinal);
   for (const agent of linked) {
-    const run = runs.find(
-      (candidate) => candidate.open.kind !== 'run' && candidate.open.agentId === agent.id,
-    );
+    const run = runs.find((candidate) => candidate.open.agentId === agent.id);
     if (run === undefined) {
       continue;
     }

@@ -39,7 +39,7 @@ export const PermissionDockAsk = ({
     data-dock-ask="permission"
     className="flex min-w-0 flex-col gap-2 motion-safe:animate-fade-in"
   >
-    <div className="flex min-h-6 min-w-0 items-center gap-2 text-row">
+    <div className="flex min-h-6 min-w-0 items-center gap-2 text-ui">
       <StatusDot tone="warning" size="sm" />
       <span className={cn('min-w-0 flex-1 truncate', tintClasses('warning').text)}>{title}</span>
       {pager === null ? null : (

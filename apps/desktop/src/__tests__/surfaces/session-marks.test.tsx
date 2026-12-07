@@ -21,7 +21,7 @@ import {
   type StoryStore,
 } from '../../store/storyHarness';
 import { stageInfoOf } from '../../store/slices/session-view/stageInfoOf';
-import { seedSessionMarks } from '../../app/components/MockScene/scenes/u21/sessionMarksSeed';
+import { seedSessionMarks } from '../../app/components/MockScene/scenes/testing/sessionMarksSeed';
 import { ATTENTION_REASON_META, attentionWordsOf } from '../../features/session/session-stage';
 import { attentionMarkOf } from '../../features/session/attentionMarkOf';
 import { needsYouEntries } from '../../features/palette/sources/needsYouEntries';
@@ -46,7 +46,15 @@ afterEach(cleanup);
 
 const REASONS = Object.keys(ATTENTION_REASON_META) as ReadonlyArray<SessionAttentionReason>;
 
-const NEEDS_YOU_REASONS = REASONS.filter((reason) => reason !== 'pr-queued');
+const NO_SEED_REASONS: ReadonlySet<SessionAttentionReason> = new Set([
+  'pr-queued',
+  'plan-approval',
+  'run-stopped',
+  'run-paused-at-limit',
+  'run-waits-for-go',
+]);
+
+const NEEDS_YOU_REASONS = REASONS.filter((reason) => !NO_SEED_REASONS.has(reason));
 
 type Waiting = {
   readonly session: Session;

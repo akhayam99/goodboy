@@ -9,6 +9,7 @@ import type {
   PullRequestState,
   SessionId,
   SessionProjectMount,
+  StepId,
 } from '@goodboy/types';
 import { brandId } from '@goodboy/types';
 import type { MountGithubState, SessionGithubState } from '../../types';
@@ -327,6 +328,29 @@ describe('inactivityInputsOf', () => {
                 id: brandId<AgentId>({ value: 'agent-child' }),
                 parentAgentId: AGENT_ID,
                 lastFinishedAt: brandId<IsoDateTime>({ value: '2026-10-10T09:00:00.000Z' }),
+              },
+            }),
+          ],
+        },
+      },
+    });
+
+    expect(inactivityInputsOf({ state, sessionId: SESSION_ID }).personTurnAt).toBe(
+      Date.parse('2026-10-02T09:00:00.000Z'),
+    );
+  });
+
+  it('never counts a step of an older run whose run was dropped as the person writing', () => {
+    const state = stateOf({
+      patch: {
+        sessionPhaseRuns: {
+          [SESSION_ID]: [
+            agentOf(),
+            agentOf({
+              patch: {
+                id: brandId<AgentId>({ value: 'agent-older-step' }),
+                stepId: brandId<StepId>({ value: 'step-review' }),
+                lastFinishedAt: brandId<IsoDateTime>({ value: '2026-10-11T09:00:00.000Z' }),
               },
             }),
           ],

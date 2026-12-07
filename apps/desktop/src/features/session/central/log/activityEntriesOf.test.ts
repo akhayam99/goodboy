@@ -9,14 +9,12 @@ import {
   type SessionContextItemId,
   type SessionId,
   type SessionProjectMount,
-  type WorkflowId,
   type WorkspaceId,
 } from '@goodboy/types';
-import { anAgent, aWorkflowRun } from '@goodboy/types/testing';
+import { anAgent } from '@goodboy/types/testing';
 import type {
   TimelineAgentEntry,
   TimelineLearningEntry,
-  TimelineRunEntry,
   TimelineTopLevelEntry,
 } from '../../timeline/buildTimelineGroups';
 import { buildTimelineStream } from '../../timeline/buildTimelineStream';
@@ -80,34 +78,13 @@ const agentEntryOf = ({ id, mountId, children = [] }: AgentParams): TimelineAgen
   chain: null,
 });
 
-const workflowId = brandId<WorkflowId>({ value: 'workflow-export' });
-
-const runEntry: TimelineRunEntry = {
-  kind: 'run',
-  id: 'run:export',
-  at: AT,
-  run: aWorkflowRun({ workflowId, createdAt: AT }),
-  workflow: {
-    id: workflowId,
-    workspaceId: WORKSPACE_ID,
-    name: 'Export workflow',
-    description: '',
-    steps: [],
-    createdAt: AT,
-    updatedAt: AT,
-  },
-  identity: IDENTITY,
-  children: [
-    agentEntryOf({ id: 'step-ledger', mountId: LEDGER }),
-    agentEntryOf({ id: 'step-relay', mountId: RELAY }),
-  ],
-  producedPlan: null,
-};
-
 const leadEntry = agentEntryOf({
   id: 'lead',
   mountId: LEDGER,
-  children: [agentEntryOf({ id: 'helper-relay', mountId: RELAY })],
+  children: [
+    agentEntryOf({ id: 'helper-ledger', mountId: LEDGER }),
+    agentEntryOf({ id: 'helper-relay', mountId: RELAY }),
+  ],
 });
 
 type LearningParams = {
@@ -139,17 +116,12 @@ const learningOf = ({ id, ...attachment }: LearningParams): TimelineLearningEntr
 
 const laneLearning = learningOf({
   id: 'lane',
-  lane: { identity: IDENTITY, rootEntryId: runEntry.id },
+  lane: { identity: IDENTITY, rootEntryId: leadEntry.id },
 });
 
 const launchLearning = learningOf({ id: 'launch', launchEntryId: leadEntry.id });
 
-const ENTRIES: ReadonlyArray<TimelineTopLevelEntry> = [
-  runEntry,
-  leadEntry,
-  laneLearning,
-  launchLearning,
-];
+const ENTRIES: ReadonlyArray<TimelineTopLevelEntry> = [leadEntry, laneLearning, launchLearning];
 
 type FilterParams = {
   readonly filter: ActivityFilter;
@@ -166,8 +138,6 @@ const rowIdsOf = ({ entries }: EntriesParams): ReadonlyArray<string> =>
   buildTimelineStream({
     entries,
     unreadAgentIds: new Set(),
-    advanceByRunId: new Map(),
-    decidingRunIds: new Set(),
     dayLabelFor: ({ at }) => at,
     shouldExpandEveryGroup: true,
     foldsFinished: true,
@@ -178,30 +148,28 @@ type ChildIdsParams = {
 };
 
 const childIdsOf = ({ entry }: ChildIdsParams): ReadonlyArray<string> =>
-  entry?.kind === 'run' || entry?.kind === 'agent' ? entry.children.map((child) => child.id) : [];
+  entry?.kind === 'agent' ? entry.children.map((child) => child.id) : [];
 
 describe('activityEntriesOf', () => {
   it('gives every entry back untouched when no filter is set', () => {
     expect(narrowed({ filter: { kind: null, mountIds: new Set() } })).toBe(ENTRIES);
   });
 
-  it('keeps only the rows of the chosen project inside a workflow and under an agent', () => {
+  it('keeps only the rows of the chosen project under an agent', () => {
     const relay = narrowed({ filter: { kind: null, mountIds: new Set([RELAY]) } });
-    const [run, lead] = relay;
+    const [lead] = relay;
 
-    expect(childIdsOf({ entry: run })).toEqual(['agent:step-relay']);
     expect(childIdsOf({ entry: lead })).toEqual(['agent:helper-relay']);
-    expect(rowIdsOf({ entries: relay })).not.toContain('agent:step-ledger');
+    expect(rowIdsOf({ entries: relay })).not.toContain('agent:helper-ledger');
   });
 
-  it('keeps a workflow whose agents all ran in the chosen project as it is', () => {
+  it('keeps an agent whose children all ran in the chosen project as it is', () => {
     const both = narrowed({ filter: { kind: null, mountIds: new Set([LEDGER, RELAY]) } });
 
-    expect(both[0]).toBe(runEntry);
-    expect(both[1]).toBe(leadEntry);
+    expect(both[0]).toBe(leadEntry);
   });
 
-  it('shows context written inside a workflow lane or by an agent under Context', () => {
+  it('shows context written inside a lane or by an agent under Context', () => {
     const context = narrowed({ filter: { kind: 'context', mountIds: new Set() } });
 
     expect(context.map((entry) => entry.id)).toEqual([laneLearning.id, launchLearning.id]);

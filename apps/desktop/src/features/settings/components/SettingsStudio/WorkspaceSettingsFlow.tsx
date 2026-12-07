@@ -173,7 +173,7 @@ export const WorkspaceSettingsFlow = ({ workspaceId, scope, mode, onClose }: Pro
       className="flex flex-col gap-3 rounded-lg border border-border-soft bg-fill p-3"
     >
       <div className="flex min-w-0 items-center gap-2">
-        <h2 className="min-w-0 truncate text-row text-foreground">{title}</h2>
+        <h2 className="min-w-0 truncate text-ui text-foreground">{title}</h2>
         <span className="truncate text-meta text-faint-foreground">
           {step === 'pick' ? `${scopeLabel({ scope })} · values only` : scopeLabel({ scope })}
         </span>

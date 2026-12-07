@@ -17,7 +17,6 @@ import { locationKey } from '../../../store/slices/navigation/locationKey';
 import { captureLocation } from '../../../store/slices/navigation/captureLocation';
 import { BOARD_PLACE, agentPlace, sessionPlace } from '../../../store/slices/navigation/place';
 import type { OpenDrawer } from '../../../store/slices/drawer/state';
-import { isUserStart } from '../../lib/userStarts';
 import { useFollowToast } from '.';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -286,15 +285,5 @@ describe('useFollowToast', () => {
     });
 
     expect(screen.getAllByRole('status')).toHaveLength(2);
-  });
-
-  it('marks the start key as a user start', () => {
-    mountToasts();
-    const startKey = nextStartKey();
-    expect(isUserStart({ key: startKey })).toBe(false);
-
-    showFollow({ title: 'Run started', target: { place: BOARD_PLACE }, startKey });
-
-    expect(isUserStart({ key: startKey })).toBe(true);
   });
 });

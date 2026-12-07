@@ -23,7 +23,6 @@ import {
 import { installFakeResizeObserver } from '../../../test/fakeResizeObserver';
 import { sceneInvoke, clearSceneInvoke } from '../../../test/sceneInvoke';
 import { resetWorktreeStatusCache } from '../../../store/runtime/worktreeStatuses/cache';
-import { AutoReleaseContext } from '../../auto/autoReleaseContext';
 import {
   COLUMN_SESSION_ID,
   seedCentralColumn,
@@ -107,9 +106,7 @@ const setRequestState = ({ state }: MergeParams) => {
 const show = async () => {
   render(
     <ToastProvider>
-      <AutoReleaseContext.Provider value>
-        <OverviewHeaderActions session={mountedSession()} />
-      </AutoReleaseContext.Provider>
+      <OverviewHeaderActions session={mountedSession()} />
     </ToastProvider>,
   );
   await settle();

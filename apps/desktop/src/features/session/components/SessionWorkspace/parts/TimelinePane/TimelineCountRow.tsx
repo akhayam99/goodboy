@@ -7,18 +7,17 @@ import { railColumnX, type RailRow } from '../../../../../workTreeModel/railGeom
 import { TIMELINE_RHYTHM } from '../../../../../workTreeModel/timelineRhythm';
 import { TIMELINE_GUTTER } from './timelineLayout';
 import { TimelineFoldSummary } from './TimelineFoldSummary';
-import { TimelineRail, type TimelineLaneControl } from './TimelineRail';
+import { TimelineRail } from './TimelineRail';
 
 type Props = {
   readonly item: TimelineCountItem;
   readonly rail: RailRow;
   readonly railWidth: number;
-  readonly lanes: TimelineLaneControl | null;
   readonly isExpanded: boolean;
   readonly onSet: (params: { readonly id: string; readonly isExpanded: boolean }) => void;
 };
 
-export const TimelineCountRow = ({ item, rail, railWidth, lanes, isExpanded, onSet }: Props) => {
+export const TimelineCountRow = ({ item, rail, railWidth, isExpanded, onSet }: Props) => {
   const label = groupSummaryText({ summary: item.summary });
   const set = ({ isExpanded: next }: { readonly isExpanded: boolean }) =>
     onSet({ id: item.expandId, isExpanded: next });
@@ -37,7 +36,7 @@ export const TimelineCountRow = ({ item, rail, railWidth, lanes, isExpanded, onS
     <div data-row-id={item.id} className="flex min-w-0" style={{ height: item.height }}>
       <span className={cn('shrink-0', TIMELINE_GUTTER)} />
       <span className="relative shrink-0" style={{ width: railWidth }}>
-        <TimelineRail rail={rail} width={railWidth} lanes={lanes} />
+        <TimelineRail rail={rail} width={railWidth} />
         {rail.markerY == null ? null : (
           <span
             aria-hidden

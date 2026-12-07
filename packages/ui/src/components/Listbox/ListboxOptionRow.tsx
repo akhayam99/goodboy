@@ -108,7 +108,7 @@ export const ListboxOptionRow = ({
         <span
           className={cn(
             'min-w-0 truncate',
-            isCode ? 'text-code' : isEmphasized ? 'text-row' : 'text-body',
+            isCode ? 'text-code' : isEmphasized ? 'text-ui' : 'text-body',
           )}
         >
           <HighlightedLabel label={label} match={match} />

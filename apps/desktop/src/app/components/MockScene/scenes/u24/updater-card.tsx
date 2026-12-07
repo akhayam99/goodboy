@@ -12,10 +12,7 @@ const nextPatchOf = ({ version }: NextPatchParams): string => {
   const [major = '0', minor = '0', patch = '0'] = version.split('-')[0]?.split('.') ?? [];
   return `${major}.${minor}.${Number.parseInt(patch, 10) + 1}`;
 };
-
-const NARROW_WINDOW = { width: 900, height: 600 } as const;
 const VERSION = nextPatchOf({ version: APP_VERSION });
-const LONG_VERSION = `${VERSION}-beta.20261010.preview.build.8f3c2a91e7d54b6fa0c1d2e3f4a5b6c7d8e9f0`;
 
 type FrameProps = {
   readonly version: string;
@@ -47,8 +44,4 @@ const UpdaterCardFrame = ({ version, size }: FrameProps) => {
 
 export const U24_UPDATER_CARD_SCENES: Readonly<Record<string, ComponentType>> = {
   'update-card': () => <UpdaterCardFrame version={VERSION} />,
-  'update-card-narrow': () => <UpdaterCardFrame version={VERSION} size={NARROW_WINDOW} />,
-  'update-card-long-version': () => (
-    <UpdaterCardFrame version={LONG_VERSION} size={NARROW_WINDOW} />
-  ),
 };

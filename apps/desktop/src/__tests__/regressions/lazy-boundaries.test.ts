@@ -33,13 +33,15 @@ const listSources = (dir: string, acc: string[] = []): string[] => {
   return acc;
 };
 
+const targetsOf = ({ source }: { readonly source: string }): ReadonlyArray<string> =>
+  [...source.matchAll(STATIC_IMPORT), ...source.matchAll(SIDE_EFFECT_IMPORT)].map(
+    (match) => match[1] ?? '',
+  );
+
 const staticEdges = (): ReadonlyArray<Edge> =>
   listSources(DESKTOP_SRC).flatMap((file) => {
     const source = readFileSync(file, 'utf8');
-    const targets = [...source.matchAll(STATIC_IMPORT), ...source.matchAll(SIDE_EFFECT_IMPORT)].map(
-      (match) => match[1] ?? '',
-    );
-    return targets.map((target) => ({ file, target }));
+    return targetsOf({ source }).map((target) => ({ file, target }));
   });
 
 const resolved = ({ file, target }: Edge): string =>
@@ -49,6 +51,16 @@ const label = (edge: Edge) => `${relative(DESKTOP_SRC, edge.file)} -> ${edge.tar
 
 describe('lazy boundaries', () => {
   const edges = staticEdges();
+
+  it('reads a static import, a re-export and a side effect import, and skips a type or dynamic one', () => {
+    expect(targetsOf({ source: "import { Terminal } from '@xterm/xterm';" })).toEqual([
+      '@xterm/xterm',
+    ]);
+    expect(targetsOf({ source: "export * from './tokenize';" })).toEqual(['./tokenize']);
+    expect(targetsOf({ source: "import './styles.css';" })).toEqual(['./styles.css']);
+    expect(targetsOf({ source: "import type { Terminal } from '@xterm/xterm';" })).toEqual([]);
+    expect(targetsOf({ source: "const mod = await import('./tokenize');" })).toEqual([]);
+  });
 
   it('keeps xterm inside the terminal panel folder', () => {
     const offenders = edges

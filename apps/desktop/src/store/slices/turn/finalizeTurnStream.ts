@@ -126,7 +126,7 @@ export const finalizeTurnStream = async ({ set, get, ctx }: Params) => {
     });
   }
   if (resolvedAgentId && !wasCancelled) {
-    const shouldAutoAdvance = await completeResolvedAgent({
+    await completeResolvedAgent({
       set,
       get,
       sessionId,
@@ -137,9 +137,6 @@ export const finalizeTurnStream = async ({ set, get, ctx }: Params) => {
       runId,
       now,
     });
-    if (shouldAutoAdvance !== null) {
-      progress.shouldAutoAdvanceWorkflow = shouldAutoAdvance;
-    }
   }
   if (resolvedAgentId && wasCancelled) {
     const refreshedRuns = await invokeAgentList(sessionId);

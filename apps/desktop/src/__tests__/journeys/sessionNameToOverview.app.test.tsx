@@ -291,19 +291,18 @@ describe('journey: the session name inside a run opens the Overview, with the pa
     await backTo({ agentId: LEAD });
   });
 
-  it('from a run page, and Back returns to the run page', async () => {
+  it('from a step of a run whose page is gone, and Back returns to the step', async () => {
     const sessionId = await startOnOverview();
     seedPresetRun({ sessionId });
     act(() => {
       useAppStore.getState().navigate({ to: runPage({ sessionId }) });
     });
     await settle(LONG_SETTLE_ROUNDS);
-    expect(placeNow()).toEqual(runPage({ sessionId }));
+    expect(placeNow()).toEqual(sessionPlace({ sessionId }));
 
+    await openAgent({ sessionId, agentId: RUN_STEP });
     await clickNameAndStay({ sessionId });
-    act(() => useAppStore.getState().back());
-    await settle(LONG_SETTLE_ROUNDS);
-    expect(placeNow()).toEqual(runPage({ sessionId }));
+    await backTo({ agentId: RUN_STEP });
   });
 
   it.each([
@@ -360,7 +359,23 @@ describe('journey: the session name inside a run opens the Overview, with the pa
     expect(placeNow()).toEqual(opened);
   });
 
-  it('from a deep link to the run page with no history', async () => {
+  it('from a deep link into a run with no history', async () => {
+    const { sessionId } = await boot({ seed: 'pr' });
+    seedRun({ sessionId });
+    const location = captureLocation({ state: useAppStore.getState() });
+    await act(async () => {
+      await useAppStore.getState().restoreLocation({
+        location: { ...location, place: sessionPlace({ sessionId, agentId: GRANDCHILD }) },
+      });
+    });
+    await settle(LONG_SETTLE_ROUNDS);
+    expect(placeNow()).toMatchObject({ at: 'session', view: { agentId: GRANDCHILD } });
+
+    await clickNameAndStay({ sessionId });
+    await backTo({ agentId: GRANDCHILD });
+  });
+
+  it('from a deep link to a run page that is gone, with no history', async () => {
     const { sessionId } = await boot({ seed: 'pr' });
     seedRun({ sessionId });
     seedPresetRun({ sessionId });
@@ -371,11 +386,10 @@ describe('journey: the session name inside a run opens the Overview, with the pa
       });
     });
     await settle(LONG_SETTLE_ROUNDS);
-    expect(placeNow()).toEqual(runPage({ sessionId }));
+    expect(placeNow()).toEqual(sessionPlace({ sessionId }));
 
+    await openAgent({ sessionId, agentId: RUN_STEP });
     await clickNameAndStay({ sessionId });
-    act(() => useAppStore.getState().back());
-    await settle(LONG_SETTLE_ROUNDS);
-    expect(placeNow()).toEqual(runPage({ sessionId }));
+    await backTo({ agentId: RUN_STEP });
   });
 });

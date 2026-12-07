@@ -64,8 +64,6 @@ import { reviseArtifactForAgent } from '../../../features/artifacts/reviseArtifa
 import { capturedWireframeFidelity } from '../../../features/wireframes/capturedWireframeFidelity';
 import { requestedWireframeFidelity } from '../../../features/wireframes/wireframeFidelity';
 import type { AgentKind } from '../../../features/session/agent-kind';
-import { hasActiveWorkflowRun } from '../../../features/workflows/activeWorkflowRuns';
-import { isWorkflowStepAgent } from '../../../features/workflows/isWorkflowStepAgent';
 import { kindReadsAttachment } from '../../../features/providers/attachment-routing';
 import { cooldownWindowEnd, routeTaskModel } from '../../../features/providers/taskModelRouting';
 import {
@@ -233,7 +231,6 @@ const runQueuedSummarizer = ({ set, get, sessionId, entry }: Params): void => {
     if (pending.length === 0) {
       summarizerQueues.delete(sessionId);
       syncSummarizerPending({ set, sessionId });
-      void get().maybeAutoAdvanceWorkflow(sessionId);
       return;
     }
     const turns = pending.filter((entry) => entry.mode !== 'consolidate');
@@ -1050,14 +1047,11 @@ export const emitTurnNudges = async (
   if (!session) {
     return;
   }
-  const agents = get().sessionPhaseRuns[sessionId] ?? [];
-  const inWorkflow = hasActiveWorkflowRun({ workflowRuns: session.workflowRuns, agents });
-  const isStepAgent = isWorkflowStepAgent({ agents, agentId });
 
   let nextNudge: SessionNudge | null = null;
 
   const handoff: ExtractedHandoff | null = extractHandoff(assistantText);
-  if (handoff && handoff.kind !== 'auto' && !inWorkflow && !isStepAgent) {
+  if (handoff && handoff.kind !== 'auto') {
     const id = await recordNudgeShown({
       kind: 'handoff-suggested',
       sessionId,
@@ -1077,7 +1071,7 @@ export const emitTurnNudges = async (
       reason: handoff.reason,
       planId: (handoff.planId as PlanId | null) ?? null,
     };
-  } else if (capturedPlan && !inWorkflow) {
+  } else if (capturedPlan) {
     const readiness = assessPlanReadiness({
       planBody: capturedPlan.bodyMd,
       assistantText,

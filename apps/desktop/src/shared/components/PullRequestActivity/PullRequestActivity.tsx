@@ -49,7 +49,7 @@ export const PullRequestActivity = ({
       className="flex min-w-0 flex-col gap-2"
     >
       <div className="flex min-h-5 min-w-0 items-center justify-between gap-2">
-        {isHeadingShown ? <h2 className="text-row text-muted-foreground">Activity</h2> : <span />}
+        {isHeadingShown ? <h2 className="text-ui text-muted-foreground">Activity</h2> : <span />}
         {options.length > 2 ? (
           <SegmentedTabs
             size="xs"

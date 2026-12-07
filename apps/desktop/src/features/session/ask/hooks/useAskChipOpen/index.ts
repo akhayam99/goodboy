@@ -3,7 +3,7 @@ import type { AgentId, SessionId } from '@goodboy/types';
 import { openPlanDrawer } from '../../../../plans/openPlanDrawer';
 import { useAppStore } from '../../../../../store';
 import { agentHomeFor } from '../../../../../store/slices/navigation/agentHomeFor';
-import { agentPlace, sessionPlace } from '../../../../../store/slices/navigation/place';
+import { agentPlace } from '../../../../../store/slices/navigation/place';
 import { resolverThread } from '../../../../../store/slices/navigation/resolverThread';
 import type { PlaceRequest } from '../../../../../store/slices/navigation/types';
 import { focusQuestionAnswer } from '../../../../context/focusQuestionAnswer';
@@ -40,15 +40,6 @@ export const useAskChipOpen = ({ sessionId }: Params) =>
       switch (target.kind) {
         case 'agent':
           navigate({ to: agentChipPlace({ sessionId, agentId: target.agentId }) });
-          return;
-        case 'run':
-          navigate({
-            to: sessionPlace({
-              sessionId,
-              lens: 'workflows',
-              target: { kind: 'run', runId: target.runId },
-            }),
-          });
           return;
         case 'question':
           focusQuestionAnswer({ sessionId, questionId: target.questionId });

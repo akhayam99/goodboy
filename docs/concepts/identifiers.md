@@ -39,7 +39,7 @@ hold: `needs-approval`, `agent-error`, `run-stopped`, `push-failed`,
 that an agent still works.
 
 - `plan-approval` comes from a workflow run whose `orchestrationStop` is
-  `plan-approval` (`isRunHeldForPlan`) and opens that run's page.
+  `plan-approval` and opens that run's page.
 - `ATTENTION_REASON_META` gives each reason its mark, tone and words for the
   sidebar, the switcher, the hover card, the Board card, the Now chip and Search
   or run. Red is only an agent error, a run that stopped, a push that failed and

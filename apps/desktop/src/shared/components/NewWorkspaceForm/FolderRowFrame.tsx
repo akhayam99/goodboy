@@ -34,7 +34,7 @@ export const FolderRowFrame = ({
         {icon}
       </span>
       <span className={cn('flex min-w-0 flex-1 flex-col', isDimmed && 'opacity-55')}>
-        <span className="truncate text-row text-foreground">{name}</span>
+        <span className="truncate text-ui text-foreground">{name}</span>
         <span className="truncate text-code text-faint-foreground">{path}</span>
       </span>
       <span className={cn('flex shrink-0 items-center gap-1', isDimmed && 'opacity-55')}>

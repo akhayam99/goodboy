@@ -12,7 +12,6 @@ vi.mock('../../../shared/lib/db', async () =>
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getCapabilities } from '@goodboy/core/providers';
-import { SELECTABLE_AGENT_ROLES, ROLE_REGISTRY } from '@goodboy/core/roles';
 import type {
   AgentRole,
   AuxTaskId,
@@ -40,7 +39,6 @@ import { resolveWireframeRouting } from '../../slices/artifacts/spawnWireframeAg
 import { historyRewriterConfig } from '../../slices/history/historyRewriterConfig';
 import { scribeModelConfig } from '../../slices/scribe/scribeModelConfig';
 import { routeTurn } from '../../slices/turn/routeTurn';
-import { roleDefaultsFor } from '../../slices/workflows/roleDefaultsFor';
 import { resolveWorkflowChildRouting } from '../../slices/workflowRouting/resolveWorkflowChildRouting';
 import { liveEnabledProviders } from './liveEnabledProviders';
 import { selectResolution } from './selectResolution';
@@ -187,28 +185,6 @@ describe('Codex only, every pin on Anthropic or Cursor, a session made before th
       'codex',
     ]);
     expect(BEFORE_THE_CHANGE.providerPreference.enabledProviders).toEqual(['anthropic', 'cursor']);
-  });
-
-  it('gives the orchestrator the resolved model per role and says which pin it passed over', () => {
-    const defaults = roleDefaultsFor({
-      state: state(),
-      sessionId: BEFORE_THE_CHANGE.id,
-      roleModels: ROLE_PINS,
-      menu: [],
-    });
-
-    const eligible = SELECTABLE_AGENT_ROLES.filter((role) => ROLE_REGISTRY[role].workflowEligible);
-    expect(defaults.map((entry) => entry.role)).toEqual(eligible);
-    for (const entry of defaults) {
-      const expected = expectedRole({ role: entry.role });
-      expect([entry.provider, entry.model]).toEqual([expected.provider, expected.model]);
-      expect(entry.provider).toBe('codex');
-    }
-    const implementer = defaults.find((entry) => entry.role === 'implementer');
-    expect(implementer?.skippedPin).toMatch(/\(pinned .+ skipped: Claude is Off\)$/);
-    expect(implementer?.models).toBeUndefined();
-    const scout = defaults.find((entry) => entry.role === 'scout');
-    expect(scout?.skippedPin).toBeUndefined();
   });
 
   it('plans the orchestrator itself on the task the Models page prints', () => {

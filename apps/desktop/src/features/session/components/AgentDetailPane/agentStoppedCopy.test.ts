@@ -13,7 +13,6 @@ describe('agentStoppedCopy', () => {
       provider: 'anthropic',
       isProviderConnected: true,
       isAutoChild: false,
-      isRunStep: false,
     });
 
     expect(copy.title).toBe('Stopped by you. What it wrote is kept.');
@@ -27,7 +26,6 @@ describe('agentStoppedCopy', () => {
       provider: 'codex',
       isProviderConnected: true,
       isAutoChild: false,
-      isRunStep: false,
     });
 
     expect(copy.body).toBe(
@@ -42,7 +40,6 @@ describe('agentStoppedCopy', () => {
       provider: 'codex',
       isProviderConnected: false,
       isAutoChild: false,
-      isRunStep: false,
     });
 
     expect(copy.body).toBe('Connect Codex to continue.');
@@ -55,7 +52,6 @@ describe('agentStoppedCopy', () => {
       provider: 'anthropic',
       isProviderConnected: true,
       isAutoChild: false,
-      isRunStep: false,
     });
 
     expect(copy.canContinue).toBe(false);
@@ -67,7 +63,6 @@ describe('agentStoppedCopy', () => {
       provider: 'anthropic',
       isProviderConnected: true,
       isAutoChild: false,
-      isRunStep: false,
     });
 
     expect(copy.title).toBe('Stopped by a restart of the app. What it wrote is kept.');
@@ -80,24 +75,10 @@ describe('agentStoppedCopy', () => {
       provider: 'anthropic',
       isProviderConnected: true,
       isAutoChild: true,
-      isRunStep: false,
     });
 
     expect(copy.title).toBe('Stopped by you. The Lead reads the result.');
     expect(copy.body).toBeNull();
     expect(copy.canContinue).toBe(true);
-  });
-
-  it('says the run is paused on a step, and leaves Continue to the run head', () => {
-    const copy = agentStoppedCopy({
-      agent: agentOf(),
-      provider: 'anthropic',
-      isProviderConnected: true,
-      isAutoChild: false,
-      isRunStep: true,
-    });
-
-    expect(copy.title).toBe('Stopped by you. The run is paused.');
-    expect(copy.canContinue).toBe(false);
   });
 });

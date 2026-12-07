@@ -1,82 +1,85 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+// @vitest-environment happy-dom
+
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('@goodboy/db', async () => (await import('../../../../store/storyHarness')).dbModuleMock());
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).dbLibModuleMock(),
+);
+vi.mock('../../budget', async () =>
+  (await import('../../../../store/storyHarness')).budgetModuleMock(),
+);
+
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
 import type { BudgetRule, IsoDateTime } from '@goodboy/types';
+import { aWorkspace } from '@goodboy/types/testing';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  storySpies,
+  type StoryStore,
+} from '../../../../store/storyHarness';
+import { useWorkspaceSpend } from './index';
+
+const workspace = aWorkspace({ name: 'Harborline', slug: 'harborline' });
 
 const typedString = <Value extends string>({ value }: { readonly value: string }): Value =>
   JSON.parse(JSON.stringify(value));
 
-const CREATED_AT = typedString<IsoDateTime>({ value: '2026-09-11T10:00:00.000Z' });
+const anthropicRule: BudgetRule = {
+  id: 'rule-1',
+  provider: 'anthropic',
+  period: 'monthly',
+  capUsd: 50,
+  alertThresholdPct: 80,
+  extraTokensBudget: null,
+  createdAt: typedString<IsoDateTime>({ value: '2026-09-11T10:00:00.000Z' }),
+};
 
-const h = vi.hoisted(() => ({
-  store: {
-    currentSessionId: null,
-    currentWorkspaceId: null,
-    sessionTelemetry: {},
-    providerSpendBreakdown: [],
-    budgetAlerts: [],
-    budgetRules: [] as ReadonlyArray<BudgetRule>,
-    sessionBudgets: {},
-    dismissBudgetAlert: vi.fn(async () => undefined),
-    saveBudgetRule: vi.fn(async () => undefined),
-    deleteBudgetRule: vi.fn(async () => undefined),
-    setSessionBudget: vi.fn(async () => undefined),
-    refreshProviderSpendBreakdown: vi.fn(async () => undefined),
-  },
-}));
+let useAppStore: StoryStore;
+let persisted: ReadonlyArray<BudgetRule> = [];
 
-vi.mock('../../../../store', () => ({
-  EMPTY_ARRAY: [],
-  useSessions: () => [],
-  useTelemetryForSessions: () => h.store.sessionTelemetry,
-  useDormantSpend: () => [],
-  useAppStore: <T>(selector: (state: typeof h.store) => T) => selector(h.store),
-}));
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
 
-vi.mock('../useBudgetData', () => ({
-  useBudgetData: () => ({}),
-}));
-
-import { useWorkspaceSpend } from './index';
-
-afterEach(() => {
-  cleanup();
-  vi.clearAllMocks();
-  h.store.budgetRules = [];
+beforeEach(async () => {
+  await resetStoryStore();
+  persisted = [anthropicRule];
+  storySpies.invokeBudgetRuleList.mockImplementation(async () => persisted);
+  storySpies.invokeBudgetRuleUpsert.mockImplementation(async (rule: BudgetRule) => {
+    persisted = [...persisted.filter((entry) => entry.id !== rule.id), rule];
+  });
+  storySpies.invokeBudgetRuleDelete.mockImplementation(async (...args: ReadonlyArray<unknown>) => {
+    persisted = persisted.filter((entry) => entry.id !== args[0]);
+  });
+  useAppStore.setState({
+    workspaces: [workspace],
+    currentWorkspaceId: workspace.id,
+    budgetRules: persisted,
+  });
 });
 
-describe('useWorkspaceSpend', () => {
-  it('updates a provider limit without deleting or replacing its rule', async () => {
-    const existing: BudgetRule = {
-      id: 'rule-1',
-      provider: 'anthropic',
-      period: 'monthly',
-      capUsd: 50,
-      alertThresholdPct: 0.8,
-      extraTokensBudget: null,
-      createdAt: CREATED_AT,
-    };
-    h.store.budgetRules = [existing];
+afterEach(cleanup);
+
+describe('useWorkspaceSpend provider limits', () => {
+  it('updates a provider limit in place and keeps the warn share', async () => {
     const { result } = renderHook(() => useWorkspaceSpend({ sinceMs: null }));
 
     await act(async () => {
       await result.current.saveProviderCap({ provider: 'anthropic', capUsd: 75 });
     });
 
-    expect(h.store.saveBudgetRule).toHaveBeenCalledWith({ ...existing, capUsd: 75 });
-    expect(h.store.deleteBudgetRule).not.toHaveBeenCalled();
+    expect(useAppStore.getState().budgetRules).toEqual([{ ...anthropicRule, capUsd: 75 }]);
   });
 
   it('writes the limit and the warn share in one rule update', async () => {
-    const existing: BudgetRule = {
-      id: 'rule-1',
-      provider: 'anthropic',
-      period: 'monthly',
-      capUsd: 50,
-      alertThresholdPct: 80,
-      extraTokensBudget: null,
-      createdAt: CREATED_AT,
-    };
-    h.store.budgetRules = [existing];
     const { result } = renderHook(() => useWorkspaceSpend({ sinceMs: null }));
 
     await act(async () => {
@@ -87,28 +90,37 @@ describe('useWorkspaceSpend', () => {
       });
     });
 
-    expect(h.store.saveBudgetRule).toHaveBeenCalledTimes(1);
-    expect(h.store.saveBudgetRule).toHaveBeenCalledWith({
-      ...existing,
-      capUsd: 60,
-      alertThresholdPct: 90,
-    });
-    expect(h.store.deleteBudgetRule).not.toHaveBeenCalled();
+    expect(useAppStore.getState().budgetRules).toEqual([
+      { ...anthropicRule, capUsd: 60, alertThresholdPct: 90 },
+    ]);
   });
 
   it('starts a new limit at 80 percent when no share is given', async () => {
+    persisted = [];
+    useAppStore.setState({ budgetRules: [] });
     const { result } = renderHook(() => useWorkspaceSpend({ sinceMs: null }));
 
     await act(async () => {
-      await result.current.saveProviderCap({ provider: 'anthropic', capUsd: 40 });
+      await result.current.saveProviderCap({ provider: 'codex', capUsd: 40 });
     });
 
-    expect(h.store.saveBudgetRule).toHaveBeenCalledWith({
-      provider: 'anthropic',
+    const [rule] = useAppStore.getState().budgetRules;
+    expect(useAppStore.getState().budgetRules).toHaveLength(1);
+    expect(rule).toMatchObject({
+      provider: 'codex',
       period: 'monthly',
       capUsd: 40,
       alertThresholdPct: 80,
-      extraTokensBudget: null,
     });
+  });
+
+  it('removes the limit of a provider', async () => {
+    const { result } = renderHook(() => useWorkspaceSpend({ sinceMs: null }));
+
+    await act(async () => {
+      await result.current.removeProviderCap({ provider: 'anthropic' });
+    });
+
+    expect(persisted).toEqual([]);
   });
 });

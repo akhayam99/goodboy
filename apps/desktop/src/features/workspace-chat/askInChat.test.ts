@@ -1,92 +1,118 @@
 // @vitest-environment node
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ChatId, WorkspaceId } from '@goodboy/types';
 
-const WORKSPACE = 'ws-1' as WorkspaceId;
-const KEY = 'chat.default_model.ws-1';
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('@goodboy/db', async () =>
+  (await import('../../store/storyHarness')).dbModuleMock({
+    insertChat: async () => undefined,
+    setChatModel: async () => undefined,
+  }),
+);
+vi.mock('../../shared/lib/db', async () =>
+  (await import('../../store/storyHarness')).dbLibModuleMock(),
+);
 
-const { store } = vi.hoisted(() => ({
-  store: {
-    currentWorkspaceId: 'ws-1' as string | null,
-    providers: [
-      { id: 'anthropic', connection: 'connected' },
-      { id: 'codex', connection: 'connected' },
-    ],
-    settings: {} as Record<string, string>,
-    loadSetting: vi.fn(async (_key: string) => null as string | null),
-    createChat: vi.fn(async (_params: Record<string, unknown>) => 'chat-1' as ChatId),
-    setChatModel: vi.fn(async (_params: Record<string, unknown>) => undefined),
-    sendChatMessage: vi.fn(async (_params: Record<string, unknown>) => undefined),
-    navigate: vi.fn(),
-    reportError: vi.fn(),
-  },
-}));
-
-vi.mock('../../store', () => ({ useAppStore: { getState: () => store } }));
-
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ProviderId } from '@goodboy/types';
+import { aWorkspace } from '@goodboy/types/testing';
+import type { ProviderDisplayInfo } from '../providers/providers';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  stubStoryInvoke,
+  type StoryStore,
+} from '../../store/storyHarness';
+import { chatDefaultModelKey } from './chatDefaultModelSetting';
 import { askInChat } from './askInChat';
 
-beforeEach(() => {
-  store.settings = {};
-  store.loadSetting.mockReset();
-  store.loadSetting.mockResolvedValue(null);
-  store.createChat.mockClear();
-  store.setChatModel.mockClear();
-  store.sendChatMessage.mockClear();
-  store.reportError.mockClear();
+const workspace = aWorkspace({ name: 'Harborline', slug: 'harborline' });
+const KEY = chatDefaultModelKey({ workspaceId: workspace.id });
+
+type ProviderParams = {
+  readonly id: ProviderId;
+};
+
+const providerInfo = ({ id }: ProviderParams): ProviderDisplayInfo => ({
+  id,
+  binary: id,
+  capabilities: { models: [] },
+  connection: 'connected',
+  version: '2.1.321',
+  identity: 'mara.quint@harborline.dev',
+  label: id,
+  error: null,
+  docsUrl: '',
+});
+
+let useAppStore: StoryStore;
+
+const chatsOfWorkspace = () => useAppStore.getState().chatsByWorkspace[workspace.id] ?? [];
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  stubStoryInvoke({ db_select: [] });
+  useAppStore.setState({
+    workspaces: [workspace],
+    currentWorkspaceId: workspace.id,
+    providers: [providerInfo({ id: 'anthropic' }), providerInfo({ id: 'codex' })],
+    sendChatMessage: vi.fn(async () => true),
+  });
 });
 
 describe('askInChat', () => {
-  it('starts on the automatic model when no default is saved', async () => {
+  it('opens a chat on the automatic model when no default is saved, and sends the question', async () => {
     await askInChat({ question: 'where is auth?' });
 
-    expect(store.createChat).toHaveBeenCalledWith({
-      workspaceId: WORKSPACE,
-      provider: 'anthropic',
-      model: 'sonnet-5.5',
-    });
-    expect(store.setChatModel).not.toHaveBeenCalled();
-  });
-
-  it('starts on the saved default model and effort', async () => {
-    store.loadSetting.mockResolvedValue(
-      JSON.stringify({ provider: 'codex', model: 'gpt-5.6-sol', effort: 'high' }),
-    );
-
-    await askInChat({ question: 'where is auth?' });
-
-    expect(store.createChat).toHaveBeenCalledWith({
-      workspaceId: WORKSPACE,
-      provider: 'codex',
-      model: 'gpt-5.6-sol',
-    });
-    expect(store.setChatModel).toHaveBeenCalledWith({
-      chatId: 'chat-1',
-      provider: 'codex',
-      model: 'gpt-5.6-sol',
-      effort: 'high',
+    const [chat] = chatsOfWorkspace();
+    expect(chatsOfWorkspace()).toHaveLength(1);
+    expect(chat?.provider).toBe('anthropic');
+    expect(useAppStore.getState().sendChatMessage).toHaveBeenCalledWith({
+      chatId: chat?.id,
+      content: 'where is auth?',
     });
   });
 
-  it('prefers the value already in the store over a database read', async () => {
-    store.settings = {
-      [KEY]: JSON.stringify({ provider: 'codex', model: 'gpt-5.6-sol', effort: null }),
-    };
+  it('opens the chat on the saved default model', async () => {
+    useAppStore.setState({
+      settings: {
+        [KEY]: JSON.stringify({ provider: 'codex', model: 'gpt-5.6-sol', effort: 'high' }),
+      },
+    });
 
     await askInChat({ question: 'where is auth?' });
 
-    expect(store.loadSetting).not.toHaveBeenCalled();
-    expect(store.createChat).toHaveBeenCalledWith(expect.objectContaining({ provider: 'codex' }));
+    const [chat] = chatsOfWorkspace();
+    expect(chat?.provider).toBe('codex');
+    expect(chat?.model).toBe('gpt-5.6-sol');
+    expect(chat?.effort).toBe('high');
   });
 
-  it('still starts the chat when the default cannot be read', async () => {
-    store.loadSetting.mockRejectedValue(new Error('db locked'));
+  it('still opens the chat when the saved default cannot be read', async () => {
+    useAppStore.setState({
+      loadSetting: vi.fn(async () => {
+        throw new Error('db locked');
+      }),
+    });
 
     await askInChat({ question: 'where is auth?' });
 
-    expect(store.createChat).toHaveBeenCalledWith(
-      expect.objectContaining({ provider: 'anthropic', model: 'sonnet-5.5' }),
-    );
-    expect(store.reportError).not.toHaveBeenCalled();
+    expect(chatsOfWorkspace()).toHaveLength(1);
+    expect(chatsOfWorkspace()[0]?.provider).toBe('anthropic');
+  });
+
+  it('opens nothing for a blank question', async () => {
+    await askInChat({ question: '   ' });
+
+    expect(chatsOfWorkspace()).toHaveLength(0);
+    expect(useAppStore.getState().sendChatMessage).not.toHaveBeenCalled();
   });
 });

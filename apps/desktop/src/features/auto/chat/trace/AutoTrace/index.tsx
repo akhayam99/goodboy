@@ -79,7 +79,7 @@ export const AutoTrace = ({
       className="flex min-w-0 flex-col gap-2"
     >
       <div className="flex min-h-6 min-w-0 items-center gap-2 px-3">
-        <span className="text-row text-foreground">{trace.name}</span>
+        <span className="text-ui text-foreground">{trace.name}</span>
         <span className="min-w-0 truncate text-meta text-faint-foreground">
           {traceFactsOf({ trace, isPlanStarted })}
         </span>

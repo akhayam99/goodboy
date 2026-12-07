@@ -34,15 +34,6 @@ afterEach(() => {
 });
 
 describe('ArtifactDocumentShell plan page', () => {
-  it('draws Approve once for a held plan, in the header, filled', async () => {
-    renderPage({ run: 'held' });
-
-    const approve = await screen.findAllByRole('button', { name: /^Approve/ });
-    expect(approve).toHaveLength(1);
-    expect(approve[0]?.getAttribute('data-variant')).toBe('primary');
-    expect(screen.queryByTestId('plan-bar-approve')).toBeNull();
-  });
-
   it('leaves Send to planner as the only filled button while comments wait', async () => {
     renderPage({ run: 'held', drafts: [aPlanDraft()] });
 

@@ -170,7 +170,7 @@ export const CrumbMenu = ({ model, confirmingId, onConfirmingChange, onClose }: 
               className="flex flex-col"
             >
               {group.label != null ? (
-                <div className="flex h-6 items-center justify-between px-2 text-eyebrow text-faint-foreground">
+                <div className="flex h-6 items-center justify-between px-2 text-meta text-faint-foreground">
                   <span className="truncate">{group.label}</span>
                   <span className="tabular-nums">{group.rows.length}</span>
                 </div>

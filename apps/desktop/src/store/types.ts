@@ -45,7 +45,6 @@ import type { MeetingsState } from './slices/meetings/state';
 import type { CaptureState } from './slices/capture/state';
 import type { MonitoringSliceState } from './slices/monitoring/state';
 import type { BugReportDraftState } from './slices/bugReportDraft/state';
-import type { OrchestratorHintDraftsState } from './slices/orchestratorHintDrafts/state';
 import type { SessionDraftState } from './slices/sessionDraft/state';
 import type { HomeState } from './slices/home/state';
 import type { ContextDrawerSliceState } from './slices/contextDrawer/state';
@@ -103,7 +102,6 @@ import type { StartHintsState } from './slices/startHints/state';
 import type { RebaseAllState } from './slices/rebaseAll/state';
 import type { ArtifactDraftsState } from './slices/artifactDrafts/state';
 import type { WorkflowStudioState } from './slices/workflowStudio/types';
-import type { WorkflowRoutingState } from './slices/workflowRouting/types';
 import type { AttachmentsState } from './slices/attachments/state';
 import type { CleanupState } from './slices/cleanup/state';
 import type { StorageState } from './slices/storage/state';
@@ -183,7 +181,6 @@ type AppSliceState = ArtifactsState &
   ChangelogState &
   SlackThreadsSliceState &
   BugReportDraftState &
-  OrchestratorHintDraftsState &
   SessionDraftState &
   HomeState &
   ContextDrawerSliceState &
@@ -243,7 +240,6 @@ type AppSliceState = ArtifactsState &
   RebaseAllState &
   ArtifactDraftsState &
   WorkflowStudioState &
-  WorkflowRoutingState &
   AttachmentsState &
   StorageState &
   CleanupState &

@@ -18,15 +18,21 @@ import {
   type WorkspaceId,
 } from '@goodboy/types';
 import type { ReportErrorParams } from './slices/notifications/reportError';
-import { drainUnexpectedCalls } from '../test/unexpectedCalls';
-import type { BudgetRule, ProviderName, SessionBudget, WorkflowRun } from '@goodboy/types';
+import type { BudgetRule, ProviderName, SessionBudget } from '@goodboy/types';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  type StoryStore,
+  buildStoryAgent,
+  buildStorySession,
+  buildStoryWorkspace,
+  connectedAnthropicState,
+  emptyTurnStream,
+  resetStorySpies,
+  storySpies,
+} from './storyHarness';
 
 const RUNAWAY_SENTENCE = 'Ran 4 times in an hour with no limit set.';
-
-const RUN_LIMIT: Pick<WorkflowRun, 'spendLimitUsd' | 'spendLimitMode'> = {
-  spendLimitUsd: 10,
-  spendLimitMode: 'pause',
-};
 
 const SESSION_LIMIT: SessionBudget = {
   sessionId: brandId<SessionId>({ value: 'session-1' }),
@@ -48,18 +54,6 @@ const monthlyRule = ({ provider }: RuleParams): BudgetRule => ({
   extraTokensBudget: null,
   createdAt: brandId<IsoDateTime>({ value: '2026-05-01T00:00:00.000Z' }),
 });
-import {
-  STORE_IMPORT_TIMEOUT_MS,
-  importStore,
-  type StoryStore,
-  buildStoryAgent,
-  buildStorySession,
-  buildStoryWorkspace,
-  connectedAnthropicState,
-  emptyTurnStream,
-  resetStorySpies,
-  storySpies,
-} from './storyHarness';
 
 vi.mock('@tauri-apps/api/core', async () => (await import('./storyHarness')).tauriCoreModuleMock());
 vi.mock('@tauri-apps/api/event', async () =>
@@ -240,29 +234,6 @@ describe('sendTurn workflow turn breaker', () => {
     );
   });
 
-  it('lets the fifth workflow turn run when the run has a limit', async () => {
-    const [session] = useAppStore.getState().sessions;
-    if (session === undefined) {
-      throw new Error('no session');
-    }
-    useAppStore.setState({
-      sessions: [
-        {
-          ...session,
-          workflowRuns: session.workflowRuns.map((run) => ({ ...run, ...RUN_LIMIT })),
-        },
-      ],
-    });
-
-    await sendWorkflowTurns(MAX_UNATTENDED_TURNS_PER_AGENT + 1);
-
-    expect(storySpies.runTurn).toHaveBeenCalledTimes(MAX_UNATTENDED_TURNS_PER_AGENT + 1);
-    expect(storySpies.invokeAgentUpdateStatus).not.toHaveBeenCalledWith(
-      CLUSTER_AGENT_ID,
-      expect.objectContaining({ status: 'blocked' }),
-    );
-  });
-
   it('lets the fifth workflow turn run when the session has a limit that pauses, read fresh after a restart', async () => {
     storySpies.invokeSessionBudgetGet.mockResolvedValue(SESSION_LIMIT);
     useAppStore.setState({ sessionBudgets: {}, budgetRules: [] });
@@ -302,37 +273,6 @@ describe('sendTurn workflow turn breaker', () => {
     expect(reportError).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Couldn't read the spend limits" }),
     );
-  });
-
-  it('refuses a workflow turn past a session limit that pauses, with no breaker to catch it', async () => {
-    storySpies.invokeSessionBudgetGet.mockResolvedValue(SESSION_LIMIT);
-    useAppStore.setState({
-      sessionBudgets: { [SESSION_ID]: SESSION_LIMIT },
-      budgetAlerts: [
-        {
-          id: 'alert-1',
-          kind: 'session-exceeded',
-          sessionId: SESSION_ID,
-          currentUsd: 21,
-          capUsd: 20,
-          createdAt: NOW,
-        },
-      ],
-    });
-
-    const result = await useAppStore.getState().sendTurn({
-      sessionId: SESSION_ID,
-      agentId: CLUSTER_AGENT_ID,
-      content: 'continue the cluster',
-      origin: 'workflow',
-    });
-
-    expect(result).toEqual({ blockedOverBudget: true });
-    expect(storySpies.runTurn).not.toHaveBeenCalled();
-    expect(drainUnexpectedCalls()).toEqual([
-      'db: updateWorkflowRunOrchestrationStop({}, "run-1", {"kind":"budget","message":"Paused at the $20.00 limit for this session."})',
-    ]);
-    useAppStore.setState({ budgetAlerts: [] });
   });
 
   it('says so when the agent cannot be held, and still sends nothing', async () => {

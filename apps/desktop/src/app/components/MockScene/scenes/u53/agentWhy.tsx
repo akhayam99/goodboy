@@ -110,15 +110,6 @@ export const U53_AGENT_WHY_SCENES = {
       shownAgentId={IMPLEMENTER_ID}
     />
   ),
-  'u53-agent-lead-pick-light': () => (
-    <RunPageScene
-      state="working"
-      theme="light"
-      isLead
-      extend={leadPickOf}
-      shownAgentId={IMPLEMENTER_ID}
-    />
-  ),
   'u53-agent-moved-pick': () => (
     <RunPageScene
       state="working"

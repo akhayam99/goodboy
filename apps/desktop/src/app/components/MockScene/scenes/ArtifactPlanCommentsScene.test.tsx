@@ -28,7 +28,6 @@ const stubRunPlan = () => {
   const runPlan = vi.fn(async (): Promise<RunPlanResult> => ({
     kind: 'refused',
     reason: null,
-    workflowRunId: null,
   }));
   useAppStore.setState({ runPlan });
   return runPlan;

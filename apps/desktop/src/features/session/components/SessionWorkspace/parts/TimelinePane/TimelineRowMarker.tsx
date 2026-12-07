@@ -67,7 +67,7 @@ const questionResolvedLabel = ({
 export const TimelineRowMarker = ({ item, progress = null }: Props) => {
   const { entry } = item;
 
-  if (entry.kind === 'run' || entry.kind === 'agent') {
+  if (entry.kind === 'agent') {
     const node = rowStateNode({ state: item.rowState });
     return (
       <WorkNode
@@ -76,9 +76,6 @@ export const TimelineRowMarker = ({ item, progress = null }: Props) => {
         label={node.label}
         mark={{ kind: 'dot' }}
         size={item.grade === 'entry' ? 'md' : 'sm'}
-        spinClassName={
-          item.rowState.reason?.kind === 'deciding' ? (item.identity?.spin ?? undefined) : undefined
-        }
         hasUnread={item.hasUnread}
         progress={progress}
       />

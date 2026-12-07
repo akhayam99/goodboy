@@ -102,9 +102,7 @@ describe('conversationStopOf', () => {
         ...nothingOpen,
         agentStop,
         scoped,
-        stopLabel: null,
         isRunning: true,
-        sentence: null,
       }),
     ).toBe(scoped);
   });
@@ -115,26 +113,9 @@ describe('conversationStopOf', () => {
         ...nothingOpen,
         agentStop: { ...agentStop, isLive: false },
         scoped: null,
-        stopLabel: null,
         isRunning: false,
-        sentence: null,
       }),
     ).toBeNull();
-  });
-
-  it('stops the reply on a step page with the label the page gives', () => {
-    const stop = conversationStopOf({
-      ...nothingOpen,
-      agentStop,
-      scoped: null,
-      stopLabel: 'Stop this reply',
-      isRunning: true,
-      sentence: 'Implementer running step 2',
-    });
-
-    expect(stop?.label).toBe('Stop this reply');
-    expect(stop?.sentence).toBe('Implementer running step 2');
-    expect(stop?.stop).toBe(agentStop.stop);
   });
 
   it('keeps Stop beside a permission ask, saying what the agent waits for', () => {
@@ -142,9 +123,7 @@ describe('conversationStopOf', () => {
       ...nothingOpen,
       agentStop: { ...agentStop, isBlocked: true },
       scoped: null,
-      stopLabel: null,
       isRunning: false,
-      sentence: null,
       hasOpenAsk: true,
     });
 
@@ -158,9 +137,7 @@ describe('conversationStopOf', () => {
       ...nothingOpen,
       agentStop: { ...agentStop, isBlocked: true },
       scoped: null,
-      stopLabel: null,
       isRunning: false,
-      sentence: null,
     });
 
     expect(stop?.sentence).toBeNull();
@@ -172,9 +149,7 @@ describe('conversationStopOf', () => {
         ...nothingOpen,
         agentStop: { ...agentStop, isBlocked: true },
         scoped: null,
-        stopLabel: null,
         isRunning: false,
-        sentence: null,
         isStoppedAnswer: true,
       }),
     ).toBeNull();
@@ -185,9 +160,7 @@ describe('conversationStopOf', () => {
       ...nothingOpen,
       agentStop: { ...agentStop, isLive: false },
       scoped: null,
-      stopLabel: null,
       isRunning: true,
-      sentence: null,
     });
 
     expect(stop?.label).toBe('Stop');

@@ -28,11 +28,6 @@ export const buildPlanKickoffSection = async (
 export const composeKickoff = (...sections: ReadonlyArray<string>): string =>
   sections.filter((s) => s.length > 0).join('\n\n');
 
-export const buildGoalKickoffSection = (goal?: string): string => {
-  const trimmed = (goal ?? '').trim();
-  return trimmed.length > 0 ? `**Goal** ${trimmed}` : '';
-};
-
 type BoundaryParams = {
   readonly unit: string;
   readonly marker: string;

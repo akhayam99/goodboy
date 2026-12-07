@@ -39,7 +39,7 @@ export const AgentPageScene = () => (
       />
       <div className="flex items-center gap-2 text-ui">
         <Check size={ICON_SIZE.control} className="text-success" aria-hidden />
-        <span className="text-row text-foreground">Done</span>
+        <span className="text-ui text-foreground">Done</span>
         <span className="text-meta tabular-nums text-muted-foreground">1 file +1 -1</span>
         <GitCommitHorizontal size={ICON_SIZE.row} className="text-muted-foreground" aria-hidden />
         <span className="text-meta tabular-nums text-muted-foreground">15d895c</span>

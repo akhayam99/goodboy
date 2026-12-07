@@ -1,4 +1,3 @@
-import { nounFor } from '../../../shared/utils/nounFor';
 import type { Tone } from '@goodboy/ui';
 
 const LEADING_COUNT = /^(\d+) /;
@@ -94,40 +93,4 @@ type StepsSummaryParams = {
   readonly steps: number;
   readonly answered: number;
   readonly contextText?: string | null;
-};
-
-export const stepsGroupSummary = ({
-  kind,
-  steps,
-  answered,
-  contextText = null,
-}: StepsSummaryParams): GroupSummary<StepsState> => {
-  const counts = new Map<StepsState, number>([
-    ['steps', steps],
-    ['answered', answered],
-    ['context', contextText === null ? 0 : 1],
-  ]);
-  return {
-    total: steps,
-    parts: groupSummaryParts({
-      counts,
-      order: STEPS_ORDER,
-      nounOf: ({ state, count }) =>
-        state === 'context'
-          ? 'context'
-          : state === 'answered'
-            ? `${nounFor({ count, one: 'question', many: 'questions' })} answered`
-            : kind === 'run'
-              ? nounFor({ count, one: 'step', many: 'steps' })
-              : nounFor({ count, one: 'subagent', many: 'subagents' }),
-      toneOf: () => 'neutral',
-      failure: null,
-    }).map((part) =>
-      part.state === 'context' && contextText !== null
-        ? { ...part, text: decisionsText({ contextText }), isKept: true }
-        : part,
-    ),
-    attentionCount: 0,
-    failedCount: 0,
-  };
 };

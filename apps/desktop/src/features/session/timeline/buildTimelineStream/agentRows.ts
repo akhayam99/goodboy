@@ -1,20 +1,15 @@
-import type { Agent, OpenQuestion, TurnState } from '@goodboy/types';
+import type { OpenQuestion, TurnState } from '@goodboy/types';
 import { isAgentSettled } from '@goodboy/core/workflows';
-import type { WorkflowAdvanceState } from '../../../workflows/advanceGate';
-import { isWorkflowRunComplete } from '../../../workflows/isWorkflowRunComplete';
 import { isQuestionDelegate } from '../../../context/questionDelegate';
 import { agentStateOf } from '../../../workTreeModel/agentStateOf';
 import { DONE_ROW_STATE, type RowState } from '../../../workTreeModel/rowState';
 import type {
   TimelineAgentEntry,
-  TimelineArtifactEntry,
   TimelineQuestionEntry,
-  TimelineRunEntry,
   TimelineTopLevelEntry,
 } from '../buildTimelineGroups';
 import type { RailGroupDirection, RailGroupInput } from '../../../workTreeModel/railGeometry';
 import type { RunIdentity } from '../runIdentity';
-import { runAgentEntriesOf } from '../runAgentEntriesOf';
 import type { JobActivityFacts } from '../../../../store/slices/history/jobFactsByAgentId';
 import type { AutoRowFacts } from '../../../auto/autoRowFacts';
 import { jobRowState } from '../jobActivity';
@@ -38,7 +33,7 @@ import {
   type DraftCount,
 } from './streamTypes';
 import { laneIdOf, outputsLaneIdOf } from './ordering';
-import { NO_LANE_FACTS, isTreeSettled, type LaneFacts, type RunFold } from './laneFolds';
+import { NO_LANE_FACTS, isTreeSettled, type LaneFacts } from './laneFolds';
 
 const questionBucketOf = ({
   entry,
@@ -59,20 +54,6 @@ export const questionRowStateOf = ({
         ask: { kind: 'answer', question: entry.questions[0] ?? null },
       }
     : DONE_ROW_STATE;
-
-export const isArtifactShown = ({
-  entry,
-  context,
-}: {
-  readonly entry: TimelineArtifactEntry;
-  readonly context: EmitContext;
-}): boolean => (entry.artifact.kind === 'report' ? context.showReports : context.showWireframes);
-
-export const stepAgentsOf = ({
-  entry,
-}: {
-  readonly entry: TimelineRunEntry;
-}): ReadonlyArray<Agent> => runAgentEntriesOf({ entry }).map((child) => child.agent);
 
 const SKIPPED_UNDER_CLOSED: RowState = { phase: 'skipped', reason: { kind: 'skipped' }, ask: null };
 
@@ -117,14 +98,10 @@ export const NO_EXPANDED_GROUPS: ReadonlySet<string> = new Set();
 
 const agentRowStateOf = ({
   entry,
-  readyAgentId,
-  failedAgentId = null,
   questionRowIds = NO_QUESTION_ROWS,
   turn = null,
 }: {
   readonly entry: TimelineAgentEntry;
-  readonly readyAgentId: string | null;
-  readonly failedAgentId?: string | null;
   readonly questionRowIds?: ReadonlySet<string>;
   readonly turn?: TurnState | null;
 }): RowState => {
@@ -134,7 +111,6 @@ const agentRowStateOf = ({
     openQuestions: isQuestionDelegate({ agent: entry.agent })
       ? NO_OPEN_QUESTIONS
       : entry.openQuestions,
-    isReadyStep: readyAgentId === entry.agent.id,
     isMissingArtifact: entry.isMissingArtifact,
   }).row;
   const isAskedOnItsQuestionRow =
@@ -143,39 +119,12 @@ const agentRowStateOf = ({
   if (isAskedOnItsQuestionRow) {
     return { ...state, ask: null };
   }
-  if (failedAgentId === entry.agent.id && state.ask == null) {
-    return { ...state, ask: { kind: 'restartStep' } };
-  }
   return state;
-};
-
-export const isRunFinished = ({ entry }: { readonly entry: TimelineRunEntry }): boolean => {
-  if (entry.run.discardedAt != null) {
-    return true;
-  }
-  return isWorkflowRunComplete({
-    run: entry.run,
-    workflow: entry.workflow,
-    agents: stepAgentsOf({ entry }),
-  });
-};
-
-export type ChainedRun = {
-  readonly title: string;
-  readonly isFinished: boolean;
 };
 
 export type EmitContext = {
   readonly unreadAgentIds: ReadonlySet<string>;
-  readonly advanceByRunId: ReadonlyMap<string, WorkflowAdvanceState>;
-  readonly decidingRunIds: ReadonlySet<string>;
-  readonly chainedRunById: ReadonlyMap<string, ChainedRun>;
   readonly groups: RailGroupInput[];
-  readonly showWorkflowSubagents: boolean;
-  readonly showAgentSubagents: boolean;
-  readonly showPlans: boolean;
-  readonly showReports: boolean;
-  readonly showWireframes: boolean;
   readonly showQuestions: boolean;
   readonly questionRowIds: ReadonlySet<string>;
   readonly resolveFactsByAgentId: ReadonlyMap<string, ResolveActivityFacts>;
@@ -191,7 +140,6 @@ export type EmitContext = {
   readonly direction: RailGroupDirection;
   readonly foldsFinished: boolean;
   readonly laneFacts: ReadonlyMap<string, LaneFacts>;
-  readonly runFoldById: ReadonlyMap<string, RunFold>;
 };
 
 const hasUnreadDescendant = ({
@@ -210,12 +158,8 @@ type EmitAgentParams = {
   readonly entry: TimelineAgentEntry;
   readonly grade: TimelineRowGrade;
   readonly identity: RunIdentity | null;
-  readonly isMuted: boolean;
   readonly familyId: string | null;
   readonly groupId: string | null;
-  readonly showSubagents: boolean;
-  readonly readyAgentId: string | null;
-  readonly failedAgentId?: string | null;
   readonly isParentClosed: boolean;
   readonly context: EmitContext;
 };
@@ -251,23 +195,17 @@ const rowStateOfAgentRow = ({
 
 type EntryStateParams = {
   readonly entry: TimelineAgentEntry;
-  readonly readyAgentId: string | null;
-  readonly failedAgentId?: string | null;
   readonly isParentClosed: boolean;
   readonly context: EmitContext;
 };
 
 const entryRowStateOf = ({
   entry,
-  readyAgentId,
-  failedAgentId = null,
   isParentClosed,
   context,
 }: EntryStateParams): { readonly rowState: RowState; readonly isSkippedUnderClosed: boolean } => {
   const resolved = agentRowStateOf({
     entry,
-    readyAgentId,
-    failedAgentId,
     questionRowIds: context.questionRowIds,
     turn: context.turnByAgentId.get(entry.agent.id) ?? null,
   });
@@ -353,19 +291,13 @@ export const agentRows = ({
   entry,
   grade,
   identity,
-  isMuted,
   familyId,
   groupId,
-  showSubagents,
-  readyAgentId,
-  failedAgentId = null,
   isParentClosed,
   context,
 }: EmitAgentParams): ReadonlyArray<DraftRow> => {
   const { rowState, isSkippedUnderClosed } = entryRowStateOf({
     entry,
-    readyAgentId,
-    failedAgentId,
     isParentClosed,
     context,
   });
@@ -373,7 +305,7 @@ export const agentRows = ({
   const isChildParentClosed = rowState.phase === 'closed' || isSkippedUnderClosed;
   const nested: DraftRow[] = [];
   const branches: TimelineRowBranch[] = [];
-  const hasSubagents = showSubagents && entry.children.length > 0;
+  const hasSubagents = entry.children.length > 0;
   const subagentsFold = hasSubagents
     ? subagentsFoldOf({
         entry,
@@ -388,7 +320,7 @@ export const agentRows = ({
       parentGroupId: groupId,
       direction: context.direction,
       identityIndex: identity?.index ?? null,
-      isMuted,
+      isMuted: false,
       originRowId: entry.id,
       shape:
         context.direction === 'up' && groupId === null && !isBranchSettled({ entry })
@@ -402,11 +334,8 @@ export const agentRows = ({
         entry: child,
         grade: 'step',
         identity,
-        isMuted,
         familyId,
         groupId: childLaneId,
-        showSubagents,
-        readyAgentId: null,
         isParentClosed: isChildParentClosed,
         context,
       }),
@@ -425,7 +354,6 @@ export const agentRows = ({
         agentId: child.agent.id,
         state: entryRowStateOf({
           entry: child,
-          readyAgentId: null,
           isParentClosed: isChildParentClosed,
           context,
         }).rowState,
@@ -460,7 +388,7 @@ export const agentRows = ({
       parentGroupId: groupId,
       direction: context.direction,
       identityIndex: identity?.index ?? null,
-      isMuted,
+      isMuted: false,
       originRowId: entry.id,
       shape: 'merged',
     });
@@ -527,7 +455,8 @@ export const agentRows = ({
     rowState,
     hasUnread:
       context.unreadAgentIds.has(entry.agent.id) ||
-      ((!showSubagents || (subagentsFold !== null && !isSubagentsOpen)) &&
+      (subagentsFold !== null &&
+        !isSubagentsOpen &&
         hasUnreadDescendant({ entry, unreadAgentIds: context.unreadAgentIds })),
     isPending,
     ...(branches.length === 0 ? {} : { branches }),

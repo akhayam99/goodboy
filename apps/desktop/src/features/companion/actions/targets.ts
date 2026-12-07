@@ -29,9 +29,6 @@ type RunParams = {
   readonly runId: string;
 };
 
-export const workflowRunOf = ({ session, runId }: RunParams): WorkflowRun | null =>
-  session.workflowRuns.find((run) => run.id === runId && run.discardedAt == null) ?? null;
-
 type RunStateFromParams = {
   readonly run: WorkflowRun;
   readonly agents: ReadonlyArray<Agent>;
@@ -109,15 +106,6 @@ const stepCountOf = ({ store, sessionId, run }: StepCountParams): number | undef
   ];
   return workflows.find((workflow) => workflow.id === run.workflowId)?.steps.length;
 };
-
-export const runStateOf = ({ store, sessionId, run }: RunStateParams): RunState =>
-  runStateFrom({
-    run,
-    agents: (store.sessionPhaseRuns[sessionId] ?? []).filter(
-      (agent) => agent.workflowRunId === run.id,
-    ),
-    stepCount: stepCountOf({ store, sessionId, run }),
-  });
 
 type AgentParams = {
   readonly store: AppStore;

@@ -34,10 +34,6 @@ reinstall the dependencies"). It writes as "I" and follows the five rules of the
 Lead voice ([tone-of-voice.md](../tone-of-voice.md#lead-voice)). The role fit
 check below enforces the narrower rows.
 
-The orchestrator keeps its own table, **WHEN TO ADD A ROLE**
-(`packages/core/src/roleNeeds.ts`), filtered to the roles it may pick
-([workflows.md](../workflows.md) → Step sequencing).
-
 ### Dependencies in the brief
 
 Every writer brief carries `AUTO_DEPENDENCIES_RULE`: install missing

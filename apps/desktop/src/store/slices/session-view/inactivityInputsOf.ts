@@ -58,6 +58,7 @@ const BACKGROUND_KINDS: ReadonlyArray<AgentKind> = [
 const isConversationAgent = ({ agent }: AgentParams): boolean =>
   agent.parentAgentId == null &&
   agent.workflowRunId == null &&
+  agent.stepId == null &&
   !BACKGROUND_KINDS.includes(classifyAgent({ agent, override: null }));
 
 const turnStampsOf = ({ agent }: AgentParams): ReadonlyArray<string | undefined> => [

@@ -281,13 +281,12 @@ const isPlanReadyOffered = ({ sessionId }: Pick<World, 'sessionId'>): boolean =>
   return deriveNextSteps({
     signals: {
       sessionId,
-      workflowRuns: [],
       plans: plans.map((plan) => ({
         id: plan.id,
         title: plan.title,
         status: plan.status,
         creatorHasOpenQuestions: false,
-        isOwnedByRun: false,
+        isHeldByAuto: false,
       })),
       consumedPlanIds: new Set(),
       openQuestionCount: 0,

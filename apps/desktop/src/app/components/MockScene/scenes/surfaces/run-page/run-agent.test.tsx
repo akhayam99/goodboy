@@ -18,7 +18,8 @@ import {
 } from '../../../../../../store/storyHarness';
 import { captureLocation } from '../../../../../../store/slices/navigation/captureLocation';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../../test/sceneInvoke';
-import { IMPLEMENTER_ID } from '../../u24/autoSceneSeed';
+import { AUTO_ROOT_ID, IMPLEMENTER_ID } from '../../u24/autoSceneSeed';
+import { sessionPlace } from '../../../../../../store/slices/navigation/place';
 import { RUN_AGENT_SCENES } from './run-agent';
 import { RUN_TRACE_SCENES } from './run-trace';
 
@@ -73,8 +74,8 @@ const headRow = (): HTMLElement => {
 };
 
 const parentLink = (): HTMLElement => {
-  const link = headRow().querySelector<HTMLElement>('[data-head-parent]');
-  if (link === null) {
+  const link = [...headRow().querySelectorAll<HTMLElement>('button[data-crumb]')].at(-1);
+  if (link === undefined) {
     throw new Error('no parent link');
   }
   return link;
@@ -85,19 +86,66 @@ const shownStops = (): ReadonlyArray<Element> =>
     .filter((button) => button.closest('[inert]') === null)
     .filter((button) => button.textContent?.trim() === 'Stop');
 
+const trail = (): ReadonlyArray<HTMLElement> => [
+  ...headRow().querySelectorAll<HTMLElement>('[data-lead-session-title], button[data-crumb]'),
+];
+
+const agentNow = () => {
+  const { place } = captureLocation({ state: useAppStore.getState() });
+  return place.at === 'session' ? place.view.agentId : null;
+};
+
+type CrumbParams = {
+  readonly index: number;
+};
+
+const openCrumb = async ({ index }: CrumbParams): Promise<void> => {
+  const crumb = trail()[index];
+  if (crumb === undefined) {
+    throw new Error(`no crumb at ${index}`);
+  }
+  fireEvent.click(crumb);
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(SETTLE_MS);
+  });
+};
+
 describe('the agent pages of a run', () => {
-  it('draws a sub agent head as links up and opens its parent agent from the nearest link', async () => {
+  it('draws a sub agent head as the trail up and opens its parent agent from the nearest crumb', async () => {
     await mount({ name: 'run-page-subagent' });
 
     const row = headRow();
-    expect(document.querySelector('[data-session-crumbs]')).toBeNull();
-    expect(row.querySelectorAll('[data-head-parent]')).toHaveLength(1);
+    expect(document.querySelectorAll('[data-session-crumbs]')).toHaveLength(1);
+    expect(row.querySelector('[data-session-crumbs]')).not.toBeNull();
     expect(parentLink().textContent).toMatch(/^Implementer · Post one credit per retry/);
     expect(within(row).getByRole('heading', { level: 1 }).textContent).toMatch(/^Scout/);
 
     fireEvent.click(parentLink());
     const { place } = captureLocation({ state: useAppStore.getState() });
     expect(place.at === 'session' ? place.view.agentId : null).toBe(IMPLEMENTER_ID);
+  });
+
+  it('shows every level of a three deep chain, and each crumb opens its own page', async () => {
+    await mount({ name: 'run-page-subagent' });
+    const start = captureLocation({ state: useAppStore.getState() }).place;
+    if (start.at !== 'session') {
+      throw new Error('the scene opens on a session page');
+    }
+
+    expect(trail().map((crumb) => crumb.textContent)).toHaveLength(3);
+    expect(within(headRow()).getByRole('heading', { level: 1 }).textContent).toMatch(/^Scout/);
+
+    await openCrumb({ index: 2 });
+    expect(agentNow()).toBe(IMPLEMENTER_ID);
+    expect(trail()).toHaveLength(2);
+
+    await openCrumb({ index: 1 });
+    expect(agentNow()).toBe(AUTO_ROOT_ID);
+
+    await openCrumb({ index: 0 });
+    expect(captureLocation({ state: useAppStore.getState() }).place).toEqual(
+      sessionPlace({ sessionId: start.sessionId }),
+    );
   });
 
   it('names the run with one label in the agent head and the Lead head row', async () => {

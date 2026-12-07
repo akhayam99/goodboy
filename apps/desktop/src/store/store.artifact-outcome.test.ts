@@ -112,7 +112,6 @@ const timelineRowState = () => {
   const entry = buildTimelineGroups({
     sessionId: SESSION_ID,
     agents: useAppStore.getState().sessionPhaseRuns[SESSION_ID] ?? [],
-    workflows: [],
     plans: [],
     artifacts: artifacts(),
     externalTasks: [],
@@ -128,7 +127,6 @@ const timelineRowState = () => {
     agent: entry.agent,
     isAsking: false,
     question: null,
-    isReadyStep: false,
     isMissingArtifact: entry.isMissingArtifact,
   });
 };

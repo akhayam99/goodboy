@@ -22,19 +22,19 @@ type ValueParams = SlotsParams & {
   readonly key: SlotKey;
 };
 
-const valueOf = ({ slots, key }: ValueParams): string =>
+const slotValueOf = ({ slots, key }: ValueParams): string =>
   slots.find((slot) => slot.key === key)?.value ?? '';
 
 export const leadNoteRowsOf = ({ slots }: SlotsParams): ReadonlyArray<LeadNoteRow> => {
-  const summary = valueOf({ slots, key: 'last_output_summary' });
+  const summary = slotValueOf({ slots, key: 'last_output_summary' });
   return [
-    { heading: 'Goal', text: valueOf({ slots, key: 'goal' }) },
-    { heading: 'Decided', text: valueOf({ slots, key: 'decisions' }) },
+    { heading: 'Goal', text: slotValueOf({ slots, key: 'goal' }) },
+    { heading: 'Decided', text: slotValueOf({ slots, key: 'decisions' }) },
     {
       heading: 'Constraints you stated',
       text: leadSectionBodyOf({ text: summary, heading: LEAD_SUMMARY_HEADINGS.constraints }),
     },
-    { heading: 'Open questions', text: valueOf({ slots, key: 'open_questions' }) },
+    { heading: 'Open questions', text: slotValueOf({ slots, key: 'open_questions' }) },
     {
       heading: 'What failed and why',
       text: leadSectionBodyOf({ text: summary, heading: LEAD_SUMMARY_HEADINGS.failed }),

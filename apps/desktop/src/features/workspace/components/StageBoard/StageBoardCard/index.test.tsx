@@ -111,7 +111,6 @@ const nav = {
   openUnreadReply: vi.fn(),
   openIDE: vi.fn(),
   openQuestions: vi.fn(),
-  openWorkflows: vi.fn(),
   openPullRequest: vi.fn(),
   openReview: vi.fn(),
 } satisfies BoardNavigation;
@@ -208,7 +207,7 @@ describe('StageBoardCard layout', () => {
     const card = screen.getByRole('article');
     const title = screen.getByText(session.goal);
     expect(title.className).toContain('line-clamp-2');
-    expect(title.className).toContain('text-row');
+    expect(title.className).toContain('text-ui');
     expect(cardTitle().getAttribute('title')).toBeNull();
     expect(cardTitle().closest('[data-tooltip]')?.getAttribute('data-tooltip')).toBe(session.goal);
     const facts = elementOf({ node: card.querySelector('[data-slot="card-facts"]') });

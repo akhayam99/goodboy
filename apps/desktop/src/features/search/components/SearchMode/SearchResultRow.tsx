@@ -49,7 +49,7 @@ export const SearchResultRow = memo(
         <div className="flex min-w-0 flex-1 flex-col">
           <span
             className={cn(
-              'truncate text-row',
+              'truncate text-ui',
               isBlocked ? 'text-muted-foreground' : 'text-foreground',
             )}
           >

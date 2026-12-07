@@ -13,7 +13,6 @@ vi.mock('../../../shared/lib/db', async () =>
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getSetting } from '@goodboy/db';
 import {
-  DEFAULT_WORKFLOW_RULES,
   brandId,
   type AgentId,
   type IsoDateTime,
@@ -23,7 +22,7 @@ import {
   type Workflow,
   type WorkflowId,
 } from '@goodboy/types';
-import { EMPTY_OVERRIDES, aSession, aWorkspace, anAgent } from '@goodboy/types/testing';
+import { aSession, aWorkspace, anAgent } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -33,9 +32,8 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import { aMountView } from '../testing/aMountView';
-import { olderPlanRouteOf } from './routeChoiceOf';
 import { runAsRouteOf } from './runAsOf';
-import { runRouteOf, type RunRouteFacts, type RunRouteResult } from './runRouteOf';
+import { runRouteOf, type RunRouteFacts } from './runRouteOf';
 import { parseRunRoutes, runRoutesKey } from './runRoutesSetting';
 import { startRoutedRun } from './startRoutedRun';
 
@@ -83,17 +81,12 @@ let useAppStore: StoryStore;
 
 const mockEngines = () => {
   const spawnAgent = vi.fn<StoryState['spawnAgent']>(async () => AGENT);
-  const attachWorkflowToSession = vi.fn<StoryState['attachWorkflowToSession']>(
-    async () => undefined,
-  );
   const savePhaseTemplate = vi.fn<StoryState['savePhaseTemplate']>(async () => LAYOUT);
   useAppStore.setState({
     spawnAgent,
-    attachWorkflowToSession,
     savePhaseTemplate,
-    generateWorkflowTitle: vi.fn<StoryState['generateWorkflowTitle']>(async () => undefined),
   });
-  return { spawnAgent, attachWorkflowToSession };
+  return { spawnAgent };
 };
 
 type RouteOfParams = {
@@ -101,18 +94,6 @@ type RouteOfParams = {
 };
 
 const routeOf = ({ text }: RouteOfParams) => runRouteOf({ facts: { ...FACTS, text } });
-
-const olderPlanOf = ({ text }: RouteOfParams): RunRouteResult => ({
-  route: olderPlanRouteOf({
-    preset: LAYOUT,
-    closeness: 'adapt',
-    row: 2,
-    why: 'Your ask matches the preset',
-  }),
-  ask: text,
-  preset: LAYOUT,
-  role: null,
-});
 
 const readRoutes = async (): Promise<Readonly<Record<string, RunRoute>>> =>
   parseRunRoutes({
@@ -151,24 +132,6 @@ describe('startRoutedRun keeps the reason with the run', () => {
     });
   });
 
-  it('keeps the plan engine for an older run and puts its reason in its rules', async () => {
-    const engines = mockEngines();
-    const result = olderPlanOf({ text: 'Fix the layout on every billing page' });
-
-    const started = await startRoutedRun({ sessionId: SESSION.id, result });
-
-    expect(started.kind).toBe('plan');
-    const options = engines.attachWorkflowToSession.mock.calls[0]?.[2];
-    expect(options?.rulesSnapshot?.route).toMatchObject({
-      shape: 'plan',
-      row: 2,
-      presetName: 'Fix a layout',
-      why: 'Your ask matches the preset',
-      ask: 'Fix the layout on every billing page',
-    });
-    expect(engines.spawnAgent).not.toHaveBeenCalled();
-  });
-
   it('starts a Lead with the preset you named as its plan', async () => {
     const engines = mockEngines();
     const result = routeOf({ text: '~Fix a layout the totals table' });
@@ -176,7 +139,6 @@ describe('startRoutedRun keeps the reason with the run', () => {
     const started = await startRoutedRun({ sessionId: SESSION.id, result });
 
     expect(started).toEqual({ kind: 'lead', agentId: AGENT });
-    expect(engines.attachWorkflowToSession).not.toHaveBeenCalled();
     const options = engines.spawnAgent.mock.calls[0]?.[1];
     expect(options?.kindOverride).toBe('auto');
     expect(options?.initialPrompt).toBe('the totals table');
@@ -264,7 +226,6 @@ describe('startRoutedRun keeps the reason with the run', () => {
 
     await startRoutedRun({ sessionId: SESSION.id, result });
 
-    expect(engines.attachWorkflowToSession).not.toHaveBeenCalled();
     expect(engines.spawnAgent.mock.calls[0]?.[1]?.initialPrompt).toBe(
       'Fix the layout on every billing page',
     );
@@ -279,7 +240,6 @@ describe('startRoutedRun keeps the reason with the run', () => {
 
     await startRoutedRun({ sessionId: SESSION.id, result });
 
-    expect(engines.attachWorkflowToSession).not.toHaveBeenCalled();
     expect(engines.spawnAgent.mock.calls[0]?.[1]?.initialPrompt).toBe(
       'Fix the layout on every billing page',
     );
@@ -496,21 +456,6 @@ describe('startRoutedRun links a run to the comments it comes from', () => {
     });
   });
 
-  it('refuses a plan for comments before it writes anything', async () => {
-    const engines = mockEngines();
-
-    await expect(
-      startRoutedRun({
-        sessionId: SESSION.id,
-        result: olderPlanOf({ text: 'Fix the layout on every billing page' }),
-        sourceThreadIds: [LAYOUT_THREAD],
-      }),
-    ).rejects.toThrow('A run from comments starts with the Lead');
-
-    expect(engines.attachWorkflowToSession).not.toHaveBeenCalled();
-    expect(engines.spawnAgent).not.toHaveBeenCalled();
-  });
-
   it('starts a plain run with no source when no comment is named', async () => {
     const engines = mockEngines();
 
@@ -555,47 +500,9 @@ describe('startRoutedRun pins the model of one run', () => {
     expect(options).not.toHaveProperty('model');
     expect(options).not.toHaveProperty('provider');
   });
-
-  it('resumes an older orchestrated run with the orchestrator the person picked', async () => {
-    const engines = mockEngines();
-    const result = olderPlanOf({ text: 'Fix the layout on every billing page' });
-
-    await startRoutedRun({
-      sessionId: SESSION.id,
-      result,
-      orchestratorRouting: { providerId: 'anthropic', model: 'claude-opus-5-5', effort: 'high' },
-    });
-
-    expect(engines.attachWorkflowToSession.mock.calls[0]?.[2]).toMatchObject({
-      executionMode: 'dynamic',
-      orchestratorRouting: { providerId: 'anthropic', model: 'claude-opus-5-5', effort: 'high' },
-    });
-  });
-
-  it('resumes an older orchestrated run on the default orchestrator', async () => {
-    const engines = mockEngines();
-    const result = olderPlanOf({ text: 'Fix the layout on every billing page' });
-
-    await startRoutedRun({ sessionId: SESSION.id, result });
-
-    expect(engines.attachWorkflowToSession.mock.calls[0]?.[2]).not.toHaveProperty(
-      'orchestratorRouting',
-    );
-  });
 });
 
 describe('startRoutedRun carries the guidance of one run', () => {
-  const withWorkspaceGuidance = (): void => {
-    useAppStore.setState({
-      workspaceOverrides: {
-        [WORKSPACE.id]: {
-          ...EMPTY_OVERRIDES,
-          workflowRules: { ...DEFAULT_WORKFLOW_RULES, standingGuidance: 'Workspace default.' },
-        },
-      },
-    });
-  };
-
   it('passes the guidance to the agent it spawns', async () => {
     const engines = mockEngines();
     const result = routeOf({ text: 'Why does the ledger-core importer drop rows?' });
@@ -618,46 +525,6 @@ describe('startRoutedRun carries the guidance of one run', () => {
     await startRoutedRun({ sessionId: SESSION.id, result });
 
     expect(engines.spawnAgent.mock.calls[0]?.[1]).not.toHaveProperty('guidance');
-  });
-
-  it('snapshots the guidance of an orchestrated run over the workspace value', async () => {
-    const engines = mockEngines();
-    withWorkspaceGuidance();
-    const result = olderPlanOf({ text: 'Fix the layout on every billing page' });
-
-    await startRoutedRun({
-      sessionId: SESSION.id,
-      result,
-      guidance: '  Only touch the billing pages.  ',
-    });
-
-    expect(engines.attachWorkflowToSession.mock.calls[0]?.[2]?.rulesSnapshot).toMatchObject({
-      standingGuidance: 'Only touch the billing pages.',
-    });
-  });
-
-  it('keeps the workspace guidance when the run has none of its own', async () => {
-    const engines = mockEngines();
-    withWorkspaceGuidance();
-    const result = olderPlanOf({ text: 'Fix the layout on every billing page' });
-
-    await startRoutedRun({ sessionId: SESSION.id, result, guidance: null });
-
-    expect(engines.attachWorkflowToSession.mock.calls[0]?.[2]?.rulesSnapshot).toMatchObject({
-      standingGuidance: 'Workspace default.',
-    });
-  });
-
-  it('starts a run without guidance when the person cleared the workspace value', async () => {
-    const engines = mockEngines();
-    withWorkspaceGuidance();
-    const result = olderPlanOf({ text: 'Fix the layout on every billing page' });
-
-    await startRoutedRun({ sessionId: SESSION.id, result, guidance: '' });
-
-    expect(engines.attachWorkflowToSession.mock.calls[0]?.[2]?.rulesSnapshot).toMatchObject({
-      standingGuidance: '',
-    });
   });
 });
 

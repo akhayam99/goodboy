@@ -32,8 +32,6 @@ export const useNextCards = ({ session, model, autoTargets }: Params): Result =>
     session,
     agents,
     shownQuestionIds: ownedQuestionIds,
-    attachedRuns: model.workflows,
-    advanceByRunId: model.advanceByRunId,
     isActivityShown: false,
   });
   const transcriptProposals = useTranscriptMountProposals({ session });

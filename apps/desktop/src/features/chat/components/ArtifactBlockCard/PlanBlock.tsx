@@ -87,7 +87,7 @@ export const PlanBlock = ({ item, sessionId, agentId, planVersion }: Props) => {
         <CONCEPT_ICONS.plans size={ICON_SIZE.row} aria-hidden className="shrink-0" />
         <span className="shrink-0">Plan not in this session</span>
         {item.title === null ? null : (
-          <span className="min-w-0 truncate text-row text-foreground">{item.title}</span>
+          <span className="min-w-0 truncate text-ui text-foreground">{item.title}</span>
         )}
       </span>
     </PlanRowFrame>

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { SessionMountView, SessionProjectMount } from '@goodboy/types';
 import { ScrollFade } from '@goodboy/ui';
-import { AutoReleaseContext } from '../../../../../features/auto/autoReleaseContext';
 import { SessionOverviewPane } from '../../../../../features/session/components/SessionOverviewPane';
 import { useAppStore } from '../../../../../store';
 import { NOW, seedActivityRunScene } from '../activityRunSeed';
@@ -83,14 +82,12 @@ export const BranchRunsLinkedScene = () => {
     return null;
   }
   return (
-    <AutoReleaseContext.Provider value>
-      <main className="flex h-screen flex-col overflow-hidden bg-background text-foreground">
-        <ScrollFade className="min-h-0 flex-1">
-          <div className="px-6 py-4">
-            <SessionOverviewPane session={AUTO_SESSION} />
-          </div>
-        </ScrollFade>
-      </main>
-    </AutoReleaseContext.Provider>
+    <main className="flex h-screen flex-col overflow-hidden bg-background text-foreground">
+      <ScrollFade className="min-h-0 flex-1">
+        <div className="px-6 py-4">
+          <SessionOverviewPane session={AUTO_SESSION} />
+        </div>
+      </ScrollFade>
+    </main>
   );
 };

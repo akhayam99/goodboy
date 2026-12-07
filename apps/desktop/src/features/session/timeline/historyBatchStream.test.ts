@@ -15,8 +15,6 @@ const streamOf = ({ events }: { readonly events: ReadonlyArray<SessionEvent> }) 
   buildTimelineStream({
     entries: modelOf({ events }).entries,
     unreadAgentIds: new Set(),
-    advanceByRunId: new Map(),
-    decidingRunIds: new Set(),
     dayLabelFor: ({ at }) => dayLabel({ at, now: NOW }),
     expandedGroupIds: new Set(),
     foldsFinished: false,

@@ -10,7 +10,6 @@ const OPEN_MOUNT = brandId<MountId>({ value: 'mount-ledger-core' });
 
 const BASE: NextStepSignals = {
   sessionId: SESSION,
-  workflowRuns: [],
   plans: [],
   consumedPlanIds: new Set(),
   openQuestionCount: 0,

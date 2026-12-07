@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { AutoReleaseContext } from '../../../../../../features/auto/autoReleaseContext';
 import { AgentDetailPane } from '../../../../../../features/session/components/AgentDetailPane';
 import { useAppStore } from '../../../../../../store';
 import { ownSends } from '../../../../../../store/slices/agentQueue/ownSends';
@@ -65,22 +64,20 @@ export const ChatReadingScene = ({ isSent = false }: Props) => {
     return null;
   }
   return (
-    <AutoReleaseContext.Provider value>
-      <div
-        data-shot
-        style={{ width: FRAME_WIDTH, height: isSent ? SENT_FRAME_HEIGHT : FRAME_HEIGHT }}
-      >
-        <div className="flex h-full min-h-0 flex-col bg-background p-4 text-foreground">
-          <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-background ring-1 ring-border-soft">
-            <AgentDetailPane
-              session={AUTO_SESSION}
-              agent={agent}
-              isChatActive
-              onBack={() => undefined}
-            />
-          </div>
+    <div
+      data-shot
+      style={{ width: FRAME_WIDTH, height: isSent ? SENT_FRAME_HEIGHT : FRAME_HEIGHT }}
+    >
+      <div className="flex h-full min-h-0 flex-col bg-background p-4 text-foreground">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-background ring-1 ring-border-soft">
+          <AgentDetailPane
+            session={AUTO_SESSION}
+            agent={agent}
+            isChatActive
+            onBack={() => undefined}
+          />
         </div>
       </div>
-    </AutoReleaseContext.Provider>
+    </div>
   );
 };

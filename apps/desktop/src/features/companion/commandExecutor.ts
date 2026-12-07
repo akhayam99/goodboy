@@ -4,7 +4,6 @@ import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { PROVIDER_CAPABILITIES, getDefaultTurnModel } from '@goodboy/core/providers';
 import { isSlotKey, type SlotKey } from '@goodboy/core/context';
 import { ROLE_REGISTRY, SELECTABLE_AGENT_ROLES } from '@goodboy/core/roles';
-import { isAgentStatusSettled, runsForWorkflowRun } from '@goodboy/core/workflows';
 import type {
   AgentId,
   AgentSourceKind,
@@ -21,11 +20,10 @@ import type {
 import { useAppStore } from '../../store/store';
 import { resolveSessionRepo } from '../../store/slices/worktrees/resolveSessionRepo';
 import { selectMountBaseBranch } from '../../store/slices/project-mounts/selectors';
-import { WorkflowGateError } from '../../store/slices/workflows/workflowActivationGate';
 import { PROVIDER_LABEL } from '../providers/providerLabel';
 import { isMainWindow } from '../workspace/window';
 import { worktreeDiffFile } from '../worktree/worktree';
-import { evaluateMobileCreateSession, evaluateMobileSpawnWorkflow } from './mobileConfinement';
+import { evaluateMobileCreateSession } from './mobileConfinement';
 import { decideKindOf } from './actions/decideAction';
 import { decideCommand } from './actions/decideCommand';
 import { phoneCommand } from './actions/phoneCommand';
@@ -59,7 +57,6 @@ import { parseIssueCode } from '../integrations/issueCode/parseIssueCode';
 import { goalFromIssue as gitlabGoalFromIssue } from '../integrations/gitlab/gitlabGoalFromIssue';
 import { jiraListIssues, jiraGetIssue, type JiraIssue } from '../integrations/jira/client';
 import { goalFromIssue as jiraGoalFromIssue } from '../integrations/jira/jiraGoalFromIssue';
-import { sessionById } from '../../store/slices/sessions/sessionIndex';
 
 export const BRIDGE_PROVIDER_ALLOWLIST = PROVIDER_IDS;
 
@@ -463,50 +460,7 @@ async function resolveIssueForSessionSafe(
   }
 }
 
-async function advanceNextWorkflowStep(sessionId: SessionId): Promise<void> {
-  const store = useAppStore.getState();
-  const session = sessionById(store.sessions, sessionId);
-  if (!session || session.workflowRuns.length === 0) {
-    throw new BridgeSafeError('session has no workflow to advance');
-  }
-  const templates = store.phaseTemplates[session.workspaceId] ?? [];
-  const runs = store.sessionPhaseRuns[sessionId] ?? [];
-  for (const run of session.workflowRuns) {
-    if (run.discardedAt) {
-      continue;
-    }
-    const template = templates.find((t) => t.id === run.workflowId);
-    if (!template) {
-      continue;
-    }
-    const runAgents = runsForWorkflowRun(runs, run.id);
-    const sortedSteps = [...template.steps].sort((a, b) => a.ordinal - b.ordinal);
-    for (const step of sortedSteps) {
-      const agent = runAgents.find((r) => r.stepId === step.id);
-      if (!agent || agent.status !== 'pending') {
-        continue;
-      }
-      const allPrevDone = sortedSteps
-        .filter((s) => s.ordinal < step.ordinal)
-        .every((s) =>
-          runAgents.some((r) => r.stepId === s.id && isAgentStatusSettled({ status: r.status })),
-        );
-      if (allPrevDone) {
-        try {
-          await store.activateWorkflowAgent({ sessionId, agentId: agent.id, focus: 'none' });
-        } catch (e) {
-          if (e instanceof WorkflowGateError) {
-            throw new BridgeSafeError(e.message);
-          }
-          throw e;
-        }
-        return;
-      }
-      break;
-    }
-  }
-  throw new BridgeSafeError('no workflow step is ready to advance');
-}
+const RETIRED_WORKFLOW_REFUSAL = 'the old engine is retired, ask the Lead from the desk';
 
 async function dispatchMobile(cmd: BridgeCommand): Promise<unknown> {
   const store = useAppStore.getState();
@@ -610,9 +564,7 @@ async function dispatchMobile(cmd: BridgeCommand): Promise<unknown> {
     }
 
     case 'advanceStep': {
-      const sessionId = requireSession(data);
-      await advanceNextWorkflowStep(sessionId);
-      return undefined;
+      throw new BridgeSafeError(RETIRED_WORKFLOW_REFUSAL);
     }
 
     case 'send': {
@@ -694,23 +646,7 @@ async function dispatchMobile(cmd: BridgeCommand): Promise<unknown> {
     }
 
     case 'spawnWorkflow': {
-      const workflowId = asString({ value: data.workflowId });
-      const session = sessionById(store.sessions, asString({ value: data.sessionId }));
-      const gate = evaluateMobileSpawnWorkflow({
-        sessionId: data.sessionId,
-        workflowId,
-        sessions: store.sessions,
-        workflowsForWorkspace: session ? (store.phaseTemplates[session.workspaceId] ?? []) : [],
-      });
-      if (!gate.ok) {
-        throw new BridgeSafeError(`spawn workflow refused: ${gate.reason}`);
-      }
-      await store.attachWorkflowToSession(gate.sessionId, gate.workflowId, {
-        autoRun: false,
-        triggerMode: 'manual',
-        navigate: false,
-      });
-      return undefined;
+      throw new BridgeSafeError(RETIRED_WORKFLOW_REFUSAL);
     }
 
     default: {
@@ -743,8 +679,6 @@ const GENERIC_MASKS: ReadonlyMap<string, string> = new Map([
   ['spawnAgent', SPAWN_AGENT_MASK],
   ['resolveComment', SPAWN_AGENT_MASK],
   ['setContextSlot', 'could not update context'],
-  ['advanceStep', 'could not advance workflow'],
-  ['spawnWorkflow', 'could not attach workflow'],
   ['send', 'send failed'],
   ['createSessionFromIssue', 'could not create session'],
   ['queryFileDiff', 'could not load file diff'],

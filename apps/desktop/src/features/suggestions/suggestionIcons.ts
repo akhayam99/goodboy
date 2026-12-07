@@ -3,7 +3,6 @@ import { CONCEPT_ICONS } from '../../shared/components/conceptIcons';
 import type { SuggestionKind } from './types';
 
 export const SUGGESTION_ICONS: Record<SuggestionKind, IconGlyph> = {
-  'workflow-next-step': CONCEPT_ICONS.nextSteps,
   'plan-ready': CONCEPT_ICONS.plans,
   'resolve-threads': CONCEPT_ICONS.resolve,
   'rebase-project': CONCEPT_ICONS.branch,
@@ -21,7 +20,6 @@ export const SUGGESTION_ICONS: Record<SuggestionKind, IconGlyph> = {
   'move-tracker-item': CONCEPT_ICONS.issues,
   'close-worktree': CONCEPT_ICONS.delete,
   'archive-session': CONCEPT_ICONS.archive,
-  'continue-with-workflow': CONCEPT_ICONS.workflows,
   'run-failing-test': CONCEPT_ICONS.terminal,
   'next-script': CONCEPT_ICONS.scripts,
   'rerun-check': CONCEPT_ICONS.retry,

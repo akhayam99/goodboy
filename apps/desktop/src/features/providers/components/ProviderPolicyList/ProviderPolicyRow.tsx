@@ -71,7 +71,7 @@ export const ProviderPolicyRow = ({
           onClick={onToggleExpand}
           className="flex min-w-0 flex-1 flex-col items-start text-left"
         >
-          <span className="flex items-center gap-2 text-row text-foreground">
+          <span className="flex items-center gap-2 text-ui text-foreground">
             {name}
             {row.isNew ? (
               <span

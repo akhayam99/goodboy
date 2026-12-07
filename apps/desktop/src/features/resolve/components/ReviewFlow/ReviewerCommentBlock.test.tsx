@@ -47,8 +47,8 @@ describe('the reviewer comment block', () => {
     render(<ReviewerCommentBlock commentThread={THREAD} />);
 
     const paragraph = screen.getByText('This retries forever on a 500.');
-    const root = paragraph.closest<HTMLElement>('[class*="[&_p]:text-comment"]');
-    expect(root?.className.split(' ')).toContain('text-comment');
+    const root = paragraph.closest<HTMLElement>('[class*="[&_p]:text-prose"]');
+    expect(root?.className.split(' ')).toContain('text-prose');
   });
 
   it('sets a bot comment body in the comment role too, paragraphs included', () => {
@@ -59,8 +59,8 @@ describe('the reviewer comment block', () => {
     );
 
     const paragraph = screen.getByText('This retries forever on a 500.');
-    const root = paragraph.closest<HTMLElement>('[class*="[&_p]:text-comment"]');
-    expect(root?.className.split(' ')).toContain('text-comment');
+    const root = paragraph.closest<HTMLElement>('[class*="[&_p]:text-prose"]');
+    expect(root?.className.split(' ')).toContain('text-prose');
   });
 
   it('says the comment is gone instead of rendering an empty block', () => {

@@ -12,7 +12,6 @@ export type BoardNavigation = {
   readonly openUnreadReply: (session: Session) => void;
   readonly openIDE: (session: Session) => void;
   readonly openQuestions: (session: Session) => void;
-  readonly openWorkflows: (session: Session) => void;
   readonly openPullRequest: (session: Session) => void;
   readonly openReview: (session: Session) => void;
 };
@@ -82,7 +81,6 @@ export const useBoardNavigation = (): BoardNavigation => {
             reason: 'open-question',
           }),
         }),
-      openWorkflows: (session) => openLens({ session, lens: 'workflows' }),
       openPullRequest: (session) => openLens({ session, lens: 'pr' }),
       openReview: openReviewOf,
     };

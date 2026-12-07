@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import type { Agent, Session } from '@goodboy/types';
 import { useObjectMenuTrigger } from '../../../actions/useObjectMenuTrigger';
 import { useAppStore } from '../../../../store';
@@ -11,11 +10,10 @@ type Props = {
   readonly session: Session;
   readonly agent: Agent;
   readonly brief: string | null;
-  readonly runHeading: ReactNode | undefined;
   readonly isInline: boolean;
 };
 
-export const AgentPaneTitle = ({ session, agent, brief, runHeading, isInline }: Props) => {
+export const AgentPaneTitle = ({ session, agent, brief, isInline }: Props) => {
   const kindOverride = useAppStore((state) => state.agentKindOverride[agent.id] ?? null);
   const kind = classifyAgent({ agent, override: kindOverride });
   const isAutoRoot = kind === 'auto';
@@ -31,17 +29,11 @@ export const AgentPaneTitle = ({ session, agent, brief, runHeading, isInline }: 
       onContextMenu={headerMenu.onContextMenu}
       onKeyDown={headerMenu.onKeyDown}
     >
-      {runHeading === undefined ? (
-        <>
-          {isChipShown ? <AgentKindChip kind={kind} /> : null}
-          {!isChipShown && isInline && !isAutoRoot ? (
-            <AgentKindChip kind={kind} density="bare" />
-          ) : null}
-          <AgentTitle agent={agent} sessionId={session.id} brief={brief} isInline={isInline} />
-        </>
-      ) : (
-        runHeading
-      )}
+      {isChipShown ? <AgentKindChip kind={kind} /> : null}
+      {!isChipShown && isInline && !isAutoRoot ? (
+        <AgentKindChip kind={kind} density="bare" />
+      ) : null}
+      <AgentTitle agent={agent} sessionId={session.id} brief={brief} isInline={isInline} />
     </span>
   );
 };

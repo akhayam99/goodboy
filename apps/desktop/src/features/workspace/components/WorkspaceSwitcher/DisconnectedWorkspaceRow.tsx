@@ -23,7 +23,7 @@ export const DisconnectedWorkspaceRow = ({ workspace, onReconnect }: Props) => {
     >
       <WorkspaceTile workspace={workspace} isDimmed />
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate text-row text-muted-foreground">{workspace.name}</span>
+        <span className="truncate text-ui text-muted-foreground">{workspace.name}</span>
         <span className="truncate text-meta text-faint-foreground">Disconnected{since}</span>
       </span>
       <Button

@@ -28,5 +28,5 @@ export const useDraftPlanComments = ({ sessionId, plan }: Params): boolean => {
   const drafts = comments.filter(
     (comment) => comment.artifactId === plan.id && comment.status === 'draft',
   );
-  return planPrimaryOf({ plan, run: null, drafts }).isSecondary;
+  return planPrimaryOf({ plan, drafts }).isSecondary;
 };

@@ -5,7 +5,5 @@ export const QUIET_DOCK: ConversationDockSlots = {
   hasAsks: false,
   live: { phrase: 'Thinking', startedAt: null, waitingFor: null, stepAgentId: null },
   stop: null,
-  stopLabel: null,
-  liveSentence: null,
   failure: null,
 };

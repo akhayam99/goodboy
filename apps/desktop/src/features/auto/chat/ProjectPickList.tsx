@@ -23,7 +23,7 @@ export const ProjectPickList = ({
   onQuery,
 }: Props) => (
   <div className="flex min-w-0 flex-col gap-1">
-    {hasInSession ? <p className="text-eyebrow text-muted-foreground">In this session</p> : null}
+    {hasInSession ? <p className="text-meta text-muted-foreground">In this session</p> : null}
     <ul aria-label="Projects" className="flex min-w-0 flex-col">
       {shown.map((candidate) => (
         <li key={candidate.key} className="flex h-7 min-w-0 items-center gap-2">

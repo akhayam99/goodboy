@@ -1,4 +1,4 @@
-import { AUTO_GATES, buildAutoSystemPrompt } from '@goodboy/core/auto';
+import { buildAutoSystemPrompt } from '@goodboy/core/auto';
 import { getAutoTreeByRootAgent, getSessionById } from '@goodboy/db';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { tauriDatabase } from '../../../../shared/lib/db';
@@ -30,7 +30,6 @@ export const autoSystemPromptOf = async ({
     tree === null ? false : await readIsLeadClosing({ db: tauriDatabase, treeId: tree.id });
   const guide = tree === null ? null : await ensureRunGuide({ db: tauriDatabase, treeId: tree.id });
   return buildAutoSystemPrompt({
-    isDelegationEnabled: AUTO_GATES.isDelegationEnabled,
     level,
     guidance,
     isLeadClosing,

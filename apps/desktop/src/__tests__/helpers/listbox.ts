@@ -5,9 +5,6 @@ type Params = {
   readonly value: string;
 };
 
-export const listboxValueOf = ({ trigger }: { trigger: HTMLElement }): string =>
-  trigger.getAttribute('data-value') ?? '';
-
 export const chooseListboxValue = ({ trigger, value }: Params): void => {
   if (trigger.getAttribute('aria-expanded') !== 'true') {
     fireEvent.click(trigger);

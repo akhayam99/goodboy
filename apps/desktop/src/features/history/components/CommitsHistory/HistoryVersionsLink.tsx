@@ -16,7 +16,7 @@ export const HistoryVersionsLink = ({ count, onOpen }: Props) => (
     >
       <span className="flex items-center gap-2">
         <ChevronRight size={ICON_SIZE.row} aria-hidden className="shrink-0 text-faint-foreground" />
-        <span className="text-row text-muted-foreground">Previous versions</span>
+        <span className="text-ui text-muted-foreground">Previous versions</span>
       </span>
       <span className="text-meta tabular-nums text-faint-foreground">{count}</span>
     </SelectableRow>

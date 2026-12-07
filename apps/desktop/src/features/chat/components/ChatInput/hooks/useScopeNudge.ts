@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import type { Session } from '@goodboy/types';
 import type { NudgeOutcome } from '@goodboy/db';
-import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
+import { useAppStore } from '../../../../../store';
 import type { AgentKind } from '../../../../session/agent-kind';
-import { hasActiveWorkflowRun } from '../../../../workflows/activeWorkflowRuns';
 import { detectScopeMismatch, type ScopeMismatch } from '../../../utils/scope-mismatch';
 import type { PendingAttachment } from '../../../../attachments/pendingAttachment';
 
@@ -22,7 +21,6 @@ type UseScopeNudgeArgs = {
 export const useScopeNudge = ({ session, activeAgentKind, isRunning }: UseScopeNudgeArgs) => {
   const [scopePending, setScopePending] = useState<ScopePending | null>(null);
   const [scopeNudgeEventId, setScopeNudgeEventId] = useState<string | null>(null);
-  const sessionAgents = useAppStore((s) => s.sessionPhaseRuns[session.id] ?? EMPTY_ARRAY);
   const recordNudgeShown = useAppStore((s) => s.recordNudgeShown);
   const recordNudgeOutcome = useAppStore((s) => s.recordNudgeOutcome);
 
@@ -38,12 +36,7 @@ export const useScopeNudge = ({ session, activeAgentKind, isRunning }: UseScopeN
     content: string,
     atts: ReadonlyArray<PendingAttachment>,
   ): Promise<boolean> => {
-    if (
-      isRunning ||
-      scopePending !== null ||
-      activeAgentKind === null ||
-      hasActiveWorkflowRun({ workflowRuns: session.workflowRuns, agents: sessionAgents })
-    ) {
+    if (isRunning || scopePending !== null || activeAgentKind === null) {
       return false;
     }
     const mismatch = detectScopeMismatch({ input: content, agentKind: activeAgentKind });

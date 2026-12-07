@@ -14,7 +14,6 @@ import { autoDefaultRouting } from '../autoDefaultRouting';
 import { useShowToast } from '../../../shared/components/Toast/useShowToast';
 import { detachFromAuto } from '../detachFromAuto';
 import { moveToAuto } from '../moveToAuto';
-import { useIsAutoReleased } from '../useIsAutoReleased';
 import { NAMES } from '../../../shared/utils/names';
 
 type Props = {
@@ -35,7 +34,6 @@ export const MoveToAutoPanel = ({ sessionId, agent, onClose }: Props) => {
   const navigate = useAppStore((state) => state.navigate);
   const undoable = useAppStore((state) => state.undoable);
   const showToast = useShowToast();
-  const isReleased = useIsAutoReleased();
   const connected = useAppStore(
     useShallow((state) => autoRoutableProviders({ providers: state.providers })),
   );
@@ -67,7 +65,6 @@ export const MoveToAutoPanel = ({ sessionId, agent, onClose }: Props) => {
         sessionId,
         agentId: agent.id,
         instruction,
-        isReleased,
         ...(picked !== null &&
           picked.provider !== '' && { routing: { ...picked, provider: picked.provider } }),
         attachments: await toAttachmentInputs(files.attachments),
@@ -105,7 +102,7 @@ export const MoveToAutoPanel = ({ sessionId, agent, onClose }: Props) => {
   return (
     <div className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <span className="text-row text-foreground">What should the Lead do next?</span>
+        <span className="text-ui text-foreground">What should the Lead do next?</span>
         <p className="text-meta text-muted-foreground">
           {agent.name} keeps its chat and its files. The Lead takes over from here and hands new
           work to new agents.

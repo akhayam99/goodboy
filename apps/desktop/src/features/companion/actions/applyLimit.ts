@@ -1,7 +1,7 @@
 import type { AppStore } from '../../../store/store';
 import { doneResult, failedResult, refusedResult } from './handlerResults';
 import type { DecidePorts, HandlerResult } from './handlerTypes';
-import { sessionIdOf, treeIdOf, workflowRunIdOf } from './ids';
+import { sessionIdOf, treeIdOf } from './ids';
 import type { LimitTarget } from './limitTargets';
 
 type Params = {
@@ -30,13 +30,7 @@ export const applyLimit = async ({
       return doneResult();
     }
     if (target.kind === 'run') {
-      await store.setWorkflowRunSpendLimit(
-        session,
-        workflowRunIdOf({ value: runId }),
-        nextLimit,
-        target.mode,
-      );
-      return doneResult();
+      return refusedResult({ code: 'unknown-target', message: "This run isn't on your Mac." });
     }
     const outcome = await ports.setTreeCap({
       sessionId: session,

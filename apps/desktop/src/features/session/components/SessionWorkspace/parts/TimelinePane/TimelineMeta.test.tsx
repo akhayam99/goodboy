@@ -10,7 +10,6 @@ import { TimelineFeedState } from './TimelineFeedState';
 import { TimelineModelCell } from './TimelineModelCell';
 import { TimelineProviderGlyph } from './TimelineProviderGlyph';
 import { TimelineRowMeta } from './TimelineRowMeta';
-import { TimelineRowStateLine } from './TimelineRowStateLine';
 
 afterEach(cleanup);
 
@@ -237,15 +236,6 @@ describe('TimelineRowMeta note', () => {
 
     expect(within(container).getByTestId('work-time').getAttribute('data-note')).toBeNull();
     expect(screen.queryByText('Longer than usual')).toBeNull();
-  });
-});
-
-describe('TimelineRowStateLine', () => {
-  it('takes no space on a row without a state word', () => {
-    const { container } = render(<TimelineRowStateLine state={DONE_ROW_STATE} />);
-
-    expect(container.querySelector('[data-testid="timeline-row-state"]')).toBeNull();
-    expect(container.children).toHaveLength(0);
   });
 });
 

@@ -78,7 +78,7 @@ export const StorageHistory = () => {
       <Band>
         <BandRow>
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-row text-foreground">Archived transcripts</span>
+            <span className="text-ui text-foreground">Archived transcripts</span>
             <span className="text-meta text-faint-foreground">
               Streamed events of {pluralize(stats.archivedSessionCount, 'archived session')}. Final
               messages stay.
@@ -112,7 +112,7 @@ export const StorageHistory = () => {
         </BandRow>
         <BandRow>
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-row text-foreground">Saved versions</span>
+            <span className="text-ui text-foreground">Saved versions</span>
             <span className="text-meta text-faint-foreground">
               Files as they were before each agent turn in your folders. Kept until 30 days after
               each session ends.
@@ -124,7 +124,7 @@ export const StorageHistory = () => {
         </BandRow>
         <BandRow>
           <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-row text-foreground">App data</span>
+            <span className="text-ui text-foreground">App data</span>
             <span className="text-meta text-faint-foreground">
               Database {formatBytes({ bytes: stats.databaseBytes })}
               {copies === 0

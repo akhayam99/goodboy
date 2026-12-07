@@ -7,7 +7,7 @@ export const TaskBlock = () => {
 
   return (
     <div className="flex flex-col gap-1">
-      <span className="text-eyebrow text-faint-foreground">Task</span>
+      <span className="text-meta text-faint-foreground">Task</span>
       <p className={cn('text-ui text-muted-foreground', isOpen ? '' : 'line-clamp-2')}>
         The included list inside the white <InlineCode>DrawerCard</InlineCode> has no list styling,
         so the bullets hang outside the card. Make them sit inside the card, aligned with its

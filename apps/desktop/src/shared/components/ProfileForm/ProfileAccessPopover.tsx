@@ -43,7 +43,7 @@ export const ProfileAccessPopover = () => {
           aria-haspopup="dialog"
           aria-expanded={dropdown.open}
           onClick={dropdown.toggle}
-          className="text-control text-primary underline-offset-2 hover:underline"
+          className="text-meta text-primary underline-offset-2 hover:underline"
         >
           See who reads what
         </button>

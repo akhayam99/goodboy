@@ -1,7 +1,6 @@
-import type { BudgetRule, ProviderName, SessionBudget, WorkflowRun } from '@goodboy/types';
+import type { BudgetRule, ProviderName, SessionBudget } from '@goodboy/types';
 
 type Params = {
-  readonly run: WorkflowRun | null;
   readonly sessionBudget: SessionBudget | null;
   readonly budgetRules: ReadonlyArray<BudgetRule>;
   readonly providers: ReadonlyArray<ProviderName>;
@@ -15,18 +14,10 @@ const isLimitAmount = ({ usd }: AmountParams): boolean =>
   usd != null && Number.isFinite(usd) && usd > 0;
 
 export const isWorkflowRunLimited = ({
-  run,
   sessionBudget,
   budgetRules,
   providers,
 }: Params): boolean => {
-  if (
-    run !== null &&
-    isLimitAmount({ usd: run.spendLimitUsd }) &&
-    (run.spendLimitMode ?? 'pause') === 'pause'
-  ) {
-    return true;
-  }
   if (
     sessionBudget !== null &&
     sessionBudget.onExceed === 'pause' &&

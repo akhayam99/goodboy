@@ -142,27 +142,4 @@ describe('a press whose send is refused ends in a result', () => {
       useAppStore.getState().keepWorkingOnStep({ sessionId: session.id, agentId: stuckStep.id }),
     ).rejects.toThrow(LIMIT);
   });
-
-  it('Answer on a blocked step throws the refusal', async () => {
-    await expect(
-      useAppStore
-        .getState()
-        .answerBlockedStep({ sessionId: session.id, agentId: blockedStep.id, text: 'Alias it' }),
-    ).rejects.toThrow(LIMIT);
-  });
-
-  it('Ask to continue says why in a notice', async () => {
-    await useAppStore
-      .getState()
-      .askAgentToContinue({ sessionId: session.id, agentId: runningStep.id });
-
-    await vi.waitFor(() => {
-      expect(
-        useAppStore.getState().notifications.map((entry) => [entry.title, entry.body]),
-      ).toContainEqual([
-        "Couldn't ask the agent to continue",
-        `${LIMIT} You can still skip this step.`,
-      ]);
-    });
-  });
 });

@@ -113,7 +113,7 @@ export const ReplyTemplatesBand = ({ saves, noChangePreview }: Props) => {
 
   return (
     <Disclosure
-      label={<span className="text-row text-foreground">Reply wording</span>}
+      label={<span className="text-ui text-foreground">Reply wording</span>}
       isOpen={isShown}
       onToggle={() => setIsOpen(!isShown)}
       actions={

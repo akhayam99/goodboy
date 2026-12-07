@@ -12,6 +12,37 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.52.0
+
+You choose from which level the Lead opens a pull request, text reads in fewer, clearer styles, and Goodboy opens with less to load.
+
+This version updates your data in one direction. To go back to 0.51, restore the backup Goodboy made before updating.
+
+### New
+
+#### Choose from which level the Lead opens a pull request
+<!-- gb area=settings pr=2710 -->
+
+Settings has a row for when the Lead opens a pull request by itself: from level 1 to 5, or never. Under that level it asks first, and at levels 1 and 2 it now asks by default. The initiative picker says for each level whether the Lead opens one. If you had set the Lead to ask before every pull request, the row starts on never.
+
+### Improved
+
+#### Fewer text styles across the app
+<!-- gb area=app pr=2690 -->
+
+Headings, messages, labels and status lines share nine text styles instead of seventeen, so quiet text no longer splits into four near-equal greys. Captions in the side rails grow from 9 to 11 px.
+
+#### Goodboy starts with less to load
+<!-- gb area=app pr=2698 -->
+
+A launch fetches about a sixth less code. The session page loads in the first quiet moment after start, so opening a session shows no blank.
+
+### Fixed
+
+- The pull request panel in the dock now comes back after a restart. <!-- gb area=app -->
+- Agent pages show every level of the trail above them, and a crumb that is still loading shows a placeholder. <!-- gb area=sessions -->
+- A Board row with no branch opens the session Overview. <!-- gb area=sessions -->
+
 ## Goodboy v0.51.3
 
 A workspace opens at once, the session name takes you to the Overview, and the calendar list opens under its button.
@@ -21,7 +52,6 @@ A workspace opens at once, the session name takes you to the Overview, and the c
 - Opening a workspace shows it at once, and its sessions fill in right after. <!-- gb area=app -->
 - The session name at the top of a run opens the Overview again and stays there. <!-- gb area=sessions pr=2717 -->
 - The calendar list opens in a popover under its button instead of pushing the week down. <!-- gb area=app pr=2716 -->
-
 
 ## Goodboy v0.51.2
 

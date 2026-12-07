@@ -63,5 +63,4 @@ const NewDrawerScene = ({ state }: Props) => {
 export const U24_NEW_DRAWER_SCENES = {
   'new-drawer-write': () => <NewDrawerScene state={{ form: 'report', width: 1440 }} />,
   'new-drawer-write-wireframe': () => <NewDrawerScene state={{ form: 'wireframe', width: 1440 }} />,
-  'new-drawer-narrow': () => <NewDrawerScene state={{ form: 'report', width: 1100 }} />,
 };

@@ -270,11 +270,11 @@ export const DemoCoachMark = ({ coach, scale, bounds, isSpotlit, onHide, onOffer
         )}
         <div className="flex items-start justify-between gap-2">
           {coach.offer === undefined ? (
-            <p className="text-row text-foreground">{coach.copy}</p>
+            <p className="text-ui text-foreground">{coach.copy}</p>
           ) : (
             <div className="flex min-w-0 flex-col gap-1">
               <p className="text-meta text-muted-foreground">{coach.offer.eyebrow}</p>
-              <p className="text-row text-foreground">{coach.offer.title}</p>
+              <p className="text-ui text-foreground">{coach.offer.title}</p>
               <p className="text-meta text-muted-foreground">{coach.offer.note}</p>
             </div>
           )}

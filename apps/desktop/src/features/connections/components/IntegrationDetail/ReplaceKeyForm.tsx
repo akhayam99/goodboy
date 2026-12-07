@@ -41,7 +41,7 @@ export const ReplaceKeyForm = ({ workspaceId, tool, label, keyKind, onSaved, onC
         void save();
       }}
     >
-      <label htmlFor={inputId} className="text-row text-foreground">
+      <label htmlFor={inputId} className="text-ui text-foreground">
         {`New ${keyKind.toLowerCase()}`}
       </label>
       <Input

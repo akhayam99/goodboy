@@ -109,7 +109,7 @@ describe('cross-feature imports only ever shrink', () => {
     const deep = measureDeep(productImports());
 
     expect(sum(deep)).toBeGreaterThan(100);
-    expect(deep['session -> workflows']).toBeGreaterThan(0);
+    expect(deep['session -> context']).toBeGreaterThan(0);
   });
 
   it('never adds a deep import from one feature into another feature components or hooks', () => {

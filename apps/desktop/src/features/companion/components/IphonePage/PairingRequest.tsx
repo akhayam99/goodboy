@@ -21,7 +21,7 @@ export const PairingRequest = ({ pending, isBusy, onDecide }: Props) => (
     body={
       <>
         {pending.name} scanned your code. Allow only if your iPhone shows{' '}
-        <span className="text-row text-foreground tabular-nums">{pending.code}</span>.
+        <span className="text-ui text-foreground tabular-nums">{pending.code}</span>.
       </>
     }
     actions={

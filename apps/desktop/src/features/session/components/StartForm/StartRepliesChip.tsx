@@ -20,6 +20,6 @@ export const StartRepliesChip = ({ value, isDisabled }: Props) => (
     className="max-w-full"
   >
     <span className="shrink-0 text-faint-foreground">{LABEL}:</span>
-    <span className="min-w-0 max-w-56 truncate text-eyebrow text-foreground">{value}</span>
+    <span className="min-w-0 max-w-56 truncate text-meta text-foreground">{value}</span>
   </Button>
 );

@@ -1,33 +1,55 @@
 // @vitest-environment happy-dom
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, renderHook } from '@testing-library/react';
-import type { HistoryBackup, MountId, ProjectId, SessionId } from '@goodboy/types';
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('@goodboy/db', async () =>
+  (await import('../../../../../store/storyHarness')).dbModuleMock({
+    getDraftHistoryPlan: async () => null,
+    markHistoryPlan: async () => undefined,
+  }),
+);
+vi.mock('../../../../../shared/lib/db', async () =>
+  (await import('../../../../../store/storyHarness')).dbLibModuleMock(),
+);
+
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
+import type { HistoryBackup, MountId, WorktreeStatus } from '@goodboy/types';
 import type { HistoryRun } from '../../../../../store/slices/history/types';
-
-const SESSION_ID = 'session-ledger' as SessionId;
-const MOUNT_ID = 'mount-ledger' as MountId;
-
-const h = vi.hoisted(() => ({ state: {} as Record<string, unknown> }));
-
-vi.mock('../../../../../store', () => ({
-  useAppStore: Object.assign(
-    <T>(selector: (state: Record<string, unknown>) => T) => selector(h.state),
-    { getState: () => h.state, subscribe: () => () => undefined },
-  ),
-}));
-
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  storySpies,
+  stubStoryInvoke,
+  type StoryStore,
+} from '../../../../../store/storyHarness';
+import { resetWorktreeStatusCache } from '../../../../../store/runtime/worktreeStatuses/cache';
+import { worktreeStatusOf } from '../../../../../test/worktreeStatusOf';
+import {
+  harborline,
+  ledgerCore,
+  mountOf,
+  sessionOf,
+} from '../../../../workspace/testing/sessionColumn';
 import { useHistoryRunFlow } from './index';
 
+const session = sessionOf({ goal: 'Reconcile the Harborline ledger export' });
+const mount = mountOf({ session, project: ledgerCore });
+
 const IDENTITY = {
-  worktreePath: '/w/payments',
-  branch: 'hl/ledger-export',
-  projectId: 'project-payments' as ProjectId,
+  worktreePath: mount.worktreePath,
+  branch: mount.branch,
+  projectId: ledgerCore.id,
 };
 
 const RUN: HistoryRun = {
-  sessionId: SESSION_ID,
-  mountId: MOUNT_ID,
+  sessionId: session.id,
+  mountId: mount.mountId,
   origin: 'plan',
   phase: 'applied',
   planId: 'plan-1',
@@ -55,174 +77,196 @@ const BACKUP: HistoryBackup = {
   isLegacy: false,
 };
 
-const setup = ({ hasUpstream = true, mountId = MOUNT_ID as MountId | null } = {}) => {
-  const actions = {
-    reportError: vi.fn(async () => undefined),
-    loadHistoryDraft: vi.fn(async () => undefined),
-    discardHistoryDraft: vi.fn(async () => undefined),
-    applyHistoryDraft: vi.fn(async () => 'applied'),
-    applyRewrittenHistory: vi.fn(async () => 'applied'),
-    rewriteDraftWithAgent: vi.fn(async () => undefined),
-    pushHistoryRewrite: vi.fn(async () => 'pushed'),
-    restoreHistory: vi.fn(async () => 'restored'),
-    bringOriginIntoHistory: vi.fn(async () => 'applied'),
-    dismissHistoryRun: vi.fn(),
-  };
-  h.state = { ...actions };
-  const view = renderHook(() => useHistoryRunFlow({ sessionId: SESSION_ID, mountId, hasUpstream }));
-  return { actions, view };
+const statusOf = (): WorktreeStatus => ({ ...worktreeStatusOf({}), head: 'head-sha' });
+
+const commandCalls = ({ command }: { readonly command: string }) =>
+  storySpies.tauriInvoke.mock.calls.filter(([name]) => name === command);
+
+const restoreArgs = () => commandCalls({ command: 'history_restore' }).map(([, args]) => args);
+
+type StubParams = {
+  readonly onRestore?: () => unknown;
 };
 
-const flow = (view: ReturnType<typeof setup>['view']) => {
+const stubHistory = ({ onRestore }: StubParams = {}): void => {
+  stubStoryInvoke({
+    worktree_status: statusOf(),
+    history_remote_lease: { kind: 'included', sha: 'remote-sha' },
+    history_restore:
+      onRestore ?? (() => ({ kind: 'moved', head: 'restored-head', backupRef: 'refs/b/restored' })),
+    git_push_with_lease: { kind: 'pushed' },
+    worktree_commits: [],
+    history_graph: null,
+    gh_run: { stdout: '', stderr: '', exitCode: 1 },
+  });
+};
+
+type SetupParams = {
+  readonly hasUpstream?: boolean;
+  readonly mountId?: MountId | null;
+};
+
+const setup = ({ hasUpstream = true, mountId = mount.mountId }: SetupParams = {}) =>
+  renderHook(() => useHistoryRunFlow({ sessionId: session.id, mountId, hasUpstream }));
+
+const flow = (view: ReturnType<typeof setup>) => {
   if (view.result.current === null) {
     throw new Error('no flow');
   }
   return view.result.current;
 };
 
-afterEach(() => cleanup());
+let store: StoryStore;
+
+beforeAll(async () => {
+  store = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  resetWorktreeStatusCache();
+  stubHistory();
+  store.setState({
+    workspaces: [harborline],
+    currentWorkspaceId: harborline.id,
+    projects: [ledgerCore],
+    sessions: [session],
+    sessionProjectMounts: { [session.id]: [mount] },
+    historyRuns: { [mount.mountId]: RUN },
+  });
+});
+
+afterEach(() => {
+  cleanup();
+  resetWorktreeStatusCache();
+});
 
 describe('useHistoryRunFlow', () => {
   it('has no handlers without a mount', () => {
-    const { view } = setup({ mountId: null });
+    const view = setup({ mountId: null });
     expect(view.result.current).toBeNull();
   });
 
   it('restores a chosen backup and pushes only when the branch has an upstream', async () => {
     const online = setup({ hasUpstream: true });
     await act(async () => {
-      flow(online.view).restoreBackup(BACKUP);
+      flow(online).restoreBackup(BACKUP);
     });
-    expect(online.actions.restoreHistory).toHaveBeenCalledWith({
-      sessionId: SESSION_ID,
-      mountId: MOUNT_ID,
-      backupRef: 'refs/b/1',
-      shouldPush: true,
-    });
+    await waitFor(() => expect(commandCalls({ command: 'git_push_with_lease' })).toHaveLength(1));
+    expect(restoreArgs()).toEqual([
+      { args: expect.objectContaining({ backupRef: 'refs/b/1', branch: mount.branch }) },
+    ]);
+    expect(store.getState().historyRuns[mount.mountId]?.phase).toBe('restored');
     cleanup();
+    storySpies.tauriInvoke.mockClear();
+    stubHistory();
+
     const local = setup({ hasUpstream: false });
     await act(async () => {
-      flow(local.view).restoreBackup({ ...BACKUP, refName: 'refs/b/2' });
+      flow(local).restoreBackup({ ...BACKUP, refName: 'refs/b/2' });
     });
-    expect(local.actions.restoreHistory).toHaveBeenCalledWith({
-      sessionId: SESSION_ID,
-      mountId: MOUNT_ID,
-      backupRef: 'refs/b/2',
-      shouldPush: false,
-    });
+    await waitFor(() => expect(restoreArgs()).toHaveLength(1));
+    expect(commandCalls({ command: 'git_push_with_lease' })).toHaveLength(0);
   });
 
   it('undoes an applied rewrite from its own backup and pushes only after a push', async () => {
     const pushed = setup({ hasUpstream: true });
     await act(async () => {
-      flow(pushed.view).restoreApplied({ ...RUN, phase: 'pushed' });
+      flow(pushed).restoreApplied({ ...RUN, phase: 'pushed' });
     });
-    expect(pushed.actions.restoreHistory).toHaveBeenCalledWith({
-      sessionId: SESSION_ID,
-      mountId: MOUNT_ID,
-      backupRef: RUN.backupRef,
-      shouldPush: true,
-    });
+    await waitFor(() => expect(commandCalls({ command: 'git_push_with_lease' })).toHaveLength(1));
+    expect(restoreArgs()).toEqual([
+      { args: expect.objectContaining({ backupRef: RUN.backupRef }) },
+    ]);
     cleanup();
+    storySpies.tauriInvoke.mockClear();
+    stubHistory();
+    store.setState({ historyRuns: { [mount.mountId]: RUN } });
+
     const local = setup({ hasUpstream: true });
     await act(async () => {
-      flow(local.view).restoreApplied({ ...RUN, phase: 'applied' });
+      flow(local).restoreApplied({ ...RUN, phase: 'applied' });
     });
-    expect(local.actions.restoreHistory).toHaveBeenCalledWith(
-      expect.objectContaining({ shouldPush: false }),
-    );
+    await waitFor(() => expect(restoreArgs()).toHaveLength(1));
+    expect(commandCalls({ command: 'git_push_with_lease' })).toHaveLength(0);
   });
 
   it('never restores an applied rewrite that has no backup', async () => {
-    const { actions, view } = setup();
+    const view = setup();
     await act(async () => {
       flow(view).restoreApplied({ ...RUN, backupRef: null });
     });
-    expect(actions.restoreHistory).not.toHaveBeenCalled();
+    expect(restoreArgs()).toHaveLength(0);
+    expect(store.getState().historyRuns[mount.mountId]?.phase).toBe('applied');
   });
 
   it('pushes with the run guard values, then reloads the draft', async () => {
-    const { actions, view } = setup();
+    const view = setup();
     await act(async () => {
       flow(view).push(RUN);
     });
-    expect(actions.pushHistoryRewrite).toHaveBeenCalledWith({
-      sessionId: SESSION_ID,
-      mountId: MOUNT_ID,
-      origin: 'plan',
-      planId: 'plan-1',
-      expectedRemoteSha: 'remote-sha',
-      identity: IDENTITY,
-    });
-    expect(actions.loadHistoryDraft).toHaveBeenCalledWith({
-      sessionId: SESSION_ID,
-      mountId: MOUNT_ID,
-    });
+    await waitFor(() => expect(commandCalls({ command: 'history_graph' })).toHaveLength(1));
+    expect(commandCalls({ command: 'git_push_with_lease' })).toEqual([
+      [
+        'git_push_with_lease',
+        expect.objectContaining({
+          cwd: IDENTITY.worktreePath,
+          branch: IDENTITY.branch,
+          expectedRemoteSha: 'remote-sha',
+        }),
+      ],
+    ]);
+    expect(store.getState().historyDrafts[mount.mountId]?.branch).toBe(mount.branch);
   });
 
-  it('routes apply, discard, rewrite, bring origin, dismiss and refresh to their actions', async () => {
-    const { actions, view } = setup();
+  it('dismisses the run and reloads the draft on refresh', async () => {
+    const view = setup();
     await act(async () => {
-      flow(view).apply(true);
-      flow(view).discard();
-      flow(view).rewriteWithAgent();
-      flow(view).bringOrigin();
+      flow(view).refresh();
     });
-    flow(view).dismiss();
-    flow(view).refresh();
-    const ids = { sessionId: SESSION_ID, mountId: MOUNT_ID };
-    expect(actions.applyHistoryDraft).toHaveBeenCalledWith({ ...ids, shouldPush: true });
-    expect(actions.discardHistoryDraft).toHaveBeenCalledWith(ids);
-    expect(actions.rewriteDraftWithAgent).toHaveBeenCalledWith(ids);
-    expect(actions.bringOriginIntoHistory).toHaveBeenCalledWith(ids);
-    expect(actions.dismissHistoryRun).toHaveBeenCalledWith(ids);
-    expect(actions.loadHistoryDraft).toHaveBeenCalledWith(ids);
+    await waitFor(() => expect(store.getState().historyDrafts[mount.mountId]).toBeDefined());
+    act(() => {
+      flow(view).dismiss();
+    });
+    expect(store.getState().historyRuns[mount.mountId]).toBeUndefined();
   });
 
-  it('applies the agent rewrite with the push choice', async () => {
-    const { actions, view } = setup();
-    await act(async () => {
-      flow(view).applyRewritten(false);
-    });
-    expect(actions.applyRewrittenHistory).toHaveBeenCalledWith({
-      sessionId: SESSION_ID,
-      mountId: MOUNT_ID,
-      shouldPush: false,
-    });
-  });
-
-  it('runs one apply at a time and one restore at a time', async () => {
-    const { actions, view } = setup();
+  it('runs one restore at a time', async () => {
     const gate = { release: (): void => undefined };
-    actions.applyHistoryDraft.mockImplementation(
-      () =>
-        new Promise<string>((resolve) => {
-          gate.release = () => resolve('applied');
-        }),
-    );
-    await act(async () => {
-      flow(view).apply(true);
-      flow(view).applyRewritten(true);
+    const held = new Promise<unknown>((resolve) => {
+      gate.release = () =>
+        resolve({ kind: 'moved', head: 'restored-head', backupRef: 'refs/b/restored' });
     });
-    expect(actions.applyHistoryDraft).toHaveBeenCalledTimes(1);
-    expect(actions.applyRewrittenHistory).not.toHaveBeenCalled();
-    await act(async () => {
-      gate.release();
-    });
-    const release = { fn: (): void => undefined };
-    actions.restoreHistory.mockImplementation(
-      () =>
-        new Promise<string>((resolve) => {
-          release.fn = () => resolve('restored');
-        }),
-    );
+    stubHistory({ onRestore: () => held });
+    const view = setup({ hasUpstream: false });
+
     await act(async () => {
       flow(view).restoreBackup(BACKUP);
       flow(view).restoreApplied(RUN);
     });
-    expect(actions.restoreHistory).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(restoreArgs()).toHaveLength(1));
     await act(async () => {
-      release.fn();
+      gate.release();
     });
+
+    expect(restoreArgs()).toHaveLength(1);
+    await waitFor(() =>
+      expect(store.getState().historyRuns[mount.mountId]?.phase).toBe('restored'),
+    );
+  });
+
+  it('tells the user when a restore fails', async () => {
+    stubHistory({
+      onRestore: () => {
+        throw new Error('the backup is gone');
+      },
+    });
+    const view = setup({ hasUpstream: false });
+
+    await act(async () => {
+      flow(view).restoreBackup(BACKUP);
+    });
+
+    await waitFor(() => expect(store.getState().historyRuns[mount.mountId]?.phase).toBe('stopped'));
   });
 });

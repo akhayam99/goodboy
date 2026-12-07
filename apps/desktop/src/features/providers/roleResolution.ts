@@ -1,4 +1,4 @@
-import { getDefaultTurnModel, resolveSlot, type Resolution } from '@goodboy/core/providers';
+import { getDefaultTurnModel, resolveSlot } from '@goodboy/core/providers';
 import type { AgentRole, ProviderId, RoleModelPreferences, StepSize } from '@goodboy/types';
 
 type RoleParams = {
@@ -10,9 +10,6 @@ type OnProviderParams = RoleParams & {
   readonly provider: ProviderId;
   readonly size?: StepSize | null;
 };
-
-export const roleResolutionOf = ({ role, roleModels = null }: RoleParams): Resolution =>
-  resolveSlot({ slot: { kind: 'role', id: role }, layers: { workspace: { roleModels } } });
 
 export const modelOnProvider = ({
   role,

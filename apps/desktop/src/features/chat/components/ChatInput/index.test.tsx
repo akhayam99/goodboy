@@ -1089,26 +1089,26 @@ describe('ChatInput, composer flows', () => {
     render(<ChatInput session={makeSession()} />);
     const textarea = screen.getByRole('textbox') as HTMLTextAreaElement;
 
-    await user.type(textarea, '~');
-    expect(screen.getByText('no workflows yet. create one in workspace settings')).toBeDefined();
+    await user.type(textarea, '$');
+    expect(screen.getByText('Add a folder to this session to run its scripts.')).toBeDefined();
     await user.keyboard('{Enter}');
 
     expect(sendTurnMock).not.toHaveBeenCalled();
-    expect(textarea.value).toBe('~');
+    expect(textarea.value).toBe('$');
 
     await user.keyboard('{Escape}');
-    expect(screen.queryByText('no workflows yet. create one in workspace settings')).toBeNull();
-    expect(textarea.value).toBe('~');
+    expect(screen.queryByText('Add a folder to this session to run its scripts.')).toBeNull();
+    expect(textarea.value).toBe('$');
   });
 
   it('sends a prefixed message on Enter once the menu is closed', async () => {
     const user = userEvent.setup();
     render(<ChatInput session={makeSession()} />);
 
-    await user.type(screen.getByRole('textbox'), '~');
+    await user.type(screen.getByRole('textbox'), '$');
     await user.keyboard('{Escape}{Enter}');
 
-    expect(sendTurnMock).toHaveBeenCalledWith(expect.objectContaining({ content: '~' }));
+    expect(sendTurnMock).toHaveBeenCalledWith(expect.objectContaining({ content: '$' }));
   });
 
   it('inserts the picked prefix from the plus menu, opens its menu and focuses the textarea', async () => {
@@ -1117,10 +1117,10 @@ describe('ChatInput, composer flows', () => {
     const textarea = screen.getByRole('textbox') as HTMLTextAreaElement;
 
     await user.click(screen.getByRole('button', { name: 'Add to message' }));
-    await user.click(screen.getByRole('menuitem', { name: /Workflows/ }));
+    await user.click(screen.getByRole('menuitem', { name: /Run a script/ }));
 
-    expect(textarea.value).toBe('~');
-    expect(screen.getByText('no workflows yet. create one in workspace settings')).toBeDefined();
+    expect(textarea.value).toBe('$');
+    expect(screen.getByText('Add a folder to this session to run its scripts.')).toBeDefined();
     expect(document.activeElement).toBe(textarea);
   });
 

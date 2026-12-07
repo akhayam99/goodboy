@@ -18,7 +18,7 @@ export const FieldErrorScene = () => {
   return (
     <main className="flex min-h-screen bg-background py-8 text-foreground">
       <PageColumn width="measure" className="flex flex-col gap-2">
-        <label htmlFor="branch-template" className="text-row text-foreground">
+        <label htmlFor="branch-template" className="text-ui text-foreground">
           Branch template for Harborline
         </label>
         <Input

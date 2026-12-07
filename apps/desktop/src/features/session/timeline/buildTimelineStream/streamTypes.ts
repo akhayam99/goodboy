@@ -6,7 +6,6 @@ import type {
   TimelineLearningEntry,
   TimelinePlanEntry,
   TimelineQuestionEntry,
-  TimelineRunEntry,
 } from '../buildTimelineGroups';
 import type {
   TimelineBranchEntry,
@@ -20,7 +19,6 @@ import type { GroupSummary } from '../groupSummary';
 import type { TimelineGap, TimelineRowGrade } from '../../../workTreeModel/timelineRhythm';
 
 export type TimelineStreamEntry =
-  | TimelineRunEntry
   | TimelineAgentEntry
   | TimelinePlanEntry
   | TimelineArtifactEntry
