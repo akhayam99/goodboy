@@ -1,5 +1,6 @@
 import type { WorkspaceId } from '@goodboy/types';
 import type { LaunchReads } from '../workspaces/launchReads';
+import { boardPaintNav } from '../workspaces/boardPaintNav';
 import { switchEpoch } from '../workspaces/switchEpoch';
 import { showLaunchShell } from './showLaunchShell';
 import type { GetFn, SetFn } from './types';
@@ -23,10 +24,11 @@ export const openLaunchWorkspace = async ({
   launch,
 }: Params): Promise<LaunchOpen> => {
   showLaunchShell({ set, id });
+  boardPaintNav.clear();
   const opening = get().setCurrentWorkspace({ id, launch });
   const epoch = switchEpoch.value;
   await opening;
-  const isLatest = switchEpoch.value === epoch;
+  const isLatest = switchEpoch.value === epoch && !boardPaintNav.hasMovedSince({ state: get() });
   const switchError = get().workspaceSwitchError;
   const failure =
     switchError !== null && switchError.workspaceId === id ? switchError.message : null;

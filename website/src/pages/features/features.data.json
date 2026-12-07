@@ -236,7 +236,7 @@
       "items": [
         {
           "title": "Session overview",
-          "text": "Read a session as one page: the goal, what needs you, what runs and where each branch stands.",
+          "text": "Read a session as one page, with its goal, what needs you, what runs and where each branch stands.",
           "group": "Overview and activity",
           "main": true
         },
@@ -279,7 +279,7 @@
         },
         {
           "title": "Sessions",
-          "text": "Sessions in the top bar opens the list of the workspace's sessions, from any screen.",
+          "text": "Sessions in the top bar lists the workspace's sessions from any screen, and ⌘B opens and closes it.",
           "group": "Switch between tasks",
           "main": true
         },
@@ -537,7 +537,7 @@
     {
       "id": "context",
       "title": "Shared context and folders",
-      "lead": "What one agent learns, the next one reads, across every repo your work touches.",
+      "lead": "Agents hand the goal, decisions and summary to each other, across every repo your work touches.",
       "groups": ["Shared context", "Workspaces and folders"],
       "mocks": ["handoff"],
       "guides": [
@@ -553,7 +553,7 @@
       "items": [
         {
           "title": "Decisions",
-          "text": "Record a decision once and have the agents after it read it.",
+          "text": "Record a decision once for the roles that receive it.",
           "group": "Shared context",
           "main": true
         },
@@ -566,7 +566,7 @@
         },
         {
           "title": "Running summary",
-          "text": "Hand the next agent where things stand.",
+          "text": "After a reply, the Context tab opens on the State, so you see where things stand.",
           "group": "Shared context",
           "main": true
         },
@@ -875,7 +875,7 @@
     {
       "id": "review",
       "title": "Review and branches",
-      "lead": "One Branch page holds the pull request, its changes, commits, checks, runs and comments. Clean up the history, turn comments into commits and push once.",
+      "lead": "The Branch page shows the pull request with its changes, commits, checks, runs and comments. From there you clean up the history, turn comments into commits and push once.",
       "groups": ["Commits and history", "Review and resolve on the Branch page"],
       "mocks": ["diff"],
       "guides": [
@@ -1424,7 +1424,7 @@
         },
         {
           "title": "Roles",
-          "text": "Give each agent the job it is good at.",
+          "text": "Give each agent the job it's good at.",
           "group": "Agents",
           "main": true
         },

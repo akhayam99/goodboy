@@ -26,7 +26,7 @@ export const WorkspaceIdentityRow = () => {
   const subtitle = useAppStore((state) =>
     folderCountLabel({ projects: state.projects, workspaceId: currentWorkspace?.id ?? null }),
   );
-  const { switchingToName, failedName, retry } = useWorkspaceSwitchState();
+  const { switchingToName, failure, retry } = useWorkspaceSwitchState();
   const hasUnreadElsewhere = useHasUnreadElsewhere(currentWorkspace?.id ?? null);
   const elsewhere = useAttentionElsewhere({ currentId: currentWorkspace?.id ?? null });
   const dropdown = useDropdown({
@@ -74,10 +74,10 @@ export const WorkspaceIdentityRow = () => {
       >
         <WorkspaceSwitcher onClose={dropdown.close} />
       </AnchoredPopover>
-      {failedName !== null ? (
+      {failure !== null ? (
         <AnchoredLayer side="right" className={cn(FLOATING_SURFACE, 'px-2 py-1')}>
           <div role="alert" className="flex items-center gap-2 text-meta text-danger">
-            <span>{`Couldn't open ${failedName}.`}</span>
+            <span>{failure}</span>
             <Button size="sm" variant="ghost" onClick={retry}>
               {NAMES.retry}
             </Button>

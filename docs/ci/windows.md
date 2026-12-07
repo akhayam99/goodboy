@@ -13,7 +13,10 @@ frontend page:
 
 - `cargo check --locked`
 - `cargo clippy --locked --all-targets -- -D warnings`
-- `cargo test --locked --no-run`: the tests compile, they do not run yet.
+- `cargo test --locked --no-run`: every test compiles.
+- `cargo test --locked --lib 'path_env::'`: the spawn tests run, the Windows
+  ones included (`path_env/windows_tests.rs`). Other modules' tests run here
+  once their Windows half lands; add their filter to this step.
 
 On a pull request its steps skip unless the change touches
 `apps/desktop/src-tauri/**`, `rust-toolchain.toml` or `rust.yml`. The cargo
@@ -39,3 +42,8 @@ trigger, so a branch without a pull request can run it with
 `tauri.conf.json` on Windows only. It builds one NSIS installer that installs
 per user (no admin prompt). The speech helper in `bundle.macOS.files` is read
 by the macOS bundler only, so a Windows bundle never asks for it.
+
+On Windows `build.rs` embeds `windows-app-manifest.xml` (common controls v6)
+through the linker into every binary, test binaries included, and turns off
+the copy tauri-build would add to the app only. Without it a test binary exits
+with an entry point not found status before the first test runs.

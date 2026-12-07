@@ -8,27 +8,27 @@ Recording a transcript works on a Mac only for now. On Windows the page keeps yo
 
 Meetings lists every meeting that holds notes, a transcript or a report, newest first. It covers every workspace, because a call belongs to your machine and not to one workspace.
 
-Each row shows the title, the day and up to three marks. The marks say what exists: notes, a transcript, a report. They always come in that order. While a call is being transcribed a red dot comes first. It is the only colour. Each mark has a tooltip.
+Each row shows the title, the day and up to three marks. The marks say what exists: notes, a transcript, a report. They always come in that order. While Goodboy transcribes a call, a red dot comes first, and it is the only colour. Each mark has a tooltip.
 
 The same marks sit on the event in the calendar grid. A block with notes or a transcript shows them after its time. A block narrower than 110px keeps one mark, and under 60px it keeps none.
 
 ### The meeting page
 
-Open meeting on a calendar card opens the page of that meeting. Meetings is a page of its own, one level under Calendar, and the Calendar door stays lit on it. The meeting has three tabs: **Notes**, **Transcript** and **Report**. **Calendar** and **Meetings** are the first crumbs and lead back.
+Open meeting on a calendar card opens the page of that meeting. Meetings is a page of its own, one level under Calendar, and Calendar stays highlighted while you're on it. The meeting has three tabs: **Notes**, **Transcript** and **Report**. **Calendar** and **Meetings** are the first crumbs and lead back.
 
 A meeting is the same one every time you open it from the same event. A meeting can hold notes before any call. Reconnecting the calendar finds it again.
 
 The page head holds one bar that follows the call from before it starts to saved. It has nine moments, and each is one line with at most three buttons:
 
-- Before the call: **Join call** and **Start transcript**.
-- No call link in the event: **Start transcript** only.
-- The mic is off or denied: the reason, **Open System Settings** and **Retry**.
-- Live: the time, **Pause me**, **Pause** and **Stop**.
-- Your mic is paused: **Resume me** and **Stop**.
-- Paused: **Continue** and **Stop**.
-- You left the call: the transcript pauses, and the bar offers **Keep going** or **Stop**.
-- Stopping: a dot, until the text is saved.
-- Saved: **Copy as Markdown** and **Create report** (**Regenerate** once a report exists).
+- Before the call, it shows **Join call** and **Start transcript**.
+- With no call link in the event, it shows **Start transcript** only.
+- When the mic is off or denied, it shows the reason, **Open System Settings** and **Retry**.
+- While live, it shows the time, **Pause me**, **Pause** and **Stop**.
+- While your mic is paused, it shows **Resume me** and **Stop**.
+- While paused, it shows **Continue** and **Stop**.
+- When you left the call, the transcript pauses and the bar offers **Keep going** or **Stop**.
+- While stopping, it shows a dot until the text is saved.
+- Once saved, it shows **Copy as Markdown** and **Create report** (**Regenerate** once a report exists).
 
 Nothing starts by itself. Capture starts only when you press **Start transcript**, and the call chip then asks you to tell the others first. While another meeting is transcribed, Start stays off. **Delete transcript** sits in the head too, apart from the bar. The call chip mirrors the same controls while Goodboy is not in front. The calendar card keeps **Join call**.
 
@@ -38,7 +38,7 @@ A note on a meeting is the same note you jot with the pen, so it shows in Your l
 
 ### Transcript
 
-The Transcript tab shows the lines in the order they were said, with the time in the meeting. You are You. The call is Call, or the name you gave a voice. You can name a voice on its first line. The tab is read only.
+The Transcript tab shows the lines in the order they were said, with the time in the meeting. You are labelled You, and the call is Call, or the name you gave a voice. You can name a voice on its first line. The tab is read only.
 
 ### Copy and delete
 

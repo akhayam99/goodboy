@@ -136,21 +136,20 @@ const typeLink = (value: string) => {
   fireEvent.change(screen.getByLabelText('Calendar link'), { target: { value } });
 };
 
-const submitCount = (container: HTMLElement) =>
-  container.querySelectorAll('button[type="submit"]').length;
+const submitCount = () => document.body.querySelectorAll('button[type="submit"]').length;
 
 describe('connecting a calendar on the calendar page', () => {
   it('offers the Mac and the link as two quiet actions, with no form open', async () => {
     onMac();
     stubStoryInvoke({ calendar_access_state: 'not-determined', calendar_list_events: NO_EVENTS });
-    const { container } = renderPage();
+    renderPage();
 
     await screen.findByRole('heading', { name: 'Connect a calendar' });
     await macButton();
     await linkButton();
     expect(screen.queryByLabelText('Calendar link')).toBeNull();
     expect(screen.queryByRole('tablist', { name: 'Source' })).toBeNull();
-    expect(submitCount(container)).toBe(0);
+    expect(submitCount()).toBe(0);
   });
 
   it('shows the System Settings notice when macOS denies access, and keeps nothing', async () => {
@@ -401,7 +400,7 @@ const seed = async ({ source }: SeedParams): Promise<void> => {
 describe('a connected calendar on the calendar page', () => {
   const openSources = async () => {
     fireEvent.click(await screen.findByRole('button', { name: /^Calendars/ }));
-    await screen.findByRole('region', { name: 'Calendars' });
+    await screen.findByRole('dialog', { name: 'Calendars' });
   };
 
   it('lists the Mac as a row with its calendars and keeps the link form shut', async () => {
@@ -412,18 +411,45 @@ describe('a connected calendar on the calendar page', () => {
       calendar_list_events: NO_EVENTS,
       calendar_access_state: 'granted',
     });
-    const { container } = renderPage();
+    renderPage();
 
     await openSources();
 
-    const row = await screen.findByRole('region', { name: 'Calendars' });
+    const row = await screen.findByRole('dialog', { name: 'Calendars' });
     within(row).getByText('Calendars on this Mac');
     await screen.findByRole('tablist', { name: 'Work shows' });
     await linkButton();
     expect(screen.queryByLabelText('Calendar link')).toBeNull();
     expect(screen.queryByRole('tablist', { name: 'Source' })).toBeNull();
     expect(screen.queryByRole('button', { name: "Use this Mac's calendars" })).toBeNull();
-    expect(submitCount(container)).toBe(0);
+    expect(submitCount()).toBe(0);
+  });
+
+  it('opens the calendars in a popover outside the page and closes it on Esc and a click elsewhere', async () => {
+    onMac();
+    await seed({ source: MAC_SOURCE });
+    stubStoryInvoke({
+      calendar_list_calendars: listTwoCalendars,
+      calendar_list_events: NO_EVENTS,
+      calendar_access_state: 'granted',
+    });
+    const { container } = renderPage();
+    const trigger = await screen.findByRole('button', { name: /^Calendars/ });
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+
+    await openSources();
+
+    expect(trigger.getAttribute('aria-expanded')).toBe('true');
+    const popover = screen.getByRole('dialog', { name: 'Calendars' });
+    expect(container.contains(popover)).toBe(false);
+    expect(container.querySelector('[data-calendar-sources]')).toBeNull();
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Calendars' })).toBeNull());
+    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+
+    await openSources();
+    fireEvent.mouseDown(document.body);
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Calendars' })).toBeNull());
   });
 
   it('opens the link form only on click, with its one filled button', async () => {
@@ -434,16 +460,16 @@ describe('a connected calendar on the calendar page', () => {
       calendar_list_events: NO_EVENTS,
       calendar_access_state: 'granted',
     });
-    const { container } = renderPage();
+    renderPage();
     await openSources();
 
     await openLinkForm();
 
-    expect(submitCount(container)).toBe(1);
+    expect(submitCount()).toBe(1);
     expect(screen.queryByRole('button', { name: 'Add a calendar link' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await linkButton();
-    expect(submitCount(container)).toBe(0);
+    expect(submitCount()).toBe(0);
   });
 
   it('adds a link next to the Mac and shows both rows', async () => {

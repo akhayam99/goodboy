@@ -8,7 +8,13 @@ import {
 } from '../queries/session-workflow';
 
 import { pruneInBatches } from './pruneInBatches';
-import { DATABASE_RETENTION, DAY_MS, PRUNE_BATCH_ROWS } from './retention';
+import {
+  DATABASE_RETENTION,
+  DAY_MS,
+  HANDOFF_PROMPT_BATCH_ROWS,
+  PRUNE_BATCH_ROWS,
+} from './retention';
+import { UNUSED_HANDOFF_PROMPT_ROWIDS } from './unusedHandoffPromptRowids';
 
 type Params = {
   readonly db: Database;
@@ -122,12 +128,13 @@ export const runDatabaseHygiene = async ({
     params: [settledCutoff],
     batchRows,
   });
-  const unusedHandoffPrompts = await db.execute(
-    `DELETE FROM handoff_prompts
-     WHERE NOT EXISTS (
-       SELECT 1 FROM agent_handoffs h WHERE h.sent_system_hash = handoff_prompts.hash
-     )`,
-  );
+  const unusedHandoffPrompts = await pruneInBatches({
+    db,
+    table: 'handoff_prompts',
+    selectRowids: UNUSED_HANDOFF_PROMPT_ROWIDS,
+    params: [],
+    batchRows: Math.min(batchRows, HANDOFF_PROMPT_BATCH_ROWS),
+  });
 
   const githubPrCacheRows = await db.execute(
     `DELETE FROM github_pr_cache
@@ -186,7 +193,7 @@ export const runDatabaseHygiene = async ({
     telemetryRecordsDeleted: oldTelemetryRecords,
     agentTurnSpansDeleted: oldAgentTurnSpans,
     settledAutoRowsDeleted: settledOutboxRows + settledReservationRows,
-    handoffPromptsDeleted: unusedHandoffPrompts.rowsAffected,
+    handoffPromptsDeleted: unusedHandoffPrompts,
     orphanedWorkflowAgentsDeleted: orphanedWorkflowAgents.agentsDeleted,
     orphanedWorkflowQuestions: orphanedWorkflowAgents.removedQuestions,
   };

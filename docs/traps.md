@@ -48,6 +48,10 @@ Before you change something that looks wrong:
 ## Provider CLIs and processes
 
 - [Copilot gets no classic token](traps/providers.md#copilot-gets-no-classic-token)
+- [Windows never spawns the extensionless npm shim](traps/providers.md#on-windows-the-extensionless-npm-shim-is-never-spawned)
+- [Windows batch files never take user text](traps/providers.md#on-windows-a-batch-file-never-takes-user-text)
+- [Windows portable-pty needs program, PATH, folder](traps/providers.md#on-windows-portable-pty-needs-a-resolved-program-a-path-and-a-checked-folder)
+- [creation_flags replaces, it does not add](traps/providers.md#creation_flags-replaces-it-does-not-add)
 - [A spawned Claude never thinks it is nested](traps/providers.md#a-spawned-claude-never-thinks-it-is-nested)
 - [stderr drains on its own thread](traps/providers.md#a-turn-drains-stderr-on-its-own-thread)
 - [The query socket has its own folder](traps/providers.md#the-query-socket-sits-in-its-own-folder)

@@ -14,15 +14,15 @@ Start in a plain code folder and add git when you want it. When you pick a folde
 
 **Track with git** in **Settings › This workspace › Projects** shows the first commit before it happens.
 
-- What goes in.
-- Dependency and build folders, left out until you tick them back in.
-- Files that look like secrets, which always stay out and go to `.gitignore`.
+- It lists what goes in.
+- Dependency and build folders stay out until you tick them back in.
+- Files that look like secrets always stay out and go to `.gitignore`.
 
 Nothing leaves your Mac until **Publish to GitHub**.
 
 A repository with no commit yet holds sessions back, because a session branches from the latest commit. The empty board says so, and its one action, **Make the first commit**, opens the same review in place.
 
-Git you set up outside the app is noticed when the window comes back. A code folder offers **Keep editing in place**, and a documents folder asks first.
+Goodboy notices git you set up outside the app when the window comes back. A code folder offers **Keep editing in place**, and a documents folder asks first.
 
 #### Plain folders
 
@@ -47,7 +47,7 @@ The **+** on the card adds another workspace folder, or connects a new repo or f
 
 ### Starred folders, descriptions and base branch
 
-Point agents at the right repo without naming it. Star a folder and give it a one-line description: both go into each agent's brief, and starred folders come first in the pickers. Each repo shows its base branch, read from origin.
+Point agents at the right repo without naming it. Star a folder and give it a one-line description, and both go into each agent's brief. Starred folders come first in the pickers, and each repo shows its base branch, read from origin.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-starred-dark.webp">
@@ -58,7 +58,7 @@ Point agents at the right repo without naming it. Star a folder and give it a on
 
 ### Worktrees
 
-Let agents edit in parallel without touching your checkout. Each branch gets its own worktree, a separate folder with its own changes and pull request, named gb- and six characters such as gb-7k2q9x, with the session and the branch shown next to it.
+Let agents edit in parallel without touching your checkout. Each branch gets its own worktree, a separate folder with its own changes and pull request. Goodboy names it gb- and six characters, such as gb-7k2q9x, and shows the session and the branch next to it.
 
 - **New branch**, the **+** on a folder row of the session's **Projects** card, adds one.
 - **Close branch** clears a merged one.
@@ -72,7 +72,7 @@ Live branches come first. Merged and closed ones fold into one **finished** line
 
 Click a branch to open its pages: pull request, comments, changes, commits and checks. A branch that is behind shows its **Rebase** line.
 
-The branch menu, from the dots on the row, a right click or ⇧F10, holds Rebase, Switch branch, Close branch and the rest.
+The branch menu opens from the dots on the row, a right click or ⇧F10, and holds Rebase, Switch branch, Close branch and the rest.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-worktrees-dark.webp">
@@ -98,7 +98,7 @@ Jump between workspaces and folders from one search. The current workspace sits 
 
 - **Add project** opens the folder picker for a repository or a plain folder, then shows an undo toast.
 - **Move it here** moves a folder into the open workspace, or merges it, and adds the moved sessions without stopping any running agent. It is refused, with the number of agents running in the source, until you stop them.
-- The other workspaces follow in one list. A click switches once the new workspace has loaded, and a failed load keeps the workspace you were in. The window icon opens one in a new window.
+- The other workspaces follow in one list. A click opens the new workspace at once and its sessions fill in right after. A failed load stays there with **Retry**. The window icon opens one in a new window.
 - A disconnected workspace keeps its place with **Reconnect**. Disconnecting keeps its history, and adding its folder again offers **Reconnect** too.
 - **New workspace** closes the list and opens the one form.
 
@@ -151,7 +151,7 @@ A new worktree is a clean checkout, so the folder settings carry what it lacks.
 - The ticked files are copied into every new worktree, only when git ignores them and never over a file that is already there.
 - **Setup after creation** is prefilled from the lockfile (`pnpm install`) and says where it came from.
 
-When a session cuts a worktree, the overview shows **Worktree payments-api/retry-webhook is ready**, what was copied and the proposed setup with **Run** and **Not now**. The setup never runs without that click. Dependencies are never copied byte by byte: that is what the setup is for.
+When a session creates a worktree, the overview shows **Worktree payments-api/retry-webhook is ready**, what was copied and the proposed setup with **Run** and **Not now**. The setup never runs without that click. Dependencies are never copied byte by byte. The setup handles them instead.
 
 ### Repo status across folders
 
@@ -245,7 +245,7 @@ Set up a new workspace by copying another one. **Copy from…** in a settings pa
 
 #### Opening another workspace
 
-Click a workspace and the top bar names it at once, with a soft pulse, while the board shows its loading state. The old workspace stays whole until the new one has loaded. If it can't open, the top bar keeps the old name, and a small card under it says "Couldn't open Northwind." with a **Retry** button.
+Click a workspace and it opens at once. The top bar names it with a soft pulse while the board shows its loading state, then its sessions fill in. If it can't load, a small card under the name says "Couldn't open Northwind." with a **Retry** button.
 
 ## Under the hood
 

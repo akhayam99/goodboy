@@ -18,16 +18,16 @@ export const WORKTREES_GUIDE = {
       id: 'why-isolation',
       heading: 'Why agents need their own folder',
       paragraphs: [
-        'Two agents in one checkout write to the same files. You cannot tell whose change is whose, and a test run by one agent reads files the other is still editing.',
-        'Your own work has the same problem. Uncommitted changes in your checkout mix with whatever an agent edits there, so you cannot review the agent alone.',
-        'A worktree fixes this without a second clone. It has its own files, its own branch and its own changes, and it shares the repository history with the main checkout.',
+        "Two agents in one checkout write to the same files. You can't tell whose change is whose, and a test run by one agent reads files the other is still editing.",
+        "Your own work has the same problem. Uncommitted changes in your checkout mix with whatever an agent edits there, so you can't review the agent alone.",
+        'A worktree fixes this without a second clone. It has its own files, its own branch and its own changes. It shares the repository history with the main checkout.',
       ],
     },
     {
       id: 'by-hand',
       heading: 'Set one up by hand',
       paragraphs: [
-        'These are the git commands behind the idea, with a repository called payments-api.',
+        'These are the git commands behind the idea, shown with a repository called payments-api.',
       ],
       steps: [
         {
@@ -35,7 +35,7 @@ export const WORKTREES_GUIDE = {
           command: 'git worktree add -b fix/webhook-retry ../payments-api-retry origin/main',
         },
         {
-          text: 'Prepare it like a fresh clone. Git-ignored files such as .env.local and installed dependencies are not in a fresh worktree, so copy what the agent needs and run your install.',
+          text: "Prepare it like a fresh clone. A fresh worktree doesn't have your git-ignored files, such as .env.local, or your installed dependencies. Copy what the agent needs and run your install.",
         },
         {
           text: 'Start the agent inside that folder.',
@@ -63,7 +63,7 @@ export const WORKTREES_GUIDE = {
           id: 'one-per-branch',
           title: 'One worktree for each branch',
           paragraphs: [
-            'Each branch gets its own worktree, a separate folder with its own changes and its own pull request, so agents edit in parallel without touching your checkout. The folder is named gb- and six characters, such as gb-7k2q9x, and the app shows the session and the branch next to it.',
+            'Each branch gets its own worktree, a separate folder with its own changes and its own pull request, so agents edit in parallel without touching your checkout. The folder is named gb- and six characters, such as gb-7k2q9x. The app shows the session and the branch next to it.',
             'A session works on several branches of one repository at once, each in its own worktree.',
           ],
           links: [
@@ -78,7 +78,7 @@ export const WORKTREES_GUIDE = {
           id: 'start-usable',
           title: 'New worktrees start usable',
           paragraphs: [
-            'A fresh worktree is a clean checkout, so Goodboy carries what it lacks. You tick the git-ignored files to copy into every worktree it creates, and a secret stays unticked until you choose it. The setup command is prefilled from the lockfile, such as pnpm install, and it never runs until you click Run.',
+            'A fresh worktree is a clean checkout, so Goodboy carries over what it lacks. You tick the git-ignored files to copy into every worktree it creates, and a secret stays unticked until you choose it. The setup command is prefilled from the lockfile, such as pnpm install. It never runs until you click Run.',
           ],
           links: [
             {
@@ -91,7 +91,7 @@ export const WORKTREES_GUIDE = {
           id: 'git-first',
           title: 'A session branches from the latest commit',
           paragraphs: [
-            'A repository with no commit yet holds sessions back, because a session branches from the latest commit. The board offers Make the first commit, which shows what goes in before it happens.',
+            'A session branches from the latest commit, so a repository with no commit yet holds sessions back. The board offers Make the first commit, which shows what goes in before it happens.',
           ],
           links: [
             {
@@ -104,7 +104,7 @@ export const WORKTREES_GUIDE = {
           id: 'clean-up',
           title: 'Clean up the folders you no longer need',
           paragraphs: [
-            'Storage lists the worktree folders of archived, deleted or gone sessions with their size, and marks the ones that are safe to remove. Goodboy proposes and never removes by itself: nothing goes until you click, and Undo puts the folders back.',
+            'Storage lists the worktree folders of archived, deleted or gone sessions with their size, and marks the ones that are safe to remove. Goodboy proposes and never removes anything by itself. Nothing goes until you click, and Undo puts the folders back.',
           ],
           links: [
             {
@@ -120,9 +120,9 @@ export const WORKTREES_GUIDE = {
       id: 'not-isolated',
       heading: 'What a worktree does not isolate',
       paragraphs: [
-        'A worktree isolates files and nothing else. Everything outside the folder is still shared by every agent on your computer.',
-        'Ports are shared. Two agents that start a dev server on the same port block each other, and the second one fails or picks another port you did not expect. The Ports panel in Goodboy lists which ports are taken and by whom, and warns when a port is also open in another worktree.',
-        'Databases and services are shared. A local database, a queue or a cache has one copy, and two agents that write to it see each other. Goodboy does not copy your database or your services, so give each agent its own test data when a task writes to them.',
+        'A worktree isolates files and nothing else. Every agent on your computer still shares everything outside the folder.',
+        "Ports are shared. Two agents that start a dev server on the same port block each other, and the second one fails or picks another port you didn't expect. The Ports panel in Goodboy lists which ports are taken and by whom, and warns when a port is also open in another worktree.",
+        "Databases and services are shared. A local database, a queue or a cache has one copy, and two agents that write to it see each other. Goodboy doesn't copy your database or your services, so give each agent its own test data when a task writes to them.",
         'The machine is shared. Each agent uses your CPU, memory and disk, and every worktree adds the size of its files and its installed dependencies. Storage lists the folders and what they weigh.',
         'Merges are shared too. Two branches that change the same lines still conflict when they merge, even from separate worktrees.',
       ],
@@ -138,7 +138,7 @@ export const WORKTREES_GUIDE = {
       {
         question: 'Do I need a worktree for every agent?',
         answer:
-          'For every agent that edits the same repository at the same time, yes. An agent that only reads, such as a Scout, changes nothing and needs none. In Goodboy each branch an agent works on gets its own worktree, so you do not count them.',
+          "For every agent that edits the same repository at the same time, yes. An agent that only reads, such as a Scout, changes nothing and needs none. In Goodboy each branch an agent works on gets its own worktree, so you don't have to count them.",
       },
       {
         question: 'Can two worktrees use the same branch?',
@@ -148,7 +148,7 @@ export const WORKTREES_GUIDE = {
       {
         question: 'Does a worktree copy the whole repository?',
         answer:
-          'No. It adds a working folder and shares the history of the repository with the main checkout, so it costs the size of the files and not the size of a clone.',
+          'No. It adds a working folder and shares the history of the repository with the main checkout, so it costs the size of the files, not the size of a clone.',
       },
       {
         question: 'Do agents change my open checkout?',
@@ -166,5 +166,5 @@ export const WORKTREES_GUIDE = {
     heading: 'Let Goodboy run the worktrees',
     lead: 'Install it, add a repository and start a session. Each branch the agents work on gets its own worktree.',
   },
-  related: [SITE.guides.parallel, SITE.guides.multiRepo, SITE.guides.review],
+  related: [SITE.guides.parallel, SITE.guides.claudeSessions, SITE.guides.multiRepo],
 } as const satisfies Guide;

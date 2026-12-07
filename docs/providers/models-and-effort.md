@@ -5,7 +5,7 @@
 > **Not for** which model Auto picks ([routing.md](routing.md)) or how the picker
 > groups models ([model-picker.md](../model-picker.md)).
 
-These pages do not list models. The models, their context window, cost tier and
+This page shows how to ship or retire a model and where a price, an effort level or a CLI version floor lives. These pages do not list models. The models, their context window, cost tier and
 effort ladder live in `packages/core/src/providers/capabilities.ts` and each
 provider's `catalog.ts`. Folders are named after the CLI, not the provider id, so
 the anthropic catalog is `providers/claude/catalog.ts`.

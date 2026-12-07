@@ -144,8 +144,8 @@ test name goes in the `Under the hood` section at the end of the page, never in
 the body, and the claim it proves stays true there.
 `node scripts/check-doc-budget.mjs`, run by `pnpm check:doc-refs`, counts the
 breaches per page against `doc-budget.baseline.json`: a count may fall and
-never grows. [docs/tone-of-voice.md](./docs/tone-of-voice.md) lists the
-budgets.
+never grows. [docs/writing.md](./docs/writing.md) lists the budgets and
+how docs, the changelog, commits and PR bodies read.
 
 ## Git and releases
 
