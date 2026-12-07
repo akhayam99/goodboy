@@ -247,6 +247,7 @@ pub(crate) fn is_pid_alive(pid: u32) -> bool {
     }
 }
 
+#[cfg(test)]
 pub(crate) fn open_to_wait(pid: u32) -> Option<OwnedHandle> {
     open_process(pid, PROCESS_SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION)
 }

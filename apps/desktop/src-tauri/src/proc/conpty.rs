@@ -30,7 +30,7 @@ impl std::fmt::Debug for JobChild {
 }
 
 pub(crate) fn adopt(inner: PtyChild) -> PtyChild {
-    let job = match (inner.as_raw_handle(), inner.process_id()) {
+    let job = match (Child::as_raw_handle(inner.as_ref()), inner.process_id()) {
         (Some(handle), Some(pid)) => Job::adopt(handle, pid),
         _ => None,
     };
@@ -39,8 +39,7 @@ pub(crate) fn adopt(inner: PtyChild) -> PtyChild {
 
 impl JobChild {
     fn handle(&self) -> std::io::Result<std::os::windows::io::RawHandle> {
-        self.inner
-            .as_raw_handle()
+        Child::as_raw_handle(self.inner.as_ref())
             .ok_or_else(|| std::io::Error::other("the child has no process handle"))
     }
 }
@@ -84,7 +83,7 @@ impl Child for JobChild {
     }
 
     fn as_raw_handle(&self) -> Option<std::os::windows::io::RawHandle> {
-        self.inner.as_raw_handle()
+        Child::as_raw_handle(self.inner.as_ref())
     }
 }
 
@@ -218,7 +217,7 @@ pub(crate) fn watch(params: WatchParams<'_>) -> Box<dyn Read + Send> {
         CursorReply::FromView => None,
         CursorReply::FromApp => Some((input.clone(), CursorQueryScan::default())),
     };
-    let watched = child.as_raw_handle().and_then(job::duplicate);
+    let watched = Child::as_raw_handle(child.as_ref()).and_then(job::duplicate);
     match watched {
         Some(process) => close_after_exit(process, Arc::downgrade(master), Arc::clone(&drained)),
         None => log::warn!("[pty] no process handle to watch, the console closes with the session"),
