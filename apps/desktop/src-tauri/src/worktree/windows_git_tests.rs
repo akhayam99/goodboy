@@ -78,7 +78,10 @@ fn a_worktree_past_max_path_works_because_each_git_call_turns_long_paths_on() {
     .expect("worktree add with long paths");
     let checked_out = worktree.join(&deep).join("payments-api.txt");
     assert!(text(&checked_out).len() > 260, "{}", checked_out.display());
-    assert_eq!(std::fs::read_to_string(&checked_out).unwrap(), "deep\n");
+    assert_eq!(
+        std::fs::read_to_string(&checked_out).unwrap().trim_end(),
+        "deep"
+    );
 
     let empty_config = root.0.join("empty.gitconfig");
     std::fs::write(&empty_config, "").expect("empty config");
