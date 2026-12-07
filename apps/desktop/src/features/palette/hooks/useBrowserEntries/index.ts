@@ -9,7 +9,7 @@ import { browserPinProjectIds } from '../../../browser/browserPinProjectIds';
 import { browserScopeSessions } from '../../../browser/browserScopeSessions';
 import { pinProjectOf } from '../../../browser/pinProjectOf';
 import { useBrowserWorkspaceTabs } from '../../../../shared/hooks/useBrowserWorkspaceTabs';
-import { useWorkspaceBrowserRow } from '../../../../shared/hooks/useWorkspaceBrowserRow';
+import { useWorkspaceBrowserRow } from '../../../browser/hooks/useWorkspaceBrowserRow';
 import { browserOpenEntries } from '../../sources/browserOpenEntries';
 import { browserTabEntries } from '../../sources/browserTabEntries';
 import type { PaletteEntry } from '../../types';

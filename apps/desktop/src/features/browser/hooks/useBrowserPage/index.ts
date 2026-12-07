@@ -9,7 +9,7 @@ import { browserPinProjectIds } from '../../browserPinProjectIds';
 import { browserScopeSessions } from '../../browserScopeSessions';
 import { pinProjectOf } from '../../pinProjectOf';
 import { useBrowserWorkspaceTabs } from '../../../../shared/hooks/useBrowserWorkspaceTabs';
-import { useWorkspaceBrowserRow } from '../../../../shared/hooks/useWorkspaceBrowserRow';
+import { useWorkspaceBrowserRow } from '../useWorkspaceBrowserRow';
 
 type Params = {
   readonly sessionId: SessionId | null;
