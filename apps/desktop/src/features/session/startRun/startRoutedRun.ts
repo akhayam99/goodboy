@@ -123,6 +123,8 @@ export const startRoutedRun = async ({
           workspaceId: session.workspaceId,
           sessionId,
           level: levelBefore,
+        }).catch((restoreError: unknown) => {
+          console.error("couldn't restore the Auto level after a failed start", restoreError);
         });
       }
       throw error;

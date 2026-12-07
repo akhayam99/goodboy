@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { ProviderId, Workflow, WorkflowId, WorkspaceId } from '@goodboy/types';
 import { DrawerColumn, PaneShell } from '@goodboy/ui';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
-import { agentPlace, sessionPlace } from '../../../../store/slices/navigation/place';
+import { historyRunPlaceOf } from '../../historyRunLinkOf';
 import { useStudioDrawer } from '../../../../shared/hooks/useStudioDrawer';
 import { NAMES } from '../../../../shared/utils/names';
 import { PlaceMeaning } from '../../../../shared/components/PlaceMeaning';
@@ -110,18 +110,7 @@ export const WorkflowsPanel = ({ workspaceId }: Props) => {
           setHistoryWorkflowId(null);
           openEditor(historyWorkflow);
         }}
-        onOpenRun={(run) =>
-          navigate({
-            to:
-              run.leadAgentId === null
-                ? sessionPlace({
-                    sessionId: run.sessionId,
-                    lens: 'workflows',
-                    target: { kind: 'run', runId: run.workflowRunId },
-                  })
-                : agentPlace({ sessionId: run.sessionId, agentId: run.leadAgentId }),
-          })
-        }
+        onOpenRun={(run) => navigate({ to: historyRunPlaceOf({ run }) })}
         onStartRun={() =>
           openNewSessionAs({
             startKind: 'workflow',
