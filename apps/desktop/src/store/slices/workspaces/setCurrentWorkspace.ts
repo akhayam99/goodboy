@@ -66,6 +66,7 @@ import * as mountHistory from '../project-mounts/workRecord/loadWorkspaceMountHi
 import type { MountRecords, SessionMountHydration } from './sessionMountHydration';
 import { writeHydration } from './writeHydration';
 import { sessionAfterHydration } from './sessionAfterHydration';
+import { boardPaintNav } from './boardPaintNav';
 import { workspaceDetailPatchOf, type WorkspaceDetail } from './workspaceDetailPatchOf';
 import { workspaceFactsPatchOf } from './workspaceFactsPatchOf';
 import type { GetFn, SetFn } from './types';
@@ -441,6 +442,8 @@ export const setCurrentWorkspace = (set: SetFn, get: GetFn) => {
       console.log(
         `[perf] workspace:firstPaint ${(performance.now() - loadStartedAt).toFixed(0)}ms`,
       );
+      const baseline = get();
+      boardPaintNav.mark({ state: baseline });
       let detail: WorkspaceDetail | null = null;
       try {
         detail = await loadWorkspaceDetail({
@@ -465,7 +468,7 @@ export const setCurrentWorkspace = (set: SetFn, get: GetFn) => {
         const hydration = hydrations.get(session.id);
         return hydration === undefined ? session : sessionAfterHydration({ session, hydration });
       });
-      set((state) => workspaceDetailPatchOf({ state, id, detail }));
+      set((state) => workspaceDetailPatchOf({ state, baseline, id, detail }));
       for (const runs of Object.values(detail.sessionPhaseRuns)) {
         for (const agent of runs) {
           const turn = reattachableTurn({ agent });

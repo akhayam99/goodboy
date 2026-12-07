@@ -1,10 +1,25 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { insertSession, insertWorkspace } from '@goodboy/db';
-import { brandId, type SessionId, type WorkspaceId } from '@goodboy/types';
+import {
+  insertAgent,
+  insertSession,
+  insertWorkspace,
+  upsertSessionExternalTask,
+} from '@goodboy/db';
+import {
+  brandId,
+  type AgentId,
+  type MountId,
+  type ProjectId,
+  type SessionExternalTask,
+  type SessionId,
+  type WorkspaceId,
+} from '@goodboy/types';
+import { TEST_NOW } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
+  buildStoryProject,
   buildStorySession,
   buildStoryWorkspace,
   importStore,
@@ -64,6 +79,23 @@ const NORTHWIND_ID = brandId<WorkspaceId>({ value: 'workspace-northwind' });
 const LEDGER_ID = brandId<SessionId>({ value: 'session-ledger' });
 const RELAY_ID = brandId<SessionId>({ value: 'session-relay' });
 const SESSIONS_READ_SQL = 'SELECT * FROM sessions WHERE workspace_id = ? AND archived_at IS NULL';
+const TASKS_READ_SQL = 'FROM session_external_tasks t';
+const LEDGER_AGENT_ID = brandId<AgentId>({ value: 'agent-ledger' });
+
+type TaskParams = {
+  readonly externalId: string;
+  readonly title: string;
+};
+
+const ledgerTask = ({ externalId, title }: TaskParams): SessionExternalTask => ({
+  sessionId: LEDGER_ID,
+  provider: 'github',
+  externalId,
+  identifier: `harborline/ledger-core#${externalId}`,
+  url: `https://github.com/harborline/ledger-core/issues/${externalId}`,
+  title,
+  createdAt: TEST_NOW,
+});
 
 type StorySqlite = ReturnType<typeof storySqlite>;
 
@@ -129,6 +161,25 @@ const holdSessionsRead = ({ workspaceId }: HoldParams): HeldRead => {
       await gate;
     }
     return previous(sql, params);
+  });
+  return { release, reached };
+};
+
+const holdDetailRead = ({ workspaceId }: HoldParams): HeldRead => {
+  let release: () => void = () => undefined;
+  let reach: () => void = () => undefined;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const reached = new Promise<void>((resolve) => {
+    reach = resolve;
+  });
+  vi.mocked(storySqlite().select).mockImplementation(async (sql, params) => {
+    if (sql.includes(TASKS_READ_SQL) && params?.[0] === workspaceId) {
+      reach();
+      await gate;
+    }
+    return realSelect(sql, params);
   });
   return { release, reached };
 };
@@ -309,5 +360,82 @@ describe('opening a workspace from the launcher', () => {
       workspaceSwitchError: null,
       sessionIds: [LEDGER_ID],
     });
+  });
+});
+
+describe('while the rest of a workspace loads', () => {
+  it('keeps the agent, the folder and the project you changed before the rest arrived', async () => {
+    await insertAgent(storySqlite(), {
+      id: LEDGER_AGENT_ID,
+      sessionId: LEDGER_ID,
+      ordinal: 0,
+      name: 'implementer',
+      status: 'completed',
+      outputSummary: 'Reconciled the ledger export.',
+    });
+    await useAppStore.getState().hydrate();
+    const held = holdDetailRead({ workspaceId: HARBORLINE_ID });
+    const opening = openFromLauncher({ id: HARBORLINE_ID, title: 'Harborline' });
+    await held.reached;
+    const mountId = brandId<MountId>({ value: 'mount-ledger-core' });
+    const added = buildStoryProject({
+      id: brandId<ProjectId>({ value: 'project-notify-relay' }),
+      workspaceId: HARBORLINE_ID,
+      name: 'notify-relay',
+    });
+    const [agent] = useAppStore.getState().sessionPhaseRuns[LEDGER_ID] ?? [];
+    if (agent === undefined) {
+      throw new Error('the board left no agent');
+    }
+    const edited = { ...agent, outputSummary: 'Reconciled and pushed the ledger export.' };
+    useAppStore.setState((state) => ({
+      sessionPhaseRuns: { ...state.sessionPhaseRuns, [LEDGER_ID]: [edited] },
+      sessionActiveMount: { ...state.sessionActiveMount, [LEDGER_ID]: mountId },
+      projects: [...state.projects, added],
+    }));
+    held.release();
+    await opening;
+
+    const state = useAppStore.getState();
+    expect(state.sessionPhaseRuns[LEDGER_ID]).toEqual([edited]);
+    expect(state.sessionActiveMount[LEDGER_ID]).toBe(mountId);
+    expect(state.projects.map((project) => project.id)).toContain(added.id);
+  });
+
+  it('keeps a task you linked before the saved ones arrived, next to them', async () => {
+    const saved = ledgerTask({ externalId: '41', title: 'Rounding drifts on export' });
+    await upsertSessionExternalTask({ db: storySqlite(), task: saved });
+    await useAppStore.getState().hydrate();
+    const held = holdDetailRead({ workspaceId: HARBORLINE_ID });
+    const opening = openFromLauncher({ id: HARBORLINE_ID, title: 'Harborline' });
+    await held.reached;
+    const linked = ledgerTask({ externalId: '42', title: 'Retry drops the last line' });
+    useAppStore.setState((state) => ({
+      sessionExternalTasks: { ...state.sessionExternalTasks, [LEDGER_ID]: [linked] },
+    }));
+    held.release();
+    await opening;
+
+    expect(
+      (useAppStore.getState().sessionExternalTasks[LEDGER_ID] ?? []).map((task) => task.externalId),
+    ).toEqual(['42', '41']);
+  });
+
+  it('leaves the saved place alone when you open a session before the launch finishes', async () => {
+    const { openLaunchWorkspace } = await import('../boot/openLaunchWorkspace');
+    const launch = { projects: [], liveRunIds: new Set<string>() };
+    const set = useAppStore.setState;
+    const get = useAppStore.getState;
+    const still = await openLaunchWorkspace({ set, get, id: HARBORLINE_ID, launch });
+    const held = holdDetailRead({ workspaceId: HARBORLINE_ID });
+
+    const opening = openLaunchWorkspace({ set, get, id: HARBORLINE_ID, launch });
+    await held.reached;
+    useAppStore.setState({ currentSessionId: LEDGER_ID });
+    held.release();
+    const moved = await opening;
+
+    expect(still.isLatest).toBe(true);
+    expect(moved.isLatest).toBe(false);
   });
 });

@@ -54,19 +54,22 @@ loads in priority order. The id is passed down, never read back after an await.
 
 1. A pick of another workspace commits that id with the cleared state and
    `boardReady` false before any read, so the workspace screen shows at once
-   with the Board skeletons. Projects come from the store (or `LaunchReads`),
-   not from a new read.
+   with the Board skeletons. The projects the store holds stay on screen; the
+   detail read refreshes them (from `LaunchReads` on launch).
 2. The board read: sessions, the live run reconcile, the agents and the facts
    that place a card in its lane (`loadBoardSnapshot`). One set commits rows
    and cards with `boardReady`.
 3. The detail read after that set: integrations, worktrees, linked issues,
    mount history, the per-session mount repair and agent reconcile
-   (`loadWorkspaceDetail`). `workspaceDetailPatchOf` patches the state,
-   so a change made after the board set is kept.
+   (`loadWorkspaceDetail`). `workspaceDetailPatchOf` compares the state with
+   the one right after the board set and patches only what is unchanged: an
+   agent row, a session's folders, a project or a linked task written in
+   between is kept (linked tasks merge with the saved ones).
 
 - **A switch during the load** claims the latest (`switchEpoch`): a late board
   or detail read of the older workspace is dropped. On launch the last session
-  is not restored; if the switch fails, its error stays in
+  is not restored, and neither is it when you opened a session or a page
+  between the board set and the end of the load (`boardPaintNav`); if the switch fails, its error stays in
   `workspaceSwitchError` and the launch shell is put back.
 - **A read that fails after a pick** keeps the workspace screen on its
   skeletons and sets `workspaceSwitchError`; the rail shows the error with
