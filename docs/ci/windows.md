@@ -23,6 +23,10 @@ frontend page:
 - `cargo test --locked --lib` filtered to `windows_git_tests`, `native_path`,
   `dir_link` and `worktree::root`: a worktree past 260 characters, a locked
   file during removal, the short worktree folder, junctions and path compare.
+- `cargo test --locked --lib -- 'query_bridge::' 'proc::named_pipe::'`: the
+  query bridge over its named pipe (a round trip, an anonymous client
+  refused, a squatted name never served, a turn's grandchild found by its
+  ancestry).
   Other modules' tests run here once their Windows half lands; add their
   filter as a step of its own.
 

@@ -580,6 +580,7 @@ mod tests {
         );
     }
 
+    #[cfg(not(windows))]
     #[test]
     fn every_running_instance_binds_a_socket_named_after_its_own_pid() {
         let path = socket_path().expect("a home directory");

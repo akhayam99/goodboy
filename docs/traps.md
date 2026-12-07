@@ -58,6 +58,7 @@ Before you change something that looks wrong:
 - [A spawned Claude never thinks it is nested](traps/providers.md#a-spawned-claude-never-thinks-it-is-nested)
 - [stderr drains on its own thread](traps/providers.md#a-turn-drains-stderr-on-its-own-thread)
 - [The query socket has its own folder](traps/providers.md#the-query-socket-sits-in-its-own-folder)
+- [Windows query pipe has its own DACL, never probed](traps/providers.md#on-windows-the-query-pipe-needs-its-own-dacl-and-is-never-probed)
 - [Codex needs the worktree's own git folder](traps/providers.md#codex-needs-the-own-git-folder-of-a-linked-worktree-not-only-the-common-one)
 - [Read-only Cursor takes trust, never force](traps/providers.md#a-read-only-cursor-run-takes-the-trust-flag-never-the-force-flag)
 - [Claude allow rules name paths](traps/providers.md#a-claude-allow-rule-names-a-path-never-a-variable)
