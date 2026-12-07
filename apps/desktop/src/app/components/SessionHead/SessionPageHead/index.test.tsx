@@ -17,7 +17,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { PaneTitleRow } from '@goodboy/ui';
+import { PageColumn, PaneTitleRow } from '@goodboy/ui';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { installFakeResizeObserver } from '../../../../test/fakeResizeObserver';
 import {
@@ -34,7 +34,9 @@ import { NO_PLAN_STATE_INPUTS } from '../../../../features/plans/planStateInputs
 import { captureLocation } from '../../../../store/slices/navigation/captureLocation';
 import { branchPlace, sessionPlace } from '../../../../store/slices/navigation/place';
 import type { Place } from '../../../../store/slices/navigation/types';
+import { ConversationColumn } from '../../../../features/chat/components/ConversationColumn';
 import {
+  AGENT_ROUNDING_ID,
   CHAT_ARTIFACTS,
   FLOW_SESSION,
   FLOW_SESSION_ID,
@@ -54,6 +56,8 @@ const ARTIFACT_PLACE = sessionPlace({
 });
 
 const BRANCH_PLACE = branchPlace({ sessionId: FLOW_SESSION_ID, tab: 'pr' });
+
+const LEAD_PLACE = sessionPlace({ sessionId: FLOW_SESSION_ID, agentId: AGENT_ROUNDING_ID });
 
 const ArtifactPage = () => (
   <PageHeadFill>
@@ -109,6 +113,58 @@ const PAGES: ReadonlyArray<PageCase> = [
     crumbs: ['Overview'],
   },
 ];
+
+const LeadPageStandIn = () => (
+  <>
+    <PageHeadFill>
+      <PaneTitleRow
+        title="Rebase ledger-core on main"
+        meta={<span>feat/ledger-rounding</span>}
+        actions={<button type="button">Stop run</button>}
+      />
+    </PageHeadFill>
+    <div data-page-body="">
+      <ConversationColumn>
+        <p>Rebased ledger-core on main.</p>
+      </ConversationColumn>
+    </div>
+  </>
+);
+
+const BranchBodyStandIn = () => (
+  <>
+    <BranchPageStandIn />
+    <div data-page-body="">
+      <PageColumn>
+        <p>Two comments on payments-api.</p>
+      </PageColumn>
+    </div>
+  </>
+);
+
+type EdgeCase = {
+  readonly name: string;
+  readonly place: Place;
+  readonly page: () => React.JSX.Element;
+};
+
+const EDGE_PAGES: ReadonlyArray<EdgeCase> = [
+  { name: 'Lead', place: LEAD_PLACE, page: LeadPageStandIn },
+  { name: 'branch', place: BRANCH_PLACE, page: BranchBodyStandIn },
+];
+
+const EDGE_TOKEN = /^(mx-auto|max-w-\[var\(--[a-z-]+\)\]|px-\d+|@max-\[720px\]:px-\d+)$/;
+
+type EdgeParams = {
+  readonly column: HTMLElement;
+};
+
+const edgeOf = ({ column }: EdgeParams): string =>
+  column.className
+    .split(/\s+/)
+    .filter((token) => EDGE_TOKEN.test(token))
+    .sort()
+    .join(' ');
 
 let useAppStore: StoryStore;
 
@@ -272,6 +328,22 @@ describe('SessionPageHead', () => {
     expect(title.parentElement?.contains(pill)).toBe(true);
     expect(isBefore(pill, actions)).toBe(true);
     expect(actions.parentElement?.contains(pill)).toBe(false);
+  });
+
+  describe.each(EDGE_PAGES)('on the $name page', ({ place, page }) => {
+    it('puts the head on the left edge of the content column', async () => {
+      go({ to: place });
+      renderFramed({ page });
+      await waitFor(() => expect(pageSlotOf().childElementCount).toBeGreaterThan(0));
+
+      const headColumn = headOf().closest('[data-page-column]');
+      const bodyColumn = document.querySelector('[data-page-body] [data-page-column]');
+      if (!(headColumn instanceof HTMLElement) || !(bodyColumn instanceof HTMLElement)) {
+        throw new Error('no page column');
+      }
+      expect(headColumn.getAttribute('data-width')).toBe('column');
+      expect(edgeOf({ column: bodyColumn })).toBe(edgeOf({ column: headColumn }));
+    });
   });
 
   it('keeps the head tabs on a tab page and gives it no page slot', async () => {

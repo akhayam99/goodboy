@@ -25,7 +25,6 @@ import { LeadHeadTail } from '../LeadHead/LeadHeadTail';
 import { AgentPageHead } from './AgentPageHead';
 import { AgentStateBadge } from './AgentStateBadge';
 import { LeadStateBadge } from './LeadStateBadge';
-import { useReadingClaim } from './useReadingClaim';
 import { DockStopButton } from '../../../../shared/components/DockStopButton';
 import { LeadVoiceContext } from '../../../chat/leadVoiceContext';
 import { TranscriptViewingContext } from '../../../chat/transcriptViewingContext';
@@ -59,7 +58,6 @@ export const AgentDetailPane = ({ session, agent, isChatActive, onBack, context 
   const [asksSlot, setAsksSlot] = useState<HTMLElement | null>(null);
   const openDrawer = useAppStore((state) => state.openDrawer);
   const isInHead = useIsHeadFramed();
-  useReadingClaim();
   const events = useTranscript(agent.id);
   const viewing = useMemo<ActionViewing>(() => ({ kind: 'agent', id: agent.id }), [agent.id]);
   const briefLine = useMemo(() => agentBriefOf({ events }), [events]);

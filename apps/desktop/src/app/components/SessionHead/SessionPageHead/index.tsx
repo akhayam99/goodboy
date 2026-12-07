@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { PAGE_MEASURE, PageColumn, PANE_RHYTHM, PaneTitleRow, cn } from '@goodboy/ui';
+import { PageColumn, PANE_RHYTHM, PaneTitleRow, cn } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
 import { OverviewTitle } from '../../../../features/session/components/SessionOverviewPane/OverviewTitle';
 import { SessionCrumbs } from '../../../../features/session/components/SessionCrumbs';
@@ -12,9 +12,8 @@ type Props = {
 
 export const SessionPageHead = ({ session }: Props) => {
   const slots = useContext(SessionHeadSlotsContext);
-  const width = slots?.isReadingClaimed === true ? PAGE_MEASURE.agent : 'column';
   return (
-    <PageColumn width={width}>
+    <PageColumn width="column">
       <header
         data-session-head=""
         data-head-nav="crumbs"
