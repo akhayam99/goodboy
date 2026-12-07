@@ -609,6 +609,7 @@ story-plan
 story-review
 summarizer-failed
 target-look-agent
+target-look-footer
 target-look-lead
 target-look-level
 task-links

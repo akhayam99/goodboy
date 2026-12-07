@@ -14,11 +14,12 @@ const mount = ({ id }: { readonly id: keyof typeof TARGET_LOOK_SCENES }) => {
 };
 
 describe('the target look scenes', () => {
-  it('registers the three scenes for the capture', () => {
+  it('registers the scenes for the capture', () => {
     expect(Object.keys(TARGET_LOOK_SCENES)).toEqual([
       'target-look-lead',
       'target-look-agent',
       'target-look-level',
+      'target-look-footer',
     ]);
     for (const [id, Scene] of Object.entries(TARGET_LOOK_SCENES)) {
       expect(MOCK_SCENES[id]).toBe(Scene);
@@ -115,5 +116,29 @@ describe('the target look scenes', () => {
         .getByRole('button', { name: /Asks only when unclear/ })
         .getAttribute('aria-pressed'),
     ).toBe('true');
+  });
+
+  it('draws initiative, limit and model as quiet triggers in one footer, in that order', async () => {
+    const user = userEvent.setup();
+    const { container } = mount({ id: 'target-look-footer' });
+
+    const triggers = Array.from(
+      container.querySelectorAll('[data-composer-footer] [aria-haspopup="dialog"]'),
+    );
+    expect(triggers.map((trigger) => trigger.getAttribute('aria-label')?.split(/[:,]/)[0])).toEqual(
+      ['Initiative level 3', 'Limit', 'Model routing'],
+    );
+    expect(screen.queryByRole('dialog')).toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Limit: $25.00 · default' }));
+    screen.getByRole('dialog', { name: 'Limit for this run' });
+    await user.click(
+      within(screen.getByRole('group', { name: 'Amounts' })).getByRole('button', {
+        name: '$10.00',
+      }),
+    );
+
+    const limit = screen.getByRole('button', { name: 'Limit: $10.00' });
+    expect(limit.hasAttribute('data-setting-changed')).toBe(true);
   });
 });

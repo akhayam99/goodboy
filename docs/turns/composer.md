@@ -132,7 +132,14 @@ Every field that talks to an agent is a `PromptField`
 Every composer has one look. `ComposerSurface` is the box (border, focus,
 drop overlay, flat top under a tray), `ComposerAttachments` puts the file chips
 above the text, and `ComposerFooter` is the row under it (attach, notes, file
-count on the left; model picker and Send on the right). `PromptField` in its
+count on the left; model picker and Send on the right). A setting in that row
+is a `ComposerSetting`: a quiet trigger that shows its value only, with the
+full sentence as its accessible name and tooltip, and a popover anchored to it
+with a thin ring and no shadow. The popover closes on Esc and on a click
+outside, shows a failure in an alert, and ends in a foot that names the default.
+Initiative (`LevelChip`), limit (`AutoLimitChip`) and the model pill of
+`ComposerRoutingPicker` use it, in that order after the branch and before Send
+(`COMPOSER_SETTING_LOOK` holds the look). `PromptField` in its
 `card` variant and `ChatInput` both draw from these; a variant is a prop
 (`drop`, `isJoinedAbove`, the `model` slot), never a second box.
 

@@ -33,6 +33,9 @@ export const AUTO_LIMIT_COPY = {
   fromSession: 'From the budget of this session',
   labelOf: ({ usd }: AmountParams): string =>
     usd === null ? LIMIT_NONE : `Limit: ${formatUsd(usd)}`,
+  valueOf: ({ usd }: AmountParams): string => (usd === null ? 'None' : formatUsd(usd)),
+  footOf: ({ usd }: AmountParams): string =>
+    usd === null ? 'Default: no limit.' : `Default: ${formatUsd(usd)}.`,
   titleOf: ({ kind }: KindParams): string => TITLE[kind],
   helpOf: ({ usd }: AmountParams): string =>
     usd === null ? NO_LIMIT_HELP : 'Pauses the run at its limit. Applies to this run only.',

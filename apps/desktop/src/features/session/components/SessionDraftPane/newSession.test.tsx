@@ -853,14 +853,20 @@ describe('New session settings row', () => {
   const chipNames = (): ReadonlyArray<string> =>
     within(screen.getByRole('group', { name: 'Run settings' }))
       .getAllByRole('button')
-      .map((button) => button.getAttribute('data-setting-chip') ?? button.textContent ?? '');
+      .map(
+        (button) =>
+          button.getAttribute('data-setting-chip') ??
+          button.getAttribute('aria-label') ??
+          button.textContent ??
+          '',
+      );
 
   it('lists the settings a kind uses in one row and hides what it cannot use', async () => {
     await openPage();
 
     await pickKind({ name: /^Preset/ });
     expect(chipNames()).toEqual(
-      expect.arrayContaining([expect.stringMatching(/^3 /), expect.stringMatching(/^Limit/)]),
+      expect.arrayContaining([expect.stringMatching(/level 3/), expect.stringMatching(/^Limit/)]),
     );
     expect(chipNames()).not.toContain('Edits');
     await pickKind({ name: /^Agent/ });
