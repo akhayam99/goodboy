@@ -1,23 +1,21 @@
 import { useMemo } from 'react';
+import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import type { BrowserTab } from '../../../store/slices/browser/types';
 import { workspaceBrowserScope } from '../../../store/slices/browser/workspaceBrowserScope';
-import { WORKSPACE_BROWSER_TITLE } from '../workspaceBrowserTitle';
-import type { BrowserPageSession } from '../types';
+
+type WorkspaceBrowserTabsRow = {
+  readonly scope: SessionId;
+  readonly tabs: ReadonlyArray<BrowserTab>;
+};
 
 const NO_TABS: ReadonlyArray<BrowserTab> = [];
 
-export const useWorkspaceBrowserRow = (): BrowserPageSession | null => {
+export const useWorkspaceBrowserTabsRow = (): WorkspaceBrowserTabsRow | null => {
   const workspaceId = useAppStore((state) => state.currentWorkspaceId);
   const scope = workspaceId === null ? null : workspaceBrowserScope({ workspaceId });
   const tabs = useAppStore((state) =>
     scope === null ? NO_TABS : (state.browserSessionTabs[scope] ?? NO_TABS),
   );
-  return useMemo(
-    () =>
-      scope === null
-        ? null
-        : { sessionId: scope, title: WORKSPACE_BROWSER_TITLE, projectId: null, tabs },
-    [scope, tabs],
-  );
+  return useMemo(() => (scope === null ? null : { scope, tabs }), [scope, tabs]);
 };

@@ -9,7 +9,8 @@ import { browserPinProjectIds } from '../../browserPinProjectIds';
 import { browserScopeSessions } from '../../browserScopeSessions';
 import { pinProjectOf } from '../../pinProjectOf';
 import { useBrowserWorkspaceTabs } from '../../../../shared/hooks/useBrowserWorkspaceTabs';
-import { useWorkspaceBrowserRow } from '../../useWorkspaceBrowserRow';
+import { useWorkspaceBrowserTabsRow } from '../../../../shared/hooks/useWorkspaceBrowserTabsRow';
+import { workspaceBrowserRowOf } from '../../workspaceBrowserRowOf';
 
 type Params = {
   readonly sessionId: SessionId | null;
@@ -37,7 +38,8 @@ export const useBrowserPage = ({ sessionId }: Params): BrowserPageData => {
     useShallow((state) => projectIds.map((id) => projectById(state.projects, id)?.name ?? '')),
   );
 
-  const workspace = useWorkspaceBrowserRow();
+  const workspaceRow = useWorkspaceBrowserTabsRow();
+  const workspace = useMemo(() => workspaceBrowserRowOf({ row: workspaceRow }), [workspaceRow]);
   useBrowserWorkspaceTabs({ isReload: true });
 
   return useMemo(

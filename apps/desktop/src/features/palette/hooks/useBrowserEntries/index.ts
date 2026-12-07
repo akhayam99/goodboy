@@ -9,7 +9,8 @@ import { browserPinProjectIds } from '../../../browser/browserPinProjectIds';
 import { browserScopeSessions } from '../../../browser/browserScopeSessions';
 import { pinProjectOf } from '../../../browser/pinProjectOf';
 import { useBrowserWorkspaceTabs } from '../../../../shared/hooks/useBrowserWorkspaceTabs';
-import { useWorkspaceBrowserRow } from '../../../browser/useWorkspaceBrowserRow';
+import { useWorkspaceBrowserTabsRow } from '../../../../shared/hooks/useWorkspaceBrowserTabsRow';
+import { workspaceBrowserRowOf } from '../../../browser/workspaceBrowserRowOf';
 import { browserOpenEntries } from '../../sources/browserOpenEntries';
 import { browserTabEntries } from '../../sources/browserTabEntries';
 import type { PaletteEntry } from '../../types';
@@ -48,7 +49,8 @@ export const useBrowserEntries = ({ query, scopeSessionId }: Params): BrowserEnt
     useShallow((state) => projectIds.map((id) => projectById(state.projects, id)?.name ?? '')),
   );
 
-  const workspace = useWorkspaceBrowserRow();
+  const workspaceRow = useWorkspaceBrowserTabsRow();
+  const workspace = useMemo(() => workspaceBrowserRowOf({ row: workspaceRow }), [workspaceRow]);
   useBrowserWorkspaceTabs({ isReload: false });
 
   const tabs = useMemo(
