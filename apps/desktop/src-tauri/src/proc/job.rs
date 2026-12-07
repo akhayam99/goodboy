@@ -84,7 +84,7 @@ impl Job {
     pub(crate) fn adopt(process: RawHandle, leader: u32) -> Option<Arc<Job>> {
         let Some(handle) = kill_on_close_job() else {
             log::warn!(
-                "[job] could not create a job for process {leader}: {}",
+                "[job] no job created for process {leader}: {}",
                 std::io::Error::last_os_error()
             );
             return None;
