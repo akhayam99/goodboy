@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -43,6 +43,7 @@ beforeEach(async () => {
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  document.documentElement.removeAttribute('data-theme');
 });
 
 type MountParams = {
@@ -58,23 +59,39 @@ const mount = ({ id }: MountParams) => {
   );
 };
 
-const rowsOf = ({ container }: { readonly container: HTMLElement }) =>
-  container.querySelectorAll('[data-agents-row]');
+type ContainerParams = {
+  readonly container: HTMLElement;
+};
+
+const rowsOf = ({ container }: ContainerParams) => container.querySelectorAll('[data-agents-row]');
+
+const THEMES = ['dark', 'light'] as const;
 
 describe('the agents card scenes', () => {
-  it('registers the six scenes for the capture', () => {
-    expect(Object.keys(AGENTS_CARD_SCENES)).toHaveLength(6);
+  it('registers the twelve scenes for the capture, each in dark and light', () => {
+    expect(Object.keys(AGENTS_CARD_SCENES)).toHaveLength(12);
     for (const [id, Scene] of Object.entries(AGENTS_CARD_SCENES)) {
       expect(MOCK_SCENES[id]).toBe(Scene);
+      expect(THEMES.some((theme) => id.endsWith(`-${theme}`))).toBe(true);
     }
   });
 
+  it.each(THEMES)('draws the running and finished cards in %s', async (theme) => {
+    const { container } = mount({ id: `agents-card-3-running-${theme}` });
+
+    await screen.findByText('1 of 3 done', undefined, WAIT);
+    expect(document.documentElement.getAttribute('data-theme')).toBe(
+      theme === 'light' ? 'light' : null,
+    );
+    expect(rowsOf({ container })).toHaveLength(3);
+  });
+
   it.each([
-    ['agents-card-1-running', 1, '0 of 1 done'],
-    ['agents-card-3-running', 3, '1 of 3 done'],
-    ['agents-card-10-running', 10, '4 of 10 done'],
-    ['agents-card-1-finished', 1, '1 of 1 done'],
-    ['agents-card-3-finished', 3, '3 of 3 done'],
+    ['agents-card-1-running-dark', 1, '0 of 1 done'],
+    ['agents-card-3-running-light', 3, '1 of 3 done'],
+    ['agents-card-10-running-dark', 10, '4 of 10 done'],
+    ['agents-card-1-finished-light', 1, '1 of 1 done'],
+    ['agents-card-3-finished-dark', 3, '3 of 3 done'],
   ] as const)('draws %s as one card with %i rows', async (id, count, progress) => {
     const { container } = mount({ id });
 
@@ -84,19 +101,59 @@ describe('the agents card scenes', () => {
   });
 
   it('folds the nine finished agents of the settled ten and keeps the failed one open', async () => {
-    const { container } = mount({ id: 'agents-card-10-finished' });
+    const { container } = mount({ id: 'agents-card-10-finished-dark' });
 
     await screen.findByText('9 of 10 done', undefined, WAIT);
     expect(rowsOf({ container })).toHaveLength(1);
     expect(rowsOf({ container })[0]?.getAttribute('data-state')).toBe('failed');
+    expect(screen.queryByText(/^Failed: github\.com not reachable/)).not.toBeNull();
     screen.getByRole('button', { name: 'Show 9 finished' });
   });
 
   it('shows the amber ask on the running three', async () => {
-    const { container } = mount({ id: 'agents-card-3-running' });
+    const { container } = mount({ id: 'agents-card-3-running-dark' });
 
     await screen.findByText('1 of 3 done', undefined, WAIT);
     expect(container.querySelector('[data-agents-row][data-state="needsYou"]')).not.toBeNull();
     expect(container.querySelector('[data-segment="running"]')).not.toBeNull();
+  });
+
+  it('shows a cost on each row that has spent', async () => {
+    const { container } = mount({ id: 'agents-card-3-finished-light' });
+
+    await screen.findByText('3 of 3 done', undefined, WAIT);
+    const costs = [...container.querySelectorAll('[data-agents-cost]')].map(
+      (node) => node.textContent,
+    );
+    expect(costs).toEqual(['$0.42', '$0.31', '$0.12']);
+  });
+
+  it('shows the final time of a finished agent', async () => {
+    const { container } = mount({ id: 'agents-card-1-finished-dark' });
+
+    await screen.findByText('1 of 1 done', undefined, WAIT);
+    const clock = container.querySelector('[data-agents-row] [data-delegation-clock]');
+    expect(clock?.textContent).toBe('1m 14s');
+  });
+
+  it('shows the expected time next to the clock of a running agent', async () => {
+    const { container } = mount({ id: 'agents-card-1-running-dark' });
+
+    await screen.findByText('0 of 1 done', undefined, WAIT);
+    const clock = container.querySelector('[data-agents-row] [data-delegation-clock]');
+    expect(clock?.textContent).toMatch(/ of ≈? ?\d/);
+  });
+
+  it('folds the short Lead messages into one line and keeps the last one in the chat', async () => {
+    mount({ id: 'agents-card-3-finished-dark' });
+
+    await screen.findByText('3 of 3 done', undefined, WAIT);
+    const lead = screen.getByTestId('card-lead');
+    expect(within(lead).queryByText('+2')).not.toBeNull();
+    expect(screen.queryByText(/^Fixed\. The totals now round once/)).not.toBeNull();
+
+    fireEvent.click(within(lead).getByRole('button'));
+
+    expect(screen.queryByText('Waiting on the first results.')).not.toBeNull();
   });
 });

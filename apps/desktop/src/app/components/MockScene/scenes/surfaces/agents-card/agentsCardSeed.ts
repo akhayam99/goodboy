@@ -1,6 +1,14 @@
 import type { AutoDelegation } from '@goodboy/db';
-import { brandId, type Agent, type AgentId, type IsoDateTime } from '@goodboy/types';
+import {
+  brandId,
+  type Agent,
+  type AgentId,
+  type IsoDateTime,
+  type ProviderRunId,
+} from '@goodboy/types';
 import { sceneClock } from '../../../sceneClock';
+import { agentsCardFactsOf, type AgentsCardFacts } from './agentsCardFactsSeed';
+import type { AgentsCardCount, AgentsCardPhase, AgentsCardStateName } from './agentsCardTypes';
 import {
   AUTO_ROOT_ID,
   AUTO_SESSION,
@@ -16,9 +24,6 @@ type AtParams = {
 
 const at = ({ time }: AtParams): IsoDateTime => clock.iso({ at: `2026-10-13T${time}.000Z` });
 const ms = ({ time }: AtParams): number => clock.ms({ at: `2026-10-13T${time}.000Z` });
-
-export type AgentsCardCount = 1 | 3 | 10;
-export type AgentsCardPhase = 'running' | 'finished';
 
 type Spec = Readonly<{
   role: 'implementer' | 'tester' | 'reviewer' | 'ci-fixer' | 'docs';
@@ -79,7 +84,7 @@ const SPECS: ReadonlyArray<Spec> = [
   },
 ];
 
-type StateName = 'done' | 'running' | 'asking' | 'queued' | 'failed';
+type StateName = AgentsCardStateName;
 
 const RUNNING_STATES: Readonly<Record<AgentsCardCount, ReadonlyArray<StateName>>> = {
   1: ['running'],
@@ -110,6 +115,9 @@ type IndexParams = {
 
 const idOf = ({ index }: IndexParams): AgentId =>
   brandId<AgentId>({ value: `mock-agents-card-${index}` });
+
+const runOf = ({ index }: IndexParams): ProviderRunId =>
+  brandId<ProviderRunId>({ value: `mock-agents-card-run-${index}` });
 
 type AgentParams = IndexParams & {
   readonly spec: Spec;
@@ -184,6 +192,7 @@ const agentOf = ({ spec, state, index }: AgentParams): Agent => {
     status: isSettled ? 'completed' : 'running',
     kind: spec.role === 'ci-fixer' || spec.role === 'docs' ? 'implementer' : spec.role,
     startedAt: at({ time: startTime }),
+    runId: runOf({ index }),
     ...(isSettled && {
       completedAt: at({ time: endTime }),
       lastFinishedAt: at({ time: endTime }),
@@ -197,6 +206,7 @@ export type AgentsCardScene = Readonly<{
   base: AutoSceneData;
   view: AutoSceneData['view'];
   agents: ReadonlyArray<Agent>;
+  facts: AgentsCardFacts;
 }>;
 
 type SceneParams = {
@@ -223,5 +233,10 @@ export const agentsCardSceneOf = ({ count, phase }: SceneParams): AgentsCardScen
     base,
     view: { ...base.view, delegations, artifacts: [], askTimes: [ms({ time: '12:04:00' })] },
     agents: root === undefined ? children : [root, ...children],
+    facts: agentsCardFactsOf({
+      phase,
+      template,
+      picks: picks.map(({ state, index }) => ({ state, index })),
+    }),
   };
 };

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { AgentDetailPane } from '../../../../../../features/session/components/AgentDetailPane';
+import { applyDocumentTheme } from '../../../../../../shared/lib/theme';
 import { useAppStore } from '../../../../../../store';
 import { seedActivityRunScene } from '../../activityRunSeed';
 import { AUTO_PLAN, AUTO_PLAN_STORED, AUTO_ROOT_ID, AUTO_SESSION } from '../../u24/autoSceneSeed';
-import { agentsCardSceneOf, type AgentsCardCount, type AgentsCardPhase } from './agentsCardSeed';
+import { agentsCardSceneOf } from './agentsCardSeed';
+import type { AgentsCardCount, AgentsCardPhase, AgentsCardTheme } from './agentsCardTypes';
 
 const FRAME_WIDTH = 1100;
 const FRAME_HEIGHT = 720;
@@ -11,14 +13,16 @@ const FRAME_HEIGHT = 720;
 type Props = {
   readonly count: AgentsCardCount;
   readonly phase: AgentsCardPhase;
+  readonly theme: AgentsCardTheme;
 };
 
-export const AgentsCardScene = ({ count, phase }: Props) => {
+export const AgentsCardScene = ({ count, phase, theme }: Props) => {
   const [isReady, setIsReady] = useState(false);
   const scene = agentsCardSceneOf({ count, phase });
   const agent = scene.agents.find((candidate) => candidate.id === AUTO_ROOT_ID) ?? null;
 
   useEffect(() => {
+    applyDocumentTheme({ theme });
     const data = agentsCardSceneOf({ count, phase });
     seedActivityRunScene();
     useAppStore.setState({
@@ -30,9 +34,14 @@ export const AgentsCardScene = ({ count, phase }: Props) => {
       autoTreeViews: { [AUTO_SESSION.id]: [data.view] },
       loadAutoTrees: async () => undefined,
       selectedAgentId: { [AUTO_SESSION.id]: AUTO_ROOT_ID },
-      agentTurnState: { [AUTO_ROOT_ID]: data.base.rootTurn },
-      transcripts: { [AUTO_ROOT_ID]: data.base.events },
+      agentTurnState: { [AUTO_ROOT_ID]: data.facts.rootTurn, ...data.facts.childTurns },
+      transcripts: { [AUTO_ROOT_ID]: data.facts.events },
       loadAgentTranscript: async () => undefined,
+      sessionTelemetry: { [AUTO_SESSION.id]: data.facts.telemetry },
+      sessionTurnSpans: { [AUTO_SESSION.id]: data.facts.spans },
+      workspaceDurationHistory: { [AUTO_SESSION.workspaceId]: data.facts.history },
+      loadSessionTurnSpans: async () => undefined,
+      loadWorkspaceDurationHistory: async () => undefined,
       sessionPlans: { [AUTO_SESSION.id]: [AUTO_PLAN] },
       sessionArtifacts: { [AUTO_SESSION.id]: [AUTO_PLAN_STORED] },
       sessionOpenQuestions: { [AUTO_SESSION.id]: [] },
@@ -41,7 +50,7 @@ export const AgentsCardScene = ({ count, phase }: Props) => {
       drawer: null,
     });
     setIsReady(true);
-  }, [count, phase]);
+  }, [count, phase, theme]);
 
   if (!isReady || agent === null) {
     return null;
