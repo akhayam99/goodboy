@@ -16,6 +16,7 @@ const renderHeader = ({ isTitleInDocument }: HeaderParams) =>
       kind="report"
       title="Retried webhooks no longer double credit"
       isTitleInDocument={isTitleInDocument}
+      state={null}
       chip={null}
       actions={null}
       meta={null}

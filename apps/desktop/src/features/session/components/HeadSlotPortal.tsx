@@ -3,41 +3,34 @@ import { createPortal } from 'react-dom';
 import { SessionHeadSlotsContext } from '../sessionHeadSlotsContext';
 
 type Props = {
-  readonly slot: 'title' | 'meta' | 'row' | 'aside';
-  readonly isPageHeading?: boolean;
+  readonly slot: 'page' | 'row' | 'aside';
   readonly children: ReactNode;
 };
 
-export const HeadSlotPortal = ({ slot, isPageHeading = slot === 'title', children }: Props) => {
+export const HeadSlotPortal = ({ slot, children }: Props) => {
   const slots = useContext(SessionHeadSlotsContext);
   const claim = slots?.claim ?? null;
-  const isTitle = slot === 'title';
+  const isPage = slot === 'page';
   const isRow = slot === 'row';
   useLayoutEffect(() => {
     if (claim === null) {
       return;
     }
-    if (isTitle) {
-      claim({ part: 'title', isClaimed: true });
+    if (isPage) {
+      claim({ part: 'page', isClaimed: true });
     }
     if (isRow) {
       claim({ part: 'row', isClaimed: true });
     }
-    if (isPageHeading) {
-      claim({ part: 'heading', isClaimed: true });
-    }
     return () => {
-      if (isTitle) {
-        claim({ part: 'title', isClaimed: false });
+      if (isPage) {
+        claim({ part: 'page', isClaimed: false });
       }
       if (isRow) {
         claim({ part: 'row', isClaimed: false });
       }
-      if (isPageHeading) {
-        claim({ part: 'heading', isClaimed: false });
-      }
     };
-  }, [isTitle, isRow, isPageHeading, claim]);
+  }, [isPage, isRow, claim]);
   const target = slots === null ? null : slots[slot];
   if (target === null) {
     return null;

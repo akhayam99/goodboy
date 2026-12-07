@@ -15,7 +15,6 @@ type Props = {
   readonly isPending: boolean;
   readonly onRetry: () => void;
   readonly lead?: ReactNode;
-  readonly initialCaret?: number | null;
   readonly onDraftChange: (draft: string) => void;
   readonly onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
   readonly onBlur: () => void;
@@ -33,7 +32,6 @@ export const TitleField = ({
   isPending,
   onRetry,
   lead,
-  initialCaret = null,
   onDraftChange,
   onKeyDown,
   onBlur,
@@ -41,7 +39,6 @@ export const TitleField = ({
   const ringId = useId();
   const errorId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
-  const caretRef = useRef(initialCaret);
   const hasError = error !== null;
   const isTitle = density === 'title';
   useEffect(() => {
@@ -50,12 +47,6 @@ export const TitleField = ({
       return;
     }
     input.focus();
-    const caret = caretRef.current;
-    if (caret !== null) {
-      const at = Math.min(caret, input.value.length);
-      input.setSelectionRange(at, at);
-      return;
-    }
     input.setSelectionRange(0, input.value.length, 'backward');
     input.scrollLeft = 0;
   }, []);

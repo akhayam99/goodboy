@@ -12,6 +12,7 @@ import { useSessionDiff } from '../../../diff/hooks/useSessionDiff';
 import { useGithubConnection } from '../../../integrations/github/useGithubConnection';
 import { useMountRemoteHostKind } from '../../../worktree/useMountRemoteHostKind';
 import { JobBanner } from '../../../history/JobBanner';
+import { PageHeadFill, useIsHeadFramed } from '../../../session/pageHeadSurfaces';
 import { PushBanner } from '../../../resolve/components/ReviewFlow/PushBanner';
 import { ReviewFlowVisit } from '../../../resolve/components/ReviewFlow/ReviewFlowVisit';
 import { useActiveReviewSource } from '../../../resolve/hooks/useActiveReviewSource';
@@ -52,6 +53,7 @@ import { BranchDetail } from './BranchDetail';
 import { BranchScroll } from './BranchScroll';
 import { BranchWorkBody } from './BranchWorkBody';
 import { BranchPaneRoot } from './BranchPaneRoot';
+import { BranchTabActionsSlot } from './BranchTabActionsSlot';
 
 const NO_PREFILL = { title: '', body: '' };
 
@@ -63,6 +65,7 @@ type Props = {
 
 export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
   const sessionId = session.id as SessionId;
+  const isFramed = useIsHeadFramed();
   const identity = useBranchIdentity({ sessionId });
   const setPullRequestMode = useAppStore((s) => s.setPullRequestMode);
   const isReviewWriting = useAppStore((s) => s.pullRequestModes[sessionId] === 'write_review');
@@ -381,56 +384,54 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
   const isWritingReview = isReviewWriting && pr !== null && pr.state === 'open';
   const isChanges = tab === 'files' && identity.mountPath !== null && !isWritingReview;
 
+  const head = (
+    <div className={cn('flex min-w-0 flex-col', PANE_RHYTHM.block)}>
+      <JobBanner sessionId={sessionId} worktreePath={identity.mountPath} />
+      <BranchHeader
+        sessionId={sessionId}
+        host={host}
+        pr={pr}
+        fallbackTitle={identity.label}
+        line={
+          isBranchStart ? (
+            <BranchStartLine start={start} />
+          ) : pr === null ? null : (
+            <PullRequestHeaderLine pr={pr} host={host} openedAt={openedAt} />
+          )
+        }
+        running={{ session, mount: identity.mount }}
+        controls={controls}
+        isPushBusy={isPushBusy}
+        isPrimaryYielding={isPrimaryYielding}
+        isStepHidden={isStepHidden}
+        tab={tab}
+        isActive={isActive}
+        canEditTitle={canEditTitle}
+        onMutated={onMutated}
+      />
+      <BranchTabStrip
+        tabs={tabs}
+        facts={entryFacts}
+        live={tabLive}
+        value={tab}
+        onSelect={selectTab}
+      />
+      <BranchTabActionsSlot onSlot={setTabActionsSlot} />
+    </div>
+  );
+
   const detail = (
     <BranchDetail>
       <PaneShell
         page={isChanges ? 'branchChanges' : 'branch'}
         scroll="self"
         revealKey={tab}
-        headerRhythm="section"
         lead={
           <PushBanner sessionId={sessionId} mountId={historyMountId} push={branchReview.push} />
         }
-        header={
-          <div className={cn('flex min-w-0 flex-col', PANE_RHYTHM.block)}>
-            <JobBanner sessionId={sessionId} worktreePath={identity.mountPath} />
-            <BranchHeader
-              sessionId={sessionId}
-              host={host}
-              pr={pr}
-              fallbackTitle={identity.label}
-              line={
-                isBranchStart ? (
-                  <BranchStartLine start={start} />
-                ) : pr === null ? null : (
-                  <PullRequestHeaderLine pr={pr} host={host} openedAt={openedAt} />
-                )
-              }
-              running={{ session, mount: identity.mount }}
-              controls={controls}
-              isPushBusy={isPushBusy}
-              isPrimaryYielding={isPrimaryYielding}
-              isStepHidden={isStepHidden}
-              tab={tab}
-              isActive={isActive}
-              canEditTitle={canEditTitle}
-              onMutated={onMutated}
-            />
-            <BranchTabStrip
-              tabs={tabs}
-              facts={entryFacts}
-              live={tabLive}
-              value={tab}
-              onSelect={selectTab}
-            />
-            <div
-              ref={setTabActionsSlot}
-              data-slot="branch-tab-actions"
-              className="flex min-h-9 min-w-0 shrink-0 flex-wrap items-center gap-2 empty:hidden"
-            />
-          </div>
-        }
+        {...(isFramed ? {} : { header: head, headerRhythm: 'section' as const })}
       >
+        <PageHeadFill>{head}</PageHeadFill>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <BranchBodyTop
             session={session}

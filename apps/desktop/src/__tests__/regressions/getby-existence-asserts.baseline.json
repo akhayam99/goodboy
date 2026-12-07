@@ -249,7 +249,7 @@
   "apps/desktop/src/features/session/components/SessionDraftPane/index.test.tsx": 5,
   "apps/desktop/src/features/session/components/SessionOverviewPane/FolderCard.test.tsx": 6,
   "apps/desktop/src/features/session/components/SessionOverviewPane/GoalTeaser.test.tsx": 8,
-  "apps/desktop/src/features/session/components/SessionOverviewPane/index.test.tsx": 4,
+  "apps/desktop/src/features/session/components/SessionOverviewPane/index.test.tsx": 3,
   "apps/desktop/src/features/session/components/SessionOverviewPane/LinkIssueAction.test.tsx": 3,
   "apps/desktop/src/features/session/components/SessionOverviewPane/ProjectMountRows/AlsoInChip.test.tsx": 1,
   "apps/desktop/src/features/session/components/SessionOverviewPane/ProjectMountRows/LapPublishNotice.test.tsx": 3,

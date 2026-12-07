@@ -4,7 +4,6 @@ import { InlineMarkdown, cn } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { sessionPlace } from '../../../../store/slices/navigation/place';
 import { TitleField } from '../../../../shared/components/TitleField';
-import { caretOffsetAt } from '../../../../shared/utils/caretOffsetAt';
 import { sessionRowTitle } from '../../../../shared/utils/sessionTitle';
 import { useSessionTitleRename } from '../../hooks/useSessionTitleRename';
 import { overviewTitleHost } from '../../overviewTitleHost';
@@ -17,10 +16,9 @@ const TITLE_LINE = 'relative inline-flex max-w-full min-w-0 items-baseline gap-2
 
 type Props = {
   readonly session: Session;
-  readonly isDetail?: boolean;
 };
 
-export const OverviewTitle = ({ session, isDetail = false }: Props) => {
+export const OverviewTitle = ({ session }: Props) => {
   const sessionId = session.id;
   const tasks = useAppStore((state) => state.sessionExternalTasks[sessionId] ?? NO_TASKS);
   const upTo = useAppStore((state) => state.upTo);
@@ -31,7 +29,6 @@ export const OverviewTitle = ({ session, isDetail = false }: Props) => {
   const renameKeys = canRename ? 'F2' : undefined;
   const titleRef = useRef<HTMLButtonElement>(null);
   const shouldRefocus = useRef(false);
-  const caretRef = useRef<number | null>(null);
   const startRef = useRef(rename.start);
   startRef.current = rename.start;
   const keyLead =
@@ -56,7 +53,6 @@ export const OverviewTitle = ({ session, isDetail = false }: Props) => {
 
   useEffect(() => {
     if (rename.editing) {
-      caretRef.current = null;
       return;
     }
     if (!shouldRefocus.current) {
@@ -80,7 +76,6 @@ export const OverviewTitle = ({ session, isDetail = false }: Props) => {
         isPending={rename.isPending}
         onRetry={() => void rename.commit()}
         lead={keyLead}
-        initialCaret={caretRef.current}
         onDraftChange={rename.setDraft}
         onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
           shouldRefocus.current = true;
@@ -101,37 +96,13 @@ export const OverviewTitle = ({ session, isDetail = false }: Props) => {
     </>
   );
 
-  if (!canRename && !isDetail) {
-    return (
-      <span data-testid="overview-title" className={TITLE_LINE}>
-        {text}
-      </span>
-    );
-  }
-
   return (
     <button
       ref={titleRef}
       type="button"
       data-testid="overview-title"
-      aria-keyshortcuts={isDetail ? renameKeys : 'Enter F2'}
-      onClick={(event) => {
-        if (isDetail) {
-          upTo({ to: sessionPlace({ sessionId }) });
-          return;
-        }
-        const offset =
-          event.detail === 0
-            ? null
-            : caretOffsetAt({
-                root: event.currentTarget,
-                clientX: event.clientX,
-                clientY: event.clientY,
-              });
-        const keysLength = keys.join(' ').length;
-        caretRef.current = offset === null || offset < keysLength ? null : offset - keysLength;
-        rename.start();
-      }}
+      aria-keyshortcuts={renameKeys}
+      onClick={() => upTo({ to: sessionPlace({ sessionId }) })}
       onKeyDown={(event) => {
         if (event.key !== 'F2' || !canRename) {
           return;
@@ -139,11 +110,7 @@ export const OverviewTitle = ({ session, isDetail = false }: Props) => {
         event.preventDefault();
         rename.start();
       }}
-      className={cn(
-        TITLE_LINE,
-        'group/title text-left focus-visible:outline-none',
-        !isDetail && 'cursor-text',
-      )}
+      className={cn(TITLE_LINE, 'group/title text-left focus-visible:outline-none')}
     >
       {text}
       <span

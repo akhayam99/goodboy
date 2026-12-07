@@ -104,6 +104,19 @@ const expectOnGrid = ({ page, isStudio }: GridParams): void => {
   expect(frame?.querySelector('[data-studio-band] [data-page-column]')).not.toBeNull();
 };
 
+const expectInHeadSlot = (): void => {
+  const title = onlyH1({ scope: document });
+  const slot = title.closest<HTMLElement>('[data-session-head-page]');
+  expect(slot, 'the branch draws its title in the session head page slot').not.toBeNull();
+  expect(slot?.closest('[data-session-head]')?.getAttribute('data-head-nav')).toBe('crumbs');
+  const outside = [...document.querySelectorAll('[data-page-header]')].filter(
+    (header) => header.closest('.invisible, [inert], [hidden], [style*="display: none"]') === null,
+  );
+  expect(outside).toEqual([]);
+  const lead = titleRowOf(title)?.firstElementChild;
+  expect(lead === title || lead?.firstElementChild === title).toBe(true);
+};
+
 const expectOnSessionHead = (): void => {
   const title = onlyH1({ scope: document });
   const head = title.closest<HTMLElement>('[data-session-head]');
@@ -152,23 +165,18 @@ export const FRAME_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'frame: the Branch title sits on the grid at every tab',
+    name: 'frame: the Branch title sits in the session head at every tab',
     covers: ['navigate'],
     open: async () => {
       await openCrumb(/^Branch/);
     },
     lands: async (ctx) => {
       await branchTab('pr')(ctx);
-      await waitFor(() => expectOnGrid({ page: 'branch', isStudio: false }), WAIT);
-      const tabs = [
-        { name: /^Review/, page: 'branch' },
-        { name: /^Changes/, page: 'branchChanges' },
-        { name: /^Commits/, page: 'branch' },
-        { name: /^Checks/, page: 'branch' },
-      ] as const;
-      for (const { name, page } of tabs) {
+      await waitFor(() => expectInHeadSlot(), WAIT);
+      const tabs = [/^Review/, /^Changes/, /^Commits/, /^Checks/];
+      for (const name of tabs) {
         await click(getSection(name));
-        await waitFor(() => expectOnGrid({ page, isStudio: false }), WAIT);
+        await waitFor(() => expectInHeadSlot(), WAIT);
       }
     },
   },

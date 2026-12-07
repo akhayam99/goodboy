@@ -27,6 +27,7 @@ import { ArtifactShellActions } from './ArtifactShellActions';
 import { ARTIFACT_EDIT_EVENT } from '../../../actions/kinds/artifact';
 import { ARTIFACT_REGENERATE_EVENT } from '../../../reports/ARTIFACT_REGENERATE_EVENT';
 import type { ArtifactActionTarget, ArtifactPorts } from '../../../actions/types';
+import { PageHeadFill, useIsHeadFramed } from '../../../session/pageHeadSurfaces';
 import { ArtifactShellHeader } from './ArtifactShellHeader';
 import { ArtifactShellMeta } from './ArtifactShellMeta';
 
@@ -40,6 +41,7 @@ const COPY_NOT_READY = "The saved copy isn't ready yet";
 
 export const ArtifactDocumentShell = ({ sessionId, subject, agents }: Props) => {
   const { artifact } = subject;
+  const isFramed = useIsHeadFramed();
   const plan = subject.kind === 'plan' ? subject.plan : null;
   const openQuestions = useSessionOpenQuestions(sessionId);
   const updateArtifactSource = useAppStore((s) => s.updateArtifactSource);
@@ -224,31 +226,28 @@ export const ArtifactDocumentShell = ({ sessionId, subject, agents }: Props) => 
 
   const alert = error ?? planRun.error;
 
-  return (
-    <PaneShell
-      page={artifact.kind}
-      isHeaderPinned
-      header={
-        <ArtifactShellHeader
-          kind={artifact.kind}
-          title={artifact.title}
-          isTitleInDocument={subject.kind === 'report' && draft === null}
-          chip={chip}
-          actions={actionsNode()}
-          meta={
-            <ArtifactShellMeta
-              artifact={artifact}
-              plan={plan}
-              agents={agents}
-              state={state}
-              onOpenAgent={(agent) =>
-                navigate({ to: agentPlace({ sessionId, agentId: agent.id }) })
-              }
-            />
-          }
+  const head = (
+    <ArtifactShellHeader
+      kind={artifact.kind}
+      title={artifact.title}
+      isTitleInDocument={subject.kind === 'report' && draft === null}
+      state={state}
+      chip={chip}
+      actions={actionsNode()}
+      meta={
+        <ArtifactShellMeta
+          artifact={artifact}
+          plan={plan}
+          agents={agents}
+          onOpenAgent={(agent) => navigate({ to: agentPlace({ sessionId, agentId: agent.id }) })}
         />
       }
-    >
+    />
+  );
+
+  return (
+    <PaneShell page={artifact.kind} isHeaderPinned {...(isFramed ? {} : { header: head })}>
+      <PageHeadFill>{head}</PageHeadFill>
       <div
         data-testid="artifact-shell"
         data-artifact-kind={artifact.kind}

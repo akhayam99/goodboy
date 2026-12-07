@@ -103,7 +103,9 @@ const seedGitlabWriteDestination = (ctx: Ctx): void => {
 };
 
 const branchPaneText = (): string =>
-  document.querySelector('[data-branch-pane]')?.textContent ?? '';
+  `${document.querySelector('[data-session-head-page]')?.textContent ?? ''}${
+    document.querySelector('[data-branch-pane]')?.textContent ?? ''
+  }`;
 
 export const TARGET_IDENTITY_ROWS: ReadonlyArray<Row> = [
   {

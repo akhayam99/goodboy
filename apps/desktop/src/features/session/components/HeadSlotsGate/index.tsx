@@ -16,8 +16,7 @@ export const HeadSlotsGate = ({ isOpen, children }: Props) => {
     }
     return {
       ...slots,
-      title: null,
-      meta: null,
+      page: null,
       row: null,
       aside: null,
       lead: null,

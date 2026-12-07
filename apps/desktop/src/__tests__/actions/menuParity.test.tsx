@@ -302,6 +302,7 @@ describe('every ⋯ menu and its right click list the same actions in the same o
       <ArtifactShellHeader
         kind="plan"
         title="Speed up the payout export"
+        state={null}
         chip={null}
         actions={<ArtifactShellActions target={target} />}
         meta={null}

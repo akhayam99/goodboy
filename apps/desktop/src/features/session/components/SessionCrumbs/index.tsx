@@ -1,10 +1,9 @@
-import { useContext, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { ArrowLeft, ChevronRight } from '@goodboy/ui/icons';
 import { useShallow } from 'zustand/react/shallow';
 import { Button, ICON_SIZE, cn } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { SessionHeadSlotsContext } from '../../sessionHeadSlotsContext';
 import { CrumbLoading } from './CrumbLoading';
 import { crumbFoldOf } from './crumbFoldOf';
 import { SessionCrumbFold } from './SessionCrumbFold';
@@ -54,7 +53,6 @@ const crumbLabelOf = ({ label }: LabelParams): ReactNode =>
 
 export const SessionCrumbs = ({ session, root, current }: Props) => {
   const sessionId = session.id;
-  const slots = useContext(SessionHeadSlotsContext);
   const trail = useAppStore(
     useShallow((state) =>
       sessionCrumbsOf({ state, sessionId }).map((crumb) => (crumb.isLoading ? null : crumb.label)),
@@ -79,16 +77,7 @@ export const SessionCrumbs = ({ session, root, current }: Props) => {
     if (isRow) {
       return current;
     }
-    return (
-      <>
-        {slots?.isTitleClaimed === true ? null : crumbLabelOf({ label })}
-        <span
-          ref={slots?.setTitle}
-          data-crumb-title-slot=""
-          className="flex min-w-0 items-center gap-2 empty:hidden"
-        />
-      </>
-    );
+    return crumbLabelOf({ label });
   };
   return (
     <nav
