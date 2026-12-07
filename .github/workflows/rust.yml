@@ -191,6 +191,10 @@ jobs:
         if: steps.changes.outputs.rust == 'true'
         working-directory: apps/desktop/src-tauri
         run: cargo test --locked --lib -- 'windows_shell::' 'secrets::' 'provider_commands::'
+      - name: windows query bridge tests
+        if: steps.changes.outputs.rust == 'true'
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --locked --lib -- 'query_bridge::' 'proc::named_pipe::'
 
       - name: windows launch smoke tests
         if: steps.changes.outputs.rust == 'true'

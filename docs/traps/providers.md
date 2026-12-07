@@ -71,6 +71,10 @@ The socket is in `~/.goodboy/query/`, not `~/.goodboy`, because Codex and Claude
 
 This matters only where `--add-dir` confines: Codex in `workspace-write` and Claude outside `bypassPermissions`. Claude in `bypassPermissions` (the default), Cursor, OpenCode and Antigravity have no OS sandbox.
 
+### On Windows the query pipe needs its own DACL and is never probed
+
+A named pipe created without security attributes gets a default DACL that lets Everyone and the anonymous account read it, so the pipe in `proc/named_pipe.rs` carries a protected DACL for the current user's SID only; a test opens it with an anonymous token and expects access denied. Do not check that the pipe exists with `Path::exists` or any other file call: opening the name takes a pipe instance, so `serving` on Windows reads only the listener flag.
+
 ### Codex needs the own git folder of a linked worktree, not only the common one
 
 A session worktree keeps its index, `HEAD` and `rebase-merge` in `<repo>/.git/worktrees/<name>`. With only `<repo>/.git` as an `--add-dir` root, Codex in `workspace-write` fails a commit on `index.lock` and a rebase on `rebase-merge` ("Operation not permitted"); adding the per-worktree folder fixes both (checked with Codex 0.162.1).

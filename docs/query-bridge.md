@@ -342,6 +342,8 @@ Goodboy creates the socket when the app starts and removes it when the app stops
 
 Because of this check, the block does not appear before the listener is up or after it is gone, or on a platform where nothing binds.
 
+**On Windows, a named pipe.** The same newline framed JSON runs over `\\.\pipe\goodboy-<user key>-query-<pid>`, where the user key is a hash of the user's SID, and `GOODBOY_QUERY_SOCKET` holds that name. The pipe is created as the first instance of its name, rejects remote clients and carries a protected DACL that grants only the current user's SID, so another user cannot even open it. A name someone else already holds is never served. After each connect the app reads the client pid from the pipe and drops the connection unless that process runs as the same SID; the CLI opens the pipe at identification level and checks the server pid the same way. The caller checks above walk the parent chain from a process snapshot, with the creation time as the start. There is no folder and no sweep: a pipe goes away with its process, and a turn gets no `--add-dir` for it. The serving check reads only the listener flag, because opening the pipe name to test it would take a connection. The CLI attaches to the parent console when it starts without a stdout, since the app is a windowed binary.
+
 ### Code map
 
 - `apps/desktop/src-tauri/src/query_bridge/protocol.rs`: request and response types, env var names, error codes, `CATALOG`, argv parsing and help text
@@ -352,6 +354,8 @@ Because of this check, the block does not appear before the listener is up or af
 - `apps/desktop/src-tauri/src/query_bridge/project.rs`: `project materialize`, passed to the frontend on `query-bridge://project-materialize`
 - `apps/desktop/src-tauri/src/query_bridge/cli.rs`: the `query` entry point that `run_cli` runs
 - `apps/desktop/src-tauri/src/query_bridge/mod.rs`: socket path, sweep of stale sockets, listener, `query_bridge_serving`, `apply_turn_env`
+- `apps/desktop/src-tauri/src/query_bridge/pipe.rs`: the Windows pipe name, listener and client
+- `apps/desktop/src-tauri/src/proc/named_pipe.rs`: the Windows SID, DACL and pipe pid calls
 - `apps/desktop/src-tauri/src/query_bridge/auto_child.rs`: the record of every turn process and the caller checks (`caller_unknown`, `auto_child_act`, `scope_mismatch`)
 - `apps/desktop/src-tauri/src/query_bridge/limits.rs`: the line, connection and timeout limits of the socket
 - `apps/desktop/src-tauri/src/lib.rs`: runs the CLI before any window opens, and starts and stops the listener

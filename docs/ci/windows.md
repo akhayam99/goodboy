@@ -29,6 +29,10 @@ frontend page:
   Credential Manager round trip of a secret over 2560 bytes, and the
   PowerShell lifecycle script with a fake `npm.cmd`. The runner ships Git for
   Windows, so the Git Bash test fails if it is not found.
+- `cargo test --locked --lib -- 'query_bridge::' 'proc::named_pipe::'`: the
+  query bridge over its named pipe (a round trip, an anonymous client
+  refused, a squatted name never served, a turn's grandchild found by its
+  ancestry).
   Other modules' tests run here once their Windows half lands; add their
   filter as a step of its own.
 - `cargo test --locked --lib -- 'launch_smoke::'`: the launch smoke the

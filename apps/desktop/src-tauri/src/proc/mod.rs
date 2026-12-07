@@ -12,6 +12,8 @@ pub(crate) mod job;
 pub(crate) mod kernel;
 pub(crate) mod ledger;
 #[cfg(windows)]
+pub(crate) mod named_pipe;
+#[cfg(windows)]
 pub(crate) mod native_binary;
 pub(crate) mod open;
 pub(crate) mod probe;
