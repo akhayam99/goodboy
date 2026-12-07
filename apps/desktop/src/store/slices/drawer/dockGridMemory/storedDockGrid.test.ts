@@ -120,21 +120,21 @@ describe('the dock grid as the session stores it', () => {
     ],
     [
       'a panel that is not a tool',
-      raw({ value: { version: 2, columns: [[{ kind: 'conversation' }]] } }),
+      raw({ value: { version: 3, columns: [[{ kind: 'conversation' }]] } }),
     ],
     [
       'an Ask without its session',
-      raw({ value: { version: 2, columns: [[{ kind: 'ask', sessionId: null, payload: null }]] } }),
+      raw({ value: { version: 3, columns: [[{ kind: 'ask', sessionId: null, payload: null }]] } }),
     ],
     [
       'a Terminal without its tab',
-      raw({ value: { version: 2, columns: [[{ kind: 'terminal', sessionId: null }]] } }),
+      raw({ value: { version: 3, columns: [[{ kind: 'terminal', sessionId: null }]] } }),
     ],
     [
       'the same tool twice',
       raw({
         value: {
-          version: 2,
+          version: 3,
           columns: [
             [{ kind: 'browser', sessionId: null, payload: null }],
             [{ kind: 'browser', sessionId: null, payload: null }],
@@ -146,7 +146,7 @@ describe('the dock grid as the session stores it', () => {
       'three columns',
       raw({
         value: {
-          version: 2,
+          version: 3,
           columns: [[], [], []],
         },
       }),
@@ -159,7 +159,7 @@ describe('the dock grid as the session stores it', () => {
     const parsed = parseStoredDockGrid({
       raw: raw({
         value: {
-          version: 2,
+          version: 3,
           columns: [[{ kind: 'browser', sessionId: null, payload: null }]],
           used: ['conversation', 'browser', 'browser'],
           focus: { at: 'tool', kind: 'terminal' },
@@ -193,7 +193,7 @@ describe('the dock grid as the session stores it', () => {
     const parsed = parseStoredDockGrid({
       raw: raw({
         value: {
-          version: 2,
+          version: 3,
           columns: [[{ kind: 'browser', sessionId: null, payload: null }]],
           splits: {
             'browser/terminal': 0.3,
@@ -208,7 +208,7 @@ describe('the dock grid as the session stores it', () => {
     expect(parsed?.splits).toEqual({ 'browser/terminal': 0.3 });
   });
 
-  it('boots a saved grid from the old version 2 shape, with no bottom', () => {
+  it('reads a saved grid of the old version 2 shape as no grid', () => {
     const parsed = parseStoredDockGrid({
       raw: raw({
         value: {
@@ -224,8 +224,7 @@ describe('the dock grid as the session stores it', () => {
       }),
     });
 
-    expect(parsed?.columns).toHaveLength(2);
-    expect(parsed).not.toHaveProperty('bottom');
+    expect(parsed).toBeNull();
   });
 
   it('writes and reads the bottom region with its height', () => {

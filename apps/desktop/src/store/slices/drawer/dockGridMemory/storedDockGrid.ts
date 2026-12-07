@@ -17,7 +17,6 @@ import {
 } from '../state';
 
 const STORED_DOCK_GRID_VERSION = 3;
-const READABLE_VERSIONS: ReadonlyArray<unknown> = [2, STORED_DOCK_GRID_VERSION];
 
 const TOOL_KINDS = WORKSPACE_TOOL_KINDS;
 
@@ -272,7 +271,7 @@ export const parseStoredDockGrid = ({ raw }: RawParams): DrawerGrid | null => {
   } catch {
     value = null;
   }
-  if (!isRecord(value) || !READABLE_VERSIONS.includes(value.version)) {
+  if (!isRecord(value) || value.version !== STORED_DOCK_GRID_VERSION) {
     return null;
   }
   const columns = columnsOf({ value: value.columns });
