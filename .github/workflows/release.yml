@@ -355,7 +355,7 @@ jobs:
           toolchain: 1.98.1
 
       - name: install
-        run: pnpm install --frozen-lockfile
+        run: pnpm install --frozen-lockfile --ignore-scripts
 
       - name: build workspace deps
         run: pnpm turbo run build --filter=@goodboy/desktop^...

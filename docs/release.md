@@ -266,7 +266,11 @@ signing (a certificate or a cloud signing service, set as
 `bundle.windows.signCommand` in `tauri.windows.conf.json`) is an owner
 decision; it costs a monthly fee and needs secrets only the owner can add.
 
-The Windows job has no warmed cargo cache, so it builds from cold.
+The Windows job has no warmed cargo cache, so it builds from cold. It
+installs with `pnpm install --ignore-scripts`: the only native build script
+in the workspace is `better-sqlite3`, a test dependency of `packages/db`, and
+its node-gyp step finds no Visual Studio on the runner. The release build
+needs none of the install scripts.
 
 To prove the pipeline without a tag, run
 `gh workflow run release.yml --ref <branch>`. A manual run builds and smokes
