@@ -39,8 +39,8 @@ export const CLAUDE_SESSIONS_GUIDE = {
           command: 'claude --worktree refund-rounding --name "refund rounding"',
         },
         {
-          text: "A fresh worktree is a clean checkout, so git-ignored files like .env.local and your installed dependencies aren't there. Copy the files the task needs and run your install inside the worktree before the agent runs tests.",
-          command: 'pnpm install',
+          text: "A fresh worktree is a clean checkout, so git-ignored files like .env.local and your installed dependencies aren't there. Claude Code moves only its own session into the worktree, not your shell, so open another terminal, go into the worktree, copy the files the task needs and install before the agent runs tests.",
+          command: 'cd .claude/worktrees/webhook-retry\ncp ../../../.env.local .\npnpm install',
         },
         {
           text: "If a task starts a dev server, give each session its own port, or the second server finds the port taken. This works when your dev server reads PORT. If it doesn't, pass the port the way your framework expects.",
@@ -65,9 +65,9 @@ export const CLAUDE_SESSIONS_GUIDE = {
       ],
       steps: [
         {
-          text: 'Create a worktree on a new branch from the latest main, then start the session in it.',
+          text: 'Fetch first so origin/main is the latest main, create a worktree on a new branch from it, then start the session in it.',
           command:
-            'git worktree add -b fix/webhook-retry ../payments-api-retry origin/main\ncd ../payments-api-retry\nclaude',
+            'git fetch origin\ngit worktree add -b fix/webhook-retry ../payments-api-retry origin/main\ncd ../payments-api-retry\nclaude',
         },
       ],
       links: [{ label: 'Set up a worktree by hand', href: `${SITE.guides.worktrees}#by-hand` }],
@@ -129,7 +129,7 @@ export const CLAUDE_SESSIONS_GUIDE = {
           id: 'needs-you',
           title: 'The session that needs you comes first',
           paragraphs: [
-            'A session that waits on you moves to the top of the Running lane, with the question or the reason and how long it has waited. A click opens it where the answer goes.',
+            'A session that waits on you moves to the top of the Running lane, with the question or the reason and how long it has waited. A click opens the session on its Overview, where the question or the plan that waits is one more click away.',
           ],
           links: [{ label: 'Needs you', href: `${SITE.doc('board')}#needs-you` }],
         },
@@ -184,7 +184,7 @@ export const CLAUDE_SESSIONS_GUIDE = {
       {
         question: 'Should I use subagents or separate sessions?',
         answer:
-          'Subagents work inside one session, in the same folder, and report back to it. Use them for parts of one task. Use separate sessions for separate tasks that end in separate pull requests.',
+          "Subagents work inside one session and report back to it. By default they share the session's folder, and a subagent gets its own worktree when you ask Claude Code for one or set isolation: worktree in the subagent's definition. Use them for parts of one task. Use separate sessions for separate tasks that end in separate pull requests.",
       },
       {
         question: 'Can I run Claude Code and Codex side by side?',
