@@ -2,6 +2,7 @@ import type { WorkspaceId } from '@goodboy/types';
 import { countPerf } from '../../../shared/lib/countPerf';
 import { PERF_COUNT_NAMES } from '../../../shared/lib/perfCountNames';
 import type { AppState } from '../../types';
+import { workspaceBrowserScope } from './workspaceBrowserScope';
 
 type Params = {
   readonly state: Pick<
@@ -18,7 +19,7 @@ export const workspaceTabCount = ({ state, workspaceId }: Params): number => {
       session.workspaceId === workspaceId
         ? total + (state.browserSessionTabs[session.id]?.length ?? 0)
         : total,
-    0,
+    state.browserSessionTabs[workspaceBrowserScope({ workspaceId })]?.length ?? 0,
   );
   return state.projects.reduce(
     (total, project) =>

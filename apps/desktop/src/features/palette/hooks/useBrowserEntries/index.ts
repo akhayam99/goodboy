@@ -9,6 +9,7 @@ import { browserPinProjectIds } from '../../../browser/browserPinProjectIds';
 import { browserScopeSessions } from '../../../browser/browserScopeSessions';
 import { pinProjectOf } from '../../../browser/pinProjectOf';
 import { useBrowserWorkspaceTabs } from '../../../../shared/hooks/useBrowserWorkspaceTabs';
+import { useWorkspaceBrowserRow } from '../../../../shared/hooks/useWorkspaceBrowserRow';
 import { browserOpenEntries } from '../../sources/browserOpenEntries';
 import { browserTabEntries } from '../../sources/browserTabEntries';
 import type { PaletteEntry } from '../../types';
@@ -47,6 +48,7 @@ export const useBrowserEntries = ({ query, scopeSessionId }: Params): BrowserEnt
     useShallow((state) => projectIds.map((id) => projectById(state.projects, id)?.name ?? '')),
   );
 
+  const workspace = useWorkspaceBrowserRow();
   useBrowserWorkspaceTabs({ isReload: false });
 
   const tabs = useMemo(
@@ -60,9 +62,10 @@ export const useBrowserEntries = ({ query, scopeSessionId }: Params): BrowserEnt
           projectIds,
           pinsOf,
           namesOf,
+          workspace,
         }).groups,
       }),
-    [sessionId, sessions, projectOf, tabsOf, projectIds, pinsOf, namesOf],
+    [sessionId, sessions, projectOf, tabsOf, projectIds, pinsOf, namesOf, workspace],
   );
   const opens = useMemo(() => browserOpenEntries({ query, sessionId }), [query, sessionId]);
   return useMemo(() => ({ opens, tabs }), [opens, tabs]);

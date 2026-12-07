@@ -3,6 +3,7 @@ import type { SessionId } from '@goodboy/types';
 import { useMonitorPolling } from '../../../../shared/hooks/useMonitorPolling';
 import { usePoll } from '../../../../shared/lib/usePoll';
 import type { StoredAttachment } from '../../../attachments/pendingAttachment';
+import { scopeWorkspaceOf } from '../../../../store/slices/browser/scopeWorkspaceOf';
 import { browserHost } from '../../browserHost';
 import { pickedAttachmentsOf } from '../../pickedAttachmentsOf';
 import { isTabGone } from '../../isTabGone';
@@ -94,6 +95,7 @@ export const useElementPick = ({
   const isReading = useRef(false);
   const liveIdRef = useRef(liveId);
   liveIdRef.current = liveId;
+  const hasLead = scopeWorkspaceOf({ sessionId }) === null;
   useMonitorPolling({ isEnabled: gesture !== null });
 
   const end = useCallback((): void => {
@@ -161,7 +163,7 @@ export const useElementPick = ({
   );
 
   const start = useCallback((): void => {
-    if (liveId === null) {
+    if (liveId === null || !hasLead) {
       return;
     }
     tokenRef.current += 1;
@@ -194,7 +196,7 @@ export const useElementPick = ({
           onError({ error: failure });
         }
       });
-  }, [liveId, onError, sessionId, settlePending, stopAbandoned]);
+  }, [hasLead, liveId, onError, sessionId, settlePending, stopAbandoned]);
 
   usePoll({
     run: () => {
@@ -277,7 +279,7 @@ export const useElementPick = ({
   );
 
   return {
-    canPick: liveId !== null,
+    canPick: liveId !== null && hasLead,
     isPicking: gesture !== null,
     isAdding,
     picks,

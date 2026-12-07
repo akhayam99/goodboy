@@ -9,9 +9,15 @@ a tool drawer in the tool tier (`DRAWER_KINDS.browser`,
 `toggleBrowserDock`), and the session rail folds to icons. Search or Run and
 Go › Show or Hide Browser toggle it too.
 
-- It shows the session page's tabs, or elsewhere the session the Browser page
-  would pick (`WorkspaceBrowserDock`, drawer `sessionId: null`), or no tabs
-  yet, without Open full page.
+- It shows the session page's tabs. Outside a session it shows the workspace's
+  own tabs (`WorkspaceBrowserDock`, drawer `sessionId: null`), one set per
+  workspace, and New tab opens one there. The pane reads them under the scope
+  `workspace:<workspaceId>` (`workspaceBrowserScope`) in place of a session id,
+  so every pane path works unchanged; the rows are owned by the workspace
+  ([tab-rows.md](tab-rows.md)).
+- A workspace tab is never handed to an agent: Select an element is off
+  (`useElementPick`, no Lead), Send to agent finds no agent and the console
+  lists no session to send to.
 - It stays open across moves, beside any page but the Browser page, and closes
   when its session is archived or deleted (`slotAfterSessionGone`).
 - The tool, the X or Esc on the pane closes it; Esc inside the page goes to the
@@ -330,6 +336,8 @@ Writes name the session and the tab, and wait for the host.
   keyboard, the narrow row and its Tabs list), `parked.test.tsx` (coming
   back), `hostFacts.test.tsx` (load line, history, icons), `keys.test.tsx`
   (find), `addressOf.test.ts` and `browser/find.rs`.
+- Workspace tabs: `features/browser/workspaceBrowser.test.tsx`,
+  `browser/tab_rows/tests.rs`, scene `browser-workspace`.
 - Scenes, light and dark: `browser-pane`, `browser-pane-tabs`,
   `browser-pane-address`, `browser-pane-field`, `browser-pane-more`,
   `browser-pane-loading`, `browser-pane-find`, `browser-pane-find-missing`.

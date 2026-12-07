@@ -4,6 +4,7 @@ use tauri::{AppHandle, Manager, Runtime, State};
 
 use super::guard::{self, AppOrigins};
 use super::reason::{self, VISITS_FAILED};
+use super::scope;
 use crate::db::Db;
 use crate::util::{lock_or_recover, now_ms, uuid_v4, MessageError};
 
@@ -136,6 +137,9 @@ pub(crate) fn delete_session_visits(
 }
 
 pub(crate) fn save_visit<R: Runtime>(app: &AppHandle<R>, session_id: &str, url: &str, title: &str) {
+    if scope::is_workspace_scope(session_id) {
+        return;
+    }
     let Some(url) = visitable_address(url, &AppOrigins::of_app(app)) else {
         return;
     };
@@ -157,6 +161,9 @@ pub(crate) fn save_visit_title<R: Runtime>(
     url: &str,
     title: &str,
 ) {
+    if scope::is_workspace_scope(session_id) {
+        return;
+    }
     let Some(url) = visitable_address(url, &AppOrigins::of_app(app)) else {
         return;
     };
