@@ -225,7 +225,10 @@ the tab's box through a resize observer, so a count or a live dot that changes a
 too, it never slides on first paint, and reduced motion swaps it at once). The row is a
 `tablist` with roving focus: Left, Right, Home and End select and focus, a disabled tab is
 skipped. A label over 200px truncates with its name in a tooltip, and the row scrolls the
-selected tab into view. Tabs change what the page is and sit under the page title; the boxed
+selected tab into view. Every page tab row (session, branch, Connections, Impact, Workflows,
+Meeting) is this one primitive, and there is no underline variant. A folded session head
+shows the current tab as a quiet `bg-selected` pill after the title. Tabs change what the
+page is and sit under the page title; the boxed
 `SegmentedTabs` filters what a page lists. A page never stacks two boxed groups.
 
 `ChoiceChips` is the compact choice: one wrapping row of chips for two to nine

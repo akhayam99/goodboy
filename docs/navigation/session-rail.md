@@ -28,6 +28,9 @@ with or without a branch, from one list (`pagesOf` in
   (`ContextDrawer` in page mode). `openContextDrawer` navigates to the tab and
   keeps the section, view and highlight in the place's rows (`context.section`,
   `context.view`, `context.highlight`); it opens no drawer.
+- **Folded, the head keeps the current tab.** When the head folds on scroll, the tab row
+  hides and the current page stays as a quiet pill after the title (`FoldedTabPill`, read
+  from `useCurrentPage`, which wraps `currentSignOf`). A click on it opens the head.
 - **A pull request page shows its own tab row** under the crumbs
   ([branch-page.md](branch-page.md)). Never two tab rows.
 - **No fold, no width.** `SessionFrame` keeps the session tools rail and its
