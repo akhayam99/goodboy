@@ -314,7 +314,7 @@ The **Questions** section at the top of the Activity page lists them under **Nee
 
 Hand a question to another agent with a hint and a model from **Let an agent decide**, then press **Send to agent**. Its answer counts as yours, and **Answer it yourself** takes it back.
 
-From initiative level 3 a new question goes to that agent on its own. At levels 1 and 2, and when that agent can't answer, you answer by hand. Under its answer, **Answer differently** sends yours as the next turn.
+From initiative level 3 a new question goes to that agent on its own. At levels 1 and 2 you hand it over yourself, and when that agent can't answer you can hand it over again. Under its answer, **Answer differently** sends yours as the next turn.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workflow-question-agent-dark.webp">

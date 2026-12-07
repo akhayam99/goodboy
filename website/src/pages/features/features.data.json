@@ -553,7 +553,7 @@
       "items": [
         {
           "title": "Decisions",
-          "text": "Record a decision once, and every agent after it reads it.",
+          "text": "Record a decision once for the roles that receive it.",
           "group": "Shared context",
           "main": true
         },

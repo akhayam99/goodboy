@@ -4,7 +4,7 @@ Goodboy keeps the goal, the decisions and a running summary with the session, so
 
 ### Decisions
 
-Record a decision once, and every agent after it reads it. Each decision gets a number, and replacing or withdrawing one needs a reason, which stays next to it.
+Record a decision once for the roles that receive it. Each decision gets a number, and replacing or withdrawing one needs a reason, which stays next to it.
 
 Changed decisions come first, marked **Added**, **Reworded**, **Withdrawn** or with their replacement number. Closed rows stay struck through until **Mark as read** succeeds.
 
