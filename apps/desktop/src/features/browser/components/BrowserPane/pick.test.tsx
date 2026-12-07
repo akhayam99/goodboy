@@ -168,7 +168,7 @@ const stubHost = () => {
       rows.filter((row) =>
         args.owner.kind === 'session'
           ? row.sessionId === args.owner.sessionId
-          : row.projectId === args.owner.projectId,
+          : args.owner.kind === 'project' && row.projectId === args.owner.projectId,
       ),
     browser_workspace_tab_rows_list: () => rows,
     browser_tab_row_save: ({ args }: SaveArgs) => {

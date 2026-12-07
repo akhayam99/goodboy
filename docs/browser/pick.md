@@ -7,6 +7,8 @@ Select an element sits in the address row before Console, in the pane and on
 the Browser page, with the `SquareDashedMousePointer` glyph. `browser.pick`
 (⌘⇧C) toggles it while a tab is shown, and as a page key it works with focus
 in the page. The session is the shown tab's, and Send keeps you on the page.
+On a workspace tab, outside a session, the button is off and ⌘⇧C does
+nothing: there is no Lead to take the pick.
 
 ## In the page
 

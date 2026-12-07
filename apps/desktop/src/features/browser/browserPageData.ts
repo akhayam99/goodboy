@@ -2,7 +2,7 @@ import type { ProjectId, Session, SessionId } from '@goodboy/types';
 import type { BrowserTab } from '../../store/slices/browser/types';
 import { sessionTitle } from '../../shared/utils/sessionTitle';
 import { browserPageGroups } from './browserPageGroups';
-import type { BrowserPageGroup } from './types';
+import type { BrowserPageGroup, BrowserPageSession } from './types';
 
 type Params = {
   readonly sessionId: SessionId | null;
@@ -12,6 +12,7 @@ type Params = {
   readonly projectIds: ReadonlyArray<ProjectId>;
   readonly pinsOf: ReadonlyArray<ReadonlyArray<BrowserTab>>;
   readonly namesOf: ReadonlyArray<string>;
+  readonly workspace: BrowserPageSession | null;
 };
 
 export type BrowserPageData = {
@@ -29,13 +30,15 @@ export const browserPageData = ({
   projectIds,
   pinsOf,
   namesOf,
+  workspace,
 }: Params): BrowserPageData => {
-  const rows = sessions.map((session, index) => ({
+  const sessionRows = sessions.map((session, index) => ({
     sessionId: session.id,
     title: sessionTitle({ session }),
     projectId: projectOf[index] ?? null,
     tabs: tabsOf[index] ?? NO_TABS,
   }));
+  const rows = workspace === null ? sessionRows : [workspace, ...sessionRows];
   const pins = projectIds.map((projectId, index) => ({
     projectId,
     projectName: namesOf[index] ?? '',

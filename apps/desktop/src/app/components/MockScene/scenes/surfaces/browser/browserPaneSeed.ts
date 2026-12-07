@@ -13,6 +13,7 @@ import type {
 } from '../../../../../../features/browser/types';
 import { useAppStore } from '../../../../../../store';
 import type { BrowserTab, DevicePresetId } from '../../../../../../store/slices/browser/types';
+import { workspaceBrowserScope } from '../../../../../../store/slices/browser/workspaceBrowserScope';
 import type { BrowserVisit } from '../../../../../../store/slices/browser-visits/types';
 import { SESSION, SESSION_ID, seedActivityRunScene } from '../../activityRunSeed';
 import { mockSceneIpc } from '../../mockSceneIpc';
@@ -44,7 +45,8 @@ export type BrowserPaneSceneState =
   | 'network-detail'
   | 'pick'
   | 'errors'
-  | 'site-data';
+  | 'site-data'
+  | 'workspace';
 
 const PICK_READ: BrowserPickRead = {
   doc: 'mockload',
@@ -460,7 +462,12 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
   const projectId = pinProjectOf({ state: useAppStore.getState(), sessionId: SESSION_ID });
   const isPasskey = state === 'passkey';
   const isSavedCopy = state === 'saved-copy';
-  const tabs = [
+  const workspaceId = useAppStore.getState().currentWorkspaceId;
+  const owner =
+    state === 'workspace' && workspaceId !== null
+      ? workspaceBrowserScope({ workspaceId })
+      : SESSION_ID;
+  const sessionTabs = [
     rowOf({
       id: 'mock-browser-checkout',
       url: firstTabAddress({ isPasskey, isSavedCopy }),
@@ -481,6 +488,10 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
       rowOf({ ...tab, sessionId: SESSION_ID, projectId: null, position: index + 2 }),
     ),
   ];
+  const tabs =
+    owner === SESSION_ID
+      ? sessionTabs
+      : sessionTabs.map((tab) => ({ ...tab, sessionId: null, workspaceId }));
   const pins =
     projectId === null
       ? []
@@ -572,12 +583,12 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
     }
   });
   useAppStore.setState({
-    browserSessionTabs: { [SESSION_ID]: tabs },
-    browserActiveTab: { [SESSION_ID]: 'mock-browser-checkout' },
-    browserShownPin: { [SESSION_ID]: null },
+    browserSessionTabs: { [owner]: tabs },
+    browserActiveTab: { [owner]: 'mock-browser-checkout' },
+    browserShownPin: { [owner]: null },
     browserDevicePresets: DEVICE_PRESETS_OF[state] ?? {},
     browserLiveTabs: {
-      [SESSION_ID]: Object.fromEntries(tabs.map((tab) => [tab.id, `mock-live-${tab.id}`])),
+      [owner]: Object.fromEntries(tabs.map((tab) => [tab.id, `mock-live-${tab.id}`])),
     },
     ...(projectId === null ? {} : { browserProjectPins: { [projectId]: pins } }),
     browserLoads:
@@ -593,6 +604,11 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
       ],
       browserSessionTabs: { ...current.browserSessionTabs, [ROUNDING_ID]: roundingTabs },
     }));
+  }
+  if (owner !== SESSION_ID) {
+    useAppStore.getState().navigate({ to: { at: 'board' } });
+    useAppStore.getState().openDrawer({ kind: 'browser', sessionId: null, payload: null });
+    return;
   }
   useAppStore.getState().openDrawer({ kind: 'browser', sessionId: SESSION_ID, payload: null });
 };

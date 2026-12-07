@@ -1,4 +1,5 @@
 import { browserTabCommands } from './browserTabCommands';
+import { tabOwnerOf } from './tabOwnerOf';
 import { browserWrite } from './browserWrite';
 import { browserWrites } from './browserWrites';
 import type { SliceDeps } from '../../slice-types';
@@ -19,7 +20,7 @@ export const updateTab = ({ set, get }: SliceDeps) => {
         }
         return browserTabCommands.save({
           id: tabId,
-          owner: { kind: 'session', sessionId },
+          owner: tabOwnerOf({ sessionId }),
           url,
           title,
         });

@@ -63,7 +63,9 @@ let useAppStore: StoryStore;
 let hostRows: BrowserTab[];
 
 const ownedBy = ({ owner, row }: { readonly owner: TabOwner; readonly row: BrowserTab }) =>
-  owner.kind === 'session' ? row.sessionId === owner.sessionId : row.projectId === owner.projectId;
+  owner.kind === 'session'
+    ? row.sessionId === owner.sessionId
+    : owner.kind === 'project' && row.projectId === owner.projectId;
 
 const rowsOfOwner = ({ owner }: { readonly owner: TabOwner }) =>
   hostRows.filter((row) => ownedBy({ owner, row })).sort((a, b) => a.position - b.position);

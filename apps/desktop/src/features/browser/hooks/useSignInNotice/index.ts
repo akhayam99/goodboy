@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
+import { scopeWorkspaceOf } from '../../../../store/slices/browser/scopeWorkspaceOf';
 import { isSignInEntry } from '../../isSignInEntry';
 import { signInNoticePref } from '../../signInNoticePref';
 import type { BrowserConsoleEntry } from '../../types';
@@ -20,7 +21,10 @@ export type SignInNotice = {
 
 export const useSignInNotice = ({ sessionId, siteHost, entries }: Params): SignInNotice => {
   const workspaceId = useAppStore(
-    (state) => sessionById(state.sessions, sessionId)?.workspaceId ?? null,
+    (state) =>
+      scopeWorkspaceOf({ sessionId }) ??
+      sessionById(state.sessions, sessionId)?.workspaceId ??
+      null,
   );
   const workspaceName = useAppStore((state) =>
     workspaceId === null

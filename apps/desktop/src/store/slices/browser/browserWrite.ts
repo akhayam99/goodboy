@@ -1,5 +1,6 @@
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { commitAfterConfirm } from '../../runtime/state-writes/commitAfterConfirm';
+import { browserReportTarget } from './browserReportTarget';
 import { browserWrites } from './browserWrites';
 import type { GetFn } from './types';
 
@@ -36,7 +37,10 @@ export const browserWrite = async <Value>({
       const outcome = await commitAfterConfirm({
         get,
         failureTitle,
-        target,
+        target:
+          target.workspaceId === undefined
+            ? browserReportTarget({ sessionId: target.sessionId })
+            : target,
         step,
         commit: applyNothing,
       });
