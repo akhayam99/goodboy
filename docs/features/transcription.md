@@ -2,7 +2,7 @@
 
 Turn a call into text on your own Mac, with a speech model that downloads once.
 
-Transcription is macOS only for now. On Windows there is no speech model row in Settings and no model line on the meeting page.
+Transcription runs on macOS.
 
 ### The speech model
 
