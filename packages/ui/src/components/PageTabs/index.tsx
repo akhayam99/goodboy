@@ -1,5 +1,6 @@
 import { useId, useRef } from 'react';
 import { cn } from '../../cn';
+import { Button } from '../Button';
 import { DISABLED } from '../../disabledStyle';
 import { FOCUS_RING } from '../../focusRing';
 import { OptionalTooltip } from '../OptionalTooltip';
@@ -81,8 +82,9 @@ export const PageTabs = <T extends string>({ options, value, onChange, ariaLabel
               key={option.value}
               content={option.tooltip ?? (isCut ? option.label : undefined)}
             >
-              <button
-                type="button"
+              <Button
+                variant="quiet"
+                size="sm"
                 role="tab"
                 id={`${baseId}-${option.value}`}
                 data-tab-value={option.value}
@@ -92,7 +94,7 @@ export const PageTabs = <T extends string>({ options, value, onChange, ariaLabel
                 onClick={() => onChange(option.value)}
                 onKeyDown={(event) => moveTabFocus({ event, index, options, tablistRef, onChange })}
                 className={cn(
-                  'relative flex h-7 max-w-[200px] shrink-0 items-center gap-2 rounded-sm px-3 text-uimotion-safe:transition-colors',
+                  'relative flex h-7 max-w-[200px] shrink-0 items-center gap-2 rounded-sm px-3 text-ui motion-safe:transition-colors',
                   isActive
                     ? 'text-foreground [&_[data-muted-count]]:text-muted-foreground'
                     : 'text-muted-foreground hover:bg-hover hover:text-foreground',
@@ -105,7 +107,7 @@ export const PageTabs = <T extends string>({ options, value, onChange, ariaLabel
                   {option.label}
                 </span>
                 {tabBadgeOf({ badge: option.badge })}
-              </button>
+              </Button>
             </OptionalTooltip>
           );
         })}

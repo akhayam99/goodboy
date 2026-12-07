@@ -197,7 +197,6 @@
   "packages/ui/src/components/LocalImage/index.tsx": 1,
   "packages/ui/src/components/MenuTriggerButton.tsx": 1,
   "packages/ui/src/components/Notice/index.tsx": 1,
-  "packages/ui/src/components/PageTabs/index.tsx": 1,
   "packages/ui/src/components/ReportSheet/AttachmentChip.tsx": 2,
   "packages/ui/src/components/ReportSheet/index.tsx": 2,
   "packages/ui/src/components/SegmentedTabs.tsx": 1,
