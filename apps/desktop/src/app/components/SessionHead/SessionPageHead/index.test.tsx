@@ -35,6 +35,7 @@ import { captureLocation } from '../../../../store/slices/navigation/captureLoca
 import { branchPlace, sessionPlace } from '../../../../store/slices/navigation/place';
 import type { Place } from '../../../../store/slices/navigation/types';
 import {
+  AGENT_ROUNDING_ID,
   CHAT_ARTIFACTS,
   FLOW_SESSION,
   FLOW_SESSION_ID,
@@ -54,6 +55,8 @@ const ARTIFACT_PLACE = sessionPlace({
 });
 
 const BRANCH_PLACE = branchPlace({ sessionId: FLOW_SESSION_ID, tab: 'pr' });
+
+const LEAD_PLACE = sessionPlace({ sessionId: FLOW_SESSION_ID, agentId: AGENT_ROUNDING_ID });
 
 const ArtifactPage = () => (
   <PageHeadFill>
@@ -85,6 +88,16 @@ const BranchPageStandIn = () => (
   </PageHeadFill>
 );
 
+const LeadTitleStandIn = () => (
+  <PageHeadFill>
+    <PaneTitleRow
+      title="Rebase ledger-core on main"
+      meta={<span>feat/ledger-rounding</span>}
+      actions={<button type="button">Stop run</button>}
+    />
+  </PageHeadFill>
+);
+
 type PageCase = {
   readonly name: string;
   readonly place: Place;
@@ -99,14 +112,21 @@ const PAGES: ReadonlyArray<PageCase> = [
     place: ARTIFACT_PLACE,
     page: ArtifactPage,
     title: 'Rollout plan for payments-api',
-    crumbs: ['Overview', 'Artifacts'],
+    crumbs: ['Artifacts'],
   },
   {
     name: 'branch',
     place: BRANCH_PLACE,
     page: BranchPageStandIn,
     title: 'Round ledger totals once, at the end',
-    crumbs: ['Overview'],
+    crumbs: [],
+  },
+  {
+    name: 'Lead',
+    place: LEAD_PLACE,
+    page: LeadTitleStandIn,
+    title: 'Rebase ledger-core on main',
+    crumbs: [],
   },
 ];
 
@@ -186,23 +206,37 @@ const isBefore = (first: Element, second: Element): boolean =>
 
 describe('SessionPageHead', () => {
   describe.each(PAGES)('on the $name page', ({ place, page, title, crumbs }) => {
-    it('draws the name, then the crumbs, then the page head, all inside one head', async () => {
+    it('draws a trail with the name first, then the page head, and names the page once', async () => {
       go({ to: place });
       renderFramed({ page });
       await waitFor(() => expect(pageSlotOf().childElementCount).toBeGreaterThan(0));
 
       const head = headOf();
-      const name = within(head).getByTestId('overview-title');
       const trail = head.querySelector('[data-session-crumbs]');
-      if (trail === null) {
+      if (!(trail instanceof HTMLElement)) {
         throw new Error('no crumbs in the head');
       }
+      const items = [...trail.querySelectorAll('li')];
       expect(head.getAttribute('data-head-nav')).toBe('crumbs');
-      expect(isBefore(name, trail)).toBe(true);
+      expect(items[0]?.querySelector('[data-testid="overview-title"]')).not.toBeNull();
+      expect(items.slice(1).map((item) => item.textContent)).toEqual(crumbs);
       expect(isBefore(trail, pageSlotOf())).toBe(true);
       within(pageSlotOf()).getByText(title);
-      for (const crumb of crumbs) {
-        within(trail instanceof HTMLElement ? trail : head).getByText(crumb);
+      expect(within(trail).queryByText(title)).toBeNull();
+    });
+
+    it('holds New and Close as icons on the trail row', async () => {
+      go({ to: place });
+      renderFramed({ page });
+      await waitFor(() => expect(pageSlotOf().childElementCount).toBeGreaterThan(0));
+
+      const trailRow = headOf().querySelector('[data-session-trail]');
+      if (!(trailRow instanceof HTMLElement)) {
+        throw new Error('no trail row');
+      }
+      for (const label of ['New in this session', 'Close session']) {
+        const button = within(trailRow).getByRole('button', { name: label });
+        expect(button.textContent).toBe('');
       }
     });
 
@@ -240,12 +274,16 @@ describe('SessionPageHead', () => {
       screen.getByRole('textbox', { name: 'Session title' });
     });
 
-    it('goes back through the first crumb to the Overview', async () => {
+    it('goes back through the name crumb to the Overview', async () => {
       go({ to: place });
       renderFramed({ page });
       await waitFor(() => expect(pageSlotOf().childElementCount).toBeGreaterThan(0));
 
-      fireEvent.click(within(headOf()).getByRole('button', { name: 'Back to Overview' }));
+      const back = headOf().querySelector('[data-session-crumbs] [data-session-back]');
+      if (!(back instanceof HTMLElement)) {
+        throw new Error('no way back in the trail');
+      }
+      fireEvent.click(back);
 
       expect(placeView()).toMatchObject({ lens: null, target: null });
     });

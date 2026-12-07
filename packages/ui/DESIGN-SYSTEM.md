@@ -662,8 +662,8 @@ Overview and a comfortable everything else.
 **Prose is the one exception. It is a reading grade, not drift.** Human and
 assistant transcript messages, a markdown body and any artifact the reader came
 for stay on `text-prose` or `text-body`. Making those smaller makes the app
-worse. An agent conversation reads in the 880px reading column and the chat room
-in the 720px measure, both centred: assistant messages take the column and a user card keeps a 48px start gap (`PANE_RHYTHM.message.user`). The chrome around prose still takes the role its job asks for. A
+worse. An agent conversation reads in the 880px reading column, left aligned on the
+page column, and the chat room in the centred 720px measure: assistant messages take the column and a user card keeps a 48px start gap (`PANE_RHYTHM.message.user`). The chrome around prose still takes the role its job asks for. A
 document pane's section label is an eyebrow even when the body under it is
 prose, because `DESIGN.md` compresses chrome without limit and never the
 artifact.
@@ -968,12 +968,13 @@ holds the mechanics.
 | Token                                   | Value                              | What it spaces                                                   |
 | --------------------------------------- | ---------------------------------- | ---------------------------------------------------------------- |
 | `PANE_RHYTHM.firstRow`                  | `h-10 pt-2`                        | the frame's first row: sidebar, rails and the head's title row   |
-| `PANE_RHYTHM.head.rows`                 | `gap-3` (12)                       | the title row, then the tabs or crumbs                           |
-| `PANE_RHYTHM.head.under`                | `pb-5` (20)                        | the head, before the page starts                                 |
+| `PANE_RHYTHM.head.trail`                | `h-6` (24)                         | a detail head's trail: name, crumbs, New and Close icons         |
+| `PANE_RHYTHM.head.rows`                 | `gap-2` (8)                        | the trail, the title row, then the tabs                          |
+| `PANE_RHYTHM.head.under`                | `pb-3` (12)                        | the head, before the page starts                                 |
 | `PANE_RHYTHM.block`                     | `gap-3` (12)                       | blocks of a page header: title and meta, tabs, toolbar           |
 | `PANE_RHYTHM.transcript.turns` / blocks | `gap-8` / `gap-4`                  | turns of a transcript, then the blocks inside one turn           |
 | `--measure`                             | 720px                              | prose, the chat room (`PageColumn width="measure"`)              |
-| `--reading`                             | 880px                              | an agent conversation: head, transcript and composer             |
+| `--reading`                             | 880px                              | an agent conversation: transcript and composer                   |
 | `--column-max`                          | 960px                              | the page column (`PageColumn`)                                   |
 | full                                    | the pane                           | the Board, the Terminal, the Browser (`PageColumn width="full"`) |
 | `sticky-surface-head`                   | 86% over `blur(8px) saturate(1.2)` | the whole sticky head as one surface, painted once by the page   |

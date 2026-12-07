@@ -44,10 +44,11 @@ describe('PANE_RHYTHM', () => {
     });
   });
 
-  it('gives the session head and the header blocks under it more air than the title band', () => {
+  it('keeps the session head compact and the band under it wider than the title band', () => {
     const gapOf = (token: string): number => Number(token.slice(token.indexOf('-') + 1)) * 4;
-    expect(gapOf(PANE_RHYTHM.head.rows)).toBe(12);
-    expect(gapOf(PANE_RHYTHM.head.under)).toBe(20);
+    expect(gapOf(PANE_RHYTHM.head.trail)).toBe(24);
+    expect(gapOf(PANE_RHYTHM.head.rows)).toBe(8);
+    expect(gapOf(PANE_RHYTHM.head.under)).toBe(12);
     expect(gapOf(PANE_RHYTHM.block)).toBe(12);
     expect(gapOf(PANE_RHYTHM.head.under)).toBeGreaterThan(gapOf(PANE_RHYTHM.below.title));
   });

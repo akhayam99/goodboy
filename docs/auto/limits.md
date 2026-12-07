@@ -46,7 +46,7 @@ figures, then the limit ("$5.00 from Harborline" by `autoLimitWordsOf`: the sour
 names the winner, "this Lead" once set), and the popover ends with the chain ("This Lead $5.00, then session $8.00, then
 Harborline $5.00. $5.00 comes first.").
 
-- The Lead head keeps the spend chip (`LeadSpendChip`): the rows of `leadSpendRowsOf` (this run, Lead, agents, Lead share in the warning tone over the mark), the counted and reserved figures, and **Change the limit**, which closes the chip and fires `autoLimitOpenEvent` so the footer setting opens. The chip holds no limit form.
+- The Lead head keeps the spend chip (`LeadSpendChip`): a read only popover with the total on top, the rows of `leadSpendRowsOf` (Lead with its share in the warning tone over the mark, the three costliest agents, "n more"), counted and reserved on one quiet line, and **Change the limit**, which closes the chip and fires `autoLimitOpenEvent` so the footer setting opens. The chip is named "Spend $x" and holds no limit form.
 - The popover applies on Enter or close, also while the tree
   runs, with **Undo**. **Raise limit** on the tail opens it
   (`autoLimitOpenEvent`).
@@ -115,20 +115,23 @@ background summaries left out. One function owns each number.
   phone read it, so a helper of a helper counts once.
 - `agentSpendById` adds every agent under it. Timeline rows and run costs read it.
 - `leadSpendOf` gives one agent both, and `leadSpendRowsOf` words them: the chip
-  says the total once, and the popover splits **Lead** and **Agents** only when
-  agents spent. For a Lead the page counts only the records since the last human
+  says the total once, and the popover lists **Lead** and the three costliest
+  direct agents (each with everything under it, from `agentSpendById`), the rest
+  folded into "n more", only when agents spent. For a Lead the page counts only the records since the last human
   input to it, a request or a follow up and never an automatic helper delivery
   (`lastHumanInputMsOf`, `isForRequest`), and says **This request**;
   the run rows and the transcript footer stay lifetime figures.
 - `leadShareOf` is the Lead's share of that run total, in whole percent. It flags
   a share above 25% on a run above 0.50 USD, read from the percent on screen.
-  `leadSpendRowsOf` words it **Lead share** n%, in the warning tone when flagged.
+  `leadSpendRowsOf` puts it after the Lead's amount, as `$0.61 · 20%`, in the
+  warning tone when flagged.
 - The earlier runs load with the session (`loadSessionRunHistory`, merged by
   `mergeRunHistory`). A failed load keeps what is there and says so, and the next
   open tries again. An answer that arrives after a workspace switch is dropped.
 
 The limit popover reads the limit's own ledger instead, as **Counted to limit**
-beside **Reserved**. It can differ from **Run total**.
+beside **Reserved** (`leadLimitFiguresOf`, read by the footer setting and the
+head chip alike). It can differ from the run total.
 
 ## One formula for money
 

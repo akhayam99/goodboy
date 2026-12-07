@@ -133,7 +133,7 @@ Each turn ends with a quiet footer with its time. The footer shows the provider 
 
 An agent page has the same head as every page of a session. The session name opens the Overview, the crumbs show every agent above it, and the agent's title comes next with its state right after it. The branch and the model sit on one line under the title, with the one action and the menu at the right. A Lead has the same head. Its title shows the state and a switcher between runs, and the right side holds the spend chip and a menu with the reply length.
 
-The Lead's spend chip opens the split of this run: the Lead, its agents and the Lead share, with a **Change the limit** button. The limit itself sits in the footer of the chat box.
+The Lead's spend chip opens the split of this run: the total on top, the Lead with its share, the costliest agents and the rest folded, with a **Change the limit** link. The limit itself sits in the footer of the chat box.
 
 A Lead turns its conversation into notes: the goal, what was decided, what you said binds the work, open questions, and what failed and why. The notes update after every turn, the chat stays whole, and a line says "Notes updated" with **See notes**. **See notes** opens a **Notes** drawer where you can edit each heading and the open questions. Goodboy never overwrites an edit, and editing one heading leaves the others to update. When your message starts a new goal, a card offers two choices. **Start a new Lead** opens a new task with the notes carried over, your limit and your guidance. **Keep it here** moves the goal here and stops asking about it.
 
@@ -191,7 +191,7 @@ A Lead run and every agent under it share one page, with one session head and no
 
 - In the chat and in an agent's conversation, each agent the Lead started is a line with a glyph tinted by state, the task, the state word and **Open**. The role is the glyph's tooltip.
 - A page has one **Stop**. On a running agent it sits in the box you type in. **Esc** goes up one crumb.
-- A step of an older run has no run crumb, so the Overview comes first. A deep agent keeps the first crumb and the last two, and the crumbs between them fold into one **…** that lists them.
+- A step of an older run has no run crumb, so the session name comes first. A deep agent keeps the session name and its parent, and the crumbs between them fold into one **…** that lists them.
 
 #### An agent's page
 
@@ -395,7 +395,7 @@ The plan waits in the dock joined to the message field with **Approve and start 
 - The smallest limit pauses the Lead. A session limit under the Lead's own lowers it, and the chip says which one wins.
 - An agent's page, a run's page and a Lead page have the same line under their title, with the state, one sentence, what that agent spent and its settings. A Lead reads "Stops after the plan · Ask first · Limit $10.00", an agent "Ask first · No limit". Each word opens one choice, and its tooltip says what it changes.
 - A Lead that started agents shows two amounts there. **Lead** is what its own conversation cost. **Run total** adds every agent under it.
-- Next to the total, **Lead share 18%** says how much of the run the Lead itself cost. On a run over $0.50, a share above 25% reads **Lead used 41% of this request** in the warning color. The Lead's figures count from your last message to it, so an old run doesn't inflate them.
+- Next to the Lead's amount, a percent such as **18%** says how much of the run the Lead itself cost. On a run over $0.50, a share above 25% reads in the warning color. The Lead's figures count from your last message to it, so an old run doesn't inflate them.
 - The **Limit** popover shows **Counted to limit**, the amount the limit is checked against. It can differ from **Run total**.
 - The model is picked in the message box, beside **Send**. A dot on it means this message is off the default, and the picker names the default with **Use default**. **⌘⇧M** opens the picker, **⌘⇧E** opens it on the effort row.
 - A Lead page shows its level of initiative in the message box, and **⌘⇧P** opens it. It starts on the workspace default, a pick changes this Lead only, and it applies to what the Lead starts next. An agent already waiting for your go keeps waiting.
@@ -505,7 +505,7 @@ This part is for contributors and agents who change the feature.
 - Who reads it: `agentRanModels` and the Auto child card; the `u30-model-lines` scene shows the cards.
 - Role card: `RoleCard` (`features/workTreeModel/RoleCard`) wraps the role glyph, and `AgentRoleCard` feeds it a timeline row. The pure `roleCardSpec` builds its task, state line, model lines and facts. `FactCard` draws them with `EffortMeter` (`RoleCard/index.test.tsx`, `FactCard/parts.test.tsx`). The `timeline-cards` scene and its light twin show it.
 - Failure links: a failed turn offers **Open transcript** next to **Retry**. The drawer opens on the failing call when it is known (`TranscriptErrorRow`). A run that stopped on a human call offers it on its tail. An agent page's ⋯ offers **Close** or **Reopen** with its other rows, five at most. The `u30-failure-reason` and `u30-human-call` scenes show the long Auto reason and the run tail.
-- Reading column: `PAGE_MEASURE.agent` is `reading` (`--reading`). `ConversationColumn` wraps it for `ChatView`, `ChatInput` and the advance rows; `useReadingClaim` claims it for the session head.
+- Reading column: `PAGE_MEASURE.agent` is `reading` (`--reading`). `ConversationColumn` wraps it for `ChatView`, `ChatInput` and the advance rows, left aligned on the column the session head uses (`validate-scenes --only head-height`).
 - Smooth scroll: every transcript row is laid out at its real height, with no `content-visibility` skip, so no row above the reader resizes while they scroll. `useScrollPin` sets state only when a value flips, and `ChatView` hands the rows stable callbacks, so a scroll re-renders no row (`ChatView/index.scroll.test.tsx`).
 - Rhythm: `PANE_RHYTHM.transcript` holds the turn and block gaps. `splitTurns` groups the rows of `TranscriptRows` into one list per turn.
 - Answer and Copy: the 12 line budget is `READING_BUDGETS.answerClampLines`. Copy is `row-actions` on the message root, which is a `group/row`.

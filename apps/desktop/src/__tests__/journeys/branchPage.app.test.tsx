@@ -48,6 +48,16 @@ const crumbNames = (): ReadonlyArray<string> =>
     .getAllByRole('listitem')
     .map((item) => item.textContent ?? '');
 
+const nameCrumb = (): HTMLElement => {
+  const back = screen
+    .getByRole('navigation', { name: 'Breadcrumb' })
+    .querySelector('li:first-child [data-session-back]');
+  if (!(back instanceof HTMLElement)) {
+    throw new Error('no session name crumb');
+  }
+  return back;
+};
+
 const sessionTabNames = (): ReadonlyArray<string> =>
   within(screen.getByRole('tablist', { name: 'Session pages' }))
     .getAllByRole('tab')
@@ -91,20 +101,14 @@ describe('journey: the branch page, its tabs and its files rail', () => {
     expect(hasFilesRail()).toBe(true);
   });
 
-  it('opens the page under Overview as its first crumb and goes back to Overview from the crumb', async () => {
+  it('opens the page under the session name as its only crumb and goes back to Overview from it', async () => {
     await boot({ seed: 'pr' });
     await openBranchFiles();
 
-    const crumbs = crumbNames();
-    expect(crumbs[0]).toBe('Overview');
-    expect(crumbs).toHaveLength(2);
+    expect(crumbNames()).toHaveLength(1);
     expect(screen.queryByRole('tablist', { name: 'Session pages' })).toBeNull();
 
-    await click(
-      within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('button', {
-        name: 'Back to Overview',
-      }),
-    );
+    await click(nameCrumb());
 
     expect(viewOf().target).toBeNull();
     expect(viewOf().lens).toBeNull();
@@ -125,19 +129,15 @@ describe('journey: the branch page, its tabs and its files rail', () => {
     expect(viewOf().lens).toBeNull();
   });
 
-  it('names the first crumb as the way back to Overview and lands on the tabs from it', async () => {
+  it('makes the session name the way back to Overview and lands on the tabs from it', async () => {
     await boot({ seed: 'pr' });
     await openBranchFiles();
     expect(viewOf().lens).toBe('branch');
     expect(screen.queryByRole('button', { name: 'Back to Board' })).toBeNull();
 
-    const back = within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole(
-      'button',
-      { name: 'Back to Overview' },
-    );
-    expect(back.hasAttribute('data-session-back')).toBe(true);
-    expect(back.getAttribute('data-crumb')).toBe('0');
-    expect(back.querySelector('svg')).not.toBeNull();
+    const back = nameCrumb();
+    expect(back.getAttribute('data-testid')).toBe('overview-title');
+    expect(back.querySelector('svg')).toBeNull();
     await click(back);
 
     expect(viewOf().lens).toBeNull();

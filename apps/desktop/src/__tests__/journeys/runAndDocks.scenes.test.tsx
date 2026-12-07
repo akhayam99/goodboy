@@ -41,7 +41,9 @@ describe('journey: the Lead page is the chat', () => {
     expect(screen.queryByRole('complementary', { name: 'Agents' })).toBeNull();
     expect(screen.queryByRole('tree', { name: 'Agents' })).toBeNull();
     expect(journey.partOf({ selector: '[data-testid="overview-title"]' }).textContent).not.toBe('');
-    expect(journey.crumbsOf()[0]).toBe('Overview');
+    expect(journey.crumbsOf()[0]).toBe(
+      journey.partOf({ selector: '[data-testid="overview-title"]' }).textContent,
+    );
     expect(journey.partOf({ selector: '[data-session-head-page] h1' }).textContent).not.toBe('');
     expect(journey.partOf({ selector: '[data-session-aside]' }).childElementCount).toBe(0);
   });
@@ -50,7 +52,9 @@ describe('journey: the Lead page is the chat', () => {
     await journey.mount({ name: 'agentlead' });
 
     expect(journey.partOf({ selector: '[data-testid="overview-title"]' }).textContent).not.toBe('');
-    expect(journey.crumbsOf()[0]).toBe('Overview');
+    expect(journey.crumbsOf()[0]).toBe(
+      journey.partOf({ selector: '[data-testid="overview-title"]' }).textContent,
+    );
     const row = journey.partOf({ selector: '[data-session-head-page]' });
     expect(within(row).getByRole('heading', { level: 1 }).textContent).not.toBe('');
     expect(journey.view().agentId).not.toBeNull();

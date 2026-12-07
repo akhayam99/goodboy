@@ -1,4 +1,5 @@
 import { runFrost } from './validateScenesFrost.mjs';
+import { runHeadHeight } from './validateScenesHeadHeight.mjs';
 import { runListGridFit } from './validateScenesListGridFit.mjs';
 import { runModelsGrid } from './validateScenesModelsGrid.mjs';
 import { runPopoverScroll } from './validateScenesPopoverScroll.mjs';
@@ -15,6 +16,7 @@ import { runWorkSurfaces } from './validateScenesWorkSurfaces.mjs';
 
 export const runFitProbes = async (context) => {
   await runFrost(context);
+  await runHeadHeight(context);
   await runListGridFit(context);
   await runModelsGrid(context);
   await runPopoverScroll(context);

@@ -16,7 +16,6 @@ const SLOTS: SessionHeadSlots = {
   lead: node(),
   frame: node(),
   isPageClaimed: false,
-  isReadingClaimed: false,
   setPage: () => undefined,
   claim: () => undefined,
 };

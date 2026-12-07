@@ -154,7 +154,13 @@ describe('lastHumanInputMsOf', () => {
       sinceMs: lastHumanInputMsOf({ events: [HELPER_DELIVERY], messages: [], agentId: LEAD }),
     });
 
-    expect(spend).toEqual({ ownUsd: 6.5, runUsd: 8.75, hasHelpers: true, isForRequest: false });
+    expect(spend).toEqual({
+      ownUsd: 6.5,
+      runUsd: 8.75,
+      hasHelpers: true,
+      isForRequest: false,
+      helpers: [{ agentId: IMPLEMENTER, name: 'Implementer', usd: 2.25 }],
+    });
   });
 });
 
@@ -167,7 +173,13 @@ describe('leadSpendOf for the current request', () => {
       agentId: LEAD,
     });
 
-    expect(spend).toEqual({ ownUsd: 6.5, runUsd: 8.75, hasHelpers: true, isForRequest: false });
+    expect(spend).toEqual({
+      ownUsd: 6.5,
+      runUsd: 8.75,
+      hasHelpers: true,
+      isForRequest: false,
+      helpers: [{ agentId: IMPLEMENTER, name: 'Implementer', usd: 2.25 }],
+    });
   });
 
   it('keeps every cost of the request when a helper delivery lands in the middle', () => {
@@ -183,7 +195,13 @@ describe('leadSpendOf for the current request', () => {
       }),
     });
 
-    expect(spend).toEqual({ ownUsd: 0.5, runUsd: 0.75, hasHelpers: true, isForRequest: true });
+    expect(spend).toEqual({
+      ownUsd: 0.5,
+      runUsd: 0.75,
+      hasHelpers: true,
+      isForRequest: true,
+      helpers: [{ agentId: IMPLEMENTER, name: 'Implementer', usd: 0.25 }],
+    });
   });
 
   it('starts from zero right after a new user message', () => {
@@ -195,6 +213,12 @@ describe('leadSpendOf for the current request', () => {
       sinceMs: Date.parse('2026-11-30T10:00:00.000Z'),
     });
 
-    expect(spend).toEqual({ ownUsd: 0, runUsd: 0, hasHelpers: true, isForRequest: true });
+    expect(spend).toEqual({
+      ownUsd: 0,
+      runUsd: 0,
+      hasHelpers: true,
+      isForRequest: true,
+      helpers: [{ agentId: IMPLEMENTER, name: 'Implementer', usd: 0 }],
+    });
   });
 });

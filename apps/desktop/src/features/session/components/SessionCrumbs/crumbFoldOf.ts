@@ -7,8 +7,8 @@ export type CrumbFold = Readonly<{
   folded: ReadonlyArray<number>;
 }>;
 
-const FOLD_FROM = 6;
-const KEPT_TAIL = 2;
+const FOLD_FROM = 5;
+const KEPT_TAIL = 1;
 
 export const crumbFoldOf = ({ count }: Params): CrumbFold => {
   const all = Array.from({ length: count }, (_, index) => index);
