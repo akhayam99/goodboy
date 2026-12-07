@@ -2,11 +2,13 @@ import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../store';
 import type { BrowserTab } from '../../store/slices/browser/types';
 import { homeFolder } from '../../shared/lib/homeFolder';
+import { isWindows } from '../../shared/platform/isWindows';
 import { OPEN_FAILED } from '../../store/slices/notifications/errorRecovery';
 import { browserPaneRequests } from './browserPaneRequests';
 import { fileKeyOf } from './fileKeyOf';
 import { hostOf } from './hostOf';
 import { isFileAddress } from './isFileAddress';
+import { openInYourBrowser } from './openInYourBrowser';
 import { openPage } from './openPage';
 import { showBrowser } from './showBrowser';
 import { showBrowserTab } from './showBrowserTab';
@@ -51,6 +53,13 @@ export const openBeside = async ({
   target,
   shouldReport = true,
 }: Params): Promise<OpenOutcome> => {
+  if (isWindows()) {
+    if (target.kind !== 'web') {
+      return 'failed';
+    }
+    await openInYourBrowser({ url: target.url });
+    return 'opened';
+  }
   const claimed = browserPaneRequests.opens.claim({
     key: browserPaneRequests.openKey({ sessionId }),
   });

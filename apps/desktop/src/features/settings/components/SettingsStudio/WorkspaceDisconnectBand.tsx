@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
 import { Band, Button, ConfirmPopover, ICON_SIZE } from '@goodboy/ui';
 import { Unplug } from '@goodboy/ui/icons';
+import { isWindows } from '../../../../shared/platform/isWindows';
 import { useAppStore } from '../../../../store';
 
 import { selectLiveWork } from '../../../../store/runtime/live-work/selectLiveWork';
@@ -60,7 +61,7 @@ export const WorkspaceDisconnectBand = ({ workspaceId, requestClose }: Props) =>
 
   return (
     <Band inset="content" label={DANGER_ZONE} ariaLabel={DANGER_ZONE} headingLevel={2}>
-      <WorkspaceBrowserDataRow />
+      {isWindows() ? null : <WorkspaceBrowserDataRow />}
       <SettingRow
         label="Disconnect this workspace"
         rowKey="disconnect-workspace"

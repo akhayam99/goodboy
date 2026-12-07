@@ -11,6 +11,7 @@ under a 1100px window) at the window's right edge on every workspace screen,
 
 - It lives in the drawer container, never the page container, and every panel opens
   inward of it ([right-drawer.md](right-drawer.md#the-rail-is-the-anchor)).
+- On Windows `railToolsOf` leaves Browser out ([browser.md](../browser.md#the-pane)).
 - It holds Terminal, Browser, Scripts, Ports and Ask, in that order: what runs on
   the Mac first, then the question (`RAIL_TOOLS`, each with its pane id, its one
   sentence `meaning` and optional shortcut), with no heading. All five stay visible on every

@@ -1,3 +1,4 @@
+import { isWindows } from '../../shared/platform/isWindows';
 import { useAppStore } from '../../store';
 import { selectGridTool } from '../../store/slices/drawer/selectGridTool';
 
@@ -7,7 +8,7 @@ type Params = {
 
 export const toggleBrowserDock = ({ isToggle }: Params): void => {
   const state = useAppStore.getState();
-  if (state.currentWorkspaceId === null || state.appStudio?.kind === 'browser') {
+  if (isWindows() || state.currentWorkspaceId === null || state.appStudio?.kind === 'browser') {
     return;
   }
   const shown = selectGridTool({ state, kind: 'browser' });

@@ -76,6 +76,10 @@ The Browser dock beside a session owns the address row, the tabs, the address
 rule and live tabs ([pane.md](browser/pane.md)); the overlay rule is in
 [placement.md](browser/placement.md).
 
+The pane is not offered on Windows. There the rail, the palette, the branch
+tools and the menu leave Browser out, and `openPlaceOf` and `openBeside` send
+every link to the default browser.
+
 ## The page
 
 The full Browser page groups every session's tabs and owns its route and count
