@@ -9,7 +9,7 @@ import { ICON_SIZE } from '../iconSize';
 import { tintClasses, type Tone } from '../tint';
 import { ChoiceCards } from './ChoiceCards';
 import { IconButton } from './IconButton';
-import { MutedCount } from './MutedCount';
+import { tabBadgeOf } from './tabBadgeOf';
 import { moveTabFocus } from './tabListKeys';
 import { segmentTabClassName } from '../segmentTabClassName';
 
@@ -43,7 +43,7 @@ export type Props<T extends string = string> = {
   readonly value: T | null;
   readonly onChange: (value: T) => void;
   readonly size?: SegmentedTabsSize;
-  readonly variant?: 'pill' | 'card' | 'underline';
+  readonly variant?: 'pill' | 'card';
   readonly ariaLabel: string;
   readonly className?: string;
   readonly fill?: boolean;
@@ -53,42 +53,6 @@ export const SEGMENTED_FRAME_CLASSES = {
   xs: 'h-7',
   sm: 'h-8',
 } as const satisfies Record<'xs' | 'sm', string>;
-
-type BadgeParams = {
-  readonly badge: ReactNode;
-};
-
-const tabBadgeOf = ({ badge }: BadgeParams): ReactNode => {
-  if (badge === null || badge === undefined || badge === false || badge === '' || badge === '0') {
-    return null;
-  }
-  if (typeof badge === 'number') {
-    return <MutedCount count={badge} />;
-  }
-  if (typeof badge === 'string') {
-    return (
-      <span data-muted-count="" className="shrink-0 tabular-nums text-faint-foreground">
-        {badge}
-      </span>
-    );
-  }
-  return badge;
-};
-
-const UNDERLINE_FRAME =
-  'relative flex h-9 min-w-0 items-stretch gap-4 after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border-soft';
-
-type UnderlineParams = {
-  readonly isActive: boolean;
-};
-
-const underlineTabClasses = ({ isActive }: UnderlineParams): string =>
-  cn(
-    'relative flex shrink-0 items-center gap-2 text-ui motion-safe:transition-colors',
-    isActive
-      ? 'z-10 text-foreground after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-primary'
-      : 'text-muted-foreground hover:text-foreground',
-  );
 
 type TabIdParams = {
   readonly value: string;
@@ -124,7 +88,6 @@ export const SegmentedTabs = <T extends string>({
     );
   }
 
-  const isUnderline = variant === 'underline';
   const step = size === 'xs' ? 'xs' : 'sm';
   const focusIndex =
     value === null
@@ -150,15 +113,10 @@ export const SegmentedTabs = <T extends string>({
       role={isOwnedList ? undefined : 'tablist'}
       aria-label={isOwnedList ? undefined : ariaLabel}
       data-size={step}
-      data-slot={isUnderline ? 'page-tabs' : undefined}
       className={cn(
-        isUnderline
-          ? UNDERLINE_FRAME
-          : cn(
-              'gap-0.5 rounded-md bg-fill p-0.5',
-              SEGMENTED_FRAME_CLASSES[step],
-              fill ? 'grid w-full' : 'inline-flex w-fit items-center',
-            ),
+        'gap-0.5 rounded-md bg-fill p-0.5',
+        SEGMENTED_FRAME_CLASSES[step],
+        fill ? 'grid w-full' : 'inline-flex w-fit items-center',
         className,
       )}
       style={gridStyle}
@@ -210,7 +168,7 @@ export const SegmentedTabs = <T extends string>({
           <OptionalTooltip
             key={option.value}
             content={option.tooltip ?? option.hint}
-            anchorClassName={isUnderline ? 'flex' : fill ? 'w-full' : undefined}
+            anchorClassName={fill ? 'w-full' : undefined}
           >
             <button
               type="button"
@@ -225,9 +183,8 @@ export const SegmentedTabs = <T extends string>({
               onKeyDown={(event) => moveTabFocus({ event, index, options, tablistRef, onChange })}
               style={activeStyle}
               className={cn(
-                isUnderline
-                  ? underlineTabClasses({ isActive })
-                  : cn(segmentTabClassName({ isActive, step }), fill && 'w-full'),
+                segmentTabClassName({ isActive, step }),
+                fill && 'w-full',
                 FOCUS_RING,
                 option.disabled === true &&
                   cn(DISABLED, 'hover:bg-transparent hover:text-disabled-foreground'),
