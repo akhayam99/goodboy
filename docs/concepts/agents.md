@@ -66,7 +66,7 @@ no Lead turn after it.
 
 The **kind** decides what an agent may change and what it gives back. Each kind
 has a default model, an effort and sometimes its own system prompt. The kinds,
-in `AGENT_KIND_ORDER`:
+in `AGENT_KIND_META`:
 
 | Kind          | Label            | Started from                                       |
 | ------------- | ---------------- | -------------------------------------------------- |
@@ -89,7 +89,7 @@ in `AGENT_KIND_ORDER`:
 | `generic`     | Generalist       | spawn menu                                         |
 
 `AGENT_KIND_META` (`apps/desktop/src/features/session/agent-kind.ts`) lists every
-kind, and `visibleAgentKinds` decides which ones the menu offers.
+kind. No start menu picks a kind: every start is a Lead.
 
 ### How a kind is guessed
 

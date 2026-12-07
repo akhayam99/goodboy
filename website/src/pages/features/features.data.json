@@ -730,7 +730,7 @@
       "items": [
         {
           "title": "Run a preset",
-          "text": "To run a preset, take the one Start a run offers under your goal, or pick it in Use a workflow in the + menu.",
+          "text": "Run a preset from Use a workflow in the + menu, or take the one Start a run offers.",
           "group": "Workflows",
           "main": true
         },

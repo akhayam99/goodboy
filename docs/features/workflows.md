@@ -4,7 +4,7 @@ A workflow runs several agents in one session, each step with its own role, mode
 
 ### Run a preset
 
-To run a preset, take the one **Start a run** offers under your goal, or pick it in **Use a workflow** in the **+** menu. The run gets a Lead with the preset as its plan, and its row reads "Lead · plan Fix a layout". You edit a preset's steps, roles and models in the Workflows studio.
+Run a preset from **Use a workflow** in the **+** menu, or take the one **Start a run** offers. The run gets a Lead with the preset as its plan, and its row reads "Lead · plan Fix a layout". You edit a preset's steps, roles and models in the Workflows studio.
 
 ### Older runs
 
