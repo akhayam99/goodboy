@@ -61,13 +61,13 @@ describe.each([
   { name: 'u47-comment-run-working-page', theme: 'dark' },
   { name: 'u47-comment-run-working-page-light', theme: 'light' },
 ])('the comment run page scene in $theme', ({ name, theme }) => {
-  it('quotes the two notes once, in one box, at the top of the chat', async () => {
+  it('quotes the three notes once, in one box, at the top of the chat', async () => {
     await mount({ name });
 
     expect(document.documentElement.getAttribute('data-theme') === 'light').toBe(theme === 'light');
     const boxes = document.querySelectorAll('[data-comment-run-quote]');
     expect(boxes).toHaveLength(1);
-    expect(boxes[0]?.querySelectorAll('[data-comment-run-quote-item]')).toHaveLength(2);
+    expect(boxes[0]?.querySelectorAll('[data-comment-run-quote-item]')).toHaveLength(3);
     expect(boxes[0]?.textContent).toContain('Your note');
     expect(boxes[0]?.textContent).toContain('idempotency.ts:24');
   });

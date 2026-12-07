@@ -36,11 +36,19 @@ type Props = {
   readonly isChatActive: boolean;
   readonly onBack: () => void;
   readonly context?: ReactNode;
+  readonly headOrigin?: ReactNode;
 };
 
 const REWRITER_PLACEHOLDER = 'Tell History rewriter what to do next';
 
-export const AgentDetailPane = ({ session, agent, isChatActive, onBack, context }: Props) => {
+export const AgentDetailPane = ({
+  session,
+  agent,
+  isChatActive,
+  onBack,
+  context,
+  headOrigin,
+}: Props) => {
   const kindOverride = useAppStore((state) => state.agentKindOverride[agent.id] ?? null);
   const kind = classifyAgent({ agent, override: kindOverride });
   const rewriter = useRewriterComposer({
@@ -172,7 +180,13 @@ export const AgentDetailPane = ({ session, agent, isChatActive, onBack, context 
   return (
     <>
       <PageHeadFill>
-        <AgentPageHead agent={agent} title={title} badge={badge} actions={actions} />
+        <AgentPageHead
+          agent={agent}
+          title={title}
+          badge={badge}
+          actions={actions}
+          origin={headOrigin}
+        />
       </PageHeadFill>
       <PaneShell
         page="agent"

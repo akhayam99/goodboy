@@ -226,6 +226,9 @@ with Tasks › its key (`StudioTrail`). Escape closes the record before the stud
 - `DrawerHost` renders only a slot (`ReviewCommentDrawerHost`); `ReviewFlow` portals
   the `DrawerFrame` into it, sharing the page's diff, filters, verb controller and
   keys.
+- On the Lead page of a run from comments, `ReviewCommentDrawerHost` mounts
+  `RunCommentDrawer`, which portals it instead, for the run's threads only. `openReviewCommentHere` sets only the drawer, so the
+  run stays the place.
 - Title: the file and line; meta: author, age, state word, `N of M`. A late answer
   for a comment it left is dropped, the content being keyed by thread.
 
