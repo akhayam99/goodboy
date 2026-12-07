@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('../../../../../shared/lib/db', async () =>
-  (await import('../../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -34,8 +34,9 @@ import {
   resetStoryStore,
   storySqlite,
   type StoryStore,
-} from '../../../../../store/storyHarness';
-import { LeadSpendChip } from '.';
+} from '../../../../store/storyHarness';
+import { AUTO_LIMIT_COPY } from '../autoLimitCopy';
+import { LeadLimitSetting } from '.';
 
 const TREE_ID = brandId<AutoTreeId>({ value: 'tree-1' });
 
@@ -43,11 +44,6 @@ const SESSION = aSession({
   id: AUTO_SEED_SESSION,
   workspaceId: brandId<WorkspaceId>({ value: 'workspace-harborline' }),
 });
-
-const FIGURES = {
-  chip: '$0.85',
-  rows: [{ key: 'total' as const, label: 'This run', value: '$0.85', isWarning: false }],
-};
 
 const FACTS: AutoBudgetFacts = {
   capUsd: 5,
@@ -77,8 +73,8 @@ const show = ({ sessionCapUsd, onExceed = 'pause' }: ShowParams) => {
       },
     });
   }
-  render(<LeadSpendChip session={SESSION} treeId={TREE_ID} facts={FACTS} figures={FIGURES} />);
-  fireEvent.click(screen.getByRole('button', { name: /^Spend \$0\.85\. Limit: / }));
+  render(<LeadLimitSetting session={SESSION} treeId={TREE_ID} facts={FACTS} />);
+  fireEvent.click(screen.getByRole('button', { name: /^Limit: \$5\.00/ }));
   return screen.getByRole('dialog', { name: 'Spend and limit' });
 };
 
@@ -112,11 +108,10 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-describe('the spend chip of the Lead head', () => {
-  it('says the spend on the chip and holds spend rows and the limit form in one popover', () => {
+describe('the limit setting of the Lead footer', () => {
+  it('holds spend rows and the limit form in one popover', () => {
     const popover = show({ sessionCapUsd: null });
 
-    within(popover).getByText('This run');
     within(popover).getByText('Counted to limit');
     within(popover).getByRole('form', { name: 'Limit for this Lead' });
   });
@@ -164,6 +159,18 @@ describe('the spend chip of the Lead head', () => {
     );
     expect(await capNow()).toBe(5);
     expect(useAppStore.getState().undoStack).toHaveLength(0);
+  });
+
+  it('keeps the old limit and shows the error in the popover when the write is stale', async () => {
+    const popover = show({ sessionCapUsd: null });
+    await storySqlite().execute('UPDATE auto_trees SET cap_usd = 9 WHERE id = ?', [TREE_ID]);
+
+    await enter({ popover, amount: '3' });
+
+    expect(within(popover).getByRole('alert').textContent).toBe(AUTO_LIMIT_COPY.stale);
+    expect(await capNow()).toBe(9);
+    expect(useAppStore.getState().undoStack).toHaveLength(0);
+    screen.getByRole('button', { name: /^Limit: \$5\.00/ });
   });
 
   it('lets a raise through when the session budget only warns', async () => {

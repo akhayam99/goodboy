@@ -1,20 +1,21 @@
 import type { ChangeEvent, RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import type { AgentId, Session } from '@goodboy/types';
-import { autoTreeOfAgent } from '../../../../auto/autoTreeOfAgent';
-import { LevelSetting } from '../../../../auto/level/LevelSetting';
-import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
-import { PermissionModePicker } from '../../../../permissions/components/PermissionModePicker';
-import { ATTACHMENT_ACCEPT } from '../../../attachment-kinds';
-import { ATTACHMENT_LIMIT } from '../../../../attachments/pendingAttachment';
-import { ComposerAttachmentCount } from '../../../../../shared/components/ComposerSurface/ComposerAttachmentCount';
-import { ComposerFooter } from '../../../../../shared/components/ComposerSurface/ComposerFooter';
-import { SettingLookContext } from '../../../../../shared/components/SettingChip/settingLookContext';
-import type { ComposerControlSlots } from '../composerControlSlots';
-import type { useTurnRouting } from '../../../../../shared/hooks/useTurnRouting';
-import { ComposerPlusMenu } from './ComposerPlusMenu';
-import { ComposerRoutingPicker } from '../../../ComposerRoutingPicker';
-import { SendControl } from './SendControl';
+import { autoTreeOfAgent } from '../../../../../auto/autoTreeOfAgent';
+import { LeadLimitSetting } from '../../../../../auto/chat/LeadLimitSetting';
+import { LevelSetting } from '../../../../../auto/level/LevelSetting';
+import type { AutoTreeView } from '../../../../../../store/slices/auto-view/state';
+import { PermissionModePicker } from '../../../../../permissions/components/PermissionModePicker';
+import { ATTACHMENT_ACCEPT } from '../../../../attachment-kinds';
+import { ATTACHMENT_LIMIT } from '../../../../../attachments/pendingAttachment';
+import { ComposerAttachmentCount } from '../../../../../../shared/components/ComposerSurface/ComposerAttachmentCount';
+import { ComposerFooter } from '../../../../../../shared/components/ComposerSurface/ComposerFooter';
+import { SettingLookContext } from '../../../../../../shared/components/SettingChip/settingLookContext';
+import type { ComposerControlSlots } from '../../composerControlSlots';
+import type { useTurnRouting } from '../../../../../../shared/hooks/useTurnRouting';
+import { ComposerPlusMenu } from '../ComposerPlusMenu';
+import { ComposerRoutingPicker } from '../../../../ComposerRoutingPicker';
+import { SendControl } from '../SendControl';
 
 type Props = {
   readonly session: Session;
@@ -81,6 +82,13 @@ export const ComposerToolbar = ({
             />
             {autoTree?.kind === 'root' ? (
               <LevelSetting sessionId={session.id} workspaceId={session.workspaceId} />
+            ) : null}
+            {autoTree?.kind === 'root' && autoTree.view.budget !== null ? (
+              <LeadLimitSetting
+                session={session}
+                treeId={autoTree.view.tree.id}
+                facts={autoTree.view.budget}
+              />
             ) : null}
             {isInline ? asks : null}
             <ComposerAttachmentCount

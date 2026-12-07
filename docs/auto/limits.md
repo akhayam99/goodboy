@@ -41,7 +41,7 @@ cap still wins.
 
 ## Changing the limit
 
-The spend chip in the head (`LeadSpendChip`) opens **Spend and limit**: the spend
+The limit setting in the composer footer (`LeadLimitSetting`), after the level chip, opens **Spend and limit**: the spend
 figures, then the limit ("$5.00 from Harborline" by `autoLimitWordsOf`: the source
 names the winner, "this Lead" once set), and the popover ends with the chain ("This Lead $5.00, then session $8.00, then
 Harborline $5.00. $5.00 comes first.").

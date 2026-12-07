@@ -1,6 +1,6 @@
 import { autoTreeLimitOf, type AutoBudgetFacts } from '@goodboy/core/auto';
 import { formatUsd } from '@goodboy/ui';
-import type { SettingWords } from '../../../../shared/components/SettingChip/settingWords';
+import type { SettingWords } from '../../../shared/components/SettingChip/settingWords';
 
 type Params = {
   readonly facts: AutoBudgetFacts;

@@ -183,7 +183,7 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('the Lead page head', () => {
-  it('is one row: session title, run title, role, state, spend and a menu', async () => {
+  it('is one row: session title, run title, role, state and a menu', async () => {
     const { container } = await mountLead();
 
     const row = await waitFor(rowOf);
@@ -191,7 +191,7 @@ describe('the Lead page head', () => {
     within(row).getByRole('heading', { name: 'Release checks for payments-api' });
     within(row).getByRole('img', { name: 'Lead' });
     within(row).getByRole('img', { name: 'Idle' });
-    within(row).getByRole('button', { name: /^Spend \$2\.00\./ });
+    expect(within(row).queryByRole('button', { name: /^Limit: / })).toBeNull();
     within(row).getByRole('button', { name: 'More agent actions' });
     expect(within(row).queryByRole('button', { name: /^Back/ })).toBeNull();
     expect(
@@ -217,18 +217,17 @@ describe('the Lead page head', () => {
     );
   });
 
-  it('says the spend once on the chip and splits it in the popover', async () => {
+  it('holds the limit once, in the composer after the level, with its form in the popover', async () => {
     await mountLead();
 
-    const chip = await screen.findByRole('button', { name: /^Spend \$2\.00\./ });
-    expect(screen.getAllByText('$2.00')).toHaveLength(1);
+    const chip = await screen.findByRole('button', { name: /^Limit: / });
+    const level = await screen.findByRole('button', { name: /^Initiative level \d/ });
+    expect(chip.closest('[data-composer-toolbar]')).not.toBeNull();
+    expect(screen.getAllByRole('button', { name: /^Limit: / })).toHaveLength(1);
+    expect(level.compareDocumentPosition(chip) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(chip);
 
     const popover = await screen.findByRole('dialog', { name: 'Spend and limit' });
-    within(popover).getByText('Lead');
-    within(popover).getByText('$0.82');
-    within(popover).getByText('$1.18');
-    within(popover).getByText('41%');
     within(popover).getByRole('form', { name: 'Limit for this Lead' });
   });
 

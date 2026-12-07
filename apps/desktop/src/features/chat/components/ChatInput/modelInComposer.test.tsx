@@ -18,6 +18,7 @@ import {
   storySpies,
 } from '../../../../store/storyHarness';
 import { queueOnlyInvoke } from '../../../../test/queueOnlyInvoke';
+import { AutoChatScene } from '../../../../app/components/MockScene/scenes/u24/AutoChatScene';
 import { P10ChildComposerScene } from '../../../../app/components/MockScene/scenes/u36/P10ChildComposerScene';
 
 const WAIT = { timeout: 15_000 };
@@ -57,6 +58,27 @@ describe('the model of an agent page', () => {
       const pickers = screen.getAllByRole('button', { name: /^Model routing:/ });
       expect(pickers).toHaveLength(1);
       expect(within(composer).getByRole('button', { name: /^Model routing:/ })).toBe(pickers[0]);
+    },
+    TEST_TIMEOUT_MS,
+  );
+
+  it(
+    'of a Lead sits at the right of its footer, after the initiative and the limit',
+    async () => {
+      render(
+        <ToastProvider>
+          <AutoChatScene state="working" />
+        </ToastProvider>,
+      );
+      const box = await screen.findByPlaceholderText('Message Lead', undefined, WAIT);
+      const composer = box.closest<HTMLElement>('[data-drop-composer]');
+      if (composer === null) {
+        throw new Error('the Lead page has no composer box');
+      }
+
+      const picker = screen.getByRole('button', { name: /^Model routing:/ });
+      const limit = within(composer).getByRole('button', { name: /^Limit: / });
+      expect(limit.compareDocumentPosition(picker)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     },
     TEST_TIMEOUT_MS,
   );

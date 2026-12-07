@@ -1,36 +1,30 @@
-import { Fragment } from 'react';
-import { cn, formatUsd, tintClasses, useDropdown } from '@goodboy/ui';
+import { formatUsd, ICON_SIZE, useDropdown } from '@goodboy/ui';
+import { CircleDollarSign } from '@goodboy/ui/icons';
 import type { AutoBudgetFacts } from '@goodboy/core/auto';
 import type { AutoTreeId, Session } from '@goodboy/types';
-import { NAMES } from '../../../../../shared/utils/names';
-import { undoable } from '../../../../../shared/utils/undoable';
-import { useAppStore } from '../../../../../store';
-import { autoLimitOpenEvent } from '../../../../auto/chat/autoLimitOpenEvent';
-import { useAutoTreeCap } from '../../../../auto/chat/useAutoTreeCap';
-import { useAutoTreeLimit } from '../../../../auto/useAutoTreeLimit';
-import { pausingSessionCapOf } from '../../../../budget/pausingSessionCapOf';
-import { openRunDefaults } from '../../../../settings/openRunDefaults';
-import { SettingChip } from '../../../../../shared/components/SettingChip';
+import { undoable } from '../../../../shared/utils/undoable';
+import { useAppStore } from '../../../../store';
+import { ComposerSetting } from '../../../../shared/components/ComposerSurface/ComposerSetting';
+import { LimitAmountForm } from '../../../../shared/components/SettingChip/LimitAmountForm';
+import { useLimitAmountDraft } from '../../../../shared/hooks/useLimitAmountDraft';
+import { pausingSessionCapOf } from '../../../budget/pausingSessionCapOf';
+import { AUTO_LIMIT_COPY } from '../../autoLimitCopy';
+import { useAutoTreeLimit } from '../../useAutoTreeLimit';
+import { autoLimitOpenEvent } from '../autoLimitOpenEvent';
 import { autoLimitWordsOf } from '../autoLimitWordsOf';
-import type { LeadSpendFigures } from '../../../glance/leadSpendRowsOf';
-import { LimitAmountForm } from '../../../../../shared/components/SettingChip/LimitAmountForm';
-import { useLimitAmountDraft } from '../../../../../shared/hooks/useLimitAmountDraft';
+import { useAutoTreeCap } from '../useAutoTreeCap';
 
 type Props = {
   readonly session: Session;
   readonly treeId: AutoTreeId;
   readonly facts: AutoBudgetFacts;
-  readonly figures: LeadSpendFigures;
 };
 
 type ApplyParams = {
   readonly usd: number | null;
 };
 
-const HELP =
-  'What this Lead and the agents it starts may spend. The smallest limit pauses it. Applies when you press Enter or close.';
-
-export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
+export const LeadLimitSetting = ({ session, treeId, facts }: Props) => {
   const sessionId = session.id;
   const workspaceId = session.workspaceId;
   const workspaceName = useAppStore(
@@ -42,6 +36,8 @@ export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
   );
   const workspaceLimitUsd = useAutoTreeLimit({ workspaceId }).view.usd;
   const words = autoLimitWordsOf({ facts, sessionCapUsd, workspaceLimitUsd, workspaceName });
+  const label = AUTO_LIMIT_COPY.labelOf({ usd: facts.capUsd });
+  const name = words.source === '' ? label : `${label}, ${words.source}`;
   const dropdown = useDropdown({
     expectedHeight: 240,
     expectedWidth: 320,
@@ -91,42 +87,36 @@ export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
   });
 
   return (
-    <SettingChip
+    <ComposerSetting
       dropdown={dropdown}
-      label={NAMES.spendCap}
+      name={name}
       title="Spend and limit"
-      chipText={figures.chip}
-      words={words}
-      help={HELP}
+      icon={<CircleDollarSign size={ICON_SIZE.row} aria-hidden />}
+      value={AUTO_LIMIT_COPY.valueOf({ usd: facts.capUsd })}
+      isChanged={facts.capUsd !== workspaceLimitUsd}
+      tooltip={name}
+      foot={words.chain}
       error={draft.error}
-      onOpenSource={openRunDefaults}
     >
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-meta tabular-nums">
-        {figures.rows.map((row) => (
-          <Fragment key={row.key}>
-            <dt className="text-muted-foreground">{row.label}</dt>
-            <dd
-              className={cn(
-                'text-right',
-                row.isWarning ? tintClasses('warning').text : 'text-foreground',
-              )}
-            >
-              {row.value}
-            </dd>
-          </Fragment>
-        ))}
-        <dt className="text-muted-foreground">Counted to limit</dt>
-        <dd className="text-right text-foreground">{formatUsd(facts.spentUsd)}</dd>
-        <dt className="text-muted-foreground">Reserved</dt>
-        <dd className="text-right text-foreground">{formatUsd(facts.reservedUsd)}</dd>
-        {turns === 0 ? null : (
-          <>
-            <dt className="text-muted-foreground">Turns</dt>
-            <dd className="text-right text-foreground">{turns}</dd>
-          </>
-        )}
-      </dl>
-      <LimitAmountForm label="Limit for this Lead" inputId={`auto-limit-${treeId}`} draft={draft} />
-    </SettingChip>
+      <div className="flex flex-col gap-3 p-3">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-meta tabular-nums">
+          <dt className="text-muted-foreground">Counted to limit</dt>
+          <dd className="text-right text-foreground">{formatUsd(facts.spentUsd)}</dd>
+          <dt className="text-muted-foreground">Reserved</dt>
+          <dd className="text-right text-foreground">{formatUsd(facts.reservedUsd)}</dd>
+          {turns === 0 ? null : (
+            <>
+              <dt className="text-muted-foreground">Turns</dt>
+              <dd className="text-right text-foreground">{turns}</dd>
+            </>
+          )}
+        </dl>
+        <LimitAmountForm
+          label="Limit for this Lead"
+          inputId={`auto-limit-${treeId}`}
+          draft={draft}
+        />
+      </div>
+    </ComposerSetting>
   );
 };
