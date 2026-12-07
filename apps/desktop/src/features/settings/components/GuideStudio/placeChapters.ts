@@ -123,7 +123,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Day and Week',
-        desc: 'Week shows seven days and Day shows one, and each workspace remembers which. Previous, Next and Today move the grid.',
+        desc: 'Week shows seven days from today and Day shows today, and each workspace remembers which. Previous steps back, Next forward and Today returns.',
       },
       {
         term: 'Before a call',

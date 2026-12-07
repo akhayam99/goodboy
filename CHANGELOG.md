@@ -12,6 +12,22 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.52.1
+
+The calendar opens on today and steps forward, Goodboy shows your workspace sooner, and run links say where they lead.
+
+### Improved
+
+#### The calendar starts today
+<!-- gb area=app pr=2735 -->
+
+Week shows seven days from today and Day shows today, so past days stay out of sight until you step back. Previous steps back by the days on screen, and Today brings you home. The month calendar greys the days before today.
+
+### Fixed
+
+- Goodboy shows your workspace first and tidies older runs right after. <!-- gb area=app pr=2729 -->
+- Run links in Workflows say where they lead: the session Overview or the lead agent. <!-- gb area=workflows pr=2729 -->
+
 ## Goodboy v0.52.0
 
 You choose from which level the Lead opens a pull request, text reads in fewer, clearer styles, and Goodboy opens with less to load.
