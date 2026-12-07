@@ -2,6 +2,7 @@ import {
   PROVIDER_CONNECT_CAPABILITIES,
   PROVIDER_LIFECYCLE_COMMANDS,
 } from '@goodboy/core/providers';
+import { isWindows } from '../../../shared/platform/isWindows';
 import type { AuthReason, ProviderDisplayInfo, ProviderStatus } from '../../providers/providers';
 import { PROVIDER_LABEL } from '../../providers/providerLabel';
 import type { AgentProviderId } from '../../../store/slices/providers/probeAgent';
@@ -216,7 +217,7 @@ export const agentRowOf = ({
     product: PRODUCT_NAME[id],
     state,
     line: lineOf({ id, info, status, connect, check, authReason, state }),
-    installCommand: commands?.install?.darwin ?? null,
+    installCommand: (isWindows() ? commands?.install?.win32 : commands?.install?.darwin) ?? null,
     runCommand: connect.command,
     output: outputOf({ state, status, connect }),
     progress: progressOf({ state, connect }),

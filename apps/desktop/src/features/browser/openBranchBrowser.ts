@@ -1,4 +1,5 @@
 import type { SessionId } from '@goodboy/types';
+import { isWindows } from '../../shared/platform/isWindows';
 import { useAppStore } from '../../store';
 import { selectDockDrawer } from '../../store/slices/drawer/selectDockDrawer';
 
@@ -7,6 +8,9 @@ type Params = {
 };
 
 export const openBranchBrowser = ({ sessionId }: Params): void => {
+  if (isWindows()) {
+    return;
+  }
   const state = useAppStore.getState();
   const shown = selectDockDrawer({ state });
   if (shown?.kind === 'browser' && shown.sessionId === sessionId) {

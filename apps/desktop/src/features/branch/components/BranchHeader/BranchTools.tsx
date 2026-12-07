@@ -2,6 +2,7 @@ import { Plus } from '@goodboy/ui/icons';
 import { IconButton } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
+import { isWindows } from '../../../../shared/platform/isWindows';
 import { openBranchBrowser } from '../../../browser/openBranchBrowser';
 import { openStartRun } from '../../../session/startRun/openStartRun';
 import { openBranchTerminal } from '../../../terminal/openBranchTerminal';
@@ -29,12 +30,14 @@ export const BranchTools = ({ sessionId, canStartRun }: Props) => {
         tooltip="Open a terminal in this branch's folder"
         onClick={() => openBranchTerminal({ sessionId, mountPath })}
       />
-      <IconButton
-        icon={CONCEPT_ICONS.browser}
-        label="Open the browser here"
-        tooltip="Open the browser beside this branch"
-        onClick={() => openBranchBrowser({ sessionId })}
-      />
+      {isWindows() ? null : (
+        <IconButton
+          icon={CONCEPT_ICONS.browser}
+          label="Open the browser here"
+          tooltip="Open the browser beside this branch"
+          onClick={() => openBranchBrowser({ sessionId })}
+        />
+      )}
     </div>
   );
 };

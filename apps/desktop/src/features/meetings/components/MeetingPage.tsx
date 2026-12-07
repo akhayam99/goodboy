@@ -7,6 +7,7 @@ import { StudioDetail } from '../../../shared/components/StudioShell/StudioDetai
 import { joinFacts } from '../../../shared/utils/joinFacts';
 import { NAMES } from '../../../shared/utils/names';
 import { formatDateTime } from '../../../shared/utils/time/formatDateTime';
+import { isWindows } from '../../../shared/platform/isWindows';
 import { ModelStatusLine } from '../../transcribe/ModelStatusLine';
 import { useMeetingPageRefresh } from '../hooks/useMeetingPageRefresh';
 import { usePrepareReport } from '../hooks/usePrepareReport';
@@ -78,7 +79,7 @@ export const MeetingPage = ({ meetingId }: Props) => {
         }
       >
         <div data-meeting-page={meetingId} className="flex min-w-0 flex-col gap-4">
-          <ModelStatusLine />
+          {isWindows() ? null : <ModelStatusLine />}
           {isDeleted ? <MeetingDeleted meetingId={meetingId} /> : null}
           {detail === null ? null : (
             <>

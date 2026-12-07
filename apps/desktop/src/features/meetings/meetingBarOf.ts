@@ -41,6 +41,7 @@ type Params = {
   readonly isBlocked: boolean;
   readonly isConsenting: boolean;
   readonly canCopy: boolean;
+  readonly canRecord: boolean;
 };
 
 type ActionParams = {
@@ -52,6 +53,7 @@ type ActionParams = {
 
 const BLOCKED_LINE = 'Another meeting is being transcribed. Stop it first.';
 const CONSENT_LINE = 'Tell the others first, then press Start transcribing on the call chip.';
+const UNAVAILABLE_LINE = 'Transcripts are recorded on a Mac for now.';
 const START_LINE = 'Nothing starts by itself. It writes only after you press Start transcript.';
 
 const barActionOf = ({
@@ -90,6 +92,7 @@ export const meetingBarOf = ({
   isBlocked,
   isConsenting,
   canCopy,
+  canRecord,
 }: Params): MeetingBarView => {
   const base = { moment, dot: null, isPulsing: false, hint: null, hasReport: false };
   const start = barActionOf({
@@ -103,12 +106,12 @@ export const meetingBarOf = ({
     return {
       ...base,
       text: moment === 'before' ? 'Transcript is off' : 'No call link in this event',
-      hint: barHintOf({ isBlocked, isConsenting }),
+      hint: canRecord ? barHintOf({ isBlocked, isConsenting }) : UNAVAILABLE_LINE,
       actions: [
         ...(isJoinShown
           ? [barActionOf({ key: 'join', label: 'Join call', variant: 'secondary' })]
           : []),
-        start,
+        ...(canRecord ? [start] : []),
         ...(canCopy
           ? [barActionOf({ key: 'copy', label: 'Copy as Markdown', variant: 'secondary' })]
           : []),

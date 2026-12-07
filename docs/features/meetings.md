@@ -2,6 +2,8 @@
 
 Keep your notes, a transcript and a report with the meeting they belong to, on your own machine.
 
+Recording a transcript works on a Mac.
+
 ### The Meetings page
 
 Meetings lists every meeting that holds notes, a transcript or a report, newest first. It covers every workspace, because a call belongs to your machine and not to one workspace.
