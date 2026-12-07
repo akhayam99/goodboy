@@ -142,6 +142,27 @@ The trace keeps `AutoChildCard` ([children.md](children.md)).
   messages between your two messages, in the same pass as the replies.
 - The text Auto built for its Lead is never drawn.
 
+### The comment quote
+
+A Lead that started from review comments (`sourceKind: 'comment_run'`) opens its
+chat with the comments quoted once (`useCommentRunQuote`, `CommentRunQuote`), above
+the first message of the run. The app draws it, the model does not: the
+instruction the Lead gets (`commentRunQuoteOf`) says the chat already shows the
+comments, so the Lead does not paste them again.
+
+- One box holds every comment. Each shows the author (**Your note** for a local
+  note), the file and line, **Resolved on GitHub** once the host says so, and the
+  body through `CommentBody`: boilerplate lines such as severity tags and bot
+  footers are dropped (`commentBodyOf`, the rules of `commentPreviewOf`),
+  markdown is rendered, and the body is clamped to three lines for one comment
+  and two for several, with **Show more**.
+- The insertion key is the agent, so the quote shows once per run. A resume, or
+  any later message, never draws it again. A comment the branch has not loaded
+  is left out, and a run with none loaded draws no quote.
+- `parseInline` takes a backslash before a mark as that mark (`\(` reads `(`) and
+  trims one space on each side of a code span, as CommonMark does, for every
+  comment and chat message. A fenced block keeps its backslashes.
+
 ### The trace
 
 A chain or a plan is one block (`AutoTrace`) in place of the cards, one per

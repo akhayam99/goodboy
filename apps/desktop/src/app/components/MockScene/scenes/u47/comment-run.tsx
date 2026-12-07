@@ -11,6 +11,7 @@ export const U47_COMMENT_RUN_SCENES = {
   'u47-comment-run-compose': () => <CommentRunComposeScene extraThreadIds={TWO_COMMENTS} />,
   'u47-comment-run-working': () => <CommentRunWorkingScene />,
   'u47-comment-run-working-page': () => <CommentRunPageScene theme="dark" />,
+  'u47-comment-run-working-page-light': () => <CommentRunPageScene theme="light" />,
   'u47-comment-run-finished': () => (
     <CommentRunWorkingScene status="completed" outputSummary={LEAD_SUMMARY} />
   ),

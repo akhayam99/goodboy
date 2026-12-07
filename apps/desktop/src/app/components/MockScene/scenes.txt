@@ -806,6 +806,7 @@ u47-comment-run-compose
 u47-comment-run-finished
 u47-comment-run-working
 u47-comment-run-working-page
+u47-comment-run-working-page-light
 u47-lead-ask-long-answer
 u47-overview-rows-two-projects
 u47-scripts-branch-step

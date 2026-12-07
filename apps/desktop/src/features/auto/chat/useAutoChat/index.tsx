@@ -19,6 +19,7 @@ import { mountedLineOf } from '../mountedLineOf';
 import { turnAgentsOf } from '../turnAgentsOf';
 import { composerPlaceholderOf } from '../composerPlaceholderOf';
 import { useAutoTreeActions } from '../useAutoTreeActions';
+import { useCommentRunQuote } from '../../hooks/useCommentRunQuote';
 import { scrollToTrace } from '../trace/scrollToTrace';
 import { traceInsertionOf } from '../trace/traceInsertionOf';
 import { traceSegmentsOf } from '../trace/traceSegmentsOf';
@@ -51,6 +52,8 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
   const tree = useMemo(() => autoTreeOfAgent({ views, agentId: agent.id }), [views, agent.id]);
   const view = tree?.kind === 'root' ? tree.view : null;
   const child = useAutoChildChat({ session, agent, tree });
+
+  const commentQuote = useCommentRunQuote({ sessionId: session.id, agent });
 
   const segments = useMemo(() => (view === null ? [] : traceSegmentsOf({ view })), [view]);
 
@@ -104,7 +107,7 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
         onOpenArtifact: openArtifact,
       }),
     );
-    const lines = [...traces, ...cards];
+    const lines = [...(commentQuote === null ? [] : [commentQuote]), ...traces, ...cards];
     const tail: TranscriptInsertion = {
       key: `auto-tail-${view.tree.id}`,
       beforeMs: null,
@@ -127,7 +130,7 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
             },
           ];
     return [...lines, ...mountedLine, tail];
-  }, [view, segments, agents, openChild, openArtifact, session]);
+  }, [view, segments, agents, openChild, openArtifact, session, commentQuote]);
 
   const now = traceNowOf({ segments });
 
