@@ -16,7 +16,7 @@ pub(crate) struct ReapReport {
 }
 
 #[derive(Debug, Clone, Copy)]
-#[cfg_attr(not(unix), allow(dead_code))]
+#[cfg_attr(windows, allow(dead_code))]
 pub(crate) struct ReapParams<'a> {
     pub(crate) leader_pid: Option<u32>,
     pub(crate) is_leader_exited: bool,
@@ -52,9 +52,43 @@ pub(crate) fn sweep_stale_turn_dirs(
     removed
 }
 
-#[cfg(not(unix))]
-pub(crate) fn reap(_params: ReapParams<'_>) -> ReapReport {
-    ReapReport::default()
+#[cfg(windows)]
+const JOB_KILL_GRACE: std::time::Duration = std::time::Duration::from_secs(2);
+
+#[cfg(windows)]
+pub(crate) fn reap(params: ReapParams<'_>) -> ReapReport {
+    let Some(leader) = params.leader_pid else {
+        return ReapReport::default();
+    };
+    let Some(job) = crate::proc::job::Job::of_leader(leader) else {
+        return ReapReport::default();
+    };
+    let stopped: Vec<StoppedProcess> = job
+        .member_pids()
+        .into_iter()
+        .filter(|pid| *pid != leader)
+        .map(|pid| {
+            let path = crate::proc::job::image_path(pid).unwrap_or_default();
+            let name = std::path::Path::new(&path)
+                .file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            StoppedProcess {
+                pid,
+                name,
+                port: None,
+                path,
+            }
+        })
+        .collect();
+    job.terminate();
+    if !job.wait_until_empty(JOB_KILL_GRACE) {
+        log::warn!("[reap] the job of {leader} still has processes after it was ended");
+    }
+    ReapReport {
+        stopped,
+        is_scanned: true,
+    }
 }
 
 #[cfg(not(unix))]
