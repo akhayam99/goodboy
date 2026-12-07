@@ -98,7 +98,7 @@ Jump between workspaces and folders from one search. The current workspace sits 
 
 - **Add project** opens the folder picker for a repository or a plain folder, then shows an undo toast.
 - **Move it here** moves a folder into the open workspace, or merges it, and adds the moved sessions without stopping any running agent. It is refused, with the number of agents running in the source, until you stop them.
-- The other workspaces follow in one list. A click switches once the new workspace has loaded, and a failed load keeps the workspace you were in. The window icon opens one in a new window.
+- The other workspaces follow in one list. A click opens the new workspace at once and its sessions fill in right after. A failed load stays there with **Retry**. The window icon opens one in a new window.
 - A disconnected workspace keeps its place with **Reconnect**. Disconnecting keeps its history, and adding its folder again offers **Reconnect** too.
 - **New workspace** closes the list and opens the one form.
 
@@ -245,7 +245,7 @@ Set up a new workspace by copying another one. **Copy from…** in a settings pa
 
 #### Opening another workspace
 
-Click a workspace and the top bar names it at once, with a soft pulse, while the board shows its loading state. The old workspace stays whole until the new one has loaded. If it can't open, the top bar keeps the old name, and a small card under it says "Couldn't open Northwind." with a **Retry** button.
+Click a workspace and it opens at once. The top bar names it with a soft pulse while the board shows its loading state, then its sessions fill in. If it can't load, a small card under the name says "Couldn't open Northwind." with a **Retry** button.
 
 ## Under the hood
 

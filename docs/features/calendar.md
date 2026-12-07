@@ -28,7 +28,7 @@ A call link, a transcript and a report show as small icons next to the time, eac
 
 The page never shows an empty grid for a calendar it can't read. While the first answer is on its way, it says Reading your calendar.
 
-When every meeting sits in a calendar set to Hide, a notice says so. **Choose calendars** opens the list.
+When every meeting sits in a calendar set to Hide, a notice says so. **Choose calendars** opens the list under **Calendars**.
 
 When macOS has closed access, a notice says so. **Reconnect** asks again, or points to System Settings. When a calendar, a link or the saved connections can't be read, a notice names it. **Retry** reads it once more.
 
@@ -38,7 +38,7 @@ With no calendar connected, the page asks you to connect one right there. On a M
 
 If macOS says no, a line says so and **Open System Settings** opens the right pane. A link that isn't https, or one that can't be read, says why and keeps nothing. **Retry** tries again.
 
-With a calendar connected, **Calendars** in the page head lists each one as a row with its calendars. There you choose whether each calendar shows, shows as busy only, counts as focus or hides. You can also add another, or **Disconnect calendars**. **Accounts**, **Calendar** shows the same list.
+With a calendar connected, **Calendars** in the page head opens a popover under it, and the grid stays where it is. It lists each calendar as a row with its calendars, and scrolls inside when the list is long. Esc or a click elsewhere closes it. Connecting your first calendar opens it too. There you choose whether each calendar shows, shows as busy only, counts as focus or hides. You can also add another, or **Disconnect calendars**. **Accounts**, **Calendar** shows the same list.
 
 ### Before a call
 
@@ -96,7 +96,7 @@ The Calendar page has no reminders section. The pen in the top bar jots a todo, 
 - Moving through time: the shown day is `calendarShownDay` in the calendar slice (`null` follows today), set by `showCalendarDay`. `useCalendarLoad` reads the week of the shown day, and `CalendarBody` says Reading your calendar until `calendarDay.range` is that week, so a late answer for another week is dropped. `calendarStepOf` steps a week, three days or a day. In three days it pages from the window `windowStartOf` gives, the same one `visibleDaysOf` draws. `CalendarMonth` draws the month, in the rail or in a popover from `CalendarToolbar`. The day or week choice is the `calendar.span` row of `workspace_values`, saved by `saveCalendarSpan` and read by `useCalendarSpan`. The keys are `CALENDAR_SHORTCUTS` in `apps/desktop/src/shared/keyboard/calendarShortcuts.ts`, bound by `useCalendarKeys`; the palette entries are `calendarEntries`. Tested in `CalendarNavigation.sqlite.test.tsx` and `keys.calendar.tsx`.
 - Loading and failures: `useCalendarLoad` loads the stored sources, then the week, and returns `reload` for **Retry**. A failed read keeps its text in `calendarSourcesError` and `calendarEventsError`. `CalendarBody` and `FailedSourcesNotice` draw them, and `MacAccessLostNotice` asks macOS again.
 - Empty weeks: `CalendarBody` says Reading your calendar until `calendarDay.range` is the shown week. `calendarDay.hiddenCount` feeds `CalendarHiddenNotice`; `hiddenCountOf` counts only the events of calendars set to Hide, never cancelled ones. On macOS `new_ready_store` in `apps/desktop/src-tauri/src/platform/event_kit.rs` asks the system once per read. `events` asks a cold store again up to twice through `retry_while_empty`.
-- Connect a calendar: `CalendarBody` draws `CalendarConnect` with no source. `CalendarSourcesButton` in the page head toggles `CalendarSources` once one exists. Both live in `apps/desktop/src/features/calendar/connect/` and share `CalendarConnectActions`, which the Accounts Calendar tab reuses (`CalendarAccounts`).
+- Connect a calendar: `CalendarBody` draws `CalendarConnect` with no source. `CalendarSourcesButton` in the page head opens `CalendarSources` in an `AnchoredPopover` once one exists; `onConnected` and **Choose calendars** set a request the button takes when it is drawn. Both live in `apps/desktop/src/features/calendar/connect/` and share `CalendarConnectActions`, which the Accounts Calendar tab reuses (`CalendarAccounts`).
 - Connect on a Mac: `connectMacCalendars` is the only call that may show the macOS prompt. `useCalendarAccess` reads the state on open and never asks. `AccessRefusedNotice` opens the Calendars privacy pane (`open_privacy_settings` with `pane: 'calendars'`).
 - Connect a link: `CalendarLinkForm` checks https with `calendarLinkErrorOf`. `connectCalendarLink` lets Rust read the link, keep it in the Keychain and save the source. It takes the link off the Keychain again when the row is not saved.
 - A connected source: `ConnectedCalendarSource` lists its calendars through `useCalendarList`, which keeps only the latest answer. Focus is offered to a calendar named Focus or already set to it (`calendarRoleOptionsOf`). A role is written through `setCalendarRole`, after the write.
