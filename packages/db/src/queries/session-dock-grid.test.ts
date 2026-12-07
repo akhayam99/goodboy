@@ -36,7 +36,10 @@ describe('the dock grid saved on a session', () => {
       savedAt: AUTO_SEED_NOW + 1,
     });
 
-    expect(await getSessionDockGrid({ db, sessionId: AUTO_SEED_SESSION })).toBe(BROWSER);
+    expect(await getSessionDockGrid({ db, sessionId: AUTO_SEED_SESSION })).toEqual({
+      grid: BROWSER,
+      savedAt: AUTO_SEED_NOW + 1,
+    });
     expect(await db.select('SELECT COUNT(*) AS n FROM session_dock_grids')).toEqual([{ n: 1 }]);
   });
 
@@ -56,7 +59,10 @@ describe('the dock grid saved on a session', () => {
       savedAt: AUTO_SEED_NOW,
     });
 
-    expect(await getSessionDockGrid({ db, sessionId: AUTO_SEED_SESSION })).toBe(BROWSER);
+    expect(await getSessionDockGrid({ db, sessionId: AUTO_SEED_SESSION })).toEqual({
+      grid: BROWSER,
+      savedAt: AUTO_SEED_NOW + 5,
+    });
   });
 
   it('writes nothing for a session another window deleted', async () => {

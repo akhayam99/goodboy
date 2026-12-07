@@ -193,6 +193,12 @@ with the default layout, and a build that knows only version 2 shows the default
   grid arriving with a new `dockScope`, so a window passing through never writes the
   row. A Terminal whose tab is gone closes itself (`TerminalDrawer`) and the next save
   leaves it out.
+- **The newest layout wins.** A move or a reset in this window, on the Board or in any
+  session, stamps the window (`dockPlacedAt`, set by `committedDockGrid`). A row saved
+  before that stamp (`updated_at`) is not laid: the session keeps the window's layout and
+  the watcher writes it on the session (`appliedDockGrid` answers `outdated`). So a
+  terminal moved to the bottom stays there on the Board, in the next session and back. A
+  workspace switch clears the stamp with the grid.
 - **A change** waits 300ms, then `rememberDockGrid` writes it, naming the session it
   was made on; leaving the session writes the waiting change at once, still on it.
 - A column handle writes the width on the grid (`resizeDockColumn`), not the old
@@ -232,7 +238,8 @@ lands (`moveDockPanel`, `resetDockGrid`, through `committedDockGrid` and
 - A reset puts every tool back where it opens and drops the saved widths and
   heights; its toast `Panel layout reset` has Undo, which writes the earlier layout
   back and changes nothing once the panels moved again.
-- On the Board, with no session, the grid changes and nothing is saved.
+- On the Board, with no session, the grid changes and no row is written; the next session
+  entered takes that layout, since its row is older.
 
 `watchSessionDockGrid.test.ts`, `storedDockGrid.test.ts`, `session-dock-grid.test.ts`
 and `restore-previous-build.test.ts` cover each row.

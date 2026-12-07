@@ -11,15 +11,26 @@ type SaveParams = ReadParams & {
   readonly savedAt: number;
 };
 
-type Row = {
+type SessionDockGridRow = {
   readonly grid: string;
+  readonly savedAt: number;
 };
 
-export const getSessionDockGrid = async ({ db, sessionId }: ReadParams): Promise<string | null> => {
-  const rows = await db.select<Row>('SELECT grid FROM session_dock_grids WHERE session_id = ?', [
-    sessionId,
-  ]);
-  return rows[0]?.grid ?? null;
+type Row = {
+  readonly grid: string;
+  readonly updated_at: number;
+};
+
+export const getSessionDockGrid = async ({
+  db,
+  sessionId,
+}: ReadParams): Promise<SessionDockGridRow | null> => {
+  const rows = await db.select<Row>(
+    'SELECT grid, updated_at FROM session_dock_grids WHERE session_id = ?',
+    [sessionId],
+  );
+  const row = rows[0];
+  return row === undefined ? null : { grid: row.grid, savedAt: row.updated_at };
 };
 
 export const saveSessionDockGrid = async ({

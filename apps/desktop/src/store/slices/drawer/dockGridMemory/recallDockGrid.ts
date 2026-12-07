@@ -5,6 +5,7 @@ import { commitAfterConfirm } from '../../../runtime/state-writes/commitAfterCon
 import type { SliceDeps } from '../../../slice-types';
 import { DOCK_GRID_RECALL_KEY, dockGridRecalls, dockGridWrites } from '../dockGridWrites';
 import { appliedDockGrid } from './appliedDockGrid';
+import type { RecalledDockGrid } from './recalledDockGrid';
 import { EMPTY_DRAWER_GRID } from '../state';
 
 type RecallParams = {
@@ -12,7 +13,7 @@ type RecallParams = {
 };
 
 export const recallDockGrid = ({ set, get }: SliceDeps) => {
-  return async ({ sessionId }: RecallParams): Promise<string | null> => {
+  return async ({ sessionId }: RecallParams): Promise<RecalledDockGrid> => {
     const claim = dockGridRecalls.claim({ key: DOCK_GRID_RECALL_KEY });
     const before = get().drawerGrid ?? EMPTY_DRAWER_GRID;
     const result = await commitAfterConfirm({
@@ -31,8 +32,8 @@ export const recallDockGrid = ({ set, get }: SliceDeps) => {
       commit: () => undefined,
     });
     if (!result.isOk) {
-      return null;
+      return { kind: 'none' };
     }
-    return appliedDockGrid({ set, get, sessionId, raw: result.value, claim, before });
+    return appliedDockGrid({ set, get, sessionId, row: result.value, claim, before });
   };
 };

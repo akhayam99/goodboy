@@ -172,6 +172,7 @@ import { navigationInitialState } from './slices/navigation/state';
 import { askInitialState } from './slices/ask/state';
 import { drawerInitialState } from './slices/drawer/state';
 import { dockScopeInitialState } from './slices/drawer/dockScopeState';
+import { dockPlacedInitialState } from './slices/drawer/dockPlacedState';
 import { bugReportDraftInitialState } from './slices/bugReportDraft/state';
 import type { AppState } from './types';
 import { sessionFiltersInitialState } from './slices/sessionFilters/state';
@@ -363,6 +364,7 @@ const initialState: AppState = {
   ...askInitialState,
   ...drawerInitialState,
   ...dockScopeInitialState,
+  ...dockPlacedInitialState,
   ...navigationInitialState,
   ...scriptsInitialState,
   ...projectRelocationInitialState,

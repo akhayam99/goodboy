@@ -128,7 +128,7 @@ Close the last tool and the page is whole again. The tools stay open as you move
 - Hold Option over **Merge** to swap the two tools instead. A ghost shows where the tool lands, and a chip names what folds, only when something does.
 - Drag one tab out of a cell by its name to move that tool alone. The empty part of the head moves the whole cell. In a cell the window folded for lack of room, every tab drags the same way and only the one you grab leaves.
 - With the keyboard, Tab reaches a head, **Enter** lifts the tool, the arrows walk the places, **Enter** drops and **Esc** cancels. Each place is read aloud.
-- A tool you opened stays open in the next session. Each session remembers its own columns and sizes.
+- A tool you opened stays open in the next session. Each session remembers its own columns and sizes, and the last place you moved a tool wins: a terminal you put at the bottom stays there on the Board and in every session you open next.
 - Moving to another page never changes the shell or the tool you are reading. A tab from another session names that session when you hover it. The plus button and ⌘T open a new shell in the folder of the page you are on. A shell you leave keeps running, and the Terminal counts the ones running in other sessions.
 - A tool that fails to load shows an error with **Retry** inside that tool.
 
