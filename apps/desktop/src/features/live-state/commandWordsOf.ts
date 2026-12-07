@@ -1,3 +1,5 @@
+import { baseNameOf } from '../../shared/utils/nativePath/baseNameOf';
+
 type Params = {
   readonly text: string;
 };
@@ -46,7 +48,10 @@ const SEPARATOR = /^(?:&&|\|\||[;|&\n])$/;
 const SCRIPT_WORD = /^\w[\w.:@+-]*$/;
 const UNESCAPE = /\\(.)/g;
 
-const programNameOf = ({ text }: Params): string => text.split('/').filter(Boolean).at(-1) ?? text;
+const programNameOf = ({ text }: Params): string => {
+  const name = baseNameOf({ path: text });
+  return name === '' ? text : name;
+};
 
 const unquotedShellWord = ({ text }: Params): string =>
   Array.from(text.matchAll(WORD_PART), (part) =>

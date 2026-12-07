@@ -103,3 +103,21 @@ The writer lease covers cooperating Goodboy writers, not an editor writing durin
 ### A push fix outlives its card
 
 A **Fix with an agent** card can unmount or reload while the agent works, so `branchPushFixes` and `pushFixOutcomes` hold the fix in the store, and `pushFixMemory` writes both to browser storage. A fix whose agent is gone, deleted or finished is not working (`pushFixStateOf`), so a crash never leaves a branch on Fixing. The result is kept six hours, and a new fix on the branch clears it.
+
+## On Windows
+
+### On Windows a worktree is removed by renaming it first
+
+`git worktree remove` on Windows can delete the `.git` file, fail on a locked file and still unregister the worktree, which leaves a half deleted folder git no longer knows. So a checked removal on Windows renames the folder to a `.trash-` sibling (retried at 250, 500, 1000 and 2000 ms while a file inside is in use), runs `git worktree prune`, then deletes the trash with the same retries (`remove_through_trash` in `worktree/remove.rs`). If the rename never succeeds, the folder and its registration stay as they were and the error says the folder is in use. A trash folder that cannot be deleted shows up as an orphan in Storage. `std::fs::remove_dir_all` removes a junction without following it, unlike reports of `git worktree remove --force`.
+
+### On Windows every git call turns long paths on
+
+A path past 260 characters fails in Git for Windows unless `core.longpaths` is on, whatever the system setting. `path_env::command` adds `-c core.longpaths=true` to every git it starts; nothing writes it to a config file. A bare `Command::new("git")` loses it and also searches the app folder first, so use `path_env::command` or `proc::git::Git`.
+
+### On Windows compare paths with `native_path`
+
+`std::fs::canonicalize` returns `\\?\C:\...`, which is not equal to `C:\...` and which git and the frontend do not expect. `util::native_path::canonical` strips that prefix, and `same` and `is_inside` compare without case on Windows only. On macOS and Linux they are `==` and `starts_with`. In TypeScript, `shared/utils/nativePath/` does the same for a path in Windows form (a drive letter or `\\`); any other path is read with `/` only and compared exactly.
+
+### On Windows a dependency link falls back to a junction
+
+`symlink_dir` needs Developer Mode or admin rights. When it fails with error 1314, `util::dir_link` makes a directory junction with `mklink /J` from `System32\cmd.exe`, quoting both absolute paths and refusing a `%` in either.

@@ -182,6 +182,10 @@ jobs:
         if: steps.changes.outputs.rust == 'true'
         working-directory: apps/desktop/src-tauri
         run: cargo test --locked --lib -- 'proc::conpty::' 'bootstrap::lock::' 'proc::pty::'
+      - name: windows git and path tests
+        if: steps.changes.outputs.rust == 'true'
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --locked --lib -- windows_git_tests native_path dir_link worktree::root
 
       - name: windows shell and secret tests
         if: steps.changes.outputs.rust == 'true'

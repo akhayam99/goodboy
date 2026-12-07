@@ -20,13 +20,17 @@ frontend page:
   the process lifecycle tests (a pty tree ended by a close and by a dropped
   job, an interactive cmd echo with resize and exit, exit code 259, lock
   liveness).
+- `cargo test --locked --lib` filtered to `windows_git_tests`, `native_path`,
+  `dir_link` and `worktree::root`: a worktree past 260 characters, a locked
+  file during removal, the short worktree folder, junctions and path compare.
 - `cargo test --locked --lib -- 'windows_shell::' 'secrets::' 'provider_commands::'`:
   the shells (PowerShell terminal marks, the terminal without marks, a cmd
   terminal, a script in Git Bash and in a `.cmd` file, the Git Bash env), the
   Credential Manager round trip of a secret over 2560 bytes, and the
   PowerShell lifecycle script with a fake `npm.cmd`. The runner ships Git for
-  Windows, so the Git Bash test fails if it is not found. Other modules' tests run here once their Windows half lands; add
-  their filter as a step of its own.
+  Windows, so the Git Bash test fails if it is not found.
+  Other modules' tests run here once their Windows half lands; add their
+  filter as a step of its own.
 
 On a pull request its steps skip unless the change touches
 `apps/desktop/src-tauri/**`, `rust-toolchain.toml` or `rust.yml`. The cargo

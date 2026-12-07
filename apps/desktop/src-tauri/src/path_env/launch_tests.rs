@@ -3,9 +3,24 @@ use std::path::{Path, PathBuf};
 
 use super::install_dirs::windows_install_dirs;
 use super::launch::{
-    codex_native, env_value, extensions_of, is_batch, plan_resolved, refused_batch_arg, resolve_in,
-    shim_target, Launch,
+    codex_native, env_value, extensions_of, git_call_args, is_batch, plan_resolved,
+    refused_batch_arg, resolve_in, shim_target, Launch,
 };
+
+#[test]
+fn only_a_git_program_gets_long_paths_turned_on_per_call() {
+    let tools = Path::new("Program Files").join("Git").join("cmd");
+    for git in ["git.exe", "GIT.EXE", "git", "git.cmd"] {
+        assert_eq!(
+            git_call_args(&tools.join(git)),
+            ["-c", "core.longpaths=true"],
+            "{git}"
+        );
+    }
+    for other in ["gh.exe", "git-lfs.exe", "gitk.exe", "node.exe"] {
+        assert!(git_call_args(&tools.join(other)).is_empty(), "{other}");
+    }
+}
 
 struct Scratch(PathBuf);
 
@@ -287,6 +302,7 @@ fn windows_install_dirs_cover_npm_git_volta_and_scoop() {
         program_files.join("Git").join("cmd"),
         program_files.join("Git").join("bin"),
         local.join("Programs").join("Git").join("cmd"),
+        program_files.join("GitHub CLI"),
         local.join("Volta").join("bin"),
         program_files.join("Volta"),
         home.join("scoop").join("shims"),

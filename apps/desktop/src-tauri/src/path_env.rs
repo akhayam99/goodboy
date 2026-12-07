@@ -71,8 +71,9 @@ fn program_command(binary: &str) -> Command {
     let Some(planned) = launch::plan(binary, &child_env(resolved_path())) else {
         return Command::new(binary);
     };
-    let mut cmd = Command::new(planned.program);
+    let mut cmd = Command::new(&planned.program);
     cmd.args(planned.args);
+    cmd.args(launch::git_call_args(&planned.program));
     cmd
 }
 
