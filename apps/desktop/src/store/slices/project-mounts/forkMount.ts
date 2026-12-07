@@ -3,6 +3,7 @@ import type { IsoDateTime, MountId, SessionMountView } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { createWorktree, listBranchNames } from '../../../features/worktree/worktree';
+import { worktreesParentOf } from '../../../features/worktree/worktreesParentOf';
 import { announceWorktreesChanged } from '../storage/announceWorktreesChanged';
 import { rememberWorktreeRoot } from '../storage/rememberWorktreeRoot';
 import { mountBranchOrigin } from './mountBranchOrigin';
@@ -126,7 +127,7 @@ export const forkMount = (set: SetFn, get: GetFn) => {
               });
             }
             const baseBranch = input.baseBranch ?? project.baseBranch ?? undefined;
-            const parentDir = `${project.rootPath}/.goodboy/worktrees`;
+            const parentDir = worktreesParentOf({ rootPath: project.rootPath });
             const request = {
               repoPath: project.rootPath,
               branchName: newBranchName,

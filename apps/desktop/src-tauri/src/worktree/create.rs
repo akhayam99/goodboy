@@ -5,6 +5,7 @@ use super::exclude::ensure_goodboy_excluded;
 use super::foreign::{add_remote_backed_worktree, attachable_source, BranchSource};
 use super::git::{git, git_english, RunGit};
 use super::inspect::parse_porcelain;
+use super::root::requested_parent;
 use super::slug::sanitize_slug;
 use super::types::{CreateArgs, CreatedWorktree, WorktreeInfo};
 use crate::proc::git::{ref_argument_problem, END_OF_OPTIONS};
@@ -62,10 +63,7 @@ pub(super) fn worktree_create_blocking(args: CreateArgs) -> Result<CreatedWorktr
         .map(|b| b.to_string())
         .unwrap_or_else(|| new_branch_name.clone());
 
-    let parent = args
-        .parent_dir
-        .map(PathBuf::from)
-        .unwrap_or_else(|| repo_path.join(".goodboy").join("worktrees"));
+    let parent = requested_parent(&repo_path, args.parent_dir.map(PathBuf::from));
     let slug = sanitize_slug(&branch_name);
     let explicit_dir = args
         .dir_name
@@ -335,7 +333,7 @@ fn find_existing(
     let entries = parse_porcelain(&stdout);
     Ok(entries
         .into_iter()
-        .find(|w| Path::new(&w.path) == worktree_path))
+        .find(|w| crate::util::native_path::same(Path::new(&w.path), worktree_path)))
 }
 
 pub(super) fn try_fetch_origin(repo_path: &Path, base: &str) -> Option<String> {

@@ -4,7 +4,7 @@ use super::error::WorktreeError;
 use super::folder::contained_worktrees_parent;
 use super::git::{git, RunGit};
 use super::inspect::canonical_path;
-use super::orphans::worktrees_parent;
+use super::root::worktrees_parent;
 use super::types::{WorktreeRestoreRefusal, WorktreeRestoreResult};
 use std::path::{Path, PathBuf};
 

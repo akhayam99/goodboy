@@ -2,6 +2,7 @@ import { updateSessionMountLifecycle } from '@goodboy/db';
 import type { IsoDateTime, SessionMountView } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { tauriDatabase } from '../../../shared/lib/db';
+import { worktreesParentOf } from '../../../features/worktree/worktreesParentOf';
 import {
   createWorktree,
   inspectWorktree,
@@ -114,7 +115,7 @@ export const attachMount = (set: SetFn, get: GetFn) => {
               mountId,
             });
           }
-          const parentDir = `${view.repoRoot}/.goodboy/worktrees`;
+          const parentDir = worktreesParentOf({ rootPath: view.repoRoot });
           await rememberWorktreeRoot({ repoRoot: view.repoRoot, addedBy: 'mount' });
           try {
             const created = await createWorktree({

@@ -38,6 +38,7 @@ pub(crate) fn windows_install_dirs(
     for root in &program_roots {
         dirs.push(root.join("Git").join("cmd"));
         dirs.push(root.join("Git").join("bin"));
+        dirs.push(root.join("GitHub CLI"));
     }
     if let Some(local) = var("LOCALAPPDATA") {
         dirs.push(local.join("Volta").join("bin"));

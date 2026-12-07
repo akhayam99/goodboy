@@ -17,6 +17,9 @@ frontend page:
 - `cargo test --locked --lib 'path_env::'`: the spawn tests run, the Windows
   ones included (`path_env/windows_tests.rs`). Other modules' tests run here
   once their Windows half lands; add their filter to this step.
+- `cargo test --locked --lib` filtered to `windows_git_tests`, `native_path`,
+  `dir_link` and `worktree::root`: a worktree past 260 characters, a locked
+  file during removal, the short worktree folder, junctions and path compare.
 
 On a pull request its steps skip unless the change touches
 `apps/desktop/src-tauri/**`, `rust-toolchain.toml` or `rust.yml`. The cargo

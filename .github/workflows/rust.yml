@@ -178,6 +178,11 @@ jobs:
         working-directory: apps/desktop/src-tauri
         run: cargo test --locked --lib 'path_env::'
 
+      - name: windows git and path tests
+        if: steps.changes.outputs.rust == 'true'
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --locked --lib -- windows_git_tests native_path dir_link worktree::root
+
   helper:
     name: speech helper fmt + clippy + test
     runs-on: ubuntu-latest

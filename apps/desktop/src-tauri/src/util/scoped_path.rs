@@ -126,19 +126,7 @@ pub(crate) fn open_confined(_root: &Path, _relative: &Path) -> Result<File, Scop
 
 #[cfg(windows)]
 pub(crate) fn without_verbatim_disk(path: PathBuf) -> PathBuf {
-    use std::path::Prefix;
-    let is_verbatim_disk = matches!(
-        path.components().next(),
-        Some(Component::Prefix(prefix)) if matches!(prefix.kind(), Prefix::VerbatimDisk(_))
-    );
-    if !is_verbatim_disk {
-        return path;
-    }
-    let stripped = path
-        .to_str()
-        .and_then(|text| text.strip_prefix(r"\\?\"))
-        .map(PathBuf::from);
-    stripped.unwrap_or(path)
+    super::native_path::simplified(path)
 }
 
 #[cfg(test)]
