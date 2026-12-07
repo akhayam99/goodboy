@@ -389,7 +389,7 @@
         },
         {
           "title": "Your day and your week",
-          "text": "Calendar in the places rail shows today's meetings as one list, with the start, the length and when each one begins.",
+          "text": "Calendar in the places rail shows your meetings from today onward on an hour axis, with a line at the time now. Week runs seven days from today, and Previous steps back.",
           "group": "Calendar and reminders",
           "also": "calendar",
           "shown": true

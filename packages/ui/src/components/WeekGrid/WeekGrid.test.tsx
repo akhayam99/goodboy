@@ -88,7 +88,6 @@ const PROPS = {
   fromMinute: 420,
   toMinute: 1260,
   width: 500,
-  weekendShare: 0.5,
   lanesMax: 2,
   ariaLabel: 'Week',
   scrollToMinute: 480,

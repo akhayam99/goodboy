@@ -223,7 +223,7 @@ describe('the Calendar place scenes', () => {
   it('calendar-quiet says nothing this week in one line', async () => {
     mount({ id: 'calendar-quiet' });
 
-    await screen.findByText('Nothing this week', {}, WAIT);
+    await screen.findByText('Nothing on these days', {}, WAIT);
   });
 
   it('calendar-week draws the week on an hour axis with an all-day strip and the overlaps folded', async () => {

@@ -19,7 +19,6 @@ type Props = {
   readonly fromMinute: number;
   readonly toMinute: number;
   readonly width: number;
-  readonly weekendShare: number;
   readonly lanesMax: number;
   readonly ariaLabel: string;
   readonly nowMinute?: number | null;
@@ -47,7 +46,6 @@ export const WeekGrid = ({
   fromMinute,
   toMinute,
   width,
-  weekendShare,
   lanesMax,
   ariaLabel,
   nowMinute = null,
@@ -65,7 +63,7 @@ export const WeekGrid = ({
   const lastHour = Math.ceil(toMinute / HOUR_MINUTES);
   const hours = Array.from({ length: lastHour - firstHour }, (_, index) => firstHour + index);
   const gridFrom = firstHour * HOUR_MINUTES;
-  const { shares, widths } = columnsOf({ days, width, weekendShare });
+  const { shares, widths } = columnsOf({ days, width });
   const template = `${CAL_GUTTER_PX}px ${shares.map((share) => `minmax(0, ${share}fr)`).join(' ')}`;
   const nowTop = nowMinute === null ? null : ((nowMinute - gridFrom) / HOUR_MINUTES) * CAL_HOUR_PX;
 

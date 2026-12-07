@@ -5,14 +5,12 @@ import {
   type CalendarRoleEntry,
   type CalendarSourceId,
 } from '@goodboy/types';
-import { calendarStepOf } from './calendarStepOf';
 import { calendarViewOf } from './calendarViewOf';
 import { calendarWindowOf } from './calendarWindowOf';
 import { dayStartOf } from './dayStartOf';
 import { hiddenRowsOf } from './hiddenRowsOf';
 import { monthCellsOf } from './monthCellsOf';
 import { calendarWeekOf } from './calendarWeekOf';
-import { visibleDaysOf } from './visibleDaysOf';
 
 const SOURCE = brandId<CalendarSourceId>({ value: 'mac' });
 const NOW = new Date(2026, 11, 2, 11, 20).getTime();
@@ -47,50 +45,84 @@ const eventOf = ({ id, day, hour, minutes = 60 }: EventParams): CalendarEvent =>
   };
 };
 
-const week = () =>
+type DaysParams = {
+  readonly count: number;
+  readonly shown: number;
+};
+
+const daysOf = ({ count, shown }: DaysParams) =>
   calendarWeekOf({
     events: [eventOf({ id: 'sync', day: 2, hour: 10 })],
     roles: ROLES,
     now: NOW,
-    shown: SHOWN,
+    shown,
+    days: count,
   }).days;
 
-describe('visibleDaysOf', () => {
-  it('keeps seven, five, three around the shown day, or one', () => {
-    expect(visibleDaysOf({ week: week(), count: 7, shown: SHOWN })).toHaveLength(7);
-    expect(visibleDaysOf({ week: week(), count: 5, shown: SHOWN }).map((day) => day.date)).toEqual([
+describe('calendarWeekOf', () => {
+  it('starts on the shown day and runs forward by the count', () => {
+    expect(daysOf({ count: 7, shown: SHOWN }).map((day) => day.date)).toEqual([
+      '2',
+      '3',
+      '4',
+      '5',
+      '6',
+      '7',
+      '8',
+    ]);
+    expect(daysOf({ count: 3, shown: SHOWN }).map((day) => day.date)).toEqual(['2', '3', '4']);
+    expect(daysOf({ count: 1, shown: SHOWN }).map((day) => day.date)).toEqual(['2']);
+  });
+
+  it('marks today and the real weekend wherever the range starts', () => {
+    const days = daysOf({ count: 7, shown: SHOWN });
+
+    expect(days.map((day) => day.isToday)).toEqual([
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
+    expect(days.map((day) => day.isWeekend)).toEqual([
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+    ]);
+  });
+
+  it('crosses a month boundary without a gap', () => {
+    const shown = dayStartOf({ at: new Date(2026, 10, 28).getTime() });
+
+    expect(daysOf({ count: 7, shown }).map((day) => day.date)).toEqual([
+      '28',
+      '29',
       '30',
       '1',
       '2',
       '3',
       '4',
     ]);
-    expect(visibleDaysOf({ week: week(), count: 3, shown: SHOWN }).map((day) => day.date)).toEqual([
-      '1',
-      '2',
-      '3',
-    ]);
-    expect(visibleDaysOf({ week: week(), count: 1, shown: SHOWN }).map((day) => day.date)).toEqual([
-      '2',
-    ]);
   });
 
-  it('keeps the three days inside the week at either end', () => {
-    const monday = dayStartOf({ at: new Date(2026, 10, 30).getTime() });
-    const sunday = dayStartOf({ at: new Date(2026, 11, 6).getTime() });
+  it('keeps seven distinct days across a daylight saving change', () => {
+    const shown = dayStartOf({ at: new Date(2026, 9, 21).getTime() });
+    const keys = daysOf({ count: 7, shown }).map((day) => day.key);
 
-    expect(visibleDaysOf({ week: week(), count: 3, shown: monday }).map((day) => day.date)).toEqual(
-      ['30', '1', '2'],
-    );
-    expect(visibleDaysOf({ week: week(), count: 3, shown: sunday }).map((day) => day.date)).toEqual(
-      ['4', '5', '6'],
-    );
+    expect(new Set(keys).size).toBe(7);
+    expect(keys.map((key) => new Date(Number(key)).getHours())).toEqual([0, 0, 0, 0, 0, 0, 0]);
   });
 });
 
 describe('calendarWindowOf', () => {
   it('opens 07:00 to 21:00 and scrolls to an hour before the first timed event', () => {
-    const days = visibleDaysOf({ week: week(), count: 7, shown: SHOWN });
+    const days = daysOf({ count: 7, shown: SHOWN });
     const window = calendarWindowOf({ days, now: NOW });
 
     expect(window).toMatchObject({
@@ -109,6 +141,7 @@ describe('calendarWindowOf', () => {
       roles: ROLES,
       now: NOW,
       shown: SHOWN,
+      days: 7,
     }).days;
 
     const window = calendarWindowOf({ days, now: NOW });
@@ -124,6 +157,7 @@ describe('calendarWindowOf', () => {
       roles: ROLES,
       now: NOW,
       shown: next,
+      days: 7,
     }).days;
 
     const window = calendarWindowOf({ days, now: NOW });
@@ -139,39 +173,24 @@ describe('calendarWindowOf', () => {
       roles: ROLES,
       now: NOW,
       shown: SHOWN + 7 * 86_400_000,
+      days: 7,
     }).days;
 
     expect(calendarWindowOf({ days, now: NOW }).scrollToMinute).toBe(8 * 60);
   });
 });
 
-describe('calendarStepOf', () => {
-  it('steps a week in Week, three days in a three day window, a day in Day', () => {
-    expect(calendarStepOf({ shown: SHOWN, span: 'week', days: 7, direction: 1 })).toBe(
-      dayStartOf({ at: SHOWN, dayOffset: 7 }),
-    );
-    expect(calendarStepOf({ shown: SHOWN, span: 'week', days: 5, direction: -1 })).toBe(
-      dayStartOf({ at: SHOWN, dayOffset: -7 }),
-    );
-    expect(calendarStepOf({ shown: SHOWN, span: 'week', days: 3, direction: 1 })).toBe(
-      dayStartOf({ at: SHOWN, dayOffset: 3 }),
-    );
-    expect(calendarStepOf({ shown: SHOWN, span: 'day', days: 1, direction: 1 })).toBe(
-      dayStartOf({ at: SHOWN, dayOffset: 1 }),
-    );
-  });
-});
-
 describe('monthCellsOf', () => {
-  it('draws six weeks from the Monday on or before the first, marking today and the shown week', () => {
+  it('draws six weeks from the Monday on or before the first, marking today, the past and the shown days', () => {
     const month = new Date(2026, 11, 1).getTime();
-    const cells = monthCellsOf({ month, shown: SHOWN, today: SHOWN });
+    const cells = monthCellsOf({ month, shown: SHOWN, days: 7, today: SHOWN });
 
     expect(cells).toHaveLength(42);
     expect(cells[0]).toMatchObject({ date: 30, isOutside: true });
     expect(cells.find((cell) => cell.isToday)?.date).toBe(2);
-    expect(cells.filter((cell) => cell.isInShownWeek).map((cell) => cell.date)).toEqual([
-      30, 1, 2, 3, 4, 5, 6,
+    expect(cells.filter((cell) => cell.isPast).map((cell) => cell.date)).toEqual([30, 1]);
+    expect(cells.filter((cell) => cell.isInShownRange).map((cell) => cell.date)).toEqual([
+      2, 3, 4, 5, 6, 7, 8,
     ]);
   });
 });
@@ -209,15 +228,17 @@ describe('calendarViewOf', () => {
       contentWidth,
     });
 
-  it('names the range on screen, five days included', () => {
-    expect(viewOf({ contentWidth: 1546 }).rangeLabel).toBe('Mon Nov 30 to Sun Dec 6');
-    expect(viewOf({ contentWidth: 650 }).rangeLabel).toBe('Mon Nov 30 to Fri Dec 4');
+  it('names the range on screen from the shown day, fewer days when the page is narrow', () => {
+    expect(viewOf({ contentWidth: 1546 }).rangeLabel).toBe('Wed Dec 2 to Tue Dec 8');
+    expect(viewOf({ contentWidth: 650 }).rangeLabel).toBe('Wed Dec 2 to Sun Dec 6');
+    expect(viewOf({ contentWidth: 500 }).rangeLabel).toBe('Wed Dec 2 to Fri Dec 4');
     expect(viewOf({ contentWidth: 1546, span: 'day' }).rangeLabel).toBe('Wed Dec 2');
   });
 
-  it('says how many weekend meetings five days leave out', () => {
-    expect(viewOf({ contentWidth: 650 }).weekendNote).toBe('+1 on Sat, Sun');
-    expect(viewOf({ contentWidth: 1546 }).weekendNote).toBeNull();
+  it('shows the weekend as plain days in the row, never a note', () => {
+    const days = viewOf({ contentWidth: 650 }).days;
+
+    expect(days.map((day) => day.weekday)).toEqual(['Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
   });
 
   it('keeps the day column at 880 and the grid at the page width minus the rail', () => {
@@ -241,7 +262,13 @@ describe('an all day meeting that was cancelled', () => {
       isAllDay: true,
       status: 'cancelled',
     };
-    const days = calendarWeekOf({ events: [offsite], roles: ROLES, now: NOW, shown: SHOWN }).days;
+    const days = calendarWeekOf({
+      events: [offsite],
+      roles: ROLES,
+      now: NOW,
+      shown: SHOWN,
+      days: 7,
+    }).days;
     const item = days.flatMap((day) => day.allDay ?? [])[0];
 
     expect(item).toMatchObject({

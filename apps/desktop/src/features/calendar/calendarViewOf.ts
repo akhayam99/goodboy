@@ -11,7 +11,6 @@ import type { CalendarEvent, CalendarRoleEntry } from '@goodboy/types';
 import { calendarWeekOf } from './calendarWeekOf';
 import { calendarWindowOf, type CalendarWindow } from './calendarWindowOf';
 import type { CalendarView } from './calendarView';
-import { visibleDaysOf } from './visibleDaysOf';
 
 export type CalendarViewModel = {
   readonly fit: CalendarFit;
@@ -19,7 +18,6 @@ export type CalendarViewModel = {
   readonly window: CalendarWindow;
   readonly gridWidth: number;
   readonly rangeLabel: string;
-  readonly weekendNote: string | null;
   readonly isEmpty: boolean;
   readonly scrollKey: string;
 };
@@ -54,13 +52,8 @@ export const calendarViewOf = ({
   span,
   contentWidth,
 }: Params): CalendarViewModel => {
-  const week = calendarWeekOf({ events, roles, now, shown });
-  const fit = calendarFitOf({
-    contentWidth,
-    hasWeekendEvents: week.weekendEventCount > 0,
-    span,
-  });
-  const days = visibleDaysOf({ week: week.days, count: fit.days, shown });
+  const fit = calendarFitOf({ contentWidth, span });
+  const { days, isEmpty } = calendarWeekOf({ events, roles, now, shown, days: fit.days });
   const railWidth = fit.hasRail ? CAL_RAIL_PX + CAL_RAIL_GAP_PX : 0;
   const room = contentWidth - railWidth;
   return {
@@ -69,8 +62,7 @@ export const calendarViewOf = ({
     window: calendarWindowOf({ days, now }),
     gridWidth: span === 'day' ? Math.min(room, CAL_GUTTER_PX + CAL_DAY_MAX_PX) : room,
     rangeLabel: rangeLabelOf({ days }),
-    weekendNote: fit.isWeekendFolded ? `+${week.weekendEventCount} on Sat, Sun` : null,
-    isEmpty: week.isEmpty,
+    isEmpty,
     scrollKey: `${span}:${days.map((day) => day.key).join(',')}`,
   };
 };

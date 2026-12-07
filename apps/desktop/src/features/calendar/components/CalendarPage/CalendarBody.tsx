@@ -4,7 +4,7 @@ import type { CalendarEvent } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import type { CalendarView, SelectEventParams } from '../../calendarView';
 import type { CalendarViewModel } from '../../calendarViewOf';
-import { weekRangeOf } from '../../weekRangeOf';
+import { calendarRangeOf } from '../../calendarRangeOf';
 import { CalendarConnect } from '../../connect/CalendarConnect';
 import { CalendarGrid } from './CalendarGrid';
 import { CalendarHiddenNotice } from './CalendarHiddenNotice';
@@ -43,7 +43,7 @@ export const CalendarBody = ({
   const sourceCount = useAppStore((state) => state.calendarSources.length);
   const sourcesError = useAppStore((state) => state.calendarSourcesError);
   const eventsError = useAppStore((state) => state.calendarEventsError);
-  const loadedFrom = useAppStore((state) => state.calendarDay?.range.from ?? null);
+  const loadedRange = useAppStore((state) => state.calendarDay?.range ?? null);
   const hiddenCount = useAppStore((state) => state.calendarDay?.hiddenCount ?? 0);
   if (!isReady) {
     return null;
@@ -60,7 +60,9 @@ export const CalendarBody = ({
   if (sourceCount === 0) {
     return <CalendarConnect onConnected={onConnected} />;
   }
-  const isLoaded = loadedFrom === weekRangeOf({ now: shown }).from;
+  const wanted = calendarRangeOf({ from: shown, days: model.fit.days });
+  const isLoaded =
+    loadedRange !== null && loadedRange.from === wanted.from && loadedRange.to >= wanted.to;
   const isReading = !isLoaded && eventsError === null;
   const isHidden = isLoaded && events.length === 0 && hiddenCount > 0;
   return (

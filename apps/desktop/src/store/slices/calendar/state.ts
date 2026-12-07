@@ -5,6 +5,7 @@ import type {
   CalendarSource,
   CalendarSourceFailure,
 } from '@goodboy/types';
+import type { CalendarDaysShown } from '@goodboy/ui';
 import { meetingsInitialState, type MeetingsState } from '../meetings/state';
 import { captureInitialState, type CaptureState } from '../capture/state';
 
@@ -21,6 +22,7 @@ export type CalendarState = {
   readonly calendarRoles: ReadonlyArray<CalendarRoleEntry>;
   readonly calendarDay: CalendarDay | null;
   readonly calendarShownDay: number | null;
+  readonly calendarDaysShown: CalendarDaysShown | null;
   readonly calendarSourcesError: string | null;
   readonly calendarEventsError: string | null;
 };
@@ -32,6 +34,7 @@ export const calendarInitialState: CalendarState & MeetingsState & CaptureState 
   calendarRoles: [],
   calendarDay: null,
   calendarShownDay: null,
+  calendarDaysShown: null,
   calendarSourcesError: null,
   calendarEventsError: null,
 };

@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { CAL_RAIL_PX, PageColumn, PaneShell, type WeekGridMoreParams } from '@goodboy/ui';
+import {
+  CAL_RAIL_PX,
+  PageColumn,
+  PaneShell,
+  calendarFitOf,
+  type WeekGridMoreParams,
+} from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { useElementWidth } from '../../../../shared/hooks/useElementWidth';
@@ -50,11 +56,17 @@ export const CalendarPage = ({ workspaceId }: Props) => {
   const shownDay = useAppStore((state) => state.calendarShownDay);
   const shown = shownDay ?? today;
   const { span, setSpan } = useCalendarSpan({ workspaceId });
-  const { isReady, reload } = useCalendarLoad({ now, shown });
+  const { ref: widthRef, width } = useElementWidth();
+  const contentWidth = width ?? UNMEASURED_WIDTH_PX;
+  const fit = calendarFitOf({ contentWidth, span });
+  const { isReady, reload } = useCalendarLoad({ now, shown, days: fit.days });
+  useEffect(() => {
+    useAppStore.getState().showCalendarDays({ days: fit.days });
+    return () => useAppStore.getState().showCalendarDays({ days: null });
+  }, [fit.days]);
   const [opened, setOpened] = useState<Opened | null>(null);
   const [isSourcesRequested, setIsSourcesRequested] = useState(false);
   const boundsRef = useRef<HTMLDivElement>(null);
-  const { ref: widthRef, width } = useElementWidth();
   const sourceCount = useAppStore((state) => state.calendarSources.length);
   const roles = useAppStore((state) => state.calendarRoles);
   const liveEvents = useAppStore((state) => state.calendarDay?.events ?? EMPTY_ARRAY);
@@ -65,7 +77,6 @@ export const CalendarPage = ({ workspaceId }: Props) => {
     () => calendarRowsOf({ events: liveEvents, roles, now }),
     [liveEvents, roles, now],
   );
-  const contentWidth = width ?? UNMEASURED_WIDTH_PX;
   const model = useMemo(
     () => calendarViewOf({ events, roles, now, shown, span, contentWidth }),
     [events, roles, now, shown, span, contentWidth],
@@ -77,16 +88,11 @@ export const CalendarPage = ({ workspaceId }: Props) => {
   const openYourList = useCallback(() => openDestination({ id: 'yourList' }), []);
 
   const step = useCallback(
-    (direction: StepDirection) => stepShownDay({ span, days: model.fit.days, direction, now }),
-    [span, model.fit.days, now],
+    (direction: StepDirection) => stepShownDay({ days: fit.days, direction, now }),
+    [fit.days, now],
   );
   const goToday = useCallback(() => useAppStore.getState().showCalendarDay({ day: null }), []);
   const pick = useCallback((day: number) => useAppStore.getState().showCalendarDay({ day }), []);
-  const openWeekend = useCallback(() => {
-    const saturday = dayStartOf({ at: shown, dayOffset: 5 - ((new Date(shown).getDay() + 6) % 7) });
-    useAppStore.getState().showCalendarDay({ day: saturday });
-    setSpan('day');
-  }, [shown, setSpan]);
   useCalendarKeys({ onStep: step, onToday: goToday, onSpan: setSpan, isEnabled: true });
 
   useEffect(() => {
@@ -108,7 +114,7 @@ export const CalendarPage = ({ workspaceId }: Props) => {
   const moreRows = hiddenRowsOf({ events, roles, keys: opened?.keys ?? [] });
   const rail = model.fit.hasRail ? (
     <aside aria-label="Month" className="shrink-0" style={{ width: CAL_RAIL_PX }}>
-      <CalendarMonth shown={shown} now={now} onPick={pick} />
+      <CalendarMonth shown={shown} days={fit.days} now={now} onPick={pick} />
     </aside>
   ) : null;
 
@@ -130,8 +136,7 @@ export const CalendarPage = ({ workspaceId }: Props) => {
           onStep={step}
           onToday={goToday}
           onPick={pick}
-          weekendNote={model.weekendNote}
-          onOpenWeekend={openWeekend}
+          days={fit.days}
           yourListCount={dueReminders.length}
           onOpenYourList={openYourList}
           onOpenMeetings={openMeetingsPage}

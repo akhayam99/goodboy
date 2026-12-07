@@ -4,7 +4,6 @@ import type { PortRow } from '@goodboy/core/monitoring';
 import { brandId, type SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { selectOwnedMounts } from '../../../../store/slices/monitoring/selectOwnedMounts';
-import { runTitleOf } from '../../../../store/slices/navigation/runTitleOf';
 import { projectById } from '../../../../store/slices/projects/projectIndex';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { agentDisplayName } from '../../../../shared/utils/agentDisplayName';
@@ -20,11 +19,10 @@ type Params = {
 type OwnerIds = {
   readonly sessionId: SessionId | null;
   readonly agentId: string | null;
-  readonly runId: string | null;
   readonly spawnId: string | null;
 };
 
-const NO_IDS: OwnerIds = { sessionId: null, agentId: null, runId: null, spawnId: null };
+const NO_IDS: OwnerIds = { sessionId: null, agentId: null, spawnId: null };
 
 const ownerIdsOf = ({ row }: Params): OwnerIds => {
   const { owner } = row;
@@ -41,13 +39,12 @@ const ownerIdsOf = ({ row }: Params): OwnerIds => {
   return {
     sessionId,
     agentId: owner.agentId ?? null,
-    runId: owner.runId ?? null,
     spawnId: owner.spawnId,
   };
 };
 
 export const usePortOwnerChain = ({ row }: Params): ReadonlyArray<OwnerLink> => {
-  const { sessionId, agentId, runId, spawnId } = ownerIdsOf({ row });
+  const { sessionId, agentId, spawnId } = ownerIdsOf({ row });
   const title = useAppStore((state) => {
     const session = sessionId === null ? undefined : sessionById(state.sessions, sessionId);
     return session === undefined ? null : sessionTitle({ session });
@@ -61,9 +58,6 @@ export const usePortOwnerChain = ({ row }: Params): ReadonlyArray<OwnerLink> => 
       ? null
       : agentDisplayName({ name: agent.name, kind: agent.kind ?? '' });
   });
-  const runTitle = useAppStore((state) =>
-    sessionId === null || runId === null ? null : runTitleOf({ state, sessionId, runId }),
-  );
   const place = useAppStore(
     useShallow((state) => {
       const entry =
@@ -100,6 +94,6 @@ export const usePortOwnerChain = ({ row }: Params): ReadonlyArray<OwnerLink> => 
               place.projectName === null ? place.branch : `${place.projectName} · ${place.branch}`,
             mountPath: place.mountPath,
           };
-    return ownerChainOf({ owner: row.owner, sessionTitle: title, agentName, runTitle, branch });
-  }, [row.owner, title, agentName, runTitle, place.branch, place.mountPath, place.projectName]);
+    return ownerChainOf({ owner: row.owner, sessionTitle: title, agentName, branch });
+  }, [row.owner, title, agentName, place.branch, place.mountPath, place.projectName]);
 };
