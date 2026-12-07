@@ -187,6 +187,11 @@ jobs:
         working-directory: apps/desktop/src-tauri
         run: cargo test --locked --lib -- windows_git_tests native_path dir_link worktree::root
 
+      - name: windows query bridge tests
+        if: steps.changes.outputs.rust == 'true'
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --locked --lib -- 'query_bridge::' 'proc::named_pipe::'
+
   helper:
     name: speech helper fmt + clippy + test
     runs-on: ubuntu-latest
