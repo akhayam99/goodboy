@@ -21,10 +21,10 @@
     "vanilla-cookieconsent": "3.3.0"
   },
   "devDependencies": {
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^4.3.4",
-    "marked": "^18.2.0",
+    "marked": "^18.4.0",
     "typescript": "^5.6.3",
     "vite": "^6.0.0"
   }
