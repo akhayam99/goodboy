@@ -42,3 +42,8 @@ trigger, so a branch without a pull request can run it with
 `tauri.conf.json` on Windows only. It builds one NSIS installer that installs
 per user (no admin prompt). The speech helper in `bundle.macOS.files` is read
 by the macOS bundler only, so a Windows bundle never asks for it.
+
+On Windows `build.rs` embeds `windows-app-manifest.xml` (common controls v6)
+through the linker into every binary, test binaries included, and turns off
+the copy tauri-build would add to the app only. Without it a test binary exits
+with `STATUS_ENTRYPOINT_NOT_FOUND` before the first test runs.
