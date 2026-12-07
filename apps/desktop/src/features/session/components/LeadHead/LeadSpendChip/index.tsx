@@ -2,12 +2,12 @@ import { Fragment } from 'react';
 import { Button, cn, formatUsd, tintClasses, useDropdown } from '@goodboy/ui';
 import type { AutoBudgetFacts } from '@goodboy/core/auto';
 import type { AutoTreeId, Session } from '@goodboy/types';
-import { NAMES } from '../../../../shared/utils/names';
-import { useAppStore } from '../../../../store';
-import { autoLimitOpenEvent } from '../../../auto/chat/autoLimitOpenEvent';
-import { SettingChip } from '../../../../shared/components/SettingChip';
-import type { SettingWords } from '../../../../shared/components/SettingChip/settingWords';
-import type { LeadSpendFigures } from '../../glance/leadSpendRowsOf';
+import { NAMES } from '../../../../../shared/utils/names';
+import { useAppStore } from '../../../../../store';
+import { autoLimitOpenEvent } from '../../../../auto/chat/autoLimitOpenEvent';
+import { SettingChip } from '../../../../../shared/components/SettingChip';
+import type { SettingWords } from '../../../../../shared/components/SettingChip/settingWords';
+import type { LeadSpendFigures } from '../../../glance/leadSpendRowsOf';
 
 type Props = {
   readonly session: Session;
@@ -22,7 +22,7 @@ type WordsParams = {
 
 const HELP = 'What this Lead and the agents it starts have spent.';
 
-const wordsOf = ({ facts }: WordsParams): SettingWords => ({
+const limitWordsOf = ({ facts }: WordsParams): SettingWords => ({
   value: facts.capUsd === null ? 'none' : formatUsd(facts.capUsd),
   source: '',
   chain: 'The smallest limit pauses this Lead. Change the limit in the chat box.',
@@ -30,7 +30,7 @@ const wordsOf = ({ facts }: WordsParams): SettingWords => ({
 
 export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
   const sessionId = session.id;
-  const words = wordsOf({ facts });
+  const words = limitWordsOf({ facts });
   const dropdown = useDropdown({ expectedHeight: 240, expectedWidth: 320, width: 'w-80' });
   const turns = useAppStore(
     (state) =>

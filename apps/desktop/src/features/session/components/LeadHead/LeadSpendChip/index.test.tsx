@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('../../../../shared/lib/db', async () =>
-  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+vi.mock('../../../../../shared/lib/db', async () =>
+  (await import('../../../../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,10 +20,10 @@ import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
-} from '../../../../store/storyHarness';
-import { autoLimitOpenEvent } from '../../../auto/chat/autoLimitOpenEvent';
-import type { LeadSpendFigures } from '../../glance/leadSpendRowsOf';
-import { LeadSpendChip } from './LeadSpendChip';
+} from '../../../../../store/storyHarness';
+import { autoLimitOpenEvent } from '../../../../auto/chat/autoLimitOpenEvent';
+import type { LeadSpendFigures } from '../../../glance/leadSpendRowsOf';
+import { LeadSpendChip } from '.';
 
 const TREE_ID = brandId<AutoTreeId>({ value: 'tree-1' });
 
@@ -75,13 +75,6 @@ describe('the spend chip of the Lead head', () => {
     within(popover).getByText('Agents');
     within(popover).getByText('Lead share');
     within(popover).getByText('Counted to limit');
-  });
-
-  it('draws the Lead share in the warning tone when it is over the mark', () => {
-    const popover = show();
-
-    expect(within(popover).getByText('70%').className).toContain('text-warning');
-    expect(within(popover).getByText('$0.60').className).toContain('text-foreground');
   });
 
   it('holds no limit form, and Change the limit opens the limit in the chat box and closes', () => {

@@ -195,7 +195,7 @@ describe('the Lead page head', () => {
     within(page).getByRole('heading', { name: 'Release checks for payments-api' });
     within(page).getByRole('img', { name: 'Lead' });
     within(page).getByRole('img', { name: 'Idle' });
-    expect(within(head).queryByRole('button', { name: /Limit: / })).toBeNull();
+    within(head).getByRole('button', { name: /^Spend \$2\.00\. Limit: / });
     within(page).getByRole('button', { name: 'More agent actions' });
     within(head).getByRole('button', { name: 'Back to Overview' });
     expect(
