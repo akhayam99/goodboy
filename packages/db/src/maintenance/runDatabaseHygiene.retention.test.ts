@@ -202,6 +202,25 @@ describe('database retention', () => {
     expect(await count({ db, table: 'handoff_prompts' })).toBe(0);
   });
 
+  it('drops a handoff prompt that has no hash of its own', async () => {
+    const db = await makeMigratedTestDatabase();
+    await seed({ db });
+    await db.execute(
+      `INSERT INTO handoff_prompts (hash, text)
+       VALUES (NULL, 'System prompt for payments-api'), ('shared', 'System prompt for ledger-core')`,
+    );
+    await db.execute(
+      `INSERT INTO agent_handoffs (agent_id, sender_json, ask, sections_json, sent_system_hash, sent_message, provider, created_at)
+       VALUES ('agent-1', '{"kind":"you"}', 'Settle it', '[]', 'shared', 'Settle it', 'codex', ?)`,
+      [RECENT],
+    );
+
+    const result = await runDatabaseHygiene({ db, now: NOW });
+
+    expect(result.handoffPromptsDeleted).toBe(1);
+    expect(await db.select('SELECT hash FROM handoff_prompts')).toEqual([{ hash: 'shared' }]);
+  });
+
   it('reads the handoff list once instead of once per prompt', async () => {
     const db = await makeMigratedTestDatabase();
 

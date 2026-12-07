@@ -15,6 +15,7 @@ import { openWorkspaceOrFail } from './openWorkspaceOrFail';
 import { exportOlderRuns } from './exportOlderRuns';
 import { runEachOnIdle } from './runEachOnIdle';
 import { firstWorkspacePaint } from './firstWorkspacePaint';
+import { waitForIdle } from '../search-index/scheduleIdle';
 import {
   SETTING_CHAT_IMAGES,
   SETTING_CONTEXT_LEARNINGS,
@@ -208,7 +209,15 @@ const stopGhostRuns = async (): Promise<ReadonlySet<string>> => {
   return new Set(liveRunIds ?? []);
 };
 
+const openGateWhenNothingOpens = async ({ get }: Pick<StoreParams, 'get'>): Promise<void> => {
+  await waitForIdle();
+  if (get().switchingToWorkspaceId === null) {
+    firstWorkspacePaint.open();
+  }
+};
+
 const runAfterFirstPaint = async ({ get }: Pick<StoreParams, 'get'>): Promise<void> => {
+  void openGateWhenNothingOpens({ get });
   await firstWorkspacePaint.wait();
   await runEachOnIdle({
     tasks: [

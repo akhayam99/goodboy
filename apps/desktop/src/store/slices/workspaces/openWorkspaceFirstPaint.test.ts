@@ -247,16 +247,28 @@ afterEach(() => {
 });
 
 describe('opening a workspace from the launcher', () => {
-  it('shows the workspace while the database tidy holds the connection', async () => {
+  it('shows the workspace you open before the launcher goes idle while the tidy holds the connection', async () => {
     const { runDbHygiene } = await import('../../../shared/lib/dbBoot');
     const connection = serializeConnection();
     vi.mocked(runDbHygiene).mockImplementation(async () => {
       connection.holdForever();
     });
+    const idleCallbacks: Array<() => void> = [];
+    vi.stubGlobal('requestIdleCallback', (callback: () => void) => {
+      idleCallbacks.push(callback);
+      return idleCallbacks.length;
+    });
     await useAppStore.getState().hydrate();
     await flush();
 
     void openFromLauncher({ id: HARBORLINE_ID, title: 'Harborline' });
+    for (const callback of idleCallbacks.splice(0)) {
+      callback();
+    }
+    vi.stubGlobal('requestIdleCallback', (callback: () => void) => {
+      queueMicrotask(callback);
+      return 0;
+    });
 
     await vi.waitFor(() => {
       expect(screenOf(useAppStore.getState())).toEqual({
@@ -360,6 +372,67 @@ describe('opening a workspace from the launcher', () => {
       workspaceSwitchError: null,
       sessionIds: [LEDGER_ID],
     });
+  });
+});
+
+describe('when the rest of a workspace cannot be read', () => {
+  const failTasksReadOnce = (): void => {
+    let failures = 1;
+    vi.mocked(storySqlite().select).mockImplementation(async (sql, params) => {
+      if (sql.includes(TASKS_READ_SQL) && failures > 0) {
+        failures -= 1;
+        throw new Error('tasks unreadable');
+      }
+      return realSelect(sql, params);
+    });
+  };
+
+  it('keeps the board, says what failed and fills the rest on retry', async () => {
+    await useAppStore.getState().hydrate();
+    failTasksReadOnce();
+
+    await openFromLauncher({ id: HARBORLINE_ID, title: 'Harborline' });
+    const failed = useAppStore.getState();
+    const failedScreen = screenOf(failed);
+    const failedDetail = failed.workspaceDetailError;
+    const failedTasks = failed.sessionExternalTasks[LEDGER_ID];
+    await useAppStore.getState().setCurrentWorkspace({ id: HARBORLINE_ID, isDetailRetry: true });
+
+    expect(failedScreen).toEqual({
+      currentWorkspaceId: HARBORLINE_ID,
+      boardReady: true,
+      switchingToWorkspaceId: null,
+      workspaceSwitchError: null,
+      sessionIds: [LEDGER_ID],
+    });
+    expect(failedDetail).toEqual({ workspaceId: HARBORLINE_ID, message: 'tasks unreadable' });
+    expect(failedTasks).toBeUndefined();
+    const state = useAppStore.getState();
+    expect(state.workspaceDetailError).toBeNull();
+    expect(state.sessionExternalTasks[LEDGER_ID]).toEqual([]);
+    expect(screenOf(state)).toEqual(failedScreen);
+  });
+
+  it('drops the retry when you moved to another workspace before it answered', async () => {
+    await useAppStore.getState().hydrate();
+    failTasksReadOnce();
+    await openFromLauncher({ id: HARBORLINE_ID, title: 'Harborline' });
+    const held = holdDetailRead({ workspaceId: HARBORLINE_ID });
+
+    const retrying = useAppStore
+      .getState()
+      .setCurrentWorkspace({ id: HARBORLINE_ID, isDetailRetry: true });
+    await held.reached;
+    vi.mocked(storySqlite().select).mockImplementation(realSelect);
+    await useAppStore.getState().setCurrentWorkspace({ id: NORTHWIND_ID });
+    held.release();
+    await retrying;
+
+    const state = useAppStore.getState();
+    expect(state.currentWorkspaceId).toBe(NORTHWIND_ID);
+    expect(state.workspaceDetailError).toBeNull();
+    expect(state.sessionExternalTasks[LEDGER_ID]).toBeUndefined();
+    expect(state.sessions.map((session) => session.id)).toEqual([RELAY_ID]);
   });
 });
 

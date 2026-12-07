@@ -218,7 +218,7 @@ describe('hydrate order of repairs', () => {
 });
 
 describe('hydrate after ready', () => {
-  it('leaves the hygiene and the background loads until a workspace shows', async () => {
+  it('runs the hygiene and the background loads after the launcher shows, one at a time', async () => {
     const { runDbHygiene } = await import('../../../shared/lib/dbBoot');
     const started: Array<string> = [];
     useAppStore.setState({
@@ -237,6 +237,40 @@ describe('hydrate after ready', () => {
     });
 
     await useAppStore.getState().hydrate();
+
+    expect(useAppStore.getState().currentWorkspaceId).toBeNull();
+    expect(started).toEqual([]);
+    expect(runDbHygiene).not.toHaveBeenCalled();
+    await runIdleCallbacks();
+    expect(started).toEqual([
+      'ended-work',
+      'orphan-worktrees',
+      'provider-limits',
+      'provider-probe',
+    ]);
+    expect(runDbHygiene).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the hygiene and the background loads until the workspace being opened shows', async () => {
+    const { runDbHygiene } = await import('../../../shared/lib/dbBoot');
+    const started: Array<string> = [];
+    useAppStore.setState({
+      loadEndedWork: async () => {
+        started.push('ended-work');
+      },
+      reconcileOrphanWorktrees: async () => {
+        started.push('orphan-worktrees');
+      },
+      loadProviderLimits: async () => {
+        started.push('provider-limits');
+      },
+      probeProviderLimits: async () => {
+        started.push('provider-probe');
+      },
+    });
+
+    await useAppStore.getState().hydrate();
+    useAppStore.setState({ switchingToWorkspaceId: HARBORLINE_ID });
 
     expect(useAppStore.getState().hydrated).toBe(true);
     await runIdleCallbacks();

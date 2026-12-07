@@ -27,6 +27,10 @@ The order and `LaunchReads` are in [architecture.md](../architecture.md) → Boo
 
 A new step that reads agents or projects goes after the group. One that writes what the workspace load reads goes into `runDbMigrations` or the group, never after ready. Prune-only hygiene goes to `runEachOnIdle` after ready.
 
+### The background gate also opens on the launcher
+
+`firstWorkspacePaint` opens when a workspace has painted, and also at the first idle slot after ready when no workspace is opening ([architecture/boot.md](../architecture/boot.md) → After the first workspace paint). So a background task can hold the connection when you pick a workspace from the launcher: keep each task in short batches, as hygiene does, so the open waits at most one batch. A path that ends a load without a paint (a refused switch, the launcher) opens the gate too, or the tasks never run.
+
 ### No query runs before the migrations of this build
 
 `App` starts its subscriptions (the resolve drain, the Auto runtime, the polls) in the render that calls `hydrate`, before migrations finish. Without the schema gate ([architecture.md](../architecture.md) → Database migrations) the first launch after an update reads the old schema, crash capture saves the "no such table" or "no such column" rejection, and the next launch says "The app hit an error last time".

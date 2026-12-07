@@ -71,9 +71,13 @@ loads in priority order. The id is passed down, never read back after an await.
   is not restored, and neither is it when you opened a session or a page
   between the board set and the end of the load (`boardPaintNav`); if the switch fails, its error stays in
   `workspaceSwitchError` and the launch shell is put back.
-- **A read that fails after a pick** keeps the workspace screen on its
+- **A board read that fails after a pick** keeps the workspace screen on its
   skeletons and sets `workspaceSwitchError`; the rail shows the error with
   Retry, which opens the same workspace again.
+- **A detail read that fails** keeps the board and sets `workspaceDetailError`
+  for that workspace; the rail shows it with Retry, which runs only the detail
+  read again (`setCurrentWorkspace` with `isDetailRetry`). A switch before it
+  answers drops the late answer.
 - **A launch load that fails or does not commit** puts the shell back (id
   null, `isShellReady` false), and `openWorkspaceOrFail` throws to the launch
   error screen.
@@ -106,8 +110,10 @@ read only light fields, so they do not change on open.
 All database work in the background shares the one connection with the open,
 so none starts before a workspace has loaded. `firstWorkspacePaint`
 (`store/slices/boot/firstWorkspacePaint.ts`) closes when `hydrate` starts and
-opens when `setCurrentWorkspace` has committed a workspace (or failed to). A
-launch that stays on the launcher runs none of it until a workspace opens.
+opens when `setCurrentWorkspace` has committed a workspace (or failed, was
+refused, or went back to the launcher). A launch that stays on the launcher
+opens it at the first idle slot after ready, unless a workspace is opening by
+then (`switchingToWorkspaceId`), in which case that open opens it.
 
 `runEachOnIdle` then runs one task per idle slot (`waitForIdle`) and awaits
 each before the next: ended work, orphan worktrees, provider limits and their
