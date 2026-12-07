@@ -2,7 +2,7 @@
 
 Keep your notes, a transcript and a report with the meeting they belong to, on your own machine.
 
-Recording a transcript works on a Mac only for now. On Windows the page keeps your notes and **Join call**, and the bar says so instead of offering **Start transcript**.
+Recording a transcript works on a Mac.
 
 ### The Meetings page
 
