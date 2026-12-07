@@ -67,8 +67,9 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
 - Pages sit under the head (`UnderTrailContext`), so their header adds no top
   inset and an empty one draws nothing.
 - The session title is the h1 on a tab. On a detail, whose own title row holds
-  the h1, the session title is not a heading. On every page one click on it
-  opens the Overview; F2 renames it and there is no double click
+  the h1, the session title is not a heading. On the Overview a
+  click on it renames the session; on every other page the click opens the
+  Overview. F2 renames it on both, and there is no double click
   (`OverviewTitle`).
 - A detail page is drawn by `SessionPageHead` (`SessionHead/SessionPageHead`) on
   the 960 column: the 24px trail (the session name, the crumbs, New and Close as
@@ -120,14 +121,13 @@ Delete asks with the registry's delete confirm ("Delete session?").
 
 A rename request (`session-header`, from the palette, the board card's menu or the
 shortcut) edits the Overview title in place while that Overview is open, else the
-board card (`CardRenameField`). A click, or Enter or F2 on the focused title, does
-the same; an archived session's title stays read only.
+board card (`CardRenameField`). A click on the title while its Overview is open,
+or Enter or F2 on the focused title on any page, does the same; an archived session's title stays read only.
 
 1. Both edit in `shared/components/TitleField`: on the Overview across the title
    row in the h1 role with a quiet underline, the linked key outside the field and
    written back before the name; on the board card in the compact density.
-2. A click puts the caret where you clicked (Enter, F2 and a request select the
-   name), so the text does not move.
+2. The field opens with the whole name selected, so typing replaces it.
 3. A `LimitRing` fills toward 120 characters (`SESSION_TITLE_MAX_LENGTH` in
    `@goodboy/types`, the one number the store clamp, the field, the goal card and
    the issue brief prompt read), labelled `84 of 120 characters`, warning from

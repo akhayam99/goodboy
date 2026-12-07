@@ -201,6 +201,37 @@ describe('the session head', () => {
     ]);
   });
 
+  it('starts the rename on a click of the title on the Overview, and on F2', () => {
+    go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID }) });
+    renderWorkspace();
+
+    fireEvent.click(within(headOf()).getByTestId('overview-title'));
+
+    const field = screen.getByRole('textbox', { name: 'Session title' });
+    fireEvent.keyDown(field, { key: 'Escape' });
+    expect(screen.queryByRole('textbox', { name: 'Session title' })).toBeNull();
+    fireEvent.keyDown(within(headOf()).getByTestId('overview-title'), { key: 'F2' });
+    screen.getByRole('textbox', { name: 'Session title' });
+    expect(captureLocation({ state: useAppStore.getState() }).place).toEqual(
+      sessionPlace({ sessionId: FLOW_SESSION_ID }),
+    );
+  });
+
+  it('opens the Overview on a click of the title on another tab, and renames on F2 there', () => {
+    go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID, lens: 'context' }) });
+    renderWorkspace();
+
+    fireEvent.keyDown(within(headOf()).getByTestId('overview-title'), { key: 'F2' });
+    const field = screen.getByRole('textbox', { name: 'Session title' });
+    fireEvent.keyDown(field, { key: 'Escape' });
+    fireEvent.click(within(headOf()).getByTestId('overview-title'));
+
+    expect(screen.queryByRole('textbox', { name: 'Session title' })).toBeNull();
+    expect(captureLocation({ state: useAppStore.getState() }).place).toEqual(
+      sessionPlace({ sessionId: FLOW_SESSION_ID }),
+    );
+  });
+
   it('lists Pin, Link work, Copy, Archive and Delete in More session actions', () => {
     go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID, lens: 'context' }) });
     renderWorkspace();
