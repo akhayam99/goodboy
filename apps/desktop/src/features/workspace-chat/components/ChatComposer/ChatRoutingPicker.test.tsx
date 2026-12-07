@@ -14,8 +14,8 @@ vi.mock('../../../../shared/lib/db', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { MODEL_CATALOGS, PROVIDER_CAPABILITIES } from '@goodboy/core/providers';
-import type { ProviderId } from '@goodboy/types';
-import { aWorkspace } from '@goodboy/types/testing';
+import { brandId, type AcpAgentId, type ProviderId } from '@goodboy/types';
+import { TEST_NOW, aWorkspace } from '@goodboy/types/testing';
 import type { AppStore } from '../../../../store/store';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -74,6 +74,27 @@ describe('ChatRoutingPicker', () => {
     expect(next?.provider).toBe('codex');
     expect(next?.effort).toBeNull();
     expect(MODEL_CATALOGS.codex.map((model) => model.key)).toContain(next?.model);
+  });
+
+  it('names each added agent and says why it cannot chat, without offering it', () => {
+    useAppStore.setState({
+      providers: [connected('anthropic'), connected('acp'), connected('opencode')],
+      acpAgents: [
+        {
+          id: brandId<AcpAgentId>({ value: 'agent-northwind' }),
+          name: 'Northwind agent',
+          command: 'northwind',
+          args: ['acp'],
+          createdAt: TEST_NOW,
+        },
+      ],
+    });
+    const { dialog } = open({ provider: 'anthropic', model: 'sonnet-5', effort: null });
+
+    dialog.getByText(/Northwind agent can't chat\. An agent you added runs its own tools/);
+    dialog.getByText(/^OpenCode can't chat\. Chat needs a provider that can run read-only/);
+    expect(dialog.queryByText(/Agent Client Protocol/)).toBeNull();
+    expect(dialog.queryByRole('button', { name: /Northwind agent/ })).toBeNull();
   });
 
   it('keeps the saved effort when only the model changes', () => {
