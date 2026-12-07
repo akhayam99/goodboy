@@ -246,6 +246,7 @@ fn set_writable(path: &Path, is_writable: bool, keep: &[PathBuf]) {
     let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(next));
 }
 
+#[cfg(unix)]
 fn snapshot(root: &Path, paths: &[PathBuf]) -> std::collections::BTreeMap<PathBuf, Vec<u8>> {
     let mut found = std::collections::BTreeMap::new();
     let mut pending: Vec<PathBuf> = paths.to_vec();
@@ -265,6 +266,7 @@ fn snapshot(root: &Path, paths: &[PathBuf]) -> std::collections::BTreeMap<PathBu
     found
 }
 
+#[cfg(unix)]
 fn git_in(copy: &Path, args: &[&str], todo: Option<&str>) -> std::process::Output {
     let mut command = crate::path_env::command("git");
     command

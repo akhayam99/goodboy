@@ -41,7 +41,7 @@ impl Admission {
         self.cancelled.len()
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, unix))]
     pub(crate) fn has_staging(&self, request_id: &str) -> bool {
         self.staging.contains_key(request_id)
     }

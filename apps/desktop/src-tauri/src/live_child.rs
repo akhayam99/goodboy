@@ -491,7 +491,7 @@ fn drain_tail_with<R: Read>(
     String::from_utf8_lossy(&tail).into_owned()
 }
 
-#[cfg(test)]
+#[cfg(all(test, unix))]
 pub mod test_support {
     use super::*;
     use std::time::{Duration, Instant};

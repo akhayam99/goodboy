@@ -991,8 +991,10 @@ mod tests {
         .expect("spawn args")
     }
 
+    #[cfg(unix)]
     struct CountingSink(std::cell::Cell<usize>);
 
+    #[cfg(unix)]
     impl EventSink for CountingSink {
         fn send(&self, _event: TurnEventPayload) {
             self.0.set(self.0.get() + 1);
@@ -1085,6 +1087,7 @@ mod tests {
         assert!(matches!(taken, Err(TurnError::AdmissionLost(_))));
     }
 
+    #[cfg(unix)]
     fn stop_unless_live(conn: &Connection) -> usize {
         conn.execute(
             "UPDATE agents SET status = 'stopped'
