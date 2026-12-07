@@ -336,6 +336,24 @@ describe('the session head fold', () => {
     expect(foldOf()).toBe('open');
   });
 
+  it('keeps the current tab as a pill after the title and opens the head on a click', async () => {
+    await openPage({ place: sessionPlace({ sessionId: FLOW_SESSION_ID }), page: <OverviewPage /> });
+    readTo({ top: 900 });
+    expect(foldOf()).toBe('folded');
+    const band = bandOf();
+    const pill = band.querySelector<HTMLElement>('[data-folded-tab]');
+    if (pill === null) {
+      throw new Error('no folded tab pill');
+    }
+    expect(pill.textContent).toBe('Overview');
+    const title = within(band).getByTestId('overview-title');
+    expect(title.compareDocumentPosition(pill) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+
+    act(() => pill.click());
+
+    expect(foldOf()).toBe('open');
+  });
+
   it('puts the session name before the title and folds the trail, meta and tabs on a page head', async () => {
     await openPage({ place: LEAD, page: <LeadPage /> });
     readTo({ top: 900 });

@@ -625,6 +625,10 @@ story-direction
 story-plan
 story-review
 summarizer-failed
+tab-rows-dark
+tab-rows-light
+tab-rows-narrow-dark
+tab-rows-narrow-light
 target-look-agent
 target-look-footer
 target-look-lead

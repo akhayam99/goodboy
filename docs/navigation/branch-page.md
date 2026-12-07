@@ -31,7 +31,9 @@ Pushing, the push fix agent and stale dependencies are in
 - **One tab row per page**: its sections are the page tabs under its title
   (`BranchTabStrip`, on `PageTabs`). In a session the head sits above with
   `Overview › {branch name}` in place of the session tabs
-  ([session-rail.md](session-rail.md#crumbs)). A host with no session (a scene, a
+  ([session-rail.md](session-rail.md#crumbs)). When the head folds, the selected tab
+  shows as a pill after the title (`FoldedTabPill`, in `BranchHeader`) and a click on
+  it opens the head. A host with no session (a scene, a
   test) shows the page alone.
 - The header and every section body sit on the 960px column (`PaneShell
 width="column"`, bodies in `PageColumn width="column"`), so nothing moves between
