@@ -8,6 +8,7 @@ import { useAgentSpend } from '../../hooks/useAgentSpend';
 import { agentHeaderOmitOf } from '../AgentDetailPane/agentHeaderOmitOf';
 import { AgentHeaderActions } from '../AgentHeaderActions';
 import { LeadReplyLength } from './LeadReplyLength';
+import { LeadSpendChip } from './LeadSpendChip';
 
 type Props = {
   readonly session: Session;
@@ -25,7 +26,14 @@ export const LeadHeadTail = ({ session, agent, view, stop, onDeleted }: Props) =
       {stop === null ? null : <DockStopButton stop={stop} />}
       {view === null || view.budget === null ? (
         <SessionLimitSetting sessionId={session.id} chipText={figures.chip} />
-      ) : null}
+      ) : (
+        <LeadSpendChip
+          session={session}
+          treeId={view.tree.id}
+          facts={view.budget}
+          figures={figures}
+        />
+      )}
       <AgentHeaderActions
         key={agent.id}
         agent={agent}

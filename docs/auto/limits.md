@@ -46,6 +46,7 @@ figures, then the limit ("$5.00 from Harborline" by `autoLimitWordsOf`: the sour
 names the winner, "this Lead" once set), and the popover ends with the chain ("This Lead $5.00, then session $8.00, then
 Harborline $5.00. $5.00 comes first.").
 
+- The Lead head keeps the spend chip (`LeadSpendChip`): the rows of `leadSpendRowsOf` (this run, Lead, agents, Lead share in the warning tone over the mark), the counted and reserved figures, and **Change the limit**, which closes the chip and fires `autoLimitOpenEvent` so the footer setting opens. The chip holds no limit form.
 - The popover applies on Enter or close, also while the tree
   runs, with **Undo**. **Raise limit** on the tail opens it
   (`autoLimitOpenEvent`).
