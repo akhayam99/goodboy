@@ -426,6 +426,7 @@ mod wire_shape;
 
 #[cfg(test)]
 mod tests {
+    #[cfg(any(target_os = "macos", target_os = "linux"))]
     use std::net::TcpListener;
 
     use super::*;

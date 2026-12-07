@@ -56,6 +56,7 @@ impl DbError {
 pub struct Db(pub Mutex<Connection>, pub PathBuf, pub AtomicU64);
 
 impl Db {
+    #[cfg_attr(not(any(unix, test)), allow(dead_code))]
     pub fn generation(&self) -> u64 {
         self.2.load(Ordering::SeqCst)
     }

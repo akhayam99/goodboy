@@ -16,6 +16,7 @@ pub(crate) struct ReapReport {
 }
 
 #[derive(Debug, Clone, Copy)]
+#[cfg_attr(not(unix), allow(dead_code))]
 pub(crate) struct ReapParams<'a> {
     pub(crate) leader_pid: Option<u32>,
     pub(crate) is_leader_exited: bool,

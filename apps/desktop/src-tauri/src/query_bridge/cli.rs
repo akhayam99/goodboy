@@ -1,6 +1,6 @@
 use super::protocol::{
     self, help_text, parse_argv, ArgvOutcome, QueryRequest, QueryResponse, MOUNT_ENV, RUN_ENV,
-    SESSION_ENV, SOCKET_ENV, SUBCOMMAND, WORKSPACE_ENV,
+    SESSION_ENV, SUBCOMMAND, WORKSPACE_ENV,
 };
 
 pub(crate) fn dispatch() -> Option<i32> {
@@ -137,6 +137,8 @@ fn named_flag(argv: &[String], name: &str) -> bool {
 fn ask(request: &QueryRequest) -> Result<QueryResponse, String> {
     use std::io::{BufRead, BufReader, Write};
     use std::os::unix::net::UnixStream;
+
+    use super::protocol::SOCKET_ENV;
 
     let socket = std::env::var(SOCKET_ENV).map_err(|_| {
         format!(

@@ -1,9 +1,13 @@
 use super::{collect_rewrite, RewriterCollectArgs};
-use crate::history::copies::{copy_git_dirs, create_copy};
+#[cfg(unix)]
+use crate::history::copies::copy_git_dirs;
+use crate::history::copies::create_copy;
 use crate::history::fixtures::{
     branch, commit, git_ok, init_repo, ledger, plan, slug, step, subjects, temp_root,
 };
-use crate::history::reservation::{copy_path_of, discard_copy};
+#[cfg(unix)]
+use crate::history::reservation::copy_path_of;
+use crate::history::reservation::discard_copy;
 use crate::history::runner::git_run;
 use crate::history::trial::trial;
 use crate::history::types::{HistoryVerb, ShaMove};
