@@ -15,8 +15,7 @@ import { AutoDock } from '../AutoDock';
 import { AutoTurnCard } from '../AutoTurnCard';
 import { AutoWorkTime } from '../AutoWorkTime';
 import { mountedLineOf } from '../mountedLineOf';
-import { batchesOf } from '../batchesOf';
-import { mergedBatchesOf } from '../mergedBatchesOf';
+import { turnAgentsOf } from '../turnAgentsOf';
 import { composerPlaceholderOf } from '../composerPlaceholderOf';
 import { useAutoTreeActions } from '../useAutoTreeActions';
 import { scrollToTrace } from '../trace/scrollToTrace';
@@ -58,15 +57,15 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
     if (view === null) {
       return undefined;
     }
-    const merged = mergedBatchesOf({ batches: batchesOf({ view }) });
+    const turns = turnAgentsOf({ view });
     const traced = new Set(segments.flatMap((segment) => [...segment.delegationIds]));
-    const cardBatches = merged
-      .map((batch) => ({
-        ...batch,
-        delegations: batch.delegations.filter((delegation) => !traced.has(delegation.id)),
+    const cardTurns = turns
+      .map((turn) => ({
+        ...turn,
+        delegations: turn.delegations.filter((delegation) => !traced.has(delegation.id)),
       }))
-      .filter((batch) => batch.delegations.length > 0);
-    const cards = cardBatches.map((batch): TranscriptInsertion => ({
+      .filter((turn) => turn.delegations.length > 0);
+    const cards = cardTurns.map((batch): TranscriptInsertion => ({
       key: batch.key,
       beforeMs: batch.beforeMs,
       claimsReply: ({ text }) => approvedPlanLabelOf({ text }) !== null,
@@ -91,9 +90,8 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
         view,
         segment,
         beforeMs:
-          merged.find((batch) =>
-            batch.delegations.some((delegation) => segment.delegationIds.has(delegation.id)),
-          )?.beforeMs ?? null,
+          turns.find((turn) => [...segment.delegationIds].some((id) => turn.spawnedIds.has(id)))
+            ?.beforeMs ?? null,
         onOpenChild: openChild,
         onOpenArtifact: openArtifact,
       }),

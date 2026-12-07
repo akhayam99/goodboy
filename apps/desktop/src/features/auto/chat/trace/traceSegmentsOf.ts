@@ -3,6 +3,7 @@ import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
 import { autoChildLabelsOf } from '../../autoChildLabelsOf';
 import { isAutoDelegationReplaced } from '../../isAutoDelegationReplaced';
 import { delegationCardOf } from '../delegationCardOf';
+import { userMessageTimesOf } from '../userMessageTimesOf';
 import { traceNodeOf } from './traceNodeOf';
 import { tracePlanOf, type TracePlan } from './tracePlanOf';
 import { tracePlannedNodeOf } from './tracePlannedNodeOf';
@@ -179,7 +180,13 @@ const planSegmentOf = ({ view, plan, shown }: PlanParams): TraceSegment | null =
     (delegation) =>
       !isOfPlan({ delegation, delegations: view.delegations }) &&
       stepOfChain({ delegation, delegations: view.delegations }) === null &&
-      isLooseOfOpenPlan({ loose: delegation, planned, plan, hasWaiting, cuts: cutsOf({ view }) }),
+      isLooseOfOpenPlan({
+        loose: delegation,
+        planned,
+        plan,
+        hasWaiting,
+        cuts: userMessageTimesOf({ view }),
+      }),
   );
   if (plan.steps.length < 2 && planned.length < 2) {
     return null;
@@ -200,17 +207,8 @@ const planSegmentOf = ({ view, plan, shown }: PlanParams): TraceSegment | null =
   });
 };
 
-const cutsOf = ({ view }: Params): ReadonlyArray<number> =>
-  [
-    ...(view.askTimes ?? []),
-    ...(view.readMessages ?? []).map((message) => message.createdAt),
-    ...view.pendingMessages
-      .filter((message) => message.noteText !== null)
-      .map((message) => message.createdAt),
-  ].sort((first, second) => first - second);
-
 const chainsOf = ({ view, chain }: ChainsParams): ReadonlyArray<TraceSegment> => {
-  const cuts = cutsOf({ view });
+  const cuts = userMessageTimesOf({ view });
   const groups = new Map<number, AutoDelegation[]>();
   for (const delegation of chain) {
     const origin = chainRootOf({ delegation, delegations: view.delegations });
