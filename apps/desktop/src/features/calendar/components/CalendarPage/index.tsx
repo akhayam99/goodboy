@@ -60,6 +60,10 @@ export const CalendarPage = ({ workspaceId }: Props) => {
   const contentWidth = width ?? UNMEASURED_WIDTH_PX;
   const fit = calendarFitOf({ contentWidth, span });
   const { isReady, reload } = useCalendarLoad({ now, shown, days: fit.days });
+  useEffect(() => {
+    useAppStore.getState().showCalendarDays({ days: fit.days });
+    return () => useAppStore.getState().showCalendarDays({ days: null });
+  }, [fit.days]);
   const [opened, setOpened] = useState<Opened | null>(null);
   const [isSourcesRequested, setIsSourcesRequested] = useState(false);
   const boundsRef = useRef<HTMLDivElement>(null);

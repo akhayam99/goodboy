@@ -60,6 +60,7 @@ import { CALENDAR_SPAN_KEY } from '../../../calendar/calendarSpanKey';
 import { parseCalendarSpan } from '../../../calendar/parseCalendarSpan';
 import { saveCalendarSpan } from '../../../calendar/saveCalendarSpan';
 import { stepShownDay } from '../../../calendar/stepShownDay';
+import { calendarStepDaysOf } from '../../../calendar/calendarStepDaysOf';
 import { workspaceEntries } from '../../sources/workspaceEntries';
 import { scriptPinEntries } from '../../sources/scriptPinEntries';
 import { useScriptPins } from '../../../scripts';
@@ -223,7 +224,10 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
           span: calendarSpan,
           onStep: ({ direction }) =>
             stepShownDay({
-              days: calendarSpan === 'day' ? 1 : 7,
+              days: calendarStepDaysOf({
+                shown: useAppStore.getState().calendarDaysShown,
+                span: calendarSpan,
+              }),
               direction,
               now: Date.now(),
             }),

@@ -7,6 +7,7 @@ import { loadCalendarSources } from './loadCalendarSources';
 import { removeCalendarSource } from './removeCalendarSource';
 import { setCalendarRole } from './setCalendarRole';
 import { showCalendarDay } from './showCalendarDay';
+import { showCalendarDays } from './showCalendarDays';
 
 export const createCalendarSlice = ({ set, get }: SliceDeps) => ({
   ...createMeetingsSlice({ set, get }),
@@ -17,6 +18,7 @@ export const createCalendarSlice = ({ set, get }: SliceDeps) => ({
   setCalendarRole: setCalendarRole({ set, get }),
   loadCalendarEvents: loadCalendarEvents({ set, get }),
   showCalendarDay: showCalendarDay({ set, get }),
+  showCalendarDays: showCalendarDays({ set, get }),
 });
 
 export { calendarInitialState } from './state';

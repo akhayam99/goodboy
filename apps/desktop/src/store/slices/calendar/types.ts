@@ -7,6 +7,7 @@ import type {
   CalendarSource,
   CalendarSourceId,
 } from '@goodboy/types';
+import type { CalendarDaysShown } from '@goodboy/ui';
 
 export type ListCalendarEvents = (
   request: CalendarEventsRequest,
@@ -19,6 +20,10 @@ export type LoadCalendarEventsParams = {
 
 export type ShowCalendarDayParams = {
   readonly day: number | null;
+};
+
+export type ShowCalendarDaysParams = {
+  readonly days: CalendarDaysShown | null;
 };
 
 export type AddCalendarSourceParams = {
