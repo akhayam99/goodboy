@@ -6,6 +6,8 @@ use super::protocol::{
 pub(crate) fn dispatch() -> Option<i32> {
     let tokens: Vec<String> = std::env::args().skip(1).collect();
     let argv = query_argv(&tokens)?;
+    #[cfg(windows)]
+    crate::proc::named_pipe::attach_parent_console_when_detached();
     match run(&argv) {
         Ok(out) => {
             println!("{}", out);
@@ -133,21 +135,43 @@ fn named_flag(argv: &[String], name: &str) -> bool {
     argv.iter().any(|token| token == &flag)
 }
 
-#[cfg(unix)]
-fn ask(request: &QueryRequest) -> Result<QueryResponse, String> {
-    use std::io::{BufRead, BufReader, Write};
-    use std::os::unix::net::UnixStream;
-
+#[cfg(any(unix, windows))]
+fn bridge_address() -> Result<String, String> {
     use super::protocol::SOCKET_ENV;
 
-    let socket = std::env::var(SOCKET_ENV).map_err(|_| {
+    std::env::var(SOCKET_ENV).map_err(|_| {
         format!(
             "{} is unset: run this inside a Goodboy agent, or start the Goodboy app",
             SOCKET_ENV
         )
-    })?;
-    let mut stream = UnixStream::connect(&socket)
+    })
+}
+
+#[cfg(unix)]
+fn ask(request: &QueryRequest) -> Result<QueryResponse, String> {
+    let socket = bridge_address()?;
+    let stream = std::os::unix::net::UnixStream::connect(&socket)
         .map_err(|error| format!("cannot reach Goodboy at {}: {}", socket, error))?;
+    exchange(stream, request)
+}
+
+#[cfg(windows)]
+fn ask(request: &QueryRequest) -> Result<QueryResponse, String> {
+    let pipe = bridge_address()?;
+    super::pipe::ask(std::ffi::OsStr::new(&pipe), request)
+}
+
+#[cfg(not(any(unix, windows)))]
+fn ask(_request: &QueryRequest) -> Result<QueryResponse, String> {
+    Err("the Goodboy query bridge runs on macOS, Linux and Windows only".to_string())
+}
+
+pub(super) fn exchange<S: std::io::Read + std::io::Write>(
+    mut stream: S,
+    request: &QueryRequest,
+) -> Result<QueryResponse, String> {
+    use std::io::{BufRead, BufReader};
+
     let mut payload = serde_json::to_string(request).map_err(|error| error.to_string())?;
     payload.push('\n');
     stream
@@ -155,18 +179,13 @@ fn ask(request: &QueryRequest) -> Result<QueryResponse, String> {
         .map_err(|error| error.to_string())?;
     stream.flush().map_err(|error| error.to_string())?;
     let mut line = String::new();
-    BufReader::new(&stream)
+    BufReader::new(stream)
         .read_line(&mut line)
         .map_err(|error| error.to_string())?;
     if line.trim().is_empty() {
         return Err("Goodboy closed the connection without answering".to_string());
     }
     serde_json::from_str(&line).map_err(|error| format!("unreadable answer: {}", error))
-}
-
-#[cfg(not(unix))]
-fn ask(_request: &QueryRequest) -> Result<QueryResponse, String> {
-    Err("the Goodboy query bridge runs on macOS and Linux only".to_string())
 }
 
 fn render(value: &serde_json::Value) -> String {
@@ -343,6 +362,57 @@ mod tests {
 
         assert_eq!(help_provider(&argv), Some("linear"));
         assert_eq!(help_provider(&["--help".to_string()]), None);
+    }
+
+    #[cfg(unix)]
+    fn answer_over_a_socket(reply: &'static str) -> (Result<QueryResponse, String>, String) {
+        use std::io::{BufRead, Write};
+
+        let (client, server) = std::os::unix::net::UnixStream::pair().expect("a socket pair");
+        let app = std::thread::spawn(move || {
+            let mut reader = std::io::BufReader::new(&server);
+            let mut line = String::new();
+            reader.read_line(&mut line).expect("a request line");
+            (&server).write_all(reply.as_bytes()).expect("a reply");
+            line
+        });
+        let request = QueryRequest {
+            workspace_id: "ws-acme".to_string(),
+            session_id: String::new(),
+            project: String::new(),
+            mount: String::new(),
+            run_id: None,
+            provider: "linear".to_string(),
+            verb: "issue".to_string(),
+            args: Default::default(),
+        };
+        let outcome = exchange(client, &request);
+        (outcome, app.join().expect("the app side"))
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_client_sends_one_json_line_and_reads_one_json_line_back() {
+        let (outcome, sent) = answer_over_a_socket("{\"ok\":true,\"data\":\"ENG-1\"}\n");
+
+        assert!(sent.ends_with('\n'));
+        assert_eq!(sent.matches('\n').count(), 1);
+        let sent: QueryRequest = serde_json::from_str(&sent).expect("a request");
+        assert_eq!(sent.verb, "issue");
+        let response = outcome.expect("an answer");
+        assert!(response.ok);
+        assert_eq!(response.data, Some(serde_json::json!("ENG-1")));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_closed_connection_without_an_answer_is_an_error() {
+        let (outcome, _) = answer_over_a_socket("");
+
+        assert_eq!(
+            outcome.expect_err("no answer"),
+            "Goodboy closed the connection without answering"
+        );
     }
 
     #[test]

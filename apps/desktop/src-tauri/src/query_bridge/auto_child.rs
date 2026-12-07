@@ -5,6 +5,10 @@ use std::sync::{Mutex, OnceLock};
 use super::protocol::{
     Access, BridgeError, VerbSpec, AUTO_CHILD_ACT, CALLER_UNKNOWN, SCOPE_MISMATCH,
 };
+#[cfg(not(windows))]
+use crate::proc::kernel::identity as process_identity;
+#[cfg(windows)]
+use crate::proc::kernel::lineage as process_identity;
 use crate::proc::kernel::Identity;
 
 const MAX_ANCESTRY: usize = 64;
@@ -73,7 +77,7 @@ pub(crate) fn spawn_turn<F: FnOnce() -> std::io::Result<Child>>(
     let mut registered = lock();
     let child = spawn()?;
     let pid = child.id();
-    let start = crate::proc::kernel::identity(pid).map(|identity| identity.start);
+    let start = process_identity(pid).map(|identity| identity.start);
     registered.insert(pid, Registered { start, kind, scope });
     Ok((child, TurnProcess { pid }))
 }
@@ -124,7 +128,7 @@ pub(crate) fn peer_of(peer_pid: Option<u32>) -> Peer {
             scope: None,
         };
     };
-    peer_in(&lock(), pid, &crate::proc::kernel::identity)
+    peer_in(&lock(), pid, &process_identity)
 }
 
 #[cfg(test)]
@@ -414,5 +418,46 @@ mod tests {
         let _ = child.wait();
         drop(guard);
         assert_eq!(kind_of_pid(pid), None);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn on_windows_a_grandchild_of_a_spawned_turn_is_known_by_its_real_ancestry() {
+        let (mut child, guard) = spawn_turn(SpawnTurnParams {
+            kind: TurnKind::AutoChild,
+            scope: acme(),
+            spawn: || {
+                std::process::Command::new("cmd.exe")
+                    .args(["/D", "/C", "ping -n 6 127.0.0.1 >NUL"])
+                    .spawn()
+            },
+        })
+        .expect("a spawned cmd");
+        let shell = child.id();
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        let mut grandchild = None;
+        while grandchild.is_none() && std::time::Instant::now() < deadline {
+            grandchild = crate::proc::kernel::process_entries()
+                .into_iter()
+                .find(|(_, ppid)| *ppid == shell)
+                .map(|(pid, _)| pid);
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        let grandchild = grandchild.expect("the ping started by cmd");
+
+        assert_eq!(
+            process_identity(shell).map(|identity| identity.ppid),
+            Some(std::process::id())
+        );
+        assert_eq!(
+            caller_of(Some(grandchild)),
+            Caller::Turn(TurnKind::AutoChild)
+        );
+        assert_eq!(peer_of(Some(grandchild)).scope, Some(acme()));
+        assert_eq!(caller_of(Some(std::process::id())), Caller::Unknown);
+
+        let _ = child.wait();
+        drop(guard);
+        assert_eq!(kind_of_pid(shell), None);
     }
 }

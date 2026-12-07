@@ -7,6 +7,8 @@ mod dispatch;
 mod github;
 mod limits;
 pub mod mount;
+#[cfg(windows)]
+mod pipe;
 pub mod project;
 pub mod protocol;
 mod series;
@@ -27,7 +29,7 @@ pub(crate) use cli::dispatch as run_cli;
 #[cfg(all(test, unix))]
 pub(crate) use auto_child::{caller_of, kind_of_pid, Caller};
 
-#[cfg(test)]
+#[cfg(all(test, not(windows)))]
 use crate::app_paths::APP_DIR;
 const SOCKET_DIR: &str = "query";
 const SWEEP_SUFFIX: &str = ".sweep-";
@@ -49,18 +51,30 @@ fn socket_pid(file_name: &str) -> Option<u32> {
 }
 
 fn socket_path() -> Option<&'static Path> {
-    SOCKET_PATH
-        .get_or_init(|| {
-            crate::app_paths::data_dir().ok().map(|dir| {
-                dir.join(SOCKET_DIR)
-                    .join(socket_file_name(std::process::id()))
-            })
-        })
-        .as_deref()
+    SOCKET_PATH.get_or_init(bridge_address).as_deref()
 }
 
+#[cfg(not(windows))]
+fn bridge_address() -> Option<PathBuf> {
+    crate::app_paths::data_dir().ok().map(|dir| {
+        dir.join(SOCKET_DIR)
+            .join(socket_file_name(std::process::id()))
+    })
+}
+
+#[cfg(windows)]
+fn bridge_address() -> Option<PathBuf> {
+    pipe::pipe_name(std::process::id()).map(PathBuf::from)
+}
+
+#[cfg(not(windows))]
 pub(crate) fn socket_directory() -> Option<&'static Path> {
     socket_path()?.parent()
+}
+
+#[cfg(windows)]
+pub(crate) fn socket_directory() -> Option<&'static Path> {
+    None
 }
 
 fn abandoned_sockets<'a>(
@@ -93,8 +107,14 @@ pub(crate) fn exe_path() -> Option<&'static Path> {
         .as_deref()
 }
 
+#[cfg(not(windows))]
 fn serving(is_listening: bool, socket: Option<&Path>) -> bool {
     is_listening && socket.map(Path::exists).unwrap_or(false)
+}
+
+#[cfg(windows)]
+fn serving(is_listening: bool, socket: Option<&Path>) -> bool {
+    is_listening && socket.is_some()
 }
 
 pub(crate) fn is_serving() -> bool {
@@ -317,11 +337,43 @@ pub(crate) fn start(app: tauri::AppHandle) {
     });
 }
 
-#[cfg(not(unix))]
+#[cfg(windows)]
+pub(crate) fn start(app: tauri::AppHandle) {
+    let Some(name) = socket_path().map(|path| path.as_os_str().to_os_string()) else {
+        return;
+    };
+    tauri::async_runtime::spawn(async move {
+        let slots = std::sync::Arc::new(tokio::sync::Semaphore::new(limits::MAX_CONNECTIONS));
+        let outcome = pipe::serve(pipe::ServeParams {
+            name,
+            on_ready: || LISTENING.store(true, Ordering::SeqCst),
+            handle: |stream, pid| {
+                let Some(slot) = limits::acquire_slot(&slots) else {
+                    log::warn!("query bridge: refused a connection over the limit");
+                    return;
+                };
+                let app = app.clone();
+                tauri::async_runtime::spawn(async move {
+                    let peer = auto_child::peer_of(Some(pid));
+                    serve_lines(stream, |line| answer_line(app.clone(), peer.clone(), line)).await;
+                    drop(slot);
+                });
+            },
+        })
+        .await;
+        if let Err(error) = outcome {
+            log::warn!("query bridge: pipe unavailable: {error}");
+        }
+        LISTENING.store(false, Ordering::SeqCst);
+    });
+}
+
+#[cfg(not(any(unix, windows)))]
 pub(crate) fn start(_app: tauri::AppHandle) {}
 
 pub(crate) fn shutdown() {
     LISTENING.store(false, Ordering::SeqCst);
+    #[cfg(not(windows))]
     if let Some(path) = socket_path() {
         let _ = std::fs::remove_file(path);
     }
@@ -329,10 +381,23 @@ pub(crate) fn shutdown() {
 
 #[cfg(unix)]
 async fn serve_connection(stream: tokio::net::UnixStream, app: tauri::AppHandle) {
+    let peer = auto_child::peer_of(peer_pid(&stream));
+    serve_lines(stream, |line| answer_line(app.clone(), peer.clone(), line)).await;
+}
+
+async fn answer_line(app: tauri::AppHandle, peer: auto_child::Peer, line: String) -> QueryResponse {
+    answer(&app, &line, &peer).await
+}
+
+async fn serve_lines<S, A, F>(stream: S, mut respond: A)
+where
+    S: tokio::io::AsyncRead + tokio::io::AsyncWrite,
+    A: FnMut(String) -> F,
+    F: std::future::Future<Output = QueryResponse>,
+{
     use tokio::io::{AsyncWriteExt, BufReader};
 
-    let peer = auto_child::peer_of(peer_pid(&stream));
-    let (reader, mut writer) = stream.into_split();
+    let (reader, mut writer) = tokio::io::split(stream);
     let mut reader = BufReader::new(reader);
     loop {
         let outcome = limits::read_line(limits::ReadLineParams {
@@ -343,7 +408,7 @@ async fn serve_connection(stream: tokio::net::UnixStream, app: tauri::AppHandle)
         .await;
         let (response, is_final) = match outcome {
             limits::LineOutcome::Line(line) if line.trim().is_empty() => continue,
-            limits::LineOutcome::Line(line) => (answer(&app, &line, &peer).await, false),
+            limits::LineOutcome::Line(line) => (respond(line).await, false),
             limits::LineOutcome::TooLong => (
                 QueryResponse::failed("request too long: the limit is 1 MiB per line"),
                 true,
@@ -476,6 +541,29 @@ mod tests {
         std::fs::remove_dir_all(&scratch).unwrap();
     }
 
+    #[cfg(windows)]
+    #[test]
+    fn on_windows_the_bridge_is_a_pipe_with_no_folder_to_hand_a_turn() {
+        let path = socket_path().expect("a pipe name");
+
+        assert_eq!(
+            path.to_str(),
+            pipe::pipe_name(std::process::id()).as_deref()
+        );
+        assert_eq!(socket_directory(), None);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn on_windows_serving_follows_the_listener_and_never_probes_the_pipe() {
+        let path = socket_path().expect("a pipe name");
+
+        assert!(serving(true, Some(path)));
+        assert!(!serving(false, Some(path)));
+        assert!(!serving(true, None));
+    }
+
+    #[cfg(not(windows))]
     #[test]
     fn the_socket_lives_in_its_own_folder_inside_the_state_directory() {
         let path = socket_path().expect("a home directory");
@@ -492,6 +580,7 @@ mod tests {
         );
     }
 
+    #[cfg(not(windows))]
     #[test]
     fn every_running_instance_binds_a_socket_named_after_its_own_pid() {
         let path = socket_path().expect("a home directory");
@@ -797,6 +886,7 @@ mod tests {
         assert!(injected_names(Some("ws-1")).is_empty());
     }
 
+    #[cfg(not(windows))]
     #[test]
     fn serving_needs_a_live_listener_and_the_socket_file_it_bound() {
         let pid = std::process::id();
@@ -834,6 +924,51 @@ mod tests {
         });
 
         assert_eq!(pid, Some(std::process::id()));
+    }
+
+    fn served_lines(input: Vec<u8>) -> String {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("a runtime");
+        runtime.block_on(async move {
+            let (mut client, app_side) = tokio::io::duplex(4 * limits::MAX_LINE_BYTES);
+            let served = tokio::spawn(serve_lines(app_side, |line: String| async move {
+                QueryResponse::ok(serde_json::json!(line.len()))
+            }));
+            client.write_all(&input).await.expect("a request");
+            client.shutdown().await.expect("a closed request side");
+            let mut output = String::new();
+            client
+                .read_to_string(&mut output)
+                .await
+                .expect("the answers");
+            served.await.expect("the connection loop");
+            output
+        })
+    }
+
+    #[test]
+    fn every_request_line_gets_one_answer_line_and_blank_lines_get_none() {
+        let output = served_lines(b"abc\n\n  \nde\n".to_vec());
+
+        assert_eq!(
+            output,
+            "{\"ok\":true,\"data\":3}\n{\"ok\":true,\"data\":2}\n"
+        );
+    }
+
+    #[test]
+    fn a_line_over_the_limit_gets_a_final_refusal_and_the_connection_closes() {
+        let mut input = vec![b'a'; limits::MAX_LINE_BYTES + 1];
+        input.extend_from_slice(b"\nabc\n");
+
+        let output = served_lines(input);
+
+        assert_eq!(output.lines().count(), 1);
+        assert!(output.contains("request too long"), "{output}");
     }
 
     #[test]
