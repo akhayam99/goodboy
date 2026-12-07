@@ -172,11 +172,11 @@ model in [docs/navigation/model.md](./docs/navigation/model.md).
   opens in the dock beside the page, and nothing in the dock repeats the title
   or a way back.
 - **A secondary page says so and shows the way out.** Below a tab (an artifact,
-  a pull request, a run, an agent) the head keeps its title row and swaps the
-  tabs for crumbs. The first crumb reads Overview, never the session title the
-  row above already shows, carries the back arrow and is the way back. The crumbs
-  and Esc walk the same chain one step up. A tab has no crumbs. The Close button
-  in the title row leaves the session, and no crumb names the Board.
+  a pull request, a run, an agent) the head is two rows: a slim trail whose first
+  crumb is the session name, the way back to the Overview, then the page's own
+  title row. The page is named once, never as a crumb and a title. The crumbs
+  and Esc walk the same chain one step up. A tab has no crumbs. Close, an icon at
+  the end of the trail, leaves the session, and no crumb names the Board.
 - **One left edge and one centred column per page.** The head, the crumbs, the
   page header and the content share one left edge and sit in one centred column.
   A page picks its width from the four tiers (measure, reading, column, full),

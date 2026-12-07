@@ -191,7 +191,7 @@ A Lead run and every agent under it share one page, with one session head and no
 
 - In the chat and in an agent's conversation, each agent the Lead started is a line with a glyph tinted by state, the task, the state word and **Open**. The role is the glyph's tooltip.
 - A page has one **Stop**. On a running agent it sits in the box you type in. **Esc** goes up one crumb.
-- A step of an older run has no run crumb, so the Overview comes first. A deep agent keeps the first crumb and the last two, and the crumbs between them fold into one **…** that lists them.
+- A step of an older run has no run crumb, so the session name comes first. A deep agent keeps the session name and its parent, and the crumbs between them fold into one **…** that lists them.
 
 #### An agent's page
 
@@ -505,7 +505,7 @@ This part is for contributors and agents who change the feature.
 - Who reads it: `agentRanModels` and the Auto child card; the `u30-model-lines` scene shows the cards.
 - Role card: `RoleCard` (`features/workTreeModel/RoleCard`) wraps the role glyph, and `AgentRoleCard` feeds it a timeline row. The pure `roleCardSpec` builds its task, state line, model lines and facts. `FactCard` draws them with `EffortMeter` (`RoleCard/index.test.tsx`, `FactCard/parts.test.tsx`). The `timeline-cards` scene and its light twin show it.
 - Failure links: a failed turn offers **Open transcript** next to **Retry**. The drawer opens on the failing call when it is known (`TranscriptErrorRow`). A run that stopped on a human call offers it on its tail. An agent page's ⋯ offers **Close** or **Reopen** with its other rows, five at most. The `u30-failure-reason` and `u30-human-call` scenes show the long Auto reason and the run tail.
-- Reading column: `PAGE_MEASURE.agent` is `reading` (`--reading`). `ConversationColumn` wraps it for `ChatView`, `ChatInput` and the advance rows, left aligned on the column the session head uses (`SessionPageHead/index.test.tsx`).
+- Reading column: `PAGE_MEASURE.agent` is `reading` (`--reading`). `ConversationColumn` wraps it for `ChatView`, `ChatInput` and the advance rows, left aligned on the column the session head uses (`validate-scenes --only head-height`).
 - Smooth scroll: every transcript row is laid out at its real height, with no `content-visibility` skip, so no row above the reader resizes while they scroll. `useScrollPin` sets state only when a value flips, and `ChatView` hands the rows stable callbacks, so a scroll re-renders no row (`ChatView/index.scroll.test.tsx`).
 - Rhythm: `PANE_RHYTHM.transcript` holds the turn and block gaps. `splitTurns` groups the rows of `TranscriptRows` into one list per turn.
 - Answer and Copy: the 12 line budget is `READING_BUDGETS.answerClampLines`. Copy is `row-actions` on the message root, which is a `group/row`.

@@ -18,8 +18,9 @@ export const PANE_RHYTHM = {
   inset: 'px-6',
   headerInset: 'pt-2',
   head: {
-    rows: 'gap-3',
-    under: 'pb-5',
+    trail: 'h-6',
+    rows: 'gap-2',
+    under: 'pb-3',
   },
   block: 'gap-3',
   pinnedInset: 'pt-3 pb-5',

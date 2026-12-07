@@ -968,8 +968,9 @@ holds the mechanics.
 | Token                                   | Value                              | What it spaces                                                   |
 | --------------------------------------- | ---------------------------------- | ---------------------------------------------------------------- |
 | `PANE_RHYTHM.firstRow`                  | `h-10 pt-2`                        | the frame's first row: sidebar, rails and the head's title row   |
-| `PANE_RHYTHM.head.rows`                 | `gap-3` (12)                       | the title row, then the tabs or crumbs                           |
-| `PANE_RHYTHM.head.under`                | `pb-5` (20)                        | the head, before the page starts                                 |
+| `PANE_RHYTHM.head.trail`                | `h-6` (24)                         | a detail head's trail: name, crumbs, New and Close icons         |
+| `PANE_RHYTHM.head.rows`                 | `gap-2` (8)                        | the trail, the title row, then the tabs                          |
+| `PANE_RHYTHM.head.under`                | `pb-3` (12)                        | the head, before the page starts                                 |
 | `PANE_RHYTHM.block`                     | `gap-3` (12)                       | blocks of a page header: title and meta, tabs, toolbar           |
 | `PANE_RHYTHM.transcript.turns` / blocks | `gap-8` / `gap-4`                  | turns of a transcript, then the blocks inside one turn           |
 | `--measure`                             | 720px                              | prose, the chat room (`PageColumn width="measure"`)              |

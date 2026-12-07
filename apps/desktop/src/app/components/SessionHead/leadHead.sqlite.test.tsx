@@ -197,15 +197,17 @@ describe('the Lead page head', () => {
     within(page).getByRole('img', { name: 'Idle' });
     within(head).getByRole('button', { name: /^Spend \$2\.00\. Limit: / });
     within(page).getByRole('button', { name: 'More agent actions' });
-    within(head).getByRole('button', { name: 'Back to Overview' });
-    expect(
-      [...container.querySelectorAll('[data-session-crumbs]')].map(
-        (nav) => nav.closest('[data-session-head]') !== null,
-      ),
-    ).toEqual([true]);
+    const crumbs = [...container.querySelectorAll<HTMLElement>('[data-session-crumbs]')];
+    expect(crumbs.map((nav) => nav.closest('[data-session-head]') !== null)).toEqual([true]);
+    const trail = crumbs[0];
+    if (trail === undefined) {
+      throw new Error('no trail');
+    }
+    within(trail).getByRole('button', { name: 'Fix the Northwind drawer links' });
+    expect(within(trail).queryByText('Release checks for payments-api')).toBeNull();
     expect(container.querySelectorAll('[data-session-head]')).toHaveLength(1);
     expect(container.querySelectorAll('[data-head-nav]')).toHaveLength(1);
-    expect(container.querySelectorAll('[data-slot="pane-title-row"]')).toHaveLength(2);
+    expect(container.querySelectorAll('[data-slot="pane-title-row"]')).toHaveLength(1);
     expect(container.querySelector('[data-agent-settings]')).toBeNull();
     expect(container.querySelector('[data-glance]')).toBeNull();
   });

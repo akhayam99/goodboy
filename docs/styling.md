@@ -313,9 +313,14 @@ the page (`data-session-head-band`, `z-40`), and `useHeadInset` writes its heigh
 (`relative`, `-top` and a height of 100% plus the inset, the same reach-under a
 `ScrollFade` uses, never a margin) and its `RevealRegion` pads the pinned overlay by it, so
 content scrolls under the title row, the crumbs or tabs and the pinned rows alike, behind
-one opaque `sticky-surface-head`. A page that is not a `PaneShell` starts below the head. The head breathes through two tokens, never per page: `PANE_RHYTHM.head.rows`
-(12px between the title row and the tabs or crumbs) and `PANE_RHYTHM.head.under` (20px under
-the head before the page starts). Inside a page header the blocks (the title with its meta
+one opaque `sticky-surface-head`. A page that is not a `PaneShell` starts below the head. The head is compact and breathes through three tokens, never per page: `PANE_RHYTHM.head.trail`
+(the 24px trail row of a detail page: the session name as the first crumb, the crumbs up to the
+parent, New and Close as icons), `PANE_RHYTHM.head.rows` (8px between the trail, the title row
+and the tabs) and `PANE_RHYTHM.head.under` (12px under the head before the page starts). The
+page is named once: by its title row, or by the last crumb when the page draws no title row.
+The open head is 100px on the Lead page, 144px on the branch page with its tabs and 96px on the
+Overview; `validate-scenes --only head-height` reads them in both themes and fails a row
+whose text is off its centre or a head off the left edge of the page's content. Inside a page header the blocks (the title with its meta
 line, the tabs, the toolbar) sit `PANE_RHYTHM.block` (12px) apart; a title and its meta line
 stay one block. The gutter is 24px a side, 16px once the
 pane is under 720px wide. The gutter switch is a container query on the pane

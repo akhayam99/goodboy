@@ -61,7 +61,6 @@ const WAYS_UP = new Set([
   DRAWER_FRAME,
   ...drawerFrameParts(),
   'app/components/AppTopBar/NavCluster/HistoryArrow.tsx',
-  'features/session/components/SessionCrumbs/index.tsx',
   'shared/components/StudioShell/StudioBackButton.tsx',
 ]);
 
@@ -235,13 +234,21 @@ describe('every place has a way up', () => {
       return;
     }
     expect(labels.length).toBeGreaterThan(1);
-    await waitFor(() => expect(shownCrumbs()).toEqual(labels), { timeout: 4_000 });
+    await waitFor(
+      () => {
+        const isPageNamed =
+          (document.querySelector('[data-session-head-page]')?.childElementCount ?? 0) > 0;
+        expect(shownCrumbs().slice(1)).toEqual(labels.slice(1, isPageNamed ? -1 : undefined));
+      },
+      { timeout: 4_000 },
+    );
+    expect(labels[0]).toBe(NAMES.overview);
     expect(headNav()).toBe('crumbs');
     const backs = [...document.querySelectorAll('[data-session-back]')].filter(isShown);
     expect(backs).toHaveLength(1);
     expect(backs[0]?.matches(FIRST_CRUMB_BACK)).toBe(true);
     expect(document.querySelectorAll(TITLE_ROW_BACK)).toHaveLength(0);
-    expect(backs[0]?.getAttribute('aria-label')).toBe(`Back to ${NAMES.overview}`);
+    expect(backs[0]?.getAttribute('data-testid')).toBe('overview-title');
   });
 
   it('names only walked places as pageless', () => {

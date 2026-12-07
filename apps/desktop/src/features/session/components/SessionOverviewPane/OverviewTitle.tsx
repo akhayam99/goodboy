@@ -14,11 +14,14 @@ const NO_TASKS: ReadonlyArray<SessionExternalTask> = [];
 
 const TITLE_LINE = 'relative inline-flex max-w-full min-w-0 items-baseline gap-2';
 
+const TRAIL_LINE = 'text-meta text-muted-foreground hover:text-foreground';
+
 type Props = {
   readonly session: Session;
+  readonly isTrail?: boolean;
 };
 
-export const OverviewTitle = ({ session }: Props) => {
+export const OverviewTitle = ({ session, isTrail = false }: Props) => {
   const sessionId = session.id;
   const tasks = useAppStore((state) => state.sessionExternalTasks[sessionId] ?? NO_TASKS);
   const upTo = useAppStore((state) => state.upTo);
@@ -65,7 +68,7 @@ export const OverviewTitle = ({ session }: Props) => {
   if (rename.editing) {
     return (
       <TitleField
-        density="title"
+        density={isTrail ? 'row' : 'title'}
         ariaLabel="Session title"
         draft={rename.draft}
         maxLength={rename.maxLength}
@@ -101,6 +104,7 @@ export const OverviewTitle = ({ session }: Props) => {
       ref={titleRef}
       type="button"
       data-testid="overview-title"
+      data-session-back={isTrail ? '' : undefined}
       aria-keyshortcuts={renameKeys}
       onClick={() => upTo({ to: sessionPlace({ sessionId }) })}
       onKeyDown={(event) => {
@@ -110,7 +114,11 @@ export const OverviewTitle = ({ session }: Props) => {
         event.preventDefault();
         rename.start();
       }}
-      className={cn(TITLE_LINE, 'group/title text-left focus-visible:outline-none')}
+      className={cn(
+        TITLE_LINE,
+        'group/title text-left focus-visible:outline-none',
+        isTrail && TRAIL_LINE,
+      )}
     >
       {text}
       <span

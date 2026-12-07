@@ -45,9 +45,10 @@ a run switcher right after it (`AgentPageHead`, `LeadStateBadge`), and at the ri
 **Stop** while it runs and a `⋯` menu (`LeadHeadTail`). The limit sits in the chat
 box footer (`LeadLimitSetting`). No settings or glance line sits under it.
 
-- The session name is one click to the Overview (`OverviewTitle`), with no menu,
-  and Back from the Overview returns to the run. The first crumb, **Back to
-  Overview**, does the same. A long run title cuts first; both show whole on hover.
+- The session name, the first crumb of the trail, is one click to the Overview
+  (`OverviewTitle`), with no menu, and Back from the Overview returns to the run.
+  The run title shows once, in the title row. A long run title cuts first; both
+  show whole on hover.
 - The run title is the first line of the ask (`autoRootTitleOf`), carried by the
   tree view (`AutoTreeView.rootAsk`, `readFirstUserText`) so no transcript loads:
   the root's first `operator_text`, else its first `user_text` not marked

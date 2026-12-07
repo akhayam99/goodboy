@@ -158,6 +158,16 @@ const crumbLabels = (): ReadonlyArray<string> =>
     (crumb) => crumb.textContent ?? '',
   );
 
+const trailLabels = (): ReadonlyArray<string> => {
+  const trail = headOf().querySelector('[data-session-trail]');
+  return [...(trail?.querySelectorAll('button') ?? [])]
+    .filter((button) => button.closest('[data-session-crumbs]') === null)
+    .map((button) => button.getAttribute('aria-label') ?? button.textContent?.trim() ?? '');
+};
+
+const nameText = (): string =>
+  document.querySelector('[data-testid="overview-title"]')?.textContent ?? '';
+
 describe('the session head', () => {
   it('renders the same title row and tab strip at the same top on every session tab', () => {
     const shapes = TABS.map(([name, lens]) => {
@@ -184,7 +194,11 @@ describe('the session head', () => {
     go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID, lens: 'context' }) });
     renderWorkspace();
 
-    expect(titleRowLabels()).toEqual(['New', 'More session actions', 'Close session']);
+    expect(titleRowLabels()).toEqual([
+      'New in this session',
+      'More session actions',
+      'Close session',
+    ]);
   });
 
   it('lists Pin, Link work, Copy, Archive and Delete in More session actions', () => {
@@ -231,28 +245,31 @@ describe('the session head', () => {
     expect(selectGridTool({ state: useAppStore.getState(), kind: 'terminal' })).not.toBeNull();
   });
 
-  it('keeps one menu on a detail page: the title row holds New and Close, and no session menu', async () => {
+  it('keeps one menu on a detail page: the trail holds New and Close as icons, and no session menu', async () => {
     go({ to: ARTIFACT_PLACE });
     renderWorkspace();
     await waitFor(() => expect(headOf().getAttribute('data-head-nav')).toBe('crumbs'));
 
-    expect(titleRowLabels()).toEqual(['New', 'Close session']);
+    expect(trailLabels()).toEqual(['New in this session', 'Close session']);
   });
 
-  it('replaces the tabs with Session, Artifacts and the item on an artifact', async () => {
+  it('replaces the tabs with the session name and Artifacts on an artifact, and names the page once', async () => {
     expect(FIRST_ARTIFACT_ID).not.toBeNull();
     go({ to: ARTIFACT_PLACE });
     renderWorkspace();
 
     await waitFor(() => expect(headOf().getAttribute('data-head-nav')).toBe('crumbs'));
     const labels = crumbLabels();
-    expect(labels[0]).toBe('Overview');
-    expect(labels[1]).toBe('Artifacts');
-    expect(labels).toHaveLength(3);
-    expect(headOf().querySelector('[aria-current="page"]')?.textContent).toBe(labels[2]);
+    expect(labels.slice(0, 2)).toEqual([nameText(), 'Artifacts']);
+    const titleRow = headOf().querySelector(
+      '[data-session-head-page] [data-slot="pane-title-row"]',
+    );
+    const current = headOf().querySelector('[aria-current="page"]');
+    expect(titleRow === null).toBe(current !== null);
+    expect(labels).toHaveLength(current === null ? 2 : 3);
   });
 
-  it('draws no back button in the title row, and the first crumb carries the arrow and goes back to the Overview', async () => {
+  it('draws no back button in the title row, and the session name, first in the trail, goes back to the Overview', async () => {
     go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID, lens: 'plans' }) });
     const tab = renderWorkspace();
     expect(document.querySelector('[data-session-back]')).toBeNull();
@@ -263,13 +280,13 @@ describe('the session head', () => {
     await waitFor(() => expect(headOf().getAttribute('data-head-nav')).toBe('crumbs'));
 
     const row = headOf().querySelector('[data-slot="pane-title-row"]');
-    expect(row?.querySelector('[data-session-back]')).toBeNull();
+    expect(row?.querySelector('[data-session-back]') ?? null).toBeNull();
     const backs = document.querySelectorAll<HTMLButtonElement>('[data-session-back]');
     expect(backs).toHaveLength(1);
     const back = backs[0] ?? null;
-    expect(back?.getAttribute('aria-label')).toBe('Back to Overview');
-    expect(back?.closest('[data-session-crumbs]')).not.toBeNull();
-    expect(back?.getAttribute('data-crumb')).toBe('0');
+    expect(back?.getAttribute('data-testid')).toBe('overview-title');
+    expect(back?.closest('[data-session-crumbs] li:first-child')).not.toBeNull();
+    expect(back?.querySelector('svg')).toBeNull();
 
     act(() => back?.click());
 
@@ -278,14 +295,14 @@ describe('the session head', () => {
   });
 
   it.each([
-    ['Artifacts', 1, 'plans'],
-    ['the session overview', 0, null],
-  ] as const)('opens the place of %s when its crumb is pressed', async (_name, index, lens) => {
+    ['Artifacts', '[data-crumb="1"]', 'plans'],
+    ['the session overview', '[data-session-back]', null],
+  ] as const)('opens the place of %s when its crumb is pressed', async (_name, selector, lens) => {
     go({ to: ARTIFACT_PLACE });
     renderWorkspace();
-    await waitFor(() => expect(crumbLabels()).toHaveLength(3));
+    await waitFor(() => expect(crumbLabels().length).toBeGreaterThan(1));
 
-    const crumb = document.querySelector(`[data-crumb="${index}"]`);
+    const crumb = document.querySelector(selector);
     expect(crumb).not.toBeNull();
     if (crumb !== null) {
       fireEvent.click(crumb);
@@ -351,11 +368,15 @@ describe('the session head', () => {
     }));
     useAppStore.setState({ sessionPhaseRuns: { [FLOW_SESSION_ID]: chain } });
     go({ to: sessionPlace({ sessionId: FLOW_SESSION_ID, agentId: ids[4] ?? null }) });
-    render(<SessionCrumbs session={FLOW_SESSION} />);
+    render(
+      <SessionCrumbs
+        session={FLOW_SESSION}
+        name={<span>Harborline checkout retry</span>}
+        isPageNamed
+      />,
+    );
 
-    const labels = crumbLabels();
-    expect(labels[0]).toBe('Overview');
-    expect(labels).toEqual(['Overview', '', 'Chain agent 4', 'Chain agent 5']);
+    expect(crumbLabels()).toEqual(['Harborline checkout retry', '', 'Chain agent 4']);
 
     fireEvent.click(screen.getByRole('button', { name: 'Show hidden crumbs' }));
     const menu = screen.getByRole('menu', { name: 'Hidden crumbs' });
@@ -372,20 +393,36 @@ describe('the session head', () => {
     expect(place.at === 'session' ? place.view.agentId : null).toBe(ids[1]);
   });
 
-  it('draws a loading placeholder for a deep linked agent whose name is not loaded yet', () => {
-    useAppStore.setState({ sessionPhaseRuns: { [FLOW_SESSION_ID]: [] } });
-    go({
-      to: sessionPlace({
-        sessionId: FLOW_SESSION_ID,
-        agentId: brandId<AgentId>({ value: 'mock-agent-not-loaded' }),
-      }),
-    });
-    render(<SessionCrumbs session={FLOW_SESSION} />);
+  it.each([
+    [true, ['Harborline checkout retry']],
+    [false, ['Harborline checkout retry', '']],
+  ] as const)(
+    'names a page once for a deep linked agent whose name is not loaded yet (title row: %s)',
+    (isPageNamed, labels) => {
+      useAppStore.setState({ sessionPhaseRuns: { [FLOW_SESSION_ID]: [] } });
+      go({
+        to: sessionPlace({
+          sessionId: FLOW_SESSION_ID,
+          agentId: brandId<AgentId>({ value: 'mock-agent-not-loaded' }),
+        }),
+      });
+      render(
+        <SessionCrumbs
+          session={FLOW_SESSION}
+          name={<span>Harborline checkout retry</span>}
+          isPageNamed={isPageNamed}
+        />,
+      );
 
-    const current = document.querySelector('[data-crumb-current]');
-    expect(current?.querySelector('[data-crumb-loading]')?.getAttribute('aria-label')).toBe(
-      'Loading',
-    );
-    expect(current?.textContent).toBe('');
-  });
+      expect(crumbLabels()).toEqual(labels);
+      const current = document.querySelector('[data-crumb-current]');
+      if (isPageNamed) {
+        expect(current).toBeNull();
+        return;
+      }
+      expect(current?.querySelector('[data-crumb-loading]')?.getAttribute('aria-label')).toBe(
+        'Loading',
+      );
+    },
+  );
 });
