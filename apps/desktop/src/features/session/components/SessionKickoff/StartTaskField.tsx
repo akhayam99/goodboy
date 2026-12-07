@@ -4,6 +4,7 @@ import { selectSessionDraft } from '../../../../store/slices/sessionDraft/select
 import { PromptField, type PromptFieldFiles } from '../../../../shared/components/PromptField';
 import { START_KIND_COPY } from '../../startKind/startKindCopy';
 import type { StartFieldSlots } from '../StartForm/StartForm';
+import { StartPlusMenu } from '../StartForm/StartPlusMenu';
 import { DraftTasks } from './DraftTasks';
 import { TaskPicker } from './TaskPicker';
 
@@ -51,7 +52,11 @@ export const StartTaskField = ({
         keyLabels={{ send: 'start' }}
         isKickoffField
         suggestion={slots.suggestion}
-        plus={slots.plus}
+        plus={
+          slots.plus === undefined ? undefined : (
+            <StartPlusMenu files={files} isDisabled={isDisabled} entries={slots.plus} />
+          )
+        }
         onKeyDown={slots.onKeyDown}
         footerStart={
           <>

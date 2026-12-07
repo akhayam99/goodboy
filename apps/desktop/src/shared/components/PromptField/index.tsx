@@ -11,7 +11,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { cn, SegmentedTabs, Textarea, type MenuEntry } from '@goodboy/ui';
+import { cn, SegmentedTabs, Textarea } from '@goodboy/ui';
 import {
   ATTACHMENT_LIMIT,
   type PendingAttachment,
@@ -69,7 +69,7 @@ type Props = {
   readonly isInline?: boolean;
   readonly header?: ReactNode;
   readonly suggestion?: ReactNode;
-  readonly plus?: ReadonlyArray<MenuEntry>;
+  readonly plus?: ReactNode;
   readonly footerStart?: ReactNode;
   readonly model?: ReactNode;
   readonly actions?: ReactNode;

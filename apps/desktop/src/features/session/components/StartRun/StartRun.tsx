@@ -11,6 +11,7 @@ import { startRunFileOf } from '../../startRun/startRunFileOf';
 import { startRunWorkflowOf } from '../../startRun/startRunWorkflowOf';
 import type { StartRunSources } from '../../startRun/startRunSources';
 import { RunsStartForm } from '../StartForm/RunsStartForm';
+import { StartPlusMenu } from '../StartForm/StartPlusMenu';
 import { StartRunFileChip } from './StartRunFileChip';
 import type { SessionDraftMount } from '../../../../store/slices/sessionDraft/startSessionFromDraft';
 import { useStartRun } from './useStartRun';
@@ -169,7 +170,11 @@ export const StartRun = ({
               notice={run.filesNotice}
               header={header}
               suggestion={suggestion}
-              plus={plus}
+              plus={
+                plus === undefined ? undefined : (
+                  <StartPlusMenu files={run.files} isDisabled={run.isStarting} entries={plus} />
+                )
+              }
               onKeyDown={onKeyDown}
               footerStart={footerStart}
               model={model}

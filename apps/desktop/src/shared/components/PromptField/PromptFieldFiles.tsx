@@ -1,6 +1,5 @@
-import type { MenuEntry } from '@goodboy/ui';
+import type { ReactNode } from 'react';
 import { PromptFieldAttach } from './PromptFieldAttach';
-import { PromptFieldPlus } from './PromptFieldPlus';
 import type { PromptFieldFiles as Files } from './index';
 
 type Props = {
@@ -9,7 +8,7 @@ type Props = {
   readonly isDisabled: boolean;
   readonly isAttachFull: boolean;
   readonly accept: string;
-  readonly plus: ReadonlyArray<MenuEntry> | undefined;
+  readonly plus: ReactNode;
 };
 
 export const PromptFieldFiles = ({
@@ -21,16 +20,10 @@ export const PromptFieldFiles = ({
   plus,
 }: Props) => (
   <>
-    {plus === undefined ? (
+    {plus === undefined || plus === null ? (
       <PromptFieldAttach files={files} noun={noun} isDisabled={isDisabled || isAttachFull} />
     ) : (
-      <PromptFieldPlus
-        files={files}
-        noun={noun}
-        isDisabled={isDisabled}
-        isAttachFull={isAttachFull}
-        entries={plus}
-      />
+      plus
     )}
     <input
       ref={files.fileInputRef}

@@ -1,17 +1,17 @@
 import { Paperclip, Plus } from '@goodboy/ui/icons';
-import { AnchoredPopover, IconButton, MenuList, useDropdown, type MenuEntry } from '@goodboy/ui';
-import { NAMES } from '../../utils/names';
-import type { PromptFieldFiles } from './index';
+import { AnchoredPopover, IconButton, useDropdown, type MenuEntry } from '@goodboy/ui';
+import { AppMenuList } from '../../../../actions/AppMenuList';
+import { ATTACHMENT_LIMIT } from '../../../../attachments/pendingAttachment';
+import type { PromptFieldFiles } from '../../../../../shared/components/PromptField';
+import { NAMES } from '../../../../../shared/utils/names';
 
 type Props = {
   readonly files: PromptFieldFiles;
-  readonly noun: string;
   readonly isDisabled: boolean;
-  readonly isAttachFull: boolean;
   readonly entries: ReadonlyArray<MenuEntry>;
 };
 
-export const PromptFieldPlus = ({ files, noun, isDisabled, isAttachFull, entries }: Props) => {
+export const StartPlusMenu = ({ files, isDisabled, entries }: Props) => {
   const dropdown = useDropdown({
     disabled: isDisabled,
     align: 'start',
@@ -22,9 +22,9 @@ export const PromptFieldPlus = ({ files, noun, isDisabled, isAttachFull, entries
     {
       kind: 'item',
       key: 'attach',
-      label: `Attach ${noun}`,
+      label: `Attach ${files.noun ?? 'files'}`,
       icon: Paperclip,
-      isDisabled: isAttachFull,
+      isDisabled: files.attachments.length >= ATTACHMENT_LIMIT,
       onSelect: () => files.fileInputRef.current?.click(),
     },
     ...entries,
@@ -43,7 +43,7 @@ export const PromptFieldPlus = ({ files, noun, isDisabled, isAttachFull, entries
         />
       }
     >
-      <MenuList label="Add to the goal" entries={all} onClose={dropdown.close} isAutoFocus />
+      <AppMenuList label="Add to the goal" entries={all} onClose={dropdown.close} />
     </AnchoredPopover>
   );
 };
