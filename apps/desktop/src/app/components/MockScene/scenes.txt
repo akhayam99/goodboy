@@ -29,6 +29,12 @@ agent-running-stop
 agent-tree-lead
 agent-tree-lead-light
 agentlead
+agents-card-1-finished
+agents-card-1-running
+agents-card-10-finished
+agents-card-10-running
+agents-card-3-finished
+agents-card-3-running
 archived-work-merged-dark
 archived-work-merged-light
 archived-work-pr-dark

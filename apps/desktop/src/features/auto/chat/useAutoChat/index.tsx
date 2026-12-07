@@ -71,7 +71,12 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
       claimsReply: ({ text }) => approvedPlanLabelOf({ text }) !== null,
       node: ({ replies }) => (
         <AutoWorkTime session={session}>
-          <AutoTurnCard delegations={batch.delegations} replies={replies}>
+          <AutoTurnCard
+            view={view}
+            delegations={batch.delegations}
+            agents={agents}
+            replies={replies}
+          >
             <AutoDelegationLines
               sessionId={session.id}
               view={view}

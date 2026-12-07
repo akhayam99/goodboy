@@ -94,13 +94,31 @@ session head draw none: their head row holds a state dot (`AgentHead`,
 
 ### Cards
 
-Each cluster of agents is one soft card (`AutoTurnCard`, head `autoCardHeadOf`):
-the noun of its work (**Plan**, **Build**, **Review**), the agent count and the
-word of the loudest child, then flat rows (`AutoChildCard`,
-[children.md](children.md)).
+Every agent the Lead starts in one turn is one agents card (`AutoTurnCard`, head
+`autoCardHeadOf`): the noun of its work (**Plan**, **Build**, **Review**), the
+agent count, `agentsCardProgressOf` (**2 of 3 done**) and the word of the
+loudest child. Under the head, `AgentsCardStrip` draws one segment per agent
+(running pulses, done is quiet, failed red, needs you amber), then one row each
+(`AgentsCardRow`, rows from `agentRowsOf`, one state from `agentRowStateOf`).
+The trace keeps `AutoChildCard` ([children.md](children.md)).
 
-- A batch sits where the Lead launched it: before the first message sent after
-  its first agent started, never moved by a join or a poll.
+- A row reads: state mark (`AgentsCardMark`: a breathing dot while it runs, a
+  check once done, a cross for failed, a stop mark, an amber dot when it needs
+  you), the role, one line and the active time (`DelegationClock`). The line
+  is the title while it runs and the last summary once done; a failed, stopped or
+  blocked row with a result reads **Failed: reason**. The model is the tooltip of
+  the role, never on the row. A row opens its agent, and keeps its menu.
+- A row that appears after the card was first drawn fades in (`animate-fade-in`),
+  and the mark of an agent that settles pops in (`mark-pop`). `useRowArrivals`
+  remembers the rows of the first draw, so nothing moves on load. Under reduced
+  motion the rows draw no class that animates.
+- A settled card with more than six rows folds its done rows behind **Show n
+  finished** (`agentsCardFoldOf`). A failed, stopped or waiting row stays open,
+  and nothing folds while one agent still runs. The open state lives in the
+  window only (`useState`).
+- A turn sits where the Lead launched its first agent: before the first message
+  sent after it, never moved by a join or a poll. A new card starts only after
+  your next message (`turnAgentsOf`).
 - Your plan approval is a quiet line at the head of the next card, **You ·
   Approved plan v1**, never a bubble: an insertion with `claimsReply` takes the
   replies `claimedRepliesOf` gives it, text from `approvedPlanReply`. A message
