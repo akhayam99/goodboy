@@ -32,6 +32,11 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { ToastProvider } from '../../../../shared/components/Toast';
+import {
+  removeWorkflowOf,
+  takeWorkflowOf,
+  workflowControlOf,
+} from '../../../../__tests__/helpers/startWorkflowOf';
 import { providerBudgetStatusFor } from '../../../budget/testing/providerBudgetFixture';
 import { StartRun } from './StartRun';
 
@@ -82,14 +87,11 @@ type KindParams = {
 
 const pickKind = ({ name }: KindParams): void => {
   if (name === 'Preset') {
-    fireEvent.click(screen.getByRole('combobox', { name: 'Workflow' }));
-    fireEvent.click(screen.getByRole('option', { name: /^Fix a layout/ }));
+    takeWorkflowOf({ name: 'Fix a layout' });
     return;
   }
-  const pill = screen.queryByRole('combobox', { name: 'Workflow' });
-  if (pill?.textContent?.includes('Auto') === false) {
-    fireEvent.click(pill);
-    fireEvent.click(screen.getByRole('option', { name: /^Auto/ }));
+  if (workflowControlOf({ name: 'Fix a layout' }) !== null) {
+    removeWorkflowOf({ name: 'Fix a layout' });
   }
 };
 

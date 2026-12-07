@@ -18,10 +18,6 @@ type CheckParams = {
   readonly check: string;
 };
 
-type LikelyParams = {
-  readonly name: string;
-};
-
 export const START_KIND_COPY = {
   plan: {
     leadLine: 'The Lead writes a plan first, then starts the agents it needs.',
@@ -63,14 +59,17 @@ export const START_KIND_COPY = {
   noTasks: 'No open tasks in this workspace',
   removeTask: ({ name }: NameParams) => `Remove ${name}`,
   preset: 'Workflow',
-  pickPreset: 'Pick a workflow',
-  auto: 'Auto',
-  autoWhat: 'The Lead picks one, or plans it alone',
-  autoNoPresets: 'No saved workflows yet. Save a run as a workflow to start from it.',
-  likely: ({ name }: LikelyParams) => `likely ${name}`,
-  likelyMark: ({ name }: LikelyParams) => `Likely ${name}`,
   presetSteps: 'Workflow steps',
   keepSteps: 'Keep its steps as written',
+  useWorkflow: 'Use a workflow',
+  removeWorkflow: 'Remove the workflow',
+  noWorkflows: 'No saved workflows yet. Save a run as a workflow to start from it.',
+  suggestion: {
+    group: 'Workflow suggestion',
+    fits: 'fits this goal',
+    use: 'Use it',
+    hide: 'Hide the suggestion',
+  },
   starting: 'Starting',
   discard: 'Discard',
   goalNeeded: 'Write the goal first.',

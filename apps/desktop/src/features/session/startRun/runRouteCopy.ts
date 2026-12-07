@@ -21,7 +21,6 @@ export const RUN_ROUTE_COPY = {
   leadPlan: ({ name }: NameParams) => `${LEAD_LINE} · plan ${name}`,
   runAs: {
     startsAs: 'Starts as',
-    emptyPresets: START_KIND_COPY.autoNoPresets,
   },
   attachFiles: 'Files go to the run',
   attached: 'Attached to this run',

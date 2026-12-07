@@ -1,6 +1,7 @@
 import { expect } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { startFooterOf } from '../../helpers/startFooterOf';
+import { hasWorkflowControl } from '../../helpers/startWorkflowOf';
 import type {
   IsoDateTime,
   Session,
@@ -243,7 +244,7 @@ export const START_PATHS_ROWS: ReadonlyArray<Row> = [
       expect(screen.queryByRole('group', { name: 'Run settings' })).toBeNull();
       const settings = startFooterOf();
       expect(screen.queryByRole('tablist', { name: 'Plan' })).toBeNull();
-      expect(screen.getByRole('combobox', { name: 'Workflow' }).textContent).toBe('WorkflowAuto');
+      expect(hasWorkflowControl()).toBe(false);
       settings.getByRole('combobox', { name: 'Projects' });
       settings.getByRole('button', { name: /^Initiative level \d/ });
       settings.getByRole('button', { name: /^Limit:/ });

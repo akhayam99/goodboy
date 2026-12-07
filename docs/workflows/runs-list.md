@@ -134,8 +134,7 @@ opens that run. A session with no run shows the field alone.
 `startRoutedRun` (`features/session/startRun/`) goes one of two ways:
 
 - **Start a run** always routes to the `lead` shape (`runRouteOf`) and goes to
-  `spawnAgent` as the Lead (`kindOverride` `auto`). A role named with `@` is plain
-  words.
+  `spawnAgent` as the Lead (`kindOverride` `auto`). An `@` is plain words.
 - `changeRunRoute` starts a second Lead run from a finished one; no route
   makes a plan run any more.
 
@@ -151,9 +150,9 @@ is removed in 0.54.0, two minors on (`docs/versioning.md`). An agent row
 of a role kind opens its agent page with the helper composer. Nothing is migrated
 (`runRoutesSetting.sqlite.test.ts`).
 
-The router never adopts a workflow. A typed `~name` or the Workflow pill picks
-one; `suggestedWorkflowOf` only names the best match on the pill
-(`StartWorkflowPill`). The `runs.defaultShape.*` keys are never read
+The router never adopts a workflow. Only a taken one counts;
+`suggestedWorkflowOf` only offers the best match in a row under the goal
+(`WorkflowSuggestion`). The `runs.defaultShape.*` keys are never read
 ([../versioning.md](../versioning.md#retired-state)).
 
 ### The run kind chip

@@ -12,8 +12,7 @@ A workflow starts one agent per step, next to any you added yourself.
 
 ## Life of an agent
 
-- **Start**: `@` and a role in **Start a run** starts that agent at once, with
-  the rest of the ask as its first message. An agent with no first message yet
+- **Start**: **Start a run** starts a Lead with the ask as its first message. An agent with no first message yet
   reads "Write to start" and does not count as needing you.
 - **Finish**: an agent finishes on its own once its last turn succeeded, it has
   no open question, no turn is starting or running and no child still works.
@@ -58,7 +57,7 @@ no Lead turn after it.
   never more than four at a time. A child that waits on a question can ask for a
   scout or an investigator, one more level and two at most.
 - It is always available, with no switch in Settings. **Start a run** starts it
-  when one agent fits the ask; `@` names a role instead.
+  when one agent fits the ask.
 - A Lead tree is one row in the Overview, one row of **Runs**, and one chat with
   a line per delegation, in the chat
   ([../auto.md](../auto.md)).

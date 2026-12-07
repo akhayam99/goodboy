@@ -70,14 +70,15 @@ describe('what Run as makes Start do', () => {
     expect(gone.route.row).toBe(5);
   });
 
-  it('lets a workflow token typed in the text win over the chip', () => {
+  it('reads a workflow token typed in the text as plain words', () => {
     const result = runAsRouteOf({
-      runAs: { kind: 'autoAgent' },
+      runAs: AUTO_RUN_AS,
       facts: factsOf('~Fix a layout look at this'),
     });
 
-    expect(result.route).toMatchObject({ presetName: 'Fix a layout', row: 1 });
-    expect(result.ask).toBe('look at this');
+    expect(result.route).toMatchObject({ presetName: null, shape: 'lead' });
+    expect(result.preset).toBeNull();
+    expect(result.ask).toBe('~Fix a layout look at this');
   });
 
   it('follows a preset unless the kind says to adapt', () => {

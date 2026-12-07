@@ -1,15 +1,20 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, type KeyboardEvent, type ReactNode } from 'react';
+import type { MenuEntry } from '@goodboy/ui';
 import { StartFailure } from './StartFailure';
 import type { StartSettingItem } from './startSettingsOf';
+import type { StartWorkflowOffer } from './useStartWorkflowOffer';
 
 export type StartFieldSlots = {
   readonly footerStart: ReactNode;
   readonly model: ReactNode;
   readonly actions: ReactNode;
+  readonly suggestion: ReactNode;
+  readonly plus: ReadonlyArray<MenuEntry> | undefined;
+  readonly onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
 };
 
 type Props = {
-  readonly plan: ReactNode;
+  readonly offer: StartWorkflowOffer;
   readonly hint: string | null;
   readonly isRouteHint?: boolean;
   readonly settings: ReadonlyArray<StartSettingItem>;
@@ -22,7 +27,7 @@ type Props = {
 };
 
 export const StartForm = ({
-  plan,
+  offer,
   hint,
   isRouteHint = false,
   settings,
@@ -35,11 +40,13 @@ export const StartForm = ({
 }: Props) => {
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      {plan}
       {field({
         footerStart: settings.map((item) => <Fragment key={item.key}>{item.node}</Fragment>),
         model,
         actions: children,
+        suggestion: offer.suggestion,
+        plus: offer.plus,
+        onKeyDown: offer.onKeyDown,
       })}
       {blocked === null ? null : (
         <p role="status" className="text-meta text-muted-foreground">

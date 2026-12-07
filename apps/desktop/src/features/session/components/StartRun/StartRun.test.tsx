@@ -48,6 +48,12 @@ import { runRoutesKey } from '../../startRun/runRoutesSetting';
 import { startRunEventName } from '../../startRun/startRunEventName';
 import { chooseListboxValue } from '../../../../__tests__/helpers/listbox';
 import { startFooterOf } from '../../../../__tests__/helpers/startFooterOf';
+import {
+  removeWorkflowOf,
+  takeWorkflowOf,
+  openWorkflowControlOf,
+  workflowControlOf,
+} from '../../../../__tests__/helpers/startWorkflowOf';
 import type { AutoLevel } from '@goodboy/core/auto';
 import { LEVEL_COPY, LEVEL_TITLE } from '../../../auto/level/levelCopy';
 import { StartRun } from './StartRun';
@@ -98,6 +104,12 @@ const FIX_A_LAYOUT: Workflow = {
   createdAt: NOW,
   updatedAt: NOW,
 };
+const FIX_A_LAYOUT_TWO: Workflow = {
+  ...FIX_A_LAYOUT,
+  id: brandId<WorkflowId>({ value: 'workflow-audit' }),
+  name: 'Audit the layout',
+  steps: [],
+};
 
 let useAppStore: StoryStore;
 
@@ -111,31 +123,18 @@ type KindParams = {
   readonly name: string;
 };
 
-const workflowPill = (): HTMLElement | null => screen.queryByRole('combobox', { name: 'Workflow' });
-
-const pillOption = ({ name }: KindParams): void => {
-  const pill = workflowPill();
-  if (pill === null) {
-    throw new Error('no workflow pill');
-  }
-  fireEvent.click(pill);
-  fireEvent.click(screen.getByRole('option', { name: new RegExp(`^${name}`) }));
-};
-
 const pickKind = ({ name }: KindParams): void => {
   if (name === 'Preset') {
-    pillOption({ name: 'Fix a layout' });
+    takeWorkflowOf({ name: 'Fix a layout' });
     return;
   }
-  if (workflowPill()?.textContent?.includes('Auto') === false) {
-    pillOption({ name: 'Auto' });
+  if (workflowControlOf({ name: 'Fix a layout' }) !== null) {
+    removeWorkflowOf({ name: 'Fix a layout' });
   }
 };
 
-const isPicked = ({ name }: KindParams): boolean => {
-  const isAuto = workflowPill()?.textContent?.includes('Auto') === true;
-  return isAuto === (name === 'Lead');
-};
+const isPicked = ({ name }: KindParams): boolean =>
+  (workflowControlOf({ name: 'Fix a layout' }) === null) === (name === 'Lead');
 
 type RenderParams = {
   readonly sessionId: SessionId;
@@ -342,28 +341,25 @@ describe('StartRun', () => {
   });
 });
 
-type PickParams = {
-  readonly label: string;
-};
-
-const pickFromMenu = ({ label }: PickParams) => {
-  fireEvent.mouseDown(screen.getByText(label));
-};
-
 const routeLine = () => document.querySelector('[data-run-route-line]')?.textContent ?? '';
 
 describe('StartRun run as', () => {
-  it('opens no role menu on @', () => {
+  it('opens no menu on @ or ~ and keeps them as plain text', () => {
+    useAppStore.setState({ phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
     renderField({ sessionId: SESSION.id });
 
     fireEvent.change(field(), { target: { value: '@' } });
-
     expect(screen.queryAllByRole('option')).toHaveLength(0);
-    expect(screen.queryByRole('combobox', { name: 'Role' })).toBeNull();
+    expect(screen.queryByRole('listbox')).toBeNull();
     expect(field()).toHaveProperty('value', '@');
+
+    fireEvent.change(field(), { target: { value: '~' } });
+    expect(screen.queryAllByRole('option')).toHaveLength(0);
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(field()).toHaveProperty('value', '~');
   });
 
-  it('opens the preset menu on ~ and gives a Lead the preset it picked as its plan', async () => {
+  it('gives a Lead the workflow taken from the plus menu as its plan', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
     useAppStore.setState({
       spawnAgent,
@@ -371,8 +367,7 @@ describe('StartRun run as', () => {
     });
     renderField({ sessionId: SESSION.id });
 
-    fireEvent.change(field(), { target: { value: '~' } });
-    pickFromMenu({ label: 'Fix a layout' });
+    takeWorkflowOf({ name: 'Fix a layout' });
     ask({ text: QUESTION });
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
@@ -395,7 +390,7 @@ describe('StartRun run as', () => {
 
     pickKind({ name: 'Preset' });
 
-    screen.getByText('The Lead starts from Fix a layout and says why when it changes a step.');
+    screen.getByText(/^The Lead runs (the \d+ steps|its one step) as written\.$/);
     expect(document.querySelector('[data-run-route-line]')).toBeNull();
     expect(isPicked({ name: 'Preset' })).toBe(true);
     expect(document.body.textContent).not.toMatch(/preset/i);
@@ -465,25 +460,32 @@ describe('StartRun run as', () => {
     await screen.findByRole('button', { name: levelNameOf({ level: 4 }) });
   });
 
-  it('offers a workflow pill and no Plan row or Role field, and lists a saved workflow', () => {
+  it('has no workflow control, Plan row or Role field until a workflow is taken, and lists every saved workflow in the plus menu', () => {
     renderField({ sessionId: SESSION.id });
 
     expect(screen.queryByRole('tablist', { name: 'Plan' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Workflow' })).toBeNull();
     expect(isPicked({ name: 'Lead' })).toBe(true);
-    fireEvent.click(screen.getByRole('combobox', { name: 'Workflow' }));
-    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
-      expect.stringMatching(/^AutoNo saved workflows yet/),
-    ]);
+    fireEvent.click(screen.getByRole('button', { name: 'Add to message' }));
+    expect(
+      screen.getByRole('menuitem', { name: /^Use a workflow/ }).getAttribute('aria-disabled'),
+    ).toBe('true');
     cleanup();
 
-    useAppStore.setState({ phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
+    useAppStore.setState({
+      phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT, FIX_A_LAYOUT_TWO] },
+    });
     renderField({ sessionId: SESSION.id });
-    fireEvent.click(screen.getByRole('combobox', { name: 'Workflow' }));
-    expect(screen.getAllByRole('option')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Add to message' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Use a workflow/ }));
+    expect(screen.getAllByRole('menuitemradio').map((item) => item.textContent)).toEqual([
+      'Fix a layout',
+      'Audit the layout',
+    ]);
     expect(screen.queryByRole('combobox', { name: 'Role' })).toBeNull();
   });
 
-  it('gives a Lead the workflow the Plan row names, free to change its steps', async () => {
+  it('gives a Lead the workflow taken from the plus menu, kept as written by default', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
     useAppStore.setState({
       spawnAgent,
@@ -492,10 +494,11 @@ describe('StartRun run as', () => {
     renderField({ sessionId: SESSION.id });
 
     pickKind({ name: 'Preset' });
+    openWorkflowControlOf({ name: 'Fix a layout' });
     screen.getByRole('list', { name: 'Workflow steps' });
     expect(
       screen.getByRole<HTMLInputElement>('checkbox', { name: 'Keep its steps as written' }).checked,
-    ).toBe(false);
+    ).toBe(true);
     ask({ text: QUESTION });
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
@@ -504,29 +507,30 @@ describe('StartRun run as', () => {
     expect(JSON.parse(raw ?? '{}')[AGENT]).toMatchObject({
       shape: 'lead',
       presetName: 'Fix a layout',
-      closeness: 'adapt',
+      closeness: 'follow',
     });
   });
 
-  it('keeps the workflow steps as written once the box is checked, and says so', async () => {
+  it('lets the Lead change the steps once the box is unchecked, and says so', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
     useAppStore.setState({ spawnAgent, phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
     renderField({ sessionId: SESSION.id });
 
     pickKind({ name: 'Preset' });
+    openWorkflowControlOf({ name: 'Fix a layout' });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Keep its steps as written' }));
-    screen.getByText(/^The Lead runs (the \d+ steps|its one step) as written\.$/);
+    screen.getByText('The Lead starts from Fix a layout and says why when it changes a step.');
     ask({ text: QUESTION });
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     const raw = await getSetting(storySqlite(), runRoutesKey({ sessionId: SESSION.id }));
     expect(JSON.parse(raw ?? '{}')[AGENT]).toMatchObject({
       presetName: 'Fix a layout',
-      closeness: 'follow',
+      closeness: 'adapt',
     });
   });
 
-  it('starts a Lead on the picked workflow when the text names a role with @', async () => {
+  it('starts a Lead on the taken workflow when the text names a role with @', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
     useAppStore.setState({ spawnAgent, phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
     renderField({ sessionId: SESSION.id });
@@ -536,6 +540,43 @@ describe('StartRun run as', () => {
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ kindOverride: 'auto' });
+  });
+
+  it('takes the workflow a palette Start from picked, without typing it', async () => {
+    const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
+    useAppStore.setState({ spawnAgent, phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
+    renderField({ sessionId: SESSION.id });
+
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent(`goodboy:start-run:${SESSION.id}`, {
+          detail: { text: '', workflowId: FIX_A_LAYOUT.id },
+        }),
+      );
+    });
+
+    await waitFor(() => expect(workflowControlOf({ name: 'Fix a layout' })).not.toBeNull());
+    expect(field()).toHaveProperty('value', '');
+    ask({ text: QUESTION });
+    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
+    expect(spawnAgent.mock.calls[0]?.[1].initialPrompt).toBe(QUESTION);
+    const raw = await getSetting(storySqlite(), runRoutesKey({ sessionId: SESSION.id }));
+    expect(JSON.parse(raw ?? '{}')[AGENT]).toMatchObject({ row: 1, presetName: 'Fix a layout' });
+  });
+
+  it('ignores a palette workflow that is no longer saved', async () => {
+    renderField({ sessionId: SESSION.id });
+
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent(`goodboy:start-run:${SESSION.id}`, {
+          detail: { text: QUESTION, workflowId: 'workflow-deleted' },
+        }),
+      );
+    });
+
+    await waitFor(() => expect(field()).toHaveProperty('value', QUESTION));
+    expect(workflowControlOf({ name: 'Fix a layout' })).toBeNull();
   });
 
   it('starts a preset Lead on the level picked, and leaves the mode of the session alone', async () => {
@@ -634,7 +675,8 @@ describe('StartRun attachments', () => {
       target: { files: [image({ name: 'layout.png' })] },
     });
     await screen.findByRole('button', { name: 'Remove layout.png' });
-    ask({ text: '~Fix a layout center every member page' });
+    pickKind({ name: 'Preset' });
+    ask({ text: 'center every member page' });
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(addGoalAttachments).toHaveBeenCalledWith({ type: 'session', id: SESSION.id }, [

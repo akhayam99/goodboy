@@ -64,7 +64,7 @@ Find an agent, and see who it is before you read its work.
 - **Finished** holds the done and closed agents. A reply you haven't read lifts its row and shows a dot.
 - An archived run leaves Runs and stays on its branch page behind **N archived**.
 - Click a row to open the agent, and use the right click menu for its other actions.
-- Start a new agent from **Start a run** on Runs, or type `@` and a role in its field.
+- Start a new agent from **Start a run** on Runs.
 
 #### State words
 
@@ -284,7 +284,7 @@ A code block in an agent's message has its own header with the language on the l
 
 ### Composer plus menu
 
-Do more from the message box. The **+**, named **Add to message**, opens **Attach files**, **Run a script** (`$`), **Start workflow** (`~`) and **Message an agent** (`@`). `$` lists your saved scripts and the `package.json` scripts you pinned.
+Do more from the message box. The **+**, named **Add to message**, opens **Attach files** and **Run a script** (`$`). `$` lists your saved scripts and the `package.json` scripts you pinned.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-composer-menu-dark.webp">

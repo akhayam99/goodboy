@@ -94,6 +94,17 @@ type RouteOfParams = {
 
 const routeOf = ({ text }: RouteOfParams) => runRouteOf({ facts: { ...FACTS, text } });
 
+type PresetRouteParams = {
+  readonly text: string;
+  readonly preset?: Workflow;
+};
+
+const presetRouteOf = ({ text, preset = LAYOUT }: PresetRouteParams) =>
+  runAsRouteOf({
+    runAs: { kind: 'preset', presetId: preset.id },
+    facts: { ...FACTS, presets: [preset], text },
+  });
+
 const readRoutes = async (): Promise<Readonly<Record<string, RunRoute>>> =>
   parseRunRoutes({
     raw: await getSetting(storySqlite(), runRoutesKey({ sessionId: SESSION.id })),
@@ -133,7 +144,7 @@ describe('startRoutedRun keeps the reason with the run', () => {
 
   it('starts a Lead with the preset you named as its plan', async () => {
     const engines = mockEngines();
-    const result = routeOf({ text: '~Fix a layout the totals table' });
+    const result = presetRouteOf({ text: 'the totals table' });
 
     const started = await startRoutedRun({ sessionId: SESSION.id, result });
 
@@ -162,9 +173,7 @@ describe('startRoutedRun keeps the reason with the run', () => {
       steps: LAYOUT.steps.map((step) => ({ ...step, role: 'implementer', routingLock: lock })),
     };
     useAppStore.setState({ phaseTemplates: { [WORKSPACE.id]: [pinned] } });
-    const result = runRouteOf({
-      facts: { ...FACTS, presets: [pinned], text: '~Fix a layout the totals table' },
-    });
+    const result = presetRouteOf({ preset: pinned, text: 'the totals table' });
 
     await startRoutedRun({ sessionId: SESSION.id, result });
 
@@ -184,9 +193,7 @@ describe('startRoutedRun keeps the reason with the run', () => {
       })),
     };
     useAppStore.setState({ phaseTemplates: { [WORKSPACE.id]: [briefed] } });
-    const result = runRouteOf({
-      facts: { ...FACTS, presets: [briefed], text: '~Fix a layout the totals table' },
-    });
+    const result = presetRouteOf({ preset: briefed, text: 'the totals table' });
 
     await startRoutedRun({ sessionId: SESSION.id, result });
 
@@ -197,7 +204,7 @@ describe('startRoutedRun keeps the reason with the run', () => {
 
   it('hands the route to the spawn so it exists before the first turn', async () => {
     const engines = mockEngines();
-    const result = routeOf({ text: '~Fix a layout the totals table' });
+    const result = presetRouteOf({ text: 'the totals table' });
 
     await startRoutedRun({ sessionId: SESSION.id, result });
 
@@ -213,7 +220,7 @@ describe('startRoutedRun keeps the reason with the run', () => {
 
     await startRoutedRun({
       sessionId: SESSION.id,
-      result: routeOf({ text: '~Fix a layout the totals table' }),
+      result: presetRouteOf({ text: 'the totals table' }),
     });
 
     expect(engines.spawnAgent.mock.calls[0]?.[1]).not.toHaveProperty('stepLocks');
@@ -485,7 +492,7 @@ describe('startRoutedRun carries the guidance of one run', () => {
 describe('startRoutedRun carries the limit of one run', () => {
   it('hands the picked limit to the Lead a preset starts', async () => {
     const engines = mockEngines();
-    const result = routeOf({ text: '~Fix a layout the totals table' });
+    const result = presetRouteOf({ text: 'the totals table' });
 
     await startRoutedRun({ sessionId: SESSION.id, result, limit: { usd: 3, source: 'run' } });
 
@@ -497,7 +504,7 @@ describe('startRoutedRun carries the limit of one run', () => {
 
   it('hands the Lead an explicit no limit when the person chose none', async () => {
     const engines = mockEngines();
-    const result = routeOf({ text: '~Fix a layout the totals table' });
+    const result = presetRouteOf({ text: 'the totals table' });
 
     await startRoutedRun({ sessionId: SESSION.id, result, limit: { usd: null, source: null } });
 
@@ -506,7 +513,7 @@ describe('startRoutedRun carries the limit of one run', () => {
 
   it('leaves the limit to the workspace when the start had no limit to pass', async () => {
     const engines = mockEngines();
-    const result = routeOf({ text: '~Fix a layout the totals table' });
+    const result = presetRouteOf({ text: 'the totals table' });
 
     await startRoutedRun({ sessionId: SESSION.id, result, limit: null });
 

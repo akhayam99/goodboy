@@ -1,5 +1,5 @@
 import type { RunRoute, Workflow } from '@goodboy/types';
-import { leadRouteOf, presetRouteOf } from './routeChoiceOf';
+import { leadRouteOf } from './routeChoiceOf';
 import { routeWordsOf } from './routeWordsOf';
 import { RUN_ROUTE_COPY } from './runRouteCopy';
 
@@ -58,35 +58,6 @@ type TextParams = {
   readonly text: string;
 };
 
-type PickParams = {
-  readonly text: string;
-  readonly names: ReadonlyArray<string>;
-};
-
-type Picked = Readonly<{
-  name: string;
-  rest: string;
-}>;
-
-const pickedOf = ({ text, names }: PickParams): Picked | null => {
-  const lower = text.toLowerCase();
-  const sorted = [...names].sort((first, second) => second.length - first.length);
-  for (const name of sorted) {
-    const token = `~${name.toLowerCase()}`;
-    const at = lower.indexOf(token);
-    if (at === -1) {
-      continue;
-    }
-    const after = lower.charAt(at + token.length);
-    if (after !== '' && /[a-z0-9]/.test(after)) {
-      continue;
-    }
-    const rest = `${text.slice(0, at)}${text.slice(at + token.length)}`.replace(/\s+/g, ' ').trim();
-    return { name, rest };
-  }
-  return null;
-};
-
 const isQuestionOrCheck = ({ text }: TextParams): boolean => {
   const words = routeWordsOf({ text });
   const [first = ''] = words;
@@ -105,24 +76,6 @@ const isSpread = ({ text }: TextParams): boolean => {
 
 export const runRouteOf = ({ facts }: Params): RunRouteResult => {
   const text = facts.text.trim();
-  const named = pickedOf({
-    text,
-    names: facts.presets.map((preset) => preset.name),
-  });
-  const namedPreset =
-    named === null ? null : (facts.presets.find((preset) => preset.name === named.name) ?? null);
-  if (named !== null && namedPreset !== null) {
-    return {
-      route: presetRouteOf({
-        preset: namedPreset,
-        closeness: 'follow',
-        row: 1,
-        why: RUN_ROUTE_COPY.why.picked,
-      }),
-      ask: named.rest,
-      preset: namedPreset,
-    };
-  }
   const words = routeWordsOf({ text });
   if (facts.hasTask || isSpread({ text })) {
     return {

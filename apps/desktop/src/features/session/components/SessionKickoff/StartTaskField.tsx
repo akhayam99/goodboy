@@ -50,6 +50,9 @@ export const StartTaskField = ({
         maxRows={8}
         keyLabels={{ send: 'start' }}
         isKickoffField
+        suggestion={slots.suggestion}
+        plus={slots.plus}
+        onKeyDown={slots.onKeyDown}
         footerStart={
           <>
             {hasTask ? null : <TaskPicker workspaceId={workspaceId} isDisabled={isDisabled} />}

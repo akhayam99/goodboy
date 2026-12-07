@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { useState } from 'react';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { MenuEntry } from '@goodboy/ui';
 import { usePendingAttachments } from '../../hooks/usePendingAttachments';
 import { shortcutGlyphs } from '../../keyboard/registry';
 import { shortcutWords } from '../../keyboard/shortcutWords';
@@ -13,6 +14,8 @@ type HarnessProps = {
   readonly withFiles: boolean;
   readonly canSendNow?: boolean;
   readonly hasPreview?: boolean;
+  readonly hasPlus?: boolean;
+  readonly picked?: Array<string>;
   readonly sent: Array<{ readonly mode: PromptSubmitMode; readonly text: string }>;
 };
 
@@ -21,6 +24,8 @@ const Harness = ({
   withFiles,
   canSendNow = false,
   hasPreview = false,
+  hasPlus = false,
+  picked = [],
   sent,
 }: HarnessProps) => {
   const [value, setValue] = useState('');
@@ -37,6 +42,19 @@ const Harness = ({
       hasPreview={hasPreview}
       notice={notice}
       keyLabels={{ send: 'send', now: 'send now' }}
+      suggestion={hasPlus ? <p>Fix a layout fits this goal</p> : null}
+      {...(hasPlus && {
+        plus: [
+          {
+            kind: 'item',
+            key: 'use-workflow',
+            label: 'Use a workflow',
+            onSelect: () => {
+              picked.push('use-workflow');
+            },
+          } satisfies MenuEntry,
+        ],
+      })}
       {...(withFiles && {
         files: {
           attachments: pending.attachments,
@@ -305,5 +323,24 @@ describe('PromptField preview', () => {
     render(<Harness kind="message" withFiles={false} hasPreview sent={sent} />);
     fireEvent.click(screen.getByRole('tab', { name: 'Preview' }));
     expect((await screen.findByTestId('prompt-preview')).textContent).toBe('Nothing to preview');
+  });
+
+  it('shows the suggestion and a plus menu that keeps Attach files and adds the given entries', () => {
+    const picked: Array<string> = [];
+    render(<Harness kind="message" withFiles hasPlus picked={picked} sent={[]} />);
+
+    screen.getByText('Fix a layout fits this goal');
+    fireEvent.click(screen.getByRole('button', { name: 'Add to message' }));
+    screen.getByRole('menuitem', { name: /^Attach/ });
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Use a workflow' }));
+
+    expect(picked).toEqual(['use-workflow']);
+  });
+
+  it('keeps the plain attach button when no plus entries are given', () => {
+    render(<Harness kind="message" withFiles sent={[]} />);
+
+    expect(screen.queryByRole('button', { name: 'Add to message' })).toBeNull();
+    expect(screen.queryByText('Fix a layout fits this goal')).toBeNull();
   });
 });

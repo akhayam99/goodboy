@@ -11,7 +11,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { getSetting, insertSession, insertWorkspace, setSetting } from '@goodboy/db';
 import {
   brandId,
@@ -40,6 +40,7 @@ const AGENT = brandId<AgentId>({ value: 'agent-notify-relay' });
 const LAYOUT_ID = brandId<WorkflowId>({ value: 'workflow-layout' });
 const NOW = brandId<IsoDateTime>({ value: '2026-10-22T09:00:00.000Z' });
 const LAYOUT_ASK = 'Fix the layout of the Harborline billing page';
+const LAYOUT_ASK_LONGER = `${LAYOUT_ASK} before the Northwind demo`;
 const FIX_A_LAYOUT: Workflow = {
   id: LAYOUT_ID,
   workspaceId: WORKSPACE.id,
@@ -74,19 +75,18 @@ type SpawnFn = ReturnType<StoryStore['getState']>['spawnAgent'];
 
 const field = () => screen.getByRole('textbox', { name: 'Start a run' });
 
-const pill = () => screen.getByRole('combobox', { name: 'Workflow' });
+const offer = () => screen.queryByRole('group', { name: 'Workflow suggestion' });
 
-const likelyText = (): string | null => {
-  const text = pill().textContent ?? '';
-  return text.includes('likely') ? text : null;
-};
+const control = () => screen.queryByRole('button', { name: 'Workflow Fix a layout' });
 
 const routeLine = () => document.querySelector('[data-run-route-line]')?.textContent ?? '';
 
-const isWorkflowPicked = (): boolean =>
-  (pill().textContent ?? '').includes('Fix a layout') && likelyText() === null;
+const pause = () => act(() => vi.advanceTimersByTimeAsync(700));
+
+const waitForOffer = () => waitFor(() => expect(offer()).not.toBeNull(), { timeout: 3000 });
 
 const renderField = (): void => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
   render(
     <ToastProvider>
       <StartRun workspaceId={WORKSPACE.id} sessionId={SESSION.id} />
@@ -117,17 +117,25 @@ beforeEach(async () => {
   });
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 describe('StartRun workflow suggestion', () => {
-  it('suggests the workflow, then starts a Lead without it', async () => {
+  it('offers the workflow under the goal after a pause, with its step count, and picks nothing', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
     useAppStore.setState({ spawnAgent });
     renderField();
 
     fireEvent.change(field(), { target: { value: LAYOUT_ASK } });
 
-    await waitFor(() => expect(likelyText()).toBe('WorkflowAuto · likely Fix a layout'));
+    expect(offer()).toBeNull();
+    await waitForOffer();
+    within(screen.getByRole('group', { name: 'Workflow suggestion' })).getByText(
+      /fits this goal · 2 steps/,
+    );
+    expect(control()).toBeNull();
     expect(routeLine()).not.toContain('Fix a layout');
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
 
@@ -136,31 +144,140 @@ describe('StartRun workflow suggestion', () => {
     expect(await storedRoute()).toMatchObject({ shape: 'lead', presetName: null });
   });
 
-  it('gives a Lead the likely workflow once you pick it, free to change its steps', async () => {
+  it('takes the workflow on Tab, keeps its steps as written, and gives the Lead it starts that workflow', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
     useAppStore.setState({ spawnAgent });
     renderField();
-
     fireEvent.change(field(), { target: { value: LAYOUT_ASK } });
-    await waitFor(() => expect(likelyText()).not.toBeNull());
-    fireEvent.click(pill());
-    fireEvent.click(screen.getByRole('option', { name: /^Fix a layout/ }));
+    await waitForOffer();
 
-    expect(isWorkflowPicked()).toBe(true);
-    expect(screen.getByRole('checkbox', { name: 'Keep its steps as written' })).toHaveProperty(
+    const isNotPrevented = fireEvent.keyDown(field(), { key: 'Tab' });
+
+    expect(isNotPrevented).toBe(false);
+    expect(offer()).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Workflow Fix a layout' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Workflow' }));
+    dialog.getByRole('list', { name: 'Workflow steps' });
+    expect(dialog.getByRole('checkbox', { name: 'Keep its steps as written' })).toHaveProperty(
       'checked',
-      false,
+      true,
     );
-    expect(likelyText()).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(spawnAgent.mock.calls[0]?.[1].initialPrompt).toBe(LAYOUT_ASK);
     expect(await storedRoute()).toMatchObject({
       row: 1,
-      closeness: 'adapt',
+      closeness: 'follow',
       presetName: 'Fix a layout',
     });
+  });
+
+  it('takes the workflow from the Use it button', async () => {
+    renderField();
+    fireEvent.change(field(), { target: { value: LAYOUT_ASK } });
+    await waitForOffer();
+
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Workflow suggestion' })).getByRole('button', {
+        name: /^Use it/,
+      }),
+    );
+
+    expect(offer()).toBeNull();
+    expect(control()).not.toBeNull();
+  });
+
+  it('hides the suggestion on Escape for this goal and offers it again for a new goal', async () => {
+    renderField();
+    fireEvent.change(field(), { target: { value: LAYOUT_ASK } });
+    await waitForOffer();
+
+    fireEvent.keyDown(field(), { key: 'Escape' });
+
+    expect(offer()).toBeNull();
+    await pause();
+    expect(offer()).toBeNull();
+    expect(control()).toBeNull();
+    fireEvent.change(field(), { target: { value: '' } });
+    fireEvent.change(field(), { target: { value: LAYOUT_ASK } });
+    await waitForOffer();
+  });
+
+  it('hides the suggestion from its close button', async () => {
+    renderField();
+    fireEvent.change(field(), { target: { value: LAYOUT_ASK } });
+    await waitForOffer();
+
+    fireEvent.click(
+      within(screen.getByRole('group', { name: 'Workflow suggestion' })).getByRole('button', {
+        name: 'Hide the suggestion',
+      }),
+    );
+
+    expect(offer()).toBeNull();
+    await pause();
+    expect(offer()).toBeNull();
+  });
+
+  it('drops a suggestion computed for older text, and offers again only after the pause', async () => {
+    renderField();
+    fireEvent.change(field(), { target: { value: LAYOUT_ASK } });
+    await waitForOffer();
+
+    fireEvent.change(field(), { target: { value: LAYOUT_ASK_LONGER } });
+    expect(offer()).toBeNull();
+    await waitForOffer();
+
+    fireEvent.change(field(), { target: { value: 'Which notify-relay handler fires twice?' } });
+    expect(offer()).toBeNull();
+    await pause();
+    expect(offer()).toBeNull();
+  });
+
+  it('does not take the workflow on Tab while no suggestion is shown', () => {
+    renderField();
+    fireEvent.change(field(), { target: { value: LAYOUT_ASK } });
+
+    const isNotPrevented = fireEvent.keyDown(field(), { key: 'Tab' });
+
+    expect(isNotPrevented).toBe(true);
+    expect(control()).toBeNull();
+  });
+
+  it('removes a taken workflow from its control and does not offer it again for this goal', async () => {
+    const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
+    useAppStore.setState({ spawnAgent });
+    renderField();
+    fireEvent.change(field(), { target: { value: LAYOUT_ASK } });
+    await waitForOffer();
+    fireEvent.keyDown(field(), { key: 'Tab' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Workflow Fix a layout' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Remove the workflow' }));
+
+    expect(control()).toBeNull();
+    await pause();
+    expect(offer()).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
+    expect(await storedRoute()).toMatchObject({ shape: 'lead', presetName: null });
+  });
+
+  it('adapts the steps once Keep its steps as written is unchecked', async () => {
+    const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
+    useAppStore.setState({ spawnAgent });
+    renderField();
+    fireEvent.change(field(), { target: { value: LAYOUT_ASK } });
+    await waitForOffer();
+    fireEvent.keyDown(field(), { key: 'Tab' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Workflow Fix a layout' }));
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Keep its steps as written' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
+
+    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
+    expect(await storedRoute()).toMatchObject({ closeness: 'adapt', presetName: 'Fix a layout' });
   });
 
   it('still suggests the workflow when an older build saved a lead or plan default', async () => {
@@ -170,15 +287,16 @@ describe('StartRun workflow suggestion', () => {
 
     fireEvent.change(field(), { target: { value: LAYOUT_ASK } });
 
-    await waitFor(() => expect(likelyText()).toBe('WorkflowAuto · likely Fix a layout'));
+    await waitForOffer();
   });
 
-  it('suggests nothing for an ask that fits no workflow', () => {
+  it('suggests nothing for an ask that fits no workflow', async () => {
     renderField();
 
     fireEvent.change(field(), { target: { value: 'Which notify-relay handler fires twice?' } });
 
     expect(routeLine()).toContain('A question or a check');
-    expect(likelyText()).toBeNull();
+    await pause();
+    expect(offer()).toBeNull();
   });
 });

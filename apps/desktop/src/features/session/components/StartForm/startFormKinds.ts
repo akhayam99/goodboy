@@ -3,11 +3,11 @@ import type { StartKind, StartShape } from '../../../../store/slices/sessionDraf
 
 export type StartFormKind = 'lead' | 'preset';
 
-export type StartSettingKey = 'where' | 'level' | 'limit' | 'guidance';
+export type StartSettingKey = 'where' | 'level' | 'limit' | 'guidance' | 'workflow';
 
 const START_KIND_SETTINGS = {
-  lead: ['where', 'level', 'limit', 'guidance'],
-  preset: ['where', 'level', 'limit', 'guidance'],
+  lead: ['where', 'level', 'limit', 'guidance', 'workflow'],
+  preset: ['where', 'level', 'limit', 'guidance', 'workflow'],
 } as const satisfies Record<StartFormKind, ReadonlyArray<StartSettingKey>>;
 
 const START_PICK_SETTINGS = [
@@ -15,6 +15,7 @@ const START_PICK_SETTINGS = [
   'level',
   'limit',
   'guidance',
+  'workflow',
 ] as const satisfies ReadonlyArray<StartSettingKey>;
 
 type UsedParams = {

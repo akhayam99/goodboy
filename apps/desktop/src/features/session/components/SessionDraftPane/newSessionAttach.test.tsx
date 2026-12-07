@@ -193,9 +193,10 @@ describe('New session field attachments', () => {
     );
   });
 
-  it('takes a file from the attach button', async () => {
+  it('takes a file from the plus menu', async () => {
     await openPage();
-    within(goalField()).getByRole('button', { name: 'Attach files' });
+    fireEvent.click(within(goalField()).getByRole('button', { name: 'Add to message' }));
+    screen.getByRole('menuitem', { name: 'Attach files' });
 
     fireEvent.change(within(goalField()).getByLabelText('Choose files to attach'), {
       target: { files: [image('acme-dashboard.png')] },

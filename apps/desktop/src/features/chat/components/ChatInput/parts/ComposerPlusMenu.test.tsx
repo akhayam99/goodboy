@@ -12,9 +12,9 @@ describe('ComposerPlusMenu', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add to message' }));
     screen.getByText('Run a script');
     screen.getByText('$');
-    screen.getByText('Message an agent');
-    screen.getByText('@');
     screen.getByText('Attach files');
+    expect(screen.queryByText('Message an agent')).toBeNull();
+    expect(screen.queryByText('@')).toBeNull();
   });
 
   it('calls onAttachFiles and closes when that entry is picked', () => {

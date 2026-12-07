@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Button, OptionalTooltip } from '@goodboy/ui';
-import type { SessionId, WorkspaceId } from '@goodboy/types';
+import type { SessionId, Workflow, WorkspaceId } from '@goodboy/types';
 import { NAMES } from '../../../../shared/utils/names';
 import type { AutoTreeLimitModel } from '../../../auto/useAutoTreeLimit';
 import { limitKindOfRoute } from '../../startRun/limitKindOfRoute';
@@ -10,10 +10,9 @@ import { RUN_ROUTE_COPY } from '../../startRun/runRouteCopy';
 import { RunModelChip } from '../StartRun/RunModelChip';
 import { StartRunBranchChip } from '../StartRun/StartRunBranchChip';
 import type { StartRunModel } from '../StartRun/useStartRun';
-import { liveStepsOf } from './liveStepsOf';
 import { StartForm, type StartFieldSlots } from './StartForm';
-import { StartWorkflowPill } from './StartWorkflowPill';
-import { StartWorkflowSteps } from './StartWorkflowSteps';
+import { StartWorkflowControl } from './StartWorkflowControl';
+import { useStartWorkflowOffer } from './useStartWorkflowOffer';
 import {
   startAsksOf,
   startFormNoteOf,
@@ -24,6 +23,10 @@ import {
 import { useMergeReachLine } from '../../../../shared/hooks/useMergeReachLine';
 import { usePullRequestFromSetting } from '../../../../shared/hooks/usePullRequestFromSetting';
 import { startSettingItemsOf } from './startSettingItemsOf';
+
+type TakeParams = {
+  readonly workflow: Workflow;
+};
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -72,8 +75,17 @@ export const RunsStartForm = ({
       ? (presets.find((preset) => preset.id === runAs.presetId) ?? null)
       : null;
   const closeness = runAs.kind === 'preset' ? (runAs.closeness ?? 'follow') : 'follow';
-  const steps = liveStepsOf({ workflow });
-  const suggestion = kind === null ? run.suggestion : null;
+  const takeWorkflow = ({ workflow: next }: TakeParams): void =>
+    run.setRunAs({ kind: 'preset', presetId: next.id, closeness: 'follow' });
+  const offer = useStartWorkflowOffer({
+    text: run.text,
+    presets,
+    candidate: kind === null ? run.suggestion : null,
+    takenId: workflow === null ? null : workflow.id,
+    isDisabled: isStarting,
+    isOffered: !isPlanHidden,
+    onTake: takeWorkflow,
+  });
   const reason = blockedReason ?? startReasonOf({ hasGoal: hasText });
 
   const note =
@@ -100,6 +112,18 @@ export const RunsStartForm = ({
           onChange={run.setMountId}
         />
       ),
+    workflow:
+      workflow === null || isPlanHidden ? null : (
+        <StartWorkflowControl
+          workflow={workflow}
+          closeness={closeness}
+          isDisabled={isStarting}
+          onCloseness={({ next }) =>
+            runAs.kind === 'preset' ? run.setRunAs({ ...runAs, closeness: next }) : undefined
+          }
+          onRemove={() => run.setRunAs(AUTO_RUN_AS)}
+        />
+      ),
     asks,
     level: {
       value: run.level,
@@ -117,36 +141,7 @@ export const RunsStartForm = ({
 
   return (
     <StartForm
-      plan={
-        isPlanHidden ? null : (
-          <div className="flex min-w-0 flex-col gap-2">
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <StartWorkflowPill
-                presets={presets}
-                workflow={workflow}
-                likely={suggestion}
-                closeness={closeness}
-                isDisabled={isStarting}
-                onPick={({ next }) =>
-                  run.setRunAs(
-                    next === null
-                      ? AUTO_RUN_AS
-                      : {
-                          kind: 'preset',
-                          presetId: next.id,
-                          closeness: runAs.kind === 'preset' ? closeness : 'adapt',
-                        },
-                  )
-                }
-                onCloseness={({ next }) =>
-                  runAs.kind === 'preset' ? run.setRunAs({ ...runAs, closeness: next }) : undefined
-                }
-              />
-            </div>
-            {steps.length > 0 ? <StartWorkflowSteps steps={steps} /> : null}
-          </div>
-        )
-      }
+      offer={offer}
       model={<RunModelChip workspaceId={workspaceId} model={run.model} isDisabled={isStarting} />}
       hint={shownHint}
       isRouteHint={isRouting && hasText}

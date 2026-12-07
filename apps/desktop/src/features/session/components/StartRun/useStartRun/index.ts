@@ -7,6 +7,7 @@ import type {
   SessionId,
   Workflow,
   WorkflowAutonomy,
+  WorkflowId,
   WorkspaceId,
 } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
@@ -52,6 +53,10 @@ type Params = {
   readonly onLaunched?: () => void;
 };
 
+type TakeWorkflowParams = {
+  readonly workflowId: WorkflowId;
+};
+
 export type StartRunModel = Readonly<{
   text: string;
   setText: (text: string) => void;
@@ -65,6 +70,7 @@ export type StartRunModel = Readonly<{
   error: string | null;
   runAs: RunAs;
   setRunAs: (runAs: RunAs) => void;
+  takeWorkflow: (params: TakeWorkflowParams) => void;
   route: RunRouteResult;
   suggestion: Workflow | null;
   level: AutoLevel;
@@ -245,6 +251,17 @@ export const useStartRun = ({
   const presets = useMemo(
     () => (templates ?? NO_WORKFLOWS).filter((workflow) => workflow.isPreset === true),
     [templates],
+  );
+  const takeWorkflow = useCallback(
+    ({ workflowId }: TakeWorkflowParams): void => {
+      const isKnown = (useAppStore.getState().phaseTemplates[workspaceId] ?? NO_WORKFLOWS).some(
+        (workflow) => workflow.isPreset === true && workflow.id === workflowId,
+      );
+      if (isKnown) {
+        setRunAs({ kind: 'preset', presetId: workflowId, closeness: 'follow' });
+      }
+    },
+    [workspaceId],
   );
   const { route, suggestion } = useMemo(() => {
     const asked = text.trim();
@@ -465,6 +482,7 @@ export const useStartRun = ({
     error,
     runAs,
     setRunAs,
+    takeWorkflow,
     route,
     suggestion,
     level: pickedLevel ?? appliedLevel,

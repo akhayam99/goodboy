@@ -18,7 +18,7 @@ export type RunRoute = Readonly<{
 
 const textOrNull = (value: unknown): string | null => (typeof value === 'string' ? value : null);
 
-const LEAD_CHOICE = 'Lead';
+const ROLE_ROUTE_READER = { removedIn: '0.54.0', choice: 'Lead' } as const;
 
 type ParseParams = {
   readonly value: unknown;
@@ -39,7 +39,7 @@ export const parseRunRoute = ({ value }: ParseParams): RunRoute | null => {
       row,
       presetName: null,
       closeness: null,
-      choice: LEAD_CHOICE,
+      choice: ROLE_ROUTE_READER.choice,
       why: value.why,
       ...(typeof value.ask === 'string' && { ask: value.ask }),
     };

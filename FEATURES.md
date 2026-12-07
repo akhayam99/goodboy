@@ -119,7 +119,7 @@ The Commits section of the Branch page lets you clean up a branch before it goes
 
 A workflow runs several agents in one session, each step with its own role, model and effort. Use it to split a job into steps such as scout, plan, implement and review, and to steer the run while it goes. You choose how much it asks you and how much it may spend.
 
-- **Run a preset**: To run a preset, pick it in the Workflow pill of Start a run, or type ~ and its name.
+- **Run a preset**: To run a preset, take the one Start a run offers under your goal, or pick it in Use a workflow in the + menu.
 - **Older runs**: A run started before every run had a Lead is kept as a note.
 - **Every run**: Set what every new run starts with on the Every run tab of Workflows, between Workflows and Saved steps.
 - **Limit**: Cap what a run or a session can spend, and choose Pause runs or Warn only.

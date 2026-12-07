@@ -17,7 +17,7 @@ type Params = {
 
 export const runAsRouteOf = ({ runAs, facts }: Params): RunRouteResult => {
   const typed = runRouteOf({ facts });
-  if (runAs.kind === 'auto' || typed.route.why === RUN_ROUTE_COPY.why.picked) {
+  if (runAs.kind === 'auto') {
     return typed;
   }
   const ask = facts.text.trim();

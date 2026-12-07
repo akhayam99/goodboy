@@ -55,7 +55,7 @@ One fixed list of sections, ranked by state, empty ones hidden:
    else the one that needs you, is live or is queued, with its state; its verbs in
    state order (Answer, Start run, Continue step, Start next step, Retry step, Stop
    run); **Open Runs**. **Start from** each preset (`startRunFromPresetEntries`) opens
-   Start a run with `~` and the preset name.
+   Start a run with that workflow taken.
 4. **Recent**, this session's agents first, then four fixed groups by `kind`
    (`EMPTY_SECTION_KINDS` in `commandList.ts`).
 

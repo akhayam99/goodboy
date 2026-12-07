@@ -29,6 +29,13 @@ import {
   seedBoardScene,
 } from '../../../../app/components/MockScene/scenes/BoardScene';
 import { LEVEL_COPY, LEVEL_TITLE } from '../../../auto/level/levelCopy';
+import {
+  hasWorkflowControl,
+  openWorkflowControlOf,
+  removeWorkflowOf,
+  takeWorkflowOf,
+  workflowControlOf,
+} from '../../../../__tests__/helpers/startWorkflowOf';
 import { SessionDraftPane } from '.';
 
 let useAppStore: StoryStore;
@@ -238,17 +245,22 @@ type KindParams = {
   readonly name: RegExp;
 };
 
-const workflowPill = (): HTMLElement | null => screen.queryByRole('combobox', { name: 'Workflow' });
+const WORKFLOW_NAME = 'Scout, plan, build';
 
-const isAuto = (): boolean => workflowPill()?.textContent?.includes('Auto') === true;
+const offerOf = (): HTMLElement | null =>
+  screen.queryByRole('group', { name: 'Workflow suggestion' });
+
+const isAuto = (): boolean => workflowControlOf({ name: WORKFLOW_NAME }) === null;
 
 const pickKind = async ({ name }: KindParams): Promise<void> => {
   if (name.source === '^Preset') {
-    await chooseOption({ box: 'Workflow', option: /Scout, plan, build/ });
+    takeWorkflowOf({ name: WORKFLOW_NAME });
+    await settle();
     return;
   }
   if (!isAuto()) {
-    await chooseOption({ box: 'Workflow', option: /^Auto/ });
+    removeWorkflowOf({ name: WORKFLOW_NAME });
+    await settle();
   }
 };
 
@@ -287,13 +299,14 @@ describe('New session page', () => {
     expect(screen.queryByText(/~ workflows/)).toBeNull();
   });
 
-  it('has no Plan row and no Role field, only the Workflow pill above the box for now', async () => {
+  it('has no Plan row, no Role field and no workflow control until a workflow is taken', async () => {
     await openPage();
 
     expect(screen.queryByRole('tablist', { name: 'Plan' })).toBeNull();
     expect(screen.queryByRole('combobox', { name: 'Role' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Workflow' })).toBeNull();
     expect(screen.queryByText('One agent')).toBeNull();
-    expect(workflowPill()?.textContent).toBe('WorkflowAuto');
+    expect(isAuto()).toBe(true);
     expect(screen.queryByRole('button', { name: /^How: / })).toBeNull();
   });
 
@@ -314,8 +327,10 @@ describe('New session page', () => {
     await pickKind({ name: /^Preset/ });
 
     expect(isPicked({ name: /^Preset/ })).toBe(true);
-    screen.getByRole('combobox', { name: 'Workflow' });
+    expect(hasWorkflowControl()).toBe(true);
+    openWorkflowControlOf({ name: WORKFLOW_NAME });
     screen.getByRole('checkbox', { name: 'Keep its steps as written' });
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
     await pickKind({ name: /^Preset/ });
     expect(isPicked({ name: /^Preset/ })).toBe(true);
     await pickKind({ name: /^Lead/ });
@@ -377,7 +392,7 @@ describe('New session page', () => {
     await openPage();
 
     expect(isPicked({ name: /^Lead/ })).toBe(true);
-    expect(workflowPill()?.textContent).toBe('WorkflowAuto');
+    expect(isAuto()).toBe(true);
   });
 
   it('starts a Lead with the goal after an old agent start was saved for the workspace', async () => {
@@ -421,17 +436,18 @@ describe('New session page', () => {
     );
   });
 
-  it('starts a Lead with the preset named with ~ as its plan after creating the session', async () => {
+  it('reads ~ and the workflow name as plain words and starts a Lead with the goal as typed', async () => {
     useAppStore.setState({ startSessionFromDraft: startThenRun, loadSetting: noSetting });
     await openPage();
 
     fireEvent.change(textBox('Goal'), { target: { value: `~Scout, plan, build ${GOAL}` } });
+    expect(isAuto()).toBe(true);
     fireEvent.click(startButton());
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(spawnAgent.mock.calls[0]?.[0]).toBe(cameFrom.id);
     expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ kindOverride: 'auto' });
-    expect(spawnAgent.mock.calls[0]?.[1].initialPrompt).toBe(GOAL);
+    expect(spawnAgent.mock.calls[0]?.[1].initialPrompt).toBe(`~Scout, plan, build ${GOAL}`);
   });
 
   it('starts an older Orchestrated pick as a Lead', async () => {
@@ -472,7 +488,6 @@ describe('New session page', () => {
     });
     await openPage();
     await pickKind({ name: /^Preset/ });
-    await chooseOption({ box: 'Workflow', option: /Scout, plan, build/ });
     await pickLevel({ level: 4 });
     typeGoal(GOAL);
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
@@ -483,31 +498,51 @@ describe('New session page', () => {
     );
   });
 
-  it('names the workflow that fits on the Auto pill, and picking it is free to change steps', async () => {
+  it('offers the workflow that fits inside the box, takes it on Tab and gives the Lead it starts that workflow', async () => {
     useAppStore.setState({
       startSessionFromDraft: startThenRun,
       loadSetting: noSetting,
     });
     await openPage();
     typeGoal(GOAL);
-    expect(workflowPill()?.textContent).toBe('WorkflowAuto');
+    expect(offerOf()).toBeNull();
 
     typeGoal(FITTING_GOAL);
-    expect(workflowPill()?.textContent).toBe('WorkflowAuto · likely Scout, plan, build');
+    expect(offerOf()).toBeNull();
+    await waitFor(() => expect(offerOf()).not.toBeNull(), { timeout: 3000 });
     expect(document.querySelector('[data-run-route-line]')?.textContent).not.toContain(
       'Scout, plan, build',
     );
-    await chooseOption({ box: 'Workflow', option: /^Scout, plan, build/ });
+    fireEvent.keyDown(textBox('Goal'), { key: 'Tab' });
 
+    expect(offerOf()).toBeNull();
     expect(isPicked({ name: /^Preset/ })).toBe(true);
+    openWorkflowControlOf({ name: WORKFLOW_NAME });
     expect(
       screen.getByRole<HTMLInputElement>('checkbox', { name: 'Keep its steps as written' }).checked,
-    ).toBe(false);
-    screen.getByText(
-      'The Lead starts from Scout, plan, build and says why when it changes a step.',
-    );
+    ).toBe(true);
+    expect(useAppStore.getState().sessionDrafts[WORKSPACE_ID]).toMatchObject({
+      workflowId: PRESET_ID,
+      presetCloseness: 'follow',
+    });
     fireEvent.click(startButton());
 
+    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
+    expect(spawnAgent.mock.calls[0]?.[1].initialPrompt).toBe(FITTING_GOAL);
+  });
+
+  it('hides the suggestion on Escape and never starts a workflow nobody took', async () => {
+    useAppStore.setState({ startSessionFromDraft: startThenRun, loadSetting: noSetting });
+    await openPage();
+    typeGoal(FITTING_GOAL);
+    await waitFor(() => expect(offerOf()).not.toBeNull(), { timeout: 3000 });
+
+    fireEvent.keyDown(textBox('Goal'), { key: 'Escape' });
+
+    expect(offerOf()).toBeNull();
+    expect(isAuto()).toBe(true);
+    expect(useAppStore.getState().sessionDrafts[WORKSPACE_ID]?.workflowId ?? null).toBeNull();
+    fireEvent.click(startButton());
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(spawnAgent.mock.calls[0]?.[1].initialPrompt).toBe(FITTING_GOAL);
   });
@@ -525,7 +560,7 @@ describe('New session page', () => {
     });
     await openPage();
 
-    expect(workflowPill()?.textContent).toBe('WorkflowAuto');
+    expect(isAuto()).toBe(true);
     typeGoal(GOAL);
     fireEvent.click(startButton());
 
@@ -557,8 +592,12 @@ describe('New session page', () => {
     await pickKind({ name: /^Preset/ });
     typeGoal(GOAL);
 
+    openWorkflowControlOf({ name: WORKFLOW_NAME });
     const steps = screen.getByRole('list', { name: 'Workflow steps' });
     expect(within(steps).getAllByRole('listitem')).toHaveLength(1);
+    screen.getByText('The Lead runs its one step as written.');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Keep its steps as written' }));
+    screen.getByText(`The Lead starts from ${WORKFLOW_NAME} and says why when it changes a step.`);
     fireEvent.click(screen.getByRole('checkbox', { name: 'Keep its steps as written' }));
     screen.getByText('The Lead runs its one step as written.');
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
@@ -593,7 +632,6 @@ describe('New session page', () => {
     });
     await openPage();
     await pickKind({ name: /^Preset/ });
-    await chooseOption({ box: 'Workflow', option: /Scout, plan, build/ });
     typeGoal(GOAL);
 
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
@@ -734,7 +772,6 @@ describe('New session limit by kind', () => {
     await openPage();
     await pickKind({ name: /^Preset/ });
     typeGoal(GOAL);
-    await chooseOption({ box: 'Workflow', option: /Scout, plan, build/ });
     screen.getByRole('button', { name: RUN_DEFAULT });
 
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
@@ -930,7 +967,6 @@ describe('New session guidance', () => {
     withWorkspaceGuidance();
     await openPage();
     await pickKind({ name: /^Preset/ });
-    await chooseOption({ box: 'Workflow', option: /Scout, plan, build/ });
     await editGuidance(RUN_GUIDANCE);
     typeGoal(GOAL);
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
@@ -946,7 +982,6 @@ describe('New session guidance', () => {
     withWorkspaceGuidance();
     await openPage();
     await pickKind({ name: /^Preset/ });
-    await chooseOption({ box: 'Workflow', option: /Scout, plan, build/ });
     fireEvent.click(guidanceChip());
     await settle();
     fireEvent.click(screen.getByRole('button', { name: 'No guidance' }));

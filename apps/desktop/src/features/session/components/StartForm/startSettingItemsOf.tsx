@@ -21,6 +21,7 @@ type Params = {
   readonly workspaceId: WorkspaceId;
   readonly isDisabled: boolean;
   readonly where: ReactNode;
+  readonly workflow: ReactNode;
   readonly asks: StartAsksKind | null;
   readonly level: {
     readonly value: AutoLevel;
@@ -62,6 +63,7 @@ export const startSettingItemsOf = ({
   workspaceId,
   isDisabled,
   where,
+  workflow,
   asks,
   level,
   autonomy,
@@ -81,6 +83,7 @@ export const startSettingItemsOf = ({
     ],
     nodes: {
       where,
+      workflow,
       level:
         shown === null ? null : (
           <LevelChip

@@ -9,14 +9,14 @@ Write what you want done and press Start. A Lead runs it: it plans only when the
 #### Where the field is
 
 - On a session's Runs place, the **Start a run** field is the page while it has no run. With runs, Runs opens the newest Lead and **New** in the head starts one.
-- **Start** in a session's New menu, and ⌘K, open the field. ⌘K also offers **Start from** each preset, which opens it with `~` and the preset name.
+- **Start** in a session's New menu, and ⌘K, open the field. ⌘K also offers **Start from** each preset, which opens the field with that workflow already taken.
 - The branch page header has **Start a run on this branch**. It opens the field on Runs with that branch picked.
 - The last step of setup shows this field too, for a first task the Lead plans.
 
 #### Write the ask
 
 - Under the box, a line reads "Starts as ..." with the reason. It changes as you type, before you press Start.
-- Typing `~` in an empty field opens the same menu as the chat box. Pick a workflow and the **Workflow** pill shows it. A name typed in the text still wins over the pill. An `@` starts no menu and reads as plain words for the Lead.
+- A `~` or an `@` in the field is plain text for the Lead. Workflows come from the suggestion row or from **Use a workflow** in the **+** menu.
 - The paperclip, paste and drop attach files and images, whatever the kind. They go with the run to its first agent. A file that can't be attached says why on the box, and the text and the other files stay.
 - Press ↵ to start and ⇧↵ to add a line.
 
@@ -62,13 +62,15 @@ The form is one box. The goal comes first, and one footer sits inside the box. O
 - The branch is the comment's branch and can't change.
 - **Cancel** keeps the goal and the chips for the next time you open it.
 
-#### The Workflow pill
+#### A workflow for the goal
 
-The goal comes first. On the New session page and on a session's Runs page, the **Workflow** pill sits above the box. Setup shows no pill. There is no Plan row and no role picker: every start is a Lead.
+The goal comes first. There is no Plan row, no role picker and no pill above the box: every start is a Lead, and nothing picks a workflow for you.
 
-- The pill reads **Auto**: the Lead picks a workflow or plans alone. It names the one that fits your ask.
-- Open the pill to pick a workflow, each with its "use it when" line. **Auto** writes no workflow. A pick writes that workflow.
-- A pick shows the box **Keep its steps as written** and the steps below. With the box empty, the Lead may change a step and says why.
+- After a short pause in typing, a row inside the box offers the saved workflow that fits the text best, with its step count. **Use it** or Tab takes it. Esc or the x hides it for this goal.
+- An offer made for older text never shows on newer text.
+- **Use a workflow** in the **+** menu lists every saved workflow. Setup has no workflow offer.
+- A workflow you took shows as a **Workflow** control in the footer, with its steps, **Keep its steps as written** (on by default) and **Remove the workflow**. Without a workflow the footer shows no such control.
+- With the box empty, the Lead may change a step and says why.
 - A line under the box says what the Lead does, or what the picked workflow checks first.
 - Start is off until there is a goal. Its tooltip says why. A comment another run already holds keeps its reason as a line under the box.
 
@@ -319,11 +321,11 @@ Overview opening is bounded by `CentralColumn.bigSession.test.tsx`; the responsi
 
 This part is for contributors and agents who change the feature.
 
-- Start form: `StartForm` draws the workflow pill row (`StartWorkflowPill` and `StartWorkflowSteps`), then the box. The box is the door's own `PromptField`, which `StartForm` calls through its `field` function with the footer slots (`StartFieldSlots`: `footerStart`, `model`, `actions`). `StartRun` and `SessionKickoff` (`StartTaskField`) draw the field; `isPlanHidden` drops the pill row for setup. A workflow is the pill's pick, so `startFormKindOfDraft` reads a draft on a workflow shape with no workflow id as Auto. `NewSessionStartForm` feeds it from the session draft and `RunsStartForm` from `useStartRun`. A kind declares the settings it uses in `START_KIND_SETTINGS`, and `startSettingsOf` keeps the order and drops a setting nothing supplies.
+- Start form: `StartForm` draws the box, with `WorkflowSuggestion` inside it and `StartWorkflowControl` in the footer. The box is the door's own `PromptField`, which `StartForm` calls through its `field` function with the footer slots (`StartFieldSlots`: `footerStart`, `model`, `actions`). `StartRun` and `SessionKickoff` (`StartTaskField`) draw the field; `isPlanHidden` drops the offer for setup. A workflow is a taken one, so `startFormKindOfDraft` reads a draft on a workflow shape with no workflow id as Auto. `NewSessionStartForm` feeds it from the session draft and `RunsStartForm` from `useStartRun`. A kind declares the settings it uses in `START_KIND_SETTINGS`, and `startSettingsOf` keeps the order and drops a setting nothing supplies.
 - Footer settings: `startSettingItemsOf` builds the controls in the order of `START_KIND_SETTINGS`, on the kit of `ComposerSetting` (`LevelChip`, `AutoLimitChip`, `RunModelChip`). There is no replies setting. `startFormNoteOf` writes the line under the box: the workflow's first check when it has one. `startReasonOf` is the tooltip of a disabled Start, and the Runs form's blocked reason stays a line under the box.
 - Branch chip: `StartRunBranchChip` sits in the Where slot of `RunsStartForm` and lists the attached mounts through `startRunBranchOptionsOf`. `openStartRun` takes the mount id and `startRunMountOf` reads it from the event. Two projects on one branch name stay apart, and the chip names each as project and branch. `startRunMountIdOf` keeps the id only while that attached mount is in the session. `startRoutedRun` takes that mount as `mountId`, and the first agent records it with its branch and project. A branch the session no longer holds stops the start before any write. `BranchTools` is the branch page door; `startRunDoors.scenes.test.tsx` and `BranchPage/overviewDoors.test.tsx` cover the doors.
-- Kind to route: the form holds a `RunAs` (`auto`, `autoAgent` or a workflow) that `runAsRouteOf` turns into the route Start uses, with a typed `~` token ahead of the pick. `routeLineOf` builds the live "Starts as" line, with no model: the model is in the footer.
-- Workflow suggestion: `runRouteOf` never picks a workflow. `suggestedWorkflowOf` scores the saved ones against the ask, and `useStartRun` hands the best one to both forms. `StartWorkflowPill` names it on the Auto row and in its value. Picking it sets the workflow the pill would, with `adapt` (`runRouteOf.test.ts`, `StartRun.test.tsx`, `newSession.test.tsx`). The old `runs.defaultShape` keys are not read since 0.41.0 (`docs/versioning.md`, Retired state).
+- Kind to route: the form holds a `RunAs` (`auto`, `autoAgent` or a workflow) that `runAsRouteOf` turns into the route Start uses. No token in the text is read. `routeLineOf` builds the live "Starts as" line, with no model: the model is in the footer.
+- Workflow suggestion: `runRouteOf` never picks a workflow. `suggestedWorkflowOf` scores the saved ones against the ask, and `useStartRun` hands the best one to both forms. `useWorkflowSuggestion` keys it by the text it was asked for, waits 500 ms and drops it when the text moves on or the id was hidden. `useStartWorkflowOffer` takes it on Tab and hides it through `useEscapeLayer`. A take writes the workflow the control shows, with `adapt` (`StartRunSuggestion.test.tsx`, `StartRun.test.tsx`, `newSession.test.tsx`). The palette's Start from sends the workflow id in the open event (`startRunFromPresetEntries.ts`). The old `runs.defaultShape` keys are not read since 0.41.0 (`docs/versioning.md`, Retired state).
 - Tool mode: `useStartRun` turns the level into a tool mode (`toolModeOfLevel`), and `applyStartEdits` sets it on the session before the first agent starts.
 - Model chip: `RunModelChip` is the one control on every door. It draws on `ComposerSetting` and puts the helpers phrase of `selectProviderRule` (`RUN_MODEL_COPY.helpers`, one phrase per rule) in its foot for a Lead. It fills the `model` slot of the footer; `START_KIND_SETTINGS` has no model key. `SessionKickoff` picks the view once and hands it to `NewSessionStartForm`. `useRunModel` resolves the default of the slot the route lands on and keeps this start's pins by slot. `runModelSlotOf` maps a plan to the `workflow_orchestrator` task and every other start to `auto`.
 - Agent page: an agent page keeps its model in `ComposerToolbar` (`ComposerRoutingPicker`); `AgentSettingsLine` draws no model (`modelInComposer.test.tsx`).
@@ -332,7 +334,7 @@ This part is for contributors and agents who change the feature.
 - Comment form layout: `isFromSources` locks the branch and drops Discard; the form is the same box as every other door, with the source chips under it (`between`).
 - Comment scope: `useStartRun` counts one mount for the route line whenever `sources` is set, so the line never reads "across N projects" for one branch's comments.
 - Model pins: `startRoutedRun` takes `routing` for a lead and `orchestratorRouting` for a plan. `attachWorkflowToSession` stores the second as the run's `orchestratorRouting`. A start clears the pins.
-- Prefix menu: `useRunPrefixMenu` reuses `QuickActionsPopover` for `~`. A pick sets the chip and empties the field. The list floats above the field in `AnchoredLayer`, as wide as the field up to 500px.
+- Plus menu: `startWorkflowPlusOf` builds **Use a workflow** from the saved presets, and `PromptField` draws it through its `plus` slot beside Attach files.
 - Attachments: `usePromptFiles` stages them. `startRoutedRun` saves them as goal attachments of the session (an agent) or the run (a plan) before the first agent starts. On New session, `SessionKickoff` hands the files `useStartRun` stages to `StartTaskField` and to `useStartShape`. A Lead start sends them and removes them once it went through (`newSessionAttach.test.tsx`).
 - Limit chip: `autoLimitOf` returns the amount, its source and the default. `useAutoTreeLimit` returns `view`, `start` and `settle`. Every kind reads the one default, `runDefaultLimitOf`, which reads the workspace rules through `workspaceRulesFor`, the same fn `attachWorkflowToSession` uses. `AUTO_LIMIT_COPY.helpOf` reads whether a limit is set. A limit pauses the run, for this run only. No limit says only session and provider limits apply. The chip, its help and the start read that one source, and the chip links to Every run (Change default, `openRunDefaults`). A typed amount is for that run only and never becomes the default. `useStartRun` and `useStartShape` call `settle` after a successful start, which drops the typed amount.
 - Limit at start: `start` returns the `StartLimit` that `startLimitOf` builds from the same facts the chip shows. `useStartRun` and `useStartShape` call it at start time, and pass the result to `startRoutedRun`, which hands `spendLimitUsd` and `limitSource` to `attachWorkflowToSession`. `runLimitOf` there sets the run's own limit and writes the same amount into its `rulesSnapshot`. The snapshot never carries a limit the form did not show. A start that passes nothing, such as a workflow from the chat prefix, copies the workspace limit of the Runs page instead.
@@ -348,7 +350,7 @@ This part is for contributors and agents who change the feature.
 - Agent guidance: an agent gets a `**Guidance**` section ahead of its ask. The Lead keeps its text in the `run.guidance` workspace value, which `spawnAgent` writes before the first turn.
 - Auto guidance: `autoSystemPromptOf` adds a guidance block to the system prompt on every turn. `resolveDelegateChild` puts a `**Guidance**` section before the `**Task**` of each child.
 - Unset guidance leaves every prompt as it was. `changeRunRoute` and `moveToAuto` carry it to the run they start.
-- Setup form: the setup first task is `FirstSessionStep` over `StartRun` with `isPlanHidden`, so it draws the box and no workflow pill.
+- Setup form: the setup first task is `FirstSessionStep` over `StartRun` with `isPlanHidden`, so it draws the box and no workflow offer.
 - A start no longer writes `newSession.lastStart.<workspaceId>`, and the page never reads it. An older value stays in the database, unread.
 - Levels: the presets are `LEAD_PERMISSION_PRESETS` in `packages/core/src/auto/permissions.ts`. No row is stored per level: the pull request row comes from the Settings threshold (`reach.pullRequest`), and m257 moved the old stored rows into it. Migration m254 moves the old stops, tool modes and rows to levels and writes the note in `auto.levelNotice` (`LevelUpgradeNotice`). Tests: `levelUpgrade.sqlite.test.ts`, `LevelSetting/index.test.tsx`, `WorkflowRulesPanel/index.test.tsx`; scene `target-look-level`. The old `work.enabled` setting is never read (`admissionRows.sqlite.test.ts`).
 - Runs order: the switcher (`LeadRunMenu`) drops archived runs and lists the rest newest first. A removed worktree keeps its branch in `SessionRun.goneBranches`. `runsOpenLead.test.ts` and `leadHead.sqlite.test.tsx` cover it.

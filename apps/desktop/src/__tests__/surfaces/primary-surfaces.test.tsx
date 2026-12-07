@@ -25,6 +25,7 @@ import { importStore, resetStoryStore, type StoryStore } from '../../store/story
 import { sessionPlace } from '../../store/slices/navigation/place';
 import { seedSessionWithMounts } from '../helpers/seedSessionWithMounts';
 import { startFooterOf } from '../helpers/startFooterOf';
+import { hasWorkflowControl } from '../helpers/startWorkflowOf';
 import { ToastProvider } from '../../shared/components/Toast';
 import { KeepAliveWorkSurface } from '../../app/components/KeepAliveWorkSurface';
 import { WORKSPACE_ID, seedBoardScene } from '../../app/components/MockScene/scenes/BoardScene';
@@ -356,7 +357,7 @@ describe('primary surfaces mount on real store selectors', () => {
 
     screen.getByRole('textbox', { name: 'Goal' });
     startFooterOf().getByRole('button', { name: /^Model: / });
-    expect(screen.getByRole('combobox', { name: 'Workflow' }).textContent).toBe('WorkflowAuto');
+    expect(hasWorkflowControl()).toBe(false);
     expect(screen.queryByRole('tablist', { name: 'Plan' })).toBeNull();
     expect(screen.queryByRole('tablist', { name: 'How do you want to start?' })).toBeNull();
     expectNoRenderLoop();

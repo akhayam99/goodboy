@@ -15,12 +15,11 @@ import type { StartShapeModel } from '../SessionKickoff/useStartShape';
 import { RunModelChip } from '../StartRun/RunModelChip';
 import type { RunModelView } from '../StartRun/useRunModel';
 import type { StartRunModel } from '../StartRun/useStartRun';
-import { liveStepsOf } from './liveStepsOf';
 import { StartForm, type StartFieldSlots } from './StartForm';
 import { startShapeOfFormKind, type StartFormKind } from './startFormKinds';
-import { StartWorkflowPill } from './StartWorkflowPill';
-import { StartWorkflowSteps } from './StartWorkflowSteps';
+import { StartWorkflowControl } from './StartWorkflowControl';
 import { useDraftStartKind } from './useDraftStartKind';
+import { useStartWorkflowOffer } from './useStartWorkflowOffer';
 import {
   startAsksOf,
   startFormNoteOf,
@@ -89,10 +88,8 @@ export const NewSessionStartForm = ({
   const run = kind === null ? autoRun : shapeRun;
   const isDisabled = run.isStarting;
   const workflow = presets.find((preset) => preset.id === draft.workflowId) ?? null;
-  const steps = liveStepsOf({ workflow });
   const reason = startReasonOf({ hasGoal });
   const { route } = autoRun;
-  const suggestion = kind === null ? autoRun.suggestion : null;
   const isAutoLead = route.route.shape === 'lead';
   const isPlan = route.route.shape === 'plan';
   const asks = startAsksOf({ kind, isAutoLead, isPlan });
@@ -118,10 +115,20 @@ export const NewSessionStartForm = ({
         startKind: 'workflow',
         startShape: startShapeOfFormKind({ kind: next }),
         hasChosenStart: true,
-        ...(workflowId !== undefined && { workflowId, presetCloseness: 'adapt' }),
+        ...(workflowId !== undefined && { workflowId, presetCloseness: 'follow' }),
       },
     });
   };
+
+  const offer = useStartWorkflowOffer({
+    text: autoRun.text,
+    presets,
+    candidate: kind === null ? autoRun.suggestion : null,
+    takenId: kind === 'preset' && workflow !== null ? workflow.id : null,
+    isDisabled,
+    isOffered: true,
+    onTake: ({ workflow: next }) => pickKind({ next: 'preset', workflowId: next.id }),
+  });
 
   const reach = useMergeReachLine({ workspaceId });
   const pullRequestFrom = usePullRequestFromSetting({ workspaceId });
@@ -132,6 +139,18 @@ export const NewSessionStartForm = ({
     workspaceId,
     isDisabled,
     where: <WhereChip workspaceId={workspaceId} match={match} isDisabled={isDisabled} />,
+    workflow:
+      kind === 'preset' && workflow !== null ? (
+        <StartWorkflowControl
+          workflow={workflow}
+          closeness={draft.presetCloseness}
+          isDisabled={isDisabled}
+          onCloseness={({ next }) =>
+            patchSessionDraft({ workspaceId, patch: { presetCloseness: next } })
+          }
+          onRemove={() => pickKind({ next: 'lead' })}
+        />
+      ) : null,
     asks,
     level: {
       value: autoRun.level,
@@ -152,28 +171,7 @@ export const NewSessionStartForm = ({
 
   return (
     <StartForm
-      plan={
-        <div className="flex min-w-0 flex-col gap-2">
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <StartWorkflowPill
-              presets={presets}
-              workflow={workflow}
-              likely={suggestion}
-              closeness={draft.presetCloseness}
-              isDisabled={isDisabled}
-              onPick={({ next }) =>
-                next === null
-                  ? pickKind({ next: 'lead' })
-                  : pickKind({ next: 'preset', workflowId: next.id })
-              }
-              onCloseness={({ next }) =>
-                patchSessionDraft({ workspaceId, patch: { presetCloseness: next } })
-              }
-            />
-          </div>
-          {kind === 'preset' && steps.length > 0 ? <StartWorkflowSteps steps={steps} /> : null}
-        </div>
-      }
+      offer={offer}
       model={<RunModelChip workspaceId={workspaceId} model={model} isDisabled={isDisabled} />}
       hint={hint}
       isRouteHint={isRouteHint}

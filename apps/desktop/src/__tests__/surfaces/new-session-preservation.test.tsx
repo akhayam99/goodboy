@@ -22,6 +22,7 @@ import { TALK_ACTION_ID } from '../../features/actions/kinds/suggestion';
 import type { ActionEnv } from '../../features/actions/types';
 import { brandedId } from '../../features/history/testing/brandedId';
 import { startFooterOf } from '../helpers/startFooterOf';
+import { hasWorkflowControl } from '../helpers/startWorkflowOf';
 
 const SETTLE_MS = 2_000;
 
@@ -85,7 +86,7 @@ describe('New session draft and the New forms', () => {
     expect(kickoff.queryByRole('region', { name: 'Projects' })).toBeNull();
     startFooterOf().getByRole('button', { name: /^Model: / });
     expect(kickoff.queryByRole('tablist', { name: 'Plan' })).toBeNull();
-    kickoff.getByRole('combobox', { name: 'Workflow' });
+    expect(hasWorkflowControl()).toBe(true);
     expect(kickoff.getByRole('textbox', { name: 'Goal' })).toHaveProperty(
       'value',
       'Make ledger posts in payments-api safe to retry end to end, and keep ledger-core balances unchanged',
