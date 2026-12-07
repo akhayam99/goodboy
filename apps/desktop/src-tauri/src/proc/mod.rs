@@ -7,6 +7,8 @@ pub(crate) mod git;
 pub(crate) mod git_head;
 pub(crate) mod kernel;
 pub(crate) mod ledger;
+#[cfg(windows)]
+pub(crate) mod native_binary;
 pub(crate) mod open;
 pub(crate) mod probe;
 pub(crate) mod provider_helpers;

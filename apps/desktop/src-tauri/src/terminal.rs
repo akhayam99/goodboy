@@ -328,8 +328,11 @@ fn spawn_terminal<R: Runtime>(request: TerminalSpawnRequest<R>) -> Result<(), Te
     cmd.arg("-l");
     cmd.arg("-i");
 
-    let effective_cwd =
-        cwd.unwrap_or_else(|| std::env::var("HOME").unwrap_or_else(|_| "/".to_string()));
+    let effective_cwd = cwd.unwrap_or_else(|| {
+        crate::path_env::home_dir()
+            .map(|home| home.to_string_lossy().into_owned())
+            .unwrap_or_else(|| "/".to_string())
+    });
     cmd.cwd(&effective_cwd);
 
     let inherited: Vec<(String, String)> = std::env::vars().collect();
@@ -359,10 +362,7 @@ fn spawn_terminal<R: Runtime>(request: TerminalSpawnRequest<R>) -> Result<(), Te
     }
     let tag = crate::aux_spawn::tag_pty_spawn(&mut cmd, crate::aux_spawn::SpawnKind::Terminal);
 
-    let child = pair
-        .slave
-        .spawn_command(cmd)
-        .map_err(|e| TerminalError::Io(e.to_string()))?;
+    let child = crate::path_env::spawn_pty(pair.slave.as_ref(), cmd).map_err(TerminalError::Io)?;
     drop(pair.slave);
 
     let reader = pair

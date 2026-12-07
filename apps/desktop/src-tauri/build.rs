@@ -48,5 +48,22 @@ fn main() {
         attention_reasons_source(),
     )
     .expect("the generated reason table is writable");
-    tauri_build::build()
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
+        tauri_build::build();
+        return;
+    }
+    embed_windows_manifest();
+}
+
+const WINDOWS_MANIFEST: &str = "windows-app-manifest.xml";
+
+fn embed_windows_manifest() {
+    println!("cargo:rerun-if-changed={WINDOWS_MANIFEST}");
+    let crate_dir = env::var("CARGO_MANIFEST_DIR").expect("cargo sets CARGO_MANIFEST_DIR");
+    let manifest = Path::new(&crate_dir).join(WINDOWS_MANIFEST);
+    println!("cargo:rustc-link-arg=/MANIFEST:EMBED");
+    println!("cargo:rustc-link-arg=/MANIFESTINPUT:{}", manifest.display());
+    let attributes = tauri_build::Attributes::new()
+        .windows_attributes(tauri_build::WindowsAttributes::new_without_app_manifest());
+    tauri_build::try_build(attributes).expect("the tauri build step runs");
 }

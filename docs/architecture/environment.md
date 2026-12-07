@@ -8,8 +8,9 @@
 An app opened from Finder or the Dock on macOS or Linux gets a bare
 environment, without the variables your terminal has. The Rust shell asks your
 login shell for the real environment and passes it on to the processes it
-starts (`apps/desktop/src-tauri/src/path_env.rs`). This layer runs on macOS and
-Linux.
+starts (`apps/desktop/src-tauri/src/path_env.rs`). On Windows there is no login
+shell to ask; the app adds the usual install folders instead (see
+[On Windows](#on-windows)).
 
 ## Which helper to use
 
@@ -43,3 +44,32 @@ built-in terminal and the environment check always agree.
 
 The probe runs in its own session and is killed and reaped on its deadline
 (`apps/desktop/src-tauri/src/proc/probe.rs`).
+
+`PATH` is split and joined with `std::env::split_paths` and `join_paths`, never
+on a hard-coded `:`. On unix that is the same colon split; a test compares the
+merge with the old one.
+
+## On Windows
+
+The login shell probe is skipped. The child `PATH` is the app's own `PATH`
+plus, when the folder exists: the npm global prefix (`npm config get prefix`,
+asked once), `%APPDATA%\npm`, `%USERPROFILE%\.local\bin`,
+`%LOCALAPPDATA%\Programs`, Git for Windows (`Git\cmd` and `Git\bin` under the
+Program Files folders and `%LOCALAPPDATA%\Programs`), Volta and Scoop shims.
+Home is `%USERPROFILE%`, never `HOME` (`path_env::home_dir`).
+
+`command(binary)` resolves the program before it builds the `Command`
+(`path_env/launch.rs`):
+
+1. `PATH` and `PATHEXT` are read from the child environment in any case.
+   `PATHEXT` defaults to `.COM;.EXE;.BAT;.CMD`.
+2. In each folder the name plus an extension is tried first. A bare name is
+   taken only when it is a file and a native binary (`GetBinaryTypeW`).
+3. An npm `.cmd` shim runs its script with `node.exe` directly. The codex shim
+   runs the vendored `codex.exe`. Any other batch file is handed to std, which
+   runs it through `System32\cmd.exe` with its own escaping.
+4. Every `command` and every spawn through `proc::spawn` or `proc::probe` gets
+   `CREATE_NO_WINDOW`, so no console window flashes.
+
+A terminal spawn goes through `path_env::spawn_pty`. On Windows it gets an
+absolute program, an explicit `PATH`, and an error when its folder is missing.

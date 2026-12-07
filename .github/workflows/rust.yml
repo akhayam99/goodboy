@@ -173,6 +173,11 @@ jobs:
         working-directory: apps/desktop/src-tauri
         run: cargo test --locked --no-run
 
+      - name: windows spawn tests
+        if: steps.changes.outputs.rust == 'true'
+        working-directory: apps/desktop/src-tauri
+        run: cargo test --locked --lib 'path_env::'
+
   helper:
     name: speech helper fmt + clippy + test
     runs-on: ubuntu-latest
