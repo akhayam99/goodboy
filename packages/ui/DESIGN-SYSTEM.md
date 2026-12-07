@@ -181,9 +181,9 @@ A selected row has one treatment everywhere: `bg-selected`, foreground text and
 medium weight, driven by `data-selected` (`selectedRow.ts`, used by
 `SelectableRow`). `SegmentedTabs` is the one exception, because a segment that
 only darkens read as disabled in light mode: a `fill` track, and the active
-segment raised on it (`bg-segment-active`, white in light and white 10% in dark,
-with `shadow-sm`) and outlined in the quiet `border`; the shadow and the white
-step carry it, not the edge. A
+segment raised on it (`bg-segment-active`, white in light and white 10% in dark),
+outlined in the quiet `border` and with no shadow; the white step and the
+hairline carry it. A
 selected nav entry also lights its icon in its own kind color, never the
 label: `selectedIconClass` (`SelectableRow selectedIconTone`, the places
 rail items and the pressed session tool) over one function,
@@ -218,10 +218,15 @@ terminals of the Terminal dock, each with a close button). Then the track is no 
 hidden tablist owns the plain tabs through `aria-owns`, and the node owns its tabs the same way,
 so no button or status dot ever sits inside a tablist.
 
-`PageTabs` is the page tab row: `SegmentedTabs` with the `underline` variant, a 36px row on a
-hairline, each tab a label with its count beside it as a quiet number and the selected one
-underlined in the primary tone. Tabs change what the page is and sit under the page title; the
-boxed `SegmentedTabs` filters what a page lists. A page never stacks two boxed groups.
+`PageTabs` is the page tab row. It draws its own 36px row (no `SegmentedTabs`, no underline, no
+hairline): 28px pill tabs, each a label with its count beside it as a quiet number, and one
+`bg-selected` fill under the selected tab that slides there in 200ms (it follows
+the tab's box through a resize observer, so a count or a live dot that changes a width moves it
+too, it never slides on first paint, and reduced motion swaps it at once). The row is a
+`tablist` with roving focus: Left, Right, Home and End select and focus, a disabled tab is
+skipped. A label over 200px truncates with its name in a tooltip, and the row scrolls the
+selected tab into view. Tabs change what the page is and sit under the page title; the boxed
+`SegmentedTabs` filters what a page lists. A page never stacks two boxed groups.
 
 `ChoiceChips` is the compact choice: one wrapping row of chips for two to nine
 short answers to one question, where `ChoiceCards` is a column of cards with a

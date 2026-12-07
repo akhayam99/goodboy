@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { PaneShell, SegmentedTabs, type SegmentedTabOption } from '@goodboy/ui';
+import { PageTabs, PaneShell, type PageTabOption } from '@goodboy/ui';
 import type { MeetingId, MeetingTranscriptLine } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { PlaceSkeleton } from '../../../shared/components/PlaceSkeleton';
@@ -19,7 +19,7 @@ type Props = {
   readonly meetingId: MeetingId;
 };
 
-const TABS: ReadonlyArray<SegmentedTabOption<MeetingTab>> = [
+const TABS: ReadonlyArray<PageTabOption<MeetingTab>> = [
   { value: 'notes', label: 'Notes' },
   { value: 'transcript', label: 'Transcript' },
   { value: 'report', label: 'Report' },
@@ -82,14 +82,7 @@ export const MeetingPage = ({ meetingId }: Props) => {
           {isDeleted ? <MeetingDeleted meetingId={meetingId} /> : null}
           {detail === null ? null : (
             <>
-              <SegmentedTabs
-                size="sm"
-                variant="underline"
-                ariaLabel="Meeting"
-                value={tab}
-                options={TABS}
-                onChange={setTab}
-              />
+              <PageTabs ariaLabel="Meeting" value={tab} options={TABS} onChange={setTab} />
               <MeetingBody tab={tab} detail={detail} prepare={prepare} />
             </>
           )}

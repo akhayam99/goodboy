@@ -33,12 +33,20 @@ export const moveTabFocus = <T extends string>({
   tablistRef,
   onChange,
 }: ArrowParams<T>): void => {
-  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+  const isStep = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
+  if (!isStep && event.key !== 'Home' && event.key !== 'End') {
     return;
   }
   event.preventDefault();
-  const direction = event.key === 'ArrowRight' ? 1 : -1;
-  const nextIndex = nextEnabledIndex({ options, startIndex: index, direction });
+  const nextIndex = isStep
+    ? nextEnabledIndex({
+        options,
+        startIndex: index,
+        direction: event.key === 'ArrowRight' ? 1 : -1,
+      })
+    : event.key === 'Home'
+      ? nextEnabledIndex({ options, startIndex: -1, direction: 1 })
+      : nextEnabledIndex({ options, startIndex: options.length, direction: -1 });
   const nextOption = options[nextIndex];
   if (nextOption == null || nextOption.disabled === true || nextIndex === index) {
     return;
