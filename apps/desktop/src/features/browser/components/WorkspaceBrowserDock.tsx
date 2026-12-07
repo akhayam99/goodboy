@@ -1,6 +1,5 @@
-import { DrawerFrame, EmptyState } from '@goodboy/ui';
-import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../shared/components/conceptIcons';
-import { useBrowserPage } from '../hooks/useBrowserPage';
+import { useAppStore } from '../../../store';
+import { workspaceBrowserScope } from '../../../store/slices/browser/workspaceBrowserScope';
 import { LazyBrowserPane } from './LazyBrowserPane';
 
 type Props = {
@@ -8,23 +7,10 @@ type Props = {
 };
 
 export const WorkspaceBrowserDock = ({ onClose }: Props) => {
-  const page = useBrowserPage({ sessionId: null });
-  if (page.selectedId === null) {
-    return (
-      <DrawerFrame
-        title="Browser"
-        icon={CONCEPT_ICONS.browser}
-        iconClassName="text-faint-foreground"
-        onClose={onClose}
-      >
-        <EmptyState
-          tone={CONCEPT_TONE.browser}
-          icon={CONCEPT_ICONS.browser}
-          title="No page open"
-          description="Open Browser on a session. Its tabs show here."
-        />
-      </DrawerFrame>
-    );
+  const workspaceId = useAppStore((state) => state.currentWorkspaceId);
+  if (workspaceId === null) {
+    return null;
   }
-  return <LazyBrowserPane key={page.selectedId} sessionId={page.selectedId} onClose={onClose} />;
+  const scope = workspaceBrowserScope({ workspaceId });
+  return <LazyBrowserPane key={scope} sessionId={scope} onClose={onClose} />;
 };

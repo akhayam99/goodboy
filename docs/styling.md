@@ -351,7 +351,7 @@ mounts it directly. No page sets its own header padding: the Settings detail,
 the board frame and the terminal drop their own top rows.
 
 Tabs versus filters: the tabs that change what a page is (Overview, Comments, Changes on a pull
-request) are `PageTabs`, a 36px row of pills under the title with one sliding selected fill, no
+request; the Connections, Impact, Workflows and Meeting pages the same) are `PageTabs`, a 36px row of pills under the title with one sliding selected fill, no
 underline and no hairline, that adds 36 to the band. A
 segmented control (`SegmentedTabs`) is a filter on a list, such as Open and Resolved, and sits in
 the body toolbar. A page never stacks two boxed groups.
@@ -622,7 +622,8 @@ page's outermost region under the head (`RevealRegion` `isUnderHead`) reads
 `HeadFoldContext` from `SessionHeadFrame` and, on each paint, writes
 `data-head-fold` (`folded` or `open`) on the head band (`useHeadFold`). Folded,
 the band hides its `[data-head-folds]` rows and the `pane-meta` line and draws
-one 40px row; `useHeadInset` follows the new height, so the page frame and the
+one 40px row with the current tab as a quiet pill after the title (`FoldedTabPill`, a span, so
+a click on it reaches the band and opens it); `useHeadInset` follows the new height, so the page frame and the
 composer never move, and the room the fold gives back counts in the near-end
 rule above. Keyboard focus in the head, a click on the folded row off its
 buttons, a reset (a tab change) and the page leaving open it. A region behind an

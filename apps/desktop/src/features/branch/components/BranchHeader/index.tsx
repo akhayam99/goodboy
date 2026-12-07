@@ -12,7 +12,8 @@ import { actionButtonStateOf } from '../../../actions/actionButtonStateOf';
 import type { BranchControls } from '../../hooks/useBranchControls';
 import { branchShownIdsOf, type BranchPrimary } from '../../branchPrimary';
 import { requestNounLabel } from '../../requestNounLabel';
-import { isBranchReadOnly } from '../../branchTabs';
+import { BRANCH_TAB_REGISTRY, isBranchReadOnly } from '../../branchTabs';
+import { FoldedTabPill } from '../../../../shared/components/FoldedTabPill';
 import { BranchRunningPorts } from '../BranchRunningPorts';
 import { BranchOverflow } from './BranchOverflow';
 import { BranchTools } from './BranchTools';
@@ -123,7 +124,12 @@ export const BranchHeader = ({
   return (
     <div className="relative flex min-w-0 flex-col gap-2">
       <PaneTitleRow
-        badge={pr === null ? null : <BranchStateChip state={prKind} host={host} />}
+        badge={
+          <>
+            {pr === null ? null : <BranchStateChip state={prKind} host={host} />}
+            <FoldedTabPill label={BRANCH_TAB_REGISTRY[tab].label} />
+          </>
+        }
         title={
           <PullRequestTitle
             title={pr?.title ?? fallbackTitle}

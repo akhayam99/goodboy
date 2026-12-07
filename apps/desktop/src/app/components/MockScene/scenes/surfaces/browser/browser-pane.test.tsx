@@ -122,6 +122,8 @@ describe('the browser pane scenes', () => {
       'browser-site-data-dark',
       'browser-width-phone',
       'browser-width-tablet',
+      'browser-workspace',
+      'browser-workspace-dark',
     ]);
     for (const [id, Scene] of Object.entries(BROWSER_PANE_SCENES)) {
       expect(MOCK_SCENES[id]).toBe(Scene);
@@ -158,6 +160,20 @@ describe('the browser pane scenes', () => {
       expect(shown.getAttribute('aria-current')).toBe('page');
       expect(shown.querySelectorAll('[data-selected="true"]')).toHaveLength(0);
       expect(strip.querySelectorAll('[data-browser-tab="active"]')).toHaveLength(1);
+    },
+  );
+
+  it.each(['browser-workspace', 'browser-workspace-dark'])(
+    'opens the browser on the Board with the workspace tabs and no pin (%s)',
+    async (id) => {
+      mount({ id });
+
+      const pane = await screen.findByRole('region', { name: 'Browser' }, WAIT);
+      const strip = within(pane).getByRole('navigation', { name: 'Browser tabs' });
+      within(strip).getByRole('button', { name: /^Edit address, Checkout/ });
+      within(strip).getByRole('button', { name: /Tax rates/ });
+      expect(within(strip).queryByRole('button', { name: 'Staging checkout, pinned' })).toBeNull();
+      within(pane).getByRole('button', { name: 'New tab' });
     },
   );
 

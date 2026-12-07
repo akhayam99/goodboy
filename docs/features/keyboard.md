@@ -241,8 +241,10 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 #### Open the browser
 
 - **Browser** at the foot of the right rail, or Go › **Show or Hide Browser**, shows or hides the browser beside the work, on any page. Its tooltip counts the open tabs.
+- In a session the browser holds that session's tabs. On the Board, Home, Calendar and every other page it holds the workspace's own tabs, one set per workspace, kept across a restart. Opening a session never closes them, and they are back when you leave it.
+- No agent sees a workspace tab. **Select an element** stays off there, since no Lead takes it.
 - In a narrow window the right rail keeps its icons only, with the names in the tooltips. The Browser then opens over the page, behind a veil. A click on the veil or **⌘⇧W** closes it.
-- **Open full page** makes it full size on the Browser page. Its row holds the pins of each project, then every session's tabs behind the session's name. Click a name to fold its tabs, and the name keeps their count. **Show beside**, last in the row, puts it back. The page never reloads, so a half-typed form stays.
+- **Open full page** makes it full size on the Browser page. Its row holds the pins of each project, the workspace's tabs behind **Workspace**, then every session's tabs behind the session's name. Click a name to fold its tabs, and the name keeps their count. **Show beside**, last in the row, puts it back. The page never reloads, so a half-typed form stays.
 - Pick a tab on the Browser page to show it there. The trail at the top goes back to its session.
 
 #### The address bar

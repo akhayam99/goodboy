@@ -10,9 +10,9 @@ open, the Browser button on the right rail is selected and does nothing.
 ## The groups
 
 The groups sit in the address row, with no column beside the page: each
-project's pins first as square favicons, then one group per session in the
-workspace's session order, behind a label with its title
-(`BrowserTabGroupLabel`).
+project's pins first as square favicons, then the workspace's own tabs behind
+**Workspace**, then one group per session in the workspace's session order,
+behind a label with its title (`BrowserTabGroupLabel`).
 
 - A click on a label folds the group while the page is open: its tabs leave
   the row, the shown one excepted, and the label shows their count.

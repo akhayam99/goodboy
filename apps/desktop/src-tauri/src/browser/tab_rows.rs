@@ -9,13 +9,15 @@ use super::reason::{
     TAB_ROW_OWNER,
 };
 use super::registry::BrowserRegistry;
+use super::scope;
 use super::visit_rows;
 use crate::db::Db;
 use crate::util::{now_ms, MessageError};
 
 const MAX_ADDRESS_BYTES: usize = 8192;
 const MAX_TITLE_CHARS: usize = 512;
-const COLUMNS: &str = "id, session_id, project_id, url, title, position, created_at, updated_at";
+const COLUMNS: &str =
+    "id, session_id, project_id, workspace_id, url, title, position, created_at, updated_at";
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -23,6 +25,7 @@ pub(crate) struct TabRow {
     pub(crate) id: String,
     pub(crate) session_id: Option<String>,
     pub(crate) project_id: Option<String>,
+    pub(crate) workspace_id: Option<String>,
     pub(crate) url: String,
     pub(crate) title: String,
     pub(crate) position: i64,
@@ -39,6 +42,7 @@ pub(crate) struct TabRow {
 pub(crate) enum TabOwner {
     Session { session_id: String },
     Project { project_id: String },
+    Workspace { workspace_id: String },
 }
 
 impl TabOwner {
@@ -46,6 +50,7 @@ impl TabOwner {
         match self {
             TabOwner::Session { .. } => "session_id",
             TabOwner::Project { .. } => "project_id",
+            TabOwner::Workspace { .. } => "workspace_id",
         }
     }
 
@@ -53,6 +58,7 @@ impl TabOwner {
         match self {
             TabOwner::Session { session_id } => session_id,
             TabOwner::Project { project_id } => project_id,
+            TabOwner::Workspace { workspace_id } => workspace_id,
         }
     }
 
@@ -60,6 +66,7 @@ impl TabOwner {
         let held = match self {
             TabOwner::Session { .. } => row.session_id.as_deref(),
             TabOwner::Project { .. } => row.project_id.as_deref(),
+            TabOwner::Workspace { .. } => row.workspace_id.as_deref(),
         };
         held == Some(self.id())
     }
@@ -124,11 +131,12 @@ fn read_row(row: &Row) -> rusqlite::Result<TabRow> {
         id: row.get(0)?,
         session_id: row.get(1)?,
         project_id: row.get(2)?,
-        url: row.get(3)?,
-        title: row.get(4)?,
-        position: row.get(5)?,
-        created_at: row.get(6)?,
-        updated_at: row.get(7)?,
+        workspace_id: row.get(3)?,
+        url: row.get(4)?,
+        title: row.get(5)?,
+        position: row.get(6)?,
+        created_at: row.get(7)?,
+        updated_at: row.get(8)?,
     })
 }
 
@@ -202,6 +210,7 @@ pub(crate) fn list_workspace_rows(
             "SELECT {COLUMNS} FROM browser_tabs
              WHERE session_id IN (SELECT id FROM sessions WHERE workspace_id = ?1)
                 OR project_id IN (SELECT id FROM projects WHERE workspace_id = ?1)
+                OR workspace_id = ?1
              ORDER BY position, created_at, id"
         ))
         .map_err(db_failed)?;
@@ -236,15 +245,16 @@ pub(crate) fn save_row(
         }
         None => {
             let position = next_position(&transaction, &args.owner)?;
-            let (session_id, project_id) = match &args.owner {
-                TabOwner::Session { session_id } => (Some(session_id.as_str()), None),
-                TabOwner::Project { project_id } => (None, Some(project_id.as_str())),
+            let (session_id, project_id, workspace_id) = match &args.owner {
+                TabOwner::Session { session_id } => (Some(session_id.as_str()), None, None),
+                TabOwner::Project { project_id } => (None, Some(project_id.as_str()), None),
+                TabOwner::Workspace { workspace_id } => (None, None, Some(workspace_id.as_str())),
             };
             transaction
                 .execute(
-                    "INSERT INTO browser_tabs (id, session_id, project_id, url, title, position, created_at, updated_at)
-                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?7)",
-                    params![args.id, session_id, project_id, url, title, position, now],
+                    "INSERT INTO browser_tabs (id, session_id, project_id, workspace_id, url, title, position, created_at, updated_at)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8)",
+                    params![args.id, session_id, project_id, workspace_id, url, title, position, now],
                 )
                 .map_err(db_failed)?;
         }
@@ -332,6 +342,9 @@ pub(crate) fn stale_session_ids(
         .collect::<rusqlite::Result<Vec<_>>>()
         .map_err(db_failed)?;
     for session_id in live_session_ids {
+        if scope::is_workspace_scope(session_id) {
+            continue;
+        }
         let archived: Option<bool> = conn
             .query_row(
                 "SELECT archived_at IS NOT NULL FROM sessions WHERE id = ?1",

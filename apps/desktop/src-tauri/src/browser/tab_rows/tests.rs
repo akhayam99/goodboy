@@ -414,3 +414,84 @@ fn rows_follow_their_session_and_project_on_delete() {
         .expect("project deletes");
     assert!(listed(&conn, &project("p1")).is_empty());
 }
+
+fn workspace(id: &str) -> TabOwner {
+    TabOwner::Workspace {
+        workspace_id: id.to_string(),
+    }
+}
+
+#[test]
+fn keeps_workspace_rows_apart_from_session_rows_and_other_workspaces() {
+    let conn = seeded();
+    conn.execute_batch(
+        "INSERT INTO workspaces (id, name, slug, created_at, updated_at)
+           VALUES ('w2', 'Cascadia', 'cascadia', 1, 1);",
+    )
+    .expect("second workspace seeds");
+    save(&conn, "a", workspace("w1"), "https://acme.example/1");
+    save(&conn, "b", workspace("w1"), "https://acme.example/2");
+    save(&conn, "c", session("s1"), "https://acme.example/3");
+    save(&conn, "d", workspace("w2"), "https://acme.example/4");
+
+    let rows = listed(&conn, &workspace("w1"));
+
+    assert_eq!(ids(&rows), vec!["a", "b"]);
+    assert_eq!(rows[0].workspace_id.as_deref(), Some("w1"));
+    assert_eq!(rows[0].session_id, None);
+    assert_eq!(ids(&listed(&conn, &session("s1"))), vec!["c"]);
+    let first = list_workspace_rows(&conn, "w1").expect("rows list");
+    let mut first_ids = ids(&first);
+    first_ids.sort();
+    assert_eq!(first_ids, vec!["a", "b", "c"]);
+    let second = list_workspace_rows(&conn, "w2").expect("rows list");
+    assert_eq!(ids(&second), vec!["d"]);
+}
+
+#[test]
+fn a_session_never_saves_reorders_or_deletes_a_workspace_row() {
+    let conn = seeded();
+    save(&conn, "a", workspace("w1"), "https://acme.example/1");
+
+    let error = save_row(
+        &conn,
+        &origins(),
+        &save_args("a", session("s1"), "https://acme.example/2", ""),
+        20,
+    )
+    .expect_err("session refused");
+    assert_eq!(reason_of(error), TAB_ROW_OWNER);
+    let error = delete_row(&conn, &session("s1"), "a").expect_err("session refused");
+    assert_eq!(reason_of(error), TAB_ROW_OWNER);
+    let error = pin_row(&conn, &move_args("a"), 40).expect_err("pin refused");
+    assert_eq!(reason_of(error), TAB_ROW_OWNER);
+    let error =
+        reorder_rows(&conn, &session("s1"), &["a".to_string()], 30).expect_err("reorder refused");
+    assert_eq!(reason_of(error), TAB_ROWS_CHANGED);
+    assert_eq!(
+        listed(&conn, &workspace("w1"))[0].url,
+        "https://acme.example/1"
+    );
+}
+
+#[test]
+fn never_names_a_live_workspace_browser_as_a_stale_session() {
+    let conn = seeded();
+    let live = vec!["workspace:w1".to_string(), "gone".to_string()];
+
+    assert_eq!(
+        stale_session_ids(&conn, &live).expect("lists"),
+        vec!["gone".to_string()]
+    );
+}
+
+#[test]
+fn workspace_rows_go_with_their_workspace() {
+    let conn = seeded();
+    save(&conn, "a", workspace("w1"), "https://acme.example/1");
+
+    conn.execute("DELETE FROM workspaces WHERE id = 'w1'", [])
+        .expect("workspace deletes");
+
+    assert!(listed(&conn, &workspace("w1")).is_empty());
+}

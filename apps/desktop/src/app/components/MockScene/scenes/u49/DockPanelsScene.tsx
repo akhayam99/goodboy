@@ -30,6 +30,14 @@ const shellTab: TerminalTab = {
   createdAt: 0,
 };
 
+const EMPTY_BROWSER_LISTS: ReadonlyArray<string> = [
+  'browser_tab_list',
+  'browser_tab_rows_list',
+  'browser_workspace_tab_rows_list',
+  'browser_visits_list',
+  'browser_tab_trail',
+];
+
 type AnswerParams = {
   readonly command: string;
 };
@@ -46,6 +54,9 @@ const sceneAnswer = ({ command }: AnswerParams): unknown => {
   }
   if (command === 'monitor_watched_ports') {
     return PAYMENTS_PORTS;
+  }
+  if (EMPTY_BROWSER_LISTS.includes(command)) {
+    return [];
   }
   return null;
 };

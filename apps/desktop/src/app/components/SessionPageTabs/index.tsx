@@ -1,11 +1,9 @@
 import { cn, PageTabs, tintClasses, type PageTabOption } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
-import { useSessionPageLens } from '../../../features/session/hooks/useSessionPageLens';
 import { openSessionPage } from '../../../features/session/openSessionPage';
 import { pageSlotOf } from '../../../features/session/pageSlot';
 import type { Page } from '../../../features/session/pageRegistry';
-import { currentSignOf } from './currentSign';
-import { useCardPages } from '../../../features/workspace/hooks/useCardPages';
+import { useCurrentPage } from './useCurrentPage';
 
 type Props = {
   readonly session: Session;
@@ -14,9 +12,7 @@ type Props = {
 const COUNTED: ReadonlySet<Page['id']> = new Set(['runs', 'artifacts']);
 
 export const SessionPageTabs = ({ session }: Props) => {
-  const { pages, facts } = useCardPages({ session });
-  const lens = useSessionPageLens({ session });
-  const current = currentSignOf({ activeLens: lens, pages, hasStudioOver: false });
+  const { pages, facts, page: currentPage } = useCurrentPage({ session });
   const options = pages.map((page): PageTabOption<Page['id']> => {
     const slot = COUNTED.has(page.id) ? pageSlotOf({ page: page.count, facts }) : null;
     return {
@@ -40,7 +36,7 @@ export const SessionPageTabs = ({ session }: Props) => {
       ...(slot !== null && slot.fact !== null && { tooltip: slot.fact }),
     };
   });
-  const value = pages.find((page) => page.id === current)?.id ?? null;
+  const value = currentPage?.id ?? null;
   return (
     <div className="flex min-w-0 flex-col">
       <PageTabs
