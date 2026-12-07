@@ -1,41 +1,24 @@
-import { ChevronDown } from '@goodboy/ui/icons';
-import {
-  AnchoredPopover,
-  Button,
-  ICON_SIZE,
-  POPOVER_WIDTH_CLASS,
-  POPOVER_WIDTH_PX,
-  Tooltip,
-  cn,
-  useDropdown,
-} from '@goodboy/ui';
+import type { WorkspaceId } from '@goodboy/types';
+import { Button, POPOVER_WIDTH_CLASS, POPOVER_WIDTH_PX, useDropdown } from '@goodboy/ui';
+import { ComposerSetting } from '../../../../shared/components/ComposerSurface/ComposerSetting';
 import { RoutingLabel } from '../../../../shared/components/RoutingLabel';
 import { RoutingPickerBody } from '../../../../shared/components/RoutingPicker/RoutingPickerBody';
 import { recommendationSummary } from '../../../../shared/components/RoutingPicker/recommendationSummary';
-import { FactButton } from '../../../../shared/components/SettingChip/FactButton';
-import { FactDot } from '../../../../shared/components/SettingChip/FactDot';
-import { useIsSettingFact } from '../../../../shared/components/SettingChip/settingLookContext';
+import { useAppStore } from '../../../../store';
+import { selectProviderRule } from '../../../../store/slices/overrides/selectProviderRule';
 import { openRunDefaults } from '../../../settings/openRunDefaults';
 import { RUN_MODEL_COPY } from '../../startRun/runModelCopy';
 import type { RunModelView } from './useRunModel';
 
 type Props = {
+  readonly workspaceId: WorkspaceId;
   readonly model: RunModelView;
-  readonly label?: string;
   readonly isDisabled: boolean;
-  readonly variant?: 'chip' | 'change';
 };
 
-export const RunModelChip = ({
-  model,
-  label = RUN_MODEL_COPY.label,
-  isDisabled,
-  variant = 'chip',
-}: Props) => {
+export const RunModelChip = ({ workspaceId, model, isDisabled }: Props) => {
   const { effective, suggestion, isPinned, connectedProviders, pick } = model;
-  const menuLabel = RUN_MODEL_COPY.forThisRun({ name: model.label });
-  const isChange = variant === 'change';
-  const isFact = useIsSettingFact();
+  const rule = useAppStore((state) => selectProviderRule({ state, workspaceId }));
   const dropdown = useDropdown({
     disabled: isDisabled,
     width: POPOVER_WIDTH_CLASS.wide,
@@ -48,71 +31,23 @@ export const RunModelChip = ({
     effort: effective.effort,
   });
   const state = isPinned ? RUN_MODEL_COPY.pinned : RUN_MODEL_COPY.auto;
-  const ariaLabel = `${label}: ${summary}, ${state}`;
-  const routing = (
-    <RoutingLabel provider={effective.provider} model={effective.model} effort={effective.effort} />
-  );
-  const route = (
-    <>
-      <span className="flex min-w-0 items-center text-foreground">{routing}</span>
-      <span className="shrink-0 text-faint-foreground">{`· ${state}`}</span>
-      <ChevronDown size={ICON_SIZE.row} aria-hidden className="shrink-0 text-faint-foreground" />
-    </>
-  );
-  const fact = (
-    <Tooltip content={`${label}, ${state}`} isSuppressed={dropdown.open}>
-      <FactButton
-        disabled={isDisabled}
-        aria-haspopup="dialog"
-        aria-expanded={dropdown.open}
-        aria-label={ariaLabel}
-        data-setting-chip={label}
-        data-run-model={isPinned ? 'pinned' : 'auto'}
-        onClick={dropdown.toggle}
-      >
-        {routing}
-      </FactButton>
-    </Tooltip>
-  );
-  const change = (
-    <Button
-      variant="quiet"
-      size="xs"
-      disabled={isDisabled}
-      aria-haspopup="dialog"
-      aria-expanded={dropdown.open}
-      aria-label={`${RUN_MODEL_COPY.changeLabel({ name: model.label })}, ${summary}, ${state}`}
-      data-run-model={isPinned ? 'pinned' : 'auto'}
-      onClick={dropdown.toggle}
-    >
-      {RUN_MODEL_COPY.change}
-    </Button>
-  );
-  const chip = (
-    <Button
-      size="xs"
-      variant="secondary"
-      disabled={isDisabled}
-      aria-haspopup="dialog"
-      aria-expanded={dropdown.open}
-      aria-label={ariaLabel}
-      data-setting-chip={label}
-      data-run-model={isPinned ? 'pinned' : 'auto'}
-      onClick={dropdown.toggle}
-      className={cn('max-w-72 justify-start', dropdown.open && 'bg-selected')}
-    >
-      <span className="shrink-0 text-muted-foreground">{label}</span>
-      {route}
-    </Button>
-  );
-  const look = isChange ? change : chip;
-  const popover = (
-    <AnchoredPopover
+  const isLead = model.slot.kind === 'agent' && model.slot.agentKind === 'auto';
+  return (
+    <ComposerSetting
       dropdown={dropdown}
-      role="dialog"
-      ariaLabel={menuLabel}
-      anchorClassName="inline-flex min-w-0"
-      trigger={isFact ? fact : look}
+      name={`${RUN_MODEL_COPY.label}: ${summary}, ${state}`}
+      title={RUN_MODEL_COPY.forThisRun({ name: model.label })}
+      value={
+        <RoutingLabel
+          provider={effective.provider}
+          model={effective.model}
+          effort={effective.effort}
+        />
+      }
+      isChanged={isPinned}
+      isDisabled={isDisabled}
+      tooltip={`${RUN_MODEL_COPY.label}, ${state}`}
+      foot={isLead ? RUN_MODEL_COPY.helpers[rule] : null}
     >
       <RoutingPickerBody
         connectedProviders={connectedProviders}
@@ -137,15 +72,6 @@ export const RunModelChip = ({
           {RUN_MODEL_COPY.changeDefault}
         </Button>
       </div>
-    </AnchoredPopover>
-  );
-  if (!isFact) {
-    return popover;
-  }
-  return (
-    <>
-      <FactDot />
-      {popover}
-    </>
+    </ComposerSetting>
   );
 };

@@ -12,6 +12,7 @@ vi.mock('../../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { startFooterOf } from '../../../../../__tests__/helpers/startFooterOf';
 import { brandId, type AgentId, type MountId } from '@goodboy/types';
 import { anAgent } from '@goodboy/types/testing';
 import {
@@ -258,19 +259,16 @@ describe('the start a run form in the comment drawer', () => {
     expect(spawnAgent).not.toHaveBeenCalled();
   });
 
-  it('reads top to bottom in one section per job, each with one label', async () => {
+  it('draws the settings, the model and Start in the footer of the one box', async () => {
     await mount();
     await openForm({ threadId: EXPANDED_THREAD_ID });
-    const labels = [...shownForm().querySelectorAll('[data-form-section]')].map((node) =>
-      node.getAttribute('data-form-section'),
-    );
-    expect(labels).toEqual(['What', 'Plan', 'Rules', 'Model', 'Scope']);
-    const rules = within(shownForm()).getByRole('group', { name: 'Rules' });
-    expect(rules.querySelector('[data-start-settings-line]')).not.toBeNull();
-    expect(rules.querySelector('[data-start-settings-change]')).not.toBeNull();
-    const model = within(shownForm()).getByRole('group', { name: 'Model' });
-    expect(model.querySelector('[data-where-it-runs] svg')).not.toBeNull();
-    within(model).getByRole('button', { name: /Change/ });
+    const inside = startFooterOf();
+    inside.getByRole('button', { name: /^Model: / });
+    inside.getByRole('button', { name: 'Start' });
+    inside.getByRole('button', { name: COMMENT_RUN_COPY.cancel });
+    expect(shownForm().querySelector('[data-start-settings-line]')).toBeNull();
+    expect(shownForm().querySelector('[data-where-it-runs]')).toBeNull();
+    expect(within(shownForm()).queryByRole('button', { name: 'Change' })).toBeNull();
   });
 
   it('names the host once and draws every comment as the same chip', async () => {
@@ -302,20 +300,14 @@ describe('the start a run form in the comment drawer', () => {
     }
   });
 
-  it('ends with Cancel then Start in one row, with no divider or footer bar', async () => {
+  it('ends with Cancel then Start in the one footer, with no divider or footer bar', async () => {
     await mount();
     await openForm({ threadId: EXPANDED_THREAD_ID });
     const cancel = within(shownForm()).getByRole('button', { name: COMMENT_RUN_COPY.cancel });
     const start = within(shownForm()).getByRole('button', { name: 'Start' });
-    expect(cancel.parentElement).toBe(start.parentElement);
+    expect(cancel.closest('[data-composer-footer]')).toBe(start.closest('[data-composer-footer]'));
     expect(cancel.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(shownForm().querySelector('footer, hr, [role="separator"]')).toBeNull();
-    const sections = shownForm().querySelectorAll('[data-form-section]');
-    const last = [...sections].pop();
-    expect(last).toBeDefined();
-    expect(
-      (last?.compareDocumentPosition(cancel) ?? 0) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
   });
 
   it('counts the one project the comments belong to, not every mounted project', async () => {
@@ -351,16 +343,16 @@ describe('the start a run form in the comment drawer', () => {
       }));
     });
     await openForm({ threadId: EXPANDED_THREAD_ID });
-    const scope = within(shownForm()).getByRole('group', { name: 'Scope' });
-    expect(scope.textContent).not.toMatch(/across/);
-    expect(scope.textContent).toMatch(/Starts as Lead/);
+    const line = shownForm().querySelector('[data-run-route-line]');
+    expect(line?.textContent).not.toMatch(/across/);
+    expect(line?.textContent).toMatch(/Starts as Lead/);
   });
 
-  it('keeps the Scope section when the plan changes to One agent', async () => {
+  it('keeps the form and names the one agent when the plan changes to One agent', async () => {
     await mount();
     await openForm({ threadId: EXPANDED_THREAD_ID });
     fireEvent.click(within(shownForm()).getByRole('tab', { name: 'One agent' }));
-    const scope = await within(shownForm()).findByRole('group', { name: 'Scope' });
-    expect(scope.textContent).toContain('One agent, on the project the comments belong to');
+    await waitFor(() => expect(shownForm().querySelector('[data-run-route-line]')).toBeNull());
+    within(shownForm()).getByRole('button', { name: 'Start' });
   });
 });

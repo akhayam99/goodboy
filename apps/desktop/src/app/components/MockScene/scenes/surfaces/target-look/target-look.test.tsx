@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { startFooterOf } from '../../../../../../__tests__/helpers/startFooterOf';
+import { ToastProvider } from '../../../../../../shared/components/Toast';
 import { MOCK_SCENES } from '../../../registry';
 import { TARGET_LOOK_SCENES } from './target-look';
 
@@ -20,6 +22,7 @@ describe('the target look scenes', () => {
       'target-look-agent',
       'target-look-level',
       'target-look-footer',
+      'target-look-start',
     ]);
     for (const [id, Scene] of Object.entries(TARGET_LOOK_SCENES)) {
       expect(MOCK_SCENES[id]).toBe(Scene);
@@ -140,5 +143,22 @@ describe('the target look scenes', () => {
 
     const limit = screen.getByRole('button', { name: 'Limit: $10.00' });
     expect(limit.hasAttribute('data-setting-changed')).toBe(true);
+  });
+
+  it('draws the start form as one box, with the model and a disabled Start in its footer', async () => {
+    const Scene = TARGET_LOOK_SCENES['target-look-start'];
+    const { container } = render(
+      <ToastProvider>
+        <Scene />
+      </ToastProvider>,
+    );
+
+    const footer = await waitFor(() => startFooterOf());
+    footer.getByRole('button', { name: /^Model: / });
+    const start = footer.getByRole('button', { name: 'Start' });
+    expect(start.hasAttribute('disabled')).toBe(true);
+    expect(screen.queryByRole('group', { name: 'Run settings' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Change' })).toBeNull();
+    expect(container.textContent).not.toContain('Write the goal first.');
   });
 });

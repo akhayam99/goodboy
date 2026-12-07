@@ -2,7 +2,7 @@
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { startSettingsRowOf } from '../helpers/startSettingsRowOf';
+import { startFooterOf } from '../helpers/startFooterOf';
 import { insertProject, insertWorkspace } from '@goodboy/db';
 import {
   DEFAULT_WORKFLOW_RULES,
@@ -169,9 +169,7 @@ describe('journey: the limit chip at the kickoff', () => {
   it('gives the agent kind no limit chip, since a plain agent has no limit to enforce', async () => {
     spies();
     open();
-    const row = startSettingsRowOf({
-      group: await screen.findByRole('group', { name: 'Run settings' }),
-    });
+    const row = startFooterOf();
     fireEvent.click(screen.getByRole('tab', { name: 'One agent' }));
 
     screen.getByRole('combobox', { name: 'Role' });
@@ -181,9 +179,7 @@ describe('journey: the limit chip at the kickoff', () => {
   it('names a run, not Auto, in the Limit popover, which starts from the Run defaults', async () => {
     spies();
     open();
-    const row = startSettingsRowOf({
-      group: await screen.findByRole('group', { name: 'Run settings' }),
-    });
+    const row = startFooterOf();
 
     fireEvent.click(await row.findByRole('button', { name: 'Limit: $8.00 · default' }));
 
@@ -193,9 +189,7 @@ describe('journey: the limit chip at the kickoff', () => {
   it('starts the Lead kind from the same Run defaults limit and links to its page', async () => {
     spies();
     open();
-    const row = startSettingsRowOf({
-      group: await screen.findByRole('group', { name: 'Run settings' }),
-    });
+    const row = startFooterOf();
     fireEvent.click(screen.getByRole('tab', { name: 'The Lead plans it' }));
 
     fireEvent.click(await row.findByRole('button', { name: 'Limit: $8.00 · default' }));

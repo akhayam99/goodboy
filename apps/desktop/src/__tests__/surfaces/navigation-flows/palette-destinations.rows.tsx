@@ -46,11 +46,6 @@ const keepLedgerMount = (): void => {
   });
 };
 
-const sayingKind = (words: string): Promise<void> =>
-  waitFor(() => {
-    expect(screen.getByRole('group', { name: 'Run settings' }).textContent).toContain(words);
-  }, WAIT);
-
 export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   {
     name: 'rewrite history opens the Commits tab',

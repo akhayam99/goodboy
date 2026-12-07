@@ -35,7 +35,6 @@ type Props = {
   readonly label?: string;
   readonly fieldLabel?: string;
   readonly placeholder?: string;
-  readonly hint?: string | null;
   readonly demoAnchor?: string;
   readonly seedText?: string;
   readonly seedMountId?: MountId | null;
@@ -46,7 +45,7 @@ type Props = {
   readonly blockedReason?: string | null;
   readonly minRows?: number;
   readonly isFromSources?: boolean;
-  readonly isQuiet?: boolean;
+  readonly isPlanHidden?: boolean;
   readonly between?: (params: SlotParams) => ReactNode;
   readonly actions?: (params: SlotParams) => ReactNode;
   readonly onStarted?: () => void;
@@ -62,7 +61,6 @@ export const StartRun = ({
   label = RUN_ROUTE_COPY.label,
   fieldLabel = label,
   placeholder = RUN_ROUTE_COPY.placeholder,
-  hint = RUN_ROUTE_COPY.hint,
   demoAnchor,
   seedText,
   seedMountId,
@@ -73,7 +71,7 @@ export const StartRun = ({
   blockedReason = null,
   minRows,
   isFromSources = false,
-  isQuiet = false,
+  isPlanHidden = false,
   between,
   actions,
   onStarted,
@@ -140,11 +138,7 @@ export const StartRun = ({
   const slot: SlotParams = { isStarting: run.isStarting, text: run.text, setText: run.setText };
 
   return (
-    <section
-      ref={sectionRef}
-      aria-label={label}
-      className={isFromSources ? 'flex min-w-0 flex-col gap-4' : 'flex min-w-0 flex-col gap-2'}
-    >
+    <section ref={sectionRef} aria-label={label} className="flex min-w-0 flex-col gap-2">
       {run.file === null ? null : (
         <StartRunFileChip
           file={run.file}
@@ -152,48 +146,53 @@ export const StartRun = ({
           onRemove={() => setFile(null)}
         />
       )}
-      <div className="relative">
-        {menu.isOpen ? (
-          <QuickActionsPopover
-            items={menu.items}
-            emptyHint={menu.emptyHint}
-            onSelect={menu.onSelect}
-            onDismiss={menu.dismiss}
-          />
-        ) : null}
-        <PromptField
-          kind="message"
-          label={fieldLabel}
-          value={run.text}
-          onChange={run.setText}
-          onSubmit={() => void run.start()}
-          isSubmitBlocked={!hasText || run.isStarting || blockedReason !== null}
-          placeholder={placeholder}
-          disabled={run.isStarting}
-          minRows={minRows ?? (hasText ? 2 : 1)}
-          maxRows={isFromSources ? 10 : 8}
-          keyLabels={{ send: 'start' }}
-          files={run.files}
-          notice={run.filesNotice}
-          header={header}
-        />
-      </div>
-      {between === undefined ? null : between(slot)}
       <RunsStartForm
         workspaceId={workspaceId}
         sessionId={sessionId}
         role={role}
         run={run}
         limit={limit}
-        hint={hint}
         demoAnchor={demoAnchor}
         note={note}
         blockedReason={blockedReason}
         canDiscard={!isFromSources}
         isBranchLocked={isFromSources}
-        isSectioned={isFromSources}
-        isQuiet={isQuiet}
+        isPlanHidden={isPlanHidden}
         actions={actions === undefined ? null : actions(slot)}
+        field={({ footerStart, model, actions: footerActions }) => (
+          <>
+            <div className="relative">
+              {menu.isOpen ? (
+                <QuickActionsPopover
+                  items={menu.items}
+                  emptyHint={menu.emptyHint}
+                  onSelect={menu.onSelect}
+                  onDismiss={menu.dismiss}
+                />
+              ) : null}
+              <PromptField
+                kind="message"
+                label={fieldLabel}
+                value={run.text}
+                onChange={run.setText}
+                onSubmit={() => void run.start()}
+                isSubmitBlocked={!hasText || run.isStarting || blockedReason !== null}
+                placeholder={placeholder}
+                disabled={run.isStarting}
+                minRows={minRows ?? (hasText ? 2 : 1)}
+                maxRows={isFromSources ? 10 : 8}
+                keyLabels={{ send: 'start' }}
+                files={run.files}
+                notice={run.filesNotice}
+                header={header}
+                footerStart={footerStart}
+                model={model}
+                actions={footerActions}
+              />
+            </div>
+            {between === undefined ? null : between(slot)}
+          </>
+        )}
       />
     </section>
   );

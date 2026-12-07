@@ -90,15 +90,6 @@ export const SessionKickoff = ({ workspaceId, notice }: Props) => {
 
   return (
     <section aria-label="Kickoff" className="flex flex-col gap-6">
-      <StartTaskField
-        workspaceId={workspaceId}
-        isDisabled={isBusy}
-        isSubmitBlocked={!hasGoal || isBusy}
-        files={autoRun.files}
-        filesNotice={autoRun.filesNotice}
-        onSubmit={() => void (kind === null ? autoRun.start() : shapeRun.start())}
-      />
-      <StartBranchNotice workspaceId={workspaceId} isDisabled={isBusy} />
       <NewSessionStartForm
         workspaceId={workspaceId}
         match={match}
@@ -106,6 +97,20 @@ export const SessionKickoff = ({ workspaceId, notice }: Props) => {
         autoRun={autoRun}
         limit={limit}
         model={model}
+        field={(slots) => (
+          <>
+            <StartTaskField
+              workspaceId={workspaceId}
+              isDisabled={isBusy}
+              isSubmitBlocked={!hasGoal || isBusy}
+              files={autoRun.files}
+              filesNotice={autoRun.filesNotice}
+              slots={slots}
+              onSubmit={() => void (kind === null ? autoRun.start() : shapeRun.start())}
+            />
+            <StartBranchNotice workspaceId={workspaceId} isDisabled={isBusy} />
+          </>
+        )}
       />
       {notice === undefined || notice === null ? null : (
         <div data-slot="kickoff-notice">{notice}</div>

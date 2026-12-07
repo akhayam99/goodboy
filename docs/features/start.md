@@ -51,46 +51,43 @@ The run starts on the picked branch and keeps it for good: it stays under that b
 
 Every place you can start from shows the same form. These are the New session page, a session's Runs page (and so the New menu's **Start**), ⌘K and the setup first task. The comment drawer of the Branch page shows it too.
 
-The New session page and the setup first task show the goal, Pick from Tasks, files and Start, and one line under the goal. Everything else waits behind **Change**. A new session always opens on the Lead. It doesn't reopen on the plan or workflow you used last.
+The form is one box. The goal comes first, and one footer sits inside the box. On the left are files, Pick from Tasks on the New session page, the project or branch, the initiative, the limit and guidance. On the right are the model and Start. There is no summary line and no **Change** button. A new session always opens on the Lead. It doesn't reopen on the plan or workflow you used last.
 
 #### From a comment
 
 - The goal comes written from the comment, and you can edit it.
-- Below the goal the form reads top to bottom in five labeled sections: **What**, **Plan**, **Rules**, **Model** and **Scope**. **Cancel** and **Start** close it, on one row at the end.
-- **What** holds the comments as chips of one look, with the host named once. The run reads them word for word. Open comments from the same folder wait under **Add**, and one click adds one.
-- **Rules** and **Model** each show their words with **Change** on the same row.
-- **Scope** counts one project, the one the comments belong to, whatever else the run's workspace has mounted.
+- The goal box holds the settings and the model in its footer. **Cancel** and **Start** close it, on the right of the same footer.
+- Under the box the comments sit as chips of one look, with the host named once. The run reads them word for word. Open comments from the same folder wait under **Add**, and one click adds one.
+- The line under the box counts one project, the one the comments belong to, whatever else the run's workspace has mounted.
 - The branch is the comment's branch and can't change.
 - **Cancel** keeps the goal and the chips for the next time you open it.
 
 #### The Plan row
 
-The goal comes first. On the New session page and in setup, the **Plan** row sits behind **Change**. One line says who plans: "Lead plans it", "One agent works", or "Workflow" with its name. A model you picked for this run ends that line.
+The goal comes first. On the New session page and on a session's Runs page, the **Plan** row sits above the box. Setup shows no Plan row.
 
 - **The Lead plans it** is the default, with the **Workflow** pill beside it.
 - The pill reads **Auto**: the Lead picks a workflow or plans alone. It names the one that fits your ask.
 - Open the pill to pick a workflow, each with its "use it when" line. **Auto** writes no workflow. A pick writes that workflow.
 - A pick shows the box **Keep its steps as written** and the steps below. With the box empty, the Lead may change a step and says why.
 - **One agent** shows the role picker in the same row.
-- The line by Start gives one hint on a session's Runs page: what the Lead does, or what the picked workflow checks first. The New session page shows it only for a picked workflow.
-- Start says why it is off, on the New session page and on a session's Runs page alike.
+- A line under the box says what the Lead does, or what the picked workflow checks first.
+- Start is off until there is a goal. Its tooltip says why. A comment another run already holds keeps its reason as a line under the box.
 
-#### The settings row
+#### The settings in the footer
 
-Under the goal the settings read as one line, such as "Lead plans it · Initiative 3, works on its own · Limit $8.00, then pause · harbor-portal". On a session's Runs page the line also names Replies. The values are the ones on **Workflows › Every run**. **Change** opens the controls under it, with one link back to Every run, and **Done** closes them. Each control is written "Label: value" and opens its own popover.
+Each setting shows its value only, such as 3, $8.00 or a branch name. The full sentence is its name and its tooltip. A value you changed from the default reads brighter. The defaults are the ones on **Workflows › Every run**, and each popover ends with a line that names the default and links to it.
 
 A plan shows only the settings it uses. **Projects** shows on the New session page, **Branch** on a session's Runs page. **Limit** doesn't show on One agent, which has no limit to enforce.
 
 - **Initiative** is the level of the run, from 1 to 5 ([Initiative](#initiative)). It also sets how often the session's agents ask before a tool, before the first agent starts.
-- **Replies** shows the reply length from Every run. It opens Every run to change it.
 - **Guidance** shows on every kind. It starts as the workspace guidance, with a quiet "from Harborline" tag. Once you edit it the tag reads "this run", and "None" when you clear it.
-- **Limit** reads "Limit: $5.00" ("Limit: none" without one). A Lead run pauses at its limit, and the line says so.
+- **Limit** shows the amount, or none. A Lead run pauses at its limit.
+- Reply length is a setting on **Workflows › Every run**. The start form has no control for it.
 
-Every **Change the default** link opens Every run.
+#### The model
 
-#### Where it runs
-
-Behind **Change** on the New session page, and under the settings elsewhere, a line reads "Lead on Claude · Sonnet 5.5 · Medium · the Lead picks helpers, by load". It names the model of the Lead, or of the one agent, for this run. **Change** opens the model for this run only. It reads **Auto** until you pick one. The way helpers are shared follows **Provider priority** in **Settings › This workspace › Models**. The launcher adds no provider choice.
+The model for this run sits at the right of the footer, before Start. It reads **Auto** until you pick one, and a pick is for this run only. Its popover ends with the way helpers are shared for a Lead, which follows **Provider priority** in **Settings › This workspace › Models**. The launcher adds no provider choice.
 
 #### Guidance
 
@@ -324,18 +321,18 @@ Overview opening is bounded by `CentralColumn.bigSession.test.tsx`; the responsi
 
 This part is for contributors and agents who change the feature.
 
-- Start form: `StartForm` draws the Plan row (`StartPlanRow`, with `StartWorkflowPill` and `StartWorkflowSteps`), the settings row, the Where it runs line (`StartWhereItRuns`) and the actions. `StartPlanRow` has two kinds, lead and agent; a workflow is the pill's pick, so `startFormKindOfDraft` reads a draft on a workflow shape with no workflow id as Auto. `NewSessionStartForm` feeds it from the session draft and `RunsStartForm` from `useStartRun`. A kind declares the settings it uses in `START_KIND_SETTINGS`, and `startSettingsOf` keeps the order and drops a setting nothing supplies.
-- Settings sentence: `StartSettingsRow` reads the words of each setting in `START_SENTENCE_ORDER` and keeps the controls under **Change**. `startSettingWordsOf` writes those words from the values the controls show: `useDraftProjects` is shared with `WhereChip` (`StartSettingsRow/index.test.tsx`). `startFormNoteOf` writes the line by Start: the workflow's first check when it has one. `useEveryRunFacts` reads the limit mode and the reply length from Every run. `startReasonOf` and the Runs form's blocked reason give both screens one reason when Start is off.
+- Start form: `StartForm` draws the Plan row (`StartPlanRow`, with `StartWorkflowPill` and `StartWorkflowSteps`), then the box. The box is the door's own `PromptField`, which `StartForm` calls through its `field` function with the footer slots (`StartFieldSlots`: `footerStart`, `model`, `actions`). `StartRun` and `SessionKickoff` (`StartTaskField`) draw the field; `isPlanHidden` drops the Plan row for setup. `StartPlanRow` has two kinds, lead and agent; a workflow is the pill's pick, so `startFormKindOfDraft` reads a draft on a workflow shape with no workflow id as Auto. `NewSessionStartForm` feeds it from the session draft and `RunsStartForm` from `useStartRun`. A kind declares the settings it uses in `START_KIND_SETTINGS`, and `startSettingsOf` keeps the order and drops a setting nothing supplies.
+- Footer settings: `startSettingItemsOf` builds the controls in the order of `START_KIND_SETTINGS`, on the kit of `ComposerSetting` (`LevelChip`, `AutoLimitChip`, `RunModelChip`). There is no replies setting. `startFormNoteOf` writes the line under the box: the workflow's first check when it has one. `startReasonOf` is the tooltip of a disabled Start, and the Runs form's blocked reason stays a line under the box.
 - Branch chip: `StartRunBranchChip` sits in the Where slot of `RunsStartForm` and lists the attached mounts through `startRunBranchOptionsOf`. `openStartRun` takes the mount id and `startRunMountOf` reads it from the event. Two projects on one branch name stay apart, and the chip names each as project and branch. `startRunMountIdOf` keeps the id only while that attached mount is in the session. `startRoutedRun` takes that mount as `mountId`, and the first agent records it with its branch and project. A branch the session no longer holds stops the start before any write. `BranchTools` is the branch page door; `startRunDoors.scenes.test.tsx` and `BranchPage/overviewDoors.test.tsx` cover the doors.
-- Kind to route: `runAsOfStartFormKind` turns a pressed kind into the `RunAs` that `runAsRouteOf` turns into the route Start uses, with a typed token ahead of the kind. `routeLineOf` builds the live "Starts as" line, with no model: the model is on the Where it runs line.
+- Kind to route: `runAsOfStartFormKind` turns a pressed kind into the `RunAs` that `runAsRouteOf` turns into the route Start uses, with a typed token ahead of the kind. `routeLineOf` builds the live "Starts as" line, with no model: the model is in the footer.
 - Workflow suggestion: `runRouteOf` never picks a workflow. `suggestedWorkflowOf` scores the saved ones against the ask, and `useStartRun` hands the best one to both forms. `StartWorkflowPill` names it on the Auto row and in its value. Picking it sets the workflow the pill would, with `adapt` (`runRouteOf.test.ts`, `StartRun.test.tsx`, `newSession.test.tsx`). The old `runs.defaultShape` keys are not read since 0.41.0 (`docs/versioning.md`, Retired state).
 - Tool mode: `useStartRun` turns the level into a tool mode (`toolModeOfLevel`), and `applyStartEdits` sets it on the session before the first agent starts.
-- Model chip: `RunModelChip` is the one control on every door and kind, the Agent kind of the New session page included. Its `change` variant is the **Change** button of `StartWhereItRuns`, which names the model through `recommendedRoutingOf` and the helpers part from `useProviderRule` (`RUN_MODEL_COPY.helpers`, one phrase per rule). The start box has no model slot; `START_KIND_SETTINGS` has no model key. `SessionKickoff` picks the view once and hands it to `NewSessionStartForm`. There `useDraftAgentModel` wraps the `useRunModel` view so a pick lands in the draft's `agentRouting`. `useRunModel` resolves the default of the slot the route lands on and keeps this start's pins by slot. `runModelSlotOf` maps a plan to the `workflow_orchestrator` task and a lead to its role, `auto` by default.
+- Model chip: `RunModelChip` is the one control on every door and kind, the Agent kind of the New session page included. It draws on `ComposerSetting` and puts the helpers phrase of `selectProviderRule` (`RUN_MODEL_COPY.helpers`, one phrase per rule) in its foot for a Lead. It fills the `model` slot of the footer; `START_KIND_SETTINGS` has no model key. `SessionKickoff` picks the view once and hands it to `NewSessionStartForm`. There `useDraftAgentModel` wraps the `useRunModel` view so a pick lands in the draft's `agentRouting`. `useRunModel` resolves the default of the slot the route lands on and keeps this start's pins by slot. `runModelSlotOf` maps a plan to the `workflow_orchestrator` task and a lead to its role, `auto` by default.
 - Agent page: an agent page keeps its model in `ComposerToolbar` (`ComposerRoutingPicker`); `AgentSettingsLine` draws no model (`modelInComposer.test.tsx`).
 - Run from comments: `startRoutedRun` takes `sourceThreadIds` and `sourceMountId`. The Lead, or the one agent of a role run, starts on that mount with `sourceKind` `comment_run` and the thread ids once each. A plan start with comments, a mount that left the session and a thread a live comment run already holds all throw before any write (`startRoutedRun.test.ts`). The link is described in [concepts.md](../concepts.md).
 - Comment door: `CommentRunStart` draws `StartRun` through the flat `startRun/StartRunFromSources` (so resolve imports no session component) in the comment drawer while the `comment-run-start` slice names that thread as open. `runGoalOf` writes the goal, `commentRunQuoteOf` the word for word quote passed as `findings`, and `commentRunSourcesOf` picks the chips and blocks a comment in a run or a fix. `useStartRun` takes `seedText`, `seedMountId` and `sources`; `onLaunched` clears the draft even when the drawer moved on (`CommentRunStart/index.test.tsx`, scenes `u47-comment-run-compose`).
-- Comment form layout: `isFromSources` makes `StartForm` draw `isSectioned`, one `FormSection` per job and `FormActions` at the end; the other doors keep the grid.
-- Comment scope: `useStartRun` counts one mount for the route line whenever `sources` is set, so Scope never reads "across N projects" for one branch's comments.
+- Comment form layout: `isFromSources` locks the branch and drops Discard; the form is the same box as every other door, with the source chips under it (`between`).
+- Comment scope: `useStartRun` counts one mount for the route line whenever `sources` is set, so the line never reads "across N projects" for one branch's comments.
 - Model pins: `startRoutedRun` takes `routing` for a lead and `orchestratorRouting` for a plan. `attachWorkflowToSession` stores the second as the run's `orchestratorRouting`. A start clears the pins.
 - Prefix menu: `useRunPrefixMenu` reuses `QuickActionsPopover` for `~` and `@`. A pick sets the chip and empties the field. The list floats above the field in `AnchoredLayer`, as wide as the field up to 500px.
 - Attachments: `usePromptFiles` stages them. `startRoutedRun` saves them as goal attachments of the session (an agent) or the run (a plan) before the first agent starts. On New session, `SessionKickoff` hands the files `useStartRun` stages to `StartTaskField` and to `useStartShape`. An agent or preset start sends them and removes them once it went through (`newSessionAttach.test.tsx`).
@@ -353,7 +350,7 @@ This part is for contributors and agents who change the feature.
 - Agent guidance: an agent gets a `**Guidance**` section ahead of its ask. The Lead keeps its text in the `run.guidance` workspace value, which `spawnAgent` writes before the first turn.
 - Auto guidance: `autoSystemPromptOf` adds a guidance block to the system prompt on every turn. `resolveDelegateChild` puts a `**Guidance**` section before the `**Task**` of each child.
 - Unset guidance leaves every prompt as it was. `changeRunRoute`, `continueWithRole` and `moveToAuto` carry it to the run they start.
-- Quiet form: `StartForm` takes `quiet` words and draws `StartSettingsRow` with the plan row as `before` and the Where it runs line as `after`, so both sit behind its one **Change**. `startWhoWordsOf` words who works and `startModelWordsOf` names a picked model. `START_QUIET_SETTINGS` lists the settings the line keeps. `NewSessionStartForm` and `RunsStartForm` with `isQuiet` use it; the setup first task is `FirstSessionStep` over `StartRun` with `isQuiet`.
+- Setup form: the setup first task is `FirstSessionStep` over `StartRun` with `isPlanHidden`, so it draws the box and no Plan row.
 - A start no longer writes `newSession.lastStart.<workspaceId>`, and the page never reads it. An older value stays in the database, unread.
 - Levels: the presets are `LEAD_PERMISSION_PRESETS` in `packages/core/src/auto/permissions.ts`. No row is stored per level: the pull request row comes from the Settings threshold (`reach.pullRequest`), and m257 moved the old stored rows into it. Migration m254 moves the old stops, tool modes and rows to levels and writes the note in `auto.levelNotice` (`LevelUpgradeNotice`). Tests: `levelUpgrade.sqlite.test.ts`, `LevelSetting/index.test.tsx`, `WorkflowRulesPanel/index.test.tsx`; scene `target-look-level`. The old `work.enabled` setting is never read (`admissionRows.sqlite.test.ts`).
 - Runs order: the switcher (`LeadRunMenu`) drops archived runs and lists the rest newest first. A removed worktree keeps its branch in `SessionRun.goneBranches`. `runsOpenLead.test.ts` and `leadHead.sqlite.test.tsx` cover it.

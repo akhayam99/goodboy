@@ -6,7 +6,6 @@ import { insertProject, insertWorkspace } from '@goodboy/db';
 import type { AgentId, ProjectId, ProviderId, WorkspaceId } from '@goodboy/types';
 import { brandedId } from '../../features/history/testing/brandedId';
 import { stubProviderRouting } from '../helpers/journeyHarness';
-import { startSettingsRowOf } from '../helpers/startSettingsRowOf';
 import { ToastProvider } from '../../shared/components/Toast';
 import { SessionKickoff } from '../../features/session/components/SessionKickoff';
 import type { ProviderDisplayInfo } from '../../features/providers/providers';
@@ -148,10 +147,9 @@ const open = () => {
     </ToastProvider>,
   );
   fireEvent.change(screen.getByRole('textbox', { name: 'Goal' }), { target: { value: GOAL } });
-  startSettingsRowOf({ group: screen.getByRole('group', { name: 'Run settings' }) });
 };
 
-const modelChip = () => screen.getByRole('button', { name: /^Change the .* model for this run/ });
+const modelChip = () => screen.getByRole('button', { name: /^Model: .*, (Auto|pinned)$/ });
 
 const pickCursor = () => {
   fireEvent.click(modelChip());
@@ -192,7 +190,7 @@ describe('journey: pick the model of a run at the kickoff', () => {
     const { spawnAgent } = spies();
     open();
     fireEvent.click(screen.getByRole('tab', { name: 'The Lead plans it' }));
-    expect(modelChip().getAttribute('data-run-model')).toBe('auto');
+    expect(modelChip().hasAttribute('data-setting-changed')).toBe(false);
 
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
 

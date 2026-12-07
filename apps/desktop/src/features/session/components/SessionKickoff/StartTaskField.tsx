@@ -3,6 +3,7 @@ import { useAppStore } from '../../../../store';
 import { selectSessionDraft } from '../../../../store/slices/sessionDraft/selectSessionDraft';
 import { PromptField, type PromptFieldFiles } from '../../../../shared/components/PromptField';
 import { START_KIND_COPY } from '../../startKind/startKindCopy';
+import type { StartFieldSlots } from '../StartForm/StartForm';
 import { DraftTasks } from './DraftTasks';
 import { TaskPicker } from './TaskPicker';
 
@@ -12,6 +13,7 @@ type Props = {
   readonly isSubmitBlocked: boolean;
   readonly files: PromptFieldFiles;
   readonly filesNotice: string | null;
+  readonly slots: StartFieldSlots;
   readonly onSubmit: () => void;
 };
 
@@ -21,6 +23,7 @@ export const StartTaskField = ({
   isSubmitBlocked,
   files,
   filesNotice,
+  slots,
   onSubmit,
 }: Props) => {
   const goal = useAppStore((state) => selectSessionDraft({ state, workspaceId }).workflowGoal);
@@ -48,8 +51,13 @@ export const StartTaskField = ({
         keyLabels={{ send: 'start' }}
         isKickoffField
         footerStart={
-          hasTask ? null : <TaskPicker workspaceId={workspaceId} isDisabled={isDisabled} />
+          <>
+            {hasTask ? null : <TaskPicker workspaceId={workspaceId} isDisabled={isDisabled} />}
+            {slots.footerStart}
+          </>
         }
+        model={slots.model}
+        actions={slots.actions}
       />
     </section>
   );

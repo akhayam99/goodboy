@@ -1,16 +1,14 @@
 import type { ComponentProps, ReactNode } from 'react';
 import type { AutoLevel, PullRequestFrom } from '@goodboy/core/auto';
-import type { WorkflowAutonomy, WorkflowSpendLimitMode, WorkspaceId } from '@goodboy/types';
+import type { WorkflowAutonomy, WorkspaceId } from '@goodboy/types';
 import { AutoLimitChip } from '../../../auto/AutoLimitChip';
 import type { AutoLimitKind } from '../../../auto/autoLimitCopy';
 import { LevelChip } from '../../../auto/level/LevelChip';
 import { openRunDefaults } from '../../../settings/openRunDefaults';
 import { StartGuidanceSetting } from './StartGuidanceSetting';
-import { StartRepliesChip } from './StartRepliesChip';
 import type { StartFormKind } from './startFormKinds';
 import type { StartAsksKind, StartGuidanceReader } from './startFormWords';
 import { startSettingsOf, type StartSettingItem } from './startSettingsOf';
-import { startSettingWordsOf } from './startSettingWordsOf';
 
 type NextParams<Value> = {
   readonly next: Value;
@@ -22,10 +20,7 @@ type Params = {
   readonly kind: StartFormKind | null;
   readonly workspaceId: WorkspaceId;
   readonly isDisabled: boolean;
-  readonly where: {
-    readonly node: ReactNode;
-    readonly names: ReadonlyArray<string> | null;
-  };
+  readonly where: ReactNode;
   readonly asks: StartAsksKind | null;
   readonly level: {
     readonly value: AutoLevel;
@@ -44,9 +39,7 @@ type Params = {
   readonly limit: {
     readonly view: LimitView;
     readonly kind: AutoLimitKind | null;
-    readonly mode: WorkflowSpendLimitMode;
   };
-  readonly replies: string;
   readonly reach: string;
   readonly pullRequestFrom: PullRequestFrom;
 };
@@ -74,28 +67,20 @@ export const startSettingItemsOf = ({
   autonomy,
   guidance,
   limit,
-  replies,
   reach,
   pullRequestFrom,
 }: Params): ReadonlyArray<StartSettingItem> => {
   const shown = shownLevelOf({ asks, level: level.value, autonomy: autonomy.value });
+  const isLevelChanged = asks === 'level' && level.value !== level.workspaceLevel;
   return startSettingsOf({
     kind,
     changed: [
-      ...(asks === 'level' && level.value !== level.workspaceLevel ? (['level'] as const) : []),
+      ...(isLevelChanged ? (['level'] as const) : []),
       ...(limit.kind !== null && !limit.view.isDefault ? (['limit'] as const) : []),
       ...(guidance.value !== null ? (['guidance'] as const) : []),
     ],
-    words: startSettingWordsOf({
-      level: shown,
-      limitUsd: limit.view.usd,
-      limitMode: limit.kind === 'autoAgent' ? 'pause' : limit.mode,
-      replies,
-      hasOwnGuidance: guidance.value !== null,
-      projectNames: where.names,
-    }),
     nodes: {
-      where: where.node,
+      where,
       level:
         shown === null ? null : (
           <LevelChip
@@ -104,6 +89,7 @@ export const startSettingItemsOf = ({
             pullRequestFrom={asks === 'level' ? pullRequestFrom : null}
             isDisabled={isDisabled}
             hasShortcut={false}
+            isChanged={isLevelChanged}
             onPick={asks === 'level' ? level.onPick : autonomy.onPick}
           />
         ),
@@ -116,7 +102,6 @@ export const startSettingItemsOf = ({
             onChangeDefault={openRunDefaults}
           />
         ),
-      replies: <StartRepliesChip value={replies} isDisabled={isDisabled} />,
       guidance: (
         <StartGuidanceSetting
           workspaceId={workspaceId}

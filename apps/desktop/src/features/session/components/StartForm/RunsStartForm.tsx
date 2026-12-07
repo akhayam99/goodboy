@@ -1,33 +1,30 @@
-import { useId, type ReactNode } from 'react';
-import { Button } from '@goodboy/ui';
+import type { ReactNode } from 'react';
+import { Button, OptionalTooltip } from '@goodboy/ui';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { NAMES } from '../../../../shared/utils/names';
 import type { AutoTreeLimitModel } from '../../../auto/useAutoTreeLimit';
 import type { AgentKind } from '../../agent-kind';
 import { limitKindOfRoute } from '../../startRun/limitKindOfRoute';
 import { routeLineOf } from '../../startRun/routeLineOf';
-import { START_KIND_COPY } from '../../startKind/startKindCopy';
 import { AUTO_RUN_AS } from '../../startRun/runAsOf';
 import { RUN_ROUTE_COPY } from '../../startRun/runRouteCopy';
 import { StartRoleField } from '../SessionKickoff/StartRoleField';
+import { RunModelChip } from '../StartRun/RunModelChip';
 import { StartRunBranchChip } from '../StartRun/StartRunBranchChip';
 import type { StartRunModel } from '../StartRun/useStartRun';
 import { liveStepsOf } from './liveStepsOf';
-import { StartForm } from './StartForm';
+import { StartForm, type StartFieldSlots } from './StartForm';
 import { runAsOfStartFormKind, startFormKindOfRunAs } from './runAsOfStartKind';
 import { StartPlanRow, type StartPlanKind } from './StartPlanRow';
-import { StartWhereItRuns } from './StartWhereItRuns';
 import { StartWorkflowPill } from './StartWorkflowPill';
 import { StartWorkflowSteps } from './StartWorkflowSteps';
-import { useEveryRunFacts } from './useEveryRunFacts';
 import {
   startAsksOf,
   startFormNoteOf,
   startGuidanceReaderOf,
   startLimitKindOf,
-  startWhoWordsOf,
+  startReasonOf,
 } from './startFormWords';
-import { startModelWordsOf } from './startModelWordsOf';
 import { useMergeReachLine } from '../../../../shared/hooks/useMergeReachLine';
 import { usePullRequestFromSetting } from '../../../../shared/hooks/usePullRequestFromSetting';
 import { startSettingItemsOf } from './startSettingItemsOf';
@@ -38,15 +35,14 @@ type Props = {
   readonly role: AgentKind | null;
   readonly run: StartRunModel;
   readonly limit: AutoTreeLimitModel;
-  readonly hint: string | null;
   readonly demoAnchor?: string;
+  readonly field: (slots: StartFieldSlots) => ReactNode;
   readonly actions: ReactNode;
   readonly note?: string | null;
   readonly blockedReason?: string | null;
   readonly canDiscard?: boolean;
   readonly isBranchLocked?: boolean;
-  readonly isSectioned?: boolean;
-  readonly isQuiet?: boolean;
+  readonly isPlanHidden?: boolean;
 };
 
 type PickParams = {
@@ -59,17 +55,15 @@ export const RunsStartForm = ({
   role,
   run,
   limit,
-  hint,
   demoAnchor,
+  field,
   actions,
   note: fixedNote,
   blockedReason = null,
   canDiscard = true,
   isBranchLocked = false,
-  isSectioned = false,
-  isQuiet = false,
+  isPlanHidden = false,
 }: Props) => {
-  const reasonId = useId();
   const { runAs, route, presets, isStarting } = run;
   const isPinned = role !== null;
   const kind = isPinned ? 'agent' : startFormKindOfRunAs({ runAs });
@@ -83,8 +77,7 @@ export const RunsStartForm = ({
     routeKind: limitKindOfRoute({ route: route.route }),
   });
   const isRouting = isPinned || kind === null;
-  const routeHint = hasText ? routeLineOf({ result: route }) : hint;
-  const shownHint = isRouting ? routeHint : null;
+  const shownHint = isRouting && hasText ? routeLineOf({ result: route }) : null;
   const workflow =
     runAs.kind === 'preset'
       ? (presets.find((preset) => preset.id === runAs.presetId) ?? null)
@@ -92,9 +85,7 @@ export const RunsStartForm = ({
   const closeness = runAs.kind === 'preset' ? (runAs.closeness ?? 'follow') : 'follow';
   const steps = liveStepsOf({ workflow });
   const suggestion = kind === null ? run.suggestion : null;
-  const everyRun = useEveryRunFacts({ workspaceId });
-  const reason = blockedReason ?? (hasText ? null : START_KIND_COPY.goalNeeded);
-  const modelWords = startModelWordsOf({ model: run.model });
+  const reason = blockedReason ?? startReasonOf({ hasGoal: hasText });
 
   const pickKind = ({ next }: PickParams): void => {
     if (next === (kind === 'agent' ? 'agent' : 'lead')) {
@@ -102,13 +93,6 @@ export const RunsStartForm = ({
     }
     run.setRunAs(runAsOfStartFormKind({ kind: next, presets }));
   };
-  const scopeLine =
-    shownHint ??
-    (kind === 'agent'
-      ? RUN_ROUTE_COPY.scope.agent
-      : workflow === null
-        ? null
-        : RUN_ROUTE_COPY.fromPreset({ name: workflow.name }));
   const note =
     fixedNote !== undefined
       ? fixedNote
@@ -124,18 +108,15 @@ export const RunsStartForm = ({
     kind,
     workspaceId,
     isDisabled: isStarting,
-    where: {
-      node:
-        sessionId === null ? null : (
-          <StartRunBranchChip
-            sessionId={sessionId}
-            mountId={run.mountId}
-            isDisabled={isStarting || isBranchLocked}
-            onChange={run.setMountId}
-          />
-        ),
-      names: null,
-    },
+    where:
+      sessionId === null ? null : (
+        <StartRunBranchChip
+          sessionId={sessionId}
+          mountId={run.mountId}
+          isDisabled={isStarting || isBranchLocked}
+          onChange={run.setMountId}
+        />
+      ),
     asks,
     level: {
       value: run.level,
@@ -148,18 +129,16 @@ export const RunsStartForm = ({
       reader: guidanceReader,
       onPick: ({ next }) => run.setGuidance(next),
     },
-    limit: { view: limit.view, kind: limitKind, mode: everyRun.limitMode },
-    replies: everyRun.replies,
+    limit: { view: limit.view, kind: limitKind },
   });
 
   return (
     <StartForm
       plan={
-        isPinned ? null : (
+        isPinned || isPlanHidden ? null : (
           <StartPlanRow
             kind={kind ?? 'lead'}
             isDisabled={isStarting}
-            isSectioned={isSectioned || isQuiet}
             onPick={(next) => pickKind({ next })}
             pick={
               runAs.kind === 'role' ? (
@@ -198,25 +177,14 @@ export const RunsStartForm = ({
           />
         )
       }
-      runsOn={
-        <StartWhereItRuns workspaceId={workspaceId} model={run.model} isDisabled={isStarting} />
-      }
-      hint={isSectioned ? scopeLine : shownHint}
+      model={<RunModelChip workspaceId={workspaceId} model={run.model} isDisabled={isStarting} />}
+      hint={shownHint}
       isRouteHint={isRouting && hasText}
-      isSectioned={isSectioned}
-      quiet={
-        isQuiet
-          ? {
-              lead: [startWhoWordsOf({ kind, workflow })],
-              tail: modelWords === null ? [] : [modelWords],
-            }
-          : null
-      }
       settings={settings}
-      note={isQuiet && kind !== 'preset' ? null : note}
+      note={note}
+      blocked={blockedReason}
       error={run.error}
-      reason={reason}
-      reasonId={reasonId}
+      field={field}
     >
       {actions}
       {canDiscard && hasText && !isStarting ? (
@@ -224,17 +192,20 @@ export const RunsStartForm = ({
           {RUN_ROUTE_COPY.discard}
         </Button>
       ) : null}
-      <Button
-        size="sm"
-        disabled={reason !== null || isStarting}
-        {...(reason !== null && { 'aria-describedby': reasonId })}
-        isBusy={isStarting}
-        busyLabel={RUN_ROUTE_COPY.starting}
-        onClick={() => void run.start()}
-        data-demo-anchor={demoAnchor}
-      >
-        {run.error === null ? NAMES.start : NAMES.retry}
-      </Button>
+      <OptionalTooltip content={blockedReason === null ? reason : null}>
+        <span className="inline-flex">
+          <Button
+            size="sm"
+            disabled={reason !== null || isStarting}
+            isBusy={isStarting}
+            busyLabel={RUN_ROUTE_COPY.starting}
+            onClick={() => void run.start()}
+            data-demo-anchor={demoAnchor}
+          >
+            {run.error === null ? NAMES.start : NAMES.retry}
+          </Button>
+        </span>
+      </OptionalTooltip>
     </StartForm>
   );
 };

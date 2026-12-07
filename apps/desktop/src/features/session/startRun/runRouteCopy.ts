@@ -19,13 +19,9 @@ export const RUN_ROUTE_COPY = {
   fromPreset: ({ name }: NameParams) => `Start from ${name}`,
   placeholder: 'What should the Lead get done?',
   leadPlan: ({ name }: NameParams) => `${LEAD_LINE} · plan ${name}`,
-  hint: '~ workflows, @ roles',
   runAs: {
     startsAs: 'Starts as',
     emptyPresets: START_KIND_COPY.autoNoPresets,
-  },
-  scope: {
-    agent: 'One agent, on the project the comments belong to',
   },
   attachFiles: 'Files go to the run',
   attached: 'Attached to this run',

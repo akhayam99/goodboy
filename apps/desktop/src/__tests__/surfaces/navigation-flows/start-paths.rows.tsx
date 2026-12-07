@@ -1,6 +1,6 @@
 import { expect } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { startSettingsRowOf } from '../../helpers/startSettingsRowOf';
+import { startFooterOf } from '../../helpers/startFooterOf';
 import type {
   IsoDateTime,
   Session,
@@ -228,26 +228,20 @@ export const START_PATHS_ROWS: ReadonlyArray<Row> = [
       const draft = useAppStore.getState().sessionDrafts[workspaceId];
       expect(draft?.pickedIssues[0]?.identifier).toBe('HBL-415');
       expect(screen.getByRole('textbox', { name: 'Goal' })).toBeDefined();
-      expect(screen.getByRole('group', { name: 'Run settings' }).textContent).toContain(
-        'Lead plans it',
-      );
+      expect(screen.queryByRole('group', { name: 'Run settings' })).toBeNull();
       expect(startCalls.briefs).toHaveLength(0);
       expect(startCalls.sessions).toHaveLength(0);
       expect(screen.queryByRole('dialog', { name: 'Start a session' })).toBeNull();
     },
   },
   {
-    name: 'New session door: one settings line, with Plan and Where behind Change and not under the task',
+    name: 'New session door: one box with the settings and Where in its footer, and no summary line',
     covers: ['navigate'],
     open: (ctx) => openTasksAndStartOn({ ctx }),
     lands: async () => {
       await screen.findByRole('list', { name: 'Picked issues' }, WAIT);
-      const group = screen.getByRole('group', { name: 'Run settings' });
-      expect(group.textContent).toContain('Lead plans it');
-      expect(screen.queryByRole('tablist', { name: 'Plan' })).toBeNull();
-      const task = within(screen.getByRole('region', { name: 'Goal' }));
-      expect(task.queryByRole('combobox', { name: 'Projects' })).toBeNull();
-      const settings = startSettingsRowOf({ group });
+      expect(screen.queryByRole('group', { name: 'Run settings' })).toBeNull();
+      const settings = startFooterOf();
       expect(
         screen.getByRole('tab', { name: 'The Lead plans it' }).getAttribute('aria-selected'),
       ).toBe('true');

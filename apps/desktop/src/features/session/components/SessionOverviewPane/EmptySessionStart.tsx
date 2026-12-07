@@ -7,13 +7,6 @@ type Props = {
 
 const PLACEHOLDER = 'What should it do?';
 
-const HINT = 'Describe what you want done. A branch opens for it.';
-
 export const EmptySessionStart = ({ session }: Props) => (
-  <StartRun
-    workspaceId={session.workspaceId}
-    sessionId={session.id}
-    placeholder={PLACEHOLDER}
-    hint={HINT}
-  />
+  <StartRun workspaceId={session.workspaceId} sessionId={session.id} placeholder={PLACEHOLDER} />
 );

@@ -21,7 +21,7 @@ import { runObjectAction } from '../../features/actions/registry';
 import { TALK_ACTION_ID } from '../../features/actions/kinds/suggestion';
 import type { ActionEnv } from '../../features/actions/types';
 import { brandedId } from '../../features/history/testing/brandedId';
-import { startSettingsRowOf } from '../helpers/startSettingsRowOf';
+import { startFooterOf } from '../helpers/startFooterOf';
 
 const SETTLE_MS = 2_000;
 
@@ -83,8 +83,7 @@ describe('New session draft and the New forms', () => {
     expect(screen.queryByRole('tablist', { name: 'How do you want to start?' })).toBeNull();
     const kickoff = within(screen.getByRole('region', { name: 'Kickoff' }));
     expect(kickoff.queryByRole('region', { name: 'Projects' })).toBeNull();
-    expect(kickoff.queryByRole('tablist', { name: 'Plan' })).toBeNull();
-    startSettingsRowOf({ group: kickoff.getByRole('group', { name: 'Run settings' }) });
+    startFooterOf().getByRole('button', { name: /^Model: / });
     kickoff.getByRole('tablist', { name: 'Plan' });
     expect(kickoff.getByRole('textbox', { name: 'Goal' })).toHaveProperty(
       'value',

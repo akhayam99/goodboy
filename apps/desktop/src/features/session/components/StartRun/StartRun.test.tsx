@@ -47,6 +47,7 @@ import type { ProviderDisplayInfo } from '../../../providers/providers';
 import { runRoutesKey } from '../../startRun/runRoutesSetting';
 import { startRunEventName } from '../../startRun/startRunEventName';
 import { chooseListboxValue } from '../../../../__tests__/helpers/listbox';
+import { startFooterOf } from '../../../../__tests__/helpers/startFooterOf';
 import type { AutoLevel } from '@goodboy/core/auto';
 import { LEVEL_COPY, LEVEL_TITLE } from '../../../auto/level/levelCopy';
 import { StartRun } from './StartRun';
@@ -164,10 +165,6 @@ const renderField = ({ sessionId }: RenderParams) => {
       <StartRun workspaceId={WORKSPACE.id} sessionId={sessionId} />
     </ToastProvider>,
   );
-  const change = screen.queryByRole('button', { name: 'Change' });
-  if (change !== null) {
-    fireEvent.click(change);
-  }
   return view;
 };
 
@@ -354,8 +351,9 @@ describe('StartRun', () => {
     );
 
     await waitFor(() => expect(field()).toHaveProperty('value', QUESTION));
-    const group = screen.getByRole('group', { name: 'Run settings' });
-    expect(within(group).getAllByRole('button').length).toBeGreaterThan(1);
+    expect(startFooterOf().getAllByRole('button').length).toBeGreaterThan(1);
+    expect(screen.queryByRole('group', { name: 'Run settings' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Change' })).toBeNull();
     expect(screen.getByRole('button', { name: /^Start$/ }).hasAttribute('disabled')).toBe(false);
   });
 });
@@ -707,9 +705,9 @@ describe('StartRun attachments', () => {
   });
 });
 
-const modelChip = () => screen.getByRole('button', { name: /^Change the .* model for this run/ });
+const modelChip = () => screen.getByRole('button', { name: /^Model: .*, (Auto|pinned)$/ });
 
-const whereItRuns = () => screen.getByRole('group', { name: 'Where it runs' });
+const isModelPinned = (): boolean => modelChip().hasAttribute('data-setting-changed');
 
 const providerOf = ({ id }: { readonly id: ProviderId }): ProviderDisplayInfo => ({
   id,
@@ -734,21 +732,24 @@ describe('StartRun model', () => {
     renderField({ sessionId: SESSION.id });
 
     expect(modelChip().getAttribute('aria-label')).toMatch(/, Auto$/);
-    expect(modelChip().getAttribute('data-run-model')).toBe('auto');
+    expect(isModelPinned()).toBe(false);
   });
 
-  it('names where it runs on its own line and follows the kind', () => {
+  it('sits in the footer of the box and follows the kind', () => {
     connectProviders();
     renderField({ sessionId: SESSION.id });
     fireEvent.change(field(), { target: { value: QUESTION } });
     const leadLine = routeLine();
 
-    pickKind({ name: 'Agent' });
-
     expect(leadLine).toContain('Starts as Lead · ');
     expect(leadLine).not.toContain('Claude');
-    expect(whereItRuns().textContent).toMatch(/^Scout on /);
-    expect(modelChip().getAttribute('aria-label')).toContain('Change the Scout model');
+    expect(document.querySelector('[data-composer-footer]')?.contains(modelChip())).toBe(true);
+    expect(document.querySelector('[data-where-it-runs]')).toBeNull();
+
+    pickKind({ name: 'Agent' });
+    fireEvent.click(modelChip());
+
+    screen.getByRole('dialog', { name: 'Scout model' });
   });
 
   it('starts the Auto agent on the model picked for this run only', async () => {
@@ -760,7 +761,7 @@ describe('StartRun model', () => {
 
     fireEvent.click(modelChip());
     fireEvent.click(screen.getByRole('button', { name: 'Cursor' }));
-    expect(modelChip().getAttribute('data-run-model')).toBe('pinned');
+    expect(isModelPinned()).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: /^(Start|Retry)/ }));
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
@@ -768,7 +769,7 @@ describe('StartRun model', () => {
       kindOverride: 'auto',
       provider: 'cursor',
     });
-    await waitFor(() => expect(modelChip().getAttribute('data-run-model')).toBe('auto'));
+    await waitFor(() => expect(isModelPinned()).toBe(false));
   });
 
   it('starts a preset Lead on the model picked for this run', async () => {
@@ -804,7 +805,7 @@ describe('StartRun model', () => {
     expect(modelChip().getAttribute('aria-label')).toMatch(/, Auto$/);
     fireEvent.click(modelChip());
     fireEvent.click(screen.getByRole('button', { name: 'Cursor' }));
-    expect(modelChip().getAttribute('data-run-model')).toBe('pinned');
+    expect(isModelPinned()).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: /^(Start|Retry)/ }));
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
@@ -819,11 +820,11 @@ describe('StartRun model', () => {
     pickKind({ name: 'Agent' });
     fireEvent.click(modelChip());
     fireEvent.click(screen.getByRole('button', { name: 'Cursor' }));
-    expect(modelChip().getAttribute('data-run-model')).toBe('pinned');
+    expect(isModelPinned()).toBe(true);
 
     pickKind({ name: 'Lead' });
 
-    expect(modelChip().getAttribute('data-run-model')).toBe('auto');
+    expect(isModelPinned()).toBe(false);
     ask({ text: QUESTION });
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(spawnAgent.mock.calls[0]?.[1]).not.toHaveProperty('provider');
@@ -1129,5 +1130,64 @@ describe('StartRun branch', () => {
       initialPrompt: QUESTION,
       mountId: retry.id,
     });
+  });
+});
+
+describe('StartRun footer picks', () => {
+  const pickFooterValues = async (): Promise<void> => {
+    pickKind({ name: 'Preset' });
+    fireEvent.click(await screen.findByRole('button', { name: levelNameOf({ level: 3 }) }));
+    const menu = within(screen.getByRole('dialog', { name: `${LEVEL_TITLE} level` }));
+    fireEvent.click(menu.getByText(LEVEL_COPY[4].name));
+    fireEvent.click(modelChip());
+    fireEvent.click(screen.getByRole('button', { name: 'Cursor' }));
+  };
+
+  it('starts the session it names with the initiative and the model picked in the footer', async () => {
+    connectProviders();
+    const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
+    const changeAutoLevel = vi.fn<StoryState['changeAutoLevel']>(async () => undefined);
+    useAppStore.setState({
+      spawnAgent,
+      changeAutoLevel,
+      phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] },
+    });
+    renderField({ sessionId: SESSION.id });
+    await pickFooterValues();
+
+    ask({ text: 'center every member page' });
+
+    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
+    expect(spawnAgent.mock.calls[0]?.[0]).toBe(SESSION.id);
+    expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({
+      kindOverride: 'auto',
+      provider: 'cursor',
+    });
+    expect(changeAutoLevel).toHaveBeenCalledWith(
+      expect.objectContaining({ sessionId: SESSION.id, level: 4 }),
+    );
+  });
+
+  it('keeps the form, the picks and the error when the start fails, and Retry starts again', async () => {
+    connectProviders();
+    const spawnAgent = vi
+      .fn<SpawnFn>(async () => AGENT)
+      .mockRejectedValueOnce(new Error('The provider is cooling down'));
+    useAppStore.setState({ spawnAgent, phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
+    renderField({ sessionId: SESSION.id });
+    await pickFooterValues();
+
+    ask({ text: 'center every member page' });
+
+    await screen.findByText(/The provider is cooling down/);
+    expect(field()).toHaveProperty('value', 'center every member page');
+    expect(isModelPinned()).toBe(true);
+    screen.getByRole('button', { name: levelNameOf({ level: 4 }) });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(2));
+    expect(spawnAgent.mock.calls[1]?.[0]).toBe(SESSION.id);
+    expect(spawnAgent.mock.calls[1]?.[1]).toMatchObject({ provider: 'cursor' });
   });
 });

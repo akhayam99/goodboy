@@ -12,6 +12,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { startFooterOf } from '../../../../__tests__/helpers/startFooterOf';
 import { getSetting, insertWorkspace } from '@goodboy/db';
 import {
   brandId,
@@ -179,18 +180,15 @@ describe('FirstSessionStep with no task source', () => {
     expect(screen.queryByRole('button', { name: /draft the brief/i })).toBeNull();
   });
 
-  it('shows one settings line and Start, with plan and model behind Change', () => {
+  it('shows one box with the settings, the model and Start in its footer, and no Plan row', () => {
     renderStep();
 
-    const group = screen.getByRole('group', { name: 'Run settings' });
-    expect(group.textContent).toContain('Lead plans it');
+    const inside = startFooterOf();
+    inside.getByRole('button', { name: /^Model: / });
+    inside.getByRole('button', { name: /^start$/i });
+    expect(screen.queryByRole('group', { name: 'Run settings' })).toBeNull();
     expect(screen.queryByRole('tablist', { name: 'Plan' })).toBeNull();
-    expect(screen.queryByRole('group', { name: 'Where it runs' })).toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
-
-    screen.getByRole('tablist', { name: 'Plan' });
-    screen.getByRole('group', { name: 'Where it runs' });
+    expect(screen.queryByRole('button', { name: 'Change' })).toBeNull();
   });
 
   it('marks the Start button as the setup demo anchor for the playground', () => {
@@ -238,14 +236,11 @@ describe('FirstSessionStep with no task source', () => {
     expect(JSON.parse(stored ?? '{}')[AGENT]).toMatchObject({ shape: 'lead' });
   });
 
-  it('starts a Lead for a question-shaped goal too, and Change still offers One agent', async () => {
+  it('starts a Lead for a question-shaped goal too', async () => {
     const { session, startSessionFromDraft } = stubStart();
     const handlers = renderStep();
     fireEvent.change(field(), { target: { value: 'Why does ledger-core retry twice?' } });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Change' }));
-    screen.getByRole('tab', { name: /^One agent/ });
-    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     fireEvent.click(screen.getByRole('button', { name: /^start$/i }));
 
     await waitFor(() => expect(handlers.onStarted).toHaveBeenCalledOnce());

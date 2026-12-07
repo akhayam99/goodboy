@@ -95,8 +95,7 @@ export const FirstSessionStep = ({
         <StartRun
           workspaceId={target.workspaceId}
           sessionId={null}
-          hint={null}
-          isQuiet
+          isPlanHidden
           startRunAs={LEAD_RUN_AS}
           demoAnchor="setup-first-start"
           placeholder={`What should get done in ${folderName}?`}

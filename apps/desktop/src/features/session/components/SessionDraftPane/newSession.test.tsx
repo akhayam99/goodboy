@@ -134,18 +134,15 @@ const settle = async (): Promise<void> => {
   });
 };
 
-const openMore = (): void => {
-  const change = screen.queryByRole('button', { name: 'Change' });
-  if (change !== null) {
-    fireEvent.click(change);
+const footerOf = (): HTMLElement => {
+  const footer = document.querySelector<HTMLElement>('[data-composer-footer]');
+  if (footer === null) {
+    throw new Error('Expected the composer footer');
   }
+  return footer;
 };
 
-type OpenParams = {
-  readonly isOpened?: boolean;
-};
-
-const openPage = async ({ isOpened = true }: OpenParams = {}): Promise<void> => {
+const openPage = async (): Promise<void> => {
   useAppStore.getState().navigate({ to: sessionPlace({ sessionId: cameFrom.id }) });
   useAppStore.getState().openSessionDraft();
   render(
@@ -154,9 +151,6 @@ const openPage = async ({ isOpened = true }: OpenParams = {}): Promise<void> => 
     </ToastProvider>,
   );
   await settle();
-  if (isOpened) {
-    openMore();
-  }
 };
 
 const textBox = (name: string): HTMLTextAreaElement => {
@@ -238,7 +232,6 @@ const renderPage = async (): Promise<void> => {
     </ToastProvider>,
   );
   await settle();
-  openMore();
 };
 
 const PLAN = 'Plan';
@@ -252,17 +245,12 @@ type KindParams = {
   readonly name: RegExp;
 };
 
-const planTab = ({ name }: KindParams): HTMLElement => {
-  openMore();
-  return within(screen.getByRole('tablist', { name: PLAN })).getByRole('tab', {
+const planTab = ({ name }: KindParams): HTMLElement =>
+  within(screen.getByRole('tablist', { name: PLAN })).getByRole('tab', {
     name: PLAN_CHOICES[name.source] ?? name,
   });
-};
 
-const workflowPill = (): HTMLElement | null => {
-  openMore();
-  return screen.queryByRole('combobox', { name: 'Workflow' });
-};
+const workflowPill = (): HTMLElement | null => screen.queryByRole('combobox', { name: 'Workflow' });
 
 const isAuto = (): boolean => workflowPill()?.textContent?.includes('Auto') === true;
 
@@ -292,33 +280,41 @@ const isPicked = ({ name }: KindParams): boolean => {
 };
 
 describe('New session page', () => {
-  it('opens on the task first, with Tasks in its bottom row and Where in the settings row', async () => {
+  it('opens on the task first, with Tasks and Projects in the one footer of the box', async () => {
     await openPage();
 
     const task = within(screen.getByRole('region', { name: 'Goal' }));
     expect(textBox('Goal').placeholder).toBe('Describe the goal, or pick one from Tasks');
     task.getByRole('combobox', { name: 'Pick from Tasks' });
-    expect(task.queryByRole('combobox', { name: 'Projects' })).toBeNull();
-    const settings = within(screen.getByRole('group', { name: 'Run settings' }));
+    task.getByRole('combobox', { name: 'Projects' });
+    const settings = within(footerOf());
     expect(settings.getByRole('combobox', { name: 'Projects' }).textContent).toContain(
       'Auto picks',
     );
     expect(screen.queryByRole('region', { name: 'Folders' })).toBeNull();
     expect(startButton().textContent).toBe('Start');
     expect(startButton().disabled).toBe(true);
-    screen.getByText('Write the goal first.');
+    expect(screen.queryByText('Write the goal first.')).toBeNull();
   });
 
-  it('says who works in one line, and keeps the Plan row of two kinds and the Workflow pill behind Change', async () => {
-    await openPage({ isOpened: false });
+  it('draws one box with the settings and Start in its footer, and no summary line', async () => {
+    await openPage();
 
-    expect(screen.queryByRole('tablist', { name: PLAN })).toBeNull();
-    expect(screen.queryByRole('combobox', { name: 'Workflow' })).toBeNull();
-    expect(screen.getByRole('group', { name: 'Run settings' }).textContent).toContain(
-      'Lead plans it',
-    );
-    expect(screen.queryByText('Write the goal first.')).not.toBeNull();
-    openMore();
+    const footer = within(footerOf());
+    footer.getByRole('button', { name: 'Start' });
+    footer.getByRole('button', { name: LEVEL_CHIP });
+    footer.getByRole('button', { name: /^Limit: / });
+    footer.getByRole('button', { name: /^Model: / });
+    expect(footer.queryByRole('button', { name: /^Replies/ })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Run settings' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Change' })).toBeNull();
+    expect(document.querySelector('[data-start-settings-line]')).toBeNull();
+    expect(screen.queryByText(/~ workflows/)).toBeNull();
+  });
+
+  it('keeps the Plan row of two kinds and the Workflow pill above the box for now', async () => {
+    await openPage();
+
     const kinds = within(screen.getByRole('tablist', { name: PLAN }));
     expect(kinds.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'The Lead plans it',
@@ -644,9 +640,8 @@ describe('New session page', () => {
     await openPage();
     await pickKind({ name: /^Agent/ });
     await chooseOption({ box: 'Role', option: /^Planner/ });
-    const chip = screen.getByRole('button', { name: /^Change the .* model for this run/ });
-    expect(chip.getAttribute('data-run-model')).toBe('auto');
-    expect(chip.getAttribute('aria-label')).toMatch(/, Auto$/);
+    const chip = screen.getByRole('button', { name: /^Model: .*, Auto$/ });
+    expect(chip.hasAttribute('data-setting-changed')).toBe(false);
 
     fireEvent.click(chip);
     await settle();
@@ -658,9 +653,9 @@ describe('New session page', () => {
     expect(picked).toMatchObject({ provider: 'cursor' });
     expect(
       screen
-        .getByRole('button', { name: /^Change the .* model for this run/ })
-        .getAttribute('data-run-model'),
-    ).toBe('pinned');
+        .getByRole('button', { name: /^Model: .*, pinned$/ })
+        .hasAttribute('data-setting-changed'),
+    ).toBe(true);
     typeGoal(GOAL);
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
@@ -851,7 +846,7 @@ describe('New session settings row', () => {
   beforeEach(withRunDefault);
 
   const chipNames = (): ReadonlyArray<string> =>
-    within(screen.getByRole('group', { name: 'Run settings' }))
+    within(footerOf())
       .getAllByRole('button')
       .map(
         (button) =>
@@ -879,7 +874,7 @@ describe('New session settings row', () => {
     await openPage();
     await pickKind({ name: /^Preset/ });
 
-    const row = within(screen.getByRole('group', { name: 'Run settings' }));
+    const row = within(footerOf());
     const chips: ReadonlyArray<RegExp> = [LEVEL_CHIP, /^Limit: /, /^Guidance:/];
     for (const name of chips) {
       fireEvent.click(row.getByRole('button', { name }));
@@ -954,7 +949,7 @@ describe('New session guidance', () => {
   };
 
   const guidanceChip = (): HTMLElement =>
-    within(screen.getByRole('group', { name: 'Run settings' })).getByRole('button', {
+    within(footerOf()).getByRole('button', {
       name: /^Guidance:/,
     });
 
