@@ -64,7 +64,7 @@ pub struct LiveChild {
     pub activity: Activity,
     pub is_timed_out: Arc<AtomicBool>,
     #[cfg(windows)]
-    job: Option<Arc<crate::process_group::Job>>,
+    job: Option<Arc<crate::proc::job::Job>>,
 }
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -83,7 +83,7 @@ impl LiveChild {
         Self {
             pid: child.id(),
             #[cfg(windows)]
-            job: crate::process_group::Job::assign(&child).map(Arc::new),
+            job: crate::proc::job::Job::assign(&child),
             slot: Arc::new(Mutex::new(Some(child))),
             spawn_id: None,
             activity: Activity::new(),

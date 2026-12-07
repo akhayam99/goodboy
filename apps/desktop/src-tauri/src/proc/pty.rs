@@ -1,10 +1,10 @@
-use std::io::Write;
+use std::io::{Read, Write};
 use std::sync::mpsc::{sync_channel, SyncSender, TrySendError};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use portable_pty::ExitStatus;
+use portable_pty::{ExitStatus, MasterPty, PtySize};
 
 use crate::util::lock_or_recover;
 
@@ -12,11 +12,81 @@ use crate::util::lock_or_recover;
 use crate::proc::signal::{self, Signal};
 
 pub(crate) type PtyChild = Box<dyn portable_pty::Child + Send + Sync>;
+pub(crate) type MasterCell = Mutex<Option<Box<dyn MasterPty + Send>>>;
+pub(crate) type MasterSlot = Arc<MasterCell>;
 
 #[cfg(unix)]
 const SESSION_DRAIN_POLLS: usize = 6;
 #[cfg(unix)]
 const SESSION_DRAIN_INTERVAL: Duration = Duration::from_millis(50);
+#[cfg(windows)]
+const SESSION_DRAIN_BUDGET: Duration = Duration::from_millis(300);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum CursorReply {
+    FromView,
+    FromApp,
+}
+
+pub(crate) struct PtyMaster(MasterSlot);
+
+impl PtyMaster {
+    pub(crate) fn resize(&self, size: PtySize) -> Result<(), String> {
+        let guard = lock_or_recover(&self.0);
+        let Some(master) = guard.as_ref() else {
+            return Err("the console is closed".to_string());
+        };
+        master.resize(size).map_err(|error| error.to_string())
+    }
+
+    #[cfg(all(test, unix))]
+    pub(crate) fn get_size(&self) -> Result<PtySize, String> {
+        let guard = lock_or_recover(&self.0);
+        let Some(master) = guard.as_ref() else {
+            return Err("the console is closed".to_string());
+        };
+        master.get_size().map_err(|error| error.to_string())
+    }
+
+    #[cfg(unix)]
+    pub(crate) fn process_group_leader(&self) -> Option<libc::pid_t> {
+        lock_or_recover(&self.0).as_ref()?.process_group_leader()
+    }
+}
+
+pub(crate) struct Attached {
+    pub(crate) master: PtyMaster,
+    pub(crate) reader: Box<dyn Read + Send>,
+    pub(crate) input: PtyInput,
+}
+
+pub(crate) fn attach(
+    master: Box<dyn MasterPty + Send>,
+    child: &PtyChild,
+    cursor: CursorReply,
+) -> Result<Attached, String> {
+    let reader = master
+        .try_clone_reader()
+        .map_err(|error| error.to_string())?;
+    let writer = master.take_writer().map_err(|error| error.to_string())?;
+    let input = PtyInput::spawn(writer);
+    let slot: MasterSlot = Arc::new(Mutex::new(Some(master)));
+    #[cfg(windows)]
+    let reader = crate::proc::conpty::watch(crate::proc::conpty::WatchParams {
+        child,
+        master: &slot,
+        reader,
+        input: &input,
+        cursor,
+    });
+    #[cfg(not(windows))]
+    let _ = (child, cursor);
+    Ok(Attached {
+        master: PtyMaster(slot),
+        reader,
+        input,
+    })
+}
 const EXIT_POLL_INTERVAL: Duration = Duration::from_millis(20);
 const INPUT_QUEUE_DEPTH: usize = 256;
 
@@ -64,9 +134,21 @@ pub(crate) fn terminate_session(leader_pid: u32) -> usize {
     signalled
 }
 
-#[cfg(not(unix))]
-pub(crate) fn terminate_session(_leader_pid: u32) -> usize {
-    0
+#[cfg(windows)]
+pub(crate) fn terminate_session(leader_pid: u32) -> usize {
+    let Some(job) = crate::proc::job::Job::of_leader(leader_pid) else {
+        return 0;
+    };
+    let signalled = job
+        .member_pids()
+        .into_iter()
+        .filter(|pid| *pid != leader_pid)
+        .count();
+    job.terminate();
+    if !job.wait_until_empty(SESSION_DRAIN_BUDGET) {
+        log::warn!("[pty] the session of {leader_pid} still has processes after its job ended");
+    }
+    signalled
 }
 
 pub(crate) fn reap_session(leader_pid: Option<u32>, spawn_id: &str) -> usize {

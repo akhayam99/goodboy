@@ -1,5 +1,5 @@
 use std::collections::HashMap;
-use std::io::{Read, Write};
+use std::io::Read;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
@@ -11,7 +11,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Emitter, Runtime, State};
 
 use crate::db::{Db, DbError};
-use crate::proc::pty::PtyChild;
+use crate::proc::pty::{Attached, CursorReply, PtyChild, PtyInput, PtyMaster};
 use crate::pty_ring::{
     empty_snapshot, new_shared_ring, push_shared, snapshot_of, ExitedStore, OutputSnapshot,
     SharedRing,
@@ -20,8 +20,8 @@ use crate::util::lock_or_recover;
 
 struct PtyRun {
     spawn_id: String,
-    _writer: Box<dyn Write + Send>,
-    _master: Box<dyn portable_pty::MasterPty + Send>,
+    _input: PtyInput,
+    _master: PtyMaster,
     child: PtyChild,
 }
 
@@ -271,14 +271,12 @@ fn spawn_script<R: Runtime>(request: ScriptSpawnRequest<R>) -> Result<(), Script
     let child = crate::path_env::spawn_pty(pair.slave.as_ref(), cmd).map_err(ScriptError::Io)?;
     drop(pair.slave);
 
-    let reader = pair
-        .master
-        .try_clone_reader()
-        .map_err(|error| ScriptError::Io(error.to_string()))?;
-    let writer = pair
-        .master
-        .take_writer()
-        .map_err(|error| ScriptError::Io(error.to_string()))?;
+    let Attached {
+        master,
+        reader,
+        input,
+    } = crate::proc::pty::attach(pair.master, &child, CursorReply::FromApp)
+        .map_err(ScriptError::Io)?;
     let pid = child.process_id();
     if let Some(pid) = pid {
         crate::proc::ledger::record(
@@ -298,8 +296,8 @@ fn spawn_script<R: Runtime>(request: ScriptSpawnRequest<R>) -> Result<(), Script
     let spawn_id = tag.id.clone();
     let slot: PtySlot = Arc::new(Mutex::new(Some(PtyRun {
         spawn_id: tag.id,
-        _writer: writer,
-        _master: pair.master,
+        _input: input,
+        _master: master,
         child,
     })));
     let started_at = crate::util::now_millis_u64();
@@ -727,15 +725,15 @@ mod tests {
         let tag = crate::aux_spawn::tag_pty_spawn(&mut cmd, crate::aux_spawn::SpawnKind::Script);
         let child = pair.slave.spawn_command(cmd).expect("spawn script");
         drop(pair.slave);
-        let reader = pair.master.try_clone_reader().expect("reader");
-        let writer = pair.master.take_writer().expect("writer");
+        let attached =
+            crate::proc::pty::attach(pair.master, &child, CursorReply::FromApp).expect("attach");
         let run = PtyRun {
             spawn_id: tag.id,
-            _writer: writer,
-            _master: pair.master,
+            _input: attached.input,
+            _master: attached.master,
             child,
         };
-        (run, reader)
+        (run, attached.reader)
     }
 
     #[cfg(unix)]
