@@ -61,14 +61,11 @@ A Next card is its own kind (`suggestion`, `kinds/suggestion.ts`). Its target ho
 the suggestion as data (the suggestion, the role the primary starts, whether Auto is
 on), no closure, and its verbs are the card's other answers, its **⋯** items:
 
-- Continue with Tester and Continue with Implementer on a check-changes card, each a
-  message to the session's Auto run through `continueWithRole`, or a role started at
-  once when there is none;
 - one verb per project (`suggestion.rebase.<target id>`, built by `adapted`) on a
   rebase card with two or more;
 - Talk it through with Auto (`suggestion.talkWithAuto`) on a card that starts a role.
 
-The handlers live in the kind (`continueWithRole`, `startRebaseTarget`,
+The handlers live in the kind (`startRebaseTarget`,
 `startTalkItThrough`); the row adds only the pending and accepted bookkeeping
 (`track`).
 

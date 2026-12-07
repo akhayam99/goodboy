@@ -1,14 +1,10 @@
 import type { AgentId, TurnProviderOverride } from '@goodboy/types';
 import type { StoredAttachment } from '../../../attachments/pendingAttachment';
-import { PREFIXES, type QuickActionGroup } from '../../../quick-actions/grammar';
+import { PREFIXES } from '../../../quick-actions/grammar';
 
 export const RUNNING_KINDS = new Set(['starting', 'running']);
 
-const CHAT_GROUP_ORDER: ReadonlyArray<QuickActionGroup> = ['script', 'agent'];
-
-export const CHAT_PREFIXES = CHAT_GROUP_ORDER.flatMap((group) =>
-  PREFIXES.filter((prefix) => prefix.group === group),
-);
+export const CHAT_PREFIXES = PREFIXES.filter((prefix) => prefix.meaning.composer !== null);
 
 const escapeForClass = (symbol: string): string => symbol.replace(/[\\\]^-]/g, '\\$&');
 

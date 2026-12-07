@@ -129,7 +129,7 @@ const renderKickoff = () =>
 
 const field = () => screen.getByRole('textbox', { name: 'Goal' });
 
-const ASK = `@Implementer ${INSTRUCTIONS}`;
+const ASK = INSTRUCTIONS;
 
 const pickTheIssue = () => {
   pickIssue({ workspaceId: WORKSPACE_ID, candidate: ISSUE });
@@ -197,9 +197,9 @@ describe('journey: start a session from an issue', () => {
           sql: 'SELECT kind FROM agents WHERE session_id = ?',
           params: [session?.id],
         }),
-      ).toEqual([{ kind: 'implementer' }]),
+      ).toEqual([{ kind: 'auto' }]),
     );
-    await waitFor(() => expect(storySpies.runTurn).toHaveBeenCalledOnce());
+    expect(storySpies.runTurn).not.toHaveBeenCalled();
     expect(
       await rowsOf<{ project_id: string; branch: string }>({
         sql: 'SELECT project_id, branch FROM session_worktrees WHERE session_id = ?',
@@ -235,7 +235,15 @@ describe('journey: start a session from an issue', () => {
 
     await waitFor(() => expect(useAppStore.getState().sessions).toHaveLength(1));
     expect(await sessionRows()).toHaveLength(1);
-    await waitFor(() => expect(storySpies.runTurn).toHaveBeenCalledOnce());
+    const retried = useAppStore.getState().sessions[0];
+    await waitFor(async () =>
+      expect(
+        await rowsOf<{ kind: string }>({
+          sql: 'SELECT kind FROM agents WHERE session_id = ?',
+          params: [retried?.id],
+        }),
+      ).toEqual([{ kind: 'auto' }]),
+    );
     expect(draft().pickedIssues).toEqual([]);
   });
 });

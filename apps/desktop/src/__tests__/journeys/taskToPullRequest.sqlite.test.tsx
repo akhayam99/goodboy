@@ -103,7 +103,7 @@ const WORKTREE = {
 
 const REPO_SLUG = 'harborline/ledger-core';
 const PR_URL = 'https://github.com/harborline/ledger-core/pull/418';
-const ASK = '@Implementer Credit once per processor event id in ledger-core.';
+const ASK = 'Credit once per processor event id in ledger-core.';
 
 type PrState = 'OPEN' | 'MERGED';
 type GhPayload = { readonly args: ReadonlyArray<string> };
@@ -354,7 +354,7 @@ describe('journey: from a task to a merged pull request', () => {
       { provider: 'linear', identifier: 'HBL-412', branch: WORKTREE.branchName },
     ]);
     await waitFor(async () =>
-      expect(await agentRows()).toEqual([{ kind: 'implementer', status: 'completed' }]),
+      expect(await agentRows()).toEqual([{ kind: 'auto', status: 'pending' }]),
     );
     await useAppStore.getState().loadSessionMounts({ sessionId });
     expect(mountOf()).toMatchObject({ branch: WORKTREE.branchName, isAttached: true });

@@ -145,13 +145,6 @@ const dropFile = async (): Promise<void> => {
   });
 };
 
-const pickAgent = async (): Promise<void> => {
-  const agent = (): HTMLElement =>
-    within(screen.getByRole('tablist', { name: 'Plan' })).getByRole('tab', { name: 'One agent' });
-  fireEvent.click(agent());
-  await waitFor(() => expect(agent().getAttribute('aria-selected')).toBe('true'), WAIT);
-};
-
 const attachedNames = (): ReadonlyArray<string> =>
   (addGoalAttachments.mock.calls[0]?.[1] ?? []).map((input) => input.fileName);
 
@@ -185,9 +178,8 @@ describe('New session field attachments', () => {
     await within(goalField()).findByRole('button', { name: 'Remove northwind-trace.png' }, WAIT);
   });
 
-  it('takes a dropped image and starts one agent with it', async () => {
+  it('takes a dropped image and starts the Lead with it', async () => {
     await openPage();
-    await pickAgent();
     fireEvent.change(goalBox(), { target: { value: GOAL } });
 
     await dropFile();
@@ -201,9 +193,10 @@ describe('New session field attachments', () => {
     );
   });
 
-  it('takes a file from the attach button', async () => {
+  it('takes a file from the plus menu', async () => {
     await openPage();
-    within(goalField()).getByRole('button', { name: 'Attach files' });
+    fireEvent.click(within(goalField()).getByRole('button', { name: 'Add to message' }));
+    screen.getByRole('menuitem', { name: 'Attach files' });
 
     fireEvent.change(within(goalField()).getByLabelText('Choose files to attach'), {
       target: { files: [image('acme-dashboard.png')] },

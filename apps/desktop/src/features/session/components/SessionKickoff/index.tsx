@@ -8,10 +8,9 @@ import { useLaunchMount } from '../../../inbox/useLaunchMount';
 import { useAutoTreeLimit } from '../../../auto/useAutoTreeLimit';
 import { useRunModel } from '../StartRun/useRunModel';
 import { useStartRun } from '../StartRun/useStartRun';
-import { runModelSlotOfShape } from '../../startRun/runModelSlotOf';
+import { AUTO_AGENT_SLOT } from '../../startRun/runModelSlotOf';
 import { NewSessionStartForm } from '../StartForm/NewSessionStartForm';
 import { useDraftStartKind } from '../StartForm/useDraftStartKind';
-import { useDraftAgentModel } from '../StartForm/useDraftAgentModel';
 import { StartBranchNotice } from './StartBranchNotice';
 import { StartTaskField } from './StartTaskField';
 import { useHydrateSessionDraft } from './useHydrateSessionDraft';
@@ -27,7 +26,6 @@ export const SessionKickoff = ({ workspaceId, notice }: Props) => {
     (state) => selectSessionDraft({ state, workspaceId }).pickedIssues,
   );
   const projectIds = useAppStore((state) => selectSessionDraft({ state, workspaceId }).projectIds);
-  const startShape = useAppStore((state) => selectSessionDraft({ state, workspaceId }).startShape);
   const isStarting = useAppStore((state) => selectSessionDraft({ state, workspaceId }).isStarting);
   const patchSessionDraft = useAppStore((state) => state.patchSessionDraft);
   const [first] = pickedIssues;
@@ -47,12 +45,11 @@ export const SessionKickoff = ({ workspaceId, notice }: Props) => {
   const prefilledRef = useRef<string | null>(null);
   useHydrateSessionDraft({ workspaceId });
   const limit = useAutoTreeLimit({ workspaceId });
-  const agentKind = useAppStore((state) => selectSessionDraft({ state, workspaceId }).agentKind);
   const kind = useDraftStartKind({ workspaceId });
   const shapeModel = useRunModel({
     workspaceId,
     sessionId: null,
-    slot: runModelSlotOfShape({ shape: startShape ?? 'autoAgent', agentKind }),
+    slot: AUTO_AGENT_SLOT,
   });
   const autoRun = useStartRun({
     workspaceId,
@@ -82,23 +79,13 @@ export const SessionKickoff = ({ workspaceId, notice }: Props) => {
     }
   }, [patchSessionDraft, projectIds.length, suggestedId, workspaceId]);
 
-  const agentModel = useDraftAgentModel({ workspaceId, base: shapeModel });
-  const model = kind === null ? autoRun.model : kind === 'agent' ? agentModel : shapeModel;
+  const model = kind === null ? autoRun.model : shapeModel;
   const match = launch === null ? null : { projectId: launch.selectedId, reason: launch.reason };
   const isBusy = isStarting || shapeRun.isStarting || autoRun.isStarting;
   const hasGoal = autoRun.text.trim() !== '';
 
   return (
     <section aria-label="Kickoff" className="flex flex-col gap-6">
-      <StartTaskField
-        workspaceId={workspaceId}
-        isDisabled={isBusy}
-        isSubmitBlocked={!hasGoal || isBusy}
-        files={autoRun.files}
-        filesNotice={autoRun.filesNotice}
-        onSubmit={() => void (kind === null ? autoRun.start() : shapeRun.start())}
-      />
-      <StartBranchNotice workspaceId={workspaceId} isDisabled={isBusy} />
       <NewSessionStartForm
         workspaceId={workspaceId}
         match={match}
@@ -106,6 +93,20 @@ export const SessionKickoff = ({ workspaceId, notice }: Props) => {
         autoRun={autoRun}
         limit={limit}
         model={model}
+        field={(slots) => (
+          <>
+            <StartTaskField
+              workspaceId={workspaceId}
+              isDisabled={isBusy}
+              isSubmitBlocked={!hasGoal || isBusy}
+              files={autoRun.files}
+              filesNotice={autoRun.filesNotice}
+              slots={slots}
+              onSubmit={() => void (kind === null ? autoRun.start() : shapeRun.start())}
+            />
+            <StartBranchNotice workspaceId={workspaceId} isDisabled={isBusy} />
+          </>
+        )}
       />
       {notice === undefined || notice === null ? null : (
         <div data-slot="kickoff-notice">{notice}</div>

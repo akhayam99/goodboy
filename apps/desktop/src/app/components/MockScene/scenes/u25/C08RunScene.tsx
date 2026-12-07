@@ -20,7 +20,7 @@ import {
   type C08State,
 } from './c08RunSeed';
 
-type C08Click = 'none' | 'menu' | 'addStep' | 'startRun' | 'change';
+type C08Click = 'none' | 'menu' | 'addStep' | 'startRun';
 
 type Props = {
   readonly state: C08State;
@@ -66,7 +66,6 @@ const CLICK_DELAY_MS = 200;
 const SELECTOR: Readonly<Record<Exclude<C08Click, 'none' | 'startRun'>, string>> = {
   menu: 'button[aria-label$="run actions"]',
   addStep: '[data-run-overview] [data-run-add-step] button',
-  change: '[data-start-settings-change]',
 };
 
 export const C08RunScene = ({ state, selection, click = 'none', extra, theme }: Props) => {

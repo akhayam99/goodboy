@@ -61,7 +61,7 @@ const scoreOf = ({ words, workflow }: ScoreParams): number => {
 };
 
 export const suggestedWorkflowOf = ({ facts, result }: Params): Workflow | null => {
-  if (result.preset !== null || result.role !== null) {
+  if (result.preset !== null) {
     return null;
   }
   const words = routeWordsOf({ text: facts.text });

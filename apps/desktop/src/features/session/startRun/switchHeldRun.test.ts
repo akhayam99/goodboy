@@ -73,7 +73,6 @@ const BUG_ROUTE: RunRoute = {
   presetName: 'Fix a bug',
   workflowId: BUG_ID,
   closeness: 'follow',
-  role: null,
   choice: 'Lead · plan Fix a bug',
   why: 'Your ask matches the workflow',
   ask: ASK,

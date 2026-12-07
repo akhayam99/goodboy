@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import type { Agent, AgentId, OpenQuestion, SessionId } from '@goodboy/types';
 import type { SpawnedChild } from '../../../../shared/utils/spawnedChildren';
-import type { ContinueOutcome } from '../../startRun/continueWithRole';
 import type { ReportErrorParams } from '../../../../store/slices/notifications/reportError';
 
 const state = vi.hoisted(() => {
@@ -26,13 +25,6 @@ const state = vi.hoisted(() => {
   };
 });
 
-const continueWithRole = vi.hoisted(() =>
-  vi.fn(async (_params: unknown): Promise<ContinueOutcome> => ({
-    kind: 'handed',
-    agentId: 'agent-auto' as AgentId,
-  })),
-);
-
 vi.mock('../../../../store', async () => ({
   ...(await import('../../../../store/slices/navigation/place')),
   EMPTY_ARRAY: [],
@@ -44,22 +36,11 @@ vi.mock('../../../../store/slices/transcripts/selectors', () => ({
   useTranscript: () => [],
 }));
 
-vi.mock('../../startRun/continueWithRole', () => ({ continueWithRole }));
-
 import { AgentFollowUps } from './AgentFollowUps';
 import type { FollowUpChild } from './followUpChildren';
 
 const sessionId = 'session-1' as SessionId;
 const sourceId = 'agent-1' as AgentId;
-
-const source: Agent = {
-  id: sourceId,
-  sessionId,
-  ordinal: 0,
-  name: 'Review the store split',
-  status: 'completed',
-  kind: 'reviewer',
-} as Agent;
 
 const makeChild = (over: Partial<Agent>): FollowUpChild => {
   const agent = {
@@ -83,14 +64,7 @@ type RenderParams = {
 };
 
 const renderFollowUps = ({ followUps = [] }: RenderParams = {}) =>
-  render(
-    <AgentFollowUps
-      sourceAgent={source}
-      sourceKind="reviewer"
-      sessionId={sessionId}
-      followUps={followUps}
-    />,
-  );
+  render(<AgentFollowUps sessionId={sessionId} followUps={followUps} />);
 
 afterEach(cleanup);
 
@@ -99,96 +73,20 @@ beforeEach(() => {
   state.autoTreeViews = {};
   state.openQuestions = [];
   state.navigate.mockClear();
-  continueWithRole.mockClear();
 });
 
-describe('AgentFollowUps inside an Auto tree', () => {
-  it('offers nothing when Auto owns the agent, because The Lead decides what comes next', () => {
-    state.autoTreeViews = {
-      [sessionId]: [
-        {
-          tree: { rootAgentId: 'agent-auto' },
-          delegations: [{ childAgentId: sourceId, isAdopted: false }],
-        },
-      ],
-    };
-
+describe('AgentFollowUps', () => {
+  it('offers no role to continue with, so a finished agent with no follow-up shows nothing', () => {
     const { container } = renderFollowUps();
 
     expect(container.firstChild).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Continue with/ })).toBeNull();
   });
 
-  it('offers nothing on an agent Auto already took from here either', () => {
-    state.autoTreeViews = {
-      [sessionId]: [
-        {
-          tree: { rootAgentId: 'agent-auto' },
-          delegations: [{ childAgentId: sourceId, isAdopted: true }],
-        },
-      ],
-    };
-
-    const { container } = renderFollowUps();
-
-    expect(container.firstChild).toBeNull();
-  });
-});
-
-describe('AgentFollowUps continue the same run', () => {
-  it('names the role each card continues with', () => {
-    renderFollowUps();
-
-    expect(screen.getByText('Planner')).toBeDefined();
-    expect(screen.getByText('Implementer')).toBeDefined();
-    expect(
-      screen.getByRole('button', {
-        name: 'Continue with Planner: Turn the review findings into a plan',
-      }),
-    ).toBeDefined();
-  });
-
-  it('sends the card to Auto with this agent as the source, and opens what answers it', async () => {
-    renderFollowUps();
-
-    screen.getByText('Turn the review findings into a plan').click();
-    await vi.waitFor(() => expect(state.navigate).toHaveBeenCalledTimes(1));
-
-    expect(continueWithRole).toHaveBeenCalledWith({
-      sessionId,
-      role: 'planner',
-      work: 'Turn the review findings into a plan',
-      sourceAgentId: sourceId,
-    });
-    expect(state.navigate).toHaveBeenCalledWith({
-      to: { at: 'agent', sessionId, agentId: 'agent-auto' },
-    });
-  });
-
-  it('keeps the cards and logs the error when Auto cannot take it, and its Retry hands it again', async () => {
-    continueWithRole.mockRejectedValueOnce(new Error('Wait for the turn to end first.'));
-    renderFollowUps();
-
-    screen.getByText('Fix these review findings').click();
-
-    await vi.waitFor(() => expect(state.reportError).toHaveBeenCalledOnce());
-    const reported = state.reportError.mock.calls[0]?.[0];
-    expect(reported?.title).toMatch(/^Couldn't start the /);
-    expect(screen.queryByRole('alert')).toBeNull();
-    expect(state.navigate).not.toHaveBeenCalled();
-    screen.getByText('Fix these review findings');
-    expect(await reported?.retry?.()).toBe(true);
-    expect(continueWithRole).toHaveBeenCalledTimes(2);
-    expect(state.navigate).toHaveBeenCalledTimes(1);
-  });
-});
-
-describe('AgentFollowUps after a spawn', () => {
-  it('replaces the suggestion of a spawned kind with its live status', () => {
+  it('shows the live status of an agent that picked up this work', () => {
     renderFollowUps({ followUps: [makeChild({})] });
 
     expect(screen.getByText('Plan the store split')).toBeDefined();
-    expect(screen.queryByText('Turn the review findings into a plan')).toBeNull();
-    expect(screen.getByText('Fix these review findings')).toBeDefined();
   });
 
   it('reads a spawned child that finished as done', () => {

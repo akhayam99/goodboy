@@ -10,7 +10,7 @@ import { RoutingTriggerContent } from './RoutingTriggerContent';
 import type { RecommendationKind } from './RecommendationRow';
 import { recommendationSummary, recommendedRoutingOf } from './recommendationSummary';
 import { ROUTING_PICKER_CONSTANTS } from './constants';
-import { ROUTING_PILL_CLASS } from './ROUTING_PILL_CLASS';
+import { COMPOSER_SETTING_LOOK } from '../ComposerSurface/COMPOSER_SETTING_LOOK';
 import { routingSummary, routingTriggerLabel } from './routingSummary';
 import { resolveRouting, type Recommendation } from './resolveRouting';
 import { RoutingPickerBody, type EffortSetting, type PickerCommit } from './RoutingPickerBody';
@@ -183,7 +183,10 @@ export const RoutingPicker = ({
       dropdown={dropdown}
       role="dialog"
       ariaLabel={ariaLabel ?? 'model routing'}
-      className="flex max-h-[calc(100vh-1rem)] flex-col bg-subtle"
+      className={cn(
+        'flex max-h-[calc(100vh-1rem)] flex-col bg-subtle',
+        variant === 'pill' && COMPOSER_SETTING_LOOK.popover,
+      )}
       anchorClassName={cn(
         'flex items-center gap-1',
         variant === 'field' && 'w-full',
@@ -212,7 +215,7 @@ export const RoutingPicker = ({
               aria-label={`${ariaLabel != null ? `${ariaLabel}: ` : ''}${summary}${isChanged ? ', not the default' : ''}`}
               className={cn(
                 variant === 'pill'
-                  ? ROUTING_PILL_CLASS
+                  ? COMPOSER_SETTING_LOOK.trigger
                   : 'flex w-full items-center gap-2 rounded-md border px-2 py-2 text-left text-meta transition-colors',
                 variant === 'field' &&
                   (open
@@ -229,14 +232,16 @@ export const RoutingPicker = ({
                 label={triggerLabel}
                 budget={budget}
               />
-              <ChevronDown
-                size={ICON_SIZE.row}
-                aria-hidden
-                className={cn(
-                  'shrink-0 text-muted-foreground transition-transform',
-                  open && 'rotate-180',
-                )}
-              />
+              {variant === 'pill' ? null : (
+                <ChevronDown
+                  size={ICON_SIZE.row}
+                  aria-hidden
+                  className={cn(
+                    'shrink-0 text-muted-foreground transition-transform',
+                    open && 'rotate-180',
+                  )}
+                />
+              )}
             </button>
           </Tooltip>
         </>

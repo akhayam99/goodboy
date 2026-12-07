@@ -18,16 +18,18 @@ selected agent.
 
 ### The action row
 
-- Left: `ComposerPlusMenu` (`+`), where the prefix syntax (`$` script, `~`
-  workflow, `@` agent) is learned, plus Attach files. It reads
-  `CHAT_PREFIXES`, so a new prefix group appears on its own. Then
+- Left: `ComposerPlusMenu` (`+`), where the `$` script prefix is learned, plus
+  Attach files. It reads `CHAT_PREFIXES`, so a new prefix group appears on
+  its own. `~` and `@` are plain text in a chat. Then
   `PermissionModePicker` and the attachment count.
 - Right, on every surface: `ComposerRoutingPicker` (which renders
   `RoutingPicker` with a `budget` prop) and `SendControl`. The model of the
   next turn is picked in the box that sends it, nowhere else on the page.
 - On an agent page, `ComposerToolbar` portals only `PermissionModePicker` into the
   settings line (`AgentSettingsLine`) through `controlSlots`. On the Lead's page it
-  draws the level chip (`level`) and the permission picker in place.
+  draws the level chip (`level`), then the limit setting (`LeadLimitSetting`),
+  then the permission picker, in place. A helper agent has no level chip and no
+  limit: a tree member runs with its role's access and under the Lead's limit.
 
 The toolbar is a container (`@container` on `ComposerToolbar`), so it answers
 to the composer's width. Labels never wrap. Under 512px, 448px and 384px it
@@ -132,7 +134,14 @@ Every field that talks to an agent is a `PromptField`
 Every composer has one look. `ComposerSurface` is the box (border, focus,
 drop overlay, flat top under a tray), `ComposerAttachments` puts the file chips
 above the text, and `ComposerFooter` is the row under it (attach, notes, file
-count on the left; model picker and Send on the right). `PromptField` in its
+count on the left; model picker and Send on the right). A setting in that row
+is a `ComposerSetting`: a quiet trigger that shows its value only, with the
+full sentence as its accessible name and tooltip, and a popover anchored to it
+with a thin ring and no shadow. The popover closes on Esc and on a click
+outside, shows a failure in an alert, and ends in a foot that names the default.
+Initiative (`LevelChip`), limit (`AutoLimitChip`) and the model pill of
+`ComposerRoutingPicker` use it, in that order after the branch and before Send
+(`COMPOSER_SETTING_LOOK` holds the look). `PromptField` in its
 `card` variant and `ChatInput` both draw from these; a variant is a prop
 (`drop`, `isJoinedAbove`, the `model` slot), never a second box.
 

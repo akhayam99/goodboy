@@ -1,9 +1,7 @@
-import type { AgentKind } from '../session/agent-kind';
 import type { QuickActionGroup } from './grammar';
 
 type QuickActionTrailing = {
   readonly label: string;
-  readonly kind?: AgentKind;
 };
 
 export type QuickActionItem = {

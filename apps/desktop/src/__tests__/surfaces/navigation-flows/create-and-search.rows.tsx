@@ -1,6 +1,7 @@
 import { expect } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { startSettingsRowOf } from '../../helpers/startSettingsRowOf';
+import { startFooterOf } from '../../helpers/startFooterOf';
+import { hasWorkflowControl } from '../../helpers/startWorkflowOf';
 import type { AgentId, IsoDateTime, MountId, SearchHit } from '@goodboy/types';
 import { STORY_NOW } from '../../../store/storyHarness';
 import { CONTEXT_ROWS } from '../../../store/slices/contextDrawer/contextRows';
@@ -224,12 +225,9 @@ export const CREATE_AND_SEARCH_ROWS: ReadonlyArray<Row> = [
     lands: async () => {
       expect(await screen.findByRole('textbox', { name: 'Start a run' }, WAIT)).toBeDefined();
       expect(screen.queryByRole('region', { name: 'Run a workflow' })).toBeNull();
-      expect(
-        screen.getByRole('tab', { name: 'The Lead plans it' }).getAttribute('aria-selected'),
-      ).toBe('true');
-      const settings = startSettingsRowOf({
-        group: screen.getByRole('group', { name: 'Run settings' }),
-      });
+      expect(screen.queryByRole('tablist', { name: 'Plan' })).toBeNull();
+      expect(hasWorkflowControl()).toBe(false);
+      const settings = startFooterOf();
       settings.getByRole('button', { name: /^Initiative level \d/ });
       expect(settings.queryByRole('combobox', { name: 'Projects' })).toBeNull();
     },

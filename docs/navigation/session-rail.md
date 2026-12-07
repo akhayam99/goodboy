@@ -67,12 +67,20 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
 - Pages sit under the head (`UnderTrailContext`), so their header adds no top
   inset and an empty one draws nothing.
 - The session title is the h1 on a tab. On a detail, whose own title row holds
-  the h1, the session title is one click to the Overview (F2 still renames).
-
-- The Lead page is the one head with a single row. When its page claims the `row`
-  slot (`HeadSlotPortal slot="row"`, `isRowClaimed`), `SessionHead` draws only that
-  row: no title row, no crumbs, no back arrow. The session title in it is one
-  click to the Overview ([auto/chat.md](../auto/chat.md#the-page)).
+  the h1, the session title is not a heading. On every page one click on it
+  opens the Overview; F2 renames it and there is no double click
+  (`OverviewTitle`).
+- A detail page is drawn by `SessionPageHead` (`SessionHead/SessionPageHead`):
+  the session title, the crumbs, then one `page` slot (`data-session-head-page`).
+  The Lead page, the agent pages and the branch, diff, review, pull request and
+  artifact pages fill that slot with `PageHeadFill`: title with its state
+  right after it, actions at the right, one details line, then the page's
+  own tabs. `SessionHead` has one detail mode, so no page draws a second head in
+  its body. A page with no head frame (a mock scene) keeps its own `PaneShell`
+  header; `useIsHeadFramed` picks which. The slot is null on a hidden kept page
+  (`HeadSlotsGate`), so a kept page never draws a head.
+- On the Lead page and the agent pages the session name is one click to the
+  Overview ([auto/chat.md](../auto/chat.md#the-page)).
 
 ### The title row
 

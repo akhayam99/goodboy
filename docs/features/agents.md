@@ -64,7 +64,7 @@ Find an agent, and see who it is before you read its work.
 - **Finished** holds the done and closed agents. A reply you haven't read lifts its row and shows a dot.
 - An archived run leaves Runs and stays on its branch page behind **N archived**.
 - Click a row to open the agent, and use the right click menu for its other actions.
-- Start a new agent from **Start a run** on Runs, or type `@` and a role in its field.
+- Start a new agent from **Start a run** on Runs.
 
 #### State words
 
@@ -131,7 +131,9 @@ Each turn ends with a quiet footer with its time. The footer shows the provider 
 
 #### The head
 
-The agent's name is the last crumb of the session head, after the session title and every agent above it. Its state, spend and settings sit on the line under it, with the one action and the menu at its end. A Lead is the exception, and its head is one row. That row holds the session title that opens the Overview, the run title with a switcher between runs, the state, one spend chip and a menu with the reply length.
+An agent page has the same head as every page of a session. The session name opens the Overview, the crumbs show every agent above it, and the agent's title comes next with its state right after it. The branch and the model sit on one line under the title, with the one action and the menu at the right. A Lead has the same head. Its title shows the state and a switcher between runs, and the right side holds the spend chip and a menu with the reply length.
+
+The Lead's spend chip opens the split of this run: the Lead, its agents and the Lead share, with a **Change the limit** button. The limit itself sits in the footer of the chat box.
 
 A Lead turns its conversation into notes: the goal, what was decided, what you said binds the work, open questions, and what failed and why. The notes update after every turn, the chat stays whole, and a line says "Notes updated" with **See notes**. **See notes** opens a **Notes** drawer where you can edit each heading and the open questions. Goodboy never overwrites an edit, and editing one heading leaves the others to update. When your message starts a new goal, a card offers two choices. **Start a new Lead** opens a new task with the notes carried over, your limit and your guidance. **Keep it here** moves the goal here and stops asking about it.
 
@@ -288,7 +290,7 @@ A code block in an agent's message has its own header with the language on the l
 
 ### Composer plus menu
 
-Do more from the message box. The **+**, named **Add to message**, opens **Attach files**, **Run a script** (`$`), **Start workflow** (`~`) and **Message an agent** (`@`). `$` lists your saved scripts and the `package.json` scripts you pinned.
+Do more from the message box. The **+**, named **Add to message**, opens **Attach files** and **Run a script** (`$`). `$` lists your saved scripts and the `package.json` scripts you pinned.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-composer-menu-dark.webp">
@@ -443,7 +445,7 @@ When the work rests, the Lead reads **Idle**. **Mark finished** in its header me
 
 Use **Send to Lead, read only** in the menu of an agent you started yourself. That means an Implementer, Tester, analysis agent or Generalist that isn't part of a Run. The agent is read only from then on. Agents started from Start a run never show it.
 
-The **Continue** cards at the end of a finished agent, such as **Continue with Planner**, do the same. The card says what the Lead should do next, so the next role starts inside that run. A Next card that names a role sends the same message to the Lead run of the session, and when there is none, it starts that role at once. Say what the Lead should do next, or leave the field empty and the Lead decides from the chat.
+A finished agent offers no **Continue with** card for a next role. Say what should happen next to the Lead, or leave the field empty and the Lead decides from the chat.
 
 The agent keeps its chat and its files, but you can only read them from then on. **Take over from the Lead** takes the agent back. Inside a Lead conversation, the other next-step buttons stay out of the way.
 

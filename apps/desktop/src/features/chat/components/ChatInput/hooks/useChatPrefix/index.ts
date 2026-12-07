@@ -1,19 +1,8 @@
-import { CHECK_STATE } from '../../../../../../store/slices/notifications/errorRecovery';
 import { useCallback, useMemo, useState } from 'react';
-import { useShallow } from 'zustand/react/shallow';
-import type { Agent, Session } from '@goodboy/types';
-import {
-  EMPTY_ARRAY,
-  useAppStore,
-  agentPlace,
-  useAgentKindOverrides,
-} from '../../../../../../store';
+import type { Session } from '@goodboy/types';
+import { EMPTY_ARRAY, useAppStore } from '../../../../../../store';
 import { parseQuery } from '../../../../../quick-actions/grammar';
-import {
-  buildAgentActions,
-  buildScriptActions,
-  type ScriptPick,
-} from '../../../../../quick-actions/registry';
+import { buildScriptActions, type ScriptPick } from '../../../../../quick-actions/registry';
 import type { QuickActionItem } from '../../../../../quick-actions/types';
 import { scriptEmptyHint } from '../../../../../quick-actions/scriptEmptyHint';
 import { discoveredScriptCwd } from '../../../../../scripts/scripts';
@@ -21,10 +10,6 @@ import { useSessionScripts } from '../../../../../scripts/hooks/useSessionScript
 import { CHAT_PREFIX_RE } from '../../lib';
 
 const NO_RUNS: Readonly<Record<string, { readonly status: string }>> = {};
-
-const QUICK_EMPTY_HINT: Readonly<Record<string, string>> = {
-  '@': 'no agents in this session yet',
-};
 
 type Params = {
   readonly session: Session;
@@ -37,13 +22,6 @@ export const useChatPrefix = ({ session, value, setValue }: Params) => {
   const runDiscoveredScript = useAppStore((s) => s.runDiscoveredScript);
   const openDrawer = useAppStore((s) => s.openDrawer);
   const scriptRuns = useAppStore((s) => s.scriptRuns[session.id] ?? NO_RUNS);
-  const sessionAgents = useAppStore(
-    useShallow((s) => s.sessionPhaseRuns[session.id] ?? EMPTY_ARRAY),
-  ) as ReadonlyArray<Agent>;
-  const sessionAgentKindOverrides = useAgentKindOverrides({ agents: sessionAgents });
-  const navigate = useAppStore((s) => s.navigate);
-  const spawnAgent = useAppStore((s) => s.spawnAgent);
-  const reportError = useAppStore((s) => s.reportError);
 
   const [showPopover, setShowPopover] = useState(false);
 
@@ -92,58 +70,16 @@ export const useChatPrefix = ({ session, value, setValue }: Params) => {
     [openDrawer, runDiscoveredScript, runScript, setValue, session.id],
   );
 
-  const onSwitchAgent = useCallback(
-    (agent: Agent) => {
-      setValue('');
-      setShowPopover(false);
-      navigate({ to: agentPlace({ sessionId: session.id, agentId: agent.id }) });
-    },
-    [navigate, session.id, setValue],
-  );
-
-  const onSpawnAgent = useCallback(async () => {
-    setValue('');
-    setShowPopover(false);
-    try {
-      await spawnAgent(session.id, { focus: 'agent' });
-    } catch (error) {
-      void reportError({
-        recovery: CHECK_STATE,
-        title: "Couldn't start a new agent",
-        error,
-        sessionId: session.id,
-      });
-    }
-  }, [reportError, spawnAgent, session.id, setValue]);
-
   const quickItems = useMemo<ReadonlyArray<QuickActionItem> | null>(() => {
-    const symbol = parsed.prefix?.symbol;
-    if (symbol === '$') {
-      return buildScriptActions({
-        groups: sessionScripts.groups,
-        runningKeys: runningScriptKeys,
-        onPick: onPickScript,
-      });
+    if (parsed.prefix?.symbol !== '$') {
+      return null;
     }
-    if (symbol === '@') {
-      return buildAgentActions(
-        sessionAgents,
-        sessionAgentKindOverrides,
-        onSwitchAgent,
-        () => void onSpawnAgent(),
-      );
-    }
-    return null;
-  }, [
-    parsed.prefix,
-    sessionScripts.groups,
-    runningScriptKeys,
-    sessionAgents,
-    sessionAgentKindOverrides,
-    onPickScript,
-    onSwitchAgent,
-    onSpawnAgent,
-  ]);
+    return buildScriptActions({
+      groups: sessionScripts.groups,
+      runningKeys: runningScriptKeys,
+      onPick: onPickScript,
+    });
+  }, [parsed.prefix, sessionScripts.groups, runningScriptKeys, onPickScript]);
 
   const filteredQuickItems = useMemo<ReadonlyArray<QuickActionItem>>(() => {
     if (!quickItems) {
@@ -160,14 +96,11 @@ export const useChatPrefix = ({ session, value, setValue }: Params) => {
   }, [quickItems, parsed.query]);
 
   const popoverOpen = showPopover && inPrefixMode && quickItems !== null;
-  const quickEmptyHint =
-    parsed.prefix?.symbol === '$'
-      ? scriptEmptyHint({
-          groups: sessionScripts.groups,
-          query: parsed.query,
-          isReading: sessionScripts.isReading,
-        })
-      : (QUICK_EMPTY_HINT[parsed.prefix?.symbol ?? ''] ?? '');
+  const quickEmptyHint = scriptEmptyHint({
+    groups: sessionScripts.groups,
+    query: parsed.query,
+    isReading: sessionScripts.isReading,
+  });
 
   const onQuickActionSelect = useCallback((item: QuickActionItem) => item.perform(), []);
   const dismissPopover = useCallback(() => setShowPopover(false), []);

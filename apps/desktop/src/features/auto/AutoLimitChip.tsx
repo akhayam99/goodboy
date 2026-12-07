@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import {
-  AnchoredPopover,
   Button,
   Chip,
+  ICON_SIZE,
   Input,
   POPOVER_WIDTH_CLASS,
   POPOVER_WIDTH_PX,
-  TEXT_ROLE,
   useDropdown,
 } from '@goodboy/ui';
+import { CircleDollarSign } from '@goodboy/ui/icons';
+import { ComposerSetting } from '../../shared/components/ComposerSurface/ComposerSetting';
 import { parseSpendLimit } from '../budget/parseSpendLimit';
 import { AutoLimitChoices } from './AutoLimitChoices';
 import { AUTO_LIMIT_COPY, type AutoLimitKind } from './autoLimitCopy';
@@ -42,104 +43,95 @@ export const AutoLimitChip = ({ limit, kind, isDisabled, onChangeDefault }: Prop
     expectedWidth: POPOVER_WIDTH_PX.standard,
     expectedHeight: POPOVER_HEIGHT_PX,
   });
-  const { open: isOpen, toggle, close } = dropdown;
+  const { toggle, close } = dropdown;
   const [draft, setDraft] = useState(amountTextOf({ usd }));
   const parsed = parseSpendLimit(draft);
   const isInvalid = draft.trim() !== '' && parsed === null;
   const title = AUTO_LIMIT_COPY.titleOf({ kind });
-  const label = (
-    <>
-      {AUTO_LIMIT_COPY.labelOf({ usd })}
-      {isDefault ? (
-        <span className={TEXT_ROLE.hint}>{`· ${AUTO_LIMIT_COPY.defaultTag}`}</span>
-      ) : null}
-    </>
-  );
+  const name = isDefault
+    ? `${AUTO_LIMIT_COPY.labelOf({ usd })} · ${AUTO_LIMIT_COPY.defaultTag}`
+    : AUTO_LIMIT_COPY.labelOf({ usd });
 
   if (isFromSession) {
     return (
-      <Chip tone="neutral" kind="reference" label={label} title={AUTO_LIMIT_COPY.fromSession} />
+      <Chip tone="neutral" kind="reference" label={name} title={AUTO_LIMIT_COPY.fromSession} />
     );
   }
 
   return (
-    <AnchoredPopover
+    <ComposerSetting
       dropdown={dropdown}
-      role="dialog"
-      ariaLabel={title}
-      className="flex flex-col gap-3 p-3"
-      trigger={
-        <Chip
-          tone="neutral"
-          kind="reference"
-          as="button"
-          label={label}
-          expanded={isOpen}
-          hasPopup="dialog"
-          disabled={isDisabled}
-          onClick={() => {
-            setDraft(amountTextOf({ usd }));
-            toggle();
+      onToggle={() => {
+        setDraft(amountTextOf({ usd }));
+        toggle();
+      }}
+      name={name}
+      title={title}
+      icon={<CircleDollarSign size={ICON_SIZE.row} aria-hidden />}
+      value={AUTO_LIMIT_COPY.valueOf({ usd })}
+      isChanged={!isDefault}
+      isDisabled={isDisabled}
+      tooltip={name}
+      foot={AUTO_LIMIT_COPY.footOf({ usd: defaultUsd })}
+    >
+      <div className="flex flex-col gap-3 p-3">
+        <div className="flex min-w-0 items-baseline justify-between gap-2">
+          <p className="text-meta text-foreground">{title}</p>
+          {onChangeDefault === undefined ? null : (
+            <Button variant="ghost" size="xs" onClick={onChangeDefault}>
+              {AUTO_LIMIT_COPY.changeDefault}
+            </Button>
+          )}
+        </div>
+        <p className="text-meta text-muted-foreground">{AUTO_LIMIT_COPY.helpOf({ usd })}</p>
+        <AutoLimitChoices
+          usd={usd}
+          defaultUsd={defaultUsd}
+          onPick={(amount) => {
+            change(amount);
+            close();
           }}
         />
-      }
-    >
-      <div className="flex min-w-0 items-baseline justify-between gap-2">
-        <p className="text-meta text-foreground">{title}</p>
-        {onChangeDefault === undefined ? null : (
-          <Button variant="ghost" size="xs" onClick={onChangeDefault}>
-            {AUTO_LIMIT_COPY.changeDefault}
-          </Button>
-        )}
-      </div>
-      <p className="text-meta text-muted-foreground">{AUTO_LIMIT_COPY.helpOf({ usd })}</p>
-      <AutoLimitChoices
-        usd={usd}
-        defaultUsd={defaultUsd}
-        onPick={(amount) => {
-          change(amount);
-          close();
-        }}
-      />
-      {tiers === '' ? null : <p className="text-meta text-muted-foreground">{tiers}</p>}
-      <label htmlFor={INPUT_ID} className="text-meta text-muted-foreground">
-        {AUTO_LIMIT_COPY.other}
-      </label>
-      <Input
-        id={INPUT_ID}
-        type="text"
-        inputMode="decimal"
-        value={draft}
-        aria-invalid={isInvalid}
-        onChange={(event) => setDraft(event.target.value)}
-      />
-      {isInvalid ? <p className="text-meta text-danger">{AUTO_LIMIT_COPY.invalid}</p> : null}
-      <div className="flex justify-end gap-2">
-        {usd === null ? null : (
+        {tiers === '' ? null : <p className="text-meta text-muted-foreground">{tiers}</p>}
+        <label htmlFor={INPUT_ID} className="text-meta text-muted-foreground">
+          {AUTO_LIMIT_COPY.other}
+        </label>
+        <Input
+          id={INPUT_ID}
+          type="text"
+          inputMode="decimal"
+          value={draft}
+          aria-invalid={isInvalid}
+          onChange={(event) => setDraft(event.target.value)}
+        />
+        {isInvalid ? <p className="text-meta text-danger">{AUTO_LIMIT_COPY.invalid}</p> : null}
+        <div className="flex justify-end gap-2">
+          {usd === null ? null : (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                change(null);
+                close();
+              }}
+            >
+              {AUTO_LIMIT_COPY.noLimit}
+            </Button>
+          )}
           <Button
-            variant="ghost"
             size="sm"
+            disabled={parsed === null}
             onClick={() => {
-              change(null);
-              close();
+              if (parsed !== null) {
+                change(parsed);
+                close();
+              }
             }}
           >
-            {AUTO_LIMIT_COPY.noLimit}
+            {AUTO_LIMIT_COPY.use}
           </Button>
-        )}
-        <Button
-          size="sm"
-          disabled={parsed === null}
-          onClick={() => {
-            if (parsed !== null) {
-              change(parsed);
-              close();
-            }
-          }}
-        >
-          {AUTO_LIMIT_COPY.use}
-        </Button>
+        </div>
       </div>
-    </AnchoredPopover>
+    </ComposerSetting>
   );
 };

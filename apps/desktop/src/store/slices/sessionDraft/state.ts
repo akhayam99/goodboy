@@ -7,11 +7,11 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import type { IssueCandidate } from '../../../features/integrations/fetchIssueCandidates';
-import type { AgentKind, AgentKindRouting } from '../../../features/session/agent-kind';
+import type { AgentKindRouting } from '../../../features/session/agent-kind';
 
-export type StartKind = 'workflow' | 'agent' | 'auto';
+export type StartKind = 'workflow' | 'auto';
 
-export type StartShape = 'orchestrated' | 'preset' | 'agent' | 'autoAgent';
+export type StartShape = 'orchestrated' | 'preset' | 'autoAgent';
 
 export type DraftBranchChoice = Readonly<{
   projectId: ProjectId;
@@ -34,8 +34,6 @@ export type SessionDraft = {
   readonly workflowId: WorkflowId | null;
   readonly agentPrompt: string;
   readonly projectIds: ReadonlyArray<ProjectId>;
-  readonly agentKind: AgentKind;
-  readonly agentRouting: AgentKindRouting | null;
   readonly autoGoal: string;
   readonly autoRouting: AgentKindRouting | null;
   readonly isStarting: boolean;
@@ -55,8 +53,6 @@ export const EMPTY_SESSION_DRAFT: SessionDraft = {
   workflowId: null,
   agentPrompt: '',
   projectIds: [],
-  agentKind: 'scout',
-  agentRouting: null,
   autoGoal: '',
   autoRouting: null,
   isStarting: false,

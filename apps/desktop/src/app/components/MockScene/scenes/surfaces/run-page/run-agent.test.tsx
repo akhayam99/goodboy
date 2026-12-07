@@ -66,9 +66,9 @@ const mount = async ({ name }: MountParams): Promise<HTMLElement> => {
 };
 
 const headRow = (): HTMLElement => {
-  const row = document.querySelector<HTMLElement>('[data-session-head-row]');
+  const row = document.querySelector<HTMLElement>('[data-session-head]');
   if (row === null) {
-    throw new Error('no head row');
+    throw new Error('no session head');
   }
   return row;
 };
@@ -87,7 +87,7 @@ const shownStops = (): ReadonlyArray<Element> =>
     .filter((button) => button.textContent?.trim() === 'Stop');
 
 const trail = (): ReadonlyArray<HTMLElement> => [
-  ...headRow().querySelectorAll<HTMLElement>('[data-lead-session-title], button[data-crumb]'),
+  ...headRow().querySelectorAll<HTMLElement>('button[data-crumb]'),
 ];
 
 const agentNow = () => {
@@ -156,7 +156,7 @@ describe('the agent pages of a run', () => {
     await mount({ name: 'run-page-trace' });
 
     expect(runLink).toMatch(/^Why does the ledger retry post a second credit/);
-    expect(document.querySelector('[data-session-head-row] h1')?.textContent).toBe(runLink);
+    expect(document.querySelector('[data-session-head-page] h1')?.textContent).toBe(runLink);
   });
 
   it('says the state of an agent in the head dot, and Needs you on a chat line', async () => {
@@ -172,6 +172,42 @@ describe('the agent pages of a run', () => {
     await mount({ name: 'run-page-subagent' });
     within(headRow()).getByRole('img', { name: 'Done' });
   });
+
+  it.each(['run-page-agent', 'run-page-subagent', 'run-page-trace'] as const)(
+    'opens the Overview from the session name on %s, with one page head',
+    async (name) => {
+      await mount({ name });
+      const start = captureLocation({ state: useAppStore.getState() }).place;
+      if (start.at !== 'session') {
+        throw new Error('the scene opens on a session page');
+      }
+
+      expect(document.querySelectorAll('[data-session-head]')).toHaveLength(1);
+      expect(headRow().getAttribute('data-head-nav')).toBe('crumbs');
+      fireEvent.click(within(headRow()).getByTestId('overview-title'));
+
+      expect(captureLocation({ state: useAppStore.getState() }).place).toEqual(
+        sessionPlace({ sessionId: start.sessionId }),
+      );
+    },
+  );
+
+  it.each(['run-page-agent', 'run-page-subagent', 'run-page-trace'] as const)(
+    'goes back to the Overview from the first crumb on %s',
+    async (name) => {
+      await mount({ name });
+      const start = captureLocation({ state: useAppStore.getState() }).place;
+      if (start.at !== 'session') {
+        throw new Error('the scene opens on a session page');
+      }
+
+      fireEvent.click(within(headRow()).getByRole('button', { name: 'Back to Overview' }));
+
+      expect(captureLocation({ state: useAppStore.getState() }).place).toEqual(
+        sessionPlace({ sessionId: start.sessionId }),
+      );
+    },
+  );
 
   it('lists a child as a tinted glyph, its task and its state, with the role only in the label', async () => {
     await mount({ name: 'run-page-agent' });

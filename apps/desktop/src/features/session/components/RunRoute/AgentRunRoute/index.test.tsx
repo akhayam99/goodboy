@@ -29,7 +29,6 @@ const ROUTE: RunRoute = {
   row: 1,
   presetName: 'Ship a feature',
   closeness: 'adapt',
-  role: null,
   choice: 'Lead · plan Ship a feature',
   why: 'Your ask matches the workflow',
   ask: 'Round each line to the cent',

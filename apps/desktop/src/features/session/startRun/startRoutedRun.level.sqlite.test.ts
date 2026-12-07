@@ -36,7 +36,6 @@ const MISSING = brandId<SessionId>({ value: 'session-notify-relay' });
 const FACTS: RunRouteFacts = {
   text: 'Why does the ledger-core importer drop rows?',
   presets: [],
-  roles: [],
   lastPresetId: null,
   hasTask: false,
   mountCount: 1,
@@ -130,18 +129,23 @@ describe('startRoutedRun stores the Auto level', () => {
     ).toBe(4);
   });
 
-  it('leaves the level alone for a run with a role', async () => {
-    mockSpawn();
+  it('starts a Lead in the named session with the picked level and limit', async () => {
+    const spawnAgent = mockSpawn();
 
     await startRoutedRun({
       sessionId: AUTO_SEED_SESSION,
-      result: { ...result, role: 'tester' },
+      result,
       level: 1,
+      limit: { usd: 12, source: 'run' },
     });
 
+    expect(spawnAgent).toHaveBeenCalledWith(
+      AUTO_SEED_SESSION,
+      expect.objectContaining({ kindOverride: 'auto', limitUsd: 12 }),
+    );
     expect(
       await readAutoLevel({ db: storySqlite(), target: { sessionId: AUTO_SEED_SESSION } }),
-    ).toBe(3);
+    ).toBe(1);
   });
 
   it('keeps the level the session had when the lead fails to start', async () => {

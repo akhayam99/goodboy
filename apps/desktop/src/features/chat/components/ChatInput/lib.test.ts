@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { WORKSPACE_FEATURES } from '../../../../shared/lib/features';
 import { CHAT_PREFIX_RE, CHAT_PREFIXES, composerPlaceholder } from './lib';
 
 describe('CHAT_PREFIX_RE', () => {
   it('matches single-token command prefixes', () => {
     expect(CHAT_PREFIX_RE.test('$build')).toBe(true);
-    expect(CHAT_PREFIX_RE.test('@agent')).toBe(true);
+  });
+
+  it('leaves the workflow and agent tokens as plain text', () => {
+    expect(CHAT_PREFIX_RE.test('@agent')).toBe(false);
+    expect(CHAT_PREFIX_RE.test('~release-check')).toBe(false);
   });
 
   it('does not recognise / as a live prefix', () => {

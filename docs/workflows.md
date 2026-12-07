@@ -16,10 +16,9 @@ A workflow holds its steps and its guide fields: **Use it when**, **First,
 check**, **Stop and ask when**, **Then suggest** and **Keep steps in order**.
 It reaches a session in one of two ways:
 
-- Picked in **Start a run** (the **Workflow** pill, or `~` and its name), it
-  starts a Lead that follows it.
-- Picked with `~` in a chat composer or from a workflow suggestion, it is
-  handed to the Lead the same way.
+- Taken in **Start a run** (the suggestion under the goal, or **Use a workflow**
+  in the **+** menu), it starts a Lead that follows it.
+- From the palette's **Start from**, it is taken the same way.
 
 The same workflow can run many times in one session, and each run is separate.
 A session does not need a workflow: you can always add free agents next to a

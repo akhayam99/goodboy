@@ -2,7 +2,6 @@ import { NAMES } from '../../../shared/utils/names';
 import type { SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { startTalkItThrough } from '../../auto/startTalkItThrough';
-import { continueWithRole } from '../../session/startRun/continueWithRole';
 import { agentKindPalette, type AgentKind } from '../../session/agent-kind';
 import { commitsAheadLabel } from '../../suggestions/commitsAheadLabel';
 import { startRebaseTarget } from '../../suggestions/startRebaseTarget';
@@ -40,40 +39,6 @@ export type SuggestionFacts = {
 const NO_VERBS: ReadonlyArray<FoldedVerb> = [];
 
 export const NOT_NOW_ACTION_ID = 'suggestion.notNow';
-
-type RoleAlternativeParams = {
-  readonly id: string;
-  readonly role: AgentKind;
-  readonly label: string;
-  readonly description: string;
-};
-
-const roleAlternative = ({
-  id,
-  role,
-  label,
-  description,
-}: RoleAlternativeParams): ActionDefinition<SuggestionFacts> => {
-  const palette = agentKindPalette({ kind: role });
-  return {
-    id,
-    label,
-    icon: palette.icon,
-    iconClassName: palette.fg,
-    group: 'act',
-    description: () => description,
-    preview: () => ({ kind: 'role', agentKind: role }),
-    when: ({ facts }) => facts.suggestion.kind === 'check-changes',
-    run: async ({ facts }) => {
-      await continueWithRole({
-        sessionId: facts.sessionId,
-        role,
-        work: description,
-        sourceAgentId: null,
-      });
-    },
-  };
-};
 
 type SuggestionParams = {
   readonly suggestion: SessionSuggestion;
@@ -141,9 +106,7 @@ type FixedRowsParams = {
 };
 
 const fixedRowsOf = ({ facts }: FixedRowsParams): number =>
-  (facts.suggestion.kind === 'check-changes' ? 2 : 0) +
-  (facts.startsRole !== null ? 1 : 0) +
-  (facts.onNotNow !== null ? 1 : 0);
+  (facts.startsRole !== null ? 1 : 0) + (facts.onNotNow !== null ? 1 : 0);
 
 export const SUGGESTION_KIND: ObjectKindDefinition<SuggestionActionTarget, SuggestionFacts> = {
   noun: 'suggestion',
@@ -174,18 +137,6 @@ export const SUGGESTION_KIND: ObjectKindDefinition<SuggestionActionTarget, Sugge
     ];
   },
   actions: [
-    roleAlternative({
-      id: 'suggestion.startTester',
-      role: 'tester',
-      label: 'Continue with Tester',
-      description: 'Writes tests for the changes',
-    }),
-    roleAlternative({
-      id: 'suggestion.startImplementer',
-      role: 'implementer',
-      label: 'Continue with Implementer',
-      description: 'Makes the changes itself',
-    }),
     {
       id: TALK_ACTION_ID,
       label: TALK_IT_THROUGH_LABEL,

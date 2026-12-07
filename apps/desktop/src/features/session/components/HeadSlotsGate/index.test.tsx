@@ -11,26 +11,20 @@ afterEach(cleanup);
 const node = (): HTMLElement => document.createElement('div');
 
 const SLOTS: SessionHeadSlots = {
-  title: node(),
-  meta: node(),
-  row: node(),
+  page: node(),
   aside: node(),
   lead: node(),
   frame: node(),
-  isTitleClaimed: false,
-  isHeadingClaimed: false,
+  isPageClaimed: false,
   isReadingClaimed: false,
-  isRowClaimed: false,
-  setTitle: () => undefined,
-  setMeta: () => undefined,
-  setRow: () => undefined,
+  setPage: () => undefined,
   claim: () => undefined,
 };
 
 const Probe = () => {
   const slots = useContext(SessionHeadSlotsContext);
   const shown = [
-    slots?.title == null ? null : 'title',
+    slots?.page == null ? null : 'page',
     slots?.aside == null ? null : 'aside',
     slots?.lead == null ? null : 'lead',
     slots?.frame == null ? null : 'frame',
@@ -54,7 +48,7 @@ const renderGate = ({ isOpen }: GateParams) =>
 describe('HeadSlotsGate', () => {
   it('hands the page on screen every slot of the frame, the left one included', () => {
     renderGate({ isOpen: true });
-    expect(screen.getByTestId('probe').textContent).toBe('title aside lead frame');
+    expect(screen.getByTestId('probe').textContent).toBe('page aside lead frame');
   });
 
   it('gives a hidden layer no slot to fill, so a kept Changes tab draws no files rail', () => {

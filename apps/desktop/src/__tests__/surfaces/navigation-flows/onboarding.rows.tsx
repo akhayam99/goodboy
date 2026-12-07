@@ -158,9 +158,7 @@ export const ONBOARDING_ROWS: ReadonlyArray<Row> = [
       expect(screen.getByRole('region', { name: 'Start a run' })).toBeDefined();
       expect(screen.queryByRole('button', { name: /^How: / })).toBeNull();
       expect(screen.queryByRole('group', { name: 'Starters' })).toBeNull();
-      expect(screen.getByRole('group', { name: 'Run settings' }).textContent).toContain(
-        'Lead plans it',
-      );
+      expect(screen.queryByRole('group', { name: 'Run settings' })).toBeNull();
       expect(screen.queryByRole('button', { name: 'Limit: none' })).toBeNull();
       expect(screen.queryByText('reads only')).toBeNull();
     },

@@ -44,7 +44,8 @@ const placeChip = ({ rect }: PlaceParams): void => {
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
     this: HTMLElement,
   ) {
-    const isChip = this.tagName === 'BUTTON' && (this.textContent ?? '').startsWith('Limit');
+    const isChip =
+      this.tagName === 'BUTTON' && (this.getAttribute('aria-label') ?? '').startsWith('Limit');
     return isChip ? rect : new DOMRect(0, 0, 0, 0);
   });
 };

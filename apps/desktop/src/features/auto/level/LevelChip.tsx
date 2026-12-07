@@ -2,14 +2,12 @@ import type { ReactNode } from 'react';
 import type { AutoLevel, PullRequestFrom } from '@goodboy/core/auto';
 import {
   AnchoredPopover,
-  Chip,
-  ICON_SIZE,
   POPOVER_WIDTH_CLASS,
   POPOVER_WIDTH_PX,
   Tooltip,
   useDropdown,
 } from '@goodboy/ui';
-import { ChevronDown } from '@goodboy/ui/icons';
+import { ComposerSetting } from '../../../shared/components/ComposerSurface/ComposerSetting';
 import { FactButton } from '../../../shared/components/SettingChip/FactButton';
 import { useIsSettingFact } from '../../../shared/components/SettingChip/settingLookContext';
 import { LevelMenu } from './LevelMenu';
@@ -26,6 +24,7 @@ type Props = {
   readonly pullRequestFrom?: PullRequestFrom | null;
   readonly isDisabled: boolean;
   readonly hasShortcut: boolean;
+  readonly isChanged?: boolean;
   readonly notice?: ReactNode;
   readonly onPick: (params: PickParams) => void;
 };
@@ -38,6 +37,7 @@ export const LevelChip = ({
   pullRequestFrom = null,
   isDisabled,
   hasShortcut,
+  isChanged = false,
   notice,
   onPick,
 }: Props) => {
@@ -50,7 +50,41 @@ export const LevelChip = ({
   const isFact = useIsSettingFact();
   const copy = LEVEL_COPY[value];
   const label = levelLabelOf({ level: value });
-  const trigger = isFact ? (
+  const menu = (
+    <LevelMenu
+      value={value}
+      reach={reach}
+      pullRequestFrom={pullRequestFrom}
+      isDisabled={isDisabled}
+      hasShortcut={hasShortcut}
+      notice={notice}
+      onPick={({ next }) => {
+        dropdown.close();
+        if (next !== value) {
+          onPick({ next });
+        }
+      }}
+    />
+  );
+
+  if (!isFact) {
+    return (
+      <ComposerSetting
+        dropdown={dropdown}
+        name={label}
+        title={`${LEVEL_TITLE} level`}
+        icon={<LevelThermometer level={value} />}
+        value={<span className="tabular-nums">{value}</span>}
+        isChanged={isChanged}
+        tooltip={copy.help}
+        {...(hasShortcut && { shortcut: 'session.permissions' as const })}
+      >
+        {menu}
+      </ComposerSetting>
+    );
+  }
+
+  const trigger = (
     <FactButton
       aria-haspopup="dialog"
       aria-expanded={dropdown.open}
@@ -59,32 +93,6 @@ export const LevelChip = ({
     >
       {`${value} ${copy.name}`}
     </FactButton>
-  ) : (
-    <Chip
-      kind="reference"
-      tone="neutral"
-      bordered={false}
-      as="button"
-      onClick={dropdown.toggle}
-      hasPopup="dialog"
-      expanded={dropdown.open}
-      ariaLabel={label}
-      className="gap-2 whitespace-nowrap bg-subtle px-3 py-0.5 hover:bg-hover hover:opacity-100 @max-sm:px-2"
-      icon={<LevelThermometer level={value} />}
-      label={
-        <span className="text-foreground">
-          <span className="tabular-nums">{value}</span>
-          <span className="@max-sm:hidden">{` ${copy.name}`}</span>
-        </span>
-      }
-      trailing={
-        <ChevronDown
-          size={ICON_SIZE.row}
-          aria-hidden
-          className="text-faint-foreground @max-sm:hidden"
-        />
-      }
-    />
   );
   return (
     <AnchoredPopover
@@ -102,20 +110,7 @@ export const LevelChip = ({
         )
       }
     >
-      <LevelMenu
-        value={value}
-        reach={reach}
-        pullRequestFrom={pullRequestFrom}
-        isDisabled={isDisabled}
-        hasShortcut={hasShortcut}
-        notice={notice}
-        onPick={({ next }) => {
-          dropdown.close();
-          if (next !== value) {
-            onPick({ next });
-          }
-        }}
-      />
+      {menu}
     </AnchoredPopover>
   );
 };

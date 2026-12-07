@@ -14,9 +14,6 @@ export type RunKindOfRoute = Readonly<{
 }>;
 
 export const runKindOfRoute = ({ route }: Params): RunKindOfRoute => {
-  if (route.role !== null) {
-    return { shape: 'agent', name: route.choice, what: START_KIND_COPY.shapes.agent.what };
-  }
   if (route.presetName !== null) {
     return {
       shape: 'preset',

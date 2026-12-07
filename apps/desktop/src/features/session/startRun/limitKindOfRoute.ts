@@ -8,8 +8,5 @@ type Params = {
 
 export const limitKindOfRoute = ({ route }: Params): AutoLimitKind | null => {
   const { shape } = runKindOfRoute({ route });
-  if (shape === 'agent') {
-    return null;
-  }
   return route.shape === 'lead' ? 'autoAgent' : shape;
 };

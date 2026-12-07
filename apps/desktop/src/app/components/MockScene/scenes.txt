@@ -344,7 +344,6 @@ features-newer-data
 features-report-sheet
 features-review-push-confirm
 features-script-drawer
-features-start-tabs
 features-write-review
 field-error
 file-actions-header
@@ -621,8 +620,10 @@ story-plan
 story-review
 summarizer-failed
 target-look-agent
+target-look-footer
 target-look-lead
 target-look-level
+target-look-start
 task-links
 task-links-hover
 task-links-undo

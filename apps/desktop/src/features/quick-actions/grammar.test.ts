@@ -49,12 +49,11 @@ describe('quick action grammar', () => {
     ).toEqual(CHAT_PREFIXES.map((prefix) => prefix.symbol).sort());
   });
 
-  it('keeps the workflow prefix in the palette only', () => {
-    const workflow = PREFIXES.find((prefix) => prefix.group === 'workflow');
+  it('keeps the workflow and agent prefixes in the palette only', () => {
+    const palette = PREFIXES.filter((prefix) => prefix.meaning.composer === null);
 
-    expect(workflow?.symbol).toBe('~');
-    expect(workflow?.meaning.palette).not.toBeNull();
-    expect(workflow?.meaning.composer).toBeNull();
+    expect(palette.map((prefix) => prefix.symbol)).toEqual(expect.arrayContaining(['~', '@']));
+    expect(CHAT_PREFIXES.map((prefix) => prefix.symbol)).toEqual(['$']);
   });
 
   it('gives a symbol the same meaning on both surfaces it appears on', () => {
@@ -62,7 +61,7 @@ describe('quick action grammar', () => {
       (prefix) => prefix.meaning.palette !== null && prefix.meaning.composer !== null,
     );
 
-    expect(shared.map((prefix) => prefix.symbol).sort()).toEqual(['$', '@']);
+    expect(shared.map((prefix) => prefix.symbol)).toEqual(['$']);
     expect(shared.filter((prefix) => prefix.meaning.palette !== prefix.meaning.composer)).toEqual(
       [],
     );

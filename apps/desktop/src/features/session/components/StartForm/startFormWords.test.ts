@@ -7,8 +7,7 @@ import {
   type WorkspaceId,
 } from '@goodboy/types';
 import { startFormKindOfDraft } from './startFormKinds';
-import { startFormNoteOf, startReasonOf, startWhoWordsOf } from './startFormWords';
-import { startSettingWordsOf } from './startSettingWordsOf';
+import { startFormNoteOf, startReasonOf } from './startFormWords';
 
 const WORKFLOW_ID = brandId<WorkflowId>({ value: 'wf-launcher' });
 
@@ -24,26 +23,7 @@ const WORKFLOW: Workflow = {
   updatedAt: brandId<IsoDateTime>({ value: '2026-11-01T00:00:00.000Z' }),
 };
 
-const wordsOf = ({ limitMode }: { readonly limitMode: 'pause' | 'notify' }) =>
-  startSettingWordsOf({
-    level: 3,
-    limitUsd: 20,
-    limitMode,
-    replies: 'Normal',
-    hasOwnGuidance: false,
-    projectNames: null,
-  });
-
 describe('the launcher words', () => {
-  it('reads the limit mode and the reply length from Every run', () => {
-    expect(wordsOf({ limitMode: 'pause' }).limit).toEqual({
-      lead: 'Limit',
-      value: '$20.00, then pause',
-    });
-    expect(wordsOf({ limitMode: 'notify' }).limit?.value).toBe('$20.00, warn only');
-    expect(wordsOf({ limitMode: 'pause' }).replies).toEqual({ lead: 'Replies', value: 'normal' });
-  });
-
   it('names the first check of the picked workflow in the one hint', () => {
     const withCheck: Workflow = { ...WORKFLOW, entryCheck: 'Reproduce the failure first.' };
 
@@ -55,26 +35,7 @@ describe('the launcher words', () => {
     );
   });
 
-  it('says who works in the words of the form', () => {
-    expect(startWhoWordsOf({ kind: null, workflow: null })).toEqual({
-      lead: '',
-      value: 'Lead plans it',
-    });
-    expect(startWhoWordsOf({ kind: 'lead', workflow: null })).toEqual({
-      lead: '',
-      value: 'Lead plans it',
-    });
-    expect(startWhoWordsOf({ kind: 'agent', workflow: null })).toEqual({
-      lead: '',
-      value: 'One agent works',
-    });
-    expect(startWhoWordsOf({ kind: 'preset', workflow: WORKFLOW })).toEqual({
-      lead: 'Workflow',
-      value: 'Fix a bug',
-    });
-  });
-
-  it('gives one reason when Start is off', () => {
+  it('gives the reason for the tooltip of a disabled Start', () => {
     expect(startReasonOf({ hasGoal: false })).toBe('Write the goal first.');
     expect(startReasonOf({ hasGoal: true })).toBeNull();
   });

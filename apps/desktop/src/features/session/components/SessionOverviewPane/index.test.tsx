@@ -36,6 +36,7 @@ import type {
 import { aSession } from '@goodboy/types/testing';
 import { PaneTitleRow } from '@goodboy/ui';
 import { ToastProvider } from '../../../../shared/components/Toast';
+import { sessionPlace } from '../../../../store/slices/navigation/place';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -143,9 +144,9 @@ describe('SessionOverviewPane', () => {
     expect(screen.queryByRole('heading', { name: 'Overview' })).toBeNull();
   });
 
-  it('renames the session in place on a single click, writing only after the save lands', async () => {
+  it('renames the session in place from F2, writing only after the save lands', async () => {
     const { rerender } = renderPane();
-    fireEvent.click(screen.getByTestId('overview-title'));
+    fireEvent.keyDown(screen.getByTestId('overview-title'), { key: 'F2' });
     const field = screen.getByRole('textbox', { name: 'Session title' });
     fireEvent.change(field, { target: { value: 'Key redeliveries by event id' } });
     fireEvent.keyDown(field, { key: 'Enter' });
@@ -173,37 +174,30 @@ describe('SessionOverviewPane', () => {
     );
   });
 
-  it('enters edit from the focused title with Enter or F2', () => {
+  it('enters edit from the focused title with F2 and gives focus back on Escape', () => {
     renderPane();
     const title = screen.getByRole('button', { name: SESSION.goal });
     expect(title.closest('h1')).not.toBeNull();
+    expect(title.getAttribute('aria-keyshortcuts')).toBe('F2');
     fireEvent.keyDown(title, { key: 'F2' });
     const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Session title' });
     expect(document.activeElement).toBe(field);
     expect([field.selectionStart, field.selectionEnd]).toEqual([0, SESSION.goal.length]);
     fireEvent.keyDown(field, { key: 'Escape' });
 
-    const again = screen.getByRole('button', { name: SESSION.goal });
-    expect(document.activeElement).toBe(again);
-    fireEvent.click(again, { detail: 0 });
-    expect(screen.getByRole('textbox', { name: 'Session title' })).toBeDefined();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: SESSION.goal }));
   });
 
-  it('puts the caret where the title was clicked, so the text stays put', () => {
+  it('opens the Overview on a click and never starts a rename', () => {
+    const upTo = vi.fn();
+    useAppStore.setState({ upTo });
     renderPane();
     const title = screen.getByRole('button', { name: SESSION.goal });
-    const text = title.querySelector('span')?.firstChild;
-    if (text == null) {
-      throw new Error('no title text');
-    }
-    const range = document.createRange();
-    range.setStart(text, 5);
-    Object.assign(document, { caretRangeFromPoint: () => range });
-    fireEvent.click(title, { detail: 1, clientX: 40, clientY: 10 });
-    Object.assign(document, { caretRangeFromPoint: undefined });
+    fireEvent.click(title);
+    fireEvent.doubleClick(title);
 
-    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Session title' });
-    expect([field.selectionStart, field.selectionEnd]).toEqual([5, 5]);
+    expect(upTo).toHaveBeenCalledWith({ to: sessionPlace({ sessionId: SESSION_ID }) });
+    expect(screen.queryByRole('textbox', { name: 'Session title' })).toBeNull();
   });
 
   it('keeps the linked key outside the field and saves it back before the edited name', async () => {
@@ -222,7 +216,7 @@ describe('SessionOverviewPane', () => {
       sessionExternalTasks: { [SESSION_ID]: [linked] },
     });
     renderPane({ session });
-    fireEvent.click(screen.getByTestId('overview-title'));
+    fireEvent.keyDown(screen.getByTestId('overview-title'), { key: 'F2' });
     const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Session title' });
     expect(field.value).toBe('Stop retried webhooks posting a second credit');
     expect(screen.getByText('HL-204').hasAttribute('data-session-key')).toBe(true);
@@ -243,7 +237,7 @@ describe('SessionOverviewPane', () => {
 
   it('fills the limit ring as the title grows and turns it to warning near 120', () => {
     renderPane();
-    fireEvent.click(screen.getByTestId('overview-title'));
+    fireEvent.keyDown(screen.getByTestId('overview-title'), { key: 'F2' });
     const field = screen.getByRole('textbox', { name: 'Session title' });
     const ring = () => screen.getByRole('img', { name: /of 120 characters/ });
 
@@ -269,7 +263,7 @@ describe('SessionOverviewPane', () => {
   it('saves a 120 character title whole', async () => {
     const long = 'x'.repeat(120);
     renderPane();
-    fireEvent.click(screen.getByTestId('overview-title'));
+    fireEvent.keyDown(screen.getByTestId('overview-title'), { key: 'F2' });
     const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Session title' });
     expect(field.maxLength).toBe(120);
     fireEvent.change(field, { target: { value: long } });
@@ -290,7 +284,7 @@ describe('SessionOverviewPane', () => {
 
   it('blocks a 121 character title without writing', async () => {
     renderPane();
-    fireEvent.click(screen.getByTestId('overview-title'));
+    fireEvent.keyDown(screen.getByTestId('overview-title'), { key: 'F2' });
     const field = screen.getByRole('textbox', { name: 'Session title' });
     fireEvent.change(field, { target: { value: 'x'.repeat(121) } });
     fireEvent.keyDown(field, { key: 'Enter' });
@@ -310,7 +304,7 @@ describe('SessionOverviewPane', () => {
         }),
     );
     renderPane();
-    fireEvent.click(screen.getByTestId('overview-title'));
+    fireEvent.keyDown(screen.getByTestId('overview-title'), { key: 'F2' });
     const field = screen.getByRole('textbox', { name: 'Session title' });
     fireEvent.change(field, { target: { value: 'Key redeliveries by event id' } });
     fireEvent.keyDown(field, { key: 'Enter' });
@@ -331,7 +325,7 @@ describe('SessionOverviewPane', () => {
 
   it('cancels the rename on Escape without writing', () => {
     renderPane();
-    fireEvent.click(screen.getByTestId('overview-title'));
+    fireEvent.keyDown(screen.getByTestId('overview-title'), { key: 'F2' });
     const field = screen.getByRole('textbox', { name: 'Session title' });
     fireEvent.change(field, { target: { value: 'Something else' } });
     fireEvent.keyDown(field, { key: 'Escape' });
@@ -342,14 +336,16 @@ describe('SessionOverviewPane', () => {
     expect(useAppStore.getState().sessions[0]?.goal).toBe(SESSION.goal);
   });
 
-  it('keeps the title read only on an archived session', () => {
+  it('keeps the title read only on an archived session, and a click still opens the Overview', () => {
+    const upTo = vi.fn();
+    useAppStore.setState({ upTo });
     renderPane({ session: { ...SESSION, archivedAt: SESSION.createdAt } });
     const title = screen.getByTestId('overview-title');
     fireEvent.click(title);
     fireEvent.keyDown(title, { key: 'F2' });
 
-    expect(title.tagName).toBe('SPAN');
-    expect(screen.queryByRole('button', { name: SESSION.goal })).toBeNull();
+    expect(upTo).toHaveBeenCalledWith({ to: sessionPlace({ sessionId: SESSION_ID }) });
+    expect(title.hasAttribute('aria-keyshortcuts')).toBe(false);
     expect(screen.queryByRole('textbox', { name: 'Session title' })).toBeNull();
   });
 

@@ -7,15 +7,14 @@ import type {
   SessionId,
   Workflow,
   WorkflowAutonomy,
+  WorkflowId,
   WorkspaceId,
 } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
 import { selectSessionDraft } from '../../../../../store/slices/sessionDraft/selectSessionDraft';
 import { sessionById } from '../../../../../store/slices/sessions/sessionIndex';
 import { createLatestOnly } from '../../../../../store/runtime/state-writes/latestOnly';
-import { agentKindPalette, visibleAgentKinds, type AgentKind } from '../../../agent-kind';
 import { useStartFromDraft } from '../../SessionKickoff/useStartFromDraft';
-import { roleRunOf } from '../../../startRun/roleRunOf';
 import { AUTO_RUN_AS, runAsRouteOf, type RunAs } from '../../../startRun/runAsOf';
 import { RUN_ROUTE_COPY } from '../../../startRun/runRouteCopy';
 import type { RunRouteFacts, RunRouteResult } from '../../../startRun/runRouteOf';
@@ -29,11 +28,7 @@ import { suggestedWorkflowOf } from '../../../startRun/suggestedWorkflowOf';
 import { workspaceGuidanceOf } from '../../../startRun/workspaceGuidanceOf';
 import type { StartLimit } from '../../../../auto/startLimitOf';
 import { agentRoutingOfPin, type RunModelPin } from '../../../startRun/runModelPin';
-import {
-  AUTO_AGENT_SLOT,
-  runModelSlotOf,
-  type RunModelSlot,
-} from '../../../startRun/runModelSlotOf';
+import { runModelSlotOf, type RunModelSlot } from '../../../startRun/runModelSlotOf';
 import { useAutoLevel } from '../../../../../shared/hooks/useAutoLevel';
 import { useRunModel, type RunModelModel } from '../useRunModel';
 import type { IssueCandidate } from '../../../../integrations/fetchIssueCandidates';
@@ -50,13 +45,16 @@ type Params = {
   readonly prepare: () => StartLimit;
   readonly settleLimit: () => void;
   readonly mount?: SessionDraftMount | null;
-  readonly role?: AgentKind | null;
   readonly seedText?: string;
   readonly seedMountId?: MountId | null;
   readonly startRunAs?: RunAs;
   readonly sources?: StartRunSources | null;
   readonly onStarted?: () => void;
   readonly onLaunched?: () => void;
+};
+
+type TakeWorkflowParams = {
+  readonly workflowId: WorkflowId;
 };
 
 export type StartRunModel = Readonly<{
@@ -72,6 +70,7 @@ export type StartRunModel = Readonly<{
   error: string | null;
   runAs: RunAs;
   setRunAs: (runAs: RunAs) => void;
+  takeWorkflow: (params: TakeWorkflowParams) => void;
   route: RunRouteResult;
   suggestion: Workflow | null;
   level: AutoLevel;
@@ -138,9 +137,6 @@ const factsOf = ({
   return {
     text,
     presets,
-    roles: visibleAgentKinds()
-      .filter((kind) => kind !== 'auto')
-      .map((kind) => ({ kind, label: agentKindPalette({ kind }).label })),
     lastPresetId: lastPresetRun?.workflowId ?? null,
     hasTask:
       hasPickedTask ||
@@ -171,7 +167,6 @@ export const useStartRun = ({
   prepare,
   settleLimit,
   mount = null,
-  role = null,
   seedText = '',
   seedMountId = null,
   startRunAs = AUTO_RUN_AS,
@@ -257,11 +252,19 @@ export const useStartRun = ({
     () => (templates ?? NO_WORKFLOWS).filter((workflow) => workflow.isPreset === true),
     [templates],
   );
+  const takeWorkflow = useCallback(
+    ({ workflowId }: TakeWorkflowParams): void => {
+      const isKnown = (useAppStore.getState().phaseTemplates[workspaceId] ?? NO_WORKFLOWS).some(
+        (workflow) => workflow.isPreset === true && workflow.id === workflowId,
+      );
+      if (isKnown) {
+        setRunAs({ kind: 'preset', presetId: workflowId, closeness: 'follow' });
+      }
+    },
+    [workspaceId],
+  );
   const { route, suggestion } = useMemo(() => {
     const asked = text.trim();
-    if (role !== null) {
-      return { route: roleRunOf({ text: asked, role }), suggestion: null };
-    }
     const facts = factsOf({
       text: asked,
       session: sessionRow,
@@ -272,11 +275,8 @@ export const useStartRun = ({
     });
     const result = runAsRouteOf({ runAs, facts });
     return { route: result, suggestion: suggestedWorkflowOf({ facts, result }) };
-  }, [file, pickedCount, presets, role, runAs, sessionRow, sources, text]);
-  const slot = useMemo(
-    (): RunModelSlot => (role === null ? runModelSlotOf({ result: route }) : AUTO_AGENT_SLOT),
-    [role, route],
-  );
+  }, [file, pickedCount, presets, runAs, sessionRow, sources, text]);
+  const slot = useMemo((): RunModelSlot => runModelSlotOf({ result: route }), [route]);
   const model = useRunModel({ workspaceId, sessionId, slot });
   const { clear: clearModel, pinFor } = model;
   const isStartingRef = useRef(false);
@@ -347,22 +347,19 @@ export const useStartRun = ({
           ? selectSessionDraft({ state: useAppStore.getState(), workspaceId }).pickedIssues
           : NO_ISSUES;
       const state = useAppStore.getState();
-      const routed =
-        role === null
-          ? runAsRouteOf({
-              runAs,
-              facts: factsOf({
-                text: asked,
-                session,
-                fileCount: file === null ? 0 : 1,
-                hasPickedTask: picked.length > 0,
-                presets: (state.phaseTemplates[workspaceId] ?? NO_WORKFLOWS).filter(
-                  (workflow) => workflow.isPreset === true,
-                ),
-                sources,
-              }),
-            })
-          : roleRunOf({ text: asked, role });
+      const routed = runAsRouteOf({
+        runAs,
+        facts: factsOf({
+          text: asked,
+          session,
+          fileCount: file === null ? 0 : 1,
+          hasPickedTask: picked.length > 0,
+          presets: (state.phaseTemplates[workspaceId] ?? NO_WORKFLOWS).filter(
+            (workflow) => workflow.isPreset === true,
+          ),
+          sources,
+        }),
+      });
       const staged = stagedFiles;
       const attachments = await toAttachmentInputs(staged);
       const fileAsk =
@@ -384,16 +381,14 @@ export const useStartRun = ({
       if (sessionId !== null && mountId !== null && branchMountId === null) {
         throw new Error('This branch is no longer part of the session');
       }
-      const pin: RunModelPin | null =
-        role === null ? pinFor({ slot: runModelSlotOf({ result }) }) : null;
+      const pin: RunModelPin | null = pinFor({ slot: runModelSlotOf({ result }) });
       const pinned = pinnedRoutingOf({ pin });
       const guidanceNow = guidanceToSendOf({
         picked:
           sessionId === null ? selectSessionDraft({ state, workspaceId }).guidance : pickedGuidance,
         workspace: workspaceGuidanceOf({ state, workspaceId }),
       });
-      const toolMode =
-        result.role === null ? toolModeOfLevel({ level: pickedLevel ?? appliedLevel }) : null;
+      const toolMode = toolModeOfLevel({ level: pickedLevel ?? appliedLevel });
       const run = async (created: Session): Promise<void> => {
         await applyStartEdits({ sessionId: created.id, mode: toolMode });
         await startRoutedRun({
@@ -463,7 +458,6 @@ export const useStartRun = ({
     pickedGuidance,
     pinFor,
     prepare,
-    role,
     runAs,
     sessionId,
     settleLimit,
@@ -488,6 +482,7 @@ export const useStartRun = ({
     error,
     runAs,
     setRunAs,
+    takeWorkflow,
     route,
     suggestion,
     level: pickedLevel ?? appliedLevel,

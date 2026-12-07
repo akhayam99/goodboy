@@ -14,7 +14,7 @@ import { startLevelOf } from './startLevelOf';
 const SHAPE_OF: Readonly<Record<StartKind, StartShape>> = {
   lead: 'orchestrated',
   leadPlan: 'preset',
-  agentScout: 'agent',
+  agentScout: 'autoAgent',
 };
 
 type Params = {
@@ -33,7 +33,7 @@ export const startPortsOf = ({ resolveTask }: Params): StartPorts => ({
     const shape = SHAPE_OF[startKind];
     await startRoutedRun({
       sessionId,
-      result: pickedRouteOf({ shape, ask, preset, closeness: 'adapt', role: 'scout' }),
+      result: pickedRouteOf({ shape, ask, preset, closeness: 'adapt' }),
       level: startLevelOf({ startKind, level }),
       limit,
       guidance: guidanceToSendOf({

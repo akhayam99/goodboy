@@ -9,6 +9,7 @@ import { OpenQuestionCluster } from '../../../chat/components/ChatView/OpenQuest
 import { modelLabel } from '../../../chat/utils/chat-constants';
 import type { ArtifactGeneration } from '../../artifactCollection';
 import { ArtifactScouts } from '../ArtifactStudio/ArtifactScouts';
+import { PageHeadFill, useIsHeadFramed } from '../../../session/pageHeadSurfaces';
 import { ArtifactFollowButton } from './ArtifactFollowButton';
 import { ArtifactShellActions } from './ArtifactShellActions';
 import { ArtifactShellHeader } from './ArtifactShellHeader';
@@ -21,6 +22,7 @@ type Props = {
 const WRITING_SENTENCE = 'Still writing. It opens here when the agent is done.';
 
 export const ArtifactGenerationShell = ({ sessionId, generation }: Props) => {
+  const isFramed = useIsHeadFramed();
   const sessionQuestions = useSessionOpenQuestions(sessionId);
   const questions = useMemo(
     () =>
@@ -31,53 +33,52 @@ export const ArtifactGenerationShell = ({ sessionId, generation }: Props) => {
     [sessionQuestions, generation.agentId],
   );
 
-  return (
-    <PaneShell
-      page={generation.kind}
-      header={
-        <ArtifactShellHeader
-          kind={generation.kind}
-          title={generation.title}
-          chip={null}
-          actions={
-            <span className="flex min-w-0 shrink-0 items-center gap-2">
-              {generation.state === 'generating' ? (
-                <ArtifactFollowButton sessionId={sessionId} agentId={generation.agentId} />
-              ) : null}
-              <ArtifactShellActions
-                target={{
-                  kind: 'artifact',
-                  sessionId,
-                  subject: { kind: 'generation', generation },
-                }}
-              />
-            </span>
-          }
-          meta={
-            <MetaRow
-              items={[
-                generation.model === null ? null : (
-                  <span key="model" className="inline-flex items-center gap-1">
-                    {generation.provider === null ? null : (
-                      <ProviderGlyph id={generation.provider} />
-                    )}
-                    {modelLabel(generation.model, generation.provider)}
-                  </span>
-                ),
-                generation.startedAt === null ? null : (
-                  <span key="started" className="tabular-nums">
-                    <RelativeTime
-                      iso={generation.startedAt}
-                      title={formatDateTime({ at: generation.startedAt, hasYear: true })}
-                    />
-                  </span>
-                ),
-              ]}
-            />
-          }
+  const head = (
+    <ArtifactShellHeader
+      kind={generation.kind}
+      title={generation.title}
+      state={null}
+      chip={null}
+      actions={
+        <span className="flex min-w-0 shrink-0 items-center gap-2">
+          {generation.state === 'generating' ? (
+            <ArtifactFollowButton sessionId={sessionId} agentId={generation.agentId} />
+          ) : null}
+          <ArtifactShellActions
+            target={{
+              kind: 'artifact',
+              sessionId,
+              subject: { kind: 'generation', generation },
+            }}
+          />
+        </span>
+      }
+      meta={
+        <MetaRow
+          items={[
+            generation.model === null ? null : (
+              <span key="model" className="inline-flex items-center gap-1">
+                {generation.provider === null ? null : <ProviderGlyph id={generation.provider} />}
+                {modelLabel(generation.model, generation.provider)}
+              </span>
+            ),
+            generation.startedAt === null ? null : (
+              <span key="started" className="tabular-nums">
+                <RelativeTime
+                  iso={generation.startedAt}
+                  title={formatDateTime({ at: generation.startedAt, hasYear: true })}
+                />
+              </span>
+            ),
+          ]}
         />
       }
-    >
+    />
+  );
+
+  return (
+    <PaneShell page={generation.kind} {...(isFramed ? {} : { header: head })}>
+      <PageHeadFill>{head}</PageHeadFill>
       <div data-testid="artifact-run-detail" className="flex min-w-0 flex-col gap-6">
         {questions.length > 0 ? (
           <div data-testid="artifact-run-questions" className="flex min-w-0 flex-col gap-2">

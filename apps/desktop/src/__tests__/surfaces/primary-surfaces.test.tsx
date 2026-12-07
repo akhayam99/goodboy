@@ -24,7 +24,8 @@ import type { ReactNode } from 'react';
 import { importStore, resetStoryStore, type StoryStore } from '../../store/storyHarness';
 import { sessionPlace } from '../../store/slices/navigation/place';
 import { seedSessionWithMounts } from '../helpers/seedSessionWithMounts';
-import { startSettingsRowOf } from '../helpers/startSettingsRowOf';
+import { startFooterOf } from '../helpers/startFooterOf';
+import { hasWorkflowControl } from '../helpers/startWorkflowOf';
 import { ToastProvider } from '../../shared/components/Toast';
 import { KeepAliveWorkSurface } from '../../app/components/KeepAliveWorkSurface';
 import { WORKSPACE_ID, seedBoardScene } from '../../app/components/MockScene/scenes/BoardScene';
@@ -355,11 +356,9 @@ describe('primary surfaces mount on real store selectors', () => {
     await mountSurface({ ui: <SessionDraftPane workspaceId={WORKSPACE_ID} /> });
 
     screen.getByRole('textbox', { name: 'Goal' });
-    expect(screen.queryByRole('tab', { name: 'The Lead plans it' })).toBeNull();
-    startSettingsRowOf({ group: screen.getByRole('group', { name: 'Run settings' }) });
-    expect(
-      screen.getByRole('tab', { name: 'The Lead plans it' }).getAttribute('aria-selected'),
-    ).toBe('true');
+    startFooterOf().getByRole('button', { name: /^Model: / });
+    expect(hasWorkflowControl()).toBe(false);
+    expect(screen.queryByRole('tablist', { name: 'Plan' })).toBeNull();
     expect(screen.queryByRole('tablist', { name: 'How do you want to start?' })).toBeNull();
     expectNoRenderLoop();
   });

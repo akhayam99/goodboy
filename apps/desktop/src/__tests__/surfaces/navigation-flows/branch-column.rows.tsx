@@ -25,11 +25,9 @@ const SECOND_PATH = '/work/cascade-second-branch';
 const trailBands = (): number => shownAll('main [data-slot="trail-bar"]').length;
 
 const headerColumn = (): string | null =>
-  shownAll('[data-slot="pane-header"] [data-page-column]')[0]?.getAttribute('data-width') ??
-  shownAll('[data-slot="pane-header"]')[0]
+  shownAll('[data-session-head-page]')[0]
     ?.closest('[data-page-column]')
-    ?.getAttribute('data-width') ??
-  null;
+    ?.getAttribute('data-width') ?? null;
 
 const bodyColumns = (): ReadonlyArray<string | null> =>
   shownAll('[data-slot="pane-body"] [data-page-column]')
@@ -84,7 +82,7 @@ const addSecondBranch = ({ sessionId }: Ctx): void => {
 };
 
 const paneHeading = (): string | null =>
-  shownAll('[data-slot="pane-header"] h1')[0]?.textContent ?? null;
+  shownAll('[data-session-head-page] h1')[0]?.textContent ?? null;
 
 const openBranchPage = (): Promise<void> => openCrumb(/Branch/);
 

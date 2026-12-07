@@ -1,32 +1,21 @@
 import type { WorkflowId } from '@goodboy/types';
 import type { StartKind, StartShape } from '../../../../store/slices/sessionDraft/state';
 
-export type StartFormKind = 'lead' | 'preset' | 'agent';
+export type StartFormKind = 'lead' | 'preset';
 
-export type StartSettingKey = 'where' | 'level' | 'limit' | 'replies' | 'guidance';
-
-export const START_SENTENCE_ORDER: ReadonlyArray<StartSettingKey> = [
-  'level',
-  'limit',
-  'replies',
-  'guidance',
-  'where',
-];
-
-export const START_QUIET_SETTINGS: ReadonlyArray<StartSettingKey> = ['limit', 'guidance', 'where'];
+export type StartSettingKey = 'where' | 'level' | 'limit' | 'guidance' | 'workflow';
 
 const START_KIND_SETTINGS = {
-  lead: ['where', 'level', 'limit', 'replies', 'guidance'],
-  preset: ['where', 'level', 'limit', 'replies', 'guidance'],
-  agent: ['where', 'level', 'replies', 'guidance'],
+  lead: ['where', 'level', 'limit', 'guidance', 'workflow'],
+  preset: ['where', 'level', 'limit', 'guidance', 'workflow'],
 } as const satisfies Record<StartFormKind, ReadonlyArray<StartSettingKey>>;
 
 const START_PICK_SETTINGS = [
   'where',
   'level',
   'limit',
-  'replies',
   'guidance',
+  'workflow',
 ] as const satisfies ReadonlyArray<StartSettingKey>;
 
 type UsedParams = {
@@ -54,11 +43,8 @@ export const startFormKindOfDraft = ({
   startShape,
   workflowId,
 }: DraftParams): StartFormKind | null => {
-  if (startKind !== 'workflow' && startKind !== 'agent') {
+  if (startKind !== 'workflow' || startShape !== 'preset') {
     return null;
   }
-  if (startShape === 'preset') {
-    return workflowId === null ? null : 'preset';
-  }
-  return startShape === 'agent' ? 'agent' : null;
+  return workflowId === null ? null : 'preset';
 };

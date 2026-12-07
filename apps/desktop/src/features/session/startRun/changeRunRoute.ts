@@ -58,7 +58,7 @@ const chosenResultOf = ({ choice, ask, presets }: ResultParams): RunRouteResult 
       ? null
       : (presets.find((candidate) => candidate.id === choice.presetId) ?? null);
   const route = chosenRouteOf({ choice, preset });
-  return { route: { ...route, ask }, ask, preset, role: null };
+  return { route: { ...route, ask }, ask, preset };
 };
 
 type LeadParams = {

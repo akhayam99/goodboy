@@ -1,20 +1,13 @@
 import { Fragment } from 'react';
-import { cn, formatUsd, tintClasses, useDropdown } from '@goodboy/ui';
+import { Button, cn, formatUsd, tintClasses, useDropdown } from '@goodboy/ui';
 import type { AutoBudgetFacts } from '@goodboy/core/auto';
 import type { AutoTreeId, Session } from '@goodboy/types';
 import { NAMES } from '../../../../../shared/utils/names';
-import { undoable } from '../../../../../shared/utils/undoable';
 import { useAppStore } from '../../../../../store';
 import { autoLimitOpenEvent } from '../../../../auto/chat/autoLimitOpenEvent';
-import { useAutoTreeCap } from '../../../../auto/chat/useAutoTreeCap';
-import { useAutoTreeLimit } from '../../../../auto/useAutoTreeLimit';
-import { pausingSessionCapOf } from '../../../../budget/pausingSessionCapOf';
-import { openRunDefaults } from '../../../../settings/openRunDefaults';
 import { SettingChip } from '../../../../../shared/components/SettingChip';
-import { autoLimitWordsOf } from '../autoLimitWordsOf';
+import type { SettingWords } from '../../../../../shared/components/SettingChip/settingWords';
 import type { LeadSpendFigures } from '../../../glance/leadSpendRowsOf';
-import { LimitAmountForm } from '../../../../../shared/components/SettingChip/LimitAmountForm';
-import { useLimitAmountDraft } from '../../../../../shared/hooks/useLimitAmountDraft';
 
 type Props = {
   readonly session: Session;
@@ -23,72 +16,32 @@ type Props = {
   readonly figures: LeadSpendFigures;
 };
 
-type ApplyParams = {
-  readonly usd: number | null;
+type WordsParams = {
+  readonly facts: AutoBudgetFacts;
 };
 
-const HELP =
-  'What this Lead and the agents it starts may spend. The smallest limit pauses it. Applies when you press Enter or close.';
+const HELP = 'What this Lead and the agents it starts have spent.';
+
+const limitWordsOf = ({ facts }: WordsParams): SettingWords => ({
+  value: facts.capUsd === null ? 'none' : formatUsd(facts.capUsd),
+  source: '',
+  chain: 'The smallest limit pauses this Lead. Change the limit in the chat box.',
+});
 
 export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
   const sessionId = session.id;
-  const workspaceId = session.workspaceId;
-  const workspaceName = useAppStore(
-    (state) =>
-      state.workspaces.find((workspace) => workspace.id === workspaceId)?.name ?? 'the workspace',
-  );
-  const sessionCapUsd = useAppStore((state) =>
-    pausingSessionCapOf({ budget: state.sessionBudgets[sessionId] }),
-  );
-  const workspaceLimitUsd = useAutoTreeLimit({ workspaceId }).view.usd;
-  const words = autoLimitWordsOf({ facts, sessionCapUsd, workspaceLimitUsd, workspaceName });
-  const dropdown = useDropdown({
-    expectedHeight: 240,
-    expectedWidth: 320,
-    width: 'w-80',
-    openEvent: autoLimitOpenEvent({ treeId }),
-  });
-  const save = useAutoTreeCap({ sessionId, treeId });
+  const words = limitWordsOf({ facts });
+  const dropdown = useDropdown({ expectedHeight: 240, expectedWidth: 320, width: 'w-80' });
   const turns = useAppStore(
     (state) =>
       (state.autoTreeViews[sessionId] ?? []).find((view) => view.tree.id === treeId)?.tree
         .turnsUsed ?? 0,
   );
-  const capOf = (): number | null =>
-    (useAppStore.getState().autoTreeViews[sessionId] ?? []).find((view) => view.tree.id === treeId)
-      ?.budget?.capUsd ?? null;
 
-  const apply = async ({ usd }: ApplyParams): Promise<string | null> => {
-    const isOverSession = sessionCapUsd !== null && (usd === null || usd > sessionCapUsd);
-    if (isOverSession) {
-      return `The session limit is ${formatUsd(sessionCapUsd)} and comes first. Raise it first.`;
-    }
-    const previous = facts.capUsd;
-    const failure = await save({ expectedCapUsd: previous, capUsd: usd });
-    if (failure !== null) {
-      return failure;
-    }
-    undoable({
-      message: 'Lead limit changed.',
-      conflictMessage: 'The Lead limit changed again, so Undo was skipped.',
-      isCurrent: () => capOf() === usd,
-      undo: async () => {
-        const undone = await save({ expectedCapUsd: usd, capUsd: previous });
-        if (undone !== null) {
-          throw new Error(undone);
-        }
-      },
-    });
-    return null;
+  const openLimit = () => {
+    dropdown.close();
+    window.dispatchEvent(new Event(autoLimitOpenEvent({ treeId })));
   };
-
-  const draft = useLimitAmountDraft({
-    reportTo: { sessionId },
-    currentUsd: facts.capUsd,
-    isOpen: dropdown.open,
-    failureTitle: "Couldn't change the Lead limit",
-    apply,
-  });
 
   return (
     <SettingChip
@@ -98,8 +51,7 @@ export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
       chipText={figures.chip}
       words={words}
       help={HELP}
-      error={draft.error}
-      onOpenSource={openRunDefaults}
+      error={null}
     >
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-meta tabular-nums">
         {figures.rows.map((row) => (
@@ -126,7 +78,9 @@ export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
           </>
         )}
       </dl>
-      <LimitAmountForm label="Limit for this Lead" inputId={`auto-limit-${treeId}`} draft={draft} />
+      <Button variant="ghost" size="xs" onClick={openLimit}>
+        Change the limit
+      </Button>
     </SettingChip>
   );
 };

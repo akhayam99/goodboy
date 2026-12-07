@@ -11,30 +11,18 @@ vi.mock('../../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { AutoBudgetFacts } from '@goodboy/core/auto';
-import { getAutoTree } from '@goodboy/db';
-import {
-  AUTO_SEED_SESSION,
-  seedAutoSession,
-  seedAutoTree,
-} from '@goodboy/db/test-helpers/auto-seeds';
-import {
-  brandId,
-  type AutoTreeId,
-  type SessionBudgetOnExceed,
-  type WorkspaceId,
-} from '@goodboy/types';
+import { AUTO_SEED_SESSION } from '@goodboy/db/test-helpers/auto-seeds';
+import { brandId, type AutoTreeId, type WorkspaceId } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
-  openStorySqlite,
   resetStoryStore,
-  storySqlite,
-  type StoryStore,
 } from '../../../../../store/storyHarness';
+import { autoLimitOpenEvent } from '../../../../auto/chat/autoLimitOpenEvent';
+import type { LeadSpendFigures } from '../../../glance/leadSpendRowsOf';
 import { LeadSpendChip } from '.';
 
 const TREE_ID = brandId<AutoTreeId>({ value: 'tree-1' });
@@ -44,9 +32,14 @@ const SESSION = aSession({
   workspaceId: brandId<WorkspaceId>({ value: 'workspace-harborline' }),
 });
 
-const FIGURES = {
+const FIGURES: LeadSpendFigures = {
   chip: '$0.85',
-  rows: [{ key: 'total' as const, label: 'This run', value: '$0.85', isWarning: false }],
+  rows: [
+    { key: 'total', label: 'This run', value: '$0.85', isWarning: false },
+    { key: 'lead', label: 'Lead', value: '$0.60', isWarning: false },
+    { key: 'agents', label: 'Agents', value: '$0.25', isWarning: false },
+    { key: 'share', label: 'Lead share', value: '70%', isWarning: true },
+  ],
 };
 
 const FACTS: AutoBudgetFacts = {
@@ -57,121 +50,43 @@ const FACTS: AutoBudgetFacts = {
   hasEstimate: false,
 };
 
-let useAppStore: StoryStore;
-
-type ShowParams = {
-  readonly sessionCapUsd: number | null;
-  readonly onExceed?: SessionBudgetOnExceed;
-};
-
-const show = ({ sessionCapUsd, onExceed = 'pause' }: ShowParams) => {
-  if (sessionCapUsd !== null) {
-    useAppStore.setState({
-      sessionBudgets: {
-        [AUTO_SEED_SESSION]: {
-          sessionId: AUTO_SEED_SESSION,
-          softCapUsd: sessionCapUsd,
-          onExceed,
-          warnRatio: 0.8,
-        },
-      },
-    });
-  }
+const show = () => {
   render(<LeadSpendChip session={SESSION} treeId={TREE_ID} facts={FACTS} figures={FIGURES} />);
   fireEvent.click(screen.getByRole('button', { name: /^Spend \$0\.85\. Limit: / }));
   return screen.getByRole('dialog', { name: 'Spend and limit' });
 };
 
-type EnterParams = {
-  readonly popover: HTMLElement;
-  readonly amount: string;
-};
-
-const enter = async ({ popover, amount }: EnterParams) => {
-  fireEvent.change(within(popover).getByLabelText('Limit in dollars'), {
-    target: { value: amount },
-  });
-  await act(async () => {
-    fireEvent.submit(within(popover).getByRole('form', { name: 'Limit for this Lead' }));
-  });
-};
-
-const capNow = async () => (await getAutoTree({ db: storySqlite(), treeId: TREE_ID }))?.capUsd;
-
 beforeAll(async () => {
-  useAppStore = await importStore();
+  await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
   await resetStoryStore();
-  await openStorySqlite();
-  await seedAutoSession({ db: storySqlite() });
-  await seedAutoTree({ db: storySqlite(), capUsd: 5 });
-  useAppStore.setState({ loadAutoTrees: vi.fn(async () => undefined) });
 });
 
 afterEach(cleanup);
 
 describe('the spend chip of the Lead head', () => {
-  it('says the spend on the chip and holds spend rows and the limit form in one popover', () => {
-    const popover = show({ sessionCapUsd: null });
+  it('says the run spend on the chip and the split of Lead and agents in the popover', () => {
+    const popover = show();
 
     within(popover).getByText('This run');
+    within(popover).getByText('Lead');
+    within(popover).getByText('Agents');
+    within(popover).getByText('Lead share');
     within(popover).getByText('Counted to limit');
-    within(popover).getByRole('form', { name: 'Limit for this Lead' });
   });
 
-  it('writes the new limit of this Lead on Enter and Undo puts the old one back', async () => {
-    const popover = show({ sessionCapUsd: null });
+  it('holds no limit form, and Change the limit opens the limit in the chat box and closes', () => {
+    const opened = vi.fn();
+    window.addEventListener(autoLimitOpenEvent({ treeId: TREE_ID }), opened);
+    const popover = show();
 
-    await enter({ popover, amount: '3' });
+    expect(within(popover).queryByLabelText('Limit in dollars')).toBeNull();
+    fireEvent.click(within(popover).getByRole('button', { name: 'Change the limit' }));
 
-    await waitFor(async () => expect(await capNow()).toBe(3));
-    expect(useAppStore.getState().undoStack).toHaveLength(1);
-    useAppStore.setState({
-      autoTreeViews: {
-        [AUTO_SEED_SESSION]: [
-          JSON.parse(JSON.stringify({ tree: { id: TREE_ID }, budget: { ...FACTS, capUsd: 3 } })),
-        ],
-      },
-    });
-
-    await act(async () => {
-      await useAppStore.getState().undoLastOperation();
-    });
-
-    expect(await capNow()).toBe(5);
-  });
-
-  it('writes a limit with cents typed into the field on Enter', async () => {
-    const user = userEvent.setup();
-    const popover = show({ sessionCapUsd: null });
-    const field = within(popover).getByLabelText('Limit in dollars');
-
-    await user.clear(field);
-    await user.type(field, '2.50{Enter}');
-
-    await waitFor(async () => expect(await capNow()).toBe(2.5));
-  });
-
-  it('refuses a limit over the session limit, which comes first, and writes nothing', async () => {
-    const popover = show({ sessionCapUsd: 2 });
-
-    await enter({ popover, amount: '3' });
-
-    expect(within(popover).getByRole('alert').textContent).toBe(
-      'The session limit is $2.00 and comes first. Raise it first.',
-    );
-    expect(await capNow()).toBe(5);
-    expect(useAppStore.getState().undoStack).toHaveLength(0);
-  });
-
-  it('lets a raise through when the session budget only warns', async () => {
-    const popover = show({ sessionCapUsd: 2, onExceed: 'warn' });
-
-    await enter({ popover, amount: '8' });
-
-    expect(within(popover).queryByRole('alert')).toBeNull();
-    await waitFor(async () => expect(await capNow()).toBe(8));
+    expect(opened).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('dialog', { name: 'Spend and limit' })).toBeNull();
+    window.removeEventListener(autoLimitOpenEvent({ treeId: TREE_ID }), opened);
   });
 });

@@ -22,7 +22,7 @@ import { ComposerAttachmentCount } from '../ComposerSurface/ComposerAttachmentCo
 import { ComposerAttachments } from '../ComposerSurface/ComposerAttachments';
 import { ComposerFooter } from '../ComposerSurface/ComposerFooter';
 
-import { PromptFieldAttach } from './PromptFieldAttach';
+import { PromptFieldFiles } from './PromptFieldFiles';
 import { PromptFieldInlineRow } from './PromptFieldInlineRow';
 import { PromptKeysHint } from './PromptKeysHint';
 import { keyHintsOf, type PromptKeyLabels } from './keyHintsOf';
@@ -68,6 +68,8 @@ type Props = {
   readonly variant?: 'card' | 'bare';
   readonly isInline?: boolean;
   readonly header?: ReactNode;
+  readonly suggestion?: ReactNode;
+  readonly plus?: ReactNode;
   readonly footerStart?: ReactNode;
   readonly model?: ReactNode;
   readonly actions?: ReactNode;
@@ -108,6 +110,8 @@ export const PromptField = ({
   variant = 'card',
   isInline = false,
   header,
+  suggestion,
+  plus,
   footerStart,
   model,
   actions,
@@ -270,28 +274,20 @@ export const PromptField = ({
           {notice}
         </p>
       ) : null}
+      {suggestion}
       {hasFooter && !isInline ? (
         <ComposerFooter
           start={
             <>
               {files !== undefined ? (
-                <>
-                  <PromptFieldAttach
-                    files={files}
-                    noun={noun}
-                    isDisabled={disabled || attachments.length >= ATTACHMENT_LIMIT}
-                  />
-                  <input
-                    ref={files.fileInputRef}
-                    type="file"
-                    accept={files.accept ?? ATTACHMENT_ACCEPT}
-                    multiple
-                    aria-label={`Choose ${noun} to attach`}
-                    tabIndex={-1}
-                    className="hidden"
-                    onChange={files.onFileInputChange}
-                  />
-                </>
+                <PromptFieldFiles
+                  files={files}
+                  noun={noun}
+                  isDisabled={disabled}
+                  isAttachFull={attachments.length >= ATTACHMENT_LIMIT}
+                  accept={files.accept ?? ATTACHMENT_ACCEPT}
+                  plus={plus}
+                />
               ) : null}
               {footerStart}
               <ComposerAttachmentCount

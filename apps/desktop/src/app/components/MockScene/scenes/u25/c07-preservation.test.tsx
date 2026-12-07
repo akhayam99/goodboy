@@ -58,14 +58,14 @@ describe('Auto: every capability keeps a home in Auto', () => {
 
     const start = await screen.findByRole('region', { name: 'Start a run' }, WAIT);
     expect(within(start).getByRole('textbox', { name: 'Start a run' })).toBeDefined();
-    expect(start.querySelector('[data-start-settings-line]')?.textContent).toContain('Limit $5.00');
+    within(start).getByRole('button', { name: /Limit.*\$5\.00/ });
     expect(screen.queryByText(/Spend cap/)).toBeNull();
   });
 
   it('Spent, Reserved, Left: the Limit chip says the limit, its popover the rest', async () => {
     mount({ Scene: U25_C07_AUTO_SCENES['c07-auto-working'] });
 
-    fireEvent.click(await screen.findByRole('button', { name: /^Spend .*Limit: \$10\.00/ }, WAIT));
+    fireEvent.click(await screen.findByRole('button', { name: /^Limit: \$10\.00/ }, WAIT));
     const popover = await screen.findByRole('dialog', { name: 'Spend and limit' });
     expect(within(popover).getByText('Counted to limit')).toBeDefined();
     expect(within(popover).getAllByText('$0.27').length).toBeGreaterThan(0);
@@ -147,7 +147,7 @@ describe('Auto: every capability keeps a home in Auto', () => {
 
     expect(await screen.findByRole('region', { name: 'The task' }, WAIT)).toBeDefined();
     expect(screen.queryByText('Open the Lead')).toBeNull();
-    const row = document.querySelector<HTMLElement>('[data-session-head-row]');
+    const row = document.querySelector<HTMLElement>('[data-session-head]');
     expect([...(row?.querySelectorAll('button[data-crumb]') ?? [])].at(-1)?.textContent).toMatch(
       /^Why does the ledger retry post a second credit/,
     );

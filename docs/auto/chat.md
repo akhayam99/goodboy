@@ -1,7 +1,7 @@
 # The Lead chat
 
 > **Read this when** you change the conversation page of a Lead: its head row,
-> the spend chip, the dock with its plan line and live row, the cards of
+> the limit setting, the dock with its plan line and live row, the cards of
 > agents, the composer, or the Lead's row in the Overview. **Not for** how a
 > child shows ([children.md](children.md)), the frame
 > ([lead-page.md](lead-page.md)) or the messages themselves
@@ -39,15 +39,15 @@ a message reopens it to **Deciding**.
 
 ## The page
 
-The head is one row (`LeadHead`, `features/session/components/LeadHead/`): the
-session title, the run title with a run switcher, the Lead mark, the state word,
-**Stop** while it runs, one spend chip and a `⋯` menu. There is no back arrow, no
-crumbs, no title row above it and no settings or glance line under it.
+The head is the one page head every session page shares (`SessionPageHead`): the
+session name, the crumbs, then the run title with the Lead mark, the state word and
+a run switcher right after it (`AgentPageHead`, `LeadStateBadge`), and at the right
+**Stop** while it runs and a `⋯` menu (`LeadHeadTail`). The limit sits in the chat
+box footer (`LeadLimitSetting`). No settings or glance line sits under it.
 
-- The session title is one click to the Overview (`upTo`), with no menu, and Back
-  from the Overview returns to the run. A long
-  title cuts the session title first, then the run title; both show whole on
-  hover.
+- The session name is one click to the Overview (`OverviewTitle`), with no menu,
+  and Back from the Overview returns to the run. The first crumb, **Back to
+  Overview**, does the same. A long run title cuts first; both show whole on hover.
 - The run title is the first line of the ask (`autoRootTitleOf`), carried by the
   tree view (`AutoTreeView.rootAsk`, `readFirstUserText`) so no transcript loads:
   the root's first `operator_text`, else its first `user_text` not marked
@@ -58,7 +58,8 @@ crumbs, no title row above it and no settings or glance line under it.
   opens that Lead. It never switches sections.
 - The state word is `LeadHeaderWord`. The agent count and the plan name are not in
   the head; the Runs rows say them.
-- The spend chip (`LeadSpendChip`) says the run's spend once. Its popover, **Spend
+- The limit setting (`LeadLimitSetting`) sits in the composer footer after the
+  level chip, and is the only limit control of a Lead. Its popover, **Spend
   and limit**, holds the figures (`leadSpendRowsOf`: this run or this request, then
   the Lead and its agents and the Lead share only when agents spent), **Counted to limit**,
   **Reserved**, **Turns** and the limit form. A share above a quarter on a run above 0.50 USD
@@ -81,13 +82,13 @@ a plain agent outside the session head): a dot, the state word, one sentence, th
 spend and the run settings as words, built by `agentGlanceOf`
 through `glanceOf`. It sets `SettingLookContext` to `fact`, so each setting is
 one dotted word that opens its own menu. The Lead page and an agent page in the
-session head draw none: their head row holds a state dot (`AgentHead`,
-`useAgentGlance`).
+session head draw none: their page head holds the state right after the title
+(`AgentStateBadge`, `LeadStateBadge`, `useAgentGlance`).
 
 - The words are always mounted, so an open event
   (`goodboy:open-permission-picker`) opens its popover on its word. The composer's
-  asks slot sits in the same line. The Lead's limit opens from the spend chip
-  (`autoLimitOpenEvent`), which is always mounted too.
+  asks slot sits in the same line. The Lead's limit opens from the limit setting
+  in the composer footer (`autoLimitOpenEvent`), which is always mounted too.
 - The glance line holds the word, spend and settings only. The dock and the tail
   say the sentence, and both read one glance (`useConversationGlance`,
   `conversationAskOf`), so word and sentence never disagree.
@@ -272,5 +273,5 @@ line on the agents still running when there are any, and a block reason with
 changes to plan v1", with **Ask first** like any agent composer. The composer of
 Auto and its children hides the session's permission mode picker: a tree member
 runs with its role's access. The composer toolbar holds the level chip and the
-permission chips ([permissions.md](permissions.md#the-level-chip)); the spend chip
-in the head holds the limit ([limits.md](limits.md)).
+permission chips ([permissions.md](permissions.md#the-level-chip)); the limit
+setting holds the limit ([limits.md](limits.md)).

@@ -9,7 +9,7 @@
 
 Auto is always on and there is no per person setting. Never read an old `agents.autoExperiment` row: a stored `false` must not hide Auto.
 
-`visibleAgentKinds()` stays static; do not add `auto` to a role list to complete a menu.
+Do not add `auto` to a role list such as `visibleWorkflowRoles()` to complete a menu.
 
 ### Auto's glyph and color are its own
 

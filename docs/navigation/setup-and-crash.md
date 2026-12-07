@@ -100,7 +100,7 @@ wizard })`; `nav` (`WizardNav` in `wizardSteps.ts`) carries `goNext`, `goBack`,
 3. **First session** is Write your first task: the `StartRun` field with `isQuiet`,
    empty, which starts a Lead session from a draft (`startSessionFromDraft`). The step
    seeds `startRunAs` with the forced Lead (`autoAgent`), so a question-shaped goal
-   still starts a Lead; Change can still pick One agent. Setup is
+   still starts a Lead. Setup is
    done only once that resolves; a failure keeps the prompt and reads Retry. With a
    task source connected, `HandOff` lists assigned issues while they load (a skeleton
    holds the height) and picking one links it to the draft in place (`pickedIssuePatchOf`).

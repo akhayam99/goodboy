@@ -296,13 +296,11 @@ the `column` measure), the page header, the body and the footer share the same c
 edges, so moving from Overview to Runs to Agents to a settings page never shifts the first
 letter, and the head never moves between tabs. Its actions end at the column's right edge,
 the page header actions' right edge. A detail page (an agent, a lead, a run) draws no title
-of its own: `SessionHeadFrame` hands it three slots through `SessionHeadSlotsContext`, and
-`HeadSlotPortal` puts its name in the last crumb (rename and the object menu stay on it),
-then, on its own row under the crumbs (`data-session-head-meta`), the status line: its state
-word and spend (only the dot carries the tone), the run settings as dotted words
-(`SettingLookContext` set to `fact`, the `fact` Button variant), and the run controls and
-the more menu at the right end,
-and a side column such as the lead's Agents beside the head and the page, full height, with
+of its own: `SessionHeadFrame` hands it slots through `SessionHeadSlotsContext` (`page`,
+`aside`, `lead`), and the Lead, agent, branch and artifact pages fill `page` through
+`PageHeadFill`, one title row with its state after the title, details line and tabs under the
+crumbs. A lead or agent page puts the run controls and the more menu at the right end of
+that title row, and a side column such as the lead's Agents beside the head and the page, full height, with
 its header on the frame first row (`PANE_RHYTHM.firstRow`). The head and the page then
 centre in the space left of that column, so they keep one left edge. The frame has the same
 slot on its left (`data-session-lead`), which holds the file list of the branch Changes tab

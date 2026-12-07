@@ -1,4 +1,4 @@
-import { useContext, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { PaneShell } from '@goodboy/ui';
 import type { Agent, Session } from '@goodboy/types';
 import { ChatView } from '../../../chat/components/ChatView';
@@ -19,10 +19,13 @@ import { useRewriterComposer } from '../../hooks/useRewriterComposer';
 import { useMoveToAutoOpen } from '../../hooks/useMoveToAutoOpen';
 import { useAutoChat } from '../../../auto/chat/useAutoChat';
 import { useAutoMembership } from '../../../auto/useAutoMembership';
-import { SessionHeadSlotsContext } from '../../sessionHeadSlotsContext';
-import { AgentHead } from '../AgentHead';
-import { LeadHead } from '../LeadHead';
+import { useIsHeadFramed } from '../../hooks/useIsHeadFramed';
+import { PageHeadFill } from '../PageHeadFill';
 import { LeadHeadTail } from '../LeadHead/LeadHeadTail';
+import { AgentPageHead } from './AgentPageHead';
+import { AgentStateBadge } from './AgentStateBadge';
+import { LeadStateBadge } from './LeadStateBadge';
+import { useReadingClaim } from './useReadingClaim';
 import { DockStopButton } from '../../../../shared/components/DockStopButton';
 import { LeadVoiceContext } from '../../../chat/leadVoiceContext';
 import { TranscriptViewingContext } from '../../../chat/transcriptViewingContext';
@@ -55,7 +58,8 @@ export const AgentDetailPane = ({ session, agent, isChatActive, onBack, context 
   const { isMoveOpen, setIsMoveOpen } = useMoveToAutoOpen({ agentId: agent.id });
   const [asksSlot, setAsksSlot] = useState<HTMLElement | null>(null);
   const openDrawer = useAppStore((state) => state.openDrawer);
-  const isInHead = useContext(SessionHeadSlotsContext) !== null;
+  const isInHead = useIsHeadFramed();
+  useReadingClaim();
   const events = useTranscript(agent.id);
   const viewing = useMemo<ActionViewing>(() => ({ kind: 'agent', id: agent.id }), [agent.id]);
   const briefLine = useMemo(() => agentBriefOf({ events }), [events]);
@@ -161,22 +165,23 @@ export const AgentDetailPane = ({ session, agent, isChatActive, onBack, context 
     </TranscriptViewingContext.Provider>
   );
 
-  const headSlots =
-    isInHead && isLeadPage ? (
-      <LeadHead session={session} agent={agent} title={title} tail={leadTail} />
-    ) : isInHead ? (
-      <AgentHead session={session} agent={agent} title={title} tail={actions} />
-    ) : null;
+  const badge = isLeadPage ? (
+    <LeadStateBadge session={session} agent={agent} />
+  ) : isInHead ? (
+    <AgentStateBadge session={session} agent={agent} />
+  ) : null;
 
   return (
     <>
-      {headSlots}
+      <PageHeadFill>
+        <AgentPageHead agent={agent} title={title} badge={badge} actions={actions} />
+      </PageHeadFill>
       <PaneShell
         page="agent"
         scroll="self"
         lead={lead}
         {...(!isInHead && {
-          header: <AgentHeader below={runSettings} title={title} actions={actions} />,
+          header: <AgentHeader below={runSettings} title={title} badge={badge} actions={actions} />,
         })}
       >
         {chat}

@@ -160,6 +160,37 @@ describe('journey: the branch page, its tabs and its files rail', () => {
   });
 });
 
+describe('journey: the branch page head', () => {
+  it('holds the session name, the crumbs, the title row and the tabs in one head, and the name opens the Overview', async () => {
+    await boot({ seed: 'pr' });
+
+    await openBranchFiles();
+
+    const heads = document.querySelectorAll<HTMLElement>('[data-session-head]');
+    expect(heads).toHaveLength(1);
+    const head = heads[0];
+    if (head === undefined) {
+      throw new Error('no session head');
+    }
+    const slot = head.querySelector<HTMLElement>('[data-session-head-page]');
+    expect(slot).not.toBeNull();
+    within(head).getByTestId('overview-title');
+    expect(head.querySelector('[data-session-crumbs]')).not.toBeNull();
+    expect(slot?.querySelectorAll('[data-slot="pane-title-row"]')).toHaveLength(1);
+    expect(slot?.querySelector('[role="tablist"]')).not.toBeNull();
+    const outside = [...document.querySelectorAll('[data-slot="pane-title-row"]')].filter(
+      (row) =>
+        !head.contains(row) &&
+        row.closest('.invisible, [inert], [hidden], [style*="display: none"]') === null,
+    );
+    expect(outside).toEqual([]);
+
+    await click(within(head).getByTestId('overview-title'));
+
+    expect(viewOf()).toMatchObject({ lens: null, target: null });
+  });
+});
+
 describe('journey: the board opens a session', () => {
   it('goes from the board to a session row, onto its Overview tab, and Back returns to the board', async () => {
     await boot({ seed: 'pr' });

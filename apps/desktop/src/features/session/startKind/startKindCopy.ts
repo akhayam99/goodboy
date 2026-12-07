@@ -18,17 +18,9 @@ type CheckParams = {
   readonly check: string;
 };
 
-type LikelyParams = {
-  readonly name: string;
-};
-
 export const START_KIND_COPY = {
   plan: {
-    label: 'Plan',
-    lead: 'The Lead plans it',
-    agent: 'One agent',
     leadLine: 'The Lead writes a plan first, then starts the agents it needs.',
-    agentLine: 'One role you pick, on the model you pick. You answer between turns.',
     followLine: ({ count }: CountParams) =>
       count === 1
         ? 'The Lead runs its one step as written.'
@@ -37,37 +29,11 @@ export const START_KIND_COPY = {
       `The Lead starts from ${name} and says why when it changes a step.`,
     checksFirst: ({ name, check }: CheckParams) => `${name} checks first: ${check}`,
   },
-  sections: {
-    rules: 'Rules',
-    model: 'Model',
-    scope: 'Scope',
-  },
-  summary: {
-    lead: 'Lead plans it',
-    agent: 'One agent works',
-    workflow: 'Workflow',
-  },
-  settings: 'Run settings',
-  change: 'Change',
-  done: 'Done',
-  defaultsDoor: 'Defaults live in Workflows, Every run',
-  words: {
-    limit: NAMES.spendCap,
-    limitNone: 'none',
-    limitPause: 'then pause',
-    limitWarn: 'warn only',
-    replies: 'Replies',
-    projects: 'Projects',
-    projectsAuto: 'picked for you',
-    projectCount: ({ count }: CountParams) => `${count} projects`,
-    guidanceOwn: 'for this run',
-  },
   guidance: {
     label: NAMES.guidance,
     title: 'Guidance for this run',
     readers: {
       auto: 'Read by the Lead and the agents it starts.',
-      agent: 'Read by the agent at the start of its brief.',
       orchestrator: 'Read by the orchestrator, which carries it into each step.',
     },
     field: 'Guidance text',
@@ -93,15 +59,17 @@ export const START_KIND_COPY = {
   noTasks: 'No open tasks in this workspace',
   removeTask: ({ name }: NameParams) => `Remove ${name}`,
   preset: 'Workflow',
-  pickPreset: 'Pick a workflow',
-  auto: 'Auto',
-  autoWhat: 'The Lead picks one, or plans it alone',
-  autoNoPresets: 'No saved workflows yet. Save a run as a workflow to start from it.',
-  likely: ({ name }: LikelyParams) => `likely ${name}`,
-  likelyMark: ({ name }: LikelyParams) => `Likely ${name}`,
   presetSteps: 'Workflow steps',
   keepSteps: 'Keep its steps as written',
-  role: 'Role',
+  useWorkflow: 'Use a workflow',
+  removeWorkflow: 'Remove the workflow',
+  noWorkflows: 'No saved workflows yet. Save a run as a workflow to start from it.',
+  suggestion: {
+    group: 'Workflow suggestion',
+    fits: 'fits this goal',
+    use: 'Use it',
+    hide: 'Hide the suggestion',
+  },
   starting: 'Starting',
   discard: 'Discard',
   goalNeeded: 'Write the goal first.',
@@ -112,9 +80,6 @@ export const START_KIND_COPY = {
     },
     preset: {
       what: 'The Lead follows a saved workflow as its plan.',
-    },
-    agent: {
-      what: 'One role you pick, on the model you pick.',
     },
     autoAgent: {
       what: 'The Lead plans it and starts the agents it needs, under your limit.',

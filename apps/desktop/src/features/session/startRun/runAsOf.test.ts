@@ -24,15 +24,9 @@ const FIX_A_LAYOUT: Workflow = {
   updatedAt: NOW,
 };
 
-const ROLES: RunRouteFacts['roles'] = [
-  { kind: 'scout', label: 'Scout' },
-  { kind: 'reviewer', label: 'Reviewer' },
-];
-
 const factsOf = (text: string): RunRouteFacts => ({
   text,
   presets: [FIX_A_LAYOUT],
-  roles: ROLES,
   lastPresetId: null,
   hasTask: false,
   mountCount: 0,
@@ -53,7 +47,7 @@ describe('what Run as makes Start do', () => {
       facts: factsOf('center every page'),
     });
 
-    expect(result.route).toMatchObject({ shape: 'lead', role: null, row: 1 });
+    expect(result.route).toMatchObject({ shape: 'lead', row: 1 });
   });
 
   it('follows the preset picked and falls back to the rules when it is gone', () => {
@@ -76,22 +70,15 @@ describe('what Run as makes Start do', () => {
     expect(gone.route.row).toBe(5);
   });
 
-  it('starts the role picked', () => {
+  it('reads a workflow token typed in the text as plain words', () => {
     const result = runAsRouteOf({
-      runAs: { kind: 'role', role: 'reviewer' },
-      facts: factsOf('look at this'),
+      runAs: AUTO_RUN_AS,
+      facts: factsOf('~Fix a layout look at this'),
     });
 
-    expect(result).toMatchObject({ role: 'reviewer', route: { shape: 'lead', role: 'reviewer' } });
-  });
-
-  it('lets a token typed in the text win over the chip', () => {
-    const result = runAsRouteOf({
-      runAs: { kind: 'autoAgent' },
-      facts: factsOf('@Scout look at this'),
-    });
-
-    expect(result).toMatchObject({ role: 'scout', ask: 'look at this' });
+    expect(result.route).toMatchObject({ presetName: null, shape: 'lead' });
+    expect(result.preset).toBeNull();
+    expect(result.ask).toBe('~Fix a layout look at this');
   });
 
   it('follows a preset unless the kind says to adapt', () => {

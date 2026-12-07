@@ -4,7 +4,7 @@ A workflow runs several agents in one session, each step with its own role, mode
 
 ### Run a preset
 
-To run a preset, pick it in the **Workflow** pill of **Start a run**, or type `~` and its name. The run gets a Lead with the preset as its plan, and its row reads "Lead · plan Fix a layout". You edit a preset's steps, roles and models in the Workflows studio.
+Run a preset from **Use a workflow** in the **+** menu, or take the one **Start a run** offers. The run gets a Lead with the preset as its plan, and its row reads "Lead · plan Fix a layout". You edit a preset's steps, roles and models in the Workflows studio.
 
 ### Older runs
 
@@ -24,7 +24,7 @@ A preset you pick in **Start a run** starts a Lead with that preset as its plan.
 
 The run's line says how close the Lead keeps to the steps:
 
-- **Keep steps** runs the saved steps in their order. The Lead asks before it adds, skips or moves one. A preset you name with `~` starts this way.
+- **Keep steps** runs the saved steps in their order. The Lead asks before it adds, skips or moves one. A taken preset starts this way unless you turn it off.
 - **May change steps** lets the Lead add, skip or move a step, and it says why.
 
 ### The Lead follows the workflow
@@ -117,7 +117,7 @@ The limit here applies to a run started from a chat prefix or a suggestion, and 
 
 Cap what a run or a session can spend, and choose **Pause runs** or **Warn only**. Amounts take cents, such as `2.50`, and Enter applies them. A paused run offers **Raise limit**.
 
-A workspace that never set a limit starts every new Lead or preset run on $5 and pauses there. A One agent start has no limit chip and no limit. Clear the amount to choose No limit.
+A workspace that never set a limit starts every new Lead or preset run on $5 and pauses there. Clear the amount to choose No limit.
 
 ### Open questions
 

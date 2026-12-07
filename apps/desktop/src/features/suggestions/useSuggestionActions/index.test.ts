@@ -147,10 +147,8 @@ vi.mock('../../../store', async () => {
     useAppStore,
   };
 });
-const continueWithRole = vi.hoisted(() =>
-  vi.fn(async (_params: unknown) => ({ kind: 'message', agentId: 'agent-auto' })),
-);
-vi.mock('../../session/startRun/continueWithRole', () => ({ continueWithRole }));
+const startTalkItThrough = vi.hoisted(() => vi.fn((_params: unknown) => undefined));
+vi.mock('../../auto/startTalkItThrough', () => ({ startTalkItThrough }));
 vi.mock('../../../shared/hooks/useKindRouting', () => ({
   useKindRouting: () => ({ provider: 'anthropic', model: 'claude', effort: 'medium' }),
 }));
@@ -734,7 +732,7 @@ describe('useSuggestionActions', () => {
     });
   });
 
-  it('asks the run of the session to continue with a reviewer', () => {
+  it('opens Start a run on the Lead with the card as its text, and starts no role', () => {
     const actions = actionsFor({
       suggestion: {
         ...suggestionBase,
@@ -745,13 +743,12 @@ describe('useSuggestionActions', () => {
       },
     });
 
-    expect(actions.primary?.label).toBe('Continue with Reviewer');
+    expect(actions.primary?.label).toBe('Discuss with the Lead');
     actions.primary?.run();
-    expect(continueWithRole).toHaveBeenCalledWith({
+    expect(startTalkItThrough).toHaveBeenCalledWith({
       sessionId: SESSION_ID,
-      role: 'reviewer',
-      work: 'Review the changes',
-      sourceAgentId: null,
+      title: suggestionBase.title,
+      detail: null,
     });
     expect(spies.spawnAgent).not.toHaveBeenCalled();
   });

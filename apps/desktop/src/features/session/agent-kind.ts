@@ -80,26 +80,6 @@ type PageKindParams = {
 export const isAgentsPageKind = ({ kind }: PageKindParams): boolean =>
   kind !== 'resolver' && kind !== 'auto';
 
-export const AGENT_KIND_ORDER: ReadonlyArray<AgentKind> = [
-  'planner',
-  'scout',
-  'implementer',
-  'debugger',
-  'tester',
-  'reviewer',
-  'pr-reviewer',
-  'docs',
-  'report',
-  'wireframe',
-  'resolver',
-  'rewriter',
-  'scribe',
-  'ci-debugger',
-  'ci-fixer',
-  'auto',
-  'generic',
-];
-
 const PLAN_CONSUMING_KINDS: ReadonlySet<AgentKind> = new Set<AgentKind>([
   'implementer',
   'debugger',
@@ -664,14 +644,6 @@ export const AGENT_KIND_DEFAULTS: Record<AgentKind, KindDefaults> = {
       'you are the CI fixer. a check failed on a pull request, the CI debugger proposed a fix and the kickoff holds it. apply that fix on this branch and commit it. ALLOWED: reading and editing the files the fix names, running the failing command and the related tests, staging and committing on this branch. FORBIDDEN: pushing, creating or switching branches, refactoring beyond the fix, creating plans, writing documentation. when the fix does not work, say why and stop instead of widening it. nobody answers while you work, so never ask for permission to edit or to commit. the owner pushes the commit.',
   },
 };
-
-export const visibleAgentKinds = (): ReadonlyArray<AgentKind> =>
-  AGENT_KIND_ORDER.filter(
-    (kind) =>
-      AGENT_KIND_DEFAULTS[kind].visible !== false &&
-      ROLE_REGISTRY[KIND_TO_ROLE[kind]].selectionEligible &&
-      ROLE_REGISTRY[KIND_TO_ROLE[kind]].pickerEligible,
-  ).sort((left, right) => AGENT_KIND_META[left].label.localeCompare(AGENT_KIND_META[right].label));
 
 type InferAgentKindFromNameParams = {
   readonly name: string;

@@ -47,6 +47,13 @@ import type { ProviderDisplayInfo } from '../../../providers/providers';
 import { runRoutesKey } from '../../startRun/runRoutesSetting';
 import { startRunEventName } from '../../startRun/startRunEventName';
 import { chooseListboxValue } from '../../../../__tests__/helpers/listbox';
+import { startFooterOf } from '../../../../__tests__/helpers/startFooterOf';
+import {
+  removeWorkflowOf,
+  takeWorkflowOf,
+  openWorkflowControlOf,
+  workflowControlOf,
+} from '../../../../__tests__/helpers/startWorkflowOf';
 import type { AutoLevel } from '@goodboy/core/auto';
 import { LEVEL_COPY, LEVEL_TITLE } from '../../../auto/level/levelCopy';
 import { StartRun } from './StartRun';
@@ -97,6 +104,12 @@ const FIX_A_LAYOUT: Workflow = {
   createdAt: NOW,
   updatedAt: NOW,
 };
+const FIX_A_LAYOUT_TWO: Workflow = {
+  ...FIX_A_LAYOUT,
+  id: brandId<WorkflowId>({ value: 'workflow-audit' }),
+  name: 'Audit the layout',
+  steps: [],
+};
 
 let useAppStore: StoryStore;
 
@@ -110,49 +123,18 @@ type KindParams = {
   readonly name: string;
 };
 
-const PLAN_CHOICES: Readonly<Record<string, string>> = {
-  Lead: 'The Lead plans it',
-  Agent: 'One agent',
-};
-
-const planTab = ({ name }: KindParams): HTMLElement =>
-  within(screen.getByRole('tablist', { name: 'Plan' })).getByRole('tab', {
-    name: PLAN_CHOICES[name] ?? name,
-  });
-
-const workflowPill = (): HTMLElement | null => screen.queryByRole('combobox', { name: 'Workflow' });
-
-const pillOption = ({ name }: KindParams): void => {
-  const pill = workflowPill();
-  if (pill === null) {
-    throw new Error('no workflow pill');
-  }
-  fireEvent.click(pill);
-  fireEvent.click(screen.getByRole('option', { name: new RegExp(`^${name}`) }));
-};
-
 const pickKind = ({ name }: KindParams): void => {
   if (name === 'Preset') {
-    pillOption({ name: 'Fix a layout' });
+    takeWorkflowOf({ name: 'Fix a layout' });
     return;
   }
-  if (name === 'Lead' && workflowPill()?.textContent?.includes('Auto') === false) {
-    pillOption({ name: 'Auto' });
-    return;
+  if (workflowControlOf({ name: 'Fix a layout' }) !== null) {
+    removeWorkflowOf({ name: 'Fix a layout' });
   }
-  fireEvent.click(planTab({ name }));
 };
 
-const isPicked = ({ name }: KindParams): boolean => {
-  if (name === 'Agent') {
-    return planTab({ name }).getAttribute('aria-selected') === 'true';
-  }
-  const isAuto = workflowPill()?.textContent?.includes('Auto') === true;
-  return (
-    planTab({ name: 'Lead' }).getAttribute('aria-selected') === 'true' &&
-    isAuto === (name === 'Lead')
-  );
-};
+const isPicked = ({ name }: KindParams): boolean =>
+  (workflowControlOf({ name: 'Fix a layout' }) === null) === (name === 'Lead');
 
 type RenderParams = {
   readonly sessionId: SessionId;
@@ -164,10 +146,6 @@ const renderField = ({ sessionId }: RenderParams) => {
       <StartRun workspaceId={WORKSPACE.id} sessionId={sessionId} />
     </ToastProvider>,
   );
-  const change = screen.queryByRole('button', { name: 'Change' });
-  if (change !== null) {
-    fireEvent.click(change);
-  }
   return view;
 };
 
@@ -217,7 +195,7 @@ describe('StartRun', () => {
     expect(JSON.parse(raw ?? '{}')[AGENT]).toMatchObject({ row: 5, shape: 'lead' });
   });
 
-  it('starts one Scout at once for @Scout, with no Auto turn first', async () => {
+  it('starts a Lead for @Scout and writes no role into its route', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
     useAppStore.setState({ spawnAgent });
     renderField({ sessionId: SESSION.id });
@@ -228,10 +206,12 @@ describe('StartRun', () => {
     expect(spawnAgent).toHaveBeenCalledTimes(1);
     expect(spawnAgent).toHaveBeenCalledWith(
       SESSION.id,
-      expect.objectContaining({ kindOverride: 'scout', initialPrompt: QUESTION }),
+      expect.objectContaining({ kindOverride: 'auto', initialPrompt: `@Scout ${QUESTION}` }),
     );
     const raw = await getSetting(storySqlite(), runRoutesKey({ sessionId: SESSION.id }));
-    expect(JSON.parse(raw ?? '{}')[AGENT]).toMatchObject({ row: 1, shape: 'lead', role: 'scout' });
+    const route = JSON.parse(raw ?? '{}')[AGENT];
+    expect(route).toMatchObject({ shape: 'lead' });
+    expect(route).not.toHaveProperty('role');
   });
 
   it('starts a Lead for a task with an end, never an orchestrated run', async () => {
@@ -354,44 +334,32 @@ describe('StartRun', () => {
     );
 
     await waitFor(() => expect(field()).toHaveProperty('value', QUESTION));
-    const group = screen.getByRole('group', { name: 'Run settings' });
-    expect(within(group).getAllByRole('button').length).toBeGreaterThan(1);
+    expect(startFooterOf().getAllByRole('button').length).toBeGreaterThan(1);
+    expect(screen.queryByRole('group', { name: 'Run settings' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Change' })).toBeNull();
     expect(screen.getByRole('button', { name: /^Start$/ }).hasAttribute('disabled')).toBe(false);
   });
 });
 
-type PickParams = {
-  readonly label: string;
-};
-
-const pickFromMenu = ({ label }: PickParams) => {
-  fireEvent.mouseDown(screen.getByText(label));
-};
-
 const routeLine = () => document.querySelector('[data-run-route-line]')?.textContent ?? '';
 
 describe('StartRun run as', () => {
-  it('opens the role menu on @ and starts the role it picked', async () => {
-    const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
-    useAppStore.setState({ spawnAgent });
+  it('opens no menu on @ or ~ and keeps them as plain text', () => {
+    useAppStore.setState({ phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
     renderField({ sessionId: SESSION.id });
 
     fireEvent.change(field(), { target: { value: '@' } });
-    pickFromMenu({ label: 'Scout' });
+    expect(screen.queryAllByRole('option')).toHaveLength(0);
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(field()).toHaveProperty('value', '@');
 
-    expect(field()).toHaveProperty('value', '');
-    expect(isPicked({ name: 'Agent' })).toBe(true);
-    expect(screen.getByRole('combobox', { name: 'Role' }).textContent).toContain('Scout');
-    ask({ text: QUESTION });
-
-    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
-    expect(spawnAgent).toHaveBeenCalledWith(
-      SESSION.id,
-      expect.objectContaining({ kindOverride: 'scout', initialPrompt: QUESTION }),
-    );
+    fireEvent.change(field(), { target: { value: '~' } });
+    expect(screen.queryAllByRole('option')).toHaveLength(0);
+    expect(screen.queryByRole('listbox')).toBeNull();
+    expect(field()).toHaveProperty('value', '~');
   });
 
-  it('opens the preset menu on ~ and gives a Lead the preset it picked as its plan', async () => {
+  it('gives a Lead the workflow taken from the plus menu as its plan', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
     useAppStore.setState({
       spawnAgent,
@@ -399,8 +367,7 @@ describe('StartRun run as', () => {
     });
     renderField({ sessionId: SESSION.id });
 
-    fireEvent.change(field(), { target: { value: '~' } });
-    pickFromMenu({ label: 'Fix a layout' });
+    takeWorkflowOf({ name: 'Fix a layout' });
     ask({ text: QUESTION });
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
@@ -423,13 +390,13 @@ describe('StartRun run as', () => {
 
     pickKind({ name: 'Preset' });
 
-    screen.getByText('The Lead starts from Fix a layout and says why when it changes a step.');
+    screen.getByText(/^The Lead runs (the \d+ steps|its one step) as written\.$/);
     expect(document.querySelector('[data-run-route-line]')).toBeNull();
     expect(isPicked({ name: 'Preset' })).toBe(true);
     expect(document.body.textContent).not.toMatch(/preset/i);
   });
 
-  it('shows the limit chip for a Lead or a preset and none for an agent', () => {
+  it('shows the limit chip for a Lead and a preset', () => {
     useAppStore.setState({ phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
     renderField({ sessionId: SESSION.id });
 
@@ -438,13 +405,9 @@ describe('StartRun run as', () => {
     pickKind({ name: 'Preset' });
 
     screen.getByRole('button', { name: /^Limit: \$5\.00 · default$/ });
-
-    pickKind({ name: 'Agent' });
-
-    expect(screen.queryByRole('button', { name: /^Limit: / })).toBeNull();
   });
 
-  it('shows the level for a Lead and a preset, and none for an agent', async () => {
+  it('shows the level for a Lead and a preset', async () => {
     useAppStore.setState({ phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
     renderField({ sessionId: SESSION.id });
 
@@ -454,10 +417,6 @@ describe('StartRun run as', () => {
     pickKind({ name: 'Preset' });
 
     await screen.findByRole('button', { name: levelNameOf({ level: 3 }) });
-
-    pickKind({ name: 'Agent' });
-
-    expect(screen.queryByRole('button', { name: new RegExp(`^${LEVEL_TITLE} level`) })).toBeNull();
   });
 
   it('shows the level the session already has, and a run started untouched keeps it', async () => {
@@ -501,32 +460,32 @@ describe('StartRun run as', () => {
     await screen.findByRole('button', { name: levelNameOf({ level: 4 }) });
   });
 
-  it('offers two plans and a workflow pill, lists the roles on one agent and keeps a workflow for a saved one', () => {
+  it('has no workflow control, Plan row or Role field until a workflow is taken, and lists every saved workflow in the plus menu', () => {
     renderField({ sessionId: SESSION.id });
 
-    expect(
-      within(screen.getByRole('tablist', { name: 'Plan' }))
-        .getAllByRole('tab')
-        .map((tab) => tab.textContent),
-    ).toEqual(['The Lead plans it', 'One agent']);
+    expect(screen.queryByRole('tablist', { name: 'Plan' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'Workflow' })).toBeNull();
     expect(isPicked({ name: 'Lead' })).toBe(true);
-    fireEvent.click(screen.getByRole('combobox', { name: 'Workflow' }));
-    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
-      expect.stringMatching(/^AutoNo saved workflows yet/),
-    ]);
+    fireEvent.click(screen.getByRole('button', { name: 'Add to message' }));
+    expect(
+      screen.getByRole('menuitem', { name: /^Use a workflow/ }).getAttribute('aria-disabled'),
+    ).toBe('true');
     cleanup();
 
-    useAppStore.setState({ phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
+    useAppStore.setState({
+      phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT, FIX_A_LAYOUT_TWO] },
+    });
     renderField({ sessionId: SESSION.id });
-    fireEvent.click(screen.getByRole('combobox', { name: 'Workflow' }));
-    expect(screen.getAllByRole('option')).toHaveLength(2);
-    fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
-    pickKind({ name: 'Agent' });
-    fireEvent.click(screen.getByRole('combobox', { name: 'Role' }));
-    screen.getByRole('option', { name: /^Scout/ });
+    fireEvent.click(screen.getByRole('button', { name: 'Add to message' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: /^Use a workflow/ }));
+    expect(screen.getAllByRole('menuitemradio').map((item) => item.textContent)).toEqual([
+      'Fix a layout',
+      'Audit the layout',
+    ]);
+    expect(screen.queryByRole('combobox', { name: 'Role' })).toBeNull();
   });
 
-  it('gives a Lead the workflow the Plan row names, free to change its steps', async () => {
+  it('gives a Lead the workflow taken from the plus menu, kept as written by default', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
     useAppStore.setState({
       spawnAgent,
@@ -535,10 +494,11 @@ describe('StartRun run as', () => {
     renderField({ sessionId: SESSION.id });
 
     pickKind({ name: 'Preset' });
+    openWorkflowControlOf({ name: 'Fix a layout' });
     screen.getByRole('list', { name: 'Workflow steps' });
     expect(
       screen.getByRole<HTMLInputElement>('checkbox', { name: 'Keep its steps as written' }).checked,
-    ).toBe(false);
+    ).toBe(true);
     ask({ text: QUESTION });
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
@@ -547,29 +507,30 @@ describe('StartRun run as', () => {
     expect(JSON.parse(raw ?? '{}')[AGENT]).toMatchObject({
       shape: 'lead',
       presetName: 'Fix a layout',
-      closeness: 'adapt',
+      closeness: 'follow',
     });
   });
 
-  it('keeps the workflow steps as written once the box is checked, and says so', async () => {
+  it('lets the Lead change the steps once the box is unchecked, and says so', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
     useAppStore.setState({ spawnAgent, phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
     renderField({ sessionId: SESSION.id });
 
     pickKind({ name: 'Preset' });
+    openWorkflowControlOf({ name: 'Fix a layout' });
     fireEvent.click(screen.getByRole('checkbox', { name: 'Keep its steps as written' }));
-    screen.getByText(/^The Lead runs (the \d+ steps|its one step) as written\.$/);
+    screen.getByText('The Lead starts from Fix a layout and says why when it changes a step.');
     ask({ text: QUESTION });
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     const raw = await getSetting(storySqlite(), runRoutesKey({ sessionId: SESSION.id }));
     expect(JSON.parse(raw ?? '{}')[AGENT]).toMatchObject({
       presetName: 'Fix a layout',
-      closeness: 'follow',
+      closeness: 'adapt',
     });
   });
 
-  it('keeps a typed token ahead of the kind', async () => {
+  it('starts a Lead on the taken workflow when the text names a role with @', async () => {
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
     useAppStore.setState({ spawnAgent, phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
     renderField({ sessionId: SESSION.id });
@@ -578,7 +539,44 @@ describe('StartRun run as', () => {
     ask({ text: `@Scout ${QUESTION}` });
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
-    expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ kindOverride: 'scout' });
+    expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ kindOverride: 'auto' });
+  });
+
+  it('takes the workflow a palette Start from picked, without typing it', async () => {
+    const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
+    useAppStore.setState({ spawnAgent, phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
+    renderField({ sessionId: SESSION.id });
+
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent(`goodboy:start-run:${SESSION.id}`, {
+          detail: { text: '', workflowId: FIX_A_LAYOUT.id },
+        }),
+      );
+    });
+
+    await waitFor(() => expect(workflowControlOf({ name: 'Fix a layout' })).not.toBeNull());
+    expect(field()).toHaveProperty('value', '');
+    ask({ text: QUESTION });
+    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
+    expect(spawnAgent.mock.calls[0]?.[1].initialPrompt).toBe(QUESTION);
+    const raw = await getSetting(storySqlite(), runRoutesKey({ sessionId: SESSION.id }));
+    expect(JSON.parse(raw ?? '{}')[AGENT]).toMatchObject({ row: 1, presetName: 'Fix a layout' });
+  });
+
+  it('ignores a palette workflow that is no longer saved', async () => {
+    renderField({ sessionId: SESSION.id });
+
+    act(() => {
+      window.dispatchEvent(
+        new CustomEvent(`goodboy:start-run:${SESSION.id}`, {
+          detail: { text: QUESTION, workflowId: 'workflow-deleted' },
+        }),
+      );
+    });
+
+    await waitFor(() => expect(field()).toHaveProperty('value', QUESTION));
+    expect(workflowControlOf({ name: 'Fix a layout' })).toBeNull();
   });
 
   it('starts a preset Lead on the level picked, and leaves the mode of the session alone', async () => {
@@ -677,7 +675,8 @@ describe('StartRun attachments', () => {
       target: { files: [image({ name: 'layout.png' })] },
     });
     await screen.findByRole('button', { name: 'Remove layout.png' });
-    ask({ text: '~Fix a layout center every member page' });
+    pickKind({ name: 'Preset' });
+    ask({ text: 'center every member page' });
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(addGoalAttachments).toHaveBeenCalledWith({ type: 'session', id: SESSION.id }, [
@@ -707,9 +706,9 @@ describe('StartRun attachments', () => {
   });
 });
 
-const modelChip = () => screen.getByRole('button', { name: /^Change the .* model for this run/ });
+const modelChip = () => screen.getByRole('button', { name: /^Model: .*, (Auto|pinned)$/ });
 
-const whereItRuns = () => screen.getByRole('group', { name: 'Where it runs' });
+const isModelPinned = (): boolean => modelChip().hasAttribute('data-setting-changed');
 
 const providerOf = ({ id }: { readonly id: ProviderId }): ProviderDisplayInfo => ({
   id,
@@ -734,21 +733,19 @@ describe('StartRun model', () => {
     renderField({ sessionId: SESSION.id });
 
     expect(modelChip().getAttribute('aria-label')).toMatch(/, Auto$/);
-    expect(modelChip().getAttribute('data-run-model')).toBe('auto');
+    expect(isModelPinned()).toBe(false);
   });
 
-  it('names where it runs on its own line and follows the kind', () => {
+  it('sits in the footer of the box', () => {
     connectProviders();
     renderField({ sessionId: SESSION.id });
     fireEvent.change(field(), { target: { value: QUESTION } });
     const leadLine = routeLine();
 
-    pickKind({ name: 'Agent' });
-
     expect(leadLine).toContain('Starts as Lead · ');
     expect(leadLine).not.toContain('Claude');
-    expect(whereItRuns().textContent).toMatch(/^Scout on /);
-    expect(modelChip().getAttribute('aria-label')).toContain('Change the Scout model');
+    expect(document.querySelector('[data-composer-footer]')?.contains(modelChip())).toBe(true);
+    expect(document.querySelector('[data-where-it-runs]')).toBeNull();
   });
 
   it('starts the Auto agent on the model picked for this run only', async () => {
@@ -760,7 +757,7 @@ describe('StartRun model', () => {
 
     fireEvent.click(modelChip());
     fireEvent.click(screen.getByRole('button', { name: 'Cursor' }));
-    expect(modelChip().getAttribute('data-run-model')).toBe('pinned');
+    expect(isModelPinned()).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: /^(Start|Retry)/ }));
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
@@ -768,7 +765,7 @@ describe('StartRun model', () => {
       kindOverride: 'auto',
       provider: 'cursor',
     });
-    await waitFor(() => expect(modelChip().getAttribute('data-run-model')).toBe('auto'));
+    await waitFor(() => expect(isModelPinned()).toBe(false));
   });
 
   it('starts a preset Lead on the model picked for this run', async () => {
@@ -791,42 +788,6 @@ describe('StartRun model', () => {
       kindOverride: 'auto',
       provider: 'cursor',
     });
-  });
-
-  it('picks the model of a plain Agent from the same chip, for this run only', async () => {
-    connectProviders();
-    const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
-    useAppStore.setState({ spawnAgent });
-    renderField({ sessionId: SESSION.id });
-    pickKind({ name: 'Agent' });
-    fireEvent.change(field(), { target: { value: QUESTION } });
-
-    expect(modelChip().getAttribute('aria-label')).toMatch(/, Auto$/);
-    fireEvent.click(modelChip());
-    fireEvent.click(screen.getByRole('button', { name: 'Cursor' }));
-    expect(modelChip().getAttribute('data-run-model')).toBe('pinned');
-    fireEvent.click(screen.getByRole('button', { name: /^(Start|Retry)/ }));
-
-    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
-    expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ provider: 'cursor' });
-  });
-
-  it('keeps a model picked for one kind off the other kind', async () => {
-    connectProviders();
-    const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
-    useAppStore.setState({ spawnAgent });
-    renderField({ sessionId: SESSION.id });
-    pickKind({ name: 'Agent' });
-    fireEvent.click(modelChip());
-    fireEvent.click(screen.getByRole('button', { name: 'Cursor' }));
-    expect(modelChip().getAttribute('data-run-model')).toBe('pinned');
-
-    pickKind({ name: 'Lead' });
-
-    expect(modelChip().getAttribute('data-run-model')).toBe('auto');
-    ask({ text: QUESTION });
-    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
-    expect(spawnAgent.mock.calls[0]?.[1]).not.toHaveProperty('provider');
   });
 
   it('links the picker to its default on Every run, not to Models', () => {
@@ -869,11 +830,12 @@ describe('StartRun guidance', () => {
     fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
   };
 
-  it('shows the workspace guidance with its tag on every kind', () => {
+  it('shows the workspace guidance with its tag on a Lead and on a preset', () => {
     withWorkspaceGuidance();
+    useAppStore.setState({ phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
     renderField({ sessionId: SESSION.id });
 
-    for (const name of ['Lead', 'Agent']) {
+    for (const name of ['Lead', 'Preset']) {
       pickKind({ name });
       expect(chip().getAttribute('aria-label')).toBe(
         `Guidance: ${WORKSPACE_GUIDANCE}, from Cascadia`,
@@ -891,24 +853,6 @@ describe('StartRun guidance', () => {
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ guidance: WORKSPACE_GUIDANCE });
-  });
-
-  it('hands the guidance you wrote to a role agent', async () => {
-    withWorkspaceGuidance();
-    const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
-    useAppStore.setState({ spawnAgent });
-    renderField({ sessionId: SESSION.id });
-    pickKind({ name: 'Agent' });
-    edit(RUN_GUIDANCE);
-    expect(chip().getAttribute('aria-label')).toBe(`Guidance: ${RUN_GUIDANCE}, this run`);
-
-    ask({ text: QUESTION });
-
-    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
-    expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({
-      kindOverride: 'scout',
-      guidance: RUN_GUIDANCE,
-    });
   });
 
   it('hands the guidance you wrote to the Lead a task with an end starts', async () => {
@@ -959,8 +903,9 @@ describe('StartRun guidance', () => {
 
   it('keeps the guidance when you switch kind', () => {
     withWorkspaceGuidance();
+    useAppStore.setState({ phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
     renderField({ sessionId: SESSION.id });
-    pickKind({ name: 'Agent' });
+    pickKind({ name: 'Preset' });
     edit(RUN_GUIDANCE);
 
     pickKind({ name: 'Lead' });
@@ -1129,5 +1074,64 @@ describe('StartRun branch', () => {
       initialPrompt: QUESTION,
       mountId: retry.id,
     });
+  });
+});
+
+describe('StartRun footer picks', () => {
+  const pickFooterValues = async (): Promise<void> => {
+    pickKind({ name: 'Preset' });
+    fireEvent.click(await screen.findByRole('button', { name: levelNameOf({ level: 3 }) }));
+    const menu = within(screen.getByRole('dialog', { name: `${LEVEL_TITLE} level` }));
+    fireEvent.click(menu.getByText(LEVEL_COPY[4].name));
+    fireEvent.click(modelChip());
+    fireEvent.click(screen.getByRole('button', { name: 'Cursor' }));
+  };
+
+  it('starts the session it names with the initiative and the model picked in the footer', async () => {
+    connectProviders();
+    const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
+    const changeAutoLevel = vi.fn<StoryState['changeAutoLevel']>(async () => undefined);
+    useAppStore.setState({
+      spawnAgent,
+      changeAutoLevel,
+      phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] },
+    });
+    renderField({ sessionId: SESSION.id });
+    await pickFooterValues();
+
+    ask({ text: 'center every member page' });
+
+    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
+    expect(spawnAgent.mock.calls[0]?.[0]).toBe(SESSION.id);
+    expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({
+      kindOverride: 'auto',
+      provider: 'cursor',
+    });
+    expect(changeAutoLevel).toHaveBeenCalledWith(
+      expect.objectContaining({ sessionId: SESSION.id, level: 4 }),
+    );
+  });
+
+  it('keeps the form, the picks and the error when the start fails, and Retry starts again', async () => {
+    connectProviders();
+    const spawnAgent = vi
+      .fn<SpawnFn>(async () => AGENT)
+      .mockRejectedValueOnce(new Error('The provider is cooling down'));
+    useAppStore.setState({ spawnAgent, phaseTemplates: { [WORKSPACE.id]: [FIX_A_LAYOUT] } });
+    renderField({ sessionId: SESSION.id });
+    await pickFooterValues();
+
+    ask({ text: 'center every member page' });
+
+    await screen.findByText(/The provider is cooling down/);
+    expect(field()).toHaveProperty('value', 'center every member page');
+    expect(isModelPinned()).toBe(true);
+    screen.getByRole('button', { name: levelNameOf({ level: 4 }) });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(2));
+    expect(spawnAgent.mock.calls[1]?.[0]).toBe(SESSION.id);
+    expect(spawnAgent.mock.calls[1]?.[1]).toMatchObject({ provider: 'cursor' });
   });
 });
