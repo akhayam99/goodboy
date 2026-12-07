@@ -249,7 +249,8 @@ database, then resolves `goodboy-smoke-agent` on the PATH the way an agent is
 resolved: the fixture in `apps/desktop/src-tauri/tests/fixtures/smoke-agent` is an npm
 style `.cmd` shim, unwrapped to `node` and its script. It sends one prompt over
 the pty and exits 0 only when the agent answered it and exited 0. A failure
-prints a reason code such as `turn_output` and exits 1.
+prints a reason code such as `turn_output` and exits 1. A stuck agent is
+stopped with its whole job through `proc::pty::stop`, like any agent session.
 
 The `attach-windows` job runs when both the macOS and the Windows job
 succeeded (`needs: [macos, windows]`). It finds the draft the same way as

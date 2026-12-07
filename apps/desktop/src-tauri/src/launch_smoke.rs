@@ -9,7 +9,7 @@ use std::time::{Duration, Instant};
 use portable_pty::{native_pty_system, CommandBuilder, PtySize};
 use rusqlite::Connection;
 
-use crate::proc::pty::{attach, CursorReply, PtyChild};
+use crate::proc::pty::{attach, stop, CursorReply, PtyChild};
 use crate::util::lock_or_recover;
 
 pub(crate) const FLAG: &str = "--launch-smoke";
@@ -19,6 +19,8 @@ const PROMPT: &[u8] = b"ledger-core\r\n";
 const TURN_BUDGET: Duration = Duration::from_secs(60);
 const DRAIN_BUDGET: Duration = Duration::from_secs(10);
 const POLL: Duration = Duration::from_millis(50);
+const SPAWN_ID: &str = "launch-smoke";
+const KILL_LABEL: &str = "launch smoke kill";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Failure {
@@ -99,12 +101,12 @@ pub(crate) fn one_turn(path: &OsString, cwd: &Path) -> Result<(), Failure> {
     let reader = std::mem::replace(&mut attached.reader, Box::new(std::io::empty()));
     let (output, drained) = drain(reader);
     if attached.input.send(PROMPT.to_vec()).is_err() {
-        let _ = child.kill();
+        stop(&mut child, SPAWN_ID, KILL_LABEL);
         return Err(Failure::AgentInput);
     }
     let status = wait_bounded(&mut child, TURN_BUDGET);
     let Some(status) = status else {
-        let _ = child.kill();
+        stop(&mut child, SPAWN_ID, KILL_LABEL);
         return Err(Failure::TurnTimeout);
     };
     drop(attached);
