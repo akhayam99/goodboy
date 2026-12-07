@@ -6,6 +6,7 @@ export type BrowserTab = {
   readonly id: string;
   readonly sessionId: SessionId | null;
   readonly projectId: ProjectId | null;
+  readonly workspaceId?: WorkspaceId | null;
   readonly url: string;
   readonly title: string;
   readonly position: number;
@@ -15,7 +16,8 @@ export type BrowserTab = {
 
 export type TabOwner =
   | { readonly kind: 'session'; readonly sessionId: SessionId }
-  | { readonly kind: 'project'; readonly projectId: ProjectId };
+  | { readonly kind: 'project'; readonly projectId: ProjectId }
+  | { readonly kind: 'workspace'; readonly workspaceId: WorkspaceId };
 
 export type TabCloseFailure = {
   readonly tabId: string;

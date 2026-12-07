@@ -1,6 +1,7 @@
 import { CHECK_STATE } from '../notifications/errorRecovery';
 import { browserTabCommands } from './browserTabCommands';
 import { browserWrites } from './browserWrites';
+import { workspaceBrowserScope } from './workspaceBrowserScope';
 import type { SliceDeps } from '../../slice-types';
 import type { WorkspaceParams } from './types';
 
@@ -18,18 +19,24 @@ export const loadWorkspaceTabs = ({ set, get }: SliceDeps) => {
       set((state) => {
         const browserSessionTabs = { ...state.browserSessionTabs };
         const browserActiveTab = { ...state.browserActiveTab };
-        for (const session of state.sessions) {
-          const isUntouched =
-            session.workspaceId === workspaceId &&
-            state.browserSessionTabs[session.id] === asked.browserSessionTabs[session.id];
-          if (!isUntouched) {
+        const scope = workspaceBrowserScope({ workspaceId });
+        const scopes = [
+          ...state.sessions
+            .filter((session) => session.workspaceId === workspaceId)
+            .map((session) => ({
+              id: session.id,
+              tabs: rows.filter((row) => row.sessionId === session.id),
+            })),
+          { id: scope, tabs: rows.filter((row) => row.workspaceId === workspaceId) },
+        ];
+        for (const { id, tabs } of scopes) {
+          if (state.browserSessionTabs[id] !== asked.browserSessionTabs[id]) {
             continue;
           }
-          const tabs = rows.filter((row) => row.sessionId === session.id);
-          const active = state.browserActiveTab[session.id] ?? null;
+          const active = state.browserActiveTab[id] ?? null;
           const isKept = active !== null && tabs.some((tab) => tab.id === active);
-          browserSessionTabs[session.id] = tabs;
-          browserActiveTab[session.id] = isKept ? active : (tabs[0]?.id ?? null);
+          browserSessionTabs[id] = tabs;
+          browserActiveTab[id] = isKept ? active : (tabs[0]?.id ?? null);
         }
         const browserProjectPins = { ...state.browserProjectPins };
         for (const project of state.projects) {

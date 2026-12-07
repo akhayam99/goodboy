@@ -1,4 +1,5 @@
 import { browserTabCommands } from './browserTabCommands';
+import { tabOwnerOf } from './tabOwnerOf';
 import { browserWrite } from './browserWrite';
 import { browserWrites } from './browserWrites';
 import { upsertTab } from './upsertTab';
@@ -12,7 +13,7 @@ export const openTab = ({ set, get }: SliceDeps) => {
       failureTitle: "Couldn't open the tab",
       target: { sessionId },
       step: () =>
-        browserTabCommands.save({ id: tabId, owner: { kind: 'session', sessionId }, url, title }),
+        browserTabCommands.save({ id: tabId, owner: tabOwnerOf({ sessionId }), url, title }),
       commit: ({ value: tab }) => {
         browserWrites.loads.cancel({ key: browserWrites.sessionLoadKey({ sessionId }) });
         set((state) => ({

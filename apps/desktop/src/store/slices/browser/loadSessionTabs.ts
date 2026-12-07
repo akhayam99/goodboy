@@ -1,5 +1,7 @@
 import { CHECK_STATE } from '../notifications/errorRecovery';
+import { browserReportTarget } from './browserReportTarget';
 import { browserTabCommands } from './browserTabCommands';
+import { tabOwnerOf } from './tabOwnerOf';
 import { browserWrites } from './browserWrites';
 import type { SliceDeps } from '../../slice-types';
 import type { SessionParams } from './types';
@@ -10,7 +12,7 @@ export const loadSessionTabs = ({ set, get }: SliceDeps) => {
       key: browserWrites.sessionLoadKey({ sessionId }),
     });
     try {
-      const tabs = await browserTabCommands.list({ owner: { kind: 'session', sessionId } });
+      const tabs = await browserTabCommands.list({ owner: tabOwnerOf({ sessionId }) });
       if (!claimed.isCurrent()) {
         return;
       }
@@ -33,7 +35,7 @@ export const loadSessionTabs = ({ set, get }: SliceDeps) => {
         recovery: CHECK_STATE,
         title: "Couldn't load the browser tabs",
         error,
-        sessionId,
+        ...browserReportTarget({ sessionId }),
       });
     }
   };
