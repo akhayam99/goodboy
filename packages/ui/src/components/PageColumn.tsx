@@ -8,7 +8,7 @@ export type PageColumnWidth = 'column' | 'measure' | 'reading' | 'full';
 const WIDTH_CLASS: Readonly<Record<PageColumnWidth, string>> = {
   column: `mx-auto max-w-[var(--column-frame)] ${GUTTER_CLASS}`,
   measure: `mx-auto max-w-[var(--measure-frame)] ${GUTTER_CLASS}`,
-  reading: `mx-auto max-w-[var(--reading-frame)] ${GUTTER_CLASS}`,
+  reading: `mx-auto max-w-[var(--column-frame)] ${GUTTER_CLASS} *:max-w-[var(--reading)]`,
   full: GUTTER_CLASS,
 };
 

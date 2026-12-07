@@ -34,26 +34,26 @@ const SESSION = aSession({
 
 const FIGURES: LeadSpendFigures = {
   chip: '$0.85',
+  totalLabel: 'This run',
   rows: [
-    { key: 'total', label: 'This run', value: '$0.85', isWarning: false },
-    { key: 'lead', label: 'Lead', value: '$0.60', isWarning: false },
-    { key: 'agents', label: 'Agents', value: '$0.25', isWarning: false },
-    { key: 'share', label: 'Lead share', value: '70%', isWarning: true },
+    { key: 'lead', label: 'Lead', value: '$0.60 · 70%', isWarning: true },
+    { key: 'agent:implementer', label: 'Implementer', value: '$0.20', isWarning: false },
+    { key: 'more', label: '2 more', value: '$0.05', isWarning: false },
   ],
 };
 
 const FACTS: AutoBudgetFacts = {
   capUsd: 5,
   spentUsd: 0.85,
-  reservedUsd: 0,
-  remainingUsd: 4.15,
+  reservedUsd: 0.4,
+  remainingUsd: 3.75,
   hasEstimate: false,
 };
 
 const show = () => {
   render(<LeadSpendChip session={SESSION} treeId={TREE_ID} facts={FACTS} figures={FIGURES} />);
-  fireEvent.click(screen.getByRole('button', { name: /^Spend \$0\.85\. Limit: / }));
-  return screen.getByRole('dialog', { name: 'Spend and limit' });
+  fireEvent.click(screen.getByRole('button', { name: 'Spend $0.85' }));
+  return screen.getByRole('dialog', { name: 'Spend' });
 };
 
 beforeAll(async () => {
@@ -67,14 +67,31 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('the spend chip of the Lead head', () => {
-  it('says the run spend on the chip and the split of Lead and agents in the popover', () => {
+  it('names the spend only on the chip, with no limit in its name', () => {
+    render(<LeadSpendChip session={SESSION} treeId={TREE_ID} facts={FACTS} figures={FIGURES} />);
+
+    expect(screen.queryByRole('button', { name: /Limit/ })).toBeNull();
+    screen.getByRole('button', { name: 'Spend $0.85' });
+  });
+
+  it('shows the total on top, then the Lead, the top agents and the rest folded', () => {
     const popover = show();
 
-    within(popover).getByText('This run');
-    within(popover).getByText('Lead');
-    within(popover).getByText('Agents');
-    within(popover).getByText('Lead share');
-    within(popover).getByText('Counted to limit');
+    const total = popover.querySelector('[data-spend-total]');
+    expect(total?.textContent).toBe('This run$0.85');
+    expect(
+      within(popover)
+        .getAllByRole('listitem')
+        .map((row) => row.textContent),
+    ).toEqual(['Lead$0.60 · 70%', 'Implementer$0.20', '2 more$0.05']);
+  });
+
+  it('says counted and reserved on one quiet line from the same figures as the limit', () => {
+    const popover = show();
+
+    expect(popover.querySelector('[data-spend-limit-line]')?.textContent).toBe(
+      'Counted to limit $0.85 · Reserved $0.40',
+    );
   });
 
   it('holds no limit form, and Change the limit opens the limit in the chat box and closes', () => {
@@ -82,11 +99,12 @@ describe('the spend chip of the Lead head', () => {
     window.addEventListener(autoLimitOpenEvent({ treeId: TREE_ID }), opened);
     const popover = show();
 
+    expect(within(popover).queryByRole('textbox')).toBeNull();
     expect(within(popover).queryByLabelText('Limit in dollars')).toBeNull();
     fireEvent.click(within(popover).getByRole('button', { name: 'Change the limit' }));
 
     expect(opened).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole('dialog', { name: 'Spend and limit' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Spend' })).toBeNull();
     window.removeEventListener(autoLimitOpenEvent({ treeId: TREE_ID }), opened);
   });
 });

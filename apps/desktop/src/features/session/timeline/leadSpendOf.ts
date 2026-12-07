@@ -10,11 +10,18 @@ type Params = {
   readonly sinceMs?: number | null;
 };
 
+export type HelperSpend = Readonly<{
+  agentId: AgentId;
+  name: string;
+  usd: number;
+}>;
+
 export type LeadSpend = Readonly<{
   ownUsd: number;
   runUsd: number;
   hasHelpers: boolean;
   isForRequest: boolean;
+  helpers: ReadonlyArray<HelperSpend>;
 }>;
 
 export const leadSpendOf = ({
@@ -28,10 +35,15 @@ export const leadSpendOf = ({
     sinceMs === null
       ? records
       : records.filter((record) => Date.parse(record.recordedAt) >= sinceMs);
+  const runSpend = agentSpendById({ records: counted, agents, agentRunHistory });
+  const children = agents.filter((agent) => agent.parentAgentId === agentId);
   return {
     ownUsd: agentOwnSpendById({ records: counted, agents, agentRunHistory }).get(agentId) ?? 0,
-    runUsd: agentSpendById({ records: counted, agents, agentRunHistory }).get(agentId) ?? 0,
-    hasHelpers: agents.some((agent) => agent.parentAgentId === agentId),
+    runUsd: runSpend.get(agentId) ?? 0,
+    hasHelpers: children.length > 0,
     isForRequest: sinceMs !== null,
+    helpers: children
+      .map((agent) => ({ agentId: agent.id, name: agent.name, usd: runSpend.get(agent.id) ?? 0 }))
+      .sort((left, right) => right.usd - left.usd),
   };
 };

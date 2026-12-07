@@ -313,9 +313,14 @@ the page (`data-session-head-band`, `z-40`), and `useHeadInset` writes its heigh
 (`relative`, `-top` and a height of 100% plus the inset, the same reach-under a
 `ScrollFade` uses, never a margin) and its `RevealRegion` pads the pinned overlay by it, so
 content scrolls under the title row, the crumbs or tabs and the pinned rows alike, behind
-one opaque `sticky-surface-head`. A page that is not a `PaneShell` starts below the head. The head breathes through two tokens, never per page: `PANE_RHYTHM.head.rows`
-(12px between the title row and the tabs or crumbs) and `PANE_RHYTHM.head.under` (20px under
-the head before the page starts). Inside a page header the blocks (the title with its meta
+one opaque `sticky-surface-head`. A page that is not a `PaneShell` starts below the head. The head is compact and breathes through three tokens, never per page: `PANE_RHYTHM.head.trail`
+(the 24px trail row of a detail page: the session name as the first crumb, the crumbs up to the
+parent, New and Close as icons), `PANE_RHYTHM.head.rows` (8px between the trail, the title row
+and the tabs) and `PANE_RHYTHM.head.under` (12px under the head before the page starts). The
+page is named once: by its title row, or by the last crumb when the page draws no title row.
+The open head is 100px on the Lead page, 144px on the branch page with its tabs and 96px on the
+Overview; `validate-scenes --only head-height` reads them in both themes and fails a row
+whose text is off its centre or a head off the left edge of the page's content. Inside a page header the blocks (the title with its meta
 line, the tabs, the toolbar) sit `PANE_RHYTHM.block` (12px) apart; a title and its meta line
 stay one block. The gutter is 24px a side, 16px once the
 pane is under 720px wide. The gutter switch is a container query on the pane
@@ -386,7 +391,7 @@ A page root names its kind (`page="overview"`, `page="terminal"`) and
 | Measure | Pages                                                                                                                                                      |
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | column  | Overview, Runs, a run, an Auto run, Artifacts, a plan or report, Questions, the branch pages, Tasks, Workflows, Settings, Monitoring, Notifications, Guide |
-| reading | an agent: session head, transcript and composer                                                                                                            |
+| reading | an agent: transcript and composer, on the column's left edge (its session head takes the column)                                                           |
 | measure | the chat room (header, thread, composer)                                                                                                                   |
 | full    | the Board, the Terminal, the Browser                                                                                                                       |
 
@@ -451,12 +456,12 @@ Four width tiers, one rule each:
 | Tier    | Width                 | Used by                                                                                                                |
 | ------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | measure | `--measure`, 720px    | prose: plan prose, comment and note bodies, a Brief, the chat room (`PANE_RHYTHM.prose`, `PageColumn width="measure"`) |
-| reading | `--reading`, 880px    | an agent conversation, centred: session head, transcript and composer (`PageColumn width="reading"`)                   |
+| reading | `--reading`, 880px    | an agent conversation: transcript and composer, left aligned in the column (`PageColumn width="reading"`)              |
 | column  | `--column-max`, 960px | the page column, centred: Overview, settings, cards (`PageColumn`)                                                     |
 | full    | the pane, fluid       | work surfaces, from the pane's left edge: the terminal, Tasks lists, the Board (`PageColumn width="full"`)             |
 
-The agent page claims the reading column in the session head (`claim({ part: 'reading' })` from
-`useReadingClaim`), so the head row shares the transcript's left edge.
+The session head takes the column on every session page. The reading tier sits on
+the column's edges and caps each child at 880px, so the transcript shares the head's left edge.
 
 A body that owns its scroll (`scroll="self"`: the agent transcript and its
 composer) puts its own `PageColumn` around the scrolling content and the
@@ -477,8 +482,7 @@ the column minimum (560px plus gutters); under that the drawer lies over the
 page. Closing the drawer slides the column back. It is one 200ms
 ease-out width transition on the drawer's track (`DURATION_BASE_MS`), so the column's centre follows
 it in the same frames; it is off under `prefers-reduced-motion`. A route change
-never moves the column, with or without a drawer, except into an agent page: its
-reading column is 80px narrower, so the head moves in by 40px. The pure geometry is
+never moves the column, with or without a drawer, an agent page included. The pure geometry is
 `pageBoxOf` in `packages/ui/src/drawerGeometry.ts`.
 
 No view picks its own width or its own centring. The column changes only when
@@ -504,9 +508,9 @@ A Session page reads as one centred column: every child, banner, card and
 footer sits on the same edges. Only prose keeps the 720px measure, aligned left
 inside the column. Tables, code and cards take the whole column.
 
-An agent conversation sits in the 880px reading column, with no exception: the session
-head, the transcript, the rows above it and its composer share one centred column
-(`PAGE_MEASURE.agent`, the `reading` width) in the space beside the
+An agent conversation sits in the 880px reading column, with no exception: the
+transcript, the rows above it and its composer share one column left aligned under the
+session head (`PAGE_MEASURE.agent`, the `reading` width) in the space beside the
 tools rail, so a line holds about 115 characters of the 15/24 message text (`text-prose`).
 The chat room keeps the centred 720 `measure`.
 Tables and code scroll inside the column. A user or injected card keeps a fixed

@@ -104,7 +104,7 @@ type SpendParams = {
 };
 
 const shareOf = ({ ownUsd, runUsd }: SpendParams) =>
-  leadShareOf({ spend: { ownUsd, runUsd, hasHelpers: true, isForRequest: false } });
+  leadShareOf({ spend: { ownUsd, runUsd, hasHelpers: true, isForRequest: false, helpers: [] } });
 
 describe('leadShareOf', () => {
   it('flags a Harborline run where the Lead turns cost more than a quarter', () => {

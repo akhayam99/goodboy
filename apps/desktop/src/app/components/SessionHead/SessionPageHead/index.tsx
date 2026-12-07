@@ -1,5 +1,5 @@
 import { useContext } from 'react';
-import { PAGE_MEASURE, PageColumn, PANE_RHYTHM, PaneTitleRow, cn } from '@goodboy/ui';
+import { PageColumn, PANE_RHYTHM, cn } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
 import { OverviewTitle } from '../../../../features/session/components/SessionOverviewPane/OverviewTitle';
 import { SessionCrumbs } from '../../../../features/session/components/SessionCrumbs';
@@ -12,9 +12,8 @@ type Props = {
 
 export const SessionPageHead = ({ session }: Props) => {
   const slots = useContext(SessionHeadSlotsContext);
-  const width = slots?.isReadingClaimed === true ? PAGE_MEASURE.agent : 'column';
   return (
-    <PageColumn width={width}>
+    <PageColumn width="column">
       <header
         data-session-head=""
         data-head-nav="crumbs"
@@ -24,13 +23,18 @@ export const SessionPageHead = ({ session }: Props) => {
           PANE_RHYTHM.headerInset,
         )}
       >
-        <PaneTitleRow
-          title={<OverviewTitle session={session} />}
-          isHeading={false}
-          actions={<SessionHeadActions session={session} isDetail />}
-        />
-        <div className="flex min-w-0 items-center gap-3">
-          <SessionCrumbs session={session} />
+        <div
+          data-session-trail=""
+          className={cn('flex min-w-0 items-center justify-between gap-3', PANE_RHYTHM.head.trail)}
+        >
+          <SessionCrumbs
+            session={session}
+            name={<OverviewTitle session={session} isTrail />}
+            isPageNamed={slots?.isPageClaimed === true}
+          />
+          <div className="flex shrink-0 items-center gap-1">
+            <SessionHeadActions session={session} isDetail />
+          </div>
         </div>
         {slots === null ? null : (
           <div

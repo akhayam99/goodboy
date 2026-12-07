@@ -385,7 +385,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
   const isChanges = tab === 'files' && identity.mountPath !== null && !isWritingReview;
 
   const head = (
-    <div className={cn('flex min-w-0 flex-col', PANE_RHYTHM.block)}>
+    <div className={cn('flex min-w-0 flex-col', PANE_RHYTHM.head.rows)}>
       <JobBanner sessionId={sessionId} worktreePath={identity.mountPath} />
       <BranchHeader
         sessionId={sessionId}

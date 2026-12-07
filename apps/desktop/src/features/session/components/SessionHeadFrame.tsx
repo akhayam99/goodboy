@@ -14,7 +14,7 @@ type Props = {
 
 type Claims = Readonly<Record<HeadClaimParams['part'], number>>;
 
-const NO_CLAIMS: Claims = { page: 0, reading: 0 };
+const NO_CLAIMS: Claims = { page: 0 };
 
 export const SessionHeadFrame = ({ head, children }: Props) => {
   const [frame, setFrame] = useState<HTMLElement | null>(null);
@@ -38,7 +38,6 @@ export const SessionHeadFrame = ({ head, children }: Props) => {
       lead,
       frame,
       isPageClaimed: claims.page > 0,
-      isReadingClaimed: claims.reading > 0,
       setPage,
       claim,
     }),

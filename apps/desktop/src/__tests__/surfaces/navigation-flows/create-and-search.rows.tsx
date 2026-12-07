@@ -218,7 +218,7 @@ export const CREATE_AND_SEARCH_ROWS: ReadonlyArray<Row> = [
     name: 'overview: New opens its menu, and Start a run opens the field on Runs',
     covers: ['overview.new'],
     open: async () => {
-      await clickButton(/^New$/);
+      await clickButton(/^New in this session$/);
       fireEvent.click(await screen.findByRole('menuitem', { name: 'Start…' }));
       await settle();
     },

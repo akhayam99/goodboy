@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { formatUsd, ICON_SIZE, useDropdown } from '@goodboy/ui';
 import { CircleDollarSign } from '@goodboy/ui/icons';
 import type { AutoBudgetFacts } from '@goodboy/core/auto';
@@ -12,6 +13,7 @@ import { AUTO_LIMIT_COPY } from '../../autoLimitCopy';
 import { useAutoTreeLimit } from '../../useAutoTreeLimit';
 import { autoLimitOpenEvent } from '../autoLimitOpenEvent';
 import { autoLimitWordsOf } from '../autoLimitWordsOf';
+import { leadLimitFiguresOf } from '../leadLimitFiguresOf';
 import { useAutoTreeCap } from '../useAutoTreeCap';
 
 type Props = {
@@ -100,16 +102,12 @@ export const LeadLimitSetting = ({ session, treeId, facts }: Props) => {
     >
       <div className="flex flex-col gap-3 p-3">
         <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-meta tabular-nums">
-          <dt className="text-muted-foreground">Counted to limit</dt>
-          <dd className="text-right text-foreground">{formatUsd(facts.spentUsd)}</dd>
-          <dt className="text-muted-foreground">Reserved</dt>
-          <dd className="text-right text-foreground">{formatUsd(facts.reservedUsd)}</dd>
-          {turns === 0 ? null : (
-            <>
-              <dt className="text-muted-foreground">Turns</dt>
-              <dd className="text-right text-foreground">{turns}</dd>
-            </>
-          )}
+          {leadLimitFiguresOf({ facts, turns }).map((figure) => (
+            <Fragment key={figure.key}>
+              <dt className="text-muted-foreground">{figure.label}</dt>
+              <dd className="text-right text-foreground">{figure.value}</dd>
+            </Fragment>
+          ))}
         </dl>
         <LimitAmountForm
           label="Limit for this Lead"

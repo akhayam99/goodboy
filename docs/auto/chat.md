@@ -45,9 +45,10 @@ a run switcher right after it (`AgentPageHead`, `LeadStateBadge`), and at the ri
 **Stop** while it runs and a `⋯` menu (`LeadHeadTail`). The limit sits in the chat
 box footer (`LeadLimitSetting`). No settings or glance line sits under it.
 
-- The session name is one click to the Overview (`OverviewTitle`), with no menu,
-  and Back from the Overview returns to the run. The first crumb, **Back to
-  Overview**, does the same. A long run title cuts first; both show whole on hover.
+- The session name, the first crumb of the trail, is one click to the Overview
+  (`OverviewTitle`), with no menu, and Back from the Overview returns to the run.
+  The run title shows once, in the title row. A long run title cuts first; both
+  show whole on hover.
 - The run title is the first line of the ask (`autoRootTitleOf`), carried by the
   tree view (`AutoTreeView.rootAsk`, `readFirstUserText`) so no transcript loads:
   the root's first `operator_text`, else its first `user_text` not marked
@@ -60,10 +61,15 @@ box footer (`LeadLimitSetting`). No settings or glance line sits under it.
   the head; the Runs rows say them.
 - The limit setting (`LeadLimitSetting`) sits in the composer footer after the
   level chip, and is the only limit control of a Lead. Its popover, **Spend
-  and limit**, holds the figures (`leadSpendRowsOf`: this run or this request, then
-  the Lead and its agents and the Lead share only when agents spent), **Counted to limit**,
-  **Reserved**, **Turns** and the limit form. A share above a quarter on a run above 0.50 USD
-  reads in the warning tone.
+  and limit**, holds **Counted to limit**, **Reserved** and **Turns**
+  (`leadLimitFiguresOf`) and the limit form.
+- The spend chip in the head (`LeadSpendChip`, named "Spend $x") opens a read only
+  popover: the total of this run or this request on top, then the Lead with its
+  share, then the three costliest agents and the rest folded into "n more"
+  (`leadSpendRowsOf`), then counted and reserved on one quiet line from the same
+  `leadLimitFiguresOf`, then **Change the limit**, which opens the footer setting
+  (`autoLimitOpenEvent`). A share above a quarter on a run above 0.50 USD reads in
+  the warning tone.
 - The menu holds **Reply length** first (`LeadReplyLength`, `useLeadReplyLength`,
   one write of `setAgentVerbosity` for this Lead that keeps the latest pick and,
   on a failure, keeps the old length and says why), then **Rename** and **Mark

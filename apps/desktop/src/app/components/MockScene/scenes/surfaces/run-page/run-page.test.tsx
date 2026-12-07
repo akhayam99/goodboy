@@ -90,7 +90,7 @@ describe('the run page scenes', () => {
     const page = partOf({ root: head, selector: '[data-session-head-page]' });
     expect(page.contains(titles[0] ?? page)).toBe(true);
     expect(within(head).queryByRole('button', { name: /^Limit: / })).toBeNull();
-    within(head).getByRole('button', { name: /^Spend .*\. Limit: / });
+    within(head).getByRole('button', { name: /^Spend / });
     expect(screen.getAllByRole('button', { name: /^Limit: / })).toHaveLength(1);
     expect(head.querySelectorAll('[data-session-crumbs]')).toHaveLength(1);
     expect(head.querySelector('[data-session-head-meta]')).toBeNull();

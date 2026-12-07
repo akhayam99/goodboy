@@ -134,9 +134,9 @@ describe('New session draft and the New forms', () => {
     expect(
       document.querySelector('[data-overview-card="needs-you"], [data-overview-card="branches"]'),
     ).toBeNull();
-    expect(screen.getByRole('button', { name: 'New' }).getAttribute('data-variant')).toBe(
-      'secondary',
-    );
+    expect(
+      screen.getByRole('button', { name: 'New in this session' }).getAttribute('data-variant'),
+    ).toBe('ghost');
     expect(screen.getByRole('button', { name: 'Start' }).getAttribute('data-variant')).toBe(
       'primary',
     );

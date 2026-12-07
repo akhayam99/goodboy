@@ -271,7 +271,9 @@ describe('content column contract', () => {
 
     expect(source).toMatch(/column: `mx-auto max-w-\[var\(--column-frame\)\]/);
     expect(source).toMatch(/measure: `mx-auto max-w-\[var\(--measure-frame\)\]/);
-    expect(source).toMatch(/reading: `mx-auto max-w-\[var\(--reading-frame\)\]/);
+    expect(source).toMatch(
+      /reading: `mx-auto max-w-\[var\(--column-frame\)\] \$\{GUTTER_CLASS\} \*:max-w-\[var\(--reading\)\]`/,
+    );
     expect(source).toMatch(/full: GUTTER_CLASS,/);
     const centred = walk(FEATURES)
       .map(toKey)
