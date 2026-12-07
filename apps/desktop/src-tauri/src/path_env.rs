@@ -99,7 +99,7 @@ pub fn guard_windows_spawn(command: &mut Command) -> std::io::Result<()> {
     if !launch::is_batch(std::path::Path::new(command.get_program())) {
         return Ok(());
     }
-    let Some(arg) = launch::unsafe_batch_arg(command.get_args()) else {
+    let Some(arg) = launch::refused_batch_arg(command.get_args()) else {
         return Ok(());
     };
     Err(std::io::Error::new(

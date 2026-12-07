@@ -112,7 +112,7 @@ pub(crate) fn is_batch(path: &Path) -> bool {
     has_extension(path, &["cmd", "bat"])
 }
 
-pub(crate) fn unsafe_batch_arg<'a>(args: impl IntoIterator<Item = &'a OsStr>) -> Option<String> {
+pub(crate) fn refused_batch_arg<'a>(args: impl IntoIterator<Item = &'a OsStr>) -> Option<String> {
     args.into_iter()
         .map(|arg| arg.to_string_lossy().into_owned())
         .find(|arg| arg.contains(['\r', '\n', '%']))
@@ -244,20 +244,7 @@ pub(crate) fn plan_resolved(resolved: PathBuf, find_node: &dyn Fn() -> Option<Pa
 
 #[cfg(windows)]
 pub(crate) fn is_native_binary(path: &Path) -> bool {
-    use std::os::windows::ffi::OsStrExt;
-
-    #[link(name = "kernel32")]
-    extern "system" {
-        fn GetBinaryTypeW(application_name: *const u16, binary_type: *mut u32) -> i32;
-    }
-
-    let wide: Vec<u16> = path
-        .as_os_str()
-        .encode_wide()
-        .chain(std::iter::once(0))
-        .collect();
-    let mut kind: u32 = 0;
-    unsafe { GetBinaryTypeW(wide.as_ptr(), &mut kind) != 0 }
+    crate::proc::native_binary::is_native_binary(path)
 }
 
 #[cfg(not(windows))]

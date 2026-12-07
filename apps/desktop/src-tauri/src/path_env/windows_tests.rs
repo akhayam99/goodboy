@@ -129,7 +129,8 @@ fn an_npm_cmd_shim_is_unwrapped_to_node_and_runs_its_script() {
     );
     let mut path = vec![scratch.0.clone()];
     path.extend(node.parent().map(PathBuf::from));
-    let env = env_with(&std::env::join_paths(path).expect("join"), None);
+    let joined = std::env::join_paths(path).expect("join");
+    let env = env_with(std::path::Path::new(&joined), None);
     let planned = plan("payments-api", &env).expect("found");
     assert_eq!(planned.program, node);
     assert_eq!(planned.args, vec![script.into_os_string()]);

@@ -3,8 +3,8 @@ use std::path::{Path, PathBuf};
 
 use super::install_dirs::windows_install_dirs;
 use super::launch::{
-    codex_native, env_value, extensions_of, is_batch, plan_resolved, resolve_in, shim_target,
-    unsafe_batch_arg, Launch,
+    codex_native, env_value, extensions_of, is_batch, plan_resolved, refused_batch_arg, resolve_in,
+    shim_target, Launch,
 };
 
 struct Scratch(PathBuf);
@@ -253,10 +253,10 @@ fn batch_files_refuse_line_breaks_and_percent_signs() {
     assert!(is_batch(Path::new("run.bat")));
     assert!(!is_batch(Path::new("claude.exe")));
     let safe: [&std::ffi::OsStr; 2] = ["--model".as_ref(), "a b & c".as_ref()];
-    assert_eq!(unsafe_batch_arg(safe), None);
+    assert_eq!(refused_batch_arg(safe), None);
     for bad in ["50%", "line\nbreak", "carriage\rreturn"] {
         let args: [&std::ffi::OsStr; 1] = [bad.as_ref()];
-        assert_eq!(unsafe_batch_arg(args).as_deref(), Some(bad));
+        assert_eq!(refused_batch_arg(args).as_deref(), Some(bad));
     }
 }
 
