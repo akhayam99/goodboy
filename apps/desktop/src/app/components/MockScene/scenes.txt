@@ -322,6 +322,7 @@ diff-peek-open
 diff-threads
 diff-tree-indent
 dock-card-pull-request
+dock-chrome-bottom-terminal
 dock-chrome-merged
 dock-chrome-monitor
 dock-chrome-shells

@@ -1,6 +1,7 @@
 import type { SessionId } from '@goodboy/types';
 import { dockFitProbe } from '@goodboy/ui';
-import { LayoutGrid, RotateCcw } from '@goodboy/ui/icons';
+import { LayoutGrid, PanelBottom, PanelRight, RotateCcw } from '@goodboy/ui/icons';
+import { dockPlaceMoveOf } from '../../../store/slices/drawer/dockPlaceMoveOf';
 import { useAppStore } from '../../../store';
 import { dockMovesOf, type DockMove } from '../../../store/slices/drawer/dockMovesOf';
 import { gridAtRest } from '../../../store/slices/drawer/gridAtRest';
@@ -114,6 +115,24 @@ export const dockPanelEntries = ({ grid, sessionId }: Params): ReadonlyArray<Pal
     step: () => moveStepOf({ kind, sessionId }),
     run: () => undefined,
   }));
+  const places: ReadonlyArray<PaletteEntry> = grid.columns.flat().flatMap((panel) => {
+    const kind = toolOf({ kind: panel.kind });
+    const place = kind === null ? null : dockPlaceMoveOf({ grid, kind });
+    if (kind === null || place === null) {
+      return [];
+    }
+    return [
+      {
+        key: `dock-place:${kind}:${place.to}`,
+        label: `Move ${PANEL_NAMES[kind]} to the ${place.to}`,
+        kind: 'action',
+        group: 'action',
+        icon: place.to === 'bottom' ? PanelBottom : PanelRight,
+        run: () =>
+          void useAppStore.getState().moveDockPanel({ sessionId, kind, target: place.target }),
+      },
+    ];
+  });
   const isAtRest = storedDockGridOf({ grid: gridAtRest({ grid }) }) === storedDockGridOf({ grid });
   const reset: ReadonlyArray<PaletteEntry> = isAtRest
     ? []
@@ -127,5 +146,5 @@ export const dockPanelEntries = ({ grid, sessionId }: Params): ReadonlyArray<Pal
           run: () => void useAppStore.getState().resetDockGrid({ sessionId }),
         },
       ];
-  return [...moves, ...reset];
+  return [...places, ...moves, ...reset];
 };
