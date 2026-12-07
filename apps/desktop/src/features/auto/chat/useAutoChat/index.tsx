@@ -11,14 +11,15 @@ import { approvedPlanLabelOf } from '../../plan/approvedPlanReply';
 import { AutoDelegationLines } from '../AutoDelegationLines';
 import { autoDockStopOf } from '../autoDockStopOf';
 import { isAutoTreeAtRestOf } from '../isAutoTreeAtRestOf';
+import { isFoldableLeadText } from '../isFoldableLeadText';
 import { AutoDock } from '../AutoDock';
 import { AutoTurnCard } from '../AutoTurnCard';
 import { AutoWorkTime } from '../AutoWorkTime';
 import { mountedLineOf } from '../mountedLineOf';
-import { batchesOf } from '../batchesOf';
-import { mergedBatchesOf } from '../mergedBatchesOf';
+import { turnAgentsOf } from '../turnAgentsOf';
 import { composerPlaceholderOf } from '../composerPlaceholderOf';
 import { useAutoTreeActions } from '../useAutoTreeActions';
+import { useCommentRunQuote } from '../../hooks/useCommentRunQuote';
 import { scrollToTrace } from '../trace/scrollToTrace';
 import { traceInsertionOf } from '../trace/traceInsertionOf';
 import { traceSegmentsOf } from '../trace/traceSegmentsOf';
@@ -52,27 +53,36 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
   const view = tree?.kind === 'root' ? tree.view : null;
   const child = useAutoChildChat({ session, agent, tree });
 
+  const commentQuote = useCommentRunQuote({ sessionId: session.id, agent });
+
   const segments = useMemo(() => (view === null ? [] : traceSegmentsOf({ view })), [view]);
 
   const insertions = useMemo(() => {
     if (view === null) {
       return undefined;
     }
-    const merged = mergedBatchesOf({ batches: batchesOf({ view }) });
+    const turns = turnAgentsOf({ view });
     const traced = new Set(segments.flatMap((segment) => [...segment.delegationIds]));
-    const cardBatches = merged
-      .map((batch) => ({
-        ...batch,
-        delegations: batch.delegations.filter((delegation) => !traced.has(delegation.id)),
+    const cardTurns = turns
+      .map((turn) => ({
+        ...turn,
+        delegations: turn.delegations.filter((delegation) => !traced.has(delegation.id)),
       }))
-      .filter((batch) => batch.delegations.length > 0);
-    const cards = cardBatches.map((batch): TranscriptInsertion => ({
+      .filter((turn) => turn.delegations.length > 0);
+    const cards = cardTurns.map((batch): TranscriptInsertion => ({
       key: batch.key,
       beforeMs: batch.beforeMs,
       claimsReply: ({ text }) => approvedPlanLabelOf({ text }) !== null,
-      node: ({ replies }) => (
+      claimsLead: ({ text }) => isFoldableLeadText({ text }),
+      node: ({ replies, leadLines }) => (
         <AutoWorkTime session={session}>
-          <AutoTurnCard delegations={batch.delegations} replies={replies}>
+          <AutoTurnCard
+            view={view}
+            delegations={batch.delegations}
+            agents={agents}
+            replies={replies}
+            leadLines={leadLines}
+          >
             <AutoDelegationLines
               sessionId={session.id}
               view={view}
@@ -91,14 +101,13 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
         view,
         segment,
         beforeMs:
-          merged.find((batch) =>
-            batch.delegations.some((delegation) => segment.delegationIds.has(delegation.id)),
-          )?.beforeMs ?? null,
+          turns.find((turn) => [...segment.delegationIds].some((id) => turn.spawnedIds.has(id)))
+            ?.beforeMs ?? null,
         onOpenChild: openChild,
         onOpenArtifact: openArtifact,
       }),
     );
-    const lines = [...traces, ...cards];
+    const lines = [...(commentQuote === null ? [] : [commentQuote]), ...traces, ...cards];
     const tail: TranscriptInsertion = {
       key: `auto-tail-${view.tree.id}`,
       beforeMs: null,
@@ -121,7 +130,7 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
             },
           ];
     return [...lines, ...mountedLine, tail];
-  }, [view, segments, agents, openChild, openArtifact, session]);
+  }, [view, segments, agents, openChild, openArtifact, session, commentQuote]);
 
   const now = traceNowOf({ segments });
 

@@ -36,7 +36,9 @@ describe('journey: session tabs, crumbs, the back button and Esc', () => {
   it('opens the artifact page under a crumb row with Artifacts as its parent', async () => {
     await journey.mount({ name: 'u27-breadcrumbs-after-artifact-light' });
 
-    expect(journey.crumbsOf()[0]).toBe('Overview');
+    expect(journey.crumbsOf()[0]).toBe(
+      journey.partOf({ selector: '[data-testid="overview-title"]' }).textContent,
+    );
     expect(journey.crumbsOf()[1]).toBe('Artifacts');
     expect(journey.view().target?.kind).toBe('artifact');
 

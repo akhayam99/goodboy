@@ -45,9 +45,10 @@ a run switcher right after it (`AgentPageHead`, `LeadStateBadge`), and at the ri
 **Stop** while it runs and a `⋯` menu (`LeadHeadTail`). The limit sits in the chat
 box footer (`LeadLimitSetting`). No settings or glance line sits under it.
 
-- The session name is one click to the Overview (`OverviewTitle`), with no menu,
-  and Back from the Overview returns to the run. The first crumb, **Back to
-  Overview**, does the same. A long run title cuts first; both show whole on hover.
+- The session name, the first crumb of the trail, is one click to the Overview
+  (`OverviewTitle`), with no menu, and Back from the Overview returns to the run.
+  The run title shows once, in the title row. A long run title cuts first; both
+  show whole on hover.
 - The run title is the first line of the ask (`autoRootTitleOf`), carried by the
   tree view (`AutoTreeView.rootAsk`, `readFirstUserText`) so no transcript loads:
   the root's first `operator_text`, else its first `user_text` not marked
@@ -60,10 +61,15 @@ box footer (`LeadLimitSetting`). No settings or glance line sits under it.
   the head; the Runs rows say them.
 - The limit setting (`LeadLimitSetting`) sits in the composer footer after the
   level chip, and is the only limit control of a Lead. Its popover, **Spend
-  and limit**, holds the figures (`leadSpendRowsOf`: this run or this request, then
-  the Lead and its agents and the Lead share only when agents spent), **Counted to limit**,
-  **Reserved**, **Turns** and the limit form. A share above a quarter on a run above 0.50 USD
-  reads in the warning tone.
+  and limit**, holds **Counted to limit**, **Reserved** and **Turns**
+  (`leadLimitFiguresOf`) and the limit form.
+- The spend chip in the head (`LeadSpendChip`, named "Spend $x") opens a read only
+  popover: the total of this run or this request on top, then the Lead with its
+  share, then the three costliest agents and the rest folded into "n more"
+  (`leadSpendRowsOf`), then counted and reserved on one quiet line from the same
+  `leadLimitFiguresOf`, then **Change the limit**, which opens the footer setting
+  (`autoLimitOpenEvent`). A share above a quarter on a run above 0.50 USD reads in
+  the warning tone.
 - The menu holds **Reply length** first (`LeadReplyLength`, `useLeadReplyLength`,
   one write of `setAgentVerbosity` for this Lead that keeps the latest pick and,
   on a failure, keeps the old length and says why), then **Rename** and **Mark
@@ -95,18 +101,78 @@ session head draw none: their page head holds the state right after the title
 
 ### Cards
 
-Each cluster of agents is one soft card (`AutoTurnCard`, head `autoCardHeadOf`):
-the noun of its work (**Plan**, **Build**, **Review**), the agent count and the
-word of the loudest child, then flat rows (`AutoChildCard`,
-[children.md](children.md)).
+Every agent the Lead starts in one turn is one agents card (`AutoTurnCard`, head
+`autoCardHeadOf`): the noun of its work (**Plan**, **Build**, **Review**), the
+agent count, `agentsCardProgressOf` (**2 of 3 done**) and the word of the
+loudest child. Under the head, `AgentsCardStrip` draws one segment per agent
+in the hue of its role (`agentRoleToneOf`, neutral for an unknown role). Done is
+solid. Running is solid up to its time over the expected time
+(`agentRunFractionOf`, the estimate the row clock shows) and the same hue
+translucent after it; with no estimate the whole segment is translucent and
+pulses. Queued is a thin translucent segment. Failed stays red and needs you
+amber. Reduced motion draws no growth transition. Then one row each
+(`AgentsCardRow`, rows from `agentRowsOf`, one state from `agentRowStateOf`).
+The trace keeps `AutoChildCard` ([children.md](children.md)).
 
-- A batch sits where the Lead launched it: before the first message sent after
-  its first agent started, never moved by a join or a poll.
+- A row reads: state mark (`AgentsCardMark`: a breathing dot while it runs, a
+  check once done, a cross for failed, a stop mark, an amber dot when it needs
+  you), the role, one line, the time and the cost, in two right-aligned
+  tabular columns so the numbers line up from row to row. The line is the title
+  while it runs and the last summary once done; a failed, stopped or blocked row
+  reads **Failed: reason** (`agentRowLineOf`): the words the agent gave, else
+  what it needs, else the checks that failed, else the title with the state on
+  the mark. Raw step tags never show. The model is the tooltip of the role,
+  never on the row. A row opens its agent, and keeps its menu.
+- The time is the active clock (`DelegationClock`). While the agent runs and
+  the workspace has history for its role and model, it reads **1m 40s of ≈ 4m**
+  (`workEstimateFor`, key from `agentEstimateKeyOf`); with no history it is the
+  plain clock, never a guess, and a settled row keeps its final time. The cost
+  is the agent's spend (`useAgentSpendById`) and stays empty until it is at
+  least a cent.
+- A row that appears after the card was first drawn fades in (`animate-fade-in`),
+  and the mark of an agent that settles pops in (`mark-pop`). `useRowArrivals`
+  remembers the rows of the first draw, so nothing moves on load. Under reduced
+  motion the rows draw no class that animates.
+- A settled card with more than six rows folds its done rows behind **Show n
+  finished** (`agentsCardFoldOf`). A failed, stopped or waiting row stays open,
+  and nothing folds while one agent still runs. The open state lives in the
+  window only (`useState`).
+- A turn sits where the Lead launched its first agent: before the first message
+  sent after it, never moved by a join or a poll. A new card starts only after
+  your next message (`turnAgentsOf`).
 - Your plan approval is a quiet line at the head of the next card, **You ·
   Approved plan v1**, never a bubble: an insertion with `claimsReply` takes the
   replies `claimedRepliesOf` gives it, text from `approvedPlanReply`. A message
   you write stays a bubble.
+- The short messages the Lead writes between its spawns in one turn fold into
+  the card as one faint **Lead** line with a count (`AutoCardLead`, a message is
+  short when `isFoldableLeadText` says so: at most 280 characters and no
+  question). The line expands on click and folds again. The Lead's last message
+  of the turn and every longer message or question stay in the chat, whole. The
+  card asks for them with `claimsLead`, and `claimedLeadLinesOf` gives it the
+  messages between your two messages, in the same pass as the replies.
 - The text Auto built for its Lead is never drawn.
+
+### The comment quote
+
+A Lead that started from review comments (`sourceKind: 'comment_run'`) opens its
+chat with the comments quoted once (`useCommentRunQuote`, `CommentRunQuote`), above
+the first message of the run. The app draws it, the model does not: the
+instruction the Lead gets (`commentRunQuoteOf`) says the chat already shows the
+comments, so the Lead does not paste them again.
+
+- One box holds every comment. Each shows the author (**Your note** for a local
+  note), the file and line, **Resolved on GitHub** once the host says so, and the
+  body through `CommentBody`: boilerplate lines such as severity tags and bot
+  footers are dropped (`commentBodyOf`, the rules of `commentPreviewOf`),
+  markdown is rendered, and the body is clamped to three lines for one comment
+  and two for several, with **Show more**.
+- The insertion key is the agent, so the quote shows once per run. A resume, or
+  any later message, never draws it again. A comment the branch has not loaded
+  is left out, and a run with none loaded draws no quote.
+- `parseInline` takes a backslash before a mark as that mark (`\(` reads `(`) and
+  trims one space on each side of a code span, as CommonMark does, for every
+  comment and chat message. A fenced block keeps its backslashes.
 
 ### The trace
 

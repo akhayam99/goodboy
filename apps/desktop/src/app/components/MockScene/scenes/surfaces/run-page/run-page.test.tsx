@@ -90,7 +90,7 @@ describe('the run page scenes', () => {
     const page = partOf({ root: head, selector: '[data-session-head-page]' });
     expect(page.contains(titles[0] ?? page)).toBe(true);
     expect(within(head).queryByRole('button', { name: /^Limit: / })).toBeNull();
-    within(head).getByRole('button', { name: /^Spend .*\. Limit: / });
+    within(head).getByRole('button', { name: /^Spend / });
     expect(screen.getAllByRole('button', { name: /^Limit: / })).toHaveLength(1);
     expect(head.querySelectorAll('[data-session-crumbs]')).toHaveLength(1);
     expect(head.querySelector('[data-session-head-meta]')).toBeNull();
@@ -125,7 +125,7 @@ describe('the run page scenes', () => {
     await mount({ name: 'run-page-plan' });
 
     const card = screen.getByRole('group', { name: 'Plan' });
-    expect(within(card).getAllByText('Done')).toHaveLength(1);
+    expect(within(card).getAllByRole('img', { name: 'Done' })).toHaveLength(1);
   });
 
   it('run-page-lead-next lists the choices one per row under a title with no raw id, one primary', async () => {

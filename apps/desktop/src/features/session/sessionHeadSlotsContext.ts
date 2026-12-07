@@ -1,7 +1,7 @@
 import { createContext } from 'react';
 
 export type HeadClaimParams = {
-  readonly part: 'page' | 'reading';
+  readonly part: 'page';
   readonly isClaimed: boolean;
 };
 
@@ -11,7 +11,6 @@ export type SessionHeadSlots = {
   readonly lead: HTMLElement | null;
   readonly frame: HTMLElement | null;
   readonly isPageClaimed: boolean;
-  readonly isReadingClaimed: boolean;
   readonly setPage: (node: HTMLElement | null) => void;
   readonly claim: (params: HeadClaimParams) => void;
 };

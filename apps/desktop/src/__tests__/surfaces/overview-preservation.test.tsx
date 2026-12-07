@@ -120,7 +120,7 @@ describe('Overview capabilities from the session Overview', () => {
     await mountScene({ name: 'c05-overview-blank' });
 
     screen.getByRole('button', { name: 'Add a goal' });
-    header().getByRole('button', { name: 'New' });
+    header().getByRole('button', { name: 'New in this session' });
   });
 
   it('leaves the chat provenance to Context, so the page opens on its state', async () => {
@@ -352,7 +352,7 @@ describe('Overview capabilities from the session Overview', () => {
     await mountScene({ name: 'c05-overview-archived' });
 
     header().getByRole('button', { name: /Restore/ });
-    expect(header().queryByRole('button', { name: 'New' })).toBeNull();
+    expect(header().queryByRole('button', { name: 'New in this session' })).toBeNull();
     expect(screen.queryByRole('region', { name: 'Next steps' })).toBeNull();
   });
 

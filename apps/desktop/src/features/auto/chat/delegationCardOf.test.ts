@@ -4,7 +4,6 @@ import { anAgent } from '@goodboy/types/testing';
 import { brandId, type AgentId, type IsoDateTime } from '@goodboy/types';
 import { aDelegation, aPlanRow, aView, FIXTURE_NOW } from '../testing/autoViewFixtures';
 import { artifactApprovalOf } from './artifactApprovalOf';
-import { batchesOf } from './batchesOf';
 import { cardTitleOf } from './cardTitleOf';
 import { composerPlaceholderOf } from './composerPlaceholderOf';
 import { delegationCardOf } from './delegationCardOf';
@@ -386,34 +385,7 @@ describe('delegationCardOf', () => {
   });
 });
 
-describe('batches, waiting text and composer line', () => {
-  const settled = (key: string, at: number) =>
-    aDelegation({ key, role: 'planner', state: 'settled', outcome: 'completed', settledAt: at });
-
-  it('groups delegations by batch and anchors a batch on its launch, settled or not', () => {
-    const view = aView({
-      phase: 'waiting',
-      delegations: [
-        { ...settled('a', 100), createdAt: 40 },
-        {
-          ...aDelegation({ key: 'b', role: 'implementer', state: 'running', batch: 'batch-2' }),
-          createdAt: 70,
-        },
-        {
-          ...aDelegation({ key: 'c', role: 'tester', state: 'accepted', batch: 'batch-2' }),
-          createdAt: 60,
-        },
-      ],
-    });
-
-    const batches = batchesOf({ view });
-
-    expect(batches.map((batch) => [batch.key, batch.delegations.length, batch.beforeMs])).toEqual([
-      ['batch-1', 1, 40],
-      ['batch-2', 2, 60],
-    ]);
-  });
-
+describe('waiting text and composer line', () => {
   it('says what it waits for, and nothing once the tree is not waiting', () => {
     const waiting = aView({
       phase: 'waiting',

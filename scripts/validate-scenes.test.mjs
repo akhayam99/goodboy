@@ -48,6 +48,7 @@ import {
   workSurfaceFailures,
 } from './validateScenesWorkSurfaces.mjs';
 import { frostFailures } from './validateScenesFrost.mjs';
+import { HEAD_HEIGHT_SCENES, headHeightFailures } from './validateScenesHeadHeight.mjs';
 import { releaseImageShapeFailures } from './validateScenesReleaseImageShape.mjs';
 import { readingHoldFailures } from './validateScenesReadingHold.mjs';
 import {
@@ -1078,6 +1079,56 @@ describe('titleBandFailures', () => {
         1,
       );
     }
+  });
+});
+
+describe('headHeightFailures', () => {
+  const checksOf = (failures) => failures.map((failure) => failure.check);
+
+  it('reads the Lead, the branch and the Overview head in both themes', () => {
+    assert.deepEqual(
+      HEAD_HEIGHT_SCENES.map(({ scene, height }) => `${scene} ${height}`),
+      [
+        'run-page-plan 100',
+        'run-page-plan-light 100',
+        'session-head-branch 144',
+        'session-head-branch-light 144',
+        'session-head-overview 96',
+        'session-head-overview-light 96',
+      ],
+    );
+  });
+
+  it('passes a head of the right height with its text centred', () => {
+    assert.deepEqual(
+      headHeightFailures({
+        scene: 'fixture',
+        height: 100,
+        measured: { height: 100.4, offCentre: 0.5, edgeDrift: 0 },
+      }),
+      [],
+    );
+  });
+
+  it('fails a tall head, a head off the content edge, a text off centre and a missing head', () => {
+    assert.deepEqual(
+      checksOf(
+        headHeightFailures({
+          scene: 'fixture',
+          height: 100,
+          measured: { height: 168, offCentre: 4, edgeDrift: 40 },
+        }),
+      ),
+      [
+        'the session head and its band are 100 pixels tall',
+        "the head shares the left edge of the page's content",
+        'the text of each head row sits on the centre of its row',
+      ],
+    );
+    assert.deepEqual(
+      checksOf(headHeightFailures({ scene: 'fixture', height: 96, measured: null })),
+      ['the session head is on screen'],
+    );
   });
 });
 

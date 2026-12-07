@@ -46,7 +46,7 @@ describe('PageColumn', () => {
     );
   });
 
-  it('caps a reading column at the transcript measure and centres it like the column', () => {
+  it('sits a reading column on the column edges and caps its content at the transcript measure', () => {
     render(
       <PageColumn width="reading">
         <p>Transcript</p>
@@ -58,11 +58,13 @@ describe('PageColumn', () => {
       expect.arrayContaining([
         'mx-auto',
         'w-full',
-        'max-w-[var(--reading-frame)]',
+        'max-w-[var(--column-frame)]',
+        '*:max-w-[var(--reading)]',
         'px-6',
         '@max-[720px]:px-4',
       ]),
     );
+    expect(classes).not.toContain('max-w-[var(--reading-frame)]');
     expect(classes.some((name) => name.startsWith('pr-') || name.startsWith('pl-'))).toBe(false);
   });
 

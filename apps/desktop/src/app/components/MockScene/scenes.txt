@@ -29,6 +29,18 @@ agent-running-stop
 agent-tree-lead
 agent-tree-lead-light
 agentlead
+agents-card-1-finished-dark
+agents-card-1-finished-light
+agents-card-1-running-dark
+agents-card-1-running-light
+agents-card-10-finished-dark
+agents-card-10-finished-light
+agents-card-10-running-dark
+agents-card-10-running-light
+agents-card-3-finished-dark
+agents-card-3-finished-light
+agents-card-3-running-dark
+agents-card-3-running-light
 archived-work-merged-dark
 archived-work-merged-light
 archived-work-pr-dark
@@ -794,6 +806,7 @@ u47-comment-run-compose
 u47-comment-run-finished
 u47-comment-run-working
 u47-comment-run-working-page
+u47-comment-run-working-page-light
 u47-lead-ask-long-answer
 u47-overview-rows-two-projects
 u47-scripts-branch-step

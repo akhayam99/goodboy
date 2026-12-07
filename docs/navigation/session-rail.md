@@ -67,11 +67,13 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
 - Pages sit under the head (`UnderTrailContext`), so their header adds no top
   inset and an empty one draws nothing.
 - The session title is the h1 on a tab. On a detail, whose own title row holds
-  the h1, the session title is not a heading. On every page one click on it
-  opens the Overview; F2 renames it and there is no double click
+  the h1, the session title is not a heading. On the Overview a
+  click on it renames the session; on every other page the click opens the
+  Overview. F2 renames it on both, and there is no double click
   (`OverviewTitle`).
-- A detail page is drawn by `SessionPageHead` (`SessionHead/SessionPageHead`):
-  the session title, the crumbs, then one `page` slot (`data-session-head-page`).
+- A detail page is drawn by `SessionPageHead` (`SessionHead/SessionPageHead`) on
+  the 960 column: the 24px trail (the session name, the crumbs, New and Close as
+  icons), then one `page` slot (`data-session-head-page`).
   The Lead page, the agent pages and the branch, diff, review, pull request and
   artifact pages fill that slot with `PageHeadFill`: title with its state
   right after it, actions at the right, one details line, then the page's
@@ -85,9 +87,10 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
 ### The title row
 
 - The session title, the linked key in gray mono before it
-  (`SessionOverviewPane/OverviewTitle`), then **New** and More session actions.
-- **New** (`OverviewActions`, ⌘N) is a menu from the `newForm` kind whose pick
-  opens its form in the New drawer.
+  (`SessionOverviewPane/OverviewTitle`), then **New**, More session actions and
+  Close. New and Close are icons with a tooltip on every session page.
+- **New** (`OverviewActions`, ⌘N, named "New in this session") is a menu from the
+  `newForm` kind whose pick opens its form in the New drawer.
 - **More session actions** (`⋯` over the `session` kind,
   `SessionActions/SessionLevelActions`) holds five rows (`sessionMenuOf`): **Ask
   about this session** (⌘L), **Pin session** or **Unpin session**, **Refresh
@@ -118,14 +121,13 @@ Delete asks with the registry's delete confirm ("Delete session?").
 
 A rename request (`session-header`, from the palette, the board card's menu or the
 shortcut) edits the Overview title in place while that Overview is open, else the
-board card (`CardRenameField`). A click, or Enter or F2 on the focused title, does
-the same; an archived session's title stays read only.
+board card (`CardRenameField`). A click on the title while its Overview is open,
+or Enter or F2 on the focused title on any page, does the same; an archived session's title stays read only.
 
 1. Both edit in `shared/components/TitleField`: on the Overview across the title
    row in the h1 role with a quiet underline, the linked key outside the field and
    written back before the name; on the board card in the compact density.
-2. A click puts the caret where you clicked (Enter, F2 and a request select the
-   name), so the text does not move.
+2. The field opens with the whole name selected, so typing replaces it.
 3. A `LimitRing` fills toward 120 characters (`SESSION_TITLE_MAX_LENGTH` in
    `@goodboy/types`, the one number the store clamp, the field, the goal card and
    the issue brief prompt read), labelled `84 of 120 characters`, warning from
@@ -151,35 +153,38 @@ chip edits the same limit.
 ## Crumbs
 
 On any place that is not a tab (`isTabView`: the Overview, Runs, Artifacts,
-Context), the head keeps its title
-row and draws crumbs in place of the tabs (`SessionCrumbs`).
+Context), the head draws a 24px trail row in place of the session title row
+(`SessionCrumbs` in `SessionPageHead`).
 
-- **The first crumb is the way back.** It reads Overview, carries an `ArrowLeft`
-  before its word and is named `Back to Overview` (`data-session-back`). It calls
-  `upTo` the Overview. There is no Board crumb: the Close button in the title row
-  leaves the session, and `⌘⇧H` and the menu still open the Board. The title row has
-  no back button, and there is no `Back to` line. A tab draws no crumbs.
-- `sessionCrumbsOf` returns the `crumbsOf` chain: it walks `parentPlace` from the
-  open place up to the session and prepends `Overview` (`NAMES.overview`), never
-  the session title. One crumb per object: a branch with a file or a thread open
-  is one crumb.
-- Each crumb but the last is a quiet `xs` button that calls `upTo`: a real
-  navigation, so a reload or a deep link still goes there. It lands on that place
-  as it was left, and Back returns to the page you left. The last crumb is the page (`aria-current="page"`).
-- Six crumbs or more fold (`crumbFoldOf`): the first and the last two stay, the
-  rest become one `…` crumb with a menu (`SessionCrumbFold`); a middle crumb is
-  capped at 192px.
+- **The session name is the first crumb and the way back.** It is the session
+  title in the meta role (`OverviewTitle` with `isTrail`, `data-session-back`) and
+  opens the Overview. It carries no arrow. New and Close sit at the right of the
+  trail as icons ("New in this session", "Close session"). There is no Board crumb:
+  Close leaves the session, and `⌘⇧H` and the menu still open the Board. The title
+  row has no back button. A tab draws no crumbs.
+- `sessionCrumbsOf` returns the `crumbsOf` chain (it walks `parentPlace` from the
+  open place up to the session and prepends the Overview) and stops at the parent
+  when the page names itself in a title row (`isPageNamed`, the page slot is
+  claimed). So the page is named once. A page with no title row of its own (the
+  Activity page, a GitHub issue) keeps its name as the last crumb
+  (`aria-current="page"`). One crumb per object: a branch with a file or a thread
+  open is one crumb.
+- Each crumb between the name and the page is a quiet `xs` button that calls
+  `upTo`: a real navigation, so a reload or a deep link still goes there. It lands
+  on that place as it was left, and Back returns to the page you left.
+- Five crumbs or more fold (`crumbFoldOf`): the first and the last stay, the rest
+  become one `…` crumb with a menu (`SessionCrumbFold`); a middle crumb is capped
+  at 192px.
 - Session crumbs carry no status dot and no segment menu: each is one link.
-- An agent page and the Lead page draw the same trail in their one head row
-  (`SessionCrumbs` with `root` and `current`, `features/session/components/SessionCrumbs/`):
-  the session title stands for the first crumb and opens the Overview, every level
-  between follows with the same fold, and the agent title is the last crumb.
+- An agent page and the Lead page draw the same trail: the name, every level
+  between with the same fold, then the agent's own title row.
   `run-agent.test.tsx` opens each level of a three deep chain.
 
 ### What each place reads
 
 Names come from `placeTitleOf`, the one name a place has, which the history arrows
-read too.
+read too. The chain below is what `crumbsOf` and Esc walk; the trail draws the
+session name for Overview and leaves out the last part when the page has a title row.
 
 | Place                                                     | Crumbs                                               |
 | --------------------------------------------------------- | ---------------------------------------------------- |
@@ -390,9 +395,11 @@ sessions), **Mark all as read**, and **Reset** while anything is off its default
 
 - `SessionHead/index.test.tsx` pins one head at the same top on every tab.
 - `every-place-has-a-way-up.test.tsx` walks one place per lens and target kind and
-  fails when the crumbs differ from `crumbsOf`, a tab draws crumbs or a back
-  button, a detail lacks the Overview crumb with the back arrow, a studio trail is
-  drawn, or a back arrow or chevron sits outside `DrawerFrame`, `SessionCrumbs`
-  and the history arrows (with a named allowlist).
-- `no-back-glyph-in-trail.test.tsx` keeps the glyph out of the title row and the
-  tabs, and allows it only on the first crumb.
+  fails when the crumbs differ from `crumbsOf` (less the page when it has a title
+  row), a tab draws crumbs or a back button, a detail lacks the name crumb as its
+  way back, a studio trail is drawn, or a back arrow or chevron sits outside
+  `DrawerFrame` and the history arrows (with a named allowlist).
+- `no-back-glyph-in-trail.test.tsx` keeps the back glyph out of the session head.
+- `SessionPageHead/index.test.tsx` pins the trail (name first, no crumb equal to
+  the title row, New and Close as icons). `validate-scenes --only head-height`
+  measures the head heights and the head on the content's left edge.

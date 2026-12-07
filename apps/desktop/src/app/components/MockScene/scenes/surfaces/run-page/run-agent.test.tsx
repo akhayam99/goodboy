@@ -132,17 +132,20 @@ describe('the agent pages of a run', () => {
       throw new Error('the scene opens on a session page');
     }
 
-    expect(trail().map((crumb) => crumb.textContent)).toHaveLength(3);
+    expect(trail().map((crumb) => crumb.textContent)).toHaveLength(2);
     expect(within(headRow()).getByRole('heading', { level: 1 }).textContent).toMatch(/^Scout/);
 
-    await openCrumb({ index: 2 });
-    expect(agentNow()).toBe(IMPLEMENTER_ID);
-    expect(trail()).toHaveLength(2);
-
     await openCrumb({ index: 1 });
-    expect(agentNow()).toBe(AUTO_ROOT_ID);
+    expect(agentNow()).toBe(IMPLEMENTER_ID);
+    expect(trail()).toHaveLength(1);
 
     await openCrumb({ index: 0 });
+    expect(agentNow()).toBe(AUTO_ROOT_ID);
+
+    fireEvent.click(within(headRow()).getByTestId('overview-title'));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(SETTLE_MS);
+    });
     expect(captureLocation({ state: useAppStore.getState() }).place).toEqual(
       sessionPlace({ sessionId: start.sessionId }),
     );
@@ -193,15 +196,21 @@ describe('the agent pages of a run', () => {
   );
 
   it.each(['run-page-agent', 'run-page-subagent', 'run-page-trace'] as const)(
-    'goes back to the Overview from the first crumb on %s',
+    'goes back to the Overview from the name crumb on %s',
     async (name) => {
       await mount({ name });
       const start = captureLocation({ state: useAppStore.getState() }).place;
       if (start.at !== 'session') {
         throw new Error('the scene opens on a session page');
       }
+      const back = headRow().querySelector(
+        '[data-session-crumbs] li:first-child [data-session-back]',
+      );
+      if (!(back instanceof HTMLElement)) {
+        throw new Error('no name crumb');
+      }
 
-      fireEvent.click(within(headRow()).getByRole('button', { name: 'Back to Overview' }));
+      fireEvent.click(back);
 
       expect(captureLocation({ state: useAppStore.getState() }).place).toEqual(
         sessionPlace({ sessionId: start.sessionId }),
