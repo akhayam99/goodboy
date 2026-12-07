@@ -1,8 +1,24 @@
 {
-  "version": "0.52.1",
+  "version": "0.53.0",
   "date": "2026-12-07",
-  "summary": "The calendar opens on today and steps forward, Goodboy shows your workspace sooner, and run links say where they lead.",
-  "new": [],
+  "summary": "Every run starts from one box, the session head folds while you read, and the browser opens tabs outside a session.",
+  "new": [
+    {
+      "title": "Browser tabs outside a session",
+      "area": "app",
+      "copy": "The dock browser opens tabs on the Board, Home and Calendar too."
+    },
+    {
+      "title": "Droid and Kimi Code join the agents",
+      "area": "agents",
+      "copy": "Add Droid and Add Kimi Code fill in the command and check the install and the sign in."
+    },
+    {
+      "title": "Start every run from one box",
+      "area": "sessions",
+      "copy": "The start form is one box with a footer: files, branch, initiative, limit and guidance on the left, the model and Start on the right."
+    }
+  ],
   "groups": [
     {
       "id": "set-up",
@@ -213,9 +229,9 @@
           "isNew": false
         },
         {
-          "id": "1-you-said-it-fix-a-layout-or-scout",
-          "title": "1     | You said it: ~Fix a layout or @Scout",
-          "copy": "A Lead with that workflow as its plan, or that role at once",
+          "id": "1-you-said-it-fix-a-layout",
+          "title": "1     | You said it: ~Fix a layout",
+          "copy": "A Lead with that workflow as its plan",
           "image": null,
           "isNew": false
         },
@@ -838,7 +854,7 @@
         {
           "id": "run-a-preset",
           "title": "Run a preset",
-          "copy": "To run a preset, pick it in the Workflow pill of Start a run, or type ~ and its name.",
+          "copy": "Run a preset from Use a workflow in the + menu, or take the one Start a run offers.",
           "image": null,
           "isNew": false
         },

@@ -12,21 +12,68 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
-## Goodboy v0.52.1
+## Goodboy v0.53.0
 
-The calendar opens on today and steps forward, Goodboy shows your workspace sooner, and run links say where they lead.
+Every run starts from one box, the session head folds while you read, and the browser opens tabs outside a session.
+
+This version updates your data in one direction. To go back to 0.52, restore the backup Goodboy made before updating.
+
+### New
+
+#### Browser tabs outside a session
+<!-- gb area=app pr=2744 -->
+
+The dock browser opens tabs on the Board, Home and Calendar too. They belong to the workspace and come back after a restart. Open a session and it shows its own tabs, and leaving it brings the workspace tabs back.
+
+#### Droid and Kimi Code join the agents
+<!-- gb area=agents pr=2746 -->
+
+Add Droid and Add Kimi Code fill in the command and check the install and the sign in. An agent you added that cannot chat says why in the model picker.
+
+#### Start every run from one box
+<!-- gb area=sessions -->
+
+The start form is one box with a footer: files, branch, initiative, limit and guidance on the left, the model and Start on the right. Every start makes a Lead. A workflow suggestion shows after you pause, and Tab takes it.
 
 ### Improved
+
+#### A compact session head that folds while you read
+<!-- gb area=sessions pr=2736,2741,2743 -->
+
+The head is a trail and a title row on every session page. As you read it folds to one row that keeps the current tab as a pill, and it opens when you scroll up or click it. On the Overview a click on the title renames the session.
+
+#### One agents card for each Lead turn
+<!-- gb area=agents pr=2734 -->
+
+Each Lead turn shows one card with a strip of the agents and a row for each: state, time, cost, and a plain reason when it failed or waits. Short Lead messages fold into one line.
+
+#### Where a comment run came from
+<!-- gb area=review pr=2738 -->
+
+A run started from review comments shows its origin as one line in the head: who, which file and line, and how many are open. A click opens the comments beside the chat, and the chat quotes them once at the top.
+
+#### The dock keeps its layout
+<!-- gb area=app pr=2745 -->
+
+A terminal you move to the bottom stays there across the Board and sessions. Terminal tabs shrink like browser tabs and then scroll. Drag a tool from the rail to the bottom and back.
 
 #### The calendar starts today
 <!-- gb area=app pr=2735 -->
 
-Week shows seven days from today and Day shows today, so past days stay out of sight until you step back. Previous steps back by the days on screen, and Today brings you home. The month calendar greys the days before today.
+Week shows seven days from today and Day shows today, so past days stay out of sight until you step back. Previous steps back by the days on screen, and Today brings you home.
+
+#### Page tabs are pills
+<!-- gb area=app pr=2737 -->
+
+The selected tab has a fill that slides to the next one, and Home and End jump to the first and last tab.
 
 ### Fixed
 
+- The Lead limit sits in the chat box footer, and the spend chip in the head splits the cost by agent. <!-- gb area=agents -->
 - Goodboy shows your workspace first and tidies older runs right after. <!-- gb area=app pr=2729 -->
 - Run links in Workflows say where they lead: the session Overview or the lead agent. <!-- gb area=workflows pr=2729 -->
+- The scroll track starts under the head line instead of behind it. <!-- gb area=app pr=2739 -->
+- Backslashes and padded code in comments and chat read as written. <!-- gb area=app pr=2734 -->
 
 ## Goodboy v0.52.0
 
