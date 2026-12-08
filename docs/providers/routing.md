@@ -192,6 +192,24 @@ an `adjustment` word an older build reads, so a stored decision stays a patch.
   listed moves up to a row at the asked rung before it moves down to a lighter one.
   The Lead is told the same: a pick is never lighter than the rung for its role
   and size
+- A need that carries a `weight` (`light`, `standard`, `heavy`) and an optional
+  `effort` skips the rungs and the role pins. `providerWeightPick` takes the
+  highest model of that weight on each provider, and `resolveWeight` returns the
+  best row, or a refusal that offers the nearest weight with room
+  (`weights/offerNearestWeight.ts`). The weight never moves by itself
+- A model's weight is its own: the cost level (`expensive` heavy, `mid` standard,
+  `cheap` light), unless `WEIGHT_CLASS_BY_MODEL` or a weight the user moved
+  (`modelWeights` in `AutoContext`, keyed `provider:key`) says otherwise
+  (`weightClassOf`). Inside a weight the models are ordered by the model the ladder
+  names for that weight, then the catalog number, then the newest version. A
+  thinker-only model runs only for the planner, investigator and custom roles
+- Without a stored `hidden` list, only the newest version of each line and variant
+  is on (`newestModelKeys`, `defaultHiddenModels`)
+- The effort is chosen after the model and never changes it. The asked effort, or
+  the default of the weight (`defaultEffortForWeight`, the effort of the ladder step:
+  heavy high, standard and light medium), goes through `clampEffort`: down to the
+  nearest level the model offers, up only when nothing is below, and none for a
+  model without effort. The row carries `effortAsked` and `isEffortClamped`
 - `formatCandidatesBlock` writes the prompt table, one line per provider, with the
   role guards, the run budget and which providers keep a session after a question.
   It drops rates, then facts, then the last providers to stay under 2,400

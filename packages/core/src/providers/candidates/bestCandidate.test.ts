@@ -146,6 +146,20 @@ describe('bestCandidate', () => {
     expect(pick?.isLighter).toBe(true);
   });
 
+  it('by order, keeps the weight asked when it moves past a provider near its limit', () => {
+    const inputs = candidateInputsOf({
+      on: ['anthropic', 'codex'],
+      room: { anthropic: { usedPercent: 85, isEstimated: false } },
+    });
+    const pick = best({ inputs, need: { ...IMPLEMENTER, size: null, weight: 'heavy' } });
+    expect([pick?.provider, pick?.model, pick?.weight, pick?.isLighter]).toEqual([
+      'codex',
+      'gpt-6.2-astra',
+      'heavy',
+      false,
+    ]);
+  });
+
   it('returns nothing when no candidate can run', () => {
     const pick = best({
       inputs: candidateInputsOf({ coolingDown: ['anthropic', 'cursor', 'codex'] }),

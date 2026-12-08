@@ -207,6 +207,24 @@ export { modelFamily, type ModelFamily } from './candidates/modelFamily';
 
 export { stepSizeOf } from './candidates/stepSizeOf';
 
+export { defaultEffortForWeight } from './weights/defaultEffortForWeight';
+
+export { defaultHiddenModels } from './weights/defaultHiddenModels';
+
+export { modelWeightId } from './weights/modelWeightId';
+
+export { newestModelKeys } from './weights/newestModelKeys';
+
+export { rankedWeightModels } from './weights/rankedWeightModels';
+
+export { resolveWeight, type WeightResolution } from './weights/resolveWeight';
+
+export { resolveWeightEffort, type WeightEffort } from './weights/resolveWeightEffort';
+
+export { weightClassOf, type ModelWeightOverrides } from './weights/weightClassOf';
+
+export { weightOfDifficulty } from './weights/weightOfDifficulty';
+
 export type {
   Candidate,
   CandidateExclusion,

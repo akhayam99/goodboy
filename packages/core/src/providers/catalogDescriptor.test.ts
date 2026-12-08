@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { MODEL_CATALOGS } from './catalogs';
 import { PROVIDER_IDS } from '@goodboy/types';
 import { catalogDescriptor, WEIGHT_BY_KEY } from './catalogDescriptor';
+import { weightClassOf } from './weights/weightClassOf';
 
 describe('catalogDescriptor weights', () => {
   it('ranks Astra one notch above Sol and below Fable 5.1', () => {
@@ -37,6 +38,24 @@ describe('catalogDescriptor weights', () => {
     const missing = PROVIDER_IDS.flatMap((provider) =>
       MODEL_CATALOGS[provider]
         .filter((model) => !(model.key in WEIGHT_BY_KEY))
+        .map((model) => `${provider}:${model.key}`),
+    );
+    expect(missing).toEqual([]);
+  });
+
+  it('orders Fable above Opus 5.5 inside the same weight class, on the same provider only', () => {
+    const fable = MODEL_CATALOGS.anthropic.find((model) => model.key === 'fable-5.2');
+    const opus = MODEL_CATALOGS.anthropic.find((model) => model.key === 'opus-5.5');
+    expect(weightClassOf({ model: fable! })).toBe(weightClassOf({ model: opus! }));
+    expect(catalogDescriptor({ model: fable! }).weight).toBeGreaterThan(
+      catalogDescriptor({ model: opus! }).weight,
+    );
+  });
+
+  it('gives every catalog model a cost level the weight class is read from', () => {
+    const missing = PROVIDER_IDS.flatMap((provider) =>
+      MODEL_CATALOGS[provider]
+        .filter((model) => model.presentation.costTier == null)
         .map((model) => `${provider}:${model.key}`),
     );
     expect(missing).toEqual([]);

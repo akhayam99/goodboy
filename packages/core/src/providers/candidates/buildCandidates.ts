@@ -4,7 +4,7 @@ import { parseAutoDelegationRole } from '../../auto/roles';
 import { normalizeAgentRole } from '../../roles';
 import type { AutoContext, AutoSlot } from '../autoRouting/autoTypes';
 import { RUNGS, type Rung } from '../autoRouting/effortLadder';
-import { providerStepPick, type StepPick } from '../autoRouting/modelForStep';
+import { providerStepPick, THINKING_ROLES, type StepPick } from '../autoRouting/modelForStep';
 import { providerCandidates, providerStanding } from '../autoRouting/providerCandidates';
 import { lowestRungOf, rungForStep } from '../autoRouting/slotRungs';
 import { catalogModelForId } from '../catalogModelForId';
@@ -12,6 +12,7 @@ import { cliGate } from '../cliGate';
 import { getProviderModelPrice } from '../model-price';
 import type { HiddenModels } from '../modelVisibility';
 import { resolveRoleChoice, roleModelChoices } from '../role-models';
+import { providerWeightPick, type WeightPick } from '../weights/providerWeightPick';
 import type { CandidateCause } from './candidateCauses';
 import { modelFamily } from './modelFamily';
 import type {
@@ -145,6 +146,24 @@ const lighterRungOf = ({ need, rung }: Pick<PickParams, 'need' | 'rung'>): Rung 
   return at - 1 >= lowest ? (RUNGS[at - 1] ?? null) : null;
 };
 
+type WeightPickParams = Pick<PickParams, 'provider' | 'need' | 'context'>;
+
+const weightPickAt = ({ provider, need, context }: WeightPickParams): WeightPick | null =>
+  need.weight == null
+    ? null
+    : providerWeightPick({
+        provider,
+        weight: need.weight,
+        effort: need.effort ?? null,
+        canUseThinker: THINKING_ROLES.has(need.role),
+        context,
+      });
+
+const canPickAt = ({ provider, need, rung, context }: PickParams): boolean =>
+  need.weight == null
+    ? pickAt({ provider, need, rung, context }) !== null
+    : weightPickAt({ provider, need, context }) !== null;
+
 type CauseParams = PickParams & {
   readonly noAccess: HiddenModels | null;
 };
@@ -168,21 +187,19 @@ const modelCause = ({ provider, need, rung, context, noAccess }: CauseParams): C
   const hasNoAccess = (noAccess?.[provider]?.length ?? 0) > 0;
   if (
     hasNoAccess &&
-    pickAt({
+    canPickAt({
       provider,
       need,
       rung,
       context: { ...context, hidden: hiddenWithoutAccess({ context, noAccess }) },
-    }) !== null
+    })
   ) {
     return 'no-access';
   }
-  if (pickAt({ provider, need, rung, context: { ...context, hidden: null } }) !== null) {
+  if (canPickAt({ provider, need, rung, context: { ...context, hidden: null } })) {
     return 'hidden';
   }
-  if (
-    pickAt({ provider, need, rung, context: { ...context, cliVersions: {}, learned: [] } }) !== null
-  ) {
+  if (canPickAt({ provider, need, rung, context: { ...context, cliVersions: {}, learned: [] } })) {
     return 'cli-too-old';
   }
   return 'no-model';
@@ -197,6 +214,7 @@ type RowParams = {
   readonly order: number;
   readonly inputs: CandidateInputs;
   readonly cause: CandidateCause | null;
+  readonly weightPick?: WeightPick | null;
 };
 
 const candidateRowOf = ({
@@ -208,9 +226,15 @@ const candidateRowOf = ({
   order,
   inputs,
   cause,
+  weightPick = null,
 }: RowParams): Candidate => {
   const key = catalogModelForId({ provider, modelId: model })?.key ?? null;
   return {
+    ...(weightPick !== null && {
+      weight: weightPick.weight,
+      effortAsked: weightPick.effortAsked,
+      isEffortClamped: weightPick.isEffortClamped,
+    }),
     provider,
     model,
     effort,
@@ -243,7 +267,26 @@ const providerRows = ({
   cause,
 }: ProviderRowsParams): ProviderRows => {
   const rung = rungForStep({ slot: need.role, size: need.size });
-  const main = pickAt({ provider, need, rung, context: inputs });
+  const weightPick = weightPickAt({ provider, need, context: inputs });
+  const main = need.weight == null ? pickAt({ provider, need, rung, context: inputs }) : null;
+  if (weightPick !== null) {
+    return {
+      rows: [
+        candidateRowOf({
+          provider,
+          model: weightPick.model,
+          effort: weightPick.effort,
+          rung: null,
+          isLighter: false,
+          order,
+          inputs,
+          cause,
+          weightPick,
+        }),
+      ],
+      exclusion: null,
+    };
+  }
   if (main === null) {
     return {
       rows: [],
@@ -369,7 +412,10 @@ type Params = {
 export const buildCandidates = ({ inputs, need }: Params): CandidateList => {
   const universe = universeOf({ inputs });
   const standing = providerCauses({ universe, inputs, need });
-  const preference = inputs.rolePins?.[normalizeAgentRole({ role: need.role })] ?? null;
+  const preference =
+    need.weight != null
+      ? null
+      : (inputs.rolePins?.[normalizeAgentRole({ role: need.role })] ?? null);
   const standingPins =
     preference === null ? [] : pinnedRows({ preference, universe, causes: standing, inputs });
   const rung = rungForStep({ slot: need.role, size: need.size });
@@ -379,7 +425,7 @@ export const buildCandidates = ({ inputs, need }: Params): CandidateList => {
     causes: standing,
     isRunnable: ({ provider }) =>
       standingPins.some((row) => row.provider === provider && row.cause === null) ||
-      pickAt({ provider, need, rung, context: inputs }) !== null,
+      canPickAt({ provider, need, rung, context: inputs }),
   });
   const pinned = preference === null ? [] : pinnedRows({ preference, universe, causes, inputs });
   const pinnedFamily = withFamilyGuard({ rows: pinned, writerFamily: need.writerFamily });

@@ -5,7 +5,14 @@ import { modelHasEffortAxis } from '../modelHasEffortAxis';
 import { SELECTABLE_AGENT_ROLES } from '../../roles';
 import { TASKS } from '../../settings/tasks';
 import { latestInGroup } from '../latestInGroup';
-import { AUTO_DEFAULTS, AUTO_JOBS, type AutoChoice, type CuratedProviderId } from './defaults';
+import { weightClassOf } from '../weights/weightClassOf';
+import {
+  AUTO_DEFAULTS,
+  AUTO_JOBS,
+  AUTO_RUNG_CHOICES,
+  type AutoChoice,
+  type CuratedProviderId,
+} from './defaults';
 
 const PROVIDERS = Object.keys(AUTO_DEFAULTS).filter(
   (id): id is CuratedProviderId => id in AUTO_DEFAULTS,
@@ -95,6 +102,17 @@ describe('AUTO_DEFAULTS', () => {
       latestInGroup({ provider: 'anthropic', group: 'Sonnet' }).map((model) => model.key),
     );
     expect(AUTO_DEFAULTS.anthropic.implementer.length).toBeGreaterThan(1);
+  });
+
+  it('starts the top step on a heavy model and the light step on a light model', () => {
+    for (const provider of PROVIDERS) {
+      const weights = (['top', 'light'] as const).map((rung) => {
+        const choice = AUTO_RUNG_CHOICES[provider][rung][0];
+        const model = choice === undefined ? undefined : modelOf({ provider, choice });
+        return model === undefined ? null : weightClassOf({ model });
+      });
+      expect(weights, provider).toEqual(['heavy', 'light']);
+    }
   });
 
   it('never lists the same model twice in one cell', () => {
