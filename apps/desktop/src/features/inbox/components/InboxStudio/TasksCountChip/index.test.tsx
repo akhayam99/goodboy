@@ -2,7 +2,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { openCountWord } from '../../../openCountWord';
+import { newCountWord } from '../../../newCountWord';
 import { TasksCountChip } from '.';
 
 afterEach(cleanup);
@@ -13,26 +13,21 @@ const record = ({ key, state }: { readonly key: string; readonly state: 'open' |
 });
 
 describe('TasksCountChip', () => {
-  it('reads the same count function the list header used to print', () => {
-    const records = [
-      record({ key: 'a', state: 'open' }),
-      record({ key: 'b', state: 'open' }),
-      record({ key: 'c', state: 'done' }),
-    ];
+  it('shows nothing when no task is new', () => {
+    const records = [record({ key: 'a', state: 'open' }), record({ key: 'b', state: 'done' })];
     render(<TasksCountChip records={records} />);
 
-    expect(screen.getByTestId('tasks-count').textContent).toBe(openCountWord({ records }));
-    expect(screen.getByTestId('tasks-count').textContent).toBe('2 open');
+    expect(screen.queryByTestId('tasks-count')).toBeNull();
   });
 
-  it('adds the new count and thousands separators the same way', () => {
+  it('shows only the new count, with thousands separators', () => {
     const records = Array.from({ length: 1024 }, (_, index) =>
       record({ key: `k${index}`, state: 'open' }),
     );
-    const newKeys = new Set(['k1', 'k2']);
+    const newKeys = new Set(Array.from({ length: 1000 }, (_, index) => `k${index}`));
     render(<TasksCountChip records={records} newKeys={newKeys} />);
 
-    expect(screen.getByTestId('tasks-count').textContent).toBe(openCountWord({ records, newKeys }));
-    expect(screen.getByTestId('tasks-count').textContent).toBe('1,024 open, 2 new');
+    expect(screen.getByTestId('tasks-count').textContent).toBe(newCountWord({ records, newKeys }));
+    expect(screen.getByTestId('tasks-count').textContent).toBe('1,000 new');
   });
 });

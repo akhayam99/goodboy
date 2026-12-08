@@ -28,11 +28,11 @@ export const InboxList = ({
 }: Props) => {
   const isShowingSkeleton = isLoading && totalCount === 0;
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-section">
       {isShowingSkeleton ? (
         <div className="flex flex-col" role="status" aria-label="Loading tasks">
           {Array.from({ length: 6 }).map((_, index) => (
-            <div key={index} className="flex h-8 items-center gap-3">
+            <div key={index} className="flex h-8 items-center gap-tight">
               <Skeleton className="size-4 shrink-0 rounded-full" />
               <Skeleton className="h-3 w-20 shrink-0 rounded-sm" />
               <Skeleton className="h-3 flex-1 rounded-sm" />
@@ -44,8 +44,7 @@ export const InboxList = ({
         <EmptyState
           size="page"
           icon={CONCEPT_ICONS.inbox}
-          title="No tool connected"
-          description="Connect a tool to see what is assigned to you."
+          title="Nothing connected"
           action={
             <Button variant="primary" size="sm" onClick={onOpenSettings}>
               Connect a tool
@@ -54,12 +53,7 @@ export const InboxList = ({
         />
       ) : null}
       {!isShowingSkeleton && connectedCount > 0 && totalCount === 0 && failureCount === 0 ? (
-        <EmptyState
-          size="page"
-          icon={CONCEPT_ICONS.inbox}
-          title="No items yet"
-          description="Issues and errors assigned to you in your tools arrive as items."
-        />
+        <EmptyState size="page" icon={CONCEPT_ICONS.inbox} title="No tasks yet" />
       ) : null}
       {totalCount > 0 && visibleCount === 0 ? (
         <EmptyLine
@@ -71,7 +65,7 @@ export const InboxList = ({
             ) : undefined
           }
         >
-          No items match these filters.
+          No tasks match.
         </EmptyLine>
       ) : null}
       <ListGrid label="Task items" columns={TASK_COLUMNS} isGrouped>

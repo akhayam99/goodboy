@@ -51,7 +51,7 @@ describe('InboxLookupGroup', () => {
       />,
     );
 
-    expect(screen.getByText('Not in Tasks')).toBeDefined();
+    expect(screen.getByText('Found by search')).toBeDefined();
     expect(screen.getByText('Looking up CAS-231')).toBeDefined();
   });
 
@@ -107,20 +107,16 @@ describe('InboxLookupGroup', () => {
       />,
     );
 
-    expect(
-      screen.getByText('Linear asked Goodboy to slow down. Trying again in 20s. Retry'),
-    ).toBeDefined();
+    expect(screen.getByText('Retrying in 20s')).toBeDefined();
 
     act(() => {
       vi.advanceTimersByTime(5_000);
     });
-    expect(
-      screen.getByText('Linear asked Goodboy to slow down. Trying again in 15s. Retry'),
-    ).toBeDefined();
+    expect(screen.getByText('Retrying in 15s')).toBeDefined();
 
     fireEvent.click(
       screen.getByRole('button', {
-        name: 'Linear asked Goodboy to slow down. Trying again in 15s. Retry',
+        name: 'Retrying in 15s',
       }),
     );
     expect(retry).toHaveBeenCalled();

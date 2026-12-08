@@ -113,7 +113,7 @@ describe('TaskGroupRows', () => {
     render(group({ records: many(38), onExpand }));
 
     expect(screen.getAllByRole('option')).toHaveLength(5);
-    fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 38' }));
     expect(onExpand).toHaveBeenCalledOnce();
   });
 
@@ -129,7 +129,7 @@ describe('TaskGroupRows', () => {
   it('draws Show all as a row of the grid, its words in the title column', () => {
     render(group({ records: many(38) }));
 
-    const foot = screen.getByRole('button', { name: 'Show all' });
+    const foot = screen.getByRole('button', { name: 'Show all 38' });
     expect(foot.hasAttribute('data-list-grid-row')).toBe(true);
     expect(
       foot
@@ -168,11 +168,12 @@ describe('TaskGroupRows', () => {
     screen.getByRole('listbox', { name: 'GitHub, Open' });
   });
 
-  it('draws a window of a large expanded group and names the cursor position', () => {
+  it('draws a window of a large expanded group and keeps one count', () => {
     render(group({ records: many(312), isExpanded: true, cursorKey: 'github:issue:40' }));
 
     expect(screen.getAllByRole('option').length).toBeLessThan(312);
-    expect(screen.getByText('41 of 312')).toBeDefined();
+    expect(screen.getByText('312')).toBeDefined();
+    expect(screen.queryByText('41 of 312')).toBeNull();
     expect(document.querySelector('[data-row-key="github:issue:40"]')).not.toBeNull();
     expect(
       screen.getByRole('listbox', { name: 'GitHub' }).getAttribute('aria-activedescendant'),
@@ -212,9 +213,7 @@ describe('TaskGroupRows', () => {
       }),
     );
 
-    expect(screen.getByText('Sentry refused the token').textContent).toBe(
-      'Sentry refused the token',
-    );
+    expect(screen.getByText('Reconnect Sentry').textContent).toBe('Reconnect Sentry');
     expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull();
     expect(screen.queryByText('The token was refused (401).')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Details' }));

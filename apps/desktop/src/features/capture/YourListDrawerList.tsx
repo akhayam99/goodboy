@@ -41,13 +41,13 @@ export const YourListDrawerList = () => {
   }, [workspaceId]);
 
   if (isLoaded && sections.length === 0) {
-    return <EmptyLine>Nothing here yet. Press the pen in the top bar to jot a line.</EmptyLine>;
+    return <EmptyLine>Nothing jotted yet.</EmptyLine>;
   }
   if (!isLoaded && sections.length === 0) {
     return <SkeletonText lines={3} label="Reading your list" />;
   }
   return (
-    <div data-notes-your-list="" className="flex min-w-0 flex-col gap-4">
+    <div data-notes-your-list="" className="flex min-w-0 flex-col gap-section">
       {sections.map((section) => (
         <YourListSection key={section.id} section={section} now={now} workspaceNames={null} />
       ))}

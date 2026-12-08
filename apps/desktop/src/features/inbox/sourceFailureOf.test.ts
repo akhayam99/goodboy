@@ -4,8 +4,7 @@ import { sourceFailureOf } from './sourceFailureOf';
 describe('sourceFailureOf', () => {
   it('says a refused token and asks to reconnect, with the raw line behind details', () => {
     expect(sourceFailureOf({ name: 'Sentry', message: 'The token was refused (401).' })).toEqual({
-      title: 'Sentry refused the token',
-      body: 'Reconnect to continue.',
+      title: 'Reconnect Sentry',
       detail: 'The token was refused (401).',
       isRefused: true,
     });

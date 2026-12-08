@@ -40,7 +40,7 @@ export const CapturePopover = ({ workspaceId, onSaved, onOpenList }: Props) => {
   };
 
   return (
-    <div data-capture-popover="" className="flex w-full flex-col gap-2 p-3">
+    <div data-capture-popover="" className="flex w-full flex-col gap-tight p-default">
       <div className="flex items-center gap-2">
         <Pencil size={ICON_SIZE.row} aria-hidden className="shrink-0 text-muted-foreground" />
         <input

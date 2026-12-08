@@ -86,7 +86,7 @@ describe('the tasks source failure scenes', () => {
       expect(heading.compareDocumentPosition(failure) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
         Node.DOCUMENT_POSITION_FOLLOWING,
       );
-      expect(failure.textContent).toContain('Sentry refused the token');
+      expect(failure.textContent).toContain('Reconnect Sentry');
     },
   );
 });
