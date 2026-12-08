@@ -152,7 +152,7 @@ export const NewWorkspaceForm = ({
       aria-label={copy.title}
       onSubmit={onSubmit}
       onKeyDown={onKeyDown}
-      className="flex w-full flex-col gap-6 text-left"
+      className="flex w-full flex-col gap-section text-left"
     >
       {hasTitle ? (
         <div className="flex flex-col gap-2">
@@ -168,7 +168,7 @@ export const NewWorkspaceForm = ({
       ) : null}
 
       {draft.stage === 'empty' ? (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-default">
           <DropZone
             readingName={
               draft.readingPath === null ? null : folderName({ path: draft.readingPath })
@@ -199,7 +199,7 @@ export const NewWorkspaceForm = ({
       ) : null}
 
       {draft.stage === 'scratch' ? (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-default">
           <ScratchFields scratch={draft.scratch} isBusy={isBusy} />
           <p className="text-meta text-faint-foreground">
             Have a folder already?{' '}

@@ -61,7 +61,7 @@ export const LearningRow = ({
         onClick={onToggle}
         className={cn(
           'flex w-full min-w-0 text-left',
-          isWorkspace && !isOpen ? 'items-baseline gap-3' : 'flex-col items-start gap-1',
+          isWorkspace && !isOpen ? 'items-baseline gap-default' : 'flex-col items-start gap-1',
         )}
       >
         {!isWorkspace && item.topic !== null ? (

@@ -47,7 +47,7 @@ export const FolderRows = ({ draft, home, destinationName, isBusy }: Props) => {
           />
         ))}
       </ul>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-tight">
         <Button
           variant="ghost"
           size="sm"

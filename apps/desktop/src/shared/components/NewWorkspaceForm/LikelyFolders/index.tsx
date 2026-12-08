@@ -22,7 +22,7 @@ export const LikelyFolders = ({ likely, isBusy }: Props) => {
         {likely.folders.map((folder) => (
           <li
             key={folder.path}
-            className="flex min-h-10 items-center gap-3 bg-subtle py-2 pl-4 pr-3 hover:bg-hover"
+            className="flex min-h-10 items-center gap-tight bg-subtle py-2 pl-4 pr-3 hover:bg-hover"
           >
             <Checkbox
               checked={likely.ticked.includes(folder.path)}

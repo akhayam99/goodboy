@@ -348,7 +348,7 @@ export const RoutingPickerBody = ({
         </section>
       ) : null}
       {connectedProviders.length > 0 && !isViewProviderConnected && connectProvider == null && (
-        <section aria-label="Models" className="flex items-center gap-2 p-3">
+        <section aria-label="Models" className="flex items-center gap-tight p-default">
           <p className="flex-1 text-meta text-muted-foreground">
             {PROVIDER_LABEL[viewProvider]} isn't connected
           </p>
@@ -423,7 +423,7 @@ export const RoutingPickerBody = ({
         </>
       ) : null}
       {commit != null && isViewProviderConnected && connectProvider == null && (
-        <FormActions className="px-3 pb-3 pt-1">
+        <FormActions className="px-3 pb-4 pt-1">
           <Button
             size="sm"
             disabled={isViewingAuto}

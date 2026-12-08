@@ -31,7 +31,7 @@ export const DropZone = ({ readingName, isBusy, onChoose, onDrop }: Props) => {
       disabled={isBusy}
       onClick={onChoose}
       className={cn(
-        'flex h-52 w-full flex-col items-center justify-center gap-3 rounded-lg bg-subtle ring-1 ring-inset ring-border-soft motion-safe:transition-colors',
+        'flex h-52 w-full flex-col items-center justify-center gap-default rounded-lg bg-subtle ring-1 ring-inset ring-border-soft motion-safe:transition-colors',
         'hover:bg-hover disabled:cursor-default',
         FOCUS_RING,
         isDragging && 'bg-muted ring-2 ring-primary',

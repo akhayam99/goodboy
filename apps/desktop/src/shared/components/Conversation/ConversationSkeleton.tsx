@@ -1,9 +1,9 @@
 import { Skeleton } from '@goodboy/ui';
 
 export const ConversationSkeleton = () => (
-  <div role="status" aria-label="Loading the conversation" className="flex flex-col gap-3">
+  <div role="status" aria-label="Loading the conversation" className="flex flex-col gap-default">
     {[0, 1, 2].map((row) => (
-      <div key={row} className="grid grid-cols-[24px_minmax(0,1fr)] gap-x-3 px-2">
+      <div key={row} className="grid grid-cols-[24px_minmax(0,1fr)] gap-x-4 px-2">
         <Skeleton className="h-6 w-6 rounded-full" />
         <div className="flex flex-col gap-2">
           <Skeleton className="h-3 w-28 rounded-sm" />

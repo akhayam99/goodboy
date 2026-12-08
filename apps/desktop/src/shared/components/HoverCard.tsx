@@ -69,7 +69,7 @@ export const HoverCard = ({
       }}
       className={cn(
         FLOATING_SURFACE,
-        'z-popover flex flex-col gap-3 p-3 text-meta',
+        'z-popover flex flex-col gap-default p-default text-meta',
         place !== null && 'motion-safe:animate-popover-in',
       )}
     >

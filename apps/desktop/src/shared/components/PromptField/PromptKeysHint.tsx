@@ -29,7 +29,7 @@ export const PromptKeysHint = ({ id, hints, isShown }: Props) => {
         className={cn(
           'hidden',
           isShown &&
-            'min-w-0 items-center gap-3 truncate text-meta text-faint-foreground @lg/prompt:flex',
+            'min-w-0 items-center gap-tight truncate text-meta text-faint-foreground @lg/prompt:flex',
         )}
       >
         {hints.map((hint) => (

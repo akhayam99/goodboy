@@ -13,7 +13,7 @@ export const ComposerAttachments = ({ attachments, onRemove }: Props) => {
     return null;
   }
   return (
-    <div data-composer-attachments="" className="flex flex-wrap gap-2 px-3 pb-1 pt-3">
+    <div data-composer-attachments="" className="flex flex-wrap gap-2 px-3 pb-1 pt-2">
       {attachments.map((attachment) => (
         <PromptAttachmentChip
           key={attachment.id}

@@ -46,7 +46,7 @@ export const MessageRow = ({
       aria-label={`Message from ${message.author.name}`}
       onKeyDown={onKeyDown}
       className={cn(
-        'group group/message relative grid min-w-0 grid-cols-[24px_minmax(0,1fr)] gap-x-3 rounded-md px-2 py-1 hover:bg-hover',
+        'group group/message relative grid min-w-0 grid-cols-[24px_minmax(0,1fr)] gap-x-4 rounded-md px-2 py-1 hover:bg-hover',
         FOCUS_RING,
       )}
     >
