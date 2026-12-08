@@ -178,7 +178,7 @@ export const NAMES = {
   earlier: 'Earlier',
   customProviders: 'Custom providers',
   customAgents: 'Custom agents',
-  runDefaultsInWorkflows: 'Run defaults are in Workflows',
+  runDefaultsInWorkflows: 'Run defaults in Workflows',
   cleanUpInStorage: 'Clean up in Storage',
   permissions: 'Permissions',
   branches: 'Branches',

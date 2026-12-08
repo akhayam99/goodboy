@@ -48,7 +48,7 @@ export const NotesDrawer = ({ tab, onClose }: Props) => {
     >
       <div data-notes-drawer={tab} className="flex min-w-0 flex-col gap-default p-default">
         <PageTabs
-          ariaLabel="Notes"
+          ariaLabel="Meetings and your list"
           value={tab}
           options={tabs}
           onChange={(next) =>

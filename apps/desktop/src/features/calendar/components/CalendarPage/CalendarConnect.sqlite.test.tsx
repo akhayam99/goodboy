@@ -414,7 +414,7 @@ describe('a connected calendar on the calendar page', () => {
 
   const openAddDrawer = async () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Add a link' }));
-    await screen.findByRole('region', { name: 'Add a calendar' });
+    await screen.findByRole('region', { name: 'Add a link' });
     expect(useAppStore.getState().drawer?.kind).toBe('calendar-add');
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Calendars' })).toBeNull());
   };
@@ -510,9 +510,7 @@ describe('a connected calendar on the calendar page', () => {
     typeLink('https://calendar.northwind.example/ical/basic.ics');
     fireEvent.click(connectLinkButton());
 
-    await waitFor(() =>
-      expect(screen.queryByRole('region', { name: 'Add a calendar' })).toBeNull(),
-    );
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Add a link' })).toBeNull());
     await openSources();
     await screen.findByText('Northwind team');
     expect((await storedSources()).map((source) => source.kind).sort()).toEqual([

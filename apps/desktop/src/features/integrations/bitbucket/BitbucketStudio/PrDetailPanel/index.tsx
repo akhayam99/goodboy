@@ -140,7 +140,7 @@ export const PrDetailPanel = ({
       <RecordDetailEmptyState
         provider="bitbucket"
         title="No pull request selected"
-        description="Pick a pull request to see its description, checks and changes."
+        description="Pick a pull request to read its description, checks and changes."
       />
     );
   }

@@ -5,7 +5,7 @@ export const FORMER_NAME_ROWS: ReadonlyArray<Row> = [
     name: `searching ${former} finds the run defaults on Workflows, Every run`,
     covers: ['openSettings', 'scope:workspace'],
     door: 'palette',
-    open: () => openPalette(/^Run defaults are in Workflows/, former),
+    open: () => openPalette(/^Run defaults in Workflows/, former),
     lands: both(
       () => studio('Workflows'),
       () => visible('region', 'New runs'),

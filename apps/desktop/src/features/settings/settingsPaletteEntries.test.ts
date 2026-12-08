@@ -170,7 +170,7 @@ describe('settingsPaletteEntries', () => {
     },
     ...['Runs', 'Start as', 'Rules', 'Workflow rules', 'Every run'].map((former) => ({
       former,
-      label: 'Run defaults are in Workflows',
+      label: 'Run defaults in Workflows',
       target: { scope: 'workspace', section: 'general' },
     })),
     {
@@ -209,7 +209,7 @@ describe('settingsPaletteEntries', () => {
         open: vi.fn(),
       });
 
-      expect(hits[0]?.label).toBe('Run defaults are in Workflows');
+      expect(hits[0]?.label).toBe('Run defaults in Workflows');
     },
   );
 

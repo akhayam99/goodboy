@@ -61,7 +61,7 @@ const fill = async () => {
   await userEvent.type(screen.getByRole('textbox', { name: 'Arguments' }), '--stdio');
 };
 
-describe('Agents you run', () => {
+describe('Custom agents', () => {
   it('says what it takes, then tests the agent and adds it with its initial as the mark', async () => {
     await renderSection();
     screen.getByText(

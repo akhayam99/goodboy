@@ -143,14 +143,13 @@ describe('meetings copy deck', () => {
     }
   });
 
-  it('allows me in a label only for Pause me and Resume me, on the call chip', () => {
-    const chipLabels = [MIC_CHIP_COPY.pauseLabel, MIC_CHIP_COPY.resumeLabel];
-    expect(chipLabels).toEqual(['Pause me', 'Resume me']);
-    for (const label of chipLabels) {
-      expect(label).toMatch(FIRST_PERSON);
-      expect(label.split(' ').length).toBeGreaterThanOrEqual(2);
-      expect(LABELS).not.toContain(label);
-    }
+  it('allows me in a label only for Resume me, on the call chip', () => {
+    expect(MIC_CHIP_COPY.pauseLabel).toBe('Mute mic');
+    expect(MIC_CHIP_COPY.pauseLabel).not.toMatch(FIRST_PERSON);
+    expect(MIC_CHIP_COPY.resumeLabel).toBe('Resume me');
+    expect(MIC_CHIP_COPY.resumeLabel).toMatch(FIRST_PERSON);
+    expect(MIC_CHIP_COPY.resumeLabel.split(' ').length).toBeGreaterThanOrEqual(2);
+    expect(LABELS).not.toContain(MIC_CHIP_COPY.resumeLabel);
     expect(MIC_CHIP_COPY.pausedLine).toMatch(/^I'm not writing your mic\. I'm still/);
     expect(MIC_CHIP_COPY.pausedLine).not.toMatch(NO_CONTRACTION);
     expect(MIC_CHIP_COPY.pausedLine).not.toMatch(BANNED_WORDS);

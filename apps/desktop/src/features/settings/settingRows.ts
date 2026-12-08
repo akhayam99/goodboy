@@ -213,14 +213,14 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   row({
     key: 'delete-all-data',
     label: NAMES.deleteAllData,
-    help: 'Every workspace, session, transcript and rule. Keychain keys stay.',
+    help: 'Every workspace, session, transcript and rule. Saved keys stay.',
     page: BACKUP,
     band: null,
   }),
   row({
     key: 'pair-iphone',
     label: NAMES.pairIphone,
-    help: 'Goodboy for iPhone is in private testing.',
+    help: 'Goodboy for iPhone runs in private testing only.',
     page: IPHONE,
     band: null,
     formerNames: ['iPhone', 'Phone', 'Companion'],
@@ -408,7 +408,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   row({
     key: 'models-in-workflows',
     label: 'Models in older plan runs',
-    help: 'Let the orchestrator of an older plan run choose models.',
+    help: 'Let an older plan choose models.',
     page: EVERY_RUN,
     band: 'Older plan runs',
     formerNames: ['Models in workflows'],

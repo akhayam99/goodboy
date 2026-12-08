@@ -128,7 +128,7 @@ const appGroup = ({
   })),
 });
 
-const RUN_DEFAULTS_LINK: SettingsPage = {
+const RUN_DEFAULTS_REDIRECT: SettingsPage = {
   key: `workspace:${RUN_DEFAULTS_SECTION}`,
   label: NAMES.runDefaultsInWorkflows,
   attention: null,
@@ -145,7 +145,7 @@ const workspacePagesOf = ({ status }: Pick<Params, 'status'>): ReadonlyArray<Set
     target: { scope: 'workspace', section: page.id },
     searchAliases: page.searchAliases,
   })),
-  RUN_DEFAULTS_LINK,
+  RUN_DEFAULTS_REDIRECT,
 ];
 
 const workspaceGroup = ({ status, workspaceName }: Params): SettingsGroup => ({

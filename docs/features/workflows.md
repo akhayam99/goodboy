@@ -96,7 +96,7 @@ Put a light model on a scout and a strong one on the planner. A step follows its
 
 ### Run defaults
 
-Set what every new run starts with on the **Run defaults** tab of Workflows, between **Workflows** and **Saved steps**. These rows live only here. Settings has no Runs page, and its last row, **Run defaults are in Workflows**, opens this tab.
+Set what every new run starts with on the **Run defaults** tab of Workflows, between **Workflows** and **Saved steps**. These rows live only here. Settings has no Runs page, and its last row, **Run defaults in Workflows**, opens this tab.
 
 - **New runs** holds the **Level**, one level for workflows and the Lead.
 - **Spend limit** holds the **Limit** with **Pause the run** or **Warn only**.

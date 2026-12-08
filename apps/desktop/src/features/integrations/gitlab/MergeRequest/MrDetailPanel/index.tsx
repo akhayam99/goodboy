@@ -271,7 +271,7 @@ export const MrDetailPanel = ({
       <RecordDetailEmptyState
         provider="gitlab"
         title="No merge request selected"
-        description="Pick a merge request to see its details."
+        description="Pick a merge request to read its details."
       />
     );
   }

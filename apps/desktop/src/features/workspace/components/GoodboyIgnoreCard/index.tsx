@@ -54,7 +54,7 @@ export const GoodboyIgnoreCard = ({ workspaceId }: Props) => {
       tone="info"
       placement="banner"
       title={`Git doesn't ignore .goodboy in ${pendingProjects.length} folders`}
-      body="Worktrees and attachments live in .goodboy. It is hidden on this Mac only."
+      body="Worktrees and attachments sit in .goodboy. It is hidden on this Mac only."
       actions={
         <div className="flex items-center gap-2">
           <Button

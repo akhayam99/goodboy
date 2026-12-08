@@ -10,7 +10,7 @@ export const GOODBOY_IGNORE_CHOICES: ReadonlyArray<GoodboyIgnoreChoice> = [
   {
     mode: 'this-mac',
     label: 'This Mac only',
-    hint: "Nothing to commit. Teammates don't see the rule.",
+    hint: 'Nothing to commit. Teammates never get the rule.',
   },
   {
     mode: 'project',

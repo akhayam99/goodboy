@@ -102,7 +102,7 @@ export const SavedVersionsLine = ({ folder }: Props) => {
         size="xs"
         onClick={() => openStorage({ scope: { kind: 'workspace', id: folder.workspaceId } })}
       >
-        Review in Storage
+        Open Storage
       </Button>
     </div>
   );

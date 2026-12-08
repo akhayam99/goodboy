@@ -98,7 +98,7 @@ never moves a row under the pointer (`appSections.ts`).
 
 Projects, About you, Models, Permissions, Branches, Replies and commits sit under
 the workspace name (`workspacePages.ts`, `SettingsRailPageGroup`), ending on one
-quiet link row, **Run defaults are in Workflows** (`SettingsRailLink`, `isLink`).
+quiet link row, **Run defaults in Workflows** (`SettingsRailLink`, `isLink`).
 
 - A page carries its title and one line of help; every part is a `Band` with one
   heading style (eyebrow, icon, hint) and help under each field, never in a
@@ -176,7 +176,7 @@ GitHub` through the first lap's form (`PublishPanel`). Creating a workspace neve
 - A plain folder's row (`PlainFolderOptions`) holds the Code project or Documents
   switch (`setFolderPurpose`; a failed write keeps the old face with the error),
   one line on what the face means, and its saved versions: the size against the
-  cap (`folderHistorySize`) with Review in Storage, or a failed first copy with
+  cap (`folderHistorySize`) with Open Storage, or a failed first copy with
   Retry.
 - Every window rereads the faces on focus (`useFolderFacesOnFocus`, in the top bar
   watch and on Workspaces).

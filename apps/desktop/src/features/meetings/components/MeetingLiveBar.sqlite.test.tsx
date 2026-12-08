@@ -248,7 +248,7 @@ describe('the live bar in the meeting head', () => {
     );
   });
 
-  it('shows a timer with Pause me, Pause and Stop while it runs, and sends each through the chip action', async () => {
+  it('shows a timer with Mute mic, Pause and Stop while it runs, and sends each through the chip action', async () => {
     await mount({ link: LINK, recorder: { state: 'recording' } });
     const bar = await barOf('live');
 

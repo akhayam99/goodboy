@@ -337,7 +337,7 @@ describe('runTranscribeAction', () => {
     expect(useCallChipTranscribeStore.getState().intent).toEqual({ kind: 'none' });
   });
 
-  it('leaves Pause me and Resume me to Rust, with no saved view and nothing discarded', async () => {
+  it('leaves Mute mic and Resume me to Rust, with no saved view and nothing discarded', async () => {
     await run({
       action: { kind: 'recorder', op: 'pause-me', meetingKey: 'meeting-1' },
       snapshot: snapshotOf({}),

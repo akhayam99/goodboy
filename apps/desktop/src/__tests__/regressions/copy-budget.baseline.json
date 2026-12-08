@@ -142,23 +142,14 @@
   "retired-spending": {},
   "retired-profile": {},
   "retired-start-transcript": {},
-  "retired-pause-me": {
-    "features/calendar/chip/micChipCopy.ts": 1
-  },
+  "retired-pause-me": {},
   "retired-notes-for-your-list": {
-    "features/calendar/components/NotesDrawer.tsx": 1,
     "features/meetings/components/MeetingPanel.tsx": 1
   },
   "retired-idle-chat-group": {},
-  "retired-add-a-calendar": {
-    "features/calendar/components/CalendarAddDrawer.tsx": 1
-  },
-  "retired-your-providers": {
-    "features/connections/components/CustomProviders/index.tsx": 2
-  },
-  "retired-agents-you-run": {
-    "features/connections/components/AcpAgents/index.tsx": 2
-  },
+  "retired-add-a-calendar": {},
+  "retired-your-providers": {},
+  "retired-agents-you-run": {},
   "retired-default-cap": {},
   "retired-provider-defaults": {},
   "retired-add-another-project": {},
@@ -299,7 +290,6 @@
     "features/companion/components/IphonePage/IphoneIntro.tsx": 1,
     "features/companion/components/IphonePage/PairingPanel.tsx": 1,
     "features/companion/components/IphonePage/PhoneRow.tsx": 2,
-    "features/connections/components/CustomProviders/AddCustomProviderForm/index.tsx": 1,
     "features/connections/components/CustomProviders/CustomProviderRow.tsx": 1,
     "features/context/components/QuestionsTab/AnswerSubmitButton/index.tsx": 1,
     "features/diff/components/DiffViewSelector/index.tsx": 1,
@@ -352,21 +342,8 @@
     "shared/components/FolderGitNotice.tsx": 2,
     "shared/components/NewWorkspaceForm/InsideRepositoryChoice.tsx": 2
   },
-  "description-pointer": {
-    "features/branch/components/BranchNoProject.tsx": 1,
-    "features/companion/components/IphonePage/IphoneIntro.tsx": 1,
-    "features/integrations/bitbucket/BitbucketStudio/PrDetailPanel/index.tsx": 1,
-    "features/integrations/gitlab/MergeRequest/MrDetailPanel/index.tsx": 1,
-    "features/settings/settingRows.ts": 1,
-    "features/workspace/components/GoodboyIgnoreCard/index.tsx": 1,
-    "features/workspace/components/goodboyIgnoreChoices.ts": 1
-  },
-  "description-inside": {
-    "features/companion/components/IphonePage/IphoneIntro.tsx": 1,
-    "features/connections/components/CustomProviders/AddCustomProviderForm/index.tsx": 1,
-    "features/settings/components/SettingsStudio/AppResetSection.tsx": 2,
-    "features/settings/settingRows.ts": 2
-  },
+  "description-pointer": {},
+  "description-inside": {},
   "description-two-facts": {
     "app/components/PanelBoundary/PanelFallback.tsx": 1,
     "features/actions/kinds/artifact.ts": 1,

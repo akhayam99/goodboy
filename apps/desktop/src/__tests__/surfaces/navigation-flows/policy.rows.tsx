@@ -104,7 +104,7 @@ export const POLICY_ROWS: ReadonlyArray<Row> = [
     door: 'palette',
     open: async () => {
       await flipRuleInProviders();
-      await openPalette(/^Run defaults are in Workflows/, 'run defaults');
+      await openPalette(/^Run defaults in Workflows/, 'run defaults');
     },
     lands: everyRunLeavesThePolicyToModels,
   },

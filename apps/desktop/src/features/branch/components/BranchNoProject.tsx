@@ -17,7 +17,7 @@ export const BranchNoProject = ({ sessionId, workspaceId, size, thing }: Props) 
       tone={CONCEPT_TONE.diff}
       icon={CONCEPT_ICONS.diff}
       title="No branch in this session"
-      description={`Add a project to see its ${thing}.`}
+      description={`Add a project to show its ${thing}.`}
       action={mountProjectActionRegistration.render({ sessionId, workspaceId })}
     />
   </PageColumn>

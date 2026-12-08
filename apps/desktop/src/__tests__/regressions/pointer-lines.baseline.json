@@ -4,15 +4,11 @@
   "settings-rail-link": {},
   "cost-guide-link": {},
   "connections-pointer": {},
-  "run-defaults-are-in": {
-    "features/settings/components/SettingsStudio/settingsDirectory.ts": 2
-  },
+  "run-defaults-are-in": {},
   "live-in-accounts": {},
   "model-each-role-uses": {},
   "use-the-browser-menu": {},
-  "review-in-storage": {
-    "features/settings/components/SettingsStudio/PlainFolderOptions/SavedVersionsLine.tsx": 1
-  },
+  "review-in-storage": {},
   "how-cost-is-counted": {},
   "also-sent-to": {},
   "tasks-stays-for": {},

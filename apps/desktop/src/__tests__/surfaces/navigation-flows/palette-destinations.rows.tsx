@@ -289,10 +289,10 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'palette: Run defaults are in Workflows',
+    name: 'palette: Run defaults in Workflows',
     covers: ['openSettings', 'scope:workspace', 'palette:Runs'],
     door: 'palette',
-    open: () => openPalette(/^Run defaults are in Workflows/, 'runs'),
+    open: () => openPalette(/^Run defaults in Workflows/, 'runs'),
     lands: both(
       () => studio('Workflows'),
       () => visible('region', 'New runs'),

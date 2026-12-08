@@ -288,9 +288,7 @@ describe('SettingsStudio', () => {
     expect(within(pages).queryByRole('button', { name: 'Runs' })).toBeNull();
     expect(state.navigate).not.toHaveBeenCalled();
     const rail = screen.getByRole('navigation', { name: 'Settings scopes' });
-    expect(
-      within(rail).queryByRole('button', { name: /^Run defaults are in Workflows/ }),
-    ).toBeNull();
+    expect(within(rail).queryByRole('button', { name: /^Run defaults in Workflows/ })).toBeNull();
   });
 
   it('opens Look and alerts when the remembered page was the old Runs page', () => {

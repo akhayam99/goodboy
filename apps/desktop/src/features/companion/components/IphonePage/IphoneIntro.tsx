@@ -3,11 +3,11 @@ import { SectionLabel } from '@goodboy/ui';
 const POINTS = [
   {
     title: 'See what needs you',
-    body: 'A permission, question or plan waits, and you see it at once.',
+    body: 'A permission, question or plan waits, and you get it at once.',
   },
   {
     title: 'Decide from anywhere',
-    body: 'Allow, answer and approve. Merging asks for Face ID first.',
+    body: 'Allow, answer and approve. Merging asks you to unlock first.',
   },
   {
     title: 'Stays between your devices',

@@ -40,7 +40,7 @@ export const AppResetSection = () => {
       <SettingRow
         label={NAMES.deleteAllData}
         rowKey="delete-all-data"
-        help="Every workspace, session, transcript and rule. Keychain keys stay."
+        help="Every workspace, session, transcript and rule. Saved keys stay."
       >
         {wipeState === 'done' ? (
           <span className="flex items-center gap-default">
@@ -66,7 +66,7 @@ export const AppResetSection = () => {
             role="danger"
             icon={<Trash2 size={ICON_SIZE.row} aria-hidden />}
             title="Delete every workspace, session and rule?"
-            description="This can't be undone. Keychain keys stay. A restart starts fresh."
+            description="This can't be undone. Saved keys stay. A restart starts fresh."
             confirmLabel="Delete"
             isBusy={wipeState === 'wiping'}
             isOpen={wipeState === 'confirm' || wipeState === 'wiping'}
