@@ -1,8 +1,8 @@
 import type { PointerEvent } from 'react';
-import type { ProviderId, RoleModelPreferences } from '@goodboy/types';
+import type { ModelWeights, ProviderId } from '@goodboy/types';
 import { classifyStep } from '../../../../session/agent-kind';
 import type { StepDraft } from '../../../engine';
-import { roleSetLine } from '../../../roleSetLine';
+import { stepWeightOf } from '../../../engine/stepWeightOf';
 import type { StepPolishFields } from '../../../stepPolishFields';
 import { StepEditor } from '../../StepTree/StepEditor';
 import { StepRow } from '../../StepTree/StepRow';
@@ -13,11 +13,7 @@ type Props = {
   readonly index: number;
   readonly span: StepLaneSpan;
   readonly stepCount: number;
-  readonly defaultProvider: ProviderId;
-  readonly provider: ProviderId;
-  readonly model: string;
-  readonly recommendedModel: string;
-  readonly roleModels: RoleModelPreferences | null;
+  readonly modelWeights: ModelWeights | null;
   readonly connectedProviders: ReadonlyArray<ProviderId>;
   readonly polish: StepPolishFields;
   readonly isLocked: boolean;
@@ -42,11 +38,7 @@ export const WorkflowStepRow = ({
   index,
   span,
   stepCount,
-  defaultProvider,
-  provider,
-  model,
-  recommendedModel,
-  roleModels,
+  modelWeights,
   connectedProviders,
   polish,
   isLocked,
@@ -63,20 +55,24 @@ export const WorkflowStepRow = ({
   onDelete,
   onDone,
 }: Props) => {
-  const isPinned = step.provider !== '' || step.model !== '';
+  const { weight } = stepWeightOf({
+    role: step.role,
+    size: step.size,
+    provider: step.provider,
+    model: step.model,
+    overrides: modelWeights,
+  });
   return (
     <StepRow
       step={step}
       ordinal={index + 1}
       kind={classifyStep({ step })}
-      provider={provider}
-      model={model}
+      weight={weight}
       effort={step.effort}
       span={span}
       identityIndex={IDENTITY_INDEX}
       isExpanded={isExpanded}
       isEdited={isEdited}
-      isPinned={isPinned}
       isDragging={isDragging}
       disabled={isLocked}
       onToggle={onToggle}
@@ -88,22 +84,17 @@ export const WorkflowStepRow = ({
           step={step}
           ordinal={index + 1}
           stepCount={stepCount}
-          effort={step.effort}
-          recommendedProvider={defaultProvider}
-          recommendedModel={recommendedModel}
           connectedProviders={connectedProviders}
-          isRoutingOverridden={isPinned}
-          roleSetLine={roleSetLine({ role: step.role, roleModels })}
+          modelWeights={modelWeights}
           disabled={isLocked}
           polish={polish}
           onName={(name) => onPatch({ name })}
           onRole={(role) => onPatch({ role })}
           onPrompt={(prompt) => onPatch({ prompt })}
           onExpectedOutput={(expectedOutput) => onPatch({ expectedOutput })}
-          onRoute={(route) => onPatch(route)}
+          onWeight={(size) => onPatch(size === null ? { size, provider: '', model: '' } : { size })}
+          onEffort={(effort) => onPatch({ effort })}
           onVerbosity={(verbosity) => onPatch({ verbosity })}
-          onRoutingReset={() => onPatch({ provider: '', model: '' })}
-          onPin={() => onPatch({ provider, model })}
           onMoveUp={() => onMove(-1)}
           onMoveDown={() => onMove(1)}
           onDuplicate={onDuplicate}

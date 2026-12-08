@@ -9,11 +9,12 @@ import {
   WorkNode,
   StatusDot,
 } from '@goodboy/ui';
-import type { EffortLevel, ProviderId } from '@goodboy/types';
+import type { EffortLevel, WeightClass } from '@goodboy/types';
 import type { StepDraft } from '../../engine';
+import { WEIGHT_LABEL } from '../../engine/WEIGHT_LABEL';
+import { EFFORT_LABEL } from '../../../chat/utils/chat-constants';
 import { ROLE_LABEL, type AgentKind } from '../../../session/agent-kind';
 import { AgentKindChip } from '../../../../shared/components/AgentKindChip';
-import { RoutingModelBlock } from '../../../../shared/components/RoutingModelBlock';
 
 import { StepTreeGutter } from './StepTreeGutter';
 import type { StepLaneSpan } from './StepTreeLane';
@@ -22,14 +23,12 @@ type Props = {
   readonly step: StepDraft;
   readonly ordinal: number;
   readonly kind: AgentKind;
-  readonly provider: ProviderId;
-  readonly model: string;
-  readonly effort: EffortLevel;
+  readonly weight: WeightClass;
+  readonly effort: EffortLevel | null;
   readonly span: StepLaneSpan;
   readonly identityIndex: number;
   readonly isExpanded: boolean;
   readonly isEdited: boolean;
-  readonly isPinned: boolean;
   readonly isDragging: boolean;
   readonly disabled: boolean;
   readonly editor: ReactNode;
@@ -43,14 +42,12 @@ export const StepRow = ({
   step,
   ordinal,
   kind,
-  provider,
-  model,
+  weight,
   effort,
   span,
   identityIndex,
   isExpanded,
   isEdited,
-  isPinned,
   isDragging,
   disabled,
   editor,
@@ -120,19 +117,18 @@ export const StepRow = ({
                 <span className="sr-only">Edited</span>
               </span>
             ) : null}
-            {isPinned ? (
-              <Tooltip content="Pinned model">
-                <span className="inline-flex shrink-0 items-center">
-                  <StatusDot size="sm" tone="primary" />
-                  <span className="sr-only">Pinned model</span>
-                </span>
-              </Tooltip>
-            ) : null}
           </button>
           <WorkMeta
             isPlanned
             routing={
-              <RoutingModelBlock isPlanned provider={provider} model={model} effort={effort} />
+              <span
+                data-testid="step-weight"
+                className="min-w-0 truncate text-meta text-muted-foreground"
+              >
+                {effort === null
+                  ? WEIGHT_LABEL[weight]
+                  : `${WEIGHT_LABEL[weight]} · ${EFFORT_LABEL[effort]}`}
+              </span>
             }
           />
           <span className={WORK_META_COLUMN.menu}>

@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import { Plus } from '@goodboy/ui/icons';
 import { Button, EmptyState, formatError, ICON_SIZE } from '@goodboy/ui';
-import { DEFAULT_SESSION_PROVIDER_PREFERENCE } from '@goodboy/core/providers';
-import { modelOnProvider } from '../../../../providers/roleResolution';
 import type { ProviderId, WorkspaceId } from '@goodboy/types';
 import { PlaceSkeleton } from '../../../../../shared/components/PlaceSkeleton';
 import { useAppStore } from '../../../../../store';
@@ -45,19 +43,7 @@ export const SavedStepsList = ({ workspaceId, connectedProviders }: Props) => {
   const [expanded, setExpanded] = useState<ExpandedSavedStep | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const roleModels = overrides?.roleModels ?? null;
-  const defaultProvider: ProviderId =
-    overrides?.defaultProviderId ??
-    connectedProviders[0] ??
-    DEFAULT_SESSION_PROVIDER_PREFERENCE.defaultProvider;
-
-  const recommendedModel = (draft: StepDraft): string =>
-    modelOnProvider({
-      role: draft.role,
-      provider: draft.provider !== '' ? draft.provider : defaultProvider,
-      roleModels,
-      size: draft.size,
-    });
+  const modelWeights = overrides?.modelWeights ?? null;
 
   const open = (target: SavedStepTarget | null) => {
     setError(null);
@@ -195,9 +181,8 @@ export const SavedStepsList = ({ workspaceId, connectedProviders }: Props) => {
       <SavedStepEditor
         mode={mode}
         draft={expanded.draft}
-        recommendedProvider={defaultProvider}
-        recommendedModel={recommendedModel(expanded.draft)}
         connectedProviders={connectedProviders}
+        modelWeights={modelWeights}
         isBusy={isBusy}
         error={error}
         onChange={patch}

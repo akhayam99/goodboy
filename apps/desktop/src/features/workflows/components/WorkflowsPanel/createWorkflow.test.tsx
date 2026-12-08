@@ -155,8 +155,7 @@ describe('creating a workflow', () => {
     addNamedStep();
     expect(
       screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
-    ).toContain('Models');
-    screen.getByText('Run defaults');
+    ).not.toContain('Models');
     expect(screen.getByRole('tab', { name: 'Lead may adapt' }).getAttribute('aria-selected')).toBe(
       'true',
     );
@@ -462,21 +461,14 @@ describe('the page of a saved workflow', () => {
     });
   });
 
-  it('puts a model override in full and Reset sends the role back to Every run', async () => {
+  it('shows the weight of a step with an old pin and no model rows', () => {
     openSaved();
 
-    const row = document.querySelector<HTMLElement>('[data-workflow-model="reviewer"]');
-    if (row === null) {
-      throw new Error('no Reviewer row');
-    }
-    expect(within(row).queryByText(/Run defaults/)).toBeNull();
-    fireEvent.click(within(row).getByRole('button', { name: /Reset Reviewer to Run defaults/ }));
-
-    within(row).getByText(/Run defaults/);
-    await waitFor(() => expect(writes.length).toBeGreaterThan(0), { timeout: 3_000 });
-    const step = writes.at(-1)?.steps[0];
-    expect(step).not.toHaveProperty('providerOverride');
-    expect(step).not.toHaveProperty('modelOverride');
+    screen.getByTestId('step-weight');
+    expect(
+      screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
+    ).not.toContain('Models');
+    expect(document.querySelector('[data-workflow-model]')).toBeNull();
   });
 
   it('renders no provider choice per role and none of the old routing words', () => {

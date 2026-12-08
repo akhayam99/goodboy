@@ -177,7 +177,7 @@ describe('workflow authoring engine', () => {
     });
   });
 
-  it('keeps the step size for this run and leaves it out of a preset', () => {
+  it('keeps the step size for this run and for a preset', () => {
     const steps = draftFromWorkflow({ workflow }).steps.map((step, index) => ({
       ...step,
       size: index === 0 ? ('large' as const) : null,
@@ -193,7 +193,7 @@ describe('workflow authoring engine', () => {
       draft: { ...draft, isPreset: true },
       workspaceId: workflow.workspaceId,
     });
-    expect(preset.steps.map((step) => step.size)).toEqual([undefined, undefined]);
+    expect(preset.steps.map((step) => step.size)).toEqual(['large', undefined]);
   });
 
   it('returns workflow and step field errors', () => {

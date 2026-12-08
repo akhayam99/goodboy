@@ -35,20 +35,19 @@ const draft = (key: string, name: string): StepDraft => ({
   expectedOutput: 'a map of files',
   provider: '',
   model: '',
-  effort: 'medium',
+  effort: null,
   verbosity: 'normal',
   size: null,
 });
 
 type HostProps = {
   readonly polished: string;
-  readonly roleSetLine?: string | null;
   readonly onDone: () => void;
-  readonly onPin: () => void;
+  readonly onWeight: () => void;
   readonly onMoveDown: () => void;
 };
 
-const Host = ({ polished, roleSetLine = null, onDone, onPin, onMoveDown }: HostProps) => {
+const Host = ({ polished, onDone, onWeight, onMoveDown }: HostProps) => {
   const [steps, setSteps] = useState<ReadonlyArray<StepDraft>>([
     draft('scout', 'Map the ledger flow'),
     draft('plan', 'Plan the retries'),
@@ -70,12 +69,7 @@ const Host = ({ polished, roleSetLine = null, onDone, onPin, onMoveDown }: HostP
           step={first}
           ordinal={1}
           stepCount={steps.length}
-          effort="medium"
-          recommendedProvider="anthropic"
-          recommendedModel="claude-sonnet-4-6"
           connectedProviders={['anthropic']}
-          isRoutingOverridden={false}
-          roleSetLine={roleSetLine}
           disabled={false}
           polish={{
             prompt: {
@@ -109,10 +103,12 @@ const Host = ({ polished, roleSetLine = null, onDone, onPin, onMoveDown }: HostP
           onRole={() => undefined}
           onPrompt={(prompt) => patch(first.key, { prompt })}
           onExpectedOutput={() => undefined}
-          onRoute={(route) => patch(first.key, route)}
+          onWeight={(size) => {
+            onWeight();
+            patch(first.key, { size });
+          }}
+          onEffort={(effort) => patch(first.key, { effort })}
           onVerbosity={(verbosity) => patch(first.key, { verbosity })}
-          onRoutingReset={() => undefined}
-          onPin={onPin}
           onMoveUp={() => undefined}
           onMoveDown={onMoveDown}
           onDuplicate={() => undefined}
@@ -124,7 +120,7 @@ const Host = ({ polished, roleSetLine = null, onDone, onPin, onMoveDown }: HostP
   );
 };
 
-const callbacks = () => ({ onDone: vi.fn(), onPin: vi.fn(), onMoveDown: vi.fn() });
+const callbacks = () => ({ onDone: vi.fn(), onWeight: vi.fn(), onMoveDown: vi.fn() });
 
 const renderHost = ({
   polished = 'Polished instruction.',
@@ -191,14 +187,16 @@ describe('StepEditor', () => {
     expect(names()).toEqual(['Map the ledger flow', 'Plan the retries']);
   });
 
-  it('follows the role until you pin a model', () => {
+  it('follows the role until you pick a weight, and has no model to pin', () => {
     const handlers = callbacks();
     renderHost(handlers);
 
     expect(screen.getByTestId('step-follows-role').textContent).toContain('Follows the Scout role');
-    fireEvent.click(screen.getByRole('tab', { name: 'Pin a model' }));
+    expect(screen.queryByRole('tab', { name: 'Pin a model' })).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: 'Heavy' }));
 
-    expect(handlers.onPin).toHaveBeenCalledTimes(1);
+    expect(handlers.onWeight).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('step-weight-note').textContent).toContain('heavy model');
   });
 
   it('polishes the instruction and puts your wording back with Undo polish', async () => {
@@ -223,14 +221,6 @@ describe('StepEditor', () => {
 
     expect(within(group).getByRole('tab', { name: 'Short' }).getAttribute('aria-selected')).toBe(
       'true',
-    );
-  });
-
-  it('says the step follows its role set while it follows its role', () => {
-    renderHost({ ...callbacks(), roleSetLine: 'Planning models · Opus 5.5' });
-
-    expect(screen.getByTestId('step-follows-role').textContent).toBe(
-      'Follows the role: Planning models · Opus 5.5',
     );
   });
 });

@@ -21,6 +21,7 @@ import { selectModelOnProvider } from '../../runtime/models/selectModelOnProvide
 import { overrideOffNoticeMessage, type OverrideScope } from './overrideOffNoticeMessage';
 import { overrideScopeOf } from './overrideScopeOf';
 import { pickedTurnExecution } from './pickedTurnExecution';
+import { stepWeightRoute } from './stepWeightRoute';
 import { budgetRoutingNoticeMessage, budgetRoutingReason } from './budgetRoutingNoticeMessage';
 import { resolveTurnModelSelection } from './resolveTurnModelSelection';
 import { turnNodeRouting } from './turnNodeRouting';
@@ -77,11 +78,19 @@ export const routeTurn = async ({ get, ctx }: Params) => {
       ) ?? null,
     step: phaseDefinition,
   });
-  const nodeProvider: ProviderId | null =
-    nodeRouting?.provider ?? phaseDefinition?.providerOverride ?? null;
-  const nodeModel: string | null = nodeRouting?.model ?? phaseDefinition?.modelOverride ?? null;
-  const nodeEffort: EffortLevel | null =
-    nodeRouting === null ? (phaseDefinition?.effort ?? null) : nodeRouting.effort;
+  const stepRoute =
+    phaseDefinition == null
+      ? null
+      : await stepWeightRoute({
+          state: get(),
+          sessionId,
+          step: phaseDefinition,
+          decided: nodeRouting,
+        });
+  const nodePick = stepRoute?.kind === 'ready' ? stepRoute.pick : null;
+  const nodeProvider: ProviderId | null = nodePick?.provider ?? null;
+  const nodeModel: string | null = nodePick?.model ?? null;
+  const nodeEffort: EffortLevel | null = nodePick?.effort ?? null;
   const nodeOverride: TurnProviderOverride | undefined =
     nodeProvider !== null
       ? {
@@ -119,11 +128,24 @@ export const routeTurn = async ({ get, ctx }: Params) => {
       ? { providerId: retry.provider, model: retry.model }
       : undefined;
   const pickedOverride = turnOverride?.explicit === true ? turnOverride : undefined;
+  if (
+    stepRoute?.kind === 'refused' &&
+    childRoute === undefined &&
+    retryOverride === undefined &&
+    pickedOverride === undefined
+  ) {
+    get().appendTurnEvent(activeAgentId, sessionId, {
+      kind: 'error',
+      runId: newRunId(),
+      message: stepRoute.message,
+      at: now(),
+    });
+    return turnDone({ result: NOT_BLOCKED });
+  }
   const effectiveOverride =
     childRoute ?? retryOverride ?? pickedOverride ?? nodeOverride ?? turnOverride ?? agentOverride;
   const overrideScope: OverrideScope = overrideScopeOf({
     effective: effectiveOverride,
-    node: nodeOverride,
     agent: agentOverride,
   });
 
@@ -165,7 +187,7 @@ export const routeTurn = async ({ get, ctx }: Params) => {
     return refuseChildTurn({ get, ctx, refusal: 'auto_child_off_route' });
   }
 
-  if (routingDecision.reason === 'override-off') {
+  if (routingDecision.reason === 'override-off' && effectiveOverride !== nodeOverride) {
     get().appendTurnEvent(activeAgentId, sessionId, {
       kind: 'decision_note',
       runId: newRunId(),

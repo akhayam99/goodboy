@@ -1,26 +1,13 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import type { WorkflowRoutingAvailabilitySnapshot } from '@goodboy/core/orchestrator';
 import { resolveGeneratedStepRouting } from './resolveGeneratedStepRouting';
 
-const snapshot = (
-  overrides: Partial<WorkflowRoutingAvailabilitySnapshot> = {},
-): WorkflowRoutingAvailabilitySnapshot => ({
-  connectedProviders: ['anthropic'],
-  coolingDownProviders: [],
-  budgetBlockedProviders: [],
-  isSessionBudgetBlocked: false,
-  isRunBudgetBlocked: false,
-  nowMs: 0,
-  ...overrides,
-});
-
 describe('resolveGeneratedStepRouting', () => {
-  it('keeps an available emitted pick and the profile the agent stated', () => {
+  it('turns the difficulty a step states into a weight and keeps the effort it asks', () => {
     const routing = resolveGeneratedStepRouting({
       routing: {
         provider: 'anthropic',
-        model: 'opus-5',
+        model: 'opus-5.5',
         effort: 'high',
         taskType: 'planning',
         difficulty: 'heavy',
@@ -28,13 +15,9 @@ describe('resolveGeneratedStepRouting', () => {
       },
       promptPrefix: 'Plan the migration.',
       emittingProvider: 'anthropic',
-      availability: snapshot(),
     });
 
-    expect(routing.pick?.providerOverride).toBe('anthropic');
-    expect(routing.pick?.modelOverride).toBe('opus-5');
-    expect(routing.pick?.effort).toBe('high');
-    expect(routing.pick?.routingDecision.source).toBe('agent');
+    expect(routing.pick).toEqual({ size: 'large', effort: 'high' });
     expect(routing.taskProfile).toEqual({
       taskType: 'planning',
       difficulty: 'heavy',
@@ -42,66 +25,50 @@ describe('resolveGeneratedStepRouting', () => {
     });
   });
 
-  it('leaves a step that emitted no pick to the candidates at run start', () => {
+  it('never stores the provider or the model a step names', () => {
     const routing = resolveGeneratedStepRouting({
-      routing: undefined,
+      routing: { provider: 'codex', model: 'gpt-6.1-sol', effort: 'high', difficulty: 'light' },
       promptPrefix: 'Review it.',
       emittingProvider: 'anthropic',
-      availability: snapshot({ connectedProviders: ['anthropic', 'codex'] }),
+    });
+
+    expect(routing.pick).toEqual({ size: 'small', effort: 'high' });
+    expect(Object.keys(routing.pick ?? {}).sort()).toEqual(['effort', 'size']);
+  });
+
+  it('leaves a step that states nothing to its role', () => {
+    const routing = resolveGeneratedStepRouting({
+      routing: undefined,
+      promptPrefix: '',
+      emittingProvider: 'anthropic',
     });
 
     expect(routing.pick).toBeNull();
   });
 
-  it('keeps the stated difficulty of a step that emitted no pick', () => {
+  it('writes a weight for a step that stated a difficulty and no model', () => {
     const routing = resolveGeneratedStepRouting({
-      routing: { taskType: 'implementation', difficulty: 'heavy' },
+      routing: { taskType: 'implementation', difficulty: 'standard' },
       promptPrefix: 'Build it.',
       emittingProvider: 'anthropic',
-      availability: snapshot({ connectedProviders: ['anthropic', 'codex'] }),
     });
 
-    expect(routing.pick).toBeNull();
+    expect(routing.pick).toEqual({ size: 'medium', effort: null });
     expect(routing.taskProfile).toEqual({
       taskType: 'implementation',
-      difficulty: 'heavy',
+      difficulty: 'standard',
       basis: 'agent',
     });
   });
 
-  it('recovers from a pick no catalog can serve instead of dropping routing', () => {
-    const routing = resolveGeneratedStepRouting({
-      routing: { provider: 'anthropic', model: 'ghost-9', effort: 'high' },
-      promptPrefix: 'Build it.',
-      emittingProvider: 'anthropic',
-      availability: snapshot(),
-    });
-
-    expect(routing.pick?.routingDecision.source).toBe('heuristic');
-    expect(routing.pick?.routingDecision.adjustment).toBe('unknown_model');
-    expect(routing.pick?.modelOverride).not.toBe('ghost-9');
-  });
-
-  it('routes nothing when no provider is connected', () => {
-    expect(
-      resolveGeneratedStepRouting({
-        routing: undefined,
-        promptPrefix: 'Build it.',
-        emittingProvider: 'anthropic',
-        availability: snapshot({ connectedProviders: [] }),
-      }).pick,
-    ).toBeNull();
-  });
-
   it('stores no profile when the agent states none and the text says nothing', () => {
     const routing = resolveGeneratedStepRouting({
-      routing: { provider: 'anthropic', model: 'opus-5' },
+      routing: { provider: 'anthropic', model: 'opus-5.5' },
       promptPrefix: '',
       emittingProvider: 'anthropic',
-      availability: snapshot(),
     });
 
-    expect(routing.pick?.modelOverride).toBe('opus-5');
+    expect(routing.pick).toBeNull();
     expect(routing.taskProfile).toBeNull();
   });
 });

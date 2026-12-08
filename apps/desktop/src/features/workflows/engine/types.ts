@@ -23,7 +23,7 @@ export type StepDraft = {
   readonly expectedOutput: string;
   readonly provider: ProviderId | '';
   readonly model: string;
-  readonly effort: EffortLevel;
+  readonly effort: EffortLevel | null;
   readonly verbosity: VerbosityLevel;
   readonly size: StepSize | null;
   readonly orchestratorReason?: string | null;

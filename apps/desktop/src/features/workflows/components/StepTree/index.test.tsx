@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { EffortLevel } from '@goodboy/types';
 import type { StepDraft } from '../../engine';
 import { savedStepGroups } from '../../savedSteps';
 import { StepRow } from './StepRow';
@@ -66,7 +67,7 @@ const renderTree = ({
 type RowParams = {
   readonly isExpanded?: boolean;
   readonly isEdited?: boolean;
-  readonly isPinned?: boolean;
+  readonly effort?: EffortLevel | null;
   readonly onToggle?: () => void;
   readonly onMoveUp?: () => void;
 };
@@ -74,7 +75,7 @@ type RowParams = {
 const renderRow = ({
   isExpanded = false,
   isEdited = false,
-  isPinned = false,
+  effort = null,
   onToggle = vi.fn(),
   onMoveUp = vi.fn(),
 }: RowParams) =>
@@ -84,14 +85,12 @@ const renderRow = ({
         step={step({ key: 's1', name: 'Wire the ledger-core refunds' })}
         ordinal={1}
         kind="implementer"
-        provider="anthropic"
-        model="opus"
-        effort="medium"
+        weight="heavy"
+        effort={effort}
         span="origin"
         identityIndex={0}
         isExpanded={isExpanded}
         isEdited={isEdited}
-        isPinned={isPinned}
         isDragging={false}
         disabled={false}
         editor={<p>Editor body</p>}
@@ -169,12 +168,13 @@ describe('StepRow', () => {
     expect(onToggle).toHaveBeenCalledTimes(1);
   });
 
-  it('marks a pinned model with the same dot as an edit, and a follow step with none', () => {
-    renderRow({ isPinned: true });
-    screen.getByText('Pinned model');
+  it('shows the weight of the step and the effort it asks, and never a model', () => {
+    renderRow({});
+    expect(screen.getByTestId('step-weight').textContent).toBe('Heavy');
 
     cleanup();
-    renderRow({});
+    renderRow({ effort: 'high' });
+    expect(screen.getByTestId('step-weight').textContent).toBe('Heavy · High');
     expect(screen.queryByText('Pinned model')).toBeNull();
   });
 

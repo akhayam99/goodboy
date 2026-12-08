@@ -56,13 +56,14 @@ order** and **Models**. A saved workflow autosaves.
 ### Editing a step
 
 Click a step to edit it in place: title, role, instruction and expected output,
-and the model.
+and the weight.
 
 - Instruction and expected output are markdown fields with **Polish** and
   **Undo polish**.
-- The model is **Follow role** (the default, what Auto picks for the role from
-  the providers you can use now) or **Pin a model**, with **Reply length** under
-  both. A pinned step carries a dot on its row, like an edited one.
+- The weight is **Follows role** (the default, the weight of the role) or
+  **Heavy**, **Standard** or **Light**, with **Effort** and **Reply length**
+  under it. The step stores it as its size and Goodboy picks the model when the
+  step runs. A saved step shows its weight and has no weight choice of its own.
 - The footer has one primary, **Done**, and a `⋯` with **Duplicate**, **Save
   as step**, **Move up**, **Move down** and **Delete step** (at once, with
   **Undo**). The grip drags a step and its arrow keys move it.

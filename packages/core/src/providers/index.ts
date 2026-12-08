@@ -251,7 +251,7 @@ export {
 
 export { AUTO_DEFAULTS, isCuratedProvider, type CuratedProviderId } from './autoRouting/defaults';
 
-export { isSizeMovingRung } from './autoRouting/slotRungs';
+export { isSizeMovingRung, rungForStep } from './autoRouting/slotRungs';
 
 export { workflowModelProfile } from './workflowModelProfiles';
 

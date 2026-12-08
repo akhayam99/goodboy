@@ -2,10 +2,19 @@ import {
   providerStanding,
   recommendedModelForRole,
   resolveRoleRouting,
+  resolveWeight,
   type AutoContext,
 } from '@goodboy/core/providers';
-import type { EffortLevel, ProviderId, RoleModelPreferences, Step } from '@goodboy/types';
+import {
+  isEffortLevel,
+  type AgentRole,
+  type EffortLevel,
+  type ProviderId,
+  type RoleModelPreferences,
+  type Step,
+} from '@goodboy/types';
 import { KIND_TO_ROLE, type AgentKind } from '../session/agent-kind';
+import { stepWeightOf } from './engine/stepWeightOf';
 
 type RoutedStep = Pick<
   Step,
@@ -53,6 +62,36 @@ type StepRouting = {
   readonly effort: EffortLevel | null;
 };
 
+type WeightedParams = {
+  readonly step: RoutedStep;
+  readonly role: AgentRole;
+  readonly auto: AutoContext;
+};
+
+const weightedStepRouting = ({ step, role, auto }: WeightedParams): StepRouting | null => {
+  const { weight } = stepWeightOf({
+    role,
+    size: step.size,
+    provider: step.providerOverride,
+    model: step.modelOverride,
+    overrides: auto.modelWeights ?? null,
+  });
+  const resolution = resolveWeight({
+    inputs: { ...auto, rule: 'order' },
+    need: { role, scope: 'step' },
+    weight,
+    effort: isEffortLevel(step.effort) ? step.effort : null,
+  });
+  if (resolution.kind === 'refused') {
+    return null;
+  }
+  return {
+    provider: resolution.provider,
+    model: resolution.model,
+    effort: resolution.effort,
+  };
+};
+
 export const resolveStepRouting = ({
   step,
   kind,
@@ -83,6 +122,16 @@ export const resolveStepRouting = ({
       effort: decided.effort,
     };
   }
+  if (step != null && auto !== undefined && agentModel == null && agentProvider == null) {
+    const weighted = weightedStepRouting({
+      step,
+      role: step.role ?? KIND_TO_ROLE[kind],
+      auto,
+    });
+    if (weighted !== null) {
+      return weighted;
+    }
+  }
   const hidden = auto?.hidden ?? null;
   const cli = auto ?? null;
   const role = step?.role;
@@ -105,8 +154,9 @@ export const resolveStepRouting = ({
       ...(auto !== undefined && { auto }),
     });
   const preferredProvider = preference.isOverride ? preference.provider : null;
+  const pinned = auto === undefined ? step : null;
   const provider =
-    step?.providerOverride ??
+    pinned?.providerOverride ??
     agentProvider ??
     preferredProvider ??
     offered({ provider: sessionProvider, auto }) ??
@@ -131,7 +181,7 @@ export const resolveStepRouting = ({
   const sessionScopedModel = provider === sessionProvider ? sessionModel : null;
   return {
     provider,
-    model: step?.modelOverride ?? agentModel ?? roleModel ?? sessionScopedModel ?? kindModel,
+    model: pinned?.modelOverride ?? agentModel ?? roleModel ?? sessionScopedModel ?? kindModel,
     effort:
       step?.effort ??
       agentEffort ??

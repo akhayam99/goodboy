@@ -30,8 +30,6 @@ export type SavedStepGroups = {
   readonly workspace: ReadonlyArray<SavedStep>;
 };
 
-const DEFAULT_EFFORT: EffortLevel = 'medium';
-
 const BUILTIN_SAVED_STEPS: ReadonlyArray<SavedStep> = BUILTIN_STEPS.map((step) => ({
   id: step.id,
   role: step.role,
@@ -113,7 +111,7 @@ export const stepDraftFromSavedStep = ({ step }: DraftParams): StepDraft => ({
   expectedOutput: step.expectedOutput,
   provider: step.providerDefault ?? '',
   model: step.modelDefault ?? '',
-  effort: step.effortDefault ?? DEFAULT_EFFORT,
+  effort: step.effortDefault ?? null,
   verbosity: step.verbosityDefault ?? 'normal',
   size: null,
 });
@@ -140,6 +138,6 @@ export const stepDefArgsFromDraft = ({
   ...(draft.expectedOutput.trim() !== '' && { expectedOutput: draft.expectedOutput.trim() }),
   ...(draft.provider !== '' && { providerDefault: draft.provider }),
   ...(draft.model.trim() !== '' && { modelDefault: draft.model.trim() }),
-  effortDefault: draft.effort,
+  ...(draft.effort !== null && { effortDefault: draft.effort }),
   verbosityDefault: draft.verbosity,
 });

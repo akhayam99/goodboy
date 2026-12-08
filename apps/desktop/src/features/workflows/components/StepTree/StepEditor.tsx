@@ -1,7 +1,13 @@
 import type { KeyboardEvent } from 'react';
 import { Button } from '@goodboy/ui';
-import type { AgentRole, EffortLevel, ProviderId, VerbosityLevel } from '@goodboy/types';
-import type { PickedRoute } from '../../../../shared/components/RoutingPicker/PickedRoute';
+import type {
+  AgentRole,
+  EffortLevel,
+  ModelWeights,
+  ProviderId,
+  StepSize,
+  VerbosityLevel,
+} from '@goodboy/types';
 import type { StepDraft } from '../../engine';
 import type { StepPolishFields } from '../../stepPolishFields';
 import { StepEditorFields } from './StepEditorFields';
@@ -11,13 +17,9 @@ type Props = {
   readonly step: StepDraft;
   readonly ordinal: number;
   readonly stepCount: number;
-  readonly effort: EffortLevel;
   readonly estimateNote?: string | null;
-  readonly recommendedProvider: ProviderId;
-  readonly recommendedModel: string;
   readonly connectedProviders: ReadonlyArray<ProviderId>;
-  readonly isRoutingOverridden: boolean;
-  readonly roleSetLine?: string | null;
+  readonly modelWeights?: ModelWeights | null;
   readonly disabled: boolean;
   readonly polish?: StepPolishFields;
   readonly isSavingAsStep?: boolean;
@@ -27,10 +29,9 @@ type Props = {
   readonly onRole: (role: AgentRole) => void;
   readonly onPrompt: (prompt: string) => void;
   readonly onExpectedOutput: (expectedOutput: string) => void;
-  readonly onRoute: (route: PickedRoute) => void;
+  readonly onWeight?: (size: StepSize | null) => void;
+  readonly onEffort: (effort: EffortLevel | null) => void;
   readonly onVerbosity: (verbosity: VerbosityLevel) => void;
-  readonly onRoutingReset: () => void;
-  readonly onPin: () => void;
   readonly onMoveUp?: () => void;
   readonly onMoveDown?: () => void;
   readonly onDuplicate?: () => void;
@@ -45,13 +46,9 @@ export const StepEditor = ({
   step,
   ordinal,
   stepCount,
-  effort,
   estimateNote = null,
-  recommendedProvider,
-  recommendedModel,
   connectedProviders,
-  isRoutingOverridden,
-  roleSetLine = null,
+  modelWeights = null,
   disabled,
   polish,
   isSavingAsStep = false,
@@ -61,10 +58,9 @@ export const StepEditor = ({
   onRole,
   onPrompt,
   onExpectedOutput,
-  onRoute,
+  onWeight,
+  onEffort,
   onVerbosity,
-  onRoutingReset,
-  onPin,
   onMoveUp,
   onMoveDown,
   onDuplicate,
@@ -91,23 +87,17 @@ export const StepEditor = ({
     >
       <StepEditorFields
         step={step}
-        routingLabel={`Routing for step ${ordinal}`}
-        effort={effort}
-        recommendedProvider={recommendedProvider}
-        recommendedModel={recommendedModel}
         connectedProviders={connectedProviders}
-        isRoutingOverridden={isRoutingOverridden}
-        roleSetLine={roleSetLine}
+        modelWeights={modelWeights}
         disabled={disabled}
         polish={polish ?? null}
         onName={onName}
         onRole={onRole}
         onPrompt={onPrompt}
         onExpectedOutput={onExpectedOutput}
-        onRoute={onRoute}
+        onWeight={onWeight}
+        onEffort={onEffort}
         onVerbosity={onVerbosity}
-        onRoutingReset={onRoutingReset}
-        onPin={onPin}
         onSubmit={onDone}
       />
       <div className="flex min-w-0 items-center gap-2">

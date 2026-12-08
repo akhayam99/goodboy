@@ -1,10 +1,25 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { getCheapModel } from '@goodboy/core/providers';
-import type { Step, StepId, WorkflowId } from '@goodboy/types';
+import {
+  getCheapModel,
+  MODEL_CATALOGS,
+  modelEffortLevels,
+  weightClassOf,
+} from '@goodboy/core/providers';
+import type { ProviderId, Step, StepId, WeightClass, WorkflowId } from '@goodboy/types';
 import { resolveStepRouting } from './resolveStepRouting';
 
 const WF_ID = 'wf-1' as WorkflowId;
+
+type KeyParams = {
+  readonly provider: ProviderId;
+  readonly key: string;
+};
+
+const weightClassOfKey = ({ provider, key }: KeyParams): WeightClass | null => {
+  const model = MODEL_CATALOGS[provider].find((candidate) => candidate.key === key);
+  return model === undefined ? null : weightClassOf({ model });
+};
 
 const step = (patch: Partial<Step>): Step =>
   ({
@@ -109,7 +124,7 @@ describe('resolveStepRouting', () => {
     expect(withoutSession.model).not.toBe('opus-5');
   });
 
-  it('lets an explicit step model win over the agent pin', () => {
+  it('does not read a model pinned on the step, the agent pin stays', () => {
     const routing = resolveStepRouting({
       step: step({ modelOverride: 'opus-5' }),
       kind: 'generic',
@@ -117,7 +132,7 @@ describe('resolveStepRouting', () => {
       agentModel: 'haiku-4.5',
     });
 
-    expect(routing.model).toBe('opus-5');
+    expect(routing.model).toBe('haiku-4.5');
   });
 
   it('prefers the role recommendation over the name-inferred kind default', () => {
@@ -155,9 +170,10 @@ describe('resolveStepRouting', () => {
 
   it('reports the provider the agent actually runs on, not one guessed from the model', () => {
     const routing = resolveStepRouting({
-      step: step({ modelOverride: 'gpt-5.6-sol' }),
+      step: step({}),
       kind: 'generic',
       roleModels: null,
+      agentModel: 'gpt-5.6-sol',
       agentProvider: 'cursor',
     });
 
@@ -165,7 +181,7 @@ describe('resolveStepRouting', () => {
     expect(routing.model).toBe('gpt-5.6-sol');
   });
 
-  it('lets the provider pinned on the step win over the one of the agent', () => {
+  it('does not read a provider pinned on the step, the agent provider stays', () => {
     const routing = resolveStepRouting({
       step: step({ providerOverride: 'codex' }),
       kind: 'generic',
@@ -173,7 +189,7 @@ describe('resolveStepRouting', () => {
       agentProvider: 'cursor',
     });
 
-    expect(routing.provider).toBe('codex');
+    expect(routing.provider).toBe('cursor');
   });
 
   it('keeps the Provider studio role preference above the session default', () => {
@@ -202,7 +218,7 @@ describe('resolveStepRouting', () => {
     expect(routing.effort).toBe('medium');
   });
 
-  it('lets the step pin beat the session default', () => {
+  it('lets the session default stand over a provider pinned on the step', () => {
     const routing = resolveStepRouting({
       step: step({ providerOverride: 'anthropic' }),
       kind: 'generic',
@@ -210,7 +226,7 @@ describe('resolveStepRouting', () => {
       sessionProvider: 'codex',
     });
 
-    expect(routing.provider).toBe('anthropic');
+    expect(routing.provider).toBe('codex');
   });
 
   it('keeps a real agent override above the role preference', () => {
@@ -340,13 +356,70 @@ describe('resolveStepRouting with two providers', () => {
     expect(routing.provider).toBe('anthropic');
   });
 
-  it('still honours a provider pinned on the step', () => {
-    const routing = resolveStepRouting({
-      step: step({ role: 'implementer', providerOverride: 'anthropic' }),
+  it('plans a model of the weight the step asks for', () => {
+    const heavy = resolveStepRouting({
+      step: step({ role: 'implementer', size: 'large' }),
       kind: 'implementer',
       roleModels: null,
       sessionProvider: 'anthropic',
-      scope: { ...scope, headroom: { anthropic: 'tight', codex: 'ok' } },
+      scope,
+    });
+    const light = resolveStepRouting({
+      step: step({ role: 'implementer', size: 'small' }),
+      kind: 'implementer',
+      roleModels: null,
+      sessionProvider: 'anthropic',
+      scope,
+    });
+
+    expect(weightClassOfKey({ provider: heavy.provider, key: heavy.model })).toBe('heavy');
+    expect(weightClassOfKey({ provider: light.provider, key: light.model })).toBe('light');
+  });
+
+  it('reads an old pinned model as the weight of that model', () => {
+    const routing = resolveStepRouting({
+      step: step({
+        role: 'implementer',
+        providerOverride: 'anthropic',
+        modelOverride: 'opus-5.5',
+      }),
+      kind: 'implementer',
+      roleModels: null,
+      sessionProvider: 'anthropic',
+      scope: { ...scope, hidden: { anthropic: ['opus-5.5'] } },
+    });
+
+    expect(weightClassOfKey({ provider: routing.provider, key: routing.model })).toBe('heavy');
+    expect(routing.model).not.toBe('opus-5.5');
+  });
+
+  it('plans the effort an old pin asked, lowered to the model it picks', () => {
+    const routing = resolveStepRouting({
+      step: step({ role: 'implementer', size: 'small', effort: 'max' }),
+      kind: 'implementer',
+      roleModels: null,
+      sessionProvider: 'anthropic',
+      scope,
+    });
+
+    const levels = modelEffortLevels({ model: routing.model, provider: routing.provider });
+    expect(routing.effort).not.toBeNull();
+    expect(levels).toContain(routing.effort);
+  });
+
+  it('never plans a provider that is Off for a step that asks a weight', () => {
+    const routing = resolveStepRouting({
+      step: step({ role: 'implementer', size: 'large', providerOverride: 'codex' }),
+      kind: 'implementer',
+      roleModels: null,
+      sessionProvider: 'anthropic',
+      scope: {
+        ...scope,
+        policy: [
+          { id: 'anthropic' as const, state: 'on' as const },
+          { id: 'codex' as const, state: 'off' as const },
+        ],
+      },
     });
 
     expect(routing.provider).toBe('anthropic');
@@ -372,7 +445,7 @@ describe('resolveStepRouting with hidden models', () => {
     expect(['sonnet-5.5', 'sonnet-5']).not.toContain(routing.model);
   });
 
-  it('keeps a hidden model the step itself names', () => {
+  it('never plans a hidden model for a step that names one, it plans the weight of that model', () => {
     const routing = resolveStepRouting({
       step: step({ role: 'implementer', providerOverride: 'anthropic', modelOverride: 'sonnet-5' }),
       kind: 'implementer',
@@ -381,7 +454,8 @@ describe('resolveStepRouting with hidden models', () => {
       scope,
     });
 
-    expect(routing.model).toBe('sonnet-5');
+    expect(['sonnet-5.5', 'sonnet-5']).not.toContain(routing.model);
+    expect(weightClassOfKey({ provider: routing.provider, key: routing.model })).toBe('standard');
   });
 
   it('keeps a hidden model the agent was picked on by hand', () => {
@@ -400,15 +474,15 @@ describe('resolveStepRouting with hidden models', () => {
 });
 
 describe('resolveStepRouting with an old CLI', () => {
-  it('never plans a model the installed CLI cannot run for a provider only override', () => {
+  it('never plans a model the installed CLI cannot run', () => {
     const routing = resolveStepRouting({
-      step: step({ role: 'implementer', providerOverride: 'codex' }),
+      step: step({ role: 'implementer', size: 'large' }),
       kind: 'implementer',
       roleModels: null,
-      sessionProvider: 'anthropic',
+      sessionProvider: 'codex',
       scope: {
-        defaultProvider: 'anthropic',
-        connected: ['anthropic', 'codex'],
+        defaultProvider: 'codex',
+        connected: ['codex'],
         cliVersions: { codex: '0.170.0' },
       },
     });

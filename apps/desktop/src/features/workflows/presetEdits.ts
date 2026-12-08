@@ -14,7 +14,8 @@ const matchesBaseStep = ({ draft, base }: SameParams): boolean =>
   draft.role === ((base.role ?? 'custom') as AgentRole) &&
   (draft.provider || undefined) === (base.providerOverride ?? undefined) &&
   (draft.model || undefined) === (base.modelOverride ?? undefined) &&
-  draft.effort === ((base.effort as EffortLevel | undefined) ?? 'medium');
+  draft.effort === ((base.effort as EffortLevel | undefined) ?? null) &&
+  draft.size === (base.size ?? null);
 
 type PresetParams = {
   readonly steps: ReadonlyArray<StepDraft>;

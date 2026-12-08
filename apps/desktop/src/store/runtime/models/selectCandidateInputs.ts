@@ -82,6 +82,10 @@ export const selectCandidateInputs = ({
       : workspaceRulesFor({ state, workspaceId: scope.workspaceId });
   const { context } = scope;
   const noAccess = selectNoAccessModels({ state, nowMs });
+  const modelWeights =
+    scope.workspaceId === null
+      ? null
+      : (state.workspaceOverrides?.[scope.workspaceId]?.modelWeights ?? null);
   return {
     defaultProvider: merged.defaultProviderId ?? context.defaultProvider ?? 'anthropic',
     connected,
@@ -90,6 +94,7 @@ export const selectCandidateInputs = ({
     ...(Object.keys(noAccess).length > 0 && { noAccess }),
     ...(context.cliVersions != null && { cliVersions: context.cliVersions }),
     ...(context.learned != null && { learned: context.learned }),
+    ...(modelWeights != null && { modelWeights }),
     ...(merged.providerPool !== null && { policy: merged.providerPool }),
     rule: rules.spreadByHeadroom ? 'load' : 'order',
     coolingDown: availability.coolingDownProviders,

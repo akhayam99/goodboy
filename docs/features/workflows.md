@@ -65,19 +65,19 @@ A run moves its session to the top of **Running** on the board and under **Needs
 
 ### Create and edit a workflow
 
-**New workflow** and **Duplicate workflow** open the same page, "Workflows / New workflow". It starts from **Run defaults**: initiative, limit, reply length and every role's model follow them until you change them.
+**New workflow** and **Duplicate workflow** open the same page, "Workflows / New workflow". It starts from **Run defaults**: initiative, limit and reply length follow them until you change them.
 
 The page asks, in order:
 
 - **Name**, **Use it when**, **First, check**, **Stop and ask when** and **Then suggest**, one group.
 - **Usual steps**. **Draft steps** shows once **Use it when** or **First, check** has text, and writes the steps from them.
-- **Step order**: **Lead may adapt** or **Fixed**, then **Models**, one line, "Run defaults", with **Change**.
+- **Step order**: **Lead may adapt** or **Fixed**.
 
 Nothing is written until **Create workflow**. The button says why it is off: "Name it first", "Add one step or draft them", "Steps are being drafted". A name another workflow holds shows "A workflow named Fix a bug exists" under the field. If the write fails, the error shows under the form with every field kept, and **Retry** writes again. **Discard** goes back to the list and a toast offers **Undo**, which brings the draft back. A draft you leave stays open when you come back.
 
 **Duplicate workflow** sits in the menu of a workflow page and as a button on each list row. It fills the same page with a copy, "Fix a bug copy", and writes nothing until **Create workflow**.
 
-After **Create workflow** the page is that workflow's page, and it saves as you type. On it, **Models** shows each role in use: muted when it follows Run defaults, in full with **Reset** when this workflow pins a model.
+After **Create workflow** the page is that workflow's page, and it saves as you type.
 
 ### Saved steps
 
@@ -90,9 +90,9 @@ Reuse steps across workflows. The built-in steps are read-only, and **Save a cop
 
 <sub>Screenshot from Goodboy 0.40.1</sub>
 
-### Model per step
+### Weight per step
 
-Put a light model on a scout and a strong one on the planner. A step follows its role by default, and **Pin a model** gives it its own provider, model and effort, with the same compact provider row as the model picker. Goodboy records what actually ran.
+Put a light weight on a scout and a heavy one on the planner. A step follows its role by default, and **Weight** gives it **Heavy**, **Standard** or **Light**, with an optional **Effort** from the levels the models of that weight offer. Goodboy picks the model when the step runs, among the providers that are on and connected, and lowers the effort to what that model supports. A step never runs on a provider that is Off. A step that used to pin a model keeps the pin in its file, reads it as the weight of that model and runs on a model of that weight. Goodboy records what actually ran.
 
 ### Run defaults
 
