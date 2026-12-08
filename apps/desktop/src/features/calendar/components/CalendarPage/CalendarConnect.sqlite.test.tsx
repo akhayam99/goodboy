@@ -38,6 +38,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { DrawerHost } from '../../../../app/components/DrawerHost';
 import { CalendarPage } from './index';
 
 const LINK_ID = 'a3f09c2e5b7d41e8a6c0f2b4d8e1c3a5';
@@ -114,7 +115,13 @@ const onLinux = () => {
   );
 };
 
-const renderPage = () => render(<CalendarPage workspaceId={workspaceId} />);
+const renderPage = () =>
+  render(
+    <>
+      <CalendarPage workspaceId={workspaceId} />
+      <DrawerHost />
+    </>,
+  );
 
 const invokedWith = (command: string) =>
   storySpies.tauriInvoke.mock.calls.filter(([name]) => name === command).map(([, args]) => args);
@@ -403,6 +410,13 @@ describe('a connected calendar on the calendar page', () => {
     await screen.findByRole('dialog', { name: 'Calendars' });
   };
 
+  const openAddDrawer = async () => {
+    fireEvent.click(await screen.findByRole('button', { name: 'Add a calendar' }));
+    await screen.findByRole('region', { name: 'Add a calendar' });
+    expect(useAppStore.getState().drawer?.kind).toBe('calendar-add');
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Calendars' })).toBeNull());
+  };
+
   it('lists the Mac as a row with its calendars and keeps the link form shut', async () => {
     onMac();
     await seed({ source: MAC_SOURCE });
@@ -418,7 +432,8 @@ describe('a connected calendar on the calendar page', () => {
     const row = await screen.findByRole('dialog', { name: 'Calendars' });
     within(row).getByText('Calendars on this Mac');
     await screen.findByRole('tablist', { name: 'Work shows' });
-    await linkButton();
+    await screen.findByRole('button', { name: 'Add a calendar' });
+    expect(screen.queryByRole('button', { name: 'Add a calendar link' })).toBeNull();
     expect(screen.queryByLabelText('Calendar link')).toBeNull();
     expect(screen.queryByRole('tablist', { name: 'Source' })).toBeNull();
     expect(screen.queryByRole('button', { name: "Use this Mac's calendars" })).toBeNull();
@@ -462,6 +477,7 @@ describe('a connected calendar on the calendar page', () => {
     });
     renderPage();
     await openSources();
+    await openAddDrawer();
 
     await openLinkForm();
 
@@ -487,11 +503,16 @@ describe('a connected calendar on the calendar page', () => {
     });
     renderPage();
     await openSources();
+    await openAddDrawer();
 
     await openLinkForm();
     typeLink('https://calendar.northwind.example/ical/basic.ics');
     fireEvent.click(connectLinkButton());
 
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: 'Add a calendar' })).toBeNull(),
+    );
+    await openSources();
     await screen.findByText('Calendar link');
     expect((await storedSources()).map((source) => source.kind).sort()).toEqual([
       'eventkit',

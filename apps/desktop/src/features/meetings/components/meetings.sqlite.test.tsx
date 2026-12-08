@@ -498,15 +498,24 @@ describe('the meeting on the calendar card', () => {
     screen.getByText('Transcript 40 min');
   });
 
-  it('opens the meeting page for the event from Open meeting', async () => {
+  it('swaps the event drawer for the meeting drawer from Open meeting', async () => {
+    useAppStore.getState().navigate({ studio: { kind: 'calendar' } });
+    useAppStore
+      .getState()
+      .openDrawer({ kind: 'calendar-event', sessionId: null, payload: { eventId: REVIEW.id } });
     render(<EventMeetingRow event={REVIEW} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Open meeting' }));
 
     await waitFor(() => expect(useAppStore.getState().meetingPage?.status).toBe('ready'));
-    const view = useAppStore.getState().meetingsView;
+    const drawer = useAppStore.getState().drawer;
     const page = useAppStore.getState().meetingPage;
-    expect(view.kind).toBe('meeting');
+    expect(drawer?.kind === 'calendar-meeting' ? drawer.payload : null).toEqual({
+      meetingId: page?.meetingId,
+      tab: 'report',
+      fromEventId: REVIEW.id,
+    });
+    expect(useAppStore.getState().appStudio).toEqual({ kind: 'calendar' });
     expect(page?.status === 'ready' ? page.detail.state.meeting.titleSnapshot : null).toBe(
       'payments-api review',
     );
@@ -514,29 +523,23 @@ describe('the meeting on the calendar card', () => {
 });
 
 describe('the meeting route', () => {
-  it('opens the Meetings studio from the list and from Open meeting, and not twice', async () => {
+  it('opens the Meetings studio from the list and from a meeting, and not twice', async () => {
     expect(useAppStore.getState().appStudio).toBeNull();
 
     useAppStore.getState().showMeetingList();
 
-    expect(useAppStore.getState().appStudio).toEqual({ kind: 'calendarMeeting' });
+    expect(useAppStore.getState().appStudio).toEqual({ kind: 'calendarMeeting', meetingId: null });
 
     const result = await useAppStore.getState().viewMeetingOfEvent({ event: REVIEW, now: NOW });
 
     expect(result.isOk).toBe(true);
-    expect(useAppStore.getState().appStudio).toEqual({ kind: 'calendarMeeting' });
+    const meetingId = result.isOk ? result.value.id : null;
+    expect(useAppStore.getState().appStudio).toEqual({ kind: 'calendarMeeting', meetingId });
     expect(useAppStore.getState().meetingsView.kind).toBe('meeting');
     useAppStore.getState().closeStudio();
+    expect(useAppStore.getState().appStudio).toEqual({ kind: 'calendarMeeting', meetingId: null });
+    useAppStore.getState().closeStudio();
     expect(useAppStore.getState().appStudio).toBeNull();
-  });
-
-  it('opens the Meetings studio straight on a meeting from Open meeting', async () => {
-    render(<EventMeetingRow event={REVIEW} />);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Open meeting' }));
-
-    await waitFor(() => expect(useAppStore.getState().meetingPage?.status).toBe('ready'));
-    expect(useAppStore.getState().appStudio).toEqual({ kind: 'calendarMeeting' });
   });
 });
 
@@ -545,7 +548,7 @@ describe('the meeting page while it loads', () => {
     const id = await openedId({ event: SYNC });
     useAppStore.getState().showMeeting({ meetingId: id });
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
-    render(<MeetingPage meetingId={id} />);
+    render(<MeetingPage meetingId={id} initialTab="notes" />);
 
     expect(screen.queryByRole('status')).toBeNull();
     act(() => {

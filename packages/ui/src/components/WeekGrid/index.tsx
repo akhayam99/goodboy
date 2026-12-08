@@ -93,6 +93,7 @@ export const WeekGrid = ({
           template={template}
           selectedKey={selectedKey}
           onSelect={onSelect ?? null}
+          onMore={onMore ?? null}
         />
         <div
           className="grid"

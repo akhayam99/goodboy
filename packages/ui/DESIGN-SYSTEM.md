@@ -425,16 +425,29 @@ is a named region with a hour line per hour, a `bg-subtle` tint for a weekend
 and a faint primary tint for today. The now line is a 2px `bg-primary` line at the local `z-10`, over every block and under the sticky head, with a background halo, solid
 over every day and with its dot over today; `danger` never marks time.
 
-A block sits at its start and spans its length at 52px an hour, as a tinted
-`bg-background` mix of its identity colour behind a 6px `StatusDot`, two lines
-of title and the start time (`blockDensityOf`: title and time on one row under 42px, one title line over the time under 58px, two title lines above), and a lane under 104px drops the time on a row. On a stack the time never truncates: it is the full range, or the start time under 120px, and marks drop at 140px and the state word at 190px (a dot stays), so a time is never clipped. `isQuiet` drops the tint for a
-block that only says Busy. `phase` and `reply` set the look through `blockLookOf`: past is transparent with `muted-foreground` text (never an opacity, so it keeps 4.5:1), live is a `primary` edge with a pulse and Join, soon a `warning` edge with its minutes and Join, waiting a dashed `primary-edge` edge, maybe a dashed neutral edge on a light tint, declined and cancelled struck and muted. `rangeLabel` replaces the start time on a stack, the title always owns its row and never shares it with a word: the state is a word after the time on a stack or tall block and a mark with a tooltip on a block under 42px or a lane under 104px, and `hasCallLink`, transcript and report draw icon marks with a tooltip on the time row; `hasCallLink` draws the link mark and `isJoinable` with `onJoin` draws Join from a stack up, over 176px of lane. `blockLayoutOf` places overlaps:
-blocks that start within 10 minutes sit side by side (two lanes in Week, four
-in Day, never under 76px a lane), a block that starts later cascades over the
-earlier one indented 14% a level, and what does not fit folds into a 30px `+N`
-chip that calls `onMore`. With `onSelect` each block is a button named by its
-`ariaLabel` that hands back its element, so a card can anchor to it, and
-`selectedKey` marks the open one. The viewport opens at `scrollToMinute` and
+A meeting chip sits at its start and spans its length at 52px an hour, as a tinted
+`bg-background` mix of its identity colour behind a 6px `StatusDot`. It is always
+one line: the title truncates and the start time follows it, and the full text
+(title, range, state) is the tooltip of the chip. A lane under 104px drops the
+time and under 72px the dot. The state is a dot mark with a tooltip, never a
+word. `hasCallLink` draws the link mark only while the chip is hovered or has
+focus (`group/chip`), and transcript and report marks follow the time; marks drop
+under 60px of lane. `isJoinable` with `onJoin` draws Join on a chip over 42px
+tall and 176px of lane. `phase` and `reply` set the look through `blockLookOf`:
+past is transparent with `muted-foreground` text (never an opacity, so it keeps
+4.5:1), live is a `primary` edge with a pulse and Join, soon a `warning` edge
+with its minutes and Join, waiting a dashed `primary-edge` edge, maybe a dashed
+neutral edge on a light tint, declined and cancelled struck and muted. A block
+with `isBand` (busy and focus time) is a `bg-subtle` band the full width of the
+day behind the meetings: it never takes a lane, it names itself only where no
+meeting covers it, and its tooltip says the rest. `blockLayoutOf` places the
+meetings: blocks that overlap sit side by side (two lanes in Week, four in Day,
+never under 76px a lane), and what does not fit folds into a 30px `+N` chip that
+calls `onMore` and names each hidden meeting in its tooltip. All day events sit
+in one row above the grid: the first of a day shows and the rest fold into a
+`+N` that calls `onMore` with their keys. With `onSelect` each block is a button
+named by its `ariaLabel` that hands back its element, so a card can anchor to it,
+and `selectedKey` marks the open one. The viewport opens at `scrollToMinute` and
 again when `scrollKey` changes. The Calendar Week and Day views are its one
 reader; scenes `week-grid-dark` and `week-grid-light` show it.
 

@@ -29,6 +29,7 @@ import type {
   AgentId,
   ArtifactId,
   IsoDateTime,
+  MeetingId,
   MountId,
   ReportArtifact,
   SessionId,
@@ -316,6 +317,39 @@ const ENTRIES: ReadonlyArray<Entry> = [
     region: 'Notes',
     seed: seedSession,
     drawer: { kind: 'lead-notes', sessionId: SESSION, payload: null },
+  },
+  {
+    kind: 'calendar-event',
+    region: 'Event',
+    drawer: { kind: 'calendar-event', sessionId: null, payload: { eventId: 'gone' } },
+  },
+  {
+    kind: 'calendar-more',
+    region: 'More at this time',
+    drawer: { kind: 'calendar-more', sessionId: null, payload: { keys: [] } },
+  },
+  {
+    kind: 'calendar-add',
+    region: 'Add a calendar',
+    drawer: { kind: 'calendar-add', sessionId: null, payload: null },
+  },
+  {
+    kind: 'calendar-notes',
+    region: 'Notes',
+    drawer: { kind: 'calendar-notes', sessionId: null, payload: { tab: 'yourList' } },
+  },
+  {
+    kind: 'calendar-meeting',
+    region: 'Meeting',
+    drawer: {
+      kind: 'calendar-meeting',
+      sessionId: null,
+      payload: {
+        meetingId: brandId<MeetingId>({ value: 'meeting-acme' }),
+        tab: 'notes',
+        fromEventId: null,
+      },
+    },
   },
   {
     kind: 'plan-part',

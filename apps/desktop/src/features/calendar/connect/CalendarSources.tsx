@@ -1,12 +1,14 @@
-import { PopoverPin } from '@goodboy/ui';
-import { currentPlatform } from '../../../shared/platform';
+import { Button, ICON_SIZE, PopoverPin } from '@goodboy/ui';
+import { Plus } from '@goodboy/ui/icons';
 import { useAppStore } from '../../../store';
-import { CalendarConnectActions } from './CalendarConnectActions';
 import { ConnectedCalendarSource } from './ConnectedCalendarSource';
 
-export const CalendarSources = () => {
+type Props = {
+  readonly onAdd: () => void;
+};
+
+export const CalendarSources = ({ onAdd }: Props) => {
   const sources = useAppStore((state) => state.calendarSources);
-  const hasMacSource = sources.some((source) => source.kind === 'eventkit');
   return (
     <>
       <PopoverPin edge="start">
@@ -18,7 +20,12 @@ export const CalendarSources = () => {
         {sources.map((source) => (
           <ConnectedCalendarSource key={source.id} source={source} />
         ))}
-        <CalendarConnectActions isMacOffered={currentPlatform() === 'darwin' && !hasMacSource} />
+        <div className="flex">
+          <Button variant="quiet" onClick={onAdd}>
+            <Plus size={ICON_SIZE.control} aria-hidden />
+            Add a calendar
+          </Button>
+        </div>
       </div>
     </>
   );

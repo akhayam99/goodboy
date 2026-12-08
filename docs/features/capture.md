@@ -17,7 +17,7 @@ Before you save, the line under the box shows what Goodboy will store: the kind,
 
 ### Your list
 
-**Your list** opens from the Calendar head, beside the day and week choice, and shows how many reminders are due. The pen's **Open your list** and the search (**Todos**, **Notes**, **Reminders**) open it too. The page starts with a link back to Calendar and explains that Tasks stays for what your tools send.
+**Your list** opens from **Notes** in the Calendar head, in a drawer that shows how many reminders are due. The drawer's expand icon, the pen's **Open your list** and the search (**Todos**, **Notes**, **Reminders**) open the page. The page starts with a link back to Calendar and explains that Tasks stays for what your tools send.
 
 - **Today** holds what is due today and anything overdue, which shows in amber. **Later** holds what is due after today. **No date** holds todos and the reminders that wait for CI, an agent or a call, with the trigger written out, for example "When CI is green on #412".
 - **Notes** and **Done** come last. The page shows this workspace, or **All workspaces**.

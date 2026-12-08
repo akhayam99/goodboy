@@ -1,18 +1,20 @@
 import { cn } from '../../cn';
 import { CAL_GUTTER_PX } from '../../calendarGeometry';
-import type { WeekGridDay, WeekGridSelectParams } from './types';
+import type { WeekGridDay, WeekGridMoreParams, WeekGridSelectParams } from './types';
 import { WeekGridAllDayItem } from './WeekGridAllDayItem';
+import { WeekGridAllDayMore } from './WeekGridAllDayMore';
 
 type Props = {
   readonly days: ReadonlyArray<WeekGridDay>;
   readonly template: string;
   readonly selectedKey: string | null;
   readonly onSelect: ((params: WeekGridSelectParams) => void) | null;
+  readonly onMore: ((params: WeekGridMoreParams) => void) | null;
 };
 
 const HEAD_EDGE = 'inset 0 -1px 0 var(--color-border-soft)';
 
-export const WeekGridHead = ({ days, template, selectedKey, onSelect }: Props) => {
+export const WeekGridHead = ({ days, template, selectedKey, onSelect, onMore }: Props) => {
   const hasAllDay = days.some((day) => (day.allDay?.length ?? 0) > 0);
   return (
     <div
@@ -54,22 +56,27 @@ export const WeekGridHead = ({ days, template, selectedKey, onSelect }: Props) =
           <span className="flex items-center justify-end pr-2 text-chip text-faint-foreground">
             All day
           </span>
-          {days.map((day) => (
-            <ul
-              key={day.key}
-              aria-label={`${day.label} all day`}
-              className="flex min-w-0 flex-col gap-0.5 px-1"
-            >
-              {(day.allDay ?? []).map((item) => (
-                <WeekGridAllDayItem
-                  key={item.key}
-                  item={item}
-                  isSelected={selectedKey === item.key}
-                  onSelect={onSelect}
-                />
-              ))}
-            </ul>
-          ))}
+          {days.map((day) => {
+            const [first, ...rest] = day.allDay ?? [];
+            return (
+              <ul
+                key={day.key}
+                aria-label={`${day.label} all day`}
+                className="flex min-w-0 items-center gap-0.5 px-1"
+              >
+                {first === undefined ? null : (
+                  <WeekGridAllDayItem
+                    item={first}
+                    isSelected={selectedKey === first.key}
+                    onSelect={onSelect}
+                  />
+                )}
+                {rest.length === 0 ? null : (
+                  <WeekGridAllDayMore dayKey={day.key} items={rest} onMore={onMore} />
+                )}
+              </ul>
+            );
+          })}
         </div>
       ) : null}
     </div>

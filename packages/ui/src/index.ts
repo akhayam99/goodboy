@@ -518,14 +518,11 @@ export type {
   FrameType,
 } from './frameGeometry';
 export {
-  CAL_CARD_PX,
   CAL_DAY_MAX_PX,
   CAL_GUTTER_PX,
   CAL_HOUR_PX,
   CAL_LANE_MIN_PX,
   CAL_MORE_PX,
-  CAL_RAIL_GAP_PX,
-  CAL_RAIL_PX,
   calendarFitOf,
 } from './calendarGeometry';
 export type { CalendarDaysShown, CalendarFit, CalendarSpan } from './calendarGeometry';

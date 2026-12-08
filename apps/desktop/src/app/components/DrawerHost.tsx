@@ -17,6 +17,7 @@ import { readingArtifactOf } from './ArtifactReadingDrawer/readingArtifact';
 import { drawerKey } from '../../store/slices/drawer/drawerKey';
 import type { DrawerRequest } from '../../store/slices/drawer/state';
 import { PanelBoundary } from './PanelBoundary';
+import { renderCalendarDrawer } from './renderCalendarDrawer';
 import { renderRegisteredDrawer } from './renderRegisteredDrawer';
 import { lazyNamed } from '../../shared/lib/lazyNamed';
 import { CONCEPT_ICONS } from '../../shared/components/conceptIcons';
@@ -137,6 +138,12 @@ const renderDrawer = ({ drawer, isReading, closeDrawer, openDrawer }: RenderPara
       );
     case 'conversation':
       return <ReviewCommentDrawerHost />;
+    case 'calendar-add':
+    case 'calendar-event':
+    case 'calendar-more':
+    case 'calendar-meeting':
+    case 'calendar-notes':
+      return renderCalendarDrawer({ drawer, closeDrawer, openDrawer });
     case 'ask':
     case 'browser':
     case 'check-analysis':

@@ -58,6 +58,7 @@ const blockOf = ({ event, roles, dayStart, now }: BlockParams): WeekGridBlock =>
     timeLabel,
     color: calendarIdentity({ sourceId: event.sourceId, calendarId: event.calendarId }),
     isQuiet: kind === 'busy',
+    isBand: !isEvent,
     rangeLabel: `${timeLabel} to ${formatClock({ at: event.end })}`,
     phase: card.phase,
     ...(isEvent && {

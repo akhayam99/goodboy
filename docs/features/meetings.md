@@ -8,15 +8,17 @@ Meetings lists every meeting that holds notes, a transcript or a report, newest 
 
 Each row shows the title, the day and up to three marks. The marks say what exists: notes, a transcript, a report. They always come in that order. While Goodboy transcribes a call, a red dot comes first, and it is the only colour. Each mark has a tooltip.
 
-The same marks sit on the event in the calendar grid. A block with notes or a transcript shows them after its time. A block narrower than 110px keeps one mark, and under 60px it keeps none.
+The same marks sit on the event in the calendar grid. A block with notes or a transcript shows them after its time. A block under 60px keeps none.
 
 ### The meeting page
 
-Open meeting on a calendar card opens the page of that meeting. Meetings is a page of its own, one level under Calendar, and Calendar stays highlighted while you're on it. The meeting has three tabs: **Notes**, **Transcript** and **Report**. **Calendar** and **Meetings** are the first crumbs and lead back.
+Open meeting in a calendar event drawer swaps the drawer for the meeting, and the week stays beside it. The meeting has three tabs: **Notes**, **Transcript** and **Report**. It opens on Notes before the call, Transcript during it and Report after it. **Back to event** returns to the event. Open meeting on the call chip or on the Now chip in the top bar lands on the calendar with the meeting open on Transcript.
+
+The expand icon opens the meeting as a page of its own, on the same tab, one level under Calendar. Calendar stays highlighted while you're on it, and **Calendar** and **Meetings** are the first crumbs. Back goes to the meeting you had open before.
 
 A meeting is the same one every time you open it from the same event. A meeting can hold notes before any call. Reconnecting the calendar finds it again.
 
-The page head holds one bar that follows the call from before it starts to saved. It has nine moments, and each is one line with at most three buttons:
+The head of the drawer and of the page holds one bar that follows the call from before it starts to saved. It has nine moments, and each is one line with at most three buttons:
 
 - Before the call, it shows **Join call** and **Start transcript**.
 - With no call link in the event, it shows **Start transcript** only.
@@ -42,13 +44,13 @@ The Transcript tab shows the lines in the order they were said, with the time in
 
 **Copy as Markdown** copies the title, the report, the notes and the transcript as text. Nothing is sent anywhere.
 
-A transcript stays until you delete it. **Delete transcript** is only here, on the meeting page. The call chip never deletes.
+A transcript stays until you delete it. **Delete transcript** is only on the meeting, in the drawer or the page. The call chip never deletes.
 
 Delete works at once and shows an **Undo** for 30 seconds. It removes the transcript, the speaker names and the report. **Undo** brings all of it back, with the notes linked again. After 30 seconds, or when you quit the app, the delete is final, and the page says so. **Delete all transcripts** in Settings also ends any Undo still waiting.
 
 The line beside Undo says what stays, and the page keeps saying it after Undo is gone. Your notes stay. So do the todos and sessions made from action items. A provider may keep a copy, and the database backups made before an update may hold the text.
 
-A meeting that is still being transcribed can't be deleted. The page hides Delete and says to press Stop in the transcript bar first. Another window that has the page open says This meeting was deleted, with no Undo.
+A meeting that is still being transcribed can't be deleted. The page hides Delete and says to press Stop in the transcript bar first. Another window that has the page open says This meeting was deleted, with no Undo. **Show meetings** on that line opens the Notes drawer on Meetings and stays on the calendar.
 
 Disconnecting your calendars never deletes a meeting.
 
@@ -58,15 +60,16 @@ Settings has a Meetings group with two rows. The first is the speech model, desc
 
 ## Under the hood
 
-- The key: `meetingKeyOf` in `apps/desktop/src/features/meetings/meetingKeyOf.ts` reads the source, the event uid and the start of the occurrence. `viewMeetingOfEvent` in `apps/desktop/src/store/slices/meetings/` stores it once through `ensureMeeting`. The calendar event has no original occurrence date yet, so a moved occurrence starts a new meeting.
+- The key: `meetingKeyOf` in `apps/desktop/src/features/meetings/meetingKeyOf.ts` reads the source, the event uid and the start of the occurrence. `ensureEventMeeting` in `apps/desktop/src/store/slices/meetings/` stores it once through `ensureMeeting`. The calendar event has no original occurrence date yet, so a moved occurrence starts a new meeting.
 - Marks and chips: `meetingMarksOf` returns at most three marks in a fixed order, and `meetingChipsOf` builds the numbers of the card. `meetingStateOf` is the one view model of a row, the card and the page. `EventMeetingRow` draws the card part inside `CalendarEventDetail`.
-- The route: the studio kind is `calendarMeeting` (`FramePage` `calendarMeeting`, a `column` page) and it renders `MeetingsStudio`, which hosts `MeetingsHost`. `showMeetingList` and `showMeeting` call `enterMeetingsStudio`, so every opener lands on the page once. `railPlaceOf` keeps the Calendar door lit.
+- The route: the studio kind is `calendarMeeting`, a `column` page that renders `MeetingsStudio`, which hosts `MeetingsHost`. Its `meetingId` is `null` for the list. A saved place without it reads as the list. `showMeetingList` and `showMeeting` call `enterMeetingsStudio`, so every opener lands on the page once. History keeps one entry per meeting, and `MeetingsHost` follows the id after Back. `railPlaceOf` keeps the Calendar door lit.
+- The drawer: the kind `calendar-meeting` carries `{ meetingId, tab, fromEventId }` ([drawer-kinds.md](../navigation/drawer-kinds.md#calendar-drawers)). `MeetingDrawer` and `MeetingPage` share `useMeetingDetail` and `MeetingPanel`. `openEventMeeting` opens it only while the event drawer still shows that event, and `meetingTabOf` picks the tab. `openChipMeeting` opens it on the calendar, for the call chip and for `NowChip`. `MeetingDeleted` opens the `calendar-notes` drawer on Meetings.
 - Grid marks: `WeekGrid` takes `renderMarks` and draws what it returns after the time of a block, inside a container query that hides it under 60px. `EventMarks` in `apps/desktop/src/features/meetings/EventMarks.tsx` loads the list and maps `eventMarksOf` onto the blocks. `MeetingGridMarks` keeps the first mark and hides the others under 110px.
-- The slice: `apps/desktop/src/store/slices/meetings/` holds `meetingsView`, `meetingsList`, `meetingsFacts`, `meetingPage` and `meetingUndos`. It is composed in `createCalendarSlice`. `loadMeetingPage` keeps only the latest answer per meeting and sets the page to `deleted` when the row is gone. A write names its meeting, applies state only after it succeeded, and reloads the page after.
+- The slice: `apps/desktop/src/store/slices/meetings/` holds `meetingsView`, `meetingsList`, `meetingsFacts`, `meetingPage` and `meetingUndos`. It is composed in `createCalendarSlice`. `loadMeetingPage` keeps only the latest answer per meeting and sets the page to `deleted` when the row is gone. It drops an answer for a meeting no longer open in the page or the drawer (`isMeetingOpen`). A write names its meeting, applies state only after it succeeded, and reloads the page after.
 - The text: transcript lines and counts come from `packages/db/src/queries/meetingText.ts`, which only reads the tables Rust writes. Deleting a meeting removes captures and segments by cascade, and sets `reminders.meeting_id` to NULL, so notes stay.
-- The bar: `MeetingLiveBar.tsx` fills the `toolbar` slot of `PaneShell`. `useMeetingBar` reads the recorder snapshot of this meeting, `meetingMomentOf` picks one of the nine moments and `meetingBarOf` returns its text and buttons. Pause, Resume, Pause me, Resume me, Keep going and Stop go through `calendar_chip_act`, like the chip. Start calls `startMeetingTranscript`, which shares `transcribableStatusOf` and `startCapture` with the chip. `useMeetingCall` reads the call link of the event from the calendar. The top bar holds no transcript buttons: `NowChip` shows the dot and the time.
+- The bar: `MeetingLiveBar.tsx` fills the `toolbar` slot of `PaneShell` and of `DrawerFrame`. `useMeetingBar` reads the recorder snapshot of this meeting, `meetingMomentOf` picks one of the nine moments and `meetingBarOf` returns its text and buttons. Pause, Resume, Pause me, Resume me, Keep going and Stop go through `calendar_chip_act`, like the chip. Start calls `startMeetingTranscript`, which shares `transcribableStatusOf` and `startCapture` with the chip. `useMeetingCall` reads the call link of the event from the calendar. The top bar holds no transcript buttons: `NowChip` shows the dot and the time.
 - The actions: `MeetingActions.tsx` draws Delete transcript in the `actions` slot of `PaneShell`. Delete transcript has no confirm. `deleteAllMeetingTranscripts` removes every idle one through `purgeMeetingTranscripts` (`packages/db/src/queries/meetingText.ts`), one transaction that checks for a live capture again and moves the purge mark in `settings`. The Undo copies of this window are dropped only after it succeeded.
 - Delete: `deleteMeetingWithUndo` calls `deleteMeetingWithSnapshot` (`packages/db/src/queries/meetingSnapshot.ts`). It is one transaction. It reads the meeting, `meeting_captures`, `meeting_segments`, `meeting_speakers`, `meeting_reports` and the ids of the reminders linked to it. Then it deletes the meeting only if no capture is live.
 - Undo: the rows are kept in `meetingUndos`, in memory, one entry per meeting, dropped after 30 seconds. `MeetingDeleted` shows `deletedLineOf` and Undo. `restoreMeeting` calls `restoreMeetingSnapshot`, one transaction. It refuses when a meeting for the same call exists. It also refuses when the purge mark moved since the delete, so no window brings text back after Delete all transcripts. It inserts the rows back and links the reminders that are still unlinked through `reminders.meeting_id`.
 - Settings: `MeetingsBand/index.tsx` in `apps/desktop/src/features/settings/components/SettingsStudio/` holds two rows. `MeetingsTranscriptsRow.tsx` beside it counts transcripts from `meetingsFacts` and minutes from `meetingsList`, and holds Delete all transcripts. `ModelSettingsRow` draws the speech model from [transcription](transcription.md).
-- Tests: `apps/desktop/src/store/slices/meetings/index.sqlite.test.ts` and `apps/desktop/src/features/meetings/components/meetings.sqlite.test.tsx` run on the real store.
+- Tests: `apps/desktop/src/store/slices/meetings/index.sqlite.test.ts`, `apps/desktop/src/features/meetings/components/meetings.sqlite.test.tsx` and `MeetingDrawer.sqlite.test.tsx` beside it run on the real store.

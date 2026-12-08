@@ -1,11 +1,5 @@
-import { ensureMeeting } from '@goodboy/db/meetings';
-import { brandId, type CalendarEvent, type Meeting, type MeetingId } from '@goodboy/types';
-import { tauriDatabase } from '../../../shared/lib/db';
-import { meetingKeyOf } from '../../../features/meetings/meetingKeyOf';
-import {
-  commitAfterConfirm,
-  type CommitResult,
-} from '../../runtime/state-writes/commitAfterConfirm';
+import type { CalendarEvent, Meeting } from '@goodboy/types';
+import type { CommitResult } from '../../runtime/state-writes/commitAfterConfirm';
 import type { SliceDeps } from '../../slice-types';
 
 type Params = {
@@ -15,26 +9,7 @@ type Params = {
 
 export const viewMeetingOfEvent = ({ get }: SliceDeps) => {
   return async ({ event, now }: Params): Promise<CommitResult<Meeting>> => {
-    const key = meetingKeyOf({ event });
-    const result = await commitAfterConfirm({
-      get,
-      failureTitle: "Couldn't open this meeting",
-      target: {},
-      step: () =>
-        ensureMeeting({
-          db: tauriDatabase,
-          meeting: {
-            ...key,
-            id: brandId<MeetingId>({ value: crypto.randomUUID() }),
-            titleSnapshot: event.title,
-            startAt: event.start,
-            endAt: event.end,
-            createdAt: now,
-            updatedAt: now,
-          },
-        }),
-      commit: () => undefined,
-    });
+    const result = await get().ensureEventMeeting({ event, now });
     if (result.isOk) {
       await get().viewMeeting({ meetingId: result.value.id });
     }

@@ -3,7 +3,7 @@ import { enterMeetingsStudio } from './enterMeetingsStudio';
 
 export const showMeetingList = ({ set, get }: SliceDeps) => {
   return (): void => {
-    enterMeetingsStudio({ get });
+    enterMeetingsStudio({ get, meetingId: null });
     set({ meetingsView: { kind: 'list' }, meetingPage: null });
   };
 };

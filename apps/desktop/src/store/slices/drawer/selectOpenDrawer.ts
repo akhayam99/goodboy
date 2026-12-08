@@ -9,7 +9,7 @@ export const selectOpenDrawer = (
   if (drawer === null) {
     return null;
   }
-  if (isWorkspaceTool({ content: drawer })) {
+  if (isWorkspaceTool({ content: drawer }) || drawer.sessionId === null) {
     return drawer;
   }
   return state.currentSessionId === drawer.sessionId ? drawer : null;

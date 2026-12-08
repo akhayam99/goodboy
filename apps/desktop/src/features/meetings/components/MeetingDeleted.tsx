@@ -11,11 +11,14 @@ type Props = {
 
 export const MeetingDeleted = ({ meetingId }: Props) => {
   const [isRestoring, setIsRestoring] = useState(false);
-  const showMeetingList = useAppStore((state) => state.showMeetingList);
+  const openDrawer = useAppStore((state) => state.openDrawer);
   const restoreMeeting = useAppStore((state) => state.restoreMeeting);
   const undo = useAppStore((state) => state.meetingUndos[meetingId]);
   const hasUndo = undo !== undefined;
   const copy = deletedLineOf({ minutes: undo?.minutes ?? 0 });
+  const showMeetings = (): void => {
+    openDrawer({ kind: 'calendar-notes', sessionId: null, payload: { tab: 'meetings' } });
+  };
   const restore = async (): Promise<void> => {
     setIsRestoring(true);
     try {
@@ -53,7 +56,7 @@ export const MeetingDeleted = ({ meetingId }: Props) => {
                 {copy.undoLabel}
               </Button>
             ) : null}
-            <Button size="sm" variant="secondary" onClick={showMeetingList}>
+            <Button size="sm" variant="secondary" onClick={showMeetings}>
               Show meetings
             </Button>
           </>

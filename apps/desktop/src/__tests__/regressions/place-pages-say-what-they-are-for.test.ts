@@ -26,10 +26,22 @@ type PageParams = {
 const sourceOf = ({ place }: PageParams): string =>
   readFileSync(join(SRC, PLACE_PAGES[place]), 'utf8');
 
-describe('every place page says what it is for', () => {
-  it.each(RAIL_ORDER)('%s draws its meaning and opens its Guide chapter', (place) => {
-    const source = sourceOf({ place });
+const WITHOUT_MEANING: Readonly<Partial<Record<RailPlaceId, string>>> = {
+  calendar:
+    'the head is one row and the grid is the page; the Guide chapter is reached through Help',
+};
 
-    expect(source).toContain(`<PlaceMeaning place="${place}" onOpenGuide={openPlaceChapter} />`);
+describe('every place page says what it is for', () => {
+  it.each(RAIL_ORDER.filter((place) => WITHOUT_MEANING[place] === undefined))(
+    '%s draws its meaning and opens its Guide chapter',
+    (place) => {
+      const source = sourceOf({ place });
+
+      expect(source).toContain(`<PlaceMeaning place="${place}" onOpenGuide={openPlaceChapter} />`);
+    },
+  );
+
+  it('keeps the calendar head to one row', () => {
+    expect(sourceOf({ place: 'calendar' })).not.toContain('<PlaceMeaning');
   });
 });

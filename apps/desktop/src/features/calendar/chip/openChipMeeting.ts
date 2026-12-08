@@ -8,7 +8,13 @@ type Params = {
 
 export const openChipMeeting = async ({ meetingKey }: Params): Promise<void> => {
   await focusWindow(MAIN_WINDOW_LABEL);
-  await useAppStore
-    .getState()
-    .viewMeeting({ meetingId: brandId<MeetingId>({ value: meetingKey }) });
+  const { appStudio, navigate, openMeetingDrawer } = useAppStore.getState();
+  if (appStudio?.kind !== 'calendar') {
+    navigate({ studio: { kind: 'calendar' } });
+  }
+  await openMeetingDrawer({
+    meetingId: brandId<MeetingId>({ value: meetingKey }),
+    tab: 'transcript',
+    fromEventId: null,
+  });
 };

@@ -1,0 +1,25 @@
+import { DrawerFrame } from '@goodboy/ui';
+import { useAppStore } from '../../../store';
+import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
+import { currentPlatform } from '../../../shared/platform';
+import { CalendarConnectActions } from '../connect/CalendarConnectActions';
+
+type Props = {
+  readonly onClose: () => void;
+};
+
+export const CalendarAddDrawer = ({ onClose }: Props) => {
+  const hasMacSource = useAppStore((state) =>
+    state.calendarSources.some((source) => source.kind === 'eventkit'),
+  );
+  return (
+    <DrawerFrame title="Add a calendar" icon={CONCEPT_ICONS.calendar} onClose={onClose}>
+      <div className="flex min-w-0 flex-col p-4">
+        <CalendarConnectActions
+          isMacOffered={currentPlatform() === 'darwin' && !hasMacSource}
+          onConnected={onClose}
+        />
+      </div>
+    </DrawerFrame>
+  );
+};

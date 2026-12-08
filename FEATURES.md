@@ -258,7 +258,7 @@ Drive Goodboy from the keyboard, run a shell in the session's worktree, and open
 See your meetings next to your agents. Goodboy only reads your calendar, and never changes an event.
 
 - **Your day and your week**: Calendar in the places rail shows your meetings from today onward on an hour axis, with a line at the time now.
-- **Before a call**: Click a meeting to open a card next to it, with the time, where it comes from and the host of its call link.
+- **Before a call**: Click a meeting to open it in the drawer beside the week, with its time, its source and the host of its call link.
 - **The call chip**: A small window opens over every app, five minutes before a meeting with a call link, and offers to transcribe a call Goodboy hears.
 
 [More on calendar](docs/features/calendar.md)
@@ -270,7 +270,7 @@ See your meetings next to your agents. Goodboy only reads your calendar, and nev
 Keep your notes, a transcript and a report with the meeting they belong to, on your own machine.
 
 - **The Meetings page**: Meetings lists every meeting that holds notes, a transcript or a report, newest first.
-- **The meeting page**: Open meeting on a calendar card opens the page of that meeting.
+- **The meeting page**: Open meeting in a calendar event drawer swaps the drawer for the meeting, and the week stays beside it.
 - **Notes**: A note on a meeting is the same note you jot with the pen, so it shows in Your list too.
 - **Transcript**: The Transcript tab shows the lines in the order they were said, with the time in the meeting.
 - **Copy and delete**: Copy as Markdown copies the title, the report, the notes and the transcript as text.
@@ -312,7 +312,7 @@ Turn a call into text on your own Mac, with a speech model that downloads once.
 Jot a todo, a note or a reminder from the top bar, and find it again on one page.
 
 - **The pen**: The pen sits right of the search in the top bar.
-- **Your list**: Your list opens from the Calendar head, beside the day and week choice, and shows how many reminders are due.
+- **Your list**: Your list opens from Notes in the Calendar head, in a drawer that shows how many reminders are due.
 - **Reminders**: A reminder comes due once, at its time, in any workspace, even when you are looking at another one.
 
 [More on capture](docs/features/capture.md)

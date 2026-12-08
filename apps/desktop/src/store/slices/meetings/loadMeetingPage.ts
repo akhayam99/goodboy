@@ -11,6 +11,7 @@ import { tauriDatabase } from '../../../shared/lib/db';
 import { meetingStateOf } from '../../../features/meetings/meetingStateOf';
 import { CHECK_STATE } from '../notifications/errorRecovery';
 import type { SliceDeps } from '../../slice-types';
+import { isMeetingOpen } from './isMeetingOpen';
 import { meetingsWrites } from './meetingsWrites';
 
 type Params = {
@@ -21,8 +22,12 @@ export const loadMeetingPage = ({ set, get }: SliceDeps) => {
   return async ({ meetingId }: Params): Promise<void> => {
     const claimed = meetingsWrites.loads.claim({ key: meetingsWrites.pageKey({ meetingId }) });
     const isShown = (): boolean => {
-      const view = get().meetingsView;
-      return claimed.isCurrent() && view.kind === 'meeting' && view.meetingId === meetingId;
+      const state = get();
+      return (
+        claimed.isCurrent() &&
+        state.meetingPage?.meetingId === meetingId &&
+        isMeetingOpen({ state, meetingId })
+      );
     };
     try {
       const db = tauriDatabase;

@@ -1,13 +1,12 @@
 import { useEffect } from 'react';
 import {
   AnchoredPopover,
-  Button,
-  ICON_SIZE,
+  IconButton,
   POPOVER_WIDTH_CLASS,
   POPOVER_WIDTH_PX,
   useDropdown,
 } from '@goodboy/ui';
-import { ChevronDown } from '@goodboy/ui/icons';
+import { Layers } from '@goodboy/ui/icons';
 import { joinFacts } from '../../../../shared/utils/joinFacts';
 import { useAppStore } from '../../../../store';
 import { CalendarSources } from '../../connect/CalendarSources';
@@ -15,18 +14,19 @@ import { CalendarSources } from '../../connect/CalendarSources';
 type Props = {
   readonly isOpenRequested: boolean;
   readonly onOpenHandled: () => void;
+  readonly onAdd: () => void;
 };
 
 const EXPECTED_HEIGHT_PX = 480;
 
-export const CalendarSourcesButton = ({ isOpenRequested, onOpenHandled }: Props) => {
+export const CalendarSourcesButton = ({ isOpenRequested, onOpenHandled, onAdd }: Props) => {
   const sources = useAppStore((state) => state.calendarSources);
   const dropdown = useDropdown({
     width: POPOVER_WIDTH_CLASS.studio,
     expectedWidth: POPOVER_WIDTH_PX.studio,
     expectedHeight: EXPECTED_HEIGHT_PX,
   });
-  const { open: isOpen, toggle } = dropdown;
+  const { open: isOpen, toggle, close } = dropdown;
   const summary = joinFacts({
     facts: sources.map((source) => (source.kind === 'eventkit' ? 'This Mac' : source.label)),
   });
@@ -47,14 +47,22 @@ export const CalendarSourcesButton = ({ isOpenRequested, onOpenHandled }: Props)
       role="dialog"
       ariaLabel="Calendars"
       trigger={
-        <Button size="xs" variant="quiet" aria-expanded={isOpen} title={summary} onClick={toggle}>
-          Calendars
-          <span className="max-w-40 truncate text-faint-foreground">{summary}</span>
-          <ChevronDown size={ICON_SIZE.row} aria-hidden />
-        </Button>
+        <IconButton
+          icon={Layers}
+          label="Calendars"
+          tooltip={summary === '' ? 'Calendars' : `Calendars, ${summary}`}
+          size="xs"
+          aria-expanded={isOpen}
+          onClick={toggle}
+        />
       }
     >
-      <CalendarSources />
+      <CalendarSources
+        onAdd={() => {
+          close();
+          onAdd();
+        }}
+      />
     </AnchoredPopover>
   );
 };

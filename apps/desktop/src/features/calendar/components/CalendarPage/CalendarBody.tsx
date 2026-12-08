@@ -1,15 +1,16 @@
-import type { ReactNode } from 'react';
 import { EmptyLine, type WeekGridMoreParams } from '@goodboy/ui';
 import type { CalendarEvent } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import type { CalendarView, SelectEventParams } from '../../calendarView';
 import type { CalendarViewModel } from '../../calendarViewOf';
+import type { NowNextLine } from '../../nowNextOf';
 import { calendarRangeOf } from '../../calendarRangeOf';
 import { CalendarConnect } from '../../connect/CalendarConnect';
 import { CalendarGrid } from './CalendarGrid';
 import { CalendarHiddenNotice } from './CalendarHiddenNotice';
 import { CalendarProblem } from './CalendarProblem';
 import { FailedSourcesNotice } from './FailedSourcesNotice';
+import { NowNext } from './NowNext';
 
 type Props = {
   readonly span: CalendarView;
@@ -20,7 +21,7 @@ type Props = {
   readonly events: ReadonlyArray<CalendarEvent>;
   readonly shown: number;
   readonly model: CalendarViewModel;
-  readonly rail: ReactNode;
+  readonly nowNext: NowNextLine | null;
   readonly selectedId: string | null;
   readonly onSelect: (params: SelectEventParams) => void;
   readonly onMore: (params: WeekGridMoreParams) => void;
@@ -35,7 +36,7 @@ export const CalendarBody = ({
   events,
   shown,
   model,
-  rail,
+  nowNext,
   selectedId,
   onSelect,
   onMore,
@@ -76,19 +77,17 @@ export const CalendarBody = ({
       ) : null}
       {isHidden ? <CalendarHiddenNotice count={hiddenCount} onChoose={onChooseCalendars} /> : null}
       {isReading ? <EmptyLine>Reading your calendar</EmptyLine> : null}
+      {isLoaded && nowNext !== null ? <NowNext line={nowNext} events={events} /> : null}
       {isLoaded ? (
-        <div className="flex min-h-0 min-w-0 flex-1 gap-4">
-          {rail}
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <CalendarGrid
-              model={model}
-              span={span}
-              events={events}
-              selectedId={selectedId}
-              onSelect={onSelect}
-              onMore={onMore}
-            />
-          </div>
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <CalendarGrid
+            model={model}
+            span={span}
+            events={events}
+            selectedId={selectedId}
+            onSelect={onSelect}
+            onMore={onMore}
+          />
         </div>
       ) : null}
     </section>

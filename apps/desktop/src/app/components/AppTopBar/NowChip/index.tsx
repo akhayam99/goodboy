@@ -1,11 +1,6 @@
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { useEffect } from 'react';
-import {
-  brandId,
-  type MeetingId,
-  type SessionAttentionReason,
-  type SessionId,
-} from '@goodboy/types';
+import type { SessionAttentionReason, SessionId } from '@goodboy/types';
 import { AnchoredPopover, Divider, PopoverPin, useDropdown } from '@goodboy/ui';
 import { useAppStore, useCurrentWorkspace } from '../../../../store';
 import { useNowSessions } from '../../../../shared/hooks/useNowSessions';
@@ -18,6 +13,7 @@ import { NAMES } from '../../../../shared/utils/names';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { SessionHoverCard } from '../../../../features/workspace/components/SessionHoverCard';
 import { useHoverCardTarget } from '../../../../features/workspace/components/SessionHoverCard/useHoverCardTarget';
+import { openChipMeeting } from '../../../../features/calendar/chip/openChipMeeting';
 import { NeedsYouSessionRow } from './NeedsYouSessionRow';
 import { NowGroup } from './NowGroup';
 import { NowIdleNote } from './NowIdleNote';
@@ -128,9 +124,7 @@ export const NowChip = ({ onOpenScript }: Props) => {
 
   const openMeeting = ({ meetingKey }: OpenMeetingParams) => {
     close();
-    void useAppStore
-      .getState()
-      .viewMeeting({ meetingId: brandId<MeetingId>({ value: meetingKey }) });
+    void openChipMeeting({ meetingKey });
   };
 
   const label = chipLabel({

@@ -1,4 +1,5 @@
 import { mockSceneIpc } from '../../mockSceneIpc';
+import type { IpcHandler } from '../../sceneIpcAnswer';
 import { payloadParams, payloadString } from '../../audit/ipcPayload';
 import { WORKSPACE_ID } from '../../BoardScene';
 import { sceneClock } from '../../../sceneClock';
@@ -312,8 +313,8 @@ const NOTE_COUNTS: ReadonlyArray<NoteCountRow> = [
   { meeting_id: CRIT_ID, note_count: 1 },
 ];
 
-export const installMeetingsScene = (): void => {
-  mockSceneIpc((command, payload) => {
+export const meetingsSceneAnswerOf = (): IpcHandler => {
+  return (command, payload) => {
     if (command !== 'db_select') {
       return null;
     }
@@ -351,5 +352,9 @@ export const installMeetingsScene = (): void => {
       return NOTE_COUNTS;
     }
     return null;
-  });
+  };
+};
+
+export const installMeetingsScene = (): void => {
+  mockSceneIpc(meetingsSceneAnswerOf());
 };

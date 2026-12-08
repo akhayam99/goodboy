@@ -43,7 +43,7 @@ export const CalendarGrid = ({ model, span, events, selectedId, onSelect, onMore
           scrollToMinute={model.window.scrollToMinute}
           scrollKey={model.scrollKey}
           selectedKey={selectedId}
-          onSelect={({ key, anchor }) => onSelect({ id: key, anchor })}
+          onSelect={({ key }) => onSelect({ id: key })}
           onMore={onMore}
           onJoin={onJoin}
           renderMarks={renderMarks}

@@ -4,5 +4,4 @@ export type CalendarView = CalendarSpan;
 
 export type SelectEventParams = {
   readonly id: string;
-  readonly anchor: HTMLElement;
 };

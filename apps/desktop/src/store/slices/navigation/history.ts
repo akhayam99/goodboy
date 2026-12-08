@@ -1,5 +1,6 @@
 import type { SessionId } from '@goodboy/types';
 import { locationKey } from './locationKey';
+import { studioKey } from './studio';
 import { HISTORY_LIMIT, type Location, type NavigationStack } from './types';
 
 type SyncParams = {
@@ -10,8 +11,21 @@ type SyncParams = {
 const isSamePlace = (left: Location, right: Location): boolean =>
   locationKey({ place: left.place }) === locationKey({ place: right.place });
 
+type EntryStudioParams = {
+  readonly location: Location;
+};
+
+const entryStudioOf = ({ location }: EntryStudioParams): string | null => {
+  const studio = location.studio;
+  if (studio === null) {
+    return null;
+  }
+  return studio.kind === 'calendarMeeting' ? studioKey({ studio }) : studio.kind;
+};
+
 const isSameEntry = (left: Location, right: Location): boolean =>
-  isSamePlace(left, right) && (left.studio?.kind ?? null) === (right.studio?.kind ?? null);
+  isSamePlace(left, right) &&
+  entryStudioOf({ location: left }) === entryStudioOf({ location: right });
 
 export const syncTop = ({ stack, live }: SyncParams): NavigationStack => {
   const top = stack?.entries[stack.index];

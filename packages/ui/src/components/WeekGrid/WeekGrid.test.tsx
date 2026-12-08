@@ -50,7 +50,18 @@ const DAYS: ReadonlyArray<WeekGridDay> = [
         timeLabel: '16:00',
         color: 'var(--color-identity-5)',
         isQuiet: true,
+        isBand: true,
         ariaLabel: '16:00 Busy',
+      },
+      {
+        key: 'focus',
+        title: 'Focus time',
+        startMinute: 600,
+        endMinute: 720,
+        timeLabel: '10:00',
+        color: 'var(--color-identity-5)',
+        isBand: true,
+        ariaLabel: '10:00 Focus time',
       },
       {
         key: 'sync-a',
@@ -125,13 +136,15 @@ describe('WeekGrid', () => {
     expect(screen.getByRole('list', { name: 'Mon 30 Nov all day' }).children).toHaveLength(0);
   });
 
-  it('draws a solid now line across every column', () => {
+  it('draws a solid now line in the column of today only', () => {
     const { container } = render(<WeekGrid {...PROPS} nowMinute={680} nowLabel="11:20" />);
 
-    expect(container.querySelectorAll('[data-week-now="today"]')).toHaveLength(1);
-    const other = container.querySelector<HTMLElement>('[data-week-now="other"]');
-    expect(other?.className).toContain('h-0.5');
-    expect(other?.className).toContain('bg-primary');
+    const lines = container.querySelectorAll<HTMLElement>('[data-week-now]');
+    expect(lines).toHaveLength(1);
+    expect(lines[0]?.getAttribute('data-week-now')).toBe('today');
+    expect(lines[0]?.closest('section')?.hasAttribute('data-today')).toBe(true);
+    expect(lines[0]?.className).toContain('h-0.5');
+    expect(lines[0]?.className).toContain('bg-primary');
     expect(screen.getByText('11:20')).toBeTruthy();
   });
 
@@ -224,7 +237,7 @@ describe('WeekGrid', () => {
     expect(title?.className).not.toContain('hidden');
   });
 
-  it('keeps a one hour block to one title line over a time that swaps to its short form in a narrow lane', () => {
+  it('keeps every chip to one truncated title line, tall blocks included', () => {
     const hour: WeekGridDay = {
       key: 'wed',
       label: 'Wed 2 Dec',
@@ -268,9 +281,107 @@ describe('WeekGrid', () => {
       spansOf(key).find((span) => span.textContent === label && span.children.length === 0);
     expect(titleOf('hour')?.className).toContain('truncate');
     expect(titleOf('hour')?.className).not.toContain('line-clamp-2');
-    expect(titleOf('long')?.className).toContain('line-clamp-2');
-    expect(timeOf('hour', '10:00')?.className).toContain('@max-[119px]:hidden');
-    expect(timeOf('long', '12:00')?.className).toContain('@max-[119px]:hidden');
+    expect(titleOf('long')?.className).toContain('truncate');
+    expect(titleOf('long')?.className).not.toContain('line-clamp-2');
+    expect(timeOf('hour', '10:00')?.className).toContain('@max-[104px]:hidden');
+    expect(timeOf('long', '12:00')?.className).toContain('@max-[104px]:hidden');
+  });
+
+  it('never gives a busy or focus band a lane and draws it behind the meetings', () => {
+    const { container } = render(<WeekGrid {...PROPS} width={760} />);
+
+    const item = (key: string): HTMLElement | null =>
+      container.querySelector<HTMLElement>(`[data-week-block="${key}"]`);
+    const full = laneBoxOf({ lane: 0, lanes: 1, hasMore: false });
+    expect(item('focus')?.style.left).toBe(full.left);
+    expect(item('focus')?.style.width).toBe(full.width);
+    expect(item('busy')?.style.width).toBe(full.width);
+    expect(item('sync-a')?.style.left).toBe(laneBoxOf({ lane: 0, lanes: 2, hasMore: true }).left);
+    expect(item('focus')?.hasAttribute('data-week-band')).toBe(true);
+    expect(item('focus')?.className).not.toContain('z-1');
+    expect(item('sync-a')?.className).toContain('z-1');
+    expect(container.querySelectorAll('[data-week-more]')).toHaveLength(0);
+  });
+
+  it('names a band by its tooltip only when a meeting covers it', () => {
+    const { container } = render(<WeekGrid {...PROPS} width={760} />);
+
+    expect(container.querySelector('[data-week-block="focus"]')?.textContent).toBe('');
+    expect(container.querySelector('[data-week-block="busy"]')?.textContent).toContain('Busy');
+  });
+
+  it('hides the call link mark until the chip is hovered or focused', () => {
+    const linked: WeekGridDay = {
+      key: 'wed',
+      label: 'Wed 2 Dec',
+      weekday: 'Wed',
+      date: '2',
+      isToday: false,
+      isWeekend: false,
+      blocks: [
+        {
+          key: 'call',
+          title: 'Harborline sync',
+          startMinute: 660,
+          endMinute: 720,
+          timeLabel: '11:00',
+          color: 'var(--color-identity-2)',
+          hasCallLink: true,
+          ariaLabel: '11:00 Harborline sync',
+        },
+      ],
+    };
+    const { container } = render(<WeekGrid {...PROPS} days={[linked]} onSelect={vi.fn()} />);
+
+    const mark = container.querySelector('[data-week-block-call]');
+    const anchor = mark;
+    expect(anchor?.className).toContain('hidden');
+    expect(anchor?.className).toContain('group-hover/chip:flex');
+    expect(anchor?.className).toContain('group-focus-within/chip:flex');
+    expect(container.querySelector('[data-week-block="call"]')?.className).toContain('group/chip');
+  });
+
+  it('draws every all day event of a day in one row, the rest behind a count', () => {
+    const busyDay: WeekGridDay = {
+      key: 'wed',
+      label: 'Wed 2 Dec',
+      weekday: 'Wed',
+      date: '2',
+      isToday: false,
+      isWeekend: false,
+      allDay: [
+        {
+          key: 'a',
+          title: 'Acme offsite',
+          color: 'var(--color-identity-1)',
+          ariaLabel: 'All day Acme offsite',
+        },
+        {
+          key: 'b',
+          title: 'Cascadia holiday',
+          color: 'var(--color-identity-2)',
+          ariaLabel: 'All day Cascadia holiday',
+        },
+        {
+          key: 'c',
+          title: 'Northwind freeze',
+          color: 'var(--color-identity-3)',
+          ariaLabel: 'All day Northwind freeze',
+        },
+      ],
+      blocks: [],
+    };
+    const onMore = vi.fn();
+    render(<WeekGrid {...PROPS} days={[busyDay]} onMore={onMore} />);
+
+    const row = screen.getByRole('list', { name: 'Wed 2 Dec all day' });
+    expect(within(row).getAllByText(/Acme offsite|Cascadia holiday|Northwind freeze/)).toHaveLength(
+      1,
+    );
+    fireEvent.click(within(row).getByRole('button', { name: '2 more all day' }));
+    expect(onMore).toHaveBeenCalledWith(
+      expect.objectContaining({ dayKey: 'wed', keys: ['b', 'c'] }),
+    );
   });
 
   it('sits the chip at the top of the overlap, level with the first block', () => {
@@ -360,7 +471,7 @@ describe('WeekGrid', () => {
     );
 
     const marks = container.querySelector('[data-week-block="planning"] [data-week-block-marks]');
-    expect(marks?.className).toContain('@max-[139px]:hidden');
+    expect(marks?.className).toContain('@max-[60px]:hidden');
     expect(container.querySelector('[data-week-block="planning"]')?.className).toContain(
       '@container',
     );
@@ -455,26 +566,16 @@ describe('WeekGrid', () => {
     );
 
     const live = container.querySelector('[data-week-block="live"]');
-    expect(live?.querySelector('button')?.firstElementChild?.textContent).toBe('Harborline sync');
-    expect(live?.querySelector('[data-week-block-state="live"]')?.textContent).toBe('Live');
+    const row = Array.from(live?.querySelectorAll('button > span') ?? []).map(
+      (node) => node.textContent,
+    );
+    expect(row).toContain('Harborline sync');
+    expect(row).toContain('11:00');
+    expect(live?.querySelector('[data-week-block-state]')).toBeNull();
     expect(live?.querySelector('[data-week-block-mark="live"]')).not.toBeNull();
     expect(live?.querySelector('[data-week-block-call]')).not.toBeNull();
-    expect(live?.textContent).toContain('11:00 to 12:00');
-    const range = Array.from(live?.querySelectorAll('span') ?? []).find(
-      (node) => node.textContent === '11:00 to 12:00',
-    );
-    const short = Array.from(live?.querySelectorAll('span') ?? []).find(
-      (node) => node.textContent === '11:00' && node.className.includes('tabular-nums'),
-    );
-    expect(range?.className).toContain('shrink-0');
-    expect(range?.className).not.toContain('truncate');
-    expect(range?.className).toContain('@max-[119px]:hidden');
-    expect(short?.className).toContain('@min-[120px]:hidden');
     expect(live?.querySelector('[data-week-block-marks]')?.className).toContain(
-      '@max-[139px]:hidden',
-    );
-    expect(live?.querySelector('[data-week-block-state="live"]')?.className).toContain(
-      '@max-[189px]:hidden',
+      '@max-[60px]:hidden',
     );
     fireEvent.click(screen.getByRole('button', { name: 'Join Harborline sync' }));
     expect(onJoin).toHaveBeenCalledWith({ key: 'live' });

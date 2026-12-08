@@ -5,8 +5,7 @@ import type { PrepareReportView } from '../hooks/usePrepareReport';
 import { MeetingNotes } from './MeetingNotes';
 import { MeetingTranscript } from './MeetingTranscript';
 import { speakerInviteesOf } from './transcript/speakerInviteesOf';
-
-export type MeetingTab = 'notes' | 'transcript' | 'report';
+import type { MeetingTab } from '../meetingTab';
 
 type Props = {
   readonly tab: MeetingTab;

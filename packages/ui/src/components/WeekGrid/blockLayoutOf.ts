@@ -1,5 +1,6 @@
 import { CAL_LANE_MIN_PX, CAL_MORE_PX } from '../../calendarGeometry';
 import { laneAssignmentOf, type LaneCluster } from './laneAssignmentOf';
+import { listOf } from './listOf';
 import type { WeekGridBlock } from './types';
 
 export type PlacedBlock = Readonly<{
@@ -9,11 +10,13 @@ export type PlacedBlock = Readonly<{
   lane: number;
   lanes: number;
   hasMore: boolean;
+  hasLabel: boolean;
 }>;
 
 export type MoreChip = Readonly<{
   key: string;
   keys: ReadonlyArray<string>;
+  label: string;
   startMinute: number;
 }>;
 
@@ -74,11 +77,34 @@ const fitOf = ({ available, cluster, lanesMax }: FitParams): Fit => {
   return { lanes: Math.max(1, Math.min(wanted, withChip)), hasMore: true };
 };
 
+type OverlapParams = {
+  readonly band: WeekGridBlock;
+  readonly meetings: ReadonlyArray<WeekGridBlock>;
+};
+
+const isOverlappedOf = ({ band, meetings }: OverlapParams): boolean =>
+  meetings.some(
+    (meeting) => meeting.startMinute < band.endMinute && band.startMinute < meeting.endMinute,
+  );
+
 export const blockLayoutOf = ({ blocks, columnWidth, lanesMax }: Params): BlockLayout => {
   const placed = new Map<string, PlacedBlock>();
   const more: Array<MoreChip> = [];
   const available = Math.max(columnWidth - 2 * PAD_PX, 0);
-  for (const cluster of laneAssignmentOf({ blocks })) {
+  const meetings = blocks.filter((block) => block.isBand !== true);
+  const labelOf = new Map(blocks.map((block) => [block.key, `${block.title} ${block.timeLabel}`]));
+  for (const band of blocks.filter((block) => block.isBand === true)) {
+    placed.set(band.key, {
+      key: band.key,
+      left: PAD_PX,
+      width: available,
+      lane: 0,
+      lanes: 1,
+      hasMore: false,
+      hasLabel: !isOverlappedOf({ band, meetings }),
+    });
+  }
+  for (const cluster of laneAssignmentOf({ blocks: meetings })) {
     const { lanes, hasMore } = fitOf({ available, cluster, lanesMax });
     const room = hasMore ? available - CAL_MORE_PX - GAP_PX : available;
     const laneWidth = Math.max((room - GAP_PX * (lanes - 1)) / lanes, 0);
@@ -91,6 +117,7 @@ export const blockLayoutOf = ({ blocks, columnWidth, lanesMax }: Params): BlockL
           lane: member.lane,
           lanes,
           hasMore,
+          hasLabel: true,
         });
       }
     }
@@ -100,6 +127,7 @@ export const blockLayoutOf = ({ blocks, columnWidth, lanesMax }: Params): BlockL
       more.push({
         key: `more-${first.key}`,
         keys: hidden.map((member) => member.key),
+        label: listOf({ items: hidden.map((member) => labelOf.get(member.key) ?? '') }),
         startMinute: cluster.startMinute,
       });
     }

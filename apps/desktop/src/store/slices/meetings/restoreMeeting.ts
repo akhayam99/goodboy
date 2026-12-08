@@ -8,6 +8,7 @@ import {
 import type { SliceDeps } from '../../slice-types';
 import { CHECK_STATE } from '../notifications/errorRecovery';
 import { forgetMeetingUndo } from './forgetMeetingUndo';
+import { isMeetingOpen } from './isMeetingOpen';
 import { MEETING_UNDO_CONFLICT_LINE, MEETING_UNDO_PURGED_LINE } from './meetingsErrors';
 import { meetingsWrites } from './meetingsWrites';
 
@@ -61,8 +62,7 @@ export const restoreMeeting = ({ set, get }: SliceDeps) => {
             : state.meetingPage,
       }));
       await get().loadMeetings();
-      const view = get().meetingsView;
-      if (view.kind === 'meeting' && view.meetingId === meetingId) {
+      if (isMeetingOpen({ state: get(), meetingId })) {
         await get().loadMeetingPage({ meetingId });
       }
       return { isOk: true, value: true };

@@ -396,7 +396,7 @@
         },
         {
           "title": "Before a call",
-          "text": "Click a meeting to open its panel beside the page, with the time, where it comes from and the host of its call link.",
+          "text": "Click a meeting to open it in the drawer beside the week, with its time, its source and the host of its call link.",
           "group": "Calendar and reminders",
           "also": "before a call"
         },
@@ -432,7 +432,7 @@
         },
         {
           "title": "The meeting page",
-          "text": "Open meeting on a calendar card opens the page of that meeting.",
+          "text": "Open meeting in a calendar event drawer opens the page of that meeting.",
           "group": "Meetings",
           "also": "the meeting page"
         },

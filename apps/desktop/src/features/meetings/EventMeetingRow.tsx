@@ -4,7 +4,7 @@ import type { CalendarEvent } from '@goodboy/types';
 import { MeetingChips } from './components/MeetingChips';
 import { useEventMeeting } from './hooks/useEventMeeting';
 import { meetingChipsOf } from './meetingChipsOf';
-import { openMeetingPage } from './openMeetingPage';
+import { openEventMeeting } from './openEventMeeting';
 import { EventPrepareReport } from './report/EventPrepareReport';
 
 type Props = {
@@ -19,7 +19,7 @@ export const EventMeetingRow = ({ event }: Props) => {
   const open = async (): Promise<void> => {
     setIsOpening(true);
     try {
-      await openMeetingPage({ event });
+      await openEventMeeting({ event, now: Date.now() });
     } finally {
       setIsOpening(false);
     }

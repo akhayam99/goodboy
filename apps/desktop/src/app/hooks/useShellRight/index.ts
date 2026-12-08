@@ -32,6 +32,7 @@ import { useAppStore } from '../../../store';
 import { isAskStreaming } from '../../../store/slices/ask/isAskStreaming';
 import { detailWidthIdOf } from '../../../store/slices/drawer/detailWidthIdOf';
 import { drawerSizingOf } from '../../../store/slices/drawer/drawerSizingOf';
+import { isCalendarDrawer } from '../../../store/slices/drawer/calendar/isCalendarDrawer';
 import { selectDetailDrawer } from '../../../store/slices/drawer/selectDetailDrawer';
 import { selectDockDrawer } from '../../../store/slices/drawer/selectDockDrawer';
 import { TerminalNewTab } from '../../../features/terminal/components/TerminalDock/TerminalNewTab';
@@ -69,7 +70,13 @@ export const useShellRight = ({}: Params): ShellRight => {
     return meta !== null && 'canHostDrawer' in meta && meta.canHostDrawer;
   });
   const isDrawerMounted = useAppStore((state) => selectDockDrawer({ state }) !== null);
-  const isDetailMounted = useAppStore((state) => selectDetailDrawer({ state }) !== null);
+  const isDetailMounted = useAppStore((state) => {
+    const detail = selectDetailDrawer({ state });
+    if (detail === null) {
+      return false;
+    }
+    return !(state.appStudio !== null && isCalendarDrawer({ entry: detail }));
+  });
   const isStudioShown = useAppStore((state) => state.appStudio !== null);
   const dockSizing = useAppStore((state) =>
     drawerSizingOf({ drawer: selectDockDrawer({ state }) }),

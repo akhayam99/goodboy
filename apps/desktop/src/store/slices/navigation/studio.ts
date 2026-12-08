@@ -1,4 +1,4 @@
-import type { ChatId, SessionId } from '@goodboy/types';
+import type { ChatId, MeetingId, SessionId } from '@goodboy/types';
 import type { TerminalTabId } from '../../../shared/types/terminal';
 import type { ImpactScope } from '../../../features/impact/lib';
 import type { InboxKind, InboxProvider } from '../../../features/inbox/types';
@@ -27,7 +27,7 @@ export type StudioPlace =
   | { readonly kind: 'chat'; readonly chatId: ChatId | null }
   | { readonly kind: 'calendar' }
   | { readonly kind: 'yourList' }
-  | { readonly kind: 'calendarMeeting' }
+  | { readonly kind: 'calendarMeeting'; readonly meetingId?: MeetingId | null }
   | {
       readonly kind: 'browser';
       readonly sessionId: SessionId | null;
@@ -86,8 +86,9 @@ export const studioKey = ({ studio }: KeyParams): string => {
     case 'notifications':
     case 'calendar':
     case 'yourList':
-    case 'calendarMeeting':
       return studio.kind;
+    case 'calendarMeeting':
+      return joined(['calendarMeeting', studio.meetingId]);
     default: {
       const unreachable: never = studio;
       return unreachable;

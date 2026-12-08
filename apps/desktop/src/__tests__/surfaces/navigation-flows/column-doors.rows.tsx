@@ -275,11 +275,12 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'calendar head: Meetings opens the Meetings page',
+    name: 'calendar head: Notes then Meetings opens the Meetings page',
     covers: ['studio:calendarMeeting'],
     door: 'visible',
     open: async () => {
       await click(doorIn('calendar'));
+      await clickButton(/^Notes/);
       await clickButton(/^Meetings$/);
     },
     lands: both(

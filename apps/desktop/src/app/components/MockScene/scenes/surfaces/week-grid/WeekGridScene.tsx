@@ -27,6 +27,7 @@ type BlockParams = {
   readonly hours: number;
   readonly color: string;
   readonly isQuiet?: boolean;
+  readonly isBand?: boolean;
   readonly phase?: WeekGridPhase;
   readonly reply?: WeekGridReply;
   readonly stateLabel?: string | null;
@@ -52,6 +53,7 @@ const blockOf = ({
   hours,
   color,
   isQuiet = false,
+  isBand = false,
   phase = 'future',
   reply = 'accepted',
   stateLabel = null,
@@ -65,6 +67,7 @@ const blockOf = ({
   timeLabel: clockOf({ from }),
   color,
   isQuiet,
+  isBand,
   phase,
   reply,
   stateLabel,
@@ -80,6 +83,7 @@ type DayParams = {
   readonly date: string;
   readonly isToday?: boolean;
   readonly isWeekend?: boolean;
+  readonly allDay?: ReadonlyArray<string>;
   readonly blocks: ReadonlyArray<WeekGridBlock>;
 };
 
@@ -89,6 +93,7 @@ const dayOf = ({
   date,
   isToday = false,
   isWeekend = false,
+  allDay = [],
   blocks,
 }: DayParams): WeekGridDay => ({
   key,
@@ -97,6 +102,12 @@ const dayOf = ({
   date,
   isToday,
   isWeekend,
+  allDay: allDay.map((title) => ({
+    key: `${key}-${title}`,
+    title,
+    color: WORK,
+    ariaLabel: `All day ${title}`,
+  })),
   blocks,
 });
 
@@ -114,7 +125,15 @@ const DAYS: ReadonlyArray<WeekGridDay> = [
         color: WORK,
         phase: 'past',
       }),
-      blockOf({ key: 'mon-2', title: 'Focus', from: 13, hours: 1, color: FOCUS, phase: 'past' }),
+      blockOf({
+        key: 'mon-2',
+        title: 'Focus',
+        from: 13,
+        hours: 1,
+        color: FOCUS,
+        isBand: true,
+        phase: 'past',
+      }),
     ],
   }),
   dayOf({
@@ -130,7 +149,23 @@ const DAYS: ReadonlyArray<WeekGridDay> = [
         color: WORK,
         phase: 'past',
       }),
-      blockOf({ key: 'tue-2', title: 'Focus', from: 11, hours: 2, color: FOCUS, phase: 'past' }),
+      blockOf({
+        key: 'tue-2',
+        title: 'Focus',
+        from: 11,
+        hours: 2,
+        color: FOCUS,
+        isBand: true,
+        phase: 'past',
+      }),
+      blockOf({
+        key: 'tue-4',
+        title: 'Harborline design review',
+        from: 11.5,
+        hours: 1,
+        color: WORK,
+        phase: 'past',
+      }),
       blockOf({
         key: 'tue-3',
         title: 'Busy',
@@ -138,6 +173,7 @@ const DAYS: ReadonlyArray<WeekGridDay> = [
         hours: 1,
         color: PERSONAL,
         isQuiet: true,
+        isBand: true,
         phase: 'past',
       }),
     ],
@@ -147,6 +183,7 @@ const DAYS: ReadonlyArray<WeekGridDay> = [
     weekday: 'Wed',
     date: '2',
     isToday: true,
+    allDay: ['Cascadia offsite', 'Acme holiday', 'Northwind freeze'],
     blocks: [
       blockOf({
         key: 'wed-1',
@@ -196,6 +233,7 @@ const DAYS: ReadonlyArray<WeekGridDay> = [
         hours: 1,
         color: PERSONAL,
         isQuiet: true,
+        isBand: true,
       }),
     ],
   }),
@@ -213,7 +251,7 @@ const DAYS: ReadonlyArray<WeekGridDay> = [
         reply: 'declined',
         stateLabel: 'Declined',
       }),
-      blockOf({ key: 'thu-2', title: 'Focus', from: 12, hours: 1.5, color: FOCUS }),
+      blockOf({ key: 'thu-2', title: 'Focus', from: 12, hours: 1.5, color: FOCUS, isBand: true }),
       blockOf({
         key: 'thu-3',
         title: 'payments-api review',
@@ -239,7 +277,7 @@ const DAYS: ReadonlyArray<WeekGridDay> = [
         reply: 'cancelled',
         stateLabel: 'Cancelled',
       }),
-      blockOf({ key: 'fri-2', title: 'Focus', from: 10, hours: 3, color: FOCUS }),
+      blockOf({ key: 'fri-2', title: 'Focus', from: 10, hours: 3, color: FOCUS, isBand: true }),
     ],
   }),
   dayOf({ key: 'sat', weekday: 'Sat', date: '5', isWeekend: true, blocks: [] }),

@@ -34,6 +34,7 @@ import {
 import { pressShortcut } from '../../../../__tests__/helpers/pressKey';
 import { dayStartOf } from '../../dayStartOf';
 import { calendarRangeOf } from '../../calendarRangeOf';
+import { DrawerHost } from '../../../../app/components/DrawerHost';
 import { CalendarPage } from './index';
 
 const MAC: CalendarSource = {
@@ -123,7 +124,26 @@ const answerByWeek = (args: ListArgs) => {
 let useAppStore: StoryStore;
 let workspaceId: WorkspaceId;
 
-const showPage = () => render(<CalendarPage workspaceId={workspaceId} />);
+const showPage = () =>
+  render(
+    <>
+      <CalendarPage workspaceId={workspaceId} />
+      <DrawerHost />
+    </>,
+  );
+
+const GRID_NAME = /^(Week|Day)$/;
+
+const inGrid = {
+  findByText: async (title: string): Promise<HTMLElement> =>
+    within(await screen.findByRole('group', { name: GRID_NAME })).findByText(title),
+  queryByText: (title: string): HTMLElement | null => {
+    const grid = screen.queryByRole('group', { name: GRID_NAME });
+    return grid === null ? null : within(grid).queryByText(title);
+  },
+  getByText: (title: string): HTMLElement =>
+    within(screen.getByRole('group', { name: GRID_NAME })).getByText(title),
+};
 
 beforeAll(async () => {
   useAppStore = await importStore();
@@ -154,7 +174,7 @@ afterEach(() => {
 describe('the range the calendar page opens on', () => {
   it('reads today and the six days after it, and nothing before', async () => {
     showPage();
-    await screen.findByText('Harborline weekly sync');
+    await inGrid.findByText('Harborline weekly sync');
 
     expect(ranges[0]).toEqual({ from: TODAY, to: dayStartOf({ at: TODAY, dayOffset: 7 }) });
     expect(ranges.every((range) => range.from >= TODAY)).toBe(true);
@@ -162,7 +182,7 @@ describe('the range the calendar page opens on', () => {
 
   it('reads only the days on screen when the day view is chosen', async () => {
     showPage();
-    await screen.findByText('Harborline weekly sync');
+    await inGrid.findByText('Harborline weekly sync');
     ranges.length = 0;
 
     await act(async () => pressShortcut({ id: 'calendar.day' }));
@@ -174,18 +194,18 @@ describe('the range the calendar page opens on', () => {
 
   it('steps one whole span back on purpose, then Today returns', async () => {
     showPage();
-    await screen.findByText('Harborline weekly sync');
+    await inGrid.findByText('Harborline weekly sync');
 
     fireEvent.click(screen.getByRole('button', { name: 'Previous' }));
 
-    expect(await screen.findByText('Cascadia retro')).toBeTruthy();
+    expect(await inGrid.findByText('Cascadia retro')).toBeTruthy();
     expect(useAppStore.getState().calendarShownDay).toBe(EARLIER_WEEK.from);
     expect(ranges).toContainEqual({ from: EARLIER_WEEK.from, to: TODAY });
 
     fireEvent.click(screen.getByRole('button', { name: 'Today' }));
 
-    expect(await screen.findByText('Harborline weekly sync')).toBeTruthy();
-    expect(screen.queryByText('Cascadia retro')).toBeNull();
+    expect(await inGrid.findByText('Harborline weekly sync')).toBeTruthy();
+    expect(inGrid.queryByText('Cascadia retro')).toBeNull();
     expect(useAppStore.getState().calendarShownDay).toBeNull();
   });
 
@@ -229,34 +249,34 @@ describe('the range the calendar page opens on', () => {
 describe('moving through time on the calendar page', () => {
   it('moves to the next week, reads it, and comes back to today', async () => {
     showPage();
-    expect(await screen.findByText('Harborline weekly sync')).toBeTruthy();
+    expect(await inGrid.findByText('Harborline weekly sync')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 
-    expect(await screen.findByText('Northwind planning')).toBeTruthy();
-    expect(screen.queryByText('Harborline weekly sync')).toBeNull();
+    expect(await inGrid.findByText('Northwind planning')).toBeTruthy();
+    expect(inGrid.queryByText('Harborline weekly sync')).toBeNull();
     expect(listed).toContain(NEXT_WEEK.from);
 
     fireEvent.click(screen.getByRole('button', { name: 'Today' }));
 
-    expect(await screen.findByText('Harborline weekly sync')).toBeTruthy();
+    expect(await inGrid.findByText('Harborline weekly sync')).toBeTruthy();
     expect(useAppStore.getState().calendarShownDay).toBeNull();
   });
 
   it('moves by the keys and by the Today key', async () => {
     showPage();
-    await screen.findByText('Harborline weekly sync');
+    await inGrid.findByText('Harborline weekly sync');
 
     await act(async () => pressShortcut({ id: 'calendar.nextKey' }));
-    expect(await screen.findByText('Northwind planning')).toBeTruthy();
+    expect(await inGrid.findByText('Northwind planning')).toBeTruthy();
 
     await act(async () => pressShortcut({ id: 'calendar.previous' }));
-    expect(await screen.findByText('Harborline weekly sync')).toBeTruthy();
+    expect(await inGrid.findByText('Harborline weekly sync')).toBeTruthy();
 
     await act(async () => pressShortcut({ id: 'calendar.next' }));
-    await screen.findByText('Northwind planning');
+    await inGrid.findByText('Northwind planning');
     await act(async () => pressShortcut({ id: 'calendar.today' }));
-    expect(await screen.findByText('Harborline weekly sync')).toBeTruthy();
+    expect(await inGrid.findByText('Harborline weekly sync')).toBeTruthy();
   });
 
   it('says it is reading until the answer for the shown week lands, and drops a late one', async () => {
@@ -276,20 +296,22 @@ describe('moving through time on the calendar page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
     await waitFor(() => expect(answers.has(NEXT_WEEK.from)).toBe(true));
     answers.get(NEXT_WEEK.from)?.({ items: [PLANNING], failedSources: [] });
-    expect(await screen.findByText('Northwind planning')).toBeTruthy();
+    expect(await inGrid.findByText('Northwind planning')).toBeTruthy();
 
     await act(async () => {
       answers.get(THIS_WEEK.from)?.({ items: [SYNC], failedSources: [] });
     });
 
-    expect(screen.queryByText('Harborline weekly sync')).toBeNull();
-    screen.getByText('Northwind planning');
+    expect(inGrid.queryByText('Harborline weekly sync')).toBeNull();
+    inGrid.getByText('Northwind planning');
   });
 
-  it('jumps to a day picked in the month', async () => {
+  it('opens the month from the range and jumps to a day picked in it', async () => {
     showPage();
-    await screen.findByText('Harborline weekly sync');
-    const month = screen.getByRole('region', { name: 'Month' });
+    await inGrid.findByText('Harborline weekly sync');
+    expect(screen.queryByRole('dialog', { name: 'Jump to a date' })).toBeNull();
+    fireEvent.click(screen.getByTitle('Jump to a date'));
+    const month = await screen.findByRole('dialog', { name: 'Jump to a date' });
     const target = dayStartOf({ at: TODAY, dayOffset: 7 });
     const label = new Intl.DateTimeFormat('en-US', {
       weekday: 'long',
@@ -299,7 +321,7 @@ describe('moving through time on the calendar page', () => {
 
     fireEvent.click(within(month).getByRole('gridcell', { name: label }));
 
-    expect(await screen.findByText('Northwind planning')).toBeTruthy();
+    expect(await inGrid.findByText('Northwind planning')).toBeTruthy();
     expect(useAppStore.getState().calendarShownDay).toBe(target);
   });
 
@@ -310,7 +332,7 @@ describe('moving through time on the calendar page', () => {
       workspace: buildStoryWorkspace({ id: otherWorkspaceId, slug: 'cascadia', name: 'Cascadia' }),
     });
     showPage();
-    await screen.findByText('Harborline weekly sync');
+    await inGrid.findByText('Harborline weekly sync');
 
     fireEvent.click(screen.getByRole('tab', { name: 'Day' }));
 
@@ -337,7 +359,7 @@ describe('moving through time on the calendar page', () => {
 
   it('presses D and W to switch the view', async () => {
     showPage();
-    await screen.findByText('Harborline weekly sync');
+    await inGrid.findByText('Harborline weekly sync');
 
     await act(async () => pressShortcut({ id: 'calendar.day' }));
     expect(await screen.findByRole('group', { name: 'Day' })).toBeTruthy();
@@ -347,41 +369,128 @@ describe('moving through time on the calendar page', () => {
   });
 });
 
-describe('the event card on the calendar page', () => {
-  it('opens a card next to the block, keeps the week whole, and closes on Escape', async () => {
+const STACK_AT = TODAY + 14 * HOUR_MS;
+
+const STACK = ['Acme design review', 'Northwind standup', 'Cascadia planning'].map((title, index) =>
+  eventOf({ id: `stack-${index}`, title, start: STACK_AT, minutes: 60 }),
+);
+
+const weekViewport = (): HTMLElement => {
+  const viewport = screen.getByRole('group', { name: 'Week' }).querySelector('.overflow-y-auto');
+  if (!(viewport instanceof HTMLElement)) {
+    throw new Error('no week viewport');
+  }
+  return viewport;
+};
+
+const drawerKind = (): string | null => useAppStore.getState().drawer?.kind ?? null;
+
+describe('the event drawer on the calendar page', () => {
+  it('opens the details in the drawer beside the week and closes on Escape', async () => {
     showPage();
     const block = await screen.findByRole('button', { name: /Harborline weekly sync/ });
 
     fireEvent.click(block);
 
-    const card = await screen.findByRole('dialog', { name: 'Event' });
-    within(card).getByText('Harborline weekly sync');
+    const drawer = await screen.findByRole('region', { name: 'Harborline weekly sync' });
+    expect(drawerKind()).toBe('calendar-event');
+    within(drawer).getByText(/This Mac/);
     screen.getByRole('group', { name: 'Week' });
-    expect(screen.queryByLabelText('Resize the event panel')).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Event' })).toBeNull();
 
     fireEvent.keyDown(document.body, { key: 'Escape' });
 
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Event' })).toBeNull());
+    await waitFor(() =>
+      expect(screen.queryByRole('region', { name: 'Harborline weekly sync' })).toBeNull(),
+    );
+    expect(drawerKind()).toBeNull();
+  });
+
+  it('returns focus to the event when Escape closes it', async () => {
+    showPage();
+    const block = await screen.findByRole('button', { name: /Harborline weekly sync/ });
+    block.focus();
+
+    fireEvent.click(block);
+    await screen.findByRole('region', { name: 'Harborline weekly sync' });
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+
+    await waitFor(() => expect(document.activeElement).toBe(block));
   });
 
   it('lists each guest with a name, an email when the invite had one, and an initial', async () => {
     showPage();
     fireEvent.click(await screen.findByRole('button', { name: /Harborline weekly sync/ }));
 
-    const card = await screen.findByRole('dialog', { name: 'Event' });
-    const people = within(card).getByRole('region', { name: 'People' });
+    const drawer = await screen.findByRole('region', { name: 'Harborline weekly sync' });
+    const people = within(drawer).getByRole('region', { name: 'People' });
     within(people).getByText('Ada Brennan');
     within(people).getByText('Teo Marsh');
     within(people).getByText('teo.marsh@northwind.test');
   });
 
-  it('closes when the shown week changes', async () => {
+  it('keeps the start day and the scroll while the drawer is open', async () => {
+    showPage();
+    const block = await screen.findByRole('button', { name: /Harborline weekly sync/ });
+    const viewport = weekViewport();
+    viewport.scrollTop = 120;
+    const shownBefore = useAppStore.getState().calendarShownDay;
+    const listedBefore = listed.length;
+
+    fireEvent.click(block);
+    await screen.findByRole('region', { name: 'Harborline weekly sync' });
+
+    expect(useAppStore.getState().calendarShownDay).toBe(shownBefore);
+    expect(weekViewport().scrollTop).toBe(120);
+    expect(listed.length).toBe(listedBefore);
+  });
+
+  it('says the meeting is not in view once the days move away, and keeps the drawer', async () => {
     showPage();
     fireEvent.click(await screen.findByRole('button', { name: /Harborline weekly sync/ }));
-    await screen.findByRole('dialog', { name: 'Event' });
+    await screen.findByRole('region', { name: 'Harborline weekly sync' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 
-    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Event' })).toBeNull());
+    await screen.findByText('This meeting left the days on screen.');
+    expect(drawerKind()).toBe('calendar-event');
+  });
+
+  it('opens the hidden meetings of a plus chip in the drawer, then one of them', async () => {
+    stubStoryInvoke({
+      calendar_list_events: () => ({ items: [SYNC, ...STACK], failedSources: [] }),
+    });
+    showPage();
+    const [chip] = await screen.findAllByRole('button', { name: /\d+ more at this time/ });
+
+    fireEvent.click(chip ?? document.body);
+
+    const list = await screen.findByRole('region', { name: 'More at this time' });
+    expect(drawerKind()).toBe('calendar-more');
+    fireEvent.click(within(list).getAllByRole('button', { name: /^\d{2}:\d{2} / })[0] ?? list);
+
+    await waitFor(() => expect(drawerKind()).toBe('calendar-event'));
+    const open = useAppStore.getState().drawer;
+    expect(open?.kind === 'calendar-event' ? open.payload.eventId : null).toMatch(/^stack-/);
+  });
+
+  it('reopens the drawer on Back after the page was left', async () => {
+    useAppStore.getState().navigate({ studio: { kind: 'calendar' } });
+    showPage();
+    fireEvent.click(await screen.findByRole('button', { name: /Harborline weekly sync/ }));
+    await screen.findByRole('region', { name: 'Harborline weekly sync' });
+    const shownBefore = useAppStore.getState().calendarShownDay;
+
+    useAppStore.getState().navigate({ to: { at: 'board' } });
+    await waitFor(() => expect(drawerKind()).toBeNull());
+    useAppStore.getState().back();
+
+    await screen.findByRole('region', { name: 'Harborline weekly sync' });
+    expect(useAppStore.getState().drawer).toEqual({
+      kind: 'calendar-event',
+      sessionId: null,
+      payload: { eventId: 'sync' },
+    });
+    expect(useAppStore.getState().calendarShownDay).toBe(shownBefore);
   });
 });

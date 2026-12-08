@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { CAL_HOUR_PX, CAL_MORE_PX } from '../../calendarGeometry';
 import { Button } from '../Button';
+import { Tooltip } from '../Tooltip';
 import { MORE_CHIP_LEFT, type MoreChip } from './blockLayoutOf';
 import type { WeekGridMoreParams } from './types';
 
@@ -20,7 +21,7 @@ export const WeekGridMoreChip = ({ chip, dayKey, fromMinute, onMore }: Props) =>
     <li
       ref={itemRef}
       data-week-more={chip.key}
-      className="absolute"
+      className="absolute z-1"
       style={{
         top: ((chip.startMinute - fromMinute) / HOUR_MINUTES) * CAL_HOUR_PX,
         left: MORE_CHIP_LEFT,
@@ -28,19 +29,21 @@ export const WeekGridMoreChip = ({ chip, dayKey, fromMinute, onMore }: Props) =>
         height: CHIP_HEIGHT_PX,
       }}
     >
-      <Button
-        size="xs"
-        variant="secondary"
-        aria-label={`${chip.keys.length} more at this time`}
-        className="w-full px-0 tabular-nums"
-        onClick={() => {
-          if (itemRef.current !== null) {
-            onMore({ dayKey, keys: chip.keys, anchor: itemRef.current });
-          }
-        }}
-      >
-        {`+${chip.keys.length}`}
-      </Button>
+      <Tooltip content={chip.label} anchorClassName="w-full">
+        <Button
+          size="xs"
+          variant="secondary"
+          aria-label={`${chip.keys.length} more at this time`}
+          className="w-full px-0 tabular-nums"
+          onClick={() => {
+            if (itemRef.current !== null) {
+              onMore({ dayKey, keys: chip.keys, anchor: itemRef.current });
+            }
+          }}
+        >
+          {`+${chip.keys.length}`}
+        </Button>
+      </Tooltip>
     </li>
   );
 };

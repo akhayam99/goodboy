@@ -10,6 +10,7 @@ export type WeekGridBlock = {
   readonly timeLabel: string;
   readonly color: string;
   readonly isQuiet?: boolean;
+  readonly isBand?: boolean;
   readonly phase?: WeekGridPhase;
   readonly reply?: WeekGridReply;
   readonly stateLabel?: string | null;

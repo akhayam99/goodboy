@@ -1,57 +1,25 @@
 import { useState } from 'react';
-import { PageTabs, PaneShell, type PageTabOption } from '@goodboy/ui';
-import type { MeetingId, MeetingTranscriptLine } from '@goodboy/types';
+import { PaneShell } from '@goodboy/ui';
+import type { MeetingId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { PlaceSkeleton } from '../../../shared/components/PlaceSkeleton';
 import { StudioDetail } from '../../../shared/components/StudioShell/StudioDetail';
-import { joinFacts } from '../../../shared/utils/joinFacts';
 import { NAMES } from '../../../shared/utils/names';
-import { formatDateTime } from '../../../shared/utils/time/formatDateTime';
-import { ModelStatusLine } from '../../transcribe/ModelStatusLine';
-import { useMeetingPageRefresh } from '../hooks/useMeetingPageRefresh';
-import { usePrepareReport } from '../hooks/usePrepareReport';
+import { useMeetingDetail } from '../hooks/useMeetingDetail';
+import type { MeetingTab } from '../meetingTab';
 import { MeetingActions } from './MeetingActions';
 import { MeetingLiveBar } from './MeetingLiveBar';
-import { MeetingBody, type MeetingTab } from './MeetingBody';
-import { MeetingDeleted } from './MeetingDeleted';
+import { MeetingPanel } from './MeetingPanel';
 
 type Props = {
   readonly meetingId: MeetingId;
+  readonly initialTab: MeetingTab;
 };
 
-const TABS: ReadonlyArray<PageTabOption<MeetingTab>> = [
-  { value: 'notes', label: 'Notes' },
-  { value: 'transcript', label: 'Transcript' },
-  { value: 'report', label: 'Report' },
-];
-
-const NO_LINES: ReadonlyArray<MeetingTranscriptLine> = [];
-
-export const MeetingPage = ({ meetingId }: Props) => {
-  useMeetingPageRefresh({ meetingId });
-  const [tab, setTab] = useState<MeetingTab>('notes');
-  const page = useAppStore((state) => state.meetingPage);
+export const MeetingPage = ({ meetingId, initialTab }: Props) => {
+  const [tab, setTab] = useState<MeetingTab>(initialTab);
+  const { detail, meeting, isDeleted, prepare, meta, minutes } = useMeetingDetail({ meetingId });
   const deleteMeetingWithUndo = useAppStore((state) => state.deleteMeetingWithUndo);
-  const detail = page?.meetingId === meetingId && page.status === 'ready' ? page.detail : null;
-  const isDeleted = page?.meetingId === meetingId && page.status === 'deleted';
-  const prepare = usePrepareReport({
-    meetingId,
-    lines: detail?.lines ?? NO_LINES,
-    report: detail?.report ?? null,
-  });
-  const meeting = detail?.state.meeting ?? null;
-  const subtitle =
-    meeting === null
-      ? undefined
-      : joinFacts({
-          facts: [
-            formatDateTime({ at: meeting.startAt }),
-            detail?.state.transcriptMinutes === null
-              ? null
-              : `${detail?.state.transcriptMinutes ?? 0} min transcript`,
-          ],
-        });
-  const minutes = detail?.state.transcriptMinutes ?? 0;
 
   if (meeting === null && !isDeleted) {
     return (
@@ -66,7 +34,7 @@ export const MeetingPage = ({ meetingId }: Props) => {
       <PaneShell
         page="calendarMeeting"
         title={meeting?.titleSnapshot ?? NAMES.meetings}
-        meta={subtitle}
+        meta={meta}
         toolbar={detail === null ? undefined : <MeetingLiveBar detail={detail} prepare={prepare} />}
         actions={
           detail === null ? undefined : (
@@ -77,16 +45,14 @@ export const MeetingPage = ({ meetingId }: Props) => {
           )
         }
       >
-        <div data-meeting-page={meetingId} className="flex min-w-0 flex-col gap-4">
-          <ModelStatusLine />
-          {isDeleted ? <MeetingDeleted meetingId={meetingId} /> : null}
-          {detail === null ? null : (
-            <>
-              <PageTabs ariaLabel="Meeting" value={tab} options={TABS} onChange={setTab} />
-              <MeetingBody tab={tab} detail={detail} prepare={prepare} />
-            </>
-          )}
-        </div>
+        <MeetingPanel
+          meetingId={meetingId}
+          detail={detail}
+          isDeleted={isDeleted}
+          prepare={prepare}
+          tab={tab}
+          onTab={setTab}
+        />
       </PaneShell>
     </StudioDetail>
   );

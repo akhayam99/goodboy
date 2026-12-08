@@ -10,15 +10,7 @@ export const CAL_BLOCK_MIN_PX = 22;
 
 export const CAL_MORE_PX = 30;
 
-export const CAL_RAIL_PX = 200;
-
-export const CAL_RAIL_GAP_PX = 16;
-
-export const CAL_CARD_PX = 360;
-
 export const CAL_DAY_MAX_PX = 880;
-
-const RAIL_MIN_CONTENT_PX = 1052;
 
 const SEVEN_MIN_CONTENT_PX = 836;
 
@@ -36,7 +28,6 @@ export type CalendarDaysShown = 1 | 3 | 5 | 7;
 
 export type CalendarFit = {
   readonly days: CalendarDaysShown;
-  readonly hasRail: boolean;
   readonly lanesMax: number;
 };
 
@@ -61,14 +52,11 @@ const daysOf = ({ contentWidth, gridWidth }: DaysParams): CalendarDaysShown => {
 };
 
 export const calendarFitOf = ({ contentWidth, span }: FitParams): CalendarFit => {
-  const hasRail = contentWidth >= RAIL_MIN_CONTENT_PX;
   if (span === 'day') {
-    return { days: 1, hasRail, lanesMax: DAY_LANES_MAX };
+    return { days: 1, lanesMax: DAY_LANES_MAX };
   }
-  const railWidth = hasRail ? CAL_RAIL_PX + CAL_RAIL_GAP_PX : 0;
   return {
-    days: daysOf({ contentWidth, gridWidth: contentWidth - railWidth }),
-    hasRail,
+    days: daysOf({ contentWidth, gridWidth: contentWidth }),
     lanesMax: WEEK_LANES_MAX,
   };
 };
