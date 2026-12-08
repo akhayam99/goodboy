@@ -12,6 +12,50 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.55.0
+
+The Lead asks for a heavy, standard or light agent, and Models lists your models by weight.
+
+This version updates your data in one direction. To go back to 0.54, restore the backup Goodboy made before updating.
+
+### New
+
+#### The Lead asks for a weight and an effort
+<!-- gb area=agents -->
+
+When the Lead hands work to an agent, it asks for heavy, standard or light, and for an effort that weight offers. Goodboy picks the first model of that weight with room and lowers the effort to what the model supports. The agent's page says what was asked and what ran.
+
+#### Models by weight
+<!-- gb area=providers -->
+
+Models lists your connected models under Heavy, Standard and Light. Move a model to another weight, turn older versions on, and show only the providers you choose. A provider you have not connected shows no models.
+
+#### A weight on each workflow step
+<!-- gb area=workflows -->
+
+A step follows its role or takes Heavy, Standard or Light, with an optional effort. Goodboy picks the model when the step runs, and never on a provider that is Off.
+
+### Improved
+
+#### A shorter Models page
+<!-- gb area=providers -->
+
+The page has three bands: Providers, Models by weight and Lead and chats. The order is the rule, so the priority switch, the room list, Never picked and Last 5 hours are gone.
+
+#### No model rows for roles and tasks
+<!-- gb area=workflows -->
+
+Run defaults no longer sets a model or an effort per role or task. Pins from the old page show in a notice on Models, and Discard removes them.
+
+#### Newest models on by default
+<!-- gb area=providers -->
+
+Only the newest version of each model line is on, and older versions stay off until you turn them on. A saved choice of Sonnet 4.5 moves to Sonnet 5.5.
+
+### Fixed
+
+- Models with no effort setting no longer offer an effort. <!-- gb area=providers -->
+
 ## Goodboy v0.54.0
 
 Every page shares one spacing scale, the calendar head fits one row, and the agents card says which agent did what.

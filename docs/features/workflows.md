@@ -1,6 +1,6 @@
 # Workflows
 
-A workflow runs several agents in one session, each step with its own role, model and effort. Use it to split a job into steps such as scout, plan, implement and review, and to steer the run while it goes. You choose how much it asks you and how much it may spend.
+A workflow runs several agents in one session, each step with its own role, weight and effort. Use it to split a job into steps such as scout, plan, implement and review, and to steer the run while it goes. You choose how much it asks you and how much it may spend.
 
 ### Run a preset
 
@@ -41,7 +41,7 @@ On the Board the stopped run is one card, and clicking it opens this choice. Und
 
 ### Preset and Custom
 
-A preset is a ready sequence of steps, each with its role and model, kept in the Workflows studio. A run started from it follows it as a plan, as above. A run you like can be saved as a preset from its page with **Save as workflow**.
+A preset is a ready sequence of steps, each with its role and weight, kept in the Workflows studio. A run started from it follows it as a plan, as above. A run you like can be saved as a preset from its page with **Save as workflow**.
 
 ### Built-in workflows
 
@@ -174,7 +174,7 @@ Bring custom workflows over from your other workspaces with **Import** in the Wo
   - `canonicalLocation` turns a `run` target into the Overview, or into the step's agent place. `parentPlace` sends Up from a step to the Overview. `RunsLanding` shows the list of runs, or the Start a run field when there is none (`RunsLanding/index.test.tsx`).
   - `sessionRunsOf` keeps the `orchestrated` and `preset` kinds, `runKindLineOf` words their line, and `LeadRunMenu` adds the `NAMES.runKind.olderRun` tag.
 - Preset as a plan: `runRouteOf` sends a named preset to `presetRouteOf` with `follow` and a matched one with `adapt`. `startRoutedRun` spawns the Lead with the ask and the process text, and passes the route to the spawn. The Lead reads the steps, their briefs, their pinned models and the closeness from its guide record each turn (`ensureRunGuide`). The chip words are `START_KIND_COPY.closeness` and the route words `RUN_ROUTE_COPY.closeness` (`startRoutedRun.test.ts`).
-- Create and edit: `useWorkflowEditor` holds the draft; `create` is the only write of a new workflow, and `useWorkflowAutosave` runs only for a saved one. `createBlockOf` words the reason under **Create workflow**, and `startWorkflowGeneration` with `isDraftOnly` drafts steps without a write (`createWorkflow.test.tsx`, `createFlow.test.ts`, `startWorkflowGeneration.draft.test.ts`). **Models** pins steps through `pinRoleSteps` and reads them with `rolePinOf`, so a pin reaches step routing as a step pin (`stepRouting.test.tsx`). Scenes: `u52-workflow-create-*`.
+- Create and edit: `useWorkflowEditor` holds the draft; `create` is the only write of a new workflow, and `useWorkflowAutosave` runs only for a saved one. `createBlockOf` words the reason under **Create workflow**, and `startWorkflowGeneration` with `isDraftOnly` drafts steps without a write (`createWorkflow.test.tsx`, `createFlow.test.ts`, `startWorkflowGeneration.draft.test.ts`). A step stores its weight as its `size` (`stepWeightOf`, `weightOfStepSize`, `stepSizeOfWeight`), and `routeTurn` asks `stepWeightRoute` for the model when the step runs (`stepWeightOf.test.ts`, `stepWeightRoute.test.ts`). Scenes: `u52-workflow-create-*`.
 
 This part is for contributors and agents who change the feature.
 

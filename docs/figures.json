@@ -123,10 +123,6 @@
     "version": "0.40.1",
     "recipe": "--scene 'brand-codex&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
-  "features/providers-fallback-auto": {
-    "version": "0.40.1",
-    "recipe": "--scene 'settings-providers&brand=1' --window 1280x1300 --frozen-at 2026-11-05T16:00:00 --wait 8000"
-  },
   "features/providers-impact-overview": {
     "version": "0.40.1",
     "recipe": "--scene 'features-impact-overview&brand=1' --window 1280x700 --wait 8000 --frozen-at 2026-11-05T16:00:00"

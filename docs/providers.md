@@ -76,12 +76,13 @@ notes; left out: 14 older turns.").
 - [usage-limits.md](providers/usage-limits.md): usage windows, free resets,
   spend, room and load
 
-## Defaults and task models
+## Defaults and weights
 
 The Models settings page sets what a workspace runs when a model is on **Auto**:
-the provider order, the role rows and the background task rows, all read from one
-resolver. See [models-settings.md](providers/models-settings.md) and
-[routing.md](providers/routing.md).
+the provider order, the weight of each model and the Lead model, all read from
+one resolver. No role or task has a model row. The Lead asks for a weight and an
+effort, and the app picks. See [models-settings.md](providers/models-settings.md)
+and [routing.md](providers/routing.md).
 
 ## Defaults internals
 

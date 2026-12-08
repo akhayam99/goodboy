@@ -232,10 +232,10 @@ A button or menu entry takes its verb from this table, and the old verb stays a
   stays out of the rail until a phone is paired. **Updates** is a band at the
   end of Look and alerts, and **Secrets in saved scripts** a band of the
   workspace's Permissions page.
-- **Models** is the workspace page that sets what each role runs on. The last
-  workspace row, **Run defaults are in Workflows**, opens Workflows, **Every
-  run**, which holds the run defaults, the edit mode new sessions start in, the
-  Lead and the role models. **Limits** is the backup group that holds the
+- **Models** is the workspace page with the provider order, the models by
+  weight and the Lead model. The last workspace row, **Run defaults are in
+  Workflows**, opens Workflows, **Every run**, which holds the run defaults and
+  the edit mode new sessions start in. **Limits** is the backup group that holds the
   limits.
 - **Copy context** is the drawer button, **Context window** the share of a model
   window a turn filled, and **What's new** the release notes page.

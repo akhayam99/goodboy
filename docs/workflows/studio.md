@@ -46,8 +46,6 @@ order** and **Models**. A saved workflow autosaves.
   it. **Duplicate workflow** fills the page from the source under the name
   "<name> copy". **Discard** goes back at
   once and the toast's **Undo** reopens the draft.
-- **Models** pins a model on every step of a role, and **Reset** clears it. The
-  Lead's per-agent routing reads it as any step pin.
 - Renaming a preset gives you a new workflow of your own; the shared preset
   keeps its name.
 - **Delete** on a workflow and **Remove** on a saved step act at once with

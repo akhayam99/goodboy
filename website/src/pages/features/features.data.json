@@ -718,7 +718,7 @@
     {
       "id": "workflows",
       "title": "Split work into steps",
-      "lead": "Chain several agents in one run, each with its own role and model, and steer them as they go.",
+      "lead": "Chain several agents in one run, each with its own role and weight, and steer them as they go.",
       "groups": ["Workflows"],
       "mocks": ["workflow"],
       "guides": [
@@ -754,7 +754,7 @@
         },
         {
           "title": "Preset and Custom",
-          "text": "A preset is a ready sequence of steps with a role and model each, kept in the Workflows studio. Save a run you like as a preset from its page.",
+          "text": "A preset is a ready sequence of steps with a role and weight each, kept in the Workflows studio. Save a run you like as a preset from its page.",
           "group": "Workflows",
           "also": "presets",
           "shown": true
@@ -785,10 +785,10 @@
           "shown": true
         },
         {
-          "title": "Model per step",
-          "text": "Put a light model on a scout and a strong one on the planner. Goodboy records what actually ran.",
+          "title": "Weight per step",
+          "text": "Put a light weight on a scout and a heavy one on the planner. Goodboy picks the model when the step runs and records what ran.",
           "group": "Workflows",
-          "also": "model per step",
+          "also": "weight per step",
           "shown": true
         },
         {
@@ -1300,8 +1300,8 @@
           "main": true
         },
         {
-          "title": "Provider order and Auto",
-          "text": "Set each provider On, Backup only or Off, in the order new work tries them. Auto runs the newest model of each line, like Sonnet 5.5, and each role shows how it runs.",
+          "title": "Provider order and weights",
+          "text": "Set each provider On, Backup only or Off, in the order new work tries them. Models sit by weight, Heavy, Standard or Light, and the Lead asks for a weight and an effort.",
           "group": "Providers, limits and cost",
           "also": "provider order",
           "shown": true

@@ -120,6 +120,7 @@ rule:
   is skipped. A run with no copy is By order.
 - **By load** (on): the provider with the most room left wins.
 
-The switch is **Provider priority** on the **Models** page
-([../providers.md](../providers.md#defaults-and-task-models)). The Lead's
-helpers read the workspace rule, not a run copy.
+No page has this switch any more: the Models page orders the providers and
+nothing else ([../providers.md](../providers.md#defaults-and-weights)). A value
+already stored is still read. The Lead's helpers read the workspace rule, not a
+run copy.

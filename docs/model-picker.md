@@ -81,10 +81,10 @@ Hidden also means never chosen automatically. `selectableModels` and
 uses it: Auto for roles and background tasks (`resolveAuto`, with no `keptHidden`
 escape), the orchestrator model menu (`orchestratorModelPool`), routing availability
 (`workflowRoutingAvailability` answers `hidden` unless the pick is explicit), turn and
-task fallback, and the Ask and Chat defaults. An explicit choice bypasses it: a role
-or task model set in Settings, a step or agent lock, and a hand pick for one agent.
+task fallback, and the Ask and Chat defaults. An explicit choice bypasses it:
+a step or agent lock, and a hand pick for one agent.
 A hand pick also runs on a provider that is Off
-([providers.md](providers.md#defaults-and-task-models), Provider order).
+([providers.md](providers.md#defaults-and-weights), Provider order).
 When no allowed model is left for a role, `resolveRoleRouting` sets
 `noAllowedModel` and the spawn refuses inline instead of running a hidden model. The
 current value always shows in the picker, marked `Hidden in the picker`. The settings

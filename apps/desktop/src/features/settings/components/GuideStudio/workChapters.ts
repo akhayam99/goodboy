@@ -78,15 +78,15 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
     id: 'models',
     group: 'housekeeping',
     title: NAMES.models,
-    lead: 'Models decides which provider and model each role runs on, and what happens when one runs out.',
+    lead: 'Models decides which providers the Lead uses, which models are heavy, standard or light, and what happens when one runs out.',
     points: [
       {
         term: 'Provider order',
-        desc: 'Models lists the providers in order, each On, Backup only or Off. Drag a row, or press Alt and an arrow, to move it. Provider priority, By order or By load, decides when several fit.',
+        desc: 'Models lists the providers in order, each On, Backup only or Off. Drag a row, or press Alt and an arrow, to move it. The first provider that is On is the default for new work.',
       },
       {
-        term: 'Auto in Models',
-        desc: 'The model setting, not the Lead: each role runs on a rung of one ladder per provider, moved by step size. A model turned off is left out.',
+        term: 'Models by weight',
+        desc: 'Heavy, Standard and Light list your models. Move one between them, or turn one off. The Lead asks for a weight and an effort, and Goodboy picks the model.',
       },
       {
         term: 'Fallback',
