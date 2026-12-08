@@ -7,7 +7,7 @@ type Props = {
 };
 
 export const SendRoleRow = ({ row, note }: Props) => (
-  <div data-send-row={row.key} className="flex items-start gap-3 rounded-lg px-2 py-2">
+  <div data-send-row={row.key} className="flex items-start gap-tight rounded-lg px-2 py-2">
     <div className="flex min-w-0 flex-1 flex-col gap-1">
       <span className="truncate">{row.label}</span>
       <MetaRow

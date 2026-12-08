@@ -130,7 +130,7 @@ export const FileVersionsPane = ({ sessionId, sessionDir, onClose }: Props) => {
       }
     >
       {loading || groups.length > 0 ? (
-        <div className="flex items-stretch gap-3">
+        <div className="flex items-stretch gap-default">
           <div className="flex w-80 shrink-0 flex-col gap-2">
             <h2 className="text-heading text-foreground">Files</h2>
             <PathSummaryList

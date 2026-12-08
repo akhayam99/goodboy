@@ -39,7 +39,7 @@ export const StartForm = ({
   children,
 }: Props) => {
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-default">
       {field({
         footerStart: settings.map((item) => <Fragment key={item.key}>{item.node}</Fragment>),
         model,

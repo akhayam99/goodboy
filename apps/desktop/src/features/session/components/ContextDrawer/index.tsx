@@ -249,7 +249,7 @@ export const ContextDrawer = ({
       </div>
       <ScrollFade
         className="min-h-0 flex-1"
-        viewportClassName="px-4 py-3"
+        viewportClassName="p-default"
         viewportRef={scrollRef}
         fadeSize={24}
       >

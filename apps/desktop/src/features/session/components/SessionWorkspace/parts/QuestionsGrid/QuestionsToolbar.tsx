@@ -15,7 +15,7 @@ type Props = {
 };
 
 export const QuestionsToolbar = ({ chips, activeChipId, hasWaiting, onPick, trailing }: Props) => (
-  <div className="flex min-w-0 items-center justify-between gap-3">
+  <div className="flex min-w-0 items-center justify-between gap-tight">
     {hasWaiting ? (
       <QuestionsFilterBar chips={chips} activeId={activeChipId} onPick={onPick} />
     ) : (

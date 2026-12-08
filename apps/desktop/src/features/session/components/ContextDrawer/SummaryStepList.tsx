@@ -14,7 +14,7 @@ export const SummaryStepList = ({ id, label, items }: Props) => (
       <li
         key={`${index}-${item}`}
         data-summary-step={index === 0 ? 'first' : undefined}
-        className="flex min-w-0 items-start gap-3"
+        className="flex min-w-0 items-start gap-tight"
       >
         <DecisionNumber number={index + 1} isLead={index === 0} />
         <SummaryLine

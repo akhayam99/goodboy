@@ -68,7 +68,7 @@ export const AgentConversationEnd = ({ session, agent }: Props) => {
   const isRecordedOutcome = !outcome.isFromReply && outcome.text !== '' && !hasClosingReply;
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-default">
       <DelegationLines sessionId={session.id} agents={delegated} />
       {isRecordedOutcome ? (
         <Band inset="content" label="Outcome" headingLevel={2}>

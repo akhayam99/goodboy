@@ -52,7 +52,7 @@ export const StartWorkflowControl = ({
       isDisabled={isDisabled}
       tooltip={workflow.name}
     >
-      <div className="flex min-w-0 flex-col gap-3 px-3 py-3">
+      <div className="flex min-w-0 flex-col gap-default px-3 py-default">
         <p className="min-w-0 truncate text-chip text-foreground">{workflow.name}</p>
         {steps.length > 0 ? <StartWorkflowSteps steps={steps} /> : null}
         <Checkbox

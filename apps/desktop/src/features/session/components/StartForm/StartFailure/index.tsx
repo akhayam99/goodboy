@@ -13,7 +13,7 @@ export const StartFailure = ({ error }: Props) => {
   const copy = useCopyText();
   const isProviderMissing = error === PROVIDER_MISSING;
   return (
-    <div role="alert" className="flex min-w-0 flex-col gap-2 rounded-md bg-subtle p-3">
+    <div role="alert" className="flex min-w-0 flex-col gap-2 rounded-md bg-subtle p-default">
       <p className="flex items-start gap-2 text-ui text-danger">
         <CircleAlert size={ICON_SIZE.control} aria-hidden className="shrink-0" />
         {error}

@@ -116,7 +116,7 @@ export const IntegrationPane = ({ sessionId, workspaceId, provider }: Props) => 
       <RecordFrameContext.Provider value={frame}>
         <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col">
           {unlinkError != null ? (
-            <p className={cn('shrink-0 pt-3 text-meta text-danger', PANE_RHYTHM.inset)}>
+            <p className={cn('shrink-0 pt-default text-meta text-danger', PANE_RHYTHM.inset)}>
               {unlinkError}
             </p>
           ) : null}

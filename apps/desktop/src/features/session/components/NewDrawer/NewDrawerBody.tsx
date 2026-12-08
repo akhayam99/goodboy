@@ -27,8 +27,8 @@ export const NewDrawerBody = ({ session, payload, writePanel: WritePanel, onClos
 
   return (
     <DrawerFrame title={meta.title} icon={meta.icon} onClose={onClose}>
-      <div className="flex min-w-0 flex-col gap-3">
-        <div className="flex min-w-0 flex-col gap-6">
+      <div className="flex min-w-0 flex-col gap-default">
+        <div className="flex min-w-0 flex-col gap-section">
           <WritePanel
             session={session}
             kind={form}

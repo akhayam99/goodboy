@@ -82,7 +82,7 @@ export const SessionWorkspace = ({ session }: Props) => {
 
   const body = (
     <UnderTrailContext.Provider value={isOuterUnderTrail || Head !== null}>
-      <div data-session-body="" className="relative flex min-h-0 flex-1 gap-3">
+      <div data-session-body="" className="relative flex min-h-0 flex-1 gap-default">
         <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           <div
             className={cn('absolute inset-0 z-0', !showLens && 'invisible pointer-events-none')}

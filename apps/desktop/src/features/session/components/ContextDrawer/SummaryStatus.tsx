@@ -14,7 +14,7 @@ const GLYPH: Readonly<
   done: { icon: CircleCheck, tone: 'success' },
 };
 
-const ROW = 'flex min-w-0 items-start gap-3 px-3 py-1';
+const ROW = 'flex min-w-0 items-start gap-tight px-3 py-1';
 
 const MARK = 'flex h-5 w-8 shrink-0 items-center justify-center';
 
@@ -38,7 +38,7 @@ export const SummaryStatus = ({ value }: Props) => {
       data-context-status={status.tone}
       className="flex min-w-0 flex-col gap-1 rounded-lg border border-border-soft bg-subtle p-1"
     >
-      <div className="flex min-w-0 items-start gap-3 px-3 py-2">
+      <div className="flex min-w-0 items-start gap-tight px-3 py-2">
         <span className="grid size-8 shrink-0 place-items-center rounded-full bg-fill">
           <Glyph
             size={ICON_SIZE.notice}

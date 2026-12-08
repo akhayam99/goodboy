@@ -30,7 +30,7 @@ export const ClosedDecisionRow = ({
     ref={rowRef}
     data-decision={number}
     className={cn(
-      'flex items-start gap-3 rounded-lg px-2 py-2 motion-safe:transition-colors',
+      'flex items-start gap-tight rounded-lg px-2 py-2 motion-safe:transition-colors',
       isHighlighted && 'bg-selected',
     )}
   >
