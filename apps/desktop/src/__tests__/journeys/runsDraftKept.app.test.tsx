@@ -10,7 +10,7 @@ vi.mock('@tauri-apps/api/event', () => ({
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   WAIT,
@@ -18,6 +18,7 @@ import {
   installNavigationHooks,
   installStoryBridge,
   settle,
+  useAppStore,
 } from '../surfaces/navigation-flows/harness';
 
 installNavigationHooks();
@@ -47,6 +48,13 @@ const openTab = async ({ name }: TabParams): Promise<void> => {
   await settle(SETTLE_ROUNDS);
 };
 
+const openStartField = async (): Promise<void> => {
+  await userEvent
+    .setup({ pointerEventsCheck: 0 })
+    .click(await screen.findByRole('button', { name: 'Start a run' }, WAIT));
+  await settle(SETTLE_ROUNDS);
+};
+
 const shownGoalField = (): HTMLTextAreaElement => {
   const shown = screen
     .getAllByRole('textbox', { name: 'Start a run' })
@@ -73,11 +81,13 @@ describe('journey: a goal typed in Runs survives a visit to the Overview', () =>
   it('keeps the typed goal after Overview and back to Runs', async () => {
     await boot({ seed: 'pr' });
     await openTab({ name: /^Runs/ });
+    await openStartField();
     const field = await waitFor(shownGoalField, WAIT);
     await userEvent.setup({ pointerEventsCheck: 0 }).type(field, GOAL);
 
     await openTab({ name: /^Overview/ });
-    await openTab({ name: /^Runs/ });
+    act(() => useAppStore.getState().back());
+    await settle(SETTLE_ROUNDS);
 
     expect((await waitFor(shownGoalField, WAIT)).value).toBe(GOAL);
   });

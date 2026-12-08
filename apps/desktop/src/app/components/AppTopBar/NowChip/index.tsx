@@ -129,7 +129,11 @@ export const NowChip = ({ onOpenScript }: Props) => {
     running: running.length,
     scripts: scripts.length,
     transcribing: recording.clock,
-    limits: rings.map((chip) => usageRingLabelOf({ chip, nowMs })),
+    limits: rings
+      .filter(
+        (chip) => chip.state === 'out' || chip.state === 'reset' || chip.usedFraction !== null,
+      )
+      .map((chip) => usageRingLabelOf({ chip, nowMs })),
   });
 
   return (
