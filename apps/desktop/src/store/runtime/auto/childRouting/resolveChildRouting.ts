@@ -1,6 +1,5 @@
 import { isAutoChildProvider } from '@goodboy/core/auto';
 import {
-  hintedRoutingOutcome,
   orchestratorModelPool,
   parseWorkflowRoutingProposal,
   type WorkflowRoutingAvailabilitySnapshot,
@@ -12,7 +11,8 @@ import {
   buildCandidates,
   checkPick,
   readHeadroom,
-  stepSizeOf,
+  resolveWeight,
+  weightOfDifficulty,
   type Candidate,
   type CandidateList,
   type CheckedPick,
@@ -21,9 +21,12 @@ import {
 import type { ProviderAgentTurns } from '@goodboy/db';
 import {
   DEFAULT_WORKFLOW_RULES,
+  isEffortLevel,
   PROVIDER_IDS,
+  type EffortLevel,
   type ProviderId,
   type Session,
+  type WeightClass,
   type WorkspaceId,
 } from '@goodboy/types';
 import { autoChildPool } from '../../../../features/auto/autoChildPool';
@@ -70,10 +73,15 @@ type ScopeParams = {
   readonly nowMs: number;
 };
 
+type RefusalParams = Readonly<{
+  weight?: WeightClass;
+  offer?: WeightClass | null;
+}>;
+
 type Scope = Readonly<{
   availability: WorkflowRoutingAvailabilitySnapshot;
   defaultProvider: ProviderId;
-  refusal: () => RoutingOutcome;
+  refusal: (params: RefusalParams) => RoutingOutcome;
 }>;
 
 type HeadroomParams = {
@@ -127,7 +135,7 @@ const scopeOf = ({ state, request, session, nowMs }: ScopeParams): Scope => {
     defaultProvider: providerOf({
       value: session.providerOverride ?? session.providerPreference.defaultProvider,
     }),
-    refusal: () => ({
+    refusal: ({ weight, offer }: RefusalParams) => ({
       kind: 'blocked',
       code: 'no_provider',
       message: childRoutingRefusal({
@@ -138,6 +146,8 @@ const scopeOf = ({ state, request, session, nowMs }: ScopeParams): Scope => {
         menu: orchestratorModelPool({ availability, hidden }),
         cooldowns: state.providerCooldowns ?? {},
         nowMs,
+        ...(weight !== undefined && { weight }),
+        ...(offer !== undefined && { offer }),
       }),
     }),
   };
@@ -188,7 +198,7 @@ const resolveLocked = ({ state, request, session, nowMs, scope }: LockedParams):
   });
   if (resolution.kind === 'blocked') {
     if (agentLock === null) {
-      return scope.refusal();
+      return scope.refusal({});
     }
     return {
       kind: 'blocked',
@@ -258,6 +268,7 @@ type ReadyParams = {
   readonly proposal: RoutingProposalFate;
   readonly source: NonNullable<Extract<RoutingOutcome, { kind: 'ready' }>['source']>;
   readonly cause: Extract<CheckedPick, { kind: 'moved' }>['cause'] | null;
+  readonly ignoredEffort?: string;
 };
 
 const readyOf = ({
@@ -267,6 +278,7 @@ const readyOf = ({
   proposal,
   source,
   cause,
+  ignoredEffort,
 }: ReadyParams): RoutingOutcome => ({
   kind: 'ready',
   provider: candidate.provider,
@@ -277,6 +289,11 @@ const readyOf = ({
   source,
   cause,
   candidates: list.rows,
+  ...(candidate.weight != null && {
+    weight: candidate.weight,
+    effortAsked: candidate.effortAsked ?? null,
+  }),
+  ...(ignoredEffort !== undefined && { effortIgnored: ignoredEffort }),
 });
 
 type InvalidParams = {
@@ -293,31 +310,18 @@ const invalidPick = ({ list }: InvalidParams): CheckedPick => {
 type PickedParams = {
   readonly request: RoutingRequest;
   readonly list: CandidateList;
-  readonly parsed: WorkflowRoutingProposalParseOutcome;
+  readonly parsed: Exclude<WorkflowRoutingProposalParseOutcome, { kind: 'missing' }>;
   readonly scope: Scope;
+  readonly weight: WeightClass;
 };
 
-const resolvePicked = ({ request, list, parsed, scope }: PickedParams): RoutingOutcome => {
-  if (parsed.kind === 'missing') {
-    const best = bestCandidate({ list });
-    if (best === null) {
-      return scope.refusal();
-    }
-    return readyOf({
-      candidate: best,
-      list,
-      reason: childRoutingReason({ why: { kind: 'rule', candidate: best, list } }),
-      proposal: 'none',
-      source: list.isPinned ? 'pin' : 'rule',
-      cause: null,
-    });
-  }
+const resolvePicked = ({ request, list, parsed, scope, weight }: PickedParams): RoutingOutcome => {
   const { checked, isEffortDropped } =
     parsed.kind === 'valid'
       ? checkLeadPick({ list, parsed })
       : { checked: invalidPick({ list }), isEffortDropped: false };
   if (checked.kind === 'refused') {
-    return { ...scope.refusal(), cause: checked.cause };
+    return { ...scope.refusal({ weight, offer: null }), cause: checked.cause };
   }
   if (checked.kind === 'kept') {
     const reason =
@@ -331,7 +335,7 @@ const resolvePicked = ({ request, list, parsed, scope }: PickedParams): RoutingO
         why: { kind: 'lead', candidate: checked.candidate, leadReason: reason },
       }),
       proposal: isEffortDropped ? 'adjusted' : 'kept',
-      source: list.isPinned ? 'pin' : 'lead',
+      source: 'lead',
       cause: null,
     });
   }
@@ -351,9 +355,110 @@ const resolvePicked = ({ request, list, parsed, scope }: PickedParams): RoutingO
         : { kind: 'fallback', candidate: checked.candidate, list, cause: checked.cause, asked },
     }),
     proposal: 'replaced',
-    source: list.isPinned ? 'pin' : 'fallback',
+    source: 'fallback',
     cause: checked.cause,
   });
+};
+
+type TextParams = {
+  readonly value: unknown;
+};
+
+const isText = ({ value }: TextParams): boolean => typeof value === 'string' && value.trim() !== '';
+
+type NamedParams = {
+  readonly request: RoutingRequest;
+};
+
+const isModelNamed = ({ request }: NamedParams): boolean =>
+  isText({ value: request.fields.provider }) || isText({ value: request.fields.model });
+
+type AskedEffortParams = {
+  readonly value: unknown;
+};
+
+type AskedEffort = Readonly<{
+  effort: EffortLevel | null;
+  ignored?: string;
+}>;
+
+const askedEffortOf = ({ value }: AskedEffortParams): AskedEffort => {
+  if (typeof value !== 'string' || value.trim() === '') {
+    return { effort: null };
+  }
+  const text = value.trim().toLowerCase();
+  return isEffortLevel(text) ? { effort: text } : { effort: null, ignored: value.trim() };
+};
+
+const DEFAULT_WEIGHT: WeightClass = 'standard';
+
+type WeightedParams = {
+  readonly state: AppStore;
+  readonly request: RoutingRequest;
+  readonly scope: Scope;
+  readonly nowMs: number;
+  readonly turns: ReadonlyArray<ProviderAgentTurns>;
+};
+
+const resolveWeighted = ({
+  state,
+  request,
+  scope,
+  nowMs,
+  turns,
+}: WeightedParams): RoutingOutcome => {
+  const isNamed = isModelNamed({ request });
+  const parsed = parseWorkflowRoutingProposal({
+    fields: isNamed ? request.fields : { ...request.fields, effort: undefined },
+    emittingProvider: scope.defaultProvider,
+  });
+  const weight = weightOfDifficulty({ difficulty: difficultyOf({ parsed }) }) ?? DEFAULT_WEIGHT;
+  const inputs = selectCandidateInputs({
+    state,
+    sessionId: request.sessionId,
+    nowMs,
+    turns,
+  });
+  const need = {
+    role: request.role,
+    scope: 'helper',
+    writerFamily: request.writerFamily ?? null,
+    failedStarts: request.failedStarts ?? null,
+  } as const;
+  if (parsed.kind === 'missing') {
+    const { effort, ignored } = askedEffortOf({ value: request.fields.effort });
+    const ignoredEffort = request.ignoredEffort ?? ignored;
+    const resolution = resolveWeight({ inputs, need, weight, effort });
+    if (resolution.kind === 'refused') {
+      return scope.refusal({ weight, offer: resolution.offer });
+    }
+    return readyOf({
+      candidate: resolution.candidate,
+      list: resolution.list,
+      reason: childRoutingReason({
+        why: {
+          kind: 'rule',
+          candidate: resolution.candidate,
+          list: resolution.list,
+          ...(ignoredEffort !== undefined && { ignoredEffort }),
+        },
+      }),
+      proposal: resolution.isEffortClamped ? 'adjusted' : 'kept',
+      source: 'rule',
+      cause: null,
+      ...(ignoredEffort !== undefined && { ignoredEffort }),
+    });
+  }
+  const list = buildCandidates({
+    inputs,
+    need: {
+      ...need,
+      size: null,
+      weight,
+      effort: parsed.kind === 'valid' ? parsed.proposal.pick.effort : null,
+    },
+  });
+  return resolvePicked({ request, list, parsed, scope, weight });
 };
 
 export const resolveChildRouting = async ({
@@ -371,31 +476,15 @@ export const resolveChildRouting = async ({
     return resolveLocked({ state, request, session, nowMs, scope });
   }
   if (scope.availability.isSessionBudgetBlocked === true) {
-    return scope.refusal();
+    return scope.refusal({});
   }
-  const parsed = hintedRoutingOutcome({
-    outcome: parseWorkflowRoutingProposal({
-      fields: request.fields,
-      emittingProvider: scope.defaultProvider,
-    }),
-    promptText: request.promptText,
+  const outcome = resolveWeighted({
+    state,
+    request,
+    scope,
+    nowMs,
+    turns: turns ?? (await readProviderAgentTurns({ nowMs })),
   });
-  const list = buildCandidates({
-    inputs: selectCandidateInputs({
-      state,
-      sessionId: request.sessionId,
-      nowMs,
-      turns: turns ?? (await readProviderAgentTurns({ nowMs })),
-    }),
-    need: {
-      role: request.role,
-      size: stepSizeOf({ difficulty: difficultyOf({ parsed }) }),
-      scope: 'helper',
-      writerFamily: request.writerFamily ?? null,
-      failedStarts: request.failedStarts ?? null,
-    },
-  });
-  const outcome = resolvePicked({ request, list, parsed, scope });
   if (
     outcome.kind === 'ready' &&
     !isAutoChildProvider({ provider: outcome.provider, role: request.role })

@@ -460,4 +460,61 @@ describe('parsing the spec of an agent delegate call', () => {
     });
     expect(retry).toMatchObject({ kind: 'refused', code: 'spec_invalid' });
   });
+
+  describe('the weight and the effort a Lead asks for', () => {
+    const child = { role: 'reviewer', task: 'review ledger-core', reason: 'a large diff' };
+
+    it('reads the weight and still reads the old difficulty word', () => {
+      const weighted = parseDelegateSpec({ text: spec([{ ...child, weight: 'heavy' }]) });
+      const old = parseDelegateSpec({ text: spec([{ ...child, difficulty: 'heavy' }]) });
+
+      expect(weighted).toMatchObject({ kind: 'ok', children: [{ difficulty: 'heavy' }] });
+      expect(old).toMatchObject({ kind: 'ok', children: [{ difficulty: 'heavy' }] });
+    });
+
+    it('takes the weight over the difficulty when a Lead writes both', () => {
+      const both = parseDelegateSpec({
+        text: spec([{ ...child, weight: 'light', difficulty: 'heavy' }]),
+      });
+
+      expect(both).toMatchObject({ kind: 'ok', children: [{ difficulty: 'light' }] });
+    });
+
+    it('keeps an effort the registry knows, in lower case, and nothing ignored', () => {
+      const asked = parseDelegateSpec({ text: spec([{ ...child, effort: 'High' }]) });
+
+      expect(asked).toMatchObject({ kind: 'ok', children: [{ effort: 'high' }] });
+      expect(asked.kind === 'ok' ? asked.children[0]?.ignoredEffort : 'refused').toBeUndefined();
+    });
+
+    it('ignores an effort the registry does not know and keeps its words to tell the Lead', () => {
+      const asked = parseDelegateSpec({ text: spec([{ ...child, effort: 'ultra' }]) });
+
+      expect(asked).toMatchObject({
+        kind: 'ok',
+        children: [{ effort: null, ignoredEffort: 'ultra' }],
+      });
+    });
+
+    it('leaves the effort empty when the Lead wrote none', () => {
+      const asked = parseDelegateSpec({ text: spec([child]) });
+
+      expect(asked).toMatchObject({ kind: 'ok', children: [{ effort: null }] });
+    });
+
+    it('hashes an asked effort apart from none', () => {
+      const none = parseDelegateSpec({ text: spec([child]) });
+      const asked = parseDelegateSpec({ text: spec([{ ...child, effort: 'high' }]) });
+
+      expect(none.kind === 'ok' ? none.hash : '').not.toBe(asked.kind === 'ok' ? asked.hash : '');
+    });
+
+    it('refuses a retry that sets a weight', () => {
+      const retry = parseDelegateSpec({
+        text: spec([{ retryOf: 'delegation-a', reason: 'again', weight: 'heavy' }]),
+      });
+
+      expect(retry).toMatchObject({ kind: 'refused', code: 'spec_invalid' });
+    });
+  });
 });

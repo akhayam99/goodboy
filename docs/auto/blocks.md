@@ -60,7 +60,7 @@ that starts its first steps. `hold` is the last block of its turn.
   means the latest. It needs no `reason` (`DELEGATE_REVISE_REASON`), `retryOf`
   beside it is read as the revise, and a refusal names the shape
   (`DELEGATE_REVISES_SHAPE`) and, when stale, the latest version.
-- A small change is one light writer (`"difficulty":"light"`): no review, no
+- A small change is one light writer (`"weight":"light"`): no review, no
   Lead turn after it. The app decides it from the stored facts, `parseDelegateSpec`
   reads no `solo` flag, and `crew_too_big` refuses a Planner or Reviewer beside
   it ([auto.md](../auto.md#the-leads-model-and-tools)).

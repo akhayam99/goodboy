@@ -204,10 +204,42 @@ describe('routingWhyOf', () => {
 
     expect(why).toMatchObject({
       whyLabel: 'Why Codex: ',
-      why: 'The Lead asked for GPT-6.1 Sol at Max effort, not offered here. It runs at Medium effort.',
+      why: 'Effort max not offered by GPT-6.1 Sol, medium used.',
       leadSaid: 'Sol fits a standard step and Claude is at 62%.',
       isMoved: true,
     });
+  });
+
+  it('says the effort asked and the one used when the weight picked the model', () => {
+    const why = routingWhyOf({
+      routing: {
+        ...routing({
+          effort: 'low',
+          proposal: 'adjusted',
+          reason: 'Standard · Sonnet 5.5 · Claude · effort low.',
+        }),
+        weight: 'standard',
+        effortAsked: 'minimal',
+        requested: { provider: null, model: null, effort: 'minimal' },
+      },
+    });
+
+    expect(why).toMatchObject({
+      why: 'Effort minimal not offered by GPT-6.1 Sol, low used.',
+      isMoved: true,
+    });
+  });
+
+  it('says a model with no effort setting has none, instead of a level', () => {
+    const why = routingWhyOf({
+      routing: {
+        ...routing({ proposal: 'adjusted', reason: 'Standard · Composer 2.5 · Cursor.' }),
+        effort: null,
+        effortAsked: 'high',
+      },
+    });
+
+    expect(why?.why).toMatch(/^Effort high not offered by .+, it has no effort setting\.$/);
   });
 
   it('gives nothing for an older delegation stored before the source was kept', () => {

@@ -4,6 +4,7 @@ import { AUTO_FACTS_MOUNTS_MAX } from './limits';
 import { parseDelegatePublish, type DelegatePublish } from './publish';
 import type { AutoRefusalCode } from './refusals';
 import { parseAutoDelegationRole, type AutoDelegationRole } from './roles';
+import { isEffortLevel } from '@goodboy/types';
 import { clippedTextOf, isRecord } from '@goodboy/types/helpers';
 
 export const DELEGATE_TASK_CHARS = 8_000;
@@ -31,6 +32,7 @@ export type DelegateChildSpec = Readonly<{
   provider: string | null;
   model: string | null;
   effort: string | null;
+  ignoredEffort?: string;
   modelReason: string | null;
   taskType: string | null;
   difficulty: string | null;
@@ -96,6 +98,21 @@ const listOf = ({ value }: ListParams): ReadonlyArray<string> => {
     }
   }
   return out.slice(0, DELEGATE_LIST_MAX);
+};
+
+type EffortParams = {
+  readonly value: unknown;
+};
+
+type EffortOutcome = Readonly<{ effort: string | null; ignoredEffort?: string }>;
+
+const effortOf = ({ value }: EffortParams): EffortOutcome => {
+  const text = clippedTextOf({ value, max: DELEGATE_FIELD_CHARS });
+  if (text === null) {
+    return { effort: null };
+  }
+  const lowered = text.toLowerCase();
+  return isEffortLevel(lowered) ? { effort: lowered } : { effort: null, ignoredEffort: text };
 };
 
 type ModelReasonParams = {
@@ -172,6 +189,7 @@ const RETRY_EXCLUSIVE_KEYS = [
   'forQuestion',
   'taskType',
   'difficulty',
+  'weight',
   'replaces',
 ] as const;
 
@@ -212,7 +230,7 @@ const retryChild = ({ raw, slot, retryOf }: RetryChildParams): ChildOutcome => {
       roleReason: null,
       provider: clippedTextOf({ value: raw['provider'], max: DELEGATE_FIELD_CHARS }),
       model: clippedTextOf({ value: raw['model'], max: DELEGATE_FIELD_CHARS }),
-      effort: clippedTextOf({ value: raw['effort'], max: DELEGATE_FIELD_CHARS }),
+      ...effortOf({ value: raw['effort'] }),
       modelReason: modelReasonOf({ value: raw['modelReason'] }),
       taskType: null,
       difficulty: null,
@@ -303,10 +321,13 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
       roleReason: clippedTextOf({ value: raw['roleReason'], max: DELEGATE_REASON_CHARS }),
       provider: clippedTextOf({ value: raw['provider'], max: DELEGATE_FIELD_CHARS }),
       model: clippedTextOf({ value: raw['model'], max: DELEGATE_FIELD_CHARS }),
-      effort: clippedTextOf({ value: raw['effort'], max: DELEGATE_FIELD_CHARS }),
+      ...effortOf({ value: raw['effort'] }),
       modelReason: modelReasonOf({ value: raw['modelReason'] }),
       taskType: clippedTextOf({ value: raw['taskType'], max: DELEGATE_FIELD_CHARS }),
-      difficulty: clippedTextOf({ value: raw['difficulty'], max: DELEGATE_FIELD_CHARS }),
+      difficulty: clippedTextOf({
+        value: raw['weight'] ?? raw['difficulty'],
+        max: DELEGATE_FIELD_CHARS,
+      }),
       doneWhen: clippedTextOf({ value: raw['doneWhen'], max: DELEGATE_FIELD_CHARS }),
       expected: clippedTextOf({ value: raw['expected'], max: DELEGATE_FIELD_CHARS }),
       artifactIds: listOf({ value: raw['artifacts'] }),

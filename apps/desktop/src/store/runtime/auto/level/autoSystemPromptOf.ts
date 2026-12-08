@@ -1,7 +1,10 @@
-import { buildAutoSystemPrompt } from '@goodboy/core/auto';
+import { buildAutoSystemPrompt, weightsMenuOf } from '@goodboy/core/auto';
 import { getAutoTreeByRootAgent, getSessionById } from '@goodboy/db';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { tauriDatabase } from '../../../../shared/lib/db';
+import type { AppStore } from '../../../store';
+import { readProviderAgentTurns } from '../../models/readProviderAgentTurns';
+import { selectCandidateInputs } from '../../models/selectCandidateInputs';
 import { ensureRunGuide } from '../../runGuide/ensureRunGuide';
 import { readRunGuidance } from '../../runGuidance/readRunGuidance';
 import { readAutoLevel } from './readAutoLevel';
@@ -9,11 +12,13 @@ import { readIsLeadClosing } from './readIsLeadClosing';
 
 type Params = {
   readonly sessionId: SessionId;
+  readonly state: AppStore;
   readonly agentId?: AgentId | null;
 };
 
 export const autoSystemPromptOf = async ({
   sessionId,
+  state,
   agentId = null,
 }: Params): Promise<string> => {
   const level = await readAutoLevel({ db: tauriDatabase, target: { sessionId } });
@@ -29,10 +34,19 @@ export const autoSystemPromptOf = async ({
   const isLeadClosing =
     tree === null ? false : await readIsLeadClosing({ db: tauriDatabase, treeId: tree.id });
   const guide = tree === null ? null : await ensureRunGuide({ db: tauriDatabase, treeId: tree.id });
+  const nowMs = Date.now();
   return buildAutoSystemPrompt({
     level,
     guidance,
     isLeadClosing,
     guide,
+    weights: weightsMenuOf({
+      inputs: selectCandidateInputs({
+        state,
+        sessionId,
+        nowMs,
+        turns: await readProviderAgentTurns({ nowMs }),
+      }),
+    }),
   });
 };

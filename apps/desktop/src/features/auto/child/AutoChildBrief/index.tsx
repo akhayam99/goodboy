@@ -94,6 +94,11 @@ export const AutoChildBrief = ({ card, routing, images, given }: Props) => {
           <span data-auto-child-step="">{`· ${card.stepWord}`}</span>
         )}
       </p>
+      {card.decisionLine === null ? null : (
+        <p data-auto-child-decision="" className="text-meta text-muted-foreground">
+          {card.decisionLine}
+        </p>
+      )}
       {shownImages.length === 0 ? null : (
         <ul aria-label={`Images ${THE_LEAD} passed on`} className="flex min-w-0 flex-wrap gap-1">
           {shownImages.map((image) => (

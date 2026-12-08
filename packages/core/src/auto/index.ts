@@ -136,6 +136,8 @@ export { outcomeLineOf, parseOutcomeLine, stripOutcomeLine } from './outcome';
 export type { OutcomeLine } from './outcome';
 
 export { AUTO_SYSTEM_PROMPT, buildAutoSystemPrompt } from './prompt';
+
+export { weightsMenuOf } from './weightsMenu';
 export {
   DEFAULT_PULL_REQUEST_FROM,
   FAIL_CLOSED_PULL_REQUEST_FROM,

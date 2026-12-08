@@ -7,7 +7,7 @@ import type {
   OrchestratorModelOption,
   WorkflowRoutingAvailabilitySnapshot,
 } from '@goodboy/core/orchestrator';
-import type { ProviderId } from '@goodboy/types';
+import type { ProviderId, WeightClass } from '@goodboy/types';
 import { PROVIDER_LABEL } from '../../../../features/providers/providerLabel';
 import type { ProviderCooldowns } from '../../../../features/providers/routing';
 import { formatClock } from '../../../../shared/utils/time/formatClock';
@@ -20,11 +20,13 @@ type Params = Readonly<{
   menu: ReadonlyArray<OrchestratorModelOption>;
   cooldowns: ProviderCooldowns;
   nowMs: number;
+  weight?: WeightClass;
+  offer?: WeightClass | null;
 }>;
 
 const FIX = 'Change providers or visible models in Settings › Models.';
 
-type ProviderBlockParams = Omit<Params, 'connected'> & Readonly<{ provider: ProviderId }>;
+type ProviderBlockParams = Omit<Params, 'connected' | 'offer'> & Readonly<{ provider: ProviderId }>;
 
 const providerBlockOf = ({
   provider,
@@ -34,6 +36,7 @@ const providerBlockOf = ({
   menu,
   cooldowns,
   nowMs,
+  weight,
 }: ProviderBlockParams): string => {
   if (!isAutoChildProvider({ provider, role })) {
     return 'runs only reading roles for Auto, never one that writes code';
@@ -51,10 +54,12 @@ const providerBlockOf = ({
   if (!menu.some((option) => option.provider === provider)) {
     return 'no visible model';
   }
-  return `no model set for the ${role} role`;
+  return weight === undefined
+    ? `no model set for the ${role} role`
+    : `no ${weight} model can run for the ${role} role`;
 };
 
-export const childRoutingRefusal = ({ connected, ...rest }: Params): string => {
+export const childRoutingRefusal = ({ connected, offer = null, ...rest }: Params): string => {
   if (rest.availability.isSessionBudgetBlocked) {
     return 'This conversation reached its spending limit. Raise it to start more agents.';
   }
@@ -65,5 +70,7 @@ export const childRoutingRefusal = ({ connected, ...rest }: Params): string => {
   const lines = candidates.map(
     (provider) => `${PROVIDER_LABEL[provider]}: ${providerBlockOf({ ...rest, provider })}.`,
   );
-  return `No model can take the ${rest.role} role. ${lines.join(' ')} ${FIX}`;
+  const named = rest.weight === undefined ? '' : `${rest.weight} `;
+  const next = offer === null ? '' : ` A ${offer} model has room: ask again with weight ${offer}.`;
+  return `No ${named}model can take the ${rest.role} role. ${lines.join(' ')}${next} ${FIX}`;
 };

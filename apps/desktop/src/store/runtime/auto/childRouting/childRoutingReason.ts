@@ -6,6 +6,7 @@ import {
   type CandidateList,
 } from '@goodboy/core/providers';
 import { isProviderId } from '@goodboy/types/helpers';
+import { EFFORT_LABEL, EFFORT_LEVELS } from '../../../../features/chat/utils/chat-constants';
 import { PROVIDER_LABEL } from '../../../../features/providers/providerLabel';
 
 type ModelParams = {
@@ -16,33 +17,93 @@ const modelLabel = ({ candidate }: ModelParams): string =>
   catalogModelForId({ provider: candidate.provider, modelId: candidate.model })?.label ??
   candidate.model;
 
+type EffortWordParams = {
+  readonly effort: string | null;
+};
+
+const effortWordOf = ({ effort }: EffortWordParams): string | null => {
+  if (effort === null) {
+    return null;
+  }
+  const level = EFFORT_LEVELS.find((known) => known === effort);
+  return level === undefined ? effort : EFFORT_LABEL[level];
+};
+
+type HeadParams = {
+  readonly candidate: Candidate;
+};
+
+const headOf = ({ candidate }: HeadParams): string => {
+  const weight = candidate.weight ?? null;
+  const effort = effortWordOf({ effort: candidate.effort });
+  return [
+    ...(weight === null ? [] : [`${weight.charAt(0).toUpperCase()}${weight.slice(1)}`]),
+    modelLabel({ candidate }),
+    PROVIDER_LABEL[candidate.provider],
+    ...(effort === null ? [] : [`effort ${effort.toLowerCase()}`]),
+  ].join(' · ');
+};
+
+type EffortLineParams = {
+  readonly candidate: Candidate;
+  readonly ignoredEffort: string | null;
+};
+
+const effortLineOf = ({ candidate, ignoredEffort }: EffortLineParams): string | null => {
+  const weight = candidate.weight ?? null;
+  if (weight === null) {
+    return null;
+  }
+  if (ignoredEffort !== null) {
+    return `Effort ${ignoredEffort} is not an effort level, default of ${weight} used.`;
+  }
+  const asked = candidate.effortAsked ?? null;
+  if (asked === null) {
+    return candidate.effort === null ? null : `Effort not asked, default of ${weight}.`;
+  }
+  if (candidate.isEffortClamped !== true) {
+    return null;
+  }
+  const askedWord = effortWordOf({ effort: asked })?.toLowerCase() ?? asked;
+  const used = effortWordOf({ effort: candidate.effort })?.toLowerCase() ?? null;
+  const name = modelLabel({ candidate });
+  return used === null
+    ? `Effort ${askedWord} not offered by ${name}, it has no effort setting.`
+    : `Effort ${askedWord} not offered by ${name}, ${used} used.`;
+};
+
 type RuleParams = {
   readonly candidate: Candidate;
   readonly list: CandidateList;
 };
 
-const ruleLine = ({ candidate, list }: RuleParams): string => {
-  const provider = PROVIDER_LABEL[candidate.provider];
-  if (list.isPinned) {
-    return `${modelLabel({ candidate })}: pinned for this role`;
-  }
-  if (candidate.isLighter) {
-    return `${modelLabel({ candidate })}: lighter, fits the step`;
-  }
+const placeLineOf = ({ candidate, list }: RuleParams): string => {
   if (list.rule === 'load') {
-    return `${provider}: most room left`;
+    return 'Most room left.';
   }
   const earlier = list.rows.find((row) => row.cause === null && row.order < candidate.order);
   if (earlier !== undefined) {
     const room =
       earlier.room === null ? 'near its limit' : `at ${earlier.room.usedPercent}% of its limit`;
-    return `${provider}: ${PROVIDER_LABEL[earlier.provider]} is ${room}`;
+    return `${PROVIDER_LABEL[earlier.provider]} is ${room}.`;
   }
+  const used = candidate.room === null ? '' : `, ${Math.round(candidate.room.usedPercent)}% used`;
   const isFirst = list.rows.every((row) => row.order >= candidate.order);
-  return isFirst
-    ? `${provider}: first in your order`
-    : `${provider}: first in your order that fits`;
+  return isFirst ? `First in your order${used}.` : `First in your order that fits${used}.`;
 };
+
+type LineParams = RuleParams & {
+  readonly ignoredEffort: string | null;
+};
+
+const decisionLineOf = ({ candidate, list, ignoredEffort }: LineParams): string =>
+  [
+    `${headOf({ candidate })}.`,
+    placeLineOf({ candidate, list }),
+    effortLineOf({ candidate, ignoredEffort }),
+  ]
+    .filter((part): part is string => part !== null)
+    .join(' ');
 
 type AskedParams = {
   readonly provider: string;
@@ -87,7 +148,12 @@ const noAccessLine = ({ asked, candidate }: NoAccessParams): string => {
 
 export type ChildRoutingWhy =
   | Readonly<{ kind: 'lead'; candidate: Candidate; leadReason: string | null }>
-  | Readonly<{ kind: 'rule'; candidate: Candidate; list: CandidateList }>
+  | Readonly<{
+      kind: 'rule';
+      candidate: Candidate;
+      list: CandidateList;
+      ignoredEffort?: string;
+    }>
   | Readonly<{
       kind: 'fallback';
       candidate: Candidate;
@@ -105,12 +171,15 @@ export const childRoutingReason = ({ why }: Params): string => {
     const own = why.leadReason?.trim() ?? '';
     return own === '' ? `${PROVIDER_LABEL[why.candidate.provider]}: the Lead's pick` : own;
   }
-  const line = ruleLine({ candidate: why.candidate, list: why.list });
   if (why.kind === 'rule') {
-    return line;
+    return decisionLineOf({
+      candidate: why.candidate,
+      list: why.list,
+      ignoredEffort: why.ignoredEffort ?? null,
+    });
   }
   if (why.cause === 'no-access') {
     return noAccessLine({ asked: why.asked, candidate: why.candidate });
   }
-  return `The Lead asked for ${askedLabel({ ...why.asked })}: ${askedCauseTextOf({ asked: why.asked, cause: why.cause })}. ${line}.`;
+  return `The Lead asked for ${askedLabel({ ...why.asked })}: ${askedCauseTextOf({ asked: why.asked, cause: why.cause })}. ${decisionLineOf({ candidate: why.candidate, list: why.list, ignoredEffort: null })}`;
 };

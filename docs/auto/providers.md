@@ -1,8 +1,8 @@
 # Lead providers and routing
 
 > **Read this when** you change where the Lead or one of its children may run,
-> or how each helper's provider and model is picked: the difficulty the Lead
-> gives, the guards on a pick, a pick that moves, or the routing a helper keeps. **Not
+> or how each helper's provider and model is picked: the weight and effort the
+> Lead gives, the guards on a pick, a pick that moves, or the routing a helper keeps. **Not
 > for** installing or connecting a provider ([providers.md](../providers.md))
 > or the provider pool of a run ([workflows.md](../workflows.md)).
 
@@ -31,41 +31,46 @@ that denies `git push` or `--no-verify`, and the launch guard runs only on Claud
 and Codex. `autoChildProviders` gives the list per role; `routeTurn` and
 `turn_spawn` (`ensure_auto_child`) both refuse a child turn outside it.
 
-## The Lead names a difficulty, the app picks
+## The Lead names a weight and an effort, the app picks
 
-A Lead turn carries no models list. The Lead gives each child a role and a
-difficulty (light, standard or heavy) and leaves `provider`, `model`, `effort`
-and `modelReason` out; the app picks. The spec still reads those four fields, so
-an older Lead block that carries them is checked as below.
+The Lead gives each child a role, a `weight` (light, standard or heavy, written
+`difficulty` by an older Lead) and an optional `effort`, and leaves `provider`,
+`model` and `modelReason` out; the app picks. A turn without a weight asks for
+standard. The prompt of every turn carries a weights menu (`weightsMenuOf`):
+for each weight, the model of that weight on each provider that can run now, the
+efforts it offers and its default effort. The spec reads `effort` only when it is
+an effort level (`isEffortLevel`); any other word is dropped, stored as
+`effortIgnored` and said on the decision line. The spec still reads
+`provider` and `model`, so an older Lead block that carries them is checked as
+below.
 
 ## Which model a helper gets
 
-`SLOT_RUNGS` gives each role a rung for a small, a normal and a large step, and
-the ladder turns the rung into a model per provider
-([routing.md](../providers/routing.md#rungs)). The Planner takes Top only for a
-large step: its normal step runs on Hard. The Reviewer never takes Top: Standard
-for a small step, Hard for a normal or large one. The Investigator and the CI
-debugger keep Top for a large step. A role pin still wins over every rung, so a
-Planner or Reviewer pinned to the top model keeps it.
-
-| Step           | Claude      | Codex            | Gemini      | Cursor      |
-| -------------- | ----------- | ---------------- | ----------- | ----------- |
-| Planner normal | Sonnet High | GPT-6.2 Sol High | Carbon High | Sonnet High |
-| Reviewer large | Sonnet High | GPT-6.2 Sol High | Carbon High | Sonnet High |
+`resolveWeight` takes the models of the asked weight on each provider that can
+run and keeps the first by the rule ([routing.md](../providers/routing.md#candidates)).
+The effort never changes the model: it is chosen after, from the asked effort or
+the default of the weight (heavy high, standard and light medium), and lowered
+to the nearest level the model offers. A role pin does not steer the pick.
 
 ## Checking a pick
 
-`resolveChildRouting` builds the candidates for the child's role and difficulty
-(`buildCandidates`, scope `helper`) and checks the pick (`checkPick`). A pick
-that passes runs as sent and keeps the Lead's line. A pick a guard removes moves to the best candidate by
-the rule, and the reason says so ("The Lead asked for Cursor Sonnet 5.5: cannot block Cursor's pushes yet, so read-only jobs only. Claude: first in your order."). A child with
-no pick takes the best by the rule.
+`resolveChildRouting` builds the candidates for the child's weight
+(`buildCandidates`, scope `helper`). With no named model it takes the best
+by the rule (`resolveWeight`). A named pick is checked (`checkPick`): one that
+passes runs as sent and keeps the Lead's line, and one a guard removes moves to
+the best candidate, and the reason says so ("The Lead asked for Cursor Sonnet 5.5: cannot block Cursor's pushes yet, so read-only jobs only. Standard · Sonnet 5.5 · Claude · effort medium. First in your order, 50% used.").
+The weight never moves by itself: when no model of it can run, the refusal
+names the weight and offers the nearest weight that can.
+
+The decision line of a weight pick reads weight, model, provider and effort, then
+why the provider came first, then a word on the effort when it was not asked,
+was lowered or was ignored.
 
 The guards: Off, not connected, out of room, cooling down, a writer on Cursor,
-the writer's family for a review, off a role pin, and a provider where a helper
-of the same role did not start in this tree.
+the writer's family for a review, and a provider where a helper of the same role
+did not start in this tree.
 
-- A role pin always wins; a preset step lock (`stepLock`) wins over all
+- A preset step lock (`stepLock`) wins over all
   ([starting.md](starting.md#what-a-start-stores)).
 - The session composer's model steers the Lead only, never a helper.
 - A reviewer is routed against the family of the writer of the revision it reads
@@ -98,18 +103,20 @@ and `resolveDelegateChild` and `recheckQueuedRouting` pass them as
 `routing_json` (typed `AutoRouting`, built by `storedRoutingOf`) holds the pick,
 the reason, `source` (lead, pin, rule, fallback, lock), the cause of a moved
 pick, the Lead's `modelReason` and up to 18 weighed candidates without rates,
-struck rows last. A role pin reads `source` pin whether the pick matched or moved
-to it. Tell a pin from a Lead pick by `source`, never by `requested` (what the
-Lead asked for). Rows without these keys still read.
+struck rows last. A weight pick also holds `weight`, `effortAsked` (null when the
+Lead wrote none) and, for an unknown effort word, `effortIgnored`; the reason is
+its decision line and the Lead reads it in the receipt of the delegation. Tell
+a Lead pick from the rule by `source`, never by `requested` (what the Lead asked
+for). Rows without these keys, `source` pin included, still read.
 
 ## Picks that change later
 
 - **Queued.** A queued child is checked again when its slot frees
   (`recheckQueuedRouting` in `launchChildren`). If its provider went Off, out of
   room, into cooldown or over budget, it starts on the best candidate (source
-  fallback, or pin) with the cause and new candidates stored; `modelReason`
-  stays. The recheck keeps the reviewer's family guard and sizes the step from
-  the stored task type and difficulty. It never ran, so this is no swap.
+  fallback) with the cause and new candidates stored; `modelReason` stays. The
+  recheck keeps the reviewer's family guard, the stored weight and the effort the
+  Lead asked for. It never ran, so this is no swap.
 - **Continue.** A retry with a task, or a message from the person, keeps the
   agent's provider, model and `modelReason` (`agentLock`). A cooling provider
   refuses it with the time to send again (`agentLockWait`).

@@ -345,6 +345,54 @@ describe('delegationCardOf', () => {
     expect(older.stepWord).toBeNull();
   });
 
+  it('shows the decision line of a row that carries a weight, in place of the step word', () => {
+    const delegation = aDelegation({ key: 'w', role: 'reviewer', state: 'running' });
+    const line = 'Heavy · Opus 5.5 · Claude · effort high. First in your order, 85% used.';
+    const weighed = delegationCardOf({
+      delegation: {
+        ...delegation,
+        request: { ...delegation.request, difficulty: 'heavy' },
+        routing: {
+          provider: 'anthropic',
+          model: 'opus-5.5',
+          effort: 'high',
+          reason: line,
+          proposal: 'kept',
+          source: 'rule',
+          weight: 'heavy',
+          effortAsked: null,
+          requested: { provider: null, model: null, effort: null },
+        },
+      },
+      childAgent: null,
+    });
+
+    expect(weighed.decisionLine).toBe(line);
+    expect(weighed.stepWord).toBeNull();
+  });
+
+  it('keeps the step word and shows no decision line for a row stored before weights', () => {
+    const delegation = aDelegation({ key: 'o', role: 'reviewer', state: 'running' });
+    const older = delegationCardOf({
+      delegation: {
+        ...delegation,
+        request: { ...delegation.request, difficulty: 'heavy' },
+        routing: {
+          provider: 'anthropic',
+          model: 'opus-5.5',
+          effort: 'high',
+          reason: 'Claude: first in your order',
+          proposal: 'none',
+          source: 'rule',
+        },
+      },
+      childAgent: null,
+    });
+
+    expect(older.decisionLine).toBeNull();
+    expect(older.stepWord).toBe('Heavy step');
+  });
+
   it('titles a revision on the same producer, open and ready', () => {
     const open = delegationCardOf({
       delegation: aDelegation({
