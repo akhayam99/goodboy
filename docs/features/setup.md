@@ -165,7 +165,7 @@ Its pages sit in their own list at its left, which folds, in two groups named fo
 
 - **This Mac**, for every workspace, holds Look and alerts, Editor, terminal, git, Keyboard shortcuts, Storage and search and Backup and reset.
 - Your workspace, by its name, holds Projects, About you, **Models**, Permissions, Branches and Replies and commits.
-- Its last row, **Run defaults are in Workflows**, opens Workflows on Every run, where the run defaults, the edit mode of new sessions, the Lead and the roles live.
+- The run defaults, the edit mode of new sessions, the Lead and the roles live in Workflows, on Every run. A direct link to Settings opens them there.
 - The **iPhone** page joins the list once a phone is paired. Until then Search settings and Search or run find it.
 - The **Now** pill in the top bar lists your iPhone under **This Mac**. Its row says Live, Offline or a pairing problem, and a click opens the iPhone page. A switch on that page hides the row.
 
@@ -183,7 +183,7 @@ Its pages sit in their own list at its left, which folds, in two groups named fo
 
 - **Appearance** holds the theme and **More contrast**. Search or run has the theme too: type Theme for **Theme: dark**, **Theme: light** and **Theme: system**.
 - **More contrast** gives stronger borders, hover marks and quiet text. It turns on by itself when your system asks for more contrast, and on request with the switch, which is remembered on this Mac.
-- **Notifications** holds **Banner when away** and **Dock badge**. The banner asks once and the badge starts on. Both are remembered on this Mac.
+- **Notifications** holds **Banner when away** and **Dock badge**. The banner asks once and the badge starts on. Both are remembered on this Mac. **Call prompt** sits in **Meetings**.
 - **Updates** ends the page: the version you run, **Check for updates**, What's new and the switch to download in the background. A new version puts its dot on Look and alerts.
 
 #### Editor, terminal, git and storage

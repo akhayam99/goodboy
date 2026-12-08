@@ -91,7 +91,7 @@ export const RecentlyDeletedBranches = ({ scope }: Props) => {
               <span className="tabular-nums">{entries.length}</span> ·{' '}
             </>
           ) : null}
-          restorable for {DELETED_BRANCH_KEEP_DAYS} days
+          {DELETED_BRANCH_KEEP_DAYS} days to restore
         </span>
       </button>
       {isOpen ? (

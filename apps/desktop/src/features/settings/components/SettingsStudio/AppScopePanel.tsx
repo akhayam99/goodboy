@@ -10,7 +10,6 @@ import { AppDevToolsSection } from './AppDevToolsSection';
 import { AppGeneralSection } from './AppGeneralSection';
 import { SearchIndexBand } from './SearchIndexBand';
 import { ShortcutsSection } from './ShortcutsSection';
-import { SHORTCUT_ROW_COUNT } from './shortcutRows';
 import { STORAGE_APP_PAGES } from '../../../storage/storageAppPages';
 import { useStorageMeta } from '../../../storage/useStorageMeta';
 import { SETTINGS_PANE_ENTRY } from './settingsPaneEntry';
@@ -41,7 +40,7 @@ const SectionBody = ({ section, isUpdatesFocused }: BodyProps) => {
       return <AppDevToolsSection />;
     case 'storage':
       return (
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-section">
           {STORAGE_APP_PAGES.storage.body}
           <SearchIndexBand />
         </div>
@@ -70,7 +69,6 @@ export const AppScopePanel = ({ section, isUpdatesFocused = false }: Props) => {
     });
   }
   const meta: Readonly<Partial<Record<PaneSection, string>>> = {
-    shortcuts: `${SHORTCUT_ROW_COUNT} shortcuts`,
     storage: storageMeta,
   };
   const label = APP_SECTIONS.find((entry) => entry.id === section)?.label ?? section;

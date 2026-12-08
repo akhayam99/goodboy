@@ -784,17 +784,6 @@ describe('DefaultsPanel', () => {
     }
   });
 
-  it('points to Accounts for accounts, usage and the picker list', () => {
-    render(<DefaultsPanel workspaceId={WORKSPACE_ID} />);
-
-    screen.getByText('Accounts, usage and which models show in the picker live in Accounts.');
-    fireEvent.click(screen.getByRole('button', { name: 'Open Accounts' }));
-
-    expect(state.navigate).toHaveBeenCalledWith({
-      studio: { kind: 'connections', focus: null },
-    });
-  });
-
   it('renders 10 tasks inside their groups, with the run models left to Every run', () => {
     withPlanRun();
     render(<DefaultsPanel workspaceId={'ws-1' as never} />);

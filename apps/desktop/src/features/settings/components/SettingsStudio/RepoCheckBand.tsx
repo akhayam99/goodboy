@@ -10,7 +10,7 @@ import { READ_FAILED } from '../../../../store/slices/notifications/errorRecover
 import { useAppSettingSave } from '../../hooks/useAppSettingSave';
 import { SettingRow } from './SettingRow';
 
-const HELP = 'How often base branches are fetched. Nothing is pulled.';
+const HELP = 'How often Goodboy checks. Never changes your files.';
 
 const INTERVAL_OPTIONS: ReadonlyArray<SegmentedTabOption<string>> = [
   { value: '0', label: 'Off' },
@@ -55,7 +55,7 @@ export const RepoCheckBand = () => {
     <Band inset="content" label="Git" headingLevel={2}>
       <div className="flex flex-col">
         <SettingRow
-          label="Check origin"
+          label="Look for new commits"
           rowKey="check-origin"
           help={HELP}
           isChanged={save.value !== String(DEFAULT_REPO_CHECK_MINUTES)}
@@ -64,7 +64,7 @@ export const RepoCheckBand = () => {
         >
           <SegmentedTabs
             size="sm"
-            ariaLabel="Check origin every"
+            ariaLabel="Look for new commits every"
             value={save.value}
             options={INTERVAL_OPTIONS}
             onChange={(next) => void save.save({ value: next })}

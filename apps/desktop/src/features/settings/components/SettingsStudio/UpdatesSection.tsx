@@ -9,7 +9,7 @@ import { SWITCH_SETTING } from '../../switchSetting';
 import { SettingRow } from './SettingRow';
 import { UpdatesWhatsNewRow } from './UpdatesWhatsNewRow';
 
-const DOWNLOAD_LABEL = 'Download in the background';
+const DOWNLOAD_LABEL = 'Download in background';
 
 type Props = {
   readonly isFocused?: boolean;
@@ -46,7 +46,7 @@ export const UpdatesSection = ({ isFocused = false }: Props) => {
           <SettingRow
             label={DOWNLOAD_LABEL}
             rowKey="background-download"
-            help="New versions land while you work."
+            help="Downloads new versions while you work."
             isChanged={!save.value}
             onReset={() => void save.save({ value: true })}
             save={save}

@@ -3,8 +3,6 @@ import type { SettingsPageScope, SettingsScopeChange } from '../../settingsFocus
 import type { SettingsGroup } from './settingsDirectory';
 import { SettingsRailPageGroup } from './SettingsRailPageGroup';
 import { SettingsRailPlaceholder } from './SettingsRailPlaceholder';
-import { PlaceMeaning } from '../../../../shared/components/PlaceMeaning';
-import { openPlaceChapter } from '../../openPlaceChapter';
 
 type Props = {
   readonly pageKey: string | null;
@@ -28,11 +26,8 @@ export const SettingsRail = ({ pageKey, groups, workspaceName, onSelect }: Props
   return (
     <nav
       aria-label="Settings scopes"
-      className={cn('flex flex-col gap-3', PANE_RHYTHM.navRail.body)}
+      className={cn('flex flex-col gap-section', PANE_RHYTHM.navRail.body)}
     >
-      <div className="px-2">
-        <PlaceMeaning place="settings" onOpenGuide={openPlaceChapter} />
-      </div>
       {app === undefined ? null : (
         <SettingsRailPageGroup group={app} pageKey={pageKey} onSelect={onSelect} />
       )}

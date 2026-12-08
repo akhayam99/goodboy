@@ -63,10 +63,10 @@ const press = (init: KeyboardEventInit): void => {
 };
 
 describe('the header of the Shortcuts page', () => {
-  it('teaches that a list row opens its actions on right click and ⇧F10', () => {
+  it('teaches one thing: click a key to change it, and right click or ⇧F10 opens a row', () => {
     render(<ShortcutsSection />);
 
-    screen.getByText(/On a list row, right click or ⇧F10 opens the actions of that row\./);
+    screen.getByText('Click a key to change it. On a row, right click or ⇧F10 opens its actions.');
   });
 });
 

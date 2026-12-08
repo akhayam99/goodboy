@@ -54,7 +54,7 @@ A finished export says **Saved** with the file name and a button to show the fil
 
 A failed export or import goes to the log with **Retry**. A file that moved says so.
 
-**Delete all data** sits alone at the end of the page, in a Danger zone that asks before it runs.
+**Delete all data** sits alone at the end of the page and asks before it runs.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/security-export-import-dark.webp">

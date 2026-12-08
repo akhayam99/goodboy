@@ -17,7 +17,7 @@ export const checkedLine = ({ status, failure, checkedAt, now }: CheckedLinePara
   }
   const checked = `Checked ${formatAge({ from: checkedAt, now })}.`;
   if (status === 'uptodate') {
-    return `${checked} You have the latest version.`;
+    return `Up to date. ${checked}`;
   }
   return checked;
 };

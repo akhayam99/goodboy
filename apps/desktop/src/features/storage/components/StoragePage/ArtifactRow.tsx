@@ -86,7 +86,7 @@ export const ArtifactRow = ({
         data-testid="storage-artifact-row"
         data-select-id={isDeleting ? undefined : artifact.id}
         className={cn(
-          'group group/select-row relative flex h-10 items-center gap-3 rounded-sm px-2 text-body hover:bg-hover',
+          'group group/select-row relative flex h-10 items-center gap-tight rounded-sm px-2 text-body hover:bg-hover',
           isDeleting && 'opacity-60',
         )}
       >

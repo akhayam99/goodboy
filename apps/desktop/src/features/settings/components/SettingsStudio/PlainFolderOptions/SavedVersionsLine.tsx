@@ -90,7 +90,7 @@ export const SavedVersionsLine = ({ folder }: Props) => {
     return null;
   }
   return (
-    <div className="flex min-w-0 items-center gap-3 text-meta text-muted-foreground">
+    <div className="flex min-w-0 items-center gap-tight text-meta text-muted-foreground">
       <StorageIcon size={ICON_SIZE.row} aria-hidden className="shrink-0" />
       <span className="min-w-0 flex-1">
         Saved versions for {folder.name}: {formatBytes({ bytes: size.usedBytes })} of{' '}

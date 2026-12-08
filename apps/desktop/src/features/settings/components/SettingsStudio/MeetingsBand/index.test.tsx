@@ -127,7 +127,7 @@ describe('the Meetings band in Settings', () => {
     render(<MeetingsBand />);
 
     await screen.findByText('No transcripts yet');
-    expect(screen.queryByRole('button', { name: 'Delete all transcripts' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Delete all' })).toBeNull();
   });
 
   it('shows no transcripts title before the list is loaded', async () => {
@@ -213,9 +213,9 @@ describe('the Meetings band in Settings', () => {
     await settle();
 
     await screen.findByText('2 transcripts, 80 min');
-    fireEvent.click(screen.getByRole('button', { name: 'Delete all transcripts' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete all' }));
     screen.getByText('Delete every transcript for good?');
-    expect(screen.queryByRole('button', { name: 'Delete all transcripts' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Delete all' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Delete for good' }));
 
     await screen.findByText('No transcripts yet');
@@ -228,10 +228,10 @@ describe('the Meetings band in Settings', () => {
     render(<MeetingsBand />);
 
     await screen.findByText('1 transcript, 40 min');
-    fireEvent.click(screen.getByRole('button', { name: 'Delete all transcripts' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Delete all' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
-    screen.getByRole('button', { name: 'Delete all transcripts' });
+    screen.getByRole('button', { name: 'Delete all' });
     screen.getByText('1 transcript, 40 min');
   });
 });

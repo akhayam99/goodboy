@@ -19,7 +19,7 @@ const BranchIcon = CONCEPT_ICONS.branch;
 
 export const BranchesHeader = ({ tab, entries, onTabChange }: Props) => (
   <SectionHeader
-    label="Branches"
+    label="Branch cleanup"
     headingLevel={2}
     icon={<BranchIcon size={ICON_SIZE.row} aria-hidden />}
     meta={

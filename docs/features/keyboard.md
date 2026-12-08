@@ -27,7 +27,7 @@ Open a real login shell in the workspace folder or any linked worktree.
 
 In a terminal on a Mac, **⌘←** and **⌘→** jump to the start and end of the line. **⌥←** and **⌥→** move by word. **⌘⌫** clears to the start of the line. **⌥⌫** deletes the word before the cursor. Accented letters type and move one column at a time. A shell that sets its own language keeps it.
 
-A terminal stays alive when you switch tabs or move it between the dock and the page. Nothing replays, and a tab you left keeps receiving output. A suggestion, an error or a command that ended with the app shows over the top of the terminal. The terminal never changes size while you type. Text uses JetBrains Mono, which ships with the app. If text still looks broken, turn on **Settings › This Mac › Editor, terminal, git › Built-in terminal › Plain renderer**. It draws text without the graphics card.
+A terminal stays alive when you switch tabs or move it between the dock and the page. Nothing replays, and a tab you left keeps receiving output. A suggestion, an error or a command that ended with the app shows over the top of the terminal. The terminal never changes size while you type. Text uses JetBrains Mono, which ships with the app. If text still looks broken, turn on **Settings › This Mac › Editor, terminal, git › Built-in terminal › Simple drawing**. It draws text without the graphics card.
 
 The exit status comes from a small hook a zsh terminal adds when it starts. Your own shell files and hooks are never changed, and other shells show no status. **Settings › This Mac › Editor, terminal, git › Built-in terminal › Command status** turns the hook off for the terminals you open next.
 
@@ -268,7 +268,6 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 - Open tabs close and reopen, so text not saved in a form is lost. The line under the address says how many sites went and how many tabs reopened. It says **Nothing left to clear** when there was nothing. A dev build says it cleared its own data, not the installed app's. If it fails, the page stays and the line says why.
 - Off macOS the row clears every site in the browser of this workspace, and the line does not count them.
 - **Develop › Show site data** lists every site that keeps data in this workspace and what it keeps. The tab's own site says **This tab** and its sign-in says **Sign-in for this tab**. **Clear** on a site asks on that row, then signs you out of every app that uses it. The tab reloads only when the site is its own or its sign-in. If it fails, the site stays in the list and the line under the address says why. It shows on a Mac where each workspace keeps its own data.
-- **Settings › Workspace › Projects › Danger zone › Clear browser data** opens the browser, where the row above does the clearing.
 
 #### Links
 

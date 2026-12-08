@@ -214,7 +214,7 @@ describe('WorkspaceScopePanel pages', () => {
     expect(screen.queryByRole('region', { name: 'Branches and comments' })).toBeNull();
     const bands = screen.getAllByRole('region').map((region) => region.getAttribute('aria-label'));
     expect(bands[0]).toBe('Workspace');
-    expect(bands.at(-1)).toBe('Danger zone');
+    expect(bands.at(-1)).toBe('Disconnect workspace');
   });
 
   it('shows the projects count once, from the header', () => {
@@ -538,9 +538,7 @@ describe('copy from another workspace', () => {
     });
     renderPage({ section: 'projects' });
 
-    fireEvent.click(
-      within(pageMenu('Projects')).getByRole('menuitem', { name: /Copy all pages from/ }),
-    );
+    fireEvent.click(within(pageMenu('Projects')).getByRole('menuitem', { name: /Copy all pages/ }));
     const flow = screen.getByRole('region', { name: 'Copy settings from another workspace' });
     fireEvent.click(await within(flow).findByRole('radio', { name: /Northwind/ }));
     fireEvent.click(within(flow).getByRole('button', { name: 'Preview changes' }));

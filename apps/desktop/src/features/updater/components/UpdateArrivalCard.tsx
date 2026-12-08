@@ -117,7 +117,7 @@ export const UpdateArrivalCard = ({
           style === undefined ? 'invisible' : '',
         )}
       >
-        <div data-update-card={state} className="flex min-w-0 flex-col gap-3 p-3">
+        <div data-update-card={state} className="flex min-w-0 flex-col gap-default p-default">
           <div className="flex min-w-0 items-start gap-2">
             <span
               className={cn(

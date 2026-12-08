@@ -8,7 +8,7 @@ import { SETTING_TERMINAL_EXIT_STATUS } from '../../settings';
 import { SWITCH_SETTING } from '../../switchSetting';
 import { SettingRow } from './SettingRow';
 
-const HELP = 'A check or a cross after each command. Your dotfiles stay untouched.';
+const HELP = 'Shows a check or a cross after each command.';
 
 export const TerminalExitStatusRow = () => {
   const raw = useAppStore((state) => state.settings[SETTING_TERMINAL_EXIT_STATUS]);

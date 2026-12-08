@@ -128,7 +128,7 @@ export const WorkspaceReviewRepliesSection = ({ workspaceId }: Props) => {
   });
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-default">
       <Band inset="content" label="How replies read" ariaLabel="How replies read" headingLevel={2}>
         <WorkspaceFieldRow workspaceId={workspaceId} field="replyVoice">
           <SegmentedTabs

@@ -620,7 +620,7 @@ describe('the Meetings group in Settings', () => {
     const sync = await openedId({ event: SYNC });
     await seedTranscript({ meetingId: sync, endedDaysAgo: 1 });
     render(<MeetingsBand />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Delete all transcripts' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete all' }));
 
     screen.getByText('Delete every transcript for good?');
     fireEvent.click(screen.getByRole('button', { name: 'Delete for good' }));

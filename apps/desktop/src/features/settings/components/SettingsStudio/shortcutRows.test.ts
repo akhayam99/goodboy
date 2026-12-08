@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { SHORTCUTS } from '../../../../shared/keyboard/registry';
-import { SHORTCUT_COLUMNS, SHORTCUT_ROW_COUNT, groupWhere, shortcutRows } from './shortcutRows';
+import { SHORTCUT_COLUMNS, groupWhere, shortcutRows } from './shortcutRows';
 
 describe('shortcutRows', () => {
   it('folds the nine workspace digits into one row after the switcher', () => {
@@ -105,10 +105,6 @@ describe('shortcutRows', () => {
     expect(terminalRows.map((row) => [row.first, row.also])).toEqual([
       ['terminal.studio', 'session.terminal'],
     ]);
-  });
-
-  it('counts the rows the page renders, not the registry entries', () => {
-    expect(SHORTCUT_ROW_COUNT).toBe(Object.keys(SHORTCUTS).length - 25);
   });
 
   it('shows the nine place chords as one row in Navigate', () => {

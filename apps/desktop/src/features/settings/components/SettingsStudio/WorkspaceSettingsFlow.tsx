@@ -170,7 +170,7 @@ export const WorkspaceSettingsFlow = ({ workspaceId, scope, mode, onClose }: Pro
   return (
     <section
       aria-label={mode === 'copy' ? 'Copy settings from another workspace' : 'Restore defaults'}
-      className="flex flex-col gap-3 rounded-lg border border-border-soft bg-fill p-3"
+      className="flex flex-col gap-default rounded-lg bg-fill p-default"
     >
       <div className="flex min-w-0 items-center gap-2">
         <h2 className="min-w-0 truncate text-ui text-foreground">{title}</h2>

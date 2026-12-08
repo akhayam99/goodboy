@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -65,17 +65,12 @@ const mount = ({
 };
 
 describe('SettingsRail', () => {
-  it('names two scopes: This Mac for every workspace, then the workspace by its name', () => {
+  it('names two scopes: This Mac, then the workspace by its name', () => {
     mount();
 
-    const headings = screen
-      .getAllByRole('heading', { level: 2 })
-      .map((node) => [node.firstElementChild?.textContent, node.lastElementChild?.textContent]);
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((node) => node.textContent);
 
-    expect(headings).toEqual([
-      ['This Mac', 'every workspace'],
-      ['Harborline', 'this workspace'],
-    ]);
+    expect(headings).toEqual(['This Mac', 'Harborline']);
   });
 
   it('draws every page row as one line of text', () => {
@@ -131,18 +126,14 @@ describe('SettingsRail', () => {
     );
   });
 
-  it('keeps Models under the workspace, current, and links run defaults after the pages', () => {
-    const { onSelect } = mount({ pageKey: 'workspace:models' });
+  it('keeps Models under the workspace, current, with no run defaults row in the rail', () => {
+    mount({ pageKey: 'workspace:models' });
 
     const workspace = screen.getByRole('list', { name: 'Harborline settings' });
     const models = within(workspace).getByRole('button', { name: 'Models' });
     expect(models.getAttribute('aria-current')).toBe('true');
 
-    expect(screen.getByText('What every run starts with.').textContent).toBe(
-      'What every run starts with.',
-    );
-    fireEvent.click(screen.getByRole('button', { name: /^Run defaults are in Workflows/ }));
-    expect(onSelect).toHaveBeenCalledWith({ scope: 'workspace', section: 'general' });
+    expect(screen.queryByRole('button', { name: /^Run defaults/ })).toBeNull();
   });
 
   it('has no Providers or Integrations folder left', () => {

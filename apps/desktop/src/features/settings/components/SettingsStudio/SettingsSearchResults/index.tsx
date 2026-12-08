@@ -1,6 +1,5 @@
 import { EmptyLine, PANE_RHYTHM, cn } from '@goodboy/ui';
 
-import { shortcutGlyphs } from '../../../../../shared/keyboard/registry';
 import { settingsSearchHitId } from '../../../settingsSearchHitId';
 import type { SettingsSearchHit } from '../../../settingsSearchHits';
 import { SettingsSearchHitRow } from './SettingsSearchHitRow';
@@ -21,11 +20,7 @@ export const SettingsSearchResults = ({ listId, query, hits, activeIndex, onPick
   if (hits.length === 0) {
     return (
       <div className={cn('flex flex-col', PANE_RHYTHM.navRail.body)}>
-        <EmptyLine className="px-2">
-          {`No setting matches "${query.trim()}".`}
-          <br />
-          {`Actions like Export live in ${shortcutGlyphs('palette.open')}.`}
-        </EmptyLine>
+        <EmptyLine className="px-2">{`No setting matches "${query.trim()}".`}</EmptyLine>
       </div>
     );
   }

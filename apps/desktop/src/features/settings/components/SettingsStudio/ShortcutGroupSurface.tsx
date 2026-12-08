@@ -20,11 +20,11 @@ export const ShortcutGroupSurface = ({ group, overrides, recorder }: Props) => {
       hint={sharedWhere ?? undefined}
       headingLevel={3}
     >
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-tight">
         {shortcutRows({ group }).map((row) => (
           <li
             key={row.key}
-            className="group/shortcut flex items-center justify-between gap-3 text-meta"
+            className="group/shortcut flex items-center justify-between gap-default text-meta"
           >
             <span className="flex min-w-0 flex-col">
               <span className="truncate text-muted-foreground">{row.label}</span>
@@ -32,7 +32,7 @@ export const ShortcutGroupSurface = ({ group, overrides, recorder }: Props) => {
                 <span className="truncate text-meta text-faint-foreground">{row.where}</span>
               ) : null}
             </span>
-            <span className="flex shrink-0 items-center gap-2">
+            <span className="flex shrink-0 items-center gap-tight">
               <ShortcutRowKeys
                 row={row}
                 isOverridden={Object.hasOwn(overrides, row.first)}

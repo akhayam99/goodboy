@@ -98,7 +98,7 @@ describe('CleanupSection', () => {
   it('lists each leftover with its reason and size, and keeps the models apart', async () => {
     render(<CleanupSection />);
 
-    const snapshots = await screen.findByRole('group', { name: 'Database snapshots' });
+    const snapshots = await screen.findByRole('group', { name: 'Safety copies' });
     within(snapshots).getByText('The newer copy is enough to roll back');
     within(snapshots).getByText('707 MB');
     within(rowOf({ label: 'Kept' })).getByText('Transcription model');
@@ -109,7 +109,7 @@ describe('CleanupSection', () => {
       trash: [{ status: 'moved', id: SNAPSHOT_ID, moves: [SNAPSHOT_MOVE] }],
     });
     render(<CleanupSection />);
-    await screen.findByRole('group', { name: 'Dev copies' });
+    await screen.findByRole('group', { name: 'Test copies' });
 
     fireEvent.click(screen.getByRole('checkbox', { name: /^Select Dev database/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Clean 1 item/ }));
@@ -135,7 +135,7 @@ describe('CleanupSection', () => {
       ],
     });
     render(<CleanupSection />);
-    await screen.findByRole('group', { name: 'Dev copies' });
+    await screen.findByRole('group', { name: 'Test copies' });
 
     fireEvent.click(screen.getByRole('button', { name: /^Clean 1 item/ }));
 
@@ -157,7 +157,7 @@ describe('CleanupSection', () => {
       trash: [{ status: 'moved', id: SNAPSHOT_ID, moves: [SNAPSHOT_MOVE] }],
     });
     render(<CleanupSection />);
-    await screen.findByRole('group', { name: 'Database snapshots' });
+    await screen.findByRole('group', { name: 'Safety copies' });
     fireEvent.click(screen.getByRole('button', { name: /^Clean 1 item/ }));
 
     fireEvent.click(await screen.findByRole('button', { name: 'Undo' }));
@@ -172,6 +172,6 @@ describe('CleanupSection', () => {
     stub({ offered: [] });
     render(<CleanupSection />);
 
-    await screen.findByText(/No leftover to clean/);
+    await screen.findByText(/Nothing to clean/);
   });
 });

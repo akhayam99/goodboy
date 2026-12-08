@@ -18,7 +18,6 @@ import { useAppStore } from '../../../../../store';
 import { NAMES } from '../../../../../shared/utils/names';
 import { useChatDefaultModel } from '../../../../../shared/hooks/useChatDefaultModel';
 import { ChatModelRow } from './ChatModelRow';
-import { ConnectionsPointer } from './ConnectionsPointer';
 import { DefaultsGroup } from './DefaultsGroup';
 import { TaskModelRow } from './TaskModelRow';
 import { ProvidersInOrder } from './ProvidersInOrder';
@@ -143,8 +142,6 @@ export const DefaultsPanel = ({ workspaceId, scopeLabel = null, focusSection }: 
         )
       }
     >
-      <ConnectionsPointer />
-
       <SavedModelsNotice workspaceId={workspaceId} />
 
       <div ref={rowsRef} className="contents">

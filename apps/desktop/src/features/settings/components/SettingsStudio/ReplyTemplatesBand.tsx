@@ -122,7 +122,7 @@ export const ReplyTemplatesBand = ({ saves, noChangePreview }: Props) => {
         </span>
       }
     >
-      <div className="flex min-w-0 flex-col gap-3 pb-1 pt-2">
+      <div className="flex min-w-0 flex-col gap-default pb-1 pt-2">
         {TEMPLATE_KEYS.map((key) => (
           <ReplyTemplateField
             key={key}

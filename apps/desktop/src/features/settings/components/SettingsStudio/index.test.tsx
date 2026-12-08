@@ -166,7 +166,6 @@ import { SettingsStudio } from './index';
 import { APP_SECTIONS } from './appSections';
 import type { SettingsFocus, SettingsScopeChange } from '../../settingsFocus';
 import { shortcutGlyphs, shortcutRangeGlyphs } from '../../../../shared/keyboard/registry';
-import { SHORTCUT_ROW_COUNT } from './shortcutRows';
 import { aWorkspace } from '@goodboy/types/testing';
 
 const HARBORLINE: Workspace = aWorkspace({ name: 'Harborline' });
@@ -377,9 +376,7 @@ describe('SettingsStudio', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Look and alerts' }).textContent).toBe(
       'Look and alerts',
     );
-    expect(screen.getByRole('button', { name: "Open What's new" }).textContent).toBe(
-      "Open What's new",
-    );
+    expect(screen.getByRole('button', { name: 'Open' }).textContent).toBe('Open');
     expect(document.querySelector('[data-slot="pane-meta"]')).toBeNull();
     expect(scrollIntoViewMock).toHaveBeenCalledWith({ block: 'start' });
     expect(onScopeChange).not.toHaveBeenCalled();
@@ -481,7 +478,6 @@ describe('SettingsStudio', () => {
     renderApp({ section: 'shortcuts' });
 
     expect(screen.getByRole('heading', { name: 'Keyboard shortcuts' })).toBeDefined();
-    expect(screen.getByText(`${SHORTCUT_ROW_COUNT} shortcuts`)).toBeDefined();
     expect(screen.getByText('Search or run')).toBeDefined();
     expect(screen.getByText(shortcutGlyphs('session.spawned'))).toBeDefined();
     expect(screen.getAllByRole('button', { name: /keyboard shortcuts/i })).toHaveLength(1);

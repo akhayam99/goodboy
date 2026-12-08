@@ -1,6 +1,6 @@
 import { READ_FAILED } from '../../../../store/slices/notifications/errorRecovery';
 import { RefreshCw } from '@goodboy/ui/icons';
-import { Button, ICON_SIZE } from '@goodboy/ui';
+import { IconButton } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import type { StorageScope } from '../../../../store/slices/storage/types';
 import { useNow } from '../../../../shared/hooks/useNow';
@@ -35,12 +35,15 @@ export const StorageCheckAgain = ({ scope }: Props) => {
     );
   };
   return (
-    <span className="flex items-center gap-2 text-meta text-faint-foreground">
-      {checkedAt === null ? null : <span>Checked {formatAge({ from: checkedAt, now })}</span>}
-      <Button variant="ghost" size="sm" onClick={onCheck} isBusy={isLoading} busyLabel="Checking">
-        <RefreshCw size={ICON_SIZE.row} aria-hidden />
-        Check again
-      </Button>
-    </span>
+    <IconButton
+      icon={RefreshCw}
+      label="Check again"
+      tooltip={
+        checkedAt === null ? 'Check again' : `Checked ${formatAge({ from: checkedAt, now })}`
+      }
+      size="sm"
+      busy={isLoading}
+      onClick={onCheck}
+    />
   );
 };

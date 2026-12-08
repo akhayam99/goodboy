@@ -47,7 +47,7 @@ export const PlainFolderOptions = ({ folder, isGitInitiallyOpen }: Props) => {
       role="group"
       aria-label={`${folder.name}, what it is for`}
       aria-busy={isSaving}
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-default"
       {...fieldErrorAriaOf({ id: errorId, error })}
     >
       <div className="flex flex-col gap-1">

@@ -112,7 +112,7 @@ describe('PermissionsSettings', () => {
     expect(screen.queryByRole('row', { name: /ask first/i })).toBeNull();
     fireEvent.click(
       screen.getByRole('button', {
-        name: "Some providers can't ask first or ignore rules. See each provider.",
+        name: 'What each provider supports',
       }),
     );
     const askFirst = screen.getByRole('row', { name: /ask first/i });

@@ -15,7 +15,6 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../../../store/storyHarness';
-import { shortcutGlyphs } from '../../../../../shared/keyboard/registry';
 import { FIELD_PAGE } from '../../../pageKeys';
 import { SettingsScopesLayout } from '../SettingsScopesLayout';
 import { settingsDirectory, type SettingsGroup, type SettingsStatus } from '../settingsDirectory';
@@ -132,8 +131,8 @@ describe('SettingsSearchResults', () => {
     mount({ query: 'workspace' });
 
     const labels = optionLabels();
-    expect(labels.indexOf('Disconnect this workspace')).toBeGreaterThanOrEqual(0);
-    expect(labels.indexOf('Name')).toBeGreaterThan(labels.indexOf('Disconnect this workspace'));
+    expect(labels.indexOf('Disconnect workspace')).toBeGreaterThanOrEqual(0);
+    expect(labels.indexOf('Name')).toBeGreaterThan(labels.indexOf('Disconnect workspace'));
   });
 
   it('finds the iPhone pairing row while the page is out of the rail', () => {
@@ -160,7 +159,7 @@ describe('SettingsSearchResults', () => {
   it('lists the matching pages and opens the one picked', () => {
     mount({ query: 'models' });
 
-    fireEvent.click(within(results()).getByRole('option', { name: /Workspace settings: Models/ }));
+    fireEvent.click(within(results()).getByRole('option', { name: 'Models' }));
 
     expect(settingsFocus()).toEqual({ scope: 'workspace', section: 'models' });
   });
@@ -173,11 +172,9 @@ describe('SettingsSearchResults', () => {
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'connections', focus: null });
   });
 
-  it('says so when nothing matches and points to the palette for actions', () => {
+  it('says so when nothing matches, with no pointer elsewhere', () => {
     mount({ query: 'zzz' });
 
-    screen.getByText(
-      `No setting matches "zzz".Actions like Export live in ${shortcutGlyphs('palette.open')}.`,
-    );
+    screen.getByText('No setting matches "zzz".');
   });
 });

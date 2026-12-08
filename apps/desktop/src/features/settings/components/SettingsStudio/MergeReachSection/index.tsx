@@ -1,10 +1,8 @@
 import { MERGE_REACH_METHODS, MERGE_REACH_VALUES } from '@goodboy/core/auto';
 import type { PrMergeMethod, WorkspaceId } from '@goodboy/types';
 import { Band, ChoiceCards, SegmentedTabs } from '@goodboy/ui';
-import { useAppStore } from '../../../../../store';
 import { useMergeReach } from '../../../hooks/useMergeReach';
 import { MERGE_REACH_COPY } from '../../../mergeReachCopy';
-import { mergeReachSentenceOf } from '../../../mergeReachSentenceOf';
 import { PullRequestFromRow } from '../PullRequestFromRow';
 import { SettingRow } from '../SettingRow';
 
@@ -32,9 +30,6 @@ const METHOD_OPTIONS = MERGE_REACH_METHODS.map((value) => ({
 }));
 
 export const MergeReachSection = ({ workspaceId }: Props) => {
-  const workspaceName = useAppStore(
-    (state) => state.workspaces.find((workspace) => workspace.id === workspaceId)?.name ?? null,
-  );
   const save = useMergeReach({ workspaceId });
   const { merging, method } = save.value;
 
@@ -62,12 +57,6 @@ export const MergeReachSection = ({ workspaceId }: Props) => {
           />
         </SettingRow>
       )}
-      <p className="text-ui text-foreground">
-        {mergeReachSentenceOf({ workspaceName: workspaceName ?? 'this workspace', merging })}
-      </p>
-      <p className="text-meta text-faint-foreground">
-        Each choice saves at once. The level a run starts at is in its composer.
-      </p>
     </Band>
   );
 };

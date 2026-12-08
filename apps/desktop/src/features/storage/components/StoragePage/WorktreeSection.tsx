@@ -171,7 +171,7 @@ export const WorktreeSection = ({ scope }: Props) => {
         hint={
           filter === 'review' && suggested.length === 0
             ? `No clean folder has been idle for over ${suggestAfterDays} days.`
-            : `Clean folders idle for over ${suggestAfterDays} days. Folders with changes are skipped.`
+            : `Idle for over ${suggestAfterDays} days.`
         }
         action={
           <div className="flex items-center gap-2">

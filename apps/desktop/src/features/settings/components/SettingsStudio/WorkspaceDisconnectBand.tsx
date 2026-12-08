@@ -6,9 +6,7 @@ import { Unplug } from '@goodboy/ui/icons';
 import { useAppStore } from '../../../../store';
 
 import { selectLiveWork } from '../../../../store/runtime/live-work/selectLiveWork';
-import { DANGER_ZONE } from './dangerZone';
 import { SettingRow } from './SettingRow';
-import { WorkspaceBrowserDataRow } from './WorkspaceBrowserDataRow';
 
 const DISCONNECT_NOTE =
   'Files stay on disk. Open the folder again to bring it back with its sessions.';
@@ -59,12 +57,11 @@ export const WorkspaceDisconnectBand = ({ workspaceId, requestClose }: Props) =>
   };
 
   return (
-    <Band inset="content" label={DANGER_ZONE} ariaLabel={DANGER_ZONE} headingLevel={2}>
-      <WorkspaceBrowserDataRow />
+    <Band inset="content" ariaLabel="Disconnect workspace">
       <SettingRow
-        label="Disconnect this workspace"
+        label="Disconnect workspace"
         rowKey="disconnect-workspace"
-        help={DISCONNECT_NOTE}
+        help="Files stay on disk."
       >
         <ConfirmPopover
           role="danger"
@@ -77,7 +74,12 @@ export const WorkspaceDisconnectBand = ({ workspaceId, requestClose }: Props) =>
           onConfirm={onDisconnect}
           onCancel={() => setIsConfirming(false)}
           trigger={() => (
-            <Button variant="ghost-danger" size="sm" onClick={() => setIsConfirming(true)}>
+            <Button
+              variant="secondary"
+              intent="destructive"
+              size="sm"
+              onClick={() => setIsConfirming(true)}
+            >
               Disconnect
             </Button>
           )}

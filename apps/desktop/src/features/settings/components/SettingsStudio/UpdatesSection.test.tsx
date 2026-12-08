@@ -60,7 +60,7 @@ describe('checkedLine', () => {
         checkedAt: '2026-09-23T10:00:00.000Z',
         now: Date.parse('2026-09-23T10:03:00.000Z'),
       }),
-    ).toBe('Checked 3m ago. You have the latest version.');
+    ).toBe('Up to date. Checked 3m ago.');
     expect(
       checkedLine({
         status: 'error',

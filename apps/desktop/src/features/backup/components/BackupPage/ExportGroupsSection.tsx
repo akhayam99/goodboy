@@ -31,7 +31,7 @@ const GROUP_ROWS: ReadonlyArray<GroupRow> = [
   },
   {
     key: 'profile',
-    label: 'Your profile',
+    label: 'About you',
     help: 'Describes you and how you work',
   },
   {
@@ -86,7 +86,7 @@ type Props = {
 export const ExportGroupsSection = ({ groups, counts, disabled, onChange }: Props) => (
   <ul className="flex flex-col gap-2">
     {GROUP_ROWS.map((row) => (
-      <li key={row.key} className="flex items-start justify-between gap-3 rounded-md p-2">
+      <li key={row.key} className="flex items-start justify-between gap-default rounded-md p-2">
         <Checkbox
           label={
             <span className="flex flex-col gap-0.5">

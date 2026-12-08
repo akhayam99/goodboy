@@ -6,7 +6,7 @@ Open the page at **Settings › This Mac › Storage and search**, or from **Cle
 
 ### Cleanup
 
-Clean every leftover from one list. **Cleanup** is the first section of **Storage**, and it lists everything nothing uses anymore. That includes worktrees of merged pull requests or archived sessions, scratch folders, database snapshots, dev copies and browser stores. Each row says what it is, why it's offered and how big it is. Transcription models show under **Kept** and stay.
+Clean every leftover from one list. **Cleanup** is the first section of **Storage**, and it lists everything nothing uses anymore. That includes worktrees of merged pull requests or archived sessions, temporary folders, safety copies, test copies and browser data. Each row says what it is, why it's offered and how big it is. Transcription models show under **Kept** and stay.
 
 - Every row starts ticked. Untick what you want to keep, then click **Clean 5 items · 1.2 GB**. Nothing goes until you click.
 - Everything cleaned goes to the Trash, and **Undo** on the notice puts it back. A worktree is registered again on its branch.
@@ -51,7 +51,7 @@ If a folder couldn't come back, the notice says which one and why, and offers **
 
 ### Branches
 
-Delete old branches with confidence. **Branches**, under **Worktrees** in **Storage**, lists the branches that are **Safe to delete** in the picked scope and shows how each was merged. **Check again** in the page header reads the branches again, with their sizes.
+Delete old branches with confidence. **Branch cleanup**, under **Worktrees** in **Storage**, lists the branches that are **Safe to delete** in the picked scope and shows how each was merged. **Check again** in the page header reads the branches again, with their sizes.
 
 Deleted branches wait in **Recently deleted** with **Restore**, and you can undo the removal of a merged branch with **Undo**. The **Branches** page in the settings of a workspace keeps the branch name and the **After merge** rule.
 

@@ -229,7 +229,7 @@ describe('StoragePage', () => {
 
     const history = screen.getByRole('region', { name: 'Transcripts and app data' });
     const rowBytes = 212 + 18 + (187 + 204);
-    within(history).getByText(`Transcripts and app data · ${rowBytes} MB`);
+    within(history).getByText(`${rowBytes} MB`);
   });
 
   it('keeps the saved versions row when a folder size read is rejected', () => {
@@ -475,7 +475,7 @@ describe('StoragePage', () => {
   it('lists artifacts of deleted sessions and says why a row is not suggested', () => {
     render(<StoragePage />);
 
-    const section = screen.getByRole('region', { name: 'Artifacts from deleted sessions' });
+    const section = screen.getByRole('region', { name: 'Deleted sessions' });
     expect(within(section).getAllByTestId('storage-artifact-row')).toHaveLength(3);
     expect(within(section).getByText(/used recently, not suggested/)).toBeDefined();
     expect(within(section).getByText(/deleted under 30 days ago/)).toBeDefined();
@@ -483,7 +483,7 @@ describe('StoragePage', () => {
 
   it('bulk deletes only unused artifacts after a confirm', () => {
     render(<StoragePage />);
-    const section = screen.getByRole('region', { name: 'Artifacts from deleted sessions' });
+    const section = screen.getByRole('region', { name: 'Deleted sessions' });
 
     fireEvent.click(within(section).getByRole('button', { name: /Delete 1 unused/ }));
     const confirm = within(section).getByRole('group', { name: /Delete 1 artifact/ });
@@ -612,13 +612,13 @@ describe('StoragePage', () => {
       const sections = Array.from(document.querySelectorAll('section[aria-label]')).map((node) =>
         node.getAttribute('aria-label'),
       );
-      expect(sections.slice(0, 2)).toEqual(['Worktrees', 'Branches']);
+      expect(sections.slice(0, 2)).toEqual(['Worktrees', 'Branch cleanup']);
       unmount();
 
       Object.assign(state, { storageScope: { kind: 'removed' } });
       render(<StoragePage />);
 
-      expect(screen.queryByRole('region', { name: 'Branches' })).toBeNull();
+      expect(screen.queryByRole('region', { name: 'Branch cleanup' })).toBeNull();
     });
 
     it('reads the branches of the scope again with the sizes on Check again', () => {

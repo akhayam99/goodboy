@@ -76,13 +76,13 @@ export const AddRuleForm = ({ onAdd }: Props) => {
   return (
     <form
       aria-label="Add rule"
-      className="flex flex-col gap-3 rounded-lg bg-subtle p-3"
+      className="flex flex-col gap-default rounded-lg bg-subtle p-default"
       onSubmit={(event) => {
         event.preventDefault();
         void submit();
       }}
     >
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center gap-default">
         <SegmentedTabs
           size="sm"
           ariaLabel="Decision"

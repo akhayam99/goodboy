@@ -35,7 +35,7 @@ export const OtherToolRow = ({ tool, onReveal }: Props) => {
       ? 0
       : Math.max(MIN_BAR_PERCENT, Math.round((tool.goodboyBytes / tool.bytes) * 100));
   return (
-    <BandRow className={cn('grid gap-3', OTHER_TOOL_COLUMN.grid)}>
+    <BandRow className={cn('grid gap-tight', OTHER_TOOL_COLUMN.grid)}>
       <span aria-hidden className="flex size-7 items-center justify-center rounded-md bg-subtle">
         <ProviderGlyph id={meta.provider} size={ICON_SIZE.control} />
       </span>

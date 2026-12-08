@@ -7,8 +7,8 @@ import { SETTING_TERMINAL_PLAIN_RENDERER } from '../../settings';
 import { SWITCH_SETTING } from '../../switchSetting';
 import { SettingRow } from './SettingRow';
 
-const LABEL = 'Plain renderer';
-const HELP = 'Draws text without the graphics card. For a terminal that looks broken.';
+const LABEL = 'Simple drawing';
+const HELP = 'Try it if the terminal looks broken.';
 
 export const TerminalPlainRendererRow = () => {
   const raw = useAppStore((state) => state.settings[SETTING_TERMINAL_PLAIN_RENDERER]);

@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { Disclosure } from '@goodboy/ui';
+
 const NEVER_INCLUDED: ReadonlyArray<string> = [
   'API keys and tokens',
   'Sign-ins for providers and tools',
@@ -8,13 +11,20 @@ const NEVER_INCLUDED: ReadonlyArray<string> = [
   'Notifications',
 ];
 
-export const NeverIncluded = () => (
-  <div className="flex flex-col gap-2 rounded-md bg-muted p-3">
-    <span className="text-ui text-foreground">Never included</span>
-    <ul className="flex flex-col gap-0.5 text-meta text-muted-foreground">
-      {NEVER_INCLUDED.map((item) => (
-        <li key={item}>{item}</li>
-      ))}
-    </ul>
-  </div>
-);
+export const NeverIncluded = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <Disclosure
+      label={<span className="text-meta text-muted-foreground">Never included</span>}
+      isOpen={isOpen}
+      onToggle={() => setIsOpen((isNext) => !isNext)}
+    >
+      <ul className="flex flex-col gap-1 px-2 text-meta text-muted-foreground">
+        {NEVER_INCLUDED.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+    </Disclosure>
+  );
+};

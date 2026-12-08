@@ -65,7 +65,7 @@ export const ProjectWorktreeRow = ({ track, hostSessionId, now, isMeasuring, onL
   const age = formatAge({ from: lastChangeAt, now });
   const whyLine = folderWhyLine({ folder });
   const rowClass = cn(
-    'group/row relative flex h-10 min-w-0 items-center gap-3 rounded-sm px-2 hover:bg-hover',
+    'group/row relative flex h-10 min-w-0 items-center gap-tight rounded-sm px-2 hover:bg-hover',
     isRemoving && 'opacity-60',
   );
   if (intent !== null) {
