@@ -207,6 +207,8 @@ export { modelFamily, type ModelFamily } from './candidates/modelFamily';
 
 export { stepSizeOf } from './candidates/stepSizeOf';
 
+export { catalogDescriptor } from './catalogDescriptor';
+
 export { defaultEffortForWeight } from './weights/defaultEffortForWeight';
 
 export { defaultHiddenModels } from './weights/defaultHiddenModels';

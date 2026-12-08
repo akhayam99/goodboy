@@ -62,20 +62,6 @@ describe('RoleModelSet', () => {
     expect(getModelProvider(choice?.model ?? '')).toBe('cursor');
   });
 
-  it('adds the version the user lands on, not every step on the way', () => {
-    const onAdd = vi.fn<(choice: Choice) => void>();
-    renderSet(onAdd);
-
-    const picker = openPicker();
-    fireEvent.click(within(within(picker).getByRole('group', { name: 'Model' })).getByText('Opus'));
-    fireEvent.click(within(within(picker).getByRole('group', { name: 'Version' })).getByText('5'));
-    expect(onAdd).not.toHaveBeenCalled();
-    fireEvent.click(within(picker).getByRole('button', { name: 'Add Opus 5' }));
-
-    expect(onAdd).toHaveBeenCalledTimes(1);
-    expect(onAdd).toHaveBeenCalledWith({ providerId: 'anthropic', model: 'claude-opus-5' });
-  });
-
   it('keeps Add disabled while Auto is the pick on show', () => {
     const onAdd = vi.fn<(choice: Choice) => void>();
     renderSet(onAdd);

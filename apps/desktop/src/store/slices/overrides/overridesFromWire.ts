@@ -1,9 +1,13 @@
-import { parseProviderPolicy, parseWorkflowRules } from '@goodboy/types';
+import { parseModelWeights, parseProviderPolicy, parseWorkflowRules } from '@goodboy/types';
 import type { OverrideSettings } from '@goodboy/types';
 
-export type WireOverrides = Omit<OverrideSettings, 'providerPool' | 'workflowRules'> & {
+export type WireOverrides = Omit<
+  OverrideSettings,
+  'providerPool' | 'workflowRules' | 'modelWeights'
+> & {
   readonly providerPool?: unknown;
   readonly workflowRules?: unknown;
+  readonly modelWeights?: unknown;
 };
 
 type Params = {
@@ -17,4 +21,5 @@ export const overridesFromWire = ({ wire }: Params): OverrideSettings => ({
     defaultProviderId: wire.defaultProviderId,
   }),
   workflowRules: parseWorkflowRules({ value: wire.workflowRules }),
+  modelWeights: parseModelWeights({ value: wire.modelWeights }),
 });

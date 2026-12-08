@@ -1,5 +1,6 @@
 import type { CatalogModel, ModelKey, ProviderId } from '@goodboy/types';
 import { MODEL_CATALOGS } from './catalogs';
+import { defaultHiddenModels } from './weights/defaultHiddenModels';
 
 export type HiddenModels = Readonly<Partial<Record<ProviderId, ReadonlyArray<ModelKey>>>>;
 
@@ -43,7 +44,7 @@ export const legacyHiddenModels = (): HiddenModels =>
 
 export const parseHiddenModels = (raw: string | null | undefined): HiddenModels => {
   if (raw == null) {
-    return legacyHiddenModels();
+    return defaultHiddenModels();
   }
   try {
     const parsed: unknown = JSON.parse(raw);

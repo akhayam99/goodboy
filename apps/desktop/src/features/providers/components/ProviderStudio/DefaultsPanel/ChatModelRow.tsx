@@ -5,7 +5,7 @@ import { useChatDefaultModel } from '../../../../../shared/hooks/useChatDefaultM
 import { chatModelId, chatModelKey, shownChatEffort } from '../../../../conversation/chatRouting';
 import { defaultChatRouting } from '../../../../workspace-chat/defaultChatRouting';
 import { useHiddenModels } from '../../../hooks/useHiddenModels';
-import { DefaultRow } from './DefaultRow';
+import { SettingRow } from '../../../../settings/settingRow';
 import { useAppStore } from '../../../../../store';
 import { selectWorkspaceResolvedSettings } from '../../../../../store/slices/overrides/selectResolvedSettings';
 
@@ -34,7 +34,7 @@ export const ChatModelRow = ({ workspaceId, connectedProviderIds, disabled }: Pr
   );
 
   return (
-    <DefaultRow label="New chats" summary="The model a new chat starts with.">
+    <SettingRow label="New chats" rowKey="new-chats" help="The model a new chat starts with.">
       <RoutingPicker
         availability="setup"
         ariaLabel="New chats routing"
@@ -71,6 +71,6 @@ export const ChatModelRow = ({ workspaceId, connectedProviderIds, disabled }: Pr
           });
         }}
       />
-    </DefaultRow>
+    </SettingRow>
   );
 };

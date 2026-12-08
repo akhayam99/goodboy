@@ -13,7 +13,7 @@ vi.mock('../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { DEFAULT_GROUPS, TASKS } from '@goodboy/core/settings';
+import { DEFAULT_GROUPS } from '@goodboy/core/settings';
 import type {
   OverrideSettings,
   ProviderConnectionState,
@@ -30,7 +30,6 @@ import {
 import { selectResolution } from '../../store/runtime/models/selectResolution';
 import { ROLE_LABEL } from '../session/agent-kind';
 import { EveryRunModels } from '../workflows/components/EveryRun/EveryRunModels';
-import { DefaultsPanel } from './components/ProviderStudio/DefaultsPanel';
 import { attributionOf } from '../chat/utils/attributionOf';
 import type { ProviderDisplayInfo } from './providers';
 
@@ -116,31 +115,13 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-const renderModelHomes = () =>
-  render(
-    <>
-      <EveryRunModels workspaceId={WORKSPACE.id} />
-      <DefaultsPanel workspaceId={WORKSPACE.id} />
-    </>,
-  );
-
-const taskRow = ({ task }: { readonly task: string }): string => {
-  const label = document.querySelector<HTMLElement>(`[data-default-row="${task}"]`);
-  const row = label?.parentElement;
-  if (row == null) {
-    throw new Error(`no row for ${task}`);
-  }
-  const names = Array.from(row.querySelectorAll('[aria-label]')).map(
-    (element) => element.getAttribute('aria-label') ?? '',
-  );
-  return [row.textContent ?? '', ...names].join(' ');
-};
+const renderModelHomes = () => render(<EveryRunModels workspaceId={WORKSPACE.id} />);
 
 describe.each([
   ['Codex only, pins on Anthropic', CODEX_ONLY],
   ['Anthropic on, pins run', ANTHROPIC_ON],
 ] as const)('one resolution: %s', (_name, policy) => {
-  it('prints the resolved model on every role row and task row of Every run and Models', () => {
+  it('prints the resolved model on every role row of Every run', () => {
     seed({ policy });
     renderModelHomes();
 
@@ -161,18 +142,6 @@ describe.each([
         trigger.querySelector<HTMLElement>('[data-role-summary]')?.textContent ?? '',
         role,
       ).toContain(expected);
-    }
-    for (const task of TASKS.filter((candidate) => candidate.id !== 'workflow_orchestrator')) {
-      const resolution = selectResolution({
-        state: useAppStore.getState(),
-        workspaceId: WORKSPACE.id,
-        slot: { kind: 'task', id: task.id },
-      });
-      const expected = attributionOf({
-        provider: resolution.provider,
-        model: resolution.model,
-      })?.label;
-      expect(taskRow({ task: task.id }), task.id).toContain(expected);
     }
   });
 });

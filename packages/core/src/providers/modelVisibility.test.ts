@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import type { ProviderId } from '@goodboy/types';
 import { MODEL_CATALOGS } from './catalogs';
+import { defaultHiddenModels } from './weights/defaultHiddenModels';
 import { modelAxes } from './modelAxes';
 import {
   legacyHiddenModels,
@@ -14,7 +16,14 @@ describe('model visibility', () => {
     expect(hidden.anthropic).toEqual(['opus-4.7', 'opus-4.6', 'sonnet-4.5']);
     expect(hidden.codex).toEqual(['gpt-5.6-terra', 'gpt-5.5']);
     expect(hidden.gemini).toEqual(['gemini-3.1-pro', 'gemini-3.7-flash', 'gemini-3.6-flash']);
-    expect(parseHiddenModels(null)).toEqual(hidden);
+  });
+
+  it('hides every version but the newest of each line until the user chooses', () => {
+    const hidden = parseHiddenModels(null);
+    expect(hidden).toEqual(defaultHiddenModels());
+    for (const [provider, keys] of Object.entries(legacyHiddenModels())) {
+      expect(hidden[provider as ProviderId]).toEqual(expect.arrayContaining(keys));
+    }
   });
 
   it('keeps a stored choice even when it shows every legacy model', () => {
