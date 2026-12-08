@@ -131,7 +131,7 @@ sidebar toggle.
 ### Right: Now and the bell
 
 1. **Now**: one pill, the only control on the right of the bar besides the bell.
-   It shows a dot, "N running" or a muted "Idle", and the limit closest to its cap.
+   It shows a dot, "N running" or a muted "Idle", and one ring per provider in use.
    Running and scripts come from `deriveSessionStage` through `useNowSessions`, so
    a running session that needs you does not count as running; scripts add to the
    same number. Static dots; the tooltip names the unit ("2 sessions running, 1
@@ -148,11 +148,12 @@ There is no storage chip (a control that appears at a threshold breaks the model
 and "Free 7 GB" read as free disk); "N GB can go" lives on the Storage row of the
 Settings rail. The bar holds no Impact, Monitoring, Spend, Limits or iPhone icon.
 
-**The Now pill** (`NowChip/index.tsx` mounts `NowPill` as the trigger) shows the
-limit closest to its cap: `nearestLimitChip` picks the provider with the highest
-`usedFraction` among those that report one, and `LimitsBars` draws its tighter
-window. The provider name shows from `chrome-labels` up. With no figure, the limit
-part is absent.
+**The Now pill** (`NowChip/index.tsx` mounts `NowPill` as the trigger) shows one
+ring per connected provider, in the provider order: `UsageRing` puts the provider
+glyph in the centre and fills the stroke clockwise from the top by `usedFraction`,
+in the warning or danger tone from `windowTone`. A provider with no reading keeps
+an empty faint ring. Each ring has a tooltip and an `aria-label` from
+`usageRingLabelOf` ("Codex 93% used, resets 14:30").
 
 **The Now popover** groups running, scripts, usage per provider, and This Mac
 (ports in use and the iPhone link). It says "Nothing is running." when nothing
