@@ -18,7 +18,7 @@ caller asked for.
 
 The rules are the **Every run** tab of the Workflows studio (`EveryRun`,
 opened by `setWorkflowStudioView('every')`). Settings has no Runs page: its
-workspace rail ends on the link row **Run defaults in Workflows**, and
+workspace rail ends on the link row **Run defaults are in Workflows**, and
 every link to the run defaults (`openRunDefaults`, a search hit, the section id
 `general` or `workflow_orchestrator`) passes `isRunDefaultsFocus` in
 `settingRows.ts` and lands here. Search settings and `⌘K` find the link by its

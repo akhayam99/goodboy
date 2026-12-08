@@ -98,7 +98,7 @@ never moves a row under the pointer (`appSections.ts`).
 
 Projects, About you, Models, Permissions, Branches, Replies and commits sit under
 the workspace name (`workspacePages.ts`, `SettingsRailPageGroup`), ending on one
-quiet link row, **Run defaults in Workflows** (`SettingsRailLink`, `isLink`).
+quiet link row, **Run defaults are in Workflows** (`SettingsRailLink`, `isLink`).
 
 - A page carries its title and one line of help; every part is a `Band` with one
   heading style (eyebrow, icon, hint) and help under each field, never in a

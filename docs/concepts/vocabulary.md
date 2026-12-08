@@ -233,7 +233,7 @@ A button or menu entry takes its verb from this table, and the old verb stays a
   end of Look and alerts, and **Secrets in saved scripts** a band of the
   workspace's Permissions page.
 - **Models** is the workspace page that sets what each role runs on. The last
-  workspace row, **Run defaults in Workflows**, opens Workflows, **Every
+  workspace row, **Run defaults are in Workflows**, opens Workflows, **Every
   run**, which holds the run defaults, the edit mode new sessions start in, the
   Lead and the role models. **Limits** is the backup group that holds the
   limits.

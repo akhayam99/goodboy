@@ -88,11 +88,11 @@ describe('settings rail rows', () => {
       'Permissions',
       'Branches',
       'Replies and commits',
-      'Run defaults in Workflows',
+      'Run defaults are in Workflows',
     ]);
     const link = groups
       .flatMap((group) => group.pages)
-      .find((page) => page.label === 'Run defaults in Workflows');
+      .find((page) => page.label === 'Run defaults are in Workflows');
     expect(link?.isLink).toBe(true);
     expect(link?.target).toEqual({ scope: 'workspace', section: 'general' });
   });
