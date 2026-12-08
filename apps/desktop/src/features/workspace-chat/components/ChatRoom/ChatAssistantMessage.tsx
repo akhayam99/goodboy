@@ -30,14 +30,14 @@ const ChatAssistantMessageView = ({ message, workspaceName, onStartWork }: Props
   const attribution = answerAttributionOf({ message });
   if (message.status === 'failed') {
     return (
-      <div data-chat-message="assistant" className="flex flex-col gap-2">
+      <div data-chat-message="assistant" className="flex flex-col gap-tight">
         {hasText ? <Markdown text={message.content} /> : null}
         <Notice
           tone="danger"
           placement="inline"
           role="alert"
           title="No answer"
-          body={message.error ?? 'The provider stopped without an answer.'}
+          body={message.error ?? 'The reply stopped early.'}
         />
       </div>
     );
@@ -47,7 +47,7 @@ const ChatAssistantMessageView = ({ message, workspaceName, onStartWork }: Props
       ref={reveal.rootRef}
       data-chat-message="assistant"
       aria-busy={isWriting ? true : undefined}
-      className="group/answer flex flex-col gap-2"
+      className="group/answer flex flex-col gap-tight"
     >
       {hasText && reveal.text !== '' ? <Markdown text={reveal.text} fresh={reveal.fresh} /> : null}
       {isWriting && reveal.text === '' ? <ChatTyping workspaceName={workspaceName} /> : null}

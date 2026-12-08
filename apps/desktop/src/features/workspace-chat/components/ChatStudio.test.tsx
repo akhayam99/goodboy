@@ -163,7 +163,7 @@ afterEach(() => {
   Reflect.deleteProperty(navigator, 'userActivation');
 });
 
-const composer = (): HTMLElement => screen.getByPlaceholderText('Message an agent');
+const composer = (): HTMLElement => screen.getByPlaceholderText(/^Ask about /);
 
 describe('the Chat first visit', () => {
   it('opens the new chat room at once, with no rail and no button in front of it', async () => {
@@ -256,8 +256,8 @@ describe('the Chat door', () => {
     await renderStudio();
     fireEvent.click(rowButton('Refund idempotency options'));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete chat' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Archive instead' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Chat actions' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Archive' }));
 
     await waitFor(() => expect(openedChat()).toBe(chatIdOf({ key: 'changes' })));
     await act(async () => {
@@ -371,7 +371,7 @@ describe('archived chats in the studio band', () => {
     await useAppStore.getState().loadChats({ workspaceId: CHAT_WORKSPACE_ID });
     render(<Host />);
     await pressChatDoor();
-    fireEvent.click(await screen.findByRole('button', { name: /Archived · 1/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Archived 1/ }));
   };
 
   it('names the archived list in the band and its Chat crumb returns to the list', async () => {
@@ -399,7 +399,7 @@ describe('archived chats in the studio band', () => {
     await useAppStore.getState().loadChats({ workspaceId: CHAT_WORKSPACE_ID });
     render(<Host />);
     await pressChatDoor();
-    fireEvent.click(await screen.findByRole('button', { name: /Archived · 3/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Archived 3/ }));
     fireEvent.click(rowButton('ledger-core retention'));
     await waitFor(() => expect(openedChat()).toBe(chatIdOf({ key: 'ledger' })));
   };
@@ -418,10 +418,9 @@ describe('archived chats in the studio band', () => {
   it('lands on the archived chat below after the open archived one is deleted from the header', async () => {
     await openArchivedTrio();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete chat' }));
-    fireEvent.click(
-      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Delete chat' }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Chat actions' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete' }));
 
     await waitFor(() => expect(openedChat()).toBe(chatIdOf({ key: 'relay' })));
   });

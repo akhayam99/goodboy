@@ -279,8 +279,8 @@ export const TurnIntoWorkPanel = ({
         }
         onClose={onClose}
       >
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-default">
+          <div className="flex flex-col gap-tight">
             <span className="text-meta text-muted-foreground">Start as</span>
             <SegmentedTabs
               ariaLabel="Start as"
@@ -301,7 +301,7 @@ export const TurnIntoWorkPanel = ({
             ) : null}
           </div>
           {brief === null ? (
-            <div aria-busy className="flex flex-col gap-3">
+            <div aria-busy className="flex flex-col gap-default">
               <Skeleton className="h-8 w-full" />
               <Skeleton className="h-24 w-full" />
               <Skeleton className="h-4 w-3/4" />
@@ -309,14 +309,14 @@ export const TurnIntoWorkPanel = ({
             </div>
           ) : (
             <>
-              <label className="flex flex-col gap-2">
+              <label className="flex flex-col gap-tight">
                 <span className="text-meta text-muted-foreground">Title</span>
                 <Input
                   value={brief.title}
                   onChange={(event) => patch({ next: { title: event.target.value } })}
                 />
               </label>
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-tight">
                 <span className="text-meta text-muted-foreground">Goal</span>
                 <AgentComposer
                   kind="document"
@@ -351,7 +351,7 @@ export const TurnIntoWorkPanel = ({
               />
               {mode === 'new' ? (
                 <>
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-tight">
                     <span className="text-meta text-muted-foreground">Folder</span>
                     <ProjectPicker
                       projects={projects}

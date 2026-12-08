@@ -36,7 +36,7 @@ const NO_ATTACHMENTS: ChatComposerMessage['attachments'] = [];
 type SendParams = Pick<ChatComposerMessage, 'text'> &
   Partial<Pick<ChatComposerMessage, 'attachments'>>;
 
-const NEW_CHAT_HEADING = 'New chat';
+const NEW_CHAT_HEADING = 'Chat';
 const RESIZE_LABEL = 'Resize the work panel';
 const SEND_FAILED = "Couldn't send the message";
 const MODEL_FAILED = "Couldn't change the chat model";
@@ -165,7 +165,7 @@ export const ChatRoom = ({ workspaceId, chat, onCreated, onRemoved, onNewChat }:
         onNewChat={onNewChat}
       >
         {isEmpty ? (
-          <PageColumn width="measure" className="flex min-h-0 flex-1 flex-col gap-3">
+          <PageColumn width="measure" className="flex min-h-0 flex-1 flex-col gap-default">
             {failedLoad === null || chatId === null ? null : (
               <Notice
                 tone="danger"
@@ -204,8 +204,8 @@ export const ChatRoom = ({ workspaceId, chat, onCreated, onRemoved, onNewChat }:
               onOpenSession={openSession}
               drafts={drafts}
             />
-            <div className="shrink-0 pb-4 pt-2">
-              <PageColumn width="measure" className="flex flex-col gap-2">
+            <div className="shrink-0 pb-default pt-2">
+              <PageColumn width="measure" className="flex flex-col gap-tight">
                 {composer}
               </PageColumn>
             </div>

@@ -1,5 +1,4 @@
 import type { ChatSummary, WorkspaceId } from '@goodboy/types';
-import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import { NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
 import type { ChatRouting } from '../../../conversation/chatRouting';
@@ -27,13 +26,16 @@ export const ChatRoomComposer = ({
   onRouting,
 }: Props) => {
   const chatId = chat?.id ?? null;
+  const workspaceName = useAppStore(
+    (state) => state.workspaces.find((workspace) => workspace.id === workspaceId)?.name ?? '',
+  );
   const stream = useAppStore((state) => (chatId === null ? undefined : state.chatStreams[chatId]));
   const stopChatReply = useAppStore((state) => state.stopChatReply);
   const restoreChats = useAppStore((state) => state.restoreChats);
   const reportError = useAppStore((state) => state.reportError);
 
   return (
-    <div className="flex w-full flex-col gap-2">
+    <div className="flex w-full flex-col gap-tight">
       {chat === null || chat.archivedAt === null ? null : (
         <ChatArchivedBanner
           onRestore={() => {
@@ -51,7 +53,7 @@ export const ChatRoomComposer = ({
       <ChatComposer
         workspaceId={workspaceId}
         chatId={chatId}
-        placeholder={NAMES.messageAnAgent}
+        placeholder={`Ask about ${workspaceName}`}
         routing={routing}
         isStreaming={stream !== undefined}
         isStopping={stream?.isStopping === true}

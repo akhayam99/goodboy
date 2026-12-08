@@ -61,7 +61,7 @@ const CHAT_GROUPS = [
   { key: 'pinned', title: 'Pinned' },
   { key: 'today', title: 'Today' },
   { key: 'week', title: 'This week' },
-  { key: 'idle', title: 'Idle' },
+  { key: 'idle', title: 'Earlier' },
 ] as const satisfies ReadonlyArray<{ readonly key: keyof ChatGroupRows; readonly title: string }>;
 
 const SELECTION_VERB_IDS = ['chats.archive', 'chats.delete'];
@@ -303,7 +303,7 @@ export const ChatList = ({
   return (
     <div
       ref={rootRef}
-      className="@container/chat-list relative flex min-h-0 flex-1 flex-col gap-2 px-2 pt-2"
+      className="@container/chat-list relative flex min-h-0 flex-1 flex-col gap-tight px-2 pt-2"
     >
       <SearchField
         inputRef={searchRef}
@@ -317,7 +317,7 @@ export const ChatList = ({
           ref={listRef}
           aria-label="Chats"
           data-selecting={selectedIds.length > 0}
-          className="group/select-list flex flex-col gap-3 pb-3 pr-4"
+          className="group/select-list flex flex-col gap-section pb-default pr-4"
         >
           {CHAT_GROUPS.map(({ key, title }) => (
             <ChatListGroup
@@ -366,13 +366,13 @@ export const ChatList = ({
             type="button"
             onClick={() => setIsArchivedView(true)}
             className={cn(
-              'flex h-8 w-full items-center gap-2 rounded-md px-2 text-meta text-muted-foreground hover:text-foreground',
+              'flex h-8 w-full items-center gap-tight rounded-md px-2 text-meta text-muted-foreground hover:text-foreground',
               ROW_INTERACTIVE,
             )}
           >
             <CONCEPT_ICONS.archive size={ICON_SIZE.control} aria-hidden />
             <span className="min-w-0 flex-1 truncate text-left">
-              Archived · {archivedChats.length}
+              Archived {archivedChats.length}
             </span>
             <ChevronRight size={ICON_SIZE.control} aria-hidden />
           </button>

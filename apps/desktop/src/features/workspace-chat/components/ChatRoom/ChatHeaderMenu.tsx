@@ -1,11 +1,11 @@
-import { IconButton } from '@goodboy/ui';
+import { useMemo } from 'react';
 import type { ChatSummary } from '@goodboy/types';
-import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { useShowToast } from '../../../../shared/components/Toast/useShowToast';
 import { useAppStore } from '../../../../store';
 import { NOTHING_CHANGED } from '../../../../store/slices/notifications/errorRecovery';
 import { offerArchiveUndo } from '../../offerArchiveUndo';
-import { ChatDeleteConfirm } from '../ChatList/ChatDeleteConfirm';
+import { ObjectOverflowMenu } from '../../../actions/ObjectOverflowMenu';
+import type { ObjectTarget } from '../../../actions/types';
 
 type FailureParams = {
   readonly title: string;
@@ -17,7 +17,7 @@ type Props = {
   readonly onRemoved: () => void;
 };
 
-export const ChatHeaderDelete = ({ chat, onRemoved }: Props) => {
+export const ChatHeaderMenu = ({ chat, onRemoved }: Props) => {
   const deleteChats = useAppStore((state) => state.deleteChats);
   const archiveChats = useAppStore((state) => state.archiveChats);
   const showToast = useShowToast();
@@ -57,24 +57,28 @@ export const ChatHeaderDelete = ({ chat, onRemoved }: Props) => {
     onRemoved();
   };
 
+  const target = useMemo<ObjectTarget>(
+    () => ({
+      kind: 'chat',
+      facts: {
+        chatId,
+        title,
+        isPinned: chat.pinnedAt !== null,
+        isUnread: false,
+        onToggleUnread: () => undefined,
+        onTogglePin: () => undefined,
+        onArchive: () => void archive(),
+        onDelete: remove,
+      },
+    }),
+    [chatId, title, chat.pinnedAt, archive, remove],
+  );
+
   return (
-    <ChatDeleteConfirm
-      title={title}
-      canArchive={chat.archivedAt === null}
-      onDelete={remove}
-      onArchive={archive}
-      trigger={({ isArmed, arm }) => (
-        <IconButton
-          icon={CONCEPT_ICONS.delete}
-          label="Delete chat"
-          tooltip="Delete chat"
-          variant="ghost"
-          aria-expanded={isArmed}
-          aria-haspopup="dialog"
-          className="hover:text-danger"
-          onClick={arm}
-        />
-      )}
+    <ObjectOverflowMenu
+      target={target}
+      label="Chat actions"
+      only={chat.archivedAt === null ? ['chat.archive', 'chat.delete'] : ['chat.delete']}
     />
   );
 };

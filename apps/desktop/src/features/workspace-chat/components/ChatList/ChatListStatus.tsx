@@ -21,7 +21,7 @@ export const ChatListStatus = ({
 }: Props) => {
   if (loadState === 'loading') {
     return (
-      <div aria-busy="true" className="flex flex-col gap-3">
+      <div aria-busy="true" className="flex flex-col gap-default">
         {[0, 1, 2].map((index) => (
           <SkeletonRow key={index} label="Loading chats" />
         ))}

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { Button, ScrollFade, SearchField, tintClasses } from '@goodboy/ui';
+import { IconButton, ScrollFade, SearchField, tintClasses } from '@goodboy/ui';
 import type { ChatId, ChatSummary } from '@goodboy/types';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
 import { StudioTrail } from '../../../../shared/components/StudioShell/StudioTrail';
@@ -8,7 +8,6 @@ import { useRowFocusKeys } from '../../../../shared/hooks/useRowFocusKeys';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { formatSpan } from '../../../../shared/utils/time/formatSpan';
 import { ChatArchivedRow } from './ChatArchivedRow';
-import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 import { ChatPurgeConfirm } from './ChatPurgeConfirm';
 import type { RemovedChats } from '../../nextChatAfter';
 import { NAMES } from '../../../../shared/utils/names';
@@ -48,7 +47,7 @@ export const ChatArchivedView = ({
   const deleteOne = (chatId: ChatId): Promise<void> => onDelete({ removedIds: [chatId], order });
 
   return (
-    <div ref={rootRef} className="flex min-h-0 flex-1 flex-col gap-2 px-2 pt-2">
+    <div ref={rootRef} className="flex min-h-0 flex-1 flex-col gap-tight px-2 pt-2">
       <StudioTrail
         segments={[
           {
@@ -61,19 +60,39 @@ export const ChatArchivedView = ({
           { id: 'archived', label: 'Archived', icon: CONCEPT_ICONS.chat },
         ]}
       />
-      <h2 className="text-heading text-foreground">Archived</h2>
-      <SearchField
-        inputRef={searchRef}
-        value={query}
-        onChange={setQuery}
-        placeholder={NAMES.searchArchivedChats}
-        ariaLabel={NAMES.searchArchivedChats}
-      />
+      <div className="flex items-center gap-tight">
+        <div className="min-w-0 flex-1">
+          <SearchField
+            inputRef={searchRef}
+            value={query}
+            onChange={setQuery}
+            placeholder={NAMES.searchArchivedChats}
+            ariaLabel={NAMES.searchArchivedChats}
+          />
+        </div>
+        {chats.length === 0 ? null : (
+          <ChatPurgeConfirm
+            count={chats.length}
+            onDelete={() => onDelete({ removedIds: chats.map((chat) => chat.id), order })}
+            trigger={({ arm }) => (
+              <IconButton
+                icon={CONCEPT_ICONS.delete}
+                label="Delete all"
+                tooltip="Delete all"
+                variant="ghost"
+                aria-haspopup="dialog"
+                className="hover:text-danger"
+                onClick={arm}
+              />
+            )}
+          />
+        )}
+      </div>
       <ScrollFade className="flex-1">
-        <nav aria-label="Archived chats" className="flex flex-col gap-0.5 pb-3 pr-4">
+        <nav aria-label="Archived chats" className="flex flex-col gap-0.5 pb-default pr-4">
           {shown.length === 0 ? (
-            <p className="px-2 py-4 text-meta text-faint-foreground">
-              {chats.length === 0 ? 'No archived chats' : 'No archived chats match'}
+            <p className="px-2 py-default text-meta text-faint-foreground">
+              {chats.length === 0 ? 'No archived chats' : 'No matches'}
             </p>
           ) : (
             <ul className="flex flex-col gap-0.5">
@@ -94,25 +113,6 @@ export const ChatArchivedView = ({
           )}
         </nav>
       </ScrollFade>
-      {chats.length === 0 ? null : (
-        <div className="shrink-0 pb-2">
-          <ChatPurgeConfirm
-            count={chats.length}
-            onDelete={() => onDelete({ removedIds: chats.map((chat) => chat.id), order })}
-            trigger={({ arm }) => (
-              <Button
-                {...actionButtonLookOf({ verb: 'chat.delete', variant: 'ghost' })}
-                size="sm"
-                className="w-full justify-start"
-                aria-haspopup="dialog"
-                onClick={arm}
-              >
-                Delete all archived
-              </Button>
-            )}
-          />
-        </div>
-      )}
     </div>
   );
 };

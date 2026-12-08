@@ -43,17 +43,17 @@ export const ChatEmpty = ({
       data-chat-stage=""
       className="flex min-h-0 w-full flex-1 flex-col items-center justify-center motion-safe:-translate-y-6"
     >
-      <div className="flex w-full flex-col items-center gap-4">
+      <div className="flex w-full flex-col items-center gap-default">
         <ChatIcon size={ICON_SIZE.control} aria-hidden className="text-muted-foreground" />
         {isLoading ? (
           <Skeleton className="h-3 w-48 rounded-sm" />
         ) : (
-          <div className="flex flex-col items-center gap-1 text-center">
+          <div className="flex flex-col items-center gap-tight text-center">
             <h2 className="text-title text-foreground">{`Ask about ${workspaceName}`}</h2>
             <p className="text-body text-muted-foreground">
               {hasProjects
-                ? `Answers read the code and history of ${joinNames({ names: projectNames })}.`
-                : 'Add a project so answers can read its code.'}
+                ? `Reads ${joinNames({ names: projectNames })}.`
+                : 'Add a project to ask about its code.'}
             </p>
             {hasProjects ? null : (
               <Button variant="secondary" size="sm" onClick={onAddProject}>
@@ -71,7 +71,7 @@ export const ChatEmpty = ({
                   type="button"
                   onClick={() => onAsk(suggestion)}
                   className={cn(
-                    'group flex h-9 w-full items-center gap-2 rounded-md px-3 text-left text-meta text-muted-foreground hover:text-foreground',
+                    'group flex h-9 w-full items-center gap-tight rounded-md px-3 text-left text-meta text-muted-foreground hover:text-foreground',
                     ROW_INTERACTIVE,
                   )}
                 >

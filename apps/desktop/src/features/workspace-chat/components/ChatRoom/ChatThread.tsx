@@ -90,7 +90,7 @@ export const ChatThread = ({
         <ol
           aria-label="Messages"
           data-reading-region=""
-          className="flex w-full flex-col gap-4 pb-5 pt-2 select-text"
+          className="flex w-full flex-col gap-default pb-section pt-2 select-text"
         >
           {messages.map((message) => (
             <Fragment key={message.id}>

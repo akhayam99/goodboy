@@ -176,7 +176,7 @@ const ChatListRowView = ({
         isSelected={isSelected}
         onOpen={() => onSelect(chatId)}
         frameClassName={cn('group group/select-row', isChecked && 'bg-selected')}
-        className="flex min-w-0 items-start gap-2 py-2 pl-2 pr-1"
+        className="flex min-w-0 items-start gap-tight py-2 pl-2 pr-1"
         dataAttributes={{ 'data-select-id': chatId }}
         menu={menu}
       >

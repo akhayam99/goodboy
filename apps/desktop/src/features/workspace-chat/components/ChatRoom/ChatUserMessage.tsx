@@ -10,7 +10,7 @@ type Props = {
 const ChatUserMessageView = ({ message }: Props) => (
   <UserText text={message.content} at={message.createdAt}>
     {message.attachments.length === 0 ? null : (
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-tight">
         {message.attachments.map((attachment) => (
           <ChatImageTile key={attachment.id} attachment={attachment} />
         ))}
