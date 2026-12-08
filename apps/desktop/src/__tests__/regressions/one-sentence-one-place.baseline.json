@@ -1,14 +1,5 @@
 {
-  "keychain": {
-    "features/calendar/connect/calendarConnectCopy.ts": 1,
-    "features/calendar/connect/connectCalendarLink.ts": 1,
-    "features/companion/components/IphoneEntry/faultStateOf.ts": 1,
-    "features/connections/components/CustomProviders/AddCustomProviderForm/index.tsx": 1,
-    "features/integrations/components/IntegrationCredentialPicker/CredentialRow.tsx": 1,
-    "features/integrations/github/GithubAccountRows/AllWorkspacesRow.tsx": 1,
-    "features/settings/components/SettingsStudio/AppResetSection.tsx": 2,
-    "features/settings/settingRows.ts": 1
-  },
+  "keychain": {},
   "own-servers": {},
   "name-median-wall-clock": {},
   "name-waiting-on-open-questions": {}

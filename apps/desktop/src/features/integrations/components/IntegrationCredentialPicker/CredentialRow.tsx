@@ -58,7 +58,7 @@ export const CredentialRow = ({
         tooltip={
           usedBy > 0
             ? `${usageLabel({ usedBy })}. Disconnect it there before removing the key.`
-            : 'Remove this key from the keychain'
+            : 'Remove this saved key'
         }
         onClick={onForget}
       />

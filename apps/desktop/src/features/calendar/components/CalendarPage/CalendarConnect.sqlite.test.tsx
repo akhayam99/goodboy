@@ -392,7 +392,7 @@ describe('connecting a calendar on the calendar page', () => {
     typeLink('https://calendar.northwind.example/ical/basic.ics');
     fireEvent.click(connectLinkButton());
 
-    await screen.findByText("The calendar wasn't saved, and its link was taken off the Keychain.");
+    await screen.findByText("The calendar wasn't saved, and its link was removed.");
     expect(invokedWith('calendar_ics_remove')).toEqual([{ id: LINK_ID }]);
     expect(screen.getByRole('button', { name: 'Retry' }).getAttribute('type')).toBe('submit');
   });

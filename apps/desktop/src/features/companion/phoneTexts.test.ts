@@ -69,7 +69,7 @@ describe('the words for a phone, from one place', () => {
     const fault = (code: BridgeFault['code']): BridgeFault => ({ code, message: 'long text' });
 
     expect(faultStateOf({ fault: fault('file_unreadable') })).toBe('Keys unreadable');
-    expect(faultStateOf({ fault: fault('keychain_unavailable') })).toBe('Keychain unavailable');
+    expect(faultStateOf({ fault: fault('keychain_unavailable') })).toBe('Key storage unavailable');
     expect(faultStateOf({ fault: fault('key_mismatch') })).toBe("Keys don't match");
   });
 });

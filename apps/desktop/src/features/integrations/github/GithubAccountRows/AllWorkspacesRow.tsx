@@ -26,7 +26,7 @@ export const AllWorkspacesRow = ({ status }: Props) => {
       <IntegrationConnectedRow
         provider="github"
         primary={patLabel({ status })}
-        disconnectDescription="Deletes the all-workspaces GitHub key from your keychain. Workspace keys and the gh CLI login stay."
+        disconnectDescription="Deletes the all-workspaces GitHub key. Workspace keys and the gh CLI login stay."
         onDisconnect={async () => {
           await clearGithubToken({ workspaceId: null });
         }}
