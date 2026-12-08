@@ -1,5 +1,5 @@
 import { Pin } from '@goodboy/ui/icons';
-import { cn, IconButton, InteractiveRow, SELECTED_ROW_CLASSES, Tooltip } from '@goodboy/ui';
+import { IconButton, InteractiveRow, SELECTED_ROW_CLASSES, Tooltip } from '@goodboy/ui';
 
 import type { RunnableScript } from '../../buildSessionScripts';
 import { RunToggle } from './RunToggle';
@@ -18,7 +18,7 @@ type Props = {
 };
 
 const ROW_CLASS = 'flex h-8 items-center gap-tight px-2';
-const DIM_CLASS = 'group opacity-70 transition-opacity focus-within:opacity-100 hover:opacity-100';
+const DIM_CLASS = 'opacity-70 transition-opacity focus-within:opacity-100 hover:opacity-100';
 
 export const SuggestedRow = ({
   script,
@@ -42,7 +42,7 @@ export const SuggestedRow = ({
       {lastRun === null ? null : (
         <span className="shrink-0 text-meta text-faint-foreground">{lastRun}</span>
       )}
-      <span className={cn(SCRIPT_ROW_CELL.action, SCRIPT_ROW_CELL.resting)}>
+      <span className={SCRIPT_ROW_CELL.action}>
         <IconButton
           icon={Pin}
           label={`Pin ${script.name}`}

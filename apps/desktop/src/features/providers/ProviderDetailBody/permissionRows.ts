@@ -72,7 +72,7 @@ const rulesRow = ({ providerId }: Params): PermissionRow =>
         key: 'rules',
         label: 'Rules',
         verdict: { ...MISSING, word: 'Not followed' },
-        detail: 'Allow and Deny rules are not followed.',
+        detail: "Allow and Deny rules aren't followed.",
       };
 
 const ROLE_LIMITS_ROW: PermissionRow = {

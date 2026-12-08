@@ -4,7 +4,7 @@ import { storageFolderBucket } from '../../../../store/slices/storage/classifySt
 import type { StorageFolder, StorageFolderStatus } from '../../../../store/slices/storage/types';
 import { openFolder } from '../../../open/openFolder';
 import { revealInFileManager } from '../../../../shared/lib/reveal';
-import { openGuideChapter } from '../../../settings/openGuideChapter';
+import { openGuideChapter } from '../../../../shared/navigation/openGuideChapter';
 import type { WorktreeActionTarget } from '../../../actions/types';
 import type { WorktreeRemoveIntent } from '../../../actions/kinds/worktree';
 import type { RemoveIntent } from './folderRemoveCopyOf';

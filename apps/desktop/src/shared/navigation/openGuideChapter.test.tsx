@@ -14,7 +14,7 @@ import {
   type StoryStore,
 } from '../../store/storyHarness';
 import { HelpStudio } from '../../app/components/HelpStudio';
-import { clearGuideChapter, peekGuideChapter } from './components/GuideStudio/guideChapterRequest';
+import { clearGuideChapter, peekGuideChapter } from './guideChapterRequest';
 import { openGuideChapter } from './openGuideChapter';
 
 let useAppStore: StoryStore;

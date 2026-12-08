@@ -26,7 +26,7 @@ export const ExplorePathLine = ({ entry, shouldShowName = false }: Props) => {
   return (
     <p
       data-slot="explore-file-meta"
-      className="flex min-w-0 items-baseline gap-2 px-4 pb-2 pt-4 text-meta text-muted-foreground"
+      className="flex min-w-0 items-baseline gap-tight px-default pb-2 pt-default text-meta text-muted-foreground"
     >
       {folder === '' && !shouldShowName ? null : (
         <span data-slot="explore-file-path" className="flex min-w-0 items-baseline font-mono">

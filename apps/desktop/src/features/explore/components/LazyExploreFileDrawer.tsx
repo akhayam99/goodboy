@@ -20,7 +20,7 @@ export const LazyExploreFileDrawer = ({
 }: Props) => (
   <Suspense
     fallback={
-      <p role="status" className="px-4 py-4 text-meta text-muted-foreground">
+      <p role="status" className="px-default py-default text-meta text-muted-foreground">
         Opening the file
       </p>
     }

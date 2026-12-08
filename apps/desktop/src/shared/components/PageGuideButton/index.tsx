@@ -1,7 +1,7 @@
 import { CircleHelp } from '@goodboy/ui/icons';
 import { IconButton } from '@goodboy/ui';
-import { GUIDE_PAGES, type GuidePageId } from '../navigation/guidePages';
-import { openGuideChapter } from '../../features/settings/openGuideChapter';
+import { GUIDE_PAGES, type GuidePageId } from '../../navigation/guidePages';
+import { openGuideChapter } from '../../navigation/openGuideChapter';
 
 type Props = {
   readonly place: GuidePageId;

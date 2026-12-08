@@ -49,7 +49,7 @@ export const LinearConnectSteps = ({
     {
       id: 'open-linear',
       title: 'Create an API key in Linear',
-      help: "Under Security & access, New API key, with Read and Write access. If you can't create one, ask a Linear admin.",
+      help: 'In Security & access, create an API key with Read and Write access.',
       status: step1Done ? 'done' : 'current',
       content: step1Done ? undefined : (
         <Button

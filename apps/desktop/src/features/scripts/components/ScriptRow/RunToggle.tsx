@@ -1,5 +1,5 @@
 import { Play, Square } from '@goodboy/ui/icons';
-import { cn, ICON_SIZE, IconButton } from '@goodboy/ui';
+import { ICON_SIZE, IconButton } from '@goodboy/ui';
 
 import { SCRIPT_ROW_CELL } from './scriptRowCells';
 
@@ -12,7 +12,7 @@ type Props = {
 };
 
 export const RunToggle = ({ name, isRunning, blockedReason, onRun, onStop }: Props) => (
-  <span className={cn(SCRIPT_ROW_CELL.action, !isRunning && SCRIPT_ROW_CELL.resting)}>
+  <span className={SCRIPT_ROW_CELL.action}>
     {isRunning ? (
       <IconButton
         size="xs"

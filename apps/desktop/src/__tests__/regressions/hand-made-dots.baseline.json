@@ -6,6 +6,5 @@
   "apps/desktop/src/features/settings/components/SettingsStudio/BranchTemplateField/BranchTemplateOption.tsx": 1,
   "apps/desktop/src/shared/components/AnswerOptionRow/SelectionIndicator.tsx": 1,
   "apps/desktop/src/shared/components/RoutingPicker/ProviderGrid.tsx": 1,
-  "packages/ui/src/components/Markdown/index.tsx": 1,
-  "packages/ui/src/components/StageTrack.tsx": 1
+  "packages/ui/src/components/Markdown/index.tsx": 1
 }

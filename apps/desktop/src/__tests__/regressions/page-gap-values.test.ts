@@ -1,6 +1,4 @@
 // @vitest-environment node
-import { existsSync } from 'fs';
-import { join } from 'path';
 import { describe, expect, it } from 'vitest';
 import { SPACE_PX } from '@goodboy/ui';
 import { failOnSlack } from './failOnSlack';
@@ -74,17 +72,14 @@ describe('a page folder uses at most three gap values between blocks', () => {
     expect(pageFoldersOf().length).toBeGreaterThan(30);
   });
 
-  it.skipIf(existsSync(join(__dirname, BASELINE_FILE)))(
-    'keeps every page folder on tight, default and section once the baseline is gone',
-    () => {
-      const off = pageFoldersOf().flatMap(({ folder, files }) =>
-        distinctOf({ values: files.flatMap(({ text }) => gapValuesOf({ text })) })
-          .filter((value) => !SCALE_PX.includes(value))
-          .map((value) => `  - ${folder}: ${value}px`),
-      );
-      expect(off, off.join('\n')).toEqual([]);
-    },
-  );
+  it('keeps every page folder on tight, default and section once the baseline is gone', () => {
+    const off = pageFoldersOf().flatMap(({ folder, files }) =>
+      distinctOf({ values: files.flatMap(({ text }) => gapValuesOf({ text })) })
+        .filter((value) => !SCALE_PX.includes(value))
+        .map((value) => `  - ${folder}: ${value}px`),
+    );
+    expect(off, off.join('\n')).toEqual([]);
+  });
 
   it('adds no gap value to a page folder beyond its baseline', () => {
     const current = measure();

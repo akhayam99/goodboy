@@ -10,12 +10,10 @@ import { FilterButton } from '../../../../shared/components/FilterButton';
 import { useAppStore } from '../../../../store';
 import { mapNotificationAction } from '../NotificationToastBridge/mapNotificationAction';
 import { useListKeys } from '../../../../shared/hooks/useListKeys';
-import { groupByDay } from '../../../../shared/utils/groupByDay';
-import { notificationGroupKey, sortNotificationGroupsNewestFirst } from '../../grouping';
+import { notificationGroupKey } from '../../grouping';
 import {
   NO_NOTIFICATION_FILTERS,
   countNotificationFacets,
-  filterNotificationGroups,
   notificationMatches,
   type NotificationFilters,
 } from '../../facets';
@@ -23,6 +21,7 @@ import { NotificationRow } from '../NotificationRow';
 import { NotificationFacetRail } from './NotificationFacetRail';
 import { NotificationsSkeleton } from './NotificationsSkeleton';
 import { NotificationsHeaderActions } from './NotificationsHeaderActions';
+import { visibleDaysOf } from './visibleDaysOf';
 import { revealNotificationGroup } from './revealNotificationGroup';
 import type { NotificationsFacts } from '../../../actions/kinds/notifications';
 
@@ -56,15 +55,10 @@ export const NotificationsStudio = ({ onClose }: Props) => {
     void loadNotifications();
   }, [loadNotifications]);
 
-  const groups = sortNotificationGroupsNewestFirst({ notifications });
-  const visibleGroups = filterNotificationGroups({ groups, filters });
-  const days = groupByDay({
-    items: visibleGroups,
-    timestampOf: (group) => group[0]?.ts ?? '',
-    now: new Date(),
+  const { visibleGroups, days, orderedGroups, visibleKeys } = visibleDaysOf({
+    notifications,
+    filters,
   });
-  const orderedGroups = days.flatMap((entry) => entry.items);
-  const visibleKeys = orderedGroups.map((group) => notificationGroupKey({ group }));
   const counts = countNotificationFacets({
     buckets,
     filters,

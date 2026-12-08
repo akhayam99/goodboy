@@ -1,7 +1,7 @@
 import { ShieldCheck } from '@goodboy/ui/icons';
 import { ICON_SIZE } from '@goodboy/ui';
 
-const TRUST_COPY = 'You sign in with the provider. Goodboy never sees your credentials.';
+const TRUST_COPY = 'You sign in with the provider. Your credentials stay with the provider.';
 
 export const TrustNote = () => {
   return (

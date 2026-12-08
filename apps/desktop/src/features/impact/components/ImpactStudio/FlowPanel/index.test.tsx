@@ -3,7 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import type { FlowHealth } from '@goodboy/db';
-import { FlowPanel } from './FlowPanel';
+import { FlowPanel } from '.';
 
 afterEach(cleanup);
 
@@ -51,8 +51,8 @@ describe('FlowPanel', () => {
   it('writes the budget alert count with the right plural', () => {
     renderFlow();
 
-    expect(screen.getByText('1 budget alert')).toBeDefined();
-    expect(screen.getByText('1 over a day')).toBeDefined();
+    screen.getByText('1 budget alert');
+    screen.getByText('1 over a day');
   });
 
   it('names the duration columns once, not on every row', () => {

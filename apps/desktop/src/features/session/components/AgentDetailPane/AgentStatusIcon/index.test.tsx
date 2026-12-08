@@ -3,9 +3,9 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import type { AgentStatus } from '@goodboy/types';
-import { AgentStatusIcon } from './AgentStatusIcon';
-import { describeAgentStatus } from '../../agent-status';
-import { stateDescription } from '../../../../shared/utils/statePresentation';
+import { AgentStatusIcon } from '.';
+import { describeAgentStatus } from '../../../agent-status';
+import { stateDescription } from '../../../../../shared/utils/statePresentation';
 
 afterEach(cleanup);
 
@@ -24,7 +24,7 @@ describe('AgentStatusIcon', () => {
     render(<AgentStatusIcon status={status} />);
 
     const name = stateDescription({ presentation: describeAgentStatus({ status }) });
-    expect(screen.getByRole('img', { name })).toBeDefined();
+    screen.getByRole('img', { name });
   });
 
   it('never leaves a status readable by colour alone', () => {

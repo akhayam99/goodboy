@@ -43,9 +43,6 @@
   "apps/desktop/src/features/review/components/WriteReview/ReviewPanelButton.tsx": {
     "submit review at the end of the review pane header": 1
   },
-  "apps/desktop/src/features/session/components/AgentDetailPane/AgentUsageFooter.tsx": {
-    "detail button at the end of the usage footer": 1
-  },
   "apps/desktop/src/features/session/components/SessionOverviewPane/LinkIssueAction.tsx": {
     "trailing action of the Linked label row": 1
   },

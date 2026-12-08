@@ -31,7 +31,7 @@ export const SessionsHeader = ({
           isOnColumn
           rhythm="section"
           title={NAMES.board}
-          actions={
+          toolbar={
             <SessionFilterPopover
               workspaceId={workspaceId}
               sessions={filterSessions}

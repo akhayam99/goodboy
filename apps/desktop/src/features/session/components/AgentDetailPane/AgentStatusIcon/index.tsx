@@ -1,7 +1,7 @@
 import { ICON_SIZE, StatusDot, tintClasses, Tooltip } from '@goodboy/ui';
 import type { AgentStatus } from '@goodboy/types';
-import { describeAgentStatus } from '../../agent-status';
-import { stateDescription } from '../../../../shared/utils/statePresentation';
+import { describeAgentStatus } from '../../../agent-status';
+import { stateDescription } from '../../../../../shared/utils/statePresentation';
 
 type Props = {
   readonly status: AgentStatus;

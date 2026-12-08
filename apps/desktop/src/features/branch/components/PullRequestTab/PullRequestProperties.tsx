@@ -48,7 +48,7 @@ export const PullRequestProperties = ({
     aria-label="Properties"
     role="group"
     data-slot="side-column"
-    className="flex min-w-0 flex-wrap gap-x-8 gap-y-8 @[880px]:flex-col @[880px]:flex-nowrap"
+    className="flex min-w-0 flex-wrap gap-x-section gap-y-section @[880px]:flex-col @[880px]:flex-nowrap"
   >
     <ReviewersProperty
       sessionId={sessionId}

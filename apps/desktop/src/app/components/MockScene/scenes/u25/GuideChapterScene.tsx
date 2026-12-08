@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { HelpStudio } from '../../../HelpStudio';
-import { requestGuideChapter } from '../../../../../features/settings/components/GuideStudio/guideChapterRequest';
+import { requestGuideChapter } from '../../../../../shared/navigation/guideChapterRequest';
 
 const noop = () => undefined;
 

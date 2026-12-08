@@ -62,6 +62,8 @@ const MIN_HEIGHT: Record<DialogSize, string> = {
   full: 'min-h-screen',
 };
 
+const DEFAULT_BODY_CLASS = 'gap-default px-inset py-inset';
+
 const SMALL_VIEWPORT = 'max-md:w-screen max-md:h-screen max-md:max-h-screen max-md:max-w-none';
 
 const FIRST_FOCUSABLE =
@@ -245,10 +247,7 @@ export const Dialog = ({
             <div ref={bodyRef} className="min-w-0 flex-1">
               <ScrollFade
                 className="min-w-0 flex-1 text-body"
-                viewportClassName={cn(
-                  'flex flex-col',
-                  bodyClassName ?? 'gap-default px-inset py-inset',
-                )}
+                viewportClassName={cn('flex flex-col', bodyClassName ?? DEFAULT_BODY_CLASS)}
               >
                 {children}
               </ScrollFade>
@@ -258,10 +257,7 @@ export const Dialog = ({
           <div ref={bodyRef} className="min-h-0 flex-1">
             <ScrollFade
               className="min-h-0 flex-1 text-body"
-              viewportClassName={cn(
-                'flex flex-col',
-                bodyClassName ?? 'gap-default px-inset py-inset',
-              )}
+              viewportClassName={cn('flex flex-col', bodyClassName ?? DEFAULT_BODY_CLASS)}
             >
               {children}
             </ScrollFade>

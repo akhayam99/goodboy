@@ -38,7 +38,7 @@ import {
   hydrateOnboardingFromDb,
 } from '../../onboarding/onboardingSettings';
 import { GUIDE_CHAPTERS } from '../../settings/components/GuideStudio/guideChapters';
-import { peekGuideChapter } from '../../settings/components/GuideStudio/guideChapterRequest';
+import { peekGuideChapter } from '../../../shared/navigation/guideChapterRequest';
 import { useThemeStore } from '../../../shared/lib/theme';
 import { useCommandEntries } from './useCommandEntries';
 

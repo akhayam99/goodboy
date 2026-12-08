@@ -2,7 +2,11 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { StudioRailLayout, useStudioRailFold } from '@goodboy/ui';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
 import { GUIDE_CHAPTERS } from './guideChapters';
-import { clearGuideChapter, onGuideChapterRequest, peekGuideChapter } from './guideChapterRequest';
+import {
+  clearGuideChapter,
+  onGuideChapterRequest,
+  peekGuideChapter,
+} from '../../../../shared/navigation/guideChapterRequest';
 import { ChapterPage, type GuideFlash } from './parts/ChapterPage';
 import { GuideRail } from './parts/GuideRail';
 import { resolveGuideChapter } from './resolveGuideChapter';

@@ -15,7 +15,7 @@ export const PaneFrame = ({ isSplit, columnWidth, viewportRef, head, children }:
       {isSplit ? (
         head
       ) : (
-        <PageColumn width={columnWidth} className="flex flex-col gap-default pb-4">
+        <PageColumn width={columnWidth} className="flex flex-col gap-default pb-default">
           {head}
         </PageColumn>
       )}

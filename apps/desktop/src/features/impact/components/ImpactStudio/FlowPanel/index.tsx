@@ -2,15 +2,16 @@ import type { AgentDurations, FlowHealth } from '@goodboy/db';
 import type { SessionId } from '@goodboy/types';
 import type { RefObject } from 'react';
 import { StatCard, EmptyState, SectionHeader, StatCardsSkeleton } from '@goodboy/ui';
-import type { QueryResult } from '../../../../shared/types/queryResult';
-import { countNoun } from '../../../../shared/utils/countNoun';
-import { formatHours } from '../../utils/formatHours';
-import { SessionRows } from './SessionRows';
+import type { QueryResult } from '../../../../../shared/types/queryResult';
+import { countNoun } from '../../../../../shared/utils/countNoun';
+import { formatHours } from '../../../utils/formatHours';
+import { SessionRows } from '../SessionRows';
 import { StudioWidget } from '@goodboy/ui';
-import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
-import { NOT_LOADED_HINT, UNKNOWN_VALUE } from '../../../../shared/utils/unknownValue';
+import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../../shared/components/conceptIcons';
+import { NAMES } from '../../../../../shared/utils/names';
+import { NOT_LOADED_HINT, UNKNOWN_VALUE } from '../../../../../shared/utils/unknownValue';
 
-const FLOW_TILE_LABELS = ['Median wait for you', 'Waiting on you', 'Failed agents'] as const;
+const FLOW_TILE_LABELS = ['Median wait for you', NAMES.needsYou, 'Failed agents'] as const;
 
 type Props = {
   readonly sectionRef: RefObject<HTMLElement | null>;
@@ -49,7 +50,7 @@ export const FlowPanel = ({
                 hint={`${health.answeredQuestions} answered`}
               />
               <StatCard
-                label="Waiting on you"
+                label={NAMES.needsYou}
                 value={String(health.questionBlockedSessions)}
                 hint={`${health.staleQuestions} over a day`}
               />

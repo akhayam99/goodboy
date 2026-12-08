@@ -1,11 +1,11 @@
 import { useCallback, useState } from 'react';
 import { Disclosure, Switch } from '@goodboy/ui';
-import { useAwayAlertsStore } from '../../../../notifications/away/awayAlertsStore';
-import { CALL_CHIP_DETAILS, CALL_CHIP_HELP, CALL_CHIP_LABEL } from '../../../callChipHelp';
-import { useSettingSave } from '../../../hooks/useSettingSave';
-import { settingRowKey } from '../../../settingRowKey';
-import { SWITCH_SETTING } from '../../../switchSetting';
-import { SettingRow } from '../SettingRow';
+import { useAwayAlertsStore } from '../../../../../notifications/away/awayAlertsStore';
+import { CALL_CHIP_DETAILS, CALL_CHIP_HELP, CALL_CHIP_LABEL } from '../../../../callChipHelp';
+import { useSettingSave } from '../../../../hooks/useSettingSave';
+import { settingRowKey } from '../../../../settingRowKey';
+import { SWITCH_SETTING } from '../../../../switchSetting';
+import { SettingRow } from '../../SettingRow';
 
 type WriteParams<Value> = {
   readonly value: Value;

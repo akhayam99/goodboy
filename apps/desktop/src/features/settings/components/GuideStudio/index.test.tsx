@@ -15,7 +15,11 @@ import {
 } from '../../../../store/storyHarness';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { GUIDE_CHAPTERS, GUIDE_GROUP_LABEL } from './guideChapters';
-import { clearGuideChapter, peekGuideChapter, requestGuideChapter } from './guideChapterRequest';
+import {
+  clearGuideChapter,
+  peekGuideChapter,
+  requestGuideChapter,
+} from '../../../../shared/navigation/guideChapterRequest';
 import { StudioFrame } from '../../../../app/components/StudioFrame';
 import { HelpStudio } from '../../../../app/components/HelpStudio';
 

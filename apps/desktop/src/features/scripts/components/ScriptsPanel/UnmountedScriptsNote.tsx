@@ -28,8 +28,8 @@ export const UnmountedScriptsNote = ({ sessionId, workspaceId, entries, hasActio
     <div className="flex items-center gap-tight px-1 text-meta text-muted-foreground">
       <FolderIcon size={ICON_SIZE.row} aria-hidden className="shrink-0 text-faint-foreground" />
       <p className="min-w-0 flex-1">
-        Saved scripts of {joinNames({ names: entries.map((entry) => entry.projectName) })} are not
-        in this session.
+        Saved scripts of {joinNames({ names: entries.map((entry) => entry.projectName) })}{' '}
+        {"aren't in this session."}
       </p>
       {hasAction ? (
         <MountProjectAction sessionId={sessionId} workspaceId={workspaceId} presentation="button" />

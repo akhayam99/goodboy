@@ -20,8 +20,7 @@ type ApplyParams = {
   readonly usd: number | null;
 };
 
-const HELP =
-  'What this session may spend, every agent and run in it. Applies when you press Enter or close.';
+const HELP = 'What this session may spend across its agents and runs.';
 
 const wordsOf = ({ capUsd }: WordsParams): SettingWords => {
   if (capUsd === null) {

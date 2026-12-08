@@ -21,7 +21,7 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import { SPONSOR_URL } from '../../../shared/lib/productLinks';
-import { clearGuideChapter } from '../../../features/settings/components/GuideStudio/guideChapterRequest';
+import { clearGuideChapter } from '../../../shared/navigation/guideChapterRequest';
 import { StudioFrame } from '../StudioFrame';
 import { HelpStudio } from './index';
 import type { HelpTab } from './helpTabs';

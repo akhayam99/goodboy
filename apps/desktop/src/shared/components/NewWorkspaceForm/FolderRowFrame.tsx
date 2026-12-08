@@ -42,6 +42,6 @@ export const FolderRowFrame = ({
       </span>
       {trailing}
     </div>
-    {notice === null ? null : <div className="pb-4 pl-12 pr-3">{notice}</div>}
+    {notice === null ? null : <div className="pb-default pl-12 pr-3">{notice}</div>}
   </li>
 );

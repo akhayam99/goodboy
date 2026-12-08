@@ -15,7 +15,7 @@ type Props = {
   readonly now: number;
 };
 
-const BUSY_NOTE = "Busy only. Goodboy doesn't read its title.";
+const BUSY_NOTE = 'Busy only. The title stays unread.';
 const FOCUS_NOTE = 'Agents keep working.';
 
 export const CalendarEventDetail = ({ event, row, roles, needsYou, now }: Props) => {

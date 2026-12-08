@@ -6,7 +6,7 @@ import type { ArtifactId, SessionId, WorkspaceId } from '@goodboy/types';
 import { aProject } from '@goodboy/types/testing';
 import type { StorageArtifact, StorageFolder } from '../../../../store/slices/storage/types';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
-import { peekGuideChapter } from '../../../settings/components/GuideStudio/guideChapterRequest';
+import { peekGuideChapter } from '../../../../shared/navigation/guideChapterRequest';
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.now();

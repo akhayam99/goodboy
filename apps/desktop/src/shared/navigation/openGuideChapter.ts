@@ -1,5 +1,5 @@
 import { useAppStore } from '../../store';
-import { requestGuideChapter } from './components/GuideStudio/guideChapterRequest';
+import { requestGuideChapter } from './guideChapterRequest';
 
 type Params = {
   readonly id: string;

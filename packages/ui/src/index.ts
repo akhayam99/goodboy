@@ -50,8 +50,6 @@ export {
   BOARD_LANE_MAX_REM,
   BOARD_LANE_MIN_REM,
   BOARD_LANE_SCROLL_MIN_REM,
-  EDGE_PX,
-  PANE_GROUPS_GAP_PX,
   PANE_RHYTHM,
   SPACE_PX,
 } from './paneRhythm';
@@ -449,11 +447,7 @@ export { ModelBlock } from './components/WorkTree/ModelBlock';
 export { WorkMeta } from './components/WorkTree/WorkMeta';
 export { WORK_META_COLUMN, WORK_ROW } from './components/WorkTree/workMetaSpec';
 export { WorkNode } from './components/WorkTree/WorkNode';
-export {
-  WORK_NODE_GLYPH_SIZE,
-  WORK_NODE_SIZE,
-  WORK_NODE_SIZE_SM,
-} from './components/WorkTree/workNodeSpec';
+export { WORK_NODE_GLYPH_SIZE, WORK_NODE_SIZE } from './components/WorkTree/workNodeSpec';
 export type {
   WorkNodeLook,
   WorkNodeMark,

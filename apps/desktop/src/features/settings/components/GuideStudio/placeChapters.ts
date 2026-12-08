@@ -1,5 +1,6 @@
 import type { GuideChapter } from './guideChapters';
 import { placeMeaning } from '../../../../shared/navigation/placeMeaning';
+import { KEY_STORAGE_NOTE } from '../../../../shared/copy/storageNotes';
 import { NAMES } from '../../../../shared/utils/names';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 
@@ -234,7 +235,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Keys and tokens',
-        desc: 'A key or token you add stays in your system keychain.',
+        desc: KEY_STORAGE_NOTE,
       },
       {
         term: NAMES.spendCap,

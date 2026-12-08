@@ -30,8 +30,8 @@ export const WidgetCard = ({
     aria-label={title}
     data-home-widget={id}
     className={cn(
-      'flex h-full min-h-0 min-w-0 flex-col gap-tight rounded-lg p-default text-foreground',
-      isWarm ? tintClasses('warning').bg : 'bg-subtle',
+      'flex h-full min-h-0 min-w-0 flex-col gap-tight rounded-lg border bg-subtle p-default text-foreground',
+      isWarm ? tintClasses('warning').border : 'border-transparent',
     )}
   >
     <header className="flex h-5 min-w-0 shrink-0 items-center gap-tight">

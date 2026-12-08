@@ -31,7 +31,7 @@ export type WorkNodeLook = 'ring' | 'quiet';
 
 export const WORK_NODE_SIZE = 20;
 
-export const WORK_NODE_SIZE_SM = 14;
+const WORK_NODE_SIZE_SM = 14;
 
 export const WORK_NODE_GLYPH_SIZE = 12;
 

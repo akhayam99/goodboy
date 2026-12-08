@@ -36,7 +36,7 @@ export const AllWorkspacesRow = ({ status }: Props) => {
 
   if (status.mode === 'gh-cli') {
     return (
-      <div className="flex min-w-0 items-center gap-tight rounded-lg bg-subtle px-4 py-2">
+      <div className="flex min-w-0 items-center gap-tight rounded-lg bg-subtle px-default py-2">
         <IntegrationGlyph provider="github" size={ICON_SIZE.control} />
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-meta text-foreground">
@@ -51,7 +51,7 @@ export const AllWorkspacesRow = ({ status }: Props) => {
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-tight">
       <p className="text-meta text-muted-foreground">
         Paste a personal API key, or run <code>gh auth login</code> in a terminal and check the
         connection again.

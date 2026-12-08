@@ -128,7 +128,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   row({
     key: 'links-open',
     label: NAMES.linksInSession,
-    help: 'Where a click opens. ⌘-click opens the other one.',
+    help: 'Where a click opens. Command-click opens the other one.',
     page: DEVTOOLS,
     band: 'Open with',
   }),
@@ -150,7 +150,7 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
   row({
     key: 'check-origin',
     label: 'Look for new commits',
-    help: 'How often Goodboy checks. Never changes your files.',
+    help: 'How often the check runs. Your files stay as they are.',
     page: DEVTOOLS,
     band: 'Git',
     formerNames: ['Fetch', 'Check origin'],

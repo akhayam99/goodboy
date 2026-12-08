@@ -84,8 +84,8 @@ describe('ReleaseRow', () => {
       installedVersion: '0.12.0',
     });
 
-    expect(screen.getByText('5 Oct')).toBeDefined();
-    expect(screen.getByRole('img', { name: 'Installed' })).toBeDefined();
+    screen.getByText('5 Oct');
+    screen.getByRole('img', { name: 'Installed' });
   });
 
   it('writes In the update for a release newer than the installed one', () => {
@@ -95,6 +95,6 @@ describe('ReleaseRow', () => {
       installedVersion: '0.12.0',
     });
 
-    expect(screen.getByText('In the update')).toBeDefined();
+    screen.getByText('In the update');
   });
 });

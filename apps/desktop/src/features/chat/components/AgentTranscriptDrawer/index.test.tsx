@@ -83,7 +83,7 @@ describe('AgentTranscriptDrawer', () => {
       <AgentTranscriptDrawer sessionId={SESSION_ID} agentId={RESOLVER} onClose={() => undefined} />,
     );
 
-    expect(screen.getByRole('heading', { name: 'Tool calls' })).toBeDefined();
+    screen.getByRole('heading', { name: 'Tool calls' });
     const transcript = screen.getByTestId('drawer-transcript');
     expect(transcript.getAttribute('data-agent')).toBe(RESOLVER);
     expect(transcript.getAttribute('data-composer')).toBe('false');
@@ -96,7 +96,7 @@ describe('AgentTranscriptDrawer', () => {
       <AgentTranscriptDrawer sessionId={SESSION_ID} agentId={PLANNER} onClose={() => undefined} />,
     );
 
-    expect(screen.getByRole('heading', { name: 'Tool calls' })).toBeDefined();
+    screen.getByRole('heading', { name: 'Tool calls' });
     expect(screen.queryByText('Steps')).toBeNull();
     expect(screen.getByTestId('drawer-transcript').getAttribute('data-mode')).toBe('steps');
     expect(screen.queryByRole('textbox')).toBeNull();
@@ -111,7 +111,7 @@ describe('AgentTranscriptDrawer', () => {
       />,
     );
 
-    expect(screen.getByText('This agent is no longer in the session.')).toBeDefined();
+    screen.getByText('This agent is no longer in the session.');
     expect(screen.queryByRole('button', { name: 'Send' })).toBeNull();
   });
   it('scrolls to the row holding the failing call when the drawer opens on it', () => {

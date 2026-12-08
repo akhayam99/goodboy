@@ -51,6 +51,7 @@
   "padding-off-scale": {},
   "raw-layout-spacing": {},
   "hand-written-age": {},
+  "retired-type-role": {},
   "rust-else": {
     "apps/desktop/src-tauri/src/history/trial.rs": 1,
     "apps/desktop/src-tauri/src/worktree/create.rs": 5
@@ -66,7 +67,6 @@
     "apps/desktop/src/features/chat/UserText/index.tsx": 1,
     "apps/desktop/src/features/diff/components/DiffView/CommentThread.tsx": 1,
     "apps/desktop/src/features/history/components/CommitsHistory/HistoryAbsorbedList.tsx": 1,
-    "apps/desktop/src/features/integrations/components/ConnectSteps/Step.tsx": 1,
     "apps/desktop/src/features/integrations/components/IntegrationConnectPanel.tsx": 1,
     "apps/desktop/src/features/notifications/components/NotificationRow/NotificationRowDetail.tsx": 1,
     "apps/desktop/src/features/permissions/components/PermissionDecisionCard/index.tsx": 1,
@@ -82,7 +82,6 @@
     "apps/desktop/src/features/session/components/SessionOverviewPane/ProjectMountRows/MountPreflightCard.tsx": 1,
     "apps/desktop/src/features/session/components/SessionWorkspace/parts/FileVersionsPane/versionHistoryList.tsx": 1,
     "apps/desktop/src/features/session/components/SessionWorkspace/parts/SlotHistoryPanel.tsx": 1,
-    "apps/desktop/src/features/settings/components/SettingsStudio/OpenWithBand.tsx": 1,
     "apps/desktop/src/features/storage/components/StoragePage/WorktreeGroup.tsx": 1,
     "apps/desktop/src/features/storage/components/StoragePage/WorktreeRow.tsx": 1,
     "apps/desktop/src/features/wireframes/components/WireframeViewer/ChangeComposer.tsx": 1,
@@ -99,8 +98,6 @@
     "packages/ui/src/components/StatCard.tsx": 1
   },
   "optical-nudge": {
-    "apps/desktop/src/features/changelog/components/ChangelogStudio/FixRow.tsx": 1,
-    "apps/desktop/src/features/integrations/components/IntegrationConnectedRow/index.tsx": 1,
     "apps/desktop/src/features/integrations/components/LaunchSessionPanel/index.tsx": 1,
     "apps/desktop/src/features/integrations/components/WhatGoodboyCanDo.tsx": 1,
     "apps/desktop/src/features/integrations/linear/LinearConnectSteps.tsx": 1,

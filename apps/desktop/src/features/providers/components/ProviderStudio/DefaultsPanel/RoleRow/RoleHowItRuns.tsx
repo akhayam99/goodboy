@@ -14,13 +14,13 @@ const NOTE = 'text-meta text-muted-foreground';
 export const RoleHowItRuns = ({ label, facts }: Props) => (
   <section
     aria-label={`How ${label} runs`}
-    className="flex flex-col gap-2 rounded-md border border-border bg-background p-default"
+    className="flex flex-col gap-tight rounded-md border border-border bg-background p-default"
   >
-    <header className="flex items-center justify-between gap-2">
+    <header className="flex items-center justify-between gap-tight">
       <Eyebrow label={`How ${label} runs`} icon={<Eye size={ICON_SIZE.row} aria-hidden />} />
       <Chip kind="state" tone="neutral" label="Read only" />
     </header>
-    <dl className="grid grid-cols-[96px_minmax(0,1fr)] gap-x-4 gap-y-2">
+    <dl className="grid grid-cols-[96px_minmax(0,1fr)] gap-x-default gap-y-tight">
       <dt className={TERM}>What it does</dt>
       <dd className={VALUE}>{facts.does}</dd>
       <dt className={TERM}>Auto picks</dt>

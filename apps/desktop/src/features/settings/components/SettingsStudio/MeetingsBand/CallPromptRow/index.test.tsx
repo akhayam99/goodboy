@@ -3,10 +3,10 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useAwayAlertsStore } from '../../../../notifications/away/awayAlertsStore';
-import { CALL_CHIP_DETAILS, CALL_CHIP_HELP } from '../../../callChipHelp';
-import { SETTING_ROWS } from '../../../settingRows';
-import { CallPromptRow } from './CallPromptRow';
+import { useAwayAlertsStore } from '../../../../../notifications/away/awayAlertsStore';
+import { CALL_CHIP_DETAILS, CALL_CHIP_HELP } from '../../../../callChipHelp';
+import { SETTING_ROWS } from '../../../../settingRows';
+import { CallPromptRow } from '.';
 
 beforeEach(() => {
   localStorage.clear();
