@@ -19,7 +19,7 @@ import { useMountProposalActions } from '../useMountProposalActions';
 import { useOpenAgentQuestion } from '../../context/hooks/useOpenAgentQuestion';
 import type { RebaseSuggestionTarget, SessionSuggestion, SuggestionStop } from '../types';
 import { projectById } from '../../../store/slices/projects/projectIndex';
-import { continueWithRole } from '../../session/startRun/continueWithRole';
+import { startTalkItThrough } from '../../auto/startTalkItThrough';
 import { openConnection } from '../../connections/openConnection';
 import { useShowToast } from '../../../shared/components/Toast/useShowToast';
 import { archiveSessionAction } from './archiveSessionAction';
@@ -39,8 +39,6 @@ import { commandAction } from './commandAction';
 import { typedCommandTrackerOf } from './typedCommandTrackerOf';
 import { rerunCheckAction } from './rerunCheckAction';
 import { unmountFolderAction } from './unmountFolderAction';
-
-const REVIEW_THE_CHANGES = 'Review the changes';
 
 const openProviderSignIn = ({ providerId }: { readonly providerId: ProviderId }) =>
   openConnection({ focus: { kind: 'provider', provider: providerId, action: 'login' } });
@@ -345,17 +343,16 @@ export const useSuggestionActions = ({
     if (suggestion.kind === 'check-changes') {
       return {
         primary: {
-          label: 'Continue with Reviewer',
-          shortLabel: 'Continue',
-          agentKind: 'reviewer',
+          label: 'Discuss with the Lead',
+          shortLabel: 'Discuss',
+          agentKind: 'auto',
           isDisabled: false,
-          failureTitle: "Couldn't start the reviewer",
+          failureTitle: "Couldn't open the Lead",
           run: async () => {
-            await continueWithRole({
+            startTalkItThrough({
               sessionId,
-              role: 'reviewer',
-              work: REVIEW_THE_CHANGES,
-              sourceAgentId: null,
+              title: suggestion.title,
+              detail: suggestion.detail ?? null,
             });
           },
         },

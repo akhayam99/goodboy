@@ -366,6 +366,8 @@
 
   --animate-crumb-menu-in: crumb-menu-in var(--duration-quick) var(--ease-enter);
 
+  --animate-mark-pop: mark-pop var(--duration-base) var(--ease-enter);
+
   --animate-layer-out: layer-out var(--duration-quick) var(--ease-exit) forwards;
 
   @keyframes layer-in {
@@ -567,6 +569,17 @@
     }
     to {
       opacity: 0;
+    }
+  }
+
+  @keyframes mark-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
     }
   }
 

@@ -52,7 +52,6 @@ export const StartRunFromSources = ({
     sessionId={sessionId}
     label={label}
     fieldLabel={fieldLabel}
-    hint={null}
     seedText={seedText}
     seedMountId={seedMountId}
     sources={sources}

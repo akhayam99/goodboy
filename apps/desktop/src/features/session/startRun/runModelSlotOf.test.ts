@@ -6,14 +6,12 @@ import {
   ORCHESTRATOR_SLOT,
   runModelSlotKeyOf,
   runModelSlotOf,
-  runModelSlotOfShape,
 } from './runModelSlotOf';
 import { runRouteOf, type RunRouteFacts } from './runRouteOf';
 
 const FACTS: RunRouteFacts = {
   text: '',
   presets: [],
-  roles: [{ kind: 'scout', label: 'Scout' }],
   lastPresetId: null,
   hasTask: false,
   mountCount: 1,
@@ -40,25 +38,10 @@ describe('runModelSlotOf', () => {
     ).toEqual(AUTO_AGENT_SLOT);
   });
 
-  it('puts a named role on that role', () => {
-    expect(runModelSlotOf({ result: routeOf({ text: '@Scout list the pages' }) })).toEqual({
-      kind: 'agent',
-      agentKind: 'scout',
-    });
-  });
-
-  it('maps the shapes of the New session page to the same slots', () => {
-    expect(runModelSlotOfShape({ shape: 'orchestrated', agentKind: 'scout' })).toEqual(
+  it('puts a role name typed with an at sign on the Lead', () => {
+    expect(runModelSlotOf({ result: routeOf({ text: '@Scout list the pages' }) })).toEqual(
       AUTO_AGENT_SLOT,
     );
-    expect(runModelSlotOfShape({ shape: 'preset', agentKind: 'scout' })).toEqual(AUTO_AGENT_SLOT);
-    expect(runModelSlotOfShape({ shape: 'autoAgent', agentKind: 'scout' })).toEqual(
-      AUTO_AGENT_SLOT,
-    );
-    expect(runModelSlotOfShape({ shape: 'agent', agentKind: 'scout' })).toEqual({
-      kind: 'agent',
-      agentKind: 'scout',
-    });
   });
 
   it('keys each slot apart', () => {

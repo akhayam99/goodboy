@@ -1,7 +1,5 @@
 import { Paperclip, Plus } from '@goodboy/ui/icons';
 import { AnchoredPopover, IconButton, useDropdown, type MenuEntry } from '@goodboy/ui';
-import type { IconGlyph } from '@goodboy/ui/icons';
-import type { QuickActionGroup } from '../../../../quick-actions/grammar';
 import { AppMenuList } from '../../../../actions/AppMenuList';
 import { CHAT_PREFIXES } from '../lib';
 import { CONCEPT_ICONS } from '../../../../../shared/components/conceptIcons';
@@ -11,18 +9,6 @@ type Props = {
   readonly onAttachFiles: () => void;
   readonly onInsertPrefix: (symbol: string) => void;
   readonly disabled?: boolean;
-};
-
-const GROUP_LABEL: Partial<Record<QuickActionGroup, string>> = {
-  script: 'Run a script',
-  workflow: NAMES.workflows,
-  agent: NAMES.messageAnAgent,
-};
-
-const GROUP_ICON: Partial<Record<QuickActionGroup, IconGlyph>> = {
-  script: CONCEPT_ICONS.scripts,
-  workflow: CONCEPT_ICONS.runs,
-  agent: CONCEPT_ICONS.agents,
 };
 
 export const ComposerPlusMenu = ({ onAttachFiles, onInsertPrefix, disabled = false }: Props) => {
@@ -38,8 +24,8 @@ export const ComposerPlusMenu = ({ onAttachFiles, onInsertPrefix, disabled = fal
     ...CHAT_PREFIXES.map((prefix): MenuEntry => ({
       kind: 'item',
       key: prefix.symbol,
-      label: GROUP_LABEL[prefix.group] ?? `Use ${prefix.noun}`,
-      icon: GROUP_ICON[prefix.group] ?? CONCEPT_ICONS.runs,
+      label: 'Run a script',
+      icon: CONCEPT_ICONS.scripts,
       hint: prefix.symbol,
       onSelect: () => onInsertPrefix(prefix.symbol),
     })),

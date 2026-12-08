@@ -1,6 +1,6 @@
-import { useId, useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { Button } from '@goodboy/ui';
+import { Button, OptionalTooltip } from '@goodboy/ui';
 import type { Workflow, WorkflowId, WorkspaceId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import type { ProjectMatch } from '../../../../shared/components/ProjectPicker/projectMatch';
@@ -10,30 +10,23 @@ import type { AutoTreeLimitModel } from '../../../auto/useAutoTreeLimit';
 import { START_KIND_COPY } from '../../startKind/startKindCopy';
 import { limitKindOfRoute } from '../../startRun/limitKindOfRoute';
 import { routeLineOf } from '../../startRun/routeLineOf';
-import { StartRoleField } from '../SessionKickoff/StartRoleField';
 import { WhereChip } from '../SessionKickoff/WhereChip';
-import { useDraftProjects } from '../SessionKickoff/WhereChip/useDraftProjects';
 import type { StartShapeModel } from '../SessionKickoff/useStartShape';
+import { RunModelChip } from '../StartRun/RunModelChip';
 import type { RunModelView } from '../StartRun/useRunModel';
 import type { StartRunModel } from '../StartRun/useStartRun';
-import { liveStepsOf } from './liveStepsOf';
-import { StartForm } from './StartForm';
+import { StartForm, type StartFieldSlots } from './StartForm';
 import { startShapeOfFormKind, type StartFormKind } from './startFormKinds';
-import { StartPlanRow, type StartPlanKind } from './StartPlanRow';
-import { StartWhereItRuns } from './StartWhereItRuns';
-import { StartWorkflowPill } from './StartWorkflowPill';
-import { StartWorkflowSteps } from './StartWorkflowSteps';
+import { StartWorkflowControl } from './StartWorkflowControl';
 import { useDraftStartKind } from './useDraftStartKind';
-import { useEveryRunFacts } from './useEveryRunFacts';
+import { useStartWorkflowOffer } from './useStartWorkflowOffer';
 import {
   startAsksOf,
   startFormNoteOf,
   startGuidanceReaderOf,
   startLimitKindOf,
   startReasonOf,
-  startWhoWordsOf,
 } from './startFormWords';
-import { startModelWordsOf } from './startModelWordsOf';
 import { useMergeReachLine } from '../../../../shared/hooks/useMergeReachLine';
 import { usePullRequestFromSetting } from '../../../../shared/hooks/usePullRequestFromSetting';
 import { startSettingItemsOf } from './startSettingItemsOf';
@@ -45,6 +38,7 @@ type Props = {
   readonly autoRun: StartRunModel;
   readonly limit: AutoTreeLimitModel;
   readonly model: RunModelView;
+  readonly field: (slots: StartFieldSlots) => ReactNode;
 };
 
 type PickParams = {
@@ -61,6 +55,7 @@ export const NewSessionStartForm = ({
   autoRun,
   limit,
   model,
+  field,
 }: Props) => {
   const draft = useAppStore(
     useShallow((state) => {
@@ -70,7 +65,6 @@ export const NewSessionStartForm = ({
         startShape: current.startShape,
         workflowId: current.workflowId,
         presetCloseness: current.presetCloseness,
-        agentKind: current.agentKind,
         autonomy: current.autonomy,
         guidance: current.guidance,
       };
@@ -85,7 +79,6 @@ export const NewSessionStartForm = ({
   const templates = useAppStore((state) => state.phaseTemplates[workspaceId] ?? EMPTY_ARRAY);
   const patchSessionDraft = useAppStore((state) => state.patchSessionDraft);
   const discardSessionDraft = useAppStore((state) => state.discardSessionDraft);
-  const reasonId = useId();
   const presets = useMemo(
     () =>
       templates.length === 0 ? NO_PRESETS : templates.filter((entry) => entry.isPreset === true),
@@ -95,13 +88,9 @@ export const NewSessionStartForm = ({
   const run = kind === null ? autoRun : shapeRun;
   const isDisabled = run.isStarting;
   const workflow = presets.find((preset) => preset.id === draft.workflowId) ?? null;
-  const steps = liveStepsOf({ workflow });
-  const where = useDraftProjects({ workspaceId });
-  const everyRun = useEveryRunFacts({ workspaceId });
   const reason = startReasonOf({ hasGoal });
   const { route } = autoRun;
-  const suggestion = kind === null ? autoRun.suggestion : null;
-  const isAutoLead = route.route.shape === 'lead' && route.role === null;
+  const isAutoLead = route.route.shape === 'lead';
   const isPlan = route.route.shape === 'plan';
   const asks = startAsksOf({ kind, isAutoLead, isPlan });
   const guidanceReader = startGuidanceReaderOf({ kind, isAutoLead, isPlan });
@@ -111,7 +100,6 @@ export const NewSessionStartForm = ({
   });
   const isRouteHint = kind === null && hasGoal;
   const hint = isRouteHint ? routeLineOf({ result: route }) : null;
-  const modelWords = startModelWordsOf({ model });
 
   const pickKind = ({ next, workflowId }: PickParams): void => {
     if (next === 'lead') {
@@ -124,13 +112,23 @@ export const NewSessionStartForm = ({
     patchSessionDraft({
       workspaceId,
       patch: {
-        startKind: next === 'preset' ? 'workflow' : 'agent',
+        startKind: 'workflow',
         startShape: startShapeOfFormKind({ kind: next }),
         hasChosenStart: true,
-        ...(workflowId !== undefined && { workflowId, presetCloseness: 'adapt' }),
+        ...(workflowId !== undefined && { workflowId, presetCloseness: 'follow' }),
       },
     });
   };
+
+  const offer = useStartWorkflowOffer({
+    text: autoRun.text,
+    presets,
+    candidate: kind === null ? autoRun.suggestion : null,
+    takenId: kind === 'preset' && workflow !== null ? workflow.id : null,
+    isDisabled,
+    isOffered: true,
+    onTake: ({ workflow: next }) => pickKind({ next: 'preset', workflowId: next.id }),
+  });
 
   const reach = useMergeReachLine({ workspaceId });
   const pullRequestFrom = usePullRequestFromSetting({ workspaceId });
@@ -140,10 +138,19 @@ export const NewSessionStartForm = ({
     kind,
     workspaceId,
     isDisabled,
-    where: {
-      node: <WhereChip workspaceId={workspaceId} match={match} isDisabled={isDisabled} />,
-      names: where.projects.length === 0 ? null : where.names,
-    },
+    where: <WhereChip workspaceId={workspaceId} match={match} isDisabled={isDisabled} />,
+    workflow:
+      kind === 'preset' && workflow !== null ? (
+        <StartWorkflowControl
+          workflow={workflow}
+          closeness={draft.presetCloseness}
+          isDisabled={isDisabled}
+          onCloseness={({ next }) =>
+            patchSessionDraft({ workspaceId, patch: { presetCloseness: next } })
+          }
+          onRemove={() => pickKind({ next: 'lead' })}
+        />
+      ) : null,
     asks,
     level: {
       value: autoRun.level,
@@ -159,83 +166,43 @@ export const NewSessionStartForm = ({
       reader: guidanceReader,
       onPick: ({ next }) => patchSessionDraft({ workspaceId, patch: { guidance: next } }),
     },
-    limit: { view: limit.view, kind: limitKind, mode: everyRun.limitMode },
-    replies: everyRun.replies,
+    limit: { view: limit.view, kind: limitKind },
   });
 
   return (
     <StartForm
-      plan={
-        <StartPlanRow
-          kind={kind ?? 'lead'}
-          isSectioned
-          isDisabled={isDisabled}
-          onPick={(next: StartPlanKind) => pickKind({ next })}
-          pick={
-            kind === 'agent' ? (
-              <StartRoleField
-                value={draft.agentKind}
-                isDisabled={isDisabled}
-                onChange={(next) =>
-                  patchSessionDraft({ workspaceId, patch: { agentKind: next, agentRouting: null } })
-                }
-              />
-            ) : (
-              <StartWorkflowPill
-                presets={presets}
-                workflow={workflow}
-                likely={suggestion}
-                closeness={draft.presetCloseness}
-                isDisabled={isDisabled}
-                onPick={({ next }) =>
-                  next === null
-                    ? pickKind({ next: 'lead' })
-                    : pickKind({ next: 'preset', workflowId: next.id })
-                }
-                onCloseness={({ next }) =>
-                  patchSessionDraft({ workspaceId, patch: { presetCloseness: next } })
-                }
-              />
-            )
-          }
-          detail={
-            kind === 'preset' && steps.length > 0 ? <StartWorkflowSteps steps={steps} /> : null
-          }
-        />
-      }
-      runsOn={<StartWhereItRuns workspaceId={workspaceId} model={model} isDisabled={isDisabled} />}
+      offer={offer}
+      model={<RunModelChip workspaceId={workspaceId} model={model} isDisabled={isDisabled} />}
       hint={hint}
       isRouteHint={isRouteHint}
       settings={settings}
-      quiet={{
-        lead: [startWhoWordsOf({ kind, workflow })],
-        tail: modelWords === null ? [] : [modelWords],
-      }}
       note={
         kind === 'preset'
           ? startFormNoteOf({ kind, workflow, closeness: draft.presetCloseness })
           : null
       }
       error={run.error}
-      reason={reason}
-      reasonId={reasonId}
+      field={field}
     >
       {(hasGoal || hasTask) && !isDisabled ? (
-        <Button variant="ghost" size="md" onClick={() => discardSessionDraft({ workspaceId })}>
+        <Button variant="ghost" size="sm" onClick={() => discardSessionDraft({ workspaceId })}>
           {START_KIND_COPY.discard}
         </Button>
       ) : null}
-      <Button
-        size="md"
-        data-demo-anchor="draft-start"
-        disabled={reason !== null || isDisabled}
-        isBusy={isDisabled}
-        busyLabel={START_KIND_COPY.starting}
-        onClick={() => void run.start()}
-        {...(reason !== null && { 'aria-describedby': reasonId })}
-      >
-        {run.error === null ? NAMES.start : NAMES.retry}
-      </Button>
+      <OptionalTooltip content={reason}>
+        <span className="inline-flex">
+          <Button
+            size="sm"
+            data-demo-anchor="draft-start"
+            disabled={reason !== null || isDisabled}
+            isBusy={isDisabled}
+            busyLabel={START_KIND_COPY.starting}
+            onClick={() => void run.start()}
+          >
+            {run.error === null ? NAMES.start : NAMES.retry}
+          </Button>
+        </span>
+      </OptionalTooltip>
     </StartForm>
   );
 };

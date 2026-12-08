@@ -222,7 +222,7 @@ export const ScrollFade = ({
         />
       ) : null}
       {scrollbar === 'overlay' ? (
-        <OverlayThumb viewportRef={ref} orientation={orientation} />
+        <OverlayThumb viewportRef={ref} orientation={orientation} isUnderPinned={isUnderPinned} />
       ) : null}
     </div>
   );

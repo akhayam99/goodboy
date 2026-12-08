@@ -9,7 +9,7 @@ import { mockSceneIpc } from '../../mockSceneIpc';
 import type { IpcHandler } from '../../sceneIpcAnswer';
 import { payloadString } from '../../audit/ipcPayload';
 import { WORKSPACE_ID } from '../../BoardScene';
-import { weekRangeOf } from '../../../../../../features/calendar/weekRangeOf';
+import { dayStartOf } from '../../../../../../features/calendar/dayStartOf';
 
 export type CalendarSceneVariant = 'day' | 'open' | 'late' | 'week' | 'empty' | 'busy' | 'quiet';
 
@@ -146,14 +146,14 @@ const dayEventsOf = ({ now }: NowParams): ReadonlyArray<CalendarEvent> => [
 ];
 
 type ClockParams = {
-  readonly monday: number;
+  readonly anchor: number;
   readonly day: number;
   readonly hour: number;
   readonly minute?: number;
 };
 
-const clockOf = ({ monday, day, hour, minute = 0 }: ClockParams): number => {
-  const first = new Date(monday);
+const clockOf = ({ anchor, day, hour, minute = 0 }: ClockParams): number => {
+  const first = new Date(anchor);
   return new Date(
     first.getFullYear(),
     first.getMonth(),
@@ -167,9 +167,9 @@ const STANDUP_ATTENDEES = ['Mara Ilic', 'Teo Brand', 'Ines Kova'];
 const WORKDAYS = [0, 1, 2, 3, 4];
 
 const weekEventsOf = ({ now }: NowParams): ReadonlyArray<CalendarEvent> => {
-  const monday = weekRangeOf({ now }).from;
-  const at = ({ day, hour, minute }: Omit<ClockParams, 'monday'>): number =>
-    clockOf({ monday, day, hour, ...(minute !== undefined && { minute }) });
+  const anchor = dayStartOf({ at: now });
+  const at = ({ day, hour, minute }: Omit<ClockParams, 'anchor'>): number =>
+    clockOf({ anchor, day, hour, ...(minute !== undefined && { minute }) });
   return [
     ...WORKDAYS.map((day) =>
       eventOf({
@@ -310,7 +310,7 @@ const lateEventOf = ({ now }: NowParams): CalendarEvent =>
     id: 'scene-late-launch',
     calendarId: WORK,
     title: 'Cascadia launch call',
-    start: clockOf({ monday: weekRangeOf({ now }).from, day: 2, hour: 22, minute: 30 }),
+    start: clockOf({ anchor: dayStartOf({ at: now }), day: 2, hour: 22, minute: 30 }),
     minutes: 45,
     callLink: 'https://meet.google.com/lat-eeve-nts',
     attendees: ['Lea Moro', 'Teo Brand', 'Ines Kova'],

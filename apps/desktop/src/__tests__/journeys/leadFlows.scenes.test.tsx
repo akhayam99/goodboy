@@ -30,7 +30,7 @@ const hasButton = (name: string | RegExp): boolean =>
   screen.queryAllByRole('button', { name }).length > 0;
 
 const limitLabel = (): string =>
-  screen.getByRole('button', { name: /^Spend .*Limit: / }).getAttribute('aria-label') ?? '';
+  screen.getByRole('button', { name: /^Limit: / }).getAttribute('aria-label') ?? '';
 
 describe('journey: a Lead page with a pending ask, whatever the old Work switch row says', () => {
   it('keeps the push ask in the chat only, never again in the composer, and names the Lead in every label', async () => {

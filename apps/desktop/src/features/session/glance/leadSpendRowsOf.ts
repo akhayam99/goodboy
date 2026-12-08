@@ -1,14 +1,14 @@
 import { formatUsd } from '@goodboy/ui';
 import type { LeadSpend } from '../timeline/leadSpendOf';
 import { leadShareOf } from '../timeline/leadShareOf';
-import { spendTextOf } from './spendTextOf';
+import { spendTextOf } from '../../../shared/utils/spendTextOf';
 
 type Params = {
   readonly spend: LeadSpend;
 };
 
 export type LeadSpendRow = Readonly<{
-  key: 'total' | 'lead' | 'agents' | 'share';
+  key: string;
   label: string;
   value: string;
   isWarning: boolean;
@@ -16,41 +16,43 @@ export type LeadSpendRow = Readonly<{
 
 export type LeadSpendFigures = Readonly<{
   chip: string;
+  totalLabel: string;
   rows: ReadonlyArray<LeadSpendRow>;
 }>;
 
 const CENT = 0.005;
+const SHOWN_AGENTS = 3;
 
 export const leadSpendRowsOf = ({ spend }: Params): LeadSpendFigures => {
   const total = spendTextOf({ spentUsd: spend.runUsd }) ?? formatUsd(0);
-  const rows: Array<LeadSpendRow> = [
-    {
-      key: 'total',
-      label: spend.isForRequest ? 'This request' : 'This run',
-      value: total,
-      isWarning: false,
-    },
-  ];
+  const totalLabel = spend.isForRequest ? 'This request' : 'This run';
   if (spend.runUsd - spend.ownUsd < CENT) {
-    return { chip: total, rows };
+    return { chip: total, totalLabel, rows: [] };
   }
-  rows.push(
-    { key: 'lead', label: 'Lead', value: formatUsd(spend.ownUsd), isWarning: false },
-    {
-      key: 'agents',
-      label: 'Agents',
-      value: formatUsd(spend.runUsd - spend.ownUsd),
-      isWarning: false,
-    },
-  );
   const share = leadShareOf({ spend });
-  if (share !== null) {
-    rows.push({
-      key: 'share',
-      label: 'Lead share',
-      value: `${share.percent}%`,
-      isWarning: share.isOverMark,
-    });
+  const lead: LeadSpendRow = {
+    key: 'lead',
+    label: 'Lead',
+    value:
+      share === null ? formatUsd(spend.ownUsd) : `${formatUsd(spend.ownUsd)} · ${share.percent}%`,
+    isWarning: share?.isOverMark === true,
+  };
+  const spent = spend.helpers.filter((helper) => helper.usd >= CENT);
+  const shown = spent.slice(0, SHOWN_AGENTS).map((helper): LeadSpendRow => ({
+    key: `agent:${helper.agentId}`,
+    label: helper.name,
+    value: formatUsd(helper.usd),
+    isWarning: false,
+  }));
+  const rest = spent.slice(SHOWN_AGENTS);
+  if (rest.length === 0) {
+    return { chip: total, totalLabel, rows: [lead, ...shown] };
   }
-  return { chip: total, rows };
+  const more: LeadSpendRow = {
+    key: 'more',
+    label: `${rest.length} more`,
+    value: formatUsd(rest.reduce((sum, helper) => sum + helper.usd, 0)),
+    isWarning: false,
+  };
+  return { chip: total, totalLabel, rows: [lead, ...shown, more] };
 };

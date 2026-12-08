@@ -9,7 +9,6 @@ import {
   Eyebrow,
   cn,
 } from '@goodboy/ui';
-import { AgentKindChip } from '../../../shared/components/AgentKindChip';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../shared/components/conceptIcons';
 import type { QuickActionItem } from '../types';
 
@@ -97,12 +96,9 @@ export const QuickActionsPopover = ({ items, emptyHint, onSelect, onDismiss }: P
                     </span>
                   ) : null}
                 </div>
-                {item.trailing?.kind !== undefined ? (
-                  <AgentKindChip kind={item.trailing.kind} label={item.trailing.label} />
-                ) : null}
-                {item.trailing !== undefined && item.trailing.kind === undefined ? (
+                {item.trailing === undefined ? null : (
                   <Eyebrow label={item.trailing.label} className="shrink-0" />
-                ) : null}
+                )}
               </li>
             ))}
           </ul>

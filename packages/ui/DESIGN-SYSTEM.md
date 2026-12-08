@@ -181,9 +181,9 @@ A selected row has one treatment everywhere: `bg-selected`, foreground text and
 medium weight, driven by `data-selected` (`selectedRow.ts`, used by
 `SelectableRow`). `SegmentedTabs` is the one exception, because a segment that
 only darkens read as disabled in light mode: a `fill` track, and the active
-segment raised on it (`bg-segment-active`, white in light and white 10% in dark,
-with `shadow-sm`) and outlined in the quiet `border`; the shadow and the white
-step carry it, not the edge. A
+segment raised on it (`bg-segment-active`, white in light and white 10% in dark),
+outlined in the quiet `border` and with no shadow; the white step and the
+hairline carry it. A
 selected nav entry also lights its icon in its own kind color, never the
 label: `selectedIconClass` (`SelectableRow selectedIconTone`, the places
 rail items and the pressed session tool) over one function,
@@ -218,10 +218,18 @@ terminals of the Terminal dock, each with a close button). Then the track is no 
 hidden tablist owns the plain tabs through `aria-owns`, and the node owns its tabs the same way,
 so no button or status dot ever sits inside a tablist.
 
-`PageTabs` is the page tab row: `SegmentedTabs` with the `underline` variant, a 36px row on a
-hairline, each tab a label with its count beside it as a quiet number and the selected one
-underlined in the primary tone. Tabs change what the page is and sit under the page title; the
-boxed `SegmentedTabs` filters what a page lists. A page never stacks two boxed groups.
+`PageTabs` is the page tab row. It draws its own 36px row (no `SegmentedTabs`, no underline, no
+hairline): 28px pill tabs, each a label with its count beside it as a quiet number, and one
+`bg-selected` fill under the selected tab that slides there in 200ms (it follows
+the tab's box through a resize observer, so a count or a live dot that changes a width moves it
+too, it never slides on first paint, and reduced motion swaps it at once). The row is a
+`tablist` with roving focus: Left, Right, Home and End select and focus, a disabled tab is
+skipped. A label over 200px truncates with its name in a tooltip, and the row scrolls the
+selected tab into view. Every page tab row (session, branch, Connections, Impact, Workflows,
+Meeting) is this one primitive, and there is no underline variant. A folded session head
+shows the current tab as a quiet `bg-selected` pill after the title. Tabs change what the
+page is and sit under the page title; the boxed
+`SegmentedTabs` filters what a page lists. A page never stacks two boxed groups.
 
 `ChoiceChips` is the compact choice: one wrapping row of chips for two to nine
 short answers to one question, where `ChoiceCards` is a column of cards with a
@@ -662,8 +670,8 @@ Overview and a comfortable everything else.
 **Prose is the one exception. It is a reading grade, not drift.** Human and
 assistant transcript messages, a markdown body and any artifact the reader came
 for stay on `text-prose` or `text-body`. Making those smaller makes the app
-worse. An agent conversation reads in the 880px reading column and the chat room
-in the 720px measure, both centred: assistant messages take the column and a user card keeps a 48px start gap (`PANE_RHYTHM.message.user`). The chrome around prose still takes the role its job asks for. A
+worse. An agent conversation reads in the 880px reading column, left aligned on the
+page column, and the chat room in the centred 720px measure: assistant messages take the column and a user card keeps a 48px start gap (`PANE_RHYTHM.message.user`). The chrome around prose still takes the role its job asks for. A
 document pane's section label is an eyebrow even when the body under it is
 prose, because `DESIGN.md` compresses chrome without limit and never the
 artifact.
@@ -706,8 +714,8 @@ puts a quiet count chip beside the title, so Tasks is 84). `PageColumn` is 960 w
 plus its gutter and centred on every reading page; the Board, the diff and the
 Terminal use `width="full"` with the same 24 gutter and the title's left edge is the
 column's. `PaneTitleRow` is the only title row and its `h1` the only one at
-`text-title`; a one-row page head (the Lead and agent pages) names its page with
-`PaneRowTitle`, an `h1` at `text-row`; a document's own heading is content, not a page title
+`text-title`; every session sub page (Lead, agent, branch, artifact) fills the one
+page slot of `SessionPageHead` with a `PaneTitleRow`; a document's own heading is content, not a page title
 (`page-title-row` in `forbidden-patterns.test.ts` holds it at zero, and
 `validate-scenes --only title-band` measures the band on the Board, the session
 overview and the agent transcript).
@@ -968,12 +976,13 @@ holds the mechanics.
 | Token                                   | Value                              | What it spaces                                                   |
 | --------------------------------------- | ---------------------------------- | ---------------------------------------------------------------- |
 | `PANE_RHYTHM.firstRow`                  | `h-10 pt-2`                        | the frame's first row: sidebar, rails and the head's title row   |
-| `PANE_RHYTHM.head.rows`                 | `gap-3` (12)                       | the title row, then the tabs or crumbs                           |
-| `PANE_RHYTHM.head.under`                | `pb-5` (20)                        | the head, before the page starts                                 |
+| `PANE_RHYTHM.head.trail`                | `h-6` (24)                         | a detail head's trail: name, crumbs, New and Close icons         |
+| `PANE_RHYTHM.head.rows`                 | `gap-2` (8)                        | the trail, the title row, then the tabs                          |
+| `PANE_RHYTHM.head.under`                | `pb-3` (12)                        | the head, before the page starts                                 |
 | `PANE_RHYTHM.block`                     | `gap-3` (12)                       | blocks of a page header: title and meta, tabs, toolbar           |
 | `PANE_RHYTHM.transcript.turns` / blocks | `gap-8` / `gap-4`                  | turns of a transcript, then the blocks inside one turn           |
 | `--measure`                             | 720px                              | prose, the chat room (`PageColumn width="measure"`)              |
-| `--reading`                             | 880px                              | an agent conversation: head, transcript and composer             |
+| `--reading`                             | 880px                              | an agent conversation: transcript and composer                   |
 | `--column-max`                          | 960px                              | the page column (`PageColumn`)                                   |
 | full                                    | the pane                           | the Board, the Terminal, the Browser (`PageColumn width="full"`) |
 | `sticky-surface-head`                   | 86% over `blur(8px) saturate(1.2)` | the whole sticky head as one surface, painted once by the page   |
@@ -1274,7 +1283,7 @@ sign share the same period and dip, and the surface they sit on says which
 one it is. Transition keyframes (`reveal-fade`, `fade-in`, `history-arrive`,
 `nav-step-in`, `nav-step-in-back`, `pane-in`, `pane-out`, `item-out`, `studio-in`, `studio-out`, `studio-body-in`,
 `layer-in`, `layer-out`, `drawer-fade-out`, `drawer-overlay-in`,
-`drawer-overlay-out`, `drawer-dock-in`, `drawer-dock-out`, `drawer-swap`, `trail-crumb-in`, `crumb-menu-in`,
+`drawer-overlay-out`, `drawer-dock-in`, `drawer-dock-out`, `drawer-swap`, `trail-crumb-in`, `crumb-menu-in`, `mark-pop`,
 `popover-in`, `fold-fade-in`, `fold-fade-out`, `wizard-fade-in`,
 `wizard-fade-out`, `wizard-step-in`, `wizard-step-out`) move content between
 states and sit outside the meanings.

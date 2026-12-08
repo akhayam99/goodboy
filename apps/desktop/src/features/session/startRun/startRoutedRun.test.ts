@@ -67,7 +67,6 @@ const LAYOUT: Workflow = {
 const FACTS: RunRouteFacts = {
   text: '',
   presets: [LAYOUT],
-  roles: [],
   lastPresetId: null,
   hasTask: false,
   mountCount: 1,
@@ -94,6 +93,17 @@ type RouteOfParams = {
 };
 
 const routeOf = ({ text }: RouteOfParams) => runRouteOf({ facts: { ...FACTS, text } });
+
+type PresetRouteParams = {
+  readonly text: string;
+  readonly preset?: Workflow;
+};
+
+const presetRouteOf = ({ text, preset = LAYOUT }: PresetRouteParams) =>
+  runAsRouteOf({
+    runAs: { kind: 'preset', presetId: preset.id },
+    facts: { ...FACTS, presets: [preset], text },
+  });
 
 const readRoutes = async (): Promise<Readonly<Record<string, RunRoute>>> =>
   parseRunRoutes({
@@ -134,7 +144,7 @@ describe('startRoutedRun keeps the reason with the run', () => {
 
   it('starts a Lead with the preset you named as its plan', async () => {
     const engines = mockEngines();
-    const result = routeOf({ text: '~Fix a layout the totals table' });
+    const result = presetRouteOf({ text: 'the totals table' });
 
     const started = await startRoutedRun({ sessionId: SESSION.id, result });
 
@@ -163,9 +173,7 @@ describe('startRoutedRun keeps the reason with the run', () => {
       steps: LAYOUT.steps.map((step) => ({ ...step, role: 'implementer', routingLock: lock })),
     };
     useAppStore.setState({ phaseTemplates: { [WORKSPACE.id]: [pinned] } });
-    const result = runRouteOf({
-      facts: { ...FACTS, presets: [pinned], text: '~Fix a layout the totals table' },
-    });
+    const result = presetRouteOf({ preset: pinned, text: 'the totals table' });
 
     await startRoutedRun({ sessionId: SESSION.id, result });
 
@@ -185,9 +193,7 @@ describe('startRoutedRun keeps the reason with the run', () => {
       })),
     };
     useAppStore.setState({ phaseTemplates: { [WORKSPACE.id]: [briefed] } });
-    const result = runRouteOf({
-      facts: { ...FACTS, presets: [briefed], text: '~Fix a layout the totals table' },
-    });
+    const result = presetRouteOf({ preset: briefed, text: 'the totals table' });
 
     await startRoutedRun({ sessionId: SESSION.id, result });
 
@@ -198,7 +204,7 @@ describe('startRoutedRun keeps the reason with the run', () => {
 
   it('hands the route to the spawn so it exists before the first turn', async () => {
     const engines = mockEngines();
-    const result = routeOf({ text: '~Fix a layout the totals table' });
+    const result = presetRouteOf({ text: 'the totals table' });
 
     await startRoutedRun({ sessionId: SESSION.id, result });
 
@@ -214,7 +220,7 @@ describe('startRoutedRun keeps the reason with the run', () => {
 
     await startRoutedRun({
       sessionId: SESSION.id,
-      result: routeOf({ text: '~Fix a layout the totals table' }),
+      result: presetRouteOf({ text: 'the totals table' }),
     });
 
     expect(engines.spawnAgent.mock.calls[0]?.[1]).not.toHaveProperty('stepLocks');
@@ -246,20 +252,6 @@ describe('startRoutedRun keeps the reason with the run', () => {
     expect((await readRoutes())[AGENT]).toMatchObject({
       presetName: 'Fix a layout',
       closeness: 'adapt',
-    });
-  });
-
-  it('sends the ask alone when one role runs it', async () => {
-    const engines = mockEngines();
-
-    await startRoutedRun({
-      sessionId: SESSION.id,
-      result: { ...routeOf({ text: '~Fix a layout the totals table' }), role: 'implementer' },
-    });
-
-    expect(engines.spawnAgent.mock.calls[0]?.[1]).toMatchObject({
-      kindOverride: 'implementer',
-      initialPrompt: 'the totals table',
     });
   });
 
@@ -315,18 +307,6 @@ describe('startRoutedRun files the Lead on its branch', () => {
 
     expect(engines.spawnAgent.mock.calls[0]?.[1]).not.toHaveProperty('mountId');
   });
-
-  it('leaves the mount of a one role run to its turn', async () => {
-    useAppStore.setState({ sessionMounts: { [SESSION.id]: [API] } });
-    const engines = mockEngines();
-
-    await startRoutedRun({
-      sessionId: SESSION.id,
-      result: { ...routeOf({ text: 'Fix the totals' }), role: 'implementer' },
-    });
-
-    expect(engines.spawnAgent.mock.calls[0]?.[1]).not.toHaveProperty('mountId');
-  });
 });
 
 describe('startRoutedRun links a run to the comments it comes from', () => {
@@ -365,25 +345,6 @@ describe('startRoutedRun links a run to the comments it comes from', () => {
       mountId: LEDGER.id,
       sourceKind: 'comment_run',
       sourceThreadIds: [HEADER_NOTE, LAYOUT_THREAD],
-    });
-  });
-
-  it('links the one agent of a role run to its comment', async () => {
-    useAppStore.setState({ sessionMounts: { [SESSION.id]: [API] } });
-    const engines = mockEngines();
-
-    await startRoutedRun({
-      sessionId: SESSION.id,
-      result: { ...routeOf({ text: 'Move the ledger header' }), role: 'implementer' },
-      sourceThreadIds: [LAYOUT_THREAD],
-      sourceMountId: API.id,
-    });
-
-    expect(engines.spawnAgent.mock.calls[0]?.[1]).toMatchObject({
-      kindOverride: 'implementer',
-      mountId: API.id,
-      sourceKind: 'comment_run',
-      sourceThreadIds: [LAYOUT_THREAD],
     });
   });
 
@@ -531,7 +492,7 @@ describe('startRoutedRun carries the guidance of one run', () => {
 describe('startRoutedRun carries the limit of one run', () => {
   it('hands the picked limit to the Lead a preset starts', async () => {
     const engines = mockEngines();
-    const result = routeOf({ text: '~Fix a layout the totals table' });
+    const result = presetRouteOf({ text: 'the totals table' });
 
     await startRoutedRun({ sessionId: SESSION.id, result, limit: { usd: 3, source: 'run' } });
 
@@ -543,7 +504,7 @@ describe('startRoutedRun carries the limit of one run', () => {
 
   it('hands the Lead an explicit no limit when the person chose none', async () => {
     const engines = mockEngines();
-    const result = routeOf({ text: '~Fix a layout the totals table' });
+    const result = presetRouteOf({ text: 'the totals table' });
 
     await startRoutedRun({ sessionId: SESSION.id, result, limit: { usd: null, source: null } });
 
@@ -552,22 +513,25 @@ describe('startRoutedRun carries the limit of one run', () => {
 
   it('leaves the limit to the workspace when the start had no limit to pass', async () => {
     const engines = mockEngines();
-    const result = routeOf({ text: '~Fix a layout the totals table' });
+    const result = presetRouteOf({ text: 'the totals table' });
 
     await startRoutedRun({ sessionId: SESSION.id, result, limit: null });
 
     expect(engines.spawnAgent.mock.calls[0]?.[1]).not.toHaveProperty('limitUsd');
   });
 
-  it('hands no limit to one role, which runs outside a Lead tree', async () => {
+  it('hands the picked limit to a Lead that starts with no workflow', async () => {
     const engines = mockEngines();
 
     await startRoutedRun({
       sessionId: SESSION.id,
-      result: { ...routeOf({ text: '~Fix a layout the totals table' }), role: 'implementer' },
+      result: routeOf({ text: 'Why does the ledger-core importer drop rows?' }),
       limit: { usd: 3, source: 'run' },
     });
 
-    expect(engines.spawnAgent.mock.calls[0]?.[1]).not.toHaveProperty('limitUsd');
+    expect(engines.spawnAgent.mock.calls[0]?.[1]).toMatchObject({
+      kindOverride: 'auto',
+      limitUsd: 3,
+    });
   });
 });

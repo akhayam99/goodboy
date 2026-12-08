@@ -222,7 +222,7 @@ const clickNameAndStay = async ({ sessionId }: SeedParams): Promise<void> => {
   expect(placeNow()).toEqual(sessionPlace({ sessionId }));
   expect(selectedTab()).toBe('Overview');
   expect(document.querySelector('[data-lead-page]')).toBeNull();
-  expect(document.querySelector('[data-session-head-row]')).toBeNull();
+  expect(document.querySelector('[data-head-nav="crumbs"]')).toBeNull();
 };
 
 type OpenParams = SeedParams & {

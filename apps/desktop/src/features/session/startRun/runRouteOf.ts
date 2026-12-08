@@ -1,18 +1,11 @@
 import type { RunRoute, Workflow } from '@goodboy/types';
-import type { AgentKind } from '../agent-kind';
-import { leadRouteOf, presetRouteOf, roleRouteOf } from './routeChoiceOf';
+import { leadRouteOf } from './routeChoiceOf';
 import { routeWordsOf } from './routeWordsOf';
 import { RUN_ROUTE_COPY } from './runRouteCopy';
-
-type RunRouteRole = Readonly<{
-  kind: AgentKind;
-  label: string;
-}>;
 
 export type RunRouteFacts = Readonly<{
   text: string;
   presets: ReadonlyArray<Workflow>;
-  roles: ReadonlyArray<RunRouteRole>;
   lastPresetId: string | null;
   hasTask: boolean;
   mountCount: number;
@@ -24,7 +17,6 @@ export type RunRouteResult = Readonly<{
   route: RunRoute;
   ask: string;
   preset: Workflow | null;
-  role: AgentKind | null;
 }>;
 
 type Params = {
@@ -66,36 +58,6 @@ type TextParams = {
   readonly text: string;
 };
 
-type PickParams = {
-  readonly text: string;
-  readonly names: ReadonlyArray<string>;
-  readonly sign: '~' | '@';
-};
-
-type Picked = Readonly<{
-  name: string;
-  rest: string;
-}>;
-
-const pickedOf = ({ text, names, sign }: PickParams): Picked | null => {
-  const lower = text.toLowerCase();
-  const sorted = [...names].sort((first, second) => second.length - first.length);
-  for (const name of sorted) {
-    const token = `${sign}${name.toLowerCase()}`;
-    const at = lower.indexOf(token);
-    if (at === -1) {
-      continue;
-    }
-    const after = lower.charAt(at + token.length);
-    if (after !== '' && /[a-z0-9]/.test(after)) {
-      continue;
-    }
-    const rest = `${text.slice(0, at)}${text.slice(at + token.length)}`.replace(/\s+/g, ' ').trim();
-    return { name, rest };
-  }
-  return null;
-};
-
 const isQuestionOrCheck = ({ text }: TextParams): boolean => {
   const words = routeWordsOf({ text });
   const [first = ''] = words;
@@ -114,42 +76,6 @@ const isSpread = ({ text }: TextParams): boolean => {
 
 export const runRouteOf = ({ facts }: Params): RunRouteResult => {
   const text = facts.text.trim();
-  const named = pickedOf({
-    text,
-    names: facts.presets.map((preset) => preset.name),
-    sign: '~',
-  });
-  const namedPreset =
-    named === null ? null : (facts.presets.find((preset) => preset.name === named.name) ?? null);
-  if (named !== null && namedPreset !== null) {
-    return {
-      route: presetRouteOf({
-        preset: namedPreset,
-        closeness: 'follow',
-        row: 1,
-        why: RUN_ROUTE_COPY.why.picked,
-      }),
-      ask: named.rest,
-      preset: namedPreset,
-      role: null,
-    };
-  }
-  const role = pickedOf({ text, names: facts.roles.map((entry) => entry.label), sign: '@' });
-  const pickedRole =
-    role === null ? null : (facts.roles.find((entry) => entry.label === role.name) ?? null);
-  if (role !== null && pickedRole !== null) {
-    return {
-      route: roleRouteOf({
-        role: pickedRole.kind,
-        label: pickedRole.label,
-        row: 1,
-        why: RUN_ROUTE_COPY.why.picked,
-      }),
-      ask: role.rest,
-      preset: null,
-      role: pickedRole.kind,
-    };
-  }
   const words = routeWordsOf({ text });
   if (facts.hasTask || isSpread({ text })) {
     return {
@@ -162,7 +88,6 @@ export const runRouteOf = ({ facts }: Params): RunRouteResult => {
       }),
       ask: text,
       preset: null,
-      role: null,
     };
   }
   const pullRequest = facts.pullRequest;
@@ -178,7 +103,6 @@ export const runRouteOf = ({ facts }: Params): RunRouteResult => {
       }),
       ask: text,
       preset: null,
-      role: null,
     };
   }
   if (facts.fileCount === 1 || isQuestionOrCheck({ text })) {
@@ -190,13 +114,11 @@ export const runRouteOf = ({ facts }: Params): RunRouteResult => {
       }),
       ask: text,
       preset: null,
-      role: null,
     };
   }
   return {
     route: leadRouteOf({ row: 6, why: RUN_ROUTE_COPY.why.unsure }),
     ask: text,
     preset: null,
-    role: null,
   };
 };

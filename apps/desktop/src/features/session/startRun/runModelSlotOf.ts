@@ -1,4 +1,3 @@
-import type { StartShape } from '../../../store/slices/sessionDraft/state';
 import type { AgentKind } from '../agent-kind';
 import type { RunRouteResult } from './runRouteOf';
 
@@ -7,11 +6,6 @@ export type RunModelSlot =
 
 type ResultParams = {
   readonly result: RunRouteResult;
-};
-
-type ShapeParams = {
-  readonly shape: StartShape;
-  readonly agentKind: AgentKind;
 };
 
 type KeyParams = {
@@ -26,11 +20,8 @@ export const runModelSlotOf = ({ result }: ResultParams): RunModelSlot => {
   if (result.route.shape === 'plan') {
     return ORCHESTRATOR_SLOT;
   }
-  return result.role === null ? AUTO_AGENT_SLOT : { kind: 'agent', agentKind: result.role };
+  return AUTO_AGENT_SLOT;
 };
-
-export const runModelSlotOfShape = ({ shape, agentKind }: ShapeParams): RunModelSlot =>
-  shape === 'agent' ? { kind: 'agent', agentKind } : AUTO_AGENT_SLOT;
 
 export const runModelSlotKeyOf = ({ slot }: KeyParams): string =>
   slot.kind === 'orchestrator' ? 'orchestrator' : `agent:${slot.agentKind}`;

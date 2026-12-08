@@ -73,11 +73,11 @@ const partOf = ({ root, selector }: PartParams): HTMLElement => {
 };
 
 describe('the run page scenes', () => {
-  it('run-page-plan draws one head row: the session, the run name, the state and the spend', async () => {
+  it('run-page-plan draws one page head: the session, the crumbs, the run name with its state and the spend', async () => {
     const container = await mount({ name: 'run-page-plan' });
     const head = partOf({ root: container, selector: '[data-session-head]' });
 
-    expect(head.getAttribute('data-head-nav')).toBe('row');
+    expect(head.getAttribute('data-head-nav')).toBe('crumbs');
     const shownHeaders = [...container.querySelectorAll('[data-page-header]')].filter(
       (header) => header.closest('[inert]') === null,
     );
@@ -87,14 +87,12 @@ describe('the run page scenes', () => {
     );
     expect(titles).toHaveLength(1);
     expect(titles[0]?.textContent).toMatch(/^Why does the ledger retry post a second credit/);
-    const row = partOf({ root: head, selector: '[data-session-head-row]' });
-    expect(row.contains(titles[0] ?? row)).toBe(true);
-    within(row).getByRole('button', { name: /^Spend .*Limit: / });
-    expect(
-      [...head.querySelectorAll('[data-session-crumbs]')].map(
-        (nav) => nav.closest('[data-session-head-row]') !== null,
-      ),
-    ).toEqual([true]);
+    const page = partOf({ root: head, selector: '[data-session-head-page]' });
+    expect(page.contains(titles[0] ?? page)).toBe(true);
+    expect(within(head).queryByRole('button', { name: /^Limit: / })).toBeNull();
+    within(head).getByRole('button', { name: /^Spend / });
+    expect(screen.getAllByRole('button', { name: /^Limit: / })).toHaveLength(1);
+    expect(head.querySelectorAll('[data-session-crumbs]')).toHaveLength(1);
     expect(head.querySelector('[data-session-head-meta]')).toBeNull();
     expect(container.querySelectorAll('[data-glance]')).toHaveLength(0);
     expect(container.querySelectorAll('[data-agent-settings]')).toHaveLength(0);
@@ -127,7 +125,7 @@ describe('the run page scenes', () => {
     await mount({ name: 'run-page-plan' });
 
     const card = screen.getByRole('group', { name: 'Plan' });
-    expect(within(card).getAllByText('Done')).toHaveLength(1);
+    expect(within(card).getAllByRole('img', { name: 'Done' })).toHaveLength(1);
   });
 
   it('run-page-lead-next lists the choices one per row under a title with no raw id, one primary', async () => {
@@ -144,9 +142,9 @@ describe('the run page scenes', () => {
     screen.getByPlaceholderText('Message Lead, or describe changes to plan v1');
   });
 
-  it('run-page-lead-working puts Stop with the run controls in the head row and says the state once', async () => {
+  it('run-page-lead-working puts Stop with the run controls in the page head and says the state once', async () => {
     const container = await mount({ name: 'run-page-lead-working' });
-    const row = partOf({ root: container, selector: '[data-session-head-row]' });
+    const row = partOf({ root: container, selector: '[data-session-head-page]' });
 
     within(row).getByRole('button', { name: 'Stop run' });
     expect(screen.getAllByRole('button', { name: /^Stop (?:run|Lead)/ })).toHaveLength(1);

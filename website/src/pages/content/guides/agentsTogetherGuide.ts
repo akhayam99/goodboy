@@ -1,4 +1,5 @@
 import { AGENT_NAMES } from '../../../lib/agentNames';
+import { LEAD_AGENT_NAMES } from '../../../lib/leadAgentNames';
 import { GUIDE_NAV } from '../../../lib/GUIDE_NAV';
 import { SITE } from '../../../lib/site';
 import type { Guide } from '../Guide';
@@ -9,7 +10,7 @@ export const AGENTS_TOGETHER_GUIDE = {
   updated: '2026-12-04',
   title: 'Use Claude Code, Codex and other agents together',
   navLabel: GUIDE_NAV.together,
-  description: `Use ${AGENT_NAMES} in one workspace and pick the agent for each step.`,
+  description: `Use ${LEAD_AGENT_NAMES} in one workspace and pick the agent for each step.`,
   summary: 'Sign in to each agent from the app, keep your plans and choose who does each step.',
   definition: `You can use ${AGENT_NAMES} in one workspace. Goodboy runs the agents already installed on your computer. You sign in to each one from the app and keep the plans you already pay for. You choose which agent and model handles each role or step.`,
   sections: [

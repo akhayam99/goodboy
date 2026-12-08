@@ -9,6 +9,7 @@ import { monthStepOf } from '../../monthStepOf';
 
 type Props = {
   readonly shown: number;
+  readonly days: number;
   readonly now: number;
   readonly onPick: (day: number) => void;
 };
@@ -21,13 +22,13 @@ const WEEKDAYS = Array.from({ length: 7 }, (_, offset) =>
   }),
 );
 
-export const CalendarMonth = ({ shown, now, onPick }: Props) => {
+export const CalendarMonth = ({ shown, days, now, onPick }: Props) => {
   const [month, setMonth] = useState(() => monthStartOf({ at: shown }));
   useEffect(() => {
     setMonth(monthStartOf({ at: shown }));
   }, [shown]);
   const today = dayStartOf({ at: now });
-  const cells = monthCellsOf({ month, shown, today });
+  const cells = monthCellsOf({ month, shown, days, today });
   const title = formatIntl({ at: month, options: { month: 'long', year: 'numeric' } });
   return (
     <section aria-label="Month" data-calendar-month="" className="flex min-w-0 flex-col gap-1">
@@ -65,12 +66,12 @@ export const CalendarMonth = ({ shown, now, onPick }: Props) => {
               options: { weekday: 'long', day: 'numeric', month: 'long' },
             })}
             aria-current={cell.isToday ? 'date' : undefined}
-            data-in-shown-week={cell.isInShownWeek ? '' : undefined}
+            data-in-shown-range={cell.isInShownRange ? '' : undefined}
             onClick={() => onPick(cell.day)}
             className={cn(
               'w-full justify-center px-0 tabular-nums',
-              cell.isOutside && 'text-faint-foreground',
-              cell.isInShownWeek && 'bg-subtle',
+              (cell.isOutside || cell.isPast) && 'text-faint-foreground',
+              cell.isInShownRange && 'bg-subtle',
               cell.isToday && 'bg-primary-solid text-on-primary hover:bg-primary-solid-hover',
             )}
           >

@@ -128,7 +128,7 @@
         },
         {
           "title": "Start more work in a session",
-          "text": "New in a session lists Start a run, Write a report and Draw a wireframe. Type @Scout or ~ and a preset in Start a run to pick the role or the preset yourself.",
+          "text": "New in a session lists Start a run, Write a report and Draw a wireframe. Type ~ and a preset in Start a run to pick the preset yourself.",
           "group": "Start a task",
           "also": "new in a session"
         },
@@ -389,7 +389,7 @@
         },
         {
           "title": "Your day and your week",
-          "text": "Calendar in the places rail shows today's meetings as one list, with the start, the length and when each one begins.",
+          "text": "Calendar in the places rail shows your meetings from today onward on an hour axis, with a line at the time now. Week runs seven days from today, and Previous steps back.",
           "group": "Calendar and reminders",
           "also": "calendar",
           "shown": true
@@ -730,7 +730,7 @@
       "items": [
         {
           "title": "Run a preset",
-          "text": "To run a preset, pick it in the Workflow pill of Start a run, or type ~ and its name.",
+          "text": "Run a preset from Use a workflow in the + menu, or take the one Start a run offers.",
           "group": "Workflows",
           "main": true
         },

@@ -65,7 +65,7 @@ export const committedDockGrid = async ({
       if (!isWritten || !isSourceCurrent()) {
         return;
       }
-      set({ drawerGrid: next, ...slot });
+      set({ drawerGrid: next, dockPlacedAt: savedAt, ...slot });
       isApplied = true;
     },
   });

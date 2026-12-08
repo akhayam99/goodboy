@@ -9,11 +9,14 @@ import {
   artifactViewingOf,
 } from './artifactHeaderMenu';
 import { ArtifactKindGlyph } from '../ArtifactList/ArtifactKindGlyph';
+import type { ArtifactState } from '../../artifactStateOf';
+import { ArtifactStateChip } from './ArtifactStateChip';
 
 type Props = {
   readonly kind: ArtifactKind;
   readonly title: string;
   readonly isTitleInDocument?: boolean;
+  readonly state: ArtifactState | null;
   readonly chip: ReactNode;
   readonly actions: ReactNode;
   readonly meta: ReactNode;
@@ -23,6 +26,7 @@ export const ArtifactShellHeader = ({
   kind,
   title,
   isTitleInDocument = false,
+  state,
   chip,
   actions,
   meta,
@@ -51,6 +55,14 @@ export const ArtifactShellHeader = ({
       </span>
     );
 
+  const badge = (
+    <>
+      <ArtifactStateChip state={state} />
+      {chip}
+      {isTitleInDocument ? metaLine : null}
+    </>
+  );
+
   return (
     <ArtifactHeaderMenuContext.Provider value={register}>
       <div
@@ -73,14 +85,9 @@ export const ArtifactShellHeader = ({
               </span>
             )
           }
-          badge={isTitleInDocument ? metaLine : null}
+          badge={badge}
           meta={isTitleInDocument ? null : metaLine}
-          actions={
-            <>
-              {chip}
-              {actions}
-            </>
-          }
+          actions={actions}
         />
       </div>
     </ArtifactHeaderMenuContext.Provider>

@@ -36,7 +36,6 @@ const MISSING = brandId<SessionId>({ value: 'session-notify-relay' });
 const FACTS: RunRouteFacts = {
   text: 'Why does the ledger-core importer drop rows?',
   presets: [],
-  roles: [],
   lastPresetId: null,
   hasTask: false,
   mountCount: 1,
@@ -130,18 +129,23 @@ describe('startRoutedRun stores the Auto level', () => {
     ).toBe(4);
   });
 
-  it('leaves the level alone for a run with a role', async () => {
-    mockSpawn();
+  it('starts a Lead in the named session with the picked level and limit', async () => {
+    const spawnAgent = mockSpawn();
 
     await startRoutedRun({
       sessionId: AUTO_SEED_SESSION,
-      result: { ...result, role: 'tester' },
+      result,
       level: 1,
+      limit: { usd: 12, source: 'run' },
     });
 
+    expect(spawnAgent).toHaveBeenCalledWith(
+      AUTO_SEED_SESSION,
+      expect.objectContaining({ kindOverride: 'auto', limitUsd: 12 }),
+    );
     expect(
       await readAutoLevel({ db: storySqlite(), target: { sessionId: AUTO_SEED_SESSION } }),
-    ).toBe(3);
+    ).toBe(1);
   });
 
   it('keeps the level the session had when the lead fails to start', async () => {
@@ -160,6 +164,34 @@ describe('startRoutedRun stores the Auto level', () => {
     expect(
       await readAutoLevel({ db: storySqlite(), target: { sessionId: AUTO_SEED_SESSION } }),
     ).toBe(2);
+  });
+
+  it('shows the start error and logs the restore failure when the level cannot be put back', async () => {
+    const spawnAgent = mockSpawn();
+    spawnAgent.mockRejectedValueOnce(new Error('The provider is not signed in.'));
+    await writeAutoLevel({
+      db: storySqlite(),
+      target: { sessionId: AUTO_SEED_SESSION },
+      level: 2,
+    });
+    const changeAutoLevel = useAppStore.getState().changeAutoLevel;
+    const failingChange = vi
+      .fn<StoryState['changeAutoLevel']>()
+      .mockImplementationOnce(changeAutoLevel)
+      .mockRejectedValueOnce(new Error('database is locked'));
+    useAppStore.setState({ changeAutoLevel: failingChange });
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    await expect(
+      startRoutedRun({ sessionId: AUTO_SEED_SESSION, result, level: 5 }),
+    ).rejects.toThrow('The provider is not signed in.');
+
+    expect(failingChange).toHaveBeenCalledTimes(2);
+    expect(logged).toHaveBeenCalledWith(
+      expect.stringContaining('restore the Auto level'),
+      expect.objectContaining({ message: 'database is locked' }),
+    );
+    logged.mockRestore();
   });
 
   it('gives a session with no level of its own back to the workspace when the lead fails to start', async () => {

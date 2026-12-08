@@ -7,12 +7,18 @@ export type InsertionReply = Readonly<{
   at: IsoDateTime;
 }>;
 
+export type InsertionLeadLine = Readonly<{
+  key: string;
+  text: string;
+}>;
+
 type ClaimParams = {
   readonly text: string;
 };
 
 type NodeParams = {
   readonly replies: ReadonlyArray<InsertionReply>;
+  readonly leadLines: ReadonlyArray<InsertionLeadLine>;
 };
 
 export type TranscriptInsertion = Readonly<{
@@ -20,5 +26,6 @@ export type TranscriptInsertion = Readonly<{
   beforeMs: number | null;
   keptEchoIds?: ReadonlyArray<string>;
   claimsReply?: (params: ClaimParams) => boolean;
+  claimsLead?: (params: ClaimParams) => boolean;
   node: ReactNode | ((params: NodeParams) => ReactNode);
 }>;

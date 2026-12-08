@@ -27,6 +27,7 @@ describe('commentRunQuoteOf', () => {
         'The comments this run comes from, word for word:',
         'A local note from You on src/routes/ledger/LedgerPage.tsx:24:\n> Move the header.\n>\n> Keep LedgerHeader.',
         'A GitHub comment from mira-s on src/routes/ledger/LedgerFilters.tsx:\n> Same for the filters bar.',
+        "The chat already quotes these comments for the user. Don't paste them again.",
       ].join('\n\n'),
     );
   });

@@ -1311,6 +1311,7 @@ mod tests {
             "openrouter",
             "moonshot",
             "custom",
+            "acp",
         ] {
             let error = prepare(&args_for(provider)).err().unwrap();
             assert!(matches!(error, ChatError::NotReadOnly(_)));
@@ -1858,7 +1859,7 @@ mod tests {
 
     #[test]
     fn ask_refuses_providers_that_cannot_run_read_only_and_a_provider_the_thread_does_not_use() {
-        for provider in ["cursor", "gemini", "copilot", "opencode"] {
+        for provider in ["cursor", "gemini", "copilot", "opencode", "acp"] {
             let result = prepare_ask_turn(
                 &ask_args_for(provider),
                 &ask_scope_for(provider, &WORKTREES),

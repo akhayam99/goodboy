@@ -1,11 +1,11 @@
-import type { SessionId, Workflow } from '@goodboy/types';
+import type { SessionId, Workflow, WorkflowId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { RUN_ROUTE_COPY } from '../../session/startRun/runRouteCopy';
 import type { PaletteEntry } from '../types';
 
 type OpenParams = {
   readonly sessionId: SessionId;
-  readonly text: string;
+  readonly workflowId: WorkflowId;
 };
 
 type Params = {
@@ -28,5 +28,5 @@ export const startRunFromPresetEntries = ({
       group: 'workflow',
       icon: CONCEPT_ICONS.workflows,
       detail: RUN_ROUTE_COPY.closeness.follow,
-      run: () => open({ sessionId, text: `~${workflow.name} ` }),
+      run: () => open({ sessionId, workflowId: workflow.id }),
     }));

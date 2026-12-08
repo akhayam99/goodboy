@@ -6,6 +6,10 @@ type PlaceParams = {
   readonly place: string;
 };
 
+type HostParams = {
+  readonly label: string | null;
+};
+
 type TitleParams = {
   readonly title: string;
 };
@@ -19,8 +23,16 @@ type VerbParams = {
   readonly label: string;
 };
 
-type HostParams = {
-  readonly label: string | null;
+type ShowParams = {
+  readonly who: string;
+  readonly place: string | null;
+  readonly state: string;
+  readonly isNote: boolean;
+};
+
+type ShowManyParams = {
+  readonly count: number;
+  readonly state: string;
 };
 
 export const COMMENT_RUN_COPY = {
@@ -44,6 +56,7 @@ export const COMMENT_RUN_COPY = {
   inRun: 'This comment is already in a run.',
   fixing: 'A fix is already working on this comment.',
   note: 'Note',
+  yourNote: 'Your note',
   startRun: 'Start a run',
   startRunNote: 'The Lead plans it first and asks you before anything is kept.',
   fixAsOne: 'Fix as one change',
@@ -55,7 +68,6 @@ export const COMMENT_RUN_COPY = {
     count === 1 ? '1 comment suggests a run' : `${count} comments suggest a run`,
   localNoteSource: 'A local note',
   hostSource: ({ label }: LabelParams): string => `A ${label} comment`,
-  openComment: 'Open comment',
   runLine: ({ title }: TitleParams): string => `Run: ${title}`,
   inThisRun: ({ count }: CountParams): string =>
     count === 1 ? '1 comment in this run' : `${count} comments in this run`,
@@ -63,13 +75,21 @@ export const COMMENT_RUN_COPY = {
   workingHost: 'Nothing is posted while the run works. A reply waits for the push you allow.',
   fromComments: ({ count }: CountParams): string =>
     count === 1 ? 'From 1 comment' : `From ${count} comments`,
-  quotedWord: ({ count }: CountParams): string =>
-    count === 1 ? 'The goal quotes it word for word' : 'The goal quotes them word for word',
   fromComment: 'From comment',
-  stillOpen: 'Still open',
+  reviewComment: 'Review comment',
+  open: 'Open',
+  resolved: 'Resolved',
   resolvedOn: ({ label }: HostParams): string =>
     label === null ? 'Resolved' : `Resolved on ${label}`,
-  unavailable: "This comment isn't loaded here. Open the branch to see it.",
+  comments: ({ count }: CountParams): string => `${count} comments`,
+  openCount: ({ count }: CountParams): string => `${count} open`,
+  showComment: ({ who, place, state, isNote }: ShowParams): string => {
+    const where = place === null ? '' : ` on ${place}`;
+    const what = isNote ? `${who}${where}` : `Review comment from ${who}${where}`;
+    return `${what}, ${state.toLowerCase()}. ${isNote ? 'Show note' : 'Show comment'}`;
+  },
+  showComments: ({ count, state }: ShowManyParams): string =>
+    `${count} review comments, ${state.toLowerCase()}. Show comments`,
   addedMessage: 'One more comment for this run. Work it into the plan, without starting over.',
   runEnded: "The run ended, so the comment wasn't added.",
   notSaved: "The message to the run couldn't be saved, so the comment wasn't added.",

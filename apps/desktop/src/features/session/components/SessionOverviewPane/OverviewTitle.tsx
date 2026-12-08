@@ -2,9 +2,9 @@ import { useEffect, useRef, type KeyboardEvent } from 'react';
 import type { Session, SessionExternalTask } from '@goodboy/types';
 import { InlineMarkdown, cn } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
+import { captureLocation } from '../../../../store/slices/navigation/captureLocation';
 import { sessionPlace } from '../../../../store/slices/navigation/place';
 import { TitleField } from '../../../../shared/components/TitleField';
-import { caretOffsetAt } from '../../../../shared/utils/caretOffsetAt';
 import { sessionRowTitle } from '../../../../shared/utils/sessionTitle';
 import { useSessionTitleRename } from '../../hooks/useSessionTitleRename';
 import { overviewTitleHost } from '../../overviewTitleHost';
@@ -15,15 +15,27 @@ const NO_TASKS: ReadonlyArray<SessionExternalTask> = [];
 
 const TITLE_LINE = 'relative inline-flex max-w-full min-w-0 items-baseline gap-2';
 
+const TRAIL_LINE = 'text-meta text-muted-foreground hover:text-foreground';
+
 type Props = {
   readonly session: Session;
-  readonly isDetail?: boolean;
+  readonly isTrail?: boolean;
 };
 
-export const OverviewTitle = ({ session, isDetail = false }: Props) => {
+export const OverviewTitle = ({ session, isTrail = false }: Props) => {
   const sessionId = session.id;
   const tasks = useAppStore((state) => state.sessionExternalTasks[sessionId] ?? NO_TASKS);
   const upTo = useAppStore((state) => state.upTo);
+  const isOnOverview = useAppStore((state) => {
+    const { place } = captureLocation({ state });
+    return (
+      place.at === 'session' &&
+      place.sessionId === sessionId &&
+      place.view.lens === null &&
+      place.view.target === null &&
+      place.view.agentId === null
+    );
+  });
   const rowTitle = sessionRowTitle({ session, tasks });
   const { keys, title } = rowTitle;
   const rename = useSessionTitleRename({ sessionId, goal: session.goal, ...rowTitle });
@@ -31,7 +43,6 @@ export const OverviewTitle = ({ session, isDetail = false }: Props) => {
   const renameKeys = canRename ? 'F2' : undefined;
   const titleRef = useRef<HTMLButtonElement>(null);
   const shouldRefocus = useRef(false);
-  const caretRef = useRef<number | null>(null);
   const startRef = useRef(rename.start);
   startRef.current = rename.start;
   const keyLead =
@@ -56,7 +67,6 @@ export const OverviewTitle = ({ session, isDetail = false }: Props) => {
 
   useEffect(() => {
     if (rename.editing) {
-      caretRef.current = null;
       return;
     }
     if (!shouldRefocus.current) {
@@ -69,7 +79,7 @@ export const OverviewTitle = ({ session, isDetail = false }: Props) => {
   if (rename.editing) {
     return (
       <TitleField
-        density="title"
+        density={isTrail ? 'row' : 'title'}
         ariaLabel="Session title"
         draft={rename.draft}
         maxLength={rename.maxLength}
@@ -80,7 +90,6 @@ export const OverviewTitle = ({ session, isDetail = false }: Props) => {
         isPending={rename.isPending}
         onRetry={() => void rename.commit()}
         lead={keyLead}
-        initialCaret={caretRef.current}
         onDraftChange={rename.setDraft}
         onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
           shouldRefocus.current = true;
@@ -101,36 +110,21 @@ export const OverviewTitle = ({ session, isDetail = false }: Props) => {
     </>
   );
 
-  if (!canRename && !isDetail) {
-    return (
-      <span data-testid="overview-title" className={TITLE_LINE}>
-        {text}
-      </span>
-    );
-  }
-
   return (
     <button
       ref={titleRef}
       type="button"
       data-testid="overview-title"
-      aria-keyshortcuts={isDetail ? renameKeys : 'Enter F2'}
-      onClick={(event) => {
-        if (isDetail) {
+      data-session-back={isTrail ? '' : undefined}
+      aria-keyshortcuts={renameKeys}
+      onClick={() => {
+        if (!isOnOverview) {
           upTo({ to: sessionPlace({ sessionId }) });
           return;
         }
-        const offset =
-          event.detail === 0
-            ? null
-            : caretOffsetAt({
-                root: event.currentTarget,
-                clientX: event.clientX,
-                clientY: event.clientY,
-              });
-        const keysLength = keys.join(' ').length;
-        caretRef.current = offset === null || offset < keysLength ? null : offset - keysLength;
-        rename.start();
+        if (canRename) {
+          rename.start();
+        }
       }}
       onKeyDown={(event) => {
         if (event.key !== 'F2' || !canRename) {
@@ -142,7 +136,7 @@ export const OverviewTitle = ({ session, isDetail = false }: Props) => {
       className={cn(
         TITLE_LINE,
         'group/title text-left focus-visible:outline-none',
-        !isDetail && 'cursor-text',
+        isTrail && TRAIL_LINE,
       )}
     >
       {text}

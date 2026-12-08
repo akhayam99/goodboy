@@ -1,7 +1,9 @@
-import { ChevronDown, Plus } from '@goodboy/ui/icons';
-import { AnchoredPopover, Button, ICON_SIZE, Tooltip, useDropdown } from '@goodboy/ui';
+import { Plus } from '@goodboy/ui/icons';
+import { AnchoredPopover, IconButton, useDropdown } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
+
+const NEW_LABEL = 'New in this session';
 
 import { useShortcut } from '../../../../../shared/keyboard/useShortcut';
 import { isFocusInsideAsk } from '../../../ask/isFocusInsideAsk';
@@ -33,19 +35,16 @@ export const OverviewActions = ({ session }: Props) => {
     <AnchoredPopover
       dropdown={dropdown}
       trigger={
-        <Tooltip content="New" shortcut="overview.newHere" isSuppressed={dropdown.open}>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={dropdown.toggle}
-            aria-haspopup="menu"
-            aria-expanded={dropdown.open}
-          >
-            <Plus size={ICON_SIZE.control} aria-hidden className="shrink-0" />
-            New
-            <ChevronDown size={ICON_SIZE.row} aria-hidden className="shrink-0" />
-          </Button>
-        </Tooltip>
+        <IconButton
+          icon={Plus}
+          label={NEW_LABEL}
+          shortcut="overview.newHere"
+          size="xs"
+          isTooltipSuppressed={dropdown.open}
+          onClick={dropdown.toggle}
+          aria-haspopup="menu"
+          aria-expanded={dropdown.open}
+        />
       }
     >
       <NewFormMenuList facts={{ sessionId }} onClose={dropdown.close} />

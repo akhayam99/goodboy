@@ -123,12 +123,13 @@ Close the last tool and the page is whole again. The tools stay open as you move
 - Terminal, Browser, Ports, Scripts and Ask fill it in up to four columns of two, and every one of them drags, as wide as the page's minimum allows.
 - The agent or a pull request opens beside them. Drag a branch tile from the Overview into the dock to open it where the pointer lands.
 - A tool never shrinks under its own width. When a new one doesn't fit, the tool you used least folds into a tab of its neighbor. A tool with something going on stays in view. A toast says what folded, with **Undo**. A wider window brings the columns back.
+- Drag a tool from the right rail into the dock or under the page, and back. **Move Terminal to the bottom** and **Move Terminal to the right** do the same from ⌘K or the terminal's menu.
 - Drag a tool by its head to place it anywhere in the dock. Small floating labels show only the places that change the layout, and one outline shows where the tool lands.
 - **Place left** and **Place right** sit at the edges of the dock. On the panel under the pointer, **Merge** turns the tool into a tab there, and **Place above** and **Place below** stack it.
 - Hold Option over **Merge** to swap the two tools instead. A ghost shows where the tool lands, and a chip names what folds, only when something does.
 - Drag one tab out of a cell by its name to move that tool alone. The empty part of the head moves the whole cell. In a cell the window folded for lack of room, every tab drags the same way and only the one you grab leaves.
 - With the keyboard, Tab reaches a head, **Enter** lifts the tool, the arrows walk the places, **Enter** drops and **Esc** cancels. Each place is read aloud.
-- A tool you opened stays open in the next session. Each session remembers its own columns and sizes.
+- A tool you opened stays open in the next session. Each session remembers its own columns and sizes, and the last place you moved a tool wins: a terminal you put at the bottom stays there on the Board and in every session you open next.
 - Moving to another page never changes the shell or the tool you are reading. A tab from another session names that session when you hover it. The plus button and ⌘T open a new shell in the folder of the page you are on. A shell you leave keeps running, and the Terminal counts the ones running in other sessions.
 - A tool that fails to load shows an error with **Retry** inside that tool.
 
@@ -137,6 +138,8 @@ Close the last tool and the page is whole again. The tools stay open as you move
 ⌃` opens the terminal like the rail does, beside the page.
 
 The terminal has one tab per worktree of the session, named after its project. A shell that ends with an error keeps its output and offers Restart.
+
+As shells multiply, the tabs shrink evenly like browser tabs, down to the icon and its status dot. Past that the strip scrolls on its own and keeps the tab you picked in view.
 
 Above the prompt, the terminal suggests one command at a time, such as the failing test or a new migration. It shows the whole command and its folder, with **Run** or **Add to prompt**, and **Not now**.
 

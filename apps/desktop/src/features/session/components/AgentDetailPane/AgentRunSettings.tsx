@@ -1,7 +1,7 @@
 import type { RefCallback } from 'react';
 import type { Agent, Session } from '@goodboy/types';
 import { useAgentSpend } from '../../hooks/useAgentSpend';
-import { spendTextOf } from '../../glance/spendTextOf';
+import { spendTextOf } from '../../../../shared/utils/spendTextOf';
 import { AgentRunRoute } from '../RunRoute/AgentRunRoute';
 import { AgentSettingsLine } from '../AgentSettingsLine';
 import { RunGlanceLine } from '../RunGlanceLine';

@@ -111,7 +111,6 @@ import { SessionSwitcherScene } from '../scenes/sessions/SessionSwitcherScene';
 import { SessionsMenuScene } from '../scenes/sessions/SessionsMenuScene';
 import { SessionsCardScene } from '../scenes/sessions/SessionsCardScene';
 import { SessionsPopoverScene } from '../scenes/sessions/SessionsPopoverScene';
-import { FeaturesStartTabsScene } from '../scenes/features/StartTabsScene';
 import { FeaturesReviewPushConfirmScene } from '../scenes/features/ReviewPushConfirmScene';
 import { FeaturesWriteReviewScene } from '../scenes/features/WriteReviewScene';
 import { SessionStartScene } from '../scenes/audit/SessionStartScene';
@@ -478,7 +477,6 @@ export const BASE_SCENES = {
   'slack-permissions': FeaturesSlackPermissionsScene,
   'workspace-projects': WorkspaceProjectsScene,
   'brand-kickoff': BrandKickoffScene,
-  'features-start-tabs': FeaturesStartTabsScene,
   'features-review-push-confirm': FeaturesReviewPushConfirmScene,
   'features-write-review': FeaturesWriteReviewScene,
   'brand-lookup': BrandLookupScene,

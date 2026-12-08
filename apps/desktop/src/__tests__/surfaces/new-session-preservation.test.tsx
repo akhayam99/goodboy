@@ -21,7 +21,8 @@ import { runObjectAction } from '../../features/actions/registry';
 import { TALK_ACTION_ID } from '../../features/actions/kinds/suggestion';
 import type { ActionEnv } from '../../features/actions/types';
 import { brandedId } from '../../features/history/testing/brandedId';
-import { startSettingsRowOf } from '../helpers/startSettingsRowOf';
+import { startFooterOf } from '../helpers/startFooterOf';
+import { hasWorkflowControl } from '../helpers/startWorkflowOf';
 
 const SETTLE_MS = 2_000;
 
@@ -83,9 +84,9 @@ describe('New session draft and the New forms', () => {
     expect(screen.queryByRole('tablist', { name: 'How do you want to start?' })).toBeNull();
     const kickoff = within(screen.getByRole('region', { name: 'Kickoff' }));
     expect(kickoff.queryByRole('region', { name: 'Projects' })).toBeNull();
+    startFooterOf().getByRole('button', { name: /^Model: / });
     expect(kickoff.queryByRole('tablist', { name: 'Plan' })).toBeNull();
-    startSettingsRowOf({ group: kickoff.getByRole('group', { name: 'Run settings' }) });
-    kickoff.getByRole('tablist', { name: 'Plan' });
+    expect(hasWorkflowControl()).toBe(true);
     expect(kickoff.getByRole('textbox', { name: 'Goal' })).toHaveProperty(
       'value',
       'Make ledger posts in payments-api safe to retry end to end, and keep ledger-core balances unchanged',
@@ -133,9 +134,9 @@ describe('New session draft and the New forms', () => {
     expect(
       document.querySelector('[data-overview-card="needs-you"], [data-overview-card="branches"]'),
     ).toBeNull();
-    expect(screen.getByRole('button', { name: 'New' }).getAttribute('data-variant')).toBe(
-      'secondary',
-    );
+    expect(
+      screen.getByRole('button', { name: 'New in this session' }).getAttribute('data-variant'),
+    ).toBe('ghost');
     expect(screen.getByRole('button', { name: 'Start' }).getAttribute('data-variant')).toBe(
       'primary',
     );

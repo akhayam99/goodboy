@@ -9,10 +9,12 @@ import { parseStoredDockGrid, storedDockGridOf } from './storedDockGrid';
 import { layoutOntoGrid } from './layoutOntoGrid';
 import { NOTHING_CHANGED } from '../../notifications/errorRecovery';
 import { unreadableDockGrids } from './unreadableDockGrids';
+import { isRetiredStoredDockGrid } from './isRetiredStoredDockGrid';
+import type { RecalledDockGrid } from './recalledDockGrid';
 
 type ApplyParams = SliceDeps & {
   readonly sessionId: SessionId;
-  readonly raw: string | null;
+  readonly row: { readonly grid: string; readonly savedAt: number } | null;
   readonly claim: LatestClaim;
   readonly before: DrawerGrid;
 };
@@ -21,14 +23,17 @@ export const appliedDockGrid = ({
   set,
   get,
   sessionId,
-  raw,
+  row,
   claim,
   before,
-}: ApplyParams): string | null => {
-  const record = raw === null ? null : parseStoredDockGrid({ raw });
+}: ApplyParams): RecalledDockGrid => {
+  const record = row === null ? null : parseStoredDockGrid({ raw: row.grid });
   const state = get();
-  if (raw !== null && record === null && claim.isCurrent()) {
-    if (unreadableDockGrids.takeNotice({ sessionId })) {
+  if (row !== null && record === null && claim.isCurrent()) {
+    if (
+      !isRetiredStoredDockGrid({ raw: row.grid }) &&
+      unreadableDockGrids.takeNotice({ sessionId })
+    ) {
       void state.reportError({
         recovery: NOTHING_CHANGED,
         title: "Couldn't read the saved panels of this session",
@@ -39,10 +44,18 @@ export const appliedDockGrid = ({
         coalesceKey: `dock-grid-unreadable:${sessionId}`,
       });
     }
-    return null;
+    return { kind: 'none' };
   }
-  if (record === null || !claim.isCurrent() || (state.drawerGrid ?? EMPTY_DRAWER_GRID) !== before) {
-    return null;
+  if (
+    row === null ||
+    record === null ||
+    !claim.isCurrent() ||
+    (state.drawerGrid ?? EMPTY_DRAWER_GRID) !== before
+  ) {
+    return { kind: 'none' };
+  }
+  if (row.savedAt < state.dockPlacedAt) {
+    return { kind: 'outdated' };
   }
   const drawer = state.drawer ?? null;
   const back = state.drawerBack ?? null;
@@ -54,5 +67,8 @@ export const appliedDockGrid = ({
     knownSessionIds: new Set(state.sessions.map((session) => session.id)),
   });
   set(slot);
-  return storedDockGridOf({ grid: get().drawerGrid ?? EMPTY_DRAWER_GRID });
+  return {
+    kind: 'shown',
+    stored: storedDockGridOf({ grid: get().drawerGrid ?? EMPTY_DRAWER_GRID }),
+  };
 };

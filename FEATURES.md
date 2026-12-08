@@ -119,7 +119,7 @@ The Commits section of the Branch page lets you clean up a branch before it goes
 
 A workflow runs several agents in one session, each step with its own role, model and effort. Use it to split a job into steps such as scout, plan, implement and review, and to steer the run while it goes. You choose how much it asks you and how much it may spend.
 
-- **Run a preset**: To run a preset, pick it in the Workflow pill of Start a run, or type ~ and its name.
+- **Run a preset**: Run a preset from Use a workflow in the + menu, or take the one Start a run offers.
 - **Older runs**: A run started before every run had a Lead is kept as a note.
 - **Every run**: Set what every new run starts with on the Every run tab of Workflows, between Workflows and Saved steps.
 - **Limit**: Cap what a run or a session can spend, and choose Pause runs or Warn only.
@@ -257,7 +257,7 @@ Drive Goodboy from the keyboard, run a shell in the session's worktree, and open
 
 See your meetings next to your agents. Goodboy only reads your calendar, and never changes an event.
 
-- **Your day and your week**: Calendar in the places rail shows your meetings on an hour axis, with the date of each day and a line at the time now.
+- **Your day and your week**: Calendar in the places rail shows your meetings from today onward on an hour axis, with a line at the time now.
 - **Before a call**: Click a meeting to open a card next to it, with the time, where it comes from and the host of its call link.
 - **The call chip**: A small window opens over every app, five minutes before a meeting with a call link, and offers to transcribe a call Goodboy hears.
 

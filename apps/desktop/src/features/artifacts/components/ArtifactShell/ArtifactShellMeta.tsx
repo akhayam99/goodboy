@@ -4,21 +4,18 @@ import { RelativeTime } from '../../../../shared/components/RelativeTime';
 import { formatDateTime } from '../../../../shared/utils/time/formatDateTime';
 import { planConsumerLabel, resolvePlanConsumer } from '../../../../shared/utils/planConsumer';
 import { modelLabel } from '../../../chat/utils/chat-constants';
-import type { ArtifactState } from '../../artifactStateOf';
-import { ArtifactStateWord } from './ArtifactStateWord';
 
 type Props = {
   readonly artifact: SessionArtifact;
   readonly plan: PlanWithCount | null;
   readonly agents: ReadonlyArray<Agent>;
-  readonly state: ArtifactState | null;
   readonly onOpenAgent: (agent: Agent) => void;
 };
 
 const LINK_CLASS =
   'min-w-0 truncate text-foreground underline decoration-border-soft underline-offset-3 hover:decoration-foreground';
 
-export const ArtifactShellMeta = ({ artifact, plan, agents, state, onOpenAgent }: Props) => {
+export const ArtifactShellMeta = ({ artifact, plan, agents, onOpenAgent }: Props) => {
   const creator = agents.find((agent) => agent.id === artifact.agentId) ?? null;
   const lastConsumer = plan?.lastConsumer ?? null;
   const consumer =
@@ -34,7 +31,6 @@ export const ArtifactShellMeta = ({ artifact, plan, agents, state, onOpenAgent }
   return (
     <MetaRow
       items={[
-        state === null ? null : <ArtifactStateWord key="state" state={state} />,
         creator === null ? (
           <span key="creator">A removed agent</span>
         ) : (

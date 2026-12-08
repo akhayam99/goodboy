@@ -5,12 +5,32 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { tooltipTextOf } from '../../../__tests__/helpers/tooltip';
 import { AgentKindChip } from '.';
 import {
-  AGENT_KIND_ORDER,
+  AGENT_KIND_META,
   agentKindPalette,
   type AgentKind,
 } from '../../../features/session/agent-kind';
 
 afterEach(cleanup);
+
+const EVERY_KIND = [
+  'planner',
+  'scout',
+  'implementer',
+  'debugger',
+  'tester',
+  'reviewer',
+  'pr-reviewer',
+  'docs',
+  'report',
+  'wireframe',
+  'resolver',
+  'rewriter',
+  'scribe',
+  'ci-debugger',
+  'ci-fixer',
+  'auto',
+  'generic',
+] as const satisfies ReadonlyArray<AgentKind>;
 
 const persistedKind = (value: string): AgentKind => JSON.parse(JSON.stringify(value));
 
@@ -32,15 +52,16 @@ describe('AgentKindChip', () => {
   });
 
   it('leads every kind with its own icon from the kind registry, never a bare dot', () => {
-    const icons = new Set(AGENT_KIND_ORDER.map((kind) => agentKindPalette({ kind }).icon));
-    for (const kind of AGENT_KIND_ORDER) {
+    expect(EVERY_KIND).toHaveLength(Object.keys(AGENT_KIND_META).length);
+    const icons = new Set(EVERY_KIND.map((kind) => agentKindPalette({ kind }).icon));
+    for (const kind of EVERY_KIND) {
       const { container } = render(<AgentKindChip kind={kind} />);
       expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
       screen.getByText(agentKindPalette({ kind }).label);
       cleanup();
     }
 
-    expect(icons.size).toBe(AGENT_KIND_ORDER.length);
+    expect(icons.size).toBe(EVERY_KIND.length);
   });
 
   it('shows the title in a tooltip, never as a native attribute', () => {

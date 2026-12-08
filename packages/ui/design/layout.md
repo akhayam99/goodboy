@@ -135,7 +135,7 @@ search, filter or group control written in the `actions` of a `PaneShell` or
 `PageHeader`, and its baseline only falls.
 
 **Tabs and counts.** Moving between the pages of one object is `PageTabs`,
-underlined, in the tab row. A `SegmentedTabs` pill is only a filter or a mode
+pills with a sliding fill, in the tab row. A `SegmentedTabs` pill is only a filter or a mode
 inside a page, at one size in a panel. A count on a tab stays when the tab is
 picked. Counts have two looks: `CountBadge` for attention (the bar, a corner,
 a filter, "N similar") and a muted `tabular-nums` number for tabs, groups and
@@ -171,7 +171,7 @@ edge is the column's), body and footer share its edges. Prose keeps the 720px
 measure aligned left inside it, except an artifact page, which fills the column
 (the plan drawer keeps the measure). Four tiers: **measure** (`--measure`, 720px,
 `PageColumn width="measure"` or `PANE_RHYTHM.prose`) for prose, **reading**
-(`--reading`, 880px) for an agent conversation with its session head, **column**
+(`--reading`, 880px) for an agent conversation, left aligned on the column, **column**
 (`--column-max`, 960px) for the page column, and **full** for work surfaces,
 which start at the pane's left edge and are the only exception. `PageColumn`
 adds the 24px gutter, 16px when the pane is under 720px wide. No view picks its
@@ -288,7 +288,7 @@ Which action goes in which zone is decided in [DESIGN.md](../../../DESIGN.md#act
 - The `tabs` slot of the detail layout keeps the tab strip at its own width. It never stretches across the header.
 - A section-scoped action uses `SectionHeader.action`. A field control uses `FieldRow`. Neither one moves itself up into global chrome.
 - A region that can start several kinds of work shows one primary, never a row of peer buttons. The less frequent starts sit behind an `OverflowMenu`. Each menu item names the kind and carries a one-line `description` and a concept colour on its icon (`iconClassName`), and `OverflowMenu` renders its `entries` through `MenuList`.
-- The New session page picks who plans the run with one `SegmentedTabs` pair, The Lead plans it or One agent (`StartPlanRow`, words from `START_KIND_COPY.plan`), and keeps one primary. A grid of tiles is not an action zone.
+- The New session page asks for no plan: every start is a Lead, and a workflow is offered inside the box, never as a choice above it. It keeps one primary. A grid of tiles is not an action zone.
 - The session overview's actions are one secondary `New` button that opens a menu of every start: Start a run, then Report and Wireframe. It is the one control of its kind on the page, so nothing sits beside it.
 - An overflow menu that has to confirm one of its items in place gives the entry a `confirm` (`MenuList` swaps the list for a plain `InlineConfirm` in its own popover) and swaps to a plain `InlineConfirm`, as the orchestrator strip does for **Stop now**.
 - An on or off setting is a `Switch`: the label names the setting and the knob says its state, so the label never reads "on" or "off". A page header holds no switch: the session's Stops is the Never stops checkbox in the limit popover.

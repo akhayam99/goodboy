@@ -1,4 +1,5 @@
 import { browserTabCommands } from './browserTabCommands';
+import { tabOwnerOf } from './tabOwnerOf';
 import { browserWrite } from './browserWrite';
 import { browserWrites } from './browserWrites';
 import { neighborAfterClose } from './neighborAfterClose';
@@ -14,7 +15,7 @@ export const closeTab = ({ set, get }: SliceDeps) => {
       get,
       failureTitle: "Couldn't close the tab",
       target: { sessionId },
-      step: () => browserTabCommands.remove({ owner: { kind: 'session', sessionId }, id: tabId }),
+      step: () => browserTabCommands.remove({ owner: tabOwnerOf({ sessionId }), id: tabId }),
       commit: () => {
         browserWrites.loads.cancel({ key: browserWrites.sessionLoadKey({ sessionId }) });
         set((state) => {

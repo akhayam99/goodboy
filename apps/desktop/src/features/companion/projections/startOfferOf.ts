@@ -39,13 +39,6 @@ export const startOfferOf = ({ scope, now }: Params): StartOffer => {
       hasLimit: true,
       hasStops: true,
     })),
-    {
-      startKind: 'agentScout',
-      presetId: null,
-      label: 'Agent · Scout',
-      hasLimit: false,
-      hasStops: false,
-    },
   ];
   return {
     actionId: startActionIdOf({ workspaceId: scope.workspace.id }),

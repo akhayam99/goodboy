@@ -2,7 +2,9 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
+import { EMPTY_DURATION_HISTORY, type DurationHistory } from '@goodboy/core/estimates';
 import { brandId, type AgentId, type MeasuredTurnSpan } from '@goodboy/types';
+import { estimateKeyOf } from '../../workTreeModel/agentWorkTime';
 import { WorkTimeContext, type WorkTimeSource } from '../../workTreeModel/workTimeSource';
 import { DelegationClock } from './DelegationClock';
 
@@ -43,6 +45,42 @@ const SOURCE: WorkTimeSource = {
   childrenOf: new Map(),
 };
 
+const KEY = estimateKeyOf({
+  role: 'implementer',
+  provider: 'anthropic',
+  model: 'claude-sonnet-5-5',
+  effort: null,
+  size: null,
+});
+
+const HISTORY: DurationHistory = {
+  ...EMPTY_DURATION_HISTORY,
+  steps: [4, 6, 8, 10, 12].map((minutes) => ({
+    role: 'implementer',
+    provider: 'anthropic',
+    model: 'claude-sonnet-5-5',
+    effort: null,
+    activeMs: minutes * MINUTE_MS,
+    costUsd: 1,
+    endedAtMs: START + 29 * MINUTE_MS,
+  })),
+  orchestratedRuns: [],
+};
+
+type ClockParams = {
+  readonly history: DurationHistory | null;
+  readonly isLive: boolean;
+};
+
+const clockText = ({ history, isLive }: ClockParams): string => {
+  const view = render(
+    <WorkTimeContext.Provider value={{ ...SOURCE, history }}>
+      <DelegationClock agentId={CHILD} isLive={isLive} estimateKey={KEY} />
+    </WorkTimeContext.Provider>,
+  );
+  return view.container.textContent ?? '';
+};
+
 afterEach(cleanup);
 
 describe('DelegationClock', () => {
@@ -60,5 +98,17 @@ describe('DelegationClock', () => {
     const view = render(<DelegationClock agentId={CHILD} isLive={false} />);
 
     expect(view.container.textContent).toBe('');
+  });
+
+  it('shows the expected time next to the clock while it runs, when history exists', () => {
+    expect(clockText({ history: HISTORY, isLive: true })).toMatch(/^3m of .*\d/);
+  });
+
+  it('never invents an expected time without history', () => {
+    expect(clockText({ history: null, isLive: true })).toBe('3m');
+  });
+
+  it('shows the final time only once it is done', () => {
+    expect(clockText({ history: HISTORY, isLive: false })).toBe('3m');
   });
 });

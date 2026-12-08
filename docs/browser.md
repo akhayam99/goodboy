@@ -74,7 +74,9 @@ window ([lifecycle.md](browser/lifecycle.md#profiles)).
 
 The Browser dock beside a session owns the address row, the tabs, the address
 rule and live tabs ([pane.md](browser/pane.md)); the overlay rule is in
-[placement.md](browser/placement.md).
+[placement.md](browser/placement.md). Outside a session it holds the
+workspace's own tabs, which no agent is handed
+([pane.md](browser/pane.md)).
 
 ## The page
 

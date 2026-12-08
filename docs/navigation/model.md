@@ -207,7 +207,7 @@ the run` when the target is not what the title names; it pushes, so Back returns
 - **On screen means no toast**: when the target is the current place (and its named
   drawer the open one), with no studio and no overlay drawer covering it
   (`data-drawer-mode="overlay"` on the drawer `aside`; a push drawer does not
-  count). The same holds for the rebase start, the composer's `$`, `~` and `@` picks
+  count). The same holds for the rebase start, the composer's `$` picks
   and a plain Deny; a session-long ban is a line on the permission card.
 
 ### One toast per start

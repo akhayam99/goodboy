@@ -1,5 +1,4 @@
 import type { RunRoute, RunRouteCloseness, Workflow } from '@goodboy/types';
-import { runKindLineOf } from '../startKind/runKindLineOf';
 import { RUN_ROUTE_COPY } from './runRouteCopy';
 
 type PresetRouteParams = {
@@ -15,7 +14,6 @@ export const presetRouteOf = ({ preset, closeness, row, why }: PresetRouteParams
   presetName: preset.name,
   workflowId: preset.id,
   closeness,
-  role: null,
   choice: `${RUN_ROUTE_COPY.leadPlan({ name: preset.name })} · ${RUN_ROUTE_COPY.closeness[closeness]}`,
   why,
 });
@@ -30,24 +28,6 @@ export const leadRouteOf = ({ row, why }: ShapeRouteParams): RunRoute => ({
   row,
   presetName: null,
   closeness: null,
-  role: null,
   choice: RUN_ROUTE_COPY.shapes.lead,
-  why,
-});
-
-type RoleRouteParams = {
-  readonly role: string;
-  readonly label: string;
-  readonly row: number;
-  readonly why: string;
-};
-
-export const roleRouteOf = ({ role, label, row, why }: RoleRouteParams): RunRoute => ({
-  shape: 'lead',
-  row,
-  presetName: null,
-  closeness: null,
-  role,
-  choice: runKindLineOf({ line: { kind: 'agent', role: label } }),
   why,
 });

@@ -147,12 +147,12 @@ const mountLead = async ({ hasSecondRun = false }: SeedParams = {}) => {
   return view;
 };
 
-const rowOf = (): HTMLElement => {
-  const row = document.querySelector<HTMLElement>('[data-session-head-row]');
-  if (row === null) {
-    throw new Error('no head row');
+const headOf = (): HTMLElement => {
+  const head = document.querySelector<HTMLElement>('[data-session-head]');
+  if (head === null) {
+    throw new Error('no session head');
   }
-  return row;
+  return head;
 };
 
 const verbosityOfLead = async () =>
@@ -183,26 +183,33 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('the Lead page head', () => {
-  it('is one row: session title, run title, role, state, spend and a menu', async () => {
+  it('is one page head: session name, crumbs, the Lead title with its state and a menu', async () => {
     const { container } = await mountLead();
 
-    const row = await waitFor(rowOf);
-    within(row).getByRole('button', { name: 'Fix the Northwind drawer links' });
-    within(row).getByRole('heading', { name: 'Release checks for payments-api' });
-    within(row).getByRole('img', { name: 'Lead' });
-    within(row).getByRole('img', { name: 'Idle' });
-    within(row).getByRole('button', { name: /^Spend \$2\.00\./ });
-    within(row).getByRole('button', { name: 'More agent actions' });
-    expect(within(row).queryByRole('button', { name: /^Back/ })).toBeNull();
-    expect(
-      [...container.querySelectorAll('[data-session-crumbs]')].map(
-        (nav) => nav.closest('[data-session-head-row]') !== null,
-      ),
-    ).toEqual([true]);
-    expect(container.querySelector('[data-slot="pane-title-row"]')).toBeNull();
+    const head = await waitFor(headOf);
+    within(head).getByRole('button', { name: 'Fix the Northwind drawer links' });
+    const page = head.querySelector<HTMLElement>('[data-session-head-page]');
+    if (page === null) {
+      throw new Error('no page slot');
+    }
+    within(page).getByRole('heading', { name: 'Release checks for payments-api' });
+    within(page).getByRole('img', { name: 'Lead' });
+    within(page).getByRole('img', { name: 'Idle' });
+    within(head).getByRole('button', { name: 'Spend $2.00' });
+    within(page).getByRole('button', { name: 'More agent actions' });
+    const crumbs = [...container.querySelectorAll<HTMLElement>('[data-session-crumbs]')];
+    expect(crumbs.map((nav) => nav.closest('[data-session-head]') !== null)).toEqual([true]);
+    const trail = crumbs[0];
+    if (trail === undefined) {
+      throw new Error('no trail');
+    }
+    within(trail).getByRole('button', { name: 'Fix the Northwind drawer links' });
+    expect(within(trail).queryByText('Release checks for payments-api')).toBeNull();
+    expect(container.querySelectorAll('[data-session-head]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-head-nav]')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-slot="pane-title-row"]')).toHaveLength(1);
     expect(container.querySelector('[data-agent-settings]')).toBeNull();
     expect(container.querySelector('[data-glance]')).toBeNull();
-    expect(container.querySelectorAll('[data-session-head-row]')).toHaveLength(1);
   });
 
   it('opens the Overview in one click on the session title, with no menu', async () => {
@@ -217,18 +224,17 @@ describe('the Lead page head', () => {
     );
   });
 
-  it('says the spend once on the chip and splits it in the popover', async () => {
+  it('holds the limit once, in the composer after the level, with its form in the popover', async () => {
     await mountLead();
 
-    const chip = await screen.findByRole('button', { name: /^Spend \$2\.00\./ });
-    expect(screen.getAllByText('$2.00')).toHaveLength(1);
+    const chip = await screen.findByRole('button', { name: /^Limit: / });
+    const level = await screen.findByRole('button', { name: /^Initiative level \d/ });
+    expect(chip.closest('[data-composer-toolbar]')).not.toBeNull();
+    expect(screen.getAllByRole('button', { name: /^Limit: / })).toHaveLength(1);
+    expect(level.compareDocumentPosition(chip) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(chip);
 
     const popover = await screen.findByRole('dialog', { name: 'Spend and limit' });
-    within(popover).getByText('Lead');
-    within(popover).getByText('$0.82');
-    within(popover).getByText('$1.18');
-    within(popover).getByText('41%');
     within(popover).getByRole('form', { name: 'Limit for this Lead' });
   });
 
@@ -295,6 +301,6 @@ describe('the Lead page head', () => {
 
     const chip = await screen.findByRole('button', { name: /^Initiative level \d/ });
     expect(chip.closest('[data-composer-toolbar]')).not.toBeNull();
-    expect(container.querySelector('[data-session-head-row]')?.contains(chip)).toBe(false);
+    expect(container.querySelector('[data-session-head]')?.contains(chip)).toBe(false);
   });
 });

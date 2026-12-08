@@ -58,7 +58,7 @@ const PRESET: Workflow = {
   updatedAt: clock.iso({ at: '2026-10-10T09:00:00.000Z' }),
 };
 
-export type SceneStartChoice = 'task' | 'workflow' | 'orchestrate' | 'scout';
+export type SceneStartChoice = 'task' | 'workflow' | 'orchestrate';
 
 type SceneState = {
   readonly choice: SceneStartChoice;
@@ -79,7 +79,6 @@ export const NewSessionPageScene = ({ state }: Props) => {
     seedBoardScene();
     seedStudioChrome();
     const mode = state.isPreset === true ? 'preset' : 'dynamic';
-    const isAgent = state.choice === 'scout';
     const isWorkflow = state.choice === 'workflow' || state.choice === 'orchestrate';
     useAppStore.setState({
       phaseTemplates: { [WORKSPACE_ID]: [PRESET] },
@@ -94,10 +93,6 @@ export const NewSessionPageScene = ({ state }: Props) => {
             startKind: 'workflow',
             startShape: mode === 'preset' ? 'preset' : 'orchestrated',
             ...(mode === 'preset' && { workflowId: PRESET_ID }),
-          }),
-          ...(isAgent && {
-            startKind: 'agent',
-            startShape: state.isAuto === true ? 'autoAgent' : 'agent',
           }),
         },
       },

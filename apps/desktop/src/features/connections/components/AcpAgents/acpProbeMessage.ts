@@ -19,7 +19,7 @@ export const acpProbeMessage = ({ result, preset }: Params): string => {
     case 'authRequired':
       return preset === null
         ? `It needs you to sign in first: ${result.message}. Nothing was saved.`
-        : `${preset.name} needs you to sign in first. Run ${preset.signInCommand} in a terminal, then try again. Nothing was saved.`;
+        : `${preset.name} needs you to sign in first. Run ${preset.signInStep}, then try again. Nothing was saved.`;
     case 'failed':
       return `It failed to start a session: ${result.message}. Nothing was saved.`;
     default: {

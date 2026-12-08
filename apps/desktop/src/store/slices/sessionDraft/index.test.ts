@@ -80,7 +80,7 @@ describe('session draft slice', () => {
   });
 
   it('counts a picked kind alone as no content', () => {
-    expect(hasSessionDraftContent({ draft: { ...EMPTY_SESSION_DRAFT, startKind: 'agent' } })).toBe(
+    expect(hasSessionDraftContent({ draft: { ...EMPTY_SESSION_DRAFT, startKind: 'auto' } })).toBe(
       false,
     );
   });

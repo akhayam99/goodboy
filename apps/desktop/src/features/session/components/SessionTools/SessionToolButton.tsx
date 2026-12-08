@@ -1,3 +1,4 @@
+import type { PointerEvent } from 'react';
 import { DISABLED, ICON_SIZE, IconButton, TEXT_ROLE, cn, selectedIconClass } from '@goodboy/ui';
 import { navEntryToneOf } from '../../../../shared/components/navEntryToneOf';
 import type { SessionTool } from './sessionTools';
@@ -19,6 +20,11 @@ type Props = {
   readonly tabIndex: number;
   readonly onFocus: () => void;
   readonly onToggle: () => void;
+  readonly onDragStart?: (params: DragStartParams) => void;
+};
+
+type DragStartParams = {
+  readonly event: PointerEvent<HTMLElement>;
 };
 
 const QUIET_TILE =
@@ -36,6 +42,7 @@ export const SessionToolButton = ({
   tabIndex,
   onFocus,
   onToggle,
+  onDragStart,
 }: Props) => {
   const name = tool.label;
   const state = toolStateOf({ isOpen, isCurrent });
@@ -50,7 +57,14 @@ export const SessionToolButton = ({
       data-state={state}
       className="grid w-full grid-rows-[auto_auto] justify-items-center gap-0.5"
     >
-      <span data-slot="tool-icon" className="relative flex">
+      <span
+        data-slot="tool-icon"
+        data-rail-drag={onDragStart === undefined || isInert ? undefined : tool.pane}
+        onPointerDown={
+          onDragStart === undefined || isInert ? undefined : (event) => onDragStart({ event })
+        }
+        className="relative flex"
+      >
         <IconButton
           icon={tool.icon}
           label={label}

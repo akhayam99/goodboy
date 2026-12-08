@@ -3,6 +3,7 @@ import {
   exportOlderRunsOfSession,
   listSessionsWithOlderRuns,
 } from '@goodboy/db/older-runs-export';
+import { brandId, type SessionId } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { CHECK_STATE } from '../notifications/errorRecovery';
 import type { GetFn } from './types';
@@ -23,11 +24,17 @@ export const exportOlderRuns = async ({ get }: Params): Promise<void> => {
     },
   );
   for (const sessionId of sessionIds) {
-    await exportOlderRunsOfSession({ db: tauriDatabase, sessionId, now }).catch(
+    const isExported = await exportOlderRunsOfSession({ db: tauriDatabase, sessionId, now }).then(
+      () => true,
       (error: unknown) => {
         failures.push(error);
+        return false;
       },
     );
+    const id = brandId<SessionId>({ value: sessionId });
+    if (isExported && get().sessionArtifacts[id] !== undefined) {
+      await get().loadSessionArtifacts(id);
+    }
   }
   await dropExportedOlderRuns({ db: tauriDatabase }).catch((error: unknown) => {
     failures.push(error);

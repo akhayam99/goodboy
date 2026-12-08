@@ -11,7 +11,7 @@ vi.mock('@goodboy/db', async () =>
 );
 
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { ChevronDown } from '@goodboy/ui/icons';
+import { Plus } from '@goodboy/ui/icons';
 import { findGlyph } from '@goodboy/ui/icons/testing/findGlyph';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { brandedId } from '../../../../history/testing/brandedId';
@@ -55,8 +55,10 @@ describe('OverviewActions', () => {
   it('is a menu of Start, Write a report and Draw a wireframe, with no other start', () => {
     render(<OverviewActions session={SESSION} />);
 
-    expect(screen.getByRole('button', { name: 'New' }).getAttribute('aria-haspopup')).toBe('menu');
-    fireEvent.click(screen.getByRole('button', { name: 'New' }));
+    expect(
+      screen.getByRole('button', { name: 'New in this session' }).getAttribute('aria-haspopup'),
+    ).toBe('menu');
+    fireEvent.click(screen.getByRole('button', { name: 'New in this session' }));
 
     expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual([
       'Start…',
@@ -68,7 +70,7 @@ describe('OverviewActions', () => {
   it('opens the picked form in the drawer, on this session', () => {
     render(<OverviewActions session={SESSION} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'New' }));
+    fireEvent.click(screen.getByRole('button', { name: 'New in this session' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Write a report' }));
 
     expect(useAppStore.getState().drawer).toEqual({
@@ -89,7 +91,7 @@ describe('OverviewActions', () => {
     });
     render(<OverviewActions session={SESSION} />);
 
-    fireEvent.click(screen.getByRole('button', { name: 'New' }));
+    fireEvent.click(screen.getByRole('button', { name: 'New in this session' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Start…' }));
 
     expect(useAppStore.getState().drawer).toBeNull();
@@ -108,39 +110,41 @@ describe('OverviewActions', () => {
     expect(useAppStore.getState().drawer).toMatchObject({ payload: { form: 'wireframe' } });
   });
 
-  it('draws a chevron, since it opens a menu', () => {
+  it('is a plus icon with no word, named New session', () => {
     const { container } = render(<OverviewActions session={SESSION} />);
 
-    expect(findGlyph({ root: container, icon: ChevronDown })).not.toBeNull();
+    expect(findGlyph({ root: container, icon: Plus })).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'New in this session' }).textContent).toBe('');
   });
 });
 
-const variantOf = () => screen.getByRole('button', { name: 'New' }).getAttribute('data-variant');
+const variantOf = () =>
+  screen.getByRole('button', { name: 'New in this session' }).getAttribute('data-variant');
 
 const agentIn = (status: Agent['status']) => anAgent({ sessionId: SESSION_ID, status });
 
 describe('OverviewActions emphasis', () => {
-  it('stays the outline button on an empty session', () => {
+  it('stays the quiet icon button on an empty session', () => {
     render(<OverviewActions session={SESSION} />);
 
-    expect(variantOf()).toBe('secondary');
+    expect(variantOf()).toBe('ghost');
   });
 
-  it('stays the outline button once every agent has finished', () => {
+  it('stays the quiet icon button once every agent has finished', () => {
     useAppStore.setState({
       sessionPhaseRuns: { [SESSION_ID]: [agentIn('completed'), agentIn('stopped')] },
     });
     render(<OverviewActions session={SESSION} />);
 
-    expect(variantOf()).toBe('secondary');
+    expect(variantOf()).toBe('ghost');
   });
 
-  it('stays the outline button while an agent runs or is blocked', () => {
+  it('stays the quiet icon button while an agent runs or is blocked', () => {
     useAppStore.setState({
       sessionPhaseRuns: { [SESSION_ID]: [agentIn('running'), agentIn('blocked')] },
     });
     render(<OverviewActions session={SESSION} />);
 
-    expect(variantOf()).toBe('secondary');
+    expect(variantOf()).toBe('ghost');
   });
 });

@@ -64,7 +64,7 @@ Find an agent, and see who it is before you read its work.
 - **Finished** holds the done and closed agents. A reply you haven't read lifts its row and shows a dot.
 - An archived run leaves Runs and stays on its branch page behind **N archived**.
 - Click a row to open the agent, and use the right click menu for its other actions.
-- Start a new agent from **Start a run** on Runs, or type `@` and a role in its field.
+- Start a new agent from **Start a run** on Runs.
 
 #### State words
 
@@ -131,11 +131,17 @@ Each turn ends with a quiet footer with its time. The footer shows the provider 
 
 #### The head
 
-The agent's name is the last crumb of the session head, after the session title and every agent above it. Its state, spend and settings sit on the line under it, with the one action and the menu at its end. A Lead is the exception, and its head is one row. That row holds the session title that opens the Overview, the run title with a switcher between runs, the state, one spend chip and a menu with the reply length.
+An agent page has the same head as every page of a session. The session name opens the Overview, the crumbs show every agent above it, and the agent's title comes next with its state right after it. The branch and the model sit on one line under the title, with the one action and the menu at the right. A Lead has the same head. Its title shows the state and a switcher between runs, and the right side holds the spend chip and a menu with the reply length.
+
+The Lead's spend chip opens the split of this run: the total on top, the Lead with its share, the costliest agents and the rest folded, with a **Change the limit** link. The limit itself sits in the footer of the chat box.
 
 A Lead turns its conversation into notes: the goal, what was decided, what you said binds the work, open questions, and what failed and why. The notes update after every turn, the chat stays whole, and a line says "Notes updated" with **See notes**. **See notes** opens a **Notes** drawer where you can edit each heading and the open questions. Goodboy never overwrites an edit, and editing one heading leaves the others to update. When your message starts a new goal, a card offers two choices. **Start a new Lead** opens a new task with the notes carried over, your limit and your guidance. **Keep it here** moves the goal here and stops asking about it.
 
-A Lead has no side column: its page is the chat. Each agent the Lead starts is a line in the chat, with its role glyph tinted by its state and its task as the title.
+A Lead has no side column: its page is the chat. Every agent the Lead starts in one turn is a row in one card, in the order it started. A turn runs from your message to your next one, so a Lead that starts agents one after another still gets one card.
+
+Each row has a mark for its state, the role, one line, the time and the cost. The time and the cost sit in two columns, so the numbers line up from row to row. While an agent runs, the time reads "1m 40s of ≈ 4m" when Goodboy has seen enough past work like it, and the plain clock when it has not. A finished row keeps its final time. A failed or stopped row says why in a few words, and the model sits in the tooltip of the role. A click opens the agent.
+
+The short messages the Lead writes between starts fold into one faint **Lead** line at the top of the card, with a count. Click it to read them. The Lead's last message of the turn and every question stay in the chat.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-transcript-dark.webp">
@@ -187,9 +193,9 @@ A Lead run and every agent under it share one page, with one session head and no
 
 #### Using the page
 
-- In the chat and in an agent's conversation, each agent the Lead started is a line with a glyph tinted by state, the task, the state word and **Open**. The role is the glyph's tooltip.
+- In the chat, the agents the Lead started in a turn are the rows of one card. A row shows its state, role, line, time and cost, and **Open** is a click on the row. The model is the tooltip of the role.
 - A page has one **Stop**. On a running agent it sits in the box you type in. **Esc** goes up one crumb.
-- A step of an older run has no run crumb, so the Overview comes first. A deep agent keeps the first crumb and the last two, and the crumbs between them fold into one **…** that lists them.
+- A step of an older run has no run crumb, so the session name comes first. A deep agent keeps the session name and its parent, and the crumbs between them fold into one **…** that lists them.
 
 #### An agent's page
 
@@ -284,7 +290,7 @@ A code block in an agent's message has its own header with the language on the l
 
 ### Composer plus menu
 
-Do more from the message box. The **+**, named **Add to message**, opens **Attach files**, **Run a script** (`$`), **Start workflow** (`~`) and **Message an agent** (`@`). `$` lists your saved scripts and the `package.json` scripts you pinned.
+Do more from the message box. The **+**, named **Add to message**, opens **Attach files** and **Run a script** (`$`). `$` lists your saved scripts and the `package.json` scripts you pinned.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-composer-menu-dark.webp">
@@ -337,7 +343,8 @@ Every new run from **Start a run** has a Lead, unless you named one role, and th
 
 - A Lead uses the same words as every other row: **Running**, **Needs you**, **Idle**, **Stopped** or **Done**. A plan that waits for you reads **Needs approval**. The reason for a wait, such as a question, the limit or a failure, stands next to it.
 - The Lead page is the page of its run, inside Runs. It shows the chat and the tree of its agents. For the agent you select it also shows the record of what it was given at launch. Under 860 pixels of width the tree opens from the **Agents** count in the header.
-- A run started from review comments opens with **From N comments**. Each comment is quoted with its source and whether it is still open. **Open comment** opens it on its branch.
+- A run started from review comments draws no section above the chat. One line under the run name says who wrote the comment, its file and line, and whether it is open. Three comments read **3 comments · 2 open**, and your own note reads **Your note**.
+- A click on that line opens the comment beside the chat, with its actions, and the run stays on screen. With several comments the drawer says **1 of 3**. Escape closes it and returns to the line.
 - When you write to a Lead while its agents work, the note goes in at once. Its tree row reads **Not read yet**, and you can edit or remove it until the Lead reads it. Once it's read, the row leaves the list. A permission answer, an automatic continue or an answers message is never a note, and a note shows your own words, with nothing in front.
 - A note sits quietly under the agent that was newest when you wrote it, in smaller faint text on two lines, and the agents keep the stronger weight. Goodboy never folds a queued note away, so you can still edit it. A click on a note opens the Lead.
 - A permission you allowed or denied shows as a small icon on the agent that asked, with a count when there are several. Hover it for the tool names. It never adds a line to the list.
@@ -393,7 +400,7 @@ The plan waits in the dock joined to the message field with **Approve and start 
 - The smallest limit pauses the Lead. A session limit under the Lead's own lowers it, and the chip says which one wins.
 - An agent's page, a run's page and a Lead page have the same line under their title, with the state, one sentence, what that agent spent and its settings. A Lead reads "Stops after the plan · Ask first · Limit $10.00", an agent "Ask first · No limit". Each word opens one choice, and its tooltip says what it changes.
 - A Lead that started agents shows two amounts there. **Lead** is what its own conversation cost. **Run total** adds every agent under it.
-- Next to the total, **Lead share 18%** says how much of the run the Lead itself cost. On a run over $0.50, a share above 25% reads **Lead used 41% of this request** in the warning color. The Lead's figures count from your last message to it, so an old run doesn't inflate them.
+- Next to the Lead's amount, a percent such as **18%** says how much of the run the Lead itself cost. On a run over $0.50, a share above 25% reads in the warning color. The Lead's figures count from your last message to it, so an old run doesn't inflate them.
 - The **Limit** popover shows **Counted to limit**, the amount the limit is checked against. It can differ from **Run total**.
 - The model is picked in the message box, beside **Send**. A dot on it means this message is off the default, and the picker names the default with **Use default**. **⌘⇧M** opens the picker, **⌘⇧E** opens it on the effort row.
 - A Lead page shows its level of initiative in the message box, and **⌘⇧P** opens it. It starts on the workspace default, a pick changes this Lead only, and it applies to what the Lead starts next. An agent already waiting for your go keeps waiting.
@@ -439,7 +446,7 @@ When the work rests, the Lead reads **Idle**. **Mark finished** in its header me
 
 Use **Send to Lead, read only** in the menu of an agent you started yourself. That means an Implementer, Tester, analysis agent or Generalist that isn't part of a Run. The agent is read only from then on. Agents started from Start a run never show it.
 
-The **Continue** cards at the end of a finished agent, such as **Continue with Planner**, do the same. The card says what the Lead should do next, so the next role starts inside that run. A Next card that names a role sends the same message to the Lead run of the session, and when there is none, it starts that role at once. Say what the Lead should do next, or leave the field empty and the Lead decides from the chat.
+A finished agent offers no **Continue with** card for a next role. Say what should happen next to the Lead, or leave the field empty and the Lead decides from the chat.
 
 The agent keeps its chat and its files, but you can only read them from then on. **Take over from the Lead** takes the agent back. Inside a Lead conversation, the other next-step buttons stay out of the way.
 
@@ -489,9 +496,10 @@ This part is for contributors and agents who change the feature.
 - Chat queue tray: `QueuedMessages` and `ComposerTray` in `shared/components` draw the rows the session composer draws, and `AgentComposer` takes them through `stream.canQueue`, `renderTray` and `restoredAttachments`. `chatQueue/index.test.ts` runs order, remove, Stop, failure, chat switch and delete on the real store, and the `chat-queue` scene shows the tray.
 - Chat archive and rename: every archive in `features/workspace-chat` goes through `offerArchiveUndo`, the `undoable` toast that restores the chats and opens the open one again in Chat, from any studio. The undo drops itself once the chats left Archived, and selects only a chat that came back (`offerArchiveUndo.test.ts`). `nextChatAfter` picks the chat below, then above, in the list order of `chatOrderOf`, or in the Archived order for an archived chat (`ChatStudio.test.tsx`). A row renames through `useInlineRename` and `TitleField`. The first visit autofocuses only when `isUserActivated` says a click or a key opened it, so a restore at launch leaves the focus alone (`ChatStudio.test.tsx`).
 - Lead: the screens say Lead, the code keeps the engine name auto (role `auto`, `auto_trees`, `features/auto/`); [docs/auto.md](../auto.md#names) maps one to the other. The five words come from `leadStopOf` in `packages/core/src/auto/leadStopOf.ts`, through `autoTreeWordOf`. The ⌘K rows are `leadEntries` over `workRowsOf`, read by `loadWorkLeads` from `listAutoWorkTreesOfWorkspace` in `packages/db/src/queries/auto-work-trees.ts`. A saved `work` studio folds to the Board in `withoutRemovedPages`. Asks are listed by `leadAsksOf`, answered by `answerAsk` and drawn in `AutoDockAsk`.
+- Agents card: `turnAgentsOf` groups the agents by Lead turn and `AutoTurnCard` draws the card over `agentRowsOf`. A row's time is `DelegationClock`, with the expected part from `workEstimateFor` (key from `agentEstimateKeyOf`) only when the workspace has history. Its cost is `useAgentSpendById` over `agentSpendById` in `shared/utils`, the same function the head split reads, worded by `spendTextOf`. The line is `agentRowLineOf`, which strips step tags. The Lead line is `AutoCardLead`: a card sets `claimsLead` (`isFoldableLeadText`) and `claimedLeadLinesOf` hands it the short messages between two of your messages, never the last. Tests: `AgentsCard.test.tsx`, `DelegationClock.test.tsx`, `claimedLeadLinesOf.test.ts` and the twelve `agents-card-*` scenes in dark and light.
 - Lead trace: `traceSegmentsOf` builds one block per workflow from the step ids the Lead plan stamps on the agents (`request.step`). `traceFoldOf` folds it by state and `traceNowOf` feeds the dock line with `ConversationStop.show`. Details in `docs/auto/chat.md`.
 - Lead edit: the `edit` block is applied by `applyLeadEdit` (`store/runtime/auto/edit/`) through the `worktree_lead_edit_apply` command, and the card is `LeadEditCard` over a `lead_edit` turn event. `leadEditBoundsOf` holds the bounds, `applyLeadEditPortOf` the writer lock and `useUndoLeadEdit` the undo, which appends the Undone event only after `worktree_lead_edit_undo` succeeded. Tests: `applyLeadEdit.sqlite.test.ts`, `applyLeadEditPortOf.test.ts`, `LeadEditCard/index.test.tsx` and `worktree/lead_edit/tests.rs`. The rules are in [docs/auto/blocks.md](../auto/blocks.md#edit).
-- Comment runs: `sessionRunsOf` takes `commentPlaces` (from `commentRunPlacesOf`) and `commentRunOriginOf` words the origin of a `comment_run` agent. `CommentRunSources` draws From N comments in the Lead page `context` slot from `commentRunHeadsOf` (`sessionRunsOf.test.ts`, scene `u47-comment-run-working-page`).
+- Comment runs: `sessionRunsOf` takes `commentPlaces` (from `commentRunPlacesOf`) and `commentRunOriginOf` words the origin of a `comment_run` agent. `CommentRunOriginLine` draws the head line from `commentRunOriginLineOf` over `commentRunHeadsOf` (`useCommentRunHeads`). `ReviewCommentDrawerHost` mounts `RunCommentDrawer` when `useRunCommentDrawerTarget` finds the shown run owns the open thread, and it portals `ReviewCommentDrawer` into the conversation slot that `openReviewCommentHere` opens without moving the place, and the line reads the note or host state, so it flips only after the save succeeds (`commentRunOriginLineOf.test.ts`, `u47/comment-run.test.tsx`, scenes `u47-comment-run-origin-one`, `u47-comment-run-origin-drawer`). The first Lead turn quotes the comments once (`useCommentRunQuote`, see [chat](../auto/chat.md)).
 - Durable send: `useTurnDispatch` calls `sendAgentMessage`, which writes the row (`enqueueAgentMessage` with `isDirect`, saved as `sending`) and then delivers it through `deliverQueuedTurn` with the `queue:<id>` delivery id. A held row carries `hold.reason`; `queuedRowsOf` draws it as Not delivered with Retry (`retryQueuedMessage`), hides a direct row for its first 500 ms (`directRevealAtOf`) and words a stopped agent's row. `drainSessionQueues` runs after `loadAgentQueues` and skips a held head row, whose hold is saved with the row. The transcript drawer sends through `sendAgentMessage` too. `store.sqlite-send-durable.test.ts` proves one delivery per row across a refusal, a reload, two drains and a crash replay. It also covers a cancelled start and a turn that failed before it started. The `u36-p2-send-held` and `u36-p2-send-stopped` scenes show the rows.
 - Child routing: `resolveChildRouting` takes the role's pool from `autoChildPool`. `autoChildProviders` gives `AUTO_OWN_PROVIDERS` to a reading role and `AUTO_WRITER_CHILD_PROVIDERS` to a writer. The role default is resolved only over providers not cooling down or over budget. `buildCandidates` lists the models the Lead may pick and `checkPick` keeps its pick or takes the best by the rule (`childRoutingReason`). A queued child is checked again when its slot frees (`recheckQueuedRouting`), and a continue keeps its stored pick (`agentLock`). A blocked child gets `childRoutingRefusal`. `ensure_auto_child` in `providers/cli_probe.rs` checks the same split at spawn. `resolveChildRouting.test.ts` runs the usage limit case on the real store.
 - Why this model: `routingWhyOf` (`features/auto/child/`) reads the stored `routing_json` into a why line, drawn only when a guard moved the pick, and the candidates as weighed. A row with no `source` gives null and no fold. `delegationCardOf` carries it as `routingWhy`, with `stepWord` from the request's `difficulty`. `AutoChildBrief` names the provider through the `RoutingLabel` prefix and draws `RoutingWhy`, the closed **Candidates it weighed** fold, only while the model that ran is the stored pick. The role card can import `routingWhyOf` for its candidates. `routingWhyOf.test.ts` covers a Lead pick, a moved pick, a dropped effort (`proposal: 'adjusted'`), an aliased request and an older row; the `u53-agent-lead-pick` and `u53-agent-moved-pick` scenes show them.
@@ -503,7 +511,7 @@ This part is for contributors and agents who change the feature.
 - Who reads it: `agentRanModels` and the Auto child card; the `u30-model-lines` scene shows the cards.
 - Role card: `RoleCard` (`features/workTreeModel/RoleCard`) wraps the role glyph, and `AgentRoleCard` feeds it a timeline row. The pure `roleCardSpec` builds its task, state line, model lines and facts. `FactCard` draws them with `EffortMeter` (`RoleCard/index.test.tsx`, `FactCard/parts.test.tsx`). The `timeline-cards` scene and its light twin show it.
 - Failure links: a failed turn offers **Open transcript** next to **Retry**. The drawer opens on the failing call when it is known (`TranscriptErrorRow`). A run that stopped on a human call offers it on its tail. An agent page's ⋯ offers **Close** or **Reopen** with its other rows, five at most. The `u30-failure-reason` and `u30-human-call` scenes show the long Auto reason and the run tail.
-- Reading column: `PAGE_MEASURE.agent` is `reading` (`--reading`). `ConversationColumn` wraps it for `ChatView`, `ChatInput` and the advance rows; `useReadingClaim` claims it for the session head.
+- Reading column: `PAGE_MEASURE.agent` is `reading` (`--reading`). `ConversationColumn` wraps it for `ChatView`, `ChatInput` and the advance rows, left aligned on the column the session head uses (`validate-scenes --only head-height`).
 - Smooth scroll: every transcript row is laid out at its real height, with no `content-visibility` skip, so no row above the reader resizes while they scroll. `useScrollPin` sets state only when a value flips, and `ChatView` hands the rows stable callbacks, so a scroll re-renders no row (`ChatView/index.scroll.test.tsx`).
 - Rhythm: `PANE_RHYTHM.transcript` holds the turn and block gaps. `splitTurns` groups the rows of `TranscriptRows` into one list per turn.
 - Answer and Copy: the 12 line budget is `READING_BUDGETS.answerClampLines`. Copy is `row-actions` on the message root, which is a `group/row`.

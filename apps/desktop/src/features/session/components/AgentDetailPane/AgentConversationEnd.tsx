@@ -83,12 +83,7 @@ export const AgentConversationEnd = ({ session, agent }: Props) => {
           </div>
         </Band>
       ) : null}
-      <AgentFollowUps
-        sourceAgent={agent}
-        sourceKind={kind}
-        sessionId={session.id}
-        followUps={followUps}
-      />
+      <AgentFollowUps sessionId={session.id} followUps={followUps} />
     </div>
   );
 };

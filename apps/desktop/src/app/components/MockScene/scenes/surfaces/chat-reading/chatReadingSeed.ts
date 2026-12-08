@@ -145,7 +145,14 @@ const EVENTS: ReadonlyArray<TurnEvent> = [
   { kind: 'assistant_text', runId: RUN_THREE, delta: FINAL, at: at({ time: '12:14:50' }) },
 ];
 
-export const chatReadingSceneOf = (): AutoSceneData => ({
-  ...autoSceneOf({ state: 'done' }),
-  events: EVENTS,
-});
+export const chatReadingSceneOf = (): AutoSceneData => {
+  const scene = autoSceneOf({ state: 'done' });
+  return {
+    ...scene,
+    view: {
+      ...scene.view,
+      askTimes: [...(scene.view.askTimes ?? []), Date.parse(at({ time: '12:14:00' }))],
+    },
+    events: EVENTS,
+  };
+};

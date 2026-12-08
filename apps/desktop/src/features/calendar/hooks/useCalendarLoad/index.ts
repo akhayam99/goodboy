@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useAppStore } from '../../../../store';
 import { startPoll } from '../../../../shared/lib/usePoll/startPoll';
+import { calendarRangeOf } from '../../calendarRangeOf';
 import { dayStartOf } from '../../dayStartOf';
 import { listCalendarEvents } from '../../listCalendarEvents';
-import { weekRangeOf } from '../../weekRangeOf';
 
 const RELOAD_EVERY_MS = 5 * 60_000;
 
 type Params = {
   readonly now: number;
   readonly shown: number;
+  readonly days: number;
 };
 
 type CalendarLoad = {
@@ -17,12 +18,12 @@ type CalendarLoad = {
   readonly reload: () => Promise<void>;
 };
 
-export const useCalendarLoad = ({ now, shown }: Params): CalendarLoad => {
+export const useCalendarLoad = ({ now, shown, days }: Params): CalendarLoad => {
   const [isReady, setIsReady] = useState(false);
   const sources = useAppStore((state) => state.calendarSources);
   const roles = useAppStore((state) => state.calendarRoles);
   const today = dayStartOf({ at: now });
-  const weekFrom = weekRangeOf({ now: shown }).from;
+  const from = dayStartOf({ at: shown });
 
   useEffect(() => {
     let isLive = true;
@@ -45,12 +46,12 @@ export const useCalendarLoad = ({ now, shown }: Params): CalendarLoad => {
     }
     const run = (): void => {
       void useAppStore.getState().loadCalendarEvents({
-        range: weekRangeOf({ now: weekFrom }),
+        range: calendarRangeOf({ from, days }),
         listEvents: listCalendarEvents,
       });
     };
     return startPoll({ run, everyMs: RELOAD_EVERY_MS, gate: 'visible', isImmediate: true });
-  }, [isReady, sources, roles, weekFrom]);
+  }, [isReady, sources, roles, from, days]);
 
   const reload = useCallback(async (): Promise<void> => {
     const state = useAppStore.getState();
@@ -58,10 +59,10 @@ export const useCalendarLoad = ({ now, shown }: Params): CalendarLoad => {
     const afterSources = useAppStore.getState();
     const latestShown = afterSources.calendarShownDay ?? today;
     await afterSources.loadCalendarEvents({
-      range: weekRangeOf({ now: latestShown }),
+      range: calendarRangeOf({ from: latestShown, days }),
       listEvents: listCalendarEvents,
     });
-  }, [today]);
+  }, [today, days]);
 
   return { isReady, reload };
 };

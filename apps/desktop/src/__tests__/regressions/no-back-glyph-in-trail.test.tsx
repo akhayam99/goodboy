@@ -121,7 +121,7 @@ describe('no back glyph in a trail', () => {
     }
   });
 
-  it('allows the back glyph on a secondary page only on the first crumb, never in the title row', async () => {
+  it('draws no back glyph on a secondary page: the session name, first in the trail, is the way back', async () => {
     window.history.replaceState(null, '', `/?scene=${SECONDARY_SCENE}`);
     const Scene = MOCK_SCENES[SECONDARY_SCENE];
     if (Scene === undefined) {
@@ -137,13 +137,11 @@ describe('no back glyph in a trail', () => {
       timeout: 4_000,
     });
     const head = document.querySelector(SESSION_TABS);
-    const glyphs = findGlyphs({ root: head, icons: BACK_GLYPHS });
-    expect(glyphs).toHaveLength(1);
-    const button = glyphs[0]?.closest('button') ?? null;
-    expect(button?.hasAttribute('data-session-back')).toBe(true);
+    expect(findGlyphs({ root: head, icons: BACK_GLYPHS })).toHaveLength(0);
+    const button = head?.querySelector('[data-session-back]') ?? null;
+    expect(button?.getAttribute('data-testid')).toBe('overview-title');
     expect(button?.closest('[data-session-crumbs] li:first-child')).not.toBeNull();
     expect(button?.closest('[data-slot="pane-title-row"]')).toBeNull();
-    expect(button?.getAttribute('aria-label') ?? '').toMatch(/^Back to /);
   });
 
   it('fails on a fixture trail that carries a chevron-left before its segments', () => {

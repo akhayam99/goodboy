@@ -27,12 +27,11 @@ beforeEach(() => {
 });
 
 describe('the start offer', () => {
-  it('names the kinds with the desktop words and hides the limit on a single agent', () => {
+  it('offers only Lead kinds, each with a limit, in the desktop words', () => {
     const offer = startOfferOf({ scope: scopeOf(), now: 1_000 });
     expect(offer.kinds.map((kind) => [kind.label, kind.hasLimit])).toEqual([
       ['Lead', true],
       ['Lead · plan Fix a layout', true],
-      ['Agent · Scout', false],
     ]);
     expect(offer.kinds[1]).toMatchObject({ startKind: 'leadPlan', presetId: 'preset-layout' });
   });
@@ -61,7 +60,6 @@ describe('the start offer', () => {
     expect(offer.kinds.map((kind) => [kind.label, kind.hasStops])).toEqual([
       ['Lead', true],
       ['Lead · plan Fix a layout', true],
-      ['Agent · Scout', false],
     ]);
     expect(offer.stopsChoices.map((choice) => [choice.stops, choice.label])).toEqual([
       ['everyStep', '1 Asks often'],

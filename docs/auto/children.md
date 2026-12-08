@@ -11,8 +11,8 @@
 
 Each delegation is a line in the conversation (`AutoDelegationLines`). Lines
 read the delegation, attempt and agent rows, never the message text, so a
-reload draws the same lines. The lines after one reply share one list
-(`mergedBatchesOf`).
+reload draws the same lines. One Lead turn is one list, and a turn ends at your
+next message. An agent shows once, in its latest state (`turnAgentsOf`).
 
 - A settled line is bare: role chip, the task Auto gave and **Open**.
 - A line in flight (`AutoChildCard`, facts from `autoChildCardFactsOf`, no
@@ -125,10 +125,12 @@ left edge, the row's own padding.
 Every door (a tree row, a delegation line, the Overview, a notification, Search
 or run) lands on one page with one box (`useAutoChildChat`, `AgentDetailPane`);
 a saved window that held a removed panel opens it too (`withoutRemovedPages`).
-The head is one row (`AgentHead`): the session title and every agent above it as
-the crumb trail of every session page (`SessionCrumbs`), the role mark with the role and the task, and a state dot that names
-the state on hover. It holds no model, no state word, no spend and no settings
-line. Top to bottom:
+The head is the one page head of every session page (`SessionPageHead`): the
+session name, every agent above it as the crumb trail (`SessionCrumbs`), then the
+role mark with the role and the task, a state dot after it that names the state on
+hover, and a details line with the branch and the model (`AgentPageHead`,
+`agentHeadMetaOf`). It holds no state word, no spend and no settings line. Top to
+bottom:
 
 1. `AutoChildBrief`: a **Task** of two lines that opens with **More**, "Done
    when" inside the open text, one line **N files given** that opens the list,

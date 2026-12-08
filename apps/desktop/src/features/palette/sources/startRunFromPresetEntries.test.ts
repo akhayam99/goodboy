@@ -24,7 +24,7 @@ const aWorkflow = ({ name, isPreset }: WorkflowParams): Workflow => ({
 });
 
 describe('startRunFromPresetEntries', () => {
-  it('offers Start from each preset and opens the field with the preset named', () => {
+  it('offers Start from each preset and opens the field with that workflow picked', () => {
     const open = vi.fn();
     const entries = startRunFromPresetEntries({
       sessionId: SESSION,
@@ -37,6 +37,9 @@ describe('startRunFromPresetEntries', () => {
 
     expect(entries.map((entry) => entry.label)).toEqual(['Start from Fix a layout']);
     entries[0]?.run();
-    expect(open).toHaveBeenCalledWith({ sessionId: SESSION, text: '~Fix a layout ' });
+    expect(open).toHaveBeenCalledWith({
+      sessionId: SESSION,
+      workflowId: brandId<WorkflowId>({ value: 'workflow-Fix a layout' }),
+    });
   });
 });

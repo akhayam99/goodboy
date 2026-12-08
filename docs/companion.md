@@ -175,12 +175,13 @@ Two more actions follow the same five rules, written in
   projection; a retry of the same id returns the first outcome and one chat.
 - `startSession` (0xA0) needs the start right, off by default. It carries the
   project, a goal or a task, the Edits choice (Read only, Ask first or Edits
-  allowed; Full access is not a value the Mac accepts), the kind (Lead, Lead
-  with a plan of the workspace, or Agent · Scout) and, for a Lead, a limit among
-  the amounts the Mac offers and Stops (Every step, After the plan or Never, the
-  desktop start form's choice, applied as the run's level). A phone that sends
-  no Stops leaves the level to the Mac, and Stops on an Agent · Scout is
-  refused as `invalid-request`. The Mac sets the session's permission mode before
+  allowed; Full access is not a value the Mac accepts), the kind (Lead, or Lead
+  with a plan of the workspace) and a limit among the amounts the Mac offers and
+  Stops (Every step, After the plan or Never, the desktop start form's choice,
+  applied as the run's level). A phone that sends no Stops leaves the level to
+  the Mac. The Mac no longer offers Agent · Scout; an older phone that still
+  sends it starts a Lead, and a limit or Stops on it is refused as
+  `invalid-request`. The Mac sets the session's permission mode before
   the first agent starts, so a phone-started session never runs with
   permissions bypassed. It limits starts to 5 a minute and 10 a day across all
   phones and a goal to 2,000 characters. Its id holds a counter of starts, so a

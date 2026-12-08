@@ -1,8 +1,5 @@
-import type { Agent, AgentId, Workflow } from '@goodboy/types';
 import type { RunnableScript, SessionScriptGroup } from '../scripts/buildSessionScripts';
-import { AGENT_KIND_META, classifyAgent, type AgentKind } from '../session/agent-kind';
 import type { QuickActionItem } from './types';
-import { countNoun } from '../../shared/utils/countNoun';
 
 export type ScriptPick = {
   readonly script: RunnableScript;
@@ -67,42 +64,4 @@ export const buildScriptActions = ({
       perform: () => onPick({ script, group }),
     }));
   });
-};
-
-export const buildWorkflowActions = (
-  workflows: ReadonlyArray<Workflow>,
-  onPick: (workflow: Workflow) => void,
-): ReadonlyArray<QuickActionItem> => {
-  return workflows.map((workflow) => ({
-    id: `workflow:${workflow.id}`,
-    label: workflow.name,
-    sublabel: workflow.description || `${countNoun({ count: workflow.steps.length, one: 'step' })}`,
-    group: 'workflow',
-    perform: () => onPick(workflow),
-  }));
-};
-
-export const buildAgentActions = (
-  agents: ReadonlyArray<Agent>,
-  kindOverride: Readonly<Record<AgentId, AgentKind>>,
-  onSwitch: (agent: Agent) => void,
-  onSpawn: () => void,
-): ReadonlyArray<QuickActionItem> => {
-  const switches = agents
-    .filter((agent) => agent.deletedAt === undefined)
-    .map<QuickActionItem>((agent) => {
-      const kind = classifyAgent({ agent, override: kindOverride[agent.id] ?? null });
-      return {
-        id: `agent:${agent.id}`,
-        label: agent.name,
-        sublabel: agent.status,
-        trailing: { label: AGENT_KIND_META[kind].label, kind },
-        group: 'agent',
-        perform: () => onSwitch(agent),
-      };
-    });
-  return [
-    ...switches,
-    { id: 'agent:spawn', label: '+ new agent', group: 'agent', perform: onSpawn },
-  ];
 };

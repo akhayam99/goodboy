@@ -712,8 +712,8 @@ describe('ArtifactStudio plan parts', () => {
     };
     focus('plan-1');
     renderStudio();
-    expect(screen.queryByTestId('artifact-state-chip')).toBeNull();
-    expect(screen.getByTestId('artifact-state-word').textContent).toContain('Running');
+    expect(screen.getByTestId('artifact-state-chip').textContent).toContain('Running');
+    expect(screen.queryByTestId('artifact-state-word')).toBeNull();
     expect(screen.queryByTestId('artifact-action-runAgain')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Part 1, Add a dry run/ }));
     expect(state.navigate).toHaveBeenCalledWith({

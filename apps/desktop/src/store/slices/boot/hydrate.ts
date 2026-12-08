@@ -243,6 +243,7 @@ const runAfterFirstPaint = async ({ get }: Pick<StoreParams, 'get'>): Promise<vo
             coalesceKey: DATABASE_HYGIENE_COALESCE_KEY,
           }),
         ),
+      () => exportOlderRuns({ get }),
       () => scheduleSearchBackfill({ get }),
     ],
   });
@@ -295,7 +296,6 @@ export const hydrate = (set: SetFn, get: GetFn) => {
           isShellReady: false,
         });
         await runDbMigrations();
-        await exportOlderRuns({ get });
         countBootStep({ step: 'migrations' });
         recordBootBreadcrumb({
           phase: 'migrating',

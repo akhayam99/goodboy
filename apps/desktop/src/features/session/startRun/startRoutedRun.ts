@@ -71,43 +71,40 @@ export const startRoutedRun = async ({
   if (runMountId !== null && selectMountById({ state, sessionId, mountId: runMountId }) === null) {
     throw new Error('This branch is no longer part of the session');
   }
-  const { ask, preset, role } = result;
+  const { ask, preset } = result;
   const route = { ...result.route, ask };
   const work = findings === '' ? ask : `${ask}\n\n${findings}`;
   if (attachments.length > 0) {
     await state.addGoalAttachments({ type: 'session', id: sessionId }, attachments);
   }
-  const startLevel = role !== null ? null : level;
   const rawBefore =
-    startLevel === null
+    level === null
       ? null
       : await state.loadWorkspaceValue({ workspaceId: session.workspaceId, key: 'auto.level' });
   const levelBefore = parseAutoLevelSetting({ raw: rawBefore }).sessions[sessionId] ?? null;
-  if (startLevel !== null) {
+  if (level !== null) {
     await state.changeAutoLevel({
       workspaceId: session.workspaceId,
       sessionId,
-      level: startLevel,
+      level,
     });
   }
-  const leadMountId =
-    runMountId ??
-    (role === null ? soleTurnMountIdOf({ state: useAppStore.getState(), sessionId }) : null);
+  const leadMountId = runMountId ?? soleTurnMountIdOf({ state: useAppStore.getState(), sessionId });
   const stepLocks =
-    preset === null || role !== null
+    preset === null
       ? []
       : presetSnapshotOf({ preset }).steps.flatMap(({ role: stepRole, routingLock }) =>
           stepRole === null || routingLock === null ? [] : [{ role: stepRole, routingLock }],
         );
   const agentId = await state
     .spawnAgent(sessionId, {
-      kindOverride: role ?? 'auto',
+      kindOverride: 'auto',
       ...(leadMountId !== null && { mountId: leadMountId }),
-      initialPrompt: preset === null || role !== null ? work : workflowNotesOf({ work, preset }),
+      initialPrompt: preset === null ? work : workflowNotesOf({ work, preset }),
       runRoute: route,
       focus: 'agent',
       ...(guidance !== null && { guidance }),
-      ...(role === null && limit !== null && { limitUsd: limit.usd }),
+      ...(limit !== null && { limitUsd: limit.usd }),
       ...(stepLocks.length > 0 && { stepLocks }),
       ...(isFromComments && { sourceKind: COMMENT_RUN, sourceThreadIds: threadIds }),
       ...(routing !== null && {
@@ -117,12 +114,14 @@ export const startRoutedRun = async ({
       }),
     })
     .catch(async (error: unknown) => {
-      if (startLevel !== null) {
+      if (level !== null) {
         await restoreStartLevel({
           state,
           workspaceId: session.workspaceId,
           sessionId,
           level: levelBefore,
+        }).catch((restoreError: unknown) => {
+          console.error("couldn't restore the Auto level after a failed start", restoreError);
         });
       }
       throw error;

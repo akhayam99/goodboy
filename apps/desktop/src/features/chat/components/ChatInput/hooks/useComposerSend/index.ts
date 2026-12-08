@@ -10,7 +10,6 @@ import {
 import { restoreFailedAttachments } from './restoreFailedAttachments';
 import type { QueuedTurn } from '../../lib';
 import type { useRightSizeNudge } from '../useRightSizeNudge';
-import type { useScopeNudge } from '../useScopeNudge';
 import type { useTurnDispatch } from '../useTurnDispatch';
 import type { useTurnRouting } from '../../../../../../shared/hooks/useTurnRouting';
 
@@ -36,7 +35,6 @@ type Params = {
   readonly setAttachments: Dispatch<SetStateAction<ReadonlyArray<PendingAttachment>>>;
   readonly routing: ReturnType<typeof useTurnRouting>;
   readonly dispatch: ReturnType<typeof useTurnDispatch>;
-  readonly scope: ReturnType<typeof useScopeNudge>;
   readonly rightSize: ReturnType<typeof useRightSizeNudge>;
   readonly enqueue: (turn: QueuedTurn) => void;
   readonly sendNow: (turn: QueuedTurn) => void;
@@ -54,7 +52,6 @@ export const useComposerSend = ({
   setAttachments,
   routing,
   dispatch,
-  scope,
   rightSize,
   enqueue,
   sendNow,
@@ -144,18 +141,11 @@ export const useComposerSend = ({
     dispatch.setError(null);
 
     if (!force) {
-      if (await scope.checkAndInterceptScope(content, atts)) {
-        return;
-      }
       if (!isRunning && (await rightSize.checkAndInterceptRightSize(content, atts))) {
         return;
       }
     }
 
-    if (force && scope.scopePending !== null) {
-      scope.setScopePending(null);
-      await scope.recordScopeOutcome('overridden');
-    }
     if (force && rightSize.rightSizePending !== null) {
       rightSize.setRightSizePending(null);
       await rightSize.recordRightSizeOutcome({ outcome: 'overridden' });

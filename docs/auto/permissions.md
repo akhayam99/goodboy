@@ -91,8 +91,8 @@ stored setting gains a grant.
 
 ### The level chip
 
-`LevelChip` (`features/auto/level/`) shows the level as a number and a name. Its
-menu lists the five levels; hovering one swaps the help text with a soft fade
+`LevelChip` (`features/auto/level/`) shows the level as a number. The name and
+its help are in the tooltip and the accessible name. Its menu lists the five levels; hovering one swaps the help text with a soft fade
 and leaving returns to the picked one. The menu's reach line follows the
 workspace's merging choice (`LEVEL_REACH`, `shared/hooks/useMergeReachLine/`) on
 the Lead and on Start. A second line says whether the hovered level opens a
@@ -105,6 +105,7 @@ pull request by itself (`pullRequestLineOf`, `shared/hooks/usePullRequestFromSet
   is written by `startRoutedRun` before the Lead starts. When the Lead fails to
   start, `restoreStartLevel` puts back the session's own level, or none, so
   the workspace default applies again (`startRoutedRun.level.sqlite.test.ts`).
+  A failed restore is logged and never replaces the start error the person sees.
 - The workspace default is the **New runs** row of Workflows › **Every run**,
   shared with workflows (`changeStopsLevel`, [workflows.md](../workflows.md)).
 - `useAutoLevel` (`shared/hooks/`) reads `auto.level` and writes through

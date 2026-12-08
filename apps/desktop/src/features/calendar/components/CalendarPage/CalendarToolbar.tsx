@@ -24,8 +24,7 @@ type Props = {
   readonly onStep: (direction: StepDirection) => void;
   readonly onToday: () => void;
   readonly onPick: (day: number) => void;
-  readonly weekendNote: string | null;
-  readonly onOpenWeekend: () => void;
+  readonly days: number;
   readonly yourListCount: number;
   readonly onOpenYourList: () => void;
   readonly onOpenMeetings: () => void;
@@ -47,8 +46,7 @@ export const CalendarToolbar = ({
   onStep,
   onToday,
   onPick,
-  weekendNote,
-  onOpenWeekend,
+  days,
   yourListCount,
   onOpenYourList,
   onOpenMeetings,
@@ -130,6 +128,7 @@ export const CalendarToolbar = ({
           >
             <CalendarMonth
               shown={shown}
+              days={days}
               now={now}
               onPick={(day) => {
                 onPick(day);
@@ -137,11 +136,6 @@ export const CalendarToolbar = ({
               }}
             />
           </AnchoredPopover>
-        )}
-        {weekendNote === null ? null : (
-          <Button size="xs" variant="quiet" onClick={onOpenWeekend}>
-            {weekendNote}
-          </Button>
         )}
       </div>
       <div className="flex items-center gap-2">{sources}</div>

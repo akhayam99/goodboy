@@ -133,21 +133,26 @@ opens that run. A session with no run shows the field alone.
 
 `startRoutedRun` (`features/session/startRun/`) goes one of two ways:
 
-- **Start a run** always routes to the `lead` shape (`runRouteOf`). One agent
-  goes to `spawnAgent`: the Lead or, for a role named with `@`, that role
-  (`kindOverride`).
+- **Start a run** always routes to the `lead` shape (`runRouteOf`) and goes to
+  `spawnAgent` as the Lead (`kindOverride` `auto`). An `@` is plain words.
 - `changeRunRoute` starts a second Lead run from a finished one; no route
   makes a plan run any more.
 
 The route (`RunRoute`) rides in the run's rules snapshot as `rules.route`,
-parsed by `parseWorkflowRules`. One agent keeps its route in the settings key
-`runs.routes.<sessionId>`, written compare and swap (`writeRunRoute`), so two
-windows starting at once both keep theirs. The route also keeps the ask, so a
-second run can start from it.
+parsed by `parseWorkflowRules`. A run with no rules snapshot keeps its route in the
+settings key `runs.routes.<sessionId>`, written compare and swap (`writeRunRoute`),
+so two windows starting at once both keep theirs. The route also keeps the ask, so
+a second run can start from it.
 
-The router never adopts a workflow. A typed `~name` or the Workflow pill picks
-one; `suggestedWorkflowOf` only names the best match on the pill
-(`StartWorkflowPill`). The `runs.defaultShape.*` keys are never read
+A route saved with a `role` by an older release still reads: `parseRunRoute` opens it as
+a Lead route and the role is never written again. The reader (`parseRunRoute`)
+is removed in 0.54.0, two minors on (`docs/versioning.md`). An agent row
+of a role kind opens its agent page with the helper composer. Nothing is migrated
+(`runRoutesSetting.sqlite.test.ts`).
+
+The router never adopts a workflow. Only a taken one counts;
+`suggestedWorkflowOf` only offers the best match in a row under the goal
+(`WorkflowSuggestion`). The `runs.defaultShape.*` keys are never read
 ([../versioning.md](../versioning.md#retired-state)).
 
 ### The run kind chip

@@ -34,7 +34,7 @@ export const ensureRunGuide = async ({ db, treeId }: Params): Promise<GuideRecor
     parseRunRoutes({ raw: await getSetting(db, runRoutesKey({ sessionId: tree.sessionId })) })[
       tree.rootAgentId
     ] ?? null;
-  if (route === null || route.shape !== 'lead' || route.role !== null) {
+  if (route === null || route.shape !== 'lead') {
     return null;
   }
   const presets = (await listWorkflows(db, session.workspaceId)).filter(

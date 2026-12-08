@@ -15,6 +15,7 @@ type Props = {
   readonly handoffSessionId: SessionId | null;
   readonly canOpenSession?: boolean;
   readonly onOpenPage?: () => void;
+  readonly dockPlace?: TerminalTabFacts['dockPlace'];
 };
 
 export const TerminalStripActions = ({
@@ -23,6 +24,7 @@ export const TerminalStripActions = ({
   handoffSessionId,
   canOpenSession = true,
   onOpenPage,
+  dockPlace,
 }: Props) => {
   const openSession = useOpenSession();
   const handoff = useTerminalOutputHandoff({
@@ -53,6 +55,7 @@ export const TerminalStripActions = ({
       },
     }),
     ...(onOpenPage !== undefined && { onOpenPage }),
+    ...(dockPlace !== undefined && { dockPlace }),
   };
   const menu = (
     <TerminalTabMenu

@@ -2,18 +2,17 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import type { MountId, SessionId, WorkspaceId } from '@goodboy/types';
 import { PromptField } from '../../../../shared/components/PromptField';
 import { useAutoTreeLimit } from '../../../auto/useAutoTreeLimit';
-import { QuickActionsPopover } from '../../../quick-actions/QuickActionsPopover';
-import type { AgentKind } from '../../agent-kind';
 import type { RunAs } from '../../startRun/runAsOf';
 import { RUN_ROUTE_COPY } from '../../startRun/runRouteCopy';
 import { startRunMountOf } from '../../startRun/startRunMountOf';
 import { startRunDetailOf } from '../../startRun/startRunDetailOf';
 import { startRunEventName } from '../../startRun/startRunEventName';
 import { startRunFileOf } from '../../startRun/startRunFileOf';
+import { startRunWorkflowOf } from '../../startRun/startRunWorkflowOf';
 import type { StartRunSources } from '../../startRun/startRunSources';
 import { RunsStartForm } from '../StartForm/RunsStartForm';
+import { StartPlusMenu } from '../StartForm/StartPlusMenu';
 import { StartRunFileChip } from './StartRunFileChip';
-import { useRunPrefixMenu } from './useRunPrefixMenu';
 import type { SessionDraftMount } from '../../../../store/slices/sessionDraft/startSessionFromDraft';
 import { useStartRun } from './useStartRun';
 
@@ -31,11 +30,9 @@ type Props = {
   readonly workspaceId: WorkspaceId;
   readonly sessionId: SessionId | null;
   readonly mount?: SessionDraftMount | null;
-  readonly role?: AgentKind | null;
   readonly label?: string;
   readonly fieldLabel?: string;
   readonly placeholder?: string;
-  readonly hint?: string | null;
   readonly demoAnchor?: string;
   readonly seedText?: string;
   readonly seedMountId?: MountId | null;
@@ -46,7 +43,7 @@ type Props = {
   readonly blockedReason?: string | null;
   readonly minRows?: number;
   readonly isFromSources?: boolean;
-  readonly isQuiet?: boolean;
+  readonly isPlanHidden?: boolean;
   readonly between?: (params: SlotParams) => ReactNode;
   readonly actions?: (params: SlotParams) => ReactNode;
   readonly onStarted?: () => void;
@@ -58,11 +55,9 @@ export const StartRun = ({
   workspaceId,
   sessionId,
   mount = null,
-  role = null,
   label = RUN_ROUTE_COPY.label,
   fieldLabel = label,
   placeholder = RUN_ROUTE_COPY.placeholder,
-  hint = RUN_ROUTE_COPY.hint,
   demoAnchor,
   seedText,
   seedMountId,
@@ -73,7 +68,7 @@ export const StartRun = ({
   blockedReason = null,
   minRows,
   isFromSources = false,
-  isQuiet = false,
+  isPlanHidden = false,
   between,
   actions,
   onStarted,
@@ -85,7 +80,6 @@ export const StartRun = ({
     workspaceId,
     sessionId,
     mount,
-    role,
     seedText,
     seedMountId,
     startRunAs,
@@ -97,13 +91,7 @@ export const StartRun = ({
   });
   const sectionRef = useRef<HTMLElement | null>(null);
   const hasText = run.text.trim() !== '';
-  const menu = useRunPrefixMenu({
-    text: run.text,
-    presets: run.presets,
-    setText: run.setText,
-    onPick: run.setRunAs,
-  });
-  const { setText, setFile, setMountId } = run;
+  const { setText, setFile, setMountId, takeWorkflow } = run;
   const textRef = useRef(run.text);
   textRef.current = run.text;
   const leaveRef = useRef(onLeave);
@@ -128,6 +116,10 @@ export const StartRun = ({
       if (pickedMountId !== null) {
         setMountId(pickedMountId);
       }
+      const workflowId = startRunWorkflowOf({ event });
+      if (workflowId !== null) {
+        takeWorkflow({ workflowId });
+      }
       window.requestAnimationFrame(() =>
         sectionRef.current?.querySelector<HTMLTextAreaElement>('textarea')?.focus(),
       );
@@ -135,16 +127,12 @@ export const StartRun = ({
     const name = startRunEventName({ sessionId });
     window.addEventListener(name, onOpen);
     return () => window.removeEventListener(name, onOpen);
-  }, [isFromSources, sessionId, setFile, setMountId, setText]);
+  }, [isFromSources, sessionId, setFile, setMountId, setText, takeWorkflow]);
 
   const slot: SlotParams = { isStarting: run.isStarting, text: run.text, setText: run.setText };
 
   return (
-    <section
-      ref={sectionRef}
-      aria-label={label}
-      className={isFromSources ? 'flex min-w-0 flex-col gap-4' : 'flex min-w-0 flex-col gap-2'}
-    >
+    <section ref={sectionRef} aria-label={label} className="flex min-w-0 flex-col gap-2">
       {run.file === null ? null : (
         <StartRunFileChip
           file={run.file}
@@ -152,48 +140,49 @@ export const StartRun = ({
           onRemove={() => setFile(null)}
         />
       )}
-      <div className="relative">
-        {menu.isOpen ? (
-          <QuickActionsPopover
-            items={menu.items}
-            emptyHint={menu.emptyHint}
-            onSelect={menu.onSelect}
-            onDismiss={menu.dismiss}
-          />
-        ) : null}
-        <PromptField
-          kind="message"
-          label={fieldLabel}
-          value={run.text}
-          onChange={run.setText}
-          onSubmit={() => void run.start()}
-          isSubmitBlocked={!hasText || run.isStarting || blockedReason !== null}
-          placeholder={placeholder}
-          disabled={run.isStarting}
-          minRows={minRows ?? (hasText ? 2 : 1)}
-          maxRows={isFromSources ? 10 : 8}
-          keyLabels={{ send: 'start' }}
-          files={run.files}
-          notice={run.filesNotice}
-          header={header}
-        />
-      </div>
-      {between === undefined ? null : between(slot)}
       <RunsStartForm
         workspaceId={workspaceId}
         sessionId={sessionId}
-        role={role}
         run={run}
         limit={limit}
-        hint={hint}
         demoAnchor={demoAnchor}
         note={note}
         blockedReason={blockedReason}
         canDiscard={!isFromSources}
         isBranchLocked={isFromSources}
-        isSectioned={isFromSources}
-        isQuiet={isQuiet}
+        isPlanHidden={isPlanHidden}
         actions={actions === undefined ? null : actions(slot)}
+        field={({ footerStart, model, actions: footerActions, suggestion, plus, onKeyDown }) => (
+          <>
+            <PromptField
+              kind="message"
+              label={fieldLabel}
+              value={run.text}
+              onChange={run.setText}
+              onSubmit={() => void run.start()}
+              isSubmitBlocked={!hasText || run.isStarting || blockedReason !== null}
+              placeholder={placeholder}
+              disabled={run.isStarting}
+              minRows={minRows ?? (hasText ? 2 : 1)}
+              maxRows={isFromSources ? 10 : 8}
+              keyLabels={{ send: 'start' }}
+              files={run.files}
+              notice={run.filesNotice}
+              header={header}
+              suggestion={suggestion}
+              plus={
+                plus === undefined ? undefined : (
+                  <StartPlusMenu files={run.files} isDisabled={run.isStarting} entries={plus} />
+                )
+              }
+              onKeyDown={onKeyDown}
+              footerStart={footerStart}
+              model={model}
+              actions={footerActions}
+            />
+            {between === undefined ? null : between(slot)}
+          </>
+        )}
       />
     </section>
   );

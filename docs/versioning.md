@@ -61,12 +61,14 @@ stops reading the old one. `legacy-state-sunset.test.ts` fails when the
 running version reaches that release while the row is still listed: remove the
 read in the code, then delete the row.
 
-| State                                                            | Old shape | New shape written since | Old shape read until (excluded) |
-| ---------------------------------------------------------------- | --------- | ----------------------- | ------------------------------- |
-| Saved dock grid: `session_dock_grids` rows with no bottom region | version 2 | 0.51.0 (version 3)      | 0.53.0                          |
+No state shape is listed now. A new row uses the columns State, Old shape,
+New shape written since and Old shape read until (excluded).
 
 Gone already, listed because their rows or keys stay behind:
 
+- A stored session dock grid of version 2 (no bottom region, written until 0.50.x) is
+  not read since 0.53.0. That session opens with the default layout, and the row
+  stays in the database.
 - The stop kind `retired` of an older run (written from 0.49.0 to 0.50.x) is not read since
   0.51.0. The first launch of 0.51.0 saves each older run as a note in its session's
   Artifacts and marks it `saved`. Since 0.52.0 (version 256) the rows of the sessions that hold the done marker

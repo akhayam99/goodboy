@@ -8,7 +8,7 @@ import {
   type SessionId,
 } from '@goodboy/types';
 import { openStorySqlite, storySqlite } from '../../../store/storyHarness';
-import { runRoutesKey, writeRunRoute } from './runRoutesSetting';
+import { parseRunRoutes, runRoutesKey, writeRunRoute } from './runRoutesSetting';
 
 const SESSION = brandId<SessionId>({ value: 'session-harborline' });
 const FIRST = brandId<AgentId>({ value: 'agent-ledger-core' });
@@ -19,7 +19,6 @@ const LEAD: RunRoute = {
   row: 6,
   presetName: null,
   closeness: null,
-  role: null,
   choice: 'Agent · Auto agent',
   why: 'Not sure yet: an Auto agent first',
 };
@@ -53,6 +52,43 @@ describe('the route of each run, kept in the settings table', () => {
     await writeRunRoute({ db: storySqlite(), sessionId: SESSION, agentId: SECOND, route: LEAD });
 
     expect(await readRoutes()).toEqual({ [SECOND]: LEAD });
+  });
+
+  it('opens a route saved with a role as a Lead route, and writes it back without the role', async () => {
+    const stored = {
+      [FIRST]: {
+        shape: 'lead',
+        row: 1,
+        presetName: null,
+        closeness: null,
+        choice: 'Agent · Scout',
+        why: 'You asked for a Scout',
+        ask: 'List the pages',
+        role: 'scout',
+      },
+    };
+    await insertSettingIfAbsent({
+      db: storySqlite(),
+      key: runRoutesKey({ sessionId: SESSION }),
+      value: JSON.stringify(stored),
+    });
+
+    const read = parseRunRoutes({ raw: JSON.stringify(stored) })[FIRST];
+
+    expect(read).toEqual({
+      shape: 'lead',
+      row: 1,
+      presetName: null,
+      closeness: null,
+      choice: 'Lead',
+      why: 'You asked for a Scout',
+      ask: 'List the pages',
+    });
+    expect(read).not.toHaveProperty('role');
+    await writeRunRoute({ db: storySqlite(), sessionId: SESSION, agentId: SECOND, route: LEAD });
+    const written = await readRoutes();
+    expect(written).toMatchObject({ [SECOND]: LEAD, [FIRST]: { shape: 'lead', choice: 'Lead' } });
+    expect(JSON.stringify(written)).not.toContain('"role"');
   });
 
   it('reads the route of a plan back from its run rules', () => {

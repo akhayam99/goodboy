@@ -1,4 +1,4 @@
-import type { MountId, SessionId } from '@goodboy/types';
+import type { MountId, SessionId, WorkflowId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { sessionPlace } from '../../../store/slices/navigation/place';
 import { PLACE_ROWS } from '../../../store/slices/navigation/placeRows';
@@ -12,6 +12,7 @@ type Params = {
   readonly text?: string;
   readonly file?: StartRunFile | null;
   readonly mountId?: MountId | null;
+  readonly workflowId?: WorkflowId | null;
 };
 
 export const openStartRun = ({
@@ -19,6 +20,7 @@ export const openStartRun = ({
   text = '',
   file = null,
   mountId = null,
+  workflowId = null,
 }: Params): void => {
   useAppStore.getState().navigate({ to: sessionPlace({ sessionId, lens: 'workflows' }) });
   const landed = useAppStore.getState();
@@ -31,6 +33,7 @@ export const openStartRun = ({
       text,
       ...(file !== null && { file }),
       ...(mountId !== null && { mountId }),
+      ...(workflowId !== null && { workflowId }),
     },
   });
 };

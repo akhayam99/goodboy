@@ -42,13 +42,6 @@
         "label": "Lead",
         "hasLimit": true,
         "hasStops": true
-      },
-      {
-        "startKind": "agentScout",
-        "presetId": null,
-        "label": "Agent · Scout",
-        "hasLimit": false,
-        "hasStops": false
       }
     ],
     "accessChoices": [

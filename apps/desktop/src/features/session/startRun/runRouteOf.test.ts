@@ -9,6 +9,7 @@ import {
   type WorkflowId,
   type WorkspaceId,
 } from '@goodboy/types';
+import { runAsRouteOf } from './runAsOf';
 import { runRouteOf, type RunRouteFacts } from './runRouteOf';
 import { suggestedWorkflowOf } from './suggestedWorkflowOf';
 
@@ -57,10 +58,6 @@ const LAYOUT_AUDIT = aPreset({
 const factsOf = (overrides: Partial<RunRouteFacts>): RunRouteFacts => ({
   text: '',
   presets: [FIX_A_LAYOUT],
-  roles: [
-    { kind: 'scout', label: 'Scout' },
-    { kind: 'implementer', label: 'Implementer' },
-  ],
   lastPresetId: null,
   hasTask: false,
   mountCount: 1,
@@ -71,46 +68,28 @@ const factsOf = (overrides: Partial<RunRouteFacts>): RunRouteFacts => ({
 
 const routeOf = (overrides: Partial<RunRouteFacts>) => runRouteOf({ facts: factsOf(overrides) });
 
-describe('runRouteOf, row 1: you said it', () => {
-  it('gives a Lead the preset named with a tilde as its plan and strips the name', () => {
+describe('runRouteOf, no tokens', () => {
+  it('reads a tilde and a workflow name as plain words and adopts nothing', () => {
     const result = routeOf({ text: '~Fix a layout center the billing page' });
 
-    expect(result.route).toMatchObject({
-      row: 1,
-      shape: 'lead',
-      closeness: 'follow',
-      presetName: 'Fix a layout',
-      role: null,
-      choice: 'Lead · plan Fix a layout · Keep steps',
-      why: 'you picked it',
-    });
-    expect(result.preset?.id).toBe(FIX_A_LAYOUT.id);
-    expect(result.ask).toBe('center the billing page');
+    expect(result.route).toMatchObject({ shape: 'lead', presetName: null, choice: 'Lead' });
+    expect(result.route.row).not.toBe(1);
+    expect(result.preset).toBeNull();
+    expect(result.ask).toBe('~Fix a layout center the billing page');
   });
 
-  it('starts the role named with an at sign as one agent', () => {
+  it('reads a role name with an at sign as plain words for the Lead', () => {
     const result = routeOf({ text: '@Scout where does payments-api validate a refund?' });
 
-    expect(result.route).toMatchObject({
-      row: 1,
-      shape: 'lead',
-      role: 'scout',
-      choice: 'Agent · Scout',
-    });
-    expect(result.role).toBe('scout');
-    expect(result.ask).toBe('where does payments-api validate a refund?');
+    expect(result.route).toMatchObject({ shape: 'lead', presetName: null, choice: 'Lead' });
+    expect(result.route).not.toHaveProperty('role');
+    expect(result.ask).toBe('@Scout where does payments-api validate a refund?');
   });
 
-  it('wins over every later row', () => {
-    const result = routeOf({ text: '@Scout check every page', hasTask: true });
+  it('lets a task with an end win as before', () => {
+    const result = routeOf({ text: '~Fix a layout check every page', hasTask: true });
 
-    expect(result.route.row).toBe(1);
-  });
-
-  it('ignores a tilde that names no preset of the workspace', () => {
-    const result = routeOf({ text: '~Ship it' });
-
-    expect(result.route.row).toBe(6);
+    expect(result.route.row).toBe(3);
   });
 });
 
@@ -140,9 +119,14 @@ describe('runRouteOf, a workflow that matches the ask is suggested, never adopte
     );
   });
 
-  it('suggests nothing once the ask names a workflow or a role', () => {
-    expect(suggestionOf({ text: '~Fix a layout center the billing page' })).toBeNull();
-    expect(suggestionOf({ text: '@Scout fix the layout of the billing page' })).toBeNull();
+  it('suggests nothing once a workflow is picked', () => {
+    const facts = factsOf({ text: 'Fix the layout of the Harborline billing page' });
+    const result = runAsRouteOf({
+      runAs: { kind: 'preset', presetId: FIX_A_LAYOUT.id },
+      facts,
+    });
+
+    expect(suggestedWorkflowOf({ facts, result })).toBeNull();
   });
 
   it('prefers the workflow last used in this session when two match', () => {

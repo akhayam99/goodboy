@@ -8,6 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { HEAD_INSET_VAR } from '@goodboy/ui';
 import {
   installFakeResizeObserver,
   type FakeResizeObservers,
@@ -74,7 +75,7 @@ describe('u37 artifact report scrolled', () => {
   });
 
   it.each(Object.keys(U37_ARTIFACT_REPORT_SCENES))(
-    'scrolls %s under one pinned zone padded by its height',
+    'scrolls %s under one session head that holds the crumbs and the artifact head, inset by its height',
     async (id) => {
       const Scene = MOCK_SCENES[id];
       if (Scene === undefined) {
@@ -85,22 +86,20 @@ describe('u37 artifact report scrolled', () => {
       const crumbs = await screen.findByRole('navigation', { name: 'Breadcrumb' }, SCENE_WAIT);
       within(crumbs).getByRole('button', { name: 'Artifacts' });
       const header = await screen.findByTestId('artifact-shell-header', {}, SCENE_WAIT);
-      const zone = closest({ node: header, selector: '[data-slot="reveal-pinned"]' });
-      expect(zone.contains(crumbs)).toBe(false);
-      const region = closest({ node: zone, selector: '[data-slot="reveal-region"]' });
-      expect(region.querySelector('[data-slot="reveal-header"]')?.childElementCount).toBe(0);
+      const head = closest({ node: header, selector: '[data-session-head]' });
+      expect(head.contains(crumbs)).toBe(true);
+      const band = closest({ node: head, selector: '[data-session-head-band]' });
 
       await waitFor(() => expect(reportScroller()?.scrollTop).toBe(SCROLL_PX), SCENE_WAIT);
 
-      const overlay = closest({ node: zone, selector: '[data-slot="reveal-overlay"]' });
-      Object.defineProperty(overlay, 'offsetHeight', { configurable: true, value: PINNED_PX });
+      Object.defineProperty(band, 'offsetHeight', { configurable: true, value: PINNED_PX });
       observers.resizeAll();
 
-      expect(region.style.getPropertyValue('--reveal-inset')).toBe(`${PINNED_PX}px`);
-      expect(region.style.getPropertyValue('--reveal-pad')).toBe('0px');
+      const column = band.parentElement;
+      expect(column?.style.getPropertyValue(HEAD_INSET_VAR)).toBe(`${PINNED_PX}px`);
       const scroller = reportScroller();
-      expect(scroller === null ? false : region.contains(scroller)).toBe(true);
-      expect(scroller === null ? true : overlay.contains(scroller)).toBe(false);
+      expect(scroller === null ? true : band.contains(scroller)).toBe(false);
+      expect(scroller === null ? false : column?.contains(scroller)).toBe(true);
     },
   );
 

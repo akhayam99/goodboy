@@ -49,5 +49,9 @@ export const BranchTabStrip = ({ tabs, facts, live = NO_LIVE, value, onSelect }:
       }),
     };
   });
-  return <PageTabs ariaLabel="Branch pages" options={options} value={value} onChange={onSelect} />;
+  return (
+    <div data-head-folds="" className="flex min-w-0 flex-col">
+      <PageTabs ariaLabel="Branch pages" options={options} value={value} onChange={onSelect} />
+    </div>
+  );
 };

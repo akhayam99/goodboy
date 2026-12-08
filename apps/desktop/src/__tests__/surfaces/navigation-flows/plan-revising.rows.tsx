@@ -97,7 +97,7 @@ const expectRevisingOnPage = async ({ sessionId }: Ctx): Promise<void> => {
   await waitFor(
     () =>
       expect(
-        screen.getAllByTestId('artifact-state-word').map((word) => word.textContent ?? ''),
+        screen.getAllByTestId('artifact-state-chip').map((chip) => chip.textContent ?? ''),
       ).toContain('Revising to v2'),
     WAIT,
   );

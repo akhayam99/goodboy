@@ -5,7 +5,6 @@
   "apps/desktop/src/features/chat/turn-errors.ts": 1,
   "apps/desktop/src/features/chat/utils/chat-constants.ts": 1,
   "apps/desktop/src/features/chat/utils/cluster-operations.ts": 1,
-  "apps/desktop/src/features/chat/utils/scope-mismatch.ts": 1,
   "apps/desktop/src/features/chat/utils/split-artifact-blocks.ts": 1,
   "apps/desktop/src/features/chat/utils/transcript-items-trace.ts": 1,
   "apps/desktop/src/features/chat/utils/transcript-items.ts": 1,

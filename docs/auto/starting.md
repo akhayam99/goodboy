@@ -14,8 +14,8 @@ run switcher (`sessionRunsOf`), which opens it in the Auto chat.
 
 - `StartRun` starts Auto when its router picks one agent (rows 4 to 6 of
   `runRouteOf`, see [Start a run](../features/start.md#start-a-run)):
-  `spawnAgent` with the `auto` kind and the ask as first message. A role named
-  with `@` starts at once, with no Auto turn first. The route is kept per agent
+  `spawnAgent` with the `auto` kind and the ask as first message. An `@` in the
+  ask is plain words. The route is kept per agent
   in `runs.routes.<sessionId>`.
 - There is no role list, project field or guidance. Auto picks the mount and asks
   when it is ambiguous. With no folder attached it still delegates a writer: the

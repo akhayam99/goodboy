@@ -1,0 +1,1 @@
+export const STORED_DOCK_GRID_VERSION = 3;

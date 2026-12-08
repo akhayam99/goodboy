@@ -17,7 +17,7 @@ const ALL_PREFIXES: ReadonlyArray<PrefixMeta> = [
     noun: 'agents',
     hint: 'agents in current session',
     group: 'agent',
-    meaning: { palette: 'An agent', composer: 'An agent' },
+    meaning: { palette: 'An agent', composer: null },
   },
   {
     symbol: '#',

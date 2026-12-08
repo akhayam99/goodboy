@@ -1,10 +1,11 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
-import { PANE_RHYTHM, UnderHeadContext, cn } from '@goodboy/ui';
+import { HeadFoldContext, PANE_RHYTHM, UnderHeadContext, cn } from '@goodboy/ui';
 import {
   SessionHeadSlotsContext,
   type HeadClaimParams,
   type SessionHeadSlots,
 } from '../sessionHeadSlotsContext';
+import { useHeadFold } from '../hooks/useHeadFold';
 import { useHeadInset } from '../hooks/useHeadInset';
 
 type Props = {
@@ -14,19 +15,26 @@ type Props = {
 
 type Claims = Readonly<Record<HeadClaimParams['part'], number>>;
 
-const NO_CLAIMS: Claims = { title: 0, heading: 0, reading: 0, row: 0 };
+const NO_CLAIMS: Claims = { page: 0 };
+
+const HEAD_FOLD = cn(
+  'data-[head-fold=folded]:pb-1',
+  'data-[head-fold=folded]:[&_[data-head-folds]]:hidden',
+  'data-[head-fold=folded]:[&_[data-slot=pane-meta]]:hidden',
+  'data-[head-fold=open]:[&_[data-head-folds]]:motion-safe:animate-fade-in',
+  'data-[head-fold=open]:[&_[data-slot=pane-meta]]:motion-safe:animate-fade-in',
+);
 
 export const SessionHeadFrame = ({ head, children }: Props) => {
   const [frame, setFrame] = useState<HTMLElement | null>(null);
-  const [title, setTitle] = useState<HTMLElement | null>(null);
-  const [meta, setMeta] = useState<HTMLElement | null>(null);
-  const [row, setRow] = useState<HTMLElement | null>(null);
+  const [page, setPage] = useState<HTMLElement | null>(null);
   const [aside, setAside] = useState<HTMLElement | null>(null);
   const [lead, setLead] = useState<HTMLElement | null>(null);
   const [claims, setClaims] = useState<Claims>(NO_CLAIMS);
   const columnRef = useRef<HTMLDivElement | null>(null);
   const headRef = useRef<HTMLDivElement | null>(null);
   useHeadInset({ columnRef, headRef });
+  const headFold = useHeadFold({ headRef });
   const claim = useCallback(({ part, isClaimed }: HeadClaimParams) => {
     setClaims((current) => ({
       ...current,
@@ -35,22 +43,15 @@ export const SessionHeadFrame = ({ head, children }: Props) => {
   }, []);
   const slots = useMemo<SessionHeadSlots>(
     () => ({
-      title,
-      meta,
-      row,
+      page,
       aside,
       lead,
       frame,
-      isTitleClaimed: claims.title > 0,
-      isHeadingClaimed: claims.heading > 0,
-      isReadingClaimed: claims.reading > 0,
-      isRowClaimed: claims.row > 0,
-      setTitle,
-      setMeta,
-      setRow,
+      isPageClaimed: claims.page > 0,
+      setPage,
       claim,
     }),
-    [title, meta, row, aside, lead, frame, claims, claim],
+    [page, aside, lead, frame, claims, claim],
   );
   return (
     <SessionHeadSlotsContext.Provider value={slots}>
@@ -60,11 +61,13 @@ export const SessionHeadFrame = ({ head, children }: Props) => {
           <div
             ref={headRef}
             data-session-head-band=""
-            className={cn('relative z-40 shrink-0', PANE_RHYTHM.head.under)}
+            className={cn('group/head relative z-40 shrink-0', PANE_RHYTHM.head.under, HEAD_FOLD)}
           >
             {head}
           </div>
-          <UnderHeadContext.Provider value>{children}</UnderHeadContext.Provider>
+          <HeadFoldContext.Provider value={headFold}>
+            <UnderHeadContext.Provider value>{children}</UnderHeadContext.Provider>
+          </HeadFoldContext.Provider>
         </div>
         <div ref={setAside} data-session-aside="" className="flex shrink-0 empty:hidden" />
       </div>

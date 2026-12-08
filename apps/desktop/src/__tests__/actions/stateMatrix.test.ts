@@ -1706,22 +1706,8 @@ describe('write review menu in every state', () => {
 type NextCardState = readonly [string, SessionSuggestion, AgentKind | null, ReadonlyArray<string>];
 
 const NEXT_CARD_STATES: ReadonlyArray<NextCardState> = [
-  [
-    'check changes',
-    checkChangesSuggestion(),
-    'reviewer',
-    [
-      'suggestion.startTester menu',
-      'suggestion.startImplementer menu',
-      'suggestion.talkWithAuto menu',
-    ],
-  ],
-  [
-    'check changes, the card starts no role',
-    checkChangesSuggestion(),
-    null,
-    ['suggestion.startTester menu', 'suggestion.startImplementer menu'],
-  ],
+  ['check changes', checkChangesSuggestion(), 'reviewer', ['suggestion.talkWithAuto menu']],
+  ['check changes, the card starts no role', checkChangesSuggestion(), null, []],
   [
     'plan ready: only the talk, so no menu is drawn',
     planReadySuggestion(),
@@ -1750,7 +1736,7 @@ describe('next card menu in every state, on the real store', () => {
     );
   });
 
-  it('previews the role of each other role and none for a rebase target or the talk', () => {
+  it('previews no role for the talk or for a rebase target', () => {
     seed({});
     const previews = (suggestion: SessionSuggestion) =>
       (
@@ -1765,7 +1751,7 @@ describe('next card menu in every state, on the real store', () => {
         })?.resolve() ?? []
       ).map((action) => action.preview?.agentKind ?? null);
 
-    expect(previews(checkChangesSuggestion())).toEqual(['tester', 'implementer', null]);
+    expect(previews(checkChangesSuggestion())).toEqual([null]);
     expect(previews(rebaseSuggestion({ count: 2 }))).toEqual([null, null, null]);
   });
 });

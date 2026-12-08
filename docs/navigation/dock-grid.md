@@ -138,8 +138,16 @@ none: its tabs are the head's.
   `resizeDockBottom`, a double click resets it to 280px, the floor is 120px and the page keeps at
   least 240px). A tool in the region renders even when no column is open: the shell mounts the dock
   host for bottom cells (`useShellRight`), and a dock with only bottom cells opens no side panel
-  (`useDockFrame`). A tool dragged from the foot to an empty dock lands beside the page. There is no
-  command, menu or label for it: the drag is the only way, with the keyboard path below.
+  (`useDockFrame`). A tool dragged from the foot to an empty dock lands beside the page. ⌘K lists
+  `Move {tool} to the bottom` for each open tool beside the page and `Move {tool} to the right` for
+  each one in the region (`dockPlaceMoveOf`, `dockPanelEntries`), and the Terminal's `⋯` menu holds
+  the same move (`terminalTab.moveDockPlace`, `moveTerminalPlace`).
+- **The right rail as a source.** Each rail button drags into the dock through the same intake
+  (`useRailToolDrag` on `SessionToolButton`, `isOpen: false` so an open tool gets every zone, the foot
+  included). The drop runs `dropRailTool`: a closed tool opens as a click would, then
+  `moveShellPanel` places it; nothing happens once the window left the session the drag started in.
+  A click under the 4px threshold stays a click. `dropRailTool.test.ts` and `railDrag.test.tsx`
+  cover it, with the `dock-chrome-bottom-terminal` scene.
 - **Cards as a source.** A branch tile on the Overview drags into the grid like a tab (`useDockCardDrag`,
   `DockIntakeHost` in `DrawerColumn`). The key is not in the layout yet, so every zone and the foot
   zones run with `isIncoming` and `dockIncomingMove` builds the layout: no swap, a tab joins the cell
@@ -193,6 +201,12 @@ with the default layout, and a build that knows only version 2 shows the default
   grid arriving with a new `dockScope`, so a window passing through never writes the
   row. A Terminal whose tab is gone closes itself (`TerminalDrawer`) and the next save
   leaves it out.
+- **The newest layout wins.** A move or a reset in this window, on the Board or in any
+  session, stamps the window (`dockPlacedAt`, set by `committedDockGrid`). A row saved
+  before that stamp (`updated_at`) is not laid: the session keeps the window's layout and
+  the watcher writes it on the session (`appliedDockGrid` answers `outdated`). So a
+  terminal moved to the bottom stays there on the Board, in the next session and back. A
+  workspace switch clears the stamp with the grid.
 - **A change** waits 300ms, then `rememberDockGrid` writes it, naming the session it
   was made on; leaving the session writes the waiting change at once, still on it.
 - A column handle writes the width on the grid (`resizeDockColumn`), not the old
@@ -232,7 +246,8 @@ lands (`moveDockPanel`, `resetDockGrid`, through `committedDockGrid` and
 - A reset puts every tool back where it opens and drops the saved widths and
   heights; its toast `Panel layout reset` has Undo, which writes the earlier layout
   back and changes nothing once the panels moved again.
-- On the Board, with no session, the grid changes and nothing is saved.
+- On the Board, with no session, the grid changes and no row is written; the next session
+  entered takes that layout, since its row is older.
 
 `watchSessionDockGrid.test.ts`, `storedDockGrid.test.ts`, `session-dock-grid.test.ts`
 and `restore-previous-build.test.ts` cover each row.

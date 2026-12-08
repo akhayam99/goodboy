@@ -270,7 +270,6 @@ export const WeekGridScene = ({ theme }: Props) => (
           fromMinute={7 * HOUR}
           toMinute={21 * HOUR}
           width={SCENE_WIDTH_PX}
-          weekendShare={0.5}
           lanesMax={2}
           nowMinute={NOW_MINUTE}
           nowLabel="11:20"

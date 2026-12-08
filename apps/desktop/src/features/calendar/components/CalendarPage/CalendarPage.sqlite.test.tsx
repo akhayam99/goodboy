@@ -235,16 +235,16 @@ describe('every way the week can look empty after a relaunch', () => {
 
     const strip = await screen.findByRole('button', { name: 'All day Ana Acme birthday' });
     expect(strip).toBeTruthy();
-    expect(screen.queryByText('Nothing this week')).toBeNull();
+    expect(screen.queryByText('Nothing on these days')).toBeNull();
     screen.getByRole('group', { name: 'Week' });
   });
 
-  it('says Nothing this week when no calendar has a meeting', async () => {
+  it('says Nothing on these days when no calendar has a meeting', async () => {
     stubStoryInvoke({ calendar_list_events: () => ({ items: [], failedSources: [] }) });
     relaunch();
     showPage();
 
-    expect(await screen.findByText('Nothing this week')).toBeTruthy();
+    expect(await screen.findByText('Nothing on these days')).toBeTruthy();
     expect(screen.queryByRole('group', { name: 'Week' })).toBeNull();
   });
 

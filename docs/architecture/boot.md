@@ -118,7 +118,10 @@ then (`switchingToWorkspaceId`), in which case that open opens it.
 `runEachOnIdle` then runs one task per idle slot (`waitForIdle`) and awaits
 each before the next: ended work, orphan worktrees, provider limits and their
 probe, the audit retry drain, stale browser tabs, `runDbHygiene` (retention
-pruning and orphan attachments), then the search backfill. Hygiene deletes in
+pruning and orphan attachments), the export of older runs as notes
+(`exportOlderRuns`, then the drop of the exported rows), then the search
+backfill. The export never runs before the first workspace paint, so it never
+blocks the launch reads. Hygiene deletes in
 batches so it never holds the connection for long: unused handoff prompts go
 `HANDOFF_PROMPT_BATCH_ROWS` at a time, picked with one list read of
 `agent_handoffs` instead of one scan per prompt. A hygiene failure is a warning

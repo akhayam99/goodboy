@@ -1,5 +1,5 @@
 import type { PortOwner } from '@goodboy/core/monitoring';
-import { brandId, type AgentId, type SessionId, type WorkflowRunId } from '@goodboy/types';
+import { brandId, type AgentId, type SessionId } from '@goodboy/types';
 import { agentPlace, branchPlace, sessionPlace } from '../../store/slices/navigation/place';
 import type { PlaceRequest } from '../../store/slices/navigation/types';
 import { ledgerKindWord } from './ledgerKindWord';
@@ -22,7 +22,6 @@ type Params = {
   readonly owner: PortOwner;
   readonly sessionTitle: string | null;
   readonly agentName: string | null;
-  readonly runTitle: string | null;
   readonly branch: OwnerBranch | null;
 };
 
@@ -51,7 +50,6 @@ export const ownerChainOf = ({
   owner,
   sessionTitle,
   agentName,
-  runTitle,
   branch,
 }: Params): ReadonlyArray<OwnerLink> => {
   if (
@@ -83,20 +81,9 @@ export const ownerChainOf = ({
           },
         ];
   const run: ReadonlyArray<OwnerLink> =
-    owner.runId === undefined || owner.runId === '' || runTitle === null
+    owner.runId === undefined || owner.runId === '' || agent.length > 0
       ? []
-      : [
-          {
-            kind: 'run',
-            word: 'run',
-            label: runTitle,
-            to: sessionPlace({
-              sessionId,
-              lens: 'workflows',
-              target: { kind: 'run', runId: brandId<WorkflowRunId>({ value: owner.runId }) },
-            }),
-          },
-        ];
+      : [{ kind: 'run', word: 'Run', label: 'Overview', to: sessionPlace({ sessionId }) }];
   if (agent.length + run.length > 0) {
     return [...head, ...agent, ...run];
   }

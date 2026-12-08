@@ -35,6 +35,32 @@ describe('thumbGeometry', () => {
     expect(geometry.offset).toBeCloseTo(trackLength - geometry.length);
   });
 
+  it('sizes the thumb from the visible height under a pinned head, not the whole box', () => {
+    const inset = 80;
+    const geometry = thumbGeometry({
+      scrollSize: 1000,
+      clientSize: 400,
+      scrollPos: 0,
+      trackLength: 400 - inset - 8,
+    });
+    const visible = 400 - inset;
+    const content = 1000 - inset;
+
+    expect(geometry.length).toBeCloseTo((visible / content) * (visible - 8));
+  });
+
+  it('lands the thumb on the track end at the maximum scroll under a pinned head', () => {
+    const trackLength = 400 - 80 - 8;
+    const geometry = thumbGeometry({
+      scrollSize: 1000,
+      clientSize: 400,
+      scrollPos: 600,
+      trackLength,
+    });
+
+    expect(geometry.offset).toBeCloseTo(trackLength - geometry.length);
+  });
+
   it('moves proportionally to the scroll ratio between the ends', () => {
     const quarter = thumbGeometry({ scrollSize: 1000, clientSize: 200, scrollPos: 200 });
     const half = thumbGeometry({ scrollSize: 1000, clientSize: 200, scrollPos: 400 });

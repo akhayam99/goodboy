@@ -120,7 +120,7 @@ const selectedTab = (): string | null => {
 
 const leadTitle = (): HTMLElement => {
   const title = document.querySelector<HTMLElement>(
-    '[data-session-head-row] [data-lead-session-title]',
+    '[data-session-head] [data-testid="overview-title"]',
   );
   if (title === null) {
     throw new Error('the run head has no session title');

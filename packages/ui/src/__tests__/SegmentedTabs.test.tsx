@@ -47,7 +47,6 @@ describe('SegmentedTabs', () => {
   it('draws a count as a muted number, the same on the picked tab and the others', () => {
     render(
       <SegmentedTabs
-        variant="underline"
         ariaLabel="Pages"
         options={[
           { value: 'runs', label: 'Runs', badge: 4 },
