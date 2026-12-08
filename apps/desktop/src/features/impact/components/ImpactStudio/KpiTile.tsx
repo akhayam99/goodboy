@@ -1,5 +1,5 @@
 import { ArrowDown, ArrowUp, Minus } from '@goodboy/ui/icons';
-import { cn, ICON_SIZE, StatCard, tintClasses, Tooltip } from '@goodboy/ui';
+import { cn, ICON_SIZE, StatCard, tintClasses } from '@goodboy/ui';
 
 import type { ImpactDelta } from '../../utils/impactDelta';
 
@@ -7,7 +7,6 @@ type Props = {
   readonly label: string;
   readonly value: string;
   readonly delta: ImpactDelta | null;
-  readonly title?: string;
   readonly hint?: string;
   readonly onSelect: () => void;
 };
@@ -18,7 +17,7 @@ const DELTA_ICON = {
   flat: Minus,
 } as const;
 
-export const KpiTile = ({ label, value, delta, title, hint, onSelect }: Props) => {
+export const KpiTile = ({ label, value, delta, hint, onSelect }: Props) => {
   const Icon = delta === null ? null : DELTA_ICON[delta.direction];
   const status =
     delta === null || Icon === null ? undefined : (
@@ -33,18 +32,16 @@ export const KpiTile = ({ label, value, delta, title, hint, onSelect }: Props) =
       </span>
     );
   return (
-    <Tooltip content={title}>
-      <div className="flex min-w-0">
-        <StatCard
-          label={label}
-          value={value}
-          {...(status !== undefined && { status })}
-          {...(hint !== undefined && { hint })}
-          reservesDeltaRow
-          onClick={onSelect}
-          className="w-full"
-        />
-      </div>
-    </Tooltip>
+    <div className="flex min-w-0">
+      <StatCard
+        label={label}
+        value={value}
+        {...(status !== undefined && { status })}
+        {...(hint !== undefined && { hint })}
+        reservesDeltaRow
+        onClick={onSelect}
+        className="w-full"
+      />
+    </div>
   );
 };

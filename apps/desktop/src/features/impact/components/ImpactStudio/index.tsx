@@ -9,13 +9,12 @@ import { providerLabel } from '../../../budget/providerLabel';
 import { ProviderPanel } from '../../../budget/components/spend/ProviderPanel';
 import { SessionPanel } from '../../../budget/components/spend/SessionPanel';
 import { useWorkspaceSpend } from '../../../budget/hooks/useWorkspaceSpend';
-import { spendFigures } from '../../../budget/spendFigures';
 import { useImpactMetrics } from '../../hooks/useImpactMetrics';
 import { useImpactRouting } from '../../hooks/useImpactRouting';
 import { useWorkspaceRequestNoun } from '../../hooks/useWorkspaceRequestNoun';
-import { impactMeta } from '../../impactMeta';
 import {
   IMPACT_WINDOW_OPTIONS,
+  impactScopeOf,
   impactTabOf,
   impactWindowStart,
   type ImpactScope,
@@ -28,8 +27,7 @@ import { OverviewPanel } from './OverviewPanel';
 import { SpendPanel } from './SpendPanel';
 import { SpendRecordTrail } from './SpendRecordTrail';
 import { dispatchWindowEvent } from '../../../../shared/lib/dispatchWindowEvent';
-import { PlaceMeaning } from '../../../../shared/components/PlaceMeaning';
-import { openPlaceChapter } from '../../../settings/openPlaceChapter';
+import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -43,7 +41,9 @@ const OVERVIEW_SCOPE: ImpactScope = { kind: 'overview' };
 
 export const ImpactStudio = ({ workspaceId, initialScope, onScopeChange, onClose }: Props) => {
   const [windowId, setWindowId] = useState<ImpactWindowId>('last30');
-  const [scope, setScopeState] = useState<ImpactScope>(initialScope ?? { kind: 'overview' });
+  const [scope, setScopeState] = useState<ImpactScope>(() =>
+    impactScopeOf({ scope: initialScope }),
+  );
   const setScope = useCallback(
     (next: ImpactScope) => {
       setScopeState(next);
@@ -80,36 +80,24 @@ export const ImpactStudio = ({ workspaceId, initialScope, onScopeChange, onClose
   }, [scope, selectedSession, setScope]);
 
   const rangeLabel = IMPACT_WINDOW_OPTIONS.find((option) => option.value === windowId)?.label ?? '';
-  const rangeSpend = useMemo(
-    () =>
-      spendFigures({
-        records: spend.turns.map((turn) => turn.record),
-        nowMs: Date.now(),
-        sinceMs,
-      }).range,
-    [sinceMs, spend.turns],
-  );
-  const meta = impactMeta({
-    rangeLabel,
-    sessionCount: metrics.overview.data?.sessionCount ?? null,
-    spentUsd: rangeSpend.usd,
-  });
 
   const frame: PaneFrame = {
     title: 'Impact',
-    meta,
-    actions: null,
-    toolbar: (
-      <SegmentedTabs
-        ariaLabel="Impact window"
-        options={IMPACT_WINDOW_OPTIONS}
-        value={windowId}
-        onChange={setWindowId}
-        size="xs"
-      />
+    meta: null,
+    actions: (
+      <>
+        <SegmentedTabs
+          ariaLabel="Impact window"
+          options={IMPACT_WINDOW_OPTIONS}
+          value={windowId}
+          onChange={setWindowId}
+          size="xs"
+        />
+        <PageGuideButton place="impact" />
+      </>
     ),
+    toolbar: null,
     tabs: <ImpactTabs value={impactTabOf({ scope })} onChange={selectTab} />,
-    description: <PlaceMeaning place="impact" onOpenGuide={openPlaceChapter} />,
   };
 
   const renderDetail = (requestClose: () => void): ReactNode => {

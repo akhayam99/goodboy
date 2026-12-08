@@ -119,7 +119,7 @@ export const CapEditor = ({
   return (
     <section className="flex flex-col gap-2">
       <SectionHeader label={label} hint={hint} headingLevel={2} />
-      <div className="rounded-lg border border-border-soft bg-subtle p-4">
+      <div className="rounded-lg border border-border-soft bg-subtle p-default">
         <FormActions
           error={error}
           leading={

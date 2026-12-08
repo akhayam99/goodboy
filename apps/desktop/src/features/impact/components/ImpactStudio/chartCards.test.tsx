@@ -3,7 +3,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { StackedBar } from './StackedBar';
-import { TurnHistogram } from './TurnHistogram';
 
 let clock = 1_800_000_000_000;
 
@@ -51,28 +50,5 @@ describe('StackedBar', () => {
     expect(card.getByText('Review throughput')).toBeDefined();
     expect(card.getByText('Over one day')).toBeDefined();
     expect(card.getAllByText('50%')).toHaveLength(2);
-  });
-});
-
-describe('TurnHistogram', () => {
-  it('names the turn count, the agents and their share, and marks the median', () => {
-    const { container } = render(
-      <TurnHistogram
-        buckets={[
-          { turnCount: 1, agentCount: 1 },
-          { turnCount: 2, agentCount: 3 },
-        ]}
-        median={2}
-        maxAgents={3}
-      />,
-    );
-
-    restOn({ element: container.querySelectorAll('div > div')[2] });
-
-    const card = within(screen.getByTestId('fact-card'));
-    expect(card.getByText('2 turns')).toBeDefined();
-    expect(card.getByText('3')).toBeDefined();
-    expect(card.getByText('75%')).toBeDefined();
-    expect(card.getByText('Median turn count')).toBeDefined();
   });
 });

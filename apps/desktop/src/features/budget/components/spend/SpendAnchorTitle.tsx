@@ -8,7 +8,7 @@ type Props = {
 };
 
 export const SpendAnchorTitle = ({ glyph, title, meta, actions }: Props) => (
-  <div className="flex min-w-0 items-center gap-3">
+  <div className="flex min-w-0 items-center gap-default">
     {glyph ?? null}
     <div className="flex min-w-0 flex-1 flex-col">
       <h2 className="truncate text-heading text-foreground">{title}</h2>

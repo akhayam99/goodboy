@@ -65,7 +65,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
-import { peekGuideChapter } from '../../../settings/components/GuideStudio/guideChapterRequest';
+import type { ImpactScope } from '../../lib';
 import { ImpactStudio } from './index';
 
 const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'workspace-harborline' });
@@ -265,17 +265,29 @@ describe('ImpactStudio on the real database', () => {
     expect(rows.filter((row) => row.closest('button') !== null)).toEqual([]);
   });
 
-  it('links the Spend tab, and only it, to how cost is counted', async () => {
+  it('holds Efficiency inside Spend as two tiles, with no footer link to the Guide', async () => {
     renderStudio();
-    expect(screen.queryByRole('button', { name: 'How cost is counted, in the Guide' })).toBeNull();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Spend' }));
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'How cost is counted, in the Guide' }),
+
+    await screen.findByText('Cache reuse');
+    screen.getByText('Model tips taken');
+    expect(screen.queryByRole('tab', { name: 'Efficiency' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'How cost is counted, in the Guide' })).toBeNull();
+    expect(screen.queryByText('Turn distribution')).toBeNull();
+  });
+
+  it('opens a saved Efficiency route on Spend', async () => {
+    render(
+      <ImpactStudio
+        workspaceId={WORKSPACE_ID}
+        onClose={vi.fn()}
+        initialScope={{ kind: 'efficiency' } as unknown as ImpactScope}
+      />,
     );
 
-    expect(navigate).toHaveBeenCalledWith({ studio: { kind: 'guide' } });
-    expect(peekGuideChapter()).toBe('tokens');
+    await screen.findByText('Cache reuse');
+    expect(screen.getByRole('tab', { name: 'Spend' }).getAttribute('aria-selected')).toBe('true');
   });
 
   it('has three tabs, with Shipped and Flow as sections of Overview', async () => {
@@ -290,14 +302,12 @@ describe('ImpactStudio on the real database', () => {
     screen.getByRole('region', { name: 'Flow' });
   });
 
-  it('says what Impact is for and opens its Guide chapter', () => {
+  it('has no description line, no meta line and no Read the guide link in its head', () => {
     renderStudio();
 
-    screen.getByText('What got done, and what it cost.');
-    fireEvent.click(screen.getByRole('button', { name: 'Read the guide' }));
-
-    expect(navigate).toHaveBeenCalledWith({ studio: { kind: 'guide' } });
-    expect(peekGuideChapter()).toBe('impact');
+    expect(screen.queryByText('What got done, and what it cost.')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Read the guide' })).toBeNull();
+    expect(screen.queryByText(/sessions? done/)).toBeNull();
   });
 
   it('opens a live session from its row and closes the studio', async () => {
@@ -326,20 +336,6 @@ describe('ImpactStudio on the real database', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Agents' }));
 
     expect(onScopeChange).toHaveBeenCalledWith({ kind: 'agents' });
-  });
-
-  it('counts comments sent to an agent apart from the resolved ones', async () => {
-    const db = storySqlite();
-    await db.execute(
-      `INSERT INTO diff_comments (id, session_id, file_path, body, status, created_at, resolved_at, consumed_at)
-       VALUES ('c-resolved', ?, 'src/payout.ts', 'hold first', 'resolved', ?, ?, NULL),
-              ('c-sent', ?, 'src/payout.ts', 'retry', 'consumed', ?, NULL, ?)`,
-      [LIVE, TODAY, TODAY + 60_000, LIVE, TODAY, TODAY + 60_000],
-    );
-    renderStudio();
-
-    await screen.findByText('Sent to agent: 1');
-    screen.getByText('Pushed resolutions: 0');
   });
 
   it('renders a failed overview as an error strip and loads it again on retry', async () => {

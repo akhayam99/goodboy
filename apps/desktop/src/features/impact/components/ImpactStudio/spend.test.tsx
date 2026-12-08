@@ -76,8 +76,6 @@ const emptyMetrics = (): ImpactMetrics =>
     agentDurations: EMPTY_RESULT,
     flowHealth: EMPTY_RESULT,
     cacheEfficiency: EMPTY_RESULT,
-    contextGrowth: EMPTY_RESULT,
-    turns: EMPTY_RESULT,
     nudges: EMPTY_RESULT,
     loading: { overview: false, shipped: false, flow: false, efficiency: false },
     retry: vi.fn(),

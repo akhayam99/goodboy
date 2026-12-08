@@ -20,7 +20,6 @@ import { ProviderIcon } from '../../../providers/components/ProviderIcon';
 import type { ProviderBudgetEntry } from '../../hooks/useWorkspaceSpend';
 import { spendFigures } from '../../spendFigures';
 import { CapEditor, type SaveLimitParams } from './CapEditor';
-import { CostGuideLink } from './CostGuideLink';
 import { CostRing } from './CostRing';
 import { CoverageNotice } from './CoverageNotice';
 import { ModelTable } from './ModelTable';
@@ -127,7 +126,7 @@ export const ProviderPanel = ({
               size={RING_SIZE}
               tone={figures.limit.tone}
             />
-            <div className="grid min-w-0 flex-1 grid-cols-3 gap-3">
+            <div className="grid min-w-0 flex-1 grid-cols-3 gap-default">
               <Tooltip content={formatUsdPrecise(figures.month.usd)}>
                 <div>
                   <StatCard
@@ -148,7 +147,7 @@ export const ProviderPanel = ({
         </StudioWidget>
       ) : (
         <StudioWidget label={`${name}, ${rangeText}`} presentation="section">
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-3 gap-default">
             <Tooltip content={formatUsdPrecise(figures.range.usd)}>
               <div>
                 <StatCard label="Spent" value={formatUsd(figures.range.usd)} valueSize="lg" />
@@ -177,7 +176,6 @@ export const ProviderPanel = ({
       </StudioWidget>
 
       <TurnsTable turns={filtered} showSession onOpenSession={onOpenSession} />
-      <CostGuideLink />
     </PaneShell>
   );
 };

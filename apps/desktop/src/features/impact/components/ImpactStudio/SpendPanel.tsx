@@ -1,6 +1,5 @@
 import type { ProviderName, SessionId } from '@goodboy/types';
 import { SectionHeader, PaneShell } from '@goodboy/ui';
-import { CostGuideLink } from '../../../budget/components/spend/CostGuideLink';
 import { SpendSection } from '../../../budget/components/spend/SpendSection';
 import type { WorkspaceSpend } from '../../../budget/hooks/useWorkspaceSpend';
 import type { ImpactMetrics } from '../../hooks/useImpactMetrics';
@@ -33,24 +32,17 @@ export const SpendPanel = ({ frame, spend, metrics, onSelectProvider, onSelectSe
       onRetryAlerts={() => spend.data.retry('alerts')}
       onRetryTelemetry={() => spend.data.retry('telemetry')}
     />
-    {spend.sessions.length > 0 ? (
-      <section className="flex flex-col gap-2">
-        <SectionHeader
-          label="Sessions by spend"
-          hint="Pick a session to see its turns and set its limit."
-          headingLevel={2}
-        />
-        <SessionSpendRows sessions={spend.sessions} onSelectSession={onSelectSession} />
-      </section>
-    ) : null}
     <EfficiencySection
       cacheEfficiency={metrics.cacheEfficiency}
-      contextGrowth={metrics.contextGrowth}
-      turns={metrics.turns}
       nudges={metrics.nudges}
       isLoading={metrics.loading.efficiency}
       onRetry={() => metrics.retry('efficiency')}
     />
-    <CostGuideLink />
+    {spend.sessions.length > 0 ? (
+      <section className="flex flex-col gap-tight">
+        <SectionHeader label="Sessions by spend" headingLevel={2} />
+        <SessionSpendRows sessions={spend.sessions} onSelectSession={onSelectSession} />
+      </section>
+    ) : null}
   </PaneShell>
 );

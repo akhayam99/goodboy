@@ -39,16 +39,11 @@ const coverageHintOf = ({ insight }: CoverageParams): string =>
     ? 'Known for every turn'
     : `Known for ${insight.knownTurns} of ${insight.turns} turns`;
 
-const AGENT_TILE_LABELS = [
-  'Agent turns',
-  'Roles used',
-  'Pinned by you',
-  'Cost on agent turns',
-] as const;
+const AGENT_TILE_LABELS = ['Agent turns', 'Models you picked', 'Agent cost'] as const;
 
-const HEAD = 'px-3 py-2';
+const HEAD = 'px-2 py-2';
 
-const HEAD_RIGHT = 'px-3 py-2 text-right';
+const HEAD_RIGHT = 'px-2 py-2 text-right';
 
 type Props = {
   readonly frame: PaneFrame;
@@ -66,7 +61,7 @@ export const AgentsPanel = ({ frame, routing }: Props) => {
         onRetry={routing.retry}
       />
       {routing.isLoading ? <StatCardsSkeleton label="Loading agent turns" /> : null}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-default lg:grid-cols-3">
         {insight === null ? (
           AGENT_TILE_LABELS.map((label) => (
             <StatCard key={label} label={label} value={UNKNOWN_VALUE} hint={NOT_LOADED_HINT} />
@@ -74,9 +69,8 @@ export const AgentsPanel = ({ frame, routing }: Props) => {
         ) : (
           <>
             <StatCard label="Agent turns" value={String(insight.turns)} />
-            <StatCard label="Roles used" value={String(insight.roles.length)} />
             <StatCard
-              label="Pinned by you"
+              label="Models you picked"
               value={
                 turnShareOf({ part: insight.pinnedTurns, whole: insight.knownTurns }) ??
                 UNKNOWN_VALUE
@@ -84,17 +78,14 @@ export const AgentsPanel = ({ frame, routing }: Props) => {
               hint={coverageHintOf({ insight })}
             />
             <StatCard
-              label="Cost on agent turns"
+              label="Agent cost"
               value={insight.costUsd === null ? UNKNOWN_VALUE : formatUsd(insight.costUsd)}
               hint={costHintOf({ insight })}
             />
           </>
         )}
       </div>
-      <StudioWidget
-        label="By role"
-        hint="Agent turns only. Spend also counts chat and background tasks."
-      >
+      <StudioWidget label="By role">
         {insight !== null && insight.roles.length === 0 ? (
           <EmptyState
             size="section"
@@ -112,7 +103,7 @@ export const AgentsPanel = ({ frame, routing }: Props) => {
                 <th className={HEAD}>Effort</th>
                 <th className={HEAD_RIGHT}>Cost</th>
                 <th className={HEAD_RIGHT}>Per turn</th>
-                <th className={HEAD_RIGHT}>Pinned</th>
+                <th className={HEAD_RIGHT}>Picked</th>
               </tr>
             </thead>
             <tbody>
@@ -130,7 +121,7 @@ export const AgentsPanel = ({ frame, routing }: Props) => {
       </StudioWidget>
       {insight !== null && insight.knownTurns < insight.turns ? (
         <p className="text-meta text-faint-foreground">
-          Pinned is shown only where the model choice is known. Other turns stay not known.
+          Picked is shown only where the model choice is known. Other turns stay not known.
         </p>
       ) : null}
     </PaneShell>
