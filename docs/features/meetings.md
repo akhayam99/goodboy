@@ -20,17 +20,17 @@ A meeting is the same one every time you open it from the same event. A meeting 
 
 The head of the drawer and of the page holds one bar that follows the call from before it starts to saved. It has nine moments, and each is one line with at most three buttons:
 
-- Before the call, it shows **Join call** and **Start transcript**.
-- With no call link in the event, it shows **Start transcript** only.
+- Before the call, it says Not transcribing and shows **Join call** and **Start transcribing**.
+- With no call link in the event, it shows **Start transcribing** only.
 - When the mic is off or denied, it shows the reason, **Open System Settings** and **Retry**.
-- While live, it shows the time, **Pause me**, **Pause** and **Stop**.
-- While your mic is paused, it shows **Resume me** and **Stop**.
+- While live, it shows the time, **Mute mic**, **Pause** and **Stop**.
+- While your mic is paused, it shows **Unmute mic** and **Stop**.
 - While paused, it shows **Continue** and **Stop**.
 - When you left the call, the transcript pauses and the bar offers **Keep going** or **Stop**.
 - While stopping, it shows a dot until the text is saved.
-- Once saved, it shows **Copy as Markdown** and **Create report** (**Regenerate** once a report exists).
+- Once saved, it shows **Create report** (**Regenerate** once a report exists).
 
-Nothing starts by itself. Capture starts only when you press **Start transcript**, and the call chip then asks you to tell the others first. While another meeting is transcribed, Start stays off. **Delete transcript** sits in the head too, apart from the bar. The call chip mirrors the same controls while Goodboy is not in front. The event drawer keeps **Join call**.
+Nothing starts by itself. Capture starts only when you press **Start transcribing**, and the call chip then asks you to tell the others first. While another meeting is transcribed, Start stays off. **Copy meeting** and **Delete transcript** sit in the ⋯ menu of the meeting, last and quiet. The call chip mirrors the same controls while Goodboy is not in front. The event drawer keeps **Join call**.
 
 ### Notes
 
@@ -42,15 +42,15 @@ The Transcript tab shows the lines in the order they were said, with the time in
 
 ### Copy and delete
 
-**Copy as Markdown** copies the title, the report, the notes and the transcript as text. Nothing is sent anywhere.
+**Copy meeting** copies the title, the report, the notes and the transcript as text. Nothing is sent anywhere.
 
-A transcript stays until you delete it. **Delete transcript** is only on the meeting, in the drawer or the page. The call chip never deletes.
+A transcript stays until you delete it. **Delete transcript** is only in the ⋯ menu of the meeting, in the drawer or the page. The call chip never deletes.
 
 Delete works at once and shows an **Undo** for 30 seconds. It removes the transcript, the speaker names and the report. **Undo** brings all of it back, with the notes linked again. After 30 seconds, or when you quit the app, the delete is final, and the page says so. **Delete all transcripts** in Settings also ends any Undo still waiting.
 
 The line beside Undo says what stays, and the page keeps saying it after Undo is gone. Your notes stay. So do the todos and sessions made from action items. A provider may keep a copy, and the database backups made before an update may hold the text.
 
-A meeting that is still being transcribed can't be deleted. The page hides Delete and says to press Stop in the transcript bar first. Another window that has the page open says This meeting was deleted, with no Undo. **Show meetings** on that line opens the Notes drawer on Meetings and stays on the calendar.
+A meeting that is still being transcribed can't be deleted. The page hides Delete and says Stop the transcript first. Another window that has the page open says This meeting was deleted, with no Undo. **Show meetings** on that line opens the drawer on Meetings and stays on the calendar.
 
 Disconnecting your calendars never deletes a meeting.
 
@@ -67,8 +67,8 @@ Settings has a Meetings group with two rows. The first is the speech model, desc
 - Grid marks: `WeekGrid` takes `renderMarks` and draws what it returns after the time of a block, inside a container query that hides it under 60px. `EventMarks` in `apps/desktop/src/features/meetings/EventMarks.tsx` loads the list and maps `eventMarksOf` onto the blocks. `MeetingGridMarks` keeps the first mark and hides the others under 110px.
 - The slice: `apps/desktop/src/store/slices/meetings/` holds `meetingsView`, `meetingsList`, `meetingsFacts`, `meetingPage` and `meetingUndos`. It is composed in `createCalendarSlice`. `loadMeetingPage` keeps only the latest answer per meeting and sets the page to `deleted` when the row is gone. It drops an answer for a meeting no longer open in the page or the drawer (`isMeetingOpen`). A write names its meeting, applies state only after it succeeded, and reloads the page after.
 - The text: transcript lines and counts come from `packages/db/src/queries/meetingText.ts`, which only reads the tables Rust writes. Deleting a meeting removes captures and segments by cascade, and sets `reminders.meeting_id` to NULL, so notes stay.
-- The bar: `MeetingLiveBar.tsx` fills the `toolbar` slot of `PaneShell` and of `DrawerFrame`. `useMeetingBar` reads the recorder snapshot of this meeting, `meetingMomentOf` picks one of the nine moments and `meetingBarOf` returns its text and buttons. Pause, Resume, Pause me, Resume me, Keep going and Stop go through `calendar_chip_act`, like the chip. Start calls `startMeetingTranscript`, which shares `transcribableStatusOf` and `startCapture` with the chip. `useMeetingCall` reads the call link of the event from the calendar. The top bar holds no transcript buttons: `NowChip` shows the dot and the time.
-- The actions: `MeetingActions.tsx` draws Delete transcript in the `actions` slot of `PaneShell`. Delete transcript has no confirm. `deleteAllMeetingTranscripts` removes every idle one through `purgeMeetingTranscripts` (`packages/db/src/queries/meetingText.ts`), one transaction that checks for a live capture again and moves the purge mark in `settings`. The Undo copies of this window are dropped only after it succeeded.
+- The bar: `MeetingLiveBar.tsx` fills the `toolbar` slot of `PaneShell` and of `DrawerFrame`. `useMeetingBar` reads the recorder snapshot of this meeting, `meetingMomentOf` picks one of the nine moments and `meetingBarOf` returns its text and buttons. Pause, Resume, Mute mic, Unmute mic, Keep going and Stop go through `calendar_chip_act`, like the chip. Start calls `startMeetingTranscript`, which shares `transcribableStatusOf` and `startCapture` with the chip. `useMeetingCall` reads the call link of the event from the calendar. The top bar holds no transcript buttons: `NowChip` shows the dot and the time.
+- The actions: `MeetingActions.tsx` draws the ⋯ menu with Copy meeting and Delete transcript, in the `actions` slot of `PaneShell` and at the end of the drawer. Delete transcript has no confirm. `deleteAllMeetingTranscripts` removes every idle one through `purgeMeetingTranscripts` (`packages/db/src/queries/meetingText.ts`), one transaction that checks for a live capture again and moves the purge mark in `settings`. The Undo copies of this window are dropped only after it succeeded.
 - Delete: `deleteMeetingWithUndo` calls `deleteMeetingWithSnapshot` (`packages/db/src/queries/meetingSnapshot.ts`). It is one transaction. It reads the meeting, `meeting_captures`, `meeting_segments`, `meeting_speakers`, `meeting_reports` and the ids of the reminders linked to it. Then it deletes the meeting only if no capture is live.
 - Undo: the rows are kept in `meetingUndos`, in memory, one entry per meeting, dropped after 30 seconds. `MeetingDeleted` shows `deletedLineOf` and Undo. `restoreMeeting` calls `restoreMeetingSnapshot`, one transaction. It refuses when a meeting for the same call exists. It also refuses when the purge mark moved since the delete, so no window brings text back after Delete all transcripts. It inserts the rows back and links the reminders that are still unlinked through `reminders.meeting_id`.
 - Settings: `MeetingsBand/index.tsx` in `apps/desktop/src/features/settings/components/SettingsStudio/` holds two rows. `MeetingsTranscriptsRow.tsx` beside it counts transcripts from `meetingsFacts` and minutes from `meetingsList`, and holds Delete all transcripts. `ModelSettingsRow` draws the speech model from [transcription](transcription.md).

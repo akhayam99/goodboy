@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from '@goodboy/ui/icons';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import type { StepDirection } from '../../calendarStepOf';
 import type { CalendarView } from '../../calendarView';
+import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
 import { CalendarMonth } from './CalendarMonth';
 import { CalendarNotes } from './CalendarNotes';
 
@@ -50,7 +51,10 @@ export const CalendarToolbar = ({
     expectedWidth: 232,
   });
   return (
-    <div data-calendar-head="" className="flex min-w-0 flex-wrap items-center justify-end gap-3">
+    <div
+      data-calendar-head=""
+      className="flex min-w-0 flex-wrap items-center justify-end gap-default"
+    >
       <AnchoredPopover
         dropdown={month}
         role="dialog"
@@ -60,7 +64,7 @@ export const CalendarToolbar = ({
           <Button
             size="xs"
             variant="quiet"
-            title="Jump to a date"
+            aria-label="Jump to a date"
             aria-expanded={month.open}
             onClick={month.toggle}
           >
@@ -111,6 +115,7 @@ export const CalendarToolbar = ({
       />
       <CalendarNotes dueCount={dueCount} isOpen={isNotesOpen} onToggle={onToggleNotes} />
       {sources}
+      <PageGuideButton place="calendar" />
     </div>
   );
 };

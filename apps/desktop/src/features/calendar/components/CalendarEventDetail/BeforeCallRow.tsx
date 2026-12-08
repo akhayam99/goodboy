@@ -1,4 +1,4 @@
-import { Button, StatusMark, TruncatedText, type StatusMarkSpec } from '@goodboy/ui';
+import { SelectableRow, StatusMark, TruncatedText, type StatusMarkSpec } from '@goodboy/ui';
 import { brandId, type Session, type SessionId } from '@goodboy/types';
 import { useAppStore, useSessionStageInfo } from '../../../../store';
 import { joinFacts } from '../../../../shared/utils/joinFacts';
@@ -22,24 +22,23 @@ export const BeforeCallRow = ({ session }: Props) => {
   const sessionId = brandId<SessionId>({ value: session.id });
 
   return (
-    <li data-before-call={sessionId} className="flex min-h-7 min-w-0 items-center gap-2">
-      <span className="inline-flex shrink-0 text-faint-foreground">
-        <StatusMark mark={mark} />
-      </span>
-      <TruncatedText className="min-w-0 flex-1 text-meta text-foreground">
-        {joinFacts({ facts: [title, words] })}
-      </TruncatedText>
-      <Button
-        variant="ghost"
-        size="xs"
-        aria-label={`Open ${title}`}
+    <li data-before-call={sessionId} className="min-w-0">
+      <SelectableRow
+        selected={false}
+        ariaLabel={`Open ${title}`}
+        className="min-h-7 min-w-0 items-center gap-tight px-2 text-meta text-foreground"
         onClick={() => {
           const state = useAppStore.getState();
           state.navigate({ to: attentionPlace({ state, sessionId, reason: attention }) });
         }}
       >
-        Open
-      </Button>
+        <span className="inline-flex shrink-0 text-faint-foreground">
+          <StatusMark mark={mark} />
+        </span>
+        <TruncatedText className="min-w-0 flex-1">
+          {joinFacts({ facts: [title, words] })}
+        </TruncatedText>
+      </SelectableRow>
     </li>
   );
 };

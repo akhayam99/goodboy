@@ -130,13 +130,13 @@ const storedSources = () => listCalendarSources({ db: storySqlite() });
 
 const macButton = () => screen.findByRole('button', { name: "Use this Mac's calendars" });
 
-const linkButton = () => screen.findByRole('button', { name: 'Add a calendar link' });
+const linkButton = () => screen.findByRole('button', { name: 'Add a link' });
 
 const connectLinkButton = () => screen.getByRole('button', { name: 'Connect calendar' });
 
 const openLinkForm = async () => {
   fireEvent.click(await linkButton());
-  await screen.findByRole('form', { name: 'Add a calendar link' });
+  await screen.findByRole('form', { name: 'Add a link' });
 };
 
 const typeLink = (value: string) => {
@@ -171,7 +171,7 @@ describe('connecting a calendar on the calendar page', () => {
 
     fireEvent.click(await macButton());
 
-    await screen.findByText('macOS kept calendar access off.');
+    await screen.findByText('Calendar access is off');
     expect(await storedSources()).toEqual([]);
     expect(useAppStore.getState().calendarSources).toEqual([]);
 
@@ -192,13 +192,13 @@ describe('connecting a calendar on the calendar page', () => {
     });
     renderPage();
 
-    await screen.findByText('macOS kept calendar access off.');
+    await screen.findByText('Calendar access is off');
     access = 'granted';
     fireEvent.click(await macButton());
 
-    await screen.findByRole('button', { name: 'Disconnect calendars' });
+    await screen.findByRole('button', { name: 'Disconnect' });
     expect((await storedSources()).map((source) => source.kind)).toEqual(['eventkit']);
-    expect(screen.queryByText('macOS kept calendar access off.')).toBeNull();
+    expect(screen.queryByText('Calendar access is off')).toBeNull();
   });
 
   it('says a device profile blocks access and offers the link instead', async () => {
@@ -245,7 +245,7 @@ describe('connecting a calendar on the calendar page', () => {
     execute.mockRestore();
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
 
-    await screen.findByRole('button', { name: 'Disconnect calendars' });
+    await screen.findByRole('button', { name: 'Disconnect' });
     expect((await storedSources()).map((source) => source.kind)).toEqual(['eventkit']);
   });
 
@@ -288,7 +288,7 @@ describe('connecting a calendar on the calendar page', () => {
     isReachable = true;
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
 
-    await screen.findByRole('button', { name: 'Disconnect calendars' });
+    await screen.findByRole('button', { name: 'Disconnect' });
     expect(await storedSources()).toEqual([expect.objectContaining({ id: LINK_ID })]);
   });
 
@@ -351,7 +351,7 @@ describe('connecting a calendar on the calendar page', () => {
 
     fireEvent.click(await macButton());
 
-    await screen.findByRole('button', { name: 'Disconnect calendars' });
+    await screen.findByRole('button', { name: 'Disconnect' });
     const [stored] = await storedSources();
     expect(stored?.kind).toBe('eventkit');
     expect(await listCalendarRoles({ db: storySqlite() })).toEqual([]);
@@ -433,7 +433,7 @@ describe('a connected calendar on the calendar page', () => {
     within(row).getByText('Calendars on this Mac');
     await screen.findByRole('tablist', { name: 'Work shows' });
     await screen.findByRole('button', { name: 'Add a calendar' });
-    expect(screen.queryByRole('button', { name: 'Add a calendar link' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add a link' })).toBeNull();
     expect(screen.queryByLabelText('Calendar link')).toBeNull();
     expect(screen.queryByRole('tablist', { name: 'Source' })).toBeNull();
     expect(screen.queryByRole('button', { name: "Use this Mac's calendars" })).toBeNull();
@@ -482,7 +482,7 @@ describe('a connected calendar on the calendar page', () => {
     await openLinkForm();
 
     expect(submitCount()).toBe(1);
-    expect(screen.queryByRole('button', { name: 'Add a calendar link' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Add a link' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     await linkButton();
     expect(submitCount()).toBe(0);
@@ -531,9 +531,9 @@ describe('a connected calendar on the calendar page', () => {
     renderPage();
     await openSources();
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect calendars' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
     await screen.findByText('Disconnect Northwind team?');
-    fireEvent.click(screen.getByRole('button', { name: 'Disconnect calendars' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }));
 
     await waitFor(() => expect(invokedWith('calendar_ics_remove')).toEqual([{ id: LINK_ID }]));
     await waitFor(async () => expect(await storedSources()).toEqual([]));
@@ -553,9 +553,9 @@ describe('a connected calendar on the calendar page', () => {
     renderPage();
     await openSources();
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect calendars' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Disconnect' }));
     await screen.findByText('Disconnect Northwind team?');
-    fireEvent.click(screen.getByRole('button', { name: 'Disconnect calendars' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Disconnect' }));
 
     await screen.findByText('The Keychain is locked.');
     expect(await storedSources()).toEqual([expect.objectContaining({ id: LINK_ID })]);

@@ -20,7 +20,7 @@ export const CallChipRows = ({ heading, rows, onOpen }: Props) => (
     {rows.length === 0 ? null : (
       <ul className="flex min-w-0 flex-col">
         {rows.map((row) => (
-          <li key={row.key} className="flex min-h-7 min-w-0 items-center gap-2">
+          <li key={row.key} className="flex min-h-7 min-w-0 items-center gap-tight">
             <span className="inline-flex shrink-0 text-faint-foreground">
               <StatusMark mark={row.mark} />
             </span>

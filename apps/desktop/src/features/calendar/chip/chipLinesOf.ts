@@ -123,7 +123,7 @@ export const chipLinesOf = ({ view, now }: Params): ChipLines => {
       title: `${OFFER_CHIP_COPY.titleStart} ${view.app}`,
       sub:
         view.matchedTitle === null
-          ? `${OFFER_CHIP_COPY.startedStart} ${formatClock({ at: view.startedAt })}. ${OFFER_CHIP_COPY.notOnCalendarLine}`
+          ? OFFER_CHIP_COPY.notOnCalendarFact
           : `${OFFER_CHIP_COPY.matchedStart} ${view.matchedTitle}`,
     };
   }

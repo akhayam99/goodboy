@@ -18,7 +18,7 @@ export const MeetingBody = ({ tab, detail, prepare }: Props) => {
   const events = useAppStore((state) => state.calendarDay?.events);
   if (tab === 'transcript') {
     return (
-      <div className="flex min-w-0 flex-col gap-6">
+      <div className="flex min-w-0 flex-col gap-section">
         <MeetingTranscript
           meeting={detail.state.meeting}
           lines={detail.lines}
@@ -29,7 +29,7 @@ export const MeetingBody = ({ tab, detail, prepare }: Props) => {
     );
   }
   return (
-    <div className="flex min-w-0 flex-col gap-6">
+    <div className="flex min-w-0 flex-col gap-section">
       {tab === 'report' ? (
         <ReportTab
           meetingId={meetingId}

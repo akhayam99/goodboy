@@ -75,6 +75,7 @@ export const CalendarPage = ({ workspaceId }: Props) => {
     <PaneShell
       page="calendar"
       scroll="self"
+      headerRhythm="section"
       title={NAMES.calendar}
       actions={
         <CalendarToolbar
@@ -103,8 +104,8 @@ export const CalendarPage = ({ workspaceId }: Props) => {
       }
     >
       <div data-calendar-page="" className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-        <PageColumn width="full" className="flex min-h-0 flex-1 flex-col pb-3">
-          <div ref={widthRef} className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
+        <PageColumn width="full" className="flex min-h-0 flex-1 flex-col pb-default">
+          <div ref={widthRef} className="flex min-h-0 min-w-0 flex-1 flex-col gap-default">
             <CalendarBody
               span={span}
               isReady={isReady}

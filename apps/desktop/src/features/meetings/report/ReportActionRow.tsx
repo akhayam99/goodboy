@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, FieldError, formatError } from '@goodboy/ui';
+import { Button, FieldError, OverflowMenu, formatError } from '@goodboy/ui';
 import type { MeetingId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { SESSION_BRIEF_LINE } from '../copy/sessionBriefLine';
@@ -53,34 +53,40 @@ export const ReportActionRow = ({ meetingId, action }: Props) => {
   };
 
   return (
-    <li data-report-action="" className="flex min-w-0 flex-col gap-1">
+    <li data-report-action="" className="flex min-w-0 flex-col gap-tight">
       <span className="whitespace-pre-wrap text-body text-foreground">{action.text}</span>
       {action.owner === null ? null : (
         <span className="text-meta text-faint-foreground">{action.owner}</span>
       )}
       {step === 'idle' ? (
-        <div className="flex items-center gap-1">
-          <Button
-            size="xs"
-            variant="secondary"
-            isBusy={isBusy}
-            busyLabel="Adding todo"
-            onClick={() => void run({ kind: 'todo' })}
-          >
-            {REPORT_COPY.addTodoLabel}
-          </Button>
-          <Button size="xs" variant="quiet" onClick={() => setStep('review')}>
-            {REPORT_COPY.startSessionLabel}
-          </Button>
+        <div className="flex items-center gap-tight">
+          <OverflowMenu
+            label="Action options"
+            disabled={isBusy}
+            entries={[
+              {
+                kind: 'item',
+                key: 'todo',
+                label: REPORT_COPY.addTodoLabel,
+                onSelect: () => run({ kind: 'todo' }),
+              },
+              {
+                kind: 'item',
+                key: 'session',
+                label: REPORT_COPY.startSessionLabel,
+                onSelect: () => setStep('review'),
+              },
+            ]}
+          />
         </div>
       ) : null}
       {step === 'review' ? (
-        <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-tight">
           <blockquote className="whitespace-pre-wrap text-body text-foreground">
             {action.text}
           </blockquote>
           <p className="text-meta text-muted-foreground">{SESSION_BRIEF_LINE}</p>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-tight">
             <Button
               size="xs"
               isBusy={isBusy}

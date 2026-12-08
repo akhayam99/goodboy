@@ -157,9 +157,7 @@ describe('the Meetings page', () => {
 
     render(<MeetingsHost />);
 
-    expect(
-      await screen.findByText('No meeting holds notes, a transcript or a report yet.'),
-    ).toBeTruthy();
+    expect(await screen.findByText('No meeting notes yet.')).toBeTruthy();
   });
 
   it('opens a meeting, saves a note on it and keeps it as the same row the pen writes', async () => {
@@ -209,9 +207,10 @@ describe('the Meetings page', () => {
 
     expect(container.querySelector('[data-meeting-actions]')).not.toBeNull();
     expect(container.querySelector('[data-meeting-bar="saved"]')).not.toBeNull();
-    screen.getByRole('button', { name: 'Copy as Markdown' });
     screen.getByRole('button', { name: 'Create report' });
-    screen.getByRole('button', { name: 'Delete transcript' });
+    fireEvent.click(screen.getByRole('button', { name: 'Meeting actions' }));
+    screen.getByRole('menuitem', { name: 'Copy meeting' });
+    screen.getByRole('menuitem', { name: 'Delete transcript' });
     expect(container.querySelector('[data-meeting-side]')).toBeNull();
     expect(screen.queryByText('Ask about this meeting')).toBeNull();
     expect(screen.queryByRole('switch')).toBeNull();
@@ -378,7 +377,8 @@ describe('the Meetings page', () => {
     await useAppStore.getState().viewMeeting({ meetingId: sync });
     render(<MeetingsHost />);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Delete transcript' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Meeting actions' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete transcript' }));
 
     expect(await screen.findByText('This meeting was deleted.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Delete for good' })).toBeNull();
@@ -392,7 +392,9 @@ describe('the Meetings page', () => {
     expect(await screen.findByRole('tab', { name: 'Transcript' })).toBeTruthy();
     expect(screen.queryByText('This meeting was deleted.')).toBeNull();
     expect(await readMeeting({ db: storySqlite(), meetingId: sync })).not.toBeNull();
-    screen.getByRole('button', { name: 'Delete transcript' });
+    fireEvent.click(screen.getByRole('button', { name: 'Meeting actions' }));
+    screen.getByRole('menuitem', { name: 'Copy meeting' });
+    screen.getByRole('menuitem', { name: 'Delete transcript' });
   });
 
   it('says how long Undo works, then drops it and says the delete is final with what stays', async () => {
@@ -401,7 +403,8 @@ describe('the Meetings page', () => {
     await useAppStore.getState().viewMeeting({ meetingId: sync });
     render(<MeetingsHost />);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Delete transcript' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Meeting actions' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete transcript' }));
 
     await screen.findByText(/Undo works for 30 seconds\./);
     act(() => {
@@ -424,7 +427,8 @@ describe('the Meetings page', () => {
     await useAppStore.getState().viewMeeting({ meetingId: sync });
     render(<MeetingsHost />);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Delete transcript' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Meeting actions' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete transcript' }));
 
     await screen.findByText(/Deleted the report and the speaker names\./);
     expect(screen.queryByText(/Deleted 0 minutes/)).toBeNull();
@@ -440,7 +444,7 @@ describe('the Meetings page', () => {
     await useAppStore.getState().viewMeeting({ meetingId: sync });
     render(<MeetingsHost />);
 
-    await screen.findByText('Press Stop in the transcript bar first.');
+    await screen.findByText('Stop the transcript first.');
     expect(screen.queryByRole('button', { name: 'Delete transcript' })).toBeNull();
   });
 
@@ -492,7 +496,7 @@ describe('the meeting on the calendar card', () => {
       now: NOW,
     });
 
-    render(<EventMeetingRow event={SYNC} />);
+    render(<EventMeetingRow event={SYNC} isReportFilled />);
 
     expect(await screen.findByText('2 notes')).toBeTruthy();
     screen.getByText('Transcript 40 min');
@@ -503,7 +507,7 @@ describe('the meeting on the calendar card', () => {
     useAppStore
       .getState()
       .openDrawer({ kind: 'calendar-event', sessionId: null, payload: { eventId: REVIEW.id } });
-    render(<EventMeetingRow event={REVIEW} />);
+    render(<EventMeetingRow event={REVIEW} isReportFilled />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Open meeting' }));
 

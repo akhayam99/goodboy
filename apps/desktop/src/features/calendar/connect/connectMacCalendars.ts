@@ -2,7 +2,7 @@ import { brandId, type CalendarAccessState, type CalendarSourceId } from '@goodb
 import { formatError } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
 import { calendarCommands } from './calendarCommands';
-import { CALENDAR_CONNECT_COPY } from './calendarConnectCopy';
+import { sourceNameOf } from './sourceNameOf';
 
 type Params = {
   readonly nowMs: number;
@@ -29,7 +29,7 @@ export const connectMacCalendars = async ({ nowMs }: Params): Promise<MacConnect
     source: {
       id: brandId<CalendarSourceId>({ value: crypto.randomUUID() }),
       kind: 'eventkit',
-      label: CALENDAR_CONNECT_COPY.eventkit.name,
+      label: sourceNameOf({ source: { kind: 'eventkit', label: '' }, isLong: true }),
       host: null,
       createdAt: nowMs,
     },

@@ -1,10 +1,7 @@
-import { useState } from 'react';
-import { Button, StatusDot, copyToClipboard } from '@goodboy/ui';
+import { Button, StatusDot } from '@goodboy/ui';
 import { actionButtonLookOf } from '../../actions/actionButtonLookOf';
 import { UnknownLinkConfirm } from '../../calendar/UnknownLinkConfirm';
 import { useMeetingBar } from '../hooks/useMeetingBar';
-import { meetingMarkdownOf } from '../meetingMarkdownOf';
-import { speakerNamesOf } from '../transcriptOf';
 import { PrepareReportActions } from '../report/PrepareReportActions';
 import type { PrepareReportView } from '../hooks/usePrepareReport';
 import type { MeetingPageDetail } from '../../../store/slices/meetings/state';
@@ -15,36 +12,18 @@ type Props = {
 };
 
 export const MeetingLiveBar = ({ detail, prepare }: Props) => {
-  const { state, lines, speakers, notes, report } = detail;
-  const bar = useMeetingBar({
-    meeting: state.meeting,
-    minutes: state.transcriptMinutes,
-    canCopy: state.noteCount > 0 || state.hasReport,
-  });
-  const [isCopied, setIsCopied] = useState(false);
+  const { state, lines } = detail;
+  const bar = useMeetingBar({ meeting: state.meeting, minutes: state.transcriptMinutes });
   const { view } = bar;
-
-  const copy = async (): Promise<void> => {
-    await copyToClipboard({
-      text: meetingMarkdownOf({
-        meeting: state.meeting,
-        notes,
-        lines,
-        names: speakerNamesOf({ speakers }),
-        report,
-      }),
-    });
-    setIsCopied(true);
-  };
 
   return (
     <div
       data-meeting-bar={view.moment}
       role="group"
       aria-label="Transcript"
-      className="flex min-w-0 flex-col gap-2"
+      className="flex min-w-0 flex-col gap-tight"
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-tight">
         {view.dot === null ? null : (
           <StatusDot tone={view.dot} size="sm" pulsing={view.isPulsing} />
         )}
@@ -64,15 +43,9 @@ export const MeetingLiveBar = ({ detail, prepare }: Props) => {
               intent={look.intent}
               size="sm"
               disabled={action.isDisabled || bar.isBusy}
-              onClick={() => {
-                if (action.key === 'copy') {
-                  void copy();
-                  return;
-                }
-                bar.run({ key: action.key });
-              }}
+              onClick={() => bar.run({ key: action.key })}
             >
-              {action.key === 'copy' && isCopied ? 'Copied' : action.label}
+              {action.label}
             </Button>
           );
         })}

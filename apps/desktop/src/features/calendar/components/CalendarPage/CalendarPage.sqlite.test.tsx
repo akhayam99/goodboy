@@ -144,11 +144,11 @@ describe('the calendar page after a relaunch', () => {
     relaunch();
     showPage();
 
-    expect(await screen.findByText('Reconnect This Mac')).toBeTruthy();
+    expect(await screen.findByText('Calendar access is off')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Reconnect' }));
 
     expect(await screen.findByText('payments-api review')).toBeTruthy();
-    expect(screen.queryByText('Reconnect This Mac')).toBeNull();
+    expect(screen.queryByText('Calendar access is off')).toBeNull();
   });
 
   it('points to System Settings when macOS still refuses', async () => {
@@ -164,7 +164,8 @@ describe('the calendar page after a relaunch', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Reconnect' }));
 
-    expect(await screen.findByText('macOS kept calendar access off.')).toBeTruthy();
+    expect(await screen.findByText('Calendar access is off')).toBeTruthy();
+    screen.getByText('Allow Goodboy in System Settings, Privacy and Security.');
   });
 
   it('shows a failed read with Retry, never a grid that looks fine', async () => {
@@ -239,16 +240,16 @@ describe('every way the week can look empty after a relaunch', () => {
     screen.getByRole('group', { name: 'Week' });
   });
 
-  it('says Nothing on these days when no calendar has a meeting', async () => {
+  it('draws the empty grid when no calendar has a meeting', async () => {
     stubStoryInvoke({ calendar_list_events: () => ({ items: [], failedSources: [] }) });
     relaunch();
     showPage();
 
-    expect(await screen.findByText('Nothing on these days')).toBeTruthy();
-    expect(screen.queryByRole('group', { name: 'Week' })).toBeNull();
+    expect(await screen.findByRole('group', { name: 'Week' })).toBeTruthy();
+    expect(screen.queryByText('Nothing on these days')).toBeNull();
   });
 
-  it('says it is reading until the first answer lands, never Nothing today', async () => {
+  it('draws nothing until the first answer lands, never Nothing planned', async () => {
     let release: (list: { items: Array<CalendarEvent>; failedSources: [] }) => void = () =>
       undefined;
     stubStoryInvoke({
@@ -260,12 +261,11 @@ describe('every way the week can look empty after a relaunch', () => {
     relaunch();
     showPage();
 
-    expect(await screen.findByText('Reading your calendar')).toBeTruthy();
-    expect(screen.queryByText('Nothing today')).toBeNull();
+    expect(screen.queryByText('Nothing planned')).toBeNull();
+    expect(screen.queryByText('Reading your calendar')).toBeNull();
     release({ items: [REVIEW], failedSources: [] });
 
     expect(await screen.findByText('payments-api review')).toBeTruthy();
-    expect(screen.queryByText('Reading your calendar')).toBeNull();
   });
 
   it('reads again instead of showing the days of another week', async () => {
@@ -284,7 +284,6 @@ describe('every way the week can look empty after a relaunch', () => {
     });
     showPage();
 
-    expect(await screen.findByText('Reading your calendar')).toBeTruthy();
     expect(screen.queryByText('payments-api review')).toBeNull();
   });
 
@@ -302,8 +301,7 @@ describe('every way the week can look empty after a relaunch', () => {
     relaunch();
     showPage();
 
-    expect(await screen.findByText('Your meetings are hidden')).toBeTruthy();
-    screen.getByText('1 meeting sits in a calendar set to Hide.');
+    expect(await screen.findByText('1 meeting is hidden by your calendar settings')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Choose calendars' }));
 
     const panel = await screen.findByRole('dialog', { name: 'Calendars' });
@@ -334,14 +332,13 @@ describe('the calendar head', () => {
     relaunch();
     showPage();
 
-    await screen.findByRole('button', { name: 'Notes' });
+    await screen.findByRole('button', { name: /Your list/ });
     expect(document.querySelectorAll('[data-slot="pane-title-row"]')).toHaveLength(1);
     expect(document.querySelector('[data-slot="pane-description"]')).toBeNull();
     expect(document.querySelector('[data-slot="pane-meta"]')).toBeNull();
     expect(document.querySelector('[data-slot="pane-toolbar"]')).toBeNull();
     expect(screen.queryByRole('region', { name: 'Month' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Meetings' })).toBeNull();
-    expect(screen.queryByRole('button', { name: /Your list/ })).toBeNull();
     expect(screen.queryByLabelText('Add a reminder')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Calendars' })).not.toBeNull();
     expect(screen.queryByRole('button', { name: 'Today' })).not.toBeNull();

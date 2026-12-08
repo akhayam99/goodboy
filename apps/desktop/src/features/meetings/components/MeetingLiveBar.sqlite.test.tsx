@@ -182,7 +182,7 @@ describe('the live bar in the meeting head', () => {
     await waitFor(() => expect(callsTo('open_url')).toEqual([{ url: LINK }]));
     expect(callsTo('meeting_recorder_start')).toEqual([]);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Start transcript' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Start transcribing' }));
     await waitFor(() =>
       expect(callsTo('meeting_recorder_start')).toEqual([
         { meetingKey: meetingId, hasConsent: false },
@@ -196,7 +196,7 @@ describe('the live bar in the meeting head', () => {
 
     screen.getByText('No call link in this event');
     expect(screen.queryByRole('button', { name: 'Join call' })).toBeNull();
-    screen.getByRole('button', { name: 'Start transcript' });
+    screen.getByRole('button', { name: 'Start transcribing' });
   });
 
   it('keeps Start transcript off while another meeting is being transcribed', async () => {
@@ -207,9 +207,9 @@ describe('the live bar in the meeting head', () => {
     });
     await barOf('no-link');
 
-    expect(screen.getByRole('button', { name: 'Start transcript' }).hasAttribute('disabled')).toBe(
-      true,
-    );
+    expect(
+      screen.getByRole('button', { name: 'Start transcribing' }).hasAttribute('disabled'),
+    ).toBe(true);
     screen.getByText('Another meeting is being transcribed. Stop it first.');
   });
 
@@ -218,9 +218,9 @@ describe('the live bar in the meeting head', () => {
     await barOf('no-link');
 
     screen.getByText(/Tell the others first/);
-    expect(screen.getByRole('button', { name: 'Start transcript' }).hasAttribute('disabled')).toBe(
-      true,
-    );
+    expect(
+      screen.getByRole('button', { name: 'Start transcribing' }).hasAttribute('disabled'),
+    ).toBe(true);
   });
 
   it('says why the mic is off, opens System Settings, and starts again on Retry', async () => {
@@ -253,7 +253,7 @@ describe('the live bar in the meeting head', () => {
     const bar = await barOf('live');
 
     expect(bar.textContent).toContain('Transcribing 01:01');
-    fireEvent.click(screen.getByRole('button', { name: 'Pause me' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mute mic' }));
     await act(async () => undefined);
     fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
     await act(async () => undefined);
@@ -270,8 +270,8 @@ describe('the live bar in the meeting head', () => {
   it('offers Resume me while my mic is paused, and Continue while the transcript is paused', async () => {
     await mount({ link: LINK, recorder: { state: 'recording', isMicPaused: true } });
     await barOf('mic-paused');
-    expect(screen.queryByRole('button', { name: 'Pause me' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Resume me' }));
+    expect(screen.queryByRole('button', { name: 'Mute mic' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Unmute mic' }));
     await act(async () => undefined);
     cleanup();
 
@@ -327,7 +327,7 @@ describe('the live bar in the meeting head', () => {
     expect(screen.getByRole('button', { name: 'Pause' }).hasAttribute('disabled')).toBe(false);
   });
 
-  it('still offers Copy as Markdown on a meeting with notes and no transcript', async () => {
+  it('leaves Copy meeting to the meeting menu on a meeting with notes and no transcript', async () => {
     await mount({ link: null, recorder: null });
     await useAppStore.getState().addMeetingNote({
       workspaceId: useAppStore.getState().currentWorkspaceId ?? nextWorkspaceId(),
@@ -337,11 +337,11 @@ describe('the live bar in the meeting head', () => {
     });
     await barOf('no-link');
 
-    screen.getByRole('button', { name: 'Copy as Markdown' });
-    screen.getByRole('button', { name: 'Start transcript' });
+    expect(screen.queryByRole('button', { name: 'Copy meeting' })).toBeNull();
+    screen.getByRole('button', { name: 'Start transcribing' });
   });
 
-  it('offers Copy as Markdown and Create report once the transcript is saved', async () => {
+  it('offers Create report once the transcript is saved', async () => {
     await mount({ link: LINK, recorder: null });
     const db = storySqlite();
     await db.execute(
@@ -357,8 +357,8 @@ describe('the live bar in the meeting head', () => {
     const bar = await barOf('saved');
 
     expect(bar.textContent).toContain('Saved, 10 min');
-    screen.getByRole('button', { name: 'Copy as Markdown' });
+    expect(screen.queryByRole('button', { name: 'Copy meeting' })).toBeNull();
     screen.getByRole('button', { name: 'Create report' });
-    expect(screen.queryByRole('button', { name: 'Start transcript' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Start transcribing' })).toBeNull();
   });
 });

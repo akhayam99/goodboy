@@ -325,7 +325,7 @@ const ENTRIES: ReadonlyArray<Entry> = [
   },
   {
     kind: 'calendar-more',
-    region: 'More at this time',
+    region: 'More',
     drawer: { kind: 'calendar-more', sessionId: null, payload: { keys: [] } },
   },
   {

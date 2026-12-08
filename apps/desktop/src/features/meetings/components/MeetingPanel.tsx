@@ -23,7 +23,7 @@ const TABS: ReadonlyArray<PageTabOption<MeetingTab>> = [
 ];
 
 export const MeetingPanel = ({ meetingId, detail, isDeleted, prepare, tab, onTab }: Props) => (
-  <div data-meeting-page={meetingId} className="flex min-w-0 flex-col gap-4">
+  <div data-meeting-page={meetingId} className="flex min-w-0 flex-col gap-default">
     <ModelStatusLine />
     {isDeleted ? <MeetingDeleted meetingId={meetingId} /> : null}
     {detail === null ? null : (

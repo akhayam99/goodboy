@@ -12,6 +12,7 @@ import { usePrepareReport } from '../hooks/usePrepareReport';
 
 type Props = {
   readonly meetingId: MeetingId;
+  readonly isFilled: boolean;
 };
 
 type Input = {
@@ -22,7 +23,7 @@ type Input = {
 
 const NO_LINES: ReadonlyArray<MeetingTranscriptLine> = [];
 
-export const EventPrepareReport = ({ meetingId }: Props) => {
+export const EventPrepareReport = ({ meetingId, isFilled }: Props) => {
   const readMeetingReportInput = useAppStore((state) => state.readMeetingReportInput);
   const [input, setInput] = useState<Input | null>(null);
   const [version, setVersion] = useState(0);
@@ -55,9 +56,9 @@ export const EventPrepareReport = ({ meetingId }: Props) => {
     return null;
   }
   return (
-    <div className="flex min-w-0 flex-col gap-2">
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
-        <PrepareReportActions report={report} />
+    <div className="flex min-w-0 flex-col gap-tight">
+      <div className="flex min-w-0 flex-wrap items-center gap-tight">
+        <PrepareReportActions report={report} isFilled={isFilled} />
       </div>
       <PrepareReportNote report={report} lines={input.lines} speakers={input.speakers} />
     </div>

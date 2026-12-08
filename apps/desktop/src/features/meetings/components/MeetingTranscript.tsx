@@ -13,20 +13,20 @@ type Props = {
 
 export const MeetingTranscript = ({ meeting, lines, speakers, invitees }: Props) => {
   if (lines.length === 0) {
-    return <EmptyLine>No transcript for this meeting.</EmptyLine>;
+    return <EmptyLine>No transcript yet.</EmptyLine>;
   }
   const names = speakerNamesOf({ speakers });
   const isMatched = lines.some((line) => line.channel === 'call' && line.speakerKey !== null);
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-default">
       {isMatched ? (
         <p data-speakers-automatic="" className="text-meta text-muted-foreground">
           {SPEAKER_COPY.autoNote}
         </p>
       ) : null}
-      <ul data-meeting-transcript="" className="flex min-w-0 flex-col gap-2">
+      <ul data-meeting-transcript="" className="flex min-w-0 flex-col gap-tight">
         {lines.map((line) => (
-          <li key={line.id} className="flex min-w-0 gap-3 text-body">
+          <li key={line.id} className="flex min-w-0 gap-default text-body">
             <span className="w-12 shrink-0 text-meta tabular-nums text-faint-foreground">
               {offsetLabelOf({ ms: line.startMs })}
             </span>

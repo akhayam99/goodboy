@@ -3,11 +3,14 @@ import { ModelControlChip } from '../../../shared/components/ModelControlChip';
 import { ReportHintPopover } from '../../../shared/components/ReportHintPopover';
 import { usePendingAction } from '../../../shared/hooks/usePendingAction';
 import { actionIntentOf } from '../../actions/actionIntentOf';
+import { PROVIDER_LABEL } from '../../providers/providerLabel';
 import { PREPARE_REPORT_COPY } from '../copy/prepareReportCopy';
+import { prepareReportDisclosureOf } from '../copy/prepareReportDisclosureOf';
 import type { PrepareReportView } from '../hooks/usePrepareReport';
 
 type Props = {
   readonly report: PrepareReportView;
+  readonly isFilled?: boolean;
 };
 
 type PressParams = {
@@ -15,7 +18,8 @@ type PressParams = {
   readonly task: () => Promise<void>;
 };
 
-export const PrepareReportActions = ({ report }: Props) => {
+export const PrepareReportActions = ({ report, isFilled = true }: Props) => {
+  const variant = isFilled ? 'primary' : 'secondary';
   const { pendingKeys, run } = usePendingAction();
   const press = ({ key, task }: PressParams) =>
     void run({ key, failureTitle: "Couldn't update the report", task });
@@ -39,7 +43,7 @@ export const PrepareReportActions = ({ report }: Props) => {
       />
       {report.isBusy ? (
         <>
-          <Button size="sm" variant="primary" isBusy busyLabel={busyLabel} disabled>
+          <Button size="sm" variant={variant} isBusy busyLabel={busyLabel} disabled>
             {label}
           </Button>
           <Button
@@ -67,11 +71,15 @@ export const PrepareReportActions = ({ report }: Props) => {
           <ReportHintPopover
             title={report.hasReport ? 'Regenerate report' : 'Create report'}
             confirmLabel={label}
+            disclosure={prepareReportDisclosureOf({
+              words: report.words,
+              providerLabel: PROVIDER_LABEL[report.effective.provider],
+            })}
             onConfirm={({ hint }) => {
               void report.prepare({ hint });
             }}
             trigger={({ arm }) => (
-              <Button size="sm" variant="primary" disabled={report.words === 0} onClick={arm}>
+              <Button size="sm" variant={variant} disabled={report.words === 0} onClick={arm}>
                 {label}
               </Button>
             )}

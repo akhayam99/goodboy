@@ -4,7 +4,7 @@ import { MeetingRow } from './components/MeetingRow';
 import { useMeetingsLoad } from './hooks/useMeetingsLoad';
 import { meetingTabOf } from './meetingTabOf';
 
-const EMPTY_LINE = 'No meeting holds notes, a transcript or a report yet.';
+const EMPTY_LINE = 'No meeting notes yet.';
 
 export const MeetingsDrawerList = () => {
   useMeetingsLoad();
@@ -18,7 +18,7 @@ export const MeetingsDrawerList = () => {
     return <EmptyLine>{EMPTY_LINE}</EmptyLine>;
   }
   return (
-    <ul data-notes-meetings="" className="flex flex-col gap-1">
+    <ul data-notes-meetings="" className="flex flex-col gap-tight">
       {list.map((state) => (
         <li key={state.meeting.id}>
           <MeetingRow

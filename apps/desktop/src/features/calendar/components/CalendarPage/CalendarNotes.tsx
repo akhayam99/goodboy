@@ -11,7 +11,7 @@ type Props = {
 export const CalendarNotes = ({ dueCount, isOpen, onToggle }: Props) => (
   <Button size="xs" variant="quiet" aria-expanded={isOpen} onClick={onToggle}>
     <NotebookText size={ICON_SIZE.row} aria-hidden />
-    {NAMES.notes}
+    {NAMES.yourList}
     {dueCount > 0 ? (
       <span data-notes-count="" className="tabular-nums text-warning">
         {dueCount}

@@ -16,10 +16,12 @@ export const NowNext = ({ line, events }: Props) => {
       data-now-next={line.kind}
       aria-label="Now and next"
       role="group"
-      className="flex min-w-0 items-center gap-3"
+      className="flex min-w-0 items-center gap-default"
     >
       {line.kind === 'live' ? <StatusDot tone="primary" size="sm" pulsing /> : null}
-      <span className="shrink-0 text-meta text-muted-foreground">{line.lead}</span>
+      {line.lead === '' ? null : (
+        <span className="shrink-0 text-meta text-muted-foreground">{line.lead}</span>
+      )}
       <span className="min-w-0 truncate text-body text-foreground">{line.title}</span>
       {line.facts === '' ? null : (
         <span className="min-w-0 truncate text-meta text-muted-foreground">{line.facts}</span>

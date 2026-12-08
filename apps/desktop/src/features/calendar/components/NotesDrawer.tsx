@@ -32,11 +32,10 @@ export const NotesDrawer = ({ tab, onClose }: Props) => {
 
   return (
     <DrawerFrame
-      title={NAMES.notes}
+      title={tab === 'meetings' ? NAMES.meetings : NAMES.yourList}
       icon={CONCEPT_ICONS.calendar}
-      meta="Your meetings and your own list"
       page={{
-        label: tab === 'meetings' ? 'Open the meetings page' : 'Open the Your list page',
+        label: tab === 'meetings' ? `Open ${NAMES.meetings}` : `Open ${NAMES.yourList}`,
         onOpen: () => {
           if (tab === 'meetings') {
             useAppStore.getState().showMeetingList();
@@ -47,7 +46,7 @@ export const NotesDrawer = ({ tab, onClose }: Props) => {
       }}
       onClose={onClose}
     >
-      <div data-notes-drawer={tab} className="flex min-w-0 flex-col gap-4 px-4 py-3">
+      <div data-notes-drawer={tab} className="flex min-w-0 flex-col gap-default p-default">
         <PageTabs
           ariaLabel="Notes"
           value={tab}

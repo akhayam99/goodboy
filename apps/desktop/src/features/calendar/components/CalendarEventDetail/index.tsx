@@ -15,27 +15,28 @@ type Props = {
   readonly now: number;
 };
 
-const BUSY_NOTE = 'Shown as busy only. The title is never read.';
-const FOCUS_NOTE = 'Agents keep working through this focus block.';
+const BUSY_NOTE = "Busy only. Goodboy doesn't read its title.";
+const FOCUS_NOTE = 'Agents keep working.';
 
 export const CalendarEventDetail = ({ event, row, roles, needsYou, now }: Props) => {
   const kind = eventKindOf({ event, roles });
   const isEnded = event.end <= now || event.status === 'cancelled';
   const isCallSoon = row?.isCallSoon ?? false;
   const call = callsOf({ events: [event], roles, now })[0] ?? null;
+  const isJoinShown = kind === 'event' && event.callLink !== null && !isEnded;
 
   return (
-    <div data-calendar-event={event.id} className="flex min-w-0 flex-col gap-4 p-4">
+    <div data-calendar-event={event.id} className="flex min-w-0 flex-col gap-section p-default">
       {kind === 'busy' ? <p className="text-meta text-muted-foreground">{BUSY_NOTE}</p> : null}
       {kind === 'focus' ? <p className="text-meta text-muted-foreground">{FOCUS_NOTE}</p> : null}
-      {kind === 'event' && event.callLink !== null && !isEnded ? (
+      {isJoinShown && event.callLink !== null ? (
         <CallActions link={event.callLink} isTrusted={event.isCallLinkTrusted} call={call} />
       ) : null}
       {kind === 'event' && isCallSoon && needsYou.length > 0 ? (
         <BeforeCallBlock sessions={needsYou} />
       ) : null}
       {kind === 'event' && event.attendees.length > 0 ? <EventPeople event={event} /> : null}
-      {kind === 'event' ? <EventMeetingRow event={event} /> : null}
+      {kind === 'event' ? <EventMeetingRow event={event} isReportFilled={!isJoinShown} /> : null}
     </div>
   );
 };

@@ -7,7 +7,7 @@ type Props = {
 };
 
 export const ConnectSection = ({ label, children }: Props) => (
-  <section aria-label={label} className="flex min-w-0 flex-col gap-2">
+  <section aria-label={label} className="flex min-w-0 flex-col gap-tight">
     <SectionHeader label={label} headingLevel={2} />
     {children}
   </section>

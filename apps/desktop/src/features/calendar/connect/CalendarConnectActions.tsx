@@ -41,10 +41,10 @@ export const CalendarConnectActions = ({ isMacOffered, onConnected }: Props) => 
   };
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-default">
       {isMacShown ? (
-        <div className="flex min-w-0 flex-col gap-3">
-          <div className="flex min-w-0 flex-wrap items-center gap-3">
+        <div className="flex min-w-0 flex-col gap-default">
+          <div className="flex min-w-0 flex-wrap items-center gap-default">
             <Button
               variant="secondary"
               isBusy={isAsking}
@@ -54,10 +54,10 @@ export const CalendarConnectActions = ({ isMacOffered, onConnected }: Props) => 
               {error === null ? "Use this Mac's calendars" : 'Retry'}
             </Button>
             <span className="min-w-0 text-meta text-faint-foreground">
-              {CALENDAR_CONNECT_COPY.eventkit.hint}
+              {CALENDAR_CONNECT_COPY.macHint}
             </span>
           </div>
-          <CalendarReadsList kind="eventkit" />
+          <CalendarReadsList />
         </div>
       ) : null}
       {refused === null ? null : <AccessRefusedNotice access={refused} />}
@@ -82,7 +82,7 @@ export const CalendarConnectActions = ({ isMacOffered, onConnected }: Props) => 
         <div className="flex">
           <Button variant="quiet" onClick={() => setIsLinkOpen(true)}>
             <Plus size={ICON_SIZE.control} aria-hidden />
-            Add a calendar link
+            Add a link
           </Button>
         </div>
       )}

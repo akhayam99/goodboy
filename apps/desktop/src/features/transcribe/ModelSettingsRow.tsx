@@ -19,7 +19,7 @@ export const ModelSettingsRow = () => {
         <span
           role="status"
           data-model-status={status?.state ?? 'unknown'}
-          className="flex flex-col gap-1"
+          className="flex flex-col gap-tight"
         >
           {row.lines.map((text, index) => (
             <span key={text} className={index > 0 ? 'text-faint-foreground' : firstLineClass}>

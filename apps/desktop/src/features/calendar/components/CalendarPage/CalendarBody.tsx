@@ -1,4 +1,4 @@
-import { EmptyLine, type WeekGridMoreParams } from '@goodboy/ui';
+import type { WeekGridMoreParams } from '@goodboy/ui';
 import type { CalendarEvent } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import type { CalendarView, SelectEventParams } from '../../calendarView';
@@ -64,19 +64,17 @@ export const CalendarBody = ({
   const wanted = calendarRangeOf({ from: shown, days: model.fit.days });
   const isLoaded =
     loadedRange !== null && loadedRange.from === wanted.from && loadedRange.to >= wanted.to;
-  const isReading = !isLoaded && eventsError === null;
   const isHidden = isLoaded && events.length === 0 && hiddenCount > 0;
   return (
     <section
       aria-label={span === 'day' ? 'Day' : 'Week'}
-      className="flex min-h-0 min-w-0 flex-1 flex-col gap-3"
+      className="flex min-h-0 min-w-0 flex-1 flex-col gap-default"
     >
       <FailedSourcesNotice onRetry={onRetry} />
       {eventsError !== null ? (
         <CalendarProblem title="Couldn't load your meetings" body={eventsError} onRetry={onRetry} />
       ) : null}
       {isHidden ? <CalendarHiddenNotice count={hiddenCount} onChoose={onChooseCalendars} /> : null}
-      {isReading ? <EmptyLine>Reading your calendar</EmptyLine> : null}
       {isLoaded && nowNext !== null ? <NowNext line={nowNext} events={events} /> : null}
       {isLoaded ? (
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">

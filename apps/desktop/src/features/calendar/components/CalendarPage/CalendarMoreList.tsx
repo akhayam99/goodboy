@@ -7,13 +7,13 @@ type Props = {
 };
 
 export const CalendarMoreList = ({ rows, onPick }: Props) => (
-  <ul className="flex min-w-0 flex-col p-3">
+  <ul className="flex min-w-0 flex-col p-default">
     {rows.map((row) => (
       <li key={row.id} className="min-w-0">
         <SelectableRow
           selected={false}
           ariaLabel={`${row.start} ${row.title}`}
-          className="min-w-0 items-center gap-2 px-2 py-1 text-meta text-foreground"
+          className="min-w-0 items-center gap-tight px-2 py-1 text-meta text-foreground"
           onClick={() => onPick(row.id)}
         >
           <StatusDot tone="neutral" color={row.color} size="sm" />

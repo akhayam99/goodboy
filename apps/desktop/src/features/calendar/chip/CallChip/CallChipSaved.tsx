@@ -21,11 +21,11 @@ const OPEN = actionButtonLookOf({
 const CLOSE = actionButtonLookOf({ verb: TRANSCRIBE_CHIP_COPY.closeLabel, variant: 'ghost' });
 
 export const CallChipSaved = ({ view, onAct }: Props) => (
-  <div className="flex min-w-0 flex-col gap-2">
+  <div className="flex min-w-0 flex-col gap-tight">
     <p className="text-meta text-muted-foreground">
       {view.isLeft ? LEAVE_CHIP_COPY.endedLine : TRANSCRIBE_CHIP_COPY.savedLine}
     </p>
-    <div className="flex min-w-0 items-center justify-end gap-2">
+    <div className="flex min-w-0 items-center justify-end gap-tight">
       <Button
         variant={CLOSE.variant}
         intent={CLOSE.intent}

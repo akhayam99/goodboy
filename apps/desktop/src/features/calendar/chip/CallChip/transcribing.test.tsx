@@ -77,7 +77,7 @@ describe('the call chip while transcribing', () => {
       startedAt: NOW,
       matchedTitle: null,
     });
-    screen.getByText('I hear a call in Slack');
+    screen.getByText('Call in Slack');
     fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
     expect(onAct).toHaveBeenLastCalledWith({ action: { kind: 'not-now' } });
     fireEvent.click(screen.getByRole('button', { name: 'Transcribe this call' }));

@@ -59,8 +59,8 @@ export const SpeakerName = ({ meetingId, speakerKey, label, previousName, invite
   };
 
   return (
-    <span data-speaker={speakerKey} className="flex min-w-0 flex-col gap-1">
-      <span className="flex min-w-0 items-center gap-2">
+    <span data-speaker={speakerKey} className="flex min-w-0 flex-col gap-tight">
+      <span className="flex min-w-0 items-center gap-tight">
         <Button
           size="xs"
           variant="quiet"

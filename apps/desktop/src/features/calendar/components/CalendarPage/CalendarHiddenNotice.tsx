@@ -10,11 +10,10 @@ export const CalendarHiddenNotice = ({ count, onChoose }: Props) => (
     tone="warning"
     placement="inline"
     role="status"
-    title="Your meetings are hidden"
-    body={
+    title={
       count === 1
-        ? '1 meeting sits in a calendar set to Hide.'
-        : `${count} meetings sit in calendars set to Hide.`
+        ? '1 meeting is hidden by your calendar settings'
+        : `${count} meetings are hidden by your calendar settings`
     }
     actions={
       <Button size="sm" variant="secondary" onClick={onChoose}>

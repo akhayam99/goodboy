@@ -26,9 +26,9 @@ export const AccessRefusedNotice = ({ access }: Props) => {
   if (access === 'restricted') {
     return (
       <Notice
-        tone="danger"
+        tone="warning"
         placement="inline"
-        role="alert"
+        role="status"
         title="Calendar access is blocked on this Mac."
         body="A device profile blocks it. Connect a calendar link instead."
       />
@@ -36,11 +36,11 @@ export const AccessRefusedNotice = ({ access }: Props) => {
   }
   return (
     <Notice
-      tone="danger"
+      tone="warning"
       placement="inline"
-      role="alert"
-      title="macOS kept calendar access off."
-      body="Turn on Goodboy in System Settings, Privacy and Security, Calendars. Then connect again."
+      role="status"
+      title="Calendar access is off"
+      body="Allow Goodboy in System Settings, Privacy and Security."
       detail={error}
       actions={
         <Button

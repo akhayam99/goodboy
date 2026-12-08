@@ -10,6 +10,7 @@ import { Layers } from '@goodboy/ui/icons';
 import { joinFacts } from '../../../../shared/utils/joinFacts';
 import { useAppStore } from '../../../../store';
 import { CalendarSources } from '../../connect/CalendarSources';
+import { sourceNameOf } from '../../connect/sourceNameOf';
 
 type Props = {
   readonly isOpenRequested: boolean;
@@ -28,7 +29,7 @@ export const CalendarSourcesButton = ({ isOpenRequested, onOpenHandled, onAdd }:
   });
   const { open: isOpen, toggle, close } = dropdown;
   const summary = joinFacts({
-    facts: sources.map((source) => (source.kind === 'eventkit' ? 'This Mac' : source.label)),
+    facts: sources.map((source) => sourceNameOf({ source })),
   });
 
   useEffect(() => {

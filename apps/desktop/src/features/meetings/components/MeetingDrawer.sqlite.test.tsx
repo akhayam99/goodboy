@@ -330,7 +330,8 @@ describe('the meeting drawer', () => {
         .getState()
         .openMeetingDrawer({ meetingId: northwind, tab: 'transcript', fromEventId: null }),
     );
-    fireEvent.click(await screen.findByRole('button', { name: 'Delete transcript' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Meeting actions' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete transcript' }));
 
     await waitFor(() => expect(useAppStore.getState().meetingPage?.status).toBe('deleted'));
     expect(await readMeeting({ db: storySqlite(), meetingId: northwind })).toBeNull();
@@ -354,7 +355,8 @@ describe('the meeting drawer after a delete', () => {
         .getState()
         .openMeetingDrawer({ meetingId: northwind, tab: 'transcript', fromEventId: null }),
     );
-    fireEvent.click(await screen.findByRole('button', { name: 'Delete transcript' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Meeting actions' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete transcript' }));
     await waitFor(() => expect(useAppStore.getState().meetingPage?.status).toBe('deleted'));
 
     fireEvent.click(await screen.findByRole('button', { name: 'Show meetings' }));

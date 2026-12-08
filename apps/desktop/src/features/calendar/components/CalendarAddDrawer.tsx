@@ -14,7 +14,7 @@ export const CalendarAddDrawer = ({ onClose }: Props) => {
   );
   return (
     <DrawerFrame title="Add a calendar" icon={CONCEPT_ICONS.calendar} onClose={onClose}>
-      <div className="flex min-w-0 flex-col p-4">
+      <div className="flex min-w-0 flex-col p-default">
         <CalendarConnectActions
           isMacOffered={currentPlatform() === 'darwin' && !hasMacSource}
           onConnected={onClose}

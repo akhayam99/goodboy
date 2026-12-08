@@ -29,7 +29,7 @@ export const MeetingDeleted = ({ meetingId }: Props) => {
   };
 
   return (
-    <div data-meeting-deleted="" className="flex min-w-0 flex-col gap-3">
+    <div data-meeting-deleted="" className="flex min-w-0 flex-col gap-default">
       <Notice
         tone="info"
         placement="inline"

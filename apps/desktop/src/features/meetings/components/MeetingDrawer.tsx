@@ -54,7 +54,7 @@ export const MeetingDrawer = ({ meetingId, tab, fromEventId, onClose }: Props) =
       toolbar={detail === null ? undefined : <MeetingLiveBar detail={detail} prepare={prepare} />}
       onClose={onClose}
     >
-      <div data-meeting-drawer={meetingId} className="flex min-w-0 flex-col gap-4 px-4 py-3">
+      <div data-meeting-drawer={meetingId} className="flex min-w-0 flex-col gap-default p-default">
         {meeting === null && !isDeleted ? (
           <SkeletonText lines={3} label="Opening the meeting" />
         ) : null}

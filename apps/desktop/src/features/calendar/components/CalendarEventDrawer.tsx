@@ -11,7 +11,7 @@ import { calendarIdentity } from '../../session/timeline/calendarIdentity';
 import { calendarRowsOf } from '../calendarRowsOf';
 import { eventKindOf } from '../eventKindOf';
 import { eventTitleOf } from '../eventTitleOf';
-import { linkHostOf } from '../linkHostOf';
+import { sourceNameOf } from '../connect/sourceNameOf';
 import { CalendarEventDetail } from './CalendarEventDetail';
 
 type Props = {
@@ -39,11 +39,12 @@ export const CalendarEventDrawer = ({ eventId, onClose }: Props) => {
       state.calendarDay?.cancelled.find((entry) => entry.id === eventId) ??
       null,
   );
-  const sourceLabel = useAppStore((state) =>
+  const source = useAppStore((state) =>
     event === null
       ? null
-      : (state.calendarSources.find((source) => source.id === event.sourceId)?.label ?? null),
+      : (state.calendarSources.find((entry) => entry.id === event.sourceId) ?? null),
   );
+  const sourceName = source === null ? null : sourceNameOf({ source });
   const { needsYou } = useNowSessions({});
   const row = useMemo(
     () => (event === null ? null : (calendarRowsOf({ events: [event], roles, now })[0] ?? null)),
@@ -53,24 +54,23 @@ export const CalendarEventDrawer = ({ eventId, onClose }: Props) => {
   if (event === null) {
     return (
       <DrawerFrame title="Event" icon={CONCEPT_ICONS.calendar} onClose={onClose}>
-        <p role="status" className="px-4 py-3 text-meta text-muted-foreground">
-          This meeting left the days on screen.
+        <p role="status" className="p-default text-meta text-muted-foreground">
+          This event isn&apos;t on screen any more.
         </p>
       </DrawerFrame>
     );
   }
   const kind = eventKindOf({ event, roles });
-  const host = event.callLink === null ? null : linkHostOf({ link: event.callLink });
   const color = calendarIdentity({ sourceId: event.sourceId, calendarId: event.calendarId });
   return (
     <DrawerFrame
       title={eventTitleOf({ event, kind })}
       icon={CONCEPT_ICONS.calendar}
       meta={
-        <span className="flex min-w-0 items-center gap-2">
+        <span className="flex min-w-0 items-center gap-tight">
           <StatusDot tone="neutral" color={color} size="sm" />
           <span className="min-w-0 truncate">
-            {joinFacts({ facts: [whenOf({ event }), sourceLabel, host] })}
+            {joinFacts({ facts: [whenOf({ event }), sourceName] })}
           </span>
         </span>
       }

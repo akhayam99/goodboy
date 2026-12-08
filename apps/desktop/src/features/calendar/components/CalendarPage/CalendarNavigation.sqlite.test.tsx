@@ -452,7 +452,7 @@ describe('the event drawer on the calendar page', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Next' }));
 
-    await screen.findByText('This meeting left the days on screen.');
+    await screen.findByText("This event isn't on screen any more.");
     expect(drawerKind()).toBe('calendar-event');
   });
 
@@ -465,7 +465,7 @@ describe('the event drawer on the calendar page', () => {
 
     fireEvent.click(chip ?? document.body);
 
-    const list = await screen.findByRole('region', { name: 'More at this time' });
+    const list = await screen.findByRole('region', { name: /^At \d{2}:\d{2}$/ });
     expect(drawerKind()).toBe('calendar-more');
     fireEvent.click(within(list).getAllByRole('button', { name: /^\d{2}:\d{2} / })[0] ?? list);
 

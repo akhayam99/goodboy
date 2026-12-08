@@ -150,7 +150,8 @@ describe('transcript order across the two channels', () => {
     vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
     render(<MeetingsHost />);
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Copy as Markdown' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Meeting actions' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Copy meeting' }));
 
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
     expect(writeText.mock.calls[0]?.[0] ?? '').toContain(IN_ORDER_MARKDOWN);

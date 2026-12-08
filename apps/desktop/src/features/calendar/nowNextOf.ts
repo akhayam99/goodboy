@@ -146,8 +146,7 @@ export const nowNextOf = ({ events, roles, now }: Params): NowNextLine | null =>
       kind: 'focus',
       lead: 'Focus',
       title: untilClockOf({ item: heldFocus }),
-      facts:
-        upcoming === undefined ? 'Agents keep working' : (thenOf({ item: upcoming, now }) ?? ''),
+      facts: upcoming === undefined ? '' : (thenOf({ item: upcoming, now }) ?? ''),
       join: upcoming === undefined ? null : joinOf({ item: upcoming, calls, now }),
     };
   }
@@ -184,5 +183,5 @@ export const nowNextOf = ({ events, roles, now }: Params): NowNextLine | null =>
       join: null,
     };
   }
-  return { kind: 'done', lead: 'Done', title: 'Nothing else today', facts: '', join: null };
+  return { kind: 'done', lead: '', title: 'Nothing else today', facts: '', join: null };
 };

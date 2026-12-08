@@ -2,9 +2,7 @@ import { useState } from 'react';
 import { Button, FieldError, ScrollFade } from '@goodboy/ui';
 import type { MeetingSpeaker, MeetingTranscriptLine } from '@goodboy/types';
 import { usePendingAction } from '../../../shared/hooks/usePendingAction';
-import { PROVIDER_LABEL } from '../../providers/providerLabel';
 import { PREPARE_REPORT_COPY } from '../copy/prepareReportCopy';
-import { prepareReportDisclosureOf } from '../copy/prepareReportDisclosureOf';
 import { speakerNamesOf } from '../transcriptOf';
 import { REPORT_COPY } from './reportCopy';
 import { reportPayloadOf } from './reportPayloadOf';
@@ -20,13 +18,7 @@ export const PrepareReportNote = ({ report, lines, speakers }: Props) => {
   const [isShowing, setIsShowing] = useState(false);
   const { pendingKeys, run } = usePendingAction();
   return (
-    <div data-prepare-report="" className="flex min-w-0 flex-col gap-2">
-      <p className="text-meta text-muted-foreground">
-        {prepareReportDisclosureOf({
-          words: report.words,
-          providerLabel: PROVIDER_LABEL[report.effective.provider],
-        })}
-      </p>
+    <div data-prepare-report="" className="flex min-w-0 flex-col gap-tight">
       <Button
         size="xs"
         variant="quiet"

@@ -9,9 +9,10 @@ import { EventPrepareReport } from './report/EventPrepareReport';
 
 type Props = {
   readonly event: CalendarEvent;
+  readonly isReportFilled: boolean;
 };
 
-export const EventMeetingRow = ({ event }: Props) => {
+export const EventMeetingRow = ({ event, isReportFilled }: Props) => {
   const state = useEventMeeting({ event });
   const [isOpening, setIsOpening] = useState(false);
   const canPrepare = state !== null && state.transcriptMinutes !== null && !state.isTranscribing;
@@ -26,9 +27,11 @@ export const EventMeetingRow = ({ event }: Props) => {
   };
 
   return (
-    <div data-event-meeting="" className="flex min-w-0 flex-col gap-2">
+    <div data-event-meeting="" className="flex min-w-0 flex-col gap-tight">
       {state === null ? null : <MeetingChips chips={meetingChipsOf({ state })} />}
-      {canPrepare ? <EventPrepareReport meetingId={state.meeting.id} /> : null}
+      {canPrepare ? (
+        <EventPrepareReport meetingId={state.meeting.id} isFilled={isReportFilled} />
+      ) : null}
       <Button
         size="sm"
         variant="secondary"

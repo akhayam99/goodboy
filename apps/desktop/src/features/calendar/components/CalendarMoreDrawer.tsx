@@ -20,10 +20,14 @@ export const CalendarMoreDrawer = ({ keys, onPick, onClose }: Props) => {
     [liveEvents, cancelled, roles, keys],
   );
   return (
-    <DrawerFrame title="More at this time" icon={CONCEPT_ICONS.calendar} onClose={onClose}>
+    <DrawerFrame
+      title={rows[0] === undefined ? 'More' : `At ${rows[0].start}`}
+      icon={CONCEPT_ICONS.calendar}
+      onClose={onClose}
+    >
       {rows.length === 0 ? (
-        <p role="status" className="px-4 py-3 text-meta text-muted-foreground">
-          These meetings left the days on screen.
+        <p role="status" className="p-default text-meta text-muted-foreground">
+          These events aren&apos;t on screen any more.
         </p>
       ) : (
         <CalendarMoreList rows={rows} onPick={onPick} />

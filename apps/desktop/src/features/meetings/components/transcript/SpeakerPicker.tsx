@@ -13,7 +13,7 @@ export const SpeakerPicker = ({ invitees, onPick, onCancel }: Props) => {
   const [typed, setTyped] = useState('');
 
   return (
-    <div data-speaker-picker="" className="flex min-w-0 flex-col gap-2">
+    <div data-speaker-picker="" className="flex min-w-0 flex-col gap-tight">
       <ul className="flex min-w-0 flex-wrap gap-1">
         {invitees.map((name) => (
           <li key={name}>
@@ -31,7 +31,7 @@ export const SpeakerPicker = ({ invitees, onPick, onCancel }: Props) => {
         )}
       </ul>
       {isTyping ? (
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 items-center gap-tight">
           <Input
             aria-label={SPEAKER_COPY.nameField}
             placeholder={SPEAKER_COPY.namePlaceholder}

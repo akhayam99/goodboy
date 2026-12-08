@@ -6,7 +6,7 @@ Turn the transcript of a call into a short report, with its decisions and action
 
 **Create report** sits in the head of the meeting page and on the card of a meeting that has a transcript. Home never offers it. The report never starts on its own. The button opens a hint field with three chips: **Shorter**, **More numbers** and **For a non developer**. Write your own hint or leave it empty.
 
-Next to the button you pick the agent, with the same picker the start forms use. The choice lasts until you leave the page. The Report tab shows a line before you click. It says how many words it sends and that a copy may remain in the history of your provider. **Show what is sent** opens the exact text.
+Next to the button you pick the agent, with the same picker the start forms use. The choice lasts until you leave the page. The confirm of the report button says how many words it sends and that a copy may remain in the history of your provider. **Show what is sent** opens the exact text.
 
 Once a report exists, the same button reads **Regenerate** and opens the same hint field. The new report replaces the old one in place. While it writes, the old report stays readable and **Stop** keeps it. When the new one lands, **Undo** brings the report before back. Undo lasts until the next regenerate or until you leave the page.
 
@@ -18,7 +18,7 @@ The transcript travels as quoted text. A line in a call may tell the model to re
 
 ### Long calls
 
-Goodboy cuts a call longer than one request holds by time, gets an answer for each part and joins the answers in order. The report then shows the real number of words that were sent. It never shows an estimate.
+Goodboy cuts a call longer than one request holds by time, gets an answer for each part and joins the answers in order. The report then stores the real number of words that were sent, never an estimate.
 
 ### When it fails
 
@@ -32,7 +32,7 @@ Each action in the report can become a todo linked to the meeting, or a session.
 
 - The call: `meeting_report.rs` runs `meeting_report_run` through `run_side_job` with `tools_disabled`, no read roots, a scratch folder as the working directory, and `--no-session-persistence`. Only the `anthropic` provider is accepted; every other id fails with `no_tool_free_mode`. The transcript travels on stdin. `meeting_report_cancel` kills a run by its id.
 - The wrapper: `features/meetings/report/reportPromptOf.ts` quotes the transcript with `untrustedBlock`, see [untrusted-text](../architecture/untrusted-text.md). `reportOutputOf.ts` reads the answer and throws on anything that is not a summary, a list of decisions and a list of actions.
-- The words: `reportWordsOf` is the one function behind the line, the disclosure and the stored `words_sent`. `reportPartsOf` cuts by time above 24,000 words and `reportMergeOf` joins the parts.
+- The words: `reportWordsOf` is the one function behind the line, the disclosure in the confirm and the stored `words_sent`. `reportPartsOf` cuts by time above 24,000 words and `reportMergeOf` joins the parts.
 - The suggestion: `reportSuggestionOf` reads the `report` role slot, a standard rung, never the quick tier the summarizer uses. It stays on a tool free provider.
 - The picker: `usePrepareReport` in `features/meetings/hooks/` holds the route you pinned, shows that suggestion, and drives `ModelControlChip` through `PrepareReportActions`. `REPORT_PROVIDERS` is the list of providers the Rust side accepts; widening it needs a tool free mode for the new provider in `meeting_report.rs` first.
 - The write: `prepareMeetingReport` in `store/slices/meetings/` takes the provider, the model, the effort and the hint you picked. The hint travels in the user message beside the quoted transcript, never in the system prompt. It takes a latest only claim per meeting and re-reads the meeting after the answer. It drops the answer when the stored `updated_at` differs from the one it saw at the start. It saves through `saveMeetingReport`, which replaces the row of the meeting.

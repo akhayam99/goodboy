@@ -107,7 +107,7 @@ describe('nowNextOf', () => {
       eventOf({ id: 'Deep work', from: -30, minutes: 90, calendarId: 'focus' }),
     ]);
 
-    expect(line).toMatchObject({ kind: 'focus', facts: 'Agents keep working' });
+    expect(line).toMatchObject({ kind: 'focus', facts: '' });
   });
 
   it('names the free time until the next meeting when it is long enough', () => {
