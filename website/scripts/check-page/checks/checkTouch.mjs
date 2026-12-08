@@ -12,7 +12,7 @@ export const checkTouch = ({ fail, page, probe, touch, viewport, isMarketing }) 
       fail(`${probe.downloads} download links or Homebrew blocks show on a touch device`);
     }
     if (isMarketing && probe.stars === 0) {
-      fail('no Star on GitHub button on a touch device');
+      fail('no Save on GitHub button on a touch device');
     }
   } else if (PAGES_WITH_DOWNLOAD.includes(page) && probe.downloads === 0) {
     fail('no download link shows with a fine pointer');
