@@ -4999,16 +4999,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/features/session/hooks/useAgentMetrics/index.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 12
-    }
-  },
-  "apps/desktop/src/features/session/hooks/useAgentMetrics/index.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/features/session/hooks/useHoverMarkViewed/index.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 2

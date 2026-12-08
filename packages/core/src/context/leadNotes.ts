@@ -53,7 +53,7 @@ type SlotParams = {
   readonly key: string;
 };
 
-const valueOf = ({ slots, key }: SlotParams): string => {
+const slotValueOf = ({ slots, key }: SlotParams): string => {
   const slot = slots.find((candidate) => candidate.key === key);
   return slot === undefined || slot.enabled === false ? '' : slot.value;
 };
@@ -70,7 +70,7 @@ const isLeadSummary = ({ text }: TextParams): boolean =>
   );
 
 export const leadNotesBlockOf = ({ slots, isGoalShown = true }: Params): string => {
-  const summary = valueOf({ slots, key: 'last_output_summary' });
+  const summary = slotValueOf({ slots, key: 'last_output_summary' });
   const isLead = isLeadSummary({ text: summary });
   const constraints = isLead
     ? leadSectionBodyOf({ text: summary, heading: LEAD_SUMMARY_HEADINGS.constraints })
@@ -93,14 +93,14 @@ export const leadNotesBlockOf = ({ slots, isGoalShown = true }: Params): string 
       ? [
           titledSectionOf({
             title: 'Goal',
-            text: valueOf({ slots, key: 'goal' }),
+            text: slotValueOf({ slots, key: 'goal' }),
             budget: LEAD_NOTES_BUDGETS.goal,
           }),
         ]
       : []),
     titledSectionOf({
       title: 'Decided',
-      text: valueOf({ slots, key: 'decisions' }),
+      text: slotValueOf({ slots, key: 'decisions' }),
       budget: LEAD_NOTES_BUDGETS.decided,
     }),
     titledSectionOf({
@@ -110,7 +110,7 @@ export const leadNotesBlockOf = ({ slots, isGoalShown = true }: Params): string 
     }),
     titledSectionOf({
       title: 'Open questions',
-      text: valueOf({ slots, key: 'open_questions' }),
+      text: slotValueOf({ slots, key: 'open_questions' }),
       budget: LEAD_NOTES_BUDGETS.questions,
     }),
     titledSectionOf({

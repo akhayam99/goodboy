@@ -24,7 +24,7 @@ type RawParams = {
   readonly raw: string | null;
 };
 
-const valueOf = ({ raw }: RawParams): unknown => {
+const mergeValueOf = ({ raw }: RawParams): unknown => {
   if (raw === null || raw === '') {
     return null;
   }
@@ -36,7 +36,7 @@ const valueOf = ({ raw }: RawParams): unknown => {
 };
 
 export const parseMergeReach = ({ raw }: RawParams): MergeReachSetting => {
-  const value = valueOf({ raw });
+  const value = mergeValueOf({ raw });
   if (!isRecord(value)) {
     return DEFAULT_MERGE_REACH;
   }
