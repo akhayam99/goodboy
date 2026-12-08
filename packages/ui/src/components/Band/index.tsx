@@ -28,10 +28,8 @@ export type BandProps = {
   readonly icon?: ReactNode;
   readonly hint?: string;
   readonly action?: ReactNode;
-  readonly headingSize?: 'eyebrow' | 'page';
   readonly headingLevel?: 2 | 3;
   readonly groupLabel?: string;
-  readonly groupMeta?: ReactNode;
   readonly variant?: BandVariant;
   readonly inset?: keyof typeof INSET_CLASS;
   readonly ariaLabel?: string;
@@ -44,10 +42,8 @@ export const Band = ({
   icon,
   hint,
   action,
-  headingSize = 'eyebrow',
   headingLevel,
   groupLabel,
-  groupMeta,
   variant = 'flat',
   inset = 'rows',
   ariaLabel,
@@ -69,13 +65,8 @@ export const Band = ({
       )}
     >
       {groupLabel != null ? (
-        <div
-          className={cn('flex items-center justify-between gap-tight', isCard && 'px-2 pb-1 pt-2')}
-        >
+        <div className={cn('flex items-center gap-tight', isCard && 'px-2 pb-1 pt-2')}>
           <span className="text-meta text-muted-foreground">{groupLabel}</span>
-          {groupMeta != null ? (
-            <span className="text-meta text-faint-foreground">{groupMeta}</span>
-          ) : null}
         </div>
       ) : null}
       <BandDepthContext.Provider value>{children}</BandDepthContext.Provider>
@@ -91,7 +82,6 @@ export const Band = ({
       <SectionHeader
         label={label}
         icon={icon}
-        size={headingSize}
         headingLevel={headingLevel}
         hint={hint}
         action={action}

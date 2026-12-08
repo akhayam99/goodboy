@@ -105,20 +105,15 @@ describe('WorkNode', () => {
     expect(nodeOf('Failed').textContent).toBe('!');
   });
 
-  it('spins only while running, in the colour the caller names', () => {
+  it('spins only while running', () => {
     render(
       <>
-        <WorkNode
-          state="running"
-          mark={{ kind: 'dot' }}
-          label="Deciding"
-          spinClassName="spin-border-identity-2"
-        />
+        <WorkNode state="running" mark={{ kind: 'dot' }} label="Deciding" />
         <WorkNode state="question" mark={{ kind: 'dot' }} label="Waiting" />
       </>,
     );
 
-    expect(nodeOf('Deciding').className).toContain('spin-border-identity-2');
+    expect(nodeOf('Deciding').className).toContain('spin-border-info');
     expect(nodeOf('Waiting').className).not.toContain('spin-border');
   });
 
@@ -126,20 +121,13 @@ describe('WorkNode', () => {
     render(
       <>
         <WorkNode state="question" mark={{ kind: 'dot' }} label="Asking" isSpinning />
-        <WorkNode
-          state="approval"
-          mark={{ kind: 'dot' }}
-          label="Approving"
-          isSpinning
-          spinClassName="spin-border-primary"
-        />
+        <WorkNode state="approval" mark={{ kind: 'dot' }} label="Approving" isSpinning />
         <WorkNode state="alert" mark={{ kind: 'dot' }} label="Quiet" />
       </>,
     );
 
     expect(nodeOf('Asking').className).toContain('spin-border spin-border-info');
     expect(nodeOf('Asking').textContent).toBe('?');
-    expect(nodeOf('Approving').className).toContain('spin-border-primary');
     expect(nodeOf('Quiet').className).not.toContain('spin-border');
   });
 

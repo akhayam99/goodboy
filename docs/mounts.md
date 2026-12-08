@@ -793,7 +793,7 @@ The Now block closes with the branch facts, read by `useBranchFacts`
 
 - Every branch is one 32 px row of the branch board, so every column lines up: the branch name
   (232 px, never the folder), the project (112 px, only when the branches span
-  two or more projects), the request number (48 px), a `StageTrack` of six
+  two or more projects), the request number (48 px), a track of six
   stages (Commit, Push, Pull request, Checks, Review, Merge) joined by one line
   (80 px), the state word (124 px), one short fact (the rest, such as "2
   threads to answer" or "24 commits to push") and a chevron (16 px). A row

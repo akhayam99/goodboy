@@ -18,10 +18,7 @@
       "ignoreIssues": {
         "src/features/artifacts/artifactMirror/artifactMirrorQueue.ts": ["exports"],
         "src/features/browser/browserBudgets.ts": ["files"],
-        "src/features/home/grid/homeWidgets.ts": ["exports"],
         "src/features/home/grid/placeWidgets.ts": ["exports"],
-        "src/features/live-state/hooks/useWorkOf/index.ts": ["files"],
-        "src/features/track/trackOf.ts": ["files"],
         "src/app/shellBudgets.ts": ["files"],
         "src/store/slices/boot/bootBudgets.ts": ["files"],
         "src/features/chat/spawn-from-comment.ts": ["exports"],
@@ -36,12 +33,8 @@
         "src/features/companion/actions/sendSequence.ts": ["exports"],
         "src/features/companion/actions/postedSlackDrafts.ts": ["exports"],
         "src/features/companion/actions/undeliveredPermissions.ts": ["exports"],
-        "src/features/companion/contract/actions.ts": ["files"],
         "src/features/companion/contract/contractVersion.ts": ["files"],
-        "src/features/companion/contract/decisions.ts": ["files"],
-        "src/features/companion/contract/primitives.ts": ["files", "types"],
-        "src/features/companion/contract/projections.ts": ["files", "types"],
-        "src/features/companion/contract/vocabulary.ts": ["files", "types"],
+        "src/features/companion/contract/projections.ts": ["types"],
         "src/features/history/historyEngine.ts": ["exports"],
         "src/features/integrations/hooks/useIssueLookup/index.ts": ["exports"],
         "src/store/runtime/worktreeStatuses/cache.ts": ["exports"],
@@ -51,10 +44,7 @@
         "src/store/slices/project-mounts/mountRecoveryGuard.ts": ["exports"],
         "src/store/slices/turn/mountContinuations.ts": ["exports"],
         "src/store/slices/turn/turnStartWindow.ts": ["exports"],
-        "src/store/slices/turn/workflowTurnBreaker.ts": ["exports"],
-        "src/app/hooks/useAppOverlays/overlayState.ts": ["types"],
-        "src/store/slices/budget/index.ts": ["types"],
-        "src/store/slices/session-view/index.ts": ["exports"]
+        "src/store/slices/turn/workflowTurnBreaker.ts": ["exports"]
       }
     },
     "packages/core": {

@@ -22,11 +22,6 @@ const MENU_MARKERS: ReadonlyArray<string> = [
   'toMenuEntries',
 ];
 
-const PENDING: Readonly<Record<string, string>> = {
-  'app/components/GoodboyChip/GoodboyMenu.tsx':
-    'the Goodboy chip menu goes away with the foot rework, which moves its rows to pages',
-};
-
 const DATA_DRIVEN: Readonly<Record<string, string>> = {
   'app/components/AppTopBar/NavCluster/HistoryArrow.tsx':
     'a radio list of the last twelve stops of the history stack, a list and not a menu of fixed rows',
@@ -100,21 +95,9 @@ describe('a menu the app draws holds at most five rows', () => {
   it.each(rowsOfMenus.map(({ path, rows }) => [path, rows] as const))(
     '%s holds %i literal rows across all its menus',
     (path, rows) => {
-      if (PENDING[path] !== undefined) {
-        expect(rows).toBeGreaterThan(MAX_OVERFLOW_ROWS);
-        return;
-      }
       expect(rows).toBeLessThanOrEqual(MAX_OVERFLOW_ROWS);
     },
   );
-
-  it('keeps the pending list shrinking: a listed file still holds more than five rows', () => {
-    const stale = Object.keys(PENDING).filter(
-      (path) =>
-        existsSync(join(DESKTOP_SRC, path)) && menuRowsOf({ path }).rows <= MAX_OVERFLOW_ROWS,
-    );
-    expect(stale).toEqual([]);
-  });
 
   it('skips only the roots it names, and each of them still exists', () => {
     const gone = Object.keys(EXEMPT_ROOTS).filter((root) => !existsSync(join(DESKTOP_SRC, root)));

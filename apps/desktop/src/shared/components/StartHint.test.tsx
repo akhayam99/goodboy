@@ -51,7 +51,6 @@ const Page = ({ onClose, isDisabled = false }: PageProps) => {
       label={LABEL}
       placeholder="What to weigh or leave alone. Optional."
       isDisabled={isDisabled}
-      disabledNote="A Debugger is analyzing this check."
     />
   );
 };
@@ -155,11 +154,10 @@ describe('the start hint line', () => {
     expect(screen.getByRole('button', { name: 'Edit hint' })).toBeDefined();
   });
 
-  it('disables the field and says why while the start is blocked', () => {
+  it('disables the field while the start is blocked', () => {
     useAppStore.getState().setStartHint({ sessionId: SESSION, scope: SCOPE, text: 'Keep it.' });
     render(<Page onClose={vi.fn()} isDisabled />);
 
     expect(screen.getByRole('textbox', { name: LABEL })).toHaveProperty('disabled', true);
-    expect(screen.getByText('A Debugger is analyzing this check.')).toBeDefined();
   });
 });

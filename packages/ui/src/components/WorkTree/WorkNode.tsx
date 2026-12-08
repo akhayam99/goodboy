@@ -24,7 +24,6 @@ type Props = {
   readonly mark: WorkNodeMark;
   readonly label: string;
   readonly tone?: Tone;
-  readonly spinClassName?: string;
   readonly isSpinning?: boolean;
   readonly hasUnread?: boolean;
   readonly progress?: number | null;
@@ -146,7 +145,6 @@ export const WorkNode = ({
   mark,
   label,
   tone = 'neutral',
-  spinClassName = 'spin-border-info',
   isSpinning = false,
   hasUnread = false,
   progress = null,
@@ -169,7 +167,7 @@ export const WorkNode = ({
         'relative inline-flex shrink-0 items-center justify-center rounded-full',
         isTransparent ? 'bg-transparent' : 'bg-background',
         (isSpinning || (state === 'running' && progress === null)) &&
-          cn('spin-border', spinClassName),
+          'spin-border spin-border-info',
         state === 'marker' && !isQuietPad && cn('ring-1', tintClasses(tone).ring),
       )}
       style={{ width: nodeSize, height: nodeSize }}

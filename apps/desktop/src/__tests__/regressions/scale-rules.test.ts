@@ -40,14 +40,6 @@ const MONO_REASONS: ReadonlySet<string> = new Set([
   'glyph',
 ]);
 
-type Pending = {
-  readonly path: string;
-  readonly rule: Rule;
-  readonly owner: string;
-};
-
-const PENDING: ReadonlyArray<Pending> = [];
-
 const keyOf = ({ path, rule }: { readonly path: string; readonly rule: Rule }): string =>
   `${path}#${rule}`;
 
@@ -150,20 +142,9 @@ describe('the scale rules for new code only ever shrink', () => {
     ).toEqual([]);
   });
 
-  it('keeps a baseline entry only for a file a named owner still has to change', () => {
-    const baseline = readBaseline({ file: BASELINE_FILE });
-    const allowed = new Set(PENDING.map(keyOf));
-    const stray = Object.keys(baseline).filter((key) => !allowed.has(key));
-    expect(
-      stray,
-      `The baseline reaches zero apart from the pending list in this test:\n${stray.join('\n')}`,
-    ).toEqual([]);
-  });
-
-  it('points every pending entry at a file that still has the violation', () => {
-    const current = measure();
-    const stale = PENDING.filter((entry) => (current[keyOf(entry)] ?? 0) === 0).map(keyOf);
-    expect(stale, `Remove the pending entries that are fixed:\n${stale.join('\n')}`).toEqual([]);
+  it('keeps the baseline at zero', () => {
+    const stray = Object.keys(readBaseline({ file: BASELINE_FILE }));
+    expect(stray, `The baseline reaches zero:\n${stray.join('\n')}`).toEqual([]);
   });
 
   it('lists a one-word reason for every file whose font-mono is code, and no stale file', () => {

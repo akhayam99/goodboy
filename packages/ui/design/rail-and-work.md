@@ -244,9 +244,8 @@ disc, a check or the dashed pending ring. Neither is `done`, which is an outline
 with a tinted fill and a `success` check (a finished workflow step). The glyph
 inside a node is never under 12px, so the `sm` node (14px) keeps its ring and
 only the glyph grew from 9px. Any state can also take `isSpinning`, which draws the running
-`spin-border` around the node's own ring and glyph in the colour of
-`spinClassName` (`spin-border-info` by default, motion-gated): the reason holds
-the session while an agent still works.
+`spin-border` around the node's own ring and glyph in `spin-border-info` (motion-gated): the
+reason holds the session while an agent still works.
 
 A node can also take `progress`, measured active time over the usual time,
 from 0 to 1 and clamped. A `running` node with progress draws a 2px `info` arc
@@ -539,19 +538,6 @@ never appears, so the bar cannot read as a passed test. A run of two steps or
 fewer draws a tiny count (`1/2`, steps started over steps) instead of bars. The children of a Running row
 hang from one 1px `border` lane with a quarter elbow each; the
 shared `WorkNode` done node keeps its violet disc.
-
-`StageTrack` draws where a branch stands as one 80px line of stages (Commit,
-Push, Pull request, Checks, Review, Merge on a Now card branch row). A 1px
-line joins the stages and is filled `muted-foreground` up to the last stage
-reached, `border` after it. A stage has four looks: done is a 6px
-`muted-foreground` dot, current a 10px dot in the state tone (the only tone on
-the track), todo a 6px hollow `faint-foreground` ring and skipped a short dash.
-There is no ring state: a running or stale step is current, and its tone and
-word say the rest. Each stage names itself and its state in its own Tooltip
-("Checks skipped"). The track is `role="img"` and its accessible name lists
-every stage with its state ("Commit done, Push done, Pull request current,
-Checks to do, ..."). Never use the run step meter (segments of a run) or `WorkNode`
-(one node) for stages with connectors.
 
 The other marks are the stage's own. Running is the turning ring, done is the
 `merged` check (a session whose pull request closed unmerged keeps `closed`,

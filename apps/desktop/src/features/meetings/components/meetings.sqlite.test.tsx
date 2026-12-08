@@ -211,10 +211,7 @@ describe('the Meetings page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Meeting actions' }));
     screen.getByRole('menuitem', { name: 'Copy meeting' });
     screen.getByRole('menuitem', { name: 'Delete transcript' });
-    expect(container.querySelector('[data-meeting-side]')).toBeNull();
-    expect(screen.queryByText('Ask about this meeting')).toBeNull();
     expect(screen.queryByRole('switch')).toBeNull();
-    expect(screen.queryByText('Retention')).toBeNull();
     expect(screen.queryByText(/^Deleted on /)).toBeNull();
   });
 

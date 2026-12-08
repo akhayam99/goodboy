@@ -111,8 +111,7 @@ describe('hand-made notices and bare empty lines only ever shrink', () => {
           path.endsWith('/SourceChangeCard.tsx') ||
           path.endsWith('/NotesPanel.tsx') ||
           path.endsWith('/GoalTab.tsx') ||
-          path.endsWith('/DescriptionSection/index.tsx') ||
-          path.endsWith('/PrOverview.tsx'),
+          path.endsWith('/DescriptionSection/index.tsx'),
       ),
     ).toEqual([]);
   });

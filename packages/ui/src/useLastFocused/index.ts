@@ -26,5 +26,3 @@ export const lastFocusedElement = (): HTMLElement | null => {
   }
   return last;
 };
-
-export const useLastFocused = (): (() => HTMLElement | null) => lastFocusedElement;

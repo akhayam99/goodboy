@@ -75,11 +75,7 @@ describe('hand-made status pills only ever shrink', () => {
     const current = measure();
 
     expect(
-      Object.keys(current).filter(
-        (path) =>
-          path.endsWith('/TimelinePane/TimelineRunChip.tsx') ||
-          path.endsWith('/AgentKindChip/index.tsx'),
-      ),
+      Object.keys(current).filter((path) => path.endsWith('/AgentKindChip/index.tsx')),
     ).toEqual([]);
   });
 

@@ -4,11 +4,9 @@ import { join, relative } from 'path';
 import { describe, expect, it } from 'vitest';
 
 const FEATURES = join(__dirname, '..', '..', 'features');
-const SETTINGS = join(FEATURES, 'settings');
 const WORKFLOWS = join(FEATURES, 'workflows');
 
 const OPENS_SETTINGS = /openSettings\(/;
-const OPENS_WORKFLOW_RULES = /openWorkflowRules/;
 
 const WORKFLOW_PANELS_THAT_OPEN_SETTINGS: ReadonlyArray<string> = [];
 
@@ -31,10 +29,6 @@ const filesMatching = ({ root, pattern }: { readonly root: string; readonly patt
     .sort();
 
 describe('links between Settings and Workflows go one way', () => {
-  it('no Settings file opens the workflow rules', () => {
-    expect(filesMatching({ root: SETTINGS, pattern: OPENS_WORKFLOW_RULES })).toEqual([]);
-  });
-
   it('the Workflows panels that open Settings can only shrink', () => {
     const found = filesMatching({ root: WORKFLOWS, pattern: OPENS_SETTINGS });
     const extra = found.filter((file) => !WORKFLOW_PANELS_THAT_OPEN_SETTINGS.includes(file));
@@ -46,10 +40,8 @@ describe('links between Settings and Workflows go one way', () => {
     expect(gone, 'These no longer open Settings: remove them from the list.').toEqual([]);
   });
 
-  it('matches the way to open Settings and the workflow rules, and nothing else', () => {
+  it('matches the way to open Settings, and nothing else', () => {
     expect(OPENS_SETTINGS.test('openSettings({ tab })')).toBe(true);
     expect(OPENS_SETTINGS.test('openSettingsLabel')).toBe(false);
-    expect(OPENS_WORKFLOW_RULES.test('openWorkflowRules()')).toBe(true);
-    expect(OPENS_WORKFLOW_RULES.test('openWorkflows()')).toBe(false);
   });
 });

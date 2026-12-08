@@ -347,8 +347,7 @@ because it is relative to its parent it steps down on its own inside a drawer.
 The section keeps its eyebrow **outside** the band (`label`, with the
 same `icon`, `hint`, `action` and `headingLevel` slots `SectionHeader` gives).
 A group inside a section names itself on the band's first row (`groupLabel`),
-in sentence case on `text-meta` medium muted, with a faint count on the right
-(`groupMeta`, "3 roles"). A group of one row drops its label. Rows inside are
+in sentence case on `text-meta` medium muted. A group of one row drops its label. Rows inside are
 `BandRow`: `rounded-sm` (8 minus 4, concentric) with `bg-hover` when they act.
 Bands of one block stack 8px apart (`BandStack`), sections 24px.
 

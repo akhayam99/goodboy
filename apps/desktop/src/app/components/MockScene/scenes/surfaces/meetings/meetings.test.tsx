@@ -110,8 +110,6 @@ describe('the meeting scenes', () => {
     within(bar ?? document.body).getByRole('button', { name: 'Copy as Markdown' });
     within(bar ?? document.body).getByRole('button', { name: 'Regenerate' });
     within(actions ?? document.body).getByRole('button', { name: 'Delete transcript' });
-    expect(document.querySelector('[data-meeting-side]')).toBeNull();
-    expect(document.querySelector('[data-meeting-ask]')).toBeNull();
   });
 
   it('opens a meeting on its notes', async () => {

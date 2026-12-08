@@ -96,7 +96,7 @@ describe('Band', () => {
 
   it('labels a group on its first row in sentence case, with a faint count', () => {
     render(
-      <Band variant="card" groupLabel="Explore and plan" groupMeta="3 roles">
+      <Band variant="card" groupLabel="Explore and plan">
         <BandRow>Scout</BandRow>
       </Band>,
     );
@@ -105,7 +105,6 @@ describe('Band', () => {
     const label = within(band).getByText('Explore and plan');
     expect(label.className).toContain('text-meta');
     expect(label.className).not.toContain('uppercase');
-    expect(within(band).getByText('3 roles').className).toContain('text-faint-foreground');
   });
 
   it('pads prose at the content inset instead of the row inset', () => {
@@ -125,17 +124,6 @@ describe('Band', () => {
 
     expect(screen.queryByRole('heading')).toBeNull();
     expect(screen.getByText('Expected output').className).toContain('text-heading');
-  });
-
-  it('promotes the label to a heading when a reading surface asks for one', () => {
-    render(
-      <Band label="Outcome" headingSize="page" hint="what the agent produced">
-        shipped it
-      </Band>,
-    );
-
-    expect(screen.getByRole('heading', { level: 2, name: 'Outcome' })).toBeDefined();
-    expect(screen.queryByText('what the agent produced')).toBeNull();
   });
 
   it('names the band as a region only when it is given a name', () => {

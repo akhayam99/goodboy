@@ -43,7 +43,6 @@ describe('journey: a Lead page with a pending ask, whatever the old Work switch 
       expect(hasButton("Don't push")).toBe(true);
       expect(hasButton('Stop run')).toBe(true);
       expect(document.querySelectorAll('[data-push-ask]')).toHaveLength(1);
-      expect(document.querySelector('[data-ask-bar="push"]')).toBeNull();
       expect(limitLabel()).toMatch(/Limit: \$10\.00, this Lead$/);
     }
   });

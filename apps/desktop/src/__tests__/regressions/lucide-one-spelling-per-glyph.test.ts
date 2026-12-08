@@ -32,7 +32,6 @@ const RESERVED_GLYPHS: Readonly<
     reason: 'scripts draw ListVideo, a log or a transcript may draw the scroll',
     homes: [
       'apps/desktop/src/features/actions/kinds/pullRequest.ts',
-      'apps/desktop/src/features/actions/kinds/workflowRun.ts',
       'apps/desktop/src/shared/utils/verbs.ts',
     ],
   },

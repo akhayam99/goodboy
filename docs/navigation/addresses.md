@@ -108,8 +108,7 @@ A Branch address also carries `mountId`, null when no mount is known:
 4. The open page keeps its id in `diffMountId`, so `captureLocation` saves it by id
    with the id's current folder after a worktree moved.
 
-`trackOf` in `features/track/` reads one mount's github state, selected pull
-request, terminals and agents by `mountId`. The journeys are the rows of
+The journeys are the rows of
 `__tests__/surfaces/navigation-flows/target-identity.rows.tsx`.
 
 ## Push, amend, replace
