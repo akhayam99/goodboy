@@ -122,6 +122,15 @@ describe('nowNextOf', () => {
     });
   });
 
+  it('ends the free time at a coming focus block', () => {
+    const line = lineOf([
+      eventOf({ id: 'Deep work', from: 20, minutes: 30, calendarId: 'focus' }),
+      eventOf({ id: 'Northwind planning', from: 60, minutes: 30 }),
+    ]);
+
+    expect(line?.facts).toBe(`in 1h · free until ${formatClock({ at: NOW + 20 * MINUTE })}`);
+  });
+
   it('does not call a short wait free time', () => {
     const line = lineOf([eventOf({ id: 'Northwind planning', from: 10, minutes: 30 })]);
 

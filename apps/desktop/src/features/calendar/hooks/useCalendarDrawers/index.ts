@@ -1,5 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import { useAppStore } from '../../../../store';
+import { calendarEntryOf } from '../../../../store/slices/drawer/calendar/calendarEntryOf';
 import { isCalendarDrawer } from '../../../../store/slices/drawer/calendar/isCalendarDrawer';
 
 type EventParams = {
@@ -29,18 +30,20 @@ const closeCalendarDrawers = (): void => {
 };
 
 export const useCalendarDrawers = (): CalendarDrawers => {
-  const selectedId = useAppStore((state) =>
-    state.drawer?.kind === 'calendar-event' ? state.drawer.payload.eventId : null,
-  );
+  const selectedId = useAppStore((state) => {
+    const entry = calendarEntryOf({ state });
+    return entry?.kind === 'calendar-event' ? entry.payload.eventId : null;
+  });
 
-  const isNotesOpen = useAppStore((state) => state.drawer?.kind === 'calendar-notes');
+  const isNotesOpen = useAppStore((state) => calendarEntryOf({ state })?.kind === 'calendar-notes');
 
   useEffect(() => closeCalendarDrawers, []);
 
   const openEvent = useCallback(({ id }: EventParams) => {
-    const { drawer, openDrawer, closeDrawerEntry } = useAppStore.getState();
-    if (drawer?.kind === 'calendar-event' && drawer.payload.eventId === id) {
-      closeDrawerEntry({ entry: drawer });
+    const { openDrawer, closeDrawerEntry } = useAppStore.getState();
+    const entry = calendarEntryOf({ state: useAppStore.getState() });
+    if (entry?.kind === 'calendar-event' && entry.payload.eventId === id) {
+      closeDrawerEntry({ entry });
       return;
     }
     openDrawer({ kind: 'calendar-event', sessionId: null, payload: { eventId: id } });
@@ -57,9 +60,10 @@ export const useCalendarDrawers = (): CalendarDrawers => {
   }, []);
 
   const toggleNotes = useCallback(() => {
-    const { drawer, openDrawer, closeDrawerEntry } = useAppStore.getState();
-    if (drawer?.kind === 'calendar-notes') {
-      closeDrawerEntry({ entry: drawer });
+    const { openDrawer, closeDrawerEntry } = useAppStore.getState();
+    const entry = calendarEntryOf({ state: useAppStore.getState() });
+    if (entry?.kind === 'calendar-notes') {
+      closeDrawerEntry({ entry });
       return;
     }
     openDrawer({ kind: 'calendar-notes', sessionId: null, payload: { tab: 'yourList' } });

@@ -21,6 +21,9 @@ export const MeetingsHost = () => {
       return;
     }
     if (meetingsView.kind === 'meeting' && meetingsView.meetingId === target) {
+      if (useAppStore.getState().meetingPage?.meetingId !== target) {
+        void viewMeeting({ meetingId: target, tab: meetingsView.tab });
+      }
       return;
     }
     void viewMeeting({ meetingId: target });

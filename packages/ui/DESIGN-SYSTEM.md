@@ -428,8 +428,8 @@ A meeting chip sits at its start and spans its length at 52px an hour, as a tint
 one line: the title truncates and the start time follows it, and the full text
 (title, range, state) is the tooltip of the chip. A lane under 104px drops the
 time and under 72px the dot. The state is a dot mark with a tooltip, never a
-word. `hasCallLink` draws the link mark only while the chip is hovered or has
-focus (`group/chip`), and transcript and report marks follow the time; marks drop
+word. `hasCallLink` draws the link mark at rest, and transcript and report marks
+follow the time; marks drop
 under 60px of lane. `isJoinable` with `onJoin` draws Join on a chip over 42px
 tall and 176px of lane. `phase` and `reply` set the look through `blockLookOf`:
 past is transparent with `muted-foreground` text (never an opacity, so it keeps

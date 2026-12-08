@@ -180,16 +180,15 @@ describe('the range the calendar page opens on', () => {
     expect(ranges.every((range) => range.from >= TODAY)).toBe(true);
   });
 
-  it('reads only the days on screen when the day view is chosen', async () => {
+  it('keeps the loaded week when the day view is chosen', async () => {
     showPage();
     await inGrid.findByText('Harborline weekly sync');
     ranges.length = 0;
 
     await act(async () => pressShortcut({ id: 'calendar.day' }));
 
-    await waitFor(() =>
-      expect(ranges).toContainEqual({ from: TODAY, to: dayStartOf({ at: TODAY, dayOffset: 1 }) }),
-    );
+    await inGrid.findByText('Harborline weekly sync');
+    expect(ranges).not.toContainEqual({ from: TODAY, to: dayStartOf({ at: TODAY, dayOffset: 1 }) });
   });
 
   it('steps one whole span back on purpose, then Today returns', async () => {

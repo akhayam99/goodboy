@@ -39,7 +39,7 @@ import { useAppStore } from '../../../store';
 import { selectDockDrawer } from '../../../store/slices/drawer/selectDockDrawer';
 import { drawerSizingOf } from '../../../store/slices/drawer/drawerSizingOf';
 import { drawerKey } from '../../../store/slices/drawer/drawerKey';
-import { isCalendarDrawer } from '../../../store/slices/drawer/calendar/isCalendarDrawer';
+import { calendarEntryOf } from '../../../store/slices/drawer/calendar/calendarEntryOf';
 import { DrawerHost } from '../DrawerHost';
 import type { StudioPlacement } from './studioPlacement';
 
@@ -53,11 +53,10 @@ type Props = {
 export const StudioFrame = ({ kind, onClose, children, placement = 'cover' }: Props) => {
   const [chrome, setChrome] = useState<StudioChrome | null>(null);
   const [hostedSpec, setDrawerSpec] = useState<StudioDrawerSpec | null>(null);
-  const calendarKey = useAppStore((state) =>
-    kind === 'calendar' && state.drawer !== null && isCalendarDrawer({ entry: state.drawer })
-      ? drawerKey(state.drawer)
-      : null,
-  );
+  const calendarKey = useAppStore((state) => {
+    const entry = kind === 'calendar' ? calendarEntryOf({ state }) : null;
+    return entry === null ? null : drawerKey(entry);
+  });
   const drawerSpec: StudioDrawerSpec | null =
     hostedSpec ??
     (calendarKey === null

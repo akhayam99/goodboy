@@ -153,7 +153,10 @@ export const nowNextOf = ({ events, roles, now }: Params): NowNextLine | null =>
 
   if (upcoming !== undefined) {
     const wait = untilDurationOf({ start: upcoming.event.start, now });
-    const busy = meetings.map((item) => ({ start: item.event.start, end: item.event.end }));
+    const busy = [...meetings, ...focus].map((item) => ({
+      start: item.event.start,
+      end: item.event.end,
+    }));
     const gap = freeGapsOf({ busy, from: now, to: dayEnd, minMs: FREE_MIN_MS }).find(
       (candidate) => candidate.start === now,
     );

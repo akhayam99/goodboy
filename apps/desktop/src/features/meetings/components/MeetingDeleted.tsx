@@ -12,11 +12,19 @@ type Props = {
 export const MeetingDeleted = ({ meetingId }: Props) => {
   const [isRestoring, setIsRestoring] = useState(false);
   const openDrawer = useAppStore((state) => state.openDrawer);
+  const showMeetingList = useAppStore((state) => state.showMeetingList);
+  const isFullPage = useAppStore(
+    (state) => state.meetingsView.kind === 'meeting' && state.meetingsView.meetingId === meetingId,
+  );
   const restoreMeeting = useAppStore((state) => state.restoreMeeting);
   const undo = useAppStore((state) => state.meetingUndos[meetingId]);
   const hasUndo = undo !== undefined;
   const copy = deletedLineOf({ minutes: undo?.minutes ?? 0 });
   const showMeetings = (): void => {
+    if (isFullPage) {
+      showMeetingList();
+      return;
+    }
     openDrawer({ kind: 'calendar-notes', sessionId: null, payload: { tab: 'meetings' } });
   };
   const restore = async (): Promise<void> => {

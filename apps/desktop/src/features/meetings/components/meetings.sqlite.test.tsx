@@ -445,6 +445,19 @@ describe('the Meetings page', () => {
     expect(screen.queryByRole('button', { name: 'Delete transcript' })).toBeNull();
   });
 
+  it('loads the page of a meeting again when a drawer left another meeting in the slot', async () => {
+    const sync = await openedId({ event: SYNC });
+    await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
+    await useAppStore.getState().viewMeeting({ meetingId: sync });
+    useAppStore.setState({
+      meetingPage: { status: 'loading', meetingId: brandId({ value: 'meeting-other' }) },
+    });
+    render(<MeetingsHost />);
+
+    await waitFor(() => expect(useAppStore.getState().meetingPage?.meetingId).toBe(sync));
+    expect(await screen.findByRole('tab', { name: 'Notes' })).toBeTruthy();
+  });
+
   it('shows no Undo for a meeting that another window deleted', async () => {
     const sync = await openedId({ event: SYNC });
     await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
@@ -458,6 +471,23 @@ describe('the Meetings page', () => {
 
     expect(await screen.findByText('This meeting was deleted.')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+  });
+
+  it('opens the meetings list from Show meetings on the full page, not an unseen drawer', async () => {
+    const sync = await openedId({ event: SYNC });
+    await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
+    await useAppStore.getState().viewMeeting({ meetingId: sync });
+    render(<MeetingsHost />);
+    await screen.findByRole('tab', { name: 'Notes' });
+    await storySqlite().execute('DELETE FROM meetings WHERE id = ?', [sync]);
+    act(() => {
+      window.dispatchEvent(new Event('focus'));
+    });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Show meetings' }));
+
+    expect(useAppStore.getState().meetingsView.kind).toBe('list');
+    expect(useAppStore.getState().drawer).toBeNull();
   });
 
   it('shows This meeting was deleted when another window deleted it and the window gets focus', async () => {

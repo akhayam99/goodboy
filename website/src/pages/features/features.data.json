@@ -432,7 +432,7 @@
         },
         {
           "title": "The meeting page",
-          "text": "Open meeting in a calendar event drawer opens the page of that meeting.",
+          "text": "Open meeting in a calendar event drawer swaps the drawer for that meeting, and the week stays beside it.",
           "group": "Meetings",
           "also": "the meeting page"
         },
