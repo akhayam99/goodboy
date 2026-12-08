@@ -1,0 +1,26 @@
+{
+  "apps/desktop/src/features/impact/components/ImpactStudio": {
+    "pageSidePadding": 2,
+    "controlSidePadding": 0
+  },
+  "apps/desktop/src/features/notifications/components/NotificationsStudio": {
+    "pageSidePadding": 4,
+    "controlSidePadding": 0
+  },
+  "apps/desktop/src/features/session/components/SessionOverviewPane": {
+    "pageSidePadding": 0,
+    "controlSidePadding": 2
+  },
+  "apps/desktop/src/features/session/components/SessionWorkspace/parts": {
+    "pageSidePadding": 3,
+    "controlSidePadding": 1
+  },
+  "apps/desktop/src/features/session/components/SessionWorkspace/parts/FileVersionsPane": {
+    "pageSidePadding": 3,
+    "controlSidePadding": 1
+  },
+  "apps/desktop/src/features/settings/components/SettingsStudio": {
+    "pageSidePadding": 0,
+    "controlSidePadding": 1
+  }
+}

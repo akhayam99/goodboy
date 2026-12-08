@@ -1,3 +1,21 @@
+export const SPACE_PX = {
+  tight: 8,
+  default: 16,
+  section: 32,
+  inset: 24,
+} as const;
+
+export const EDGE_PX = {
+  text: SPACE_PX.inset,
+  actionsEnd: SPACE_PX.inset,
+  cardBleed: SPACE_PX.default,
+  rowBleed: 12,
+} as const;
+
+export const BOARD_LANE_GAP_PX = SPACE_PX.default;
+
+export const PANE_GROUPS_GAP_PX = SPACE_PX.section;
+
 export const BOARD_LANE_MIN_REM = 12.25;
 
 export const BOARD_LANE_MAX_REM = 20;

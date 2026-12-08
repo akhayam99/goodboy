@@ -878,6 +878,48 @@ compositing layer and is drawn on the device pixel grid. So a fractional box
 snaps to whole pixels when the transition starts, and snaps back when it ends.
 That shows up as a one pixel bounce on every icon in the column.
 
+On top of the base sit six roles. Each has a name, and a name says the role to
+whoever reads the diff.
+
+| Role     | px  | Written as                               | Used for                                                                                   |
+| -------- | --- | ---------------------------------------- | ------------------------------------------------------------------------------------------ |
+| hairline | 2   | `gap-0.5`, raw                           | stacked rows that almost touch                                                             |
+| inner    | 4   | `gap-1`, raw                             | an icon and its text inside one control                                                    |
+| tight    | 8   | `gap-tight`                              | a label and its field or value, rows of one list, chips, a section heading and its content |
+| default  | 16  | `gap-default`, `p-default`, `pb-default` | fields of a form, cards in a grid, related blocks, the padding of a card or a drawer       |
+| section  | 32  | `gap-section`, `pb-section`              | between sections, a reading page head and its body                                         |
+| inset    | 24  | `px-inset`, `pb-inset`, `py-inset`       | the side and the bottom of a page, the top and bottom of a dialog                          |
+
+The names live in the `@theme` block of `apps/desktop/src/styles.css`
+(`--spacing-tight`, `--spacing-default`, `--spacing-section`, `--spacing-inset`),
+which is the one source. `SPACE_PX` in `packages/ui/src/paneRhythm.ts` mirrors
+them for code that does arithmetic, and `cn` knows them, so `cn('gap-2', 'gap-tight')`
+keeps one class. `spacing-tokens.test.ts` compares the three.
+
+A page uses tight, default and section between blocks, and nothing else. A
+heading sits tight (8) on the content it names and section (32) below the
+previous section, so it belongs to what follows. The padding of a body row is
+8 to 12, a card is 16, a page head is the 24 inset with 32 under the title.
+
+The 12 is not a gap and not a card padding. It stays only as `px-3`, `pl-3` and
+`pr-3`, the lateral padding of a control or a one-line row. `gap-3`, `gap-5`,
+`gap-6`, `p-3`, `py-3`, `pt-3`, `pb-3`, `p-5`, `py-5` and `pb-5` are gone, and so
+are 20, 28, 40 and 48. A spacing name is a gap or a padding, never a size:
+`size-tight` and `w-section` fail.
+
+Four guards hold the scale, each with a baseline that only falls:
+
+| Guard                | Where                                           | Fails on                                                                                                 |
+| -------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `gap-off-scale`      | `scripts/rules/forbiddenPatterns.mjs`           | `gap-3` and `gap-6`, with `gap-x`, `gap-y` and a variant prefix                                          |
+| `padding-off-scale`  | `scripts/rules/forbiddenPatterns.mjs`           | `p-3`, `py-3`, `pt-3`, `pb-3`, `p-5`, `py-5`, `pb-5`, `pl-7`, `pb-10`, `pb-12` and the like              |
+| `raw-layout-spacing` | `scripts/rules/forbiddenPatterns.mjs`           | a raw `gap-2`, `gap-4`, `gap-8`, a raw `p`, `px`, `py`, `pt` or `pb` of 4, 6 or 8, a name used as a size |
+| `page-gap-values`    | `__tests__/regressions/page-gap-values.test.ts` | a page folder with more than three gap values between blocks                                             |
+
+`scripts/spacing-codemod.mjs` renames the on scale classes and applies the audit
+fix for the off scale ones, folder by folder. It runs as a dry run unless you pass
+`--write`.
+
 ## Icon ladder and row scale
 
 An icon is one of five sizes, `ICON_SIZE` in `packages/ui/src/iconSize.ts`
@@ -973,20 +1015,62 @@ size and is not an icon here. A row, one line or a menu row, is 24, 28, 32, 36,
 ## Gap scale
 
 One limited scale where each step has a meaning. Never an arbitrary value, and
-never 20, 28 or 40px.
+never 12, 20, 24, 28 or 40px between siblings.
 
-| token   | px  | separates                                    |
-| ------- | --- | -------------------------------------------- |
-| `gap-1` | 4   | a tight group: icon plus label               |
-| `gap-2` | 8   | controls in a row, the parts of a chip       |
-| `gap-3` | 12  | rows in a list, the fields of a form         |
-| `gap-4` | 16  | controls, or related blocks                  |
-| `gap-6` | 24  | sections (`PANE_RHYTHM.stack`)               |
-| `gap-8` | 32  | a header zone from a body zone, page regions |
+| Role     | px  | Written as    | Separates                                                                       |
+| -------- | --- | ------------- | ------------------------------------------------------------------------------- |
+| hairline | 2   | `gap-0.5`     | stacked rows that almost touch                                                  |
+| inner    | 4   | `gap-1`       | an icon and its text inside one control                                         |
+| tight    | 8   | `gap-tight`   | a label from its field or value, the rows of one list, chips, controls in a row |
+| default  | 16  | `gap-default` | the fields of a form, cards in a grid, related blocks                           |
+| section  | 32  | `gap-section` | sections, a reading page head from its body                                     |
+| inset    | 24  | `px-inset`    | not a gap: the side and the bottom of a page, a dialog                          |
 
-`gap-0.5` (2px) stays for a hairline gap between stacked rows. `gap-5`, `gap-7`,
-`gap-10` and their `gap-x`, `gap-y`, `space-x` and `space-y` twins fail
-`scale-rules.test.ts`.
+A page uses tight, default and section between blocks. Two sections never sit
+24 and 32 apart on one screen.
+
+`gap-3` and `gap-6` are banned for siblings: `gap-off-scale` counts them and
+the count only falls. `gap-5`, `gap-7`, `gap-10` and their `gap-x`, `gap-y`,
+`space-x` and `space-y` twins fail `scale-rules.test.ts`. A raw `gap-2`,
+`gap-4` or `gap-8` is written with its name, which `raw-layout-spacing` counts.
+
+## Column edges
+
+A page lines up on both axes. The gaps give the vertical rhythm. The column
+edges give the horizontal one: the head title, the section headings, the text of
+a row, the content of a card and the right edge of the actions all sit on the
+same x. `EDGE_PX` in `packages/ui/src/paneRhythm.ts` holds the numbers, measured
+from the edge of the pane.
+
+| Token                | px  | Who uses it                                                                                            |
+| -------------------- | --- | ------------------------------------------------------------------------------------------------------ |
+| `EDGE_PX.text`       | 24  | the x of the head title, a section heading, the text of a row, the content of a card (`px-inset`)      |
+| `EDGE_PX.actionsEnd` | 24  | the right edge of the actions column of a head, a row or a card, from the right edge of the pane       |
+| `EDGE_PX.cardBleed`  | 16  | how far a card fill reaches past the text x: the card padding (`p-default`), so the fill starts at x 8 |
+| `EDGE_PX.rowBleed`   | 12  | how far a row hover fill reaches past the text x: the row padding (`px-3`), so the fill starts at x 12 |
+
+The rule is one sentence: text sits on the page inset, and a surface paints
+outward from the text by its own padding. A card whose content starts at 24 has
+its fill start at 8, which is on the 8px grid. A row hover is a state, not a
+block, so its edge at 12 is the one place the grid does not apply.
+
+A surface bleeds with an inset layer, `before:absolute before:-inset-x-4` for a
+card and `before:-inset-x-3` for a row. It never bleeds with a margin, because
+`sibling-margin` counts a negative margin like any other. The row height stays
+28, 32 or 48, and every block still ends on the 8px grid.
+
+How the numbers were chosen. The session Overview column was read from its
+classes: the page body sits on the 24 inset, a `SectionHeader` starts at the
+column edge, and a card (`OVERVIEW_CARD_SURFACE`, `p-4`) fills from the column
+edge, so its text starts 16 in. The heading and the card text are on two x
+today, which this table removes. No browser was available to measure the demo
+scene, and jsdom has no layout, so no test measures pixels. Re-measure the
+column in the demo with `?scene=overview-full` when a page unit lands.
+
+`column-edges.test.ts` reads source for each folder that holds a `<PaneShell`.
+It counts the side padding a page file sets that is not `px-inset`, and a `px-3`,
+`pl-3` or `pr-3` on a `button`, `Button` or `IconButton`. Each count has a
+baseline per folder, and the area units lower it.
 
 ## Page frame
 

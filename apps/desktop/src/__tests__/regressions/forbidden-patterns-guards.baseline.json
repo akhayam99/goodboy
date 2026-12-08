@@ -47,6 +47,9 @@
   "diff-font-sans": {},
   "page-title-row": {},
   "half-step-spacing": {},
+  "gap-off-scale": {},
+  "padding-off-scale": {},
+  "raw-layout-spacing": {},
   "hand-written-age": {},
   "rust-else": {
     "apps/desktop/src-tauri/src/history/trial.rs": 1,

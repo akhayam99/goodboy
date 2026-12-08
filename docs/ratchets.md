@@ -140,6 +140,9 @@ counts of the original rules over files they did not scan before (tests, CSS,
 | `unused-import`                              | an imported name nothing in the file reads                        | own      |
 | `entity-keyed-setting`                       | a `settings` key built with a workspace, project or session id    | own      |
 | `raw-color`                                  | a hex or `oklch(`, `rgb(`, `hsl(` colour in product TS and TSX    | own      |
+| `gap-off-scale`                              | `gap-3` and `gap-6`, with `gap-x`, `gap-y` and variant prefixes   | core     |
+| `padding-off-scale`                          | `p-3`, `py-3`, `pt-3`, `pb-3`, `p-5`, `pb-10` and the like        | core     |
+| `raw-layout-spacing`                         | a raw `gap-2`, `gap-4`, `px-6`, `pb-8`, or a name as a size       | core     |
 | `rust-else`                                  | `} else` in `src-tauri/src` and `src-tauri/examples`              | guards   |
 | `sibling-margin`                             | `m*-` and `ml-auto` classes in TSX and CSS (`mx-auto` is allowed) | guards   |
 | `optical-nudge`                              | a `mt-0.5` or `-mt-px` nudge, counted apart from `sibling-margin` | guards   |
@@ -167,6 +170,13 @@ The prefixes `boolean-name` accepts and the lint accepts are one constant,
 
 Tests are scanned only by `comment` and `em-dash`. Every other rule skips a
 test file, unless its row above says otherwise.
+
+The three spacing rules (`gap-off-scale`, `padding-off-scale`,
+`raw-layout-spacing`) count every occurrence, not every line, in `apps/desktop/src`
+and `packages/ui/src`. They skip the mock scenes, tests and the website. The
+names they ask for are in [DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#spacing-scale).
+Their baselines start at the first measure and fall as each area unit migrates
+its folders. `scripts/spacing-codemod.mjs` does the mechanical part.
 
 `hook-folder` allows the sibling case of [file-system.md](file-system.md):
 `Name/useName.ts` beside its component.
@@ -202,6 +212,9 @@ test file, unless its row above says otherwise.
 | `popover-widths.baseline.json`                           | popover widths off the scale                                                                              |
 | `row-hover-copies.baseline.json`                         | hand-copied row hover styles                                                                              |
 | `scale-rules.baseline.json`                              | type, icon and spacing scale violations                                                                   |
+| `page-gap-values.baseline.json`                          | per page folder, the gap values off 8, 16 and 32 when it has more than three                              |
+| `column-edges.baseline.json`                             | per page folder, side padding a page file adds beyond `px-inset`, and a `px-3` on a button                |
+| `spacing-tokens.test.ts`                                 | the four spacing names in `styles.css`, `SPACE_PX` and `cn`; no baseline, it stays at zero                |
 | `disabled-opacity.baseline.json`                         | a disabled control dimmed by hand, not by the role                                                        |
 | `tone-opacity.baseline.json`                             | a tone with an opacity modifier (`bg-danger/10`) instead of its step token                                |
 | `no-warning-icon-empty-state.test.ts`                    | an `EmptyState` with a warning glyph, where a failed load is an `ErrorStrip`                              |

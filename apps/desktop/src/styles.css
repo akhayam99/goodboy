@@ -208,6 +208,10 @@
   --color-syntax-regex: oklch(0.8 0.12 125);
 
   --spacing: 4px;
+  --spacing-tight: 8px;
+  --spacing-default: 16px;
+  --spacing-section: 32px;
+  --spacing-inset: 24px;
 
   --text-3xs: 10px;
   --text-3xs--line-height: 14px;

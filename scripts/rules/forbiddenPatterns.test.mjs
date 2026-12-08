@@ -244,6 +244,125 @@ describe('sibling-margin', () => {
   });
 });
 
+describe('spacing scale guards', () => {
+  const tsx = 'apps/desktop/src/features/x/Row.tsx';
+  const uiTsx = 'packages/ui/src/components/Row.tsx';
+
+  it('gap-off-scale counts every gap-3 and gap-6, with axis and variant prefixes', () => {
+    const id = 'gap-off-scale';
+    assert.equal(count({ id, path: tsx, text: '<div className="flex gap-3">' }), 1);
+    assert.equal(count({ id, path: tsx, text: '<div className="grid gap-6">' }), 1);
+    assert.equal(count({ id, path: tsx, text: '<div className="gap-x-3 gap-y-6">' }), 2);
+    assert.equal(count({ id, path: tsx, text: '<div className="md:gap-3 hover:gap-6">' }), 2);
+    assert.equal(count({ id, path: uiTsx, text: "cn('flex gap-3', open && 'gap-6')" }), 2);
+    assert.equal(
+      count({ id, path: tsx, text: '<div className="flex gap-1 gap-2 gap-4 gap-8">' }),
+      0,
+    );
+    assert.equal(count({ id, path: tsx, text: '<div className="gap-30 gap-3.5 gap-tight">' }), 0);
+    assert.equal(count({ id, path: tsx, text: '<div className="my-gap-3 xgap-3">' }), 0);
+  });
+
+  it('gap-off-scale leaves tests, MockScene and other trees alone', () => {
+    const id = 'gap-off-scale';
+    assert.equal(count({ id, path: 'apps/desktop/src/a/Row.test.tsx', text: "'gap-3'" }), 0);
+    assert.equal(
+      count({
+        id,
+        path: 'apps/desktop/src/app/components/MockScene/scenes/a.tsx',
+        text: "'gap-3'",
+      }),
+      0,
+    );
+    assert.equal(
+      countFor({
+        rule: rule({ id }),
+        file: readSource({ path: 'website/src/pages/a.tsx', text: "'gap-3'" }),
+      }),
+      0,
+    );
+  });
+
+  it('padding-off-scale flags 12 as a spacer or a card pad and 20 and up, not lateral 12', () => {
+    const id = 'padding-off-scale';
+    const flagged = [
+      'p-3',
+      'py-3',
+      'pt-3',
+      'pb-3',
+      'p-5',
+      'py-5',
+      'pb-5',
+      'pl-7',
+      'pb-10',
+      'pb-12',
+    ];
+    flagged.forEach((name) => {
+      assert.equal(count({ id, path: tsx, text: `<div className="${name}">` }), 1, name);
+    });
+    assert.equal(count({ id, path: tsx, text: '<div className="md:p-3 hover:pb-5">' }), 2);
+    ['px-3', 'pl-3', 'pr-3', 'p-2', 'p-4', 'px-6', 'pb-8', 'pt-px', 'p-0.5', 'pb-inset'].forEach(
+      (name) => {
+        assert.equal(count({ id, path: tsx, text: `<div className="${name}">` }), 0, name);
+      },
+    );
+    assert.equal(count({ id, path: tsx, text: '<div className="top-3 gap-3 snap-5">' }), 0);
+  });
+
+  it('raw-layout-spacing wants a name for gap 8, 16, 32 and padding 16, 24, 32', () => {
+    const id = 'raw-layout-spacing';
+    [
+      'gap-2',
+      'gap-4',
+      'gap-8',
+      'gap-x-2',
+      'gap-y-4',
+      'p-4',
+      'px-6',
+      'py-8',
+      'pt-4',
+      'pb-6',
+    ].forEach((name) => {
+      assert.equal(count({ id, path: tsx, text: `<div className="${name}">` }), 1, name);
+    });
+    assert.equal(count({ id, path: tsx, text: '<div className="flex gap-2 px-4 md:pb-8">' }), 3);
+    [
+      'gap-tight',
+      'gap-default',
+      'gap-section',
+      'p-default',
+      'px-inset',
+      'pb-inset',
+      'pb-section',
+      'gap-0.5',
+      'gap-1',
+      'p-1',
+      'p-2',
+      'px-3',
+      'pl-4',
+      'pr-6',
+    ].forEach((name) => {
+      assert.equal(count({ id, path: tsx, text: `<div className="${name}">` }), 0, name);
+    });
+  });
+
+  it('raw-layout-spacing forbids a spacing name used as a size', () => {
+    const id = 'raw-layout-spacing';
+    ['size-tight', 'w-section', 'h-default', 'min-w-inset', 'max-h-section'].forEach((name) => {
+      assert.equal(count({ id, path: tsx, text: `<div className="${name}">` }), 1, name);
+    });
+    assert.equal(count({ id, path: tsx, text: '<div className="size-4 w-full gap-tight">' }), 0);
+  });
+
+  it('names the file and the class that grew', () => {
+    const file = readSource({ path: tsx, text: '<div className="flex gap-3 pb-5">' });
+    const offenses = ['gap-off-scale', 'padding-off-scale'].map((id) =>
+      matchedLineNumbers({ rule: rule({ id }), file }),
+    );
+    assert.deepEqual(offenses, [[1], [1]]);
+  });
+});
+
 describe('optical-nudge', () => {
   const id = 'optical-nudge';
   const tsx = 'apps/desktop/src/features/x/Row.tsx';
@@ -597,6 +716,9 @@ const FIXTURES = {
     allowed: '<h1 className="text-heading">',
   },
   'half-step-spacing': { path: TS, flagged: "'p-1.5'", allowed: "'p-2'" },
+  'gap-off-scale': { path: TS, flagged: "'gap-3'", allowed: "'gap-tight'" },
+  'padding-off-scale': { path: TS, flagged: "'pb-5'", allowed: "'pb-inset'" },
+  'raw-layout-spacing': { path: TS, flagged: "'gap-4'", allowed: "'gap-default'" },
   'hand-written-age': {
     path: TS,
     flagged: 'const label = `${minutes} minutes ago`;',
