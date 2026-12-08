@@ -1,0 +1,57 @@
+{
+  "see-also-line": {
+    "features/connections/components/ConnectionsIndex/index.tsx": 1,
+    "features/providers/components/ProviderStudio/DefaultsPanel/ConnectionsPointer.tsx": 1
+  },
+  "also-sent-line": {
+    "features/workflows/components/WorkflowRulesPanel/RulesGuidanceBand.tsx": 1
+  },
+  "settings-rail-link": {
+    "features/settings/components/SettingsStudio/SettingsRailPageGroup.tsx": 1
+  },
+  "cost-guide-link": {
+    "features/budget/components/spend/ProviderPanel.tsx": 1,
+    "features/budget/components/spend/SessionPanel.tsx": 1,
+    "features/impact/components/ImpactStudio/SpendPanel.tsx": 1
+  },
+  "connections-pointer": {
+    "features/providers/components/ProviderStudio/DefaultsPanel/index.tsx": 1
+  },
+  "run-defaults-are-in": {
+    "features/settings/components/SettingsStudio/settingsDirectory.ts": 2
+  },
+  "live-in-accounts": {
+    "features/providers/components/ProviderStudio/DefaultsPanel/ConnectionsPointer.tsx": 1
+  },
+  "model-each-role-uses": {
+    "features/connections/components/ConnectionsIndex/index.tsx": 1
+  },
+  "use-the-browser-menu": {
+    "features/settings/components/SettingsStudio/WorkspaceBrowserDataRow/index.tsx": 1,
+    "features/settings/settingRows.ts": 1
+  },
+  "review-in-storage": {
+    "features/settings/components/SettingsStudio/PlainFolderOptions/SavedVersionsLine.tsx": 1,
+    "features/storage/components/WorkspaceStorageNotice.tsx": 1
+  },
+  "how-cost-is-counted": {
+    "features/budget/components/spend/CostGuideLink.tsx": 1
+  },
+  "also-sent-to": {
+    "features/workflows/components/WorkflowGuidance/AlsoSentLine.tsx": 1
+  },
+  "tasks-stays-for": {
+    "features/capture/components/YourListPage/index.tsx": 1
+  },
+  "level-is-in-its-composer": {
+    "features/settings/components/SettingsStudio/MergeReachSection/index.tsx": 1
+  },
+  "this-guide": {
+    "features/settings/components/GuideStudio/startChapters.ts": 1
+  },
+  "where-the-control-is": {
+    "features/capture/components/YourListPage/index.tsx": 1,
+    "features/capture/YourListDrawerList.tsx": 1,
+    "features/settings/components/SettingsStudio/SettingsSearchResults/index.tsx": 1
+  }
+}
