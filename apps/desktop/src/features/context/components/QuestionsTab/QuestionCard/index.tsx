@@ -186,7 +186,7 @@ export const QuestionCard = ({
       style={{ outline: 'none' }}
       className={cn(
         '@container flex min-w-0 flex-col outline-none motion-safe:animate-fade-in',
-        isCompact && !isDocked && 'rounded-lg bg-subtle p-3',
+        isCompact && !isDocked && 'rounded-lg bg-subtle p-default',
         isCompact ? 'gap-2' : 'gap-4',
       )}
     >

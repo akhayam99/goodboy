@@ -634,7 +634,7 @@ export const CommandsBody = ({
                 <Divider orientation="vertical" className="hidden md:block" />
                 <aside
                   aria-label="Preview"
-                  className="hidden w-64 shrink-0 flex-col justify-between gap-3 p-3 md:flex"
+                  className="hidden w-64 shrink-0 flex-col justify-between gap-default p-default md:flex"
                 >
                   <EntryPreview entry={selected.item} subject={subject} />
                   <PreviewHints
