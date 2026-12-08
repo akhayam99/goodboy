@@ -29,7 +29,7 @@ type RowProps = {
 };
 
 const PreflightRow = ({ label, value, isPending }: RowProps) => (
-  <div className="flex min-w-0 items-baseline gap-2">
+  <div className="flex min-w-0 items-baseline gap-tight">
     <dt className="w-12 shrink-0">
       <Eyebrow label={label} muted />
     </dt>
@@ -78,8 +78,8 @@ export const MountPreflightCard = ({
   const activity = activityLabel({ project, status: state.status, isBusy });
 
   return (
-    <section aria-label={`Mount ${project.name}`} className="flex flex-col gap-2 px-3 py-2">
-      <header className="flex min-w-0 items-center gap-2">
+    <section aria-label={`Mount ${project.name}`} className="flex flex-col gap-tight px-3 py-2">
+      <header className="flex min-w-0 items-center gap-tight">
         <GlyphIcon size={ICON_SIZE.row} aria-hidden className="shrink-0 text-muted-foreground" />
         <span className="min-w-0 truncate text-body text-foreground">{project.name}</span>
       </header>

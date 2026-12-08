@@ -23,7 +23,7 @@ export const ProjectBlock = ({ block, hasMergeDoor, hasRemoveDoor, onToggleFold 
       role="group"
       aria-label={name}
       data-board-project={name}
-      className="flex min-w-0 flex-col gap-1 rounded-lg bg-subtle p-2"
+      className="flex min-w-0 flex-col gap-tight rounded-lg bg-subtle p-default"
     >
       <BoardProjectHead
         projectId={block.projectId}
@@ -44,7 +44,7 @@ export const ProjectBlock = ({ block, hasMergeDoor, hasRemoveDoor, onToggleFold 
         <BoardTile key={rowId} rowId={rowId} />
       ))}
       {block.isFoldable ? (
-        <div className="flex px-2">
+        <div className="flex px-3">
           <Button size="sm" variant="quiet" onClick={onToggleFold}>
             {block.hiddenCount > 0 ? `Show ${block.hiddenCount} more` : 'Show fewer'}
           </Button>

@@ -95,12 +95,12 @@ export const ProjectBlocks = ({
     <section
       aria-label={NAMES.projects}
       data-slot="project-blocks"
-      className="relative flex min-w-0 flex-col gap-2"
+      className="relative flex min-w-0 flex-col gap-tight"
     >
-      <div className="flex h-7 min-w-0 items-center justify-between gap-2">
+      <div className="flex h-7 min-w-0 items-center justify-between gap-tight">
         <SectionLabel label={NAMES.projects} headingLevel={2} />
         {session.archivedAt == null ? (
-          <div data-section-actions="" className="flex min-w-0 items-center gap-2">
+          <div data-section-actions="" className="flex min-w-0 items-center gap-tight">
             <MountProjectAction
               sessionId={sessionId}
               workspaceId={session.workspaceId}

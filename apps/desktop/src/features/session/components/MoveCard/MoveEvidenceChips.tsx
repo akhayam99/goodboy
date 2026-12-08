@@ -39,8 +39,8 @@ export const MoveEvidenceChips = ({ sessionId, evidence }: Props) => {
   const shown = openIndex === null ? null : evidence[openIndex];
   const lines = shown === undefined || shown === null ? [] : evidenceLinesOf({ item: shown });
   return (
-    <div data-move-evidence="" className="flex min-w-0 flex-col gap-2">
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
+    <div data-move-evidence="" className="flex min-w-0 flex-col gap-tight">
+      <div className="flex min-w-0 flex-wrap items-center gap-tight">
         {evidence.map((item, index) => {
           const isOpen = openIndex === index;
           if (item.kind === 'quiet') {

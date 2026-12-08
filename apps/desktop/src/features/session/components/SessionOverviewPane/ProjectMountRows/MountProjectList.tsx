@@ -207,7 +207,7 @@ export const MountProjectList = ({
                           setSelectedProjectId(project.id);
                         }}
                         className={cn(
-                          'flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-body text-foreground',
+                          'flex w-full items-center gap-tight rounded-md px-3 py-2 text-left text-body text-foreground',
                           ROW_INTERACTIVE,
                         )}
                       >

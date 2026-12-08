@@ -30,7 +30,7 @@ const flatTextOf = ({ text }: FlatTextParams): string =>
   inlineMarkdownText({ text }).replace(/\s+/g, ' ').trim();
 
 const ROW = cn(
-  'flex min-w-0 items-center gap-2 rounded-md text-left motion-safe:transition-colors hover:bg-hover',
+  'flex min-w-0 items-center gap-tight rounded-md text-left motion-safe:transition-colors hover:bg-hover',
   FOCUS_RING,
 );
 
@@ -106,7 +106,7 @@ export const GoalTeaser = ({ session }: Props) => {
         placement="inline"
         icon={CONCEPT_ICONS.goal}
         title={
-          <span className="flex min-w-0 items-center gap-2">
+          <span className="flex min-w-0 items-center gap-tight">
             <span className="shrink-0">Write the title and goal from</span>
             <Chip tone="neutral" kind="id" label={proposal.label} />
             {source !== undefined && source.title.trim() !== '' ? (

@@ -57,7 +57,7 @@ export const LapPublishNotice = ({ sessionId, project, stage }: Props) => {
   };
 
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-tight">
       <Notice
         tone="info"
         placement="inline"

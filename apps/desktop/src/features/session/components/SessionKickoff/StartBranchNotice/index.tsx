@@ -13,7 +13,7 @@ export const StartBranchNotice = ({ workspaceId, isDisabled }: Props) => {
     return null;
   }
   return (
-    <section aria-label="Branch" className="flex min-w-0 flex-col gap-2">
+    <section aria-label="Branch" className="flex min-w-0 flex-col gap-tight">
       {facts === null ? null : (
         <ExistingBranchNotice
           facts={facts}

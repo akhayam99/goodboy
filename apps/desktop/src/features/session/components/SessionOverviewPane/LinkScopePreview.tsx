@@ -30,8 +30,8 @@ export const LinkScopePreview = ({
   onLink,
   onCancel,
 }: Props) => (
-  <div aria-label="Link preview" className="flex flex-col gap-2 px-3 py-3">
-    <div className="flex min-w-0 items-center gap-2">
+  <div aria-label="Link preview" className="flex flex-col gap-tight p-default">
+    <div className="flex min-w-0 items-center gap-tight">
       <TaskLinkChip provider={provider} identifier={identifier} />
       <span className="truncate text-meta text-muted-foreground">not on a branch yet</span>
     </div>
@@ -68,7 +68,7 @@ export const LinkScopePreview = ({
         </>
       )}
     </p>
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-tight">
       <Button size="sm" variant="primary" disabled={isLinking || isDuplicate} onClick={onLink}>
         {`Link ${identifier}`}
       </Button>

@@ -28,7 +28,7 @@ export const NowSection = ({ sessionId, model }: Props) => {
     <section
       aria-label={NAMES.nowSection}
       data-overview-section="now"
-      className="flex min-w-0 flex-col gap-1"
+      className="flex min-w-0 flex-col gap-tight"
     >
       <span className="flex h-7 items-center">
         <SectionLabel label={NAMES.nowSection} headingLevel={2} />
@@ -42,7 +42,7 @@ export const NowSection = ({ sessionId, model }: Props) => {
             const agentId = brandId<AgentId>({ value: row.agentId });
             navigate({ to: agentPlace({ sessionId, agentId }) });
           }}
-          className="min-h-8 min-w-0 items-center gap-2 px-2"
+          className="min-h-8 min-w-0 items-center gap-tight px-2"
         >
           {row.depth === 1 ? <span aria-hidden className="w-4 shrink-0" /> : null}
           <StatusDot tone={STAGE_TONE.running} size="sm" pulsing />
@@ -68,7 +68,7 @@ export const NowSection = ({ sessionId, model }: Props) => {
         <span
           key={wait.id}
           data-now-wait={wait.isHot ? 'hot' : 'quiet'}
-          className="flex min-h-7 min-w-0 items-center gap-2 px-2 text-meta text-muted-foreground"
+          className="flex min-h-7 min-w-0 items-center gap-tight px-2 text-meta text-muted-foreground"
         >
           {wait.isHot ? <StatusDot tone={STAGE_TONE.attention} size="sm" /> : null}
           <TruncatedText className="min-w-0 flex-1">{wait.text}</TruncatedText>

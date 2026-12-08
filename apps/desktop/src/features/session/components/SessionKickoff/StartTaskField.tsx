@@ -34,7 +34,7 @@ export const StartTaskField = ({
   const patchSessionDraft = useAppStore((state) => state.patchSessionDraft);
 
   return (
-    <section aria-label={START_KIND_COPY.goal} className="flex flex-col gap-2">
+    <section aria-label={START_KIND_COPY.goal} className="flex flex-col gap-tight">
       <DraftTasks workspaceId={workspaceId} />
       <PromptField
         kind="message"

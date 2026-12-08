@@ -30,8 +30,8 @@ export const UnassignedNote = ({ note, targets, onMove, onDiscard }: Props) => {
   const [only] = targets;
 
   return (
-    <li className="flex min-w-0 flex-col gap-2 rounded-lg border border-border-soft bg-elevated px-3 py-2">
-      <div className="flex min-w-0 items-start gap-3">
+    <li className="flex min-w-0 flex-col gap-tight rounded-lg border border-border-soft bg-elevated p-default">
+      <div className="flex min-w-0 items-start gap-default">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <span className="truncate font-mono text-meta text-muted-foreground">
             {lineOf({ filePath: note.filePath, line: note.anchor?.lineNumber })}

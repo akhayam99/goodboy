@@ -57,7 +57,7 @@ export const ClosedWorktreeNotice = ({ sessionId, row, controls }: Props) => {
   const actions = [...inline, ...remove];
 
   return (
-    <div data-closed-worktree={row.mountId} className="flex min-w-0 flex-col gap-2">
+    <div data-closed-worktree={row.mountId} className="flex min-w-0 flex-col gap-tight">
       <Notice
         role="status"
         placement="inline"

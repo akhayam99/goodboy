@@ -22,7 +22,7 @@ export const TaskPickerList = ({ listId, view, activeKey, onActivate, onPick }: 
       {view.groups.map((group) => (
         <div key={group.provider} role="presentation" className="flex flex-col">
           {view.isGrouped ? (
-            <div role="presentation" className="flex items-center gap-2 px-2 pb-1 pt-2">
+            <div role="presentation" className="flex items-center gap-tight px-2 pb-1 pt-2">
               <Eyebrow label={integrationLabel({ provider: group.provider })} muted />
               <span className="text-meta tabular-nums text-faint-foreground">
                 {group.items.length}

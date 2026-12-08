@@ -79,7 +79,7 @@ export const GoalFromWorkCard = ({
   return (
     <section
       aria-label="Title and goal from linked work"
-      className="flex flex-col gap-3 rounded-md border border-border-soft bg-subtle p-3"
+      className="flex flex-col gap-tight rounded-md border border-border-soft bg-subtle p-default"
     >
       {entry === null || entry.status === 'loading' ? (
         <span role="status" className="text-meta text-shimmer">

@@ -13,7 +13,7 @@ import { SESSION_HEADER_ANCHOR, sessionObjectKey } from '../../../actions/kinds/
 
 const NO_TASKS: ReadonlyArray<SessionExternalTask> = [];
 
-const TITLE_LINE = 'relative inline-flex max-w-full min-w-0 items-baseline gap-2';
+const TITLE_LINE = 'relative inline-flex max-w-full min-w-0 items-baseline gap-tight';
 
 const TRAIL_LINE = 'text-meta text-muted-foreground hover:text-foreground';
 

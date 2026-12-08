@@ -175,7 +175,7 @@ export const TaskPickerPopover = ({
     >
       <PopoverPin edge="start">
         <div ref={sourcesRef} className="flex shrink-0 flex-col">
-          <div className="flex h-10 items-center gap-2 px-3 text-muted-foreground">
+          <div className="flex h-10 items-center gap-tight px-3 text-muted-foreground">
             <Search size={ICON_SIZE.control} aria-hidden className="shrink-0" />
             <input
               ref={searchRef}

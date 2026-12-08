@@ -15,7 +15,7 @@ export const OverviewLog = ({ session }: Props) => (
     data-overview-section="activity"
     className="flex flex-col gap-1"
   >
-    <span className="flex h-7 min-w-0 items-center justify-between gap-2">
+    <span className="flex h-7 min-w-0 items-center justify-between gap-tight">
       <SectionLabel label={NAMES.activitySection} headingLevel={2} />
       <Button
         size="sm"
