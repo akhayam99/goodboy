@@ -8,6 +8,7 @@ type Props = {
   readonly meta?: ReactNode;
   readonly description?: ReactNode;
   readonly actions?: ReactNode;
+  readonly guide?: ReactNode;
   readonly rowTestId?: string;
   readonly titleTestId?: string;
   readonly isHeading?: boolean;
@@ -47,6 +48,7 @@ export const PaneTitleRow = ({
   meta,
   description,
   actions,
+  guide,
   rowTestId,
   titleTestId,
   isHeading = true,
@@ -57,12 +59,12 @@ export const PaneTitleRow = ({
       data-slot="pane-title-row"
       data-testid={rowTestId}
       className={cn(
-        'flex min-w-0 items-center justify-between gap-3',
+        'flex min-w-0 items-center justify-between gap-default',
         isWrapping ? 'min-h-8' : PANE_RHYTHM.headerRow,
       )}
     >
       {badge != null ? (
-        <div className="flex min-w-0 flex-1 items-center gap-2">
+        <div className="flex min-w-0 flex-1 items-center gap-tight">
           {titleNodeOf({
             title,
             className: cn('min-w-0 text-title text-foreground', isWrapping ? WRAP : 'truncate'),
@@ -82,8 +84,11 @@ export const PaneTitleRow = ({
           isHeading,
         })
       )}
-      {actions != null ? (
-        <div className="flex shrink-0 items-center justify-end gap-2">{actions}</div>
+      {actions != null || guide != null ? (
+        <div className="flex shrink-0 items-center justify-end gap-tight">
+          {actions}
+          {guide}
+        </div>
       ) : null}
     </div>
     {description != null ? (

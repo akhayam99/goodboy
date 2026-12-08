@@ -25,7 +25,7 @@ export const SessionLevel = ({ session, isActive }: Props) => {
   );
 
   return (
-    <div data-session-level="" className={cn('flex min-w-0 flex-col', PANE_RHYTHM.block)}>
+    <div data-session-level="" className={cn('flex min-w-0 flex-col', PANE_RHYTHM.head.block)}>
       <ErrorStrip
         labels={["this session's agents"]}
         error={agentsError === null ? null : new Error(agentsError)}
@@ -34,7 +34,7 @@ export const SessionLevel = ({ session, isActive }: Props) => {
       {isLoading ? (
         <LevelSkeleton />
       ) : (
-        <div data-level-cards="" className={cn('flex flex-col', PANE_RHYTHM.block)}>
+        <div data-level-cards="" className={cn('flex flex-col', PANE_RHYTHM.levelCards)}>
           {isBranchless ? <LevelFolder session={session} /> : null}
           {!isBranchless || hasRepoMount ? (
             <LevelProjects session={session} isActive={isActive} />

@@ -57,7 +57,8 @@ export const RevealPane = ({
         <PageColumn
           width={width}
           className={cn(
-            'flex flex-col gap-3',
+            'flex flex-col',
+            PANE_RHYTHM.head.block,
             !isOuterUnderTrail && (isEvenInset ? PANE_RHYTHM.pinnedInset : PANE_RHYTHM.headerInset),
             isOuterUnderTrail && isHeaderPinned && PANE_RHYTHM.pinnedUnderBand,
             animationClassName,
@@ -69,7 +70,10 @@ export const RevealPane = ({
             </div>
           ) : null}
           {lead == null ? null : (
-            <div data-slot="pane-lead" className="flex min-w-0 flex-col gap-3 empty:hidden">
+            <div
+              data-slot="pane-lead"
+              className={cn('flex min-w-0 flex-col empty:hidden', PANE_RHYTHM.head.block)}
+            >
               {lead}
             </div>
           )}
@@ -103,7 +107,12 @@ export const RevealPane = ({
                   <PageColumn width={width}>
                     {headerBlock}
                     {banner === null ? null : (
-                      <div className="pb-3 has-[[data-slot=pane-banner]:empty]:hidden">
+                      <div
+                        className={cn(
+                          PANE_RHYTHM.below.section,
+                          'has-[[data-slot=pane-banner]:empty]:hidden',
+                        )}
+                      >
                         {banner}
                       </div>
                     )}
@@ -128,7 +137,7 @@ export const RevealPane = ({
                 </div>
               ) : (
                 <ScrollFade className="min-h-0 flex-1" fadeSize={24} isUnderPinned>
-                  <PageColumn width={width} className="pb-5">
+                  <PageColumn width={width} className="pb-inset">
                     <div
                       data-slot="pane-body"
                       className={cn(PANE_RHYTHM.stack, animationClassName)}

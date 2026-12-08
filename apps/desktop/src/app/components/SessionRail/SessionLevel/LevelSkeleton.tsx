@@ -13,7 +13,7 @@ export const LevelSkeleton = () => (
     role="status"
     aria-label="Loading session"
     data-level-skeleton=""
-    className={cn('flex flex-col', PANE_RHYTHM.block)}
+    className={cn('flex flex-col', PANE_RHYTHM.levelCards)}
   >
     {LEVEL_SKELETON_CARDS.map((card) => (
       <div key={card.label} data-level-card={card.label} className="min-w-0">

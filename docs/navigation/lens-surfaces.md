@@ -10,7 +10,7 @@
   under the pane top and its left edge is the column's content edge on every page,
   studio and sub-page. The row is fixed (`h-8`, never wraps, a long title
   truncates). The crumbs name the structure, the `h1` the object. Header blocks sit
-  `PANE_RHYTHM.block` apart; `frameGeometryOf` (`packages/ui`) is that table.
+  `PANE_RHYTHM.head.block` apart; `frameGeometryOf` (`packages/ui`) is that table.
 - **A lens you leave stays alive.** `SessionWorkspace` gives the lens panes to one
   `PaneSwap`, keyed by surface, and keeps the last three visited
   (`LENS_KEEP_ALIVE_CAP`) mounted under `Activity`, so scroll, filters and open

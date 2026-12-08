@@ -37,7 +37,7 @@ export const PageSkeleton = ({ page, label, hasTitle = true, children }: Props) 
           {...(page !== undefined && { page })}
         />
       ) : null}
-      <div className="flex min-w-0 flex-col gap-4">{children}</div>
+      <div className="flex min-w-0 flex-col gap-default">{children}</div>
     </PageColumn>
   </div>
 );

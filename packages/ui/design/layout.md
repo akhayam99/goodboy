@@ -86,8 +86,8 @@ owns the gap below the header, and children add no top margins. The root is
 through `PageHeader` (`packages/ui/src/components/PaneShell/PageHeader.tsx`): the
 8px header inset (`PANE_RHYTHM.headerInset`), or a 40px studio band where the band
 still holds Close, a 32px title row (`PaneTitleRow`) with the page's `h1` at `text-title` and the
-actions at its right, 8px under the row, and an optional 16px muted meta line in the row's
-block, so the band is 48px (64px with the meta line). The
+actions at its right, 32px under the row (16px on a tool page), and an optional 16px muted meta line in the row's
+block, so the band is 72px (88px with the meta line, 56px on a tool page). The
 title's centre is therefore 24px under the pane top (56px under a band) and its left
 edge is the column's content edge on every page; a page names its kind
 (`page="overview"`) and `PAGE_MEASURE` gives its column; `frameGeometryOf`
@@ -597,8 +597,7 @@ popover's content, inside a dialog the end of the body, in a card the last
 child.
 
 There is no footer bar. A form never pins its actions under the content with a
-`Divider`, a `border-t`, a `<footer>`, `PaneShell` `dock` or
-`PANE_RHYTHM.dock`. There is no `PopoverFooter` and no `Dialog` `footer` slot.
+`Divider`, a `border-t`, a `<footer>`, or `PaneShell` `dock`. There is no `PopoverFooter` and no `Dialog` `footer` slot.
 The `footer-cta-bar` rule in
 `apps/desktop/src/__tests__/regressions/forbidden-patterns.test.ts` counts
 those shapes per file and fails on a new one. The only pinned row left is a

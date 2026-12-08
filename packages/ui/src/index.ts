@@ -47,13 +47,11 @@ export type { TextRole } from './textRoles';
 export {
   BOARD_LANE_FADE_PX,
   BOARD_LANE_GAP_PX,
-  BOARD_LANE_GAP_REM,
   BOARD_LANE_MAX_REM,
   BOARD_LANE_MIN_REM,
   BOARD_LANE_SCROLL_MIN_REM,
   EDGE_PX,
   PANE_GROUPS_GAP_PX,
-  PANE_GROUPS_GAP_REM,
   PANE_RHYTHM,
   SPACE_PX,
 } from './paneRhythm';

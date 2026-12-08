@@ -74,22 +74,22 @@ describe('sticky page header surface', () => {
     );
   });
 
-  it('pads the pinned back row with more room below than above', () => {
+  it('pads the pinned back row with the default step above and below', () => {
     const { container } = renderTrailPane();
 
     const column = container.querySelector('[data-slot="reveal-pinned"] [data-page-column]');
     const classes = classesOf(column);
-    expect(PANE_RHYTHM.pinnedInset).toBe('pt-3 pb-5');
-    expect(classes).toEqual(expect.arrayContaining(['pt-3', 'pb-5']));
+    expect(PANE_RHYTHM.pinnedInset).toBe('pt-default pb-default');
+    expect(classes).toEqual(expect.arrayContaining(['pt-default', 'pb-default']));
     expect(classes).not.toContain('py-3');
-    expect(classes).not.toContain('pb-4');
+    expect(classes).not.toContain('pb-5');
   });
 
   it('keeps the title row off a second top inset under the pinned back row', () => {
     const { container } = renderTrailPane();
 
     const header = container.querySelector('[data-slot="pane-header"]');
-    expect(classesOf(header)).not.toContain('pt-3');
+    expect(classesOf(header)).not.toContain('pt-default');
     screen.getByRole('heading', { name: 'Report' });
   });
 
@@ -111,10 +111,10 @@ describe('sticky page header surface', () => {
     expect(classesOf(pinned)).toContain('sticky-surface');
     expect(pinned?.innerHTML).not.toMatch(/shadow|gradient/);
     expect(classesOf(pinned?.querySelector('[data-page-column]') ?? null)).toEqual(
-      expect.arrayContaining(['pt-3', 'pb-5']),
+      expect.arrayContaining(['pt-default', 'pb-default']),
     );
-    expect(classesOf(header)).not.toContain('pt-3');
-    expect(classesOf(header)).not.toContain('pb-5');
+    expect(classesOf(header)).not.toContain('pt-default');
+    expect(classesOf(header)).not.toContain('pb-default');
     expect(container.querySelector('[data-slot="reveal-header"]')?.childElementCount).toBe(0);
     expect(classesOf(container.querySelector('[data-page-scroller]'))).toEqual(
       expect.arrayContaining([

@@ -1,4 +1,4 @@
-import { BOARD_LANE_GAP_REM, BOARD_LANE_MIN_REM } from '@goodboy/ui';
+import { BOARD_LANE_GAP_PX, BOARD_LANE_MIN_REM } from '@goodboy/ui';
 
 const DEFAULT_REM_PX = 15;
 
@@ -22,7 +22,7 @@ export const rootRemPx = (): number => {
 };
 
 const lanesWidth = ({ count, remPx }: { readonly count: number; readonly remPx: number }): number =>
-  (count * BOARD_LANE_MIN_REM + (count - 1) * BOARD_LANE_GAP_REM) * remPx;
+  count * BOARD_LANE_MIN_REM * remPx + (count - 1) * BOARD_LANE_GAP_PX;
 
 export const boardLanesOf = ({ width, remPx = DEFAULT_REM_PX }: Params): BoardLanes => {
   if (width >= lanesWidth({ count: 5, remPx })) {

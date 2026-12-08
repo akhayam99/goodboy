@@ -1,4 +1,4 @@
-import { BOARD_LANE_GAP_REM, BOARD_LANE_MAX_REM, BOARD_LANE_MIN_REM } from '@goodboy/ui';
+import { BOARD_LANE_GAP_PX, BOARD_LANE_MAX_REM, BOARD_LANE_MIN_REM } from '@goodboy/ui';
 import { boardLanesOf } from './boardLanesOf';
 import { scrollLaneRemOf } from './scrollLaneRemOf';
 
@@ -12,6 +12,6 @@ export const laneWidthOf = ({ width, remPx }: Params): number => {
   if (layout.scrolls) {
     return scrollLaneRemOf({ width, remPx });
   }
-  const fitted = (width / remPx - (layout.lanes - 1) * BOARD_LANE_GAP_REM) / layout.lanes;
+  const fitted = (width - (layout.lanes - 1) * BOARD_LANE_GAP_PX) / remPx / layout.lanes;
   return Math.min(BOARD_LANE_MAX_REM, Math.max(BOARD_LANE_MIN_REM, fitted));
 };

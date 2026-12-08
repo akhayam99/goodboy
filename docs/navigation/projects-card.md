@@ -23,7 +23,7 @@ grammar:
   around it;
 - every `+`, header or project row, is `LevelAddTrigger` in its own 24px `xs` box
   with no override, so all share one right edge; the title and a fold chevron are
-  one button; cards sit 12px apart (`PANE_RHYTHM.block`).
+  one button; cards sit 8px apart (`PANE_RHYTHM.levelCards`).
 
 A card folds from its header and remembers it (`useLevelCardFold`,
 `goodboy:session-rail-folded-cards:v1`). Folded, Projects keeps the worst worktree

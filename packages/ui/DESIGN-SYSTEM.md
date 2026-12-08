@@ -250,9 +250,7 @@ button stretched over the row opens it, and the inner controls sit above it.
 A card shaped row passes `radius="lg"` so the focus ring follows its corners.
 A `role="button"` div with its own key handler and propagation stopping is not
 another pattern. A rail entry is a `SelectableRow`; the row never indents
-itself: every child list under a rail heading takes `PANE_RHYTHM.navRail.nest`,
-so child icons line up under the parent label and every nested list indents by
-one step. The Settings navigation rows are one 28px line of icon and word
+itself. The Settings navigation rows are one 28px line of icon and word
 (`SettingsNavRow` in the desktop app), a 6px `StatusDot` at the end names a
 row that needs attention, and the sentence lives on the page.
 
@@ -560,7 +558,7 @@ first, and by colour second.
 | 4     | `text-ui`      | 13/20, 400 | foreground                          |
 | 5     | `text-meta`    | 12/16, 400 | muted, or faint for time and counts |
 
-`text-strong` is the one weight modifier, 600, owned by the type system (`TYPE_WEIGHTS` in `typeRoles.ts`): `text-ui text-strong` is a name that leads its row, such as the author of an activity or the host of a stand-in. It sets no size, `cn` keeps it beside a role and a colour, and the font-weight guards do not count it. A run's steps are activity rows and all read `text-ui`: the node and the state word carry the live one. `SectionLabel` draws a section label at level 2 with its count faint after it, as a span or as an `h2` or `h3`, and `PANE_RHYTHM.groups` spaces the groups of a page 32px apart.
+`text-strong` is the one weight modifier, 600, owned by the type system (`TYPE_WEIGHTS` in `typeRoles.ts`): `text-ui text-strong` is a name that leads its row, such as the author of an activity or the host of a stand-in. It sets no size, `cn` keeps it beside a role and a colour, and the font-weight guards do not count it. A run's steps are activity rows and all read `text-ui`: the node and the state word carry the live one. `SectionLabel` draws a section label at level 2 with its count faint after it, as a span or as an `h2` or `h3`, and `PANE_RHYTHM.stack` spaces the groups of a page 32px apart.
 
 `text-prose` is the only reading size, and `levels.test.ts` fails on a
 `text-read`. `text-chip` (11/16) stays for tags and moves to 12 later. The sidebar has three
@@ -621,13 +619,11 @@ no baseline lists it. `spacing-grid.test.ts`
 reads `paneRhythm.ts`, `timelineRhythm.ts` and `workMetaSpec.ts` and fails on a
 half step, or on a row height outside 24, 28, 32, 36, 40 and 48. A one-line rail
 row is `navRail.row` (32px), a two-line one `navRail.rowTwo` (48px). A session
-row in the left column is 28px, and so are the pages nested under it. A tree
-row is two lines in 48px (`PANE_RHYTHM.tree.row`): `PANE_RHYTHM.tree.line` (28,
-the node sits on its centre) then `PANE_RHYTHM.tree.meta` (20). A
+row in the left column is 28px, and so are the pages nested under it. A
 property list is `PANE_RHYTHM.property`: an 88px label column and a value
 column, the label and the value's first line both 28px so their centres match,
-a wrapping value flowing below, groups 24px apart. `spacing-grid.test.ts`
-holds the work rail, the tree row and the property grid on the scale.
+a wrapping value flowing below, groups 32px apart (`gap-section`). `spacing-grid.test.ts`
+holds the work rail and the property grid on the scale.
 
 A session row in Sessions is drawn in [Rail and work vocabulary](design/rail-and-work.md) → Session row, hover card and switcher.
 
@@ -635,7 +631,7 @@ A session row in Sessions is drawn in [Rail and work vocabulary](design/rail-and
 40px from the top of the page sheet, its controls centred 24px down
 (`PANE_RHYTHM.firstRow`, `h-10` plus `headerInset`), which is also where a
 title row (`headerInset` plus `headerRow`) centres. The sidebar column starts
-1px down for the sheet's edge (`navRail.edge`) and holds New session in that
+1px down for the sheet's edge and holds New session in that
 same 40px row, so its first row and the page's first toolbar or title row have
 one top and one centre on Settings, New session, the session pages, Board,
 Tasks, Workflows, Chat, Impact, Monitoring, the Terminal, the Browser and the
@@ -726,10 +722,10 @@ read; a page that draws its own `PageHeader` wraps it in `RevealRegion` (with
 the Terminal, which draws no header band (its tab row is one 40 row with Dock)
 and whose output must never resize, so only its rail reveals
 ([styling.md](../../docs/styling.md#a-header-that-steps-aside-while-you-read)).
-The title band of every page is 48px: 8 above (`PANE_RHYTHM.headerInset`), a
-32px row (`headerRow`) and 8 below (`below.title`, the same for a section page). A
+The title band of a reading page is 72px: 8 above (`PANE_RHYTHM.headerInset`), a
+32px row (`headerRow`) and 32 below (`below.title`); a tool page passes `rhythm="section"` and has 16 below (`below.section`), 56 in all. A
 meta line adds 16 (`headerMeta`), and so does a place page's description line
-(at least 16, `pane-description`), so a band is 40, 48, 64 or 80 and a tab row or a
+(at least 16, `pane-description`), so a band is 72, 88 or 104 (56, 72 or 88 on a tool page) and a tab row or a
 toolbar adds 36 (`PaneShell`'s `toolbar` prop draws the 36 row, and its `badge` prop
 puts a quiet count chip beside the title, so Tasks is 84). `PageColumn` is 960 wide
 plus its gutter and centred on every reading page; the Board, the diff and the
@@ -1082,10 +1078,12 @@ holds the mechanics.
 | --------------------------------------- | ---------------------------------- | ---------------------------------------------------------------- |
 | `PANE_RHYTHM.firstRow`                  | `h-10 pt-2`                        | the frame's first row: sidebar, rails and the head's title row   |
 | `PANE_RHYTHM.head.trail`                | `h-6` (24)                         | a detail head's trail: name, crumbs, New and Close icons         |
-| `PANE_RHYTHM.head.rows`                 | `gap-2` (8)                        | the trail, the title row, then the tabs                          |
-| `PANE_RHYTHM.head.under`                | `pb-3` (12)                        | the head, before the page starts                                 |
-| `PANE_RHYTHM.block`                     | `gap-3` (12)                       | blocks of a page header: title and meta, tabs, toolbar           |
-| `PANE_RHYTHM.transcript.turns` / blocks | `gap-8` / `gap-4`                  | turns of a transcript, then the blocks inside one turn           |
+| `PANE_RHYTHM.head.rows`                 | `gap-tight` (8)                    | the trail, the title row, then the tabs                          |
+| `PANE_RHYTHM.head.under`                | `pb-default` (16)                  | a session head, before the page starts                           |
+| `PANE_RHYTHM.below.title`               | `pb-section` (32)                  | a reading page head, before the body                             |
+| `PANE_RHYTHM.below.section`             | `pb-default` (16)                  | a tool page head (`rhythm="section"`), before the body           |
+| `PANE_RHYTHM.head.block`                | `gap-tight` (8)                    | blocks of a page header: title and meta, tabs, toolbar           |
+| `PANE_RHYTHM.transcript.turns` / blocks | `gap-section` / `gap-default`      | turns of a transcript, then the blocks inside one turn           |
 | `--measure`                             | 720px                              | prose, the chat room (`PageColumn width="measure"`)              |
 | `--reading`                             | 880px                              | an agent conversation: transcript and composer                   |
 | `--column-max`                          | 960px                              | the page column (`PageColumn`)                                   |

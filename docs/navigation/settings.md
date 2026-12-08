@@ -44,7 +44,7 @@ sits in it. Without a workspace the workspace group is one line asking you to op
 one.
 
 - Every row is one 28px line (`SettingsNavRow`): a group row carries its icon, a
-  page row is nested by `PANE_RHYTHM.navRail.nest`, and no row has a second line, a
+  page row is nested one step, and no row has a second line, a
   count or an identity.
 - A row that needs something shows a 6px dot named by its sentence (Update needed,
   Signed out, Can't check, Not confirmed, Refused your runs, Error, Claude is about

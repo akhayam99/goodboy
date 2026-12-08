@@ -27,6 +27,7 @@ type TitleProps = {
   readonly meta?: ReactNode;
   readonly description?: ReactNode;
   readonly actions?: ReactNode;
+  readonly guide?: ReactNode;
   readonly toolbar?: ReactNode;
   readonly subheader?: ReactNode;
   readonly row?: undefined;
@@ -39,6 +40,7 @@ type RowProps = {
   readonly meta?: undefined;
   readonly description?: undefined;
   readonly actions?: undefined;
+  readonly guide?: undefined;
   readonly toolbar?: undefined;
   readonly subheader?: undefined;
 };
@@ -70,7 +72,7 @@ export const PageHeader = (props: PageHeaderProps) => {
         {inheritedActions}
       </>
     );
-  const hasTitleRow = props.title != null || titleActions != null;
+  const hasTitleRow = props.title != null || titleActions != null || props.guide != null;
   const isEmpty =
     props.row === undefined &&
     !hasTitleRow &&
@@ -98,7 +100,7 @@ export const PageHeader = (props: PageHeaderProps) => {
       <div
         className={cn(
           'flex min-w-0 flex-col',
-          props.toolbar == null ? PANE_RHYTHM.block : 'gap-0',
+          props.toolbar == null ? PANE_RHYTHM.head.block : 'gap-0',
           animationClassName,
         )}
       >
@@ -118,12 +120,13 @@ export const PageHeader = (props: PageHeaderProps) => {
                 meta={props.meta}
                 description={props.description}
                 actions={titleActions}
+                guide={props.guide}
               />
             ) : null}
             {props.toolbar != null ? (
               <div
                 data-slot="pane-toolbar"
-                className="flex min-h-9 min-w-0 flex-wrap items-center gap-2"
+                className="flex min-h-9 min-w-0 flex-wrap items-center gap-tight"
               >
                 {props.toolbar}
               </div>

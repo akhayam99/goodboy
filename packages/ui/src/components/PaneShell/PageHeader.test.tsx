@@ -22,16 +22,41 @@ const headerOf = (title: string): HTMLElement => {
 };
 
 describe('PageHeader', () => {
-  it('owns the 8px top inset and the 32px title row of every page', () => {
+  it('owns the 8px top inset, the 32px title row and the 32px under the title of every page', () => {
     render(<PageHeader page="board" title="Sessions" />);
 
     const header = headerOf('Sessions');
     expect(PANE_RHYTHM.headerInset).toBe('pt-2');
     expect(PANE_RHYTHM.headerRow).toBe('h-8');
     expect(header.className.split(' ')).toContain('pt-2');
-    expect(header.className.split(' ')).toContain('pb-2');
+    expect(header.className.split(' ')).toContain('pb-section');
     expect(header.getAttribute('data-page')).toBe('board');
     expect(header.querySelector('[data-slot="pane-title-row"]')?.className).toContain('h-8');
+  });
+
+  it('leaves 16px under the head of a tool page that asks for the section rhythm', () => {
+    render(<PageHeader page="board" title="Calendar" rhythm="section" />);
+
+    const header = headerOf('Calendar');
+    expect(PANE_RHYTHM.below.section).toBe('pb-default');
+    expect(header.className.split(' ')).toContain('pb-default');
+    expect(header.className.split(' ')).not.toContain('pb-section');
+    expect(header.getAttribute('data-rhythm')).toBe('section');
+  });
+
+  it('draws the guide slot last in the title row, after the actions', () => {
+    render(
+      <PageHeader
+        page="board"
+        title="Sessions"
+        actions={<button type="button">New</button>}
+        guide={<button type="button">Guide</button>}
+      />,
+    );
+
+    const row = headerOf('Sessions').querySelector('[data-slot="pane-title-row"]');
+    const labels = [...(row?.querySelectorAll('button') ?? [])].map((node) => node.textContent);
+    expect(labels).toEqual(['New', 'Guide']);
   });
 
   it('draws the description under the title row and before the meta line', () => {

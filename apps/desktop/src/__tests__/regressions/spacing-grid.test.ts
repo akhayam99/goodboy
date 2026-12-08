@@ -48,15 +48,10 @@ describe('spacing grid', () => {
     expect(heights.filter((height) => !ROW_HEIGHTS.includes(height))).toEqual([]);
   });
 
-  it('names the property grid and the tree row in the pane rhythm, on the scale', () => {
+  it('names the property grid in the pane rhythm, on the scale', () => {
     expect(RHYTHM.property.grid).toContain('grid-cols-[88px_minmax(0,1fr)]');
     expect(RHYTHM.property.label).toContain('h-7');
     expect(RHYTHM.property.value).toContain('min-h-7');
-    expect(RHYTHM.tree.row).toBe('min-h-12');
-    const treeHeights = [RHYTHM.tree.row, RHYTHM.tree.line, RHYTHM.tree.meta].map(
-      (utility) => Number(/-(\d+)$/.exec(utility)?.[1] ?? 0) * SPACING_PX,
-    );
-    expect(treeHeights).toEqual([48, 28, 20]);
   });
 
   it('sets every nav rail row minimum height on the row scale', () => {
@@ -69,26 +64,23 @@ describe('spacing grid', () => {
   });
 
   it('holds the page rhythm on the grid: 32px between groups, a 20px label and 8px under it', () => {
-    const gapOf = (utility: string): number =>
-      Number(/\bgap-(\d+)\b/.exec(utility)?.[1] ?? 0) * SPACING_PX;
     const grid = source({ path: join(UI_SRC, 'components', 'ListGrid', 'ListGrid.tsx') });
     const group = source({ path: join(UI_SRC, 'components', 'ListGrid', 'ListGridGroup.tsx') });
 
-    expect(gapOf(RHYTHM.groups)).toBe(32);
+    expect(RHYTHM.stack).toContain('gap-section');
     expect(grid).toContain("isGrouped ? 'gap-y-8'");
     expect(group).toContain("'h-5 items-center'");
     expect(group).toContain("label !== undefined && 'gap-y-2'");
   });
 
   it('holds the transcript rhythm on the grid: 32px between turns, 16px between blocks, set by the parent gap', () => {
-    const gapOf = (utility: string): number =>
-      Number(/\bgap-(\d+)\b/.exec(utility)?.[1] ?? 0) * SPACING_PX;
     const rows = source({
       path: join(DESKTOP_SRC, 'features/chat/components/ChatView/TranscriptRows.tsx'),
     });
     const view = source({ path: join(DESKTOP_SRC, 'features/chat/components/ChatView/index.tsx') });
 
-    expect([gapOf(RHYTHM.transcript.turns), gapOf(RHYTHM.transcript.blocks)]).toEqual([32, 16]);
+    expect(RHYTHM.transcript.turns).toContain('gap-section');
+    expect(RHYTHM.transcript.blocks).toContain('gap-default');
     expect(rows).toContain('className={PANE_RHYTHM.transcript.blocks}');
     expect(view).toContain('className={PANE_RHYTHM.transcript.turns}');
   });

@@ -6,7 +6,7 @@ type Props = {
   readonly children: ReactNode;
   readonly className?: string;
   readonly isOpen?: boolean;
-  readonly parentGapRem?: number;
+  readonly parentGapPx?: number;
 };
 
 type MotionStateParams = {
@@ -24,7 +24,7 @@ const motionStateOf = ({ isMoving, isClosed }: MotionStateParams) => {
   return 'rest';
 };
 
-export const HeightMotion = ({ children, className, isOpen = true, parentGapRem = 0 }: Props) => {
+export const HeightMotion = ({ children, className, isOpen = true, parentGapPx = 0 }: Props) => {
   const innerRef = useRef<HTMLDivElement | null>(null);
   const lastHeightRef = useRef<number | null>(isOpen ? null : 0);
   const [height, setHeight] = useState<number | null>(isOpen ? null : 0);
@@ -76,7 +76,7 @@ export const HeightMotion = ({ children, className, isOpen = true, parentGapRem 
       data-height-motion={motionStateOf({ isMoving, isClosed })}
       style={{
         height: shownHeight ?? undefined,
-        marginTop: isOpen && !isEmpty ? undefined : `${-parentGapRem}rem`,
+        marginTop: isOpen && !isEmpty ? undefined : `${-parentGapPx}px`,
       }}
       className={cn(
         'min-w-0 motion-safe:duration-200 motion-safe:ease-enter',
