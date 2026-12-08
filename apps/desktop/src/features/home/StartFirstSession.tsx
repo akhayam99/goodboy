@@ -6,7 +6,7 @@ import { requestNewSession } from '../session/requestNewSession';
 export const StartFirstSession = () => (
   <section
     aria-label="Start your first session"
-    className="flex min-w-0 items-center justify-between gap-3 rounded-lg border border-border-soft bg-elevated p-3"
+    className="flex min-w-0 items-center justify-between gap-default rounded-lg bg-subtle p-default"
   >
     <span className="min-w-0 truncate text-ui text-foreground">Start your first session</span>
     <Button size="sm" onClick={requestNewSession}>

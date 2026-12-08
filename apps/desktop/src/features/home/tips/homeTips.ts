@@ -12,10 +12,10 @@ export type TipDismiss = {
 export const HOME_TIPS: ReadonlyArray<HomeTip> = [
   {
     id: 'hide',
-    text: 'Hide a card with the eye in its corner. It waits under Hidden, and Undo brings it back.',
+    text: 'The eye hides a card. Undo brings it back.',
   },
   {
     id: 'ask',
-    text: `${NAMES.askAgent} works without a session. Press ${NAMES.askAgent} on the right rail to question the workspace.`,
+    text: `${NAMES.askAgent} answers questions about the workspace. It is on the right rail.`,
   },
 ];

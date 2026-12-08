@@ -6,6 +6,7 @@ import { formatDuration } from '../../../../shared/utils/time/formatDuration';
 import { HOME_WIDGETS, type WidgetSize } from '../../grid/homeWidgets';
 import { openBoard } from '../../openBoard';
 import type { HomeFacts } from '../../hooks/useHomeFacts';
+import { badgeCountOf } from '../../reads/badgeCountOf';
 import { HeroNumber } from '../../WidgetCard/HeroNumber';
 import { MoreLink } from '../../WidgetCard/MoreLink';
 import { WidgetCard } from '../../WidgetCard';
@@ -57,7 +58,7 @@ export const RunningNow = ({ facts, size, longIds, isLongShown }: Props) => {
       id="runningNow"
       title={HOME_WIDGETS.runningNow.title}
       icon={CONCEPT_ICONS.runs}
-      count={facts.isLoading ? 0 : facts.running.length}
+      count={badgeCountOf({ count: facts.running.length, size, isLoading: facts.isLoading })}
       footer={extra > 0 ? <MoreLink count={extra} onOpen={openBoard} /> : undefined}
     >
       {facts.isLoading ? (

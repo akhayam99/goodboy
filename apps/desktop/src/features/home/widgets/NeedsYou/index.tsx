@@ -6,6 +6,7 @@ import { formatSpan } from '../../../../shared/utils/time/formatSpan';
 import { HOME_WIDGETS, type WidgetSize } from '../../grid/homeWidgets';
 import { openBoard } from '../../openBoard';
 import type { HomeFacts } from '../../hooks/useHomeFacts';
+import { badgeCountOf } from '../../reads/badgeCountOf';
 import { HeroNumber } from '../../WidgetCard/HeroNumber';
 import { MoreLink } from '../../WidgetCard/MoreLink';
 import { WidgetCard } from '../../WidgetCard';
@@ -42,7 +43,7 @@ export const NeedsYou = ({ facts, size }: Props) => {
       id="needsYou"
       title={HOME_WIDGETS.needsYou.title}
       icon={CONCEPT_ICONS.needsYou}
-      count={facts.isLoading ? 0 : facts.counts.needsYou}
+      count={badgeCountOf({ count: facts.counts.needsYou, size, isLoading: facts.isLoading })}
       tone="warning"
       isWarm
       footer={extra > 0 ? <MoreLink count={extra} onOpen={openBoard} /> : undefined}
@@ -51,7 +52,7 @@ export const NeedsYou = ({ facts, size }: Props) => {
         <WidgetSkeleton label="Loading what needs you" />
       ) : size === 'S' ? (
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
-          <HeroNumber value={String(facts.counts.needsYou)} unit="need you" />
+          <HeroNumber value={String(facts.counts.needsYou)} unit="needs you" />
           <span className="truncate text-meta text-faint-foreground tabular-nums">
             {oldest === null ? '' : `Oldest waiting ${formatSpan({ from: oldest, to: nowMs })}`}
           </span>

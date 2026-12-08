@@ -12,7 +12,7 @@ export const HomeTipBar = ({ tip, isFailed, onDismiss }: Props) => (
   <section
     aria-label="Tip"
     data-home-tip={tip.id}
-    className="flex items-start gap-3 rounded-lg bg-subtle px-3 py-2"
+    className="flex items-start gap-tight rounded-lg bg-subtle p-default"
   >
     <Lightbulb size={ICON_SIZE.row} aria-hidden className="shrink-0 text-muted-foreground" />
     <div className="flex min-w-0 flex-1 flex-col gap-1">

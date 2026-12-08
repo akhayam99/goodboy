@@ -39,7 +39,7 @@ export const Spend = ({ facts, size }: Props) => {
       {facts.isLoading ? (
         <WidgetSkeleton label="Loading spend" />
       ) : spend.weekUsd === 0 ? (
-        <EmptyLine text="No spend yet. It fills as agents run." />
+        <EmptyLine text="No spend yet." />
       ) : size === 'S' ? (
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
           {today}

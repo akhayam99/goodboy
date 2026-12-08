@@ -88,7 +88,7 @@ describe('the Home place scenes', () => {
       expect(found?.textContent).toContain('Northwind sync: payments-api rollout');
       return found;
     }, WAIT);
-    expect(card?.textContent).toContain('Next up');
+    expect(card?.textContent).toContain('Next meeting');
     expect(card?.querySelector('button')?.textContent).toBe('Join call');
   });
 

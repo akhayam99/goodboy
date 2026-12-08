@@ -6,6 +6,7 @@ import { HOME_WIDGETS, type WidgetSize } from '../grid/homeWidgets';
 import type { HomeFacts } from '../hooks/useHomeFacts';
 import { useLongRunning } from '../hooks/useLongRunning';
 import { openSessionPlace } from '../openSessionPlace';
+import { badgeCountOf } from '../reads/badgeCountOf';
 import { HeroNumber } from '../WidgetCard/HeroNumber';
 import { WidgetCard } from '../WidgetCard';
 import { WidgetRow } from '../WidgetCard/WidgetRow';
@@ -25,7 +26,7 @@ export const LongRunning = ({ facts, size }: Props) => {
       id="longRunning"
       title={HOME_WIDGETS.longRunning.title}
       icon={CONCEPT_ICONS.runs}
-      count={facts.isLoading ? 0 : rows.length}
+      count={badgeCountOf({ count: rows.length, size, isLoading: facts.isLoading })}
       tone="warning"
       footer={
         size === 'M' && first !== undefined ? (

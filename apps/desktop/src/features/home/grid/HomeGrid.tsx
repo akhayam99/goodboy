@@ -55,7 +55,7 @@ export const HomeGrid = ({ ids, sizes = {}, editing, render }: Props) => {
         data-home-grid=""
         data-columns={columns}
         data-gesture={isGesture ? '' : undefined}
-        className="relative grid min-w-0 gap-3 [grid-auto-rows:minmax(56px,auto)] [&[data-gesture]_[data-widget-controls]]:opacity-0! [&[data-gesture]_[data-widget-resize-cell]]:opacity-0! [&[data-gesture]_[data-active]_[data-widget-controls]]:opacity-100! [&[data-gesture]_[data-active]_[data-widget-resize-cell]]:opacity-100!"
+        className="relative grid min-w-0 gap-default [grid-auto-rows:minmax(56px,auto)] [&[data-gesture]_[data-widget-controls]]:opacity-0! [&[data-gesture]_[data-widget-resize-cell]]:opacity-0! [&[data-gesture]_[data-active]_[data-widget-controls]]:opacity-100! [&[data-gesture]_[data-active]_[data-widget-resize-cell]]:opacity-100!"
         style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
       >
         {placed.map((widget, index) => {

@@ -7,6 +7,7 @@ import { useHomeSettings } from '../hooks/useHomeSettings';
 import { setupDiffOf } from '../reads/setupDiffOf';
 import { EmptyLine } from '../WidgetCard/EmptyLine';
 import { FactRow } from '../WidgetCard/FactRow';
+import { badgeCountOf } from '../reads/badgeCountOf';
 import { HeroNumber } from '../WidgetCard/HeroNumber';
 import { MoreLink } from '../WidgetCard/MoreLink';
 import { WidgetCard } from '../WidgetCard';
@@ -30,7 +31,7 @@ export const WorkspaceSetup = ({ facts, size }: Props) => {
       id="workspaceSetup"
       title={HOME_WIDGETS.workspaceSetup.title}
       icon={CONCEPT_ICONS.workspace}
-      count={facts.isLoading ? 0 : rows.length}
+      count={badgeCountOf({ count: rows.length, size, isLoading: facts.isLoading })}
       footer={
         size === 'M' ? (
           extra > 0 ? (
@@ -49,7 +50,7 @@ export const WorkspaceSetup = ({ facts, size }: Props) => {
         <EmptyLine text="Nothing differs from the defaults." />
       ) : size === 'S' ? (
         <div className="flex min-w-0 flex-1 flex-col justify-center">
-          <HeroNumber value={String(rows.length)} unit="changed" />
+          <HeroNumber value={String(rows.length)} unit="changed settings" />
         </div>
       ) : (
         <ul className="flex min-w-0 flex-1 flex-col">
