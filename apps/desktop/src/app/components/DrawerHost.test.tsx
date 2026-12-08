@@ -330,7 +330,7 @@ const ENTRIES: ReadonlyArray<Entry> = [
   },
   {
     kind: 'calendar-add',
-    region: 'Add a calendar',
+    region: 'Add a link',
     drawer: { kind: 'calendar-add', sessionId: null, payload: null },
   },
   {

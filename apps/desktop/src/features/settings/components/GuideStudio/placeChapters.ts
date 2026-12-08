@@ -140,7 +140,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Connect a calendar',
-        desc: "With none connected, the page asks right there: Use this Mac's calendars or Add a calendar link.",
+        desc: "With none connected, the page asks right there: Use this Mac's calendars or Add a link.",
       },
     ],
     links: [],
