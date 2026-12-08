@@ -10,7 +10,7 @@ export const isRetiredStoredDockGrid = ({ raw }: Params): boolean => {
   try {
     value = JSON.parse(raw);
   } catch {
-    return false;
+    value = null;
   }
   return (
     isRecord(value) && typeof value.version === 'number' && value.version < STORED_DOCK_GRID_VERSION

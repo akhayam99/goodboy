@@ -61,9 +61,8 @@ stops reading the old one. `legacy-state-sunset.test.ts` fails when the
 running version reaches that release while the row is still listed: remove the
 read in the code, then delete the row.
 
-| State               | Old shape | New shape written since | Old shape read until (excluded) |
-| ------------------- | --------- | ----------------------- | ------------------------------- |
-| None is listed now. |
+No state shape is listed now. A new row uses the columns State, Old shape,
+New shape written since and Old shape read until (excluded).
 
 Gone already, listed because their rows or keys stay behind:
 
