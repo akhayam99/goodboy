@@ -521,8 +521,8 @@
           "also": "leaving a call"
         },
         {
-          "title": "Pause me",
-          "text": "Pause me on the call chip keeps your own speech out of the transcript while the call goes on being transcribed.",
+          "title": "Mute mic",
+          "text": "Mute mic on the call chip keeps your own speech out of the transcript while the call goes on being transcribed.",
           "group": "Transcription",
           "also": "pause me"
         },
@@ -1313,7 +1313,7 @@
           "main": true
         },
         {
-          "title": "Agents you run",
+          "title": "Custom agents",
           "text": "Run any agent that speaks the Agent Client Protocol.",
           "group": "Providers, limits and cost",
           "main": true

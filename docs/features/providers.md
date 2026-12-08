@@ -74,7 +74,7 @@ Add any service that answers like the OpenAI API, such as a gateway, a hosted mo
 
 The key stays in your system keychain, and a provider you add stays off for Auto until you turn it on in **Provider order**.
 
-### Agents you run
+### Custom agents
 
 Run any agent that speaks the Agent Client Protocol. Open **Connections**, **Providers**, then **Add an agent**, and give it a name, a command and its arguments. **Test the agent** starts it once. If it isn't found, isn't an agent, needs a sign in or never asks before it changes something, you see why and nothing is saved.
 
