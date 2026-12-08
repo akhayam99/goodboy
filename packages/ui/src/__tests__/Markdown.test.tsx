@@ -113,18 +113,18 @@ describe('Markdown html handling', () => {
 });
 
 describe('Markdown document rhythm', () => {
-  it('opens a new section at every heading, 24px apart', () => {
+  it('opens a new section at every heading, 16px apart', () => {
     const { container } = render(
       <Markdown text={['# One', 'body one', '## Two', 'body two'].join('\n')} />,
     );
     const root = container.firstElementChild;
-    expect(root?.className).toContain('gap-6');
+    expect(root?.className).toContain('gap-default');
     expect(root?.children).toHaveLength(2);
     expect(root?.children[0]?.children).toHaveLength(2);
     expect(root?.children[1]?.children).toHaveLength(2);
   });
 
-  it('keeps a heading 8px above its text and the blocks of the body 12px apart', () => {
+  it('keeps a heading 8px above its text and the blocks of the body 16px apart', () => {
     const { container } = render(
       <Markdown
         text={['## Two', 'first', '', 'second', '', '```sql', 'select 1;', '```'].join('\n')}
@@ -134,14 +134,14 @@ describe('Markdown document rhythm', () => {
     expect(section?.className).toContain('gap-2');
     expect(section?.firstElementChild?.tagName).toBe('H2');
     const body = section?.children[1];
-    expect(body?.className).toContain('gap-3');
+    expect(body?.className).toContain('gap-default');
     expect(body?.children).toHaveLength(3);
   });
 
   it('keeps a lone heading and a text before the first heading out of the body wrapper', () => {
     const { container } = render(<Markdown text={['lead', 'more lead', '## Two'].join('\n')} />);
     const root = container.firstElementChild;
-    expect(root?.children[0]?.className).toContain('gap-3');
+    expect(root?.children[0]?.className).toContain('gap-default');
     expect(root?.children[0]?.children).toHaveLength(1);
     expect(root?.children[1]?.children).toHaveLength(1);
     expect(root?.children[1]?.firstElementChild?.tagName).toBe('H2');
@@ -183,7 +183,7 @@ describe('Markdown document rhythm', () => {
     const { container } = render(<Markdown text={['# Title', '', 'one', '', 'two'].join('\n')} />);
     const root = container.firstElementChild;
     expect(root?.className).toContain('text-prose');
-    expect(root?.className).toContain('gap-6');
+    expect(root?.className).toContain('gap-default');
   });
 
   it('softens the blockquote rule and lays its lines out with a gap', () => {
@@ -453,7 +453,7 @@ describe('Markdown preview variant', () => {
     const { container } = render(<Markdown variant="preview" text={'# Title\nbody'} />);
     const root = container.firstElementChild;
     expect(root?.className).toContain('gap-1');
-    expect(root?.className).not.toContain('gap-6');
+    expect(root?.className).not.toContain('gap-default');
     const heading = container.querySelector('h1');
     expect(heading?.className).toContain('font-semibold');
     expect(heading?.className).not.toContain('text-lg');

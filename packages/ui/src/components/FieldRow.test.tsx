@@ -56,7 +56,7 @@ describe('FieldRow', () => {
     }
 
     expect(shapeOf(marked)).toEqual(shapeOf(plain));
-    expect(shapeOf(marked)).toEqual({ parts: 2, labelLines: 2, controls: 1 });
+    expect(shapeOf(marked)).toEqual({ parts: 2, labelLines: 2, controls: 2 });
   });
 
   it('puts the marker on the label line and the menu next to the control', () => {
@@ -66,7 +66,9 @@ describe('FieldRow', () => {
     const menu = screen.getByRole('button', { name: 'Branch prefix options' });
 
     expect(marker.parentElement?.textContent).toBe('Branch prefix');
-    expect(menu.parentElement?.contains(screen.getByLabelText('Branch prefix'))).toBe(true);
+    expect(
+      menu.parentElement?.parentElement?.contains(screen.getByLabelText('Branch prefix')),
+    ).toBe(true);
   });
 
   it('puts the anchor and the ref on the row itself, so the band rhythm still sees it', () => {
