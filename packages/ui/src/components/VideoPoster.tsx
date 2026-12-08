@@ -20,7 +20,7 @@ export const VideoPoster = ({ url, className, onPlay, reason }: Props) => {
     <span
       data-block="video-poster"
       className={cn(
-        'flex items-center gap-3 rounded-lg border border-border-soft bg-elevated px-3 py-3 text-left',
+        'flex items-center gap-tight rounded-lg border border-border-soft bg-elevated p-default text-left',
         className,
       )}
     >

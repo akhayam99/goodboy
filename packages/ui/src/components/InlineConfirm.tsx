@@ -89,7 +89,7 @@ export const InlineConfirm = ({
       role="group"
       aria-label={title}
       data-surface="plain"
-      className={cn('flex min-w-0 flex-col gap-2 p-3 text-meta', className)}
+      className={cn('flex min-w-0 flex-col gap-tight p-default text-meta', className)}
     >
       <div className="flex min-w-0 items-start gap-2">
         <span className={cn('flex h-4 shrink-0 items-center', tint.icon)} aria-hidden>

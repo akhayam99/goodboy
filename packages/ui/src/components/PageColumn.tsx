@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '../cn';
 
-const GUTTER_CLASS = 'w-full px-6 @max-[720px]:px-4';
+const GUTTER_CLASS = 'w-full px-inset @max-[720px]:px-4';
 
 export type PageColumnWidth = 'column' | 'measure' | 'reading' | 'full';
 

@@ -67,12 +67,12 @@ export class ErrorBoundary extends Component<Props, ErrorBoundaryState> {
     return (
       <ScrollFade
         className="h-screen w-screen bg-background"
-        viewportClassName="flex min-h-full flex-col items-center justify-center gap-3 p-6 text-foreground"
+        viewportClassName="flex min-h-full flex-col items-center justify-center gap-default p-inset text-foreground"
       >
         <div
           role="alert"
           className={cn(
-            'flex w-full max-w-xl flex-col gap-4 rounded-lg border bg-subtle p-6 shadow-md',
+            'flex w-full max-w-xl flex-col gap-default rounded-lg border bg-subtle p-default shadow-md',
             dangerTint.border,
           )}
         >

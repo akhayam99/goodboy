@@ -201,7 +201,7 @@ export const Dialog = ({
       >
         {title || description || showClose ? (
           <>
-            <header className="flex shrink-0 items-start justify-between gap-4 px-6 py-4">
+            <header className="flex shrink-0 items-start justify-between gap-default px-inset py-default">
               <div className="flex min-w-0 flex-col gap-1">
                 {title ? (
                   <h2 id={titleId} className="text-heading tracking-tight text-foreground">
@@ -234,7 +234,7 @@ export const Dialog = ({
           <div className="flex min-h-0 flex-1 overflow-hidden">
             <div
               className={cn(
-                'flex shrink-0 flex-col gap-0.5 px-3 py-5',
+                'flex shrink-0 flex-col gap-0.5 px-3 py-inset',
                 panelWidthClass,
                 panelClassName,
               )}
@@ -245,7 +245,10 @@ export const Dialog = ({
             <div ref={bodyRef} className="min-w-0 flex-1">
               <ScrollFade
                 className="min-w-0 flex-1 text-body"
-                viewportClassName={cn('flex flex-col', bodyClassName ?? 'gap-4 px-6 py-5')}
+                viewportClassName={cn(
+                  'flex flex-col',
+                  bodyClassName ?? 'gap-default px-inset py-inset',
+                )}
               >
                 {children}
               </ScrollFade>
@@ -255,7 +258,10 @@ export const Dialog = ({
           <div ref={bodyRef} className="min-h-0 flex-1">
             <ScrollFade
               className="min-h-0 flex-1 text-body"
-              viewportClassName={cn('flex flex-col', bodyClassName ?? 'gap-4 px-6 py-5')}
+              viewportClassName={cn(
+                'flex flex-col',
+                bodyClassName ?? 'gap-default px-inset py-inset',
+              )}
             >
               {children}
             </ScrollFade>

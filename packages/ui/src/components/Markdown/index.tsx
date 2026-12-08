@@ -360,7 +360,7 @@ const renderBlock = ({ block, id, variant, depth }: RenderParams): ReactNode => 
           data-block="callout"
           data-tone={label}
           data-color={style.tone}
-          className="relative flex flex-col gap-2 overflow-hidden rounded-md bg-subtle py-3 pl-4 pr-3"
+          className="relative flex flex-col gap-2 overflow-hidden rounded-md bg-subtle p-default"
         >
           <span
             aria-hidden
@@ -440,7 +440,7 @@ const renderBlock = ({ block, id, variant, depth }: RenderParams): ReactNode => 
             <div
               key={`${key}-m${ei}`}
               data-block="metric"
-              className="flex min-w-0 flex-col gap-0.5 rounded-md border border-border-soft px-3 py-3"
+              className="flex min-w-0 flex-col gap-0.5 rounded-md border border-border-soft p-default"
             >
               <Eyebrow label={renderInline(entry.label, `${key}-m${ei}-l`, variant)} />
               <span
@@ -469,7 +469,7 @@ const renderBlock = ({ block, id, variant, depth }: RenderParams): ReactNode => 
             <li
               key={`${key}-t${ei}`}
               data-block="timeline-entry"
-              className="relative grid grid-cols-[minmax(4.5rem,max-content)_1fr] gap-x-4 pb-2 pl-4 last:pb-0"
+              className="relative grid grid-cols-[minmax(4.5rem,max-content)_1fr] gap-x-default pb-tight pl-4 last:pb-0"
             >
               <span
                 aria-hidden
@@ -502,7 +502,7 @@ const renderBlock = ({ block, id, variant, depth }: RenderParams): ReactNode => 
         );
       }
       return (
-        <div key={key} data-block="compare" className="grid grid-cols-2 gap-4">
+        <div key={key} data-block="compare" className="grid grid-cols-2 gap-default">
           <div data-block="compare-col" data-side="before" className="flex min-w-0 flex-col gap-2">
             <Eyebrow label="Before" />
             <div className="flex flex-col gap-2">
@@ -528,7 +528,7 @@ const renderBlock = ({ block, id, variant, depth }: RenderParams): ReactNode => 
       }
       const max = Math.max(1, ...block.entries.map((entry) => barMagnitude(entry.value)));
       return (
-        <div key={key} data-block="bars" className="flex flex-col gap-3">
+        <div key={key} data-block="bars" className="flex flex-col gap-default">
           {block.entries.map((entry, ei) => {
             const width = Math.max(4, Math.round((barMagnitude(entry.value) / max) * 300));
             return (
@@ -656,7 +656,7 @@ const MarkdownImpl = ({ text, className, variant = 'document', fresh }: Markdown
               );
               if (section[0]?.kind !== 'heading') {
                 return (
-                  <div key={`s-${si}`} className="flex flex-col gap-3">
+                  <div key={`s-${si}`} className="flex flex-col gap-default">
                     {blocks}
                   </div>
                 );
@@ -665,7 +665,7 @@ const MarkdownImpl = ({ text, className, variant = 'document', fresh }: Markdown
                 <div key={`s-${si}`} data-block="section" className="flex flex-col gap-2">
                   {blocks[0]}
                   {blocks.length > 1 ? (
-                    <div className="flex flex-col gap-3">{blocks.slice(1)}</div>
+                    <div className="flex flex-col gap-default">{blocks.slice(1)}</div>
                   ) : null}
                 </div>
               );
@@ -693,7 +693,7 @@ const MarkdownImpl = ({ text, className, variant = 'document', fresh }: Markdown
   return (
     <div
       data-reading-region=""
-      className={cn('flex flex-col gap-6 text-prose text-foreground', className)}
+      className={cn('flex flex-col gap-default text-prose text-foreground', className)}
     >
       {content}
     </div>

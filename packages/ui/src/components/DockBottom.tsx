@@ -110,7 +110,7 @@ export const DockBottom = ({ spec, cell, moves, rootRef, focus, onFocus }: Props
           />
         ) : null}
       </div>
-      <div className="flex min-h-0 flex-1 gap-3">
+      <div className="flex min-h-0 flex-1 gap-default">
         {slots.map((key, at) => {
           if (key === null) {
             return (

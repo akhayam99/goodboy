@@ -26,10 +26,10 @@ export const StudioWidget = ({
   return (
     <section
       className={cn(
-        'flex flex-col gap-3',
+        'flex flex-col gap-default',
         presentation === 'widget' &&
           variant === 'framed' &&
-          'rounded-lg border border-border-soft bg-subtle p-4',
+          'rounded-lg border border-border-soft bg-subtle p-default',
         className,
       )}
     >
@@ -37,7 +37,7 @@ export const StudioWidget = ({
       {presentation === 'section' ? (
         <div
           className={cn(
-            variant === 'framed' && 'rounded-lg border border-border-soft bg-subtle p-4',
+            variant === 'framed' && 'rounded-lg border border-border-soft bg-subtle p-default',
           )}
         >
           {children}
