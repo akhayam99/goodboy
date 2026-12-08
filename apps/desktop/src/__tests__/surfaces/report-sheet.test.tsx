@@ -185,7 +185,7 @@ const openFromTerminal = async () => {
   pressReportShortcut(terminal);
   const sheet = await screen.findByRole('dialog', { name: 'Report a bug' });
   await within(sheet).findByText('macOS 26.0 arm64');
-  await within(sheet).findByText('Public issue on GitHub as @rowan');
+  await within(sheet).findByText('Public issue as @rowan');
   return sheet;
 };
 
@@ -344,7 +344,7 @@ describe('report sheet on the real store', () => {
       openReportSheet();
     });
     const sheet = await screen.findByRole('dialog', { name: 'Report a bug' });
-    await within(sheet).findByText('Opens GitHub in your browser. You submit it there.');
+    await within(sheet).findByText('Opens GitHub. You submit it there.');
     fireEvent.change(within(sheet).getByRole('textbox', { name: /one line/i }), {
       target: { value: 'Board columns jump' },
     });
@@ -383,7 +383,7 @@ describe('report sheet on the real store', () => {
       openReportSheet();
     });
     const sheet = await screen.findByRole('dialog', { name: 'Report a bug' });
-    await within(sheet).findByText('Opens GitHub in your browser. You submit it there.');
+    await within(sheet).findByText('Opens GitHub. You submit it there.');
     fireEvent.change(within(sheet).getByRole('textbox', { name: /one line/i }), {
       target: { value: 'Board columns jump' },
     });

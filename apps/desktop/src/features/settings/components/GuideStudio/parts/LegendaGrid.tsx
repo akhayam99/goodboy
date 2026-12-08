@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@goodboy/ui';
+import { sentenceCase } from '../../../../../shared/utils/sentenceCase';
 
 type LegendaRow = {
   readonly label: string;
@@ -13,9 +14,9 @@ type Props = {
 };
 
 export const LegendaGrid = ({ rows }: Props) => (
-  <ul className="flex flex-col gap-1">
+  <ul className="flex flex-col gap-tight">
     {rows.map((row) => (
-      <li key={row.label} className="flex items-center gap-3">
+      <li key={row.label} className="flex items-center gap-tight">
         {row.node === undefined ? (
           <span
             aria-hidden
@@ -26,8 +27,10 @@ export const LegendaGrid = ({ rows }: Props) => (
             {row.node}
           </span>
         )}
-        <span className="w-28 shrink-0 text-ui text-foreground">{row.label}</span>
-        <span className="text-body text-muted-foreground">{row.desc}</span>
+        <span className="w-28 shrink-0 text-ui text-foreground">
+          {sentenceCase({ text: row.label })}
+        </span>
+        <span className="text-meta text-muted-foreground">{sentenceCase({ text: row.desc })}</span>
       </li>
     ))}
   </ul>

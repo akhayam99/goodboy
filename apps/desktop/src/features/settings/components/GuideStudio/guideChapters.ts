@@ -20,7 +20,6 @@ export type GuideChapter = {
   readonly place?: RailPlaceId;
   readonly title: string;
   readonly lead: string;
-  readonly note?: GuidePoint;
   readonly points: ReadonlyArray<GuidePoint>;
   readonly links: ReadonlyArray<GuideLink>;
   readonly extra?: GuideExtra;
@@ -36,9 +35,9 @@ export const GUIDE_GROUP_ORDER: ReadonlyArray<GuideGroup> = [
 
 export const GUIDE_GROUP_LABEL: Readonly<Record<GuideGroup, string>> = {
   start: 'Start here',
-  places: 'Places',
-  daily: 'Daily work',
-  housekeeping: 'Housekeeping',
+  places: 'Pages',
+  daily: 'Working',
+  housekeeping: 'Setup and care',
   reference: 'Reference',
 };
 
@@ -428,6 +427,35 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     ],
   },
   {
+    id: 'models',
+    group: 'housekeeping',
+    title: NAMES.models,
+    lead: 'Models decides which provider and model each role runs on, and what happens when one runs out.',
+    points: [
+      {
+        term: 'Provider order',
+        desc: 'Models lists the providers in order, each On, Backup only or Off. Drag a row, or press Alt and an arrow, to move it. Provider priority, By order or By load, decides when several fit.',
+      },
+      {
+        term: 'Auto in Models',
+        desc: 'The model setting, not the Lead: each role runs on a rung of one ladder per provider, moved by step size. A model turned off is left out.',
+      },
+      {
+        term: 'Fallback',
+        desc: 'When a provider runs out, the turn can move to the next provider the order allows, and the chat says where it went.',
+      },
+    ],
+    links: [
+      {
+        label: `Open ${NAMES.models}`,
+        target: {
+          kind: 'studio',
+          studio: { kind: 'settings', focus: { scope: 'workspace', section: 'models' } },
+        },
+      },
+    ],
+  },
+  {
     id: 'storage',
     group: 'housekeeping',
     title: 'Storage and cleanup',
@@ -473,9 +501,9 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
   },
   {
     id: 'keyboard',
-    group: 'housekeeping',
+    group: 'reference',
     title: 'Keyboard shortcuts',
-    lead: 'Most of the app works from the keyboard. One list drives the keys, the shortcut page, the menu bar and the tooltips.',
+    lead: 'Most of the app works from the keyboard.',
     points: [
       {
         term: 'Search or run',
@@ -491,7 +519,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Rail and panes',
-        desc: `${shortcutRangeGlyphs({ first: 'place.1', last: 'place.9' })} opens the places of the rail, in its order, Home to Settings. ${shortcutGlyphs('sessions.toggle')} opens Sessions, ${shortcutGlyphs('innerColumn.toggle')} folds the page column. ${shortcutGlyphs('nav.back')} goes Back, ${shortcutGlyphs('nav.up')} goes up. In a session, ${shortcutGlyphs('lens.explore')} opens Changes on All files, ${shortcutGlyphs('lens.context')} Context, ${shortcutGlyphs('ask.open')} Ask, ${shortcutGlyphs('session.spawned')} Runs and ${shortcutGlyphs('lens.scripts')} Scripts. ${shortcutGlyphs('panel.focusNext')} walks the panels, ${shortcutGlyphs('slot.close')} closes the focused one.`,
+        desc: `${shortcutRangeGlyphs({ first: 'place.1', last: 'place.9' })} opens the places of the rail, in its order, Home to Settings. ${shortcutGlyphs('sessions.toggle')} opens Sessions, ${shortcutGlyphs('innerColumn.toggle')} folds the page column.`,
       },
       {
         term: 'Terminal',
@@ -522,7 +550,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     id: 'listens',
     group: 'reference',
     title: 'How the app listens',
-    lead: "The same few rules hold on every screen. This page reads the same constants the app does, so it can't fall behind.",
+    lead: 'The same few rules hold on every screen.',
     points: [],
     links: [],
     extra: 'listens',

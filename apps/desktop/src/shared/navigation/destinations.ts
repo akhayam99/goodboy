@@ -75,7 +75,7 @@ export const HELP_PLACE = {
   id: 'help',
   label: NAMES.help,
   group: 'setup',
-  meaning: "Guide, what's new, shortcuts, report a bug.",
+  meaning: 'Where to learn the app, see what changed and report a problem.',
 } as const satisfies PlaceFields & { readonly id: 'help'; readonly label: string };
 
 export const DESTINATIONS: ReadonlyArray<Destination> = [

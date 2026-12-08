@@ -180,8 +180,7 @@ export const previewSummary = ({ parts, excluded }: CountParams): string => {
   return `${redacted} · nothing from your prompts`;
 };
 
-export const NEVER_SENT =
-  'Never sent: prompts and replies, transcripts, diffs, file contents, logs, screenshots, folder, repository and branch names, ids, the clipboard, environment variables and keys.';
+export const NEVER_SENT = 'Never sent: your prompts, replies, code, logs, names or keys.';
 
 const OVERFLOW_NOTICE =
   "\n\n[The rest didn't fit the link. It's on your clipboard: paste it here.]";

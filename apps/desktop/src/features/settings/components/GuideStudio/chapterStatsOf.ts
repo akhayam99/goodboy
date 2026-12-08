@@ -18,9 +18,8 @@ type Params = {
 
 export const chapterStatsOf = ({ chapter }: Params): ChapterStats => ({
   points: chapter.points.length,
-  words: [
-    chapter.lead,
-    chapter.note?.desc ?? '',
-    ...chapter.points.map((point) => point.desc),
-  ].reduce((sum, text) => sum + wordsOf({ text }), 0),
+  words: [chapter.lead, ...chapter.points.map((point) => point.desc)].reduce(
+    (sum, text) => sum + wordsOf({ text }),
+    0,
+  ),
 });

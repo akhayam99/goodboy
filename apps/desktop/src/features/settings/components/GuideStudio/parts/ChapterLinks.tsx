@@ -1,5 +1,4 @@
-import { ChevronRight } from '@goodboy/ui/icons';
-import { cn, FOCUS_RING, ICON_SIZE } from '@goodboy/ui';
+import { Button } from '@goodboy/ui';
 
 import type { GuideLink, GuideTarget } from '../guideTarget';
 
@@ -13,20 +12,11 @@ export const ChapterLinks = ({ links, onOpen }: Props) => {
     return null;
   }
   return (
-    <div data-chapter-links="" className="flex flex-wrap items-center gap-x-4 gap-y-1">
+    <div data-chapter-links="" className="flex flex-wrap items-center gap-tight">
       {links.map((link) => (
-        <button
-          key={link.label}
-          type="button"
-          onClick={() => onOpen(link.target)}
-          className={cn(
-            'flex items-center gap-0.5 rounded-sm text-ui text-primary hover:underline',
-            FOCUS_RING,
-          )}
-        >
+        <Button key={link.label} variant="ghost" size="sm" onClick={() => onOpen(link.target)}>
           {link.label}
-          <ChevronRight size={ICON_SIZE.row} aria-hidden />
-        </button>
+        </Button>
       ))}
     </div>
   );

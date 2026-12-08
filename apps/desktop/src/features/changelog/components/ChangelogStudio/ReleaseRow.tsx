@@ -1,5 +1,5 @@
 import { DoorClosedLocked, Milestone, type IconGlyph } from '@goodboy/ui/icons';
-import { ICON_SIZE, SelectableRow, Tooltip } from '@goodboy/ui';
+import { ICON_SIZE, SelectableRow, Tooltip, cn, tintClasses } from '@goodboy/ui';
 
 import { isInstalledRelease } from '../../isInstalledRelease';
 import { isNewerRelease } from '../../isNewerRelease';
@@ -15,13 +15,11 @@ type OneWayMark = {
 const ONE_WAY_MARK = {
   minor: {
     icon: DoorClosedLocked,
-    label:
-      'This version updates your data in one direction. Going back means restoring the backup made before updating.',
+    label: 'Changes your data. To go back, restore the backup.',
   },
   major: {
     icon: Milestone,
-    label:
-      'This is a major release. It can remove or replace older ways of working, and going back means restoring the backup made before updating.',
+    label: 'Major release. To go back, restore the backup.',
   },
 } as const satisfies Record<'minor' | 'major', OneWayMark>;
 
@@ -48,7 +46,7 @@ export const ReleaseRow = ({ release, dateLabel, isActive, installedVersion, onS
   const isInstalled = isInstalledRelease({ tag: release.version, installed: installedVersion });
   const isAvailable = isNewerRelease({ tag: release.version, installed: installedVersion });
   const oneWayMark = oneWayMarkFor({ release });
-  const meta = [dateLabel, isInstalled ? 'Installed' : null, isAvailable ? 'In the update' : null]
+  const meta = [dateLabel, isAvailable ? 'In the update' : null]
     .filter((part): part is string => part !== null)
     .join(' · ');
   return (
@@ -56,11 +54,18 @@ export const ReleaseRow = ({ release, dateLabel, isActive, installedVersion, onS
       selected={isActive}
       ariaCurrent={isActive}
       onClick={() => onSelect(release.version)}
-      className="flex-col items-stretch gap-0.5 px-3 py-2"
+      className="flex-col items-stretch gap-tight px-3 py-2"
     >
-      <div className="flex items-center gap-2">
-        <span className="shrink-0 text-body">{release.version}</span>
+      <div className="flex items-center gap-tight">
+        <span className="shrink-0 text-ui">{release.version}</span>
         <span className="min-w-0 flex-1 truncate text-meta text-muted-foreground">{meta}</span>
+        {isInstalled ? (
+          <span
+            role="img"
+            aria-label="Installed"
+            className={cn('size-2 shrink-0 rounded-full', tintClasses('primary').dot)}
+          />
+        ) : null}
         {oneWayMark !== null ? (
           <Tooltip content={oneWayMark.label}>
             <span
@@ -73,9 +78,11 @@ export const ReleaseRow = ({ release, dateLabel, isActive, installedVersion, onS
           </Tooltip>
         ) : null}
       </div>
-      <span className="truncate text-meta text-muted-foreground">
-        {releaseSummary({ release })}
-      </span>
+      {isActive ? (
+        <span className="truncate text-meta text-muted-foreground">
+          {releaseSummary({ release })}
+        </span>
+      ) : null}
     </SelectableRow>
   );
 };

@@ -226,23 +226,15 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: NAMES.accounts,
-        desc: `${NAMES.accounts} has the tabs Providers, Calendar and Integrations. A tile per provider opens its page: usage, picker models, permissions and your account.`,
+        desc: `${NAMES.accounts} has three tabs: Providers, Calendar and Integrations. A provider tile opens its usage, models, permissions and account.`,
       },
       {
         term: 'Usage in the Now pill',
         desc: 'The Now pill in the top bar shows the provider limit closest to running out. Click it for every provider, and rest on one for the reset time.',
       },
       {
-        term: 'Provider order',
-        desc: 'Models lists the providers in order, each On, Backup only or Off. Drag a row, or press Alt and an arrow, to move it. Provider priority, By order or By load, decides when several fit.',
-      },
-      {
-        term: 'Auto in Models',
-        desc: 'The model setting, not the Lead: each role runs on a rung of one ladder per provider, moved by step size. A model turned off is left out.',
-      },
-      {
-        term: 'Fallback',
-        desc: 'When a provider runs out, the turn can move to the next provider the order allows, and the chat says where it went.',
+        term: 'Keys and tokens',
+        desc: 'A key or token you add stays in your system keychain.',
       },
       {
         term: NAMES.spendCap,
@@ -311,19 +303,19 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: NAMES.guide,
-        desc: 'One chapter per place, in the order of the rail. Each opens with what its place is for.',
+        desc: 'One chapter per page, in the order of the rail.',
       },
       {
         term: 'Update ready',
-        desc: 'The dot on the Goodboy mark opens the update card: Update now downloads, then Restart now installs. Restart when they finish waits for running agents. A failed update offers Retry.',
+        desc: 'The dot on the Goodboy mark opens the update card: Update now downloads, then Restart now installs. A failed update offers Retry.',
       },
       {
         term: 'Check for Updates',
-        desc: `In the Goodboy menu of the macOS menu bar, or Check for updates on Settings, ${NAMES.lookAndAlerts}, it looks for an update now.`,
+        desc: `In the Goodboy menu of the macOS menu bar, or on Settings, ${NAMES.lookAndAlerts}.`,
       },
       {
         term: NAMES.whatsNew,
-        desc: 'Release notes, in the Help menu beside the Guide. After an update, one page covers skipped releases, and a release that changes your data in one direction carries a mark.',
+        desc: 'Release notes, in the Help menu beside the Guide. After an update, one page covers the releases you skipped.',
       },
       {
         term: 'Report a bug',

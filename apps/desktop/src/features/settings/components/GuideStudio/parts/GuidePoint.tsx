@@ -23,7 +23,7 @@ export const GuidePoint = ({ term, desc, flashNonce }: Props) => {
       ref={ref}
       data-guide-point={term}
       data-flash={isFlashing ? '' : undefined}
-      className="relative flex flex-col gap-1"
+      className="relative flex flex-col gap-tight"
     >
       {isFlashing ? (
         <span
@@ -35,8 +35,8 @@ export const GuidePoint = ({ term, desc, flashNonce }: Props) => {
           )}
         />
       ) : null}
-      <h2 className="relative text-heading text-foreground">{term}</h2>
-      <p className={cn('relative text-prose text-muted-foreground', PANE_RHYTHM.prose)}>{desc}</p>
+      <h2 className="relative text-ui text-foreground">{term}</h2>
+      <p className={cn('relative text-prose text-foreground', PANE_RHYTHM.prose)}>{desc}</p>
     </div>
   );
 };

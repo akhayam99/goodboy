@@ -193,7 +193,7 @@ describe('HelpStudio on What is new', () => {
     const search = screen.getByRole('searchbox', { name: 'Search help' });
     fireEvent.change(search, { target: { value: 'xylophonemarmot' } });
 
-    expect(screen.getByText(/Nothing in help matches/)).toBeDefined();
+    expect(screen.getByText(/No results for/)).toBeDefined();
   });
 
   const railVersions = (): ReadonlyArray<string> => {

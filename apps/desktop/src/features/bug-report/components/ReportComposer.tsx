@@ -104,12 +104,12 @@ const destinationText = ({ github, direct, overflows }: DestinationParams): stri
   }
   if (direct) {
     return github.user == null
-      ? 'Public issue on GitHub, under your account'
-      : `Public issue on GitHub as @${github.user}`;
+      ? 'Public issue, under your account'
+      : `Public issue as @${github.user}`;
   }
   return overflows
-    ? "Opens GitHub in your browser. What doesn't fit the link goes to your clipboard."
-    : 'Opens GitHub in your browser. You submit it there.';
+    ? "Opens GitHub. Anything that doesn't fit goes to your clipboard."
+    : 'Opens GitHub. You submit it there.';
 };
 
 const similarMeta = ({ issue }: { readonly issue: SimilarIssue }): string =>

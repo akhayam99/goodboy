@@ -1,28 +1,14 @@
-import type { SessionStage } from '@goodboy/types';
 import { tintClasses } from '@goodboy/ui';
 import { MODE_COPY, PICKER_MODES } from '../../../../permissions/modeCopy';
 import { contextUsageTone } from '../../../../session/contextUsageTone';
-import { SESSION_STAGE_META, STAGE_TONE } from '../../../../session/session-stage';
 import { LegendaGrid } from './LegendaGrid';
 import { LegendBlock } from './LegendBlock';
 import { LegendSessionMarks } from './LegendSessionMarks';
 
-const STAGES: ReadonlyArray<SessionStage> = ['attention', 'running', 'review', 'building', 'done'];
-
 type Props = Record<never, never>;
 
 export const LegendSection = ({}: Props) => (
-  <div className="grid grid-cols-2 gap-3">
-    <LegendBlock title="Board columns">
-      <LegendaGrid
-        rows={STAGES.map((stage) => ({
-          dot: tintClasses(STAGE_TONE[stage]).dot,
-          label: SESSION_STAGE_META[stage].label,
-          desc: SESSION_STAGE_META[stage].reason,
-        }))}
-      />
-    </LegendBlock>
-
+  <div className="flex flex-col gap-section">
     <LegendBlock title="Session marks">
       <LegendSessionMarks />
     </LegendBlock>
@@ -33,7 +19,7 @@ export const LegendSection = ({}: Props) => (
           {
             dot: tintClasses('info').dot,
             label: 'running',
-            desc: 'a door counts what runs, a page has work going, or the context changed',
+            desc: 'work is running, or the context changed',
           },
           {
             dot: tintClasses('primary').dot,
@@ -43,7 +29,7 @@ export const LegendSection = ({}: Props) => (
           {
             dot: tintClasses('warning').dot,
             label: 'needs you',
-            desc: 'a question waits, a pinned port is down, or a branch is behind, rebasing, in conflict or has comments waiting',
+            desc: 'something waits for you',
           },
           {
             dot: tintClasses('danger').dot,

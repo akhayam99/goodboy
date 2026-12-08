@@ -9,9 +9,9 @@ type Params = {
 export const openedLinkMessage = ({ opened }: Params): string => {
   const next = opened.overflows
     ? "The rest didn't fit the link and is on your clipboard. Paste it into the issue, then submit."
-    : 'Submit the form in your browser to file the issue.';
+    : 'Submit the form in your browser.';
   if (opened.sendFailure === null) {
     return next;
   }
-  return `GitHub didn't take the report: ${opened.sendFailure.slice(0, SEND_FAILURE_CAP)}. The same text is open in your browser. ${next}`;
+  return `GitHub didn't take it: ${opened.sendFailure.slice(0, SEND_FAILURE_CAP)}. Your text is open in the browser. ${next}`;
 };

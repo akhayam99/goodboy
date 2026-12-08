@@ -36,8 +36,6 @@ const chapterText = (id: string): string => {
   return [
     chapter?.title ?? '',
     chapter?.lead ?? '',
-    chapter?.note?.term ?? '',
-    chapter?.note?.desc ?? '',
     ...(chapter?.points ?? []).flatMap((point) => [point.term, point.desc]),
     ...(chapter?.links ?? []).map((link) => link.label),
   ].join('\n');
@@ -57,7 +55,7 @@ describe('the word budget', () => {
 
   it('keeps every point to 60 words', () => {
     const long = GUIDE_CHAPTERS.flatMap((chapter) =>
-      [...chapter.points, ...(chapter.note === undefined ? [] : [chapter.note])]
+      chapter.points
         .filter((point) => wordsIn(point.desc) > 60)
         .map((point) => `${chapter.id}: ${point.term}`),
     );
@@ -80,7 +78,7 @@ describe('the word budget', () => {
     expect(total).toBeLessThanOrEqual(4000);
   });
 
-  it('counts the lead, the note and the sentences of every point, as the audit did', () => {
+  it('counts the lead and the sentences of every point, as the audit did', () => {
     const words = GUIDE_CHAPTERS.find((chapter) => chapter.id === 'words');
     const expected =
       wordsIn(words?.lead ?? '') +
@@ -96,9 +94,9 @@ describe('the chapter list', () => {
   it('holds the chapters in five groups, named for the screen they explain', () => {
     expect(GUIDE_GROUP_ORDER.map((group) => GUIDE_GROUP_LABEL[group])).toEqual([
       'Start here',
-      'Places',
-      'Daily work',
-      'Housekeeping',
+      'Pages',
+      'Working',
+      'Setup and care',
       'Reference',
     ]);
     const byGroup = GUIDE_GROUP_ORDER.map((group) =>
@@ -130,8 +128,8 @@ describe('the chapter list', () => {
         'Artifacts',
         'Ports',
       ],
-      ['Storage and cleanup', 'Keyboard shortcuts'],
-      ['How the app listens', 'Tokens and cost', 'Tips', 'Legend'],
+      ['Models', 'Storage and cleanup'],
+      ['Keyboard shortcuts', 'How the app listens', 'Tokens and cost', 'Tips', 'Legend'],
     ]);
     expect(GUIDE_CHAPTERS.map((chapter) => chapter.group)).toEqual(
       GUIDE_GROUP_ORDER.flatMap((group) =>

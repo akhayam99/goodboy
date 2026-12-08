@@ -48,7 +48,7 @@ type OpenHitParams = {
   readonly hit: HelpHit;
 };
 
-const SPONSOR_ACCESSORY = <SponsorLink />;
+const SPONSOR_FOOTER = <SponsorLink />;
 
 export const HelpStudio = ({ tab, onClose, onOpenScreen }: Props) => {
   const releases = useAppStore((state) => state.changelogReleases);
@@ -145,7 +145,6 @@ export const HelpStudio = ({ tab, onClose, onOpenScreen }: Props) => {
       icon={tab === 'guide' ? CONCEPT_ICONS.guide : CONCEPT_ICONS.changelog}
       tone={tab === 'guide' ? CONCEPT_TONE.guide : CONCEPT_TONE.changelog}
       title={NAMES.help}
-      headerAccessory={SPONSOR_ACCESSORY}
       onClose={onClose}
     >
       {() => {
@@ -159,7 +158,9 @@ export const HelpStudio = ({ tab, onClose, onOpenScreen }: Props) => {
             />
           );
         }
-        return <GuideTab header={header} results={results} focus={guideFocus} />;
+        return (
+          <GuideTab header={header} results={results} footer={SPONSOR_FOOTER} focus={guideFocus} />
+        );
       }}
     </StudioShell>
   );

@@ -14,7 +14,6 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
-import { chapterStatsOf } from './chapterStatsOf';
 import { GUIDE_CHAPTERS, GUIDE_GROUP_LABEL } from './guideChapters';
 import { clearGuideChapter, peekGuideChapter, requestGuideChapter } from './guideChapterRequest';
 import { StudioFrame } from '../../../../app/components/StudioFrame';
@@ -61,17 +60,13 @@ describe('HelpStudio on the Guide', () => {
     expect(chapterButton('What is Goodboy').getAttribute('aria-current')).toBe('true');
   });
 
-  it('opens a chapter from the rail, titled by it, with its group, points and words in the meta', () => {
+  it('opens a chapter from the rail, titled by it, with its points', () => {
     render(<HelpStudio tab="guide" onClose={vi.fn()} onOpenScreen={vi.fn()} />);
 
     fireEvent.click(chapterButton('Commits'));
 
     const commits = chapterOf('commits');
-    const stats = chapterStatsOf({ chapter: commits });
     expect(screen.getByRole('heading', { level: 1, name: 'Commits' })).toBeDefined();
-    expect(
-      screen.getByText(`Daily work · ${stats.points} points · ${stats.words} words`),
-    ).toBeDefined();
     commits.points.forEach((point) =>
       expect(
         within(page('Commits')).getByRole('heading', { level: 2, name: point.term }),
@@ -115,7 +110,7 @@ describe('HelpStudio on the Guide', () => {
     expect(
       within(results).getByRole('button', { name: 'A rebase conflict asks, Commits' }),
     ).toBeDefined();
-    expect(within(rail()).queryByText('Daily work')).toBeNull();
+    expect(within(rail()).queryByText('Working')).toBeNull();
 
     fireEvent.keyDown(search(), { key: 'Enter' });
 
@@ -123,7 +118,7 @@ describe('HelpStudio on the Guide', () => {
     const flashed = document.querySelector('[data-flash]');
     expect(flashed?.getAttribute('data-guide-point')).toBe('A rebase conflict asks');
     expect(search().getAttribute('value') ?? '').toBe('');
-    expect(within(rail()).getByText('Daily work')).toBeDefined();
+    expect(within(rail()).getByText('Working')).toBeDefined();
   });
 
   it('moves the result Enter opens with the arrow keys', () => {
@@ -159,7 +154,7 @@ describe('HelpStudio on the Guide', () => {
     render(<HelpStudio tab="guide" onClose={vi.fn()} onOpenScreen={vi.fn()} />);
 
     fireEvent.change(search(), { target: { value: 'kubernetes' } });
-    expect(within(rail()).getByText('Nothing in help matches "kubernetes".')).toBeDefined();
+    expect(within(rail()).getByText('No results for "kubernetes".')).toBeDefined();
 
     fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });
     expect(chapterButton('What is Goodboy')).toBeDefined();

@@ -125,6 +125,6 @@ describe('HelpStudio', () => {
 
     fireEvent.change(search(), { target: { value: 'xylophonemarmot' } });
 
-    expect(screen.getByText(/Nothing in help matches/).textContent).toContain('xylophonemarmot');
+    expect(screen.getByText(/No results for/).textContent).toContain('xylophonemarmot');
   });
 });

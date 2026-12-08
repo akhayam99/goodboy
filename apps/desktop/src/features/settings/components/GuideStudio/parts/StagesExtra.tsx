@@ -28,12 +28,9 @@ type Props = Record<never, never>;
 
 export const StagesExtra = ({}: Props) => (
   <Block title="The columns, left to right">
-    <ul className="flex flex-col gap-2">
+    <ul className="flex flex-col gap-tight">
       {LANES.map(({ label, reason, tone, icon: Icon }) => (
-        <li
-          key={label}
-          className="flex items-start gap-3 rounded-md border border-border-soft bg-subtle px-3 py-3"
-        >
+        <li key={label} className="flex items-start gap-tight">
           <span
             className={cn(
               'flex size-5 shrink-0 items-center justify-center',
@@ -42,9 +39,9 @@ export const StagesExtra = ({}: Props) => (
           >
             <Icon size={ICON_SIZE.row} aria-hidden />
           </span>
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="text-heading text-foreground">{label}</span>
-            <span className="text-prose text-muted-foreground">{asSentence({ text: reason })}</span>
+          <div className="flex min-w-0 flex-1 flex-col gap-tight">
+            <span className="text-ui text-foreground">{label}</span>
+            <span className="text-meta text-muted-foreground">{asSentence({ text: reason })}</span>
           </div>
         </li>
       ))}

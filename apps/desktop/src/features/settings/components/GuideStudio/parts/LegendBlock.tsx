@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import { Eyebrow } from '@goodboy/ui';
 
 type Props = {
   readonly title: string;
@@ -7,8 +6,8 @@ type Props = {
 };
 
 export const LegendBlock = ({ title, children }: Props) => (
-  <div className="flex flex-col gap-3 rounded-lg border border-border-soft bg-subtle p-4">
-    <Eyebrow label={title} />
+  <section aria-label={title} className="flex flex-col gap-tight">
+    <h3 className="text-ui text-foreground">{title}</h3>
     {children}
-  </div>
+  </section>
 );

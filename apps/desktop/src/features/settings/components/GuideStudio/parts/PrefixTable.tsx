@@ -1,7 +1,7 @@
 import { Kbd } from '@goodboy/ui';
 import { PREFIXES } from '../../../../quick-actions/grammar';
 
-const NOT_USED = 'not used';
+const NOT_USED = 'none';
 
 export const PrefixTable = () => (
   <table className="w-full text-meta">

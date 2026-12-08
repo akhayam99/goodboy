@@ -21,11 +21,11 @@ const GUIDE_SHORTCUTS: ReadonlyArray<ShortcutId> = [
 type Props = Record<never, never>;
 
 export const ShortcutsExtra = ({}: Props) => (
-  <Block title="Keys worth learning first">
-    <ul className="grid grid-cols-2 gap-x-8 gap-y-2">
+  <Block title="First keys to learn">
+    <ul className="flex flex-col gap-tight">
       {GUIDE_SHORTCUTS.map((id) => (
-        <li key={id} className="flex items-center justify-between gap-3">
-          <span className="text-body text-muted-foreground">{SHORTCUTS[id].label}</span>
+        <li key={id} className="flex items-center justify-between gap-tight">
+          <span className="text-ui text-foreground">{SHORTCUTS[id].label}</span>
           <KeyHint keys={shortcutGlyphs(id)} />
         </li>
       ))}

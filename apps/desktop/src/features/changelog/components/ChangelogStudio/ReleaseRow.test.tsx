@@ -66,8 +66,8 @@ describe('ReleaseRow', () => {
     renderRow({ release: buildRelease({ version: '0.12.0', oneWayFrom: '0.11' }) });
 
     const mark = screen.getByRole('img');
-    expect(mark.getAttribute('aria-label')).toMatch(/updates your data in one direction/i);
-    expect(mark.getAttribute('aria-label')).toMatch(/restoring the backup/i);
+    expect(mark.getAttribute('aria-label')).toMatch(/changes your data/i);
+    expect(mark.getAttribute('aria-label')).toMatch(/restore the backup/i);
   });
 
   it('marks a major one-way release with a distinct glyph', () => {
@@ -77,14 +77,15 @@ describe('ReleaseRow', () => {
     expect(mark.getAttribute('aria-label')).toMatch(/major release/i);
   });
 
-  it('writes Installed in the meta, after the date, with no chip', () => {
+  it('marks the installed release with a dot and keeps only the date as text', () => {
     renderRow({
       release: buildRelease({ version: '0.12.0' }),
       dateLabel: '5 Oct',
       installedVersion: '0.12.0',
     });
 
-    expect(screen.getByText('5 Oct · Installed')).toBeDefined();
+    expect(screen.getByText('5 Oct')).toBeDefined();
+    expect(screen.getByRole('img', { name: 'Installed' })).toBeDefined();
   });
 
   it('writes In the update for a release newer than the installed one', () => {

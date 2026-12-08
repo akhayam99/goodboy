@@ -17,6 +17,7 @@ export type GuideFocus = {
 type Props = {
   readonly header: ReactNode;
   readonly results: ReactNode | null;
+  readonly footer: ReactNode;
   readonly focus: GuideFocus | null;
 };
 
@@ -32,7 +33,7 @@ type FlashParams = {
 const flashOf = ({ focus }: FlashParams): GuideFlash | null =>
   focus === null || focus.term === null ? null : { term: focus.term, nonce: focus.nonce };
 
-export const GuideTab = ({ header, results, focus }: Props) => {
+export const GuideTab = ({ header, results, footer, focus }: Props) => {
   const fold = useStudioRailFold({ surface: 'guide' });
   const openTarget = useOpenGuideTarget();
   const [chapterId, setChapterId] = useState(
@@ -87,6 +88,7 @@ export const GuideTab = ({ header, results, focus }: Props) => {
           chapterId={chapter.id}
           header={header}
           results={results}
+          footer={footer}
           onOpenChapter={(id) => open({ id, term: null })}
         />
       }
