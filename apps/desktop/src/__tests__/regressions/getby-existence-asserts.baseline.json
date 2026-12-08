@@ -13,7 +13,6 @@
   "apps/desktop/src/__tests__/surfaces/worktree-preservation.test.tsx": 14,
   "apps/desktop/src/app/components/AppTopBar/index.test.tsx": 1,
   "apps/desktop/src/app/components/AppTopBar/NowChip/counts.test.tsx": 1,
-  "apps/desktop/src/app/components/AppTopBar/NowChip/index.test.tsx": 1,
   "apps/desktop/src/app/components/ArtifactReadingDrawer/index.test.tsx": 1,
   "apps/desktop/src/app/components/BootSplash/index.test.tsx": 13,
   "apps/desktop/src/app/components/FixRunTranscriptDrawer/index.test.tsx": 2,

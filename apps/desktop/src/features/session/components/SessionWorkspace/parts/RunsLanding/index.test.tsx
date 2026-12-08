@@ -114,8 +114,8 @@ describe('RunsLanding', () => {
 
     renderPane();
 
-    expect(screen.getByRole('list', { name: 'Runs' })).not.toBeNull();
-    expect(screen.getByText('Fix the Northwind links')).not.toBeNull();
+    expect(screen.getAllByRole('list', { name: 'Runs' })).toHaveLength(1);
+    expect(screen.getAllByText('Fix the Northwind links')).toHaveLength(1);
     expect(box()).toBeNull();
     expect(top()).toEqual(before);
   });
@@ -128,7 +128,7 @@ describe('RunsLanding', () => {
 
     renderPane();
 
-    expect(screen.getByText('Triage notify-relay alerts')).not.toBeNull();
+    expect(screen.getAllByText('Triage notify-relay alerts')).toHaveLength(1);
     fireEvent.click(screen.getByText('Fix the Northwind links'));
 
     await waitFor(() =>

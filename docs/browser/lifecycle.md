@@ -202,8 +202,7 @@ Windows and Linux have no such call in wry, so it is a plain reload there.
   `platform/web_site_data.rs` the WebKit calls (`read_records`,
   `remove_records`, `remove_everything`). The trail is `hosts` on the
   registry `Tab` (`remember_host`, `trail_of`), fed by `load::remember_load`
-  from `report_load`. The settings row is `WorkspaceBrowserDataRow`, a button that opens the
-  browser; the menu row is `clearDataRowOf` and its text `dataClearedText`, its
+  from `report_load`. The menu row is `clearDataRowOf` and its text `dataClearedText`, its
   trail `hooks/useSiteTrail`.
 - Tests: `site_data.rs` covers the host match, the list match, the site and
   trail checks, the 10 s wait, the type filter, the ties, the reload rule and the answer

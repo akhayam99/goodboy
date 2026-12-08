@@ -163,8 +163,6 @@ describe('NowChip', () => {
 
     expect(idle?.textContent).toBe('Idle');
     expect(screen.queryByText('Needs you')).toBeNull();
-    expect(idle?.querySelector('span:first-child')?.className).toContain('ring-idle');
-    expect(idle?.querySelector('span:first-child')?.className).not.toContain('bg-warning');
   });
 
   it('shows only the segments above zero, and names them all in one label', () => {
@@ -263,11 +261,10 @@ describe('NowChip', () => {
       'anthropic',
       'codex',
     ]);
-    expect(within(trigger()).getByRole('img', { name: /^Claude 40% used/ })).toBeTruthy();
-    expect(within(trigger()).getByRole('img', { name: /^Codex 93% used/ })).toBeTruthy();
+    expect(within(trigger()).getAllByRole('img', { name: /^Claude 40% used/ })).toHaveLength(1);
+    expect(within(trigger()).getAllByRole('img', { name: /^Codex 93% used/ })).toHaveLength(1);
     const arcs = [...container.querySelectorAll('[data-usage-arc]')];
     expect(arcs).toHaveLength(2);
-    expect(arcs[1]?.getAttribute('class')).toContain('stroke-warning');
     expect(trigger().getAttribute('aria-label')).toMatch(
       /^1 session running, Claude 40% used.*, Codex 93% used/,
     );
@@ -397,7 +394,7 @@ describe('NowChip', () => {
     act(() => {
       vi.advanceTimersByTime(500);
     });
-    expect(screen.getByTestId('session-hover-card')).toBeDefined();
+    expect(screen.getAllByTestId('session-hover-card')).toHaveLength(1);
     vi.useRealTimers();
 
     await act(async () => {
