@@ -12202,9 +12202,6 @@
   "packages/ui/src/components/Eyebrow.tsx": {
     "@typescript-eslint/naming-convention": {
       "count": 4
-    },
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 3
     }
   },
   "packages/ui/src/components/FieldRow.tsx": {
@@ -12213,9 +12210,6 @@
     },
     "@typescript-eslint/naming-convention": {
       "count": 2
-    },
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 1
     }
   },
   "packages/ui/src/components/GhostActionButton.tsx": {
@@ -12376,7 +12370,7 @@
       "count": 4
     },
     "@typescript-eslint/strict-boolean-expressions": {
-      "count": 10
+      "count": 9
     }
   },
   "packages/ui/src/components/StatusDot.tsx": {
