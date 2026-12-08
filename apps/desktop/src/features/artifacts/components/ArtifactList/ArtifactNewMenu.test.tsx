@@ -43,7 +43,7 @@ describe('ArtifactNewMenu', () => {
     );
 
     expect(screen.queryByRole('button', { name: /New artifact/ })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Artifact files' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Import a wireframe or show the folder' }));
     expect(screen.queryByText('Report')).toBeNull();
     expect(screen.queryByText('Wireframe')).toBeNull();
     screen.getByRole('menuitem', { name: /Import wireframe JSON/ });

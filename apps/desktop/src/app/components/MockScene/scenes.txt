@@ -56,6 +56,8 @@ artifact-wireframe-high
 artifact-wireframe-low
 artifacts-lens-shell
 artifacts-rows
+artifacts-toolbar-dark
+artifacts-toolbar-light
 ask-foot
 ask-foot-light
 ask-pane-answer
