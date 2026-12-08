@@ -1,5 +1,6 @@
 import { brandId, type MountId, type ProjectId, type SessionId } from '@goodboy/types';
 import { isRecord } from '@goodboy/types/helpers';
+import { STORED_DOCK_GRID_VERSION } from './STORED_DOCK_GRID_VERSION';
 import { DOCK_BOTTOM_CAP, DOCK_BOTTOM_HEIGHT_PX, DOCK_GRID_CAP } from '@goodboy/ui';
 import type { TerminalTabId } from '../../../../shared/types/terminal';
 import { bottomOf } from '../dockBottom/bottomOf';
@@ -15,8 +16,6 @@ import {
   type OpenDrawer,
   type WorkspaceToolKind,
 } from '../state';
-
-const STORED_DOCK_GRID_VERSION = 3;
 
 const TOOL_KINDS = WORKSPACE_TOOL_KINDS;
 

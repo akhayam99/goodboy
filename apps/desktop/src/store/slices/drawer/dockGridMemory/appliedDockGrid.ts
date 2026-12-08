@@ -9,6 +9,7 @@ import { parseStoredDockGrid, storedDockGridOf } from './storedDockGrid';
 import { layoutOntoGrid } from './layoutOntoGrid';
 import { NOTHING_CHANGED } from '../../notifications/errorRecovery';
 import { unreadableDockGrids } from './unreadableDockGrids';
+import { isRetiredStoredDockGrid } from './isRetiredStoredDockGrid';
 import type { RecalledDockGrid } from './recalledDockGrid';
 
 type ApplyParams = SliceDeps & {
@@ -29,7 +30,10 @@ export const appliedDockGrid = ({
   const record = row === null ? null : parseStoredDockGrid({ raw: row.grid });
   const state = get();
   if (row !== null && record === null && claim.isCurrent()) {
-    if (unreadableDockGrids.takeNotice({ sessionId })) {
+    if (
+      !isRetiredStoredDockGrid({ raw: row.grid }) &&
+      unreadableDockGrids.takeNotice({ sessionId })
+    ) {
       void state.reportError({
         recovery: NOTHING_CHANGED,
         title: "Couldn't read the saved panels of this session",

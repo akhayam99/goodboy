@@ -214,6 +214,26 @@ describe('the dock grid saved on the session', () => {
     expect(state().drawerGrid.widths).toEqual({});
   });
 
+  it('opens the default layout of a version 2 row and says nothing', async () => {
+    db.rows.set(S1, {
+      grid: JSON.stringify({
+        version: 2,
+        columns: [[BROWSER], [TERMINAL]],
+        used: ['browser', 'terminal'],
+        focus: { at: 'page' },
+        widths: { browser: 520 },
+      }),
+      savedAt: 1,
+    });
+    openTools({ entries: [TERMINAL, BROWSER] });
+    watch();
+
+    await goTo({ sessionId: S1 });
+
+    expect(toolKinds()).toEqual([['terminal'], ['browser']]);
+    expect(reportError).not.toHaveBeenCalled();
+  });
+
   it('lays out Scripts and Ask in their own cells', async () => {
     const scripts: DrawerRequest = { kind: 'scripts', sessionId: S1, payload: null };
     const ask: DrawerRequest = { kind: 'ask', sessionId: S1, payload: null };
