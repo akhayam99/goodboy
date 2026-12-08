@@ -590,6 +590,8 @@ session-head-folded-lead
 session-head-folded-lead-light
 session-head-folded-overview
 session-head-folded-overview-light
+session-head-lead-meta
+session-head-lead-meta-light
 session-head-overview
 session-head-overview-light
 session-head-runs

@@ -1,4 +1,5 @@
 import type { PullRequestHost, PullRequestState } from '@goodboy/types';
+import { BranchChip } from '../../../../../shared/components/BranchChip';
 import { Person } from '../../../../../shared/components/Person';
 import { RelativeTime } from '../../../../../shared/components/RelativeTime';
 import { pullRequestNumberLabel } from '../../../pullRequestNumberLabel';
@@ -20,7 +21,7 @@ export const PullRequestHeaderLine = ({ pr, host, openedAt = null }: Props) => (
     {pr.headBranch === '' ? null : (
       <>
         <span aria-hidden>·</span>
-        <span className="min-w-0 truncate text-code text-foreground">{pr.headBranch}</span>
+        <BranchChip branch={pr.headBranch} />
         <span>into</span>
         <span className="text-code text-foreground">{pr.baseBranch}</span>
       </>

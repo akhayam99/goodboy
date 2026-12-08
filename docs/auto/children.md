@@ -129,8 +129,10 @@ The head is the one page head of every session page (`SessionPageHead`): the
 session name, every agent above it as the crumb trail (`SessionCrumbs`), then the
 role mark with the role and the task, a state dot after it that names the state on
 hover, and a details line with the branch and the model (`AgentPageHead`,
-`agentHeadMetaOf`). It holds no state word, no spend and no settings line. Top to
-bottom:
+`SessionHeadMeta`). The branch is a chip that copies its name on click and cuts in
+the middle (`BranchChip`); the model reads as the picker names it (`modelLabel`),
+and an item an agent does not carry leaves no separator. It holds no state word, no
+spend and no settings line. Top to bottom:
 
 1. `AutoChildBrief`: a **Task** of two lines that opens with **More**, "Done
    when" inside the open text, one line **N files given** that opens the list,

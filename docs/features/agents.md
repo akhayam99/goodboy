@@ -131,7 +131,7 @@ Each turn ends with a quiet footer with its time. The footer shows the provider 
 
 #### The head
 
-An agent page has the same head as every page of a session. The session name opens the Overview, the crumbs show every agent above it, and the agent's title comes next with its state right after it. The branch and the model sit on one line under the title, with the one action and the menu at the right. A Lead has the same head. Its title shows the state and a switcher between runs, and the right side holds the spend chip and a menu with the reply length.
+An agent page has the same head as every page of a session. The session name opens the Overview, the crumbs show every agent above it, and the agent's title comes next with its state right after it. The branch and the model sit on one line under the title, with the one action and the menu at the right. The branch is a chip, and a click copies its name. The model shows its display name. A Lead has the same head. Its title shows the state and a switcher between runs, and the right side holds the spend chip and a menu with the reply length.
 
 The Lead's spend chip opens the split of this run: the total on top, the Lead with its share, the costliest agents and the rest folded, with a **Change the limit** link. The limit itself sits in the footer of the chat box.
 

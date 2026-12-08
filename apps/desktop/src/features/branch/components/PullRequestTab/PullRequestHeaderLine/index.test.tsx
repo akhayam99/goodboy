@@ -29,16 +29,20 @@ describe('PullRequestHeaderLine', () => {
       <PullRequestHeaderLine pr={PR} host="github" openedAt="2020-01-01T09:00:00.000Z" />,
     );
 
-    expect(container.textContent).toMatch(
-      /^#318·hl\/fix-duplicate-creditintomain·Nnadia-popened it\d+d ago$/,
-    );
+    const chip = container.querySelector('[data-testid="branch-chip"]');
+    expect(chip?.getAttribute('aria-label')).toBe('Copy branch name hl/fix-duplicate-credit');
+    chip?.remove();
+    expect(container.textContent).toMatch(/^#318·intomain·Nnadia-popened it\d+d ago$/);
   });
 
-  it('sets the number and both branches in mono', () => {
+  it('sets the number and the base in mono, and the head branch as a copy chip', () => {
     const { container } = render(<PullRequestHeaderLine pr={PR} host="github" />);
 
-    const mono = [...container.querySelectorAll('.text-code')].map((node) => node.textContent);
-    expect(mono).toEqual(['#318', 'hl/fix-duplicate-credit', 'main']);
+    const mono = [...container.querySelectorAll('.text-code')]
+      .filter((node) => node.closest('[data-testid="branch-chip"]') === null)
+      .map((node) => node.textContent);
+    expect(mono).toEqual(['#318', 'main']);
+    expect(container.querySelector('[data-testid="branch-chip"]')).not.toBeNull();
   });
 
   it('draws the author as a person chip with the picture slot', () => {

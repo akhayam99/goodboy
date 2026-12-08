@@ -1,4 +1,5 @@
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
+import { modelLabel } from '../../../chat/utils/chat-constants';
 import { excerptOf } from '../../excerptOf';
 import type { PaletteEntry } from '../../types';
 import { ExcerptBlock } from './ExcerptBlock';
@@ -65,7 +66,7 @@ export const EntryPreview = ({ entry, subject }: Props) => {
             { label: 'Status', value: sentenceCase(agent.status) },
             ...(agent.modelOverride == null
               ? []
-              : [{ label: 'Model', value: agent.modelOverride }]),
+              : [{ label: 'Model', value: modelLabel(agent.modelOverride) }]),
           ]}
         />
       </div>
