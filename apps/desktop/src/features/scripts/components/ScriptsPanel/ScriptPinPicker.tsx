@@ -15,7 +15,7 @@ export const ScriptPinPicker = ({ projectName, groups, pins, onTogglePin, onClos
   const listed = groups.filter((group) => group.scripts.length > 0);
   return (
     <section aria-label={`Scripts of ${projectName}`} className="flex flex-col gap-1 px-2 pb-1">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-tight">
         <p className="text-meta text-faint-foreground">
           Pin the scripts you use to run them from the palette under $.
         </p>

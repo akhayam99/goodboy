@@ -15,7 +15,6 @@ type Params = {
 
 export type SignInNotice = {
   readonly isShown: boolean;
-  readonly workspaceName: string | null;
   readonly dismiss: () => void;
 };
 
@@ -26,11 +25,6 @@ export const useSignInNotice = ({ sessionId, siteHost, entries }: Params): SignI
       sessionById(state.sessions, sessionId)?.workspaceId ??
       null,
   );
-  const workspaceName = useAppStore((state) =>
-    workspaceId === null
-      ? null
-      : (state.workspaces.find((workspace) => workspace.id === workspaceId)?.name ?? null),
-  );
   const [seen, setSeen] = useState<ReadonlyArray<string>>(() => signInNoticePref.read());
   const key = workspaceId === null || siteHost === null ? null : `${workspaceId}|${siteHost}`;
   const hasSignInError = useMemo(
@@ -40,7 +34,6 @@ export const useSignInNotice = ({ sessionId, siteHost, entries }: Params): SignI
 
   return {
     isShown: key !== null && hasSignInError && !seen.includes(key),
-    workspaceName,
     dismiss: () => {
       if (key === null || seen.includes(key)) {
         return;

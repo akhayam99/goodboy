@@ -10,7 +10,7 @@ export const ErrorsFrame = ({ frame, file }: Props) => (
   <div
     data-error-frame={file === null ? 'library' : 'own'}
     className={cn(
-      'flex min-w-0 items-center gap-3',
+      'flex min-w-0 items-center gap-default',
       file === null ? 'text-muted-foreground' : 'text-foreground',
     )}
   >

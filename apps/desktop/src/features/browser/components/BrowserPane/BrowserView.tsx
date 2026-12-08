@@ -62,7 +62,6 @@ export const BrowserView = ({
           <EmptyState
             icon={CONCEPT_ICONS.browser}
             title="No page open"
-            description="Type an address, or open a link from a run."
             action={
               onNew === undefined ? undefined : (
                 <Button size="sm" onClick={onNew}>

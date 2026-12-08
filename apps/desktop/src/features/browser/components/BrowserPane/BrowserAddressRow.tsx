@@ -19,6 +19,7 @@ import type { BrowserStripGroups } from './browserStripGroupsOf';
 import { BrowserToolsCapsule } from './BrowserToolsCapsule';
 import { NAMES } from '../../../../shared/utils/names';
 import { DockButton } from '../../../../shared/components/DockButton';
+import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
 
 const RELOAD_TOOLTIP = `Reload. Shift click or ${shortcutGlyphs('app.reload')} reloads without cache`;
 
@@ -118,7 +119,10 @@ export const BrowserAddressRow = ({
         )}
         <BrowserToolsCapsule tools={tools} pick={pick} hasTab={canStep} />
         {onDock === undefined ? null : (
-          <DockButton tooltip={NAMES.showBesideThePage} onDock={onDock} />
+          <>
+            <DockButton tooltip={NAMES.showBesideThePage} onDock={onDock} />
+            <PageGuideButton place="browser" />
+          </>
         )}
         {model.isLoading ? <BrowserLoadLine /> : null}
         {field.isOpen ? <BrowserCommandPanel model={model} field={field} /> : null}

@@ -125,7 +125,7 @@ describe('the New terminal in picker opened by key', () => {
     const filter = screen.getByRole('searchbox', { name: 'Search locations' });
     fireEvent.keyDown(filter, { key: 'ArrowDown' });
     expect(document.activeElement?.textContent).toBe('harborline');
-    fireEvent.keyDown(screen.getByRole('menu', { name: 'New terminal in' }), { key: 'ArrowDown' });
+    fireEvent.keyDown(screen.getByRole('menu', { name: 'New terminal' }), { key: 'ArrowDown' });
     expect(document.activeElement?.textContent).toBe('payments-apimara/ledger-export');
     const focused = document.activeElement;
     expect(focused?.getAttribute('role')).toBe('menuitem');

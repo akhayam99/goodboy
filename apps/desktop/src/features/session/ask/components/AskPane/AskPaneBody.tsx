@@ -3,6 +3,7 @@ import {
   NOTHING_CHANGED,
 } from '../../../../../store/slices/notifications/errorRecovery';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PageGuideButton } from '../../../../../shared/components/PageGuideButton';
 import { NAMES } from '../../../../../shared/utils/names';
 import { useAskFollow } from '../../hooks/useAskFollow';
 import { RotateCcw } from '@goodboy/ui/icons';
@@ -131,7 +132,7 @@ export const AskPaneBody = ({ session, onClose }: Props) => {
   );
 
   const composer = (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-default">
       {turns.length === 0 ? (
         <AskStarters
           suggestions={rightNow.suggestions}
@@ -170,6 +171,7 @@ export const AskPaneBody = ({ session, onClose }: Props) => {
         disabled={isAnyStreaming || turns.length === 0}
         onClick={reset}
       />
+      <PageGuideButton place="ask" />
     </>
   );
 
@@ -182,12 +184,12 @@ export const AskPaneBody = ({ session, onClose }: Props) => {
       action={actions}
       page={{
         label: NAMES.openFullPage,
-        tooltip: 'Open this conversation in Chat',
+        tooltip: 'Open in Chat',
         onOpen: () => navigate({ studio: { kind: 'chat', chatId: threadId } }),
       }}
       dock={composer}
     >
-      <div data-testid="ask-thread" className="flex min-w-0 flex-col gap-4">
+      <div data-testid="ask-thread" className="flex min-w-0 flex-col gap-default">
         {turns.map((turn, index) => {
           const isLast = index === turns.length - 1;
           if (!isLast && !shownIds.has(turn.question.id)) {

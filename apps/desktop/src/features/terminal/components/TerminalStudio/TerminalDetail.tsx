@@ -34,7 +34,6 @@ export const TerminalDetail = ({ model, isActive, portsByTerminal }: Props) => {
             tone={CONCEPT_TONE.terminal}
             icon={CONCEPT_ICONS.terminal}
             title="No terminal yet"
-            description="Open a terminal in your workspace folder."
             action={
               <Button size="sm" onClick={model.openDefault}>
                 New terminal

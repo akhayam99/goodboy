@@ -87,7 +87,7 @@ export const ErrorsGroup = ({
               />
             ))}
             {response === null || response.trim() === '' ? null : (
-              <div className="flex min-w-0 items-center gap-3 text-muted-foreground">
+              <div className="flex min-w-0 items-center gap-default text-muted-foreground">
                 <span className="shrink-0">response</span>
                 <TruncatedText className="min-w-0 flex-1 text-right text-faint-foreground">
                   {response}

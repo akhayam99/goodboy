@@ -21,7 +21,7 @@ export const ScriptRunMeta = ({ status, elapsedMs, branch }: Props) => {
     return null;
   }
   return (
-    <p className="flex shrink-0 items-center gap-2 text-meta tabular-nums text-muted-foreground">
+    <p className="flex shrink-0 items-center gap-tight text-meta tabular-nums text-muted-foreground">
       {isRunning ? <StatusDot tone="info" size="sm" pulsing ariaLabel="Running" /> : null}
       <span className="truncate">{facts}</span>
       {isRunning ? (

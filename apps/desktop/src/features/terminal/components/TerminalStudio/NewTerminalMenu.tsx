@@ -110,7 +110,7 @@ export const NewTerminalMenu = ({ clusters, onNew, onOpenAt }: Props) => {
           anchorClassName="flex shrink-0"
           className="gap-0 p-0"
           trigger={
-            <Tooltip content="New terminal in" anchorClassName="flex h-full">
+            <Tooltip content="New terminal" anchorClassName="flex h-full">
               <Button
                 variant="secondary"
                 aria-label="New terminal in"
@@ -137,7 +137,7 @@ export const NewTerminalMenu = ({ clusters, onNew, onOpenAt }: Props) => {
             />
             {entries.length === 0 ? null : (
               <AppMenuList
-                label="New terminal in"
+                label="New terminal"
                 entries={entries}
                 onClose={dropdown.close}
                 isAutoFocus={false}

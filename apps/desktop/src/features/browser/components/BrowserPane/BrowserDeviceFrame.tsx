@@ -7,7 +7,7 @@ type Props = {
 };
 
 export const BrowserDeviceFrame = ({ width, children }: Props) => (
-  <div className="flex min-h-0 flex-1 justify-center bg-subtle p-3">
+  <div className="flex min-h-0 flex-1 justify-center bg-subtle p-default">
     <div
       data-device-frame=""
       style={{ maxWidth: width + DEVICE_FRAME_INSET_PX * 2 }}

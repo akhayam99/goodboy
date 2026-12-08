@@ -31,7 +31,7 @@ const WORKSPACE_ID = nextWorkspaceId();
 const SESSION_ID = nextSessionId();
 const LOCAL_URL = 'http://localhost:5005/start';
 const SEEN_KEY = 'goodboy:browser-sign-in-notice:v1';
-const NOTICE_TITLE = 'This browser keeps its own sign-ins for Harborline';
+const NOTICE_TITLE = 'Sign in here once, or open the page in your browser.';
 
 type EntriesParams = {
   readonly entries: ReadonlyArray<BrowserConsoleEntry>;
@@ -160,7 +160,6 @@ describe('the sign-in notice of the browser', () => {
     await renderPane();
 
     await screen.findByText(NOTICE_TITLE);
-    screen.getByText('Sign in here once, or open the page in your browser.');
     screen.getByRole('button', { name: 'Open in your browser' });
     screen.getByRole('button', { name: 'Dismiss' });
   });

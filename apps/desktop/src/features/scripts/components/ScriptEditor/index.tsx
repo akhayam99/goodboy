@@ -40,7 +40,7 @@ export const ScriptEditor = ({
   return (
     <section
       aria-label={label}
-      className="flex flex-col gap-2 rounded-md border border-border-soft bg-subtle p-3"
+      className="flex flex-col gap-tight rounded-md bg-subtle p-default"
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           event.preventDefault();
@@ -54,7 +54,7 @@ export const ScriptEditor = ({
         }
       }}
     >
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-tight">
         <Input
           value={name}
           onChange={(event) => onNameChange(event.target.value)}
@@ -91,7 +91,7 @@ export const ScriptEditor = ({
         leading={
           error === null ? (
             <p className="min-w-0 text-meta text-faint-foreground">
-              Saved scripts run in any branch of {projectName}, in every session of this workspace.
+              Runs in any branch of {projectName}.
             </p>
           ) : (
             <p role="alert" className="flex min-w-0 items-center gap-1 text-meta text-danger">

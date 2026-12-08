@@ -476,7 +476,7 @@ describe('ScriptsPanel', () => {
 
     state.mounts = [];
     renderPanel();
-    screen.getByText('No branch in this session to run scripts on.');
+    screen.getByText('No branch to run scripts on.');
     expect(screen.getByRole('button', { name: 'Add project' })).toBeDefined();
   });
 
@@ -503,7 +503,9 @@ describe('ScriptsPanel', () => {
     state.saved = [REPLAY, ROTATE];
     renderPanel();
 
-    expect(screen.getByText(/1 saved script in payments-api, not in this session\./)).toBeDefined();
+    expect(
+      screen.getByText(/Saved scripts of payments-api are not in this session\./),
+    ).toBeDefined();
   });
 
   it('filters by name, command or project and says when nothing matches', () => {
@@ -719,7 +721,7 @@ describe('ScriptsPanel', () => {
     expect(within(relay).queryByText('No scripts in notify-relay')).toBeNull();
     expect(within(relay).queryByRole('button', { name: /^Show .* output$/ })).toBeNull();
     const suggested = within(relay).getByRole('region', { name: /^Suggested of /u });
-    expect(within(suggested).getByText('Pin the ones you run here.')).toBeDefined();
+    expect(within(suggested).queryByText('Pin the ones you run here.')).toBeNull();
     expect(within(suggested).getByText('test')).toBeDefined();
     expect(within(suggested).queryByText('db:migrate')).toBeNull();
     fireEvent.click(within(suggested).getByRole('button', { name: 'Run test' }));
@@ -1084,7 +1086,7 @@ describe('ScriptsPanel', () => {
       endedWork = endedWith(['dev', 'preview', 'test']);
       renderPanel();
 
-      expect(screen.getAllByText('Start the 2 services that were running')).toHaveLength(1);
+      expect(screen.getAllByText('Start 2 services again')).toHaveLength(1);
       fireEvent.click(screen.getByRole('button', { name: 'Start' }));
 
       expect(state.runDiscoveredScript).toHaveBeenCalledTimes(2);

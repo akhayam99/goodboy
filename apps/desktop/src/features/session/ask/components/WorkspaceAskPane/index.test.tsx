@@ -70,7 +70,7 @@ describe('Ask about the workspace', () => {
         attachments: [expect.objectContaining({ fileName: 'acme-trace.png' })],
       }),
     );
-    await screen.findByText('Started in Chat. The answer is there.');
+    await screen.findByRole('button', { name: 'Answer in Chat' });
     expect(field()).toHaveProperty('value', '');
   });
 
@@ -84,6 +84,6 @@ describe('Ask about the workspace', () => {
 
     await waitFor(() => expect(field()).toHaveProperty('value', 'Why is notify-relay slow?'));
     expect(sendChatMessage).not.toHaveBeenCalled();
-    expect(screen.queryByText('Started in Chat. The answer is there.')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Answer in Chat' })).toBeNull();
   });
 });

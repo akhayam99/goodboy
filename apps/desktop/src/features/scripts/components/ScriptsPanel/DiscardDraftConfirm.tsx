@@ -15,7 +15,7 @@ export const DiscardDraftConfirm = ({ isOpen, onSave, onDiscard, onCancel, trigg
     role="alert"
     icon={<FileWarning size={ICON_SIZE.row} aria-hidden />}
     title="Unsaved changes"
-    description="This script has unsaved edits. Save them or discard to continue."
+    description="Save or discard your edits."
     confirmLabel="Discard"
     cancelLabel="Keep editing"
     isOpen={isOpen}

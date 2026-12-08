@@ -478,7 +478,7 @@ describe('the browser pane scenes', () => {
     const pill = await within(pane).findByRole('button', { name: /^Edit address/ }, WAIT);
     expect(pill.textContent).toContain('id.cascadia.dev');
     const title = await within(pane).findByText(
-      "Passkeys don't work in Goodboy's browser",
+      'Passkeys need your own browser. Open this page there.',
       {},
       WAIT,
     );
@@ -490,7 +490,10 @@ describe('the browser pane scenes', () => {
     fireEvent.click(within(notice).getByRole('button', { name: 'Dismiss' }));
 
     await waitFor(
-      () => expect(screen.queryByText("Passkeys don't work in Goodboy's browser")).toBeNull(),
+      () =>
+        expect(
+          screen.queryByText('Passkeys need your own browser. Open this page there.'),
+        ).toBeNull(),
       WAIT,
     );
   });

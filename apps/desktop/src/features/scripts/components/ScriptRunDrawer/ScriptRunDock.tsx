@@ -29,7 +29,7 @@ export const ScriptRunDock = ({
 
   if (status === 'pending' || status === 'idle') {
     return (
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-tight">
         <span className="min-w-0 flex-1 text-meta text-faint-foreground">Following output</span>
         <AskOutputButton
           canAsk={canAsk}
@@ -45,8 +45,8 @@ export const ScriptRunDock = ({
   const duration = elapsedMs === null ? null : formatDuration({ durationMs: elapsedMs });
 
   return (
-    <div className="flex items-center gap-2">
-      <span className="flex min-w-0 flex-1 items-center gap-2 text-meta text-muted-foreground">
+    <div className="flex items-center gap-tight">
+      <span className="flex min-w-0 flex-1 items-center gap-tight text-meta text-muted-foreground">
         <Glyph
           size={ICON_SIZE.row}
           aria-hidden

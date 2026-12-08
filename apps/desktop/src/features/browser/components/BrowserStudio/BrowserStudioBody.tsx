@@ -34,7 +34,6 @@ export const BrowserStudioBody = ({ sessionId, tabId }: Props) => {
             tone={CONCEPT_TONE.browser}
             icon={CONCEPT_ICONS.browser}
             title="No page open"
-            description="Open Browser on a session. Its tabs show here, grouped by session."
           />
         </PageColumn>
       </div>

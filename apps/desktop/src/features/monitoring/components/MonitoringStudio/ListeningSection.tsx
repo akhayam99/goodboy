@@ -19,7 +19,7 @@ export const ListeningSection = ({ rows, processOf, now, isForcedOpen }: Props) 
   const isOpen = fold.isOpen || isForcedOpen;
 
   return (
-    <section aria-label="Listening on this Mac" className="flex flex-col gap-2">
+    <section aria-label="Listening on this Mac" className="flex flex-col gap-tight">
       <button
         type="button"
         aria-expanded={isOpen}

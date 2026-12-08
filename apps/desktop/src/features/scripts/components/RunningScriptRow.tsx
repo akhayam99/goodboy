@@ -11,7 +11,7 @@ type Props = {
 };
 
 export const RunningScriptRow = ({ run, now, onOpen, onStop }: Props) => (
-  <li className="flex items-center gap-2 px-3 py-2">
+  <li className="flex items-center gap-tight px-3 py-2">
     <StatusDot tone="info" size="sm" pulsing />
     <button
       type="button"

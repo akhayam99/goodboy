@@ -11,7 +11,7 @@ const NO_PHASES_TEXT = 'The page reported no waiting and download split for this
 export const NetworkTiming = ({ entry }: Props) => {
   const isSplit = (entry.network?.phases ?? null) !== null;
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-default">
       <NetworkFactList label="Timing" facts={requestTimingOf({ entry })} />
       {isSplit ? null : <p className="text-meta text-faint-foreground">{NO_PHASES_TEXT}</p>}
     </div>

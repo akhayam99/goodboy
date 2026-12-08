@@ -17,7 +17,7 @@ export const BrowserViewStandIn = ({ tab, title }: Props) => (
         {hostOf({ url: tab.url })}
       </span>
     </div>
-    <div className="flex flex-col gap-3 p-5">
+    <div className="flex flex-col gap-default p-default">
       <span className="text-title text-foreground">{title}</span>
       <div className="flex flex-col gap-2 rounded-lg bg-subtle p-4">
         {LINES.map((width) => (

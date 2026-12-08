@@ -12,7 +12,7 @@ type Props = ComponentProps<typeof Pane>;
 export const LazyBrowserPane = ({ sessionId, onClose }: Props) => (
   <Suspense
     fallback={
-      <p role="status" className="px-4 py-3 text-meta text-muted-foreground">
+      <p role="status" className="px-default py-tight text-meta text-muted-foreground">
         Opening the browser
       </p>
     }

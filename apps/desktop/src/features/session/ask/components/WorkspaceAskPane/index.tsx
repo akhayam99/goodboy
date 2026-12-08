@@ -3,6 +3,7 @@ import { Button, DrawerFrame } from '@goodboy/ui';
 import type { ChatId, WorkspaceId } from '@goodboy/types';
 import { AgentComposer, type AgentMessage } from '../../../../../shared/components/AgentComposer';
 import { CONCEPT_ICONS } from '../../../../../shared/components/conceptIcons';
+import { PageGuideButton } from '../../../../../shared/components/PageGuideButton';
 import { useAppStore } from '../../../../../store';
 import { NAMES } from '../../../../../shared/utils/names';
 import { restoreDraftOnFailedSend } from '../../../../../shared/utils/restoreDraftOnFailedSend';
@@ -48,17 +49,18 @@ export const WorkspaceAskPane = ({ workspaceId, onClose }: Props) => {
       title="Ask"
       icon={CONCEPT_ICONS.ask}
       count={scope}
+      action={<PageGuideButton place="ask" />}
       page={{
         label: NAMES.openFullPage,
-        tooltip: 'Open this conversation in Chat',
+        tooltip: 'Open in Chat',
         onOpen: () => navigate({ studio: { kind: 'chat', chatId: started } }),
       }}
       onClose={onClose}
     >
-      <div className="flex flex-col gap-3 px-2">
+      <div className="flex flex-col gap-default px-2">
         <AgentComposer
           label="Ask about the workspace"
-          placeholder="Ask about the workspace. It becomes a chat."
+          placeholder="Ask about the workspace."
           text={question}
           onTextChange={setQuestion}
           onRestoreText={({ sent }) =>
@@ -78,16 +80,13 @@ export const WorkspaceAskPane = ({ workspaceId, onClose }: Props) => {
           onSend={send}
         />
         {started === null ? null : (
-          <div className="flex items-center gap-2">
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => navigate({ studio: { kind: 'chat', chatId: started } })}
-            >
-              Open in Chat
-            </Button>
-            <p className="text-meta text-faint-foreground">Started in Chat. The answer is there.</p>
-          </div>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => navigate({ studio: { kind: 'chat', chatId: started } })}
+          >
+            Answer in Chat
+          </Button>
         )}
       </div>
     </DrawerFrame>

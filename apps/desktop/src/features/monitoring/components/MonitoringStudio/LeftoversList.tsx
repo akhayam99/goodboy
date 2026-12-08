@@ -35,7 +35,7 @@ export const LeftoversList = ({ rows, now }: Props) => {
           disabled={isStopping}
           onClick={() => void stopLeftovers({ pids })}
         >
-          {isStopping ? 'Stopping' : 'Stop leftover processes'}
+          {isStopping ? 'Stopping' : 'Stop old processes'}
         </Button>
       </div>
       <ul className="flex flex-col">

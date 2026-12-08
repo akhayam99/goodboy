@@ -17,8 +17,7 @@ export const BrowserPasskeyNotice = ({ model }: Props) => {
         placement="banner"
         role="status"
         icon={KeyRound}
-        title="Passkeys don't work in Goodboy's browser"
-        body="Finish in your browser, or choose another way on this page."
+        title="Passkeys need your own browser. Open this page there."
         actions={
           <>
             <Button variant="ghost" size="sm" onClick={model.dismissPasskey}>

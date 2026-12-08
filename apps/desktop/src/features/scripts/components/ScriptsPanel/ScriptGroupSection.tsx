@@ -1,7 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import { ChevronRight, RefreshCw } from '@goodboy/ui/icons';
 import { cn, ICON_SIZE, IconButton, FOCUS_RING, MidTruncate } from '@goodboy/ui';
-import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
+import { SCRIPT_ROW_CELL } from '../ScriptRow/scriptRowCells';
 import type { SessionScriptGroup } from '../../buildSessionScripts';
 
 type Props = {
@@ -28,19 +28,20 @@ export const ScriptGroupSection = ({
   onRefresh,
 }: Props) => {
   const bodyId = useId();
-  const ProjectIcon = CONCEPT_ICONS.projectRepo;
-  const BranchIcon = CONCEPT_ICONS.branch;
   const label = group.branch === '' ? group.projectName : `${group.projectName} · ${group.branch}`;
 
   return (
-    <section aria-label={label} className="flex flex-col gap-1">
-      <header className="flex h-8 items-center gap-2 px-2">
+    <section aria-label={label} className="group flex flex-col gap-1">
+      <header className="flex h-8 items-center gap-tight px-2">
         <button
           type="button"
           aria-expanded={!isCollapsed}
           aria-controls={bodyId}
           onClick={onToggle}
-          className={cn('flex min-w-0 flex-1 items-center gap-2 rounded-sm text-left', FOCUS_RING)}
+          className={cn(
+            'flex min-w-0 flex-1 items-center gap-tight rounded-sm text-left',
+            FOCUS_RING,
+          )}
         >
           <ChevronRight
             size={ICON_SIZE.row}
@@ -50,22 +51,16 @@ export const ScriptGroupSection = ({
               !isCollapsed && 'rotate-90',
             )}
           />
-          <ProjectIcon
-            size={ICON_SIZE.row}
-            aria-hidden
-            className="shrink-0 text-faint-foreground"
-          />
           <span className="truncate text-ui text-foreground">{group.projectName}</span>
           {group.branch === '' ? null : (
-            <span className="flex min-w-0 items-center gap-1 text-meta text-faint-foreground">
-              <BranchIcon size={ICON_SIZE.row} aria-hidden className="shrink-0" />
+            <span className="flex min-w-0 items-center text-meta text-faint-foreground">
               <MidTruncate name={group.branch} />
             </span>
           )}
         </button>
         {isCollapsed ? null : action}
         {group.isReady ? (
-          <span className="flex w-7 shrink-0 items-center justify-center">
+          <span className={cn(SCRIPT_ROW_CELL.action, SCRIPT_ROW_CELL.resting)}>
             <IconButton
               variant="ghost"
               icon={RefreshCw}

@@ -28,7 +28,7 @@ export const NetworkHeaders = ({ entry, pageUrl }: Props) => {
     }))
     .filter((section) => section.headers.length > 0);
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-default">
       <NetworkFactList label="General" facts={general} />
       {sections.map((section) => (
         <section key={section.label} className="flex min-w-0 flex-col gap-1">

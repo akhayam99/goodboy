@@ -24,7 +24,7 @@ export const CloseGroupButton = ({ group, onCloseAll }: Props) => {
         role="alert"
         icon={<SquareTerminal size={ICON_SIZE.row} aria-hidden />}
         title={`Close ${pluralize(count, 'terminal')} of archived sessions?`}
-        description="Anything running in them ends. The sessions stay archived."
+        description="Running commands end."
         confirmLabel="Close all"
         onConfirm={() => {
           onCloseAll(group);

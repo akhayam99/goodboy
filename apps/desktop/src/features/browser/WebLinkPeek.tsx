@@ -92,7 +92,7 @@ export const WebLinkPeek = ({ target }: Props) => {
       }}
       className={cn(
         FLOATING_SURFACE,
-        'pointer-events-none z-tooltip flex w-80 flex-col gap-2 p-3 text-meta',
+        'pointer-events-none z-tooltip flex w-80 flex-col gap-2 p-default text-meta',
         spot !== null && 'motion-safe:animate-popover-in',
       )}
     >

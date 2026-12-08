@@ -184,7 +184,7 @@ describe('leaving the drawer terminal', () => {
 
     const drawer = await screen.findByRole('region', { name: 'Terminal' });
     expect(within(drawer).getByRole('status').textContent).toBe(
-      'This worktree was removed, so its terminals ended.',
+      'The worktree was removed. Its terminals ended.',
     );
     expect(store.getState().drawer?.kind).toBe('terminal');
     expect(within(drawer).queryByTestId('terminal-panel')).toBeNull();

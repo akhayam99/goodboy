@@ -49,7 +49,7 @@ export const WorkspaceScriptsDrawer = ({ workspaceId, projectId, onClose }: Prop
       count={scope}
       onClose={onClose}
     >
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-default">
         {groups.length === 0 ? <EmptyLine>No project in this workspace yet.</EmptyLine> : null}
         {groups.map((group) => (
           <section
@@ -72,7 +72,7 @@ export const WorkspaceScriptsDrawer = ({ workspaceId, projectId, onClose }: Prop
             {group.scripts.map((script) => (
               <div
                 key={script.key}
-                className="grid h-8 grid-cols-[minmax(0,160px)_minmax(0,1fr)_auto] items-center gap-3 px-2"
+                className="grid h-8 grid-cols-[minmax(0,160px)_minmax(0,1fr)_auto] items-center gap-default px-2"
               >
                 <span className="truncate text-code text-foreground">{script.name}</span>
                 <span className="truncate text-code text-faint-foreground">{script.body}</span>

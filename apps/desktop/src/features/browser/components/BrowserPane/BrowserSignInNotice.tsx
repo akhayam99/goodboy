@@ -24,8 +24,7 @@ export const BrowserSignInNotice = ({ model, entries }: Props) => {
         placement="banner"
         role="status"
         icon={KeyRound}
-        title={`This browser keeps its own sign-ins for ${notice.workspaceName ?? 'this workspace'}`}
-        body="Sign in here once, or open the page in your browser."
+        title="Sign in here once, or open the page in your browser."
         actions={
           <>
             <Button variant="ghost" size="sm" onClick={notice.dismiss}>
