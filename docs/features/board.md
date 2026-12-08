@@ -72,11 +72,11 @@ See where each task stands without moving cards around. Five lanes always sit in
 
 A session that waits on you shows once, as a yellow card at the top of **Running**, and in no other lane. One that only waits for a quiet look, such as an approved pull request or an unread reply, stays in **In review** or **Open**.
 
-Each lane is a quiet panel with a dot in its stage color beside its name and count. An empty lane shows one dashed slot. **Filter** sits on the tool row under the **Board** title.
+Each lane is a quiet panel with a dot in its stage color beside its name and count. An empty lane shows one dashed slot. **Filter** sits at the end of the **Board** title row, next to the **?** guide button. A badge on it counts the filters in use, and **Clear filters** inside it shows the hidden sessions again.
 
 **⌥⌘↓** goes to the next session that needs you. If the read of the sessions fails, one line says so above the lanes, with **Retry**.
 
-With no session yet, **No sessions yet** explains that a session holds one goal, its agents and, for code, a branch. The five lanes show muted, with one sentence each. The only **New session** button sits in the first lane.
+With no session yet, **No sessions yet** says a session is one goal, its agents and its branch. Its one button is **New session**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-stage-dark.webp">

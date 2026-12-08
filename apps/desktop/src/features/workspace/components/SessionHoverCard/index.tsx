@@ -75,7 +75,7 @@ export const SessionHoverCard = ({
       }}
       className={cn(
         FLOATING_SURFACE,
-        'z-popover p-3 text-meta',
+        'z-popover p-default text-meta',
         place !== null && 'motion-safe:animate-popover-in',
       )}
     >

@@ -119,7 +119,7 @@ export const FolderGitCard = ({ projectId, isInitiallyOpen, isEmbedded = false }
     >
       {notice === null ? null : <FolderGitNotice project={project} notice={notice} />}
       {row === 'hidden' ? null : (
-        <div className="flex min-h-9 items-center gap-3">
+        <div className="flex min-h-9 items-center gap-tight">
           {isEmbedded ? null : (
             <Glyph size={ICON_SIZE.hero} aria-hidden className="shrink-0 text-muted-foreground" />
           )}

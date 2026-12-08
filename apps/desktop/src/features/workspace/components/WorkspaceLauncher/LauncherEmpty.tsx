@@ -10,7 +10,7 @@ type Props = {
 export const LauncherEmpty = ({ setup, onNew }: Props) => (
   <section
     aria-label="No workspace"
-    className="rounded-lg bg-subtle p-5 ring-1 ring-inset ring-border-soft"
+    className="rounded-lg bg-subtle p-default ring-1 ring-inset ring-border-soft"
   >
     <EmptyState
       size="page"

@@ -172,7 +172,7 @@ export const ProjectGitDetail = ({ project, status }: Props) => {
       {status == null ? (
         <SkeletonRow label="Reading git status" className="m-2" />
       ) : status.state === 'missing' ? (
-        <div className="flex items-start gap-2 p-3 text-meta text-danger">
+        <div className="flex items-start gap-tight p-default text-meta text-danger">
           <TriangleAlert size={ICON_SIZE.row} aria-hidden className="shrink-0" />
           <span>
             <span className="font-mono text-meta">{project.rootPath}</span> is out of reach.
@@ -182,7 +182,7 @@ export const ProjectGitDetail = ({ project, status }: Props) => {
       ) : status.state === 'absent' || status.state === 'unborn' ? (
         <InitGuide rootPath={project.rootPath} state={status.state} onStart={onStartRepository} />
       ) : (
-        <div className="flex flex-col gap-2 p-3">
+        <div className="flex flex-col gap-tight p-default">
           <div className="flex flex-col gap-2">
             {details.length === 0 && notes.length === 0 ? (
               <span className="flex items-center gap-1 text-meta text-muted-foreground">

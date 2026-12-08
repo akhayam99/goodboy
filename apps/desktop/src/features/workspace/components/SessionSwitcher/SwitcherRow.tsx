@@ -18,7 +18,7 @@ export const SwitcherRow = ({ session, isSelected, onChoose }: Props) => {
       ariaSelected={isSelected}
       tabIndex={-1}
       onClick={onChoose}
-      className="h-9 items-center gap-3 px-3 text-meta"
+      className="h-9 items-center gap-tight px-3 text-meta"
     >
       <StatusMark mark={mark} />
       <SessionRowTitle keys={keys} title={title} className="flex-1" titleClassName="truncate" />

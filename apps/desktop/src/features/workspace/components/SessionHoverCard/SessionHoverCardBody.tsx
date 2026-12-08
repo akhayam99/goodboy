@@ -68,7 +68,7 @@ export const SessionHoverCardBody = ({ session, isArchived }: Props) => {
   const otherLines = isArchived ? [] : summary.otherLines;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-default">
       <FactCardHeader
         title={
           <SessionRowTitle

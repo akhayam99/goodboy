@@ -62,7 +62,10 @@ export const TrackWithGitFlow = ({ project, onCancel, onTracked, heading }: Prop
   const count = plan === null ? 0 : firstCommitCount({ plan, included });
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3 rounded-lg bg-muted p-4">
+    <section
+      aria-labelledby={headingId}
+      className="flex flex-col gap-tight rounded-lg bg-muted p-default"
+    >
       <h3 id={headingId} className="text-ui text-foreground">
         {heading ?? `Track ${project.name} with git`}
       </h3>

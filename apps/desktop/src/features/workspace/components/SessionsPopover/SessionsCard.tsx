@@ -69,7 +69,7 @@ export const SessionsCard = ({ anchorRef, isSessionsOpen, onShow }: Props) => {
           placement === undefined ? 'invisible' : '',
         )}
       >
-        <div data-sessions-card="" className="flex min-w-0 flex-col gap-3 p-3">
+        <div data-sessions-card="" className="flex min-w-0 flex-col gap-default p-default">
           <div className="flex min-w-0 flex-col gap-0.5">
             <p className="min-w-0 break-words text-heading text-foreground">
               Your sessions moved here
