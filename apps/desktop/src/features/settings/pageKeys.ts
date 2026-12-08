@@ -67,6 +67,7 @@ const OVERRIDE_OWNER: Readonly<Record<keyof OverrideSettings, OverrideOwner>> = 
   roleModels: { kind: 'providers' },
   providerPool: { kind: 'providers' },
   workflowRules: { kind: 'field', field: 'workflowRules' },
+  modelWeights: { kind: 'providers' },
 };
 
 export const isWorkspaceOwnedOverride = (key: string): key is keyof OverrideSettings =>

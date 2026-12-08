@@ -132,8 +132,8 @@ export const insertWorkspaceStatement = ({
        default_branch_prefix, default_verbosity, provider_bindings,
        task_models, role_models, parallel_agents, provider_pool, workflow_rules, created_at, updated_at,
        deleted_at, disconnected_at, last_accessed_at, attribution_footer,
-       default_permission_mode, ${REPLY_SETTING_COLUMNS}, default_branch_template
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       default_permission_mode, ${REPLY_SETTING_COLUMNS}, default_branch_template, model_weights
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     params: [
       workspace.id,
       workspace.name,
@@ -164,6 +164,7 @@ export const insertWorkspaceStatement = ({
       workspace.defaultPermissionMode ?? FAIL_CLOSED_PERMISSION_MODE,
       ...replySettingValues({ overrides: workspace.overrides }),
       workspace.overrides.defaultBranchTemplate,
+      serializeObject({ value: workspace.overrides.modelWeights ?? null }),
     ],
   };
 };

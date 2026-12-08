@@ -98,7 +98,7 @@ CREATE TABLE workspaces (
   last_accessed_at INTEGER
 , attribution_footer INTEGER, reply_voice TEXT CHECK (reply_voice IS NULL OR reply_voice IN ('terse', 'friendly', 'formal', 'mine')), reply_style_note TEXT, reply_template_fixed TEXT, reply_template_no_change TEXT, resolve_on_github INTEGER, resolve_commit_style TEXT CHECK (resolve_commit_style IS NULL OR resolve_commit_style IN ('new', 'fixup')), default_permission_mode TEXT NOT NULL DEFAULT 'bypassPermissions'
   CHECK (default_permission_mode IN ('plan', 'default', 'dontAsk', 'acceptEdits', 'bypassPermissions')), after_merge TEXT
-  CHECK (after_merge IS NULL OR after_merge IN ('ask', 'local', 'local-and-origin')), default_branch_template TEXT, workflow_rules TEXT);
+  CHECK (after_merge IS NULL OR after_merge IN ('ask', 'local', 'local-and-origin')), default_branch_template TEXT, workflow_rules TEXT, model_weights TEXT);
 
 CREATE TABLE "projects" (
   id TEXT PRIMARY KEY,

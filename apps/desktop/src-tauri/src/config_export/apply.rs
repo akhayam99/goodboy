@@ -140,6 +140,7 @@ pub(super) fn apply_bundle(
                     w.overrides.after_merge,
                     w.overrides.default_branch_template,
                     json_value_to_text(&w.overrides.workflow_rules),
+                    json_value_to_text(&w.overrides.model_weights),
                 ],
             )?;
 

@@ -19,4 +19,5 @@ export const EMPTY_OVERRIDES: OverrideSettings = {
   resolveCommitStyle: null,
   afterMerge: null,
   workflowRules: null,
+  modelWeights: null,
 };

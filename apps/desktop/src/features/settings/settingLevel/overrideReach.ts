@@ -21,4 +21,5 @@ export const OVERRIDE_REACH = {
   resolveCommitStyle: [],
   afterMerge: ['project'],
   workflowRules: [],
+  modelWeights: [],
 } as const satisfies Readonly<Record<keyof OverrideSettings, ReadonlyArray<OverrideLevel>>>;

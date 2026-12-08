@@ -1,5 +1,6 @@
 import {
   AFTER_MERGE_RULES,
+  parseModelWeights,
   parseProviderPolicy,
   parseWorkflowRulesText,
   REPLY_VOICES,
@@ -7,6 +8,7 @@ import {
 } from '@goodboy/types';
 import type {
   AfterMergeRule,
+  ModelWeights,
   OverrideSettings,
   ProviderBindings,
   ProviderId,
@@ -38,6 +40,7 @@ export type OverrideRow = {
   readonly after_merge?: string | null;
   readonly default_branch_template?: string | null;
   readonly workflow_rules?: string | null;
+  readonly model_weights?: string | null;
 };
 
 export const REPLY_SETTING_COLUMNS =
@@ -97,6 +100,11 @@ const parseProviderPool = ({
   return parseProviderPolicy({ value: parsed, defaultProviderId });
 };
 
+const parseModelWeightsText = ({ raw }: ParseJsonParams): ModelWeights | null =>
+  parseModelWeights({
+    value: parseJsonColumn<unknown>({ value: raw, isValid: isJsonRecord, fallback: null }),
+  });
+
 type Params = {
   readonly row: OverrideRow;
 };
@@ -135,4 +143,5 @@ export const overridesFromRow = ({ row }: Params): OverrideSettings => ({
   resolveCommitStyle: commitStyleOf({ raw: row.resolve_commit_style ?? null }),
   afterMerge: afterMergeOf({ raw: row.after_merge ?? null }),
   workflowRules: parseWorkflowRulesText({ text: row.workflow_rules }),
+  modelWeights: parseModelWeightsText({ raw: row.model_weights ?? null }),
 });

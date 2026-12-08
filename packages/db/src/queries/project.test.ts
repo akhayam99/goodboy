@@ -44,6 +44,7 @@ const EMPTY_OVERRIDES: OverrideSettings = {
   afterMerge: null,
   defaultBranchTemplate: null,
   workflowRules: null,
+  modelWeights: null,
 };
 
 const at = ({ value }: { readonly value: string }): IsoDateTime =>

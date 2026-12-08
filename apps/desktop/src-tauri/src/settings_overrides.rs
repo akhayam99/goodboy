@@ -28,6 +28,7 @@ pub struct SettingsOverrides {
     pub after_merge: Option<String>,
     pub default_branch_template: Option<String>,
     pub workflow_rules: Option<Value>,
+    pub model_weights: Option<Value>,
 }
 
 #[derive(Debug, Error)]
@@ -61,7 +62,7 @@ impl From<rusqlite::Error> for OverridesError {
 
 crate::util::impl_error_serialize!(OverridesError);
 
-pub const OVERRIDE_COLUMNS: [&str; 18] = [
+pub const OVERRIDE_COLUMNS: [&str; 19] = [
     "default_provider_id",
     "default_branch_prefix",
     "default_verbosity",
@@ -80,6 +81,7 @@ pub const OVERRIDE_COLUMNS: [&str; 18] = [
     "after_merge",
     "default_branch_template",
     "workflow_rules",
+    "model_weights",
 ];
 
 pub(crate) fn override_select_list() -> String {
@@ -166,9 +168,8 @@ fn column_kind(column: &str) -> Option<ColumnKind> {
         | "after_merge"
         | "default_branch_template" => Some(ColumnKind::Text),
         "parallel_agents" | "attribution_footer" | "resolve_on_github" => Some(ColumnKind::Flag),
-        "provider_bindings" | "task_models" | "role_models" | "workflow_rules" => {
-            Some(ColumnKind::Json)
-        }
+        "provider_bindings" | "task_models" | "role_models" | "workflow_rules"
+        | "model_weights" => Some(ColumnKind::Json),
         "provider_pool" => Some(ColumnKind::Pool),
         _ => None,
     }
@@ -246,6 +247,7 @@ fn overrides_from_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<SettingsOverr
         after_merge: row.get(15)?,
         default_branch_template: row.get(16)?,
         workflow_rules: json_from_text(row.get(17)?),
+        model_weights: json_from_text(row.get(18)?),
     })
 }
 
@@ -355,6 +357,7 @@ pub async fn get_session_overrides(
             after_merge: None,
             default_branch_template: None,
             workflow_rules: None,
+            model_weights: None,
         })
     })?;
     match rows.next() {
@@ -468,10 +471,10 @@ mod tests {
 
     #[test]
     fn the_sql_helpers_follow_the_declared_order() {
-        assert_eq!(override_select_list().split(", ").count(), 18);
+        assert_eq!(override_select_list().split(", ").count(), 19);
         assert!(override_select_list().starts_with("default_provider_id, default_branch_prefix"));
         assert!(override_placeholders(6).starts_with("?6, ?7"));
-        assert!(override_placeholders(6).ends_with("?23"));
+        assert!(override_placeholders(6).ends_with("?24"));
         assert!(override_excluded_assignments().contains("after_merge = excluded.after_merge"));
     }
 
@@ -520,6 +523,44 @@ mod tests {
         assert_eq!(stored.default_verbosity.as_deref(), Some("brief"));
         assert_eq!(stored.after_merge.as_deref(), Some("local"));
         assert_eq!(stored.reply_voice.as_deref(), Some("terse"));
+    }
+
+    #[test]
+    fn a_patch_saves_the_moved_model_weights_and_a_null_clears_them() {
+        let conn = workspace_conn();
+
+        let saved = patch_overrides(
+            &conn,
+            "w",
+            &patch_of(serde_json::json!({ "modelWeights": { "anthropic:opus-5.5": "standard" } })),
+        )
+        .expect("patch");
+        let cleared = patch_overrides(
+            &conn,
+            "w",
+            &patch_of(serde_json::json!({ "modelWeights": null })),
+        )
+        .expect("patch");
+
+        assert_eq!(
+            saved.model_weights,
+            Some(serde_json::json!({ "anthropic:opus-5.5": "standard" }))
+        );
+        assert_eq!(cleared.model_weights, None);
+        assert_eq!(column_text(&conn, "model_weights"), None);
+    }
+
+    #[test]
+    fn a_model_weights_patch_that_is_not_an_object_is_refused() {
+        let conn = workspace_conn();
+
+        let refused = patch_overrides(
+            &conn,
+            "w",
+            &patch_of(serde_json::json!({ "modelWeights": "heavy" })),
+        );
+
+        assert!(matches!(refused, Err(OverridesError::InvalidValue(key)) if key == "modelWeights"));
     }
 
     #[test]
