@@ -119,6 +119,10 @@ The trace keeps `AutoChildCard` ([children.md](children.md)).
   what it needs, else the checks that failed, else the title with the state on
   the mark. Raw step tags never show. The model is the tooltip of the role,
   never on the row. A row opens its agent, and keeps its menu.
+- Every line of the card sits on one left edge: the head, the strip, the reply,
+  the rows, the artifact chips and the **Pushed** rows sit in `AgentsCardInset`,
+  and the dot of a **Pushed** row sits in the same cell as the state mark of a
+  row (`AgentsCardMarkCell`), so dots, icons and text line up from row to row.
 - The time is the active clock (`DelegationClock`). While the agent runs and
   the workspace has history for its role and model, it reads **1m 40s of ≈ 4m**
   (`workEstimateFor`, key from `agentEstimateKeyOf`); with no history it is the

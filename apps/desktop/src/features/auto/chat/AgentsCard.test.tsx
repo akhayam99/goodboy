@@ -9,7 +9,13 @@ vi.mock('@tauri-apps/api/event', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type { AutoDelegation } from '@goodboy/db';
-import type { Agent, AgentId, TelemetryRecord } from '@goodboy/types';
+import {
+  brandId,
+  type Agent,
+  type AgentId,
+  type IsoDateTime,
+  type TelemetryRecord,
+} from '@goodboy/types';
 import { formatUsd } from '@goodboy/ui';
 import { leadSpendOf } from '../../session/timeline/leadSpendOf';
 import { ToastProvider } from '../../../shared/components/Toast';
@@ -392,6 +398,80 @@ describe('the fold of a settled card', () => {
 
     expect(document.querySelectorAll('[data-agents-row]')).toHaveLength(8);
     expect(screen.queryByRole('button', { name: /finished/ })).toBeNull();
+  });
+});
+
+describe('the left edge of a card', () => {
+  const pushedOf = ({ key }: { readonly key: string }): AutoDelegation =>
+    aDelegation({
+      key,
+      role: 'scribe',
+      state: 'settled',
+      outcome: 'completed',
+      settledAt: 1_000,
+      result: {
+        schemaVersion: 1,
+        declared: { completion: 'done', summary: 'Opened nothing.' },
+        verified: {
+          publish: {
+            mode: 'push',
+            state: 'pushed',
+            branch: 'ak/ledger-export',
+            sha: 'abc1234',
+            isConfirmed: true,
+          },
+        },
+      },
+    });
+
+  const insetOf = ({ selector }: { readonly selector: string }): Element | null =>
+    document.querySelector(selector)?.closest('[data-card-inset]') ?? null;
+
+  it('keeps the pushed row inside the inset the agent rows use', () => {
+    show({ delegations: [...runningOf({ count: 1 }), pushedOf({ key: 'ship' })] });
+
+    expect(screen.queryByText('Pushed ak/ledger-export at abc1234')).not.toBeNull();
+    expect(insetOf({ selector: '[data-publish-mark]' })).not.toBeNull();
+    expect(insetOf({ selector: '[data-agents-mark]' })).not.toBeNull();
+    expect(insetOf({ selector: '[data-agents-strip] [data-segment]' })).not.toBeNull();
+    expect(insetOf({ selector: '[data-agents-progress]' })).not.toBeNull();
+  });
+
+  it('puts the dot of a pushed row in the cell the agent marks use', () => {
+    show({ delegations: [...runningOf({ count: 1 }), pushedOf({ key: 'ship' })] });
+
+    const cell = document.querySelector('[data-publish-mark]');
+    const mark = document.querySelector('[data-agents-mark]');
+    expect(cell?.hasAttribute('data-card-mark-cell')).toBe(true);
+    expect(mark?.hasAttribute('data-card-mark-cell')).toBe(true);
+  });
+
+  it('keeps the reply line on the same inset', () => {
+    const delegations = doneOf({ count: 8 });
+    const view = aView({ phase: 'waiting', delegations: [...delegations] });
+    const reply = {
+      key: 'r1',
+      text: 'Approved plan v1',
+      at: brandId<IsoDateTime>({ value: '2026-12-07T18:42:00.000Z' }),
+    };
+    render(
+      <ToastProvider>
+        <ObjectMenuProvider>
+          <AutoTurnCard view={view} delegations={delegations} agents={[]} replies={[reply]}>
+            <AutoDelegationLines
+              sessionId={FIXTURE_SESSION}
+              view={view}
+              delegations={delegations}
+              agents={[]}
+              onOpenChild={vi.fn()}
+              onOpenArtifact={vi.fn()}
+            />
+          </AutoTurnCard>
+        </ObjectMenuProvider>
+      </ToastProvider>,
+    );
+
+    expect(insetOf({ selector: '[data-card-reply] time' })).not.toBeNull();
   });
 });
 

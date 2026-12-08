@@ -1,5 +1,6 @@
 import { Button, Notice, StatusDot } from '@goodboy/ui';
 import { NAMES } from '../../../shared/utils/names';
+import { AgentsCardMarkCell } from './AgentsCardMarkCell';
 import type { PublishRow } from './publishRowsOf';
 
 type Props = {
@@ -40,7 +41,9 @@ export const PublishResultLine = ({ row, isBusy, onRetry, onPutBack, onPushNow }
   return (
     <div className="flex min-w-0 items-center gap-3 text-meta text-foreground">
       <p role="status" className="flex min-w-0 flex-1 items-center gap-2">
-        <StatusDot tone={line.tone} size="sm" pulsing={isPushing} />
+        <AgentsCardMarkCell dataAttributes={{ 'data-publish-mark': '' }}>
+          <StatusDot tone={line.tone} size="sm" pulsing={isPushing} />
+        </AgentsCardMarkCell>
         <span className="min-w-0 truncate">{line.text}</span>
       </p>
       {line.state === 'declined' && !row.isForce ? (

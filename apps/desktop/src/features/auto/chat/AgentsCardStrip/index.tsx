@@ -1,3 +1,4 @@
+import { AgentsCardInset } from '../AgentsCardInset';
 import { AgentsCardSegment, type AgentsCardSegmentSpec } from './AgentsCardSegment';
 
 type Props = {
@@ -5,9 +6,11 @@ type Props = {
 };
 
 export const AgentsCardStrip = ({ segments }: Props) => (
-  <div aria-hidden data-agents-strip="" className="flex h-1 min-w-0 gap-1 px-3">
-    {segments.map((segment) => (
-      <AgentsCardSegment key={segment.key} segment={segment} />
-    ))}
+  <div aria-hidden data-agents-strip="" className="min-w-0">
+    <AgentsCardInset className="flex h-1 gap-1">
+      {segments.map((segment) => (
+        <AgentsCardSegment key={segment.key} segment={segment} />
+      ))}
+    </AgentsCardInset>
   </div>
 );

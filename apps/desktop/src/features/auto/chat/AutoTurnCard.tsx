@@ -5,6 +5,7 @@ import { cn } from '@goodboy/ui';
 import type { InsertionLeadLine, InsertionReply } from '../../../shared/types/transcriptInsertion';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { AgentsCardStrip } from './AgentsCardStrip';
+import { AgentsCardInset } from './AgentsCardInset';
 import { agentRowsOf } from './agentRowsOf';
 import { agentsCardProgressOf } from './agentsCardProgressOf';
 import { AutoCardLead } from './AutoCardLead';
@@ -52,7 +53,7 @@ export const AutoTurnCard = ({
       aria-label={head.name}
       className="flex min-w-0 flex-col gap-2 rounded-lg bg-elevated py-2"
     >
-      <div className="flex min-h-6 min-w-0 items-center gap-2 px-3">
+      <AgentsCardInset className="flex min-h-6 items-center gap-2">
         <span className="text-ui text-foreground">{head.name}</span>
         <span className="min-w-0 truncate text-meta text-faint-foreground">{head.meta}</span>
         <span className="flex-1" />
@@ -67,7 +68,7 @@ export const AutoTurnCard = ({
         {head.isWordShown ? (
           <span className={cn('shrink-0 text-meta', wordClassOf({ head }))}>{head.word}</span>
         ) : null}
-      </div>
+      </AgentsCardInset>
       <AgentsCardStrip
         segments={rows.map((row) => ({
           key: row.delegation.id,
