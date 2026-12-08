@@ -562,6 +562,18 @@ export type CaptureLineActionTarget = {
   readonly entryId: ReminderId;
 };
 
+export type MeetingActionTarget = {
+  readonly kind: 'meeting';
+  readonly markdownOf: () => string;
+  readonly onDelete: () => void;
+};
+
+export type ReportActionTarget = {
+  readonly kind: 'reportAction';
+  readonly onAddTodo: () => void;
+  readonly onStartSession: () => void;
+};
+
 export type ActionCardActionTarget = {
   readonly kind: 'actionCard';
   readonly sessionId: SessionId;
@@ -617,7 +629,9 @@ export type ObjectTarget =
   | SuggestionActionTarget
   | ActionCardActionTarget
   | ReminderActionTarget
-  | CaptureLineActionTarget;
+  | CaptureLineActionTarget
+  | MeetingActionTarget
+  | ReportActionTarget;
 
 export type ObjectMenuTrigger = {
   readonly onContextMenu: (event: MouseEvent<HTMLElement>) => void;

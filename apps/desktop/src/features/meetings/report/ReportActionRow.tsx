@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Button, FieldError, OverflowMenu, formatError } from '@goodboy/ui';
+import { Button, FieldError, formatError } from '@goodboy/ui';
 import type { MeetingId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
+import { ObjectOverflowMenu } from '../../actions/ObjectOverflowMenu';
 import { SESSION_BRIEF_LINE } from '../copy/sessionBriefLine';
 import { REPORT_COPY } from './reportCopy';
 import type { ReportAction } from './reportTypes';
@@ -14,7 +15,7 @@ type Props = {
 type Step = 'idle' | 'review' | 'todo' | 'session';
 
 type RunParams = {
-  readonly kind: 'todo' | 'session';
+  readonly to: 'todo' | 'session';
 };
 
 export const ReportActionRow = ({ meetingId, action }: Props) => {
@@ -24,7 +25,7 @@ export const ReportActionRow = ({ meetingId, action }: Props) => {
   const addMeetingActionTodo = useAppStore((state) => state.addMeetingActionTodo);
   const startMeetingActionSession = useAppStore((state) => state.startMeetingActionSession);
 
-  const run = async ({ kind }: RunParams): Promise<void> => {
+  const run = async ({ to }: RunParams): Promise<void> => {
     const workspaceId = useAppStore.getState().currentWorkspaceId;
     if (workspaceId === null) {
       setProblem(REPORT_COPY.noWorkspaceLine);
@@ -34,7 +35,7 @@ export const ReportActionRow = ({ meetingId, action }: Props) => {
     setIsBusy(true);
     try {
       const result =
-        kind === 'todo'
+        to === 'todo'
           ? await addMeetingActionTodo({
               workspaceId,
               meetingId,
@@ -43,7 +44,7 @@ export const ReportActionRow = ({ meetingId, action }: Props) => {
             })
           : await startMeetingActionSession({ workspaceId, meetingId, line: action.text });
       if (result.isOk) {
-        setStep(kind);
+        setStep(to);
         return;
       }
       setProblem(formatError(result.error));
@@ -60,23 +61,14 @@ export const ReportActionRow = ({ meetingId, action }: Props) => {
       )}
       {step === 'idle' ? (
         <div className="flex items-center gap-tight">
-          <OverflowMenu
+          <ObjectOverflowMenu
             label="Action options"
             disabled={isBusy}
-            entries={[
-              {
-                kind: 'item',
-                key: 'todo',
-                label: REPORT_COPY.addTodoLabel,
-                onSelect: () => run({ kind: 'todo' }),
-              },
-              {
-                kind: 'item',
-                key: 'session',
-                label: REPORT_COPY.startSessionLabel,
-                onSelect: () => setStep('review'),
-              },
-            ]}
+            target={{
+              kind: 'reportAction',
+              onAddTodo: () => void run({ to: 'todo' }),
+              onStartSession: () => setStep('review'),
+            }}
           />
         </div>
       ) : null}
@@ -91,7 +83,7 @@ export const ReportActionRow = ({ meetingId, action }: Props) => {
               size="xs"
               isBusy={isBusy}
               busyLabel="Creating session"
-              onClick={() => void run({ kind: 'session' })}
+              onClick={() => void run({ to: 'session' })}
             >
               {REPORT_COPY.createSessionLabel}
             </Button>

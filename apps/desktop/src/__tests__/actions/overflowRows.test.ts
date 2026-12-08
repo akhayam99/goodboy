@@ -568,6 +568,8 @@ const CALLER_KINDS: Readonly<Record<string, ReadonlyArray<ObjectTarget['kind']>>
   'features/branch/components/BranchHeader/BranchOverflow.tsx': ['pullRequest', 'diff'],
   'features/capture/components/YourListPage/YourListRow.tsx': ['captureLine'],
   'features/history/components/CommitsHistory/HistoryRowActions.tsx': ['commit'],
+  'features/meetings/components/MeetingActions.tsx': ['meeting'],
+  'features/meetings/report/ReportActionRow.tsx': ['reportAction'],
   'features/notifications/components/NotificationRow/NotificationRowActions.tsx': ['notification'],
   'features/notifications/components/NotificationsStudio/NotificationsHeaderActions.tsx': [
     'notifications',

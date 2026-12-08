@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Button, OverflowMenu, copyToClipboard, type MenuEntry } from '@goodboy/ui';
+import { Button, copyToClipboard } from '@goodboy/ui';
+import { ObjectOverflowMenu } from '../../actions/ObjectOverflowMenu';
 import { MEETING_STOP_FIRST_LINE } from '../../../store/slices/meetings/meetingsErrors';
 import type { MeetingPageDetail } from '../../../store/slices/meetings/state';
 import { meetingMarkdownOf } from '../meetingMarkdownOf';
@@ -30,17 +31,6 @@ export const MeetingActions = ({ detail, onDelete }: Props) => {
     setIsCopied(true);
   };
 
-  const entries: ReadonlyArray<MenuEntry> = [
-    { kind: 'item', key: 'copy', label: copyLabel, shouldStayOpen: true, onSelect: copy },
-    {
-      kind: 'item',
-      key: 'delete',
-      label: 'Delete transcript',
-      isDestructive: true,
-      onSelect: onDelete,
-    },
-  ];
-
   return (
     <div
       data-meeting-actions=""
@@ -50,7 +40,21 @@ export const MeetingActions = ({ detail, onDelete }: Props) => {
         <span className="text-meta text-faint-foreground">{MEETING_STOP_FIRST_LINE}</span>
       ) : null}
       {canDelete && !state.isTranscribing ? (
-        <OverflowMenu label="Meeting actions" entries={entries} />
+        <ObjectOverflowMenu
+          label="Meeting actions"
+          target={{
+            kind: 'meeting',
+            markdownOf: () =>
+              meetingMarkdownOf({
+                meeting: state.meeting,
+                notes,
+                lines,
+                names: speakerNamesOf({ speakers }),
+                report,
+              }),
+            onDelete,
+          }}
+        />
       ) : null}
       {!canDelete && canCopy ? (
         <Button size="sm" variant="quiet" onClick={() => void copy()}>
