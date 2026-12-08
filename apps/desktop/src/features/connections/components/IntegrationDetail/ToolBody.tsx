@@ -43,7 +43,6 @@ export const ToolBody = ({ workspaceId, workspaceName, binding, label, toolState
         workspaceId={workspaceId}
         workspaceName={workspaceName}
         tool={binding.provider}
-        label={label}
         isPaused={isKeyMissing}
         onOpenChannels={openChannels}
       />

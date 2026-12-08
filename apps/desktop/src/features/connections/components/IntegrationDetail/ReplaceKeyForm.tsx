@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, FormActions, Input } from '@goodboy/ui';
+import { Button, FieldRow, FormActions, Input } from '@goodboy/ui';
 import type { WorkspaceId, WorkspaceIntegrationProvider } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 
@@ -17,7 +17,6 @@ export const ReplaceKeyForm = ({ workspaceId, tool, label, keyKind, onSaved, onC
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
-  const inputId = `replace-key-${tool}`;
 
   const save = async (): Promise<void> => {
     setIsSaving(true);
@@ -35,36 +34,30 @@ export const ReplaceKeyForm = ({ workspaceId, tool, label, keyKind, onSaved, onC
   return (
     <form
       aria-label={`Replace the ${label} key`}
-      className="flex min-w-0 flex-col gap-2"
+      className="flex min-w-0 flex-col gap-default"
       onSubmit={(event) => {
         event.preventDefault();
         void save();
       }}
     >
-      <label htmlFor={inputId} className="text-ui text-foreground">
-        {`New ${keyKind.toLowerCase()}`}
-      </label>
-      <Input
-        id={inputId}
-        type="password"
-        size="md"
-        autoFocus
-        autoComplete="off"
-        spellCheck={false}
-        value={value}
-        disabled={isSaving}
-        aria-invalid={error !== null}
-        onChange={(event) => setValue(event.target.value)}
-      />
+      <FieldRow label={`New ${keyKind}`} layout="stacked" className="py-0">
+        <Input
+          type="password"
+          size="md"
+          autoFocus
+          autoComplete="off"
+          spellCheck={false}
+          value={value}
+          disabled={isSaving}
+          aria-invalid={error !== null}
+          onChange={(event) => setValue(event.target.value)}
+        />
+      </FieldRow>
       <FormActions
-        leading={
-          <span className="text-meta text-faint-foreground">
-            {`${label} checks the key before it is saved. The connection stays as it is.`}
-          </span>
-        }
+        leading={<span className="text-meta text-faint-foreground">Checked before saving.</span>}
         error={
           error === null ? null : (
-            <span className="flex flex-wrap items-center gap-2">
+            <span className="flex flex-wrap items-center gap-tight">
               <span>{error}</span>
               <Button
                 type="button"

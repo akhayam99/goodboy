@@ -9,7 +9,7 @@ type Props = {
 };
 
 export const SuggestionRow = ({ suggestion, isBusy, onLink }: Props) => (
-  <li className={cn(BAND_ROW_CLASS, 'gap-3 text-meta')}>
+  <li className={cn(BAND_ROW_CLASS, 'gap-tight text-meta')}>
     <CONCEPT_ICONS.suggestion
       size={ICON_SIZE.row}
       aria-hidden

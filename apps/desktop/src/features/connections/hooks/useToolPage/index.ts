@@ -30,7 +30,6 @@ export const useToolPage = ({ workspaceId, tool }: Params) => {
   const disconnectIntegration = useAppStore((state) => state.disconnectIntegration);
   const refreshGithubStatus = useAppStore((state) => state.refreshGithubStatus);
   const globalGithub = useAppStore((state) => state.githubStatus);
-  const githubCheckedAt = useAppStore((state) => state.githubCheckedAt[workspaceId] ?? null);
   const github = useGithubConnection({ workspaceId });
   const [checkError, setCheckError] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(false);
@@ -105,12 +104,9 @@ export const useToolPage = ({ workspaceId, tool }: Params) => {
     isConnected,
     toolState,
     keyCheck,
-    checkedAt: isGithub ? githubCheckedAt : (keyCheck?.checkedAt ?? null),
     checkError,
     isChecking,
     github,
-    githubStatus: globalGithub,
-    githubIdentity: github.user ?? globalGithub?.user ?? null,
     target,
     check,
   };

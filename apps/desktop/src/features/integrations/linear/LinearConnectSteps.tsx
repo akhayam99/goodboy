@@ -49,7 +49,7 @@ export const LinearConnectSteps = ({
     {
       id: 'open-linear',
       title: 'Create an API key in Linear',
-      help: 'Under Security & access, New API key, with Read and Write access.',
+      help: "Under Security & access, New API key, with Read and Write access. If you can't create one, ask a Linear admin.",
       status: step1Done ? 'done' : 'current',
       content: step1Done ? undefined : (
         <Button
@@ -69,7 +69,7 @@ export const LinearConnectSteps = ({
       title: 'Paste your API key',
       status: step1Done ? 'current' : 'later',
       content: (
-        <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex min-w-0 flex-col gap-tight">
           <label htmlFor="linear-api-key" className="sr-only">
             API key
           </label>
@@ -96,16 +96,13 @@ export const LinearConnectSteps = ({
               {error}
             </span>
           )}
-          <span className="text-meta text-muted-foreground">
-            If you can&apos;t create keys, a Linear admin has turned them off for members.
-          </span>
         </div>
       ),
     },
   ];
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-default">
       <ConnectSteps steps={steps} ariaLabel="Connect Linear" />
       <WhatGoodboyCanDo
         title="What this connection allows"
@@ -113,7 +110,7 @@ export const LinearConnectSteps = ({
           { icon: <Check size={ICON_SIZE.row} aria-hidden />, text: 'Reads issues and comments' },
           {
             icon: <Check size={ICON_SIZE.row} aria-hidden />,
-            text: 'Comments, and edits descriptions and status',
+            text: 'Comments and edits descriptions and status',
           },
         ]}
       />

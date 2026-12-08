@@ -83,7 +83,7 @@ export const SentryConnectSteps = ({
     {
       id: 'open-sentry',
       title: 'Create an auth token in Sentry',
-      help: 'Create New Token with Issue & Event, Project and Organization set to Read.',
+      help: 'Create a token with Read on Issue & Event, Project and Organization.',
       status: step1Done ? 'done' : 'current',
       content: step1Done ? undefined : (
         <Button
@@ -103,7 +103,7 @@ export const SentryConnectSteps = ({
       title: 'Paste your auth token',
       status: orgList !== null ? 'done' : step1Done ? 'current' : 'later',
       content: (
-        <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex min-w-0 flex-col gap-default">
           <IntegrationCredentialPicker
             provider="sentry"
             selectedCredentialId={savedId}
@@ -111,7 +111,6 @@ export const SentryConnectSteps = ({
           />
           {savedId === null ? (
             <StepField
-              id="sentry-token"
               label="Auth token"
               type="password"
               placeholder="sntryu_…"
@@ -136,10 +135,10 @@ export const SentryConnectSteps = ({
     {
       id: 'pick-project',
       title: 'Pick the organization and project',
-      help: "The project's unresolved issues are listed.",
+      help: 'Its unresolved issues become tasks.',
       status: orgList === null ? 'later' : 'current',
       content: (
-        <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex min-w-0 flex-col gap-tight">
           <Listbox
             ariaLabel="Sentry organization"
             placeholder="Choose an organization"
@@ -185,7 +184,7 @@ export const SentryConnectSteps = ({
   ];
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-default">
       <ConnectSteps steps={steps} ariaLabel="Connect Sentry" />
       <WhatGoodboyCanDo
         title="What this connection allows"

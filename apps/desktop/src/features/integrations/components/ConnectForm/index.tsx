@@ -4,8 +4,17 @@ import type {
   IntegrationCredentialId,
   WorkspaceIntegrationProvider,
 } from '@goodboy/types';
-import { Button, Collapsible, formatError, FormActions, ICON_SIZE, Input } from '@goodboy/ui';
+import {
+  Button,
+  Collapsible,
+  FieldRow,
+  formatError,
+  FormActions,
+  ICON_SIZE,
+  Input,
+} from '@goodboy/ui';
 import { SquareArrowOutUpRight } from '@goodboy/ui/icons';
+import { KEY_STORAGE_NOTE } from '../../../../shared/copy/storageNotes';
 import { IntegrationCredentialPicker } from '../IntegrationCredentialPicker';
 
 type ConnectConfigField = {
@@ -41,7 +50,6 @@ type TokenLink = {
 };
 
 type Props = {
-  readonly tokenId: string;
   readonly tokenLabel: string;
   readonly tokenPlaceholder: string;
   readonly tokenLink?: TokenLink;
@@ -62,12 +70,8 @@ const ConfigFieldInput = ({
   readonly field: ConnectConfigField;
   readonly isDisabled: boolean;
 }) => (
-  <div className="flex min-w-0 flex-col gap-2">
-    <label htmlFor={field.id} className="text-meta text-foreground">
-      {field.label}
-    </label>
+  <FieldRow label={field.label} help={field.hint} layout="stacked" className="py-0">
     <Input
-      id={field.id}
       type={field.type ?? 'text'}
       placeholder={field.placeholder}
       value={field.value}
@@ -77,12 +81,10 @@ const ConfigFieldInput = ({
       autoCorrect="off"
       spellCheck={false}
     />
-    {field.hint != null ? <p className="text-meta text-muted-foreground">{field.hint}</p> : null}
-  </div>
+  </FieldRow>
 );
 
 export const ConnectForm = ({
-  tokenId,
   tokenLabel,
   tokenPlaceholder,
   tokenLink,
@@ -120,7 +122,7 @@ export const ConnectForm = ({
 
   const configFields =
     config == null ? null : (
-      <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex min-w-0 flex-col gap-default">
         {config.fields.map((field) => (
           <ConfigFieldInput key={field.id} field={field} isDisabled={isBusy} />
         ))}
@@ -129,7 +131,7 @@ export const ConnectForm = ({
 
   return (
     <form
-      className="flex w-full min-w-0 flex-col gap-4"
+      className="flex w-full min-w-0 flex-col gap-default"
       onSubmit={(event) => {
         event.preventDefault();
         if (isBusy || !canConnect) {
@@ -151,12 +153,24 @@ export const ConnectForm = ({
       ) : null}
       {credentialId === null ? guide : null}
       {credentialId === null ? (
-        <div className="flex min-w-0 flex-col gap-2">
-          <label htmlFor={tokenId} className="text-meta text-foreground">
-            {tokenLabel}
-          </label>
+        <FieldRow
+          label={tokenLabel}
+          layout="stacked"
+          className="py-0"
+          help={
+            tokenLink != null ? (
+              <a
+                href={tokenLink.href}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex w-fit items-center gap-1 text-meta text-muted-foreground hover:text-foreground"
+              >
+                {tokenLink.label} <SquareArrowOutUpRight size={ICON_SIZE.mark} aria-hidden />
+              </a>
+            ) : undefined
+          }
+        >
           <Input
-            id={tokenId}
             type="password"
             autoFocus={shouldAutoFocus}
             placeholder={tokenPlaceholder}
@@ -167,17 +181,7 @@ export const ConnectForm = ({
             autoCorrect="off"
             spellCheck={false}
           />
-          {tokenLink != null ? (
-            <a
-              href={tokenLink.href}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex w-fit items-center gap-1 text-meta text-muted-foreground hover:text-foreground"
-            >
-              {tokenLink.label} <SquareArrowOutUpRight size={ICON_SIZE.mark} aria-hidden />
-            </a>
-          ) : null}
-        </div>
+        </FieldRow>
       ) : null}
       {config != null && config.presentation === 'after-token' && hasSecret ? configFields : null}
       {config != null && config.presentation === 'disclosure' ? (
@@ -204,7 +208,10 @@ export const ConnectForm = ({
           <div className="text-meta text-muted-foreground">{note.body}</div>
         </Collapsible>
       ) : null}
-      <FormActions error={error}>
+      <FormActions
+        leading={<span className="text-meta text-faint-foreground">{KEY_STORAGE_NOTE}</span>}
+        error={error}
+      >
         <Button type="submit" isBusy={isBusy} busyLabel="Verifying" disabled={!canConnect}>
           Connect
         </Button>

@@ -59,10 +59,9 @@ export const BitbucketFormBody = ({
 
   return (
     <ConnectForm
-      tokenId="bitbucket-token"
-      tokenLabel="Personal API key"
+      tokenLabel="API token"
       tokenPlaceholder="ATATT…"
-      tokenLink={{ label: 'Get an API token from Atlassian', href: TOKEN_URL }}
+      tokenLink={{ label: 'Get one from Atlassian', href: TOKEN_URL }}
       credentialProvider="bitbucket"
       config={{
         presentation: 'after-token',
@@ -71,7 +70,7 @@ export const BitbucketFormBody = ({
             id: 'bitbucket-workspace',
             label: 'Workspace slug',
             placeholder: 'your-team',
-            hint: 'The segment after bitbucket.org in a repository url. A full url works too.',
+            hint: 'The name after bitbucket.org. A full URL works too.',
             value: workspaceSlug,
             onValueChange: setWorkspaceSlug,
           },
@@ -88,15 +87,7 @@ export const BitbucketFormBody = ({
       isConfigComplete={normalizedSlug !== '' && trimmedEmail !== ''}
       note={{
         label: 'Bitbucket Cloud only',
-        body: (
-          <>
-            <p>An older app password works too. Data Center and Server aren&apos;t supported.</p>
-            <p>
-              The secret is kept in your keychain and sent only to Bitbucket. It never touches
-              Goodboy&apos;s own servers.
-            </p>
-          </>
-        ),
+        body: <p>Bitbucket Cloud only. An app password works too.</p>,
       }}
       shouldAutoFocus={shouldAutoFocus}
       onCredentialSelect={(credential) => {

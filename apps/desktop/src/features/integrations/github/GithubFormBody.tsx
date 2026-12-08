@@ -26,7 +26,7 @@ export const GithubFormBody = ({ workspaceId, onConnected, shouldAutoFocus = fal
         provider="github"
         primary={`Connected as ${status.user ?? 'an unknown user'}`}
         badge="Workspace key"
-        disconnectDescription="Deletes this workspace's GitHub personal API key from your keychain. This doesn't sign you out of the system gh CLI."
+        disconnectDescription="Deletes this workspace's key. The gh CLI stays signed in."
         onDisconnect={async () => {
           await clearGithubToken({ workspaceId });
         }}
@@ -36,10 +36,9 @@ export const GithubFormBody = ({ workspaceId, onConnected, shouldAutoFocus = fal
 
   return (
     <ConnectForm
-      tokenId={workspaceId === null ? 'github-pat' : 'github-workspace-pat'}
-      tokenLabel="Personal API key"
+      tokenLabel="Personal access token"
       tokenPlaceholder="ghp_…"
-      tokenLink={{ label: 'Get a personal access token from GitHub', href: TOKEN_CREATE_URL }}
+      tokenLink={{ label: 'Get one from GitHub', href: TOKEN_CREATE_URL }}
       guide={
         status?.user != null ? (
           <p className="text-meta text-muted-foreground">
@@ -49,20 +48,19 @@ export const GithubFormBody = ({ workspaceId, onConnected, shouldAutoFocus = fal
         ) : null
       }
       note={{
-        label: 'Scope and where your key goes',
+        label: 'Scopes needed',
         body: (
           <>
-            The repo scope is enough;{' '}
+            The repo scope is enough.{' '}
             <a
               href={TOKEN_LIST_URL}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground"
             >
-              configure SSO <SquareArrowOutUpRight size={ICON_SIZE.mark} aria-hidden />
+              Configure SSO <SquareArrowOutUpRight size={ICON_SIZE.mark} aria-hidden />
             </a>{' '}
-            if your org requires it. The key is stored encrypted in your operating system keychain
-            and sent directly to GitHub over HTTPS; it never touches Goodboy&apos;s own servers.
+            if your org requires it.
           </>
         ),
       }}

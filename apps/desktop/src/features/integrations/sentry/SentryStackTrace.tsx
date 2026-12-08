@@ -14,7 +14,7 @@ export const SentryStackTrace = ({ frames, isLoading, error }: Props) => {
       <div
         role="status"
         aria-label="Loading latest event"
-        className="flex flex-col gap-2 rounded-lg border border-border-soft bg-subtle p-3"
+        className="flex flex-col gap-tight rounded-lg bg-subtle p-default"
       >
         {['w-3/4', 'w-1/2', 'w-2/3', 'w-5/6', 'w-2/5', 'w-3/5'].map((width) => (
           <Skeleton key={width} className={cn('h-2.5 rounded-sm', width)} />
@@ -44,7 +44,7 @@ export const SentryStackTrace = ({ frames, isLoading, error }: Props) => {
       fadeFrom="subtle"
       className="rounded-lg border border-border-soft bg-subtle"
     >
-      <pre className="p-3 font-mono text-meta text-muted-foreground">
+      <pre className="p-default font-mono text-meta text-muted-foreground">
         {frames
           .map(
             (frame) =>

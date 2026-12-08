@@ -51,11 +51,10 @@ export const GitlabFormBody = ({
 
   return (
     <ConnectForm
-      tokenId="gitlab-pat"
-      tokenLabel="Personal API key"
+      tokenLabel="Personal access token"
       tokenPlaceholder="glpat-…"
       tokenLink={{
-        label: 'Get a personal access token from GitLab',
+        label: 'Get one from GitLab',
         href: `${normalizeHostUrl({ input: host, fallback: DEFAULT_HOST })}/-/profile/personal_access_tokens`,
       }}
       credentialProvider="gitlab"
@@ -73,16 +72,8 @@ export const GitlabFormBody = ({
         ],
       }}
       note={{
-        label: 'Where your key goes',
-        body: (
-          <>
-            <p>The read_api scope is enough.</p>
-            <p>
-              The key is kept in your keychain and sent only to GitLab. It never touches
-              Goodboy&apos;s own servers.
-            </p>
-          </>
-        ),
+        label: 'Scopes needed',
+        body: <p>The read_api scope is enough.</p>,
       }}
       shouldAutoFocus={shouldAutoFocus}
       onCredentialSelect={(credential) => {

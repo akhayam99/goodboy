@@ -23,8 +23,8 @@ export const IntegrationConnectPanel = ({
 }: Props) => {
   const Heading = headingLevel == null ? 'p' : HEADING_TAG[headingLevel];
   return (
-    <section className="m-auto flex w-full min-w-0 max-w-md flex-col gap-3 rounded-lg border border-border-soft bg-elevated p-5">
-      <div className="flex items-center gap-3">
+    <section className="m-auto flex w-full min-w-0 max-w-md flex-col gap-default rounded-lg border border-border-soft bg-elevated p-default">
+      <div className="flex items-center gap-tight">
         <IntegrationGlyph provider={provider} size={ICON_SIZE.hero} />
         <Heading className="text-heading text-foreground">
           Connect {integrationLabel({ provider })}

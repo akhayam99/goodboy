@@ -36,7 +36,7 @@ export const AllWorkspacesRow = ({ status }: Props) => {
 
   if (status.mode === 'gh-cli') {
     return (
-      <div className="flex min-w-0 items-center gap-3 rounded-lg border border-border-soft bg-subtle px-3 py-3">
+      <div className="flex min-w-0 items-center gap-tight rounded-lg bg-subtle px-4 py-2">
         <IntegrationGlyph provider="github" size={ICON_SIZE.control} />
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-meta text-foreground">

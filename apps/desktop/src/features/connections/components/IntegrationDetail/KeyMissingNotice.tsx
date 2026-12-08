@@ -21,13 +21,13 @@ export const KeyMissingNotice = ({
   onReplace,
   onReplaceDone,
 }: Props) => (
-  <div className="flex min-w-0 flex-col gap-3">
+  <div className="flex min-w-0 flex-col gap-default">
     <Notice
       tone="danger"
       placement="inline"
       role="alert"
-      title={`The ${label} key is missing from this Mac.`}
-      body={`Every request to ${label} fails until a new key is saved.`}
+      title={`The ${label} key is missing.`}
+      body="Requests fail until you paste a new one."
       actions={
         isReplacing ? null : (
           <Button size="sm" onClick={onReplace}>

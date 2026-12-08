@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Chip, ConfirmPopover, ICON_SIZE, IconButton } from '@goodboy/ui';
-import { TriangleAlert, Unplug } from '@goodboy/ui/icons';
+import { Unplug } from '@goodboy/ui/icons';
 import type { IntegrationCredentialId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { selectIntegrationKeyCheck } from '../../../../store/slices/integrations/selectIntegrationKeyCheck';
@@ -63,8 +63,8 @@ export const IntegrationConnectedRow = ({
   };
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-2">
-      <div className="flex min-w-0 items-center gap-3 rounded-lg border border-border-soft bg-subtle px-3 py-3">
+    <div className="flex w-full min-w-0 flex-col gap-tight">
+      <div className="flex min-w-0 items-center gap-tight rounded-lg bg-subtle px-4 py-2">
         <IntegrationGlyph provider={provider} size={ICON_SIZE.control} />
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-meta text-foreground">{primary}</span>
@@ -98,19 +98,6 @@ export const IntegrationConnectedRow = ({
           />
         )}
       </div>
-      {isKeyMissing && !hasHeaderDisconnect ? (
-        <p className="flex items-start gap-1 text-meta text-muted-foreground">
-          <TriangleAlert
-            size={ICON_SIZE.row}
-            aria-hidden
-            className="mt-0.5 shrink-0 text-warning"
-          />
-          <span>
-            The key is missing from this Mac's keychain, so every request with it fails. Disconnect
-            and connect again to paste a new one.
-          </span>
-        </p>
-      ) : null}
     </div>
   );
 };

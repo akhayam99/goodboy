@@ -11,7 +11,7 @@ type Props = {
 
 export const LaunchedNotice = ({ sessionId, isLinkedToIssue, onOpened }: Props) => {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-tight">
       <span
         className={cn(
           'flex size-7 shrink-0 items-center justify-center rounded-lg',

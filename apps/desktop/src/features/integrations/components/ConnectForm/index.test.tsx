@@ -36,7 +36,6 @@ const savedCredential = {
 };
 
 const baseProps = {
-  tokenId: 'test-token',
   tokenLabel: 'Personal API key',
   tokenPlaceholder: 'tok_…',
 } as const;

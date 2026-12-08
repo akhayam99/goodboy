@@ -23,13 +23,13 @@ export const ConnectionTile = ({ id, glyph, name, state, onOpen, children }: Pro
       'border bg-subtle',
       state.tone === null ? 'border-border-soft' : tintClasses(state.tone).border,
     )}
-    className="flex min-w-0 flex-col gap-3 p-4"
+    className="flex min-w-0 flex-col gap-tight p-default"
   >
-    <span className="flex min-w-0 items-center gap-2">
+    <span className="flex min-w-0 items-center gap-tight">
       {glyph}
       <span className="min-w-0 flex-1 truncate text-ui text-foreground">{name}</span>
       <StateWord state={state} />
     </span>
-    <span className="flex min-w-0 flex-col gap-2">{children}</span>
+    <span className="flex min-w-0 flex-col gap-tight">{children}</span>
   </InteractiveRow>
 );

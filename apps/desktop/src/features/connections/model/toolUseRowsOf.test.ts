@@ -18,7 +18,7 @@ describe('toolUseRowsOf', () => {
 
   it('lists what GitHub does in the order of the plan', () => {
     expect(toolUseRowsOf({ tool: 'github' }).map((row) => row.label)).toEqual([
-      'Pull requests',
+      'Your pull requests',
       'Reviews waiting on you',
       'Issues in Tasks',
     ]);

@@ -1,5 +1,3 @@
-import { GitMerge, Hash, type IconGlyph } from '@goodboy/ui/icons';
-import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import type { IntegrationGlyphProvider } from '../../../shared/components/IntegrationGlyph';
 import type { InboxKind } from '../../inbox/types';
 import type { ToolUse } from '../../../store/slices/integrations/toolUses';
@@ -11,8 +9,6 @@ export type ToolUseSource =
 export type ToolUseRowModel = {
   readonly key: string;
   readonly label: string;
-  readonly detail: string;
-  readonly icon: IconGlyph;
   readonly source: ToolUseSource;
 };
 
@@ -20,62 +16,46 @@ type Params = {
   readonly tool: IntegrationGlyphProvider;
 };
 
-type IssuesParams = {
-  readonly detail: string;
-};
-
-const ASSIGNED = 'Assigned to you';
-
-const issuesRow = ({ detail }: IssuesParams): ToolUseRowModel => ({
+const ISSUES_ROW: ToolUseRowModel = {
   key: 'issues',
   label: 'Issues in Tasks',
-  detail,
-  icon: CONCEPT_ICONS.inbox,
   source: { kind: 'tasks', use: 'issues', inboxKind: 'issue' },
-});
+};
 
 const TOOL_USE_ROWS: Readonly<Record<IntegrationGlyphProvider, ReadonlyArray<ToolUseRowModel>>> = {
   github: [
     {
       key: 'pullRequests',
-      label: 'Pull requests',
-      detail: 'Opened by you',
-      icon: CONCEPT_ICONS.pr,
+      label: 'Your pull requests',
       source: { kind: 'tasks', use: 'pullRequests', inboxKind: 'pr' },
     },
     {
       key: 'reviews',
       label: 'Reviews waiting on you',
-      detail: 'Pull requests that ask for your review',
-      icon: CONCEPT_ICONS.decisions,
       source: { kind: 'tasks', use: 'reviews', inboxKind: 'pr' },
     },
-    issuesRow({ detail: ASSIGNED }),
+    ISSUES_ROW,
   ],
   gitlab: [
     {
       key: 'mergeRequests',
       label: 'Merge requests',
-      detail: ASSIGNED,
-      icon: GitMerge,
       source: { kind: 'tasks', use: 'mergeRequests', inboxKind: 'mr' },
     },
-    issuesRow({ detail: ASSIGNED }),
+    ISSUES_ROW,
   ],
   bitbucket: [
     {
       key: 'pullRequests',
       label: 'Pull requests',
-      detail: 'Open in the workspace repository',
-      icon: CONCEPT_ICONS.pr,
       source: { kind: 'tasks', use: 'pullRequests', inboxKind: 'pr' },
     },
   ],
-  linear: [issuesRow({ detail: ASSIGNED })],
-  jira: [issuesRow({ detail: ASSIGNED })],
+  linear: [ISSUES_ROW],
+  jira: [ISSUES_ROW],
   sentry: [
     {
-      ...issuesRow({ detail: 'Unresolved issues' }),
+      ...ISSUES_ROW,
       source: { kind: 'tasks', use: 'issues', inboxKind: 'error' },
     },
   ],
@@ -83,15 +63,11 @@ const TOOL_USE_ROWS: Readonly<Record<IntegrationGlyphProvider, ReadonlyArray<Too
     {
       key: 'channels',
       label: 'Followed channels',
-      detail: 'Threads from these channels come to Tasks',
-      icon: Hash,
       source: { kind: 'channels' },
     },
     {
       key: 'threads',
       label: 'Threads in Tasks',
-      detail: 'Open threads in followed channels',
-      icon: CONCEPT_ICONS.inbox,
       source: { kind: 'tasks', use: 'threads', inboxKind: 'thread' },
     },
   ],

@@ -35,7 +35,7 @@ export const SlackAgentPolicy = ({ workspaceId, slack }: Props) => {
     });
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-default">
       <SlackPolicyRow
         label="Read threads in followed channels"
         value={config.agentPolicy.readFollowed}

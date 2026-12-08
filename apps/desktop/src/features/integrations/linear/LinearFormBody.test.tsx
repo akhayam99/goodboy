@@ -119,7 +119,7 @@ describe('LinearFormBody', () => {
 
   it('says what happens when a member cannot create keys', () => {
     render(<LinearFormBody workspaceId={WS_ID} />);
-    expect(screen.getByText(/a Linear admin has turned them off for members/i)).toBeDefined();
+    expect(screen.getByText(/ask a Linear admin/i)).toBeDefined();
   });
 
   it('always shows what Goodboy can do with the key', () => {

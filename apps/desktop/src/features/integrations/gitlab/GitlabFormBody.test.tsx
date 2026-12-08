@@ -307,11 +307,9 @@ describe('GitlabFormBody', () => {
     });
   });
 
-  it('does not claim the token never leaves this machine', () => {
+  it('names the scope', () => {
     render(<GitlabFormBody workspaceId={WS_ID} />);
-    fireEvent.click(screen.getByRole('button', { name: /where your key goes/i }));
-    expect(screen.getByText(/never touches Goodboy's own servers/i)).toBeDefined();
-    screen.getByText(/kept in your keychain and sent only to GitLab/);
+    fireEvent.click(screen.getByRole('button', { name: /scopes needed/i }));
     expect(screen.queryByText(/never leaves this machine/i)).toBeNull();
   });
 });

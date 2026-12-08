@@ -155,14 +155,11 @@ describe('BitbucketFormBody', () => {
     });
   });
 
-  it('keeps the cloud-only note behind a quiet disclosure and says where the token travels', () => {
+  it('keeps the cloud-only note behind a quiet disclosure and names the edition', () => {
     render(<BitbucketFormBody workspaceId={WS_ID} />);
-    expect(screen.queryByText(/never touches Goodboy's own servers/i)).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /bitbucket cloud only/i }));
-    expect(screen.getByText(/never touches Goodboy's own servers/i)).toBeDefined();
-    expect(screen.getByText(/older app password works too/i)).toBeDefined();
-    screen.getByText(/Data Center and Server aren't supported/);
-    screen.getByText(/kept in your keychain and sent only to Bitbucket/);
+    expect(screen.getByText(/app password works too/i)).toBeDefined();
+    screen.getByText(/Bitbucket Cloud only/);
     expect(screen.queryByText(/never leaves this machine/i)).toBeNull();
   });
 });

@@ -162,20 +162,19 @@ describe('ConnectionsIndex', () => {
     renderAccounts({ workspace: WORKSPACE });
 
     await screen.findByRole('heading', { name: 'Accounts' });
-    screen.getByText('1 of 2 providers ready · 2 of 7 integrations in Harborline');
+    expect(screen.queryByText(/providers ready/)).toBeNull();
     const providers = screen.getByRole('region', { name: 'Providers' });
-    within(providers).getByText('This Mac, every workspace');
+    expect(within(providers).queryByText('This Mac, every workspace')).toBeNull();
     within(providers).getByRole('button', { name: 'Claude, Signed in' });
     const providerSetup = within(providers).getByRole('group', { name: 'Not set up' });
     within(providerSetup).getByRole('button', { name: 'Gemini, Install CLI' });
     expect(screen.queryByRole('region', { name: 'Integrations' })).toBeNull();
     openTab({ name: 'Integrations' });
     const tools = screen.getByRole('region', { name: 'Integrations' });
-    within(tools).getByText('Harborline workspace');
+    within(tools).getByText('For Harborline');
     within(tools).getByText('harborline-bot');
-    await waitFor(() => expect(within(tools).getAllByText(/^Checked /)).toHaveLength(2));
-    const github = within(tools).getByRole('button', { name: 'GitHub, Connected' });
-    within(github.parentElement ?? github).getByText(/^Checked /);
+    expect(within(tools).queryAllByText(/^Checked /)).toHaveLength(0);
+    within(tools).getByRole('button', { name: 'GitHub, Connected' });
     within(tools).getByRole('button', { name: 'Linear, Connected' });
     expect(
       within(within(tools).getByRole('group', { name: 'Not set up' })).getAllByRole('button'),
@@ -205,9 +204,8 @@ describe('ConnectionsIndex', () => {
     openTab({ name: 'Integrations' });
 
     const tools = await screen.findByRole('region', { name: 'Integrations' });
-    within(tools).getByText('Open a workspace to connect its tools');
+    within(tools).getByText('Open a workspace to connect tools.');
     expect(within(tools).queryAllByRole('button')).toHaveLength(0);
-    screen.getByText('1 of 2 providers ready');
   });
 
   it('asks for a first provider when nothing is set up', async () => {
@@ -225,7 +223,14 @@ describe('ConnectionsIndex', () => {
     renderAccounts({ workspace: WORKSPACE });
     openTab({ name: 'Integrations' });
     const tools = await screen.findByRole('region', { name: 'Integrations' });
-    await waitFor(() => expect(within(tools).getAllByText(/^Checked /)).toHaveLength(2));
+    await within(tools).findByRole('button', { name: 'Linear, Connected' });
+    await waitFor(() =>
+      expect(
+        storySpies.tauriInvoke.mock.calls.filter(
+          ([command]) => command === 'integration_credential_has_secret',
+        ).length,
+      ).toBeGreaterThan(0),
+    );
     const before = storySpies.tauriInvoke.mock.calls.filter(
       ([command]) => command === 'integration_credential_has_secret',
     ).length;
@@ -300,7 +305,7 @@ describe('ConnectionsIndex', () => {
     expect(result.current).toBeNull();
   });
 
-  it('opens the provider page inside Accounts from its tile and the role models in Settings', async () => {
+  it('opens the provider page inside Accounts from its tile', async () => {
     seed({ hasKey: true });
     renderAccounts({ workspace: WORKSPACE });
 
@@ -310,14 +315,7 @@ describe('ConnectionsIndex', () => {
       kind: 'connections',
       focus: { kind: 'provider', provider: 'anthropic' },
     });
-
-    screen.getByText('Which model each role uses is in Settings, Models.');
-    fireEvent.click(screen.getByRole('button', { name: 'Open Models' }));
-
-    expect(useAppStore.getState().appStudio).toEqual({
-      kind: 'settings',
-      focus: { scope: 'workspace', section: 'models' },
-    });
+    expect(screen.queryByRole('button', { name: 'Open Models' })).toBeNull();
   });
 
   it('opens the setup of a provider that is not set up on its page inside Accounts', async () => {

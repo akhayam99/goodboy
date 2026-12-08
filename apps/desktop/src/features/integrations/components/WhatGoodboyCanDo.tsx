@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { Lock } from '@goodboy/ui/icons';
-import { Eyebrow, ICON_SIZE } from '@goodboy/ui';
+import { Eyebrow } from '@goodboy/ui';
+import { KEY_STORAGE_NOTE } from '../../../shared/copy/storageNotes';
 
 type WhatGoodboyCanDoLine = {
   readonly icon: ReactNode;
@@ -14,14 +14,14 @@ type Props = {
 };
 
 export const WhatGoodboyCanDo = ({ title, lines, footnote }: Props) => (
-  <section
-    aria-label={title}
-    className="flex min-w-0 flex-col gap-2 rounded-md border border-border-soft bg-subtle p-3"
-  >
+  <section aria-label={title} className="flex min-w-0 flex-col gap-tight">
     <Eyebrow label={title} />
-    <ul className="flex min-w-0 flex-col gap-2">
+    <ul className="flex min-w-0 flex-col gap-tight">
       {lines.map((line) => (
-        <li key={line.text} className="flex min-w-0 items-start gap-2 text-meta text-foreground">
+        <li
+          key={line.text}
+          className="flex min-w-0 items-start gap-tight text-meta text-foreground"
+        >
           <span aria-hidden className="mt-0.5 shrink-0 text-muted-foreground">
             {line.icon}
           </span>
@@ -30,9 +30,6 @@ export const WhatGoodboyCanDo = ({ title, lines, footnote }: Props) => (
       ))}
     </ul>
     {footnote != null && <p className="text-meta text-muted-foreground">{footnote}</p>}
-    <p className="flex items-center gap-1 text-meta text-faint-foreground">
-      <Lock size={ICON_SIZE.row} aria-hidden />
-      Stored in your Mac&apos;s keychain. The app has no servers of ours.
-    </p>
+    <p className="text-meta text-faint-foreground">{KEY_STORAGE_NOTE}</p>
   </section>
 );

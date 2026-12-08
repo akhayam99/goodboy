@@ -108,10 +108,9 @@ export const JiraConnectSteps = ({ workspaceId, shouldAutoFocus = false, onConne
     {
       id: 'paste-token',
       title: 'Paste your site, email and API token',
-      help: 'They are checked once all three are filled in.',
       status: lookup !== null ? 'done' : step1Done ? 'current' : 'later',
       content: (
-        <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex min-w-0 flex-col gap-default">
           <IntegrationCredentialPicker
             provider="jira"
             selectedCredentialId={savedId}
@@ -123,7 +122,6 @@ export const JiraConnectSteps = ({ workspaceId, shouldAutoFocus = false, onConne
             }}
           />
           <StepField
-            id="jira-site"
             label="Site"
             placeholder="acme.atlassian.net"
             value={siteUrl}
@@ -131,7 +129,6 @@ export const JiraConnectSteps = ({ workspaceId, shouldAutoFocus = false, onConne
             shouldAutoFocus={shouldAutoFocus}
           />
           <StepField
-            id="jira-email"
             label="Email"
             type="email"
             placeholder="you@acme.com"
@@ -140,7 +137,6 @@ export const JiraConnectSteps = ({ workspaceId, shouldAutoFocus = false, onConne
           />
           {savedId === null ? (
             <StepField
-              id="jira-token"
               label="API token"
               type="password"
               placeholder="ATATT…"
@@ -163,7 +159,7 @@ export const JiraConnectSteps = ({ workspaceId, shouldAutoFocus = false, onConne
       help: 'Its issues become tasks.',
       status: lookup === null ? 'later' : 'current',
       content: (
-        <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex min-w-0 flex-col gap-tight">
           <Listbox
             ariaLabel="Jira project"
             placeholder={
@@ -192,7 +188,7 @@ export const JiraConnectSteps = ({ workspaceId, shouldAutoFocus = false, onConne
   ];
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div className="flex min-w-0 flex-col gap-default">
       <ConnectSteps steps={steps} ariaLabel="Connect Jira" />
       <WhatGoodboyCanDo
         title="What this connection allows"

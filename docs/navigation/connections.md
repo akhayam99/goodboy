@@ -13,20 +13,22 @@ in ⌘K. It is the one home of providers and integrations.
   lives in `ConnectionsFocusView`, so it survives a detail page: a provider page
   comes back to Providers and a tool page to Integrations. Each tab keeps its
   own scroll (`useScrollMemory`, keyed by workspace and tab).
-- The head says what the page is for (`PlaceMeaning`), and Providers opens on a
-  line that points to Settings, Models (`SeeAlsoLine`).
+- The head is the title and the tabs. It adds a line only when no provider is
+  ready (`connectionsSubtitle`).
 - One tile per provider and integration that is set up, in a fixed order
-  (`connectionGroups`), and a low Not set up row under each group with the verb
-  that sets it up.
+  (`connectionGroups`), and a Not set up group 32 under them with the verb that
+  sets it up. Both use one tile look and one grid (`ConnectionTile`,
+  `SetupTile`).
 - Health changes a tile's word and border, never its place.
-- The tile word, the word in a provider page's head and the header counts all
-  come from `connectionStateOf`, which takes a tool's word from `toolStateOf`,
-  the same word the tool page's head shows.
+- The tile word and the word in a provider page's head both come from
+  `connectionStateOf`, which takes a tool's word from `toolStateOf`, the same
+  word the tool page's head shows.
+- A connect form says once that the key is kept in the keychain, in its footer
+  (`ConnectForm`, `KEY_STORAGE_NOTE`).
 - Only workspace bindings count as connected tools, on the index, the door and
   the tool page alike (`workspaceBindingsOf`).
-- GitHub has no key: its tile and page read the time of the last gh check that
-  answered (`githubCheckedAt`), and whether it is connected comes from
-  `isGithubConnected` alone.
+- GitHub has no key: whether it is connected comes from `isGithubConnected`
+  alone.
 - The Calendar tab lists the connected calendars and the ways to add one
   (`CalendarAccounts`, built from the calendar connect parts). The Calendar
   page still asks right there when none is connected

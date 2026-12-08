@@ -9,7 +9,7 @@ type Props = {
 };
 
 export const OpenThread = ({ thread, onOpenUrl, onFix }: Props) => (
-  <div className="flex flex-col gap-2 rounded-lg border border-border-soft bg-subtle p-3">
+  <div className="flex flex-col gap-tight rounded-lg bg-subtle p-default">
     <ReviewThreadContent thread={thread} onOpenUrl={onOpenUrl} />
     {onFix !== undefined && (
       <span className="flex justify-end">
