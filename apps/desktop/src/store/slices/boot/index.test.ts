@@ -313,6 +313,22 @@ describe('store contract', () => {
       expect(exportedAt).toBeGreaterThan(paintedAt!);
     });
 
+    it('reloads the artifacts of a session already on screen once its older runs are notes', async () => {
+      olderRunsSpies.listSessionsWithOlderRuns.mockResolvedValueOnce(['session-1', 'session-2']);
+      const loadSessionArtifacts = vi.fn(async (_sessionId: string) => undefined);
+      useAppStore.setState({
+        loadSessionArtifacts,
+        sessionArtifacts: { [brandId<SessionId>({ value: 'session-1' })]: [] },
+      });
+
+      await useAppStore.getState().hydrate();
+
+      await vi.waitFor(() => {
+        expect(loadSessionArtifacts).toHaveBeenCalledWith('session-1');
+      });
+      expect(loadSessionArtifacts).not.toHaveBeenCalledWith('session-2');
+    });
+
     it('saves older runs as notes when no workspace opens at launch', async () => {
       olderRunsSpies.listSessionsWithOlderRuns.mockResolvedValueOnce(['session-1']);
       storySpies.listWorkspaces.mockResolvedValueOnce([]);

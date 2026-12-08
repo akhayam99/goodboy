@@ -13,7 +13,7 @@ export const startSessionFromCapture = ({ entry }: Params): void => {
       startKind: 'auto',
       startShape: 'autoAgent',
       hasChosenStart: true,
-      agentPrompt: entry.text,
+      workflowGoal: entry.text,
     },
   });
   state.openSessionDraft();

@@ -22,6 +22,12 @@ describe('commentBodyOf', () => {
     expect(commentBodyOf({ text: body })).toBe(body);
   });
 
+  it('keeps a four backtick block whole when it holds a three backtick fence', () => {
+    const body = ['Example:', '````', '```', 'Powered by acme', '```', '````'].join('\n');
+
+    expect(commentBodyOf({ text: body })).toBe(body);
+  });
+
   it('keeps a plain comment as it is', () => {
     expect(commentBodyOf({ text: 'Rename `shouldRetry`.\n\nKeep the default.' })).toBe(
       'Rename `shouldRetry`.\n\nKeep the default.',
