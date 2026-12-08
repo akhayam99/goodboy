@@ -39,9 +39,9 @@ export const PullRequestDockSummary = ({
   comments,
   onOpenFile,
 }: Props) => (
-  <div data-pr-dock="" className="flex min-w-0 flex-col gap-4 p-4">
-    <div className="flex min-w-0 flex-col gap-2">
-      <span className="flex min-w-0 flex-wrap items-center gap-2">
+  <div data-pr-dock="" className="flex min-w-0 flex-col gap-default p-default">
+    <div className="flex min-w-0 flex-col gap-tight">
+      <span className="flex min-w-0 flex-wrap items-center gap-tight">
         <BranchStateChip
           state={pullRequestKindOf({ state: pr.state, isDraft: pr.isDraft })}
           host={host}
@@ -49,7 +49,7 @@ export const PullRequestDockSummary = ({
         <PullRequestHeaderLine pr={pr} host={host} />
       </span>
     </div>
-    <section className="flex flex-col gap-1">
+    <section className="flex flex-col gap-tight">
       <SectionLabel label="Checks" headingLevel={3} />
       <BranchChecks sessionId={sessionId} mountId={mountId} remoteHost={host} />
     </section>

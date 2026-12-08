@@ -13,7 +13,10 @@ type Props = ErrorFallbackRequest & {
 export const PanelFallback = ({ error, componentStack, reset, leaveLabel, onLeave }: Props) => {
   const [isReporting, setIsReporting] = useState(false);
   return (
-    <ScrollFade className="h-full w-full" viewportClassName="flex min-h-full flex-col gap-4 p-6">
+    <ScrollFade
+      className="h-full w-full"
+      viewportClassName="flex min-h-full flex-col gap-default px-inset py-inset"
+    >
       <div role="alert">
         <EmptyState
           icon={TriangleAlert}
@@ -22,7 +25,7 @@ export const PanelFallback = ({ error, componentStack, reset, leaveLabel, onLeav
           title="This page couldn't be drawn"
           description="The rest of the app is still running. Retry draws the page again."
           action={
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-tight">
               <Button variant="primary" onClick={reset}>
                 Retry
               </Button>

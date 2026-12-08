@@ -44,7 +44,7 @@ export const SessionHead = ({ session }: Props) => {
           badge={page === null ? null : <FoldedTabPill label={page.label} />}
           actions={<SessionHeadActions session={session} isDetail={false} />}
         />
-        <div data-head-folds="" className="flex min-w-0 items-center gap-3">
+        <div data-head-folds="" className="flex min-w-0 items-center gap-default">
           <div className="flex min-w-0 flex-1 flex-col">
             <SessionPageTabs session={session} />
           </div>

@@ -28,8 +28,8 @@ export const SuggestionRow = ({
     <div
       data-testid={`suggestion-${suggestion.id}`}
       className={cn(
-        'flex w-full items-center gap-3 border border-border-soft bg-elevated',
-        size === 'card' && 'rounded-lg px-4 py-3',
+        'flex w-full items-center gap-tight border border-border-soft bg-elevated',
+        size === 'card' && 'rounded-lg p-default',
         size === 'compact' && cn('rounded-md', PANE_RHYTHM.navRail.rowTwo),
       )}
     >

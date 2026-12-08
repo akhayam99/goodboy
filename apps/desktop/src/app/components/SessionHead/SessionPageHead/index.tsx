@@ -38,7 +38,7 @@ export const SessionPageHead = ({ session }: Props) => {
         <div
           data-session-trail=""
           className={cn(
-            'flex min-w-0 items-center justify-between gap-3',
+            'flex min-w-0 items-center justify-between gap-default',
             PANE_RHYTHM.head.trail,
             FOLDED.trail,
           )}

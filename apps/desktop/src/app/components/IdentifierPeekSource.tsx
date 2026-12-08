@@ -27,7 +27,7 @@ export const IdentifierPeekSource = ({ worktreePath, path, line }: Props) => {
   const previewKind = previewKindOf({ entry, previewState });
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <EmptyLine icon={Info} className="px-4 pt-3">
+      <EmptyLine icon={Info} className="px-4 pt-4">
         No changes on this branch
       </EmptyLine>
       <ExplorePreviewPanel

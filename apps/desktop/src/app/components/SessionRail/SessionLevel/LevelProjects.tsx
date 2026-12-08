@@ -102,7 +102,7 @@ export const LevelProjects = ({ session, isActive }: Props) => {
         <div
           data-card-projects=""
           aria-busy={snapshot.pending.size > 0}
-          className="flex min-w-0 flex-col gap-3"
+          className="flex min-w-0 flex-col gap-default"
         >
           {groups.map((group) => (
             <ProjectTree

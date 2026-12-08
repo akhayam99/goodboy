@@ -117,7 +117,7 @@ export const PublishPanel = ({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-4 rounded-lg border border-border-soft bg-subtle p-4"
+      className="flex flex-col gap-default rounded-lg border border-border-soft bg-subtle p-default"
     >
       <h3 id={headingId} className="text-heading text-foreground">
         Publish this folder
@@ -132,7 +132,7 @@ export const PublishPanel = ({
       />
 
       {where === 'github' ? (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-default">
           {!isToolAvailable && githubStatus !== null ? (
             <GhInstallHelp isChecking={isChecking} onCheckAgain={() => void checkAgain()} />
           ) : null}

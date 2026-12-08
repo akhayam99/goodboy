@@ -13,7 +13,7 @@ type Props = {
 };
 
 export const PullRequestDockFiles = ({ files, isLoading, error, onRetry, onOpen }: Props) => (
-  <section aria-label="Files" data-pr-dock-files="" className="flex flex-col gap-1">
+  <section aria-label="Files" data-pr-dock-files="" className="flex flex-col gap-tight">
     <SectionLabel
       label="Files"
       count={isLoading || error !== null ? undefined : files.length}

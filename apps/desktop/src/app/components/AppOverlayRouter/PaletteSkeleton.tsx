@@ -15,14 +15,14 @@ export const PaletteSkeleton = () => (
       style={{ minHeight: PALETTE_MIN_HEIGHT_PX }}
       className={cn(
         FLOATING_SURFACE,
-        'relative flex w-full max-w-[640px] flex-col gap-2 overflow-hidden p-3',
+        'relative flex w-full max-w-[640px] flex-col gap-tight overflow-hidden p-default',
       )}
     >
       <div className="flex h-9 items-center px-2">
         <Skeleton className="h-4 w-1/2" />
       </div>
       {ROWS.map((row) => (
-        <div key={row} className="flex min-h-8 items-center gap-3 px-2">
+        <div key={row} className="flex min-h-8 items-center gap-tight px-2">
           <Skeleton className="h-3 w-1/3" />
           <Skeleton className="h-3 w-1/5" />
         </div>

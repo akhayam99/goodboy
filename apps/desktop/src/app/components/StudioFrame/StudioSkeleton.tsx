@@ -24,7 +24,7 @@ export const StudioSkeleton = ({
       <div
         data-studio-skeleton-rail=""
         style={{ width: railWidthPx }}
-        className="flex shrink-0 flex-col gap-3 bg-subtle px-4 py-6"
+        className="flex shrink-0 flex-col gap-default bg-subtle px-default py-inset"
       >
         {RAIL_ITEMS.map((item) => (
           <Skeleton key={item} className="h-3 w-3/4" />

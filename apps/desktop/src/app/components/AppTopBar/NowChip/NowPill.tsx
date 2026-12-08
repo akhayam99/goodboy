@@ -39,7 +39,7 @@ export const NowPill = ({
       className={cn(
         TOP_BAR_CONTROL.height,
         TOP_BAR_CONTROL.radius,
-        'shrink-0 gap-3 px-2 font-normal',
+        'shrink-0 gap-tight px-2 font-normal',
         isOpen && 'bg-muted text-foreground',
       )}
     >
