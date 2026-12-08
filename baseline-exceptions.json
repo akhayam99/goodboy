@@ -565,5 +565,12 @@
     "count": 15,
     "reason": "existing section hints, the ratchet only falls from here",
     "release": "0.54.0"
+  },
+  {
+    "rule": "names-freeze",
+    "file": "apps/desktop/src/__tests__/regressions/names-freeze.lock.json",
+    "count": 3,
+    "reason": "the 0.54.0 names pass renames eight labels and retires their old names",
+    "release": "0.54.0"
   }
 ]
