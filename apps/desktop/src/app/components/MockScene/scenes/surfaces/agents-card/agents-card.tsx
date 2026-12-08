@@ -24,4 +24,6 @@ export const AGENTS_CARD_SCENES = {
   'agents-card-10-finished-light': () => (
     <AgentsCardScene count={10} phase="finished" theme="light" />
   ),
+  'agents-card-pushed-dark': () => <AgentsCardScene count={3} phase="pushed" theme="dark" />,
+  'agents-card-pushed-light': () => <AgentsCardScene count={3} phase="pushed" theme="light" />,
 } satisfies Readonly<Record<string, ComponentType>>;

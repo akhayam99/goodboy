@@ -39,6 +39,8 @@ agents-card-3-finished-dark
 agents-card-3-finished-light
 agents-card-3-running-dark
 agents-card-3-running-light
+agents-card-pushed-dark
+agents-card-pushed-light
 archived-work-merged-dark
 archived-work-merged-light
 archived-work-pr-dark
