@@ -13,7 +13,7 @@ vi.mock('../../../../../shared/lib/db', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { getSetting, insertProject, insertWorkspace, setSetting } from '@goodboy/db';
-import type { Project } from '@goodboy/types';
+import type { OverrideSettings, Project } from '@goodboy/types';
 import { EMPTY_OVERRIDES, aProject, aWorkspace } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -59,6 +59,19 @@ const LEDGER_SAVED = {
   roleModels: null,
 };
 
+const LEAD_PIN = { providerId: 'anthropic', model: 'claude-opus-5-5', effort: 'high' } as const;
+const PLANNER_PIN = { providerId: 'codex', model: 'gpt-6.1-sol', effort: 'medium' } as const;
+const SUMMARIZER = {
+  summarizer: { providerId: 'anthropic', model: 'claude-sonnet-4-5' },
+} as const;
+
+type PagePinsParams = Pick<OverrideSettings, 'roleModels' | 'taskModels'>;
+
+const setPagePins = ({ roleModels, taskModels }: PagePinsParams) =>
+  useAppStore.setState({
+    workspaceOverrides: { [WORKSPACE_ID]: { ...EMPTY_OVERRIDES, roleModels, taskModels } },
+  });
+
 let useAppStore: StoryStore;
 
 beforeAll(async () => {
@@ -70,17 +83,7 @@ beforeEach(async () => {
   const db = await openStorySqlite();
   await insertWorkspace({ db, workspace: WORKSPACE });
   await insertWorkspace({ db, workspace: OTHER_WORKSPACE });
-  useAppStore.setState({
-    workspaceOverrides: {
-      [WORKSPACE_ID]: {
-        ...EMPTY_OVERRIDES,
-        roleModels: {
-          planner: { providerId: 'codex', model: 'gpt-6.1-sol', effort: 'medium' },
-          scout: { providerId: 'codex', model: 'gpt-6.1-sol', effort: 'low' },
-        },
-      },
-    },
-  });
+  setPagePins({ roleModels: null, taskModels: null });
 });
 
 afterEach(cleanup);
@@ -101,10 +104,26 @@ const seed = async ({ projects, saved }: SeedParams) => {
   useAppStore.setState({ projects });
 };
 
+const savedOverrides = () => useAppStore.getState().workspaceOverrides[WORKSPACE_ID];
+
 const open = () => render(<SavedModelsNotice workspaceId={WORKSPACE_ID} />);
 
+type NameParams = {
+  readonly name: string;
+};
+
+const discardButton = ({ name }: NameParams) =>
+  screen.getByRole('button', { name: `Discard the saved settings of ${name}` });
+
+const confirmDiscard = ({ name }: NameParams) =>
+  fireEvent.click(
+    within(
+      screen.getByRole('dialog', { name: `Discard the saved settings of ${name}?` }),
+    ).getByRole('button', { name: 'Discard' }),
+  );
+
 describe('SavedModelsNotice', () => {
-  it('stays away when no project has saved model settings', async () => {
+  it('stays away when no page or project has saved model settings', async () => {
     await seed({ projects: [PAYMENTS], saved: {} });
 
     const { container } = open();
@@ -136,7 +155,36 @@ describe('SavedModelsNotice', () => {
     expect(container.textContent).toBe('');
   });
 
-  it('says the saved settings no longer apply and counts the projects', async () => {
+  it('counts the pins of the page and leaves the Lead pin out', async () => {
+    setPagePins({ roleModels: { auto: LEAD_PIN, planner: PLANNER_PIN }, taskModels: SUMMARIZER });
+    await seed({ projects: [], saved: {} });
+
+    open();
+
+    expect(await screen.findByText('2 pins from the old page are no longer used.')).toBeDefined();
+  });
+
+  it('stays away when the only pin is the Lead pin', async () => {
+    setPagePins({ roleModels: { auto: LEAD_PIN }, taskModels: null });
+    await seed({ projects: [], saved: {} });
+
+    const { container } = open();
+
+    await waitFor(() => expect(useAppStore.getState().savedProjectModels).toEqual({}));
+    expect(container.textContent).toBe('');
+  });
+
+  it('counts one pin in the singular', async () => {
+    setPagePins({ roleModels: null, taskModels: SUMMARIZER });
+    await seed({ projects: [], saved: {} });
+
+    open();
+
+    expect(await screen.findByText('1 pin from the old page is no longer used.')).toBeDefined();
+  });
+
+  it('adds the pins saved by folders to the count', async () => {
+    setPagePins({ roleModels: { planner: PLANNER_PIN }, taskModels: null });
     await seed({
       projects: [PAYMENTS, LEDGER],
       saved: { [PAYMENTS.id]: PAYMENTS_SAVED, [LEDGER.id]: LEDGER_SAVED },
@@ -144,22 +192,11 @@ describe('SavedModelsNotice', () => {
 
     open();
 
-    expect(
-      await screen.findByText('Saved model settings from 2 folders no longer apply.'),
-    ).toBeDefined();
+    expect(await screen.findByText('6 pins from the old page are no longer used.')).toBeDefined();
   });
 
-  it('counts one project in the singular', async () => {
-    await seed({ projects: [PAYMENTS], saved: { [PAYMENTS.id]: PAYMENTS_SAVED } });
-
-    open();
-
-    expect(
-      await screen.findByText('Saved model settings from 1 folder no longer apply.'),
-    ).toBeDefined();
-  });
-
-  it('lists each project with what it had on Show', async () => {
+  it('lists the page and each folder with what it had on Show, and offers no Apply', async () => {
+    setPagePins({ roleModels: { planner: PLANNER_PIN }, taskModels: SUMMARIZER });
     await seed({
       projects: [PAYMENTS, LEDGER],
       saved: { [PAYMENTS.id]: PAYMENTS_SAVED, [LEDGER.id]: LEDGER_SAVED },
@@ -171,58 +208,39 @@ describe('SavedModelsNotice', () => {
     fireEvent.click(show);
 
     expect(screen.getByRole('button', { name: 'Hide' }).getAttribute('aria-expanded')).toBe('true');
-    const list = screen.getByRole('list', { name: 'Folders with saved model settings' });
+    const list = screen.getByRole('list', { name: 'Saved model settings' });
     expect(
       within(list)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
     ).toEqual([
-      'payments-api: orchestrator Sonnet 5, summaries Sonnet 4.5, 2 rolesApply to this pageDiscard',
-      'ledger-core: history rewriter Sonnet 5Apply to this pageDiscard',
+      'Models page: 2 pinsDiscard',
+      'payments-api: orchestrator Sonnet 5, summaries Sonnet 4.5, 2 rolesDiscard',
+      'ledger-core: history rewriter Sonnet 5Discard',
     ]);
+    expect(screen.queryByText(/Apply/)).toBeNull();
   });
 
-  it('keeps everything on Cancel and merges into the page on Apply, saved values winning', async () => {
-    await seed({ projects: [PAYMENTS], saved: { [PAYMENTS.id]: PAYMENTS_SAVED } });
-    open();
+  it('discards the pins of the page behind a confirm and keeps the Lead pin', async () => {
+    setPagePins({
+      roleModels: { auto: LEAD_PIN, planner: PLANNER_PIN },
+      taskModels: SUMMARIZER,
+    });
+    await seed({ projects: [], saved: {} });
+    const { container } = open();
     fireEvent.click(await screen.findByRole('button', { name: 'Show' }));
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Apply the saved settings of payments-api to this page' }),
-    );
-    const confirm = screen.getByRole('dialog', {
-      name: 'Apply the saved settings of payments-api to this page?',
-    });
-    expect(within(confirm).getByText(/replace the pins this page has/)).toBeDefined();
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Cancel' }));
-    expect(screen.queryByRole('dialog')).toBeNull();
-    expect(await getSetting(storySqlite(), `legacy.projectModels.${PAYMENTS.id}`)).not.toBeNull();
-    expect(useAppStore.getState().workspaceOverrides[WORKSPACE_ID]?.taskModels ?? null).toBeNull();
+    fireEvent.click(discardButton({ name: 'Models page' }));
+    confirmDiscard({ name: 'Models page' });
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Apply the saved settings of payments-api to this page' }),
-    );
-    fireEvent.click(
-      within(
-        screen.getByRole('dialog', {
-          name: 'Apply the saved settings of payments-api to this page?',
-        }),
-      ).getByRole('button', { name: 'Apply' }),
-    );
-
-    await waitFor(() => expect(screen.queryByText(/no longer apply/)).toBeNull());
-    const overrides = useAppStore.getState().workspaceOverrides[WORKSPACE_ID];
-    expect(overrides?.taskModels).toEqual(PAYMENTS_SAVED.taskModels);
-    expect(overrides?.roleModels).toMatchObject({
-      planner: { providerId: 'anthropic', model: 'claude-opus-5-5' },
-      reviewer: { providerId: 'anthropic', model: 'claude-sonnet-5' },
-      scout: { providerId: 'codex', model: 'gpt-6.1-sol' },
-    });
-    expect(await getSetting(storySqlite(), `legacy.projectModels.${PAYMENTS.id}`)).toBeNull();
+    await waitFor(() => expect(container.textContent).toBe(''));
+    expect(savedOverrides()?.taskModels ?? null).toBeNull();
+    expect(savedOverrides()?.roleModels).toEqual({ auto: LEAD_PIN });
   });
 
-  it('keeps the saved value and shows the reason when the write to the page fails', async () => {
-    await seed({ projects: [PAYMENTS], saved: { [PAYMENTS.id]: PAYMENTS_SAVED } });
+  it('keeps the pins of the page and shows the reason when the write fails', async () => {
+    setPagePins({ roleModels: { planner: PLANNER_PIN }, taskModels: null });
+    await seed({ projects: [], saved: {} });
     stubStoryInvoke({
       patch_workspace_overrides: () => {
         throw new Error('settings file is locked');
@@ -231,24 +249,19 @@ describe('SavedModelsNotice', () => {
     open();
     fireEvent.click(await screen.findByRole('button', { name: 'Show' }));
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Apply the saved settings of payments-api to this page' }),
-    );
+    fireEvent.click(discardButton({ name: 'Models page' }));
     const confirm = screen.getByRole('dialog', {
-      name: 'Apply the saved settings of payments-api to this page?',
+      name: 'Discard the saved settings of Models page?',
     });
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Apply' }));
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Discard' }));
 
     await waitFor(() => expect(within(confirm).getByRole('alert').textContent).toContain('locked'));
-    expect(within(confirm).getByRole('button', { name: 'Apply' }).hasAttribute('disabled')).toBe(
-      false,
-    );
-    expect(await getSetting(storySqlite(), `legacy.projectModels.${PAYMENTS.id}`)).not.toBeNull();
-    expect(screen.getByText('Saved model settings from 1 folder no longer apply.')).toBeDefined();
-    expect(useAppStore.getState().workspaceOverrides[WORKSPACE_ID]?.taskModels ?? null).toBeNull();
+    expect(screen.getByText('1 pin from the old page is no longer used.')).toBeDefined();
+    expect(savedOverrides()?.roleModels).toEqual({ planner: PLANNER_PIN });
   });
 
-  it('discards one project at a time behind an anchored confirm', async () => {
+  it('discards one project at a time and leaves the page pins alone', async () => {
+    setPagePins({ roleModels: { planner: PLANNER_PIN }, taskModels: null });
     await seed({
       projects: [PAYMENTS, LEDGER],
       saved: { [PAYMENTS.id]: PAYMENTS_SAVED, [LEDGER.id]: LEDGER_SAVED },
@@ -256,21 +269,15 @@ describe('SavedModelsNotice', () => {
     open();
     fireEvent.click(await screen.findByRole('button', { name: 'Show' }));
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Discard the saved settings of ledger-core' }),
-    );
-    fireEvent.click(
-      within(
-        screen.getByRole('dialog', { name: 'Discard the saved settings of ledger-core?' }),
-      ).getByRole('button', { name: 'Discard' }),
-    );
+    fireEvent.click(discardButton({ name: 'ledger-core' }));
+    confirmDiscard({ name: 'ledger-core' });
 
     await waitFor(() =>
-      expect(screen.getByText('Saved model settings from 1 folder no longer apply.')).toBeDefined(),
+      expect(screen.getByText('5 pins from the old page are no longer used.')).toBeDefined(),
     );
     expect(await getSetting(storySqlite(), `legacy.projectModels.${LEDGER.id}`)).toBeNull();
     expect(await getSetting(storySqlite(), `legacy.projectModels.${PAYMENTS.id}`)).not.toBeNull();
-    expect(useAppStore.getState().workspaceOverrides[WORKSPACE_ID]?.taskModels ?? null).toBeNull();
+    expect(savedOverrides()?.roleModels).toEqual({ planner: PLANNER_PIN });
   });
 
   it('hides the notice once the last saved project is discarded', async () => {
@@ -278,14 +285,8 @@ describe('SavedModelsNotice', () => {
     const { container } = open();
     fireEvent.click(await screen.findByRole('button', { name: 'Show' }));
 
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Discard the saved settings of ledger-core' }),
-    );
-    fireEvent.click(
-      within(
-        screen.getByRole('dialog', { name: 'Discard the saved settings of ledger-core?' }),
-      ).getByRole('button', { name: 'Discard' }),
-    );
+    fireEvent.click(discardButton({ name: 'ledger-core' }));
+    confirmDiscard({ name: 'ledger-core' });
 
     await waitFor(() => expect(container.textContent).toBe(''));
   });

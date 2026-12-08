@@ -40,8 +40,8 @@ session, then the session's active project, then workspace, then global
 
 Role or task models a project held in an older version stay as saved settings
 (`legacy.projectModels.<projectId>`, written by m228). **Models** says they no
-longer apply, and **Show** lists each project with **Apply to this page** and
-**Discard**, both behind a confirm on the button.
+longer used, and **Show** lists the page and each project with **Discard**,
+behind a confirm on the button.
 
 A workspace row a folder can override says how many folders hold their own
 value (`countFoldersWithOwn`). A folder's value is marked **From project**, a

@@ -1,7 +1,7 @@
 # Models settings
 
-> **Read this when** you change the Models or Every run settings rows: the
-> provider order and its rows, or the run, role and task rows.
+> **Read this when** you change the Models page or the older plan runs row on
+> Every run: the provider order, the weights and the Lead.
 > **Not for** how the answer is worked out ([routing.md](routing.md)).
 
 Open **Settings › This workspace › Models** to choose what a workspace uses when
@@ -12,9 +12,9 @@ resolver ([routing.md](routing.md#one-resolver)), never a second computation.
 
 - **Models**: three bands, Providers (`ProvidersBand`), Models by weight
   (`WeightsBand`) and Lead and chats (`LeadBand`), under the saved models notice
-- **Every run**, on Workflows (`EveryRunModels`): the Lead, the roles and the
-  older plan runs. It mounts the same `RunsSection`, `RoleRow`,
-  `OlderPlanRunsBand` and `RolePinsOffLine` through `defaultsPanelSurfaces.ts`
+- **Every run**, on Workflows (`EveryRunModels`): no role or task models. It
+  mounts `OlderPlanRunsBand` through `defaultsPanelSurfaces.ts`, only while a
+  plan run is not discarded (`useHasPlanRuns`)
 - The header names the workspace, or **All workspaces**, and carries no count
 
 ## Provider order
@@ -69,70 +69,25 @@ by provider and then by line, newest first.
 on, with no effort control. **New chats** is the chat default
 (`useChatDefaultModel`). Both end in **Back to Auto**.
 
-## Rows and columns
+## Roles and tasks
 
-- **Runs** (Every run): **Auto agent** is the `auto` role (`roleModels.auto`,
-  narrowed to the providers Auto can run on). **Older plan runs** is the
-  `workflow_orchestrator` task, shown only while a plan run is not discarded
-  (`useHasPlanRuns`). `DEFAULT_GROUPS.runs` lists them
-- **Roles** (Every run): Explore and plan, Build, Review and write, Other. A pin on
-  an agent or a workflow step beats the role
-- **Background tasks** no longer show on Models: Writing for you, Running
-  workflows and Git have no row there. **History rewriter** is task `rebase`,
-  **Scribe** task `pr_draft`
+No page sets a model or an effort for a role or a background task. The Lead asks
+for a weight and an effort when it delegates, and Goodboy picks a model of that
+weight by availability ([routing.md](routing.md)). A pin on a single agent from
+the composer, or on the Lead row, still wins.
 
-Every row sits on one column template (`DefaultsPanel/roleGrid.ts`): name, job,
-model, effort, source chip, chevron. A task or chat row's picker spans the model
-and effort columns and keeps an empty chevron slot, so the columns line up. The
-job column hides under 720 px. `node scripts/validate-scenes.mjs --only models-grid`
-checks the `settings-providers-scope` scene at 960 and 1280 px: one template, no
-row past its band, no sideways scroll.
-
-## Task rows
-
-- An unpinned row reads **Auto**, and its closed trigger names the model Auto
-  runs (the chat row through `RoutingPicker`'s `autoTrigger="resolved"`)
-- Picking a model pins it (`· pinned`); **Back to Auto** in the picker clears it
-
-## Role rows
-
-Each role row (`DefaultsPanel/RoleRow`) is a `Collapsible`. Closed, it shows the
-model from `useResolution({ role, workspaceId })`, its effort and how many more
-follow (`Opus 5.5 · High +2`), with a **Pinned** or **Auto** chip.
-
-- When the set's first model cannot run, a muted line says so through
-  `explainResolution` and `resolutionNote`. `TaskModelRow` does the same
-- When some agents pin only models that cannot run, a line under the title counts
-  them, with **Back to Auto for those 7** behind a confirm. It hides at 0
-
-Open, the row shows:
-
-1. **How Scout runs**, built from the engine, never from copy: the
-   `ROLE_REGISTRY` `explain` entry, the pick (`isAutoOnly`), and the split limits
-   from `roleSplitLimits` (`FAN_OUT_MAX_CHILDREN`, `SCOUT_DEPTH_CAP`,
-   `FAN_OUT_DEPTH_CAP`, which `scoutTree` enforces). With Parallel agents off it
-   says the role runs as one agent
-2. **By step size** (`roleRunFacts` `bySize`): Auto for a small, normal and large
-   step through `resolveSlot` with `size`, the call the run makes. A step that
-   follows its role says when its size moved the rung (`isSizeMovingRung`)
-3. **Candidates for Scout right now** (`RoleRow/RoleCandidates`), except on the
-   Lead: `buildCandidates` at the default size from the same snapshot, struck rows
-   with their cause, and a check on `bestCandidate`. A pinned role lists its
-   pinned models
-4. **Models for planning**: the role's set of up to three. **Add** adds the model
-   in view once; remove with **x** or Backspace, move with Alt and an arrow
-
-The **Older plan runs** band, shown only while a plan run exists, holds the
-Orchestrator row and **Models in older plan runs**, off by default
-(`canOrchestratorPickModel` in `workflowRules`, read from the run's
-`rulesSnapshot`). The Lead starts on the request as typed; a
-`models.classifyRequests` row in the settings table is never read.
+The **Older plan runs** band, shown only while a plan run exists, holds
+**Models in older plan runs**, off by default (`canOrchestratorPickModel` in
+`workflowRules`, read from the run's `rulesSnapshot`). The Lead starts on the
+request as typed; a `models.classifyRequests` row in the settings table is never
+read.
 
 ## Saved models notice
 
-`SavedModelsNotice` shows under the header while role or task models a project
-once had are still saved ([routing.md](routing.md#project-model-settings)).
-**Show** lists each folder; **Apply to this page** merges it into the workspace
-(the saved value wins a role or task both set); **Discard** deletes its key. Each
-has a confirm anchored to its button. A failed write shows its reason and keeps
-both buttons and the saved settings.
+`SavedModelsNotice` shows under the header while pins from the old page are
+still saved: the role and task pins of the workspace (the Lead pin is not one)
+and the ones a project once had ([routing.md](routing.md#project-model-settings)).
+The title counts them ("3 pins from the old page are no longer used."). **Show**
+lists the page and each folder; **Discard** deletes the pins of one row behind a
+confirm anchored to its button. Nothing is applied: the pins are no longer read.
+A failed write shows its reason and keeps the pins.

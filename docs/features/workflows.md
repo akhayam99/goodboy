@@ -101,7 +101,7 @@ Set what every new run starts with on the **Run defaults** tab of Workflows, bet
 - **New runs** holds the **Level**, one level for workflows and the Lead.
 - **Spend limit** holds the **Limit** with **Pause the run** or **Warn only**.
 - **Replies** holds **Reply length** and **Preferred language**.
-- **Run models** holds each role, under the models a new run starts with. An **Orchestrator** row for older plan runs shows while the workspace has a plan run that isn't discarded.
+- **Models in older plan runs** shows only while the workspace has a plan run that isn't discarded. Models are chosen on the **Models** page, by weight.
 - **Guidance** is one field for the agents that write code, with **Polish**.
 - **Advanced** stays closed and holds **Parallel agents**. It says so while they are on.
 

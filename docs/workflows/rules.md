@@ -30,8 +30,7 @@ defaults and list them as Every run.
 
 The tab has one row per setting (`FieldRow`). `WorkflowRulesPanel` owns
 **Initiative**, **Spending** and **Guidance**; `EveryRun` passes in
-**Agents**, the Lead (`RunsSection`), the
-roles (`RoleRow`), **Older plan runs** (`OlderPlanRunsBand`, only while
+**Older plan runs** (`OlderPlanRunsBand`, only while
 `useHasPlanRuns`) and, last and closed, **Advanced** with **Parallel agents**
 (`RunsAdvancedBand`). Advanced says **Parallel agents on** beside its title
 while the switch is on. A failed save keeps the old value and shows the error
