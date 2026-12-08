@@ -1,7 +1,7 @@
 {
   "version": "0.54.0",
   "date": "2026-12-08",
-  "summary": "The calendar head fits one row, every meeting reads at a glance, and a meeting opens in a drawer beside the week.",
+  "summary": "Every page shares one spacing scale, the calendar head fits one row, and the agents card says which agent did what.",
   "new": [
     {
       "title": "A line for what is on now and what is next",
@@ -17,6 +17,16 @@
       "title": "Notes in a drawer",
       "area": "app",
       "copy": "Notes in the calendar head opens your meetings and your own list in one drawer, with the count of what is due."
+    },
+    {
+      "title": "Which agent did what",
+      "area": "agents",
+      "copy": "Each row on the agents card leads with the icon of its role and names the provider and model of its last turn."
+    },
+    {
+      "title": "A question mark ends every page head",
+      "area": "app",
+      "copy": "Every page head ends with a ? that opens the guide at that page. The description lines and the Read the guide links are gone."
     }
   ],
   "groups": [

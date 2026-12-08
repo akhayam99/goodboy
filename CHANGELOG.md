@@ -14,7 +14,7 @@ onto its own paragraph.
 
 ## Goodboy v0.54.0
 
-The calendar head fits one row, every meeting reads at a glance, and a meeting opens in a drawer beside the week.
+Every page shares one spacing scale, the calendar head fits one row, and the agents card says which agent did what.
 
 ### New
 
@@ -33,6 +33,16 @@ Click a meeting and its time, source and call link open in a drawer, and the wee
 
 Notes in the calendar head opens your meetings and your own list in one drawer, with the count of what is due. Each tab has a button that opens its full page.
 
+#### Which agent did what
+<!-- gb area=agents -->
+
+Each row on the agents card leads with the icon of its role and names the provider and model of its last turn. Hover a row and its segment in the strip lights up, and the other way round.
+
+#### A question mark ends every page head
+<!-- gb area=app -->
+
+Every page head ends with a `?` that opens the guide at that page. The description lines and the Read the guide links are gone.
+
 ### Improved
 
 #### One row for the calendar head
@@ -45,8 +55,41 @@ The range, Previous, Today, Next, Day or Week, Notes and Calendars sit in a sing
 
 Every meeting is one line, the title and then the time. Hover or focus it for the full title, and the +N chip names the meetings it hides. Busy and focus time sit behind the meetings as a quiet band.
 
+#### One spacing scale on every page
+<!-- gb area=app -->
+
+Gaps and padding use three distances, and groups are set apart by space, not by lines. Titles, rows and the right edge of actions line up on the same lines from page to page.
+
+#### Quieter secondary pages
+<!-- gb area=app -->
+
+Settings, Accounts, Providers, Help, Tasks, Workflows, Impact, Home and Board lose their description lines, repeated counts and extra boxes. Each says a fact once, and Impact reads as groups.
+
+#### The branch and the model in the session head
+<!-- gb area=sessions -->
+
+The branch shows as a chip, and a click copies its name. The head names the model by its display name.
+
+#### One toolbar row on the Artifacts tab
+<!-- gb area=artifacts -->
+
+The filters and the files action share one row. A filter with nothing in it shows no count.
+
+#### A simpler tool calls drawer
+<!-- gb area=agents -->
+
+The drawer is called Tool calls and lists each call with its input and output. It has no reply field and no usage header, and a child agent has one row design everywhere.
+
+#### Retired screens removed
+<!-- gb area=app -->
+
+Open transcript leaves the Lead dock, and the run kind chip is gone. The phone companion no longer starts an agent with a role.
+
 ### Fixed
 
+- A chat turn with no text shows no empty model line. <!-- gb area=agents -->
+- The dock no longer opens the whole Lead history. <!-- gb area=sessions -->
+- The call link mark shows without hovering. <!-- gb area=app -->
 - The now line runs across today's column only. <!-- gb area=app -->
 - A meeting that lasts the whole day sits in one row above the grid, and a day with more shows a +N. <!-- gb area=app -->
 

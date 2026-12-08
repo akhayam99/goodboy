@@ -88,7 +88,7 @@ The header never repeats the agent's state or model. The state is the line at th
 
 Open any agent or step on its own page, in every kind of run. The Runs grid, a chat card and a notification all land there.
 
-The page says who the agent is, why it started, what its brief was and what came back. Its composer talks to that agent. The panel beside a chat reads **Steps** and keeps the error that **Failed here** points at. A failed child of a Lead has one **Retry** in the dock.
+The page says who the agent is, why it started, what its brief was and what came back. Its composer talks to that agent. The drawer beside a chat reads **Tool calls** and keeps the error that **Failed here** points at. A failed child of a Lead has one **Retry** in the dock.
 
 A row of Now opens that agent's page.
 
@@ -105,7 +105,7 @@ Check exactly what an agent was told. The top of each chat shows the message and
 
 ### Transcript
 
-Follow one agent's work as one conversation you can write in. Each finished turn says in one quiet line what the agent did ("Read 4 files, ran 8 commands (2 errors)"). A click on the line opens **Steps** beside the conversation at that turn. The answer follows, without the running commentary.
+Follow one agent's work as one conversation you can write in. Each finished turn says in one quiet line what the agent did ("Read 4 files, ran 8 commands (2 errors)"). A click on the line opens **Tool calls** beside the conversation at that turn. The answer follows, without the running commentary.
 
 #### While a turn runs
 
@@ -123,11 +123,11 @@ Follow one agent's work as one conversation you can write in. Each finished turn
 - **Copy** appears at the end of a message when you point at it or tab to it, and the right click menu of a message always has it.
 - A message you type shows once, as you wrote it. Text Goodboy writes for an agent, such as a Lead delivery or a delegated brief, stays out of the view, so it never shows as yours.
 
-#### Footer and Steps
+#### Footer and Tool calls
 
 Each turn ends with a quiet footer with its time. The footer shows the provider mark and the model once, and again when they change and on a stopped or failed turn. Its tokens and cost are one click away.
 
-**Steps** on the right lists each tool call and file of every turn with its input and output, and nothing else.
+**Tool calls** on the right lists each tool call and file of every turn with its input and output, and nothing else. It has no reply field and no usage header.
 
 #### The head
 
@@ -147,7 +147,7 @@ The short messages the Lead writes between starts fold into one faint **Lead** l
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-transcript-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-transcript-light.webp" alt="An Implementer agent in a session of Harborline: its turns each reduced to one line such as Read package.json, ran a command, the checklist Remove node_modules in payments-api, Install with pnpm and Run the export tests, and the Steps drawer open beside the conversation with each step of the turn">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-transcript-light.webp" alt="An Implementer agent in a session of Harborline: its turns each reduced to one line such as Read package.json, ran a command, the checklist Remove node_modules in payments-api, Install with pnpm and Run the export tests, and the Tool calls drawer open beside the conversation with each step of the turn">
 </picture>
 
 <sub>Screenshot from Goodboy 0.40.1</sub>
@@ -224,7 +224,7 @@ Everything that needs you sits in one block joined to the box you type in. The h
 
 #### Failed and stopped
 
-- A failed turn keeps **Retry** in the dock and **Failed here** in the chat. **Failed here** opens its explanation in Steps, even after a later success.
+- A failed turn keeps **Retry** in the dock and **Failed here** in the chat. **Failed here** opens its explanation in Tool calls, even after a later success.
 - A stopped agent reads **Stopped by you. What it wrote is kept.** with a filled **Continue**. A stopped subagent offers **Continue**, never **Retry**.
 - The Lead's limit, failure and project ask sit there too: **Raise to $20.00**, **Retry**, **Use payments-api**. A next step the Lead proposes waits there as well.
 - When a run ends with changes, the dock lists each branch it works on. A row reads **hl/reinstall-deps 2 files changed** or **hl/ledger-sync 10 commits**, and opens that branch's changes.
@@ -436,7 +436,7 @@ A Lead goes on while your settings allow it, and stops when one of these happens
 - Three replies that leave the work where it was: "The Lead replied 3 times with no next step." with **Retry**.
 - With no limit set, six returns in 30 minutes: "Agents came back to the Lead 6 times in 30 minutes with no limit set."
 - An agent that keeps coming back, or a task handed over again and again, ends in **Needs you** with its reason.
-- When the Lead can't decide its next step, it reads **Failed** with the reason and a **Retry**. A message you send retries too. **Open transcript** opens the conversation.
+- When the Lead can't decide its next step, it reads **Failed** with the reason and a **Retry**. A message you send retries too.
 
 An agent of a Lead has no time limit. One that shows no output for 30 minutes, with no tool still running, reads **Needs you**: "No output for 30 minutes." with **Retry**. An agent waiting on a question waits as long as you need.
 
@@ -491,7 +491,7 @@ Get agents and summaries in the language of your goal. To fix the language inste
 This part is for contributors and agents who change the feature.
 
 - Lead page: `LeadPage` draws only the shown agent's `AgentDetailPane`, with no rail. The Activity agent row puts the role glyph first and keeps its ordinal for screen readers only (`TimelineRowLabel`). Details in `docs/auto.md`.
-- Agent card: `agentCardOf` turns `declared.envelope` into the verdict and facts that `AutoChildCard` draws. A result with no envelope keeps the old state word. `useAgentLiveLine` gives the live line. `useAgentChangesOpen` opens the diff.
+- Agent card: `agentCardOf` turns `declared.envelope` into the verdict and facts. A result with no envelope keeps the old state word. A child agent draws as `AgentsCardRow` in `AutoTrace`, and Open in Changes lives in the agent menu.
 - Lead notes: a `user` outbox row carries `origin` and `userText`, and `noteTextOf` keeps a note only for an `operator` row or a denial reason with words. See `docs/auto/messages.md`.
 - Chat queue: `submitChatMessage` queues (`enqueueChatMessage`) when `chatStreams` holds the chat and sends otherwise. The queue is `chatQueues` in `store/slices/chatQueue`, keyed by chat, so a switch of chats keeps each list and a late answer only drains its own chat. `deleteChats` drops the queue.
 - Chat queue drain: `sendChatMessage` drains after a reply that ended `done` (`drainChatQueue`) and removes the row when it accepts it (`queuedId`). A stopped or failed reply drains nothing. A send that does not start leaves the row `failed` with its reason (`retryQueuedChatMessage`).
@@ -523,7 +523,7 @@ This part is for contributors and agents who change the feature.
 - Header glance and dock: `useConversationGlance` and `conversationAskOf` give both one word, `useConversationAsks` lists what asks; `useAutoTreeActions` opens the child page. `AutoChildEnd` leaves a failed child's Retry to `DockFailureLine`; `AutoChildEnd/index.test.tsx` holds that it draws none, and `dockFailureOf.test.tsx` holds that the dock retries the run that failed. It also leaves Stop to the dock whenever the dock draws one (`isAgentStopInDockOf`, which `isAgentStopInDockOf.test.ts` holds to `conversationStopOf`). An Auto child's head word and the lines of the agents it started (`DelegationLines`) read `autoChildStatusOf`. That is the status of its last delegation, and `delegationGlanceOf` turns it into the head glance. The run name is `autoRunTitleOf` for the crumbs (`placeTitleOf`) and the run page crumb. `run-agent.test.tsx` checks all of it on the run page scenes.
 - Ask in the chat or the dock: `useAskDock` gives `conversationRows` the asks the dock holds. An ask it does not hold keeps its transcript card in the last turn, which is how a second window answers one. An answer there reaches this window through `agent-turn` on `goodboy:data-changed` and `refreshAgentAsks`, which reads the saved decision and the agent's status. A stopped agent or a later message lapses the ask, so it gets no card.
 - File drop: `useFileDropTarget` counts a `data-drop-composer` box only when the user can see it. A box in an inert or hidden layer is no target: the page kept under an agent page, a section page or a drawer. The one box on screen takes a drop anywhere. `fileDrop.test.tsx` drops an image on the agent page while the Runs page under it keeps its own box.
-- Prompt field files: a `PromptField` without `files` has no paperclip and no drop target, and it ignores a pasted image. `AgentComposer` is the one composer over it: `attach` is `images`, `files` or `none` and `useAgentFiles` holds the files. A field that needs them before it sends passes its own `files`. The reply to an agent sends them through `useTranscriptReply` (`followUpAttach.test.tsx`). A paste reads `clipboardData.items` when the file list is empty (`pastedFilesOf`).
+- Prompt field files: a `PromptField` without `files` has no paperclip and no drop target, and it ignores a pasted image. `AgentComposer` is the one composer over it: `attach` is `images`, `files` or `none` and `useAgentFiles` holds the files. A field that needs them before it sends passes its own `files`. A paste reads `clipboardData.items` when the file list is empty (`pastedFilesOf`).
 - Draft restore: `useAttachments` merges the stored draft into what the box holds. It clears the box only when the agent changes. An image pasted before the worktree is known, or during the read, stays (`useAttachments.test.ts`).
 - Focus after an ask: `useDockAskFocus` sends a focus that fell to the body to the message field of its own box. `focusAgentComposer` targets `data-composer-field`, never a docked answer field.
 - Force push row: `PublishRunRow` draws `publishRowsOf`, and `publishLineOf` gives the row and the result chip the same words. `PublishRunRow.sqlite.test.tsx` runs the real publish on the story database and reads the row back through the store.

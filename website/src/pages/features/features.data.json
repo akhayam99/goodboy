@@ -736,7 +736,7 @@
         },
         {
           "title": "Older runs",
-          "text": "A run started before every run had a Lead is kept as a note.",
+          "text": "A run started before runs had a Lead is kept as a note.",
           "group": "Workflows",
           "main": true
         },
@@ -798,8 +798,8 @@
           "main": true
         },
         {
-          "title": "Every run",
-          "text": "Set once what every new run starts with on the Every run tab of Workflows: when it stops for you, its limit, reply length, guidance and models.",
+          "title": "Run defaults",
+          "text": "Set once what every new run starts with on the Run defaults tab of Workflows: when it stops for you, its limit, reply length, guidance and models.",
           "group": "Workflows",
           "also": "run defaults",
           "shown": true
@@ -1378,7 +1378,7 @@
         },
         {
           "title": "Roles",
-          "text": "Give each agent the job it's good at.",
+          "text": "The Lead gives each agent the job it's good at.",
           "group": "Agents",
           "main": true
         },

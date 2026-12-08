@@ -120,8 +120,8 @@ The Commits section of the Branch page lets you clean up a branch before it goes
 A workflow runs several agents in one session, each step with its own role, model and effort. Use it to split a job into steps such as scout, plan, implement and review, and to steer the run while it goes. You choose how much it asks you and how much it may spend.
 
 - **Run a preset**: Run a preset from Use a workflow in the + menu, or take the one Start a run offers.
-- **Older runs**: A run started before every run had a Lead is kept as a note.
-- **Every run**: Set what every new run starts with on the Every run tab of Workflows, between Workflows and Saved steps.
+- **Older runs**: A run started before runs had a Lead is kept as a note.
+- **Run defaults**: Set what every new run starts with on the Run defaults tab of Workflows, between Workflows and Saved steps.
 - **Limit**: Cap what a run or a session can spend, and choose Pause runs or Warn only.
 
 [More on workflows](docs/features/workflows.md)
@@ -134,7 +134,7 @@ Talk to agents, watch what they do and steer them while they work. You can ask q
 
 - **Workspace chat**: Ask about the workspace without starting a session.
 - **Ask in a session**: Ask what is happening in a session without leaving it.
-- **Roles**: Give each agent the job it's good at.
+- **Roles**: The Lead gives each agent the job it's good at.
 - **Transcript**: Follow one agent's work as one conversation you can write in.
 - **The Lead page**: A Lead run and every agent under it share one page, with one session head and no side column.
 - **Lead**: A Lead hands work to helpers, writes a plan only for work with parts, and asks you only when your level of initiative says so.
@@ -258,7 +258,7 @@ Drive Goodboy from the keyboard, run a shell in the session's worktree, and open
 See your meetings next to your agents. Goodboy only reads your calendar, and never changes an event.
 
 - **Your day and your week**: Calendar in the places rail shows your meetings from today onward on an hour axis, with a line at the time now.
-- **Before a call**: Click a meeting to open it in the drawer beside the week, with its time, its source and the host of its call link.
+- **Before a call**: Click a meeting to open it in the drawer beside the week, with its time and its source.
 - **The call chip**: A small window opens over every app, five minutes before a meeting with a call link, and offers to transcribe a call Goodboy hears.
 
 [More on calendar](docs/features/calendar.md)
@@ -273,7 +273,7 @@ Keep your notes, a transcript and a report with the meeting they belong to, on y
 - **The meeting page**: Open meeting in a calendar event drawer swaps the drawer for the meeting, and the week stays beside it.
 - **Notes**: A note on a meeting is the same note you jot with the pen, so it shows in Your list too.
 - **Transcript**: The Transcript tab shows the lines in the order they were said, with the time in the meeting.
-- **Copy and delete**: Copy as Markdown copies the title, the report, the notes and the transcript as text.
+- **Copy and delete**: Copy meeting copies the title, the report, the notes and the transcript as text.
 - **Settings**: Settings has a Meetings group with two rows.
 
 [More on meetings](docs/features/meetings.md)
