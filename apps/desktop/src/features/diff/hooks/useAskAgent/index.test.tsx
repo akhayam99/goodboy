@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefi
 import type { ReactNode } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook, screen } from '@testing-library/react';
-import type { AgentId, SessionId } from '@goodboy/types';
+import { brandId, type AgentId, type SessionId } from '@goodboy/types';
 import { anAgent } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -23,10 +23,10 @@ import { useAskAgent } from '.';
 
 type StoreState = ReturnType<StoryStore['getState']>;
 
-const SESSION_ID = 'session-payments-api' as SessionId;
-const IMPLEMENTER = 'agent-implementer' as AgentId;
-const LEAD = 'agent-lead' as AgentId;
-const PR_REVIEWER = 'agent-pr-reviewer' as AgentId;
+const SESSION_ID = brandId<SessionId>({ value: 'session-payments-api' });
+const IMPLEMENTER = brandId<AgentId>({ value: 'agent-implementer' });
+const LEAD = brandId<AgentId>({ value: 'agent-lead' });
+const PR_REVIEWER = brandId<AgentId>({ value: 'agent-pr-reviewer' });
 const TARGET = {
   filePath: 'src/webhooks/retry.ts',
   anchor: { side: 'new', lineNumber: 42 },

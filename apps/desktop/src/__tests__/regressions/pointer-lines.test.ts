@@ -5,9 +5,9 @@ import { describe, expect, it } from 'vitest';
 import { countsOf } from './countsOf';
 import { failOnSlack } from './failOnSlack';
 import { productSources } from './productSources';
+import { IS_UPDATING } from './scanControls';
 
 const BASELINE_PATH = join(__dirname, 'pointer-lines.baseline.json');
-const IS_UPDATING = process.env.GOODBOY_UPDATE_BASELINE === '1';
 
 type Pointer = {
   readonly id: string;

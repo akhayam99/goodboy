@@ -15,6 +15,7 @@ import { useWorkspaceRequestNoun } from '../../hooks/useWorkspaceRequestNoun';
 import {
   IMPACT_WINDOW_OPTIONS,
   impactScopeOf,
+  type SavedImpactScope,
   impactTabOf,
   impactWindowStart,
   type ImpactScope,
@@ -31,7 +32,7 @@ import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
-  readonly initialScope?: ImpactScope;
+  readonly initialScope?: SavedImpactScope;
   readonly onScopeChange?: (scope: ImpactScope) => void;
   readonly onClose: () => void;
 };

@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PANE_RHYTHM, SPACE_PX } from '../paneRhythm';
 
-const NAMES = ['tight', 'default', 'section', 'inset'] as const;
-
 const flatClassesOf = (value: unknown): ReadonlyArray<string> => {
   if (typeof value === 'string') {
     return value.split(/\s+/);
@@ -15,7 +13,7 @@ const flatClassesOf = (value: unknown): ReadonlyArray<string> => {
 
 const spaceOf = (token: string): number => {
   const name = token.slice(token.indexOf('-') + 1);
-  return SPACE_PX[name as (typeof NAMES)[number]];
+  return Object.entries(SPACE_PX).find(([key]) => key === name)?.[1] ?? Number.NaN;
 };
 
 describe('PANE_RHYTHM', () => {

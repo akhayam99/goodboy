@@ -57,8 +57,10 @@ type TurnShareParams = {
 export const turnShareOf = ({ part, whole }: TurnShareParams): string | null =>
   whole === 0 ? null : `${Math.round((part / whole) * 100)}%`;
 
+export type SavedImpactScope = ImpactScope | { readonly kind: 'efficiency' };
+
 type SavedScopeParams = {
-  readonly scope: ImpactScope | { readonly kind: string } | null | undefined;
+  readonly scope: SavedImpactScope | null | undefined;
 };
 
 export const impactScopeOf = ({ scope }: SavedScopeParams): ImpactScope => {
@@ -71,7 +73,7 @@ export const impactScopeOf = ({ scope }: SavedScopeParams): ImpactScope => {
     case 'agents':
     case 'provider':
     case 'session':
-      return scope as ImpactScope;
+      return scope;
     case 'efficiency':
       return { kind: 'spend' };
     default:

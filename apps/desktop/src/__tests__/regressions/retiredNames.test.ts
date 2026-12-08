@@ -244,8 +244,8 @@ describe('every file under retired/ feeds the guard', () => {
         return entry.name.endsWith('.md') ? [path] : [];
       });
     const retired = RETIRED_NAMES.find((entry) => entry.id === 'view-transcript');
-    const found = docsOf({ directory: join(__dirname, '../../../../../docs') }).filter((path) =>
-      retired?.pattern.test(readFileSync(path, 'utf8')),
+    const found = docsOf({ directory: join(__dirname, '../../../../../docs') }).filter(
+      (path) => retired?.pattern.test(readFileSync(path, 'utf8')) === true,
     );
 
     expect(retired).toBeDefined();

@@ -1,4 +1,3 @@
-import { useMemo } from 'react';
 import type { ChatSummary } from '@goodboy/types';
 import { useShowToast } from '../../../../shared/components/Toast/useShowToast';
 import { useAppStore } from '../../../../store';
@@ -57,22 +56,19 @@ export const ChatHeaderMenu = ({ chat, onRemoved }: Props) => {
     onRemoved();
   };
 
-  const target = useMemo<ObjectTarget>(
-    () => ({
-      kind: 'chat',
-      facts: {
-        chatId,
-        title,
-        isPinned: chat.pinnedAt !== null,
-        isUnread: false,
-        onToggleUnread: () => undefined,
-        onTogglePin: () => undefined,
-        onArchive: () => void archive(),
-        onDelete: remove,
-      },
-    }),
-    [chatId, title, chat.pinnedAt, archive, remove],
-  );
+  const target: ObjectTarget = {
+    kind: 'chat',
+    facts: {
+      chatId,
+      title,
+      isPinned: chat.pinnedAt !== null,
+      isUnread: false,
+      onToggleUnread: () => undefined,
+      onTogglePin: () => undefined,
+      onArchive: () => void archive(),
+      onDelete: remove,
+    },
+  };
 
   return (
     <ObjectOverflowMenu

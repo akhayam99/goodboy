@@ -6,9 +6,9 @@ import { KEY_STORAGE_NOTE } from '../../shared/copy/storageNotes';
 import { countsOf } from './countsOf';
 import { failOnSlack } from './failOnSlack';
 import { productSources } from './productSources';
+import { IS_UPDATING } from './scanControls';
 
 const BASELINE_PATH = join(__dirname, 'one-sentence-one-place.baseline.json');
-const IS_UPDATING = process.env.GOODBOY_UPDATE_BASELINE === '1';
 
 type Repeat = {
   readonly id: string;

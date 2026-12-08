@@ -65,7 +65,6 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
-import type { ImpactScope } from '../../lib';
 import { ImpactStudio } from './index';
 
 const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'workspace-harborline' });
@@ -282,7 +281,7 @@ describe('ImpactStudio on the real database', () => {
       <ImpactStudio
         workspaceId={WORKSPACE_ID}
         onClose={vi.fn()}
-        initialScope={{ kind: 'efficiency' } as unknown as ImpactScope}
+        initialScope={{ kind: 'efficiency' }}
       />,
     );
 

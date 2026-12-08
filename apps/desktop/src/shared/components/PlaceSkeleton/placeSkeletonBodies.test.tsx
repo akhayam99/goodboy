@@ -1,8 +1,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { PLACE_SKELETON_BODIES, type PlaceShape } from './placeSkeletonBodies';
+import { PLACE_SKELETON_BODIES } from './placeSkeletonBodies';
 
-const SHAPES = Object.keys(PLACE_SKELETON_BODIES) as ReadonlyArray<PlaceShape>;
+const SHAPES = Object.keys(PLACE_SKELETON_BODIES);
 const ALLOWED_GAPS: ReadonlyArray<string> = [
   'gap-1',
   'gap-2',
@@ -13,13 +13,18 @@ const ALLOWED_GAPS: ReadonlyArray<string> = [
 const ALLOWED_PADDINGS: ReadonlyArray<string> = ['px-2', 'p-default'];
 
 type ClassesParams = {
-  readonly shape: PlaceShape;
+  readonly shape: string;
 };
 
-const classesOf = ({ shape }: ClassesParams): ReadonlyArray<string> =>
-  [...renderToStaticMarkup(PLACE_SKELETON_BODIES[shape]).matchAll(/class="([^"]*)"/g)].flatMap(
-    (match) => (match[1] ?? '').split(/\s+/),
+const classesOf = ({ shape }: ClassesParams): ReadonlyArray<string> => {
+  const body = Object.entries(PLACE_SKELETON_BODIES).find(([key]) => key === shape)?.[1] ?? null;
+  if (body === null) {
+    return [];
+  }
+  return [...renderToStaticMarkup(body).matchAll(/class="([^"]*)"/g)].flatMap((match) =>
+    (match[1] ?? '').split(/\s+/),
   );
+};
 
 describe('placeholder bodies of a page', () => {
   it.each(SHAPES)('%s spaces its blocks with tight, default and section only', (shape) => {
