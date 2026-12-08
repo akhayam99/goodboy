@@ -43,6 +43,7 @@ export type FieldRowProps = {
 };
 
 const HIGHLIGHT = 'rounded-sm transition-colors duration-500';
+const TRAILING_CELL = 'flex w-8 shrink-0 items-center justify-center';
 
 export const FieldRow = ({
   label,
@@ -58,42 +59,35 @@ export const FieldRow = ({
 }: FieldRowProps) => {
   const controlId = useId();
   const isInsideBand = useContext(BandDepthContext);
-  const rhythm = isInsideBand ? 'py-2 first:pt-0 last:pb-0' : 'py-4 first:pt-0 last:pb-0';
+  const rhythm = isInsideBand ? 'py-0' : 'py-2 first:pt-0 last:pb-0';
   const labelable = isLabelableControl(children);
   const associate = labelable && children.props.id === undefined;
+  const hasHelp = help != null && help !== false && help !== '';
 
   const labelText = associate ? (
-    <label htmlFor={controlId} className="text-meta text-foreground">
+    <label htmlFor={controlId} className="text-ui text-foreground">
       {label}
     </label>
   ) : (
-    <span className="text-meta text-foreground">{label}</span>
+    <span className="text-ui text-foreground">{label}</span>
   );
 
   const labelBlock = (
-    <div className="flex min-w-40 shrink flex-col gap-0.5">
+    <div className="flex min-w-40 shrink flex-col gap-tight">
       {marker == null ? (
         labelText
       ) : (
-        <span className="flex min-w-0 items-center gap-2">
+        <span className="flex min-w-0 items-center gap-tight">
           {labelText}
           {marker}
         </span>
       )}
-      {help ? <p className="text-meta leading-relaxed text-muted-foreground">{help}</p> : null}
+      {hasHelp ? <p className="text-meta text-muted-foreground">{help}</p> : null}
     </div>
   );
 
   const associated = associate ? cloneElement(children, { id: controlId }) : children;
-  const control =
-    menu == null ? (
-      associated
-    ) : (
-      <span className="flex items-center gap-1">
-        {associated}
-        {menu}
-      </span>
-    );
+  const trailing = <div className={TRAILING_CELL}>{menu}</div>;
 
   if (layout === 'stacked') {
     return (
@@ -102,7 +96,7 @@ export const FieldRow = ({
         data-anchor={anchor}
         data-highlighted={isHighlighted ? '' : undefined}
         className={cn(
-          'flex flex-col gap-2',
+          'flex flex-col gap-tight',
           rhythm,
           anchor !== undefined && HIGHLIGHT,
           isHighlighted && 'bg-selected',
@@ -112,12 +106,12 @@ export const FieldRow = ({
         {menu == null ? (
           labelBlock
         ) : (
-          <div className="flex items-start justify-between gap-6">
+          <div className="flex items-start justify-between gap-default">
             {labelBlock}
-            {menu}
+            {trailing}
           </div>
         )}
-        <div className={menu == null ? undefined : 'pr-7'}>{associated}</div>
+        <div className={menu == null ? undefined : 'pr-8'}>{associated}</div>
       </div>
     );
   }
@@ -128,7 +122,7 @@ export const FieldRow = ({
       data-anchor={anchor}
       data-highlighted={isHighlighted ? '' : undefined}
       className={cn(
-        'flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6',
+        'flex flex-col gap-tight sm:flex-row sm:items-center sm:justify-between sm:gap-default',
         rhythm,
         anchor !== undefined && HIGHLIGHT,
         isHighlighted && 'bg-selected',
@@ -136,7 +130,10 @@ export const FieldRow = ({
       )}
     >
       {labelBlock}
-      <div className="shrink-0">{control}</div>
+      <div className="flex shrink-0 items-center gap-tight">
+        {associated}
+        {trailing}
+      </div>
     </div>
   );
 };

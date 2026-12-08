@@ -15,8 +15,13 @@ export {
 
 const INSET_CLASS = {
   rows: 'p-1',
-  content: 'gap-2 p-3',
+  content: 'gap-tight p-default',
 } satisfies Record<string, string>;
+
+const FLAT_CLASS = 'gap-tight';
+const CARD_CLASS = 'rounded-lg bg-fill';
+
+export type BandVariant = 'flat' | 'card';
 
 export type BandProps = {
   readonly label?: string;
@@ -27,6 +32,7 @@ export type BandProps = {
   readonly headingLevel?: 2 | 3;
   readonly groupLabel?: string;
   readonly groupMeta?: ReactNode;
+  readonly variant?: BandVariant;
   readonly inset?: keyof typeof INSET_CLASS;
   readonly ariaLabel?: string;
   readonly className?: string;
@@ -42,6 +48,7 @@ export const Band = ({
   headingLevel,
   groupLabel,
   groupMeta,
+  variant = 'flat',
   inset = 'rows',
   ariaLabel,
   className,
@@ -49,17 +56,22 @@ export const Band = ({
 }: BandProps) => {
   useBandDepthGuard();
 
+  const isCard = variant === 'card';
+
   const band = (
     <div
       data-band=""
+      data-variant={variant}
       className={cn(
-        'flex flex-col rounded-lg bg-fill',
-        INSET_CLASS[inset],
+        'flex flex-col',
+        isCard ? [CARD_CLASS, INSET_CLASS[inset]] : FLAT_CLASS,
         label == null && className,
       )}
     >
       {groupLabel != null ? (
-        <div className="flex items-center justify-between gap-2 px-2 pb-1 pt-2">
+        <div
+          className={cn('flex items-center justify-between gap-tight', isCard && 'px-2 pb-1 pt-2')}
+        >
           <span className="text-meta text-muted-foreground">{groupLabel}</span>
           {groupMeta != null ? (
             <span className="text-meta text-faint-foreground">{groupMeta}</span>
@@ -75,7 +87,7 @@ export const Band = ({
   }
 
   return (
-    <section aria-label={ariaLabel} className={cn('flex flex-col gap-2', className)}>
+    <section aria-label={ariaLabel} className={cn('flex flex-col gap-tight', className)}>
       <SectionHeader
         label={label}
         icon={icon}

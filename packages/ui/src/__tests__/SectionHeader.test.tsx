@@ -40,7 +40,7 @@ describe('SectionHeader, page size', () => {
     expect(cluster?.contains(screen.getByRole('button'))).toBe(false);
   });
 
-  it('leaves the description on the same left edge as the glyph and the section body', () => {
+  it('shows the description as a tooltip on the title, not as a line', () => {
     render(
       <SectionHeader
         size="page"
@@ -50,11 +50,7 @@ describe('SectionHeader, page size', () => {
       />,
     );
 
-    const hint = screen.getByText('One row per choice already settled.');
-    const heading = screen.getByRole('heading', { level: 2 });
-
-    expect(hint.parentElement).toBe(heading.parentElement?.parentElement?.parentElement);
-    expect(heading.parentElement?.contains(hint)).toBe(false);
+    expect(screen.queryByText('One row per choice already settled.')).toBeNull();
   });
 });
 
@@ -64,16 +60,16 @@ describe('SectionHeader, eyebrow size', () => {
 
     expect(screen.queryByRole('heading')).toBeNull();
     expect(screen.getByText('Versions')).toBeDefined();
-    expect(screen.getByText('restore any of them')).toBeDefined();
+    expect(screen.queryByText('restore any of them')).toBeNull();
   });
 
-  it('sits the label on the eyebrow grade and the description one grade under nothing', () => {
+  it('sets the title at the heading role in foreground, with no visible description', () => {
     render(<SectionHeader label="Decisions" hint="One row per choice already settled." />);
 
-    expect(screen.getByText('Decisions').className).toContain('text-meta');
-    expect(screen.getByText('One row per choice already settled.').className).toContain(
-      'text-meta',
-    );
+    const title = screen.getByText('Decisions');
+    expect(title.className).toContain('text-heading');
+    expect(title.className).toContain('text-foreground');
+    expect(screen.queryByText('One row per choice already settled.')).toBeNull();
   });
 
   it('keeps the heading in the outline when a reading surface asks for one', () => {
@@ -84,13 +80,13 @@ describe('SectionHeader, eyebrow size', () => {
     expect(heading.textContent).toBe('Session summary');
   });
 
-  it('leaves a promoted heading on the eyebrow grade rather than the page grade', () => {
+  it('leaves a promoted heading on the group grade rather than the page grade', () => {
     render(<SectionHeader label="Session summary" headingLevel={2} />);
 
     const heading = screen.getByRole('heading', { level: 2 });
 
-    expect(heading.className).not.toContain('text-base');
-    expect(screen.getByText('Session summary').className).toContain('text-meta');
+    expect(heading.className).toContain('text-heading');
+    expect(heading.className).not.toContain('text-title');
   });
 
   it('takes a third-level heading for a block nested inside a section', () => {
@@ -111,9 +107,10 @@ describe('SectionHeader, eyebrow size', () => {
 
     const heading = screen.getByRole('heading', { level: 3 });
     const meta = screen.getByTestId('meta');
+    const pair = meta.parentElement;
 
-    expect(heading.parentElement).toBe(meta.parentElement);
-    expect(heading.parentElement?.contains(screen.getByRole('button'))).toBe(false);
+    expect(pair?.contains(heading)).toBe(true);
+    expect(pair?.contains(screen.getByRole('button'))).toBe(false);
   });
 
   it('renders nothing extra when the meta slot is absent', () => {

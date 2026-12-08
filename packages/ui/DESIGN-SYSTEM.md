@@ -507,18 +507,26 @@ only, so emphasis gets a synthetic slant. The boot shell in
 `apps/desktop/index.html` stays on `system-ui`, because it paints before the
 stylesheet loads, and the exported report embeds the same file as a data URI.
 
-| role           | measure              | used for                                                                                                         |
-| -------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `text-display` | 24/32, 600, -0.01em  | onboarding titles and the Impact title                                                                           |
-| `text-title`   | 18/28, 600, -0.012em | level 1: the one pane title (h1) of a surface                                                                    |
-| `text-heading` | 15/24, 600           | level 2: a page-grade section, the title of a list surface, a popover title, h1 to h3 inside a message           |
-| `text-prose`   | 15/24                | level 3, the one reading size: what a person or an agent says, markdown, artifacts, goals, comments              |
-| `text-body`    | 14/20                | running text; text with no class inherits it from the body                                                       |
-| `text-ui`      | 13/20                | level 4: a row label, a card title, a control, every line of a list surface that is not its title or prose       |
-| `text-meta`    | 12/16                | level 5: a section label, a field label, a tooltip, a status, a time, an ordinal, a cost, a count, a second line |
-| `text-chip`    | 11/16, 500           | the label inside a chip, a badge, a key cap, a count pill, a caption under an icon                               |
-| `text-code`    | mono 12.5/20         | branch, path, command, inline code                                                                               |
-| `document`     | 15/25                | the report document body (screen and file); a reading exception, not a `--text-*` role                           |
+| role           | measure              | used for                                                                                                                  |
+| -------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `text-display` | 24/32, 600, -0.01em  | onboarding titles and the Impact title                                                                                    |
+| `text-title`   | 18/28, 600, -0.012em | level 1: the one pane title (h1) of a surface                                                                             |
+| `text-heading` | 15/24, 600           | level 2: a group title (`SectionLabel`), the title of a list surface, a popover title, h1 to h3 inside a message          |
+| `text-prose`   | 15/24                | level 3, the one reading size: what a person or an agent says, markdown, artifacts, goals, comments                       |
+| `text-body`    | 14/20                | running text; text with no class inherits it from the body                                                                |
+| `text-ui`      | 13/20                | level 4: a row label, a field label, a card title, a control, every line of a list surface that is not its title or prose |
+| `text-meta`    | 12/16                | level 5: a row help, a tooltip, a status, a time, an ordinal, a cost, a count, a second line                              |
+| `text-chip`    | 11/16, 500           | the label inside a chip, a badge, a key cap, a count pill, a caption under an icon                                        |
+| `text-code`    | mono 12.5/20         | branch, path, command, inline code                                                                                        |
+| `document`     | 15/25                | the report document body (screen and file); a reading exception, not a `--text-*` role                                    |
+
+A group is a `SectionLabel` title and its rows on the page background:
+`Band` is flat by default, with 8 between title and rows and between rows, and
+`variant="card"` is the one filled surface, for a true list, with no border and
+no shadow. `SectionHeader` shows its `hint` as a tooltip on the title, never as
+a line. `SectionBlock` is a title with its content 8 below, for a drawer. A
+`FieldRow` reads label `text-ui` in foreground over help `text-meta` in muted,
+and every control ends on the right edge of one fixed-width trailing cell.
 
 Nine roles, no more. What an agent says is `text-prose`; what the machine
 reports about it is one `text-meta` line under it. The names `text-lead`,

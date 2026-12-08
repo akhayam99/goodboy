@@ -7,5 +7,5 @@ type Props = {
 };
 
 export const BandStack = ({ children, className }: Props) => (
-  <div className={cn('flex flex-col gap-2', className)}>{children}</div>
+  <div className={cn('flex flex-col gap-tight', className)}>{children}</div>
 );
