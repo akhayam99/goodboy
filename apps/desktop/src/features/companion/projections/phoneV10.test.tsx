@@ -152,8 +152,8 @@ const fieldsOf = <T,>(key: string): T => {
 };
 
 describe('contract version 10', () => {
-  it('is the version the phone asks for', () => {
-    expect(CONTRACT_VERSION).toBe(10);
+  it('is at least the version the phone asks for', () => {
+    expect(CONTRACT_VERSION).toBeGreaterThanOrEqual(10);
   });
 });
 

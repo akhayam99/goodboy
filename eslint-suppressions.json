@@ -4717,11 +4717,6 @@
       "count": 4
     }
   },
-  "apps/desktop/src/features/session/components/AgentHeaderActions.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/features/session/components/ContextDrawer/decisionByline.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 5
@@ -5798,7 +5793,7 @@
   },
   "apps/desktop/src/features/workflows/components/WorkflowsPanel/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 27
+      "count": 26
     }
   },
   "apps/desktop/src/features/workflows/components/WorkflowsPanel/index.tsx": {
