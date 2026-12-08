@@ -42,7 +42,7 @@ export const WorkflowHistoryPane = ({
       }
       onClose={onClose}
     >
-      <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex min-w-0 flex-col gap-default">
         {isFailed ? <ErrorStrip labels={['runs']} error={new Error('')} onRetry={onRetry} /> : null}
         {runs === null && !isFailed ? <SkeletonRows label="Loading runs" count={2} /> : null}
         {runs !== null && runs.length === 0 ? (

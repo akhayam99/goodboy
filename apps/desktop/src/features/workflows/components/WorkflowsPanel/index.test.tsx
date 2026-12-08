@@ -678,7 +678,7 @@ describe('WorkflowsPanel import', () => {
   it('says so when there is no other workspace', () => {
     state.workspaces = [{ id: 'ws-1', name: 'Harborline' }];
     const dialog = openImport();
-    expect(within(dialog).getByText('No other workspaces yet')).toBeDefined();
+    expect(within(dialog).getByText('Nothing to import')).toBeDefined();
   });
 
   it('groups importable workflows per workspace and flags a name already used here', async () => {
@@ -693,7 +693,7 @@ describe('WorkflowsPanel import', () => {
     const dialog = openImport();
 
     const northwind = await within(dialog).findByRole('region', { name: 'Northwind' });
-    await waitFor(() => expect(within(northwind).getByText('Same name here')).toBeDefined());
+    await waitFor(() => expect(within(northwind).getByText('Name taken')).toBeDefined());
     expect(northwind.textContent).toContain('ledger-core, notify-relay');
     expect(within(northwind).queryByText('Refactor')).toBeNull();
     await within(dialog).findByRole('region', { name: 'Acme' });

@@ -60,7 +60,7 @@ export const EveryRunModels = ({ workspaceId }: Props) => {
         onRoleChange={persistRoleModel}
         onTaskChange={persistTaskModel}
       />
-      <Band label="Roles" ariaLabel="Roles" headingLevel={2}>
+      <Band label="Run models" ariaLabel="Run models" headingLevel={2}>
         {DEFAULT_GROUPS.agents.map((group) => (
           <DefaultsGroup key={group.id} label={group.label}>
             {group.members.map((role) => (

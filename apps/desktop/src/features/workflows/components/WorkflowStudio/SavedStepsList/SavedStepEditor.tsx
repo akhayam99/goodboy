@@ -48,7 +48,10 @@ export const SavedStepEditor = ({
   };
 
   return (
-    <div className="@container flex flex-col gap-3 px-3 pb-3 pt-1" onKeyDown={onKeyDown}>
+    <div
+      className="@container flex flex-col gap-default px-3 pb-default pt-1"
+      onKeyDown={onKeyDown}
+    >
       <StepEditorFields
         step={draft}
         routingLabel={`Routing for ${draft.name.trim() === '' ? 'this step' : draft.name.trim()}`}

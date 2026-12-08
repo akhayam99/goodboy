@@ -28,7 +28,7 @@ export const GuideFields = ({
   isLocked,
   onChange,
 }: Props) => (
-  <>
+  <div className="flex min-w-0 flex-col gap-default">
     {isNew ? (
       <NameField
         value={form.name}
@@ -47,7 +47,6 @@ export const GuideFields = ({
     <GuideTextField
       id="workflow-first-check"
       label="First, check"
-      help="What the Lead confirms before it starts."
       placeholder="Run the test ten times and confirm it fails at least once"
       value={form.entryCheck}
       isDisabled={isLocked}
@@ -56,7 +55,6 @@ export const GuideFields = ({
     <GuideTextField
       id="workflow-stop-and-ask-when"
       label="Stop and ask when"
-      help="When the Lead should stop and ask you."
       placeholder="It never fails, or it fails every time"
       value={form.stopRule}
       isDisabled={isLocked}
@@ -69,5 +67,5 @@ export const GuideFields = ({
       isDisabled={isLocked}
       onChange={(thenSuggestId) => onChange({ thenSuggestId })}
     />
-  </>
+  </div>
 );

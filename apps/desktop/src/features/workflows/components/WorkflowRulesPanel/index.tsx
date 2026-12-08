@@ -38,7 +38,7 @@ export const WorkflowRulesPanel = ({ workspaceId, children, advanced }: Props) =
       >
         <DefaultLevelSetting workspaceId={workspaceId} />
       </Band>
-      <Band inset="content" label="Spending" ariaLabel="Spending" headingLevel={2}>
+      <Band inset="content" label="Spend limit" ariaLabel="Spend limit" headingLevel={2}>
         <DefaultLimitSetting workspaceId={workspaceId} rules={rules} patch={patch} />
       </Band>
       {children}

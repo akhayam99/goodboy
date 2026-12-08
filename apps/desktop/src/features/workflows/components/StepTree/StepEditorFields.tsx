@@ -1,6 +1,5 @@
 import { Input, SegmentedTabs } from '@goodboy/ui';
 import { PromptField } from '../../../../shared/components/PromptField';
-import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import type { AgentRole, EffortLevel, ProviderId, VerbosityLevel } from '@goodboy/types';
 import type { StepDraft } from '../../engine';
 import type { PolishField, StepPolishFields } from '../../stepPolishFields';
@@ -72,10 +71,10 @@ export const StepEditorFields = ({
   const submit = onSubmit === undefined ? undefined : () => onSubmit();
 
   return (
-    <div className="grid grid-cols-1 gap-4 @min-[560px]:grid-cols-2">
-      <div className="flex min-w-0 flex-col gap-3">
-        <div className="grid grid-cols-2 gap-3">
-          <div className="flex min-w-0 flex-col gap-1">
+    <div className="grid grid-cols-1 gap-default @min-[560px]:grid-cols-2">
+      <div className="flex min-w-0 flex-col gap-default">
+        <div className="grid grid-cols-2 gap-default">
+          <div className="flex min-w-0 flex-col gap-tight">
             <label htmlFor={idOf('title')} className="text-meta text-muted-foreground">
               Title
             </label>
@@ -95,16 +94,15 @@ export const StepEditorFields = ({
               className="h-7 bg-background text-meta"
             />
           </div>
-          <div className="flex min-w-0 flex-col gap-1">
+          <div className="flex min-w-0 flex-col gap-tight">
             <span className="text-meta text-muted-foreground">Role</span>
             <RoleSelect value={step.role} onChange={onRole} disabled={disabled} />
           </div>
         </div>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-tight">
           <StepFieldLabel
             htmlFor={idOf('instruction')}
             label="Instruction"
-            hint={`Markdown, ${shortcutGlyphs('composer.submit')} saves`}
             polish={fieldPolish({ polish, field: 'prompt' })}
             isPolishable={step.prompt.trim().length > 0}
             disabled={disabled}
@@ -116,7 +114,7 @@ export const StepEditorFields = ({
             value={step.prompt}
             onChange={onPrompt}
             {...(submit !== undefined && { onSubmit: submit })}
-            placeholder="What this agent should do…"
+            placeholder="What this agent does"
             hasPreview
             minRows={3}
             maxRows={7}
@@ -124,7 +122,7 @@ export const StepEditorFields = ({
             textClassName="text-meta leading-relaxed"
           />
         </div>
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-tight">
           <StepFieldLabel
             htmlFor={idOf('expected')}
             label="Expected output"
@@ -139,7 +137,7 @@ export const StepEditorFields = ({
             value={step.expectedOutput}
             onChange={onExpectedOutput}
             {...(submit !== undefined && { onSubmit: submit })}
-            placeholder="What this step hands to the next one…"
+            placeholder="What it hands on"
             hasPreview
             minRows={1}
             maxRows={4}
@@ -148,7 +146,7 @@ export const StepEditorFields = ({
           />
         </div>
       </div>
-      <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex min-w-0 flex-col gap-default">
         <StepModelFields
           step={step}
           routingLabel={routingLabel}
@@ -163,7 +161,7 @@ export const StepEditorFields = ({
           onRoutingReset={onRoutingReset}
           onPin={onPin}
         />
-        <div className="flex min-w-0 items-center justify-between gap-3 px-3">
+        <div className="flex min-w-0 items-center justify-between gap-tight px-3">
           <span className="text-meta text-muted-foreground">Reply length</span>
           <SegmentedTabs
             ariaLabel="Reply length"

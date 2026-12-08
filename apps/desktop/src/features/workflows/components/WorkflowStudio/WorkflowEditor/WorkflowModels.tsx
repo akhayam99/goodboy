@@ -16,8 +16,6 @@ type Props = {
   readonly onSteps: (next: (current: ReadonlyArray<StepDraft>) => ReadonlyArray<StepDraft>) => void;
 };
 
-const HELP = 'Each role follows Every run until you change it here.';
-
 export const WorkflowModels = ({
   workspaceId,
   steps,
@@ -34,19 +32,21 @@ export const WorkflowModels = ({
   const hasPins = roles.some((role) => rolePinOf({ steps, role }).kind !== 'follows');
   const isFolded = isCollapsed && !isOpen && !hasPins;
 
+  if (roles.length === 0) {
+    return null;
+  }
+
   return (
-    <WorkflowSection label="Models" help={HELP}>
+    <WorkflowSection label="Models">
       {isFolded ? (
-        <div className="flex min-w-0 items-center justify-between gap-3">
-          <span className="text-meta text-faint-foreground">Same as Every run</span>
+        <div className="flex min-w-0 items-center justify-between gap-tight">
+          <span className="text-meta text-faint-foreground">Run defaults</span>
           <Button variant="ghost" size="sm" disabled={isDisabled} onClick={() => setIsOpen(true)}>
             Change
           </Button>
         </div>
-      ) : roles.length === 0 ? (
-        <p className="text-meta text-faint-foreground">Add a step to set its models.</p>
       ) : (
-        <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-tight">
           {roles.map((role) => (
             <WorkflowModelRow
               key={role}

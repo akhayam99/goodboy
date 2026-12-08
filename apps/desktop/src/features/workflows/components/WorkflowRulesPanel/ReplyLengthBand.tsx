@@ -25,12 +25,8 @@ export const ReplyLengthBand = ({ workspaceId }: Props) => {
   });
 
   return (
-    <Band inset="content" label="Agents" ariaLabel="Agents" headingLevel={2}>
-      <WorkspaceFieldRow
-        workspaceId={workspaceId}
-        field="verbosity"
-        help="How much agents say while they work."
-      >
+    <Band inset="content" label="Replies" ariaLabel="Replies" headingLevel={2}>
+      <WorkspaceFieldRow workspaceId={workspaceId} field="verbosity" help="How much agents say.">
         <VerbositySelect
           value={verbositySave.value}
           onChange={(v) => void verbositySave.save({ value: v })}

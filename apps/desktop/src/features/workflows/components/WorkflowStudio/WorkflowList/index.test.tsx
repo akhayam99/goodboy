@@ -186,7 +186,7 @@ describe('WorkflowList', () => {
   it('says No runs on a workflow never run and still opens its runs', () => {
     const { onShowRuns } = renderList([workflow()], { runs: [] });
     const runs = screen.getByRole('button', { name: 'Runs of Settlement replay: none yet' });
-    expect(runs.textContent).toBe('No runs');
+    expect(runs.textContent).toBe('No runs yet');
     fireEvent.click(runs);
     expect(onShowRuns).toHaveBeenCalledOnce();
   });
@@ -218,9 +218,8 @@ describe('WorkflowList', () => {
       seeded({ id: `wf_seed_${entry?.slug}_ws-2` as Workflow['id'], name: 'Refactor, tuned' }),
     ]);
     const pristine = screen.getByRole('button', { name: `Open ${entry?.name}` });
-    expect(within(pristine).getByText('Built in')).toBeDefined();
+    expect(within(pristine).queryByText('Built in')).toBeNull();
     expect(within(pristine).queryByText('Edited')).toBeNull();
-    expect(pristine.textContent).not.toContain('· built in');
     const edited = screen.getByRole('button', { name: 'Open Refactor, tuned' });
     expect(within(edited).queryByText('Built in')).toBeNull();
     expect(within(edited).getByText('Edited')).toBeDefined();

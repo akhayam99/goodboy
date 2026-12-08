@@ -10,9 +10,7 @@ const WORKFLOWS = join(FEATURES, 'workflows');
 const OPENS_SETTINGS = /openSettings\(/;
 const OPENS_WORKFLOW_RULES = /openWorkflowRules/;
 
-const WORKFLOW_PANELS_THAT_OPEN_SETTINGS: ReadonlyArray<string> = [
-  'components/WorkflowGuidance/AlsoSentLine.tsx',
-];
+const WORKFLOW_PANELS_THAT_OPEN_SETTINGS: ReadonlyArray<string> = [];
 
 const listSources = (dir: string, acc: string[] = []): string[] => {
   for (const entry of readdirSync(dir)) {

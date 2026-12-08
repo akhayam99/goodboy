@@ -22,12 +22,12 @@ type ModeParams = {
 };
 
 const MODE_OPTIONS = [
-  { value: 'pause', label: 'Pause' },
+  { value: 'pause', label: 'Pause the run' },
   { value: 'notify', label: 'Warn only' },
 ] as const;
 
 const LABEL = NAMES.spendCap;
-const HELP = 'Per new run, saved on Enter. The session limit still applies.';
+const HELP = 'For each new run.';
 
 export const DefaultLimitSetting = ({ workspaceId, rules, patch }: Props) => {
   const [isEditing, setIsEditing] = useState(false);
@@ -73,7 +73,7 @@ export const DefaultLimitSetting = ({ workspaceId, rules, patch }: Props) => {
         </>
       }
     >
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-tight">
         <form
           aria-label="Limit for new runs"
           onSubmit={(event) => draft.submit({ event })}

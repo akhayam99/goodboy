@@ -16,7 +16,7 @@ const NOTHING = 'nothing';
 export const ThenSuggestField = ({ workflows, selfId, value, isDisabled, onChange }: Props) => {
   const options = useMemo<ReadonlyArray<ListboxOption<string>>>(
     () => [
-      { value: NOTHING, label: 'Nothing, just ask me' },
+      { value: NOTHING, label: 'Nothing, ask me' },
       ...workflows
         .filter((workflow) => workflow.id !== selfId && workflow.deletedAt == null)
         .map((workflow) => ({ value: workflow.id, label: workflow.name })),
@@ -25,7 +25,7 @@ export const ThenSuggestField = ({ workflows, selfId, value, isDisabled, onChang
   );
   const isChosen = value !== null && options.some((option) => option.value === value);
   return (
-    <WorkflowSection label="Then suggest" help="Another workflow to offer when this one stops.">
+    <WorkflowSection label="Then suggest" help="Offered when this one ends.">
       <Listbox
         ariaLabel="Then suggest"
         size="md"

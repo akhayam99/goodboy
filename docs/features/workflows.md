@@ -8,7 +8,7 @@ Run a preset from **Use a workflow** in the **+** menu, or take the one **Start 
 
 ### Older runs
 
-A run started before every run had a Lead is kept as a note.
+A run started before runs had a Lead is kept as a note.
 
 - The first launch of 0.51.0 saves each older run as a read only note in the Artifacts of its session. The note is a report titled "Older run" and the run's goal. It holds the goal, the summary, why the run stopped and every step with its status and what it wrote.
 - Since 0.52.0 the run is gone once its note is saved, on every launch, whichever version the copy came from. The steps that had not started are skipped. A step that failed, stopped or waited for you keeps that status and stays readable as an agent. You can't restart it: neither the run nor a step has **Continue**, **Start**, **Retry**, **Skip and go on**, an answer field or a hint box. To go on, start a new run and let the Lead read the note.
@@ -51,14 +51,13 @@ Start from **Refactor**, **Plan and ship** or **Fix a bug**. A built-in you dele
 
 The Workflows list is one grid, and each row shows:
 
-- the name, with its **Use it when** line, and **Built in** or **Edited** in gray;
-- the roles of its steps in gray ("Scout, Implementer +1");
-- the step count and when it last ran;
-- a link with its run count ("3 runs", "No runs").
+- the name, with its **Use it when** line, and **Edited** in gray when you changed a built-in;
+- the step count;
+- a link with its run count and last run ("3 runs, last 2d ago", "No runs yet").
 
-The row opens the workflow.
+The row opens the workflow. **New workflow** sits at the right of the page head, next to the guide button.
 
-The run count link opens the runs of that workflow beside the list, newest first. Each shows a state dot, its session, its spend and its age, and a row opens that run in its session. A run where the Lead followed the workflow counts too, and its row opens the Lead. Past ten runs, **All**, **Running** and **Failed** narrow the list. If the runs can't load, the pane says so with **Retry**.
+The run link opens the runs of that workflow beside the list, newest first. Each shows a state dot, its session, its spend and its age, and a row opens that run in its session. A run where the Lead followed the workflow counts too, and its row opens the Lead. Past ten runs, **All**, **Running** and **Failed** narrow the list. If the runs can't load, the pane says so with **Retry**.
 
 **Import workflows…** and **Restore built-in workflows…** sit in the page menu.
 
@@ -66,22 +65,19 @@ A run moves its session to the top of **Running** on the board and under **Needs
 
 ### Create and edit a workflow
 
-**New workflow** and **Duplicate workflow** open the same page, "Workflows / New workflow". It starts from **Every run**: initiative, limit, reply length and every role's model read "Same as Every run" until you change them.
+**New workflow** and **Duplicate workflow** open the same page, "Workflows / New workflow". It starts from **Run defaults**: initiative, limit, reply length and every role's model follow them until you change them.
 
 The page asks, in order:
 
-- **Name**.
-- **Use it when**, and **First, check**: what the Lead confirms before it starts.
-- **Stop and ask when**, and **Then suggest**: another workflow to offer when this one stops.
-- **Usual steps**. **Draft steps** writes them from **Use it when** and **First, check**.
-- **Keep steps in order**: **The Lead may adapt** or **Keep this order**.
-- **Models**, one line, "Same as Every run", with **Change**.
+- **Name**, **Use it when**, **First, check**, **Stop and ask when** and **Then suggest**, one group.
+- **Usual steps**. **Draft steps** shows once **Use it when** or **First, check** has text, and writes the steps from them.
+- **Step order**: **Lead may adapt** or **Fixed**, then **Models**, one line, "Run defaults", with **Change**.
 
 Nothing is written until **Create workflow**. The button says why it is off: "Name it first", "Add one step or draft them", "Steps are being drafted". A name another workflow holds shows "A workflow named Fix a bug exists" under the field. If the write fails, the error shows under the form with every field kept, and **Retry** writes again. **Discard** goes back to the list and a toast offers **Undo**, which brings the draft back. A draft you leave stays open when you come back.
 
 **Duplicate workflow** sits in the menu of a workflow page and as a button on each list row. It fills the same page with a copy, "Fix a bug copy", and writes nothing until **Create workflow**.
 
-After **Create workflow** the page is that workflow's page, and it saves as you type. On it, **Models** shows each role in use: muted when it follows Every run, in full with **Reset** when this workflow pins a model.
+After **Create workflow** the page is that workflow's page, and it saves as you type. On it, **Models** shows each role in use: muted when it follows Run defaults, in full with **Reset** when this workflow pins a model.
 
 ### Saved steps
 
@@ -98,14 +94,14 @@ Reuse steps across workflows. The built-in steps are read-only, and **Save a cop
 
 Put a light model on a scout and a strong one on the planner. A step follows its role by default, and **Pin a model** gives it its own provider, model and effort, with the same compact provider row as the model picker. Goodboy records what actually ran.
 
-### Every run
+### Run defaults
 
-Set what every new run starts with on the **Every run** tab of Workflows, between **Workflows** and **Saved steps**. These rows live only here. Settings has no Runs page, and its last row, **Run defaults are in Workflows**, opens this tab.
+Set what every new run starts with on the **Run defaults** tab of Workflows, between **Workflows** and **Saved steps**. These rows live only here. Settings has no Runs page, and its last row, **Run defaults are in Workflows**, opens this tab.
 
-- **Agents** holds the models, **Reply length** and **Preferred language**. **Runs** holds the Lead, and **Roles** holds each role.
-- **Older plan runs** holds the Orchestrator and **Models in older plan runs**, while the workspace has a plan run that isn't discarded.
-- **Initiative** holds **New runs**, one level for workflows and the Lead.
-- **Spending** holds the **Limit** with **Pause** or **Warn only**.
+- **New runs** holds the **Level**, one level for workflows and the Lead.
+- **Spend limit** holds the **Limit** with **Pause the run** or **Warn only**.
+- **Replies** holds **Reply length** and **Preferred language**.
+- **Run models** holds each role, under the models a new run starts with. An **Orchestrator** row for older plan runs shows while the workspace has a plan run that isn't discarded.
 - **Guidance** is one field for the agents that write code, with **Polish**.
 - **Advanced** stays closed and holds **Parallel agents**. It says so while they are on.
 

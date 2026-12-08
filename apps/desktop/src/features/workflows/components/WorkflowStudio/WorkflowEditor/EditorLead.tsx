@@ -7,9 +7,8 @@ type Props = {
 };
 
 export const EditorLead = ({ editor, isDisabled }: Props) => (
-  <div className="relative flex flex-col gap-3">
+  <div className="relative flex flex-col gap-default">
     <EditorTrail
-      name={editor.form.name}
       saveStatus={editor.saveStatus}
       isSavedWorkflow={editor.isSavedWorkflow}
       isDirty={editor.isDirty}

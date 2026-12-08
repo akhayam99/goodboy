@@ -19,7 +19,7 @@ import {
 
 const WIZARD_EXIT_MS = 200;
 
-const WIZARD_COLUMN_CLASS = 'flex w-full max-w-[600px] flex-col gap-6';
+const WIZARD_COLUMN_CLASS = 'flex w-full max-w-[600px] flex-col gap-section';
 
 type Outcome = 'later' | 'done' | 'closed';
 
@@ -145,7 +145,7 @@ export const WizardFrame = ({ onClose, ...wizard }: Props) => {
         onLeave={onLeaveFromHeader}
       />
       <ScrollFade className="min-h-0">
-        <div className="flex min-h-full flex-col items-center px-6 pb-10 pt-16">
+        <div className="flex min-h-full flex-col items-center px-inset pb-section pt-16">
           <div data-testid="wizard-column" className={WIZARD_COLUMN_CLASS}>
             <StepTransition
               transition={transition}

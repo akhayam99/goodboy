@@ -21,7 +21,7 @@ export const UseItWhenField = ({ workspaceId, workingDir, value, isDisabled, onC
   const [polishError, setPolishError] = useState<string | null>(null);
   const polish = usePolish({ onError: setPolishError });
   return (
-    <WorkflowSection label="Use it when" help="Say what kind of task this workflow fits.">
+    <WorkflowSection label="Use it when">
       <GoalField
         label="Use it when"
         id="workflow-use-it-when"

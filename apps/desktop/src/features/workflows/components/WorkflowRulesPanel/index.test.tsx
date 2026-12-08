@@ -88,9 +88,9 @@ const claudeAt = ({ used }: { readonly used: number }): ProviderLimits => ({
 
 const panel = () => render(<WorkflowRulesPanel workspaceId={HARBORLINE.id} />);
 
-const levelBand = () => within(screen.getByRole('region', { name: LEVEL_TITLE }));
+const levelBand = () => within(screen.getByRole('region', { name: 'New runs' }));
 
-const spendingBand = () => within(screen.getByRole('region', { name: 'Spending' }));
+const spendingBand = () => within(screen.getByRole('region', { name: 'Spend limit' }));
 
 const levelChip = () =>
   levelBand().getByRole('button', { name: new RegExp(`^${LEVEL_TITLE} level`) });
@@ -196,7 +196,7 @@ describe('WorkflowRulesPanel', () => {
   it('starts on the defaults with one row per setting and the guidance field', () => {
     panel();
 
-    expect(screen.getByRole('heading', { level: 2, name: LEVEL_TITLE })).toBeDefined();
+    expect(screen.getByRole('heading', { level: 2, name: 'New runs' })).toBeDefined();
     expect(shownLevel()).toBe(labelOf({ level: 3 }));
     expect(spendingBand().getByLabelText<HTMLInputElement>('Limit in dollars').value).toBe('5');
     expect(screen.queryAllByRole('button', { name: /^(Asks you|Limit|Models):/ })).toEqual([]);
@@ -224,8 +224,8 @@ describe('WorkflowRulesPanel', () => {
 
     expect(screen.queryByText('Start as')).toBeNull();
     expect(screen.getAllByRole('region').map((band) => band.getAttribute('aria-label'))).toEqual([
-      LEVEL_TITLE,
-      'Spending',
+      'New runs',
+      'Spend limit',
       'Agents',
       'Guidance',
       'Advanced',
@@ -439,7 +439,7 @@ describe('WorkflowRulesPanel', () => {
 
     await waitFor(() => expect(savedRules().at(-1)?.standingGuidance).toBe(polished));
     expect(screen.getByText('Implementer, Docs').parentElement?.textContent).toBe(
-      'Goes to the planning agent and to Implementer, Docs',
+      'Sent to the planner and Implementer, Docs',
     );
     fireEvent.click(screen.getByRole('button', { name: 'Undo guidance change' }));
     await waitFor(() =>
@@ -452,7 +452,7 @@ describe('WorkflowRulesPanel', () => {
   it('shows no routing line while guidance is empty', () => {
     panel();
 
-    expect(screen.queryByText(/Goes to the planning agent/)).toBeNull();
+    expect(screen.queryByText(/Sent to the planner/)).toBeNull();
     expect(screen.queryByText(/Nothing to send yet/)).toBeNull();
   });
 

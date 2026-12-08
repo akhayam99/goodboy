@@ -72,7 +72,7 @@ export const FirstSessionStep = ({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-section">
       <StepHeading
         title="Write your first task"
         line="The Lead plans it in its own branch, and nothing is pushed."
@@ -91,7 +91,7 @@ export const FirstSessionStep = ({
       {issues.isLoaded && issues.failure !== null ? (
         <IssuesFailure failure={issues.failure} onOpenTools={onOpenTools} />
       ) : null}
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-default">
         <StartRun
           workspaceId={target.workspaceId}
           sessionId={null}

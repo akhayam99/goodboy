@@ -121,14 +121,10 @@ export const WorkflowEditor = ({
 
   const hasPurpose = form.description.trim().length > 0 || form.entryCheck.trim().length > 0;
   const isLocked = blocked || editor.isCreating;
-  const isDraftOff = isLocked || !hasProviders || !hasPurpose;
-  const draftHint = !hasProviders
-    ? 'Connect a provider to draft steps'
-    : !hasPurpose
-      ? 'Say when to use it first'
-      : undefined;
+  const isDraftOff = isLocked || !hasProviders;
+  const draftHint = !hasProviders ? 'Connect a provider to draft steps' : undefined;
   const draftLabel = steps.length === 0 ? 'Draft steps' : 'Redraft steps';
-  const draftAction = (
+  const draftAction = !hasPurpose ? null : (
     <Button
       variant="ghost"
       size="sm"
@@ -167,101 +163,104 @@ export const WorkflowEditor = ({
         )
       }
     >
-      <GuideFields
-        workspaceId={workspaceId}
-        workingDir={workingDir}
-        form={form}
-        workflows={workflows}
-        selfId={editor.editingId}
-        isNew={isNew}
-        nameError={editor.nameError}
-        isLocked={isLocked}
-        onChange={setField}
-      />
-      {hasProviders ? null : <NoProvidersNotice />}
-      {isNew ? null : errorNotice}
-      <StepTree
-        steps={steps}
-        editedCount={editor.editedKeys.size}
-        identityIndex={IDENTITY_INDEX}
-        isPlanning={blocked}
-        isDragging={drag !== null}
-        dropIndex={dropIndex}
-        disabled={isLocked}
-        banner={banner}
-        action={draftAction}
-        savedSteps={savedSteps}
-        onAddStep={insertStep}
-        renderStep={({ step, index, span }) => {
-          const isOpen = expandedKey === step.key;
-          return (
-            <WorkflowStepRow
-              key={step.key}
-              step={step}
-              index={index}
-              span={span}
-              stepCount={steps.length}
-              defaultProvider={defaultProvider}
-              provider={resolvedProvider(step)}
-              model={resolvedModel(step)}
-              recommendedModel={recommendedModel(step)}
-              roleModels={roleModels}
-              connectedProviders={connectedProviders}
-              polish={stepPolishFields({
-                polish,
-                deps: polishDeps,
-                goal: form.description,
-                step,
-                patchStep,
-              })}
-              isLocked={isLocked}
-              isExpanded={isOpen}
-              isEdited={editor.editedKeys.has(step.key)}
-              isDragging={draggingKey === step.key}
-              isSaving={savingKey === step.key}
-              onToggle={() => setExpandedKey(isOpen ? null : step.key)}
-              onStartDrag={(event) =>
-                startStepDrag(index, step.name.trim() || ROLE_LABEL[step.role], event)
-              }
-              onPatch={(patch) => patchStep(step.key, patch)}
-              onMove={(direction) => moveStep(step.key, direction)}
-              onDuplicate={() =>
-                setSteps((current) => duplicateStep({ steps: current, key: step.key }))
-              }
-              onSaveAsStep={() => {
-                setSaveError(null);
-                void saveAsStep(step);
-              }}
-              onDelete={() => deleteStep(step.key)}
-              onDone={() => setExpandedKey(null)}
-            />
-          );
-        }}
-      />
-      <KeepOrderField
-        isOrderKept={form.isOrderKept}
-        isDisabled={isLocked}
-        onChange={(isOrderKept) => setField({ isOrderKept })}
-      />
-      <WorkflowModels
-        workspaceId={workspaceId}
-        steps={steps}
-        connectedProviders={connectedProviders}
-        isCollapsed={isNew}
-        isDisabled={isLocked}
-        onSteps={setSteps}
-      />
-      {isNew ? errorNotice : null}
-      {isNew ? (
-        <CreateActions
-          reason={editor.isCreating ? null : editor.createReason}
-          error={editor.formError}
-          isCreating={editor.isCreating}
-          isDisabled={isLocked || editor.createReason !== null || editor.nameError !== null}
-          onDiscard={editor.discard}
-          onCreate={() => void editor.create()}
+      <div className="flex min-w-0 flex-col gap-section">
+        <GuideFields
+          workspaceId={workspaceId}
+          workingDir={workingDir}
+          form={form}
+          workflows={workflows}
+          selfId={editor.editingId}
+          isNew={isNew}
+          nameError={editor.nameError}
+          isLocked={isLocked}
+          onChange={setField}
         />
-      ) : null}
+        {hasProviders ? null : <NoProvidersNotice />}
+        {isNew ? null : errorNotice}
+        <StepTree
+          steps={steps}
+          identityIndex={IDENTITY_INDEX}
+          isPlanning={blocked}
+          isDragging={drag !== null}
+          dropIndex={dropIndex}
+          disabled={isLocked}
+          banner={banner}
+          action={draftAction}
+          savedSteps={savedSteps}
+          onAddStep={insertStep}
+          renderStep={({ step, index, span }) => {
+            const isOpen = expandedKey === step.key;
+            return (
+              <WorkflowStepRow
+                key={step.key}
+                step={step}
+                index={index}
+                span={span}
+                stepCount={steps.length}
+                defaultProvider={defaultProvider}
+                provider={resolvedProvider(step)}
+                model={resolvedModel(step)}
+                recommendedModel={recommendedModel(step)}
+                roleModels={roleModels}
+                connectedProviders={connectedProviders}
+                polish={stepPolishFields({
+                  polish,
+                  deps: polishDeps,
+                  goal: form.description,
+                  step,
+                  patchStep,
+                })}
+                isLocked={isLocked}
+                isExpanded={isOpen}
+                isEdited={editor.editedKeys.has(step.key)}
+                isDragging={draggingKey === step.key}
+                isSaving={savingKey === step.key}
+                onToggle={() => setExpandedKey(isOpen ? null : step.key)}
+                onStartDrag={(event) =>
+                  startStepDrag(index, step.name.trim() || ROLE_LABEL[step.role], event)
+                }
+                onPatch={(patch) => patchStep(step.key, patch)}
+                onMove={(direction) => moveStep(step.key, direction)}
+                onDuplicate={() =>
+                  setSteps((current) => duplicateStep({ steps: current, key: step.key }))
+                }
+                onSaveAsStep={() => {
+                  setSaveError(null);
+                  void saveAsStep(step);
+                }}
+                onDelete={() => deleteStep(step.key)}
+                onDone={() => setExpandedKey(null)}
+              />
+            );
+          }}
+        />
+        <div className="flex min-w-0 flex-col gap-default">
+          <KeepOrderField
+            isOrderKept={form.isOrderKept}
+            isDisabled={isLocked}
+            onChange={(isOrderKept) => setField({ isOrderKept })}
+          />
+          <WorkflowModels
+            workspaceId={workspaceId}
+            steps={steps}
+            connectedProviders={connectedProviders}
+            isCollapsed={isNew}
+            isDisabled={isLocked}
+            onSteps={setSteps}
+          />
+        </div>
+        {isNew ? errorNotice : null}
+        {isNew ? (
+          <CreateActions
+            reason={editor.isCreating ? null : editor.createReason}
+            error={editor.formError}
+            isCreating={editor.isCreating}
+            isDisabled={isLocked || editor.createReason !== null || editor.nameError !== null}
+            onDiscard={editor.discard}
+            onCreate={() => void editor.create()}
+          />
+        ) : null}
+      </div>
       <DragGhost ghost={ghost} />
     </PaneShell>
   );

@@ -5,7 +5,6 @@ import { Band, cn, ICON_SIZE } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { PromptField } from '../../../../shared/components/PromptField';
 import { usePolishGuidance } from '../../hooks/usePolishGuidance';
-import { AlsoSentLine } from '../WorkflowGuidance/AlsoSentLine';
 import { GuidanceRecipients } from '../WorkflowGuidance/GuidanceRecipients';
 
 type Props = {
@@ -53,7 +52,7 @@ export const RulesGuidanceBand = ({ workspaceId, rules, onChange }: Props) => {
         onBlur={() => save(draft)}
         onSubmit={() => save(draft)}
         keyLabels={{ send: 'saves' }}
-        placeholder="One rule per line. Every new run reads these first."
+        placeholder="One rule per line."
         disabled={isPolishing}
         minRows={3}
         maxRows={10}
@@ -89,8 +88,7 @@ export const RulesGuidanceBand = ({ workspaceId, rules, onChange }: Props) => {
       {isEmpty ? null : (
         <GuidanceRecipients
           roles={rules.guidanceRoles}
-          lead="Goes to the planning agent and to"
-          footer={<AlsoSentLine />}
+          lead="Sent to the planner and"
           onRoles={(guidanceRoles) => onChange({ guidanceRoles })}
         />
       )}

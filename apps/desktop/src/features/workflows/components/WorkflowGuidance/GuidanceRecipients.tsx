@@ -10,7 +10,6 @@ type Props = {
   readonly where?: string;
   readonly lead?: string;
   readonly marker?: ReactNode;
-  readonly footer?: ReactNode;
   readonly disabled?: boolean;
   readonly onRoles: (roles: ReadonlyArray<AgentRole>) => void;
 };
@@ -20,14 +19,13 @@ export const GuidanceRecipients = ({
   where,
   lead = 'Sent to',
   marker = null,
-  footer = null,
   disabled = false,
   onRoles,
 }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-2 text-meta text-muted-foreground">
+    <div className="flex flex-col gap-tight">
+      <div className="flex flex-wrap items-center gap-tight text-meta text-muted-foreground">
         <span>
           {lead} <span className="text-foreground">{guidanceRoleNames({ roles })}</span>
           {where === undefined ? null : ` ${where}`}
@@ -72,7 +70,6 @@ export const GuidanceRecipients = ({
             })}
           </div>
           <span className="text-meta text-faint-foreground">{guidanceLeftOutText({ roles })}</span>
-          {footer}
         </div>
       ) : null}
     </div>

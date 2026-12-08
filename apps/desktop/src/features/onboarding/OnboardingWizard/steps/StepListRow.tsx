@@ -33,7 +33,7 @@ export const StepListRow = ({
   isQuiet = false,
 }: Props) => {
   const rowClass = cn(
-    'flex items-center gap-3 rounded-md py-2 pr-2 pl-3',
+    'flex items-center gap-tight rounded-md py-2 pr-2 pl-3',
     isCompact ? 'min-h-9' : 'min-h-14',
     onPress !== undefined && cn('w-full text-left', ROW_INTERACTIVE),
     isQuiet && 'text-muted-foreground hover:text-foreground',

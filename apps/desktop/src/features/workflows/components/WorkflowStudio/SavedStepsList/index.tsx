@@ -227,8 +227,8 @@ export const SavedStepsList = ({ workspaceId, connectedProviders }: Props) => {
   );
 
   return (
-    <div className="flex min-w-0 flex-col gap-4">
-      <div className="flex min-w-0 items-center justify-end gap-2">
+    <div className="flex min-w-0 flex-col gap-default">
+      <div className="flex min-w-0 items-center justify-end gap-tight">
         <Button size="sm" onClick={() => toggle({ kind: 'new' })} disabled={isCreating}>
           <Plus size={ICON_SIZE.row} aria-hidden />
           New step
@@ -258,7 +258,7 @@ export const SavedStepsList = ({ workspaceId, connectedProviders }: Props) => {
               icon={CONCEPT_ICONS.workflows}
               tone={CONCEPT_TONE.workflows}
               title="No saved steps yet"
-              description="Save a step from any workflow, or copy a built-in to change it."
+              description="Save a step from a workflow to reuse it."
             />
           </li>
         ) : null}

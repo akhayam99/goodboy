@@ -28,7 +28,7 @@ export const ImportRow = ({ workflow, isSelected, isNameTaken, disabled, onToggl
           label={<span className="truncate text-meta text-foreground">{workflow.name}</span>}
         />
         {isNameTaken ? (
-          <span className="shrink-0 text-meta text-faint-foreground">Same name here</span>
+          <span className="shrink-0 text-meta text-faint-foreground">Name taken</span>
         ) : null}
       </div>
       <div className="flex min-w-0 items-center gap-2 pl-6" aria-hidden>

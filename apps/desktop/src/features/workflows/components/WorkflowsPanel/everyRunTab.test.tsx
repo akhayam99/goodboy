@@ -32,8 +32,7 @@ const renderPanel = () =>
     </ToastProvider>,
   );
 
-const tabs = () =>
-  within(screen.getByRole('tablist', { name: 'Workflows, every run and saved steps' }));
+const tabs = () => within(screen.getByRole('tablist', { name: 'Workflows sections' }));
 
 const selectedTab = () =>
   tabs()
@@ -73,7 +72,7 @@ describe('the Every run tab', () => {
       tabs()
         .getAllByRole('tab')
         .map((tab) => tab.textContent?.replace(/\d+$/, '')),
-    ).toEqual(['Workflows', 'Every run', 'Saved steps']);
+    ).toEqual(['Workflows', 'Run defaults', 'Saved steps']);
     expect(selectedTab()).toEqual(['Workflows']);
   });
 
@@ -82,19 +81,19 @@ describe('the Every run tab', () => {
 
     act(() => useAppStore.getState().setWorkflowStudioView('every'));
 
-    expect(selectedTab()).toEqual(['Every run']);
-    await screen.findByRole('region', { name: 'Initiative' });
-    screen.getByRole('region', { name: 'Roles' });
+    expect(selectedTab()).toEqual(['Run defaults']);
+    await screen.findByRole('region', { name: 'New runs' });
+    screen.getByRole('region', { name: 'Run models' });
     expect(useAppStore.getState().workflowStudioView).toBe('workflows');
   });
 
   it('shows the run defaults when the tab is clicked and the list again on Workflows', async () => {
     renderPanel();
 
-    fireEvent.click(tabs().getByRole('tab', { name: 'Every run' }));
-    await screen.findByRole('region', { name: 'Spending' });
+    fireEvent.click(tabs().getByRole('tab', { name: 'Run defaults' }));
+    await screen.findByRole('region', { name: 'Spend limit' });
 
     fireEvent.click(tabs().getByRole('tab', { name: /^Workflows/ }));
-    expect(screen.queryByRole('region', { name: 'Spending' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Spend limit' })).toBeNull();
   });
 });

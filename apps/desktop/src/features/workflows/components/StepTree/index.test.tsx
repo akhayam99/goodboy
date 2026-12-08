@@ -48,7 +48,6 @@ const renderTree = ({
   render(
     <StepTree
       steps={steps}
-      editedCount={1}
       identityIndex={0}
       isPlanning={isPlanning}
       isDragging={isDragging}

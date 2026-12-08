@@ -180,16 +180,16 @@ describe('Every run', () => {
     render(<EveryRun workspaceId={HARBORLINE.id} />);
 
     expect(screen.getAllByRole('region').map((band) => band.getAttribute('aria-label'))).toEqual([
-      LEVEL_TITLE,
-      'Spending',
-      'Agents',
+      'New runs',
+      'Spend limit',
+      'Replies',
       'Runs',
-      'Roles',
+      'Run models',
       'Guidance',
     ]);
     screen.getByTestId('runs-advanced');
     within(screen.getByRole('region', { name: 'Runs' })).getByText('Lead');
-    const roles = within(screen.getByRole('region', { name: 'Roles' }));
+    const roles = within(screen.getByRole('region', { name: 'Run models' }));
     roles.getByText('Implementer');
     roles.getByText('Reviewer');
     screen.getByText('Reply length');
@@ -264,7 +264,7 @@ describe('Every run', () => {
       },
     });
     render(<EveryRun workspaceId={HARBORLINE.id} />);
-    const roles = within(screen.getByRole('region', { name: 'Roles' }));
+    const roles = within(screen.getByRole('region', { name: 'Run models' }));
     roles.getByText('Pinned');
 
     fireEvent.click(roles.getByRole('button', { name: /^Implementer/ }));
@@ -279,9 +279,8 @@ describe('Every run', () => {
     withRuns({ runs: [aWorkflowRun({ executionMode: 'dynamic' })] });
     render(<EveryRun workspaceId={HARBORLINE.id} />);
 
-    const older = within(screen.getByRole('region', { name: 'Older plan runs' }));
-    older.getByText('Orchestrator');
-    older.getByText('Models in older plan runs');
+    screen.getByText('Orchestrator');
+    screen.getByText('Models in older plan runs');
     expect(
       within(screen.getByRole('region', { name: 'Runs' })).queryByText('Orchestrator'),
     ).toBeNull();
@@ -299,7 +298,7 @@ describe('Every run', () => {
     });
     render(<EveryRun workspaceId={HARBORLINE.id} />);
 
-    expect(screen.queryByRole('region', { name: 'Older plan runs' })).toBeNull();
+    expect(screen.queryByText('Orchestrator')).toBeNull();
     expect(screen.queryByText('Models in older plan runs')).toBeNull();
   });
 
