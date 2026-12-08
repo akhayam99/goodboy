@@ -49,6 +49,7 @@ export const FixRunThreads = ({
   onOpen,
 }: Props) => (
   <Band
+    variant="card"
     inset="content"
     label={FIX_RUN_COPY.threadsHeading({ count: threads.length })}
     headingLevel={2}

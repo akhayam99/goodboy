@@ -14,7 +14,7 @@ export const PermissionsFold = ({ providerId }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
   const rows = permissionRows({ providerId });
   return (
-    <Band ariaLabel={LABEL}>
+    <Band variant="card" ariaLabel={LABEL}>
       <Disclosure
         label={<span className="min-w-0 flex-1 truncate text-ui text-foreground">{LABEL}</span>}
         isOpen={isOpen}

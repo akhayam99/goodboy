@@ -70,6 +70,7 @@ export const UsageGroup = ({ providerId, billing }: Props) => {
   return (
     <div id={USAGE_SECTION_ID} className="scroll-mt-4">
       <Band
+        variant="card"
         label={NAMES.usage}
         ariaLabel={NAMES.usage}
         action={

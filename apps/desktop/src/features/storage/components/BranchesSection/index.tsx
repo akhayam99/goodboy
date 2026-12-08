@@ -232,7 +232,7 @@ export const BranchesSection = ({ scope }: Props) => {
           setTab(next);
         }}
       />
-      <Band>
+      <Band variant="card">
         {visibleGroups.length === 0 && isLoading ? (
           <SkeletonRow label="Checking branches" />
         ) : visibleGroups.length === 0 ? (

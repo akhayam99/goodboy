@@ -94,7 +94,7 @@ export const CleanupSection = () => {
         icon={<CleanupIcon size={ICON_SIZE.row} aria-hidden />}
       />
       <CleanupDoneNotice />
-      <Band>
+      <Band variant="card">
         {isLoading ? (
           <>
             <SkeletonRow label="Looking for leftovers" />

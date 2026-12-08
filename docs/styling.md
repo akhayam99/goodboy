@@ -45,7 +45,7 @@ not 24. The `ui` rows of the sibling-margin ledger fall first. A one or two pixe
 margin that aligns an icon with its text line (`mt-0.5`, `-mt-px`) is not a
 spacer: `optical-nudge` counts it apart from `sibling-margin`, and it only
 falls too. One exception: a closed `HeightMotion` slot cancels its parent gap
-with an animated negative margin equal to that gap (`parentGapRem`), so a
+with an animated negative margin equal to that gap, so a
 collapsed slot takes no space; nothing else may.
 
 The semantic scale picks which `gap` to use, not the component. A gap between

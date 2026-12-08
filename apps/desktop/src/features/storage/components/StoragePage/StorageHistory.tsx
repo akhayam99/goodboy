@@ -80,7 +80,7 @@ export const StorageHistory = () => {
         }
         icon={<HistoryIcon size={ICON_SIZE.row} aria-hidden />}
       />
-      <Band>
+      <Band variant="card">
         <BandRow>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-ui text-foreground">Archived transcripts</span>

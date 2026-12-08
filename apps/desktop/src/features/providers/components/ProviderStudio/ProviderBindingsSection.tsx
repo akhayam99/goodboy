@@ -30,7 +30,7 @@ export const ProviderBindingsSection = ({ providerId, cliIdentity }: Props) => {
   const cliLabel = cliIdentity ? `CLI login (${cliIdentity})` : 'CLI login';
 
   return (
-    <Band label="Workspace credentials" hint="Pick the key each workspace uses.">
+    <Band variant="card" label="Workspace credentials" hint="Pick the key each workspace uses.">
       <ul className="flex flex-col">
         {connected.map((ws) => {
           const fallback = isApi ? (mine[0]?.id ?? '') : CLI_CREDENTIAL;

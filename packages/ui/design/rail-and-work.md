@@ -360,13 +360,12 @@ the overview, the Activity page and the run page take it at once.
 
 ## Activity row
 
-`ActivityRow`, `ActivityMeta` and `ActivityMessage` in
+`ActivityRow` and `ActivityMeta` in
 `packages/ui/src/components/ActivityRow/` are the one row grammar of a log. A
 surface keeps its own rail, order, folding and heights; the row draws what sits
 right of the rail.
 
-- `ActivityRow` lays out the marker, the ordinal (`narrow` for `4.2`, `wide`
-  for `Step 4`), the role glyph, the task and the meta. `density="rail"` wraps
+- `ActivityRow` lays out the marker, the ordinal (`4.2`), the role glyph, the task and the meta. `density="rail"` wraps
   the task to two lines with every slot on the first line (the Agents list);
   `density="feed"` keeps one line, centred in the height the surface gives it.
 - `tone` is `quiet`, `live`, `attention`, `failed` or `pending`. Attention
@@ -376,12 +375,6 @@ right of the rail.
   time, cost, in that order). In a feed every declared cell keeps its width,
   empty or not, so rows line up; in a rail an empty cell is dropped. A cost of
   zero or unknown shows nothing.
-- `ActivityMessage` draws your words as a bubble on the rail with a byline
-  ("You · read at turn 6") and the actions of a note not read yet. A note not
-  read yet is an outline, a read one a `fill` bubble.
-
-The scenes `activity-row-kit` and `activity-row-kit-light` show the three on
-the Agents list, the feed and the run steps.
 
 ## Row hover and focus
 

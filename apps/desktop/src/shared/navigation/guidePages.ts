@@ -16,6 +16,8 @@ export const GUIDE_PAGES = {
   meetings: { chapterId: 'calendar', name: NAMES.meetings },
   connections: { chapterId: 'providers', name: NAMES.accounts },
   impact: { chapterId: 'impact', name: NAMES.impact },
+  scripts: { chapterId: 'shell', name: NAMES.scripts },
+  ask: { chapterId: 'chat', name: NAMES.askAgent },
   monitoring: { chapterId: 'monitoring', name: NAMES.ports },
   notifications: { chapterId: 'settings', name: NAMES.notifications },
   terminal: { chapterId: 'shell', name: NAMES.terminal },
@@ -31,6 +33,7 @@ export const GUIDE_PAGES = {
   settingsStorage: { chapterId: 'storage', name: NAMES.storageAndSearch },
   settingsBackup: { chapterId: 'settings', name: NAMES.backupAndReset },
   settingsModels: { chapterId: 'models', name: NAMES.models },
+  settingsRuns: { chapterId: 'settings', name: NAMES.everyRun },
   settingsPermissions: { chapterId: 'agents', name: 'Permissions' },
   settingsProjects: { chapterId: 'folders', name: NAMES.projects },
 } as const satisfies Record<string, GuidePageEntry>;

@@ -107,7 +107,7 @@ Steps whose role got it show a **Guidance** tag. **Polish** uses `polishWorkflow
 line, the input's language, every rule kept and none added. The band
 (`RulesGuidanceBand`) names who gets the text (`guidanceRoleNames`,
 `guidanceLeftOutText`) and which roles never read the profile's working rules
-(`workingRulesSkippedText`, from `PROFILE_ACCESS`).
+(from `PROFILE_ACCESS`).
 
 ## Provider priority for steps
 

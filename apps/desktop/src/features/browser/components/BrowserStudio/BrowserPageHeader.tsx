@@ -11,11 +11,7 @@ export const BrowserPageHeader = ({ actions }: Props) => (
     page="browser"
     title="Browser"
     rhythm="section"
-    actions={
-      <>
-        {actions}
-        <PageGuideButton place="browser" />
-      </>
-    }
+    actions={actions}
+    guide={<PageGuideButton place="browser" />}
   />
 );

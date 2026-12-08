@@ -17,7 +17,7 @@ export const LevelSkeleton = () => (
   >
     {LEVEL_SKELETON_CARDS.map((card) => (
       <div key={card.label} data-level-card={card.label} className="min-w-0">
-        <Band className="min-w-0">
+        <Band variant="card" className="min-w-0">
           <ContextCardHead label={card.label} />
           <div className={CONTEXT_CARD_BODY.treeRows}>
             {Array.from({ length: card.rows }, (_, row) => (

@@ -95,7 +95,7 @@ export const RecentlyDeletedBranches = ({ scope }: Props) => {
         </span>
       </button>
       {isOpen ? (
-        <Band>
+        <Band variant="card">
           <div id={bodyId} className="flex flex-col gap-1 pb-1">
             {!isLoaded ? (
               <PlaceSkeleton shape="rows" label="Reading deleted branches" />

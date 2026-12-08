@@ -1,6 +1,8 @@
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import type { ReactNode } from 'react';
 import { PaneShell } from '@goodboy/ui';
+import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
+import { APP_SECTION_GUIDE_PLACES } from './settingsGuidePlaces';
 import { APP_SECTIONS, type AppSection } from './appSections';
 import { BackupPage } from '../../../backup/components/BackupPage';
 import { iphoneSettingsPage } from '../../../companion/iphoneSettingsPage';
@@ -80,6 +82,7 @@ export const AppScopePanel = ({ section, isUpdatesFocused = false }: Props) => {
       title={label}
       meta={meta[section]}
       actions={SECTION_ACTIONS[section]}
+      guide={<PageGuideButton place={APP_SECTION_GUIDE_PLACES[section]} />}
     >
       <SectionBody section={section} isUpdatesFocused={isUpdatesFocused} />
     </PaneShell>

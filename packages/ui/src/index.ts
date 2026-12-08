@@ -462,11 +462,9 @@ export type {
 } from './components/WorkTree/workNodeSpec';
 export { ActivityRow } from './components/ActivityRow/ActivityRow';
 export { ActivityMeta } from './components/ActivityRow/ActivityMeta';
-export { ActivityMessage } from './components/ActivityRow/ActivityMessage';
 export type {
   ActivityMetaColumn,
   ActivityRowDensity,
-  ActivityRowOrdinalSlot,
   ActivityRowTextSize,
   ActivityRowTone,
 } from './components/ActivityRow/activityRowSpec';

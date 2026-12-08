@@ -89,6 +89,7 @@ export const ModelsGroup = ({ providerId, isFocused }: Props) => {
   return (
     <div ref={sectionRef} className="scroll-mt-4">
       <Band
+        variant="card"
         label="Models"
         ariaLabel="Models"
         hint={HIDDEN_MODELS_LINE}

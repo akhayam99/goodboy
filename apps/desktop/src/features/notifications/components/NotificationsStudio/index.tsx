@@ -5,6 +5,7 @@ import { EmptyState, Eyebrow, PaneShell, StudioRailLayout, useStudioRailFold } f
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
 import { StudioShell } from '../../../../shared/components/StudioShell';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
+import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
 import { FilterButton } from '../../../../shared/components/FilterButton';
 import { useAppStore } from '../../../../store';
 import { mapNotificationAction } from '../NotificationToastBridge/mapNotificationAction';
@@ -176,6 +177,7 @@ export const NotificationsStudio = ({ onClose }: Props) => {
                   scroll="body"
                   title="Notifications"
                   meta={headerMeta}
+                  guide={<PageGuideButton place="notifications" />}
                   actions={<NotificationsHeaderActions facts={bulkFacts} />}
                   toolbar={
                     fold.isCollapsed ? (

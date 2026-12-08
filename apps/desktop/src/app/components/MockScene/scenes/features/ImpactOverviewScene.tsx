@@ -15,7 +15,6 @@ import { impactMeta } from '../../../../../features/impact/impactMeta';
 import { IMPACT_WINDOW_OPTIONS } from '../../../../../features/impact/lib';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../../shared/components/conceptIcons';
 import { StudioShell } from '../../../../../shared/components/StudioShell';
-import { PlaceMeaning } from '../../../../../shared/components/PlaceMeaning';
 import type { PaneFrame } from '../../../../../shared/types/paneFrame';
 import { useAppStore } from '../../../../../store';
 import { StudioFrame } from '../StudioFrame';
@@ -190,7 +189,6 @@ export const FeaturesImpactOverviewScene = () => {
       />
     ),
     tabs: <ImpactTabs value="overview" onChange={noop} />,
-    description: <PlaceMeaning place="impact" onOpenGuide={noop} />,
   };
 
   return (

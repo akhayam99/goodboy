@@ -59,7 +59,7 @@ export const ConnectedCalendarSource = ({ source }: Props) => {
   return (
     <div data-calendar-source={source.id} className="flex min-w-0 flex-col gap-section">
       <div className="flex min-w-0 flex-col gap-tight">
-        <Band>
+        <Band variant="card">
           <CalendarSourceRow
             primary={sourceNameOf({ source, isLong: true })}
             secondary={facts}

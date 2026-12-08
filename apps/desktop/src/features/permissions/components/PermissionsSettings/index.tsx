@@ -85,6 +85,7 @@ export const PermissionsSettings = ({ workspaceId, afterRules = null }: Props) =
   return (
     <>
       <Band
+        variant="card"
         inset="content"
         label="Rules"
         ariaLabel="Rules"

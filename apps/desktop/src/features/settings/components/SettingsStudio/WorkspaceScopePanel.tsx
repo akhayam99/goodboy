@@ -3,10 +3,12 @@ import type { WorkspaceId } from '@goodboy/types';
 import { OverflowMenu, PaneShell, type MenuEntry } from '@goodboy/ui';
 import { Copy, RotateCcw } from '@goodboy/ui/icons';
 import { useAppStore } from '../../../../store';
+import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
 import { pluralize } from '../../../../shared/utils/pluralize';
 import { pageKeys } from '../../pageKeys';
 import { usePageChangedCount } from '../../hooks/usePageChangedCount';
 import { projectsCountLine } from './projectsCountLine';
+import { WORKSPACE_PAGE_GUIDE_PLACES } from './settingsGuidePlaces';
 import { SETTINGS_PANE_ENTRY } from './settingsPaneEntry';
 import { WorkspacePageBody } from './WorkspacePageBody';
 import { WorkspaceSettingsFlow, type FlowMode } from './WorkspaceSettingsFlow';
@@ -91,6 +93,7 @@ export const WorkspaceScopePanel = ({ workspaceId, section, initialFlow, request
       title={entry.label}
       meta={metaByPage[page]}
       actions={menu}
+      guide={<PageGuideButton place={WORKSPACE_PAGE_GUIDE_PLACES[page]} />}
       subheader={
         openFlow === null ? undefined : (
           <WorkspaceSettingsFlow

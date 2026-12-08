@@ -37,7 +37,7 @@ export const ToolUsesSection = ({
   onOpenChannels,
 }: Props) => (
   <ToolSection label={`In ${workspaceName}`}>
-    <Band>
+    <Band variant="card">
       {toolUseRowsOf({ tool }).map((row) => (
         <ToolUseRow
           key={row.key}

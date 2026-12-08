@@ -75,6 +75,7 @@ export const SentryProjectMap = ({ workspaceId, credentialId, org }: Props) => {
   return (
     <div className="flex flex-col gap-2">
       <Band
+        variant="card"
         label="Sentry projects per project"
         ariaLabel="Sentry projects per project"
         hint="Add a Sentry project per project. Without one, the connected one is used."
@@ -94,6 +95,7 @@ export const SentryProjectMap = ({ workspaceId, credentialId, org }: Props) => {
       </Band>
       {suggestions.length > 0 ? (
         <Band
+          variant="card"
           label="Suggested from Sentry code mappings"
           ariaLabel="Suggested from Sentry code mappings"
         >

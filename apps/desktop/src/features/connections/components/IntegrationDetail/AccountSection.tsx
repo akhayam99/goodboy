@@ -32,7 +32,7 @@ export const AccountSection = ({
 
   return (
     <ToolSection label="Account">
-      <Band>
+      <Band variant="card">
         <AccountRow label="Connected as" primary={account.who} secondary={account.where} />
         <AccountRow
           label="Key"

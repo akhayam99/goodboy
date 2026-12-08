@@ -47,7 +47,7 @@ export const ContextSection = ({
       data-context-card=""
       className="min-w-0 scroll-mt-3"
     >
-      <Band className="min-w-0">
+      <Band variant="card" className="min-w-0">
         <ContextCardHead
           label={label}
           count={count}

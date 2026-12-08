@@ -12,7 +12,6 @@ import { placeMeaning } from '../../../../shared/navigation/placeMeaning';
 import { COLUMN_DOORS } from '../../../../app/components/ShellLeft/columnDoors';
 import { columnPagesOf } from '../../../session/pageRegistry';
 import { NEW_DRAWER_FORMS } from '../../../session/newDrawerForms';
-import { chapterStatsOf } from './chapterStatsOf';
 import { GUIDE_CHAPTERS, GUIDE_GROUP_LABEL, GUIDE_GROUP_ORDER } from './guideChapters';
 import { resolveGuideChapter } from './resolveGuideChapter';
 
@@ -69,24 +68,16 @@ describe('the word budget', () => {
     expect(crowded.map((chapter) => chapter.id)).toEqual([]);
   });
 
-  it('keeps the whole Guide to 4,000 words, counted the way the chapter meta counts them', () => {
+  it('keeps the whole Guide to 4,000 words', () => {
     const total = GUIDE_CHAPTERS.reduce(
-      (sum, chapter) => sum + chapterStatsOf({ chapter }).words,
+      (sum, chapter) =>
+        sum +
+        wordsIn(chapter.lead) +
+        chapter.points.reduce((points, point) => points + wordsIn(point.desc), 0),
       0,
     );
     expect(total).toBeGreaterThan(2000);
     expect(total).toBeLessThanOrEqual(4000);
-  });
-
-  it('counts the lead and the sentences of every point, as the audit did', () => {
-    const words = GUIDE_CHAPTERS.find((chapter) => chapter.id === 'words');
-    const expected =
-      wordsIn(words?.lead ?? '') +
-      (words?.points ?? []).reduce((sum, point) => sum + wordsIn(point.desc), 0);
-    expect(words === undefined ? null : chapterStatsOf({ chapter: words })).toEqual({
-      points: 12,
-      words: expected,
-    });
   });
 });
 

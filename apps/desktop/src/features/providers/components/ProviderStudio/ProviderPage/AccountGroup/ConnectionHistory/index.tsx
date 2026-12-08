@@ -49,6 +49,7 @@ export const ConnectionHistory = ({ providerId, label, onClose }: Props) => {
   useEscapeLayer(onClose);
   return (
     <Band
+      variant="card"
       label="History"
       ariaLabel={`${label} connection history`}
       action={<IconButton icon={X} label="Hide history" onClick={onClose} />}

@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import type { Workspace } from '@goodboy/types';
 import { PageTabs, PaneShell, RefreshIconButton, ScrollFade, useScrollMemory } from '@goodboy/ui';
+import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
 import { ProviderGlyph } from '../../../../shared/components/RoutingPicker/ProviderGlyph';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { integrationLabel } from '../../../../shared/utils/integrationLabel';
@@ -120,6 +121,7 @@ export const ConnectionsIndex = ({ workspace, tab, onTabChange }: Props) => {
           error={error ?? checkError}
         />
       }
+      guide={<PageGuideButton place="connections" />}
       tabs={
         <PageTabs
           ariaLabel={`${NAMES.accounts} sections`}

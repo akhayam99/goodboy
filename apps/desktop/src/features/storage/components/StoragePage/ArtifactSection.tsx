@@ -157,7 +157,7 @@ export const ArtifactSection = ({ scope }: Props) => {
           />
         }
       />
-      <Band>
+      <Band variant="card">
         {shown.length === 0 ? (
           <p className="px-2 py-2 text-meta text-muted-foreground">{EMPTY_COPY[filter]}</p>
         ) : (

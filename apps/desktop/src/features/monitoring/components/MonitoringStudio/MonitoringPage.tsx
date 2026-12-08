@@ -33,12 +33,8 @@ export const MonitoringPage = () => {
       page="monitoring"
       scroll="body"
       title={NAMES.ports}
-      actions={
-        <>
-          {hasRows ? <PinPortPopover /> : null}
-          <PageGuideButton place="monitoring" />
-        </>
-      }
+      actions={hasRows ? <PinPortPopover /> : null}
+      guide={<PageGuideButton place="monitoring" />}
       toolbar={
         hasRows ? (
           <SearchField

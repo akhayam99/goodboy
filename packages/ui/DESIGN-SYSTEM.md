@@ -1394,7 +1394,7 @@ states and sit outside the meanings.
 section does not name, and on a name here that `styles.css` does not define.
 
 **HeightMotion.** A closed `HeightMotion` slot may cancel its parent's gap with
-an animated negative top margin equal to that gap (`parentGapRem`), so a
+an animated negative top margin equal to that gap, so a
 collapsed slot takes no space. It is the only outer margin a primitive may carry.
 
 **Skeleton timing.** One hook, `useSkeletonGate`, and one swap component,

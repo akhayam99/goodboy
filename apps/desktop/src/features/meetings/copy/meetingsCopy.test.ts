@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import { MIC_CHIP_COPY } from '../../calendar/chip/micChipCopy';
 import { TRANSCRIBE_CHIP_COPY } from '../../calendar/chip/transcribeChipCopy';
 import { callNoticeOf } from './callNoticeOf';
-import { CONTACTS_LINE } from './contactsLine';
 import { deleteForGoodConfirmOf } from './deleteForGoodConfirmOf';
 import { deletedLineOf } from './deletedLineOf';
 import { modelDownloadLineOf } from './modelDownloadLineOf';
@@ -46,7 +45,6 @@ const STRINGS: ReadonlyArray<string> = [
   prepareReportDisclosureOf({ words: 6420, providerLabel: PROVIDER }),
   SESSION_BRIEF_LINE,
   modelDownloadLineOf({ modelName: 'Whisper large-v3-turbo', sizeBytes: 601_882_624 }),
-  CONTACTS_LINE,
 ];
 
 const LABELS: ReadonlyArray<string> = [
@@ -235,11 +233,6 @@ describe('meetings copy deck', () => {
     expect(line).toContain('carries nothing from your calls or notes');
   });
 
-  it('says Contacts is read for a thumbnail only', () => {
-    expect(CONTACTS_LINE).toContain('Only a guest');
-    expect(CONTACTS_LINE).toContain('thumbnail');
-  });
-
   it('quotes the shipped strings word for word in the deck the lawyer reads', () => {
     const deck = readFileSync(
       join(__dirname, '../../../../../../docs/privacy/meetings-copy.md'),
@@ -256,7 +249,6 @@ describe('meetings copy deck', () => {
         START_TRANSCRIBING_COPY.cancelLabel,
         START_TRANSCRIBING_COPY.startLabel,
       ].join(', '),
-      CONTACTS_LINE,
       SESSION_BRIEF_LINE,
       modelDownloadLineOf({ modelName: 'Whisper large-v3-turbo', sizeBytes: 601_882_624 }),
       prepareReportDisclosureOf({ words: 6420, providerLabel: PROVIDER }),

@@ -25,7 +25,7 @@ export const AccountGroup = (props: AccountGroupProps) => {
 
   return (
     <div className="flex flex-col gap-section">
-      <Band label="Account" ariaLabel="Account">
+      <Band variant="card" label="Account" ariaLabel="Account">
         {isApi ? <RuntimeRow info={info} /> : <SignedInRow {...props} />}
         {hasKeyOption && !showsKeys && isKeyOpen ? (
           <ApiKeyForm providerId={info.id} onClose={() => setIsKeyOpen(false)} />

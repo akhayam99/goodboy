@@ -8,13 +8,12 @@ import { useActionEnv } from '../../actions/useActionEnv';
 import { useObjectActions } from '../../actions/useObjectActions';
 import { AGENT_HEADER_MENU_IDS } from './agentHeaderMenuIds';
 
-const STATE_BUTTONS = ['agent.stop', 'agent.close', 'agent.reopen'];
+const STATE_BUTTONS = ['agent.close', 'agent.reopen'];
 const DELETE_ACTION = 'agent.delete';
 
 type Props = {
   readonly agent: Agent;
   readonly sessionId: SessionId;
-  readonly allowStop?: boolean;
   readonly hasStateButton?: boolean;
   readonly omit?: ReadonlyArray<string>;
   readonly menuLead?: ReactNode;
@@ -24,7 +23,6 @@ type Props = {
 export const AgentHeaderActions = ({
   agent,
   sessionId,
-  allowStop = false,
   hasStateButton = true,
   omit,
   menuLead,
@@ -42,9 +40,6 @@ export const AgentHeaderActions = ({
   const stateIds = hasStateButton ? STATE_BUTTONS : [];
   const stateAction =
     stateIds.flatMap((id) => {
-      if (id === 'agent.stop' && !allowStop) {
-        return [];
-      }
       const found = actions.find((action) => action.id === id);
       return found === undefined ? [] : [found];
     })[0] ?? null;
