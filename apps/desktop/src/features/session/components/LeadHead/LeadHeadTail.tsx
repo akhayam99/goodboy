@@ -1,6 +1,6 @@
 import type { Agent, Session } from '@goodboy/types';
 import { DockStopButton } from '../../../../shared/components/DockStopButton';
-import { SessionLimitSetting } from '../AgentSettingsLine/SessionLimitSetting';
+import { SessionLimitSetting } from './SessionLimitSetting';
 import type { ConversationStop } from '../../../../shared/types/conversationStop';
 import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
 import { leadSpendRowsOf } from '../../glance/leadSpendRowsOf';

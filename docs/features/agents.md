@@ -48,7 +48,7 @@ When you open one image, the others show in a rail on the left. Press the arrow 
 
 ### Roles
 
-Give each agent the job it's good at. The app comes with nine roles: **Scout**, **Debug**, **Plan**, **Implement**, **Review**, **Test**, **Resolve**, **Docs** and **Generalist**. A role sets the agent's instructions, its default model and what it hands back.
+The Lead gives each agent the job it's good at. The app comes with nine roles: **Scout**, **Debug**, **Plan**, **Implement**, **Review**, **Test**, **Resolve**, **Docs** and **Generalist**. A role sets the agent's instructions, its default model and what it hands back. You don't pick a role when you start: every start is a Lead, and the Lead picks the roles.
 
 **Analyze** on a failing check starts the Debugger. It reproduces the failure and proposes one fix, or two or three options with a recommended one, and you start the one you pick.
 
@@ -64,7 +64,7 @@ Find an agent, and see who it is before you read its work.
 - **Finished** holds the done and closed agents. A reply you haven't read lifts its row and shows a dot.
 - An archived run leaves Runs and stays on its branch page behind **N archived**.
 - Click a row to open the agent, and use the right click menu for its other actions.
-- Start a new agent from **Start a run** on Runs.
+- **Start a run** on Runs starts a Lead.
 
 #### State words
 

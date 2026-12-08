@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { Agent, AgentId } from '@goodboy/types';
-import { agentFollowUpMoves, composeFollowUpSeed } from './followUpMoves';
+import { followUpKindsOf, composeFollowUpSeed } from './followUpMoves';
 
 type BuildAgentInput = Omit<Partial<Agent>, 'id'> & { readonly name: string; readonly id: string };
 
@@ -14,54 +14,50 @@ const buildAgent = ({ id, ...rest }: BuildAgentInput): Agent =>
     ...rest,
   }) as Agent;
 
-describe('agentFollowUpMoves', () => {
+describe('followUpKindsOf', () => {
   it('offers plan and implement after a review', () => {
-    const moves = agentFollowUpMoves({ sourceKind: 'reviewer' }).map((m) => m.kind);
+    const moves = followUpKindsOf({ sourceKind: 'reviewer' });
     expect(moves).toEqual(['planner', 'implementer']);
   });
 
   it('offers only implement after a plan', () => {
-    const moves = agentFollowUpMoves({ sourceKind: 'planner' }).map((m) => m.kind);
+    const moves = followUpKindsOf({ sourceKind: 'planner' });
     expect(moves).toEqual(['implementer']);
   });
 
   it('offers plan and implement after a scout', () => {
-    const moves = agentFollowUpMoves({ sourceKind: 'scout' }).map((m) => m.kind);
+    const moves = followUpKindsOf({ sourceKind: 'scout' });
     expect(moves).toEqual(['planner', 'implementer']);
   });
 
   it('offers implement after a debug', () => {
-    const moves = agentFollowUpMoves({ sourceKind: 'debugger' }).map((m) => m.kind);
+    const moves = followUpKindsOf({ sourceKind: 'debugger' });
     expect(moves).toEqual(['implementer']);
   });
 
   it('offers no follow-up for implementer, tester, docs, generic', () => {
     for (const kind of ['implementer', 'tester', 'docs', 'generic'] as const) {
-      expect(agentFollowUpMoves({ sourceKind: kind })).toHaveLength(0);
+      expect(followUpKindsOf({ sourceKind: kind })).toHaveLength(0);
     }
   });
 
   it('offers no follow-up after an Auto agent and never offers Auto as a follow-up', () => {
-    expect(agentFollowUpMoves({ sourceKind: 'auto' })).toHaveLength(0);
+    expect(followUpKindsOf({ sourceKind: 'auto' })).toHaveLength(0);
     for (const kind of ['reviewer', 'planner', 'scout', 'debugger'] as const) {
-      expect(agentFollowUpMoves({ sourceKind: kind }).map((move) => move.kind)).not.toContain(
-        'auto',
-      );
+      expect(followUpKindsOf({ sourceKind: kind })).not.toContain('auto');
     }
   });
 
   it('offers no follow-up inside an Auto tree, where The Lead decides what comes next', () => {
     for (const kind of ['reviewer', 'planner', 'scout', 'debugger'] as const) {
-      expect(agentFollowUpMoves({ sourceKind: kind, isInAutoTree: true })).toHaveLength(0);
-      expect(agentFollowUpMoves({ sourceKind: kind, isInAutoTree: false }).length).toBeGreaterThan(
-        0,
-      );
+      expect(followUpKindsOf({ sourceKind: kind, isInAutoTree: true })).toHaveLength(0);
+      expect(followUpKindsOf({ sourceKind: kind, isInAutoTree: false }).length).toBeGreaterThan(0);
     }
   });
 
   it('offers no follow-up for resolver and pr-reviewer', () => {
-    expect(agentFollowUpMoves({ sourceKind: 'resolver' })).toHaveLength(0);
-    expect(agentFollowUpMoves({ sourceKind: 'pr-reviewer' })).toHaveLength(0);
+    expect(followUpKindsOf({ sourceKind: 'resolver' })).toHaveLength(0);
+    expect(followUpKindsOf({ sourceKind: 'pr-reviewer' })).toHaveLength(0);
   });
 
   it('names the source in the seed and passes the summary through', () => {

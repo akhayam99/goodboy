@@ -1,6 +1,6 @@
 import type { Agent, HandoffSender, OpenQuestionId, Step, WorkflowRun } from '@goodboy/types';
 import type { AgentKind } from '../../../features/session/agent-kind';
-import { agentFollowUpMoves } from '../../../features/session/followUpMoves';
+import { followUpKindsOf } from '../../../features/session/followUpMoves';
 
 type Params = {
   readonly agent: Agent | null;
@@ -46,7 +46,7 @@ export const deriveHandoffSender = ({
   if (parent !== null) {
     const isFollowUp =
       parentKind !== null &&
-      agentFollowUpMoves({ sourceKind: parentKind }).some((move) => move.kind === agentKind);
+      followUpKindsOf({ sourceKind: parentKind }).some((kind) => kind === agentKind);
     return isFollowUp
       ? { kind: 'followUp', sourceAgentId: parent.id }
       : { kind: 'parent', parentAgentId: parent.id, label: '' };

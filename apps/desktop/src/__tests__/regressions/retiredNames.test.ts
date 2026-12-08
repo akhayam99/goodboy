@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readdirSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
 import { NAMES, formerNamesOf } from '../../shared/utils/names';
@@ -232,6 +232,24 @@ describe('every file under retired/ feeds the guard', () => {
   const RETIRED_DIR = join(__dirname, 'retired');
   const unitModules = import.meta.glob<Readonly<Record<string, unknown>>>('./retired/*.ts', {
     eager: true,
+  });
+
+  it('keeps View transcript out of the docs', () => {
+    const docsOf = ({ directory }: { readonly directory: string }): ReadonlyArray<string> =>
+      readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+        const path = join(directory, entry.name);
+        if (entry.isDirectory()) {
+          return docsOf({ directory: path });
+        }
+        return entry.name.endsWith('.md') ? [path] : [];
+      });
+    const retired = RETIRED_NAMES.find((entry) => entry.id === 'view-transcript');
+    const found = docsOf({ directory: join(__dirname, '../../../../../docs') }).filter((path) =>
+      retired?.pattern.test(readFileSync(path, 'utf8')),
+    );
+
+    expect(retired).toBeDefined();
+    expect(found).toEqual([]);
   });
 
   it('loads one module per file in the folder', () => {

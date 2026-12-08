@@ -13,13 +13,7 @@ import type { StartRunModel } from '../StartRun/useStartRun';
 import { StartForm, type StartFieldSlots } from './StartForm';
 import { StartWorkflowControl } from './StartWorkflowControl';
 import { useStartWorkflowOffer } from './useStartWorkflowOffer';
-import {
-  startAsksOf,
-  startFormNoteOf,
-  startGuidanceReaderOf,
-  startLimitKindOf,
-  startReasonOf,
-} from './startFormWords';
+import { startFormNoteOf, startLimitKindOf, startReasonOf } from './startFormWords';
 import { useMergeReachLine } from '../../../../shared/hooks/useMergeReachLine';
 import { usePullRequestFromSetting } from '../../../../shared/hooks/usePullRequestFromSetting';
 import { startSettingItemsOf } from './startSettingItemsOf';
@@ -60,10 +54,6 @@ export const RunsStartForm = ({
   const { runAs, route, presets, isStarting } = run;
   const kind = runAs.kind === 'preset' ? 'preset' : null;
   const hasText = run.text.trim() !== '';
-  const isAutoLead = route.route.shape === 'lead';
-  const isPlan = route.route.shape === 'plan';
-  const asks = startAsksOf({ kind, isAutoLead, isPlan });
-  const guidanceReader = startGuidanceReaderOf({ kind, isAutoLead, isPlan });
   const limitKind = startLimitKindOf({
     kind,
     routeKind: limitKindOfRoute({ route: route.route }),
@@ -124,16 +114,13 @@ export const RunsStartForm = ({
           onRemove={() => run.setRunAs(AUTO_RUN_AS)}
         />
       ),
-    asks,
     level: {
       value: run.level,
       workspaceLevel: run.workspaceLevel,
       onPick: ({ next }) => run.setLevel(next),
     },
-    autonomy: { value: run.autonomy, onPick: ({ next }) => run.setAutonomy(next) },
     guidance: {
       value: run.guidance,
-      reader: guidanceReader,
       onPick: ({ next }) => run.setGuidance(next),
     },
     limit: { view: limit.view, kind: limitKind },

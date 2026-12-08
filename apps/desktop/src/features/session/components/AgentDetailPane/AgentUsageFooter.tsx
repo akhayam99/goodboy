@@ -6,7 +6,7 @@ import { TurnFooterDetail } from '../../../chat/components/TurnFooter/TurnFooter
 import { UsageStatsRow } from '../../../chat/components/TurnFooter/UsageStatsRow';
 import type { TurnFooterData } from '../../../chat/components/TurnFooter/useTurnFooter';
 import type { AgentAggregate } from '../../agentAggregate';
-import type { ProviderContextUsage } from '../AgentTree/ContextWindowBar';
+import type { ProviderContextUsage } from '../../ProviderContextUsage';
 import { contextShareOf } from '../../../../shared/utils/contextShareOf';
 
 type Props = {

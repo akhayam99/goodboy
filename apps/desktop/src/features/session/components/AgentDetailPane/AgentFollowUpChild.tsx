@@ -5,7 +5,7 @@ import { useAppStore, useSessionOpenQuestions, agentPlace } from '../../../../st
 import { useTranscript } from '../../../../store/slices/transcripts/selectors';
 import { attachedQuestionsFor } from '../../timeline/attachedQuestions';
 import { AgentKindChip } from '../../../../shared/components/AgentKindChip';
-import { AgentStatusIcon } from '../AgentCard/AgentStatusIcon';
+import { AgentStatusIcon } from './AgentStatusIcon';
 import { agentStatusWord } from '../../agentStatusWord';
 import { agentNowState } from './agentNowState';
 import { openAgentRevealEvent } from '../../../../shared/utils/openAgentReveal';

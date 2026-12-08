@@ -26,8 +26,6 @@ activity-run-hover
 agent-brief
 agent-brief-question
 agent-running-stop
-agent-tree-lead
-agent-tree-lead-light
 agentlead
 agents-card-1-finished-dark
 agents-card-1-finished-light
@@ -508,10 +506,6 @@ plan-drawer-follow
 plan-drawer-question
 plan-drawer-revising
 plan-drawer-waiting
-planner-transcript
-planner-transcript-drawer
-planner-transcript-replaced
-planner-transcript-revising
 popover-long-menu
 processes-stopped
 providerhealth
@@ -564,6 +558,8 @@ run-page-done-light
 run-page-lead-agent
 run-page-lead-next
 run-page-lead-next-light
+run-page-lead-tree
+run-page-lead-tree-light
 run-page-lead-working
 run-page-many
 run-page-plan
@@ -766,7 +762,6 @@ u30-tooltips
 u31-artifacts
 u31-chat-anchoring
 u31-chat-reading
-u31-header
 u31-markdown-blocks
 u31-next-step
 u31-question-card

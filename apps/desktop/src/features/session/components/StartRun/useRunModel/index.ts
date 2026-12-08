@@ -4,7 +4,6 @@ import type { PickedRoute } from '../../../../../shared/components/RoutingPicker
 import { KIND_TO_ROLE, ROLE_LABEL } from '../../../agent-kind';
 import { useRunModelDefault, type RunModelRouting } from '../../../hooks/useRunModelDefault';
 import type { RunModelPin } from '../../../startRun/runModelPin';
-import { RUN_MODEL_COPY } from '../../../startRun/runModelCopy';
 import { runModelSlotKeyOf, type RunModelSlot } from '../../../startRun/runModelSlotOf';
 
 type Params = {
@@ -64,10 +63,7 @@ export const useRunModel = ({ workspaceId, sessionId, slot }: Params): RunModelM
 
   return {
     slot,
-    label:
-      slot.kind === 'orchestrator'
-        ? RUN_MODEL_COPY.orchestrator
-        : ROLE_LABEL[KIND_TO_ROLE[slot.agentKind]],
+    label: ROLE_LABEL[KIND_TO_ROLE[slot.agentKind]],
     effective: pin ?? suggestion,
     suggestion,
     isPinned: pin !== null,

@@ -155,26 +155,17 @@ The router never adopts a workflow. Only a taken one counts;
 (`WorkflowSuggestion`). The `runs.defaultShape.*` keys are never read
 ([../versioning.md](../versioning.md#retired-state)).
 
-### The run kind chip
+### Switching a held run
 
-`RunKindChip` (`features/session/components/RunRoute/`) shows the stored route
-as the first chip of the settings line and on an agent's page
-(`runKindOfRoute`). Its popover holds the why, the count of
-`rules.planChanges`, the closeness and the other kinds (`runKindChoicesOf`). A
-pick calls `changeRunRoute`.
+`switchHeldRun` (the hold card's switch action, `useHoldActions`) calls
+`changeRunRoute` to start the held run again as a workflow.
 
-The popover follows the run (`runKindPhaseOf`): read only while a step runs or
-the orchestrator decides, **Restart as** once the run stopped, failed or
-blocked, **Start a new run as** once it finished.
-
-- Follow or Adapt, and a new preset before the first step, only rewrite
-  `rules.route` and the run's `processText`.
-- A change after work started refuses while a step is going, else calls
-  `startRoutedRun` with the findings (`runFindingsOf`).
-- On a stopped run the first run is then closed, so two
-  runs never edit one branch. On a finished run, or an agent that finished,
-  nothing is written to the first (`route.changedTo` is only parsed, for older
-  runs).
+- The same workflow changes nothing. A step still going refuses the change.
+- Else it calls `startRoutedRun` with the findings of the first run
+  (`runFindingsOf`) and its guidance.
+- The first run is then closed, so two runs never edit one branch. If it can't
+  be closed, the new run keeps going and the failure offers a retry that ends
+  only the old run (`OldRunLeftError`).
 
 ## Opening a run
 

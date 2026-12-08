@@ -89,11 +89,12 @@ export const NewSessionPageScene = ({ state }: Props) => {
           ...EMPTY_SESSION_DRAFT,
           workflowGoal: state.goal,
           hasChosenStart: true,
-          ...(isWorkflow && {
-            startKind: 'workflow',
-            startShape: mode === 'preset' ? 'preset' : 'orchestrated',
-            ...(mode === 'preset' && { workflowId: PRESET_ID }),
-          }),
+          ...(isWorkflow &&
+            mode === 'preset' && {
+              startKind: 'workflow',
+              startShape: 'preset',
+              workflowId: PRESET_ID,
+            }),
         },
       },
       openSessionDraftWorkspaceId: WORKSPACE_ID,

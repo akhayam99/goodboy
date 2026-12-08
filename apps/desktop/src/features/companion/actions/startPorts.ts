@@ -12,7 +12,7 @@ import type { StartPorts } from './handlerTypes';
 import { startLevelOf } from './startLevelOf';
 
 const SHAPE_OF: Readonly<Record<StartKind, StartShape>> = {
-  lead: 'orchestrated',
+  lead: 'autoAgent',
   leadPlan: 'preset',
   agentScout: 'autoAgent',
 };

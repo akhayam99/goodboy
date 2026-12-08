@@ -18,7 +18,6 @@ const LIMIT_NONE = 'Limit: none';
 const NO_LIMIT_HELP = 'No limit: only your session and provider usage limits apply.';
 
 const TITLE = {
-  orchestrated: 'Limit for this run',
   preset: 'Limit for this run',
   autoAgent: 'Limit for this run',
 } as const satisfies Record<AutoLimitKind, string>;

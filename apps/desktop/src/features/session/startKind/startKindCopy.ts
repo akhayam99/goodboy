@@ -32,10 +32,7 @@ export const START_KIND_COPY = {
   guidance: {
     label: NAMES.guidance,
     title: 'Guidance for this run',
-    readers: {
-      auto: 'Read by the Lead and the agents it starts.',
-      orchestrator: 'Read by the orchestrator, which carries it into each step.',
-    },
+    reader: 'Read by the Lead and the agents it starts.',
     field: 'Guidance text',
     placeholder: 'Rules this run should follow',
     useWorkspace: 'Use workspace guidance',
@@ -75,9 +72,6 @@ export const START_KIND_COPY = {
   goalNeeded: 'Write the goal first.',
   failed: "Couldn't start the run",
   shapes: {
-    orchestrated: {
-      what: 'Orchestrated plans each next step as it goes.',
-    },
     preset: {
       what: 'The Lead follows a saved workflow as its plan.',
     },

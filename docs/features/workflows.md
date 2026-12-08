@@ -14,7 +14,7 @@ A run started before runs had a Lead is kept as a note.
 - Since 0.52.0 the run is gone once its note is saved, on every launch, whichever version the copy came from. The steps that had not started are skipped. A step that failed, stopped or waited for you keeps that status and stays readable as an agent. You can't restart it: neither the run nor a step has **Continue**, **Start**, **Retry**, **Skip and go on**, an answer field or a hint box. To go on, start a new run and let the Lead read the note.
 - Goodboy saves each session all at once. If the save fails, the session keeps its runs as they were and the next launch tries again. The other sessions aren't held back.
 - A session whose step is still working at that launch waits for a later launch. A run you start after the first launch of 0.51.0 is never touched.
-- New runs never start the orchestrator. A draft left on **Orchestrated** opens on **Lead**.
+- New runs never start the orchestrator.
 - The orchestrator engine is gone. The notes stay readable.
 - An older run has no page of its own. A link to it opens the Overview, a step of it opens as its agent, read only, and **Up** goes back to the Overview.
 

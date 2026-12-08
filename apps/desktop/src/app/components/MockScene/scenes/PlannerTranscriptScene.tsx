@@ -10,7 +10,6 @@ import type {
   Session,
   SessionArtifact,
   SessionId,
-  TurnState,
   WorkspaceId,
 } from '@goodboy/types';
 import { AgentDetailPane } from '../../../../features/session/components/AgentDetailPane';
@@ -18,14 +17,11 @@ import { useAppStore } from '../../../../store';
 import { selectDrawerSizing } from '../../../../store/slices/drawer/testing/selectDrawerSizing';
 import { DrawerHost } from '../../DrawerHost';
 
-type PlannerTranscriptVariant = 'ready' | 'revising' | 'replaced' | 'drawer';
-
 const WORKSPACE_ID = 'mock-planner-workspace' as WorkspaceId;
 const SESSION_ID = 'mock-planner-session' as SessionId;
 const AGENT_ID = 'mock-planner-agent' as AgentId;
 const PLAN_ID = 'mock-planner-plan-retries' as ArtifactId;
 const FIRST_RUN = 'mock-planner-run-1' as ProviderRunId;
-const SECOND_RUN = 'mock-planner-run-2' as ProviderRunId;
 
 const NOW = '2026-10-05T10:12:00.000Z' as IsoDateTime;
 
@@ -60,16 +56,11 @@ const AGENT: Agent = {
 const GOAL =
   'Retried webhooks must never post a second credit. Check the processor event id inside the same transaction that writes the credit, so a retry that lands mid-write is refused.';
 
-const PLAN_BODY_V1 = [
+const PLAN_BODY = [
   `## Goal\n\n${GOAL}`,
   '## Approach',
   'Add one idempotency key per processor event, check it inside the credit transaction, and backfill the keys for events already settled.',
 ].join('\n\n');
-
-const PLAN_BODY_V2 = PLAN_BODY_V1.replace(
-  'backfill the keys for events already settled',
-  'backfill the keys for events from the last 90 days',
-);
 
 const envelope = ({ body }: { readonly body: string }): string =>
   [
@@ -78,18 +69,14 @@ const envelope = ({ body }: { readonly body: string }): string =>
     '<</artifact>>',
   ].join('\n');
 
-const FIRST_REPLY = `I read the webhook handler and the ledger writer. The plan is below.\n\n${envelope({ body: PLAN_BODY_V1 })}`;
-const SECOND_REPLY = `Split the backfill and limited it to the last 90 days.\n\n${envelope({ body: PLAN_BODY_V2 })}`;
-const WRITING_REPLY = 'Reading the backfill job in ledger-core before I split part 3.';
-
-const ASK = 'Split part 3 in two and drop the backfill for events older than 90 days.';
+const REPLY = `I read the webhook handler and the ledger writer. The plan is below.\n\n${envelope({ body: PLAN_BODY })}`;
 
 const PLAN: PlanWithCount = {
   id: PLAN_ID,
   sessionId: SESSION_ID,
   agentId: AGENT_ID,
   title: 'Retry-safe webhook credits',
-  bodyMd: PLAN_BODY_V1,
+  bodyMd: PLAN_BODY,
   status: 'active',
   clusters: [
     { title: 'Add the idempotency key column in payments-api', instructions: 'Add the column.' },
@@ -114,7 +101,7 @@ const STORED: SessionArtifact = {
   schemaVersion: 1,
   title: PLAN.title,
   sourceFormat: 'markdown',
-  sourceText: PLAN_BODY_V1,
+  sourceText: PLAN_BODY,
   metadata: { clusters: PLAN.clusters },
   status: 'active',
   revision: 1,
@@ -124,85 +111,43 @@ const STORED: SessionArtifact = {
   openedAt: null,
 } as SessionArtifact;
 
-const eventsFor = ({ variant }: { readonly variant: PlannerTranscriptVariant }) => {
-  const first = [
-    {
-      kind: 'user_text' as const,
-      runId: FIRST_RUN,
-      text: 'Plan the fix for retried webhooks posting a second credit.',
-      at: NOW,
-    },
-    { kind: 'assistant_text' as const, runId: FIRST_RUN, delta: FIRST_REPLY, at: NOW },
-  ];
-  if (variant === 'ready' || variant === 'drawer') {
-    return first;
-  }
-  const ask = { kind: 'user_text' as const, runId: SECOND_RUN, text: ASK, at: NOW };
-  if (variant === 'revising') {
-    return [
-      ...first,
-      ask,
-      { kind: 'assistant_text' as const, runId: SECOND_RUN, delta: WRITING_REPLY, at: NOW },
-    ];
-  }
-  return [
-    ...first,
-    ask,
-    { kind: 'assistant_text' as const, runId: SECOND_RUN, delta: SECOND_REPLY, at: NOW },
-  ];
-};
+const EVENTS = [
+  {
+    kind: 'user_text' as const,
+    runId: FIRST_RUN,
+    text: 'Plan the fix for retried webhooks posting a second credit.',
+    at: NOW,
+  },
+  { kind: 'assistant_text' as const, runId: FIRST_RUN, delta: REPLY, at: NOW },
+];
 
-const turnFor = ({ variant }: { readonly variant: PlannerTranscriptVariant }): TurnState =>
-  variant === 'revising'
-    ? { kind: 'running', runId: SECOND_RUN, startedAt: NOW }
-    : { kind: 'idle', lastActivityAt: NOW };
-
-const RUNNING_AGENT: Agent = { ...AGENT, status: 'running' };
-
-type Props = {
-  readonly variant?: PlannerTranscriptVariant;
-};
-
-export const PlannerTranscriptScene = ({ variant = 'ready' }: Props) => {
+export const PlannerTranscriptScene = () => {
   const [isReady, setIsReady] = useState(false);
   const sizing = useAppStore(selectDrawerSizing);
   const isDrawerOpen = useAppStore((s) => s.drawer !== null);
-  const agent = variant === 'revising' ? RUNNING_AGENT : AGENT;
-  const isReplaced = variant === 'replaced';
 
   useEffect(() => {
     useAppStore.setState({
       sessions: [SESSION],
       currentSessionId: SESSION_ID,
       selectedAgentId: { [SESSION_ID]: AGENT_ID },
-      sessionPhaseRuns: { [SESSION_ID]: [agent] },
-      agentTurnState: { [AGENT_ID]: turnFor({ variant }) },
-      agentRunHistory: { [AGENT_ID]: isReplaced ? [FIRST_RUN, SECOND_RUN] : [FIRST_RUN] },
-      transcripts: { [AGENT_ID]: eventsFor({ variant }) },
+      sessionPhaseRuns: { [SESSION_ID]: [AGENT] },
+      agentTurnState: { [AGENT_ID]: { kind: 'idle', lastActivityAt: NOW } },
+      agentRunHistory: { [AGENT_ID]: [FIRST_RUN] },
+      transcripts: { [AGENT_ID]: EVENTS },
       loadAgentTranscript: async () => undefined,
-      sessionPlans: {
-        [SESSION_ID]: [isReplaced ? { ...PLAN, bodyMd: PLAN_BODY_V2 } : PLAN],
-      },
-      sessionArtifacts: {
-        [SESSION_ID]: [
-          isReplaced
-            ? { ...STORED, sourceText: PLAN_BODY_V2, revision: 2, sourceTurnId: SECOND_RUN }
-            : STORED,
-        ],
-      },
+      sessionPlans: { [SESSION_ID]: [PLAN] },
+      sessionArtifacts: { [SESSION_ID]: [STORED] },
       sessionOpenQuestions: { [SESSION_ID]: [] },
       sessionAnsweredQuestions: { [SESSION_ID]: [] },
-      drawer:
-        variant === 'drawer'
-          ? {
-              kind: 'artifact-document',
-              sessionId: SESSION_ID,
-              payload: { artifactId: PLAN_ID, revision: null },
-            }
-          : null,
+      drawer: {
+        kind: 'artifact-document',
+        sessionId: SESSION_ID,
+        payload: { artifactId: PLAN_ID, revision: null },
+      },
     });
     setIsReady(true);
-  }, [agent, variant, isReplaced]);
+  }, []);
 
   if (!isReady) {
     return null;
@@ -212,7 +157,7 @@ export const PlannerTranscriptScene = ({ variant = 'ready' }: Props) => {
     <main className="flex h-screen bg-background text-foreground">
       <DrawerColumn
         main={
-          <AgentDetailPane session={SESSION} agent={agent} isChatActive onBack={() => undefined} />
+          <AgentDetailPane session={SESSION} agent={AGENT} isChatActive onBack={() => undefined} />
         }
         drawer={isDrawerOpen ? <DrawerHost /> : null}
         sizing={sizing}

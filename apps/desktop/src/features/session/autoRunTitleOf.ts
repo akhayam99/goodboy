@@ -1,7 +1,7 @@
 import type { AgentId, SessionId, TurnEvent } from '@goodboy/types';
 import type { AppState } from '../../store/types';
 import { isDefaultAgentName } from './isDefaultAgentName';
-import { autoRootTitleOf } from './components/AutoAgentsPane/autoRootTitleOf';
+import { autoRootTitleOf } from './autoRootTitleOf';
 
 type Params = {
   readonly state: Pick<AppState, 'sessionPhaseRuns' | 'autoTreeViews' | 'transcripts'>;

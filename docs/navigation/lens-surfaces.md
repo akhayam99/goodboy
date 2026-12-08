@@ -61,7 +61,7 @@ Activity.
   `<Divider />` or a border. The surface shows urgency itself, never a badge beside
   it.
 - **Young sessions.** A section appears once its fact exists; before that it is one
-  quiet action row (link an issue, start an agent, attach a workflow), so an empty
+  quiet action row (link an issue, start a run, attach a workflow), so an empty
   session reads as a young version of the same document. Finished work collapses
   into one summary row per category.
 - **Goal** reads as prose (`GoalTeaser`, opening the Context drawer on Goal). The

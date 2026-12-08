@@ -450,25 +450,6 @@ describe('New session page', () => {
     expect(spawnAgent.mock.calls[0]?.[1].initialPrompt).toBe(`~Scout, plan, build ${GOAL}`);
   });
 
-  it('starts an older Orchestrated pick as a Lead', async () => {
-    useAppStore.setState({ startSessionFromDraft: startThenRun, loadSetting: noSetting });
-    useAppStore.getState().patchSessionDraft({
-      workspaceId: WORKSPACE_ID,
-      patch: { startKind: 'workflow', startShape: 'orchestrated', hasChosenStart: true },
-    });
-    await openPage();
-    expect(isPicked({ name: /^Lead/ })).toBe(true);
-
-    typeGoal(GOAL);
-    fireEvent.click(screen.getByRole('button', { name: 'Start' }));
-
-    await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
-    expect(spawnAgent).toHaveBeenCalledWith(
-      cameFrom.id,
-      expect.objectContaining({ kindOverride: 'auto', initialPrompt: GOAL }),
-    );
-  });
-
   it('shows the level on every start, named like the run page', async () => {
     await openPage();
     await pickKind({ name: /^Preset/ });
@@ -690,7 +671,7 @@ describe('New session page', () => {
 
     useAppStore.getState().patchSessionDraft({
       workspaceId: WORKSPACE_ID,
-      patch: { pickedIssues: [TASK], startKind: 'workflow', startShape: 'orchestrated' },
+      patch: { pickedIssues: [TASK], startKind: 'auto', startShape: null },
     });
     await renderPage();
     fireEvent.click(screen.getByRole('button', { name: 'Remove NW-88' }));

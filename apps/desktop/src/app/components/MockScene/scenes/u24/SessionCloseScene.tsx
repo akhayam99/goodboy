@@ -25,8 +25,8 @@ export const SessionCloseScene = ({ isAsking }: Props) => {
       sessionDrafts: {
         [WORKSPACE_ID]: {
           ...EMPTY_SESSION_DRAFT,
-          startKind: 'workflow',
-          startShape: 'orchestrated',
+          startKind: 'auto',
+          startShape: null,
           hasChosenStart: true,
           workflowGoal: 'Round the ledger-core postings to the settlement currency',
         },

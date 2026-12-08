@@ -61,7 +61,7 @@ rules picks **By order** (the default) or **By load**
 - [rules.md](workflows/rules.md): the Every run tab, limits, guidance and
   provider priority.
 - [runs-list.md](workflows/runs-list.md): the Runs tab, the run switcher, its grouping, routed
-  starts and the run kind chip.
+  starts and switching a held run.
 
 - [code-map.md](workflows/code-map.md): the files, the tables, and why Resolve
   is not a step role.

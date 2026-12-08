@@ -31,8 +31,6 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import { writeRunGuidance } from '../../../store/runtime/runGuidance/writeRunGuidance';
-import { act, renderHook } from '@testing-library/react';
-import { useRunRouteChange } from '../components/RunRoute/useRunRouteChange';
 import { changeRunRoute } from './changeRunRoute';
 import { runRoutesKey, writeRunRoute } from './runRoutesSetting';
 
@@ -212,28 +210,5 @@ describe('changeRunRoute', () => {
     });
 
     expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ guidance: GUIDANCE });
-  });
-
-  it('reports a failed change and retries it from the report', async () => {
-    await seedLead({ status: 'completed' });
-    const spawnAgent = mockSpawn();
-    spawnAgent.mockRejectedValueOnce(new Error('No provider is connected'));
-    const reportError = vi.fn<StoryState['reportError']>(async () => undefined);
-    useAppStore.setState({ reportError });
-    const { result } = renderHook(() => useRunRouteChange({ target: TARGET }));
-
-    await act(async () => {
-      await result.current.choose({
-        choice: { shape: 'lead', presetId: LAYOUT_ID, closeness: 'adapt' },
-      });
-    });
-
-    expect(reportError).toHaveBeenCalledOnce();
-    const retry = reportError.mock.calls[0]?.[0].retry;
-    expect(retry).toBeDefined();
-    await act(async () => {
-      await retry?.();
-    });
-    expect(spawnAgent).toHaveBeenCalledTimes(2);
   });
 });

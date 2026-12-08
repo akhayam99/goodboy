@@ -7,7 +7,7 @@ vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefi
 
 import type { ReactNode } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, renderHook } from '@testing-library/react';
+import { act, cleanup, renderHook, screen } from '@testing-library/react';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { anAgent } from '@goodboy/types/testing';
 import {
@@ -17,12 +17,21 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { ToastProvider } from '../../../../shared/components/Toast';
+import { aView } from '../../../auto/testing/autoViewFixtures';
+import type { DiffLineTarget } from '../../components/DiffView/types';
 import { useAskAgent } from '.';
 
 type StoreState = ReturnType<StoryStore['getState']>;
 
 const SESSION_ID = 'session-payments-api' as SessionId;
 const IMPLEMENTER = 'agent-implementer' as AgentId;
+const LEAD = 'agent-lead' as AgentId;
+const PR_REVIEWER = 'agent-pr-reviewer' as AgentId;
+const TARGET = {
+  filePath: 'src/webhooks/retry.ts',
+  anchor: { side: 'new', lineNumber: 42 },
+  text: 'const delay = base * 2 ** attempt;',
+} satisfies DiffLineTarget;
 
 let useAppStore: StoryStore;
 let restore: Partial<StoreState> = {};
@@ -74,5 +83,80 @@ describe('useAskAgent', () => {
     expect(state.agentDraft[IMPLEMENTER]).toContain('> const delay = base * 2 ** attempt;');
     expect(navigate).not.toHaveBeenCalled();
     expect(state.selectedAgentId[SESSION_ID]).toBeNull();
+  });
+
+  describe('with a Lead in the session', () => {
+    beforeEach(() => {
+      const view = aView();
+      useAppStore.setState({
+        sessionPhaseRuns: {
+          [SESSION_ID]: [
+            anAgent({ id: IMPLEMENTER, sessionId: SESSION_ID, name: 'Implementer' }),
+            anAgent({ id: LEAD, sessionId: SESSION_ID, name: 'Lead' }),
+            anAgent({ id: PR_REVIEWER, sessionId: SESSION_ID, name: 'PR reviewer' }),
+          ],
+        },
+        selectedAgentId: { [SESSION_ID]: IMPLEMENTER },
+        autoTreeViews: { [SESSION_ID]: [{ ...view, tree: { ...view.tree, rootAgentId: LEAD } }] },
+      });
+    });
+
+    it('writes the quote in the composer of the Lead, not the agent on screen', () => {
+      const { result } = renderHook(() => useAskAgent({ sessionId: SESSION_ID }), { wrapper });
+
+      result.current(TARGET);
+
+      const state = useAppStore.getState();
+      expect(state.agentDraft[LEAD]).toContain('src/webhooks/retry.ts:42');
+      expect(state.agentDraft[IMPLEMENTER]).toBeUndefined();
+      expect(state.drawer).toEqual({
+        kind: 'transcript',
+        sessionId: SESSION_ID,
+        payload: { agentId: LEAD },
+      });
+    });
+
+    it('keeps the PR reviewer for the review flow', () => {
+      const { result } = renderHook(
+        () => useAskAgent({ sessionId: SESSION_ID, preferKind: 'pr-reviewer' }),
+        { wrapper },
+      );
+
+      result.current(TARGET);
+
+      const state = useAppStore.getState();
+      expect(state.agentDraft[PR_REVIEWER]).toContain('src/webhooks/retry.ts:42');
+      expect(state.agentDraft[LEAD]).toBeUndefined();
+    });
+  });
+
+  it('asks the only agent of a session that holds just a PR reviewer', () => {
+    useAppStore.setState({
+      sessionPhaseRuns: {
+        [SESSION_ID]: [anAgent({ id: PR_REVIEWER, sessionId: SESSION_ID, name: 'PR reviewer' })],
+      },
+    });
+    const { result } = renderHook(
+      () => useAskAgent({ sessionId: SESSION_ID, preferKind: 'pr-reviewer' }),
+      { wrapper },
+    );
+
+    result.current(TARGET);
+
+    expect(useAppStore.getState().agentDraft[PR_REVIEWER]).toContain('src/webhooks/retry.ts:42');
+  });
+
+  it('tells what to do when the session has no agent, and writes nothing', async () => {
+    useAppStore.setState({ sessionPhaseRuns: { [SESSION_ID]: [] } });
+    const { result } = renderHook(() => useAskAgent({ sessionId: SESSION_ID }), { wrapper });
+
+    act(() => {
+      result.current(TARGET);
+    });
+
+    expect(await screen.findByText(/Press Start a run/)).toBeDefined();
+    expect(screen.queryByText(/Start one first/)).toBeNull();
+    expect(useAppStore.getState().agentDraft).toEqual({});
+    expect(useAppStore.getState().drawer).toBeNull();
   });
 });

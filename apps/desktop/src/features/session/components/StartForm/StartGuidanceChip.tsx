@@ -4,7 +4,6 @@ import { SettingChip } from '../../../../shared/components/SettingChip';
 import { openRunDefaults } from '../../../settings/openRunDefaults';
 import { START_KIND_COPY } from '../../startKind/startKindCopy';
 import { guidanceWordsOf } from './guidanceWordsOf';
-import type { StartGuidanceReader } from './startFormWords';
 
 type PickParams = {
   readonly next: string | null;
@@ -14,7 +13,6 @@ type Props = {
   readonly value: string;
   readonly workspaceText: string;
   readonly workspaceName: string;
-  readonly reader: StartGuidanceReader;
   readonly isDisabled: boolean;
   readonly onPick: (params: PickParams) => void;
 };
@@ -25,7 +23,6 @@ export const StartGuidanceChip = ({
   value,
   workspaceText,
   workspaceName,
-  reader,
   isDisabled,
   onPick,
 }: Props) => {
@@ -40,7 +37,7 @@ export const StartGuidanceChip = ({
       label={COPY.label}
       title={COPY.title}
       words={guidanceWordsOf({ text: value, workspaceText, workspaceName })}
-      help={COPY.readers[reader]}
+      help={COPY.reader}
       tooltip={value.trim()}
       error={null}
       onChangeDefault={openRunDefaults}

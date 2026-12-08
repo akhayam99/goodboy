@@ -22,7 +22,7 @@ import {
   isStandaloneAgent,
   type AgentKind,
 } from './agent-kind';
-import { autoRootTitleOf } from './components/AutoAgentsPane/autoRootTitleOf';
+import { autoRootTitleOf } from './autoRootTitleOf';
 import { agentCountLabelOf } from './agentCountLabelOf';
 import { agentThreadIds } from './agentThreadIds';
 import { commentRunOriginOf } from './commentRunOriginOf';

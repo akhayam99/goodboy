@@ -54,7 +54,7 @@ beforeEach(async () => {
   useAppStore.getState().openSessionDraft();
   useAppStore.getState().patchSessionDraft({
     workspaceId: WORKSPACE.id,
-    patch: { startShape: 'orchestrated', workflowGoal: GOAL },
+    patch: { startShape: 'autoAgent', workflowGoal: GOAL },
   });
 });
 

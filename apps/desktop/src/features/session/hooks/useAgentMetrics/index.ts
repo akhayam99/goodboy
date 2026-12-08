@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { contextTokensForUsage, inputTokensForUsage } from '@goodboy/core/providers';
 import type { Agent, AgentId, ProviderName, SessionId, TelemetryRecord } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
-import type { ProviderContextUsage } from '../../components/AgentTree/ContextWindowBar';
+import type { ProviderContextUsage } from '../../ProviderContextUsage';
 import type { AgentAggregate } from '../../agentAggregate';
 import { useSessionRunHistory } from '../../../../shared/hooks/useSessionRunHistory';
 import { agentSpendById } from '../../../../shared/utils/agentSpendById';

@@ -4,7 +4,6 @@ import type { Project, ProjectId, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { selectSessionDraft } from '../../../../store/slices/sessionDraft/selectSessionDraft';
 import type { IssueCandidate } from '../../../integrations/fetchIssueCandidates';
-import type { RunAs } from '../../../session/startRun/runAsOf';
 import { StartRun } from '../../../session/startRun/StartRun';
 import { useFirstIssues } from '../useFirstIssues';
 import { wizardCta } from '../wizardCta';
@@ -14,8 +13,6 @@ import { IssuesFailure } from './IssuesFailure';
 import { NoIssueSource } from './NoIssueSource';
 import { pickedIssuePatchOf } from './pickedIssuePatchOf';
 import { StepHeading } from './StepHeading';
-
-const LEAD_RUN_AS: RunAs = { kind: 'autoAgent' };
 
 type Target = {
   readonly workspaceId: WorkspaceId;
@@ -96,7 +93,6 @@ export const FirstSessionStep = ({
           workspaceId={target.workspaceId}
           sessionId={null}
           isPlanHidden
-          startRunAs={LEAD_RUN_AS}
           demoAnchor="setup-first-start"
           placeholder={`What should get done in ${folderName}?`}
           onStarted={onStarted}

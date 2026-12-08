@@ -91,6 +91,49 @@ describe('the route of each run, kept in the settings table', () => {
     expect(JSON.stringify(written)).not.toContain('"role"');
   });
 
+  it.each(['plan', 'orchestrated'])(
+    'opens a route saved with the shape %s as a Lead route, and writes it back as a Lead',
+    async (shape) => {
+      const stored = {
+        [FIRST]: {
+          shape,
+          row: 2,
+          presetName: null,
+          closeness: null,
+          choice: 'Orchestrated',
+          why: 'You picked it',
+          ask: 'List the pages',
+        },
+      };
+      await insertSettingIfAbsent({
+        db: storySqlite(),
+        key: runRoutesKey({ sessionId: SESSION }),
+        value: JSON.stringify(stored),
+      });
+
+      expect(parseRunRoutes({ raw: JSON.stringify(stored) })[FIRST]).toEqual({
+        shape: 'lead',
+        row: 2,
+        presetName: null,
+        closeness: null,
+        choice: 'Lead',
+        why: 'You picked it',
+        ask: 'List the pages',
+      });
+      await writeRunRoute({ db: storySqlite(), sessionId: SESSION, agentId: SECOND, route: LEAD });
+      expect(await readRoutes()).toMatchObject({
+        [SECOND]: LEAD,
+        [FIRST]: { shape: 'lead', choice: 'Lead' },
+      });
+    },
+  );
+
+  it('still drops a route with a shape nobody wrote', () => {
+    const stored = { [FIRST]: { shape: 'wizard', row: 1, choice: 'Lead', why: 'x' } };
+
+    expect(parseRunRoutes({ raw: JSON.stringify(stored) })).toEqual({});
+  });
+
   it('reads the route of a plan back from its run rules', () => {
     const rules = parseWorkflowRules({
       value: JSON.parse(JSON.stringify({ autonomy: 4, guidanceRoles: [], route: QUESTION })),

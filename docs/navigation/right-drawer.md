@@ -211,7 +211,7 @@ other in the detail (`selectDetailDrawer`, its session only).
    older terminal.
 4. `closeDrawer` closes the top; the other half of a pair stays shown.
 5. `clearDrawer` empties both, for a caller whose work moved elsewhere (a plan
-   approved onto the run page, View transcript, Write title and goal from linked
+   approved onto the run page, Open transcript, Write title and goal from linked
    work).
 
 Archiving or deleting a session drops its Terminal or Browser dock from the slot

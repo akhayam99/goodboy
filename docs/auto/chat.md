@@ -81,23 +81,19 @@ box footer (`LeadLimitSetting`). No settings or glance line sits under it.
   ([lead-page.md](lead-page.md#the-lead-page)). Every state word comes from one
   map (`autoTreeWordOf` for Auto, `delegationCardOf` for a child).
 
-### The glance line
+### The state word
 
-`RunGlanceLine` is one component for the other run kinds (orchestrated, preset,
-a plain agent outside the session head): a dot, the state word, one sentence, the
-spend and the run settings as words, built by `agentGlanceOf`
-through `glanceOf`. It sets `SettingLookContext` to `fact`, so each setting is
-one dotted word that opens its own menu. The Lead page and an agent page in the
-session head draw none: their page head holds the state right after the title
-(`AgentStateBadge`, `LeadStateBadge`, `useAgentGlance`).
+The Lead page and an agent page draw no settings line. Their page head holds the
+state right after the title (`AgentStateBadge`, `LeadStateBadge`,
+`useAgentGlance`), built by `agentGlanceOf` through `glanceOf`.
 
-- The words are always mounted, so an open event
-  (`goodboy:open-permission-picker`) opens its popover on its word. The composer's
-  asks slot sits in the same line. The Lead's limit opens from the limit setting
-  in the composer footer (`autoLimitOpenEvent`), which is always mounted too.
-- The glance line holds the word, spend and settings only. The dock and the tail
-  say the sentence, and both read one glance (`useConversationGlance`,
-  `conversationAskOf`), so word and sentence never disagree.
+- The permission picker is always mounted in the composer, so an open event
+  (`goodboy:open-permission-picker`) opens its popover. The Lead's limit opens
+  from the limit setting in the composer footer (`autoLimitOpenEvent`), which is
+  always mounted too.
+- The dock and the tail say the sentence, and both read one glance
+  (`useConversationGlance`, `conversationAskOf`), so word and sentence never
+  disagree.
 
 ### Cards
 
@@ -288,7 +284,7 @@ from `autoTreeLive`), never at the end of the chat. It covers what runs,
 refused hand over in the user voice, the limit line with **Raise to $10**,
 **Change limit** and **Stop run** ([limits.md](limits.md#at-the-limit)) plus a
 line on the agents still running when there are any, and a block reason with
-**Retry** and **View transcript**.
+**Retry** and **Open transcript**.
 
 - The reason wraps to two lines and opens whole in a tooltip on hover and focus
   (`TailLine`, `TruncatedText` `lines={2}`, `isFocusable`).

@@ -173,8 +173,8 @@ Its last line says what a pick does, and it depends on the state of the run:
 The settings line of a run names the model that runs it, next to the **Kind** chip.
 
 - An agent or a Lead has its model in its message box, beside **Send**. A pick there applies from the next turn of that agent.
-- An older orchestrated run shows **Orchestrator** with its model, **Auto** while the run follows the default. A pick is for this run only, and **Auto** in the picker goes back to the default.
-- The default of each is in **Workflows › Every run**.
+- A pick is for this run only, and **Auto** in the picker goes back to the default.
+- The default is in **Workflows › Every run**.
 
 ### The New session page
 
@@ -328,7 +328,7 @@ This part is for contributors and agents who change the feature.
 - Workflow suggestion: `runRouteOf` never picks a workflow. `suggestedWorkflowOf` scores the saved ones against the ask, and `useStartRun` hands the best one to both forms. `useWorkflowSuggestion` keys it by the text it was asked for, waits 500 ms and drops it when the text moves on or the id was hidden. `useStartWorkflowOffer` takes it on Tab and hides it through `useEscapeLayer`. A take writes the workflow the control shows, with `adapt` (`StartRunSuggestion.test.tsx`, `StartRun.test.tsx`, `newSession.test.tsx`). The palette's Start from sends the workflow id in the open event (`startRunFromPresetEntries.ts`). The old `runs.defaultShape` keys are not read since 0.41.0 (`docs/versioning.md`, Retired state).
 - Tool mode: `useStartRun` turns the level into a tool mode (`toolModeOfLevel`), and `applyStartEdits` sets it on the session before the first agent starts.
 - Model chip: `RunModelChip` is the one control on every door. It draws on `ComposerSetting` and puts the helpers phrase of `selectProviderRule` (`RUN_MODEL_COPY.helpers`, one phrase per rule) in its foot for a Lead. It fills the `model` slot of the footer; `START_KIND_SETTINGS` has no model key. `SessionKickoff` picks the view once and hands it to `NewSessionStartForm`. `useRunModel` resolves the default of the slot the route lands on and keeps this start's pins by slot. `runModelSlotOf` maps a plan to the `workflow_orchestrator` task and every other start to `auto`.
-- Agent page: an agent page keeps its model in `ComposerToolbar` (`ComposerRoutingPicker`); `AgentSettingsLine` draws no model (`modelInComposer.test.tsx`).
+- Agent page: an agent page keeps its model in `ComposerToolbar` (`ComposerRoutingPicker`).
 - Run from comments: `startRoutedRun` takes `sourceThreadIds` and `sourceMountId`. The Lead starts on that mount with `sourceKind` `comment_run` and the thread ids once each. A plan start with comments, a mount that left the session and a thread a live comment run already holds all throw before any write (`startRoutedRun.test.ts`). The link is described in [concepts.md](../concepts.md).
 - Comment door: `CommentRunStart` draws `StartRun` through the flat `startRun/StartRunFromSources` (so resolve imports no session component) in the comment drawer while the `comment-run-start` slice names that thread as open. `runGoalOf` writes the goal, `commentRunQuoteOf` the word for word quote passed as `findings`, and `commentRunSourcesOf` picks the chips and blocks a comment in a run or a fix. `useStartRun` takes `seedText`, `seedMountId` and `sources`; `onLaunched` clears the draft even when the drawer moved on (`CommentRunStart/index.test.tsx`, scenes `u47-comment-run-compose`).
 - Comment form layout: `isFromSources` locks the branch and drops Discard; the form is the same box as every other door, with the source chips under it (`between`).

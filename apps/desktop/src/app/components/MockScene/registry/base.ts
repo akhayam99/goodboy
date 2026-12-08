@@ -181,10 +181,6 @@ import { BrandSecurityFindingsScene } from '../scenes/brand/SecurityFindingsScen
 import { BrandToolsScene } from '../scenes/brand/ToolsScene';
 import { AgentBriefScene } from '../scenes/AgentBriefScene';
 import { AgentBriefQuestionScene } from '../scenes/AgentBriefQuestionScene';
-import { PlannerTranscriptScene } from '../scenes/PlannerTranscriptScene';
-import { PlannerTranscriptDrawerScene } from '../scenes/PlannerTranscriptDrawerScene';
-import { PlannerTranscriptReplacedScene } from '../scenes/PlannerTranscriptReplacedScene';
-import { PlannerTranscriptRevisingScene } from '../scenes/PlannerTranscriptRevisingScene';
 import { ScribeProposalCreatingScene } from '../scenes/ScribeProposalCreatingScene';
 import { ScribeProposalFailedScene } from '../scenes/ScribeProposalFailedScene';
 import { ScribeProposalTranscriptScene } from '../scenes/ScribeProposalTranscriptScene';
@@ -508,10 +504,6 @@ export const BASE_SCENES = {
   'brand-tools': BrandToolsScene,
   'agent-brief': AgentBriefScene,
   'agent-brief-question': AgentBriefQuestionScene,
-  'planner-transcript': PlannerTranscriptScene,
-  'planner-transcript-revising': PlannerTranscriptRevisingScene,
-  'planner-transcript-replaced': PlannerTranscriptReplacedScene,
-  'planner-transcript-drawer': PlannerTranscriptDrawerScene,
   'scribe-proposal-creating': ScribeProposalCreatingScene,
   'scribe-proposal-failed': ScribeProposalFailedScene,
   'scribe-proposal-transcript': ScribeProposalTranscriptScene,
