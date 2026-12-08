@@ -8,7 +8,7 @@ Write what you want done and press Start. A Lead runs it: it plans only when the
 
 #### Where the field is
 
-- On a session's Runs place, the **Start a run** field is the page while it has no run. With runs, Runs opens the newest Lead and **New** in the head starts one.
+- On a session's Runs place, the **Start a run** field is the page while it has no run. With runs, Runs lists them and **Start a run** at the top of the list starts one.
 - **Start** in a session's New menu, and ⌘K, open the field. ⌘K also offers **Start from** each preset, which opens the field with that workflow already taken.
 - The branch page header has **Start a run on this branch**. It opens the field on Runs with that branch picked.
 - The last step of setup shows this field too, for a first task the Lead plans.
@@ -273,7 +273,7 @@ The other views of a session open from its head and from the keyboard:
 
 **Agents** lists every agent of the session as a tree, the same set as the run switcher. Each run sits with its agents under it, a Lead first, and an agent you started yourself shows as one row with its state word.
 
-- The tree follows the run you have open, or shows only what is live when nothing is open. **All runs** opens the newest Lead.
+- The tree follows the run you have open, or shows only what is live when nothing is open. **All runs** opens the list of runs.
 - Click an agent, or press Enter on it, to read it in the page beside the tree. The tree stays open with that agent selected.
 - **j** and **k** with focus on a row open the next and the previous agent.
 - A session with nothing live says "Nothing live right now".

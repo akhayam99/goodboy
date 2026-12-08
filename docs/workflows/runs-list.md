@@ -5,19 +5,20 @@
 > **Not for** the Branch
 > page itself ([../navigation/branch-page.md](../navigation/branch-page.md)).
 
-There is no list page. The Runs tab, ⌘⌥A, a saved Runs address and every
-`lensPlace` call for `workflows` open the newest Lead of the session
-(`latestRunOf`, from `autoRootsOf`), else the newest run that is not archived.
-`lensPlace` resolves it when the place is built, so a press lands once and never
-shows a list in between. A place saved before this (Runs with no run open) is
-resolved the same way when it is restored (`withLatestRun` in `restoreLocation`).
-When the agents of the session were not loaded yet, or the place came from a call
-that names no run, `RunsLanding` waits on the agents and replaces the entry with
-the newest run, so Back never returns to an empty Runs page. It never acts while
-the page is hidden under an agent or a run page (`isShown`).
+The Runs tab, ⌘⌥A, a saved Runs address and every `lensPlace` call for `workflows`
+open the list of runs (`RunsLanding`, then `RunsList`), even when the session has
+one run. A click on a row opens that Lead or agent (`openSessionRun`). Nothing
+replaces the place with the newest run.
+
+`RunsList` shows every run that is not archived, from `useSessionRuns`, grouped
+**Needs you**, **Running**, **Idle** and **Finished** (`runGroupsOf`), with a state
+dot, kind, name, origin, state word, agent count and age. **Start a run** at the top
+opens the field. The Runs count in the tab is `sessionRunCountsOf`: it counts Lead
+roots and standalone agents that are not archived, and reads "N running" while any
+of them runs. It never counts the agents under a Lead.
 
 A session with no run shows the **Start a run** field alone, on the same place.
-With runs, **New** in the head opens the field there (`runs.start` in
+With runs, **Start a run** opens the field there (`runs.start` in
 `focus.returnRows`, written by `openStartRun` and cleared once the run starts).
 Going up from a Lead, an agent or a run lands on the Overview; the Runs crumb is
 gone, so a page is never two levels under it.

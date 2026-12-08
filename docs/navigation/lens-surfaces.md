@@ -119,9 +119,9 @@ it.
 
 ## Runs
 
-**Runs opens the newest Lead.** There is no list page: the tab, the chord and a
-saved Runs address land on the newest Lead of the session, else the newest run
-that is not archived. The other runs are the switcher in the Lead's title
+**Runs opens the list of runs.** The tab, the chord and a saved Runs address land
+on the list, even with one run, and a row opens its Lead. The same runs are the
+switcher in the Lead's title
 ([workflows/runs-list.md](../workflows/runs-list.md)), one row per request from
 `sessionRunsOf` (`features/session/sessionRunsOf.ts`): workflow runs (preset and
 orchestrated), Auto conversations and agents started by hand, newest first,

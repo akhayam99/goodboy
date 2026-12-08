@@ -13,7 +13,7 @@ vi.mock('../../../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { brandId, type StepId, type WorkflowRunId } from '@goodboy/types';
 import { aSession, aWorkflowRun, anAgent } from '@goodboy/types/testing';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
@@ -99,21 +99,41 @@ describe('RunsLanding', () => {
     expect(screen.queryByRole('list', { name: 'Runs' })).toBeNull();
   });
 
-  it('replaces an empty Runs entry with the newest Lead, so Back never returns to it', async () => {
-    const latest = seedLeads();
-    useAppStore.getState().navigate({ to: sessionPlace({ sessionId: NOW_SESSION }) });
+  it('lists every run of the session, even when there is only one', () => {
+    const latest = aNowAgent({
+      key: 'only',
+      name: 'Fix the Northwind links',
+      status: 'running',
+      kind: 'auto',
+    });
+    useAppStore.setState({ sessionPhaseRuns: { [NOW_SESSION]: [{ ...latest, ordinal: 1 }] } });
     useAppStore
       .getState()
       .navigate({ to: sessionPlace({ sessionId: NOW_SESSION, lens: 'workflows' }) });
-    const before = top().size;
+    const before = top();
 
     renderPane();
+
+    expect(screen.getByRole('list', { name: 'Runs' })).not.toBeNull();
+    expect(screen.getByText('Fix the Northwind links')).not.toBeNull();
+    expect(box()).toBeNull();
+    expect(top()).toEqual(before);
+  });
+
+  it('lists every Lead and opens one on a click', async () => {
+    const latest = seedLeads();
+    useAppStore
+      .getState()
+      .navigate({ to: sessionPlace({ sessionId: NOW_SESSION, lens: 'workflows' }) });
+
+    renderPane();
+
+    expect(screen.getByText('Triage notify-relay alerts')).not.toBeNull();
+    fireEvent.click(screen.getByText('Fix the Northwind links'));
 
     await waitFor(() =>
       expect(top().place).toMatchObject({ view: { lens: 'workflows', agentId: latest.id } }),
     );
-    expect(top().size).toBe(before);
-    expect(box()).toBeNull();
   });
 
   it('keeps the form for a start request even when a Lead exists', async () => {

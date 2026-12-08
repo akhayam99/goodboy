@@ -58,7 +58,7 @@ Find an agent, and see who it is before you read its work.
 
 #### The Runs grid
 
-**Runs** in a session lists every run and every agent you started on one aligned grid, with a state dot, kind, name, origin, state word, progress, cost and age.
+**Runs** in a session lists every run and every agent you started on one aligned grid, with a state dot, kind, name, origin, state word, progress and age. It stays a list when the session has one run.
 
 - The groups are **Needs you**, **Running**, **Idle** and **Finished**, with the newest first inside each. A group header counts its rows from two.
 - **Finished** holds the done and closed agents. A reply you haven't read lifts its row and shows a dot.
@@ -344,7 +344,7 @@ Every new run from **Start a run** has a Lead, unless you named one role, and th
 #### The Lead page
 
 - A Lead uses the same words as every other row: **Running**, **Needs you**, **Idle**, **Stopped** or **Done**. A plan that waits for you reads **Needs approval**. The reason for a wait, such as a question, the limit or a failure, stands next to it.
-- The Lead page is the page of its run, inside Runs. It shows the chat and the tree of its agents. For the agent you select it also shows the record of what it was given at launch. Under 860 pixels of width the tree opens from the **Agents** count in the header.
+- The Lead page is the page of its run, inside Runs. It shows the chat, and above it an **Agents** list of every agent the Lead ran, with its role, name, state and age. A click on a row opens that agent. The list folds from its heading.
 - A run started from review comments draws no section above the chat. One line under the run name says who wrote the comment, its file and line, and whether it is open. Three comments read **3 comments · 2 open**, and your own note reads **Your note**.
 - A click on that line opens the comment beside the chat, with its actions, and the run stays on screen. With several comments the drawer says **1 of 3**. Escape closes it and returns to the line.
 - When you write to a Lead while its agents work, the note goes in at once. Its tree row reads **Not read yet**, and you can edit or remove it until the Lead reads it. Once it's read, the row leaves the list. A permission answer, an automatic continue or an answers message is never a note, and a note shows your own words, with nothing in front.

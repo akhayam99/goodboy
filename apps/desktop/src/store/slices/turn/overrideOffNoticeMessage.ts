@@ -15,4 +15,4 @@ const REASON: Readonly<Record<OverrideScope, string>> = {
 };
 
 export const overrideOffNoticeMessage = ({ provider, scope }: Params): string =>
-  `Running on ${PROVIDER_LABEL[provider]} because ${REASON[scope]}. ${PROVIDER_LABEL[provider]} is Off in Settings.`;
+  `Running on ${PROVIDER_LABEL[provider]} because ${REASON[scope]}, even though ${PROVIDER_LABEL[provider]} is Off in Settings.`;

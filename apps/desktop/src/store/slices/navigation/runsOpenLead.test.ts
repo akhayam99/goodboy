@@ -55,15 +55,15 @@ const topPlace = () => {
   return stack.entries[stack.index]?.place;
 };
 
-describe('Runs opens the latest Lead', () => {
-  it('lands the Runs tab on the newest Lead, with no list page in between', () => {
+describe('Runs opens the list of runs', () => {
+  it('lands the Runs tab on the list even when the session has Leads', () => {
     useAppStore.getState().navigate({
       to: lensPlace({ state: useAppStore.getState(), sessionId: S1, lens: 'workflows' }),
     });
 
     expect(topPlace()).toMatchObject({
       at: 'session',
-      view: { lens: 'workflows', agentId: LATEST, target: null },
+      view: { lens: 'workflows', agentId: null, target: null },
     });
   });
 
@@ -79,7 +79,7 @@ describe('Runs opens the latest Lead', () => {
     expect(crumbsOf({ state, place }).map((crumb) => crumb.label)).toEqual(['Overview', 'Lead 2']);
   });
 
-  it('opens an older address of the list on the latest Lead', async () => {
+  it('keeps an older address of the list on the list', async () => {
     const stored: Location = JSON.parse(
       JSON.stringify({
         workspaceId: WS,
@@ -95,10 +95,10 @@ describe('Runs opens the latest Lead', () => {
 
     await useAppStore.getState().restoreLocation({ location: stored });
 
-    expect(topPlace()).toMatchObject({ view: { lens: 'workflows', agentId: LATEST } });
+    expect(topPlace()).toMatchObject({ view: { lens: 'workflows', agentId: null } });
   });
 
-  it('keeps the plain Runs place when the session has no Lead and no run', () => {
+  it('keeps the plain Runs place when the session has no run', () => {
     useAppStore.setState({ sessionPhaseRuns: { [S1]: [] } });
 
     const place = lensPlace({ state: useAppStore.getState(), sessionId: S1, lens: 'workflows' });
