@@ -46,7 +46,7 @@ describe('Disclosure', () => {
     expect(onToggle).toHaveBeenCalledTimes(1);
   });
 
-  it('indents the body by the toggle padding, chevron and gap', () => {
+  it('indents the body by the chevron and gap', () => {
     render(
       <Disclosure label="Notes" isOpen onToggle={vi.fn()}>
         <p>Body</p>
@@ -55,7 +55,7 @@ describe('Disclosure', () => {
 
     expect(ICON_SIZE.control).toBe(14);
     expect(screen.getByText('Body').parentElement?.className).toContain(
-      `pl-[calc(8px+${ICON_SIZE.control}px+8px)]`,
+      `pl-[calc(${ICON_SIZE.control}px+8px)]`,
     );
   });
 });

@@ -31,6 +31,7 @@ export const Switch = ({
       'inline-flex min-h-6 items-center gap-2 rounded-full px-2 py-1 text-meta transition-colors',
       FOCUS_RING,
       checked ? 'text-foreground' : 'text-muted-foreground hover:text-foreground',
+      label === undefined && 'px-0',
       disabled && cn(DISABLED, 'hover:text-disabled-foreground'),
       className,
     )}
