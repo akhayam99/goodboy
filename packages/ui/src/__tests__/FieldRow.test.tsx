@@ -39,7 +39,7 @@ describe('FieldRow', () => {
     expect(help.className).not.toContain('leading-relaxed');
   });
 
-  it('ends every control on one right edge, with or without a menu', () => {
+  it('ends a plain control on the row edge and gives a menu its own cell', () => {
     const { container } = render(
       <>
         <FieldRow label="Theme">
@@ -55,12 +55,12 @@ describe('FieldRow', () => {
       (button) => button.textContent !== 'reset',
     );
     const [first, second] = controls.map((control) => control.nextElementSibling);
-    expect(first?.className).toContain('w-8');
+    expect(first?.className).toContain('hidden');
     expect(second?.className).toContain('w-8');
     expect(second?.querySelector('button')?.textContent).toBe('reset');
   });
 
-  it('spaces fields 16 apart outside a band and adds no padding inside one', () => {
+  it('spaces fields 16 apart outside a band and 8 apart inside one', () => {
     const { container, rerender } = render(
       <FieldRow label="Theme">
         <button type="button">Dark</button>
@@ -76,6 +76,6 @@ describe('FieldRow', () => {
       </Band>,
     );
     const row = container.querySelector('[data-band]')?.firstElementChild;
-    expect(row?.className).toContain('py-0');
+    expect(row?.className).toContain('py-1');
   });
 });
