@@ -139,7 +139,9 @@ A Lead turns its conversation into notes: the goal, what was decided, what you s
 
 A Lead has no side column: its page is the chat. Every agent the Lead starts in one turn is a row in one card, in the order it started. A turn runs from your message to your next one, so a Lead that starts agents one after another still gets one card.
 
-Each row has a mark for its state, the role, one line, the time and the cost. The time and the cost sit in two columns, so the numbers line up from row to row. While an agent runs, the time reads "1m 40s of ≈ 4m" when Goodboy has seen enough past work like it, and the plain clock when it has not. A finished row keeps its final time. A failed or stopped row says why in a few words, and the model sits in the tooltip of the role. A click opens the agent.
+Each row starts with the icon of its role, in the colour of that role, and the same colour draws its piece of the strip above. Point at a row and its piece lights up, and the other way round. After the role come one line, the provider and model the agent ran with ("Codex · GPT-5.5"), the time, the cost and, at the end, its state. A model that was not recorded leaves the provider alone. The time and the cost sit in two columns, so the numbers line up from row to row.
+
+While an agent runs, the time reads "1m 40s of ≈ 4m" when Goodboy has seen enough past work like it, and the plain clock when it has not. A finished row keeps its final time. A failed or stopped row says why in a few words. A click opens the agent.
 
 The short messages the Lead writes between starts fold into one faint **Lead** line at the top of the card, with a count. Click it to read them. The Lead's last message of the turn and every question stay in the chat.
 
@@ -193,7 +195,7 @@ A Lead run and every agent under it share one page, with one session head and no
 
 #### Using the page
 
-- In the chat, the agents the Lead started in a turn are the rows of one card. A row shows its state, role, line, time and cost, and **Open** is a click on the row. The model is the tooltip of the role.
+- In the chat, the agents the Lead started in a turn are the rows of one card. A row shows its role icon, line, provider and model, time, cost and state, and **Open** is a click on the row.
 - A page has one **Stop**. On a running agent it sits in the box you type in. **Esc** goes up one crumb.
 - A step of an older run has no run crumb, so the session name comes first. A deep agent keeps the session name and its parent, and the crumbs between them fold into one **…** that lists them.
 

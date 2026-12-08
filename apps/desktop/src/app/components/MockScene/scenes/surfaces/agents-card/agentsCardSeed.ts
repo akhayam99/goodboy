@@ -8,6 +8,7 @@ import {
 } from '@goodboy/types';
 import { sceneClock } from '../../../sceneClock';
 import { agentsCardFactsOf, type AgentsCardFacts } from './agentsCardFactsSeed';
+import { agentsCardRouteOf } from './agentsCardRoutes';
 import type { AgentsCardCount, AgentsCardPhase, AgentsCardStateName } from './agentsCardTypes';
 import {
   AUTO_ROOT_ID,
@@ -165,6 +166,7 @@ const delegationOf = ({ spec, state, index, template, isPushed }: ParamsOf): Aut
     slot: 0,
     role: spec.role,
     request: { task: spec.task, reason: 'Part of the rounding fix in ledger-core.' },
+    routing: { ...agentsCardRouteOf({ role: spec.role }), reason: 'chosen for the role' },
     state: isSettled
       ? 'settled'
       : state === 'asking'

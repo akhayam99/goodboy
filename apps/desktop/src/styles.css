@@ -176,21 +176,21 @@
 
   --color-agent-generic: oklch(0.78 0.12 17);
   --color-agent-auto: oklch(0.78 0.12 170);
-  --color-agent-scout: oklch(0.78 0.12 233);
+  --color-agent-scout: oklch(0.78 0.12 345);
   --color-agent-planner: oklch(0.78 0.12 295);
   --color-agent-implementer: oklch(0.78 0.12 158);
   --color-agent-debugger: oklch(0.78 0.12 84);
   --color-agent-tester: oklch(0.78 0.12 188);
   --color-agent-reviewer: oklch(0.78 0.12 213);
   --color-agent-pr-reviewer: oklch(0.78 0.112 275);
-  --color-agent-docs: oklch(0.78 0.12 62);
+  --color-agent-docs: oklch(0.78 0.112 255);
   --color-agent-report: oklch(0.78 0.12 328);
   --color-agent-resolver: oklch(0.78 0.12 130);
-  --color-agent-rewriter: oklch(0.78 0.12 40);
-  --color-agent-scribe: oklch(0.78 0.112 255);
+  --color-agent-rewriter: oklch(0.78 0.12 200);
+  --color-agent-scribe: oklch(0.78 0.12 62);
   --color-agent-ci-debugger: oklch(0.78 0.12 225);
-  --color-agent-ci-fixer: oklch(0.78 0.12 200);
-  --color-agent-wireframe: oklch(0.78 0.12 345);
+  --color-agent-ci-fixer: oklch(0.78 0.12 40);
+  --color-agent-wireframe: oklch(0.78 0.12 233);
 
   /* Syntax palette for the diff viewer (dark). On-brand hues, readable on the
      charcoal canvas. Unmapped languages fall back to foreground (no token). */
@@ -860,21 +860,21 @@ html[data-theme='light'] {
   --color-identity-8: oklch(0.51 0.086 198);
   --color-agent-generic: oklch(0.465 0.13 17);
   --color-agent-auto: oklch(0.465 0.092 170);
-  --color-agent-scout: oklch(0.465 0.096 233);
+  --color-agent-scout: oklch(0.465 0.13 345);
   --color-agent-planner: oklch(0.465 0.13 295);
   --color-agent-implementer: oklch(0.465 0.108 158);
   --color-agent-debugger: oklch(0.465 0.096 84);
   --color-agent-tester: oklch(0.465 0.08 188);
   --color-agent-reviewer: oklch(0.465 0.08 213);
   --color-agent-pr-reviewer: oklch(0.465 0.13 275);
-  --color-agent-docs: oklch(0.465 0.106 62);
+  --color-agent-docs: oklch(0.465 0.13 255);
   --color-agent-report: oklch(0.465 0.13 328);
   --color-agent-resolver: oklch(0.465 0.126 130);
-  --color-agent-rewriter: oklch(0.465 0.13 40);
-  --color-agent-scribe: oklch(0.465 0.13 255);
+  --color-agent-rewriter: oklch(0.465 0.078 200);
+  --color-agent-scribe: oklch(0.465 0.106 62);
   --color-agent-ci-debugger: oklch(0.465 0.088 225);
-  --color-agent-ci-fixer: oklch(0.465 0.078 200);
-  --color-agent-wireframe: oklch(0.465 0.13 345);
+  --color-agent-ci-fixer: oklch(0.465 0.13 40);
+  --color-agent-wireframe: oklch(0.465 0.096 233);
   --color-focus-ring: oklch(0.548 0.205 259);
   --color-syntax-keyword: oklch(0.47 0.17 300);
   --color-syntax-string: oklch(0.45 0.124 150);

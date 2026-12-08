@@ -353,7 +353,7 @@ describe('the live child card', () => {
     renderLines({ view: aView({ phase: 'done', delegations: [SETTLED_PLAN] }), onOpenChild });
     const row = screen.getByRole('listitem');
     within(row).getByText('A three part plan.');
-    within(row).getByRole('img', { name: 'Done' });
+    expect(row.querySelector('[data-agents-state="done"]')?.textContent).toBe('Done');
     expect(within(row).getAllByRole('button', { name: /^Open / })).toHaveLength(1);
     expect(within(row).queryByText('Open')).toBeNull();
     fireEvent.click(within(row).getByRole('button', { name: /^Open / }));

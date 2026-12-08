@@ -13,6 +13,7 @@ import {
 } from '@goodboy/types';
 import { sceneClock } from '../../../sceneClock';
 import { AUTO_ROOT_ID, AUTO_SESSION } from '../../u24/autoSceneSeed';
+import { agentsCardRouteOf } from './agentsCardRoutes';
 import type { AgentsCardPhase, AgentsCardStateName } from './agentsCardTypes';
 
 const clock = sceneClock({ anchor: '2026-10-13T12:21:00.000Z' });
@@ -208,16 +209,18 @@ const telemetryOf = ({ picks }: Pick<FactsParams, 'picks'>): ReadonlyArray<Telem
 const spansOf = ({ picks }: Pick<FactsParams, 'picks'>): ReadonlyArray<MeasuredTurnSpan> =>
   picks.filter(isSettled).map(({ state, index }) => {
     const startedAtMs = startMsOf({ index });
+    const role = ROLES[index] ?? 'implementer';
+    const route = agentsCardRouteOf({ role });
     return {
       agentId: agentOf({ index }),
       parentAgentId: AUTO_ROOT_ID,
       agentStatus: state === 'failed' ? 'failed' : 'completed',
       workflowRunId: null,
       isOrchestratedRunDone: false,
-      stepRole: ROLES[index] ?? 'implementer',
-      provider: PROVIDER,
-      model: MODEL,
-      effort: EFFORT,
+      stepRole: role,
+      provider: route.provider,
+      model: route.model,
+      effort: route.effort === '' ? null : route.effort,
       startedAtMs,
       endedAtMs: startedAtMs + (RUN_SECONDS[index] ?? 80) * 1_000,
       endReason: state === 'failed' ? 'failed' : 'succeeded',
@@ -237,9 +240,10 @@ const historyOf = ({ template }: Pick<FactsParams, 'template'>): DurationHistory
     steps: roles.flatMap((role) =>
       HISTORY_MINUTES.map((minutes) => ({
         role,
-        provider: PROVIDER,
-        model,
-        effort,
+        provider: agentsCardRouteOf({ role }).provider,
+        model: agentsCardRouteOf({ role }).model === '' ? model : agentsCardRouteOf({ role }).model,
+        effort:
+          agentsCardRouteOf({ role }).effort === '' ? effort : agentsCardRouteOf({ role }).effort,
         activeMs: minutes * 60_000,
         costUsd: 0.25,
         endedAtMs: ms({ time: '12:00:00' }),

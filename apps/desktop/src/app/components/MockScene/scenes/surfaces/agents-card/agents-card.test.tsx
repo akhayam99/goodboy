@@ -142,10 +142,31 @@ describe('the agents card scenes', () => {
     );
     expect(roles).toEqual(['implementer', 'tester', 'ci-fixer']);
     const running = container.querySelector('[data-segment="running"]');
-    expect(running?.getAttribute('data-tone')).toBe('success');
+    expect(running?.getAttribute('data-hue')).toBe('tester');
     expect(running?.querySelector('[data-segment-base]')?.getAttribute('data-translucent')).toBe(
       'true',
     );
+  });
+
+  it('names the provider and model of each row, from the run record', async () => {
+    const { container } = mount({ id: 'agents-card-3-running-dark' });
+
+    await screen.findByText('1 of 3 done', undefined, WAIT);
+    const models = [...container.querySelectorAll('[data-agents-model]')].map(
+      (node) => node.textContent,
+    );
+    expect(models).toEqual(['Codex · GPT-5.5', 'Claude · Sonnet 5.5', 'Codex · GPT-5.5']);
+  });
+
+  it('shows the provider alone for a record with no model', async () => {
+    const { container } = mount({ id: 'agents-card-10-running-light' });
+
+    await screen.findByText('4 of 10 done', undefined, WAIT);
+    const models = new Set(
+      [...container.querySelectorAll('[data-agents-model]')].map((node) => node.textContent),
+    );
+    expect(models.has('Claude')).toBe(true);
+    expect(models.has('Claude · Opus 5.5')).toBe(true);
   });
 
   it('shows a cost on each row that has spent', async () => {
