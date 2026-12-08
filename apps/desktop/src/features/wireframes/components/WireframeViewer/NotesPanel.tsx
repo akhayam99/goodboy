@@ -19,7 +19,11 @@ export const NotesPanel = ({
   onOpenScreen,
   onClose,
 }: Props) => (
-  <aside aria-label="Notes" data-testid="wireframe-notes" className="flex min-w-0 flex-col gap-3">
+  <aside
+    aria-label="Notes"
+    data-testid="wireframe-notes"
+    className="flex min-w-0 flex-col gap-default"
+  >
     <div className="flex items-center justify-between gap-2">
       <h3>
         <Eyebrow label="Notes" />

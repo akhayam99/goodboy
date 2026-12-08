@@ -251,7 +251,7 @@ export const ArtifactDocumentShell = ({ sessionId, subject, agents }: Props) => 
       <div
         data-testid="artifact-shell"
         data-artifact-kind={artifact.kind}
-        className="flex min-w-0 flex-col gap-4"
+        className="flex min-w-0 flex-col gap-default"
       >
         {alert === null ? null : (
           <span role="alert" className="text-meta text-danger">

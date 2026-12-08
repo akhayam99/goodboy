@@ -24,7 +24,7 @@ export const PairingCode = ({ info, isLoading, error, remaining, total, onMint }
   if (isLoading && info === null) {
     return (
       <div
-        className="flex flex-col items-center gap-3"
+        className="flex flex-col items-center gap-default"
         role="status"
         aria-label="Generating pairing code"
       >
@@ -38,7 +38,7 @@ export const PairingCode = ({ info, isLoading, error, remaining, total, onMint }
   }
   if (error !== null) {
     return (
-      <div className="flex size-[300px] flex-col items-center justify-center gap-3">
+      <div className="flex size-[300px] flex-col items-center justify-center gap-default">
         <p role="alert" className="text-center text-meta text-danger">
           {error}
         </p>
@@ -53,9 +53,9 @@ export const PairingCode = ({ info, isLoading, error, remaining, total, onMint }
   }
   return (
     <>
-      <div className="flex flex-col items-center gap-3">
+      <div className="flex flex-col items-center gap-default">
         <div
-          className="size-[244px] rounded-lg border border-border-soft bg-white p-4 shadow-lg [&>svg]:h-full [&>svg]:w-full"
+          className="size-[244px] rounded-lg border border-border-soft bg-white p-4 [&>svg]:h-full [&>svg]:w-full"
           dangerouslySetInnerHTML={{ __html: info.svg }}
         />
         <div className="flex w-[244px] flex-col items-center gap-2">
@@ -78,7 +78,7 @@ export const PairingCode = ({ info, isLoading, error, remaining, total, onMint }
         </div>
       </div>
 
-      <div className="flex flex-col items-center gap-3">
+      <div className="flex flex-col items-center gap-default">
         <Button variant="secondary" size="sm" onClick={onMint}>
           <RefreshCw size={ICON_SIZE.row} aria-hidden /> New code
         </Button>

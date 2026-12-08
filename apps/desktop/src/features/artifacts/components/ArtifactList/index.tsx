@@ -121,7 +121,7 @@ export const ArtifactList = ({
         data-drop-composer
         data-testid="artifact-lens-drop"
         data-dragging={isDragging}
-        className="flex min-w-0 flex-col gap-3"
+        className="flex min-w-0 flex-col gap-default"
       >
         {importer.pending === null ? null : (
           <WireframeImportNotice

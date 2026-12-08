@@ -51,7 +51,7 @@ export const PlanPartDrawer = ({ sessionId, planId, index, onClose }: Props) => 
       iconClassName="text-muted-foreground"
       onClose={onClose}
     >
-      <div data-testid="plan-part-drawer" className="flex min-w-0 flex-col gap-6">
+      <div data-testid="plan-part-drawer" className="flex min-w-0 flex-col gap-section">
         <div className="flex min-w-0 flex-col gap-1">
           <h3 className="text-title text-foreground">{row.title}</h3>
           {carrier === null ? (
@@ -76,7 +76,7 @@ export const PlanPartDrawer = ({ sessionId, planId, index, onClose }: Props) => 
         {row.doneWhen.length === 0 ? null : (
           <section aria-label="Done when" className="flex min-w-0 flex-col gap-2">
             <SectionHeader label="Done when" />
-            <ul className="flex min-w-0 list-disc flex-col gap-1 pl-5 text-body text-foreground">
+            <ul className="flex min-w-0 list-disc flex-col gap-1 pl-6 text-body text-foreground">
               {row.doneWhen.map((check) => (
                 <li key={check}>{check}</li>
               ))}

@@ -25,7 +25,7 @@ export const BellRows = ({
   if (isLoading) {
     return (
       <div
-        className="flex flex-col gap-3 px-3 py-3"
+        className="flex flex-col gap-default px-3 py-4"
         role="status"
         aria-label="Loading notifications"
       >

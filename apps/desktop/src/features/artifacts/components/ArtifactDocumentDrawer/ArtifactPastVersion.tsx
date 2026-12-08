@@ -46,8 +46,8 @@ export const ArtifactPastVersion = ({ artifactId, revision, latest, onOpenCurren
   }, [artifactId, revision, loadAttempt]);
 
   return (
-    <div data-testid="plan-drawer-past" className="flex min-w-0 flex-col gap-4">
-      <div className="flex min-w-0 items-center justify-between gap-3 rounded-md bg-hover px-3 py-2 text-meta text-muted-foreground">
+    <div data-testid="plan-drawer-past" className="flex min-w-0 flex-col gap-default">
+      <div className="flex min-w-0 items-center justify-between gap-tight rounded-md bg-hover px-3 py-2 text-meta text-muted-foreground">
         <span className="min-w-0 truncate">{`Version ${revision}, replaced by v${latest}`}</span>
         <Button variant="ghost" size="sm" onClick={onOpenCurrent}>
           {`Open v${latest}`}

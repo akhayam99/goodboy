@@ -38,7 +38,7 @@ export const ArtifactPlanBody = ({
 
   return (
     <PlanCommentsProvider sessionId={plan.sessionId} plan={plan} onSent={onSent}>
-      <div data-testid="plan-body" className="flex min-w-0 flex-1 flex-col gap-6">
+      <div data-testid="plan-body" className="flex min-w-0 flex-1 flex-col gap-section">
         {hasLead ? <PlanProse text={body.lead} section="lead" measure={measure} /> : null}
         <PlanParts
           sessionId={plan.sessionId}

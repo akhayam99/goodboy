@@ -18,7 +18,7 @@ export const PhonePreview = () => (
     data-iphone-preview=""
     className="mask-fade-y h-75 w-54 shrink-0 overflow-hidden rounded-t-lg border border-b-0 border-border bg-subtle [--fade-bottom:6rem]"
   >
-    <div className="flex flex-col gap-2 p-3">
+    <div className="flex flex-col gap-2 p-default">
       <div className="flex items-center justify-between text-chip text-foreground">
         <span className="tabular-nums">9:41</span>
         <span className="h-4 w-14 rounded-md bg-foreground" />

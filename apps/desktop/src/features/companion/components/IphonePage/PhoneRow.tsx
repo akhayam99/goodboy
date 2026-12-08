@@ -49,7 +49,7 @@ export const PhoneRow = ({
   const state = phoneStateOf({ phone });
 
   return (
-    <div className="flex w-full items-start gap-3" role="group" aria-label={phone.name}>
+    <div className="flex w-full items-start gap-default" role="group" aria-label={phone.name}>
       <span className="flex h-5 shrink-0 items-center text-muted-foreground">
         <Smartphone size={ICON_SIZE.control} aria-hidden />
       </span>

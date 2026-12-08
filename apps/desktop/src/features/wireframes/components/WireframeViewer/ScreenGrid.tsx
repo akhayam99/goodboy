@@ -17,7 +17,7 @@ export const ScreenGrid = ({ stageId, screens, currentScreenId, onOpenScreen }: 
   <section
     aria-label="Screens"
     data-testid="wireframe-screen-grid"
-    className="flex min-w-0 flex-col gap-3"
+    className="flex min-w-0 flex-col gap-default"
   >
     <div className="flex items-baseline gap-2">
       <h3>
@@ -25,7 +25,7 @@ export const ScreenGrid = ({ stageId, screens, currentScreenId, onOpenScreen }: 
       </h3>
       <span className="tabular-nums text-meta text-muted-foreground">{screens.length}</span>
     </div>
-    <ol className="flex flex-wrap items-start gap-6">
+    <ol className="flex flex-wrap items-start gap-default">
       {screens.map((screen, index) => {
         const width = VIEWPORT_WIDTH[screen.viewport];
         const height = VIEWPORT_MIN_HEIGHT[screen.viewport];

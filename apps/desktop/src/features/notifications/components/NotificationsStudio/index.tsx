@@ -223,7 +223,7 @@ export const NotificationsStudio = ({ onClose }: Props) => {
                     />
                   )}
                   {days.length > 0 && (
-                    <div className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-default">
                       {days.map((entry) => (
                         <section
                           key={entry.day}
@@ -261,7 +261,7 @@ export const NotificationsStudio = ({ onClose }: Props) => {
                     </div>
                   )}
                   {hasOlder && notifications.length > 0 && (
-                    <div className="flex items-center justify-between gap-3 px-3 text-meta text-muted-foreground">
+                    <div className="flex items-center justify-between gap-tight px-3 text-meta text-muted-foreground">
                       <span className="tabular-nums">
                         Showing {loadedMatching} of {counts.matching}
                       </span>

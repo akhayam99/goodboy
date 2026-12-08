@@ -49,7 +49,7 @@ export const ArtifactContextDisclosure = ({
       </span>
     }
   >
-    <div className="flex min-w-0 flex-col gap-4 pb-2">
+    <div className="flex min-w-0 flex-col gap-default pb-2">
       {children}
       <span className="text-meta text-muted-foreground">{repoLine}</span>
       <ul className="flex min-w-0 flex-col gap-2">

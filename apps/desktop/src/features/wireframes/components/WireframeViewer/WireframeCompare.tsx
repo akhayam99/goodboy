@@ -127,7 +127,7 @@ export const WireframeCompare = ({
   };
 
   return (
-    <div data-testid="wireframe-compare" className="@container flex min-w-0 flex-col gap-3">
+    <div data-testid="wireframe-compare" className="@container flex min-w-0 flex-col gap-default">
       <div
         data-testid="wireframe-compare-bar"
         className="flex min-w-0 flex-wrap items-center gap-2"
@@ -155,14 +155,14 @@ export const WireframeCompare = ({
           Exit
         </Button>
       </div>
-      <div className="grid min-w-0 grid-cols-1 gap-4 @[1100px]:grid-cols-[200px_minmax(0,1fr)]">
+      <div className="grid min-w-0 grid-cols-1 gap-default @[1100px]:grid-cols-[200px_minmax(0,1fr)]">
         <ScreenRail
           entries={railEntries}
           current={{ screenId, state: null }}
           onOpen={(page) => setPicked(page.screenId)}
         />
-        <div className="flex min-w-0 flex-col gap-4">
-          <div className="grid min-w-0 grid-cols-2 gap-4">
+        <div className="flex min-w-0 flex-col gap-default">
+          <div className="grid min-w-0 grid-cols-2 gap-default">
             <CompareSide
               frameRef={beforeFrame}
               artifact={artifact}

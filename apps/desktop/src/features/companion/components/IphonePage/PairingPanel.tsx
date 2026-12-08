@@ -24,8 +24,8 @@ type Props = {
 
 export const PairingPanel = ({ info, isLoading, error, remaining, total, onMint }: Props) => (
   <Band inset="content" label={NAMES.pairIphone} ariaLabel={NAMES.pairIphone} headingLevel={2}>
-    <div className="flex flex-wrap items-center gap-8">
-      <div className="flex flex-col items-center gap-3">
+    <div className="flex flex-wrap items-center gap-section">
+      <div className="flex flex-col items-center gap-default">
         <PairingCode
           info={info}
           isLoading={isLoading}
@@ -35,7 +35,7 @@ export const PairingPanel = ({ info, isLoading, error, remaining, total, onMint 
           onMint={onMint}
         />
       </div>
-      <div className="flex max-w-[22rem] flex-col gap-3">
+      <div className="flex max-w-[22rem] flex-col gap-default">
         <NumberedSteps steps={PAIRING_STEPS} className="text-ui text-muted-foreground" />
         <p className="text-meta text-muted-foreground">{NEW_PHONE_NOTE}</p>
       </div>

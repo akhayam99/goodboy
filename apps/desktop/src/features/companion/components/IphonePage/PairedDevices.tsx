@@ -45,8 +45,8 @@ export const PairedDevices = ({
   const [isConfirming, setIsConfirming] = useState(false);
 
   return (
-    <section aria-label="Paired iPhones" className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-3">
+    <section aria-label="Paired iPhones" className="flex flex-col gap-default">
+      <div className="flex items-center justify-between gap-tight">
         <SectionLabel label="Paired iPhones" count={enrolled} headingLevel={2} />
         {phones.length < 2 ? null : (
           <ConfirmPopover
@@ -75,7 +75,7 @@ export const PairedDevices = ({
           />
         )}
       </div>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-default">
         {phones.map((phone) => (
           <PhoneRow
             key={phone.id}

@@ -53,7 +53,10 @@ export const ReportStudio = ({ sessionId, artifact }: Props) => {
     <div
       ref={layoutRef}
       data-testid="report-studio"
-      className={cn('flex min-w-0', hasOutline && isOutlineAside ? 'gap-8' : 'flex-col gap-3')}
+      className={cn(
+        'flex min-w-0',
+        hasOutline && isOutlineAside ? 'gap-section' : 'flex-col gap-default',
+      )}
     >
       {hasOutline && isOutlineAside ? (
         <aside
@@ -78,7 +81,7 @@ export const ReportStudio = ({ sessionId, artifact }: Props) => {
           onSelect={scrollToHeading}
         />
       ) : null}
-      <div ref={bodyRef} className="flex min-w-0 flex-1 flex-col gap-3">
+      <div ref={bodyRef} className="flex min-w-0 flex-1 flex-col gap-default">
         <ReportRegenerateBar sessionId={sessionId} artifact={artifact} />
         <div className="print-sheet" data-medium="screen">
           <ArtifactDocument artifact={artifact} medium="screen" workspaceName={workspaceSlug} />

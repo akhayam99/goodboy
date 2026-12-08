@@ -30,7 +30,7 @@ export const NotificationRowDetail = ({ notifications }: Props) => {
   const hasActions = retryAction != null || canReport;
 
   return (
-    <div className="flex flex-col gap-2 pb-3 pl-10 pr-3">
+    <div className="flex flex-col gap-2 pb-4 pl-11 pr-3">
       {hasBody && (
         <p className="whitespace-pre-wrap break-words text-meta text-muted-foreground">
           {latest.body}
@@ -42,7 +42,7 @@ export const NotificationRowDetail = ({ notifications }: Props) => {
             <li
               key={entry.id}
               className={cn(
-                'relative flex h-6 items-center justify-between gap-3 pl-4 text-meta text-muted-foreground',
+                'relative flex h-6 items-center justify-between gap-tight pl-4 text-meta text-muted-foreground',
                 'before:absolute before:left-0 before:top-0 before:h-1/2 before:w-2.5 before:rounded-bl-md before:border-b before:border-l before:border-border',
                 index < older.length - 1 &&
                   'after:absolute after:left-0 after:top-0 after:h-full after:border-l after:border-border',

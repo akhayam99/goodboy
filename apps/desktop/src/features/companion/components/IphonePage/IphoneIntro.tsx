@@ -18,7 +18,7 @@ const POINTS = [
 export const IphoneIntro = () => (
   <section aria-label="What your iPhone does" className="flex flex-col gap-2">
     <SectionLabel label="What your iPhone does" headingLevel={2} />
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col gap-default">
       {POINTS.map(({ title, body }) => (
         <li key={title} className="flex flex-col">
           <span className="text-ui text-foreground">{title}</span>
