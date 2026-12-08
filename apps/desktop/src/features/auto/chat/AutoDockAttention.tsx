@@ -1,6 +1,6 @@
 import { CHECK_STATE } from '../../../store/slices/notifications/errorRecovery';
 import { useRef } from 'react';
-import type { Agent, SessionId } from '@goodboy/types';
+import type { SessionId } from '@goodboy/types';
 import { Button, formatUsd, type Tone } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
@@ -14,7 +14,6 @@ import { useAutoTreeCap } from './useAutoTreeCap';
 type Props = {
   readonly sessionId: SessionId;
   readonly view: AutoTreeView;
-  readonly rootAgent: Agent;
   readonly facts: TailFacts;
   readonly tone: Tone;
   readonly actions: AutoTreeActions;
@@ -30,8 +29,7 @@ const moveLabelOf = ({ action, raisedTo }: LabelParams): string =>
     ? `Raise to ${formatUsd(raisedTo)}`
     : action.label;
 
-export const AutoDockAttention = ({ sessionId, view, rootAgent, facts, tone, actions }: Props) => {
-  const openDrawer = useAppStore((state) => state.openDrawer);
+export const AutoDockAttention = ({ sessionId, view, facts, tone, actions }: Props) => {
   const reportError = useAppStore((state) => state.reportError);
   const saveCap = useAutoTreeCap({ sessionId, treeId: view.tree.id });
   const isRaisingRef = useRef(false);
@@ -63,8 +61,6 @@ export const AutoDockAttention = ({ sessionId, view, rootAgent, facts, tone, act
     raiseLimit: () => void raise(),
     changeLimit: () =>
       window.dispatchEvent(new Event(autoLimitOpenEvent({ treeId: view.tree.id }))),
-    viewTranscript: () =>
-      openDrawer({ kind: 'transcript', sessionId, payload: { agentId: rootAgent.id } }),
   };
   const moves = facts.actions.filter((action) => action.id !== 'stopAuto');
   const filled = moves.filter(({ id }) => id === 'retry' || id === 'raiseLimit');

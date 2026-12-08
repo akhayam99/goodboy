@@ -4,7 +4,11 @@ import { Chip } from '@goodboy/ui';
 import type { InsertionReply } from '../../../../../shared/types/transcriptInsertion';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import { AutoArtifactRow } from '../../AutoArtifactRow';
-import { AutoChildCard } from '../../AutoChildCard';
+import { AgentsCardInset } from '../../AgentsCardInset';
+import { AgentsCardRow } from '../../AgentsCardRow';
+import { agentEstimateKeyOf } from '../../agentEstimateKeyOf';
+import { useAgentSpendById } from '../../../../../shared/hooks/useAgentSpendById';
+import { spendTextOf } from '../../../../../shared/utils/spendTextOf';
 import { isAutoPlanStartedOf } from '../../../isAutoPlanStartedOf';
 import { isAutoTreeAtRestOf } from '../../isAutoTreeAtRestOf';
 import { revisionWordOf } from '../../revisionWordOf';
@@ -48,6 +52,7 @@ export const AutoTrace = ({
 }: Props) => {
   const [openFolds, setOpenFolds] = useState<ReadonlySet<string>>(new Set());
   const publishing = usePublishAct();
+  const spend = useAgentSpendById({ sessionId });
   const items = useMemo(() => traceItemsOf({ nodes: trace.nodes }), [trace]);
   const isFinished = isAutoTreeAtRestOf({ view });
   const isPlanStarted = isAutoPlanStartedOf({ view });
@@ -118,24 +123,29 @@ export const AutoTrace = ({
           const artifacts = delegationArtifactsOf({ view, delegationId: node.delegation.id });
           return (
             <li key={item.key} className="flex min-w-0 flex-col gap-1">
-              <AutoChildCard
+              <AgentsCardRow
                 sessionId={sessionId}
                 delegation={node.delegation}
                 card={node.card}
                 name={node.title}
                 revision={revisionWordOf({ card: node.card })}
                 stepLabel={node.step.label}
-                isTinted={node.state === 'running'}
+                estimateKey={agentEstimateKeyOf({ delegation: node.delegation, card: node.card })}
+                costText={spendTextOf({ spentUsd: spend.get(node.card.childAgentId) ?? 0 })}
+                isEntering={false}
+                isSettling={false}
                 onOpen={onOpenChild}
               />
               {artifacts.length === 0 ? null : (
-                <ul aria-label="Artifacts" className="flex min-w-0 flex-col gap-1 px-3">
-                  {artifacts.map((link) => (
-                    <li key={link.artifactId} className="min-w-0">
-                      <AutoArtifactRow link={link} onOpen={onOpenArtifact} />
-                    </li>
-                  ))}
-                </ul>
+                <AgentsCardInset>
+                  <ul aria-label="Artifacts" className="flex min-w-0 flex-col gap-1">
+                    {artifacts.map((link) => (
+                      <li key={link.artifactId} className="min-w-0">
+                        <AutoArtifactRow link={link} onOpen={onOpenArtifact} />
+                      </li>
+                    ))}
+                  </ul>
+                </AgentsCardInset>
               )}
             </li>
           );

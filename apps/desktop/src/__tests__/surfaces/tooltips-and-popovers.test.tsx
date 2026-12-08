@@ -21,7 +21,7 @@ import { ContextMenu, POPOVER_WIDTH_PX, SHELL_GUTTER_PX } from '@goodboy/ui';
 import { ToastProvider } from '../../shared/components/Toast';
 import { ObjectMenuProvider } from '../../features/actions/components/ObjectMenuProvider';
 import { aDelegation, FIXTURE_SESSION } from '../../features/auto/testing/autoViewFixtures';
-import { AutoChildCard } from '../../features/auto/chat/AutoChildCard';
+import { AgentsCardRow } from '../../features/auto/chat/AgentsCardRow';
 import { delegationCardOf } from '../../features/auto/chat/delegationCardOf';
 import { FilterButton } from '../../shared/components/FilterButton';
 import { RoutingPicker } from '../../shared/components/RoutingPicker';
@@ -228,18 +228,22 @@ describe('a cut title in a row is reachable by hover and by keyboard', () => {
     render(
       <ToastProvider>
         <ObjectMenuProvider>
-          <AutoChildCard
+          <AgentsCardRow
             sessionId={FIXTURE_SESSION}
             delegation={delegation}
             card={card}
             name={LONG_TITLE}
             revision={null}
+            estimateKey={null}
+            costText={null}
+            isEntering={false}
+            isSettling={false}
             onOpen={onOpen}
           />
         </ObjectMenuProvider>
       </ToastProvider>,
     );
-    return { title: screen.getByText(LONG_TITLE), tip: card.task ?? LONG_TITLE };
+    return { title: screen.getByText(LONG_TITLE), tip: LONG_TITLE };
   };
 
   it('opens the full title in a tooltip on hover and still opens the row from a click on it', () => {

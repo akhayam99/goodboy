@@ -15,8 +15,7 @@ reload draws the same lines. One Lead turn is one list, and a turn ends at your
 next message. An agent shows once, in its latest state (`turnAgentsOf`).
 
 - A settled line is bare: role chip, the task Auto gave and **Open**.
-- A line in flight (`AutoChildCard`, facts from `autoChildCardFactsOf`, no
-  coloured side border) adds the state word in its meaning's colour
+- A line in flight (`AgentsCardRow`) adds the state word in its meaning's colour
   (`AUTO_STATE_TONE`) and the active work time.
 - A revision reads "revising v2", then "v2 ready".
 - A child that waits for an OK carries the **Next step** card
@@ -85,24 +84,19 @@ stays. **Retry** after the child left reloads the trees, sends nothing and says
 
 ## What the agents reported
 
-One result has one place: its card on the turn card (`AutoDelegationLines`,
-`AutoChildCard`). The card has three lines, read by `agentCardOf` from the
-envelope the child sent back (`declared.envelope`: verdict, said, needs, notes),
-read by `storedEnvelopeOf` and worded by `verdictWordOf`, the same two the Lead's report uses:
+One result has one place: its row on the turn card (`AutoDelegationLines`,
+`AgentsCardRow`), the same row the trace draws. The row reads one line, taken by
+`agentRowLineOf` from the envelope the child sent back (`declared.envelope`:
+verdict, said, needs, notes), read by `storedEnvelopeOf` and worded by
+`verdictWordOf`, the same two the Lead's report uses: what it said when it is
+done, the reason when it failed, stopped or needs you, else its name. In a
+workflow the step number leads the row (`stepLabel`). A red check run turns an
+`ok` into `not ok`. The row has no Transcript or Changes button: **Open in
+Changes** is in the agent's menu, and the agent's page shows everything the
+agent did.
 
-1. The role glyph, the name, the verdict (`ok`, `not ok` or `blocked`, drawn by
-   `AgentCardVerdict`) and the clock. A red check run turns an `ok` into `not ok`.
-   A stopped agent has no verdict and keeps its state word.
-2. What it said, one sentence, and under it what it needs when the verdict is
-   not `ok`. While it runs, this line is its live line (`useAgentLiveLine`, from
-   `agentStepPhraseOf`).
-3. What changed (the count of the files the agent changed itself, with their added and removed lines when the app counted the same files), who ran the checks (**Agent said** or **App
-   ran**), then **Transcript** and **Changes**. **Changes** shows only when files
-   changed and opens the whole diff of the agent's worktree
-   (`useAgentChangesOpen`), or the agent's page when the worktree is not known.
-
-A result with no stored envelope keeps the card it always had: the state word and
-the outcome line `delegationResultOf` computes. The whole card opens the child.
+A result with no stored envelope keeps the row it always had: the state word and
+the outcome line `delegationResultOf` computes. The whole row opens the child.
 Under it sit the artifacts the child delivered (`delegationArtifactsOf`,
 `AutoArtifactRow`), none while a plan waits for approval, because its ask is on
 the line.

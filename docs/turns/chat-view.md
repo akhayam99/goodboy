@@ -90,7 +90,7 @@ permission events). One `usage` item merges every `usage` event of a `runId`
   requests" in place of the cost (`premiumRequestsLabelOf`).
 
 `usageFigures` and `usageDetailRows` (`chat/utils/`) are the only places the
-detail numbers are computed, shared by `TurnFooter` and `AgentUsageFooter`. A
+detail numbers are computed, used by `TurnFooter`. A
 row with nothing to show renders a dash and a screen-reader reason, never a
 blank.
 
@@ -126,8 +126,6 @@ model; the effort and the route are in the line's hover, and nothing hides a rep
 - A `done` footer's glyph is the provider's. Clicking it (or `ⓘ`) opens
   `TurnFooterDetail`, an `AnchoredPopover` with tokens, cache share and context
   window.
-- The transcript pane's agent total (`AgentUsageFooter`) keeps the full
-  `UsageStatsRow`.
 - The detail's `useDropdown` sets `width: 'w-max'` and
   `maxWidth: USAGE_CARD_MAX_WIDTH`. Without a `width` the dropdown takes the
   narrow trigger's width and the `Popover` surface (`overflow-x-hidden`) clips

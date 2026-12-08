@@ -20,7 +20,7 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import { aDelegation, FIXTURE_SESSION } from '../testing/autoViewFixtures';
-import { AutoChildCard } from './AutoChildCard';
+import { AgentsCardRow } from './AgentsCardRow';
 import { delegationCardOf } from './delegationCardOf';
 
 let useAppStore: StoryStore;
@@ -67,12 +67,17 @@ const show = ({ onOpen = vi.fn() }: ShowParams = {}) => {
   render(
     <ToastProvider>
       <ObjectMenuProvider>
-        <AutoChildCard
+        <AgentsCardRow
           sessionId={FIXTURE_SESSION}
           delegation={delegation}
           card={delegationCardOf({ delegation, childAgent: null })}
           name="Post one credit per retry"
           revision={null}
+          stepLabel="2/4"
+          estimateKey={null}
+          costText={null}
+          isEntering={false}
+          isSettling={false}
           onOpen={onOpen}
         />
       </ObjectMenuProvider>
@@ -81,14 +86,13 @@ const show = ({ onOpen = vi.fn() }: ShowParams = {}) => {
   return screen.getByRole('button', { name: /^Open Post one credit per retry/ });
 };
 
-describe('the one home of Open and Stop on an Auto child card', () => {
-  it('is one Open button for the child, with a Transcript link and no Stop', () => {
+describe('the one home of Open and Stop on an agent row', () => {
+  it('is one Open button for the child, with no Transcript link, no Changes link and no Stop', () => {
     show();
 
-    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
-      '',
-      'Transcript',
-    ]);
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Transcript' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Changes' })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Stop / })).toBeNull();
     expect(screen.getAllByRole('button', { name: /^Open / })).toHaveLength(1);
     expect(screen.getByRole('button', { name: /^Open / }).getAttribute('aria-label')).toContain(

@@ -40,7 +40,6 @@ describe('the multi comment fix run drawer scenes', () => {
 
     expect(await screen.findByText(/Reading the retry loop in payments-api/)).toBeDefined();
     expect(tabSelected('Transcript')).toBe(true);
-    expect(screen.getByRole('textbox', { name: 'Message to Fix run' })).toBeDefined();
     expect(screen.queryByTestId('fix-run-lead')).toBeNull();
   });
 

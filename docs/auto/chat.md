@@ -111,7 +111,7 @@ amber, whatever the role. Hovering a segment lights its row and hovering or
 focusing a row lights its segment (`AgentsCardLinkContext`, held by the card).
 Reduced motion draws no growth transition. Then one row each
 (`AgentsCardRow`, rows from `agentRowsOf`, one state from `agentRowStateOf`).
-The trace keeps `AutoChildCard` ([children.md](children.md)).
+The trace draws the same row ([children.md](children.md)).
 
 - A row reads, in one line and fixed columns: the icon of the role in the role
   hue (`AgentsCardRoleMark`), the role, one line, the provider and model, the
@@ -206,9 +206,8 @@ plan's agents). The trace numbers nothing itself.
   yet reads "starting" only once it is approved or the level is run
   (`isAutoPlanStartedOf`); while you ask for changes or a revision failed it
   still reads "waiting for approval".
-- Each agent is the agent card (`AutoChildCard`, [children.md](children.md)) with
-  its step number, its live line while it runs, **Transcript**, **Changes** and
-  its menu. Between two steps, one handoff line (`TraceHandoff`) shows the first
+- Each agent is the agent row (`AgentsCardRow`, [children.md](children.md)) with
+  its step number and its menu. Between two steps, one handoff line (`TraceHandoff`) shows the first
   note, else the `said`, of the step that finished, `to 3, 4`. It appears once
   the next step has started. A changed `planChange` is one Lead line.
 - Fold by state (`traceFoldOf`): up to 5 agents all stay open. Past 5, a run of
@@ -298,7 +297,8 @@ from `autoTreeLive`), never at the end of the chat. It covers what runs,
 refused hand over in the user voice, the limit line with **Raise to $10**,
 **Change limit** and **Stop run** ([limits.md](limits.md#at-the-limit)) plus a
 line on the agents still running when there are any, and a block reason with
-**Retry** and **Open transcript**.
+**Retry**. The steps of the failed turn open from the **N steps** line of the
+chat, in the Tool calls drawer.
 
 - The reason wraps to two lines and opens whole in a tooltip on hover and focus
   (`TailLine`, `TruncatedText` `lines={2}`, `isFocusable`).

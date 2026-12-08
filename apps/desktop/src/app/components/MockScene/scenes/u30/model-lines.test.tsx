@@ -63,7 +63,7 @@ describe('the u30 model lines scene', () => {
 
     const cards = await screen.findAllByRole('status', undefined, WAIT);
     expect(cards.length).toBeGreaterThan(0);
-    expect(document.querySelectorAll('[data-auto-child-card] [data-model-line]')).toHaveLength(0);
+    expect(document.querySelectorAll('[data-agents-row] [data-model-line]')).toHaveLength(0);
     expect(document.body.textContent).not.toMatch(/sonnet-5\.5|opus-5\.5/);
   });
 });

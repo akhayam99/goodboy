@@ -5,8 +5,21 @@ vi.mock('@tauri-apps/api/core', () => ({
 }));
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
 vi.mock('../ChatView', () => ({
-  ChatView: ({ agentId, hasComposer }: { agentId?: string; hasComposer?: boolean }) => (
-    <div data-testid="drawer-transcript" data-agent={agentId} data-composer={String(hasComposer)}>
+  ChatView: ({
+    agentId,
+    hasComposer,
+    mode,
+  }: {
+    agentId?: string;
+    hasComposer?: boolean;
+    mode?: string;
+  }) => (
+    <div
+      data-testid="drawer-transcript"
+      data-agent={agentId}
+      data-composer={String(hasComposer)}
+      data-mode={mode}
+    >
       <ul>
         <li data-tool-use-ids="toolu-harborline-1 toolu-harborline-3">Ran 2 commands</li>
       </ul>
@@ -15,8 +28,8 @@ vi.mock('../ChatView', () => ({
 }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { brandId, type Agent, type AgentId, type IsoDateTime } from '@goodboy/types';
+import { cleanup, render, screen } from '@testing-library/react';
+import type { Agent, AgentId } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -25,8 +38,6 @@ import {
 } from '../../../../store/storyHarness';
 import { SESSION, SESSION_ID } from '../../../../app/components/MockScene/scenes/resolveSeed';
 import { AgentTranscriptDrawer } from '.';
-
-type StoreState = ReturnType<StoryStore['getState']>;
 
 const RESOLVER = 'agent-fix-drawer' as AgentId;
 const PLANNER = 'agent-planner-drawer' as AgentId;
@@ -42,7 +53,6 @@ const agentOf = (id: AgentId, overrides: Partial<Agent>): Agent => ({
 });
 
 let useAppStore: StoryStore;
-let restore: Partial<StoreState> = {};
 
 beforeAll(async () => {
   useAppStore = await importStore();
@@ -65,111 +75,31 @@ beforeEach(async () => {
 
 afterEach(() => {
   cleanup();
-  useAppStore.setState(restore);
-  restore = {};
 });
 
-const stub = (actions: Partial<StoreState>): void => {
-  const state = useAppStore.getState();
-  restore = {
-    ...Object.fromEntries(Object.keys(actions).map((key) => [key, state[key as keyof StoreState]])),
-    ...restore,
-  };
-  useAppStore.setState(actions);
-};
-
 describe('AgentTranscriptDrawer', () => {
-  it('names a fix run as such and shows its transcript without the page composer', () => {
+  it('titles a fix run drawer Tool calls and shows its record without a reply field', () => {
     render(
       <AgentTranscriptDrawer sessionId={SESSION_ID} agentId={RESOLVER} onClose={() => undefined} />,
     );
 
-    expect(screen.getByRole('heading', { name: 'Fix run' })).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'Tool calls' })).toBeDefined();
     const transcript = screen.getByTestId('drawer-transcript');
     expect(transcript.getAttribute('data-agent')).toBe(RESOLVER);
     expect(transcript.getAttribute('data-composer')).toBe('false');
+    expect(transcript.getAttribute('data-mode')).toBe('record');
+    expect(screen.queryByRole('textbox')).toBeNull();
   });
 
-  it('opens with the quoted draft in its reply field, focused, and sends it through the saved row', async () => {
-    const sendAgentMessage = vi.fn<StoreState['sendAgentMessage']>(
-      () => new Promise(() => undefined),
-    );
-    stub({ sendAgentMessage });
-    useAppStore.getState().setAgentDraft(PLANNER, 'About `src/retry.ts:12`');
-
+  it('gives every other agent the same title, the tool calls only and no reply field', () => {
     render(
       <AgentTranscriptDrawer sessionId={SESSION_ID} agentId={PLANNER} onClose={() => undefined} />,
     );
 
-    const field = screen.getByRole('textbox', { name: 'Message to Planner' });
-    expect((field as HTMLTextAreaElement).value).toBe('About `src/retry.ts:12`');
-    await waitFor(() => expect(document.activeElement).toBe(field));
-
-    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
-
-    await waitFor(() =>
-      expect(sendAgentMessage).toHaveBeenCalledWith({
-        sessionId: SESSION_ID,
-        turn: expect.objectContaining({
-          agentId: PLANNER,
-          content: 'About `src/retry.ts:12`',
-          attachments: [],
-        }),
-      }),
-    );
-    expect(useAppStore.getState().agentDraft[PLANNER] ?? '').toBe('');
-    expect(useAppStore.getState().selectedAgentId[SESSION_ID]).toBeNull();
-  });
-
-  it('names the reason when the message stays as Not delivered', async () => {
-    const reportError = vi.fn<StoreState['reportError']>(async () => undefined);
-    const sendAgentMessage = vi.fn<StoreState['sendAgentMessage']>(async ({ turn }) => {
-      useAppStore.setState({
-        agentQueue: {
-          [PLANNER]: [
-            {
-              ...turn,
-              status: 'queued',
-              createdAt: brandId<IsoDateTime>({ value: '2026-11-06T09:30:00.000Z' }),
-              hold: { reason: 'Every provider is over its limit.' },
-            },
-          ],
-        },
-      });
-      return { isDelivered: false, failure: null };
-    });
-    stub({ sendAgentMessage, reportError });
-    useAppStore.getState().setAgentDraft(PLANNER, 'Retry the ledger-core export');
-
-    render(
-      <AgentTranscriptDrawer sessionId={SESSION_ID} agentId={PLANNER} onClose={() => undefined} />,
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
-
-    await waitFor(() => expect(reportError).toHaveBeenCalledOnce());
-    expect(String(reportError.mock.calls[0]?.[0].error)).toContain('over its limit');
-    expect(useAppStore.getState().agentDraft[PLANNER] ?? '').toBe('');
-  });
-
-  it('puts the text back and says so when the message could not be saved', async () => {
-    const reportError = vi.fn<StoreState['reportError']>(async () => undefined);
-    const failure = "The message couldn't be saved, so it was not sent.";
-    const sendAgentMessage = vi.fn<StoreState['sendAgentMessage']>(async () => ({
-      isDelivered: false,
-      failure,
-      isUnwritten: true,
-    }));
-    stub({ sendAgentMessage, reportError });
-    useAppStore.getState().setAgentDraft(PLANNER, 'Retry the ledger-core export');
-
-    render(
-      <AgentTranscriptDrawer sessionId={SESSION_ID} agentId={PLANNER} onClose={() => undefined} />,
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Send' }));
-
-    await waitFor(() => expect(reportError).toHaveBeenCalledOnce());
-    expect(String(reportError.mock.calls[0]?.[0].error)).toContain(failure);
-    expect(useAppStore.getState().agentDraft[PLANNER]).toBe('Retry the ledger-core export');
+    expect(screen.getByRole('heading', { name: 'Tool calls' })).toBeDefined();
+    expect(screen.queryByText('Steps')).toBeNull();
+    expect(screen.getByTestId('drawer-transcript').getAttribute('data-mode')).toBe('steps');
+    expect(screen.queryByRole('textbox')).toBeNull();
   });
 
   it('says so when the agent is gone', () => {
