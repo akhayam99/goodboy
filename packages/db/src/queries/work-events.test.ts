@@ -2,7 +2,7 @@ import { brandId, type MountId } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { AUTO_SEED_NOW, AUTO_SEED_SESSION, seedAutoSession } from '../test-helpers/auto-seeds';
-import { isWorkEventKind, listScriptLedger, listWorkEvents } from './work-events';
+import { listScriptLedger, listWorkEvents } from './work-events';
 
 type Database = Awaited<ReturnType<typeof makeMigratedTestDatabase>>;
 
@@ -86,8 +86,6 @@ describe('the work events of a session', () => {
     await insertEvent({ db, runId: 'run-1', kind: 'port-opened', startedAt: AUTO_SEED_NOW });
 
     expect(await listWorkEvents({ db, sessionId: AUTO_SEED_SESSION, limit: 10 })).toEqual([]);
-    expect(isWorkEventKind({ value: 'port-opened' })).toBe(false);
-    expect(isWorkEventKind({ value: 'command' })).toBe(true);
   });
 });
 

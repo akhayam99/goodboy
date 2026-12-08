@@ -2,14 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 import type { AgentRole } from '@goodboy/types';
 import { AUTO_DEFAULTS } from './providers/autoRouting/defaults';
 import {
-  FAN_OUT_MAX_CHILDREN,
   ROLE_REGISTRY,
   SCOUT_DEPTH_CAP,
   SELECTABLE_AGENT_ROLES,
   defaultsForRole,
   fanOutCapabilityForRole,
   fanOutDepthCapForRole,
-  roleSplitLimits,
   isAgentRole,
   normalizeAgentRole,
   normalizeSelectableAgentRole,
@@ -303,23 +301,14 @@ describe('role explanations', () => {
   });
 });
 
-describe('roleSplitLimits', () => {
-  it('lets a scout split into four children over two levels', () => {
-    expect(roleSplitLimits('scout')).toEqual({
-      maxChildren: FAN_OUT_MAX_CHILDREN,
-      levels: SCOUT_DEPTH_CAP,
-    });
-    expect(roleSplitLimits('scout')).toEqual({ maxChildren: 4, levels: 2 });
+describe('fanOutDepthCapForRole', () => {
+  it('lets a scout split two levels deep', () => {
+    expect(fanOutDepthCapForRole('scout')).toBe(SCOUT_DEPTH_CAP);
+    expect(fanOutDepthCapForRole('scout')).toBe(2);
   });
 
   it('lets a conditional role split one level deep', () => {
-    expect(roleSplitLimits('reviewer')).toEqual({ maxChildren: 4, levels: 1 });
     expect(fanOutDepthCapForRole('debugger')).toBe(1);
-  });
-
-  it('has no limits for a role that never splits', () => {
-    expect(roleSplitLimits('planner')).toBeNull();
-    expect(roleSplitLimits('custom')).toBeNull();
   });
 });
 

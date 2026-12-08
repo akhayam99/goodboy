@@ -10,9 +10,6 @@ type KindParams = {
   readonly value: string;
 };
 
-export const isWorkEventKind = ({ value }: KindParams): boolean =>
-  WORK_EVENT_KINDS.some((kind) => kind === value);
-
 const workEventKindOf = ({ value }: KindParams): WorkEventKind | null =>
   WORK_EVENT_KINDS.find((kind) => kind === value) ?? null;
 

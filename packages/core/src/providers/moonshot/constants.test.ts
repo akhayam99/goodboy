@@ -1,14 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { MOONSHOT_MODELS } from './constants';
 import { MOONSHOT_CATALOG } from './catalog';
 import { MOONSHOT_AGENT_MODEL_IDS } from './agent-model-ids';
 import { getCheapModel } from '../cli-defaults';
 import { legacyHiddenModels } from '../modelVisibility';
 import { strongestModelForTier } from '../strongestModelForTier';
 
-describe('MOONSHOT_MODELS', () => {
+describe('MOONSHOT_CATALOG', () => {
   it('contains the kimi ladder moonshot still serves', () => {
-    expect(MOONSHOT_MODELS.map((model) => model.id)).toEqual([
+    expect(MOONSHOT_CATALOG.map((model) => model.key)).toEqual([
       'kimi-k3.1-pro',
       'kimi-k3.1-pro-highspeed',
       'kimi-k3',

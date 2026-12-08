@@ -42,8 +42,7 @@ Gemini carry a **reads only** tag, since only Claude and Codex write code.
 
 The page has no priority rule, room list, guards list or last-hours list. The
 order is the rule: the Lead takes the first provider with room, and one past 80%
-of its limit goes after the others. The room, load and candidates still come from
-one snapshot, `useRoutingSnapshot`, which the role candidates share.
+of its limit goes after the others.
 
 ## Models by weight
 
