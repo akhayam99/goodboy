@@ -7,8 +7,20 @@ describe('cacheReuseOf', () => {
     expect(
       cacheReuseOf({
         entries: [
-          { provider: 'anthropic', inputTokens: 100, cachedInputTokens: 60, hitRatio: 0.6 },
-          { provider: 'codex', inputTokens: 100, cachedInputTokens: 20, hitRatio: 0.2 },
+          {
+            provider: 'anthropic',
+            inputTokens: 100,
+            cachedInputTokens: 60,
+            cacheCreationInputTokens: 0,
+            hitRatio: 0.6,
+          },
+          {
+            provider: 'codex',
+            inputTokens: 100,
+            cachedInputTokens: 20,
+            cacheCreationInputTokens: 0,
+            hitRatio: 0.2,
+          },
         ],
       }),
     ).toBe('40%');

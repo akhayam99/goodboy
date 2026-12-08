@@ -149,15 +149,6 @@ export const TasksStage = ({
       })}
       connected={connected}
       loading={NOT_LOADING}
-      errors={{
-        github: null,
-        gitlab: null,
-        linear: null,
-        jira: null,
-        sentry: null,
-        slack: null,
-        bitbucket: null,
-      }}
       projects={projects}
       onFiltersChange={noop}
       onClearFilters={noop}

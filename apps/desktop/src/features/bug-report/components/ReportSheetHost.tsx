@@ -152,7 +152,7 @@ export const ReportSheetHost = () => {
       const url = filed.url;
       showToast({
         kind: 'success',
-        title: filed.kind === 'comment' ? `Added to ${where}` : `Issue ${where} filed`,
+        message: filed.kind === 'comment' ? `Added to ${where}` : `Issue ${where} filed`,
         action:
           url == null
             ? undefined

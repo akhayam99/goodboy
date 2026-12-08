@@ -26,7 +26,7 @@ const renderFlow = () =>
       agentDurations={{
         data: {
           totalAgents: 2,
-          byKind: [{ kind: 'implementer', medianHours: 1, p90Hours: 3 }],
+          byKind: [{ kind: 'implementer', agents: 2, medianHours: 1, p90Hours: 3 }],
         },
         error: null,
       }}

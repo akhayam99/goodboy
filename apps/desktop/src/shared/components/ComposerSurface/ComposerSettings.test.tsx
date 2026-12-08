@@ -61,7 +61,7 @@ const Footer = () => (
         <LevelSetting sessionId={session.id} workspaceId={workspace.id} />
         <AutoLimitChip
           limit={{ usd: 25, isFromSession: false, isDefault: true, defaultUsd: 25, change }}
-          kind="orchestrated"
+          kind="autoAgent"
           isDisabled={false}
         />
       </>
@@ -220,7 +220,7 @@ describe('the composer footer settings', () => {
     render(
       <AutoLimitChip
         limit={{ usd: 10, isFromSession: false, isDefault: false, defaultUsd: 25, change }}
-        kind="orchestrated"
+        kind="autoAgent"
         isDisabled={false}
       />,
     );

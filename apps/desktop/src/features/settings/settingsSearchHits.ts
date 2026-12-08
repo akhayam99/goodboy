@@ -62,7 +62,7 @@ export const settingsSearchHits = ({
   if (needle === '') {
     return [];
   }
-  const pageLabels = new Map(
+  const pageLabels = new Map<string, string>(
     groups.flatMap((group) =>
       group.pages.map((page) => [`setting:${page.key}`, page.label] as const),
     ),

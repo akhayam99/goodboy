@@ -25,13 +25,7 @@ type ChapterParams = {
 };
 
 const hitsOf = ({ chapter, words }: ChapterParams): ReadonlyArray<GuideHit> => {
-  const chapterParts = [
-    chapter.title,
-    chapter.lead,
-    chapter.note?.term ?? '',
-    chapter.note?.desc ?? '',
-    ...chapter.links.map((link) => link.label),
-  ];
+  const chapterParts = [chapter.title, chapter.lead, ...chapter.links.map((link) => link.label)];
   const own: ReadonlyArray<GuideHit> = matchesAll({ parts: chapterParts, words })
     ? [
         {

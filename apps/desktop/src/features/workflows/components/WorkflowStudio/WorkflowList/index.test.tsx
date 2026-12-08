@@ -90,15 +90,10 @@ const renderList = (
     <WorkflowList
       workflows={workflows}
       removedBuiltinIds={removedBuiltinIds}
-      workspaceName="Harborline"
       isRestoring={false}
       runs={runs}
-      renderImport={({ renderTrigger }) =>
-        renderTrigger?.({ isOpen: false, onToggle: vi.fn() }) ?? null
-      }
       onOpen={onOpen}
       onShowRuns={onShowRuns}
-      onNew={vi.fn()}
       onDuplicate={onDuplicate}
       onRestore={vi.fn(async () => undefined)}
     />,
@@ -242,15 +237,10 @@ describe('WorkflowList', () => {
       <WorkflowList
         workflows={[seeded()]}
         removedBuiltinIds={new Set(['wf_seed_plan-and-ship_ws-1', 'wf_seed_fix-a-bug_ws-1'])}
-        workspaceName="Harborline"
         isRestoring={false}
         runs={[]}
-        renderImport={({ renderTrigger }) =>
-          renderTrigger?.({ isOpen: false, onToggle: vi.fn() }) ?? null
-        }
         onOpen={vi.fn()}
         onShowRuns={vi.fn()}
-        onNew={vi.fn()}
         onDuplicate={vi.fn()}
         onRestore={onRestore}
       />,
@@ -307,13 +297,10 @@ describe('WorkflowList', () => {
       <WorkflowList
         workflows={[]}
         removedBuiltinIds={new Set([`wf_seed_${WORKFLOW_LIBRARY[0]?.slug}_ws-1`])}
-        workspaceName="Harborline"
         isRestoring={false}
         runs={null}
-        renderImport={() => null}
         onOpen={vi.fn()}
         onShowRuns={vi.fn()}
-        onNew={vi.fn()}
         onDuplicate={vi.fn()}
         onRestore={onRestore}
       />,
