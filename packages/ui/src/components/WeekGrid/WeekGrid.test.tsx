@@ -310,7 +310,7 @@ describe('WeekGrid', () => {
     expect(container.querySelector('[data-week-block="busy"]')?.textContent).toContain('Busy');
   });
 
-  it('hides the call link mark until the chip is hovered or focused', () => {
+  it('shows the call link mark at rest and hides it only on a narrow chip', () => {
     const linked: WeekGridDay = {
       key: 'wed',
       label: 'Wed 2 Dec',
@@ -334,11 +334,9 @@ describe('WeekGrid', () => {
     const { container } = render(<WeekGrid {...PROPS} days={[linked]} onSelect={vi.fn()} />);
 
     const mark = container.querySelector('[data-week-block-call]');
-    const anchor = mark;
-    expect(anchor?.className).toContain('hidden');
-    expect(anchor?.className).toContain('group-hover/chip:flex');
-    expect(anchor?.className).toContain('group-focus-within/chip:flex');
-    expect(container.querySelector('[data-week-block="call"]')?.className).toContain('group/chip');
+    expect(mark?.className).toMatch(/(^|\s)flex(\s|$)/);
+    expect(mark?.className).not.toContain('group-hover/chip');
+    expect(mark?.className).toContain('@max-[88px]:hidden');
   });
 
   it('draws every all day event of a day in one row, the rest behind a count', () => {

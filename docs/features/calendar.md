@@ -20,7 +20,7 @@ The grid fills the page and drops days before it gets too narrow. From 836px of 
 
 The grid follows the width of the page, not the window, so an open Terminal or Browser beside it changes the grid too.
 
-Meetings that overlap sit side by side in equal lanes. Two fit in Week and four in Day, never narrower than 76px. Every meeting is one line, the title and then the time, cut short when the lane is narrow. Hover or focus it to read the full title, the time and the state. The call link mark shows only then. What doesn't fit folds into **+N**, which sits at the top of the overlap and names the hidden meetings when you hover it. Today is marked by its date and the now line, not by a tint.
+Meetings that overlap sit side by side in equal lanes. Two fit in Week and four in Day, never narrower than 76px. Every meeting is one line, the title and then the time, cut short when the lane is narrow. Hover or focus it to read the full title, the time and the state. The call link mark sits after the time while the lane has room. What doesn't fit folds into **+N**, which sits at the top of the overlap and names the hidden meetings when you hover it. Today is marked by its date and the now line, not by a tint.
 
 Busy time and focus time never take a lane. They sit as a quiet band behind the meetings of their day. A band names itself only where no meeting covers it.
 

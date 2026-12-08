@@ -25,7 +25,7 @@ const MARKS_CLASSES = 'flex h-4 shrink-0 items-center gap-1 @max-[60px]:hidden';
 const DOT_CLASSES = 'flex h-4 shrink-0 items-center @max-[72px]:hidden';
 const TIME_CLASSES = 'shrink-0 tabular-nums text-muted-foreground @max-[104px]:hidden';
 const CALL_CLASSES =
-  'hidden size-4 items-center justify-center text-muted-foreground group-hover/chip:flex group-focus-within/chip:flex';
+  'flex size-4 shrink-0 items-center justify-center text-muted-foreground @max-[88px]:hidden';
 const JOIN_CLASSES = 'absolute bottom-1 right-1 hidden h-5 @min-[176px]:inline-flex';
 const MUTED_DOT = 'var(--color-faint-foreground)';
 

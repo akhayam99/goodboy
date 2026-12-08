@@ -61,11 +61,6 @@ const ALLOWED: Readonly<Record<string, Allowance>> = {
     reason:
       'decorative: the "Add a description" hint text; the project name button opens the editor',
   },
-  'packages/ui/src/components/WeekGrid/WeekGridBlockItem.tsx': {
-    count: 1,
-    reason:
-      'second way: the call link mark is a status icon, not an action; it also shows on keyboard focus, and Join stays visible at rest on a live or soon meeting',
-  },
   'packages/ui/src/components/SelectionCheckbox.tsx': {
     count: 1,
     reason:
