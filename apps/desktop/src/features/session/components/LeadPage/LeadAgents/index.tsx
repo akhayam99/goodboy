@@ -30,7 +30,7 @@ export const LeadAgents = ({ sessionId, rootAgentId }: Props) => {
       <Disclosure
         label={`Agents ${children.length}`}
         isOpen={isOpen}
-        onToggle={() => setIsOpen((current) => !current)}
+        onToggle={() => setIsOpen((wasOpen) => !wasOpen)}
       >
         <ListGrid label="Agents" columns={LEAD_AGENT_COLUMNS}>
           {children.map((agent) => (
