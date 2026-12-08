@@ -21,7 +21,7 @@ export const MeetingsPage = () => {
         page="calendarMeeting"
         title={NAMES.meetings}
         meta={SUBTITLE}
-        actions={<PageGuideButton place="meetings" />}
+        guide={<PageGuideButton place="meetings" />}
       >
         <div data-meetings-page="" className="flex min-w-0 flex-col gap-default">
           {isLoaded && list.length === 0 ? <EmptyLine>{EMPTY_LINE}</EmptyLine> : null}

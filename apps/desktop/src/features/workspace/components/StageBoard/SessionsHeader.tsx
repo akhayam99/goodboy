@@ -32,16 +32,14 @@ export const SessionsHeader = ({
           rhythm="section"
           title={NAMES.board}
           actions={
-            <>
-              <SessionFilterPopover
-                workspaceId={workspaceId}
-                sessions={filterSessions}
-                hiddenCount={hiddenCount}
-                onClearFilters={onClearFilters}
-              />
-              <PageGuideButton place="board" />
-            </>
+            <SessionFilterPopover
+              workspaceId={workspaceId}
+              sessions={filterSessions}
+              hiddenCount={hiddenCount}
+              onClearFilters={onClearFilters}
+            />
           }
+          guide={<PageGuideButton place="board" />}
         />
       ) : null
     }

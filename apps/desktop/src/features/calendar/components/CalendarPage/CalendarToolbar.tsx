@@ -4,7 +4,6 @@ import { ChevronLeft, ChevronRight } from '@goodboy/ui/icons';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import type { StepDirection } from '../../calendarStepOf';
 import type { CalendarView } from '../../calendarView';
-import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
 import { CalendarMonth } from './CalendarMonth';
 import { CalendarNotes } from './CalendarNotes';
 
@@ -115,7 +114,6 @@ export const CalendarToolbar = ({
       />
       <CalendarNotes dueCount={dueCount} isOpen={isNotesOpen} onToggle={onToggleNotes} />
       {sources}
-      <PageGuideButton place="calendar" />
     </div>
   );
 };

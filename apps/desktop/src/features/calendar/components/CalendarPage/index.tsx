@@ -20,6 +20,7 @@ import { stepShownDay } from '../../stepShownDay';
 import { CalendarBody } from './CalendarBody';
 import { CalendarSourcesButton } from './CalendarSourcesButton';
 import { CalendarToolbar } from './CalendarToolbar';
+import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -102,6 +103,7 @@ export const CalendarPage = ({ workspaceId }: Props) => {
           }
         />
       }
+      guide={<PageGuideButton place="calendar" />}
     >
       <div data-calendar-page="" className="relative flex min-h-0 min-w-0 flex-1 flex-col">
         <PageColumn width="full" className="flex min-h-0 flex-1 flex-col pb-default">

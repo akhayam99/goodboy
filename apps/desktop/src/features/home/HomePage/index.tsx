@@ -66,13 +66,11 @@ export const HomePage = ({ workspaceId }: Props) => {
       scroll="body"
       title={NAMES.home}
       actions={
-        <>
-          <Button size="sm" variant="quiet" onClick={() => setIsCustomizing((isOn) => !isOn)}>
-            {isCustomizing ? 'Done' : 'Customize'}
-          </Button>
-          <PageGuideButton place="home" />
-        </>
+        <Button size="sm" variant="quiet" onClick={() => setIsCustomizing((isOn) => !isOn)}>
+          {isCustomizing ? 'Done' : 'Customize'}
+        </Button>
       }
+      guide={<PageGuideButton place="home" />}
     >
       <ScrollFade viewportClassName="flex flex-col gap-default pb-section">
         {isEmpty ? <StartFirstSession /> : null}

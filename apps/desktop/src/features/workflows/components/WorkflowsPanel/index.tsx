@@ -174,7 +174,6 @@ export const WorkflowsPanel = ({ workspaceId }: Props) => {
           onRestore={restore}
         />
       ) : null}
-      <PageGuideButton page="workflows" />
     </div>
   );
 
@@ -185,6 +184,7 @@ export const WorkflowsPanel = ({ workspaceId }: Props) => {
         scroll="body"
         title={NAMES.workflows}
         actions={actions}
+        guide={<PageGuideButton place="workflows" />}
         tabs={tabs}
       >
         {list}

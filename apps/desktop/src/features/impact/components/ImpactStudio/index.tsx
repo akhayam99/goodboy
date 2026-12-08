@@ -85,17 +85,15 @@ export const ImpactStudio = ({ workspaceId, initialScope, onScopeChange, onClose
     title: 'Impact',
     meta: null,
     actions: (
-      <>
-        <SegmentedTabs
-          ariaLabel="Impact window"
-          options={IMPACT_WINDOW_OPTIONS}
-          value={windowId}
-          onChange={setWindowId}
-          size="xs"
-        />
-        <PageGuideButton place="impact" />
-      </>
+      <SegmentedTabs
+        ariaLabel="Impact window"
+        options={IMPACT_WINDOW_OPTIONS}
+        value={windowId}
+        onChange={setWindowId}
+        size="xs"
+      />
     ),
+    guide: <PageGuideButton place="impact" />,
     toolbar: null,
     tabs: <ImpactTabs value={impactTabOf({ scope })} onChange={selectTab} />,
   };

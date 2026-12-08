@@ -52,9 +52,9 @@ export const ChatHeader = ({
                 />
               )}
               {chat === null ? null : <ChatHeaderMenu chat={chat} onRemoved={onRemoved} />}
-              <PageGuideButton place="chat" />
             </>
           }
+          guide={<PageGuideButton place="chat" />}
         />
       </header>
     }
