@@ -11,7 +11,7 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { insertWorkspace } from '@goodboy/db';
 import {
   brandId,
@@ -327,7 +327,7 @@ describe('the live bar in the meeting head', () => {
     expect(screen.getByRole('button', { name: 'Pause' }).hasAttribute('disabled')).toBe(false);
   });
 
-  it('leaves Copy meeting to the meeting menu on a meeting with notes and no transcript', async () => {
+  it('keeps Copy meeting out of the bar on a meeting with notes and no transcript', async () => {
     await mount({ link: null, recorder: null });
     await useAppStore.getState().addMeetingNote({
       workspaceId: useAppStore.getState().currentWorkspaceId ?? nextWorkspaceId(),
@@ -335,9 +335,9 @@ describe('the live bar in the meeting head', () => {
       text: 'Ask Teo',
       now: NOW,
     });
-    await barOf('no-link');
+    const bar = await barOf('no-link');
 
-    expect(screen.queryByRole('button', { name: 'Copy meeting' })).toBeNull();
+    expect(within(bar).queryByRole('button', { name: 'Copy meeting' })).toBeNull();
     screen.getByRole('button', { name: 'Start transcribing' });
   });
 

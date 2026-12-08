@@ -18,6 +18,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { NAMES } from '../../../../shared/utils/names';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { WorkflowsPanel } from './index';
 
@@ -91,9 +92,9 @@ describe('the Every run tab', () => {
     renderPanel();
 
     fireEvent.click(tabs().getByRole('tab', { name: 'Run defaults' }));
-    await screen.findByRole('region', { name: 'Spend limit' });
+    await screen.findByRole('region', { name: NAMES.spendCap });
 
     fireEvent.click(tabs().getByRole('tab', { name: /^Workflows/ }));
-    expect(screen.queryByRole('region', { name: 'Spend limit' })).toBeNull();
+    expect(screen.queryByRole('region', { name: NAMES.spendCap })).toBeNull();
   });
 });

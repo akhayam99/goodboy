@@ -5,6 +5,7 @@ import { StudioTrail } from '../../../../../shared/components/StudioShell/Studio
 import type { SaveStatus } from '../../WorkflowsPanel/useWorkflowEditor';
 
 type Props = {
+  readonly name: string;
   readonly saveStatus: SaveStatus;
   readonly isSavedWorkflow: boolean;
   readonly isDirty: boolean;
@@ -22,6 +23,7 @@ const STATUS_LABEL: Record<SaveStatus, string> = {
 };
 
 export const EditorTrail = ({
+  name,
   saveStatus,
   isSavedWorkflow,
   isDirty,
@@ -69,6 +71,15 @@ export const EditorTrail = ({
           icon: CONCEPT_ICONS.workflows,
           iconClassName: tintClasses(CONCEPT_TONE.workflows).icon,
           onSelect: onBack,
+        },
+        {
+          id: 'workflow',
+          label: !isSavedWorkflow
+            ? 'New workflow'
+            : name.trim() === ''
+              ? 'Untitled workflow'
+              : name.trim(),
+          icon: CONCEPT_ICONS.workflows,
         },
       ]}
       accessory={

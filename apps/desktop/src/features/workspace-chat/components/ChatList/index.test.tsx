@@ -514,7 +514,7 @@ describe('ChatList', () => {
       const { onDeleted } = await renderList(ARCHIVED);
 
       fireEvent.click(await screen.findByRole('button', { name: /Archived 2/ }));
-      fireEvent.click(screen.getByRole('button', { name: 'Delete all archived' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Delete all' }));
       const dialog = screen.getByRole('dialog', { name: 'Delete 2 archived chats?' });
       expect(dialog.closest('[data-dropdown-portal]')).not.toBeNull();
       fireEvent.click(within(dialog).getByRole('button', { name: 'Delete 2 chats' }));

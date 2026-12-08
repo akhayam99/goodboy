@@ -363,7 +363,7 @@ describe('ConnectionsIndex', () => {
     renderAccounts({ workspace: WORKSPACE });
 
     await screen.findByRole('heading', { name: 'Accounts' });
-    screen.getByText('Agents, calendar and tools you connected.');
+    screen.getByRole('button', { name: 'About Accounts' });
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'Providers',
       'Calendar',

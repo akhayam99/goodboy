@@ -87,7 +87,7 @@ describe('ChatRoom with an archived chat', () => {
   it('shows the Archived banner and restores from it', () => {
     renderRoom(chatOf(AT));
 
-    screen.getByText('Archived');
+    screen.getByText('Archived. Sending a message restores it.');
     fireEvent.click(screen.getByRole('button', { name: 'Restore' }));
 
     expect(store.restoreChats).toHaveBeenCalledWith({
@@ -112,7 +112,7 @@ describe('ChatRoom with an archived chat', () => {
         workspaceId: WORKSPACE_ID,
       }),
     );
-    screen.getByText('Archived');
+    screen.getByText('Archived. Sending a message restores it.');
   });
 
   it('keeps the message in the field when the restore before a send fails', async () => {
@@ -157,7 +157,7 @@ describe('ChatRoom with an archived chat', () => {
   it('shows no banner on a live chat and never restores on send', async () => {
     renderRoom(chatOf(null));
 
-    expect(screen.queryByText('Archived')).toBeNull();
+    expect(screen.queryByText('Archived. Sending a message restores it.')).toBeNull();
     fireEvent.change(screen.getByRole('textbox', { name: 'Message' }), {
       target: { value: 'Hello' },
     });

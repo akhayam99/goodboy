@@ -29,6 +29,7 @@ vi.mock('../activeChatBackend', () => ({
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { ChatId } from '@goodboy/types';
+import { aWorkspace } from '@goodboy/types/testing';
 import { innerColumnStore } from '@goodboy/ui';
 import {
   CHAT_WORKSPACE_ID,
@@ -116,7 +117,12 @@ const rowButton = (title: string): HTMLElement => screen.getByRole('button', { n
 
 beforeEach(async () => {
   await resetStoryStore();
-  useAppStore.setState({ unreadChatIds: [], chatStreams: {}, chatLinks: {} });
+  useAppStore.setState({
+    unreadChatIds: [],
+    chatStreams: {},
+    chatLinks: {},
+    workspaces: [aWorkspace({ id: CHAT_WORKSPACE_ID, name: 'Harborline' })],
+  });
 });
 
 afterEach(cleanup);
@@ -163,7 +169,7 @@ afterEach(() => {
   Reflect.deleteProperty(navigator, 'userActivation');
 });
 
-const composer = (): HTMLElement => screen.getByPlaceholderText(/^Ask about /);
+const composer = (): HTMLElement => screen.getByPlaceholderText('Ask about Harborline');
 
 describe('the Chat first visit', () => {
   it('opens the new chat room at once, with no rail and no button in front of it', async () => {

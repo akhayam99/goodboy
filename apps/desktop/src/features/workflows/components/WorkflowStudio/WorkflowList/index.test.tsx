@@ -169,10 +169,7 @@ describe('WorkflowList', () => {
     const runs = screen.getByRole('button', {
       name: 'Runs of Settlement replay: last run 4m ago, 2 runs',
     });
-    expect(runs.textContent).toBe('2 runs');
-    expect(screen.getByRole('button', { name: 'Open Settlement replay' }).textContent).toContain(
-      '4m ago',
-    );
+    expect(runs.textContent).toBe('2 runs, last 4m ago');
     fireEvent.click(runs);
     expect(onShowRuns).toHaveBeenCalledOnce();
     expect(onOpen).not.toHaveBeenCalled();
@@ -220,45 +217,6 @@ describe('WorkflowList', () => {
     expect(within(edited).getByText('Edited')).toBeDefined();
   });
 
-  it('names two roles in gray and counts the rest', () => {
-    const steps = [
-      step(0, 'scout', 'S0'),
-      step(1, 'implementer', 'S1'),
-      step(2, 'tester', 'S2'),
-      step(3, 'reviewer', 'S3'),
-    ];
-    renderList([workflow({ steps })]);
-    expect(screen.getByText('Scout, Implementer +2')).toBeDefined();
-  });
-
-  it('names only the built-ins that changed in the restore confirm', async () => {
-    const onRestore = vi.fn(async () => undefined);
-    render(
-      <WorkflowList
-        workflows={[seeded()]}
-        removedBuiltinIds={new Set(['wf_seed_plan-and-ship_ws-1', 'wf_seed_fix-a-bug_ws-1'])}
-        isRestoring={false}
-        runs={[]}
-        onOpen={vi.fn()}
-        onShowRuns={vi.fn()}
-        onDuplicate={vi.fn()}
-        onRestore={onRestore}
-      />,
-    );
-    expect(screen.queryByRole('button', { name: 'Workflow actions' })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'More workflow actions' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Restore built-in workflows\u2026' }));
-    const confirm = screen.getByRole('group', {
-      name: 'Restore built-in workflows in Harborline?',
-    });
-    expect(confirm.textContent).toContain(
-      'Plan and ship and Fix a bug go back to their original steps.',
-    );
-    expect(confirm.textContent).not.toContain('not touched');
-    fireEvent.click(within(confirm).getByRole('button', { name: 'Restore 2' }));
-    await vi.waitFor(() => expect(onRestore).toHaveBeenCalledWith(['plan-and-ship', 'fix-a-bug']));
-  });
-
   it('shows no restore button when every built-in is unchanged', () => {
     const workflows = WORKFLOW_LIBRARY.map((entry) =>
       seeded({
@@ -286,9 +244,9 @@ describe('WorkflowList', () => {
     renderList([]);
     expect(screen.getByText('No workflows yet')).toBeDefined();
     expect(screen.queryByRole('button', { name: 'Restore built-in workflows' })).toBeNull();
-    expect(
-      screen.getByText(/^Create one to chain several agents in a single session\./).textContent,
-    ).not.toContain('restore');
+    expect(screen.getByText(/^Chain several agents in one session\./).textContent).not.toContain(
+      'restore',
+    );
   });
 
   it('restores the removed built-ins at once from an empty list', async () => {

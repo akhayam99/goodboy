@@ -133,7 +133,7 @@ describe('UpdatesSection', () => {
     render(<UpdatesSection />);
 
     const toggle = await screen.findByRole('switch', {
-      name: 'Download in the background',
+      name: 'Download in background',
     });
     await waitFor(() => expect(toggle.getAttribute('aria-checked')).toBe('true'));
     fireEvent.click(toggle);

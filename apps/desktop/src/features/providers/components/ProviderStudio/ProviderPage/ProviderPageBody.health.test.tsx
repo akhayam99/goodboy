@@ -220,7 +220,7 @@ describe('the page meta', () => {
     expect(account.queryByText(/checked/)).toBeNull();
   });
 
-  it('says who is signed in and when the server last confirmed it, with one chip', () => {
+  it('says who is signed in with no chip while the server confirms it', () => {
     seed({ health: { standing: 'connected', evidence: GOOD_TWO_MINUTES_AGO } });
     render(
       <ProviderDetailBody
@@ -233,7 +233,7 @@ describe('the page meta', () => {
     );
     const account = within(screen.getByRole('region', { name: 'Account' }));
     expect(account.getByText('ada@harborline.dev')).toBeDefined();
-    expect(account.getByText(/checked 2m ago/)).toBeDefined();
+    expect(account.queryByText(/checked/)).toBeNull();
     expect(account.queryByText('Working')).toBeNull();
   });
 });

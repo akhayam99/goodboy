@@ -7,7 +7,7 @@ type Props = {
 
 export const LegendBlock = ({ title, children }: Props) => (
   <section aria-label={title} className="flex flex-col gap-tight">
-    <h3 className="text-ui text-foreground">{title}</h3>
+    <h2 className="text-ui text-foreground">{title}</h2>
     {children}
   </section>
 );

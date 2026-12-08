@@ -183,7 +183,7 @@ describe('ProviderPage', () => {
     fireEvent.click(permissions.getByRole('button', { name: 'Permissions' }));
     const rows = permissions.getAllByRole('listitem').map((row) => row.textContent);
     expect(rows).toContain('Ask firstNot availableRuns as Read only');
-    expect(rows).toContain('RulesNot followedAllow and Deny rules are not followed.');
+    expect(rows).toContain("RulesNot followedAllow and Deny rules aren't followed.");
   });
 
   it('names the verbs of the header menu from the provider kind, Disconnect last', () => {

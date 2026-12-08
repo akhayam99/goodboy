@@ -54,7 +54,7 @@ afterEach(async () => {
 
 describe('the Home place scenes', () => {
   it.each(Object.entries(HOME_PLACE_SCENES))(
-    'shows Home as the current door in %s, with what Home is for and no usage or spend card',
+    'shows Home as the current door in %s, with its page guide button and no usage or spend card',
     async (_id, Scene) => {
       render(
         <ToastProvider>
@@ -70,7 +70,7 @@ describe('the Home place scenes', () => {
         expect(document.querySelector('[data-home-widget="sessionsToFinish"]')).not.toBeNull(),
       );
       expect(document.querySelector('[data-home-widget="needsYou"]')).not.toBeNull();
-      screen.getByText('What waits for you today, what runs, what is left.');
+      screen.getByRole('button', { name: 'About Home' });
       expect(document.querySelector('[data-home-widget="providerLimits"]')).toBeNull();
       expect(document.querySelector('[data-home-widget="spend"]')).toBeNull();
     },

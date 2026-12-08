@@ -120,7 +120,7 @@ const ENTRIES: ReadonlyArray<Entry> = [
   },
   {
     kind: 'transcript',
-    region: 'Transcript',
+    region: 'Tool calls',
     seed: seedSession,
     drawer: { kind: 'transcript', sessionId: SESSION, payload: { agentId: AGENT } },
   },
@@ -335,7 +335,7 @@ const ENTRIES: ReadonlyArray<Entry> = [
   },
   {
     kind: 'calendar-notes',
-    region: 'Notes',
+    region: 'Your list',
     drawer: { kind: 'calendar-notes', sessionId: null, payload: { tab: 'yourList' } },
   },
   {

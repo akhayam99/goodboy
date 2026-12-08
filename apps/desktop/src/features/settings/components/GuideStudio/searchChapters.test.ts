@@ -21,7 +21,7 @@ describe('searchChapters', () => {
   });
 
   it('matches every word anywhere in a point, ignoring case', () => {
-    expect(hits('MOVE to the NEXT provider')).toEqual(['providers: Fallback']);
+    expect(hits('MOVE to the NEXT provider')).toEqual(['models: Fallback']);
     expect(hits('ONTO another')).toEqual(['commits: Shape the history']);
   });
 

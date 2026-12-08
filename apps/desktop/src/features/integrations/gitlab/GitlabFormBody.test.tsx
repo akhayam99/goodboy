@@ -67,13 +67,13 @@ const openHostDisclosure = () => {
 };
 
 describe('GitlabFormBody', () => {
-  it('shows the token field first and the get-a-token link right under it', () => {
+  it('puts the get-a-token link in the help of the token field', () => {
     render(<GitlabFormBody workspaceId={WS_ID} />);
 
-    const field = screen.getByLabelText(/personal API key/i);
-    const link = screen.getByRole('link', { name: /get a personal access token/i });
+    const field = screen.getByLabelText(/personal access token/i);
+    const link = screen.getByRole('link', { name: /get one from GitLab/i });
 
-    expect(field.compareDocumentPosition(link)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(field.compareDocumentPosition(link)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
     expect(link.getAttribute('href')).toBe('https://gitlab.com/-/profile/personal_access_tokens');
   });
 
@@ -82,7 +82,7 @@ describe('GitlabFormBody', () => {
       render(<GitlabFormBody workspaceId={WS_ID} />);
       const btn = screen.getByRole('button', { name: /^connect$/i }) as HTMLButtonElement;
       expect(btn.disabled).toBe(true);
-      fireEvent.change(screen.getByLabelText(/personal API key/i), {
+      fireEvent.change(screen.getByLabelText(/personal access token/i), {
         target: { value: 'glpat-x' },
       });
       expect(btn.disabled).toBe(false);
@@ -92,7 +92,7 @@ describe('GitlabFormBody', () => {
       const onConnected = vi.fn();
       render(<GitlabFormBody workspaceId={WS_ID} onConnected={onConnected} />);
       expect(screen.queryByLabelText(/^host$/i)).toBeNull();
-      fireEvent.change(screen.getByLabelText(/personal API key/i), {
+      fireEvent.change(screen.getByLabelText(/personal access token/i), {
         target: { value: ' glpat-x ' },
       });
       fireEvent.click(screen.getByRole('button', { name: /^connect$/i }));
@@ -113,7 +113,7 @@ describe('GitlabFormBody', () => {
       fireEvent.change(screen.getByLabelText(/^host$/i), {
         target: { value: 'gitlab.example.com/' },
       });
-      fireEvent.change(screen.getByLabelText(/personal API key/i), {
+      fireEvent.change(screen.getByLabelText(/personal access token/i), {
         target: { value: 'glpat-x' },
       });
       fireEvent.click(screen.getByRole('button', { name: /^connect$/i }));
@@ -133,7 +133,7 @@ describe('GitlabFormBody', () => {
       fireEvent.change(screen.getByLabelText(/^host$/i), {
         target: { value: 'javascript://evil.example.com' },
       });
-      fireEvent.change(screen.getByLabelText(/personal API key/i), {
+      fireEvent.change(screen.getByLabelText(/personal access token/i), {
         target: { value: 'glpat-x' },
       });
       fireEvent.click(screen.getByRole('button', { name: /^connect$/i }));
@@ -153,7 +153,7 @@ describe('GitlabFormBody', () => {
       fireEvent.change(screen.getByLabelText(/^host$/i), {
         target: { value: 'gitlab.example.com' },
       });
-      const link = screen.getByRole('link', { name: /get a personal access token/i });
+      const link = screen.getByRole('link', { name: /get one from GitLab/i });
       expect(link.getAttribute('href')).toBe(
         'https://gitlab.example.com/-/profile/personal_access_tokens',
       );
@@ -165,7 +165,7 @@ describe('GitlabFormBody', () => {
         throw new Error('invalid token');
       });
       render(<GitlabFormBody workspaceId={WS_ID} onConnected={onConnected} />);
-      fireEvent.change(screen.getByLabelText(/personal API key/i), {
+      fireEvent.change(screen.getByLabelText(/personal access token/i), {
         target: { value: 'glpat-bad' },
       });
       fireEvent.click(screen.getByRole('button', { name: /^connect$/i }));
@@ -217,14 +217,14 @@ describe('GitlabFormBody', () => {
 
     it('offers the connect form and no cross-host disconnect so both hosts coexist', async () => {
       render(<GitlabFormBody workspaceId={WS_ID} />);
-      expect(await screen.findByLabelText(/personal API key/i)).toBeDefined();
+      expect(await screen.findByLabelText(/personal access token/i)).toBeDefined();
       expect(screen.getByRole('button', { name: /^connect$/i })).toBeDefined();
       expect(screen.queryByText(/Disconnect GitHub/i)).toBeNull();
     });
 
     it('never reads or clears the GitHub token', async () => {
       render(<GitlabFormBody workspaceId={WS_ID} />);
-      fireEvent.change(await screen.findByLabelText(/personal API key/i), {
+      fireEvent.change(await screen.findByLabelText(/personal access token/i), {
         target: { value: 'glpat-x' },
       });
       fireEvent.click(screen.getByRole('button', { name: /^connect$/i }));

@@ -30,6 +30,8 @@ import {
 import { parseAutoLevelSetting } from '../../../../store/runtime/auto/level/parseAutoLevelSetting';
 import { buildProviderList, type ProviderStatus } from '../../../providers/providers';
 import { LEVEL_COPY, LEVEL_TITLE } from '../../../auto/level/levelCopy';
+import { NAMES } from '../../../../shared/utils/names';
+import { LEVEL_SETTING_COPY } from '../../levelSettingCopy';
 import { LEVEL_PICK_FAILED } from '../../../../shared/utils/levelPickCopy';
 import { WorkflowRulesPanel } from './index';
 
@@ -90,7 +92,7 @@ const panel = () => render(<WorkflowRulesPanel workspaceId={HARBORLINE.id} />);
 
 const levelBand = () => within(screen.getByRole('region', { name: 'New runs' }));
 
-const spendingBand = () => within(screen.getByRole('region', { name: 'Spend limit' }));
+const spendingBand = () => within(screen.getByRole('region', { name: NAMES.spendCap }));
 
 const levelChip = () =>
   levelBand().getByRole('button', { name: new RegExp(`^${LEVEL_TITLE} level`) });
@@ -225,7 +227,7 @@ describe('WorkflowRulesPanel', () => {
     expect(screen.queryByText('Start as')).toBeNull();
     expect(screen.getAllByRole('region').map((band) => band.getAttribute('aria-label'))).toEqual([
       'New runs',
-      'Spend limit',
+      NAMES.spendCap,
       'Agents',
       'Guidance',
       'Advanced',
@@ -246,11 +248,7 @@ describe('WorkflowRulesPanel', () => {
     storeLeadLevel({ level: 3 });
     panel();
 
-    expect(
-      levelBand().getByText(
-        `Workflows: 1 ${LEVEL_COPY[1].name} · Lead: 3 ${LEVEL_COPY[3].name}. Pick one.`,
-      ),
-    ).toBeDefined();
+    levelBand().getByText(LEVEL_SETTING_COPY.split);
     expect(savedRules()).toEqual([]);
     expect(leadWrites).not.toHaveBeenCalled();
   });
@@ -261,7 +259,7 @@ describe('WorkflowRulesPanel', () => {
     panel();
 
     expect(shownLevel()).toBe(labelOf({ level: 4 }));
-    expect(levelBand().getByText(new RegExp(LEVEL_COPY[4].help))).toBeDefined();
+    levelBand().getByText(LEVEL_SETTING_COPY.help);
   });
 
   it('writes workflows and the Lead together, for this workspace, from one pick', async () => {
@@ -409,7 +407,7 @@ describe('WorkflowRulesPanel', () => {
     expect(guidance.queryByRole('tab', { name: 'Preview' })).toBeNull();
     expect(guidance.queryByRole('tab', { name: 'Write' })).toBeNull();
     expect(guidance.getByRole('textbox', { name: 'Guidance' }).getAttribute('placeholder')).toBe(
-      'One rule per line. Every new run reads these first.',
+      'One rule per line.',
     );
     guidance.getByRole('button', { name: 'Polish guidance' });
   });
@@ -461,9 +459,11 @@ describe('WorkflowRulesPanel', () => {
     panel();
 
     const guidance = screen.getByRole('region', { name: 'Guidance' });
-    expect(within(guidance).queryByRole('button', { name: 'About you' })).toBeNull();
+    expect(
+      within(guidance).queryByRole('group', { name: 'Roles that get the guidance' }),
+    ).toBeNull();
     fireEvent.click(within(guidance).getByRole('button', { name: 'Edit', expanded: false }));
-    expect(within(guidance).getByRole('button', { name: 'About you' })).toBeDefined();
+    within(guidance).getByRole('group', { name: 'Roles that get the guidance' });
     fireEvent.click(screen.getByRole('button', { name: 'Tester' }));
 
     await waitFor(() =>

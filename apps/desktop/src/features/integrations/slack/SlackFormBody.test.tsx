@@ -77,6 +77,7 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
+import { ToolOwnSections } from '../../connections/components/IntegrationDetail/ToolOwnSections';
 import { SlackFormBody } from './SlackFormBody';
 import { buildSlackManifestUrl, SLACK_USER_SCOPES } from './slackAppManifest';
 
@@ -137,8 +138,8 @@ describe('SlackFormBody', () => {
   it('promises the channels you are in and says replies go out under your name', () => {
     render(<SlackFormBody workspaceId={WS_ID} />);
     fireEvent.click(screen.getByRole('button', { name: /scopes needed/i }));
-    expect(screen.getByText(/public channels you have joined/i)).toBeDefined();
-    expect(screen.getByText(/under your own name/i)).toBeDefined();
+    expect(screen.getByText(/reads the public channels you joined/i)).toBeDefined();
+    expect(screen.getByText(/go out as you/i)).toBeDefined();
     expect(screen.queryByText(/the bot has joined/i)).toBeNull();
     expect(screen.queryByText(/Public channels only/i)).toBeNull();
   });
@@ -148,7 +149,7 @@ describe('SlackFormBody', () => {
     render(<SlackFormBody workspaceId={WS_ID} onConnected={onConnected} />);
     fireEvent.change(screen.getByLabelText(/user token/i), { target: { value: 'xoxb-bad' } });
     fireEvent.click(screen.getByRole('button', { name: /^connect$/i }));
-    expect(await screen.findByText(/this is a bot token/i)).toBeDefined();
+    expect(await screen.findByText(/that is a bot token/i)).toBeDefined();
     expect(state.connectSlack).not.toHaveBeenCalled();
     expect(onConnected).not.toHaveBeenCalled();
   });
@@ -199,7 +200,7 @@ describe('SlackFormBody', () => {
           ],
         },
       };
-      render(<SlackFormBody workspaceId={WS_ID} />);
+      render(<ToolOwnSections workspaceId={WS_ID} binding={slackIntegration} />);
 
       fireEvent.click(screen.getByRole('checkbox', { name: /payments/i }));
 
@@ -221,7 +222,7 @@ describe('SlackFormBody', () => {
         .fn<(params: SlackSaveParams) => Promise<undefined>>()
         .mockRejectedValueOnce(new Error('database is locked'))
         .mockResolvedValue(undefined);
-      render(<SlackFormBody workspaceId={WS_ID} />);
+      render(<ToolOwnSections workspaceId={WS_ID} binding={slackIntegration} />);
 
       fireEvent.click(screen.getByRole('switch', { name: /private channels/i }));
 

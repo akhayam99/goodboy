@@ -51,13 +51,13 @@ import { useAppStore } from '../../../store';
 import { GithubFormBody } from './GithubFormBody';
 
 describe('GithubFormBody', () => {
-  it('shows the token field first and the get-a-token link right under it', async () => {
+  it('puts the get-a-token link in the help of the token field', async () => {
     render(<GithubFormBody workspaceId={WS_ID} />);
 
     const field = await screen.findByLabelText(/personal access token/i);
-    const link = screen.getByRole('link', { name: /get a personal access token from GitHub/i });
+    const link = screen.getByRole('link', { name: /get one from GitHub/i });
 
-    expect(field.compareDocumentPosition(link)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(field.compareDocumentPosition(link)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
   });
 
   describe('token form (happy path)', () => {
@@ -93,7 +93,7 @@ describe('GithubFormBody', () => {
       render(<GithubFormBody workspaceId={WS_ID} />);
       const btn = (await screen.findByRole('button', { name: /^connect$/i })) as HTMLButtonElement;
       expect(btn.disabled).toBe(true);
-      fireEvent.change(screen.getByLabelText(/personal API key/i), {
+      fireEvent.change(screen.getByLabelText(/personal access token/i), {
         target: { value: 'ghp_abc' },
       });
       expect(btn.disabled).toBe(false);
@@ -102,7 +102,7 @@ describe('GithubFormBody', () => {
     it('keeps Connect disabled for a whitespace-only token', async () => {
       render(<GithubFormBody workspaceId={WS_ID} />);
       await screen.findByLabelText(/personal access token/i);
-      fireEvent.change(screen.getByLabelText(/personal API key/i), {
+      fireEvent.change(screen.getByLabelText(/personal access token/i), {
         target: { value: '   ' },
       });
       expect(

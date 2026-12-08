@@ -150,9 +150,12 @@ describe('creating a workflow', () => {
       'Stop and ask when',
       'Then suggest',
       'Step order',
-      'Models',
     ]);
     screen.getByLabelText('Use it when');
+    addNamedStep();
+    expect(
+      screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
+    ).toContain('Models');
     screen.getByText('Run defaults');
     expect(screen.getByRole('tab', { name: 'Lead may adapt' }).getAttribute('aria-selected')).toBe(
       'true',
@@ -311,6 +314,7 @@ describe('creating a workflow', () => {
     });
     openNew();
     typeName(NAME);
+    fireEvent.change(screen.getByLabelText('Use it when'), { target: { value: 'A test fails' } });
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain("Couldn't draft steps. no model answered");
@@ -384,6 +388,7 @@ describe('a draft that changes under a pending request', () => {
     openNew();
     typeName(NAME);
     addNamedStep();
+    fireEvent.change(screen.getByLabelText('Use it when'), { target: { value: 'A test fails' } });
 
     fireEvent.click(createButton());
     expect(screen.getByRole('button', { name: /Draft steps|Redraft steps/ })).toHaveProperty(
@@ -446,7 +451,7 @@ describe('the page of a saved workflow', () => {
     fireEvent.change(screen.getByLabelText('Stop and ask when'), {
       target: { value: 'It fails every time' },
     });
-    fireEvent.click(screen.getByRole('tab', { name: 'Keep this order' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Fixed' }));
 
     await waitFor(() => expect(writes.length).toBeGreaterThan(0), { timeout: 3_000 });
     expect(writes.at(-1)).toMatchObject({

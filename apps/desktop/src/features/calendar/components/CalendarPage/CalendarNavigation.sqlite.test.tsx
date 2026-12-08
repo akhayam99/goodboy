@@ -310,7 +310,7 @@ describe('moving through time on the calendar page', () => {
     showPage();
     await inGrid.findByText('Harborline weekly sync');
     expect(screen.queryByRole('dialog', { name: 'Jump to a date' })).toBeNull();
-    fireEvent.click(screen.getByTitle('Jump to a date'));
+    fireEvent.click(screen.getByRole('button', { name: 'Jump to a date' }));
     const month = await screen.findByRole('dialog', { name: 'Jump to a date' });
     const target = dayStartOf({ at: TODAY, dayOffset: 7 });
     const label = new Intl.DateTimeFormat('en-US', {

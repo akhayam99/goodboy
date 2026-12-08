@@ -63,7 +63,7 @@ describe('the chat first-run scene', () => {
     );
     await settle();
 
-    expect(screen.getByPlaceholderText('Message an agent')).toBeDefined();
+    expect(screen.getByPlaceholderText(/^Ask about/)).toBeDefined();
     expect(screen.queryByRole('heading', { name: 'No chats yet' })).toBeNull();
     expect(screen.queryByRole('complementary', { name: 'Chat list' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'New chat' })).toBeNull();

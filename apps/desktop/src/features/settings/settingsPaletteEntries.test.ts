@@ -168,13 +168,11 @@ describe('settingsPaletteEntries', () => {
       label: 'Workspace settings: Branches',
       target: { scope: 'workspace', section: 'branches' },
     },
-    ...['Runs', 'Run defaults', 'Start as', 'Rules', 'Workflow rules', 'Every run'].map(
-      (former) => ({
-        former,
-        label: 'Run defaults are in Workflows',
-        target: { scope: 'workspace', section: 'general' },
-      }),
-    ),
+    ...['Runs', 'Start as', 'Rules', 'Workflow rules', 'Every run'].map((former) => ({
+      former,
+      label: 'Run defaults are in Workflows',
+      target: { scope: 'workspace', section: 'general' },
+    })),
     {
       former: 'General',
       label: 'Settings: Look and alerts',
@@ -216,7 +214,7 @@ describe('settingsPaletteEntries', () => {
   );
 
   it.each([
-    { query: 'advanced', label: 'Settings: Editor, terminal, git' },
+    { query: 'advanced', label: 'Editor, terminal, git' },
     { query: 'Lead model', label: 'Lead model' },
     { query: 'Models in older plan runs', label: 'Models in older plan runs' },
   ])('Search settings answers $query with $label', ({ query, label }) => {
@@ -263,7 +261,7 @@ describe('settingsPaletteEntries', () => {
     },
   );
 
-  it('finds Check origin, Command status and Rebuild the index on their new pages', () => {
+  it('finds Look for new commits, Command status and Rebuild the index on their new pages', () => {
     const placeOf = (label: string) =>
       settingsSearchHits({
         groups: settingsDirectory({ status: QUIET_STATUS, workspaceName: 'Harborline' }),
@@ -271,7 +269,7 @@ describe('settingsPaletteEntries', () => {
         open: vi.fn(),
       }).find((hit) => hit.label === label)?.place;
 
-    expect(placeOf('Check origin')).toBe('Editor, terminal, git · Git');
+    expect(placeOf('Look for new commits')).toBe('Editor, terminal, git · Git');
     expect(placeOf('Command status')).toBe('Editor, terminal, git · Built-in terminal');
     expect(placeOf('Rebuild the index')).toBe('Storage and search · Search');
   });

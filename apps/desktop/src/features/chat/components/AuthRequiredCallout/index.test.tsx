@@ -68,7 +68,7 @@ describe('AuthRequiredCallout', () => {
     seedHealth({ providerId: 'codex', health: { standing: 'signed_out' } });
     render(<AuthRequiredCallout providerId="codex" onRefresh={() => undefined} />);
     fireEvent.click(screen.getByRole('button', { name: 'Sign in again' }));
-    expect(await screen.findByText(/Connect codex/i)).toBeDefined();
+    expect(await screen.findByText(/Sign in to codex/i)).toBeDefined();
     expect(useAppStore.getState().appStudio).toBeNull();
   });
 

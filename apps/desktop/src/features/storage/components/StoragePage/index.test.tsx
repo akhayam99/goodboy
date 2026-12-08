@@ -347,12 +347,11 @@ describe('StoragePage', () => {
     expect(state.undoStorageRemoval).toHaveBeenCalledTimes(1);
   });
 
-  it('puts Remove and its sentence in the Worktrees header and the row menu in a hover cell', () => {
+  it('puts Remove in the Worktrees header and the row menu in a hover cell', () => {
     render(<StoragePage />);
 
     const header = screen.getByRole('region', { name: 'Worktrees' });
     expect(within(header).getByRole('button', { name: /Remove 1 safe folder ·/ })).toBeDefined();
-    expect(within(header).getByText(/Folders with changes are skipped/)).toBeDefined();
     const cells = document.querySelectorAll('[data-slot="worktree-row-actions"]');
     expect(cells.length).toBeGreaterThan(0);
   });

@@ -81,7 +81,7 @@ describe('the guide shell scenes', () => {
     const legend = within(screen.getByRole('region', { name: 'Legend' }));
     expect(legend.getByText('Session marks')).toBeDefined();
     expect(legend.getByText('Dots in the sidebar, rail and panes')).toBeDefined();
-    expect(legend.getByText('merge queue')).toBeDefined();
+    expect(legend.getByText('Merge queue')).toBeDefined();
   });
 
   it.each(Object.keys(U25_GUIDE_SHELL_SCENES))(

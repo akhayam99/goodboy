@@ -135,12 +135,12 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 const RUNS_ROWS: ReadonlyArray<readonly [string, ReadonlyArray<string>]> = [
-  ['Initiative', ['New runs']],
-  ['Spending', [NAMES.spendCap]],
-  ['Agents', ['Reply length']],
+  ['New runs', ['Level']],
+  [NAMES.spendCap, [NAMES.spendCap]],
+  ['Replies', ['Reply length']],
 ];
 
-const RUNS_BANDS: ReadonlyArray<string> = ['Initiative', 'Spending', 'Agents', 'Guidance'];
+const RUNS_BANDS: ReadonlyArray<string> = ['New runs', NAMES.spendCap, 'Replies', 'Guidance'];
 
 const runsBands = () =>
   screen

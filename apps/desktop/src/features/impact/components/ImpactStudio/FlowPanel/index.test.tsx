@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
 import type { FlowHealth } from '@goodboy/db';
+import { NAMES } from '../../../../../shared/utils/names';
 import { FlowPanel } from '.';
 
 afterEach(cleanup);
@@ -40,7 +41,7 @@ describe('FlowPanel', () => {
   it('shows each number once, under one name', () => {
     renderFlow();
 
-    expect(screen.getAllByText('Waiting on you')).toHaveLength(1);
+    expect(screen.getAllByText(NAMES.needsYou)).toHaveLength(1);
     expect(screen.queryByText('Median wall-clock')).toBeNull();
     expect(screen.queryByText('Blocked on a question')).toBeNull();
     expect(screen.queryByText('Waiting on open questions')).toBeNull();

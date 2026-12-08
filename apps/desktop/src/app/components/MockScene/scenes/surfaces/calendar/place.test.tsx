@@ -67,7 +67,7 @@ const mount = ({ id }: MountParams): void => {
 
 const mountYourList = async (): Promise<void> => {
   mount({ id: 'calendar-day' });
-  await screen.findByRole('button', { name: /Notes/ }, WAIT);
+  await screen.findByRole('button', { name: /Your list/ }, WAIT);
   cleanup();
   render(
     <ToastProvider>
@@ -152,14 +152,14 @@ describe('the Calendar place scenes', () => {
   it('calendar-notes-list shows Your list in the Notes drawer with the head count', async () => {
     mount({ id: 'calendar-notes-list' });
 
-    const drawer = await screen.findByRole('region', { name: 'Notes' }, WAIT);
+    const drawer = await screen.findByRole('region', { name: 'Your list' }, WAIT);
     expect(
       within(drawer)
         .getByRole('tab', { name: /Your list/ })
         .getAttribute('aria-selected'),
     ).toBe('true');
     await within(drawer).findByRole('checkbox', { name: MERGE }, WAIT);
-    const head = await screen.findByRole('button', { name: /^Notes/ }, WAIT);
+    const head = await screen.findByRole('button', { name: /^Your list/ }, WAIT);
     expect(drawer.querySelector('[data-notes-count]')?.textContent ?? null).toBe(
       head.querySelector('[data-notes-count]')?.textContent ?? null,
     );
@@ -168,7 +168,7 @@ describe('the Calendar place scenes', () => {
   it('calendar-notes-meetings lists the meetings in the Notes drawer', async () => {
     mount({ id: 'calendar-notes-meetings' });
 
-    const drawer = await screen.findByRole('region', { name: 'Notes' }, WAIT);
+    const drawer = await screen.findByRole('region', { name: 'Meetings' }, WAIT);
     await within(drawer).findByRole(
       'button',
       { name: /^Northwind sync: payments-api rollout/ },
@@ -200,7 +200,7 @@ describe('the Calendar place scenes', () => {
     expect(within(day).queryByText('Dentist')).toBeNull();
   });
 
-  it('opens the drawer with Join call, Copy link, Before this call and People', async () => {
+  it('opens the drawer with Join call, Copy link, Needs you before the call and People', async () => {
     mount({ id: 'calendar-day' });
 
     fireEvent.click(await block({ name: /Northwind sync/, view: 'Day' }));
@@ -208,11 +208,10 @@ describe('the Calendar place scenes', () => {
     const card = await screen.findByRole('region', { name: /^Northwind sync/ }, WAIT);
     within(card).getByRole('button', { name: 'Join call' });
     within(card).getByRole('button', { name: 'Copy link' });
-    within(card).getByRole('region', { name: 'Before this call' });
+    within(card).getByRole('region', { name: 'Needs you before the call' });
     const people = within(card).getByRole('region', { name: 'People' });
     within(people).getByText('Mara Ilic');
     within(people).getByText('Dov Arent');
-    within(card).getByText(/meet\.google\.com/);
 
     fireEvent.click(within(card).getByRole('button', { name: 'Join call' }));
     await waitFor(
@@ -246,7 +245,7 @@ describe('the Calendar place scenes', () => {
     }
     fireEvent.click(first);
     const card = await screen.findByRole('region', { name: 'Busy' }, WAIT);
-    within(card).getByText(/The title is never read/);
+    within(card).getByText(/The title stays unread/);
     expect(within(card).queryByRole('button', { name: 'Join call' })).toBeNull();
   });
 
@@ -256,23 +255,24 @@ describe('the Calendar place scenes', () => {
     fireEvent.click(await block({ name: /Focus/, view: 'Day' }));
 
     const card = await screen.findByRole('region', { name: /Focus/ }, WAIT);
-    within(card).getByText('Agents keep working through this focus block.');
+    within(card).getByText('Agents keep working.');
   });
 
   it('calendar-empty connects a calendar on its own page and never opens Connections', async () => {
     mount({ id: 'calendar-empty' });
 
     await screen.findByRole('heading', { name: 'Connect a calendar' }, WAIT);
-    fireEvent.click(screen.getByRole('button', { name: 'Add a calendar link' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add a link' }));
 
-    await screen.findByRole('form', { name: 'Add a calendar link' }, WAIT);
+    await screen.findByRole('form', { name: 'Add a link' }, WAIT);
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'calendar' });
   });
 
-  it('calendar-quiet says nothing this week in one line', async () => {
+  it('calendar-quiet draws the empty week with no block', async () => {
     mount({ id: 'calendar-quiet' });
 
-    await screen.findByText('Nothing on these days', {}, WAIT);
+    const week = await grid({ name: 'Week' });
+    expect(week.querySelector('[data-week-block]')).toBeNull();
   });
 
   it('calendar-week draws the week on an hour axis with an all-day strip and the overlaps folded', async () => {
@@ -312,11 +312,11 @@ describe('the Calendar place scenes', () => {
     );
     fireEvent.click(chip ?? week);
 
-    const list = await screen.findByRole('region', { name: 'More at this time' }, WAIT);
+    const list = await screen.findByRole('region', { name: /^At / }, WAIT);
     fireEvent.click(within(list).getAllByRole('button', { name: /^\d{2}:\d{2} / })[0] ?? list);
 
     await waitFor(() => expect(useAppStore.getState().drawer?.kind).toBe('calendar-event'), WAIT);
-    expect(screen.queryByRole('region', { name: 'More at this time' })).toBeNull();
+    expect(screen.queryByRole('region', { name: /^At / })).toBeNull();
   });
 
   it.each([
@@ -345,13 +345,13 @@ describe('the Calendar place scenes', () => {
     within(card).getByText('Cascadia launch call');
   });
 
-  it('has no reminders section, and Notes opens from the head', async () => {
+  it('has no reminders section, and Your list opens from the head', async () => {
     mount({ id: 'calendar-day' });
 
-    const entry = await screen.findByRole('button', { name: /Notes/ }, WAIT);
+    const entry = await screen.findByRole('button', { name: /Your list/ }, WAIT);
     expect(screen.queryByRole('textbox', { name: 'Add a reminder' })).toBeNull();
     fireEvent.click(entry);
-    fireEvent.click(await screen.findByRole('button', { name: /Your list/ }, WAIT));
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Your list' }, WAIT));
 
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'yourList' });
   });

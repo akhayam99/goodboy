@@ -112,7 +112,7 @@ type EditorParams = {
 afterEach(cleanup);
 
 describe('StepTree', () => {
-  it('lists every step in order with its lane span, the count and the edits', () => {
+  it('lists every step in order with its lane span and the count', () => {
     renderTree({
       steps: [step({ key: 'a', name: 'Scout' }), step({ key: 'b', name: 'Build' })],
     });
@@ -123,7 +123,6 @@ describe('StepTree', () => {
     expect(items[0]?.getAttribute('data-span')).toBe('origin');
     expect(items[1]?.getAttribute('data-span')).toBe('through');
     expect(screen.getByText('2 steps')).toBeDefined();
-    expect(screen.getByText('· 1 edited')).toBeDefined();
   });
 
   it('adds a step from the add row, unless the tree is disabled', () => {

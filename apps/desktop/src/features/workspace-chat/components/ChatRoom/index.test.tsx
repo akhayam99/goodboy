@@ -258,10 +258,10 @@ describe('ChatRoom', () => {
     expect(stage?.contains(composers[0] ?? null)).toBe(true);
     expect(stage?.closest('[data-page-column]')).not.toBeNull();
     screen.getByRole('heading', { name: 'Ask about Harborline' });
-    screen.getByText('Answers read the code and history of payments-api and ledger-core.');
+    screen.getByText('Reads payments-api and ledger-core.');
     expect(screen.queryAllByText(/Ask anything about/)).toHaveLength(0);
     expect(screen.queryAllByPlaceholderText(/Ask anything about/)).toHaveLength(0);
-    screen.getByPlaceholderText('Message an agent');
+    screen.getByPlaceholderText('Ask about Harborline');
   });
 
   it('docks the composer in the footer once a message exists', () => {
@@ -286,7 +286,7 @@ describe('ChatRoom', () => {
     store.projects = [];
     renderRoom({ chat: null });
 
-    screen.getByText('Add a project so answers can read its code.');
+    screen.getByText('Add a project to ask about its code.');
     screen.getByRole('button', { name: 'Add project' });
     expect(screen.queryByRole('list', { name: 'Suggested questions' })).toBeNull();
   });
@@ -944,7 +944,7 @@ describe('ChatRoom', () => {
     expect(store.saveSetting).toHaveBeenCalledWith('chat.default_model.ws-harborline', '');
   });
 
-  it('names a different saved default instead of calling it automatic', () => {
+  it('offers Make default instead of calling the saved default automatic', () => {
     store.settings = {
       'chat.default_model.ws-harborline': JSON.stringify({
         provider: 'anthropic',
@@ -959,7 +959,6 @@ describe('ChatRoom', () => {
     const dialog = screen.getByRole('dialog', { name: 'Model for this chat' });
 
     expect(within(dialog).queryByText('New chats start on automatic.')).toBeNull();
-    within(dialog).getByText('New chats use another default model.');
     within(dialog).getByRole('button', { name: 'Make default' });
   });
 

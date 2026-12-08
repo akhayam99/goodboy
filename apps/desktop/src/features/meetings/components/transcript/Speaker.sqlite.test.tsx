@@ -151,7 +151,7 @@ describe('who said what on the meeting page', () => {
     expect(await screen.findByText('Speaker A')).toBeTruthy();
     screen.getByText('Speaker B');
     expect(screen.getAllByText('automatic')).toHaveLength(2);
-    screen.getByText(/matched automatically/);
+    screen.getByText(/guessed from the audio/);
   });
 
   it('shows You for my own voice and Room for a voice on my mic that is not mine', async () => {
@@ -162,14 +162,14 @@ describe('who said what on the meeting page', () => {
     screen.getByText('Speaker A');
     expect(screen.queryByRole('button', { name: 'Name this speaker: Room' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Name this speaker: You' })).toBeNull();
-    screen.getByText(/matched automatically/);
+    screen.getByText(/guessed from the audio/);
   });
 
   it('shows Room without the automatic note when no call line was labelled', async () => {
     await openTranscript({ seed: seedRoomOnly });
 
     expect(await screen.findByText('Room')).toBeTruthy();
-    expect(screen.queryByText(/matched automatically/)).toBeNull();
+    expect(screen.queryByText(/guessed from the audio/)).toBeNull();
   });
 
   it('names a speaker from the invite list, then Undo gives the automatic label back', async () => {

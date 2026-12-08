@@ -219,8 +219,8 @@ describe('meetings copy deck', () => {
   });
 
   it('keeps the session brief to the action line', () => {
-    expect(SESSION_BRIEF_LINE).toContain('this action line and nothing else');
-    expect(SESSION_BRIEF_LINE).toContain('meeting title stay out');
+    expect(SESSION_BRIEF_LINE).toContain('Only this line goes to the session');
+    expect(SESSION_BRIEF_LINE).toContain('stays after you delete the meeting');
   });
 
   it('says the model download carries nothing from a call or a note', () => {

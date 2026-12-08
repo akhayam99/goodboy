@@ -253,15 +253,15 @@ describe('ImpactStudio on the real database', () => {
     renderStudio();
     fireEvent.click(screen.getByRole('tab', { name: 'All time' }));
 
-    const rows = await screen.findAllByText('Reconcile the ledger export');
-    const list = rows.map((row) => row.closest('li')).find((item) => item !== null) ?? null;
+    const title = await screen.findByText('#412 Reconcile the ledger export');
+    const row = title.parentElement;
 
-    if (list === null) {
+    if (row === null) {
       throw new Error('The deleted session has no row');
     }
-    within(list).getByText('Deleted');
-    expect(within(list).queryByRole('button')).toBeNull();
-    expect(rows.filter((row) => row.closest('button') !== null)).toEqual([]);
+    within(row).getByText('Deleted');
+    expect(within(row).queryByRole('button')).toBeNull();
+    expect(title.closest('button')).toBeNull();
   });
 
   it('holds Efficiency inside Spend as two tiles, with no footer link to the Guide', async () => {

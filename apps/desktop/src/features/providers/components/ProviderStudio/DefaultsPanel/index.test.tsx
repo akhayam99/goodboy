@@ -284,9 +284,8 @@ describe('DefaultsPanel', () => {
   it('keeps the stored keys: the Orchestrator row of older plan runs writes taskModels', () => {
     withPlanRun();
     renderRuns();
-    const older = within(screen.getByRole('region', { name: 'Older plan runs' }));
 
-    fireEvent.click(older.getByRole('button', { name: 'Orchestrator routing model' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Orchestrator routing model' }));
     fireEvent.click(screen.getByRole('button', { name: 'Orchestrator routing high effort' }));
 
     expect(state.writeRow).toHaveBeenLastCalledWith(
@@ -804,7 +803,7 @@ describe('DefaultsPanel', () => {
   it('renders 11 roles inside their groups on Every run', () => {
     renderRuns();
 
-    const roles = screen.getByRole('region', { name: 'Roles' });
+    const roles = screen.getByRole('region', { name: 'Run models' });
     expect(within(roles).getAllByRole('button', { expanded: false })).toHaveLength(11);
     expect(within(roles).queryByText('Auto agent')).toBeNull();
     const planner = screen.getByRole('group', { name: 'Explore and plan' });

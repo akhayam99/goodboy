@@ -60,7 +60,7 @@ export const ScriptGroupSection = ({
         </button>
         {isCollapsed ? null : action}
         {group.isReady ? (
-          <span className={cn(SCRIPT_ROW_CELL.action, SCRIPT_ROW_CELL.resting)}>
+          <span className={SCRIPT_ROW_CELL.action}>
             <IconButton
               variant="ghost"
               icon={RefreshCw}

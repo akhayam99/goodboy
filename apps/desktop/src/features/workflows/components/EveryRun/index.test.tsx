@@ -31,6 +31,7 @@ import {
 import { buildProviderList, type ProviderStatus } from '../../../providers/providers';
 import { LEVEL_COPY, LEVEL_TITLE } from '../../../auto/level/levelCopy';
 import { LEVEL_PICK_FAILED } from '../../../../shared/utils/levelPickCopy';
+import { NAMES } from '../../../../shared/utils/names';
 import { EveryRun } from './index';
 
 let useAppStore: StoryStore;
@@ -181,7 +182,7 @@ describe('Every run', () => {
 
     expect(screen.getAllByRole('region').map((band) => band.getAttribute('aria-label'))).toEqual([
       'New runs',
-      'Spend limit',
+      NAMES.spendCap,
       'Replies',
       'Runs',
       'Run models',

@@ -271,7 +271,7 @@ describe('report sheet on the real store', () => {
     ).toBe(true);
     expect(decodeURIComponent(url)).toContain(body);
     expect(await screen.findByText('Finish on GitHub')).toBeDefined();
-    screen.getByText(/GitHub didn't take the report: error connecting/);
+    screen.getByText(/GitHub didn't take it: error connecting/);
     expect(screen.queryByRole('dialog', { name: 'Report a bug' })).toBeNull();
     expect(useAppStore.getState().bugReportDraft.title).toBe('');
   });

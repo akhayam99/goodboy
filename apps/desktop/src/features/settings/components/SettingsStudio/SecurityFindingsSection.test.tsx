@@ -31,6 +31,7 @@ vi.mock('../../../../store', () => ({
   useAppStore: (selector: (state: unknown) => unknown) => selector(storeStateRef.value),
 }));
 
+import { tooltipTextOf } from '../../../../__tests__/helpers/tooltip';
 import { SecurityFindingsSection } from './SecurityFindingsSection';
 
 afterEach(() => {
@@ -60,9 +61,12 @@ describe('SecurityFindingsSection', () => {
     render(<SecurityFindingsSection workspaceId={WORKSPACE_ID} />);
 
     const section = screen.getByRole('region', { name: 'Secrets in saved scripts' });
-    within(section).getByRole('heading', { level: 2, name: 'Secrets in saved scripts' });
+    const heading = within(section).getByRole('heading', {
+      level: 2,
+      name: 'Secrets in saved scripts',
+    });
     const help = 'Keys or tokens in your saved scripts. This text never leaves your Mac.';
-    expect(within(section).getByText(help)).toBeDefined();
+    expect(tooltipTextOf({ element: heading })).toBe(help);
     expect(help.split(' ').length).toBeLessThanOrEqual(13);
   });
 

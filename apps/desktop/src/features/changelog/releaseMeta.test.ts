@@ -44,7 +44,7 @@ describe('releaseMeta', () => {
   it('marks a release newer than the installed one as in the update', () => {
     expect(
       releaseMeta({ release: buildRelease(), dateLabel: null, installedVersion: '0.27.1' }),
-    ).toBe('2 improved · 1 fixed · In the update');
+    ).toBe('In the update');
   });
 
   it('keeps only the date for a markdown release', () => {

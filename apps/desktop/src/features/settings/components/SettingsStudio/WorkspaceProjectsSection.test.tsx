@@ -91,6 +91,7 @@ vi.mock('../../../worktree/NewWorktreesField', () => ({
 }));
 
 import { useAppStore as realStore } from '../../../../store/store';
+import { tooltipTextOf } from '../../../../__tests__/helpers/tooltip';
 import { WorkspaceProjectsSection } from './WorkspaceProjectsSection';
 
 const WORKSPACE_ID = 'ws-target' as WorkspaceId;
@@ -368,8 +369,9 @@ describe('WorkspaceProjectsSection', () => {
     ];
     render(<WorkspaceProjectsSection workspaceId={WORKSPACE_ID} />);
 
-    expect(screen.getByRole('heading', { name: 'Starred' })).toBeDefined();
-    expect(screen.getByText('Agents and pickers list these first.')).toBeDefined();
+    expect(tooltipTextOf({ element: screen.getByRole('heading', { name: 'Starred' }) })).toBe(
+      'Agents and pickers list these first.',
+    );
     const star = screen.getByRole('button', { name: 'Starred: ledger-core' });
     expect(star.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(star);

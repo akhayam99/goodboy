@@ -42,7 +42,7 @@ const bitbucketIntegration: BitbucketIntegrationBinding = {
 };
 
 const fillConnectForm = () => {
-  fireEvent.change(screen.getByLabelText(/personal API key/i), { target: { value: ' ATATT-x ' } });
+  fireEvent.change(screen.getByLabelText(/api token/i), { target: { value: ' ATATT-x ' } });
   fireEvent.change(screen.getByLabelText(/workspace slug/i), {
     target: { value: 'https://bitbucket.org/GoodBoy/desktop' },
   });
@@ -64,20 +64,20 @@ afterEach(cleanup);
 import { BitbucketFormBody } from './BitbucketFormBody';
 
 describe('BitbucketFormBody', () => {
-  it('shows the token field first and the get-a-token link right under it', () => {
+  it('puts the get-a-token link in the help of the token field', () => {
     render(<BitbucketFormBody workspaceId={WS_ID} />);
 
-    const field = screen.getByLabelText(/personal API key/i);
-    const link = screen.getByRole('link', { name: /get an API token from Atlassian/i });
+    const field = screen.getByLabelText(/api token/i);
+    const link = screen.getByRole('link', { name: /get one from Atlassian/i });
 
-    expect(field.compareDocumentPosition(link)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(field.compareDocumentPosition(link)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
   });
 
   it('keeps slug and email out of sight until the token is pasted', () => {
     render(<BitbucketFormBody workspaceId={WS_ID} />);
     expect(screen.queryByLabelText(/workspace slug/i)).toBeNull();
     expect(screen.queryByLabelText(/account email/i)).toBeNull();
-    fireEvent.change(screen.getByLabelText(/personal API key/i), {
+    fireEvent.change(screen.getByLabelText(/api token/i), {
       target: { value: 'ATATT-x' },
     });
     expect(screen.getByLabelText(/workspace slug/i)).toBeDefined();
@@ -159,7 +159,6 @@ describe('BitbucketFormBody', () => {
     render(<BitbucketFormBody workspaceId={WS_ID} />);
     fireEvent.click(screen.getByRole('button', { name: /bitbucket cloud only/i }));
     expect(screen.getByText(/app password works too/i)).toBeDefined();
-    screen.getByText(/Bitbucket Cloud only/);
     expect(screen.queryByText(/never leaves this machine/i)).toBeNull();
   });
 });

@@ -68,7 +68,7 @@ const renderGitlab = () =>
   );
 
 const typeKey = (value: string): void => {
-  fireEvent.change(screen.getByLabelText('New personal access token'), {
+  fireEvent.change(screen.getByLabelText('New Personal access token'), {
     target: { value },
   });
 };
@@ -114,7 +114,7 @@ describe('IntegrationDetail', () => {
     renderGitlab();
 
     const alert = await screen.findByRole('alert');
-    within(alert).getByText('The GitLab key is missing from this Mac.');
+    within(alert).getByText('The GitLab key is missing.');
     const uses = screen.getByRole('region', { name: 'In Harborline' });
     within(uses).getByRole('button', { name: 'Merge requests, Paused' });
     expect(screen.queryByRole('button', { name: /Disconnect/ })).toBeNull();
@@ -139,7 +139,7 @@ describe('IntegrationDetail', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save key' }));
 
     await screen.findByText("GitLab didn't accept this key. Check it and try again.");
-    expect(screen.getByLabelText('New personal access token')).toHaveProperty('value', 'glpat-new');
+    expect(screen.getByLabelText('New Personal access token')).toHaveProperty('value', 'glpat-new');
     screen.getByText('Key missing');
     expect(useAppStore.getState().workspaceIntegrations[WORKSPACE_ID]).toEqual([GITLAB]);
 
@@ -148,7 +148,7 @@ describe('IntegrationDetail', () => {
 
     await waitFor(() => expect(screen.queryByText('Key missing')).toBeNull());
     screen.getByText('Connected');
-    expect(screen.queryByLabelText('New personal access token')).toBeNull();
+    expect(screen.queryByLabelText('New Personal access token')).toBeNull();
     expect(useAppStore.getState().workspaceIntegrations[WORKSPACE_ID]).toEqual([GITLAB]);
   });
 

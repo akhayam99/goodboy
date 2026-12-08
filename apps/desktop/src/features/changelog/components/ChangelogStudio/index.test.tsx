@@ -97,8 +97,8 @@ describe('HelpStudio on What is new', () => {
     const rows = Array.from(rail.querySelectorAll('button'));
     const installedRow = rows.find((row) => row.textContent?.includes('0.5.5'));
     const newerRow = rows.find((row) => row.textContent?.includes('0.5.6'));
-    expect(installedRow?.textContent).toContain('Installed');
-    expect(newerRow?.textContent).not.toContain('Installed');
+    expect(installedRow?.querySelector('[aria-label="Installed"]')).not.toBeNull();
+    expect(newerRow?.querySelector('[aria-label="Installed"]')).toBeNull();
     expect(newerRow?.textContent).toContain('In the update');
     expect(installedRow?.textContent).not.toContain('In the update');
   });
@@ -225,12 +225,16 @@ describe('HelpStudio on What is new', () => {
 
     expect(mocks.loadChangelogUpcoming).toHaveBeenCalledWith({ target: '0.13.0' });
     expect(screen.getByRole('heading', { name: 'Goodboy 0.13.0' })).toBeDefined();
-    expect(screen.getByText(/^In the update$/, { selector: 'span.inline-flex' })).toBeDefined();
+    expect(document.querySelector('[data-slot="pane-meta"]')?.textContent).toBe('In the update');
     const rows = railVersions();
     expect(rows.map((text) => text.slice(0, 6))).toEqual(['0.13.0', '0.12.3', '0.12.2', '0.12.1']);
     expect(rows[0]).toContain('In the update');
     expect(rows[1]).toContain('In the update');
-    expect(rows[2]).toContain('Installed');
+    expect(rows[2]).not.toContain('In the update');
+    const installedRow = Array.from(
+      screen.getByRole('navigation', { name: 'Releases' }).querySelectorAll('button'),
+    ).find((row) => row.textContent?.startsWith('0.12.2'));
+    expect(installedRow?.querySelector('[aria-label="Installed"]')).not.toBeNull();
   });
 
   it('falls back to the notes of the update while its changelog is not loaded', () => {

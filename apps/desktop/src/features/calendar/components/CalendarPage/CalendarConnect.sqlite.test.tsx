@@ -317,7 +317,9 @@ describe('connecting a calendar on the calendar page', () => {
 
     await openLinkForm();
     typeLink('https://calendar.northwind.example/ical/basic.ics');
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Northwind team' } });
+    fireEvent.change(screen.getByLabelText('Name (optional)'), {
+      target: { value: 'Northwind team' },
+    });
     fireEvent.click(connectLinkButton());
 
     const personal = await screen.findByRole('tablist', { name: 'Personal shows' });
@@ -411,7 +413,7 @@ describe('a connected calendar on the calendar page', () => {
   };
 
   const openAddDrawer = async () => {
-    fireEvent.click(await screen.findByRole('button', { name: 'Add a calendar' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add a link' }));
     await screen.findByRole('region', { name: 'Add a calendar' });
     expect(useAppStore.getState().drawer?.kind).toBe('calendar-add');
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Calendars' })).toBeNull());
@@ -432,8 +434,7 @@ describe('a connected calendar on the calendar page', () => {
     const row = await screen.findByRole('dialog', { name: 'Calendars' });
     within(row).getByText('Calendars on this Mac');
     await screen.findByRole('tablist', { name: 'Work shows' });
-    await screen.findByRole('button', { name: 'Add a calendar' });
-    expect(screen.queryByRole('button', { name: 'Add a link' })).toBeNull();
+    await screen.findByRole('button', { name: 'Add a link' });
     expect(screen.queryByLabelText('Calendar link')).toBeNull();
     expect(screen.queryByRole('tablist', { name: 'Source' })).toBeNull();
     expect(screen.queryByRole('button', { name: "Use this Mac's calendars" })).toBeNull();
@@ -513,7 +514,7 @@ describe('a connected calendar on the calendar page', () => {
       expect(screen.queryByRole('region', { name: 'Add a calendar' })).toBeNull(),
     );
     await openSources();
-    await screen.findByText('Calendar link');
+    await screen.findByText('Northwind team');
     expect((await storedSources()).map((source) => source.kind).sort()).toEqual([
       'eventkit',
       'ics',

@@ -105,10 +105,10 @@ describe('pane rhythm', () => {
 
     const edges = ['Overview body', 'Branch body', 'Plan body'].map((label) =>
       [
-        nearestClasses({ node: screen.getByText(label), pattern: /^px-\d+$/ }),
+        nearestClasses({ node: screen.getByText(label), pattern: /^px-inset$/ }),
         nearestClasses({ node: screen.getByText(label), pattern: /^mx-auto$/ }),
       ].join('|'),
     );
-    expect(edges).toEqual(['px-6|mx-auto', 'px-6|', 'px-6|mx-auto']);
+    expect(edges).toEqual(['px-inset|mx-auto', 'px-inset|', 'px-inset|mx-auto']);
   });
 });

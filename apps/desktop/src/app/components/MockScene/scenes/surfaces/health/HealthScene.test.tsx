@@ -41,7 +41,7 @@ describe('the health scenes', () => {
     const Scene = U26S_HEALTH_SCENES['u26s-health-linear'];
     render(<Scene />);
 
-    await screen.findByText('The Linear key is missing from this Mac.', undefined, WAIT);
+    await screen.findByText('The Linear key is missing.', undefined, WAIT);
     await waitFor(() => expect(screen.getAllByText('Key missing').length).toBeGreaterThan(0), WAIT);
   });
 
@@ -58,8 +58,8 @@ describe('the health scenes', () => {
       'Disconnect',
     ]);
     const account = within(screen.getByRole('region', { name: 'Account' }));
-    expect(account.getByText('Signed in as harborline-platform')).toBeDefined();
-    expect(account.getByText('Working')).toBeDefined();
+    expect(account.getByText('harborline-platform')).toBeDefined();
+    expect(account.queryByText('Working')).toBeNull();
     expect(account.queryByRole('button', { name: 'Disconnect' })).toBeNull();
   });
 });

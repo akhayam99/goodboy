@@ -504,7 +504,7 @@ describe('ScriptsPanel', () => {
     renderPanel();
 
     expect(
-      screen.getByText(/Saved scripts of payments-api are not in this session\./),
+      screen.getByText(/Saved scripts of payments-api aren't in this session\./),
     ).toBeDefined();
   });
 

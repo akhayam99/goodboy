@@ -801,13 +801,13 @@ describe('InboxStudio', () => {
     expect(screen.queryByText('Ship the inbox')).toBeNull();
   });
 
-  it('titles the page Tasks with the open count beside it, and marks the view in the menu', () => {
+  it('titles the page Tasks with no count beside it when nothing is new, and marks the view in the menu', () => {
     renderStudio();
 
     fireEvent.click(facet('State', /^In progress/));
 
     expect(screen.getByRole('heading', { level: 1, name: 'Tasks' })).toBeDefined();
-    expect(screen.getByText(/^\d+ open$/)).toBeDefined();
+    expect(screen.queryByTestId('tasks-count')).toBeNull();
     expect(facet('State', /^In progress/).getAttribute('aria-current')).toBe('true');
   });
 
@@ -856,16 +856,8 @@ describe('InboxStudio', () => {
 
     renderStudio();
 
-    screen.getByText('4 open');
+    expect(screen.queryByTestId('tasks-count')).toBeNull();
     expect(document.querySelector('[data-task-new]')).toBeNull();
-  });
-
-  it('says how many items are open in the header', () => {
-    h.records = [sentryError, linearIssue, { ...githubIssue, state: 'done' }];
-
-    renderStudio();
-
-    expect(screen.getByText('2 open')).toBeDefined();
   });
 });
 

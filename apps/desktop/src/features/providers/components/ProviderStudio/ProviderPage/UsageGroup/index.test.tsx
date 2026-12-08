@@ -90,7 +90,6 @@ describe('UsageGroup', () => {
     expect(screen.queryByText('Claude is about to run out.')).toBeNull();
     expect(screen.queryByText('The 5-hour window resets at 14:30.')).toBeNull();
     screen.getByText('Updated 3m ago');
-    screen.getByText(/Your sign-in is never read/);
     await waitFor(() =>
       expect(invokeSpy).toHaveBeenCalledWith(
         'provider_budget_overview',
@@ -221,7 +220,7 @@ describe('UsageGroup', () => {
     };
     render(<UsageGroup providerId="anthropic" billing="plan" />);
 
-    screen.getByText(/can only be used on claude.ai or in Claude Desktop/);
+    screen.getByText(/Free resets work on claude.ai only/);
     screen.getByRole('button', { name: 'Open Claude usage' });
   });
 });

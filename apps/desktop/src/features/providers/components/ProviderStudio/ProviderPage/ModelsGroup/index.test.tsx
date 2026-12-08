@@ -80,8 +80,8 @@ describe('ModelsGroup', () => {
   it('says in one line that hidden models are not used unless a task setting names one', () => {
     render(<ModelsGroup providerId="anthropic" isFocused={false} />);
 
-    expect(
-      screen.getByText("Hidden models aren't used by agents, unless a task names one."),
-    ).toBeDefined();
+    expect(tooltipTextOf({ element: screen.getByText('Models') })).toBe(
+      "Hidden models aren't used by agents, unless a task names one.",
+    );
   });
 });

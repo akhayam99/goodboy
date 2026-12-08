@@ -96,12 +96,12 @@ const showPage = () =>
   );
 
 const headCount = async (): Promise<string | null> => {
-  const head = await screen.findByRole('button', { name: /^Notes/ });
+  const head = await screen.findByRole('button', { name: /^Your list/ });
   return head.querySelector('[data-notes-count]')?.textContent ?? null;
 };
 
 const drawerCount = (): string | null => {
-  const drawer = screen.getByRole('region', { name: 'Notes' });
+  const drawer = screen.getByRole('region', { name: 'Your list' });
   return drawer.querySelector('[data-notes-count]')?.textContent ?? null;
 };
 
@@ -137,15 +137,15 @@ describe('the Notes drawer', () => {
     await addLine({ text: 'Book the room for the Cascadia offsite', dueAt: NOW + 48 * HOUR_MS });
     showPage();
 
-    fireEvent.click(await screen.findByRole('button', { name: /^Notes/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Your list/ }));
 
-    const drawer = await screen.findByRole('region', { name: 'Notes' });
+    const drawer = await screen.findByRole('region', { name: 'Your list' });
     within(drawer).getByText('Reply to Mara about the sandbox');
     within(drawer).getByText('Book the room for the Cascadia offsite');
     expect(await headCount()).toBe('2');
     expect(drawerCount()).toBe('2');
 
-    fireEvent.click(await screen.findByRole('button', { name: /^Notes/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Your list/ }));
 
     expect(useAppStore.getState().drawer).toBeNull();
   });
@@ -153,8 +153,8 @@ describe('the Notes drawer', () => {
   it('checks a line off in place, drops the count with the head, and brings it back on Undo', async () => {
     await addLine({ text: 'Reply to Mara about the sandbox', dueAt: NOW - 60_000 });
     showPage();
-    fireEvent.click(await screen.findByRole('button', { name: /^Notes/ }));
-    const drawer = await screen.findByRole('region', { name: 'Notes' });
+    fireEvent.click(await screen.findByRole('button', { name: /^Your list/ }));
+    const drawer = await screen.findByRole('region', { name: 'Your list' });
 
     fireEvent.click(
       within(drawer).getByRole('checkbox', { name: 'Mark done: Reply to Mara about the sandbox' }),
@@ -192,8 +192,8 @@ describe('the Notes drawer', () => {
       now: NOW,
     });
     showPage();
-    fireEvent.click(await screen.findByRole('button', { name: /^Notes/ }));
-    const drawer = await screen.findByRole('region', { name: 'Notes' });
+    fireEvent.click(await screen.findByRole('button', { name: /^Your list/ }));
+    const drawer = await screen.findByRole('region', { name: 'Your list' });
 
     fireEvent.click(within(drawer).getByRole('tab', { name: 'Meetings' }));
     fireEvent.click(await within(drawer).findByRole('button', { name: /^Northwind kickoff/ }));
@@ -210,16 +210,16 @@ describe('the Notes drawer', () => {
 
   it('opens the Your list page and the meetings page from its expand icon', async () => {
     showPage();
-    fireEvent.click(await screen.findByRole('button', { name: /^Notes/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /^Your list/ }));
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Open the Your list page' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Your list' }));
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'yourList' });
 
     useAppStore.getState().back();
     useAppStore
       .getState()
       .openDrawer({ kind: 'calendar-notes', sessionId: null, payload: { tab: 'meetings' } });
-    fireEvent.click(await screen.findByRole('button', { name: 'Open the meetings page' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Meetings' }));
 
     expect(useAppStore.getState().meetingsView).toEqual({ kind: 'list' });
   });

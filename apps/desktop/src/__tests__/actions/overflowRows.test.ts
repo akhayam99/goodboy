@@ -10,7 +10,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { Link } from '@goodboy/ui/icons';
-import { brandId, type AgentId, type SessionId } from '@goodboy/types';
+import { brandId, type AgentId, type ChatId, type SessionId } from '@goodboy/types';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -169,6 +169,29 @@ describe('a header or row ⋯ holds at most five rows in any one state', () => {
           rows: rowsOfTarget({ target: SESSION_TARGET, only: sessionMenuOf({ isArchived }) }),
         });
       });
+    });
+  });
+
+  describe('chat room header', () => {
+    const chatTarget: ObjectTarget = {
+      kind: 'chat',
+      facts: {
+        chatId: brandId<ChatId>({ value: 'chat-1' }),
+        title: 'Refund idempotency options',
+        isPinned: false,
+        isUnread: false,
+        onToggleUnread: () => undefined,
+        onTogglePin: () => undefined,
+        onArchive: () => undefined,
+        onDelete: async () => undefined,
+      },
+    };
+
+    it.each([
+      { isArchived: false, only: ['chat.archive', 'chat.delete'] },
+      { isArchived: true, only: ['chat.delete'] },
+    ])('archived $isArchived', ({ only }) => {
+      expectWithinFive({ kinds: ['chat'], rows: rowsOfTarget({ target: chatTarget, only }) });
     });
   });
 
@@ -556,6 +579,7 @@ const CALLER_KINDS: Readonly<Record<string, ReadonlyArray<ObjectTarget['kind']>>
   'features/session/components/MountRowMenuButton.tsx': ['mount'],
   'features/session/components/SessionOverviewPane/OverviewTicket.tsx': ['task'],
   'features/storage/components/StoragePage/WorktreeRowActions.tsx': ['worktree'],
+  'features/workspace-chat/components/ChatRoom/ChatHeaderMenu.tsx': ['chat'],
   'features/workspace/components/StageBoard/StageColumn/DoneLaneMenu/index.tsx': ['doneLane'],
   'shared/components/StudioDetail/RecordHeader/index.tsx': ['record'],
 };

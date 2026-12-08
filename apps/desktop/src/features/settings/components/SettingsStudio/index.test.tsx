@@ -281,16 +281,16 @@ describe('SettingsStudio', () => {
     expect(state.setWorkflowStudioView).toHaveBeenCalledWith('every');
   });
 
-  it('lists no Runs page and ends the workspace rail on one link to Every run', () => {
-    const onScopeChange = vi.fn();
-    renderWorkspace({ focus: { scope: 'workspace', section: 'projects' }, onScopeChange });
+  it('lists no Runs page and no link to Every run in the workspace rail', () => {
+    renderWorkspace({ focus: { scope: 'workspace', section: 'projects' } });
 
     const pages = screen.getByRole('list', { name: 'Harborline settings' });
     expect(within(pages).queryByRole('button', { name: 'Runs' })).toBeNull();
     expect(state.navigate).not.toHaveBeenCalled();
     const rail = screen.getByRole('navigation', { name: 'Settings scopes' });
-    fireEvent.click(within(rail).getByRole('button', { name: /^Run defaults are in Workflows/ }));
-    expect(onScopeChange).toHaveBeenCalledWith({ scope: 'workspace', section: 'general' });
+    expect(
+      within(rail).queryByRole('button', { name: /^Run defaults are in Workflows/ }),
+    ).toBeNull();
   });
 
   it('opens Look and alerts when the remembered page was the old Runs page', () => {

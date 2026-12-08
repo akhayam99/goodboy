@@ -118,7 +118,7 @@ describe('Change folder in a terminal', () => {
     });
   });
 
-  it('says in the picker that the shell is told to cd and the tab keeps its group', async () => {
+  it('says in the picker that the shell runs cd', async () => {
     show();
 
     fireEvent.click(
@@ -126,6 +126,6 @@ describe('Change folder in a terminal', () => {
     );
 
     await screen.findByRole('listbox');
-    screen.getByText(/stays under the folder it started in/);
+    screen.getByText(/Runs cd in this shell/);
   });
 });

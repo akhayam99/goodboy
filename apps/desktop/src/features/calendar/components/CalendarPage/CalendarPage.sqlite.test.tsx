@@ -250,11 +250,13 @@ describe('every way the week can look empty after a relaunch', () => {
   });
 
   it('draws nothing until the first answer lands, never Nothing planned', async () => {
+    let isRequested = false;
     let release: (list: { items: Array<CalendarEvent>; failedSources: [] }) => void = () =>
       undefined;
     stubStoryInvoke({
       calendar_list_events: () =>
         new Promise((resolve) => {
+          isRequested = true;
           release = resolve;
         }),
     });
@@ -263,6 +265,7 @@ describe('every way the week can look empty after a relaunch', () => {
 
     expect(screen.queryByText('Nothing planned')).toBeNull();
     expect(screen.queryByText('Reading your calendar')).toBeNull();
+    await waitFor(() => expect(isRequested).toBe(true));
     release({ items: [REVIEW], failedSources: [] });
 
     expect(await screen.findByText('payments-api review')).toBeTruthy();

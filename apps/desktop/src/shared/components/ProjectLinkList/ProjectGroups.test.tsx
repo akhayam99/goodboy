@@ -18,6 +18,7 @@ vi.mock('../../../features/workspace/hooks/useProjectGitStatuses', () => ({
   useProjectGitStatuses: () => [],
 }));
 
+import { tooltipTextOf } from '../../../__tests__/helpers/tooltip';
 import { ProjectGroups } from './ProjectGroups';
 
 const NOW = '2026-08-22T00:00:00.000Z' as IsoDateTime;
@@ -153,7 +154,9 @@ describe('ProjectGroups', () => {
     const others = screen.getByRole('region', { name: 'Other projects' });
     expect(within(starred).getByRole('heading', { name: 'Starred' })).toBeDefined();
     expect(within(starred).getByText('2')).toBeDefined();
-    expect(within(starred).getByText('Agents and pickers list these first.')).toBeDefined();
+    expect(
+      tooltipTextOf({ element: within(starred).getByRole('heading', { name: 'Starred' }) }),
+    ).toBe('Agents and pickers list these first.');
     expect(within(others).getByRole('heading', { name: 'Other projects' })).toBeDefined();
     expect(within(others).getByText('1')).toBeDefined();
     expect(
