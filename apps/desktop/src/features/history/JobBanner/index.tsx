@@ -78,7 +78,7 @@ export const JobBanner = ({ sessionId, worktreePath }: Props) => {
       data-state={job.state}
       className="flex min-w-0 flex-col gap-1"
     >
-      <div className="flex min-h-7 min-w-0 items-center gap-2">
+      <div className="flex min-h-7 min-w-0 items-center gap-tight">
         {job.tone === 'ok' && !job.isRunning ? null : (
           <StatusDot tone={tone} size="sm" pulsing={job.isRunning} />
         )}
@@ -90,7 +90,7 @@ export const JobBanner = ({ sessionId, worktreePath }: Props) => {
         >
           {job.title}
         </span>
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-tight">
           <JobBannerActions
             controls={controls}
             actions={actions}
@@ -101,7 +101,7 @@ export const JobBanner = ({ sessionId, worktreePath }: Props) => {
           />
         </div>
       </div>
-      <div className="flex min-w-0 flex-col gap-2">
+      <div className="flex min-w-0 flex-col gap-tight">
         <JobBannerLine job={job} />
         <JobBannerReview sessionId={sessionId} mountId={actions.mountId} />
       </div>

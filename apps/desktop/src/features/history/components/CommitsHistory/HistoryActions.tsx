@@ -12,7 +12,7 @@ type Props = {
 
 export const HistoryActions = ({ canUndo, canRedo, isBusy, isReadOnly, onUndo, onRedo }: Props) => {
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex items-center gap-tight">
       {isReadOnly ? null : (
         <>
           <IconButton

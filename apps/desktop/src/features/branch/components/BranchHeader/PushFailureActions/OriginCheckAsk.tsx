@@ -27,10 +27,10 @@ export const OriginCheckAsk = ({ check, phase, onForcePush, onRebase }: Props) =
   const count = check.onlyOnline.length;
   const isBusy = phase !== 'idle';
   return (
-    <div className="flex w-full min-w-0 flex-col gap-2">
+    <div className="flex w-full min-w-0 flex-col gap-tight">
       <p className="text-meta text-foreground">{askOf({ count })}</p>
       <RebaseOriginCommits commits={check.onlyOnline} />
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-tight">
         {count > 0 && (
           <Button
             size="sm"

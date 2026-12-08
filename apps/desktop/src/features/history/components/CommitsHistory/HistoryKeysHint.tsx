@@ -10,7 +10,7 @@ export const HistoryKeysHint = () => {
       dropdown={dropdown}
       role="dialog"
       ariaLabel="Help for this page"
-      className="flex flex-col gap-3 p-3"
+      className="flex flex-col gap-default p-default"
       trigger={
         <IconButton
           icon={CircleHelp}
@@ -33,9 +33,9 @@ export const HistoryKeysHint = () => {
         How to edit commits
       </SelectableRow>
       <p className="px-1 text-meta text-faint-foreground">Keys for this page</p>
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-tight">
         {HISTORY_KEYS.map((hint) => (
-          <li key={hint.label} className="flex items-center gap-3 text-meta">
+          <li key={hint.label} className="flex items-center gap-tight text-meta">
             <span className="flex w-20 shrink-0 items-center gap-1">
               {hint.keys.map((key) => (
                 <Kbd key={key} look="cap">

@@ -55,7 +55,7 @@ export const LinkIssueToPrPopover = ({ sessionId, mountId, prNumber, body, candi
       dropdown={dropdown}
       role="dialog"
       ariaLabel="Link an issue to this pull request"
-      className="p-3"
+      className="p-default"
       anchorClassName="min-w-0"
       trigger={
         <Button variant="ghost" size="sm" onClick={toggle}>
@@ -64,7 +64,7 @@ export const LinkIssueToPrPopover = ({ sessionId, mountId, prNumber, body, candi
         </Button>
       }
     >
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-tight">
         <span className="text-meta text-foreground">Link an issue to this pull request</span>
         {candidates.length === 0 ? (
           <p className="text-meta text-muted-foreground">
@@ -80,7 +80,7 @@ export const LinkIssueToPrPopover = ({ sessionId, mountId, prNumber, body, candi
                 onClick={() => void handlePick(candidate)}
                 aria-label={`Link issue ${candidate.identifier} to this pull request`}
                 className={cn(
-                  'flex min-w-0 items-center gap-2 rounded-md px-2 py-2 text-left transition-colors hover:bg-hover',
+                  'flex min-w-0 items-center gap-tight rounded-md px-2 py-2 text-left transition-colors hover:bg-hover',
                   FOCUS_RING,
                   'disabled:pointer-events-none disabled:opacity-40',
                 )}

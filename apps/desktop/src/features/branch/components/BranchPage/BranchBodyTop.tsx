@@ -19,7 +19,7 @@ export const BranchBodyTop = ({
   isSetupOfferShown,
   baseRow,
 }: Props) => (
-  <PageColumn width="column" className="flex shrink-0 flex-col gap-2 pb-3 empty:hidden">
+  <PageColumn width="column" className="flex shrink-0 flex-col gap-tight pb-4 empty:hidden">
     <BranchNotices
       sessionId={session.id}
       controls={controls}

@@ -23,7 +23,7 @@ export const HistoryRowPlanLine = ({ parts, conflictFiles }: Props) => {
     </span>
   );
   return (
-    <span className="flex min-w-0 items-center gap-2 overflow-hidden whitespace-nowrap text-meta text-muted-foreground">
+    <span className="flex min-w-0 items-center gap-tight overflow-hidden whitespace-nowrap text-meta text-muted-foreground">
       {parts.map((part, index) => (
         <Fragment key={part.key}>
           {index > 0 ? (
@@ -31,7 +31,7 @@ export const HistoryRowPlanLine = ({ parts, conflictFiles }: Props) => {
               ·
             </span>
           ) : null}
-          <span className="inline-flex min-w-0 shrink items-center gap-2">
+          <span className="inline-flex min-w-0 shrink items-center gap-tight">
             {part.action === null ? null : (
               <span
                 aria-hidden

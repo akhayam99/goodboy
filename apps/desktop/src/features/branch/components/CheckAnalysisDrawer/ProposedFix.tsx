@@ -70,7 +70,7 @@ export const ProposedFix = ({
           <div
             role="tabpanel"
             aria-label={`Option ${selected.key}`}
-            className="flex min-w-0 flex-col gap-3"
+            className="flex min-w-0 flex-col gap-default"
           >
             <Proposal text={selected.body} />
           </div>
@@ -88,7 +88,7 @@ export const ProposedFix = ({
         />
       ) : null}
       {isActionable ? (
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-tight">
           <Button
             variant={isInline ? 'secondary' : 'primary'}
             size="sm"

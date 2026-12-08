@@ -10,8 +10,8 @@ type Props = {
 };
 
 export const DescriptionAuthorRow = ({ author, openedAt, action }: Props) => (
-  <div data-slot="description-author" className="flex min-h-6 min-w-0 items-center gap-2">
-    <div className="flex min-w-0 flex-1 items-center gap-2">
+  <div data-slot="description-author" className="flex min-h-6 min-w-0 items-center gap-tight">
+    <div className="flex min-w-0 flex-1 items-center gap-tight">
       {author == null ? null : (
         <>
           <Person login={author.login} avatarUrl={author.avatarUrl} size="md" isNameHidden />
@@ -26,6 +26,6 @@ export const DescriptionAuthorRow = ({ author, openedAt, action }: Props) => (
         </span>
       )}
     </div>
-    <span className="flex shrink-0 items-center gap-2">{action}</span>
+    <span className="flex shrink-0 items-center gap-tight">{action}</span>
   </div>
 );

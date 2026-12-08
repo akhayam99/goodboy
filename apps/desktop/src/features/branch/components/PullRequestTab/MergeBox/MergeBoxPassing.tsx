@@ -18,7 +18,7 @@ export const MergeBoxPassing = ({ passing }: Props) => {
         selected={false}
         isExpanded={isOpen}
         testId="merge-passing"
-        className="flex min-h-9 w-full min-w-0 items-center gap-3 px-3"
+        className="flex min-h-9 w-full min-w-0 items-center gap-tight px-3"
         onClick={() => setIsOpen((wasOpen) => !wasOpen)}
       >
         <CircleCheck size={ICON_SIZE.control} aria-hidden className="shrink-0 text-success" />
@@ -41,7 +41,7 @@ export const MergeBoxPassing = ({ passing }: Props) => {
           {passing.map((pass) => (
             <li
               key={pass}
-              className="flex min-h-7 min-w-0 items-center gap-3 px-3 text-meta text-muted-foreground"
+              className="flex min-h-7 min-w-0 items-center gap-tight px-3 text-meta text-muted-foreground"
             >
               <Check size={ICON_SIZE.control} aria-hidden className="shrink-0 text-success" />
               <span className="min-w-0 truncate">{pass}</span>

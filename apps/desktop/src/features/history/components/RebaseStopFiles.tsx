@@ -36,7 +36,7 @@ export const RebaseStopFiles = ({ label, files, onOpen }: Props) => {
         <li
           key={file.path}
           data-rebase-file={file.isResolved ? 'resolved' : 'conflict'}
-          className="grid min-h-7 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2"
+          className="grid min-h-7 min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-tight"
         >
           <span className="flex size-3 items-center justify-center">
             <span className="sr-only">{fileStateLabelOf({ file })}</span>

@@ -15,7 +15,7 @@ type Props = {
 const REBASE_ALL_ID = 'session.rebaseAll';
 const ABORT_ID = 'session.abortRebaseAll';
 
-const LINE_CLASS = 'flex min-h-7 min-w-0 items-center gap-2 pl-1 text-ui';
+const LINE_CLASS = 'flex min-h-7 min-w-0 items-center gap-tight pl-1 text-ui';
 
 const TRAIL_CLASS = 'flex shrink-0 items-center';
 

@@ -12,9 +12,9 @@ type Props = {
 export const AnalysisHeader = ({ agent, isRunning, activity, outcome }: Props) => {
   const isFailed = agent.status === 'failed' && !isRunning;
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-default">
       {outcome === null ? null : (
-        <div role="status" className="flex min-w-0 items-start gap-3">
+        <div role="status" className="flex min-w-0 items-start gap-default">
           <span className="flex h-5 shrink-0 items-center">
             <StatusDot tone={outcome.tone} pulsing={outcome.isPulsing} size="md" />
           </span>

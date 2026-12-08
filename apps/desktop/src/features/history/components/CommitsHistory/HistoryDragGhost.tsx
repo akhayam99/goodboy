@@ -37,7 +37,7 @@ export const HistoryDragGhost = ({ drag, title, titleOf }: Props) => {
       }}
       className={cn(
         FLOATING_SURFACE,
-        'pointer-events-none fixed z-drag flex items-center gap-3 px-3 py-2',
+        'pointer-events-none fixed z-drag flex items-center gap-tight px-3 py-2',
       )}
     >
       <GripVertical

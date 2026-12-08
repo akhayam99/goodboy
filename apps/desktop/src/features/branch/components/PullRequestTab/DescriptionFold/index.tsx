@@ -28,7 +28,7 @@ export const DescriptionFold = ({ children }: Props) => {
 
   const canFold = isOverflowing || isOpen;
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-tight">
       <div
         ref={bodyRef}
         data-folded={canFold && !isOpen ? 'true' : undefined}

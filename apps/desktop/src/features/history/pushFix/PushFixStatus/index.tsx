@@ -16,7 +16,7 @@ export const PushFixStatus = ({ sessionId, mountId, onSettled }: Props) => {
     return null;
   }
   return (
-    <div className="flex min-w-0 flex-col rounded-lg bg-subtle px-4 py-2">
+    <div className="flex min-w-0 flex-col rounded-lg bg-subtle p-default">
       <PushFixStatusLine
         sessionId={sessionId}
         state={state}

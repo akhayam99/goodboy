@@ -149,7 +149,7 @@ export const PullRequestPage = ({
   return (
     <div
       data-slot="overview-grid"
-      className="@container grid min-w-0 grid-cols-1 gap-8 @[880px]:grid-cols-[minmax(0,1fr)_17.5rem]"
+      className="@container grid min-w-0 grid-cols-1 gap-section @[880px]:grid-cols-[minmax(0,1fr)_17.5rem]"
     >
       <div className="order-2 min-w-0 @[880px]:col-start-2 @[880px]:row-start-1">
         <PullRequestProperties
@@ -170,7 +170,7 @@ export const PullRequestPage = ({
       </div>
       <div
         data-slot="reading-column"
-        className="order-1 flex min-w-0 flex-col gap-6 @[880px]:col-start-1 @[880px]:row-start-1 @[880px]:max-w-170"
+        className="order-1 flex min-w-0 flex-col gap-section @[880px]:col-start-1 @[880px]:row-start-1 @[880px]:max-w-170"
       >
         <MergeBox
           box={box}

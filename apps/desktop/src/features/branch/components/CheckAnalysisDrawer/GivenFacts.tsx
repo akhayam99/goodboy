@@ -15,7 +15,7 @@ export const GivenFacts = ({ text }: Props) => {
   const given = givenOf({ text });
   const isEmpty = given.pullRequest === null && given.head === null && given.checks.length === 0;
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-default">
       {isEmpty ? (
         <p className="text-body text-muted-foreground">{text}</p>
       ) : (

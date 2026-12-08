@@ -12,9 +12,9 @@ export const HistoryVersionsLink = ({ count, onOpen }: Props) => (
       selected={false}
       ariaLabel={`Previous versions ${count}`}
       onClick={onOpen}
-      className="min-h-9 items-center justify-between gap-2 rounded-sm px-2"
+      className="min-h-9 items-center justify-between gap-tight rounded-sm px-2"
     >
-      <span className="flex items-center gap-2">
+      <span className="flex items-center gap-tight">
         <ChevronRight size={ICON_SIZE.row} aria-hidden className="shrink-0 text-faint-foreground" />
         <span className="text-ui text-muted-foreground">Previous versions</span>
       </span>

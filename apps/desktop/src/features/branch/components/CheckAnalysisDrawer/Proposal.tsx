@@ -8,7 +8,7 @@ type Props = {
 
 export const Proposal = ({ text }: Props) => {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-default">
       {proposalBlocksOf({ text }).map((block, index) =>
         block.kind === 'diff' ? (
           <ProposalDiff key={index} text={block.text} />

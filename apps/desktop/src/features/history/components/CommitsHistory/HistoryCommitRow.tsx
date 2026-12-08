@@ -155,7 +155,7 @@ const HistoryCommitRowView = ({
       <span aria-hidden />
       <span
         className={cn(
-          'relative flex min-h-7 min-w-0 items-start gap-2 rounded-lg px-2 transition-colors select-none',
+          'relative flex min-h-7 min-w-0 items-start gap-tight rounded-lg px-2 transition-colors select-none',
           isTall && 'min-h-14 pb-2',
           isDraggable && 'cursor-grab',
           'group-hover:bg-hover group-focus-visible:ring-2 group-focus-visible:ring-inset group-focus-visible:ring-focus-ring',
@@ -205,7 +205,7 @@ const HistoryCommitRowView = ({
           ) : (
             <>
               <span
-                className={cn('flex min-h-7 min-w-0 items-center gap-2', isTall && 'flex-wrap')}
+                className={cn('flex min-h-7 min-w-0 items-center gap-tight', isTall && 'flex-wrap')}
               >
                 <span
                   className={cn('flex min-h-7 min-w-0 flex-1 items-center', isTall && 'basis-full')}

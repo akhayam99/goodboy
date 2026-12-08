@@ -92,7 +92,7 @@ export const ChecksDeniedNotice = ({
           Give the token read access to checks and commit statuses.
         </p>
       ) : (
-        <div className="flex min-w-0 flex-col items-start gap-2">
+        <div className="flex min-w-0 flex-col items-start gap-tight">
           <p className="text-meta text-muted-foreground">
             Run this in a terminal, then check again.
           </p>

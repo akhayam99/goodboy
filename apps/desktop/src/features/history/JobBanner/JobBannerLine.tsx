@@ -18,7 +18,7 @@ export const JobBannerLine = ({ job }: Props) => {
   const at = line.indexOf(DETAILS_WORD);
   const hasLink = detail !== null && at >= 0 && job.state !== 'push-failed';
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-tight">
       <p aria-live="polite" className="text-meta text-muted-foreground">
         {hasLink ? (
           <>

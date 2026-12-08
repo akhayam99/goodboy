@@ -201,7 +201,7 @@ export const AnalyzedCheckRow = ({
         reading={log.reading}
       />
     ) : workState === null ? null : (
-      <div className="flex min-w-0 flex-col gap-2">
+      <div className="flex min-w-0 flex-col gap-tight">
         <AnalyzedCheckWork
           sessionId={sessionId}
           chain={chain}

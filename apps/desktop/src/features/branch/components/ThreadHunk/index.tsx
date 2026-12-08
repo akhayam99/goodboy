@@ -62,7 +62,7 @@ export const ThreadHunk = ({ row, onOpenInDiff }: Props) => {
       {window.lines.map((line, index) => (
         <p
           key={`${line.oldLine ?? 'n'}-${line.newLine ?? 'n'}-${index}`}
-          className={cn('flex min-w-0 gap-3 px-3', LINE_FILL[line.kind])}
+          className={cn('flex min-w-0 gap-default px-3', LINE_FILL[line.kind])}
         >
           <span aria-hidden className="w-8 shrink-0 text-right text-faint-foreground tabular-nums">
             {line.newLine ?? line.oldLine}

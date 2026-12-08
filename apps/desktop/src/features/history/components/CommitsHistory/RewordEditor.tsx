@@ -57,8 +57,8 @@ export const RewordEditor = ({
   };
 
   return (
-    <div className="flex min-w-0 flex-col gap-2" onKeyDown={onKeyDown}>
-      <div className="flex min-w-0 items-center gap-2">
+    <div className="flex min-w-0 flex-col gap-tight" onKeyDown={onKeyDown}>
+      <div className="flex min-w-0 items-center gap-tight">
         <Input
           value={subject}
           onChange={(event) => setSubject(event.target.value)}

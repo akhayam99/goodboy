@@ -47,7 +47,7 @@ const TARGET_WORD: Readonly<Record<MergeBoxTarget, string>> = {
   reviewers: 'Ask for review',
 };
 
-const LAYOUT = 'flex min-h-9 w-full min-w-0 items-center gap-3 px-3';
+const LAYOUT = 'flex min-h-9 w-full min-w-0 items-center gap-tight px-3';
 
 export const MergeBoxRow = ({ row, onOpen }: Props) => {
   const Glyph = GLYPH[row.glyph];

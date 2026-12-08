@@ -122,7 +122,7 @@ export const BranchHeader = ({
   const prKind = pr === null ? 'none' : pullRequestKindOf({ state: pr.state, isDraft: pr.isDraft });
   const isReadOnly = isBranchReadOnly({ state: prKind });
   return (
-    <div className="relative flex min-w-0 flex-col gap-2">
+    <div className="relative flex min-w-0 flex-col gap-tight">
       <PaneTitleRow
         badge={
           <>
@@ -143,7 +143,7 @@ export const BranchHeader = ({
           ) : running === undefined ? (
             line
           ) : (
-            <span className="flex min-w-0 items-center gap-2">
+            <span className="flex min-w-0 items-center gap-tight">
               {line}
               <BranchRunningPorts
                 session={running.session}
@@ -154,7 +154,7 @@ export const BranchHeader = ({
           )
         }
         actions={
-          <div className="flex min-w-0 items-center gap-2">
+          <div className="flex min-w-0 items-center gap-tight">
             {running === undefined ? null : (
               <BranchTools sessionId={sessionId} canStartRun={!isReadOnly} />
             )}
