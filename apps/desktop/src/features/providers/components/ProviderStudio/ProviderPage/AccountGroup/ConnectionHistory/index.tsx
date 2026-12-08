@@ -1,4 +1,4 @@
-import { EmptyLine, IconButton, ScrollFade, Tooltip, useEscapeLayer } from '@goodboy/ui';
+import { Band, EmptyLine, IconButton, ScrollFade, Tooltip, useEscapeLayer } from '@goodboy/ui';
 import { X } from '@goodboy/ui/icons';
 import type { ProviderId } from '@goodboy/types';
 import { useAppStore } from '../../../../../../../store/store';
@@ -29,7 +29,7 @@ const reasonInWords = ({ reason, label }: ReasonParams): string => {
     return `${label} refused three runs; using another provider`;
   }
   if (reason === 'probe confirmed') {
-    return 'Sign-in check passed';
+    return 'Signed in';
   }
   if (reason === 'probe answered again') {
     return 'Sign-in check answered again';
@@ -38,7 +38,7 @@ const reasonInWords = ({ reason, label }: ReasonParams): string => {
     return 'CLI not found';
   }
   if (reason === 'not logged in' || reason === 'not logged in twice') {
-    return 'CLI reported signed out';
+    return 'Signed out';
   }
   return reason.charAt(0).toUpperCase() + reason.slice(1).replaceAll('_', ' ');
 };
@@ -48,25 +48,22 @@ export const ConnectionHistory = ({ providerId, label, onClose }: Props) => {
   const now = useNow(30_000);
   useEscapeLayer(onClose);
   return (
-    <section
-      aria-label={`${label} connection history`}
-      className="flex flex-col gap-3 rounded-lg border border-border-soft bg-subtle p-3"
+    <Band
+      label="History"
+      ariaLabel={`${label} connection history`}
+      action={<IconButton icon={X} label="Hide history" onClick={onClose} />}
     >
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-meta text-foreground">History of changes</h2>
-        <IconButton icon={X} label="Hide history" onClick={onClose} />
-      </div>
       {events.length === 0 ? (
-        <EmptyLine>No changes since the app started.</EmptyLine>
+        <EmptyLine>Nothing yet.</EmptyLine>
       ) : (
         <ScrollFade className="max-h-80">
-          <ol className="flex flex-col gap-3">
+          <ol className="flex flex-col gap-tight">
             {events
               .slice(-20)
               .reverse()
               .map((event, index) => (
                 <li key={`${event.at}-${index}`} className="flex flex-col gap-1 text-meta">
-                  <div className="flex items-center justify-between gap-3 text-muted-foreground">
+                  <div className="flex items-center justify-between gap-tight text-muted-foreground">
                     <span>
                       {STANDING_WORD[event.from]} → {STANDING_WORD[event.to]}
                     </span>
@@ -88,6 +85,6 @@ export const ConnectionHistory = ({ providerId, label, onClose }: Props) => {
           </ol>
         </ScrollFade>
       )}
-    </section>
+    </Band>
   );
 };

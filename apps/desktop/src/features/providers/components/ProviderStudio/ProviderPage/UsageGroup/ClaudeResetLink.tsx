@@ -5,11 +5,8 @@ import { openLink } from '../../../../../open/openLink';
 const CLAUDE_USAGE_URL = 'https://claude.ai/settings/usage';
 
 export const ClaudeResetLink = () => (
-  <div className={cn(BAND_ROW_CLASS, 'gap-3 text-meta')}>
-    <p className="min-w-0 flex-1 text-muted-foreground">
-      Claude&apos;s free resets can only be used on claude.ai or in Claude Desktop, not from Claude
-      Code. If you have one, it&apos;s in Settings › Usage there.
-    </p>
+  <div className={cn(BAND_ROW_CLASS, 'gap-default text-meta')}>
+    <p className="min-w-0 flex-1 text-muted-foreground">Free resets work on claude.ai only.</p>
     <Button
       variant="ghost"
       size="sm"

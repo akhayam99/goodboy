@@ -15,14 +15,6 @@ type AgeParams = {
   readonly nowMs: number;
 };
 
-export const checkedLine = ({ health, nowMs }: AgeParams): string | null => {
-  if (health.standing !== 'connected' || !health.evidence.serverAccepted) {
-    return null;
-  }
-  const age = formatAge({ from: health.evidence.lastGoodAt, now: nowMs });
-  return age === '' ? null : `checked ${age}`;
-};
-
 export const cannotCheckTitle = ({ providerId }: ProviderParams): string =>
   `Can't reach ${PROVIDER_LABEL[providerId]} right now`;
 

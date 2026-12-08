@@ -25,7 +25,7 @@ export const ResetStrongStop = ({ advice, count, nowMs, isBusy, onKeep, onConfir
         title={title}
         body={strongBody({ advice, nowMs })}
       >
-        <div className="flex w-full flex-col gap-3">
+        <div className="flex w-full flex-col gap-default">
           <div className="flex gap-2">
             <ResetSummaryBox label="You get back" value={`${advice.weekUsedPercent}% of a week`} />
             <ResetSummaryBox

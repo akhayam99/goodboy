@@ -4,7 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 import {
   Button,
   ConfirmPopover,
-  EmptyState,
+  EmptyLine,
   formatError,
   FormActions,
   ICON_SIZE,
@@ -15,7 +15,6 @@ import {
 import { KeyRound, Plus, Trash2 } from '@goodboy/ui/icons';
 import { type CredentialId, type ProviderId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
 
 type Props = {
   readonly providerId: ProviderId;
@@ -92,7 +91,7 @@ export const ProviderCredentialsSection = ({ providerId }: Props) => {
     <section className="flex flex-col gap-2">
       <SectionHeader
         label="API keys"
-        hint={`Add one or more ${apiKeyEnv} keys, then assign one to a workspace.`}
+        hint="Add a key, then pick it per workspace."
         action={
           isAdding ? null : (
             <Button size="sm" variant="quiet" onClick={() => setIsAdding(true)}>
@@ -104,12 +103,7 @@ export const ProviderCredentialsSection = ({ providerId }: Props) => {
       />
 
       {isHydrated && mine.length === 0 && !isAdding ? (
-        <EmptyState
-          size="section"
-          icon={CONCEPT_ICONS.providers}
-          tone={CONCEPT_TONE.providers}
-          title="No API keys yet"
-        />
+        <EmptyLine>No API keys yet.</EmptyLine>
       ) : null}
 
       {mine.length > 0 && (
@@ -117,7 +111,7 @@ export const ProviderCredentialsSection = ({ providerId }: Props) => {
           {mine.map((c) => (
             <li
               key={c.id}
-              className="group flex items-center gap-3 rounded-lg border border-border-soft bg-elevated p-3 transition-colors hover:border-border"
+              className="group flex items-center gap-tight rounded-lg border border-border-soft bg-elevated p-default transition-colors hover:border-border"
             >
               <span
                 className="flex size-8 shrink-0 items-center justify-center rounded-md bg-fill text-muted-foreground"
@@ -166,7 +160,7 @@ export const ProviderCredentialsSection = ({ providerId }: Props) => {
             aria-label={`${apiKeyEnv} value`}
             value={apiKey}
             onChange={(e) => setApiKey(e.target.value)}
-            placeholder={`${apiKeyEnv} value`}
+            placeholder="Paste the key"
           />
           <FormActions error={saveError}>
             <Button

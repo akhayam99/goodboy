@@ -83,7 +83,7 @@ export const ResetCreditRow = ({ nowMs }: Props) => {
     <>
       {notice}
       {count > 0 ? (
-        <div className={cn(BAND_ROW_CLASS, 'gap-3 bg-selected text-meta')}>
+        <div className={cn(BAND_ROW_CLASS, 'gap-default bg-selected text-meta')}>
           <Gift size={ICON_SIZE.control} aria-hidden className="shrink-0 text-primary" />
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="text-foreground">{countLabel({ count })}</span>

@@ -37,7 +37,7 @@ describe('ModelsGroup', () => {
     render(<ModelsGroup providerId="anthropic" workspaceId={null} isFocused={false} />);
 
     const total = MODEL_CATALOGS.anthropic.length;
-    expect(screen.getByText(`Showing ${total - 3} of ${total}`)).toBeDefined();
+    expect(screen.getByText(`${total - 3} of ${total} shown`)).toBeDefined();
     const opus = within(screen.getByRole('group', { name: 'Opus versions' }));
     expect(
       opus.getByRole('button', { name: 'Hidden in the picker 4.6' }).getAttribute('aria-pressed'),
@@ -81,9 +81,7 @@ describe('ModelsGroup', () => {
     render(<ModelsGroup providerId="anthropic" workspaceId={null} isFocused={false} />);
 
     expect(
-      screen.getByText(
-        "A version with an eye is hidden. Hidden models aren't used by agents or the orchestrator, except where a task setting names one.",
-      ),
+      screen.getByText("Hidden models aren't used by agents, unless a task names one."),
     ).toBeDefined();
   });
 });

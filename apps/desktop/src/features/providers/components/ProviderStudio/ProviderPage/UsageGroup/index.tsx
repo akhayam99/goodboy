@@ -26,7 +26,6 @@ import { UsageWindowRow } from './UsageWindowRow';
 type Props = {
   readonly providerId: ProviderId;
   readonly billing: 'plan' | 'token';
-  readonly planLabel: string | null;
 };
 
 const PROBE_FAILURE_LIMIT = 3;
@@ -43,7 +42,7 @@ const useRefreshUsage = ({ providerId }: { readonly providerId: ProviderId }) =>
   return null;
 };
 
-export const UsageGroup = ({ providerId, billing, planLabel }: Props) => {
+export const UsageGroup = ({ providerId, billing }: Props) => {
   const { chip, nowMs } = useProviderLimitsChip({ providerId });
   const probe = useAppStore((state) => state.providerLimitsProbe[providerId] ?? null);
   const refresh = useRefreshUsage({ providerId });
@@ -52,8 +51,8 @@ export const UsageGroup = ({ providerId, billing, planLabel }: Props) => {
   const detour = useAutoDetour({ providerId });
   const usage = billing === 'token' ? null : usageNotice({ chip, nowMs, detour });
   const isShareless = billing === 'plan' && chip.state === 'none';
-  const notice = usage !== null && usage.tone === 'info' && !isShareless ? usage : null;
   const isReporting = PROVIDERS_REPORTING_LIMITS.includes(providerId);
+  const notice = usage !== null && usage.tone === 'info' && !isShareless ? usage : null;
   const isChecking = probe?.isChecking === true;
   const hasFailed = (probe?.failures ?? 0) >= PROBE_FAILURE_LIMIT;
   const lastAge =
@@ -64,8 +63,12 @@ export const UsageGroup = ({ providerId, billing, planLabel }: Props) => {
   const isFirstCheck = isChecking && lastAge === null;
   const status = lastAge === null ? null : `Updated ${lastAge}`;
 
+  if (isShareless && !isReporting) {
+    return null;
+  }
+
   return (
-    <div id={USAGE_SECTION_ID} className="flex scroll-mt-4 flex-col gap-2">
+    <div id={USAGE_SECTION_ID} className="scroll-mt-4">
       <Band
         label={NAMES.usage}
         ariaLabel={NAMES.usage}
@@ -88,9 +91,7 @@ export const UsageGroup = ({ providerId, billing, planLabel }: Props) => {
         }
       >
         {billing === 'token' ? (
-          <p className={cn(BAND_ROW_CLASS, 'text-meta text-muted-foreground')}>
-            Billed per token by your key. No usage windows.
-          </p>
+          <p className={cn(BAND_ROW_CLASS, 'text-meta text-muted-foreground')}>Billed per token.</p>
         ) : null}
         {billing === 'plan' && windows.length === 0 && isFirstCheck ? (
           <SkeletonRow label={`Checking ${label} usage`} />
@@ -123,10 +124,6 @@ export const UsageGroup = ({ providerId, billing, planLabel }: Props) => {
               ),
             })}
           />
-        ) : isShareless ? (
-          <p className={cn(BAND_ROW_CLASS, 'text-meta text-muted-foreground')}>
-            {`${label} doesn't share usage.`}
-          </p>
         ) : notice === null ? null : (
           <Notice
             tone={notice.tone}
@@ -137,11 +134,6 @@ export const UsageGroup = ({ providerId, billing, planLabel }: Props) => {
         )}
         <SpendInGoodboy providerId={providerId} hasImpactLink={!isShareless} />
       </Band>
-      {billing === 'plan' && isReporting ? (
-        <p className="px-2 text-meta text-faint-foreground">
-          {`Your ${planLabel ?? label} plan covers this. The ${label} CLI supplies these numbers. Your sign-in is never read.`}
-        </p>
-      ) : null}
     </div>
   );
 };

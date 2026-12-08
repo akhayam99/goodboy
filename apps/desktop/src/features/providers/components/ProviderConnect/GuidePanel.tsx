@@ -12,16 +12,13 @@ export const GuidePanel = ({ guide }: Props) => {
       <div className="flex flex-col gap-1">
         <h3 className="text-heading text-foreground">{guide.headline}</h3>
         {guide.subscription ? (
-          <p className="text-meta text-muted-foreground">
-            <span className="font-medium text-muted-foreground">Needs: </span>
-            {guide.subscription}
-          </p>
+          <p className="text-meta text-muted-foreground">{`Needs ${guide.subscription}`}</p>
         ) : null}
       </div>
 
-      <ol className="flex flex-col gap-3">
+      <ol className="flex flex-col gap-default">
         {guide.steps.map((step, idx) => (
-          <li key={step.title} className="flex gap-3">
+          <li key={step.title} className="flex gap-default">
             <span
               aria-hidden
               className={cn(

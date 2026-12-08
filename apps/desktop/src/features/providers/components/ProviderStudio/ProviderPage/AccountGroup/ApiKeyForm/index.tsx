@@ -38,7 +38,7 @@ export const ApiKeyForm = ({ providerId, onClose }: Props) => {
   return (
     <form
       aria-label="Use an API key"
-      className="flex flex-col gap-3 p-2"
+      className="flex flex-col gap-default p-2"
       onSubmit={(event) => {
         event.preventDefault();
         if (!isEmpty && !isSaving) {

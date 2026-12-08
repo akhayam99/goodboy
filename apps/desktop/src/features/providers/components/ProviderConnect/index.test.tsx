@@ -112,14 +112,14 @@ describe('ProviderConnect', () => {
     expect(
       screen.getByText('Still waiting for the browser. This can take a minute.'),
     ).toBeDefined();
-    expect(screen.queryByText(/If this keeps failing/)).toBeNull();
+    expect(screen.queryByText(/Still failing/)).toBeNull();
 
     setConnect({ phase: 'fallback-offered', step: 'login', command: 'claude auth login' });
     view.rerender(
       <ProviderConnect providerId={'anthropic' as ProviderId} chrome="inline" onDone={vi.fn()} />,
     );
 
-    expect(screen.getByText(/If this keeps failing/)).toBeDefined();
+    expect(screen.getByText(/Still failing/)).toBeDefined();
     expect(screen.getByText('claude auth login')).toBeDefined();
     expect(screen.getAllByRole('button', { name: 'Open in Terminal.app' })).toHaveLength(1);
     expect(screen.getAllByRole('button', { name: /copy command/i })).toHaveLength(1);
@@ -221,7 +221,7 @@ describe('ProviderConnect', () => {
     expect(screen.getByText("Sign-in didn't finish.")).toBeDefined();
     expect(screen.getByText('error: could not reach the auth server')).toBeDefined();
     expect(screen.getByText('live terminal')).toBeDefined();
-    expect(screen.getByText(/If this keeps failing/)).toBeDefined();
+    expect(screen.getByText(/Still failing/)).toBeDefined();
 
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     expect(state.connectProvider).toHaveBeenCalledWith('anthropic');
@@ -240,7 +240,7 @@ describe('ProviderConnect', () => {
 
     expect(screen.getByText(/Another window is already signing in to Claude/)).toBeDefined();
     expect(screen.queryByText("Sign-in didn't finish.")).toBeNull();
-    expect(screen.queryByText(/If this keeps failing/)).toBeNull();
+    expect(screen.queryByText(/Still failing/)).toBeNull();
     expect(screen.getByRole('button', { name: 'Retry' })).toBeDefined();
   });
 

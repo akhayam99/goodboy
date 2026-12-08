@@ -8,7 +8,6 @@ import { ProviderCredentialsSection } from '../../ProviderCredentialsSection';
 import { ProviderBindingsSection } from '../../ProviderBindingsSection';
 import { CliUpdateNotice } from '../../CliUpdateNotice';
 import { ApiKeyForm } from './ApiKeyForm';
-import { CliRow } from './CliRow';
 import { ConnectionHistory } from './ConnectionHistory';
 import { RuntimeRow } from './RuntimeRow';
 import { SignedInRow } from './SignedInRow';
@@ -25,10 +24,9 @@ export const AccountGroup = (props: AccountGroupProps) => {
   const showsKeys = hasKeyOption && (isApi || hasKeys);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-section">
       <Band label="Account" ariaLabel="Account">
         {isApi ? <RuntimeRow info={info} /> : <SignedInRow {...props} />}
-        {isApi ? null : <CliRow info={info} />}
         {hasKeyOption && !showsKeys && isKeyOpen ? (
           <ApiKeyForm providerId={info.id} onClose={() => setIsKeyOpen(false)} />
         ) : null}
@@ -38,13 +36,11 @@ export const AccountGroup = (props: AccountGroupProps) => {
             onClick={() => setIsKeyOpen(true)}
             className={cn(
               BAND_ROW_CLASS,
-              'gap-3 text-left text-meta motion-safe:transition-colors hover:bg-hover',
+              'gap-default text-left text-meta motion-safe:transition-colors hover:bg-hover',
             )}
           >
             <span className="w-28 shrink-0 text-muted-foreground">API key</span>
-            <span className="min-w-0 flex-1 truncate text-foreground">
-              Use an API key instead of your plan
-            </span>
+            <span className="min-w-0 flex-1 truncate text-foreground">Use an API key instead</span>
             <ChevronRight size={ICON_SIZE.row} aria-hidden className="text-faint-foreground" />
           </button>
         ) : null}

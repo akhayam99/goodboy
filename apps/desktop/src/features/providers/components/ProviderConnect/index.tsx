@@ -95,7 +95,7 @@ export const ProviderConnect = ({ providerId, chrome, autoStart = false, onDone 
     <section aria-label={`Connect ${label}`} className="flex flex-col gap-4">
       <div
         className={cn(
-          'flex items-start gap-3 rounded-lg border border-border-soft bg-subtle p-4',
+          'flex items-start gap-default rounded-lg border border-border-soft bg-subtle p-4',
           view.isRunning && 'spin-border spin-border-info',
         )}
       >
@@ -110,9 +110,7 @@ export const ProviderConnect = ({ providerId, chrome, autoStart = false, onDone 
           />
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="text-ui text-foreground">
-            {chrome === 'inline' ? `Connect ${label}` : label}
-          </span>
+          <span className="text-ui text-foreground">{`Sign in to ${label}`}</span>
           {view.status !== null && (
             <span className="max-w-prose text-meta text-muted-foreground">{view.status}</span>
           )}
@@ -150,9 +148,8 @@ export const ProviderConnect = ({ providerId, chrome, autoStart = false, onDone 
       {view.showTerminalHint && connect.command !== null && (
         <div className="flex max-w-prose flex-col gap-2">
           <p className="text-meta text-muted-foreground">
-            If this keeps failing, run{' '}
-            <span className="font-mono text-foreground">{connect.command}</span> in your terminal,
-            then come back.
+            Still failing? Run <span className="font-mono text-foreground">{connect.command}</span>{' '}
+            in a terminal.
           </p>
           {connect.step !== null && (
             <EscapeHatch command={connect.command} providerId={providerId} action={connect.step} />

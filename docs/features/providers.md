@@ -6,7 +6,7 @@ Watch how much of each plan is left, keep work moving when a provider runs out, 
 
 ### Usage limits chip
 
-See how much of your Claude and Codex plans is left before a run stops. The **Now** pill in the top bar shows the provider closest to its cap. One bar draws the tighter of the 5-hour window and the week, and its percent shows once it passes 70%. Click the pill to read every provider's usage with its reset time. A row opens that provider's page in **Accounts**.
+See how much of your Claude and Codex plans is left before a run stops. The **Now** pill in the top bar shows the provider closest to its cap. One bar draws the tighter of the 5-hour window and the week, and its percent shows once it passes 70%. Click the pill to read every provider's usage with its reset time. A row opens that provider's page in **Accounts**. A provider's own page names its plan and who is signed in once, under **Account**. A provider that shares no usage has no **Usage** group.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-limits-chip-dark.webp">

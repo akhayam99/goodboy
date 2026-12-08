@@ -60,7 +60,7 @@ vi.mock('./UsageGroup', () => ({
   ),
 }));
 vi.mock('./ModelsGroup', () => ({
-  ModelsGroup: () => <section aria-label="Models in the picker" />,
+  ModelsGroup: () => <section aria-label="Models" />,
 }));
 
 import { ProviderDetailBody } from '../../../ProviderDetailBody';
@@ -148,15 +148,10 @@ describe('ProviderPage', () => {
       />,
     );
 
-    expect(regionNames()).toEqual([
-      'Usage for anthropic',
-      'Models in the picker',
-      'Account',
-      'What works with Claude',
-    ]);
+    expect(regionNames()).toEqual(['Usage for anthropic', 'Models', 'Account', 'Permissions']);
   });
 
-  it('carries only the plan in the header meta and the account in the account group', () => {
+  it('says the plan once and the account in the account group', () => {
     render(
       <ProviderDetailBody
         info={info}
@@ -167,8 +162,8 @@ describe('ProviderPage', () => {
       />,
     );
 
-    expect(screen.getAllByText('Team plan')).toHaveLength(2);
-    expect(screen.getByText('Signed in as dev@acme.test')).toBeDefined();
+    expect(screen.getAllByText('Team plan')).toHaveLength(1);
+    expect(screen.getByText('dev@acme.test')).toBeDefined();
     expect(screen.queryByText(/Confirmed/)).toBeNull();
   });
 
@@ -184,11 +179,11 @@ describe('ProviderPage', () => {
       />,
     );
 
-    const permissions = within(screen.getByRole('region', { name: 'What works with Codex' }));
-    fireEvent.click(permissions.getByRole('button', { name: 'What works with Codex' }));
+    const permissions = within(screen.getByRole('region', { name: 'Permissions' }));
+    fireEvent.click(permissions.getByRole('button', { name: 'Permissions' }));
     const rows = permissions.getAllByRole('listitem').map((row) => row.textContent);
     expect(rows).toContain('Ask firstNot availableRuns as Read only');
-    expect(rows).toContain('RulesNot followedOnly Claude follows Allow and Deny rules.');
+    expect(rows).toContain('RulesNot followedAllow and Deny rules are not followed.');
   });
 
   it('names the verbs of the header menu from the provider kind, Disconnect last', () => {
@@ -385,7 +380,7 @@ describe('ProviderPage', () => {
     );
     expect(screen.queryByRole('form', { name: 'Use an API key' })).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: /Use an API key instead of your plan/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Use an API key instead/ }));
 
     const account = within(screen.getByRole('region', { name: 'Account' }));
     account.getByRole('form', { name: 'Use an API key' });

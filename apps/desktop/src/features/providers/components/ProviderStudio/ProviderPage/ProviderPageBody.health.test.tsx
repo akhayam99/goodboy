@@ -15,7 +15,7 @@ vi.mock('./UsageGroup', () => ({
   ),
 }));
 vi.mock('./ModelsGroup', () => ({
-  ModelsGroup: () => <section aria-label="Models in the picker" />,
+  ModelsGroup: () => <section aria-label="Models" />,
 }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -111,7 +111,7 @@ describe('a provider that cannot be checked', () => {
       />,
     );
     expect(screen.getByRole('region', { name: 'Usage for cursor' })).toBeDefined();
-    expect(screen.getByRole('region', { name: 'Models in the picker' })).toBeDefined();
+    expect(screen.getByRole('region', { name: 'Models' })).toBeDefined();
     expect(screen.getByText("Can't reach Cursor right now")).toBeDefined();
     expect(screen.getByText('Showing the last known state, from 2m ago.')).toBeDefined();
   });
@@ -232,8 +232,8 @@ describe('the page meta', () => {
       />,
     );
     const account = within(screen.getByRole('region', { name: 'Account' }));
-    expect(account.getByText('Signed in as ada@harborline.dev')).toBeDefined();
+    expect(account.getByText('ada@harborline.dev')).toBeDefined();
     expect(account.getByText(/checked 2m ago/)).toBeDefined();
-    expect(account.getByText('Working')).toBeDefined();
+    expect(account.queryByText('Working')).toBeNull();
   });
 });

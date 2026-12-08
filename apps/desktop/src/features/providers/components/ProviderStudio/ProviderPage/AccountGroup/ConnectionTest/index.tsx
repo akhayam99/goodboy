@@ -41,7 +41,7 @@ export const ConnectionTest = ({ info, children }: Props) => {
   const result = test?.result ?? null;
   return (
     <div className="flex flex-col gap-2">
-      <div className={cn(BAND_ROW_CLASS, 'gap-3 text-meta')}>{children}</div>
+      <div className={cn(BAND_ROW_CLASS, 'gap-default text-meta')}>{children}</div>
       {canTestConnection({ providerId: info.id }) && result !== null ? (
         <div
           role="status"
