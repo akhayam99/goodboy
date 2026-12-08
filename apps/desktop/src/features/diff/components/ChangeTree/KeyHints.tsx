@@ -22,9 +22,9 @@ export const KeyHints = () => {
         />
       }
     >
-      <dl className="flex flex-col gap-1 px-3 text-meta">
+      <dl className="flex flex-col gap-tight px-3 text-meta">
         {KEY_HELP_ROWS.map(([keys, label]) => (
-          <div key={label} className="flex items-baseline justify-between gap-6">
+          <div key={label} className="flex items-baseline justify-between gap-default">
             <dt className="text-muted-foreground">{label}</dt>
             <dd className="tabular-nums text-foreground">{keys}</dd>
           </div>

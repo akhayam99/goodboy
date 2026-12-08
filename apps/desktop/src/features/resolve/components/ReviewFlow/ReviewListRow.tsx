@@ -98,7 +98,7 @@ export const ReviewListRow = ({
         aria-description={qualifier ?? undefined}
         onClick={onSelect}
         className={cn(
-          'flex w-full min-w-0 items-start gap-3 rounded-md px-3 pt-2 text-left',
+          'flex w-full min-w-0 items-start gap-default rounded-md px-3 pt-2 text-left',
           hasLine ? 'pb-1' : 'pb-2',
           ROW_INTERACTIVE,
           isSelected && 'bg-selected',
@@ -119,7 +119,7 @@ export const ReviewListRow = ({
             mark={{ kind: 'dot' }}
           />
         </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="flex min-w-0 flex-1 flex-col gap-tight">
           <span className="flex h-5 min-w-0 items-center gap-2 text-meta">
             {note === null || note.author === '' ? null : (
               <Person
@@ -175,7 +175,7 @@ export const ReviewListRow = ({
         </span>
       </button>
       {!hasLine ? null : (
-        <div data-row-work="" className="grid grid-cols-[20px_minmax(0,1fr)] gap-3 px-3 pb-2">
+        <div data-row-work="" className="grid grid-cols-[20px_minmax(0,1fr)] gap-default px-3 pb-2">
           <div className="col-start-2 min-w-0">
             <CommentRowWork
               sessionId={sessionId}

@@ -76,7 +76,7 @@ export const ReviewList = ({
           <section
             key={group}
             aria-label={name}
-            className={cn('flex min-w-0 flex-col gap-1', group === 'left_open' && 'opacity-80')}
+            className={cn('flex min-w-0 flex-col gap-tight', group === 'left_open' && 'opacity-80')}
           >
             {groups.length < 2 ? null : (
               <h2 className="flex h-7 min-w-0 items-center gap-2 px-3 text-ui">

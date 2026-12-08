@@ -21,7 +21,7 @@ export const FixRunLead = ({ sessionId, agentId }: Props) => {
   }
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <ScrollFade className="min-h-0 flex-1" viewportClassName="px-4 py-3" fadeSize={24}>
+      <ScrollFade className="min-h-0 flex-1" viewportClassName="p-default" fadeSize={24}>
         <div data-testid="fix-run-lead">
           <FixRunSummary session={session} agent={agent} brief={brief} />
         </div>

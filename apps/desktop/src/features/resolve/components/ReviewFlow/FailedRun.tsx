@@ -114,7 +114,7 @@ export const FailedRun = ({
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-default">
       <div className="flex min-w-0 flex-col gap-2 rounded-lg bg-subtle px-4 py-2 text-meta text-foreground">
         <p className="flex min-w-0 items-start gap-2">
           <CircleAlert

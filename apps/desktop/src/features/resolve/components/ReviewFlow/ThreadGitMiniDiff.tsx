@@ -35,7 +35,7 @@ export const ThreadGitMiniDiff = ({ sessionId, entry }: Props) => {
   return (
     <div className="min-w-0 overflow-hidden rounded-md bg-background py-2 font-mono text-code">
       {lines.map((line, index) => (
-        <p key={index} className={cn('flex min-w-0 gap-3 px-3', LINE_FILL[line.kind])}>
+        <p key={index} className={cn('flex min-w-0 gap-default px-3', LINE_FILL[line.kind])}>
           <span aria-hidden className={cn('w-2 shrink-0', SIGN_TEXT[line.kind])}>
             {SIGN[line.kind]}
           </span>

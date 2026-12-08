@@ -81,14 +81,14 @@ export const FileReader = ({ sessionId, sessionDir, entry, baseBranch, onBack }:
   };
 
   return (
-    <div data-slot="file-reader" className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
-      <PageColumn className="flex min-w-0 flex-col gap-3">
+    <div data-slot="file-reader" className="flex min-h-0 min-w-0 flex-1 flex-col gap-default">
+      <PageColumn className="flex min-w-0 flex-col gap-default">
         <div>
           <Button size="sm" variant="quiet" onClick={onBack}>
             Back to the changes
           </Button>
         </div>
-        <div className="flex min-w-0 items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center justify-between gap-tight">
           <div className="flex min-w-0 flex-col">
             <span className="truncate text-body text-foreground">{entry.relPath}</span>
             <span className="text-meta tabular-nums text-muted-foreground">

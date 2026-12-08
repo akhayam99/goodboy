@@ -69,7 +69,7 @@ export const AnswersPanel = ({ sessionId, run, questions, onClose, onContinued }
       aria-label={REVIEW_BULK_LABEL.answersPanel}
       className="flex min-w-0 max-w-[var(--measure)] flex-col gap-4"
     >
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-tight">
         <h2 className="text-title text-foreground">{answersTitle({ count: questions.length })}</h2>
         <p className="text-meta text-muted-foreground">{REVIEW_BULK_LABEL.answersLine}</p>
       </div>

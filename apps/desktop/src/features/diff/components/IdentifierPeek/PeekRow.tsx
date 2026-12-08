@@ -25,7 +25,7 @@ export const PeekRow = ({ match, word, isInChange, isChangedLine, onPick }: Prop
       onClick={() => onPick(match)}
       className={cn(
         ROW_INTERACTIVE,
-        'grid min-h-8 w-full shrink-0 grid-cols-[minmax(0,max-content)_minmax(0,1fr)_auto] items-center gap-3 rounded-sm px-2 text-left',
+        'grid min-h-8 w-full shrink-0 grid-cols-[minmax(0,max-content)_minmax(0,1fr)_auto] items-center gap-default rounded-sm px-2 text-left',
       )}
     >
       <Tooltip content={match.path}>

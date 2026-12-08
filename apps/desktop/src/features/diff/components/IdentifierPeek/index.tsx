@@ -128,9 +128,9 @@ export const IdentifierPeek = ({
           ref={contentRef}
           tabIndex={-1}
           onKeyDown={onKeyDown}
-          className="flex min-h-0 flex-col gap-3 p-1 outline-none"
+          className="flex min-h-0 flex-col gap-default p-1 outline-none"
         >
-          <div className="flex flex-col gap-1 px-2 py-1 text-meta text-muted-foreground">
+          <div className="flex flex-col gap-tight px-2 py-1 text-meta text-muted-foreground">
             <div className="flex min-w-0 items-baseline gap-2">
               <span className="truncate text-code text-foreground">{word}</span>
               {groups.kind !== null ? <span className="text-meta">{groups.kind}</span> : null}

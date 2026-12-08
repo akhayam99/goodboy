@@ -21,7 +21,7 @@ export const CommentFixReview = ({ sessionId, entry, row }: Props) => {
     <section
       aria-label={REVIEW_LABEL}
       data-row-review=""
-      className="flex min-w-0 flex-col gap-2 rounded-lg bg-subtle p-3"
+      className="flex min-w-0 flex-col gap-tight rounded-lg bg-subtle p-default"
     >
       <ProposedChange
         files={diff.files}

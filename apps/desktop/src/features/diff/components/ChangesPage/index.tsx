@@ -160,7 +160,7 @@ export const ChangesPage = ({
     </>
   );
   const ownToolbar = isFramed ? (
-    <PageColumn width="column" className="flex shrink-0 flex-col gap-3 pb-3">
+    <PageColumn width="column" className="flex shrink-0 flex-col gap-default pb-4">
       <ToolbarRow start={selector} end={end} isRow={false} />
       {belowToolbar}
     </PageColumn>

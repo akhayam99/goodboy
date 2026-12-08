@@ -20,7 +20,7 @@ export const ThreadRecheckLine = ({ sessionId, agentId }: Props) => {
     }),
   );
   return (
-    <div className="flex min-w-0 flex-col gap-1">
+    <div className="flex min-w-0 flex-col gap-tight">
       <p className="flex min-w-0 items-center gap-2 text-meta">
         <WorkNode state="running" label={RECHECK_LABEL.running} mark={{ kind: 'dot' }} />
         <span className="shrink-0 text-foreground">{RECHECK_LABEL.running}</span>

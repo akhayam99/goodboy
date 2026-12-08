@@ -13,7 +13,12 @@ export const PeekFileList = ({ groups, selectedPath, onSelect }: Props) => (
   <ScrollFade className="max-h-64" viewportClassName="max-h-64">
     <div className="flex flex-col gap-2 px-3 py-2">
       {groups.map((group) => (
-        <div key={group.key} role="group" aria-label={group.label} className="flex flex-col gap-1">
+        <div
+          key={group.key}
+          role="group"
+          aria-label={group.label}
+          className="flex flex-col gap-tight"
+        >
           <h3 className="px-2 text-meta text-faint-foreground">{group.label}</h3>
           <div className="flex flex-col">
             {group.files.map((file) => {

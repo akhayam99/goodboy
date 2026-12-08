@@ -91,7 +91,7 @@ export const DiffEmptyState = ({
 }: Props) => {
   const switchLabel = switchLabelOf({ alternate, baseBranch });
   return (
-    <div className="flex min-h-0 flex-1 items-center justify-center px-4 pb-12">
+    <div className="flex min-h-0 flex-1 items-center justify-center px-4 pb-section">
       <EmptyState
         size="section"
         tone={CONCEPT_TONE.diff}

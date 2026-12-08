@@ -125,13 +125,13 @@ export const FileDiffDrawer = ({ sessionId, source, path, onClose, back }: Props
       })}
     >
       {diff.loading ? (
-        <div role="status" className="flex flex-col gap-2 p-3" aria-label="Loading diff">
+        <div role="status" className="flex flex-col gap-tight p-default" aria-label="Loading diff">
           <Skeleton className="h-9 w-full rounded-md" />
           <Skeleton className="h-3 w-3/4 rounded-sm" />
           <Skeleton className="h-3 w-1/2 rounded-sm" />
         </div>
       ) : diff.error !== null ? (
-        <div className="p-3">
+        <div className="p-default">
           <ErrorStrip labels={['the diff']} error={new Error(diff.error)} onRetry={diff.refresh} />
         </div>
       ) : files.length === 0 ? (

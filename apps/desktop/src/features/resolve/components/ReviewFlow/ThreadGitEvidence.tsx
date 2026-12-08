@@ -108,7 +108,7 @@ const facts = ({ entry }: { readonly entry: ReviewEntry }): ReactNode => {
 export const ThreadGitEvidence = ({ sessionId, entry }: Props) => (
   <section
     aria-label={REMOTE_LABEL.evidence}
-    className="flex min-w-0 flex-col gap-2 rounded-lg bg-subtle px-4 py-3"
+    className="flex min-w-0 flex-col gap-tight rounded-lg bg-subtle p-default"
   >
     <Eyebrow label={REMOTE_LABEL.evidence} />
     {facts({ entry })}

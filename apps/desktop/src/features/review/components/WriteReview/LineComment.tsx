@@ -61,7 +61,7 @@ export const LineComment = ({ sessionId, draft }: Props) => {
   };
 
   return (
-    <li className="group/line-comment flex min-w-0 list-none flex-col gap-2 rounded-lg bg-subtle px-4 py-3">
+    <li className="group/line-comment flex min-w-0 list-none flex-col gap-tight rounded-lg bg-subtle p-default">
       <div className="flex min-w-0 items-center gap-2">
         <span className="min-w-0 truncate font-mono text-meta text-muted-foreground">
           {draft.path}:{draft.line}
