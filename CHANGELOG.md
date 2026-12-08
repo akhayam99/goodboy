@@ -12,6 +12,44 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.54.0
+
+The calendar head fits one row, every meeting reads at a glance, and a meeting opens in a drawer beside the week.
+
+### New
+
+#### A line for what is on now and what is next
+<!-- gb area=app -->
+
+One line above the week names the meeting that is live and when it ends, or the next one with its countdown and the free time before it. Join call shows on a live or next call and fills in the last five minutes.
+
+#### Open a meeting in a drawer beside the week
+<!-- gb area=app -->
+
+Click a meeting and its time, source and call link open in a drawer, and the week keeps its place. Open meeting swaps the drawer for Notes, Transcript and Report beside the week. Esc closes it and puts focus back on the meeting.
+
+#### Notes in a drawer
+<!-- gb area=app -->
+
+Notes in the calendar head opens your meetings and your own list in one drawer, with the count of what is due. Each tab has a button that opens its full page.
+
+### Improved
+
+#### One row for the calendar head
+<!-- gb area=app -->
+
+The range, Previous, Today, Next, Day or Week, Notes and Calendars sit in a single row. The month calendar opens from the range, and the grid gets the room the rail used.
+
+#### Meetings you can read at a glance
+<!-- gb area=app -->
+
+Every meeting is one line, the title and then the time. Hover or focus it for the full title, and the +N chip names the meetings it hides. Busy and focus time sit behind the meetings as a quiet band.
+
+### Fixed
+
+- The now line runs across today's column only. <!-- gb area=app -->
+- A meeting that lasts the whole day sits in one row above the grid, and a day with more shows a +N. <!-- gb area=app -->
+
 ## Goodboy v0.53.0
 
 Every run starts from one box, the session head folds while you read, and the browser opens tabs outside a session.

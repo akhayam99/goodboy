@@ -126,16 +126,16 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         desc: 'Week shows seven days from today and Day shows today, and each workspace remembers which. Previous steps back, Next forward and Today returns.',
       },
       {
+        term: 'Now and next',
+        desc: 'A line names the live meeting or the next one, with its countdown.',
+      },
+      {
         term: 'Before a call',
-        desc: 'A click on a meeting opens a card with Join call and Copy link.',
+        desc: 'A click on a meeting opens a drawer beside the week with Join call and Copy link.',
       },
       {
-        term: 'Meetings',
-        desc: 'Lists every meeting that holds notes, a transcript or a report, newest first.',
-      },
-      {
-        term: 'Your list',
-        desc: 'Opens from the Calendar head. Todos, notes and reminders sit in Today, Later and No date.',
+        term: 'Notes',
+        desc: 'Opens from the Calendar head, with Meetings and Your list.',
       },
       {
         term: 'Connect a calendar',

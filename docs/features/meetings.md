@@ -30,7 +30,7 @@ The head of the drawer and of the page holds one bar that follows the call from 
 - While stopping, it shows a dot until the text is saved.
 - Once saved, it shows **Copy as Markdown** and **Create report** (**Regenerate** once a report exists).
 
-Nothing starts by itself. Capture starts only when you press **Start transcript**, and the call chip then asks you to tell the others first. While another meeting is transcribed, Start stays off. **Delete transcript** sits in the head too, apart from the bar. The call chip mirrors the same controls while Goodboy is not in front. The calendar card keeps **Join call**.
+Nothing starts by itself. Capture starts only when you press **Start transcript**, and the call chip then asks you to tell the others first. While another meeting is transcribed, Start stays off. **Delete transcript** sits in the head too, apart from the bar. The call chip mirrors the same controls while Goodboy is not in front. The event drawer keeps **Join call**.
 
 ### Notes
 
