@@ -315,7 +315,11 @@ never an absolute path.
 An action of an older phone that is not in the contract (`advanceStep`,
 `spawnAgent`, `resolveComment`, `setContextSlot`, `spawnWorkflow`) still runs
 for a v1 phone and has no v2 counterpart; `send` and `createSessionFromIssue`
-stay until the phone ships the start form.
+stay until the phone ships the start form. Two of them are refused: `spawnWorkflow`,
+and `spawnAgent` when it names a role (`kind`), with the answer "an agent with a
+role is retired, start a run from the session instead". A `spawnAgent` with no
+role still starts an agent. A v2 phone sends no `spawnAgent` at all, so only a
+v1 phone that still offers the role picker sees the refusal.
 
 ## Listener lifetime
 

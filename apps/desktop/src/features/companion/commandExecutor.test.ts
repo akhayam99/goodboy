@@ -12,20 +12,6 @@ const h = vi.hoisted(() => ({
 }));
 
 vi.mock('../../store/store', () => ({ useAppStore: { getState: () => h.state.value } }));
-vi.mock('@goodboy/core/roles', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@goodboy/core/roles')>()),
-  SELECTABLE_AGENT_ROLES: [
-    'scout',
-    'investigator',
-    'planner',
-    'implementer',
-    'reviewer',
-    'tester',
-    'resolver',
-    'docs',
-    'custom',
-  ],
-}));
 vi.mock('../workspace/window', () => ({ isMainWindow: () => true }));
 vi.mock('@tauri-apps/api/core', () => ({ invoke: vi.fn() }));
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn() }));
@@ -122,31 +108,52 @@ describe('send', () => {
   });
 });
 
-describe('spawnAgent kind allow-list', () => {
-  it('passes a whitelisted kind through as an override', async () => {
+describe('spawnAgent with a role', () => {
+  it('refuses a role with a message that says what to do, and spawns nothing', async () => {
     const res = await executeBridgeCommand(
       cmd('spawnAgent', { sessionId: 's1', kind: 'reviewer' }),
     );
-    expect(res.ok).toBe(true);
-    expect(h.spawnAgent).toHaveBeenCalledWith(
-      's1',
-      expect.objectContaining({ kindOverride: 'reviewer' }),
-    );
+    expect(res).toEqual({
+      ok: false,
+      error: 'an agent with a role is retired, start a run from the session instead',
+    });
+    expect(h.spawnAgent).not.toHaveBeenCalled();
   });
 
-  it('drops a kind that is not on the allow-list (no override → safe default)', async () => {
+  it('gives the same refusal when the phone retries the command', async () => {
+    const first = await executeBridgeCommand(
+      cmd('spawnAgent', { sessionId: 's1', kind: 'planner' }),
+    );
+    const second = await executeBridgeCommand(
+      cmd('spawnAgent', { sessionId: 's1', kind: 'planner' }),
+    );
+    expect(second).toEqual(first);
+    expect(h.spawnAgent).not.toHaveBeenCalled();
+  });
+
+  it('refuses any kind, so no role slips through under another name', async () => {
     const res = await executeBridgeCommand(cmd('spawnAgent', { sessionId: 's1', kind: 'root' }));
+    expect(res.ok).toBe(false);
+    expect(h.spawnAgent).not.toHaveBeenCalled();
+  });
+
+  it('still spawns an agent when the command names no role', async () => {
+    const res = await executeBridgeCommand(
+      cmd('spawnAgent', { sessionId: 's1', name: 'notes', prompt: 'summarize' }),
+    );
     expect(res.ok).toBe(true);
     const opts = h.spawnAgent.mock.calls[0]![1] as Record<string, unknown>;
-    expect(opts.kindOverride).toBeUndefined();
+    expect(opts).toMatchObject({ name: 'notes', initialPrompt: 'summarize', focus: 'agent' });
+    expect(opts).not.toHaveProperty('kindOverride');
   });
+});
 
-  it('drops registered kinds that are unavailable for selection', async () => {
-    await executeBridgeCommand(cmd('spawnAgent', { sessionId: 's1', kind: 'report' }));
-    await executeBridgeCommand(cmd('spawnAgent', { sessionId: 's1', kind: 'wireframe' }));
-
-    expect(h.spawnAgent.mock.calls[0]?.[1]).not.toHaveProperty('kindOverride');
-    expect(h.spawnAgent.mock.calls[1]?.[1]).not.toHaveProperty('kindOverride');
+describe('spawnWorkflow', () => {
+  it('stays refused', async () => {
+    const res = await executeBridgeCommand(cmd('spawnWorkflow', { sessionId: 's1' }));
+    expect(res.ok).toBe(false);
+    expect(res.error).toMatch(/retired/i);
+    expect(h.spawnAgent).not.toHaveBeenCalled();
   });
 });
 

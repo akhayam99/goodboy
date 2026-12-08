@@ -3,7 +3,6 @@ import { invokeCommand } from '../../shared/lib/invokeCommand';
 import { listen, type UnlistenFn } from '@tauri-apps/api/event';
 import { PROVIDER_CAPABILITIES, getDefaultTurnModel } from '@goodboy/core/providers';
 import { isSlotKey, type SlotKey } from '@goodboy/core/context';
-import { ROLE_REGISTRY, SELECTABLE_AGENT_ROLES } from '@goodboy/core/roles';
 import type {
   AgentId,
   AgentSourceKind,
@@ -31,7 +30,6 @@ import { queryChatMessagesCommand } from './actions/queryChatMessagesCommand';
 import { queryTranscriptCommand } from './actions/queryTranscriptCommand';
 import { asString } from './asString';
 import { BridgeSafeError } from './bridgeSafeError';
-import type { AgentKind } from '../session/agent-kind';
 import {
   linearFetchAssignedIssues,
   linearFetchIssue,
@@ -78,10 +76,6 @@ export type BridgeCommand = {
   readonly origin: Origin;
   readonly data: unknown;
 };
-
-const MOBILE_AGENT_KINDS: ReadonlySet<string> = new Set(
-  SELECTABLE_AGENT_ROLES.map((role) => ROLE_REGISTRY[role].presentationKey),
-);
 
 function inTauri(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
@@ -461,6 +455,8 @@ async function resolveIssueForSessionSafe(
 }
 
 const RETIRED_WORKFLOW_REFUSAL = 'the old engine is retired, ask the Lead from the desk';
+const RETIRED_ROLE_REFUSAL =
+  'an agent with a role is retired, start a run from the session instead';
 
 async function dispatchMobile(cmd: BridgeCommand): Promise<unknown> {
   const store = useAppStore.getState();
@@ -594,12 +590,13 @@ async function dispatchMobile(cmd: BridgeCommand): Promise<unknown> {
       const name = asString({ value: data.name });
       const prompt = asString({ value: data.prompt });
       const rawKind = asString({ value: data.kind });
-      const kind = rawKind && MOBILE_AGENT_KINDS.has(rawKind) ? (rawKind as AgentKind) : undefined;
+      if (rawKind !== undefined) {
+        throw new BridgeSafeError(RETIRED_ROLE_REFUSAL);
+      }
       const override = coerceOverride(data);
       await store.spawnAgent(sessionId, {
         ...(name ? { name } : {}),
         ...(prompt ? { initialPrompt: prompt } : {}),
-        ...(kind ? { kindOverride: kind } : {}),
         ...(override ? { provider: override.providerId } : {}),
         ...(override?.model ? { model: override.model } : {}),
         focus: 'agent',
