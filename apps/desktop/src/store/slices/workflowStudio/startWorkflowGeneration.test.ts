@@ -370,7 +370,7 @@ describe('startWorkflowGeneration model metadata', () => {
         promptPrefix: 'Review the change',
         expectedOutput: 'Review findings',
         provider: 'codex',
-        model: 'gpt-5.6-sol',
+        model: 'gpt-6.2-sol',
         effort: 'high',
         taskType: 'review',
         difficulty: 'heavy',
@@ -403,13 +403,14 @@ describe('startWorkflowGeneration model metadata', () => {
       'anthropic/opus-5 efforts low,medium,high,xhigh,max unassessed ctx 1000k $5/$25',
     );
     expect(prompt).toContain(
-      'codex/gpt-5.6-sol efforts low,medium,high,xhigh,max unassessed ctx 272k $4/$20',
+      'codex/gpt-6.2-sol efforts low,medium,high,xhigh,max unassessed ctx 500k $2/$10',
     );
 
     const menuLines = prompt
       .split('\n')
       .filter((line) => line.startsWith('anthropic/') || line.startsWith('codex/'));
-    expect(menuLines).toHaveLength(20);
+    expect(menuLines).toHaveLength(19);
+    expect(menuLines.some((line) => line.startsWith('codex/gpt-5.6-sol '))).toBe(false);
     expect(menuLines.some((line) => line.startsWith('anthropic/sonnet-4.5 '))).toBe(false);
     for (const line of menuLines) {
       expect(line).toContain('unassessed');
@@ -420,7 +421,7 @@ describe('startWorkflowGeneration model metadata', () => {
     expect(savedSteps[0]).toEqual(
       expect.objectContaining({
         providerOverride: 'codex',
-        modelOverride: 'gpt-5.6-sol',
+        modelOverride: 'gpt-6.2-sol',
         effort: 'high',
         taskProfile: { taskType: 'review', difficulty: 'heavy', basis: 'agent' },
       }),

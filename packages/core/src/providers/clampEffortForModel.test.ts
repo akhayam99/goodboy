@@ -19,9 +19,9 @@ describe('clampEffortForModel', () => {
     expect(clampEffortForModel({ model: 'opus-4.6', effort: 'xhigh' })).toBe('high');
   });
 
-  it('gives Sonnet 4.5 no effort, since Anthropic lists none for it', () => {
-    expect(clampEffortForModel({ model: 'sonnet-4.5', effort: 'high' })).toBeNull();
-    expect(modelEffortLevels({ model: 'claude-sonnet-4-5' })).toBeNull();
+  it('gives Haiku 4.5 no effort, since Anthropic lists none for it', () => {
+    expect(clampEffortForModel({ model: 'haiku-4.5', effort: 'high' })).toBeNull();
+    expect(modelEffortLevels({ model: 'claude-haiku-4-5' })).toBeNull();
   });
 
   it('clamps up when nothing lower exists', () => {

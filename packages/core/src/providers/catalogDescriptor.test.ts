@@ -25,13 +25,13 @@ describe('catalogDescriptor weights', () => {
     expect(catalogDescriptor({ model: next }).weight).toBe(28);
   });
 
-  it('ranks kimi-k3 above the older kimi-k2 and below sonnet-4.5', () => {
+  it('ranks kimi-k3 above the older kimi-k2 and below sonnet-4.6', () => {
     const kimi = MODEL_CATALOGS.moonshot.find((model) => model.key === 'kimi-k3');
-    const sonnet = MODEL_CATALOGS.anthropic.find((model) => model.key === 'sonnet-4.5');
+    const sonnet = MODEL_CATALOGS.anthropic.find((model) => model.key === 'sonnet-4.6');
     const older = MODEL_CATALOGS.openrouter.find((model) => model.key === 'kimi-k2');
     expect(catalogDescriptor({ model: kimi! }).weight).toBe(12);
     expect(catalogDescriptor({ model: older! }).weight).toBe(8);
-    expect(catalogDescriptor({ model: sonnet! }).weight).toBe(14);
+    expect(catalogDescriptor({ model: sonnet! }).weight).toBe(15);
   });
 
   it('gives every catalog model a weight row of its own', () => {

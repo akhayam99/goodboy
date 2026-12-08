@@ -78,7 +78,7 @@ describe('priced catalogs', () => {
 
 describe('getProviderModelPrice', () => {
   it('returns each provider own price for the same model id', () => {
-    expect(getProviderModelPrice({ provider: 'anthropic', model: 'sonnet-4.5' })).toEqual({
+    expect(getProviderModelPrice({ provider: 'anthropic', model: 'sonnet-4.6' })).toEqual({
       inputPerMtok: 3,
       outputPerMtok: 15,
     });

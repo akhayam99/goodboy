@@ -18,7 +18,8 @@ const LEGACY_SELECTIONS: Readonly<Record<string, ModelSelection>> = {
   'anthropic:claude-sonnet-5-5': { key: 'sonnet-5.5' },
   'anthropic:claude-sonnet-5': { key: 'sonnet-5' },
   'anthropic:claude-sonnet-4-6': { key: 'sonnet-4.6' },
-  'anthropic:claude-sonnet-4-5': { key: 'sonnet-4.5' },
+  'anthropic:claude-sonnet-4-5': { key: 'sonnet-5.5' },
+  'anthropic:sonnet-4.5': { key: 'sonnet-5.5' },
   'anthropic:claude-haiku-4-5': { key: 'haiku-4.5' },
   'cursor:composer-2': {
     key: 'composer-2.5',

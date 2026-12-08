@@ -51,9 +51,10 @@ the anthropic catalog is `providers/claude/catalog.ts`.
 ### Claude models
 
 - Floors and default efforts follow Claude Code's model config page. Opus 5.5,
-  Fable 5.2, Sonnet 5.5 and Haiku 5.5 default to `medium`
-- Sonnet 4.5 has no effort levels. Anthropic retires it on November 30, 2026, and
-  it stays `legacy` until it leaves the catalog
+  Fable 5.2, Sonnet 5.5 and Haiku 5.5 default to `medium`. Sonnet 5 and Sonnet
+  4.6 default to `high`
+- Sonnet 4.5 left the catalog when Anthropic retired it on November 30, 2026.
+  `parseLegacyId` moves a saved pick of it, by key or by cli id, to Sonnet 5.5
 
 ### Codex models
 
@@ -64,8 +65,10 @@ the anthropic catalog is `providers/claude/catalog.ts`.
   with `gpt-6.2-astra`, makes Auto keep GPT-6.1 Sol and GPT-6 Astra on an older
   CLI
 - `gpt-6.1-terra` needs 0.159.0. `gpt-6-luna` is the `cheap` newest Luna,
-  `gpt-5.6-terra` and `gpt-5.5` are `legacy` (hidden until shown) and
-  `gpt-5.6-sol` is `expensive`, on Codex and OpenRouter
+  `gpt-5.6-sol`, `gpt-5.6-terra` and `gpt-5.5` are `legacy` (hidden until shown).
+  Codex took GPT-5.6 Sol off its picker on December 2, 2026, so a CLI too old
+  for any Sol falls to the older Luna. On OpenRouter `gpt-5.6-sol` stays
+  `expensive`
 - A fallback after a failure skips every model the installed CLI cannot run
   (`planTurnFallback` reads `cliGate`)
 - Context windows: 500k for the Sol models from 6.1 on, 272k for the others, not
@@ -94,7 +97,8 @@ the anthropic catalog is `providers/claude/catalog.ts`.
 - Kimi K3.1 Pro is the turn default. The K3 and K3.1 models offer Low, High and
   Max, and default to Max
 - The K2.x models are closed to new Moonshot accounts and retire at the end of
-  December 2026, so they are `legacy`
+  December 2026, so they are `legacy`. Moonshot does not take `reasoning_effort`
+  on them, so they have no effort levels
 
 ### OpenRouter and opencode models
 

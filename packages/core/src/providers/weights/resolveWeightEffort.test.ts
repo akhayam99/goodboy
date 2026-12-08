@@ -65,13 +65,13 @@ describe('resolveWeightEffort', () => {
 
   it('returns no effort for a model that has none, and says the asked effort was dropped', () => {
     expect(
-      resolveWeightEffort({ provider: 'anthropic', model: 'sonnet-4.5', weight: 'standard' }),
+      resolveWeightEffort({ provider: 'anthropic', model: 'haiku-4.5', weight: 'light' }),
     ).toEqual({ effort: null, asked: null, isDefault: true, isClamped: false });
     expect(
       resolveWeightEffort({
         provider: 'anthropic',
-        model: 'sonnet-4.5',
-        weight: 'standard',
+        model: 'haiku-4.5',
+        weight: 'light',
         asked: 'high',
       }),
     ).toEqual({ effort: null, asked: 'high', isDefault: false, isClamped: true });

@@ -83,7 +83,7 @@ describe('sendTurn, provider failure fallback', () => {
     const routingMod = await import('../features/providers/routing');
     vi.mocked(routingMod.resolveProviderForTurn).mockResolvedValue({
       selectedProvider: 'anthropic',
-      selectedModel: 'claude-sonnet-4-5',
+      selectedModel: 'claude-sonnet-5',
       reason: 'preferred',
       fallbackUsed: false,
     });
@@ -151,7 +151,7 @@ describe('sendTurn, provider failure fallback', () => {
       .sendTurn({ sessionId: SESSION_ID, agentId: AGENT_A, content: 'go' });
 
     expect(storySpies.runTurn).toHaveBeenCalledTimes(2);
-    expect(storySpies.runTurn.mock.calls[0]?.[0]?.model).toBe('claude-sonnet-4-5');
+    expect(storySpies.runTurn.mock.calls[0]?.[0]?.model).toBe('claude-sonnet-5');
     expect(storySpies.runTurn.mock.calls[1]?.[0]).toEqual(
       expect.objectContaining({ provider: 'anthropic', model: 'claude-haiku-5-5' }),
     );

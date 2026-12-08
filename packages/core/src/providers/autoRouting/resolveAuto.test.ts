@@ -21,7 +21,7 @@ describe('resolveAuto', () => {
     ).toMatchObject({ model: 'gpt-6.1-sol', step: 'next-in-column' });
   });
 
-  it('keeps the older Sol for a codex CLI below the newest Sol floor', () => {
+  it('falls to the older Luna on a codex CLI below the Sol floor, GPT-5.6 Sol being legacy', () => {
     expect(
       resolveAuto({
         slot: { kind: 'role', id: 'implementer' },
@@ -30,7 +30,7 @@ describe('resolveAuto', () => {
       }),
     ).toEqual({
       provider: 'codex',
-      model: 'gpt-5.6-sol',
+      model: 'gpt-5.6-luna',
       effort: 'medium',
       step: 'next-in-column',
     });
@@ -49,12 +49,11 @@ describe('resolveAuto', () => {
     ).toEqual({ provider: 'codex', model: 'gpt-5.6-luna', effort: 'low', step: 'next-in-column' });
   });
 
-  it('lists the Codex Sol line newest first: 6.2, 6.1, 6, then 5.6', () => {
+  it('lists the Codex Sol line newest first: 6.2, 6.1, then 6', () => {
     expect(AUTO_DEFAULTS.codex.implementer.map((choice) => choice.key)).toEqual([
       'gpt-6.2-sol',
       'gpt-6.1-sol',
       'gpt-6-sol',
-      'gpt-5.6-sol',
     ]);
   });
 

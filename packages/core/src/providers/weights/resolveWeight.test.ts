@@ -127,15 +127,15 @@ describe('resolveWeight', () => {
     const resolved = resolveWeight({
       inputs: candidateInputsOf({
         on: ['anthropic'],
-        hidden: { anthropic: ['sonnet-5.5', 'sonnet-5', 'sonnet-4.6'] },
+        hidden: { anthropic: ['haiku-5.5'] },
       }),
       need: IMPLEMENTER,
-      weight: 'standard',
+      weight: 'light',
       effort: 'high',
     });
     expect(resolved).toMatchObject({
       kind: 'picked',
-      model: 'sonnet-4.5',
+      model: 'haiku-4.5',
       effort: null,
       effortAsked: 'high',
       isEffortClamped: true,
@@ -165,13 +165,7 @@ describe('resolveWeight', () => {
       inputs: candidateInputsOf({
         on: ['anthropic'],
         hidden: {
-          anthropic: [
-            ...NO_HEAVY_CLAUDE.anthropic,
-            'sonnet-5.5',
-            'sonnet-5',
-            'sonnet-4.6',
-            'sonnet-4.5',
-          ],
+          anthropic: [...NO_HEAVY_CLAUDE.anthropic, 'sonnet-5.5', 'sonnet-5', 'sonnet-4.6'],
         },
       }),
       need: IMPLEMENTER,

@@ -181,7 +181,7 @@ beforeEach(async () => {
   const routingMod = await import('../features/providers/routing');
   (routingMod.resolveProviderForTurn as ReturnType<typeof vi.fn>).mockResolvedValue({
     selectedProvider: 'anthropic',
-    selectedModel: 'claude-sonnet-4-5',
+    selectedModel: 'claude-sonnet-5',
     reason: 'preference',
     fallbackUsed: false,
   });
@@ -310,7 +310,7 @@ describe('sendTurn, agent routing', () => {
     const routingMod = await import('../features/providers/routing');
     (routingMod.resolveProviderForTurn as ReturnType<typeof vi.fn>).mockResolvedValue({
       selectedProvider: 'anthropic',
-      selectedModel: 'claude-sonnet-4-5',
+      selectedModel: 'claude-sonnet-5',
       reason: 'preference',
       fallbackUsed: false,
     });
@@ -722,7 +722,7 @@ describe('sendTurn, workflow carry-forward', () => {
     const routingMod = await import('../features/providers/routing');
     (routingMod.resolveProviderForTurn as ReturnType<typeof vi.fn>).mockResolvedValue({
       selectedProvider: 'anthropic',
-      selectedModel: 'claude-sonnet-4-5',
+      selectedModel: 'claude-sonnet-5',
       reason: 'preference',
       fallbackUsed: false,
     });
@@ -989,7 +989,7 @@ describe('sendTurn, resolver config (provider pin + effort)', () => {
       .getState()
       .sendTurn({ sessionId: SESSION_ID, agentId: AGENT_A, content: 'go' });
 
-    expect(runTurnSpy.mock.calls[0]?.[0]?.effort).toBe('medium');
+    expect(runTurnSpy.mock.calls[0]?.[0]?.effort).toBe('high');
   });
 
   it('passes Cursor Max Mode only for a model combination that requires it', async () => {
@@ -1541,7 +1541,7 @@ describe('sendTurn, resolver config (provider pin + effort)', () => {
     const routingMod = await import('../features/providers/routing');
     (routingMod.resolveProviderForTurn as ReturnType<typeof vi.fn>).mockResolvedValue({
       selectedProvider: 'anthropic',
-      selectedModel: 'claude-sonnet-4-5',
+      selectedModel: 'claude-sonnet-5',
       reason: 'override',
       fallbackUsed: false,
     });
@@ -1550,10 +1550,10 @@ describe('sendTurn, resolver config (provider pin + effort)', () => {
       sessionId: SESSION_ID,
       agentId: AGENT_A,
       content: 'go',
-      override: { providerId: 'anthropic', model: 'claude-sonnet-4-5' },
+      override: { providerId: 'anthropic', model: 'claude-sonnet-5' },
     });
 
-    expect(runTurnSpy.mock.calls[0]?.[0]?.model).toBe('claude-sonnet-4-5');
+    expect(runTurnSpy.mock.calls[0]?.[0]?.model).toBe('claude-sonnet-5');
   });
 
   it('guards a stale codex session model after switching back to anthropic', async () => {
@@ -1919,7 +1919,7 @@ describe('sendTurn, resolver config (provider pin + effort)', () => {
     const routingMod = await import('../features/providers/routing');
     (routingMod.resolveProviderForTurn as ReturnType<typeof vi.fn>).mockResolvedValue({
       selectedProvider: 'anthropic',
-      selectedModel: 'claude-sonnet-4-5',
+      selectedModel: 'claude-sonnet-5',
       reason: 'override',
       fallbackUsed: false,
     });
@@ -1928,10 +1928,10 @@ describe('sendTurn, resolver config (provider pin + effort)', () => {
       sessionId: SESSION_ID,
       agentId: AGENT_A,
       content: 'go',
-      override: { providerId: 'anthropic', model: 'claude-sonnet-4-5' },
+      override: { providerId: 'anthropic', model: 'claude-sonnet-5' },
     });
 
-    expect(runTurnSpy.mock.calls[0]?.[0]?.model).toBe('claude-sonnet-4-5');
+    expect(runTurnSpy.mock.calls[0]?.[0]?.model).toBe('claude-sonnet-5');
   });
 
   it('keeps both the agent provider and model pin when no per-turn override is supplied', async () => {
@@ -2533,7 +2533,7 @@ describe('sendTurn, budget routing notice', () => {
 
     const messages = await sendWithDecision(useAppStore, {
       selectedProvider: 'anthropic',
-      selectedModel: 'claude-sonnet-4-5',
+      selectedModel: 'claude-sonnet-5',
       reason: 'preferred',
       fallbackUsed: false,
     });
@@ -2546,7 +2546,7 @@ describe('sendTurn, budget routing notice', () => {
     const routingMod = await import('../features/providers/routing');
     (routingMod.resolveProviderForTurn as ReturnType<typeof vi.fn>).mockResolvedValue({
       selectedProvider: 'anthropic',
-      selectedModel: 'claude-sonnet-4-5',
+      selectedModel: 'claude-sonnet-5',
       reason: 'all-exceeded',
       fallbackUsed: false,
     });
@@ -2571,7 +2571,7 @@ describe('sendTurn, budget routing notice', () => {
     const routingSpy = routingMod.resolveProviderForTurn as ReturnType<typeof vi.fn>;
     routingSpy.mockResolvedValue({
       selectedProvider: 'anthropic',
-      selectedModel: 'claude-sonnet-4-5',
+      selectedModel: 'claude-sonnet-5',
       reason: 'forced-over-budget',
       fallbackUsed: false,
     });
@@ -2596,7 +2596,7 @@ describe('sendTurn, budget routing notice', () => {
 
     const messages = await sendWithDecision(useAppStore, {
       selectedProvider: 'anthropic',
-      selectedModel: 'claude-sonnet-4-5',
+      selectedModel: 'claude-sonnet-5',
       reason: 'preferred',
       fallbackUsed: false,
     });
@@ -2619,7 +2619,7 @@ describe('sendTurn, role fallback model', () => {
     const routingMod = await import('../features/providers/routing');
     (routingMod.resolveProviderForTurn as ReturnType<typeof vi.fn>).mockResolvedValue({
       selectedProvider: 'anthropic',
-      selectedModel: 'claude-sonnet-4-5',
+      selectedModel: 'claude-sonnet-5',
       reason: 'preference',
       fallbackUsed: false,
     });
@@ -2723,7 +2723,7 @@ describe('sendTurn, role fallback model', () => {
       .sendTurn({ sessionId: SESSION_ID, agentId: AGENT_A, content: 'go' });
 
     expect(runTurnSpy).toHaveBeenCalledTimes(2);
-    expect(runTurnSpy.mock.calls[0]?.[0]?.model).toContain('sonnet-4-5');
+    expect(runTurnSpy.mock.calls[0]?.[0]?.model).toContain('sonnet-5');
     expect(runTurnSpy.mock.calls[1]?.[0]?.model).toContain('haiku');
   });
 

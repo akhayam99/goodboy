@@ -6,6 +6,7 @@ const STANDARD_EFFORTS = ['low', 'medium', 'high', 'xhigh'] satisfies ReadonlyAr
 export const CODEX_CATALOG = [
   {
     key: 'gpt-5.6-sol',
+    legacy: true,
     label: 'GPT-5.6 Sol',
     tier: 'turn',
     contextWindow: 272_000,
