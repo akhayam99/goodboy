@@ -34,6 +34,8 @@ import { isWorkflowRailRow } from './workflowRailGroup';
 import type { TranscriptInsertion } from '../../../../shared/types/transcriptInsertion';
 import { InsertionRow } from './InsertionRow';
 import { placedRowsOf } from './placedRowsOf';
+import { bodylessUsageKeysOf } from './bodylessUsageKeysOf';
+import { footerPropsOf } from './footerPropsOf';
 import { dueInsertionsOf } from './dueInsertionsOf';
 import { isTurnStartRow } from './isTurnStartRow';
 
@@ -93,6 +95,7 @@ export const TranscriptRows = ({
   scrollerRef,
 }: Props) => {
   const { rows, insertions } = placedRowsOf({ rows: givenRows, insertions: givenInsertions });
+  const bodylessFooters = bodylessUsageKeysOf({ rows, footers: turnFooters });
   const out: ReactNode[] = [];
   const suggestions = mountSuggestionsByRun ?? new Map<ProviderRunId, ReactNode>();
   const anchors = lastRowIndexByRun({ rows });
@@ -283,14 +286,11 @@ export const TranscriptRows = ({
             planVersion={
               row.item.kind === 'artifact_block' ? (planVersions.get(row.item.key) ?? null) : null
             }
-            turnOutcome={
-              row.item.kind === 'usage' ? turnFooters?.get(row.item.runId)?.outcome : undefined
-            }
-            turnStartedAt={
-              row.item.kind === 'usage'
-                ? (turnFooters?.get(row.item.runId)?.startedAt ?? null)
-                : undefined
-            }
+            {...footerPropsOf({
+              item: row.item,
+              footers: turnFooters,
+              hiddenKeys: bodylessFooters,
+            })}
             turn={turn}
           />
         )}

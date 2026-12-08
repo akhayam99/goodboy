@@ -40,7 +40,7 @@ export const PANE_RHYTHM = {
   prose: 'max-w-[var(--measure)]',
   transcript: {
     turns: 'flex flex-col gap-8',
-    blocks: 'flex flex-col gap-4',
+    blocks: 'flex flex-col gap-4 [&>li:empty]:hidden',
   },
   message: {
     user: 'max-w-[calc(100%-3rem)]',

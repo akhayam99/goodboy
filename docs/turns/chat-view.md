@@ -59,7 +59,8 @@ draws the optional `OutcomeLine`, the text, then the chips with **+N** past 4.
 
 `TranscriptRows` groups its rows into one `<li data-turn>` per turn
 (`splitTurns`). The parent list owns the 32px turn gap and each turn list the
-16px block gap (`PANE_RHYTHM.transcript`). A day chip or a New divider opens
+16px block gap (`PANE_RHYTHM.transcript`), and a row that draws nothing takes
+no gap (`li:empty` is hidden). A day chip or a New divider opens
 its turn, and the thinking tail joins the last turn.
 
 ## Turn footer
@@ -110,6 +111,15 @@ measures only from its usage event. `ChatView` computes this once per render.
 The line (`TurnFooterSummary`) carries `AttributionLine` (provider mark, model
 and duration, from `attributionOf`) and premium requests. Every footer names its
 model; the effort and the route are in the line's hover, and nothing hides a repeat.
+
+- A footer draws only under a turn that shows something. A turn whose text was
+  folded into the agents card, only ran tools or wrote only control markers has
+  no body, so its footer is not drawn (`bodylessUsageKeysOf`, read by
+  `TranscriptRows`) and the next turn with a body keeps its own. A text that is
+  blank after the markers are stripped draws no row at all
+  (`isAssistantTextBlank`, applied in `placedRowsOf`). A `stopped` or `failed`
+  footer stays, and the changes card of the turn stays with it. It holds for
+  stored messages of any age, because it reads the rows, not the data.
 
 - A `stopped` or `failed` footer shows its `WorkNode` glyph and a token count,
   never the full stats line.

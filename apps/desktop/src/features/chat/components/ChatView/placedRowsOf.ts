@@ -4,6 +4,7 @@ import type {
   TranscriptInsertion,
 } from '../../../../shared/types/transcriptInsertion';
 import type { ConversationRow } from '../../utils/conversationRows';
+import { isAssistantTextBlank } from '../../utils/isAssistantTextBlank';
 import { claimedLeadLinesOf } from './claimedLeadLinesOf';
 import { claimedRepliesOf } from './claimedRepliesOf';
 import { rowsByDeliveryOf } from './rowsByDeliveryOf';
@@ -26,8 +27,20 @@ type Placed = Readonly<{
 const NO_REPLIES: ReadonlyArray<InsertionReply> = [];
 const NO_LEAD_LINES: ReadonlyArray<InsertionLeadLine> = [];
 
+type RowsParams = {
+  readonly rows: ReadonlyArray<ConversationRow>;
+};
+
+const withoutBlankTextOf = ({ rows }: RowsParams): ReadonlyArray<ConversationRow> =>
+  rows.filter(
+    (row) =>
+      row.kind !== 'item' ||
+      row.item.kind !== 'assistant_text' ||
+      !isAssistantTextBlank({ text: row.item.text }),
+  );
+
 export const placedRowsOf = ({ rows, insertions }: Params): Placed => {
-  const delivered = rowsByDeliveryOf({ rows, insertions });
+  const delivered = rowsByDeliveryOf({ rows: withoutBlankTextOf({ rows }), insertions });
   const claims = claimedRepliesOf({ rows: delivered, insertions });
   const lead = claimedLeadLinesOf({ rows: delivered, insertions });
   return {
