@@ -39,10 +39,7 @@ export const VersionHistoryList = ({
         const isRestoring = restoringVersionId === version.id;
         const isDeleting = deletingVersionId === version.id;
         return (
-          <li
-            key={version.id}
-            className="flex flex-col gap-2 rounded-lg border border-border-soft bg-subtle p-default"
-          >
+          <li key={version.id} className="flex flex-col gap-2 rounded-lg bg-fill p-default">
             <div className="flex items-center gap-2">
               <AuthorshipChip byUser={version.snapshotSource === 'restore'} />
               <span className="text-meta text-muted-foreground">{version.changeKind}</span>

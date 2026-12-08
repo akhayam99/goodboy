@@ -201,7 +201,7 @@ describe('hide and the Show pills', () => {
     expect(labels).toEqual([
       'Show merged',
       'Show long running',
-      'Show every run',
+      'Show run defaults',
       'Show workspace setup',
     ]);
     fireEvent.click(screen.getByRole('button', { name: 'Show workspace setup' }));

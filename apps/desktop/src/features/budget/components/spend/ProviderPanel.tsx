@@ -171,7 +171,7 @@ export const ProviderPanel = ({
         onRemove={onRemoveLimit}
       />
 
-      <StudioWidget label="By model" presentation="section">
+      <StudioWidget label="By model" presentation="section" isTable>
         <ModelTable entries={models} />
       </StudioWidget>
 

@@ -85,7 +85,7 @@ export const PaneTitleRow = ({
         })
       )}
       {actions != null || guide != null ? (
-        <div className="flex shrink-0 items-center justify-end gap-tight">
+        <div className="flex shrink-0 translate-x-2 items-center justify-end gap-tight">
           {actions}
           {guide}
         </div>

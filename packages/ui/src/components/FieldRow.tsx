@@ -59,7 +59,7 @@ export const FieldRow = ({
 }: FieldRowProps) => {
   const controlId = useId();
   const isInsideBand = useContext(BandDepthContext);
-  const rhythm = isInsideBand ? 'py-0' : 'py-2 first:pt-0 last:pb-0';
+  const rhythm = isInsideBand ? 'py-1' : 'py-2 first:pt-0 last:pb-0';
   const labelable = isLabelableControl(children);
   const associate = labelable && children.props.id === undefined;
   const hasHelp = help != null && help !== false && help !== '';
@@ -87,7 +87,7 @@ export const FieldRow = ({
   );
 
   const associated = associate ? cloneElement(children, { id: controlId }) : children;
-  const trailing = <div className={TRAILING_CELL}>{menu}</div>;
+  const trailing = <div className={menu == null ? 'hidden' : TRAILING_CELL}>{menu}</div>;
 
   if (layout === 'stacked') {
     return (

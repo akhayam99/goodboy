@@ -117,7 +117,7 @@ export const PublishPanel = ({
   return (
     <section
       aria-labelledby={headingId}
-      className="flex flex-col gap-default rounded-lg border border-border-soft bg-subtle p-default"
+      className="flex flex-col gap-default rounded-lg bg-fill p-default"
     >
       <h3 id={headingId} className="text-heading text-foreground">
         Publish this folder

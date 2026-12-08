@@ -63,7 +63,7 @@ describe('Band', () => {
     expect(band.dataset.variant).toBe('card');
     expect(band.className).toContain('bg-fill');
     expect(band.className).toContain('rounded-lg');
-    expect(band.className).toContain('p-1');
+    expect(band.className).toContain('px-default');
     expect(band.className).not.toContain('border');
     expect(band.className).not.toContain('shadow');
   });
@@ -161,7 +161,7 @@ describe('Band', () => {
     );
 
     expect(screen.getByText('Scout').className).toContain('rounded-sm');
-    expect(screen.getByText('Scout').className).toContain('hover:bg-hover');
+    expect(screen.getByText('Scout').className).toContain('hover:before:bg-hover');
     expect(bandOf('Scout').parentElement?.className).toContain('gap-tight');
   });
 

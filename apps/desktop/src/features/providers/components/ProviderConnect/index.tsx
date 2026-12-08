@@ -95,7 +95,7 @@ export const ProviderConnect = ({ providerId, chrome, autoStart = false, onDone 
     <section aria-label={`Connect ${label}`} className="flex flex-col gap-4">
       <div
         className={cn(
-          'flex items-start gap-default rounded-lg border border-border-soft bg-subtle p-4',
+          'flex items-start gap-default rounded-lg bg-fill p-4',
           view.isRunning && 'spin-border spin-border-info',
         )}
       >

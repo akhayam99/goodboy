@@ -33,6 +33,7 @@ export const LongRunning = ({ facts, size }: Props) => {
           <Button
             size="xs"
             variant="quiet"
+            isFlush
             onClick={() => openSessionPlace({ sessionId: first.session.id })}
           >
             Open session

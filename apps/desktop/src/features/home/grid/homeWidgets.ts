@@ -98,7 +98,7 @@ export const HOME_WIDGETS: Readonly<Record<HomeWidgetId, HomeWidgetSpec>> = {
   },
   workflowRules: {
     id: 'workflowRules',
-    title: NAMES.everyRun,
+    title: NAMES.runDefaults,
     spans: {
       S: { cols: 1, rows: 2 },
       M: { cols: 2, rows: 3 },

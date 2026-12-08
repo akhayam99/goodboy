@@ -14,7 +14,7 @@ export {
 } from './stripedRow';
 
 const INSET_CLASS = {
-  rows: 'p-1',
+  rows: 'px-default py-2',
   content: 'gap-tight p-default',
 } satisfies Record<string, string>;
 
@@ -65,7 +65,7 @@ export const Band = ({
       )}
     >
       {groupLabel != null ? (
-        <div className={cn('flex items-center gap-tight', isCard && 'px-2 pb-1 pt-2')}>
+        <div className={cn('flex items-center gap-tight', isCard && 'pb-1 pt-2')}>
           <span className="text-meta text-muted-foreground">{groupLabel}</span>
         </div>
       ) : null}

@@ -6,7 +6,7 @@ type Props = {
 };
 
 export const MoreLink = ({ count, onOpen }: Props) => (
-  <Button size="xs" variant="quiet" onClick={onOpen}>
+  <Button size="xs" variant="quiet" isFlush onClick={onOpen}>
     +{count} more
   </Button>
 );

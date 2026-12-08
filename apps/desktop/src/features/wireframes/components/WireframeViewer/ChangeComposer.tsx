@@ -25,7 +25,7 @@ export const ChangeComposer = ({ iteration, screenTitle, modelLabel, isBusy }: P
     <section
       aria-label="Ask for a change"
       data-testid="wireframe-change-composer"
-      className="flex min-w-0 flex-col gap-tight rounded-lg border border-border-soft bg-subtle p-default"
+      className="flex min-w-0 flex-col gap-tight rounded-lg bg-fill p-default"
     >
       {picked.length === 0 ? null : (
         <div className="flex min-w-0 flex-wrap items-center gap-2">

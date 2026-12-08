@@ -69,7 +69,7 @@ export const ProviderLimits = ({ facts, size }: Props) => {
           <span className="text-meta text-muted-foreground">
             Connect a provider to see what is left
           </span>
-          <Button size="xs" variant="quiet" onClick={openConnections}>
+          <Button size="xs" variant="quiet" isFlush onClick={openConnections}>
             Connect
           </Button>
         </div>

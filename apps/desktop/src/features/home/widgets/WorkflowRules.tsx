@@ -41,8 +41,8 @@ export const WorkflowRules = ({ facts, size }: Props) => {
           text="No rules on."
           action={
             size === 'S' ? undefined : (
-              <Button size="xs" variant="quiet" onClick={openRunDefaults}>
-                Open Every run
+              <Button size="xs" variant="quiet" isFlush onClick={openRunDefaults}>
+                Open Run defaults
               </Button>
             )
           }

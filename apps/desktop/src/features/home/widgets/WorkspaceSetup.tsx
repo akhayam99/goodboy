@@ -37,7 +37,7 @@ export const WorkspaceSetup = ({ facts, size }: Props) => {
           extra > 0 ? (
             <MoreLink count={extra} onOpen={openWorkspaceSettings} />
           ) : (
-            <Button size="xs" variant="quiet" onClick={openWorkspaceSettings}>
+            <Button size="xs" variant="quiet" isFlush onClick={openWorkspaceSettings}>
               Open settings
             </Button>
           )

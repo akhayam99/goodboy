@@ -9,9 +9,13 @@ type Props = {
   readonly action?: ReactNode;
   readonly variant?: 'framed' | 'frameless';
   readonly presentation?: 'widget' | 'section';
+  readonly isTable?: boolean;
   readonly className?: string;
   readonly children: ReactNode;
 };
+
+const FRAME = 'rounded-lg bg-fill p-default';
+const TABLE_FRAME = 'px-2';
 
 export const StudioWidget = ({
   label,
@@ -20,28 +24,28 @@ export const StudioWidget = ({
   action,
   variant = 'framed',
   presentation = 'widget',
+  isTable = false,
   className,
   children,
 }: Props) => {
+  const isFramed = variant === 'framed';
+  const header = <SectionHeader label={label} hint={hint} icon={icon} action={action} />;
   return (
     <section
       className={cn(
         'flex flex-col gap-default',
-        presentation === 'widget' &&
-          variant === 'framed' &&
-          'rounded-lg border border-border-soft bg-subtle p-default',
+        presentation === 'widget' && isFramed && FRAME,
+        presentation === 'widget' && isFramed && isTable && TABLE_FRAME,
         className,
       )}
     >
-      <SectionHeader label={label} hint={hint} icon={icon} action={action} />
+      {isTable && isFramed && presentation === 'widget' ? (
+        <div className="px-2">{header}</div>
+      ) : (
+        header
+      )}
       {presentation === 'section' ? (
-        <div
-          className={cn(
-            variant === 'framed' && 'rounded-lg border border-border-soft bg-subtle p-default',
-          )}
-        >
-          {children}
-        </div>
+        <div className={cn(isFramed && FRAME, isFramed && isTable && TABLE_FRAME)}>{children}</div>
       ) : (
         children
       )}

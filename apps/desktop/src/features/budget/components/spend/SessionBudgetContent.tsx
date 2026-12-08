@@ -50,7 +50,7 @@ export const SessionBudgetContent = ({ sessionId, turns, onOpenSession }: Props)
         isEditing={isEditing}
         onEditingChange={setIsEditing}
       />
-      <StudioWidget label="By model">
+      <StudioWidget label="By model" isTable>
         <ModelTable entries={models} formatSpent={formatUsd} />
       </StudioWidget>
       {onOpenSession !== undefined ? (

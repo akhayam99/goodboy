@@ -40,7 +40,7 @@ export const TasksInbox = ({ facts, size }: Props) => {
       tone="info"
       footer={
         size === 'M' && connected.length > 0 ? (
-          <Button size="xs" variant="quiet" onClick={openTasks}>
+          <Button size="xs" variant="quiet" isFlush onClick={openTasks}>
             Open Tasks
           </Button>
         ) : undefined
@@ -52,7 +52,7 @@ export const TasksInbox = ({ facts, size }: Props) => {
         <EmptyLine
           text="No tracker connected."
           action={
-            <Button size="xs" variant="quiet" onClick={openConnections}>
+            <Button size="xs" variant="quiet" isFlush onClick={openConnections}>
               Connect
             </Button>
           }

@@ -7,13 +7,14 @@ type Props = {
   readonly className?: string;
 };
 
-export const BAND_ROW_CLASS = 'flex min-h-9 items-center gap-2 rounded-sm px-2 py-2';
+export const BAND_ROW_CLASS =
+  'relative isolate flex min-h-9 items-center gap-2 px-0 py-2 before:absolute before:-inset-x-3 before:inset-y-0 before:-z-10 before:rounded-sm';
 
 export const BandRow = ({ children, isInteractive = false, className }: Props) => (
   <div
     className={cn(
       BAND_ROW_CLASS,
-      isInteractive && 'motion-safe:transition-colors hover:bg-hover',
+      isInteractive && 'before:motion-safe:transition-colors hover:before:bg-hover',
       className,
     )}
   >

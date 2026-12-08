@@ -7,7 +7,7 @@ type Props = {
 
 export const DefaultsGroup = ({ label, children }: Props) => (
   <div role="group" aria-label={label} className="flex flex-col">
-    <span className="px-2 pb-1 pt-2 text-meta text-muted-foreground">{label}</span>
+    <span className="pb-1 pt-2 text-meta text-muted-foreground">{label}</span>
     {children}
   </div>
 );

@@ -87,7 +87,7 @@ export const SecurityFindingsSection = ({ workspaceId }: Props) => {
             dismissed.map((finding) => (
               <div
                 key={finding.id}
-                className="flex items-center justify-between gap-2 rounded-lg border border-border-soft bg-subtle px-3 py-2 text-meta text-muted-foreground"
+                className="flex items-center justify-between gap-2 rounded-lg bg-fill px-3 py-2 text-meta text-muted-foreground"
               >
                 <span className="font-mono">
                   {SECRET_KIND_LABEL[finding.secretKind]} ending ••••{finding.last4}

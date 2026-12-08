@@ -17,6 +17,7 @@ export type ButtonProps = Omit<ComponentProps<'button'>, 'type'> & {
   size?: ButtonSize;
   type?: 'button' | 'submit' | 'reset';
   isBusy?: boolean;
+  isFlush?: boolean;
   busyLabel?: string;
 };
 
@@ -43,6 +44,9 @@ export const BUTTON_SIZE_CLASSES = {
   sm: 'h-7 gap-2 px-3 text-meta',
   md: 'h-8 gap-2 px-3 text-body',
 } as const satisfies Record<ButtonSize, string>;
+
+export const BUTTON_FLUSH_CLASS =
+  'relative isolate px-0 before:absolute before:-inset-x-2 before:inset-y-0 before:-z-10 before:rounded-md hover:bg-transparent hover:before:bg-hover';
 
 export const BUTTON_INTENT_CLASSES = {
   caution: {
@@ -107,6 +111,7 @@ export const Button = ({
   size = 'sm',
   type = 'button',
   isBusy = false,
+  isFlush = false,
   busyLabel,
   disabled = false,
   className,
@@ -121,7 +126,11 @@ export const Button = ({
       data-size={size}
       data-variant={variant}
       data-intent={intent}
-      className={cn(buttonClasses({ variant, size, intent }), className)}
+      className={cn(
+        buttonClasses({ variant, size, intent }),
+        isFlush && BUTTON_FLUSH_CLASS,
+        className,
+      )}
       {...rest}
     >
       {isBusy ? (
