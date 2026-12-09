@@ -6,13 +6,34 @@ type Params = {
   readonly text: string;
 };
 
-const NEEDS_AUTH = /([\w.-]+):?\s+(?:needs|requires)[ _]authentication/i;
+const NEEDS_AUTH = /(?:needs|requires)[ _]authentication/i;
+const SERVER_CHAR = /[\w.-]/;
 const REJECTED_MCP = /Tool rejected:\s*User rejected MCP:\s*([\w.-]+)/;
 const DENIED =
   /(?:rejected|denied|blocked) by (?:the )?approval|approval (?:was )?(?:rejected|denied)/i;
 const ALLOW_RULE = /Mcp\(([\w.-]+):([\w.-]+)\)/;
 const TOOL_NAME = /"toolName"\s*:\s*"([\w.-]+)"/;
 const SERVER_NAME = /"(?:providerIdentifier|serverName|server)"\s*:\s*"([\w.-]+)"/;
+
+type ServerBeforeParams = {
+  readonly text: string;
+  readonly end: number;
+};
+
+const serverBefore = ({ text, end }: ServerBeforeParams): string | null => {
+  let cursor = end;
+  while (cursor > 0 && /\s/.test(text.charAt(cursor - 1))) {
+    cursor -= 1;
+  }
+  if (cursor > 0 && text.charAt(cursor - 1) === ':') {
+    cursor -= 1;
+  }
+  const stop = cursor;
+  while (cursor > 0 && SERVER_CHAR.test(text.charAt(cursor - 1))) {
+    cursor -= 1;
+  }
+  return cursor === stop ? null : text.slice(cursor, stop);
+};
 
 type SplitParams = {
   readonly joined: string;
@@ -39,8 +60,12 @@ export const mcpFailureOf = ({ text }: Params): McpFailure | null => {
       tool: rule?.[2] ?? TOOL_NAME.exec(text)?.[1] ?? null,
     };
   }
-  const server = NEEDS_AUTH.exec(text)?.[1];
-  if (server === undefined) {
+  const phrase = NEEDS_AUTH.exec(text);
+  if (phrase === null) {
+    return null;
+  }
+  const server = serverBefore({ text, end: phrase.index });
+  if (server === null) {
     return null;
   }
   return { kind: 'needs_auth', server };
