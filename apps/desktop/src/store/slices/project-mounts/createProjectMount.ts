@@ -12,6 +12,7 @@ import { tauriGhRunner } from '../../../features/integrations/github/github';
 import { createWorktree, listBranchNames } from '../../../features/worktree/worktree';
 import { consumeAdoptionSeed, materializationSeedFor } from '../sessions/materializationSeeds';
 import { mountPlan } from '../sessions/mountPlan';
+import { resolveSessionEnglishSlug } from '../sessions/englishSlug/resolveSessionEnglishSlug';
 import { branchInUseError } from './mountErrors';
 import { rememberWorktreeRoot } from '../storage/rememberWorktreeRoot';
 import { mountBranchOrigin } from './mountBranchOrigin';
@@ -117,6 +118,14 @@ export const createProjectMount = async ({
               () => [] as ReadonlyArray<string>,
             )
           : [];
+      if (plannedBranch === undefined) {
+        await resolveSessionEnglishSlug({
+          set,
+          get,
+          sessionId,
+          ...(taskIdentifiers === undefined ? {} : { taskIdentifiers }),
+        });
+      }
       const plan = mountPlan({
         state: get(),
         sessionId,

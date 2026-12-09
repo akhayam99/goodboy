@@ -5,7 +5,10 @@ import {
   type BranchValues,
 } from '@goodboy/core/slug';
 import { UNTITLED_BASE } from '../../../shared/utils/sessionTitle';
+import { englishSlugCache } from './englishSlug/englishSlugCache';
+import { firstTaskIdentifier } from './firstTaskIdentifier';
 import { goalBranchSlug } from './goalBranchSlug';
+import { goalWithoutTask } from './goalWithoutTask';
 
 const SLUG_MAX_LENGTH = 40;
 const UNTITLED_SLUG = 'session';
@@ -30,6 +33,10 @@ type GoalSlugParams = {
 };
 
 const goalSlug = ({ text, fallback }: GoalSlugParams): string => {
+  const english = englishSlugCache.read({ text })?.slug;
+  if (english != null) {
+    return english;
+  }
   const meaningful = goalBranchSlug({ text, maxLength: SLUG_MAX_LENGTH });
   if (meaningful !== '') {
     return meaningful;
@@ -39,23 +46,6 @@ const goalSlug = ({ text, fallback }: GoalSlugParams): string => {
     maxLength: SLUG_MAX_LENGTH,
   });
 };
-
-type PatternParams = {
-  readonly value: string;
-};
-
-const escapeForPattern = ({ value }: PatternParams): string =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-type WithoutTaskParams = {
-  readonly goal: string;
-  readonly identifier: string;
-};
-
-const goalWithoutTask = ({ goal, identifier }: WithoutTaskParams): string =>
-  goal
-    .replace(/\[[^\]]*\]/g, ' ')
-    .replace(new RegExp(escapeForPattern({ value: identifier }), 'gi'), ' ');
 
 export const sessionBranchNaming = ({
   template,
@@ -69,7 +59,7 @@ export const sessionBranchNaming = ({
     return { template: NO_TASK_BRANCH_TEMPLATE, values: { prefix, slug: explicitSlug } };
   }
   const base: BranchValues = user === null ? { prefix } : { prefix, user };
-  const identifier = taskIdentifiers.find((candidate) => candidate.trim() !== '')?.trim();
+  const identifier = firstTaskIdentifier({ taskIdentifiers });
   if (identifier !== undefined) {
     return {
       template,

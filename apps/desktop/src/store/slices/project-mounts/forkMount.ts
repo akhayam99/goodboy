@@ -21,6 +21,7 @@ import {
 } from './mountOperations';
 import { applyMountViews, loadMountViews, requireMountView } from './mountViews';
 import { requireMountContext } from './requireMountContext';
+import { resolveForkEnglishSlug } from '../sessions/englishSlug/resolveForkEnglishSlug';
 import { resolveForkBranchName, resolveRequestedBranchName } from './resolveMountNaming';
 import type { ForkMountInput, GetFn, SetFn } from './types';
 
@@ -103,6 +104,17 @@ export const forkMount = (set: SetFn, get: GetFn) => {
             const remoteBranches = await listBranchNames({ repoPath: project.rootPath }).catch(
               () => [] as ReadonlyArray<string>,
             );
+            if (requested === '') {
+              await resolveForkEnglishSlug({
+                set,
+                get,
+                session,
+                ...(input.taskIdentifier !== undefined
+                  ? { taskIdentifier: input.taskIdentifier }
+                  : {}),
+                ...(input.taskTitle !== undefined ? { taskTitle: input.taskTitle } : {}),
+              });
+            }
             const taken = [...remoteBranches, ...views.map((candidate) => candidate.branch)];
             const newBranchName =
               requested === ''
