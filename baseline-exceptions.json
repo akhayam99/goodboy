@@ -481,5 +481,96 @@
     "count": 1,
     "reason": "the spacing restructure of the 0.54.0 plan adds the raw-layout-spacing rule and removes none",
     "release": "0.54.0"
+  },
+  {
+    "rule": "ledger-count",
+    "file": "apps/desktop/src/__tests__/regressions/one-sentence-one-place.baseline.json",
+    "count": 1,
+    "reason": "the 0.54.0 copy pass adds the one sentence one place guard and removes none",
+    "release": "0.54.0"
+  },
+  {
+    "rule": "ledger-count",
+    "file": "apps/desktop/src/__tests__/regressions/pointer-lines.baseline.json",
+    "count": 1,
+    "reason": "the 0.54.0 copy pass adds the pointer lines guard and removes none",
+    "release": "0.54.0"
+  },
+  {
+    "rule": "ledger-count",
+    "file": "apps/desktop/src/__tests__/regressions/forbidden-patterns-guards.baseline.json#retired-type-role",
+    "count": 1,
+    "reason": "the 0.54.0 type roles retire old roles behind a guard",
+    "release": "0.54.0"
+  },
+  {
+    "rule": "ledger-count",
+    "file": "apps/desktop/src/__tests__/regressions/forbidden-patterns.baseline.json#retired-type-role",
+    "count": 1,
+    "reason": "the 0.54.0 type roles retire old roles behind a guard",
+    "release": "0.54.0"
+  },
+  {
+    "rule": "ledger-count",
+    "file": "apps/desktop/src/__tests__/regressions/copy-budget.baseline.json#retired-notes-for-your-list",
+    "count": 1,
+    "reason": "the 0.54.0 names pass retires the notes drawer name",
+    "release": "0.54.0"
+  },
+  {
+    "rule": "new",
+    "file": "apps/desktop/src/__tests__/regressions/copy-budget.baseline.json#retired-notes-for-your-list",
+    "count": 1,
+    "reason": "Notes stays as the meeting notes tab name",
+    "release": "0.54.0"
+  },
+  {
+    "rule": "ledger-count",
+    "file": "apps/desktop/src/__tests__/regressions/copy-budget.baseline.json#description-long",
+    "count": 1,
+    "reason": "the 0.54.0 copy pass adds a length budget for row descriptions",
+    "release": "0.54.0"
+  },
+  {
+    "rule": "new",
+    "file": "apps/desktop/src/__tests__/regressions/copy-budget.baseline.json#description-long",
+    "count": 120,
+    "reason": "existing long descriptions, the ratchet only falls from here",
+    "release": "0.54.0"
+  },
+  {
+    "rule": "ledger-count",
+    "file": "apps/desktop/src/__tests__/regressions/copy-budget.baseline.json#description-two-facts",
+    "count": 1,
+    "reason": "the 0.54.0 copy pass adds a one fact per description budget",
+    "release": "0.54.0"
+  },
+  {
+    "rule": "new",
+    "file": "apps/desktop/src/__tests__/regressions/copy-budget.baseline.json#description-two-facts",
+    "count": 149,
+    "reason": "existing two fact descriptions, the ratchet only falls from here",
+    "release": "0.54.0"
+  },
+  {
+    "rule": "ledger-count",
+    "file": "apps/desktop/src/__tests__/regressions/copy-budget.baseline.json#description-section-hint",
+    "count": 1,
+    "reason": "the 0.54.0 copy pass adds a section hint budget",
+    "release": "0.54.0"
+  },
+  {
+    "rule": "new",
+    "file": "apps/desktop/src/__tests__/regressions/copy-budget.baseline.json#description-section-hint",
+    "count": 15,
+    "reason": "existing section hints, the ratchet only falls from here",
+    "release": "0.54.0"
+  },
+  {
+    "rule": "names-freeze",
+    "file": "apps/desktop/src/__tests__/regressions/names-freeze.lock.json",
+    "count": 3,
+    "reason": "the 0.54.0 names pass renames eight labels and retires their old names",
+    "release": "0.54.0"
   }
 ]

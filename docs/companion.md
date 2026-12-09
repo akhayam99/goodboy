@@ -552,6 +552,9 @@ An activity line (`SessionLine`) of an agent carries `title` (its name) and
 `summary` (what it did, absent when it has none) next to the joined `text`,
 which stays for version 9.
 
+Contract version 11 changes only the agent colors in the tokens; a phone on
+version 10 keeps its own colors and asks for nothing new.
+
 ### Needs you across workspaces
 
 The store holds the sessions, open questions and PR facts of the current
