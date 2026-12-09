@@ -43,9 +43,10 @@ type RowParams = {
   readonly text: string;
   readonly dueAt: number | null;
   readonly doneAt?: string;
+  readonly createdAt: string;
 };
 
-const rowOf = ({ id, kind, text, dueAt, doneAt }: RowParams): Row => ({
+const rowOf = ({ id, kind, text, dueAt, doneAt, createdAt }: RowParams): Row => ({
   id,
   workspace_id: WORKSPACE_ID,
   kind,
@@ -60,36 +61,41 @@ const rowOf = ({ id, kind, text, dueAt, doneAt }: RowParams): Row => ({
   repo_path: null,
   snoozed_until: null,
   done_at: doneAt === undefined ? null : CLOCK.ms({ at: doneAt }),
-  created_at: CLOCK.ms({ at: '2026-11-26T16:00:00.000Z' }),
+  created_at: CLOCK.ms({ at: createdAt }),
 });
 
 const ROWS: ReadonlyArray<Row> = [
   rowOf({
     id: 'scene-list-todo',
+    createdAt: '2026-11-27T09:52:00.000Z',
     kind: 'todo',
     text: 'Reply to Mara about the payments-api rollout',
     dueAt: todayAt({ afterMs: 29 * MINUTE_MS + 42_000, marginMinutes: 1 }),
   }),
   rowOf({
     id: 'scene-list-reminder',
+    createdAt: '2026-11-27T09:20:00.000Z',
     kind: 'reminder',
     text: 'Merge notify-relay #412',
     dueAt: todayAt({ afterMs: 19 * MINUTE_MS + 42_000, marginMinutes: 2 }),
   }),
   rowOf({
     id: 'scene-list-later',
+    createdAt: '2026-11-26T16:30:00.000Z',
     kind: 'todo',
     text: 'Review the ledger-core plan',
     dueAt: NEXT_DAY_START + 10 * HOUR_MS,
   }),
   rowOf({
     id: 'scene-list-note',
+    createdAt: '2026-11-26T16:10:00.000Z',
     kind: 'note',
     text: 'Dov wants the rollback steps posted in the channel',
     dueAt: null,
   }),
   rowOf({
     id: 'scene-list-done',
+    createdAt: '2026-11-26T15:40:00.000Z',
     kind: 'todo',
     text: 'Send Harborline the design crit notes',
     dueAt: null,

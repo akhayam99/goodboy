@@ -1,52 +1,83 @@
 import { useMemo } from 'react';
-import type { ReminderEntry, WorkspaceId } from '@goodboy/types';
+import { Button, cn, ICON_SIZE } from '@goodboy/ui';
+import { ChevronRight } from '@goodboy/ui/icons';
+import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { captureKindWordOf } from '../../captureKindWordOf';
+import { captureKindIconOf } from '../../captureKindIconOf';
+import { captureRecentRowOf, type CaptureRecentRow } from '../../captureRecentRowOf';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
+  readonly now: number;
+  readonly onOpenList: () => void;
 };
 
 const RECENT_COUNT = 5;
 
-export const CaptureRecent = ({ workspaceId }: Props) => {
+type TextParams = {
+  readonly row: CaptureRecentRow;
+};
+
+const textClassOf = ({ row }: TextParams): string =>
+  row.isDone
+    ? 'min-w-0 truncate text-ui text-faint-foreground line-through'
+    : 'min-w-0 truncate text-ui text-foreground';
+
+const whenClassOf = ({ row }: TextParams): string =>
+  row.isOverdue
+    ? 'shrink-0 text-meta tabular-nums text-warning'
+    : 'shrink-0 text-meta tabular-nums text-faint-foreground';
+
+export const CaptureRecent = ({ workspaceId, now, onOpenList }: Props) => {
   const entries = useAppStore((state) => state.captureEntries);
-  const recent = useMemo<ReadonlyArray<ReminderEntry>>(
+  const rows = useMemo<ReadonlyArray<CaptureRecentRow>>(
     () =>
       entries
-        .filter((entry) => entry.workspaceId === workspaceId && entry.trigger !== 'ci_green')
+        .filter((entry) => entry.workspaceId === workspaceId)
         .sort((left, right) => right.createdAt - left.createdAt)
-        .slice(0, RECENT_COUNT),
-    [entries, workspaceId],
+        .slice(0, RECENT_COUNT)
+        .map((entry) => captureRecentRowOf({ entry, now })),
+    [entries, workspaceId, now],
   );
-  if (recent.length === 0) {
-    return null;
-  }
   return (
-    <section aria-label="Recent" className="flex flex-col gap-1">
-      <h3 className="text-meta text-faint-foreground">Recent</h3>
-      <ul className="flex flex-col gap-1">
-        {recent.map((entry) => (
-          <li
-            key={entry.id}
-            data-capture-recent={entry.id}
-            className="flex min-w-0 items-center gap-2 text-ui"
-          >
-            <span className="w-14 shrink-0 text-meta text-faint-foreground">
-              {captureKindWordOf({ kind: entry.kind })}
-            </span>
-            <span
-              className={
-                entry.doneAt === null
-                  ? 'min-w-0 truncate text-foreground'
-                  : 'min-w-0 truncate text-faint-foreground line-through'
-              }
-            >
-              {entry.text}
-            </span>
-          </li>
-        ))}
-      </ul>
+    <section aria-label="Recent" className="flex flex-col gap-tight">
+      <div
+        className={cn(
+          'flex items-center gap-tight px-default',
+          rows.length === 0 ? 'justify-end' : 'justify-between',
+        )}
+      >
+        {rows.length === 0 ? null : <h3 className="text-meta text-faint-foreground">Recent</h3>}
+        <Button size="xs" variant="quiet" aria-label="Open your list" onClick={onOpenList}>
+          Your list
+          <ChevronRight size={ICON_SIZE.row} aria-hidden />
+        </Button>
+      </div>
+      {rows.length === 0 ? null : (
+        <ul className="flex flex-col">
+          {rows.map((row) => {
+            const Icon = captureKindIconOf({ kind: row.kind });
+            return (
+              <li
+                key={row.id}
+                data-capture-recent={row.id}
+                className="flex h-8 min-w-0 items-center gap-tight rounded-md px-default"
+              >
+                <Icon
+                  size={ICON_SIZE.control}
+                  aria-hidden
+                  className={cn(
+                    'shrink-0',
+                    row.isDone ? 'text-faint-foreground' : 'text-muted-foreground',
+                  )}
+                />
+                <span className={cn(textClassOf({ row }), 'flex-1')}>{row.text}</span>
+                {row.when === '' ? null : <span className={whenClassOf({ row })}>{row.when}</span>}
+              </li>
+            );
+          })}
+        </ul>
+      )}
     </section>
   );
 };

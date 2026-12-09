@@ -16,6 +16,28 @@ describe('Chip', () => {
     expect(ref.current).toBe(screen.getByRole('button', { name: 'Context' }));
   });
 
+  it('ends a span chip in a remove button that calls onRemove', () => {
+    const onRemove = vi.fn();
+    render(
+      <Chip
+        tone="neutral"
+        label="Harborline standup"
+        removeLabel="Do not link"
+        onRemove={onRemove}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Do not link' }));
+
+    expect(onRemove).toHaveBeenCalledTimes(1);
+  });
+
+  it('draws no remove button inside a button chip', () => {
+    render(<Chip as="button" tone="neutral" label="Context" onRemove={vi.fn()} />);
+
+    expect(screen.getAllByRole('button')).toHaveLength(1);
+  });
+
   it('hands its span element to a ref', () => {
     const ref = createRef<HTMLElement>();
     render(<Chip tone="neutral" label="Open" testId="chip" ref={ref} />);

@@ -24,7 +24,7 @@ export type CaptureComposer = Readonly<{
   error: string | null;
   isSaving: boolean;
   setText: (next: string) => void;
-  setExample: (next: string) => void;
+  setKind: (next: ReminderKind) => void;
   cycleKind: () => void;
   setCallLinked: (isLinked: boolean) => void;
   save: () => Promise<void>;
@@ -79,13 +79,9 @@ export const useCaptureComposer = ({ workspaceId, onSaved }: Params): CaptureCom
     setError(null);
   }, []);
 
-  const setExample = useCallback(
-    (next: string) => {
-      setKindOverride(null);
-      setText(next);
-    },
-    [setText],
-  );
+  const setKind = useCallback((next: ReminderKind) => {
+    setKindOverride(next);
+  }, []);
 
   const cycleKind = useCallback(() => {
     setKindOverride(nextCaptureKindOf({ kind: draft.kind }));
@@ -120,7 +116,7 @@ export const useCaptureComposer = ({ workspaceId, onSaved }: Params): CaptureCom
     error,
     isSaving,
     setText,
-    setExample,
+    setKind,
     cycleKind,
     setCallLinked,
     save,

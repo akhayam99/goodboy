@@ -18,9 +18,9 @@ export const PenButton = () => {
   const dropdown = useDropdown({
     side: 'bottom',
     align: 'start',
-    width: 'w-105',
-    expectedHeight: 360,
-    expectedWidth: 420,
+    width: 'w-120',
+    expectedHeight: 320,
+    expectedWidth: 480,
   });
   useShortcut('capture.open', () => dropdown.toggle());
 
