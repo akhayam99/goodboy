@@ -148,6 +148,10 @@ vi.mock('../../../providers/components/ProviderStudio/DefaultsPanel', () => ({
   ),
 }));
 
+vi.mock('../../../workflows/WorkflowsPanel', () => ({
+  WorkflowsPanel: () => <div>Lead and workflows content</div>,
+}));
+
 vi.mock('../../../storage/components/CleanupSection', () => ({ CleanupSection: () => null }));
 
 vi.mock('./WorkspaceScopePanel', () => ({
@@ -260,28 +264,34 @@ describe('SettingsStudio', () => {
   });
 
   it.each(['general', 'workflow_orchestrator'])(
-    'hands the old run defaults door %s to Workflows, Every run, and remembers nothing',
+    'hands the old run defaults door %s to Lead and workflows, Run defaults, and remembers nothing',
     (section) => {
-      renderWorkspace({ focus: { scope: 'workspace', section } });
+      const onScopeChange = vi.fn();
+      renderWorkspace({ focus: { scope: 'workspace', section }, onScopeChange });
 
       expect(state.setWorkflowStudioView).toHaveBeenCalledWith('every');
-      expect(state.navigate).toHaveBeenCalledWith({
-        studio: { kind: 'workflow' },
-        mode: 'replace',
-      });
+      expect(onScopeChange).toHaveBeenCalledWith({ scope: 'workspace', section: 'workflows' });
+      expect(state.navigate).not.toHaveBeenCalled();
       expect(state.rememberSettingsFocus).not.toHaveBeenCalled();
       expect(screen.queryByText('Workspace settings content')).toBeNull();
     },
   );
 
-  it('carries a searched row into Every run so it can scroll to it', () => {
+  it('carries a searched row into Run defaults so it can scroll to it', () => {
     renderWorkspace({ focus: { scope: 'workspace', section: 'general', row: 'parallel-agents' } });
 
     expect(state.setEveryRunFocusRow).toHaveBeenCalledWith({ row: 'parallel-agents' });
     expect(state.setWorkflowStudioView).toHaveBeenCalledWith('every');
   });
 
-  it('lists no Runs page and no link to Every run in the workspace rail', () => {
+  it('draws the workflows panel on the Lead and workflows page', () => {
+    renderWorkspace({ focus: { scope: 'workspace', section: 'workflows' } });
+
+    expect(screen.getByText('Lead and workflows content')).toBeDefined();
+    expect(screen.queryByText('Workspace settings content')).toBeNull();
+  });
+
+  it('lists no Runs page in the workspace rail', () => {
     renderWorkspace({ focus: { scope: 'workspace', section: 'projects' } });
 
     const pages = screen.getByRole('list', { name: 'Harborline settings' });

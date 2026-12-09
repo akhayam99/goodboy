@@ -1,6 +1,7 @@
 import { BOARD_PLACE, HOME_PLACE, useAppStore } from '../../store';
 import { selectIsBoardShown } from './selectIsBoardShown';
 import { selectIsMainEmpty } from './selectIsMainEmpty';
+import { studioKey } from '../../store/slices/navigation/studio';
 import { destinationStudioOf } from '../../store/slices/navigation/destinationStudioOf';
 import { selectIsSessionDraftShown } from '../../store/slices/sessionDraft/selectIsSessionDraftShown';
 import { isStudioOverSession } from './columnPlace';
@@ -34,5 +35,11 @@ export const openDestination = ({ id }: Params): void => {
   if (isStudioOverSession({ place }) && place === id) {
     return;
   }
-  state.navigate({ studio: destinationStudioOf({ id, state }), mode: 'replace' });
+  const studio = destinationStudioOf({ id, state });
+  if (id === 'workflows' && state.appStudio !== null) {
+    if (studioKey({ studio: state.appStudio }) === studioKey({ studio })) {
+      return;
+    }
+  }
+  state.navigate({ studio, mode: 'replace' });
 };

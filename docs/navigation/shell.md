@@ -19,7 +19,7 @@ edits this section first.
 2. **Right is what you hold. Holds.** The right rail sits at the sheet's right edge
    on every workspace screen: the session tools on a session page, Terminal and
    Browser everywhere. They stay open across every move inside the place they were
-   opened in, and on Tasks, Chat and Workflows the page's panel and the dock stay
+   opened in, and on Tasks and Chat the page's panel and the dock stay
    open together, the panel left of the dock (`toolsStay.test.ts`,
    `StudioFrame/panelAndDock.test.tsx`).
 3. **One home, one name. Target.** Owned by Column doors.
@@ -432,9 +432,12 @@ Auto is described in [auto.md](../auto.md); this is where it sits.
 - **Settings** (the foot door and ⌘,) opens the last settings page (Look and alerts
   at first), with or without a workspace. Workspace settings opens only from the
   gear on the current-workspace row of the workspace popover.
-- **Impact** is a quiet place of the reference group, with Workflows
-  (`group: 'reference'`). It opens its
-  Overview tab; Spend opens from the spend figure and from Impact.
+- **Impact** is a quiet place of the reference group (`group: 'reference'`)
+  opened from the workspace menu, ⌃7, the palette and the **Spend**
+  card on Home. It opens its Overview tab; Spend opens from the spend figure and
+  from Impact. **Workflows** is no door: it is the Settings page **Lead and
+  workflows** (`WORKFLOWS_PAGE_SECTION`), reached by ⌃6, the workspace menu, the
+  palette and the **Workflow** chip of the new session field.
 - **The Providers menu** is not a door: it changes things in place
   (`app/components/ProvidersMenu`). It lists the same `ProviderPolicyList` as the
   Models row Provider order, writing through `setProviderPolicy`, then Connect for

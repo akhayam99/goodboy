@@ -158,7 +158,6 @@ const SKELETON_BODY_OF: Readonly<Record<keyof typeof STUDIO_META, string>> = {
   settings: 'rows',
   guide: 'prose',
   addWorkspace: 'rows',
-  workflow: 'rows',
   inbox: 'rows',
   impact: 'cards',
   changelog: 'prose',
@@ -341,7 +340,6 @@ describe('empty states and skeletons on the page inset', () => {
     );
 
     expect(bodies).toEqual(SKELETON_BODY_OF);
-    expect(STUDIO_META.workflow.skeleton.shape).toBe('rows');
     expect(
       Object.values(STUDIO_META).filter(
         (meta) => meta.page !== null && BOARD_SKELETON_PAGES.has(meta.page),

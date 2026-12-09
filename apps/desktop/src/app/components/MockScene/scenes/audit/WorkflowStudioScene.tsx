@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { normalizeAgentRole } from '@goodboy/core/roles';
 import { WORKFLOW_LIBRARY } from '@goodboy/core/workflows';
 import type { StepId, Workflow, WorkflowId } from '@goodboy/types';
-import { WorkflowStudio } from '../../../../../features/workflows/components/WorkflowStudio';
+import { WorkflowsPanel } from '../../../../../features/workflows/components/WorkflowsPanel';
 import { useAppStore } from '../../../../../store';
 import { NOW, OVERRIDES, WORKSPACE_ID } from '../flow-audit/fixtures';
 import { seedFlowSession } from '../flow-audit/seeds';
@@ -11,8 +11,6 @@ import { useSceneClicks } from './useSceneClicks';
 import { RULES_PROVIDERS, rulesProviderLimits } from './workflowRulesSeed';
 import { EveryRunFrame } from './EveryRunFrame';
 import { SETTINGS_WORKSPACE_ID } from './settingsSeed';
-
-const noop = () => undefined;
 
 const IS_EMPTY = sceneParam({ key: 'v' }) === 'empty';
 const OPEN_LABELS = sceneParamList({ key: 'open', separator: ',' });
@@ -87,7 +85,6 @@ const seedStudio = (): void => {
   useAppStore.setState({
     loadPhaseTemplates: async () => undefined,
     loadStepLibrary: async () => undefined,
-    setWorkflowStudioVisible: noop,
     savePhaseTemplate: async (args) => {
       const kept = (useAppStore.getState().phaseTemplates[WORKSPACE_ID] ?? []).find(
         (workflow) => workflow.id === args.id,
@@ -141,5 +138,5 @@ export const WorkflowStudioScene = () => {
     return <EveryRunFrame seed={seedRules} />;
   }
 
-  return <WorkflowStudio workspaceId={WORKSPACE_ID} onClose={noop} />;
+  return <WorkflowsPanel workspaceId={WORKSPACE_ID} />;
 };

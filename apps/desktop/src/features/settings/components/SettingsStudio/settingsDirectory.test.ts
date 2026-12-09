@@ -85,16 +85,20 @@ describe('settings rail rows', () => {
       'Projects',
       'About you',
       'Models',
+      'Lead and workflows',
       'Permissions',
       'Branches',
       'Replies and commits',
-      'Run defaults are in Workflows',
     ]);
-    const link = groups
-      .flatMap((group) => group.pages)
-      .find((page) => page.label === 'Run defaults are in Workflows');
-    expect(link?.isLink).toBe(true);
-    expect(link?.target).toEqual({ scope: 'workspace', section: 'general' });
+  });
+
+  it('opens Lead and workflows from the workspace rail and finds it by its old names', () => {
+    const page = pagesOf(QUIET_STATUS).find((entry) => entry.key === 'workspace:workflows');
+
+    expect(page?.target).toEqual({ scope: 'workspace', section: 'workflows' });
+    expect(page?.searchAliases).toEqual(
+      expect.arrayContaining(['Workflows', 'Run defaults', 'Saved steps']),
+    );
   });
 
   it('gives the This Mac pages their old names as search aliases', () => {

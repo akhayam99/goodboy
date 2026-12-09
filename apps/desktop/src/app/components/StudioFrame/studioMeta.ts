@@ -56,16 +56,6 @@ export const STUDIO_META = {
     page: null,
     skeleton: { shape: 'rows', hasRail: false },
   },
-  workflow: {
-    icon: CONCEPT_ICONS.workflows,
-    tone: CONCEPT_TONE.workflows,
-    title: NAMES.workflows,
-    close: 'none',
-    tier: 'column',
-    page: 'workflows',
-    skeleton: { shape: 'rows', hasRail: false },
-    canHostDrawer: true,
-  },
   inbox: {
     icon: CONCEPT_ICONS.inbox,
     tone: CONCEPT_TONE.inbox,

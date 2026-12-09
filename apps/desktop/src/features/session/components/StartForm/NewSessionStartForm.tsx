@@ -18,6 +18,7 @@ import type { StartRunModel } from '../StartRun/useStartRun';
 import { StartForm, type StartFieldSlots } from './StartForm';
 import { startShapeOfFormKind, type StartFormKind } from './startFormKinds';
 import { StartWorkflowControl } from './StartWorkflowControl';
+import { StartWorkflowLink } from './StartWorkflowLink';
 import { useDraftStartKind } from './useDraftStartKind';
 import { useStartWorkflowOffer } from './useStartWorkflowOffer';
 import { startFormNoteOf, startLimitKindOf, startReasonOf } from './startFormWords';
@@ -135,7 +136,9 @@ export const NewSessionStartForm = ({
           }
           onRemove={() => pickKind({ next: 'lead' })}
         />
-      ) : null,
+      ) : (
+        <StartWorkflowLink isDisabled={isDisabled} />
+      ),
     level: {
       value: autoRun.level,
       workspaceLevel: autoRun.workspaceLevel,

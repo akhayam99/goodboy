@@ -10,7 +10,7 @@ const noop = () => undefined;
 
 type Props = {
   readonly kind: StudioKind;
-  readonly place: 'inbox' | 'workflows' | 'impact' | 'changelog' | 'link' | 'guide';
+  readonly place: 'inbox' | 'settings' | 'impact' | 'changelog' | 'link' | 'guide';
   readonly columnPlace?: ColumnPlace;
   readonly seed?: () => void;
   readonly children: ReactNode;

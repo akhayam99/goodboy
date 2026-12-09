@@ -5,8 +5,6 @@ export const sceneColumnPlace = ({ target }: { readonly target: FooterTarget }):
   switch (target.place) {
     case 'inbox':
       return 'inbox';
-    case 'workflows':
-      return 'workflows';
     case 'settings':
       return 'settings';
     case 'impact':

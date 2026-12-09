@@ -6,7 +6,7 @@
 
 One horizontal toolbar in the right group of the top bar,
 `aria-label="Tools"` (`SessionTools`, drawn by `ShellToolRail` and, inside their own
-sheet by Tasks, Chat and Workflows, by `StudioFrame`). They render through
+sheet by Tasks and Chat, by `StudioFrame`). They render through
 `ToolbarPortal` into the slot `data-header-tools` of `AppTopBar`, so they keep the
 React tree of the dock: `useRailToolDrag` still drags a tool into the grid.
 
@@ -25,7 +25,7 @@ React tree of the dock: `useRailToolDrag` still drags a tool into the grid.
 - Every tool head names what the tool looks at, the session's title or the
   workspace name (`useToolScope`, in the `count` slot of `DockPanelHead`). Ports
   keeps its snapshot line there: it reads the whole Mac.
-- Tasks, Chat and Workflows fade their content while the tools stay still
+- Tasks and Chat fade their content while the tools stay still
   (`StudioFrame` animates its `data-studio-motion` nodes); a record panel open with
   the page fades with it, one opened later keeps the drawer's motion. Moving between
   the shell tools and a page's tools keeps focus on the same tool (`railFocusMemo`).

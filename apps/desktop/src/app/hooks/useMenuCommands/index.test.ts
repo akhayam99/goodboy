@@ -237,7 +237,7 @@ describe('useMenuCommands', () => {
   it.each([
     ['menu.tasks', 'inbox'],
     ['menu.chat', 'chat'],
-    ['menu.workflows', 'workflow'],
+    ['menu.workflows', 'settings'],
     ['menu.impact', 'impact'],
     ['menu.connections', 'connections'],
   ])('does nothing when %s is picked on the page it opens', async (id, kind) => {

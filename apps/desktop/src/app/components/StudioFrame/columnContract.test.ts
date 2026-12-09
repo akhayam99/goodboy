@@ -150,7 +150,6 @@ const STUDIO_ROOTS: Readonly<Record<StudioKind, ReadonlyArray<string>>> = {
   ],
   guide: ['features/settings/components/GuideStudio/parts/ChapterPage.tsx'],
   addWorkspace: ['features/workspace/components/WorkspaceLinkStudio/index.tsx'],
-  workflow: ['features/workflows/components/WorkflowsPanel/index.tsx'],
   inbox: ['features/inbox/components/InboxStudio/index.tsx'],
   impact: [
     'features/impact/components/ImpactStudio/OverviewPanel.tsx',

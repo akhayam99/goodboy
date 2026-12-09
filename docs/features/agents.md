@@ -4,7 +4,7 @@ Talk to agents, watch what they do and steer them while they work. You can ask q
 
 ### Workspace chat
 
-Ask about the workspace without starting a session. **Chat**, in the places rail after **Workflows**, reads every project and never changes a file.
+Ask about the workspace without starting a session. **Chat**, in the sidebar after **Tasks**, reads every project and never changes a file.
 
 Your first visit opens a new chat, and if you opened Chat yourself, the message box is ready. An answer appears as it arrives, and it's already there when you open the chat again. Every answer names its model beside the provider's mark.
 

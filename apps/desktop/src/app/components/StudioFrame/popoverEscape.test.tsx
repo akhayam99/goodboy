@@ -42,7 +42,7 @@ describe('a popover inside a studio', () => {
     vi.useFakeTimers();
     const onClose = vi.fn();
     render(
-      <StudioFrame kind="workflow" onClose={onClose}>
+      <StudioFrame kind="inbox" onClose={onClose}>
         <StudioShell title="Workflows" closeLabel="Close workflows" onClose={() => undefined}>
           {() => <ImportPopover workspaceId={WORKSPACE_ID} takenNames={new Set()} />}
         </StudioShell>

@@ -330,7 +330,6 @@ export const NON_SESSION_STATE_KEYS = [
   'githubCheckedAt',
   'workflowStudioDrafts',
   'workflowGenerations',
-  'visibleWorkflowStudioWorkspaceId',
   'workflowStudioFocus',
   'workflowStudioView',
   'everyRunFocusRow',

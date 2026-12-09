@@ -43,7 +43,6 @@ const STUDIO_KINDS: ReadonlyArray<StudioKind> = [
   'settings',
   'guide',
   'addWorkspace',
-  'workflow',
   'inbox',
   'impact',
   'changelog',
@@ -61,14 +60,14 @@ describe('StudioFrame', () => {
   it('shows the skeleton of the studio on an opaque frame while the body loads', () => {
     const Pending = lazy(() => new Promise<never>(() => undefined));
     const { container } = render(
-      <StudioFrame kind="workflow" onClose={() => undefined}>
+      <StudioFrame kind="inbox" onClose={() => undefined}>
         <Pending />
       </StudioFrame>,
     );
 
     const frame = container.querySelector('[data-studio-frame]');
     expect(frame?.className).toContain('bg-chrome');
-    expect(screen.getByRole('status', { name: 'Loading Workflows' })).toBeDefined();
+    expect(screen.getByRole('status', { name: 'Loading Tasks' })).toBeDefined();
     expect(container.querySelector('[data-studio-skeleton="rows"]')).not.toBeNull();
     expect(container.querySelector('[data-studio-skeleton="cards"]')).toBeNull();
     expect(container.querySelector('[data-studio-band]')).toBeNull();
@@ -151,7 +150,7 @@ describe('StudioFrame', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it.each(['inbox', 'chat', 'workflow', 'impact'] as const)(
+  it.each(['inbox', 'chat', 'impact'] as const)(
     'draws no band, no title and no Close around the %s door page',
     (kind) => {
       const { container } = render(
@@ -216,20 +215,20 @@ describe('StudioFrame', () => {
   it('lets a studio body carry its own trail into the band, in place of the root', () => {
     const onBack = vi.fn();
     render(
-      <StudioFrame kind="workflow" onClose={() => undefined}>
+      <StudioFrame kind="impact" onClose={() => undefined}>
         <StudioTrail
           segments={[
-            { id: 'workflows', label: 'Workflows', icon: Workflow, onSelect: onBack },
+            { id: 'impact', label: 'Impact', icon: Workflow, onSelect: onBack },
             { id: 'workflow', label: 'Ship a fix', icon: Workflow },
           ]}
         />
       </StudioFrame>,
     );
 
-    const band = screen.getByRole('banner', { name: 'Workflows' });
+    const band = screen.getByRole('banner', { name: 'Impact' });
     expect(within(band).getAllByRole('navigation', { name: 'Breadcrumb' })).toHaveLength(1);
     expect(within(band).getByText('Ship a fix').getAttribute('aria-current')).toBe('page');
-    fireEvent.click(within(band).getByRole('button', { name: 'Workflows' }));
+    fireEvent.click(within(band).getByRole('button', { name: 'Impact' }));
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 

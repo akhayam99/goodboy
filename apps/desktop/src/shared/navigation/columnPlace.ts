@@ -16,7 +16,6 @@ export type ColumnDoorId = Exclude<
 export type ColumnPlace =
   | ColumnDoorId
   | 'home'
-  | 'workflows'
   | 'impact'
   | 'yourList'
   | 'calendarMeeting'
@@ -59,7 +58,6 @@ const STUDIO_OVER_SESSION: ReadonlySet<ColumnPlace> = new Set<ColumnPlace>([
   'yourList',
   'calendarMeeting',
   'connections',
-  'workflows',
   'impact',
   'help',
   'notifications',

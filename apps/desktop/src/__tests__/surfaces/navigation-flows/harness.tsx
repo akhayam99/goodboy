@@ -813,7 +813,7 @@ export const installNavigationHooks = (): void => {
       import('../../../features/scripts/components/SessionScriptsDrawer'),
       import('../../../app/components/HelpStudio'),
       import('../../../features/workspace/components/WorkspaceLinkStudio'),
-      import('../../../features/workflows/components/WorkflowStudio'),
+      import('../../../features/workflows/components/WorkflowsPanel'),
       import('../../../features/inbox/components/InboxStudio'),
       import('../../../features/impact/components/ImpactStudio'),
       import('../../../features/notifications/components/NotificationsStudio'),

@@ -67,7 +67,10 @@ describe('the place chords', () => {
     expect(useAppStore.getState().appStudio?.kind).toBe('chat');
 
     pressShortcut({ id: 'place.6' });
-    expect(useAppStore.getState().appStudio?.kind).toBe('workflow');
+    expect(useAppStore.getState().appStudio).toMatchObject({
+      kind: 'settings',
+      focus: { scope: 'workspace', section: 'workflows' },
+    });
 
     pressShortcut({ id: 'place.7' });
     expect(useAppStore.getState().appStudio?.kind).toBe('impact');

@@ -10,6 +10,7 @@ type Props = {
   readonly isChanged?: boolean;
   readonly isMarked?: boolean;
   readonly isDisabled?: boolean;
+  readonly isLink?: boolean;
   readonly icon?: ReactNode;
   readonly onClick: () => void;
   readonly children: ReactNode;
@@ -21,6 +22,7 @@ export const ComposerSettingTrigger = ({
   isChanged = false,
   isMarked = false,
   isDisabled = false,
+  isLink = false,
   icon,
   onClick,
   children,
@@ -28,8 +30,8 @@ export const ComposerSettingTrigger = ({
   <Button
     variant="quiet"
     size="xs"
-    aria-haspopup="dialog"
-    aria-expanded={isOpen}
+    aria-haspopup={isLink ? undefined : 'dialog'}
+    aria-expanded={isLink ? undefined : isOpen}
     aria-label={name}
     disabled={isDisabled}
     data-composer-setting=""

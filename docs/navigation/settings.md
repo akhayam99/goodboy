@@ -96,9 +96,9 @@ never moves a row under the pointer (`appSections.ts`).
 
 ### This workspace
 
-Projects, About you, Models, Permissions, Branches, Replies and commits sit under
-the workspace name (`workspacePages.ts`, `SettingsRailPageGroup`), ending on one
-quiet link row, **Run defaults are in Workflows** (`SettingsRailLink`, `isLink`).
+Projects, About you, Models, Lead and workflows, Permissions, Branches, Replies
+and commits sit under the workspace name (`workspacePages.ts`,
+`SettingsRailPageGroup`).
 
 - A page carries its title and one line of help; every part is a `Band` with one
   heading style (eyebrow, icon, hint) and help under each field, never in a
@@ -122,13 +122,15 @@ after a squash`) and `Commits`. Its id and anchor stay `review-replies`; a searc
   defaults, Copy from and the changed count follow a moved field; override keys
   never change.
 
-### Run defaults live on Workflows
+### Lead and workflows
 
-Every door to the old Runs page (`general`, `workflow_orchestrator`, a run row)
-passes `isRunDefaultsFocus` (`settingRows.ts`), so `SettingsStudio` switches to
-Workflows, Every run, and remembers nothing. A searched row rides along in
-`everyRunFocusRow`, so Every run scrolls to it, opens Advanced for Parallel agents
-and clears it. `general` stays a `PlanPage` (labelled Every run) so the all-pages
+The page is `WorkflowsPanel` (`WORKFLOWS_PAGE_SECTION`, drawn by `SettingsStudio`
+beside Models) with three tabs: Workflows, Run defaults and Saved steps. Every
+door to the old Runs page (`general`, `workflow_orchestrator`, a run row) passes
+`isRunDefaultsFocus` (`settingRows.ts`), so `SettingsStudio` selects the Run
+defaults tab, moves to the page and remembers nothing. A searched row rides along
+in `everyRunFocusRow`, so Run defaults scrolls to it, opens Advanced for Parallel
+agents and clears it. `general` stays a `PlanPage` (labelled Every run) so the all-pages
 Restore defaults and Copy from still carry those fields.
 
 ### Projects

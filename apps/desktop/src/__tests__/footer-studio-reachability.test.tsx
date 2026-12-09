@@ -148,7 +148,6 @@ vi.mock('../features/workspace/window', () => ({
   currentWindowLabel: () => 'main',
   onWindowClose: async () => () => undefined,
 }));
-vi.mock('../features/workflows/components/WorkflowStudio', () => ({ WorkflowStudio: () => null }));
 vi.mock('../features/impact/components/ImpactStudio', () => ({
   ImpactStudio: ({ initialScope }: { initialScope?: { kind: string; sessionId?: string } }) => (
     <div

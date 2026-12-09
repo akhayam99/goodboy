@@ -26,7 +26,6 @@ describe('columnPlaceOf', () => {
     const cases: ReadonlyArray<readonly [StudioKind, string | null]> = [
       ['inbox', 'inbox'],
       ['chat', 'chat'],
-      ['workflow', 'workflows'],
       ['settings', 'settings'],
       ['impact', 'impact'],
       ['connections', 'connections'],
@@ -46,7 +45,6 @@ describe('columnPlaceOf', () => {
     const kinds: ReadonlyArray<StudioKind> = [
       'inbox',
       'chat',
-      'workflow',
       'connections',
       'settings',
       'impact',
@@ -66,7 +64,6 @@ describe('columnPlaceOf', () => {
     const over: ReadonlyArray<ColumnPlace> = [
       'inbox',
       'chat',
-      'workflows',
       'connections',
       'impact',
       'help',

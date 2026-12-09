@@ -9,7 +9,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import { aWorkflowRun } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -124,6 +124,14 @@ const seedPage = (): void => {
   });
 };
 
+const seedRunDefaults = (): void => {
+  seedPage();
+  useAppStore.setState({
+    loadPhaseTemplates: async () => undefined,
+    loadStepLibrary: async () => undefined,
+  });
+};
+
 describe('setting rows registry', () => {
   it.each([
     { scope: 'app', section: 'general', row: 'theme' },
@@ -147,14 +155,14 @@ describe('setting rows registry', () => {
       key: row.key,
       page: row.page,
     })),
-  )('hands the $key row to Workflows, Every run', async ({ key, page }) => {
-    render(<SettingsFrame focus={{ ...page, row: key }} seed={seedPage} />);
+  )('hands the $key row to Lead and workflows, Run defaults', async ({ key, page }) => {
+    render(<SettingsFrame focus={{ ...page, row: key }} seed={seedRunDefaults} />);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(10);
     });
 
-    expect(useAppStore.getState().appStudio).toEqual({ kind: 'workflow' });
-    expect(useAppStore.getState().workflowStudioView).toBe('every');
+    const tab = screen.getByRole('tab', { name: 'Run defaults' });
+    expect(tab.getAttribute('aria-selected')).toBe('true');
   });
 
   it('keeps every other row in Settings, in the same scope as before', () => {

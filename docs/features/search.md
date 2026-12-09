@@ -10,7 +10,7 @@ Move between your places from the rail on the left, in one even column, with set
 
 - **New** sits first and opens **New session**. A dot marks a draft waiting there.
 - **Home**, **Board**, **Tasks**, **Chat** and **Calendar** are the places you use every day. They hold what waits for you, your sessions, what your tools send you, a quick question and your time.
-- After a space come **Workflows** and **Impact**, the places you open when you set up or check something. They're quieter.
+- **Lead and workflows** is a Settings page, and **Impact** opens from the workspace menu or from the **Spend** card on Home. Both are quiet places for when you set up or check something.
 - At the foot, after another space, sit **Accounts**, **Settings** and **Help**. When an update is waiting, an **Update** mark sits above **Help**.
 - An amber number on **Board** counts sessions that need you. A dot on **Tasks** marks new tasks.
 - **Help**, the Goodboy dog, opens a small menu with **Guide**, **What's new**, **Keyboard shortcuts** and **Report a bug**. A dot on the dog means there are unread release notes.

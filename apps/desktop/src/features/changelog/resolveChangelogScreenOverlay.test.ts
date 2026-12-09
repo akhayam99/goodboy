@@ -30,10 +30,13 @@ describe('resolveChangelogScreenOverlay', () => {
     });
   });
 
-  it('opens the workflow overlay for both workflow screens', () => {
-    expect(resolveChangelogScreenOverlay({ screen: 'workflows' })).toEqual({ kind: 'workflow' });
-    expect(resolveChangelogScreenOverlay({ screen: 'workflows/steps' })).toEqual({
-      kind: 'workflow',
-    });
+  it('opens Lead and workflows for both workflow screens', () => {
+    const place = {
+      kind: 'settings',
+      focus: { scope: 'workspace', section: 'workflows' },
+    };
+
+    expect(resolveChangelogScreenOverlay({ screen: 'workflows' })).toEqual(place);
+    expect(resolveChangelogScreenOverlay({ screen: 'workflows/steps' })).toEqual(place);
   });
 });

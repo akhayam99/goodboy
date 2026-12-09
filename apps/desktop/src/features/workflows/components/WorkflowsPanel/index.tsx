@@ -4,7 +4,7 @@ import { DrawerColumn, PaneShell } from '@goodboy/ui';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { historyRunPlaceOf } from '../../historyRunLinkOf';
 import { useStudioDrawer } from '../../../../shared/hooks/useStudioDrawer';
-import { NAMES } from '../../../../shared/utils/names';
+import { LEAD_AND_WORKFLOWS } from '../../../settings/workflowsPage';
 import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
 import { useWorkflowRunHistory } from '../../hooks/useWorkflowRunHistory';
 import { WorkflowHistoryPane } from '../WorkflowHistoryPane';
@@ -182,7 +182,7 @@ export const WorkflowsPanel = ({ workspaceId }: Props) => {
       <PaneShell
         page="workflows"
         scroll="body"
-        title={NAMES.workflows}
+        title={LEAD_AND_WORKFLOWS}
         actions={actions}
         guide={<PageGuideButton place="workflows" />}
         tabs={tabs}

@@ -98,9 +98,6 @@ vi.mock('../../../features/workspace/components/WorkspaceLinkStudio', () => ({
     </div>
   ),
 }));
-vi.mock('../../../features/workflows/components/WorkflowStudio', () => ({
-  WorkflowStudio: () => <div data-testid="studio" data-kind="workflow" />,
-}));
 vi.mock('../../../features/inbox/components/InboxStudio', () => ({
   InboxStudio: ({ initialProvider }: { initialProvider: string | null }) => (
     <div data-testid="studio" data-kind="inbox" data-provider={initialProvider ?? ''} />
@@ -123,7 +120,7 @@ import { openInboxStudio } from '../../../features/inbox/openInboxStudio';
 import { openGuideChapter } from '../../../shared/navigation/openGuideChapter';
 import { openSettings } from '../../../features/settings/openSettings';
 import { openNewWorkspace } from '../../../features/workspace/openNewWorkspace';
-import { openWorkflowStudio } from '../../../features/workflows/openWorkflowStudio';
+import { openWorkflowsPage } from '../../../features/settings/openWorkflowsPage';
 import { useAppOverlays } from './index';
 
 type Overlays = ReturnType<typeof useAppOverlays>;
@@ -222,9 +219,9 @@ describe('app overlay hook, navigation', () => {
 
     act(() => overlays().openWorkflows());
 
-    expect(await openStudios()).toEqual(['workflow']);
+    expect(await openStudios()).toEqual(['settings']);
     expect(container.querySelector('[data-studio-frame]')).toBe(frame);
-    expect(frame?.getAttribute('data-studio')).toBe('workflow');
+    expect(frame?.getAttribute('data-studio')).toBe('settings');
   });
 
   it('changes the settings scope in place', async () => {
@@ -292,7 +289,6 @@ describe('app overlay hook', () => {
 
   it.each([
     ['inbox', () => openInboxStudio({ focus: {} })],
-    ['workflow', openWorkflowStudio],
     ['impact', () => openImpactStudio({})],
     ['changelog', openChangelogStudio],
     ['addWorkspace', openNewWorkspace],
@@ -325,11 +321,12 @@ describe('app overlay hook', () => {
   it('replaces the open studio when a door opener runs', async () => {
     renderHarness();
 
-    act(() => overlays().openSettings());
-    expect(await openStudios()).toEqual(['settings']);
+    act(() => overlays().openInbox());
+    expect(await openStudios()).toEqual(['inbox']);
 
     act(() => overlays().openWorkflows());
-    expect(await openStudios()).toEqual(['workflow']);
+    expect(await openStudios()).toEqual(['settings']);
+    expect(screen.getByTestId('studio').getAttribute('data-section')).toBe('workflows');
   });
 
   it('leaves only settings when the shortcut help opens over another studio', async () => {
@@ -340,6 +337,17 @@ describe('app overlay hook', () => {
 
     expect(await openStudios()).toEqual(['settings']);
     expect(screen.getByTestId('studio').getAttribute('data-section')).toBe('shortcuts');
+  });
+
+  it('opens Lead and workflows as a workspace settings page', async () => {
+    renderHarness();
+
+    act(() => openWorkflowsPage());
+
+    expect(await openStudios()).toEqual(['settings']);
+    const page = screen.getByTestId('studio');
+    expect(page.getAttribute('data-scope')).toBe('workspace');
+    expect(page.getAttribute('data-section')).toBe('workflows');
   });
 
   it('opens Settings on the iPhone page when pairing opens over workflows', async () => {
@@ -428,7 +436,7 @@ describe('app overlay hook, workspace launcher', () => {
   it('keeps workspace studios closed while no workspace is open', async () => {
     renderLauncher();
 
-    act(() => openWorkflowStudio());
+    act(() => openImpactStudio({}));
 
     expect(await openStudios()).toEqual([]);
   });

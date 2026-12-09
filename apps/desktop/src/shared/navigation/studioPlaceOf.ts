@@ -19,8 +19,6 @@ export const studioPlaceOf = ({ studio }: StudioParams): ColumnPlace => {
       return 'calendarMeeting';
     case 'connections':
       return 'connections';
-    case 'workflow':
-      return 'workflows';
     case 'settings':
       return 'settings';
     case 'impact':

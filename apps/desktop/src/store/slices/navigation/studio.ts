@@ -15,7 +15,6 @@ export type StudioPlace =
   | { readonly kind: 'settings'; readonly focus: SettingsFocus }
   | { readonly kind: 'guide' }
   | { readonly kind: 'addWorkspace' }
-  | { readonly kind: 'workflow' }
   | { readonly kind: 'inbox'; readonly focus: InboxStudioFocus | null }
   | { readonly kind: 'impact'; readonly scope: ImpactScope | null }
   | { readonly kind: 'changelog' }
@@ -43,8 +42,6 @@ export const studioKey = ({ studio }: KeyParams): string => {
       return joined(['inbox', studio.focus?.provider, studio.focus?.recordKey]);
     case 'impact':
       return joined(['impact', studio.scope?.kind]);
-    case 'workflow':
-      return 'workflows';
     case 'chat':
       return joined(['chat', studio.chatId]);
     case 'addWorkspace':

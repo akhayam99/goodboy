@@ -8,7 +8,6 @@ export const isAppScopeOverlay = ({ overlay }: { readonly overlay: StudioPlace }
     case 'changelog':
       return true;
     case 'addWorkspace':
-    case 'workflow':
     case 'inbox':
     case 'impact':
     case 'notifications':
@@ -25,7 +24,7 @@ export const isAppScopeOverlay = ({ overlay }: { readonly overlay: StudioPlace }
   }
 };
 
-type FooterPlace = 'link' | 'guide' | 'inbox' | 'workflows' | 'settings' | 'impact' | 'changelog';
+type FooterPlace = 'link' | 'guide' | 'inbox' | 'settings' | 'impact' | 'changelog';
 
 export type FooterTarget = {
   readonly place: FooterPlace | null;

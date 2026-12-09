@@ -38,7 +38,6 @@ const STUDIOS: Readonly<Record<string, object>> = {
   settings: { kind: 'settings', focus: { scope: 'app', section: 'shortcuts' } },
   guide: { kind: 'guide' },
   addWorkspace: { kind: 'addWorkspace' },
-  workflow: { kind: 'workflow' },
   inbox: {
     kind: 'inbox',
     focus: { provider: 'github', kind: 'issue', recordKey: 'payments-api#12', sessionId: null },
@@ -201,6 +200,11 @@ const FORMER_BLOBS: ReadonlyArray<PreviousBuildBlob> = [
       place: BOARD_PLACE,
       studio: { kind: 'terminal', terminalId: 'terminal-1', sessionId: SESSION, worktree: null },
     }),
+  },
+  {
+    name: 'Workflows page of an older build',
+    kind: 'workflow',
+    blob: blobOf({ place: BOARD_PLACE, studio: { kind: 'workflow' } }),
   },
   {
     name: 'companion studio of an older build',

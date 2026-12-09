@@ -104,6 +104,7 @@ describe('SettingsRail', () => {
       'Projects',
       'About you',
       'Models',
+      'Lead and workflows',
       'Permissions',
       'Branches',
       'Replies and commits',

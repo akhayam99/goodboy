@@ -256,6 +256,15 @@ describe('layouts saved by the previous build', () => {
     expect(state.appStudio).toEqual(IPHONE_SETTINGS_PLACE);
   });
 
+  it('moves the Workflows page of an older build to Lead and workflows in Settings', async () => {
+    const state = await restoredFrom({ entry: formerBlobOf({ kind: 'workflow' }) });
+
+    expect(state.appStudio).toEqual({
+      kind: 'settings',
+      focus: { scope: 'workspace', section: 'workflows' },
+    });
+  });
+
   it.each(['monitoring', 'browser', 'terminal'] as const)(
     'folds the %s page of an older build to the board',
     async (kind) => {

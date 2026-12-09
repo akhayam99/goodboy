@@ -14,10 +14,6 @@ const WorkspaceLinkStudio = lazyNamed({
   load: () => import('../../../features/workspace/components/WorkspaceLinkStudio'),
   pick: ({ WorkspaceLinkStudio }) => WorkspaceLinkStudio,
 });
-const WorkflowStudio = lazyNamed({
-  load: () => import('../../../features/workflows/components/WorkflowStudio'),
-  pick: ({ WorkflowStudio }) => WorkflowStudio,
-});
 const InboxStudio = lazyNamed({
   load: () => import('../../../features/inbox/components/InboxStudio'),
   pick: ({ InboxStudio }) => InboxStudio,
@@ -77,10 +73,6 @@ export const renderStudio = ({
       return <HelpStudio tab="guide" onClose={close} onOpenScreen={onOpenChangelogScreen} />;
     case 'addWorkspace':
       return <WorkspaceLinkStudio onClose={close} />;
-    case 'workflow':
-      return currentWorkspace === null ? null : (
-        <WorkflowStudio workspaceId={currentWorkspace.id} onClose={close} />
-      );
     case 'inbox':
       return currentWorkspace === null ? null : (
         <InboxStudio
