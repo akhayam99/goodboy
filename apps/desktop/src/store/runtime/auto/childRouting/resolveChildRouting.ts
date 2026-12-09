@@ -39,7 +39,7 @@ import { workspacePolicyAvailability } from '../../../slices/providerLimits/work
 import { sessionById } from '../../../slices/sessions/sessionIndex';
 import { selectBlockedModels } from '../../../slices/providers/selectBlockedModels';
 import { selectNoAccessModels } from '../../../slices/providers/selectNoAccessModels';
-import { selectHiddenModels } from '../../../slices/settings/selectHiddenModels';
+import { hiddenWithoutRefused } from './hiddenWithoutRefused';
 import { atLimitAfterRuns } from '../../models/atLimitAfterRuns';
 import { isSameModelRef } from './isSameModelRef';
 import { resolveProposedRouting } from '../../../slices/workflows/resolveProposedRouting';
@@ -159,7 +159,10 @@ const scopeOf = ({ state, request, session, nowMs, turns }: ScopeParams): Scope 
         cooldowns: state.providerCooldowns ?? {},
         atLimit,
         limits: state.providerLimits ?? {},
-        hidden: selectHiddenModels({ state }),
+        hidden: hiddenWithoutRefused({
+          blocked: hidden,
+          refused: selectNoAccessModels({ state, nowMs }),
+        }),
         refused: selectNoAccessModels({ state, nowMs }),
         nowMs,
         ...(weight !== undefined && { weight }),
