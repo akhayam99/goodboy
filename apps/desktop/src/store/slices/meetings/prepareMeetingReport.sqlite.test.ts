@@ -454,6 +454,45 @@ describe('prepare report', () => {
     expect(String(call?.['systemPrompt'])).not.toContain('For a non developer');
   });
 
+  it('saves the question and the sections the model chose beside the old parts', async () => {
+    const meetingId = await openedMeetingId();
+    await seedLines({ meetingId, lines: [{ channel: 'mic', text: 'Ship it' }] });
+    const sections = [
+      {
+        kind: 'decisions',
+        items: [{ text: 'Ship notify-relay on Friday', owner: 'Teo', when: 'Friday' }],
+      },
+      { kind: 'open_questions', items: ['Who tells ledger-core?'] },
+    ];
+    stubReply({ stdout: envelopeOf({ text: JSON.stringify({ sections }) }) });
+
+    await useAppStore
+      .getState()
+      .prepareMeetingReport({ meetingId, ...ROUTE, now: NOW, hint: ' A decision log ' });
+
+    const report = await readMeetingReport({ db: storySqlite(), meetingId });
+    expect(report?.ask).toBe('A decision log');
+    expect(JSON.parse(report?.sectionsJson ?? '[]')).toEqual(sections);
+    expect(JSON.parse(report?.decisionsJson ?? '[]')).toEqual(['Ship notify-relay on Friday']);
+    expect(report?.summary).toBe('');
+  });
+
+  it('turns an old style reply into the three default sections and an empty question', async () => {
+    const meetingId = await openedMeetingId();
+    await seedLines({ meetingId, lines: [{ channel: 'mic', text: 'Ship it' }] });
+    stubReply({ stdout: envelopeOf({ text: JSON.stringify(REPORT_JSON) }) });
+
+    await useAppStore.getState().prepareMeetingReport({ meetingId, ...ROUTE, now: NOW });
+
+    const report = await readMeetingReport({ db: storySqlite(), meetingId });
+    expect(report?.ask).toBe('');
+    expect(JSON.parse(report?.sectionsJson ?? '[]')).toMatchObject([
+      { kind: 'summary' },
+      { kind: 'decisions' },
+      { kind: 'actions' },
+    ]);
+  });
+
   it('keeps the first report written when another window saved while this one was running', async () => {
     const meetingId = await openedMeetingId();
     await seedLines({ meetingId, lines: [{ channel: 'mic', text: 'Ship it' }] });

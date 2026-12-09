@@ -806,13 +806,14 @@ describe('New session settings row', () => {
     const [workOn, runWith] = Array.from(
       footerOf().querySelectorAll<HTMLElement>('[data-composer-footer-row]'),
     );
-    expect(workOn).toBeDefined();
-    expect(runWith).toBeDefined();
-    const first = within(workOn as HTMLElement);
+    if (workOn === undefined || runWith === undefined) {
+      throw new Error('The footer has two rows.');
+    }
+    const first = within(workOn);
     first.getByRole('button', { name: 'Add to message' });
     first.getByRole('button', { name: /^Workflow / });
     expect(first.queryByRole('button', { name: LEVEL_CHIP })).toBeNull();
-    const second = within(runWith as HTMLElement);
+    const second = within(runWith);
     second.getByRole('button', { name: LEVEL_CHIP });
     second.getByRole('button', { name: /^Limit: / });
     second.getByRole('button', { name: /^Hint:/ });

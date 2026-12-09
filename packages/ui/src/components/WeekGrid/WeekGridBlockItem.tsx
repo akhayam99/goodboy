@@ -2,7 +2,7 @@ import { useRef, type ReactNode } from 'react';
 import { cn } from '../../cn';
 import { CAL_BLOCK_MIN_PX, CAL_HOUR_PX } from '../../calendarGeometry';
 import { ICON_SIZE } from '../../iconSize';
-import { Link } from '../../icons';
+import { Activity, Link } from '../../icons';
 import { Button } from '../Button';
 import { OptionalTooltip } from '../OptionalTooltip';
 import { SelectableRow } from '../SelectableRow';
@@ -19,21 +19,22 @@ type Props = {
   readonly onSelect: ((params: WeekGridSelectParams) => void) | null;
   readonly onJoin: ((params: WeekGridJoinParams) => void) | null;
   readonly marks: ReactNode;
+  readonly isNow: boolean;
 };
 
 const MARKS_CLASSES = 'flex h-4 shrink-0 items-center gap-1 @max-[60px]:hidden';
-const DOT_CLASSES = 'flex h-4 shrink-0 items-center @max-[72px]:hidden';
-const TIME_CLASSES = 'shrink-0 tabular-nums text-muted-foreground @max-[104px]:hidden';
 const CALL_CLASSES =
   'flex size-4 shrink-0 items-center justify-center text-muted-foreground @max-[88px]:hidden';
 const JOIN_CLASSES = 'absolute bottom-1 right-1 hidden h-5 @min-[176px]:inline-flex';
-const MUTED_DOT = 'var(--color-faint-foreground)';
 
 const HOUR_MINUTES = 60;
 const JOIN_MIN_HEIGHT_PX = 42;
+const COMPACT_MAX_PX = 34;
+const TIME_LINE_MIN_PX = 44;
+const TWO_LINE_MIN_PX = 60;
 
 const BLOCK_CLASSES =
-  'h-full w-full min-w-0 items-start gap-1 overflow-hidden rounded-md border px-2 py-0.5 text-left text-chip @max-[72px]:px-1';
+  'relative h-full w-full min-w-0 overflow-hidden rounded-md py-1 pl-4 pr-2 text-left ring-1 ring-background @max-[72px]:pl-3 @max-[72px]:pr-1';
 
 export const WeekGridBlockItem = ({
   block,
@@ -43,11 +44,12 @@ export const WeekGridBlockItem = ({
   onSelect,
   onJoin,
   marks,
+  isNow,
 }: Props) => {
   const itemRef = useRef<HTMLLIElement>(null);
-  const top = ((block.startMinute - fromMinute) / HOUR_MINUTES) * CAL_HOUR_PX;
+  const top = ((block.startMinute - fromMinute) / HOUR_MINUTES) * CAL_HOUR_PX + place.dropPx;
   const height = Math.max(
-    ((block.endMinute - block.startMinute) / HOUR_MINUTES) * CAL_HOUR_PX - 1,
+    ((block.endMinute - block.startMinute) / HOUR_MINUTES) * CAL_HOUR_PX - 1 - place.dropPx,
     CAL_BLOCK_MIN_PX,
   );
   const isBand = block.isBand === true;
@@ -56,16 +58,48 @@ export const WeekGridBlockItem = ({
   const look = blockLookOf({ phase, reply: block.reply ?? 'accepted', color: block.color });
   const stateLabel = block.stateLabel ?? null;
   const isLive = phase === 'live' && block.reply !== 'cancelled' && block.reply !== 'declined';
+  const isCompact = height <= COMPACT_MAX_PX;
+  const isStacked = place.lanes > 1 || place.hasMore;
+  const hasFill = !isCompact || isStacked || isSelected || isNow;
   const face = cn(
     BLOCK_CLASSES,
-    isQuiet ? 'border-border-soft bg-subtle text-faint-foreground' : look.className,
-    isSelected && 'border-primary',
+    isQuiet ? 'text-muted-foreground' : look.className,
+    isCompact ? 'flex items-center gap-1 py-0' : 'flex flex-col gap-0',
   );
   const titleClasses = cn(
-    'min-w-0 flex-1 truncate',
+    'min-w-0 text-block',
+    isCompact ? 'truncate' : height >= TWO_LINE_MIN_PX ? 'line-clamp-2' : 'truncate',
     look.isStruck && 'line-through decoration-faint-foreground',
   );
-  const dotColor = look.isDotMuted ? MUTED_DOT : block.color;
+  const isTimeOnOwnLine = !isCompact && height >= TIME_LINE_MIN_PX;
+  const timeClasses = cn(
+    'shrink-0 text-meta tabular-nums',
+    isQuiet ? 'text-faint-foreground' : look.timeClassName,
+    look.isStruck && 'line-through',
+    isCompact && '@max-[104px]:hidden',
+  );
+  const isListened = block.isListened === true;
+  const barColor =
+    isListened && isLive
+      ? 'var(--color-danger)'
+      : isQuiet
+        ? 'var(--color-faint-foreground)'
+        : look.barColor;
+  const barImage = isListened
+    ? 'repeating-linear-gradient(to bottom, transparent 0, transparent 2px, var(--color-background) 2px, var(--color-background) 4px)'
+    : undefined;
+  const listenedMark = isListened ? (
+    <OptionalTooltip content="Heard on this Mac" anchorClassName="shrink-0">
+      <span
+        role="img"
+        aria-label="Heard on this Mac"
+        data-week-block-listened=""
+        className="flex size-4 shrink-0 items-center justify-center text-muted-foreground"
+      >
+        <Activity size={ICON_SIZE.row} aria-hidden />
+      </span>
+    </OptionalTooltip>
+  ) : null;
   const isLabelShown = place.hasLabel;
   const stateTail = stateLabel === null || isBand ? '' : `, ${stateLabel}`;
   const tooltip = `${block.title}, ${block.rangeLabel ?? block.timeLabel}${stateTail}`;
@@ -100,26 +134,81 @@ export const WeekGridBlockItem = ({
         {marks}
       </span>
     ) : null;
-  const content = isLabelShown ? (
-    <>
-      <span className={DOT_CLASSES}>
-        <StatusDot tone="neutral" color={dotColor} size="sm" />
-      </span>
-      <span className={titleClasses}>{block.title}</span>
-      <span className={TIME_CLASSES}>{block.timeLabel}</span>
+  const bar = (
+    <span
+      aria-hidden="true"
+      data-week-block-bar=""
+      className={cn(
+        'absolute left-1.5 w-[3px] rounded-full',
+        isCompact ? 'inset-y-1' : 'inset-y-1.5',
+      )}
+      style={{ backgroundColor: barColor, backgroundImage: barImage, opacity: look.barOpacity }}
+    />
+  );
+  const inlineLine = (
+    <span
+      data-week-block-line=""
+      className="flex h-4 min-w-0 flex-1 flex-wrap items-center gap-x-1 overflow-hidden"
+    >
+      <span className={cn(titleClasses, 'max-w-full')}>{block.title}</span>
+      <span className={timeClasses}>{block.timeLabel}</span>
+    </span>
+  );
+  const heading = (
+    <span className="flex min-w-0 items-start gap-1">
+      {isTimeOnOwnLine ? (
+        <span className={cn(titleClasses, 'flex-1')}>{block.title}</span>
+      ) : (
+        inlineLine
+      )}
+      {listenedMark}
       {stateMark}
       {trailing}
+    </span>
+  );
+  const content = isLabelShown ? (
+    <>
+      {bar}
+      {isCompact ? (
+        <>
+          {inlineLine}
+          {listenedMark}
+          {stateMark}
+          {trailing}
+        </>
+      ) : (
+        <>
+          {heading}
+          {isTimeOnOwnLine ? <span className={timeClasses}>{block.timeLabel}</span> : null}
+        </>
+      )}
     </>
   ) : null;
-  const box = laneBoxOf({ lane: place.lane, lanes: place.lanes, hasMore: place.hasMore });
+  const box = laneBoxOf({
+    overlap: place.overlap,
+    lane: place.lane,
+    lanes: place.lanes,
+    hasMore: place.hasMore,
+    isNarrow: place.isNarrow,
+  });
+  const fill = isSelected ? look.selectedBackground : look.background;
+  const faceStyle = isQuiet
+    ? {
+        backgroundColor: 'color-mix(in oklch, var(--color-foreground) 8%, var(--color-background))',
+      }
+    : {
+        backgroundColor: hasFill ? (fill ?? undefined) : 'transparent',
+        backgroundImage: look.backgroundImage ?? undefined,
+      };
   const style = {
     top,
     height,
     left: box.left,
     width: box.width,
-    backgroundColor: isQuiet ? undefined : (look.background ?? undefined),
+    zIndex: isBand ? undefined : 1 + place.lane,
+    ...faceStyle,
   };
-  const itemClasses = cn('@container group/chip absolute rounded-md', !isBand && 'z-1');
+  const itemClasses = '@container group/chip absolute rounded-md';
   const join =
     !isBand && height >= JOIN_MIN_HEIGHT_PX && onJoin !== null && block.isJoinable === true ? (
       <Button
@@ -142,7 +231,7 @@ export const WeekGridBlockItem = ({
         style={style}
       >
         <OptionalTooltip content={tooltip} anchorClassName="h-full w-full">
-          <div aria-label={block.ariaLabel} role="img" className={cn('flex', face)}>
+          <div aria-label={block.ariaLabel} role="img" className={face}>
             {content}
           </div>
         </OptionalTooltip>
@@ -162,7 +251,10 @@ export const WeekGridBlockItem = ({
         ariaLabel={block.ariaLabel}
         ariaCurrent={isSelected ? 'true' : undefined}
         title={tooltip}
-        className={face}
+        className={cn(
+          face,
+          'bg-transparent! hover:bg-transparent! data-[selected=true]:bg-transparent!',
+        )}
         onClick={() => {
           if (itemRef.current !== null) {
             onSelect({ key: block.key, anchor: itemRef.current });

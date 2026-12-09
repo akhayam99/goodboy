@@ -152,7 +152,11 @@ describe('the port kind, live verbs', () => {
       },
     };
 
-    expect(idsOf({ facts }).sort()).toEqual(['port.forceStop', 'port.showCommand', 'port.stop']);
+    expect([...idsOf({ facts })].sort()).toEqual([
+      'port.forceStop',
+      'port.showCommand',
+      'port.stop',
+    ]);
   });
 
   it('asks nothing before Stop or Force stop', () => {

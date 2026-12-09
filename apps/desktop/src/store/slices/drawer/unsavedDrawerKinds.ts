@@ -5,7 +5,6 @@ export const UNSAVED_DRAWER_KINDS: ReadonlySet<DrawerKind> = new Set<DrawerKind>
   'lead-agents',
   'monitoring',
   'calendar-event',
-  'calendar-more',
   'calendar-add',
   'calendar-meeting',
   'calendar-notes',

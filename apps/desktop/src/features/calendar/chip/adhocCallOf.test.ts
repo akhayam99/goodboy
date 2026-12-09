@@ -41,7 +41,7 @@ describe('adhocCallOf', () => {
     expect(second.id).not.toBe(first.id);
   });
 
-  it('ends four hours after it started, so the saved meeting is not stopped ten minutes in', () => {
+  it('keeps a four hour span for the auto stop, not for the saved meeting', () => {
     const call = adhocCallOf({ family: familyOf({}) });
 
     expect(call.end - call.start).toBe(AD_HOC_SPAN_MS);

@@ -1,21 +1,38 @@
-import { CAL_LANE_MIN_PX, CAL_MORE_PX } from '../../calendarGeometry';
+import {
+  CAL_HOUR_PX,
+  CAL_LANE_MIN_PX,
+  CAL_MORE_GAP_PX,
+  CAL_MORE_NARROW_PX,
+  CAL_MORE_WIDE_PX,
+  CAL_NARROW_COLUMN_PX,
+  CAL_STACK_DROP_PX,
+  CAL_STACK_MAX,
+  CAL_STACK_OFFSET_NARROW_PX,
+  CAL_STACK_OFFSET_PX,
+  type CalendarOverlap,
+} from '../../calendarGeometry';
 import { laneAssignmentOf, type LaneCluster } from './laneAssignmentOf';
 import { listOf } from './listOf';
 import type { WeekGridBlock } from './types';
 
 export type PlacedBlock = Readonly<{
   key: string;
+  overlap: CalendarOverlap;
   left: number;
   width: number;
   lane: number;
   lanes: number;
   hasMore: boolean;
+  isNarrow: boolean;
+  dropPx: number;
   hasLabel: boolean;
 }>;
 
 export type MoreChip = Readonly<{
   key: string;
   keys: ReadonlyArray<string>;
+  hiddenCount: number;
+  isNarrow: boolean;
   label: string;
   startMinute: number;
 }>;
@@ -29,17 +46,29 @@ type Params = {
   readonly blocks: ReadonlyArray<WeekGridBlock>;
   readonly columnWidth: number;
   readonly lanesMax: number;
+  readonly overlap: CalendarOverlap;
 };
 
 const PAD_PX = 2;
 const GAP_PX = 2;
+const HOUR_MINUTES = 60;
 
-export const MORE_CHIP_LEFT = `calc(100% - ${PAD_PX + CAL_MORE_PX}px)`;
+type ChipParams = {
+  readonly isNarrow: boolean;
+};
+
+export const moreWidthOf = ({ isNarrow }: ChipParams): number =>
+  isNarrow ? CAL_MORE_NARROW_PX : CAL_MORE_WIDE_PX;
+
+export const moreChipLeftOf = ({ isNarrow }: ChipParams): string =>
+  `calc(100% - ${PAD_PX + moreWidthOf({ isNarrow })}px)`;
 
 type BoxParams = {
+  readonly overlap: CalendarOverlap;
   readonly lane: number;
   readonly lanes: number;
   readonly hasMore: boolean;
+  readonly isNarrow: boolean;
 };
 
 export type LaneBox = Readonly<{
@@ -47,8 +76,25 @@ export type LaneBox = Readonly<{
   width: string;
 }>;
 
-export const laneBoxOf = ({ lane, lanes, hasMore }: BoxParams): LaneBox => {
-  const reserved = 2 * PAD_PX + (hasMore ? CAL_MORE_PX + GAP_PX : 0) + GAP_PX * (lanes - 1);
+const stackOffsetOf = ({ isNarrow }: ChipParams): number =>
+  isNarrow ? CAL_STACK_OFFSET_NARROW_PX : CAL_STACK_OFFSET_PX;
+
+type ReserveParams = ChipParams & {
+  readonly hasMore: boolean;
+};
+
+const reserveOf = ({ hasMore, isNarrow }: ReserveParams): number =>
+  hasMore ? moreWidthOf({ isNarrow }) + CAL_MORE_GAP_PX : 0;
+
+export const laneBoxOf = ({ overlap, lane, lanes, hasMore, isNarrow }: BoxParams): LaneBox => {
+  if (overlap === 'stack') {
+    const shift = lane * stackOffsetOf({ isNarrow });
+    return {
+      left: `calc(${PAD_PX}px + ${shift}px)`,
+      width: `calc(100% - ${2 * PAD_PX + shift + reserveOf({ hasMore, isNarrow })}px)`,
+    };
+  }
+  const reserved = 2 * PAD_PX + reserveOf({ hasMore, isNarrow }) + GAP_PX * (lanes - 1);
   const laneWidth = `(100% - ${reserved}px) / ${lanes}`;
   return {
     left: `calc(${PAD_PX}px + ${lane} * (${laneWidth} + ${GAP_PX}px))`,
@@ -60,6 +106,7 @@ type FitParams = {
   readonly available: number;
   readonly cluster: LaneCluster;
   readonly lanesMax: number;
+  readonly isNarrow: boolean;
 };
 
 type Fit = {
@@ -67,15 +114,26 @@ type Fit = {
   readonly hasMore: boolean;
 };
 
-const fitOf = ({ available, cluster, lanesMax }: FitParams): Fit => {
+const fitOf = ({ available, cluster, lanesMax, isNarrow }: FitParams): Fit => {
   const wanted = Math.min(cluster.laneCount, Math.max(1, lanesMax));
   const widthFits = Math.max(1, Math.floor((available + GAP_PX) / (CAL_LANE_MIN_PX + GAP_PX)));
   if (cluster.laneCount <= wanted && cluster.laneCount <= widthFits) {
     return { lanes: cluster.laneCount, hasMore: false };
   }
-  const withChip = Math.floor((available - CAL_MORE_PX) / (CAL_LANE_MIN_PX + GAP_PX));
+  const withChip = Math.floor(
+    (available - moreWidthOf({ isNarrow }) - CAL_MORE_GAP_PX + GAP_PX) / (CAL_LANE_MIN_PX + GAP_PX),
+  );
   return { lanes: Math.max(1, Math.min(wanted, withChip)), hasMore: true };
 };
+
+type StackFitParams = {
+  readonly cluster: LaneCluster;
+};
+
+const stackFitOf = ({ cluster }: StackFitParams): Fit => ({
+  lanes: Math.min(cluster.laneCount, CAL_STACK_MAX),
+  hasMore: cluster.laneCount > CAL_STACK_MAX,
+});
 
 type OverlapParams = {
   readonly band: WeekGridBlock;
@@ -87,47 +145,110 @@ const isOverlappedOf = ({ band, meetings }: OverlapParams): boolean =>
     (meeting) => meeting.startMinute < band.endMinute && band.startMinute < meeting.endMinute,
   );
 
-export const blockLayoutOf = ({ blocks, columnWidth, lanesMax }: Params): BlockLayout => {
+type LaneOfParams = {
+  readonly cluster: LaneCluster;
+  readonly other: WeekGridBlock;
+};
+
+const laneOf = ({ cluster, other }: LaneOfParams): number =>
+  cluster.members.find((member) => member.key === other.key)?.lane ?? 0;
+
+type DropParams = {
+  readonly block: WeekGridBlock;
+  readonly under: ReadonlyArray<WeekGridBlock>;
+};
+
+type PxParams = {
+  readonly minutes: number;
+};
+
+const pxOf = ({ minutes }: PxParams): number => (minutes / HOUR_MINUTES) * CAL_HOUR_PX;
+
+const dropOf = ({ block, under }: DropParams): number => {
+  const cover = under
+    .filter(
+      (other) => other.startMinute <= block.startMinute && other.endMinute > block.startMinute,
+    )
+    .sort((first, second) => second.startMinute - first.startMinute)[0];
+  if (cover === undefined) {
+    return 0;
+  }
+  const gap = pxOf({ minutes: block.startMinute - cover.startMinute });
+  return Math.max(0, CAL_STACK_DROP_PX - gap);
+};
+
+export const blockLayoutOf = ({ blocks, columnWidth, lanesMax, overlap }: Params): BlockLayout => {
   const placed = new Map<string, PlacedBlock>();
   const more: Array<MoreChip> = [];
+  const isNarrow = columnWidth < CAL_NARROW_COLUMN_PX;
   const available = Math.max(columnWidth - 2 * PAD_PX, 0);
   const meetings = blocks.filter((block) => block.isBand !== true);
-  const labelOf = new Map(blocks.map((block) => [block.key, `${block.title} ${block.timeLabel}`]));
+  const blockOf = new Map(blocks.map((block) => [block.key, block]));
   for (const band of blocks.filter((block) => block.isBand === true)) {
     placed.set(band.key, {
       key: band.key,
+      overlap,
       left: PAD_PX,
       width: available,
       lane: 0,
       lanes: 1,
       hasMore: false,
+      isNarrow,
+      dropPx: 0,
       hasLabel: !isOverlappedOf({ band, meetings }),
     });
   }
   for (const cluster of laneAssignmentOf({ blocks: meetings })) {
-    const { lanes, hasMore } = fitOf({ available, cluster, lanesMax });
-    const room = hasMore ? available - CAL_MORE_PX - GAP_PX : available;
+    const { lanes, hasMore } =
+      overlap === 'stack'
+        ? stackFitOf({ cluster })
+        : fitOf({ available, cluster, lanesMax, isNarrow });
+    const reserve = reserveOf({ hasMore, isNarrow });
+    const room = available - reserve;
+    const offset = stackOffsetOf({ isNarrow });
     const laneWidth = Math.max((room - GAP_PX * (lanes - 1)) / lanes, 0);
+    const shown = cluster.members
+      .filter((member) => member.lane < lanes)
+      .map((member) => blockOf.get(member.key))
+      .filter((block): block is WeekGridBlock => block !== undefined);
     for (const member of cluster.members) {
-      if (member.lane < lanes) {
-        placed.set(member.key, {
-          key: member.key,
-          left: PAD_PX + member.lane * (laneWidth + GAP_PX),
-          width: laneWidth,
-          lane: member.lane,
-          lanes,
-          hasMore,
-          hasLabel: true,
-        });
+      const block = blockOf.get(member.key);
+      if (member.lane >= lanes || block === undefined) {
+        continue;
       }
+      const isStack = overlap === 'stack';
+      placed.set(member.key, {
+        key: member.key,
+        overlap,
+        left: isStack ? PAD_PX + member.lane * offset : PAD_PX + member.lane * (laneWidth + GAP_PX),
+        width: isStack ? Math.max(room - member.lane * offset, 0) : laneWidth,
+        lane: member.lane,
+        lanes,
+        hasMore,
+        isNarrow,
+        dropPx:
+          isStack && member.lane > 0
+            ? dropOf({
+                block,
+                under: shown.filter((other) => laneOf({ cluster, other }) < member.lane),
+              })
+            : 0,
+        hasLabel: true,
+      });
     }
-    const hidden = cluster.members.filter((member) => member.lane >= lanes);
-    const first = hidden[0];
-    if (first !== undefined) {
+    if (hasMore) {
+      const hidden = cluster.members.filter((member) => member.lane >= lanes);
       more.push({
-        key: `more-${first.key}`,
-        keys: hidden.map((member) => member.key),
-        label: listOf({ items: hidden.map((member) => labelOf.get(member.key) ?? '') }),
+        key: `more-${cluster.members[0]?.key ?? ''}`,
+        keys: cluster.members.map((member) => member.key),
+        hiddenCount: hidden.length,
+        isNarrow,
+        label: listOf({
+          items: hidden.map((member) => {
+            const block = blockOf.get(member.key);
+            return block === undefined ? '' : `${block.title} ${block.timeLabel}`;
+          }),
+        }),
         startMinute: cluster.startMinute,
       });
     }

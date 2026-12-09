@@ -9,7 +9,7 @@ import type { MenuChoice } from './menuTypes';
 import { ICON_SIZE } from '../../iconSize';
 
 const PANEL_WIDTH = 240;
-const DESCRIBED_PANEL_WIDTH = 304;
+const DESCRIBED_PANEL_WIDTH = 320;
 const EDGE = 8;
 const GAP = 4;
 

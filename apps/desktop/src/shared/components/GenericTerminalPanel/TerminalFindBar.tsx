@@ -20,7 +20,7 @@ type SummaryParams = {
   readonly results: TerminalFindResults | null;
 };
 
-const summaryOf = ({ term, results }: SummaryParams): string => {
+const findStatusOf = ({ term, results }: SummaryParams): string => {
   if (term.length === 0 || results === null) {
     return '';
   }
@@ -83,7 +83,7 @@ export const TerminalFindBar = ({ controller, step, onClose }: Props) => {
       label="Find in terminal"
       placeholder="Find in scrollback"
       value={term}
-      summary={summaryOf({ term, results })}
+      summary={findStatusOf({ term, results })}
       isSummaryMuted={results?.count === 0}
       canStep={!isEmpty}
       placement="pane"

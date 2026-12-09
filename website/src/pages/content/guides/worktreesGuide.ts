@@ -121,13 +121,13 @@ export const WORKTREES_GUIDE = {
       heading: 'What a worktree does not isolate',
       paragraphs: [
         'A worktree isolates files and nothing else. Every agent on your computer still shares everything outside the folder.',
-        "Ports are shared. Two agents that start a dev server on the same port block each other, and the second one fails or picks another port you didn't expect. The Ports panel in Goodboy lists which ports are taken and by whom, and warns when a port is also open in another worktree.",
+        "Ports are shared. Two agents that start a dev server on the same port block each other, and the second one fails or picks another port you didn't expect. The Monitoring panel in Goodboy lists which ports are taken and by whom, and warns when a port is also open in another worktree.",
         "Databases and services are shared. A local database, a queue or a cache has one copy, and two agents that write to it see each other. Goodboy doesn't copy your database or your services, so give each agent its own test data when a task writes to them.",
         'The machine is shared. Each agent uses your CPU, memory and disk, and every worktree adds the size of its files and its installed dependencies. Storage lists the folders and what they weigh.',
         'Merges are shared too. Two branches that change the same lines still conflict when they merge, even from separate worktrees.',
       ],
       links: [
-        { label: 'Ports', href: `${SITE.doc('workspace')}#ports` },
+        { label: 'Monitoring', href: `${SITE.doc('workspace')}#ports` },
         { label: 'Worktree folders', href: `${SITE.doc('storage')}#worktree-folders` },
       ],
     },

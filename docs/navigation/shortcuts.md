@@ -109,7 +109,7 @@ one handles its own key event and never registers it with the dispatcher.
 | ⇧F10 (`menu.open`)                                                                                                     | opens the context menu of the focused row, matched through `eventMatches`                                                                                                                                                                     |
 
 Every other id is bound with `useShortcut` or `registerShortcut`. An id a control
-reads itself is declared in `shared/keyboard/localShortcuts.ts` with the file
+reads itself is declared in `shared/keyboard/testing/localShortcuts.ts` with the file
 that reads it and a word that file must still contain. `shortcutsBound.test.ts`
 fails on an id with neither, on a local id that something also binds, and on a
 bound id the registry does not have. `palette/shortcutsShown.test.tsx` fails on a

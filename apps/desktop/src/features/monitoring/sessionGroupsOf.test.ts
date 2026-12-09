@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { brandId, type ProjectId, type SessionId } from '@goodboy/types';
 import type { LedgerRow, MonitorProcess, PortRow } from '@goodboy/core/monitoring';
 import type { MonitorItem } from './monitorItem';
 import { monitorItemsOf } from './monitorItemsOf';
@@ -136,10 +137,10 @@ describe('monitorItemsOf', () => {
 
 describe('sessionGroupsOf', () => {
   const sessions = [
-    { id: 's-a', goal: 'Round refunds to the cent' },
-    { id: 's-b', goal: 'Audit rail' },
+    { id: brandId<SessionId>({ value: 's-a' }), goal: 'Round refunds to the cent' },
+    { id: brandId<SessionId>({ value: 's-b' }), goal: 'Audit rail' },
   ];
-  const projects = [{ id: 'p1', name: 'Harborline' }];
+  const projects = [{ id: brandId<ProjectId>({ value: 'p1' }), name: 'Harborline' }];
 
   it('files each process under its worktree and the rest outside', () => {
     const { groups, outside } = sessionGroupsOf({

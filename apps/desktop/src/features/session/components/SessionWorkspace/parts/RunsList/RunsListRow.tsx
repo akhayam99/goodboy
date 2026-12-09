@@ -72,7 +72,7 @@ export const RunsListRow = ({
               id: run.id,
               label: `Select ${run.title}`,
               isChecked: selection.isChecked,
-              onToggle: ({ shiftKey }) => selection.onToggle({ isRange: shiftKey }),
+              onToggle: ({ shiftKey: isRange }) => selection.onToggle({ isRange }),
             }
       }
       overlays={[

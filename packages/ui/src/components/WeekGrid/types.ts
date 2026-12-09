@@ -11,6 +11,7 @@ export type WeekGridBlock = {
   readonly color: string;
   readonly isQuiet?: boolean;
   readonly isBand?: boolean;
+  readonly isListened?: boolean;
   readonly phase?: WeekGridPhase;
   readonly reply?: WeekGridReply;
   readonly stateLabel?: string | null;
@@ -40,10 +41,10 @@ export type WeekGridDay = {
   readonly blocks: ReadonlyArray<WeekGridBlock>;
 };
 
-export type WeekGridMoreParams = {
+export type WeekGridMoreRenderParams = {
   readonly dayKey: string;
   readonly keys: ReadonlyArray<string>;
-  readonly anchor: HTMLElement;
+  readonly close: () => void;
 };
 
 export type WeekGridSelectParams = {

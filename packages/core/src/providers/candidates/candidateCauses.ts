@@ -47,7 +47,7 @@ export const CANDIDATE_CAUSES = {
     adjustment: 'disconnected',
   },
   writer: {
-    text: 'cannot block its pushes yet, so read-only jobs only',
+    text: 'cannot be confined to its worktree, so it never writes',
     adjustment: 'disconnected',
   },
   'no-model': { text: 'no model here fits this step', adjustment: 'unknown_model' },
@@ -70,7 +70,7 @@ const NAMED_CAUSE_TEXT: Readonly<
   Partial<Record<CandidateCause, (params: NamedCauseParams) => string>>
 > = {
   'not-for-helpers': ({ name }) => `cannot keep ${name} read-only yet, so not used`,
-  writer: ({ name }) => `cannot block ${name}'s pushes yet, so read-only jobs only`,
+  writer: ({ name }) => `${name} cannot be confined to a worktree, so it never writes`,
 };
 
 type CauseTextParams = {

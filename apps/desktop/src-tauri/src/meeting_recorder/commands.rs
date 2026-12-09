@@ -1,5 +1,6 @@
 use tauri::State;
 
+use super::capture_move::{MoveReceipt, MoveRequest};
 use super::error::RecorderError;
 use super::recorder::Recorder;
 use super::state::RecorderSnapshot;
@@ -75,4 +76,20 @@ pub(crate) async fn meeting_recorder_stop(
     meeting_key: String,
 ) -> Result<RecorderSnapshot, RecorderError> {
     blocking(&recorder, move |recorder| recorder.stop(&meeting_key)).await
+}
+
+#[tauri::command]
+pub(crate) async fn meeting_recorder_move_captures(
+    recorder: State<'_, Recorder>,
+    request: MoveRequest,
+) -> Result<MoveReceipt, RecorderError> {
+    blocking(&recorder, move |recorder| recorder.move_captures(&request)).await
+}
+
+#[tauri::command]
+pub(crate) async fn meeting_recorder_undo_move(
+    recorder: State<'_, Recorder>,
+    receipt: MoveReceipt,
+) -> Result<(), RecorderError> {
+    blocking(&recorder, move |recorder| recorder.undo_move(&receipt)).await
 }

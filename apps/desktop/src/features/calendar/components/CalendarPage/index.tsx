@@ -44,16 +44,21 @@ export const CalendarPage = ({ workspaceId }: Props) => {
     return () => useAppStore.getState().showCalendarDays({ days: null });
   }, [fit.days]);
   const [isSourcesRequested, setIsSourcesRequested] = useState(false);
-  const { selectedId, openEvent, openMore, openAdd, isNotesOpen, toggleNotes } =
-    useCalendarDrawers();
+  const { selectedId, openEvent, openAdd, isNotesOpen, toggleNotes } = useCalendarDrawers();
   const sourceCount = useAppStore((state) => state.calendarSources.length);
   const roles = useAppStore((state) => state.calendarRoles);
   const liveEvents = useAppStore((state) => state.calendarDay?.events ?? EMPTY_ARRAY);
   const cancelled = useAppStore((state) => state.calendarDay?.cancelled ?? EMPTY_ARRAY);
   const events = useMemo(() => [...liveEvents, ...cancelled], [liveEvents, cancelled]);
+  const adhoc = useAppStore((state) => state.meetingsList ?? EMPTY_ARRAY);
+  const loadMeetings = useAppStore((state) => state.loadMeetings);
+  const isRecording = adhoc.some((state) => state.isTranscribing);
+  useEffect(() => {
+    void loadMeetings();
+  }, [loadMeetings, isRecording, shown]);
   const model = useMemo(
-    () => calendarViewOf({ events, roles, now, shown, span, contentWidth }),
-    [events, roles, now, shown, span, contentWidth],
+    () => calendarViewOf({ events, roles, adhoc, now, shown, span, contentWidth }),
+    [events, roles, adhoc, now, shown, span, contentWidth],
   );
   const isTodayShown = model.days.some((day) => day.isToday);
   const nowNext = useMemo(
@@ -120,7 +125,6 @@ export const CalendarPage = ({ workspaceId }: Props) => {
               nowNext={nowNext}
               selectedId={selectedId}
               onSelect={openEvent}
-              onMore={openMore}
             />
           </div>
         </PageColumn>

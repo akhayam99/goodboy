@@ -188,7 +188,7 @@ describe('the capture popover', () => {
     expect(document.querySelector('[data-capture-preview]')?.textContent).toContain(
       'Harborline standup',
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Do not link to Harborline standup' }));
+    fireEvent.click(screen.getByRole('button', { name: "Don't link to Harborline standup" }));
 
     expect(document.querySelector('[data-capture-preview]')).toBeNull();
   });

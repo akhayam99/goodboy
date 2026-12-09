@@ -129,8 +129,9 @@ const shapeOfRow = () => {
   if (row === null) {
     throw new Error('No row');
   }
-  const template =
-    /grid-template-columns:\s*([^;]+);/.exec(row.getAttribute('style') ?? '')?.[1] ?? '';
+  const template = (
+    /grid-template-columns:([^;]+);/.exec(row.getAttribute('style') ?? '')?.[1] ?? ''
+  ).trim();
   return { cells: row.children.length, tracks: trackCountOf({ template }) };
 };
 

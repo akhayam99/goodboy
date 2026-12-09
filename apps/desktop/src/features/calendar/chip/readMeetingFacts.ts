@@ -1,6 +1,7 @@
 import { readMeeting } from '@goodboy/db/meetings';
 import { brandId, type MeetingId } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
+import { AD_HOC_SPAN_MS } from './adhocCallOf';
 import { isAdHocMeetingOf } from './isAdHocMeetingOf';
 
 type Params = {
@@ -18,11 +19,13 @@ export const readMeetingFacts = async ({ meetingKey }: Params): Promise<MeetingF
     db: tauriDatabase,
     meetingId: brandId<MeetingId>({ value: meetingKey }),
   });
-  return meeting === null
-    ? null
-    : {
-        title: meeting.titleSnapshot,
-        endAt: meeting.endAt,
-        isAdHoc: isAdHocMeetingOf({ meeting }),
-      };
+  if (meeting === null) {
+    return null;
+  }
+  const isAdHoc = isAdHocMeetingOf({ meeting });
+  return {
+    title: meeting.titleSnapshot,
+    endAt: isAdHoc ? meeting.startAt + AD_HOC_SPAN_MS : meeting.endAt,
+    isAdHoc,
+  };
 };

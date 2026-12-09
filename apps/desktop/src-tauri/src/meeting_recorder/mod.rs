@@ -1,6 +1,7 @@
 #[cfg(any(target_os = "macos", test))]
 mod call_audio;
 pub(crate) mod capture;
+mod capture_move;
 pub(crate) mod commands;
 pub(crate) mod download;
 pub(crate) mod engine;

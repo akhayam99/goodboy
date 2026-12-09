@@ -246,6 +246,18 @@ export const CREATE_AND_SEARCH_ROWS: ReadonlyArray<Row> = [
       expect(await screen.findByText('In session')).toBeDefined();
     },
   },
+  {
+    name: 'search: Cmd+F opens the find bar for the page',
+    covers: ['openViewFind'],
+    open: async () => {
+      const isMac = currentPlatform() === 'darwin';
+      fireEvent.keyDown(window, { code: 'KeyF', metaKey: isMac, ctrlKey: !isMac });
+      await settle();
+    },
+    lands: async () => {
+      expect(await screen.findByRole('search', { name: 'Find in view' })).toBeDefined();
+    },
+  },
   ...SEARCH_JUMPS.map((jump): Row => ({
     name: `search: a ${jump.kind} hit lands in context`,
     covers: [

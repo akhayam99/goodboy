@@ -64,7 +64,7 @@ export const CapturePreview = ({ text, draft, links, now, onUnlinkCall }: Props)
             ...(links.isCallLink
               ? {
                   title: 'The call you are in',
-                  removeLabel: `Do not link to ${links.meeting.title}`,
+                  removeLabel: `Don't link to ${links.meeting.title}`,
                   onRemove: onUnlinkCall,
                 }
               : {}),

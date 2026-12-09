@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, waitFor } from '@testing-library/react';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -48,6 +48,9 @@ const renderScene = () => {
   render(<Scene />);
 };
 
+const hasMonitorRow = (pid: number): boolean =>
+  document.querySelector(`[data-monitor-row="${pid}"]`) !== null;
+
 describe('the u37 monitoring branch scene', () => {
   it('registers the scene', () => {
     expect(MOCK_SCENES['u37-monitoring-branch']).toBeDefined();
@@ -56,8 +59,8 @@ describe('the u37 monitoring branch scene', () => {
   it('opens the Monitoring panel with the ports of the workspace', async () => {
     renderScene();
 
-    await screen.findAllByText(/vite --port 5173/, undefined, { timeout: 4000 });
-    screen.getAllByText(/node server.js --port 5005/);
+    await waitFor(() => expect(hasMonitorRow(4300)).toBe(true), { timeout: 4000 });
+    expect(hasMonitorRow(4100)).toBe(true);
     expect(store.getState().appStudio).toBeNull();
   });
 });

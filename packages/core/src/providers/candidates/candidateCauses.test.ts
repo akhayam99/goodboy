@@ -27,7 +27,7 @@ describe('CANDIDATE_CAUSES', () => {
 
   it('names the provider in the two reasons that blame it', () => {
     expect(candidateCauseTextOf({ cause: 'writer', providerName: 'Cursor' })).toBe(
-      "cannot block Cursor's pushes yet, so read-only jobs only",
+      'Cursor cannot be confined to a worktree, so it never writes',
     );
     expect(candidateCauseTextOf({ cause: 'not-for-helpers', providerName: 'OpenCode' })).toBe(
       'cannot keep OpenCode read-only yet, so not used',
@@ -36,7 +36,7 @@ describe('CANDIDATE_CAUSES', () => {
 
   it('falls back to the plain sentence without a provider name', () => {
     expect(candidateCauseTextOf({ cause: 'writer', providerName: null })).toBe(
-      'cannot block its pushes yet, so read-only jobs only',
+      'cannot be confined to its worktree, so it never writes',
     );
     expect(candidateCauseTextOf({ cause: 'cooldown', providerName: 'Claude' })).toBe(
       CANDIDATE_CAUSES.cooldown.text,

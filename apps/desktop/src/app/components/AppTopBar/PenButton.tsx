@@ -1,6 +1,14 @@
 import { lazy, Suspense } from 'react';
 import { Pencil } from '@goodboy/ui/icons';
-import { AnchoredPopover, IconButton, TOP_BAR_CONTROL, cn, useDropdown } from '@goodboy/ui';
+import {
+  AnchoredPopover,
+  IconButton,
+  POPOVER_WIDTH_CLASS,
+  POPOVER_WIDTH_PX,
+  TOP_BAR_CONTROL,
+  cn,
+  useDropdown,
+} from '@goodboy/ui';
 import { useAppStore } from '../../../store';
 import { openDestination } from '../../../shared/navigation/openDestination';
 import { shortcutGlyphs } from '../../../shared/keyboard/registry';
@@ -18,9 +26,9 @@ export const PenButton = () => {
   const dropdown = useDropdown({
     side: 'bottom',
     align: 'start',
-    width: 'w-120',
+    width: POPOVER_WIDTH_CLASS.studio,
     expectedHeight: 320,
-    expectedWidth: 480,
+    expectedWidth: POPOVER_WIDTH_PX.studio,
   });
   useShortcut('capture.open', () => dropdown.toggle());
 

@@ -18,7 +18,7 @@ import { revealLabelOf } from '../../../shared/utils/revealLabelOf';
 import { sessionPlace } from '../../../store/slices/navigation/place';
 import { openWebAction } from '../openWebAction';
 import type { StopProgress } from '../../../store/slices/monitoring/types';
-import type { ActionEnv, ObjectKindDefinition, PortActionTarget } from '../types';
+import type { ActionEnv, ActionRunOutcome, ObjectKindDefinition, PortActionTarget } from '../types';
 
 export const PORT_EDIT_EVENT = 'goodboy:port-edit-description';
 
@@ -159,7 +159,7 @@ export const PORT_KIND: ObjectKindDefinition<PortActionTarget, PortKindFacts> = 
       icon: Square,
       group: 'act',
       when: ({ facts }) => (facts.group?.members.length ?? 0) > 0,
-      run: async ({ facts, env }) => {
+      run: async ({ facts, env }): Promise<ActionRunOutcome> => {
         for (const member of facts.group?.members ?? []) {
           await env.getState().scheduleStop({
             pid: member.pid,

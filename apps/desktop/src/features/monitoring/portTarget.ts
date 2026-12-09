@@ -1,7 +1,6 @@
 import type { PortRow } from '@goodboy/core/monitoring';
 import type { PortHolder, PortLayer } from '../actions/kinds/port';
 import type { PortActionTarget } from '../actions/types';
-import type { StartedRow } from './startedByGoodboy';
 
 type PortParams = {
   readonly row: PortRow;
@@ -13,10 +12,6 @@ type PortParams = {
 
 type SpawnParams = {
   readonly row: PortRow;
-};
-
-type StartedParams = {
-  readonly row: StartedRow;
 };
 
 type HolderParams = {
@@ -57,18 +52,3 @@ export const portTargetOf = ({
     },
   };
 };
-
-export const startedTargetOf = ({ row }: StartedParams): PortActionTarget => ({
-  kind: 'port',
-  facts: {
-    port: null,
-    layer: 'goodboy',
-    description: '',
-    holder: {
-      pid: row.pid,
-      name: row.processName,
-      spawnId: row.spawnId,
-      owner: `${row.kindWord} · ${row.where}`,
-    },
-  },
-});

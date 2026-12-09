@@ -69,20 +69,20 @@ describe('agentReferenceRouting', () => {
     expect(result).toEqual({ provider: 'anthropic', model: 'haiku-5.5', effort: 'medium' });
   });
 
-  it('does not read a step pin as an exact model without a scope', () => {
+  it('reads a step pin as the weight of its model without a scope', () => {
     const result = agentReferenceRouting({
       agent: makeAgent({ stepId: 'step-1' as StepId }),
       stepConfig: makeStep({
         role: 'scout',
         providerOverride: 'codex',
-        modelOverride: 'gpt-6.2-sol',
+        modelOverride: 'gpt-6.2-astra',
         effort: 'high',
       }),
       roleModels: null,
       session: makeSession(),
     });
 
-    expect(result).toEqual({ provider: 'anthropic', model: 'haiku-5.5', effort: 'high' });
+    expect(result).toEqual({ provider: 'anthropic', model: 'opus-5.5', effort: 'high' });
   });
 
   it('honors the Provider studio role preference for the agent kind', () => {

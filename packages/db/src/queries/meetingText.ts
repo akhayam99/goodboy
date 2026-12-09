@@ -1,6 +1,7 @@
 import {
   brandId,
   MEETING_SEGMENT_CHANNELS,
+  type MeetingCaptureSpan,
   type MeetingId,
   type MeetingSegmentChannel,
   type MeetingTextFact,
@@ -135,6 +136,24 @@ export const readMeetingTranscript = async ({
       },
     ];
   });
+};
+
+type SpanRow = {
+  readonly started_at: number;
+  readonly ended_at: number | null;
+};
+
+export const listMeetingCaptureSpans = async ({
+  db,
+  meetingId,
+}: TranscriptParams): Promise<ReadonlyArray<MeetingCaptureSpan>> => {
+  const rows = await db.select<SpanRow>(
+    `SELECT started_at, ended_at FROM meeting_captures
+     WHERE meeting_id = ?
+     ORDER BY started_at, id`,
+    [meetingId],
+  );
+  return rows.map((row) => ({ startedAt: row.started_at, endedAt: row.ended_at }));
 };
 
 const NO_LIVE_CAPTURE = `NOT EXISTS (

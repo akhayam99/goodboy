@@ -48,7 +48,7 @@ type Params = {
   readonly streaks: Readonly<Record<string, number>>;
   readonly stuckPids: ReadonlySet<number>;
   readonly downPins: ReadonlyArray<number>;
-  readonly conflicts: ReadonlyArray<PortRow>;
+  readonly conflicts: ReadonlyArray<Pick<PortRow, 'port' | 'collision'>>;
 };
 
 export const monitoringAlertsOf = ({

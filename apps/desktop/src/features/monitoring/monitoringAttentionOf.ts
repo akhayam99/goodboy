@@ -13,7 +13,7 @@ const NO_STUCK: ReadonlySet<number> = new Set();
 
 export const monitoringAttentionOf = ({ state }: Params): ReadonlyArray<MonitoringAlert> => {
   const snapshot = state.monitorSnapshot;
-  if (snapshot === null) {
+  if (snapshot == null) {
     return [];
   }
   const subjects = snapshot.processes.map((process): AlertSubject => ({

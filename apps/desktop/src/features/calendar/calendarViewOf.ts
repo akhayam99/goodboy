@@ -6,6 +6,7 @@ import {
   type WeekGridDay,
 } from '@goodboy/ui';
 import type { CalendarEvent, CalendarRoleEntry } from '@goodboy/types';
+import type { MeetingState } from '../meetings/meetingStateOf';
 import { calendarWeekOf } from './calendarWeekOf';
 import { calendarWindowOf, type CalendarWindow } from './calendarWindowOf';
 import type { CalendarView } from './calendarView';
@@ -23,6 +24,7 @@ export type CalendarViewModel = {
 type Params = {
   readonly events: ReadonlyArray<CalendarEvent>;
   readonly roles: ReadonlyArray<CalendarRoleEntry>;
+  readonly adhoc?: ReadonlyArray<MeetingState>;
   readonly now: number;
   readonly shown: number;
   readonly span: CalendarView;
@@ -45,13 +47,14 @@ const rangeLabelOf = ({ days }: LabelParams): string => {
 export const calendarViewOf = ({
   events,
   roles,
+  adhoc,
   now,
   shown,
   span,
   contentWidth,
 }: Params): CalendarViewModel => {
   const fit = calendarFitOf({ contentWidth, span });
-  const { days, isEmpty } = calendarWeekOf({ events, roles, now, shown, days: fit.days });
+  const { days, isEmpty } = calendarWeekOf({ events, roles, adhoc, now, shown, days: fit.days });
   const room = contentWidth;
   return {
     fit,

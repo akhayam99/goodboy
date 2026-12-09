@@ -131,23 +131,23 @@ describe('the Calendar place scenes', () => {
     expect(MOCK_SCENES['calendar-day']).toBe(CALENDAR_PLACE_SCENES['calendar-day']);
   });
 
-  it.each([
-    ['calendar-meeting-notes', 'Notes'],
-    ['calendar-meeting-transcript', 'Transcript'],
-  ] as const)('%s shows the meeting drawer beside the week on %s', async (id, tab) => {
-    mount({ id });
+  it.each(['calendar-meeting-notes', 'calendar-meeting-transcript'] as const)(
+    '%s shows the one page meeting drawer beside the week',
+    async (id) => {
+      mount({ id });
 
-    const drawer = await screen.findByRole(
-      'region',
-      { name: /^Northwind sync: payments-api rollout/ },
-      WAIT,
-    );
-    expect(within(drawer).getByRole('tab', { name: tab }).getAttribute('aria-selected')).toBe(
-      'true',
-    );
-    within(drawer).getByRole('button', { name: 'Open the meeting page' });
-    await grid({ name: 'Week' });
-  });
+      const drawer = await screen.findByRole(
+        'region',
+        { name: /^Northwind sync: payments-api rollout/ },
+        WAIT,
+      );
+      expect(within(drawer).queryByRole('tab')).toBeNull();
+      within(drawer).getByRole('heading', { name: 'Notes' });
+      within(drawer).getByRole('heading', { name: 'Transcript' });
+      within(drawer).getByRole('button', { name: 'Open the meeting page' });
+      await grid({ name: 'Week' });
+    },
+  );
 
   it('calendar-notes-list shows Your list in the Notes drawer with the head count', async () => {
     mount({ id: 'calendar-notes-list' });
@@ -301,7 +301,7 @@ describe('the Calendar place scenes', () => {
     }
   });
 
-  it('lists what the plus chip folds, and opens one of them', async () => {
+  it('lists every meeting of the pile in a popover, and opens one of them', async () => {
     mount({ id: 'calendar-week' });
 
     const week = await grid({ name: 'Week' });
@@ -312,11 +312,11 @@ describe('the Calendar place scenes', () => {
     );
     fireEvent.click(chip ?? week);
 
-    const list = await screen.findByRole('region', { name: /^At / }, WAIT);
+    const list = await screen.findByRole('dialog', { name: /\d+ more at this time/ }, WAIT);
     fireEvent.click(within(list).getAllByRole('button', { name: /^\d{2}:\d{2} / })[0] ?? list);
 
     await waitFor(() => expect(useAppStore.getState().drawer?.kind).toBe('calendar-event'), WAIT);
-    expect(screen.queryByRole('region', { name: /^At / })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: /\d+ more at this time/ })).toBeNull();
   });
 
   it.each([

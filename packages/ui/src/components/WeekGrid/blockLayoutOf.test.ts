@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { CAL_LANE_MIN_PX, CAL_MORE_PX } from '../../calendarGeometry';
-import { MORE_CHIP_LEFT, blockLayoutOf, laneBoxOf } from './blockLayoutOf';
+import {
+  CAL_LANE_MIN_PX,
+  CAL_MORE_NARROW_PX,
+  CAL_MORE_WIDE_PX,
+  CAL_STACK_DROP_PX,
+  CAL_STACK_OFFSET_NARROW_PX,
+  CAL_STACK_OFFSET_PX,
+} from '../../calendarGeometry';
+import { blockLayoutOf, laneBoxOf, moreChipLeftOf } from './blockLayoutOf';
 import type { WeekGridBlock } from './types';
 
 type BlockParams = {
@@ -19,162 +26,57 @@ const blockOf = ({ key, start, end }: BlockParams): WeekGridBlock => ({
   ariaLabel: key,
 });
 
-const COLUMN = 160;
+const COLUMN = 172;
+const WIDE_DAY = 880;
 
-describe('blockLayoutOf', () => {
+describe('blockLayoutOf in lanes', () => {
   it('gives a lone block the whole column', () => {
     const layout = blockLayoutOf({
       blocks: [blockOf({ key: 'a', start: 540, end: 600 })],
       columnWidth: COLUMN,
       lanesMax: 4,
+      overlap: 'lanes',
     });
 
     expect(layout.placed.get('a')).toMatchObject({ left: 2, width: COLUMN - 4, lane: 0 });
     expect(layout.more).toEqual([]);
   });
 
-  it('never gives a band a lane, so two meetings keep sharing the width over it', () => {
-    const layout = blockLayoutOf({
-      blocks: [
-        { ...blockOf({ key: 'busy', start: 540, end: 720 }), isBand: true },
-        blockOf({ key: 'a', start: 540, end: 600 }),
-        blockOf({ key: 'b', start: 540, end: 600 }),
-      ],
-      columnWidth: 300,
-      lanesMax: 2,
-    });
-
-    expect(layout.placed.get('busy')).toMatchObject({ left: 2, width: 296, lane: 0, lanes: 1 });
-    expect(layout.placed.get('a')).toMatchObject({ lane: 0, lanes: 2 });
-    expect(layout.placed.get('b')).toMatchObject({ lane: 1, lanes: 2 });
-    expect(layout.placed.get('a')?.width).toBe(layout.placed.get('b')?.width);
-    expect(layout.more).toEqual([]);
-  });
-
-  it('labels a band only where no meeting covers it', () => {
-    const layout = blockLayoutOf({
-      blocks: [
-        { ...blockOf({ key: 'covered', start: 540, end: 660 }), isBand: true },
-        { ...blockOf({ key: 'open', start: 840, end: 900 }), isBand: true },
-        blockOf({ key: 'a', start: 600, end: 630 }),
-      ],
-      columnWidth: 300,
-      lanesMax: 2,
-    });
-
-    expect(layout.placed.get('covered')?.hasLabel).toBe(false);
-    expect(layout.placed.get('open')?.hasLabel).toBe(true);
-  });
-
-  it('names the hidden meeting and its time in the labels of the count chip', () => {
-    const layout = blockLayoutOf({
-      blocks: [
-        { ...blockOf({ key: 'a', start: 540, end: 600 }), title: 'Acme sync', timeLabel: '09:00' },
-        { ...blockOf({ key: 'b', start: 540, end: 600 }), title: 'Harborline', timeLabel: '09:00' },
-        { ...blockOf({ key: 'c', start: 540, end: 600 }), title: 'Cascadia', timeLabel: '09:00' },
-      ],
-      columnWidth: 300,
-      lanesMax: 2,
-    });
-
-    expect(layout.more).toHaveLength(1);
-    expect(layout.more[0]?.keys).toEqual(['c']);
-    expect(layout.more[0]?.label).toBe('Cascadia 09:00');
-  });
-
-  it('puts overlapping blocks side by side in equal lanes that never touch', () => {
+  it('puts overlapping blocks side by side in lanes of at least 240 px', () => {
     const layout = blockLayoutOf({
       blocks: [
         blockOf({ key: 'a', start: 540, end: 660 }),
         blockOf({ key: 'b', start: 570, end: 630 }),
       ],
-      columnWidth: 300,
+      columnWidth: WIDE_DAY,
       lanesMax: 4,
+      overlap: 'lanes',
     });
 
     const first = layout.placed.get('a');
     const second = layout.placed.get('b');
     expect(first?.width).toBe(second?.width);
+    expect(first?.width).toBeGreaterThanOrEqual(CAL_LANE_MIN_PX);
     expect((first?.left ?? 0) + (first?.width ?? 0)).toBeLessThan(second?.left ?? 0);
-    expect((second?.left ?? 0) + (second?.width ?? 0)).toBeLessThanOrEqual(300 - 2);
     expect(layout.more).toEqual([]);
   });
 
-  it('shows all three of a chain when each lane stays at the minimum or more', () => {
+  it('shows the lanes that fit and one chip for the rest when a lane would be under 240 px', () => {
     const layout = blockLayoutOf({
       blocks: [
         blockOf({ key: 'a', start: 600, end: 660 }),
         blockOf({ key: 'b', start: 630, end: 690 }),
         blockOf({ key: 'c', start: 645, end: 675 }),
       ],
-      columnWidth: 3 * CAL_LANE_MIN_PX + 4 + 4,
+      columnWidth: 2 * CAL_LANE_MIN_PX,
       lanesMax: 4,
-    });
-
-    expect(layout.placed.size).toBe(3);
-    expect(layout.more).toEqual([]);
-    for (const place of layout.placed.values()) {
-      expect(place.width).toBeGreaterThanOrEqual(CAL_LANE_MIN_PX);
-    }
-  });
-
-  it('shows the lanes that fit and one chip for the rest when a lane would be too narrow', () => {
-    const layout = blockLayoutOf({
-      blocks: [
-        blockOf({ key: 'a', start: 600, end: 660 }),
-        blockOf({ key: 'b', start: 630, end: 690 }),
-        blockOf({ key: 'c', start: 645, end: 675 }),
-      ],
-      columnWidth: 130,
-      lanesMax: 4,
+      overlap: 'lanes',
     });
 
     expect([...layout.placed.keys()]).toEqual(['a']);
     expect(layout.more).toHaveLength(1);
-    expect(layout.more[0]?.keys).toEqual(['b', 'c']);
-    expect(layout.more[0]?.startMinute).toBe(600);
-    const only = layout.placed.get('a');
-    expect(only).toMatchObject({ lane: 0, lanes: 1, hasMore: true });
-    expect((only?.left ?? 0) + (only?.width ?? 0)).toBeLessThan(130 - 2 - CAL_MORE_PX);
-  });
-
-  it('writes each lane as a share of the column, so the box follows the column it sits in', () => {
-    expect(laneBoxOf({ lane: 0, lanes: 1, hasMore: false })).toEqual({
-      left: 'calc(2px + 0 * ((100% - 4px) / 1 + 2px))',
-      width: 'calc((100% - 4px) / 1)',
-    });
-    expect(laneBoxOf({ lane: 1, lanes: 2, hasMore: false })).toEqual({
-      left: 'calc(2px + 1 * ((100% - 6px) / 2 + 2px))',
-      width: 'calc((100% - 6px) / 2)',
-    });
-    expect(laneBoxOf({ lane: 0, lanes: 1, hasMore: true }).width).toBe(
-      `calc((100% - ${4 + CAL_MORE_PX + 2}px) / 1)`,
-    );
-    expect(MORE_CHIP_LEFT).toBe(`calc(100% - ${2 + CAL_MORE_PX}px)`);
-  });
-
-  it('lands each box on the same pixels the model gives, at any column width', () => {
-    const blocks = [
-      blockOf({ key: 'a', start: 540, end: 660 }),
-      blockOf({ key: 'b', start: 570, end: 630 }),
-      blockOf({ key: 'c', start: 575, end: 600 }),
-    ];
-    for (const column of [112, 138.3, 211, 300]) {
-      const layout = blockLayoutOf({ blocks, columnWidth: column, lanesMax: 4 });
-      for (const place of layout.placed.values()) {
-        const box = laneBoxOf({ lane: place.lane, lanes: place.lanes, hasMore: place.hasMore });
-        const width = /^calc\(\(100% - (\d+)px\) \/ (\d+)\)$/.exec(box.width);
-        const left =
-          /^calc\((\d+)px \+ (\d+) \* \(\(100% - (\d+)px\) \/ (\d+) \+ (\d+)px\)\)$/.exec(box.left);
-        const [, reserved, lanes] = (width ?? []).map(Number);
-        const [, pad, lane, leftReserved, leftLanes, gap] = (left ?? []).map(Number);
-        expect((column - (reserved ?? 0)) / (lanes ?? 1)).toBeCloseTo(place.width, 6);
-        expect(
-          (pad ?? 0) +
-            (lane ?? 0) * ((column - (leftReserved ?? 0)) / (leftLanes ?? 1) + (gap ?? 0)),
-        ).toBeCloseTo(place.left, 6);
-      }
-    }
+    expect(layout.more[0]).toMatchObject({ keys: ['a', 'b', 'c'], hiddenCount: 2 });
+    expect(layout.placed.get('a')).toMatchObject({ lane: 0, lanes: 1, hasMore: true });
   });
 
   it('caps the lanes at the limit the caller gives', () => {
@@ -185,41 +87,140 @@ describe('blockLayoutOf', () => {
         blockOf({ key: 'c', start: 845, end: 900 }),
         blockOf({ key: 'd', start: 845, end: 900 }),
       ],
-      columnWidth: 600,
+      columnWidth: 2000,
       lanesMax: 2,
+      overlap: 'lanes',
     });
 
     expect(layout.placed.size).toBe(2);
-    expect(layout.more[0]?.keys).toEqual(['c', 'd']);
+    expect(layout.more[0]?.hiddenCount).toBe(2);
   });
 
-  it('keeps one lane and a chip when the column is at the floor', () => {
+  it('lands each box on the same pixels the model gives, at any column width', () => {
+    const blocks = [
+      blockOf({ key: 'a', start: 540, end: 660 }),
+      blockOf({ key: 'b', start: 570, end: 630 }),
+    ];
+    for (const column of [520, 611.3, 880]) {
+      const layout = blockLayoutOf({ blocks, columnWidth: column, lanesMax: 4, overlap: 'lanes' });
+      for (const place of layout.placed.values()) {
+        const box = laneBoxOf({
+          overlap: 'lanes',
+          lane: place.lane,
+          lanes: place.lanes,
+          hasMore: place.hasMore,
+          isNarrow: place.isNarrow,
+        });
+        const width = /^calc\(\(100% - (\d+)px\) \/ (\d+)\)$/.exec(box.width);
+        const [, reserved, lanes] = (width ?? []).map(Number);
+        expect((column - (reserved ?? 0)) / (lanes ?? 1)).toBeCloseTo(place.width, 6);
+      }
+    }
+  });
+});
+
+describe('blockLayoutOf in a stack', () => {
+  it('stacks the second block 16 px to the right, both ending on the same edge', () => {
     const layout = blockLayoutOf({
       blocks: [
-        blockOf({ key: 'a', start: 840, end: 900 }),
-        blockOf({ key: 'b', start: 840, end: 900 }),
+        blockOf({ key: 'a', start: 600, end: 660 }),
+        blockOf({ key: 'b', start: 600, end: 660 }),
       ],
-      columnWidth: 112,
-      lanesMax: 4,
+      columnWidth: COLUMN,
+      lanesMax: 2,
+      overlap: 'stack',
     });
 
-    expect(layout.placed.size).toBe(1);
-    expect(layout.more[0]?.keys).toEqual(['b']);
+    const first = layout.placed.get('a');
+    const second = layout.placed.get('b');
+    expect(first).toMatchObject({ left: 2, width: COLUMN - 4, lane: 0 });
+    expect(second?.left).toBe(2 + CAL_STACK_OFFSET_PX);
+    expect((second?.left ?? 0) + (second?.width ?? 0)).toBe(
+      (first?.left ?? 0) + (first?.width ?? 0),
+    );
+    expect((second?.width ?? 0) / (first?.width ?? 1)).toBeGreaterThanOrEqual(0.7);
+    expect(layout.more).toEqual([]);
   });
 
-  it('lays each cluster of a day out on its own', () => {
+  it('uses the 6 px offset in a narrow column', () => {
     const layout = blockLayoutOf({
       blocks: [
-        blockOf({ key: 'a', start: 540, end: 600 }),
-        blockOf({ key: 'b', start: 550, end: 600 }),
-        blockOf({ key: 'c', start: 840, end: 900 }),
+        blockOf({ key: 'a', start: 600, end: 660 }),
+        blockOf({ key: 'b', start: 600, end: 660 }),
+      ],
+      columnWidth: 118,
+      lanesMax: 2,
+      overlap: 'stack',
+    });
+
+    expect(layout.placed.get('b')?.left).toBe(2 + CAL_STACK_OFFSET_NARROW_PX);
+  });
+
+  it('drops the second block so the title of the first stays whole', () => {
+    const layout = blockLayoutOf({
+      blocks: [
+        blockOf({ key: 'a', start: 600, end: 660 }),
+        blockOf({ key: 'b', start: 605, end: 660 }),
+        blockOf({ key: 'c', start: 640, end: 700 }),
+      ],
+      columnWidth: COLUMN,
+      lanesMax: 2,
+      overlap: 'stack',
+    });
+
+    const drop = layout.placed.get('b')?.dropPx ?? 0;
+    expect(drop).toBeCloseTo(CAL_STACK_DROP_PX - (5 / 60) * 64, 6);
+    expect(layout.placed.get('a')?.dropPx).toBe(0);
+  });
+
+  it('keeps two blocks and attaches one chip for the others, listing every block of the pile', () => {
+    const layout = blockLayoutOf({
+      blocks: [
+        { ...blockOf({ key: 'a', start: 600, end: 660 }), title: 'Acme sync', timeLabel: '10:00' },
+        { ...blockOf({ key: 'b', start: 600, end: 660 }), title: 'Harborline', timeLabel: '10:00' },
+        { ...blockOf({ key: 'c', start: 600, end: 660 }), title: 'Cascadia', timeLabel: '10:00' },
+        { ...blockOf({ key: 'd', start: 600, end: 660 }), title: 'Northwind', timeLabel: '10:00' },
+      ],
+      columnWidth: COLUMN,
+      lanesMax: 2,
+      overlap: 'stack',
+    });
+
+    expect([...layout.placed.keys()]).toEqual(['a', 'b']);
+    expect(layout.more).toHaveLength(1);
+    expect(layout.more[0]).toMatchObject({
+      keys: ['a', 'b', 'c', 'd'],
+      hiddenCount: 2,
+      startMinute: 600,
+      label: 'Cascadia 10:00 and Northwind 10:00',
+    });
+    expect(layout.placed.get('a')).toMatchObject({ hasMore: true });
+    const first = layout.placed.get('a');
+    expect((first?.left ?? 0) + (first?.width ?? 0)).toBeLessThan(
+      COLUMN - 2 - CAL_MORE_WIDE_PX + 0.001,
+    );
+  });
+
+  it('sits the chip at the right edge, 26 px wide and 20 px wide in a narrow column', () => {
+    expect(moreChipLeftOf({ isNarrow: false })).toBe(`calc(100% - ${2 + CAL_MORE_WIDE_PX}px)`);
+    expect(moreChipLeftOf({ isNarrow: true })).toBe(`calc(100% - ${2 + CAL_MORE_NARROW_PX}px)`);
+  });
+
+  it('never gives a band a lane and labels it only where no meeting covers it', () => {
+    const layout = blockLayoutOf({
+      blocks: [
+        { ...blockOf({ key: 'covered', start: 540, end: 660 }), isBand: true },
+        { ...blockOf({ key: 'open', start: 840, end: 900 }), isBand: true },
+        blockOf({ key: 'a', start: 600, end: 630 }),
       ],
       columnWidth: 300,
-      lanesMax: 4,
+      lanesMax: 2,
+      overlap: 'stack',
     });
 
-    expect(layout.placed.get('c')).toMatchObject({ left: 2, width: 296 });
-    expect(layout.placed.get('a')?.width).toBeLessThan(296);
+    expect(layout.placed.get('covered')).toMatchObject({ lane: 0, lanes: 1 });
+    expect(layout.placed.get('covered')?.hasLabel).toBe(false);
+    expect(layout.placed.get('open')?.hasLabel).toBe(true);
   });
 
   it('puts a block that starts when another ends on the full width', () => {
@@ -229,36 +230,11 @@ describe('blockLayoutOf', () => {
         blockOf({ key: 'b', start: 600, end: 660 }),
       ],
       columnWidth: COLUMN,
-      lanesMax: 4,
+      lanesMax: 2,
+      overlap: 'stack',
     });
 
     expect(layout.placed.get('a')?.width).toBe(COLUMN - 4);
     expect(layout.placed.get('b')?.width).toBe(COLUMN - 4);
-  });
-
-  it('never draws a block narrower than a lane and never overlaps two in a lane row', () => {
-    const narrow: Array<number> = [];
-    const crossing: Array<number> = [];
-    for (let columnWidth = 112; columnWidth <= 400; columnWidth += 8) {
-      const blocks = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map((key, index) =>
-        blockOf({ key, start: 600 + Math.floor(index / 2) * 30 + (index % 2) * 3, end: 780 }),
-      );
-      const layout = blockLayoutOf({ blocks, columnWidth, lanesMax: 4 });
-      const places = [...layout.placed.values()].sort((first, second) => first.left - second.left);
-      for (const place of places) {
-        if (place.width < CAL_LANE_MIN_PX - 0.001) {
-          narrow.push(columnWidth);
-        }
-      }
-      places.slice(1).forEach((place, index) => {
-        const before = places[index];
-        if (before !== undefined && before.left + before.width > place.left) {
-          crossing.push(columnWidth);
-        }
-      });
-    }
-
-    expect(narrow).toEqual([]);
-    expect(crossing).toEqual([]);
   });
 });

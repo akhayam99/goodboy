@@ -341,7 +341,7 @@ describe('the live bar in the meeting head', () => {
     screen.getByRole('button', { name: 'Start transcribing' });
   });
 
-  it('offers Create report once the transcript is saved', async () => {
+  it('leaves the report to the rail once the transcript is saved', async () => {
     await mount({ link: LINK, recorder: null });
     const db = storySqlite();
     await db.execute(
@@ -358,7 +358,7 @@ describe('the live bar in the meeting head', () => {
 
     expect(bar.textContent).toContain('Saved, 10 min');
     expect(screen.queryByRole('button', { name: 'Copy meeting' })).toBeNull();
-    screen.getByRole('button', { name: 'Create report' });
+    expect(within(bar).queryByRole('button', { name: 'Write report' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Start transcribing' })).toBeNull();
   });
 });

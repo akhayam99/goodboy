@@ -67,7 +67,9 @@ export const CalendarToolbar = ({
             aria-expanded={month.open}
             onClick={month.toggle}
           >
-            <span aria-live="polite">{rangeLabel}</span>
+            <span aria-live="polite" className="text-heading text-foreground">
+              {rangeLabel}
+            </span>
           </Button>
         }
       >
@@ -81,7 +83,7 @@ export const CalendarToolbar = ({
           }}
         />
       </AnchoredPopover>
-      <div className="flex items-center gap-1">
+      <div data-calendar-head-group="step" className="flex items-center gap-tight">
         <IconButton
           icon={ChevronLeft}
           label="Previous"
@@ -112,8 +114,10 @@ export const CalendarToolbar = ({
         value={span}
         onChange={onSpan}
       />
-      <CalendarNotes dueCount={dueCount} isOpen={isNotesOpen} onToggle={onToggleNotes} />
-      {sources}
+      <div data-calendar-head-group="list" className="flex items-center gap-tight">
+        <CalendarNotes dueCount={dueCount} isOpen={isNotesOpen} onToggle={onToggleNotes} />
+        {sources}
+      </div>
     </div>
   );
 };

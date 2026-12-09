@@ -145,4 +145,33 @@ describe('a queued helper when its turn comes', () => {
 
     expect(world.state.ports.childTurns[4]?.routedModel).toEqual(STORED);
   });
+
+  it('rechecks with no effort when the Lead asked for the default', async () => {
+    const world = await makeRuntimeWorld({ capUsd: 20 });
+    world.state.ports.setRouting({
+      ...CODEX_ROUTING,
+      effort: 'low',
+      weight: 'standard',
+      effortAsked: null,
+      source: 'lead',
+      cause: null,
+    });
+    await userSays({ world, id: 'outbox-user-1', text: 'map every area of ledger-core' });
+    await autoTurnEndsWithBlock({ world, block: SIX_SCOUTS });
+
+    await endFirstChild({ world });
+
+    expect(world.state.ports.routingRequests.at(-1)?.fields.effort).toBeUndefined();
+  });
+
+  it('rechecks with the stored effort for a record that has no effortAsked', async () => {
+    const world = await makeRuntimeWorld({ capUsd: 20 });
+    world.state.ports.setRouting({ ...CODEX_ROUTING, effort: 'low', source: 'lead', cause: null });
+    await userSays({ world, id: 'outbox-user-1', text: 'map every area of ledger-core' });
+    await autoTurnEndsWithBlock({ world, block: SIX_SCOUTS });
+
+    await endFirstChild({ world });
+
+    expect(world.state.ports.routingRequests.at(-1)?.fields.effort).toBe('low');
+  });
 });

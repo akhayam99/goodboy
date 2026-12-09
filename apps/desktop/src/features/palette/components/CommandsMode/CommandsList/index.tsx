@@ -64,9 +64,7 @@ export const CommandsList = ({
       >
         {noMatch === null ? null : (
           <li role="presentation" className="flex h-8 shrink-0 items-center px-default">
-            <p className="min-w-0 truncate text-body text-muted-foreground">
-              Nothing matches “{noMatch.query}”.
-            </p>
+            <EmptyLine>Nothing matches “{noMatch.query}”.</EmptyLine>
           </li>
         )}
         {sections.length === 0 && noMatch === null ? (

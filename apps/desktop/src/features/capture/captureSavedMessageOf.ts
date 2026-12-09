@@ -11,7 +11,7 @@ export type CaptureSavedMessage = Readonly<{
   message: string;
 }>;
 
-const titleOf = ({ entry, now }: Params): string => {
+const savedTitleOf = ({ entry, now }: Params): string => {
   switch (entry.kind) {
     case 'todo':
       return 'Saved as a todo';
@@ -29,6 +29,6 @@ const titleOf = ({ entry, now }: Params): string => {
 };
 
 export const captureSavedMessageOf = ({ entry, now }: Params): CaptureSavedMessage => ({
-  title: titleOf({ entry, now }),
+  title: savedTitleOf({ entry, now }),
   message: entry.text,
 });

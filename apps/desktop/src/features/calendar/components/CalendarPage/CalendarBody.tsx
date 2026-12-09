@@ -1,4 +1,3 @@
-import type { WeekGridMoreParams } from '@goodboy/ui';
 import type { CalendarEvent } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import type { CalendarView, SelectEventParams } from '../../calendarView';
@@ -24,7 +23,6 @@ type Props = {
   readonly nowNext: NowNextLine | null;
   readonly selectedId: string | null;
   readonly onSelect: (params: SelectEventParams) => void;
-  readonly onMore: (params: WeekGridMoreParams) => void;
 };
 
 export const CalendarBody = ({
@@ -39,7 +37,6 @@ export const CalendarBody = ({
   nowNext,
   selectedId,
   onSelect,
-  onMore,
 }: Props) => {
   const sourceCount = useAppStore((state) => state.calendarSources.length);
   const sourcesError = useAppStore((state) => state.calendarSourcesError);
@@ -84,7 +81,6 @@ export const CalendarBody = ({
             events={events}
             selectedId={selectedId}
             onSelect={onSelect}
-            onMore={onMore}
           />
         </div>
       ) : null}

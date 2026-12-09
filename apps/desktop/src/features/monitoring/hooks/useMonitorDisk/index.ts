@@ -1,5 +1,6 @@
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
+import { usePoll } from '../../../../shared/lib/usePoll';
 import { useAppStore } from '../../../../store';
 import type { DiskParams } from '../../sessionGroupsOf';
 
@@ -20,15 +21,12 @@ export const useMonitorDisk = ({ paths }: Params): MonitorDisk => {
   );
   const pathsKey = paths.join('\n');
 
-  useEffect(() => {
-    const watched = pathsKey === '' ? [] : pathsKey.split('\n');
-    void refreshMonitorDisk({ paths: watched });
-    const timer = window.setInterval(
-      () => void refreshMonitorDisk({ paths: watched }),
-      DISK_EVERY_MS,
-    );
-    return () => window.clearInterval(timer);
-  }, [pathsKey, refreshMonitorDisk]);
+  usePoll({
+    run: () => void refreshMonitorDisk({ paths: pathsKey === '' ? [] : pathsKey.split('\n') }),
+    everyMs: DISK_EVERY_MS,
+    gate: 'visible',
+    restartKey: pathsKey,
+  });
 
   return useMemo(() => {
     const byPath = new Map(paths.map((path, index) => [path, bytes[index] ?? null]));

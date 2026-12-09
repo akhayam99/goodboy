@@ -3,8 +3,7 @@
   "workspaces": {
     ".": {
       "entry": ["package.json", "scripts/boot-timing.mjs", "scripts/make-perf-fixture.mjs"],
-      "ignore": ["scripts/rules/forbiddenPatterns.d.mts"],
-      "ignoreBinaries": ["cwebp", "preview"]
+      "ignore": ["scripts/rules/forbiddenPatterns.d.mts"]
     },
     "apps/desktop": {
       "entry": ["src/__tests__/regressions/console-guard/*.fixture.ts"],
@@ -67,8 +66,7 @@
     },
     "website": {
       "entry": ["src/prerender/renderSite.tsx"],
-      "project": ["src/**/*.{ts,tsx}", "src/**/*.css"],
-      "ignoreDependencies": ["tailwindcss"]
+      "project": ["src/**/*.{ts,tsx}"]
     }
   },
   "ignoreExportsUsedInFile": true

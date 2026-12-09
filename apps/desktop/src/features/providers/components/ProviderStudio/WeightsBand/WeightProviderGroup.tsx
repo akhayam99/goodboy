@@ -34,7 +34,11 @@ export const WeightProviderGroup = ({
   const isCut = rows.length > SHOWN_LIMIT && !isAll;
   const shown = isCut ? rows.slice(0, SHOWN_WHEN_CUT) : rows;
   return (
-    <section aria-label={PROVIDER_LABEL[provider]} className="flex min-w-0 flex-col gap-tight">
+    <div
+      role="group"
+      aria-label={PROVIDER_LABEL[provider]}
+      className="flex min-w-0 flex-col gap-tight"
+    >
       <header className="flex min-w-0 items-center gap-tight px-1 text-meta text-muted-foreground">
         <ProviderGlyph id={provider} size={ICON_SIZE.control} />
         <span className="min-w-0 flex-1 truncate">{PROVIDER_LABEL[provider]}</span>
@@ -57,6 +61,6 @@ export const WeightProviderGroup = ({
           {`Show ${rows.length - SHOWN_WHEN_CUT} more ${PROVIDER_LABEL[provider]} models`}
         </Button>
       ) : null}
-    </section>
+    </div>
   );
 };

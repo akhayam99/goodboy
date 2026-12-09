@@ -492,3 +492,89 @@ describe('resolveStepRouting with an old CLI', () => {
     expect(routing.model).not.toBe('gpt-6.2-sol');
   });
 });
+
+describe('resolveStepRouting reads a step pin as the weight of its model', () => {
+  const pinned = (model: string) =>
+    step({ role: 'scout', providerOverride: 'codex', modelOverride: model });
+  const scope = {
+    defaultProvider: 'anthropic' as const,
+    connected: ['anthropic', 'codex'] as const,
+    policy: [
+      { id: 'anthropic' as const, state: 'on' as const },
+      { id: 'codex' as const, state: 'on' as const },
+    ],
+  };
+
+  it('plans the default model of that weight without a scope', () => {
+    const heavy = resolveStepRouting({
+      step: pinned('gpt-6.2-astra'),
+      kind: 'scout',
+      roleModels: null,
+      sessionProvider: 'anthropic',
+    });
+    const role = resolveStepRouting({
+      step: step({ role: 'scout' }),
+      kind: 'scout',
+      roleModels: null,
+      sessionProvider: 'anthropic',
+    });
+
+    expect(weightClassOfKey({ provider: heavy.provider, key: heavy.model })).toBe('heavy');
+    expect(weightClassOfKey({ provider: role.provider, key: role.model })).toBe('light');
+  });
+
+  it('falls back to the role default when the pinned model has no weight', () => {
+    const retired = resolveStepRouting({
+      step: pinned('model-that-is-gone'),
+      kind: 'scout',
+      roleModels: null,
+      sessionProvider: 'anthropic',
+    });
+    const role = resolveStepRouting({
+      step: step({ role: 'scout' }),
+      kind: 'scout',
+      roleModels: null,
+      sessionProvider: 'anthropic',
+    });
+
+    expect(retired).toEqual(role);
+  });
+
+  it('picks a model of that weight by availability in a scope', () => {
+    const routing = resolveStepRouting({
+      step: pinned('gpt-6.2-astra'),
+      kind: 'scout',
+      roleModels: null,
+      sessionProvider: 'anthropic',
+      scope,
+    });
+
+    expect(weightClassOfKey({ provider: routing.provider, key: routing.model })).toBe('heavy');
+  });
+
+  it('never picks a provider that is Off, and lets the step size win over the pin', () => {
+    const off = resolveStepRouting({
+      step: pinned('gpt-6.2-astra'),
+      kind: 'scout',
+      roleModels: null,
+      sessionProvider: 'anthropic',
+      scope: {
+        ...scope,
+        policy: [
+          { id: 'anthropic', state: 'on' },
+          { id: 'codex', state: 'off' },
+        ],
+      },
+    });
+    const sized = resolveStepRouting({
+      step: { ...pinned('gpt-6.2-astra'), size: 'small' },
+      kind: 'scout',
+      roleModels: null,
+      sessionProvider: 'anthropic',
+      scope,
+    });
+
+    expect(off.provider).toBe('anthropic');
+    expect(weightClassOfKey({ provider: sized.provider, key: sized.model })).toBe('light');
+  });
+});

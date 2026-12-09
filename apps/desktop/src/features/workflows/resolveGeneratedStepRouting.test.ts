@@ -71,4 +71,26 @@ describe('resolveGeneratedStepRouting', () => {
     expect(routing.pick).toBeNull();
     expect(routing.taskProfile).toBeNull();
   });
+
+  it('keeps the effort of a heavy step whose model is missing or unknown', () => {
+    const missing = resolveGeneratedStepRouting({
+      routing: { effort: 'high', difficulty: 'heavy' },
+      promptPrefix: 'Plan it.',
+      emittingProvider: 'anthropic',
+    });
+    const unknown = resolveGeneratedStepRouting({
+      routing: { provider: 'anthropic', model: 'not-a-model', effort: 'high', difficulty: 'heavy' },
+      promptPrefix: 'Plan it.',
+      emittingProvider: 'anthropic',
+    });
+    const refused = resolveGeneratedStepRouting({
+      routing: { effort: 'turbo', difficulty: 'heavy' },
+      promptPrefix: 'Plan it.',
+      emittingProvider: 'anthropic',
+    });
+
+    expect(missing.pick).toEqual({ size: 'large', effort: 'high' });
+    expect(unknown.pick).toEqual({ size: 'large', effort: 'high' });
+    expect(refused.pick).toEqual({ size: 'large', effort: null });
+  });
 });

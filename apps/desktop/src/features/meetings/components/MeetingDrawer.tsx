@@ -1,22 +1,21 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { DrawerFrame, SkeletonText } from '@goodboy/ui';
 import type { MeetingId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { useMeetingDetail } from '../hooks/useMeetingDetail';
-import type { MeetingTab } from '../meetingTab';
 import { MeetingActions } from './MeetingActions';
 import { MeetingLiveBar } from './MeetingLiveBar';
 import { MeetingPanel } from './MeetingPanel';
 
 type Props = {
   readonly meetingId: MeetingId;
-  readonly tab: MeetingTab;
   readonly fromEventId: string | null;
+  readonly notice?: ReactNode;
   readonly onClose: () => void;
 };
 
-export const MeetingDrawer = ({ meetingId, tab, fromEventId, onClose }: Props) => {
+export const MeetingDrawer = ({ meetingId, fromEventId, notice, onClose }: Props) => {
   const { detail, meeting, isDeleted, prepare, meta, minutes } = useMeetingDetail({ meetingId });
   const isLoaded = useAppStore((state) => state.meetingPage?.meetingId === meetingId);
   const deleteMeetingWithUndo = useAppStore((state) => state.deleteMeetingWithUndo);
@@ -33,10 +32,12 @@ export const MeetingDrawer = ({ meetingId, tab, fromEventId, onClose }: Props) =
     <DrawerFrame
       title={meeting?.titleSnapshot ?? 'Meeting'}
       icon={CONCEPT_ICONS.meetings}
-      meta={meta}
+      titleContent={
+        <span className="min-w-0 truncate text-body text-muted-foreground">Meeting</span>
+      }
       page={{
         label: 'Open the meeting page',
-        onOpen: () => void useAppStore.getState().viewMeeting({ meetingId, tab }),
+        onOpen: () => void useAppStore.getState().viewMeeting({ meetingId }),
       }}
       back={
         fromEventId === null
@@ -51,26 +52,25 @@ export const MeetingDrawer = ({ meetingId, tab, fromEventId, onClose }: Props) =
                 }),
             }
       }
-      toolbar={detail === null ? undefined : <MeetingLiveBar detail={detail} prepare={prepare} />}
+      toolbar={detail === null ? undefined : <MeetingLiveBar detail={detail} />}
       onClose={onClose}
     >
-      <div data-meeting-drawer={meetingId} className="flex min-w-0 flex-col gap-default p-default">
+      <div data-meeting-drawer={meetingId} className="flex min-w-0 flex-col gap-section p-default">
+        <header className="flex min-w-0 flex-col gap-tight">
+          <h2 className="text-title text-foreground">{meeting?.titleSnapshot ?? 'Meeting'}</h2>
+          {meta === undefined ? null : (
+            <p className="text-body tabular-nums text-muted-foreground">{meta}</p>
+          )}
+        </header>
         {meeting === null && !isDeleted ? (
           <SkeletonText lines={3} label="Opening the meeting" />
         ) : null}
+        {notice}
         <MeetingPanel
           meetingId={meetingId}
           detail={detail}
           isDeleted={isDeleted}
           prepare={prepare}
-          tab={tab}
-          onTab={(next) =>
-            useAppStore.getState().openDrawer({
-              kind: 'calendar-meeting',
-              sessionId: null,
-              payload: { meetingId, tab: next, fromEventId },
-            })
-          }
         />
         {detail === null ? null : (
           <MeetingActions
