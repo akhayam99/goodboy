@@ -7,6 +7,7 @@ import {
   type CommitResult,
 } from '../../../store/runtime/state-writes/commitAfterConfirm';
 import type { ChipCall } from './callChipTypes';
+import { findRejoinMeeting } from './findRejoinMeeting';
 
 type Params = {
   readonly call: ChipCall;
@@ -18,18 +19,23 @@ export const ensureMeetingOfCall = ({ call, now }: Params): Promise<CommitResult
     get: useAppStore.getState,
     failureTitle: "Couldn't start transcribing",
     target: {},
-    step: () =>
-      ensureMeeting({
+    step: async () => {
+      const earlier = await findRejoinMeeting({ call, now });
+      if (earlier !== null) {
+        return earlier;
+      }
+      return ensureMeeting({
         db: tauriDatabase,
         meeting: {
           ...call.key,
           id: brandId<MeetingId>({ value: crypto.randomUUID() }),
           titleSnapshot: call.title,
           startAt: call.start,
-          endAt: call.end,
+          endAt: call.link === null ? Math.max(call.start, now) : call.end,
           createdAt: now,
           updatedAt: now,
         },
-      }),
+      });
+    },
     commit: () => undefined,
   });

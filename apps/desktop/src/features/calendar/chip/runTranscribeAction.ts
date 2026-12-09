@@ -5,6 +5,7 @@ import { abandonTranscribeStart } from './abandonTranscribeStart';
 import { applyChipInput } from './applyChipInput';
 import type { TranscribeAction } from './callChipTranscribeTypes';
 import { useCallChipStore } from './callChipStore';
+import { closeAdHocMeetingEnd } from './closeAdHocMeetingEnd';
 import { discardEmptyAdHocMeeting } from './discardEmptyAdHocMeeting';
 import { useCallChipTranscribeStore, type TranscribeIntent } from './callChipTranscribeStore';
 import type { ChipCall } from './callChipTypes';
@@ -119,6 +120,7 @@ const run = async ({ action, snapshot, title, now }: Params): Promise<void> => {
         title,
         isAuto: action.isAuto === true,
       });
+      await closeAdHocMeetingEnd({ meetingKey: action.meetingKey, now });
       await discardEmptyAdHocMeeting({ meetingKey: action.meetingKey });
     }
     return;

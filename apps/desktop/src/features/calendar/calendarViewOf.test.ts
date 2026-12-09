@@ -8,7 +8,6 @@ import {
 import { calendarViewOf } from './calendarViewOf';
 import { calendarWindowOf } from './calendarWindowOf';
 import { dayStartOf } from './dayStartOf';
-import { hiddenRowsOf } from './hiddenRowsOf';
 import { monthCellsOf } from './monthCellsOf';
 import { calendarWeekOf } from './calendarWeekOf';
 
@@ -192,18 +191,6 @@ describe('monthCellsOf', () => {
     expect(cells.filter((cell) => cell.isInShownRange).map((cell) => cell.date)).toEqual([
       2, 3, 4, 5, 6, 7, 8,
     ]);
-  });
-});
-
-describe('hiddenRowsOf', () => {
-  it('lists the folded meetings by start, titled by their role', () => {
-    const rows = hiddenRowsOf({
-      events: [eventOf({ id: 'b', day: 2, hour: 15 }), eventOf({ id: 'a', day: 2, hour: 14 })],
-      roles: ROLES,
-      keys: ['a', 'b'],
-    });
-
-    expect(rows.map((row) => row.title)).toEqual(['a', 'b']);
   });
 });
 

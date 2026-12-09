@@ -1564,7 +1564,8 @@ CREATE TABLE meeting_reports (
   actions_json TEXT NOT NULL CHECK (json_valid(actions_json) AND json_type(actions_json) = 'array'),
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
-);
+, ask TEXT NOT NULL DEFAULT '', sections TEXT NOT NULL DEFAULT '[]'
+  CHECK (json_valid(sections) AND json_type(sections) = 'array'));
 
 CREATE TABLE "reminders" (
   id TEXT PRIMARY KEY,

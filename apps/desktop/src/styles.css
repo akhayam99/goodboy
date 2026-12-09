@@ -165,6 +165,10 @@
   --color-provider-github: oklch(0.88 0 0);
   --color-provider-slack: #bf7cc4;
 
+  --cal-tint: 30%;
+  --cal-tint-past: 14%;
+  --cal-tint-selected: 42%;
+  --cal-weekend: color-mix(in oklch, black 26%, transparent);
   --color-identity-1: oklch(0.74 0.1 172);
   --color-identity-2: oklch(0.74 0.1 240);
   --color-identity-3: oklch(0.74 0.1 285);
@@ -250,6 +254,8 @@
   --text-chip: 11px;
   --text-chip--line-height: 16px;
   --text-chip--font-weight: 500;
+  --text-block: 13px;
+  --text-block--line-height: 16px;
   --text-ui: 13px;
   --text-ui--line-height: 20px;
 
@@ -870,6 +876,10 @@ html[data-theme='light'] {
   --color-provider-gitlab: oklch(0.56 0.18 45);
   --color-provider-github: oklch(0.24 0 0);
   --color-provider-slack: #4a154b;
+  --cal-tint: 21%;
+  --cal-tint-past: 11%;
+  --cal-tint-selected: 30%;
+  --cal-weekend: color-mix(in oklch, black 3.2%, transparent);
   --color-identity-1: oklch(0.51 0.098 172);
   --color-identity-2: oklch(0.51 0.11 240);
   --color-identity-3: oklch(0.51 0.11 285);

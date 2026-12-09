@@ -430,6 +430,8 @@ pub fn run() {
             meeting_recorder::commands::meeting_recorder_set_mic,
             meeting_recorder::commands::meeting_recorder_resume,
             meeting_recorder::commands::meeting_recorder_stop,
+            meeting_recorder::commands::meeting_recorder_move_captures,
+            meeting_recorder::commands::meeting_recorder_undo_move,
             meeting_recorder::presence::commands::call_presence_snapshot,
             meeting_recorder::presence::commands::call_presence_watch,
             transcribe::commands::transcribe_model_status,

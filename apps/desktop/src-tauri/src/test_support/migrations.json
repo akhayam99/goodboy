@@ -1034,5 +1034,9 @@
   {
     "version": 259,
     "sql": "\nALTER TABLE workspaces ADD COLUMN model_weights TEXT;\n"
+  },
+  {
+    "version": 260,
+    "sql": "\nALTER TABLE meeting_reports ADD COLUMN ask TEXT NOT NULL DEFAULT '';\nALTER TABLE meeting_reports ADD COLUMN sections TEXT NOT NULL DEFAULT '[]'\n  CHECK (json_valid(sections) AND json_type(sections) = 'array');\n"
   }
 ]

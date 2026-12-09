@@ -330,11 +330,6 @@ const ENTRIES: ReadonlyArray<Entry> = [
     drawer: { kind: 'calendar-event', sessionId: null, payload: { eventId: 'gone' } },
   },
   {
-    kind: 'calendar-more',
-    region: 'More',
-    drawer: { kind: 'calendar-more', sessionId: null, payload: { keys: [] } },
-  },
-  {
     kind: 'calendar-add',
     region: 'Add a link',
     drawer: { kind: 'calendar-add', sessionId: null, payload: null },
@@ -352,7 +347,7 @@ const ENTRIES: ReadonlyArray<Entry> = [
       sessionId: null,
       payload: {
         meetingId: brandId<MeetingId>({ value: 'meeting-acme' }),
-        tab: 'notes',
+
         fromEventId: null,
       },
     },

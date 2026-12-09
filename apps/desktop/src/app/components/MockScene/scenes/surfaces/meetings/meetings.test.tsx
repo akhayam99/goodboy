@@ -107,16 +107,18 @@ describe('the meeting scenes', () => {
     const bar = document.querySelector<HTMLElement>('[data-meeting-bar]');
     expect(bar).not.toBeNull();
     expect(page.contains(bar)).toBe(false);
-    within(bar ?? document.body).getByRole('button', { name: 'Regenerate' });
+    screen.getByRole('button', { name: 'Write report' });
     within(actions ?? document.body).getByRole('button', { name: 'Meeting actions' });
   });
 
-  it('opens a meeting on its notes', async () => {
+  it('opens a meeting with notes, transcript and report on one page', async () => {
     mount({ id: 'meeting-notes' });
 
     await screen.findByText('Dov wants the migration merged before the cutover.', {}, WAIT);
     screen.getByText('Ask Ana for the ledger-core numbers by Wednesday.');
-    expect(screen.getByRole('tab', { name: 'Notes' }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.queryByRole('tab')).toBeNull();
+    screen.getByRole('heading', { name: 'Transcript' });
+    screen.getByRole('heading', { name: 'Report' });
   });
 
   it('shows the transcript with two named speakers and the mic as You', async () => {
@@ -138,6 +140,8 @@ describe('the meeting scenes', () => {
     await screen.findByText(/The payments-api rollout is ready for Thursday/, {}, WAIT);
     screen.getByRole('heading', { name: 'Decisions' });
     screen.getByRole('heading', { name: 'Actions' });
+    screen.getByRole('heading', { name: 'Open questions' });
+    screen.getByText('You asked: Decisions, who owns what, and what is still open');
     screen.getByText('Ship the payments-api rollout on Thursday morning.');
     screen.getByText('Confirm the ledger-core numbers');
   });

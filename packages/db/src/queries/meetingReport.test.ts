@@ -33,6 +33,8 @@ const REPORT: MeetingReport = {
   summary: 'Ship payments-api on Friday.',
   decisionsJson: '["Ship on Friday"]',
   actionsJson: '[{"text":"Tell notify-relay"}]',
+  ask: 'A decision log with owners',
+  sectionsJson: '[{"kind":"open_questions","items":["Who tells ledger-core?"]}]',
   createdAt: 50,
   updatedAt: 50,
 };

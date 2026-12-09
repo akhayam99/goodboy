@@ -8,7 +8,6 @@ import type {
   SessionId,
 } from '@goodboy/types';
 import type { ExploreEntry } from '../../../features/explore/explore';
-import type { MeetingTab } from '../../../features/meetings/meetingTab';
 import type { TerminalTabId } from '../../../shared/types/terminal';
 
 export type ArtifactDrawerTab = 'details' | 'chat';
@@ -138,10 +137,6 @@ export type DrawerContent =
       readonly payload: { readonly eventId: string };
     }
   | {
-      readonly kind: 'calendar-more';
-      readonly payload: { readonly keys: ReadonlyArray<string> };
-    }
-  | {
       readonly kind: 'calendar-add';
       readonly payload: null;
     }
@@ -153,7 +148,6 @@ export type DrawerContent =
       readonly kind: 'calendar-meeting';
       readonly payload: {
         readonly meetingId: MeetingId;
-        readonly tab: MeetingTab;
         readonly fromEventId: string | null;
       };
     }
@@ -197,7 +191,7 @@ export const WORKSPACE_TOOL_KINDS: ReadonlyArray<WorkspaceToolKind> = [
 type SessionlessToolKind = Exclude<WorkspaceToolKind, 'pull-request'>;
 
 export type CalendarDrawerKind =
-  'calendar-event' | 'calendar-more' | 'calendar-add' | 'calendar-meeting' | 'calendar-notes';
+  'calendar-event' | 'calendar-add' | 'calendar-meeting' | 'calendar-notes';
 
 export type DrawerRequest =
   | (Exclude<DrawerContent, { readonly kind: CalendarDrawerKind }> & {

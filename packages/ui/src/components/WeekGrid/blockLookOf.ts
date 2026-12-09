@@ -3,9 +3,13 @@ import type { WeekGridPhase, WeekGridReply } from './types';
 export type BlockLook = {
   readonly className: string;
   readonly background: string | null;
+  readonly backgroundImage: string | null;
+  readonly selectedBackground: string | null;
+  readonly barColor: string;
+  readonly barOpacity: number;
   readonly isStruck: boolean;
   readonly labelClassName: string;
-  readonly isDotMuted: boolean;
+  readonly timeClassName: string;
 };
 
 type Params = {
@@ -14,86 +18,102 @@ type Params = {
   readonly color: string;
 };
 
-const MUTED = 'border-border-soft text-muted-foreground hover:border-border';
+const MUTED_BAR = 'var(--color-faint-foreground)';
 const LABEL_MUTED = 'text-muted-foreground';
+const TIME_QUIET = 'text-muted-foreground';
+const SOLID_BAR = 1;
+const PAST_BAR = 0.55;
 
 type MixParams = {
   readonly tone: string;
-  readonly share: number;
+  readonly share: string;
 };
 
 const mixOf = ({ tone, share }: MixParams): string =>
-  `color-mix(in oklch, ${tone} ${share}%, var(--color-background))`;
+  `color-mix(in oklch, ${tone} ${share}, var(--color-background))`;
+
+type StripeParams = {
+  readonly color: string;
+};
+
+const stripesOf = ({ color }: StripeParams): string =>
+  `repeating-linear-gradient(135deg, color-mix(in oklch, ${color} 26%, transparent) 0, color-mix(in oklch, ${color} 26%, transparent) 2px, transparent 2px, transparent 7px)`;
 
 export const blockLookOf = ({ phase, reply, color }: Params): BlockLook => {
-  if (reply === 'cancelled') {
+  if (reply === 'cancelled' || reply === 'declined') {
     return {
-      className: 'border-transparent text-muted-foreground',
+      className: 'text-muted-foreground',
       background: 'transparent',
+      backgroundImage: null,
+      selectedBackground: null,
+      barColor: MUTED_BAR,
+      barOpacity: PAST_BAR,
       isStruck: true,
       labelClassName: LABEL_MUTED,
-      isDotMuted: true,
-    };
-  }
-  if (reply === 'declined') {
-    return {
-      className: MUTED,
-      background: 'transparent',
-      isStruck: true,
-      labelClassName: LABEL_MUTED,
-      isDotMuted: true,
+      timeClassName: 'text-faint-foreground',
     };
   }
   if (phase === 'past') {
     return {
-      className: MUTED,
-      background: 'transparent',
+      className: 'text-muted-foreground',
+      background: mixOf({ tone: color, share: 'var(--cal-tint-past)' }),
+      backgroundImage: null,
+      selectedBackground: mixOf({ tone: color, share: 'var(--cal-tint-selected)' }),
+      barColor: color,
+      barOpacity: PAST_BAR,
       isStruck: false,
       labelClassName: LABEL_MUTED,
-      isDotMuted: true,
+      timeClassName: TIME_QUIET,
     };
   }
   if (phase === 'live') {
     return {
-      className: 'border-primary text-foreground ring-1 ring-inset ring-primary',
-      background: mixOf({ tone: 'var(--color-primary)', share: 11 }),
+      className: 'text-foreground',
+      background: mixOf({ tone: 'var(--color-primary)', share: '24%' }),
+      backgroundImage: null,
+      selectedBackground: mixOf({ tone: 'var(--color-primary)', share: '34%' }),
+      barColor: 'var(--color-primary)',
+      barOpacity: SOLID_BAR,
       isStruck: false,
       labelClassName: 'text-primary',
-      isDotMuted: false,
+      timeClassName: 'text-primary',
     };
   }
   if (phase === 'soon') {
     return {
-      className: 'border-warning-edge text-foreground ring-2 ring-warning-subtle',
-      background: mixOf({ tone: 'var(--color-warning)', share: 9 }),
+      className: 'text-foreground',
+      background: mixOf({ tone: 'var(--color-warning)', share: '22%' }),
+      backgroundImage: null,
+      selectedBackground: mixOf({ tone: 'var(--color-warning)', share: '32%' }),
+      barColor: 'var(--color-warning)',
+      barOpacity: SOLID_BAR,
       isStruck: false,
       labelClassName: 'text-warning',
-      isDotMuted: false,
+      timeClassName: 'text-warning',
     };
   }
-  if (reply === 'waiting') {
+  if (reply === 'waiting' || reply === 'maybe') {
     return {
-      className: 'border-dashed border-primary-edge text-foreground',
+      className: 'text-foreground outline outline-1 -outline-offset-1 outline-border',
       background: 'var(--color-background)',
-      isStruck: false,
-      labelClassName: 'text-primary',
-      isDotMuted: false,
-    };
-  }
-  if (reply === 'maybe') {
-    return {
-      className: 'border-dashed border-border text-foreground hover:border-faint-foreground',
-      background: mixOf({ tone: color, share: 16 }),
+      backgroundImage: stripesOf({ color }),
+      selectedBackground: mixOf({ tone: color, share: 'var(--cal-tint-selected)' }),
+      barColor: color,
+      barOpacity: SOLID_BAR,
       isStruck: false,
       labelClassName: LABEL_MUTED,
-      isDotMuted: true,
+      timeClassName: TIME_QUIET,
     };
   }
   return {
-    className: 'border-border-soft text-foreground hover:border-border',
-    background: mixOf({ tone: color, share: 16 }),
+    className: 'text-foreground',
+    background: mixOf({ tone: color, share: 'var(--cal-tint)' }),
+    backgroundImage: null,
+    selectedBackground: mixOf({ tone: color, share: 'var(--cal-tint-selected)' }),
+    barColor: color,
+    barOpacity: SOLID_BAR,
     isStruck: false,
     labelClassName: LABEL_MUTED,
-    isDotMuted: false,
+    timeClassName: TIME_QUIET,
   };
 };

@@ -61,7 +61,6 @@ export const DRAWER_KINDS = {
   'lead-notes': READER,
   'lead-agents': READER,
   'calendar-event': READER,
-  'calendar-more': READER,
   'calendar-add': READER,
   'calendar-meeting': READER,
   'calendar-notes': READER,

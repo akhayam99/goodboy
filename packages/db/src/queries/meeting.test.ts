@@ -10,12 +10,15 @@ import type { Database } from '../client';
 import { insertRow } from '../test-helpers/migration-rows';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import {
+  closeMeetingEnd,
   deleteMeeting,
   deleteMeetingIfNoCapture,
   ensureMeeting,
   listMeetingsInRange,
   readMeeting,
   readMeetingByKey,
+  rekeyMeeting,
+  setMeetingSpan,
 } from './meeting';
 
 const SOURCE = brandId<CalendarSourceId>({ value: 'src-1' });
@@ -221,5 +224,105 @@ describe('meeting queries', () => {
     expect(await deleteMeetingIfNoCapture({ db, meetingId: kept.id })).toBe(false);
     expect(await db.select('SELECT id FROM meetings')).toEqual([{ id: 'mtg-kept' }]);
     expect(await db.select('SELECT id FROM meeting_captures')).toEqual([{ id: 'cap-1' }]);
+  });
+
+  it('writes the real end of a meeting and never puts it before the start', async () => {
+    const db = await makeMigratedTestDatabase();
+    const adhoc: Meeting = { ...STANDUP, sourceId: null, eventUid: 'adhoc:slack:1:1000' };
+    await ensureMeeting({ db, meeting: adhoc });
+
+    expect(await closeMeetingEnd({ db, meetingId: adhoc.id, endAt: 1800, now: 30 })).toBe(true);
+    expect((await readMeeting({ db, meetingId: adhoc.id }))?.endAt).toBe(1800);
+    await closeMeetingEnd({ db, meetingId: adhoc.id, endAt: 500, now: 31 });
+    expect((await readMeeting({ db, meetingId: adhoc.id }))?.endAt).toBe(1000);
+    expect(
+      await closeMeetingEnd({
+        db,
+        meetingId: brandId<MeetingId>({ value: 'gone' }),
+        endAt: 9,
+        now: 1,
+      }),
+    ).toBe(false);
+  });
+  it('moves a meeting onto another key and moves it back with what it returned', async () => {
+    const db = await makeMigratedTestDatabase();
+    await seedSources({ db });
+    const call: Meeting = {
+      ...STANDUP,
+      id: brandId<MeetingId>({ value: 'mtg-call' }),
+      sourceId: null,
+      eventUid: 'adhoc:discord:1',
+      titleSnapshot: 'Discord call',
+      startAt: 1100,
+      endAt: 1900,
+    };
+    await ensureMeeting({ db, meeting: call });
+
+    const attached = await rekeyMeeting({ db, meetingId: call.id, to: STANDUP, now: 50 });
+    expect(attached).toEqual({ status: 'rekeyed', previous: call });
+    expect(await readMeeting({ db, meetingId: call.id })).toEqual({
+      ...STANDUP,
+      id: call.id,
+      updatedAt: 50,
+    });
+
+    if (attached.status !== 'rekeyed') {
+      throw new Error('expected a rekeyed outcome');
+    }
+    await rekeyMeeting({ db, meetingId: call.id, to: attached.previous, now: 60 });
+    expect(await readMeeting({ db, meetingId: call.id })).toEqual({ ...call, updatedAt: 60 });
+  });
+
+  it('refuses to move a meeting onto a key another meeting holds', async () => {
+    const db = await makeMigratedTestDatabase();
+    await seedSources({ db });
+    await ensureMeeting({ db, meeting: STANDUP });
+    const call: Meeting = {
+      ...STANDUP,
+      id: brandId<MeetingId>({ value: 'mtg-call' }),
+      sourceId: null,
+      eventUid: 'adhoc:discord:1',
+    };
+    await ensureMeeting({ db, meeting: call });
+
+    expect(await rekeyMeeting({ db, meetingId: call.id, to: STANDUP, now: 50 })).toEqual({
+      status: 'taken',
+    });
+    expect(await readMeeting({ db, meetingId: call.id })).toEqual(call);
+    expect(
+      await rekeyMeeting({
+        db,
+        meetingId: brandId<MeetingId>({ value: 'nope' }),
+        to: STANDUP,
+        now: 50,
+      }),
+    ).toEqual({ status: 'missing' });
+  });
+
+  it('sets the whole span of a meeting and never ends before it starts', async () => {
+    const db = await makeMigratedTestDatabase();
+    await seedSources({ db });
+    await ensureMeeting({ db, meeting: STANDUP });
+
+    expect(
+      await setMeetingSpan({ db, meetingId: STANDUP.id, startAt: 500, endAt: 3000, now: 70 }),
+    ).toBe(true);
+    expect(await readMeeting({ db, meetingId: STANDUP.id })).toEqual({
+      ...STANDUP,
+      startAt: 500,
+      endAt: 3000,
+      updatedAt: 70,
+    });
+    await setMeetingSpan({ db, meetingId: STANDUP.id, startAt: 800, endAt: 100, now: 71 });
+    expect((await readMeeting({ db, meetingId: STANDUP.id }))?.endAt).toBe(800);
+    expect(
+      await setMeetingSpan({
+        db,
+        meetingId: brandId<MeetingId>({ value: 'nope' }),
+        startAt: 1,
+        endAt: 2,
+        now: 1,
+      }),
+    ).toBe(false);
   });
 });

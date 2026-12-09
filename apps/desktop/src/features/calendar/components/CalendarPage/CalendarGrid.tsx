@@ -1,6 +1,8 @@
-import { EmptyLine, WeekGrid, type WeekGridMoreParams } from '@goodboy/ui';
+import { EmptyLine, WeekGrid } from '@goodboy/ui';
 import type { CalendarEvent } from '@goodboy/types';
 import { useJoinEvent } from '../../hooks/useJoinEvent';
+import { moreRowsOf } from '../../moreRowsOf';
+import { CalendarMorePopover } from '../CalendarMorePopover';
 import { EventMarks } from '../../../meetings/EventMarks';
 import type { CalendarViewModel } from '../../calendarViewOf';
 import type { CalendarView, SelectEventParams } from '../../calendarView';
@@ -11,10 +13,9 @@ type Props = {
   readonly events: ReadonlyArray<CalendarEvent>;
   readonly selectedId: string | null;
   readonly onSelect: (params: SelectEventParams) => void;
-  readonly onMore: (params: WeekGridMoreParams) => void;
 };
 
-export const CalendarGrid = ({ model, span, events, selectedId, onSelect, onMore }: Props) => {
+export const CalendarGrid = ({ model, span, events, selectedId, onSelect }: Props) => {
   const onJoin = useJoinEvent({ events });
   const only = model.days[0];
   const isDayEmpty =
@@ -35,13 +36,22 @@ export const CalendarGrid = ({ model, span, events, selectedId, onSelect, onMore
           toMinute={model.window.toMinute}
           width={model.gridWidth}
           lanesMax={model.fit.lanesMax}
+          overlap={model.fit.overlap}
           nowMinute={model.window.nowMinute}
           nowLabel={model.window.nowLabel}
           scrollToMinute={model.window.scrollToMinute}
           scrollKey={model.scrollKey}
           selectedKey={selectedId}
           onSelect={({ key }) => onSelect({ id: key })}
-          onMore={onMore}
+          renderMore={({ dayKey, keys, close }) => (
+            <CalendarMorePopover
+              list={moreRowsOf({ day: model.days.find((day) => day.key === dayKey), keys })}
+              onPick={(key) => {
+                close();
+                onSelect({ id: key });
+              }}
+            />
+          )}
           onJoin={onJoin}
           renderMarks={renderMarks}
         />

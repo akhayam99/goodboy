@@ -28,6 +28,7 @@ impl From<StoreError> for RecorderError {
             StoreError::MeetingGone => {
                 RecorderError::Refused("this meeting was deleted".to_string())
             }
+            StoreError::Refused(reason) => RecorderError::Refused(reason.to_string()),
             StoreError::Failed(reason) => {
                 RecorderError::Failed(format!("the transcript store failed: {reason}"))
             }

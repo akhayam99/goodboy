@@ -455,7 +455,7 @@ describe('the event drawer on the calendar page', () => {
     expect(drawerKind()).toBe('calendar-event');
   });
 
-  it('opens the hidden meetings of a plus chip in the drawer, then one of them', async () => {
+  it('opens the meetings of a plus chip in a popover, then one of them in the drawer', async () => {
     stubStoryInvoke({
       calendar_list_events: () => ({ items: [SYNC, ...STACK], failedSources: [] }),
     });
@@ -464,13 +464,14 @@ describe('the event drawer on the calendar page', () => {
 
     fireEvent.click(chip ?? document.body);
 
-    const list = await screen.findByRole('region', { name: /^At \d{2}:\d{2}$/ });
-    expect(drawerKind()).toBe('calendar-more');
+    const list = await screen.findByRole('dialog', { name: /\d+ more at this time/ });
+    expect(drawerKind()).toBeNull();
     fireEvent.click(within(list).getAllByRole('button', { name: /^\d{2}:\d{2} / })[0] ?? list);
 
     await waitFor(() => expect(drawerKind()).toBe('calendar-event'));
     const open = useAppStore.getState().drawer;
     expect(open?.kind === 'calendar-event' ? open.payload.eventId : null).toMatch(/^stack-/);
+    expect(screen.queryByRole('dialog', { name: /\d+ more at this time/ })).toBeNull();
   });
 
   it('reopens the drawer on Back after the page was left', async () => {

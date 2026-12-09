@@ -1,6 +1,7 @@
 use serde::Serialize;
 
 use super::capture::Channel;
+use super::capture_move::{MoveReceipt, MoveRequest};
 
 pub(crate) mod echo_text;
 #[cfg(test)]
@@ -53,6 +54,7 @@ impl CaptureState {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum StoreError {
     MeetingGone,
+    Refused(&'static str),
     Failed(String),
 }
 
@@ -87,6 +89,14 @@ pub(crate) trait TranscriptStore: Send + Sync {
     fn count(&self, meeting_key: &str) -> Result<usize, StoreError>;
 
     fn first_started_at(&self, meeting_key: &str) -> Result<Option<i64>, StoreError>;
+
+    fn move_captures(&self, _request: &MoveRequest) -> Result<MoveReceipt, StoreError> {
+        Err(StoreError::Refused("move_unsupported"))
+    }
+
+    fn undo_move(&self, _receipt: &MoveReceipt) -> Result<(), StoreError> {
+        Err(StoreError::Refused("move_unsupported"))
+    }
 }
 
 #[cfg(test)]

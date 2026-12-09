@@ -431,7 +431,7 @@ export type {
   WeekGridDay,
   WeekGridJoinParams,
   WeekGridMarksParams,
-  WeekGridMoreParams,
+  WeekGridMoreRenderParams,
   WeekGridPhase,
   WeekGridReply,
   WeekGridSelectParams,
@@ -544,10 +544,14 @@ export {
   CAL_GUTTER_PX,
   CAL_HOUR_PX,
   CAL_LANE_MIN_PX,
-  CAL_MORE_PX,
   calendarFitOf,
 } from './calendarGeometry';
-export type { CalendarDaysShown, CalendarFit, CalendarSpan } from './calendarGeometry';
+export type {
+  CalendarDaysShown,
+  CalendarFit,
+  CalendarOverlap,
+  CalendarSpan,
+} from './calendarGeometry';
 export { HeaderActions } from './components/HeaderActions';
 
 export { Disclosure } from './components/Disclosure';

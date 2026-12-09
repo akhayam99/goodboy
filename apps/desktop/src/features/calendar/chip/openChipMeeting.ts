@@ -14,7 +14,6 @@ export const openChipMeeting = async ({ meetingKey }: Params): Promise<void> => 
   }
   await openMeetingDrawer({
     meetingId: brandId<MeetingId>({ value: meetingKey }),
-    tab: 'transcript',
     fromEventId: null,
   });
 };

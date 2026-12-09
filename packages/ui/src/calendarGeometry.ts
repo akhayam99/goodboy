@@ -1,14 +1,32 @@
-export const CAL_HOUR_PX = 52;
+export const CAL_HOUR_PX = 64;
 
 export const CAL_GUTTER_PX = 52;
 
 export const CAL_COL_MIN_PX = 112;
 
-export const CAL_LANE_MIN_PX = 76;
+export const CAL_LANE_MIN_PX = 240;
 
-export const CAL_BLOCK_MIN_PX = 22;
+export const CAL_BLOCK_MIN_PX = 20;
 
-export const CAL_MORE_PX = 30;
+export const CAL_MORE_WIDE_PX = 26;
+
+export const CAL_MORE_NARROW_PX = 20;
+
+export const CAL_MORE_HEIGHT_PX = 20;
+
+export const CAL_MORE_GAP_PX = 4;
+
+export const CAL_STACK_OFFSET_PX = 16;
+
+export const CAL_STACK_OFFSET_NARROW_PX = 6;
+
+export const CAL_STACK_DROP_PX = 24;
+
+export const CAL_STACK_MAX = 2;
+
+export const CAL_NARROW_COLUMN_PX = 140;
+
+export const CAL_MORE_POPOVER_PX = 328;
 
 export const CAL_DAY_MAX_PX = 880;
 
@@ -18,7 +36,7 @@ const FIVE_MIN_CONTENT_PX = 612;
 
 const ONE_MAX_CONTENT_PX = 400;
 
-const WEEK_LANES_MAX = 2;
+const WEEK_LANES_MAX = CAL_STACK_MAX;
 
 const DAY_LANES_MAX = 4;
 
@@ -26,9 +44,12 @@ export type CalendarSpan = 'week' | 'day';
 
 export type CalendarDaysShown = 1 | 3 | 5 | 7;
 
+export type CalendarOverlap = 'stack' | 'lanes';
+
 export type CalendarFit = {
   readonly days: CalendarDaysShown;
   readonly lanesMax: number;
+  readonly overlap: CalendarOverlap;
 };
 
 type FitParams = {
@@ -53,10 +74,11 @@ const daysOf = ({ contentWidth, gridWidth }: DaysParams): CalendarDaysShown => {
 
 export const calendarFitOf = ({ contentWidth, span }: FitParams): CalendarFit => {
   if (span === 'day') {
-    return { days: 1, lanesMax: DAY_LANES_MAX };
+    return { days: 1, lanesMax: DAY_LANES_MAX, overlap: 'lanes' };
   }
   return {
     days: daysOf({ contentWidth, gridWidth: contentWidth }),
     lanesMax: WEEK_LANES_MAX,
+    overlap: 'stack',
   };
 };

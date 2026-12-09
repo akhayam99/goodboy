@@ -22,7 +22,7 @@ export const MeetingsHost = () => {
     }
     if (meetingsView.kind === 'meeting' && meetingsView.meetingId === target) {
       if (useAppStore.getState().meetingPage?.meetingId !== target) {
-        void viewMeeting({ meetingId: target, tab: meetingsView.tab });
+        void viewMeeting({ meetingId: target });
       }
       return;
     }
@@ -33,7 +33,7 @@ export const MeetingsHost = () => {
     return <MeetingsPage />;
   }
   if (view.kind === 'meeting') {
-    return <MeetingPage key={view.meetingId} meetingId={view.meetingId} initialTab={view.tab} />;
+    return <MeetingPage key={view.meetingId} meetingId={view.meetingId} />;
   }
   return null;
 };

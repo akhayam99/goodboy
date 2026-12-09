@@ -2,7 +2,6 @@ import { EmptyLine, SkeletonText } from '@goodboy/ui';
 import { useAppStore } from '../../store';
 import { MeetingRow } from './components/MeetingRow';
 import { useMeetingsLoad } from './hooks/useMeetingsLoad';
-import { meetingTabOf } from './meetingTabOf';
 
 const EMPTY_LINE = 'No meeting notes yet.';
 
@@ -26,11 +25,6 @@ export const MeetingsDrawerList = () => {
             onOpen={() =>
               void useAppStore.getState().openMeetingDrawer({
                 meetingId: state.meeting.id,
-                tab: meetingTabOf({
-                  startAt: state.meeting.startAt,
-                  endAt: state.meeting.endAt,
-                  now: Date.now(),
-                }),
                 fromEventId: null,
               })
             }

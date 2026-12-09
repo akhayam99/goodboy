@@ -138,7 +138,7 @@ describe('transcript order across the two channels', () => {
   it('shows the Transcript tab in time order, You before Call on a tie, a resumed capture last', async () => {
     await openTranscript();
     const { container } = render(<MeetingsHost />);
-    fireEvent.click(await screen.findByRole('tab', { name: 'Transcript' }));
+    await screen.findByRole('heading', { name: 'Transcript' });
     await screen.findByText('Mic zero');
 
     expect(rowsOf(container)).toEqual(IN_ORDER);

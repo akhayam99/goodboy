@@ -221,6 +221,28 @@ const REPORT_ROW = {
     { text: 'Confirm the ledger-core numbers', owner: 'Ana Harborline' },
     { text: 'Post the rollback steps in the channel', owner: 'Dov Cascadia' },
   ]),
+  ask: 'Decisions, who owns what, and what is still open',
+  sections: JSON.stringify([
+    {
+      kind: 'summary',
+      text: 'The payments-api rollout is ready for Thursday. Dov owns the cutover once the notify-relay migration is merged, and the old path stays for one week.',
+    },
+    {
+      kind: 'decisions',
+      items: [
+        { text: 'Ship the payments-api rollout on Thursday morning.', owner: null, when: null },
+        { text: 'Keep the old path for one week after the cutover.', owner: null, when: null },
+      ],
+    },
+    {
+      kind: 'actions',
+      items: [
+        { text: 'Confirm the ledger-core numbers', owner: 'Ana Harborline' },
+        { text: 'Post the rollback steps in the channel', owner: 'Dov Cascadia' },
+      ],
+    },
+    { kind: 'open_questions', items: ['Who signs off the notify-relay migration?'] },
+  ]),
   created_at: CLOCK.ms({ at: '2026-11-27T10:20:00.000Z' }),
   updated_at: CLOCK.ms({ at: '2026-11-27T10:20:00.000Z' }),
 };
@@ -233,6 +255,8 @@ const REPORT_OF_ONBOARDING = {
   summary: 'Acme walked the new developer through the repository and the first task.',
   decisions_json: '[]',
   actions_json: '[]',
+  ask: '',
+  sections: '[]',
 };
 
 type NoteRow = {

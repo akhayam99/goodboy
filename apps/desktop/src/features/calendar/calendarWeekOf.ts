@@ -4,6 +4,8 @@ import { formatClock } from '../../shared/utils/time/formatClock';
 import { formatIntl } from '../../shared/utils/time/formatIntl';
 import { formatWeekday } from '../../shared/utils/time/formatWeekday';
 import { calendarIdentity } from '../session/timeline/calendarIdentity';
+import type { MeetingState } from '../meetings/meetingStateOf';
+import { adhocEventOf } from './adhocEventOf';
 import { dayStartOf } from './dayStartOf';
 import { eventCardOf } from './eventCardOf';
 import { eventKindOf } from './eventKindOf';
@@ -17,6 +19,7 @@ export type CalendarWeek = {
 type Params = {
   readonly events: ReadonlyArray<CalendarEvent>;
   readonly roles: ReadonlyArray<CalendarRoleEntry>;
+  readonly adhoc?: ReadonlyArray<MeetingState>;
   readonly now: number;
   readonly shown: number;
   readonly days: number;
@@ -119,6 +122,7 @@ const isWeekendDay = ({ dayStart }: WeekendParams): boolean => {
 export const calendarWeekOf = ({
   events,
   roles,
+  adhoc = [],
   now,
   shown,
   days: count,
@@ -141,10 +145,17 @@ export const calendarWeekOf = ({
         .filter((event) => isOnDay({ event, dayStart, dayEnd }))
         .sort((first, second) => first.title.localeCompare(second.title))
         .map((event) => allDayOf({ event, roles })),
-      blocks: timed
-        .filter((event) => isOnDay({ event, dayStart, dayEnd }))
-        .sort((first, second) => first.start - second.start)
-        .map((event) => blockOf({ event, roles, dayStart, now })),
+      blocks: [
+        ...timed
+          .filter((event) => isOnDay({ event, dayStart, dayEnd }))
+          .map((event) => ({ at: event.start, block: blockOf({ event, roles, dayStart, now }) })),
+        ...adhoc.flatMap((state) => {
+          const block = adhocEventOf({ state, dayStart, dayEnd, now });
+          return block === null ? [] : [{ at: state.meeting.startAt, block }];
+        }),
+      ]
+        .sort((first, second) => first.at - second.at)
+        .map((entry) => entry.block),
     };
   });
   return { days, isEmpty: !days.some((day) => hasEventsOf({ day })) };

@@ -3,6 +3,9 @@ import type { ProviderId } from '@goodboy/types';
 import type { ReportAction, ReportOutput } from './reportTypes';
 
 import { REPORT_COPY } from './reportCopy';
+import { reportLegacyOf } from './reportLegacyOf';
+import { reportSectionsFromLegacy } from './reportSectionsFromLegacy';
+import { reportSectionsOf } from './reportSectionsOf';
 
 type Params = {
   readonly providerId: ProviderId;
@@ -83,6 +86,13 @@ export const reportOutputOf = ({ providerId, stdout }: Params): ReportOutput => 
     throw new Error(REPORT_COPY.invalidLine);
   }
   const record = replyObjectOf({ value: parsed });
+  if (record !== null && record['sections'] !== undefined) {
+    const sections = reportSectionsOf({ value: record['sections'] });
+    if (sections === null) {
+      throw new Error(REPORT_COPY.invalidLine);
+    }
+    return { ...reportLegacyOf({ sections }), sections };
+  }
   const summary = record?.['summary'];
   const decisions = textsOf({ value: record?.['decisions'] ?? [] });
   const actions = actionsOf({ value: record?.['actions'] ?? [] });
@@ -94,5 +104,6 @@ export const reportOutputOf = ({ providerId, stdout }: Params): ReportOutput => 
   ) {
     throw new Error(REPORT_COPY.invalidLine);
   }
-  return { summary: summary.trim(), decisions, actions };
+  const legacy = { summary: summary.trim(), decisions, actions };
+  return { ...legacy, sections: reportSectionsFromLegacy(legacy) };
 };

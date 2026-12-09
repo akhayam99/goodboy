@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { brandId, type MeetingId } from '@goodboy/types';
 import { useAppStore } from '../../../../../../store';
-import type { MeetingTab } from '../../../../../../features/meetings/meetingTab';
 import type { CalendarNotesTab } from '../../../../../../store/slices/drawer/state';
 import { AppFrame } from '../../audit/AppFrame';
 import { seedFrameChromeStubs } from '../../audit/frameSeed';
@@ -20,7 +19,7 @@ type Props = {
   readonly variant: CalendarSceneVariant;
   readonly width?: number;
   readonly isDockOpen?: boolean;
-  readonly meetingTab?: MeetingTab;
+  readonly isMeetingOpen?: boolean;
   readonly notesTab?: CalendarNotesTab;
 };
 
@@ -45,7 +44,7 @@ export const CalendarScene = ({
   variant,
   width,
   isDockOpen = false,
-  meetingTab,
+  isMeetingOpen = false,
   notesTab,
 }: Props) => {
   const [isReady, setIsReady] = useState(false);
@@ -54,7 +53,7 @@ export const CalendarScene = ({
     seedBoardScene();
     seedFrameChromeStubs();
     installCalendarScene({ variant });
-    if (meetingTab !== undefined || notesTab !== undefined) {
+    if (isMeetingOpen || notesTab !== undefined) {
       const meetings = meetingsSceneAnswerOf();
       const calendar = calendarSceneAnswerOf({ variant });
       mockSceneIpc((command, payload) => meetings(command, payload) ?? calendar(command, payload));
@@ -64,10 +63,9 @@ export const CalendarScene = ({
       seedCalendarDock();
     }
     useAppStore.getState().navigate({ studio: { kind: 'calendar' } });
-    if (meetingTab !== undefined) {
+    if (isMeetingOpen) {
       void useAppStore.getState().openMeetingDrawer({
         meetingId: brandId<MeetingId>({ value: SYNC_ID }),
-        tab: meetingTab,
         fromEventId: null,
       });
     }
@@ -77,7 +75,7 @@ export const CalendarScene = ({
         .openDrawer({ kind: 'calendar-notes', sessionId: null, payload: { tab: notesTab } });
     }
     setIsReady(true);
-  }, [variant, isDockOpen, meetingTab, notesTab]);
+  }, [variant, isDockOpen, isMeetingOpen, notesTab]);
 
   useSceneClicks({
     isReady,

@@ -27,7 +27,6 @@ export type MeetingBarView = Readonly<{
   text: string;
   hint: string | null;
   actions: ReadonlyArray<MeetingBarAction>;
-  hasReport: boolean;
 }>;
 
 type Params = {
@@ -87,7 +86,7 @@ export const meetingBarOf = ({
   isBlocked,
   isConsenting,
 }: Params): MeetingBarView => {
-  const base = { moment, dot: null, isPulsing: false, hint: null, hasReport: false };
+  const base = { moment, dot: null, isPulsing: false, hint: null };
   const start = barActionOf({
     key: 'start',
     label: 'Start transcribing',
@@ -178,7 +177,6 @@ export const meetingBarOf = ({
   return {
     ...base,
     text: `Saved, ${minutes} min`,
-    hasReport: true,
     actions: [],
   };
 };

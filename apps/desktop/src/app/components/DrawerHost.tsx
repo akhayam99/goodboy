@@ -140,7 +140,6 @@ const renderDrawer = ({ drawer, isReading, closeDrawer, openDrawer }: RenderPara
       return <ReviewCommentDrawerHost />;
     case 'calendar-add':
     case 'calendar-event':
-    case 'calendar-more':
     case 'calendar-meeting':
     case 'calendar-notes':
       return renderCalendarDrawer({ drawer, closeDrawer, openDrawer });

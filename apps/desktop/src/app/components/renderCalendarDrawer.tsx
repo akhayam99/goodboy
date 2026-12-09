@@ -3,7 +3,7 @@ import type { CalendarDrawerKind, DrawerRequest } from '../../store/slices/drawe
 import { drawerKey } from '../../store/slices/drawer/drawerKey';
 import { CalendarAddDrawer } from '../../features/calendar/components/CalendarAddDrawer';
 import { CalendarEventDrawer } from '../../features/calendar/components/CalendarEventDrawer';
-import { CalendarMoreDrawer } from '../../features/calendar/components/CalendarMoreDrawer';
+import { CalendarMeetingAttach } from './CalendarMeetingAttach';
 import { NotesDrawer } from '../../features/calendar/components/NotesDrawer';
 import { MeetingDrawer } from '../../features/meetings/components/MeetingDrawer';
 
@@ -29,17 +29,6 @@ export const renderCalendarDrawer = ({
           onClose={closeDrawer}
         />
       );
-    case 'calendar-more':
-      return (
-        <CalendarMoreDrawer
-          key={drawerKey(drawer)}
-          keys={drawer.payload.keys}
-          onPick={(eventId) =>
-            openDrawer({ kind: 'calendar-event', sessionId: null, payload: { eventId } })
-          }
-          onClose={closeDrawer}
-        />
-      );
     case 'calendar-add':
       return <CalendarAddDrawer key={drawerKey(drawer)} onClose={closeDrawer} />;
     case 'calendar-notes':
@@ -49,8 +38,8 @@ export const renderCalendarDrawer = ({
         <MeetingDrawer
           key={drawerKey(drawer)}
           meetingId={drawer.payload.meetingId}
-          tab={drawer.payload.tab}
           fromEventId={drawer.payload.fromEventId}
+          notice={<CalendarMeetingAttach meetingId={drawer.payload.meetingId} />}
           onClose={closeDrawer}
         />
       );

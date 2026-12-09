@@ -204,7 +204,6 @@ describe('the meeting page history', () => {
     expect(useAppStore.getState().meetingsView).toEqual({
       kind: 'meeting',
       meetingId: acme,
-      tab: 'notes',
     });
   });
 
@@ -218,21 +217,20 @@ describe('the meeting page history', () => {
 });
 
 describe('the meeting drawer', () => {
-  it('opens on the tab its request names and keeps a tab change in the request', async () => {
+  it('opens one page with notes, transcript and report and no tabs', async () => {
     const acme = await meetingOf({ event: ACME });
     useAppStore.getState().navigate({ studio: { kind: 'calendar' } });
     render(<DrawerHost slot="detail" />);
 
     await act(() =>
-      useAppStore
-        .getState()
-        .openMeetingDrawer({ meetingId: acme, tab: 'notes', fromEventId: null }),
+      useAppStore.getState().openMeetingDrawer({ meetingId: acme, fromEventId: null }),
     );
     await waitFor(() => expect(pageTitle()).toBe('Acme onboarding'));
 
-    fireEvent.click(screen.getByRole('tab', { name: 'Report' }));
-
-    expect(drawerPayload()).toEqual({ meetingId: acme, tab: 'report', fromEventId: null });
+    expect(drawerPayload()).toEqual({ meetingId: acme, fromEventId: null });
+    expect(screen.queryByRole('tab')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Transcript' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Report' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Open the meeting page' }));
 
@@ -240,7 +238,6 @@ describe('the meeting drawer', () => {
     expect(useAppStore.getState().meetingsView).toEqual({
       kind: 'meeting',
       meetingId: acme,
-      tab: 'report',
     });
   });
 
@@ -251,12 +248,10 @@ describe('the meeting drawer', () => {
     const shown: Array<string | null> = [];
     const unsubscribe = useAppStore.subscribe(() => shown.push(pageTitle()));
 
-    const first = useAppStore
-      .getState()
-      .openMeetingDrawer({ meetingId: acme, tab: 'notes', fromEventId: null });
+    const first = useAppStore.getState().openMeetingDrawer({ meetingId: acme, fromEventId: null });
     const second = useAppStore
       .getState()
-      .openMeetingDrawer({ meetingId: northwind, tab: 'report', fromEventId: null });
+      .openMeetingDrawer({ meetingId: northwind, fromEventId: null });
     await Promise.all([first, second]);
     unsubscribe();
 
@@ -271,9 +266,7 @@ describe('the meeting drawer', () => {
     render(<DrawerHost slot="detail" />);
 
     await act(() =>
-      useAppStore
-        .getState()
-        .openMeetingDrawer({ meetingId: acme, tab: 'notes', fromEventId: ACME.id }),
+      useAppStore.getState().openMeetingDrawer({ meetingId: acme, fromEventId: ACME.id }),
     );
     fireEvent.click(await screen.findByRole('button', { name: /Back to event/ }));
 
@@ -303,9 +296,7 @@ describe('the meeting drawer', () => {
     );
 
     await act(() =>
-      useAppStore
-        .getState()
-        .openMeetingDrawer({ meetingId: acme, tab: 'transcript', fromEventId: null }),
+      useAppStore.getState().openMeetingDrawer({ meetingId: acme, fromEventId: null }),
     );
     await screen.findByText(SPOKEN);
     fireEvent.click(await screen.findByRole('button', { name: 'Stop' }));
@@ -326,9 +317,7 @@ describe('the meeting drawer', () => {
     render(<DrawerHost slot="detail" />);
 
     await act(() =>
-      useAppStore
-        .getState()
-        .openMeetingDrawer({ meetingId: northwind, tab: 'transcript', fromEventId: null }),
+      useAppStore.getState().openMeetingDrawer({ meetingId: northwind, fromEventId: null }),
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Meeting actions' }));
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete transcript' }));
@@ -351,9 +340,7 @@ describe('the meeting drawer after a delete', () => {
     useAppStore.getState().navigate({ studio: { kind: 'calendar' } });
     render(<DrawerHost slot="detail" />);
     await act(() =>
-      useAppStore
-        .getState()
-        .openMeetingDrawer({ meetingId: northwind, tab: 'transcript', fromEventId: null }),
+      useAppStore.getState().openMeetingDrawer({ meetingId: northwind, fromEventId: null }),
     );
     fireEvent.click(await screen.findByRole('button', { name: 'Meeting actions' }));
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Delete transcript' }));
@@ -397,7 +384,7 @@ describe('Open meeting on the Now chip', () => {
 
     await waitFor(() => expect(drawerPayload()).not.toBeNull());
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'calendar' });
-    expect(drawerPayload()).toEqual({ meetingId: acme, tab: 'transcript', fromEventId: null });
+    expect(drawerPayload()).toEqual({ meetingId: acme, fromEventId: null });
   });
 });
 
@@ -409,7 +396,7 @@ describe('Open meeting on the call chip', () => {
     await act(() => openChipMeeting({ meetingKey: acme }));
 
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'calendar' });
-    expect(drawerPayload()).toEqual({ meetingId: acme, tab: 'transcript', fromEventId: null });
+    expect(drawerPayload()).toEqual({ meetingId: acme, fromEventId: null });
     await waitFor(() => expect(pageTitle()).toBe('Acme onboarding'));
   });
 });

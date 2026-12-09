@@ -1,5 +1,7 @@
 import { useCallback, useEffect } from 'react';
 import { useAppStore } from '../../../../store';
+import { adhocMeetingIdOf, ADHOC_KEY_PREFIX } from '../../adhocEventOf';
+import { brandId, type MeetingId } from '@goodboy/types';
 import { calendarEntryOf } from '../../../../store/slices/drawer/calendar/calendarEntryOf';
 import { isCalendarDrawer } from '../../../../store/slices/drawer/calendar/isCalendarDrawer';
 
@@ -7,14 +9,9 @@ type EventParams = {
   readonly id: string;
 };
 
-type MoreParams = {
-  readonly keys: ReadonlyArray<string>;
-};
-
 type CalendarDrawers = {
   readonly selectedId: string | null;
   readonly openEvent: (params: EventParams) => void;
-  readonly openMore: (params: MoreParams) => void;
   readonly openAdd: () => void;
   readonly isNotesOpen: boolean;
   readonly toggleNotes: () => void;
@@ -32,6 +29,9 @@ const closeCalendarDrawers = (): void => {
 export const useCalendarDrawers = (): CalendarDrawers => {
   const selectedId = useAppStore((state) => {
     const entry = calendarEntryOf({ state });
+    if (entry?.kind === 'calendar-meeting') {
+      return `${ADHOC_KEY_PREFIX}${entry.payload.meetingId}`;
+    }
     return entry?.kind === 'calendar-event' ? entry.payload.eventId : null;
   });
 
@@ -40,19 +40,25 @@ export const useCalendarDrawers = (): CalendarDrawers => {
   useEffect(() => closeCalendarDrawers, []);
 
   const openEvent = useCallback(({ id }: EventParams) => {
-    const { openDrawer, closeDrawerEntry } = useAppStore.getState();
+    const { openDrawer, closeDrawerEntry, openMeetingDrawer } = useAppStore.getState();
     const entry = calendarEntryOf({ state: useAppStore.getState() });
+    const meetingId = adhocMeetingIdOf({ key: id });
+    if (meetingId !== null) {
+      if (entry?.kind === 'calendar-meeting' && entry.payload.meetingId === meetingId) {
+        closeDrawerEntry({ entry });
+        return;
+      }
+      void openMeetingDrawer({
+        meetingId: brandId<MeetingId>({ value: meetingId }),
+        fromEventId: null,
+      });
+      return;
+    }
     if (entry?.kind === 'calendar-event' && entry.payload.eventId === id) {
       closeDrawerEntry({ entry });
       return;
     }
     openDrawer({ kind: 'calendar-event', sessionId: null, payload: { eventId: id } });
-  }, []);
-
-  const openMore = useCallback(({ keys }: MoreParams) => {
-    useAppStore
-      .getState()
-      .openDrawer({ kind: 'calendar-more', sessionId: null, payload: { keys } });
   }, []);
 
   const openAdd = useCallback(() => {
@@ -69,5 +75,5 @@ export const useCalendarDrawers = (): CalendarDrawers => {
     openDrawer({ kind: 'calendar-notes', sessionId: null, payload: { tab: 'yourList' } });
   }, []);
 
-  return { selectedId, openEvent, openMore, openAdd, isNotesOpen, toggleNotes };
+  return { selectedId, openEvent, openAdd, isNotesOpen, toggleNotes };
 };

@@ -1,6 +1,5 @@
 import type { CalendarEvent } from '@goodboy/types';
 import { useAppStore } from '../../store';
-import { meetingTabOf } from './meetingTabOf';
 
 type Params = {
   readonly event: CalendarEvent;
@@ -19,7 +18,6 @@ export const openEventMeeting = async ({ event, now }: Params): Promise<void> =>
   }
   await openMeetingDrawer({
     meetingId: result.value.id,
-    tab: meetingTabOf({ startAt: event.start, endAt: event.end, now }),
     fromEventId: event.id,
   });
 };

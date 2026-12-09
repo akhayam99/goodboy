@@ -181,6 +181,8 @@ export const prepareMeetingReport = ({ get }: SliceDeps) => {
           summary: merged.summary,
           decisionsJson: JSON.stringify(merged.decisions),
           actionsJson: JSON.stringify(merged.actions),
+          ask: hint.trim(),
+          sectionsJson: JSON.stringify(merged.sections),
           createdAt: now,
           updatedAt: now,
         };

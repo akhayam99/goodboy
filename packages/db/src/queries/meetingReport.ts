@@ -10,6 +10,8 @@ type ReportRow = {
   readonly summary: string;
   readonly decisions_json: string;
   readonly actions_json: string;
+  readonly ask: string;
+  readonly sections: string;
   readonly created_at: number;
   readonly updated_at: number;
 };
@@ -25,7 +27,7 @@ export const readMeetingReport = async ({
 }: ReadParams): Promise<MeetingReport | null> => {
   const rows = await db.select<ReportRow>(
     `SELECT id, meeting_id, provider, model, words_sent, summary, decisions_json, actions_json,
-       created_at, updated_at
+       ask, sections, created_at, updated_at
      FROM meeting_reports WHERE meeting_id = ?`,
     [meetingId],
   );
@@ -42,6 +44,8 @@ export const readMeetingReport = async ({
     summary: row.summary,
     decisionsJson: row.decisions_json,
     actionsJson: row.actions_json,
+    ask: row.ask,
+    sectionsJson: row.sections,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
@@ -56,8 +60,8 @@ export const saveMeetingReport = async ({ db, report }: SaveParams): Promise<voi
   await db.execute(
     `INSERT INTO meeting_reports
        (id, meeting_id, provider, model, words_sent, summary, decisions_json, actions_json,
-        created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ask, sections, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (meeting_id) DO UPDATE SET
        provider = excluded.provider,
        model = excluded.model,
@@ -65,6 +69,8 @@ export const saveMeetingReport = async ({ db, report }: SaveParams): Promise<voi
        summary = excluded.summary,
        decisions_json = excluded.decisions_json,
        actions_json = excluded.actions_json,
+       ask = excluded.ask,
+       sections = excluded.sections,
        updated_at = excluded.updated_at`,
     [
       report.id,
@@ -75,6 +81,8 @@ export const saveMeetingReport = async ({ db, report }: SaveParams): Promise<voi
       report.summary,
       report.decisionsJson,
       report.actionsJson,
+      report.ask,
+      report.sectionsJson,
       report.createdAt,
       report.updatedAt,
     ],

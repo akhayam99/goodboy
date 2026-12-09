@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react';
-import { CAL_GUTTER_PX, CAL_HOUR_PX } from '../../calendarGeometry';
+import { CAL_GUTTER_PX, CAL_HOUR_PX, type CalendarOverlap } from '../../calendarGeometry';
 import { useRestingScroll } from '../../useRestingScroll';
 import { ScrollFade } from '../ScrollFade';
 import { columnsOf } from './columnsOf';
@@ -8,7 +8,7 @@ import type {
   WeekGridDay,
   WeekGridJoinParams,
   WeekGridMarksParams,
-  WeekGridMoreParams,
+  WeekGridMoreRenderParams,
   WeekGridSelectParams,
 } from './types';
 import { WeekGridDayColumn } from './WeekGridDayColumn';
@@ -20,6 +20,7 @@ type Props = {
   readonly toMinute: number;
   readonly width: number;
   readonly lanesMax: number;
+  readonly overlap: CalendarOverlap;
   readonly ariaLabel: string;
   readonly nowMinute?: number | null;
   readonly nowLabel?: string | null;
@@ -27,7 +28,7 @@ type Props = {
   readonly scrollKey: string;
   readonly selectedKey?: string | null;
   readonly onSelect?: (params: WeekGridSelectParams) => void;
-  readonly onMore?: (params: WeekGridMoreParams) => void;
+  readonly renderMore?: (params: WeekGridMoreRenderParams) => ReactNode;
   readonly onJoin?: (params: WeekGridJoinParams) => void;
   readonly renderMarks?: (params: WeekGridMarksParams) => ReactNode;
 };
@@ -47,6 +48,7 @@ export const WeekGrid = ({
   toMinute,
   width,
   lanesMax,
+  overlap,
   ariaLabel,
   nowMinute = null,
   nowLabel = null,
@@ -54,7 +56,7 @@ export const WeekGrid = ({
   scrollKey,
   selectedKey = null,
   onSelect,
-  onMore,
+  renderMore,
   onJoin,
   renderMarks,
 }: Props) => {
@@ -93,7 +95,7 @@ export const WeekGrid = ({
           template={template}
           selectedKey={selectedKey}
           onSelect={onSelect ?? null}
-          onMore={onMore ?? null}
+          renderMore={renderMore ?? null}
         />
         <div
           className="grid"
@@ -121,7 +123,7 @@ export const WeekGrid = ({
             {nowTop === null || nowLabel === null ? null : (
               <span
                 data-week-now-pill=""
-                className="absolute right-1 z-10 -translate-y-1/2 rounded-sm bg-primary px-1 text-chip tabular-nums text-background"
+                className="absolute right-1 z-10 -translate-y-1/2 flex h-[18px] items-center rounded-full bg-primary-solid px-2 text-chip tabular-nums text-on-primary"
                 style={{ top: nowTop }}
               >
                 {nowLabel}
@@ -135,10 +137,11 @@ export const WeekGrid = ({
               fromMinute={gridFrom}
               columnWidth={widths[index] ?? 0}
               lanesMax={lanesMax}
+              overlap={overlap}
               nowMinute={nowMinute}
               selectedKey={selectedKey}
               onSelect={onSelect ?? null}
-              onMore={onMore ?? null}
+              renderMore={renderMore ?? null}
               onJoin={onJoin ?? null}
               renderMarks={renderMarks ?? null}
             />

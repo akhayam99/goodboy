@@ -7,6 +7,7 @@ use super::capture::{
     gated, Capture, CaptureBackend, CaptureEvent, CaptureFault, CaptureSink, Channel, MicGate,
     CHANNELS, SAMPLE_RATE,
 };
+use super::capture_move::{MoveReceipt, MoveRequest};
 use super::engine::{AudioWindow, TranscriptionEngine};
 use super::error::RecorderError;
 use super::events::EventSink;
@@ -817,6 +818,32 @@ impl Recorder {
             }
         }
         Ok(shared.snapshot())
+    }
+
+    fn require_idle_for(&self, meeting_ids: [&str; 2]) -> Result<(), RecorderError> {
+        let inner = self.shared.lock();
+        let held = inner.machine.meeting_key();
+        let is_busy = inner.machine.state() != RecorderState::Idle
+            && held.is_some_and(|key| meeting_ids.contains(&key));
+        if is_busy {
+            return Err(RecorderError::Refused("capture_live".to_string()));
+        }
+        Ok(())
+    }
+
+    pub(crate) fn move_captures(
+        &self,
+        request: &MoveRequest,
+    ) -> Result<MoveReceipt, RecorderError> {
+        let _gate = self.shared.gate();
+        self.require_idle_for([&request.from_meeting_id, &request.to_meeting_id])?;
+        Ok(self.shared.store.move_captures(request)?)
+    }
+
+    pub(crate) fn undo_move(&self, receipt: &MoveReceipt) -> Result<(), RecorderError> {
+        let _gate = self.shared.gate();
+        self.require_idle_for([&receipt.from_meeting_id, &receipt.to_meeting_id])?;
+        Ok(self.shared.store.undo_move(receipt)?)
     }
 
     pub(crate) fn shutdown(&self) {

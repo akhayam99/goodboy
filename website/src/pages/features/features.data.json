@@ -461,8 +461,8 @@
           "also": "settings"
         },
         {
-          "title": "Create report",
-          "text": "Create report sits on the Report tab and on the card of a meeting that has a transcript.",
+          "title": "Write report",
+          "text": "Write report sits at the top of the Report rail on the meeting page.",
           "group": "Meeting report",
           "also": "create report"
         },

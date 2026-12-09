@@ -84,6 +84,8 @@ export type MeetingReport = Readonly<{
   summary: string;
   decisionsJson: string;
   actionsJson: string;
+  ask: string;
+  sectionsJson: string;
   createdAt: number;
   updatedAt: number;
 }>;

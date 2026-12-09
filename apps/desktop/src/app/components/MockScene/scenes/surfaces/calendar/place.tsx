@@ -19,8 +19,8 @@ export const CALENDAR_PLACE_SCENES = {
   'calendar-week-1728': () => <CalendarScene variant="week" width={WIDTH_1728} />,
   'calendar-week-1728-dock': () => <CalendarScene variant="week" width={WIDTH_1728} isDockOpen />,
   'calendar-open-1280-dock': () => <CalendarScene variant="open" width={WIDTH_1280} isDockOpen />,
-  'calendar-meeting-notes': () => <CalendarScene variant="week" meetingTab="notes" />,
-  'calendar-meeting-transcript': () => <CalendarScene variant="week" meetingTab="transcript" />,
+  'calendar-meeting-notes': () => <CalendarScene variant="week" isMeetingOpen />,
+  'calendar-meeting-transcript': () => <CalendarScene variant="week" isMeetingOpen />,
   'calendar-notes-list': () => <CalendarScene variant="week" notesTab="yourList" />,
   'calendar-notes-meetings': () => <CalendarScene variant="week" notesTab="meetings" />,
 };

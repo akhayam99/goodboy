@@ -67,3 +67,16 @@ describe('calendarFitOf', () => {
     expect(fit.lanesMax).toBe(4);
   });
 });
+
+describe('calendarFitOf overlap', () => {
+  it('stacks overlaps in the week and sets them in lanes in the day', () => {
+    expect(calendarFitOf({ contentWidth: 1258, span: 'week' })).toMatchObject({
+      overlap: 'stack',
+      lanesMax: 2,
+    });
+    expect(calendarFitOf({ contentWidth: 1258, span: 'day' })).toMatchObject({
+      overlap: 'lanes',
+      lanesMax: 4,
+    });
+  });
+});
