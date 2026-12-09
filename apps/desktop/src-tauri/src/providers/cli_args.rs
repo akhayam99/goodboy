@@ -740,7 +740,13 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
                 "--setting-sources".to_string(),
                 claude_setting_sources(args.working_dir).to_string(),
             ]);
-            if !crate::repo_trust::loads_config(args.working_dir) {
+            if let Some(config) = args.claude_mcp_config {
+                v.push("--mcp-config".to_string());
+                v.push(config.to_string());
+            }
+            if args.claude_mcp_config.is_some()
+                || !crate::repo_trust::loads_config(args.working_dir)
+            {
                 v.push(CLAUDE_STRICT_MCP_FLAG.to_string());
             }
             for root in args.writable_roots {
@@ -769,8 +775,8 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
                 v.push(READ_ONLY_CLAUDE_TOOLS.to_string());
             }
             let mut allowed_tools = claude_allowed_tools(args, access);
-            let is_bypass = permission_mode == "bypassPermissions";
-            if !is_bypass {
+            let has_mcp_config = args.claude_mcp_config.is_some();
+            if has_mcp_config {
                 allowed_tools.extend(crate::mcp_read_allowlist::claude_allow_rules());
             }
             if !allowed_tools.is_empty() {
@@ -796,8 +802,9 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
             if let Some(guard) = args.launch_guard {
                 disallowed_tools.extend(guard.denied_tools.iter().cloned());
             }
-            if is_bypass {
-                disallowed_tools.push("mcp__*".to_string());
+            match has_mcp_config {
+                true => disallowed_tools.extend(crate::mcp_read_allowlist::claude_deny_rules()),
+                false => disallowed_tools.push("mcp__*".to_string()),
             }
             v.push("--disallowedTools".to_string());
             v.push(disallowed_tools.join(","));
@@ -1050,6 +1057,7 @@ mod tests {
             can_reach_pull_request: false,
             excludes_tmp: false,
             launch_guard: None,
+            claude_mcp_config: Some("/tmp/goodboy-claude-mcp/run.json"),
         }
     }
 
@@ -1073,6 +1081,7 @@ mod tests {
         let path = dir.to_str().unwrap();
         let args = SpawnOneArgs {
             working_dir: path,
+            claude_mcp_config: None,
             ..spawn_args("acceptEdits", Some("implementer"), &[], &[], &[])
         };
         let held = turn_args("claude", &args);
@@ -1154,10 +1163,9 @@ mod tests {
         ]);
         let args = spawn_args("bypassPermissions", Some("auto"), &allowed, &[], &[]);
         let argv = turn_args("claude", &args);
-        assert_eq!(
-            allowed_of(&argv),
-            strings(&["Read(//ledger-core/apps/billing/**)"])
-        );
+        let mut expected = strings(&["Read(//ledger-core/apps/billing/**)"]);
+        expected.extend(mcp_grants());
+        assert_eq!(allowed_of(&argv), expected);
         let only_search = strings(&["Grep", "Glob"]);
         let bare = spawn_args("default", Some("auto"), &only_search, &[], &[]);
         assert_eq!(allowed_of(&turn_args("claude", &bare)), mcp_grants());
@@ -1291,7 +1299,10 @@ mod tests {
     #[test]
     fn a_turn_with_no_confined_role_builds_the_arguments_it_always_did() {
         let allowed = strings(&["Bash(ls:*)"]);
-        let args = spawn_args("bypassPermissions", None, &allowed, &[], &[]);
+        let args = SpawnOneArgs {
+            claude_mcp_config: None,
+            ..spawn_args("bypassPermissions", None, &allowed, &[], &[])
+        };
         let argv = turn_args("claude", &args);
         assert!(!argv.contains(&"--tools".to_string()));
         assert_eq!(
@@ -1691,11 +1702,7 @@ mod tests {
                     Some(expected),
                     "{mode}"
                 );
-                let is_bypass = mode == "bypassPermissions";
-                match is_bypass {
-                    true => assert!(allowed_of(&argv).is_empty()),
-                    false => assert_eq!(allowed_of(&argv), mcp_grants()),
-                }
+                assert_eq!(allowed_of(&argv), mcp_grants());
                 assert!(argv.iter().all(|arg| !arg.contains("Bash(")));
                 assert!(argv.iter().all(|arg| !arg.contains("query agent")));
                 let denied = value_after(&argv, "--disallowedTools").expect("deny list");
@@ -1714,11 +1721,10 @@ mod tests {
                         "{tool} in {denied}"
                     );
                 }
-                assert_eq!(
-                    denied.split(',').any(|entry| entry == "mcp__*"),
-                    is_bypass,
-                    "{mode}"
-                );
+                assert!(!denied.split(',').any(|entry| entry == "mcp__*"), "{mode}");
+                for rule in crate::mcp_read_allowlist::claude_deny_rules() {
+                    assert!(denied.split(',').any(|entry| entry == rule), "{rule}");
+                }
             }
         }
     }
@@ -1739,15 +1745,49 @@ mod tests {
                     );
                 }
                 assert!(allowed.iter().all(|grant| !grant.contains('*')));
-                assert!(
-                    allowed.contains(&"mcp__figma__get_metadata".to_string())
-                        || mode == "bypassPermissions"
-                );
+                assert!(allowed.contains(&"mcp__figma__get_metadata".to_string()));
                 let denied = value_after(&argv, "--disallowedTools").unwrap_or_default();
-                let is_bypass = denied.split(',').any(|entry| entry == "mcp__*");
-                assert!(is_bypass || allowed.iter().all(|grant| !grant.starts_with("mcp__*")));
+                for tool in ["use_figma", "add_code_connect_map", "generate_figma_design"] {
+                    assert!(
+                        denied
+                            .split(',')
+                            .any(|entry| entry == format!("mcp__figma__{tool}")),
+                        "{tool} in {mode} {role:?}"
+                    );
+                }
             }
         }
+    }
+
+    #[test]
+    fn a_run_with_a_generated_mcp_config_loads_only_that_config() {
+        let args = spawn_args("bypassPermissions", None, &[], &[], &[]);
+        let argv = turn_args("claude", &args);
+        assert_eq!(
+            value_after(&argv, "--mcp-config").as_deref(),
+            Some("/tmp/goodboy-claude-mcp/run.json")
+        );
+        assert_eq!(
+            argv.iter()
+                .filter(|arg| *arg == "--strict-mcp-config")
+                .count(),
+            1
+        );
+    }
+
+    #[test]
+    fn a_run_without_a_generated_config_denies_every_mcp_tool() {
+        let args = SpawnOneArgs {
+            claude_mcp_config: None,
+            ..spawn_args("default", None, &[], &[], &[])
+        };
+        let argv = turn_args("claude", &args);
+        assert!(!argv.contains(&"--mcp-config".to_string()));
+        assert!(allowed_of(&argv).is_empty());
+        assert!(value_after(&argv, "--disallowedTools")
+            .unwrap_or_default()
+            .split(',')
+            .any(|entry| entry == "mcp__*"));
     }
 
     #[test]

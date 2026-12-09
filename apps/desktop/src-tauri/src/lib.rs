@@ -35,6 +35,7 @@ mod explore;
 mod external_terminal;
 #[cfg(all(test, unix))]
 mod fake_cli;
+mod figma_reach;
 mod file_versions;
 mod folder_git;
 mod folder_signals;
@@ -56,6 +57,7 @@ mod live_child;
 mod live_work;
 mod local_image;
 mod logging;
+mod mcp_claude_config;
 mod mcp_read_allowlist;
 mod meeting_recorder;
 mod meeting_report;
@@ -518,6 +520,7 @@ pub fn run() {
             worktree::worktree_git_common_dir,
             cursor_mcp_auth::cursor_mcp_status,
             codex_mcp::codex_mcp_status,
+            figma_reach::figma_reach,
             worktree::worktree_git_dir,
             worktree::worktree_remove_checked,
             worktree::worktree_detach_assessment,

@@ -46,12 +46,15 @@ allow rule, and the call looks like a sign-in problem. The rules live in the
 per-run config of `cursor_config.rs` (`MCP_READ_ALLOWLIST`, read tools only).
 A new server or tool goes into that table with its test, never behind `--force`.
 
-### A Claude deny beats an allow, so MCP reads need the deny gone
+### A Claude deny beats an allow, so MCP is cut by config and by name
 
-`--disallowedTools mcp__*` blocks the exact `mcp__figma__get_metadata` allow, so
-`turn_args` drops it outside Full access and allows the reads of
-`mcp_read_allowlist.rs` by name. In Full access the deny stays and Figma reads
-are off. Never add a wildcard allow: the test refuses one.
+No deny pattern can mean "every MCP tool except these", and a user allow rule
+such as `mcp__github` would reach a read-only role if the blanket deny went away.
+`turn_args` therefore loads only a generated config (`--strict-mcp-config`) and
+denies each Figma write tool by name. A new Figma tool goes into `tools` or
+`write_tools` of `mcp_read_allowlist.rs` the day Figma lists it: an unlisted tool
+is in the config but neither allowed nor denied, and in Full access it would run.
+Never add a wildcard allow, and never copy `headers` or `env` into the config.
 
 ### The Figma link is a context slot row that is not a slot key
 

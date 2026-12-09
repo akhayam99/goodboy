@@ -121,6 +121,7 @@ fn run_scenario(binary: &str, scenario: &Scenario) -> (Run, Vec<String>) {
         can_reach_pull_request: false,
         excludes_tmp: false,
         launch_guard: None,
+        claude_mcp_config: None,
     };
     spawn_one(
         &run.recorder,

@@ -29,7 +29,7 @@ flags. A mode a CLI can't honor runs as the next stricter one, never a looser on
   would break older CLIs
 - **Allow and deny rules** reach Claude only (`--allowedTools`,
   `--disallowedTools`). An Auto child's launch guard deny rules
-  (`launchGuard.deniedTools`) join the end of `--disallowedTools`. In Full access the list ends with `mcp__*`.
+  (`launchGuard.deniedTools`) join the end of `--disallowedTools`. A turn with no generated MCP config (a side job) ends it with `mcp__*`.
   Its offline settings (`launchGuard.env`) reach every CLI through the environment
 
 ### opencode
@@ -75,13 +75,20 @@ One table, `MCP_READ_ALLOWLIST`, names the read tools every provider may call
 `get_design_context`, `get_variable_defs`, and the Linear `get_*` and `list_*`
 tools). The choice never reads the model or the provider weight.
 
-- **Claude**: a turn outside Full access passes `--allowedTools
-mcp__<server>__<tool>` for each entry, one exact name each, for every role,
-  read-only roles included. The `mcp__*` deny is gone there, so a write tool is
-  refused only because no rule allows it in a headless run. In Full access the
-  deny stays: a deny wins over an allow, and no rule can allow reads under it, so
-  Figma reads are off in that mode. Side jobs and summaries keep `mcp__*` denied.
-  A plugin server key `plugin-figma-figma` becomes `mcp__plugin_figma_figma__`
+- **Claude**: every session turn gets a generated MCP config
+  (`mcp_claude_config.rs`) and `--strict-mcp-config`, so only the allowlisted
+  servers load at all and the user's own allow rules for other servers never
+  apply. The config is a private file (mode 0600, in a 0700 folder under the temp
+  directory, one per working folder) holding the Figma entry copied by name from
+  the user's `.claude.json` (the project entry wins over the user entry). Only
+  `type`, `url`, `command` and `args` are copied, never headers or env, and an
+  entry the user does not have is absent. Linear is not in the config: its write
+  tool names are not published, so no deny list can be written for it. The run
+  passes `--allowedTools mcp__figma__<tool>` for each read, and `--disallowedTools`
+  names every Figma write tool (`write_tools` in `mcp_read_allowlist.rs`, from
+  Figma's tool list). A deny wins over Full access too, so writes stay blocked in
+  every mode and Figma reads work in the default mode. Side jobs, summaries and
+  side chats get no config and keep `mcp__*` denied
 - **Cursor**: per-run `Mcp(<server>:<tool>)` rules, below
 - **Codex**: no gate from Goodboy. Codex has `enabled_tools` and
   `disabled_tools` on a server already defined in `config.toml`, but no per-run

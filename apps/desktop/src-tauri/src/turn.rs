@@ -252,6 +252,7 @@ pub(crate) struct SpawnOneArgs<'a> {
     pub can_reach_pull_request: bool,
     pub excludes_tmp: bool,
     pub launch_guard: Option<&'a crate::providers::launch_guard::LaunchGuardArgs>,
+    pub claude_mcp_config: Option<&'a str>,
 }
 
 pub(crate) const PUSH_BLOCK_URL: &str = "goodboy-blocked://history-rewriter";
@@ -733,6 +734,14 @@ fn spawn_turn(app: &AppHandle, args: SpawnArgs) -> Result<String, TurnError> {
         .unwrap_or("default")
         .to_string();
 
+    let claude_mcp_config = match crate::providers::cli_args::Cli::of_binary(binary) {
+        Some(crate::providers::cli_args::Cli::Claude)
+            if args.custom_run.is_none() && args.acp_run.is_none() =>
+        {
+            crate::mcp_claude_config::run_config_for(&args.working_dir)
+        }
+        _ => None,
+    };
     let _spawning = admit_spawn(app, &state, &args)?;
     claim_delivery(&state, &args)?;
     let spawned = spawn_one(
@@ -776,6 +785,7 @@ fn spawn_turn(app: &AppHandle, args: SpawnArgs) -> Result<String, TurnError> {
             can_reach_pull_request: args.can_reach_pull_request,
             excludes_tmp: args.excludes_tmp,
             launch_guard: args.launch_guard.as_ref(),
+            claude_mcp_config: claude_mcp_config.as_deref().and_then(|path| path.to_str()),
         },
     );
     if spawned.is_err() {
@@ -1398,6 +1408,7 @@ mod tests {
             can_reach_pull_request: false,
             excludes_tmp: false,
             launch_guard: None,
+            claude_mcp_config: None,
         };
         assert_eq!(args.run_id, "run-1");
         assert_eq!(args.binary, "echo");
@@ -1442,6 +1453,7 @@ mod tests {
             can_reach_pull_request: false,
             excludes_tmp: false,
             launch_guard: None,
+            claude_mcp_config: None,
         }
     }
 

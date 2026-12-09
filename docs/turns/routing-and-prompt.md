@@ -39,11 +39,12 @@ guards and the kind prompt per provider.
 ### The linked Figma frame
 
 A session with a linked frame (`figma_frame` in `context_slots`) gets one line
-after the shared context on a Claude, Cursor or Codex turn (`figmaFramePromptLine`):
-the url, the figma MCP read tools to use, and no writes. Gemini and Copilot turns
-get no line, because Goodboy lets no MCP tool through for them. A Claude turn in
-Full access gets the line but reads stay blocked there
-([permission-modes.md](../providers/permission-modes.md)).
+after the shared context (`figmaFramePromptLine`): the url, the figma MCP read
+tools to use, and no writes. The line is sent only when the run can reach the
+server (`figma_reach`): Claude when the user's `.claude.json` has a `figma`
+entry, Cursor always (its allowlist), Codex when `codex mcp list` shows an
+enabled `figma` server. Any other provider, and a run without the server, gets no
+line, so the agent is never told to use tools it does not have.
 
 ### History for a provider that keeps none
 
