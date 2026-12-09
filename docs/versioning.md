@@ -104,7 +104,7 @@ Gone already, listed because their rows or keys stay behind:
   (written by 0.39 and earlier) size and fold nothing since 0.40.0: the places
   rail has no width and no fold. Neither key is deleted, so a return to
   0.39 finds its sidebar as it was. `restore-previous-build.test.ts` boots from
-  a folded sidebar 320 wide and finds the rail at 64px with both keys untouched.
+  a folded sidebar 320 wide and finds the sidebar at 232px with both keys untouched.
 - The Skills feature is removed in 0.31.0, with the `<project-root>/.kay/skills`
   read. Skill files in a project folder are no longer scanned or run. The
   `skills` tables stay in the database so a downgrade still finds them.

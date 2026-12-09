@@ -123,7 +123,6 @@ describe('one selected sign across the navigation surfaces', () => {
     expect(readFileSync(join(RAIL_ROOT, 'RailDoor.tsx'), 'utf8')).toContain(
       'isCurrent={place === door.id}',
     );
-    expect(rail?.source).toContain("isCurrent={place === 'new'}");
     expect(railPlace).toContain("place === null ? 'board' : place");
   });
 

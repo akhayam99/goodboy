@@ -86,6 +86,8 @@ const { currentWorkspace, hooks, store, noAttention } = vi.hoisted(() => {
       currentSessionId: null,
       appStudio: null,
       sessionDrafts: {},
+      settings: {},
+      saveSetting: vi.fn(async () => undefined),
       chatStreams: {},
       unreadChatIds: [],
       back: vi.fn(),
@@ -161,14 +163,17 @@ const zones = (container: HTMLElement) =>
   Array.from(container.querySelector('[data-tauri-drag-region]')?.children ?? []);
 
 describe('AppTopBar', () => {
-  it('seats search, pen and Sessions on the left and the live state on the right in one row that drags the window', () => {
+  it('seats the sidebar toggle, search and pen on the left and the live state on the right in one row that drags the window', () => {
     const { container } = renderBar();
     const bar = container.querySelector('[data-tauri-drag-region]');
     const children = zones(container);
 
     expect(bar?.getAttribute('data-tauri-drag-region')).toBe('deep');
     expect(children).toHaveLength(3);
-    expect(children[0]?.contains(screen.getByRole('button', { name: 'Sessions' }))).toBe(true);
+    expect(children[0]?.contains(screen.getByRole('button', { name: 'Hide the sidebar' }))).toBe(
+      true,
+    );
+    expect(screen.queryByRole('button', { name: 'Sessions' })).toBeNull();
     expect(screen.queryByLabelText('Switch workspace: Harborline')).toBeNull();
     expect(children[0]?.contains(screen.getByRole('button', { name: /^Search/ }))).toBe(true);
     expect(children[2]?.contains(screen.getByRole('button', { name: 'New session' }))).toBe(true);
@@ -304,9 +309,6 @@ describe('AppTopBar', () => {
     expect(right?.textContent).not.toContain('Needs you');
     expect(screen.queryByText('Idle')).toBeNull();
     expect(left?.querySelector('[data-sessions-needs-you]')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Sessions' }).getAttribute('aria-label')).toBe(
-      'Sessions',
-    );
     screen.getByTestId('notification-center');
   });
 
@@ -319,7 +321,7 @@ describe('AppTopBar', () => {
   });
 
   it.each([1024, 1280])(
-    'shows a live call as a state of the Now chip at %i wide, with Sessions kept and no new pill',
+    'shows a live call as a state of the Now chip at %i wide, with no new pill',
     (width) => {
       Object.defineProperty(window, 'innerWidth', { value: width, configurable: true });
       hooks.groups = [{ key: 'running', sessions: [ATTENTION_SESSION] }];
@@ -346,9 +348,6 @@ describe('AppTopBar', () => {
       const { container } = renderBar();
       const now = screen.getByRole('button', { name: /^1 session running, Transcribing 12:04$/ });
 
-      expect(zones(container)[0]?.contains(screen.getByRole('button', { name: 'Sessions' }))).toBe(
-        true,
-      );
       expect(zones(container)[2]?.contains(now)).toBe(true);
       expect(now.querySelector('[data-now-transcribing]')?.textContent).toContain('12:04');
       expect(screen.getAllByRole('button', { name: /Transcribing/ })).toHaveLength(1);

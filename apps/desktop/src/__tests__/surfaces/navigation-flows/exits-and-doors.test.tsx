@@ -38,8 +38,8 @@ type Door = {
 
 const DOORS: ReadonlyArray<Door> = [
   { name: 'Tasks', kind: 'inbox', isSidebarPage: true, isRailPlace: true },
-  { name: 'Workflows', kind: 'workflow', isSidebarPage: true, isRailPlace: true },
-  { name: 'Impact', kind: 'impact', isSidebarPage: true, isRailPlace: true },
+  { name: 'Workflows', kind: 'workflow', isSidebarPage: true, isRailPlace: false },
+  { name: 'Impact', kind: 'impact', isSidebarPage: true, isRailPlace: false },
   { name: 'Settings', kind: 'settings', isSidebarPage: false, isRailPlace: true },
   { name: 'Chat', kind: 'chat', isSidebarPage: true, isRailPlace: true },
   { name: 'Monitoring', kind: 'monitoring', isSidebarPage: true, isRailPlace: false },
@@ -106,9 +106,9 @@ const currentMarks = (): ReadonlyArray<string> => {
   return roots.flatMap((root) =>
     root === null
       ? []
-      : Array.from(root.querySelectorAll('[aria-current="page"]')).map(
-          (element) => element.getAttribute('aria-label') ?? element.textContent ?? '',
-        ),
+      : Array.from(root.querySelectorAll('[aria-current="page"]'))
+          .filter((element) => element.closest('[data-tool-rail]') === null)
+          .map((element) => element.getAttribute('aria-label') ?? element.textContent ?? ''),
   );
 };
 
@@ -185,10 +185,10 @@ describe('doors replace the open studio and content links stack', () => {
     });
     const withOneStudio = stack()?.entries.length ?? 0;
     await openDoor({
-      door: { name: 'Workflows', kind: 'workflow', isSidebarPage: true, isRailPlace: true },
+      door: { name: 'Workflows', kind: 'workflow', isSidebarPage: true, isRailPlace: false },
     });
     await openDoor({
-      door: { name: 'Impact', kind: 'impact', isSidebarPage: true, isRailPlace: true },
+      door: { name: 'Impact', kind: 'impact', isSidebarPage: true, isRailPlace: false },
     });
     await openDoor({
       door: { name: 'Chat', kind: 'chat', isSidebarPage: true, isRailPlace: true },

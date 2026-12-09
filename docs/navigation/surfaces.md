@@ -19,9 +19,9 @@ One strip of chrome above, the places rail plus main under it, and no footer.
 - **The strip** is one row with no line under it; the content sheet's edge closes
   it. It renders outside the grid, so no resize, animation or overlay moves it.
 - **The columns** are one grid at saved widths, clamped when read. `AppShell` takes
-  the rail as `leftRail` in an `auto` column sized by the rail itself (64px, 44px
-  under a 1100px window), with no handle and no saved width. The grid holds the rail
-  and the page, nothing else.
+  the sidebar as `leftRail` in an `auto` column sized by the sidebar itself (232px),
+  with no handle and no saved width; the top bar toggle drops it. The grid holds the
+  sidebar and the page, nothing else.
 - **The overlay slots sit inside the grid.** A studio draws inside the content
   sheet over the page it replaces (`AppShell`'s `studio`,
   `[data-studio-slot="content"]`), so the places rail stays live and the drawer
@@ -92,29 +92,29 @@ make room; the head, the tabs and the right rail stay the page's.
 - **The window owns the tools.** What is open stays open from one place to the next
   ([dock-grid.md](dock-grid.md#the-grid-saved-on-the-session)).
 
-## The places rail
+## The sidebar
 
-The places rail (`app/components/ShellLeft/`, on `ShellRail`) is on every screen
-with a workspace, the same shape everywhere; before a workspace exists it keeps only
-its foot ([shell.md](shell.md#the-rail-foot)).
+The sidebar (`app/components/ShellLeft/`, on `ShellRail` in its `sidebar` form) is on
+every screen with a workspace, the same shape everywhere; before a workspace exists
+it keeps only its foot ([shell.md](shell.md#the-sidebar-foot)).
 
-1. **The workspace mark** (`WorkspaceIdentityRow`): the tile with the name under it.
-   ⌘O or a click opens the switcher right of the rail (`SHELL_RAIL_POPOVER`, 12px
-   inside the window); ⌘1 to ⌘9 switch without it.
-2. **New** (⌘N, an outlined tile; a dot and `New session, draft in progress` while a
-   draft waits).
-3. **The places, in one even column** with the same gap between every place, no break and never a line. Every day: Home,
-   Board (⌘⇧H), Tasks, Chat, Calendar. Reference, muted: Workflows and Impact. Set
-   up, at the foot: Accounts, Settings (⌘,) and Help. Each place declares its
-   `group` and its `meaning` in `destinations.ts`; `RAIL_ORDER` there fixes the order
-   and `ShellLeft/columnDoors.ts` reads it.
-4. **Help** at the foot is the Goodboy dog. It opens a small menu: Guide, What's
-   new, Keyboard shortcuts and Report a bug
-   (`ShellLeft/HelpMenu.tsx`).
+1. **The workspace head** (`WorkspaceIdentityRow`): the tile with the name beside
+   it. ⌘O or a click opens a dialog right of the sidebar (`SHELL_RAIL_POPOVER`)
+   with Home, Workflows and Impact, then the switcher; ⌘1 to ⌘9 switch without it.
+2. **The places** (Places section): Board (⌘⇧H), Tasks, Chat and Calendar, one row
+   each, the same gap, never a line. Each place declares its `group` and its
+   `meaning` in `destinations.ts`; `RAIL_ORDER` there fixes the order and
+   `ShellLeft/columnDoors.ts` reads it. There is no New row: New session is in the
+   top bar.
+3. **Pinned** (`PinnedSessions`): the pinned sessions of the workspace, at most five
+   (`PINNED_SHOWN_LIMIT`), each a `PinnedRow` with its status mark and a readable
+   title. The session you have open and have not pinned stands last as a guest row.
+   The last row is Sessions (`N more`, or `All sessions`), which opens the full list.
+4. **The foot**: Accounts, Settings (⌘,), Update while one waits, and the profile row.
 
-Each item is an 18px icon with its name under it. Its tooltip is the name and the
-one-sentence `meaning` of the place ("Chat. Ask about the workspace without
-starting a session."). Ports has no item (`home: 'menu'` in `destinations.ts`).
+Each row is an icon and its name. Its tooltip is the name and the one-sentence
+`meaning` of the place ("Chat. Ask about the workspace without starting a session.").
+Ports has no row (`home: 'menu'` in `destinations.ts`).
 
 - **The mark's count** is the number of sessions that need you in other
   workspaces, amber, or red when one is broken; a dot says another workspace had
@@ -136,8 +136,8 @@ starting a session."). Ports has no item (`home: 'menu'` in `destinations.ts`).
   learned and Goodboy-run ports every 30 seconds (`monitor_snapshot` with a port
   list, merged into the snapshot), only with the window visible and the snapshot
   over 15 seconds old, never beside another scan.
-- **Width.** Under a 1100px window the rail drops to 44px icons, words in the
-  tooltips. It never folds, resizes or saves a width, and no key or page folds it.
+- **Width.** 232px at every window. It never resizes or saves a width; only the top
+  bar toggle hides it.
   An older build's sidebar keys are listed in
   [versioning.md](../versioning.md#retired-state).
 

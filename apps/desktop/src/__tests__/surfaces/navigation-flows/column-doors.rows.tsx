@@ -22,7 +22,27 @@ import {
 
 let clipboardWrites: Array<string> = [];
 
+const WORKSPACE_DOORS: ReadonlyArray<string> = ['home', 'workflows', 'impact'];
+
+const workspaceDoorIn = (id: string): HTMLElement => {
+  const existing = screen.queryByTestId(`workspace-door-${id}`);
+  if (existing !== null) {
+    return existing;
+  }
+  const head = document.querySelector<HTMLElement>(
+    '[data-shell-rail] [data-shell-rail-item="workspace"]',
+  );
+  if (head === null) {
+    throw new Error('The sidebar has no workspace head');
+  }
+  fireEvent.click(head);
+  return screen.getByTestId(`workspace-door-${id}`);
+};
+
 const doorIn = (name: string): HTMLElement => {
+  if (WORKSPACE_DOORS.includes(name)) {
+    return workspaceDoorIn(name);
+  }
   const door = document.querySelector<HTMLElement>(
     `[data-shell-rail] [data-shell-rail-item="${name}"]`,
   );
@@ -30,24 +50,7 @@ const doorIn = (name: string): HTMLElement => {
   return door as HTMLElement;
 };
 
-const createIn = (name: string): HTMLElement => {
-  const button = document.querySelector<HTMLElement>(
-    `[data-shell-rail] [data-shell-rail-item="${name === 'session' ? 'new' : name}"]`,
-  );
-  if (button === null) {
-    throw new Error(`The column has no create button ${name}`);
-  }
-  return button;
-};
-
-const DOOR_ORDER: ReadonlyArray<string> = [
-  'board',
-  'inbox',
-  'chat',
-  'workflows',
-  'impact',
-  'connections',
-];
+const DOOR_ORDER: ReadonlyArray<string> = ['board', 'inbox', 'chat', 'connections'];
 
 const railTool = (name: 'terminal' | 'browser' | 'monitoring'): HTMLElement => {
   return screen.getByTestId(`pane-toggle-${name}`);
@@ -251,7 +254,6 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     lands: both(
       () => studio('Impact'),
       () => heading('Impact'),
-      async () => expect(doorIn('impact').getAttribute('aria-current')).toBe('page'),
     ),
   },
   {
@@ -267,7 +269,11 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
       async () =>
         expect(document.querySelector('[data-shell-rail] [aria-current="page"]')).toBe(null),
       async () =>
-        expect(document.querySelector('[data-top-bar] [aria-label^="Monitoring"]')).toBe(null),
+        expect(
+          Array.from(document.querySelectorAll('[data-top-bar] [aria-current="page"]')).filter(
+            (element) => element.closest('[data-tool-rail]') === null,
+          ),
+        ).toEqual([]),
     ),
   },
   {
@@ -393,15 +399,10 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'rail: new session opens the draft',
+    name: 'top bar: New session opens the draft',
     covers: ['column:new'],
-    open: () => click(createIn('session')),
-    lands: async () => {
-      await waitFor(
-        () => expect(createIn('session').getAttribute('aria-current')).toBe('page'),
-        WAIT,
-      );
-    },
+    open: () => clickButton(/^New session/),
+    lands: () => heading('New session'),
   },
   {
     name: 'key: New chat opens an empty chat even with a last chat',
@@ -453,11 +454,11 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: "rail: Help at the foot opens a menu with What's new",
+    name: "rail: the profile row opens a menu with What's new",
     covers: ['openChangelog', 'studio:changelog'],
     door: 'visible',
     open: async () => {
-      await click(doorIn('help'));
+      await click(doorIn('profile'));
       await click(await screen.findByRole('menuitem', { name: /^What's new/ }));
     },
     lands: both(
@@ -486,20 +487,20 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     lands: () => studio('Help'),
   },
   {
-    name: 'rail: Help at the foot opens a menu with the Guide',
+    name: 'rail: the profile row opens a menu with the Guide',
     covers: ['openGuide', 'studio:guide'],
     door: 'visible',
     open: async () => {
-      await click(doorIn('help'));
+      await click(doorIn('profile'));
       await click(await screen.findByRole('menuitem', { name: /^Guide/ }));
     },
     lands: () => studio('Help'),
   },
   {
-    name: 'column: Report a bug in the Help menu opens the sheet',
+    name: 'column: Report a bug in the profile menu opens the sheet',
     covers: ['column:report'],
     open: async () => {
-      await click(doorIn('help'));
+      await click(doorIn('profile'));
       await click(await screen.findByRole('menuitem', { name: /^Report a bug/ }));
     },
     lands: () => visible('dialog', 'Report a bug'),

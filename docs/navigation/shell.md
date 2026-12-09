@@ -30,9 +30,9 @@ edits this section first.
 6. **The bottom-left is the app's corner. Target.** Owned by The rail foot.
 7. **A menu shows five rows at most. Target.** Right click menus are exempt: they
    mirror the action catalog.
-8. **The places rail never folds. Holds.** No toggle, no peek, no saved width:
-   64px with a word under each icon, 44px icons only under a 1100px window, and an
-   old folded choice changes nothing (`regressions/places-rail.test.tsx`).
+8. **The sidebar is one fixed width. Holds.** 232px, no resize and no saved width.
+   One toggle in the top bar hides it (`sidebar.hidden`); an old folded choice
+   changes nothing (`regressions/places-rail.test.tsx`).
 9. **The right rail opens the dock on every screen. Holds.** A tool opens beside the
    page, in a session or out of one, and stays open from one place to the next
    (`watchSessionDockGrid.test.ts`).
@@ -73,10 +73,10 @@ the bell its own popover.
   (`--titlebar-inset`, 0 in full screen and on other systems).
 - The bar is a deep drag region: any spot that is not a control moves the window,
   a double click zooms it, and controls never drag.
-- One three-column grid, `minmax(0,1fr) auto minmax(max-content,1fr)`, each zone
-  pinned to its track (`col-start-1/2/3`), so a dropped item never lets another
-  zone slide over. When the right zone outgrows its half, the command center
-  slides off the midpoint instead of being covered.
+- One row, 40px high: the left group (movement, the command center, the pen,
+  Sessions) and the right group (Now, the bell, the five tools, New session), with
+  a drag strip between them that grows. When the right group outgrows its room the
+  strip shrinks first, then the command center.
 - The bar never edits. The bug, the update and the version live at the rail foot;
   the setup checklist is a card on the Board.
 
@@ -95,8 +95,9 @@ sidebar toggle.
   row in place when the write fails.
 - A row shows the status mark, the live line or the project, the count of what
   waits on you (the Board's `needsYouOf`) ([session-rail.md](session-rail.md#a-sessions-row)).
-- While a session needs you, the control carries a warning dot whose tooltip says
-  how many (`SessionsTrigger`).
+- The control is the last row of the Pinned section (`SessionsTrigger`): it reads
+  `N more` while pins are hidden and `All sessions` otherwise. With the sidebar
+  hidden, the Sessions key shows the sidebar again (`SidebarToggle`).
 - After an update from a build with a sidebar session list, a one-time card under
   Sessions (`SessionsCard`, 320px) reads "Your sessions moved here" with **Show
   sessions**. Opening Sessions in any way closes it for good: the close is saved
@@ -104,7 +105,10 @@ sidebar toggle.
   fresh install never shows it (`store/slices/sessions-card/`).
 - **Repositories** is the `RepoEntry` ([model.md](model.md#one-home-per-thing)).
 
-### Centre: movement and the command center
+### Left: movement and the command center
+
+The movement cluster, the command center and the pen sit together at the left
+edge of the bar, in that order.
 
 - `Back` and `Forward` (24px icons) name their destination in the label and the
   tooltip (`Back: Comments`, the session on a second line, `Hold to show history`
@@ -128,32 +132,41 @@ sidebar toggle.
   that session's Runs and fills **Start a run** (nothing starts until Start). Back
   returns to the chat because `captureLocation` keeps `appStudio`.
 
-### Right: Now and the bell
+### Right: Now, the bell, the tools and New session
 
-1. **Now**: one pill, the only control on the right of the bar besides the bell.
-   It shows a dot, "N running" or a muted "Idle", and one ring per provider in use.
-   Running and scripts come from `deriveSessionStage` through `useNowSessions`, so
-   a running session that needs you does not count as running; scripts add to the
-   same number. Static dots; the tooltip names the unit ("2 sessions running, 1
-   script running, Codex 93% used"). At zero the muted "Idle" keeps the neutral
-   ring. A live transcription is a segment of this one button, never a new pill: a
-   red dot and `mm:ss` from `useNowRecording` (the recorder snapshot and its
-   arrival time), with the word `Transcribing` only from a 1440 wide bar. The
-   popover gets a Transcribing group with **Open meeting**.
+1. **Now**: one button that carries what is live and the provider gauges. It shows
+   a dot and "N running" only while something runs, the transcript segment while
+   one is recording, and one gauge per provider (`UsageGauge`, drawn by
+   `ProviderGauge`): a ring filled by the used share and one number. At rest it
+   draws a faint ring and no word. Running and scripts come from
+   `deriveSessionStage` through `useNowSessions`, so a running session that needs
+   you does not count as running; scripts add to the same number. The tooltip
+   names the unit ("2 sessions running, 1 script running, Codex 93% used"). A live
+   transcription is a segment of this one button, never a new pill: a red dot and
+   `mm:ss` from `useNowRecording`, with the word `Transcribing` only from a 1440
+   wide bar. The popover gets a Transcribing group with **Open meeting**.
 2. **The bell**: its unread count drawn like a tab count (one number, capped at 9+,
    the quiet unread tone, warning when an unread item carries an action). It opens
    the notification popover and stays pressed while Notifications is open.
+3. **The five tools**: Terminal, Browser, Scripts, Monitoring and Ask, in the slot
+   `data-header-tools` ([session-tools.md](session-tools.md)). Each shows its glyph,
+   its name from `chrome-wide` up, and a count or a dot.
+4. **New session**: the one control that starts a session (⌘N, `session.new`). A
+   waiting draft puts a warning dot on it.
 
 There is no storage chip (a control that appears at a threshold breaks the model,
 and "Free 7 GB" read as free disk); "N GB can go" lives on the Storage row of the
 Settings rail. The bar holds no Impact, Monitoring, Spend, Limits or iPhone icon.
 
-**The Now pill** (`NowChip/index.tsx` mounts `NowPill` as the trigger) shows one
-ring per connected provider, in the provider order: `UsageRing` puts the provider
-glyph in the centre and fills the stroke clockwise from the top by `usedFraction`,
-in the warning or danger tone from `windowTone`. A provider with no reading keeps
-an empty faint ring. Each ring has a tooltip and an `aria-label` from
-`usageRingLabelOf` ("Codex 93% used, resets 14:30").
+**The gauges** (`NowChip/index.tsx` mounts `NowPill` as the trigger) show the two
+busiest providers by `gaugeChipsOf`, in the provider order, and "+N" for the
+rest, which stay in the popover. `ProviderGauge` hands the `UsageGauge` primitive
+of `packages/ui` its share, its tone from `windowTone` (neutral, warning from the
+80% of `LIMITS_WARNING_FRACTION`, danger when the provider is out), its name and
+its number ("42%", "out until Mon"). A provider with no reading keeps an empty
+faint ring. Each gauge has a tooltip and an `aria-label` from `usageRingLabelOf`
+("Codex 93% used, resets 14:30"). From `chrome-wide` up the provider name shows;
+below it the gauge keeps the ring and the number.
 
 **The Now popover** groups running, scripts, usage per provider, and This Mac
 (ports in use and the iPhone link). It says "Nothing is running." when nothing
@@ -188,13 +201,14 @@ The bar is an `@container/topbar` and degrades on its own width, never the
 viewport, so app zoom acts like a narrow window:
 
 1. Below `chrome-wide` the command center narrows (its `Search or run` label shows
-   from `chrome-labels` up; the workspace name is in its tooltip).
+   from `chrome-labels` up; the workspace name is in its tooltip), the provider
+   names and the tool names drop, and the New session chord hides.
 2. Below `chrome-labels` it becomes an icon with ⌘K, and the signal words
-   (`running`, the provider name) drop. Counts, dots and glyphs stay, their
-   tooltips carrying the words.
+   (`running`) drop. Counts, dots and glyphs stay, their tooltips carrying the
+   words.
 
-The traffic lights, identity, the movement cluster, the command center, the Now
-pill and the bell never hide. `chrome-labels` sits below the 1024px minimum
+The traffic lights, the movement cluster, the command center, the Now button, the
+bell, the five tools and New session never hide. `chrome-labels` sits below the 1024px minimum
 window, so words only drop under zoom.
 
 ### Workspace popover and theme
@@ -220,55 +234,47 @@ window`. Open over running agents asks first, inline under the row: the primary
   `shared/lib/theme.ts`, the only writer, and the swap is one paint
   (`theme-switch-is-one-paint`). No shortcut is bound to it.
 
-## The rail foot
+## The sidebar foot
 
 The foot is the app's corner, from the top: Accounts, Settings (⌘,), the Update
-mark while an update waits, and Help. Accounts, Settings, Update and Help are rail
-items with their word under the icon (`ShellRailItem`). Accounts and Settings go to
-their pages; Help opens a menu. Before a workspace exists the rail is only
-Settings and Help.
+mark while an update waits, and the profile row. Accounts, Settings and Update are
+sidebar rows (`ShellRailItem` in its `sidebar` form). Accounts and Settings go to
+their pages. Before a workspace exists the sidebar is only Settings and the profile
+row.
 
-### Help
+### The profile row
 
-Help (`app/components/ShellLeft/HelpMenu.tsx`, its dog in
-`app/components/ShellLeft/RailSignature/index.tsx`) is the Goodboy dog with the
-word **Help** under it, the last stop of the rail's arrow keys
-(`data-shell-rail-item="help"`). A click opens a menu right of the rail: Guide,
-What's new, Keyboard shortcuts and Report a bug. Report a bug has no chord:
-it is in the palette too.
+The profile row (`app/components/ShellLeft/ProfileRow.tsx`) is the last stop of the
+arrow keys (`data-shell-rail-item="profile"`). It shows the name the user typed, or
+**Set name** with a neutral person glyph and never initials (`profile.name`). A
+click opens a small dialog right of the sidebar (`ProfileMenu`): the name field with
+**Save**, then Guide, What's new, Keyboard shortcuts and Report a bug
+(`HelpMenuList`). Report a bug has no chord: it is in the palette too.
 
-- The dog is a 32px `BrandTile`: tile `#0b0b0d`, white dog, radius 0.28 of the
-  side, mark 0.76; no ring, plate, border, glow or gradient; never inverted, the
-  same in both themes.
-- Its bottom edge sits 4px above the content sheet's: the rail pads its foot by
-  `SHELL_RAIL_FOOT_PX`, the 12px `SHELL_GUTTER_PX` `DrawerColumn` keeps under the
-  sheet plus `SHELL_RAIL_EDGE_PX`, the 4px its top keeps. The space above is the
-  rail's `gap`.
-- While the installed release has unread notes, a small dot sits on the dog and
-  the name becomes "Help, new release notes" (`useHasUnseenRelease`,
+- While the installed release has unread notes, a small dot sits on the row and
+  the name becomes "Set name, new release notes" (`useHasUnseenRelease`,
   [release.md](../release.md)). While a bug report is half written the name reads
-  "Help, draft saved", with the draft dot.
-- The report sheet opens beside Help when it is on screen
+  "Set name, draft saved", with the draft dot.
+- The report sheet opens beside the row when it is on screen
   (`ReportSheetHost`).
-- The rail shows no version line: it is in the Update card, Settings and What's
+- The sidebar shows no version line: it is in the Update card, Settings and What's
   new.
-- At the 700px minimum window the foot keeps the Update mark above Help
-  (`u50-logo-foot-*` scenes). A GitLab or Bitbucket reachability line
-  (`HostReachabilityLine`) under the top bar takes its height from the rail.
+- A GitLab or Bitbucket reachability line (`HostReachabilityLine`) under the top
+  bar takes its height from the sidebar.
 - `useRailFootEffects` (`app/components/ShellLeft/useRailFootEffects`) holds the
   restart when idle (`useRestartWhenIdle`), the anchor the update card opens
   beside, and the onboarding re-read when a secondary window takes focus.
 
 ### The Update mark
 
-The Update mark (`features/updater/components/UpdateRailMark.tsx`) is one more item
-above Help, never in its place: one shape, no pill, no version line, the
+The Update mark (`features/updater/components/UpdateRailMark.tsx`) is one more row
+above the profile row, never in its place: one shape, no pill, no version line, the
 word **Update** in `primary` on `primary-subtle`. `updateMarkOf`
 (`features/updater/updateMark.ts`) gives it by state:
 
 | State          | Mark                                                                     | Card                                         |
 | -------------- | ------------------------------------------------------------------------ | -------------------------------------------- |
-| None           | No mark, Help alone                                                      | None                                         |
+| None           | No mark, the profile row alone                                           | None                                         |
 | Available      | Arrow, word Update                                                       | Later, Update now                            |
 | Downloading    | Arrow with a ring that fills, the word is the percent (`updateProgress`) | The bar fills, the button is busy            |
 | Ready          | Arrow, with a `primary-edge` ring                                        | Later, Restart now                           |

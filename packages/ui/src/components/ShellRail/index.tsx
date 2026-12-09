@@ -21,8 +21,10 @@ export const ShellRail = ({ label, form, className, children }: Props) => {
         aria-label={label}
         data-shell-rail={shown}
         className={cn(
-          'flex h-full min-h-0 shrink-0 flex-col items-center',
-          shown === 'wide' ? 'gap-2' : 'gap-1',
+          'flex h-full min-h-0 shrink-0 flex-col',
+          shown === 'sidebar' ? 'items-stretch gap-0.5 px-2' : 'items-center',
+          shown === 'wide' && 'gap-2',
+          shown === 'narrow' && 'gap-1',
           className,
         )}
         style={{

@@ -54,7 +54,25 @@ beforeAll(async () => {
   await import('../../../features/session/components/SessionWorkspace/parts/FilesPane');
 });
 
+const WORKSPACE_DOORS: ReadonlyArray<string> = ['home', 'workflows', 'impact'];
+
+const workspaceDoorIn = (id: string): HTMLElement => {
+  const existing = screen.queryByTestId(`workspace-door-${id}`);
+  if (existing !== null) {
+    return existing;
+  }
+  const head = document.querySelector<HTMLElement>(
+    '[data-shell-rail] [data-shell-rail-item="workspace"]',
+  );
+  expect(head, 'no workspace head on the sidebar').not.toBeNull();
+  fireEvent.click(requireValue({ value: head }));
+  return screen.getByTestId(`workspace-door-${id}`);
+};
+
 const door = (id: string): HTMLElement => {
+  if (WORKSPACE_DOORS.includes(id)) {
+    return workspaceDoorIn(id);
+  }
   const found = document.querySelector<HTMLElement>(
     `[data-shell-rail] [data-shell-rail-item="${id}"]`,
   );
@@ -100,10 +118,12 @@ const currentDoors = (): ReadonlyArray<string> =>
     document.querySelectorAll(
       '[data-shell-rail] [data-shell-rail-item][aria-current="page"], [data-top-bar] [aria-current="page"]',
     ),
-  ).map(
-    (element) =>
-      element.getAttribute('data-shell-rail-item') ?? element.getAttribute('aria-label') ?? '',
-  );
+  )
+    .filter((element) => element.closest('[data-tool-rail]') === null)
+    .map(
+      (element) =>
+        element.getAttribute('data-shell-rail-item') ?? element.getAttribute('aria-label') ?? '',
+    );
 
 const expectColumnBesideStudio = (): void => {
   const rail = document.querySelector('[data-shell-rail]');
@@ -161,10 +181,10 @@ const SESSION_PAGES: ReadonlyArray<readonly [string, string | null]> = [
   ['Branch', 'branch'],
 ];
 
-const STUDIO_DOORS: ReadonlyArray<readonly [string, string]> = [
-  ['inbox', 'inbox'],
-  ['chat', 'chat'],
-  ['workflows', 'workflow'],
+const STUDIO_DOORS: ReadonlyArray<readonly [string, string, ReadonlyArray<string>]> = [
+  ['inbox', 'inbox', ['inbox']],
+  ['chat', 'chat', ['chat']],
+  ['workflows', 'workflow', []],
 ];
 
 type ExpectedPlace = {
@@ -967,9 +987,9 @@ describe('moving across every place keeps one frame', () => {
       expect(document.activeElement).toBe(door('settings'));
       expect(useAppStore.getState().branchTab[sessionId]).toBe('comments');
 
-      for (const [id, kind] of STUDIO_DOORS) {
+      for (const [id, kind, lit] of STUDIO_DOORS) {
         await click(door(id));
-        expectPlace({ session: sessionId, lens: 'branch', studio: kind, doors: [id] });
+        expectPlace({ session: sessionId, lens: 'branch', studio: kind, doors: lit });
         expectColumnBesideStudio();
         await escape();
         expectPlace({ session: sessionId, lens: 'branch', studio: null, doors: ['board'] });
@@ -1002,11 +1022,7 @@ describe('moving across every place keeps one frame', () => {
     expect(currentDoors()).toEqual(['board']);
 
     await clickButton('New session');
-    expect(
-      document
-        .querySelector('[data-shell-rail] [data-shell-rail-item="new"]')
-        ?.getAttribute('aria-current'),
-    ).toBe('page');
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'New session' })).toBeDefined());
     expectHealthy();
   });
 });

@@ -6,19 +6,15 @@
 
 `AppShell` takes the desktop's places rail in `leftRail`. Its grid column is
 `auto`, with no resize handle. `app/components/ShellLeft/` fills it
-with `ShellRail`: the workspace identity (`WorkspaceIdentityRow`), New, the seven places and the foot. The content and signals
+with `ShellRail`: the workspace head (`WorkspaceIdentityRow`), the places, Pinned and the foot. The content and signals
 are owned by [docs/navigation/shell.md](../../../docs/navigation/shell.md) → Surfaces.
 
-`ShellRail` reads `useShellRailForm` and `shellRailGeometry`: 64px with words,
-or 44px with icons and tooltips in a window under 1100px. The rail pads its
-top by `SHELL_RAIL_EDGE_PX` and its foot by `SHELL_RAIL_FOOT_PX`, the shell
+`ShellRail` in its `sidebar` form is 232px wide (`shellRailGeometry`). The sidebar pads
+its top by `SHELL_RAIL_EDGE_PX` and its foot by `SHELL_RAIL_FOOT_PX`, the shell
 gutter `DrawerColumn` keeps under the content sheet plus one rail edge, so the
-last tile ends 4px above the sheet's bottom edge. The brand mark at the foot is the
-glyph of the Help item, so it lines up with the icons above it. `ShellRailItem`
-keeps the full accessible name when a shorter word is shown, and shows its
-`tooltip` in the wide form when it has one. The rail never
-folds, never resizes and saves no width. `App.tsx` supplies neither a top bar
-fold toggle nor a peek overlay.
+last row ends 4px above the sheet's bottom edge. `ShellRailItem` keeps the full
+accessible name when a shorter word is shown. The sidebar never resizes and saves
+no width; `App.tsx` supplies one top bar toggle that hides it and no peek overlay.
 
 A studio is a page in the main slot, inside the content sheet beside the live
 places rail. `StudioFrame` with `placement="content"` draws its band on that

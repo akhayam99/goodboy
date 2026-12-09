@@ -14,8 +14,7 @@ vi.mock('../../../shared/lib/db', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { brandId, type SessionId } from '@goodboy/types';
-import { SHELL_RAIL_FOOT_PX } from '@goodboy/ui';
-import { APP_VERSION } from '../../../shared/lib/appVersion';
+import { SETTING_PROFILE_NAME } from '../../../features/settings/settings';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -28,7 +27,6 @@ import {
   sessionOf,
 } from '../../../features/workspace/testing/sessionColumn';
 import { shellArrangement } from '../../shellArrangement';
-import { EMPTY_SESSION_DRAFT } from '../../../store/slices/sessionDraft/state';
 import type { ColumnPlace } from '../../../shared/navigation/columnPlace';
 import type { ColumnActions } from './columnDoors';
 import { ShellLeft } from '.';
@@ -78,7 +76,13 @@ const mount = ({ actions = actionsOf(), currentSessionId = null, placeOverride }
 const rail = () => screen.getByRole('navigation', { name: 'Places' });
 
 const wordsOf = (): ReadonlyArray<string> =>
-  Array.from(rail().querySelectorAll('[data-slot="rail-word"]'), (word) => word.textContent ?? '');
+  Array.from(rail().querySelectorAll('button'), (item) => item.getAttribute('aria-label') ?? '');
+
+const itemIds = (): ReadonlyArray<string> =>
+  Array.from(
+    rail().querySelectorAll('[data-shell-rail-item]'),
+    (item) => item.getAttribute('data-shell-rail-item') ?? '',
+  );
 
 const current = (): ReadonlyArray<string> =>
   Array.from(
@@ -86,121 +90,45 @@ const current = (): ReadonlyArray<string> =>
     (item) => item.getAttribute('data-shell-rail-item') ?? '',
   );
 
-type WidthParams = {
-  readonly width: number;
-};
-
-const stubWindowWidth = ({ width }: WidthParams) => {
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: width <= Number.parseFloat(query.replace('(max-width:', '')),
-    media: query,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
-};
-
 beforeAll(async () => {
   useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
   await resetStoryStore();
-  stubWindowWidth({ width: 1440 });
 });
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
-  vi.unstubAllGlobals();
 });
 
-describe('the places rail', () => {
-  it('draws the workspace, New, then the places in one column, ending with Settings and Help, at 64px with a word under each', () => {
+describe('the sidebar', () => {
+  it('draws the workspace head, the places, Pinned, then Accounts, Settings and the profile', () => {
     mount({});
 
-    expect(rail().style.width).toBe('64px');
+    expect(rail().getAttribute('data-shell-rail')).toBe('sidebar');
+    expect(rail().style.width).toBe('232px');
     expect(wordsOf()).toEqual([
-      'Harborline',
-      'New',
+      'Switch workspace: Harborline',
       'Board',
       'Tasks',
       'Chat',
       'Calendar',
+      'Sessions',
       'Accounts',
       'Settings',
-      'Help',
+      'Set name',
     ]);
+    expect(within(rail()).queryByRole('button', { name: /New session/ })).toBeNull();
     expect(within(rail()).queryByRole('button', { name: /Monitoring/ })).toBeNull();
-    within(rail()).getByRole('button', { name: 'Accounts' });
   });
 
-  it('keeps every place at one gap, with nothing between Calendar and Accounts, and only the foot pinned apart', () => {
-    mount({});
-    const sequence = Array.from(
-      rail().querySelectorAll('[data-shell-rail-item], [data-rail-break]'),
-      (item) =>
-        item.getAttribute('data-shell-rail-item') ??
-        `break:${item.getAttribute('data-rail-break')}`,
-    );
-
-    expect(sequence).toEqual([
-      'workspace',
-      'new',
-      'board',
-      'inbox',
-      'chat',
-      'calendar',
-      'break:setup',
-      'connections',
-      'settings',
-      'help',
-    ]);
-    expect(rail().querySelector('hr, [role="separator"]')).toBeNull();
-  });
-
-  it.each([
-    ['Chat', 'Chat. Ask about the workspace without starting a session.'],
-    ['Settings', 'Settings. How Goodboy behaves on this Mac and in this workspace.'],
-    ['Help', 'Help. Where to learn the app, see what changed and report a problem.'],
-  ])('shows the name and the meaning of %s in its tooltip', (name, expected) => {
-    mount({});
-    const button = within(rail()).getByRole('button', { name });
-    vi.useFakeTimers();
-    fireEvent.mouseEnter(button);
-    act(() => {
-      vi.advanceTimersByTime(400);
-    });
-    vi.useRealTimers();
-
-    expect(screen.getByRole('tooltip').textContent).toContain(expected);
-  });
-
-  it('opens the workspace popover from the mark at the top of the rail and from its chord', () => {
-    mount({});
-    const mark = within(rail()).getByRole('button', { name: 'Switch workspace: Harborline' });
-
-    expect(rail().querySelector('[data-shell-rail-item]')).toBe(mark);
-    expect(mark.getAttribute('aria-expanded')).toBe('false');
-    fireEvent.click(mark);
-    expect(mark.getAttribute('aria-expanded')).toBe('true');
-    screen.getByRole('dialog', { name: 'Switch or open a workspace' });
-    fireEvent.click(mark);
-    expect(mark.getAttribute('aria-expanded')).toBe('false');
-
-    act(() => {
-      window.dispatchEvent(new CustomEvent('goodboy:open-workspace-switcher'));
-    });
-    expect(mark.getAttribute('aria-expanded')).toBe('true');
-  });
-
-  it('drops to 44px icons under a 1100px window, every place still named', () => {
-    stubWindowWidth({ width: 1024 });
+  it('names the sections of the sidebar', () => {
     mount({});
 
-    expect(rail().style.width).toBe('44px');
-    expect(wordsOf()).toEqual([]);
-    within(rail()).getByRole('button', { name: 'Accounts' });
-    within(rail()).getByRole('button', { name: 'Board' });
+    within(rail()).getByRole('group', { name: 'Places' });
+    within(rail()).getByRole('group', { name: 'Pinned' });
   });
 
   it('opens every place through its own action, once', () => {
@@ -218,16 +146,11 @@ describe('the places rail', () => {
     routes.forEach(([, action]) => expect(actions[action]).toHaveBeenCalledOnce());
   });
 
-  it('asks for a new session from New and opens Settings from the foot', () => {
+  it('opens Settings from the foot', () => {
     const actions = mount({});
-    const onNew = vi.fn();
-    window.addEventListener('goodboy:new-session', onNew);
 
-    fireEvent.click(within(rail()).getByRole('button', { name: 'New session' }));
     fireEvent.click(within(rail()).getByRole('button', { name: 'Settings' }));
 
-    window.removeEventListener('goodboy:new-session', onNew);
-    expect(onNew).toHaveBeenCalledOnce();
     expect(actions.openSettings).toHaveBeenCalledOnce();
   });
 
@@ -263,162 +186,19 @@ describe('the places rail', () => {
     expect(current()).toEqual(['board']);
   });
 
-  it('ends the rail with Settings and Help, in that order, with no Report item', () => {
-    mount({});
-
-    const foot = Array.from(rail().querySelectorAll('[data-shell-rail-item]'), (item) =>
-      item.getAttribute('data-shell-rail-item'),
-    ).slice(-2);
-    expect(foot).toEqual(['settings', 'help']);
-    expect(rail().querySelector('[data-shell-rail-item="report"]')).toBeNull();
-  });
-
-  it('draws Help as the 32px brand tile in a button named Help, with the word under it', () => {
-    mount({});
-    const help = within(rail()).getByRole('button', { name: 'Help' });
-    const tile = help.querySelector<HTMLElement>('[data-brand-tile]');
-
-    expect(help.querySelector('[data-rail-signature]')).not.toBeNull();
-    expect(tile?.style.width).toBe('32px');
-    expect(tile?.style.height).toBe('32px');
-    expect(help.getAttribute('aria-haspopup')).toBe('menu');
-    expect(wordsOf().at(-1)).toBe('Help');
-    expect(help.querySelector('[data-unseen-release]')).toBeNull();
-  });
-
-  it('closes the rail with Help, its foot one rail edge above the content sheet bottom', () => {
-    mount({});
-    const help = within(rail()).getByRole('button', { name: 'Help' });
-
-    expect(rail().lastElementChild?.contains(help)).toBe(true);
-    expect(rail().style.paddingBottom).toBe(`${SHELL_RAIL_FOOT_PX}px`);
-  });
-
-  it('reaches Help with the arrow keys, after Settings', () => {
-    mount({});
-    const settings = within(rail()).getByRole('button', { name: 'Settings' });
-    settings.focus();
-
-    fireEvent.keyDown(settings, { key: 'ArrowDown' });
-
-    expect(document.activeElement).toBe(within(rail()).getByRole('button', { name: 'Help' }));
-  });
-
-  it('opens a menu from Help with the Guide, What is new, Keyboard shortcuts and Report a bug', () => {
+  it('reaches Home, Workflows and Impact from the workspace head', () => {
     const actions = mount({});
 
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Help' }));
+    fireEvent.click(within(rail()).getByRole('button', { name: /Switch workspace/ }));
+    fireEvent.click(screen.getByTestId('workspace-door-home'));
+    fireEvent.click(within(rail()).getByRole('button', { name: /Switch workspace/ }));
+    fireEvent.click(screen.getByTestId('workspace-door-workflows'));
+    fireEvent.click(within(rail()).getByRole('button', { name: /Switch workspace/ }));
+    fireEvent.click(screen.getByTestId('workspace-door-impact'));
 
-    const menu = screen.getByRole('menu');
-    const items = within(menu).getAllByRole('menuitem');
-
-    expect(items).toHaveLength(4);
-    ['Guide', "What's new", 'Keyboard shortcuts', 'Report a bug'].forEach((label, index) =>
-      expect(items[index]?.textContent?.startsWith(label)).toBe(true),
-    );
-    Object.values(actions).forEach((action) => expect(action).not.toHaveBeenCalled());
-  });
-
-  it("opens the Guide and What's new from the Help menu through their own actions", () => {
-    const actions = mount({});
-
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Help' }));
-    fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: /Guide/ }));
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Help' }));
-    fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: /What's new/ }));
-
-    expect(actions.openGuide).toHaveBeenCalledOnce();
-    expect(actions.openChangelog).toHaveBeenCalledOnce();
-  });
-
-  it('opens the shortcuts page and the report sheet from the Help menu', () => {
-    mount({});
-    const onReport = vi.fn();
-    window.addEventListener('goodboy:open-report-sheet', onReport);
-
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Help' }));
-    fireEvent.click(
-      within(screen.getByRole('menu')).getByRole('menuitem', { name: /Keyboard shortcuts/ }),
-    );
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Help' }));
-    fireEvent.click(
-      within(screen.getByRole('menu')).getByRole('menuitem', { name: /Report a bug/ }),
-    );
-
-    window.removeEventListener('goodboy:open-report-sheet', onReport);
-    expect(useAppStore.getState().appStudio).toMatchObject({
-      kind: 'settings',
-      focus: { scope: 'app', section: 'shortcuts' },
-    });
-    expect(onReport).toHaveBeenCalledOnce();
-  });
-
-  it('puts a dot on Help while the installed release has unread notes, and drops it once read', () => {
-    mount({});
-    act(() => {
-      useAppStore.setState({ changelogSeenHydrated: true, changelogSeenVersion: '0.0.1' });
-    });
-
-    const help = within(rail()).getByRole('button', { name: 'Help, new release notes' });
-    expect(help.querySelector('[data-unseen-release]')).not.toBeNull();
-
-    act(() => {
-      useAppStore.setState({ changelogSeenVersion: APP_VERSION });
-    });
-
-    expect(within(rail()).getByRole('button', { name: 'Help' })).toBe(help);
-    expect(help.querySelector('[data-unseen-release]')).toBeNull();
-  });
-
-  it('shows no dot before the seen release is read, or on a fresh install', () => {
-    mount({});
-    act(() => {
-      useAppStore.setState({ changelogSeenHydrated: false, changelogSeenVersion: '0.0.1' });
-    });
-    expect(rail().querySelector('[data-unseen-release]')).toBeNull();
-
-    act(() => {
-      useAppStore.setState({ changelogSeenHydrated: true, changelogSeenVersion: null });
-    });
-    expect(rail().querySelector('[data-unseen-release]')).toBeNull();
-  });
-
-  it('names a saved bug report draft on Help', () => {
-    mount({});
-
-    act(() => {
-      useAppStore.setState({
-        bugReportDraft: { ...useAppStore.getState().bugReportDraft, title: 'Retries loop' },
-      });
-    });
-
-    within(rail()).getByRole('button', { name: 'Help, draft saved' });
-  });
-
-  it('puts the update mark above Help while an update waits, and keeps Help', () => {
-    mount({});
-    act(() => {
-      useAppStore.setState({ updaterStatus: 'available', updateVersion: '0.40.1' });
-    });
-
-    const foot = Array.from(rail().querySelectorAll('[data-shell-rail-item]'), (item) =>
-      item.getAttribute('data-shell-rail-item'),
-    ).slice(-3);
-    expect(foot).toEqual(['settings', 'update', 'help']);
-    expect(wordsOf().slice(-3)).toEqual(['Settings', 'Update', 'Help']);
-  });
-
-  it('takes the update mark away once the update is gone and leaves Help', () => {
-    mount({});
-    act(() => {
-      useAppStore.setState({ updaterStatus: 'available', updateVersion: '0.40.1' });
-    });
-    act(() => {
-      useAppStore.setState({ updaterStatus: 'uptodate', updateVersion: null });
-    });
-
-    expect(rail().querySelector('[data-shell-rail-item="update"]')).toBeNull();
-    expect(rail().querySelector('[data-shell-rail-item="help"]')).not.toBeNull();
+    expect(actions.openHome).toHaveBeenCalledOnce();
+    expect(actions.openWorkflows).toHaveBeenCalledOnce();
+    expect(actions.openImpact).toHaveBeenCalledOnce();
   });
 
   it('shows only the foot outside a workspace', () => {
@@ -431,38 +211,137 @@ describe('the places rail', () => {
       />,
     );
 
-    expect(wordsOf()).toEqual(['Settings', 'Help']);
+    expect(itemIds()).toEqual(['settings', 'profile']);
   });
 });
 
-describe('the marks the places rail carries', () => {
-  const writeDraft = () =>
+describe('the pinned sessions', () => {
+  it('lists the open session as a guest when it is not pinned', () => {
+    mount({ currentSessionId: OPEN_ID });
+
+    const guest = rail().querySelector('[data-pinned-row="guest"]');
+    expect(guest?.textContent).toContain('Fix webhook retries');
+  });
+
+  it('lists a pinned session with its readable title', () => {
+    useAppStore.setState({ sessionPins: { [harborline.id]: [{ id: OPEN_ID, at: 1 }] } });
+    mount({});
+
+    const pinned = rail().querySelector('[data-pinned-row="pinned"]');
+    expect(pinned?.textContent).toContain('Fix webhook retries');
+  });
+});
+
+describe('the profile row', () => {
+  it('asks to set a name and draws a neutral glyph, never initials', () => {
+    mount({});
+
+    const row = within(rail()).getByRole('button', { name: 'Set name' });
+    expect(row.querySelector('svg')).not.toBeNull();
+    expect(row.textContent).toBe('Set name');
+  });
+
+  it('shows the name the user saved', () => {
+    useAppStore.setState({ settings: { [SETTING_PROFILE_NAME]: 'Mara' } });
+    mount({});
+
+    within(rail()).getByRole('button', { name: 'Mara' });
+  });
+
+  it('saves the name typed in its menu', async () => {
+    mount({});
+
+    fireEvent.click(within(rail()).getByRole('button', { name: 'Set name' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'Your name' }), {
+      target: { value: 'Mara' },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    });
+
+    expect(useAppStore.getState().settings[SETTING_PROFILE_NAME]).toBe('Mara');
+  });
+
+  it('opens the Guide and the changelog from the same menu', () => {
+    const actions = mount({});
+
+    fireEvent.click(within(rail()).getByRole('button', { name: 'Set name' }));
+    fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: /Guide/ }));
+    fireEvent.click(within(rail()).getByRole('button', { name: 'Set name' }));
+    fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: /What's new/ }));
+
+    expect(actions.openGuide).toHaveBeenCalledOnce();
+    expect(actions.openChangelog).toHaveBeenCalledOnce();
+  });
+
+  it('opens the shortcuts page and the report sheet from the same menu', () => {
+    mount({});
+    const onReport = vi.fn();
+    window.addEventListener('goodboy:open-report-sheet', onReport);
+
+    fireEvent.click(within(rail()).getByRole('button', { name: 'Set name' }));
+    fireEvent.click(
+      within(screen.getByRole('menu')).getByRole('menuitem', { name: /Keyboard shortcuts/ }),
+    );
+    fireEvent.click(within(rail()).getByRole('button', { name: 'Set name' }));
+    fireEvent.click(
+      within(screen.getByRole('menu')).getByRole('menuitem', { name: /Report a bug/ }),
+    );
+
+    window.removeEventListener('goodboy:open-report-sheet', onReport);
+    expect(useAppStore.getState().appStudio).toMatchObject({
+      kind: 'settings',
+      focus: { scope: 'app', section: 'shortcuts' },
+    });
+    expect(onReport).toHaveBeenCalledOnce();
+  });
+
+  it('puts a dot on the row while the installed release has unread notes', () => {
+    mount({});
+    act(() => {
+      useAppStore.setState({ changelogSeenHydrated: true, changelogSeenVersion: '0.0.1' });
+    });
+
+    within(rail()).getByRole('button', { name: 'Set name, new release notes' });
+  });
+
+  it('names a saved bug report draft on the row', () => {
+    mount({});
+
     act(() => {
       useAppStore.setState({
-        sessionDrafts: {
-          [harborline.id]: { ...EMPTY_SESSION_DRAFT, workflowGoal: 'Add rate limits' },
-        },
+        bugReportDraft: { ...useAppStore.getState().bugReportDraft, title: 'Retries loop' },
       });
     });
 
-  it('dots New and names the draft while one waits on another page', () => {
+    within(rail()).getByRole('button', { name: 'Set name, draft saved' });
+  });
+});
+
+describe('the update mark', () => {
+  it('stands between Settings and the profile while an update waits', () => {
     mount({});
-    within(rail()).getByRole('button', { name: 'New session' });
+    act(() => {
+      useAppStore.setState({ updaterStatus: 'available', updateVersion: '0.40.1' });
+    });
 
-    writeDraft();
-
-    within(rail()).getByRole('button', { name: 'New session, draft in progress' });
+    expect(itemIds().slice(-3)).toEqual(['settings', 'update', 'profile']);
   });
 
-  it('drops the draft dot while the draft itself is open', () => {
-    mount({ placeOverride: 'new' });
+  it('goes away once the update is gone', () => {
+    mount({});
+    act(() => {
+      useAppStore.setState({ updaterStatus: 'available', updateVersion: '0.40.1' });
+    });
+    act(() => {
+      useAppStore.setState({ updaterStatus: 'uptodate', updateVersion: null });
+    });
 
-    writeDraft();
-
-    within(rail()).getByRole('button', { name: 'New session' });
-    expect(current()).toEqual(['new']);
+    expect(rail().querySelector('[data-shell-rail-item="update"]')).toBeNull();
   });
+});
 
+describe('the marks the places carry', () => {
   it('dots Tasks with the arrivals of the workspace and names how many', () => {
     useAppStore.setState({
       taskNewKeys: { [harborline.id]: ['linear:issue:412', 'github:pr:57'] },
@@ -470,11 +349,5 @@ describe('the marks the places rail carries', () => {
     mount({});
 
     within(rail()).getByRole('button', { name: 'Tasks, 2 new' });
-  });
-
-  it('lights no place while Help is open, the signature included', () => {
-    mount({ placeOverride: 'help' });
-
-    expect(rail().querySelectorAll('[aria-current]')).toHaveLength(0);
   });
 });

@@ -23,7 +23,7 @@ type Opened = {
   readonly isAnchored: boolean;
 };
 
-const REPORT_TRIGGER = '[data-report-bug], [data-shell-rail-item="help"]';
+const REPORT_TRIGGER = '[data-report-bug], [data-shell-rail-item="profile"]';
 
 const SHEET_WIDTH_PX = 560;
 

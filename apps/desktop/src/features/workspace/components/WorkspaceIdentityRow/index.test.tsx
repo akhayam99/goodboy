@@ -66,7 +66,7 @@ type RectParams = {
 const renderMark = () =>
   render(
     <ShellRail label="Places" form="wide">
-      <WorkspaceIdentityRow />
+      <WorkspaceIdentityRow onOpenHome={vi.fn()} onOpenWorkflows={vi.fn()} onOpenImpact={vi.fn()} />
     </ShellRail>,
   );
 
@@ -308,7 +308,11 @@ describe('WorkspaceIdentityRow', () => {
       render(
         <div data-testid="clip" style={{ width: 320, overflow: 'hidden' }}>
           <ShellRail label="Places" form="wide">
-            <WorkspaceIdentityRow />
+            <WorkspaceIdentityRow
+              onOpenHome={vi.fn()}
+              onOpenWorkflows={vi.fn()}
+              onOpenImpact={vi.fn()}
+            />
           </ShellRail>
         </div>,
       );

@@ -101,7 +101,7 @@ import { ReportSheetHost } from '../../features/bug-report/components/ReportShee
 import { useMenuCommands } from '../../app/hooks/useMenuCommands';
 import { openReportSheet } from '../../features/bug-report/openReportSheet';
 import { LastCrashBridge } from '../../features/bug-report/components/LastCrashBridge';
-import { HelpMenu } from '../../app/components/ShellLeft/HelpMenu';
+import { ProfileRow } from '../../app/components/ShellLeft/ProfileRow';
 import type { ColumnActions } from '../../app/components/ShellLeft/columnDoors';
 
 const helpActions = (): ColumnActions => ({
@@ -211,11 +211,11 @@ describe('report sheet on the real store', () => {
   it('opens beside the bug icon when the icon is on screen, centred otherwise', async () => {
     const { unmount } = render(
       <ToastProvider>
-        <HelpMenu actions={helpActions()} />
+        <ProfileRow actions={helpActions()} />
         <ReportSheetHost />
       </ToastProvider>,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Help' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Set name' }));
     fireEvent.click(screen.getByRole('menuitem', { name: /Report a bug/ }));
     const beside = await screen.findByRole('dialog', { name: 'Report a bug' });
     expect(beside.closest('[data-report-placement]')?.getAttribute('data-report-placement')).toBe(

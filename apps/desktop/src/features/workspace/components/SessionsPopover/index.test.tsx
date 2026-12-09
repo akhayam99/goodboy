@@ -121,7 +121,7 @@ const mount = ({ questions = [ask] }: MountParams = {}) => {
       [harborline.id]: { count: questions.length, tone: 'warning', reasonWords: [] },
     },
   });
-  return render(<SessionsPopover />);
+  return render(<SessionsPopover moreCount={0} />);
 };
 
 const toggle = () => {

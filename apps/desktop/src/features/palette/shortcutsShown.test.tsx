@@ -111,7 +111,7 @@ describe('the keys the palette rows show', () => {
     const rows = rowsOf();
     const missing = RAIL_ORDER.flatMap((id) => {
       const expected = placeShortcutOf({ id });
-      if (id === 'help' || expected === undefined) {
+      if (expected === undefined) {
         return [];
       }
       const row = rows.find((candidate) => candidate.key === destinationPaletteKeyOf({ id }));

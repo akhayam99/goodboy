@@ -21,7 +21,7 @@ const BugReportBesideIconScene = () => {
   }, []);
   useEffect(() => {
     const timer = window.setInterval(() => {
-      const help = document.querySelector<HTMLElement>('[data-shell-rail-item="help"]');
+      const help = document.querySelector<HTMLElement>('[data-shell-rail-item="profile"]');
       if (help === null) {
         return;
       }

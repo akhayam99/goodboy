@@ -25,6 +25,8 @@ export type SelectableRowProps = {
   readonly tabIndex?: number;
   readonly className?: string;
   readonly selectedIconTone?: Tone;
+  readonly ariaHasPopup?: 'dialog' | 'menu';
+  readonly dataAttributes?: Readonly<Record<`data-${string}`, string | boolean | undefined>>;
 };
 
 const ROW_CLASSES = cn(
@@ -51,6 +53,8 @@ export const SelectableRow = ({
   tabIndex,
   className,
   selectedIconTone,
+  ariaHasPopup,
+  dataAttributes,
 }: SelectableRowProps) => {
   return (
     <OptionalTooltip content={title} shortcut={shortcut} side={tooltipSide}>
@@ -65,6 +69,8 @@ export const SelectableRow = ({
         role={role}
         aria-selected={ariaSelected}
         aria-expanded={isExpanded}
+        aria-haspopup={ariaHasPopup}
+        {...dataAttributes}
         data-icon-tone={selected && selectedIconTone !== undefined ? selectedIconTone : undefined}
         tabIndex={tabIndex}
         onClick={onClick}

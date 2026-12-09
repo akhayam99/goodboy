@@ -22,6 +22,7 @@ import { SessionArchiveBridge } from './features/session/components/SessionArchi
 import { SessionRefreshBridge } from './features/session/components/SessionRefreshBridge';
 import { RowActionsCueBridge } from './app/components/RowActionsCueBridge';
 import { ShellLeft } from './app/components/ShellLeft';
+import { useSidebarHidden } from './app/hooks/useSidebarHidden';
 import { useColumnActions } from './app/hooks/useColumnActions';
 import { useGoToBoard } from './app/hooks/useGoToBoard';
 import { useWindowPresence } from './features/workspace/hooks/useWindowPresence';
@@ -69,6 +70,7 @@ export const App = () => {
   const [isSplashGone, setIsSplashGone] = useState(false);
   const [toolbarElement, setToolbarElement] = useState<HTMLElement | null>(null);
   const toolbarSlot = useMemo(() => ({ element: toolbarElement }), [toolbarElement]);
+  const { isHidden: isSidebarHidden } = useSidebarHidden();
   const removeSplash = useCallback(() => setIsSplashGone(true), []);
   const currentWorkspace = useCurrentWorkspace();
   const currentWorkspaceId = currentWorkspace?.id ?? null;
@@ -230,11 +232,13 @@ export const App = () => {
               />
             }
             leftRail={
-              <ShellLeft
-                arrangement={arrangement}
-                workspaceId={currentWorkspaceId}
-                actions={columnActions}
-              />
+              isSidebarHidden ? null : (
+                <ShellLeft
+                  arrangement={arrangement}
+                  workspaceId={currentWorkspaceId}
+                  actions={columnActions}
+                />
+              )
             }
             drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
             drawerSizing={shellRight.dockSizing}

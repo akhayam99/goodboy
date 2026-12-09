@@ -1,5 +1,4 @@
 import { NotificationCenter } from '../../../features/notifications/components/NotificationCenter';
-import { SessionsPopover } from '../../../features/workspace/components/SessionsPopover';
 import { RepoEntry } from '../../../features/workspace/components/RepoEntry';
 import { useCurrentWorkspace } from '../../../store';
 import type { RunningScript } from '../../../features/scripts/hooks/useRunningScripts';
@@ -11,6 +10,7 @@ import { NewSessionButton } from './NewSessionButton';
 import { NowChip } from './NowChip';
 import { NavCluster } from './NavCluster';
 import { PenButton } from './PenButton';
+import { SidebarToggle } from './SidebarToggle';
 
 type Props = {
   readonly onOpenScript: (run: RunningScript) => void;
@@ -28,10 +28,10 @@ export const AppTopBar = ({ onOpenScript, onToolbarSlot }: Props) => {
         className="@container/topbar flex h-10 shrink-0 items-center gap-tight px-2"
       >
         <div className="flex min-w-0 shrink items-center gap-tight pl-(--titlebar-inset)">
+          <SidebarToggle />
           <NavCluster />
           <CommandCenter />
           <PenButton />
-          <SessionsPopover />
         </div>
 
         <div data-tauri-drag-region="deep" className="min-w-0 flex-1 self-stretch" />

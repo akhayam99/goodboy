@@ -228,6 +228,8 @@ export { FieldRow } from './components/FieldRow';
 export type { FieldRowProps } from './components/FieldRow';
 export { ShellRail } from './components/ShellRail';
 export { ShellRailItem } from './components/ShellRail/ShellRailItem';
+export { SidebarSection } from './components/ShellRail/SidebarSection';
+export { PinnedRow } from './components/ShellRail/PinnedRow';
 export type { ShellRailMark } from './components/ShellRail/shellRailMark';
 export { SHELL_RAIL_POPOVER } from './components/ShellRail/shellRailPopover';
 export { TOOL_RAIL_WIDTH_PX } from './components/ShellRail/shellRailGeometry';

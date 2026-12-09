@@ -409,7 +409,7 @@ describe('the sidebar a 0.39 build saved', () => {
     bootShell();
 
     const rail = screen.getByRole('navigation', { name: 'Places' });
-    expect(rail.style.width).toBe('64px');
+    expect(rail.style.width).toBe('232px');
     screen.getByRole('button', { name: 'Board' });
     const grid = rail.closest('aside')?.parentElement;
     expect(grid?.style.gridTemplateColumns).toBe('auto minmax(0,1fr)');
@@ -424,6 +424,6 @@ describe('the sidebar a 0.39 build saved', () => {
 
     bootShell();
 
-    expect(screen.getByRole('navigation', { name: 'Places' }).style.width).toBe('64px');
+    expect(screen.getByRole('navigation', { name: 'Places' }).style.width).toBe('232px');
   });
 });

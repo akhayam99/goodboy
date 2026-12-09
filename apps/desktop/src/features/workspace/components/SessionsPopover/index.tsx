@@ -1,5 +1,11 @@
 import { useEffect } from 'react';
-import { AnchoredPopover, POPOVER_WIDTH_CLASS, POPOVER_WIDTH_PX, useDropdown } from '@goodboy/ui';
+import {
+  AnchoredPopover,
+  POPOVER_WIDTH_CLASS,
+  POPOVER_WIDTH_PX,
+  SHELL_RAIL_POPOVER,
+  useDropdown,
+} from '@goodboy/ui';
 import { useAppStore, useCurrentWorkspace } from '../../../../store';
 import { useShortcut } from '../../../../shared/keyboard/useShortcut';
 import { SessionsCard } from './SessionsCard';
@@ -8,10 +14,14 @@ import { SessionsTrigger } from './SessionsTrigger';
 
 const EXPECTED_HEIGHT_PX = 640;
 
-export const SessionsPopover = () => {
+type Props = {
+  readonly moreCount: number;
+};
+
+export const SessionsPopover = ({ moreCount }: Props) => {
   const workspace = useCurrentWorkspace();
   const dropdown = useDropdown({
-    align: 'start',
+    ...SHELL_RAIL_POPOVER,
     width: POPOVER_WIDTH_CLASS.studio,
     expectedWidth: POPOVER_WIDTH_PX.studio,
     expectedHeight: EXPECTED_HEIGHT_PX,
@@ -36,7 +46,8 @@ export const SessionsPopover = () => {
         role="dialog"
         ariaLabel="Sessions"
         className="overflow-y-hidden"
-        trigger={<SessionsTrigger isOpen={dropdown.open} onToggle={toggle} />}
+        anchorClassName="w-full"
+        trigger={<SessionsTrigger isOpen={dropdown.open} moreCount={moreCount} onToggle={toggle} />}
       >
         <SessionsPanel workspaceId={workspace.id} onClose={close} />
       </AnchoredPopover>

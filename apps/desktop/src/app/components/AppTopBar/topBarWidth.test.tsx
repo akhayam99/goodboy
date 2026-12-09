@@ -67,15 +67,11 @@ describe('the pen in the top bar', () => {
     },
   );
 
-  it.each(BAR_WIDTHS)('keeps the Sessions label drawn at %i px', () => {
-    const trigger = sourceOf({
-      path: 'features/workspace/components/SessionsPopover/SessionsTrigger.tsx',
-    });
-    const label = trigger.slice(trigger.indexOf('<span>Sessions</span>') - 40);
+  it.each(BAR_WIDTHS)('keeps the sidebar toggle a bar square at %i px', () => {
+    const toggle = sourceOf({ path: 'app/components/AppTopBar/SidebarToggle/index.tsx' });
 
-    expect(trigger).toContain('<span>Sessions</span>');
-    expect(label).not.toMatch(/hidden[^\n]*<span>Sessions<\/span>/);
-    expect(trigger).toContain("'shrink-0 gap-1 px-2'");
+    expect(toggle).toContain('TOP_BAR_CONTROL.square');
+    expect(toggle).toContain('aria-pressed');
   });
 
   it.each(BAR_WIDTHS)(

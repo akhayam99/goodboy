@@ -195,8 +195,8 @@ rail alone, 56px wide, 44px and icons only under a 1100px window
 (`TOOL_RAIL_WIDTH_PX`, the same form as the places rail), and its aside is that plus
 `DRAWER_GUTTER`, the 12px `SHELL_GUTTER_PX`. `DrawerDockBox` draws one rail host
 (`data-drawer-edge`) as the last child of the container. `DrawerColumn` hands
-it to the page through `DrawerEdgeContext`; `ShellToolRail` (and `SessionFrame` in a frame without the
-shell rail) portals the one rail tree into it. The host is the same element
+it to the page through `DrawerEdgeContext`. The session tools no longer portal into
+it: `ToolbarPortal` sends them to the top bar, so the host is empty. The host is the same element
 closed, pushing, over the page and while a handle drags. The rail stays pinned
 to the window's right edge and the dock opens to its left, with no gap, line or
 radius between them. `DrawerColumn` keeps a 12px bottom inset below the shell
@@ -287,9 +287,9 @@ beside the page.
 `DrawerColumnGrid.test.tsx` pins the order, the widths, the stack, the focus
 border and the turn key.
 
-**The places rail never folds.** `AppShell` takes it as `leftRail` and gives
-it an `auto` grid column, so the rail's own width (64px, 44px under a 1100px
-window) sizes the track: no resize handle, no saved width, no fold layers. The
+**The sidebar never folds.** `AppShell` takes it as `leftRail` and gives
+it an `auto` grid column, so the sidebar's own width (232px)
+sizes the track: no resize handle, no saved width, no fold layers. The
 shell takes no other left column.
 
 The top bar's left zone starts with Sessions, then the workspace identity and
