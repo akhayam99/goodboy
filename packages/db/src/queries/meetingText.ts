@@ -76,6 +76,15 @@ export const listMeetingIdsWithReport = async ({
   return rows.map((row) => brandId<MeetingId>({ value: row.meeting_id }));
 };
 
+export const listMeetingIdsWithFailedCapture = async ({
+  db,
+}: DatabaseParams): Promise<ReadonlyArray<MeetingId>> => {
+  const rows = await db.select<ReportIdRow>(
+    `SELECT DISTINCT meeting_id FROM meeting_captures WHERE state = 'failed'`,
+  );
+  return rows.map((row) => brandId<MeetingId>({ value: row.meeting_id }));
+};
+
 type LineRow = {
   readonly id: string;
   readonly channel: string;
