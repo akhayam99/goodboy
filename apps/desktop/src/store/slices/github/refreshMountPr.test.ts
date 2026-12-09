@@ -428,6 +428,27 @@ describe('refreshSessionPr across mounts', () => {
     expect(mountGithubOf(state, M1)?.pr?.state).toBe('merged');
   });
 
+  it('never persists the link of an older poll that finishes after a newer one', async () => {
+    const { set, get } = harness([mountView({ id: M1, branch: 'ak/topic' })]);
+    let releaseOlder: (prs: ReadonlyArray<PullRequestState>) => void = () => undefined;
+    h.listPrsForBranch.mockImplementationOnce(
+      () =>
+        new Promise<ReadonlyArray<PullRequestState>>((resolve) => {
+          releaseOlder = resolve;
+        }),
+    );
+    h.listPrsForBranch.mockResolvedValueOnce([
+      makePr({ number: 31, branch: 'ak/topic', state: 'merged' }),
+    ]);
+
+    const older = refreshSessionPr(set, get)(SESSION_ID);
+    await refreshSessionPr(set, get)(SESSION_ID, { force: true });
+    releaseOlder([makePr({ number: 31, branch: 'ak/topic' })]);
+    await older;
+
+    expect(h.links.map((link) => link.state)).toEqual(['merged']);
+  });
+
   it('keeps the known request when a later poll fails', async () => {
     const { state, set, get } = harness([
       mountView({ id: M1, branch: 'hl/feat-center-home-page' }),

@@ -6,7 +6,7 @@ import { PORT_COMPACT_FROM_PX, PORT_FULL_FROM_PX, portColumnsOf } from './portCo
 const REM_PX = 16;
 const GAP_PX = 8;
 const CHROME_PX = 32;
-const NARROW_FLOOR_PX = 440;
+const NARROW_FLOOR_PX = 384;
 
 const FROM_PX = {
   full: PORT_FULL_FROM_PX,

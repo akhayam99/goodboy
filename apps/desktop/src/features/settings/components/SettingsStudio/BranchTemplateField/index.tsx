@@ -101,7 +101,7 @@ export const BranchTemplateField = ({ workspaceId }: Props) => {
     problem === null ? null : branchTemplateProblemCopy({ problem, template: shown });
   const previewGoal = goal ?? SAMPLE_GOAL;
   const previewTask = taskId ?? SAMPLE_TASK_ID;
-  useEnglishPreviewSlug({ goal: previewGoal, taskId: previewTask });
+  useEnglishPreviewSlug({ workspaceId, goal: previewGoal, taskId: previewTask });
   const preview = (forTemplate: string, withTask: boolean) =>
     branchPreview({
       template: forTemplate,

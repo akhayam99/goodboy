@@ -213,6 +213,7 @@ export const refreshMountPr = async ({
           projectId: mount.projectId,
           storedLinks,
           items: fetched,
+          isCurrent,
           identity: ({ item }) => githubRequestIdentity({ repository, pr: item }),
           toLink: ({ item, previous }) =>
             toMountPullRequestLink({

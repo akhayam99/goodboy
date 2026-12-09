@@ -9,6 +9,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 vi.mock('@goodboy/db', async () => (await import('../../../storyHarness')).dbModuleMock());
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { aWorkspace, EMPTY_OVERRIDES } from '@goodboy/types/testing';
 import { buildBranchName, DEFAULT_BRANCH_TEMPLATE } from '@goodboy/core/slug';
 import {
   importStore,
@@ -63,6 +64,25 @@ const branchOf = ({ goal }: { readonly goal: string }): string => {
 
 const modelCalls = () =>
   storySpies.tauriInvoke.mock.calls.filter(([command]) => command === 'summarize_session');
+
+type CallParams = {
+  readonly call: ReadonlyArray<unknown>;
+};
+
+const argsOf = ({ call }: CallParams): Readonly<Record<string, unknown>> => {
+  const wrapper = call[1];
+  if (typeof wrapper !== 'object' || wrapper === null) {
+    return {};
+  }
+  const inner: unknown = Reflect.get(wrapper, 'args');
+  if (typeof inner !== 'object' || inner === null) {
+    return {};
+  }
+  return Object.fromEntries(Object.entries(inner));
+};
+
+const modelCallArgs = (): ReadonlyArray<Readonly<Record<string, unknown>>> =>
+  modelCalls().map((call) => argsOf({ call }));
 
 describe('resolveEnglishGoalSlug', () => {
   it('names the branch from an English slug when the goal is Italian', async () => {
@@ -122,7 +142,10 @@ describe('resolveEnglishGoalSlug', () => {
   it('falls back to the local slug when the model takes longer than three seconds', async () => {
     vi.useFakeTimers();
     const goal = 'Spostare le notifiche di notify-relay nella coda';
-    stubStoryInvoke({ summarize_session: () => new Promise<never>(() => undefined) });
+    stubStoryInvoke({
+      summarize_session: () => new Promise<never>(() => undefined),
+      summarize_cancel: null,
+    });
 
     const pending = resolve({ goal });
     await vi.advanceTimersByTimeAsync(3_100);
@@ -184,5 +207,80 @@ describe('resolveEnglishGoalSlug', () => {
     });
 
     expect(buildBranchName(naming)).toBe('ak/my-own-slug');
+  });
+
+  it('asks only a provider the workspace allows', async () => {
+    const workspace = aWorkspace({ name: 'Harborline', slug: 'harborline' });
+    useAppStore.setState({
+      workspaces: [workspace],
+      providers: (['anthropic', 'codex'] as const).map((id) => ({
+        id,
+        binary: id,
+        capabilities: { models: [] },
+        connection: 'connected' as const,
+        version: null,
+        identity: null,
+        label: id,
+        error: null,
+        docsUrl: '',
+      })),
+      workspaceOverrides: {
+        [workspace.id]: { ...EMPTY_OVERRIDES, providerPool: [{ id: 'codex', state: 'on' }] },
+      },
+    });
+    const goal = 'Spostare il pannello ordini di Harborline nella barra laterale';
+    stubStoryInvoke({ summarize_session: answerWith('move-harborline-orders-panel-sidebar') });
+
+    await resolveEnglishGoalSlug({
+      set: useAppStore.setState,
+      get: useAppStore.getState,
+      sessionId: null,
+      workspaceId: workspace.id,
+      goal,
+    });
+
+    expect(modelCallArgs().map((args) => args['providerId'])).toEqual(['codex']);
+  });
+
+  it('cancels the model run when the three seconds pass', async () => {
+    vi.useFakeTimers();
+    const goal = 'Aggiornare la guida di avvio rapido di Cascadia';
+    stubStoryInvoke({
+      summarize_session: () => new Promise<never>(() => undefined),
+      summarize_cancel: null,
+    });
+
+    const pending = resolve({ goal });
+    await vi.advanceTimersByTimeAsync(3_100);
+    await pending;
+
+    const runId = modelCallArgs()[0]?.['runId'];
+    expect(runId).toEqual(expect.any(String));
+    expect(storySpies.tauriInvoke).toHaveBeenCalledWith('summarize_cancel', { runId });
+  });
+
+  it('gives up three seconds after the start even when a retry follows a backoff', async () => {
+    vi.useFakeTimers();
+    const goal = 'Ripulire i vecchi report di ledger-core dopo la migrazione';
+    let calls = 0;
+    stubStoryInvoke({
+      summarize_session: () => {
+        calls += 1;
+        return calls === 1
+          ? Promise.reject(new Error('boom'))
+          : new Promise<never>(() => undefined);
+      },
+      summarize_cancel: null,
+    });
+    let isSettled = false;
+
+    const pending = resolve({ goal }).then((slug) => {
+      isSettled = true;
+      return slug;
+    });
+    await vi.advanceTimersByTimeAsync(3_100);
+
+    expect(isSettled).toBe(true);
+    expect(await pending).toBeNull();
   });
 });

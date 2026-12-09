@@ -16,6 +16,26 @@ const ticketsOf = ({ goal }: TicketParams): ReadonlyArray<string> => [
   ...new Set((goal.match(TICKET_IN_TEXT) ?? []).map((ticket) => ticket.toLowerCase())),
 ];
 
+type StripParams = {
+  readonly words: ReadonlyArray<string>;
+  readonly tickets: ReadonlyArray<string>;
+};
+
+const withoutTickets = ({ words, tickets }: StripParams): ReadonlyArray<string> => {
+  const kept: Array<string> = [];
+  let index = 0;
+  while (index < words.length) {
+    const pair = `${words[index] ?? ''}-${words[index + 1] ?? ''}`;
+    if (tickets.includes(pair)) {
+      index += 2;
+      continue;
+    }
+    kept.push(words[index] ?? '');
+    index += 1;
+  }
+  return kept;
+};
+
 type LineParams = {
   readonly text: string;
 };
@@ -43,9 +63,13 @@ export const parseEnglishSlug = ({ providerId, stdout, goal }: Params): string |
   if (wordCount < MIN_WORDS || wordCount > MAX_WORDS) {
     return null;
   }
-  const missingTickets = ticketsOf({ goal }).filter((ticket) => !answer.includes(ticket));
+  const tickets = ticketsOf({ goal });
+  const words = withoutTickets({ words: answer.split('-'), tickets });
+  if (words.length === 0) {
+    return null;
+  }
   return trimSlugAtWord({
-    value: [...missingTickets, answer].join('-'),
+    value: [...tickets, ...words].join('-'),
     maxLength: SLUG_MAX_LENGTH,
   });
 };

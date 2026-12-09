@@ -234,6 +234,7 @@ type SyncLinksParams<TItem> = {
   readonly projectId: ProjectId;
   readonly storedLinks: ReadonlyArray<MountPullRequestLink>;
   readonly items: ReadonlyArray<TItem>;
+  readonly isCurrent: () => boolean;
   readonly identity: (params: ItemParams<TItem>) => MountPullRequestIdentity;
   readonly toLink: (
     params: ItemParams<TItem> & { readonly previous: MountPullRequestLink | null },
@@ -250,12 +251,16 @@ export const syncRequestLinks = async <TItem>({
   projectId,
   storedLinks,
   items,
+  isCurrent,
   identity,
   toLink,
   describe,
 }: SyncLinksParams<TItem>): Promise<ReadonlyArray<MountPullRequestLink>> => {
   const nextLinks = [...storedLinks];
   for (const item of items) {
+    if (!isCurrent()) {
+      return nextLinks;
+    }
     const wanted = identity({ item });
     const previous =
       storedLinks.find((link) => requestIdentityEquals({ identity: wanted, candidate: link })) ??
