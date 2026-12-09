@@ -45,6 +45,9 @@ A headless Cursor run denies every MCP tool call that has no `Mcp(server:tool)`
 allow rule, and the call looks like a sign-in problem. The rules live in the
 per-run config of `cursor_config.rs` (`MCP_READ_ALLOWLIST`, read tools only).
 A new server or tool goes into that table with its test, never behind `--force`.
+A Full access turn passes `--force`, which allows every MCP tool the user ever
+granted, so its config also denies `Mcp(*:*)` (a deny is checked before `--force`
+and beats every allow). Never add a read tool to a Full access run.
 
 ### A Claude deny beats an allow, so MCP is cut by config and by name
 

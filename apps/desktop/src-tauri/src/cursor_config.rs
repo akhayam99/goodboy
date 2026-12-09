@@ -28,64 +28,159 @@ pub fn mcp_read_rules() -> Vec<String> {
         .collect()
 }
 
-fn add_allow_rules(config: &mut serde_json::Map<String, Value>, rules: &[String]) {
+fn is_mcp_rule(rule: &Value) -> bool {
+    rule.as_str()
+        .is_some_and(|text| text.trim_start().to_lowercase().starts_with("mcp"))
+}
+
+fn permission_list<'a>(
+    config: &'a mut serde_json::Map<String, Value>,
+    list: &str,
+) -> Option<&'a mut Vec<Value>> {
     let permissions = config
         .entry("permissions")
-        .or_insert_with(|| Value::Object(serde_json::Map::new()));
-    let Some(permissions) = permissions.as_object_mut() else {
-        return;
-    };
-    let allow = permissions
-        .entry("allow")
-        .or_insert_with(|| Value::Array(Vec::new()));
-    let Some(allow) = allow.as_array_mut() else {
-        return;
-    };
+        .or_insert_with(|| Value::Object(serde_json::Map::new()))
+        .as_object_mut()?;
+    permissions
+        .entry(list)
+        .or_insert_with(|| Value::Array(Vec::new()))
+        .as_array_mut()
+}
+
+fn push_rules(list: &mut Vec<Value>, rules: &[String]) {
     for rule in rules {
-        if !allow.iter().any(|existing| existing.as_str() == Some(rule)) {
-            allow.push(Value::String(rule.clone()));
+        if !list.iter().any(|existing| existing.as_str() == Some(rule)) {
+            list.push(Value::String(rule.clone()));
         }
     }
 }
 
-pub fn write_run_config(source: &Path, target: &Path, is_max_mode: bool) -> io::Result<()> {
-    let source_config = fs::read(source.join("cli-config.json"))?;
-    let mut config: Value = serde_json::from_slice(&source_config)
-        .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+pub fn mcp_write_deny_rules() -> Vec<String> {
+    crate::mcp_read_allowlist::MCP_READ_ALLOWLIST
+        .iter()
+        .flat_map(|entry| {
+            entry.servers.iter().flat_map(|server| {
+                entry
+                    .write_tools
+                    .iter()
+                    .map(move |tool| format!("Mcp({server}:{tool})"))
+            })
+        })
+        .collect()
+}
+
+pub const DENY_EVERY_MCP_TOOL: &str = "Mcp(*:*)";
+
+fn restrict_mcp(config: &mut serde_json::Map<String, Value>, is_force: bool) -> Option<()> {
+    let allow = permission_list(config, "allow")?;
+    allow.retain(|rule| !is_mcp_rule(rule));
+    push_rules(allow, &mcp_read_rules());
+    let deny = permission_list(config, "deny")?;
+    push_rules(deny, &mcp_write_deny_rules());
+    if is_force {
+        push_rules(deny, &[DENY_EVERY_MCP_TOOL.to_string()]);
+    }
+    Some(())
+}
+
+fn without_mcp_allowlist(source: &[u8]) -> Option<Vec<u8>> {
+    let mut value: Value = serde_json::from_slice(source).ok()?;
+    let object = value.as_object_mut()?;
+    object.retain(|key, _| !key.eq_ignore_ascii_case("mcpAllowlist"));
+    serde_json::to_vec_pretty(&value).ok()
+}
+
+pub struct RunConfigParams<'a> {
+    pub source: &'a Path,
+    pub target: &'a Path,
+    pub is_max_mode: bool,
+    pub is_force: bool,
+}
+
+pub fn write_run_config(
+    RunConfigParams {
+        source,
+        target,
+        is_max_mode,
+        is_force,
+    }: RunConfigParams<'_>,
+) -> io::Result<()> {
+    let mut config: Value = match fs::read(source.join("cli-config.json")) {
+        Ok(bytes) => serde_json::from_slice(&bytes)
+            .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {
+            Value::Object(serde_json::Map::new())
+        }
+        Err(error) => return Err(error),
+    };
     let config_object = config.as_object_mut().ok_or_else(|| {
         io::Error::new(io::ErrorKind::InvalidData, "cursor config is not an object")
     })?;
     if is_max_mode {
         config_object.insert("maxMode".to_string(), Value::Bool(true));
     }
-    add_allow_rules(config_object, &mcp_read_rules());
+    restrict_mcp(config_object, is_force).ok_or_else(|| {
+        io::Error::new(
+            io::ErrorKind::InvalidData,
+            "cursor permissions are not lists",
+        )
+    })?;
 
     fs::create_dir_all(target)?;
     let output = serde_json::to_vec_pretty(&config).map_err(io::Error::other)?;
     crate::util::write_atomic(&target.join("cli-config.json"), &output)?;
 
-    let source_permissions = source.join("permissions.json");
-    if source_permissions.exists() {
-        crate::util::write_atomic(
-            &target.join("permissions.json"),
-            &fs::read(source_permissions)?,
-        )?;
+    let target_permissions = target.join("permissions.json");
+    match fs::read(source.join("permissions.json")) {
+        Ok(bytes) => match without_mcp_allowlist(&bytes) {
+            Some(clean) => crate::util::write_atomic(&target_permissions, &clean)?,
+            None => remove_if_present(&target_permissions)?,
+        },
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {
+            remove_if_present(&target_permissions)?
+        }
+        Err(error) => return Err(error),
     }
 
     Ok(())
 }
 
-pub fn run_config_dir(is_max_mode: bool) -> Option<PathBuf> {
+fn remove_if_present(path: &Path) -> io::Result<()> {
+    match fs::remove_file(path) {
+        Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error),
+        _ => Ok(()),
+    }
+}
+
+pub struct RunConfigDirParams {
+    pub is_max_mode: bool,
+    pub is_force: bool,
+}
+
+pub fn run_config_dir(
+    RunConfigDirParams {
+        is_max_mode,
+        is_force,
+    }: RunConfigDirParams,
+) -> Option<PathBuf> {
     let source = source_config_dir()?;
-    let name = match is_max_mode {
-        true => "cursor-max-mode",
-        false => "cursor-run",
+    let name = match (is_max_mode, is_force) {
+        (true, true) => "cursor-max-mode-force",
+        (true, false) => "cursor-max-mode",
+        (false, true) => "cursor-run-force",
+        (false, false) => "cursor-run",
     };
     let target = dirs::cache_dir()
         .unwrap_or_else(std::env::temp_dir)
         .join("goodboy")
         .join(name);
-    write_run_config(&source, &target, is_max_mode).ok()?;
+    write_run_config(RunConfigParams {
+        source: &source,
+        target: &target,
+        is_max_mode,
+        is_force,
+    })
+    .ok()?;
     Some(target)
 }
 
@@ -104,6 +199,36 @@ mod tests {
         ))
     }
 
+    fn params<'a>(
+        source: &'a Path,
+        target: &'a Path,
+        is_max_mode: bool,
+        is_force: bool,
+    ) -> RunConfigParams<'a> {
+        RunConfigParams {
+            source,
+            target,
+            is_max_mode,
+            is_force,
+        }
+    }
+
+    fn written(target: &Path) -> Value {
+        serde_json::from_slice(&fs::read(target.join("cli-config.json")).unwrap()).unwrap()
+    }
+
+    fn list(config: &Value, name: &str) -> Vec<String> {
+        config["permissions"][name]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(Value::as_str)
+            .map(str::to_string)
+            .collect()
+    }
+
+    const INHERITED: &str = r#"{"approvalMode":"unrestricted","permissions":{"allow":["Shell(ls)","Mcp(linear:save_issue)","Mcp(plugin-linear-linear:*)","Mcp(*)","mcp(figma:use_figma)","  Mcp ( plugin-figma-figma:generate_figma_design )","Read(src)"],"deny":["Shell(rm)","Mcp(github:delete_repo)"]}}"#;
+
     #[test]
     fn writes_max_mode_and_preserves_existing_keys() {
         let source = unique_directory("patch-source");
@@ -115,7 +240,7 @@ mod tests {
         )
         .unwrap();
 
-        write_run_config(&source, &target, true).unwrap();
+        write_run_config(params(&source, &target, true, false)).unwrap();
 
         let output: Value =
             serde_json::from_slice(&fs::read(target.join("cli-config.json")).unwrap()).unwrap();
@@ -136,8 +261,8 @@ mod tests {
             r#"{"approvalMode":"allowlist","permissions":{"allow":["Shell(ls)"],"deny":[]}}"#;
         fs::write(source.join("cli-config.json"), original).unwrap();
 
-        write_run_config(&source, &target, false).unwrap();
-        write_run_config(&source, &target, false).unwrap();
+        write_run_config(params(&source, &target, false, false)).unwrap();
+        write_run_config(params(&source, &target, false, false)).unwrap();
 
         let output: Value =
             serde_json::from_slice(&fs::read(target.join("cli-config.json")).unwrap()).unwrap();
@@ -163,6 +288,126 @@ mod tests {
     }
 
     #[test]
+    fn inherited_mcp_grants_are_dropped_and_only_our_reads_stay_next_to_the_user_rules() {
+        let source = unique_directory("inherit-source");
+        let target = unique_directory("inherit-target");
+        fs::create_dir_all(&source).unwrap();
+        fs::write(source.join("cli-config.json"), INHERITED).unwrap();
+
+        write_run_config(params(&source, &target, false, false)).unwrap();
+
+        let output = written(&target);
+        let allow = list(&output, "allow");
+        let mcp: Vec<&String> = allow
+            .iter()
+            .filter(|rule| rule.to_lowercase().contains("mcp"))
+            .collect();
+        assert_eq!(mcp.len(), mcp_read_rules().len());
+        assert!(mcp.iter().all(|rule| mcp_read_rules().contains(rule)));
+        assert!(allow.contains(&"Shell(ls)".to_string()));
+        assert!(allow.contains(&"Read(src)".to_string()));
+        let deny = list(&output, "deny");
+        assert!(deny.contains(&"Shell(rm)".to_string()));
+        assert!(deny.contains(&"Mcp(github:delete_repo)".to_string()));
+        assert!(!deny.contains(&DENY_EVERY_MCP_TOOL.to_string()));
+
+        fs::remove_dir_all(source).unwrap();
+        fs::remove_dir_all(target).unwrap();
+    }
+
+    #[test]
+    fn figma_writes_are_denied_by_name_under_both_server_keys_in_every_mode() {
+        let source = unique_directory("figma-deny-source");
+        let target = unique_directory("figma-deny-target");
+        fs::create_dir_all(&source).unwrap();
+        fs::write(source.join("cli-config.json"), INHERITED).unwrap();
+
+        write_run_config(params(&source, &target, false, false)).unwrap();
+
+        let deny = list(&written(&target), "deny");
+        for server in ["figma", "plugin-figma-figma"] {
+            for tool in ["use_figma", "generate_figma_design", "add_code_connect_map"] {
+                assert!(
+                    deny.contains(&format!("Mcp({server}:{tool})")),
+                    "{server} {tool}"
+                );
+            }
+        }
+        let read_rules = mcp_read_rules();
+        assert!(deny.iter().all(|rule| !read_rules.contains(rule)));
+
+        fs::remove_dir_all(source).unwrap();
+        fs::remove_dir_all(target).unwrap();
+    }
+
+    #[test]
+    fn full_access_denies_every_mcp_tool_because_a_deny_beats_force() {
+        let source = unique_directory("force-source");
+        let target = unique_directory("force-target");
+        fs::create_dir_all(&source).unwrap();
+        fs::write(source.join("cli-config.json"), INHERITED).unwrap();
+
+        write_run_config(params(&source, &target, true, true)).unwrap();
+
+        let output = written(&target);
+        let deny = list(&output, "deny");
+        assert!(deny.contains(&DENY_EVERY_MCP_TOOL.to_string()));
+        assert!(deny.contains(&"Shell(rm)".to_string()));
+        let allow = list(&output, "allow");
+        assert!(!allow.iter().any(|rule| rule.contains("save_issue")));
+        assert_eq!(output["maxMode"], Value::Bool(true));
+
+        fs::remove_dir_all(source).unwrap();
+        fs::remove_dir_all(target).unwrap();
+    }
+
+    #[test]
+    fn a_missing_source_config_still_gets_the_rules_and_a_broken_one_is_refused() {
+        let source = unique_directory("empty-source");
+        let target = unique_directory("empty-target");
+        fs::create_dir_all(&source).unwrap();
+
+        write_run_config(params(&source, &target, false, true)).unwrap();
+        assert!(list(&written(&target), "deny").contains(&DENY_EVERY_MCP_TOOL.to_string()));
+
+        fs::write(source.join("cli-config.json"), "{ not json").unwrap();
+        assert!(write_run_config(params(&source, &target, false, true)).is_err());
+
+        fs::remove_dir_all(source).unwrap();
+        fs::remove_dir_all(target).unwrap();
+    }
+
+    #[test]
+    fn the_permissions_file_loses_its_mcp_allowlist_and_a_file_we_cannot_read_is_not_copied() {
+        let source = unique_directory("allowlist-source");
+        let target = unique_directory("allowlist-target");
+        fs::create_dir_all(&source).unwrap();
+        fs::write(source.join("cli-config.json"), r#"{"theme":"light"}"#).unwrap();
+        fs::write(
+            source.join("permissions.json"),
+            r#"{"mcpAllowlist":["linear:save_issue"],"terminalAllowlist":["ls"]}"#,
+        )
+        .unwrap();
+
+        write_run_config(params(&source, &target, false, false)).unwrap();
+        let copied: Value =
+            serde_json::from_slice(&fs::read(target.join("permissions.json")).unwrap()).unwrap();
+        assert!(copied.get("mcpAllowlist").is_none());
+        assert_eq!(copied["terminalAllowlist"][0], "ls");
+
+        fs::write(
+            source.join("permissions.json"),
+            r#"{"mcpAllowlist":["linear:save_issue"],}"#,
+        )
+        .unwrap();
+        write_run_config(params(&source, &target, false, false)).unwrap();
+        assert!(!target.join("permissions.json").exists());
+
+        fs::remove_dir_all(source).unwrap();
+        fs::remove_dir_all(target).unwrap();
+    }
+
+    #[test]
     fn copies_existing_permissions() {
         let source = unique_directory("permissions-source");
         let target = unique_directory("permissions-target");
@@ -170,26 +415,13 @@ mod tests {
         fs::write(source.join("cli-config.json"), r#"{"theme":"light"}"#).unwrap();
         fs::write(source.join("permissions.json"), r#"{"allow":["Read"]}"#).unwrap();
 
-        write_run_config(&source, &target, true).unwrap();
+        write_run_config(params(&source, &target, true, false)).unwrap();
 
-        assert_eq!(
-            fs::read(target.join("permissions.json")).unwrap(),
-            br#"{"allow":["Read"]}"#
-        );
+        let copied: Value =
+            serde_json::from_slice(&fs::read(target.join("permissions.json")).unwrap()).unwrap();
+        assert_eq!(copied, serde_json::json!({"allow":["Read"]}));
 
         fs::remove_dir_all(source).unwrap();
         fs::remove_dir_all(target).unwrap();
-    }
-
-    #[test]
-    fn missing_source_config_returns_an_error() {
-        let source = unique_directory("missing-source");
-        let target = unique_directory("missing-target");
-        fs::create_dir_all(&source).unwrap();
-
-        assert!(write_run_config(&source, &target, true).is_err());
-        assert!(!target.exists());
-
-        fs::remove_dir_all(source).unwrap();
     }
 }

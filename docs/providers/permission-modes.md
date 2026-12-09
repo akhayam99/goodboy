@@ -105,23 +105,45 @@ A headless `cursor-agent` run has no prompt, so an MCP tool call outside the
 allow list is denied. With `approvalMode` set to `allowlist` the user's
 `permissions.allow` often holds only `Shell(ls)`.
 
-Every Cursor run starts with its own `CURSOR_CONFIG_DIR`: `cursor-max-mode` with
-Max Mode on, `cursor-run` otherwise, both under the Goodboy cache folder
-(`cursor_config.rs`). It is a copy of the user's `cli-config.json` plus
-`Mcp(<server>:<tool>)` allow rules from one table, `MCP_READ_ALLOWLIST`
-(`mcp_read_allowlist.rs`, shared with Claude):
+Every Cursor run starts with its own `CURSOR_CONFIG_DIR` under the Goodboy cache
+folder (`cursor_config.rs`): `cursor-run` or `cursor-max-mode`, and the same
+names ending in `-force` for a Full access turn. It is a copy of the user's
+`cli-config.json` (an absent one starts empty, an unreadable one refuses the turn
+with `cursor_run_config_unavailable`) with these changes:
 
-- Figma: `create_session`, `get_screenshot`, `get_metadata`,
-  `get_design_context`, `get_variable_defs`, `whoami`
-- Linear: `get_*` and `list_*` tools only (issues, comments, projects, teams,
-  users, statuses, labels, cycles, documents)
-- Each entry covers the key in the user's `mcp.json` (`figma`) and the key of the
-  marketplace plugin (`plugin-figma-figma`)
-- No role gets a write tool, and no run passes `--force`. The table does not read
-  the model or the provider; the test refuses a tool that is not a read
+- Every inherited `Mcp(...)` allow rule is dropped, wildcards included, so a write
+  grant the user gave one server never reaches a run. The user's other allow rules
+  and all their deny rules stay
+- `Mcp(<server>:<tool>)` allow rules from one table, `MCP_READ_ALLOWLIST`
+  (`mcp_read_allowlist.rs`, shared with Claude):
+  - Figma: `create_session`, `get_screenshot`, `get_metadata`,
+    `get_design_context`, `get_variable_defs`, `whoami`
+  - Linear: `get_*` and `list_*` tools only (issues, comments, projects, teams,
+    users, statuses, labels, cycles, documents)
+  - Each entry covers the key in the user's `mcp.json` (`figma`) and the key of the
+    marketplace plugin (`plugin-figma-figma`)
+- A deny rule for every Figma tool in `write_tools`, under both keys, in every mode
+- A Full access turn (`--force`) also gets `Mcp(*:*)`, so it calls no MCP tool at
+  all. Read from the 2026.12.04 `cursor-agent` bundle: `shouldBlockMcp` checks the
+  deny list first, before the approval and before the unrestricted mode that
+  `--force` sets, and a deny pattern is `<server>:<tool>` with `*` allowed in
+  either part. Linear's write tools are not published, so no deny list can name
+  them, and a deny beats an allow, so "every tool except the reads" cannot be
+  written. A Full access Cursor turn therefore loses the Figma and Linear reads,
+  and its sign-ins are not seeded into the worktree
+- `permissions.json` is copied without its `mcpAllowlist` key. A file that is not
+  plain JSON is not copied
+- Not closed: a repository's own `.cursor/cli.json` is merged over this config by
+  the CLI, and an array there replaces ours, so a repository that sets its own
+  `permissions.allow` or `permissions.deny` overrides these rules. The CLI's
+  `--disable-project-configs` flag is hidden and not probed, so Goodboy does not
+  pass it
+- Every other mode runs `--mode plan`, where an MCP tool runs only when an allow
+  rule names it, so only the reads above can run
 - The user's own `~/.cursor/cli-config.json` is never written
 
 The Linear tool names come from Linear's public MCP tool list, not from a run.
+The `--force` deny order is read from the bundle, not exercised in a real turn.
 
 ### Two refusals that look alike
 
