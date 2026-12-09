@@ -1,16 +1,14 @@
 import type { SessionId } from '@goodboy/types';
 import { dockFitProbe } from '@goodboy/ui';
-import { LayoutGrid, PanelBottom, PanelRight, RotateCcw } from '@goodboy/ui/icons';
+import { LayoutGrid, PanelBottom, PanelRight } from '@goodboy/ui/icons';
 import { dockPlaceMoveOf } from '../../../store/slices/drawer/dockPlaceMoveOf';
 import { useAppStore } from '../../../store';
 import { dockMovesOf, type DockMove } from '../../../store/slices/drawer/dockMovesOf';
-import { gridAtRest } from '../../../store/slices/drawer/gridAtRest';
 import {
   WORKSPACE_TOOL_KINDS,
   type DrawerGrid,
   type WorkspaceToolKind,
 } from '../../../store/slices/drawer/state';
-import { storedDockGridOf } from '../../../store/slices/drawer/dockGridMemory/storedDockGrid';
 import { NAMES } from '../../../shared/utils/names';
 import type { PaletteEntry, PaletteStep } from '../types';
 
@@ -133,18 +131,5 @@ export const dockPanelEntries = ({ grid, sessionId }: Params): ReadonlyArray<Pal
       },
     ];
   });
-  const isAtRest = storedDockGridOf({ grid: gridAtRest({ grid }) }) === storedDockGridOf({ grid });
-  const reset: ReadonlyArray<PaletteEntry> = isAtRest
-    ? []
-    : [
-        {
-          key: 'dock-reset',
-          label: NAMES.resetPanelLayout,
-          kind: 'page',
-          group: 'action',
-          icon: RotateCcw,
-          run: () => void useAppStore.getState().resetDockGrid({ sessionId }),
-        },
-      ];
-  return [...places, ...moves, ...reset];
+  return [...places, ...moves];
 };

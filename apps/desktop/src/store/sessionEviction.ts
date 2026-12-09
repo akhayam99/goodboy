@@ -367,6 +367,8 @@ export const NON_SESSION_STATE_KEYS = [
   'drawer',
   'drawerBack',
   'drawerGrid',
+  'maximizedDock',
+  'isShellLayoutUnread',
   'dockScope',
   'dockPlacedAt',
   'navigation',

@@ -79,6 +79,30 @@ describe('ShellTourCard', () => {
     expect(screen.queryByRole('region', { name: 'What moved in this update' })).toBeNull();
   });
 
+  it('adds a line to the note when the saved layout could not be read, and drops it on close', async () => {
+    seed({ seenVersion: '0.56.1', stored: 'due' });
+    store.setState({ isShellLayoutUnread: true });
+    render(<ShellTourCard />);
+
+    await screen.findByText(
+      "Goodboy couldn't read your saved layout, so it started the default one.",
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close this note' }));
+
+    await waitFor(() => expect(store.getState().isShellLayoutUnread).toBe(false));
+    expect(screen.queryByRole('region', { name: 'What moved in this update' })).toBeNull();
+  });
+
+  it('shows the note for an unreadable layout even after the tour was closed', async () => {
+    seed({ seenVersion: '0.56.1', stored: 'seen' });
+    store.setState({ isShellLayoutUnread: true });
+    render(<ShellTourCard />);
+
+    await screen.findByRole('region', { name: 'What moved in this update' });
+    screen.getByText("Goodboy couldn't read your saved layout, so it started the default one.");
+  });
+
   it('keeps the card and says so when the answer cannot be saved, then closes on a retry', async () => {
     seed({ seenVersion: '0.56.1', stored: 'due' });
     const save = vi.fn().mockRejectedValueOnce(new Error('disk full'));

@@ -135,9 +135,45 @@ describe('restoreLaunchLayout', () => {
       launch: LAUNCH,
     });
 
-    expect(layout).toEqual({ isRestored: false, secondary: [] });
+    expect(layout).toEqual({ isRestored: false, isUnread: false, secondary: [] });
     expect(store.setCurrentWorkspace).not.toHaveBeenCalled();
     expect(h.settings.has('window.layout.win-old')).toBe(false);
+  });
+
+  it('starts the default layout and says it was not read when the main window layout is unreadable', async () => {
+    h.settings.set('window.layout.main', '{"workspaceId":');
+    h.settings.set('restart.reason', JSON.stringify({ reason: 'update', at: Date.now() }));
+    const store = buildGet();
+
+    const layout = await restoreLaunchLayout({
+      set: store.set,
+      get: store.get,
+      workspaces: WORKSPACES,
+      isReopenLast: false,
+      launch: LAUNCH,
+    });
+
+    expect(layout).toEqual({ isRestored: false, isUnread: true, secondary: [] });
+    expect(store.setCurrentWorkspace).not.toHaveBeenCalled();
+    expect(store.restoreLocation).not.toHaveBeenCalled();
+  });
+
+  it('does not say a layout was not read when another window left an unreadable row', async () => {
+    saveLayout('main', WS_A, 'session-ledger');
+    h.settings.set('window.layout.win-broken', '{');
+    h.settings.set('restart.reason', JSON.stringify({ reason: 'update', at: Date.now() }));
+    const store = buildGet();
+
+    const layout = await restoreLaunchLayout({
+      set: store.set,
+      get: store.get,
+      workspaces: WORKSPACES,
+      isReopenLast: false,
+      launch: LAUNCH,
+    });
+
+    expect(layout.isRestored).toBe(true);
+    expect(layout.isUnread).toBe(false);
   });
 
   it('never opens the same workspace twice', async () => {

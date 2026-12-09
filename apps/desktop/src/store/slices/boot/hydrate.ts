@@ -9,7 +9,7 @@ import { newerDatabaseFromError } from '../../../shared/lib/newerDatabase';
 import { hydrateOnboardingFromDb } from '../../../features/onboarding/onboardingSettings';
 import { setWindowTitle, targetWorkspaceFromHash } from '../../../features/workspace/window';
 import { consumeReloadIntent } from '../../../features/workspace/windowView';
-import { restoreLaunchLayout, type LaunchLayout } from './restoreLaunchLayout';
+import { LAYOUT_NOT_READ, restoreLaunchLayout, type LaunchLayout } from './restoreLaunchLayout';
 import { reopenSecondaryWindows } from './reopenSecondaryWindows';
 import { openWorkspaceOrFail } from './openWorkspaceOrFail';
 import { exportOlderRuns } from './exportOlderRuns';
@@ -387,8 +387,11 @@ export const hydrate = (set: SetFn, get: GetFn) => {
             workspaces,
             isReopenLast: reopenLast,
             launch,
-          }).catch(() => null);
-          const isLayoutRestored = launchLayout?.isRestored === true;
+          }).catch((): LaunchLayout => LAYOUT_NOT_READ);
+          if (launchLayout.isUnread) {
+            set({ isShellLayoutUnread: true });
+          }
+          const isLayoutRestored = launchLayout.isRestored;
           if (!isLayoutRestored && hashWorkspace) {
             await openWorkspaceOrFail({ set, get, id: hashWorkspace.id, launch });
             void setWindowTitle(hashWorkspace.name);

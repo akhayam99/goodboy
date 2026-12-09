@@ -6,6 +6,7 @@ import { shellTourStateOf } from './shellTourStateOf';
 
 type ShellTour = {
   readonly isVisible: boolean;
+  readonly isLayoutUnread: boolean;
   readonly error: string | null;
   readonly dismiss: () => void;
 };
@@ -14,6 +15,7 @@ export const useShellTour = (): ShellTour => {
   const stored = useAppStore((state) => state.settings[SETTING_SHELL_TOUR]);
   const isHydrated = useAppStore((state) => state.changelogSeenHydrated);
   const seenVersion = useAppStore((state) => state.changelogSeenVersion);
+  const isLayoutUnread = useAppStore((state) => state.isShellLayoutUnread);
   const saveSetting = useAppStore((state) => state.saveSetting);
   const reportError = useAppStore((state) => state.reportError);
   const [error, setError] = useState<string | null>(null);
@@ -38,8 +40,10 @@ export const useShellTour = (): ShellTour => {
 
   const dismiss = (): void => {
     setError(null);
-    saveSetting(SETTING_SHELL_TOUR, 'seen').catch(() => setError("Couldn't save that. Try again."));
+    saveSetting(SETTING_SHELL_TOUR, 'seen')
+      .then(() => useAppStore.setState({ isShellLayoutUnread: false }))
+      .catch(() => setError("Couldn't save that. Try again."));
   };
 
-  return { isVisible: stored === 'due', error, dismiss };
+  return { isVisible: stored === 'due' || isLayoutUnread, isLayoutUnread, error, dismiss };
 };

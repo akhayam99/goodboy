@@ -188,9 +188,9 @@ none: its tabs are the head's.
 - **From the palette**, ⌘K lists `Move Terminal panel…` per tool when two or more
   are open (`dockPanelEntries`), with only the moves that never leave the page worse
   (`dockMovesOf`, asking the mounted grid's `canDrop` through `dockFitProbe`: no new
-  float, no new fold, no detail newly over the page). `Reset panel layout` is in ⌘K
-  while the layout differs from where the tools open (`gridAtRest`), and in View
-  (`menu.resetPanels`).
+  float, no new fold, no detail newly over the page). `Reset panel layout` is always in ⌘K
+  (`resetLayoutEntry`) and in View (`menu.resetPanels`). Both run `resetShellLayout`,
+  which also shows the sidebar and then resets the grid to `gridAtRest`.
 
 ## The grid saved on the session
 

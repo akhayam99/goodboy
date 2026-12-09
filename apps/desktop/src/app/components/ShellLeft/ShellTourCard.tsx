@@ -1,6 +1,8 @@
 import { Button, FieldError } from '@goodboy/ui';
 import { useShellTour } from '../../hooks/useShellTour';
 
+const UNREAD_LINE = "Goodboy couldn't read your saved layout, so it started the default one.";
+
 const LINES: ReadonlyArray<string> = [
   'Pinned sessions are in the sidebar.',
   'Search and the tools are in the header.',
@@ -20,7 +22,7 @@ export const ShellTourCard = () => {
     >
       <h2 className="text-heading text-foreground">What moved in this update</h2>
       <ul className="flex min-w-0 flex-col gap-tight text-meta text-muted-foreground">
-        {LINES.map((line) => (
+        {(tour.isLayoutUnread ? [UNREAD_LINE, ...LINES] : LINES).map((line) => (
           <li key={line}>{line}</li>
         ))}
       </ul>

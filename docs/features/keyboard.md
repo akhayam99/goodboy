@@ -176,7 +176,7 @@ The menu bar keys, the message keys, **Esc**, plain list keys and the digit rows
 - **⌘⇧Enter** maximizes the panel that has the focus, and restores it on the next press. It is in the View menu.
 - **Tab** reaches the head of a panel. **Enter** or **Space** lifts it, the arrow keys walk the places in screen order and read each one aloud, **Enter** drops it there and **Esc** cancels. **⇧Enter** on a tab of a cell lifts that tool alone.
 - **F6** moves the focus to the next panel: the page, the detail, then each open tool. **⇧F6** goes back.
-- With two tools open, **⌘K** has **Move Terminal panel…** for each one. It lists only the places that keep the page its room. **Reset panel layout** puts every panel back where it opens, with **Undo** in the toast.
+- With two tools open, **⌘K** has **Move Terminal panel…** for each one. It lists only the places that keep the page its room. **Reset panel layout** is always there. It shows the sidebar and puts every panel back where it opens, with **Undo** in the toast.
 
 #### The Mac menu bar
 

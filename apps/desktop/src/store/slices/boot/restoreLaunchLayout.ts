@@ -26,10 +26,13 @@ type Params = {
 
 export type LaunchLayout = {
   readonly isRestored: boolean;
+  readonly isUnread: boolean;
   readonly secondary: ReadonlyArray<WindowLayout & { readonly title: string }>;
 };
 
-const NOTHING_RESTORED: LaunchLayout = { isRestored: false, secondary: [] };
+const NOTHING_RESTORED: LaunchLayout = { isRestored: false, isUnread: false, secondary: [] };
+
+export const LAYOUT_NOT_READ: LaunchLayout = { isRestored: false, isUnread: true, secondary: [] };
 
 type ApplyParams = {
   readonly set: SetFn;
@@ -58,20 +61,20 @@ export const restoreLaunchLayout = async ({
   const nowMs = Date.now();
   const restoreKey = restoreKeyFromHash();
   if (restoreKey !== null) {
-    const layouts = await listWindowLayouts({ nowMs });
+    const { layouts, unreadLabels } = await listWindowLayouts({ nowMs });
     const layout = layouts.find((candidate) => candidate.label === restoreKey);
     await forgetWindowLayout({ label: restoreKey });
     const workspace = workspaces.find((candidate) => candidate.id === layout?.workspaceId);
     if (layout === undefined || workspace === undefined) {
-      return NOTHING_RESTORED;
+      return unreadLabels.includes(restoreKey) ? LAYOUT_NOT_READ : NOTHING_RESTORED;
     }
     await applyLayout({ set, get, layout, workspace, launch });
-    return { isRestored: true, secondary: [] };
+    return { isRestored: true, isUnread: false, secondary: [] };
   }
   if (!isMainWindow() || targetWorkspaceFromHash() !== null) {
     return NOTHING_RESTORED;
   }
-  const layouts = await listWindowLayouts({ nowMs });
+  const { layouts, unreadLabels } = await listWindowLayouts({ nowMs });
   const others = layouts.filter((layout) => layout.label !== MAIN_WINDOW_LABEL);
   const isRestartedByApp = (await readRecentRestartReason({ nowMs })) !== null;
   if (!isReopenLast && !isRestartedByApp) {
@@ -94,5 +97,9 @@ export const restoreLaunchLayout = async ({
     opened.add(workspace.id);
     secondary.push({ ...layout, title: workspace.name });
   }
-  return { isRestored: mainWorkspace !== undefined, secondary };
+  return {
+    isRestored: mainWorkspace !== undefined,
+    isUnread: main === undefined && unreadLabels.includes(MAIN_WINDOW_LABEL),
+    secondary,
+  };
 };

@@ -77,7 +77,9 @@ describe('the pull request panel in the dock', () => {
     expect(isSaved).toBe(true);
 
     await bootOnSession();
-    const [layout] = await listWindowLayouts({ nowMs: SAVED_AT });
+    const {
+      layouts: [layout],
+    } = await listWindowLayouts({ nowMs: SAVED_AT });
     if (layout === undefined) {
       throw new Error('no window layout was saved');
     }

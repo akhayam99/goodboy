@@ -96,9 +96,10 @@ describe('windowLayout', () => {
     });
     h.settings.set('window.layout.win-broken', '{');
 
-    const layouts = await listWindowLayouts({ nowMs });
+    const { layouts, unreadLabels } = await listWindowLayouts({ nowMs });
 
     expect(layouts.map((layout) => layout.label)).toEqual(['main']);
+    expect(unreadLabels).toEqual(['win-broken']);
     expect(layouts[0]?.location).toEqual(BOARD);
   });
 
@@ -118,7 +119,7 @@ describe('windowLayout', () => {
       });
 
       const saved: unknown = JSON.parse(h.settings.get('window.layout.main') ?? 'null');
-      const layouts = await listWindowLayouts({ nowMs });
+      const { layouts } = await listWindowLayouts({ nowMs });
       const location = layouts[0]?.location ?? null;
 
       expect(saved).toMatchObject({ location: { studio: { kind: 'settings' } } });
