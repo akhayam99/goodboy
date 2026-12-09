@@ -18,7 +18,6 @@ type Claims = Readonly<Record<HeadClaimParams['part'], number>>;
 const NO_CLAIMS: Claims = { page: 0 };
 
 const HEAD_FOLD = cn(
-  'data-[head-fold=folded]:pb-1',
   'data-[head-fold=folded]:[&_[data-head-folds]]:hidden',
   'data-[head-fold=open]:[&_[data-head-folds]]:motion-safe:animate-fade-in',
 );
@@ -59,7 +58,7 @@ export const SessionHeadFrame = ({ head, children }: Props) => {
           <div
             ref={headRef}
             data-session-head-band=""
-            className={cn('group/head relative z-40 shrink-0', PANE_RHYTHM.head.under, HEAD_FOLD)}
+            className={cn('group/head relative z-40 shrink-0', PANE_RHYTHM.head.inset, HEAD_FOLD)}
           >
             {head}
           </div>

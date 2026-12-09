@@ -5,8 +5,8 @@ import { renderHook } from '@testing-library/react';
 import { DURATION_BASE_MS, DURATION_QUICK_MS } from '@goodboy/ui';
 import { useHeadFold } from '.';
 
-const OPEN_PX = 104;
-const FOLDED_PX = 40;
+const OPEN_PX = 96;
+const FOLDED_PX = 48;
 const HALFWAY_PX = 70;
 
 type Keyframe = Readonly<Record<string, string>>;

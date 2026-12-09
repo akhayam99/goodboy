@@ -1079,7 +1079,7 @@ holds the mechanics.
 | `PANE_RHYTHM.firstRow`                  | `h-10 pt-2`                        | the frame's first row: sidebar, rails and the head's title row   |
 | `PANE_RHYTHM.head.trail`                | `h-6` (24)                         | a detail head's trail: name, crumbs, New and Close icons         |
 | `PANE_RHYTHM.head.rows`                 | `gap-tight` (8)                    | the trail, the title row, then the tabs                          |
-| `PANE_RHYTHM.head.under`                | `pb-default` (16)                  | a session head, before the page starts                           |
+| `PANE_RHYTHM.head.inset`                | `py-tight` (8)                     | a session head: the same above and below, open and folded        |
 | `PANE_RHYTHM.below.title`               | `pb-section` (32)                  | a reading page head, before the body                             |
 | `PANE_RHYTHM.below.section`             | `pb-default` (16)                  | a tool page head (`rhythm="section"`), before the body           |
 | `PANE_RHYTHM.head.block`                | `gap-tight` (8)                    | blocks of a page header: title and meta, tabs, toolbar           |

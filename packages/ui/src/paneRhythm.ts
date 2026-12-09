@@ -31,7 +31,7 @@ export const PANE_RHYTHM = {
     trail: 'h-6',
     block: 'gap-tight',
     rows: 'gap-tight',
-    under: 'pb-default',
+    inset: 'py-tight',
   },
   levelCards: 'gap-tight',
   contextFrame: 'gap-default',
@@ -49,7 +49,7 @@ export const PANE_RHYTHM = {
   },
   prose: 'max-w-[var(--measure)]',
   transcript: {
-    turns: 'flex flex-col gap-section',
+    turns: 'flex flex-col gap-section [&>li[data-turn]:not(:has(>ul>li:not(:empty)))]:hidden',
     blocks: 'flex flex-col gap-default [&>li:empty]:hidden',
   },
   message: {

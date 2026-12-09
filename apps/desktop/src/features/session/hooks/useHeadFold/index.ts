@@ -23,7 +23,7 @@ type EaseParams = {
   readonly isFolded: boolean;
 };
 
-const FOLDED_HEAD_PX = 40;
+const FOLDED_HEAD_PX = 48;
 
 const FOLD_ATTRIBUTE = 'data-head-fold';
 
