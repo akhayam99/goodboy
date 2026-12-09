@@ -1,16 +1,17 @@
 # The session tools and the Scripts pane
 
-> **Read this when** you change the right rail (Terminal, Browser, Scripts, Ports, Ask), a tool's state or signal, or the Scripts pane. **Not for** the terminal itself ([terminal.md](terminal.md)), the drawer geometry ([right-drawer.md](right-drawer.md)), the grid of open tools ([dock-grid.md](dock-grid.md)) or the Browser pane ([browser.md](../browser.md#the-pane)).
+> **Read this when** you change the tools in the top bar (Terminal, Browser, Scripts, Ports, Ask), a tool's state or signal, or the Scripts pane. **Not for** the terminal itself ([terminal.md](terminal.md)), the drawer geometry ([right-drawer.md](right-drawer.md)), the grid of open tools ([dock-grid.md](dock-grid.md)) or the Browser pane ([browser.md](../browser.md#the-pane)).
 
-## The right rail
+## The tools in the top bar
 
-One 56px column (`TOOL_RAIL_WIDTH_PX`; 44px icons only, the name in the tooltip,
-under a 1100px window) at the window's right edge on every workspace screen,
-`aria-label="Tools"` (`SessionTools`, drawn by `ShellToolRail` in the shell's
-`rightRail` slot, and inside their own sheet by Tasks, Chat and Workflows).
+One horizontal toolbar in the right group of the top bar,
+`aria-label="Tools"` (`SessionTools`, drawn by `ShellToolRail` and, inside their own
+sheet by Tasks, Chat and Workflows, by `StudioFrame`). They render through
+`ToolbarPortal` into the slot `data-header-tools` of `AppTopBar`, so they keep the
+React tree of the dock: `useRailToolDrag` still drags a tool into the grid.
 
-- It lives in the drawer container, never the page container, and every panel opens
-  inward of it ([right-drawer.md](right-drawer.md#the-rail-is-the-anchor)).
+- Nothing sits at the window's right edge any more: panels open at the edge of the
+  page, and the drawer edge host stays empty ([right-drawer.md](right-drawer.md#the-rail-is-the-anchor)).
 - It holds Terminal, Browser, Scripts, Ports and Ask, in that order: what runs on
   the Mac first, then the question (`RAIL_TOOLS`, each with its pane id, its one
   sentence `meaning` and optional shortcut), with no heading. All five stay visible on every
@@ -19,26 +20,24 @@ under a 1100px window) at the window's right edge on every workspace screen,
   the panel and shares its list: with no session it asks about the workspace and the
   question starts a Chat thread (`askInWorkspaceChat`, `WorkspaceAskPane`); in a
   session its threads are Chat rows tied to the session, listed in Chat too
-  ([session-ask.md](../turns/session-ask.md#storage-and-mock)). `toggleRailTool` toggles each panel to the rail's left. Explore, Agents and Context open from their pages and
+  ([session-ask.md](../turns/session-ask.md#storage-and-mock)). `toggleRailTool` toggles each panel at the edge of the page. Explore, Agents and Context open from their pages and
   keys.
 - Every tool head names what the tool looks at, the session's title or the
   workspace name (`useToolScope`, in the `count` slot of `DockPanelHead`). Ports
   keeps its snapshot line there: it reads the whole Mac.
-- Tasks, Chat and Workflows fade their content while the rail stays still
+- Tasks, Chat and Workflows fade their content while the tools stay still
   (`StudioFrame` animates its `data-studio-motion` nodes); a record panel open with
   the page fades with it, one opened later keeps the drawer's motion. Moving between
-  the shell rail and a page's rail keeps focus on the same tool (`railFocusMemo`).
-- A scene or frame without the shell rail keeps the column inside `SessionFrame`
-  (`ShellRailContext`).
+  the shell tools and a page's tools keeps focus on the same tool (`railFocusMemo`).
+- A scene or frame without the shell tools keeps them inside `SessionFrame`
+  (`ShellRailContext`); with no slot in the tree they draw in place.
 
 ### Buttons
 
-- `SessionToolButton` names each tool under its icon in the `text-chip` role:
-  secondary (`TEXT_ROLE.secondary`) closed, label strength open, so captions keep
-  their contrast in light mode. One grid cell each, icon over label on one centre
-  column; the open tool is a quiet filled tile (`bg-selected`, no border).
-- Under a 480px tall window all captions hide together. Every tooltip gives the
-  name, any signal reason, the tool's `meaning` and the shortcut.
+- `SessionToolButton` is a quiet 28px button: the glyph, the name from the
+  `chrome-wide` tier up (below it the name is in the tooltip only), and a count or
+  a dot. The open tool is a quiet filled tile (`bg-selected`, no border). Every
+  tooltip gives the name, any signal reason, the tool's `meaning` and the shortcut.
 - Ask draws the Chat bubble (`CONCEPT_ICONS.ask`), the glyph of `message` and
   `comments`, and reads **Ask this session** with ⌘L on hover.
 
@@ -64,16 +63,13 @@ under a 1100px window) at the window's right edge on every workspace screen,
   fact come from `monitoringSignalOf`, on the same `monitoringSignal` as the left
   door.
 - The signal dot anchors to the 16px glyph (`tool-glyph`,
-  `TOOL_CORNER_SLOT`), at its top end; the port count sits on the
-  button's corner, never over the label. A dot sits with any state and keeps its
+  `TOOL_CORNER_SLOT`), at its top end; a count sits inline after the name. A dot sits with any state and keeps its
   reason in the accessible name: updating, failed, changed, or a finished script or
   command.
-- The column is a vertical toolbar with one tab stop: Up, Down, Home and End move
+- The toolbar has one tab stop: Left, Right, Home and End move
   (`toolbarIndexAfter`).
-- An overlay drawer leaves live tools at its right edge (`DrawerEdgeContext`); the
-  page stays live, never inert. `drawerLayoutOf` decides push or overlay from the
-  content width excluding both rails ([styling.md](../styling.md)). Folding the rail
-  leaves the column in place.
+- An overlay drawer leaves the tools live, since they sit in the top bar; the page
+  stays live, never inert.
 
 ## Opening the tools
 

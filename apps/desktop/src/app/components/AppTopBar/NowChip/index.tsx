@@ -1,3 +1,4 @@
+import { NAMES } from '../../../../shared/utils/names';
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { useEffect } from 'react';
 import type { SessionAttentionReason, SessionId } from '@goodboy/types';
@@ -9,7 +10,6 @@ import {
   useRunningScripts,
   type RunningScript,
 } from '../../../../features/scripts/hooks/useRunningScripts';
-import { NAMES } from '../../../../shared/utils/names';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { SessionHoverCard } from '../../../../features/workspace/components/SessionHoverCard';
 import { useHoverCardTarget } from '../../../../features/workspace/components/SessionHoverCard/useHoverCardTarget';
@@ -17,6 +17,7 @@ import { openChipMeeting } from '../../../../features/calendar/chip/openChipMeet
 import { NeedsYouSessionRow } from './NeedsYouSessionRow';
 import { NowGroup } from './NowGroup';
 import { NowIdleNote } from './NowIdleNote';
+import { gaugeChipsOf } from './gaugeChipsOf';
 import { NowPill } from './NowPill';
 import { NowThisMacGroup } from './NowThisMacGroup';
 import { NowTranscribingRow } from './NowTranscribingRow';
@@ -55,7 +56,6 @@ type OpenMeetingParams = {
 
 const PANEL_WIDTH = 360;
 const PANEL_MAX_HEIGHT = 480;
-const IDLE_WORD = NAMES.idle;
 
 const chipLabel = ({ running, scripts, transcribing, limits }: CountLabelParams): string => {
   const activity = [
@@ -63,8 +63,8 @@ const chipLabel = ({ running, scripts, transcribing, limits }: CountLabelParams)
     scripts > 0 ? `${countNoun({ count: scripts, one: 'script' })} running` : '',
     transcribing === null ? '' : `Transcribing ${transcribing}`,
   ].filter((part) => part !== '');
-  const parts = activity.length > 0 ? activity : [IDLE_WORD];
-  return [...parts, ...limits].join(', ');
+  const parts = [...activity, ...limits];
+  return parts.length > 0 ? parts.join(', ') : NAMES.nothingIsRunning;
 };
 
 export const NowChip = ({ onOpenScript }: Props) => {
@@ -102,6 +102,7 @@ export const NowChip = ({ onOpenScript }: Props) => {
   const active = running.length + scripts.length;
   const total = active + (recording.isRecording ? 1 : 0);
   const rings = chips.filter((chip) => chip.state !== 'none');
+  const gauges = gaugeChipsOf({ chips });
   const usageChips = chips.filter((chip) => chip.state !== 'none' && chip.state !== 'waiting');
   const hasUsage = usageChips.length > 0 || hasNoProvider;
   const hasThisMac = portsInUse !== null || iphone.isShown;
@@ -153,10 +154,11 @@ export const NowChip = ({ onOpenScript }: Props) => {
           label={label}
           isOpen={isOpen}
           active={active}
-          isIdle={total === 0}
+          isEmpty={total === 0 && gauges.shown.length === 0}
           transcribingClock={recording.clock}
           isTranscribing={recording.isRunning}
-          rings={rings}
+          gauges={gauges.shown}
+          hiddenGaugeCount={gauges.hiddenCount}
           nowMs={nowMs}
           onToggle={toggle}
         />

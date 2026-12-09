@@ -23,7 +23,7 @@ const seedPaired = seedOf({ moment: 'paired' });
 const seedOffline = seedOf({ moment: 'offline' });
 const seedFault = seedOf({ moment: 'fault' });
 
-const NOW_PILL = /^(Idle|\d+ sessions? running)/;
+const NOW_PILL = /^(Nothing is running|\d+ sessions? running|Claude|Codex)/;
 
 const IPHONE_FOCUS = { scope: 'app', section: 'iphone' } as const;
 const GENERAL_FOCUS = { scope: 'app', section: 'general' } as const;

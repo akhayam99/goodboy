@@ -1,32 +1,32 @@
 import type { LimitsChip } from '@goodboy/core/providers';
 import { Button, cn, StatusDot, Tooltip, TOP_BAR_CONTROL } from '@goodboy/ui';
-import { NAMES } from '../../../../shared/utils/names';
 import { NowTranscribingSegment } from './NowTranscribingSegment';
-import { UsageRing } from './UsageRing';
+import { ProviderGauge } from './ProviderGauge';
 
 type Props = {
   readonly label: string;
   readonly isOpen: boolean;
   readonly active: number;
-  readonly isIdle: boolean;
+  readonly isEmpty: boolean;
   readonly transcribingClock: string | null;
   readonly isTranscribing: boolean;
-  readonly rings: ReadonlyArray<LimitsChip>;
+  readonly gauges: ReadonlyArray<LimitsChip>;
+  readonly hiddenGaugeCount: number;
   readonly nowMs: number;
   readonly onToggle: () => void;
 };
 
 const SEGMENT = 'flex items-center gap-1';
-const SEGMENT_WORD = 'hidden text-muted-foreground @min-chrome-labels/topbar:inline';
 
 export const NowPill = ({
   label,
   isOpen,
   active,
-  isIdle,
+  isEmpty,
   transcribingClock,
   isTranscribing,
-  rings,
+  gauges,
+  hiddenGaugeCount,
   nowMs,
   onToggle,
 }: Props) => (
@@ -51,22 +51,18 @@ export const NowPill = ({
         <span className={SEGMENT}>
           <StatusDot tone="info" size="sm" />
           <span className="text-chip tabular-nums text-foreground">{active}</span>
-          <span className={SEGMENT_WORD}>running</span>
+          <span className="hidden text-muted-foreground @min-chrome-labels/topbar:inline">
+            running
+          </span>
         </span>
       ) : null}
-      {isIdle ? (
-        <span data-now-idle="" className={cn(SEGMENT, 'text-muted-foreground')}>
-          <StatusDot tone="neutral" size="sm" isRing />
-          <span>{NAMES.idle}</span>
-        </span>
+      {isEmpty ? <StatusDot tone="neutral" size="sm" isRing /> : null}
+      {gauges.map((chip) => (
+        <ProviderGauge key={chip.providerId} chip={chip} nowMs={nowMs} />
+      ))}
+      {hiddenGaugeCount > 0 ? (
+        <span className="text-chip tabular-nums text-muted-foreground">{`+${hiddenGaugeCount}`}</span>
       ) : null}
-      {rings.length === 0 ? null : (
-        <span className="flex items-center gap-tight">
-          {rings.map((chip) => (
-            <UsageRing key={chip.providerId} chip={chip} nowMs={nowMs} />
-          ))}
-        </span>
-      )}
     </Button>
   </Tooltip>
 );

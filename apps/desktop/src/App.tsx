@@ -8,6 +8,8 @@ import { AppBootSplash } from './app/components/BootSplash/AppBootSplash';
 import { BootSplashExit } from './app/components/BootSplash/BootSplashExit';
 import { MainRegion } from './app/components/MainRegion';
 import { AppTopBar } from './app/components/AppTopBar';
+import { ToolbarSlotContext } from './app/components/AppTopBar/HeaderTools/toolbarSlotContext';
+import { FolderGitWatch } from './features/workspace/components/FolderGitWatch';
 import { useAppShortcuts } from './app/hooks/useAppShortcuts';
 import { useAppOverlays } from './app/hooks/useAppOverlays';
 import { ToastProvider } from './shared/components/Toast';
@@ -65,6 +67,8 @@ export const App = () => {
   const isShellShown = useAppStore((s) => s.isShellReady && s.bootPhase !== 'error');
   const shellRight = useShellRight({});
   const [isSplashGone, setIsSplashGone] = useState(false);
+  const [toolbarElement, setToolbarElement] = useState<HTMLElement | null>(null);
+  const toolbarSlot = useMemo(() => ({ element: toolbarElement }), [toolbarElement]);
   const removeSplash = useCallback(() => setIsSplashGone(true), []);
   const currentWorkspace = useCurrentWorkspace();
   const currentWorkspaceId = currentWorkspace?.id ?? null;
@@ -215,37 +219,45 @@ export const App = () => {
         <SessionArchiveBridge />
         <SessionRefreshBridge />
         <RowActionsCueBridge />
+        <FolderGitWatch workspaceId={currentWorkspace.id} />
         <ReleaseNoticeBridge onOpenChangelog={openChangelog} />
-        <AppShell
-          topBar={<AppTopBar onOpenScript={(run) => void openRunningScript({ run })} />}
-          leftRail={
-            <ShellLeft
-              arrangement={arrangement}
-              workspaceId={currentWorkspaceId}
-              actions={columnActions}
-            />
-          }
-          drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
-          drawerSizing={shellRight.dockSizing}
-          dockGrid={shellRight.dockGrid}
-          detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null}
-          {...shellRight.detailFrame}
-          drawerPlacement={shellRight.placement}
-          isDrawerParked={shellRight.isDrawerParked}
-          isDetailParked={shellRight.isDetailParked}
-          rightRail={shellRight.rightRail}
-          main={
-            <MainRegion
-              workspaceId={currentWorkspace.id}
-              currentSession={currentSession}
-              isDraftShown={isDraftShown}
-              renderedIds={deferredRenderedIds}
-              activeId={deferredActiveId}
-            />
-          }
-          studio={studio}
-          isDockInStudio={shellRight.isDockInStudio}
-        />
+        <ToolbarSlotContext.Provider value={toolbarSlot}>
+          <AppShell
+            topBar={
+              <AppTopBar
+                onOpenScript={(run) => void openRunningScript({ run })}
+                onToolbarSlot={setToolbarElement}
+              />
+            }
+            leftRail={
+              <ShellLeft
+                arrangement={arrangement}
+                workspaceId={currentWorkspaceId}
+                actions={columnActions}
+              />
+            }
+            drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
+            drawerSizing={shellRight.dockSizing}
+            dockGrid={shellRight.dockGrid}
+            detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null}
+            {...shellRight.detailFrame}
+            drawerPlacement={shellRight.placement}
+            isDrawerParked={shellRight.isDrawerParked}
+            isDetailParked={shellRight.isDetailParked}
+            rightRail={shellRight.rightRail}
+            main={
+              <MainRegion
+                workspaceId={currentWorkspace.id}
+                currentSession={currentSession}
+                isDraftShown={isDraftShown}
+                renderedIds={deferredRenderedIds}
+                activeId={deferredActiveId}
+              />
+            }
+            studio={studio}
+            isDockInStudio={shellRight.isDockInStudio}
+          />
+        </ToolbarSlotContext.Provider>
         <Fragment key="layers">{layers}</Fragment>
       </ObjectMenuProvider>
       {splashExit}

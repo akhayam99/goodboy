@@ -85,6 +85,7 @@ const { currentWorkspace, hooks, store, noAttention } = vi.hoisted(() => {
       navigation: {},
       currentSessionId: null,
       appStudio: null,
+      sessionDrafts: {},
       chatStreams: {},
       unreadChatIds: [],
       back: vi.fn(),
@@ -160,7 +161,7 @@ const zones = (container: HTMLElement) =>
   Array.from(container.querySelector('[data-tauri-drag-region]')?.children ?? []);
 
 describe('AppTopBar', () => {
-  it('seats the sessions button, command center and now in one three column grid that drags the window', () => {
+  it('seats search, pen and Sessions on the left and the live state on the right in one row that drags the window', () => {
     const { container } = renderBar();
     const bar = container.querySelector('[data-tauri-drag-region]');
     const children = zones(container);
@@ -169,7 +170,8 @@ describe('AppTopBar', () => {
     expect(children).toHaveLength(3);
     expect(children[0]?.contains(screen.getByRole('button', { name: 'Sessions' }))).toBe(true);
     expect(screen.queryByLabelText('Switch workspace: Harborline')).toBeNull();
-    expect(children[1]?.contains(screen.getByRole('button', { name: /^Search/ }))).toBe(true);
+    expect(children[0]?.contains(screen.getByRole('button', { name: /^Search/ }))).toBe(true);
+    expect(children[2]?.contains(screen.getByRole('button', { name: 'New session' }))).toBe(true);
   });
 
   it('puts the command center where the logo was, opening the palette and teaching its chord', () => {
@@ -199,7 +201,7 @@ describe('AppTopBar', () => {
 
   it('clusters Back and Forward by the search and holds no destination, the column does', () => {
     const { container } = renderBar();
-    const center = zones(container)[1] as HTMLElement;
+    const center = zones(container)[0] as HTMLElement;
 
     const cluster = center.querySelector('[data-nav-cluster]') as HTMLElement;
     expect(cluster).not.toBeNull();
@@ -212,16 +214,25 @@ describe('AppTopBar', () => {
     expect(screen.queryByRole('button', { name: /sidebar \(/ })).toBeNull();
   });
 
-  it('seats Now and the bell on the right, with no limits, spend or iPhone beside them', () => {
+  it('seats Now, the bell, the tools slot and New session on the right, with no spend beside them', () => {
     hooks.groups = [{ key: 'running', sessions: [ATTENTION_SESSION] }];
     const { container } = renderBar();
     const right = zones(container)[2] as HTMLElement;
     const now = screen.getByRole('button', { name: /running/ });
     const bell = screen.getByTestId('notification-center');
+    const tools = container.querySelector('[data-header-tools]');
+    const create = screen.getByRole('button', { name: 'New session' });
 
     expect(right.contains(now)).toBe(true);
-    expect(right.lastElementChild).toBe(bell);
+    expect(right.lastElementChild).toBe(create);
     expect(now.compareDocumentPosition(bell) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(tools).not.toBeNull();
+    expect(
+      bell.compareDocumentPosition(tools ?? bell) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      (tools ?? create).compareDocumentPosition(create) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Spend/ })).toBeNull();
     expect(screen.queryByRole('toolbar', { name: 'Provider usage' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Impact' })).toBeNull();
@@ -267,12 +278,12 @@ describe('AppTopBar', () => {
     expect(screen.queryByTestId('update-indicator')).toBeNull();
   });
 
-  it('draws the muted Idle slot in the Now pill when nothing runs, with no spend beside it', () => {
-    const { container } = renderBar();
+  it('writes no Idle word when nothing runs: a quiet ring, with no spend beside it', () => {
+    renderBar();
 
-    expect(screen.queryByRole('button', { name: /need|running/ })).toBeNull();
-    expect(container.querySelector('[data-now-idle]')?.textContent).toBe('Idle');
-    expect(screen.getByRole('button', { name: 'Idle' })).toBeDefined();
+    expect(screen.queryByRole('button', { name: /need|^\d+ session/ })).toBeNull();
+    expect(screen.queryByText('Idle')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Nothing is running' })).toBeDefined();
     expect(screen.queryByRole('button', { name: /^Spend/ })).toBeNull();
   });
 
@@ -291,7 +302,7 @@ describe('AppTopBar', () => {
     const left = zones(container)[0];
 
     expect(right?.textContent).not.toContain('Needs you');
-    expect(container.querySelector('[data-now-idle]')?.textContent).toBe('Idle');
+    expect(screen.queryByText('Idle')).toBeNull();
     expect(left?.querySelector('[data-sessions-needs-you]')).toBeNull();
     expect(screen.getByRole('button', { name: 'Sessions' }).getAttribute('aria-label')).toBe(
       'Sessions',
@@ -365,24 +376,34 @@ describe('AppTopBar', () => {
       rejoinUntil: null,
       keepGoingUntil: null,
     };
-    const { container } = renderBar();
+    renderBar();
     screen.getByRole('button', { name: 'Transcribing 01:01' });
-    expect(container.querySelector('[data-now-idle]')).toBeNull();
     cleanup();
     hooks.recorder = null;
-    const { container: idle } = renderBar();
+    renderBar();
     expect(screen.queryByRole('button', { name: /Transcribing/ })).toBeNull();
-    expect(idle.querySelector('[data-now-idle]')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Nothing is running' })).toBeDefined();
   });
 
-  it('closes the right zone with the bell, leaving report and setup to the rail foot', () => {
+  it('closes the right zone with New session, leaving report and setup to the rail foot', () => {
     const { container } = renderBar();
     const right = zones(container)[2];
-    const bell = screen.getByTestId('notification-center');
 
-    expect(right?.lastElementChild).toBe(bell);
+    expect(right?.lastElementChild).toBe(screen.getByRole('button', { name: 'New session' }));
     expect(screen.queryByRole('button', { name: /report an issue/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /onboarding checklist/i })).toBeNull();
+  });
+
+  it('asks for a new session once, from the one New session button', () => {
+    const spy = vi.fn();
+    window.addEventListener('goodboy:new-session', spy);
+    renderBar();
+
+    fireEvent.click(screen.getByRole('button', { name: 'New session' }));
+
+    expect(screen.getAllByRole('button', { name: 'New session' })).toHaveLength(1);
+    expect(spy).toHaveBeenCalledOnce();
+    window.removeEventListener('goodboy:new-session', spy);
   });
 
   it('leaves session breadcrumbs to the page, not the drag strip', () => {

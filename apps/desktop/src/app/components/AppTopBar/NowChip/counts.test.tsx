@@ -110,7 +110,7 @@ describe('the Board on the rail and the Now chip count sessions by their stage',
     );
     expect(markOf().childElementCount).toBe(1);
     expect(document.querySelector('[data-now-needs-you]')).toBeNull();
-    expect(screen.queryByRole('button', { name: /running/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^\d+ session/ })).toBeNull();
   });
 
   it('keeps a running session that has a question out of the Now chip: it counts on the Board door', async () => {

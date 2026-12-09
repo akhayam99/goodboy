@@ -376,7 +376,6 @@
   },
   "raw-layout-spacing": {
     "apps/desktop/src/app/components/AppOverlayRouter/PaletteSkeleton.tsx": 1,
-    "apps/desktop/src/app/components/AppTopBar/index.tsx": 2,
     "apps/desktop/src/app/components/AppTopBar/NowChip/index.tsx": 1,
     "apps/desktop/src/app/components/AppTopBar/NowChip/NeedsYouSessionRow.tsx": 1,
     "apps/desktop/src/app/components/AppTopBar/NowChip/NowThisMacGroup.tsx": 1,
@@ -826,7 +825,6 @@
     "apps/desktop/src/features/session/components/LeadPage/LeadSteps/LeadStepItem.tsx": 1,
     "apps/desktop/src/features/session/components/NewDrawer/NewDrawerBody.tsx": 1,
     "apps/desktop/src/features/session/components/SessionDraftPane/SessionDraftActions.tsx": 1,
-    "apps/desktop/src/features/session/components/SessionTools/ToolRailFrame.tsx": 1,
     "apps/desktop/src/features/session/components/SessionWorkspace/index.tsx": 1,
     "apps/desktop/src/features/session/components/SessionWorkspace/parts/ChangesPane/ChangeBody.tsx": 1,
     "apps/desktop/src/features/session/components/SessionWorkspace/parts/ChangesPane/ChangeDetail.tsx": 1,

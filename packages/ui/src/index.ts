@@ -374,6 +374,8 @@ export { filterOptions } from './components/Listbox/filterOptions';
 export type { FilteredOption, ListboxMatch } from './components/Listbox/filterOptions';
 export { useListboxKeyboard } from './components/Listbox/useListboxKeyboard';
 export { treeIndentPx } from './treeIndent';
+export { UsageGauge } from './components/UsageGauge';
+export type { UsageGaugeProps, UsageGaugeTone } from './components/UsageGauge';
 export { Meter } from './components/Meter';
 export type { MeterProps, MeterSize } from './components/Meter';
 export { METER_TRACK } from './meterTrack';
