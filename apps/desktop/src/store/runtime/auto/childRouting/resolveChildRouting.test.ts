@@ -17,6 +17,7 @@ import {
   DEFAULT_WORKFLOW_RULES,
   PROVIDER_IDS,
   brandId,
+  type AgentId,
   type IsoDateTime,
   type ProviderId,
   type ProviderLimits,
@@ -168,8 +169,8 @@ describe('the model an Auto child runs on', () => {
     expect(outcome).toMatchObject({ kind: 'ready', ...pick, source: 'pin' });
   });
 
-  it('never hands a writing child to Cursor or Gemini, even when the Lead picks one', async () => {
-    for (const provider of ['cursor', 'gemini']) {
+  it('never hands a writing child to Cursor, which cannot be confined, even when the Lead picks it', async () => {
+    for (const provider of ['cursor']) {
       const outcome = ready({
         outcome: await resolve({ provider, model: 'composer-2.5', effort: 'medium' }),
       });
@@ -211,7 +212,9 @@ describe('the model an Auto child runs on', () => {
 
     expect(outcome).toMatchObject({ kind: 'blocked', code: 'no_provider' });
     if (outcome.kind === 'blocked') {
-      expect(outcome.message).toContain('Cursor: runs only reading roles for Auto');
+      expect(outcome.message).toContain(
+        'Cursor: cannot be confined to a worktree, so it never writes code for Auto',
+      );
       expect(outcome.message).toContain('Settings › Models');
     }
   });
@@ -377,7 +380,7 @@ describe('the Lead picks each helper from the candidates', () => {
 
     expect(outcome).toMatchObject({ provider: 'anthropic', source: 'fallback', cause: 'writer' });
     expect(outcome.reason).toContain('The Lead asked for Cursor');
-    expect(outcome.reason).toContain("cannot block Cursor's pushes yet, so read-only jobs only");
+    expect(outcome.reason).toContain('Cursor cannot be confined to a worktree, so it never writes');
     expect(outcome.reason).toContain('Claude');
     expect(outcome.reason).toContain('First in your order');
   });
@@ -637,7 +640,9 @@ describe('an Auto child when Claude and Codex are at their usage limit', () => {
         const until = formatClock({ at: UNTIL_MS });
         expect(outcome.message).toContain(`Claude: usage limit until ${until}.`);
         expect(outcome.message).toContain(`Codex: usage limit until ${until}.`);
-        expect(outcome.message).toContain('Cursor: runs only reading roles for Auto');
+        expect(outcome.message).toContain(
+          'Cursor: cannot be confined to a worktree, so it never writes code for Auto',
+        );
         expect(outcome.message).toContain('Settings › Models');
         expect(outcome.message).not.toContain('routing default');
       }
@@ -658,7 +663,7 @@ describe('an Auto child when Claude and Codex are at their usage limit', () => {
 
     expect(outcome).toMatchObject({ kind: 'blocked', code: 'no_provider' });
     if (outcome.kind === 'blocked') {
-      expect(outcome.message).toContain('Cursor: no visible model.');
+      expect(outcome.message).toContain('Cursor: every model is hidden in Settings.');
     }
   });
 
@@ -669,6 +674,91 @@ describe('an Auto child when Claude and Codex are at their usage limit', () => {
     });
 
     expect(outcome).toMatchObject({ kind: 'ready', provider: 'anthropic' });
+  });
+});
+
+describe('an Auto child when a provider limit reading says the week is used', () => {
+  const NOW_MS = Date.parse('2026-12-09T10:00:00.000Z');
+  const RESET_MS = NOW_MS + 2 * 86_400_000;
+
+  const WEEK_REACHED: ProviderLimits = {
+    providerId: 'anthropic',
+    plan: 'max',
+    status: 'reached',
+    windows: [
+      {
+        kind: 'weekly',
+        model: null,
+        status: 'reached',
+        usedFraction: 1,
+        resetsAt: brandId<IsoDateTime>({ value: new Date(RESET_MS).toISOString() }),
+      },
+    ],
+    observedAt: brandId<IsoDateTime>({ value: new Date(NOW_MS).toISOString() }),
+  };
+
+  beforeEach(() => {
+    useAppStore.setState({
+      providers: [providerInfo({ id: 'anthropic' }), providerInfo({ id: 'copilot' })],
+      providerLimits: { anthropic: WEEK_REACHED },
+      sessions: [
+        {
+          ...SESSION,
+          providerPreference: {
+            ...SESSION.providerPreference,
+            enabledProviders: ['anthropic', 'copilot'],
+          },
+        },
+      ],
+    });
+  });
+
+  it('says the weekly limit and when it ends, never a missing model', async () => {
+    useAppStore.setState({ providers: [providerInfo({ id: 'anthropic' })] });
+
+    const outcome = await resolveWith({ request: request({}), nowMs: NOW_MS + 1000 });
+
+    expect(outcome).toMatchObject({ kind: 'blocked', code: 'no_provider' });
+    if (outcome.kind === 'blocked') {
+      expect(outcome.message).toContain('Claude: weekly limit until');
+      expect(outcome.message).not.toContain('no visible model');
+    }
+  });
+
+  it('treats the reading as stale once a run on that provider ended cleanly after it', async () => {
+    const outcome = await resolveChildRouting({
+      state: useAppStore.getState(),
+      request: request({}),
+      nowMs: NOW_MS + 60_000,
+      turns: [
+        {
+          provider: 'anthropic',
+          agentId: brandId<AgentId>({ value: 'lead' }),
+          cleanTurns: 3,
+          lastEndedAtMs: NOW_MS + 30_000,
+        },
+      ],
+    });
+
+    expect(outcome).toMatchObject({ kind: 'ready', provider: 'anthropic' });
+  });
+
+  it('keeps the reading when no run ended after it', async () => {
+    const outcome = await resolveChildRouting({
+      state: useAppStore.getState(),
+      request: request({}),
+      nowMs: NOW_MS + 60_000,
+      turns: [
+        {
+          provider: 'anthropic',
+          agentId: brandId<AgentId>({ value: 'lead' }),
+          cleanTurns: 3,
+          lastEndedAtMs: NOW_MS - 30_000,
+        },
+      ],
+    });
+
+    expect(outcome).toMatchObject({ kind: 'ready', provider: 'copilot' });
   });
 });
 

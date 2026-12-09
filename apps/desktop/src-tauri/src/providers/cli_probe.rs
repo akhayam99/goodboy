@@ -173,13 +173,16 @@ pub(crate) fn ensure_auto_child(binary: &str, role: Option<&str>) -> Verdict {
         })?;
     let is_reading = role_access(role) == Some(RoleAccess::ReadOnly);
     match Cli::of_binary(binary) {
-        Some(Cli::Claude) | Some(Cli::Codex) => Ok(()),
-        Some(Cli::Cursor) | Some(Cli::Agy) | Some(Cli::Copilot) if is_reading => Ok(()),
+        Some(Cli::Claude) | Some(Cli::Codex) | Some(Cli::Agy) | Some(Cli::Copilot) => Ok(()),
+        Some(Cli::Cursor) if is_reading => Ok(()),
+        Some(Cli::Cursor) => Err(format!(
+            "Cursor cannot be confined to a worktree, so this {role} turn that writes code on {binary} did not start. Ask Auto to continue it."
+        )),
         _ if is_reading => Err(format!(
             "A reading agent that works for Auto does not run on {binary}, because it has no read-only mode there, so this {role} turn did not start. Ask Auto to continue it."
         )),
         _ => Err(format!(
-            "An agent that writes code for Auto runs only on Claude or Codex, so this {role} turn on {binary} did not start. Ask Auto to continue it."
+            "{binary} cannot be confined to a worktree, so this {role} turn that writes code did not start. Ask Auto to continue it."
         )),
     }
 }
@@ -346,19 +349,17 @@ mod tests {
     }
 
     #[test]
-    fn an_auto_child_writes_only_on_claude_or_codex_and_reads_where_auto_runs() {
-        for binary in ["claude", "/usr/local/bin/codex"] {
+    fn an_auto_child_writes_wherever_it_is_confined_and_reads_where_auto_runs() {
+        for binary in ["claude", "/usr/local/bin/codex", "agy", "copilot"] {
             assert_eq!(ensure_auto_child(binary, Some("scout")), Ok(()));
             assert_eq!(ensure_auto_child(binary, Some("implementer")), Ok(()));
         }
-        for binary in ["cursor-agent", "agy", "copilot"] {
-            assert_eq!(ensure_auto_child(binary, Some("planner")), Ok(()));
-            let refusal = ensure_auto_child(binary, Some("implementer")).expect_err("refused");
-            assert!(
-                refusal.contains("writes code for Auto runs only on Claude or Codex"),
-                "{refusal}"
-            );
-        }
+        assert_eq!(ensure_auto_child("cursor-agent", Some("planner")), Ok(()));
+        let refusal = ensure_auto_child("cursor-agent", Some("implementer")).expect_err("refused");
+        assert!(
+            refusal.contains("Cursor cannot be confined to a worktree"),
+            "{refusal}"
+        );
         for binary in ["opencode", "openrouter"] {
             let refusal = ensure_auto_child(binary, Some("scout")).expect_err("refused");
             assert!(refusal.contains("no read-only mode there"), "{refusal}");

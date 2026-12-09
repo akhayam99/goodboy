@@ -10,6 +10,7 @@ import {
   bestCandidate,
   buildCandidates,
   checkPick,
+  providersAtLimit,
   readHeadroom,
   resolveWeight,
   weightOfDifficulty,
@@ -37,6 +38,9 @@ import { selectResolvedSettings } from '../../../slices/overrides/selectResolved
 import { workspacePolicyAvailability } from '../../../slices/providerLimits/workspacePolicyAvailability';
 import { sessionById } from '../../../slices/sessions/sessionIndex';
 import { selectBlockedModels } from '../../../slices/providers/selectBlockedModels';
+import { selectNoAccessModels } from '../../../slices/providers/selectNoAccessModels';
+import { selectHiddenModels } from '../../../slices/settings/selectHiddenModels';
+import { atLimitAfterRuns } from '../../models/atLimitAfterRuns';
 import { isSameModelRef } from './isSameModelRef';
 import { resolveProposedRouting } from '../../../slices/workflows/resolveProposedRouting';
 import { readProviderAgentTurns } from '../../models/readProviderAgentTurns';
@@ -71,6 +75,7 @@ type ScopeParams = {
   readonly request: RoutingRequest;
   readonly session: Session;
   readonly nowMs: number;
+  readonly turns: ReadonlyArray<ProviderAgentTurns>;
 };
 
 type RefusalParams = Readonly<{
@@ -104,12 +109,18 @@ const leadHeadroom = ({ state, workspaceId, nowMs }: HeadroomParams): HeadroomMa
   }).headroom;
 };
 
-const scopeOf = ({ state, request, session, nowMs }: ScopeParams): Scope => {
+const scopeOf = ({ state, request, session, nowMs, turns }: ScopeParams): Scope => {
   const hidden = selectBlockedModels({ state, nowMs });
   const workspacePolicy = workspacePolicyAvailability({
     state,
     sessionId: request.sessionId,
     nowMs,
+  });
+  const policyAtLimit = atLimitAfterRuns({ state, atLimit: workspacePolicy.atLimit, turns });
+  const atLimit = atLimitAfterRuns({
+    state,
+    atLimit: providersAtLimit({ limits: state.providerLimits ?? {}, nowMs }),
+    turns,
   });
   const pool = autoChildPool({
     sessions: state.sessions,
@@ -127,6 +138,7 @@ const scopeOf = ({ state, request, session, nowMs }: ScopeParams): Scope => {
     isRunBudgetBlocked: false,
     nowMs,
     ...workspacePolicy,
+    atLimit: policyAtLimit,
     providerPool: pool,
     headroom,
   });
@@ -145,6 +157,10 @@ const scopeOf = ({ state, request, session, nowMs }: ScopeParams): Scope => {
         availability,
         menu: orchestratorModelPool({ availability, hidden }),
         cooldowns: state.providerCooldowns ?? {},
+        atLimit,
+        limits: state.providerLimits ?? {},
+        hidden: selectHiddenModels({ state }),
+        refused: selectNoAccessModels({ state, nowMs }),
         nowMs,
         ...(weight !== undefined && { weight }),
         ...(offer !== undefined && { offer }),
@@ -170,7 +186,7 @@ const readyOfDecision = ({ decision, isAgent }: DecisionParams): RoutingOutcome 
   candidates: [],
 });
 
-type LockedParams = ScopeParams & {
+type LockedParams = Omit<ScopeParams, 'turns'> & {
   readonly scope: Scope;
 };
 
@@ -471,7 +487,8 @@ export const resolveChildRouting = async ({
   if (session === undefined) {
     return BLOCKED_NO_SESSION;
   }
-  const scope = scopeOf({ state, request, session, nowMs });
+  const finished = turns ?? (await readProviderAgentTurns({ nowMs }));
+  const scope = scopeOf({ state, request, session, nowMs, turns: finished });
   if (request.stepLock != null || request.agentLock != null) {
     return resolveLocked({ state, request, session, nowMs, scope });
   }
@@ -483,7 +500,7 @@ export const resolveChildRouting = async ({
     request,
     scope,
     nowMs,
-    turns: turns ?? (await readProviderAgentTurns({ nowMs })),
+    turns: finished,
   });
   if (
     outcome.kind === 'ready' &&
