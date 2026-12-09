@@ -154,9 +154,7 @@ export const resolveStepRouting = ({
       ...(auto !== undefined && { auto }),
     });
   const preferredProvider = preference.isOverride ? preference.provider : null;
-  const pinned = auto === undefined ? step : null;
   const provider =
-    pinned?.providerOverride ??
     agentProvider ??
     preferredProvider ??
     offered({ provider: sessionProvider, auto }) ??
@@ -181,7 +179,7 @@ export const resolveStepRouting = ({
   const sessionScopedModel = provider === sessionProvider ? sessionModel : null;
   return {
     provider,
-    model: pinned?.modelOverride ?? agentModel ?? roleModel ?? sessionScopedModel ?? kindModel,
+    model: agentModel ?? roleModel ?? sessionScopedModel ?? kindModel,
     effort:
       step?.effort ??
       agentEffort ??
