@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from 'react';
 import type { WeightClass } from '@goodboy/types/weights';
-import { ChevronLeft, ChevronRight, RotateCcw } from '@goodboy/ui/icons';
+import { ArrowUp, ArrowDown, RotateCcw } from '@goodboy/ui/icons';
 import { cn, IconButton, Switch } from '@goodboy/ui';
 import { WEIGHT_COPY } from './weightCopy';
 import { WEIGHT_ORDER } from './weightOrder';
@@ -58,7 +58,7 @@ export const WeightModelRow = ({ row, isDisabled, onMove, onReset, onSwitch }: P
       </span>
       {heavier === undefined ? null : (
         <IconButton
-          icon={ChevronLeft}
+          icon={ArrowUp}
           size="xs"
           variant="ghost"
           label={`Move ${label} to ${WEIGHT_COPY[heavier].label}`}
@@ -68,7 +68,7 @@ export const WeightModelRow = ({ row, isDisabled, onMove, onReset, onSwitch }: P
       )}
       {lighter === undefined ? null : (
         <IconButton
-          icon={ChevronRight}
+          icon={ArrowDown}
           size="xs"
           variant="ghost"
           label={`Move ${label} to ${WEIGHT_COPY[lighter].label}`}
