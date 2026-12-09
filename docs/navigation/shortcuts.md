@@ -15,6 +15,22 @@ without being documented. The plane is for the dispatcher.
 | lens    | ⌘⌥       | the lens surfaces                                  |
 | `pane`  | none     | plain keys a surface answers while it is on screen |
 
+Read as four rules, and a new chord has to fit one. ⌘ does something in the app
+(⌘K, ⌘F, ⌘N). ⌘⇧ is the bigger or other kind of the same thing (⇧⌘F searches
+everywhere where ⌘F finds here). ⌘⌥ opens a page of this session. ⌃ goes to a
+place (⌃1 to ⌃9, and ⌃\` for the Terminal). A plain key acts on the row under you.
+A place has one key and a tool list has none: Board is ⌃2 only, and the Linear,
+GitLab, Jira and Slack lists open from the palette.
+
+### Find and Search
+
+⌘F (`find.view`) finds in the view you are in, and ⇧⌘F (`search.open`) searches
+everything. Off macOS they read Ctrl+F and Ctrl+Shift+F. One handler owns ⌘F
+(`useFindShortcut`): a focused terminal keeps it for its scrollback, a surface
+with its own find bar claims it with `useFindClaim` (the Browser pane while it
+holds the keyboard), and with no claim it falls back to Search. The macOS menu
+carries both: Find in Edit, Search Everything in File.
+
 The diff's `pane` keys are J and K (next and previous file),
 H and L, V, N, F, and / (focus the file filter).
 
@@ -32,8 +48,6 @@ collide.
 
 - The terminal's new tab: ⌘T on macOS, Ctrl+Shift+T elsewhere, where Ctrl+T
   belongs to the shell.
-- Report a bug (`report.open`): ⌘I on macOS, Ctrl+Shift+I elsewhere, because
-  Ctrl+I is Tab in a terminal. It fires from anywhere, the terminal included.
 - Ask (`ask.open`): ⌘L on macOS, Ctrl+Shift+L elsewhere, where Ctrl+L clears a
   terminal.
 - Off macOS, typing wins over the lens plane. An AltGr character, or a Ctrl+Alt
@@ -51,7 +65,9 @@ surface registered with `useReloadSurface`, first match wins:
 3. the main surface on screen (the session, or the Browser page);
 4. with none, nothing happens.
 
-Reload Goodboy (`app.reload`, ⌘⇧R) is the only window reload.
+Reload Goodboy is the only window reload and has no key. It is a View menu row
+(`menu.reloadApp`) that sends `goodboy:reload-app`. With the Browser holding the
+keyboard it reloads the tab without cache, as Shift-click on Reload does.
 
 ## Groups, scopes and rows
 
@@ -71,11 +87,8 @@ Reload Goodboy (`app.reload`, ⌘⇧R) is the only window reload.
   terminal tab digits and the nine place digits) render as one row, "Go to workspace
   1 to 9" with ⌘1-9 for the first, while the
   registry keeps one entry per chord. A family is only for chords that do the
-  same thing to a different index: the integration digits (⌘⌥1 to ⌘⌥6) open
-  different lenses and keep a row each.
-- **Shared rows.** Two chords that do the very same thing share one row
-  (`SHARED_ROWS` in `shortcutRows.ts`): Show or hide Terminal lists ⌃\` and ⌘⌥T
-  side by side, and each keeps its own Change and Reset.
+  same thing to a different index. One action has one key, so no row lists two
+  chords for it.
 
 ## Keys a focused control owns
 

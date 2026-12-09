@@ -174,15 +174,17 @@ const LAST_CRASH = {
   occurredAt: Date.parse('2026-09-26T18:42:00.000Z'),
 };
 
-const pressReportShortcut = (target: Element) => {
-  fireEvent.keyDown(target, { key: 'i', code: 'KeyI', metaKey: true });
+const openReportFrom = (target: HTMLElement) => {
+  target.focus();
+  act(() => {
+    openReportSheet();
+  });
 };
 
 const openFromTerminal = async () => {
   mount();
   const terminal = screen.getByRole('textbox', { name: 'Terminal input' });
-  terminal.focus();
-  pressReportShortcut(terminal);
+  openReportFrom(terminal);
   const sheet = await screen.findByRole('dialog', { name: 'Report a bug' });
   await within(sheet).findByText('macOS 26.0 arm64');
   await within(sheet).findByText('Public issue as @rowan');
@@ -198,7 +200,7 @@ const ghRuns = (verb: string) =>
   bridge.calls.filter((call) => call.command === 'gh_run' && call.args[1] === verb);
 
 describe('report sheet on the real store', () => {
-  it('opens on command I with the terminal focused and puts the cursor in the line', async () => {
+  it('opens with the terminal focused and puts the cursor in the line', async () => {
     const sheet = await openFromTerminal();
 
     expect(document.activeElement).toBe(within(sheet).getByRole('textbox', { name: /one line/i }));
@@ -424,13 +426,13 @@ describe('report sheet on the real store', () => {
     expect(await screen.findByText('Added to #1542')).toBeDefined();
   });
 
-  it('opens once from the macOS Help menu item, through the report key', async () => {
+  it('opens once from the macOS Help menu item, through its menu action', async () => {
     mount();
     renderHook(() => useMenuCommands());
     await waitFor(() => expect(bridge.menuHandlers).toHaveLength(1));
 
     act(() => {
-      bridge.menuHandlers[0]?.({ payload: { id: 'report.open' } });
+      bridge.menuHandlers[0]?.({ payload: { id: 'menu.reportBug' } });
     });
 
     expect(await screen.findByRole('dialog', { name: 'Report a bug' })).toBeDefined();

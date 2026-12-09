@@ -1,10 +1,10 @@
 # The ⌘K palette
 
-> **Read this when** you change the ⌘K palette: its scope chip, the empty list, ranking, prefixes, a verb row or a mode. **Not for** the search index behind ⌘F ([search.md](../search.md)) or the action registry it reads ([context-menus.md](context-menus.md)).
+> **Read this when** you change the ⌘K palette: its scope chip, the empty list, ranking, prefixes, a verb row or a mode. **Not for** the search index behind ⇧⌘F ([search.md](../search.md)) or the action registry it reads ([context-menus.md](context-menus.md)).
 
 The palette is one overlay (`features/palette/`), the accepted exception to no
 modals: transit, not a flow; Escape or a scrim click closes it. The placeholder and
-the top bar pill say **Search or run** (`NAMES.searchOrRun`); **Search** stays ⌘F's
+the top bar pill say **Search or run** (`NAMES.searchOrRun`); **Search** stays ⇧⌘F's
 name.
 
 ## Modes and size
@@ -12,7 +12,7 @@ name.
 - `PALETTE_MODES` (`features/palette/paletteModes.ts`) is the mode slot: each mode
   draws its own input row (`PaletteInputRow`) and body, the overlay keeps the query
   and scope, ⇥ moves to the next mode with the same text, and `openPalette({ mode,
-query })` opens one. Commands is first, search (⌘F) second.
+query })` opens one. Commands is first, search (⇧⌘F) second.
 - 640px wide (search 720px), a 48px input row, 28px rows, a list capped at 320px
   that scrolls, a 320px minimum height (`PALETTE_MIN_HEIGHT_PX`), and a key chip with
   a minimum width so a glyph like Terminal's is never clipped.
@@ -166,10 +166,11 @@ agent's or run's mount); the project's only attached mount; else a second step l
 the candidates, the latest run's mount first. The terminal chord and Ctrl+`open on`selectPlaceMount` before the remembered scope. The Scripts pane lists the same set
 ([session-tools.md](session-tools.md#the-scripts-pane)).
 
-## Search (⌘F)
+## Search (⇧⌘F)
 
 The second mode: a local index over sessions, messages, agents, artifacts,
 decisions, questions, issues, pull requests and branches, with filters and a
 preview. A hit lands in context through the one door, and ⌘G and ⇧⌘G walk the
-matches in that view. A focused terminal keeps ⌘F for its scrollback.
+matches in that view. ⌘F (`find.view`) finds in the view: a focused terminal keeps it
+for its scrollback, the Browser for its find bar, and anywhere else it opens Search.
 [search.md](../search.md) owns the index, the landing targets and the find rules.

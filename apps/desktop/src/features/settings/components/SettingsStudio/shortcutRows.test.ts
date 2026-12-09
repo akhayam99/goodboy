@@ -12,7 +12,6 @@ describe('shortcutRows', () => {
         first: 'workspace.switcher',
         last: 'workspace.switcher',
         where: 'With a workspace open',
-        also: null,
       },
       {
         key: 'workspace-digit',
@@ -20,7 +19,6 @@ describe('shortcutRows', () => {
         first: 'workspace.1',
         last: 'workspace.9',
         where: null,
-        also: null,
       },
       {
         key: 'home.newWorkspace',
@@ -28,17 +26,16 @@ describe('shortcutRows', () => {
         first: 'home.newWorkspace',
         last: 'home.newWorkspace',
         where: 'On Workspaces, where no workspace is open',
-        also: null,
       },
     ]);
   });
 
-  it('keeps the integration digits as named rows, since each opens a different lens', () => {
+  it('keeps the pull request digit and leaves the provider lists without a key', () => {
     const labels = shortcutRows({ group: 'views' }).map((row) => row.label);
 
     expect(labels).toContain('Pull request');
-    expect(labels).toContain('Linear');
-    expect(labels).toContain('Slack threads');
+    expect(labels).not.toContain('Linear');
+    expect(labels).not.toContain('Slack threads');
   });
 
   it('lists the diff keys under their own group', () => {
@@ -97,14 +94,12 @@ describe('shortcutRows', () => {
     expect(new Set(groups)).toEqual(registered);
   });
 
-  it('shows both Terminal keys on one row', () => {
+  it('shows the Terminal key on one row of its own', () => {
     const terminalRows = SHORTCUT_COLUMNS.flat()
       .flatMap((group) => shortcutRows({ group }))
       .filter((row) => row.label === SHORTCUTS['terminal.studio'].label);
 
-    expect(terminalRows.map((row) => [row.first, row.also])).toEqual([
-      ['terminal.studio', 'session.terminal'],
-    ]);
+    expect(terminalRows.map((row) => row.first)).toEqual(['terminal.studio']);
   });
 
   it('shows the nine place chords as one row in Navigate', () => {

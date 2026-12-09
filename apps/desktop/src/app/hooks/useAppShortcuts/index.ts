@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { innerColumnStore } from '@goodboy/ui';
 import { useShortcut } from '../../../shared/keyboard/useShortcut';
-import { isTerminalFocused } from '../../../shared/keyboard/isTerminalFocused';
+import { useFindShortcut } from '../../../shared/hooks/useFindShortcut';
 import { useShortcutOverrides } from '../../../shared/keyboard/overrides/useShortcutOverrides';
 import { WORKSPACE_DIGIT_IDS } from '../../../shared/keyboard/registry';
 import { workspacesByDigit } from '../../../features/workspace/recent';
@@ -38,7 +38,6 @@ import { closeCurrentLevel } from './closeCurrentLevel';
 import { closeSlot } from './closeSlot';
 import { stepPanelFocus } from '../../../shared/shellFocus/stepPanelFocus';
 import { goUp } from './goUp';
-import { useGoToBoard } from '../useGoToBoard';
 import { useSessionNavigation } from '../useSessionNavigation';
 import { dispatchWindowEvent } from '../../../shared/lib/dispatchWindowEvent';
 
@@ -204,18 +203,13 @@ export const useAppShortcuts = ({
   useShortcut('settings.open', openSettings);
   useShortcut('settings.shortcuts', openShortcutHelp);
   useShortcut('palette.open', () => openPalette());
-  useShortcut('search.open', () => {
-    if (isTerminalFocused()) {
-      return;
-    }
-    openPalette({ mode: 'search' });
-  });
+  useFindShortcut({ onUnclaimed: () => openPalette({ mode: 'search' }) });
+  useShortcut('search.open', () => openPalette({ mode: 'search' }));
   useShortcut('session.new', openNewSession);
   useShortcut('chat.new', openNewChat);
   useShortcut('workspace.switcher', () =>
     dispatchWindowEvent({ name: 'goodboy:open-workspace-switcher' }),
   );
-  const goToBoard = useGoToBoard();
 
   useShortcut('innerColumn.toggle', () => {
     innerColumnStore.toggleCurrent();
@@ -240,7 +234,6 @@ export const useAppShortcuts = ({
   useShortcut('session.permissions', openPermissionPicker);
   useShortcut('session.prev', () => navigateSession({ delta: -1 }));
   useShortcut('session.next', () => navigateSession({ delta: 1 }));
-  useShortcut('session.board', goToBoard);
   useShortcut('terminal.studio', () =>
     toggleTerminalDock({ isToggle: true, shouldFocusFirst: true }),
   );
@@ -261,10 +254,5 @@ export const useAppShortcuts = ({
   useShortcut('lens.plans', () => goToLens({ kind: 'plans' }));
   useShortcut('lens.scripts', () => toggleCurrentPane({ pane: 'scripts' }));
   useShortcut('session.spawned', () => openCurrentPlace({ pane: 'spawned' }));
-  useShortcut('session.terminal', () => toggleTerminalDock({ isToggle: true }));
   useShortcut('lens.pr', () => goToLens({ kind: 'pr' }));
-  useShortcut('lens.linear', () => goToLens({ kind: 'linear' }));
-  useShortcut('lens.gitlab_issues', () => goToLens({ kind: 'gitlab_issues' }));
-  useShortcut('lens.jira_issues', () => goToLens({ kind: 'jira_issues' }));
-  useShortcut('lens.slack_threads', () => goToLens({ kind: 'slack_threads' }));
 };

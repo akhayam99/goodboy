@@ -320,7 +320,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Report a bug',
-        desc: `In the Help menu, or ${shortcutGlyphs('report.open')} from any screen. It opens Report a bug, and What gets sent shows exactly what leaves.`,
+        desc: `In the Help menu or from the palette. It opens Report a bug, and What gets sent shows exactly what leaves.`,
       },
     ],
     links: [

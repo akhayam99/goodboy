@@ -23,6 +23,7 @@ export type WindowEventDetails = {
   readonly 'goodboy:open-link': OpenLinkDetail;
   readonly 'goodboy:open-folder': OpenFolderDetail;
   readonly 'goodboy:open-report-sheet': Payload | undefined;
+  readonly 'goodboy:reload-app': undefined;
   readonly 'goodboy:open-notifications': undefined;
   readonly 'goodboy:open-plan-studio': Payload;
   readonly 'goodboy:open-start-run': Payload | undefined;

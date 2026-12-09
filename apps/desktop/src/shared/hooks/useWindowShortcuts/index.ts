@@ -49,5 +49,12 @@ export const useWindowShortcuts = ({ onBeforeReload }: Params): void => {
   useShortcut('zoom.out', () => void zoomOut());
   useShortcut('zoom.reset', () => void zoomReset());
   useShortcut('view.reload', reloadWhereYouAre);
-  useShortcut('app.reload', () => reloadAppOrPage({ reloadApp: reload }));
+
+  useEffect(() => {
+    const onReload = () => reloadAppOrPage({ reloadApp: reload });
+    window.addEventListener('goodboy:reload-app', onReload);
+    return () => {
+      window.removeEventListener('goodboy:reload-app', onReload);
+    };
+  }, [reload]);
 };

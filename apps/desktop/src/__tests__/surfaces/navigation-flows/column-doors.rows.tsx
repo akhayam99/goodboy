@@ -383,7 +383,7 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     covers: ['navigate'],
     open: async () => {
       expect(doorIn('board').getAttribute('aria-current')).toBe('page');
-      pressShortcut({ id: 'session.board' });
+      pressShortcut({ id: 'place.2' });
       await settle();
     },
     lands: both(

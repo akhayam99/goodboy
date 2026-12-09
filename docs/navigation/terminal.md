@@ -10,7 +10,7 @@ lands on the Overview (`withoutRemovedPages`).
 
 ## Terminal opens in the right dock
 
-⌃` (`terminal.studio`), ⌘⌥T (`session.terminal`), the rail button, the Go menu and
+⌃` (`terminal.studio`), the rail button, the Go menu and
 Search or run all run `toggleTerminalDock`: on a session page the session's terminal
 on its worktree, elsewhere the workspace folder terminal (`openWorkspaceTerminal`,
 owner `ws:<workspaceId>`, drawer `sessionId: null`).

@@ -1,6 +1,5 @@
 import { ArrowLeft, ArrowRight, RotateCw, Square } from '@goodboy/ui/icons';
 import { IconButton, PANE_RHYTHM, cn } from '@goodboy/ui';
-import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { useShortcut } from '../../../../shared/keyboard/useShortcut';
 import { useElementWidth } from '../../../../shared/hooks/useElementWidth';
 import { useBrowserKeys } from '../../hooks/useBrowserKeys';
@@ -21,7 +20,7 @@ import { NAMES } from '../../../../shared/utils/names';
 import { DockButton } from '../../../../shared/components/DockButton';
 import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
 
-const RELOAD_TOOLTIP = `Reload. Shift click or ${shortcutGlyphs('app.reload')} reloads without cache`;
+const RELOAD_TOOLTIP = 'Reload. Shift click reloads without cache';
 
 type Props = {
   readonly model: BrowserPaneModel;

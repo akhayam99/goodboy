@@ -2,6 +2,7 @@ import { KeyHint } from '@goodboy/ui';
 import type { PaletteEntry } from '../../../../../features/palette/types';
 import { SHORTCUTS, shortcutGlyphs } from '../../../../../shared/keyboard/registry';
 import type { Destination, DestinationHome } from '../../../../../shared/navigation/destinations';
+import { placeShortcutOf } from '../../../../../shared/navigation/placeShortcutOf';
 import { MENU_ACTIONS } from '../../../../hooks/useMenuCommands/menuActions';
 import { COLUMN_DOORS } from '../../../ShellLeft/columnDoors';
 
@@ -29,6 +30,10 @@ export const DestinationRow = ({ destination, entry }: Props) => {
   const columnLabel = door?.label ?? destination.label;
   const PaletteIcon = entry?.icon;
   const { shortcutId, menuId } = destination;
+  const menuLabel =
+    menuId === placeShortcutOf({ id: destination.id })
+      ? destination.label
+      : (MENU_LABELS[menuId ?? ''] ?? '');
   return (
     <tr data-destination={destination.id}>
       <th scope="row" className="px-3 py-2 text-left text-ui">
@@ -43,7 +48,7 @@ export const DestinationRow = ({ destination, entry }: Props) => {
           )}
         </span>
       </td>
-      <td className="px-3 py-2">{menuId === undefined ? '' : (MENU_LABELS[menuId] ?? '')}</td>
+      <td className="px-3 py-2">{menuId === undefined ? '' : menuLabel}</td>
       <td className="px-3 py-2">
         {entry === undefined || PaletteIcon === undefined ? (
           <span className="text-muted-foreground">no row</span>

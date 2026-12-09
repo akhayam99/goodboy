@@ -19,7 +19,7 @@ Type to narrow by title or project, move with the arrows and press **Enter** to 
 - **⌘N** opens New session, at the top of the places rail.
 - **⌘⇧H** opens the Board.
 - **⌘O** opens the workspace switcher, and **⌘1** to **⌘9** switch workspaces.
-- **⌘,** opens Settings and **⌘I** reports a bug, and both sit at the foot of the rail.
+- **⌘,** opens Settings, and Settings and Help sit at the foot of the rail.
 
 #### Move between sessions
 

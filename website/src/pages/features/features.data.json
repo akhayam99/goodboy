@@ -331,7 +331,7 @@
         },
         {
           "title": "Search",
-          "text": "Find a message, plan, decision, issue or branch with ⌘F, starting in the open session. The index stays on your computer.",
+          "text": "Find a message, plan, decision, issue or branch with ⇧⌘F, starting in the open session. The index stays on your computer.",
           "group": "Search and navigation",
           "also": "search",
           "shown": true

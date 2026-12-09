@@ -4,9 +4,15 @@ import { SIMPLE_LENSES } from './lens-labels';
 import { isProviderListLens } from '../../store/slices/navigation/isProviderListLens';
 import type { ToolPaneDestination } from './panes/openToolPane';
 
-export type LensDestination =
-  | { readonly lens: LensKind | null; readonly pane?: never; readonly shortcut: ShortcutId }
-  | { readonly lens?: never; readonly pane: ToolPaneDestination; readonly shortcut: ShortcutId };
+type DestinationTarget =
+  | { readonly lens: LensKind | null; readonly pane?: never }
+  | { readonly lens?: never; readonly pane: ToolPaneDestination };
+
+type DestinationName =
+  | { readonly shortcut: ShortcutId; readonly label?: never }
+  | { readonly shortcut?: never; readonly label: string };
+
+export type LensDestination = DestinationTarget & DestinationName;
 
 type LensTool = 'linear' | 'gitlab' | 'jira' | 'slack';
 
@@ -23,10 +29,10 @@ const DESTINATIONS = [
   { lens: 'context', shortcut: 'lens.context' },
   { pane: 'scripts', shortcut: 'lens.scripts' },
   { lens: 'pr', shortcut: 'lens.pr' },
-  { lens: 'linear', shortcut: 'lens.linear' },
-  { lens: 'gitlab_issues', shortcut: 'lens.gitlab_issues' },
-  { lens: 'jira_issues', shortcut: 'lens.jira_issues' },
-  { lens: 'slack_threads', shortcut: 'lens.slack_threads' },
+  { lens: 'linear', label: 'Linear' },
+  { lens: 'gitlab_issues', label: 'GitLab issues' },
+  { lens: 'jira_issues', label: 'Jira issues' },
+  { lens: 'slack_threads', label: 'Slack threads' },
 ] satisfies ReadonlyArray<LensDestination>;
 
 const TOOL_OF_LENS: Partial<Record<LensKind, LensTool>> = {

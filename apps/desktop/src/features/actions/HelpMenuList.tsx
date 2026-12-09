@@ -13,7 +13,7 @@ type Props = {
 };
 
 type HintParams = {
-  readonly id: 'settings.shortcuts' | 'report.open';
+  readonly id: 'settings.shortcuts';
 };
 
 const hintOf = ({ id }: HintParams): string => formatCombo(platformCombo({ entry: SHORTCUTS[id] }));
@@ -45,9 +45,8 @@ export const HelpMenuList = ({ onOpenGuide, onOpenChangelog, onClose }: Props) =
     {
       kind: 'item',
       key: 'report',
-      label: SHORTCUTS['report.open'].label,
+      label: 'Report a bug',
       icon: CONCEPT_ICONS.reportIssue,
-      hint: hintOf({ id: 'report.open' }),
       onSelect: () => openReportSheet(),
     },
   ];

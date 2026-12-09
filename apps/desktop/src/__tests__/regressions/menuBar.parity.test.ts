@@ -36,6 +36,7 @@ const MAC_NAMES: Readonly<Record<string, string>> = {
   'app.close': 'Close',
   'slot.close': SHORTCUTS['slot.close'].label,
   'zoom.reset': 'Actual Size',
+  'place.2': 'Board',
 };
 
 const GO_SECTION = /const GO_ROWS: &\[Row\] = &\[([\s\S]*?)\n\];/;
@@ -208,8 +209,8 @@ describe('the macOS menu bar is a view of the shortcut registry', () => {
     const labels = [...body.matchAll(/\bcommand\(\s*"([^"]+)",\s*"([^"]+)"/g)].map(
       ([, id = '', label = '']) => ({ id, label }),
     );
-    expect(labels.find(({ id }) => id === 'session.board')?.label).toBe(
-      SHORTCUTS['session.board'].label,
+    expect(labels.find(({ id }) => id === 'place.2')?.label).toBe(
+      DESTINATIONS.find(({ id }) => id === 'board')?.label,
     );
     const drift = DESTINATIONS.filter(
       ({ home, menuId }) => home !== 'foot' && menuId !== undefined,

@@ -1,6 +1,6 @@
 # Search and navigation
 
-Find any session, message, plan or action, and reach it from the keyboard. The places rail keeps workspace navigation on the left, and **⌘K** and **⌘F** cover everything else.
+Find any session, message, plan or action, and reach it from the keyboard. The places rail keeps workspace navigation on the left, and **⌘K** and **⇧⌘F** cover everything else.
 
 ### Places rail
 
@@ -76,7 +76,7 @@ Press **⌘K**, or click **Search or run** in the top bar, to act on what you're
 
 ### Search
 
-Find a message, a plan, a decision, an issue or a branch with **⌘F**. Search starts in the open session and widens to the workspace or everything, with filters for type, project and date. **Open in agent** lands on the hit in context. The index stays on your computer.
+Find a message, a plan, a decision, an issue or a branch with **⇧⌘F**. Search starts in the open session and widens to the workspace or everything, with filters for type, project and date. **Open in agent** lands on the hit in context. The index stays on your computer.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/search-overlay-dark.webp">

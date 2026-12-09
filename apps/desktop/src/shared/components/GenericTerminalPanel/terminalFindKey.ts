@@ -12,7 +12,7 @@ export const terminalFindKey = ({ event, isOpen }: Params): TerminalFindKey => {
   if (event.type !== 'keydown') {
     return null;
   }
-  if (eventMatches({ event, entry: SHORTCUTS['search.open'] })) {
+  if (eventMatches({ event, entry: SHORTCUTS['find.view'] })) {
     return 'open';
   }
   if (!isOpen) {

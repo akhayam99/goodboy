@@ -264,7 +264,7 @@ describe('exactly one door in the frame is marked current', () => {
 const pressBoardKey = async (): Promise<void> => {
   const anchor = await screen.findByRole('button', { name: /^Search or run \(/ });
   anchor.focus();
-  pressShortcut({ id: 'session.board' });
+  pressShortcut({ id: 'place.2' });
   await settle();
 };
 

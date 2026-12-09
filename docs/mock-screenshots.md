@@ -557,7 +557,7 @@ now forces dark the same way `&theme=light` forces light, so a frame never
 follows a stored preference.
 
 Keys inside a frame: a directed frame registers `palette.open` (Cmd+K) and
-`search.open` (Cmd+F) itself, through `scenes/useSceneShortcuts`, since `App`
+`search.open` (Cmd+Shift+F) and `find.view` (Cmd+F, a find bar or else Search) itself, through `scenes/useSceneShortcuts`, since `App`
 and `useAppShortcuts` never mount in a scene. Every shell frame supplies
 `AppShell.leftRail`, the places rail, which has no fold. When the focus is on the playground and not in the frame, `useDemoKeys`
 hands Cmd+K, Cmd+F and Cmd+B to the stage, which focuses the frame and sends a

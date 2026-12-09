@@ -17,6 +17,7 @@ import { mountFixture } from '../../../../__tests__/helpers/actionFixtures';
 import { pressShortcut } from '../../../../__tests__/helpers/pressKey';
 import { registerShortcut } from '../../../../shared/keyboard/dispatcher';
 import type { ShortcutId } from '../../../../shared/keyboard/registry';
+import { useFindShortcut } from '../../../../shared/hooks/useFindShortcut';
 import type { BrowserTab, TabOwner } from '../../../../store/slices/browser/types';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import type { BrowserTabFacts } from '../../types';
@@ -159,6 +160,11 @@ const callsOf = ({ command }: CommandParams) =>
     .filter(([name]) => name === command)
     .map(([, payload]) => argsOf({ payload }));
 
+const FindKey = () => {
+  useFindShortcut({ onUnclaimed: () => undefined });
+  return null;
+};
+
 const press = async ({ id }: PressParams) => {
   await act(async () => {
     pressShortcut({ id });
@@ -184,6 +190,7 @@ const shownId = () => store.getState().browserActiveTab[SESSION_ID];
 const openTwoPages = async () => {
   render(
     <ToastProvider>
+      <FindKey />
       <BrowserPane sessionId={SESSION_ID} onClose={() => undefined} />
     </ToastProvider>,
   );
@@ -348,7 +355,7 @@ const typeFind = async ({ text }: TypeParams) => {
 
 const openFind = async () => {
   await openTwoPages();
-  await press({ id: 'browser.find' });
+  await press({ id: 'find.view' });
   await findField();
 };
 
@@ -527,7 +534,7 @@ describe('find in page', () => {
       store.getState().closeDrawer();
     });
 
-    await press({ id: 'browser.find' });
+    await press({ id: 'find.view' });
 
     expect(screen.queryByRole('search', { name: 'Find in page' })).toBeNull();
   });

@@ -499,7 +499,7 @@ describe('moving across every place keeps one frame', () => {
   it('walks the board, a session and its pages, then Back and Forward retrace them', async () => {
     const { sessionId } = await boot({ seed: 'pr' });
 
-    await press('session.board');
+    await press('place.2');
     await heading('Board');
     expect(currentDoors()).toEqual(['board']);
 
@@ -878,7 +878,7 @@ describe('moving across every place keeps one frame', () => {
     async () => {
       const { sessionId } = await boot({ seed: 'pr' });
 
-      await press('session.board');
+      await press('place.2');
       await heading('Board');
       expectPlace({ session: null, lens: 'board', studio: null, doors: ['board'] });
       expectRail();

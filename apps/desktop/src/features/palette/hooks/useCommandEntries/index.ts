@@ -428,7 +428,6 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
         kind: 'help',
         group: 'help',
         icon: CONCEPT_ICONS.reportIssue,
-        shortcut: 'report.open',
         secondary: ['bug report issue feedback crash broken'],
         run: () => openReportSheet(),
       },

@@ -136,7 +136,7 @@ describe('which rows can be rebound', () => {
       join(__dirname, '..', '..', '..', '..', 'src-tauri', 'src', 'app_menu.rs'),
       'utf8',
     );
-    const inMenu = [...source.matchAll(/command\(\s*"([A-Za-z.]+)",\s*"[^"]*",\s*Some\(/g)].map(
+    const inMenu = [...source.matchAll(/command\(\s*"([A-Za-z0-9.]+)",\s*"[^"]*",\s*Some\(/g)].map(
       (match) => match[1] ?? '',
     );
 

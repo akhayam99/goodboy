@@ -9,11 +9,11 @@ One sheet files every bug. `ReportSheetHost`
 window, centred, with no overlay, so the page stays live. Opening it reads the screen
 you are on before anything moves, so Settings stays open under it.
 
-Doors: ⌘I from anywhere; Report a bug in the Help menu at the rail foot
+Doors: Report a bug in the Help menu at the rail foot
 (`app/components/ShellLeft/HelpMenu.tsx`); Report a bug in the palette (also
 answering bug, issue, feedback, crash and broken); **Help > Report a Bug** in the
-macOS menu bar (`app_menu.rs` emits `goodboy://menu` with `report.open`, replayed by
-`useMenuCommands`); Report this error on a warning or error notification, which
+macOS menu bar (`app_menu.rs` emits `goodboy://menu` with `menu.reportBug`, run by
+`useMenuCommands`, no key); Report this error on a warning or error notification, which
 attaches it.
 
 - **One line is the title**, where the cursor starts. ⇥ or Add detail opens a longer

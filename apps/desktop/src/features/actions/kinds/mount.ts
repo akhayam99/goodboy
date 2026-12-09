@@ -169,7 +169,6 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
     id: 'mount.openTerminal',
     ...VERBS.openInTerminal,
     group: 'open',
-    shortcut: 'session.terminal',
     when: isOpen,
     slot: ({ facts }) => (facts.isRebasing || isAsking({ facts }) ? 'notice' : 'menu'),
     run: ({ facts, env }) => {

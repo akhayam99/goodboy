@@ -90,7 +90,7 @@ with the text, the failure or cancel flag and the files the turn touched.
 After every event it hands on, it writes a cursor (`seq`, the index inside that
 line, and the turn's owner: span fields, working directory, mount) to session
 storage (`features/chat/turnCursor.ts`). Session storage survives only a window
-reload (Cmd+Shift+R), so a cursor means "this window was streaming this run".
+reload (View > Reload Goodboy), so a cursor means "this window was streaming this run".
 
 1. When a workspace loads, `reconcileLoadedAgent` keeps a running agent whose
    run has a cursor here (or a stream still open in this window).

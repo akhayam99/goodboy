@@ -9,7 +9,7 @@ import { Block } from './Block';
 const GUIDE_SHORTCUTS: ReadonlyArray<ShortcutId> = [
   'palette.open',
   'session.new',
-  'session.board',
+  'place.2',
   'workspace.switcher',
   'nav.back',
   'nav.forward',

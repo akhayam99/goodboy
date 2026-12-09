@@ -97,7 +97,7 @@ describe('the destination list', () => {
   it('names the destination in the shortcut sheet, and says Show or hide for a right rail tool', () => {
     const keyed = DESTINATIONS.filter((destination) => destination.shortcutId !== undefined);
 
-    expect(keyed.map((destination) => destination.id)).toEqual(['board', 'terminal', 'settings']);
+    expect(keyed.map((destination) => destination.id)).toEqual(['terminal', 'settings']);
     keyed.forEach((destination) => {
       const id = destination.shortcutId;
       const expected =

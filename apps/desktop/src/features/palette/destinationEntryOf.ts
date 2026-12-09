@@ -13,7 +13,8 @@ type Params = {
 };
 
 export const destinationEntryOf = ({ sessionId, destination }: Params): PaletteEntry => {
-  const name = SHORTCUTS[destination.shortcut].label;
+  const name =
+    destination.shortcut === undefined ? destination.label : SHORTCUTS[destination.shortcut].label;
   const verb = isProviderListLens({ lens: destination.lens }) ? 'Link work from' : 'Open';
   return {
     key: `lens:${destination.pane ?? destination.lens ?? 'overview'}`,
@@ -21,7 +22,7 @@ export const destinationEntryOf = ({ sessionId, destination }: Params): PaletteE
     kind: 'page',
     group: 'action',
     icon: destinationIconOf({ destination }),
-    shortcut: destination.shortcut,
+    ...(destination.shortcut === undefined ? {} : { shortcut: destination.shortcut }),
     secondary: formerNamesOf(name),
     run: () => openDestination({ sessionId, destination }),
   };

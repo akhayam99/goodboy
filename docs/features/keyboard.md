@@ -8,7 +8,7 @@ Open a real login shell in the workspace folder or any linked worktree.
 
 #### Open a terminal
 
-- On any page, **Terminal** at the foot of the right rail, **⌃** with the backtick key, or **⌘⌥T** shows or hides the Terminal dock. In a session it opens on the session's worktree. Anywhere else it opens in the workspace folder.
+- On any page, **Terminal** at the foot of the right rail, **⌃** with the backtick key shows or hides the Terminal dock. In a session it opens on the session's worktree. Anywhere else it opens in the workspace folder.
 - The dock stays open as you move between pages. Each session keeps its own terminals running while you are away. The rail button shows how many run.
 - The worktree menu and ⌘K **Open <repo · branch> in terminal** open that worktree in the dock.
 - **File › New Terminal** and ⌘K **New terminal** add a fresh tab in the dock, on the active worktree or on the workspace folder when the session has no branch.
@@ -58,7 +58,7 @@ The exit status comes from a small hook a zsh terminal adds when it starts. Your
 | **⌘⇧[** and **⌘⇧]** | Previous and next tab, while a terminal or its tab strip has focus.                                                                          |
 | **⌃1** to **⌃9**    | Select tab N (**Ctrl+Shift+1** to **9** off macOS). On a terminal with tabs a digit past the last tab does nothing. Never sent to the shell. |
 | **F2**              | Rename the focused tab.                                                                                                                      |
-| **⌘F**              | Search the scrollback.                                                                                                                       |
+| **⌘F**              | Find in the scrollback.                                                                                                                      |
 
 #### Reload and restart
 
@@ -87,7 +87,7 @@ A file path in a terminal's output is underlined, with or without a line and col
 
 Move through Goodboy, change a shortcut and stop an agent without leaving the keyboard. **⌘/** opens the full list.
 
-Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chords differ: **⌘I** is **Ctrl+Shift+I**, and a **⌘⌥** key is **Ctrl+Shift+Alt** with the same letter or digit.
+Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chords differ: a **⌘⌥** key is **Ctrl+Shift+Alt** with the same letter or digit.
 
 #### Move around
 
@@ -110,7 +110,7 @@ Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chord
 #### Reload
 
 - **⌘R** reloads the place you are on, never the whole app. In the Browser it reloads the tab. In a session it refreshes its projects, branches and pull requests.
-- **⌘⇧R** reloads Goodboy. The window comes back on the same page. In the Browser, when it has the keyboard, it reloads the tab without cache instead.
+- **View › Reload Goodboy** reloads Goodboy and has no key. The window comes back on the same page. In the Browser, when it has the keyboard, it reloads the tab without cache instead.
 
 #### Keys in a list
 
@@ -170,14 +170,14 @@ The menu bar keys, the message keys, **Esc**, plain list keys and the digit rows
 On a Mac the menu bar carries the same keys.
 
 - File: New Session, New Chat, New Terminal, New Workspace, Close (**⌘W**) and Close the panel (**⌘⇧W**).
-- Edit: Search.
-- View: Show or Hide Sessions (**⌘B**), Search or Run, Reset Panel Layout, zoom, Reload (**⌘R**) and Reload Goodboy (**⌘⇧R**).
+- File: Search Everything (**⌘⇧F**). Edit: Find (**⌘F**).
+- View: Show or Hide Sessions (**⌘B**), Search or Run, Reset Panel Layout, zoom, Reload (**⌘R**) and Reload Goodboy.
 - Go: Back and Forward, then Home, Board, Tasks, Workflows, Chat, Calendar, Accounts, Impact and Notifications. After a separator, Show or Hide Terminal and Show or Hide Browser.
 - Help: Guide, What's New, Keyboard Shortcuts and Report a Bug.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/keyboard-shortcuts-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/keyboard-shortcuts-light.webp" alt="The Keyboard shortcuts page in Settings, every shortcut in the groups General, Workspaces, Views and Lists, with Search or run on ⌘K, Search on ⌘F, Report a bug on ⌘I and a ⌘⌥ key for each view from Overview to Slack threads">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/keyboard-shortcuts-light.webp" alt="The Keyboard shortcuts page in Settings, every shortcut in the groups General, Workspaces, Views and Lists, with Search or run on ⌘K, Find on ⌘F, Search everything on ⌘⇧F and a ⌘⌥ key for each view from Overview to Pull request">
 </picture>
 
 <sub>Screenshot from Goodboy 0.40.1</sub>
@@ -262,7 +262,7 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 
 #### Clear the cache or a site
 
-- **⇧-click** Reload, or **⌘⇧R** while the browser has the keys, loads the page again and skips the cache.
+- **⇧-click** Reload, or **View › Reload Goodboy** while the browser has the keys, loads the page again and skips the cache.
 - **Clear browser data** is the one place to clear. It asks first and lets you pick **This site** or **Everything**.
 - This site removes the cookies, storage, cache and service workers of the shown tab's site, and it signs you out of it. When the tab went through a sign-in on another site, the confirm lists that site and clears it too. Everything removes the data of every site in this workspace.
 - Open tabs close and reopen, so text not saved in a form is lost. The line under the address says how many sites went and how many tabs reopened. It says **Nothing left to clear** when there was nothing. A dev build says it cleared its own data, not the installed app's. If it fails, the page stays and the line says why.
@@ -310,7 +310,7 @@ While the browser is on screen, its keys are the ones every browser uses.
 | **⌘⇧J**             | Open or close the console.                                                                |
 | **⌘⇧C**             | Select an element on the page.                                                            |
 
-Elsewhere these keep their other meaning, so ⌘L stays Ask and ⌘F stays Search. Click into the page and the page keeps the keys. Click the address row or a tab to give them back.
+Elsewhere these keep their other meaning, so ⌘L stays Ask and ⌘F opens Search. Click into the page and the page keeps the keys. Click the address row or a tab to give them back.
 
 The find bar sits under the address row. It says **Found** or **Not found**. **Enter** goes to the next match and **⇧Enter** to the previous one. **Esc** or **Done** closes the bar.
 
@@ -345,7 +345,7 @@ Each error shows once, with how many times it happened, when first and when last
 
 This part is for contributors and agents who change the feature.
 
-- Terminal dock: ``⌃` `` (`terminal.studio`) and ⌘⌥T (`session.terminal`) both run `toggleTerminalDock`. ``⌃` `` passes `shouldFocusFirst`: an open Terminal without the focus gets it, a focused one closes. Off a session page it opens `openWorkspaceTerminal`, a drawer with `sessionId: null`. `openTerminalOnPage` and `dockTerminalPage` move between dock and page, `dockEmptyTerminalPage` docks a terminal from the empty page, and [terminal.md](../navigation/terminal.md) owns the Terminal page.
+- Terminal dock: ``⌃` `` (`terminal.studio`) runs `toggleTerminalDock` and passes `shouldFocusFirst`: an open Terminal without the focus gets it, a focused one closes. Off a session page it opens `openWorkspaceTerminal`, a drawer with `sessionId: null`. `openTerminalOnPage` and `dockTerminalPage` move between dock and page, `dockEmptyTerminalPage` docks a terminal from the empty page, and [terminal.md](../navigation/terminal.md) owns the Terminal page.
 - Tools: no shortcut id switches a face: `session.desk` is gone from the registry and the menu, and a saved override for it is dropped (`overrides.test.ts`). `closeCurrentLevel` (⌘W) closes the tool in front before it goes up.
 - Moving a panel: `DockPanelHead` is focusable (`Move {title}`) and lifts through `DockDragSource.onLift`. `useDockDrag.lift` starts the drag, `useDockDragKeys` walks and drops, `dockZoneStepOf` orders the cards, and `DockGrid` keeps the `data-dock-note` live region. `moveShellPanel` focuses the moved head with `focusPanelHead`. `useDockDragKeys.test.ts`, `DockGridKeys.test.tsx` and `shellFocus.test.ts` cover each key.
 - Archived sessions group: `terminalGroups` and `CloseGroupButton` build the group and its **Close all**.

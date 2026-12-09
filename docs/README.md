@@ -327,7 +327,7 @@ only when your task reaches the case it covers.
   command errors, the one clock, or the shape of a wire struct.
 - [keyboard.md](keyboard.md): when you add a contextual shortcut, or change
   which action owns a chord.
-- [search.md](search.md): when you change what ⌘F finds, the local search
+- [search.md](search.md): when you change what ⇧⌘F finds, the local search
   index and its triggers, or how a hit lands in its view.
 - [model-picker.md](model-picker.md): when you change how a user picks a
   model or effort.

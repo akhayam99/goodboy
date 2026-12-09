@@ -214,7 +214,7 @@ on its pull request page, and a saved Connections page as its Settings page.
 1. `captureWindowLocation` reads the current entry, focus included.
 2. `restoreLocation({ location })` replaces the top entry with it as a restore (a
    gone session falls back to the board, a gone agent to its lens).
-3. Reload Goodboy (Cmd+Shift+R) writes it into the reload intent in session storage.
+3. Reload Goodboy (View menu) writes it into the reload intent in session storage.
 4. Each window saves it as `window.layout.<window label>` in the settings table half
    a second after it moves (`useWindowLayout`) and forgets it on close.
 

@@ -229,12 +229,12 @@ Keep tokens out of what you save, move your setup between machines, and update w
 
 ## Search and navigation
 
-Find any session, message, plan or action, and reach it from the keyboard. The places rail keeps workspace navigation on the left, and **⌘K** and **⌘F** cover the rest.
+Find any session, message, plan or action, and reach it from the keyboard. The places rail keeps workspace navigation on the left, and **⌘K** and **⇧⌘F** cover the rest.
 
 - **Places rail**: Move between your places from the rail on the left, in one even column, with setup at the foot.
 - **Go anywhere**: Reach any screen without the mouse.
 - **Search or run**: Press ⌘K, or click Search or run in the top bar, to act on what you're looking at.
-- **Search**: Find a message, a plan, a decision, an issue or a branch with ⌘F.
+- **Search**: Find a message, a plan, a decision, an issue or a branch with ⇧⌘F.
 
 [More on search and navigation](docs/features/search.md)
 

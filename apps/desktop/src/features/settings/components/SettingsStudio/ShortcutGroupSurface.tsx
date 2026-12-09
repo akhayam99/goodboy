@@ -38,20 +38,6 @@ export const ShortcutGroupSurface = ({ group, overrides, recorder }: Props) => {
                 isOverridden={Object.hasOwn(overrides, row.first)}
                 recorder={recorder}
               />
-              {row.also === null ? null : (
-                <ShortcutRowKeys
-                  row={{
-                    ...row,
-                    key: row.also,
-                    label: `${row.label}, other keys`,
-                    first: row.also,
-                    last: row.also,
-                    also: null,
-                  }}
-                  isOverridden={Object.hasOwn(overrides, row.also)}
-                  recorder={recorder}
-                />
-              )}
             </span>
           </li>
         ))}
