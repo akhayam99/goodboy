@@ -95,10 +95,10 @@ describe('Models by weight', () => {
   it('never shows the models of a provider that is not connected or never runs the Lead', () => {
     render(<WeightsBand workspaceId={WORKSPACE.id} />);
 
-    expect(screen.queryByRole('region', { name: 'Copilot' })).toBeNull();
-    expect(screen.queryByRole('region', { name: 'Cursor' })).toBeNull();
-    expect(screen.queryByRole('region', { name: 'OpenRouter' })).toBeNull();
-    expect(screen.queryByRole('region', { name: 'Gemini' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Copilot' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Cursor' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'OpenRouter' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Gemini' })).toBeNull();
   });
 
   it('turns the newest version of a line on and an older version off', () => {
@@ -219,11 +219,11 @@ describe('Models by weight', () => {
     const filter = within(screen.getByRole('group', { name: 'Show providers' }));
 
     fireEvent.click(filter.getByRole('button', { name: 'Codex' }));
-    expect(screen.queryByRole('region', { name: 'Claude' })).toBeNull();
-    expect(screen.getAllByRole('region', { name: 'Codex' }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('group', { name: 'Claude' })).toBeNull();
+    expect(screen.getAllByRole('group', { name: 'Codex' }).length).toBeGreaterThan(0);
 
     fireEvent.click(filter.getByRole('button', { name: 'All' }));
-    expect(screen.getAllByRole('region', { name: 'Claude' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('group', { name: 'Claude' }).length).toBeGreaterThan(0);
   });
 
   it('offers only connected providers in the filter', () => {
