@@ -1,5 +1,6 @@
-import { AnchoredPopover, Button, MenuList, useDropdown } from '@goodboy/ui';
+import { AnchoredPopover, Button, useDropdown } from '@goodboy/ui';
 import type { Meeting } from '@goodboy/types';
+import { AppMenuList } from '../../actions/AppMenuList';
 import { formatClock } from '../../../shared/utils/time/formatClock';
 import { runMerge } from '../merge/runMerge';
 
@@ -24,7 +25,6 @@ export const MeetingMergeMenu = ({ meeting, targets, isBusy }: Props) => {
   return (
     <AnchoredPopover
       dropdown={dropdown}
-      role="menu"
       trigger={
         <Button
           size="sm"
@@ -38,7 +38,7 @@ export const MeetingMergeMenu = ({ meeting, targets, isBusy }: Props) => {
         </Button>
       }
     >
-      <MenuList
+      <AppMenuList
         label={LABEL}
         entries={[
           { kind: 'header', key: 'header', label: 'Move this transcript into' },
