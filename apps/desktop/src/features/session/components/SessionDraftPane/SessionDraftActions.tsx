@@ -4,6 +4,7 @@ import { Button, ICON_SIZE, Tooltip } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
+import { ResetDraftButton } from './ResetDraftButton';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -35,18 +36,21 @@ export const SessionDraftActions = ({ workspaceId }: Props) => {
   };
 
   return (
-    <Tooltip content={START_BLANK_HINT}>
-      <Button
-        variant="secondary"
-        size="sm"
-        isBusy={isStarting}
-        busyLabel="Creating the session"
-        onClick={() => void startBlank()}
-        className="gap-2"
-      >
-        <CONCEPT_ICONS.goal size={ICON_SIZE.row} aria-hidden />
-        Start blank
-      </Button>
-    </Tooltip>
+    <div className="flex min-w-0 items-center gap-tight">
+      <ResetDraftButton workspaceId={workspaceId} />
+      <Tooltip content={START_BLANK_HINT}>
+        <Button
+          variant="secondary"
+          size="sm"
+          isBusy={isStarting}
+          busyLabel="Creating the session"
+          onClick={() => void startBlank()}
+          className="gap-2"
+        >
+          <CONCEPT_ICONS.goal size={ICON_SIZE.row} aria-hidden />
+          Start blank
+        </Button>
+      </Tooltip>
+    </div>
   );
 };

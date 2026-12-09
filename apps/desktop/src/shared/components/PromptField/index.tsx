@@ -71,6 +71,7 @@ type Props = {
   readonly suggestion?: ReactNode;
   readonly plus?: ReactNode;
   readonly footerStart?: ReactNode;
+  readonly footerSecond?: ReactNode;
   readonly model?: ReactNode;
   readonly actions?: ReactNode;
   readonly onKeyDown?: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
@@ -113,6 +114,7 @@ export const PromptField = ({
   suggestion,
   plus,
   footerStart,
+  footerSecond,
   model,
   actions,
   onKeyDown,
@@ -277,6 +279,7 @@ export const PromptField = ({
       {suggestion}
       {hasFooter && !isInline ? (
         <ComposerFooter
+          second={footerSecond}
           start={
             <>
               {files !== undefined ? (

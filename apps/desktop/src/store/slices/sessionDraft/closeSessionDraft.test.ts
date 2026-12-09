@@ -130,6 +130,37 @@ describe('closing the New session draft', () => {
     expect(state.currentSessionId).toBe(LEDGER);
   });
 
+  it('resets the text and the choices in place, keeping the page and the projects', () => {
+    const store = makeStore();
+    openFromSession(store);
+    write({ store });
+    store.getState().patchSessionDraft({
+      workspaceId: HARBORLINE,
+      patch: { guidance: 'Keep ledger-core untouched', projectIds: [] },
+    });
+
+    store.getState().resetSessionDraft({ workspaceId: HARBORLINE });
+
+    const draft = draftOf({ store });
+    expect(hasSessionDraftContent({ draft })).toBe(false);
+    expect(draft.guidance).toBeNull();
+    expect(draft.startKind).toBeNull();
+    expect(store.getState().openSessionDraftWorkspaceId).toBe(HARBORLINE);
+  });
+
+  it('resets only the workspace it names', () => {
+    const store = makeStore();
+    openFromSession(store);
+    write({ store });
+    write({ store, workspaceId: NORTHWIND });
+
+    store.getState().resetSessionDraft({ workspaceId: HARBORLINE });
+
+    expect(draftOf({ store, workspaceId: NORTHWIND }).workflowGoal).toBe(
+      'Round the ledger postings',
+    );
+  });
+
   it('discards from a draft opened on the board and lands on the board', () => {
     const store = makeStore();
     store.getState().openSessionDraft();

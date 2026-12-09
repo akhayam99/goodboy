@@ -2,6 +2,7 @@ import type { MenuEntry } from '@goodboy/ui';
 import type { Workflow } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { START_KIND_COPY } from '../../startKind/startKindCopy';
+import { workflowRolesOf } from './workflowRolesOf';
 
 type UseParams = {
   readonly workflow: Workflow;
@@ -40,6 +41,8 @@ export const startWorkflowPlusOf = ({
       id: workflow.id,
       label: workflow.name,
       isCurrent: workflow.id === takenId,
+      description: workflow.description.trim() === '' ? null : workflow.description.trim(),
+      hint: workflowRolesOf({ workflow }),
     })),
     onSelect: selectOf({ presets, onUse }),
   },

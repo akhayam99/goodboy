@@ -18,6 +18,13 @@ const START_PICK_SETTINGS = [
   'workflow',
 ] as const satisfies ReadonlyArray<StartSettingKey>;
 
+type WorkOnParams = {
+  readonly key: StartSettingKey;
+};
+
+export const isWorkOnSetting = ({ key }: WorkOnParams): boolean =>
+  key === 'where' || key === 'workflow';
+
 type UsedParams = {
   readonly kind: StartFormKind | null;
 };

@@ -12,7 +12,7 @@ import { limitKindOfRoute } from '../../startRun/limitKindOfRoute';
 import { routeLineOf } from '../../startRun/routeLineOf';
 import { WhereChip } from '../SessionKickoff/WhereChip';
 import type { StartShapeModel } from '../SessionKickoff/useStartShape';
-import { RunModelChip } from '../StartRun/RunModelChip';
+import { RunWeightChip } from '../StartRun/RunWeightChip';
 import type { RunModelView } from '../StartRun/useRunModel';
 import type { StartRunModel } from '../StartRun/useStartRun';
 import { StartForm, type StartFieldSlots } from './StartForm';
@@ -66,12 +66,8 @@ export const NewSessionStartForm = ({
   const hasGoal = useAppStore(
     (state) => selectSessionDraft({ state, workspaceId }).workflowGoal.trim() !== '',
   );
-  const hasTask = useAppStore(
-    (state) => selectSessionDraft({ state, workspaceId }).pickedIssues.length > 0,
-  );
   const templates = useAppStore((state) => state.phaseTemplates[workspaceId] ?? EMPTY_ARRAY);
   const patchSessionDraft = useAppStore((state) => state.patchSessionDraft);
-  const discardSessionDraft = useAppStore((state) => state.discardSessionDraft);
   const presets = useMemo(
     () =>
       templates.length === 0 ? NO_PRESETS : templates.filter((entry) => entry.isPreset === true),
@@ -155,7 +151,7 @@ export const NewSessionStartForm = ({
   return (
     <StartForm
       offer={offer}
-      model={<RunModelChip workspaceId={workspaceId} model={model} isDisabled={isDisabled} />}
+      model={<RunWeightChip workspaceId={workspaceId} model={model} isDisabled={isDisabled} />}
       hint={hint}
       isRouteHint={isRouteHint}
       settings={settings}
@@ -167,11 +163,6 @@ export const NewSessionStartForm = ({
       error={run.error}
       field={field}
     >
-      {(hasGoal || hasTask) && !isDisabled ? (
-        <Button variant="ghost" size="sm" onClick={() => discardSessionDraft({ workspaceId })}>
-          {START_KIND_COPY.discard}
-        </Button>
-      ) : null}
       <OptionalTooltip content={reason}>
         <span className="inline-flex">
           <Button

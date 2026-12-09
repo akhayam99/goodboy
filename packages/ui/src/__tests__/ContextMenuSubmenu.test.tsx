@@ -159,3 +159,44 @@ describe('a menu row with a submenu', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 });
+
+describe('a choice panel with described choices', () => {
+  it('shows each description and hint under its label and keeps the label as the name', () => {
+    const pick = vi.fn<Select>();
+    render(
+      <ContextMenu
+        label="Add to the goal"
+        point={{ x: 20, y: 20 }}
+        entries={[
+          {
+            kind: 'item',
+            key: 'use-workflow',
+            label: 'Use a workflow',
+            choices: [
+              {
+                id: 'fix',
+                label: 'Fix a bug',
+                isCurrent: true,
+                description: 'Reproduce it with a failing test, then fix it.',
+                hint: '3 steps: Scout, Implementer, Tester',
+              },
+              { id: 'refactor', label: 'Refactor', isCurrent: false },
+            ],
+            onSelect: pick,
+          },
+        ]}
+        onClose={vi.fn()}
+      />,
+    );
+    const parent = screen.getByRole('menuitem', { name: 'Use a workflow' });
+    parent.focus();
+    fireEvent.keyDown(parent, { key: 'ArrowRight' });
+
+    const fix = screen.getByRole('menuitemradio', { name: 'Fix a bug' });
+    expect(fix.textContent).toContain('Reproduce it with a failing test, then fix it.');
+    expect(fix.textContent).toContain('3 steps: Scout, Implementer, Tester');
+    expect(fix.getAttribute('aria-describedby')).not.toBeNull();
+    const plain = screen.getByRole('menuitemradio', { name: 'Refactor' });
+    expect(plain.getAttribute('aria-describedby')).toBeNull();
+  });
+});

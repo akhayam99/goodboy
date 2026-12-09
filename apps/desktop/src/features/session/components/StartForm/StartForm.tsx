@@ -1,11 +1,13 @@
 import { Fragment, type KeyboardEvent, type ReactNode } from 'react';
 import type { MenuEntry } from '@goodboy/ui';
 import { StartFailure } from './StartFailure';
+import { isWorkOnSetting } from './startFormKinds';
 import type { StartSettingItem } from './startSettingsOf';
 import type { StartWorkflowOffer } from './useStartWorkflowOffer';
 
 export type StartFieldSlots = {
   readonly footerStart: ReactNode;
+  readonly footerSettings: ReactNode;
   readonly model: ReactNode;
   readonly actions: ReactNode;
   readonly suggestion: ReactNode;
@@ -41,7 +43,12 @@ export const StartForm = ({
   return (
     <div className="flex min-w-0 flex-col gap-default">
       {field({
-        footerStart: settings.map((item) => <Fragment key={item.key}>{item.node}</Fragment>),
+        footerStart: settings
+          .filter((item) => isWorkOnSetting({ key: item.key }))
+          .map((item) => <Fragment key={item.key}>{item.node}</Fragment>),
+        footerSettings: settings
+          .filter((item) => !isWorkOnSetting({ key: item.key }))
+          .map((item) => <Fragment key={item.key}>{item.node}</Fragment>),
         model,
         actions: children,
         suggestion: offer.suggestion,

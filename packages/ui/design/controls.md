@@ -216,8 +216,10 @@ What goes in a menu:
   line, is `aria-disabled`, and keeps focus so the reason can be read. Only a
   verb whose confirm is destructive takes the danger tint.
 - **One submenu level**: `choices` open a second panel beside the row (right,
-  or left when there is no room), with a check on the current value. Nothing
-  nests deeper.
+  or left when there is no room), with a check on the current value. A choice
+  with a `description` or a `hint` draws them under its label (two lines of
+  description, one of hint) in a wider panel, so a choice can be read before it
+  is picked. Nothing nests deeper.
 - **Radio group**: a `kind: 'radio'` entry is a named set of choices drawn in
   the menu itself (`MenuRadioGroup`): a `role="group"` with the label as an
   eyebrow, one `menuitemradio` row per choice with `aria-checked`, and a

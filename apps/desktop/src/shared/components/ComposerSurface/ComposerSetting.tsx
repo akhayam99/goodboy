@@ -10,6 +10,7 @@ type Props = {
   readonly icon?: ReactNode;
   readonly value: ReactNode;
   readonly isChanged?: boolean;
+  readonly isMarked?: boolean;
   readonly onToggle?: () => void;
   readonly isDisabled?: boolean;
   readonly tooltip?: string;
@@ -27,6 +28,7 @@ export const ComposerSetting = ({
   icon,
   value,
   isChanged = false,
+  isMarked = false,
   onToggle,
   isDisabled = false,
   tooltip,
@@ -41,6 +43,7 @@ export const ComposerSetting = ({
       name={name}
       isOpen={dropdown.open}
       isChanged={isChanged}
+      isMarked={isMarked}
       isDisabled={isDisabled}
       icon={icon}
       onClick={onToggle ?? dropdown.toggle}

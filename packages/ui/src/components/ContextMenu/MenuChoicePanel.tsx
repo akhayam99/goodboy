@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { Check } from '../../icons';
 import { cn } from '../../cn';
@@ -9,6 +9,7 @@ import type { MenuChoice } from './menuTypes';
 import { ICON_SIZE } from '../../iconSize';
 
 const PANEL_WIDTH = 240;
+const DESCRIBED_PANEL_WIDTH = 304;
 const EDGE = 8;
 const GAP = 4;
 
@@ -28,16 +29,21 @@ type Position = {
 
 export const MenuChoicePanel = ({ label, choices, anchor, onChoose, onBack, onClose }: Props) => {
   const panelRef = useRef<HTMLDivElement>(null);
+  const baseId = useId();
   const [position, setPosition] = useState<Position | null>(null);
+  const isDescribed = choices.some(
+    (choice) => (choice.description ?? '') !== '' || (choice.hint ?? '') !== '',
+  );
+  const width = isDescribed ? DESCRIBED_PANEL_WIDTH : PANEL_WIDTH;
 
   useLayoutEffect(() => {
     const rect = anchor.getBoundingClientRect();
     const height = panelRef.current?.offsetHeight ?? 0;
-    const fitsRight = rect.right + GAP + PANEL_WIDTH <= window.innerWidth - EDGE;
-    const left = fitsRight ? rect.right + GAP : Math.max(EDGE, rect.left - GAP - PANEL_WIDTH);
+    const fitsRight = rect.right + GAP + width <= window.innerWidth - EDGE;
+    const left = fitsRight ? rect.right + GAP : Math.max(EDGE, rect.left - GAP - width);
     const top = Math.max(EDGE, Math.min(rect.top - GAP, window.innerHeight - EDGE - height));
     setPosition({ left, top });
-  }, [anchor]);
+  }, [anchor, width]);
 
   useLayoutEffect(() => {
     if (position === null || panelRef.current === null) {
@@ -84,12 +90,12 @@ export const MenuChoicePanel = ({ label, choices, anchor, onChoose, onBack, onCl
       style={{
         left: position?.left ?? 0,
         top: position?.top ?? 0,
-        width: PANEL_WIDTH,
+        width,
         visibility: position === null ? 'hidden' : 'visible',
       }}
       className={cn(
         FLOATING_SURFACE,
-        'fixed z-popover flex max-h-80 flex-col text-meta motion-safe:animate-popover-in',
+        'fixed z-popover flex max-h-96 flex-col text-meta motion-safe:animate-popover-in',
       )}
     >
       <ScrollFade
@@ -98,26 +104,50 @@ export const MenuChoicePanel = ({ label, choices, anchor, onChoose, onBack, onCl
         fadeSize={12}
         fadeFrom="floating"
       >
-        {choices.map((choice) => (
-          <button
-            key={choice.id}
-            type="button"
-            role="menuitemradio"
-            aria-checked={choice.isCurrent}
-            tabIndex={-1}
-            data-menu-label={choice.label}
-            onClick={() => onChoose(choice.id)}
-            className={cn(
-              'flex w-full items-center gap-2 rounded-sm px-2 py-2 text-left text-foreground hover:bg-hover focus:bg-hover focus-visible:outline-none',
-              choice.isCurrent && 'text-ui',
-            )}
-          >
-            <span className="min-w-0 flex-1 truncate">{choice.label}</span>
-            {choice.isCurrent ? (
-              <Check size={ICON_SIZE.row} aria-hidden className="shrink-0 text-muted-foreground" />
-            ) : null}
-          </button>
-        ))}
+        {choices.map((choice) => {
+          const describedId = `${baseId}-${choice.id}`;
+          const hasDetail = (choice.description ?? '') !== '' || (choice.hint ?? '') !== '';
+          return (
+            <button
+              key={choice.id}
+              type="button"
+              role="menuitemradio"
+              aria-checked={choice.isCurrent}
+              aria-label={choice.label}
+              aria-describedby={hasDetail ? describedId : undefined}
+              tabIndex={-1}
+              data-menu-label={choice.label}
+              onClick={() => onChoose(choice.id)}
+              className={cn(
+                'flex w-full items-start gap-2 rounded-sm px-2 py-2 text-left text-foreground hover:bg-hover focus:bg-hover focus-visible:outline-none',
+                choice.isCurrent && 'text-ui',
+              )}
+            >
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="min-w-0 truncate">{choice.label}</span>
+                {hasDetail ? (
+                  <span id={describedId} className="flex min-w-0 flex-col gap-0.5">
+                    {(choice.description ?? '') === '' ? null : (
+                      <span className="line-clamp-2 text-muted-foreground">
+                        {choice.description}
+                      </span>
+                    )}
+                    {(choice.hint ?? '') === '' ? null : (
+                      <span className="truncate text-faint-foreground">{choice.hint}</span>
+                    )}
+                  </span>
+                ) : null}
+              </span>
+              {choice.isCurrent ? (
+                <Check
+                  size={ICON_SIZE.row}
+                  aria-hidden
+                  className="shrink-0 text-muted-foreground"
+                />
+              ) : null}
+            </button>
+          );
+        })}
       </ScrollFade>
     </div>,
     document.body,

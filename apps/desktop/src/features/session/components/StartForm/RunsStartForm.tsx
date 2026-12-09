@@ -7,7 +7,7 @@ import { limitKindOfRoute } from '../../startRun/limitKindOfRoute';
 import { routeLineOf } from '../../startRun/routeLineOf';
 import { AUTO_RUN_AS } from '../../startRun/runAsOf';
 import { RUN_ROUTE_COPY } from '../../startRun/runRouteCopy';
-import { RunModelChip } from '../StartRun/RunModelChip';
+import { RunWeightChip } from '../StartRun/RunWeightChip';
 import { StartRunBranchChip } from '../StartRun/StartRunBranchChip';
 import type { StartRunModel } from '../StartRun/useStartRun';
 import { StartForm, type StartFieldSlots } from './StartForm';
@@ -129,7 +129,7 @@ export const RunsStartForm = ({
   return (
     <StartForm
       offer={offer}
-      model={<RunModelChip workspaceId={workspaceId} model={run.model} isDisabled={isStarting} />}
+      model={<RunWeightChip workspaceId={workspaceId} model={run.model} isDisabled={isStarting} />}
       hint={shownHint}
       isRouteHint={isRouting && hasText}
       settings={settings}

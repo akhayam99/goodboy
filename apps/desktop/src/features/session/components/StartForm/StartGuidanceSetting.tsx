@@ -23,6 +23,7 @@ export const StartGuidanceSetting = ({ workspaceId, picked, isDisabled, onPick }
   const workspaceText = useAppStore((state) => workspaceGuidanceOf({ state, workspaceId }));
   return (
     <StartGuidanceChip
+      workspaceId={workspaceId}
       value={guidanceShownOf({ picked, workspace: workspaceText })}
       workspaceText={workspaceText}
       workspaceName={workspaceName}
