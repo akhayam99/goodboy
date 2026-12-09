@@ -134,7 +134,9 @@ export const ProviderDetailBody = ({
           onCloseHistory={closeHistory}
         />
       ) : null}
-      {isReady && PROVIDER_FLAGS[id].hasMcpSignIn ? <McpGroup workspaceId={workspaceId} /> : null}
+      {isReady && PROVIDER_FLAGS[id].hasMcpSignIn ? (
+        <McpGroup providerId={id === 'codex' ? 'codex' : 'cursor'} workspaceId={workspaceId} />
+      ) : null}
       {isReady ? <PermissionsFold providerId={id} /> : null}
     </PaneShell>
   );

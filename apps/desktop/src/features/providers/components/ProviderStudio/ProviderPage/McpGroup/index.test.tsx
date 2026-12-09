@@ -62,7 +62,7 @@ describe('McpGroup', () => {
         reason: null,
       },
     });
-    render(<McpGroup workspaceId={workspaceId} />);
+    render(<McpGroup providerId="cursor" workspaceId={workspaceId} />);
 
     await screen.findByText('Needs sign-in');
     await screen.findByText('Ready');
@@ -86,7 +86,7 @@ describe('McpGroup', () => {
         reason: null,
       },
     });
-    render(<McpGroup workspaceId={workspaceId} />);
+    render(<McpGroup providerId="cursor" workspaceId={workspaceId} />);
 
     await screen.findByText(/sign in with mcp login/);
     expect(screen.queryByRole('button', { name: /Copy login command/ })).toBeNull();
@@ -94,14 +94,41 @@ describe('McpGroup', () => {
 
   it('says why a list could not be read', async () => {
     stubStoryInvoke({ cursor_mcp_status: { servers: [], reason: 'not_installed' } });
-    render(<McpGroup workspaceId={workspaceId} />);
+    render(<McpGroup providerId="cursor" workspaceId={workspaceId} />);
 
     await screen.findByText("The Cursor CLI isn't installed.");
   });
 
+  it('lists the Codex servers once and copies a login command with no folder change', async () => {
+    useAppStore.setState({ projects: [] });
+    stubStoryInvoke({
+      codex_mcp_status: {
+        servers: [
+          { name: 'figma', state: 'not_logged_in', isAuthNeeded: true, canLogin: true },
+          { name: 'ledger-core', state: 'unsupported', isAuthNeeded: false, canLogin: false },
+        ],
+        reason: null,
+      },
+    });
+    render(<McpGroup providerId="codex" workspaceId={workspaceId} />);
+
+    await screen.findByText('Needs sign-in');
+    await screen.findByText('Ready');
+    expect(screen.getAllByRole('button', { name: /Copy login command for/ })).toHaveLength(1);
+    expect(storySpies.tauriInvoke).toHaveBeenCalledWith('codex_mcp_status');
+    expect(storySpies.tauriInvoke).not.toHaveBeenCalledWith('cursor_mcp_status', expect.anything());
+  });
+
+  it('says the Codex CLI is missing', async () => {
+    stubStoryInvoke({ codex_mcp_status: { servers: [], reason: 'not_installed' } });
+    render(<McpGroup providerId="codex" workspaceId={workspaceId} />);
+
+    await screen.findByText("The Codex CLI isn't installed.");
+  });
+
   it('shows nothing for a workspace with no repository', () => {
     useAppStore.setState({ projects: [repo({ kind: 'folder' })] });
-    const { container } = render(<McpGroup workspaceId={workspaceId} />);
+    const { container } = render(<McpGroup providerId="cursor" workspaceId={workspaceId} />);
     expect(container.firstChild).toBeNull();
   });
 });

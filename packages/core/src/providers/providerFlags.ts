@@ -42,7 +42,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     canFollowRules: false,
     hasCustomEndpoint: false,
     hasAcpAgent: false,
-    hasMcpSignIn: false,
+    hasMcpSignIn: true,
   },
   gemini: {
     binary: 'agy',

@@ -149,6 +149,7 @@
     "clone_probe",
     "clone_repository",
     "codex_consume_reset_credit",
+    "codex_mcp_status",
     "codex_rate_limits_latest",
     "codex_rate_limits_probe",
     "codex_rollout_context",
