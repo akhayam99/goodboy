@@ -37,7 +37,13 @@ vi.mock('../../../../../shared/lib/repo', async () =>
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { insertArtifact, insertSession, insertWorkspace } from '@goodboy/db';
-import type { AgentId, ArtifactId, SessionId, WorkspaceId } from '@goodboy/types';
+import {
+  brandId,
+  type AgentId,
+  type ArtifactId,
+  type SessionId,
+  type WorkspaceId,
+} from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { ObjectMenuProvider } from '../../../../actions/components/ObjectMenuProvider';
@@ -53,12 +59,12 @@ import {
 } from '../../../../../store/storyHarness';
 import { ArtifactStudio } from '../../ArtifactStudio';
 
-const WORKSPACE_ID = 'workspace-harborline' as WorkspaceId;
-const SESSION_ID = 'session-payments' as SessionId;
-const AGENT_ID = 'agent-planner' as AgentId;
-const FIRST = 'artifact-first' as ArtifactId;
-const SECOND = 'artifact-second' as ArtifactId;
-const THIRD = 'artifact-third' as ArtifactId;
+const WORKSPACE_ID = brandId<WorkspaceId>({ value: 'workspace-harborline' });
+const SESSION_ID = brandId<SessionId>({ value: 'session-payments' });
+const AGENT_ID = brandId<AgentId>({ value: 'agent-planner' });
+const FIRST = brandId<ArtifactId>({ value: 'artifact-first' });
+const SECOND = brandId<ArtifactId>({ value: 'artifact-second' });
+const THIRD = brandId<ArtifactId>({ value: 'artifact-third' });
 
 const TITLES = {
   [FIRST]: 'Q3 reconciliation drift, Northwind export',

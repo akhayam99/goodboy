@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
 
-import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { describe, expect, it } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { useListSelection } from './index';
@@ -24,14 +23,13 @@ const key = ({
 }: {
   readonly key: string;
   readonly isShift?: boolean;
-}) =>
-  ({
-    key: name,
-    shiftKey: isShift,
-    target: document.body,
-    stopPropagation: () => undefined,
-    preventDefault: () => undefined,
-  }) as unknown as ReactKeyboardEvent;
+}) => ({
+  key: name,
+  shiftKey: isShift,
+  target: document.body,
+  stopPropagation: () => undefined,
+  preventDefault: () => undefined,
+});
 
 const setup = () =>
   renderHook(() => useListSelection<Id>({ orderedIds: [...IDS], containerRef: { current: null } }));
@@ -40,12 +38,12 @@ describe('useListSelection', () => {
   it('leaves a plain click to the caller while nothing is selected', () => {
     const { result } = setup();
 
-    let handled = true;
+    let isHandled = true;
     act(() => {
-      handled = result.current.onRowClick({ id: 'a', event: click({}) });
+      isHandled = result.current.onRowClick({ id: 'a', event: click({}) });
     });
 
-    expect(handled).toBe(false);
+    expect(isHandled).toBe(false);
     expect(result.current.hasSelection).toBe(false);
   });
 
@@ -55,12 +53,12 @@ describe('useListSelection', () => {
     act(() => {
       result.current.onRowClick({ id: 'a', event: click({ metaKey: true }) });
     });
-    let handled = false;
+    let isHandled = false;
     act(() => {
-      handled = result.current.onRowClick({ id: 'c', event: click({}) });
+      isHandled = result.current.onRowClick({ id: 'c', event: click({}) });
     });
 
-    expect(handled).toBe(true);
+    expect(isHandled).toBe(true);
     expect(result.current.selectedIds).toEqual(['a', 'c']);
     expect(result.current.containerProps['data-selecting']).toBe(true);
   });

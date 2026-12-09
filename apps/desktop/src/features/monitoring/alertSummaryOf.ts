@@ -19,14 +19,14 @@ export const alertSummaryOf = ({ alerts }: Params): string | null => {
     return null;
   }
   const count = alertCountOf({ alerts, kind: worst.kind });
-  const many = count !== 1;
+  const isMany = count !== 1;
   switch (worst.kind) {
     case 'hot':
-      return `${countNoun({ count, one: 'process', many: 'processes' })} ${many ? 'are' : 'is'} running hot`;
+      return `${countNoun({ count, one: 'process', many: 'processes' })} ${isMany ? 'are' : 'is'} running hot`;
     case 'stuck':
-      return `${countNoun({ count, one: 'process', many: 'processes' })} ${many ? 'look' : 'looks'} stuck`;
+      return `${countNoun({ count, one: 'process', many: 'processes' })} ${isMany ? 'look' : 'looks'} stuck`;
     case 'memory':
-      return `${countNoun({ count, one: 'process', many: 'processes' })} ${many ? 'use' : 'uses'} over 2 GB`;
+      return `${countNoun({ count, one: 'process', many: 'processes' })} ${isMany ? 'use' : 'uses'} over 2 GB`;
     case 'conflict':
       return count === 1
         ? `Port :${worst.port} is in use in another worktree`

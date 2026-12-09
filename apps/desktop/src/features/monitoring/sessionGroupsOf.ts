@@ -34,14 +34,23 @@ type CompareParams = {
   readonly sort: MonitorSort;
 };
 
+type TieParams = {
+  readonly delta: number;
+  readonly a: SortKey;
+  readonly b: SortKey;
+};
+
+const tieByName = ({ delta, a, b }: TieParams): number =>
+  delta !== 0 ? delta : a.name.localeCompare(b.name);
+
 const compareKeys = ({ a, b, sort }: CompareParams): number => {
   switch (sort) {
     case 'cpu':
-      return b.cpu - a.cpu || a.name.localeCompare(b.name);
+      return tieByName({ delta: b.cpu - a.cpu, a, b });
     case 'memory':
-      return b.memory - a.memory || a.name.localeCompare(b.name);
+      return tieByName({ delta: b.memory - a.memory, a, b });
     case 'new':
-      return b.newest - a.newest || a.name.localeCompare(b.name);
+      return tieByName({ delta: b.newest - a.newest, a, b });
     case 'name':
       return a.name.localeCompare(b.name);
     default: {

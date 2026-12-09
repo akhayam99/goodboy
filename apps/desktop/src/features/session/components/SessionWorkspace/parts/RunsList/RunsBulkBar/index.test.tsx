@@ -12,7 +12,7 @@ vi.mock('../../../../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { AgentId, SessionId } from '@goodboy/types';
+import { brandId, type AgentId, type SessionId } from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -22,7 +22,7 @@ import {
 import type { SessionRun } from '../../../../../sessionRunsOf';
 import { RunsBulkBar } from './index';
 
-const SESSION_ID = 'session-payments' as SessionId;
+const SESSION_ID = brandId<SessionId>({ value: 'session-payments' });
 
 let useAppStore: StoryStore;
 
@@ -32,13 +32,31 @@ type RunParams = {
   readonly isInProgress: boolean;
 };
 
-const runOf = ({ id, kind, isInProgress }: RunParams): SessionRun =>
-  ({
+const runOf = ({ id, kind, isInProgress }: RunParams): SessionRun => {
+  const agentId = brandId<AgentId>({ value: `agent-${id}` });
+  return {
     id,
     kind,
+    shape: 'lead',
+    title: id,
+    origin: '',
+    dot: 'idle',
+    stateWord: '',
     isInProgress,
-    open: { kind, agentId: `agent-${id}` as AgentId },
-  }) as unknown as SessionRun;
+    isWaiting: false,
+    isArchived: false,
+    isFinished: !isInProgress,
+    isUnread: false,
+    isRestartStopped: false,
+    progress: '',
+    startedAt: 0,
+    agentIds: [agentId],
+    open: kind === 'auto' ? { kind: 'auto', agentId } : { kind: 'agent', agentId },
+    verb: null,
+    branches: [],
+    goneBranches: [],
+  };
+};
 
 beforeAll(async () => {
   useAppStore = await importStore();

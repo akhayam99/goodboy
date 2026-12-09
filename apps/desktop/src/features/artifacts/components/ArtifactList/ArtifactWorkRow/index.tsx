@@ -129,7 +129,7 @@ const RowComponent = ({
                 id: row.id,
                 label: `Select ${row.title}`,
                 isChecked: selecting.isChecked(row.id),
-                onToggle: ({ shiftKey }) => selecting.onToggle({ id: row.id, isRange: shiftKey }),
+                onToggle: ({ shiftKey: isRange }) => selecting.onToggle({ id: row.id, isRange }),
               }
             : undefined
         }

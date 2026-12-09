@@ -26,10 +26,14 @@ type RowClickParams<T extends string> = {
   readonly event: ClickEvent;
 };
 
-type ContainerProps = {
+type SelectionKeyEvent = Pick<
+  ReactKeyboardEvent,
+  'key' | 'shiftKey' | 'target' | 'stopPropagation' | 'preventDefault'
+>;
+
+type ContainerProps = Readonly<Record<'data-selecting', boolean>> & {
   readonly onPointerDown: (event: ReactPointerEvent) => void;
-  readonly onKeyDown: (event: ReactKeyboardEvent) => void;
-  readonly 'data-selecting': boolean;
+  readonly onKeyDown: (event: SelectionKeyEvent) => void;
 };
 
 type LassoRect = {
@@ -121,7 +125,7 @@ export const useListSelection = <T extends string>({
   );
 
   const onKeyDown = useCallback(
-    (event: ReactKeyboardEvent) => {
+    (event: SelectionKeyEvent) => {
       if (event.key === 'Escape' && hasSelection) {
         event.stopPropagation();
         cursorRef.current = null;

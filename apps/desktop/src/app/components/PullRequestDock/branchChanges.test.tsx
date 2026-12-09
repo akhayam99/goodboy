@@ -15,18 +15,24 @@ vi.mock('../../../features/diff/hooks/useSessionDiff', () => ({
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import type { FileDiff, MountId, SessionId, SessionProjectMount } from '@goodboy/types';
+import {
+  brandId,
+  type FileDiff,
+  type MountId,
+  type ProjectId,
+  type SessionId,
+  type SessionProjectMount,
+} from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
   type StoryStore,
 } from '../../../store/storyHarness';
-import type { SessionDiff } from '../../../features/diff/hooks/useSessionDiff';
 import { PullRequestDock } from '.';
 
-const SESSION_ID = 'session-harborline' as SessionId;
-const MOUNT_ID = 'mount-ledger-core' as MountId;
+const SESSION_ID = brandId<SessionId>({ value: 'session-harborline' });
+const MOUNT_ID = brandId<MountId>({ value: 'mount-ledger-core' });
 
 const FILE: FileDiff = {
   path: 'src/ledger/balance.ts',
@@ -37,19 +43,20 @@ const FILE: FileDiff = {
   hunks: [],
 };
 
-const diffOf = (patch: Partial<SessionDiff>): SessionDiff =>
-  ({
-    files: [],
-    patch: '',
-    loading: false,
-    isRefreshing: false,
-    bodies: null,
-    error: null,
-    refresh: vi.fn(),
-    ...patch,
-  }) as unknown as SessionDiff;
+type DiffMock = Readonly<Record<string, unknown>>;
 
-let diffNow: SessionDiff = diffOf({});
+const diffOf = (patch: DiffMock): DiffMock => ({
+  files: [],
+  patch: '',
+  loading: false,
+  isRefreshing: false,
+  bodies: null,
+  error: null,
+  refresh: vi.fn(),
+  ...patch,
+});
+
+let diffNow: DiffMock = diffOf({});
 let useAppStore: StoryStore;
 
 beforeAll(async () => {
@@ -68,7 +75,15 @@ beforeEach(async () => {
           mountName: 'ledger-core',
           worktreePath: '/repos/ledger-core',
           branch: 'ak/ledger-balance',
-        } as unknown as SessionProjectMount,
+          projectId: brandId<ProjectId>({ value: 'project-ledger-core' }),
+          lastWorktreePath: null,
+          repoRoot: '/repos/ledger-core',
+          baseBranch: 'main',
+          parallelIndex: 0,
+          isAttached: true,
+          diskState: 'present',
+          revision: 1,
+        } satisfies SessionProjectMount,
       ],
     },
   });

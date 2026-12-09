@@ -43,8 +43,8 @@ describe('fitColumnsOf', () => {
       const keys = fit({ width });
       const shown = COLUMNS.filter((column) => keys.includes(column.key));
       const need = fitNeedOf({ columns: shown, gapPx: GAP_PX, edgePx: EDGE_PX });
-      const requiredOnly = keys.length === 2;
-      expect(need <= width || requiredOnly).toBe(true);
+      const isRequiredOnly = keys.length === 2;
+      expect(need <= width || isRequiredOnly).toBe(true);
     }
   });
 

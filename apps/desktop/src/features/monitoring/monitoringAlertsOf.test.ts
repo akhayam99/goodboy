@@ -77,7 +77,7 @@ describe('monitoringAlertsOf', () => {
 
   it('flags a stuck process, a fallen pin and a port in conflict', () => {
     const items = [itemOf({ pid: 4, name: 'agent' })];
-    const conflict = { port: 5432, collision: { others: 2 } } as PortRow;
+    const conflict = { port: 5432, collision: { others: 2 } };
     const alerts = monitoringAlertsOf({
       ...NONE,
       items,
