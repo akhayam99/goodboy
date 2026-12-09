@@ -15,11 +15,12 @@ const SPEC = JSON.parse(readFileSync(join(HERE, '..', 'src', 'lib', 'trackEvents
 const read = (attributes) => readTrackEvent({ attributes, spec: SPEC });
 
 describe('the event spec', () => {
-  it('holds the four action events and no menu event', () => {
+  it('holds the five action events and no menu event', () => {
     assert.deepEqual(Object.keys(SPEC).sort(), [
       'copy_install_command',
       'demo_click',
       'download_click',
+      'send_to_computer',
       'star_click',
     ]);
   });
