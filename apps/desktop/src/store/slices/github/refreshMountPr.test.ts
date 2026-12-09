@@ -28,7 +28,7 @@ type Lookup = (params: {
 const h = vi.hoisted(() => ({
   detectRepoSlug: vi.fn(async () => null as string | null),
   listPrsForBranch: vi.fn<ListPrs>(async () => []),
-  lookupPullRequest: vi.fn<Lookup>(async () => ({ kind: 'gone' }) as PullRequestLookup),
+  lookupPullRequest: vi.fn<Lookup>(async (): Promise<PullRequestLookup> => ({ kind: 'gone' })),
   fetchLinkedIssues: vi.fn(async () => []),
   links: [] as Array<MountPullRequestLink>,
 }));

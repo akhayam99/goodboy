@@ -15,6 +15,7 @@ import type {
 import { tauriGhRunner } from '../../../features/integrations/github/github';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { runWithLimit } from '../../../shared/utils/runWithLimit';
+import { nowIso } from '../project-mounts/nowIso';
 import { pullRequestFromLink } from './mountGithub';
 import { toMountPullRequestLink } from './mountPrLink';
 import { goneRequestOf } from './verifiedPullRequestOf';
@@ -137,7 +138,7 @@ const findPullRequest = async ({
   }
   return goneRequestOf({
     pr: storedPullRequestOf({ link: dormant.link }),
-    observedAt: new Date().toISOString() as IsoDateTime,
+    observedAt: nowIso({}),
   });
 };
 
