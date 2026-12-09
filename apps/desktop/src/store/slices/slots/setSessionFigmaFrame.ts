@@ -1,7 +1,7 @@
 import type { SessionId } from '@goodboy/types';
-import { writeContextSlotQuietly } from '@goodboy/db';
+import { writeContextSlotQuietly } from '@goodboy/db/write-context-slot-quietly';
 import { tauriDatabase } from '../../../shared/lib/db';
-import { FIGMA_FRAME_SLOT_KEY } from '../../../features/figmaLink/figmaFrameSlotKey';
+import { FIGMA_FRAME_SLOT_KEY } from '../../../features/session/figmaLink/figmaFrameSlotKey';
 import { mergeSlots, type SetFn } from './types';
 
 type SetParams = {

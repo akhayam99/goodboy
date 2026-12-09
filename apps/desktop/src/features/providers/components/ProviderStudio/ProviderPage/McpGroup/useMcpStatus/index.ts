@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { McpProviderId } from '../McpProviderId';
+import { providerFlags } from '@goodboy/core/providers';
+import type { ProviderId } from '@goodboy/types';
 import { codexMcpStatus } from '../../../../../cursorMcp/codexMcpStatus';
 import { cursorMcpStatus, type CursorMcpStatus } from '../../../../../cursorMcp/cursorMcpStatus';
 
 type Params = {
-  readonly providerId: McpProviderId;
+  readonly providerId: ProviderId;
   readonly repoPath: string;
 };
 
@@ -23,7 +24,11 @@ export const useMcpStatus = ({ providerId, repoPath }: Params): Result => {
     latest.current += 1;
     const ticket = latest.current;
     setIsLoading(true);
-    void (providerId === 'codex' ? codexMcpStatus() : cursorMcpStatus({ repoPath }))
+    void (
+      providerFlags({ id: providerId }).isMcpPerRepo
+        ? cursorMcpStatus({ repoPath })
+        : codexMcpStatus()
+    )
       .then((next) => {
         if (ticket !== latest.current) {
           return;

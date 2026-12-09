@@ -62,6 +62,7 @@ vi.mock('./UsageGroup', () => ({
 vi.mock('./ModelsGroup', () => ({
   ModelsGroup: () => <section aria-label="Models" />,
 }));
+vi.mock('./McpGroup', () => ({ McpGroup: () => null }));
 
 import { ProviderDetailBody } from '../../../ProviderDetailBody';
 

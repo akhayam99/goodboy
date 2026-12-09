@@ -6,6 +6,9 @@ vi.mock('@tauri-apps/api/core', async () =>
 vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../storyHarness')).tauriEventModuleMock(),
 );
+vi.mock('@goodboy/db/write-context-slot-quietly', async () =>
+  (await import('../../storyHarness')).writeContextSlotQuietlyModuleMock(),
+);
 vi.mock('@goodboy/db', async () => (await import('../../storyHarness')).dbModuleMock());
 vi.mock('../../../shared/lib/db', async () =>
   (await import('../../storyHarness')).dbLibModuleMock(),

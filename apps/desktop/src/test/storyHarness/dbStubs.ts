@@ -172,7 +172,6 @@ export const storyDbStubs = () => ({
   listDormantSessionTelemetry: vi.fn(async () => []),
   listTelemetryForSession: vi.fn(async () => []),
   upsertContextSlot: storySpies.upsertContextSlot,
-  writeContextSlotQuietly: storySpies.writeContextSlotQuietly,
   listContextSlotsForSession: vi.fn(async () => []),
   insertContextSlotHistory: vi.fn(async () => undefined),
   listContextSlotHistory: vi.fn(async () => []),

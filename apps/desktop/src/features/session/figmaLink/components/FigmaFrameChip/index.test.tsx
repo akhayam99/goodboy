@@ -1,14 +1,19 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('@goodboy/db', async () => (await import('../../store/storyHarness')).dbModuleMock());
-vi.mock('../../shared/lib/db', async () =>
-  (await import('../../store/storyHarness')).dbLibModuleMock(),
+vi.mock('@goodboy/db/write-context-slot-quietly', async () =>
+  (await import('../../../../../store/storyHarness')).writeContextSlotQuietlyModuleMock(),
+);
+vi.mock('@goodboy/db', async () =>
+  (await import('../../../../../store/storyHarness')).dbModuleMock(),
+);
+vi.mock('../../../../../shared/lib/db', async () =>
+  (await import('../../../../../store/storyHarness')).dbLibModuleMock(),
 );
 
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -19,8 +24,8 @@ import {
   resetStoryStore,
   storySpies,
   type StoryStore,
-} from '../../store/storyHarness';
-import { FigmaFrameChip } from './FigmaFrameChip';
+} from '../../../../../store/storyHarness';
+import { FigmaFrameChip } from './index';
 
 const SESSION = nextSessionId();
 const URL_ONE = 'https://www.figma.com/design/AcmeFileKey123/Harborline?node-id=12-34';

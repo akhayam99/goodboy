@@ -10,7 +10,7 @@ import {
 import type { LeadDeliveryPart } from '@goodboy/core/auto';
 import { DECISION_FIRST_RULE } from '@goodboy/core/decisionFirstRule';
 import type { ContextSlot, SessionContextItem, TurnEvent } from '@goodboy/types';
-import { figmaFramePromptLine } from '../../../features/figmaLink/figmaFramePromptLine';
+import { figmaFramePromptLine } from '../../../features/session/figmaLink/figmaFramePromptLine';
 import { contextWindowFor } from '../../../features/session/contextWindowFor';
 import { estimateTokens } from '../../../shared/utils/estimate-tokens';
 

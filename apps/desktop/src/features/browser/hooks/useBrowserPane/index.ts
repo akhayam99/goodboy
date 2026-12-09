@@ -27,9 +27,9 @@ import { useOpenedPopups } from '../useOpenedPopups';
 import { useSaveLiveAddresses } from '../useSaveLiveAddresses';
 import { useSendPageToAgent } from '../useSendPageToAgent';
 import { useTabLoad } from '../useTabLoad';
-import { isFigmaAddress } from '../../../figmaLink/isFigmaAddress';
-import { parseFigmaFrameUrl } from '../../../figmaLink/parseFigmaFrameUrl';
-import { useLinkFigmaFrame } from '../../../figmaLink/useLinkFigmaFrame';
+import { isFigmaAddress } from '../../../session/figmaLink/isFigmaAddress';
+import { parseFigmaFrameUrl } from '../../../session/figmaLink/parseFigmaFrameUrl';
+import { linkFigmaFrame } from '../../../session/figmaLink/linkFigmaFrame';
 import { useDeviceAgent } from '../useDeviceAgent';
 import { useBrowserWorkspaceTabs } from '../../../../shared/hooks/useBrowserWorkspaceTabs';
 import { useTabStates } from '../useTabStates';
@@ -191,7 +191,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     },
   });
 
-  const figma = useLinkFigmaFrame({ sessionId });
+  const [isFigmaBusy, setIsFigmaBusy] = useState(false);
   const isFigmaTab = isFigmaAddress({ url });
   const figmaFrame = parseFigmaFrameUrl({ text: url });
 
@@ -472,12 +472,14 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     pageSend,
     figmaLink: {
       isShown: isFigmaTab,
-      canLink: figmaFrame.kind === 'ok' && !figma.isBusy,
-      isBusy: figma.isBusy,
+      canLink: figmaFrame.kind === 'ok' && !isFigmaBusy,
+      isBusy: isFigmaBusy,
       link: () => {
-        void figma.link({ text: url }).then((isLinked) => {
-          setNotice(isLinked ? FIGMA_LINKED_NOTICE : null);
-          if (!isLinked) {
+        setIsFigmaBusy(true);
+        void linkFigmaFrame({ sessionId, text: url }).then((result) => {
+          setIsFigmaBusy(false);
+          setNotice(result.isSaved ? FIGMA_LINKED_NOTICE : null);
+          if (!result.isSaved) {
             setError(FIGMA_LINK_FAILED);
           }
         });

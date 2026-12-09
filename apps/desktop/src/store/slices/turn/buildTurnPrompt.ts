@@ -24,8 +24,8 @@ import {
   PRIOR_TURNS_BUDGET_TOKENS,
 } from './preamble';
 import { handoffNoticeMessage } from './handoffNoticeMessage';
-import { figmaFrameReach } from '../../../features/figmaLink/figmaFrameReach';
-import { FIGMA_FRAME_SLOT_KEY } from '../../../features/figmaLink/figmaFrameSlotKey';
+import { figmaFrameReach } from '../../../features/session/figmaLink/figmaFrameReach';
+import { FIGMA_FRAME_SLOT_KEY } from '../../../features/session/figmaLink/figmaFrameSlotKey';
 import { movedProviderOf } from './movedProviderOf';
 import { attachmentAbsolutePathOf } from '../attachments/attachmentAbsolutePathOf';
 import { buildGoalAttachmentsBlock } from './turnHelpers';

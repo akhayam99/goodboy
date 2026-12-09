@@ -24,6 +24,10 @@
       "types": "./src/queries/addContextSlotListEntry.ts",
       "default": "./src/queries/addContextSlotListEntry.ts"
     },
+    "./write-context-slot-quietly": {
+      "types": "./src/queries/write-context-slot-quietly.ts",
+      "default": "./src/queries/write-context-slot-quietly.ts"
+    },
     "./older-runs-export": {
       "types": "./src/queries/older-runs-export.ts",
       "default": "./src/queries/older-runs-export.ts"

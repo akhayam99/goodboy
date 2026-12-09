@@ -1,11 +1,12 @@
+import { providerFlags } from '@goodboy/core/providers';
+import type { ProviderId } from '@goodboy/types';
 import { BAND_ROW_CLASS, CopyButton, cn } from '@goodboy/ui';
 import { codexMcpLoginCommand } from '../../../../cursorMcp/codexMcpLoginCommand';
 import { cursorMcpLoginCommand } from '../../../../cursorMcp/cursorMcpLoginCommand';
 import type { CursorMcpServer } from '../../../../cursorMcp/cursorMcpStatus';
-import type { McpProviderId } from './McpProviderId';
 
 type Props = {
-  readonly providerId: McpProviderId;
+  readonly providerId: ProviderId;
   readonly repoPath: string;
   readonly server: CursorMcpServer;
 };
@@ -21,9 +22,9 @@ export const McpServerRow = ({ providerId, repoPath, server }: Props) => {
       {canCopy ? (
         <CopyButton
           value={
-            providerId === 'codex'
-              ? codexMcpLoginCommand({ server: server.name })
-              : cursorMcpLoginCommand({ repoPath, server: server.name })
+            providerFlags({ id: providerId }).isMcpPerRepo
+              ? cursorMcpLoginCommand({ repoPath, server: server.name })
+              : codexMcpLoginCommand({ server: server.name })
           }
           label={`Copy login command for ${server.name}`}
         >

@@ -1,11 +1,11 @@
-import type { WorkspaceId } from '@goodboy/types';
+import { providerFlags } from '@goodboy/core/providers';
+import type { ProviderId, WorkspaceId } from '@goodboy/types';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '../../../../../../store';
-import type { McpProviderId } from './McpProviderId';
 import { McpRepoBand } from './McpRepoBand';
 
 type Props = {
-  readonly providerId: McpProviderId;
+  readonly providerId: ProviderId;
   readonly workspaceId: WorkspaceId | null;
 };
 
@@ -20,8 +20,15 @@ export const McpGroup = ({ providerId, workspaceId }: Props) => {
       ),
     ),
   );
-  if (providerId === 'codex') {
-    return <McpRepoBand providerId="codex" label="MCP servers in Codex" repoPath="" />;
+  const { isMcpPerRepo, mcpCliName } = providerFlags({ id: providerId });
+  if (!isMcpPerRepo) {
+    return (
+      <McpRepoBand
+        providerId={providerId}
+        label={`MCP servers in ${mcpCliName ?? 'this provider'}`}
+        repoPath=""
+      />
+    );
   }
   if (repos.length === 0) {
     return null;

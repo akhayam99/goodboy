@@ -1,4 +1,4 @@
-import { invokeCommand } from '../../shared/lib/invokeCommand';
+import { invokeCommand } from '../../../shared/lib/invokeCommand';
 
 type Params = {
   readonly provider: string;

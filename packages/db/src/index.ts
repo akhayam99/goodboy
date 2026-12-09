@@ -202,7 +202,6 @@ export {
   listContextSlotHistory,
   countContextSlotHistoryForSession,
 } from './queries/context-slot';
-export { writeContextSlotQuietly } from './queries/write-context-slot-quietly';
 export {
   insertFileVersion,
   listFileVersionsForSession,

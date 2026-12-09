@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, FieldError, FormActions, Input } from '@goodboy/ui';
-import { actionIntentOf } from '../actions/actionIntentOf';
+import { actionIntentOf } from '../../../../actions/actionIntentOf';
 
 type LinkParams = {
   readonly text: string;

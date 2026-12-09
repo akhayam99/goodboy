@@ -30,7 +30,8 @@ const partOf = ({ match }: PartParams): string => {
 const SCRIPT = [...JOINED.matchAll(/include_str!\("([^"]+)"\)|"((?:[^"\\]|\\.)*)"/g)]
   .map((match) => partOf({ match }))
   .join('')
-  .replace('__GOODBOY_CONSOLE_READ__', READ_EVENT);
+  .replace('__GOODBOY_CONSOLE_READ__', READ_EVENT)
+  .replace('__GOODBOY_SKIP_HOSTS__', '[]');
 
 type Listener = (event: object) => void;
 
@@ -130,6 +131,7 @@ type FakeWindow = {
   readonly TextDecoder: typeof TextDecoder;
   readonly URL: typeof URL;
   readonly URLSearchParams: typeof URLSearchParams;
+  readonly document: object;
   readonly performance: { readonly now: () => number };
   readonly location: { readonly href: string; readonly origin: string };
   readonly addEventListener: (type: string, listener: Listener) => void;
@@ -235,6 +237,7 @@ const page = ({
     TextDecoder,
     URL,
     URLSearchParams,
+    document: {},
     performance: { now: () => clock.at },
     location: { href: address, origin: new URL(address).origin },
     addEventListener: (type: string, listener: Listener) => {
@@ -485,6 +488,7 @@ describe('the page runtime', () => {
             status: 201,
             headers: {
               'content-type': 'application/json',
+              'content-length': '12',
               'x-api-key': 'k_live',
               'x-request-id': 'northwind-7',
             },
@@ -511,6 +515,7 @@ describe('the page runtime', () => {
     expect(entry?.status).toBe(201);
     expect(namesOf({ headers: entry?.network?.requestHeaders })).toEqual(['content-type']);
     expect(namesOf({ headers: entry?.network?.responseHeaders })).toEqual([
+      'content-length',
       'content-type',
       'x-request-id',
     ]);
@@ -524,7 +529,11 @@ describe('the page runtime', () => {
     const big = 'a'.repeat(70_000);
     const tab = page({
       fetchAnswer: () =>
-        Promise.resolve(new Response(big, { headers: { 'content-type': 'text/plain' } })),
+        Promise.resolve(
+          new Response(big, {
+            headers: { 'content-type': 'text/plain', 'content-length': '70000' },
+          }),
+        ),
     });
     await tab.window.fetch('/notes.txt');
     await vi.waitFor(() =>

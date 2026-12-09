@@ -1,17 +1,16 @@
+import { providerFlags } from '@goodboy/core/providers';
+import type { ProviderId } from '@goodboy/types';
 import { Band, EmptyLine, SkeletonRow } from '@goodboy/ui';
 import { McpServerRow } from './McpServerRow';
-import type { McpProviderId } from './McpProviderId';
 import { useMcpStatus } from './useMcpStatus';
 
 type Props = {
-  readonly providerId: McpProviderId;
+  readonly providerId: ProviderId;
   readonly label: string;
   readonly repoPath: string;
 };
 
 const FALLBACK_LINE = "The server list couldn't be read.";
-
-const CLI_NAME: Record<McpProviderId, string> = { cursor: 'Cursor', codex: 'Codex' };
 
 const REASON_LINE: Record<string, string> = {
   no_folder: 'The repository folder is missing.',
@@ -19,26 +18,28 @@ const REASON_LINE: Record<string, string> = {
 };
 
 type ReasonParams = {
-  readonly providerId: McpProviderId;
+  readonly cliName: string;
   readonly reason: string;
 };
 
-const reasonLine = ({ providerId, reason }: ReasonParams): string =>
+const reasonLine = ({ cliName, reason }: ReasonParams): string =>
   reason === 'not_installed'
-    ? `The ${CLI_NAME[providerId]} CLI isn't installed.`
+    ? `The ${cliName} CLI isn't installed.`
     : (REASON_LINE[reason] ?? FALLBACK_LINE);
 
 export const McpRepoBand = ({ providerId, label, repoPath }: Props) => {
+  const { hasMcpPluginServers, mcpCliName } = providerFlags({ id: providerId });
+  const cliName = mcpCliName ?? 'provider';
   const { status, isLoading } = useMcpStatus({ providerId, repoPath });
   const hasPlugin = status?.servers.some((server) => !server.canLogin) === true;
   return (
     <Band variant="card" label={label} ariaLabel={label}>
       {status === null && isLoading ? <SkeletonRow label="Reading servers" /> : null}
       {status?.reason != null ? (
-        <EmptyLine>{reasonLine({ providerId, reason: status.reason })}</EmptyLine>
+        <EmptyLine>{reasonLine({ cliName, reason: status.reason })}</EmptyLine>
       ) : null}
       {status?.reason === null && status.servers.length === 0 ? (
-        <EmptyLine>{`No servers are set up in ${CLI_NAME[providerId]}.`}</EmptyLine>
+        <EmptyLine>{`No servers are set up in ${cliName}.`}</EmptyLine>
       ) : null}
       {status?.servers.map((server) => (
         <McpServerRow
@@ -48,7 +49,7 @@ export const McpRepoBand = ({ providerId, label, repoPath }: Props) => {
           server={server}
         />
       ))}
-      {providerId === 'cursor' && hasPlugin ? (
+      {hasMcpPluginServers && hasPlugin ? (
         <p className="text-meta text-muted-foreground">
           Marketplace plugin servers can't sign in with mcp login. Add them to your Cursor mcp.json
           first.

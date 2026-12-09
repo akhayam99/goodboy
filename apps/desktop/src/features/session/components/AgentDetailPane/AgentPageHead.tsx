@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { PaneTitleRow } from '@goodboy/ui';
 import type { Agent, SessionId } from '@goodboy/types';
+import { FigmaFrameChip } from '../../figmaLink/components/FigmaFrameChip';
 import { SessionHeadMeta } from '../SessionHeadMeta';
 
 type Props = {
@@ -17,14 +18,12 @@ export const AgentPageHead = ({ agent, title, badge, actions, origin, sessionId 
     rowTestId="agent-header-title-row"
     title={title}
     badge={badge}
-    meta={
-      <SessionHeadMeta
-        branch={agent.branch}
-        model={agent.modelOverride}
-        origin={origin}
-        figmaSessionId={sessionId}
-      />
+    meta={<SessionHeadMeta branch={agent.branch} model={agent.modelOverride} origin={origin} />}
+    actions={
+      <>
+        <FigmaFrameChip sessionId={sessionId} />
+        {actions}
+      </>
     }
-    actions={actions}
   />
 );

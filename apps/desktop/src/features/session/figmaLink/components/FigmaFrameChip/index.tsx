@@ -1,9 +1,9 @@
 import { Link2, X } from '@goodboy/ui/icons';
-import { AnchoredPopover, Chip, ICON_SIZE, Tooltip, useDropdown } from '@goodboy/ui';
+import { AnchoredPopover, Chip, ICON_SIZE, IconButton, useDropdown } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
-import { useSessionFigmaFrame } from '../../store/slices/slots/useSessionFigmaFrame';
+import { useSessionFigmaFrame } from '../../hooks/useSessionFigmaFrame';
 import { FigmaFramePasteForm } from './FigmaFramePasteForm';
-import { useLinkFigmaFrame } from './useLinkFigmaFrame';
+import { useLinkFigmaFrame } from '../../hooks/useLinkFigmaFrame';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -39,17 +39,14 @@ export const FigmaFrameChip = ({ sessionId }: Props) => {
         icon={<Link2 size={ICON_SIZE.row} aria-hidden className="shrink-0" />}
         label={`Figma frame ${nodeLabelOf({ url })}`}
         trailing={
-          <Tooltip content="Remove the linked Figma frame">
-            <button
-              type="button"
-              aria-label="Remove the linked Figma frame"
-              disabled={isBusy}
-              className="flex shrink-0 items-center text-muted-foreground hover:text-foreground"
-              onClick={() => void unlink()}
-            >
-              <X size={ICON_SIZE.mark} aria-hidden />
-            </button>
-          </Tooltip>
+          <IconButton
+            icon={X}
+            size="xs"
+            iconSize={ICON_SIZE.mark}
+            label="Remove the linked Figma frame"
+            disabled={isBusy}
+            onClick={() => void unlink()}
+          />
         }
       />
     );
