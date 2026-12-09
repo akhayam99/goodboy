@@ -4,6 +4,8 @@ import { useShallow } from 'zustand/react/shallow';
 import type { ProjectId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
+import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
+import { actionIntentOf } from '../../../actions/actionIntentOf';
 import { openStorage } from '../../../storage/openStorage';
 import { HOME_WIDGETS, type WidgetSize } from '../../grid/homeWidgets';
 import type { HomeFacts } from '../../hooks/useHomeFacts';
@@ -19,6 +21,10 @@ type Props = {
   readonly size: WidgetSize;
 };
 
+const REVIEW_VERB = 'Review branches';
+
+const RESCAN_KEY = 'rescan-branches';
+
 export const BranchesToClean = ({ facts, size }: Props) => {
   const projectIds = useAppStore(
     useShallow((state) =>
@@ -33,6 +39,7 @@ export const BranchesToClean = ({ facts, size }: Props) => {
     ),
   );
   const scans = useAppStore((state) => state.branchScans);
+  const { pendingKeys, run } = usePendingAction({ workspaceId: facts.workspaceId });
   const projectKey = projectIds.join('/');
   useEffect(() => {
     const unscanned: ReadonlyArray<ProjectId> = projectIds.filter(
@@ -57,8 +64,14 @@ export const BranchesToClean = ({ facts, size }: Props) => {
       count={result.safeCount}
       footer={
         result.safeCount + result.needsLookCount === 0 ? undefined : (
-          <Button size="xs" variant="quiet" isFlush onClick={open}>
-            Review
+          <Button
+            size="xs"
+            variant="quiet"
+            intent={actionIntentOf({ verb: REVIEW_VERB })}
+            isFlush
+            onClick={open}
+          >
+            {REVIEW_VERB}
           </Button>
         )
       }
@@ -75,7 +88,14 @@ export const BranchesToClean = ({ facts, size }: Props) => {
               size="xs"
               variant="quiet"
               isFlush
-              onClick={() => void useAppStore.getState().loadProjectBranches({ projectIds })}
+              isBusy={pendingKeys.has(RESCAN_KEY)}
+              onClick={() =>
+                void run({
+                  key: RESCAN_KEY,
+                  failureTitle: "Couldn't scan your branches",
+                  task: () => useAppStore.getState().loadProjectBranches({ projectIds }),
+                })
+              }
             >
               Try again
             </Button>
