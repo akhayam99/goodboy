@@ -18,7 +18,7 @@ export const stepDraftsOfArgs = ({ steps }: Params): ReadonlyArray<StepDraft> =>
     expectedOutput: step.expectedOutput ?? '',
     provider: step.providerOverride ?? '',
     model: step.modelOverride ?? '',
-    effort: step.effort !== undefined && isEffortLevel(step.effort) ? step.effort : 'medium',
+    effort: step.effort !== undefined && isEffortLevel(step.effort) ? step.effort : null,
     verbosity: step.verbosity ?? 'normal',
     size: step.size ?? null,
     orchestratorReason: step.orchestratorReason ?? null,

@@ -173,7 +173,9 @@ describe('setting rows registry', () => {
         'search-rebuild:app:storage',
         'search-leave-out:app:storage',
         'background-download:app:general',
-        'provider-priority:workspace:models',
+        'provider-order:workspace:models',
+        'models-by-weight:workspace:models',
+        'lead-model:workspace:models',
       ]),
     );
   });

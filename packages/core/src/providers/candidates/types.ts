@@ -6,6 +6,7 @@ import type {
   RoleModelPreferences,
   StepSize,
 } from '@goodboy/types';
+import type { WeightClass } from '@goodboy/types/weights';
 import type { AutoContext } from '../autoRouting/autoTypes';
 import type { Rung } from '../autoRouting/effortLadder';
 import type { HiddenModels } from '../modelVisibility';
@@ -40,6 +41,8 @@ export type CandidateNeed = Readonly<{
   scope: CandidateScope;
   writerFamily?: ModelFamily | null;
   failedStarts?: ReadonlyArray<ProviderId> | null;
+  weight?: WeightClass | null;
+  effort?: EffortLevel | null;
 }>;
 
 export type Candidate = Readonly<{
@@ -54,6 +57,9 @@ export type Candidate = Readonly<{
   load: number;
   price: ModelPrice | null;
   cause: CandidateCause | null;
+  weight?: WeightClass | null;
+  effortAsked?: EffortLevel | null;
+  isEffortClamped?: boolean;
 }>;
 
 export type CandidateExclusion = Readonly<{

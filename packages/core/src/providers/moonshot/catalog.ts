@@ -1,14 +1,7 @@
 import type { EffortLevel, MoonshotModel } from '@goodboy/types';
 
 const K3_EFFORTS = ['low', 'high', 'max'] satisfies ReadonlyArray<EffortLevel>;
-const K2_EFFORTS = [
-  'minimal',
-  'low',
-  'medium',
-  'high',
-  'xhigh',
-  'max',
-] satisfies ReadonlyArray<EffortLevel>;
+const NO_EFFORTS = [] satisfies ReadonlyArray<EffortLevel>;
 
 export const MOONSHOT_CATALOG = [
   {
@@ -81,7 +74,7 @@ export const MOONSHOT_CATALOG = [
     },
     provider: 'moonshot',
     cliId: 'moonshotai/kimi-k2.7-code-highspeed',
-    efforts: K2_EFFORTS,
+    efforts: NO_EFFORTS,
     defaultEffort: 'medium',
   },
   {
@@ -100,7 +93,7 @@ export const MOONSHOT_CATALOG = [
     },
     provider: 'moonshot',
     cliId: 'moonshotai/kimi-k2.7-code',
-    efforts: K2_EFFORTS,
+    efforts: NO_EFFORTS,
     defaultEffort: 'medium',
   },
   {
@@ -118,7 +111,7 @@ export const MOONSHOT_CATALOG = [
     },
     provider: 'moonshot',
     cliId: 'moonshotai/kimi-k2.6',
-    efforts: K2_EFFORTS,
+    efforts: NO_EFFORTS,
     defaultEffort: 'medium',
   },
 ] satisfies ReadonlyArray<MoonshotModel>;

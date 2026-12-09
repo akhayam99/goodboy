@@ -12,11 +12,14 @@ describe('chatRouting', () => {
     expect(chatModelKey({ provider: 'anthropic', modelId: 'mystery-model' })).toBe('mystery-model');
   });
 
-  it('shows the saved effort first and medium when nothing says otherwise', () => {
-    expect(shownChatEffort({ provider: 'anthropic', model: 'sonnet-5', effort: 'high' })).toBe(
-      'high',
+  it('shows the saved effort first, then the model default, then medium', () => {
+    expect(shownChatEffort({ provider: 'anthropic', model: 'sonnet-5', effort: 'low' })).toBe(
+      'low',
     );
     expect(shownChatEffort({ provider: 'anthropic', model: 'sonnet-5', effort: null })).toBe(
+      'high',
+    );
+    expect(shownChatEffort({ provider: 'anthropic', model: 'haiku-4.5', effort: null })).toBe(
       'medium',
     );
   });

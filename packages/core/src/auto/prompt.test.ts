@@ -5,17 +5,27 @@ import { parseDelegateSpec } from './delegateSpec';
 import { AUTO_DELEGATE_EXAMPLE, AUTO_SYSTEM_PROMPT, buildAutoSystemPrompt } from './prompt';
 
 describe('the delegate rules and the model', () => {
-  it('asks for a difficulty and no model per child', () => {
+  it('asks for a weight and an effort and no model per child', () => {
     const prompt = buildAutoSystemPrompt({});
 
-    expect(prompt).toContain('a difficulty and a done-when line');
+    expect(prompt).toContain('a weight, an effort and a done-when line');
     expect(prompt).toContain('light, standard or heavy');
-    expect(prompt).toContain('never write a provider, a model, an effort or a model reason');
+    expect(prompt).toContain('one the weights menu lists, or omit it');
+    expect(prompt).toContain('never write a provider, a model or a model reason');
+    expect(prompt).not.toContain('an effort or a model reason');
     expect(prompt).not.toContain("Pick each child's model from the models list");
     expect(prompt).not.toContain('copy "provider"');
   });
 
-  it('gives a difficulty and no model on the delegate example', () => {
+  it('puts the weights menu of this turn in the prompt and nothing when there is none', () => {
+    const menu = 'WEIGHTS RIGHT NOW. heavy (default effort high): Opus 5.5 on Claude.';
+
+    expect(buildAutoSystemPrompt({ weights: menu })).toContain(menu);
+    expect(buildAutoSystemPrompt({})).not.toContain('WEIGHTS RIGHT NOW');
+    expect(buildAutoSystemPrompt({ weights: null })).not.toContain('WEIGHTS RIGHT NOW');
+  });
+
+  it('gives a weight and no model on the delegate example', () => {
     const delegate = parseAutoBlock({ text: AUTO_DELEGATE_EXAMPLE });
     if (delegate.kind !== 'block' || delegate.block.action !== 'delegate') {
       throw new Error('expected a delegate block');
@@ -88,7 +98,7 @@ describe('buildAutoSystemPrompt', () => {
     expect(prompt).toContain('SIZE RULE.');
     expect(prompt).toContain('at most 2 known files, about 30 lines');
     expect(prompt).not.toContain('"solo"');
-    expect(prompt).toContain('`"difficulty":"light"`');
+    expect(prompt).toContain('`"weight":"light"`');
     expect(prompt).toContain('no planner, no reviewer, no turn for you');
     expect(prompt).toContain('continue the same agent once with the reason');
     for (const level of [1, 2, 3, 4, 5] as const) {

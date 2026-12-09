@@ -277,6 +277,7 @@ describe('store contract', () => {
         ...buildWorkspace().overrides,
         defaultBranchPrefix: 'nw',
         workflowRules: null,
+        modelWeights: null,
       });
     });
 
@@ -341,7 +342,9 @@ describe('store contract', () => {
       const firstWrite = new Promise<void>((done) => {
         releaseFirstWrite = done;
       });
-      const disk = diskHolding({ row: { ...buildWorkspace().overrides, workflowRules: null } });
+      const disk = diskHolding({
+        row: { ...buildWorkspace().overrides, workflowRules: null, modelWeights: null },
+      });
       let writeCount = 0;
       vi.mocked(invoke).mockImplementation(async (command, args) => {
         if (command !== PATCH_COMMAND || !isPatchPayload(args)) {

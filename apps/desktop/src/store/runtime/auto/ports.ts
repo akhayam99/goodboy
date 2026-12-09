@@ -65,6 +65,7 @@ export type RoutingRequest = Readonly<{
   writerFamily?: ModelFamily | null;
   failedStarts?: ReadonlyArray<ProviderId>;
   notedNoAccess?: ReadonlyArray<RoutedModelRef>;
+  ignoredEffort?: string;
 }>;
 
 export type RoutingProposalFate = 'kept' | 'adjusted' | 'replaced' | 'none';
@@ -82,6 +83,9 @@ export type RoutingOutcome =
       source?: RoutingSource;
       cause?: CandidateCause | null;
       candidates?: ReadonlyArray<Candidate>;
+      weight?: string;
+      effortAsked?: string | null;
+      effortIgnored?: string;
     }>
   | Readonly<{
       kind: 'blocked';

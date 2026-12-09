@@ -27,10 +27,6 @@ const SITES: ReadonlyArray<Site> = [
     title: "Couldn't save what agents know about you",
   },
   {
-    file: 'features/providers/hooks/useProviderRule/index.ts',
-    title: "Couldn't save the provider priority",
-  },
-  {
     file: 'features/providers/hooks/useOrchestratorModelPick/index.ts',
     title: "Couldn't save the run defaults",
   },
@@ -104,12 +100,12 @@ describe('the reported errors of the most used actions name their way out', () =
     }
   });
 
-  it('covers nineteen call sites', () => {
+  it('covers eighteen call sites', () => {
     const total = SITES.reduce(
       (sum, { file, title }) =>
         sum + callsNaming({ text: sources.get(`${SRC}${file}`) ?? '', title }).length,
       0,
     );
-    expect(total).toBe(19);
+    expect(total).toBe(18);
   });
 });

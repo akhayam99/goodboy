@@ -47,6 +47,7 @@ const columnValues = ({ overrides }: ValuesParams): ReadonlyArray<ColumnValue> =
     default_branch_template: overrides.defaultBranchTemplate,
     workflow_rules:
       overrides.workflowRules == null ? null : JSON.stringify(overrides.workflowRules),
+    model_weights: mapText({ value: overrides.modelWeights }),
   } satisfies Readonly<Record<OverrideColumn, ColumnValue>>;
   return OVERRIDE_COLUMNS.map((column) => byColumn[column]);
 };

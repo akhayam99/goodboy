@@ -122,7 +122,7 @@ describe('constants that Rust and TypeScript each spell out', () => {
       name: 'OVERRIDE_COLUMNS',
     });
 
-    expect(rust).toHaveLength(18);
+    expect(rust).toHaveLength(19);
     expect(ts).toEqual(rust);
   });
 

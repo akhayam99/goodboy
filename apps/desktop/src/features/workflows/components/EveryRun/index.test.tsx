@@ -13,7 +13,6 @@ import {
   brandId,
   DEFAULT_WORKFLOW_RULES,
   type IsoDateTime,
-  type OverrideSettings,
   type WorkflowRun,
   type WorkflowRules,
   type Workspace,
@@ -86,15 +85,13 @@ const leadWrites = vi.fn(async ({ level }: LevelParams) => {
 
 type SeedParams = {
   readonly rules?: Partial<WorkflowRules>;
-  readonly overrides?: Partial<OverrideSettings>;
 };
 
-const seed = ({ rules = {}, overrides = {} }: SeedParams) =>
+const seed = ({ rules = {} }: SeedParams) =>
   useAppStore.setState({
     workspaceOverrides: {
       [HARBORLINE.id]: {
         ...EMPTY_OVERRIDES,
-        ...overrides,
         workflowRules: { ...DEFAULT_WORKFLOW_RULES, ...rules },
       },
     },
@@ -177,23 +174,31 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('Every run', () => {
-  it('holds the run rules, reply length, the Lead, the roles, Guidance and Advanced in order', () => {
+  it('holds the run rules, reply length, Guidance and Advanced, with no role or task models', () => {
+    useAppStore.setState({
+      workspaceOverrides: {
+        [HARBORLINE.id]: {
+          ...EMPTY_OVERRIDES,
+          roleModels: {
+            implementer: { providerId: 'anthropic', model: 'claude-opus-5-5', effort: 'high' },
+          },
+        },
+      },
+    });
     render(<EveryRun workspaceId={HARBORLINE.id} />);
 
     expect(screen.getAllByRole('region').map((band) => band.getAttribute('aria-label'))).toEqual([
       'New runs',
       NAMES.spendCap,
       'Replies',
-      'Runs',
-      'Run models',
       'Guidance',
     ]);
     screen.getByTestId('runs-advanced');
-    within(screen.getByRole('region', { name: 'Runs' })).getByText('Lead');
-    const roles = within(screen.getByRole('region', { name: 'Run models' }));
-    roles.getByText('Implementer');
-    roles.getByText('Reviewer');
     screen.getByText('Reply length');
+    expect(screen.queryByRole('region', { name: 'Runs' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Run models' })).toBeNull();
+    expect(screen.queryByText('Implementer')).toBeNull();
+    expect(screen.queryByText('Pinned')).toBeNull();
   });
 
   it('saves the level once and another window shows the same level', async () => {
@@ -256,35 +261,12 @@ describe('Every run', () => {
     });
   });
 
-  it('removes a role model on Every run and writes the role key once', async () => {
-    seed({
-      overrides: {
-        roleModels: {
-          implementer: { providerId: 'anthropic', model: 'claude-opus-5-5', effort: 'high' },
-        },
-      },
-    });
-    render(<EveryRun workspaceId={HARBORLINE.id} />);
-    const roles = within(screen.getByRole('region', { name: 'Run models' }));
-    roles.getByText('Pinned');
-
-    fireEvent.click(roles.getByRole('button', { name: /^Implementer/ }));
-    fireEvent.click(await roles.findByRole('button', { name: /^Remove / }));
-
-    await waitFor(() => expect(writeCount()).toBe(1));
-    expect(savedOverrides()?.roleModels).toBeNull();
-    expect(roles.queryByText('Pinned')).toBeNull();
-  });
-
   it('shows Older plan runs only while a plan run that is not discarded exists', () => {
     withRuns({ runs: [aWorkflowRun({ executionMode: 'dynamic' })] });
     render(<EveryRun workspaceId={HARBORLINE.id} />);
 
-    screen.getByText('Orchestrator');
     screen.getByText('Models in older plan runs');
-    expect(
-      within(screen.getByRole('region', { name: 'Runs' })).queryByText('Orchestrator'),
-    ).toBeNull();
+    expect(screen.queryByText('Orchestrator')).toBeNull();
   });
 
   it('hides Older plan runs with only step runs or a discarded plan run', () => {

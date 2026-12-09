@@ -1,7 +1,7 @@
 import type { ProviderId } from '@goodboy/types';
 import { PROVIDER_LABEL } from '../../../features/providers/providerLabel';
 
-export type OverrideScope = 'turn' | 'agent' | 'step';
+export type OverrideScope = 'turn' | 'agent';
 
 type Params = {
   readonly provider: ProviderId;
@@ -11,7 +11,6 @@ type Params = {
 const REASON: Readonly<Record<OverrideScope, string>> = {
   turn: 'you picked it for this turn',
   agent: 'you picked it for this agent',
-  step: 'this step is set to it',
 };
 
 export const overrideOffNoticeMessage = ({ provider, scope }: Params): string =>

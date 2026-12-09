@@ -29,7 +29,7 @@ type Params = AutoContext & {
   readonly size?: StepSize | null;
 };
 
-const THINKING_ROLES: ReadonlySet<string> = new Set(['planner', 'investigator', 'custom']);
+export const THINKING_ROLES: ReadonlySet<string> = new Set(['planner', 'investigator', 'custom']);
 
 type ChoiceParams = {
   readonly provider: ProviderId;
@@ -62,7 +62,7 @@ const needsMaxMode = ({ provider, choice, context }: GateParams): boolean => {
   return matching.length > 0 && matching.every((combo) => combo.maxMode);
 };
 
-const isChoiceUsable = ({ provider, choice, context }: GateParams): boolean => {
+export const isChoiceUsable = ({ provider, choice, context }: GateParams): boolean => {
   if (catalogModelOf({ provider, choice }) == null) {
     return false;
   }

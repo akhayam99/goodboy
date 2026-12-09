@@ -5,8 +5,6 @@ import type { StepDraft, WorkflowDraft, WorkflowDraftErrors } from './types';
 
 export type { StepDraft, WorkflowDraft, WorkflowDraftErrors } from './types';
 
-const DEFAULT_EFFORT: EffortLevel = 'medium';
-
 const nextKey = (): string => crypto.randomUUID();
 
 type DraftFromWorkflowParams = { readonly workflow: Workflow };
@@ -34,7 +32,7 @@ export const draftFromWorkflow = ({ workflow }: DraftFromWorkflowParams): Workfl
       expectedOutput: step.expectedOutput ?? '',
       provider: step.providerOverride ?? '',
       model: step.modelOverride ?? '',
-      effort: (step.effort as EffortLevel | undefined) ?? DEFAULT_EFFORT,
+      effort: (step.effort as EffortLevel | undefined) ?? null,
       verbosity: step.verbosity ?? 'normal',
       size: step.size ?? null,
       orchestratorReason: step.orchestratorReason ?? null,
@@ -78,9 +76,9 @@ export const upsertArgsFromDraft = ({
     }),
     ...(step.provider !== '' && { providerOverride: step.provider }),
     ...(step.model.trim().length > 0 && { modelOverride: step.model.trim() }),
-    effort: step.effort,
+    ...(step.effort !== null && { effort: step.effort }),
     verbosity: step.verbosity,
-    ...(step.size !== null && !draft.isPreset && { size: step.size }),
+    ...(step.size !== null && { size: step.size }),
     ...(step.orchestratorReason != null && { orchestratorReason: step.orchestratorReason }),
     ...(step.routingLock !== undefined && { routingLock: step.routingLock }),
     ...(step.routingDecision !== undefined && { routingDecision: step.routingDecision }),
@@ -140,7 +138,7 @@ export const blankStepDraft = (): StepDraft => ({
   expectedOutput: '',
   provider: '',
   model: '',
-  effort: DEFAULT_EFFORT,
+  effort: null,
   verbosity: 'normal',
   size: null,
 });
@@ -166,8 +164,28 @@ type UpdateStepParams = {
   readonly patch: Partial<StepDraft>;
 };
 
+type RoutingResetParams = {
+  readonly step: StepDraft;
+  readonly patch: Partial<StepDraft>;
+};
+
+const routingReset = ({ step, patch }: RoutingResetParams): Partial<StepDraft> => {
+  const isSizeChanged = patch.size !== undefined && patch.size !== step.size;
+  const isEffortChanged = patch.effort !== undefined && patch.effort !== step.effort;
+  if (!isSizeChanged && !isEffortChanged) {
+    return {};
+  }
+  return {
+    routingLock: null,
+    routingDecision: null,
+    ...(isSizeChanged && patch.size !== null && { provider: '' as const, model: '' }),
+  };
+};
+
 export const updateStep = ({ steps, key, patch }: UpdateStepParams): ReadonlyArray<StepDraft> =>
-  steps.map((step) => (step.key === key ? { ...step, ...patch } : step));
+  steps.map((step) =>
+    step.key === key ? { ...step, ...routingReset({ step, patch }), ...patch } : step,
+  );
 
 type DuplicateStepParams = {
   readonly steps: ReadonlyArray<StepDraft>;

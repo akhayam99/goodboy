@@ -317,6 +317,7 @@ export const resolveDelegateChild = async ({
     agentLock: retryAgentLockOf({ retry, continueWith }),
     writerFamily,
     failedStarts,
+    ...(child.ignoredEffort !== undefined && { ignoredEffort: child.ignoredEffort }),
     ...(notedNoAccess.length > 0 && { notedNoAccess }),
   });
   if (routing.kind === 'blocked') {

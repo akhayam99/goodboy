@@ -33,7 +33,7 @@ describe('ModelPickerScene', () => {
       within(cursor.getByRole('group', { name: 'Version' }))
         .getAllByRole('button')
         .map((button) => button.textContent),
-    ).toEqual(['3.1', '3.7', '3.8', '4']);
+    ).toEqual(['3.1', '3.8', '4']);
     expect(
       within(cursor.getByRole('group', { name: 'Version' }))
         .getByRole('button', { name: '3.8' })
@@ -52,7 +52,7 @@ describe('ModelPickerScene', () => {
     const codex = within(screen.getByRole('dialog', { name: 'Codex routing' }));
     expect(
       within(codex.getByRole('group', { name: 'Version' }))
-        .getByRole('button', { name: '5.6' })
+        .getByRole('button', { name: '6.2' })
         .getAttribute('aria-pressed'),
     ).toBe('true');
     expect(
@@ -62,7 +62,7 @@ describe('ModelPickerScene', () => {
     ).toBe('true');
   });
 
-  it('opens the Claude popover on Sonnet 5.5 with its version ladder', () => {
+  it('opens the Claude popover on Sonnet with no version row, older versions being hidden', () => {
     vi.useFakeTimers();
     render(<ModelPickerClaudeScene />);
     openPickers();
@@ -73,16 +73,7 @@ describe('ModelPickerScene', () => {
         .getByRole('button', { name: 'Sonnet' })
         .getAttribute('aria-pressed'),
     ).toBe('true');
-    expect(
-      within(claude.getByRole('group', { name: 'Version' }))
-        .getAllByRole('button')
-        .map((button) => button.textContent),
-    ).toEqual(['4.6', '5', '5.5']);
-    expect(
-      within(claude.getByRole('group', { name: 'Version' }))
-        .getByRole('button', { name: '5.5' })
-        .getAttribute('aria-pressed'),
-    ).toBe('true');
+    expect(claude.queryByRole('group', { name: 'Version' })).toBeNull();
   });
 
   it('lines up one closed trigger per grammar the picker can produce', () => {
@@ -93,7 +84,7 @@ describe('ModelPickerScene', () => {
         .map((button) => button.getAttribute('aria-label')),
     ).toEqual([
       'cursor composer routing: Cursor · Composer 2.5 · Fast',
-      'codex sol routing: Codex · GPT-5.6 Sol · High',
+      'codex sol routing: Codex · GPT-6.2 Sol · High',
       'codex astra routing: Codex · GPT-6 Astra · High',
       'cursor kimi routing: Cursor · Kimi K3 · High',
       'claude opus routing: Claude · Opus 5.5 · High',

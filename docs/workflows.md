@@ -34,10 +34,11 @@ Each step is one agent with its own brief and model:
 - **Prompt**: the instruction the agent starts from.
 - **Expected output**: what this step promised the next one, at the top of the
   handoff.
-- **Provider**, **model** and **effort**. A step that follows its role starts
-  on the best candidate for it
-  ([Provider priority for steps](#provider-priority-for-steps)); a model you
-  pin wins.
+- **Weight** and **effort**. A step that follows its role takes the weight of
+  the role; otherwise it is heavy, standard or light. It starts on the best
+  model of that weight, with the effort lowered to what the model offers
+  ([Provider priority for steps](#provider-priority-for-steps)). A step saved
+  with a pinned model reads it as the weight of that model.
 
 Steps run one after another. Parallel work happens inside a step, where a scout
 step can split into several agents.
@@ -52,7 +53,8 @@ roles and parallel agents ([workflows/rules.md](workflows/rules.md)).
 
 Steps start on the same candidates as the Lead's helpers. The run's copy of the
 rules picks **By order** (the default) or **By load**
-([workflows/rules.md](workflows/rules.md#provider-priority-for-steps)).
+([workflows/rules.md](workflows/rules.md#provider-priority-for-steps)). No page
+sets it now: a run starts By order unless the workspace already stored By load.
 
 ## Pages in this folder
 

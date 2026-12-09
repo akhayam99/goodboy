@@ -154,6 +154,16 @@ describe('buildCandidates', () => {
     expect(new Set(causesOf({ list: reader, provider: 'cursor' }))).toEqual(new Set([null]));
   });
 
+  it('keeps every other provider the Lead uses for an agent that writes code', () => {
+    const writer = build({
+      inputs: candidateInputsOf({ on: ['anthropic', 'codex', 'gemini', 'copilot'] }),
+      need: IMPLEMENTER,
+    });
+    for (const provider of ['anthropic', 'codex', 'gemini', 'copilot'] as const) {
+      expect(new Set(causesOf({ list: writer, provider }))).toEqual(new Set([null]));
+    }
+  });
+
   it('applies the writer rule to Lead helpers only', () => {
     const list = build({ inputs: candidateInputsOf({}), need: { ...IMPLEMENTER, scope: 'step' } });
     expect(new Set(causesOf({ list, provider: 'cursor' }))).toEqual(new Set([null]));
@@ -340,5 +350,40 @@ describe('buildCandidates', () => {
     expect(first?.load).toBe(3);
     expect(first?.price).not.toBeNull();
     expect(first?.family).toBe('claude');
+  });
+
+  it('asks for a weight instead of a rung: one model of that weight per provider, no lighter row', () => {
+    const list = build({
+      inputs: candidateInputsOf({ on: ['anthropic', 'codex'] }),
+      need: { ...IMPLEMENTER, size: null, weight: 'heavy' },
+    });
+    expect(
+      list.rows.map((row) => [row.provider, row.model, row.effort, row.weight, row.rung]),
+    ).toEqual([
+      ['anthropic', 'opus-5.5', 'high', 'heavy', null],
+      ['codex', 'gpt-6.2-astra', 'high', 'heavy', null],
+    ]);
+    expect(list.rows.every((row) => row.isLighter === false)).toBe(true);
+  });
+
+  it('carries the effort the Lead asked for, and whether it was lowered, on the row', () => {
+    const list = build({
+      inputs: candidateInputsOf({ on: ['gemini'] }),
+      need: { ...SCOUT, weight: 'standard', effort: 'xhigh' },
+    });
+    expect(
+      list.rows.map((row) => [row.model, row.effort, row.effortAsked, row.isEffortClamped]),
+    ).toEqual([['gemini-4-carbon', 'high', 'xhigh', true]]);
+  });
+
+  it('strikes a provider that has no model of the weight asked', () => {
+    const list = build({
+      inputs: candidateInputsOf({
+        on: ['anthropic'],
+        hidden: { anthropic: ['haiku-5.5', 'haiku-4.5'] },
+      }),
+      need: { ...IMPLEMENTER, size: null, weight: 'light' },
+    });
+    expect(causesOf({ list, provider: 'anthropic' })).toEqual(['hidden']);
   });
 });

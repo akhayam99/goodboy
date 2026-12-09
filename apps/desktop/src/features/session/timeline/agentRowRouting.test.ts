@@ -32,7 +32,7 @@ describe('agentRowRouting', () => {
 
     expect(routing).toMatchObject({
       provider: 'anthropic',
-      model: 'claude-sonnet-4-5',
+      model: 'sonnet-5.5',
       effort: 'medium',
       isPlanned: true,
     });
@@ -49,7 +49,7 @@ describe('agentRowRouting', () => {
     expect(routing.model).toBe('gpt-5');
     expect(routing.planned).toEqual({
       provider: 'anthropic',
-      model: 'claude-sonnet-4-5',
+      model: 'sonnet-5.5',
       effort: 'medium',
     });
     expect(routing.isPlanned).toBe(false);

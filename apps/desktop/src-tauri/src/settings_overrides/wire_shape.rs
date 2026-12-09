@@ -24,5 +24,6 @@ fn wire_shape_settings_overrides() {
         "afterMerge": "archive",
         "defaultBranchTemplate": "{user}/{slug}",
         "workflowRules": { "a": "b" },
+        "modelWeights": { "a": "b" },
     }));
 }

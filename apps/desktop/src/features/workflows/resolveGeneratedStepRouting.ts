@@ -1,22 +1,16 @@
 import {
   hintedRoutingOutcome,
   parseWorkflowRoutingProposal,
-  resolveWorkflowRouting,
-  type WorkflowRoutingAvailabilitySnapshot,
   type WorkflowRoutingWireFields,
 } from '@goodboy/core/orchestrator';
-import type {
-  AgentEffort,
-  ProviderId,
-  WorkflowRoutingDecision,
-  WorkflowTaskProfile,
-} from '@goodboy/types';
+import { weightOfDifficulty } from '@goodboy/core/providers';
+import { isEffortLevel } from '@goodboy/types';
+import type { AgentEffort, ProviderId, StepSize, WorkflowTaskProfile } from '@goodboy/types';
+import { stepSizeOfWeight } from './engine/stepSizeOfWeight';
 
 export type GeneratedStepPick = {
-  readonly providerOverride: ProviderId;
-  readonly modelOverride: string;
+  readonly size: StepSize | null;
   readonly effort: AgentEffort | null;
-  readonly routingDecision: WorkflowRoutingDecision;
 };
 
 export type GeneratedStepRouting = {
@@ -28,7 +22,19 @@ type Params = {
   readonly routing: WorkflowRoutingWireFields | undefined;
   readonly promptPrefix: string;
   readonly emittingProvider: ProviderId;
-  readonly availability: WorkflowRoutingAvailabilitySnapshot;
+};
+
+type EmittedEffortParams = {
+  readonly routing: WorkflowRoutingWireFields | undefined;
+};
+
+const emittedEffortOf = ({ routing }: EmittedEffortParams): AgentEffort | null => {
+  const raw = routing?.effort;
+  if (typeof raw !== 'string') {
+    return null;
+  }
+  const trimmed = raw.trim();
+  return isEffortLevel(trimmed) ? trimmed : null;
 };
 
 type StoredProfileParams = {
@@ -46,7 +52,6 @@ export const resolveGeneratedStepRouting = ({
   routing,
   promptPrefix,
   emittingProvider,
-  availability,
 }: Params): GeneratedStepRouting => {
   const outcome = hintedRoutingOutcome({
     outcome: parseWorkflowRoutingProposal({ fields: routing ?? {}, emittingProvider }),
@@ -54,29 +59,16 @@ export const resolveGeneratedStepRouting = ({
   });
   const profile = outcome.kind === 'valid' ? outcome.proposal.profile : outcome.profile;
   const taskProfile = storedProfile({ profile });
-  if (outcome.kind === 'missing') {
-    return { pick: null, taskProfile };
-  }
-  const resolution = resolveWorkflowRouting({
-    agentLock: null,
-    stepLock: null,
-    proposal: outcome,
-    roleDefault: null,
-    sessionDefault: null,
-    kindDefault: null,
-    availability,
-    contextEstimate: null,
-    missingProposal: 'deterministic_pick',
-  });
-  if (resolution.kind !== 'ready') {
+  const weight = weightOfDifficulty({ difficulty: profile.difficulty });
+  const effort =
+    outcome.kind === 'valid' ? outcome.proposal.pick.effort : emittedEffortOf({ routing });
+  if (weight === null && effort === null) {
     return { pick: null, taskProfile };
   }
   return {
     pick: {
-      providerOverride: resolution.decision.selected.provider,
-      modelOverride: resolution.decision.selected.model,
-      effort: resolution.decision.selected.effort,
-      routingDecision: resolution.decision,
+      size: weight === null ? null : stepSizeOfWeight({ weight }),
+      effort,
     },
     taskProfile,
   };

@@ -165,7 +165,7 @@ Its pages sit in their own list at its left, which folds, in two groups named fo
 
 - **This Mac**, for every workspace, holds Look and alerts, Editor, terminal, git, Keyboard shortcuts, Storage and search and Backup and reset.
 - Your workspace, by its name, holds Projects, About you, **Models**, Permissions, Branches and Replies and commits.
-- The run defaults, the edit mode of new sessions, the Lead and the roles live in Workflows, on Every run. A direct link to Settings opens them there.
+- The run defaults and the edit mode of new sessions live in Workflows, on Every run. The Lead model and the weights live in **Models**. A direct link to Settings opens them there.
 - The **iPhone** page joins the list once a phone is paired. Until then Search settings and Search or run find it.
 - The **Now** pill in the top bar lists your iPhone under **This Mac**. Its row says Live, Offline or a pairing problem, and a click opens the iPhone page. A switch on that page hides the row.
 

@@ -9,6 +9,7 @@ type ReceiptEntry = Readonly<{
   provider: string | null;
   model: string | null;
   effort: string | null;
+  weight: string | null;
   routingReason: string | null;
   proposal: string | null;
   mountId: string | null;
@@ -57,6 +58,7 @@ export const delegationReceipt = async ({
       provider: textOf({ source: row.routing, key: 'provider' }),
       model: textOf({ source: row.routing, key: 'model' }),
       effort: textOf({ source: row.routing, key: 'effort' }),
+      weight: textOf({ source: row.routing, key: 'weight' }),
       routingReason: textOf({ source: row.routing, key: 'reason' }),
       proposal: textOf({ source: row.routing, key: 'proposal' }),
       mountId: textOf({ source: row.target, key: 'mountId' }),

@@ -50,14 +50,12 @@ import { aWorkspace } from '@goodboy/types/testing';
 import type { AppStore } from '../../../../store/store';
 import {
   STORE_IMPORT_TIMEOUT_MS,
-  emptyOverrides,
   importStore,
   resetStoryStore,
   storySpies,
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { ToastProvider } from '../../../../shared/components/Toast';
-import { RoutingPicker } from '../../../../shared/components/RoutingPicker';
 import type { StepDefUpsertArgs, WorkflowUpsertArgs } from '../../workflows';
 import { WorkflowsPanel } from './index';
 
@@ -127,32 +125,12 @@ const renderPanel = () =>
     </ToastProvider>,
   );
 
-const routingGroup = () => screen.getByRole('group', { name: /Routing for/ });
-
-const pickProvider = (name: RegExp) => {
-  fireEvent.click(within(routingGroup()).getByRole('button', { name }));
+const pickTab = (name: string) => {
+  fireEvent.click(screen.getByRole('tab', { name }));
 };
 
-type ChipParams = {
-  readonly group: string;
-  readonly name: string;
-};
-
-const pickChip = ({ group, name }: ChipParams) => {
-  const row = within(routingGroup()).getByRole('group', { name: group });
-  fireEvent.click(within(row).getByRole('button', { name }));
-};
-
-const pickOpus55Medium = () => {
-  pickChip({ group: 'Model', name: 'Opus' });
-  pickChip({ group: 'Version', name: '5.5' });
-  pickChip({ group: 'Effort', name: 'Medium' });
-};
-
-const pressed = (): ReadonlyArray<string> =>
-  Array.from(routingGroup().querySelectorAll('button[aria-pressed="true"]')).map(
-    (button) => button.getAttribute('aria-label') ?? button.textContent ?? '',
-  );
+const isSelected = (name: string): boolean =>
+  screen.getByRole('tab', { name }).getAttribute('aria-selected') === 'true';
 
 const startPreset = () => {
   renderPanel();
@@ -163,7 +141,6 @@ const startPreset = () => {
   fireEvent.click(screen.getByRole('button', { name: 'Add step' }));
   fireEvent.click(screen.getByRole('option', { name: /Blank step/ }));
   fireEvent.change(screen.getByLabelText('Title'), { target: { value: STEP_NAME } });
-  fireEvent.click(screen.getByRole('tab', { name: 'Pin a model' }));
 };
 
 const createWorkflow = () => {
@@ -171,8 +148,7 @@ const createWorkflow = () => {
 };
 
 type StoredStep = {
-  readonly providerOverride?: string;
-  readonly modelOverride?: string;
+  readonly size?: string;
   readonly effort?: string;
 };
 
@@ -195,112 +171,59 @@ const reopenStep = async () => {
   );
   fireEvent.click(screen.getByRole('button', { name: `Open ${WORKFLOW_NAME}` }));
   fireEvent.click(screen.getByRole('button', { name: `Step 1: ${STEP_NAME}` }));
-  fireEvent.click(screen.getByRole('tab', { name: 'Pin a model' }));
 };
 
-describe('model picked on a preset step in the Workflows studio', () => {
-  it.each(['anthropic', 'codex'] as const)(
-    'keeps Cursor, Opus 5.5 and Medium when the step starts on %s, and after reopening',
-    async (startProvider) => {
-      useAppStore.setState({
-        workspaceOverrides: {
-          [WORKSPACE.id]: { ...emptyOverrides, defaultProviderId: startProvider },
-        },
-      });
-      startPreset();
-      pickProvider(/^Cursor/);
-      expect(pressed()[0]).toMatch(/^Cursor/);
-      pickOpus55Medium();
-
-      expect(pressed()).toEqual([expect.stringMatching(/^Cursor/), 'Opus', '5.5', 'Medium']);
-      createWorkflow();
-      await expectSavedStep({
-        providerOverride: 'cursor',
-        modelOverride: 'claude-opus-5-5-medium',
-        effort: 'medium',
-      });
-
-      await reopenStep();
-      expect(pressed()).toEqual([expect.stringMatching(/^Cursor/), 'Opus', '5.5', 'Medium']);
-    },
-  );
-
-  it('keeps Claude, Opus 5.5 and Medium, and after reopening', async () => {
+describe('weight picked on a step in the Workflows studio', () => {
+  it('keeps Heavy and High, never a provider or a model, and after reopening', async () => {
     startPreset();
-    pickOpus55Medium();
+    pickTab('Heavy');
+    pickTab('High');
     createWorkflow();
 
-    await expectSavedStep({
-      providerOverride: 'anthropic',
-      modelOverride: 'claude-opus-5-5',
-      effort: 'medium',
-    });
+    await expectSavedStep({ size: 'large', effort: 'high' });
+    expect(persisted[0]?.steps[0]).not.toHaveProperty('providerOverride');
+    expect(persisted[0]?.steps[0]).not.toHaveProperty('modelOverride');
 
     await reopenStep();
-    expect(pressed()).toEqual([expect.stringMatching(/^Claude/), 'Opus', '5.5', 'Medium']);
+    expect(isSelected('Heavy')).toBe(true);
+    expect(isSelected('High')).toBe(true);
   });
 
-  it('moves a step from Cursor to Codex and back to Claude without flipping the provider', async () => {
+  it('follows the role when no weight is picked', async () => {
     startPreset();
-    pickProvider(/^Cursor/);
-    pickChip({ group: 'Model', name: 'Opus' });
-    pickChip({ group: 'Version', name: '5.5' });
-    pickProvider(/^Codex/);
-    expect(pressed()[0]).toMatch(/^Codex/);
+    expect(isSelected('Follows role')).toBe(true);
     createWorkflow();
-    await expectSavedStep({ providerOverride: 'codex' });
 
-    pickProvider(/^Claude/);
-    expect(pressed()[0]).toMatch(/^Claude/);
-    await expectSavedStep({ providerOverride: 'anthropic' });
+    await waitFor(() => expect(persisted).toHaveLength(1), { timeout: 3_000 });
+    expect(persisted[0]?.steps[0]?.size ?? null).toBeNull();
+    expect(persisted[0]?.steps[0]?.effort ?? null).toBeNull();
+  });
+
+  it('moves a step from Heavy to Light and back to the role', async () => {
+    startPreset();
+    pickTab('Heavy');
+    createWorkflow();
+    await expectSavedStep({ size: 'large' });
+
+    pickTab('Light');
+    await expectSavedStep({ size: 'small' });
+
+    pickTab('Follows role');
+    await waitFor(() => expect(persisted[0]?.steps[0]?.size ?? null).toBeNull(), {
+      timeout: 3_000,
+    });
+  });
+
+  it('lists no provider and no model to pin', () => {
+    startPreset();
+
+    expect(screen.queryByRole('tab', { name: 'Pin a model' })).toBeNull();
+    expect(screen.queryByRole('group', { name: /Routing for/ })).toBeNull();
   });
 });
 
-const providerRowNames = (group: HTMLElement): ReadonlyArray<string> =>
-  Array.from(group.querySelectorAll('button'))
-    .map((button) => button.getAttribute('aria-label') ?? '')
-    .filter((name) => ['Claude', 'Codex', 'Cursor', 'Add provider'].includes(name));
-
-describe('provider row of the Pin a model block', () => {
-  it('is the compact provider row of the routing picker, with the same names', () => {
-    startPreset();
-    const stepRow = providerRowNames(routingGroup());
-    expect(stepRow).toEqual(['Claude', 'Cursor', 'Codex', 'Add provider']);
-    expect(
-      within(routingGroup()).queryByRole('button', { name: /Usable|Not connected/ }),
-    ).toBeNull();
-    cleanup();
-
-    render(
-      <RoutingPicker
-        presentation="inline"
-        ariaLabel="Routing for a standalone picker"
-        connectedProviders={['anthropic', 'codex', 'cursor']}
-        provider="anthropic"
-        model=""
-        effort={{ editable: true, value: 'medium' }}
-        disabled={false}
-        overridden
-        onChange={() => undefined}
-      />,
-    );
-    const pickerGroup = screen.getByRole('group', { name: 'Routing for a standalone picker' });
-    expect(providerRowNames(pickerGroup)).toEqual(stepRow);
-  });
-
-  it('presses the picked provider and leaves the others unpressed', () => {
-    startPreset();
-    pickProvider(/^Codex/);
-
-    expect(pressed()[0]).toBe('Codex');
-    expect(
-      within(routingGroup()).getByRole('button', { name: 'Claude' }).getAttribute('aria-pressed'),
-    ).toBe('false');
-  });
-});
-
-describe('model picked on a saved step in the Workflows studio', () => {
-  it('keeps Cursor, Opus 5.5 and Medium when the step is saved', async () => {
+describe('effort picked on a saved step in the Workflows studio', () => {
+  it('keeps the effort and offers no weight on a saved step', async () => {
     library.defs = [
       {
         id: 'lib-replay' as StepDefId,
@@ -316,16 +239,13 @@ describe('model picked on a saved step in the Workflows studio', () => {
     renderPanel();
     fireEvent.click(screen.getByRole('tab', { name: /Saved steps/ }));
     fireEvent.click(await screen.findByRole('button', { name: `Open ${SAVED_STEP_NAME}` }));
-    fireEvent.click(screen.getByRole('tab', { name: 'Pin a model' }));
-    pickProvider(/^Cursor/);
-    pickOpus55Medium();
+    expect(screen.queryByRole('tab', { name: 'Heavy' })).toBeNull();
+    pickTab('High');
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
 
     await waitFor(() => expect(library.upserts).toHaveLength(1));
-    expect(library.upserts[0]).toMatchObject({
-      providerDefault: 'cursor',
-      modelDefault: 'claude-opus-5-5-medium',
-      effortDefault: 'medium',
-    });
+    expect(library.upserts[0]).toMatchObject({ effortDefault: 'high' });
+    expect(library.upserts[0]).not.toHaveProperty('providerDefault');
+    expect(library.upserts[0]).not.toHaveProperty('modelDefault');
   });
 });

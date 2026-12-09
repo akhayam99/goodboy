@@ -36,6 +36,11 @@ export const routingPickOf = ({ outcome }: Params): AutoRoutingPick => {
     proposal: outcome.proposal,
     ...(outcome.source !== undefined && { source: outcome.source }),
     ...(outcome.cause != null && { cause: outcome.cause }),
+    ...(outcome.weight !== undefined && {
+      weight: outcome.weight,
+      effortAsked: outcome.effortAsked ?? null,
+    }),
+    ...(outcome.effortIgnored !== undefined && { effortIgnored: outcome.effortIgnored }),
     ...(candidates.length > 0 && { candidates: storedCandidatesOf({ rows: candidates }) }),
   };
 };

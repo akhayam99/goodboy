@@ -396,6 +396,68 @@ fn a_bundle_from_before_the_workflow_rules_imports_without_them() {
 }
 
 #[test]
+fn the_moved_model_weights_travel_through_the_bundle_and_restore() {
+    let weights = r#"{"anthropic:opus-5.5":"standard","google:gemini-3.8-flash":"light"}"#;
+    let source = export_conn();
+    source
+        .execute(
+            "INSERT INTO workspaces (id, name, slug, created_at, updated_at, model_weights)
+             VALUES ('w', 'W', 'w', 1, 1, ?1)",
+            rusqlite::params![weights],
+        )
+        .unwrap();
+
+    let bundle =
+        build_bundle(&source, &ExportGroups::default(), &HashSet::new()).expect("export failed");
+    let exported = bundle.workspaces[0]
+        .overrides
+        .model_weights
+        .clone()
+        .expect("weights exported");
+    assert_eq!(exported["anthropic:opus-5.5"], "standard");
+    assert_eq!(exported["google:gemini-3.8-flash"], "light");
+
+    let target = export_conn();
+    target
+        .execute_batch(
+            "INSERT INTO workspaces (id, name, slug, created_at, updated_at) VALUES ('w', 'W', 'w', 1, 1);",
+        )
+        .unwrap();
+    apply_bundle(&target, bundle, &HashMap::new(), &HashMap::new(), false).expect("import failed");
+    let stored: String = target
+        .query_row(
+            "SELECT model_weights FROM workspaces WHERE id = 'w'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    let parsed: serde_json::Value = serde_json::from_str(&stored).unwrap();
+    let original: serde_json::Value = serde_json::from_str(weights).unwrap();
+    assert_eq!(parsed, original);
+}
+
+#[test]
+fn a_bundle_from_before_the_model_weights_imports_without_them() {
+    let overrides: WorkspaceOverridesBundle =
+        serde_json::from_str(r#"{"defaultProviderId":null,"defaultBranchPrefix":"hl"}"#)
+            .expect("an older bundle still parses");
+    assert_eq!(overrides.model_weights, None);
+
+    let target = export_conn();
+    let json = r#"{"schemaVersion":3,"exportedAt":"2026-12-01T00:00:00Z","workspaces":[{"id":"w","name":"W","projects":[],"createdAt":"2026-12-01T00:00:00Z","updatedAt":"2026-12-01T00:00:00Z","overrides":{"defaultProviderId":null,"defaultBranchPrefix":"hl"}}],"skills":[],"phaseTemplates":[],"permissionRules":[],"budgetRules":[]}"#;
+    let bundle: ConfigBundle = serde_json::from_str(json).expect("a 0.54.0 backup still parses");
+    apply_bundle(&target, bundle, &HashMap::new(), &HashMap::new(), false).expect("import failed");
+    let stored: Option<String> = target
+        .query_row(
+            "SELECT model_weights FROM workspaces WHERE id = 'w'",
+            [],
+            |row| row.get(0),
+        )
+        .unwrap();
+    assert_eq!(stored, None);
+}
+
+#[test]
 fn integration_binding_import_creates_a_credential_with_no_secret_when_none_exists() {
     let conn = export_conn();
     conn.execute_batch(
@@ -514,6 +576,7 @@ fn sample_override_value(column: &str) -> Value {
         }
         "provider_pool" => Value::Text(r#"["codex","anthropic"]"#.to_string()),
         "workflow_rules" => Value::Text(r#"{"autonomy":"plan"}"#.to_string()),
+        "model_weights" => Value::Text(r#"{"anthropic:opus-5.5":"standard"}"#.to_string()),
         other => Value::Text(format!("v_{other}")),
     }
 }

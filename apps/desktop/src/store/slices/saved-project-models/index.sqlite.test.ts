@@ -81,32 +81,6 @@ describe('the saved project models slice', () => {
     expect(useAppStore.getState().savedProjectModels[LEDGER.id]).toEqual(SAVED);
     expect(await getSetting(storySqlite(), keyOf({ projectId: PAYMENTS.id }))).toBeNull();
   });
-
-  it('keeps the key and the store when the write to the workspace page fails', async () => {
-    await useAppStore.getState().loadSavedProjectModels();
-    useAppStore.setState({
-      patchWorkspaceOverrides: async () => {
-        throw new Error('settings file is locked');
-      },
-    });
-
-    await expect(
-      useAppStore
-        .getState()
-        .applySavedProjectModels({ projectId: PAYMENTS.id, workspaceId: WORKSPACE.id }),
-    ).rejects.toThrow('locked');
-
-    expect(useAppStore.getState().savedProjectModels[PAYMENTS.id]).toEqual(SAVED);
-    expect(await getSetting(storySqlite(), keyOf({ projectId: PAYMENTS.id }))).not.toBeNull();
-  });
-
-  it('refuses to apply a project with nothing saved', async () => {
-    await expect(
-      useAppStore
-        .getState()
-        .applySavedProjectModels({ projectId: PAYMENTS.id, workspaceId: WORKSPACE.id }),
-    ).rejects.toThrow('no saved model settings');
-  });
 });
 
 describe('parseSavedProjectModels', () => {

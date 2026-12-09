@@ -16,6 +16,7 @@ import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
+  readonly providers?: ReadonlyArray<ProviderId>;
   readonly hasReset?: boolean;
 };
 
@@ -30,8 +31,8 @@ type RowKeyParams = {
   readonly index: number;
 };
 
-export const ProviderPolicyList = ({ workspaceId, hasReset = false }: Props) => {
-  const policy = useProviderPolicy({ workspaceId });
+export const ProviderPolicyList = ({ workspaceId, providers, hasReset = false }: Props) => {
+  const policy = useProviderPolicy({ workspaceId, providers });
   const [expanded, setExpanded] = useState<ProviderId | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const { rows } = policy;

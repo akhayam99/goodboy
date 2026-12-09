@@ -1,6 +1,6 @@
 # Workflows
 
-A workflow runs several agents in one session, each step with its own role, model and effort. Use it to split a job into steps such as scout, plan, implement and review, and to steer the run while it goes. You choose how much it asks you and how much it may spend.
+A workflow runs several agents in one session, each step with its own role, weight and effort. Use it to split a job into steps such as scout, plan, implement and review, and to steer the run while it goes. You choose how much it asks you and how much it may spend.
 
 ### Run a preset
 
@@ -41,7 +41,7 @@ On the Board the stopped run is one card, and clicking it opens this choice. Und
 
 ### Preset and Custom
 
-A preset is a ready sequence of steps, each with its role and model, kept in the Workflows studio. A run started from it follows it as a plan, as above. A run you like can be saved as a preset from its page with **Save as workflow**.
+A preset is a ready sequence of steps, each with its role and weight, kept in the Workflows studio. A run started from it follows it as a plan, as above. A run you like can be saved as a preset from its page with **Save as workflow**.
 
 ### Built-in workflows
 
@@ -65,19 +65,19 @@ A run moves its session to the top of **Running** on the board and under **Needs
 
 ### Create and edit a workflow
 
-**New workflow** and **Duplicate workflow** open the same page, "Workflows / New workflow". It starts from **Run defaults**: initiative, limit, reply length and every role's model follow them until you change them.
+**New workflow** and **Duplicate workflow** open the same page, "Workflows / New workflow". It starts from **Run defaults**: initiative, limit and reply length follow them until you change them.
 
 The page asks, in order:
 
 - **Name**, **Use it when**, **First, check**, **Stop and ask when** and **Then suggest**, one group.
 - **Usual steps**. **Draft steps** shows once **Use it when** or **First, check** has text, and writes the steps from them.
-- **Step order**: **Lead may adapt** or **Fixed**, then **Models**, one line, "Run defaults", with **Change**.
+- **Step order**: **Lead may adapt** or **Fixed**.
 
 Nothing is written until **Create workflow**. The button says why it is off: "Name it first", "Add one step or draft them", "Steps are being drafted". A name another workflow holds shows "A workflow named Fix a bug exists" under the field. If the write fails, the error shows under the form with every field kept, and **Retry** writes again. **Discard** goes back to the list and a toast offers **Undo**, which brings the draft back. A draft you leave stays open when you come back.
 
 **Duplicate workflow** sits in the menu of a workflow page and as a button on each list row. It fills the same page with a copy, "Fix a bug copy", and writes nothing until **Create workflow**.
 
-After **Create workflow** the page is that workflow's page, and it saves as you type. On it, **Models** shows each role in use: muted when it follows Run defaults, in full with **Reset** when this workflow pins a model.
+After **Create workflow** the page is that workflow's page, and it saves as you type.
 
 ### Saved steps
 
@@ -90,9 +90,9 @@ Reuse steps across workflows. The built-in steps are read-only, and **Save a cop
 
 <sub>Screenshot from Goodboy 0.40.1</sub>
 
-### Model per step
+### Weight per step
 
-Put a light model on a scout and a strong one on the planner. A step follows its role by default, and **Pin a model** gives it its own provider, model and effort, with the same compact provider row as the model picker. Goodboy records what actually ran.
+Put a light weight on a scout and a heavy one on the planner. A step follows its role by default, and **Weight** gives it **Heavy**, **Standard** or **Light**, with an optional **Effort** from the levels the models of that weight offer. Goodboy picks the model when the step runs, among the providers that are on and connected, and lowers the effort to what that model supports. A step never runs on a provider that is Off. A step that used to pin a model keeps the pin in its file, reads it as the weight of that model and runs on a model of that weight. Goodboy records what actually ran.
 
 ### Run defaults
 
@@ -101,7 +101,7 @@ Set what every new run starts with on the **Run defaults** tab of Workflows, bet
 - **New runs** holds the **Level**, one level for workflows and the Lead.
 - **Spend limit** holds the **Limit** with **Pause the run** or **Warn only**.
 - **Replies** holds **Reply length** and **Preferred language**.
-- **Run models** holds each role, under the models a new run starts with. An **Orchestrator** row for older plan runs shows while the workspace has a plan run that isn't discarded.
+- **Models in older plan runs** shows only while the workspace has a plan run that isn't discarded. Models are chosen on the **Models** page, by weight.
 - **Guidance** is one field for the agents that write code, with **Polish**.
 - **Advanced** stays closed and holds **Parallel agents**. It says so while they are on.
 
@@ -174,7 +174,7 @@ Bring custom workflows over from your other workspaces with **Import** in the Wo
   - `canonicalLocation` turns a `run` target into the Overview, or into the step's agent place. `parentPlace` sends Up from a step to the Overview. `RunsLanding` shows the list of runs, or the Start a run field when there is none (`RunsLanding/index.test.tsx`).
   - `sessionRunsOf` keeps the `orchestrated` and `preset` kinds, `runKindLineOf` words their line, and `LeadRunMenu` adds the `NAMES.runKind.olderRun` tag.
 - Preset as a plan: `runRouteOf` sends a named preset to `presetRouteOf` with `follow` and a matched one with `adapt`. `startRoutedRun` spawns the Lead with the ask and the process text, and passes the route to the spawn. The Lead reads the steps, their briefs, their pinned models and the closeness from its guide record each turn (`ensureRunGuide`). The chip words are `START_KIND_COPY.closeness` and the route words `RUN_ROUTE_COPY.closeness` (`startRoutedRun.test.ts`).
-- Create and edit: `useWorkflowEditor` holds the draft; `create` is the only write of a new workflow, and `useWorkflowAutosave` runs only for a saved one. `createBlockOf` words the reason under **Create workflow**, and `startWorkflowGeneration` with `isDraftOnly` drafts steps without a write (`createWorkflow.test.tsx`, `createFlow.test.ts`, `startWorkflowGeneration.draft.test.ts`). **Models** pins steps through `pinRoleSteps` and reads them with `rolePinOf`, so a pin reaches step routing as a step pin (`stepRouting.test.tsx`). Scenes: `u52-workflow-create-*`.
+- Create and edit: `useWorkflowEditor` holds the draft; `create` is the only write of a new workflow, and `useWorkflowAutosave` runs only for a saved one. `createBlockOf` words the reason under **Create workflow**, and `startWorkflowGeneration` with `isDraftOnly` drafts steps without a write (`createWorkflow.test.tsx`, `createFlow.test.ts`, `startWorkflowGeneration.draft.test.ts`). A step stores its weight as its `size` (`stepWeightOf`, `weightOfStepSize`, `stepSizeOfWeight`), and `routeTurn` asks `stepWeightRoute` for the model when the step runs (`stepWeightOf.test.ts`, `stepWeightRoute.test.ts`). Scenes: `u52-workflow-create-*`.
 
 This part is for contributors and agents who change the feature.
 

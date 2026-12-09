@@ -84,7 +84,7 @@ describe('the Every run tab', () => {
 
     expect(selectedTab()).toEqual(['Run defaults']);
     await screen.findByRole('region', { name: 'New runs' });
-    screen.getByRole('region', { name: 'Run models' });
+    expect(screen.queryByRole('region', { name: 'Run models' })).toBeNull();
     expect(useAppStore.getState().workflowStudioView).toBe('workflows');
   });
 

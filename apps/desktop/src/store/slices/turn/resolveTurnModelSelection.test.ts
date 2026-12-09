@@ -7,7 +7,7 @@ import { resolveTurnModelSelection } from './resolveTurnModelSelection';
 
 const ROUTING_DECISION = {
   selectedProvider: 'anthropic',
-  selectedModel: 'claude-sonnet-4-5',
+  selectedModel: 'claude-sonnet-5',
   reason: 'preferred',
   fallbackUsed: false,
 } satisfies RoutingDecision;
@@ -91,7 +91,7 @@ describe('resolveTurnModelSelection', () => {
     const selection = resolveTurnModelSelection(BASE_PARAMS);
 
     expect(selection.key).not.toBe('opus-5');
-    expect(selection.key).toBe('sonnet-4.5');
+    expect(selection.key).toBe('sonnet-5');
   });
 
   it('gives a retry model precedence over the phase override', () => {
@@ -140,7 +140,7 @@ describe('resolveTurnModelSelection', () => {
       phaseProviderOverride: 'cursor',
     });
 
-    expect(selection.key).toBe('sonnet-4.5');
+    expect(selection.key).toBe('sonnet-5');
   });
 
   it('gives the auto step model precedence over a turn override the user never touched', () => {
@@ -229,7 +229,7 @@ describe('resolveTurnModelSelection', () => {
   it('uses the routing default when no override or pin is set', () => {
     const selection = resolveTurnModelSelection(BASE_PARAMS);
 
-    expect(selection.key).toBe('sonnet-4.5');
+    expect(selection.key).toBe('sonnet-5');
   });
 
   it('degrades a matching-provider candidate when routing used a fallback', () => {
@@ -243,7 +243,7 @@ describe('resolveTurnModelSelection', () => {
       turnOverride: { providerId: 'anthropic', model: 'claude-opus-5' },
     });
 
-    expect(selection.key).toBe('sonnet-4.5');
+    expect(selection.key).toBe('sonnet-5');
   });
 
   it('preserves the requested effort when routing degrades to the fallback model', () => {

@@ -30,6 +30,7 @@ describe('savedModelFacts', () => {
     expect(entries.map((entry) => [entry.name, entry.facts])).toEqual([
       ['notify-relay', ['orchestrator Sonnet 5', '1 role']],
     ]);
+    expect(entries[0]?.pinCount).toBe(2);
   });
 
   it('skips a project of another workspace and one with nothing saved', () => {

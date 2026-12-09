@@ -17,6 +17,7 @@ import {
   DEFAULT_WORKFLOW_RULES,
   PROVIDER_IDS,
   brandId,
+  type AgentId,
   type IsoDateTime,
   type ProviderId,
   type ProviderLimits,
@@ -168,8 +169,8 @@ describe('the model an Auto child runs on', () => {
     expect(outcome).toMatchObject({ kind: 'ready', ...pick, source: 'pin' });
   });
 
-  it('never hands a writing child to Cursor or Gemini, even when the Lead picks one', async () => {
-    for (const provider of ['cursor', 'gemini']) {
+  it('never hands a writing child to Cursor, which cannot be confined, even when the Lead picks it', async () => {
+    for (const provider of ['cursor']) {
       const outcome = ready({
         outcome: await resolve({ provider, model: 'composer-2.5', effort: 'medium' }),
       });
@@ -211,7 +212,9 @@ describe('the model an Auto child runs on', () => {
 
     expect(outcome).toMatchObject({ kind: 'blocked', code: 'no_provider' });
     if (outcome.kind === 'blocked') {
-      expect(outcome.message).toContain('Cursor: runs only reading roles for Auto');
+      expect(outcome.message).toContain(
+        'Cursor: cannot be confined to a worktree, so it never writes code for Auto',
+      );
       expect(outcome.message).toContain('Settings › Models');
     }
   });
@@ -282,7 +285,9 @@ describe('a helper on a model the account cannot use', () => {
 
     expect(outcome.model).not.toBe(pick.model);
     expect(outcome.source).toBe('fallback');
-    expect(outcome.candidates?.some((row) => row.model === pick.model)).toBe(false);
+    expect(
+      outcome.candidates?.some((row) => row.provider === 'codex' && row.model === pick.model),
+    ).toBe(false);
   });
 
   it('stays on the same provider and says the model is not on the account', async () => {
@@ -375,15 +380,45 @@ describe('the Lead picks each helper from the candidates', () => {
 
     expect(outcome).toMatchObject({ provider: 'anthropic', source: 'fallback', cause: 'writer' });
     expect(outcome.reason).toContain('The Lead asked for Cursor');
-    expect(outcome.reason).toContain("cannot block Cursor's pushes yet, so read-only jobs only");
-    expect(outcome.reason).toContain('Claude: first in your order');
+    expect(outcome.reason).toContain('Cursor cannot be confined to a worktree, so it never writes');
+    expect(outcome.reason).toContain('Claude');
+    expect(outcome.reason).toContain('First in your order');
   });
 
-  it('takes the first provider in your order when the Lead names no model', async () => {
+  it('takes the first provider in your order and writes the weight, model, provider and effort', async () => {
     const outcome = ready({ outcome: await resolve({ difficulty: 'standard' }) });
 
-    expect(outcome).toMatchObject({ provider: 'anthropic', source: 'rule', proposal: 'none' });
-    expect(outcome.reason).toBe('Claude: first in your order');
+    expect(outcome).toMatchObject({
+      provider: 'anthropic',
+      source: 'rule',
+      proposal: 'kept',
+      weight: 'standard',
+      effortAsked: null,
+    });
+    expect(outcome.reason).toMatch(
+      /^Standard · .+ · Claude · effort .+\. First in your order, \d+% used\. Effort not asked, default of standard\.$/,
+    );
+  });
+
+  it('reads the weight the Lead writes and picks a model of that weight', async () => {
+    const heavy = ready({ outcome: await resolve({ difficulty: 'heavy' }) });
+    const light = ready({ outcome: await resolve({ difficulty: 'light' }) });
+
+    expect(heavy).toMatchObject({ weight: 'heavy' });
+    expect(light).toMatchObject({ weight: 'light' });
+    expect(heavy.model).not.toBe(light.model);
+    expect(heavy.reason.startsWith('Heavy · ')).toBe(true);
+    expect(light.reason.startsWith('Light · ')).toBe(true);
+  });
+
+  it('asks standard when the Lead writes no weight', async () => {
+    const outcome = ready({
+      outcome: await resolveWith({
+        request: { ...request({}), promptText: 'Work through the ledger export.' },
+      }),
+    });
+
+    expect(outcome).toMatchObject({ weight: 'standard', source: 'rule' });
   });
 
   it('by load, takes the provider with the most room left', async () => {
@@ -393,7 +428,7 @@ describe('the Lead picks each helper from the candidates', () => {
     const outcome = ready({ outcome: await resolve({ difficulty: 'standard' }) });
 
     expect(outcome).toMatchObject({ provider: 'codex', source: 'rule' });
-    expect(outcome.reason).toBe('Codex: most room left');
+    expect(outcome.reason).toContain('Most room left.');
   });
 
   it('never lets the session composer model steer a helper', async () => {
@@ -406,7 +441,7 @@ describe('the Lead picks each helper from the candidates', () => {
     expect(outcome.provider).toBe('anthropic');
   });
 
-  it('keeps a pinned role on its pin over the Lead pick', async () => {
+  it('lets the weight pick the model and ignores what a role pin says', async () => {
     useAppStore.setState({
       workspaceOverrides: {
         [WORKSPACE.id]: {
@@ -420,42 +455,115 @@ describe('the Lead picks each helper from the candidates', () => {
       },
     });
 
-    const outcome = ready({
-      outcome: await resolve({ provider: 'codex', model: 'gpt-6.1-sol', effort: 'medium' }),
+    const outcome = ready({ outcome: await resolve({ difficulty: 'heavy' }) });
+
+    expect(outcome).toMatchObject({ weight: 'heavy', source: 'rule' });
+    expect(outcome.model).not.toBe('sonnet-5.5');
+    expect(outcome.reason).not.toContain('pinned for this role');
+  });
+
+  it('never says a lighter model fits the step: the weight does not drop by itself', async () => {
+    const outcome = ready({ outcome: await resolve({ difficulty: 'standard' }) });
+
+    expect(outcome.reason).not.toContain('lighter, fits the step');
+    expect(outcome.candidates?.every((row) => row.isLighter === false)).toBe(true);
+  });
+
+  describe('the effort the Lead asks for', () => {
+    it('uses an effort the model offers and stays quiet about it', async () => {
+      const outcome = ready({ outcome: await resolve({ difficulty: 'heavy', effort: 'max' }) });
+
+      expect(outcome).toMatchObject({
+        weight: 'heavy',
+        effort: 'max',
+        effortAsked: 'max',
+        proposal: 'kept',
+      });
+      expect(outcome.reason).toContain('effort max');
+      expect(outcome.reason).not.toContain('Effort not asked');
+      expect(outcome.reason).not.toContain('not offered');
     });
 
-    expect(outcome).toMatchObject({
-      provider: 'anthropic',
-      model: 'sonnet-5.5',
-      source: 'pin',
-      proposal: 'replaced',
-      cause: 'off-pin',
+    it('does not take an effort alone for a model the Lead named', async () => {
+      const outcome = ready({ outcome: await resolve({ difficulty: 'standard', effort: 'high' }) });
+
+      expect(outcome).toMatchObject({ source: 'rule', effort: 'high', effortAsked: 'high' });
+    });
+
+    it('goes to the level below when the model does not offer the one asked, and says so', async () => {
+      const outcome = ready({
+        outcome: await resolve({ difficulty: 'standard', effort: 'minimal' }),
+      });
+
+      expect(outcome).toMatchObject({
+        effort: 'low',
+        effortAsked: 'minimal',
+        proposal: 'adjusted',
+      });
+      expect(outcome.reason).toMatch(/Effort minimal not offered by .+, low used\.$/);
+    });
+
+    it('does not change the model for the effort', async () => {
+      const without = ready({ outcome: await resolve({ difficulty: 'heavy' }) });
+      const withEffort = ready({ outcome: await resolve({ difficulty: 'heavy', effort: 'low' }) });
+
+      expect(withEffort.model).toBe(without.model);
+      expect(withEffort.provider).toBe(without.provider);
+    });
+
+    it('ignores an effort that is not a level, uses the default of the weight and says so', async () => {
+      const outcome = ready({
+        outcome: await resolveWith({
+          request: { ...request({ difficulty: 'standard' }), ignoredEffort: 'ultra' },
+        }),
+      });
+
+      expect(outcome).toMatchObject({ effortAsked: null, effortIgnored: 'ultra' });
+      expect(outcome.reason).toContain('Effort ultra is not an effort level, default of standard');
+    });
+
+    it('says the default of the weight was used when no effort was asked', async () => {
+      const outcome = ready({ outcome: await resolve({ difficulty: 'heavy' }) });
+
+      expect(outcome).toMatchObject({ effort: 'high', effortAsked: null });
+      expect(outcome.reason).toContain('Effort not asked, default of heavy.');
     });
   });
 
-  it('marks a Lead pick that matches the role pin as the pin', async () => {
-    useAppStore.setState({
-      workspaceOverrides: {
-        [WORKSPACE.id]: {
-          ...EMPTY_OVERRIDES,
-          defaultProviderId: 'anthropic',
-          workflowRules: BY_ORDER,
-          roleModels: {
-            implementer: { providerId: 'anthropic', model: 'sonnet-5.5', effort: 'high' },
-          },
+  describe('a weight no model can take', () => {
+    const heavyKeys = ({ provider }: { readonly provider: 'anthropic' | 'codex' }) =>
+      MODEL_CATALOGS[provider]
+        .filter((model) => model.presentation.costTier === 'expensive')
+        .map((model) => model.key);
+
+    beforeEach(() => {
+      useAppStore.setState({
+        providers: [providerInfo({ id: 'anthropic' }), providerInfo({ id: 'codex' })],
+        settings: {
+          ...useAppStore.getState().settings,
+          [SETTING_HIDDEN_MODELS]: JSON.stringify({
+            anthropic: heavyKeys({ provider: 'anthropic' }),
+            codex: heavyKeys({ provider: 'codex' }),
+          }),
         },
-      },
+      });
     });
 
-    const outcome = ready({
-      outcome: await resolve({ provider: 'anthropic', model: 'sonnet-5.5', effort: 'high' }),
+    it('refuses, names the weight and offers the nearest weight that has room', async () => {
+      const outcome = await resolve({ difficulty: 'heavy' });
+
+      expect(outcome).toMatchObject({ kind: 'blocked', code: 'no_provider' });
+      if (outcome.kind === 'blocked') {
+        expect(outcome.message).toContain('No heavy model can take the implementer role.');
+        expect(outcome.message).toContain('Claude: no heavy model can run');
+        expect(outcome.message).toContain('ask again with weight standard');
+      }
     });
 
-    expect(outcome).toMatchObject({
-      provider: 'anthropic',
-      model: 'sonnet-5.5',
-      source: 'pin',
-      proposal: 'kept',
+    it('never moves the weight by itself', async () => {
+      const outcome = await resolve({ difficulty: 'heavy' });
+
+      expect(outcome.kind).toBe('blocked');
     });
   });
 
@@ -532,7 +640,9 @@ describe('an Auto child when Claude and Codex are at their usage limit', () => {
         const until = formatClock({ at: UNTIL_MS });
         expect(outcome.message).toContain(`Claude: usage limit until ${until}.`);
         expect(outcome.message).toContain(`Codex: usage limit until ${until}.`);
-        expect(outcome.message).toContain('Cursor: runs only reading roles for Auto');
+        expect(outcome.message).toContain(
+          'Cursor: cannot be confined to a worktree, so it never writes code for Auto',
+        );
         expect(outcome.message).toContain('Settings › Models');
         expect(outcome.message).not.toContain('routing default');
       }
@@ -553,7 +663,7 @@ describe('an Auto child when Claude and Codex are at their usage limit', () => {
 
     expect(outcome).toMatchObject({ kind: 'blocked', code: 'no_provider' });
     if (outcome.kind === 'blocked') {
-      expect(outcome.message).toContain('Cursor: no visible model.');
+      expect(outcome.message).toContain('Cursor: every model is hidden in Settings.');
     }
   });
 
@@ -564,6 +674,91 @@ describe('an Auto child when Claude and Codex are at their usage limit', () => {
     });
 
     expect(outcome).toMatchObject({ kind: 'ready', provider: 'anthropic' });
+  });
+});
+
+describe('an Auto child when a provider limit reading says the week is used', () => {
+  const NOW_MS = Date.parse('2026-12-09T10:00:00.000Z');
+  const RESET_MS = NOW_MS + 2 * 86_400_000;
+
+  const WEEK_REACHED: ProviderLimits = {
+    providerId: 'anthropic',
+    plan: 'max',
+    status: 'reached',
+    windows: [
+      {
+        kind: 'weekly',
+        model: null,
+        status: 'reached',
+        usedFraction: 1,
+        resetsAt: brandId<IsoDateTime>({ value: new Date(RESET_MS).toISOString() }),
+      },
+    ],
+    observedAt: brandId<IsoDateTime>({ value: new Date(NOW_MS).toISOString() }),
+  };
+
+  beforeEach(() => {
+    useAppStore.setState({
+      providers: [providerInfo({ id: 'anthropic' }), providerInfo({ id: 'copilot' })],
+      providerLimits: { anthropic: WEEK_REACHED },
+      sessions: [
+        {
+          ...SESSION,
+          providerPreference: {
+            ...SESSION.providerPreference,
+            enabledProviders: ['anthropic', 'copilot'],
+          },
+        },
+      ],
+    });
+  });
+
+  it('says the weekly limit and when it ends, never a missing model', async () => {
+    useAppStore.setState({ providers: [providerInfo({ id: 'anthropic' })] });
+
+    const outcome = await resolveWith({ request: request({}), nowMs: NOW_MS + 1000 });
+
+    expect(outcome).toMatchObject({ kind: 'blocked', code: 'no_provider' });
+    if (outcome.kind === 'blocked') {
+      expect(outcome.message).toContain('Claude: weekly limit until');
+      expect(outcome.message).not.toContain('no visible model');
+    }
+  });
+
+  it('treats the reading as stale once a run on that provider ended cleanly after it', async () => {
+    const outcome = await resolveChildRouting({
+      state: useAppStore.getState(),
+      request: request({}),
+      nowMs: NOW_MS + 60_000,
+      turns: [
+        {
+          provider: 'anthropic',
+          agentId: brandId<AgentId>({ value: 'lead' }),
+          cleanTurns: 3,
+          lastEndedAtMs: NOW_MS + 30_000,
+        },
+      ],
+    });
+
+    expect(outcome).toMatchObject({ kind: 'ready', provider: 'anthropic' });
+  });
+
+  it('keeps the reading when no run ended after it', async () => {
+    const outcome = await resolveChildRouting({
+      state: useAppStore.getState(),
+      request: request({}),
+      nowMs: NOW_MS + 60_000,
+      turns: [
+        {
+          provider: 'anthropic',
+          agentId: brandId<AgentId>({ value: 'lead' }),
+          cleanTurns: 3,
+          lastEndedAtMs: NOW_MS - 30_000,
+        },
+      ],
+    });
+
+    expect(outcome).toMatchObject({ kind: 'ready', provider: 'copilot' });
   });
 });
 

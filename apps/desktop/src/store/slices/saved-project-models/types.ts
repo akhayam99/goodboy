@@ -1,12 +1,7 @@
-import type { ProjectId, WorkspaceId } from '@goodboy/types';
+import type { ProjectId } from '@goodboy/types';
 import type { SavedProjectModelsState } from './state';
 
-export type { SetFn, GetFn } from '../../slice-types';
-
-type ApplySavedProjectModelsParams = {
-  readonly projectId: ProjectId;
-  readonly workspaceId: WorkspaceId;
-};
+export type { SetFn } from '../../slice-types';
 
 type DiscardSavedProjectModelsParams = {
   readonly projectId: ProjectId;
@@ -14,6 +9,5 @@ type DiscardSavedProjectModelsParams = {
 
 export type SavedProjectModelsSlice = SavedProjectModelsState & {
   loadSavedProjectModels(): Promise<void>;
-  applySavedProjectModels(params: ApplySavedProjectModelsParams): Promise<void>;
   discardSavedProjectModels(params: DiscardSavedProjectModelsParams): Promise<void>;
 };

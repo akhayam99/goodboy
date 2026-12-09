@@ -37,14 +37,13 @@ const Host = ({ onValue }: HostProps) => {
 const dialog = () => within(screen.getByRole('dialog', { name: 'Model' }));
 
 describe('ArtifactRoutingControl', () => {
-  it('keeps Cursor, Opus 5.5 and Medium, then goes back to the recommendation', () => {
+  it('keeps Cursor, the newest Opus and Medium, then goes back to the recommendation', () => {
     let routing: ArtifactCreationRouting | null = null;
     render(<Host onValue={(next) => (routing = next)} />);
     fireEvent.click(screen.getByRole('button', { name: /^Model:/ }));
 
     fireEvent.click(dialog().getByRole('button', { name: 'Cursor' }));
     fireEvent.click(within(dialog().getByRole('group', { name: 'Model' })).getByText('Opus'));
-    fireEvent.click(within(dialog().getByRole('group', { name: 'Version' })).getByText('5.5'));
     fireEvent.click(within(dialog().getByRole('group', { name: 'Effort' })).getByText('Medium'));
 
     expect(routing).toEqual({

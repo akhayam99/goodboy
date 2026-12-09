@@ -19,6 +19,7 @@ export const OVERRIDE_COLUMNS = [
   'after_merge',
   'default_branch_template',
   'workflow_rules',
+  'model_weights',
 ] as const;
 
 export type OverrideColumn = (typeof OVERRIDE_COLUMNS)[number];
@@ -42,4 +43,5 @@ export const OVERRIDE_COLUMN_OF_KEY = {
   afterMerge: 'after_merge',
   defaultBranchTemplate: 'default_branch_template',
   workflowRules: 'workflow_rules',
+  modelWeights: 'model_weights',
 } as const satisfies Readonly<Record<keyof OverrideSettings, OverrideColumn>>;

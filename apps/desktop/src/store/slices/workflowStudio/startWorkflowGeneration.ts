@@ -53,14 +53,12 @@ type GeneratedStepParams = {
   readonly step: FormattedWorkflowStep;
   readonly ordinal: number;
   readonly emittingProvider: ProviderId;
-  readonly availability: WorkflowRoutingAvailabilitySnapshot;
 };
 
 const generatedStepArgs = ({
   step,
   ordinal,
   emittingProvider,
-  availability,
 }: GeneratedStepParams): WorkflowStepUpsertArgs => {
   const base = {
     role: step.role,
@@ -73,17 +71,14 @@ const generatedStepArgs = ({
     routing: step.routing,
     promptPrefix: step.promptPrefix,
     emittingProvider,
-    availability,
   });
   if (pick === null) {
     return taskProfile === null ? base : { ...base, taskProfile };
   }
   return {
     ...base,
-    providerOverride: pick.providerOverride,
-    modelOverride: pick.modelOverride,
+    ...(pick.size !== null && { size: pick.size }),
     ...(pick.effort !== null && { effort: pick.effort }),
-    routingDecision: pick.routingDecision,
     taskProfile,
   };
 };
@@ -172,7 +167,6 @@ export const startWorkflowGeneration = (set: SetFn, get: GetFn) => {
             step,
             ordinal,
             emittingProvider: taskModel.providerId,
-            availability,
           }),
         ),
         isPreset: true,

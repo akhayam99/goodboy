@@ -130,8 +130,6 @@ const renderForm = ({ form }: { form: FormKey }): ReactNode => {
             <SavedStepEditor
               mode="new"
               draft={{ ...blankStepDraft(), name: 'Replay dead letters' }}
-              recommendedProvider="anthropic"
-              recommendedModel="sonnet-5"
               connectedProviders={['anthropic', 'codex']}
               isBusy={false}
               error={null}

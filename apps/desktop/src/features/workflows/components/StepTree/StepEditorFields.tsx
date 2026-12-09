@@ -1,9 +1,9 @@
 import { Input, SegmentedTabs } from '@goodboy/ui';
 import { PromptField } from '../../../../shared/components/PromptField';
-import type { AgentRole, EffortLevel, ProviderId, VerbosityLevel } from '@goodboy/types';
+import type { AgentRole, EffortLevel, ProviderId, StepSize, VerbosityLevel } from '@goodboy/types';
+import type { ModelWeights } from '@goodboy/types/weights';
 import type { StepDraft } from '../../engine';
 import type { PolishField, StepPolishFields } from '../../stepPolishFields';
-import type { PickedRoute } from '../../../../shared/components/RoutingPicker/PickedRoute';
 import { RoleSelect } from '../../../session/components/RoleSelect';
 import { VERBOSITY_LABEL, VERBOSITY_LEVELS } from '../../../settings/verbosity';
 import { StepFieldLabel } from './StepFieldLabel';
@@ -11,23 +11,17 @@ import { StepModelFields } from './StepModelFields';
 
 type Props = {
   readonly step: StepDraft;
-  readonly routingLabel: string;
-  readonly effort: EffortLevel;
-  readonly recommendedProvider: ProviderId;
-  readonly recommendedModel: string;
   readonly connectedProviders: ReadonlyArray<ProviderId>;
-  readonly isRoutingOverridden: boolean;
-  readonly roleSetLine?: string | null;
+  readonly modelWeights?: ModelWeights | null;
   readonly disabled: boolean;
   readonly polish: StepPolishFields | null;
   readonly onName: (name: string) => void;
   readonly onRole: (role: AgentRole) => void;
   readonly onPrompt: (prompt: string) => void;
   readonly onExpectedOutput: (expectedOutput: string) => void;
-  readonly onRoute: (route: PickedRoute) => void;
+  readonly onWeight?: (size: StepSize | null) => void;
+  readonly onEffort: (effort: EffortLevel | null) => void;
   readonly onVerbosity: (verbosity: VerbosityLevel) => void;
-  readonly onRoutingReset: () => void;
-  readonly onPin: () => void;
   readonly onSubmit?: () => void;
 };
 
@@ -48,23 +42,17 @@ const fieldPolish = ({
 
 export const StepEditorFields = ({
   step,
-  routingLabel,
-  effort,
-  recommendedProvider,
-  recommendedModel,
   connectedProviders,
-  isRoutingOverridden,
-  roleSetLine = null,
+  modelWeights = null,
   disabled,
   polish,
   onName,
   onRole,
   onPrompt,
   onExpectedOutput,
-  onRoute,
+  onWeight,
+  onEffort,
   onVerbosity,
-  onRoutingReset,
-  onPin,
   onSubmit,
 }: Props) => {
   const idOf = (field: string): string => `${FIELD_ID_PREFIX}-${step.key}-${field}`;
@@ -149,17 +137,11 @@ export const StepEditorFields = ({
       <div className="flex min-w-0 flex-col gap-default">
         <StepModelFields
           step={step}
-          routingLabel={routingLabel}
-          effort={effort}
-          recommendedProvider={recommendedProvider}
-          recommendedModel={recommendedModel}
           connectedProviders={connectedProviders}
-          isRoutingOverridden={isRoutingOverridden}
-          roleSetLine={roleSetLine}
+          modelWeights={modelWeights}
           isDisabled={disabled}
-          onRoute={onRoute}
-          onRoutingReset={onRoutingReset}
-          onPin={onPin}
+          onWeight={onWeight}
+          onEffort={onEffort}
         />
         <div className="flex min-w-0 items-center justify-between gap-tight px-3">
           <span className="text-meta text-muted-foreground">Reply length</span>

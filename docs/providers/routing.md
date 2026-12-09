@@ -1,17 +1,20 @@
 # Routing: which model runs
 
 > **Read this when** you change how the provider, model and effort are picked:
-> the resolver, the Auto ladder, the candidates, the provider policy or the saved
-> role and task models.
+> the resolver, the Auto ladder, the candidates and weights, the provider policy or
+> the saved role and task models.
 > **Not for** the Settings rows ([models-settings.md](models-settings.md)) or
 > which models exist ([models-and-effort.md](models-and-effort.md)).
 
 ## How Auto picks
 
-When you leave a model on **Auto**, Goodboy picks the provider, model and effort for you. Auto picks the same way for roles and tasks: the model chosen for that job on the
-default provider, then the next model in that list when your CLI is too old for
-the first, then the next provider in the fallback order when the default is not
-connected.
+When you leave a model on **Auto**, Goodboy picks the provider, model and effort for you. A child of the Lead and a workflow step pick by weight: the Lead or
+the step asks for heavy, standard or light and an effort, and the first model of
+that weight with room runs (the weight bullets of [Candidates](#candidates)). No
+page sets a model for a role or a task any more. For the chat, the Lead and the
+background jobs Auto picks the model chosen for that job on the default provider,
+then the next model in that list when your CLI is too old for the first, then the
+next provider in the fallback order when the default is not connected.
 
 ### Rungs
 
@@ -51,11 +54,17 @@ its size-less call), the Models page, Auto's children and workflow steps call it
 
 ### Role model sets and steps
 
+No page writes a set now, and a child of the Lead or a workflow step ignores a
+saved one: it picks by weight. What follows describes the saved shape and the
+picks that still read it.
+
 - A role with a set runs on one of its models: the first that can run with no
   size or a large step, the first at mid cost or cheaper for a medium step, the
   first cheap one for a small step, the cheapest when none fits. Off, not
   connected and retired models are skipped. A role without a set runs on Auto
-- Workflow steps follow their role's set unless the step pins a model
+- A workflow step asks for a weight, from its size or the weight of its role, and
+  picks by it (`stepWeightRoute`, `resolveWeight`). A step saved with a pinned
+  model reads it as the weight of that model
 - The orchestrator's prompt lists each role's set. A pick outside the set falls
   back to the set by the difficulty it named (light, standard, heavy as small,
   medium, large)
@@ -107,8 +116,7 @@ it. Only kind and step routing (`kindRouting` behind `selectKindRouting`, and
 `resolveStepRouting`) stay outside, on the same settings and scope, and the parity
 test checks them against the row.
 
-Tests: `resolution.parity.test.tsx` (rows and pills agree),
-`resolution.runtime.parity.test.ts` (the runtime agrees with the row on a
+Tests: `resolution.runtime.parity.test.ts` (the runtime agrees with the pill on a
 Codex-only workspace with Anthropic pins and an older session) and
 `resolveProposedRouting.test.ts`. The `resolver-entrypoints` ratchet counts files
 that still import `resolveRoleRouting`, `resolveTaskModel`, `resolveAuto` or their
@@ -145,9 +153,7 @@ notice says where Auto sends new agents.
 
 - The desktop fills `atLimit` through `autoLimitContext` only while some provider
   is out, for agent spawns and every task
-- A task model resolves only through `resolveLimitedTaskModel`; a test fails on a
-  direct `resolveTaskModel` call. A provider the user picked passes
-  `limitContext: null`
+- A provider the user picked passes `limitContext: null`
 
 ## Candidates
 
@@ -167,7 +173,7 @@ start on, for one role and size, across every On and Backup provider.
 A guard strikes a row with a cause from `CANDIDATE_CAUSES`: the provider checks
 (not connected, Off, Backup idle, out of room, cooling down, an open breaker, a
 budget alert), outside the run's providers, a provider the Lead never starts
-helpers on, a writer off `AUTO_WRITER_CHILD_PROVIDERS`, a failed start of the same role in this work (`failedStarts`), hidden, not on your
+helpers on, a writer on a provider in `AUTO_UNCONFINED_WRITER_PROVIDERS`, a failed start of the same role in this work (`failedStarts`), hidden, not on your
 account (`no-access`), CLI too old, outside a role pin, or the writer's family
 for a review (kept, and said, when no other family is left). Each cause maps to
 an `adjustment` word an older build reads, so a stored decision stays a patch.
@@ -192,6 +198,24 @@ an `adjustment` word an older build reads, so a stored decision stays a patch.
   listed moves up to a row at the asked rung before it moves down to a lighter one.
   The Lead is told the same: a pick is never lighter than the rung for its role
   and size
+- A need that carries a `weight` (`light`, `standard`, `heavy`) and an optional
+  `effort` skips the rungs and the role pins. `providerWeightPick` takes the
+  highest model of that weight on each provider, and `resolveWeight` returns the
+  best row, or a refusal that offers the nearest weight with room
+  (`weights/offerNearestWeight.ts`). The weight never moves by itself
+- A model's weight is its own: the cost level (`expensive` heavy, `mid` standard,
+  `cheap` light), unless `WEIGHT_CLASS_BY_MODEL` or a weight the user moved
+  (`modelWeights` in `AutoContext`, keyed `provider:key`) says otherwise
+  (`weightClassOf`). Inside a weight the models are ordered by the model the ladder
+  names for that weight, then the catalog number, then the newest version. A
+  thinker-only model runs only for the planner, investigator and custom roles
+- Without a stored `hidden` list, only the newest version of each line and variant
+  is on (`newestModelKeys`, `defaultHiddenModels`)
+- The effort is chosen after the model and never changes it. The asked effort, or
+  the default of the weight (`defaultEffortForWeight`, the effort of the ladder step:
+  heavy high, standard and light medium), goes through `clampEffort`: down to the
+  nearest level the model offers, up only when nothing is below, and none for a
+  model without effort. The row carries `effortAsked` and `isEffortClamped`
 - `formatCandidatesBlock` writes the prompt table, one line per provider, with the
   role guards, the run budget and which providers keep a session after a question.
   It drops rates, then facts, then the last providers to stay under 2,400

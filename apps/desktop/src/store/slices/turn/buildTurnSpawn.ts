@@ -176,7 +176,7 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
 
   const kindSystemPrompt =
     earlyAgentKind === 'auto'
-      ? await autoSystemPromptOf({ sessionId, agentId: activeAgentId })
+      ? await autoSystemPromptOf({ sessionId, agentId: activeAgentId, state: get() })
       : AGENT_KIND_DEFAULTS[earlyAgentKind].systemPrompt;
 
   const scopeMounts =

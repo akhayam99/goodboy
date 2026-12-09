@@ -6,7 +6,6 @@
   "apps/desktop/src/features/integrations/components/IntegrationCredentialPicker/index.tsx": 1,
   "apps/desktop/src/features/integrations/slack/ThreadReactions/index.tsx": 1,
   "apps/desktop/src/features/notifications/components/NotificationsStudio/index.tsx": 1,
-  "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/FallbackRow.tsx": 1,
   "apps/desktop/src/features/resolve/components/FixCommentsDrawer/ModelChipPicker.tsx": 1,
   "apps/desktop/src/features/session/components/SessionWorkspace/parts/FileVersionsPane/index.tsx": 3,
   "apps/desktop/src/features/session/components/SessionWorkspace/parts/FileVersionsPane/versionHistoryList.tsx": 1,

@@ -1,5 +1,6 @@
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { GripVertical } from '@goodboy/ui/icons';
+import { AUTO_UNCONFINED_WRITER_PROVIDERS } from '@goodboy/core/auto';
 import type { ProviderPolicyState } from '@goodboy/types';
 import { Button, cn, ICON_SIZE, tintClasses, Tooltip, FOCUS_RING } from '@goodboy/ui';
 
@@ -73,6 +74,9 @@ export const ProviderPolicyRow = ({
         >
           <span className="flex items-center gap-2 text-ui text-foreground">
             {name}
+            {AUTO_UNCONFINED_WRITER_PROVIDERS.some((other) => other === row.id) ? (
+              <span className="text-chip text-faint-foreground">reads only</span>
+            ) : null}
             {row.isNew ? (
               <span
                 className={cn(

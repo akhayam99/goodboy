@@ -22,6 +22,7 @@ describe('pageKeys', () => {
     expect(owned).toHaveLength(13);
     expect(providers.sort()).toEqual([
       'defaultProviderId',
+      'modelWeights',
       'providerBindings',
       'providerPool',
       'roleModels',

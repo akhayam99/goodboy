@@ -228,25 +228,25 @@ describe('settingsPaletteEntries', () => {
     expect(hits.map((hit) => hit.label)).toContain(label);
   });
 
-  it('sends the Lead model and older plan run rows to the run defaults door, never to Models', () => {
+  it('sends the older plan run row to the run defaults door and the model rows to Models', () => {
     const open = vi.fn<(focus: { readonly section?: string }) => void>();
     const hits = settingsSearchHits({
       groups: settingsDirectory({ status: QUIET_STATUS, workspaceName: 'Harborline' }),
       query: 'model',
       open,
     });
-    for (const label of ['Lead model', 'Role models', 'Models in older plan runs']) {
+    for (const label of ['Models in older plan runs', 'Lead model', 'Models by weight']) {
       hits.find((hit) => hit.label === label)?.run();
     }
 
     expect(open.mock.calls.map(([focus]) => focus.section)).toEqual([
       'general',
-      'general',
-      'general',
+      'models',
+      'models',
     ]);
   });
 
-  it.each(['Provider priority', 'By order', 'By load'])(
+  it.each(['Provider priority', 'Skip a provider near its limit', 'Provider order'])(
     'Search settings still opens Models on %s',
     (query) => {
       const open = vi.fn<(focus: { readonly section?: string }) => void>();
@@ -255,7 +255,7 @@ describe('settingsPaletteEntries', () => {
         query,
         open,
       });
-      hits.find((hit) => hit.label === 'Provider priority')?.run();
+      hits.find((hit) => hit.label === 'Provider order')?.run();
 
       expect(open.mock.calls.map(([focus]) => focus.section)).toEqual(['models']);
     },

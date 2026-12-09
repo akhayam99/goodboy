@@ -717,6 +717,7 @@ const RECEIPT_KEYS = [
   'role',
   'routingReason',
   'state',
+  'weight',
 ];
 
 describe('the routing a helper keeps', () => {

@@ -2,6 +2,7 @@ import type { KeyboardEvent } from 'react';
 import { Copy } from '@goodboy/ui/icons';
 import { Button, FormActions, ICON_SIZE } from '@goodboy/ui';
 import type { ProviderId } from '@goodboy/types';
+import type { ModelWeights } from '@goodboy/types/weights';
 import type { StepDraft } from '../../../engine';
 
 import { StepEditorFields } from '../../StepTree/StepEditorFields';
@@ -12,9 +13,8 @@ type Mode = 'builtin' | 'saved' | 'new';
 type Props = {
   readonly mode: Mode;
   readonly draft: StepDraft;
-  readonly recommendedProvider: ProviderId;
-  readonly recommendedModel: string;
   readonly connectedProviders: ReadonlyArray<ProviderId>;
+  readonly modelWeights?: ModelWeights | null;
   readonly isBusy: boolean;
   readonly error: string | null;
   readonly onChange: (patch: Partial<StepDraft>) => void;
@@ -26,9 +26,8 @@ type Props = {
 export const SavedStepEditor = ({
   mode,
   draft,
-  recommendedProvider,
-  recommendedModel,
   connectedProviders,
+  modelWeights = null,
   isBusy,
   error,
   onChange,
@@ -54,22 +53,16 @@ export const SavedStepEditor = ({
     >
       <StepEditorFields
         step={draft}
-        routingLabel={`Routing for ${draft.name.trim() === '' ? 'this step' : draft.name.trim()}`}
-        effort={draft.effort}
-        recommendedProvider={recommendedProvider}
-        recommendedModel={recommendedModel}
         connectedProviders={connectedProviders}
-        isRoutingOverridden={draft.provider !== '' || draft.model !== ''}
+        modelWeights={modelWeights}
         disabled={disabled}
         polish={null}
         onName={(name) => onChange({ name })}
         onRole={(role) => onChange({ role })}
         onPrompt={(prompt) => onChange({ prompt })}
         onExpectedOutput={(expectedOutput) => onChange({ expectedOutput })}
-        onRoute={onChange}
+        onEffort={(effort) => onChange({ effort })}
         onVerbosity={(verbosity) => onChange({ verbosity })}
-        onRoutingReset={() => onChange({ provider: '', model: '' })}
-        onPin={() => onChange({ provider: recommendedProvider, model: recommendedModel })}
       />
       <FormActions
         leading={

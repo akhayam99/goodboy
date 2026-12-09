@@ -528,17 +528,5 @@ export const SCOUT_DEPTH_CAP = 2;
 export const FAN_OUT_DEPTH_CAP = 1;
 export const FAN_OUT_MAX_CHILDREN = 4;
 
-export type RoleSplitLimits = {
-  readonly maxChildren: number;
-  readonly levels: number;
-};
-
 export const fanOutDepthCapForRole = (role: string): number =>
   normalizeAgentRole({ role }) === 'scout' ? SCOUT_DEPTH_CAP : FAN_OUT_DEPTH_CAP;
-
-export const roleSplitLimits = (role: string): RoleSplitLimits | null => {
-  if (fanOutCapabilityForRole(role).mode === 'never') {
-    return null;
-  }
-  return { maxChildren: FAN_OUT_MAX_CHILDREN, levels: fanOutDepthCapForRole(role) };
-};

@@ -136,6 +136,8 @@ export { outcomeLineOf, parseOutcomeLine, stripOutcomeLine } from './outcome';
 export type { OutcomeLine } from './outcome';
 
 export { AUTO_SYSTEM_PROMPT, buildAutoSystemPrompt } from './prompt';
+
+export { weightsMenuOf } from './weightsMenu';
 export {
   DEFAULT_PULL_REQUEST_FROM,
   FAIL_CLOSED_PULL_REQUEST_FROM,
@@ -219,11 +221,12 @@ export { AUTO_REFUSAL_TEXT, describeAutoRefusal, type RefusalChild } from './ref
 export {
   AUTO_OWN_PROVIDERS,
   AUTO_UNCONFINED_PROVIDERS,
-  AUTO_WRITER_CHILD_PROVIDERS,
+  AUTO_UNCONFINED_WRITER_PROVIDERS,
   autoChildProviders,
   isAutoChildProvider,
   isAutoProviderResuming,
   isAutoOwnProvider,
+  isAutoWriterUnconfined,
 } from './providers';
 
 export {

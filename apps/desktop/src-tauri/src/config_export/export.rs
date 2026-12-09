@@ -150,6 +150,7 @@ fn export_workspaces(
                 after_merge: row.get(19)?,
                 default_branch_template: row.get(20)?,
                 workflow_rules: json_text_to_value(row.get(21)?),
+                model_weights: json_text_to_value(row.get(22)?),
             },
             profile: None,
         })

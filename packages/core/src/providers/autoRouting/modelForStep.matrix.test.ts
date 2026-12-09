@@ -175,7 +175,7 @@ describe('modelForStep matrix: an older CLI', () => {
     });
   });
 
-  it('takes GPT-6.1 Sol or the older Sol on Codex before it changes rung', () => {
+  it('takes GPT-6.1 Sol on Codex, and the older Luna on a CLI too old for any Sol', () => {
     const pick = modelForStep({
       slot: IMPLEMENTER,
       defaultProvider: 'codex',
@@ -189,7 +189,7 @@ describe('modelForStep matrix: an older CLI', () => {
       connected: ['codex'],
       cliVersions: { codex: '0.150.0' },
     });
-    expect(older).toMatchObject({ provider: 'codex', model: 'gpt-5.6-sol', rung: 'standard' });
+    expect(older).toMatchObject({ provider: 'codex', model: 'gpt-5.6-luna', rung: 'light' });
   });
 });
 

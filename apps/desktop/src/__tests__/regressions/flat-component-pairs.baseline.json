@@ -92,7 +92,6 @@
   "apps/desktop/src/features/plans/components/PlanParts/PlanPartDrawer.tsx": 1,
   "apps/desktop/src/features/providers/components/ProviderIcon.tsx": 1,
   "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/OrchestratorModelPickRow.tsx": 1,
-  "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/RoleRow/RoleModelSet.tsx": 1,
   "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/SavedModelsNotice.tsx": 1,
   "apps/desktop/src/features/providers/components/ProviderStudio/ProviderCredentialsSection.tsx": 1,
   "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/ProviderAttentionNotice.tsx": 1,

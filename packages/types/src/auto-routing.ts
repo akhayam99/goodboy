@@ -22,6 +22,9 @@ export type AutoRoutingPick = Readonly<{
   source?: AutoRoutingSource;
   cause?: string;
   candidates?: ReadonlyArray<AutoRoutingCandidate>;
+  weight?: string;
+  effortAsked?: string | null;
+  effortIgnored?: string;
 }>;
 
 export type AutoRouting = AutoRoutingPick &

@@ -14,8 +14,6 @@ import { blankWorkflowDraft } from './blankWorkflowDraft';
 import { createBlockOf } from './createBlockOf';
 import { duplicateWorkflowDraft } from './duplicateWorkflowDraft';
 import { hasWorkflowDraftContent } from './hasWorkflowDraftContent';
-import { pinRoleSteps } from './pinRoleSteps';
-import { rolePinOf } from './rolePinOf';
 import { stepDraftsOfArgs } from './stepDraftsOfArgs';
 import {
   draftFromWorkflow,
@@ -159,70 +157,6 @@ describe('a draft of a workflow', () => {
     expect(steps).toMatchObject([
       { name: 'Reproduce', prompt: 'Reproduce it', role: 'scout', effort: 'high', provider: '' },
     ]);
-  });
-});
-
-describe('role model pins', () => {
-  const steps = [
-    step({ key: 'a', role: 'reviewer' }),
-    step({ key: 'b', role: 'reviewer' }),
-    step({ key: 'c', role: 'scout' }),
-  ];
-
-  it('follows Every run until a model is pinned', () => {
-    expect(rolePinOf({ steps, role: 'reviewer' })).toEqual({ kind: 'follows' });
-    expect(rolePinOf({ steps, role: 'tester' })).toEqual({ kind: 'follows' });
-  });
-
-  it('pins every step of one role and leaves the others', () => {
-    const pinned = pinRoleSteps({
-      steps,
-      role: 'reviewer',
-      route: { provider: 'codex', model: 'gpt-5.6-terra' },
-    });
-
-    expect(rolePinOf({ steps: pinned, role: 'reviewer' })).toEqual({
-      kind: 'pinned',
-      provider: 'codex',
-      model: 'gpt-5.6-terra',
-    });
-    expect(rolePinOf({ steps: pinned, role: 'scout' })).toEqual({ kind: 'follows' });
-  });
-
-  it('drops the stored routing of a step when its role is pinned or reset', () => {
-    const locked = [
-      step({
-        key: 'a',
-        provider: 'codex',
-        model: 'gpt-5.6-terra',
-        routingLock: {
-          version: 1,
-          pick: { provider: 'codex', model: 'gpt-5.6-terra', effort: 'high' },
-          origin: 'user',
-        },
-      }),
-    ];
-
-    const pinned = pinRoleSteps({
-      steps: locked,
-      role: 'reviewer',
-      route: { provider: 'anthropic', model: 'claude-opus-5-5' },
-    });
-    const reset = pinRoleSteps({ steps: locked, role: 'reviewer', route: null });
-
-    expect(pinned[0]).toMatchObject({ routingLock: null, routingDecision: null });
-    expect(reset[0]).toMatchObject({ routingLock: null, routingDecision: null });
-  });
-
-  it('reads steps with different pins as set per step, and Reset clears them', () => {
-    const mixed = [
-      step({ key: 'a', provider: 'codex', model: 'gpt-5.6-terra' }),
-      step({ key: 'b', provider: 'anthropic', model: 'claude-opus-5-5' }),
-    ];
-
-    expect(rolePinOf({ steps: mixed, role: 'reviewer' })).toEqual({ kind: 'mixed' });
-    const reset = pinRoleSteps({ steps: mixed, role: 'reviewer', route: null });
-    expect(rolePinOf({ steps: reset, role: 'reviewer' })).toEqual({ kind: 'follows' });
   });
 });
 

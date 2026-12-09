@@ -1,9 +1,31 @@
 import { act, renderHook } from '@testing-library/react';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Agent, AgentId, IsoDateTime, Session, SessionId, WorkspaceId } from '@goodboy/types';
-import { aSession, anAgent } from '@goodboy/types/testing';
+import type {
+  Agent,
+  AgentId,
+  IsoDateTime,
+  ProviderId,
+  Session,
+  SessionId,
+  WorkspaceId,
+} from '@goodboy/types';
+import { EMPTY_OVERRIDES, aSession, anAgent } from '@goodboy/types/testing';
 import { STORE_IMPORT_TIMEOUT_MS, importStore, type StoryStore } from '../../../store/storyHarness';
+import { getCapabilities } from '@goodboy/core/providers';
+import type { ProviderDisplayInfo } from '../../../features/providers/providers';
 import { useTurnRouting } from '.';
+
+const providerInfo = ({ id }: { readonly id: ProviderId }): ProviderDisplayInfo => ({
+  id,
+  binary: id,
+  capabilities: getCapabilities({ id }),
+  connection: 'connected',
+  version: null,
+  identity: null,
+  label: id,
+  error: null,
+  docsUrl: '',
+});
 
 let useAppStore: StoryStore;
 
@@ -13,12 +35,13 @@ beforeAll(async () => {
 
 const NOW = '2026-07-27T00:00:00.000Z' as IsoDateTime;
 const SESSION_ID = 'ses-1' as SessionId;
+const WORKSPACE_ID = 'ws-1' as WorkspaceId;
 const AGENT_ID = 'agent-1' as AgentId;
 
 const makeSession = (overrides: Partial<Session> = {}): Session =>
   aSession({
     id: SESSION_ID,
-    workspaceId: 'ws-1' as WorkspaceId,
+    workspaceId: WORKSPACE_ID,
     goal: 'g',
     state: { kind: 'idle', lastActivityAt: NOW },
     providerPreference: { defaultProvider: 'anthropic', allowTurnOverride: true },
@@ -354,12 +377,28 @@ describe('useTurnRouting, agent reference', () => {
     expect(setSessionConfig).not.toHaveBeenCalled();
   });
 
-  it('resolves the reference from the workflow step pin when the agent has one', () => {
+  it('reads a workflow step pin as the weight of its model and picks an available model', () => {
     selectScout({
       stepId: 'step-1' as Agent['stepId'],
       workflowRunId: 'run-1' as Agent['workflowRunId'],
+      providerOverride: undefined,
+      modelOverride: undefined,
+      effort: undefined,
     });
     useAppStore.setState({
+      agentModelOverride: {},
+      agentProviderOverride: {},
+      agentEffortOverride: {},
+      providers: [providerInfo({ id: 'anthropic' }), providerInfo({ id: 'codex' })],
+      workspaceOverrides: {
+        [WORKSPACE_ID]: {
+          ...EMPTY_OVERRIDES,
+          providerPool: [
+            { id: 'anthropic', state: 'on' },
+            { id: 'codex', state: 'off' },
+          ],
+        },
+      },
       phaseTemplates: {
         ['ws-1' as WorkspaceId]: [
           {
@@ -401,9 +440,8 @@ describe('useTurnRouting, agent reference', () => {
     });
     const { result } = renderHook(() => useTurnRouting({ session }));
 
-    expect(result.current.referenceProvider).toBe('codex');
-    expect(result.current.referenceModel).toBe('gpt-5.6-sol');
-    expect(result.current.referenceEffort).toBe('high');
+    expect(result.current.referenceProvider).toBe('anthropic');
+    expect(result.current.referenceModel).not.toBe('gpt-5.6-sol');
   });
 });
 

@@ -69,20 +69,20 @@ describe('agentReferenceRouting', () => {
     expect(result).toEqual({ provider: 'anthropic', model: 'haiku-5.5', effort: 'medium' });
   });
 
-  it('prefers the step pin over the role default', () => {
+  it('reads a step pin as the weight of its model without a scope', () => {
     const result = agentReferenceRouting({
       agent: makeAgent({ stepId: 'step-1' as StepId }),
       stepConfig: makeStep({
         role: 'scout',
         providerOverride: 'codex',
-        modelOverride: 'gpt-5.6-sol',
+        modelOverride: 'gpt-6.2-astra',
         effort: 'high',
       }),
       roleModels: null,
       session: makeSession(),
     });
 
-    expect(result).toEqual({ provider: 'codex', model: 'gpt-5.6-sol', effort: 'high' });
+    expect(result).toEqual({ provider: 'anthropic', model: 'opus-5.5', effort: 'high' });
   });
 
   it('honors the Provider studio role preference for the agent kind', () => {
@@ -251,7 +251,7 @@ describe('agentReferenceRouting, combo axes', () => {
     expect(result).toEqual({ provider: 'cursor', model: 'composer-2.5-fast', effort: 'medium' });
   });
 
-  it('keeps the thinking combo a step pins', () => {
+  it('reads a thinking combo a step pins as a weight, not an exact model', () => {
     const result = agentReferenceRouting({
       agent: makeAgent({ kind: 'implementer', name: 'Build' }),
       stepConfig: makeStep({
@@ -265,7 +265,7 @@ describe('agentReferenceRouting, combo axes', () => {
       }),
     });
 
-    expect(result.model).toBe('claude-4.6-sonnet-medium-thinking');
+    expect(result.model).not.toBe('claude-4.6-sonnet-medium-thinking');
   });
 
   it('never reads a collapsed default back as a combo', () => {

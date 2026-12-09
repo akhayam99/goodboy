@@ -35,7 +35,8 @@ const matchesEntry = ({ workflow, entry }: MatchParams): boolean => {
       (step.promptPrefix ?? '') === base.promptPrefix &&
       (step.expectedOutput ?? '') === base.expectedOutput &&
       (step.providerOverride ?? null) === null &&
-      (step.modelOverride ?? null) === null
+      (step.modelOverride ?? null) === null &&
+      (step.size ?? null) === null
     );
   });
 };

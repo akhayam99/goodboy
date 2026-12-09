@@ -24,9 +24,6 @@ const currentWorkspaceId = (): WorkspaceId => {
   return id;
 };
 
-const spreadRule = (): boolean | undefined =>
-  useAppStore.getState().workspaceOverrides[currentWorkspaceId()]?.workflowRules?.spreadByHeadroom;
-
 const openModelsPolicy = async (): Promise<void> => {
   const workspaceId = currentWorkspaceId();
   seedPolicyScene({ workspaceId });
@@ -45,19 +42,12 @@ const openModelsPolicy = async (): Promise<void> => {
   });
   await openPalette(/^Workspace settings: Models/, 'Models');
   await heading('Models');
-};
-
-const flipRuleInProviders = async (): Promise<void> => {
-  await openModelsPolicy();
-  const rule = within(await screen.findByRole('tablist', { name: RULE_LABEL }));
-  expect(rule.getByRole('tab', { name: 'By order' }).getAttribute('aria-selected')).toBe('true');
-  await click(rule.getByRole('tab', { name: 'By load' }));
-  await waitFor(() => expect(spreadRule()).toBe(true), WAIT);
+  await screen.findByRole('region', { name: 'Providers' });
 };
 
 const everyRunLeavesThePolicyToModels = async (): Promise<void> => {
   await screen.findByRole('region', { name: 'New runs' });
-  await screen.findByRole('region', { name: 'Run models' });
+  expect(screen.queryByRole('region', { name: 'Run models' })).toBeNull();
   expect(useAppStore.getState().appStudio?.kind).toBe('workflow');
   expect(screen.queryByRole('button', { name: 'Open Models' })).toBeNull();
   expect(screen.queryByRole('tablist', { name: RULE_LABEL })).toBeNull();
@@ -99,11 +89,11 @@ const INSTALL_COMMAND = 'brew install gh';
 
 export const POLICY_ROWS: ReadonlyArray<Row> = [
   {
-    name: 'policy: Provider priority set in Models has no second control or link in Every run',
+    name: 'policy: the provider order lives in Models and Every run holds no second policy control',
     covers: ['openSettings', 'studio:workflow', 'palette:Runs', 'settings:models'],
     door: 'palette',
     open: async () => {
-      await flipRuleInProviders();
+      await openModelsPolicy();
       await openPalette(/^Run defaults are in Workflows/, 'run defaults');
     },
     lands: everyRunLeavesThePolicyToModels,

@@ -96,7 +96,7 @@ describe('routingWhyOf', () => {
         'Cursor is #2 in your order · about 40% used, estimated · 1 agent in the last hour',
       ],
       ['Codex', 'Codex is #3 in your order · no usage reading · 0 agents in the last hour'],
-      ['Cursor', "cannot block Cursor's pushes yet, so read-only jobs only"],
+      ['Cursor', 'Cursor cannot be confined to a worktree, so it never writes'],
     ]);
     expect(rows.map((candidate) => candidate.isPick)).toEqual([false, false, true, false]);
     expect(rows.map((candidate) => candidate.isStruck)).toEqual([false, false, false, true]);
@@ -135,7 +135,7 @@ describe('routingWhyOf', () => {
         cause: 'writer',
         proposal: 'replaced',
         reason:
-          "The Lead asked for Cursor Sonnet 5.5: cannot block Cursor's pushes yet, so read-only jobs only. Claude: first in your order.",
+          'The Lead asked for Cursor Sonnet 5.5: Cursor cannot be confined to a worktree, so it never writes. Claude: first in your order.',
         requested: { provider: 'cursor', model: 'sonnet-5.5', effort: 'medium' },
         modelReason: 'Cursor has room and Sonnet fits a standard test.',
       }),
@@ -143,7 +143,7 @@ describe('routingWhyOf', () => {
 
     expect(why).toMatchObject({
       whyLabel: 'Why Claude: ',
-      why: "The Lead asked for Cursor Sonnet 5.5: cannot block Cursor's pushes yet, so read-only jobs only. Claude: first in your order.",
+      why: 'The Lead asked for Cursor Sonnet 5.5: Cursor cannot be confined to a worktree, so it never writes. Claude: first in your order.',
       leadSaid: 'Cursor has room and Sonnet fits a standard test.',
       isMoved: true,
     });
@@ -151,7 +151,7 @@ describe('routingWhyOf', () => {
     expect(asked).toMatchObject({
       providerLabel: 'Cursor',
       isStruck: true,
-      facts: "asked by the Lead · cannot block Cursor's pushes yet, so read-only jobs only",
+      facts: 'asked by the Lead · Cursor cannot be confined to a worktree, so it never writes',
     });
     expect(why?.candidates.filter((candidate) => candidate.isPick)).toHaveLength(1);
   });
@@ -180,7 +180,7 @@ describe('routingWhyOf', () => {
         cause: 'writer',
         proposal: 'replaced',
         reason:
-          "The Lead asked for Claude Sonnet 5.5: cannot block Claude's pushes yet, so read-only jobs only.",
+          'The Lead asked for Claude Sonnet 5.5: Claude cannot be confined to a worktree, so it never writes.',
         requested: { provider: 'anthropic', model: 'claude-sonnet-5-5', effort: 'medium' },
         candidates: [
           row({ provider: 'anthropic', model: 'sonnet-5.5', cause: 'writer' }),
@@ -204,10 +204,42 @@ describe('routingWhyOf', () => {
 
     expect(why).toMatchObject({
       whyLabel: 'Why Codex: ',
-      why: 'The Lead asked for GPT-6.1 Sol at Max effort, not offered here. It runs at Medium effort.',
+      why: 'Effort max not offered by GPT-6.1 Sol, medium used.',
       leadSaid: 'Sol fits a standard step and Claude is at 62%.',
       isMoved: true,
     });
+  });
+
+  it('says the effort asked and the one used when the weight picked the model', () => {
+    const why = routingWhyOf({
+      routing: {
+        ...routing({
+          effort: 'low',
+          proposal: 'adjusted',
+          reason: 'Standard · Sonnet 5.5 · Claude · effort low.',
+        }),
+        weight: 'standard',
+        effortAsked: 'minimal',
+        requested: { provider: null, model: null, effort: 'minimal' },
+      },
+    });
+
+    expect(why).toMatchObject({
+      why: 'Effort minimal not offered by GPT-6.1 Sol, low used.',
+      isMoved: true,
+    });
+  });
+
+  it('says a model with no effort setting has none, instead of a level', () => {
+    const why = routingWhyOf({
+      routing: {
+        ...routing({ proposal: 'adjusted', reason: 'Standard · Composer 2.5 · Cursor.' }),
+        effort: null,
+        effortAsked: 'high',
+      },
+    });
+
+    expect(why?.why).toMatch(/^Effort high not offered by .+, it has no effort setting\.$/);
   });
 
   it('gives nothing for an older delegation stored before the source was kept', () => {

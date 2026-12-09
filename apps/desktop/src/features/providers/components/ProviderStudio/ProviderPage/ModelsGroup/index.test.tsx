@@ -2,7 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { MODEL_CATALOGS } from '@goodboy/core/providers';
+import { MODEL_CATALOGS, defaultHiddenModels } from '@goodboy/core/providers';
 import { SETTING_HIDDEN_MODELS } from '../../../../../settings/settings';
 import { tooltipTextOf } from '../../../../../../__tests__/helpers/tooltip';
 import { ModelsGroup } from './index';
@@ -33,11 +33,12 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('ModelsGroup', () => {
-  it('hides the legacy versions by default and counts what shows', () => {
+  it('shows only the newest version of each line by default and counts what shows', () => {
     render(<ModelsGroup providerId="anthropic" isFocused={false} />);
 
     const total = MODEL_CATALOGS.anthropic.length;
-    expect(screen.getByText(`${total - 3} of ${total} shown`)).toBeDefined();
+    const older = defaultHiddenModels().anthropic?.length ?? 0;
+    expect(screen.getByText(`${total - older} of ${total} shown`)).toBeDefined();
     const opus = within(screen.getByRole('group', { name: 'Opus versions' }));
     expect(
       opus.getByRole('button', { name: 'Hidden in the picker 4.6' }).getAttribute('aria-pressed'),

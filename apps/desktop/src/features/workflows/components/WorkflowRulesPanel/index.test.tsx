@@ -48,7 +48,7 @@ const installed = (id: string): ProviderStatus => ({
   id,
   binary: id,
   available: true,
-  version: '1.0.0',
+  version: id === 'claude' ? '2.1.400' : '1.0.0',
   error: null,
 });
 

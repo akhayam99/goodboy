@@ -39,6 +39,21 @@ const inputRefsOf = ({ delegation }: InputRefsParams) => {
   );
 };
 
+type AskedEffortParams = {
+  readonly routing: AutoDelegation['routing'];
+};
+
+const askedEffortOf = ({ routing }: AskedEffortParams): string | undefined => {
+  if (routing['effortAsked'] === null) {
+    return undefined;
+  }
+  return (
+    textFieldOf({ source: routing, key: 'effortAsked' }) ??
+    textFieldOf({ source: routing, key: 'effort' }) ??
+    undefined
+  );
+};
+
 export type RecheckedRouting =
   | Readonly<{ kind: 'ready'; delegation: AutoDelegation }>
   | Readonly<{ kind: 'blocked'; code: string; message: string }>;
@@ -71,7 +86,7 @@ export const recheckQueuedRouting = async ({
     fields: {
       provider: textFieldOf({ source: routing, key: 'provider' }) ?? undefined,
       model: textFieldOf({ source: routing, key: 'model' }) ?? undefined,
-      effort: textFieldOf({ source: routing, key: 'effort' }) ?? undefined,
+      effort: askedEffortOf({ routing }),
       taskType: textFieldOf({ source: delegation.request, key: 'taskType' }) ?? undefined,
       difficulty: textFieldOf({ source: delegation.request, key: 'difficulty' }) ?? undefined,
     },

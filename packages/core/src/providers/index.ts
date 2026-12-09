@@ -74,6 +74,7 @@ export {
 } from './limits/constants';
 
 export { providerLoad } from './limits/providerLoad';
+export { providersProvenOpen, type CleanRun } from './limits/providersProvenOpen';
 
 export { providerRoom, type ProviderRoom } from './limits/providerRoom';
 
@@ -207,6 +208,26 @@ export { modelFamily, type ModelFamily } from './candidates/modelFamily';
 
 export { stepSizeOf } from './candidates/stepSizeOf';
 
+export { catalogDescriptor } from './catalogDescriptor';
+
+export { defaultEffortForWeight } from './weights/defaultEffortForWeight';
+
+export { defaultHiddenModels } from './weights/defaultHiddenModels';
+
+export { modelWeightId } from './weights/modelWeightId';
+
+export { newestModelKeys } from './weights/newestModelKeys';
+
+export { rankedWeightModels } from './weights/rankedWeightModels';
+
+export { resolveWeight, type WeightResolution } from './weights/resolveWeight';
+
+export { resolveWeightEffort, type WeightEffort } from './weights/resolveWeightEffort';
+
+export { weightClassOf, type ModelWeightOverrides } from './weights/weightClassOf';
+
+export { weightOfDifficulty } from './weights/weightOfDifficulty';
+
 export type {
   Candidate,
   CandidateExclusion,
@@ -231,7 +252,7 @@ export {
 
 export { AUTO_DEFAULTS, isCuratedProvider, type CuratedProviderId } from './autoRouting/defaults';
 
-export { isSizeMovingRung } from './autoRouting/slotRungs';
+export { isSizeMovingRung, rungForStep } from './autoRouting/slotRungs';
 
 export { workflowModelProfile } from './workflowModelProfiles';
 

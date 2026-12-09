@@ -41,6 +41,10 @@ export type ModelFamily =
 
 export type ModelCostTier = 'cheap' | 'mid' | 'expensive';
 
+export const WEIGHT_CLASSES = ['light', 'standard', 'heavy'] as const;
+
+export type WeightClass = (typeof WEIGHT_CLASSES)[number];
+
 export type ModelPriceLevel = {
   readonly aboveInputTokens: number;
   readonly inputPerMtok: number;

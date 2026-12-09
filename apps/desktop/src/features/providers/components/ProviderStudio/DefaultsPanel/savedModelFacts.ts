@@ -8,6 +8,7 @@ export type SavedModelFacts = {
   readonly projectId: ProjectId;
   readonly name: string;
   readonly facts: ReadonlyArray<string>;
+  readonly pinCount: number;
 };
 
 type Params = {
@@ -56,5 +57,10 @@ export const savedModelFacts = ({
       return [];
     }
     const facts = factsOf({ models });
-    return facts.length === 0 ? [] : [{ projectId: project.id, name: project.name, facts }];
+    if (facts.length === 0) {
+      return [];
+    }
+    const pinCount =
+      Object.keys(models.roleModels ?? {}).length + Object.keys(models.taskModels ?? {}).length;
+    return [{ projectId: project.id, name: project.name, facts, pinCount }];
   });

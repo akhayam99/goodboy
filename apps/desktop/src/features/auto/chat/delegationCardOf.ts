@@ -26,6 +26,7 @@ export type DelegationCardModel = Readonly<{
   modelReason: string | null;
   routingWhy: RoutingWhyModel | null;
   stepWord: string | null;
+  decisionLine: string | null;
   status: DelegationStatus;
   isRevision: boolean;
   reviseVersion: number | null;
@@ -135,6 +136,10 @@ export const delegationCardOf = ({
   const effort = textField({ source: delegation.routing, key: 'effort' });
   const modelLine = modelLineOf({ provider, model, effort });
   const status = delegationStatusOf({ delegation, isReplaced });
+  const decisionLine =
+    textField({ source: delegation.routing, key: 'weight' }) === null
+      ? null
+      : textField({ source: delegation.routing, key: 'reason' });
   return {
     delegationId: delegation.id,
     childAgentId: delegation.childAgentId,
@@ -150,7 +155,8 @@ export const delegationCardOf = ({
     doneWhen: textField({ source: delegation.request, key: 'doneWhen' }),
     modelReason: textField({ source: delegation.routing, key: 'reason' }),
     routingWhy: routingWhyOf({ routing: delegation.routing }),
-    stepWord: stepWordOf({ request: delegation.request }),
+    stepWord: decisionLine === null ? stepWordOf({ request: delegation.request }) : null,
+    decisionLine,
     status,
     isRevision: delegation.reviseOf !== null,
     reviseVersion: delegation.baseRevision === null ? null : delegation.baseRevision + 1,

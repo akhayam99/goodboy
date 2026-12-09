@@ -15,6 +15,7 @@ import { policySummary, type PolicySummary } from '../../policy/policySummary';
 
 type Params = {
   readonly workspaceId: WorkspaceId;
+  readonly providers?: ReadonlyArray<ProviderId>;
 };
 
 type MarkKey = 'payAsYouGo' | 'keepAfterLimit';
@@ -49,7 +50,7 @@ export type ProviderPolicyModel = Readonly<{
   reset: () => void;
 }>;
 
-export const useProviderPolicy = ({ workspaceId }: Params): ProviderPolicyModel => {
+export const useProviderPolicy = ({ workspaceId, providers }: Params): ProviderPolicyModel => {
   const policy = useAppStore(
     (state) => state.workspaceOverrides[workspaceId]?.providerPool ?? null,
   );
@@ -59,7 +60,11 @@ export const useProviderPolicy = ({ workspaceId }: Params): ProviderPolicyModel 
   const connected = useAppStore(
     useShallow((state) =>
       state.providers
-        .filter((provider) => provider.connection === 'connected')
+        .filter(
+          (provider) =>
+            provider.connection === 'connected' &&
+            (providers === undefined || providers.includes(provider.id)),
+        )
         .map((provider) => provider.id),
     ),
   );

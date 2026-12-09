@@ -8,6 +8,7 @@ import {
 import type { AutoRoutingSource, ProviderId } from '@goodboy/types';
 import { isProviderId } from '@goodboy/types/helpers';
 import { attributionOf } from '../../chat/utils/attributionOf';
+import { EFFORT_LABEL, EFFORT_LEVELS } from '../../chat/utils/chat-constants';
 import { modelLineOf } from '../../providers/modelLine/modelLineOf';
 import { PROVIDER_LABEL } from '../../providers/providerLabel';
 import { isJsonRecord, listField, numberField, recordField, textField } from '../chat/readJson';
@@ -248,25 +249,33 @@ type EffortWordParams = {
   readonly routed: RoutedModel;
 };
 
-const effortWordOf = ({ routed }: EffortWordParams): string | null =>
-  routed.effort === null ? null : (modelLineOf({ ...routed })?.effort ?? routed.effort);
+const effortWordOf = ({ routed }: EffortWordParams): string | null => {
+  if (routed.effort === null) {
+    return null;
+  }
+  const level = EFFORT_LEVELS.find((known) => known === routed.effort);
+  return level === undefined ? routed.effort : EFFORT_LABEL[level];
+};
 
 type AdjustedParams = {
   readonly pick: RoutedModel;
   readonly asked: RoutedModel | null;
+  readonly effortAsked: string | null;
 };
 
-const adjustedLineOf = ({ pick, asked }: AdjustedParams): string => {
-  const askedWord = asked === null ? null : effortWordOf({ routed: asked });
+const adjustedLineOf = ({ pick, asked, effortAsked }: AdjustedParams): string => {
+  const askedEffort = effortAsked ?? asked?.effort ?? null;
+  const askedWord =
+    askedEffort === null ? null : effortWordOf({ routed: { ...pick, effort: askedEffort } });
   const usedWord = effortWordOf({ routed: pick });
-  const askedName = modelLineOf({ ...(asked ?? pick), effort: null })?.name ?? pick.model;
+  const name = modelLineOf({ ...pick, effort: null })?.name ?? pick.model;
   const askedPart =
     askedWord === null
-      ? `The Lead asked for ${askedName} at another effort, not offered here.`
-      : `The Lead asked for ${askedName} at ${askedWord} effort, not offered here.`;
+      ? `Effort not offered by ${name}`
+      : `Effort ${askedWord.toLowerCase()} not offered by ${name}`;
   return usedWord === null
-    ? `${askedPart} It runs at its default effort.`
-    : `${askedPart} It runs at ${usedWord} effort.`;
+    ? `${askedPart}, it has no effort setting.`
+    : `${askedPart}, ${usedWord.toLowerCase()} used.`;
 };
 
 type Params = {
@@ -291,7 +300,8 @@ export const routingWhyOf = ({ routing }: Params): RoutingWhyModel | null => {
   const isLeadWords = !isMoved && (source === 'lead' || source === 'lock') && modelReason !== null;
   const pick = { provider, model, effort: textField({ source: routing, key: 'effort' }) };
   const asked = isMoved ? askedOf({ routing }) : null;
-  const movedWhy = isAdjusted ? adjustedLineOf({ pick, asked }) : split.body;
+  const effortAsked = textField({ source: routing, key: 'effortAsked' });
+  const movedWhy = isAdjusted ? adjustedLineOf({ pick, asked, effortAsked }) : split.body;
   return {
     providerLabel,
     whyLabel: isLeadWords

@@ -10,7 +10,7 @@ vi.mock('../../../../shared/lib/db', async () =>
   (await import('../../../storyHarness')).sqliteDbLibModuleMock(),
 );
 
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AUTO_LEVELS } from '@goodboy/core/auto';
 import {
   AUTO_SEED_ROOT,
@@ -27,13 +27,31 @@ import {
   type WorkflowId,
   type WorkspaceId,
 } from '@goodboy/types';
-import { openStorySqlite, resetStoryStore, storySqlite } from '../../../storyHarness';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  openStorySqlite,
+  resetStoryStore,
+  storySqlite,
+  type StoryStore,
+} from '../../../storyHarness';
 import { autoSystemPromptOf } from './autoSystemPromptOf';
 import { writeRunGuidance } from '../../runGuidance/writeRunGuidance';
 import { writeAutoLevel } from './writeAutoLevel';
 
 const TARGET = { sessionId: AUTO_SEED_SESSION };
 const MISSING = brandId<SessionId>({ value: 'session-notify-relay' });
+
+let useAppStore: StoryStore;
+
+type PromptParams = Omit<Parameters<typeof autoSystemPromptOf>[0], 'state'>;
+
+const promptOf = (params: PromptParams) =>
+  autoSystemPromptOf({ ...params, state: useAppStore.getState() });
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
   await resetStoryStore();
@@ -42,8 +60,18 @@ beforeEach(async () => {
 });
 
 describe('autoSystemPromptOf', () => {
+  it('carries the weights menu of this turn, three weights and the efforts they offer', async () => {
+    const prompt = await promptOf({ sessionId: AUTO_SEED_SESSION });
+
+    expect(prompt).toContain('WEIGHTS RIGHT NOW');
+    expect(prompt).toMatch(/\nheavy[ :]/);
+    expect(prompt).toMatch(/\nstandard[ :]/);
+    expect(prompt).toMatch(/\nlight[ :]/);
+    expect(prompt).not.toMatch(/low to max/i);
+  });
+
   it('uses level 3 for an Auto session that never picked a level', async () => {
-    const prompt = await autoSystemPromptOf({ sessionId: AUTO_SEED_SESSION });
+    const prompt = await promptOf({ sessionId: AUTO_SEED_SESSION });
 
     expect(prompt).toContain('Initiative 3 of 5');
   });
@@ -52,7 +80,7 @@ describe('autoSystemPromptOf', () => {
     it(`carries the saved level ${level} and no other`, async () => {
       await writeAutoLevel({ db: storySqlite(), target: TARGET, level });
 
-      const prompt = await autoSystemPromptOf({ sessionId: AUTO_SEED_SESSION });
+      const prompt = await promptOf({ sessionId: AUTO_SEED_SESSION });
 
       expect(prompt).toContain(`Initiative ${level} of 5`);
       for (const other of AUTO_LEVELS.filter((candidate) => candidate !== level)) {
@@ -63,18 +91,16 @@ describe('autoSystemPromptOf', () => {
 
   it('follows a level changed between two turns', async () => {
     await writeAutoLevel({ db: storySqlite(), target: TARGET, level: 1 });
-    const first = await autoSystemPromptOf({ sessionId: AUTO_SEED_SESSION });
+    const first = await promptOf({ sessionId: AUTO_SEED_SESSION });
     await writeAutoLevel({ db: storySqlite(), target: TARGET, level: 4 });
-    const second = await autoSystemPromptOf({ sessionId: AUTO_SEED_SESSION });
+    const second = await promptOf({ sessionId: AUTO_SEED_SESSION });
 
     expect(first).toContain('Initiative 1 of 5');
     expect(second).toContain('Initiative 4 of 5');
   });
 
   it('fails the prompt instead of guessing a level for a session it cannot read', async () => {
-    await expect(autoSystemPromptOf({ sessionId: MISSING })).rejects.toThrow(
-      'The session no longer exists.',
-    );
+    await expect(promptOf({ sessionId: MISSING })).rejects.toThrow('The session no longer exists.');
   });
 });
 
@@ -90,7 +116,7 @@ describe('autoSystemPromptOf with the guidance of the run', () => {
       text: GUIDANCE,
     });
 
-    const prompt = await autoSystemPromptOf({
+    const prompt = await promptOf({
       sessionId: AUTO_SEED_SESSION,
       agentId: AUTO_SEED_ROOT,
     });
@@ -109,11 +135,11 @@ describe('autoSystemPromptOf with the guidance of the run', () => {
     });
     await writeAutoLevel({ db: storySqlite(), target: TARGET, level: 1 });
 
-    const first = await autoSystemPromptOf({
+    const first = await promptOf({
       sessionId: AUTO_SEED_SESSION,
       agentId: AUTO_SEED_ROOT,
     });
-    const second = await autoSystemPromptOf({
+    const second = await promptOf({
       sessionId: AUTO_SEED_SESSION,
       agentId: AUTO_SEED_ROOT,
     });
@@ -123,8 +149,8 @@ describe('autoSystemPromptOf with the guidance of the run', () => {
   });
 
   it('is byte for byte the prompt of today when the run has no guidance', async () => {
-    const without = await autoSystemPromptOf({ sessionId: AUTO_SEED_SESSION });
-    const withRoot = await autoSystemPromptOf({
+    const without = await promptOf({ sessionId: AUTO_SEED_SESSION });
+    const withRoot = await promptOf({
       sessionId: AUTO_SEED_SESSION,
       agentId: AUTO_SEED_ROOT,
     });
@@ -141,7 +167,7 @@ describe('autoSystemPromptOf with the guidance of the run', () => {
       text: GUIDANCE,
     });
 
-    const prompt = await autoSystemPromptOf({
+    const prompt = await promptOf({
       sessionId: AUTO_SEED_SESSION,
       agentId: AUTO_SEED_ROOT,
     });
@@ -192,11 +218,11 @@ describe('autoSystemPromptOf with a workflow', () => {
   it('adds the workflow section on every turn of a run that follows one', async () => {
     await seedRun();
 
-    const first = await autoSystemPromptOf({
+    const first = await promptOf({
       sessionId: AUTO_SEED_SESSION,
       agentId: AUTO_SEED_ROOT,
     });
-    const second = await autoSystemPromptOf({
+    const second = await promptOf({
       sessionId: AUTO_SEED_SESSION,
       agentId: AUTO_SEED_ROOT,
     });
@@ -210,11 +236,11 @@ describe('autoSystemPromptOf with a workflow', () => {
 
   it('keeps the rest of the prompt as it is without a workflow', async () => {
     await seedAutoTree({ db: storySqlite() });
-    const prompt = await autoSystemPromptOf({
+    const prompt = await promptOf({
       sessionId: AUTO_SEED_SESSION,
       agentId: AUTO_SEED_ROOT,
     });
-    const bare = await autoSystemPromptOf({ sessionId: AUTO_SEED_SESSION });
+    const bare = await promptOf({ sessionId: AUTO_SEED_SESSION });
 
     expect(prompt).toBe(bare);
   });

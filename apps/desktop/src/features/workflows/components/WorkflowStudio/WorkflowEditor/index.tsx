@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Button, ICON_SIZE, Notice, PaneShell, PaneTitleRow } from '@goodboy/ui';
 import type { Workflow } from '@goodboy/types';
-import { DEFAULT_SESSION_PROVIDER_PREFERENCE } from '@goodboy/core/providers';
 import type { ProviderId, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
 import { CONCEPT_ICONS } from '../../../../../shared/components/conceptIcons';
@@ -10,8 +9,6 @@ import { BuilderTitleField } from './BuilderTitleField';
 import { CreateActions } from './CreateActions';
 import { GuideFields } from './GuideFields';
 import { KeepOrderField } from './KeepOrderField';
-import { WorkflowModels } from './WorkflowModels';
-import { modelOnProvider } from '../../../../providers/roleResolution';
 import { WorkflowStepRow } from './WorkflowStepRow';
 import { PlanDraftingBanner } from './PlanDraftingBanner';
 import type { StepDraft, WorkflowDraft } from '../../../engine';
@@ -48,7 +45,7 @@ export const WorkflowEditor = ({
   editor,
 }: Props) => {
   const overrides = useAppStore((state) => state.workspaceOverrides?.[workspaceId] ?? null);
-  const roleModels = overrides?.roleModels ?? null;
+  const modelWeights = overrides?.modelWeights ?? null;
   const { form, setForm, expandedKey, setExpandedKey } = editor;
   const steps = form.steps;
   const polishDeps = useProsePolishDeps({ workspaceId, workingDir });
@@ -56,10 +53,6 @@ export const WorkflowEditor = ({
   const polish = usePolish({ onError: setPolishError });
   const blocked = editor.isGenerating;
   const hasProviders = connectedProviders.length > 0;
-  const defaultProvider: ProviderId =
-    overrides?.defaultProviderId ??
-    connectedProviders[0] ??
-    DEFAULT_SESSION_PROVIDER_PREFERENCE.defaultProvider;
 
   const setSteps = (next: (current: ReadonlyArray<StepDraft>) => ReadonlyArray<StepDraft>) =>
     setForm((current) => ({ ...current, steps: next(current.steps) }));
@@ -106,18 +99,6 @@ export const WorkflowEditor = ({
     onReorder: moveStepTo,
   });
   const draggingKey = drag?.kind === 'step' ? (steps[drag.fromIndex]?.key ?? null) : null;
-
-  const resolvedProvider = (step: StepDraft): ProviderId =>
-    step.provider !== '' ? step.provider : defaultProvider;
-  const recommendedModel = (step: StepDraft): string =>
-    modelOnProvider({
-      role: step.role,
-      provider: resolvedProvider(step),
-      roleModels,
-      size: step.size,
-    });
-  const resolvedModel = (step: StepDraft): string =>
-    step.model !== '' ? step.model : recommendedModel(step);
 
   const hasPurpose = form.description.trim().length > 0 || form.entryCheck.trim().length > 0;
   const isLocked = blocked || editor.isCreating;
@@ -197,11 +178,7 @@ export const WorkflowEditor = ({
                 index={index}
                 span={span}
                 stepCount={steps.length}
-                defaultProvider={defaultProvider}
-                provider={resolvedProvider(step)}
-                model={resolvedModel(step)}
-                recommendedModel={recommendedModel(step)}
-                roleModels={roleModels}
+                modelWeights={modelWeights}
                 connectedProviders={connectedProviders}
                 polish={stepPolishFields({
                   polish,
@@ -239,14 +216,6 @@ export const WorkflowEditor = ({
             isOrderKept={form.isOrderKept}
             isDisabled={isLocked}
             onChange={(isOrderKept) => setField({ isOrderKept })}
-          />
-          <WorkflowModels
-            workspaceId={workspaceId}
-            steps={steps}
-            connectedProviders={connectedProviders}
-            isCollapsed={isNew}
-            isDisabled={isLocked}
-            onSteps={setSteps}
           />
         </div>
         {isNew ? errorNotice : null}

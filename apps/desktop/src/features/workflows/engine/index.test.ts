@@ -13,6 +13,7 @@ import type {
 } from '@goodboy/types';
 import {
   addStep,
+  blankStepDraft,
   draftFromWorkflow,
   duplicateStep,
   removeStep,
@@ -177,7 +178,7 @@ describe('workflow authoring engine', () => {
     });
   });
 
-  it('keeps the step size for this run and leaves it out of a preset', () => {
+  it('keeps the step size for this run and for a preset', () => {
     const steps = draftFromWorkflow({ workflow }).steps.map((step, index) => ({
       ...step,
       size: index === 0 ? ('large' as const) : null,
@@ -193,7 +194,7 @@ describe('workflow authoring engine', () => {
       draft: { ...draft, isPreset: true },
       workspaceId: workflow.workspaceId,
     });
-    expect(preset.steps.map((step) => step.size)).toEqual([undefined, undefined]);
+    expect(preset.steps.map((step) => step.size)).toEqual(['large', undefined]);
   });
 
   it('returns workflow and step field errors', () => {
@@ -247,5 +248,47 @@ describe('workflow authoring engine', () => {
     expect(duplicated[1]?.key).not.toBe(first.key);
     expect(duplicated[1]?.sourceStepId).toBeNull();
     expect(duplicateStep({ steps: named, key: 'missing' })).toBe(named);
+  });
+
+  const PICK = { provider: 'anthropic', model: 'opus-5.5', effort: 'high' } as const;
+
+  it('drops the saved routing of a step when its weight or effort changes', () => {
+    const step: StepDraft = {
+      ...blankStepDraft(),
+      provider: 'anthropic',
+      model: 'opus-5.5',
+      effort: 'high',
+      size: null,
+      routingLock: { version: 1, pick: PICK, origin: 'user' },
+      routingDecision: {
+        version: 1,
+        proposal: null,
+        selected: PICK,
+        source: 'step_lock',
+        reason: 'pinned',
+        adjustment: 'none',
+        executed: null,
+      },
+    };
+
+    const weighted = updateStep({ steps: [step], key: step.key, patch: { size: 'small' } })[0];
+    const efforted = updateStep({ steps: [step], key: step.key, patch: { effort: 'low' } })[0];
+    const renamed = updateStep({ steps: [step], key: step.key, patch: { name: 'Plan' } })[0];
+
+    expect(weighted).toMatchObject({
+      size: 'small',
+      provider: '',
+      model: '',
+      routingLock: null,
+      routingDecision: null,
+    });
+    expect(efforted).toMatchObject({
+      effort: 'low',
+      provider: 'anthropic',
+      model: 'opus-5.5',
+      routingLock: null,
+      routingDecision: null,
+    });
+    expect(renamed?.routingLock).toEqual(step.routingLock);
   });
 });

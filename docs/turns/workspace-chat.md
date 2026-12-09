@@ -173,7 +173,6 @@ model.
 - The first send of a new chat awaits the saved default
   (`useChatDefaultModel` `read`), so a cold cache never starts it on the
   automatic model. A failed read is reported and falls back.
-- Reset all in Models clears it with the role and task pins.
 
 ## Activity marks
 

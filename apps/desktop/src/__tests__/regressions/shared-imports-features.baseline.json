@@ -17,7 +17,6 @@
   "apps/desktop/src/shared/components/PromptField/index.tsx": 2,
   "apps/desktop/src/shared/components/PromptField/PromptAttachmentChip.tsx": 2,
   "apps/desktop/src/shared/components/RoutingLabel/routingLabelModel.ts": 3,
-  "apps/desktop/src/shared/components/RoutingPicker/autoLimitReason.ts": 1,
   "apps/desktop/src/shared/components/RoutingPicker/AxesSection.tsx": 2,
   "apps/desktop/src/shared/components/RoutingPicker/EffortChips.tsx": 1,
   "apps/desktop/src/shared/components/RoutingPicker/ModelVisibilityLink.tsx": 3,

@@ -32,47 +32,37 @@ Keep a task moving when a provider runs out. With another eligible provider conn
 
 When no provider can take the turn, because you pinned the model or only one provider is connected, the stopped turn offers **Continue at 18:40** (the reset time the provider gave) next to **Retry**. Nothing starts until you click it. After the click the turn waits and starts at that time, and **Cancel** takes it back. Goodboy has to stay open for it to start, and a new message to the same agent drops the offer.
 
-### Provider order and Auto
+### Provider order and weights
 
-Choose which providers a workspace uses and in what order. Open **Settings › This workspace › Models**.
+Choose which providers a workspace uses and in what order, and which models count as heavy, standard or light. Open **Settings › This workspace › Models**. The page has three bands.
 
-#### Provider order
+#### Providers
 
-**Provider order** lists your providers. Set each one to **On**, **Backup only** or **Off**.
+**Providers** lists the providers the Lead can work on, in order. Set each one to **On**, **Backup only** or **Off**, and drag a row, or press Alt and an arrow, to move it. The first provider that is On is the default for new work, and one past 80% of its limit goes after the others. A provider that only chats sits under **Chat only**, and one you haven't connected sits under **Not connected**, with **Open Connections**.
 
-**Provider priority** decides which provider wins when several fit:
+#### Models by weight
 
-- **By order** lets your order win, and a provider at 80% of its limit goes after the rest. New workspaces start here.
-- **By load** picks the provider that has used the least of its limit, then the one with fewer recent agents, then your order.
+**Models by weight** has three columns, **Heavy**, **Standard** and **Light**. Each model sits in the column of its weight, grouped by provider and line, newest first. A line above the column says how many of its models have room. Only the newest version of each line is on. Older versions sit under **Older versions**, off, and you turn them on one by one. A model that is off here is off in every picker.
 
-Under the order, three lines help you read the state:
+Move a model with **Move to Heavy**, **Move to Standard** or **Move to Light** in its menu. **Back to shipped weight** undoes one move and **Reset to shipped weights** undoes them all. A filter above the columns shows **All** or only the providers you choose, and models of a provider that isn't connected never show.
 
-- **Room right now** shows how much each provider has used, marked estimated when it gives no reading.
-- **Never picked** lists what a pick can never land on.
-- **Last 5 hours** counts the agents on each provider.
+#### Lead and chats
 
-#### What Auto picks
+**Lead model** is the model the Lead runs on, and **New chats** is the model a new chat starts with. Both end in **Back to Auto**.
 
-Each role shows what Auto picks for it: the model with its mark, the effort, and Auto or Pinned. A pin that can't run shows a warning glyph with the reason in its tooltip. One line above the roles offers **Back to Auto** for those pins.
+#### How the Lead picks
 
-Auto also sizes each agent by its step. Open a role to read what a small, a normal and a large step run. The same view lists the candidates the Lead picks from right now, with a check on the one your priority prefers. Each background task shows the model it uses.
+No page sets a model or an effort per role. When the Lead hands work to an agent, it asks for a weight, **Heavy** for a hard job and **Light** for a small one. It also asks for an effort that weight offers. Goodboy picks the first model of that weight with room, in your order, and lowers the effort to what that model supports. The agent's page says what it asked, what ran and why. When no model of the weight can run, the Lead hears which weight can.
 
 #### Older plan runs
 
-While the workspace has an older plan run, the **Older plan runs** band of **Workflows › Every run** sets its orchestrator's model. **Models in older plan runs** in the same band is off by default. Turn it on to let that orchestrator name the model of each step. Otherwise it says how hard the step is and Goodboy picks.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-fallback-auto-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-fallback-auto-light.webp" alt="Settings › Models: the line When a provider is out with Claude, Codex and Cursor as backup, the New chats row, and the agents Scout, Debugger and Planner, Implementer, Tester and Resolver, then Reviewer, Docs, Report and Wireframe, each with its model, effort and an Auto picker">
-</picture>
-
-<sub>Screenshot from Goodboy 0.40.1</sub>
+While the workspace has an older plan run, the **Older plan runs** band of **Workflows › Run defaults** has **Models in older plan runs**, off by default. Turn it on to let that orchestrator name the model of each step. Otherwise it says how hard the step is and Goodboy picks.
 
 ### Your own provider
 
 Add any service that answers like the OpenAI API, such as a gateway, a hosted model or a local server. Open **Connections**, **Providers**, then **Add a provider**, and give it a name, a base URL and a key. **Test the key** asks the service for its models first. When it refuses, you see its host and status and nothing is saved. Then untick or rename models, and add a price per million tokens if you know it. Without a price, spend says price unknown.
 
-The key stays in your system keychain, and a provider you add stays off for Auto until you turn it on in **Provider order**.
+The key stays in your system keychain, and a provider you add stays off for Auto until you turn it on in **Providers**.
 
 ### Custom agents
 
@@ -88,7 +78,7 @@ Pick a model with the reason next to it. The picker leads with **Auto** and what
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-model-picker-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-model-picker-light.webp" alt="The model picker opened on the Orchestrator row in Models: Auto with what it resolves to now, then Provider icons, Model chips Haiku, Sonnet, Opus and Fable, Version 4.6, 5 and 5.5, and Effort from Low to Max">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-model-picker-light.webp" alt="The model picker open: Auto with what it resolves to now, then Provider icons, Model chips Haiku, Sonnet, Opus and Fable, Version 4.6, 5 and 5.5, and Effort from Low to Max">
 </picture>
 
 <sub>Screenshot from Goodboy 0.40.1</sub>

@@ -1,5 +1,5 @@
 import type { AgentRole, ProviderId, StepSize } from '@goodboy/types';
-import { AUTO_RESUMING_PROVIDERS, AUTO_WRITER_CHILD_PROVIDERS } from '../../auto/providers';
+import { AUTO_RESUMING_PROVIDERS, AUTO_UNCONFINED_WRITER_PROVIDERS } from '../../auto/providers';
 import { AUTO_WRITER_ROLES } from '../../auto/roles';
 import { RUNGS, type Rung } from '../autoRouting/effortLadder';
 import { rungForStep } from '../autoRouting/slotRungs';
@@ -202,20 +202,14 @@ type GuardLinesParams = TableParams & {
 
 const writerLine = ({ roles, scope, shown }: GuardLinesParams): ReadonlyArray<string> => {
   const writers = roles.filter((role) => AUTO_WRITER_ROLES.some((writer) => writer === role));
-  const isLimited = shown.some(
-    (line) => !AUTO_WRITER_CHILD_PROVIDERS.some((provider) => provider === line.provider),
-  );
-  if (scope !== 'helper' || writers.length === 0 || !isLimited) {
+  const unconfined = shown
+    .map((line) => line.provider)
+    .filter((provider) => AUTO_UNCONFINED_WRITER_PROVIDERS.some((other) => other === provider));
+  if (scope !== 'helper' || writers.length === 0 || unconfined.length === 0) {
     return [];
   }
-  const allowed = shown
-    .map((line) => line.provider)
-    .filter((provider) => AUTO_WRITER_CHILD_PROVIDERS.some((writer) => writer === provider));
-  if (allowed.length === 0) {
-    return [`Agents that write code (${writers.join(', ')}) have no provider right now.`];
-  }
   return [
-    `Agents that write code (${writers.join(', ')}) run on ${joinWords({ words: allowed })} only.`,
+    `Agents that write code (${writers.join(', ')}) never run on ${joinWords({ words: unconfined })}, which cannot be confined to a worktree.`,
   ];
 };
 

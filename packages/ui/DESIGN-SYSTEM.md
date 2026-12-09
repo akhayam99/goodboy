@@ -522,8 +522,7 @@ A group is a `SectionLabel` title and its rows on the page background:
 `Band` is flat by default, with 8 between title and rows and between rows, and
 `variant="card"` is the one filled surface, for a true list, with no border and
 no shadow. `SectionHeader` shows its `hint` as a tooltip on the title, never as
-a line. `SectionBlock` is a title with its content 8 below, for a drawer. A
-`FieldRow` reads label `text-ui` in foreground over help `text-meta` in muted,
+a line. A `FieldRow` reads label `text-ui` in foreground over help `text-meta` in muted,
 and every control ends on the right edge of one fixed-width trailing cell.
 
 Nine roles, no more. What an agent says is `text-prose`; what the machine

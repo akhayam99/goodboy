@@ -181,7 +181,7 @@ or worktree, a history rewrite, a push, a pull request) and work that needs
 another model (a heavy plan, a review of a large diff) is handed over. A small
 change is at most 2 known files, about 30 changed lines, no new file, no
 dependency and no protected file. The Lead hands it to one agent (Implementer,
-Docs, Tester or CI fixer) with `"difficulty":"light"`, at every level: no
+Docs, Tester or CI fixer) with `"weight":"light"`, at every level: no
 Planner, no Reviewer and no Lead turn after it. The app decides solo from the
 facts (`runMoveOf`): the agent is a light writer with no `publish`, no other
 agent is open or in its batch, and a continued agent (`retryOf`) counts as the

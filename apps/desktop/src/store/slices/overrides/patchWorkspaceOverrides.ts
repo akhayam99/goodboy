@@ -36,6 +36,7 @@ const EMPTY_OVERRIDES: OverrideSettings = {
   afterMerge: null,
   defaultBranchTemplate: null,
   workflowRules: null,
+  modelWeights: null,
 };
 
 type MergeParams = {
@@ -66,6 +67,7 @@ export const mergeWorkspaceOverrides = ({ base, patch }: MergeParams): OverrideS
     afterMerge: pick('afterMerge'),
     defaultBranchTemplate: pick('defaultBranchTemplate'),
     workflowRules: pick('workflowRules'),
+    modelWeights: pick('modelWeights'),
   };
 };
 

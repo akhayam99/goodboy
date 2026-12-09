@@ -1,4 +1,5 @@
 import type { WorkspaceId } from './ids';
+import type { ModelWeights } from './model-weights';
 import type { ProviderPolicy } from './provider-policy';
 import type { ProviderId } from './provider-registry';
 import type { ProviderBindings, RoleModelPreferences, TaskModelPreferences } from './settings';
@@ -46,6 +47,7 @@ export type ConfigBundleWorkspaceOverrides = Readonly<{
   afterMerge?: string | null;
   defaultBranchTemplate?: string | null;
   workflowRules?: WorkflowRules | null;
+  modelWeights?: ModelWeights | null;
 }>;
 
 export type ConfigBundleWorkspace = Readonly<{

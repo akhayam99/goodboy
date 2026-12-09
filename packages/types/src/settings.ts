@@ -1,4 +1,5 @@
 import type { WorkflowId } from './ids';
+import type { ModelWeights } from './model-weights';
 import type { ProviderPolicy } from './provider-policy';
 import type { EffortLevel, ProviderId } from './provider-registry';
 import type { AgentRole } from './workflow';
@@ -79,6 +80,7 @@ export type OverrideSettings = Readonly<{
   resolveCommitStyle: ResolveCommitStyle | null;
   afterMerge: AfterMergeRule | null;
   workflowRules?: WorkflowRules | null;
+  modelWeights?: ModelWeights | null;
 }>;
 
 export const REPLY_VOICES = ['terse', 'friendly', 'formal', 'mine'] as const;
