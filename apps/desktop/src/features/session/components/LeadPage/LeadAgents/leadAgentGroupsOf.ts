@@ -13,10 +13,10 @@ type Groups = {
   readonly finished: ReadonlyArray<Agent>;
 };
 
-const isActive = ({ agent }: ActiveParams): boolean =>
+const isInFlight = ({ agent }: ActiveParams): boolean =>
   agent.status === 'running' || agent.status === 'pending';
 
 export const leadAgentGroupsOf = ({ agents }: Params): Groups => ({
-  active: agents.filter((agent) => isActive({ agent })),
-  finished: agents.filter((agent) => !isActive({ agent })),
+  active: agents.filter((agent) => isInFlight({ agent })),
+  finished: agents.filter((agent) => !isInFlight({ agent })),
 });

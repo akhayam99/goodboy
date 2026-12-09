@@ -10,7 +10,7 @@ type KindParams = {
   readonly kind: MonitoringAlert['kind'];
 };
 
-const countOf = ({ alerts, kind }: KindParams): number =>
+const alertCountOf = ({ alerts, kind }: KindParams): number =>
   alerts.filter((alert) => alert.kind === kind).length;
 
 export const alertSummaryOf = ({ alerts }: Params): string | null => {
@@ -18,7 +18,7 @@ export const alertSummaryOf = ({ alerts }: Params): string | null => {
   if (worst === undefined) {
     return null;
   }
-  const count = countOf({ alerts, kind: worst.kind });
+  const count = alertCountOf({ alerts, kind: worst.kind });
   const many = count !== 1;
   switch (worst.kind) {
     case 'hot':
