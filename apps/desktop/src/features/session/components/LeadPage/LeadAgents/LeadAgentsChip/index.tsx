@@ -1,4 +1,4 @@
-import { AnchoredPopover, Button, StateDot, cn, useDropdown } from '@goodboy/ui';
+import { AnchoredPopover, Button, EmptyLine, StateDot, cn, useDropdown } from '@goodboy/ui';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../../store';
 import { LeadAgentsRows } from '../LeadAgentsRows';
@@ -51,7 +51,7 @@ export const LeadAgentsChip = ({ sessionId, rootAgentId }: Props) => {
       }
     >
       {agents.length === 0 ? (
-        <p className="text-meta text-muted-foreground">No agents for now.</p>
+        <EmptyLine>No agents for now.</EmptyLine>
       ) : (
         <LeadAgentsRows
           sessionId={sessionId}
