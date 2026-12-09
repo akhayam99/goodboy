@@ -39,6 +39,13 @@ A session worktree keeps its index, `HEAD` and `rebase-merge` in `<repo>/.git/wo
 
 Never use `--force` for a read-only job: it grants shell and write rights.
 
+### A Cursor MCP call needs an allow rule, not a force flag
+
+A headless Cursor run denies every MCP tool call that has no `Mcp(server:tool)`
+allow rule, and the call looks like a sign-in problem. The rules live in the
+per-run config of `cursor_config.rs` (`MCP_READ_ALLOWLIST`, read tools only).
+A new server or tool goes into that table with its test, never behind `--force`.
+
 ### A Claude allow rule names a path, never a variable
 
 Claude refuses a Bash command holding a variable, even an allowed one ("A variable in this command can't be checked before it runs"), so a rule names an absolute path, never `$GOODBOY_BIN`. Test a confinement with a command that writes: Claude allows `ls` without a rule.

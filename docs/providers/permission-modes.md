@@ -68,6 +68,29 @@ trusted or absent ([cli-flags.md](cli-flags.md#repository-agent-config)); `--for
 `--trust`, so an older CLI keeps working. The first version that lists `--trust`
 has not been checked.
 
+## Cursor MCP tools in a headless run
+
+A headless `cursor-agent` run has no prompt, so an MCP tool call outside the
+allow list is denied. With `approvalMode` set to `allowlist` the user's
+`permissions.allow` often holds only `Shell(ls)`.
+
+Every Cursor run starts with its own `CURSOR_CONFIG_DIR`: `cursor-max-mode` with
+Max Mode on, `cursor-run` otherwise, both under the Goodboy cache folder
+(`cursor_config.rs`). It is a copy of the user's `cli-config.json` plus
+`Mcp(<server>:<tool>)` allow rules from one table, `MCP_READ_ALLOWLIST`:
+
+- Figma: `create_session`, `get_screenshot`, `get_metadata`,
+  `get_design_context`, `get_variable_defs`, `whoami`
+- Linear: `get_*` and `list_*` tools only (issues, comments, projects, teams,
+  users, statuses, labels, cycles, documents)
+- Each entry covers the key in the user's `mcp.json` (`figma`) and the key of the
+  marketplace plugin (`plugin-figma-figma`)
+- No role gets a write tool, and no run passes `--force`. The table does not read
+  the model or the provider; the test refuses a tool that is not a read
+- The user's own `~/.cursor/cli-config.json` is never written
+
+The Linear tool names come from Linear's public MCP tool list, not from a run.
+
 ## Why Ask first asks after the fact
 
 - Claude answers a permission prompt in `--print` only through a host. With

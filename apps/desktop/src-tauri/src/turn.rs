@@ -350,14 +350,14 @@ where
     })
 }
 
-fn max_mode_config_dir_for(binary: &str, cursor_max_mode: bool) -> Option<std::path::PathBuf> {
+fn run_config_dir_for(binary: &str, cursor_max_mode: bool) -> Option<std::path::PathBuf> {
     let name = std::path::Path::new(binary)
         .file_name()
         .and_then(|value| value.to_str());
-    if name != Some("cursor-agent") || !cursor_max_mode {
+    if name != Some("cursor-agent") {
         return None;
     }
-    crate::cursor_config::max_mode_config_dir()
+    crate::cursor_config::run_config_dir(cursor_max_mode)
 }
 
 type SpawnedTurn = (
@@ -442,7 +442,7 @@ fn spawn_one<E: TurnEmitter>(
         let _ = carry.seed();
     }
 
-    if let Some(directory) = max_mode_config_dir_for(args.binary, args.cursor_max_mode) {
+    if let Some(directory) = run_config_dir_for(args.binary, args.cursor_max_mode) {
         command.env("CURSOR_CONFIG_DIR", directory);
     }
 
@@ -2093,9 +2093,9 @@ mod tests {
     }
 
     #[test]
-    fn max_mode_config_dir_is_cursor_only_and_opt_in() {
-        assert!(max_mode_config_dir_for("claude", true).is_none());
-        assert!(max_mode_config_dir_for("/usr/local/bin/cursor-agent", false).is_none());
+    fn run_config_dir_is_cursor_only() {
+        assert!(run_config_dir_for("claude", true).is_none());
+        assert!(run_config_dir_for("codex", false).is_none());
     }
 
     #[test]
