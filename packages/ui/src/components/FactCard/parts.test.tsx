@@ -36,6 +36,20 @@ describe('the fact card parts', () => {
     expect(screen.getByTestId('words').textContent).toBe('Running');
   });
 
+  it('starts the words at the left edge and trails the glyph when asked', () => {
+    render(
+      <FactCardState
+        glyph={<i data-testid="glyph" />}
+        words={<b data-testid="words">Running</b>}
+        isGlyphTrailing
+      />,
+    );
+
+    const line = screen.getByTestId('words').closest('div');
+    expect(line?.firstElementChild?.contains(screen.getByTestId('words'))).toBe(true);
+    expect(line?.lastElementChild?.contains(screen.getByTestId('glyph'))).toBe(true);
+  });
+
   it('caps the label column so a long label cuts and the value stays visible', () => {
     render(
       <FactCardFacts

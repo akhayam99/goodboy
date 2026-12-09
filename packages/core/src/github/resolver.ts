@@ -8,6 +8,7 @@ import { ownValue } from '../ownValue';
 import { classifyGhFailure } from './classifyGhFailure';
 import type { GhJsonShape, GhRunner, GhRunOptions } from './gh';
 import { GhCliError, runJson } from './gh';
+import { isPullRequestGone } from './isPullRequestGone';
 import { fetchMergeQueuePlacements, type MergeQueuePlacement } from './merge-queue';
 
 export const PR_FIELDS = [
@@ -323,6 +324,42 @@ export const viewPullRequest = async ({
   } catch (err) {
     if (err instanceof GhCliError) {
       return null;
+    }
+    throw err;
+  }
+};
+
+export type PullRequestLookup =
+  { readonly kind: 'found'; readonly pr: PullRequestState } | { readonly kind: 'gone' };
+
+type LookupFieldsParams = {
+  readonly fields: ReadonlyArray<string>;
+};
+
+export const lookupPullRequest = async ({
+  runner,
+  repo,
+  number,
+  opts = {},
+}: ViewPullRequestParams): Promise<PullRequestLookup> => {
+  const argsFor = ({ fields }: LookupFieldsParams) => [
+    'pr',
+    'view',
+    String(number),
+    '--repo',
+    repo,
+    '--json',
+    fields.join(','),
+  ];
+  try {
+    const read = await readPrJson<RawPullRequest>({ runner, argsFor, opts, shape: 'object' });
+    return {
+      kind: 'found',
+      pr: toPullRequestState({ raw: read.value, checksUnknown: read.checksUnknown }),
+    };
+  } catch (err) {
+    if (err instanceof GhCliError && isPullRequestGone({ stderr: err.stderr })) {
+      return { kind: 'gone' };
     }
     throw err;
   }

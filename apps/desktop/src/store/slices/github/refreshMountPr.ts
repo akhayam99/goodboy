@@ -29,6 +29,7 @@ import { githubRequestHost, githubRequestIdentity, toMountPullRequestLink } from
 import { type MountPrFetch } from './resolveSessionPrFetch';
 import { syncBranchRefToPr } from './syncBranchRefToPr';
 import type { GetFn, SetFn } from './types';
+import { verifiedPullRequestOf } from './verifiedPullRequestOf';
 
 export type RefreshPrOptions = {
   readonly mountId?: MountId;
@@ -181,11 +182,31 @@ export const refreshMountPr = async ({
                   },
           };
         }
-        const fetched =
+        const listed =
           wanted === null && opts?.prefetched !== undefined
             ? opts.prefetched
             : await listPrsForBranch(tauriGhRunner, repository, branch, ghOptions);
         const observedAt = new Date().toISOString() as IsoDateTime;
+        const known = knownRequestOf({ existing, branch: mount.branch, repository });
+        const unconfirmed =
+          listed.length === 0 &&
+          requested === null &&
+          known !== null &&
+          known.state !== 'closed' &&
+          known.state !== 'merged'
+            ? known
+            : null;
+        const fetched =
+          unconfirmed === null
+            ? listed
+            : [
+                await verifiedPullRequestOf({
+                  repository,
+                  known: unconfirmed,
+                  opts: ghOptions,
+                  observedAt,
+                }),
+              ];
         const nextLinks = await syncRequestLinks<PullRequestState>({
           get,
           sessionId,
@@ -207,8 +228,6 @@ export const refreshMountPr = async ({
           return { kind: 'stale' };
         }
         const prs = mergeRequests({ fetched, links: nextLinks });
-        const known = knownRequestOf({ existing, branch: mount.branch, repository });
-        const isKeptOnEmpty = fetched.length === 0 && known !== null;
         const canonical =
           requested === null ? (fetched[0] ?? known) : (existing?.pr ?? fetched[0] ?? null);
         const selected = get().mountSelectedPr?.[mountId] ?? null;
@@ -261,10 +280,9 @@ export const refreshMountPr = async ({
               detailError: hasDisplayedChanged ? null : (current?.detailError ?? null),
             };
           },
-          ...(requested === null &&
-            !isKeptOnEmpty && {
-              after: () => persistBranchCache({ repository, branch, pr: canonical }),
-            }),
+          ...(requested === null && {
+            after: () => persistBranchCache({ repository, branch, pr: canonical }),
+          }),
         };
       },
       failedEntry: ({ current, error }) => ({

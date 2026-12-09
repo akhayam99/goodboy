@@ -17,9 +17,18 @@ type ListPrs = (
   opts: Readonly<Record<string, unknown>>,
 ) => Promise<ReadonlyArray<PullRequestState>>;
 
+type PullRequestLookup =
+  { readonly kind: 'found'; readonly pr: PullRequestState } | { readonly kind: 'gone' };
+
+type Lookup = (params: {
+  readonly repo: string;
+  readonly number: number;
+}) => Promise<PullRequestLookup>;
+
 const h = vi.hoisted(() => ({
   detectRepoSlug: vi.fn(async () => null as string | null),
   listPrsForBranch: vi.fn<ListPrs>(async () => []),
+  lookupPullRequest: vi.fn<Lookup>(async (): Promise<PullRequestLookup> => ({ kind: 'gone' })),
   fetchLinkedIssues: vi.fn(async () => []),
   links: [] as Array<MountPullRequestLink>,
 }));
@@ -27,6 +36,7 @@ const h = vi.hoisted(() => ({
 vi.mock('@goodboy/core/github', () => ({
   detectRepoSlug: h.detectRepoSlug,
   listPrsForBranch: h.listPrsForBranch,
+  lookupPullRequest: h.lookupPullRequest,
   fetchLinkedIssues: h.fetchLinkedIssues,
   toCachedPullRequest: vi.fn(() => null),
 }));
@@ -150,6 +160,7 @@ const harness = (mounts: ReadonlyArray<unknown>) => {
     sessionProjectPrs: {},
     sessionSelectedPrNumber: {},
     recordSessionEventOnce: vi.fn(async () => undefined),
+    runAfterMergeCleanup: vi.fn(async () => ({ kind: 'kept' })),
   };
   const set = ((updater: unknown) => {
     const changes =
@@ -179,6 +190,8 @@ beforeEach(() => {
   h.detectRepoSlug.mockResolvedValue(null);
   h.listPrsForBranch.mockReset();
   h.listPrsForBranch.mockResolvedValue([]);
+  h.lookupPullRequest.mockReset();
+  h.lookupPullRequest.mockResolvedValue({ kind: 'gone' });
   h.fetchLinkedIssues.mockReset();
   h.fetchLinkedIssues.mockResolvedValue([]);
 });
@@ -300,19 +313,119 @@ describe('refreshSessionPr across mounts', () => {
     expect(kinds).toEqual(['pr_discovered']);
   });
 
-  it('keeps the known request when a later poll of the same branch answers empty', async () => {
-    const { state, set, get } = harness([
-      mountView({ id: M1, branch: 'hl/feat-center-home-page' }),
-    ]);
+  describe('when a poll answers empty for a known request', () => {
+    const BRANCH = 'hl/feat-center-home-page';
+
+    const knownDraft = async () => {
+      const seeded = harness([mountView({ id: M1, branch: BRANCH })]);
+      h.listPrsForBranch.mockResolvedValueOnce([
+        { ...makePr({ number: 9966, branch: BRANCH }), isDraft: true, state: 'draft' },
+      ]);
+      await refreshSessionPr(seeded.set, seeded.get)(SESSION_ID);
+      h.listPrsForBranch.mockResolvedValueOnce([]);
+      return seeded;
+    };
+
+    it('marks the request closed and not a draft when the host cannot find it', async () => {
+      const { state, set, get } = await knownDraft();
+      h.lookupPullRequest.mockResolvedValueOnce({ kind: 'gone' });
+
+      await refreshSessionPr(set, get)(SESSION_ID, { force: true });
+
+      expect(h.lookupPullRequest).toHaveBeenCalledWith(
+        expect.objectContaining({ repo: 'acme/web', number: 9966 }),
+      );
+      expect(mountGithubOf(state, M1)?.pr).toMatchObject({
+        number: 9966,
+        state: 'closed',
+        isDraft: false,
+      });
+      expect(mountGithubOf(state, M1)?.error).toBeNull();
+      expect(h.links.find((link) => link.prNumber === 9966)?.state).toBe('closed');
+    });
+
+    it('takes the closed state the host reports for the request', async () => {
+      const { state, set, get } = await knownDraft();
+      h.lookupPullRequest.mockResolvedValueOnce({
+        kind: 'found',
+        pr: makePr({ number: 9966, branch: BRANCH, state: 'closed' }),
+      });
+
+      await refreshSessionPr(set, get)(SESSION_ID, { force: true });
+
+      expect(mountGithubOf(state, M1)?.pr?.state).toBe('closed');
+      expect(h.links.find((link) => link.prNumber === 9966)?.state).toBe('closed');
+    });
+
+    it('takes the merged state the host reports for the request', async () => {
+      const { state, set, get } = await knownDraft();
+      h.lookupPullRequest.mockResolvedValueOnce({
+        kind: 'found',
+        pr: makePr({ number: 9966, branch: BRANCH, state: 'merged' }),
+      });
+
+      await refreshSessionPr(set, get)(SESSION_ID, { force: true });
+
+      expect(mountGithubOf(state, M1)?.pr?.state).toBe('merged');
+      expect(h.links.find((link) => link.prNumber === 9966)?.state).toBe('merged');
+    });
+
+    it('keeps the request open when the host still has it open', async () => {
+      const { state, set, get } = await knownDraft();
+      h.lookupPullRequest.mockResolvedValueOnce({
+        kind: 'found',
+        pr: makePr({ number: 9966, branch: BRANCH }),
+      });
+
+      await refreshSessionPr(set, get)(SESSION_ID, { force: true });
+
+      expect(mountGithubOf(state, M1)?.pr).toMatchObject({ number: 9966, state: 'open' });
+    });
+
+    it('keeps the old state and the error when the lookup fails on the network', async () => {
+      const { state, set, get } = await knownDraft();
+      h.lookupPullRequest.mockRejectedValueOnce(new Error('network down'));
+
+      await refreshSessionPr(set, get)(SESSION_ID, { force: true });
+
+      expect(mountGithubOf(state, M1)?.pr).toMatchObject({ number: 9966, state: 'draft' });
+      expect(mountGithubOf(state, M1)?.error).toBe('network down');
+      expect(h.links.find((link) => link.prNumber === 9966)?.state).toBe('draft');
+    });
+
+    it('does not ask the host again about a request it already settled', async () => {
+      const { state, set, get } = await knownDraft();
+      h.lookupPullRequest.mockResolvedValueOnce({ kind: 'gone' });
+      await refreshSessionPr(set, get)(SESSION_ID, { force: true });
+      h.lookupPullRequest.mockClear();
+      h.listPrsForBranch.mockResolvedValueOnce([]);
+
+      await refreshSessionPr(set, get)(SESSION_ID, { force: true });
+
+      expect(h.lookupPullRequest).not.toHaveBeenCalled();
+      expect(mountGithubOf(state, M1)?.pr?.state).toBe('closed');
+    });
+  });
+
+  it('drops the answer of an older poll that finishes after a newer one', async () => {
+    const { state, set, get } = harness([mountView({ id: M1, branch: 'ak/topic' })]);
+    let releaseOlder: (prs: ReadonlyArray<PullRequestState>) => void = () => undefined;
+    h.listPrsForBranch.mockImplementationOnce(
+      () =>
+        new Promise<ReadonlyArray<PullRequestState>>((resolve) => {
+          releaseOlder = resolve;
+        }),
+    );
     h.listPrsForBranch.mockResolvedValueOnce([
-      makePr({ number: 9995, branch: 'hl/feat-center-home-page' }),
+      makePr({ number: 31, branch: 'ak/topic', state: 'merged' }),
     ]);
-    await refreshSessionPr(set, get)(SESSION_ID);
 
-    h.listPrsForBranch.mockResolvedValueOnce([]);
+    const older = refreshSessionPr(set, get)(SESSION_ID);
     await refreshSessionPr(set, get)(SESSION_ID, { force: true });
+    releaseOlder([makePr({ number: 31, branch: 'ak/topic' })]);
+    await older;
 
-    expect(mountGithubOf(state, M1)?.pr?.number).toBe(9995);
+    expect(mountGithubOf(state, M1)?.pr?.state).toBe('merged');
   });
 
   it('keeps the known request when a later poll fails', async () => {
