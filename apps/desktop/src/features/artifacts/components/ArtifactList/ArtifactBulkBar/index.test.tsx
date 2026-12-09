@@ -169,8 +169,15 @@ describe('artifact bulk bar', () => {
     mountList();
     await waitFor(() => expect(screen.queryAllByRole('checkbox')).toHaveLength(3));
 
-    fireEvent.click(boxOf(FIRST));
-    fireEvent.click(boxOf(THIRD), { shiftKey: true });
+    const boxes = screen.getAllByRole('checkbox');
+    const top = boxes[0];
+    const bottom = boxes[2];
+    if (top === undefined || bottom === undefined) {
+      throw new Error('the list shows three rows');
+    }
+    fireEvent.click(top);
+    expect(screen.getByText('1 selected')).not.toBeNull();
+    fireEvent.click(bottom, { shiftKey: true });
     expect(screen.getByText('3 selected')).not.toBeNull();
 
     fireEvent.keyDown(screen.getByTestId('artifact-list'), { key: 'Escape' });
