@@ -1,4 +1,4 @@
-import { useMemo, type ComponentProps, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { ChevronUp } from '@goodboy/ui/icons';
 import { Button, HeaderActions, ICON_SIZE, Notice, PaneTitleRow, Tooltip } from '@goodboy/ui';
 import type { PullRequestHost, PullRequestState, SessionId } from '@goodboy/types';
@@ -12,11 +12,9 @@ import { actionButtonStateOf } from '../../../actions/actionButtonStateOf';
 import type { BranchControls } from '../../hooks/useBranchControls';
 import { branchShownIdsOf, type BranchPrimary } from '../../branchPrimary';
 import { requestNounLabel } from '../../requestNounLabel';
-import { BRANCH_TAB_REGISTRY, isBranchReadOnly } from '../../branchTabs';
+import { BRANCH_TAB_REGISTRY } from '../../branchTabs';
 import { FoldedTabPill } from '../../../../shared/components/FoldedTabPill';
-import { BranchRunningPorts } from '../BranchRunningPorts';
 import { BranchOverflow } from './BranchOverflow';
-import { BranchTools } from './BranchTools';
 import { BranchStateChip } from './BranchStateChip';
 
 type Props = {
@@ -32,7 +30,6 @@ type Props = {
   readonly isActive?: boolean;
   readonly canEditTitle: boolean;
   readonly line?: ReactNode;
-  readonly running?: Pick<ComponentProps<typeof BranchRunningPorts>, 'session' | 'mount'>;
   readonly onMutated: () => void;
 };
 
@@ -55,7 +52,6 @@ export const BranchHeader = ({
   isActive = true,
   canEditTitle,
   line = null,
-  running,
   onMutated,
 }: Props) => {
   const primary = isStepHidden ? null : controls.primary;
@@ -120,7 +116,6 @@ export const BranchHeader = ({
     controls.sessionControls.confirming !== null;
   const primaryVariant = isYielding ? 'secondary' : 'primary';
   const prKind = pr === null ? 'none' : pullRequestKindOf({ state: pr.state, isDraft: pr.isDraft });
-  const isReadOnly = isBranchReadOnly({ state: prKind });
   return (
     <div className="relative flex min-w-0 flex-col gap-tight">
       <PaneTitleRow
@@ -140,46 +135,32 @@ export const BranchHeader = ({
         meta={
           titleEdit.isEditing ? (
             <span className="text-meta text-muted-foreground">Enter saves, Esc cancels</span>
-          ) : running === undefined ? (
-            line
           ) : (
-            <span className="flex min-w-0 items-center gap-tight">
-              {line}
-              <BranchRunningPorts
-                session={running.session}
-                mount={running.mount}
-                isActive={isActive}
-              />
-            </span>
+            line
           )
         }
         actions={
-          <div className="flex min-w-0 items-center gap-tight">
-            {running === undefined ? null : (
-              <BranchTools sessionId={sessionId} canStartRun={!isReadOnly} />
-            )}
-            <HeaderActions
-              secondary={
-                secondary === null
-                  ? null
-                  : buttonOf({ action: secondary, slot: 'secondary', variant: 'secondary' })
-              }
-              primary={
-                primary === null
-                  ? null
-                  : buttonOf({ action: primary, slot: 'primary', variant: primaryVariant })
-              }
-              overflow={
-                <BranchOverflow
-                  diffControls={controls.diffControls}
-                  pullRequestControls={controls.pullRequestControls}
-                  shownIds={shownIds}
-                  isRebaseStopOpen={controls.hasOpenRebaseStop}
-                  onPush={controls.pushFromMenu}
-                />
-              }
-            />
-          </div>
+          <HeaderActions
+            secondary={
+              secondary === null
+                ? null
+                : buttonOf({ action: secondary, slot: 'secondary', variant: 'secondary' })
+            }
+            primary={
+              primary === null
+                ? null
+                : buttonOf({ action: primary, slot: 'primary', variant: primaryVariant })
+            }
+            overflow={
+              <BranchOverflow
+                diffControls={controls.diffControls}
+                pullRequestControls={controls.pullRequestControls}
+                shownIds={shownIds}
+                isRebaseStopOpen={controls.hasOpenRebaseStop}
+                onPush={controls.pushFromMenu}
+              />
+            }
+          />
         }
       />
       {titleEdit.error !== null && (

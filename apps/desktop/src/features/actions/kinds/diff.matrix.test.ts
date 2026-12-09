@@ -41,7 +41,6 @@ const facts = (overrides: Partial<DiffFacts>): DiffFacts => ({
   rebaseConflict: null,
   autoBlockedReason: null,
   comments: 0,
-  canStartTurnsHere: false,
   isScribeWriting: false,
   blockers: [],
   editors: [],

@@ -289,8 +289,8 @@ A button or menu entry takes its verb from this table, and the old verb stays a
 - **Rebase on main**: brings the base in, with the base branch's own name.
   **Update 2** is for local clones only.
 - **Branch**: a line of work on a project. **New branch** starts one with its
-  worktree, **Switch branch** moves, **Close branch** finishes it; the branch and
-  its commits stay in the repository.
+  worktree, **Close branch** finishes it; the branch and its commits stay in the
+  repository.
 - **Start**: begin work from a thing, named after it (**Start from HBL-412**,
   **Start from #318**). **Review pull request** is the one exception. Pick the
   issue first with **Pick HBL-412**.

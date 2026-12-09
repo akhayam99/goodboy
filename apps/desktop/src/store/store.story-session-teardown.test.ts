@@ -320,32 +320,6 @@ describe('story: deleting a session that never did any work', () => {
 });
 
 describe('story: a branchless folder session lives and dies without git', () => {
-  it('never switches branch', async () => {
-    await seedLayout({
-      projects: [FOLDER_SPEC],
-      mounts: [
-        {
-          mountId: PROJECT_MOUNT_ID,
-          projectId: API_PROJECT_ID,
-          mountName: 'project',
-          worktreePath: `${CONTAINER_PATH}/project`,
-          branch: '',
-        },
-      ],
-      branch: '',
-      activeProjectId: API_PROJECT_ID,
-    });
-
-    await store.getState().changeSessionBranch(SESSION_ID, {
-      mountId: PROJECT_MOUNT_ID,
-      branch: 'main',
-      createNew: false,
-    });
-
-    expect(callsOf({ command: 'worktree_change_branch' })).toEqual([]);
-    expect(store.getState().sessionBranches[SESSION_ID]).toBe('');
-  });
-
   it('deletes without removing a git worktree, purging file versions instead', async () => {
     await seedLayout({
       projects: [FOLDER_SPEC],
@@ -398,35 +372,6 @@ describe('story: a branchless folder session lives and dies without git', () => 
 });
 
 describe('story: a repo-backed session keeps its git lifecycle', () => {
-  it('still switches the mount branch and updates its database row', async () => {
-    await seedLayout({
-      projects: [API_SPEC],
-      mounts: [API_MOUNT],
-      branch: API_BRANCH,
-      activeProjectId: API_PROJECT_ID,
-    });
-
-    await store
-      .getState()
-      .changeSessionBranch(SESSION_ID, { mountId: API_MOUNT_ID, branch: 'main', createNew: false });
-
-    expect(callsOf({ command: 'worktree_change_branch' })).toEqual([
-      {
-        args: {
-          repoPath: API_REPO_ROOT,
-          worktreePath: API_WORKTREE_PATH,
-          branch: 'main',
-          createNew: false,
-        },
-      },
-    ]);
-    const rows = await rowsOf<{ branch: string }>({
-      sql: 'SELECT branch FROM session_worktrees WHERE id = ?',
-      params: [API_MOUNT_ID],
-    });
-    expect(rows).toEqual([{ branch: 'main' }]);
-  });
-
   it('removes its mount worktree and the container on delete', async () => {
     await seedLayout({
       projects: [API_SPEC],
@@ -515,40 +460,6 @@ describe('story: a two-project session routes git work through the active mount'
         projectId: WEB_PROJECT_ID,
       }),
     );
-  });
-
-  it('changes the active mount branch and updates its database row', async () => {
-    await seedLayout({
-      projects: [API_SPEC, WEB_SPEC],
-      mounts: [API_MOUNT, WEB_MOUNT],
-      branch: API_BRANCH,
-      activeProjectId: WEB_PROJECT_ID,
-    });
-
-    await store.getState().changeSessionBranch(SESSION_ID, {
-      mountId: WEB_MOUNT_ID,
-      branch: 'gb/notify-relay-next',
-      createNew: false,
-    });
-
-    expect(callsOf({ command: 'worktree_change_branch' })).toEqual([
-      {
-        args: {
-          repoPath: WEB_REPO_ROOT,
-          worktreePath: WEB_WORKTREE_PATH,
-          branch: 'gb/notify-relay-next',
-          createNew: false,
-        },
-      },
-    ]);
-    const rows = await rowsOf<{ id: string; branch: string }>({
-      sql: 'SELECT id, branch FROM session_worktrees WHERE id IN (?, ?) ORDER BY id',
-      params: [API_MOUNT_ID, WEB_MOUNT_ID],
-    });
-    expect(rows).toEqual([
-      { id: WEB_MOUNT_ID, branch: 'gb/notify-relay-next' },
-      { id: API_MOUNT_ID, branch: API_BRANCH },
-    ]);
   });
 
   it('removes every mount worktree and the container directory on delete', async () => {

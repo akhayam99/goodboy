@@ -254,7 +254,7 @@ describe('one tree for every branch', () => {
     expect(rowButton('ledger-core', /#77/).hasAttribute('aria-current')).toBe(false);
   });
 
-  it('opens five rows from the row dots, and every row from a right click and Shift+F10', async () => {
+  it('opens four rows from the row dots, and every row from a right click and Shift+F10', async () => {
     seedTwoProjects({ status: worktreeStatusOf({ behind: 6 }) });
     await mountRail();
     const row = rowButton('payments-api', /#418/);
@@ -273,7 +273,7 @@ describe('one tree for every branch', () => {
     fireEvent.keyDown(row, { key: 'F10', shiftKey: true });
     const fromKeys = await menuLabels();
 
-    expect(fromDots.slice(1)).toEqual(['Open', 'Switch branch…', 'Copy', 'Close branch']);
+    expect(fromDots.slice(1)).toEqual(['Open', 'Copy', 'Close branch']);
     expect(fromClick.some((label) => label.includes('Rebase on main'))).toBe(true);
     expect(fromClick.length).toBeGreaterThan(fromDots.length);
     expect(fromClick.filter((label) => fromDots.includes(label))).toEqual(fromDots);
@@ -297,12 +297,11 @@ describe('one tree for every branch', () => {
     ).toBe('hidden');
   });
 
-  it('opens the put on a branch picker from the right click, which also offers the branch switch', async () => {
+  it('opens the put on a branch picker from the right click', async () => {
     seedTwoProjects({ status: worktreeStatusOf({}) });
     await mountRail();
 
     fireEvent.contextMenu(rowButton('payments-api', /#418/));
-    expect(await screen.findByRole('menuitem', { name: /Switch branch/ })).toBeDefined();
     fireEvent.click(await screen.findByRole('menuitem', { name: /Link work to this branch/ }));
     await settle();
 

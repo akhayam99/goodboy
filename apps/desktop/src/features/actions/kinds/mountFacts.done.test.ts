@@ -34,7 +34,6 @@ const factsFor = ({ state }: Params) =>
     status: worktreeStatusOf({ behind: 63, unmerged: 2, inProgress: 'rebase' }),
     remoteKind: 'github',
     comments: 0,
-    canStartTurnsHere: false,
     isScribeWriting: false,
     blockers: [],
     editors: [],

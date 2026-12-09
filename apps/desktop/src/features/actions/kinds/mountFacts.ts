@@ -48,7 +48,6 @@ export type MountFacts = {
   readonly rebaseConflict: MountRebaseConflict | null;
   readonly autoBlockedReason: string | null;
   readonly comments: number;
-  readonly canStartTurnsHere: boolean;
   readonly isScribeWriting: boolean;
   readonly blockers: ReadonlyArray<string>;
   readonly editors: ReadonlyArray<MountEditor>;
@@ -113,7 +112,6 @@ type Params = {
   readonly status: WorktreeStatus | null;
   readonly remoteKind: RemoteHostKind | null;
   readonly comments: number;
-  readonly canStartTurnsHere: boolean;
   readonly isScribeWriting: boolean;
   readonly blockers: ReadonlyArray<string>;
   readonly editors: ReadonlyArray<MountEditor>;
@@ -142,7 +140,6 @@ export const mountFacts = ({
   status,
   remoteKind,
   comments,
-  canStartTurnsHere,
   isScribeWriting,
   blockers,
   editors,
@@ -187,7 +184,6 @@ export const mountFacts = ({
     rebaseConflict: isDone ? null : rebaseConflict,
     autoBlockedReason,
     comments,
-    canStartTurnsHere,
     isScribeWriting,
     blockers,
     editors,

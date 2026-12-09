@@ -867,11 +867,7 @@ const WT_TOOLS = [
   'mount.openInTerminalApp menu',
 ];
 const WT_COPIES = ['mount.copyBranch menu', 'mount.copyPath menu'];
-const WT_HISTORY = [
-  'mount.rewriteHistory menu',
-  'mount.switchBranch chip',
-  'mount.putTaskOnBranch chip',
-];
+const WT_HISTORY = ['mount.rewriteHistory menu', 'mount.putTaskOnBranch chip'];
 const WT_CLOSE = ['mount.close menu', 'mount.closeKeepFolder menu'];
 const WT_PR = ['mount.openPullRequest inline', 'mount.openDiff inline'];
 
@@ -937,7 +933,6 @@ const MOUNT_STATES: ReadonlyArray<
       ...WT_TOOLS,
       "mount.rebase inline (2 files have changes that aren't committed. Commit or stash them first.)",
       "mount.rewriteHistory menu (2 files have changes that aren't committed. Commit or stash them first.)",
-      'mount.switchBranch chip (The 2 uncommitted changes would follow you. Commit or discard them first.)',
       'mount.putTaskOnBranch chip',
       ...WT_COPIES,
       ...WT_CLOSE,
@@ -973,7 +968,6 @@ const MOUNT_STATES: ReadonlyArray<
     [
       'mount.openPullRequest inline',
       ...WT_TOOLS,
-      'mount.switchBranch chip',
       'mount.putTaskOnBranch chip',
       ...WT_COPIES,
       ...['mount.cleanUp inline', ...WT_CLOSE],
@@ -986,27 +980,10 @@ const MOUNT_STATES: ReadonlyArray<
     [...WT_PR, ...WT_TOOLS, ...WT_HISTORY, ...WT_COPIES, ...WT_CLOSE],
   ],
   [
-    'new branch, no changes, one of two mounts',
-    {
-      pr: null,
-      mounts: [
-        LEDGER_MOUNT,
-        mountFixture({
-          mountId: 'mount-ledger-core-2' as MountId,
-          worktreePath: '/work/harborline/ledger-core-2',
-          branch: 'hl/payout-docs',
-        }),
-      ],
-    },
+    'new branch, no changes',
+    { pr: null },
     gitStatus({ ahead: 0 }),
-    [
-      ...WT_TOOLS,
-      'mount.switchBranch chip',
-      'mount.putTaskOnBranch chip',
-      'mount.startTurnsHere menu',
-      ...WT_COPIES,
-      ...WT_CLOSE,
-    ],
+    [...WT_TOOLS, 'mount.putTaskOnBranch chip', ...WT_COPIES, ...WT_CLOSE],
   ],
   [
     'worktree closed, files kept',
@@ -1019,9 +996,6 @@ const MOUNT_STATES: ReadonlyArray<
 describe('worktree row actions in every state, on the real store', () => {
   it.each(MOUNT_STATES)('%s', (_state, mountSeed, status, expected) => {
     seedMount(mountSeed);
-    if (_state.startsWith('new branch')) {
-      useAppStore.setState({ sessionActiveMount: { [SESSION]: 'mount-ledger-core-2' as MountId } });
-    }
     expect(slottedOf(mountRowTarget(status))).toEqual(expected);
   });
 });

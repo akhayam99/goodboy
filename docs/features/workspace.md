@@ -72,7 +72,7 @@ Live branches come first. Merged and closed ones fold into one **finished** line
 
 Click a branch to open its pages: pull request, comments, changes, commits and checks. A branch that is behind shows its **Rebase** line.
 
-The branch menu opens from the dots on the row, a right click or ⇧F10, and holds Rebase, Switch branch, Close branch and the rest.
+The branch menu opens from the dots on the row, a right click or ⇧F10, and holds Rebase, Close branch and the rest.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-worktrees-dark.webp">
@@ -286,7 +286,6 @@ This part is for contributors and agents who change the feature.
 - Address: `{ kind: 'monitoring', target: { workspaceId, projectId, branch } }` in `store/slices/navigation/studio.ts`. The same branch name in another workspace or repository never matches.
 - Ledger: every spawn records `agentId`, `runId` (the workflow run), `mountId` and the `branch` read from the worktree HEAD at spawn (`proc/ledger.rs`, `proc/git_head.rs`). Terminals and scripts take `mountId` from the session mount that holds their folder (`ledger::mount_id_in`). In memory only, no table. `process_ledger_list` reads each row at its mount's current folder (`session_worktrees` by `mountId`, else the recorded folder). `branchPath` says where the branch was confirmed on this read. `ledgerMountOf` prefers the recorded mount and branch over the mount's current branch, unless the ledger confirmed that branch outside the mount's current folder.
 - Branch rename: a gone branch follows a rename only through a `Branch: renamed` reflog line that names it (`git_head::renamed_to`), never through HEAD. The line must be dated at or after the process start, from a name not recreated since. It must sit after the reflog line seen at spawn (`git_head::reflog_mark`). The rename chain in that reflog must end at its own name. When no reflog still holds the spawn line (pruned or rewritten), the plain lookup without the spawn line runs instead. Without such a line the recorded name stays. The lookup runs with the ledger unlocked, reads each reflog back to the start only, and is cached until the ref folders change.
-- Branch page ports: `BranchRunningPorts` sits on the header meta line after the branch facts, `runningHereOf` over `selectPortRows`. The header shows a status dot and `n running`.
-- Branch hover card: `HoverCard` lists each port, opened through `PortLinkButton` and `openWebLink`. `useMonitorPolling` takes `isEnabled` (the Branch page passes `isActive`), and every caller joins one shared interval in `joinMonitorPoll`.
+- Polling: `useMonitorPolling` takes `isEnabled`, and every caller joins one shared interval in `joinMonitorPoll`.
 - Branch home: `branchHomeOf` finds the live mount of the same session and project that has the recorded branch checked out, or none. A removed worktree is never a link.
 - Ownership: `ownedMountsOf` merges `sessionMounts` with the hydrated `sessionProjectMounts`, and `selectPortRows` and the page both read it. `mountContaining` maps a process or terminal to the mount whose worktree holds its path (cwd included) and never matches a null path.
