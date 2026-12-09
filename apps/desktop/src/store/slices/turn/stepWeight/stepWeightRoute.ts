@@ -7,10 +7,11 @@ import {
   type WeightClass,
   type WorkflowModelPick,
 } from '@goodboy/types';
-import { stepWeightOf } from '../../../features/workflows/engine/stepWeightOf';
-import { readProviderAgentTurns } from '../../runtime/models/readProviderAgentTurns';
-import { selectCandidateInputs } from '../../runtime/models/selectCandidateInputs';
-import type { AppStore } from '../../store';
+import { stepWeightOf } from '../../../../features/workflows/engine/stepWeightOf';
+import { readProviderAgentTurns } from '../../../runtime/models/readProviderAgentTurns';
+import { selectCandidateInputs } from '../../../runtime/models/selectCandidateInputs';
+import { refusalOf } from './refusalOf';
+import type { AppStore } from '../../../store';
 
 export type StepWeightRoute =
   | Readonly<{
@@ -31,16 +32,6 @@ type Params = {
   readonly step: RoutedStep;
   readonly decided: WorkflowModelPick | null;
 };
-
-type RefusalParams = {
-  readonly weight: WeightClass;
-  readonly offer: WeightClass | null;
-};
-
-const refusalOf = ({ weight, offer }: RefusalParams): string =>
-  offer === null
-    ? `No ${weight} model can run this step now.`
-    : `No ${weight} model can run this step now. A ${offer} model has room: change the weight of the step.`;
 
 export const stepWeightRoute = async ({
   state,

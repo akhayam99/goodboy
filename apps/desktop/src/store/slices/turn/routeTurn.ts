@@ -21,7 +21,7 @@ import { selectModelOnProvider } from '../../runtime/models/selectModelOnProvide
 import { overrideOffNoticeMessage, type OverrideScope } from './overrideOffNoticeMessage';
 import { overrideScopeOf } from './overrideScopeOf';
 import { pickedTurnExecution } from './pickedTurnExecution';
-import { stepWeightRoute } from './stepWeightRoute';
+import { stepWeightRoute } from './stepWeight/stepWeightRoute';
 import { budgetRoutingNoticeMessage, budgetRoutingReason } from './budgetRoutingNoticeMessage';
 import { resolveTurnModelSelection } from './resolveTurnModelSelection';
 import { turnNodeRouting } from './turnNodeRouting';

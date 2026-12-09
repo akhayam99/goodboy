@@ -1,13 +1,13 @@
 // @vitest-environment node
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../storyHarness')).tauriEventModuleMock(),
+  (await import('../../../storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('../../../shared/lib/db', async () =>
-  (await import('../../storyHarness')).sqliteDbLibModuleMock(),
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../storyHarness')).sqliteDbLibModuleMock(),
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,7 +20,7 @@ import type {
   WorkflowModelPick,
 } from '@goodboy/types';
 import { EMPTY_OVERRIDES, aSession, aWorkspace } from '@goodboy/types/testing';
-import type { ProviderDisplayInfo } from '../../../features/providers/providers';
+import type { ProviderDisplayInfo } from '../../../../features/providers/providers';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -28,7 +28,7 @@ import {
   resetStoryStore,
   stubStoryInvoke,
   type StoryStore,
-} from '../../storyHarness';
+} from '../../../storyHarness';
 import { stepWeightRoute, type RoutedStep, type StepWeightRoute } from './stepWeightRoute';
 
 const WORKSPACE = aWorkspace({ name: 'Harborline' });
