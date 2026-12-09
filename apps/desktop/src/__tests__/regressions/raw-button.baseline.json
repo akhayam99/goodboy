@@ -79,8 +79,6 @@
   "apps/desktop/src/features/plans/components/PlanRow/PlanRowBody.tsx": 1,
   "apps/desktop/src/features/providers/components/CliGateLine.tsx": 1,
   "apps/desktop/src/features/providers/components/ProviderPolicyList/ProviderPolicyRow.tsx": 2,
-  "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/FallbackRow.tsx": 1,
-  "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/ProvidersInOrder.tsx": 1,
   "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/AccountGroup/index.tsx": 1,
   "apps/desktop/src/features/reports/components/ReportStudio/ReportOutlineNav.tsx": 1,
   "apps/desktop/src/features/resolve/components/FixCommentsDrawer/ModelChipPicker.tsx": 1,
