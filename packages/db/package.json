@@ -8,6 +8,10 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./parse-model-weights": {
+      "types": "./src/queries/parseModelWeights.ts",
+      "default": "./src/queries/parseModelWeights.ts"
+    },
     "./meetings": {
       "types": "./src/meetings.ts",
       "default": "./src/meetings.ts"

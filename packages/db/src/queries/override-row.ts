@@ -1,11 +1,11 @@
 import {
   AFTER_MERGE_RULES,
-  parseModelWeights,
   parseProviderPolicy,
   parseWorkflowRulesText,
   REPLY_VOICES,
   RESOLVE_COMMIT_STYLES,
 } from '@goodboy/types';
+import { parseModelWeights } from './parseModelWeights';
 import type {
   AfterMergeRule,
   ModelWeights,

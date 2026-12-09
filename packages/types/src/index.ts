@@ -156,12 +156,7 @@ export type {
   IntegrationBindingConfig,
   WorkspaceIntegrationProvider,
 } from './workspace';
-export {
-  MODEL_WEIGHT_VALUES,
-  parseModelWeights,
-  type ModelWeights,
-  type ModelWeightValue,
-} from './model-weights';
+export { MODEL_WEIGHT_VALUES, type ModelWeights, type ModelWeightValue } from './model-weights';
 export {
   DEFAULT_WORKFLOW_RULES,
   parseWorkflowRules,

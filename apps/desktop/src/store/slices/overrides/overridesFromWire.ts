@@ -1,4 +1,5 @@
-import { parseModelWeights, parseProviderPolicy, parseWorkflowRules } from '@goodboy/types';
+import { parseModelWeights } from '@goodboy/db/parse-model-weights';
+import { parseProviderPolicy, parseWorkflowRules } from '@goodboy/types';
 import type { OverrideSettings } from '@goodboy/types';
 
 export type WireOverrides = Omit<
