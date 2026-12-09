@@ -7,7 +7,8 @@ import type {
   OrchestratorModelOption,
   WorkflowRoutingAvailabilitySnapshot,
 } from '@goodboy/core/orchestrator';
-import type { ProviderId, WeightClass } from '@goodboy/types';
+import type { ProviderId } from '@goodboy/types';
+import type { WeightClass } from '@goodboy/types/weights';
 import { PROVIDER_LABEL } from '../../../../features/providers/providerLabel';
 import type { ProviderCooldowns } from '../../../../features/providers/routing';
 import { formatClock } from '../../../../shared/utils/time/formatClock';

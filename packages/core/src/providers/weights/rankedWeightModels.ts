@@ -1,4 +1,5 @@
-import type { CatalogModel, ProviderId, WeightClass } from '@goodboy/types';
+import type { CatalogModel, ProviderId } from '@goodboy/types';
+import type { WeightClass } from '@goodboy/types/weights';
 import { MODEL_CATALOGS } from '../catalogs';
 import { catalogDescriptor } from '../catalogDescriptor';
 import { isChoiceUsable } from '../autoRouting/modelForStep';

@@ -1,4 +1,5 @@
-import type { StepSize, WeightClass } from '@goodboy/types';
+import type { StepSize } from '@goodboy/types';
+import type { WeightClass } from '@goodboy/types/weights';
 
 type Params = {
   readonly size: StepSize | null | undefined;

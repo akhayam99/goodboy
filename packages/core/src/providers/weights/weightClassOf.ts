@@ -1,4 +1,5 @@
-import type { CatalogModel, WeightClass } from '@goodboy/types';
+import type { CatalogModel } from '@goodboy/types';
+import type { WeightClass } from '@goodboy/types/weights';
 import { modelWeightId } from './modelWeightId';
 import { WEIGHT_CLASS_BY_COST } from './weightClassByCost';
 import { WEIGHT_CLASS_BY_MODEL } from './weightClassByModel';

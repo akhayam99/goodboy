@@ -1,5 +1,6 @@
 import { MODEL_CATALOGS, weightClassOf, type ModelWeightOverrides } from '@goodboy/core/providers';
-import type { ProviderId, WeightClass } from '@goodboy/types';
+import type { ProviderId } from '@goodboy/types';
+import type { WeightClass } from '@goodboy/types/weights';
 
 type Params = {
   readonly provider: ProviderId | '' | null | undefined;

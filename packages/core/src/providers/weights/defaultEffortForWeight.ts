@@ -1,4 +1,5 @@
-import type { EffortLevel, ProviderId, WeightClass } from '@goodboy/types';
+import type { EffortLevel, ProviderId } from '@goodboy/types';
+import type { WeightClass } from '@goodboy/types/weights';
 import { isCuratedProvider } from '../autoRouting/defaults';
 import { EFFORT_LADDER } from '../autoRouting/effortLadder';
 import { RUNG_OF_WEIGHT } from './rungOfWeight';

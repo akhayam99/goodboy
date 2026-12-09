@@ -26,9 +26,9 @@ import {
   type EffortLevel,
   type ProviderId,
   type Session,
-  type WeightClass,
   type WorkspaceId,
 } from '@goodboy/types';
+import { type WeightClass } from '@goodboy/types/weights';
 import { autoChildPool } from '../../../../features/auto/autoChildPool';
 import { autoRoutableProviders } from '../../../../features/providers/autoRoutableProviders';
 import { workflowAvailabilitySnapshot } from '../../../../features/workflows/workflowAvailabilitySnapshot';

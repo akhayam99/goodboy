@@ -10,11 +10,10 @@ import { WEIGHT_ORDER } from './weightOrder';
 import {
   type CatalogModel,
   type ModelKey,
-  type ModelWeights,
   type ProviderId,
   type ProviderPolicyState,
-  type WeightClass,
 } from '@goodboy/types';
+import { type ModelWeights, type WeightClass } from '@goodboy/types/weights';
 
 export type WeightRow = Readonly<{
   provider: ProviderId;

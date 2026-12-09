@@ -156,7 +156,6 @@ export type {
   IntegrationBindingConfig,
   WorkspaceIntegrationProvider,
 } from './workspace';
-export { MODEL_WEIGHT_VALUES, type ModelWeights, type ModelWeightValue } from './model-weights';
 export {
   DEFAULT_WORKFLOW_RULES,
   parseWorkflowRules,
@@ -243,7 +242,6 @@ export type {
   ProviderInfo,
   ProviderId,
   ProviderRegistryCapabilities,
-  WeightClass,
 } from './provider-registry';
 export type {
   AnthropicModel,
@@ -275,7 +273,7 @@ export type {
 export type * from './workflow-routing';
 export type * from './auto-routing';
 export { brandId } from './brandId';
-export { EFFORT_LEVELS, isEffortLevel, PROVIDER_IDS, WEIGHT_CLASSES } from './provider-registry';
+export { EFFORT_LEVELS, isEffortLevel, PROVIDER_IDS } from './provider-registry';
 export type { OpenCodeRouting, ProviderKind } from './provider-catalog';
 export type { ProviderCredential } from './provider-credential';
 export type * from './custom-provider';

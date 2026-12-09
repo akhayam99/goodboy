@@ -12,6 +12,10 @@
       "types": "./src/testing/index.ts",
       "default": "./src/testing/index.ts"
     },
+    "./weights": {
+      "types": "./src/weights.ts",
+      "default": "./src/weights.ts"
+    },
     "./helpers": {
       "types": "./src/helpers/index.ts",
       "default": "./src/helpers/index.ts"

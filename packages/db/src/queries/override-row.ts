@@ -8,7 +8,6 @@ import {
 import { parseModelWeights } from './parseModelWeights';
 import type {
   AfterMergeRule,
-  ModelWeights,
   OverrideSettings,
   ProviderBindings,
   ProviderId,
@@ -19,6 +18,7 @@ import type {
   TaskModelPreferences,
   VerbosityLevel,
 } from '@goodboy/types';
+import type { ModelWeights } from '@goodboy/types/weights';
 import { isJsonArray, isJsonRecord, parseJsonColumn } from '../shared/parseJsonColumn';
 
 export type OverrideRow = {

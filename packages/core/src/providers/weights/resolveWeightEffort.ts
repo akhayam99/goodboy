@@ -1,4 +1,5 @@
-import type { EffortLevel, ProviderId, WeightClass } from '@goodboy/types';
+import type { EffortLevel, ProviderId } from '@goodboy/types';
+import type { WeightClass } from '@goodboy/types/weights';
 import { clampEffort } from '../clampEffort';
 import { modelEffortLevels } from '../clampEffortForModel';
 import { defaultEffortForWeight } from './defaultEffortForWeight';

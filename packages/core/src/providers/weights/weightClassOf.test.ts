@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { WEIGHT_CLASSES, type CatalogModel, type ProviderId } from '@goodboy/types';
+import { type CatalogModel, type ProviderId } from '@goodboy/types';
+import { WEIGHT_CLASSES } from '@goodboy/types/weights';
 import { MODEL_CATALOGS } from '../catalogs';
 import { modelWeightId } from './modelWeightId';
 import { weightClassOf } from './weightClassOf';

@@ -1,5 +1,6 @@
 import type { PointerEvent } from 'react';
-import type { ModelWeights, ProviderId } from '@goodboy/types';
+import type { ProviderId } from '@goodboy/types';
+import type { ModelWeights } from '@goodboy/types/weights';
 import { classifyStep } from '../../../../session/agent-kind';
 import type { StepDraft } from '../../../engine';
 import { stepWeightOf } from '../../../engine/stepWeightOf';

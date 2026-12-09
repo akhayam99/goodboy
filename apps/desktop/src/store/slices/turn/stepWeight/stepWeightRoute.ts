@@ -4,9 +4,9 @@ import {
   type EffortLevel,
   type SessionId,
   type Step,
-  type WeightClass,
   type WorkflowModelPick,
 } from '@goodboy/types';
+import { type WeightClass } from '@goodboy/types/weights';
 import { stepWeightOf } from '../../../../features/workflows/engine/stepWeightOf';
 import { readProviderAgentTurns } from '../../../runtime/models/readProviderAgentTurns';
 import { selectCandidateInputs } from '../../../runtime/models/selectCandidateInputs';

@@ -1,4 +1,5 @@
-import type { EffortLevel, ProviderId, WeightClass } from '@goodboy/types';
+import type { EffortLevel, ProviderId } from '@goodboy/types';
+import type { WeightClass } from '@goodboy/types/weights';
 import type { AutoContext } from '../autoRouting/autoTypes';
 import { rankedWeightModels } from './rankedWeightModels';
 import { resolveWeightEffort } from './resolveWeightEffort';

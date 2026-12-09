@@ -5,8 +5,8 @@ import type {
   ProviderId,
   RoleModelPreferences,
   StepSize,
-  WeightClass,
 } from '@goodboy/types';
+import type { WeightClass } from '@goodboy/types/weights';
 import type { AutoContext } from '../autoRouting/autoTypes';
 import type { Rung } from '../autoRouting/effortLadder';
 import type { HiddenModels } from '../modelVisibility';

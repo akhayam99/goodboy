@@ -1,4 +1,4 @@
-import type { WeightClass } from '@goodboy/types';
+import type { WeightClass } from '@goodboy/types/weights';
 import { bestCandidate } from '../candidates/bestCandidate';
 import { buildCandidates } from '../candidates/buildCandidates';
 import type { CandidateInputs, CandidateNeed } from '../candidates/types';

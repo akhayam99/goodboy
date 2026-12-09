@@ -1,4 +1,5 @@
-import { WEIGHT_CLASSES, type ProviderId, type WeightClass } from '@goodboy/types';
+import { type ProviderId } from '@goodboy/types';
+import { WEIGHT_CLASSES, type WeightClass } from '@goodboy/types/weights';
 import { buildCandidates } from '../providers/candidates/buildCandidates';
 import { candidateCauseTextOf } from '../providers/candidates/candidateCauses';
 import type { Candidate, CandidateInputs } from '../providers/candidates/types';

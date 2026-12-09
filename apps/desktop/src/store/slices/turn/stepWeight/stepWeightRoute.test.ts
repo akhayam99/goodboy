@@ -16,9 +16,9 @@ import type {
   OverrideSettings,
   ProviderId,
   ProviderPolicy,
-  WeightClass,
   WorkflowModelPick,
 } from '@goodboy/types';
+import type { WeightClass } from '@goodboy/types/weights';
 import { EMPTY_OVERRIDES, aSession, aWorkspace } from '@goodboy/types/testing';
 import type { ProviderDisplayInfo } from '../../../../features/providers/providers';
 import {

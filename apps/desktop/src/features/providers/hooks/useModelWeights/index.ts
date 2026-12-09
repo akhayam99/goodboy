@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { weightClassOf, withModelsVisible, MODEL_CATALOGS } from '@goodboy/core/providers';
 import { formatError } from '@goodboy/ui';
-import type { ModelKey, ModelWeights, ProviderId, WeightClass, WorkspaceId } from '@goodboy/types';
+import type { ModelKey, ProviderId, WorkspaceId } from '@goodboy/types';
+import type { ModelWeights, WeightClass } from '@goodboy/types/weights';
 import { useAppStore } from '../../../../store';
 import { useHiddenModels, useSaveHiddenModels } from '../useHiddenModels';
 

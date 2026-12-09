@@ -1,13 +1,7 @@
 import type { KeyboardEvent } from 'react';
 import { Button } from '@goodboy/ui';
-import type {
-  AgentRole,
-  EffortLevel,
-  ModelWeights,
-  ProviderId,
-  StepSize,
-  VerbosityLevel,
-} from '@goodboy/types';
+import type { AgentRole, EffortLevel, ProviderId, StepSize, VerbosityLevel } from '@goodboy/types';
+import type { ModelWeights } from '@goodboy/types/weights';
 import type { StepDraft } from '../../engine';
 import type { StepPolishFields } from '../../stepPolishFields';
 import { StepEditorFields } from './StepEditorFields';

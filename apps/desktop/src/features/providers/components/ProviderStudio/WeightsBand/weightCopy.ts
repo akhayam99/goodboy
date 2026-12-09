@@ -1,4 +1,4 @@
-import type { WeightClass } from '@goodboy/types';
+import type { WeightClass } from '@goodboy/types/weights';
 
 export const WEIGHT_COPY: Readonly<Record<WeightClass, { label: string; job: string }>> = {
   heavy: { label: 'Heavy', job: 'Hard design, tangled bugs, reviews' },

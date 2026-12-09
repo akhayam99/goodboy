@@ -1,13 +1,7 @@
 import { Input, SegmentedTabs } from '@goodboy/ui';
 import { PromptField } from '../../../../shared/components/PromptField';
-import type {
-  AgentRole,
-  EffortLevel,
-  ModelWeights,
-  ProviderId,
-  StepSize,
-  VerbosityLevel,
-} from '@goodboy/types';
+import type { AgentRole, EffortLevel, ProviderId, StepSize, VerbosityLevel } from '@goodboy/types';
+import type { ModelWeights } from '@goodboy/types/weights';
 import type { StepDraft } from '../../engine';
 import type { PolishField, StepPolishFields } from '../../stepPolishFields';
 import { RoleSelect } from '../../../session/components/RoleSelect';

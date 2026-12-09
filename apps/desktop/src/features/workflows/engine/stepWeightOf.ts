@@ -1,5 +1,6 @@
 import type { ModelWeightOverrides } from '@goodboy/core/providers';
-import type { AgentRole, ProviderId, StepSize, WeightClass } from '@goodboy/types';
+import type { AgentRole, ProviderId, StepSize } from '@goodboy/types';
+import type { WeightClass } from '@goodboy/types/weights';
 import { weightOfPin } from './weightOfPin';
 import { weightOfRole } from './weightOfRole';
 import { weightOfStepSize } from './weightOfStepSize';

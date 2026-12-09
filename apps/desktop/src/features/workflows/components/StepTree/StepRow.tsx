@@ -9,7 +9,8 @@ import {
   WorkNode,
   StatusDot,
 } from '@goodboy/ui';
-import type { EffortLevel, WeightClass } from '@goodboy/types';
+import type { EffortLevel } from '@goodboy/types';
+import type { WeightClass } from '@goodboy/types/weights';
 import type { StepDraft } from '../../engine';
 import { WEIGHT_LABEL } from '../../engine/WEIGHT_LABEL';
 import { EFFORT_LABEL } from '../../../chat/utils/chat-constants';

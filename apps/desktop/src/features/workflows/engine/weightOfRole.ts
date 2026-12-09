@@ -1,5 +1,6 @@
 import { rungForStep } from '@goodboy/core/providers';
-import type { AgentRole, WeightClass } from '@goodboy/types';
+import type { AgentRole } from '@goodboy/types';
+import type { WeightClass } from '@goodboy/types/weights';
 
 type Params = {
   readonly role: AgentRole;

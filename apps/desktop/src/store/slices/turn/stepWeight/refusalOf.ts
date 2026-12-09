@@ -1,4 +1,4 @@
-import type { WeightClass } from '@goodboy/types';
+import type { WeightClass } from '@goodboy/types/weights';
 
 type RefusalParams = {
   readonly weight: WeightClass;

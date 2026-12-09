@@ -1,7 +1,8 @@
 import type { KeyboardEvent } from 'react';
 import { Copy } from '@goodboy/ui/icons';
 import { Button, FormActions, ICON_SIZE } from '@goodboy/ui';
-import type { ModelWeights, ProviderId } from '@goodboy/types';
+import type { ProviderId } from '@goodboy/types';
+import type { ModelWeights } from '@goodboy/types/weights';
 import type { StepDraft } from '../../../engine';
 
 import { StepEditorFields } from '../../StepTree/StepEditorFields';

@@ -1,4 +1,5 @@
-import type { EffortLevel, ProviderId, WeightClass } from '@goodboy/types';
+import type { EffortLevel, ProviderId } from '@goodboy/types';
+import type { WeightClass } from '@goodboy/types/weights';
 import { bestCandidate } from '../candidates/bestCandidate';
 import { buildCandidates } from '../candidates/buildCandidates';
 import type { Candidate, CandidateInputs, CandidateList, CandidateNeed } from '../candidates/types';

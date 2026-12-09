@@ -1,4 +1,5 @@
-import type { WeightClass, WorkflowTaskDifficulty } from '@goodboy/types';
+import type { WorkflowTaskDifficulty } from '@goodboy/types';
+import type { WeightClass } from '@goodboy/types/weights';
 
 const WEIGHT_OF_DIFFICULTY: Readonly<Record<WorkflowTaskDifficulty, WeightClass | null>> = {
   light: 'light',

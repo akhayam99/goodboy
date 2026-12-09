@@ -4,7 +4,8 @@ import {
   weightClassOf,
   type ModelWeightOverrides,
 } from '@goodboy/core/providers';
-import { EFFORT_LEVELS, type EffortLevel, type ProviderId, type WeightClass } from '@goodboy/types';
+import { EFFORT_LEVELS, type EffortLevel, type ProviderId } from '@goodboy/types';
+import { type WeightClass } from '@goodboy/types/weights';
 
 type Params = {
   readonly weight: WeightClass;

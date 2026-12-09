@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { WEIGHT_CLASSES, type ProviderId } from '@goodboy/types';
+import { type ProviderId } from '@goodboy/types';
+import { WEIGHT_CLASSES } from '@goodboy/types/weights';
 import { EFFORT_LADDER } from '../autoRouting/effortLadder';
 import { defaultEffortForWeight } from './defaultEffortForWeight';
 import { RUNG_OF_WEIGHT } from './rungOfWeight';

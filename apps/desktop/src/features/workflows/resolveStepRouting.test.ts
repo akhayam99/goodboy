@@ -6,7 +6,8 @@ import {
   modelEffortLevels,
   weightClassOf,
 } from '@goodboy/core/providers';
-import type { ProviderId, Step, StepId, WeightClass, WorkflowId } from '@goodboy/types';
+import type { ProviderId, Step, StepId, WorkflowId } from '@goodboy/types';
+import type { WeightClass } from '@goodboy/types/weights';
 import { resolveStepRouting } from './resolveStepRouting';
 
 const WF_ID = 'wf-1' as WorkflowId;

@@ -1,5 +1,3 @@
-export const MODEL_WEIGHT_VALUES = ['heavy', 'standard', 'light'] as const;
+import type { WeightClass } from './provider-registry';
 
-export type ModelWeightValue = (typeof MODEL_WEIGHT_VALUES)[number];
-
-export type ModelWeights = Readonly<Record<string, ModelWeightValue>>;
+export type ModelWeights = Readonly<Record<string, WeightClass>>;
