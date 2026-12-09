@@ -175,14 +175,11 @@ pub(crate) fn ensure_auto_child(binary: &str, role: Option<&str>) -> Verdict {
     match Cli::of_binary(binary) {
         Some(Cli::Claude) | Some(Cli::Codex) | Some(Cli::Agy) | Some(Cli::Copilot) => Ok(()),
         Some(Cli::Cursor) if is_reading => Ok(()),
-        Some(Cli::Cursor) => Err(format!(
-            "Cursor cannot be confined to a worktree, so this {role} turn that writes code on {binary} did not start. Ask Auto to continue it."
-        )),
         _ if is_reading => Err(format!(
             "A reading agent that works for Auto does not run on {binary}, because it has no read-only mode there, so this {role} turn did not start. Ask Auto to continue it."
         )),
         _ => Err(format!(
-            "{binary} cannot be confined to a worktree, so this {role} turn that writes code did not start. Ask Auto to continue it."
+            "{binary} has no worktree confinement, so this {role} turn that writes code did not start. Ask Auto to continue it."
         )),
     }
 }
@@ -357,7 +354,7 @@ mod tests {
         assert_eq!(ensure_auto_child("cursor-agent", Some("planner")), Ok(()));
         let refusal = ensure_auto_child("cursor-agent", Some("implementer")).expect_err("refused");
         assert!(
-            refusal.contains("Cursor cannot be confined to a worktree"),
+            refusal.contains("has no worktree confinement"),
             "{refusal}"
         );
         for binary in ["opencode", "openrouter"] {
