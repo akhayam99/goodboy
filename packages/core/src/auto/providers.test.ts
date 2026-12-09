@@ -41,11 +41,14 @@ describe('auto providers', () => {
     }
   });
 
-  it('keeps a writing child on Claude and Codex, the CLIs that deny a push', () => {
+  it('runs a writing child on every provider Auto runs on except one that cannot be confined', () => {
     for (const role of AUTO_WRITER_ROLES) {
-      expect(autoChildProviders({ role })).toEqual(['anthropic', 'codex']);
+      expect(autoChildProviders({ role })).toEqual(['anthropic', 'codex', 'gemini', 'copilot']);
+      for (const provider of ['anthropic', 'codex', 'gemini', 'copilot'] as const) {
+        expect(isAutoChildProvider({ provider, role })).toBe(true);
+      }
       expect(isAutoChildProvider({ provider: 'cursor', role })).toBe(false);
-      expect(isAutoChildProvider({ provider: 'gemini', role })).toBe(false);
+      expect(isAutoChildProvider({ provider: 'opencode', role })).toBe(false);
     }
   });
 

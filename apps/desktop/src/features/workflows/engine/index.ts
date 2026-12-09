@@ -164,8 +164,28 @@ type UpdateStepParams = {
   readonly patch: Partial<StepDraft>;
 };
 
+type RoutingResetParams = {
+  readonly step: StepDraft;
+  readonly patch: Partial<StepDraft>;
+};
+
+const routingReset = ({ step, patch }: RoutingResetParams): Partial<StepDraft> => {
+  const isSizeChanged = patch.size !== undefined && patch.size !== step.size;
+  const isEffortChanged = patch.effort !== undefined && patch.effort !== step.effort;
+  if (!isSizeChanged && !isEffortChanged) {
+    return {};
+  }
+  return {
+    routingLock: null,
+    routingDecision: null,
+    ...(isSizeChanged && patch.size !== null && { provider: '' as const, model: '' }),
+  };
+};
+
 export const updateStep = ({ steps, key, patch }: UpdateStepParams): ReadonlyArray<StepDraft> =>
-  steps.map((step) => (step.key === key ? { ...step, ...patch } : step));
+  steps.map((step) =>
+    step.key === key ? { ...step, ...routingReset({ step, patch }), ...patch } : step,
+  );
 
 type DuplicateStepParams = {
   readonly steps: ReadonlyArray<StepDraft>;

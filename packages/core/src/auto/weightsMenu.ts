@@ -75,6 +75,6 @@ type Params = {
 
 export const weightsMenuOf = ({ inputs }: Params): string =>
   [
-    'WEIGHTS RIGHT NOW. Ask for a weight; the app picks a model of that weight and uses the effort you ask for among the efforts that model offers, or the default of the weight. A writer runs on Claude and Codex only. A reviewer and a planner are standard with effort high; a large diff is heavy.',
+    'WEIGHTS RIGHT NOW. Ask for a weight; the app picks a model of that weight and uses the effort you ask for among the efforts that model offers, or the default of the weight. A reviewer and a planner are standard with effort high; a large diff is heavy.',
     ...MENU_WEIGHTS.map((weight) => weightLineOf({ inputs, weight })),
   ].join('\n');

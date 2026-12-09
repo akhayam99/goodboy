@@ -57,7 +57,7 @@ export const AGENTS_TOGETHER_GUIDE = {
       paragraphs: [
         'A common split uses three roles. Plan writes the steps, Implement writes the code and Review reads the result. Goodboy has all three, plus Scout, Debug, Test, Resolve, Docs and Generalist.',
         'Each role can run on a different agent. Claude Code can plan, Codex can implement and a third agent can review, and each step starts from the same goal, decisions and summary.',
-        'One limit applies. Reading roles such as Scout, Plan and Review can run on Cursor too, and the agents a Lead starts to write code run only on Claude or Codex.',
+        'One limit applies. The agents a Lead starts to write code run on every provider that can be confined to its own worktree, and Cursor cannot, so Cursor takes reading roles only.',
         "Don't choose by habit alone. Pin the agent you trust for a step, and read what ran in the record that Goodboy keeps.",
       ],
       links: [

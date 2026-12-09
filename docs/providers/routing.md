@@ -173,7 +173,7 @@ start on, for one role and size, across every On and Backup provider.
 A guard strikes a row with a cause from `CANDIDATE_CAUSES`: the provider checks
 (not connected, Off, Backup idle, out of room, cooling down, an open breaker, a
 budget alert), outside the run's providers, a provider the Lead never starts
-helpers on, a writer off `AUTO_WRITER_CHILD_PROVIDERS`, a failed start of the same role in this work (`failedStarts`), hidden, not on your
+helpers on, a writer on a provider in `AUTO_UNCONFINED_WRITER_PROVIDERS`, a failed start of the same role in this work (`failedStarts`), hidden, not on your
 account (`no-access`), CLI too old, outside a role pin, or the writer's family
 for a review (kept, and said, when no other family is left). Each cause maps to
 an `adjustment` word an older build reads, so a stored decision stays a patch.

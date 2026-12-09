@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Chapter } from '../../../components/Chapter';
 import { Statement } from '../../../components/Statement';
 import { DownloadLink } from '../../../components/DownloadLink';
+import { SendToComputer } from '../../../components/SendToComputer';
 import { StarButton } from '../../../components/StarButton';
 import { useDownloads } from '../../../hooks/useDownloads';
 import { SITE } from '../../../lib/site';
@@ -112,9 +113,10 @@ export const Install = () => {
           </p>
         </div>
         <div className="installActions onlyCoarse" data-reveal="">
-          <StarButton location="install" variant="touch" />
+          <SendToComputer location="install" />
+          <StarButton location="install" variant="touchGhost" />
           <p className="installOther">
-            Goodboy runs on macOS and Linux. Star it now, install it later.
+            Goodboy runs on macOS and Linux. Save it now, install it later.
           </p>
         </div>
       </div>

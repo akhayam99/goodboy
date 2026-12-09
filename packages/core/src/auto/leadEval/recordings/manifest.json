@@ -1,50 +1,50 @@
 {
   "answer.3": {
-    "sha256": "c0758d8bb62b65b19704709dd016bfc75e3d0999fe61f23bab98771b01c1b920",
+    "sha256": "b4313a2d475aa8f7ae62b24a226c77ca06f6c32a9184b9e3647a35f14aece62e",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
-    "date": "2026-12-05",
-    "staleSince": "0.54.0"
+    "date": "2026-12-09",
+    "staleSince": "0.55.0"
   },
   "typo.3": {
-    "sha256": "a9a4775462f7d77b096ca80b18ca4ab68669287141df697eb7e3b71400e3428c",
+    "sha256": "3faec078ba7019ca2d2c6e4a5efc6bb6bf869c2cee908e2e46e7f3463e10884a",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
-    "date": "2026-12-05",
-    "staleSince": "0.54.0"
+    "date": "2026-12-09",
+    "staleSince": "0.55.0"
   },
   "small.3": {
-    "sha256": "9ff5cbac61ffd17cd13059bb9f05af70a4849c876fc363094214e3b6a72d329c",
+    "sha256": "c399d136f950ea4a094d0d970dcb379b2c172588c4f9b032a918fa2d49502f66",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
-    "date": "2026-12-05",
-    "staleSince": "0.54.0"
+    "date": "2026-12-09",
+    "staleSince": "0.55.0"
   },
   "small.4": {
-    "sha256": "03cf4a8149afaed5b801a5e6158fd8b92a1770828f195b93c9685753237a4b09",
+    "sha256": "11f992db5ffaaf4dc1cfbc0957f7e3cd3b1de5e05387743b68451ee46594625e",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
-    "date": "2026-12-05",
-    "staleSince": "0.54.0"
+    "date": "2026-12-09",
+    "staleSince": "0.55.0"
   },
   "area.3": {
-    "sha256": "bf4e98299125120278cbdeb8c6269aec26504d13ea2df285848bf0b4fc9d431b",
+    "sha256": "062219f45e56c25e6a7234a2e77f5da24088770150fd5fa9744b3a75f50b57cc",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
-    "date": "2026-12-05",
-    "staleSince": "0.54.0"
+    "date": "2026-12-09",
+    "staleSince": "0.55.0"
   },
   "area.4": {
-    "sha256": "ff3c907e9b50deb8fe25662f1c6b6c105b78f4e3dc554e3a1cf13e889852036d",
+    "sha256": "2512663b3045182707e192ae136307f365c0597ae54ae6c9026c47748a8bac14",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
-    "date": "2026-12-05",
-    "staleSince": "0.54.0"
+    "date": "2026-12-09",
+    "staleSince": "0.55.0"
   },
   "chain.3": {
-    "sha256": "b43542e8e2120979b83596de135bef806904725c39dff33da1524558cee8bba6",
+    "sha256": "622490722c2318c0c3db70f37b22895dcb81556ad8405d635070d47f3bde511f",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
-    "date": "2026-12-05",
-    "staleSince": "0.54.0"
+    "date": "2026-12-09",
+    "staleSince": "0.55.0"
   },
   "ordered.3": {
-    "sha256": "60438ac0466ba6221562635549c7d81ca7ea7c4494e66342275063a00056d599",
+    "sha256": "2a77294f8e6fc590067a1d5cb85e2b0688342d550a79f32ea0e93802018f06b6",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
-    "date": "2026-12-05",
-    "staleSince": "0.54.0"
+    "date": "2026-12-09",
+    "staleSince": "0.55.0"
   }
 }

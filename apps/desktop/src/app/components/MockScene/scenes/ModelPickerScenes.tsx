@@ -106,7 +106,7 @@ const CodexColumn = () => (
     <RoutingPicker
       connectedProviders={CONNECTED}
       provider="codex"
-      model="gpt-5.6-sol"
+      model="gpt-6.2-sol"
       effort={{ editable: true, value: 'high' }}
       disabled={false}
       ariaLabel="Codex routing"
@@ -128,7 +128,7 @@ const TriggersColumn = () => (
         model="composer-2.5-fast"
         effort="high"
       />
-      <Trigger caption="codex sol" provider="codex" model="gpt-5.6-sol" effort="high" />
+      <Trigger caption="codex sol" provider="codex" model="gpt-6.2-sol" effort="high" />
       <Trigger caption="codex astra" provider="codex" model="gpt-6-astra" effort="high" />
       <Trigger caption="cursor kimi" provider="cursor" model="kimi-k3-high" effort="high" />
       <Trigger caption="claude opus" provider="anthropic" model="claude-opus-5-5" effort="high" />

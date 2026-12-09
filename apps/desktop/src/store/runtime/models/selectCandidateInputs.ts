@@ -1,5 +1,6 @@
 import {
   mergeLayers,
+  providersProvenOpen,
   providerLoad,
   providerRoom,
   ROOM_RECENT_WINDOW_MS,
@@ -17,6 +18,7 @@ import { workflowAvailabilitySnapshot } from '../../../features/workflows/workfl
 import type { AppStore } from '../../store';
 import { selectNoAccessModels } from '../../slices/providers/selectNoAccessModels';
 import { workspaceRulesFor } from '../../slices/workflows/runLimit/workspaceRulesFor';
+import { atLimitAfterRuns } from './atLimitAfterRuns';
 import { runningAgentsOf } from './runningAgentsOf';
 import { selectModelContext, type ModelState } from './selectModelContext';
 
@@ -61,12 +63,17 @@ export const selectCandidateInputs = ({
     running: runningAgentsOf({ state }),
     sinceMs: nowMs - ROOM_RECENT_WINDOW_MS,
   });
+  const proven = providersProvenOpen({
+    limits: state.providerLimits ?? {},
+    runs: turns,
+    strikes: state.providerStrikes ?? {},
+  });
   const room: Partial<Record<ProviderId, CandidateRoom>> = Object.fromEntries(
     connected.map((providerId) => [
       providerId,
       providerRoom({
         providerId,
-        limits: state.providerLimits?.[providerId],
+        limits: proven.includes(providerId) ? undefined : state.providerLimits?.[providerId],
         cleanTurns: turns
           .filter((turn) => turn.provider === providerId)
           .reduce((sum, turn) => sum + turn.cleanTurns, 0),
@@ -89,7 +96,9 @@ export const selectCandidateInputs = ({
   return {
     defaultProvider: merged.defaultProviderId ?? context.defaultProvider ?? 'anthropic',
     connected,
-    ...(context.atLimit != null && { atLimit: context.atLimit }),
+    ...(context.atLimit != null && {
+      atLimit: atLimitAfterRuns({ state, atLimit: context.atLimit, turns }),
+    }),
     ...(context.hidden != null && { hidden: context.hidden }),
     ...(Object.keys(noAccess).length > 0 && { noAccess }),
     ...(context.cliVersions != null && { cliVersions: context.cliVersions }),

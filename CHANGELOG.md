@@ -55,6 +55,8 @@ Only the newest version of each model line is on, and older versions stay off un
 ### Fixed
 
 - Models with no effort setting no longer offer an effort. <!-- gb area=providers -->
+- A step that pinned a model now runs on a model of the same weight. <!-- gb area=workflows -->
+- An agent that writes code can run on Copilot and Gemini too, and a refused agent now says the real reason. <!-- gb area=agents -->
 
 ## Goodboy v0.54.0
 

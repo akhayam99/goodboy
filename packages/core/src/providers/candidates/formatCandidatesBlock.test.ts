@@ -164,7 +164,7 @@ describe('formatCandidatesBlock', () => {
   it('states the guards that depend on the role', () => {
     const text = block({ inputs: candidateInputsOf({}) });
     expect(text).toContain(
-      'Agents that write code (implementer, tester, docs, scribe, ci-fixer, rewriter) run on anthropic and codex only.',
+      'Agents that write code (implementer, tester, docs, scribe, ci-fixer, rewriter) never run on cursor, which cannot be confined to a worktree.',
     );
     expect(text).toContain('A reviewer of a change runs on another model family');
     expect(text).toContain('Only anthropic agents keep their session after a question');
