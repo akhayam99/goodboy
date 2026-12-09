@@ -16,7 +16,8 @@ import {
   useSessions,
   useWorkspaces,
 } from '../../../../store';
-import { DESTINATIONS } from '../../../../shared/navigation/destinations';
+import { DESTINATIONS_IN_RAIL_ORDER } from '../../../../shared/navigation/destinations';
+import { placeShortcutOf } from '../../../../shared/navigation/placeShortcutOf';
 import { runDestination } from '../../runDestination';
 import { useUnreadSessionIds } from '../../../../shared/hooks/useUnreadSessionIds';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
@@ -272,17 +273,20 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
     if (hasWorkspace) {
       const workspaceId = currentWorkspace.id;
       out.push(
-        ...DESTINATIONS.filter((destination) => destination.home !== 'foot').map(
-          (destination): PaletteEntry => ({
-            key: destinationPaletteKeyOf({ id: destination.id }),
-            label: destination.label,
-            ...(destination.aliases.length > 0 && { secondary: destination.aliases }),
-            kind: 'goto',
-            group: null,
-            icon: destination.icon,
-            ...(destination.shortcutId !== undefined && { shortcut: destination.shortcutId }),
-            run: () => runDestination({ id: destination.id }),
-          }),
+        ...DESTINATIONS_IN_RAIL_ORDER.filter((destination) => destination.home !== 'foot').map(
+          (destination): PaletteEntry => {
+            const shortcut = placeShortcutOf({ id: destination.id }) ?? destination.shortcutId;
+            return {
+              key: destinationPaletteKeyOf({ id: destination.id }),
+              label: destination.label,
+              ...(destination.aliases.length > 0 && { secondary: destination.aliases }),
+              kind: 'goto',
+              group: null,
+              icon: destination.icon,
+              ...(shortcut !== undefined && { shortcut }),
+              run: () => runDestination({ id: destination.id }),
+            };
+          },
         ),
         ...leadEntries({
           rows: leadRows,

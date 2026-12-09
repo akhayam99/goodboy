@@ -66,18 +66,19 @@ has a recipe of verb ids: unnamed verbs follow in registry order, a Danger verb 
 never in the eight, an archived session shows only restore and copy verbs, and while
 an agent runs **Message {agent}** and **Interrupt {agent}** join.
 
-| Group  | Kind     | Rows                                                                                                                                                      |
-| ------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Go to  | `goto`   | each page destination of `DESTINATIONS` in order (Terminal and Browser open the dock), then the Impact Spend page and Settings; Board answers to Sessions |
-| Create | `create` | New session, New chat, New terminal, New workspace                                                                                                        |
-| App    | `action` | Resume setup (while unfinished in the main window), Theme: dark, light and system, Check for updates, Connect a provider, New question, the column fold   |
-| Help   | `help`   | Guide, What's new, Keyboard shortcuts, Report a bug                                                                                                       |
+| Group  | Kind     | Rows                                                                                                                                                                                 |
+| ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Go to  | `goto`   | each page destination of `DESTINATIONS` in rail order, with its place chord (Terminal and Browser open the dock), then the Impact Spend page and Settings; Board answers to Sessions |
+| Create | `create` | New session, New chat, New terminal, New workspace                                                                                                                                   |
+| App    | `action` | Resume setup (while unfinished in the main window), Theme: dark, light and system, Check for updates, Connect a provider, New question, the column fold                              |
+| Help   | `help`   | Guide, What's new, Keyboard shortcuts, Report a bug                                                                                                                                  |
 
 - New workspace answers to Open a folder and Start a new project (`formerNamesOf` in
   `shared/utils/names.ts`).
 - Pair an iPhone (and its former names) and one **Guide: {chapter}** per
   `GUIDE_CHAPTERS` row (through `openGuideChapter`, also with the Guide open) are
-  typed only.
+  typed only, and so are the panel moves, Show and Hide widget and the pull rows
+  (`kind: 'page'`).
 - Check for updates opens the Updates band of Settings > Look and alerts and runs the
   check only in a status the menu item checks too; both share `checkForUpdatesNow`
   (`features/updater`).
@@ -109,7 +110,8 @@ settings`) wherever the state ranked them.
   query as its first message. With the session or one of its agents in scope, `Ask
 about this session` comes first, opening the Ask pane with the query
   (`askEntries`). A query that reads like a question (ends with `?` or has four words
-  or more) picks the first Ask row; a shorter one keeps the best match picked.
+  or more) picks the first Ask row; a shorter one keeps the best match picked. With
+  no match left, the Ask rows sit under the line **Nothing matches “{query}”.**
 - **Prefixes**: `@` agents, `#` sessions, `:` workspaces, `$` scripts, `>` actions,
   `?` help.
 
@@ -120,10 +122,11 @@ about this session` comes first, opening the Ask pane with the query
   name (every word a word prefix of its label), dimmed with its reason, Enter doing
   nothing. Confirmed verbs swap the list for an InlineConfirm; Archive runs at once
   with Undo.
-- The registry owns a session's Comments, Changes and Open in terminal, so lens rows
+- The registry owns a session's Review, Changes and Open in terminal, so lens rows
   with those names step aside. Lens rows take their labels from the shortcut
-  registry, which reads `NAMES` (`Overview`, `Comments`, `Changes`, `Pull request`);
-  `Review`, `Files`, `Diff` and `Session` still answer as former names.
+  registry, which reads `NAMES` (`Overview`, `Review`, `Changes`, `Pull request`);
+  `Comments`, `Files`, `Diff` and `Session` still answer as former names. A lens
+  named by a noun that is not a place reads in lowercase: **Open running agents**.
 - **Keys.** ↑↓ move; ↵ runs the row (an object row opens it); → opens an object row's
   verbs grouped Open, Act, Copy and export, Danger; ← or Backspace goes back. A verb
   with choices (Change model) opens them as a level. Copy worktree path copies at

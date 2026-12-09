@@ -30,7 +30,7 @@ describe('the pull entries of the palette', () => {
     });
 
     expect(entries.map((entry) => entry.label)).toEqual([
-      'Pull main in all linked repos',
+      'Pull the base branch in all linked repos',
       'Pull main in ledger-core',
       'Pull develop in payments-api',
     ]);
