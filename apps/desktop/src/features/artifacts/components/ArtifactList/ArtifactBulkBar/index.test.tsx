@@ -66,6 +66,8 @@ const TITLES = {
   [THIRD]: 'Refund approvals in payments-api',
 } as const;
 
+const titleOf = ({ id }: { readonly id: ArtifactId }): string => TITLES[id] ?? '';
+
 const workspace = buildStoryWorkspace({ id: WORKSPACE_ID, name: 'Harborline', slug: 'harborline' });
 const session = aSession({
   id: SESSION_ID,
@@ -105,9 +107,9 @@ beforeEach(async () => {
     "INSERT INTO agents (id, session_id, ordinal, name, status) VALUES (?, ?, 0, 'Planner', 'completed')",
     [AGENT_ID, SESSION_ID],
   );
-  await seedReport({ id: FIRST, title: TITLES[FIRST] });
-  await seedReport({ id: SECOND, title: TITLES[SECOND] });
-  await seedReport({ id: THIRD, title: TITLES[THIRD] });
+  await seedReport({ id: FIRST, title: titleOf({ id: FIRST }) });
+  await seedReport({ id: SECOND, title: titleOf({ id: SECOND }) });
+  await seedReport({ id: THIRD, title: titleOf({ id: THIRD }) });
   useAppStore.setState({
     workspaces: [workspace],
     sessions: [session],

@@ -26,6 +26,7 @@ const source = {
   start: (params: DockIntakeStart) => {
     started.push(params);
   },
+  lift: () => undefined,
 };
 
 beforeAll(async () => {

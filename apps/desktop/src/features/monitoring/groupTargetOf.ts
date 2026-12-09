@@ -1,3 +1,4 @@
+import { brandId, type SessionId } from '@goodboy/types';
 import type { PortActionTarget } from '../actions/types';
 import type { SessionGroup } from './monitorItem';
 import { stoppableItemsOf } from './stoppableItemsOf';
@@ -13,7 +14,7 @@ export const groupTargetOf = ({ group }: Params): PortActionTarget => ({
     layer: 'goodboy',
     description: '',
     folder: group.mount.worktreePath,
-    sessionId: group.sessionId,
+    sessionId: brandId<SessionId>({ value: group.sessionId }),
     group: {
       key: group.key,
       title: group.title,

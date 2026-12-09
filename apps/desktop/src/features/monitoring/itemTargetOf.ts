@@ -1,3 +1,4 @@
+import { brandId, type SessionId } from '@goodboy/types';
 import type { PortActionTarget } from '../actions/types';
 import type { MonitorItem } from './monitorItem';
 import { portLabel } from './portLabel';
@@ -21,7 +22,7 @@ export const itemTargetOf = ({ item }: Params): PortActionTarget => {
         owner: item.started === null ? null : `${item.started.kindWord} · ${item.started.where}`,
       },
       folder: item.mount?.worktreePath ?? item.process?.cwd ?? null,
-      sessionId: item.mount?.sessionId ?? null,
+      sessionId: item.mount === null ? null : brandId<SessionId>({ value: item.mount.sessionId }),
     },
   };
 };
