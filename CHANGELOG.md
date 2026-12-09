@@ -12,6 +12,28 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.55.2
+
+Agents read Figma frames linked to their session, MCP sign-ins carry into agent worktrees, and Figma opens in the browser.
+
+### New
+
+#### Link a Figma frame to a session
+<!-- gb area=sessions -->
+
+**Link frame** in the session head takes a Figma frame link, and **Link this frame to the session** does the same from a Figma tab in the browser. Agents that can reach Figma get the link with their task and read the frame with read-only tools.
+
+#### See which MCP servers need a sign-in
+<!-- gb area=providers -->
+
+The Cursor and Codex provider pages list your MCP servers as ready or needing a sign-in, with **Copy login command** for each one that needs it.
+
+### Fixed
+
+- Cursor agents keep your MCP sign-ins when they work in a worktree. <!-- gb area=providers -->
+- Agents get only read tools from MCP servers, and a refused call says so instead of asking to sign in. <!-- gb area=providers -->
+- Figma and other heavy pages open in the browser instead of staying blank. <!-- gb area=app -->
+
 ## Goodboy v0.55.1
 
 Browser tabs shrink to icons, a deleted pull request leaves review, and session branches are named in English.
