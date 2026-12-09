@@ -23,6 +23,12 @@ describe('the weight of a step', () => {
     expect(weightOfRole({ role: 'implementer' })).toBe('standard');
   });
 
+  it('reads a pin saved as a CLI id as the weight of its catalog model', () => {
+    expect(weightOfPin({ provider: 'anthropic', model: 'claude-opus-5-5' })).toBe('heavy');
+    expect(weightOfPin({ provider: 'anthropic', model: 'claude-haiku-5-5' })).toBe('light');
+    expect(weightOfPin({ provider: 'anthropic', model: 'no-such-model' })).toBeNull();
+  });
+
   it('starts from the old pin and finds the weight of its model', () => {
     expect(weightOfPin({ provider: 'anthropic', model: 'opus-5.5' })).toBe('heavy');
     expect(weightOfPin({ provider: 'anthropic', model: 'sonnet-5.5' })).toBe('standard');

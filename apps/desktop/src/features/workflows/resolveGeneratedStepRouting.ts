@@ -4,6 +4,7 @@ import {
   type WorkflowRoutingWireFields,
 } from '@goodboy/core/orchestrator';
 import { weightOfDifficulty } from '@goodboy/core/providers';
+import { isEffortLevel } from '@goodboy/types';
 import type { AgentEffort, ProviderId, StepSize, WorkflowTaskProfile } from '@goodboy/types';
 import { stepSizeOfWeight } from './engine/stepSizeOfWeight';
 
@@ -21,6 +22,19 @@ type Params = {
   readonly routing: WorkflowRoutingWireFields | undefined;
   readonly promptPrefix: string;
   readonly emittingProvider: ProviderId;
+};
+
+type EmittedEffortParams = {
+  readonly routing: WorkflowRoutingWireFields | undefined;
+};
+
+const emittedEffortOf = ({ routing }: EmittedEffortParams): AgentEffort | null => {
+  const raw = routing?.effort;
+  if (typeof raw !== 'string') {
+    return null;
+  }
+  const trimmed = raw.trim();
+  return isEffortLevel(trimmed) ? trimmed : null;
 };
 
 type StoredProfileParams = {
@@ -46,7 +60,8 @@ export const resolveGeneratedStepRouting = ({
   const profile = outcome.kind === 'valid' ? outcome.proposal.profile : outcome.profile;
   const taskProfile = storedProfile({ profile });
   const weight = weightOfDifficulty({ difficulty: profile.difficulty });
-  const effort = outcome.kind === 'valid' ? outcome.proposal.pick.effort : null;
+  const effort =
+    outcome.kind === 'valid' ? outcome.proposal.pick.effort : emittedEffortOf({ routing });
   if (weight === null && effort === null) {
     return { pick: null, taskProfile };
   }
