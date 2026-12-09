@@ -91,6 +91,20 @@ Max Mode on, `cursor-run` otherwise, both under the Goodboy cache folder
 
 The Linear tool names come from Linear's public MCP tool list, not from a run.
 
+### Two refusals that look alike
+
+`parseCursorStreamLine` adds one `decision_note` per run and failure when a
+stream line (not model text) holds one of two cases:
+
+- Needs sign-in: the note gives `cd <repo> && cursor-agent mcp login <server>`.
+  For a key that starts with `plugin-` the note says `mcp login` cannot reach it
+  and to add the server to the Cursor `mcp.json` under a plain name, then log in
+  to that entry
+- Denied by approval: the note names the tool and says Goodboy allows only read
+  tools for this role
+
+The line shapes are matched on their words, not read from a real denied run.
+
 ## Why Ask first asks after the fact
 
 - Claude answers a permission prompt in `--print` only through a host. With
