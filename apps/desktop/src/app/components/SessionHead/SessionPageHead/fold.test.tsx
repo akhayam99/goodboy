@@ -45,7 +45,7 @@ import { seedWorkflowRun } from '../../MockScene/scenes/flow-audit/seeds';
 import { SessionHead } from '..';
 
 const OPEN_HEAD_PX = 100;
-const FOLDED_HEAD_PX = 40;
+const FOLDED_HEAD_PX = 48;
 const VIEW_PX = 600;
 const CONTENT_PX = 4000;
 const END_PX = CONTENT_PX - VIEW_PX;
@@ -352,6 +352,35 @@ describe('the session head fold', () => {
     act(() => pill.click());
 
     expect(foldOf()).toBe('open');
+  });
+
+  it('marks the meta line as a fold row and lets it grow with a chip instead of cutting it', async () => {
+    await openPage({ place: LEAD, page: <LeadPage /> });
+
+    const meta = nodeOf({ selector: '[data-session-head-band] [data-slot="pane-meta"]' });
+
+    expect(meta.hasAttribute('data-head-folds')).toBe(true);
+    expect(meta.className).toContain('min-h-4');
+    expect(meta.className.split(' ')).not.toContain('h-4');
+    expect(bandOf().className).toContain('data-[head-fold=folded]:[&_[data-head-folds]]:hidden');
+    expect(bandOf().className).toContain(
+      'data-[head-fold=open]:[&_[data-head-folds]]:motion-safe:animate-fade-in',
+    );
+  });
+
+  it('spaces the head the same above and below, open and folded, from the band alone', async () => {
+    await openPage({ place: LEAD, page: <LeadPage /> });
+    const spacers = /(^|:)(p[tby]?|mt|mb)-/;
+    const header = nodeOf({ selector: '[data-session-head]' });
+
+    expect(bandOf().className.split(' ')).toContain('py-tight');
+    expect(header.className.split(' ').filter((name) => spacers.test(name))).toEqual([]);
+    expect(bandOf().className).not.toMatch(/data-\[head-fold=folded\]:p[tb]-/);
+
+    readTo({ top: 900 });
+
+    expect(foldOf()).toBe('folded');
+    expect(bandOf().className.split(' ')).toContain('py-tight');
   });
 
   it('puts the session name before the title and folds the trail, meta and tabs on a page head', async () => {

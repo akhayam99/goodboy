@@ -12,7 +12,7 @@ type Props = {
 };
 
 const FOLDED = {
-  head: 'group-data-[head-fold=folded]/head:flex-row group-data-[head-fold=folded]/head:items-center group-data-[head-fold=folded]/head:pt-1',
+  head: 'group-data-[head-fold=folded]/head:flex-row group-data-[head-fold=folded]/head:items-center',
   trail: 'group-data-[head-fold=folded]/head:contents',
   crumbs:
     'group-data-[head-fold=folded]/head:max-w-48 group-data-[head-fold=folded]/head:flex-none group-data-[head-fold=folded]/head:[&_li:not(:first-child)]:hidden',
@@ -28,12 +28,7 @@ export const SessionPageHead = ({ session }: Props) => {
       <header
         data-session-head=""
         data-head-nav="crumbs"
-        className={cn(
-          'flex min-w-0 shrink-0 flex-col',
-          PANE_RHYTHM.head.rows,
-          PANE_RHYTHM.headerInset,
-          FOLDED.head,
-        )}
+        className={cn('flex min-w-0 shrink-0 flex-col', PANE_RHYTHM.head.rows, FOLDED.head)}
       >
         <div
           data-session-trail=""

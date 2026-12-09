@@ -723,7 +723,7 @@ and whose output must never resize, so only its rail reveals
 ([styling.md](../../docs/styling.md#a-header-that-steps-aside-while-you-read)).
 The title band of a reading page is 72px: 8 above (`PANE_RHYTHM.headerInset`), a
 32px row (`headerRow`) and 32 below (`below.title`); a tool page passes `rhythm="section"` and has 16 below (`below.section`), 56 in all. A
-meta line adds 16 (`headerMeta`), and so does a place page's description line
+meta line adds at least 16 (`headerMeta`, `min-h-4`: a chip taller than a text line grows it), and so does a place page's description line
 (at least 16, `pane-description`), so a band is 72, 88 or 104 (56, 72 or 88 on a tool page) and a tab row or a
 toolbar adds 36 (`PaneShell`'s `toolbar` prop draws the 36 row, and its `badge` prop
 puts a quiet count chip beside the title, so Tasks is 84). `PageColumn` is 960 wide
@@ -1078,7 +1078,7 @@ holds the mechanics.
 | `PANE_RHYTHM.firstRow`                  | `h-10 pt-2`                        | the frame's first row: sidebar, rails and the head's title row   |
 | `PANE_RHYTHM.head.trail`                | `h-6` (24)                         | a detail head's trail: name, crumbs, New and Close icons         |
 | `PANE_RHYTHM.head.rows`                 | `gap-tight` (8)                    | the trail, the title row, then the tabs                          |
-| `PANE_RHYTHM.head.under`                | `pb-default` (16)                  | a session head, before the page starts                           |
+| `PANE_RHYTHM.head.inset`                | `py-tight` (8)                     | a session head: the same above and below, open and folded        |
 | `PANE_RHYTHM.below.title`               | `pb-section` (32)                  | a reading page head, before the body                             |
 | `PANE_RHYTHM.below.section`             | `pb-default` (16)                  | a tool page head (`rhythm="section"`), before the body           |
 | `PANE_RHYTHM.head.block`                | `gap-tight` (8)                    | blocks of a page header: title and meta, tabs, toolbar           |

@@ -61,10 +61,11 @@ describe('PANE_RHYTHM', () => {
       expect(PANE_RHYTHM.headerRow).toBe('h-8');
     });
 
-    it('puts 8 between the blocks of a head and 16 under a session head', () => {
+    it('puts 8 between the blocks of a head and the same 8 above and below a session head', () => {
       expect(spaceOf(PANE_RHYTHM.head.block)).toBe(8);
       expect(spaceOf(PANE_RHYTHM.head.rows)).toBe(8);
-      expect(spaceOf(PANE_RHYTHM.head.under)).toBe(16);
+      expect(PANE_RHYTHM.head.inset).toBe('py-tight');
+      expect(spaceOf(PANE_RHYTHM.head.inset)).toBe(8);
       expect(PANE_RHYTHM.head.trail).toBe('h-6');
     });
 
@@ -81,6 +82,12 @@ describe('PANE_RHYTHM', () => {
       expect(PANE_RHYTHM.property.groupGap).toBe('gap-section');
       expect(PANE_RHYTHM.transcript.turns).toContain('gap-section');
       expect(PANE_RHYTHM.transcript.blocks).toContain('gap-default');
+    });
+
+    it('takes no space for a turn without a visible row', () => {
+      expect(PANE_RHYTHM.transcript.turns).toContain(
+        '[&>li[data-turn]:not(:has(>ul>li:not(:empty)))]:hidden',
+      );
     });
 
     it('pads the pinned row 16 above and below', () => {

@@ -1,10 +1,10 @@
 export const HEAD_HEIGHT_SCENES = [
-  { scene: 'run-page-plan', height: 100 },
-  { scene: 'run-page-plan-light', height: 100 },
-  { scene: 'session-head-branch', height: 144 },
-  { scene: 'session-head-branch-light', height: 144 },
-  { scene: 'session-head-overview', height: 96 },
-  { scene: 'session-head-overview-light', height: 96 },
+  { scene: 'run-page-plan', height: 92 },
+  { scene: 'run-page-plan-light', height: 92 },
+  { scene: 'session-head-branch', height: 136 },
+  { scene: 'session-head-branch-light', height: 136 },
+  { scene: 'session-head-overview', height: 88 },
+  { scene: 'session-head-overview-light', height: 88 },
 ];
 export const HEAD_HEIGHT_WIDTH = 1440;
 export const HEAD_HEIGHT_READY = '[data-session-head]';
