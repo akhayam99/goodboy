@@ -437,6 +437,11 @@ fn spawn_one<E: TurnEmitter>(
     let tag = crate::aux_spawn::tag_spawn(&mut command, crate::aux_spawn::SpawnKind::Turn);
     crate::process_group::isolate(&mut command);
 
+    let mcp_carry = crate::cursor_mcp_auth::carry_for(args.binary, args.working_dir);
+    if let Some(carry) = &mcp_carry {
+        let _ = carry.seed();
+    }
+
     if let Some(directory) = max_mode_config_dir_for(args.binary, args.cursor_max_mode) {
         command.env("CURSOR_CONFIG_DIR", directory);
     }
@@ -597,6 +602,9 @@ fn spawn_one<E: TurnEmitter>(
             }
         });
         let stderr_buf = stderr_handle.join().unwrap_or_default();
+        if let Some(carry) = &mcp_carry {
+            let _ = carry.sync_back();
+        }
         if !is_exiting() {
             let stopped = crate::proc::provider_helpers::without_provider_helpers(
                 exited.stopped,

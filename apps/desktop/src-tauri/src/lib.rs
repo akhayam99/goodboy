@@ -23,6 +23,7 @@ mod codex_app_server;
 mod codex_rollout;
 mod config_export;
 mod cursor_config;
+mod cursor_mcp_auth;
 mod custom_provider;
 mod db;
 mod db_recovery;
@@ -513,6 +514,7 @@ pub fn run() {
             worktree::worktree_inspect,
             worktree::worktree_list_registered,
             worktree::worktree_git_common_dir,
+            cursor_mcp_auth::cursor_mcp_status,
             worktree::worktree_git_dir,
             worktree::worktree_remove_checked,
             worktree::worktree_detach_assessment,
