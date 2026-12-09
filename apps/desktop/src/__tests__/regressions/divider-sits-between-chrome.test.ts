@@ -35,7 +35,7 @@ const ALLOWED: Readonly<Record<string, Allowance>> = {
   },
   'packages/ui/src/components/Listbox/index.tsx': { count: 1, reason: 'chrome' },
   'apps/desktop/src/features/palette/components/CommandsMode/CommandsBody.tsx': {
-    count: 2,
+    count: 1,
     reason: 'chrome',
   },
   'apps/desktop/src/features/session/components/SessionOverviewPane/LinkWorkPicker.tsx': {
