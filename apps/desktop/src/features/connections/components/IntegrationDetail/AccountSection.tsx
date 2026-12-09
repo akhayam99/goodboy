@@ -32,18 +32,11 @@ export const AccountSection = ({
 
   return (
     <ToolSection label="Account">
-      <Band>
+      <Band variant="card">
         <AccountRow label="Connected as" primary={account.who} secondary={account.where} />
         <AccountRow
           label="Key"
           primary={account.keyKind}
-          secondary={
-            isKeyMissing ? (
-              <span className="text-danger">Missing from this Mac&apos;s keychain</span>
-            ) : (
-              "In your Mac's keychain"
-            )
-          }
           action={
             isReplacing || isKeyMissing ? null : (
               <Button size="sm" variant="quiet" onClick={onReplace}>

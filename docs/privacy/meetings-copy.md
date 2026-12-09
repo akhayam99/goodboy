@@ -158,9 +158,8 @@ and `Cancel`.
 
 | String                                                                                                                                                                                                    | Where                                       |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| The session gets this action line and nothing else. The transcript and the meeting title stay out. The line stays in the session's history after you delete the meeting. (`SESSION_BRIEF_LINE`)           | Before a session starts from an action item |
+| Only this line goes to the session. The line stays after you delete the meeting. (`SESSION_BRIEF_LINE`)                                                                                                   | Before a session starts from an action item |
 | Whisper large-v3-turbo is 574 MB, downloaded once from a Goodboy release on GitHub. The request carries nothing from your calls or notes. Nothing is captured while it downloads. (`modelDownloadLineOf`) | Model download state                        |
-| Only a guest's thumbnail is read from Contacts. No name, number or address leaves Contacts, and nothing is sent anywhere. (`CONTACTS_LINE`)                                                               | Before the Contacts photos switch turns on  |
 
 ## Not in the deck
 

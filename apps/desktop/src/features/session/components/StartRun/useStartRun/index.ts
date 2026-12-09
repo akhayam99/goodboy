@@ -6,7 +6,6 @@ import type {
   Session,
   SessionId,
   Workflow,
-  WorkflowAutonomy,
   WorkflowId,
   WorkspaceId,
 } from '@goodboy/types';
@@ -21,14 +20,13 @@ import type { RunRouteFacts, RunRouteResult } from '../../../startRun/runRouteOf
 import { usePromptFiles } from '../../../../../shared/hooks/usePromptFiles';
 import { toAttachmentInputs } from '../../../../attachments/pendingAttachment';
 import { applyStartEdits } from '../../../startRun/applyStartEdits';
-import { runLevelOf } from '../../../../workflows/runAutonomy';
 import { guidanceToSendOf } from '../../../startRun/guidanceToSendOf';
 import { startRoutedRun } from '../../../startRun/startRoutedRun';
 import { suggestedWorkflowOf } from '../../../startRun/suggestedWorkflowOf';
 import { workspaceGuidanceOf } from '../../../startRun/workspaceGuidanceOf';
 import type { StartLimit } from '../../../../auto/startLimitOf';
 import { agentRoutingOfPin, type RunModelPin } from '../../../startRun/runModelPin';
-import { runModelSlotOf, type RunModelSlot } from '../../../startRun/runModelSlotOf';
+import { AUTO_AGENT_SLOT } from '../../../startRun/runModelSlotOf';
 import { useAutoLevel } from '../../../../../shared/hooks/useAutoLevel';
 import { useRunModel, type RunModelModel } from '../useRunModel';
 import type { IssueCandidate } from '../../../../integrations/fetchIssueCandidates';
@@ -77,8 +75,6 @@ export type StartRunModel = Readonly<{
   workspaceLevel: AutoLevel;
   pickedLevel: AutoLevel | null;
   setLevel: (level: AutoLevel) => void;
-  autonomy: WorkflowAutonomy;
-  setAutonomy: (autonomy: WorkflowAutonomy) => void;
   guidance: string | null;
   setGuidance: (guidance: string | null) => void;
   model: RunModelModel;
@@ -206,26 +202,11 @@ export const useStartRun = ({
   const [error, setError] = useState<string | null>(null);
   const [runAs, setRunAs] = useState<RunAs>(startRunAs);
   const [pickedLevel, setPickedLevel] = useState<AutoLevel | null>(null);
-  const [pickedAutonomy, setPickedAutonomy] = useState<WorkflowAutonomy | null>(null);
   const [pickedGuidance, setPickedGuidance] = useState<string | null>(null);
-  const draftAutonomy = useAppStore((state) =>
-    sessionId === null ? selectSessionDraft({ state, workspaceId }).autonomy : null,
-  );
   const draftGuidance = useAppStore((state) =>
     sessionId === null ? selectSessionDraft({ state, workspaceId }).guidance : null,
   );
-  const autonomyPick = sessionId === null ? draftAutonomy : pickedAutonomy;
   const guidancePick = sessionId === null ? draftGuidance : pickedGuidance;
-  const setAutonomy = useCallback(
-    (next: WorkflowAutonomy): void => {
-      if (sessionId === null) {
-        patchSessionDraft({ workspaceId, patch: { autonomy: next } });
-        return;
-      }
-      setPickedAutonomy(next);
-    },
-    [patchSessionDraft, sessionId, workspaceId],
-  );
   const setGuidance = useCallback(
     (next: string | null): void => {
       if (sessionId === null) {
@@ -276,8 +257,7 @@ export const useStartRun = ({
     const result = runAsRouteOf({ runAs, facts });
     return { route: result, suggestion: suggestedWorkflowOf({ facts, result }) };
   }, [file, pickedCount, presets, runAs, sessionRow, sources, text]);
-  const slot = useMemo((): RunModelSlot => runModelSlotOf({ result: route }), [route]);
-  const model = useRunModel({ workspaceId, sessionId, slot });
+  const model = useRunModel({ workspaceId, sessionId, slot: AUTO_AGENT_SLOT });
   const { clear: clearModel, pinFor } = model;
   const isStartingRef = useRef(false);
   const startFromDraft = useStartFromDraft();
@@ -305,7 +285,6 @@ export const useStartRun = ({
     setMountId(seedRef.current.mountId);
     setRunAs(seedRef.current.runAs);
     setPickedLevel(null);
-    setPickedAutonomy(null);
     setPickedGuidance(null);
     clearModel();
     clearFilesRef.current();
@@ -381,7 +360,7 @@ export const useStartRun = ({
       if (sessionId !== null && mountId !== null && branchMountId === null) {
         throw new Error('This branch is no longer part of the session');
       }
-      const pin: RunModelPin | null = pinFor({ slot: runModelSlotOf({ result }) });
+      const pin: RunModelPin | null = pinFor({ slot: AUTO_AGENT_SLOT });
       const pinned = pinnedRoutingOf({ pin });
       const guidanceNow = guidanceToSendOf({
         picked:
@@ -428,7 +407,6 @@ export const useStartRun = ({
         setMountId((current) => (current === mountId ? null : current));
         setRunAs(seedRef.current.runAs);
         setPickedLevel(null);
-        setPickedAutonomy(null);
         setPickedGuidance(null);
         clearModel();
         settleLimit();
@@ -489,11 +467,6 @@ export const useStartRun = ({
     workspaceLevel,
     pickedLevel,
     setLevel: setPickedLevel,
-    autonomy: runLevelOf({
-      autoRun: sessionRow?.autoRun ?? false,
-      ...(autonomyPick !== null && { autonomy: autonomyPick }),
-    }),
-    setAutonomy,
     guidance: guidancePick,
     setGuidance,
     model,

@@ -13,7 +13,7 @@ const SHORT_LABEL: Readonly<Partial<Record<ProviderLimitWindow['kind'], string>>
 };
 
 export const UsageMeters = ({ windows }: Props) => (
-  <span className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
+  <span className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-x-tight gap-y-1">
     {windows.flatMap((window) => {
       const label = SHORT_LABEL[window.kind];
       if (label === undefined) {

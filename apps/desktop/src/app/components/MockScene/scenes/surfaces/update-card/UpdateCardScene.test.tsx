@@ -146,7 +146,7 @@ describe('the update card scenes', () => {
     for (const name of ['Restart now', 'Restart when they finish']) {
       expect(onPage({ elements: screen.getAllByRole('button', { name }) })).toHaveLength(1);
     }
-    screen.getByRole('button', { name: "Open What's new" });
+    screen.getByRole('button', { name: 'Open' });
   });
 
   it.each(SCENE_IDS)('%s has no accessibility violation once drawn', async (id) => {

@@ -1,6 +1,8 @@
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import type { ReactNode } from 'react';
 import { PaneShell } from '@goodboy/ui';
+import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
+import { APP_SECTION_GUIDE_PLACES } from './settingsGuidePlaces';
 import { APP_SECTIONS, type AppSection } from './appSections';
 import { BackupPage } from '../../../backup/components/BackupPage';
 import { iphoneSettingsPage } from '../../../companion/iphoneSettingsPage';
@@ -10,7 +12,6 @@ import { AppDevToolsSection } from './AppDevToolsSection';
 import { AppGeneralSection } from './AppGeneralSection';
 import { SearchIndexBand } from './SearchIndexBand';
 import { ShortcutsSection } from './ShortcutsSection';
-import { SHORTCUT_ROW_COUNT } from './shortcutRows';
 import { STORAGE_APP_PAGES } from '../../../storage/storageAppPages';
 import { useStorageMeta } from '../../../storage/useStorageMeta';
 import { SETTINGS_PANE_ENTRY } from './settingsPaneEntry';
@@ -41,7 +42,7 @@ const SectionBody = ({ section, isUpdatesFocused }: BodyProps) => {
       return <AppDevToolsSection />;
     case 'storage':
       return (
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-section">
           {STORAGE_APP_PAGES.storage.body}
           <SearchIndexBand />
         </div>
@@ -70,7 +71,6 @@ export const AppScopePanel = ({ section, isUpdatesFocused = false }: Props) => {
     });
   }
   const meta: Readonly<Partial<Record<PaneSection, string>>> = {
-    shortcuts: `${SHORTCUT_ROW_COUNT} shortcuts`,
     storage: storageMeta,
   };
   const label = APP_SECTIONS.find((entry) => entry.id === section)?.label ?? section;
@@ -82,6 +82,7 @@ export const AppScopePanel = ({ section, isUpdatesFocused = false }: Props) => {
       title={label}
       meta={meta[section]}
       actions={SECTION_ACTIONS[section]}
+      guide={<PageGuideButton place={APP_SECTION_GUIDE_PLACES[section]} />}
     >
       <SectionBody section={section} isUpdatesFocused={isUpdatesFocused} />
     </PaneShell>

@@ -19,13 +19,13 @@ You can keep writing while an answer runs. **Enter** adds your message to a tray
 #### Archive and rename
 
 - Archiving a chat, from the list or the chat header, shows one toast with **Undo**, and ⌘Z does the same. The chat below takes its place.
-- Chats you stop using move to **Idle**, so you can archive them.
+- Chats you stop using move to **Earlier**, so you can archive them.
 - When you open **Archived** at the foot of the list, the studio bar reads **Chat › Archived**, and **Chat** goes back to the list.
 - A rename stays open with its error and **Retry** until it saves.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-workspace-chat-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-workspace-chat-light.webp" alt="Chat in Harborline, with the places rail on the left and the chat list beside it, grouped by Pinned, Today, This week and Idle with Archive idle and Archived 4, and the chat Where is the consent step defined?: a table of three source files, Read 4 files, Start work from chat and Sonnet 5.5 Medium, above a message box that reads Read only. Nothing is changed.">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-workspace-chat-light.webp" alt="Chat in Harborline, with the places rail on the left and the chat list beside it, grouped by Pinned, Today, This week and Earlier with Archive idle and Archived 4, and the chat Where is the consent step defined?: a table of three source files, Read 4 files, Start work from chat and Sonnet 5.5 Medium, above a message box that reads Read only. Nothing is changed.">
 </picture>
 
 <sub>Screenshot from Goodboy 0.40.1</sub>
@@ -48,7 +48,7 @@ When you open one image, the others show in a rail on the left. Press the arrow 
 
 ### Roles
 
-Give each agent the job it's good at. The app comes with nine roles: **Scout**, **Debug**, **Plan**, **Implement**, **Review**, **Test**, **Resolve**, **Docs** and **Generalist**. A role sets the agent's instructions, its default model and what it hands back.
+The Lead gives each agent the job it's good at. The app comes with nine roles: **Scout**, **Debug**, **Plan**, **Implement**, **Review**, **Test**, **Resolve**, **Docs** and **Generalist**. A role sets the agent's instructions, its default model and what it hands back. You don't pick a role when you start: every start is a Lead, and the Lead picks the roles.
 
 **Analyze** on a failing check starts the Debugger. It reproduces the failure and proposes one fix, or two or three options with a recommended one, and you start the one you pick.
 
@@ -58,13 +58,13 @@ Find an agent, and see who it is before you read its work.
 
 #### The Runs grid
 
-**Runs** in a session lists every run and every agent you started on one aligned grid, with a state dot, kind, name, origin, state word, progress, cost and age.
+**Runs** in a session lists every run and every agent you started on one aligned grid, with a state dot, kind, name, origin, state word, progress and age. It stays a list when the session has one run.
 
 - The groups are **Needs you**, **Running**, **Idle** and **Finished**, with the newest first inside each. A group header counts its rows from two.
 - **Finished** holds the done and closed agents. A reply you haven't read lifts its row and shows a dot.
 - An archived run leaves Runs and stays on its branch page behind **N archived**.
 - Click a row to open the agent, and use the right click menu for its other actions.
-- Start a new agent from **Start a run** on Runs.
+- **Start a run** on Runs starts a Lead.
 
 #### State words
 
@@ -88,7 +88,7 @@ The header never repeats the agent's state or model. The state is the line at th
 
 Open any agent or step on its own page, in every kind of run. The Runs grid, a chat card and a notification all land there.
 
-The page says who the agent is, why it started, what its brief was and what came back. Its composer talks to that agent. The panel beside a chat reads **Steps** and keeps the error that **Failed here** points at. A failed child of a Lead has one **Retry** in the dock.
+The page says who the agent is, why it started, what its brief was and what came back. Its composer talks to that agent. The drawer beside a chat reads **Tool calls** and keeps the error that **Failed here** points at. A failed child of a Lead has one **Retry** in the dock.
 
 A row of Now opens that agent's page.
 
@@ -105,7 +105,7 @@ Check exactly what an agent was told. The top of each chat shows the message and
 
 ### Transcript
 
-Follow one agent's work as one conversation you can write in. Each finished turn says in one quiet line what the agent did ("Read 4 files, ran 8 commands (2 errors)"). A click on the line opens **Steps** beside the conversation at that turn. The answer follows, without the running commentary.
+Follow one agent's work as one conversation you can write in. Each finished turn says in one quiet line what the agent did ("Read 4 files, ran 8 commands (2 errors)"). A click on the line opens **Tool calls** beside the conversation at that turn. The answer follows, without the running commentary.
 
 #### While a turn runs
 
@@ -123,15 +123,15 @@ Follow one agent's work as one conversation you can write in. Each finished turn
 - **Copy** appears at the end of a message when you point at it or tab to it, and the right click menu of a message always has it.
 - A message you type shows once, as you wrote it. Text Goodboy writes for an agent, such as a Lead delivery or a delegated brief, stays out of the view, so it never shows as yours.
 
-#### Footer and Steps
+#### Footer and Tool calls
 
 Each turn ends with a quiet footer with its time. The footer shows the provider mark and the model once, and again when they change and on a stopped or failed turn. Its tokens and cost are one click away.
 
-**Steps** on the right lists each tool call and file of every turn with its input and output, and nothing else.
+**Tool calls** on the right lists each tool call and file of every turn with its input and output, and nothing else. It has no reply field and no usage header.
 
 #### The head
 
-An agent page has the same head as every page of a session. The session name opens the Overview, the crumbs show every agent above it, and the agent's title comes next with its state right after it. The branch and the model sit on one line under the title, with the one action and the menu at the right. A Lead has the same head. Its title shows the state and a switcher between runs, and the right side holds the spend chip and a menu with the reply length.
+An agent page has the same head as every page of a session. The session name opens the Overview, the crumbs show every agent above it, and the agent's title comes next with its state right after it. The branch and the model sit on one line under the title, with the one action and the menu at the right. The branch is a chip, and a click copies its name. The model shows its display name. A Lead has the same head. Its title shows the state and a switcher between runs, and the right side holds the spend chip and a menu with the reply length.
 
 The Lead's spend chip opens the split of this run: the total on top, the Lead with its share, the costliest agents and the rest folded, with a **Change the limit** link. The limit itself sits in the footer of the chat box.
 
@@ -139,13 +139,15 @@ A Lead turns its conversation into notes: the goal, what was decided, what you s
 
 A Lead has no side column: its page is the chat. Every agent the Lead starts in one turn is a row in one card, in the order it started. A turn runs from your message to your next one, so a Lead that starts agents one after another still gets one card.
 
-Each row has a mark for its state, the role, one line, the time and the cost. The time and the cost sit in two columns, so the numbers line up from row to row. While an agent runs, the time reads "1m 40s of ≈ 4m" when Goodboy has seen enough past work like it, and the plain clock when it has not. A finished row keeps its final time. A failed or stopped row says why in a few words, and the model sits in the tooltip of the role. A click opens the agent.
+Each row starts with the icon of its role, in the colour of that role, and the same colour draws its piece of the strip above. Point at a row and its piece lights up, and the other way round. After the role come one line, the provider and model the agent ran with ("Codex · GPT-5.5"), the time, the cost and, at the end, its state. A model that was not recorded leaves the provider alone. The time and the cost sit in two columns, so the numbers line up from row to row.
+
+While an agent runs, the time reads "1m 40s of ≈ 4m" when Goodboy has seen enough past work like it, and the plain clock when it has not. A finished row keeps its final time. A failed or stopped row says why in a few words. A click opens the agent.
 
 The short messages the Lead writes between starts fold into one faint **Lead** line at the top of the card, with a count. Click it to read them. The Lead's last message of the turn and every question stay in the chat.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-transcript-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-transcript-light.webp" alt="An Implementer agent in a session of Harborline: its turns each reduced to one line such as Read package.json, ran a command, the checklist Remove node_modules in payments-api, Install with pnpm and Run the export tests, and the Steps drawer open beside the conversation with each step of the turn">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-transcript-light.webp" alt="An Implementer agent in a session of Harborline: its turns each reduced to one line such as Read package.json, ran a command, the checklist Remove node_modules in payments-api, Install with pnpm and Run the export tests, and the Tool calls drawer open beside the conversation with each step of the turn">
 </picture>
 
 <sub>Screenshot from Goodboy 0.40.1</sub>
@@ -193,7 +195,7 @@ A Lead run and every agent under it share one page, with one session head and no
 
 #### Using the page
 
-- In the chat, the agents the Lead started in a turn are the rows of one card. A row shows its state, role, line, time and cost, and **Open** is a click on the row. The model is the tooltip of the role.
+- In the chat, the agents the Lead started in a turn are the rows of one card. A row shows its role icon, line, provider and model, time, cost and state, and **Open** is a click on the row.
 - A page has one **Stop**. On a running agent it sits in the box you type in. **Esc** goes up one crumb.
 - A step of an older run has no run crumb, so the session name comes first. A deep agent keeps the session name and its parent, and the crumbs between them fold into one **…** that lists them.
 
@@ -222,7 +224,7 @@ Everything that needs you sits in one block joined to the box you type in. The h
 
 #### Failed and stopped
 
-- A failed turn keeps **Retry** in the dock and **Failed here** in the chat. **Failed here** opens its explanation in Steps, even after a later success.
+- A failed turn keeps **Retry** in the dock and **Failed here** in the chat. **Failed here** opens its explanation in Tool calls, even after a later success.
 - A stopped agent reads **Stopped by you. What it wrote is kept.** with a filled **Continue**. A stopped subagent offers **Continue**, never **Retry**.
 - The Lead's limit, failure and project ask sit there too: **Raise to $20.00**, **Retry**, **Use payments-api**. A next step the Lead proposes waits there as well.
 - When a run ends with changes, the dock lists each branch it works on. A row reads **hl/reinstall-deps 2 files changed** or **hl/ledger-sync 10 commits**, and opens that branch's changes.
@@ -342,7 +344,7 @@ Every new run from **Start a run** has a Lead, unless you named one role, and th
 #### The Lead page
 
 - A Lead uses the same words as every other row: **Running**, **Needs you**, **Idle**, **Stopped** or **Done**. A plan that waits for you reads **Needs approval**. The reason for a wait, such as a question, the limit or a failure, stands next to it.
-- The Lead page is the page of its run, inside Runs. It shows the chat and the tree of its agents. For the agent you select it also shows the record of what it was given at launch. Under 860 pixels of width the tree opens from the **Agents** count in the header.
+- The Lead page is the page of its run, inside Runs. It shows the chat, and above it an **Agents** list of every agent the Lead ran, with its role, name, state and age. A click on a row opens that agent. The list folds from its heading.
 - A run started from review comments draws no section above the chat. One line under the run name says who wrote the comment, its file and line, and whether it is open. Three comments read **3 comments · 2 open**, and your own note reads **Your note**.
 - A click on that line opens the comment beside the chat, with its actions, and the run stays on screen. With several comments the drawer says **1 of 3**. Escape closes it and returns to the line.
 - When you write to a Lead while its agents work, the note goes in at once. Its tree row reads **Not read yet**, and you can edit or remove it until the Lead reads it. Once it's read, the row leaves the list. A permission answer, an automatic continue or an answers message is never a note, and a note shows your own words, with nothing in front.
@@ -434,7 +436,7 @@ A Lead goes on while your settings allow it, and stops when one of these happens
 - Three replies that leave the work where it was: "The Lead replied 3 times with no next step." with **Retry**.
 - With no limit set, six returns in 30 minutes: "Agents came back to the Lead 6 times in 30 minutes with no limit set."
 - An agent that keeps coming back, or a task handed over again and again, ends in **Needs you** with its reason.
-- When the Lead can't decide its next step, it reads **Failed** with the reason and a **Retry**. A message you send retries too. **Open transcript** opens the conversation.
+- When the Lead can't decide its next step, it reads **Failed** with the reason and a **Retry**. A message you send retries too.
 
 An agent of a Lead has no time limit. One that shows no output for 30 minutes, with no tool still running, reads **Needs you**: "No output for 30 minutes." with **Retry**. An agent waiting on a question waits as long as you need.
 
@@ -489,14 +491,14 @@ Get agents and summaries in the language of your goal. To fix the language inste
 This part is for contributors and agents who change the feature.
 
 - Lead page: `LeadPage` draws only the shown agent's `AgentDetailPane`, with no rail. The Activity agent row puts the role glyph first and keeps its ordinal for screen readers only (`TimelineRowLabel`). Details in `docs/auto.md`.
-- Agent card: `agentCardOf` turns `declared.envelope` into the verdict and facts that `AutoChildCard` draws. A result with no envelope keeps the old state word. `useAgentLiveLine` gives the live line. `useAgentChangesOpen` opens the diff.
+- Agent card: `agentCardOf` turns `declared.envelope` into the verdict and facts. A result with no envelope keeps the old state word. A child agent draws as `AgentsCardRow` in `AutoTrace`, and Open in Changes lives in the agent menu.
 - Lead notes: a `user` outbox row carries `origin` and `userText`, and `noteTextOf` keeps a note only for an `operator` row or a denial reason with words. See `docs/auto/messages.md`.
 - Chat queue: `submitChatMessage` queues (`enqueueChatMessage`) when `chatStreams` holds the chat and sends otherwise. The queue is `chatQueues` in `store/slices/chatQueue`, keyed by chat, so a switch of chats keeps each list and a late answer only drains its own chat. `deleteChats` drops the queue.
 - Chat queue drain: `sendChatMessage` drains after a reply that ended `done` (`drainChatQueue`) and removes the row when it accepts it (`queuedId`). A stopped or failed reply drains nothing. A send that does not start leaves the row `failed` with its reason (`retryQueuedChatMessage`).
 - Chat queue tray: `QueuedMessages` and `ComposerTray` in `shared/components` draw the rows the session composer draws, and `AgentComposer` takes them through `stream.canQueue`, `renderTray` and `restoredAttachments`. `chatQueue/index.test.ts` runs order, remove, Stop, failure, chat switch and delete on the real store, and the `chat-queue` scene shows the tray.
 - Chat archive and rename: every archive in `features/workspace-chat` goes through `offerArchiveUndo`, the `undoable` toast that restores the chats and opens the open one again in Chat, from any studio. The undo drops itself once the chats left Archived, and selects only a chat that came back (`offerArchiveUndo.test.ts`). `nextChatAfter` picks the chat below, then above, in the list order of `chatOrderOf`, or in the Archived order for an archived chat (`ChatStudio.test.tsx`). A row renames through `useInlineRename` and `TitleField`. The first visit autofocuses only when `isUserActivated` says a click or a key opened it, so a restore at launch leaves the focus alone (`ChatStudio.test.tsx`).
 - Lead: the screens say Lead, the code keeps the engine name auto (role `auto`, `auto_trees`, `features/auto/`); [docs/auto.md](../auto.md#names) maps one to the other. The five words come from `leadStopOf` in `packages/core/src/auto/leadStopOf.ts`, through `autoTreeWordOf`. The ⌘K rows are `leadEntries` over `workRowsOf`, read by `loadWorkLeads` from `listAutoWorkTreesOfWorkspace` in `packages/db/src/queries/auto-work-trees.ts`. A saved `work` studio folds to the Board in `withoutRemovedPages`. Asks are listed by `leadAsksOf`, answered by `answerAsk` and drawn in `AutoDockAsk`.
-- Agents card: `turnAgentsOf` groups the agents by Lead turn and `AutoTurnCard` draws the card over `agentRowsOf`. A row's time is `DelegationClock`, with the expected part from `workEstimateFor` (key from `agentEstimateKeyOf`) only when the workspace has history. Its cost is `useAgentSpendById` over `agentSpendById` in `shared/utils`, the same function the head split reads, worded by `spendTextOf`. The line is `agentRowLineOf`, which strips step tags. The Lead line is `AutoCardLead`: a card sets `claimsLead` (`isFoldableLeadText`) and `claimedLeadLinesOf` hands it the short messages between two of your messages, never the last. Tests: `AgentsCard.test.tsx`, `DelegationClock.test.tsx`, `claimedLeadLinesOf.test.ts` and the twelve `agents-card-*` scenes in dark and light.
+- Agents card: `turnAgentsOf` groups the agents by Lead turn and `AutoTurnCard` draws the card over `agentRowsOf`. A row's time is `DelegationClock`, with the expected part from `workEstimateFor` (key from `agentEstimateKeyOf`) only when the workspace has history. Its cost is `useAgentSpendById` over `agentSpendById` in `shared/utils`, the same function the head split reads, worded by `spendTextOf`. The line is `agentRowLineOf`, which strips step tags. The Lead line is `AutoCardLead`: a card sets `claimsLead` (`isFoldableLeadText`) and `claimedLeadLinesOf` hands it the short messages between two of your messages, never the last. Tests: `AgentsCard.test.tsx`, `DelegationClock.test.tsx`, `claimedLeadLinesOf.test.ts` and the fourteen `agents-card-*` scenes in dark and light (`agents-card-pushed-*` holds the pushed rows and a run of tool-only turns).
 - Lead trace: `traceSegmentsOf` builds one block per workflow from the step ids the Lead plan stamps on the agents (`request.step`). `traceFoldOf` folds it by state and `traceNowOf` feeds the dock line with `ConversationStop.show`. Details in `docs/auto/chat.md`.
 - Lead edit: the `edit` block is applied by `applyLeadEdit` (`store/runtime/auto/edit/`) through the `worktree_lead_edit_apply` command, and the card is `LeadEditCard` over a `lead_edit` turn event. `leadEditBoundsOf` holds the bounds, `applyLeadEditPortOf` the writer lock and `useUndoLeadEdit` the undo, which appends the Undone event only after `worktree_lead_edit_undo` succeeded. Tests: `applyLeadEdit.sqlite.test.ts`, `applyLeadEditPortOf.test.ts`, `LeadEditCard/index.test.tsx` and `worktree/lead_edit/tests.rs`. The rules are in [docs/auto/blocks.md](../auto/blocks.md#edit).
 - Comment runs: `sessionRunsOf` takes `commentPlaces` (from `commentRunPlacesOf`) and `commentRunOriginOf` words the origin of a `comment_run` agent. `CommentRunOriginLine` draws the head line from `commentRunOriginLineOf` over `commentRunHeadsOf` (`useCommentRunHeads`). `ReviewCommentDrawerHost` mounts `RunCommentDrawer` when `useRunCommentDrawerTarget` finds the shown run owns the open thread, and it portals `ReviewCommentDrawer` into the conversation slot that `openReviewCommentHere` opens without moving the place, and the line reads the note or host state, so it flips only after the save succeeds (`commentRunOriginLineOf.test.ts`, `u47/comment-run.test.tsx`, scenes `u47-comment-run-origin-one`, `u47-comment-run-origin-drawer`). The first Lead turn quotes the comments once (`useCommentRunQuote`, see [chat](../auto/chat.md)).
@@ -521,7 +523,7 @@ This part is for contributors and agents who change the feature.
 - Header glance and dock: `useConversationGlance` and `conversationAskOf` give both one word, `useConversationAsks` lists what asks; `useAutoTreeActions` opens the child page. `AutoChildEnd` leaves a failed child's Retry to `DockFailureLine`; `AutoChildEnd/index.test.tsx` holds that it draws none, and `dockFailureOf.test.tsx` holds that the dock retries the run that failed. It also leaves Stop to the dock whenever the dock draws one (`isAgentStopInDockOf`, which `isAgentStopInDockOf.test.ts` holds to `conversationStopOf`). An Auto child's head word and the lines of the agents it started (`DelegationLines`) read `autoChildStatusOf`. That is the status of its last delegation, and `delegationGlanceOf` turns it into the head glance. The run name is `autoRunTitleOf` for the crumbs (`placeTitleOf`) and the run page crumb. `run-agent.test.tsx` checks all of it on the run page scenes.
 - Ask in the chat or the dock: `useAskDock` gives `conversationRows` the asks the dock holds. An ask it does not hold keeps its transcript card in the last turn, which is how a second window answers one. An answer there reaches this window through `agent-turn` on `goodboy:data-changed` and `refreshAgentAsks`, which reads the saved decision and the agent's status. A stopped agent or a later message lapses the ask, so it gets no card.
 - File drop: `useFileDropTarget` counts a `data-drop-composer` box only when the user can see it. A box in an inert or hidden layer is no target: the page kept under an agent page, a section page or a drawer. The one box on screen takes a drop anywhere. `fileDrop.test.tsx` drops an image on the agent page while the Runs page under it keeps its own box.
-- Prompt field files: a `PromptField` without `files` has no paperclip and no drop target, and it ignores a pasted image. `AgentComposer` is the one composer over it: `attach` is `images`, `files` or `none` and `useAgentFiles` holds the files. A field that needs them before it sends passes its own `files`. The reply to an agent sends them through `useTranscriptReply` (`followUpAttach.test.tsx`). A paste reads `clipboardData.items` when the file list is empty (`pastedFilesOf`).
+- Prompt field files: a `PromptField` without `files` has no paperclip and no drop target, and it ignores a pasted image. `AgentComposer` is the one composer over it: `attach` is `images`, `files` or `none` and `useAgentFiles` holds the files. A field that needs them before it sends passes its own `files`. A paste reads `clipboardData.items` when the file list is empty (`pastedFilesOf`).
 - Draft restore: `useAttachments` merges the stored draft into what the box holds. It clears the box only when the agent changes. An image pasted before the worktree is known, or during the read, stays (`useAttachments.test.ts`).
 - Focus after an ask: `useDockAskFocus` sends a focus that fell to the body to the message field of its own box. `focusAgentComposer` targets `data-composer-field`, never a docked answer field.
 - Force push row: `PublishRunRow` draws `publishRowsOf`, and `publishLineOf` gives the row and the result chip the same words. `PublishRunRow.sqlite.test.tsx` runs the real publish on the story database and reads the row back through the store.

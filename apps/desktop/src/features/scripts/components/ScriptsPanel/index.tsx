@@ -13,12 +13,13 @@ import {
 } from '@goodboy/ui';
 import type { MountId, SessionId, WorkspaceId } from '@goodboy/types';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
+import { NoBranchLine } from './NoBranchLine';
+import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { selectOpenDrawer } from '../../../../store/slices/drawer/selectOpenDrawer';
 import { deleteSavedScript } from '../../deleteSavedScript';
 import { duplicateScript } from '../../duplicateScript';
 import { scriptsScopeOf } from '../../scriptsScopeOf';
-import { MountProjectAction } from '../../../session/components/SessionOverviewPane/ProjectMountRows/MountProjectAction';
 import type { RunnableScript, SessionScriptGroup } from '../../buildSessionScripts';
 import { isService } from '../../classifyScript';
 import { defaultClosedPackageKeys } from '../../defaultClosedPackageKeys';
@@ -473,7 +474,7 @@ export const ScriptsPanel = ({ workspaceId, sessionId, onClose }: Props) => {
       now,
     });
     return (
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-tight">
         {sections.map((section) => {
           const rows = section.scripts.map((script) => renderRow({ group, script }));
           if (section.source === 'saved') {
@@ -594,7 +595,7 @@ export const ScriptsPanel = ({ workspaceId, sessionId, onClose }: Props) => {
 
   const groupsNode =
     visibleGroups.length > 0 ? (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-default">
         {visibleGroups.map((group) => {
           const isCollapsed = query.trim() === '' && collapsed.has(group.mountId);
           const isNewHere = draft.draft?.savedId === null && draft.draft.mountId === group.mountId;
@@ -656,7 +657,12 @@ export const ScriptsPanel = ({ workspaceId, sessionId, onClose }: Props) => {
       title="Scripts"
       icon={CONCEPT_ICONS.scripts}
       count={scope}
-      action={newScriptAction}
+      action={
+        <>
+          {newScriptAction}
+          <PageGuideButton place="scripts" />
+        </>
+      }
       toolbar={
         rowCount < FILTER_FROM_ROWS && query === '' ? null : (
           <ScriptsFilterInput value={query} onChange={setQuery} />
@@ -664,20 +670,9 @@ export const ScriptsPanel = ({ workspaceId, sessionId, onClose }: Props) => {
       }
       onClose={onClose}
     >
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-default">
         {groups.length === 0 ? (
-          <EmptyLine
-            className="px-2"
-            action={
-              <MountProjectAction
-                sessionId={sessionId}
-                workspaceId={workspaceId}
-                presentation="button"
-              />
-            }
-          >
-            No branch in this session to run scripts on.
-          </EmptyLine>
+          <NoBranchLine sessionId={sessionId} workspaceId={workspaceId} />
         ) : null}
         {ended.count === 0 ? null : <EndedServicesRow {...ended} />}
         {query.trim() !== '' && visibleGroups.length === 0 ? (

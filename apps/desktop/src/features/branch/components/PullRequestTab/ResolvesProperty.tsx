@@ -108,7 +108,7 @@ export const ResolvesProperty = ({ sessionId, mountId, pr, view, canEdit }: Prop
                   openGithubIssue({ sessionId, issueNumber: row.number });
                 }}
                 className={cn(
-                  'flex min-h-7 w-full min-w-0 items-center gap-2 rounded-md text-left text-ui',
+                  'flex min-h-7 w-full min-w-0 items-center gap-tight rounded-md text-left text-ui',
                   row.number === null ? 'cursor-default' : ROW_INTERACTIVE,
                 )}
               >

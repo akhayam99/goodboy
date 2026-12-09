@@ -27,7 +27,7 @@ Open a real login shell in the workspace folder or any linked worktree.
 
 In a terminal on a Mac, **⌘←** and **⌘→** jump to the start and end of the line. **⌥←** and **⌥→** move by word. **⌘⌫** clears to the start of the line. **⌥⌫** deletes the word before the cursor. Accented letters type and move one column at a time. A shell that sets its own language keeps it.
 
-A terminal stays alive when you switch tabs or move it between the dock and the page. Nothing replays, and a tab you left keeps receiving output. A suggestion, an error or a command that ended with the app shows over the top of the terminal. The terminal never changes size while you type. Text uses JetBrains Mono, which ships with the app. If text still looks broken, turn on **Settings › This Mac › Editor, terminal, git › Built-in terminal › Plain renderer**. It draws text without the graphics card.
+A terminal stays alive when you switch tabs or move it between the dock and the page. Nothing replays, and a tab you left keeps receiving output. A suggestion, an error or a command that ended with the app shows over the top of the terminal. The terminal never changes size while you type. Text uses JetBrains Mono, which ships with the app. If text still looks broken, turn on **Settings › This Mac › Editor, terminal, git › Built-in terminal › Simple drawing**. It draws text without the graphics card.
 
 The exit status comes from a small hook a zsh terminal adds when it starts. Your own shell files and hooks are never changed, and other shells show no status. **Settings › This Mac › Editor, terminal, git › Built-in terminal › Command status** turns the hook off for the terminals you open next.
 
@@ -97,8 +97,8 @@ Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chord
 | **⌘⌥C**            | The session's Context tab.                                                                                                                      |
 | **⌘⌥F**            | The Changes tab of the session's branch, or the session's file versions when it has no branch. On a pull request page, that page's Changes tab. |
 | **⌘⌥X**            | The same Changes tab, on All files.                                                                                                             |
-| **⌘⌥A**            | The newest Lead of the session, with the run switcher in its title.                                                                             |
-| **⌘⌥W**            | The same: Runs opens the newest Lead.                                                                                                           |
+| **⌘⌥A**            | The list of runs of the session.                                                                                                                |
+| **⌘⌥W**            | The same: Runs opens the list of runs.                                                                                                          |
 | **⌘1** to **⌘9**   | Switch workspaces.                                                                                                                              |
 | **⌃1** to **⌃9**   | Open a place of the rail, in its order, Home to Settings. **Ctrl+Shift+1** to **9** off macOS.                                                  |
 | **⌘[** and **⌘]**  | Back and Forward through the last 50 places of this window. Opening or closing a tool is not a place, so they never open or close one.          |
@@ -268,7 +268,6 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 - Open tabs close and reopen, so text not saved in a form is lost. The line under the address says how many sites went and how many tabs reopened. It says **Nothing left to clear** when there was nothing. A dev build says it cleared its own data, not the installed app's. If it fails, the page stays and the line says why.
 - Off macOS the row clears every site in the browser of this workspace, and the line does not count them.
 - **Develop › Show site data** lists every site that keeps data in this workspace and what it keeps. The tab's own site says **This tab** and its sign-in says **Sign-in for this tab**. **Clear** on a site asks on that row, then signs you out of every app that uses it. The tab reloads only when the site is its own or its sign-in. If it fails, the site stays in the list and the line under the address says why. It shows on a Mac where each workspace keeps its own data.
-- **Settings › Workspace › Projects › Danger zone › Clear browser data** opens the browser, where the row above does the clearing.
 
 #### Links
 
@@ -363,7 +362,7 @@ This part is for contributors and agents who change the feature.
 - Changed shortcuts: the local setting `shortcuts.overrides`, by registry id.
 - One spelling per key: hints read the shortcut registry through the `shortcut` prop or `shortcutGlyphs`.
 - Stop the running agent: the registry id is `agent.stop`. The session composer registers it (`useEscapeStop`); `AgentComposer` (Chat and Ask) reads it in its own field. Both arm through `useEscapeArm`. The field yields to a menu, a popover or a hover surface (`isEscapeTakenAbove`); `keys.rows.tsx` walks the order in Ask.
-- Running agents: ⌘⌥A and ⌘⌥W both open Runs (`openToolPane`, `lens.workflows`), which `lensPlace` turns into the newest Lead.
+- Running agents: ⌘⌥A and ⌘⌥W both open Runs (`openToolPane`, `lens.workflows`), which opens the list of runs.
 - Reload where you are: `view.reload` runs `reloadWhereYouAre`, which picks one surface registered with `useReloadSurface` (`pickReloadSurface`). `app.reload` reloads the window. `scopedReload.test.tsx` pins both.
 - Service usage: `serviceUsageCardOf` builds the card with CPU and memory.
 - Browser: the pane is the `browser` drawer kind in `features/browser/`, and [browser.md](../browser.md#the-pane) owns the address rule, the live tabs and the overlay rule. The page is the `browser` studio kind (`BrowserStudio`), and [browser.md](../browser.md#the-page) owns its groups, its route and the view owner rule. `promoteBrowserTab` and `demoteBrowserTab` move a tab between them ([browser.md](../browser.md#moves)).

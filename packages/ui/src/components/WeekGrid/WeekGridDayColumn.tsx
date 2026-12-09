@@ -46,7 +46,9 @@ export const WeekGridDayColumn = ({
 }: Props) => {
   const layout = blockLayoutOf({ blocks: day.blocks, columnWidth, lanesMax });
   const nowTop =
-    nowMinute === null ? null : ((nowMinute - fromMinute) / HOUR_MINUTES) * CAL_HOUR_PX;
+    nowMinute === null || !day.isToday
+      ? null
+      : ((nowMinute - fromMinute) / HOUR_MINUTES) * CAL_HOUR_PX;
   return (
     <section
       aria-label={day.label}
@@ -58,16 +60,14 @@ export const WeekGridDayColumn = ({
       {nowTop === null ? null : (
         <div
           aria-hidden="true"
-          data-week-now={day.isToday ? 'today' : 'other'}
+          data-week-now="today"
           className="pointer-events-none absolute inset-x-0 z-10 h-0.5 -translate-y-1/2 bg-primary"
           style={{ top: nowTop, boxShadow: NOW_HALO }}
         >
-          {day.isToday ? (
-            <StatusDot
-              tone="primary"
-              className="absolute -left-1 top-1/2 -translate-y-1/2 ring-1 ring-background"
-            />
-          ) : null}
+          <StatusDot
+            tone="primary"
+            className="absolute -left-1 top-1/2 -translate-y-1/2 ring-1 ring-background"
+          />
         </div>
       )}
       <ul className="absolute inset-0 list-none">

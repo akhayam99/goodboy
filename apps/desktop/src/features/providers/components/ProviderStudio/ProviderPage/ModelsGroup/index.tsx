@@ -6,7 +6,7 @@ import {
   withModelsVisible,
   type HiddenModels,
 } from '@goodboy/core/providers';
-import type { CatalogModel, ProviderId, WorkspaceId } from '@goodboy/types';
+import type { CatalogModel, ProviderId } from '@goodboy/types';
 import {
   BAND_ROW_CLASS,
   Band,
@@ -19,15 +19,11 @@ import {
 import { PickerChip } from '../../../../../../shared/components/RoutingPicker/PickerChip';
 import { useHiddenModels, useSaveHiddenModels } from '../../../../hooks/useHiddenModels';
 import { HIDDEN_MODELS_LINE } from './constants';
-import { PinnedCount } from './PinnedCount';
 
 const LAST_VISIBLE_COPY = 'At least one model stays visible';
 
-const HIDDEN_LEGEND = 'A version with an eye is hidden.';
-
 type Props = {
   readonly providerId: ProviderId;
-  readonly workspaceId: WorkspaceId | null;
   readonly isFocused: boolean;
 };
 
@@ -65,7 +61,7 @@ const versionLabel = (model: CatalogModel): string =>
     ? model.presentation.version
     : `${model.presentation.version} ${model.presentation.checkpoint}`;
 
-export const ModelsGroup = ({ providerId, workspaceId, isFocused }: Props) => {
+export const ModelsGroup = ({ providerId, isFocused }: Props) => {
   const hidden = useHiddenModels();
   const saveHidden = useSaveHiddenModels();
   const sectionRef = useRef<HTMLDivElement | null>(null);
@@ -93,26 +89,25 @@ export const ModelsGroup = ({ providerId, workspaceId, isFocused }: Props) => {
   return (
     <div ref={sectionRef} className="scroll-mt-4">
       <Band
-        label="Models in the picker"
-        ariaLabel="Models in the picker"
-        hint={`${HIDDEN_LEGEND} ${HIDDEN_MODELS_LINE}`}
+        variant="card"
+        label="Models"
+        ariaLabel="Models"
+        hint={HIDDEN_MODELS_LINE}
         action={
-          <div className="flex items-center gap-2">
-            {workspaceId === null ? null : (
-              <PinnedCount providerId={providerId} workspaceId={workspaceId} />
-            )}
-            <span className="text-meta text-faint-foreground">
-              Showing {shown} of {total}
-            </span>
-            <Button
-              size="sm"
-              variant="ghost"
-              disabled={shown === total}
-              onClick={() => save({ ...hidden, [providerId]: [] })}
-            >
-              Show all
-            </Button>
-          </div>
+          shown === total ? undefined : (
+            <div className="flex items-center gap-tight">
+              <span className="text-meta text-faint-foreground">
+                {shown} of {total} shown
+              </span>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => save({ ...hidden, [providerId]: [] })}
+              >
+                Show all
+              </Button>
+            </div>
+          )
         }
       >
         {families.map((family) => {
@@ -123,10 +118,10 @@ export const ModelsGroup = ({ providerId, workspaceId, isFocused }: Props) => {
           const isFamilyOn = visibleKeys.length > 0;
           const isOnlyVisibleFamily = isFamilyOn && shown === visibleKeys.length;
           return (
-            <div key={family.label} className={cn(BAND_ROW_CLASS, 'gap-3')}>
+            <div key={family.label} className={cn(BAND_ROW_CLASS, 'gap-default')}>
               <OptionalTooltip content={isOnlyVisibleFamily ? LAST_VISIBLE_COPY : undefined}>
                 <Switch
-                  label={<span className="w-24 truncate text-left text-body">{family.label}</span>}
+                  label={<span className="w-24 truncate text-left text-ui">{family.label}</span>}
                   checked={isFamilyOn}
                   disabled={isOnlyVisibleFamily}
                   onChange={(next) => setVisible(keys, next)}

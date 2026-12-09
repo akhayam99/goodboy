@@ -67,7 +67,7 @@ export const HistoryNowList = ({
         className="grid min-h-7 grid-cols-[36px_minmax(0,1fr)] items-center"
       >
         <span aria-hidden />
-        <span className="flex min-w-0 items-center gap-3 px-2 text-meta text-muted-foreground">
+        <span className="flex min-w-0 items-center gap-tight px-2 text-meta text-muted-foreground">
           <HistoryBaseRow
             sessionId={sessionId}
             graph={graph}

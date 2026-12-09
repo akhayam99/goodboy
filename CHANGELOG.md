@@ -12,6 +12,87 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.54.0
+
+Every page shares one spacing scale, the calendar head fits one row, and the agents card says which agent did what.
+
+### New
+
+#### A line for what is on now and what is next
+<!-- gb area=app -->
+
+One line above the week names the meeting that is live and when it ends, or the next one with its countdown and the free time before it. Join call shows on a live or next call and fills in the last five minutes.
+
+#### Open a meeting in a drawer beside the week
+<!-- gb area=app -->
+
+Click a meeting and its time, source and call link open in a drawer, and the week keeps its place. Open meeting swaps the drawer for Notes, Transcript and Report beside the week. Esc closes it and puts focus back on the meeting.
+
+#### Notes in a drawer
+<!-- gb area=app -->
+
+Notes in the calendar head opens your meetings and your own list in one drawer, with the count of what is due. Each tab has a button that opens its full page.
+
+#### Which agent did what
+<!-- gb area=agents -->
+
+Each row on the agents card leads with the icon of its role and names the provider and model of its last turn. Hover a row and its segment in the strip lights up, and the other way round.
+
+#### A question mark ends every page head
+<!-- gb area=app -->
+
+Every page head ends with a `?` that opens the guide at that page. The description lines and the Read the guide links are gone.
+
+### Improved
+
+#### One row for the calendar head
+<!-- gb area=app -->
+
+The range, Previous, Today, Next, Day or Week, Notes and Calendars sit in a single row. The month calendar opens from the range, and the grid gets the room the rail used.
+
+#### Meetings you can read at a glance
+<!-- gb area=app -->
+
+Every meeting is one line, the title and then the time. Hover or focus it for the full title, and the +N chip names the meetings it hides. Busy and focus time sit behind the meetings as a quiet band.
+
+#### One spacing scale on every page
+<!-- gb area=app -->
+
+Gaps and padding use three distances, and groups are set apart by space, not by lines. Titles, rows and the right edge of actions line up on the same lines from page to page.
+
+#### Quieter secondary pages
+<!-- gb area=app -->
+
+Settings, Accounts, Providers, Help, Tasks, Workflows, Impact, Home and Board lose their description lines, repeated counts and extra boxes. Each says a fact once, and Impact reads as groups.
+
+#### The branch and the model in the session head
+<!-- gb area=sessions -->
+
+The branch shows as a chip, and a click copies its name. The head names the model by its display name.
+
+#### One toolbar row on the Artifacts tab
+<!-- gb area=artifacts -->
+
+The filters and the files action share one row. A filter with nothing in it shows no count.
+
+#### A simpler tool calls drawer
+<!-- gb area=agents -->
+
+The drawer is called Tool calls and lists each call with its input and output. It has no reply field and no usage header, and a child agent has one row design everywhere.
+
+#### Retired screens removed
+<!-- gb area=app -->
+
+Open transcript leaves the Lead dock, and the run kind chip is gone. The phone companion no longer starts an agent with a role.
+
+### Fixed
+
+- A chat turn with no text shows no empty model line. <!-- gb area=agents -->
+- The dock no longer opens the whole Lead history. <!-- gb area=sessions -->
+- The call link mark shows without hovering. <!-- gb area=app -->
+- The now line runs across today's column only. <!-- gb area=app -->
+- A meeting that lasts the whole day sits in one row above the grid, and a day with more shows a +N. <!-- gb area=app -->
+
 ## Goodboy v0.53.0
 
 Every run starts from one box, the session head folds while you read, and the browser opens tabs outside a session.

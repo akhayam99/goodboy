@@ -120,8 +120,8 @@ The Commits section of the Branch page lets you clean up a branch before it goes
 A workflow runs several agents in one session, each step with its own role, model and effort. Use it to split a job into steps such as scout, plan, implement and review, and to steer the run while it goes. You choose how much it asks you and how much it may spend.
 
 - **Run a preset**: Run a preset from Use a workflow in the + menu, or take the one Start a run offers.
-- **Older runs**: A run started before every run had a Lead is kept as a note.
-- **Every run**: Set what every new run starts with on the Every run tab of Workflows, between Workflows and Saved steps.
+- **Older runs**: A run started before runs had a Lead is kept as a note.
+- **Run defaults**: Set what every new run starts with on the Run defaults tab of Workflows, between Workflows and Saved steps.
 - **Limit**: Cap what a run or a session can spend, and choose Pause runs or Warn only.
 
 [More on workflows](docs/features/workflows.md)
@@ -134,7 +134,7 @@ Talk to agents, watch what they do and steer them while they work. You can ask q
 
 - **Workspace chat**: Ask about the workspace without starting a session.
 - **Ask in a session**: Ask what is happening in a session without leaving it.
-- **Roles**: Give each agent the job it's good at.
+- **Roles**: The Lead gives each agent the job it's good at.
 - **Transcript**: Follow one agent's work as one conversation you can write in.
 - **The Lead page**: A Lead run and every agent under it share one page, with one session head and no side column.
 - **Lead**: A Lead hands work to helpers, writes a plan only for work with parts, and asks you only when your level of initiative says so.
@@ -167,7 +167,7 @@ What one agent learns, the next one reads. The goal, decisions and a running sum
 
 [More on shared context](docs/features/context.md)
 
-<a id="usage-limits-chip"></a><a id="use-reset"></a><a id="fallback-when-a-limit-is-hit"></a><a id="fallback-order-and-auto"></a><a id="provider-order-and-auto"></a><a id="your-own-provider"></a><a id="agents-you-run"></a><a id="model-picker"></a><a id="impact"></a><a id="monthly-cap-and-budget-alert"></a>
+<a id="usage-limits-chip"></a><a id="use-reset"></a><a id="fallback-when-a-limit-is-hit"></a><a id="fallback-order-and-auto"></a><a id="provider-order-and-auto"></a><a id="your-own-provider"></a><a id="agents-you-run"></a><a id="custom-agents"></a><a id="model-picker"></a><a id="impact"></a><a id="monthly-cap-and-budget-alert"></a>
 
 ## Providers, limits and cost
 
@@ -176,7 +176,7 @@ Watch how much of each plan is left, keep work moving when a provider runs out, 
 - **Usage limits chip**: See how much of your Claude and Codex plans is left before a run stops.
 - **Fallback when a limit is hit**: Keep a task moving when a provider runs out.
 - **Your own provider**: Add any service that answers like the OpenAI API, such as a gateway, a hosted model or a local server.
-- **Agents you run**: Run any agent that speaks the Agent Client Protocol.
+- **Custom agents**: Run any agent that speaks the Agent Client Protocol.
 - **Model picker**: Pick a model with the reason next to it.
 - **Impact**: See what Goodboy got done and what it cost over 7 days, 30 days or All time.
 - **Monthly cap and budget alert**: Set a monthly cap per provider and hear about it before you reach it.
@@ -258,7 +258,7 @@ Drive Goodboy from the keyboard, run a shell in the session's worktree, and open
 See your meetings next to your agents. Goodboy only reads your calendar, and never changes an event.
 
 - **Your day and your week**: Calendar in the places rail shows your meetings from today onward on an hour axis, with a line at the time now.
-- **Before a call**: Click a meeting to open a card next to it, with the time, where it comes from and the host of its call link.
+- **Before a call**: Click a meeting to open it in the drawer beside the week, with its time and its source.
 - **The call chip**: A small window opens over every app, five minutes before a meeting with a call link, and offers to transcribe a call Goodboy hears.
 
 [More on calendar](docs/features/calendar.md)
@@ -270,10 +270,10 @@ See your meetings next to your agents. Goodboy only reads your calendar, and nev
 Keep your notes, a transcript and a report with the meeting they belong to, on your own machine.
 
 - **The Meetings page**: Meetings lists every meeting that holds notes, a transcript or a report, newest first.
-- **The meeting page**: Open meeting on a calendar card opens the page of that meeting.
+- **The meeting page**: Open meeting in a calendar event drawer swaps the drawer for the meeting, and the week stays beside it.
 - **Notes**: A note on a meeting is the same note you jot with the pen, so it shows in Your list too.
 - **Transcript**: The Transcript tab shows the lines in the order they were said, with the time in the meeting.
-- **Copy and delete**: Copy as Markdown copies the title, the report, the notes and the transcript as text.
+- **Copy and delete**: Copy meeting copies the title, the report, the notes and the transcript as text.
 - **Settings**: Settings has a Meetings group with two rows.
 
 [More on meetings](docs/features/meetings.md)
@@ -291,7 +291,7 @@ Turn the transcript of a call into a short report, with its decisions and action
 
 [More on meeting report](docs/features/meeting-report.md)
 
-<a id="the-speech-model"></a><a id="the-speech-engine"></a><a id="what-it-writes"></a><a id="who-said-what"></a><a id="when-it-ends"></a><a id="when-you-leave-the-call"></a><a id="pause-me"></a><a id="where-it-works"></a>
+<a id="the-speech-model"></a><a id="the-speech-engine"></a><a id="what-it-writes"></a><a id="who-said-what"></a><a id="when-it-ends"></a><a id="when-you-leave-the-call"></a><a id="pause-me"></a><a id="mute-mic"></a><a id="where-it-works"></a>
 
 ## Transcription
 
@@ -312,7 +312,7 @@ Turn a call into text on your own Mac, with a speech model that downloads once.
 Jot a todo, a note or a reminder from the top bar, and find it again on one page.
 
 - **The pen**: The pen sits right of the search in the top bar.
-- **Your list**: Your list opens from the Calendar head, beside the day and week choice, and shows how many reminders are due.
+- **Your list**: Your list opens from Notes in the Calendar head, in a drawer that shows how many reminders are due.
 - **Reminders**: A reminder comes due once, at its time, in any workspace, even when you are looking at another one.
 
 [More on capture](docs/features/capture.md)

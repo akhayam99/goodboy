@@ -1,4 +1,5 @@
 import type { GetFn } from '../../slice-types';
+import { isMeetingOpen } from './isMeetingOpen';
 
 type Params = {
   readonly get: GetFn;
@@ -6,8 +7,8 @@ type Params = {
 
 export const refreshMeetings = async ({ get }: Params): Promise<void> => {
   await get().loadMeetings();
-  const view = get().meetingsView;
-  if (view.kind === 'meeting') {
-    await get().loadMeetingPage({ meetingId: view.meetingId });
+  const meetingId = get().meetingPage?.meetingId;
+  if (meetingId !== undefined && isMeetingOpen({ state: get(), meetingId })) {
+    await get().loadMeetingPage({ meetingId });
   }
 };

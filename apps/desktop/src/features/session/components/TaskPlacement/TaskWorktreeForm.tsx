@@ -70,7 +70,7 @@ export const TaskWorktreeForm = ({ sessionId, task, onBack, onDone }: Props) => 
   };
 
   return (
-    <div className="flex flex-col gap-3 p-3">
+    <div className="flex flex-col gap-default p-default">
       <div className="flex flex-col gap-1">
         <span className="text-ui text-foreground">{`${NAMES.newBranch} for ${task.identifier}`}</span>
         <span className="text-meta text-muted-foreground">

@@ -136,7 +136,7 @@ export const PermissionRequestCard = ({
             />
           )}
           {overflowView === 'denyReason' && (
-            <div className="flex flex-col gap-2 p-3">
+            <div className="flex flex-col gap-tight p-default">
               <AgentComposer
                 kind="document"
                 label="Why you deny it"

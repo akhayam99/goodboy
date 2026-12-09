@@ -7,7 +7,6 @@ import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
 
 import { NAMES } from '../../../../shared/utils/names';
 import { actionIntentOf } from '../../../actions/actionIntentOf';
-import { DANGER_ZONE } from './dangerZone';
 import { SettingRow } from './SettingRow';
 
 type WipeState = 'idle' | 'confirm' | 'wiping' | 'done';
@@ -37,14 +36,14 @@ export const AppResetSection = () => {
   };
 
   return (
-    <Band inset="content" label={DANGER_ZONE} ariaLabel={DANGER_ZONE} headingLevel={2}>
+    <Band inset="content" ariaLabel={NAMES.deleteAllData}>
       <SettingRow
         label={NAMES.deleteAllData}
         rowKey="delete-all-data"
-        help="Every workspace, session, transcript and rule. Keychain keys stay."
+        help="Every workspace, session, transcript and rule. Saved keys stay."
       >
         {wipeState === 'done' ? (
-          <span className="flex items-center gap-3">
+          <span className="flex items-center gap-default">
             <span className="text-meta text-muted-foreground">Local data deleted.</span>
             <Button
               variant="secondary"
@@ -67,7 +66,7 @@ export const AppResetSection = () => {
             role="danger"
             icon={<Trash2 size={ICON_SIZE.row} aria-hidden />}
             title="Delete every workspace, session and rule?"
-            description="This can't be undone. Keychain keys stay. A restart starts fresh."
+            description="This can't be undone. Saved keys stay. A restart starts fresh."
             confirmLabel="Delete"
             isBusy={wipeState === 'wiping'}
             isOpen={wipeState === 'confirm' || wipeState === 'wiping'}
@@ -75,7 +74,7 @@ export const AppResetSection = () => {
             onCancel={() => setWipeState('idle')}
             trigger={() => (
               <Button
-                variant="ghost"
+                variant="secondary"
                 size="sm"
                 intent={actionIntentOf({ verb: NAMES.deleteAllData })}
                 onClick={() => setWipeState('confirm')}

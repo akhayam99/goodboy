@@ -21,7 +21,7 @@ export const HistoryTakenInList = ({ takenIn, isInteractive, onModeChange, onSep
     {takenIn.map((taken) => (
       <span
         key={taken.commit.sha}
-        className="flex min-w-0 items-center gap-2 text-meta text-muted-foreground"
+        className="flex min-w-0 items-center gap-tight text-meta text-muted-foreground"
       >
         <GitMerge size={ICON_SIZE.row} aria-hidden className="shrink-0" />
         <span className="truncate text-foreground">{taken.commit.subject}</span>

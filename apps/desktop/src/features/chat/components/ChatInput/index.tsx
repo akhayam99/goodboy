@@ -1,6 +1,5 @@
 import { useRef } from 'react';
 import type { AgentId, Session } from '@goodboy/types';
-import type { ComposerControlSlots } from './composerControlSlots';
 import { ConversationColumn } from '../ConversationColumn';
 import { ConversationDock } from '../ConversationDock';
 import type { ConversationDockSlots } from '../ConversationDock/conversationDockSlots';
@@ -40,7 +39,6 @@ type Props = {
   readonly agentId?: AgentId | null;
   readonly providerDisconnected?: boolean;
   readonly placeholderOverride?: string;
-  readonly controlSlots?: ComposerControlSlots;
   readonly composerDock?: ConversationDockSlots;
 };
 
@@ -49,7 +47,6 @@ export const ChatInput = ({
   agentId,
   providerDisconnected = false,
   placeholderOverride,
-  controlSlots,
   composerDock: dock,
 }: Props) => {
   const { selectedAgentId, activeAgentKind, sessionWorktree, isFirstTurnForAgent, isRunning } =
@@ -254,7 +251,6 @@ export const ChatInput = ({
             views={autoViews}
             isBlocked={isBlocked}
             agentId={selectedAgentId}
-            {...(controlSlots !== undefined && { controlSlots })}
             attachmentCount={attachments.length}
             fileInputRef={fileInputRef}
             onFileInputChange={onFileInputChange}

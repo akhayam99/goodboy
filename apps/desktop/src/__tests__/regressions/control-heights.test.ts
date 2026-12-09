@@ -19,7 +19,6 @@ const CONTROL_TAGS = ['button', 'Button', 'IconButton'] as const;
 
 const OWNERS: ReadonlyArray<readonly [string, string]> = [
   ['apps/desktop/src/features/session/components/AgentDetailPane/', 'd6-agent-lists'],
-  ['apps/desktop/src/features/session/components/NeedsYouBlock', 'd6-agent-lists'],
 ];
 
 const ownerOf = ({ path }: { readonly path: string }): string =>

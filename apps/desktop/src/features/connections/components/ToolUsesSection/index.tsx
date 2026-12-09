@@ -10,7 +10,6 @@ type Props = {
   readonly workspaceId: WorkspaceId;
   readonly workspaceName: string;
   readonly tool: IntegrationGlyphProvider;
-  readonly label: string;
   readonly isPaused: boolean;
   readonly onOpenChannels: () => void;
 };
@@ -34,12 +33,11 @@ export const ToolUsesSection = ({
   workspaceId,
   workspaceName,
   tool,
-  label,
   isPaused,
   onOpenChannels,
 }: Props) => (
-  <ToolSection label={`In ${workspaceName}`} meta={`What ${label} does for this workspace`}>
-    <Band>
+  <ToolSection label={`In ${workspaceName}`}>
+    <Band variant="card">
       {toolUseRowsOf({ tool }).map((row) => (
         <ToolUseRow
           key={row.key}

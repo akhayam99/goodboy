@@ -41,7 +41,7 @@ export const RecordDetailSkeleton = ({ provider, identifier, title, loadingLabel
       />
     }
   >
-    <div aria-hidden className="flex flex-col gap-2">
+    <div aria-hidden className="flex flex-col gap-tight">
       <Skeleton className="h-3 w-full rounded-sm" />
       <Skeleton className="h-3 w-full rounded-sm" />
       <Skeleton className="h-3 w-3/4 rounded-sm" />

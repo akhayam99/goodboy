@@ -23,7 +23,7 @@ export const StoragePage = () => {
   }, [loadStorage, reportError]);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-section">
       <CleanupSection />
       <WorktreeSection scope={scope} />
       {scope.kind === 'removed' ? null : <BranchesPage scope={scope} />}

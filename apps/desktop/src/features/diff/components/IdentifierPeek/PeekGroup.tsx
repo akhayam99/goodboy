@@ -15,7 +15,7 @@ export const PeekGroup = ({ label, matches, word, changedPaths, changedLines, on
     return null;
   }
   return (
-    <div role="group" aria-label={label} className="flex flex-col gap-1">
+    <div role="group" aria-label={label} className="flex flex-col gap-tight">
       <h3 className="px-2 text-meta text-faint-foreground">{label}</h3>
       <div className="flex flex-col">
         {matches.map((match) => (

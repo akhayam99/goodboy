@@ -49,7 +49,7 @@ export const usePushFailureSlots = ({ sessionId, controls }: Params): PushFailur
         </div>
       ),
     failureDetail: (
-      <div className="flex min-w-0 flex-col gap-2">
+      <div className="flex min-w-0 flex-col gap-tight">
         {isFixIdle ? null : <PushFixStatusLine sessionId={sessionId} state={fix} />}
         <PushFailureBlock output={pushFailure.message} />
       </div>

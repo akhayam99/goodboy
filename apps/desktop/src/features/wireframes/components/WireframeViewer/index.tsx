@@ -23,7 +23,7 @@ export const WireframeViewer = ({ sessionId, artifact, onScreenChange }: Props) 
 
   if (parsed.status === 'invalid') {
     return (
-      <div data-testid="wireframe-viewer" className="flex min-w-0 flex-col gap-3">
+      <div data-testid="wireframe-viewer" className="flex min-w-0 flex-col gap-default">
         <WireframeIssues
           issues={parsed.issues}
           sourceText={artifact.sourceText}

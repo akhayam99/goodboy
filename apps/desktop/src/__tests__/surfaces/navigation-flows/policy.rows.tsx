@@ -56,8 +56,8 @@ const flipRuleInProviders = async (): Promise<void> => {
 };
 
 const everyRunLeavesThePolicyToModels = async (): Promise<void> => {
-  await screen.findByRole('region', { name: 'Initiative' });
-  await screen.findByRole('region', { name: 'Roles' });
+  await screen.findByRole('region', { name: 'New runs' });
+  await screen.findByRole('region', { name: 'Run models' });
   expect(useAppStore.getState().appStudio?.kind).toBe('workflow');
   expect(screen.queryByRole('button', { name: 'Open Models' })).toBeNull();
   expect(screen.queryByRole('tablist', { name: RULE_LABEL })).toBeNull();

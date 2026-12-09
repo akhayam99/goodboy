@@ -40,8 +40,8 @@ export const CalendarLinkForm = ({ onConnected, onCancel }: Props) => {
 
   return (
     <form
-      aria-label="Add a calendar link"
-      className="flex min-w-0 flex-col gap-6"
+      aria-label="Add a link"
+      className="flex min-w-0 flex-col gap-section"
       onSubmit={(event) => {
         event.preventDefault();
         void connect();
@@ -58,11 +58,11 @@ export const CalendarLinkForm = ({ onConnected, onCancel }: Props) => {
         }}
         onLabelChange={setLabel}
       />
-      <CalendarReadsList kind="ics" />
+      <CalendarReadsList />
       <FormActions
         leading={
           <span className="text-meta text-faint-foreground">
-            {CALENDAR_CONNECT_COPY.ics.actionHint}
+            {CALENDAR_CONNECT_COPY.keychainLine}
           </span>
         }
         error={error}

@@ -119,11 +119,11 @@ describe('DrawerColumn pushing', () => {
     expect(box()?.className).not.toContain('shadow');
   });
 
-  it('keeps the 12px gap to the page, flush on the right, with a border on three sides', () => {
+  it('keeps the 16px gap to the page, flush on the right, with a border on three sides', () => {
     stubColumnWidth(1094);
     renderColumn('drafts');
 
-    expect(box()?.parentElement?.className).toContain('py-3');
+    expect(box()?.parentElement?.className).toContain('py-default');
     expect(box()?.parentElement?.className).not.toContain('pr-2');
     expect(box()?.className).toContain('border-l');
     expect(box()?.className).toContain('border-y');
@@ -244,7 +244,7 @@ describe('DrawerColumn over the page', () => {
     const className = box()?.className ?? '';
     expect(className).toContain('bg-drawer');
 
-    expect(box()?.parentElement?.className).not.toContain('py-3');
+    expect(box()?.parentElement?.className).not.toContain('py-default');
     expect(box()?.parentElement?.className).not.toContain('pr-2');
     expect(className).toContain('rounded-l-frame');
     expect(className).not.toMatch(/(^|\s)rounded-frame(\s|$)/);
@@ -621,7 +621,7 @@ describe('DrawerColumn as two containers', () => {
     expect(page?.className).toContain('border-frame-edge');
     expect(drawer?.className).toContain('rounded-l-frame');
     expect(drawer?.className).toContain('border-frame-edge');
-    expect(drawer?.parentElement?.className).not.toContain('py-3');
+    expect(drawer?.parentElement?.className).not.toContain('py-default');
   });
 
   it('keeps the wrapped sheet shape while the drawer is closed or lies over the page', () => {

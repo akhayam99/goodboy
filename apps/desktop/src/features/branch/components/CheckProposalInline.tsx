@@ -35,7 +35,7 @@ export const CheckProposalInline = ({
     <section
       aria-label={`Proposed fix for ${checkName}`}
       data-check-proposal=""
-      className="flex min-w-0 flex-col gap-3 rounded-lg border border-border-soft bg-subtle p-3"
+      className="flex min-w-0 flex-col gap-tight rounded-lg bg-fill p-default"
     >
       {finding.length === 0 || finding === proposal ? null : (
         <div className="flex min-w-0 flex-col gap-1">
@@ -43,7 +43,7 @@ export const CheckProposalInline = ({
           <Markdown text={finding} />
         </div>
       )}
-      <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex min-w-0 flex-col gap-default">
         <h3 className={HEADING}>Proposed fix</h3>
         <ProposedFix
           sessionId={sessionId}

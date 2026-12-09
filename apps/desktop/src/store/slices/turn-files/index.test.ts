@@ -62,7 +62,7 @@ describe('the files of the turns of a session', () => {
     ]);
   });
 
-  it('leaves the old files in place when the read fails', async () => {
+  it('stores no files when the read fails', async () => {
     const { listTurnFileSets } = await import('@goodboy/db');
     vi.mocked(listTurnFileSets).mockRejectedValueOnce(new Error('database is locked'));
     await expect(useAppStore.getState().loadTurnFiles({ sessionId: SESSION })).rejects.toThrow(

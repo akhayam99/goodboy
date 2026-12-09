@@ -701,7 +701,7 @@ describe('InboxStudio', () => {
       target: { value: 'nothing matches this' },
     });
 
-    expect(screen.getByText('No items match these filters.')).toBeDefined();
+    expect(screen.getByText('No tasks match.')).toBeDefined();
     expect(detailText()).toBe('GBY-1');
   });
 
@@ -721,7 +721,7 @@ describe('InboxStudio', () => {
     renderStudio({ initialProvider: 'jira' });
 
     expect(facet('Source', /Jira/).getAttribute('aria-current')).toBe('true');
-    expect(screen.getByText('No items match these filters.')).toBeDefined();
+    expect(screen.getByText('No tasks match.')).toBeDefined();
 
     const [clear] = screen.getAllByRole('button', { name: 'Clear filters' });
     fireEvent.click(clear as HTMLElement);
@@ -759,7 +759,7 @@ describe('InboxStudio', () => {
 
     renderStudio();
 
-    fireEvent.click(facet('Show', /Has a session/));
+    fireEvent.click(facet('State', /Has a session/));
 
     expect(screen.getByText('RangeError boom')).toBeDefined();
     expect(screen.queryByText('TypeError boom')).toBeNull();
@@ -801,14 +801,14 @@ describe('InboxStudio', () => {
     expect(screen.queryByText('Ship the inbox')).toBeNull();
   });
 
-  it('titles the page Tasks with the open count beside it, and marks the view in the menu', () => {
+  it('titles the page Tasks with no count beside it when nothing is new, and marks the view in the menu', () => {
     renderStudio();
 
-    fireEvent.click(facet('Show', /^In progress/));
+    fireEvent.click(facet('State', /^In progress/));
 
     expect(screen.getByRole('heading', { level: 1, name: 'Tasks' })).toBeDefined();
-    expect(screen.getByText(/^\d+ open$/)).toBeDefined();
-    expect(facet('Show', /^In progress/).getAttribute('aria-current')).toBe('true');
+    expect(screen.queryByTestId('tasks-count')).toBeNull();
+    expect(facet('State', /^In progress/).getAttribute('aria-current')).toBe('true');
   });
 
   it('orders the toolbar: whose tasks, search, then filters and grouping at the end', () => {
@@ -824,7 +824,7 @@ describe('InboxStudio', () => {
       Array.from(end?.querySelectorAll('button') ?? []).map(
         (button) => button.getAttribute('aria-label') ?? button.textContent,
       ),
-    ).toEqual(['Filters', 'Group by: None']);
+    ).toEqual(['Filters', 'Group by None']);
   });
 
   it('filters from one Filter menu in the header and counts the active filters on it', () => {
@@ -843,7 +843,7 @@ describe('InboxStudio', () => {
 
     renderStudio();
 
-    screen.getByText('4 open, 2 new');
+    screen.getByText('2 new');
     const dotted = Array.from(document.querySelectorAll('[data-row-key]')).filter(
       (row) => row.querySelector('[data-task-new]') !== null,
     );
@@ -856,16 +856,8 @@ describe('InboxStudio', () => {
 
     renderStudio();
 
-    screen.getByText('4 open');
+    expect(screen.queryByTestId('tasks-count')).toBeNull();
     expect(document.querySelector('[data-task-new]')).toBeNull();
-  });
-
-  it('says how many items are open in the header', () => {
-    h.records = [sentryError, linearIssue, { ...githubIssue, state: 'done' }];
-
-    renderStudio();
-
-    expect(screen.getByText('2 open')).toBeDefined();
   });
 });
 
@@ -914,7 +906,7 @@ describe('InboxStudio at scale', () => {
     expect(groupNames()).toEqual(['Linear', 'GitHub', 'Sentry']);
     expect(screen.queryByText('Ledger task 5')).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 7' }));
 
     expect(screen.getByText('Ledger task 6')).toBeDefined();
     fireEvent.click(screen.getByRole('button', { name: 'Show fewer' }));
@@ -926,7 +918,7 @@ describe('InboxStudio at scale', () => {
 
     renderStudio();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Group by: Source' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Group by Source' }));
     expect(screen.getByRole('menuitemradio', { name: 'Source' }).getAttribute('aria-checked')).toBe(
       'true',
     );
@@ -941,21 +933,20 @@ describe('InboxStudio at scale', () => {
     expect(JSON.parse(localStorage.getItem(VIEW_KEY) ?? '')).toMatchObject({ groupBy: 'status' });
   });
 
-  it('draws only a window of a large expanded group and names the position', () => {
+  it('draws only a window of a large expanded group and keeps one count', () => {
     saveView({ scope: 'all', groupBy: 'source' });
     h.records = [...linearMany(300)];
 
     renderStudio();
-    fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show all 300' }));
 
     expect(screen.getAllByRole('option').length).toBeLessThan(300);
-    expect(screen.getByText('1 of 300')).toBeDefined();
+    expect(screen.getByText('300')).toBeDefined();
 
     for (let step = 0; step < 41; step += 1) {
       press('list.next');
     }
 
-    expect(screen.getByText('42 of 300')).toBeDefined();
     expect(cursorKeys()).toEqual(['linear:issue:many-41']);
   });
 

@@ -62,6 +62,11 @@ export const settingsSearchHits = ({
   if (needle === '') {
     return [];
   }
+  const pageLabels = new Map<string, string>(
+    groups.flatMap((group) =>
+      group.pages.map((page) => [`setting:${page.key}`, page.label] as const),
+    ),
+  );
   const pages = settingsPaletteEntries({ groups, open })
     .filter(
       (entry) =>
@@ -70,7 +75,7 @@ export const settingsSearchHits = ({
     )
     .map((entry): SettingsSearchHit => ({
       key: entry.key,
-      label: entry.label,
+      label: pageLabels.get(entry.key) ?? entry.label,
       place: null,
       run: entry.run,
     }));

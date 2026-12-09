@@ -30,7 +30,7 @@ export const CleanupRow = ({ item }: Props) => {
       data-testid="cleanup-row"
       data-id={item.id}
       className={cn(
-        'group/select-row flex items-start gap-3 rounded-sm px-2 py-2 text-body hover:bg-hover',
+        'group/select-row flex items-start gap-tight rounded-sm px-2 py-2 text-body hover:bg-hover',
         isRunning && 'opacity-60',
       )}
     >

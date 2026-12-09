@@ -1,5 +1,4 @@
 import type { ChangeEvent, RefObject } from 'react';
-import { createPortal } from 'react-dom';
 import type { AgentId, Session } from '@goodboy/types';
 import { autoTreeOfAgent } from '../../../../../auto/autoTreeOfAgent';
 import { LeadLimitSetting } from '../../../../../auto/chat/LeadLimitSetting';
@@ -10,8 +9,6 @@ import { ATTACHMENT_ACCEPT } from '../../../../attachment-kinds';
 import { ATTACHMENT_LIMIT } from '../../../../../attachments/pendingAttachment';
 import { ComposerAttachmentCount } from '../../../../../../shared/components/ComposerSurface/ComposerAttachmentCount';
 import { ComposerFooter } from '../../../../../../shared/components/ComposerSurface/ComposerFooter';
-import { SettingLookContext } from '../../../../../../shared/components/SettingChip/settingLookContext';
-import type { ComposerControlSlots } from '../../composerControlSlots';
 import type { useTurnRouting } from '../../../../../../shared/hooks/useTurnRouting';
 import { ComposerPlusMenu } from '../ComposerPlusMenu';
 import { ComposerRoutingPicker } from '../../../../ComposerRoutingPicker';
@@ -23,7 +20,6 @@ type Props = {
   readonly views: ReadonlyArray<AutoTreeView>;
   readonly isBlocked: boolean;
   readonly agentId: AgentId | null;
-  readonly controlSlots?: ComposerControlSlots;
   readonly attachmentCount: number;
   readonly fileInputRef: RefObject<HTMLInputElement | null>;
   readonly onFileInputChange: (event: ChangeEvent<HTMLInputElement>) => void;
@@ -42,7 +38,6 @@ export const ComposerToolbar = ({
   views,
   isBlocked,
   agentId,
-  controlSlots,
   attachmentCount,
   fileInputRef,
   onFileInputChange,
@@ -55,11 +50,6 @@ export const ComposerToolbar = ({
   onSendNow,
 }: Props) => {
   const autoTree = agentId === null ? null : autoTreeOfAgent({ views, agentId });
-  const asks =
-    autoTree === null ? (
-      <PermissionModePicker session={session} activeProvider={routing.effectiveProvider} />
-    ) : null;
-  const isInline = controlSlots === undefined;
   return (
     <div data-composer-toolbar="" className="@container min-w-0">
       <ComposerFooter
@@ -90,7 +80,9 @@ export const ComposerToolbar = ({
                 facts={autoTree.view.budget}
               />
             ) : null}
-            {isInline ? asks : null}
+            {autoTree === null ? (
+              <PermissionModePicker session={session} activeProvider={routing.effectiveProvider} />
+            ) : null}
             <ComposerAttachmentCount
               count={attachmentCount}
               limit={ATTACHMENT_LIMIT}
@@ -112,12 +104,6 @@ export const ComposerToolbar = ({
           </>
         }
       />
-      {controlSlots === undefined || controlSlots.asks === null || asks === null
-        ? null
-        : createPortal(
-            <SettingLookContext.Provider value="fact">{asks}</SettingLookContext.Provider>,
-            controlSlots.asks,
-          )}
     </div>
   );
 };

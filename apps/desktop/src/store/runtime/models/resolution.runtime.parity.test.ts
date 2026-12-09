@@ -357,7 +357,7 @@ describe('routeTurn on a session made before the change', () => {
     expect(routed.value.provider).toBe('cursor');
     expect(routed.value.routingDecision.reason).toBe('override-off');
     expect(messagesOf({ calls: appendTurnEvent.mock.calls })).toEqual([
-      'Running on Cursor because you picked it for this turn. Cursor is Off in Settings.',
+      'Running on Cursor because you picked it for this turn, even though Cursor is Off in Settings.',
     ]);
   });
 

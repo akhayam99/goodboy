@@ -1,12 +1,4 @@
-import {
-  StatusDot,
-  WORK_NODE_SIZE_SM,
-  WorkNode,
-  cn,
-  type Tone,
-  type WorkNodeMark,
-  type WorkNodeState,
-} from '@goodboy/ui';
+import { WorkNode, cn, type Tone, type WorkNodeMark, type WorkNodeState } from '@goodboy/ui';
 
 export type StateNodeSpec = {
   readonly kind: string;
@@ -25,7 +17,6 @@ type Props = {
   readonly isNamed?: boolean;
   readonly isCheckboxSlot?: boolean;
   readonly isUnreadDot?: boolean;
-  readonly hasEmptySlot?: boolean;
 };
 
 const YIELDS_TO_CHECKBOX =
@@ -38,7 +29,6 @@ export const StateNode = ({
   isNamed = false,
   isCheckboxSlot = false,
   isUnreadDot = false,
-  hasEmptySlot = false,
 }: Props) => {
   const hasDot = isUnreadDot && node.hasUnread;
   return (
@@ -48,28 +38,16 @@ export const StateNode = ({
       data-node-kind={node.kind}
       data-node-tone={node.tone}
     >
-      {hasEmptySlot && node.kind === 'idle' ? (
-        <span
-          aria-hidden
-          data-testid="state-node-slot"
-          data-unread-dot={hasDot ? '' : undefined}
-          className="inline-flex shrink-0 items-center justify-center"
-          style={{ width: WORK_NODE_SIZE_SM, height: WORK_NODE_SIZE_SM }}
-        >
-          {hasDot ? <StatusDot tone="unread" size="sm" /> : null}
-        </span>
-      ) : (
-        <WorkNode
-          state={node.state}
-          mark={node.mark}
-          tone={node.tone}
-          label={node.label}
-          isSpinning={node.isSpinning}
-          hasUnread={hasDot}
-          isTransparent={isOnSelectedRow}
-          size="sm"
-        />
-      )}
+      <WorkNode
+        state={node.state}
+        mark={node.mark}
+        tone={node.tone}
+        label={node.label}
+        isSpinning={node.isSpinning}
+        hasUnread={hasDot}
+        isTransparent={isOnSelectedRow}
+        size="sm"
+      />
     </span>
   );
 };

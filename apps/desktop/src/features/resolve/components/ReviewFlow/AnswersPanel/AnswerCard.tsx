@@ -32,7 +32,7 @@ export const AnswerCard = ({
   });
   if (isDropped) {
     return (
-      <div className="flex min-w-0 items-center gap-2 rounded-lg bg-subtle px-3 py-2 text-meta text-muted-foreground">
+      <div className="flex min-w-0 items-center gap-tight rounded-lg bg-subtle px-4 py-2 text-meta text-muted-foreground">
         <span className="min-w-0 flex-1">{REVIEW_BULK_LABEL.dropped}</span>
         <Button size="sm" variant="ghost" onClick={onUndoDrop}>
           {REVIEW_BULK_LABEL.undoDrop}
@@ -41,7 +41,7 @@ export const AnswerCard = ({
     );
   }
   return (
-    <div className="flex min-w-0 flex-col gap-2 rounded-lg bg-subtle p-3">
+    <div className="flex min-w-0 flex-col gap-tight rounded-lg bg-subtle p-default">
       <div className="flex min-w-0 items-center gap-2 text-meta">
         {note !== null && <span className="shrink-0 text-foreground">{note.author}</span>}
         {file !== null && (
@@ -77,7 +77,7 @@ export const AnswerCard = ({
               aria-checked={isChecked}
               onClick={() => onChoose(option.answer)}
               className={cn(
-                'flex min-w-0 items-center gap-3 rounded-md px-2 py-2 text-left motion-safe:transition-colors',
+                'flex min-w-0 items-center gap-tight rounded-md px-2 py-2 text-left motion-safe:transition-colors',
                 'hover:bg-hover',
                 FOCUS_RING,
                 isChecked && 'bg-selected',

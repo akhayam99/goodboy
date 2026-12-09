@@ -10,7 +10,7 @@
   under the pane top and its left edge is the column's content edge on every page,
   studio and sub-page. The row is fixed (`h-8`, never wraps, a long title
   truncates). The crumbs name the structure, the `h1` the object. Header blocks sit
-  `PANE_RHYTHM.block` apart; `frameGeometryOf` (`packages/ui`) is that table.
+  `PANE_RHYTHM.head.block` apart; `frameGeometryOf` (`packages/ui`) is that table.
 - **A lens you leave stays alive.** `SessionWorkspace` gives the lens panes to one
   `PaneSwap`, keyed by surface, and keeps the last three visited
   (`LENS_KEEP_ALIVE_CAP`) mounted under `Activity`, so scroll, filters and open
@@ -61,7 +61,7 @@ Activity.
   `<Divider />` or a border. The surface shows urgency itself, never a badge beside
   it.
 - **Young sessions.** A section appears once its fact exists; before that it is one
-  quiet action row (link an issue, start an agent, attach a workflow), so an empty
+  quiet action row (link an issue, start a run, attach a workflow), so an empty
   session reads as a young version of the same document. Finished work collapses
   into one summary row per category.
 - **Goal** reads as prose (`GoalTeaser`, opening the Context drawer on Goal). The
@@ -119,9 +119,9 @@ it.
 
 ## Runs
 
-**Runs opens the newest Lead.** There is no list page: the tab, the chord and a
-saved Runs address land on the newest Lead of the session, else the newest run
-that is not archived. The other runs are the switcher in the Lead's title
+**Runs opens the list of runs.** The tab, the chord and a saved Runs address land
+on the list, even with one run, and a row opens its Lead. The same runs are the
+switcher in the Lead's title
 ([workflows/runs-list.md](../workflows/runs-list.md)), one row per request from
 `sessionRunsOf` (`features/session/sessionRunsOf.ts`): workflow runs (preset and
 orchestrated), Auto conversations and agents started by hand, newest first,

@@ -3,6 +3,7 @@ import type { AppState } from '../../types';
 import type { AppStore } from '../../store';
 import { backAfterPlace } from '../drawer/backAfterPlace';
 import { dockAfterPlace } from '../drawer/dockAfterPlace';
+import { keptCalendarDrawer } from '../drawer/calendar/keptCalendarDrawer';
 import { keptTool } from '../drawer/keptTool';
 import { foldedLensOf } from './foldedLensOf';
 import type { BranchTab, GetFn, Location, SessionView, SetFn } from './types';
@@ -87,7 +88,8 @@ export const applyLocation = ({ set, get, location, isRestore }: Params): void =
   }
   if (place.at === 'home' || place.at === 'board' || place.at === 'session-draft') {
     void get().setCurrentSession(null);
-    const tool = keptTool({ drawer, place, scope: get().dockScope });
+    const tool =
+      keptTool({ drawer, place, scope: get().dockScope }) ?? keptCalendarDrawer({ drawer, studio });
     set((state) => ({
       ...dockAfterPlace({
         state,

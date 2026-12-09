@@ -2,15 +2,13 @@ import { useCallback } from 'react';
 import { Band, Switch } from '@goodboy/ui';
 import { NAMES } from '../../../../shared/utils/names';
 import { useAwayAlertsStore } from '../../../notifications/away/awayAlertsStore';
-import { CALL_CHIP_HELP } from '../../callChipHelp';
 import { useSettingSave } from '../../hooks/useSettingSave';
 import { settingRowKey } from '../../settingRowKey';
 import { SWITCH_SETTING } from '../../switchSetting';
 import { SettingRow } from './SettingRow';
 
-const BANNER_HELP = 'When an agent needs you and the app is in the background.';
-const BADGE_HELP = 'Sessions that need you, on the app icon.';
-const CALL_CHIP_LABEL = 'Show the call chip';
+const BANNER_HELP = 'Shows a banner when an agent needs you.';
+const BADGE_HELP = 'Counts the sessions that need you.';
 
 type ValueParams<Value> = {
   readonly value: Value;
@@ -23,8 +21,6 @@ export const AwayAlertsBand = () => {
   const isBadgeOn = useAwayAlertsStore((state) => state.isBadgeOn);
   const setBadge = useAwayAlertsStore((state) => state.setBadge);
   const setBannerChoice = useAwayAlertsStore((state) => state.setBannerChoice);
-  const isCallChipOn = useAwayAlertsStore((state) => state.isCallChipOn);
-  const setCallChip = useAwayAlertsStore((state) => state.setCallChip);
 
   const writeBanner = useCallback(
     async ({ value: isOn }: ValueParams<boolean>) => {
@@ -42,14 +38,6 @@ export const AwayAlertsBand = () => {
     },
     [setBadge],
   );
-  const writeCallChip = useCallback(
-    async ({ value: isOn }: ValueParams<boolean>) => {
-      if (!setCallChip({ isOn })) {
-        throw notStored();
-      }
-    },
-    [setCallChip],
-  );
   const banner = useSettingSave({
     rowKey: settingRowKey({ workspaceId: null, row: 'awayBanner' }),
     saved: bannerChoice === 'on',
@@ -63,13 +51,6 @@ export const AwayAlertsBand = () => {
     write: writeBadge,
     display: SWITCH_SETTING.display,
     failureTitle: "Couldn't save the dock badge",
-  });
-  const callChip = useSettingSave({
-    rowKey: settingRowKey({ workspaceId: null, row: 'callChip' }),
-    saved: isCallChipOn,
-    write: writeCallChip,
-    display: SWITCH_SETTING.display,
-    failureTitle: "Couldn't save the call chip",
   });
 
   return (
@@ -101,20 +82,6 @@ export const AwayAlertsBand = () => {
             ariaLabel="Dock badge"
             checked={badge.value}
             onChange={(isNext) => void badge.save({ value: isNext })}
-          />
-        </SettingRow>
-        <SettingRow
-          label={CALL_CHIP_LABEL}
-          rowKey="call-chip"
-          help={CALL_CHIP_HELP}
-          isChanged={!callChip.value}
-          onReset={() => void callChip.save({ value: true })}
-          save={callChip}
-        >
-          <Switch
-            ariaLabel={CALL_CHIP_LABEL}
-            checked={callChip.value}
-            onChange={(isNext) => void callChip.save({ value: isNext })}
           />
         </SettingRow>
       </div>

@@ -26,9 +26,9 @@ const COLUMN_COUNT = 7;
 
 const ROLE_NAMES: ReadonlyMap<string, string> = new Map(Object.entries(ROLE_LABEL));
 
-const CELL = 'px-3 py-2';
+const CELL = 'px-2 py-2';
 
-const NUMBER_CELL = 'px-3 py-2 text-right tabular-nums';
+const NUMBER_CELL = 'px-2 py-2 text-right tabular-nums';
 
 const EFFORT_NAMES: ReadonlyMap<string, string> = new Map(Object.entries(EFFORT_LABEL));
 
@@ -102,7 +102,7 @@ export const AgentRoleRow = ({ entry, isOpen, onToggle }: Props) => {
       </tr>
       {isOpen ? (
         <tr data-detail={entry.role}>
-          <td colSpan={COLUMN_COUNT} className="px-3 pb-3 pt-1">
+          <td colSpan={COLUMN_COUNT} className="px-2 pb-2 pt-1">
             <div className="flex flex-col gap-2 rounded-md border border-border-soft bg-fill py-2">
               <table className="w-full text-left text-meta" aria-label={`${name} models`}>
                 <thead className="text-meta text-faint-foreground">
@@ -142,14 +142,15 @@ export const AgentRoleRow = ({ entry, isOpen, onToggle }: Props) => {
                 </tbody>
               </table>
               {entry.knownTurns > 0 ? (
-                <p className="px-3 text-meta text-muted-foreground">
-                  Pinned by you: {entry.pinnedTurns} turns. Lead&apos;s pick: {entry.leadPickTurns}{' '}
-                  turns. Fallback: {entry.fallbackTurns} turns. Best candidate: {entry.bestTurns}{' '}
-                  turns. Known for {entry.knownTurns} of {entry.turns} turns.
+                <p className="px-2 text-meta text-muted-foreground">
+                  Models you picked:{entry.pinnedTurns} turns. Lead&apos;s pick:{' '}
+                  {entry.leadPickTurns} turns. Fallback: {entry.fallbackTurns} turns. Best
+                  candidate: {entry.bestTurns} turns. Known for {entry.knownTurns} of {entry.turns}{' '}
+                  turns.
                 </p>
               ) : null}
               {entry.pricedTurns < entry.turns ? (
-                <p className="px-3 text-meta text-muted-foreground">
+                <p className="px-2 text-meta text-muted-foreground">
                   Cost is known for {entry.pricedTurns} of {entry.turns} turns.
                 </p>
               ) : null}

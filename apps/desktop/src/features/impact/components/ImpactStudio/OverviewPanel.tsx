@@ -1,18 +1,16 @@
 import { useRef, type RefObject } from 'react';
 import type { SessionId } from '@goodboy/types';
-import { ErrorStrip, StatCardsSkeleton, SectionHeader, PaneShell } from '@goodboy/ui';
+import { ErrorStrip, StatCardsSkeleton, PaneShell } from '@goodboy/ui';
 import { loadStateOf } from '../../../../shared/lib/loadStateOf';
 import type { ImpactMetrics } from '../../hooks/useImpactMetrics';
 import { formatHours } from '../../utils/formatHours';
 import { impactDelta } from '../../utils/impactDelta';
-import { shippedSessions } from '../../utils/shippedSessions';
 import { FlowPanel } from './FlowPanel';
 import { KpiTile } from './KpiTile';
 import { OverviewEmpty } from './OverviewEmpty';
 import { ShippedPanel } from './ShippedPanel';
-import { ShippedSessionRows } from './ShippedSessionRows';
 import type { PaneFrame } from '../../../../shared/types/paneFrame';
-import { NOT_LOADED_HINT, UNKNOWN_VALUE } from '../../../../shared/utils/unknownValue';
+import { NOT_LOADED_HINT } from '../../../../shared/utils/unknownValue';
 import { valueOrUnknown } from '../../../../shared/utils/valueOrUnknown';
 import { failedReadsOf } from '../../../../shared/utils/failedReadsOf';
 
@@ -36,22 +34,9 @@ type Props = {
   readonly onStartSession: () => void;
 };
 
-type ShareParams = {
-  readonly sessions: number | null;
-  readonly orchestrated: number | null;
-};
-
 type ShowParams = {
   readonly section: RefObject<HTMLElement | null>;
 };
-
-const WORKFLOW_DEFINITION =
-  'Sessions where a workflow, a subagent or a resolver did part of the work.';
-
-const SHIPPED_LIMIT = 5;
-
-const shareOf = ({ sessions, orchestrated }: ShareParams): number | null =>
-  sessions === null || sessions === 0 ? null : (orchestrated ?? 0) / sessions;
 
 const showSection = ({ section }: ShowParams): void => {
   const node = section.current;
@@ -79,18 +64,7 @@ export const OverviewPanel = ({
     count: data?.sessionCount ?? 0,
   });
   const prs = pullRequests.data;
-  const reviewData = reviews.data;
-  const share =
-    data === null
-      ? null
-      : shareOf({ sessions: data.sessionCount, orchestrated: data.orchestratedSessions });
-  const previousShare =
-    data === null
-      ? null
-      : shareOf({
-          sessions: data.previousSessionCount,
-          orchestrated: data.previousOrchestratedSessions,
-        });
+  const health = flowHealth.data;
   const failed = failedReadsOf({
     reads: [
       { label: 'impact metrics', error: overview.error },
@@ -112,10 +86,6 @@ export const OverviewPanel = ({
       metrics.retry('flow');
     }
   };
-  const shipped =
-    prs === null || data === null
-      ? []
-      : shippedSessions({ entries: prs.entries, durations: data.sessions, limit: SHIPPED_LIMIT });
   const hasSections = loadState !== 'empty' && loadState !== 'loading';
 
   return (
@@ -124,85 +94,48 @@ export const OverviewPanel = ({
       {loadState === 'loading' ? <StatCardsSkeleton label="Loading impact metrics" /> : null}
       {loadState === 'empty' ? <OverviewEmpty onStartSession={onStartSession} /> : null}
       {data !== null && data.sessionCount > 0 ? (
-        <>
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
-            <KpiTile
-              label="Sessions"
-              value={String(data.sessionCount)}
-              hint={
-                data.deletedSessionCount > 0 ? `${data.deletedSessionCount} deleted` : undefined
-              }
-              delta={null}
-              onSelect={() => showSection({ section: flowRef })}
-            />
-            <KpiTile
-              label={`Merged ${requestNoun}`}
-              value={valueOrUnknown({ value: prs?.merged })}
-              {...(prs === null && { hint: NOT_LOADED_HINT })}
-              delta={
-                prs === null
-                  ? null
-                  : impactDelta({
-                      current: prs.merged,
-                      previous: prs.previousMerged,
-                      unit: 'count',
-                    })
-              }
-              onSelect={() => showSection({ section: shippedRef })}
-            />
-            <KpiTile
-              label="Reviews resolved"
-              value={valueOrUnknown({ value: reviewData?.commentsResolved })}
-              {...(reviewData === null && { hint: NOT_LOADED_HINT })}
-              delta={
-                reviewData === null
-                  ? null
-                  : impactDelta({
-                      current: reviewData.commentsResolved,
-                      previous: reviewData.previousCommentsResolved,
-                      unit: 'count',
-                    })
-              }
-              onSelect={() => showSection({ section: shippedRef })}
-            />
-            <KpiTile
-              label="Run by workflows"
-              value={share === null ? UNKNOWN_VALUE : `${Math.round(share * 100)}%`}
-              title={WORKFLOW_DEFINITION}
-              delta={
-                share === null
-                  ? null
-                  : impactDelta({
-                      current: share * 100,
-                      previous: previousShare === null ? null : previousShare * 100,
-                      unit: 'points',
-                    })
-              }
-              onSelect={() => showSection({ section: flowRef })}
-            />
-            <KpiTile
-              label="Median session"
-              value={formatHours({ hours: data.medianSessionHours })}
-              delta={
-                data.medianSessionHours === null
-                  ? null
-                  : impactDelta({
-                      current: data.medianSessionHours,
-                      previous: data.previousMedianSessionHours,
-                      unit: 'hours',
-                      isLowerBetter: true,
-                    })
-              }
-              onSelect={() => showSection({ section: flowRef })}
-            />
-          </div>
-          {shipped.length > 0 ? (
-            <section className="flex flex-col gap-2">
-              <SectionHeader label="Sessions that shipped the most" headingLevel={2} />
-              <ShippedSessionRows sessions={shipped} onOpenSession={onOpenSession} />
-            </section>
-          ) : null}
-        </>
+        <div className="grid grid-cols-2 gap-default lg:grid-cols-3">
+          <KpiTile
+            label="Sessions"
+            value={String(data.sessionCount)}
+            hint={data.deletedSessionCount > 0 ? `${data.deletedSessionCount} deleted` : undefined}
+            delta={null}
+            onSelect={() => showSection({ section: flowRef })}
+          />
+          <KpiTile
+            label={`Merged ${requestNoun}`}
+            value={valueOrUnknown({ value: prs?.merged })}
+            {...(prs === null && { hint: NOT_LOADED_HINT })}
+            delta={
+              prs === null
+                ? null
+                : impactDelta({
+                    current: prs.merged,
+                    previous: prs.previousMerged,
+                    unit: 'count',
+                  })
+            }
+            onSelect={() => showSection({ section: shippedRef })}
+          />
+          <KpiTile
+            label="Median session"
+            value={formatHours({ hours: data.medianSessionHours })}
+            {...(health !== null && {
+              hint: `slowest 10% ${formatHours({ hours: health.p90SessionHours })}`,
+            })}
+            delta={
+              data.medianSessionHours === null
+                ? null
+                : impactDelta({
+                    current: data.medianSessionHours,
+                    previous: data.previousMedianSessionHours,
+                    unit: 'hours',
+                    isLowerBetter: true,
+                  })
+            }
+            onSelect={() => showSection({ section: flowRef })}
+          />
+        </div>
       ) : null}
       {hasSections ? (
         <>

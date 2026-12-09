@@ -140,11 +140,7 @@ describe('AppDevToolsSection open with', () => {
     seed({ editors: 4, browsers: 2 });
     render(<AppDevToolsSection />);
 
-    expect(
-      await screen.findByText(
-        "Arc isn't installed any more. Links open with your system browser until you pick another.",
-      ),
-    ).toBeDefined();
+    expect(await screen.findByText('Arc is gone. Links use the system browser.')).toBeDefined();
 
     await userEvent.click(screen.getByRole('combobox', { name: 'Browser' }));
     await userEvent.click(screen.getByRole('option', { name: 'System default' }));

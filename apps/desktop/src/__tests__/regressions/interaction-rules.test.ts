@@ -2,11 +2,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'fs';
 import { join, relative, sep } from 'path';
 import { describe, expect, it } from 'vitest';
-import {
-  ACTION_VERBS,
-  CHOICE_OVERFLOW_LABEL,
-  CHOICE_SEGMENT_LIMIT,
-} from '../../shared/lib/interactionRules';
+import { ACTION_VERBS, CHOICE_OVERFLOW_LABEL, CHOICE_SEGMENT_LIMIT } from './interactionRules';
 
 const SRC = join(__dirname, '..', '..');
 

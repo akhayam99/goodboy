@@ -24,7 +24,7 @@ type Props = {
   readonly onImportWireframe: () => void;
 };
 
-const FILES_LABEL = 'Artifact files';
+const FILES_LABEL = 'Import a wireframe or show the folder';
 
 export const ArtifactNewMenu = ({ sessionId, isEmpty, onImportWireframe }: Props) => {
   const openArtifactCreation = useAppStore((state) => state.openArtifactCreation);
@@ -83,6 +83,7 @@ export const ArtifactNewMenu = ({ sessionId, isEmpty, onImportWireframe }: Props
         trigger={
           <MenuTriggerButton
             label={FILES_LABEL}
+            tooltip={FILES_LABEL}
             isOpen={dropdown.open}
             size="control"
             onClick={dropdown.toggle}

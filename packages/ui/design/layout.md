@@ -86,8 +86,8 @@ owns the gap below the header, and children add no top margins. The root is
 through `PageHeader` (`packages/ui/src/components/PaneShell/PageHeader.tsx`): the
 8px header inset (`PANE_RHYTHM.headerInset`), or a 40px studio band where the band
 still holds Close, a 32px title row (`PaneTitleRow`) with the page's `h1` at `text-title` and the
-actions at its right, 8px under the row, and an optional 16px muted meta line in the row's
-block, so the band is 48px (64px with the meta line). The
+actions at its right, 32px under the row (16px on a tool page), and an optional 16px muted meta line in the row's
+block, so the band is 72px (88px with the meta line, 56px on a tool page). The
 title's centre is therefore 24px under the pane top (56px under a band) and its left
 edge is the column's content edge on every page; a page names its kind
 (`page="overview"`) and `PAGE_MEASURE` gives its column; `frameGeometryOf`
@@ -113,11 +113,9 @@ their own row under the meta line, at the column's left. A glyph never indents t
 title: `PaneShell` has no `icon`, `glyph` or `tone`, the concept lives in the crumb. The
 crumb names the structure and the `h1` the object, and a report's document title is an
 `h2`.
-A place page (a door of the left rail) has one description line under its
-title, the `description` slot of `PaneShell` and `PageHeader`: the place's
-meaning from `destinations.ts` with Read the guide (`PlaceMeaning`). No other
-page has one, and there is no divider under the header: the text that teaches
-goes in the empty state, and the `ScrollFade` edge marks the seam. A session tab
+A page has no description line under its title. The "?" of the guide slot
+beside the title opens the Guide chapter of the place, and there is no divider
+under the header: the text that teaches goes in the empty state, and the `ScrollFade` edge marks the seam. A session tab
 has no intro line either, Runs included.
 
 **Two rows at the head of a list page.** The title row holds the title (a word
@@ -347,8 +345,7 @@ because it is relative to its parent it steps down on its own inside a drawer.
 The section keeps its eyebrow **outside** the band (`label`, with the
 same `icon`, `hint`, `action` and `headingLevel` slots `SectionHeader` gives).
 A group inside a section names itself on the band's first row (`groupLabel`),
-in sentence case on `text-meta` medium muted, with a faint count on the right
-(`groupMeta`, "3 roles"). A group of one row drops its label. Rows inside are
+in sentence case on `text-meta` medium muted. A group of one row drops its label. Rows inside are
 `BandRow`: `rounded-sm` (8 minus 4, concentric) with `bg-hover` when they act.
 Bands of one block stack 8px apart (`BandStack`), sections 24px.
 
@@ -515,9 +512,7 @@ primary button on the right, cancel and alternates as ghost or secondary.
 
 ## One way to ask
 
-Four rules keep the same intent in the same shape. `apps/desktop/src/shared/lib/interactionRules.ts`
-holds the constants, the guide chapter How the app listens prints them, and
-`apps/desktop/src/__tests__/regressions/interaction-rules.test.ts` checks the code.
+Four rules keep the same intent in the same shape.
 
 - **One verb per intent, one button variant per verb.** **Done** finishes an
   edit in place (`secondary`, `sm`). **Close** leaves a panel (`ghost`, `sm`),
@@ -597,8 +592,7 @@ popover's content, inside a dialog the end of the body, in a card the last
 child.
 
 There is no footer bar. A form never pins its actions under the content with a
-`Divider`, a `border-t`, a `<footer>`, `PaneShell` `dock` or
-`PANE_RHYTHM.dock`. There is no `PopoverFooter` and no `Dialog` `footer` slot.
+`Divider`, a `border-t`, a `<footer>`, or `PaneShell` `dock`. There is no `PopoverFooter` and no `Dialog` `footer` slot.
 The `footer-cta-bar` rule in
 `apps/desktop/src/__tests__/regressions/forbidden-patterns.test.ts` counts
 those shapes per file and fails on a new one. The only pinned row left is a

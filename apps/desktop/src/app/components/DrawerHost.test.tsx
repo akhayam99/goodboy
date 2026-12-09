@@ -29,6 +29,7 @@ import type {
   AgentId,
   ArtifactId,
   IsoDateTime,
+  MeetingId,
   MountId,
   ReportArtifact,
   SessionId,
@@ -119,7 +120,7 @@ const ENTRIES: ReadonlyArray<Entry> = [
   },
   {
     kind: 'transcript',
-    region: 'Transcript',
+    region: 'Tool calls',
     seed: seedSession,
     drawer: { kind: 'transcript', sessionId: SESSION, payload: { agentId: AGENT } },
   },
@@ -316,6 +317,39 @@ const ENTRIES: ReadonlyArray<Entry> = [
     region: 'Notes',
     seed: seedSession,
     drawer: { kind: 'lead-notes', sessionId: SESSION, payload: null },
+  },
+  {
+    kind: 'calendar-event',
+    region: 'Event',
+    drawer: { kind: 'calendar-event', sessionId: null, payload: { eventId: 'gone' } },
+  },
+  {
+    kind: 'calendar-more',
+    region: 'More',
+    drawer: { kind: 'calendar-more', sessionId: null, payload: { keys: [] } },
+  },
+  {
+    kind: 'calendar-add',
+    region: 'Add a link',
+    drawer: { kind: 'calendar-add', sessionId: null, payload: null },
+  },
+  {
+    kind: 'calendar-notes',
+    region: 'Your list',
+    drawer: { kind: 'calendar-notes', sessionId: null, payload: { tab: 'yourList' } },
+  },
+  {
+    kind: 'calendar-meeting',
+    region: 'Meeting',
+    drawer: {
+      kind: 'calendar-meeting',
+      sessionId: null,
+      payload: {
+        meetingId: brandId<MeetingId>({ value: 'meeting-acme' }),
+        tab: 'notes',
+        fromEventId: null,
+      },
+    },
   },
   {
     kind: 'plan-part',

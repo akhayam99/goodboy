@@ -10,17 +10,27 @@ type Props = {
   readonly agentId: AgentId | null;
   readonly outcome?: TurnOutcome;
   readonly startedAt?: IsoDateTime | null;
+  readonly isFooterHidden?: boolean;
 };
 
-export const TranscriptUsage = ({ item, sessionId, agentId, outcome, startedAt }: Props) => (
+export const TranscriptUsage = ({
+  item,
+  sessionId,
+  agentId,
+  outcome,
+  startedAt,
+  isFooterHidden = false,
+}: Props) => (
   <>
     {sessionId === null ? null : <TurnChangesCard sessionId={sessionId} runId={item.runId} />}
-    <TurnFooter
-      item={item}
-      sessionId={sessionId}
-      agentId={agentId}
-      outcome={outcome}
-      startedAt={startedAt}
-    />
+    {isFooterHidden ? null : (
+      <TurnFooter
+        item={item}
+        sessionId={sessionId}
+        agentId={agentId}
+        outcome={outcome}
+        startedAt={startedAt}
+      />
+    )}
   </>
 );

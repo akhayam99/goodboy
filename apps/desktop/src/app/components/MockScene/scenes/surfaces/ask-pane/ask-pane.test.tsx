@@ -78,7 +78,7 @@ describe('the ask pane scenes', () => {
   it('shows the chips and the hint when empty', async () => {
     const pane = await mount('ask-pane-empty-light');
     within(pane).getByRole('group', { name: 'Try asking' });
-    within(pane).getByPlaceholderText('Ask about this session. Read only, it starts nothing.');
+    within(pane).getByPlaceholderText('Ask about this session. It changes nothing.');
   });
 
   it('shows the Overview with the Ask foot and no pane in the foot scenes', async () => {

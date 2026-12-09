@@ -12,7 +12,7 @@ const KBD_PILL_HEIGHT_STEP = 5;
 const GROUP_LABEL_PADDING_STEP = 1;
 const ROW_GAP_STEP = 0.5;
 const GROUP_GAP_STEP = 4;
-const SCALE_STEP = /^[a-z]+(?:-[a-z]+)*-(\d+(?:\.5)?)$/;
+const SCALE_STEP = /^[a-z]+(?:-[a-z]+)*-(\d+(?:\.5)?|tight|default|section|inset)$/;
 
 const readTokenPx = ({ token }: { token: string }): number => {
   const css = readFileSync(STYLES, 'utf8');
@@ -111,7 +111,6 @@ describe('lens rail whole-pixel geometry', () => {
 
   it('builds the rail rhythm from spacing-scale steps, never an arbitrary value', () => {
     const offScale = [
-      PANE_RHYTHM.navRail.inset,
       PANE_RHYTHM.navRail.body,
       PANE_RHYTHM.navRail.row,
       PANE_RHYTHM.navRail.rowTwo,

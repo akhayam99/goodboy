@@ -52,7 +52,7 @@ export const FooterKitScene = () => {
                   defaultUsd: 25,
                   change: setUsd,
                 }}
-                kind="orchestrated"
+                kind="autoAgent"
                 isDisabled={false}
               />
             </>

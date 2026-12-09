@@ -179,7 +179,7 @@ export const LinkWorkPicker = ({
   return (
     <>
       <PopoverPin edge="start">
-        <div className="flex items-center gap-2 px-3 py-3">
+        <div className="flex items-center gap-tight px-3 py-2">
           <Search size={ICON_SIZE.control} aria-hidden className="shrink-0 text-faint-foreground" />
           <input
             autoFocus
@@ -220,17 +220,17 @@ export const LinkWorkPicker = ({
       </PopoverPin>
       <div className="p-1">
         {view.kind === 'unknownLink' ? (
-          <p className="px-3 py-3 text-meta text-muted-foreground">
+          <p className="px-3 py-2 text-meta text-muted-foreground">
             {`Supported links: ${Object.values(LINK_WORK_PROVIDER_LABEL).join(', ')}.`}
           </p>
         ) : rows.length === 0 && isLoading ? (
           <SkeletonRow label="Loading your tasks" />
         ) : rows.length === 0 && query.trim() === '' ? (
-          <EmptyLine className="justify-center px-3 py-5 text-center">
+          <EmptyLine className="justify-center px-3 py-default text-center">
             Paste a link or search
           </EmptyLine>
         ) : rows.length === 0 ? (
-          <p className="flex flex-col items-center gap-0.5 px-3 py-5 text-center text-meta text-muted-foreground">
+          <p className="flex flex-col items-center gap-0.5 px-3 py-default text-center text-meta text-muted-foreground">
             <span>{`Nothing in ${sourceName} matches.`}</span>
             <span className="text-faint-foreground">Paste a link to attach anything else.</span>
           </p>
@@ -259,7 +259,7 @@ export const LinkWorkPicker = ({
                     : `${row.task.title} (${row.task.identifier})`
                 }
                 className={cn(
-                  'flex h-9 cursor-pointer items-center gap-3 rounded-sm px-3 text-body',
+                  'flex h-9 cursor-pointer items-center gap-tight rounded-sm px-3 text-body',
                   row.key === active?.key ? 'bg-selected' : 'hover:bg-hover',
                 )}
                 onMouseMove={() => setActiveIndex(index)}
@@ -305,9 +305,9 @@ export const LinkWorkPicker = ({
           </p>
         ) : null}
         <Divider />
-        <div className="flex items-center gap-4 bg-muted px-3 py-2 text-meta text-faint-foreground">
+        <div className="flex items-center gap-default bg-muted px-3 py-2 text-meta text-faint-foreground">
           {KEY_HINTS.map(([key, word]) => (
-            <span key={word} className="flex items-center gap-2">
+            <span key={word} className="flex items-center gap-tight">
               <Kbd look="cap">{key}</Kbd>
               {word}
             </span>

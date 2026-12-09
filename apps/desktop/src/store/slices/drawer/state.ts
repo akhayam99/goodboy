@@ -1,5 +1,14 @@
-import type { AgentId, ArtifactId, FileDiff, MountId, ProjectId, SessionId } from '@goodboy/types';
+import type {
+  AgentId,
+  ArtifactId,
+  FileDiff,
+  MeetingId,
+  MountId,
+  ProjectId,
+  SessionId,
+} from '@goodboy/types';
 import type { ExploreEntry } from '../../../features/explore/explore';
+import type { MeetingTab } from '../../../features/meetings/meetingTab';
 import type { TerminalTabId } from '../../../shared/types/terminal';
 
 export type ArtifactDrawerTab = 'details' | 'chat';
@@ -9,6 +18,8 @@ export type ContextDrawerSection = 'goal' | 'decisions' | 'summary' | 'explanati
 export type ContextDrawerView = 'current' | 'versions';
 
 export type NewDrawerForm = 'report' | 'wireframe';
+
+export type CalendarNotesTab = 'meetings' | 'yourList';
 
 export type NewDrawerPayload = {
   readonly form: NewDrawerForm;
@@ -119,6 +130,30 @@ export type DrawerContent =
       readonly payload: null;
     }
   | {
+      readonly kind: 'calendar-event';
+      readonly payload: { readonly eventId: string };
+    }
+  | {
+      readonly kind: 'calendar-more';
+      readonly payload: { readonly keys: ReadonlyArray<string> };
+    }
+  | {
+      readonly kind: 'calendar-add';
+      readonly payload: null;
+    }
+  | {
+      readonly kind: 'calendar-notes';
+      readonly payload: { readonly tab: CalendarNotesTab };
+    }
+  | {
+      readonly kind: 'calendar-meeting';
+      readonly payload: {
+        readonly meetingId: MeetingId;
+        readonly tab: MeetingTab;
+        readonly fromEventId: string | null;
+      };
+    }
+  | {
       readonly kind: 'identifier-peek';
       readonly payload: {
         readonly worktreePath: string;
@@ -157,9 +192,14 @@ export const WORKSPACE_TOOL_KINDS: ReadonlyArray<WorkspaceToolKind> = [
 
 type SessionlessToolKind = Exclude<WorkspaceToolKind, 'pull-request'>;
 
+export type CalendarDrawerKind =
+  'calendar-event' | 'calendar-more' | 'calendar-add' | 'calendar-meeting' | 'calendar-notes';
+
 export type DrawerRequest =
-  | (DrawerContent & { readonly sessionId: SessionId })
-  | (Extract<DrawerContent, { readonly kind: SessionlessToolKind }> & {
+  | (Exclude<DrawerContent, { readonly kind: CalendarDrawerKind }> & {
+      readonly sessionId: SessionId;
+    })
+  | (Extract<DrawerContent, { readonly kind: SessionlessToolKind | CalendarDrawerKind }> & {
       readonly sessionId: null;
     });
 

@@ -41,9 +41,9 @@ export const CommentRunStrip = ({ sessionId, entry, hostLabel }: Props) => {
       aria-label={COMMENT_RUN_COPY.runLine({ title: run.title })}
       data-comment-run={run.agentId}
       data-comment-run-end={run.end}
-      className="flex min-w-0 flex-col gap-3"
+      className="flex min-w-0 flex-col gap-default"
     >
-      <div className="flex min-w-0 flex-col gap-1 rounded-lg bg-subtle p-4 ring-1 ring-border-soft">
+      <div className="flex min-w-0 flex-col gap-tight rounded-lg bg-subtle p-default ring-1 ring-border-soft">
         <div className="flex min-w-0 items-center gap-2">
           <StateDot state={run.dot} label={run.stateWord} isLive={run.dot === 'running'} />
           <span className="min-w-0 flex-1 truncate text-ui text-foreground">{run.title}</span>

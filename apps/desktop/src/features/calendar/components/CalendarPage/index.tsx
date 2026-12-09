@@ -1,50 +1,29 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  CAL_RAIL_PX,
-  PageColumn,
-  PaneShell,
-  calendarFitOf,
-  type WeekGridMoreParams,
-} from '@goodboy/ui';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { PageColumn, PaneShell, calendarFitOf } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { useElementWidth } from '../../../../shared/hooks/useElementWidth';
 import { useNow } from '../../../../shared/hooks/useNow';
-import { useNowSessions } from '../../../../shared/hooks/useNowSessions';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
-import { openDestination } from '../../../../shared/navigation/openDestination';
-import { openMeetingsPage } from '../../../meetings/openMeetingsPage';
 import { useDueReminders } from '../../reminders/ReminderNeedsYouCards/useDueReminders';
 import { NAMES } from '../../../../shared/utils/names';
-import { PlaceMeaning } from '../../../../shared/components/PlaceMeaning';
-import { openPlaceChapter } from '../../../settings/openPlaceChapter';
-import { calendarFactsOf } from '../../calendarFactsOf';
-import { calendarRowsOf } from '../../calendarRowsOf';
 import type { StepDirection } from '../../calendarStepOf';
-import type { CalendarView, SelectEventParams } from '../../calendarView';
+import type { CalendarView } from '../../calendarView';
 import { calendarViewOf } from '../../calendarViewOf';
 import { dayStartOf } from '../../dayStartOf';
-import { hiddenRowsOf } from '../../hiddenRowsOf';
+import { useCalendarDrawers } from '../../hooks/useCalendarDrawers';
 import { useCalendarKeys } from '../../hooks/useCalendarKeys';
 import { useCalendarLoad } from '../../hooks/useCalendarLoad';
 import { useCalendarSpan } from '../../hooks/useCalendarSpan';
+import { nowNextOf } from '../../nowNextOf';
 import { stepShownDay } from '../../stepShownDay';
-import { CalendarEventDetail } from '../CalendarEventDetail';
 import { CalendarBody } from './CalendarBody';
-import { CalendarCard } from './CalendarCard';
-import { CalendarMonth } from './CalendarMonth';
-import { CalendarMoreList } from './CalendarMoreList';
 import { CalendarSourcesButton } from './CalendarSourcesButton';
 import { CalendarToolbar } from './CalendarToolbar';
+import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
-};
-
-type Opened = {
-  readonly id: string | null;
-  readonly keys: ReadonlyArray<string>;
-  readonly anchor: HTMLElement;
 };
 
 const CLOCK_MS = 30_000;
@@ -64,28 +43,26 @@ export const CalendarPage = ({ workspaceId }: Props) => {
     useAppStore.getState().showCalendarDays({ days: fit.days });
     return () => useAppStore.getState().showCalendarDays({ days: null });
   }, [fit.days]);
-  const [opened, setOpened] = useState<Opened | null>(null);
   const [isSourcesRequested, setIsSourcesRequested] = useState(false);
-  const boundsRef = useRef<HTMLDivElement>(null);
+  const { selectedId, openEvent, openMore, openAdd, isNotesOpen, toggleNotes } =
+    useCalendarDrawers();
   const sourceCount = useAppStore((state) => state.calendarSources.length);
   const roles = useAppStore((state) => state.calendarRoles);
   const liveEvents = useAppStore((state) => state.calendarDay?.events ?? EMPTY_ARRAY);
   const cancelled = useAppStore((state) => state.calendarDay?.cancelled ?? EMPTY_ARRAY);
   const events = useMemo(() => [...liveEvents, ...cancelled], [liveEvents, cancelled]);
-  const { needsYou } = useNowSessions({});
-  const rows = useMemo(
-    () => calendarRowsOf({ events: liveEvents, roles, now }),
-    [liveEvents, roles, now],
-  );
   const model = useMemo(
     () => calendarViewOf({ events, roles, now, shown, span, contentWidth }),
     [events, roles, now, shown, span, contentWidth],
   );
+  const isTodayShown = model.days.some((day) => day.isToday);
+  const nowNext = useMemo(
+    () => (isTodayShown ? nowNextOf({ events: liveEvents, roles, now }) : null),
+    [isTodayShown, liveEvents, roles, now],
+  );
   const requestSources = useCallback(() => setIsSourcesRequested(true), []);
   const clearSourcesRequest = useCallback(() => setIsSourcesRequested(false), []);
-  const closeCard = useCallback(() => setOpened(null), []);
   const dueReminders = useDueReminders({});
-  const openYourList = useCallback(() => openDestination({ id: 'yourList' }), []);
 
   const step = useCallback(
     (direction: StepDirection) => stepShownDay({ days: fit.days, direction, now }),
@@ -95,69 +72,42 @@ export const CalendarPage = ({ workspaceId }: Props) => {
   const pick = useCallback((day: number) => useAppStore.getState().showCalendarDay({ day }), []);
   useCalendarKeys({ onStep: step, onToday: goToday, onSpan: setSpan, isEnabled: true });
 
-  useEffect(() => {
-    setOpened(null);
-  }, [shown, span, contentWidth]);
-
-  const select = useCallback(({ id, anchor }: SelectEventParams) => {
-    setOpened((current) => (current?.id === id ? null : { id, keys: [], anchor }));
-  }, []);
-  const more = useCallback(({ keys, anchor }: WeekGridMoreParams) => {
-    setOpened({ id: null, keys, anchor });
-  }, []);
-  const pickFromMore = useCallback((id: string) => {
-    setOpened((current) => (current === null ? null : { id, keys: [], anchor: current.anchor }));
-  }, []);
-
-  const selectedEvent = events.find((event) => event.id === opened?.id) ?? null;
-  const selectedRow = rows.find((row) => row.id === opened?.id) ?? null;
-  const moreRows = hiddenRowsOf({ events, roles, keys: opened?.keys ?? [] });
-  const rail = model.fit.hasRail ? (
-    <aside aria-label="Month" className="shrink-0" style={{ width: CAL_RAIL_PX }}>
-      <CalendarMonth shown={shown} days={fit.days} now={now} onPick={pick} />
-    </aside>
-  ) : null;
-
   const page = (
     <PaneShell
       page="calendar"
       scroll="self"
+      headerRhythm="section"
       title={NAMES.calendar}
-      description={<PlaceMeaning place="calendar" onOpenGuide={openPlaceChapter} />}
-      meta={calendarFactsOf({ rows, now })}
-      toolbar={
+      actions={
         <CalendarToolbar
           span={span}
           onSpan={(next: CalendarView) => setSpan(next)}
           rangeLabel={model.rangeLabel}
-          hasMonthRail={model.fit.hasRail}
           shown={shown}
           now={now}
           onStep={step}
           onToday={goToday}
           onPick={pick}
           days={fit.days}
-          yourListCount={dueReminders.length}
-          onOpenYourList={openYourList}
-          onOpenMeetings={openMeetingsPage}
+          dueCount={dueReminders.length}
+          isNotesOpen={isNotesOpen}
+          onToggleNotes={toggleNotes}
           sources={
             isReady && sourceCount > 0 ? (
               <CalendarSourcesButton
                 isOpenRequested={isSourcesRequested}
                 onOpenHandled={clearSourcesRequest}
+                onAdd={openAdd}
               />
             ) : null
           }
         />
       }
+      guide={<PageGuideButton place="calendar" />}
     >
-      <div
-        ref={boundsRef}
-        data-calendar-page=""
-        className="relative flex min-h-0 min-w-0 flex-1 flex-col"
-      >
-        <PageColumn width="full" className="flex min-h-0 flex-1 flex-col pb-3">
-          <div ref={widthRef} className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
+      <div data-calendar-page="" className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+        <PageColumn width="full" className="flex min-h-0 flex-1 flex-col pb-default">
+          <div ref={widthRef} className="flex min-h-0 min-w-0 flex-1 flex-col gap-default">
             <CalendarBody
               span={span}
               isReady={isReady}
@@ -167,40 +117,13 @@ export const CalendarPage = ({ workspaceId }: Props) => {
               events={events}
               shown={shown}
               model={model}
-              rail={rail}
-              selectedId={opened?.id ?? null}
-              onSelect={select}
-              onMore={more}
+              nowNext={nowNext}
+              selectedId={selectedId}
+              onSelect={openEvent}
+              onMore={openMore}
             />
           </div>
         </PageColumn>
-        {opened !== null && selectedEvent !== null ? (
-          <CalendarCard
-            anchor={opened.anchor}
-            boundsRef={boundsRef}
-            label="Event"
-            onClose={closeCard}
-          >
-            <CalendarEventDetail
-              event={selectedEvent}
-              row={selectedRow}
-              roles={roles}
-              needsYou={needsYou}
-              now={now}
-              onClose={closeCard}
-            />
-          </CalendarCard>
-        ) : null}
-        {opened !== null && opened.id === null && moreRows.length > 0 ? (
-          <CalendarCard
-            anchor={opened.anchor}
-            boundsRef={boundsRef}
-            label="More at this time"
-            onClose={closeCard}
-          >
-            <CalendarMoreList rows={moreRows} onPick={pickFromMore} />
-          </CalendarCard>
-        ) : null}
       </div>
     </PaneShell>
   );

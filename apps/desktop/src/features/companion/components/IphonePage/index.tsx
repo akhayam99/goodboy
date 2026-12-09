@@ -1,4 +1,5 @@
 import { Button, Notice, PaneShell } from '@goodboy/ui';
+import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { NAMES } from '../../../../shared/utils/names';
 import type { BridgeStatus } from '../../bridge';
@@ -125,6 +126,7 @@ export const IphonePage = ({ animationClassName, onStopFailed }: Props) => {
       title={NAMES.iphone}
       meta={metaOf({ status, isShowingCode })}
       actions={actions}
+      guide={<PageGuideButton place="settingsIphone" />}
     >
       {notices}
       {isShowingCode ? (

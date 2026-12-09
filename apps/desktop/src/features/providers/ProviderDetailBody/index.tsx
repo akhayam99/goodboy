@@ -23,7 +23,6 @@ import { UsageGroup } from '../components/ProviderStudio/ProviderPage/UsageGroup
 import { USAGE_SECTION_ID } from '../components/ProviderStudio/ProviderPage/UsageGroup/usageSectionId';
 import { usePlanLabel } from '../components/ProviderStudio/ProviderPage/usePlanLabel';
 import { PermissionsFold } from './PermissionsFold';
-import { ProviderFacts } from './ProviderFacts';
 import { ProviderTitle } from './ProviderTitle';
 import { useProviderStateWord } from './useProviderStateWord';
 
@@ -44,7 +43,6 @@ export const ProviderDetailBody = ({
   shouldAutoUpdate,
   isModelsFocused,
   isUsageFocused = false,
-  workspaceId,
   page,
   animationClassName,
 }: Props) => {
@@ -97,7 +95,6 @@ export const ProviderDetailBody = ({
           <ProviderMenu target={target} />
         </>
       }
-      subheader={<ProviderFacts info={info} planLabel={planLabel} isReady={isReady} />}
     >
       <ProviderHealthNotice
         info={info}
@@ -123,12 +120,8 @@ export const ProviderDetailBody = ({
         />
       ) : null}
       {hasDetectedCli && !isReady ? <CliGroup info={info} autoUpdate={shouldAutoUpdate} /> : null}
-      {isReady ? (
-        <UsageGroup providerId={id} billing={isApi ? 'token' : 'plan'} planLabel={planLabel} />
-      ) : null}
-      {isReady ? (
-        <ModelsGroup providerId={id} workspaceId={workspaceId} isFocused={isModelsFocused} />
-      ) : null}
+      {isReady ? <UsageGroup providerId={id} billing={isApi ? 'token' : 'plan'} /> : null}
+      {isReady ? <ModelsGroup providerId={id} isFocused={isModelsFocused} /> : null}
       {isReady || isApi ? (
         <AccountGroup
           info={info}

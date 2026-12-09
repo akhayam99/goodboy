@@ -1,7 +1,6 @@
-import { Input } from '@goodboy/ui';
+import { FieldRow, Input } from '@goodboy/ui';
 
 type Props = {
-  readonly id: string;
   readonly label: string;
   readonly placeholder: string;
   readonly value: string;
@@ -12,7 +11,6 @@ type Props = {
 };
 
 export const StepField = ({
-  id,
   label,
   placeholder,
   value,
@@ -21,12 +19,8 @@ export const StepField = ({
   isDisabled = false,
   shouldAutoFocus = false,
 }: Props) => (
-  <div className="flex min-w-0 flex-col gap-1">
-    <label htmlFor={id} className="text-meta text-foreground">
-      {label}
-    </label>
+  <FieldRow label={label} layout="stacked" className="py-0">
     <Input
-      id={id}
       type={type}
       autoFocus={shouldAutoFocus}
       placeholder={placeholder}
@@ -37,5 +31,5 @@ export const StepField = ({
       autoCorrect="off"
       spellCheck={false}
     />
-  </div>
+  </FieldRow>
 );

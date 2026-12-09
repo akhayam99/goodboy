@@ -13,7 +13,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { BOARD_LANE_FADE_PX, BOARD_LANE_GAP_REM, BOARD_LANE_MIN_REM } from '@goodboy/ui';
+import { BOARD_LANE_FADE_PX, BOARD_LANE_GAP_PX, BOARD_LANE_MIN_REM } from '@goodboy/ui';
 import { aProject, aSession, aWorkspace } from '@goodboy/types/testing';
 import type {
   AgentId,
@@ -385,7 +385,7 @@ describe('StageBoard sideways scroll', () => {
       const laneRem = Number.parseFloat(
         (lanes?.style.gridTemplateColumns ?? '').replace('repeat(4,', ''),
       );
-      const runningAt = boardWidth - (3 * laneRem + 2 * BOARD_LANE_GAP_REM) * 15;
+      const runningAt = boardWidth - 3 * laneRem * 15 + 2 * BOARD_LANE_GAP_PX;
       expect(laneRem).toBeLessThanOrEqual(BOARD_LANE_MIN_REM);
       expect(runningAt).toBeGreaterThanOrEqual(BOARD_LANE_FADE_PX - 0.001);
       expect(viewportOf().scrollLeft).toBe(200);

@@ -59,7 +59,8 @@ draws the optional `OutcomeLine`, the text, then the chips with **+N** past 4.
 
 `TranscriptRows` groups its rows into one `<li data-turn>` per turn
 (`splitTurns`). The parent list owns the 32px turn gap and each turn list the
-16px block gap (`PANE_RHYTHM.transcript`). A day chip or a New divider opens
+16px block gap (`PANE_RHYTHM.transcript`), and a row that draws nothing takes
+no gap (`li:empty` is hidden). A day chip or a New divider opens
 its turn, and the thinking tail joins the last turn.
 
 ## Turn footer
@@ -89,7 +90,7 @@ permission events). One `usage` item merges every `usage` event of a `runId`
   requests" in place of the cost (`premiumRequestsLabelOf`).
 
 `usageFigures` and `usageDetailRows` (`chat/utils/`) are the only places the
-detail numbers are computed, shared by `TurnFooter` and `AgentUsageFooter`. A
+detail numbers are computed, used by `TurnFooter`. A
 row with nothing to show renders a dash and a screen-reader reason, never a
 blank.
 
@@ -111,13 +112,20 @@ The line (`TurnFooterSummary`) carries `AttributionLine` (provider mark, model
 and duration, from `attributionOf`) and premium requests. Every footer names its
 model; the effort and the route are in the line's hover, and nothing hides a repeat.
 
+- A footer draws only under a turn that shows something. A turn whose text was
+  folded into the agents card, only ran tools or wrote only control markers has
+  no body, so its footer is not drawn (`bodylessUsageKeysOf`, read by
+  `TranscriptRows`) and the next turn with a body keeps its own. A text that is
+  blank after the markers are stripped draws no row at all
+  (`isAssistantTextBlank`, applied in `placedRowsOf`). A `stopped` or `failed`
+  footer stays, and the changes card of the turn stays with it. It holds for
+  stored messages of any age, because it reads the rows, not the data.
+
 - A `stopped` or `failed` footer shows its `WorkNode` glyph and a token count,
   never the full stats line.
 - A `done` footer's glyph is the provider's. Clicking it (or `ⓘ`) opens
   `TurnFooterDetail`, an `AnchoredPopover` with tokens, cache share and context
   window.
-- The transcript pane's agent total (`AgentUsageFooter`) keeps the full
-  `UsageStatsRow`.
 - The detail's `useDropdown` sets `width: 'w-max'` and
   `maxWidth: USAGE_CARD_MAX_WIDTH`. Without a `width` the dropdown takes the
   narrow trigger's width and the `Popover` surface (`overflow-x-hidden`) clips

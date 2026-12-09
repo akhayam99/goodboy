@@ -42,7 +42,7 @@ export const ExplorePreviewPanel = ({
   const renderBody = (): ReactNode => {
     if (previewState.status === 'loading') {
       return (
-        <div className="flex flex-col gap-2 px-4 pb-3">
+        <div className="flex flex-col gap-tight px-default pb-default">
           <Skeleton className="h-4 w-3/4 rounded-md" />
           <Skeleton className="h-4 w-full rounded-md" />
           <Skeleton className="h-4 w-11/12 rounded-md" />
@@ -52,7 +52,7 @@ export const ExplorePreviewPanel = ({
     }
     if (previewState.status === 'error') {
       return (
-        <div className="px-4 pb-3">
+        <div className="px-default pb-default">
           <Notice
             tone="danger"
             placement="inline"
@@ -78,7 +78,7 @@ export const ExplorePreviewPanel = ({
         return (
           <ScrollFade
             className="min-h-0 flex-1"
-            viewportClassName="flex flex-col gap-2 px-4 pb-3"
+            viewportClassName="flex flex-col gap-tight px-default pb-default"
             fadeSize={24}
           >
             {truncatedLine}
@@ -90,7 +90,7 @@ export const ExplorePreviewPanel = ({
         return (
           <ScrollFade
             className="min-h-0 flex-1"
-            viewportClassName="flex flex-col gap-2 px-4 pb-3"
+            viewportClassName="flex flex-col gap-tight px-default pb-default"
             fadeSize={24}
           >
             {truncatedLine}
@@ -105,7 +105,7 @@ export const ExplorePreviewPanel = ({
       return (
         <>
           {isTruncated ? (
-            <p className="px-4 pb-2 text-meta text-muted-foreground">{TRUNCATED_LINE}</p>
+            <p className="px-default pb-2 text-meta text-muted-foreground">{TRUNCATED_LINE}</p>
           ) : null}
           <SourceView text={content.text} path={entry.name} isWrapped={isWrapped} line={line} />
         </>
@@ -113,7 +113,11 @@ export const ExplorePreviewPanel = ({
     }
     if (previewKind === 'image' && content.type === 'dataUrl') {
       return (
-        <ScrollFade className="min-h-0 flex-1" viewportClassName="px-4 pb-3" fadeSize={24}>
+        <ScrollFade
+          className="min-h-0 flex-1"
+          viewportClassName="px-default pb-default"
+          fadeSize={24}
+        >
           <img
             src={content.url}
             alt={entry.name}
@@ -124,7 +128,7 @@ export const ExplorePreviewPanel = ({
     }
     if (previewKind === 'pdf' && content.type === 'dataUrl') {
       return (
-        <div className="flex flex-col items-start gap-2 px-4 pb-3">
+        <div className="flex flex-col items-start gap-tight px-default pb-default">
           <p className="text-meta text-muted-foreground">PDF previews open in a focused viewer.</p>
           <Button size="sm" variant="secondary" onClick={() => setIsPdfViewerOpen(true)}>
             Open PDF preview
@@ -141,7 +145,7 @@ export const ExplorePreviewPanel = ({
       );
     }
     return (
-      <p className="px-4 pb-3 text-meta text-muted-foreground">
+      <p className="px-default pb-default text-meta text-muted-foreground">
         This file is binary. Open it in the app that owns it.
       </p>
     );

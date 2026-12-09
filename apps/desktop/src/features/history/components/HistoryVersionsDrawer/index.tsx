@@ -35,7 +35,7 @@ export const HistoryVersionsDrawer = ({ sessionId, mountId, worktreePath, onClos
       count={versions?.length ?? 0}
       onClose={onClose}
     >
-      <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex min-w-0 flex-col gap-default">
         {run !== null && run.phase === 'restored' && run.backupRef !== null && flow !== null ? (
           <Notice
             tone="info"

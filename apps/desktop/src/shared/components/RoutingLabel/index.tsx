@@ -11,7 +11,6 @@ type Props = {
   readonly effort?: string | null;
   readonly planned?: PlannedRouting | null;
   readonly isEffortObserved?: boolean;
-  readonly glyphPlacement?: 'leading' | 'trailing';
   readonly prefix?: string;
   readonly muted?: boolean;
   readonly className?: string;
@@ -27,7 +26,6 @@ export const RoutingLabel = ({
   effort = null,
   planned = null,
   isEffortObserved = false,
-  glyphPlacement = 'leading',
   prefix,
   muted = false,
   className,
@@ -58,7 +56,7 @@ export const RoutingLabel = ({
             {prefix}
           </span>
         )}
-        {glyphPlacement === 'leading' ? glyph : null}
+        {glyph}
         <span
           data-routing-part="name"
           data-model-id={model ?? undefined}
@@ -77,7 +75,6 @@ export const RoutingLabel = ({
             </span>
           </Fragment>
         ))}
-        {glyphPlacement === 'trailing' ? glyph : null}
       </span>
     </FactCard>
   );

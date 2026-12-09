@@ -29,7 +29,7 @@ export const ExploreFileChanges = ({ sessionDir, relPath, baseBranch }: Props) =
 
   if (diff.loading) {
     return (
-      <div role="status" className="flex flex-col gap-2 p-3" aria-label="Loading changes">
+      <div role="status" className="flex flex-col gap-tight p-default" aria-label="Loading changes">
         <Skeleton className="h-9 w-full rounded-md" />
         <Skeleton className="h-3 w-3/4 rounded-sm" />
         <Skeleton className="h-3 w-1/2 rounded-sm" />
@@ -38,13 +38,15 @@ export const ExploreFileChanges = ({ sessionDir, relPath, baseBranch }: Props) =
   }
   if (diff.error !== null) {
     return (
-      <div className="p-3">
+      <div className="p-default">
         <ErrorStrip labels={['the changes']} error={new Error(diff.error)} onRetry={diff.refresh} />
       </div>
     );
   }
   if (files.length === 0) {
-    return <p className="p-4 text-body text-muted-foreground">This file has no changes here.</p>;
+    return (
+      <p className="p-default text-body text-muted-foreground">This file has no changes here.</p>
+    );
   }
   return <DiffView files={files} presentation="peek" loadFileSides={loadFileSides} />;
 };

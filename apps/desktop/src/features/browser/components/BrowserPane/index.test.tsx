@@ -381,7 +381,6 @@ describe('the browser pane', () => {
   it('offers one New tab action while no page is open, which opens the address field', () => {
     renderPane();
     screen.getByText('No page open');
-    screen.getByText('Type an address, or open a link from a run.');
 
     fireEvent.click(screen.getByRole('button', { name: 'New tab' }));
 
@@ -606,7 +605,7 @@ describe('the browser pane', () => {
       return found;
     });
     expect(cover.getAttribute('data-browser-cover')).toBe('menu');
-    expect(cover.textContent).toContain('Hidden while a menu is open');
+    expect(cover.textContent).toContain('Hidden for now');
     expect(cover.textContent).toContain('localhost');
 
     act(() => {
@@ -1081,7 +1080,7 @@ describe('the browser pane', () => {
 
     pageAsksForPasskey();
     const notice = await passkeyNotice();
-    expect(notice.textContent).toContain("Passkeys don't work in Goodboy's browser");
+    expect(notice.textContent).toContain('Passkeys need your own browser. Open this page there.');
     fireEvent.click(within(notice).getByRole('button', { name: 'Open in your browser' }));
 
     await waitFor(() => expect(openedUrls()).toEqual(['http://localhost:5173/checkout']));

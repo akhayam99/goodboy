@@ -79,7 +79,7 @@ export const TurnsTable = ({
   );
 
   return (
-    <StudioWidget label="Turns" action={action}>
+    <StudioWidget label="Turns" action={action} isTable>
       {sorted.length === 0 ? (
         <EmptyState
           size="section"

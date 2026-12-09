@@ -13,7 +13,7 @@ const HOST = REVIEW_SOURCE_LABEL.bitbucket;
 const HostIcon = hostIconOf({ host: 'bitbucket' });
 
 export const HostReviewNotice = ({ sessionId, url }: Props) => (
-  <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+  <div className="flex min-w-0 flex-wrap items-center justify-between gap-tight">
     <p className="text-meta text-muted-foreground">{`${HOST} reviews are written on ${HOST}.`}</p>
     {url === null ? null : (
       <Button size="sm" variant="secondary" onClick={() => openLink({ url, sessionId })}>

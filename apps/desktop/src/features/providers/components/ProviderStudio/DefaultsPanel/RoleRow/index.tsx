@@ -119,7 +119,7 @@ export const RoleRow = ({
       }
     >
       {isOpen ? (
-        <div className="flex flex-col gap-3 pt-1">
+        <div className="flex flex-col gap-default pt-1">
           <RoleHowItRuns label={label} facts={facts} />
           {role === 'auto' ? null : (
             <RoleCandidates workspaceId={workspaceId} role={role} label={label} />

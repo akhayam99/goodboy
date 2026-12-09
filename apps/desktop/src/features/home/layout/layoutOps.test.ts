@@ -64,6 +64,38 @@ describe('defaultHomeEntriesOf', () => {
   });
 });
 
+describe('the configuration cards', () => {
+  it('stay out of the first Home and wait in the tray', () => {
+    const entries = defaultHomeEntriesOf({ hasCalendar: true });
+    const ids = entries.map((entry) => entry.id);
+
+    expect(ids).not.toContain('workflowRules');
+    expect(ids).not.toContain('workspaceSetup');
+    expect(trayWidgetsOf({ entries, hasCalendar: true })).toEqual(
+      expect.arrayContaining(['workflowRules', 'workspaceSetup']),
+    );
+  });
+
+  it('stay on a saved Home that holds them', () => {
+    const parsed = parseHomeLayout({
+      raw: raw([
+        { id: 'needsYou', size: 'M' },
+        { id: 'workflowRules', size: 'M' },
+        { id: 'workspaceSetup', size: 'S' },
+      ]),
+    });
+
+    expect(parsed?.map((entry) => entry.id)).toEqual([
+      'needsYou',
+      'workflowRules',
+      'workspaceSetup',
+    ]);
+    expect(trayWidgetsOf({ entries: parsed ?? [], hasCalendar: true })).not.toContain(
+      'workflowRules',
+    );
+  });
+});
+
 describe('a saved Home', () => {
   it('keeps Running now, Usage and Spend as the owner saved them', () => {
     const saved = [

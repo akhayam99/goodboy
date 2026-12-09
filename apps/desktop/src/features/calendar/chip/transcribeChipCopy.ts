@@ -16,8 +16,7 @@ export const TRANSCRIBE_CHIP_COPY = {
     'I hear your mic but not the call. Allow System Audio Recording for Goodboy in System Settings.',
   callOnlyLine:
     'I hear the call but not you. Allow Microphone for Goodboy in System Settings, or plug in an input.',
-  writingLine:
-    "I've stopped listening. I'm still writing the text, and the dot stays until I save it.",
+  writingLine: 'Saving the text',
   failedLine: "I couldn't start transcribing.",
   noAnswerLine: "I didn't answer. Try again.",
   unknownLinkLine: "This link isn't from a call app I know.",

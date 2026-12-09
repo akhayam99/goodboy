@@ -25,7 +25,7 @@ export const CalendarProblem = ({ title, body, onRetry }: Props) => {
       placement="inline"
       role="alert"
       title={title}
-      body={body}
+      detail={body}
       actions={
         <Button
           size="sm"

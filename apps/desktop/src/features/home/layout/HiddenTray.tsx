@@ -16,14 +16,14 @@ export const HiddenTray = ({ tray, isSaveFailed, onShow, onRetry }: Props) => {
     return null;
   }
   return (
-    <div data-home-tray="" className="flex flex-col gap-2 pt-3">
+    <div data-home-tray="" className="flex flex-col gap-tight">
       {isSaveFailed ? (
         <Notice
           tone="warning"
           placement="inline"
           role="alert"
           title="Couldn't save the layout"
-          body="It stays as you made it on this screen."
+          body="Nothing was lost on this screen."
           actions={
             <Button size="sm" variant="secondary" onClick={onRetry}>
               Retry

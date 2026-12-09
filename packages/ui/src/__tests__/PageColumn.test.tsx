@@ -24,7 +24,7 @@ describe('PageColumn', () => {
         'mx-auto',
         'w-full',
         'max-w-[var(--column-frame)]',
-        'px-6',
+        'px-inset',
         '@max-[720px]:px-4',
         'flex',
         'flex-col',
@@ -42,7 +42,7 @@ describe('PageColumn', () => {
     const classes = classesOf('Plan prose');
 
     expect(classes).toEqual(
-      expect.arrayContaining(['mx-auto', 'w-full', 'max-w-[var(--measure-frame)]', 'px-6']),
+      expect.arrayContaining(['mx-auto', 'w-full', 'max-w-[var(--measure-frame)]', 'px-inset']),
     );
   });
 
@@ -60,7 +60,7 @@ describe('PageColumn', () => {
         'w-full',
         'max-w-[var(--column-frame)]',
         '*:max-w-[var(--reading)]',
-        'px-6',
+        'px-inset',
         '@max-[720px]:px-4',
       ]),
     );
@@ -76,7 +76,7 @@ describe('PageColumn', () => {
     );
     const classes = classesOf('Wide copy');
 
-    expect(classes).toEqual(expect.arrayContaining(['w-full', 'px-6', '@max-[720px]:px-4']));
+    expect(classes).toEqual(expect.arrayContaining(['w-full', 'px-inset', '@max-[720px]:px-4']));
     expect(classes).not.toContain('mx-auto');
     expect(classes).not.toContain('max-w-[var(--column-frame)]');
   });
@@ -99,7 +99,7 @@ describe('PageColumn', () => {
         .join(' '),
     );
 
-    expect(new Set(gutters)).toEqual(new Set(['@max-[720px]:px-4 px-6']));
+    expect(new Set(gutters)).toEqual(new Set(['@max-[720px]:px-4 px-inset']));
     expect(classesOf('edge column')).toContain('mx-auto');
     expect(classesOf('edge reading')).toContain('mx-auto');
     expect(classesOf('edge measure')).toContain('mx-auto');

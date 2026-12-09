@@ -20,7 +20,7 @@ const PROVIDER_NAME: Readonly<Record<IssueCandidate['provider'], string>> = {
 };
 
 export const HandOff = ({ rows, folderName, pickedId, onPick }: Props) => (
-  <div className="flex flex-col gap-3">
+  <div className="flex flex-col gap-default">
     <ul aria-label="Issues" className="flex flex-col rounded-lg bg-fill p-1">
       {rows.map((issue) => {
         const isPicked = issue.externalId === pickedId;

@@ -3,12 +3,12 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
-import { BOARD_LANE_GAP_REM, BOARD_LANE_MIN_REM, PANE_RHYTHM } from '@goodboy/ui';
+import { BOARD_LANE_GAP_PX, BOARD_LANE_MIN_REM, PANE_RHYTHM, SPACE_PX } from '@goodboy/ui';
 import { boardLanesOf, type BoardLanes } from './boardLanesOf';
 
 const ROOT_PX = 15;
-const FIVE_LANES_AT = 963.75;
-const FOUR_LANES_AT = 768.75;
+const FIVE_LANES_AT = 982.75;
+const FOUR_LANES_AT = 783;
 
 const FIVE: BoardLanes = { lanes: 5, stacked: false, scrolls: false };
 const STACKED: BoardLanes = { lanes: 4, stacked: true, scrolls: false };
@@ -17,11 +17,11 @@ const SCROLLING: BoardLanes = { lanes: 4, stacked: true, scrolls: true };
 describe('boardLanesOf', () => {
   it.each([
     [700, SCROLLING],
-    [768, SCROLLING],
-    [769, STACKED],
+    [782, SCROLLING],
+    [783, STACKED],
     [900, STACKED],
-    [963, STACKED],
-    [963.75, FIVE],
+    [982, STACKED],
+    [982.75, FIVE],
     [1440, FIVE],
     [1920, FIVE],
     [2600, FIVE],
@@ -29,15 +29,15 @@ describe('boardLanesOf', () => {
     expect(boardLanesOf({ width })).toEqual(expected);
   });
 
-  it('puts the five lane threshold at five 12.25rem lanes and four 0.75rem gaps of the 15px root', () => {
-    expect((5 * BOARD_LANE_MIN_REM + 4 * BOARD_LANE_GAP_REM) * ROOT_PX).toBe(FIVE_LANES_AT);
+  it('puts the five lane threshold at five 12.25rem lanes and four 16px gaps of the 15px root', () => {
+    expect(5 * BOARD_LANE_MIN_REM * ROOT_PX + 4 * BOARD_LANE_GAP_PX).toBe(FIVE_LANES_AT);
     expect(boardLanesOf({ width: FIVE_LANES_AT - 0.5 })).toEqual(STACKED);
     expect(boardLanesOf({ width: FIVE_LANES_AT })).toEqual(FIVE);
     expect(boardLanesOf({ width: FIVE_LANES_AT + 1 })).toEqual(FIVE);
   });
 
-  it('puts the scroll threshold at four 12.25rem lanes and three 0.75rem gaps of the 15px root', () => {
-    expect((4 * BOARD_LANE_MIN_REM + 3 * BOARD_LANE_GAP_REM) * ROOT_PX).toBe(FOUR_LANES_AT);
+  it('puts the scroll threshold at four 12.25rem lanes and three 16px gaps of the 15px root', () => {
+    expect(4 * BOARD_LANE_MIN_REM * ROOT_PX + 3 * BOARD_LANE_GAP_PX).toBe(FOUR_LANES_AT);
     expect(boardLanesOf({ width: FOUR_LANES_AT - 1 })).toEqual(SCROLLING);
     expect(boardLanesOf({ width: FOUR_LANES_AT })).toEqual(STACKED);
     expect(boardLanesOf({ width: FOUR_LANES_AT + 1 })).toEqual(STACKED);
@@ -50,9 +50,9 @@ describe('boardLanesOf', () => {
     expect(boardLanesOf({ width: 1000, remPx: 15 })).toEqual(FIVE);
   });
 
-  it('takes its rem values from the same constants the lane classes are written with', () => {
-    expect(PANE_RHYTHM.board.laneGap).toBe('gap-3');
-    expect(BOARD_LANE_GAP_REM).toBe(3 * 0.25);
+  it('takes its gap from the same name the lane classes are written with', () => {
+    expect(PANE_RHYTHM.board.laneGap).toBe('gap-default');
+    expect(BOARD_LANE_GAP_PX).toBe(SPACE_PX.default);
   });
 
   it('keeps the root font size at the 15px the thresholds assume', () => {

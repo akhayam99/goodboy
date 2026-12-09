@@ -1,7 +1,7 @@
 import { contextTokensForUsage } from '@goodboy/core/providers';
 import { contextWindowFor } from '../../contextWindowFor';
 import { contextShareOf } from '../../../../shared/utils/contextShareOf';
-import type { ProviderContextUsage } from '../AgentTree/ContextWindowBar';
+import type { ProviderContextUsage } from '../../ProviderContextUsage';
 
 export type ContextFill = {
   readonly tokens: number;

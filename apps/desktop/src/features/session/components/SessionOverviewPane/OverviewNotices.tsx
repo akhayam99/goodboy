@@ -15,7 +15,7 @@ export const OverviewNotices = ({ session, view }: Props) => {
     <section
       aria-label="Notices"
       data-overview-notices=""
-      className="flex min-w-0 flex-col gap-2 empty:hidden"
+      className="flex min-w-0 flex-col gap-tight empty:hidden"
     >
       {view.isPublishShown && view.lapProject !== null && view.lapStage !== null ? (
         <LapPublishNotice sessionId={sessionId} project={view.lapProject} stage={view.lapStage} />

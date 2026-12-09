@@ -90,7 +90,7 @@ export const PushFailureActions = ({
   }
   const isRetry = fix.kind === 'failed' || fix.kind === 'stopped';
   return (
-    <div className="flex max-w-sm flex-wrap items-center gap-2">
+    <div className="flex max-w-sm flex-wrap items-center gap-tight">
       {recheck.check !== null && (
         <OriginCheckAsk
           check={recheck.check}

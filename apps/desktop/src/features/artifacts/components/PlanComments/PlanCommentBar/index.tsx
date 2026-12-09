@@ -66,7 +66,7 @@ export const PlanCommentBar = ({
       data-testid="plan-comment-bar"
       className="sticky bottom-0 z-10 flex min-w-0 flex-col gap-2"
     >
-      <div className="flex min-w-0 items-center justify-between gap-3 rounded-md bg-subtle px-3 py-2">
+      <div className="flex min-w-0 items-center justify-between gap-tight rounded-md bg-subtle px-3 py-2">
         {hasDrafts ? (
           <div className="flex min-w-0 flex-col">
             <span className="text-meta text-muted-foreground">

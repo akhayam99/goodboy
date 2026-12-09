@@ -1,4 +1,5 @@
 import { useAppStore } from '../../../../store';
+import { sourceNameOf } from '../../connect/sourceNameOf';
 import { CalendarProblem } from './CalendarProblem';
 import { MacAccessLostNotice } from './MacAccessLostNotice';
 
@@ -15,12 +16,12 @@ export const FailedSourcesNotice = ({ onRetry }: Props) => {
     return null;
   }
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-tight">
       {failures.map((failure) => {
-        const label = sources.find((source) => source.id === failure.sourceId)?.label;
-        const name = label ?? FALLBACK_LABEL;
+        const source = sources.find((entry) => entry.id === failure.sourceId);
+        const name = source === undefined ? FALLBACK_LABEL : sourceNameOf({ source });
         return failure.kind === 'no_access' ? (
-          <MacAccessLostNotice key={failure.sourceId} label={name} onReconnected={onRetry} />
+          <MacAccessLostNotice key={failure.sourceId} onReconnected={onRetry} />
         ) : (
           <CalendarProblem
             key={failure.sourceId}

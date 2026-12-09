@@ -11,6 +11,7 @@ type Props = {
   readonly onClose: () => void;
 };
 
+const NOTES_CLASS = 'flex min-w-0 flex-col gap-default';
 export const NotesPanel = ({
   screenNote,
   notes,
@@ -19,7 +20,7 @@ export const NotesPanel = ({
   onOpenScreen,
   onClose,
 }: Props) => (
-  <aside aria-label="Notes" data-testid="wireframe-notes" className="flex min-w-0 flex-col gap-3">
+  <aside aria-label="Notes" data-testid="wireframe-notes" className={NOTES_CLASS}>
     <div className="flex items-center justify-between gap-2">
       <h3>
         <Eyebrow label="Notes" />
@@ -27,9 +28,7 @@ export const NotesPanel = ({
       <IconButton icon={X} label="Hide notes" variant="ghost" onClick={onClose} />
     </div>
     {screenNote === null ? null : <p className="text-body text-foreground">{screenNote}</p>}
-    {notes.length === 0 && screenNote === null ? (
-      <EmptyLine>No notes on this screen.</EmptyLine>
-    ) : null}
+    {notes.length === 0 && screenNote === null ? <EmptyLine>No notes here.</EmptyLine> : null}
     {notes.length === 0 ? null : (
       <ol className="flex min-w-0 flex-col gap-1">
         {notes.map((note) => (

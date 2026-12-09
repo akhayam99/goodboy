@@ -49,11 +49,7 @@ describe('ScriptEditor', () => {
 
     expect(screen.getByText('ledger-core')).toBeDefined();
     expect(screen.queryByRole('combobox', { name: 'Script folder' })).toBeNull();
-    expect(
-      screen.getByText(
-        'Saved scripts run in any branch of ledger-core, in every session of this workspace.',
-      ),
-    ).toBeDefined();
+    expect(screen.getByText('Runs in any branch of ledger-core.')).toBeDefined();
   });
 
   it('lets the project change when the workspace has more than one', () => {

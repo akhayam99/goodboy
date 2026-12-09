@@ -15,7 +15,7 @@ export const DetachDetails = ({ projectName, details, isBusy, onKeepFiles }: Pro
   const Chevron = isOpen ? ChevronDown : ChevronRight;
 
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-tight">
       <button
         type="button"
         aria-label={`Removal details for ${projectName}`}
@@ -27,7 +27,7 @@ export const DetachDetails = ({ projectName, details, isBusy, onKeepFiles }: Pro
         Details
       </button>
       {isOpen ? (
-        <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex min-w-0 flex-col gap-default">
           {details.totals.length === 0 ? null : (
             <ul className="flex min-w-0 flex-col gap-0.5 text-meta text-foreground">
               {details.totals.map((detail) => (
@@ -36,7 +36,7 @@ export const DetachDetails = ({ projectName, details, isBusy, onKeepFiles }: Pro
             </ul>
           )}
           {details.worktrees.length === 0 ? null : (
-            <ul className="flex min-w-0 flex-col gap-1 border-t border-border pt-2 text-meta text-muted-foreground">
+            <ul className="flex min-w-0 flex-col gap-1 text-meta text-muted-foreground">
               {details.worktrees.map((detail) => (
                 <li key={detail} className="break-words">
                   {detail}

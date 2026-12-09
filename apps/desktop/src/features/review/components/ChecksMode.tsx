@@ -25,7 +25,7 @@ export const ChecksMode = ({
   isLoading,
   onOpenUrl,
 }: Props) => (
-  <section aria-label="Checks" className="flex flex-col gap-3">
+  <section aria-label="Checks" className="flex flex-col gap-default">
     <PrChecks
       renderCheckRow={renderCheckRow}
       checks={checks}

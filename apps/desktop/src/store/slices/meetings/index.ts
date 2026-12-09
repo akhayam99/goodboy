@@ -14,6 +14,9 @@ import { stopMeetingReport } from './stopMeetingReport';
 import { nameMeetingSpeaker } from './nameMeetingSpeaker';
 import { viewMeeting } from './viewMeeting';
 import { viewMeetingOfEvent } from './viewMeetingOfEvent';
+import { ensureEventMeeting } from './ensureEventMeeting';
+import { showMeetingDetail } from './showMeetingDetail';
+import { openMeetingDrawer } from './openMeetingDrawer';
 import { showMeetingList } from './showMeetingList';
 import { showMeeting } from './showMeeting';
 import { startMeetingActionSession } from './startMeetingActionSession';
@@ -25,6 +28,9 @@ export const createMeetingsSlice = ({ set, get }: SliceDeps) => ({
   showMeeting: showMeeting({ set, get }),
   viewMeeting: viewMeeting({ set, get }),
   viewMeetingOfEvent: viewMeetingOfEvent({ set, get }),
+  ensureEventMeeting: ensureEventMeeting({ set, get }),
+  showMeetingDetail: showMeetingDetail({ set, get }),
+  openMeetingDrawer: openMeetingDrawer({ set, get }),
   closeMeetings: closeMeetings({ set, get }),
   addMeetingNote: addMeetingNote({ set, get }),
   nameMeetingSpeaker: nameMeetingSpeaker({ set, get }),

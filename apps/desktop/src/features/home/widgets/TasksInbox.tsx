@@ -10,6 +10,7 @@ import type { HomeFacts } from '../hooks/useHomeFacts';
 import { tasksFactsOf } from '../reads/tasksFactsOf';
 import { EmptyLine } from '../WidgetCard/EmptyLine';
 import { FactRow } from '../WidgetCard/FactRow';
+import { badgeCountOf } from '../reads/badgeCountOf';
 import { HeroNumber } from '../WidgetCard/HeroNumber';
 import { WidgetCard } from '../WidgetCard';
 import { WidgetSkeleton } from '../WidgetCard/WidgetSkeleton';
@@ -35,11 +36,11 @@ export const TasksInbox = ({ facts, size }: Props) => {
       id="tasksInbox"
       title={HOME_WIDGETS.tasksInbox.title}
       icon={CONCEPT_ICONS.inbox}
-      count={facts.isLoading ? 0 : tasks.newCount}
+      count={badgeCountOf({ count: tasks.newCount, size, isLoading: facts.isLoading })}
       tone="info"
       footer={
         size === 'M' && connected.length > 0 ? (
-          <Button size="xs" variant="quiet" onClick={openTasks}>
+          <Button size="xs" variant="quiet" isFlush onClick={openTasks}>
             Open Tasks
           </Button>
         ) : undefined
@@ -49,9 +50,9 @@ export const TasksInbox = ({ facts, size }: Props) => {
         <WidgetSkeleton label="Loading tasks" />
       ) : connected.length === 0 ? (
         <EmptyLine
-          text="Connect a tracker to see its new issues."
+          text="No tracker connected."
           action={
-            <Button size="xs" variant="quiet" onClick={openConnections}>
+            <Button size="xs" variant="quiet" isFlush onClick={openConnections}>
               Connect
             </Button>
           }

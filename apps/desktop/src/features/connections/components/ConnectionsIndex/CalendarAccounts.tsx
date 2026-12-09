@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { EmptyLine, SectionHeader } from '@goodboy/ui';
+import { EmptyLine } from '@goodboy/ui';
 import { currentPlatform } from '../../../../shared/platform';
 import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
@@ -32,9 +32,8 @@ export const CalendarAccounts = () => {
     <section
       aria-label={NAMES.calendar}
       data-connections-group="calendar"
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-tight"
     >
-      <SectionHeader label={NAMES.calendar} headingLevel={2} />
       {isLoaded && sources.length === 0 ? <EmptyLine>{NO_CALENDAR}</EmptyLine> : null}
       {sources.map((source) => (
         <ConnectedCalendarSource key={source.id} source={source} />

@@ -66,7 +66,7 @@ export const ScriptRunLog = ({ stdout, stderr, placeholder, onOpenFile = null }:
                 <span
                   key={index}
                   data-stream="stderr"
-                  className="flex gap-2 border-l-2 border-danger pl-2"
+                  className="flex gap-tight border-l-2 border-danger pl-2"
                 >
                   <span aria-hidden className="shrink-0 text-faint-foreground">
                     err

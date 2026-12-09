@@ -21,7 +21,7 @@ type Size = Layout;
 const HEADING_TAG = { 2: 'h2', 3: 'h3' } as const;
 
 const PAGE_CLASSES = {
-  root: 'flex flex-col items-start gap-3 py-6 text-left',
+  root: 'flex flex-col items-start gap-default py-inset text-left',
   content: 'flex flex-col items-start gap-1',
   title: 'text-heading text-foreground',
   description: 'max-w-sm text-prose text-muted-foreground',

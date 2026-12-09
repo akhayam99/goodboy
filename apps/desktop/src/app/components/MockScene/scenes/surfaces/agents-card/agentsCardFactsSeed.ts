@@ -13,6 +13,7 @@ import {
 } from '@goodboy/types';
 import { sceneClock } from '../../../sceneClock';
 import { AUTO_ROOT_ID, AUTO_SESSION } from '../../u24/autoSceneSeed';
+import { agentsCardRouteOf } from './agentsCardRoutes';
 import type { AgentsCardPhase, AgentsCardStateName } from './agentsCardTypes';
 
 const clock = sceneClock({ anchor: '2026-10-13T12:21:00.000Z' });
@@ -78,15 +79,96 @@ const LEAD_FINAL =
 
 const LEAD_TIMES: ReadonlyArray<string> = ['12:04:10', '12:04:40', '12:05:40', '12:09:30'];
 
+const TOOL_ONLY_RUNS = 4;
+
+type RunParams = {
+  readonly name: string;
+};
+
+const leadRunOf = ({ name }: RunParams): ProviderRunId =>
+  brandId<ProviderRunId>({ value: `mock-agents-card-run-lead-${name}` });
+
+const leadEndOf = ({ name, time }: RunParams & TimeParams): ReadonlyArray<TurnEvent> => [
+  {
+    kind: 'usage',
+    runId: leadRunOf({ name }),
+    usage: { inputTokens: 4_000, outputTokens: 300, cachedInputTokens: 0, estimatedCostUsd: 0.06 },
+    at: at({ time }),
+  },
+  { kind: 'done', runId: leadRunOf({ name }), at: at({ time }) },
+];
+
+const toolOnlyEventsOf = (): ReadonlyArray<TurnEvent> =>
+  Array.from({ length: TOOL_ONLY_RUNS }, (_, index): ReadonlyArray<TurnEvent> => {
+    const name = `tool-${index}`;
+    const runId = leadRunOf({ name });
+    const time = `12:04:0${index + 1}`;
+    return [
+      {
+        kind: 'tool_call_start',
+        runId,
+        toolUseId: `mock-agents-card-tool-${index}`,
+        toolName: 'Grep',
+        input: { pattern: 'rounding', path: 'ledger-core' },
+        at: at({ time }),
+      },
+      {
+        kind: 'tool_call_end',
+        runId,
+        toolUseId: `mock-agents-card-tool-${index}`,
+        output: 'ledger-core/src/totals.ts',
+        isError: false,
+        at: at({ time }),
+      },
+      ...leadEndOf({ name, time }),
+    ];
+  }).flat();
+
+const pushedLeadEventsOf = (): ReadonlyArray<TurnEvent> => [
+  ...toolOnlyEventsOf(),
+  ...[...LEAD_BEFORE, LEAD_FINAL].flatMap((text, index): ReadonlyArray<TurnEvent> => [
+    {
+      kind: 'assistant_text',
+      runId: leadRunOf({ name: String(index) }),
+      delta: text,
+      at: at({ time: LEAD_TIMES[index] ?? '12:09:30' }),
+    },
+    ...leadEndOf({ name: String(index), time: LEAD_TIMES[index] ?? '12:09:30' }),
+  ]),
+];
+
+const leadTelemetryOf = ({ phase }: Pick<FactsParams, 'phase'>): ReadonlyArray<TelemetryRecord> =>
+  phase === 'pushed'
+    ? [
+        ...Array.from({ length: TOOL_ONLY_RUNS }, (_, index) => `tool-${index}`),
+        ...[...LEAD_BEFORE, LEAD_FINAL].map((_, index) => String(index)),
+      ].map((name): TelemetryRecord => ({
+        id: brandId<TelemetryRecordId>({ value: `mock-agents-card-telemetry-lead-${name}` }),
+        runId: leadRunOf({ name }),
+        sessionId: AUTO_SESSION.id,
+        kind: 'turn',
+        provider: PROVIDER,
+        model: 'claude-opus-5',
+        inputTokens: 4_000,
+        outputTokens: 300,
+        estimatedCostUsd: 0.06,
+        recordedAt: at({ time: '12:09:40' }),
+      }))
+    : [];
+
 const leadEventsOf = ({ phase }: Pick<FactsParams, 'phase'>): ReadonlyArray<TurnEvent> => {
   const texts = phase === 'running' ? LEAD_BEFORE : [...LEAD_BEFORE, LEAD_FINAL];
+  const opening: TurnEvent = {
+    kind: 'user_text',
+    runId: LEAD_RUN,
+    text: 'Round the ledger totals once and make the notify-relay retry idempotent.',
+    at: at({ time: '12:04:00' }),
+  };
+  if (phase === 'pushed') {
+    return [opening, ...pushedLeadEventsOf()];
+  }
   return [
-    {
-      kind: 'user_text',
-      runId: LEAD_RUN,
-      text: 'Round the ledger totals once and make the notify-relay retry idempotent.',
-      at: at({ time: '12:04:00' }),
-    },
+    opening,
     ...texts.map((text, index): TurnEvent => ({
       kind: 'assistant_text',
       runId: brandId<ProviderRunId>({ value: `mock-agents-card-run-lead-${index}` }),
@@ -127,16 +209,18 @@ const telemetryOf = ({ picks }: Pick<FactsParams, 'picks'>): ReadonlyArray<Telem
 const spansOf = ({ picks }: Pick<FactsParams, 'picks'>): ReadonlyArray<MeasuredTurnSpan> =>
   picks.filter(isSettled).map(({ state, index }) => {
     const startedAtMs = startMsOf({ index });
+    const role = ROLES[index] ?? 'implementer';
+    const route = agentsCardRouteOf({ role });
     return {
       agentId: agentOf({ index }),
       parentAgentId: AUTO_ROOT_ID,
       agentStatus: state === 'failed' ? 'failed' : 'completed',
       workflowRunId: null,
       isOrchestratedRunDone: false,
-      stepRole: ROLES[index] ?? 'implementer',
-      provider: PROVIDER,
-      model: MODEL,
-      effort: EFFORT,
+      stepRole: role,
+      provider: route.provider,
+      model: route.model,
+      effort: route.effort === '' ? null : route.effort,
       startedAtMs,
       endedAtMs: startedAtMs + (RUN_SECONDS[index] ?? 80) * 1_000,
       endReason: state === 'failed' ? 'failed' : 'succeeded',
@@ -156,9 +240,10 @@ const historyOf = ({ template }: Pick<FactsParams, 'template'>): DurationHistory
     steps: roles.flatMap((role) =>
       HISTORY_MINUTES.map((minutes) => ({
         role,
-        provider: PROVIDER,
-        model,
-        effort,
+        provider: agentsCardRouteOf({ role }).provider,
+        model: agentsCardRouteOf({ role }).model === '' ? model : agentsCardRouteOf({ role }).model,
+        effort:
+          agentsCardRouteOf({ role }).effort === '' ? effort : agentsCardRouteOf({ role }).effort,
         activeMs: minutes * 60_000,
         costUsd: 0.25,
         endedAtMs: ms({ time: '12:00:00' }),
@@ -184,7 +269,7 @@ const childTurnsOf = ({ picks }: Pick<FactsParams, 'picks'>): Readonly<Record<st
 export const agentsCardFactsOf = ({ phase, template, picks }: FactsParams): AgentsCardFacts => ({
   events: leadEventsOf({ phase }),
   rootTurn: { kind: 'idle', lastActivityAt: at({ time: '12:20:00' }) },
-  telemetry: telemetryOf({ picks }),
+  telemetry: [...telemetryOf({ picks }), ...leadTelemetryOf({ phase })],
   spans: spansOf({ picks }),
   history: historyOf({ template }),
   childTurns: childTurnsOf({ picks }),

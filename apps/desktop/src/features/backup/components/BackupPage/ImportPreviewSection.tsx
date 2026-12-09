@@ -49,7 +49,7 @@ export const ImportPreviewSection = ({
     (project) => !project.hasPath && project.resolvedPath === null,
   );
   return (
-    <div className="flex flex-col gap-3 rounded-lg bg-subtle p-4">
+    <div className="flex flex-col gap-default rounded-lg bg-subtle p-default">
       <p className="text-meta text-muted-foreground">
         From Goodboy {preview.manifest.exportedAt.slice(0, 10)}. {preview.manifest.workspaceCount}{' '}
         {preview.manifest.workspaceCount === 1 ? 'workspace' : 'workspaces'},{' '}

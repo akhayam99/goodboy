@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { describe, expect, it } from 'vitest';
-import { BOARD_LANE_GAP_REM, BOARD_LANE_MAX_REM } from '@goodboy/ui';
+import { BOARD_LANE_GAP_PX, BOARD_LANE_MAX_REM } from '@goodboy/ui';
 import { boardLanesOf } from './boardLanesOf';
 import { laneWidthOf } from './laneWidthOf';
 import { scrollLaneRemOf } from './scrollLaneRemOf';
@@ -14,7 +14,7 @@ describe('laneWidthOf, the one width of a stage lane', () => {
     (width) => {
       const layout = boardLanesOf({ width, remPx: ROOT_PX });
       const lane = laneWidthOf({ width, remPx: ROOT_PX });
-      const used = (layout.lanes * lane + (layout.lanes - 1) * BOARD_LANE_GAP_REM) * ROOT_PX;
+      const used = layout.lanes * lane * ROOT_PX + (layout.lanes - 1) * BOARD_LANE_GAP_PX;
 
       if (layout.scrolls) {
         expect(lane).toBe(scrollLaneRemOf({ width, remPx: ROOT_PX }));

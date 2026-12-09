@@ -66,7 +66,7 @@ export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
   const keepGoing = isLeft ? KEEP_GOING : KEEP_GOING_BESIDE;
 
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-tight">
       {line === null ? null : <p className="text-meta text-muted-foreground">{line}</p>}
       {leaveLine === null ? null : (
         <p className={isLeft ? 'text-meta text-warning' : 'text-meta text-muted-foreground'}>
@@ -79,7 +79,7 @@ export const CallChipTranscribing = ({ view, now, onAct }: Props) => {
       {hintLine === null ? null : <p className="text-meta text-foreground">{hintLine}</p>}
       {stopLine === null ? null : <p className="text-meta text-warning">{stopLine}</p>}
       {phase === 'writing' ? null : (
-        <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-tight">
           {isRunning ? (
             <Button
               variant={PAUSE.variant}

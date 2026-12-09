@@ -9,11 +9,11 @@ type Props = {
 };
 
 export const MeetingNotes = ({ meetingId, notes }: Props) => (
-  <div data-meeting-notes="" className="flex min-w-0 flex-col gap-3">
+  <div data-meeting-notes="" className="flex min-w-0 flex-col gap-default">
     <MeetingNoteForm meetingId={meetingId} />
-    {notes.length === 0 ? <EmptyLine>No notes on this meeting yet.</EmptyLine> : null}
+    {notes.length === 0 ? <EmptyLine>No notes yet.</EmptyLine> : null}
     {notes.length > 0 ? (
-      <ul className="flex flex-col gap-2">
+      <ul className="flex flex-col gap-tight">
         {notes.map((note) => (
           <li key={note.id} className="flex min-w-0 flex-col gap-0.5">
             <span className="whitespace-pre-wrap text-body text-foreground">{note.text}</span>

@@ -160,7 +160,7 @@ changes · Compare` for 10 seconds.
 ### Import
 
 **Import wireframe JSON…** on the Artifacts page (from **New artifact ▾**, or
-**Artifact files** once the session has some, or a dropped `.json`) and
+the folder icon once the session has some, or a dropped `.json`) and
 **Replace spec with JSON…** in a wireframe's versions popover bring a spec in.
 The validator answers inline, never in a dialog: what it adjusted, with **Import
 anyway** and **Cancel**, or why the file cannot be read. An import gets an idle

@@ -15,17 +15,9 @@ type Props = {
   readonly label: string;
   readonly placeholder: string;
   readonly isDisabled?: boolean;
-  readonly disabledNote?: string;
 };
 
-export const StartHint = ({
-  sessionId,
-  scope,
-  label,
-  placeholder,
-  isDisabled = false,
-  disabledNote,
-}: Props) => {
+export const StartHint = ({ sessionId, scope, label, placeholder, isDisabled = false }: Props) => {
   const text = useAppStore((state) => startHintTextOf({ state, sessionId, scope }));
   const setStartHint = useAppStore((state) => state.setStartHint);
   const [isOpen, setIsOpen] = useState(text !== '');
@@ -91,9 +83,6 @@ export const StartHint = ({
         maxLength={START_HINT_LIMITS.max}
         className="relative after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-border-soft focus-within:after:bg-border-strong"
       />
-      {isDisabled && disabledNote !== undefined ? (
-        <p className="px-2 text-meta text-faint-foreground">{disabledNote}</p>
-      ) : null}
     </div>
   );
 };

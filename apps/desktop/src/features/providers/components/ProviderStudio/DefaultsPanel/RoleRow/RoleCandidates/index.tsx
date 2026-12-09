@@ -102,7 +102,7 @@ export const RoleCandidates = ({ workspaceId, role, label }: Props) => {
   return (
     <section
       aria-label={`Candidates for ${label}`}
-      className="flex flex-col gap-2 rounded-md border border-border bg-background p-3"
+      className="flex flex-col gap-2 rounded-md border border-border bg-background p-default"
     >
       <Eyebrow label={`Candidates for ${label} right now`} />
       <ul className="flex flex-col gap-1">

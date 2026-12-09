@@ -1,8 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '../cn';
-import { Eyebrow } from './Eyebrow';
-
-const HEADING_TAG = { 2: 'h2', 3: 'h3' } as const;
+import { OptionalTooltip } from './OptionalTooltip';
+import { SectionLabel } from './SectionLabel';
 
 export type SectionHeaderProps = {
   readonly label: string;
@@ -27,42 +26,49 @@ export const SectionHeader = ({
   className,
   htmlFor,
 }: SectionHeaderProps) => {
-  const title = htmlFor != null ? <label htmlFor={htmlFor}>{label}</label> : label;
-
   if (size === 'page') {
+    const title = htmlFor != null ? <label htmlFor={htmlFor}>{label}</label> : label;
     return (
-      <div className={cn('flex flex-col gap-1', className)}>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-2">
-            {icon != null ? <span className="flex shrink-0 items-center">{icon}</span> : null}
+      <div className={cn('flex items-center justify-between gap-default', className)}>
+        <div className="flex min-w-0 items-center gap-tight">
+          {icon != null ? <span className="flex shrink-0 items-center">{icon}</span> : null}
+          <OptionalTooltip content={hint}>
             <h2 className="min-w-0 text-title text-foreground">{title}</h2>
-            {meta ?? null}
-          </div>
-          {action ?? null}
+          </OptionalTooltip>
+          {meta ?? null}
         </div>
-        {hint != null ? <p className="text-prose text-muted-foreground">{hint}</p> : null}
+        {action ?? null}
       </div>
     );
   }
 
-  const eyebrow = <Eyebrow icon={icon} label={title} className="flex items-center gap-2" />;
-  const Heading = headingLevel == null ? null : HEADING_TAG[headingLevel];
-  const heading = Heading == null ? eyebrow : <Heading className="min-w-0">{eyebrow}</Heading>;
+  const name = <SectionLabel label={label} headingLevel={headingLevel} htmlFor={htmlFor} />;
+  const title =
+    icon == null ? (
+      name
+    ) : (
+      <span className="flex min-w-0 items-center gap-tight">
+        <span className="flex shrink-0 items-center">{icon}</span>
+        {name}
+      </span>
+    );
+  const heading = (
+    <OptionalTooltip content={hint}>
+      <span className="flex min-w-0">{title}</span>
+    </OptionalTooltip>
+  );
 
   return (
-    <div className={cn('flex flex-col gap-1', className)}>
-      <div className="flex items-center justify-between gap-2">
-        {meta == null ? (
-          heading
-        ) : (
-          <div className="flex min-w-0 items-center gap-2">
-            {heading}
-            {meta}
-          </div>
-        )}
-        {action ?? null}
-      </div>
-      {hint != null ? <p className="text-meta text-faint-foreground">{hint}</p> : null}
+    <div className={cn('flex items-center justify-between gap-default', className)}>
+      {meta == null ? (
+        heading
+      ) : (
+        <div className="flex min-w-0 items-center gap-tight">
+          {heading}
+          {meta}
+        </div>
+      )}
+      {action ?? null}
     </div>
   );
 };

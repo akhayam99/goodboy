@@ -82,7 +82,7 @@ describe('HomePage', () => {
     expect(document.querySelector('[data-home-widget="sessionsToFinish"]')).toBeNull();
     within(
       document.querySelector<HTMLElement>('[data-home-widget="tasksInbox"]') ?? document.body,
-    ).getByText('Connect a tracker to see its new issues.');
+    ).getByText('No tracker connected.');
   });
 
   it('keeps the grid controls, the Hidden list and the tip behind Customize', async () => {
@@ -145,7 +145,7 @@ describe('HomePage', () => {
     store.setState({ calendarSources: [] });
     mount();
 
-    await screen.findByText('Nothing on Home. Choose Customize to show a card.');
+    await screen.findByText('Every card is hidden. Customize brings one back.');
   });
 
   it('draws a skeleton for every widget while the workspace loads, and no zero', () => {

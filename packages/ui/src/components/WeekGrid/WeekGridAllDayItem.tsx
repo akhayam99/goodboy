@@ -36,7 +36,7 @@ export const WeekGridAllDayItem = ({ item, isSelected, onSelect }: Props) => {
   );
   if (onSelect === null) {
     return (
-      <li data-week-all-day={item.key} aria-label={item.ariaLabel} className="flex min-w-0">
+      <li data-week-all-day={item.key} aria-label={item.ariaLabel} className="flex min-w-0 flex-1">
         <div className={cn('flex', look)} style={style}>
           {content}
         </div>
@@ -47,7 +47,7 @@ export const WeekGridAllDayItem = ({ item, isSelected, onSelect }: Props) => {
     <li
       ref={itemRef}
       data-week-all-day={item.key}
-      className="flex min-w-0 rounded-md"
+      className="flex min-w-0 flex-1 rounded-md"
       style={style}
     >
       <SelectableRow

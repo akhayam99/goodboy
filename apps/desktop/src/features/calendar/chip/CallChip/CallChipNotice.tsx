@@ -27,6 +27,7 @@ const COPY_FAILED = "Couldn't copy. Select the text instead.";
 
 export const CallChipNotice = ({ view, onAct }: Props) => {
   const [copy, setCopy] = useState<CopyState>('idle');
+  const [isDetailOpen, setIsDetailOpen] = useState(false);
   const { meetingKey, noticeText } = view;
 
   const copyNotice = (): void => {
@@ -37,7 +38,7 @@ export const CallChipNotice = ({ view, onAct }: Props) => {
   };
 
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-tight">
       <p className="text-meta text-muted-foreground">{START_TRANSCRIBING_COPY.line}</p>
       <p
         data-chip-notice=""
@@ -45,7 +46,7 @@ export const CallChipNotice = ({ view, onAct }: Props) => {
       >
         {noticeText}
       </p>
-      <div className="flex min-w-0 items-center gap-2">
+      <div className="flex min-w-0 items-center gap-tight">
         <Button variant={COPY.variant} intent={COPY.intent} size="sm" onClick={copyNotice}>
           {copy === 'copied'
             ? TRANSCRIBE_CHIP_COPY.noticeCopiedLabel
@@ -72,9 +73,20 @@ export const CallChipNotice = ({ view, onAct }: Props) => {
       {copy === 'failed' ? (
         <Notice tone="danger" placement="inline" role="alert" title={COPY_FAILED} />
       ) : null}
-      <p className="text-meta text-faint-foreground">
-        {START_TRANSCRIBING_COPY.noticeIsNotConsentLine}
-      </p>
+      <Button
+        variant="quiet"
+        size="xs"
+        className="self-start"
+        aria-expanded={isDetailOpen}
+        onClick={() => setIsDetailOpen((isOpen) => !isOpen)}
+      >
+        Details
+      </Button>
+      {isDetailOpen ? (
+        <p className="text-meta text-faint-foreground">
+          {START_TRANSCRIBING_COPY.noticeIsNotConsentLine}
+        </p>
+      ) : null}
     </div>
   );
 };

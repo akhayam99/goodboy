@@ -88,24 +88,23 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('AccountGroup CLI row', () => {
-  it('shows the CLI label and version in the account group', () => {
+  it('leaves the CLI label and version out of the account group', () => {
     seedClaude({ version: '2.1.321' });
     renderAccount();
 
     const account = within(screen.getByRole('region', { name: 'Account' }));
-    expect(account.getByText('Claude CLI')).toBeDefined();
-    expect(account.getByText('2.1.321')).toBeDefined();
+    expect(account.queryByText('Claude CLI')).toBeNull();
+    expect(account.queryByText('2.1.321')).toBeNull();
     expect(screen.queryByText(/need a newer/)).toBeNull();
   });
 
-  it('anchors the update notice under the account rows, with the same version row', () => {
+  it('anchors the update notice under the account rows', () => {
     const { container } = renderAccount();
 
     const account = screen.getByRole('region', { name: 'Account' });
     const notice = screen.getByText(
       'Fable 5.2, Fable 5.1, Opus 5.5, Sonnet 5.5 and Haiku 5.5 need a newer Claude CLI',
     );
-    expect(within(account).getByText('2.1.240')).toBeDefined();
     expect(account.contains(notice)).toBe(false);
     expect(
       account.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING,
@@ -116,14 +115,14 @@ describe('AccountGroup CLI row', () => {
 });
 
 describe('AccountGroup signed in row', () => {
-  it('says who is signed in, the plan and one state chip, with no button', () => {
+  it('says who is signed in and the plan, with no chip while nothing is wrong', () => {
     seedClaude({ version: '99.0.0' });
     renderAccount();
 
     const account = within(screen.getByRole('region', { name: 'Account' }));
-    expect(account.getByText('Signed in as dev@acme.test')).toBeDefined();
+    expect(account.getByText('dev@acme.test')).toBeDefined();
     expect(account.getByText(/Max plan/)).toBeDefined();
-    expect(account.getByText('Working')).toBeDefined();
+    expect(account.queryByText('Working')).toBeNull();
     expect(account.queryByRole('button', { name: 'Disconnect' })).toBeNull();
     expect(account.queryByRole('button', { name: 'Test connection' })).toBeNull();
     expect(account.queryByRole('button', { name: 'History' })).toBeNull();

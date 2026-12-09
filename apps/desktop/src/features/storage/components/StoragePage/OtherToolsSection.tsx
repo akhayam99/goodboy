@@ -68,7 +68,7 @@ export const OtherToolsSection = () => {
           )
         }
       />
-      <Band>
+      <Band variant="card">
         {shown.length === 0 && isMeasuring ? (
           <>
             <SkeletonRow label="Measuring the other tools" />

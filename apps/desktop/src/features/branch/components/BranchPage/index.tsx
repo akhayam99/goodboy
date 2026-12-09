@@ -281,7 +281,7 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
     if (tab === 'pr') {
       return (
         <BranchScroll key={tab} sessionId={sessionId} tab={tab} view={pullRequestView.view}>
-          <PageColumn width="column" className="flex min-w-0 flex-col pb-5">
+          <PageColumn width="column" className="flex min-w-0 flex-col pb-section">
             <PullRequestTab
               session={session}
               host={host}

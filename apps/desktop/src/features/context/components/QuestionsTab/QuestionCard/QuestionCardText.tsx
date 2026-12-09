@@ -8,7 +8,7 @@ type Props = {
 };
 
 export const QuestionCardText = ({ parts, isCompact }: Props) => (
-  <div className={cn('flex min-w-0 flex-col', isCompact ? 'gap-2' : 'gap-3')}>
+  <div className={cn('flex min-w-0 flex-col', isCompact ? 'gap-tight' : 'gap-default')}>
     <div className={cn('flex min-w-0 flex-col', isCompact ? 'gap-1' : 'gap-2')}>
       <h2
         data-question-header=""

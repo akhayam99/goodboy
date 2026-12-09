@@ -85,7 +85,7 @@ export const SessionKickoff = ({ workspaceId, notice }: Props) => {
   const hasGoal = autoRun.text.trim() !== '';
 
   return (
-    <section aria-label="Kickoff" className="flex flex-col gap-6">
+    <section aria-label="Kickoff" className="flex flex-col gap-section">
       <NewSessionStartForm
         workspaceId={workspaceId}
         match={match}

@@ -64,12 +64,12 @@ describe('the provider health scene', () => {
     expect(MOCK_SCENES.providerhealth).toBe(U24_P_STANDING_SCENES.providerhealth);
   });
 
-  it('confirmed shows the account and when the server last confirmed it', async () => {
+  it('confirmed shows the account with no chip', async () => {
     await mount('confirmed');
 
-    expect(screen.getByText('Signed in as mara.quint@harborline.dev')).toBeDefined();
-    expect(screen.getByText(/checked 2m ago/)).toBeDefined();
-    expect(screen.getByText('Working')).toBeDefined();
+    expect(screen.getByText('mara.quint@harborline.dev')).toBeDefined();
+    expect(screen.queryByText(/checked/)).toBeNull();
+    expect(screen.queryByText('Working')).toBeNull();
     expect(screen.queryByText(/refused your last/)).toBeNull();
   });
 

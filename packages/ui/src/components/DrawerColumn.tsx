@@ -143,7 +143,7 @@ export const DrawerColumn = ({
         onKeyDownCapture={(event) => moves.drag.onKeyDown({ event })}
         className={cn(
           'relative grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] overflow-hidden focus-visible:outline-none',
-          isSheet && isBesideRail && 'pb-3',
+          isSheet && isBesideRail && 'pb-default',
           className,
         )}
       >
@@ -182,7 +182,7 @@ export const DrawerColumn = ({
           <div
             className={cn(
               'flex min-h-0 min-w-0 flex-1',
-              !isFloating && !isSheet && 'py-3',
+              !isFloating && !isSheet && 'py-default',
               isDetailOverPage && 'relative',
             )}
             ref={trackRef}

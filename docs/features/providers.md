@@ -2,11 +2,11 @@
 
 Goodboy runs the agents you already pay for. You sign in to each from the app, or paste its key, and keys stay in your system's password store. Copilot is billed in premium requests, so its turns show that count in place of a cost.
 
-Watch how much of each plan is left, keep work moving when a provider runs out, and see what it all costs. Goodboy shows the limit closest to its cap in the top bar and spend in Impact. Decide where work goes before a limit stops it.
+Watch how much of each plan is left, keep work moving when a provider runs out, and see what it all costs. Goodboy shows a ring for each provider in the top bar and spend in Impact. Decide where work goes before a limit stops it.
 
 ### Usage limits chip
 
-See how much of your Claude and Codex plans is left before a run stops. The **Now** pill in the top bar shows the provider closest to its cap. One bar draws the tighter of the 5-hour window and the week, and its percent shows once it passes 70%. Click the pill to read every provider's usage with its reset time. A row opens that provider's page in **Accounts**.
+See how much of your Claude and Codex plans is left before a run stops. The **Now** pill in the top bar shows the provider closest to its cap. One bar draws the tighter of the 5-hour window and the week, and its percent shows once it passes 70%. Click the pill to read every provider's usage with its reset time. A row opens that provider's page in **Accounts**. A provider's own page names its plan and who is signed in once, under **Account**. A provider that shares no usage has no **Usage** group.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-limits-chip-dark.webp">
@@ -74,7 +74,7 @@ Add any service that answers like the OpenAI API, such as a gateway, a hosted mo
 
 The key stays in your system keychain, and a provider you add stays off for Auto until you turn it on in **Provider order**.
 
-### Agents you run
+### Custom agents
 
 Run any agent that speaks the Agent Client Protocol. Open **Connections**, **Providers**, then **Add an agent**, and give it a name, a command and its arguments. **Test the agent** starts it once. If it isn't found, isn't an agent, needs a sign in or never asks before it changes something, you see why and nothing is saved.
 

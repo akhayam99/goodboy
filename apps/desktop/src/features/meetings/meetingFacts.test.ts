@@ -239,9 +239,7 @@ describe('the transcript helpers', () => {
       report: null,
     });
 
-    expect(markdown).toContain(
-      "_Speakers are matched automatically from the call audio and can be wrong. Voices aren't stored._",
-    );
+    expect(markdown).toContain('_Speakers are guessed from the audio and can be wrong._');
   });
 
   it('adds no automatic note when nothing was matched', () => {

@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
 import { PermissionsSettings } from '../../../permissions/components/PermissionsSettings';
-import { WorkspaceStorageNotice } from '../../../storage/components/WorkspaceStorageNotice';
 import { WorkspaceAfterMergeSection } from './WorkspaceAfterMergeSection';
 import { WorkspaceBranchNamingBand } from './WorkspaceBranchNamingBand';
 import { MergeReachSection } from './MergeReachSection';
@@ -37,7 +36,6 @@ export const WorkspacePageBody = ({
             isTrackWithGit={isTrackWithGitSection({ section })}
             isFolderOptions={isFolderOptionsSection({ section })}
           />
-          <WorkspaceStorageNotice workspaceId={workspaceId} />
           <WorkspaceDisconnectBand workspaceId={workspaceId} requestClose={requestClose} />
         </>
       );
@@ -56,18 +54,16 @@ export const WorkspacePageBody = ({
       return <WorkspaceReviewRepliesSection workspaceId={workspaceId} />;
     case 'permissions':
       return (
-        <>
-          <MergeReachSection workspaceId={workspaceId} />
-          <PermissionsSettings
-            workspaceId={workspaceId}
-            afterRules={
-              <>
-                <RepoTrustSection workspaceId={workspaceId} />
-                <SecurityFindingsSection workspaceId={workspaceId} />
-              </>
-            }
-          />
-        </>
+        <PermissionsSettings
+          workspaceId={workspaceId}
+          afterRules={
+            <>
+              <MergeReachSection workspaceId={workspaceId} />
+              <RepoTrustSection workspaceId={workspaceId} />
+              <SecurityFindingsSection workspaceId={workspaceId} />
+            </>
+          }
+        />
       );
     default: {
       const exhaustive: never = page;

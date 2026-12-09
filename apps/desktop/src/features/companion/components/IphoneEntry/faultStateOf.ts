@@ -6,7 +6,7 @@ type Params = {
 
 export const faultStateOf = ({ fault }: Params): string => {
   if (fault.code === 'keychain_unavailable') {
-    return 'Keychain unavailable';
+    return 'Key storage unavailable';
   }
   if (fault.code === 'key_mismatch') {
     return "Keys don't match";

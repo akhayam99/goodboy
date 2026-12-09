@@ -300,12 +300,7 @@ describe('the empty page', () => {
     const heading = await screen.findByRole('heading', { name: 'No ports in use' });
 
     expect(heading).toBeDefined();
-    expect(
-      screen.getByText(
-        'Ports opened by agents, terminals and scripts are listed with their process.',
-      ),
-    ).toBeDefined();
-    expect(screen.getByText('Nothing tracked')).toBeDefined();
+    expect(screen.queryByText('Nothing tracked')).toBeNull();
     expect(screen.queryByRole('searchbox', { name: 'Search ports' })).toBeNull();
     expect(screen.getAllByRole('button', { name: 'Pin a port' })).toHaveLength(1);
   });

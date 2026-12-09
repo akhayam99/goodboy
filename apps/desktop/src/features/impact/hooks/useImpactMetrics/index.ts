@@ -11,24 +11,20 @@ import {
 import {
   getAgentDurations,
   getCacheEfficiency,
-  getContextGrowth,
   getExternalTaskOutcomes,
   getFlowHealth,
   getImpactOverview,
   getPullRequestOutcomes,
   getReviewOutcomes,
   getRightSizeNudgeOutcomes,
-  getTurnDistribution,
   type AgentDurations,
   type CacheEfficiencyEntry,
-  type ContextGrowthPoint,
   type ExternalTaskOutcomes,
   type FlowHealth,
   type ImpactOverview,
   type NudgeOutcomeCount,
   type PullRequestOutcomes,
   type ReviewOutcomes,
-  type TurnBucket,
 } from '@goodboy/db';
 import type { WorkspaceId } from '@goodboy/types';
 import { tauriDatabase } from '../../../../shared/lib/db';
@@ -49,8 +45,6 @@ export type ImpactMetrics = {
   readonly agentDurations: QueryResult<AgentDurations>;
   readonly flowHealth: QueryResult<FlowHealth>;
   readonly cacheEfficiency: QueryResult<ReadonlyArray<CacheEfficiencyEntry>>;
-  readonly contextGrowth: QueryResult<ReadonlyArray<ContextGrowthPoint>>;
-  readonly turns: QueryResult<ReadonlyArray<TurnBucket>>;
   readonly nudges: QueryResult<ReadonlyArray<NudgeOutcomeCount>>;
   readonly loading: Readonly<Record<ImpactMetricGroup, boolean>>;
   readonly retry: (scope: ImpactMetricGroup) => void;
@@ -98,9 +92,6 @@ export const useImpactMetrics = ({ workspaceId, windowId }: Params): ImpactMetri
   const [flowHealth, setFlowHealth] = useState<QueryResult<FlowHealth>>(EMPTY_RESULT);
   const [cacheEfficiency, setCacheEfficiency] =
     useState<QueryResult<ReadonlyArray<CacheEfficiencyEntry>>>(EMPTY_RESULT);
-  const [contextGrowth, setContextGrowth] =
-    useState<QueryResult<ReadonlyArray<ContextGrowthPoint>>>(EMPTY_RESULT);
-  const [turns, setTurns] = useState<QueryResult<ReadonlyArray<TurnBucket>>>(EMPTY_RESULT);
   const [nudges, setNudges] = useState<QueryResult<ReadonlyArray<NudgeOutcomeCount>>>(EMPTY_RESULT);
   const [loading, setLoading] =
     useState<Readonly<Record<ImpactMetricGroup, boolean>>>(EMPTY_LOADING);
@@ -195,16 +186,6 @@ export const useImpactMetrics = ({ workspaceId, windowId }: Params): ImpactMetri
             activeGeneration,
           }),
           loadQuery({
-            query: () => getContextGrowth(params),
-            setResult: setContextGrowth,
-            activeGeneration,
-          }),
-          loadQuery({
-            query: () => getTurnDistribution(params),
-            setResult: setTurns,
-            activeGeneration,
-          }),
-          loadQuery({
             query: () => getRightSizeNudgeOutcomes(params),
             setResult: setNudges,
             activeGeneration,
@@ -230,8 +211,6 @@ export const useImpactMetrics = ({ workspaceId, windowId }: Params): ImpactMetri
     setAgentDurations(EMPTY_RESULT);
     setFlowHealth(EMPTY_RESULT);
     setCacheEfficiency(EMPTY_RESULT);
-    setContextGrowth(EMPTY_RESULT);
-    setTurns(EMPTY_RESULT);
     setNudges(EMPTY_RESULT);
     void Promise.all(
       (
@@ -283,8 +262,6 @@ export const useImpactMetrics = ({ workspaceId, windowId }: Params): ImpactMetri
     agentDurations,
     flowHealth,
     cacheEfficiency,
-    contextGrowth,
-    turns,
     nudges,
     loading,
     retry,

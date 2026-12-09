@@ -63,7 +63,7 @@ const runTarget = async ({ target }: RunParams): Promise<boolean> => {
     case 'session':
       store.navigate({ to: sessionPlace({ sessionId }) });
       return true;
-    case 'transcript':
+    case 'agent':
       store.navigate({ to: agentPlace({ sessionId, agentId: target.agentId }) });
       return true;
     case 'artifact':
@@ -124,7 +124,7 @@ const runTarget = async ({ target }: RunParams): Promise<boolean> => {
   }
 };
 
-const FINDS_IN_VIEW: ReadonlySet<SearchHitTarget['kind']> = new Set(['transcript', 'artifact']);
+const FINDS_IN_VIEW: ReadonlySet<SearchHitTarget['kind']> = new Set(['agent', 'artifact']);
 
 type Params = {
   readonly hit: SearchHit;

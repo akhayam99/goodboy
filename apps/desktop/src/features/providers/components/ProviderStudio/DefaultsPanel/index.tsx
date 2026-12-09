@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { PageGuideButton } from '../../../../../shared/components/PageGuideButton';
 import { RotateCcw } from '@goodboy/ui/icons';
 import type { OverrideSettings, WorkspaceId } from '@goodboy/types';
 import { DEFAULT_GROUPS, TASKS } from '@goodboy/core/settings';
@@ -18,7 +19,6 @@ import { useAppStore } from '../../../../../store';
 import { NAMES } from '../../../../../shared/utils/names';
 import { useChatDefaultModel } from '../../../../../shared/hooks/useChatDefaultModel';
 import { ChatModelRow } from './ChatModelRow';
-import { ConnectionsPointer } from './ConnectionsPointer';
 import { DefaultsGroup } from './DefaultsGroup';
 import { TaskModelRow } from './TaskModelRow';
 import { ProvidersInOrder } from './ProvidersInOrder';
@@ -117,6 +117,7 @@ export const DefaultsPanel = ({ workspaceId, scopeLabel = null, focusSection }: 
       scroll="body"
       animationClassName={SETTINGS_PANE_ENTRY}
       title={NAMES.models}
+      guide={<PageGuideButton place="settingsModels" />}
       meta={scopeLabel ?? undefined}
       actions={
         pinnedCount === 0 ? undefined : (
@@ -143,12 +144,16 @@ export const DefaultsPanel = ({ workspaceId, scopeLabel = null, focusSection }: 
         )
       }
     >
-      <ConnectionsPointer />
-
       <SavedModelsNotice workspaceId={workspaceId} />
 
       <div ref={rowsRef} className="contents">
-        <Band label="Providers" ariaLabel="Providers" headingLevel={2} inset="content">
+        <Band
+          variant="card"
+          label="Providers"
+          ariaLabel="Providers"
+          headingLevel={2}
+          inset="content"
+        >
           {!isProvidersKnown ? (
             <PlaceSkeleton shape="rows" label="Reading providers" />
           ) : connectedProviderIds.length === 0 ? (
@@ -165,7 +170,7 @@ export const DefaultsPanel = ({ workspaceId, scopeLabel = null, focusSection }: 
           )}
         </Band>
 
-        <Band label="Chat" ariaLabel="Chat" headingLevel={2}>
+        <Band variant="card" label="Chat" ariaLabel="Chat" headingLevel={2}>
           <ChatModelRow
             workspaceId={workspaceId}
             connectedProviderIds={connectedProviderIds}
@@ -173,7 +178,7 @@ export const DefaultsPanel = ({ workspaceId, scopeLabel = null, focusSection }: 
           />
         </Band>
 
-        <Band label="Background tasks" ariaLabel="Background tasks" headingLevel={2}>
+        <Band variant="card" label="Background tasks" ariaLabel="Background tasks" headingLevel={2}>
           {DEFAULT_GROUPS.tasks.map((group) => (
             <DefaultsGroup key={group.id} label={group.label}>
               {group.members.map((taskId) => {

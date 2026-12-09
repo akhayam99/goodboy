@@ -35,7 +35,7 @@ export const ScribeProposalView = ({
       className="flex max-w-[var(--measure)] flex-col gap-2"
     >
       {hasHeader ? (
-        <header className="flex items-center justify-between gap-3">
+        <header className="flex items-center justify-between gap-tight">
           <span className="text-meta text-muted-foreground">Pull request text</span>
           <ScribeProposalChip state={state} />
         </header>

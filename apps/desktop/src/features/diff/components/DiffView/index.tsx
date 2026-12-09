@@ -515,7 +515,7 @@ export const DiffView = ({
 
   if (presentation === 'inline') {
     return (
-      <div data-slot="diff-view" className="flex min-w-0 flex-col gap-3">
+      <div data-slot="diff-view" className="flex min-w-0 flex-col gap-default">
         {toolbar}
         {belowToolbar}
         {content}

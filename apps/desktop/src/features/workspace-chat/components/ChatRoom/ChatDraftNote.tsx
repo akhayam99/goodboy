@@ -11,13 +11,11 @@ type Props = {
 export const ChatDraftNote = ({ draft, onOpen }: Props) => (
   <div
     role="status"
-    className="flex min-w-0 flex-col gap-2 rounded-lg bg-subtle px-3 py-2 text-meta text-muted-foreground"
+    className="flex min-w-0 flex-col gap-tight rounded-lg bg-subtle px-3 py-2 text-meta text-muted-foreground"
   >
-    <span className="flex min-w-0 items-center gap-2">
+    <span className="flex min-w-0 items-center gap-tight">
       <CONCEPT_ICONS.chat size={ICON_SIZE.row} aria-hidden className="shrink-0" />
-      <span className="min-w-0 truncate">
-        {`Draft added to ${draft.title}. Send it there to link this chat.`}
-      </span>
+      <span className="min-w-0 truncate">{`Draft added to ${draft.title}.`}</span>
     </span>
     <Button
       variant="secondary"

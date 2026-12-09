@@ -34,7 +34,7 @@ Keep the sessions you return to at the top of the list. The pin on a row of the 
 
 ### Now pill
 
-See what's running from any screen. The pill in the top bar counts the sessions and scripts running, and reads a muted **Idle** when nothing does. Beside the count it shows the limit closest to its cap, such as **Codex** at 93%. It never says what needs you, because the number on **Board** does that.
+See what's running from any screen. The pill in the top bar counts the sessions and scripts running, and reads a muted **Idle** when nothing does. Beside the count it shows one ring per provider, filled by how much of the plan is used. It never says what needs you, because the number on **Board** does that.
 
 A click opens a list. Each running row jumps to its session and says what its agent is doing, with the same line as its Board card. Below that come the usage of each provider, the ports in use and your iPhone. A usage row opens that provider's page in **Accounts**, the ports row opens **Ports**, and the iPhone row opens its settings. Today's spend isn't here, but you can find it in **Impact**.
 

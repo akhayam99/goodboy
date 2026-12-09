@@ -198,7 +198,7 @@ describe('the iPhone row of the Now popover', () => {
     render(<Probe />);
     const button = await row('fault');
     expect(dotTone(button)).toBe('danger');
-    expect(button.getAttribute('aria-label')).toBe('iPhone, Keychain unavailable');
+    expect(button.getAttribute('aria-label')).toBe('iPhone, Key storage unavailable');
 
     bridge.phones = [harborline];
     bridge.fault = null;

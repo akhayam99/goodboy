@@ -15,7 +15,7 @@ export const ResetAppScene = () => {
       </h2>
       <FieldRow
         label="Delete all data"
-        help="Every workspace, session, transcript and rule. Keychain keys stay."
+        help="Every workspace, session, transcript and rule. Saved keys stay."
       >
         {isDone ? (
           <span className="text-meta text-muted-foreground">Local data deleted.</span>
@@ -24,7 +24,7 @@ export const ResetAppScene = () => {
             role="danger"
             icon={<Trash2 size={ICON_SIZE.row} aria-hidden />}
             title="Delete every workspace, session and rule?"
-            description="This can't be undone. Keychain keys stay. A restart starts fresh."
+            description="This can't be undone. Saved keys stay. A restart starts fresh."
             confirmLabel="Delete"
             isOpen={isOpen}
             onConfirm={async () => {

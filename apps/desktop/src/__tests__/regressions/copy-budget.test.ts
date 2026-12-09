@@ -6,12 +6,32 @@ import { RETIRED_NAMES } from './retiredNames';
 import { COPY_PROPS } from './copyProps';
 import { scanCopy, scanSubjectCopy } from './scanCopy';
 import type { CopyString } from './scanCopySource';
+import { scanDescriptionExtras } from './scanDescriptionExtras';
+import { scanDescriptionExtrasSource } from './scanDescriptionExtrasSource';
 import { failOnSlack } from './failOnSlack';
 
 const BASELINE_PATH = join(__dirname, 'copy-budget.baseline.json');
 const IS_UPDATING = process.env.GOODBOY_UPDATE_BASELINE === '1';
 
 const MAX_WORDS = 13;
+const MAX_DESCRIPTION_CHARACTERS = 60;
+const DESCRIPTION_PROPS: ReadonlySet<string> = new Set([
+  'description',
+  'hint',
+  'help',
+  'body',
+  'constant',
+]);
+const DESCRIPTION_POINTER = /\b(?:is in|are in|lives? in|see)\b/i;
+const DESCRIPTION_INSIDE = /\b(?:ids?|flags?|keychain|subprocess(?:es)?|orchestrator)\b/i;
+const DESCRIPTION_TWO_FACTS = /[.!?] [A-Z]/;
+const HINT_HOSTS: ReadonlySet<string> = new Set([
+  'StudioWidget',
+  'Band',
+  'StatCard',
+  'SectionHeader',
+  'PickerSection',
+]);
 const LONG_PROPS: ReadonlySet<string> = new Set(['description', 'hint', 'help', 'meta', 'body']);
 const SENTENCE_PROPS: ReadonlySet<string> = new Set([
   'description',
@@ -172,9 +192,58 @@ type Rule = {
   readonly id: string;
   readonly fix: string;
   readonly matches: (copy: CopyString) => boolean;
+  readonly isDescriptionRule?: boolean;
 };
 
 const inCopyProp = (copy: CopyString): boolean => copy.prop !== null && COPY_PROPS.has(copy.prop);
+
+type CopyParams = {
+  readonly copy: CopyString;
+};
+
+const isDescription = ({ copy }: CopyParams): boolean =>
+  copy.prop !== null && DESCRIPTION_PROPS.has(copy.prop);
+
+type RuleBody = Omit<Rule, 'isDescriptionRule'>;
+
+const DESCRIPTION_BODIES: ReadonlyArray<RuleBody> = [
+  {
+    id: 'description-long',
+    fix: `cut to ${MAX_DESCRIPTION_CHARACTERS} characters or fewer, one line; the rest goes in the Guide or a tooltip`,
+    matches: (copy) => isDescription({ copy }) && copy.text.length > MAX_DESCRIPTION_CHARACTERS,
+  },
+  {
+    id: 'description-pointer',
+    fix: 'never say where a thing is ("is in", "lives in", "see"); the page that owns it shows it',
+    matches: (copy) => isDescription({ copy }) && DESCRIPTION_POINTER.test(copy.text),
+  },
+  {
+    id: 'description-inside',
+    fix: 'never say how it works inside (id, flag, keychain, subprocess, orchestrator)',
+    matches: (copy) => isDescription({ copy }) && DESCRIPTION_INSIDE.test(copy.text),
+  },
+  {
+    id: 'description-two-facts',
+    fix: 'one fact per description; move the second sentence to the Guide',
+    matches: (copy) => isDescription({ copy }) && DESCRIPTION_TWO_FACTS.test(copy.text),
+  },
+  {
+    id: 'description-section-hint',
+    fix: 'drop the hint: a section or widget names its data, it does not explain the page',
+    matches: (copy) =>
+      copy.prop === 'hint' && copy.element !== undefined && HINT_HOSTS.has(copy.element),
+  },
+  {
+    id: 'empty-state-repeats-action',
+    fix: 'an empty state says what the thing is; its button already says what to do',
+    matches: (copy) => copy.prop === 'empty-state',
+  },
+];
+
+const DESCRIPTION_RULES: ReadonlyArray<Rule> = DESCRIPTION_BODIES.map((rule): Rule => ({
+  ...rule,
+  isDescriptionRule: true,
+}));
 
 const RULES: ReadonlyArray<Rule> = [
   {
@@ -238,6 +307,7 @@ const RULES: ReadonlyArray<Rule> = [
       return retired.pattern.test(copy.text);
     },
   })),
+  ...DESCRIPTION_RULES,
 ];
 
 type Counts = Record<string, Record<string, number>>;
@@ -252,13 +322,33 @@ const branchesOf = (copies: ReadonlyArray<CopyString>): ReadonlyArray<CopyString
     return [/\s/.test(copy.text) ? { ...copy, prop: null } : copy];
   });
 
+type RuleParams = {
+  readonly rule: Rule;
+};
+
+type IdParams = {
+  readonly id: string;
+};
+
+type DescriptionParams = {
+  readonly text: string;
+  readonly prop?: string;
+};
+
 const measure = (): Counts => {
   const strings = branchesOf(scanCopy());
   const subjectStrings = branchesOf(scanSubjectCopy());
+  const descriptionStrings = [...strings, ...scanDescriptionExtras()];
+  const poolOf = ({ rule }: RuleParams): ReadonlyArray<CopyString> => {
+    if (rule.id === SUBJECT_RULE_ID) {
+      return subjectStrings;
+    }
+    return rule.isDescriptionRule === true ? descriptionStrings : strings;
+  };
   return Object.fromEntries(
     RULES.map((rule) => [
       rule.id,
-      (rule.id === SUBJECT_RULE_ID ? subjectStrings : strings)
+      poolOf({ rule })
         .filter(rule.matches)
         .reduce<Record<string, number>>((byPath, copy) => {
           byPath[copy.path] = (byPath[copy.path] ?? 0) + 1;
@@ -409,6 +499,79 @@ describe('on-screen copy stays short and plain', () => {
       expect(rule?.matches({ path: 'Harborline.ts', line: 1, prop: 'label', text })).toBe(false);
     },
   );
+
+  const ruleOf = ({ id }: IdParams): Rule | undefined => RULES.find((rule) => rule.id === id);
+  const descriptionCopy = ({ text, prop = 'description' }: DescriptionParams): CopyString => ({
+    path: 'features/Harborline.tsx',
+    line: 1,
+    prop,
+    text,
+  });
+
+  it.each([
+    ['description-long', 'A small window offers to transcribe when a call starts, then stops.'],
+    ['description-pointer', 'Run defaults are in Workflows.'],
+    ['description-pointer', 'See the Guide.'],
+    ['description-inside', 'Kept in your keychain.'],
+    ['description-inside', 'Sends the session id to the subprocess.'],
+    ['description-two-facts', 'Reads the calendar. Never sends it.'],
+  ])('flags %s in a description: %s', (id, text) => {
+    expect(ruleOf({ id })?.matches(descriptionCopy({ text }))).toBe(true);
+    expect(ruleOf({ id })?.matches(descriptionCopy({ text, prop: 'label' }))).toBe(false);
+  });
+
+  it.each([
+    'A small window offers to transcribe when a call starts.',
+    'Stored in your Mac.',
+    'Only calendars you choose.',
+  ])('leaves a short one-fact description alone: %s', (text) => {
+    const flagged = DESCRIPTION_RULES.filter((rule) => rule.matches(descriptionCopy({ text })));
+
+    expect(flagged.map((rule) => rule.id)).toEqual([]);
+  });
+
+  it('flags a hint on a section or widget and leaves a hint elsewhere', () => {
+    const rule = ruleOf({ id: 'description-section-hint' });
+    const hint = descriptionCopy({ text: 'Hours', prop: 'hint' });
+
+    expect(rule?.matches({ ...hint, element: 'StudioWidget' })).toBe(true);
+    expect(rule?.matches({ ...hint, element: 'Input' })).toBe(false);
+  });
+
+  it('reads a help constant that carries no prop', () => {
+    const found = scanDescriptionExtrasSource({
+      path: 'features/Harborline.ts',
+      text: "export const CALL_CHIP_HELP = 'A small window over every app before a call.';",
+    });
+
+    expect(found).toEqual([
+      expect.objectContaining({ prop: 'constant', text: expect.stringContaining('small window') }),
+    ]);
+    expect(
+      scanDescriptionExtrasSource({
+        path: 'features/Harborline.ts',
+        text: "export const PAGE_SIZE = 'twenty five';",
+      }),
+    ).toEqual([]);
+  });
+
+  it('flags an empty state whose text repeats its button', () => {
+    const repeat = scanDescriptionExtrasSource({
+      path: 'features/Harborline.tsx',
+      text: `export const A = () => (
+        <EmptyState title="No projects" description="Add a project to start." action={<Button>Add project</Button>} />
+      );`,
+    });
+    const clean = scanDescriptionExtrasSource({
+      path: 'features/Harborline.tsx',
+      text: `export const A = () => (
+        <EmptyState title="No projects" description="Projects hold your repositories." action={<Button>Add project</Button>} />
+      );`,
+    });
+
+    expect(repeat.map((copy) => copy.prop)).toEqual(['empty-state']);
+    expect(clean).toEqual([]);
+  });
 
   const measured = measure();
 

@@ -12,11 +12,11 @@ Agents on any provider can read and act on the tools you connected, without hold
 
 ### Tasks
 
-Work from one list instead of seven tabs. Issues, Slack threads, Sentry errors and your pull and merge requests sit together, and the header reads **Tasks** with how many are open in a chip beside it. Tasks opens on **For you**, which holds issues assigned to you, what you starred and what is linked to your sessions. **All** next to it shows everything your tools sent.
+Work from one list instead of seven tabs. Issues, Slack threads, Sentry errors and your pull and merge requests sit together, and the header reads **Tasks**, with a chip that counts what is new. Tasks opens on **For you**, which holds issues assigned to you, what you starred and what is linked to your sessions. **All** next to it shows everything your tools sent.
 
 #### Read the list
 
-Goodboy groups items by source unless you pick **Status**, **Project** or **None** from the grouping button. Items tied to no project sit under **No project**. Each group names its total, shows its first five rows and a **Show all** row.
+Goodboy groups tasks by source unless you pick **Status**, **Project** or **None** from the grouping button. Tasks tied to no project sit under **No project**. Each group names its total, shows its first five rows and a **Show all** row with the total.
 
 Every row has the same columns: source, key, title, status, priority and age. A Slack thread has no key and no status. The row is the button, and rows carry no other buttons.
 
@@ -25,7 +25,7 @@ Every row has the same columns: source, key, title, status, priority and age. A 
 The row under the title starts with the scope switch and the search and ends with filters and grouping. The **Filters** button holds:
 
 - **Source**, with its counts
-- **Show**: starred, in progress, with a session, closed
+- **State**: starred, in progress, with a session, closed
 - **Type**
 - **Projects**
 
@@ -35,7 +35,7 @@ A tool that didn't load, or is rate limited, says so in a notice under its group
 
 #### See what is new
 
-What arrived since you last looked has a small dot before its title, and the chip adds how many ("12 open, 2 new"). The dots stay until you leave, and the next visit starts clean. The very first visit marks nothing. Tasks in the places rail shows a dot while something assigned to you arrived and you haven't looked yet.
+What arrived since you last looked has a small dot before its title, and the chip counts them ("2 new"). The dots stay until you leave, and the next visit starts clean. The very first visit marks nothing. Tasks in the places rail shows a dot while something assigned to you arrived and you haven't looked yet.
 
 #### Open an item
 
@@ -50,7 +50,7 @@ Click a row or press **Enter** to open it in the pane on the right, and move wit
 
 ### Find any issue by code or link
 
-Paste `HBL-412`, `#318` or a link in the search box and open the issue, even when it isn't assigned to you. It appears under **Not in Tasks** with its full details beside it.
+Paste `HBL-412`, `#318` or a link in the search box and open the issue, even when it isn't assigned to you. It appears under **Found by search** with its full details beside it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-lookup-dark.webp">

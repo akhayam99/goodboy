@@ -4,7 +4,6 @@ import { useAppStore } from '../../../../store';
 import { currentPlatform } from '../../../../shared/platform';
 import { guestsSortedOf } from '../../guestsSortedOf';
 import { useGuestPhotos } from '../../hooks/useGuestPhotos';
-import { ContactPhotosAsk } from './ContactPhotosAsk';
 import { GuestRow } from './GuestRow';
 
 type Props = {
@@ -16,15 +15,15 @@ export const EventPeople = ({ event }: Props) => {
     (state) =>
       state.calendarSources.find((source) => source.id === event.sourceId)?.kind === 'eventkit',
   );
-  const { access, isEnabled, photos, isAsking, error, ask, hide, retry } = useGuestPhotos({
+  const { photos } = useGuestPhotos({
     event,
     isOffered: isEventKit && currentPlatform() === 'darwin',
   });
   const guests = guestsSortedOf({ guests: event.attendees });
   return (
-    <section aria-label="People" className="flex min-w-0 flex-col gap-2">
+    <section aria-label="People" className="flex min-w-0 flex-col gap-tight">
       <SectionLabel label="People" headingLevel={3} count={guests.length} />
-      <ul className="flex min-w-0 flex-col gap-1">
+      <ul className="flex min-w-0 flex-col gap-tight">
         {guests.map((guest, index) => (
           <GuestRow
             key={`${index}-${guest.name}`}
@@ -33,15 +32,6 @@ export const EventPeople = ({ event }: Props) => {
           />
         ))}
       </ul>
-      <ContactPhotosAsk
-        access={access}
-        isEnabled={isEnabled}
-        isAsking={isAsking}
-        error={error}
-        onAsk={() => void ask()}
-        onHide={() => void hide()}
-        onRetry={() => void retry()}
-      />
     </section>
   );
 };

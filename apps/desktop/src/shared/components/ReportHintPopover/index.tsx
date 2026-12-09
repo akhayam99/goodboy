@@ -20,6 +20,7 @@ type Props = {
   readonly confirmLabel: string;
   readonly trigger: (params: TriggerParams) => ReactNode;
   readonly onConfirm: (params: ConfirmParams) => void | Promise<void>;
+  readonly disclosure?: string;
   readonly isOpen?: boolean;
   readonly onCancel?: () => void;
 };
@@ -29,6 +30,7 @@ export const ReportHintPopover = ({
   confirmLabel,
   trigger,
   onConfirm,
+  disclosure,
   isOpen,
   onCancel,
 }: Props) => {
@@ -46,7 +48,10 @@ export const ReportHintPopover = ({
       isOpen={isOpen}
       onCancel={onCancel}
       note={
-        <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex min-w-0 flex-col gap-tight">
+          {disclosure === undefined ? null : (
+            <p className="text-meta text-muted-foreground">{disclosure}</p>
+          )}
           <PromptField
             kind="document"
             label="Hint"

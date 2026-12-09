@@ -11,7 +11,7 @@ export const PermissionsGroup = ({ rows }: Props) => (
       const tint = tintClasses(row.verdict.tone);
       const Icon = row.verdict.icon;
       return (
-        <li key={row.key} className={cn(BAND_ROW_CLASS, 'gap-3 text-meta')}>
+        <li key={row.key} className={cn(BAND_ROW_CLASS, 'gap-default text-meta')}>
           <span className="w-28 shrink-0 truncate text-foreground">{row.label}</span>
           <span className="flex w-36 shrink-0 items-center gap-1 text-muted-foreground">
             <Icon

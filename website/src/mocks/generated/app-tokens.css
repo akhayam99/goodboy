@@ -1,18 +1,18 @@
 :root {
   --g-agent-generic: oklch(0.78 0.12 17);
-  --g-agent-scout: oklch(0.78 0.12 233);
+  --g-agent-scout: oklch(0.78 0.12 345);
   --g-agent-planner: oklch(0.78 0.12 295);
   --g-agent-implementer: oklch(0.78 0.12 158);
   --g-agent-debugger: oklch(0.78 0.12 84);
   --g-agent-tester: oklch(0.78 0.12 188);
   --g-agent-reviewer: oklch(0.78 0.12 213);
   --g-agent-pr-reviewer: oklch(0.78 0.112 275);
-  --g-agent-docs: oklch(0.78 0.12 62);
+  --g-agent-docs: oklch(0.78 0.112 255);
   --g-agent-report: oklch(0.78 0.12 328);
   --g-agent-resolver: oklch(0.78 0.12 130);
-  --g-agent-rewriter: oklch(0.78 0.12 40);
-  --g-agent-scribe: oklch(0.78 0.112 255);
-  --g-agent-wireframe: oklch(0.78 0.12 345);
+  --g-agent-rewriter: oklch(0.78 0.12 200);
+  --g-agent-scribe: oklch(0.78 0.12 62);
+  --g-agent-wireframe: oklch(0.78 0.12 233);
   --g-border: oklch(1 0 0 / 0.15);
   --g-primary: oklch(0.785 0.109 259);
   --g-success: oklch(0.78 0.15 150);

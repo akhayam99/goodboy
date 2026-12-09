@@ -51,23 +51,24 @@ const renderWorkflows = async (): Promise<void> => {
 const grid = (): HTMLElement => screen.getByRole('list', { name: 'Workflows' });
 
 describe('Workflows rows stay reachable from the Workflows grid', () => {
-  it('keeps the Saved steps tab in the switch and no Run defaults tab', async () => {
+  it('keeps the Run defaults and Saved steps tabs in the switch', async () => {
     await renderWorkflows();
 
-    expect(screen.queryByRole('tab', { name: 'Run defaults' })).toBeNull();
-    expect(screen.getByRole('tab', { name: /Saved steps/ })).toBeDefined();
+    screen.getByRole('tab', { name: 'Run defaults' });
+    screen.getByRole('tab', { name: /Saved steps/ });
   });
 
-  it('keeps Built in, Edited, the role names and the step count on the row', async () => {
+  it('keeps Edited and the step count on the row, with no Built in mark or role names', async () => {
     await renderWorkflows();
 
     const builtin = within(grid()).getByRole('button', { name: 'Open Fix a bug' });
-    expect(builtin.textContent).toContain('Built in');
+    expect(builtin.textContent).not.toContain('Built in');
+    expect(builtin.textContent).not.toContain('Edited');
     const edited = within(grid()).getByRole('button', { name: 'Open Refactor' });
     expect(edited.textContent).toContain('Edited');
     const flaky = within(grid()).getByRole('button', { name: 'Open Fix flaky tests' });
     expect(flaky.textContent).toContain('3 steps');
-    expect(flaky.querySelector('[data-workflow-roles]')?.textContent ?? '').not.toBe('');
+    expect(flaky.querySelector('[data-workflow-roles]')).toBeNull();
   });
 
   it('keeps Import and Restore built-in workflows in the page menu', async () => {

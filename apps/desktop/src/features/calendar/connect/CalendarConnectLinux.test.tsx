@@ -16,7 +16,7 @@ describe('connecting a calendar where the Mac calendars do not exist', () => {
 
     render(<CalendarConnectActions isMacOffered={false} />);
 
-    screen.getByRole('button', { name: 'Add a calendar link' });
+    screen.getByRole('button', { name: 'Add a link' });
     expect(screen.queryByRole('button', { name: "Use this Mac's calendars" })).toBeNull();
     expect(accessState).not.toHaveBeenCalled();
   });

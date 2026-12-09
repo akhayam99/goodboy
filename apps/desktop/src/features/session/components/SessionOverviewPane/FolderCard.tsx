@@ -54,7 +54,7 @@ export const FolderCard = ({ sessionId }: Props) => {
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-default">
       {folders.map((folder, index) => {
         const copy = folderCardCopyOf({ purpose: purposes[index] ?? null, counts });
         const notice = notices[index] ?? null;
@@ -62,10 +62,10 @@ export const FolderCard = ({ sessionId }: Props) => {
           <section
             key={folder.id}
             aria-label={`${folder.name}, where agents write`}
-            className="flex min-w-0 flex-col gap-3 rounded-lg bg-subtle p-4"
+            className="flex min-w-0 flex-col gap-tight rounded-lg bg-subtle p-default"
           >
             {notice === null ? null : <FolderGitNotice project={folder} notice={notice} />}
-            <div className="flex min-w-0 items-center gap-3">
+            <div className="flex min-w-0 items-center gap-tight">
               <CONCEPT_ICONS.projectFolder
                 size={ICON_SIZE.hero}
                 aria-hidden
@@ -81,7 +81,7 @@ export const FolderCard = ({ sessionId }: Props) => {
                 <Chip tone="neutral" kind="state" emphasis="subtle" label={copy.face} />
               )}
             </div>
-            <dl className="grid min-w-0 grid-cols-[minmax(0,10rem)_minmax(0,1fr)] gap-x-4 gap-y-2 text-ui">
+            <dl className="grid min-w-0 grid-cols-[minmax(0,10rem)_minmax(0,1fr)] gap-x-default gap-y-tight text-ui">
               <dt className="text-muted-foreground">Where agents write</dt>
               <dd className="text-foreground">In the folder itself, one session at a time</dd>
               <dt className="text-muted-foreground">Before each reply</dt>
@@ -89,7 +89,7 @@ export const FolderCard = ({ sessionId }: Props) => {
                 Files that may change are saved first, so any turn can be restored
               </dd>
               <dt className="text-muted-foreground">Changes so far</dt>
-              <dd className="flex min-w-0 flex-wrap items-center gap-2 text-foreground">
+              <dd className="flex min-w-0 flex-wrap items-center gap-tight text-foreground">
                 <span>{copy.changes}</span>
                 <Button
                   variant="quiet"

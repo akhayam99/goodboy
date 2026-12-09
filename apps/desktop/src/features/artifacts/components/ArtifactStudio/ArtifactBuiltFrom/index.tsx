@@ -98,7 +98,7 @@ export const ArtifactBuiltFrom = ({ artifact }: Props) => {
 
   return (
     <Band inset="content" label="Built from" ariaLabel="Built from">
-      <div data-testid="built-from" className="flex min-w-0 flex-col gap-3">
+      <div data-testid="built-from" className="flex min-w-0 flex-col gap-default">
         <BuiltFromRow label="Brief">{provenance.brief ?? 'No brief was given'}</BuiltFromRow>
         <BuiltFromRow label="Based on">
           {scopeLine({

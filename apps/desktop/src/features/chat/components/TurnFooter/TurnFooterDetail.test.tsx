@@ -19,7 +19,6 @@ import {
   resetStoryStore,
 } from '../../../../store/storyHarness';
 import { TurnFooterDetail } from './TurnFooterDetail';
-import { UsageStatsRow } from './UsageStatsRow';
 import type { TurnFooterData } from './useTurnFooter';
 
 const FULL: TurnFooterData = {
@@ -139,31 +138,5 @@ describe('TurnFooterDetail', () => {
   it('leaves the context window row out when the model reports none', () => {
     mount({ data: { ...FULL, model: null } });
     expect(screen.queryByText('Context window')).toBeNull();
-  });
-});
-
-describe('UsageStatsRow premium requests', () => {
-  const PREMIUM: TurnFooterData = {
-    ...FULL,
-    provider: 'copilot',
-    model: 'claude-sonnet-5.5',
-    estimatedCostUsd: null,
-    premiumRequests: 1,
-  };
-
-  it('names one premium request in the singular and never shows a price', () => {
-    render(<UsageStatsRow data={PREMIUM} contextPct={null} />);
-    screen.getByText(/1 premium request$/);
-    expect(screen.queryByText(/\$/)).toBeNull();
-  });
-
-  it('names several premium requests in the plural', () => {
-    render(<UsageStatsRow data={{ ...PREMIUM, premiumRequests: 4 }} contextPct={null} />);
-    screen.getByText(/4 premium requests$/);
-  });
-
-  it('leaves the fact out for a turn that billed none', () => {
-    render(<UsageStatsRow data={{ ...PREMIUM, premiumRequests: null }} contextPct={null} />);
-    expect(screen.queryByText(/premium/)).toBeNull();
   });
 });

@@ -152,9 +152,7 @@ export const ReportSheetHost = () => {
       const url = filed.url;
       showToast({
         kind: 'success',
-        title: filed.kind === 'comment' ? `Added to ${where}` : `Issue ${where} filed`,
-        message:
-          github?.user == null ? 'On GitHub, under your account.' : `On GitHub as @${github.user}.`,
+        message: filed.kind === 'comment' ? `Added to ${where}` : `Issue ${where} filed`,
         action:
           url == null
             ? undefined
@@ -164,7 +162,7 @@ export const ReportSheetHost = () => {
               },
       });
     },
-    [github?.user, showToast],
+    [showToast],
   );
 
   const onOpenedLink = useCallback(

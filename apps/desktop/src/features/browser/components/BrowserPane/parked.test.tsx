@@ -31,7 +31,7 @@ const SESSION_ID = nextSessionId();
 const LIVE_ID = 'live-ledger-core';
 const URL = 'http://localhost:4010/ledger';
 const VIEW_RECT = { x: 480, y: 96, width: 640, height: 720 };
-const NOTE = 'The page closed while you were away. It reloads at its address.';
+const NOTE = 'Closed while you were away. It reloads when you open it.';
 
 type StateParams = {
   readonly state: BrowserTabState;

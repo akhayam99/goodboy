@@ -71,8 +71,6 @@ vi.mock('../impact/hooks/useImpactMetrics', () => ({
       agentDurations: empty,
       flowHealth: empty,
       cacheEfficiency: empty,
-      contextGrowth: empty,
-      turns: empty,
       nudges: empty,
       loading: { overview: false, shipped: false, flow: false, efficiency: false },
       retry: vi.fn(),

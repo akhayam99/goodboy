@@ -56,7 +56,7 @@ export const UnassignedNotes = ({ sessionId }: Props) => {
     void assignDiffComment(sessionId, noteId, mountId);
 
   return (
-    <section aria-label="Unassigned comments" className="flex min-w-0 flex-col gap-2">
+    <section aria-label="Unassigned comments" className="flex min-w-0 flex-col gap-tight">
       <SectionHeader
         label="Unassigned comments"
         headingLevel={2}
@@ -75,7 +75,7 @@ export const UnassignedNotes = ({ sessionId }: Props) => {
           ) : undefined
         }
       />
-      <ul className="flex min-w-0 flex-col gap-2">
+      <ul className="flex min-w-0 flex-col gap-tight">
         {unassigned.map((note) => (
           <UnassignedNote
             key={note.id}

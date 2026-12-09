@@ -38,7 +38,7 @@ export const DescriptionSection = ({ text, onSave }: Props) => {
   if (edit.isEditing) {
     return (
       <StudioWidget label="Description" variant="frameless">
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-default">
           <Textarea
             autoFocus
             autoGrow
@@ -50,7 +50,7 @@ export const DescriptionSection = ({ text, onSave }: Props) => {
             onKeyDown={edit.onKeyDown}
             className="font-mono text-meta"
           />
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-tight">
             {edit.error != null ? (
               <p role="alert" className="min-w-0 text-meta text-danger">
                 {edit.error}

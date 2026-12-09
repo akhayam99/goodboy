@@ -1,0 +1,42 @@
+import type { CalendarEvent } from '@goodboy/types';
+import { Button, StatusDot } from '@goodboy/ui';
+import { useJoinEvent } from '../../hooks/useJoinEvent';
+import type { NowNextLine } from '../../nowNextOf';
+
+type Props = {
+  readonly line: NowNextLine;
+  readonly events: ReadonlyArray<CalendarEvent>;
+};
+
+export const NowNext = ({ line, events }: Props) => {
+  const onJoin = useJoinEvent({ events });
+  const { join } = line;
+  return (
+    <div
+      data-now-next={line.kind}
+      aria-label="Now and next"
+      role="group"
+      className="flex min-w-0 items-center gap-default"
+    >
+      {line.kind === 'live' ? <StatusDot tone="primary" size="sm" pulsing /> : null}
+      {line.lead === '' ? null : (
+        <span className="shrink-0 text-meta text-muted-foreground">{line.lead}</span>
+      )}
+      <span className="min-w-0 truncate text-body text-foreground">{line.title}</span>
+      {line.facts === '' ? null : (
+        <span className="min-w-0 truncate text-meta text-muted-foreground">{line.facts}</span>
+      )}
+      {join === null ? null : (
+        <Button
+          size="xs"
+          variant={join.isFilled ? 'primary' : 'secondary'}
+          aria-label={`Join ${join.title}, now and next`}
+          data-now-next-join=""
+          onClick={() => onJoin({ key: join.id })}
+        >
+          Join call
+        </Button>
+      )}
+    </div>
+  );
+};

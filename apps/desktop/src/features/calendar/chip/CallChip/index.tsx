@@ -63,7 +63,7 @@ export const CallChip = ({ view, now, hasFailed, onAct, canClose, onClose }: Pro
       role="status"
       aria-live="polite"
       data-call-chip={view.kind}
-      className={cn(FLOATING_SURFACE, 'flex w-full min-w-0 flex-col gap-2 p-3')}
+      className={cn(FLOATING_SURFACE, 'flex w-full min-w-0 flex-col gap-tight p-3')}
     >
       <div data-tauri-drag-region="deep" className="flex min-w-0 items-center gap-3">
         <span
@@ -123,7 +123,7 @@ export const CallChip = ({ view, now, hasFailed, onAct, canClose, onClose }: Pro
       ) : null}
       {view.kind === 'offered' ? <CallChipOffered onAct={onAct} /> : null}
       {view.kind === 'countdown' ? (
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 items-center gap-tight">
           <span
             className={cn(
               'min-w-0 flex-1 text-heading tabular-nums',

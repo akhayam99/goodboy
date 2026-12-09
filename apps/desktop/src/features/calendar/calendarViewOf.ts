@@ -1,8 +1,6 @@
 import {
   CAL_DAY_MAX_PX,
   CAL_GUTTER_PX,
-  CAL_RAIL_GAP_PX,
-  CAL_RAIL_PX,
   calendarFitOf,
   type CalendarFit,
   type WeekGridDay,
@@ -54,8 +52,7 @@ export const calendarViewOf = ({
 }: Params): CalendarViewModel => {
   const fit = calendarFitOf({ contentWidth, span });
   const { days, isEmpty } = calendarWeekOf({ events, roles, now, shown, days: fit.days });
-  const railWidth = fit.hasRail ? CAL_RAIL_PX + CAL_RAIL_GAP_PX : 0;
-  const room = contentWidth - railWidth;
+  const room = contentWidth;
   return {
     fit,
     days,
@@ -63,6 +60,6 @@ export const calendarViewOf = ({
     gridWidth: span === 'day' ? Math.min(room, CAL_GUTTER_PX + CAL_DAY_MAX_PX) : room,
     rangeLabel: rangeLabelOf({ days }),
     isEmpty,
-    scrollKey: `${span}:${days.map((day) => day.key).join(',')}`,
+    scrollKey: `${span}:${days[0]?.key ?? ''}`,
   };
 };

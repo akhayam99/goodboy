@@ -30,7 +30,7 @@ export const StepTreeSkeleton = ({ identityIndex }: Props) => (
             />
           }
         />
-        <span className="flex h-8 min-w-0 flex-1 items-center gap-3 pl-2">
+        <span className="flex h-8 min-w-0 flex-1 items-center gap-tight pl-2">
           <Skeleton className="h-4 w-24 rounded-sm" />
           <Skeleton className="h-3 flex-1 rounded-sm" />
         </span>

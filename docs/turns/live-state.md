@@ -89,7 +89,7 @@ file-change items, Copilot `tool.execution_*` and OpenCode tool parts.
   for that session only.
 
 `readLiveWork` calls it and `workOf` turns rows into `Work` (place and
-phrase). `useWorkOf` keeps the latest read only, so a newer failure stays
+phrase). The latest read only is kept, so a newer failure stays
 visible. It re-reads on `work-changed` (`{ sessionId, mountId }`, at most one a
 second per session, to every window) and polls every 5 seconds for the quiet
 time. `agent-turn` stays while it has readers.

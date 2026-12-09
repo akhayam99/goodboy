@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { EmptyLine, PaneShell, SegmentedTabs } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
+import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
 import { NAMES } from '../../../../shared/utils/names';
@@ -16,7 +17,7 @@ type Props = {
 type Scope = 'workspace' | 'all';
 
 const CLOCK_MS = 30_000;
-const SUBTITLE = 'Todos, notes and reminders you jotted. Tasks stays for what your tools send.';
+const SUBTITLE = 'Todos, notes and reminders you jotted.';
 
 export const YourListPage = ({ workspaceId }: Props) => {
   const now = useNow(CLOCK_MS);
@@ -60,6 +61,7 @@ export const YourListPage = ({ workspaceId }: Props) => {
         page="yourList"
         title={NAMES.yourList}
         meta={SUBTITLE}
+        guide={<PageGuideButton place="yourList" />}
         toolbar={
           <SegmentedTabs<Scope>
             size="xs"
@@ -67,7 +69,7 @@ export const YourListPage = ({ workspaceId }: Props) => {
             options={[
               {
                 value: 'workspace',
-                label: workspaceName === '' ? 'This workspace' : workspaceName,
+                label: workspaceName === '' ? 'Workspace' : workspaceName,
               },
               { value: 'all', label: 'All workspaces' },
             ]}
@@ -76,12 +78,8 @@ export const YourListPage = ({ workspaceId }: Props) => {
           />
         }
       >
-        <div className="flex flex-col gap-4">
-          {isLoaded && sections.length === 0 ? (
-            <EmptyLine>
-              Nothing here yet. Press the pen in the top bar to jot a todo, a note or a reminder.
-            </EmptyLine>
-          ) : null}
+        <div className="flex flex-col gap-section">
+          {isLoaded && sections.length === 0 ? <EmptyLine>Nothing jotted yet.</EmptyLine> : null}
           {sections.map((section) => (
             <YourListSection
               key={section.id}

@@ -339,7 +339,7 @@ describe('store contract', () => {
       expect(store.getState().focusedGithubIssueNumber[SESSION_ID]).toBeNull();
     });
 
-    it('openDiffLens lands on the files lens with the commit focus still set', async () => {
+    it('openDiffLens lands on the branch lens with the commit focus still set', async () => {
       const store = useAppStore;
       store.getState().setActiveLens(SESSION_ID, 'workflows');
       store.getState().openDiffLens(SESSION_ID, { kind: 'commit', sha: 'abc1234', path: null });

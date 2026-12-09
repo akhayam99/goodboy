@@ -14,7 +14,6 @@ const HELPERS: RuleCopy = {
 export const RUN_MODEL_COPY = {
   helpers: HELPERS,
   label: 'Model',
-  orchestrator: 'Orchestrator',
   pinned: 'pinned',
   auto: 'Auto',
   reason: 'The default from Settings. A pick here is for this run only.',

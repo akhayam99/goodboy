@@ -11,13 +11,6 @@ const LARGEST_ROW_PX = 48;
 const HEIGHT_UTILITY =
   /(?<![\w-])(?:[\w-]+:)*(?:min-h|h)-(?:\[(\d+(?:\.\d+)?)px\]|(\d+(?:\.\d+)?))(?![\w.-])/g;
 
-type Pending = {
-  readonly path: string;
-  readonly owner: string;
-};
-
-const PENDING: ReadonlyArray<Pending> = [];
-
 const NOT_A_ROW: ReadonlyArray<{ readonly path: string; readonly reason: string }> = [
   {
     path: 'packages/ui/src/components/DrawerFrame.tsx',
@@ -42,7 +35,7 @@ describe('one-line rows sit on the row scale', () => {
   });
 
   it('keeps every row height in the product on the scale', () => {
-    const pendingPaths = new Set([...PENDING, ...NOT_A_ROW].map((entry) => entry.path));
+    const pendingPaths = new Set(NOT_A_ROW.map((entry) => entry.path));
     const offenders = productSources().flatMap(({ path, text }) =>
       pendingPaths.has(path)
         ? []
@@ -52,14 +45,6 @@ describe('one-line rows sit on the row scale', () => {
       offenders,
       `A one-line row or menu row is 24, 28, 32, 36, 40 or 48px. Fix the new code:\n${offenders.join('\n')}`,
     ).toEqual([]);
-  });
-
-  it('points every pending entry at a file that still has an off-scale row', () => {
-    const byPath = new Map(productSources().map((source) => [source.path, source.text]));
-    const fixed = PENDING.filter(
-      (entry) => offScaleHeights(byPath.get(entry.path) ?? '').length === 0,
-    ).map((entry) => entry.path);
-    expect(fixed, `Remove the pending entries that are fixed:\n${fixed.join('\n')}`).toEqual([]);
   });
 });
 

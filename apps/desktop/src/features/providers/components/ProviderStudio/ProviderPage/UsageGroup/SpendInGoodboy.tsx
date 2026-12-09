@@ -24,7 +24,7 @@ const budgetText = ({ status }: BudgetParams): string | null => {
   if (status.capUsd === null) {
     return null;
   }
-  return `Budget ${formatUsd(status.capUsd)} a month, ${budgetPctUsed({ status })}% used across all workspaces, resets ${budgetResetLabel({ status })}`;
+  return `${formatUsd(status.capUsd)} a month, ${budgetPctUsed({ status })}% used, resets ${budgetResetLabel({ status })}`;
 };
 
 export const SpendInGoodboy = ({ providerId, hasImpactLink }: Props) => {
@@ -44,7 +44,7 @@ export const SpendInGoodboy = ({ providerId, hasImpactLink }: Props) => {
   return (
     <section
       aria-label="Spend in Goodboy"
-      className={cn(BAND_ROW_CLASS, 'flex-wrap gap-x-4 bg-muted text-meta')}
+      className={cn(BAND_ROW_CLASS, 'flex-wrap gap-x-4 text-meta')}
     >
       {status === null || text === null ? null : (
         <Tooltip content={budgetScopeNote({ status })}>

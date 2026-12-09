@@ -5,7 +5,6 @@ import {
   type CalendarRoleEntry,
   type CalendarSourceId,
 } from '@goodboy/types';
-import { calendarFactsOf } from './calendarFactsOf';
 import { calendarRowsOf } from './calendarRowsOf';
 import { calendarWeekOf } from './calendarWeekOf';
 import { dayStartOf } from './dayStartOf';
@@ -117,15 +116,6 @@ describe('calendarRowsOf', () => {
 
   it('colours each calendar from the identity palette', () => {
     expect(rows[0]?.color).toMatch(/^var\(--color-identity-\d\)$/);
-  });
-});
-
-describe('calendarFactsOf', () => {
-  it('joins the date, the calls and the focus time', () => {
-    const rows = calendarRowsOf({ events: EVENTS, roles: ROLES, now: NOW });
-    expect(calendarFactsOf({ rows, now: NOW })).toBe(
-      'Thursday 26 November · 3 calls · 1h 30m focus',
-    );
   });
 });
 

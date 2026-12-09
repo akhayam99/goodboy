@@ -94,7 +94,7 @@ const blocked = ({ view }: ViewParams): TailFacts => {
     state: 'failed',
     phrase: reason === '' ? "The Lead couldn't reply" : reason,
     startedAt: null,
-    actions: [TAIL_ACTION.retry, TAIL_ACTION.viewTranscript, ...stopOf({ view })],
+    actions: [TAIL_ACTION.retry, ...stopOf({ view })],
   };
 };
 

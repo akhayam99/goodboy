@@ -25,7 +25,7 @@ const HistoryEntry = ({
 }: HistoryEntryProps) => {
   const now = useNow(30_000);
   return (
-    <li className="flex flex-col gap-2 rounded-md border border-border-soft bg-elevated p-3">
+    <li className="flex flex-col gap-2 rounded-md border border-border-soft bg-elevated p-default">
       <div className="flex items-center gap-2">
         <AuthorshipChip byUser={entry.author === 'user'} />
         <span className="text-meta tabular-nums text-muted-foreground">
@@ -101,7 +101,7 @@ export const SlotHistoryPanel = ({ renderAsMarkdown, entries, onRestore }: Props
   }
 
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col gap-default">
       {entries.map((entry) => (
         <HistoryEntry
           key={entry.id}

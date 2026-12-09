@@ -15,11 +15,11 @@ type Props = {
 export const BootStage = ({ phase, children }: Props) => (
   <div
     data-testid="boot-splash-stack"
-    className="absolute left-1/2 flex -translate-x-1/2 flex-col items-center gap-6"
+    className="absolute left-1/2 flex -translate-x-1/2 flex-col items-center gap-section"
     style={{ top: `calc(50% - ${SPLASH_TILE_TOP_ABOVE_MIDDLE_PX}px)` }}
   >
     <BootBrand />
-    <div className="flex flex-col items-center gap-3">
+    <div className="flex flex-col items-center gap-default">
       <BootProgress phase={phase} />
       <span className="text-meta text-faint-foreground">{BOOT_PHASE_LABEL[phase]}</span>
       {children}

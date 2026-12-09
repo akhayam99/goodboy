@@ -1,13 +1,5 @@
 import { Layers } from '@goodboy/ui/icons';
-import {
-  AnchoredPopover,
-  cn,
-  Eyebrow,
-  ICON_SIZE,
-  StatusDot,
-  useDropdown,
-  FOCUS_RING,
-} from '@goodboy/ui';
+import { AnchoredPopover, cn, ICON_SIZE, StatusDot, useDropdown, FOCUS_RING } from '@goodboy/ui';
 import type { SessionId, SessionStage } from '@goodboy/types';
 
 import { pluralize } from '../../../../shared/utils/pluralize';
@@ -46,7 +38,7 @@ export const ChatSessionsChip = ({ entries, stage, onOpen }: Props) => {
           aria-expanded={dropdown.open}
           aria-label={`${label}: ${CHAT_SESSIONS_LABEL}`}
           className={cn(
-            'flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-md border border-border-soft bg-subtle px-2 text-chip text-muted-foreground motion-safe:transition-colors hover:bg-hover hover:text-foreground',
+            'flex h-6 shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 text-chip text-muted-foreground motion-safe:transition-colors hover:bg-hover hover:text-foreground',
             FOCUS_RING,
             dropdown.open && 'bg-hover text-foreground',
           )}
@@ -61,7 +53,6 @@ export const ChatSessionsChip = ({ entries, stage, onOpen }: Props) => {
         </button>
       }
     >
-      <Eyebrow label={CHAT_SESSIONS_LABEL} className="px-2 pb-1 pt-2" />
       {entries.map((entry) => (
         <ChatSessionRow
           key={entry.link.id}

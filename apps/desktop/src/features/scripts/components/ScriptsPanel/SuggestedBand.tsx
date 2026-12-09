@@ -36,7 +36,6 @@ export const SuggestedBand = ({
     label="Suggested"
     group={group}
     count={group.suggested.length}
-    hint="Pin the ones you run here."
     action={
       canPick ? (
         <Button

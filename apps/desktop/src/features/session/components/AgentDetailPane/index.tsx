@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { PaneShell } from '@goodboy/ui';
 import type { Agent, Session } from '@goodboy/types';
 import { ChatView } from '../../../chat/components/ChatView';
@@ -7,7 +7,6 @@ import { classifyAgent } from '../../agent-kind';
 import { agentBriefOf } from './agentBriefOf';
 import type { OpenTranscriptAt } from '../../../chat/openTranscriptAt';
 import { AgentHeaderActions } from '../AgentHeaderActions';
-import { AgentRunSettings } from './AgentRunSettings';
 import { AgentHeader } from './AgentHeader';
 import { useAgentInsertions } from './useAgentInsertions';
 import { AgentPaneTitle } from './AgentPaneTitle';
@@ -63,7 +62,6 @@ export const AgentDetailPane = ({
   const membership = useAutoMembership({ sessionId: session.id, agentId: agent.id });
   const adoption = membership.adoption;
   const { isMoveOpen, setIsMoveOpen } = useMoveToAutoOpen({ agentId: agent.id });
-  const [asksSlot, setAsksSlot] = useState<HTMLElement | null>(null);
   const openDrawer = useAppStore((state) => state.openDrawer);
   const isInHead = useIsHeadFramed();
   const events = useTranscript(agent.id);
@@ -115,10 +113,6 @@ export const AgentDetailPane = ({
       />
     </>
   );
-  const runSettings =
-    !isLeadPage && !isInHead ? (
-      <AgentRunSettings session={session} agent={agent} asksSlotRef={setAsksSlot} />
-    ) : null;
   const lead = (
     <>
       {context}
@@ -138,7 +132,6 @@ export const AgentDetailPane = ({
           topInset="tight"
           mode="conversation"
           onOpenTranscript={openTranscript}
-          {...(runSettings !== null && { controlSlots: { asks: asksSlot } })}
           composerStop={headStop === null ? autoChat.stop : { ...headStop, isButtonInHead: true }}
           isFailureOwned={autoChat.isFailureOwned}
           hasComposer={hasComposer}
@@ -193,7 +186,7 @@ export const AgentDetailPane = ({
         scroll="self"
         lead={lead}
         {...(!isInHead && {
-          header: <AgentHeader below={runSettings} title={title} badge={badge} actions={actions} />,
+          header: <AgentHeader title={title} badge={badge} actions={actions} />,
         })}
       >
         {chat}

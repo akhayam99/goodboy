@@ -73,7 +73,7 @@ describe('the Settings tree scenes', () => {
       within(rail)
         .getAllByRole('heading', { level: 2 })
         .map((heading) => heading.textContent),
-    ).toEqual(['This Macevery workspace', 'Harborlinethis workspace']);
+    ).toEqual(['This Mac', 'Harborline']);
     expect(title()).toBe('Look and alerts');
     screen.getByRole('heading', { level: 2, name: 'Appearance' });
     screen.getByRole('heading', { level: 2, name: 'Updates' });
@@ -83,8 +83,8 @@ describe('the Settings tree scenes', () => {
     await mount({ id: 'u26s-settings-updates' });
 
     expect(title()).toBe('Look and alerts');
-    screen.getByRole('switch', { name: 'Download in the background' });
-    screen.getByRole('button', { name: "Open What's new" });
+    screen.getByRole('switch', { name: 'Download in background' });
+    screen.getByRole('button', { name: 'Open' });
   });
 
   it('u26s-settings-storage keeps the cleanup policy as a row of Worktrees', async () => {

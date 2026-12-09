@@ -7,7 +7,7 @@ type Props = {
   readonly meetingId: MeetingId;
 };
 
-const NO_WORKSPACE_LINE = 'Open a workspace to save notes.';
+const NO_WORKSPACE_LINE = 'Open a workspace first.';
 
 export const MeetingNoteForm = ({ meetingId }: Props) => {
   const [text, setText] = useState('');
@@ -35,17 +35,17 @@ export const MeetingNoteForm = ({ meetingId }: Props) => {
   };
 
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-tight">
       <Textarea
         aria-label="New note"
         aria-describedby={problem === null ? undefined : errorId}
-        placeholder="Jot a note for this meeting"
+        placeholder="Add a note"
         autoGrow
         minRows={2}
         value={text}
         onChange={(event) => setText(event.target.value)}
       />
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-tight">
         <Button
           size="sm"
           isBusy={isSaving}

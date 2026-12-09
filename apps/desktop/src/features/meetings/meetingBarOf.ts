@@ -9,8 +9,7 @@ export type MeetingBarActionKey =
   | 'resume-me'
   | 'keep-going'
   | 'stop'
-  | 'open-settings'
-  | 'copy';
+  | 'open-settings';
 
 export type MeetingBarAction = Readonly<{
   key: MeetingBarActionKey;
@@ -40,7 +39,6 @@ type Params = {
   readonly canJoin: boolean;
   readonly isBlocked: boolean;
   readonly isConsenting: boolean;
-  readonly canCopy: boolean;
 };
 
 type ActionParams = {
@@ -52,7 +50,6 @@ type ActionParams = {
 
 const BLOCKED_LINE = 'Another meeting is being transcribed. Stop it first.';
 const CONSENT_LINE = 'Tell the others first, then press Start transcribing on the call chip.';
-const START_LINE = 'Nothing starts by itself. It writes only after you press Start transcript.';
 
 const barActionOf = ({
   key,
@@ -71,11 +68,11 @@ type HintParams = {
   readonly isConsenting: boolean;
 };
 
-const barHintOf = ({ isBlocked, isConsenting }: HintParams): string => {
+const barHintOf = ({ isBlocked, isConsenting }: HintParams): string | null => {
   if (isConsenting) {
     return CONSENT_LINE;
   }
-  return isBlocked ? BLOCKED_LINE : START_LINE;
+  return isBlocked ? BLOCKED_LINE : null;
 };
 
 const STOP = barActionOf({ key: 'stop', label: 'Stop', variant: 'ghost' });
@@ -89,12 +86,11 @@ export const meetingBarOf = ({
   canJoin,
   isBlocked,
   isConsenting,
-  canCopy,
 }: Params): MeetingBarView => {
   const base = { moment, dot: null, isPulsing: false, hint: null, hasReport: false };
   const start = barActionOf({
     key: 'start',
-    label: 'Start transcript',
+    label: 'Start transcribing',
     variant: 'primary',
     isDisabled: isBlocked || isConsenting,
   });
@@ -102,16 +98,13 @@ export const meetingBarOf = ({
     const isJoinShown = canJoin && moment === 'before';
     return {
       ...base,
-      text: moment === 'before' ? 'Transcript is off' : 'No call link in this event',
+      text: moment === 'before' ? 'Not transcribing' : 'No call link in this event',
       hint: barHintOf({ isBlocked, isConsenting }),
       actions: [
         ...(isJoinShown
           ? [barActionOf({ key: 'join', label: 'Join call', variant: 'secondary' })]
           : []),
         start,
-        ...(canCopy
-          ? [barActionOf({ key: 'copy', label: 'Copy as Markdown', variant: 'secondary' })]
-          : []),
       ],
     };
   }
@@ -141,7 +134,7 @@ export const meetingBarOf = ({
       text: `Transcribing ${clock}`,
       hint: 'Mic and call audio',
       actions: [
-        barActionOf({ key: 'pause-me', label: 'Pause me', variant: 'ghost' }),
+        barActionOf({ key: 'pause-me', label: 'Mute mic', variant: 'ghost' }),
         barActionOf({ key: 'pause', label: 'Pause', variant: 'secondary' }),
         STOP,
       ],
@@ -154,7 +147,7 @@ export const meetingBarOf = ({
       isPulsing: true,
       text: `Transcribing ${clock}`,
       hint: 'Your mic is paused. The call is still written.',
-      actions: [barActionOf({ key: 'resume-me', label: 'Resume me', variant: 'primary' }), STOP],
+      actions: [barActionOf({ key: 'resume-me', label: 'Unmute mic', variant: 'primary' }), STOP],
     };
   }
   if (moment === 'paused') {
@@ -162,7 +155,6 @@ export const meetingBarOf = ({
       ...base,
       dot: 'warning',
       text: `Paused at ${clock}`,
-      hint: 'Nothing is written.',
       actions: [barActionOf({ key: 'resume', label: 'Continue', variant: 'primary' }), STOP],
     };
   }
@@ -171,7 +163,6 @@ export const meetingBarOf = ({
       ...base,
       dot: 'warning',
       text: `You left the call at ${clock}`,
-      hint: 'The transcript is paused.',
       actions: [barActionOf({ key: 'keep-going', label: 'Keep going', variant: 'primary' }), STOP],
     };
   }
@@ -188,6 +179,6 @@ export const meetingBarOf = ({
     ...base,
     text: `Saved, ${minutes} min`,
     hasReport: true,
-    actions: [barActionOf({ key: 'copy', label: 'Copy as Markdown', variant: 'secondary' })],
+    actions: [],
   };
 };

@@ -24,13 +24,20 @@ const SUBHEAD = 'px-2 text-meta text-faint-foreground';
 type Props = {
   readonly workspaceId: WorkspaceId;
   readonly sessions: ReadonlyArray<Session>;
+  readonly hiddenCount: number;
+  readonly onClearFilters: () => void;
 };
 
 type ToggleParams = {
   readonly projectId: string;
 };
 
-export const SessionFilterPopover = ({ workspaceId, sessions }: Props) => {
+export const SessionFilterPopover = ({
+  workspaceId,
+  sessions,
+  hiddenCount,
+  onClearFilters,
+}: Props) => {
   const prefs = useSessionViewPrefs(workspaceId);
   const setSessionViewPrefs = useAppStore((state) => state.setSessionViewPrefs);
   const setSelectedProjectIds = useAppStore((state) => state.setSelectedProjectIds);
@@ -60,7 +67,7 @@ export const SessionFilterPopover = ({ workspaceId, sessions }: Props) => {
       activeCount={display.activeFilterCount}
       popoverHeight={440}
       facets={
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-default">
           <div role="group" aria-label="Display" className="flex flex-col gap-0.5 px-1">
             <DisplayValueRow
               label="Sort"
@@ -98,6 +105,13 @@ export const SessionFilterPopover = ({ workspaceId, sessions }: Props) => {
               </Button>
             </div>
           )}
+          {hiddenCount > 0 ? (
+            <div className="flex px-1">
+              <Button size="sm" variant="ghost" intent="neutral" onClick={onClearFilters}>
+                {`Clear filters, show ${hiddenCount} hidden`}
+              </Button>
+            </div>
+          ) : null}
         </div>
       }
     />

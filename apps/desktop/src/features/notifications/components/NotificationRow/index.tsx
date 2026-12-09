@@ -136,11 +136,11 @@ export const NotificationRow = ({
     return (
       <li
         data-notification-key={scrollKey}
-        className="group relative grid grid-cols-[0.875rem_minmax(0,1fr)_auto_3rem] items-center gap-2 rounded-md px-3 py-2 motion-safe:transition-colors hover:bg-hover"
+        className="group relative grid grid-cols-[0.875rem_minmax(0,1fr)_auto_3rem] items-center gap-tight rounded-md px-3 py-2 motion-safe:transition-colors hover:bg-hover"
       >
         {overlay}
         <NotificationSeverityNode severity={latest.severity} />
-        <span className="pointer-events-none relative flex min-w-0 items-center gap-2">
+        <span className="pointer-events-none relative flex min-w-0 items-center gap-tight">
           {isUnread ? <NotificationUnreadDot isDebt={hasUnreadDebt} /> : null}
           <span
             className={cn(
@@ -189,11 +189,11 @@ export const NotificationRow = ({
       )}
     >
       <ObjectMenuArea target={target} anchorKey={anchorKey}>
-        <div className="relative grid grid-cols-[1rem_minmax(0,1fr)_4rem_3.5rem] items-start gap-x-3 px-3 py-2">
+        <div className="relative grid grid-cols-[1rem_minmax(0,1fr)_4rem_3.5rem] items-start gap-x-default px-3 py-2">
           {overlay}
           <NotificationSeverityNode severity={latest.severity} />
           <div className="pointer-events-none relative flex min-w-0 flex-col gap-0.5">
-            <div className="flex min-w-0 items-center gap-2">
+            <div className="flex min-w-0 items-center gap-tight">
               <h3
                 data-unread={isUnread ? '' : undefined}
                 className={cn(
@@ -228,7 +228,7 @@ export const NotificationRow = ({
           <NotificationRowActions target={target} anchorKey={anchorKey} />
         </div>
         {isSelected && action != null ? (
-          <div data-notification-verbs="" className="flex items-center gap-1 pb-2 pl-10 pr-3">
+          <div data-notification-verbs="" className="flex items-center gap-1 pb-2 pl-11 pr-3">
             <Button variant="secondary" size="xs" onClick={runAction}>
               {action.label}
             </Button>

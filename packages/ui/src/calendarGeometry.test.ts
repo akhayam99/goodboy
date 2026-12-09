@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  CAL_COL_MIN_PX,
-  CAL_GUTTER_PX,
-  CAL_RAIL_GAP_PX,
-  CAL_RAIL_PX,
-  calendarFitOf,
-  type CalendarFit,
-} from './calendarGeometry';
+import { CAL_COL_MIN_PX, CAL_GUTTER_PX, calendarFitOf, type CalendarFit } from './calendarGeometry';
 
 const WINDOW_CONTENT_WIDTHS: ReadonlyArray<readonly [string, number]> = [
   ['1024 closed', 874],
@@ -30,8 +23,7 @@ type ColumnParams = {
 };
 
 const columnOf = ({ contentWidth, fit }: ColumnParams): number => {
-  const railWidth = fit.hasRail ? CAL_RAIL_PX + CAL_RAIL_GAP_PX : 0;
-  return (contentWidth - railWidth - CAL_GUTTER_PX) / fit.days;
+  return (contentWidth - CAL_GUTTER_PX) / fit.days;
 };
 
 describe('calendarFitOf', () => {
@@ -54,20 +46,18 @@ describe('calendarFitOf', () => {
   });
 
   it.each([
-    [1546, 7, true],
-    [1052, 7, true],
-    [1051, 7, false],
-    [836, 7, false],
-    [835, 5, false],
-    [612, 5, false],
-    [611, 3, false],
-    [400, 3, false],
-    [399, 1, false],
-  ] as const)('shows %i wide as %i days with the rail %s', (contentWidth, days, hasRail) => {
+    [1546, 7],
+    [1052, 7],
+    [836, 7],
+    [835, 5],
+    [612, 5],
+    [611, 3],
+    [400, 3],
+    [399, 1],
+  ] as const)('shows %i wide as %i days', (contentWidth, days) => {
     const fit = calendarFitOf({ contentWidth, span: 'week' });
 
     expect(fit.days).toBe(days);
-    expect(fit.hasRail).toBe(hasRail);
   });
 
   it('shows one day in the day view at any width and allows more lanes', () => {

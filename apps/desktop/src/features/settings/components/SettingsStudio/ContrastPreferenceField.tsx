@@ -9,7 +9,7 @@ export const ContrastPreferenceField = () => {
     <SettingRow
       label="More contrast"
       rowKey="contrast"
-      help="Stronger borders and text. Follows macOS."
+      help="Stronger borders and text."
       isChanged={isOn}
       onReset={() => switchContrast({ isOn: false })}
     >

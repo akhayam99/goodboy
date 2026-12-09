@@ -223,7 +223,7 @@ export const FixCommentsDrawer = ({
             <p className="text-body text-muted-foreground">{FIX_COMMENTS_LABEL.empty}</p>
           ) : (
             <ScrollFade className="max-h-[60vh]">
-              <ul aria-label={FIX_COMMENTS_LABEL.list} className="flex flex-col gap-3">
+              <ul aria-label={FIX_COMMENTS_LABEL.list} className="flex flex-col gap-default">
                 {groups.map((group) => (
                   <li key={group.key} className="flex min-w-0 flex-col gap-0.5">
                     <span className="truncate px-2 text-meta text-faint-foreground">

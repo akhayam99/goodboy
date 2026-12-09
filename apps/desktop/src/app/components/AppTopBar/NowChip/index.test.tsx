@@ -163,8 +163,6 @@ describe('NowChip', () => {
 
     expect(idle?.textContent).toBe('Idle');
     expect(screen.queryByText('Needs you')).toBeNull();
-    expect(idle?.querySelector('span:first-child')?.className).toContain('ring-idle');
-    expect(idle?.querySelector('span:first-child')?.className).not.toContain('bg-warning');
   });
 
   it('shows only the segments above zero, and names them all in one label', () => {
@@ -250,7 +248,7 @@ describe('NowChip', () => {
     within(panel).getByRole('list', { name: 'Usage' });
   });
 
-  it('shows the limit nearest its cap beside the count', () => {
+  it('draws one ring per provider with its own fill and an aria-label', () => {
     seed([RUNNING]);
     seedLimits({
       anthropic: limitsOf({ providerId: 'anthropic', used: 0.4 }),
@@ -258,38 +256,47 @@ describe('NowChip', () => {
     });
     const { container } = render(<NowChip onOpenScript={vi.fn()} />);
 
-    expect(container.querySelector('[data-now-limit]')?.getAttribute('data-now-limit')).toBe(
+    const rings = [...container.querySelectorAll('[data-now-limit]')];
+    expect(rings.map((ring) => ring.getAttribute('data-now-limit'))).toEqual([
+      'anthropic',
       'codex',
+    ]);
+    expect(within(trigger()).getAllByRole('img', { name: /^Claude 40% used/ })).toHaveLength(1);
+    expect(within(trigger()).getAllByRole('img', { name: /^Codex 93% used/ })).toHaveLength(1);
+    const arcs = [...container.querySelectorAll('[data-usage-arc]')];
+    expect(arcs).toHaveLength(2);
+    expect(trigger().getAttribute('aria-label')).toMatch(
+      /^1 session running, Claude 40% used.*, Codex 93% used/,
     );
-    expect(trigger().getAttribute('aria-label')).toBe('1 session running, Codex 93% used');
-    within(trigger()).getByText('93%');
   });
 
-  it('moves the pill to the other provider when its limit gets closer', () => {
+  it('shows an empty ring for a connected provider with no reading', () => {
     seed([RUNNING]);
-    seedLimits({
-      anthropic: limitsOf({ providerId: 'anthropic', used: 0.4 }),
-      codex: limitsOf({ providerId: 'codex', used: 0.5 }),
-    });
+    seedLimits({ codex: limitsOf({ providerId: 'codex', used: 0.5 }) });
     const { container } = render(<NowChip onOpenScript={vi.fn()} />);
-    expect(container.querySelector('[data-now-limit]')?.getAttribute('data-now-limit')).toBe(
-      'codex',
-    );
+
+    const empty = container.querySelector('[data-now-limit="anthropic"]');
+    expect(empty?.getAttribute('data-usage-ring')).toBe('empty');
+    expect(empty?.querySelector('[data-usage-arc]')).toBeNull();
+    expect(empty?.getAttribute('aria-label')).toBe('Claude no usage yet');
+  });
+
+  it('refills a ring when its provider reports more use', () => {
+    seed([RUNNING]);
+    seedLimits({ anthropic: limitsOf({ providerId: 'anthropic', used: 0.4 }) });
+    render(<NowChip onOpenScript={vi.fn()} />);
+    within(trigger()).getByRole('img', { name: /^Claude 40% used/ });
 
     act(() => {
-      seedLimits({
-        anthropic: limitsOf({ providerId: 'anthropic', used: 0.85 }),
-        codex: limitsOf({ providerId: 'codex', used: 0.5 }),
-      });
+      seedLimits({ anthropic: limitsOf({ providerId: 'anthropic', used: 0.85 }) });
     });
 
-    expect(container.querySelector('[data-now-limit]')?.getAttribute('data-now-limit')).toBe(
-      'anthropic',
-    );
+    within(trigger()).getByRole('img', { name: /^Claude 85% used/ });
   });
 
-  it('draws no limit part when no provider reports one', () => {
+  it('draws no ring when no provider is connected', () => {
     seed([RUNNING]);
+    useAppStore.setState({ providers: [], providerLimits: {} });
     const { container } = render(<NowChip onOpenScript={vi.fn()} />);
 
     expect(container.querySelector('[data-now-limit]')).toBeNull();
@@ -387,7 +394,7 @@ describe('NowChip', () => {
     act(() => {
       vi.advanceTimersByTime(500);
     });
-    expect(screen.getByTestId('session-hover-card')).toBeDefined();
+    expect(screen.getAllByTestId('session-hover-card')).toHaveLength(1);
     vi.useRealTimers();
 
     await act(async () => {

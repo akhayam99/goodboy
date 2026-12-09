@@ -4,23 +4,14 @@ import { WorkflowSection } from './WorkflowSection';
 type Props = {
   readonly id: string;
   readonly label: string;
-  readonly help: string;
   readonly placeholder: string;
   readonly value: string;
   readonly isDisabled: boolean;
   readonly onChange: (value: string) => void;
 };
 
-export const GuideTextField = ({
-  id,
-  label,
-  help,
-  placeholder,
-  value,
-  isDisabled,
-  onChange,
-}: Props) => (
-  <WorkflowSection label={label} help={help}>
+export const GuideTextField = ({ id, label, placeholder, value, isDisabled, onChange }: Props) => (
+  <WorkflowSection label={label}>
     <PromptField
       kind="document"
       label={label}

@@ -60,7 +60,7 @@ export const ProjectRowEditor = ({ project, busy, onUnlink, ignoreField, scripts
   };
 
   return (
-    <div className="flex flex-col gap-3 rounded-lg bg-subtle p-3">
+    <div className="flex flex-col gap-tight rounded-lg bg-subtle p-default">
       <div className="flex flex-col gap-1">
         <span className="text-meta text-muted-foreground">Description</span>
         <ProjectDescriptionField project={project} busy={busy} />

@@ -13,7 +13,7 @@ export const SlackSignature = ({ workspaceId, slack }: Props) => {
   const config = slack.config;
 
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-tight">
       <Switch
         label="Add a note under messages an agent writes"
         checked={config.signature.agents}
@@ -53,7 +53,7 @@ export const SlackSignature = ({ workspaceId, slack }: Props) => {
         }
       />
       <SlackSaveError save={slackSave} />
-      <div className="flex min-w-0 flex-col gap-1 rounded-lg border border-border-soft bg-elevated p-3 shadow-sm">
+      <div className="flex min-w-0 flex-col gap-1 rounded-lg bg-subtle p-default">
         <span className="text-body text-foreground">I checked the refund split.</span>
         {config.signature.agents && config.signature.text.trim() !== '' ? (
           <span className="text-meta text-faint-foreground">{config.signature.text}</span>

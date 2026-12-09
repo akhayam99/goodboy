@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { ActivityMessage } from '../components/ActivityRow/ActivityMessage';
 import { ActivityMeta } from '../components/ActivityRow/ActivityMeta';
 import { ActivityRow } from '../components/ActivityRow/ActivityRow';
 import type { ActivityRowTone } from '../components/ActivityRow/activityRowSpec';
@@ -71,18 +70,6 @@ describe('ActivityRow', () => {
     expect(screen.getByText('Queued work').className).toContain('text-muted-foreground');
     expect(screen.getByText('Done work').className).toContain('text-foreground');
   });
-
-  it('gives a wide ordinal slot to a step label and a narrow one to a number', () => {
-    render(
-      <>
-        <ActivityRow density="feed" tone="quiet" ordinal="Step 4" ordinalSlot="wide" text="a" />
-        <ActivityRow density="feed" tone="quiet" ordinal="4.2" text="b" />
-      </>,
-    );
-
-    expect(screen.getByText('Step 4').className).toContain('w-12');
-    expect(screen.getByText('4.2').className).toContain('w-6');
-  });
 });
 
 describe('ActivityMeta', () => {
@@ -117,45 +104,5 @@ describe('ActivityMeta', () => {
     render(<ActivityMeta density="rail" columns={['state', 'time', 'cost']} state="Needs you" />);
 
     expect(cellsOf()).toEqual(['state']);
-  });
-});
-
-describe('ActivityMessage', () => {
-  it('reads as your words in a bubble with a byline under it in a rail', () => {
-    render(
-      <ActivityMessage
-        density="rail"
-        text="Also cover the batch endpoint"
-        byline="You · read at turn 6"
-        isPending={false}
-      />,
-    );
-
-    const bubble = screen.getByTestId('activity-message-bubble');
-    expect(bubble.textContent).toBe('Also cover the batch endpoint');
-    expect(bubble.className).toContain('bg-fill');
-    expect(bubble.className).toContain('line-clamp-2');
-    screen.getByText('You · read at turn 6');
-  });
-
-  it('draws a note not read yet as an outline with its actions', () => {
-    render(
-      <ActivityMessage
-        density="feed"
-        text="Keep ledger-core read only"
-        byline="You · not read yet"
-        isPending
-        actions={<button type="button">Remove</button>}
-      />,
-    );
-
-    const bubble = screen.getByTestId('activity-message-bubble');
-    expect(bubble.className).toContain('ring-border');
-    expect(bubble.className).not.toContain('bg-fill');
-    expect(bubble.className).toContain('truncate');
-    expect(screen.getByTestId('activity-message').getAttribute('data-message-pending')).toBe(
-      'true',
-    );
-    screen.getByRole('button', { name: 'Remove' });
   });
 });

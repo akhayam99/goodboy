@@ -17,12 +17,10 @@ export const RuntimeRow = ({ info }: { readonly info: ProviderDisplayInfo }) => 
     }
   };
   return (
-    <div className={cn(BAND_ROW_CLASS, 'gap-3 text-meta')}>
+    <div className={cn(BAND_ROW_CLASS, 'gap-default text-meta')}>
       <span className="w-28 shrink-0 text-muted-foreground">Runtime</span>
       <span className="min-w-0 flex-1 truncate text-foreground">
-        {isReady
-          ? `OpenCode ${info.version ?? ''}`.trim()
-          : 'OpenCode is required. Install it, then detect it again.'}
+        {isReady ? `OpenCode ${info.version ?? ''}`.trim() : 'Needs OpenCode.'}
       </span>
       <Button variant="ghost" size="sm" isBusy={isDetecting} onClick={() => void detect()}>
         Detect

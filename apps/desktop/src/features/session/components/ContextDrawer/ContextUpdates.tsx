@@ -103,7 +103,7 @@ export const ContextUpdates = ({ sessionId, action }: Props) => {
         )}
       </div>
       <Reveal open={isOpen} id={panelId}>
-        <div className="flex flex-col gap-3 rounded-lg bg-fill p-3">
+        <div className="flex flex-col gap-tight rounded-lg bg-fill p-default">
           {phase === 'failed' ? (
             <Notice
               tone="danger"
@@ -113,7 +113,7 @@ export const ContextUpdates = ({ sessionId, action }: Props) => {
               detail={error}
             />
           ) : null}
-          <dl className="grid grid-cols-[88px_minmax(0,1fr)] gap-x-3 gap-y-2">
+          <dl className="grid grid-cols-[88px_minmax(0,1fr)] gap-x-default gap-y-2">
             <dt className={TERM}>Last update</dt>
             <dd aria-label="Last update" className={VALUE}>
               <span>{age ?? 'Not yet'}</span>

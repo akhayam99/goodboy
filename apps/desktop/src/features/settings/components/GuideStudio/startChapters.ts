@@ -8,18 +8,14 @@ export const START_CHAPTERS: ReadonlyArray<GuideChapter> = [
     group: 'start',
     title: 'What is Goodboy',
     lead: 'One goal in, a reviewed branch out. Each session has one goal, with its own agents, branches and history.',
-    note: {
-      term: "Each provider's own CLI does the work",
-      desc: 'Each CLI runs as a subprocess and its events stream in, so your sign in, usage and plan stay inside it. The workspace, the board and the orchestration sit on top.',
-    },
     points: [
+      {
+        term: 'Your own CLIs',
+        desc: "Your agents run in each provider's own CLI. Your sign in, usage and plan stay there.",
+      },
       {
         term: 'Setup',
         desc: `The first launch walks through Agents, where you connect your tools, then Workspace and First session. Home lists your workspaces under New workspace, ${shortcutGlyphs('home.newWorkspace')}, and offers Resume setup until you have one.`,
-      },
-      {
-        term: 'This Guide',
-        desc: 'One chapter per page. Search the rail, press Enter to land on a point. The Guide opens from Help in the menu bar or the palette.',
       },
     ],
     links: [],

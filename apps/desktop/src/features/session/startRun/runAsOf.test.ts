@@ -41,15 +41,6 @@ describe('what Run as makes Start do', () => {
     expect(result.route).toMatchObject({ shape: 'lead', presetName: null, row: 3 });
   });
 
-  it('starts a Lead when picked, even for a task with an end', () => {
-    const result = runAsRouteOf({
-      runAs: { kind: 'autoAgent' },
-      facts: factsOf('center every page'),
-    });
-
-    expect(result.route).toMatchObject({ shape: 'lead', row: 1 });
-  });
-
   it('follows the preset picked and falls back to the rules when it is gone', () => {
     const picked = runAsRouteOf({
       runAs: { kind: 'preset', presetId: FIX_A_LAYOUT.id },

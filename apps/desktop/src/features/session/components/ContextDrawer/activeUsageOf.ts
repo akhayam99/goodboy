@@ -1,5 +1,5 @@
 import type { Agent, ProviderRunId, TelemetryRecord } from '@goodboy/types';
-import type { ProviderContextUsage } from '../AgentTree/ContextWindowBar';
+import type { ProviderContextUsage } from '../../ProviderContextUsage';
 
 type Params = {
   readonly agent: Pick<Agent, 'runId' | 'providerSessionProviderId' | 'providerOverride'>;

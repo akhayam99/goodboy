@@ -17,7 +17,7 @@ const prettyJson = (source: string): string => {
 };
 
 export const WireframeIssues = ({ issues, sourceText, isRepairing, onRepair }: Props) => (
-  <div data-testid="wireframe-issues" className="flex min-w-0 flex-col gap-3">
+  <div data-testid="wireframe-issues" className="flex min-w-0 flex-col gap-default">
     <div className="flex flex-wrap items-center gap-2">
       <span role="alert" className="text-meta text-danger">
         This wireframe doesn't match the schema, so it can't be rendered
@@ -46,7 +46,7 @@ export const WireframeIssues = ({ issues, sourceText, isRepairing, onRepair }: P
     </ul>
     <pre
       data-testid="artifact-json-source"
-      className="overflow-x-auto rounded-md border border-border-soft bg-elevated p-3 font-mono text-chip text-foreground"
+      className="overflow-x-auto rounded-md border border-border-soft bg-elevated p-default font-mono text-chip text-foreground"
     >
       {prettyJson(sourceText)}
     </pre>

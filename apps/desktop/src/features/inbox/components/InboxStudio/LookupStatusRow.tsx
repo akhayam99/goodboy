@@ -15,12 +15,10 @@ const useCountdownSeconds = (target: number | null | undefined): number | null =
 
 export const LookupStatusRow = ({ status, retryAt, onAction }: Props) => {
   const secondsLeft = useCountdownSeconds(retryAt);
-  const text =
-    secondsLeft === null ? status.text : `${status.text} Trying again in ${secondsLeft}s.`;
   if (status.action === null) {
-    return <ListGridLine>{text}</ListGridLine>;
+    return <ListGridLine>{status.text}</ListGridLine>;
   }
-  return (
-    <ListGridLine onClick={() => onAction(status)}>{`${text} ${status.action.label}`}</ListGridLine>
-  );
+  const text =
+    secondsLeft === null ? `${status.text} ${status.action.label}` : `Retrying in ${secondsLeft}s`;
+  return <ListGridLine onClick={() => onAction(status)}>{text}</ListGridLine>;
 };

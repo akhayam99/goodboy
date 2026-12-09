@@ -7,7 +7,7 @@ type Props = {
 };
 
 export const Block = ({ title, children }: Props) => (
-  <div className="flex flex-col gap-3">
+  <div className="flex flex-col gap-tight">
     <Eyebrow label={title} />
     {children}
   </div>

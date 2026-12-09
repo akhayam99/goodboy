@@ -25,7 +25,7 @@ export const HistoryCommitMetadata = ({
 }: Props) => (
   <span
     className={cn(
-      'flex shrink-0 items-center gap-2 whitespace-nowrap text-meta text-faint-foreground',
+      'flex shrink-0 items-center gap-tight whitespace-nowrap text-meta text-faint-foreground',
       isRemoved && 'opacity-70',
     )}
   >

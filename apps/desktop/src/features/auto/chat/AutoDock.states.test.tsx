@@ -175,6 +175,16 @@ describe('AutoDock', () => {
     registerTreeRetryPort({ port: null });
   });
 
+  it('offers no way to open the whole Lead history from a blocked tree', () => {
+    const base = aView({ phase: 'blocked' });
+    const view = { ...base, tree: { ...base.tree, blockedReason: 'The provider did not answer.' } };
+    renderDock({ view });
+
+    screen.getByText('The provider did not answer.');
+    screen.getByRole('button', { name: 'Retry' });
+    expect(screen.queryByRole('button', { name: 'Open transcript' })).toBeNull();
+  });
+
   it('keeps the old state and shows why when the retry is refused', async () => {
     registerTreeRetryPort({
       port: vi.fn(async () => ({ kind: 'refused' as const, message: 'The tree moved on.' })),

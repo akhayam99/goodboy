@@ -61,6 +61,17 @@ describe('StatCard layout', () => {
     expect(container.querySelector('[data-stat-delta]')).toBeNull();
   });
 
+  it('pads 16 inside, fills the card and draws no border or shadow', () => {
+    const { container } = render(<StatCard label="Sessions" value="38" />);
+
+    const card = container.firstElementChild;
+    expect(card?.className).toContain('p-default');
+    expect(card?.className).toContain('gap-tight');
+    expect(card?.className).toContain('bg-fill');
+    expect(card?.className).not.toContain('border');
+    expect(card?.className).not.toContain('shadow');
+  });
+
   it('makes a clickable card the button, with no resting arrow and a focus ring', () => {
     const { container } = render(
       <StatCard label="Sessions" value="38" onClick={() => undefined} />,

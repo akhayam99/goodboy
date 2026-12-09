@@ -58,7 +58,7 @@ export const PullRequestDock = ({ sessionId, mountId, onClose }: Props) => {
       onClose={onClose}
     >
       {mount === null || pr === null ? (
-        <div className="p-4">
+        <div className="p-default">
           <EmptyState
             icon={CONCEPT_ICONS.pr}
             title={mount === null ? 'This branch is gone' : 'No pull request here'}

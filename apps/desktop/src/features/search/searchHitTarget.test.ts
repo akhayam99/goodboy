@@ -38,16 +38,16 @@ const hit = ({ ...overrides }: HitParams): SearchHit => ({
 });
 
 describe('search hit target', () => {
-  it('lands a message in its agent transcript and an agent on the agent', () => {
+  it('lands a message and an agent on the agent, both labelled Open in agent', () => {
     expect(searchHitTarget({ hit: hit({}) })).toMatchObject({
-      kind: 'transcript',
+      kind: 'agent',
       sessionId: SESSION,
       agentId: 'a-builder',
-      label: 'Open in transcript',
+      label: 'Open in agent',
     });
     expect(searchHitTarget({ hit: hit({ kind: 'agent', docId: 'agent:a' }) })).toMatchObject({
-      kind: 'transcript',
-      label: 'Open agent',
+      kind: 'agent',
+      label: 'Open in agent',
     });
   });
 

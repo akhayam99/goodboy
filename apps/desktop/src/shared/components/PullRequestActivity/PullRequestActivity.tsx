@@ -64,7 +64,7 @@ export const PullRequestActivity = ({
           />
         ) : null}
       </div>
-      <ol className="relative flex min-w-0 flex-col gap-3">
+      <ol className="relative flex min-w-0 flex-col gap-default">
         <span
           aria-hidden
           data-slot="activity-spine"

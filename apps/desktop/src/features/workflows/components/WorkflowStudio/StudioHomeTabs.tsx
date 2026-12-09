@@ -3,20 +3,18 @@ import type { StudioHomeView } from '../../studioHomeView';
 
 type Props = {
   readonly value: StudioHomeView;
-  readonly workflowCount: number;
-  readonly stepCount: number;
   readonly onChange: (view: StudioHomeView) => void;
 };
 
-export const StudioHomeTabs = ({ value, workflowCount, stepCount, onChange }: Props) => (
+export const StudioHomeTabs = ({ value, onChange }: Props) => (
   <PageTabs
-    ariaLabel="Workflows, every run and saved steps"
+    ariaLabel="Workflows sections"
     value={value}
     onChange={onChange}
     options={[
-      { value: 'workflows', label: 'Workflows', badge: workflowCount },
-      { value: 'every', label: 'Every run' },
-      { value: 'steps', label: 'Saved steps', badge: stepCount },
+      { value: 'workflows', label: 'Workflows' },
+      { value: 'every', label: 'Run defaults' },
+      { value: 'steps', label: 'Saved steps' },
     ]}
   />
 );

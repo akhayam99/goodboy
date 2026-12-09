@@ -146,6 +146,10 @@ describe('journey: from a run back to the Overview', () => {
       }),
     );
     await settle();
+    await user.click(
+      await screen.findByLabelText(/^Open Release checks for payments-api/, {}, WAIT),
+    );
+    await settle();
     const run = placeNow();
     const runAgentId = run.at === 'session' ? run.view.agentId : null;
     expect(runAgentId).not.toBeNull();

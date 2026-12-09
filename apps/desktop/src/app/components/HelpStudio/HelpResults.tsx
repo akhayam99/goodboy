@@ -1,5 +1,4 @@
-import { Button, EmptyLine, Eyebrow, SelectableRow } from '@goodboy/ui';
-import { pluralize } from '../../../shared/utils/pluralize';
+import { Button, EmptyLine, SelectableRow } from '@goodboy/ui';
 import { queryWordsOf } from '../../../features/settings/components/GuideStudio/queryWordsOf';
 import { HitLabel } from '../../../features/settings/components/GuideStudio/parts/HitLabel';
 import { HELP_HIT_GROUP, type HelpHit } from './searchHelp';
@@ -59,14 +58,9 @@ export const HelpResults = ({
     <div className="flex flex-col gap-0.5">
       {hits.length === 0 ? (
         <EmptyLine className="px-2 py-1 text-ui text-faint-foreground">
-          Nothing in help matches "{query.trim()}".
+          No results for "{query.trim()}".
         </EmptyLine>
-      ) : (
-        <Eyebrow
-          label={pluralize(hits.length + hiddenReleaseCount, 'result')}
-          className="px-2 py-1"
-        />
-      )}
+      ) : null}
       <ul aria-label="Help results" className="flex flex-col gap-0.5 empty:hidden">
         {hits.map((hit, index) => (
           <li key={hit.key}>
@@ -79,7 +73,7 @@ export const HelpResults = ({
               <span className="w-full truncate text-ui text-foreground">
                 <HitLabel text={hitLabelOf({ hit })} words={words} />
               </span>
-              <span className="w-full truncate text-ui text-faint-foreground">
+              <span className="w-full truncate text-meta text-faint-foreground">
                 <HitLabel text={hitLineOf({ hit })} words={words} />
               </span>
             </SelectableRow>
@@ -88,7 +82,7 @@ export const HelpResults = ({
       </ul>
       {hiddenReleaseCount > 0 ? (
         <Button variant="ghost" size="sm" className="self-start" onClick={onShowAllReleases}>
-          Show {hiddenReleaseCount} more in {HELP_HIT_GROUP.release}
+          Show {hiddenReleaseCount} more releases
         </Button>
       ) : null}
     </div>

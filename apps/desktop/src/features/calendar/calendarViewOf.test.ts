@@ -241,17 +241,47 @@ describe('calendarViewOf', () => {
     expect(days.map((day) => day.weekday)).toEqual(['Wed', 'Thu', 'Fri', 'Sat', 'Sun']);
   });
 
-  it('keeps the day column at 880 and the grid at the page width minus the rail', () => {
+  it('keeps the day column at 880 and the grid at the page width', () => {
     expect(viewOf({ contentWidth: 1546, span: 'day' }).gridWidth).toBe(52 + 880);
-    expect(viewOf({ contentWidth: 1546 }).gridWidth).toBe(1546 - 216);
+    expect(viewOf({ contentWidth: 1546 }).gridWidth).toBe(1546);
     expect(viewOf({ contentWidth: 900 }).gridWidth).toBe(900);
   });
 
-  it('changes the scroll key with the days and the view', () => {
+  it('changes the scroll key with the first day and the view', () => {
     const first = viewOf({ contentWidth: 1546 }).scrollKey;
 
     expect(viewOf({ contentWidth: 1546, span: 'day' }).scrollKey).not.toBe(first);
     expect(viewOf({ contentWidth: 1546 }).scrollKey).toBe(first);
+  });
+
+  it('keeps the scroll key when the page narrows and fewer days fit', () => {
+    const wide = viewOf({ contentWidth: 1546 });
+    const narrow = viewOf({ contentWidth: 620 });
+
+    expect(narrow.days.length).toBeLessThan(wide.days.length);
+    expect(narrow.scrollKey).toBe(wide.scrollKey);
+  });
+});
+
+describe('time you hold for yourself', () => {
+  it('marks busy and focus blocks as bands and a meeting as a meeting', () => {
+    const roles: ReadonlyArray<CalendarRoleEntry> = [
+      { sourceId: SOURCE, calendarId: 'focus', role: 'focus' },
+    ];
+    const events: ReadonlyArray<CalendarEvent> = [
+      eventOf({ id: 'Harborline sync', day: 2, hour: 10 }),
+      { ...eventOf({ id: 'Focus time', day: 2, hour: 10 }), calendarId: 'focus' },
+      { ...eventOf({ id: 'Dentist', day: 2, hour: 15 }), isBusyOnly: true },
+    ];
+    const blocks = calendarWeekOf({ events, roles, now: NOW, shown: SHOWN, days: 1 }).days.flatMap(
+      (day) => day.blocks,
+    );
+
+    expect(blocks.map((block) => [block.key, block.isBand])).toEqual([
+      ['Harborline sync', false],
+      ['Focus time', true],
+      ['Dentist', true],
+    ]);
   });
 });
 

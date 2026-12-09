@@ -21,7 +21,7 @@ name.
 
 ```tsx
 // good: parent owns the rhythm
-<div className="flex flex-col gap-4">
+<div className="flex flex-col gap-default">
   <Title />
   <Tags />
   <Actions />
@@ -40,24 +40,38 @@ name.
 
 A `packages/ui` primitive follows this first, because every author copies it:
 no outer margin on a primitive, and a block that can sit in any column (an
-image, a loading block) carries none, so a `gap-3` column gives it 12px and not 20. The `ui` rows of the sibling-margin ledger fall first. A one or two pixel
+image, a loading block) carries none, so a `gap-default` column gives it 16px and
+not 24. The `ui` rows of the sibling-margin ledger fall first. A one or two pixel
 margin that aligns an icon with its text line (`mt-0.5`, `-mt-px`) is not a
 spacer: `optical-nudge` counts it apart from `sibling-margin`, and it only
 falls too. One exception: a closed `HeightMotion` slot cancels its parent gap
-with an animated negative margin equal to that gap (`parentGapRem`), so a
+with an animated negative margin equal to that gap, so a
 collapsed slot takes no space; nothing else may.
 
-The semantic scale picks which `gap` to use, not the component. The mapping
-lives in [DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md)'s gap table.
-Never an arbitrary value.
+The semantic scale picks which `gap` to use, not the component. A gap between
+blocks is one of three names: `gap-tight` (8), `gap-default` (16) or
+`gap-section` (32). The mapping lives in
+[DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md)'s gap table. Never an
+arbitrary value, and never `gap-3` or `gap-6`.
 
 ## Padding is for surface insets only
 
 Padding is allowed only as the inner inset of a surface: inside a card, a
 banner, an input, or a button's click area. Never as space between siblings.
-Keep insets compact: `p-3` for dense list rows, `p-4` for standard cards and
-banners, `p-5` for a hero surface. `p-6` and larger make a card feel emptier
-than its content deserves.
+The role picks the padding, and the name says which role it is.
+
+| Role                                | Padding             | Written as                     |
+| ----------------------------------- | ------------------- | ------------------------------ |
+| a card, a banner, a drawer body     | 16 on every side    | `p-default`                    |
+| a one-line row                      | 12 across, 8 down   | `px-3 py-2`                    |
+| a page body                         | 24 across and below | `px-inset pb-inset`            |
+| a reading page head under its title | 32 below            | `pb-section`                   |
+| a dialog                            | 24 above and below  | `py-inset`                     |
+| a control                           | its size sets it    | the `size` prop of the control |
+
+The 12 is lateral only (`px-3`, `pl-3`, `pr-3`). `p-3`, `py-3`, `pt-3`, `pb-3`,
+`p-5`, `py-5` and `pb-5` are gone, and `padding-off-scale` counts them.
+A card never takes more than `p-default`.
 
 ## Edge insets belong to the host, not the child
 
@@ -68,14 +82,14 @@ that child is placed somewhere else.
 
 ```tsx
 // good: host owns the edge inset on every side; child just draws
-<div className="shrink-0 px-4 pt-10">{/* header zone */}</div>
-<main className="flex min-h-0 flex-1 flex-col gap-6 px-4 pb-10">
+<div className="shrink-0 px-inset pt-section">{/* header zone */}</div>
+<main className="flex min-h-0 flex-1 flex-col gap-section px-inset pb-inset">
   <RouteView />
 </main>
 
 // bad: child pads its own bottom against the edge
-<main className="flex min-h-0 flex-1 flex-col px-4">
-  <ScrollFade className="min-h-0 flex-1 pb-10">{/* child owns edge inset */}</ScrollFade>
+<main className="flex min-h-0 flex-1 flex-col px-inset">
+  <ScrollFade className="min-h-0 flex-1 pb-inset">{/* child owns edge inset */}</ScrollFade>
 </main>
 ```
 
@@ -98,9 +112,9 @@ are in [DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#type-scale).
 
 Four more scales are ratcheted to zero by `scale-rules.test.ts` and
 `row-heights-on-the-scale.test.ts`: an icon is `ICON_SIZE.mark`, `row`, `control`,
-`notice` or `hero` (10, 12, 14, 16, 18), never a number; a gap is 4, 8, 12, 16, 24 or 32px
-(`gap-1`, `gap-2`, `gap-3`, `gap-4`, `gap-6`, `gap-8`, plus `gap-0.5`), never
-`gap-5`, `gap-7` or `gap-10`; a one-line row is 24, 28, 32, 36, 40 or 48px high;
+`notice` or `hero` (10, 12, 14, 16, 18), never a number; a gap between blocks is
+8, 16 or 32px (`gap-tight`, `gap-default`, `gap-section`), with `gap-0.5` and `gap-1`
+inside one control, never `gap-3`, `gap-5`, `gap-6`, `gap-7` or `gap-10`; a one-line row is 24, 28, 32, 36, 40 or 48px high;
 `font-mono` is code (a branch, a path, a command, a sha), and a number is sans
 with `tabular-nums`. Text colour follows `TEXT_ROLE` (label, secondary, hint,
 disabled). See [DESIGN-SYSTEM.md](../packages/ui/DESIGN-SYSTEM.md#icon-ladder-and-row-scale).
@@ -316,12 +330,12 @@ content scrolls under the title row, the crumbs or tabs and the pinned rows alik
 one opaque `sticky-surface-head`. A page that is not a `PaneShell` starts below the head. The head is compact and breathes through three tokens, never per page: `PANE_RHYTHM.head.trail`
 (the 24px trail row of a detail page: the session name as the first crumb, the crumbs up to the
 parent, New and Close as icons), `PANE_RHYTHM.head.rows` (8px between the trail, the title row
-and the tabs) and `PANE_RHYTHM.head.under` (12px under the head before the page starts). The
+and the tabs) and `PANE_RHYTHM.head.under` (16px under a session head before the page starts). The
 page is named once: by its title row, or by the last crumb when the page draws no title row.
-The open head is 100px on the Lead page, 144px on the branch page with its tabs and 96px on the
+The open head is 104px on the Lead page, 148px on the branch page with its tabs and 100px on the
 Overview; `validate-scenes --only head-height` reads them in both themes and fails a row
 whose text is off its centre or a head off the left edge of the page's content. Inside a page header the blocks (the title with its meta
-line, the tabs, the toolbar) sit `PANE_RHYTHM.block` (12px) apart; a title and its meta line
+line, the tabs, the toolbar) sit `PANE_RHYTHM.head.block` (8px) apart; a title and its meta line
 stay one block. The gutter is 24px a side, 16px once the
 pane is under 720px wide. The gutter switch is a container query on the pane
 (`@container` on the `PaneShell` root, `@max-[720px]:` on the column), never a
@@ -738,7 +752,7 @@ drawn there.
 Chrome and content separate with the edge of the content sheet, not with a
 line: the top bar, the left column and a studio rail draw no horizontal `Divider`
 against the content (the left column's one `h-px` separator between its doors and the
-Sessions list is inside the chrome), and the board header sits `gap-6` above its columns. A
+Sessions list is inside the chrome), and the board header sits `gap-section` above its columns. A
 `Divider` marks what is left of the boundary between chrome and a pane's
 content, never a boundary inside content. Allowed: a vertical divider inside
 the chrome (between top bar or footer groups), a pane's fixed header against its
@@ -750,7 +764,7 @@ document (the orchestrated run, its queued hints over the composer) passes
 `dockEdge="space"` to `PaneShell`: no divider, the composer's own surface and
 the dock's padding separate it.
 
-Inside content, separation comes from gap (the `gap-3/4/6/8` scale), from
+Inside content, separation comes from gap (`gap-tight`, `gap-default`, `gap-section`), from
 a band (`Band`, `bg-fill` inside its parent), or from a label
 that carries text (`Eyebrow`, `TimelineDayRule`). An unlabeled line inside
 content is a bug, not a style choice. A toolbar group or a dialog block that

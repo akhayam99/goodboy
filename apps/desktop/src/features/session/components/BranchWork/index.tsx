@@ -18,7 +18,7 @@ export const BranchWork = ({ session, work }: Props) => {
 
   if (groupKey === null || runs === null || runs.runs.length === 0) {
     return (
-      <PageColumn width="column" className="flex min-w-0 flex-col pb-5">
+      <PageColumn width="column" className="flex min-w-0 flex-col pb-inset">
         <EmptyState
           size="page"
           icon={CONCEPT_ICONS.workflows}
@@ -30,7 +30,7 @@ export const BranchWork = ({ session, work }: Props) => {
   }
 
   return (
-    <PageColumn width="column" className="flex min-w-0 flex-col pb-5">
+    <PageColumn width="column" className="flex min-w-0 flex-col pb-inset">
       <BranchWorkRuns
         session={session}
         group={runs}

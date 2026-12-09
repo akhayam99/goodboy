@@ -4,8 +4,6 @@ export type ActivityRowTone = 'quiet' | 'live' | 'attention' | 'failed' | 'pendi
 
 export type ActivityRowDensity = 'rail' | 'feed';
 
-export type ActivityRowOrdinalSlot = 'narrow' | 'wide';
-
 export type ActivityRowTextSize = 'ui' | 'body';
 
 export type ActivityMetaColumn = 'state' | 'model' | 'time' | 'cost';
@@ -34,10 +32,7 @@ export const ACTIVITY_ROW_DENSITY: Record<
   feed: { row: 'h-full items-center', text: 'truncate', slot: 'flex shrink-0 items-center' },
 };
 
-export const ACTIVITY_ROW_ORDINAL: Record<ActivityRowOrdinalSlot, string> = {
-  narrow: 'w-6 justify-end text-chip',
-  wide: 'w-12 justify-start text-meta',
-};
+export const ACTIVITY_ROW_ORDINAL = 'w-6 justify-end text-chip';
 
 export const ACTIVITY_ROW_TEXT_SIZE: Record<ActivityRowTextSize, string> = {
   ui: 'text-ui',
@@ -64,8 +59,3 @@ export const ACTIVITY_META_TONE: Record<ActivityMetaColumn, string> = {
   time: 'justify-end tabular-nums text-faint-foreground',
   cost: 'justify-end tabular-nums text-faint-foreground',
 };
-
-export const ACTIVITY_MESSAGE_BUBBLE = {
-  read: 'bg-fill text-foreground',
-  pending: 'bg-transparent text-muted-foreground ring-1 ring-inset ring-border',
-} as const satisfies Record<string, string>;

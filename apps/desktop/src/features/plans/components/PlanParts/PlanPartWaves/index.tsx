@@ -14,7 +14,7 @@ type Props = {
 };
 
 export const PlanPartWaves = ({ order, renderRow }: Props) => (
-  <div data-testid="plan-part-waves" className="flex min-w-0 flex-col gap-4">
+  <div data-testid="plan-part-waves" className="flex min-w-0 flex-col gap-default">
     {order.shared.length === 0 && order.notes.length === 0 ? null : (
       <ul
         data-testid="plan-part-order"

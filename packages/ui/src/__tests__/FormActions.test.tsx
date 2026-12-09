@@ -22,6 +22,19 @@ describe('FormActions', () => {
     expect(discard.compareDocumentPosition(start) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it('keeps the buttons 8 apart', () => {
+    render(
+      <FormActions>
+        <button type="button">Discard</button>
+        <button type="button">Start</button>
+      </FormActions>,
+    );
+
+    expect(screen.getByRole('button', { name: 'Start' }).parentElement?.className).toContain(
+      'gap-tight',
+    );
+  });
+
   it('runs the actions it is given', () => {
     const onStart = vi.fn();
     const onDiscard = vi.fn();

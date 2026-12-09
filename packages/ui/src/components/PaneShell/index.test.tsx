@@ -91,7 +91,7 @@ describe('PaneShell', () => {
     );
 
     const header = container.querySelector('[data-slot="pane-header"]') as HTMLElement;
-    expect(header.className).not.toContain('pt-3');
+    expect(header.className).not.toContain('pt-default');
     expect(screen.queryByRole('navigation')).toBeNull();
   });
 

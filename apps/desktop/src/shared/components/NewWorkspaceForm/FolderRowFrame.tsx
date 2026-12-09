@@ -23,7 +23,7 @@ export const FolderRowFrame = ({
   isDimmed = false,
 }: Props) => (
   <li className="flex flex-col bg-subtle motion-safe:animate-fade-in">
-    <div className="flex min-h-14 items-center gap-3 py-2 pl-4 pr-3">
+    <div className="flex min-h-14 items-center gap-tight py-2 pl-4 pr-3">
       {lead}
       <span
         className={cn(
@@ -42,6 +42,6 @@ export const FolderRowFrame = ({
       </span>
       {trailing}
     </div>
-    {notice === null ? null : <div className="pb-3 pl-12 pr-3">{notice}</div>}
+    {notice === null ? null : <div className="pb-default pl-12 pr-3">{notice}</div>}
   </li>
 );

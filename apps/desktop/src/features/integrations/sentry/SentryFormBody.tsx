@@ -26,7 +26,7 @@ export const SentryFormBody = ({
 
   if (sentry != null && sentryConfig != null) {
     return (
-      <div className="flex min-w-0 flex-col gap-6">
+      <div className="flex min-w-0 flex-col gap-section">
         <IntegrationConnectedRow
           provider="sentry"
           credentialId={sentry?.credentialId ?? null}

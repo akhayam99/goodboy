@@ -15,7 +15,6 @@ type StepSlot = {
 
 type Props = {
   readonly steps: ReadonlyArray<StepDraft>;
-  readonly editedCount: number;
   readonly identityIndex: number;
   readonly isPlanning: boolean;
   readonly isDragging: boolean;
@@ -36,7 +35,6 @@ const addSpanOf = ({ count }: { readonly count: number }): StepLaneSpan =>
 
 export const StepTree = ({
   steps,
-  editedCount,
   identityIndex,
   isPlanning,
   isDragging,
@@ -73,7 +71,6 @@ export const StepTree = ({
           {count > 0 ? (
             <span className="flex items-center gap-1 text-meta tabular-nums text-faint-foreground">
               <span>{`${count} step${count === 1 ? '' : 's'}`}</span>
-              {editedCount > 0 ? <span>{`· ${editedCount} edited`}</span> : null}
             </span>
           ) : null}
           {action}

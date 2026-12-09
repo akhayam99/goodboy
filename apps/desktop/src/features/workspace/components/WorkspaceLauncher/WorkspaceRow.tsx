@@ -45,7 +45,7 @@ export const WorkspaceRow = ({ workspace, home, onOpen, onOpenNewWindow, onDisco
         isSelected={false}
         onOpen={onOpen}
         frameClassName="rounded-none"
-        className="flex min-h-14 items-center gap-3 py-2 pl-4 pr-3"
+        className="flex min-h-14 items-center gap-tight py-2 pl-4 pr-3"
       >
         <WorkspaceTile workspace={workspace} className="size-6" />
         <span className="flex min-w-0 flex-1 flex-col">

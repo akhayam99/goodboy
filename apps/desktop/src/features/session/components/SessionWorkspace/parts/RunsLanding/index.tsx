@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react';
-import { useShallow } from 'zustand/react/shallow';
+import { useState } from 'react';
 import type { Session } from '@goodboy/types';
 import { PaneShell } from '@goodboy/ui';
-import { agentPlace, useAppStore, useIsSessionCollectionLoaded } from '../../../../../../store';
+import { useIsSessionCollectionLoaded } from '../../../../../../store';
 import { PlaceSkeleton } from '../../../../../../shared/components/PlaceSkeleton';
 import { useIsStartRunOpen } from '../../../../hooks/useIsStartRunOpen';
-import { latestRunOf } from '../../../../latestRunOf';
+import { useSessionRuns } from '../../../../hooks/useSessionRuns';
 import { clearStartRun } from '../../../../startRun/clearStartRun';
 import { StartRun } from '../../../StartRun/StartRun';
+import { RunsList } from '../RunsList';
 
 type Props = {
   readonly session: Session;
@@ -16,21 +16,13 @@ type Props = {
 
 export const RunsLanding = ({ session, isShown }: Props) => {
   const sessionId = session.id;
-  const navigate = useAppStore((state) => state.navigate);
   const isStartOpen = useIsStartRunOpen();
   const isLoaded = useIsSessionCollectionLoaded({ sessionId, collection: 'agents' });
-  const latest = useAppStore(useShallow((state) => latestRunOf({ state, sessionId })));
-  const isLeaving = isShown && isLoaded && !isStartOpen && latest !== null;
+  const runs = useSessionRuns({ session });
+  const hasRuns = runs.some((run) => !run.isArchived);
   const [wasStartShown, setWasStartShown] = useState(false);
 
-  useEffect(() => {
-    if (!isLeaving) {
-      return;
-    }
-    navigate({ to: agentPlace({ sessionId, agentId: latest.agentId }), mode: 'replace' });
-  }, [isLeaving, latest, navigate, sessionId]);
-
-  const isStartShown = isShown && (isLoaded || isStartOpen) && !isLeaving;
+  const isStartShown = isShown && (isLoaded || isStartOpen) && (isStartOpen || !hasRuns);
   if (isStartShown && !wasStartShown) {
     setWasStartShown(true);
   }
@@ -41,8 +33,8 @@ export const RunsLanding = ({ session, isShown }: Props) => {
   if (isShown && !isLoaded && !isStartOpen) {
     return <PlaceSkeleton shape="rows" page="runs" label="Loading runs" />;
   }
-  if (isLeaving) {
-    return null;
+  if (isShown && !isStartShown) {
+    return <RunsList session={session} />;
   }
   return (
     <PaneShell page="runs">

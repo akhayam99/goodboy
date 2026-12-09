@@ -101,6 +101,20 @@ the user's setting or a rule of the work, never Goodboy refusing. The user is
   row is 24 characters or fewer, without a period. `copy-budget.test.ts` fails on
   a help text over 13 words, with no baseline left to spend. A sentence of 14
   words that carries a fact is not an exception: cut it to one fact.
+- **A description is one line of at most 60 characters.** It states one fact and
+  never says where a thing is or how it works inside: no "is in", "lives in",
+  "see", id, flag, keychain, subprocess or orchestrator. The rest goes in the
+  Guide behind the help button, or in a tooltip. A section or widget `hint`
+  that explains the page goes. An empty state never repeats its own button.
+  Label "Call prompt", help "A small window offers to transcribe when a call
+  starts." (55 characters). The `description-*` rules of `copy-budget.test.ts`
+  read the copy properties, a `Notice` `body`, a `ConfirmPopover` `description`
+  and a string constant named `*Help`, `*Hint`, `*Note` or `*Description`.
+- **A fact is said once.** One constant, `KEY_STORAGE_NOTE` ("Stored in your
+  keychain."), carries the keychain sentence, in the foot of the connect form
+  only. A number has one name: `names.ts` lists it, `formerNamesOf` lists the
+  retired words. `one-sentence-one-place.test.ts` and `pointer-lines.test.ts`
+  count the repeats and the "X is in Y" lines.
 - **A button or menu label is a verb and an object.** Use the developer's
   word: "Rebase on their commits", "Abort rebase", "Restore stashed files",
   not "Bring them in" or "Keep". Offer a copy action only for content the user

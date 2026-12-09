@@ -12,7 +12,7 @@ type Props = {
 };
 
 export const ContextPageFrame = ({ sessionId, action, cards, frameRef, children }: Props) => (
-  <div ref={frameRef} className={cn('flex min-w-0 flex-col', PANE_RHYTHM.block)}>
+  <div ref={frameRef} className={cn('flex min-w-0 flex-col', PANE_RHYTHM.contextFrame)}>
     <ContextUpdates sessionId={sessionId} action={action} />
     {cards ?? null}
     {children}

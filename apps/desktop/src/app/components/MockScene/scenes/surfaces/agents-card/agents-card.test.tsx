@@ -68,8 +68,8 @@ const rowsOf = ({ container }: ContainerParams) => container.querySelectorAll('[
 const THEMES = ['dark', 'light'] as const;
 
 describe('the agents card scenes', () => {
-  it('registers the twelve scenes for the capture, each in dark and light', () => {
-    expect(Object.keys(AGENTS_CARD_SCENES)).toHaveLength(12);
+  it('registers the fourteen scenes for the capture, each in dark and light', () => {
+    expect(Object.keys(AGENTS_CARD_SCENES)).toHaveLength(14);
     for (const [id, Scene] of Object.entries(AGENTS_CARD_SCENES)) {
       expect(MOCK_SCENES[id]).toBe(Scene);
       expect(THEMES.some((theme) => id.endsWith(`-${theme}`))).toBe(true);
@@ -110,6 +110,21 @@ describe('the agents card scenes', () => {
     screen.getByRole('button', { name: 'Show 9 finished' });
   });
 
+  it.each(THEMES)(
+    'draws the pushed rows on the card edge and no empty model line in %s',
+    async (theme) => {
+      const { container } = mount({ id: `agents-card-pushed-${theme}` });
+
+      await screen.findByText('Pushed ak/ledger-export at 460f4c2', undefined, WAIT);
+      expect(screen.queryByText('Pushed ak/notify-relay-retry at a2440c4')).not.toBeNull();
+      const pushed = container.querySelector('[data-publish-run] [data-publish-mark]');
+      expect(pushed?.closest('[data-card-inset]')).not.toBeNull();
+      expect(pushed?.hasAttribute('data-card-mark-cell')).toBe(true);
+      const footers = container.querySelectorAll('button[aria-label="Turn detail"]');
+      expect(footers).toHaveLength(2);
+    },
+  );
+
   it('shows the amber ask on the running three', async () => {
     const { container } = mount({ id: 'agents-card-3-running-dark' });
 
@@ -127,10 +142,31 @@ describe('the agents card scenes', () => {
     );
     expect(roles).toEqual(['implementer', 'tester', 'ci-fixer']);
     const running = container.querySelector('[data-segment="running"]');
-    expect(running?.getAttribute('data-tone')).toBe('success');
+    expect(running?.getAttribute('data-hue')).toBe('tester');
     expect(running?.querySelector('[data-segment-base]')?.getAttribute('data-translucent')).toBe(
       'true',
     );
+  });
+
+  it('names the provider and model of each row, from the run record', async () => {
+    const { container } = mount({ id: 'agents-card-3-running-dark' });
+
+    await screen.findByText('1 of 3 done', undefined, WAIT);
+    const models = [...container.querySelectorAll('[data-agents-model]')].map(
+      (node) => node.textContent,
+    );
+    expect(models).toEqual(['Codex · GPT-5.5', 'Claude · Sonnet 5.5', 'Codex · GPT-5.5']);
+  });
+
+  it('shows the provider alone for a record with no model', async () => {
+    const { container } = mount({ id: 'agents-card-10-running-light' });
+
+    await screen.findByText('4 of 10 done', undefined, WAIT);
+    const models = new Set(
+      [...container.querySelectorAll('[data-agents-model]')].map((node) => node.textContent),
+    );
+    expect(models.has('Claude')).toBe(true);
+    expect(models.has('Claude · Opus 5.5')).toBe(true);
   });
 
   it('shows a cost on each row that has spent', async () => {

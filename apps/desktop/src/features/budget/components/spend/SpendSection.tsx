@@ -80,11 +80,10 @@ export const SpendSection = ({
   };
 
   return (
-    <section className="flex flex-col gap-4">
+    <section className="flex flex-col gap-tight">
       <SectionHeader
         label={NAMES.spend}
         icon={<CONCEPT_ICONS.budget size={ICON_SIZE.control} aria-hidden />}
-        hint="Limits count the whole month, across workspaces."
         headingLevel={2}
       />
       <ErrorStrip labels={failed.labels} error={failed.error} onRetry={retryFailed} />
@@ -97,8 +96,8 @@ export const SpendSection = ({
         </StudioWidget>
       ) : null}
       {providers.length > 0 ? (
-        <StudioWidget label="By provider" hint="Share of the workspace total.">
-          <div className="flex flex-col gap-3">
+        <StudioWidget label="By provider">
+          <div className="flex flex-col gap-default">
             {providers.map((entry) => (
               <SpendBar
                 key={entry.provider}

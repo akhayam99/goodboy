@@ -56,7 +56,7 @@ export const MoveCard = ({ sessionId, card, actionsFor, density, isPrimary, proj
     ) : null;
   const restVariant = density === 'needs' ? 'quiet' : 'secondary';
   const verbs = (
-    <span className="flex shrink-0 items-center gap-2">
+    <span className="flex shrink-0 items-center gap-tight">
       {leadSend === null || sent !== undefined ? null : (
         <SendToLeadButton
           cardKey={sentKey}
@@ -110,7 +110,7 @@ export const MoveCard = ({ sessionId, card, actionsFor, density, isPrimary, proj
         data-move-primary={isPrimary ? '' : undefined}
         className="flex min-w-0 flex-col gap-1"
       >
-        <div className="flex min-h-8 min-w-0 items-center gap-3">
+        <div className="flex min-h-8 min-w-0 items-center gap-tight">
           <span className="flex min-w-0 flex-1 flex-col">
             <TruncatedText className="min-w-0 text-ui text-foreground">{card.title}</TruncatedText>
             {why === null || why === '' ? null : (

@@ -1,6 +1,6 @@
 import type { CalendarInfo, CalendarRole } from '@goodboy/types';
 import { SegmentedTabs, StatusDot } from '@goodboy/ui';
-import { calendarRoleOptionsOf } from './calendarRoleOptionsOf';
+import { CALENDAR_ROLE_OPTIONS } from './CALENDAR_ROLE_OPTIONS';
 
 type Props = {
   readonly calendar: CalendarInfo;
@@ -10,12 +10,12 @@ type Props = {
 };
 
 export const CalendarRoleRow = ({ calendar, role, isDisabled = false, onChange }: Props) => {
-  const options = calendarRoleOptionsOf({ title: calendar.title, role }).map((option) => ({
+  const options = CALENDAR_ROLE_OPTIONS.map((option) => ({
     ...option,
     disabled: isDisabled,
   }));
   return (
-    <div data-calendar-row={calendar.id} className="flex min-h-12 min-w-0 items-center gap-3">
+    <div data-calendar-row={calendar.id} className="flex min-h-12 min-w-0 items-center gap-default">
       <StatusDot tone={role === 'hide' ? 'neutral' : 'info'} role="presentation" />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-ui text-foreground">{calendar.title}</span>

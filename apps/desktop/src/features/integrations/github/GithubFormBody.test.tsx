@@ -51,24 +51,24 @@ import { useAppStore } from '../../../store';
 import { GithubFormBody } from './GithubFormBody';
 
 describe('GithubFormBody', () => {
-  it('shows the token field first and the get-a-token link right under it', async () => {
+  it('puts the get-a-token link in the help of the token field', async () => {
     render(<GithubFormBody workspaceId={WS_ID} />);
 
-    const field = await screen.findByLabelText(/personal API key/i);
-    const link = screen.getByRole('link', { name: /get a personal access token from GitHub/i });
+    const field = await screen.findByLabelText(/personal access token/i);
+    const link = screen.getByRole('link', { name: /get one from GitHub/i });
 
-    expect(field.compareDocumentPosition(link)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(field.compareDocumentPosition(link)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
   });
 
   describe('token form (happy path)', () => {
     it('only focuses the token field when the containing surface opts in', async () => {
       const view = render(<GithubFormBody workspaceId={WS_ID} />);
-      const inlineField = await screen.findByLabelText(/personal API key/i);
+      const inlineField = await screen.findByLabelText(/personal access token/i);
       expect(inlineField).not.toBe(document.activeElement);
 
       view.unmount();
       render(<GithubFormBody workspaceId={WS_ID} shouldAutoFocus />);
-      expect(await screen.findByLabelText(/personal API key/i)).toBe(document.activeElement);
+      expect(await screen.findByLabelText(/personal access token/i)).toBe(document.activeElement);
     });
 
     it('queries gh status for the workspace on mount', async () => {
@@ -85,7 +85,7 @@ describe('GithubFormBody', () => {
       useAppStore.setState({ githubWorkspaceStatus: {} });
       ghStatusMock.mockResolvedValue({ scoped: false, user: null });
       render(<GithubFormBody workspaceId={WS_ID} />);
-      await screen.findByLabelText(/personal API key/i);
+      await screen.findByLabelText(/personal access token/i);
       expect(screen.queryByText(/all-workspaces connection/i)).toBeNull();
     });
 
@@ -93,7 +93,7 @@ describe('GithubFormBody', () => {
       render(<GithubFormBody workspaceId={WS_ID} />);
       const btn = (await screen.findByRole('button', { name: /^connect$/i })) as HTMLButtonElement;
       expect(btn.disabled).toBe(true);
-      fireEvent.change(screen.getByLabelText(/personal API key/i), {
+      fireEvent.change(screen.getByLabelText(/personal access token/i), {
         target: { value: 'ghp_abc' },
       });
       expect(btn.disabled).toBe(false);
@@ -101,8 +101,8 @@ describe('GithubFormBody', () => {
 
     it('keeps Connect disabled for a whitespace-only token', async () => {
       render(<GithubFormBody workspaceId={WS_ID} />);
-      await screen.findByLabelText(/personal API key/i);
-      fireEvent.change(screen.getByLabelText(/personal API key/i), {
+      await screen.findByLabelText(/personal access token/i);
+      fireEvent.change(screen.getByLabelText(/personal access token/i), {
         target: { value: '   ' },
       });
       expect(
@@ -113,7 +113,7 @@ describe('GithubFormBody', () => {
     it('sets the trimmed token and fires onConnected on a successful connect', async () => {
       const onConnected = vi.fn();
       render(<GithubFormBody workspaceId={WS_ID} onConnected={onConnected} />);
-      fireEvent.change(await screen.findByLabelText(/personal API key/i), {
+      fireEvent.change(await screen.findByLabelText(/personal access token/i), {
         target: { value: '  ghp_abc  ' },
       });
       fireEvent.click(screen.getByRole('button', { name: /^connect$/i }));
@@ -125,7 +125,7 @@ describe('GithubFormBody', () => {
       const onConnected = vi.fn();
       ghSetTokenMock.mockRejectedValueOnce(new Error('bad credentials'));
       render(<GithubFormBody workspaceId={WS_ID} onConnected={onConnected} />);
-      fireEvent.change(await screen.findByLabelText(/personal API key/i), {
+      fireEvent.change(await screen.findByLabelText(/personal access token/i), {
         target: { value: 'ghp_bad' },
       });
       fireEvent.click(screen.getByRole('button', { name: /^connect$/i }));
@@ -138,7 +138,7 @@ describe('GithubFormBody', () => {
         'GitHub rejected this personal API key. Check you pasted the whole value, then try again.',
       );
       render(<GithubFormBody workspaceId={WS_ID} />);
-      fireEvent.change(await screen.findByLabelText(/personal API key/i), {
+      fireEvent.change(await screen.findByLabelText(/personal access token/i), {
         target: { value: 'ghp_bad' },
       });
       fireEvent.click(screen.getByRole('button', { name: /^connect$/i }));
@@ -160,7 +160,7 @@ describe('GithubFormBody', () => {
       for (const cause of causes) {
         ghSetTokenMock.mockRejectedValueOnce(cause);
         const view = render(<GithubFormBody workspaceId={WS_ID} />);
-        fireEvent.change(await screen.findByLabelText(/personal API key/i), {
+        fireEvent.change(await screen.findByLabelText(/personal access token/i), {
           target: { value: 'ghp_bad' },
         });
         fireEvent.click(screen.getByRole('button', { name: /^connect$/i }));
@@ -211,14 +211,14 @@ describe('GithubFormBody', () => {
 
     it('still offers the token form so both hosts can coexist', async () => {
       render(<GithubFormBody workspaceId={WS_ID} />);
-      expect(await screen.findByLabelText(/personal API key/i)).toBeDefined();
+      expect(await screen.findByLabelText(/personal access token/i)).toBeDefined();
       expect(screen.getByRole('button', { name: /^connect$/i })).toBeDefined();
       expect(screen.queryByText(/Disconnect GitLab/i)).toBeNull();
     });
 
     it('connects GitHub without touching the GitLab integration', async () => {
       render(<GithubFormBody workspaceId={WS_ID} />);
-      fireEvent.change(await screen.findByLabelText(/personal API key/i), {
+      fireEvent.change(await screen.findByLabelText(/personal access token/i), {
         target: { value: 'ghp_abc' },
       });
       fireEvent.click(screen.getByRole('button', { name: /^connect$/i }));
@@ -227,12 +227,10 @@ describe('GithubFormBody', () => {
     });
   });
 
-  it('keeps the keychain note behind a quiet disclosure and says where the token travels', async () => {
+  it('keeps the scope note behind a quiet disclosure', async () => {
     render(<GithubFormBody workspaceId={WS_ID} />);
-    await screen.findByLabelText(/personal API key/i);
-    expect(screen.queryByText(/never touches Goodboy's own servers/i)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /scope and where your key goes/i }));
-    expect(screen.getByText(/never touches Goodboy's own servers/i)).toBeDefined();
+    await screen.findByLabelText(/personal access token/i);
+    fireEvent.click(screen.getByRole('button', { name: /scopes needed/i }));
     expect(screen.getByRole('link', { name: /configure SSO/i })).toBeDefined();
     expect(screen.queryByText(/never leaves this machine/i)).toBeNull();
   });

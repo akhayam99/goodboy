@@ -18,7 +18,6 @@ export const GithubBody = ({ workspaceId, workspaceName, isConnected, connection
         workspaceId={workspaceId}
         workspaceName={workspaceName}
         tool="github"
-        label="GitHub"
         isPaused={false}
         onOpenChannels={() => undefined}
       />

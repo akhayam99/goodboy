@@ -163,7 +163,7 @@ export const BranchTemplateField = ({ workspaceId }: Props) => {
   };
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-default">
       <div role="radiogroup" aria-label="Branch name" className="flex flex-col gap-1">
         {CHOICES.map((choice, index) => (
           <BranchTemplateOption

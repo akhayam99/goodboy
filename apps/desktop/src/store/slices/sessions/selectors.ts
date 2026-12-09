@@ -1,38 +1,19 @@
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import type {
-  Agent,
-  ProviderRunId,
-  Session,
-  SessionId,
-  TelemetryRecord,
-  WorkflowRunId,
-} from '@goodboy/types';
+import type { Agent, ProviderRunId, Session, SessionId, TelemetryRecord } from '@goodboy/types';
 import { useAppStore } from '../../store';
 import type { AppState } from '../../types';
 import { sumSessionCost } from './sumSessionCost';
-import { runSpendUsd } from '../workflows/runSpendUsd';
 import { executedAgentRouting, type ExecutedAgentRouting } from '../turn/executedAgentRouting';
 import type { SessionLoadingFlags } from './state';
 import { selectSessionById } from './selectSessionById';
 
 const EMPTY_TELEMETRY: ReadonlyArray<TelemetryRecord> = [];
-const EMPTY_AGENTS: ReadonlyArray<Agent> = [];
 
 export const useSessionCost = (sessionId: SessionId): number => {
   const records = useAppStore((state) => state.sessionTelemetry[sessionId] ?? EMPTY_TELEMETRY);
   return useMemo(() => sumSessionCost(records), [records]);
 };
-
-export const useRunSpendUsd = (sessionId: SessionId, workflowRunId: WorkflowRunId): number =>
-  useAppStore((state) =>
-    runSpendUsd({
-      records: state.sessionTelemetry[sessionId] ?? EMPTY_TELEMETRY,
-      agents: state.sessionPhaseRuns[sessionId] ?? EMPTY_AGENTS,
-      agentRunHistory: state.agentRunHistory,
-      workflowRunId,
-    }),
-  );
 
 const EMPTY_RUN_IDS: ReadonlyArray<ProviderRunId> = [];
 const EMPTY_RUN_ROUTING: Readonly<Record<ProviderRunId, ExecutedAgentRouting>> = {};

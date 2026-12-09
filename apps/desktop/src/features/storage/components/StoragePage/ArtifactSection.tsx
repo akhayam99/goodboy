@@ -20,6 +20,7 @@ import type { StorageArtifactFilter, StorageScope } from '../../../../store/slic
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { useSelectionKeys } from '../../../../shared/hooks/useSelectionKeys';
 import { formatBytes } from '../../../../shared/utils/formatBytes';
+import { pluralize } from '../../../../shared/utils/pluralize';
 import { storageOwnerMatchesScope } from '../../storageOwnerMatchesScope';
 import { useStorageSummary } from '../../hooks/useStorageSummary';
 import { ArtifactBulkDeleteBar } from './ArtifactBulkDeleteBar';
@@ -134,14 +135,18 @@ export const ArtifactSection = ({ scope }: Props) => {
     <section
       ref={sectionRef}
       id="storage-artifacts"
-      aria-label="Artifacts from deleted sessions"
+      aria-label="Deleted sessions"
       data-selecting={selected.size > 0}
-      className="group/select-list flex flex-col gap-2"
+      className="group/select-list flex flex-col gap-tight"
     >
       <SectionHeader
-        label={`Artifacts of deleted sessions · ${artifacts.length} · ${formatBytes({ bytes: totalBytes })}`}
+        label="Deleted sessions"
+        meta={
+          <span className="text-meta text-muted-foreground">
+            {`${pluralize(artifacts.length, 'item')}, ${formatBytes({ bytes: totalBytes })}`}
+          </span>
+        }
         icon={<ReportIcon size={ICON_SIZE.row} aria-hidden />}
-        hint="Copies of artifacts from deleted sessions."
         action={
           <SegmentedTabs
             ariaLabel="Artifacts from deleted sessions"
@@ -152,7 +157,7 @@ export const ArtifactSection = ({ scope }: Props) => {
           />
         }
       />
-      <Band>
+      <Band variant="card">
         {shown.length === 0 ? (
           <p className="px-2 py-2 text-meta text-muted-foreground">{EMPTY_COPY[filter]}</p>
         ) : (

@@ -20,13 +20,7 @@ import { startShapeOfFormKind, type StartFormKind } from './startFormKinds';
 import { StartWorkflowControl } from './StartWorkflowControl';
 import { useDraftStartKind } from './useDraftStartKind';
 import { useStartWorkflowOffer } from './useStartWorkflowOffer';
-import {
-  startAsksOf,
-  startFormNoteOf,
-  startGuidanceReaderOf,
-  startLimitKindOf,
-  startReasonOf,
-} from './startFormWords';
+import { startFormNoteOf, startLimitKindOf, startReasonOf } from './startFormWords';
 import { useMergeReachLine } from '../../../../shared/hooks/useMergeReachLine';
 import { usePullRequestFromSetting } from '../../../../shared/hooks/usePullRequestFromSetting';
 import { startSettingItemsOf } from './startSettingItemsOf';
@@ -65,7 +59,6 @@ export const NewSessionStartForm = ({
         startShape: current.startShape,
         workflowId: current.workflowId,
         presetCloseness: current.presetCloseness,
-        autonomy: current.autonomy,
         guidance: current.guidance,
       };
     }),
@@ -90,10 +83,6 @@ export const NewSessionStartForm = ({
   const workflow = presets.find((preset) => preset.id === draft.workflowId) ?? null;
   const reason = startReasonOf({ hasGoal });
   const { route } = autoRun;
-  const isAutoLead = route.route.shape === 'lead';
-  const isPlan = route.route.shape === 'plan';
-  const asks = startAsksOf({ kind, isAutoLead, isPlan });
-  const guidanceReader = startGuidanceReaderOf({ kind, isAutoLead, isPlan });
   const limitKind = startLimitKindOf({
     kind,
     routeKind: limitKindOfRoute({ route: route.route }),
@@ -151,19 +140,13 @@ export const NewSessionStartForm = ({
           onRemove={() => pickKind({ next: 'lead' })}
         />
       ) : null,
-    asks,
     level: {
       value: autoRun.level,
       workspaceLevel: autoRun.workspaceLevel,
       onPick: ({ next }) => autoRun.setLevel(next),
     },
-    autonomy: {
-      value: draft.autonomy,
-      onPick: ({ next }) => patchSessionDraft({ workspaceId, patch: { autonomy: next } }),
-    },
     guidance: {
       value: draft.guidance,
-      reader: guidanceReader,
       onPick: ({ next }) => patchSessionDraft({ workspaceId, patch: { guidance: next } }),
     },
     limit: { view: limit.view, kind: limitKind },

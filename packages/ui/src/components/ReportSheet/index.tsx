@@ -159,7 +159,7 @@ export const ReportSheet = ({
         className,
       )}
     >
-      <header className="flex shrink-0 items-center gap-2 px-3 pb-1 pt-3">
+      <header className="flex shrink-0 items-center gap-tight px-default pb-1 pt-default">
         {icon != null ? (
           <span className="inline-flex shrink-0 text-muted-foreground" aria-hidden>
             {icon}
@@ -187,7 +187,7 @@ export const ReportSheet = ({
         fadeFrom={VARIANT_FADE[variant]}
         fadeSize={12}
       >
-        <div className="flex flex-col gap-2 px-3 pb-3">
+        <div className="flex flex-col gap-tight px-default pb-default">
           <input
             ref={lineRef}
             aria-label="What went wrong, in one line"
@@ -294,7 +294,7 @@ export const ReportSheet = ({
         </div>
       </ScrollFade>
       <FormActions
-        className="shrink-0 px-3 pb-3"
+        className="shrink-0 px-default pb-default"
         leading={<div className="min-w-0 text-meta text-muted-foreground">{destination}</div>}
       >
         {isDetailOpen ? null : (

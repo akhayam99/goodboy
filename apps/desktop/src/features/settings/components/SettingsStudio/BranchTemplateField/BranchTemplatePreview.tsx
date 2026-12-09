@@ -8,12 +8,8 @@ type Props = {
 const NOT_VALID = 'Not valid yet';
 
 export const BranchTemplatePreview = ({ fromTask, withoutTask, isValid, note }: Props) => (
-  <div
-    aria-live="polite"
-    aria-label="Branch name preview"
-    className="flex flex-col gap-2 rounded-md border border-border px-3 py-3"
-  >
-    <dl className="grid grid-cols-[max-content_minmax(0,1fr)] items-baseline gap-x-6 gap-y-1">
+  <div aria-live="polite" aria-label="Branch name preview" className="flex flex-col gap-tight">
+    <dl className="grid grid-cols-[max-content_minmax(0,1fr)] items-baseline gap-x-section gap-y-1">
       <dt className="text-meta text-muted-foreground">From a task</dt>
       <dd
         className={

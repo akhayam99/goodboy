@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import { MIC_CHIP_COPY } from '../../calendar/chip/micChipCopy';
 import { TRANSCRIBE_CHIP_COPY } from '../../calendar/chip/transcribeChipCopy';
 import { callNoticeOf } from './callNoticeOf';
-import { CONTACTS_LINE } from './contactsLine';
 import { deleteForGoodConfirmOf } from './deleteForGoodConfirmOf';
 import { deletedLineOf } from './deletedLineOf';
 import { modelDownloadLineOf } from './modelDownloadLineOf';
@@ -46,7 +45,6 @@ const STRINGS: ReadonlyArray<string> = [
   prepareReportDisclosureOf({ words: 6420, providerLabel: PROVIDER }),
   SESSION_BRIEF_LINE,
   modelDownloadLineOf({ modelName: 'Whisper large-v3-turbo', sizeBytes: 601_882_624 }),
-  CONTACTS_LINE,
 ];
 
 const LABELS: ReadonlyArray<string> = [
@@ -145,14 +143,13 @@ describe('meetings copy deck', () => {
     }
   });
 
-  it('allows me in a label only for Pause me and Resume me, on the call chip', () => {
-    const chipLabels = [MIC_CHIP_COPY.pauseLabel, MIC_CHIP_COPY.resumeLabel];
-    expect(chipLabels).toEqual(['Pause me', 'Resume me']);
-    for (const label of chipLabels) {
-      expect(label).toMatch(FIRST_PERSON);
-      expect(label.split(' ').length).toBeGreaterThanOrEqual(2);
-      expect(LABELS).not.toContain(label);
-    }
+  it('allows me in a label only for Resume me, on the call chip', () => {
+    expect(MIC_CHIP_COPY.pauseLabel).toBe('Mute mic');
+    expect(MIC_CHIP_COPY.pauseLabel).not.toMatch(FIRST_PERSON);
+    expect(MIC_CHIP_COPY.resumeLabel).toBe('Resume me');
+    expect(MIC_CHIP_COPY.resumeLabel).toMatch(FIRST_PERSON);
+    expect(MIC_CHIP_COPY.resumeLabel.split(' ').length).toBeGreaterThanOrEqual(2);
+    expect(LABELS).not.toContain(MIC_CHIP_COPY.resumeLabel);
     expect(MIC_CHIP_COPY.pausedLine).toMatch(/^I'm not writing your mic\. I'm still/);
     expect(MIC_CHIP_COPY.pausedLine).not.toMatch(NO_CONTRACTION);
     expect(MIC_CHIP_COPY.pausedLine).not.toMatch(BANNED_WORDS);
@@ -221,8 +218,8 @@ describe('meetings copy deck', () => {
   });
 
   it('keeps the session brief to the action line', () => {
-    expect(SESSION_BRIEF_LINE).toContain('this action line and nothing else');
-    expect(SESSION_BRIEF_LINE).toContain('meeting title stay out');
+    expect(SESSION_BRIEF_LINE).toContain('Only this line goes to the session');
+    expect(SESSION_BRIEF_LINE).toContain('stays after you delete the meeting');
   });
 
   it('says the model download carries nothing from a call or a note', () => {
@@ -233,11 +230,6 @@ describe('meetings copy deck', () => {
     expect(line).toContain('574 MB');
     expect(line).toContain('on GitHub');
     expect(line).toContain('carries nothing from your calls or notes');
-  });
-
-  it('says Contacts is read for a thumbnail only', () => {
-    expect(CONTACTS_LINE).toContain('Only a guest');
-    expect(CONTACTS_LINE).toContain('thumbnail');
   });
 
   it('quotes the shipped strings word for word in the deck the lawyer reads', () => {
@@ -256,7 +248,6 @@ describe('meetings copy deck', () => {
         START_TRANSCRIBING_COPY.cancelLabel,
         START_TRANSCRIBING_COPY.startLabel,
       ].join(', '),
-      CONTACTS_LINE,
       SESSION_BRIEF_LINE,
       modelDownloadLineOf({ modelName: 'Whisper large-v3-turbo', sizeBytes: 601_882_624 }),
       prepareReportDisclosureOf({ words: 6420, providerLabel: PROVIDER }),

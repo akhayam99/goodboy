@@ -36,8 +36,8 @@ export const DiffBaseBranchRow = ({ projectId, repoPath, value, onDone }: Props)
   };
 
   return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <div className="flex min-w-0 items-center gap-3 text-meta">
+    <div className="flex min-w-0 flex-col gap-tight">
+      <div className="flex min-w-0 items-center gap-tight text-meta">
         <span className="shrink-0 text-foreground">Compare with</span>
         <BaseBranchSelect
           repoPath={repoPath}

@@ -5,19 +5,20 @@
 > **Not for** the Branch
 > page itself ([../navigation/branch-page.md](../navigation/branch-page.md)).
 
-There is no list page. The Runs tab, ⌘⌥A, a saved Runs address and every
-`lensPlace` call for `workflows` open the newest Lead of the session
-(`latestRunOf`, from `autoRootsOf`), else the newest run that is not archived.
-`lensPlace` resolves it when the place is built, so a press lands once and never
-shows a list in between. A place saved before this (Runs with no run open) is
-resolved the same way when it is restored (`withLatestRun` in `restoreLocation`).
-When the agents of the session were not loaded yet, or the place came from a call
-that names no run, `RunsLanding` waits on the agents and replaces the entry with
-the newest run, so Back never returns to an empty Runs page. It never acts while
-the page is hidden under an agent or a run page (`isShown`).
+The Runs tab, ⌘⌥A, a saved Runs address and every `lensPlace` call for `workflows`
+open the list of runs (`RunsLanding`, then `RunsList`), even when the session has
+one run. A click on a row opens that Lead or agent (`openSessionRun`). Nothing
+replaces the place with the newest run.
+
+`RunsList` shows every run that is not archived, from `useSessionRuns`, grouped
+**Needs you**, **Running**, **Idle** and **Finished** (`runGroupsOf`), with a state
+dot, kind, name, origin, state word, agent count and age. **Start a run** at the top
+opens the field. The Runs count in the tab is `sessionRunCountsOf`: it counts Lead
+roots and standalone agents that are not archived, and reads "N running" while any
+of them runs. It never counts the agents under a Lead.
 
 A session with no run shows the **Start a run** field alone, on the same place.
-With runs, **New** in the head opens the field there (`runs.start` in
+With runs, **Start a run** opens the field there (`runs.start` in
 `focus.returnRows`, written by `openStartRun` and cleared once the run starts).
 Going up from a Lead, an agent or a run lands on the Overview; the Runs crumb is
 gone, so a page is never two levels under it.
@@ -155,26 +156,17 @@ The router never adopts a workflow. Only a taken one counts;
 (`WorkflowSuggestion`). The `runs.defaultShape.*` keys are never read
 ([../versioning.md](../versioning.md#retired-state)).
 
-### The run kind chip
+### Switching a held run
 
-`RunKindChip` (`features/session/components/RunRoute/`) shows the stored route
-as the first chip of the settings line and on an agent's page
-(`runKindOfRoute`). Its popover holds the why, the count of
-`rules.planChanges`, the closeness and the other kinds (`runKindChoicesOf`). A
-pick calls `changeRunRoute`.
+`switchHeldRun` (the hold card's switch action, `useHoldActions`) calls
+`changeRunRoute` to start the held run again as a workflow.
 
-The popover follows the run (`runKindPhaseOf`): read only while a step runs or
-the orchestrator decides, **Restart as** once the run stopped, failed or
-blocked, **Start a new run as** once it finished.
-
-- Follow or Adapt, and a new preset before the first step, only rewrite
-  `rules.route` and the run's `processText`.
-- A change after work started refuses while a step is going, else calls
-  `startRoutedRun` with the findings (`runFindingsOf`).
-- On a stopped run the first run is then closed, so two
-  runs never edit one branch. On a finished run, or an agent that finished,
-  nothing is written to the first (`route.changedTo` is only parsed, for older
-  runs).
+- The same workflow changes nothing. A step still going refuses the change.
+- Else it calls `startRoutedRun` with the findings of the first run
+  (`runFindingsOf`) and its guidance.
+- The first run is then closed, so two runs never edit one branch. If it can't
+  be closed, the new run keeps going and the failure offers a retry that ends
+  only the old run (`OldRunLeftError`).
 
 ## Opening a run
 

@@ -89,12 +89,12 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('BackupPage', () => {
-  it('lists the export groups and the never-included block', () => {
+  it('lists the export groups and folds the never-included list', () => {
     render(<BackupPage />);
 
     screen.getByText('Workspaces');
     screen.getByText('Folder paths');
-    screen.getByText('Never included');
+    fireEvent.click(screen.getByRole('button', { name: 'Never included' }));
     screen.getByText('API keys and tokens');
   });
 

@@ -59,4 +59,9 @@ export const DRAWER_KINDS = {
   'file-diff': WIDE_READER,
   'identifier-peek': WIDE_READER,
   'lead-notes': READER,
+  'calendar-event': READER,
+  'calendar-more': READER,
+  'calendar-add': READER,
+  'calendar-meeting': READER,
+  'calendar-notes': READER,
 } as const satisfies Record<DrawerKind, DrawerKindRow>;

@@ -270,7 +270,7 @@ describe('the terminal keys inside the session drawer', () => {
       .map((tab) => tab.cwd);
     expect(cwds).toContain('/work');
     expect(store.getState().drawer?.kind).toBe('terminal');
-    expect(screen.queryByRole('combobox', { name: 'New terminal in' })).toBeNull();
+    expect(screen.queryByRole('combobox', { name: 'New terminal' })).toBeNull();
   });
 });
 

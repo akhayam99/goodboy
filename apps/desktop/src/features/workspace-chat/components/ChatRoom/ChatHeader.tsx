@@ -3,9 +3,8 @@ import { IconButton, PageHeader, RevealRegion, TruncatedText } from '@goodboy/ui
 import { Plus } from '@goodboy/ui/icons';
 import type { ChatSummary, SessionId } from '@goodboy/types';
 import type { ChatSessions } from '../../hooks/useChatSessions';
-import { PlaceMeaning } from '../../../../shared/components/PlaceMeaning';
-import { openPlaceChapter } from '../../../settings/openPlaceChapter';
-import { ChatHeaderDelete } from './ChatHeaderDelete';
+import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
+import { ChatHeaderMenu } from './ChatHeaderMenu';
 import { ChatSessionsChip } from './ChatSessionsChip';
 
 type Props = {
@@ -34,9 +33,6 @@ export const ChatHeader = ({
           page="chat"
           animationClassName=""
           title={<TruncatedText>{title}</TruncatedText>}
-          description={
-            chat === null ? <PlaceMeaning place="chat" onOpenGuide={openPlaceChapter} /> : undefined
-          }
           actions={
             <>
               {linked.stage === null || linked.entries.length < 2 ? null : (
@@ -55,9 +51,10 @@ export const ChatHeader = ({
                   onClick={onNewChat}
                 />
               )}
-              {chat === null ? null : <ChatHeaderDelete chat={chat} onRemoved={onRemoved} />}
+              {chat === null ? null : <ChatHeaderMenu chat={chat} onRemoved={onRemoved} />}
             </>
           }
+          guide={<PageGuideButton place="chat" />}
         />
       </header>
     }

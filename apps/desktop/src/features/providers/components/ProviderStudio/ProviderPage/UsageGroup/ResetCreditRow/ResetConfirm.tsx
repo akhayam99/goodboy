@@ -16,7 +16,7 @@ const TITLE = 'Use your free reset now?';
 export const ResetConfirm = ({ advice, nowMs, isBusy, onCancel, onConfirm }: Props) => (
   <div role="group" aria-label={TITLE}>
     <Notice tone="warning" placement="inline" title={TITLE} body={normalBody({ advice, nowMs })}>
-      <div className="flex w-full flex-col gap-3">
+      <div className="flex w-full flex-col gap-default">
         <div className="flex gap-2">
           <ResetSummaryBox label="Now" value={nowSummary({ advice })} />
           <ResetSummaryBox label="After" value="5h 0% · week 0%" />

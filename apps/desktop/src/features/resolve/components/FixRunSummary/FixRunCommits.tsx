@@ -26,7 +26,7 @@ export const FixRunCommits = ({ sessionId, mountId, view, commits }: Props) => {
         <p className="text-body text-muted-foreground">{FIX_RUN_COPY.noCommit}</p>
       ) : (
         commits.map((commit) => (
-          <div key={commit.sha} className="flex min-w-0 flex-col gap-0.5">
+          <div key={commit.sha} className="flex min-w-0 flex-col gap-tight">
             <ResolverCommitLine
               sessionId={sessionId}
               mountId={mountId}

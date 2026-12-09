@@ -23,7 +23,7 @@ export const VersionsView = ({ sessionId, slotKey, back, onBack }: Props) => {
   }, [loadSlotHistory, sessionId, slotKey]);
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-default">
       {back === undefined ? null : <DrawerBackLink back={back} />}
       <SlotHistoryPanel
         renderAsMarkdown={slotKey !== 'goal'}

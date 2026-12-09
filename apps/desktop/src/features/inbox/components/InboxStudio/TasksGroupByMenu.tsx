@@ -34,14 +34,14 @@ export const TasksGroupByMenu = ({ groupBy, onGroupBy }: Props) => {
       dropdown={dropdown}
       trigger={
         <Button
-          variant="secondary"
-          size="sm"
+          variant="quiet"
+          size="xs"
           aria-haspopup="menu"
           aria-expanded={dropdown.open}
           onClick={dropdown.toggle}
           className={cn(dropdown.open && 'bg-selected')}
         >
-          {`${NAMES.groupBy}: ${TASK_GROUP_BY_LABEL[groupBy]}`}
+          {`${NAMES.groupBy} ${TASK_GROUP_BY_LABEL[groupBy]}`}
         </Button>
       }
     >

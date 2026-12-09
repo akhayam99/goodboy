@@ -25,17 +25,9 @@ const NEEDS: StateNodeSpec = {
 };
 
 describe('StateNode', () => {
-  it('reserves the slot and draws no ring for an idle row', () => {
-    render(<StateNode node={IDLE} hasEmptySlot />);
-
-    expect(screen.getByTestId('state-node-slot').getAttribute('aria-hidden')).toBe('true');
-    expect(screen.queryByRole('img')).toBeNull();
-  });
-
-  it('keeps the ring of an idle node where the caller asks for no empty slot', () => {
+  it('keeps the ring of an idle node', () => {
     render(<StateNode node={IDLE} isNamed />);
 
-    expect(screen.queryByTestId('state-node-slot')).toBeNull();
     expect(screen.getByRole('img').getAttribute('aria-label')).toBe('Open');
   });
 

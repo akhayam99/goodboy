@@ -298,7 +298,7 @@ describe('ScriptRow service', () => {
       portHolder: 'payments-api · hl/ledger-rounding holds it',
     });
 
-    expect(screen.getByText(':5005 in use')).toBeDefined();
+    expect(screen.getByText('in use')).toBeDefined();
     expect(screen.getByRole('button', { name: 'Run dev' }).hasAttribute('disabled')).toBe(false);
   });
 });

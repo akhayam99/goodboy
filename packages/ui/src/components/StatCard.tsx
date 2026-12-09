@@ -56,7 +56,7 @@ export const StatCard = ({
     unit === undefined ? (
       <span className={cn(PIN_TO_BOTTOM, valueClass)}>{value}</span>
     ) : (
-      <span className={cn(PIN_TO_BOTTOM, 'flex min-w-0 items-baseline gap-2')}>
+      <span className={cn(PIN_TO_BOTTOM, 'flex min-w-0 items-baseline gap-tight')}>
         <span className={valueClass}>{value}</span>
         <span className="min-w-0 truncate text-ui text-muted-foreground">{unit}</span>
       </span>
@@ -76,7 +76,7 @@ export const StatCard = ({
           {icon}
         </span>
       ) : null}
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-tight">
         <div data-stat-label="" className="min-w-0">
           <Eyebrow label={label} className="line-clamp-2" />
         </div>
@@ -98,9 +98,9 @@ export const StatCard = ({
   );
 
   const shell = cn(
-    icon && tint ? 'flex items-start gap-3' : 'flex flex-col gap-1',
-    'rounded-lg border bg-subtle px-4 py-3',
-    alert ? warningTint.border : 'border-border-soft',
+    icon && tint ? 'flex items-start gap-default' : 'flex flex-col gap-tight',
+    'rounded-lg bg-fill p-default',
+    alert === true && cn('ring-1 ring-inset', warningTint.ring),
     className,
   );
 
@@ -113,7 +113,7 @@ export const StatCard = ({
         className={cn(
           shell,
           'text-left motion-safe:transition-colors hover:bg-hover',
-          isPressed === true && 'border-border bg-selected',
+          isPressed === true && 'bg-selected',
           FOCUS_RING,
         )}
       >

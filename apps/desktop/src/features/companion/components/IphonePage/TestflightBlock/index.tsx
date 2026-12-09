@@ -53,7 +53,7 @@ export const TestflightBlock = ({ link }: Props) => {
       ariaLabel="Get Goodboy for iPhone"
       headingLevel={2}
     >
-      <div className="flex flex-wrap items-start gap-6">
+      <div className="flex flex-wrap items-start gap-default">
         {svg === null ? null : (
           <div
             data-testflight-qr=""
@@ -61,14 +61,14 @@ export const TestflightBlock = ({ link }: Props) => {
             dangerouslySetInnerHTML={{ __html: svg }}
           />
         )}
-        <div className="flex min-w-0 max-w-[22rem] flex-1 flex-col gap-3">
+        <div className="flex min-w-0 max-w-[22rem] flex-1 flex-col gap-default">
           <p className="text-meta text-muted-foreground">
             Decide what needs you from your pocket while this Mac keeps working. The iPhone talks to
             this Mac only.
           </p>
           {isQrFailed ? <Notice tone="danger" placement="inline" title={QR_FAILED} /> : null}
           <NumberedSteps steps={STEPS} className="text-ui text-foreground" />
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-tight">
             <CopyButton value={link} label="Copy link">
               Copy link
             </CopyButton>

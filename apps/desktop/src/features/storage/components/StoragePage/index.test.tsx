@@ -6,7 +6,7 @@ import type { ArtifactId, SessionId, WorkspaceId } from '@goodboy/types';
 import { aProject } from '@goodboy/types/testing';
 import type { StorageArtifact, StorageFolder } from '../../../../store/slices/storage/types';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
-import { peekGuideChapter } from '../../../settings/components/GuideStudio/guideChapterRequest';
+import { peekGuideChapter } from '../../../../shared/navigation/guideChapterRequest';
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.now();
@@ -229,7 +229,7 @@ describe('StoragePage', () => {
 
     const history = screen.getByRole('region', { name: 'Transcripts and app data' });
     const rowBytes = 212 + 18 + (187 + 204);
-    within(history).getByText(`Transcripts and app data · ${rowBytes} MB`);
+    within(history).getByText(`${rowBytes} MB`);
   });
 
   it('keeps the saved versions row when a folder size read is rejected', () => {
@@ -347,12 +347,11 @@ describe('StoragePage', () => {
     expect(state.undoStorageRemoval).toHaveBeenCalledTimes(1);
   });
 
-  it('puts Remove and its sentence in the Worktrees header and the row menu in a hover cell', () => {
+  it('puts Remove in the Worktrees header and the row menu in a hover cell', () => {
     render(<StoragePage />);
 
     const header = screen.getByRole('region', { name: 'Worktrees' });
     expect(within(header).getByRole('button', { name: /Remove 1 safe folder ·/ })).toBeDefined();
-    expect(within(header).getByText(/Folders with changes are skipped/)).toBeDefined();
     const cells = document.querySelectorAll('[data-slot="worktree-row-actions"]');
     expect(cells.length).toBeGreaterThan(0);
   });
@@ -475,7 +474,7 @@ describe('StoragePage', () => {
   it('lists artifacts of deleted sessions and says why a row is not suggested', () => {
     render(<StoragePage />);
 
-    const section = screen.getByRole('region', { name: 'Artifacts from deleted sessions' });
+    const section = screen.getByRole('region', { name: 'Deleted sessions' });
     expect(within(section).getAllByTestId('storage-artifact-row')).toHaveLength(3);
     expect(within(section).getByText(/used recently, not suggested/)).toBeDefined();
     expect(within(section).getByText(/deleted under 30 days ago/)).toBeDefined();
@@ -483,7 +482,7 @@ describe('StoragePage', () => {
 
   it('bulk deletes only unused artifacts after a confirm', () => {
     render(<StoragePage />);
-    const section = screen.getByRole('region', { name: 'Artifacts from deleted sessions' });
+    const section = screen.getByRole('region', { name: 'Deleted sessions' });
 
     fireEvent.click(within(section).getByRole('button', { name: /Delete 1 unused/ }));
     const confirm = within(section).getByRole('group', { name: /Delete 1 artifact/ });
@@ -612,13 +611,13 @@ describe('StoragePage', () => {
       const sections = Array.from(document.querySelectorAll('section[aria-label]')).map((node) =>
         node.getAttribute('aria-label'),
       );
-      expect(sections.slice(0, 2)).toEqual(['Worktrees', 'Branches']);
+      expect(sections.slice(0, 2)).toEqual(['Worktrees', 'Branch cleanup']);
       unmount();
 
       Object.assign(state, { storageScope: { kind: 'removed' } });
       render(<StoragePage />);
 
-      expect(screen.queryByRole('region', { name: 'Branches' })).toBeNull();
+      expect(screen.queryByRole('region', { name: 'Branch cleanup' })).toBeNull();
     });
 
     it('reads the branches of the scope again with the sizes on Check again', () => {

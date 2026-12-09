@@ -25,8 +25,8 @@ export const SlackChannels = ({ workspaceId, slack }: Props) => {
   const followed = new Set(config.followedChannels.map((channel) => channel.id));
 
   return (
-    <div className="flex min-w-0 flex-col gap-2">
-      <div className="flex min-w-0 flex-col gap-2 rounded-lg border border-border-soft bg-subtle p-3">
+    <div className="flex min-w-0 flex-col gap-tight">
+      <div className="flex min-w-0 flex-col gap-tight rounded-lg bg-subtle p-default">
         {channels.map((channel) => (
           <Checkbox
             key={channel.id}

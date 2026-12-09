@@ -12,7 +12,6 @@ import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../../../../shared/compone
 import { StudioShell } from '../../../../../../../shared/components/StudioShell';
 import type { PaneFrame } from '../../../../../../../shared/types/paneFrame';
 import { OVERVIEW, overviewMetricsOf } from '../../../features/ImpactOverviewScene';
-import { PlaceMeaning } from '../../../../../../../shared/components/PlaceMeaning';
 import type { ImpactSceneMode } from './impactSceneMode';
 
 type Props = {
@@ -58,7 +57,6 @@ export const ImpactSceneBody = ({ mode }: Props) => {
       />
     ),
     tabs: <ImpactTabs value={mode === 'spend' ? 'spend' : 'overview'} onChange={noop} />,
-    description: <PlaceMeaning place="impact" onOpenGuide={noop} />,
   };
 
   return (

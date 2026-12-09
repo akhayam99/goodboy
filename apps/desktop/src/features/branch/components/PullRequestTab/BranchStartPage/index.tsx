@@ -79,7 +79,7 @@ export const BranchStartPage = ({
     );
   };
   return (
-    <div data-branch-start={step.state} className="@container flex min-w-0 flex-col gap-8">
+    <div data-branch-start={step.state} className="@container flex min-w-0 flex-col gap-section">
       {main()}
     </div>
   );

@@ -42,7 +42,6 @@ const record = (key: string, identifier: string): InboxRecord =>
 type RenderParams = {
   readonly rows: ReadonlyArray<StarredRow>;
   readonly records: ReadonlyArray<InboxRecord>;
-  readonly unstarredCount?: number;
 };
 
 const on = {
@@ -52,10 +51,9 @@ const on = {
   onActivate: vi.fn(),
   onUnstar: vi.fn(),
   onUnstarClosed: vi.fn(),
-  onUndoUnstar: vi.fn(),
 };
 
-const renderGroup = ({ rows, records, unstarredCount = 0 }: RenderParams) =>
+const renderGroup = ({ rows, records }: RenderParams) =>
   render(
     <ListGrid label="Task items" columns={TASK_COLUMNS} isGrouped>
       <InboxStarredGroup
@@ -64,7 +62,6 @@ const renderGroup = ({ rows, records, unstarredCount = 0 }: RenderParams) =>
         isExpanded={false}
         selectedKey={null}
         cursorKey={null}
-        unstarredCount={unstarredCount}
         {...on}
       />
     </ListGrid>,
@@ -82,22 +79,15 @@ describe('InboxStarredGroup', () => {
     expect(screen.queryByRole('button', { name: 'Unstar closed' })).toBeNull();
   });
 
-  it('offers Unstar closed once one is closed, then Undo', () => {
+  it('offers Unstar closed once one is closed', () => {
     const rows = [
       { issue: issue({}), record: record('jira:issue:j-142', 'NW-142') },
       { issue: issue({ externalId: 'j-44', identifier: 'OPS-44', state: 'done' }), record: null },
     ];
-    const view = renderGroup({ rows, records: [record('jira:issue:j-142', 'NW-142')] });
+    renderGroup({ rows, records: [record('jira:issue:j-142', 'NW-142')] });
 
     fireEvent.click(screen.getByRole('button', { name: 'Unstar closed' }));
     expect(on.onUnstarClosed).toHaveBeenCalledOnce();
-
-    view.unmount();
-    renderGroup({ rows: rows.slice(0, 1), records: [], unstarredCount: 1 });
-
-    expect(screen.getByText('Unstarred 1 closed issue')).toBeDefined();
-    fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
-    expect(on.onUndoUnstar).toHaveBeenCalledOnce();
   });
 
   it('caps a long starred list at five rows', () => {
@@ -107,6 +97,6 @@ describe('InboxStarredGroup', () => {
     renderGroup({ rows: [], records });
 
     expect(screen.getAllByRole('option')).toHaveLength(5);
-    expect(screen.getByRole('button', { name: 'Show all' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Show all 7' })).toBeDefined();
   });
 });

@@ -8,6 +8,7 @@ import { calendarRoleOf } from '../../../store/slices/calendar/calendarRoleOf';
 import { CalendarRoleList } from './CalendarRoleList';
 import { CalendarSourceRow } from './CalendarSourceRow';
 import { disconnectCalendarSource } from './disconnectCalendarSource';
+import { sourceNameOf } from './sourceNameOf';
 import { useCalendarList } from './hooks/useCalendarList';
 
 type Props = {
@@ -52,22 +53,20 @@ export const ConnectedCalendarSource = ({ source }: Props) => {
     facts: [
       source.kind === 'ics' ? source.host : null,
       countLineOf({ calendars: listing.calendars, isLoading: listing.isLoading }),
-      'read only',
     ],
   });
 
   return (
-    <div data-calendar-source={source.id} className="flex min-w-0 flex-col gap-6">
-      <div className="flex min-w-0 flex-col gap-2">
-        <Band>
+    <div data-calendar-source={source.id} className="flex min-w-0 flex-col gap-section">
+      <div className="flex min-w-0 flex-col gap-tight">
+        <Band variant="card">
           <CalendarSourceRow
-            label={source.kind === 'ics' ? 'Calendar link' : 'This Mac'}
-            primary={source.label}
+            primary={sourceNameOf({ source, isLong: true })}
             secondary={facts}
             action={
               isConfirming ? null : (
-                <Button size="sm" variant="quiet" onClick={() => setIsConfirming(true)}>
-                  Disconnect calendars
+                <Button size="sm" variant="ghost-danger" onClick={() => setIsConfirming(true)}>
+                  Disconnect
                 </Button>
               )
             }
@@ -77,13 +76,13 @@ export const ConnectedCalendarSource = ({ source }: Props) => {
           <InlineConfirm
             role="danger"
             icon={<Unlink size={ICON_SIZE.control} aria-hidden />}
-            title={`Disconnect ${source.label}?`}
+            title={`Disconnect ${sourceNameOf({ source })}?`}
             description={
               source.kind === 'ics'
-                ? 'Its calendars leave Goodboy and the link is taken off the Keychain. Paste the link again to bring them back.'
-                : 'Its calendars leave Goodboy. The calendars stay on this Mac.'
+                ? 'Removes the link and its calendars from Goodboy.'
+                : 'Removes them from Goodboy. They stay on this Mac.'
             }
-            confirmLabel="Disconnect calendars"
+            confirmLabel="Disconnect"
             isBusy={isRemoving}
             note={error}
             onConfirm={disconnect}
@@ -95,7 +94,7 @@ export const ConnectedCalendarSource = ({ source }: Props) => {
         ) : null}
       </div>
       <CalendarRoleList
-        label="What each calendar shows"
+        label="Calendars"
         calendars={listing.calendars}
         failure={listing.error ?? listing.failures[0]?.message ?? null}
         isLoading={listing.isLoading}

@@ -18,7 +18,7 @@ export const BriefItems = ({
   removeLabel,
   onRemove,
 }: Props) => (
-  <div className="flex flex-col gap-2">
+  <div className="flex flex-col gap-tight">
     <span className="text-meta text-muted-foreground">{label}</span>
     {items.length === 0 ? (
       <p className="text-meta text-faint-foreground">{emptyLabel}</p>
@@ -27,7 +27,7 @@ export const BriefItems = ({
         {items.map((item) => (
           <li
             key={item}
-            className="group flex min-w-0 items-start gap-2 rounded-md py-0.5 pl-2 pr-0.5 hover:bg-hover"
+            className="group flex min-w-0 items-start gap-tight rounded-md py-0.5 pl-2 pr-0.5 hover:bg-hover"
           >
             <span
               className={cn(

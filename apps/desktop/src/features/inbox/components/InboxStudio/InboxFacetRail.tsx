@@ -7,11 +7,10 @@ import {
   Inbox,
   MessagesSquare,
   Star,
-  TriangleAlert,
   type IconGlyph,
 } from '@goodboy/ui/icons';
 import type { Project } from '@goodboy/types';
-import { Button, FacetRail, FacetRow, FacetSection, ICON_SIZE, StatusDot } from '@goodboy/ui';
+import { Button, FacetRail, FacetRow, FacetSection, StatusDot } from '@goodboy/ui';
 import { NAMES } from '../../../../shared/utils/names';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { IntegrationGlyph } from '../../../../shared/components/IntegrationGlyph';
@@ -33,7 +32,6 @@ type Props = {
   readonly counts: InboxFacetCounts;
   readonly connected: ReadonlyArray<InboxProvider>;
   readonly loading: Readonly<Record<InboxProvider, boolean>>;
-  readonly errors: Readonly<Record<InboxProvider, string | null>>;
   readonly projects?: ReadonlyArray<Project>;
   readonly onFiltersChange: (filters: InboxFilters) => void;
   readonly onClearFilters: () => void;
@@ -68,18 +66,9 @@ const TYPE_PRESENTATION = {
 
 type SourceTrailingParams = {
   readonly isLoading: boolean;
-  readonly error: string | null;
 };
 
-const sourceTrailing = ({ isLoading, error }: SourceTrailingParams) => {
-  if (error != null) {
-    return (
-      <span className="flex shrink-0 items-center gap-1 text-chip text-faint-foreground">
-        <TriangleAlert size={ICON_SIZE.row} aria-hidden className="text-warning" />
-        Didn&apos;t load
-      </span>
-    );
-  }
+const sourceTrailing = ({ isLoading }: SourceTrailingParams) => {
   if (isLoading) {
     return <StatusDot tone="neutral" size="sm" pulsing ariaLabel="Loading" role="status" />;
   }
@@ -91,7 +80,6 @@ export const InboxFacetRail = ({
   counts,
   connected,
   loading,
-  errors,
   projects = [],
   onFiltersChange,
   onClearFilters,
@@ -123,7 +111,6 @@ export const InboxFacetRail = ({
               count={counts.source[provider]}
               trailing={sourceTrailing({
                 isLoading: loading[provider],
-                error: errors[provider],
               })}
               isSelected={filters.source === provider}
               onClick={() =>
@@ -136,7 +123,7 @@ export const InboxFacetRail = ({
           ))}
         </FacetSection>
       ) : null}
-      <FacetSection label="Show">
+      <FacetSection label="State">
         {SHOWN_VIEWS.map((view) => (
           <FacetRow
             key={view}

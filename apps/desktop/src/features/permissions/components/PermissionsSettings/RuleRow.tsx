@@ -23,7 +23,7 @@ export const RuleRow = ({ rule, activeProviders, onRemove }: Props) => {
   const where = rule.scope === 'global' ? 'All workspaces' : 'This workspace';
 
   return (
-    <div className="flex min-w-0 items-center gap-3 px-3 py-2">
+    <div className="flex min-w-0 items-center gap-tight px-3 py-2">
       <span
         className={cn(
           'inline-flex w-14 shrink-0 items-center gap-1 text-meta',

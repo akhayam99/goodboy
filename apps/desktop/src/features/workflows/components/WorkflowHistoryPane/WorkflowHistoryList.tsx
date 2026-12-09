@@ -40,7 +40,7 @@ export const WorkflowHistoryList = ({ workflowName, runs, onOpenRun }: Props) =>
     .map((run) => ({ run, state: runHistoryState({ run }) }))
     .filter(({ state }) => !hasFilter || isShownBy({ filter, key: state.key }));
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-default">
       {hasFilter ? (
         <SegmentedTabs
           ariaLabel="Show runs"

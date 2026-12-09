@@ -36,7 +36,7 @@ export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
       role="dialog"
       ariaLabel="Spend"
       anchorClassName="inline-flex min-w-0"
-      className="flex flex-col gap-3 p-3"
+      className="flex flex-col gap-default p-default"
       trigger={
         <Button
           size="xs"
@@ -51,14 +51,14 @@ export const LeadSpendChip = ({ session, treeId, facts, figures }: Props) => {
         </Button>
       }
     >
-      <div data-spend-total="" className="flex items-baseline justify-between gap-3">
+      <div data-spend-total="" className="flex items-baseline justify-between gap-tight">
         <span className="text-meta text-muted-foreground">{figures.totalLabel}</span>
         <span className="tabular-nums text-heading text-foreground">{figures.chip}</span>
       </div>
       {figures.rows.length === 0 ? null : (
         <ul className="flex flex-col gap-0.5 text-meta tabular-nums">
           {figures.rows.map((row) => (
-            <li key={row.key} className="flex items-baseline justify-between gap-3">
+            <li key={row.key} className="flex items-baseline justify-between gap-tight">
               <span className="min-w-0 truncate text-muted-foreground">{row.label}</span>
               <span
                 className={cn(

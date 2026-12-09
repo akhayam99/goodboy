@@ -135,7 +135,7 @@ describe('keyboard, QuickActionsPopover arrow / tab navigation', () => {
     expect(onSelect).toHaveBeenCalledWith(items[1]);
   });
 
-  it('ArrowUp wraps active index back (stays at 0 from 0)', () => {
+  it('ArrowUp stays on the first item', () => {
     const onSelect = vi.fn();
     render(
       <QuickActionsPopover items={items} emptyHint="" onSelect={onSelect} onDismiss={vi.fn()} />,

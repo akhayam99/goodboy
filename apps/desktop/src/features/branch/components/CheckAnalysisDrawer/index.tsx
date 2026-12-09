@@ -121,7 +121,7 @@ export const CheckAnalysisDrawer = ({ sessionId, mountId, checkUrl, onClose }: P
       {agent === null || analysis === null ? (
         <p className="text-body text-muted-foreground">This analysis is no longer available.</p>
       ) : (
-        <div className="flex min-w-0 flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-section">
           <AnalysisHeader
             agent={agent}
             isRunning={analysis.isRunning}
@@ -154,7 +154,7 @@ export const CheckAnalysisDrawer = ({ sessionId, mountId, checkUrl, onClose }: P
             ) : (
               <div
                 key={proposalLanding.fadeKey}
-                className="flex min-w-0 flex-col gap-3"
+                className="flex min-w-0 flex-col gap-default"
                 {...proposalLanding.fade}
               >
                 <ProposedFix

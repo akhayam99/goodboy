@@ -68,7 +68,7 @@ export const NeedsYouSessionRow = ({
         }}
         onBlur={onHoverLeave}
         className={cn(
-          'flex w-full items-start gap-2 px-3 py-3 text-left transition-colors',
+          'flex w-full items-start gap-2 px-3 py-2 text-left transition-colors',
           ROW_INTERACTIVE,
         )}
       >

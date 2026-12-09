@@ -132,7 +132,7 @@ describe('autoTreeLive', () => {
     };
     const facts = autoTreeLive({ ...base, view: blocked, rootTurn: null });
     expect(facts).toMatchObject({ state: 'failed', phrase: AUTO_STALE_DECIDE_TEXT });
-    expect(idsOf(facts)).toEqual(['retry', 'viewTranscript']);
+    expect(idsOf(facts)).toEqual(['retry']);
   });
 
   it('offers the limit or Stop, not Retry, for a tree blocked at the budget', () => {
@@ -236,7 +236,6 @@ describe('autoTreeLive', () => {
     const blocked = { ...view, tree: { ...view.tree, blockedReason: AUTO_STALE_DECIDE_TEXT } };
     expect(idsOf(autoTreeLive({ ...base, view: blocked, rootTurn: null }))).toEqual([
       'retry',
-      'viewTranscript',
       'stopAuto',
     ]);
   });

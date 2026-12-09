@@ -40,15 +40,6 @@ type Props = {
   readonly onToggleStar: (record: InboxRecord) => void;
 };
 
-type PositionParams = {
-  readonly cursorIndex: number;
-  readonly firstVisible: number;
-  readonly total: number;
-};
-
-const positionOf = ({ cursorIndex, firstVisible, total }: PositionParams): string =>
-  `${(cursorIndex === -1 ? firstVisible : cursorIndex) + 1} of ${total}`;
-
 export const TaskGroupRows = ({
   label,
   name = label,
@@ -95,10 +86,10 @@ export const TaskGroupRows = ({
   const cursorRow = rendered.find((record) => record.key === cursorKey);
   const foot = (() => {
     if (isCapped) {
-      return <TaskGroupFoot isExpanded={false} onClick={onExpand} />;
+      return <TaskGroupFoot isExpanded={false} total={total} onClick={onExpand} />;
     }
     if (isExpanded && canCollapse && records.length > TASK_GROUP_CAP) {
-      return <TaskGroupFoot isExpanded onClick={onCollapse} />;
+      return <TaskGroupFoot isExpanded total={total} onClick={onCollapse} />;
     }
     return null;
   })();
@@ -111,10 +102,8 @@ export const TaskGroupRows = ({
       isListbox={records.length > 0}
       headingLevel={2}
       isSticky={isVirtual}
-      action={
-        isVirtual ? positionOf({ cursorIndex, firstVisible: range.firstVisible, total }) : action
-      }
-      {...(isVirtual ? {} : { count: total })}
+      action={action}
+      count={total}
       {...(cursorRow === undefined
         ? {}
         : { activeDescendant: inboxOptionId({ key: cursorRow.key }) })}
@@ -133,7 +122,6 @@ export const TaskGroupRows = ({
                     placement="inline"
                     role="status"
                     title={line.failure.title}
-                    body={line.failure.body}
                     detail={line.failure.detail}
                     actions={
                       <Button variant="secondary" size="xs" onClick={line.onAction}>

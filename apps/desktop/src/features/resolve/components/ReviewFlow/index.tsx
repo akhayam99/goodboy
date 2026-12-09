@@ -503,7 +503,7 @@ export const ReviewFlow = ({ session, mountId = null, push }: Props) => {
     }
     return (
       <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-        <ScrollFade className="min-h-0 flex-1" viewportClassName="pb-5" fadeSize="h-6">
+        <ScrollFade className="min-h-0 flex-1" viewportClassName="pb-inset" fadeSize="h-6">
           <div ref={listRef}>
             <ReviewList
               sessionId={sessionId}

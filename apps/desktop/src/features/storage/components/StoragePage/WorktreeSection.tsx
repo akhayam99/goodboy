@@ -171,7 +171,7 @@ export const WorktreeSection = ({ scope }: Props) => {
         hint={
           filter === 'review' && suggested.length === 0
             ? `No clean folder has been idle for over ${suggestAfterDays} days.`
-            : `Clean folders idle for over ${suggestAfterDays} days. Folders with changes are skipped.`
+            : `Idle for over ${suggestAfterDays} days.`
         }
         action={
           <div className="flex items-center gap-2">
@@ -195,7 +195,7 @@ export const WorktreeSection = ({ scope }: Props) => {
         }
       />
       <StorageOutcomeNotice />
-      <Band>
+      <Band variant="card">
         {groups.length === 0 ? (
           <p className="px-2 py-2 text-meta text-muted-foreground">{EMPTY_COPY[filter]}</p>
         ) : (

@@ -7,6 +7,6 @@ export const BranchTabActionsSlot = ({ onSlot }: Props) => (
     ref={onSlot}
     data-slot="branch-tab-actions"
     data-head-folds=""
-    className="flex min-h-9 min-w-0 shrink-0 flex-wrap items-center gap-2 empty:hidden"
+    className="flex min-h-9 min-w-0 shrink-0 flex-wrap items-center gap-tight empty:hidden"
   />
 );

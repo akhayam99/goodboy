@@ -17,7 +17,7 @@ import {
 } from '../../../../../../store/storyHarness';
 import { runA11yCheck } from '../../../../../../__tests__/a11y/utils';
 import { clearSceneInvoke } from '../../../../../../test/sceneInvoke';
-import { clearGuideChapter } from '../../../../../../features/settings/components/GuideStudio/guideChapterRequest';
+import { clearGuideChapter } from '../../../../../../shared/navigation/guideChapterRequest';
 import { MOCK_SCENES } from '../../../registry';
 import { U26S_GUIDE_SCENES } from './GuideChapterScene';
 

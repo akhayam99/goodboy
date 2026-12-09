@@ -40,7 +40,7 @@ export const SessionsToFinish = ({ facts, size }: Props) => {
             <div className="flex min-w-0 items-center justify-between gap-3">
               <StageLegend segments={segments} />
               {size === 'L' ? (
-                <Button size="xs" variant="quiet" onClick={openBoard}>
+                <Button size="xs" variant="quiet" isFlush onClick={openBoard}>
                   Open {NAMES.board}
                 </Button>
               ) : null}

@@ -9,8 +9,8 @@ type Props = {
 };
 
 export const CliGroup = ({ info, autoUpdate }: Props) => (
-  <div className="flex flex-col gap-6">
-    <Band label="Account" ariaLabel="Account">
+  <div className="flex flex-col gap-section">
+    <Band variant="card" label="Account" ariaLabel="Account">
       <CliRow info={info} />
     </Band>
     <CliUpdateNotice providerId={info.id} autoStart={autoUpdate} />

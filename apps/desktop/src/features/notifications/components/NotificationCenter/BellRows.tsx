@@ -25,12 +25,12 @@ export const BellRows = ({
   if (isLoading) {
     return (
       <div
-        className="flex flex-col gap-3 px-3 py-3"
+        className="flex flex-col gap-default px-3 py-default"
         role="status"
         aria-label="Loading notifications"
       >
         {Array.from({ length: 4 }).map((_, index) => (
-          <div key={index} className="flex items-center gap-2">
+          <div key={index} className="flex items-center gap-tight">
             <Skeleton className="size-3.5 shrink-0 rounded-full" />
             <Skeleton className="h-3 w-2/3 rounded-sm" />
           </div>

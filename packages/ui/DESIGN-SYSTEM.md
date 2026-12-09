@@ -250,9 +250,7 @@ button stretched over the row opens it, and the inner controls sit above it.
 A card shaped row passes `radius="lg"` so the focus ring follows its corners.
 A `role="button"` div with its own key handler and propagation stopping is not
 another pattern. A rail entry is a `SelectableRow`; the row never indents
-itself: every child list under a rail heading takes `PANE_RHYTHM.navRail.nest`,
-so child icons line up under the parent label and every nested list indents by
-one step. The Settings navigation rows are one 28px line of icon and word
+itself. The Settings navigation rows are one 28px line of icon and word
 (`SettingsNavRow` in the desktop app), a 6px `StatusDot` at the end names a
 row that needs attention, and the sentence lives on the page.
 
@@ -425,16 +423,29 @@ is a named region with a hour line per hour, a `bg-subtle` tint for a weekend
 and a faint primary tint for today. The now line is a 2px `bg-primary` line at the local `z-10`, over every block and under the sticky head, with a background halo, solid
 over every day and with its dot over today; `danger` never marks time.
 
-A block sits at its start and spans its length at 52px an hour, as a tinted
-`bg-background` mix of its identity colour behind a 6px `StatusDot`, two lines
-of title and the start time (`blockDensityOf`: title and time on one row under 42px, one title line over the time under 58px, two title lines above), and a lane under 104px drops the time on a row. On a stack the time never truncates: it is the full range, or the start time under 120px, and marks drop at 140px and the state word at 190px (a dot stays), so a time is never clipped. `isQuiet` drops the tint for a
-block that only says Busy. `phase` and `reply` set the look through `blockLookOf`: past is transparent with `muted-foreground` text (never an opacity, so it keeps 4.5:1), live is a `primary` edge with a pulse and Join, soon a `warning` edge with its minutes and Join, waiting a dashed `primary-edge` edge, maybe a dashed neutral edge on a light tint, declined and cancelled struck and muted. `rangeLabel` replaces the start time on a stack, the title always owns its row and never shares it with a word: the state is a word after the time on a stack or tall block and a mark with a tooltip on a block under 42px or a lane under 104px, and `hasCallLink`, transcript and report draw icon marks with a tooltip on the time row; `hasCallLink` draws the link mark and `isJoinable` with `onJoin` draws Join from a stack up, over 176px of lane. `blockLayoutOf` places overlaps:
-blocks that start within 10 minutes sit side by side (two lanes in Week, four
-in Day, never under 76px a lane), a block that starts later cascades over the
-earlier one indented 14% a level, and what does not fit folds into a 30px `+N`
-chip that calls `onMore`. With `onSelect` each block is a button named by its
-`ariaLabel` that hands back its element, so a card can anchor to it, and
-`selectedKey` marks the open one. The viewport opens at `scrollToMinute` and
+A meeting chip sits at its start and spans its length at 52px an hour, as a tinted
+`bg-background` mix of its identity colour behind a 6px `StatusDot`. It is always
+one line: the title truncates and the start time follows it, and the full text
+(title, range, state) is the tooltip of the chip. A lane under 104px drops the
+time and under 72px the dot. The state is a dot mark with a tooltip, never a
+word. `hasCallLink` draws the link mark at rest, and transcript and report marks
+follow the time; marks drop
+under 60px of lane. `isJoinable` with `onJoin` draws Join on a chip over 42px
+tall and 176px of lane. `phase` and `reply` set the look through `blockLookOf`:
+past is transparent with `muted-foreground` text (never an opacity, so it keeps
+4.5:1), live is a `primary` edge with a pulse and Join, soon a `warning` edge
+with its minutes and Join, waiting a dashed `primary-edge` edge, maybe a dashed
+neutral edge on a light tint, declined and cancelled struck and muted. A block
+with `isBand` (busy and focus time) is a `bg-subtle` band the full width of the
+day behind the meetings: it never takes a lane, it names itself only where no
+meeting covers it, and its tooltip says the rest. `blockLayoutOf` places the
+meetings: blocks that overlap sit side by side (two lanes in Week, four in Day,
+never under 76px a lane), and what does not fit folds into a 30px `+N` chip that
+calls `onMore` and names each hidden meeting in its tooltip. All day events sit
+in one row above the grid: the first of a day shows and the rest fold into a
+`+N` that calls `onMore` with their keys. With `onSelect` each block is a button
+named by its `ariaLabel` that hands back its element, so a card can anchor to it,
+and `selectedKey` marks the open one. The viewport opens at `scrollToMinute` and
 again when `scrollKey` changes. The Calendar Week and Day views are its one
 reader; scenes `week-grid-dark` and `week-grid-light` show it.
 
@@ -494,18 +505,26 @@ only, so emphasis gets a synthetic slant. The boot shell in
 `apps/desktop/index.html` stays on `system-ui`, because it paints before the
 stylesheet loads, and the exported report embeds the same file as a data URI.
 
-| role           | measure              | used for                                                                                                         |
-| -------------- | -------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `text-display` | 24/32, 600, -0.01em  | onboarding titles and the Impact title                                                                           |
-| `text-title`   | 18/28, 600, -0.012em | level 1: the one pane title (h1) of a surface                                                                    |
-| `text-heading` | 15/24, 600           | level 2: a page-grade section, the title of a list surface, a popover title, h1 to h3 inside a message           |
-| `text-prose`   | 15/24                | level 3, the one reading size: what a person or an agent says, markdown, artifacts, goals, comments              |
-| `text-body`    | 14/20                | running text; text with no class inherits it from the body                                                       |
-| `text-ui`      | 13/20                | level 4: a row label, a card title, a control, every line of a list surface that is not its title or prose       |
-| `text-meta`    | 12/16                | level 5: a section label, a field label, a tooltip, a status, a time, an ordinal, a cost, a count, a second line |
-| `text-chip`    | 11/16, 500           | the label inside a chip, a badge, a key cap, a count pill, a caption under an icon                               |
-| `text-code`    | mono 12.5/20         | branch, path, command, inline code                                                                               |
-| `document`     | 15/25                | the report document body (screen and file); a reading exception, not a `--text-*` role                           |
+| role           | measure              | used for                                                                                                                  |
+| -------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `text-display` | 24/32, 600, -0.01em  | onboarding titles and the Impact title                                                                                    |
+| `text-title`   | 18/28, 600, -0.012em | level 1: the one pane title (h1) of a surface                                                                             |
+| `text-heading` | 15/24, 600           | level 2: a group title (`SectionLabel`), the title of a list surface, a popover title, h1 to h3 inside a message          |
+| `text-prose`   | 15/24                | level 3, the one reading size: what a person or an agent says, markdown, artifacts, goals, comments                       |
+| `text-body`    | 14/20                | running text; text with no class inherits it from the body                                                                |
+| `text-ui`      | 13/20                | level 4: a row label, a field label, a card title, a control, every line of a list surface that is not its title or prose |
+| `text-meta`    | 12/16                | level 5: a row help, a tooltip, a status, a time, an ordinal, a cost, a count, a second line                              |
+| `text-chip`    | 11/16, 500           | the label inside a chip, a badge, a key cap, a count pill, a caption under an icon                                        |
+| `text-code`    | mono 12.5/20         | branch, path, command, inline code                                                                                        |
+| `document`     | 15/25                | the report document body (screen and file); a reading exception, not a `--text-*` role                                    |
+
+A group is a `SectionLabel` title and its rows on the page background:
+`Band` is flat by default, with 8 between title and rows and between rows, and
+`variant="card"` is the one filled surface, for a true list, with no border and
+no shadow. `SectionHeader` shows its `hint` as a tooltip on the title, never as
+a line. `SectionBlock` is a title with its content 8 below, for a drawer. A
+`FieldRow` reads label `text-ui` in foreground over help `text-meta` in muted,
+and every control ends on the right edge of one fixed-width trailing cell.
 
 Nine roles, no more. What an agent says is `text-prose`; what the machine
 reports about it is one `text-meta` line under it. The names `text-lead`,
@@ -539,7 +558,7 @@ first, and by colour second.
 | 4     | `text-ui`      | 13/20, 400 | foreground                          |
 | 5     | `text-meta`    | 12/16, 400 | muted, or faint for time and counts |
 
-`text-strong` is the one weight modifier, 600, owned by the type system (`TYPE_WEIGHTS` in `typeRoles.ts`): `text-ui text-strong` is a name that leads its row, such as the author of an activity or the host of a stand-in. It sets no size, `cn` keeps it beside a role and a colour, and the font-weight guards do not count it. A run's steps are activity rows and all read `text-ui`: the node and the state word carry the live one. `SectionLabel` draws a section label at level 2 with its count faint after it, as a span or as an `h2` or `h3`, and `PANE_RHYTHM.groups` spaces the groups of a page 32px apart.
+`text-strong` is the one weight modifier, 600, owned by the type system (`TYPE_WEIGHTS` in `typeRoles.ts`): `text-ui text-strong` is a name that leads its row, such as the author of an activity or the host of a stand-in. It sets no size, `cn` keeps it beside a role and a colour, and the font-weight guards do not count it. A run's steps are activity rows and all read `text-ui`: the node and the state word carry the live one. `SectionLabel` draws a section label at level 2 with its count faint after it, as a span or as an `h2` or `h3`, and `PANE_RHYTHM.stack` spaces the groups of a page 32px apart.
 
 `text-prose` is the only reading size, and `levels.test.ts` fails on a
 `text-read`. `text-chip` (11/16) stays for tags and moves to 12 later. The sidebar has three
@@ -600,13 +619,11 @@ no baseline lists it. `spacing-grid.test.ts`
 reads `paneRhythm.ts`, `timelineRhythm.ts` and `workMetaSpec.ts` and fails on a
 half step, or on a row height outside 24, 28, 32, 36, 40 and 48. A one-line rail
 row is `navRail.row` (32px), a two-line one `navRail.rowTwo` (48px). A session
-row in the left column is 28px, and so are the pages nested under it. A tree
-row is two lines in 48px (`PANE_RHYTHM.tree.row`): `PANE_RHYTHM.tree.line` (28,
-the node sits on its centre) then `PANE_RHYTHM.tree.meta` (20). A
+row in the left column is 28px, and so are the pages nested under it. A
 property list is `PANE_RHYTHM.property`: an 88px label column and a value
 column, the label and the value's first line both 28px so their centres match,
-a wrapping value flowing below, groups 24px apart. `spacing-grid.test.ts`
-holds the work rail, the tree row and the property grid on the scale.
+a wrapping value flowing below, groups 32px apart (`gap-section`). `spacing-grid.test.ts`
+holds the work rail and the property grid on the scale.
 
 A session row in Sessions is drawn in [Rail and work vocabulary](design/rail-and-work.md) → Session row, hover card and switcher.
 
@@ -614,7 +631,7 @@ A session row in Sessions is drawn in [Rail and work vocabulary](design/rail-and
 40px from the top of the page sheet, its controls centred 24px down
 (`PANE_RHYTHM.firstRow`, `h-10` plus `headerInset`), which is also where a
 title row (`headerInset` plus `headerRow`) centres. The sidebar column starts
-1px down for the sheet's edge (`navRail.edge`) and holds New session in that
+1px down for the sheet's edge and holds New session in that
 same 40px row, so its first row and the page's first toolbar or title row have
 one top and one centre on Settings, New session, the session pages, Board,
 Tasks, Workflows, Chat, Impact, Monitoring, the Terminal, the Browser and the
@@ -705,10 +722,10 @@ read; a page that draws its own `PageHeader` wraps it in `RevealRegion` (with
 the Terminal, which draws no header band (its tab row is one 40 row with Dock)
 and whose output must never resize, so only its rail reveals
 ([styling.md](../../docs/styling.md#a-header-that-steps-aside-while-you-read)).
-The title band of every page is 48px: 8 above (`PANE_RHYTHM.headerInset`), a
-32px row (`headerRow`) and 8 below (`below.title`, the same for a section page). A
+The title band of a reading page is 72px: 8 above (`PANE_RHYTHM.headerInset`), a
+32px row (`headerRow`) and 32 below (`below.title`); a tool page passes `rhythm="section"` and has 16 below (`below.section`), 56 in all. A
 meta line adds 16 (`headerMeta`), and so does a place page's description line
-(at least 16, `pane-description`), so a band is 40, 48, 64 or 80 and a tab row or a
+(at least 16, `pane-description`), so a band is 72, 88 or 104 (56, 72 or 88 on a tool page) and a tab row or a
 toolbar adds 36 (`PaneShell`'s `toolbar` prop draws the 36 row, and its `badge` prop
 puts a quiet count chip beside the title, so Tasks is 84). `PageColumn` is 960 wide
 plus its gutter and centred on every reading page; the Board, the diff and the
@@ -857,6 +874,48 @@ compositing layer and is drawn on the device pixel grid. So a fractional box
 snaps to whole pixels when the transition starts, and snaps back when it ends.
 That shows up as a one pixel bounce on every icon in the column.
 
+On top of the base sit six roles. Each has a name, and a name says the role to
+whoever reads the diff.
+
+| Role     | px  | Written as                               | Used for                                                                                   |
+| -------- | --- | ---------------------------------------- | ------------------------------------------------------------------------------------------ |
+| hairline | 2   | `gap-0.5`, raw                           | stacked rows that almost touch                                                             |
+| inner    | 4   | `gap-1`, raw                             | an icon and its text inside one control                                                    |
+| tight    | 8   | `gap-tight`                              | a label and its field or value, rows of one list, chips, a section heading and its content |
+| default  | 16  | `gap-default`, `p-default`, `pb-default` | fields of a form, cards in a grid, related blocks, the padding of a card or a drawer       |
+| section  | 32  | `gap-section`, `pb-section`              | between sections, a reading page head and its body                                         |
+| inset    | 24  | `px-inset`, `pb-inset`, `py-inset`       | the side and the bottom of a page, the top and bottom of a dialog                          |
+
+The names live in the `@theme` block of `apps/desktop/src/styles.css`
+(`--spacing-tight`, `--spacing-default`, `--spacing-section`, `--spacing-inset`),
+which is the one source. `SPACE_PX` in `packages/ui/src/paneRhythm.ts` mirrors
+them for code that does arithmetic, and `cn` knows them, so `cn('gap-2', 'gap-tight')`
+keeps one class. `spacing-tokens.test.ts` compares the three.
+
+A page uses tight, default and section between blocks, and nothing else. A
+heading sits tight (8) on the content it names and section (32) below the
+previous section, so it belongs to what follows. The padding of a body row is
+8 to 12, a card is 16, a page head is the 24 inset with 32 under the title.
+
+The 12 is not a gap and not a card padding. It stays only as `px-3`, `pl-3` and
+`pr-3`, the lateral padding of a control or a one-line row. `gap-3`, `gap-5`,
+`gap-6`, `p-3`, `py-3`, `pt-3`, `pb-3`, `p-5`, `py-5` and `pb-5` are gone, and so
+are 20, 28, 40 and 48. A spacing name is a gap or a padding, never a size:
+`size-tight` and `w-section` fail.
+
+Four guards hold the scale, each with a baseline that only falls:
+
+| Guard                | Where                                           | Fails on                                                                                                 |
+| -------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `gap-off-scale`      | `scripts/rules/forbiddenPatterns.mjs`           | `gap-3` and `gap-6`, with `gap-x`, `gap-y` and a variant prefix                                          |
+| `padding-off-scale`  | `scripts/rules/forbiddenPatterns.mjs`           | `p-3`, `py-3`, `pt-3`, `pb-3`, `p-5`, `py-5`, `pb-5`, `pl-7`, `pb-10`, `pb-12` and the like              |
+| `raw-layout-spacing` | `scripts/rules/forbiddenPatterns.mjs`           | a raw `gap-2`, `gap-4`, `gap-8`, a raw `p`, `px`, `py`, `pt` or `pb` of 4, 6 or 8, a name used as a size |
+| `page-gap-values`    | `__tests__/regressions/page-gap-values.test.ts` | a page folder with more than three gap values between blocks                                             |
+
+`scripts/spacing-codemod.mjs` renames the on scale classes and applies the audit
+fix for the off scale ones, folder by folder. It runs as a dry run unless you pass
+`--write`.
+
 ## Icon ladder and row scale
 
 An icon is one of five sizes, `ICON_SIZE` in `packages/ui/src/iconSize.ts`
@@ -952,20 +1011,62 @@ size and is not an icon here. A row, one line or a menu row, is 24, 28, 32, 36,
 ## Gap scale
 
 One limited scale where each step has a meaning. Never an arbitrary value, and
-never 20, 28 or 40px.
+never 12, 20, 24, 28 or 40px between siblings.
 
-| token   | px  | separates                                    |
-| ------- | --- | -------------------------------------------- |
-| `gap-1` | 4   | a tight group: icon plus label               |
-| `gap-2` | 8   | controls in a row, the parts of a chip       |
-| `gap-3` | 12  | rows in a list, the fields of a form         |
-| `gap-4` | 16  | controls, or related blocks                  |
-| `gap-6` | 24  | sections (`PANE_RHYTHM.stack`)               |
-| `gap-8` | 32  | a header zone from a body zone, page regions |
+| Role     | px  | Written as    | Separates                                                                       |
+| -------- | --- | ------------- | ------------------------------------------------------------------------------- |
+| hairline | 2   | `gap-0.5`     | stacked rows that almost touch                                                  |
+| inner    | 4   | `gap-1`       | an icon and its text inside one control                                         |
+| tight    | 8   | `gap-tight`   | a label from its field or value, the rows of one list, chips, controls in a row |
+| default  | 16  | `gap-default` | the fields of a form, cards in a grid, related blocks                           |
+| section  | 32  | `gap-section` | sections, a reading page head from its body                                     |
+| inset    | 24  | `px-inset`    | not a gap: the side and the bottom of a page, a dialog                          |
 
-`gap-0.5` (2px) stays for a hairline gap between stacked rows. `gap-5`, `gap-7`,
-`gap-10` and their `gap-x`, `gap-y`, `space-x` and `space-y` twins fail
-`scale-rules.test.ts`.
+A page uses tight, default and section between blocks. Two sections never sit
+24 and 32 apart on one screen.
+
+`gap-3` and `gap-6` are banned for siblings: `gap-off-scale` counts them and
+the count only falls. `gap-5`, `gap-7`, `gap-10` and their `gap-x`, `gap-y`,
+`space-x` and `space-y` twins fail `scale-rules.test.ts`. A raw `gap-2`,
+`gap-4` or `gap-8` is written with its name, which `raw-layout-spacing` counts.
+
+## Column edges
+
+A page lines up on both axes. The gaps give the vertical rhythm. The column
+edges give the horizontal one: the head title, the section headings, the text of
+a row, the content of a card and the right edge of the actions all sit on the
+same x. `EDGE_PX` in `packages/ui/src/paneRhythm.ts` holds the numbers, measured
+from the edge of the pane.
+
+| Token                | px  | Who uses it                                                                                            |
+| -------------------- | --- | ------------------------------------------------------------------------------------------------------ |
+| `EDGE_PX.text`       | 24  | the x of the head title, a section heading, the text of a row, the content of a card (`px-inset`)      |
+| `EDGE_PX.actionsEnd` | 24  | the right edge of the actions column of a head, a row or a card, from the right edge of the pane       |
+| `EDGE_PX.cardBleed`  | 16  | how far a card fill reaches past the text x: the card padding (`p-default`), so the fill starts at x 8 |
+| `EDGE_PX.rowBleed`   | 12  | how far a row hover fill reaches past the text x: the row padding (`px-3`), so the fill starts at x 12 |
+
+The rule is one sentence: text sits on the page inset, and a surface paints
+outward from the text by its own padding. A card whose content starts at 24 has
+its fill start at 8, which is on the 8px grid. A row hover is a state, not a
+block, so its edge at 12 is the one place the grid does not apply.
+
+A surface bleeds with an inset layer, `before:absolute before:-inset-x-4` for a
+card and `before:-inset-x-3` for a row. It never bleeds with a margin, because
+`sibling-margin` counts a negative margin like any other. The row height stays
+28, 32 or 48, and every block still ends on the 8px grid.
+
+How the numbers were chosen. The session Overview column was read from its
+classes: the page body sits on the 24 inset, a `SectionHeader` starts at the
+column edge, and a card (`OVERVIEW_CARD_SURFACE`, `p-4`) fills from the column
+edge, so its text starts 16 in. The heading and the card text are on two x
+today, which this table removes. No browser was available to measure the demo
+scene, and jsdom has no layout, so no test measures pixels. Re-measure the
+column in the demo with `?scene=overview-full` when a page unit lands.
+
+`column-edges.test.ts` reads source for each folder that holds a `<PaneShell`.
+It counts the side padding a page file sets that is not `px-inset`, and a `px-3`,
+`pl-3` or `pr-3` on a `button`, `Button` or `IconButton`. Each count has a
+baseline per folder, and the area units lower it.
 
 ## Page frame
 
@@ -977,10 +1078,12 @@ holds the mechanics.
 | --------------------------------------- | ---------------------------------- | ---------------------------------------------------------------- |
 | `PANE_RHYTHM.firstRow`                  | `h-10 pt-2`                        | the frame's first row: sidebar, rails and the head's title row   |
 | `PANE_RHYTHM.head.trail`                | `h-6` (24)                         | a detail head's trail: name, crumbs, New and Close icons         |
-| `PANE_RHYTHM.head.rows`                 | `gap-2` (8)                        | the trail, the title row, then the tabs                          |
-| `PANE_RHYTHM.head.under`                | `pb-3` (12)                        | the head, before the page starts                                 |
-| `PANE_RHYTHM.block`                     | `gap-3` (12)                       | blocks of a page header: title and meta, tabs, toolbar           |
-| `PANE_RHYTHM.transcript.turns` / blocks | `gap-8` / `gap-4`                  | turns of a transcript, then the blocks inside one turn           |
+| `PANE_RHYTHM.head.rows`                 | `gap-tight` (8)                    | the trail, the title row, then the tabs                          |
+| `PANE_RHYTHM.head.under`                | `pb-default` (16)                  | a session head, before the page starts                           |
+| `PANE_RHYTHM.below.title`               | `pb-section` (32)                  | a reading page head, before the body                             |
+| `PANE_RHYTHM.below.section`             | `pb-default` (16)                  | a tool page head (`rhythm="section"`), before the body           |
+| `PANE_RHYTHM.head.block`                | `gap-tight` (8)                    | blocks of a page header: title and meta, tabs, toolbar           |
+| `PANE_RHYTHM.transcript.turns` / blocks | `gap-section` / `gap-default`      | turns of a transcript, then the blocks inside one turn           |
 | `--measure`                             | 720px                              | prose, the chat room (`PageColumn width="measure"`)              |
 | `--reading`                             | 880px                              | an agent conversation: transcript and composer                   |
 | `--column-max`                          | 960px                              | the page column (`PageColumn`)                                   |
@@ -1291,7 +1394,7 @@ states and sit outside the meanings.
 section does not name, and on a name here that `styles.css` does not define.
 
 **HeightMotion.** A closed `HeightMotion` slot may cancel its parent's gap with
-an animated negative top margin equal to that gap (`parentGapRem`), so a
+an animated negative top margin equal to that gap, so a
 collapsed slot takes no space. It is the only outer margin a primitive may carry.
 
 **Skeleton timing.** One hook, `useSkeletonGate`, and one swap component,

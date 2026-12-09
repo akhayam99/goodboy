@@ -15,9 +15,9 @@ import { useAppSettingSave } from '../../hooks/useAppSettingSave';
 import { LinksOpenField } from './LinksOpenField';
 import { ToolChoiceField, type ToolChoice } from './ToolChoiceField';
 
-const EDITOR_HELP = 'Opens session worktrees.';
-const TERMINAL_HELP = 'Opens projects and runs provider CLIs.';
-const BROWSER_HELP = 'Opens wireframes and links outside a session.';
+const EDITOR_HELP = "Opens a session's folder.";
+const TERMINAL_HELP = 'Opens projects and starts agents.';
+const BROWSER_HELP = 'Opens links and wireframes outside a session.';
 
 const BROWSER_LABELS: Readonly<Record<string, string>> = {
   safari: 'Safari',
@@ -182,8 +182,7 @@ export const OpenWithBand = () => {
           <Notice
             tone="warning"
             placement="inline"
-            className="mt-2"
-            title={`${missingBrowserLabel} isn't installed any more. Links open with your system browser until you pick another.`}
+            title={`${missingBrowserLabel} is gone. Links use the system browser.`}
           />
         )}
         <LinksOpenField />

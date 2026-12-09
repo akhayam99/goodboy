@@ -41,7 +41,7 @@ export const InboxLookupGroup = ({
   const cursorHit = hits.find((hit) => hit.record.key === cursorKey);
   return (
     <ListGridGroup
-      label="Not in Tasks"
+      label="Found by search"
       isListbox
       headingLevel={2}
       {...(cursorHit === undefined

@@ -34,10 +34,10 @@ afterEach(cleanup);
 
 describe('ModelsGroup', () => {
   it('hides the legacy versions by default and counts what shows', () => {
-    render(<ModelsGroup providerId="anthropic" workspaceId={null} isFocused={false} />);
+    render(<ModelsGroup providerId="anthropic" isFocused={false} />);
 
     const total = MODEL_CATALOGS.anthropic.length;
-    expect(screen.getByText(`Showing ${total - 3} of ${total}`)).toBeDefined();
+    expect(screen.getByText(`${total - 3} of ${total} shown`)).toBeDefined();
     const opus = within(screen.getByRole('group', { name: 'Opus versions' }));
     expect(
       opus.getByRole('button', { name: 'Hidden in the picker 4.6' }).getAttribute('aria-pressed'),
@@ -46,7 +46,7 @@ describe('ModelsGroup', () => {
   });
 
   it('shows every version with Show all and saves the choice for the app', () => {
-    render(<ModelsGroup providerId="anthropic" workspaceId={null} isFocused={false} />);
+    render(<ModelsGroup providerId="anthropic" isFocused={false} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
 
@@ -56,7 +56,7 @@ describe('ModelsGroup', () => {
 
   it('turns a whole family off with its switch', () => {
     state.settings = { [SETTING_HIDDEN_MODELS]: '{}' };
-    render(<ModelsGroup providerId="anthropic" workspaceId={null} isFocused={false} />);
+    render(<ModelsGroup providerId="anthropic" isFocused={false} />);
 
     fireEvent.click(screen.getByRole('switch', { name: 'Haiku' }));
 
@@ -66,7 +66,7 @@ describe('ModelsGroup', () => {
   it('never lets the last visible model go', () => {
     const keys = MODEL_CATALOGS.gemini.map((model) => model.key);
     state.settings = { [SETTING_HIDDEN_MODELS]: JSON.stringify({ gemini: keys.slice(1) }) };
-    render(<ModelsGroup providerId="gemini" workspaceId={null} isFocused={false} />);
+    render(<ModelsGroup providerId="gemini" isFocused={false} />);
 
     const last = screen.getAllByRole('button', { pressed: true });
     expect(last).toHaveLength(1);
@@ -78,12 +78,10 @@ describe('ModelsGroup', () => {
   });
 
   it('says in one line that hidden models are not used unless a task setting names one', () => {
-    render(<ModelsGroup providerId="anthropic" workspaceId={null} isFocused={false} />);
+    render(<ModelsGroup providerId="anthropic" isFocused={false} />);
 
-    expect(
-      screen.getByText(
-        "A version with an eye is hidden. Hidden models aren't used by agents or the orchestrator, except where a task setting names one.",
-      ),
-    ).toBeDefined();
+    expect(tooltipTextOf({ element: screen.getByText('Models') })).toBe(
+      "Hidden models aren't used by agents, unless a task names one.",
+    );
   });
 });

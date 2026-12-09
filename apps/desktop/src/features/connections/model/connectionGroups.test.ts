@@ -78,21 +78,13 @@ describe('connectionGroups', () => {
 });
 
 describe('connectionsSubtitle', () => {
-  it('counts the ready providers and the integrations of the workspace', () => {
+  it('says nothing when a provider is ready', () => {
     const groups = connectionGroups({
       providers: PROVIDERS,
       connectedTools: { ...ALL_TOOLS_OFF, github: true },
     });
 
-    expect(connectionsSubtitle({ groups, workspaceName: 'Harborline' })).toBe(
-      '2 of 5 providers ready · 1 of 7 integrations in Harborline',
-    );
-  });
-
-  it('counts only providers without a workspace', () => {
-    const groups = connectionGroups({ providers: PROVIDERS, connectedTools: null });
-
-    expect(connectionsSubtitle({ groups, workspaceName: null })).toBe('2 of 5 providers ready');
+    expect(connectionsSubtitle({ groups })).toBeNull();
   });
 
   it('asks for a first provider when nothing is set up', () => {
@@ -101,8 +93,6 @@ describe('connectionsSubtitle', () => {
       connectedTools: ALL_TOOLS_OFF,
     });
 
-    expect(connectionsSubtitle({ groups, workspaceName: 'Harborline' })).toBe(
-      'Connect a provider to start a session',
-    );
+    expect(connectionsSubtitle({ groups })).toBe('Connect a provider to start a session');
   });
 });

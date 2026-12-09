@@ -19,7 +19,7 @@ type Props = {
   readonly onOpenSession: (sessionId: SessionId) => void;
 };
 
-const ROW = 'flex items-center gap-3 rounded-sm px-2 py-2 text-left text-meta';
+const ROW = 'flex items-center gap-default rounded-sm px-2 py-2 text-left text-meta';
 
 export const SessionRows = ({ sessions, valueLabel, formatValue, onOpenSession }: Props) => {
   if (sessions.length === 0) {

@@ -1,16 +1,12 @@
 import { useRef } from 'react';
 import type { Workspace } from '@goodboy/types';
 import { PageTabs, PaneShell, RefreshIconButton, ScrollFade, useScrollMemory } from '@goodboy/ui';
-import { PlaceMeaning } from '../../../../shared/components/PlaceMeaning';
-import { SeeAlsoLine } from '../../../../shared/components/SeeAlsoLine';
+import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
 import { ProviderGlyph } from '../../../../shared/components/RoutingPicker/ProviderGlyph';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { integrationLabel } from '../../../../shared/utils/integrationLabel';
 import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
-import { TOOL_CATALOG } from '../../../integrations/toolCatalog';
-import { openModelsSettings } from '../../../settings/openModelsSettings';
-import { openPlaceChapter } from '../../../settings/openPlaceChapter';
 import type { AccountsTab } from '../../accountsTabs';
 import { ACCOUNTS_TABS } from '../../accountsTabs';
 import { CalendarAccounts } from './CalendarAccounts';
@@ -18,7 +14,6 @@ import { useConnectionGroups } from '../../hooks/useConnectionGroups';
 import { useConnectionsRefresh } from '../../hooks/useConnectionsRefresh';
 import { useToolChecks } from '../../hooks/useToolChecks';
 import { connectionsSubtitle } from '../../model/connectionsSubtitle';
-import { providerSetupLine } from '../../model/providerSetupLine';
 import { providerSetupVerb } from '../../model/providerSetupVerb';
 import { openConnection } from '../../openConnection';
 import { ConnectionsSection } from './ConnectionsSection';
@@ -37,11 +32,7 @@ type Props = {
 
 const CLOCK_MS = 60_000;
 
-const PROVIDERS_PLACE = 'This Mac, every workspace';
-
-const NO_WORKSPACE = 'Open a workspace to connect its tools';
-
-const MODELS_LINE = `Which model each role uses is in ${NAMES.settings}, ${NAMES.models}.`;
+const NO_WORKSPACE = 'Open a workspace to connect tools.';
 
 export const ConnectionsIndex = ({ workspace, tab, onTabChange }: Props) => {
   const workspaceId = workspace?.id ?? null;
@@ -78,7 +69,6 @@ export const ConnectionsIndex = ({ workspace, tab, onTabChange }: Props) => {
         glyph={<ProviderGlyph id={id} />}
         name={provider.label}
         verb={verb}
-        line={providerSetupLine({ providerId: id, connection: provider.connection })}
         onOpen={() =>
           openConnection({
             focus: {
@@ -100,7 +90,6 @@ export const ConnectionsIndex = ({ workspace, tab, onTabChange }: Props) => {
             key={tool}
             tool={tool}
             workspaceId={workspaceId}
-            nowMs={nowMs}
             onOpen={() => openConnection({ focus: { kind: 'tool', tool } })}
           />
         ));
@@ -114,7 +103,6 @@ export const ConnectionsIndex = ({ workspace, tab, onTabChange }: Props) => {
             glyph={<ToolGlyph tool={tool} />}
             name={integrationLabel({ provider: tool })}
             verb="Connect"
-            line={TOOL_CATALOG.find((entry) => entry.provider === tool)?.connectedLabel ?? ''}
             onOpen={() => openConnection({ focus: { kind: 'tool', tool } })}
           />
         ));
@@ -124,8 +112,7 @@ export const ConnectionsIndex = ({ workspace, tab, onTabChange }: Props) => {
       page="connections"
       scroll="body"
       title={NAMES.accounts}
-      description={<PlaceMeaning place="connections" onOpenGuide={openPlaceChapter} />}
-      meta={connectionsSubtitle({ groups, workspaceName: workspace?.name ?? null })}
+      meta={connectionsSubtitle({ groups })}
       actions={
         <RefreshIconButton
           label={`Refresh ${NAMES.accounts.toLowerCase()}`}
@@ -134,6 +121,7 @@ export const ConnectionsIndex = ({ workspace, tab, onTabChange }: Props) => {
           error={error ?? checkError}
         />
       }
+      guide={<PageGuideButton place="connections" />}
       tabs={
         <PageTabs
           ariaLabel={`${NAMES.accounts} sections`}
@@ -144,21 +132,15 @@ export const ConnectionsIndex = ({ workspace, tab, onTabChange }: Props) => {
       }
     >
       <ScrollFade
-        viewportClassName="flex flex-col gap-8 pb-6"
+        viewportClassName="flex flex-col gap-section pb-section"
         viewportRef={viewportRef}
         onViewportScroll={onScroll}
       >
         {tab === 'providers' ? (
           <>
-            <SeeAlsoLine
-              text={MODELS_LINE}
-              actionLabel={`Open ${NAMES.models}`}
-              onAction={() => openModelsSettings()}
-            />
             <ConnectionsSection
               id="providers"
               label={NAMES.providers}
-              place={PROVIDERS_PLACE}
               tiles={providerTiles}
               setup={providerSetup}
               empty={null}
@@ -172,7 +154,7 @@ export const ConnectionsIndex = ({ workspace, tab, onTabChange }: Props) => {
           <ConnectionsSection
             id="tools"
             label={NAMES.integrations}
-            place={workspace === null ? 'No workspace open' : `${workspace.name} workspace`}
+            place={workspace === null ? undefined : `For ${workspace.name}`}
             tiles={toolTiles}
             setup={toolSetup}
             empty={workspace === null ? NO_WORKSPACE : null}

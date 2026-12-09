@@ -49,15 +49,15 @@ describe('the calendar connect scenes', () => {
     render(<Scene />);
 
     await screen.findByRole('button', { name: "Use this Mac's calendars" }, WAIT);
-    screen.getByRole('button', { name: 'Add a calendar link' });
-    expect(screen.queryByRole('form', { name: 'Add a calendar link' })).toBeNull();
+    screen.getByRole('button', { name: 'Add a link' });
+    expect(screen.queryByRole('form', { name: 'Add a link' })).toBeNull();
   });
 
   it('calendar-connect-denied shows the way to System Settings', async () => {
     const Scene = CALENDAR_CONNECT_SCENES['calendar-connect-denied'];
     render(<Scene />);
 
-    await screen.findByText('macOS kept calendar access off.', undefined, WAIT);
+    await screen.findByText('Calendar access is off', undefined, WAIT);
     expect(screen.getAllByRole('button', { name: 'Open System Settings' })).toHaveLength(1);
   });
 
@@ -65,14 +65,14 @@ describe('the calendar connect scenes', () => {
     const Scene = CALENDAR_CONNECT_SCENES['calendar-connect-link'];
     render(<Scene />);
 
-    await screen.findByRole('form', { name: 'Add a calendar link' }, WAIT);
+    await screen.findByRole('form', { name: 'Add a link' }, WAIT);
   });
 
   it('calendar-connect-done shows the connected Mac with the stored roles', async () => {
     const Scene = CALENDAR_CONNECT_SCENES['calendar-connect-done'];
     render(<Scene />);
 
-    await screen.findByRole('button', { name: 'Disconnect calendars' }, WAIT);
+    await screen.findByRole('button', { name: 'Disconnect' }, WAIT);
     const personal = await screen.findByRole('tablist', { name: 'Personal shows' }, WAIT);
     expect(
       within(personal).getByRole('tab', { name: 'Busy only' }).getAttribute('aria-selected'),
@@ -82,6 +82,6 @@ describe('the calendar connect scenes', () => {
       within(focus)
         .getAllByRole('tab')
         .map((tab) => tab.textContent),
-    ).toEqual(['Show', 'Busy only', 'Focus', 'Hide']);
+    ).toEqual(['Show', 'Busy only', 'Hide']);
   });
 });

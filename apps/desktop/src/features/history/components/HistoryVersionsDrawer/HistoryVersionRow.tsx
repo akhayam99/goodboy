@@ -34,8 +34,8 @@ export const HistoryVersionRow = ({ version, nowSubjects, nowMs, hasUpstream, on
         });
   const age = formatAge({ from: new Date(backup.createdAt * 1000).toISOString(), now: nowMs });
   return (
-    <li className="flex min-w-0 flex-col gap-2 rounded-md px-2 py-2">
-      <div className="flex min-w-0 items-baseline justify-between gap-2">
+    <li className="flex min-w-0 flex-col gap-tight rounded-md px-2 py-2">
+      <div className="flex min-w-0 items-baseline justify-between gap-tight">
         <span className="min-w-0 truncate text-ui text-foreground">{why}</span>
         <span className="shrink-0 text-meta text-faint-foreground">{age}</span>
       </div>
@@ -57,7 +57,7 @@ export const HistoryVersionRow = ({ version, nowSubjects, nowMs, hasUpstream, on
         >
           <ul className="flex min-w-0 flex-col gap-1 px-2 py-1">
             {[...commits].reverse().map((commit) => (
-              <li key={commit.sha} className="flex min-w-0 items-baseline gap-2 text-meta">
+              <li key={commit.sha} className="flex min-w-0 items-baseline gap-tight text-meta">
                 <span className="shrink-0 text-code tabular-nums text-muted-foreground">
                   {commit.sha.slice(0, 7)}
                 </span>

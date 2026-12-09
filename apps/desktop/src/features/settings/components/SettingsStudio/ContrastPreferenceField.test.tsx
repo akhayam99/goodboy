@@ -52,6 +52,6 @@ describe('ContrastPreferenceField', () => {
   it('tells the person the system setting is followed too', () => {
     render(<ContrastPreferenceField />);
 
-    screen.getByText('Stronger borders and text. Follows macOS.');
+    screen.getByText('Stronger borders and text.');
   });
 });

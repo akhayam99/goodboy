@@ -46,7 +46,7 @@ export const FallbackRow = ({
       : recommendationSummary({ provider: fallback.provider, model: fallback.model });
   return (
     <section aria-label="If unavailable" className="flex flex-col">
-      <div className="flex items-center gap-2 px-3 py-2">
+      <div className="flex items-center gap-2 py-2">
         <span className="flex-1 text-meta text-faint-foreground">If unavailable</span>
         <button
           type="button"

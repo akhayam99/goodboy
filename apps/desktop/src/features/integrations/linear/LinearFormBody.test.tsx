@@ -114,18 +114,13 @@ describe('LinearFormBody', () => {
   it('names the exact Linear buttons to press', () => {
     render(<LinearFormBody workspaceId={WS_ID} />);
     expect(screen.getByText(/security & access/i)).toBeDefined();
-    expect(screen.getByText(/new api key/i)).toBeDefined();
-  });
-
-  it('says what happens when a member cannot create keys', () => {
-    render(<LinearFormBody workspaceId={WS_ID} />);
-    expect(screen.getByText(/a Linear admin has turned them off for members/i)).toBeDefined();
+    expect(screen.getByText(/api key with read and write access/i)).toBeDefined();
   });
 
   it('always shows what Goodboy can do with the key', () => {
     render(<LinearFormBody workspaceId={WS_ID} />);
     expect(screen.getByText('What this connection allows')).toBeDefined();
-    expect(screen.getByText(/stored in your mac's keychain/i)).toBeDefined();
+    expect(screen.getByText(/stored in your keychain/i)).toBeDefined();
   });
 
   describe('when Linear is already connected', () => {

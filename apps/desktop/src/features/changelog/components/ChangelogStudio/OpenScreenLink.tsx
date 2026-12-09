@@ -1,5 +1,4 @@
-import { ChevronRight } from '@goodboy/ui/icons';
-import { ICON_SIZE } from '@goodboy/ui';
+import { Button } from '@goodboy/ui';
 import { changelogScreenLabel } from '../../changelogScreens';
 import type { ChangelogScreen } from '../../changelogScreens';
 
@@ -13,13 +12,13 @@ export const OpenScreenLink = ({ screen, onOpenScreen }: Props) => {
     return null;
   }
   return (
-    <button
-      type="button"
+    <Button
+      variant="ghost"
+      size="sm"
+      className="self-start"
       onClick={() => onOpenScreen({ screen })}
-      className="flex items-center gap-0.5 text-meta text-primary hover:underline"
     >
       Open {changelogScreenLabel({ screen })}
-      <ChevronRight size={ICON_SIZE.row} aria-hidden />
-    </button>
+    </Button>
   );
 };

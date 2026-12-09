@@ -507,7 +507,7 @@ describe('the browser page', () => {
 
     live = live.map((facts) => ({ ...facts, isPasskeyBlocked: true }));
     fireEvent.click(screen.getByRole('button', { name: 'Reload' }));
-    const notice = await screen.findByText("Passkeys don't work in Goodboy's browser");
+    const notice = await screen.findByText('Passkeys need your own browser. Open this page there.');
     const region = notice.closest('[role="status"]');
     if (!(region instanceof HTMLElement)) {
       throw new Error('The passkey notice has no status region.');
@@ -515,7 +515,9 @@ describe('the browser page', () => {
     fireEvent.click(within(region).getByRole('button', { name: 'Dismiss' }));
 
     await waitFor(() =>
-      expect(screen.queryByText("Passkeys don't work in Goodboy's browser")).toBeNull(),
+      expect(
+        screen.queryByText('Passkeys need your own browser. Open this page there.'),
+      ).toBeNull(),
     );
     expect(callsOf({ command: 'browser_tab_passkey_dismiss' })).toEqual([{ tabId: 'live-1' }]);
   });

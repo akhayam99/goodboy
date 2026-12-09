@@ -22,7 +22,7 @@ export const CommentDrawerAuthor = ({ entry }: Props) => {
     note.path === null ? null : note.line == null ? note.path : `${note.path}:${note.line}`;
   const isOutdated = head?.outdated === true;
   return (
-    <div data-drawer-author="" className="flex min-w-0 flex-col gap-1">
+    <div data-drawer-author="" className="flex min-w-0 flex-col gap-tight">
       <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
         <Person
           login={note.author}

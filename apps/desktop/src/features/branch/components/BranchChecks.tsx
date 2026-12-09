@@ -252,7 +252,7 @@ export const BranchChecks = ({ sessionId, mountId = null, remoteHost = 'github' 
           onOpenUrl={(url) => openLink({ url, sessionId })}
         />
       ) : (
-        <section aria-label="Checks" className="flex flex-col gap-3">
+        <section aria-label="Checks" className="flex flex-col gap-default">
           {notice}
         </section>
       )}

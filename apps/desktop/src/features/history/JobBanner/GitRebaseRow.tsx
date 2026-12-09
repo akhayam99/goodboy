@@ -30,16 +30,16 @@ export const GitRebaseRow = ({ sessionId, worktreePath, actions }: Props) => {
         title="Rebase in progress in the worktree"
         body="It started outside the app. Continue it, or abort."
       >
-        <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-default">
           {actions.failureLine === null ? null : (
-            <div role="alert" className="flex min-w-0 items-center gap-2 text-meta text-danger">
+            <div role="alert" className="flex min-w-0 items-center gap-tight text-meta text-danger">
               <span className="min-w-0 flex-1 break-words">{actions.failureLine}</span>
               <Button size="xs" variant="ghost" onClick={actions.retryFailed}>
                 Retry
               </Button>
             </div>
           )}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-tight">
             <Button
               size="sm"
               {...actionButtonLookOf({ verb: 'Continue rebase', variant: 'primary' })}

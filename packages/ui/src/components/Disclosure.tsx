@@ -34,7 +34,7 @@ export const Disclosure = ({
       aria-controls={bodyId}
       onClick={onToggle}
       className={cn(
-        'flex min-w-0 items-center gap-2 rounded-md px-2 py-1 text-left hover:bg-hover',
+        'flex min-w-0 items-center gap-2 rounded-md py-1 pl-0 pr-2 text-left hover:bg-hover',
         FOCUS_RING,
         isOpen && 'bg-hover',
         triggerClassName,
@@ -63,11 +63,7 @@ export const Disclosure = ({
           {actions}
         </div>
       )}
-      <Reveal
-        open={isOpen}
-        id={bodyId}
-        className="flex min-w-0 flex-col pl-[calc(8px+14px+8px)] pr-2"
-      >
+      <Reveal open={isOpen} id={bodyId} className="flex min-w-0 flex-col pl-[calc(14px+8px)] pr-2">
         {children}
       </Reveal>
     </div>

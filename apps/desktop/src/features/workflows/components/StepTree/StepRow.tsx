@@ -103,7 +103,7 @@ export const StepRow = ({
             onClick={onToggle}
             aria-expanded={isExpanded}
             aria-label={`Step ${ordinal}: ${displayName}`}
-            className="flex h-full min-w-0 flex-1 items-center gap-3 rounded-md pl-2 text-left"
+            className="flex h-full min-w-0 flex-1 items-center gap-tight rounded-md pl-2 text-left"
           >
             <AgentKindChip kind={kind} label={ROLE_LABEL[step.role]} />
             <span
@@ -136,7 +136,7 @@ export const StepRow = ({
             }
           />
           <span className={WORK_META_COLUMN.menu}>
-            <Tooltip content="Drag or use the arrow keys to reorder">
+            <Tooltip content="Reorder">
               <button
                 type="button"
                 onPointerDown={onStartDrag}

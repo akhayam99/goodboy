@@ -67,21 +67,25 @@ export const StorageHistory = () => {
     <section
       id="storage-history"
       aria-label="Transcripts and app data"
-      className="flex flex-col gap-2"
+      className="flex flex-col gap-tight"
     >
       <SectionHeader
-        label={`Transcripts and app data · ${formatBytes({
-          bytes: stats.archivedTranscriptBytes + appDataBytesOf({ stats }),
-        })}`}
+        label="Transcripts and app data"
+        meta={
+          <span className="text-meta text-muted-foreground">
+            {formatBytes({
+              bytes: stats.archivedTranscriptBytes + appDataBytesOf({ stats }),
+            })}
+          </span>
+        }
         icon={<HistoryIcon size={ICON_SIZE.row} aria-hidden />}
       />
-      <Band>
+      <Band variant="card">
         <BandRow>
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-ui text-foreground">Archived transcripts</span>
             <span className="text-meta text-faint-foreground">
-              Streamed events of {pluralize(stats.archivedSessionCount, 'archived session')}. Final
-              messages stay.
+              Streamed events of {pluralize(stats.archivedSessionCount, 'archived session')}.
             </span>
           </span>
           <span className="text-meta tabular-nums text-muted-foreground">

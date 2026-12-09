@@ -44,7 +44,7 @@ sits in it. Without a workspace the workspace group is one line asking you to op
 one.
 
 - Every row is one 28px line (`SettingsNavRow`): a group row carries its icon, a
-  page row is nested by `PANE_RHYTHM.navRail.nest`, and no row has a second line, a
+  page row is nested one step, and no row has a second line, a
   count or an identity.
 - A row that needs something shows a 6px dot named by its sentence (Update needed,
   Signed out, Can't check, Not confirmed, Refused your runs, Error, Claude is about
@@ -176,7 +176,7 @@ GitHub` through the first lap's form (`PublishPanel`). Creating a workspace neve
 - A plain folder's row (`PlainFolderOptions`) holds the Code project or Documents
   switch (`setFolderPurpose`; a failed write keeps the old face with the error),
   one line on what the face means, and its saved versions: the size against the
-  cap (`folderHistorySize`) with Review in Storage, or a failed first copy with
+  cap (`folderHistorySize`) with Open Storage, or a failed first copy with
   Retry.
 - Every window rereads the faces on focus (`useFolderFacesOnFocus`, in the top bar
   watch and on Workspaces).

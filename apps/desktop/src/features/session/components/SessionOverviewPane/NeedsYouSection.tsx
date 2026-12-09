@@ -53,9 +53,9 @@ export const NeedsYouSection = ({
     <section
       aria-label={NAMES.needsYou}
       data-overview-section="needs-you"
-      className="flex min-w-0 flex-col gap-2"
+      className="flex min-w-0 flex-col gap-tight"
     >
-      <span className="flex h-7 min-w-0 items-center gap-2">
+      <span className="flex h-7 min-w-0 items-center gap-tight">
         <CONCEPT_ICONS.needsYou
           size={ICON_SIZE.row}
           aria-hidden
@@ -66,7 +66,7 @@ export const NeedsYouSection = ({
       <div
         ref={rowsRef}
         data-needs-you-rows=""
-        className="flex min-w-0 flex-col gap-1 rounded-lg bg-subtle p-2"
+        className="flex min-w-0 flex-col gap-tight rounded-lg bg-subtle p-default"
       >
         {cards.map((card, index) => (
           <MoveCard

@@ -3,8 +3,7 @@ import { Button, EmptyLine, PaneShell, ScrollFade } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
 import { NAMES } from '../../../shared/utils/names';
-import { PlaceMeaning } from '../../../shared/components/PlaceMeaning';
-import { openPlaceChapter } from '../../settings/openPlaceChapter';
+import { PageGuideButton } from '../../../shared/components/PageGuideButton';
 import { HomeGrid } from '../grid/HomeGrid';
 import { visibleWidgetsOf } from '../grid/visibleWidgetsOf';
 import { useHomeFacts } from '../hooks/useHomeFacts';
@@ -66,20 +65,20 @@ export const HomePage = ({ workspaceId }: Props) => {
       page="home"
       scroll="body"
       title={NAMES.home}
-      description={<PlaceMeaning place="home" onOpenGuide={openPlaceChapter} />}
       actions={
         <Button size="sm" variant="quiet" onClick={() => setIsCustomizing((isOn) => !isOn)}>
           {isCustomizing ? 'Done' : 'Customize'}
         </Button>
       }
+      guide={<PageGuideButton place="home" />}
     >
-      <ScrollFade viewportClassName="flex flex-col gap-3 pb-6">
+      <ScrollFade viewportClassName="flex flex-col gap-default pb-section">
         {isEmpty ? <StartFirstSession /> : null}
         {isCustomizing && tip !== null ? (
           <HomeTipBar tip={tip} isFailed={failedTipId === tip.id} onDismiss={dismiss} />
         ) : null}
         {layout.isLoaded && ids.length === 0 ? (
-          <EmptyLine>Nothing on Home. Choose Customize to show a card.</EmptyLine>
+          <EmptyLine>Every card is hidden. Customize brings one back.</EmptyLine>
         ) : null}
         <HomeGrid
           ids={ids}

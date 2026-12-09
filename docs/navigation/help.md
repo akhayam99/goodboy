@@ -30,10 +30,8 @@ opens its tab and its chapter or release.
   with its `place` and a lead that is the place meaning
   (`shared/navigation/placeMeaning.ts` reads `destinations.ts`). `placeChapters.ts`
   holds them, and `guideChapters.test.ts` pins the order and the lead. Each place
-  page draws its meaning under its title with Read the guide (`PlaceMeaning`),
-  which opens its chapter (`openPlaceChapter`, by the chapter's `place`); Settings
-  and Help draw it at the top of their rail. `openPlaceChapter.test.tsx` and
-  `place-pages-say-what-they-are-for.test.ts` hold every place to it. The chapter ids `updates` and `providers` keep
+  page opens its chapter from the "?" in its head (`PageGuideButton`, mapped in
+  `guidePages.ts`). The chapter ids `updates` and `providers` keep
   working: `updates` is an alias of `help` in `resolveGuideChapter.ts`.
 - The chapter "Listens" holds one table of prefixes (`PrefixTable`, read from
   `quick-actions/grammar.ts`). The chapter "Rail, Sessions and session pages"

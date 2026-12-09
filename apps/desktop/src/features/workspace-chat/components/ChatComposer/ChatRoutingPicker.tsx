@@ -72,21 +72,16 @@ export const ChatRoutingPicker = ({ workspaceId, routing, onChange }: Props) => 
               {acpAgentNames.join(', ')} {ACP_CHAT_REFUSAL}.
             </p>
           ) : null}
-          <p>Applies to the next message in this chat.</p>
           {isDefault ? (
-            <div className="flex items-center justify-between gap-2">
-              <span>Default for new chats.</span>
+            <div className="flex items-center justify-between gap-tight">
+              <span>Default</span>
               <Button variant="ghost" size="sm" onClick={defaultModel.clear}>
                 Back to automatic
               </Button>
             </div>
           ) : (
-            <div className="flex items-center justify-between gap-2">
-              <span>
-                {defaultModel.saved === null
-                  ? 'New chats start on automatic.'
-                  : 'New chats use another default model.'}
-              </span>
+            <div className="flex items-center justify-between gap-tight">
+              <span />
               <Button variant="ghost" size="sm" onClick={() => defaultModel.save({ routing })}>
                 Make default
               </Button>

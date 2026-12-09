@@ -4,6 +4,7 @@ import { Button, EmptyLine, SectionHeader } from '@goodboy/ui';
 import { Plus } from '@goodboy/ui/icons';
 import type { AcpAgent } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
+import { NAMES } from '../../../../shared/utils/names';
 import { AcpAgentRow } from './AcpAgentRow';
 import { AddAcpAgentForm } from './AddAcpAgentForm';
 
@@ -26,9 +27,9 @@ export const AcpAgents = () => {
   const offered = ACP_PRESETS.filter((preset) => !isPresetAdded({ agents, preset }));
 
   return (
-    <section aria-label="Agents you run" className="flex flex-col gap-3">
+    <section aria-label={NAMES.customAgents} className="flex flex-col gap-3">
       <SectionHeader
-        label="Agents you run"
+        label={NAMES.customAgents}
         headingLevel={2}
         meta={
           <span className="text-meta text-faint-foreground">

@@ -57,7 +57,7 @@ export const U21_DRAWERS_SCENES = {
   'drawer-overlay-narrow': DrawerOverlayNarrowScene,
   'drawer-wide-push': () => (
     <div style={{ width: WIDE_WIDTH_PX }}>
-      <PlannerTranscriptScene variant="drawer" />
+      <PlannerTranscriptScene />
     </div>
   ),
 };

@@ -85,6 +85,7 @@ export const PermissionsSettings = ({ workspaceId, afterRules = null }: Props) =
   return (
     <>
       <Band
+        variant="card"
         inset="content"
         label="Rules"
         ariaLabel="Rules"
@@ -126,9 +127,7 @@ export const PermissionsSettings = ({ workspaceId, afterRules = null }: Props) =
         open={isSupportOpen}
         onOpenChange={setIsSupportOpen}
         trigger={
-          <span className="text-meta text-muted-foreground">
-            Some providers can't ask first or ignore rules. See each provider.
-          </span>
+          <span className="text-meta text-muted-foreground">What each provider supports</span>
         }
       >
         <ProviderSupportTable />
@@ -140,7 +139,6 @@ export const PermissionsSettings = ({ workspaceId, afterRules = null }: Props) =
         inset="content"
         label="Recent decisions"
         ariaLabel="Recent decisions"
-        hint="Stays on this workspace."
         icon={<CONCEPT_ICONS.decisions size={ICON_SIZE.row} aria-hidden />}
         headingLevel={2}
       >

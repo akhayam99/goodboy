@@ -224,9 +224,7 @@ describe('WorkflowsPanel restore and discard popovers', () => {
     fireEvent.click(screen.getByRole('button', { name: 'More workflow actions' }));
     fireEvent.click(screen.getByRole('menuitem', { name: 'Restore built-in workflows\u2026' }));
 
-    const dialog = screen.getByRole('dialog', {
-      name: 'Restore built-in workflows in this workspace?',
-    });
+    const dialog = screen.getByRole('dialog', { name: 'Restore built-in workflows?' });
     expect(dialog.closest('[data-dropdown-portal]')).not.toBeNull();
     expect(state.copyWorkflowsFromWorkspaces).not.toHaveBeenCalled();
     fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
@@ -266,14 +264,16 @@ describe('WorkflowsPanel restore and discard popovers', () => {
 
 describe('WorkflowsPanel editor', () => {
   it('opens a workflow in the editor and goes back with the breadcrumb', () => {
-    state.phaseTemplates = { 'ws-1': [makeWorkflow({ name: 'Plan and build' })] };
+    state.phaseTemplates = {
+      'ws-1': [makeWorkflow({ name: 'Plan and build', description: 'Plan, then build it' })],
+    };
     renderPanel();
     openWorkflow('Plan and build');
 
     const name = screen.getByRole('textbox', { name: 'Workflow name' }) as HTMLTextAreaElement;
     expect(name.value).toBe('Plan and build');
     screen.getByRole('button', { name: 'Step 1: Plan' });
-    expect(screen.getByRole('button', { name: /Redraft steps/ })).toBeDefined();
+    screen.getByRole('button', { name: /Redraft steps/ });
 
     fireEvent.click(
       within(screen.getByRole('navigation', { name: 'Breadcrumb' })).getByRole('button', {
@@ -311,8 +311,7 @@ describe('WorkflowsPanel editor', () => {
     renderPanel();
     fireEvent.click(screen.getByRole('button', { name: /new workflow/i }));
 
-    const draft = screen.getByRole('button', { name: /Draft steps/ }) as HTMLButtonElement;
-    expect(draft.disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: /Draft steps/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Add step' })).toBeDefined();
 
     fireEvent.change(screen.getByLabelText('Use it when'), {
@@ -678,7 +677,7 @@ describe('WorkflowsPanel import', () => {
   it('says so when there is no other workspace', () => {
     state.workspaces = [{ id: 'ws-1', name: 'Harborline' }];
     const dialog = openImport();
-    expect(within(dialog).getByText('No other workspaces yet')).toBeDefined();
+    expect(within(dialog).getByText('Nothing to import')).toBeDefined();
   });
 
   it('groups importable workflows per workspace and flags a name already used here', async () => {
@@ -693,7 +692,7 @@ describe('WorkflowsPanel import', () => {
     const dialog = openImport();
 
     const northwind = await within(dialog).findByRole('region', { name: 'Northwind' });
-    await waitFor(() => expect(within(northwind).getByText('Same name here')).toBeDefined());
+    await waitFor(() => expect(within(northwind).getByText('Name taken')).toBeDefined());
     expect(northwind.textContent).toContain('ledger-core, notify-relay');
     expect(within(northwind).queryByText('Refactor')).toBeNull();
     await within(dialog).findByRole('region', { name: 'Acme' });

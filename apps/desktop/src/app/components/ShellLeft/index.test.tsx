@@ -187,7 +187,7 @@ describe('the places rail', () => {
     ['Chat', 'Chat. Ask about the workspace without starting a session.'],
     ['Workflows', 'Workflows. How agents work: recipes, and what every run starts with.'],
     ['Settings', 'Settings. How Goodboy behaves on this Mac and in this workspace.'],
-    ['Help', "Help. Guide, what's new, shortcuts, report a bug."],
+    ['Help', 'Help. Where to learn the app, see what changed and report a problem.'],
   ])('shows the name and the meaning of %s in its tooltip', (name, expected) => {
     mount({});
     const button = within(rail()).getByRole('button', { name });

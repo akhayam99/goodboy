@@ -8,7 +8,7 @@ Write what you want done and press Start. A Lead runs it: it plans only when the
 
 #### Where the field is
 
-- On a session's Runs place, the **Start a run** field is the page while it has no run. With runs, Runs opens the newest Lead and **New** in the head starts one.
+- On a session's Runs place, the **Start a run** field is the page while it has no run. With runs, Runs lists them and **Start a run** at the top of the list starts one.
 - **Start** in a session's New menu, and ⌘K, open the field. ⌘K also offers **Start from** each preset, which opens the field with that workflow already taken.
 - The branch page header has **Start a run on this branch**. It opens the field on Runs with that branch picked.
 - The last step of setup shows this field too, for a first task the Lead plans.
@@ -173,8 +173,8 @@ Its last line says what a pick does, and it depends on the state of the run:
 The settings line of a run names the model that runs it, next to the **Kind** chip.
 
 - An agent or a Lead has its model in its message box, beside **Send**. A pick there applies from the next turn of that agent.
-- An older orchestrated run shows **Orchestrator** with its model, **Auto** while the run follows the default. A pick is for this run only, and **Auto** in the picker goes back to the default.
-- The default of each is in **Workflows › Every run**.
+- A pick is for this run only, and **Auto** in the picker goes back to the default.
+- The default is in **Workflows › Every run**.
 
 ### The New session page
 
@@ -273,7 +273,7 @@ The other views of a session open from its head and from the keyboard:
 
 **Agents** lists every agent of the session as a tree, the same set as the run switcher. Each run sits with its agents under it, a Lead first, and an agent you started yourself shows as one row with its state word.
 
-- The tree follows the run you have open, or shows only what is live when nothing is open. **All runs** opens the newest Lead.
+- The tree follows the run you have open, or shows only what is live when nothing is open. **All runs** opens the list of runs.
 - Click an agent, or press Enter on it, to read it in the page beside the tree. The tree stays open with that agent selected.
 - **j** and **k** with focus on a row open the next and the previous agent.
 - A session with nothing live says "Nothing live right now".
@@ -328,7 +328,7 @@ This part is for contributors and agents who change the feature.
 - Workflow suggestion: `runRouteOf` never picks a workflow. `suggestedWorkflowOf` scores the saved ones against the ask, and `useStartRun` hands the best one to both forms. `useWorkflowSuggestion` keys it by the text it was asked for, waits 500 ms and drops it when the text moves on or the id was hidden. `useStartWorkflowOffer` takes it on Tab and hides it through `useEscapeLayer`. A take writes the workflow the control shows, with `adapt` (`StartRunSuggestion.test.tsx`, `StartRun.test.tsx`, `newSession.test.tsx`). The palette's Start from sends the workflow id in the open event (`startRunFromPresetEntries.ts`). The old `runs.defaultShape` keys are not read since 0.41.0 (`docs/versioning.md`, Retired state).
 - Tool mode: `useStartRun` turns the level into a tool mode (`toolModeOfLevel`), and `applyStartEdits` sets it on the session before the first agent starts.
 - Model chip: `RunModelChip` is the one control on every door. It draws on `ComposerSetting` and puts the helpers phrase of `selectProviderRule` (`RUN_MODEL_COPY.helpers`, one phrase per rule) in its foot for a Lead. It fills the `model` slot of the footer; `START_KIND_SETTINGS` has no model key. `SessionKickoff` picks the view once and hands it to `NewSessionStartForm`. `useRunModel` resolves the default of the slot the route lands on and keeps this start's pins by slot. `runModelSlotOf` maps a plan to the `workflow_orchestrator` task and every other start to `auto`.
-- Agent page: an agent page keeps its model in `ComposerToolbar` (`ComposerRoutingPicker`); `AgentSettingsLine` draws no model (`modelInComposer.test.tsx`).
+- Agent page: an agent page keeps its model in `ComposerToolbar` (`ComposerRoutingPicker`).
 - Run from comments: `startRoutedRun` takes `sourceThreadIds` and `sourceMountId`. The Lead starts on that mount with `sourceKind` `comment_run` and the thread ids once each. A plan start with comments, a mount that left the session and a thread a live comment run already holds all throw before any write (`startRoutedRun.test.ts`). The link is described in [concepts.md](../concepts.md).
 - Comment door: `CommentRunStart` draws `StartRun` through the flat `startRun/StartRunFromSources` (so resolve imports no session component) in the comment drawer while the `comment-run-start` slice names that thread as open. `runGoalOf` writes the goal, `commentRunQuoteOf` the word for word quote passed as `findings`, and `commentRunSourcesOf` picks the chips and blocks a comment in a run or a fix. `useStartRun` takes `seedText`, `seedMountId` and `sources`; `onLaunched` clears the draft even when the drawer moved on (`CommentRunStart/index.test.tsx`, scenes `u47-comment-run-compose`).
 - Comment form layout: `isFromSources` locks the branch and drops Discard; the form is the same box as every other door, with the source chips under it (`between`).
@@ -340,12 +340,12 @@ This part is for contributors and agents who change the feature.
 - Limit at start: `start` returns the `StartLimit` that `startLimitOf` builds from the same facts the chip shows. `useStartRun` and `useStartShape` call it at start time, and pass the result to `startRoutedRun`, which hands `spendLimitUsd` and `limitSource` to `attachWorkflowToSession`. `runLimitOf` there sets the run's own limit and writes the same amount into its `rulesSnapshot`. The snapshot never carries a limit the form did not show. A start that passes nothing, such as a workflow from the chat prefix, copies the workspace limit of the Runs page instead.
 - Limit of a Lead: for a Lead, a preset one included, `startRoutedRun` hands the amount to `spawnAgent` as `limitUsd`, or `null` when the person chose No limit. It lands in the `run.limit` workspace value before the agent row exists. `startAutoTree` reads it in place of the workspace default, so the tree starts at that cap, or uncapped. A lower session limit still wins (`startAutoTrees.sqlite.test.ts`, `spawnAgent.limit.sqlite.test.ts`, `runLimit.sqlite.test.ts`).
 - Pinned steps of a Lead: the locked steps of a preset go to `spawnAgent` as `stepLocks`. They land in the `run.locks` workspace value before the agent row exists. `resolveDelegateChild` reads the lock of the first step with the child's role (`readRunStepLock`). It passes it as `stepLock`, so the child runs on that provider, model and effort (`runLocks.sqlite.test.ts`, `resolveChildRouting.test.ts`).
-- Tiers: `limitTiersOf` words the session and provider month lines, `useAutoTreeLimit` returns them as `tiers`. `runLimitSourceOf` reads **default** or **this run** from the run's `limitSource`.
+- Tiers: `limitTiersOf` words the session and provider month lines, `useAutoTreeLimit` returns them as `tiers`.
 - Limit popover: `AutoLimitChip` uses `AnchoredPopover` at the standard popover width, so it flips and shifts inside the window.
 - No limit: **No limit** on the chip is for that run only. A start never writes a limit, so the default changes only on Every run.
 - Kind chip: `runKindLineOf` words the chip, and the Runs list reads it too.
 - Level chip: `LevelChip` (`features/auto/level/`) is shared with the Lead's composer (`LevelSetting`). `startSettingItemsOf` draws it on Start and reads the session level, then the workspace default, through `useAutoLevel`. `startRoutedRun` writes the pick with the `changeAutoLevel` store action before the lead starts. It sends the ask as the first message, with the process text of a picked workflow (`workflowNotesOf`). The Lead reads the steps, their briefs, their pinned models and their order from its guide record every turn (`docs/auto.md`, Following a workflow). The route reaches `spawnAgent` as `runRoute`, so the record exists on the first turn.
-- Guidance chip: `StartGuidanceSetting` reads the workspace text through `workspaceGuidanceOf` and the pick from the draft (`SessionDraft.guidance`, `null` until edited) or, on a session's Runs page, from `useStartRun`. `StartGuidanceChip` draws it on `SettingChip`, and `guidanceWordsOf` words the value and its tag. `guidanceShownOf` is the text on screen and `guidanceToSendOf` the text a start sends, so both read one pick. `startGuidanceReaderOf` picks the line on who reads it.
+- Guidance chip: `StartGuidanceSetting` reads the workspace text through `workspaceGuidanceOf` and the pick from the draft (`SessionDraft.guidance`, `null` until edited) or, on a session's Runs page, from `useStartRun`. `StartGuidanceChip` draws it on `SettingChip`, and `guidanceWordsOf` words the value and its tag. `guidanceShownOf` is the text on screen and `guidanceToSendOf` the text a start sends, so both read one pick.
 - Run guidance: `startRoutedRun` takes `guidance`, and `useStartRun` forwards it. A plan writes it to `rulesSnapshot.standingGuidance`, which the orchestrator reads as its Operator process. `null` keeps the workspace value. `''` starts the run without any.
 - Agent guidance: an agent gets a `**Guidance**` section ahead of its ask. The Lead keeps its text in the `run.guidance` workspace value, which `spawnAgent` writes before the first turn.
 - Auto guidance: `autoSystemPromptOf` adds a guidance block to the system prompt on every turn. `resolveDelegateChild` puts a `**Guidance**` section before the `**Task**` of each child.

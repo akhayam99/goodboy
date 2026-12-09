@@ -22,7 +22,7 @@ export const LazyNewWorkspaceForm = ({
 }: Props) => (
   <Suspense
     fallback={
-      <p role="status" className="px-4 py-3 text-meta text-muted-foreground">
+      <p role="status" className="p-default text-meta text-muted-foreground">
         Opening the form
       </p>
     }

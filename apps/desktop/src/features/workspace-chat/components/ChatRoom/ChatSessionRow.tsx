@@ -20,7 +20,7 @@ export const ChatSessionRow = ({ entry, onOpen }: Props) => {
   const now = useNow(30_000);
   const age = formatAge({ from: entry.link.createdAt, now });
   return (
-    <div className="flex items-center gap-3 rounded-md p-2 hover:bg-hover">
+    <div className="flex items-center gap-tight rounded-md p-2 hover:bg-hover">
       <StatusDot
         tone={STAGE_TONE[entry.stage]}
         pulsing={entry.stage === 'running'}

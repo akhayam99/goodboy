@@ -32,7 +32,7 @@ export const AGENT_COSTS_GUIDE = {
       ],
       links: [
         { label: 'One start form', href: `${SITE.doc('start')}#one-start-form` },
-        { label: 'Every run', href: `${SITE.doc('workflows')}#every-run` },
+        { label: 'Run defaults', href: `${SITE.doc('workflows')}#run-defaults` },
         { label: 'Limit', href: `${SITE.doc('workflows')}#limit` },
         { label: 'Lead', href: `${SITE.doc('agents')}#lead` },
       ],

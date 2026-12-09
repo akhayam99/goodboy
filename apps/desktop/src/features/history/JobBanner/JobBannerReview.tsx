@@ -24,12 +24,12 @@ export const JobBannerReview = ({ sessionId, mountId }: Props) => {
     );
   }
   return (
-    <section aria-label="Review the change" className="flex min-w-0 flex-col gap-3">
+    <section aria-label="Review the change" className="flex min-w-0 flex-col gap-default">
       <p className="text-meta text-muted-foreground">These changes were outside the plan.</p>
       <div className="flex h-96 min-h-0 flex-col">
         <HistoryChangeDiff files={review.files} sessionId={sessionId} copyPath={review.copyPath} />
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-tight">
         <Button size="sm" isBusy={review.isPending} onClick={review.accept}>
           Accept and apply
         </Button>

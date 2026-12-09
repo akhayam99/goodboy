@@ -91,7 +91,7 @@ export const SettingChip = ({
       role="dialog"
       ariaLabel={title}
       anchorClassName="inline-flex min-w-0"
-      className="flex flex-col gap-2 p-3"
+      className="flex flex-col gap-tight p-default"
       trigger={
         tip === undefined ? (
           trigger

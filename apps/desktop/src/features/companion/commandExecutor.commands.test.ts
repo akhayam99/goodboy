@@ -403,13 +403,12 @@ describe('provider/model override coercion', () => {
 });
 
 describe('spawnAgent option mapping', () => {
-  it('maps name, prompt, whitelisted kind and override into store options', async () => {
+  it('maps name, prompt and override into store options', async () => {
     const res = await executeBridgeCommand(
       cmd('spawnAgent', {
         sessionId: 's1',
         name: 'Scout A',
         prompt: 'investigate the flake',
-        kind: 'scout',
         providerId: 'codex',
         model: 'gpt-5-codex',
       }),
@@ -418,7 +417,6 @@ describe('spawnAgent option mapping', () => {
     expect(h.spawnAgent).toHaveBeenCalledWith('s1', {
       name: 'Scout A',
       initialPrompt: 'investigate the flake',
-      kindOverride: 'scout',
       provider: 'codex',
       model: 'gpt-5-codex',
       focus: 'agent',
@@ -597,7 +595,7 @@ describe('bridge error sanitization gate', () => {
     h.spawnAgent.mockRejectedValueOnce(new Error(rawInternal));
     const errSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
 
-    const res = await executeBridgeCommand(cmd('spawnAgent', { sessionId: 's1', kind: 'scout' }));
+    const res = await executeBridgeCommand(cmd('spawnAgent', { sessionId: 's1' }));
 
     expect(res.ok).toBe(false);
     expect(res.error).toBe('could not spawn agent');

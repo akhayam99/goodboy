@@ -12,9 +12,9 @@ export const ModelStatusLine = () => {
     <div
       role="status"
       data-model-status={status.state}
-      className="flex min-w-0 flex-col gap-1 text-meta"
+      className="flex min-w-0 flex-col gap-tight text-meta"
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-tight">
         <span className={line.tone === 'problem' ? 'text-foreground' : 'text-muted-foreground'}>
           {line.text}
         </span>

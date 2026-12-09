@@ -8,11 +8,12 @@ import type {
   ReminderEntry,
 } from '@goodboy/types';
 import type { MeetingState } from '../../../features/meetings/meetingStateOf';
+import type { MeetingTab } from '../../../features/meetings/meetingTab';
 
 export type MeetingsView =
   | { readonly kind: 'closed' }
   | { readonly kind: 'list' }
-  | { readonly kind: 'meeting'; readonly meetingId: MeetingId };
+  | { readonly kind: 'meeting'; readonly meetingId: MeetingId; readonly tab: MeetingTab };
 
 export type MeetingPageDetail = Readonly<{
   state: MeetingState;

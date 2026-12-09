@@ -56,14 +56,16 @@ export const ServiceRow = ({
       frameClassName="group"
       dataAttributes={{ 'data-script-key': script.key }}
       className={
-        hasSecondLine ? 'flex h-12 items-center gap-2 px-2' : 'flex h-8 items-center gap-2 px-2'
+        hasSecondLine
+          ? 'flex h-12 items-center gap-tight px-2'
+          : 'flex h-8 items-center gap-tight px-2'
       }
     >
       <span aria-hidden className={SCRIPT_ROW_CELL.glyph}>
         <StatusDot tone={dotTone({ glyph: lastRun?.glyph })} size="sm" pulsing={isRunning} />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="flex min-w-0 items-baseline gap-2">
+        <span className="flex min-w-0 items-baseline gap-tight">
           <span className="min-w-0 truncate text-ui text-foreground">{script.name}</span>
           {hasSecondLine ? null : (
             <span className="min-w-0 flex-1 truncate text-code text-faint-foreground">
@@ -101,7 +103,7 @@ export const ServiceRow = ({
         {livePort === null && expectedPort !== null && isPortBusy ? (
           <Tooltip content={portHolder}>
             <span>
-              <Chip kind="id" tone="warning" label={`:${expectedPort} in use`} />
+              <Chip kind="id" tone="warning" label="in use" />
             </span>
           </Tooltip>
         ) : null}

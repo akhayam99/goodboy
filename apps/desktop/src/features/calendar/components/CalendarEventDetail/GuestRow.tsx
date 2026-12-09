@@ -13,7 +13,7 @@ export const GuestRow = ({ guest, photo }: Props) => {
   const shownName = guest.isYou ? 'You' : name;
   const shownEmail = guest.isYou ? null : email;
   return (
-    <li data-guest-status={guest.status} className="flex min-h-7 min-w-0 items-center gap-2">
+    <li data-guest-status={guest.status} className="flex min-h-7 min-w-0 items-center gap-tight">
       {photo === null ? (
         <Avatar url={null} alt={shownName} size="xs" initialsSource={name} />
       ) : (

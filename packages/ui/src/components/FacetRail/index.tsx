@@ -12,7 +12,7 @@ export const FacetRail = ({ ariaLabel, children }: Props) => (
   <nav aria-label={ariaLabel} className="flex min-h-0 flex-1 flex-col">
     <ScrollFade
       className="min-h-0 flex-1"
-      viewportClassName={cn('flex flex-col gap-4', PANE_RHYTHM.navRail.body)}
+      viewportClassName={cn('flex flex-col gap-default', PANE_RHYTHM.navRail.body)}
     >
       {children}
     </ScrollFade>

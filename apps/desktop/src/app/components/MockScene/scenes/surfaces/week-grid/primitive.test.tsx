@@ -28,6 +28,11 @@ describe('the week grid scenes', () => {
         within(week).getByRole('region', { name: 'Wed 2 Dec' }).hasAttribute('data-today'),
       ).toBe(true);
       expect(within(week).getAllByRole('button', { name: /Busy/ })).toHaveLength(2);
+      const bands = week.querySelectorAll('[data-week-band]');
+      expect(bands.length).toBeGreaterThan(0);
+      const allDay = within(week).getByRole('list', { name: 'Wed 2 Dec all day' });
+      expect(allDay.querySelectorAll('[data-week-all-day]')).toHaveLength(1);
+      within(allDay).getByRole('button', { name: '2 more all day' });
     },
   );
 });

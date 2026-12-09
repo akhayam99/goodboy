@@ -44,7 +44,7 @@ export const LimitChipStage = () => {
         <div ref={openRef} className="flex items-center gap-2">
           <AutoLimitChip
             limit={OPEN_LIMIT}
-            kind="orchestrated"
+            kind="autoAgent"
             isDisabled={false}
             onChangeDefault={noop}
           />

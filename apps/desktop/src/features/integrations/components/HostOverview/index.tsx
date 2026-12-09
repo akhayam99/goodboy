@@ -17,7 +17,7 @@ export const HostOverview = ({ rail, children }: Props) => (
     </div>
     <div
       data-slot="reading-column"
-      className="order-1 flex min-w-0 flex-col gap-6 @[880px]:col-start-1 @[880px]:row-start-1 @[880px]:max-w-170"
+      className="order-1 flex min-w-0 flex-col gap-section @[880px]:col-start-1 @[880px]:row-start-1 @[880px]:max-w-170"
     >
       {children}
     </div>

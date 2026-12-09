@@ -15,7 +15,7 @@ import { agentStatusWord } from '../../../session/agentStatusWord';
 import { selectKindRouting } from '../../../../store/slices/agents/selectKindRouting';
 import { RoutingPicker } from '../../../../shared/components/RoutingPicker';
 import { composeHandoffSeed } from '../../utils/composeHandoffSeed';
-import { AgentStatusIcon } from '../../../session/components/AgentCard/AgentStatusIcon';
+import { AgentStatusIcon } from '../../../session/components/AgentDetailPane/AgentStatusIcon';
 import { HandoffCardShell } from './HandoffCardShell';
 import { useFollowToast } from '../../../../shared/hooks/useFollowToast';
 import { selectSpawnedChildren } from '../../../../shared/utils/spawnedChildren';

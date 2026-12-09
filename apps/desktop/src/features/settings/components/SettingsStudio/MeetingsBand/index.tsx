@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Band } from '@goodboy/ui';
 import { useAppStore } from '../../../../../store';
 import { ModelSettingsRow } from '../../../../transcribe/ModelSettingsRow';
+import { CallPromptRow } from './CallPromptRow';
 import { MeetingsTranscriptsRow } from './MeetingsTranscriptsRow';
 
 export const MeetingsBand = () => {
@@ -14,6 +15,7 @@ export const MeetingsBand = () => {
   return (
     <Band inset="content" label="Meetings" headingLevel={2}>
       <div className="flex flex-col">
+        <CallPromptRow />
         <ModelSettingsRow />
         <MeetingsTranscriptsRow />
       </div>

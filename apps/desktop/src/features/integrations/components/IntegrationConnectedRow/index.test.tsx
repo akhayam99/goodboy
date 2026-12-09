@@ -129,7 +129,7 @@ describe('a connection whose key left the keychain', () => {
     keyChecked({ isPresent: false });
     renderRow({ credentialId: CREDENTIAL_ID });
 
-    expect(screen.getByText(/missing from this Mac/i)).toBeDefined();
+    screen.getByText('Key missing');
     expect(screen.getByText('Connected as Ada Lovelace')).toBeDefined();
   });
 
@@ -138,7 +138,7 @@ describe('a connection whose key left the keychain', () => {
     renderRow({ credentialId: CREDENTIAL_ID });
 
     expect(screen.getByText('Connected as Ada Lovelace')).toBeDefined();
-    expect(screen.queryByText(/missing from this Mac/i)).toBeNull();
+    expect(screen.queryByText('Key missing')).toBeNull();
   });
 
   it('stays quiet until the keychain has answered', () => {
@@ -172,8 +172,7 @@ describe('a row whose disconnect lives in the page header', () => {
     keyChecked({ isPresent: false });
     renderHeaderRow({ credentialId: CREDENTIAL_ID });
 
-    screen.getByText('Key missing');
-    expect(screen.queryByText(/missing from this Mac/i)).toBeNull();
+    expect(screen.getAllByText('Key missing')).toHaveLength(1);
     expect(screen.queryByRole('button')).toBeNull();
   });
 });

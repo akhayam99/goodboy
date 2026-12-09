@@ -111,7 +111,7 @@ export const MoveRebasePicker = ({ pick, trigger }: Props) => {
       anchorClassName="flex min-w-0 items-center"
       trigger={trigger({ isOpen, toggle })}
     >
-      <div data-rebase-picker="" className="flex min-w-0 flex-col gap-2 p-3">
+      <div data-rebase-picker="" className="flex min-w-0 flex-col gap-tight p-default">
         <ul className="flex min-w-0 flex-col">
           {targets.map((target) => (
             <li key={target.id} className="flex min-w-0 items-center">
@@ -119,7 +119,7 @@ export const MoveRebasePicker = ({ pick, trigger }: Props) => {
                 checked={!unpicked.has(target.id)}
                 onChange={(isChecked) => toggleTarget({ id: target.id, isChecked })}
                 label={
-                  <span className="flex min-w-0 items-baseline gap-2">
+                  <span className="flex min-w-0 items-baseline gap-tight">
                     <span className="truncate text-ui text-foreground">{target.projectName}</span>
                     <span className="truncate text-meta text-muted-foreground">
                       {target.branch}, {target.behind} behind {target.baseBranch}
@@ -130,7 +130,7 @@ export const MoveRebasePicker = ({ pick, trigger }: Props) => {
             </li>
           ))}
         </ul>
-        <div className="flex min-w-0 items-center justify-end gap-2">
+        <div className="flex min-w-0 items-center justify-end gap-tight">
           <Button size="sm" variant="ghost" onClick={close}>
             Cancel
           </Button>

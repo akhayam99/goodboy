@@ -16,7 +16,7 @@ type Props = {
 
 export const ConnectDetails = ({ providerId, runId, command, action, guide }: Props) => {
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-default">
       {runId !== null && <InlineTerminal runId={runId} isActive heightClass="h-44" />}
       {command !== null && <CommandPreview command={command} />}
       {command !== null && action !== null && (

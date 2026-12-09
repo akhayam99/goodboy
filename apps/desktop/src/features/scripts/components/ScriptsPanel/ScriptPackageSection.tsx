@@ -24,7 +24,10 @@ export const ScriptPackageSection = ({
       type="button"
       aria-expanded={!isCollapsed}
       onClick={onToggle}
-      className={cn('flex h-7 min-w-0 items-center gap-2 rounded-sm px-2 text-left', FOCUS_RING)}
+      className={cn(
+        'flex h-7 min-w-0 items-center gap-tight rounded-sm px-2 text-left',
+        FOCUS_RING,
+      )}
     >
       <ChevronRight
         size={ICON_SIZE.row}

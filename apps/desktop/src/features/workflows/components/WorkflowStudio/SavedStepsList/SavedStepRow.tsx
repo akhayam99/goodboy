@@ -29,7 +29,7 @@ export const SavedStepRow = ({ step, note, isExpanded, editor, onToggle }: Props
         aria-expanded={isExpanded}
         aria-label={`${isExpanded ? 'Close' : 'Open'} ${step.name}`}
         className={cn(
-          'flex h-9 w-full min-w-0 items-center gap-3 rounded-md px-2 text-left transition-colors',
+          'flex h-9 w-full min-w-0 items-center gap-tight rounded-md px-2 text-left transition-colors',
           !isExpanded && 'hover:bg-hover',
         )}
       >

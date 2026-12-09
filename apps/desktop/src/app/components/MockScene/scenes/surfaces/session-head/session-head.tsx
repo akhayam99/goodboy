@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { BoardShellScene } from '../../BoardShellScene';
 import { RunPageScene } from '../run-page/RunPageScene';
 import { FoldedHeadScene } from './FoldedHeadScene';
+import { leadHeadFactsOf } from './leadHeadFactsOf';
 import { sessionHeadSeed } from './sessionHeadSeed';
 
 const OVERVIEW = sessionHeadSeed({ lens: null });
@@ -29,6 +30,12 @@ export const SESSION_HEAD_SCENES = {
     <FoldedHeadScene>
       <RunPageScene state="working" theme="light" isLead />
     </FoldedHeadScene>
+  ),
+  'session-head-lead-meta': () => (
+    <RunPageScene state="working" theme="dark" isLead extend={leadHeadFactsOf} />
+  ),
+  'session-head-lead-meta-light': () => (
+    <RunPageScene state="working" theme="light" isLead extend={leadHeadFactsOf} />
   ),
   'session-head-folded-branch': () => (
     <FoldedHeadScene>

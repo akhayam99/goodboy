@@ -49,7 +49,7 @@ export const WorkingRun = ({ attempt }: Props) => {
       role="group"
       aria-label={FIX_RUN_THREAD_COPY.working}
       data-testid="resolver-working"
-      className="flex min-w-0 flex-col gap-2 rounded-lg bg-subtle p-4 ring-1 ring-border-soft"
+      className="flex min-w-0 flex-col gap-tight rounded-lg bg-subtle p-default ring-1 ring-border-soft"
     >
       <h2 className="flex items-center gap-2 text-meta text-foreground">
         <WorkNode state="running" label={FIX_RUN_THREAD_COPY.working} mark={{ kind: 'dot' }} />

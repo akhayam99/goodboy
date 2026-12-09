@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { HeightMotion, PANE_GROUPS_GAP_REM, PANE_RHYTHM } from '@goodboy/ui';
+import { HeightMotion, PANE_RHYTHM, SPACE_PX } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
 import { AskFoot } from '../../ask/components/AskFoot';
 import { useMoveKeys } from '../../hooks/useMoveKeys';
@@ -41,19 +41,19 @@ export const CentralColumn = ({ session }: Props) => {
   const columnRef = useRef<HTMLDivElement>(null);
   useMoveKeys({ sessionId, containerRef: columnRef, moves, actionsFor });
   return (
-    <div ref={columnRef} data-central-column className={PANE_RHYTHM.groups}>
+    <div ref={columnRef} data-central-column className={PANE_RHYTHM.stack}>
       {isEmpty ? null : <OverviewFacts sessionId={sessionId} elapsedMs={board.kpis.elapsedMs} />}
       {isArchived ? null : (
         <HeightMotion
           isOpen={noticesView.rows.length > 0 || noticesView.isPublishShown}
-          parentGapRem={PANE_GROUPS_GAP_REM}
+          parentGapPx={SPACE_PX.section}
         >
           <OverviewNotices session={session} view={noticesView} />
         </HeightMotion>
       )}
       {isArchived ? null : <UnassignedNotes sessionId={sessionId} />}
       {isEmpty ? <EmptySessionStart session={session} /> : null}
-      <HeightMotion isOpen={hasNeedsYou} parentGapRem={PANE_GROUPS_GAP_REM}>
+      <HeightMotion isOpen={hasNeedsYou} parentGapPx={SPACE_PX.section}>
         <NeedsYouSection
           sessionId={sessionId}
           cards={moves.needsYou}
@@ -63,7 +63,7 @@ export const CentralColumn = ({ session }: Props) => {
           kickerById={kickerById}
         />
       </HeightMotion>
-      <HeightMotion isOpen={isNowShown} parentGapRem={PANE_GROUPS_GAP_REM}>
+      <HeightMotion isOpen={isNowShown} parentGapPx={SPACE_PX.section}>
         <NowSection sessionId={sessionId} model={now} />
       </HeightMotion>
       <NextSection

@@ -11,7 +11,7 @@ type Props = {
 };
 
 export const SavedModelsRow = ({ entry, onApply, onDiscard }: Props) => (
-  <li className="flex min-w-0 items-center justify-between gap-3 text-meta">
+  <li className="flex min-w-0 items-center justify-between gap-tight text-meta">
     <span className="min-w-0 flex-1 truncate text-muted-foreground">
       <span className="text-foreground">{entry.name}</span>
       {`: ${entry.facts.join(', ')}`}

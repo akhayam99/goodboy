@@ -6,7 +6,6 @@ import { countNoun } from '../../../../../shared/utils/countNoun';
 import { deleteForGoodConfirmOf } from '../../../../meetings/copy/deleteForGoodConfirmOf';
 
 const DELETE_ALL_TITLE = 'Delete every transcript for good?';
-const HELP = 'Transcripts stay on this Mac until you delete them.';
 
 export const MeetingsTranscriptsRow = () => {
   const list = useAppStore((state) => state.meetingsList);
@@ -16,10 +15,10 @@ export const MeetingsTranscriptsRow = () => {
   const transcriptCount = transcripts.length;
   const totalMinutes = transcripts.reduce((sum, state) => sum + (state.transcriptMinutes ?? 0), 0);
   const confirmAll = deleteForGoodConfirmOf({ minutes: totalMinutes });
-  const title =
+  const help =
     transcriptCount === 0
-      ? 'No transcripts yet'
-      : `${countNoun({ count: transcriptCount, one: 'transcript' })}, ${totalMinutes} min`;
+      ? 'No transcripts yet.'
+      : `${countNoun({ count: transcriptCount, one: 'transcript' })}, ${totalMinutes} min, on this Mac.`;
 
   if (list === null) {
     return null;
@@ -27,15 +26,15 @@ export const MeetingsTranscriptsRow = () => {
 
   return (
     <>
-      <FieldRow label={title} help={HELP}>
+      <FieldRow label="Transcripts" help={help}>
         {transcriptCount > 0 && !isConfirmingAll ? (
           <Button
             size="sm"
-            variant="ghost-danger"
+            variant="secondary"
             intent="destructive"
             onClick={() => setIsConfirmingAll(true)}
           >
-            Delete all transcripts
+            Delete all
           </Button>
         ) : null}
       </FieldRow>

@@ -37,7 +37,7 @@ export const MergeBoxVerdict = ({ verdict }: Props) => {
     <div
       data-verdict={verdict.kind}
       data-tone={verdict.tone}
-      className="flex min-w-0 items-center gap-3 px-3 py-2"
+      className="flex min-w-0 items-center gap-tight px-3 py-2"
     >
       <span className="grid size-8 shrink-0 place-items-center rounded-full bg-fill">
         <Glyph

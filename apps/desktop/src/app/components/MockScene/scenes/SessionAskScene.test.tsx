@@ -52,7 +52,7 @@ const askPane = () => screen.getByRole('region', { name: 'Ask' });
 
 const composerField = () => screen.getByRole('textbox', { name: 'Ask about this session' });
 
-const HINT = 'Ask about this session. Read only, it starts nothing.';
+const HINT = 'Ask about this session. It changes nothing.';
 
 describe('the session Ask scene', () => {
   it('opens as a pane with chips to try, one quiet hint and no Right now strip', async () => {

@@ -11,7 +11,11 @@ export const PullRequestDockConversation = ({ comments, isHostRead }: Props) => 
   const heads = comments.filter((comment) => comment.inReplyToId === undefined);
   const open = heads.filter((comment) => comment.resolved !== true).length;
   return (
-    <section aria-label="Conversation" data-pr-dock-conversation="" className="flex flex-col gap-1">
+    <section
+      aria-label="Conversation"
+      data-pr-dock-conversation=""
+      className="flex flex-col gap-tight"
+    >
       <SectionLabel
         label="Conversation"
         count={heads.length === 0 ? undefined : `${open} open`}
@@ -22,7 +26,7 @@ export const PullRequestDockConversation = ({ comments, isHostRead }: Props) => 
       ) : heads.length === 0 ? (
         <EmptyLine>No comments yet.</EmptyLine>
       ) : (
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-tight">
           {heads.map((comment) => (
             <li
               key={comment.id}

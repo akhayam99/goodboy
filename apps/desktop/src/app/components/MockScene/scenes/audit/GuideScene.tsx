@@ -1,6 +1,6 @@
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { HelpStudio } from '../../../HelpStudio';
-import { requestGuideChapter } from '../../../../../features/settings/components/GuideStudio/guideChapterRequest';
+import { requestGuideChapter } from '../../../../../shared/navigation/guideChapterRequest';
 import { FramedStudioScene } from '../u23/FramedStudioScene';
 import { sceneParam } from './sceneParams';
 

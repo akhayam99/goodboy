@@ -9,16 +9,16 @@ export const ShortcutsSection = () => {
   const overrides = useShortcutOverrides();
   const recorder = useShortcutRecorder({ overrides });
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-default">
       <p className="text-meta text-muted-foreground">
-        {`A key does what fits where you are: ${shortcutGlyphs('session.new')} starts a session, but on Chat, Terminal and Ask it starts a chat, a terminal or a reset. ${shortcutGlyphs('palette.open')} goes anywhere. On a list row, right click or ${shortcutGlyphs('menu.open')} opens the actions of that row. A message sends on ${shortcutGlyphs('composer.send')}, a document saves on ${shortcutGlyphs('composer.submit')}.`}
+        {`Click a key to change it. On a row, right click or ${shortcutGlyphs('menu.open')} opens its actions.`}
       </p>
       <FieldError id={recorder.messageId} error={recorder.message} />
-      <div id="keyboard-shortcuts-list" className="grid grid-cols-2 gap-4">
+      <div id="keyboard-shortcuts-list" className="grid grid-cols-2 gap-default">
         {SHORTCUT_COLUMNS.map((column) => (
           <div
             key={column.join('-')}
-            className="flex min-w-0 flex-col gap-4 [&>section:last-child]:flex-1"
+            className="flex min-w-0 flex-col gap-default [&>section:last-child]:flex-1"
           >
             {column.map((group) => (
               <ShortcutGroupSurface

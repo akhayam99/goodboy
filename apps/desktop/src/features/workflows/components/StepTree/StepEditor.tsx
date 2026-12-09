@@ -84,7 +84,7 @@ export const StepEditor = ({
 
   return (
     <div
-      className="@container flex flex-col gap-4 px-3 pb-3 pt-1"
+      className="@container flex flex-col gap-default px-3 pb-default pt-1"
       role="group"
       aria-label={`Edit step ${ordinal}`}
       onKeyDown={onKeyDown}
@@ -129,7 +129,7 @@ export const StepEditor = ({
         >
           {isSavingAsStep ? 'Saving as a step' : (estimateNote ?? '')}
         </p>
-        <Button variant="primary" size="sm" onClick={onDone} disabled={isDoneDisabled}>
+        <Button variant="secondary" size="sm" onClick={onDone} disabled={isDoneDisabled}>
           {doneLabel}
         </Button>
       </div>

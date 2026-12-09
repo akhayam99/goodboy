@@ -8,6 +8,7 @@ import {
 } from '@goodboy/types';
 import { sceneClock } from '../../../sceneClock';
 import { agentsCardFactsOf, type AgentsCardFacts } from './agentsCardFactsSeed';
+import { agentsCardRouteOf } from './agentsCardRoutes';
 import type { AgentsCardCount, AgentsCardPhase, AgentsCardStateName } from './agentsCardTypes';
 import {
   AUTO_ROOT_ID,
@@ -126,6 +127,19 @@ type AgentParams = IndexParams & {
 
 type ParamsOf = AgentParams & {
   readonly template: AutoDelegation;
+  readonly isPushed: boolean;
+};
+
+const PUSHED_BRANCHES: ReadonlyArray<string> = ['ak/ledger-export', 'ak/notify-relay-retry'];
+
+const PUSHED_SHAS: ReadonlyArray<string> = ['460f4c2', 'a2440c4'];
+
+const publishOf = ({ index }: IndexParams) => {
+  const branch = PUSHED_BRANCHES[index];
+  const sha = PUSHED_SHAS[index];
+  return branch === undefined || sha === undefined
+    ? {}
+    : { publish: { mode: 'push', state: 'pushed', branch, sha, isConfirmed: true } };
 };
 
 type SecondsParams = {
@@ -137,7 +151,7 @@ const SECONDS_BETWEEN_SPAWNS = 8;
 const clockOf = ({ seconds }: SecondsParams): string =>
   `12:${String(4 + Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
 
-const delegationOf = ({ spec, state, index, template }: ParamsOf): AutoDelegation => {
+const delegationOf = ({ spec, state, index, template, isPushed }: ParamsOf): AutoDelegation => {
   const spawnedAt = clockOf({ seconds: 24 + index * SECONDS_BETWEEN_SPAWNS });
   const isSettled = state === 'done' || state === 'failed';
   const isFailed = state === 'failed';
@@ -152,6 +166,7 @@ const delegationOf = ({ spec, state, index, template }: ParamsOf): AutoDelegatio
     slot: 0,
     role: spec.role,
     request: { task: spec.task, reason: 'Part of the rounding fix in ledger-core.' },
+    routing: { ...agentsCardRouteOf({ role: spec.role }), reason: 'chosen for the role' },
     state: isSettled
       ? 'settled'
       : state === 'asking'
@@ -164,7 +179,7 @@ const delegationOf = ({ spec, state, index, template }: ParamsOf): AutoDelegatio
       ? {
           schemaVersion: 1,
           declared: { completion: isFailed ? 'failed' : 'done', summary: spec.summary },
-          verified: { changedFiles: [], checks: [] },
+          verified: { changedFiles: [], checks: [], ...(isPushed ? publishOf({ index }) : {}) },
           artifacts: [],
           openQuestions: [],
           reason: null,
@@ -218,12 +233,13 @@ export const agentsCardSceneOf = ({ count, phase }: SceneParams): AgentsCardScen
   const base = autoSceneOf({ state: 'working' });
   const template = base.view.delegations[0];
   const states = (phase === 'running' ? RUNNING_STATES : FINISHED_STATES)[count];
+  const isPushed = phase === 'pushed';
   const picks = states.map((state, index) => ({ spec: SPECS[index] ?? SPECS[0], state, index }));
   const delegations =
     template === undefined
       ? []
       : picks.map(({ spec, state, index }) =>
-          spec === undefined ? template : delegationOf({ spec, state, index, template }),
+          spec === undefined ? template : delegationOf({ spec, state, index, template, isPushed }),
         );
   const children = picks.flatMap(({ spec, state, index }) =>
     spec === undefined ? [] : [agentOf({ spec, state, index })],

@@ -58,7 +58,6 @@
   "apps/desktop/src/features/providers/components/ProviderStudio/CliUpdateNotice/index.test.tsx": 1,
   "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/AccountGroup/index.test.tsx": 1,
   "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/cliRow.test.tsx": 1,
-  "apps/desktop/src/features/providers/components/ProviderStudio/ProviderPage/ModelsGroup/PinnedCount.test.tsx": 1,
   "apps/desktop/src/features/resolve/components/ReviewFlow/useDraftRouting/index.test.tsx": 1,
   "apps/desktop/src/features/resolve/draftRouting.test.ts": 1,
   "apps/desktop/src/features/resolve/hooks/useResolveAgain/index.test.tsx": 1,

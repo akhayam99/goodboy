@@ -120,7 +120,7 @@ import { openChangelogStudio } from '../../../features/changelog/openChangelogSt
 import { openPairDevice } from '../../../features/companion/openPairDevice';
 import { openImpactStudio } from '../../../features/impact/openImpactStudio';
 import { openInboxStudio } from '../../../features/inbox/openInboxStudio';
-import { openGuideChapter } from '../../../features/settings/openGuideChapter';
+import { openGuideChapter } from '../../../shared/navigation/openGuideChapter';
 import { openSettings } from '../../../features/settings/openSettings';
 import { openNewWorkspace } from '../../../features/workspace/openNewWorkspace';
 import { openWorkflowStudio } from '../../../features/workflows/openWorkflowStudio';

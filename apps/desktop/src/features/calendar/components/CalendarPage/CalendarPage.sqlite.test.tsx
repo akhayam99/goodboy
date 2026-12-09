@@ -144,11 +144,11 @@ describe('the calendar page after a relaunch', () => {
     relaunch();
     showPage();
 
-    expect(await screen.findByText('Reconnect This Mac')).toBeTruthy();
+    expect(await screen.findByText('Calendar access is off')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Reconnect' }));
 
     expect(await screen.findByText('payments-api review')).toBeTruthy();
-    expect(screen.queryByText('Reconnect This Mac')).toBeNull();
+    expect(screen.queryByText('Calendar access is off')).toBeNull();
   });
 
   it('points to System Settings when macOS still refuses', async () => {
@@ -164,7 +164,8 @@ describe('the calendar page after a relaunch', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Reconnect' }));
 
-    expect(await screen.findByText('macOS kept calendar access off.')).toBeTruthy();
+    expect(await screen.findByText('Calendar access is off')).toBeTruthy();
+    screen.getByText('Allow Goodboy in System Settings, Privacy and Security.');
   });
 
   it('shows a failed read with Retry, never a grid that looks fine', async () => {
@@ -239,33 +240,35 @@ describe('every way the week can look empty after a relaunch', () => {
     screen.getByRole('group', { name: 'Week' });
   });
 
-  it('says Nothing on these days when no calendar has a meeting', async () => {
+  it('draws the empty grid when no calendar has a meeting', async () => {
     stubStoryInvoke({ calendar_list_events: () => ({ items: [], failedSources: [] }) });
     relaunch();
     showPage();
 
-    expect(await screen.findByText('Nothing on these days')).toBeTruthy();
-    expect(screen.queryByRole('group', { name: 'Week' })).toBeNull();
+    expect(await screen.findByRole('group', { name: 'Week' })).toBeTruthy();
+    expect(screen.queryByText('Nothing on these days')).toBeNull();
   });
 
-  it('says it is reading until the first answer lands, never Nothing today', async () => {
+  it('draws nothing until the first answer lands, never Nothing planned', async () => {
+    let isRequested = false;
     let release: (list: { items: Array<CalendarEvent>; failedSources: [] }) => void = () =>
       undefined;
     stubStoryInvoke({
       calendar_list_events: () =>
         new Promise((resolve) => {
+          isRequested = true;
           release = resolve;
         }),
     });
     relaunch();
     showPage();
 
-    expect(await screen.findByText('Reading your calendar')).toBeTruthy();
-    expect(screen.queryByText('Nothing today')).toBeNull();
+    expect(screen.queryByText('Nothing planned')).toBeNull();
+    expect(screen.queryByText('Reading your calendar')).toBeNull();
+    await waitFor(() => expect(isRequested).toBe(true));
     release({ items: [REVIEW], failedSources: [] });
 
     expect(await screen.findByText('payments-api review')).toBeTruthy();
-    expect(screen.queryByText('Reading your calendar')).toBeNull();
   });
 
   it('reads again instead of showing the days of another week', async () => {
@@ -284,7 +287,6 @@ describe('every way the week can look empty after a relaunch', () => {
     });
     showPage();
 
-    expect(await screen.findByText('Reading your calendar')).toBeTruthy();
     expect(screen.queryByText('payments-api review')).toBeNull();
   });
 
@@ -302,8 +304,7 @@ describe('every way the week can look empty after a relaunch', () => {
     relaunch();
     showPage();
 
-    expect(await screen.findByText('Your meetings are hidden')).toBeTruthy();
-    screen.getByText('1 meeting sits in a calendar set to Hide.');
+    expect(await screen.findByText('1 meeting is hidden by your calendar settings')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Choose calendars' }));
 
     const panel = await screen.findByRole('dialog', { name: 'Calendars' });
@@ -328,53 +329,90 @@ describe('every way the week can look empty after a relaunch', () => {
   });
 });
 
-describe('Your list on the calendar page', () => {
-  it('has no reminders section any more', async () => {
+describe('the calendar head', () => {
+  it('is one row with no description, no meta line and no month rail', async () => {
     stubStoryInvoke({ calendar_list_events: () => ({ items: [], failedSources: [] }) });
     relaunch();
     showPage();
 
     await screen.findByRole('button', { name: /Your list/ });
+    expect(document.querySelectorAll('[data-slot="pane-title-row"]')).toHaveLength(1);
+    expect(document.querySelector('[data-slot="pane-description"]')).toBeNull();
+    expect(document.querySelector('[data-slot="pane-meta"]')).toBeNull();
+    expect(document.querySelector('[data-slot="pane-toolbar"]')).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Month' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Meetings' })).toBeNull();
     expect(screen.queryByLabelText('Add a reminder')).toBeNull();
-    expect(screen.queryByText('Reminders')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Calendars' })).not.toBeNull();
+    expect(screen.queryByRole('button', { name: 'Today' })).not.toBeNull();
+  });
+});
+
+describe('the now and next line', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(MIDDAY);
   });
 
-  it('opens the Meetings page from the head, after Your list', async () => {
-    stubStoryInvoke({ calendar_list_events: () => ({ items: [], failedSources: [] }) });
-    relaunch();
-    showPage();
-
-    const yourList = await screen.findByRole('button', { name: /Your list/ });
-    const meetings = await screen.findByRole('button', { name: 'Meetings' });
-    expect(yourList.compareDocumentPosition(meetings) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(
-      0,
-    );
-    fireEvent.click(meetings);
-
-    expect(useAppStore.getState().meetingsView).toEqual({ kind: 'list' });
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
-  it('shows how many lines are due beside Your list and opens the page', async () => {
-    stubStoryInvoke({ calendar_list_events: () => ({ items: [], failedSources: [] }) });
-    relaunch();
-    await useAppStore.getState().addCaptureEntry({
-      workspaceId,
-      kind: 'reminder',
-      text: 'Send the Northwind notes',
-      trigger: 'time',
-      dueAt: Date.now() - 60_000,
-      target: null,
-      meeting: null,
-      repoPath: null,
-      isUndoable: false,
+  it('names the live call and joins it from the line', async () => {
+    stubStoryInvoke({
+      calendar_list_events: () => ({ items: [liveCallOf()], failedSources: [] }),
+      open_url: () => null,
     });
+    relaunch();
     showPage();
 
-    const entry = await screen.findByRole('button', { name: /Your list/ });
-    within(entry).getByText('1');
-    fireEvent.click(entry);
+    const line = await screen.findByRole('group', { name: 'Now and next' });
+    within(line).getByText('Now');
+    within(line).getByText('Harborline sync');
+    within(line).getByText('ends in 55m');
+    fireEvent.click(within(line).getByRole('button', { name: /^Join Harborline sync/ }));
 
-    expect(useAppStore.getState().appStudio).toEqual({ kind: 'yourList' });
+    await waitFor(() =>
+      expect(storySpies.tauriInvoke).toHaveBeenCalledWith('open_url', {
+        url: 'https://meet.example/harborline-sync',
+      }),
+    );
+  });
+
+  it('turns to tomorrow when today is done', async () => {
+    const tomorrow: CalendarEvent = {
+      ...REVIEW,
+      id: 'src-this-mac:cascadia:1',
+      uid: 'cascadia@harborline',
+      title: 'Cascadia review',
+      start: todayAt({ hour: 33 }),
+      end: todayAt({ hour: 34 }),
+    };
+    stubStoryInvoke({
+      calendar_list_events: () => ({ items: [REVIEW, tomorrow], failedSources: [] }),
+    });
+    relaunch();
+    showPage();
+
+    const line = await screen.findByRole('group', { name: 'Now and next' });
+    within(line).getByText('Tomorrow');
+    within(line).getByText('Cascadia review');
+    expect(within(line).queryByRole('button')).toBeNull();
+  });
+
+  it('is gone when today is not on screen, and back with Today', async () => {
+    stubStoryInvoke({
+      calendar_list_events: () => ({ items: [liveCallOf()], failedSources: [] }),
+    });
+    relaunch();
+    showPage();
+    await screen.findByRole('group', { name: 'Now and next' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }));
+    await waitFor(() => expect(screen.queryByRole('group', { name: 'Now and next' })).toBeNull());
+    fireEvent.click(screen.getByRole('button', { name: 'Today' }));
+
+    await screen.findByRole('group', { name: 'Now and next' });
   });
 });
 
@@ -397,7 +435,7 @@ describe('a card in the week grid', () => {
     showPage();
 
     const card = await screen.findByRole('button', { name: /Harborline sync Live$/ });
-    within(card).getByText('Live');
+    within(card).getByRole('img', { name: 'Live' });
 
     fireEvent.click(screen.getByRole('button', { name: 'Join Harborline sync' }));
 

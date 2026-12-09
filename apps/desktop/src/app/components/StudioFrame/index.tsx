@@ -1,5 +1,6 @@
 import {
   Suspense,
+  createElement,
   useCallback,
   useContext,
   useEffect,
@@ -37,6 +38,9 @@ import { ShellToolRail } from '../ShellToolRail';
 import { useAppStore } from '../../../store';
 import { selectDockDrawer } from '../../../store/slices/drawer/selectDockDrawer';
 import { drawerSizingOf } from '../../../store/slices/drawer/drawerSizingOf';
+import { drawerKey } from '../../../store/slices/drawer/drawerKey';
+import { calendarEntryOf } from '../../../store/slices/drawer/calendar/calendarEntryOf';
+import { DrawerHost } from '../DrawerHost';
 import type { StudioPlacement } from './studioPlacement';
 
 type Props = {
@@ -48,7 +52,22 @@ type Props = {
 
 export const StudioFrame = ({ kind, onClose, children, placement = 'cover' }: Props) => {
   const [chrome, setChrome] = useState<StudioChrome | null>(null);
-  const [drawerSpec, setDrawerSpec] = useState<StudioDrawerSpec | null>(null);
+  const [hostedSpec, setDrawerSpec] = useState<StudioDrawerSpec | null>(null);
+  const calendarKey = useAppStore((state) => {
+    const entry = kind === 'calendar' ? calendarEntryOf({ state }) : null;
+    return entry === null ? null : drawerKey(entry);
+  });
+  const drawerSpec: StudioDrawerSpec | null =
+    hostedSpec ??
+    (calendarKey === null
+      ? null
+      : {
+          node: createElement(DrawerHost, { slot: 'detail' }),
+          drawerKey: calendarKey,
+          ariaLabel: 'Calendar side panel',
+          resizeLabel: 'Resize the calendar panel',
+          sizing: 'side',
+        });
   const [closingKind, setClosingKind] = useState<StudioKind | null>(null);
   const [hasEntered, setHasEntered] = useState(false);
   const [opener] = useState(captureStudioOpener);

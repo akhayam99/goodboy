@@ -55,7 +55,6 @@ export const CliUpdateNotice = ({ providerId, autoStart }: Props) => {
         placement="banner"
         role="status"
         title={`${cli} updated to ${live}.`}
-        body="Every model in the catalog runs on it."
       />
     );
   }

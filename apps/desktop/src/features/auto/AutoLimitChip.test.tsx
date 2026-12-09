@@ -119,7 +119,7 @@ describe('AutoLimitChip', () => {
     expect(screen.queryByRole('button', { name: 'Limit: $25.00' })).toBeNull();
   });
 
-  it.each(['orchestrated', 'preset', 'autoAgent'] as const)(
+  it.each(['preset', 'autoAgent'] as const)(
     'says the limit pauses the run for the %s kind',
     (kind) => {
       render(chip({ usd: 8, kind }));
@@ -201,7 +201,6 @@ describe('AutoLimitChip', () => {
   });
 
   it.each([
-    ['orchestrated', 'Limit for this run'],
     ['preset', 'Limit for this run'],
     ['autoAgent', 'Limit for this run'],
   ] as const)('names the %s kind in the popover title', (kind, title) => {

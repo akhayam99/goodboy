@@ -37,7 +37,7 @@ export const AnswerOptionRow = ({
     <div
       data-selected={selected ? '' : undefined}
       className={cn(
-        'relative grid min-h-8 items-center gap-3 rounded-md px-2 py-1',
+        'relative grid min-h-8 items-center gap-default rounded-md px-2 py-1',
         isMany ? 'grid-cols-[16px_minmax(0,1fr)_16px]' : 'grid-cols-[16px_minmax(0,1fr)]',
         'motion-safe:transition-[background-color,opacity] motion-safe:duration-150',
         selected && !isFlat && 'bg-selected',

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button, FieldError, formatError } from '@goodboy/ui';
 import type { MeetingId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
+import { ObjectOverflowMenu } from '../../actions/ObjectOverflowMenu';
 import { SESSION_BRIEF_LINE } from '../copy/sessionBriefLine';
 import { REPORT_COPY } from './reportCopy';
 import type { ReportAction } from './reportTypes';
@@ -14,7 +15,7 @@ type Props = {
 type Step = 'idle' | 'review' | 'todo' | 'session';
 
 type RunParams = {
-  readonly kind: 'todo' | 'session';
+  readonly to: 'todo' | 'session';
 };
 
 export const ReportActionRow = ({ meetingId, action }: Props) => {
@@ -24,7 +25,7 @@ export const ReportActionRow = ({ meetingId, action }: Props) => {
   const addMeetingActionTodo = useAppStore((state) => state.addMeetingActionTodo);
   const startMeetingActionSession = useAppStore((state) => state.startMeetingActionSession);
 
-  const run = async ({ kind }: RunParams): Promise<void> => {
+  const run = async ({ to }: RunParams): Promise<void> => {
     const workspaceId = useAppStore.getState().currentWorkspaceId;
     if (workspaceId === null) {
       setProblem(REPORT_COPY.noWorkspaceLine);
@@ -34,7 +35,7 @@ export const ReportActionRow = ({ meetingId, action }: Props) => {
     setIsBusy(true);
     try {
       const result =
-        kind === 'todo'
+        to === 'todo'
           ? await addMeetingActionTodo({
               workspaceId,
               meetingId,
@@ -43,7 +44,7 @@ export const ReportActionRow = ({ meetingId, action }: Props) => {
             })
           : await startMeetingActionSession({ workspaceId, meetingId, line: action.text });
       if (result.isOk) {
-        setStep(kind);
+        setStep(to);
         return;
       }
       setProblem(formatError(result.error));
@@ -53,39 +54,36 @@ export const ReportActionRow = ({ meetingId, action }: Props) => {
   };
 
   return (
-    <li data-report-action="" className="flex min-w-0 flex-col gap-1">
+    <li data-report-action="" className="flex min-w-0 flex-col gap-tight">
       <span className="whitespace-pre-wrap text-body text-foreground">{action.text}</span>
       {action.owner === null ? null : (
         <span className="text-meta text-faint-foreground">{action.owner}</span>
       )}
       {step === 'idle' ? (
-        <div className="flex items-center gap-1">
-          <Button
-            size="xs"
-            variant="secondary"
-            isBusy={isBusy}
-            busyLabel="Adding todo"
-            onClick={() => void run({ kind: 'todo' })}
-          >
-            {REPORT_COPY.addTodoLabel}
-          </Button>
-          <Button size="xs" variant="quiet" onClick={() => setStep('review')}>
-            {REPORT_COPY.startSessionLabel}
-          </Button>
+        <div className="flex items-center gap-tight">
+          <ObjectOverflowMenu
+            label="Action options"
+            disabled={isBusy}
+            target={{
+              kind: 'reportAction',
+              onAddTodo: () => void run({ to: 'todo' }),
+              onStartSession: () => setStep('review'),
+            }}
+          />
         </div>
       ) : null}
       {step === 'review' ? (
-        <div className="flex min-w-0 flex-col gap-1">
+        <div className="flex min-w-0 flex-col gap-tight">
           <blockquote className="whitespace-pre-wrap text-body text-foreground">
             {action.text}
           </blockquote>
           <p className="text-meta text-muted-foreground">{SESSION_BRIEF_LINE}</p>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-tight">
             <Button
               size="xs"
               isBusy={isBusy}
               busyLabel="Creating session"
-              onClick={() => void run({ kind: 'session' })}
+              onClick={() => void run({ to: 'session' })}
             >
               {REPORT_COPY.createSessionLabel}
             </Button>

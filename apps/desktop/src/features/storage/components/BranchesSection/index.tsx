@@ -220,7 +220,7 @@ export const BranchesSection = ({ scope }: Props) => {
     <section
       ref={sectionRef}
       id="storage-branches"
-      aria-label="Branches"
+      aria-label="Branch cleanup"
       data-selecting={selected.size > 0}
       className="group/select-list flex flex-col gap-2"
     >
@@ -232,7 +232,7 @@ export const BranchesSection = ({ scope }: Props) => {
           setTab(next);
         }}
       />
-      <Band>
+      <Band variant="card">
         {visibleGroups.length === 0 && isLoading ? (
           <SkeletonRow label="Checking branches" />
         ) : visibleGroups.length === 0 ? (

@@ -60,12 +60,12 @@ export const BackupPage = () => {
     !hasWildcardConsent;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-section">
       <Band
         inset="content"
         label="Export"
         ariaLabel="Export"
-        hint="For another Mac, or a copy. Never keys or tokens."
+        hint="For another Mac, or a copy."
         headingLevel={2}
       >
         <ExportGroupsSection
@@ -94,7 +94,12 @@ export const BackupPage = () => {
           rowKey="backup-export"
           help="Saves a backup file. No keys, tokens or folder paths inside."
         >
-          <Button isBusy={isExporting} busyLabel="Exporting…" onClick={() => void writeExport()}>
+          <Button
+            variant="secondary"
+            isBusy={isExporting}
+            busyLabel="Exporting…"
+            onClick={() => void writeExport()}
+          >
             Export
           </Button>
         </SettingRow>

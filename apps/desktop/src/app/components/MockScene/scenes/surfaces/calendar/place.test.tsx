@@ -112,6 +112,10 @@ describe('the Calendar place scenes', () => {
       'calendar-busy',
       'calendar-day',
       'calendar-empty',
+      'calendar-meeting-notes',
+      'calendar-meeting-transcript',
+      'calendar-notes-list',
+      'calendar-notes-meetings',
       'calendar-open',
       'calendar-open-1280-dock',
       'calendar-open-late',
@@ -127,6 +131,51 @@ describe('the Calendar place scenes', () => {
     expect(MOCK_SCENES['calendar-day']).toBe(CALENDAR_PLACE_SCENES['calendar-day']);
   });
 
+  it.each([
+    ['calendar-meeting-notes', 'Notes'],
+    ['calendar-meeting-transcript', 'Transcript'],
+  ] as const)('%s shows the meeting drawer beside the week on %s', async (id, tab) => {
+    mount({ id });
+
+    const drawer = await screen.findByRole(
+      'region',
+      { name: /^Northwind sync: payments-api rollout/ },
+      WAIT,
+    );
+    expect(within(drawer).getByRole('tab', { name: tab }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
+    within(drawer).getByRole('button', { name: 'Open the meeting page' });
+    await grid({ name: 'Week' });
+  });
+
+  it('calendar-notes-list shows Your list in the Notes drawer with the head count', async () => {
+    mount({ id: 'calendar-notes-list' });
+
+    const drawer = await screen.findByRole('region', { name: 'Your list' }, WAIT);
+    expect(
+      within(drawer)
+        .getByRole('tab', { name: /Your list/ })
+        .getAttribute('aria-selected'),
+    ).toBe('true');
+    await within(drawer).findByRole('checkbox', { name: MERGE }, WAIT);
+    const head = await screen.findByRole('button', { name: /^Your list/ }, WAIT);
+    expect(drawer.querySelector('[data-notes-count]')?.textContent ?? null).toBe(
+      head.querySelector('[data-notes-count]')?.textContent ?? null,
+    );
+  });
+
+  it('calendar-notes-meetings lists the meetings in the Notes drawer', async () => {
+    mount({ id: 'calendar-notes-meetings' });
+
+    const drawer = await screen.findByRole('region', { name: 'Meetings' }, WAIT);
+    await within(drawer).findByRole(
+      'button',
+      { name: /^Northwind sync: payments-api rollout/ },
+      WAIT,
+    );
+  });
+
   it.each([['calendar-day'], ['calendar-week'], ['calendar-week-1280-dock']] as const)(
     '%s mounts in the app frame, with the shell rail beside the page',
     async (id) => {
@@ -138,12 +187,12 @@ describe('the Calendar place scenes', () => {
     },
   );
 
-  it('calendar-day draws the head, the facts and the day on an hour axis', async () => {
+  it('calendar-day draws the one row head and the day on an hour axis', async () => {
     mount({ id: 'calendar-day' });
 
     await screen.findByRole('heading', { name: 'Calendar' }, WAIT);
     expect(screen.queryByText('Experimental')).toBeNull();
-    await screen.findByText(/3 calls · 1h 30m focus/, {}, WAIT);
+    expect(screen.queryByText(/calls · .* focus/)).toBeNull();
     const day = await grid({ name: 'Day' });
     within(day).getByText('07:00');
     await within(day).findByRole('button', { name: /ledger-core standup/ }, WAIT);
@@ -151,19 +200,18 @@ describe('the Calendar place scenes', () => {
     expect(within(day).queryByText('Dentist')).toBeNull();
   });
 
-  it('opens a card with Join call, Copy link, Before this call and People', async () => {
+  it('opens the drawer with Join call, Copy link, Needs you before the call and People', async () => {
     mount({ id: 'calendar-day' });
 
     fireEvent.click(await block({ name: /Northwind sync/, view: 'Day' }));
 
-    const card = await screen.findByRole('dialog', { name: 'Event' }, WAIT);
+    const card = await screen.findByRole('region', { name: /^Northwind sync/ }, WAIT);
     within(card).getByRole('button', { name: 'Join call' });
     within(card).getByRole('button', { name: 'Copy link' });
-    within(card).getByRole('region', { name: 'Before this call' });
+    within(card).getByRole('region', { name: 'Needs you before the call' });
     const people = within(card).getByRole('region', { name: 'People' });
     within(people).getByText('Mara Ilic');
     within(people).getByText('Dov Arent');
-    within(card).getByText(/meet\.google\.com/);
 
     fireEvent.click(within(card).getByRole('button', { name: 'Join call' }));
     await waitFor(
@@ -180,7 +228,7 @@ describe('the Calendar place scenes', () => {
 
     fireEvent.click(await block({ name: /ledger-core standup/, view: 'Day' }));
 
-    const card = await screen.findByRole('dialog', { name: 'Event' }, WAIT);
+    const card = await screen.findByRole('region', { name: 'ledger-core standup' }, WAIT);
     expect(within(card).queryByRole('button', { name: 'Join call' })).toBeNull();
   });
 
@@ -196,8 +244,8 @@ describe('the Calendar place scenes', () => {
       throw new Error('no busy block');
     }
     fireEvent.click(first);
-    const card = await screen.findByRole('dialog', { name: 'Event' }, WAIT);
-    within(card).getByText(/The title is never read/);
+    const card = await screen.findByRole('region', { name: 'Busy' }, WAIT);
+    within(card).getByText(/The title stays unread/);
     expect(within(card).queryByRole('button', { name: 'Join call' })).toBeNull();
   });
 
@@ -206,24 +254,25 @@ describe('the Calendar place scenes', () => {
 
     fireEvent.click(await block({ name: /Focus/, view: 'Day' }));
 
-    const card = await screen.findByRole('dialog', { name: 'Event' }, WAIT);
-    within(card).getByText('Agents keep working through this focus block.');
+    const card = await screen.findByRole('region', { name: /Focus/ }, WAIT);
+    within(card).getByText('Agents keep working.');
   });
 
   it('calendar-empty connects a calendar on its own page and never opens Connections', async () => {
     mount({ id: 'calendar-empty' });
 
     await screen.findByRole('heading', { name: 'Connect a calendar' }, WAIT);
-    fireEvent.click(screen.getByRole('button', { name: 'Add a calendar link' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add a link' }));
 
-    await screen.findByRole('form', { name: 'Add a calendar link' }, WAIT);
+    await screen.findByRole('form', { name: 'Add a link' }, WAIT);
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'calendar' });
   });
 
-  it('calendar-quiet says nothing this week in one line', async () => {
+  it('calendar-quiet draws the empty week with no block', async () => {
     mount({ id: 'calendar-quiet' });
 
-    await screen.findByText('Nothing on these days', {}, WAIT);
+    const week = await grid({ name: 'Week' });
+    expect(week.querySelector('[data-week-block]')).toBeNull();
   });
 
   it('calendar-week draws the week on an hour axis with an all-day strip and the overlaps folded', async () => {
@@ -236,7 +285,7 @@ describe('the Calendar place scenes', () => {
     expect(
       within(week).queryByRole('button', { name: /payments-api migration review/ }),
     ).not.toBeNull();
-    screen.getByText('Your time: meetings, notes and your own list.');
+    expect(screen.queryByText('Your time: meetings, notes and your own list.')).toBeNull();
   });
 
   it('never draws a block that shows a time without its title', async () => {
@@ -263,10 +312,11 @@ describe('the Calendar place scenes', () => {
     );
     fireEvent.click(chip ?? week);
 
-    const list = await screen.findByRole('dialog', { name: 'More at this time' }, WAIT);
-    fireEvent.click(within(list).getAllByRole('button')[0] ?? list);
+    const list = await screen.findByRole('region', { name: /^At / }, WAIT);
+    fireEvent.click(within(list).getAllByRole('button', { name: /^\d{2}:\d{2} / })[0] ?? list);
 
-    await screen.findByRole('dialog', { name: 'Event' }, WAIT);
+    await waitFor(() => expect(useAppStore.getState().drawer?.kind).toBe('calendar-event'), WAIT);
+    expect(screen.queryByRole('region', { name: /^At / })).toBeNull();
   });
 
   it.each([
@@ -282,16 +332,16 @@ describe('the Calendar place scenes', () => {
     await grid({ name: 'Week' });
   });
 
-  it('calendar-open opens the card of the Northwind sync', async () => {
+  it('calendar-open opens the drawer of the Northwind sync', async () => {
     mount({ id: 'calendar-open' });
 
-    await screen.findByRole('dialog', { name: 'Event' }, WAIT);
+    await screen.findByRole('region', { name: /^Northwind sync/ }, WAIT);
   });
 
-  it('calendar-open-late opens the card of an evening meeting', async () => {
+  it('calendar-open-late opens the drawer of an evening meeting', async () => {
     mount({ id: 'calendar-open-late' });
 
-    const card = await screen.findByRole('dialog', { name: 'Event' }, WAIT);
+    const card = await screen.findByRole('region', { name: 'Cascadia launch call' }, WAIT);
     within(card).getByText('Cascadia launch call');
   });
 
@@ -301,6 +351,7 @@ describe('the Calendar place scenes', () => {
     const entry = await screen.findByRole('button', { name: /Your list/ }, WAIT);
     expect(screen.queryByRole('textbox', { name: 'Add a reminder' })).toBeNull();
     fireEvent.click(entry);
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Your list' }, WAIT));
 
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'yourList' });
   });

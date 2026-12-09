@@ -77,7 +77,7 @@ describe('the call chip while transcribing', () => {
       startedAt: NOW,
       matchedTitle: null,
     });
-    screen.getByText('I hear a call in Slack');
+    screen.getByText('Call in Slack');
     fireEvent.click(screen.getByRole('button', { name: 'Not now' }));
     expect(onAct).toHaveBeenLastCalledWith({ action: { kind: 'not-now' } });
     fireEvent.click(screen.getByRole('button', { name: 'Transcribe this call' }));
@@ -422,9 +422,9 @@ describe('the call chip while transcribing', () => {
     });
   });
 
-  it('offers Pause me next to Pause while running, and Pause me never stops the call', () => {
+  it('offers Mute mic next to Pause while running, and Mute mic never stops the call', () => {
     const onAct = renderChip(liveOf('live'));
-    fireEvent.click(screen.getByRole('button', { name: 'Pause me' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mute mic' }));
     expect(onAct).toHaveBeenLastCalledWith({
       action: { kind: 'recorder', op: 'pause-me', meetingKey: KEY },
     });
@@ -432,7 +432,7 @@ describe('the call chip while transcribing', () => {
     screen.getByRole('button', { name: TRANSCRIBE_CHIP_COPY.pauseLabel });
     cleanup();
     renderChip(liveOf('waiting'));
-    screen.getByRole('button', { name: 'Pause me' });
+    screen.getByRole('button', { name: 'Mute mic' });
   });
 
   it('says I am not writing the mic and offers Resume me while my mic is paused', () => {
@@ -442,7 +442,7 @@ describe('the call chip while transcribing', () => {
       micLine: "I'm not writing your mic. I'm still transcribing the call.",
     });
     screen.getByText("I'm not writing your mic. I'm still transcribing the call.");
-    expect(screen.queryByRole('button', { name: 'Pause me' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Mute mic' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Resume me' }));
     expect(onAct).toHaveBeenLastCalledWith({
       action: { kind: 'recorder', op: 'resume-me', meetingKey: KEY },
@@ -454,16 +454,16 @@ describe('the call chip while transcribing', () => {
   it('shows neither mic button while paused, writing, failed or on one channel', () => {
     for (const phase of ['paused', 'writing', 'failed', 'mic-only', 'call-only'] as const) {
       renderChip(liveOf(phase));
-      expect(screen.queryByRole('button', { name: 'Pause me' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Mute mic' })).toBeNull();
       expect(screen.queryByRole('button', { name: 'Resume me' })).toBeNull();
       cleanup();
     }
   });
 
-  it('keeps Resume me and hides Pause me on one channel or a paused transcript while my mic is paused', () => {
+  it('keeps Resume me and hides Mute mic on one channel or a paused transcript while my mic is paused', () => {
     for (const phase of ['paused', 'mic-only', 'call-only'] as const) {
       const onAct = renderChip({ ...liveOf(phase), isMicPaused: true });
-      expect(screen.queryByRole('button', { name: 'Pause me' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Mute mic' })).toBeNull();
       fireEvent.click(screen.getByRole('button', { name: 'Resume me' }));
       expect(onAct).toHaveBeenLastCalledWith({
         action: { kind: 'recorder', op: 'resume-me', meetingKey: KEY },

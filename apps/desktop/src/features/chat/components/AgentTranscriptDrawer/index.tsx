@@ -4,15 +4,13 @@ import type { AgentId, SessionId } from '@goodboy/types';
 import { useAppStore, useTranscript } from '../../../../store';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { selectOpenDrawer } from '../../../../store/slices/drawer/selectOpenDrawer';
-import { AGENT_KIND_META, classifyAgent } from '../../../session/agent-kind';
+import { classifyAgent } from '../../../session/agent-kind';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { ChatView } from '../ChatView';
-import { TranscriptReplyDock } from './TranscriptReplyDock';
-import { agentTranscriptTitle, TRANSCRIPT_DRAWER_COPY } from './transcriptDrawerCopy';
+import { TRANSCRIPT_DRAWER_COPY } from './transcriptDrawerCopy';
 import { DrawerTabs } from './DrawerTabs';
 import { useDrawerTabs } from './useDrawerTabs';
 import { useRevealToolCall } from './useRevealToolCall';
-import { TranscriptReplyField } from './TranscriptReplyField';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -21,7 +19,6 @@ type Props = {
   readonly isLeadPreferred?: boolean;
   readonly leadAlertCount?: number;
   readonly briefLabel?: string;
-  readonly detail?: ReactNode;
   readonly onClose: () => void;
 };
 
@@ -32,7 +29,6 @@ export const AgentTranscriptDrawer = ({
   isLeadPreferred = false,
   leadAlertCount = 0,
   briefLabel,
-  detail = null,
   onClose,
 }: Props) => {
   const session = useAppStore((s) => sessionById(s.sessions, sessionId) ?? null);
@@ -40,14 +36,6 @@ export const AgentTranscriptDrawer = ({
     (s) => (s.sessionPhaseRuns[sessionId] ?? []).find((run) => run.id === agentId) ?? null,
   );
   const isActive = useAppStore((s) => s.currentSessionId === sessionId);
-  const isConversationCenter = useAppStore((s) => {
-    const lens = s.activeLens[sessionId] ?? null;
-    return (
-      s.currentSessionId === sessionId &&
-      s.selectedAgentId[sessionId] === agentId &&
-      lens === 'workflows'
-    );
-  });
   const turn = useAppStore((s) => {
     const drawer = selectOpenDrawer(s);
     return drawer?.kind === 'transcript' && drawer.payload.agentId === agentId
@@ -68,12 +56,6 @@ export const AgentTranscriptDrawer = ({
   });
   const bodyRef = useRef<HTMLDivElement>(null);
   useRevealToolCall({ bodyRef, toolUseId, request });
-  const isEnded = useAppStore(
-    (s) =>
-      (s.agentTurnState[agentId]?.kind ??
-        sessionById(s.sessions, sessionId)?.state.kind ??
-        null) === 'ended',
-  );
   const transcriptCount = useTranscript(agentId).length;
   const { tab, pickTab, hasLeadDot, hasTranscriptDot } = useDrawerTabs({
     isLeadPreferred,
@@ -94,25 +76,7 @@ export const AgentTranscriptDrawer = ({
     });
   }, [turn, request]);
 
-  const title = agent === null ? null : agentTranscriptTitle({ agent });
-  const shownTitle = isConversationCenter
-    ? TRANSCRIPT_DRAWER_COPY.steps
-    : (title ?? TRANSCRIPT_DRAWER_COPY.title);
-  const kind = agent === null ? null : classifyAgent({ agent, override: null });
-  const name = kind === null || kind === 'resolver' ? title : AGENT_KIND_META[kind].noun;
-  const reply =
-    session === null ||
-    agent === null ||
-    name === null ||
-    isEnded ||
-    isConversationCenter ? null : (
-      <TranscriptReplyField session={session} agentId={agentId} name={name} />
-    );
-
-  const composer =
-    reply === null || !isTranscriptShown ? null : (
-      <TranscriptReplyDock>{reply}</TranscriptReplyDock>
-    );
+  const isResolver = agent !== null && classifyAgent({ agent, override: null }) === 'resolver';
 
   const tabs = hasTabs ? (
     <DrawerTabs
@@ -131,11 +95,6 @@ export const AgentTranscriptDrawer = ({
 
   const transcript = (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      {detail === null ? null : (
-        <div data-transcript-usage className={PANE_RHYTHM.body}>
-          {detail}
-        </div>
-      )}
       {session === null || agent === null ? null : (
         <ChatView
           session={session}
@@ -143,8 +102,8 @@ export const AgentTranscriptDrawer = ({
           isActive={isActive}
           topInset="tight"
           hasComposer={false}
-          mode={isConversationCenter ? 'steps' : 'record'}
-          briefLabel={isConversationCenter ? undefined : briefLabel}
+          mode={isResolver ? 'record' : 'steps'}
+          briefLabel={isResolver ? briefLabel : undefined}
         />
       )}
     </div>
@@ -152,12 +111,11 @@ export const AgentTranscriptDrawer = ({
 
   return (
     <DrawerFrame
-      title={shownTitle}
+      title={TRANSCRIPT_DRAWER_COPY.title}
       icon={CONCEPT_ICONS.agents}
       onClose={onClose}
       scroll="self"
       toolbar={tabs}
-      dock={composer}
     >
       {session === null || agent === null ? (
         <p className={cn('text-meta text-muted-foreground', PANE_RHYTHM.body)}>

@@ -21,10 +21,10 @@ export const RecordSectionBlock = ({ section }: Props) => {
       <section
         aria-label={section.label}
         data-record-section={section.key}
-        className="flex min-w-0 flex-col gap-2"
+        className="flex min-w-0 flex-col gap-tight"
       >
         {section.kind === 'description' ? null : (
-          <div className="flex items-baseline gap-2">
+          <div className="flex items-baseline gap-tight">
             <Eyebrow label={section.label} />
             {count}
           </div>

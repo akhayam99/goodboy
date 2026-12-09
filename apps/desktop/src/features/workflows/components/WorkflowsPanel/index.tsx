@@ -5,8 +5,7 @@ import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { historyRunPlaceOf } from '../../historyRunLinkOf';
 import { useStudioDrawer } from '../../../../shared/hooks/useStudioDrawer';
 import { NAMES } from '../../../../shared/utils/names';
-import { PlaceMeaning } from '../../../../shared/components/PlaceMeaning';
-import { openPlaceChapter } from '../../../settings/openPlaceChapter';
+import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
 import { useWorkflowRunHistory } from '../../hooks/useWorkflowRunHistory';
 import { WorkflowHistoryPane } from '../WorkflowHistoryPane';
 import { primaryProjectRoot } from '../../../workspace/primaryProjectRoot';
@@ -16,9 +15,9 @@ import { SavedStepsList } from '../WorkflowStudio/SavedStepsList';
 import { StudioHomeTabs } from '../WorkflowStudio/StudioHomeTabs';
 import type { StudioHomeView } from '../../studioHomeView';
 import { WorkflowList } from '../WorkflowStudio/WorkflowList';
+import { WorkflowListActions } from '../WorkflowStudio/WorkflowList/WorkflowListActions';
 import { LazyEveryRun } from '../EveryRun/LazyEveryRun';
 import { useRemovedBuiltins } from '../../hooks/useRemovedBuiltins';
-import { useSavedSteps } from '../../hooks/useSavedSteps';
 import { isPresetWorkflow } from '../../isPresetWorkflow';
 import { openNewSessionAs } from '../../../session/startKind/openNewSessionAs';
 import { useWorkflowEditor } from './useWorkflowEditor';
@@ -26,14 +25,13 @@ import { useWorkflowEditor } from './useWorkflowEditor';
 type Props = { readonly workspaceId: WorkspaceId };
 
 const HISTORY_PANE_LABEL = 'Runs';
-const HISTORY_RESIZE_LABEL = 'Resize the runs panel';
+const HISTORY_RESIZE_LABEL = 'Resize runs';
 
 export const WorkflowsPanel = ({ workspaceId }: Props) => {
   const templates = useAppStore(
     (state) => state.phaseTemplates[workspaceId] ?? (EMPTY_ARRAY as ReadonlyArray<Workflow>),
   );
   const providers = useAppStore((state) => state.providers);
-  const workspaces = useAppStore((state) => state.workspaces);
   const workingDir = useAppStore((state) =>
     primaryProjectRoot({ projects: state.projects, workspaceId }),
   );
@@ -44,7 +42,6 @@ export const WorkflowsPanel = ({ workspaceId }: Props) => {
   const requestedView = useAppStore((state) => state.workflowStudioView);
   const setWorkflowStudioView = useAppStore((state) => state.setWorkflowStudioView);
   const [view, setView] = useState<StudioHomeView>(requestedView);
-  const savedSteps = useSavedSteps({ workspaceId });
 
   const connectedProviders = useMemo<ReadonlyArray<ProviderId>>(
     () =>
@@ -61,7 +58,6 @@ export const WorkflowsPanel = ({ workspaceId }: Props) => {
       ),
     [templates],
   );
-  const workspaceName = workspaces.find((workspace) => workspace.id === workspaceId)?.name ?? null;
   const editor = useWorkflowEditor({ workspaceId, presets, workingDir });
   const focusedWorkflowId = useAppStore((state) => state.workflowStudioFocus);
   const setWorkflowStudioFocus = useAppStore((state) => state.setWorkflowStudioFocus);
@@ -120,11 +116,13 @@ export const WorkflowsPanel = ({ workspaceId }: Props) => {
         }
       />
     );
+  const historyPaneLabel =
+    historyWorkflow === null ? HISTORY_PANE_LABEL : `Runs of ${historyWorkflow.name}`;
   const isPaneHosted = useStudioDrawer({
     node: historyPane,
     ...(historyWorkflowId !== null && { drawerKey: historyWorkflowId }),
     onClose: () => setHistoryWorkflowId(null),
-    ariaLabel: HISTORY_PANE_LABEL,
+    ariaLabel: historyPaneLabel,
     resizeLabel: HISTORY_RESIZE_LABEL,
   });
 
@@ -137,14 +135,7 @@ export const WorkflowsPanel = ({ workspaceId }: Props) => {
     }
   };
 
-  const tabs = (
-    <StudioHomeTabs
-      value={view}
-      workflowCount={presets.length}
-      stepCount={savedSteps.builtin.length + savedSteps.workspace.length}
-      onChange={setView}
-    />
-  );
+  const tabs = <StudioHomeTabs value={view} onChange={setView} />;
 
   const list =
     view === 'steps' ? (
@@ -155,24 +146,36 @@ export const WorkflowsPanel = ({ workspaceId }: Props) => {
       <WorkflowList
         workflows={presets}
         removedBuiltinIds={removedBuiltinIds}
-        workspaceName={workspaceName}
         isRestoring={isRestoring}
         runs={history.load?.runs ?? null}
         isHistoryFailed={history.load?.status === 'failed'}
-        renderImport={({ renderTrigger }) => (
-          <ImportPopover
-            workspaceId={workspaceId}
-            takenNames={takenNames}
-            {...(renderTrigger !== null && { renderTrigger })}
-          />
-        )}
         onOpen={editor.open}
         onShowRuns={showRuns}
-        onNew={editor.openNew}
         onDuplicate={(workflow) => editor.duplicate({ source: workflow })}
         onRestore={restore}
       />
     );
+
+  const actions = (
+    <div className="flex min-w-0 items-center gap-tight">
+      {view === 'workflows' ? (
+        <WorkflowListActions
+          workflows={presets}
+          removedBuiltinIds={removedBuiltinIds}
+          isRestoring={isRestoring}
+          renderImport={({ renderTrigger }) => (
+            <ImportPopover
+              workspaceId={workspaceId}
+              takenNames={takenNames}
+              {...(renderTrigger !== null && { renderTrigger })}
+            />
+          )}
+          onNew={editor.openNew}
+          onRestore={restore}
+        />
+      ) : null}
+    </div>
+  );
 
   const main =
     editor.editing === null ? (
@@ -180,7 +183,8 @@ export const WorkflowsPanel = ({ workspaceId }: Props) => {
         page="workflows"
         scroll="body"
         title={NAMES.workflows}
-        description={<PlaceMeaning place="workflows" onOpenGuide={openPlaceChapter} />}
+        actions={actions}
+        guide={<PageGuideButton place="workflows" />}
         tabs={tabs}
       >
         {list}
@@ -204,7 +208,7 @@ export const WorkflowsPanel = ({ workspaceId }: Props) => {
       className="min-h-0 flex-1"
       main={main}
       drawer={historyPane}
-      ariaLabel={HISTORY_PANE_LABEL}
+      ariaLabel={historyPaneLabel}
       resizeLabel={HISTORY_RESIZE_LABEL}
     />
   );

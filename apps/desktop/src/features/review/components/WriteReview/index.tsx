@@ -112,7 +112,7 @@ export const WriteReview = ({ session }: Props) => {
   }
   if (loading) {
     return (
-      <PageColumn className="flex flex-col gap-3">
+      <PageColumn className="flex flex-col gap-default">
         <ReviewTargetChooser sessionId={sessionId} review={review} />
         {[0, 1].map((index) => (
           <div key={index} role="status" aria-label="Loading diff" className="flex flex-col gap-2">
@@ -126,7 +126,7 @@ export const WriteReview = ({ session }: Props) => {
   }
   if (error != null) {
     return (
-      <PageColumn className="flex flex-col gap-3">
+      <PageColumn className="flex flex-col gap-default">
         <ReviewTargetChooser sessionId={sessionId} review={review} />
         <ErrorStrip labels={['the diff']} error={new Error(error)} onRetry={refresh} />
       </PageColumn>

@@ -20,7 +20,7 @@ export const BoardFactsFrame = ({ workspaceId, children }: Props) => {
     void retryWorkspaceFacts({ workspaceId }).finally(() => setIsRetrying(false));
   };
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-default">
       <Notice
         tone="warning"
         placement="inline"

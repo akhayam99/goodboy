@@ -40,7 +40,7 @@ export const MonitoringSections = ({ model, memoryPrefix }: Props) => {
 
   return (
     <ScrollFade
-      viewportClassName="flex flex-col gap-6 pb-6"
+      viewportClassName="flex flex-col gap-section pb-section"
       viewportRef={viewportRef}
       onViewportScroll={onScroll}
     >
@@ -50,7 +50,6 @@ export const MonitoringSections = ({ model, memoryPrefix }: Props) => {
           icon={CONCEPT_ICONS.monitoring}
           tone={CONCEPT_TONE.monitoring}
           title="Nothing running on this branch"
-          description="Ports and processes this branch starts, with what opened them."
           size="page"
           headingLevel={2}
         />
@@ -72,7 +71,6 @@ export const MonitoringSections = ({ model, memoryPrefix }: Props) => {
           icon={CONCEPT_ICONS.monitoring}
           tone={CONCEPT_TONE.monitoring}
           title="No ports in use"
-          description="Ports opened by agents, terminals and scripts are listed with their process."
           action={<PinPortPopover align="start" />}
           size="page"
           headingLevel={2}

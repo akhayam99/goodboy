@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { useAppStore } from '../../../store';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../shared/components/conceptIcons';
 import { StudioShell } from '../../../shared/components/StudioShell';
@@ -12,7 +11,6 @@ type Props = {
 };
 
 export const MeetingsStudio = ({ onClose }: Props) => {
-  const isClosed = useAppStore((state) => state.meetingsView.kind === 'closed');
   const isMeeting = useAppStore((state) => state.meetingsView.kind === 'meeting');
   const meetingTitle = useAppStore((state) =>
     state.meetingPage?.status === 'ready'
@@ -20,12 +18,6 @@ export const MeetingsStudio = ({ onClose }: Props) => {
       : 'Meeting',
   );
   const showMeetingList = useAppStore((state) => state.showMeetingList);
-
-  useEffect(() => {
-    if (isClosed) {
-      showMeetingList();
-    }
-  }, [isClosed, showMeetingList]);
 
   return (
     <StudioShell

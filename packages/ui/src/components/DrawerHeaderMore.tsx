@@ -30,7 +30,7 @@ export const DrawerHeaderMore = ({ meta, metaInsetPx, toolbar, isDock = false }:
         </p>
       )}
       {toolbar == null ? null : (
-        <div data-drawer-toolbar="" className="flex min-w-0 flex-col gap-2 px-4">
+        <div data-drawer-toolbar="" className="flex min-w-0 flex-col gap-tight px-4">
           {toolbar}
         </div>
       )}

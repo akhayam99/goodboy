@@ -60,7 +60,7 @@ export const ArtifactBulkDeleteBar = ({
       );
     }
     return (
-      <div className="flex flex-wrap items-center gap-3 px-2 py-2">
+      <div className="flex flex-wrap items-center gap-default px-2 py-2">
         <Button
           {...actionButtonLookOf({ verb: 'artifact.delete', variant: 'secondary' })}
           size="sm"

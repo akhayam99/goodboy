@@ -17,7 +17,7 @@ export const LookupHitRow = ({ record, optionId, isSelected, onHover, onOpen }: 
     aria-selected={isSelected}
     data-selected={isSelected ? 'true' : undefined}
     className={cn(
-      'flex cursor-pointer items-start gap-3 rounded-sm px-3 py-2',
+      'flex cursor-pointer items-start gap-tight rounded-sm px-2 py-2',
       isSelected ? 'bg-selected' : 'hover:bg-hover',
     )}
     onMouseEnter={onHover}

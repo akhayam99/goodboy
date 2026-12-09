@@ -41,7 +41,7 @@ export const PinPortPopover = ({ align = 'end', isIcon = false }: Props) => {
       role="dialog"
       ariaLabel="Pin a port"
       hasBackdrop
-      className="p-3"
+      className="p-default"
       trigger={
         isIcon ? (
           <IconButton
@@ -64,7 +64,7 @@ export const PinPortPopover = ({ align = 'end', isIcon = false }: Props) => {
         )
       }
     >
-      <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-3">
+      <form onSubmit={(event) => void submit(event)} className="flex flex-col gap-default">
         <div className="flex flex-col gap-1">
           <label htmlFor="pin-port-number" className="text-meta text-foreground">
             Port

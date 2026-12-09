@@ -43,13 +43,7 @@ export const WorkspaceProfileSection = ({ workspaceId }: Props) => {
   };
 
   return (
-    <Band
-      inset="content"
-      label="Profile"
-      ariaLabel="Profile"
-      hint="What agents know about you and how you work, in this workspace."
-      headingLevel={2}
-    >
+    <Band inset="content" ariaLabel="About you">
       <ProfileForm
         value={draft}
         onChange={setDraft}

@@ -95,32 +95,31 @@ const addTranscriptEvent = (): void => {
 };
 
 describe('the fix run drawer tabs', () => {
-  it('opens on Transcript while the run works, with the reply field and no summary', () => {
+  it('opens on Transcript while the run works, with no summary and no reply field', () => {
     render(drawer({}));
 
     expect(isSelected('Transcript')).toBe(true);
     expect(screen.getByTestId('drawer-transcript')).toBeDefined();
-    expect(screen.getByRole('textbox', { name: 'Message to Fix run' })).toBeDefined();
+    expect(screen.queryByRole('textbox')).toBeNull();
     expect(screen.queryByText('Fix run summary')).toBeNull();
   });
 
-  it('opens on Fix when the run ended or asks, with no reply field and no transcript', () => {
+  it('opens on Fix when the run ended or asks, with no transcript', () => {
     render(drawer({ isLeadPreferred: true, leadAlertCount: 1 }));
 
     expect(isSelected('Fix')).toBe(true);
     expect(screen.getByText('Fix run summary')).toBeDefined();
     expect(screen.queryByTestId('drawer-transcript')).toBeNull();
-    expect(screen.queryByRole('textbox', { name: 'Message to Fix run' })).toBeNull();
   });
 
-  it('shows the reply field on Transcript only', () => {
+  it('shows the transcript on Transcript only', () => {
     render(drawer({ isLeadPreferred: true }));
 
     fireEvent.click(tabNamed('Transcript'));
-    expect(screen.getByRole('textbox', { name: 'Message to Fix run' })).toBeDefined();
+    expect(screen.getByTestId('drawer-transcript')).toBeDefined();
 
     fireEvent.click(tabNamed('Fix'));
-    expect(screen.queryByRole('textbox', { name: 'Message to Fix run' })).toBeNull();
+    expect(screen.queryByTestId('drawer-transcript')).toBeNull();
   });
 
   it('keeps the tab the user picked when the run state changes', () => {
@@ -190,6 +189,6 @@ describe('the fix run drawer tabs', () => {
     );
 
     expect(screen.queryByRole('tablist')).toBeNull();
-    expect(screen.getByRole('textbox', { name: 'Message to Fix run' })).toBeDefined();
+    expect(screen.getByTestId('drawer-transcript')).toBeDefined();
   });
 });

@@ -40,7 +40,7 @@ export const NextUp = ({ facts }: Props) => {
   const isLoading = facts.isLoading || loaded.status === 'loading';
   const isFailed = isConnected && loaded.status === 'failed';
   const openCalendar = (
-    <Button size="xs" variant="quiet" onClick={() => openCalendarDay({ day: today })}>
+    <Button size="xs" variant="quiet" isFlush onClick={() => openCalendarDay({ day: today })}>
       Open Calendar
     </Button>
   );
@@ -64,7 +64,12 @@ export const NextUp = ({ facts }: Props) => {
             Join call
           </Button>
         )}
-        <Button size="xs" variant="quiet" onClick={() => openCalendarDay({ day: meeting.day })}>
+        <Button
+          size="xs"
+          variant="quiet"
+          isFlush
+          onClick={() => openCalendarDay({ day: meeting.day })}
+        >
           Open day
         </Button>
       </div>
@@ -82,7 +87,7 @@ export const NextUp = ({ facts }: Props) => {
         <EmptyLine
           text="Couldn't load your meetings."
           action={
-            <Button size="xs" variant="quiet" onClick={retry}>
+            <Button size="xs" variant="quiet" isFlush onClick={retry}>
               Retry
             </Button>
           }

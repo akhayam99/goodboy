@@ -29,9 +29,8 @@ export const installStoryDirection = ({ store }: Params): void => {
       workspaceId: currentWorkspaceId,
       patch: {
         hasChosenStart: true,
-        startKind: 'workflow',
-        startShape: 'orchestrated',
-        autonomy: 3,
+        startKind: 'auto',
+        startShape: null,
       },
     });
     const brief = selectSessionDraft({

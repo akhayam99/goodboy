@@ -72,7 +72,7 @@ describe('the secondary Impact scenes', () => {
     expect(screen.getByRole('button', { name: 'Save limit' })).toBeDefined();
     expect(screen.getByRole('button', { name: 'Remove limit' })).toBeDefined();
     expect(screen.getByText('By model')).toBeDefined();
-    expect(screen.getByRole('button', { name: 'How cost is counted, in the Guide' })).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'How cost is counted, in the Guide' })).toBeNull();
     expect(screen.queryByText(/\bcap\b/i)).toBeNull();
   });
 

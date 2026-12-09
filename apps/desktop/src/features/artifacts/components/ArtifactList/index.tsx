@@ -15,6 +15,7 @@ import {
 } from '../../artifactListRows';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { GroupBySwitch } from '../../../../shared/components/GroupBySwitch';
+import { ListToolbar } from '../../../../shared/components/ListToolbar';
 import { ArtifactFilterTabs } from '../ArtifactStudio/ArtifactFilterTabs';
 import { ArtifactBranchList } from './ArtifactBranchList';
 import type { ArtifactBranchProps, ArtifactOpenParams } from './artifactBranchProps';
@@ -91,38 +92,38 @@ export const ArtifactList = ({
   const isEmptyShown = loadState === 'empty';
 
   return (
-    <PaneShell
-      page="artifacts"
-      actions={
-        isEmptyShown ? undefined : (
-          <ArtifactNewMenu
-            sessionId={sessionId}
-            isEmpty={counts.all === 0}
-            onImportWireframe={importRead.pick}
-          />
-        )
-      }
-      toolbar={
-        counts.all === 0 ? null : (
-          <>
-            <ArtifactFilterTabs value={filter} counts={counts} onChange={onFilterChange} />
-            {branch === undefined || branch.branchCount < 2 ? null : (
-              <GroupBySwitch
-                value={branch.groupBy}
-                onChange={(next) => branch.onGroupByChange({ groupBy: next })}
-              />
-            )}
-          </>
-        )
-      }
-    >
+    <PaneShell page="artifacts">
       <div
         ref={dropRef}
         data-drop-composer
         data-testid="artifact-lens-drop"
         data-dragging={isDragging}
-        className="flex min-w-0 flex-col gap-3"
+        className="flex min-w-0 flex-col gap-default"
       >
+        {isEmptyShown ? null : (
+          <ListToolbar
+            filters={
+              counts.all === 0 ? null : (
+                <>
+                  <ArtifactFilterTabs value={filter} counts={counts} onChange={onFilterChange} />
+                  {branch === undefined || branch.branchCount < 2 ? null : (
+                    <GroupBySwitch
+                      value={branch.groupBy}
+                      onChange={(next) => branch.onGroupByChange({ groupBy: next })}
+                    />
+                  )}
+                </>
+              )
+            }
+            action={
+              <ArtifactNewMenu
+                sessionId={sessionId}
+                isEmpty={counts.all === 0}
+                onImportWireframe={importRead.pick}
+              />
+            }
+          />
+        )}
         {importer.pending === null ? null : (
           <WireframeImportNotice
             pending={importer.pending}

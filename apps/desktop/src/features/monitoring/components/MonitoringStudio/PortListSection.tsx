@@ -42,7 +42,7 @@ export const PortListSection = ({
   const isFreeOpen = fold.isOpen && grouped.free.length > 0;
 
   return (
-    <section aria-label={label} className="flex flex-col gap-2">
+    <section aria-label={label} className="flex flex-col gap-tight">
       <SectionHeader
         label={label}
         headingLevel={2}

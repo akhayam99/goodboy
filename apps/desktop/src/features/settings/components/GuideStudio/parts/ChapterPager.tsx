@@ -7,13 +7,13 @@ type Props = {
   readonly onGo: (id: string) => void;
 };
 
-const CARD = cn(
-  'flex min-w-0 flex-col gap-0.5 rounded-lg border border-border-soft px-3 py-2 motion-safe:transition-colors hover:bg-hover',
+const LINK = cn(
+  'min-w-0 max-w-full truncate rounded-sm text-ui text-muted-foreground motion-safe:transition-colors hover:text-foreground',
   FOCUS_RING,
 );
 
 export const ChapterPager = ({ previous, next, onGo }: Props) => (
-  <nav aria-label="More chapters" className="grid grid-cols-2 gap-3">
+  <nav aria-label="More chapters" className="flex items-center justify-between gap-default">
     {previous === null ? (
       <span />
     ) : (
@@ -21,10 +21,9 @@ export const ChapterPager = ({ previous, next, onGo }: Props) => (
         type="button"
         onClick={() => onGo(previous.id)}
         aria-label={`Previous chapter, ${previous.title}`}
-        className={cn(CARD, 'items-start text-left')}
+        className={cn(LINK, 'text-left')}
       >
-        <span className="text-ui text-faint-foreground">Previous</span>
-        <span className="max-w-full truncate text-ui text-foreground">{previous.title}</span>
+        Previous: {previous.title}
       </button>
     )}
     {next === null ? (
@@ -34,10 +33,9 @@ export const ChapterPager = ({ previous, next, onGo }: Props) => (
         type="button"
         onClick={() => onGo(next.id)}
         aria-label={`Next chapter, ${next.title}`}
-        className={cn(CARD, 'items-end text-right')}
+        className={cn(LINK, 'text-right')}
       >
-        <span className="text-ui text-faint-foreground">Next</span>
-        <span className="max-w-full truncate text-ui text-foreground">{next.title}</span>
+        Next: {next.title}
       </button>
     )}
   </nav>

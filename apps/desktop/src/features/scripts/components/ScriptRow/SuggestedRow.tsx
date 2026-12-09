@@ -3,6 +3,7 @@ import { IconButton, InteractiveRow, SELECTED_ROW_CLASSES, Tooltip } from '@good
 
 import type { RunnableScript } from '../../buildSessionScripts';
 import { RunToggle } from './RunToggle';
+import { SCRIPT_ROW_CELL } from './scriptRowCells';
 
 type Props = {
   readonly script: RunnableScript;
@@ -16,7 +17,7 @@ type Props = {
   readonly onPin: () => void;
 };
 
-const ROW_CLASS = 'flex h-8 items-center gap-2 px-2';
+const ROW_CLASS = 'flex h-8 items-center gap-tight px-2';
 const DIM_CLASS = 'opacity-70 transition-opacity focus-within:opacity-100 hover:opacity-100';
 
 export const SuggestedRow = ({
@@ -32,7 +33,7 @@ export const SuggestedRow = ({
 }: Props) => {
   const content = (
     <>
-      <span className="flex min-w-0 flex-1 items-baseline gap-2">
+      <span className="flex min-w-0 flex-1 items-baseline gap-tight">
         <Tooltip content={`Runs ${script.invocation}`}>
           <span className="shrink-0 truncate text-ui text-foreground">{script.name}</span>
         </Tooltip>
@@ -41,7 +42,15 @@ export const SuggestedRow = ({
       {lastRun === null ? null : (
         <span className="shrink-0 text-meta text-faint-foreground">{lastRun}</span>
       )}
-      <IconButton icon={Pin} label={`Pin ${script.name}`} tooltip="Pin" size="xs" onClick={onPin} />
+      <span className={SCRIPT_ROW_CELL.action}>
+        <IconButton
+          icon={Pin}
+          label={`Pin ${script.name}`}
+          tooltip="Pin"
+          size="xs"
+          onClick={onPin}
+        />
+      </span>
       <RunToggle
         name={script.name}
         isRunning={isRunning}

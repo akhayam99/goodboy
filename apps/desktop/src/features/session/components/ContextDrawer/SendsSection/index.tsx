@@ -34,7 +34,7 @@ export const SendsSection = ({ sessionId }: Props) => {
       data-context-card=""
       className="min-w-0 scroll-mt-3"
     >
-      <Band className="min-w-0">
+      <Band variant="card" className="min-w-0">
         <ContextCardHead
           label={NAMES.whatGoodboySends}
           actions={

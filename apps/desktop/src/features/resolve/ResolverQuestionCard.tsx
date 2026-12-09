@@ -66,7 +66,7 @@ export const ResolverQuestionCard = ({ sessionId, row }: Props) => {
       role="group"
       aria-label={FIX_RUN_QUESTION_COPY.title}
       data-testid="resolver-question"
-      className="flex min-w-0 flex-col gap-3 rounded-lg bg-subtle p-4 ring-1 ring-border-soft"
+      className="flex min-w-0 flex-col gap-tight rounded-lg bg-subtle p-default ring-1 ring-border-soft"
     >
       <h2 className="flex items-center gap-2 text-meta text-foreground">
         <CircleHelp size={ICON_SIZE.control} aria-hidden className={tintClasses('warning').text} />
@@ -110,7 +110,7 @@ export const ResolverQuestionCard = ({ sessionId, row }: Props) => {
           }
         }}
       />
-      <div className="flex min-w-0 flex-wrap items-center gap-3">
+      <div className="flex min-w-0 flex-wrap items-center gap-tight">
         <Button
           size="sm"
           variant="primary"

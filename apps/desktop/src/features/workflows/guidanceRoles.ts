@@ -1,6 +1,4 @@
-import { PROFILE_ACCESS } from '@goodboy/core/profile';
 import type { AgentRole } from '@goodboy/types';
-import { ROLE_LABEL } from '../session/agent-kind';
 
 export const GUIDANCE_ROLE_CHOICES: ReadonlyArray<{
   readonly role: AgentRole;
@@ -28,11 +26,4 @@ export const guidanceLeftOutText = ({ roles }: { readonly roles: ReadonlyArray<A
     return 'Every role gets it.';
   }
   return `${left.join(', ')} ${left.length === 1 ? "doesn't" : "don't"} get it, so each keeps its own brief.`;
-};
-
-export const workingRulesSkippedText = (): string => {
-  const skipped = (Object.keys(ROLE_LABEL) as ReadonlyArray<AgentRole>)
-    .filter((role) => !PROFILE_ACCESS[role].includes('workingRules'))
-    .map((role) => ROLE_LABEL[role]);
-  return skipped.length === 0 ? 'every agent' : `every agent but ${skipped.join(', ')}`;
 };

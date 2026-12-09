@@ -16,9 +16,6 @@ type Props = {
 
 export const CalendarGrid = ({ model, span, events, selectedId, onSelect, onMore }: Props) => {
   const onJoin = useJoinEvent({ events });
-  if (span === 'week' && model.isEmpty) {
-    return <EmptyLine>Nothing on these days</EmptyLine>;
-  }
   const only = model.days[0];
   const isDayEmpty =
     span === 'day' &&
@@ -26,7 +23,7 @@ export const CalendarGrid = ({ model, span, events, selectedId, onSelect, onMore
     only.blocks.length === 0 &&
     (only.allDay?.length ?? 0) === 0;
   if (isDayEmpty) {
-    return <EmptyLine>{only.isToday ? 'Nothing today' : 'Nothing on this day'}</EmptyLine>;
+    return <EmptyLine>Nothing planned</EmptyLine>;
   }
   return (
     <EventMarks events={events}>
@@ -43,7 +40,7 @@ export const CalendarGrid = ({ model, span, events, selectedId, onSelect, onMore
           scrollToMinute={model.window.scrollToMinute}
           scrollKey={model.scrollKey}
           selectedKey={selectedId}
-          onSelect={({ key, anchor }) => onSelect({ id: key, anchor })}
+          onSelect={({ key }) => onSelect({ id: key })}
           onMore={onMore}
           onJoin={onJoin}
           renderMarks={renderMarks}

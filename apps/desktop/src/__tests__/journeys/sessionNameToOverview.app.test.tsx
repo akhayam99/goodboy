@@ -285,6 +285,8 @@ describe('journey: the session name inside a run opens the Overview, with the pa
       }),
     );
     await settle(LONG_SETTLE_ROUNDS);
+    await user.click(await screen.findByLabelText(/^Open .*, Lead,/, {}, WAIT));
+    await settle(LONG_SETTLE_ROUNDS);
     expect(placeNow()).toMatchObject({ at: 'session', view: { agentId: LEAD } });
 
     await clickNameAndStay({ sessionId });

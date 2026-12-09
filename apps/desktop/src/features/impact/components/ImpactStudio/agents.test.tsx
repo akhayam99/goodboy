@@ -195,7 +195,7 @@ describe('Impact, Agents tab', () => {
 
     await screen.findByRole('tab', { name: 'Agents' });
     fireEvent.click(screen.getByRole('tab', { name: '7 days' }));
-    await screen.findByText(/^(Median wall-clock|No finished sessions yet)$/);
+    await screen.findByText(/^(Median session|No finished sessions yet)$/);
     expect(spy.insightSql()).toHaveLength(0);
 
     fireEvent.click(screen.getByRole('tab', { name: 'Agents' }));
@@ -220,9 +220,9 @@ describe('Impact, Agents tab', () => {
           .map((row) => row.dataset['role']),
       ).toEqual([undefined, 'implementer', 'scout']),
     );
-    expect(tileText('Roles used')).toContain('2');
-    expect(tileText('Cost on agent turns')).toContain('$2.25');
-    expect(tileText('Pinned by you')).toContain('Known for 0 of 3 turns');
+    expect(screen.queryByText('Roles used')).toBeNull();
+    expect(tileText('Agent cost')).toContain('$2.25');
+    expect(tileText('Models you picked')).toContain('Known for 0 of 3 turns');
 
     const toggle = screen.getByRole('button', { name: 'Implementer models' });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
@@ -283,14 +283,14 @@ describe('Impact, Agents tab', () => {
     renderStudio();
     fireEvent.click(screen.getByRole('tab', { name: 'Agents' }));
 
-    await waitFor(() => expect(tileText('Pinned by you')).toContain('Known for 1 of 3 turns'));
+    await waitFor(() => expect(tileText('Models you picked')).toContain('Known for 1 of 3 turns'));
     expect(screen.getByText(COVERAGE_LINE).textContent).toContain('not known');
 
     await seedPick({ db, runId: 'run-codex', source: 'fallback' });
     fireEvent.click(screen.getByRole('tab', { name: '7 days' }));
 
-    await waitFor(() => expect(tileText('Pinned by you')).toContain('50%'));
-    expect(tileText('Pinned by you')).toContain('Known for every turn');
+    await waitFor(() => expect(tileText('Models you picked')).toContain('50%'));
+    expect(tileText('Models you picked')).toContain('Known for every turn');
     expect(screen.queryByText(COVERAGE_LINE)).toBeNull();
   });
 });

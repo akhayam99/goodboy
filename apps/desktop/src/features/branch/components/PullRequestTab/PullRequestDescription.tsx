@@ -170,11 +170,11 @@ export const PullRequestDescription = ({
     <section
       aria-label={DESCRIPTION}
       data-slot="description-card"
-      className="flex min-w-0 flex-col gap-3 rounded-lg border border-border-soft bg-background p-4"
+      className="flex min-w-0 flex-col gap-tight rounded-lg border border-border-soft bg-background p-default"
     >
       <DescriptionAuthorRow author={pr.author} openedAt={openedAt} action={action} />
       {isEditing ? (
-        <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-default">
           <SegmentedTabs<EditorView>
             ariaLabel="Description editor"
             size="xs"
@@ -216,7 +216,7 @@ export const PullRequestDescription = ({
               }
             />
           )}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-tight">
             <Button size="sm" variant="primary" onClick={save} isBusy={isBusy}>
               Save
             </Button>

@@ -166,7 +166,6 @@ import { SettingsStudio } from './index';
 import { APP_SECTIONS } from './appSections';
 import type { SettingsFocus, SettingsScopeChange } from '../../settingsFocus';
 import { shortcutGlyphs, shortcutRangeGlyphs } from '../../../../shared/keyboard/registry';
-import { SHORTCUT_ROW_COUNT } from './shortcutRows';
 import { aWorkspace } from '@goodboy/types/testing';
 
 const HARBORLINE: Workspace = aWorkspace({ name: 'Harborline' });
@@ -282,16 +281,16 @@ describe('SettingsStudio', () => {
     expect(state.setWorkflowStudioView).toHaveBeenCalledWith('every');
   });
 
-  it('lists no Runs page and ends the workspace rail on one link to Every run', () => {
-    const onScopeChange = vi.fn();
-    renderWorkspace({ focus: { scope: 'workspace', section: 'projects' }, onScopeChange });
+  it('lists no Runs page and no link to Every run in the workspace rail', () => {
+    renderWorkspace({ focus: { scope: 'workspace', section: 'projects' } });
 
     const pages = screen.getByRole('list', { name: 'Harborline settings' });
     expect(within(pages).queryByRole('button', { name: 'Runs' })).toBeNull();
     expect(state.navigate).not.toHaveBeenCalled();
     const rail = screen.getByRole('navigation', { name: 'Settings scopes' });
-    fireEvent.click(within(rail).getByRole('button', { name: /^Run defaults are in Workflows/ }));
-    expect(onScopeChange).toHaveBeenCalledWith({ scope: 'workspace', section: 'general' });
+    expect(
+      within(rail).queryByRole('button', { name: /^Run defaults are in Workflows/ }),
+    ).toBeNull();
   });
 
   it('opens Look and alerts when the remembered page was the old Runs page', () => {
@@ -377,9 +376,7 @@ describe('SettingsStudio', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Look and alerts' }).textContent).toBe(
       'Look and alerts',
     );
-    expect(screen.getByRole('button', { name: "Open What's new" }).textContent).toBe(
-      "Open What's new",
-    );
+    expect(screen.getByRole('button', { name: 'Open' }).textContent).toBe('Open');
     expect(document.querySelector('[data-slot="pane-meta"]')).toBeNull();
     expect(scrollIntoViewMock).toHaveBeenCalledWith({ block: 'start' });
     expect(onScopeChange).not.toHaveBeenCalled();
@@ -481,10 +478,9 @@ describe('SettingsStudio', () => {
     renderApp({ section: 'shortcuts' });
 
     expect(screen.getByRole('heading', { name: 'Keyboard shortcuts' })).toBeDefined();
-    expect(screen.getByText(`${SHORTCUT_ROW_COUNT} shortcuts`)).toBeDefined();
     expect(screen.getByText('Search or run')).toBeDefined();
     expect(screen.getByText(shortcutGlyphs('session.spawned'))).toBeDefined();
-    expect(screen.getAllByRole('button', { name: /keyboard shortcuts/i })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: /^keyboard shortcuts$/i })).toHaveLength(1);
   });
 
   it('groups shortcuts by task and folds the workspace digits into one row', () => {

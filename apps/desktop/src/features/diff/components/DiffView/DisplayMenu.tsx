@@ -32,7 +32,7 @@ export const DisplayMenu = ({ fit, onLayout, wrap, onWrap }: Props) => {
       dropdown={dropdown}
       role="dialog"
       ariaLabel="Display"
-      className="flex flex-col gap-3 p-3"
+      className="flex flex-col gap-default p-default"
       trigger={
         <button
           type="button"
@@ -52,7 +52,7 @@ export const DisplayMenu = ({ fit, onLayout, wrap, onWrap }: Props) => {
         </button>
       }
     >
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-tight">
         <span className="text-meta text-muted-foreground">Layout</span>
         <DiffLayoutToggle mode={layout} onChange={onLayout} isSplitAvailable={isSplitAvailable} />
       </div>
@@ -64,7 +64,7 @@ export const DisplayMenu = ({ fit, onLayout, wrap, onWrap }: Props) => {
           disabled={isSplit}
           onClick={() => onWrap(!wrap)}
           className={cn(
-            'flex items-center justify-between gap-3 rounded-sm text-meta',
+            'flex items-center justify-between gap-tight rounded-sm text-meta',
             FOCUS_RING,
             isSplit ? 'cursor-not-allowed text-faint-foreground' : 'text-foreground',
           )}

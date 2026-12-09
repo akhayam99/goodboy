@@ -50,7 +50,7 @@ export const ConnectProjectRow = ({ workspaceId, onConnected }: Props) => {
           });
         }}
         className={cn(
-          'flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-body text-muted-foreground',
+          'flex w-full items-center gap-tight rounded-md px-3 py-2 text-left text-body text-muted-foreground',
           ROW_INTERACTIVE,
         )}
       >

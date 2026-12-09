@@ -33,7 +33,6 @@ export const AutoDockLive = ({ sessionId, view, rootAgent, actions }: Props) => 
         <AutoDockAttention
           sessionId={sessionId}
           view={view}
-          rootAgent={rootAgent}
           facts={facts}
           tone={glance.tone}
           actions={actions}

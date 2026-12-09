@@ -302,7 +302,10 @@ describe('ArtifactCreationPane', () => {
     expect(screen.queryByText(/No folder in this session/)).toBeNull();
     openContext();
     const basedOn = screen.getByText('Based on').closest('section');
-    expect(basedOn?.querySelectorAll('span.text-meta')).toHaveLength(2);
+    if (basedOn === null) {
+      throw new Error('no Based on section');
+    }
+    within(basedOn).getByText('This session');
     expect(screen.getByText(/No folder in this session/)).toBeDefined();
   });
 

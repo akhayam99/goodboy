@@ -7,7 +7,7 @@ type Props = {
 };
 
 export const CloneProgressLine = ({ phase, percent, onCancel }: Props) => (
-  <div role="status" className="flex items-center justify-between gap-3">
+  <div role="status" className="flex items-center justify-between gap-tight">
     <div className="flex min-w-0 flex-1 flex-col gap-1">
       <span className="text-meta text-muted-foreground">
         {percent === null ? phase : `${phase} ${percent}%`}

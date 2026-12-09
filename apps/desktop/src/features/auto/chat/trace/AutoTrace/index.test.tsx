@@ -76,7 +76,7 @@ type NodesParams = {
 };
 
 const nodesOf = ({ container }: NodesParams): number =>
-  container.querySelectorAll('[data-auto-child-card]').length;
+  container.querySelectorAll('[data-agents-row]').length;
 
 describe('AutoTrace', () => {
   it('draws three agents open with the handoff line between them', () => {
@@ -94,7 +94,7 @@ describe('AutoTrace', () => {
     within(block).getByText('3 agents · 1 done · 1 running · 1 waiting');
   });
 
-  it('shows a planned step with no agent yet as a waiting line, and the live line of a running agent', () => {
+  it('shows a planned step with no agent yet as a waiting line, and the step number on the row of a running agent', () => {
     const { container } = renderTrace({
       planSteps: [
         { id: '1', title: 'First part' },
@@ -109,7 +109,7 @@ describe('AutoTrace', () => {
     screen.getByText('Plan v1');
     expect(container.querySelector('[data-trace-planned="2"]')).not.toBeNull();
     expect(container.querySelector('[data-trace-planned="3"]')).not.toBeNull();
-    screen.getByText('Starting');
+    expect(container.querySelectorAll('[data-agents-step]')).toHaveLength(1);
   });
 
   it('folds done steps past five agents and opens them with Show', () => {
@@ -145,15 +145,15 @@ describe('AutoTrace', () => {
       ],
     });
 
-    const node = container.querySelector<HTMLElement>(
-      '[data-delegation-id], [data-auto-child-card="delegation-bad"]',
-    );
+    const node = container.querySelector<HTMLElement>('[data-agents-row="delegation-bad"]');
     if (node === null) {
       throw new Error('the not ok node was expected');
     }
-    within(node).getByText('not ok');
-    within(node).getByText('a fix in pricing.ts');
-    fireEvent.click(within(node).getByRole('button', { name: /^Open / }));
+    within(node).getByText('6');
+    const open = within(node).getByRole('button', { name: /^Open / });
+    expect(open.getAttribute('aria-label')).toContain('not ok');
+    expect(within(node).queryByRole('button', { name: 'Transcript' })).toBeNull();
+    fireEvent.click(open);
     expect(onOpenChild).toHaveBeenCalledWith('agent-bad');
   });
 

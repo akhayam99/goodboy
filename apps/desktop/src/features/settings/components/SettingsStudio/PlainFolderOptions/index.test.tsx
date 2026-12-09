@@ -140,7 +140,7 @@ describe('the options of a plain folder row', () => {
         .getByRole('meter', { name: 'Saved versions of acme-notes' })
         .getAttribute('aria-valuenow'),
     ).toBe(String(18 * MB));
-    fireEvent.click(screen.getByRole('button', { name: 'Review in Storage' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open Storage' }));
 
     expect(useAppStore.getState().appStudio?.kind).toBe('settings');
     expect(useAppStore.getState().storageScope).toEqual({ kind: 'workspace', id: WORKSPACE.id });

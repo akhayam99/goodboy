@@ -77,9 +77,9 @@ export const ChoiceCards = <T extends string>({
             onClick={() => onChange(option.value)}
             onKeyDown={(event) => moveTabFocus({ event, index, options, tablistRef, onChange })}
             className={cn(
-              'relative flex min-h-12 gap-3 rounded-md px-3 py-2 text-left motion-safe:transition-colors',
+              'relative flex min-h-12 gap-tight rounded-md px-3 py-2 text-left motion-safe:transition-colors',
               isExplained
-                ? 'items-start rounded-lg border border-border-soft px-4 py-3 hover:border-border'
+                ? 'items-start rounded-lg border border-border-soft p-default hover:border-border'
                 : 'items-center',
               FOCUS_RING,
               isActive ? 'bg-selected' : 'hover:bg-hover',

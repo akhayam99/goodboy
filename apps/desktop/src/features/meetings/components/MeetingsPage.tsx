@@ -1,12 +1,13 @@
 import { EmptyLine, PaneShell } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
+import { PageGuideButton } from '../../../shared/components/PageGuideButton';
 import { StudioDetail } from '../../../shared/components/StudioShell/StudioDetail';
 import { NAMES } from '../../../shared/utils/names';
 import { useMeetingsLoad } from '../hooks/useMeetingsLoad';
 import { MeetingRow } from './MeetingRow';
 
-const EMPTY_LINE = 'No meeting holds notes, a transcript or a report yet.';
-const SUBTITLE = 'Every meeting with notes, a transcript or a report, in every workspace.';
+const EMPTY_LINE = 'No meeting notes yet.';
+const SUBTITLE = 'Notes, transcripts and reports, from every workspace.';
 
 export const MeetingsPage = () => {
   useMeetingsLoad();
@@ -16,11 +17,16 @@ export const MeetingsPage = () => {
 
   return (
     <StudioDetail>
-      <PaneShell page="calendarMeeting" title={NAMES.meetings} meta={SUBTITLE}>
-        <div data-meetings-page="" className="flex min-w-0 flex-col gap-4">
+      <PaneShell
+        page="calendarMeeting"
+        title={NAMES.meetings}
+        meta={SUBTITLE}
+        guide={<PageGuideButton place="meetings" />}
+      >
+        <div data-meetings-page="" className="flex min-w-0 flex-col gap-default">
           {isLoaded && list.length === 0 ? <EmptyLine>{EMPTY_LINE}</EmptyLine> : null}
           {isLoaded && list.length > 0 ? (
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col gap-tight">
               {list.map((state) => (
                 <li key={state.meeting.id}>
                   <MeetingRow

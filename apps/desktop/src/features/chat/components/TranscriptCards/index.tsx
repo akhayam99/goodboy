@@ -47,6 +47,7 @@ type TranscriptCardProps = {
   readonly isReadOnly?: boolean;
   readonly clampLines?: number;
   readonly turn?: number | null;
+  readonly isFooterHidden?: boolean;
 };
 
 const TranscriptCardImpl = ({
@@ -67,6 +68,7 @@ const TranscriptCardImpl = ({
   clampLines,
   errorDock = null,
   turn = null,
+  isFooterHidden = false,
 }: TranscriptCardProps): ReactNode => {
   switch (item.kind) {
     case 'user_text':
@@ -137,6 +139,7 @@ const TranscriptCardImpl = ({
           agentId={agentId}
           outcome={turnOutcome}
           startedAt={turnStartedAt}
+          isFooterHidden={isFooterHidden}
         />
       );
     case 'error': {
@@ -231,5 +234,6 @@ export const TranscriptCard = memo(
     prev.turnStartedAt === next.turnStartedAt &&
     prev.isReadOnly === next.isReadOnly &&
     prev.clampLines === next.clampLines &&
-    prev.turn === next.turn,
+    prev.turn === next.turn &&
+    prev.isFooterHidden === next.isFooterHidden,
 );

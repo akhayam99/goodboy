@@ -20,7 +20,7 @@ export const NextSection = ({ sessionId, cards, actionsFor, hasFilledMove }: Pro
     <section
       aria-label={NAMES.nextSection}
       data-overview-section="next"
-      className="flex min-w-0 flex-col gap-1"
+      className="flex min-w-0 flex-col gap-tight"
     >
       <span className="flex h-7 items-center">
         <SectionLabel label={NAMES.nextSection} headingLevel={2} />

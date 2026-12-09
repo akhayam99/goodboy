@@ -34,15 +34,12 @@ export const VersionHistoryList = ({
     );
   }
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col gap-default">
       {versions.map((version) => {
         const isRestoring = restoringVersionId === version.id;
         const isDeleting = deletingVersionId === version.id;
         return (
-          <li
-            key={version.id}
-            className="flex flex-col gap-2 rounded-lg border border-border-soft bg-subtle p-3"
-          >
+          <li key={version.id} className="flex flex-col gap-2 rounded-lg bg-fill p-default">
             <div className="flex items-center gap-2">
               <AuthorshipChip byUser={version.snapshotSource === 'restore'} />
               <span className="text-meta text-muted-foreground">{version.changeKind}</span>

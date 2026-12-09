@@ -51,7 +51,7 @@ export const SessionsRow = ({
       ariaSelected={isActive}
       tabIndex={-1}
       onClick={onOpen}
-      className="h-8 items-center gap-3 px-3 text-ui"
+      className="h-8 items-center gap-tight px-3 text-ui"
     >
       <StatusMark mark={shown} {...(shown.kind !== 'empty' && { label: node.label })} />
       <SessionRowTitle keys={keys} title={title} className="flex-1" titleClassName="truncate" />

@@ -29,8 +29,8 @@ export const SessionBudgetContent = ({ sessionId, turns, onOpenSession }: Props)
   const turnCount = records.filter((record) => record.kind === 'turn').length;
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-3 gap-3">
+    <div className="flex flex-col gap-section">
+      <div className="grid grid-cols-3 gap-default">
         <Tooltip content={formatUsdPrecise(sessionUsd)}>
           <div>
             <StatCard label="Session spend" value={formatUsd(sessionUsd)} />
@@ -50,7 +50,7 @@ export const SessionBudgetContent = ({ sessionId, turns, onOpenSession }: Props)
         isEditing={isEditing}
         onEditingChange={setIsEditing}
       />
-      <StudioWidget label="By model">
+      <StudioWidget label="By model" isTable>
         <ModelTable entries={models} formatSpent={formatUsd} />
       </StudioWidget>
       {onOpenSession !== undefined ? (

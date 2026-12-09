@@ -1,7 +1,5 @@
-import { Notice, PANE_RHYTHM, PaneShell, cn } from '@goodboy/ui';
-import { pluralize } from '../../../../../shared/utils/pluralize';
-import { chapterStatsOf } from '../chapterStatsOf';
-import { GUIDE_GROUP_LABEL, type GuideChapter } from '../guideChapters';
+import { PANE_RHYTHM, PaneShell, cn } from '@goodboy/ui';
+import type { GuideChapter } from '../guideChapters';
 import type { GuideTarget } from '../guideTarget';
 import { ChapterExtra } from './ChapterExtra';
 import { ChapterLinks } from './ChapterLinks';
@@ -22,29 +20,12 @@ type Props = {
   readonly onGo: (id: string) => void;
 };
 
-type MetaParams = {
-  readonly chapter: GuideChapter;
-};
-
-const metaOf = ({ chapter }: MetaParams): string => {
-  const stats = chapterStatsOf({ chapter });
-  const parts = [
-    GUIDE_GROUP_LABEL[chapter.group],
-    ...(stats.points > 0 ? [pluralize(stats.points, 'point')] : []),
-    pluralize(stats.words, 'word'),
-  ];
-  return parts.join(' · ');
-};
-
 export const ChapterPage = ({ chapter, previous, next, flash, onOpen, onGo }: Props) => (
-  <PaneShell page="guideChapter" title={chapter.title} meta={metaOf({ chapter })}>
-    <section aria-label={chapter.title} className={PANE_RHYTHM.stack}>
+  <PaneShell page="guideChapter" title={chapter.title}>
+    <section aria-label={chapter.title} className="flex flex-col gap-section">
       <p className={cn('text-prose text-foreground', PANE_RHYTHM.prose)}>{chapter.lead}</p>
-      {chapter.note === undefined ? null : (
-        <Notice tone="info" placement="inline" title={chapter.note.term} body={chapter.note.desc} />
-      )}
       {chapter.points.length > 0 ? (
-        <div data-guide-points="" className="flex flex-col gap-6">
+        <div data-guide-points="" className="flex flex-col gap-default">
           {chapter.points.map((point) => (
             <GuidePoint
               key={point.term}

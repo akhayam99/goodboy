@@ -54,7 +54,7 @@ export const BootSplash = ({
 
   if (hasError) {
     return (
-      <div className="relative flex h-screen flex-col items-center justify-center gap-8 bg-backdrop-cover text-foreground">
+      <div className="relative flex h-screen flex-col items-center justify-center gap-section bg-backdrop-cover text-foreground">
         <BootBrand />
         {error === DATABASE_UNAVAILABLE_MESSAGE ? (
           <DatabaseRecovery error={error} />

@@ -24,7 +24,7 @@ export const toolAccountOf = ({ binding }: Params): ToolAccount => {
       return {
         who: binding.config.viewerName,
         where: `linear.app/${binding.config.workspaceUrlKey}`,
-        keyKind: 'Personal API key',
+        keyKind: 'API key',
       };
     case 'gitlab':
       return {

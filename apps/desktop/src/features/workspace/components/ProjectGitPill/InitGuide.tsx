@@ -46,7 +46,10 @@ export const InitGuide = ({ rootPath, state, onStart }: Props) => {
   };
 
   return (
-    <section aria-label="Set up git for this folder" className="flex flex-col gap-3 p-3">
+    <section
+      aria-label="Set up git for this folder"
+      className="flex flex-col gap-default p-default"
+    >
       <div className="flex flex-col gap-2">
         <Eyebrow label="Git setup" muted />
         <h3 className="text-meta font-semibold text-foreground">{HEADLINE[state]}</h3>
@@ -65,11 +68,11 @@ export const InitGuide = ({ rootPath, state, onStart }: Props) => {
           ) : null}
         </div>
       </div>
-      <details className="flex flex-col gap-3">
+      <details className="flex flex-col gap-default">
         <summary className="cursor-pointer text-meta text-muted-foreground">
           Or run it yourself
         </summary>
-        <ol className="flex flex-col gap-3">
+        <ol className="flex flex-col gap-default">
           {steps.map((step, index) => (
             <li key={step.command} className="flex gap-2">
               <span

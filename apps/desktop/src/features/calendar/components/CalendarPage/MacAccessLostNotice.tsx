@@ -5,11 +5,10 @@ import { AccessRefusedNotice } from '../../connect/AccessRefusedNotice';
 import { calendarCommands } from '../../connect/calendarCommands';
 
 type Props = {
-  readonly label: string;
   readonly onReconnected: () => Promise<void>;
 };
 
-export const MacAccessLostNotice = ({ label, onReconnected }: Props) => {
+export const MacAccessLostNotice = ({ onReconnected }: Props) => {
   const [isAsking, setIsAsking] = useState(false);
   const [refused, setRefused] = useState<Extract<
     CalendarAccessState,
@@ -40,11 +39,10 @@ export const MacAccessLostNotice = ({ label, onReconnected }: Props) => {
   }
   return (
     <Notice
-      tone="danger"
+      tone="warning"
       placement="inline"
-      role="alert"
-      title={`Reconnect ${label}`}
-      body="Access is off, so your meetings are hidden. Reconnect to see them."
+      role="status"
+      title="Calendar access is off"
       detail={error}
       actions={
         <Button

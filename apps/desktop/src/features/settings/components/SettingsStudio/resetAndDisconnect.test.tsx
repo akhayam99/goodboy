@@ -27,11 +27,10 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('AppResetSection', () => {
-  it('closes the page in a Danger zone band', () => {
+  it('closes the page in a band named after its action', () => {
     render(<AppResetSection />);
 
-    const band = screen.getByRole('region', { name: 'Danger zone' });
-    within(band).getByRole('heading', { name: 'Danger zone' });
+    const band = screen.getByRole('region', { name: 'Delete all data' });
     within(band).getByRole('button', { name: 'Delete all data' });
   });
 
@@ -107,7 +106,7 @@ describe('WorkspaceDisconnectBand', () => {
     render(<WorkspaceDisconnectBand workspaceId={workspace.id} requestClose={vi.fn()} />);
 
     fireEvent.click(
-      within(screen.getByRole('region', { name: 'Danger zone' })).getByRole('button', {
+      within(screen.getByRole('region', { name: 'Disconnect workspace' })).getByRole('button', {
         name: 'Disconnect',
       }),
     );

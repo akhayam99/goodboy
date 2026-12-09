@@ -34,7 +34,7 @@ export const LevelCard = ({
       data-open={isOpen ? '' : undefined}
       className="min-w-0"
     >
-      <Band className="min-w-0">
+      <Band variant="card" className="min-w-0">
         <ContextCardHead
           label={label}
           headingId={id}

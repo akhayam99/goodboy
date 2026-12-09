@@ -19,7 +19,7 @@ export const CallChipModel = ({ view, onAct }: Props) => {
     variant: action === 'retry' ? 'primary' : 'ghost',
   });
   return (
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-tight">
       <p className="text-meta text-muted-foreground">{text}</p>
       {percent === null ? null : <Meter label="Speech model download" value={percent} size="xs" />}
       {action === null || actionLabel === null ? null : (

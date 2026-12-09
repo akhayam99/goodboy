@@ -1,9 +1,8 @@
 import type { LimitsChip } from '@goodboy/core/providers';
 import { Button, cn, StatusDot, Tooltip, TOP_BAR_CONTROL } from '@goodboy/ui';
-import { PROVIDER_LABEL } from '../../../../features/providers/providerLabel';
 import { NAMES } from '../../../../shared/utils/names';
-import { LimitsBars } from '../LimitsStrip/LimitsBars';
 import { NowTranscribingSegment } from './NowTranscribingSegment';
+import { UsageRing } from './UsageRing';
 
 type Props = {
   readonly label: string;
@@ -12,7 +11,8 @@ type Props = {
   readonly isIdle: boolean;
   readonly transcribingClock: string | null;
   readonly isTranscribing: boolean;
-  readonly nearest: LimitsChip | null;
+  readonly rings: ReadonlyArray<LimitsChip>;
+  readonly nowMs: number;
   readonly onToggle: () => void;
 };
 
@@ -26,7 +26,8 @@ export const NowPill = ({
   isIdle,
   transcribingClock,
   isTranscribing,
-  nearest,
+  rings,
+  nowMs,
   onToggle,
 }: Props) => (
   <Tooltip content={label} isSuppressed={isOpen}>
@@ -39,7 +40,7 @@ export const NowPill = ({
       className={cn(
         TOP_BAR_CONTROL.height,
         TOP_BAR_CONTROL.radius,
-        'shrink-0 gap-3 px-2 font-normal',
+        'shrink-0 gap-tight px-2 font-normal',
         isOpen && 'bg-muted text-foreground',
       )}
     >
@@ -59,10 +60,11 @@ export const NowPill = ({
           <span>{NAMES.idle}</span>
         </span>
       ) : null}
-      {nearest === null ? null : (
-        <span data-now-limit={nearest.providerId} className={SEGMENT}>
-          <span className={SEGMENT_WORD}>{PROVIDER_LABEL[nearest.providerId]}</span>
-          <LimitsBars state={nearest.state} windows={nearest.windows} isStale={nearest.isStale} />
+      {rings.length === 0 ? null : (
+        <span className="flex items-center gap-tight">
+          {rings.map((chip) => (
+            <UsageRing key={chip.providerId} chip={chip} nowMs={nowMs} />
+          ))}
         </span>
       )}
     </Button>

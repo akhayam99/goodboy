@@ -78,7 +78,7 @@ afterEach(() => {
 describe('UsageGroup', () => {
   it('lists each window with its use and reset, and leaves the warning to the page', async () => {
     state.providerLimits = { anthropic: CLAUDE_LOW };
-    render(<UsageGroup providerId="anthropic" billing="plan" planLabel={null} />);
+    render(<UsageGroup providerId="anthropic" billing="plan" />);
 
     const rows = within(screen.getByRole('list', { name: 'Claude usage windows' })).getAllByRole(
       'listitem',
@@ -90,7 +90,6 @@ describe('UsageGroup', () => {
     expect(screen.queryByText('Claude is about to run out.')).toBeNull();
     expect(screen.queryByText('The 5-hour window resets at 14:30.')).toBeNull();
     screen.getByText('Updated 3m ago');
-    screen.getByText(/Your sign-in is never read/);
     await waitFor(() =>
       expect(invokeSpy).toHaveBeenCalledWith(
         'provider_budget_overview',
@@ -118,7 +117,7 @@ describe('UsageGroup', () => {
         observedAt: localIso(11, 48),
       },
     };
-    render(<UsageGroup providerId="codex" billing="plan" planLabel={null} />);
+    render(<UsageGroup providerId="codex" billing="plan" />);
 
     expect(screen.queryByText('Codex is out for the week.')).toBeNull();
     expect(screen.getByRole('listitem').textContent).toMatch(/100% usedOut until \S+ 18:12$/);
@@ -126,21 +125,19 @@ describe('UsageGroup', () => {
   });
 
   it('tells a provider without limits apart from one still waiting for a turn', () => {
-    render(<UsageGroup providerId="cursor" billing="plan" planLabel={null} />);
-    screen.getByText("Cursor doesn't share usage.");
+    render(<UsageGroup providerId="cursor" billing="plan" />);
+    expect(screen.queryByRole('region', { name: 'Usage' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Open in Impact' })).toBeNull();
-    expect(screen.queryByText(/plan covers this/)).toBeNull();
     cleanup();
 
-    render(<UsageGroup providerId="anthropic" billing="plan" planLabel={null} />);
+    render(<UsageGroup providerId="anthropic" billing="plan" />);
     screen.getByText('No Claude usage yet.');
-    screen.getByText(/Claude plan covers this/);
   });
 
   it('bills an api key provider per token, with spend only', () => {
-    render(<UsageGroup providerId="openrouter" billing="token" planLabel={null} />);
+    render(<UsageGroup providerId="openrouter" billing="token" />);
 
-    screen.getByText('Billed per token by your key. No usage windows.');
+    screen.getByText('Billed per token.');
     expect(screen.queryByRole('list')).toBeNull();
     screen.getByRole('region', { name: 'Spend in Goodboy' });
   });
@@ -157,11 +154,9 @@ describe('UsageGroup', () => {
         createdAt: localIso(9, 0, -20),
       },
     ];
-    render(<UsageGroup providerId="anthropic" billing="plan" planLabel={null} />);
+    render(<UsageGroup providerId="anthropic" billing="plan" />);
 
-    await waitFor(() =>
-      screen.getByText(/^Budget \$80\.00 a month, 76% used across all workspaces, resets /),
-    );
+    await waitFor(() => screen.getByText(/^\$80\.00 a month, 76% used, resets /));
     fireEvent.click(screen.getByRole('button', { name: 'Open in Impact' }));
     expect(state.navigate).toHaveBeenCalledWith({
       studio: { kind: 'impact', scope: { kind: 'provider', provider: 'anthropic' } },
@@ -178,32 +173,29 @@ describe('UsageGroup', () => {
       createdAt: localIso(9, 0, -20),
     };
     state.budgetRules = [rule];
-    const { rerender } = render(
-      <UsageGroup providerId="anthropic" billing="plan" planLabel={null} />,
-    );
-    await waitFor(() => screen.getByText(/^Budget \$80\.00 a month, 76% used/));
+    const { rerender } = render(<UsageGroup providerId="anthropic" billing="plan" />);
+    await waitFor(() => screen.getByText(/^\$80\.00 a month, 76% used/));
 
     state.budgetRules = [{ ...rule }];
-    rerender(<UsageGroup providerId="anthropic" billing="plan" planLabel={null} />);
+    rerender(<UsageGroup providerId="anthropic" billing="plan" />);
 
-    screen.getByText(/^Budget \$80\.00 a month, 76% used/);
+    screen.getByText(/^\$80\.00 a month, 76% used/);
     expect(invokeSpy).toHaveBeenCalledTimes(1);
   });
 
   it('asks codex again with the reset details from the refresh button', () => {
-    render(<UsageGroup providerId="codex" billing="plan" planLabel="Plus" />);
+    render(<UsageGroup providerId="codex" billing="plan" />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Check Codex usage now' }));
 
     expect(state.refreshCodexLimits).toHaveBeenCalledWith({ withResetDetails: true });
-    screen.getByText(/Your Plus plan covers this/);
   });
 
   it('says when three checks in a row failed and offers another try', () => {
     state.providerLimitsProbe = {
       anthropic: { isChecking: false, checkedAt: null, failures: 3 },
     };
-    render(<UsageGroup providerId="anthropic" billing="plan" planLabel={null} />);
+    render(<UsageGroup providerId="anthropic" billing="plan" />);
 
     screen.getByText("Couldn't check Claude usage.");
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
@@ -226,9 +218,9 @@ describe('UsageGroup', () => {
         ],
       },
     };
-    render(<UsageGroup providerId="anthropic" billing="plan" planLabel={null} />);
+    render(<UsageGroup providerId="anthropic" billing="plan" />);
 
-    screen.getByText(/can only be used on claude.ai or in Claude Desktop/);
+    screen.getByText(/Free resets work on claude.ai only/);
     screen.getByRole('button', { name: 'Open Claude usage' });
   });
 });

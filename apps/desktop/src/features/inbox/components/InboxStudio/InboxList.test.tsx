@@ -63,7 +63,7 @@ describe('InboxList', () => {
   it('says what will be here the first time, when connected tools return nothing', () => {
     renderList({ totalCount: 0, visibleCount: 0 });
 
-    expect(screen.getByText('No items yet')).toBeDefined();
+    expect(screen.getByText('No tasks yet')).toBeDefined();
   });
 
   it('offers to clear filters when they hide every item', () => {
@@ -74,9 +74,9 @@ describe('InboxList', () => {
     expect(onClearFilters).toHaveBeenCalledOnce();
   });
 
-  it('keeps the failure and the first-time state apart: a failed load never says "No items yet"', () => {
+  it('keeps the failure and the first-time state apart: a failed load never says "No tasks yet"', () => {
     renderList({ totalCount: 0, visibleCount: 0, failureCount: 1 });
 
-    expect(screen.queryByText('No items yet')).toBeNull();
+    expect(screen.queryByText('No tasks yet')).toBeNull();
   });
 });

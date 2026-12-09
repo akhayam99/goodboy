@@ -11,7 +11,7 @@ export const FailedLogs = ({ text }: Props) => {
     return <p className="text-body text-muted-foreground">Not readable here</p>;
   }
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-default">
       {logs.map((log, index) => (
         <LogEntry key={`${index}-${log.name}`} log={log} />
       ))}

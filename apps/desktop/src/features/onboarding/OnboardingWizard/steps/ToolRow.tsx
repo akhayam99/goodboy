@@ -44,7 +44,7 @@ export const ToolRow = ({ provider, label, line, isReady, isOpen, onToggle, form
         ) : null
       }
       isPanelOpen={hasForm && isOpen}
-      panel={hasForm ? <div className="rounded-md bg-background p-3">{form}</div> : null}
+      panel={hasForm ? <div className="rounded-md bg-background p-default">{form}</div> : null}
     />
   );
 };

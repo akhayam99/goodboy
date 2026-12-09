@@ -8,6 +8,7 @@ import { DIFF_FONT_SANS_RULE } from './diffFontSans.mjs';
 import { HAND_WRITTEN_AGE_RULE } from './handWrittenAge.mjs';
 import { paramShapeLines } from './ast/paramShape.mjs';
 import { RAW_COLOR_RULE } from './rawColor.mjs';
+import { SPACING_RULES } from './spacing.mjs';
 import { unbracedIfLines } from './ast/unbracedIf.mjs';
 import { unusedImportLines } from './ast/unusedImport.mjs';
 
@@ -444,6 +445,7 @@ export const RULES = [
     count: (file) => countClassLines({ file, pattern: HALF_STEP_SPACING }),
     hint: 'spacing sits on the 4px grid: use 1, 2 or 3 (4, 8, 12px), never 1.5, 2.5 or 3.5',
   },
+  ...SPACING_RULES,
   HAND_WRITTEN_AGE_RULE,
   lineRule({
     id: 'retired-type-role',

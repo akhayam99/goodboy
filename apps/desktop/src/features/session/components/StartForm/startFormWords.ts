@@ -37,29 +37,6 @@ type LimitParams = {
 export const startLimitKindOf = ({ kind, routeKind }: LimitParams): AutoLimitKind | null =>
   kind === null ? routeKind : 'autoAgent';
 
-export type StartAsksKind = 'level' | 'steps';
-
-type AsksParams = {
-  readonly kind: StartFormKind | null;
-  readonly isAutoLead: boolean;
-  readonly isPlan: boolean;
-};
-
-export const startAsksOf = ({ kind, isAutoLead, isPlan }: AsksParams): StartAsksKind | null => {
-  if (kind === null) {
-    if (isAutoLead) {
-      return 'level';
-    }
-    return isPlan ? 'steps' : null;
-  }
-  return 'level';
-};
-
-export type StartGuidanceReader = keyof typeof START_KIND_COPY.guidance.readers;
-
-export const startGuidanceReaderOf = ({ kind, isPlan }: AsksParams): StartGuidanceReader =>
-  kind === null && isPlan ? 'orchestrator' : 'auto';
-
 type ReasonParams = {
   readonly hasGoal: boolean;
 };

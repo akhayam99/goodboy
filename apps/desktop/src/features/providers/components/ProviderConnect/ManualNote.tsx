@@ -9,7 +9,7 @@ type Props = {
 
 export const ManualNote = ({ reason, docsUrl, docsLabel }: Props) => {
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-border-soft bg-subtle p-4">
+    <div className="flex flex-col gap-2 rounded-lg bg-fill p-4">
       <p className="max-w-prose text-meta text-muted-foreground">{reason}</p>
       <a
         href={docsUrl}

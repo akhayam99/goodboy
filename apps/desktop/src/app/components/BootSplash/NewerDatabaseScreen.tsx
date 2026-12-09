@@ -27,14 +27,14 @@ export const NewerDatabaseScreen = ({ restorableSnapshot, onRestore, onQuit }: P
   }, [onRestore]);
 
   return (
-    <div className="relative flex h-screen flex-col items-center justify-center gap-8 bg-backdrop-cover px-4 text-foreground">
+    <div className="relative flex h-screen flex-col items-center justify-center gap-section bg-backdrop-cover px-4 text-foreground">
       <BootBrand />
       <div
         role="alert"
-        className="relative flex w-full max-w-sm flex-col gap-3 rounded-md py-4 pl-5 pr-4 text-meta"
+        className="relative flex w-full max-w-sm flex-col gap-default rounded-md p-default text-meta"
       >
         <ToneBar tone="warning" density="card" />
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-tight">
           <span className="font-medium text-foreground">{NEWER_BUILD_MESSAGE}</span>
           <p className="leading-relaxed text-muted-foreground">
             {hasBackup
@@ -43,7 +43,7 @@ export const NewerDatabaseScreen = ({ restorableSnapshot, onRestore, onQuit }: P
           </p>
           {failure !== null ? <p className="leading-relaxed text-danger">{failure}</p> : null}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-tight">
           {hasBackup ? (
             <Button
               variant="primary"

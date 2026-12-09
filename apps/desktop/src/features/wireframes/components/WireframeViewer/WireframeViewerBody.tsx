@@ -209,7 +209,7 @@ export const WireframeViewerBody = ({
     <div
       data-testid="wireframe-viewer"
       data-view={view}
-      className="@container flex min-w-0 flex-col gap-3"
+      className="@container flex min-w-0 flex-col gap-default"
     >
       <div data-testid="wireframe-toolbar" className="flex min-w-0 flex-wrap items-center gap-2">
         {leading ?? null}
@@ -301,14 +301,14 @@ export const WireframeViewerBody = ({
         <div
           data-testid="wireframe-screens"
           className={cn(
-            'grid min-w-0 grid-cols-1 gap-4',
+            'grid min-w-0 grid-cols-1 gap-default',
             isNotesOpen
               ? '@[1100px]:grid-cols-[200px_minmax(0,1fr)_260px]'
               : '@[1100px]:grid-cols-[200px_minmax(0,1fr)]',
           )}
         >
           <ScreenRail entries={railEntries} current={shown} onOpen={open} />
-          <div className="flex min-w-0 flex-col gap-3">
+          <div className="flex min-w-0 flex-col gap-default">
             {stage.status === 'ready' ? (
               <div key={revisionKey} className="min-w-0 motion-safe:animate-fade-in">
                 <WireframeStage

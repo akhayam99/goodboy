@@ -46,12 +46,12 @@ export { TEXT_ROLE } from './textRoles';
 export type { TextRole } from './textRoles';
 export {
   BOARD_LANE_FADE_PX,
-  BOARD_LANE_GAP_REM,
+  BOARD_LANE_GAP_PX,
   BOARD_LANE_MAX_REM,
   BOARD_LANE_MIN_REM,
   BOARD_LANE_SCROLL_MIN_REM,
-  PANE_GROUPS_GAP_REM,
   PANE_RHYTHM,
+  SPACE_PX,
 } from './paneRhythm';
 export { TERMINAL_DIM } from './terminalDim';
 export { formatError } from './formatError';
@@ -391,8 +391,7 @@ export { StatCard } from './components/StatCard';
 export type { StatCardProps } from './components/StatCard';
 export { StatusDot } from './components/StatusDot';
 export type { StatusDotProps } from './components/StatusDot';
-export { StageTrack } from './components/StageTrack';
-export type { StageTrackProps, StageTrackStage, StageTrackState } from './components/StageTrack';
+export type { StageTrackState } from './stageTrackState';
 export { StatusMark } from './components/StatusMark';
 export type { StatusMarkSpec, StatusMarkState } from './components/StatusMark/statusMarkSpec';
 export { StateDot } from './components/StateDot';
@@ -448,11 +447,7 @@ export { ModelBlock } from './components/WorkTree/ModelBlock';
 export { WorkMeta } from './components/WorkTree/WorkMeta';
 export { WORK_META_COLUMN, WORK_ROW } from './components/WorkTree/workMetaSpec';
 export { WorkNode } from './components/WorkTree/WorkNode';
-export {
-  WORK_NODE_GLYPH_SIZE,
-  WORK_NODE_SIZE,
-  WORK_NODE_SIZE_SM,
-} from './components/WorkTree/workNodeSpec';
+export { WORK_NODE_GLYPH_SIZE, WORK_NODE_SIZE } from './components/WorkTree/workNodeSpec';
 export type {
   WorkNodeLook,
   WorkNodeMark,
@@ -461,11 +456,9 @@ export type {
 } from './components/WorkTree/workNodeSpec';
 export { ActivityRow } from './components/ActivityRow/ActivityRow';
 export { ActivityMeta } from './components/ActivityRow/ActivityMeta';
-export { ActivityMessage } from './components/ActivityRow/ActivityMessage';
 export type {
   ActivityMetaColumn,
   ActivityRowDensity,
-  ActivityRowOrdinalSlot,
   ActivityRowTextSize,
   ActivityRowTone,
 } from './components/ActivityRow/activityRowSpec';
@@ -490,7 +483,7 @@ export { isChordHint } from './components/Kbd';
 export { KeyHint } from './components/KeyHint';
 export type { KeyHintProps } from './components/KeyHint';
 export { TOP_BAR_CONTROL } from './topBarControl';
-export { lastFocusedElement, useLastFocused } from './useLastFocused';
+export { lastFocusedElement } from './useLastFocused';
 export { FLOATING_SURFACE } from './floatingSurface';
 export { MENU_MAX_WIDTH } from './menuMaxWidth';
 export { POPOVER_WIDTH_CLASS, POPOVER_WIDTH_PX } from './popoverWidth';
@@ -518,14 +511,11 @@ export type {
   FrameType,
 } from './frameGeometry';
 export {
-  CAL_CARD_PX,
   CAL_DAY_MAX_PX,
   CAL_GUTTER_PX,
   CAL_HOUR_PX,
   CAL_LANE_MIN_PX,
   CAL_MORE_PX,
-  CAL_RAIL_GAP_PX,
-  CAL_RAIL_PX,
   calendarFitOf,
 } from './calendarGeometry';
 export type { CalendarDaysShown, CalendarFit, CalendarSpan } from './calendarGeometry';

@@ -24,11 +24,11 @@ import { CleanupDoneNotice } from './CleanupDoneNotice';
 import { CleanupRow } from './CleanupRow';
 
 const GROUP_LABEL = {
-  worktrees: 'Worktrees',
-  scratch: 'Scratch folders',
-  snapshots: 'Database snapshots',
-  'dev-copies': 'Dev copies',
-  'browser-stores': 'Browser stores',
+  worktrees: 'Session folders',
+  scratch: 'Temporary folders',
+  snapshots: 'Safety copies',
+  'dev-copies': 'Test copies',
+  'browser-stores': 'Browser data',
 } as const satisfies Record<CleanupGroup, string>;
 
 const KEPT_LABEL: Readonly<Record<string, string>> = {
@@ -86,20 +86,15 @@ export const CleanupSection = () => {
       id="storage-cleanup"
       ref={sectionRef}
       aria-label="Cleanup"
-      className="flex flex-col gap-2"
+      className="flex flex-col gap-tight"
     >
       <SectionHeader
         label="Cleanup"
         headingLevel={2}
         icon={<CleanupIcon size={ICON_SIZE.row} aria-hidden />}
-        meta={
-          <span className="text-meta text-faint-foreground">
-            Everything you clean goes to the Trash, and Undo brings it back
-          </span>
-        }
       />
       <CleanupDoneNotice />
-      <Band>
+      <Band variant="card">
         {isLoading ? (
           <>
             <SkeletonRow label="Looking for leftovers" />
@@ -109,7 +104,7 @@ export const CleanupSection = () => {
           <EmptyLine>
             {status === 'failed'
               ? "Couldn't look for leftovers. Open this page again to retry."
-              : 'No leftover to clean. Worktrees, scratch folders, snapshots and dev copies show here when one is no longer used.'}
+              : 'Nothing to clean.'}
           </EmptyLine>
         ) : (
           CLEANUP_GROUP_ORDER.map((group) => {
@@ -142,7 +137,7 @@ export const CleanupSection = () => {
             {kept.map((model) => (
               <div
                 key={model.name}
-                className="flex items-center gap-3 rounded-sm px-2 py-2 text-body"
+                className="flex items-center gap-tight rounded-sm px-2 py-2 text-body"
               >
                 <Lock size={ICON_SIZE.row} aria-hidden className="shrink-0 text-faint-foreground" />
                 <div className="flex min-w-0 flex-1 flex-col">
@@ -150,7 +145,7 @@ export const CleanupSection = () => {
                     {KEPT_LABEL[model.name] ?? model.name}
                   </span>
                   <span className="truncate text-meta text-faint-foreground">
-                    Kept: your meetings need it to transcribe
+                    Needed for meetings
                   </span>
                 </div>
                 <span className="w-16 shrink-0 text-right text-meta tabular-nums text-foreground">
@@ -163,8 +158,7 @@ export const CleanupSection = () => {
         <BandRow>
           <Info size={ICON_SIZE.row} aria-hidden className="shrink-0 text-faint-foreground" />
           <span className="min-w-0 flex-1 text-meta text-faint-foreground">
-            Unpushed work, a live session or a running process is never offered, and the newest copy
-            before a migration always stays.
+            Unpushed work and live sessions are never offered.
           </span>
           <Button
             variant="primary"

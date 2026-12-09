@@ -40,10 +40,10 @@ export const ReviewTextCard = ({
   return (
     <section
       aria-label={`${label} text`}
-      className="flex min-w-0 flex-col gap-3 rounded-lg bg-subtle p-4"
+      className="flex min-w-0 flex-col gap-default rounded-lg bg-subtle p-default"
     >
       {isWriting ? (
-        <div role="status" aria-label="Scribe is writing" className="flex flex-col gap-3">
+        <div role="status" aria-label="Scribe is writing" className="flex flex-col gap-default">
           <Skeleton className="h-7 w-2/3" />
           <div className="flex flex-col gap-2">
             <Skeleton className="h-3.5 w-full" />
@@ -92,7 +92,7 @@ export const ReviewTextCard = ({
           }
         />
       )}
-      <div className="flex min-w-0 items-center gap-3">{children}</div>
+      <div className="flex min-w-0 items-center gap-tight">{children}</div>
     </section>
   );
 };

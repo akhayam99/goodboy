@@ -4,9 +4,8 @@ import { openIntegration } from '../../../integrations/openIntegration';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { inlineMarkdownText, useEscapeLayer, PaneShell, appScrollIntoView } from '@goodboy/ui';
 import { NAMES } from '../../../../shared/utils/names';
-import { PlaceMeaning } from '../../../../shared/components/PlaceMeaning';
-import { openPlaceChapter } from '../../../settings/openPlaceChapter';
-import type { SessionId, StarredIssue, WorkspaceId } from '@goodboy/types';
+import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
+import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
 import { StudioShell } from '../../../../shared/components/StudioShell';
 import { useListKeys } from '../../../../shared/hooks/useListKeys';
@@ -167,7 +166,6 @@ export const InboxStudio = ({
 
   const stars = useInboxStars({ workspaceId, records });
   const { isStarred, canStar, toggle: toggleStar } = stars;
-  const [unstarredClosed, setUnstarredClosed] = useState<ReadonlyArray<StarredIssue>>([]);
   const inScope = useMemo(
     () =>
       view.scope === 'all'
@@ -246,6 +244,7 @@ export const InboxStudio = ({
   const unstarIssue = useAppStore((state) => state.unstarIssue);
   const unstarClosedIssues = useAppStore((state) => state.unstarClosedIssues);
   const reportError = useAppStore((state) => state.reportError);
+  const undoable = useAppStore((state) => state.undoable);
   const lookup = useWorkspaceIssueLookup({
     workspaceId,
     query,
@@ -292,20 +291,22 @@ export const InboxStudio = ({
 
   const unstarClosed = async (): Promise<void> => {
     try {
-      setUnstarredClosed(await unstarClosedIssues({ workspaceId }));
+      const unstarred = await unstarClosedIssues({ workspaceId });
+      if (unstarred.length === 0) {
+        return;
+      }
+      undoable({
+        message: `Unstarred ${unstarred.length}`,
+        conflictMessage: 'The stars changed. Nothing changed.',
+        undo: () => restoreUnstarredClosed({ workspaceId, issues: unstarred }),
+      });
     } catch (error) {
       void reportError({
         recovery: CHECK_STATE,
-        title: "Couldn't unstar the closed issues",
+        title: "Couldn't unstar the closed tasks",
         error,
         workspaceId,
       });
-    }
-  };
-
-  const undoUnstarClosed = async (): Promise<void> => {
-    if (await restoreUnstarredClosed({ workspaceId, issues: unstarredClosed })) {
-      setUnstarredClosed([]);
     }
   };
 
@@ -471,7 +472,6 @@ export const InboxStudio = ({
       counts={counts}
       connected={connected}
       loading={loading}
-      errors={errors}
       projects={projects}
       onFiltersChange={setFilters}
       onClearFilters={clearFilters}
@@ -494,9 +494,10 @@ export const InboxStudio = ({
       page="inbox"
       scroll="body"
       title={NAMES.tasks}
-      description={<PlaceMeaning place="inbox" onOpenGuide={openPlaceChapter} />}
+      headerRhythm="section"
       badge={<TasksCountChip records={inScope} newKeys={newKeys} />}
       actions={<TaskListMenu facts={menuFacts} />}
+      guide={<PageGuideButton place="inbox" />}
       toolbar={
         <InboxListHeader
           query={query}
@@ -549,7 +550,6 @@ export const InboxStudio = ({
           isExpanded={expandedKey === STARRED_GROUP_KEY}
           selectedKey={openKey}
           cursorKey={activeCursorKey}
-          unstarredCount={unstarredClosed.length}
           onExpand={() => setExpandedKey(STARRED_GROUP_KEY)}
           onCollapse={() => setExpandedKey(null)}
           onSelect={selectRecord}
@@ -566,7 +566,6 @@ export const InboxStudio = ({
             });
           }}
           onUnstarClosed={() => void unstarClosed()}
-          onUndoUnstar={() => void undoUnstarClosed()}
         />
         {groups.map((group) => {
           const provider = group.key.startsWith('source:')

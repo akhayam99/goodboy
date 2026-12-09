@@ -36,7 +36,6 @@ const savedCredential = {
 };
 
 const baseProps = {
-  tokenId: 'test-token',
   tokenLabel: 'Personal API key',
   tokenPlaceholder: 'tok_…',
 } as const;
@@ -55,7 +54,7 @@ describe('ConnectForm', () => {
     expect(screen.getByRole('button', { name: /^connect$/i })).toBeDefined();
   });
 
-  it('places the get-a-token link after the token field', () => {
+  it('places the get-a-token link in the help above the token field', () => {
     render(
       <ConnectForm
         {...baseProps}
@@ -65,7 +64,7 @@ describe('ConnectForm', () => {
     );
     const field = screen.getByLabelText('Personal API key');
     const link = screen.getByRole('link', { name: /get a token from Acme/i });
-    expect(field.compareDocumentPosition(link)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(field.compareDocumentPosition(link)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
   });
 
   it('keeps Connect disabled until the token has content, then submits it trimmed', async () => {

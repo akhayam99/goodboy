@@ -25,26 +25,26 @@ const buildRelease = (overrides: Partial<ReleaseEntry> = {}): ReleaseEntry => ({
 });
 
 describe('releaseMeta', () => {
-  it('reads date, counts and installed state on one line', () => {
+  it('reads date and installed state on one line', () => {
     expect(
       releaseMeta({ release: buildRelease(), dateLabel: '17 Oct', installedVersion: '0.27.2' }),
-    ).toBe('17 Oct · 2 improved · 1 fixed · Installed');
+    ).toBe('17 Oct · Installed');
   });
 
-  it('says Changes your data for a one-way release', () => {
+  it('reads nothing for a one-way release with no date, the notice says it', () => {
     expect(
       releaseMeta({
         release: buildRelease({ oneWayFrom: '0.26' }),
         dateLabel: null,
         installedVersion: null,
       }),
-    ).toBe('2 improved · 1 fixed · Changes your data');
+    ).toBe('');
   });
 
   it('marks a release newer than the installed one as in the update', () => {
     expect(
       releaseMeta({ release: buildRelease(), dateLabel: null, installedVersion: '0.27.1' }),
-    ).toBe('2 improved · 1 fixed · In the update');
+    ).toBe('In the update');
   });
 
   it('keeps only the date for a markdown release', () => {

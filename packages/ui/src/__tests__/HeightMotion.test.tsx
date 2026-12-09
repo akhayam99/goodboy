@@ -26,7 +26,7 @@ const advance = ({ ms }: { readonly ms: number }) => {
 type SlotParams = { readonly isOpen: boolean };
 
 const slot = ({ isOpen }: SlotParams) => (
-  <HeightMotion isOpen={isOpen} parentGapRem={2}>
+  <HeightMotion isOpen={isOpen} parentGapPx={32}>
     {isOpen ? <p>Approve the plan</p> : null}
   </HeightMotion>
 );
@@ -69,14 +69,14 @@ afterEach(() => {
 describe('HeightMotion', () => {
   it('cancels the parent gap while open with nothing inside, so an empty slot adds no band', () => {
     render(
-      <HeightMotion isOpen parentGapRem={2}>
+      <HeightMotion isOpen parentGapPx={32}>
         {null}
       </HeightMotion>,
     );
 
     expect(wrapper().dataset.heightMotion).toBe('rest');
     expect(wrapper().style.height).toBe('0px');
-    expect(wrapper().style.marginTop).toBe('-2rem');
+    expect(wrapper().style.marginTop).toBe('-32px');
   });
 
   it('opens from zero height and cancels the parent gap when the first item arrives on an empty mount', () => {
@@ -87,7 +87,7 @@ describe('HeightMotion', () => {
     expect(wrapper().getAttribute('aria-hidden')).toBe('true');
     expect(wrapper().hidden).toBe(false);
     expect(wrapper().style.height).toBe('0px');
-    expect(wrapper().style.marginTop).toBe('-2rem');
+    expect(wrapper().style.marginTop).toBe('-32px');
 
     view.rerender(slot({ isOpen: true }));
 
@@ -117,7 +117,7 @@ describe('HeightMotion', () => {
 
     expect(wrapper().dataset.heightMotion).toBe('moving');
     expect(wrapper().style.height).toBe(`${ROW_PX}px`);
-    expect(wrapper().style.marginTop).toBe('-2rem');
+    expect(wrapper().style.marginTop).toBe('-32px');
     expect(wrapper().hasAttribute('aria-hidden')).toBe(false);
 
     resizeAll();
@@ -129,7 +129,7 @@ describe('HeightMotion', () => {
 
     expect(wrapper().dataset.heightMotion).toBe('closed');
     expect(wrapper().getAttribute('aria-hidden')).toBe('true');
-    expect(wrapper().style.marginTop).toBe('-2rem');
+    expect(wrapper().style.marginTop).toBe('-32px');
   });
 
   it('rests at its measured height on an open mount, with no motion and no offset', () => {

@@ -33,7 +33,7 @@ export const SwitcherPanel = ({ sessions, pinnedCount, selectedIndex, onChoose }
       selectedIndex={selectedIndex}
       onChoose={onChoose}
     />
-    <div className="flex gap-3 px-3 pb-1 pt-2 text-chip text-faint-foreground">
+    <div className="flex gap-default px-3 pb-1 pt-2 text-chip text-faint-foreground">
       <span>{shortcutGlyphs('session.switcher')} next</span>
       <span>Release to open</span>
     </div>

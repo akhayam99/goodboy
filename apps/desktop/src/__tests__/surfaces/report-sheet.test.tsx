@@ -185,7 +185,7 @@ const openFromTerminal = async () => {
   pressReportShortcut(terminal);
   const sheet = await screen.findByRole('dialog', { name: 'Report a bug' });
   await within(sheet).findByText('macOS 26.0 arm64');
-  await within(sheet).findByText('Public issue on GitHub as @rowan');
+  await within(sheet).findByText('Public issue as @rowan');
   return sheet;
 };
 
@@ -271,7 +271,7 @@ describe('report sheet on the real store', () => {
     ).toBe(true);
     expect(decodeURIComponent(url)).toContain(body);
     expect(await screen.findByText('Finish on GitHub')).toBeDefined();
-    screen.getByText(/GitHub didn't take the report: error connecting/);
+    screen.getByText(/GitHub didn't take it: error connecting/);
     expect(screen.queryByRole('dialog', { name: 'Report a bug' })).toBeNull();
     expect(useAppStore.getState().bugReportDraft.title).toBe('');
   });
@@ -344,7 +344,7 @@ describe('report sheet on the real store', () => {
       openReportSheet();
     });
     const sheet = await screen.findByRole('dialog', { name: 'Report a bug' });
-    await within(sheet).findByText('Opens GitHub in your browser. You submit it there.');
+    await within(sheet).findByText('Opens GitHub. You submit it there.');
     fireEvent.change(within(sheet).getByRole('textbox', { name: /one line/i }), {
       target: { value: 'Board columns jump' },
     });
@@ -383,7 +383,7 @@ describe('report sheet on the real store', () => {
       openReportSheet();
     });
     const sheet = await screen.findByRole('dialog', { name: 'Report a bug' });
-    await within(sheet).findByText('Opens GitHub in your browser. You submit it there.');
+    await within(sheet).findByText('Opens GitHub. You submit it there.');
     fireEvent.change(within(sheet).getByRole('textbox', { name: /one line/i }), {
       target: { value: 'Board columns jump' },
     });

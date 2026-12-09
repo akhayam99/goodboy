@@ -50,7 +50,7 @@ export const RunsSection = ({
   onRoleChange,
   onTaskChange,
 }: Props) => (
-  <Band label={NAMES.runs} ariaLabel={NAMES.runs} hint={RUNS_HELP} headingLevel={2}>
+  <Band variant="card" label={NAMES.runs} ariaLabel={NAMES.runs} hint={RUNS_HELP} headingLevel={2}>
     {DEFAULT_GROUPS.runs.agents.map((role) => (
       <RoleRow
         key={role}

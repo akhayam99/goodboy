@@ -24,7 +24,7 @@ export const ConnectStepsStep = ({ step, ordinal, isLast }: Props) => {
   const primaryTint = tintClasses('primary');
   const successTint = tintClasses('success');
   return (
-    <li className="flex min-w-0 gap-3">
+    <li className="flex min-w-0 gap-tight">
       <div className="flex shrink-0 flex-col items-center">
         <span
           aria-hidden
@@ -48,7 +48,7 @@ export const ConnectStepsStep = ({ step, ordinal, isLast }: Props) => {
           />
         )}
       </div>
-      <div className={cn('flex min-w-0 flex-1 flex-col gap-1', !isLast && 'pb-4')}>
+      <div className={cn('flex min-w-0 flex-1 flex-col gap-tight', !isLast && 'pb-4')}>
         <span
           className={cn(
             'text-ui',
@@ -71,7 +71,7 @@ export const ConnectStepsStep = ({ step, ordinal, isLast }: Props) => {
           <div
             inert={step.status === 'later'}
             className={cn(
-              'mt-1 flex min-w-0 flex-col gap-2',
+              'flex min-w-0 flex-col gap-tight',
               step.status === 'later' && 'pointer-events-none opacity-50',
             )}
           >

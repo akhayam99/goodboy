@@ -12,6 +12,6 @@ export const chatSuggestions = ({ projectNames }: Params): ReadonlyArray<string>
     second === undefined
       ? `Where does ${first} start when it runs?`
       : `How do ${first} and ${second} talk to each other?`,
-    `Explain how ${first} is laid out, in plain words`,
+    `How is ${first} laid out?`,
   ];
 };

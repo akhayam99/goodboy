@@ -57,7 +57,7 @@ export const CloneRepository = ({ clone, isBusy }: Props) => {
     <div
       role="group"
       aria-label="Clone a repository"
-      className="flex flex-col gap-3 rounded-lg bg-subtle p-4 ring-1 ring-inset ring-border-soft"
+      className="flex flex-col gap-default rounded-lg bg-subtle p-default ring-1 ring-inset ring-border-soft"
     >
       <div className="flex flex-col gap-2">
         <label htmlFor={addressId} className="text-meta text-muted-foreground">

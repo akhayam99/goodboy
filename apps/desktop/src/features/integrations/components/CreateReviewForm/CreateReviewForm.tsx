@@ -358,7 +358,7 @@ export const CreateReviewForm = ({
   const isCreateDisabled = isLocked || title.trim().length === 0;
 
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-[minmax(0,1fr)_296px]">
+    <div className="grid min-w-0 grid-cols-1 gap-section md:grid-cols-[minmax(0,1fr)_296px]">
       <div className="flex min-w-0 flex-col gap-4">
         <ReviewTextCard
           title={title}

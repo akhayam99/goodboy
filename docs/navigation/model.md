@@ -12,7 +12,7 @@
   landed on; every capability stays one step away.
 - **The Board frame.** The Board is the one list across sessions: no List view, no
   switch, no stored page view. Its title row, its **Filter** (`SessionFilterPopover`,
-  "N hidden · Clear" through `HiddenByFilters`), the five lanes and the cards are in
+  "N hidden · Clear"), the five lanes and the cards are in
   [features/board.md](../features/board.md). The filter writes the one
   `SessionViewPrefs` record; a view menu never changes data.
 - **Board geometry.** Header and lanes share one frame centred in the pane, so the

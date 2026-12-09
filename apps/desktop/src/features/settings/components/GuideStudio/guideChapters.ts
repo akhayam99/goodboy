@@ -1,6 +1,7 @@
 import type { GuideLink } from './guideTarget';
 import { PLACE_CHAPTERS } from './placeChapters';
 import { START_CHAPTERS } from './startChapters';
+import { WORK_CHAPTERS } from './workChapters';
 import type { RailPlaceId } from '../../../../shared/navigation/destinations';
 import { NAMES } from '../../../../shared/utils/names';
 import { shortcutGlyphs, shortcutRangeGlyphs } from '../../../../shared/keyboard/registry';
@@ -20,7 +21,6 @@ export type GuideChapter = {
   readonly place?: RailPlaceId;
   readonly title: string;
   readonly lead: string;
-  readonly note?: GuidePoint;
   readonly points: ReadonlyArray<GuidePoint>;
   readonly links: ReadonlyArray<GuideLink>;
   readonly extra?: GuideExtra;
@@ -36,9 +36,9 @@ export const GUIDE_GROUP_ORDER: ReadonlyArray<GuideGroup> = [
 
 export const GUIDE_GROUP_LABEL: Readonly<Record<GuideGroup, string>> = {
   start: 'Start here',
-  places: 'Places',
-  daily: 'Daily work',
-  housekeeping: 'Housekeeping',
+  places: 'Pages',
+  daily: 'Working',
+  housekeeping: 'Setup and care',
   reference: 'Reference',
 };
 
@@ -355,127 +355,12 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
     ],
   },
-  {
-    id: 'artifacts',
-    group: 'daily',
-    title: 'Artifacts',
-    lead: 'Plans, reports and wireframes live next to the session instead of inside a chat, with who made each and what it was built from.',
-    points: [
-      {
-        term: 'One list',
-        desc: 'All, Plans, Reports and Wireframes filter one list grouped by branch, waiting work first. Each row shows its state and one action, such as Run plan or Approve. Used rows collapse into a count.',
-      },
-      {
-        term: 'Plans',
-        desc: 'A plan can give each part done-when checks and the files it expects to touch, and Run plan turns each part into a sub-agent.',
-      },
-      {
-        term: 'Plan beside the planner',
-        desc: 'In the planner chat a plan is one row. It opens in a drawer where Approve or Run plan moves it on and Edit changes it.',
-      },
-      {
-        term: 'Comments on a plan',
-        desc: 'Point at a part or a few words to comment. Comments stay drafts until Send to planner, and read Addressed or Not changed when the new version lands.',
-      },
-      {
-        term: 'Reports',
-        desc: 'Read a report as one document with an Outline, or open its file in a browser.',
-      },
-      {
-        term: 'Wireframes',
-        desc: 'Before drawing, two scouts read your code, one for screens and one for data. Compare two versions side by side.',
-      },
-      {
-        term: 'Revisions',
-        desc: 'Restoring an earlier version adds it as a new revision, so nothing later is lost.',
-      },
-    ],
-    links: [],
-  },
-  {
-    id: 'monitoring',
-    group: 'daily',
-    title: NAMES.ports,
-    lead: 'The ports in use, who opened them down to the session, run and branch, and how to stop them, on macOS and Linux.',
-    points: [
-      {
-        term: 'Four groups',
-        desc: 'Pinned holds ports you add with Pin a port, with your description. Run by Goodboy, From workspace and Listening on this Mac follow; a port shows in one only.',
-      },
-      {
-        term: 'A pinned port down',
-        desc: 'When a pinned port stops listening, Ports on the right rail names the port when you rest on it.',
-      },
-      {
-        term: 'Rows',
-        desc: 'Resting on a row shows Stop and the ⋯ menu; a right click opens the same menu: Open in browser, Pin, Hide and Copy address.',
-      },
-      {
-        term: 'Stop',
-        desc: "Asks first and names who loses the port. A process that doesn't exit offers Force stop; a refused stop keeps the row with its reason.",
-      },
-      {
-        term: 'Leftover processes',
-        desc: 'Processes an earlier run left behind, with their age. Stop leftover processes ends them.',
-      },
-      {
-        term: 'Hidden ports',
-        desc: 'Hide takes a row out of the list, and Show hidden ports shows them again.',
-      },
-    ],
-    links: [
-      { label: `Open ${NAMES.ports}`, target: { kind: 'studio', studio: { kind: 'monitoring' } } },
-    ],
-  },
-  {
-    id: 'storage',
-    group: 'housekeeping',
-    title: 'Storage and cleanup',
-    lead: 'See what is kept on disk, free space safely, and catch a secret before it travels.',
-    points: [
-      {
-        term: 'Worktrees',
-        desc: 'The worktree folders of archived, deleted or gone sessions, with their size and whether each is safe to remove. Folders with changes or running agents are skipped, with the reason. Worktrees on a project block lists one project across sessions.',
-      },
-      {
-        term: 'Scope',
-        desc: 'The picker in the page header cleans up this workspace, other workspaces, removed ones or all of them.',
-      },
-      {
-        term: NAMES.branches,
-        desc: 'Under Worktrees, the branches safe to delete; Recently deleted restores one. Workspace, Branches keeps Naming and After merge: Ask first, Delete on this Mac or Also on origin. A branch with later commits stays.',
-      },
-      {
-        term: 'Other tools',
-        desc: 'The Claude Code, Codex and Cursor folders on this Mac, read only, with how much came from Goodboy sessions.',
-      },
-      {
-        term: 'Secrets in saved scripts',
-        desc: 'A band of the workspace Permissions page. Saving a script checks it for keys and tokens on your Mac; Not a secret dismisses a finding, and Flag again restores it.',
-      },
-    ],
-    links: [
-      {
-        label: `Open ${NAMES.storageAndSearch}`,
-        target: {
-          kind: 'studio',
-          studio: { kind: 'settings', focus: { scope: 'app', section: 'storage' } },
-        },
-      },
-      {
-        label: `Open ${NAMES.branches}`,
-        target: {
-          kind: 'studio',
-          studio: { kind: 'settings', focus: { scope: 'workspace', section: 'branches' } },
-        },
-      },
-    ],
-  },
+  ...WORK_CHAPTERS,
   {
     id: 'keyboard',
-    group: 'housekeeping',
+    group: 'reference',
     title: 'Keyboard shortcuts',
-    lead: 'Most of the app works from the keyboard. One list drives the keys, the shortcut page, the menu bar and the tooltips.',
+    lead: 'Most of the app works from the keyboard.',
     points: [
       {
         term: 'Search or run',
@@ -491,7 +376,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Rail and panes',
-        desc: `${shortcutRangeGlyphs({ first: 'place.1', last: 'place.9' })} opens the places of the rail, in its order, Home to Settings. ${shortcutGlyphs('sessions.toggle')} opens Sessions, ${shortcutGlyphs('innerColumn.toggle')} folds the page column. ${shortcutGlyphs('nav.back')} goes Back, ${shortcutGlyphs('nav.up')} goes up. In a session, ${shortcutGlyphs('lens.explore')} opens Changes on All files, ${shortcutGlyphs('lens.context')} Context, ${shortcutGlyphs('ask.open')} Ask, ${shortcutGlyphs('session.spawned')} Runs and ${shortcutGlyphs('lens.scripts')} Scripts. ${shortcutGlyphs('panel.focusNext')} walks the panels, ${shortcutGlyphs('slot.close')} closes the focused one.`,
+        desc: `${shortcutRangeGlyphs({ first: 'place.1', last: 'place.9' })} opens the places of the rail, in its order, Home to Settings. ${shortcutGlyphs('sessions.toggle')} opens Sessions, ${shortcutGlyphs('innerColumn.toggle')} folds the page column.`,
       },
       {
         term: 'Terminal',
@@ -522,7 +407,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     id: 'listens',
     group: 'reference',
     title: 'How the app listens',
-    lead: "The same few rules hold on every screen. This page reads the same constants the app does, so it can't fall behind.",
+    lead: 'The same few rules hold on every screen.',
     points: [],
     links: [],
     extra: 'listens',

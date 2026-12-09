@@ -54,7 +54,7 @@ export const AgentBriefCrumb = ({ brief, task, label, onRename }: Props) => {
         </Button>
       }
     >
-      <p className="whitespace-pre-wrap break-words p-3 text-meta text-foreground">{brief}</p>
+      <p className="whitespace-pre-wrap break-words p-defaulttext-meta text-foreground">{brief}</p>
     </AnchoredPopover>
   );
 };

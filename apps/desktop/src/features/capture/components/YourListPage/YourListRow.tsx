@@ -54,7 +54,7 @@ export const YourListRow = ({ entry, now, workspaceName }: Props) => {
   return (
     <li
       data-your-list-row={entry.id}
-      className="flex min-h-8 min-w-0 items-center gap-3 rounded-md px-2 py-1 hover:bg-hover"
+      className="flex min-h-8 min-w-0 items-center gap-tight rounded-md px-2 py-1 hover:bg-hover"
     >
       {entry.kind === 'note' ? (
         <span className="flex size-6 shrink-0 items-center justify-center text-faint-foreground">

@@ -127,8 +127,8 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
         onClose={onClose}
         scroll="self"
       >
-        <p role="status" className="px-4 py-3 text-meta text-muted-foreground">
-          This worktree was removed, so its terminals ended.
+        <p role="status" className="px-default py-tight text-meta text-muted-foreground">
+          The worktree was removed. Its terminals ended.
         </p>
       </DrawerFrame>
     );

@@ -211,7 +211,7 @@ other in the detail (`selectDetailDrawer`, its session only).
    older terminal.
 4. `closeDrawer` closes the top; the other half of a pair stays shown.
 5. `clearDrawer` empties both, for a caller whose work moved elsewhere (a plan
-   approved onto the run page, View transcript, Write title and goal from linked
+   approved onto the run page, Open transcript, Write title and goal from linked
    work).
 
 Archiving or deleting a session drops its Terminal or Browser dock from the slot
@@ -260,8 +260,7 @@ aria-label={title}>`), so no drawer repeats its name, and a `DrawerFrame` has no
   version, never the session title: Ask's header reads `Ask`.
 - **One dock, one padding.** The `dock` slot is `px-4 py-3` and holds the one
   control under the body (the Ask composer, a transcript's reply field, a script
-  run's status line). No drawer pads its own composer; `TranscriptReplyDock` only
-  measures it for the toast lift.
+  run's status line). No drawer pads its own composer.
 - **Focus on open.** The composer when the dock holds a text field (Ask, a writable
   transcript), else the panel itself (`DrawerFrame` section, `tabIndex` -1, no
   ring), never `Close`, whose tooltip would cover the top bar. Whatever the body

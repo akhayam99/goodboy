@@ -16,7 +16,7 @@ type Props = {
 export const LazyExploreFileChanges = ({ sessionDir, relPath, baseBranch }: Props) => (
   <Suspense
     fallback={
-      <div role="status" className="flex flex-col gap-2 p-3" aria-label="Loading changes">
+      <div role="status" className="flex flex-col gap-tight p-default" aria-label="Loading changes">
         <Skeleton className="h-9 w-full rounded-md" />
         <Skeleton className="h-3 w-3/4 rounded-sm" />
         <Skeleton className="h-3 w-1/2 rounded-sm" />

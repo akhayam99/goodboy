@@ -36,7 +36,7 @@ export const ProfileAccessPopover = () => {
       dropdown={dropdown}
       role="dialog"
       ariaLabel="Who reads what"
-      className="flex flex-col gap-2 p-3"
+      className="flex flex-col gap-tight p-default"
       trigger={
         <button
           type="button"

@@ -396,7 +396,7 @@
         },
         {
           "title": "Before a call",
-          "text": "Click a meeting to open its panel beside the page, with the time, where it comes from and the host of its call link.",
+          "text": "Click a meeting to open it in the drawer beside the week, with its time, its source and the host of its call link.",
           "group": "Calendar and reminders",
           "also": "before a call"
         },
@@ -432,7 +432,7 @@
         },
         {
           "title": "The meeting page",
-          "text": "Open meeting on a calendar card opens the page of that meeting.",
+          "text": "Open meeting in a calendar event drawer swaps the drawer for that meeting, and the week stays beside it.",
           "group": "Meetings",
           "also": "the meeting page"
         },
@@ -521,8 +521,8 @@
           "also": "leaving a call"
         },
         {
-          "title": "Pause me",
-          "text": "Pause me on the call chip keeps your own speech out of the transcript while the call goes on being transcribed.",
+          "title": "Mute mic",
+          "text": "Mute mic on the call chip keeps your own speech out of the transcript while the call goes on being transcribed.",
           "group": "Transcription",
           "also": "pause me"
         },
@@ -736,7 +736,7 @@
         },
         {
           "title": "Older runs",
-          "text": "A run started before every run had a Lead is kept as a note.",
+          "text": "A run started before runs had a Lead is kept as a note.",
           "group": "Workflows",
           "main": true
         },
@@ -798,8 +798,8 @@
           "main": true
         },
         {
-          "title": "Every run",
-          "text": "Set once what every new run starts with on the Every run tab of Workflows: when it stops for you, its limit, reply length, guidance and models.",
+          "title": "Run defaults",
+          "text": "Set once what every new run starts with on the Run defaults tab of Workflows: when it stops for you, its limit, reply length, guidance and models.",
           "group": "Workflows",
           "also": "run defaults",
           "shown": true
@@ -1313,7 +1313,7 @@
           "main": true
         },
         {
-          "title": "Agents you run",
+          "title": "Custom agents",
           "text": "Run any agent that speaks the Agent Client Protocol.",
           "group": "Providers, limits and cost",
           "main": true
@@ -1378,7 +1378,7 @@
         },
         {
           "title": "Roles",
-          "text": "Give each agent the job it's good at.",
+          "text": "The Lead gives each agent the job it's good at.",
           "group": "Agents",
           "main": true
         },

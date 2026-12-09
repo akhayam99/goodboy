@@ -38,7 +38,7 @@ export const FileChangeCard = ({ file }: Props) => {
               {hunk.lines.map((line, index) => (
                 <p
                   key={`${hunk.header}-${index}`}
-                  className={cn('flex min-w-0 gap-3 px-3', LINE_FILL[line.kind])}
+                  className={cn('flex min-w-0 gap-default px-3', LINE_FILL[line.kind])}
                 >
                   <span aria-hidden className={cn('w-2 shrink-0', SIGN_TEXT[line.kind])}>
                     {SIGN[line.kind]}

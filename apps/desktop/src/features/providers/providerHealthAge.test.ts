@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { INITIAL_EVIDENCE, INITIAL_HEALTH } from '../../store/slices/providers/providerHealth';
 import { formatAge } from '../../shared/utils/time/formatAge';
-import { cannotCheckBody, checkedLine } from './providerHealthCopy';
+import { cannotCheckBody } from './providerHealthCopy';
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -34,13 +34,6 @@ const health = ({ lastGoodAt }: { readonly lastGoodAt: number }) => ({
 
 describe('provider health copy ages', () => {
   const cases = NOWS.flatMap((now) => AGES.map((age) => ({ now, age })));
-
-  it.each(cases)('checkedLine equals formatAge at $age before $now', ({ now, age }) => {
-    const expected = formatAge({ from: now - age, now });
-    expect(checkedLine({ health: health({ lastGoodAt: now - age }), nowMs: now })).toBe(
-      `checked ${expected}`,
-    );
-  });
 
   it.each(cases)('cannotCheckBody equals formatAge at $age before $now', ({ now, age }) => {
     const expected = formatAge({ from: now - age, now });

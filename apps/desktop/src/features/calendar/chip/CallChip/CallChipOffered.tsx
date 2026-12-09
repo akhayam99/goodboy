@@ -19,7 +19,7 @@ const TRANSCRIBE = actionButtonLookOf({
 const NOT_NOW = actionButtonLookOf({ verb: OFFER_CHIP_COPY.notNowLabel, variant: 'ghost' });
 
 export const CallChipOffered = ({ onAct }: Props) => (
-  <div className="flex min-w-0 items-center justify-end gap-2">
+  <div className="flex min-w-0 items-center justify-end gap-tight">
     <Button
       variant={NOT_NOW.variant}
       intent={NOT_NOW.intent}

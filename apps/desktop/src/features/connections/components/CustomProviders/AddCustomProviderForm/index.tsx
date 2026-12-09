@@ -66,10 +66,7 @@ export const AddCustomProviderForm = ({ onDone }: Props) => {
           onChange={(event) => form.changeField({ field: 'baseUrl', value: event.target.value })}
         />
       </Field>
-      <Field
-        label="API key"
-        help="Kept in your system keychain. Never in logs, never in Copy details."
-      >
+      <Field label="API key" help="Kept on this Mac. Never in logs, never in Copy details.">
         <Input
           aria-label="API key"
           type="password"

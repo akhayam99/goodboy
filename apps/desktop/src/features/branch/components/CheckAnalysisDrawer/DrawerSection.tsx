@@ -11,9 +11,9 @@ export const DrawerSection = ({ label, isCollapsible, children }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
   if (!isCollapsible) {
     return (
-      <section className="flex min-w-0 flex-col gap-2">
+      <section className="flex min-w-0 flex-col gap-tight">
         <h3 className="text-ui text-foreground">{label}</h3>
-        <div className="flex min-w-0 flex-col gap-3">{children}</div>
+        <div className="flex min-w-0 flex-col gap-default">{children}</div>
       </section>
     );
   }
@@ -23,7 +23,7 @@ export const DrawerSection = ({ label, isCollapsible, children }: Props) => {
       isOpen={isOpen}
       onToggle={() => setIsOpen((wasOpen) => !wasOpen)}
     >
-      <div className="flex min-w-0 flex-col gap-3 py-2">{children}</div>
+      <div className="flex min-w-0 flex-col gap-default py-2">{children}</div>
     </Disclosure>
   );
 };

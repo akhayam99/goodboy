@@ -13,7 +13,7 @@ type Props = {
 export const NetworkFactList = ({ label, facts }: Props) => (
   <dl aria-label={label} className="flex min-w-0 flex-col gap-0.5 text-code">
     {facts.map((fact, index) => (
-      <div key={`${index}-${fact.label}`} className="flex min-w-0 gap-3">
+      <div key={`${index}-${fact.label}`} className="flex min-w-0 gap-default">
         <dt className="flex w-32 shrink-0">
           <TruncatedText className="min-w-0 text-faint-foreground">{fact.label}</TruncatedText>
         </dt>

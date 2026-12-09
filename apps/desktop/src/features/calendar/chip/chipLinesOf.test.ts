@@ -101,13 +101,13 @@ describe('chipLinesOf', () => {
     } satisfies ChipView;
 
     const bare = chipLinesOf({ view, now: START });
-    expect(bare.title).toBe('I hear a call in Slack');
-    expect(bare.sub).toBe(`Started ${AT_START}. It's not on your calendar.`);
+    expect(bare.title).toBe('Call in Slack');
+    expect(bare.sub).toBe('Not on your calendar');
     const matched = chipLinesOf({
       view: { ...view, app: 'Chrome', matchedTitle: 'Harborline weekly sync' },
       now: START,
     });
-    expect(matched.title).toBe('I hear a call in Chrome');
+    expect(matched.title).toBe('Call in Chrome');
     expect(matched.sub).toBe('Matched to Harborline weekly sync');
   });
 

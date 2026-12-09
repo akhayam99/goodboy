@@ -21,7 +21,7 @@ export type SearchHitTarget =
       readonly label: string;
     }
   | {
-      readonly kind: 'transcript';
+      readonly kind: 'agent';
       readonly workspaceId: WorkspaceId | null;
       readonly sessionId: SessionId;
       readonly agentId: AgentId;
@@ -147,10 +147,10 @@ const sessionBound = ({ hit }: Params): SearchHitTarget | null => {
       return hit.agentId === null
         ? { kind: 'blocked', reason: 'The agent that wrote this is gone.', label: 'Open' }
         : {
-            kind: 'transcript',
+            kind: 'agent',
             ...base,
             agentId: hit.agentId,
-            label: hit.kind === 'agent' ? 'Open agent' : 'Open in transcript',
+            label: 'Open in agent',
           };
     case 'plan':
     case 'report':

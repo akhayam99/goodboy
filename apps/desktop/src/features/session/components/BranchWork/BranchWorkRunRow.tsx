@@ -43,7 +43,7 @@ export const BranchWorkRunRow = ({
           column: 'title',
           node: (
             <span className="flex min-w-0 flex-col">
-              <span className="flex min-w-0 items-center gap-2">
+              <span className="flex min-w-0 items-center gap-tight">
                 <RunRowTitle
                   sessionId={session.id}
                   run={run}

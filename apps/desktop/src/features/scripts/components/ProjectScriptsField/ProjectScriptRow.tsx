@@ -18,7 +18,7 @@ export const ProjectScriptRow = ({
   onTogglePin,
   onToggleAutoCheck,
 }: Props) => (
-  <div className="grid h-7 grid-cols-[minmax(0,160px)_minmax(0,1fr)_auto] items-center gap-3">
+  <div className="grid h-7 grid-cols-[minmax(0,160px)_minmax(0,1fr)_auto] items-center gap-default">
     <span className="truncate font-mono text-code text-foreground">{name}</span>
     <span className="truncate font-mono text-meta text-faint-foreground">{command}</span>
     <div className="flex items-center gap-1">

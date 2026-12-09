@@ -92,8 +92,3 @@ export const shortcutRows = ({ group }: RowsParams): ReadonlyArray<ShortcutRow> 
     ];
   });
 };
-
-export const SHORTCUT_ROW_COUNT = SHORTCUT_COLUMNS.flat().reduce(
-  (total, group) => total + shortcutRows({ group }).length,
-  0,
-);

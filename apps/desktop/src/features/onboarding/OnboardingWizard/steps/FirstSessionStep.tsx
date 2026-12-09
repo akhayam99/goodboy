@@ -4,7 +4,6 @@ import type { Project, ProjectId, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { selectSessionDraft } from '../../../../store/slices/sessionDraft/selectSessionDraft';
 import type { IssueCandidate } from '../../../integrations/fetchIssueCandidates';
-import type { RunAs } from '../../../session/startRun/runAsOf';
 import { StartRun } from '../../../session/startRun/StartRun';
 import { useFirstIssues } from '../useFirstIssues';
 import { wizardCta } from '../wizardCta';
@@ -14,8 +13,6 @@ import { IssuesFailure } from './IssuesFailure';
 import { NoIssueSource } from './NoIssueSource';
 import { pickedIssuePatchOf } from './pickedIssuePatchOf';
 import { StepHeading } from './StepHeading';
-
-const LEAD_RUN_AS: RunAs = { kind: 'autoAgent' };
 
 type Target = {
   readonly workspaceId: WorkspaceId;
@@ -72,7 +69,7 @@ export const FirstSessionStep = ({
   };
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-section">
       <StepHeading
         title="Write your first task"
         line="The Lead plans it in its own branch, and nothing is pushed."
@@ -91,12 +88,11 @@ export const FirstSessionStep = ({
       {issues.isLoaded && issues.failure !== null ? (
         <IssuesFailure failure={issues.failure} onOpenTools={onOpenTools} />
       ) : null}
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-default">
         <StartRun
           workspaceId={target.workspaceId}
           sessionId={null}
           isPlanHidden
-          startRunAs={LEAD_RUN_AS}
           demoAnchor="setup-first-start"
           placeholder={`What should get done in ${folderName}?`}
           onStarted={onStarted}

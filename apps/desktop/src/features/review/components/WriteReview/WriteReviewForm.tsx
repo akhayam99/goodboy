@@ -99,8 +99,8 @@ export const WriteReviewForm = ({ sessionId, review, drafts, variant = 'page' }:
       aria-label={WRITE_REVIEW_FORM_LABEL}
       className={
         variant === 'panel'
-          ? 'flex min-w-0 flex-col gap-4'
-          : 'flex min-w-0 flex-col gap-8 pb-8 pt-10'
+          ? 'flex min-w-0 flex-col gap-default'
+          : 'flex min-w-0 flex-col gap-section pb-section pt-section'
       }
     >
       <div className="flex min-w-0 flex-col gap-2">

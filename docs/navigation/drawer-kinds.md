@@ -43,6 +43,28 @@ the artifact shell's one `Details` button on the tab last used, switching in the
 header. It closes when the focused artifact changes, and Escape closes it before
 taking the artifact back to the list.
 
+## Calendar drawers
+
+Five kinds have `sessionId` null and no session behind them: `calendar-event`
+(`{ eventId }`), `calendar-more` (`{ keys }`, the meetings a **+N** folds),
+`calendar-add` (the form of **Add a calendar**), `calendar-meeting`
+(`{ meetingId, tab, fromEventId }`) and `calendar-notes` (`{ tab }`, `meetings` or
+`yourList`, the drawer **Notes** in the head toggles). They are side-tier detail
+panels.
+
+- `selectOpenDrawer` shows a null-session drawer on any page, so the Calendar page
+  closes them when it unmounts (`useCalendarDrawers`).
+- The Calendar studio hosts the panel itself through `useStudioDrawer`, and
+  `useShellRight` leaves the shell's detail empty while a studio shows one.
+- `applyLocation` keeps one while the calendar studio is shown, so Back reopens it.
+  `UNSAVED_DRAWER_KINDS` keeps all five out of the saved layout, so a rollback
+  opens the calendar without the panel.
+- A pick in the **+N** list replaces the list with `calendar-event`. A meeting that
+  left the days on screen shows a one line note and Close.
+- Open meeting replaces `calendar-event` with `calendar-meeting`, keeping the event
+  id for **Back to event**. A tab change opens the same kind with the new `tab`,
+  so its key (the meeting id) stays and the panel keeps its scroll.
+
 ## Ask
 
 A dock tool of the session (kind `ask`, payload `null`, a row tool with a 260px row

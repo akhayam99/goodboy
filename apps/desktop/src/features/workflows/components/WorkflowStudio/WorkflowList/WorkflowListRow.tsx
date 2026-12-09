@@ -5,7 +5,6 @@ import { IconButton, ROW_INTERACTIVE, TEXT_ROLE, cn } from '@goodboy/ui';
 import { formatAge } from '../../../../../shared/utils/time/formatAge';
 import { useNow } from '../../../../../shared/hooks/useNow';
 import type { BuiltinWorkflowState } from '../../../builtinWorkflowState';
-import { WorkflowRoleNames } from './WorkflowRoleNames';
 
 type Props = {
   readonly workflow: Workflow;
@@ -67,8 +66,10 @@ export const WorkflowListRow = ({
         ? 'Runs'
         : null
       : runs.length === 0
-        ? 'No runs'
-        : countOf({ count: runs.length, noun: 'run' });
+        ? 'No runs yet'
+        : lastRun === ''
+          ? countOf({ count: runs.length, noun: 'run' })
+          : `${countOf({ count: runs.length, noun: 'run' })}, last ${lastRun}`;
   return (
     <li className="col-span-full grid grid-cols-subgrid">
       <button
@@ -78,20 +79,18 @@ export const WorkflowListRow = ({
         aria-label={`Open ${workflow.name}`}
         className={cn('col-start-1 col-end-[-4]', ROW_BUTTON)}
       >
-        <span className="col-start-2 flex min-w-0 items-baseline gap-2">
+        <span className="col-start-2 flex min-w-0 items-baseline gap-tight">
           <span className={cn('shrink-0 text-ui', TEXT_ROLE.label)}>{workflow.name}</span>
+          {builtin === 'edited' ? (
+            <span className={cn('shrink-0', TEXT_ROLE.hint)}>Edited</span>
+          ) : null}
           <span data-workflow-use-when="" className={cn('min-w-0 truncate', TEXT_ROLE.hint)}>
             {workflow.description}
           </span>
         </span>
-        <span className={cn('min-w-0 truncate', TEXT_ROLE.hint)}>
-          {builtin === 'edited' ? 'Edited' : builtin === 'builtin' ? 'Built in' : ''}
-        </span>
-        <WorkflowRoleNames workflow={workflow} />
         <span className={cn(END_CELL, TEXT_ROLE.secondary)}>
           {countOf({ count: steps, noun: 'step' })}
         </span>
-        <span className={cn(END_CELL, TEXT_ROLE.hint)}>{lastRun}</span>
       </button>
       <span className="col-start-[-4] col-end-[-3] flex h-8 min-w-0 items-center justify-end">
         {runsWord === null ? null : (

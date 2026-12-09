@@ -65,7 +65,7 @@ export const IdentifierPeekDrawer = ({
   const renderBody = () => {
     if (diff.error !== null) {
       return (
-        <div className="p-3">
+        <div className="p-default">
           <ErrorStrip
             labels={['the changes']}
             error={new Error(diff.error)}
@@ -76,7 +76,7 @@ export const IdentifierPeekDrawer = ({
     }
     if (diff.loading) {
       return (
-        <div role="status" className="flex flex-col gap-2 p-3" aria-label="Loading file">
+        <div role="status" className="flex flex-col gap-tight p-default" aria-label="Loading file">
           <Skeleton className="h-9 w-full rounded-md" />
           <Skeleton className="h-3 w-3/4 rounded-sm" />
           <Skeleton className="h-3 w-1/2 rounded-sm" />
@@ -106,13 +106,13 @@ export const IdentifierPeekDrawer = ({
       toolbar={
         <div className="flex min-w-0 flex-col">
           {uses.status === 'searching' ? (
-            <div role="status" aria-label="Searching" className="flex flex-col gap-2 p-3">
+            <div role="status" aria-label="Searching" className="flex flex-col gap-tight p-default">
               <Skeleton className="h-3 w-1/2 rounded-sm" />
               <Skeleton className="h-3 w-2/3 rounded-sm" />
             </div>
           ) : null}
           {uses.status === 'error' ? (
-            <div className="p-3">
+            <div className="p-default">
               <ErrorStrip
                 labels={['the search']}
                 error={new Error(uses.message)}

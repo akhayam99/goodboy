@@ -101,8 +101,8 @@ export const WorkspaceLauncher = ({ isCreating, onCloseCreate }: Props) => {
   };
 
   const list = (
-    <div key="list" className={cn('flex flex-col gap-6', swap)}>
-      <div className="flex flex-col gap-3">
+    <div key="list" className={cn('flex flex-col gap-section', swap)}>
+      <div className="flex flex-col gap-default">
         <div className="flex min-h-7 items-center gap-2">
           <Eyebrow label="Workspaces" className="min-w-0 flex-1" />
           <Button size="sm" onClick={openNewWorkspace}>
@@ -218,9 +218,9 @@ export const WorkspaceLauncher = ({ isCreating, onCloseCreate }: Props) => {
       </div>
       <main
         aria-label={NAMES.workspaces}
-        className="flex w-full max-w-[600px] flex-col gap-8 pb-10 pt-24"
+        className="flex w-full max-w-[600px] flex-col gap-section pb-section pt-24"
       >
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-tight">
           <BrandTile size={LOCKUP_TILE_PX} />
           <PaneTitleRow title="Goodboy" meta={`v${APP_VERSION}`} />
         </div>

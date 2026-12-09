@@ -6,6 +6,7 @@ import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { useAgentSpendById } from '../../../shared/hooks/useAgentSpendById';
 import { spendTextOf } from '../../../shared/utils/spendTextOf';
 import { AgentsCardRow } from './AgentsCardRow';
+import { AgentsCardInset } from './AgentsCardInset';
 import { agentRowsOf } from './agentRowsOf';
 import { agentsCardFoldOf } from './agentsCardFoldOf';
 import { AutoArtifactRow } from './AutoArtifactRow';
@@ -76,26 +77,30 @@ export const AutoDelegationLines = ({
               onOpen={onOpenChild}
             />
             {artifacts.length === 0 ? null : (
-              <ul aria-label="Artifacts" className="flex min-w-0 flex-col gap-1 px-3">
-                {artifacts.map((link) => (
-                  <li key={link.artifactId} className="min-w-0">
-                    <AutoArtifactRow link={link} onOpen={onOpenArtifact} />
-                  </li>
-                ))}
-              </ul>
+              <AgentsCardInset>
+                <ul aria-label="Artifacts" className="flex min-w-0 flex-col gap-1">
+                  {artifacts.map((link) => (
+                    <li key={link.artifactId} className="min-w-0">
+                      <AutoArtifactRow link={link} onOpen={onOpenArtifact} />
+                    </li>
+                  ))}
+                </ul>
+              </AgentsCardInset>
             )}
           </li>
         );
       })}
       {publishRows.length === 0 ? null : (
         <li data-publish-run="">
-          <PublishRunRow
-            rows={publishRows}
-            busyIds={publishing.busyIds}
-            onAct={({ act, delegationIds }) =>
-              void publishing.act({ act, delegationIds, sessionId })
-            }
-          />
+          <AgentsCardInset>
+            <PublishRunRow
+              rows={publishRows}
+              busyIds={publishing.busyIds}
+              onAct={({ act, delegationIds }) =>
+                void publishing.act({ act, delegationIds, sessionId })
+              }
+            />
+          </AgentsCardInset>
         </li>
       )}
     </ul>

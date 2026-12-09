@@ -20,7 +20,7 @@ export const StudioBand = ({
   onClose,
 }: Props) => (
   <header aria-label={label} data-studio-band="" className={cn('shrink-0', PANE_RHYTHM.firstRow)}>
-    <PageColumn width={width} className="flex h-full items-center gap-3">
+    <PageColumn width={width} className="flex h-full items-center gap-tight">
       {isClosable ? <StudioBackButton onBack={onClose} /> : null}
       <div
         ref={trailSlotRef}

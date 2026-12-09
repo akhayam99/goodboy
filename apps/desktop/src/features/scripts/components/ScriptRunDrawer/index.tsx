@@ -131,7 +131,7 @@ export const ScriptRunDrawer = ({ sessionId, scriptKey, mountId, back, onClose }
       {...(back !== undefined && { back })}
       onClose={onClose}
     >
-      <div className="flex h-full min-h-0 flex-col gap-2">
+      <div className="flex h-full min-h-0 flex-col gap-tight">
         <ScriptRunMeta
           status={scriptRun.status}
           elapsedMs={scriptRun.elapsedMs}

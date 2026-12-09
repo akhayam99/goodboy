@@ -97,9 +97,9 @@ const featureSource = ({ path }: SourceParams): string =>
 
 describe('levels on the overview and the runs pages', () => {
   it('spaces the page groups 32px apart, set by the parent gap', () => {
-    expect(PANE_RHYTHM.groups).toContain('gap-8');
+    expect(PANE_RHYTHM.stack).toContain('gap-section');
     for (const path of ['session/components/SessionOverviewPane/CentralColumn.tsx']) {
-      expect(featureSource({ path }), path).toContain('PANE_RHYTHM.groups');
+      expect(featureSource({ path }), path).toContain('PANE_RHYTHM.stack');
     }
   });
 });

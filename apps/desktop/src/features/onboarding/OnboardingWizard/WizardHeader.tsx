@@ -13,7 +13,7 @@ type Props = {
 };
 
 export const WizardHeader = ({ mode, step, isLocked, onLeave }: Props) => (
-  <header className="grid h-13 grid-cols-[1fr_auto_1fr] items-center gap-4 px-5">
+  <header className="grid h-13 grid-cols-[1fr_auto_1fr] items-center gap-default px-inset">
     <div className="flex min-w-0 items-center gap-2">
       <BrandTile size={HEADER_TILE_PX} />
       <span className="text-heading text-foreground">Goodboy</span>

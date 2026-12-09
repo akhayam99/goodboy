@@ -97,7 +97,7 @@ export const DecisionRowItem = ({
       <div
         ref={rowRef}
         data-decision={number}
-        className="flex items-start gap-3 rounded-lg px-2 py-2"
+        className="flex items-start gap-tight rounded-lg px-2 py-2"
       >
         <span className="opacity-60">
           <DecisionNumber number={number} isClosed={isClosed} />
@@ -132,7 +132,7 @@ export const DecisionRowItem = ({
       ref={rowRef}
       data-decision={number}
       className={cn(
-        'group/decision-row flex items-start gap-3 rounded-lg px-2 py-2 motion-safe:transition-colors',
+        'group/decision-row flex items-start gap-tight rounded-lg px-2 py-2 motion-safe:transition-colors',
         isOpen ? 'bg-fill' : isHighlighted ? 'bg-selected' : 'hover:bg-hover',
       )}
     >

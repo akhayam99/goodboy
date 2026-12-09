@@ -8,8 +8,8 @@ type Props = {
 };
 
 export const IphoneEmpty = ({ link = TESTFLIGHT_LINK }: Props) => (
-  <div className="flex items-start gap-8">
-    <div className="flex min-w-0 flex-1 flex-col gap-8">
+  <div className="flex items-start gap-section">
+    <div className="flex min-w-0 flex-1 flex-col gap-section">
       <IphoneIntro />
       <TestflightBlock link={link} />
     </div>

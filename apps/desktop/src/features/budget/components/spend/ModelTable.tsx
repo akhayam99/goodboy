@@ -38,10 +38,10 @@ export const ModelTable = ({ entries, formatSpent = formatUsd }: Props) => {
     <table className={cn('w-full text-left text-meta', STRIPED_TABLE)}>
       <thead className="text-meta text-faint-foreground">
         <tr>
-          <th className="px-3 py-2">Model</th>
-          <th className="px-3 py-2 text-right">In</th>
-          <th className="px-3 py-2 text-right">Out</th>
-          <th className="px-3 py-2 text-right">Cost</th>
+          <th className="px-2 py-2">Model</th>
+          <th className="px-2 py-2 text-right">In</th>
+          <th className="px-2 py-2 text-right">Out</th>
+          <th className="px-2 py-2 text-right">Cost</th>
         </tr>
       </thead>
       <tbody>
@@ -50,20 +50,20 @@ export const ModelTable = ({ entries, formatSpent = formatUsd }: Props) => {
             key={`${entry.provider}//${entry.model}`}
             className={cn('hover:[&>*]:bg-hover', isStriped && STRIPED_ROW)}
           >
-            <td className="px-3 py-2">
+            <td className="px-2 py-2">
               <span className="flex min-w-0 items-center gap-2">
                 <RoutingLabel provider={entry.provider} model={entry.model} />
                 <CoverageChip coverage={entry.coverage} />
               </span>
             </td>
-            <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">
+            <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">
               {formatTokens(entry.tokensIn)}
             </td>
-            <td className="px-3 py-2 text-right tabular-nums text-muted-foreground">
+            <td className="px-2 py-2 text-right tabular-nums text-muted-foreground">
               {formatTokens(entry.tokensOut)}
             </td>
             <Tooltip content={formatUsdPrecise(entry.spentUsd)}>
-              <td className="px-3 py-2 text-right tabular-nums font-medium text-foreground">
+              <td className="px-2 py-2 text-right tabular-nums font-medium text-foreground">
                 {formatSpent(entry.spentUsd)}
               </td>
             </Tooltip>

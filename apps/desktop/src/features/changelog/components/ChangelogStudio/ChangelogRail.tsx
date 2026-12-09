@@ -30,10 +30,10 @@ export const ChangelogRail = ({
   onSelect,
   onSelectCatchUp,
 }: Props) => (
-  <nav className="flex min-h-0 flex-1 flex-col gap-2" aria-label="Releases">
+  <nav className="flex min-h-0 flex-1 flex-col gap-tight" aria-label="Releases">
     {header}
     <ScrollFade className="min-h-0 flex-1" fadeSize={24}>
-      <div className="flex flex-col gap-2 px-3 pb-3">
+      <div className="flex flex-col gap-section px-3 pb-section">
         {results ?? (
           <ReleaseList
             releases={releases}

@@ -57,5 +57,29 @@ type TurnShareParams = {
 export const turnShareOf = ({ part, whole }: TurnShareParams): string | null =>
   whole === 0 ? null : `${Math.round((part / whole) * 100)}%`;
 
+export type SavedImpactScope = ImpactScope | { readonly kind: 'efficiency' };
+
+type SavedScopeParams = {
+  readonly scope: SavedImpactScope | null | undefined;
+};
+
+export const impactScopeOf = ({ scope }: SavedScopeParams): ImpactScope => {
+  if (scope == null) {
+    return { kind: 'overview' };
+  }
+  switch (scope.kind) {
+    case 'overview':
+    case 'spend':
+    case 'agents':
+    case 'provider':
+    case 'session':
+      return scope;
+    case 'efficiency':
+      return { kind: 'spend' };
+    default:
+      return { kind: 'overview' };
+  }
+};
+
 export const impactTabOf = ({ scope }: ScopeParams): ImpactTab =>
   scope.kind === 'provider' || scope.kind === 'session' ? 'spend' : scope.kind;

@@ -12,7 +12,7 @@ export const PLACE_SKELETON_BODIES: Readonly<Record<PlaceShape, ReactElement>> =
   rows: (
     <div className="flex flex-col gap-1">
       {ROWS.map((row) => (
-        <div key={row} className="flex min-h-8 min-w-0 items-center gap-3 px-2">
+        <div key={row} className="flex min-h-8 min-w-0 items-center gap-tight px-2">
           <Skeleton className="size-4 shrink-0 rounded-full" />
           <Skeleton className="h-3 w-1/2 rounded-sm" />
           <span className="flex-1" />
@@ -22,9 +22,9 @@ export const PLACE_SKELETON_BODIES: Readonly<Record<PlaceShape, ReactElement>> =
     </div>
   ),
   prose: (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-section">
       {BLOCKS.map((block) => (
-        <div key={block} className="flex flex-col gap-3">
+        <div key={block} className="flex flex-col gap-tight">
           <Skeleton className="h-4 w-1/3" />
           <SkeletonText lines={3} />
         </div>
@@ -32,13 +32,13 @@ export const PLACE_SKELETON_BODIES: Readonly<Record<PlaceShape, ReactElement>> =
     </div>
   ),
   room: (
-    <div className="flex flex-col gap-6">
-      <div className="flex min-h-8 items-center gap-3">
+    <div className="flex flex-col gap-default">
+      <div className="flex min-h-8 items-center gap-tight">
         <Skeleton className="size-6 shrink-0 rounded-full" />
         <Skeleton className="h-4 w-40" />
       </div>
       {BLOCKS.map((block) => (
-        <div key={block} className="flex min-w-0 items-start gap-3">
+        <div key={block} className="flex min-w-0 items-start gap-tight">
           <Skeleton className="size-6 shrink-0 rounded-full" />
           <SkeletonText className="min-w-0 flex-1" lines={2} />
         </div>
@@ -47,8 +47,8 @@ export const PLACE_SKELETON_BODIES: Readonly<Record<PlaceShape, ReactElement>> =
     </div>
   ),
   terminal: (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2">
+    <div className="flex flex-col gap-default">
+      <div className="flex items-center gap-tight">
         {TABS.map((tab) => (
           <Skeleton key={tab} className="h-6 w-20 rounded-md" />
         ))}
@@ -57,21 +57,21 @@ export const PLACE_SKELETON_BODIES: Readonly<Record<PlaceShape, ReactElement>> =
     </div>
   ),
   cards: (
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-default lg:grid-cols-4">
       {CARDS.map((card) => (
         <Skeleton key={card} className="h-20 rounded-lg" />
       ))}
     </div>
   ),
   drawer: (
-    <div className="flex flex-col gap-6 px-4 py-4">
-      <div className="flex min-h-8 items-center gap-3">
+    <div className="flex flex-col gap-section p-default">
+      <div className="flex min-h-8 items-center gap-tight">
         <Skeleton className="h-4 w-40" />
         <span className="flex-1" />
         <Skeleton className="size-6 shrink-0 rounded-md" />
       </div>
       {BLOCKS.map((block) => (
-        <div key={block} className="flex flex-col gap-3">
+        <div key={block} className="flex flex-col gap-tight">
           <Skeleton className="h-4 w-1/3" />
           <SkeletonText lines={3} />
         </div>
@@ -79,7 +79,7 @@ export const PLACE_SKELETON_BODIES: Readonly<Record<PlaceShape, ReactElement>> =
     </div>
   ),
   panel: (
-    <div className="flex flex-col gap-3 p-3">
+    <div className="flex flex-col gap-default p-default">
       <Skeleton className="h-4 w-1/3" />
       <SkeletonText lines={2} />
       <Skeleton className="h-9 w-full rounded-md" />

@@ -144,7 +144,7 @@ export const QuestionsGrid = ({
   );
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-default">
       {hasWaiting || branchCount >= 2 ? (
         <QuestionsToolbar
           chips={view.chips}

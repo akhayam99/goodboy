@@ -69,7 +69,7 @@ export const AskComposer = ({
       label="Ask about this session"
       placeholder={
         placeholder ??
-        (hasTurns ? 'Ask a follow up' : 'Ask about this session. Read only, it starts nothing.')
+        (hasTurns ? 'Ask a follow up' : 'Ask about this session. It changes nothing.')
       }
       text={text}
       onTextChange={setText}

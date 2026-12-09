@@ -14,7 +14,7 @@ type RawParams = {
   readonly raw: string | null;
 };
 
-const valueOf = ({ raw }: RawParams): unknown => {
+const pullRequestValueOf = ({ raw }: RawParams): unknown => {
   if (raw === null || raw === '') {
     return null;
   }
@@ -26,7 +26,7 @@ const valueOf = ({ raw }: RawParams): unknown => {
 };
 
 export const parsePullRequestFrom = ({ raw }: RawParams): PullRequestFrom =>
-  PULL_REQUEST_FROM_VALUES.find((candidate) => candidate === valueOf({ raw })) ??
+  PULL_REQUEST_FROM_VALUES.find((candidate) => candidate === pullRequestValueOf({ raw })) ??
   DEFAULT_PULL_REQUEST_FROM;
 
 type RowParams = {

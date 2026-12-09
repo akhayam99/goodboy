@@ -21,8 +21,8 @@ export const CallActions = ({ link, isTrusted, call }: Props) => {
   const { pendingKeys, run } = usePendingAction();
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
-      <div className="flex items-center gap-2">
+    <div className="flex min-w-0 flex-col gap-default">
+      <div className="flex items-center gap-tight">
         <Button
           variant={JOIN.variant}
           intent={JOIN.intent}

@@ -66,20 +66,20 @@ const rulesRow = ({ providerId }: Params): PermissionRow =>
         key: 'rules',
         label: 'Rules',
         verdict: WORKS,
-        detail: 'Allow and Deny rules reach Claude as allowed and blocked tools.',
+        detail: 'Your Allow and Deny rules apply.',
       }
     : {
         key: 'rules',
         label: 'Rules',
         verdict: { ...MISSING, word: 'Not followed' },
-        detail: 'Only Claude follows Allow and Deny rules.',
+        detail: "Allow and Deny rules aren't followed.",
       };
 
 const ROLE_LIMITS_ROW: PermissionRow = {
   key: 'roles',
   label: 'Role limits',
-  verdict: { ...PARTLY, word: 'Asked, not locked' },
-  detail: '"Scout never edits" is an instruction, checked after the turn.',
+  verdict: { ...PARTLY, word: 'Not enforced' },
+  detail: 'A role like Scout is an instruction, checked after the turn.',
 };
 
 export const permissionRows = ({ providerId }: Params): ReadonlyArray<PermissionRow> => [

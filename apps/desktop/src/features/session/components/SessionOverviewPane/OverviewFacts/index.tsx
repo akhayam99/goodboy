@@ -18,7 +18,7 @@ export const OverviewFacts = ({ sessionId, elapsedMs }: Props) => {
   return (
     <div
       data-overview-facts=""
-      className="flex min-w-0 flex-wrap items-center gap-2 text-meta text-muted-foreground"
+      className="flex min-w-0 flex-wrap items-center gap-tight text-meta text-muted-foreground"
     >
       <OverviewTicket sessionId={sessionId} />
       <span className="flex min-w-0">

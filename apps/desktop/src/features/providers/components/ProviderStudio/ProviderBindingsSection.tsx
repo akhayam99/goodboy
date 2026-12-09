@@ -30,29 +30,20 @@ export const ProviderBindingsSection = ({ providerId, cliIdentity }: Props) => {
   const cliLabel = cliIdentity ? `CLI login (${cliIdentity})` : 'CLI login';
 
   return (
-    <Band
-      label="Workspace credentials"
-      hint={`Pick which credential each workspace uses for ${providerId}.`}
-    >
+    <Band variant="card" label="Workspace credentials" hint="Pick the key each workspace uses.">
       <ul className="flex flex-col">
         {connected.map((ws) => {
           const fallback = isApi ? (mine[0]?.id ?? '') : CLI_CREDENTIAL;
           const bound = workspaceOverrides[ws.id]?.providerBindings?.[providerId] ?? fallback;
-          const usingKey = bound !== CLI_CREDENTIAL;
           return (
-            <li key={ws.id} className={cn(BAND_ROW_CLASS, 'gap-3')}>
+            <li key={ws.id} className={cn(BAND_ROW_CLASS, 'gap-default')}>
               <span
                 className="flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground"
                 aria-hidden
               >
                 <FolderGit2 size={ICON_SIZE.control} />
               </span>
-              <div className="flex min-w-0 flex-col">
-                <span className="truncate text-ui text-foreground">{ws.name}</span>
-                <span className="text-meta text-faint-foreground">
-                  {usingKey ? 'billed to API key' : 'billed to CLI login'}
-                </span>
-              </div>
+              <span className="min-w-0 truncate text-ui text-foreground">{ws.name}</span>
               <div className="flex-1" />
               <Listbox
                 size="sm"

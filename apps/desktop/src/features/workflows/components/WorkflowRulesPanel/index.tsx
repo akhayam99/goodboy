@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import type { WorkflowRules, WorkspaceId } from '@goodboy/types';
 import { Band } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
+import { NAMES } from '../../../../shared/utils/names';
 import { useWorkflowRules } from '../../hooks/useWorkflowRules';
 import { DefaultLevelSetting } from './DefaultLevelSetting';
 import { DefaultLimitSetting } from './DefaultLimitSetting';
@@ -38,7 +39,7 @@ export const WorkflowRulesPanel = ({ workspaceId, children, advanced }: Props) =
       >
         <DefaultLevelSetting workspaceId={workspaceId} />
       </Band>
-      <Band inset="content" label="Spending" ariaLabel="Spending" headingLevel={2}>
+      <Band inset="content" label={NAMES.spendCap} ariaLabel={NAMES.spendCap} headingLevel={2}>
         <DefaultLimitSetting workspaceId={workspaceId} rules={rules} patch={patch} />
       </Band>
       {children}

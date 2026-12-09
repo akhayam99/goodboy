@@ -126,8 +126,8 @@ describe('the Meetings band in Settings', () => {
     stubStoryInvoke({ transcribe_model_status: () => modelStatusOf({ state: 'ready' }) });
     render(<MeetingsBand />);
 
-    await screen.findByText('No transcripts yet');
-    expect(screen.queryByRole('button', { name: 'Delete all transcripts' })).toBeNull();
+    await screen.findByText('No transcripts yet.');
+    expect(screen.queryByRole('button', { name: 'Delete all' })).toBeNull();
   });
 
   it('shows no transcripts title before the list is loaded', async () => {
@@ -136,14 +136,14 @@ describe('the Meetings band in Settings', () => {
     render(<MeetingsBand />);
 
     await screen.findByText('Speech model ready');
-    expect(screen.queryByText('No transcripts yet')).toBeNull();
+    expect(screen.queryByText('No transcripts yet.')).toBeNull();
   });
 
   it('hides the speech model row outside the desktop app', async () => {
     Reflect.deleteProperty(window, '__TAURI_INTERNALS__');
     render(<MeetingsBand />);
 
-    await screen.findByText('No transcripts yet');
+    await screen.findByText('No transcripts yet.');
     expect(screen.queryByText('Speech model')).toBeNull();
     expect(screen.queryByText('Checking the speech model.')).toBeNull();
   });
@@ -202,7 +202,7 @@ describe('the Meetings band in Settings', () => {
 
     await screen.findByText('Speech model ready');
     screen.getByText('large-v3-turbo, 547 MB on disk');
-    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(['Details']);
   });
 
   it('counts the transcripts and deletes them all after the confirm', async () => {
@@ -212,13 +212,13 @@ describe('the Meetings band in Settings', () => {
     render(<MeetingsBand />);
     await settle();
 
-    await screen.findByText('2 transcripts, 80 min');
-    fireEvent.click(screen.getByRole('button', { name: 'Delete all transcripts' }));
+    await screen.findByText('2 transcripts, 80 min, on this Mac.');
+    fireEvent.click(screen.getByRole('button', { name: 'Delete all' }));
     screen.getByText('Delete every transcript for good?');
-    expect(screen.queryByRole('button', { name: 'Delete all transcripts' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Delete all' })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Delete for good' }));
 
-    await screen.findByText('No transcripts yet');
+    await screen.findByText('No transcripts yet.');
     await waitFor(() => expect(screen.queryByText('Delete every transcript for good?')).toBeNull());
   });
 
@@ -227,11 +227,11 @@ describe('the Meetings band in Settings', () => {
     stubStoryInvoke({ transcribe_model_status: () => modelStatusOf({ state: 'ready' }) });
     render(<MeetingsBand />);
 
-    await screen.findByText('1 transcript, 40 min');
-    fireEvent.click(screen.getByRole('button', { name: 'Delete all transcripts' }));
+    await screen.findByText('1 transcript, 40 min, on this Mac.');
+    fireEvent.click(screen.getByRole('button', { name: 'Delete all' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
 
-    screen.getByRole('button', { name: 'Delete all transcripts' });
-    screen.getByText('1 transcript, 40 min');
+    screen.getByRole('button', { name: 'Delete all' });
+    screen.getByText('1 transcript, 40 min, on this Mac.');
   });
 });

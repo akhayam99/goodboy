@@ -4,7 +4,7 @@ Plans, reports and wireframes live next to the task, not inside a chat. You can 
 
 ### Artifacts
 
-Keep everything a session made in one list. Use the tabs **All**, **Plans**, **Reports** and **Wireframes** to filter it.
+Keep everything a session made in one list. Use the tabs **All**, **Plans**, **Reports** and **Wireframes** to filter it. The tabs and the files button share one row on the left edge of the list. A tab with nothing in it shows no count and stays open.
 
 #### Groups
 
@@ -147,7 +147,7 @@ Point at what you want changed by picking elements on the wireframe, then choose
 
 Bring in a wireframe made elsewhere, with a preview of any fixes before it lands.
 
-On an empty Artifacts page the import sits in **New artifact**. Once the session has artifacts, **New** in the head makes reports and wireframes, and the folder icon **Artifact files** holds the import and **Show in Finder**.
+On an empty Artifacts page the import sits in **New artifact**. Once the session has artifacts, **New** in the head makes reports and wireframes. The folder icon at the end of the tab row, named **Import a wireframe or show the folder**, holds the import and **Show in Finder**.
 
 ### Revisions and Restore
 

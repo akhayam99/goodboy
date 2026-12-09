@@ -30,7 +30,7 @@ export type HomeWidgetSpec = {
 export const HOME_WIDGETS: Readonly<Record<HomeWidgetId, HomeWidgetSpec>> = {
   sessionsToFinish: {
     id: 'sessionsToFinish',
-    title: 'Sessions to finish',
+    title: 'To finish',
     spans: {
       S: { cols: 1, rows: 2 },
       M: { cols: 2, rows: 2 },
@@ -79,7 +79,7 @@ export const HOME_WIDGETS: Readonly<Record<HomeWidgetId, HomeWidgetSpec>> = {
   },
   mergedThisWeek: {
     id: 'mergedThisWeek',
-    title: 'Merged this week',
+    title: 'Merged',
     spans: {
       S: { cols: 1, rows: 2 },
       M: { cols: 2, rows: 3 },
@@ -98,7 +98,7 @@ export const HOME_WIDGETS: Readonly<Record<HomeWidgetId, HomeWidgetSpec>> = {
   },
   workflowRules: {
     id: 'workflowRules',
-    title: NAMES.everyRun,
+    title: NAMES.runDefaults,
     spans: {
       S: { cols: 1, rows: 2 },
       M: { cols: 2, rows: 3 },
@@ -116,7 +116,7 @@ export const HOME_WIDGETS: Readonly<Record<HomeWidgetId, HomeWidgetSpec>> = {
   },
   nextUp: {
     id: 'nextUp',
-    title: 'Next up',
+    title: 'Next meeting',
     spans: {
       S: { cols: 1, rows: 2 },
       M: { cols: 2, rows: 2 },

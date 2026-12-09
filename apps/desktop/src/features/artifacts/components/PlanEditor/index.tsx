@@ -15,7 +15,7 @@ export const PlanEditor = ({ editor, title }: Props) => {
   const { conflict, error } = editor;
 
   return (
-    <div data-testid="plan-editor" className="flex min-w-0 flex-col gap-3">
+    <div data-testid="plan-editor" className="flex min-w-0 flex-col gap-default">
       {conflict === null ? null : (
         <Notice
           tone="warning"

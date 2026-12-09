@@ -106,7 +106,7 @@ export const HistoryRunStatus = ({
         title={STOP_TITLE[stop.reason]}
         body={stop.message}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-tight">
             {stop.reason === 'conflict' ? (
               <Button size="sm" variant="secondary" onClick={onRewriteWithAgent}>
                 Rewrite with an agent
@@ -150,7 +150,7 @@ export const HistoryRunStatus = ({
           ? 'A safe force push (with lease): it stops if someone else pushed in the meantime.'
           : 'Your branch is untouched until you apply.';
   return (
-    <div role="status" className="flex flex-col gap-2 rounded-lg bg-fill p-3">
+    <div role="status" className="flex flex-col gap-tight rounded-lg bg-fill p-default">
       <span className="text-ui text-foreground text-shimmer">{title}</span>
       <span className="text-meta text-muted-foreground">{body}</span>
       {run.phase === 'trying' ? (

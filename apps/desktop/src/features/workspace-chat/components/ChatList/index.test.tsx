@@ -136,13 +136,16 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('ChatList', () => {
-  it('groups chats into Pinned, Today, This week and Idle', async () => {
+  it('groups chats into Pinned, Today, This week and Earlier', async () => {
     await renderList();
 
     expect(titlesIn('Pinned')).toEqual(['Release checklist']);
     expect(titlesIn('Today')).toEqual(['Where is the consent step?']);
     expect(titlesIn('This week')).toEqual(['What changed in payments-api']);
-    expect(titlesIn('Idle')).toEqual(['Lunch ideas near the office', 'Flaky test in ledger-core']);
+    expect(titlesIn('Earlier')).toEqual([
+      'Lunch ideas near the office',
+      'Flaky test in ledger-core',
+    ]);
   });
 
   it('marks the row of a running chat and the row of a chat with a new reply', async () => {
@@ -167,7 +170,7 @@ describe('ChatList', () => {
     within(rowOf('lunch')).getByRole('img', { name: 'No new reply' });
   });
 
-  it('dims idle chats and leaves their age to the Idle group', async () => {
+  it('dims idle chats and leaves their age to the Earlier group', async () => {
     await renderList();
 
     expect(rowOf('lunch').getAttribute('data-idle')).toBe('true');
@@ -209,7 +212,7 @@ describe('ChatList', () => {
       }),
     );
     expect(rowOf('lunch')).toBeNull();
-    expect(screen.queryByRole('region', { name: 'Idle' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Earlier' })).toBeNull();
     expect(
       within(screen.getByRole('navigation', { name: 'Chats' })).queryByRole('button', {
         name: 'Undo',
@@ -217,7 +220,7 @@ describe('ChatList', () => {
     ).toBeNull();
 
     fireEvent.click(undo);
-    await waitFor(() => expect(titlesIn('Idle')).toContain('Lunch ideas near the office'));
+    await waitFor(() => expect(titlesIn('Earlier')).toContain('Lunch ideas near the office'));
   });
 
   it('offers the same Undo toast for one chat from the row menu, and Cmd+Z brings it back', async () => {
@@ -260,7 +263,7 @@ describe('ChatList', () => {
       await useAppStore.getState().undoLastOperation();
     });
 
-    await waitFor(() => expect(titlesIn('Idle')).toContain('Lunch ideas near the office'));
+    await waitFor(() => expect(titlesIn('Earlier')).toContain('Lunch ideas near the office'));
   });
 
   it('filters by title and answer text', async () => {
@@ -270,7 +273,7 @@ describe('ChatList', () => {
       target: { value: 'ledger' },
     });
     expect(screen.queryByRole('region', { name: 'Today' })).toBeNull();
-    expect(titlesIn('Idle')).toEqual(['Flaky test in ledger-core']);
+    expect(titlesIn('Earlier')).toEqual(['Flaky test in ledger-core']);
   });
 
   it('opens a chat when its row is clicked', async () => {
@@ -394,7 +397,7 @@ describe('ChatList', () => {
         ),
       );
       expect(rowOf('lunch')).toBeNull();
-      screen.getByRole('button', { name: /Archived · 1/ });
+      screen.getByRole('button', { name: /Archived 1/ });
     });
 
     it('keeps the row, shows no Undo and reports when the archive fails', async () => {
@@ -458,13 +461,13 @@ describe('ChatList', () => {
     it('shows the Archived row only when something is archived', async () => {
       await renderList();
 
-      expect(screen.queryByText(/Archived ·/)).toBeNull();
+      expect(screen.queryByText(/Archived \d/)).toBeNull();
     });
 
     it('switches the rail to the archived chats and back', async () => {
       await renderList(ARCHIVED);
 
-      fireEvent.click(await screen.findByRole('button', { name: /Archived · 2/ }));
+      fireEvent.click(await screen.findByRole('button', { name: /Archived 2/ }));
       screen.getByRole('button', { name: 'Northwind invoice export format' });
       const trail = screen.getByRole('navigation', { name: 'Breadcrumb' });
       within(trail).getByText('Archived');
@@ -476,7 +479,7 @@ describe('ChatList', () => {
     it('restores one chat', async () => {
       await renderList(ARCHIVED);
 
-      fireEvent.click(await screen.findByRole('button', { name: /Archived · 2/ }));
+      fireEvent.click(await screen.findByRole('button', { name: /Archived 2/ }));
       fireEvent.click(screen.getByRole('button', { name: 'Restore Acme webhook signing' }));
 
       await waitFor(() =>
@@ -493,7 +496,7 @@ describe('ChatList', () => {
     it('deletes one archived chat after a confirm without an archive option', async () => {
       const { onDeleted } = await renderList(ARCHIVED);
 
-      fireEvent.click(await screen.findByRole('button', { name: /Archived · 2/ }));
+      fireEvent.click(await screen.findByRole('button', { name: /Archived 2/ }));
       fireEvent.click(screen.getByRole('button', { name: 'Delete Acme webhook signing' }));
       const dialog = screen.getByRole('dialog', { name: 'Delete "Acme webhook signing"?' });
       expect(within(dialog).queryByRole('button', { name: 'Archive instead' })).toBeNull();
@@ -510,8 +513,8 @@ describe('ChatList', () => {
     it('deletes every archived chat after one popover confirm', async () => {
       const { onDeleted } = await renderList(ARCHIVED);
 
-      fireEvent.click(await screen.findByRole('button', { name: /Archived · 2/ }));
-      fireEvent.click(screen.getByRole('button', { name: 'Delete all archived' }));
+      fireEvent.click(await screen.findByRole('button', { name: /Archived 2/ }));
+      fireEvent.click(screen.getByRole('button', { name: 'Delete all' }));
       const dialog = screen.getByRole('dialog', { name: 'Delete 2 archived chats?' });
       expect(dialog.closest('[data-dropdown-portal]')).not.toBeNull();
       fireEvent.click(within(dialog).getByRole('button', { name: 'Delete 2 chats' }));
@@ -533,7 +536,7 @@ describe('ChatList', () => {
         { key: 'cut', title: 'Harborline retries', ageMs: 1000, isArchived: true, answer: cut },
       ]);
 
-      fireEvent.click(await screen.findByRole('button', { name: /Archived · 1/ }));
+      fireEvent.click(await screen.findByRole('button', { name: /Archived 1/ }));
       expect(screen.queryByText('No answer yet')).toBeNull();
       expect(screen.getByText(/const retryLimit = 3;/)).toBeDefined();
       fireEvent.change(screen.getByRole('searchbox', { name: 'Search archived chats' }), {
@@ -545,7 +548,7 @@ describe('ChatList', () => {
     it('searches the archived chats', async () => {
       await renderList(ARCHIVED);
 
-      fireEvent.click(await screen.findByRole('button', { name: /Archived · 2/ }));
+      fireEvent.click(await screen.findByRole('button', { name: /Archived 2/ }));
       fireEvent.change(screen.getByRole('searchbox', { name: 'Search archived chats' }), {
         target: { value: 'webhook' },
       });

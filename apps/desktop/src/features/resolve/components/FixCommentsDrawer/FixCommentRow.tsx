@@ -36,9 +36,9 @@ export const FixCommentRow = ({ sessionId, entry, isIncluded, isSourceShown, onT
         checked={isIncluded}
         onChange={onToggle}
         ariaLabel={`Include the comment by ${note?.author ?? 'unknown'}`}
-        className={cn('w-full gap-3 rounded-md px-2 py-1', ROW_INTERACTIVE)}
+        className={cn('w-full gap-default rounded-md px-2 py-1', ROW_INTERACTIVE)}
         label={
-          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="flex min-w-0 flex-1 flex-col gap-tight">
             <span className="flex min-w-0 items-center gap-2 text-meta">
               {isChipShown ? <Chip tone="neutral" label={FIX_COMMENTS_LABEL.noteChip} /> : null}
               {note !== null && (

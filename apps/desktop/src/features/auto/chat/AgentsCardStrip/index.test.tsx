@@ -17,6 +17,7 @@ import {
 } from '../../../../store/storyHarness';
 import { estimateKeyOf } from '../../../workTreeModel/agentWorkTime';
 import { WorkTimeContext, type WorkTimeSource } from '../../../workTreeModel/workTimeSource';
+import { agentKindPalette } from '../../../session/agent-kind';
 import { AgentsCardStrip } from '.';
 import type { AgentsCardSegmentSpec } from './AgentsCardSegment';
 
@@ -132,19 +133,27 @@ const stubReducedMotion = () => {
 };
 
 describe('the agents card strip', () => {
-  it('gives each role its own hue and falls back to neutral', () => {
-    const hueOf = (role: AgentsCardSegmentSpec['role']): string | null => {
-      const hue = draw({ segment: { state: 'done', role } }).getAttribute('data-tone');
+  it('gives every role its own hue, the role palette the rest of the app uses', () => {
+    const roles: ReadonlyArray<AgentsCardSegmentSpec['role']> = [
+      'implementer',
+      'ci-fixer',
+      'scout',
+      'reviewer',
+      'planner',
+      'scribe',
+      'tester',
+      'debugger',
+      'docs',
+    ];
+    const fills = roles.map((role) => {
+      const node = draw({ segment: { state: 'done', role } });
+      const fill = baseOf(node).className.match(/bg-agent-[a-z-]+/)?.[0] ?? null;
+      expect(fill).toBe(agentKindPalette({ kind: role }).bg);
       cleanup();
-      return hue;
-    };
+      return fill;
+    });
 
-    expect(hueOf('implementer')).toBe('primary');
-    expect(hueOf('tester')).toBe('success');
-    expect(hueOf('reviewer')).toBe('merged');
-    expect(hueOf('debugger')).toBe('unread');
-    expect(hueOf('ci-fixer')).toBe('unread');
-    expect(hueOf('generic')).toBe('neutral');
+    expect(new Set(fills).size).toBe(roles.length);
   });
 
   it('fills a running agent to its elapsed share of the expected time, the rest translucent', () => {
@@ -153,7 +162,7 @@ describe('the agents card strip', () => {
     expect(node.getAttribute('data-fill')).toBe('25');
     const solid = node.querySelector<HTMLElement>('[data-segment-solid]');
     expect(solid?.style.width).toBe('25%');
-    expect(node.getAttribute('data-tone')).toBe('primary');
+    expect(node.getAttribute('data-hue')).toBe('implementer');
     expect(baseOf(node).getAttribute('data-translucent')).toBe('true');
     expect(baseOf(node).getAttribute('data-pulse')).toBe('false');
   });
@@ -171,7 +180,7 @@ describe('the agents card strip', () => {
     const node = draw({ segment: { state: 'queued', role: 'tester' } });
 
     expect(node.getAttribute('data-thin')).toBe('true');
-    expect(node.getAttribute('data-tone')).toBe('success');
+    expect(node.getAttribute('data-hue')).toBe('tester');
     expect(baseOf(node).getAttribute('data-translucent')).toBe('true');
   });
 

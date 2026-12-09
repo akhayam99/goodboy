@@ -42,7 +42,7 @@ export const AxesSection = ({
   const selectionAxes = [axes.model, axes.version, axes.checkpoint].filter((axis) => axis != null);
   const variantAxis = axes.variant;
   return (
-    <section aria-label="Model options" className="flex flex-col gap-3 p-3">
+    <section aria-label="Model options" className="flex flex-col gap-default p-default">
       {selectionAxes.map((axis) => (
         <AxisRow key={axis.label} label={axis.label}>
           {axis.options.length > ROUTING_PICKER_CONSTANTS.modelListThreshold ? (

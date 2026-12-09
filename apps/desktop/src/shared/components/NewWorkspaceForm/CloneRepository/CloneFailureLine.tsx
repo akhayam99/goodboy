@@ -10,7 +10,7 @@ type Props = {
 };
 
 export const CloneFailureLine = ({ failure, onRetry, onUseSuggestion }: Props) => (
-  <div role="alert" className="flex items-start justify-between gap-3">
+  <div role="alert" className="flex items-start justify-between gap-tight">
     <p className="min-w-0 text-meta text-danger">{cloneFailureLine({ failure })}</p>
     {failure.suggestion === null ? null : (
       <Button variant="ghost" size="xs" onClick={onUseSuggestion}>

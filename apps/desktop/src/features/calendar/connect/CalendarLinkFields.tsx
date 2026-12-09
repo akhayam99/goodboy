@@ -1,5 +1,4 @@
 import { FieldError, Input, fieldErrorAriaOf } from '@goodboy/ui';
-import { ConnectSection } from './ConnectSection';
 
 type Props = {
   readonly url: string;
@@ -22,8 +21,8 @@ export const CalendarLinkFields = ({
   onUrlChange,
   onLabelChange,
 }: Props) => (
-  <ConnectSection label="Link">
-    <div className="flex min-w-0 flex-col gap-2">
+  <div className="flex min-w-0 flex-col gap-default">
+    <div className="flex min-w-0 flex-col gap-tight">
       <label htmlFor={URL_ID} className="text-ui text-foreground">
         Calendar link
       </label>
@@ -41,19 +40,18 @@ export const CalendarLinkFields = ({
       />
       <FieldError id={URL_ERROR_ID} error={error} />
     </div>
-    <div className="flex min-w-0 flex-col gap-2">
+    <div className="flex min-w-0 flex-col gap-tight">
       <label htmlFor={LABEL_ID} className="text-ui text-foreground">
-        Name
+        Name (optional)
       </label>
       <Input
         id={LABEL_ID}
         size="md"
         autoComplete="off"
-        placeholder="Shown as the link's host when empty"
         value={label}
         disabled={isDisabled}
         onChange={(event) => onLabelChange(event.target.value)}
       />
     </div>
-  </ConnectSection>
+  </div>
 );

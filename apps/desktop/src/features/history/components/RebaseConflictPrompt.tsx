@@ -22,7 +22,7 @@ export const RebaseConflictPrompt = ({
   isHintDisabled,
   onOpenFile,
 }: Props) => (
-  <div data-rebase-conflict-count={files.length} className="flex min-w-0 flex-col gap-2">
+  <div data-rebase-conflict-count={files.length} className="flex min-w-0 flex-col gap-tight">
     <RebaseStopFiles label="Files that conflict" files={files} onOpen={onOpenFile} />
     <StartHint
       sessionId={sessionId}

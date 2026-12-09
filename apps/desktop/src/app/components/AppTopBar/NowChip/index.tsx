@@ -1,11 +1,6 @@
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { useEffect } from 'react';
-import {
-  brandId,
-  type MeetingId,
-  type SessionAttentionReason,
-  type SessionId,
-} from '@goodboy/types';
+import type { SessionAttentionReason, SessionId } from '@goodboy/types';
 import { AnchoredPopover, Divider, PopoverPin, useDropdown } from '@goodboy/ui';
 import { useAppStore, useCurrentWorkspace } from '../../../../store';
 import { useNowSessions } from '../../../../shared/hooks/useNowSessions';
@@ -18,6 +13,7 @@ import { NAMES } from '../../../../shared/utils/names';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { SessionHoverCard } from '../../../../features/workspace/components/SessionHoverCard';
 import { useHoverCardTarget } from '../../../../features/workspace/components/SessionHoverCard/useHoverCardTarget';
+import { openChipMeeting } from '../../../../features/calendar/chip/openChipMeeting';
 import { NeedsYouSessionRow } from './NeedsYouSessionRow';
 import { NowGroup } from './NowGroup';
 import { NowIdleNote } from './NowIdleNote';
@@ -25,15 +21,13 @@ import { NowPill } from './NowPill';
 import { NowThisMacGroup } from './NowThisMacGroup';
 import { NowTranscribingRow } from './NowTranscribingRow';
 import { NowUsageGroup } from './NowUsageGroup';
-import { nearestLimitChip } from './nearestLimitChip';
+import { usageRingLabelOf } from './usageRingLabelOf';
 import { useNowRecording } from './useNowRecording';
 import { attentionPlace } from '../../../../features/session/attentionPlace';
 import { stopScriptRun } from '../../../../features/scripts/stopScriptRun';
 import { useCompanionLink } from '../../../../features/companion/hooks/useCompanionLink';
 import { monitoringSignalOf } from '../../../../features/monitoring/monitoringSignalOf';
 import { useLimitsChips } from '../../../../features/providers/hooks/useLimitsChips';
-import { formatUsedPercent } from '../../../../features/providers/limits/formatUsedPercent';
-import { PROVIDER_LABEL } from '../../../../features/providers/providerLabel';
 import { useIsMainWindow } from '../../../../features/workspace/useIsMainWindow';
 import { useProvidersConnection } from '../../../hooks/useProvidersConnection';
 
@@ -50,7 +44,7 @@ type CountLabelParams = {
   readonly running: number;
   readonly scripts: number;
   readonly transcribing: string | null;
-  readonly limit: string | null;
+  readonly limits: ReadonlyArray<string>;
 };
 
 type OpenMeetingParams = {
@@ -61,14 +55,14 @@ const PANEL_WIDTH = 360;
 const PANEL_MAX_HEIGHT = 480;
 const IDLE_WORD = NAMES.idle;
 
-const chipLabel = ({ running, scripts, transcribing, limit }: CountLabelParams): string => {
+const chipLabel = ({ running, scripts, transcribing, limits }: CountLabelParams): string => {
   const activity = [
     running > 0 ? `${countNoun({ count: running, one: 'session' })} running` : '',
     scripts > 0 ? `${countNoun({ count: scripts, one: 'script' })} running` : '',
     transcribing === null ? '' : `Transcribing ${transcribing}`,
   ].filter((part) => part !== '');
   const parts = activity.length > 0 ? activity : [IDLE_WORD];
-  return (limit === null ? parts : [...parts, limit]).join(', ');
+  return [...parts, ...limits].join(', ');
 };
 
 export const NowChip = ({ onOpenScript }: Props) => {
@@ -100,9 +94,9 @@ export const NowChip = ({ onOpenScript }: Props) => {
     }
   }, [isOpen, closeHover]);
 
-  const nearest = nearestLimitChip({ chips });
   const active = running.length + scripts.length;
   const total = active + (recording.isRecording ? 1 : 0);
+  const rings = chips.filter((chip) => chip.state !== 'none');
   const usageChips = chips.filter((chip) => chip.state !== 'none' && chip.state !== 'waiting');
   const hasUsage = usageChips.length > 0 || hasNoProvider;
   const hasThisMac = portsInUse !== null || iphone.isShown;
@@ -128,19 +122,18 @@ export const NowChip = ({ onOpenScript }: Props) => {
 
   const openMeeting = ({ meetingKey }: OpenMeetingParams) => {
     close();
-    void useAppStore
-      .getState()
-      .viewMeeting({ meetingId: brandId<MeetingId>({ value: meetingKey }) });
+    void openChipMeeting({ meetingKey });
   };
 
   const label = chipLabel({
     running: running.length,
     scripts: scripts.length,
     transcribing: recording.clock,
-    limit:
-      nearest === null || nearest.usedFraction === null
-        ? null
-        : `${PROVIDER_LABEL[nearest.providerId]} ${formatUsedPercent({ usedFraction: nearest.usedFraction })} used`,
+    limits: rings
+      .filter(
+        (chip) => chip.state === 'out' || chip.state === 'reset' || chip.usedFraction !== null,
+      )
+      .map((chip) => usageRingLabelOf({ chip, nowMs })),
   });
 
   return (
@@ -158,7 +151,8 @@ export const NowChip = ({ onOpenScript }: Props) => {
           isIdle={total === 0}
           transcribingClock={recording.clock}
           isTranscribing={recording.isRunning}
-          nearest={nearest}
+          rings={rings}
+          nowMs={nowMs}
           onToggle={toggle}
         />
       }

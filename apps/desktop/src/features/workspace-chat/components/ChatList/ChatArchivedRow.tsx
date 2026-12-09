@@ -35,7 +35,7 @@ const ChatArchivedRowView = ({
         frameClassName="group"
         className="flex min-w-0 flex-col gap-0.5 py-2 pl-4 pr-2"
       >
-        <span className="flex min-w-0 items-center gap-2 pr-14">
+        <span className="flex min-w-0 items-center gap-tight pr-14">
           <span
             className={cn(
               'min-w-0 flex-1 truncate text-meta',

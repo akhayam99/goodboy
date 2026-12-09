@@ -1,5 +1,4 @@
 import type { ProviderId, TaskModelPreference, WorkspaceId } from '@goodboy/types';
-import { Band } from '@goodboy/ui';
 import { OrchestratorModelPickRow, TaskModelRow } from '../../../providers/defaultsPanelSurfaces';
 
 type Props = {
@@ -10,8 +9,6 @@ type Props = {
   readonly onChange: (preference: TaskModelPreference | null) => void;
 };
 
-const HINT = 'Shown while a plan run from an earlier version is open.';
-
 export const OlderPlanRunsBand = ({
   workspaceId,
   preference,
@@ -19,17 +16,17 @@ export const OlderPlanRunsBand = ({
   isDisabled,
   onChange,
 }: Props) => (
-  <Band label="Older plan runs" ariaLabel="Older plan runs" hint={HINT} headingLevel={2}>
+  <>
     <TaskModelRow
       workspaceId={workspaceId}
       task="workflow_orchestrator"
       label="Orchestrator"
-      help="Picks the next step in an older plan run."
+      help="Only used by plan runs from an earlier version."
       preference={preference}
       connectedProviderIds={connectedProviderIds}
       disabled={isDisabled}
       onChange={onChange}
     />
     <OrchestratorModelPickRow workspaceId={workspaceId} />
-  </Band>
+  </>
 );

@@ -6,11 +6,10 @@ import { recordingClockMsOf } from '../../meeting-recorder/recordingClockMsOf';
 import { START_TRANSCRIBING_COPY } from '../../meetings/copy/startTranscribingCopy';
 import type { ChipView } from './callChipTypes';
 import { OFFER_CHIP_COPY } from './offerChipCopy';
+import { untilDurationOf } from './untilDurationOf';
 import { TRANSCRIBE_CHIP_COPY } from './transcribeChipCopy';
 import { TRANSCRIBING_TITLES } from './transcribingTitles';
 
-const MINUTE = 60_000;
-const SECOND = 1_000;
 const NAMED_PEOPLE = 2;
 const NOTHING_WAITS = 'Nothing waits for you. Agents keep working during the call.';
 
@@ -43,13 +42,7 @@ type CountParams = {
 };
 
 const untilText = ({ start, now }: UntilParams): string | null => {
-  const left = start - now;
-  if (left < SECOND) {
-    return null;
-  }
-  const step = left < MINUTE ? SECOND : MINUTE;
-  const rounded = Math.ceil(left / step) * step;
-  const duration = formatDuration({ durationMs: rounded });
+  const duration = untilDurationOf({ start, now });
   return duration === null ? null : `in ${duration}`;
 };
 
@@ -130,7 +123,7 @@ export const chipLinesOf = ({ view, now }: Params): ChipLines => {
       title: `${OFFER_CHIP_COPY.titleStart} ${view.app}`,
       sub:
         view.matchedTitle === null
-          ? `${OFFER_CHIP_COPY.startedStart} ${formatClock({ at: view.startedAt })}. ${OFFER_CHIP_COPY.notOnCalendarLine}`
+          ? OFFER_CHIP_COPY.notOnCalendarFact
           : `${OFFER_CHIP_COPY.matchedStart} ${view.matchedTitle}`,
     };
   }

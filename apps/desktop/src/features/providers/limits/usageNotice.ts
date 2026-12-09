@@ -55,7 +55,7 @@ export const usageNotice = ({ chip, nowMs, detour }: Params): UsageNotice | null
         body: 'Checked at start and every 15 minutes.',
       };
     case 'none':
-      return { tone: 'info', title: `${label} doesn't share usage with other apps.`, body: null };
+      return { tone: 'info', title: `${label} doesn't share usage.`, body: null };
     case 'reset':
       return {
         tone: 'info',

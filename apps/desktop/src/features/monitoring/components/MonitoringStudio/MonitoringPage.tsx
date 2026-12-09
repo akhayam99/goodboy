@@ -2,12 +2,11 @@ import { useCallback, useRef } from 'react';
 import { PaneShell, SearchField } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { useRowFocusKeys } from '../../../../shared/hooks/useRowFocusKeys';
-import { useNow } from '../../../../shared/hooks/useNow';
+import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
 import { NAMES } from '../../../../shared/utils/names';
 import { useMonitoringModel } from '../../hooks/useMonitoringModel';
 import { useMonitorPolling } from '../../../../shared/hooks/useMonitorPolling';
 import { isMonitoringEmpty } from './isMonitoringEmpty';
-import { monitoringMetaOf } from './monitoringMetaOf';
 import { MonitoringSections } from './MonitoringSections';
 import { PinPortPopover } from './PinPortPopover';
 
@@ -17,7 +16,6 @@ export const MonitoringPage = () => {
   useMonitorPolling();
   const model = useMonitoringModel();
   const setMonitoringQuery = useAppStore((state) => state.setMonitoringQuery);
-  const now = useNow(5_000);
   const isReady = model.status === 'ready';
   const isEmpty = isMonitoringEmpty({ model });
   const hasRows = isReady && !isEmpty;
@@ -35,14 +33,8 @@ export const MonitoringPage = () => {
       page="monitoring"
       scroll="body"
       title={NAMES.ports}
-      meta={monitoringMetaOf({
-        isReady,
-        isEmpty,
-        summary: model.summary,
-        takenAt: model.takenAt,
-        now,
-      })}
       actions={hasRows ? <PinPortPopover /> : null}
+      guide={<PageGuideButton place="monitoring" />}
       toolbar={
         hasRows ? (
           <SearchField

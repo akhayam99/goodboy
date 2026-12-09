@@ -44,7 +44,7 @@ export const ProviderInlineConnect = ({
     return (
       <section
         aria-label={`Connect ${PROVIDER_LABEL[providerId]}`}
-        className="flex flex-col gap-3 p-3"
+        className="flex flex-col gap-default p-default"
       >
         <Suspense fallback={CONNECT_SKELETON}>
           <ProviderCredentialsSection providerId={providerId} />
@@ -59,7 +59,7 @@ export const ProviderInlineConnect = ({
   }
 
   return (
-    <div className="p-3">
+    <div className="p-default">
       <Suspense fallback={CONNECT_SKELETON}>
         <ProviderConnect
           providerId={providerId}

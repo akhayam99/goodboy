@@ -21,7 +21,7 @@
   "entriesOf": 5,
   "entryOf": 5,
   "extensionOf": 4,
-  "factsOf": 6,
+  "factsOf": 5,
   "failed": 3,
   "failureMessage": 3,
   "failureOf": 6,
@@ -45,7 +45,6 @@
   "listOf": 5,
   "matches": 6,
   "messageOf": 11,
-  "metaOf": 3,
   "mountIdOf": 3,
   "nameOf": 8,
   "normalize": 4,
@@ -98,5 +97,5 @@
   "windowOf": 3,
   "withDetail": 3,
   "wordOf": 4,
-  "wordsOf": 4
+  "wordsOf": 3
 }

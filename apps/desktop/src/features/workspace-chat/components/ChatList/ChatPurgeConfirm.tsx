@@ -18,6 +18,6 @@ export const ChatPurgeConfirm = ({ count, onDelete, trigger }: Props) => (
     confirmLabel={`Delete ${pluralize(count, 'chat')}`}
     onConfirm={onDelete}
     trigger={trigger}
-    anchorClassName="flex w-full"
+    anchorClassName="flex"
   />
 );

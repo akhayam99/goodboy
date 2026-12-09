@@ -15,7 +15,7 @@ export const SentryBreadcrumbs = ({ breadcrumbs, isLoading, error }: Props) => {
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-tight">
       {breadcrumbs.map((breadcrumb, index) => {
         const relativeDate =
           breadcrumb.timestamp == null ? '' : formatAge({ from: breadcrumb.timestamp, now });

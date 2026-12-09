@@ -219,7 +219,9 @@ export const StageBoardCard = memo(function StageBoardCard({
       }}
       className={cn(
         'group/session-card flex shrink-0 cursor-pointer text-left select-none [content-visibility:auto]',
-        isRow ? 'min-h-9 items-center gap-2 py-2 pr-2 pl-4' : 'flex-col gap-2 p-3 pl-5 shadow-sm',
+        isRow
+          ? 'min-h-9 items-center gap-tight py-2 pr-2 pl-4'
+          : 'flex-col gap-tight p-default shadow-sm',
         sessionCardShell({ selected }),
       )}
     >

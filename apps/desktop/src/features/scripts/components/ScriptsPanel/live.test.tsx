@@ -284,7 +284,7 @@ describe('Scripts page live state', () => {
     renderLens();
 
     const services = await screen.findByRole('region', { name: /^Scripts of /u });
-    expect(await within(services).findByText(':5005 in use')).toBeDefined();
+    expect(await within(services).findByText('in use')).toBeDefined();
     expect(within(services).getByRole('button', { name: 'Run dev' }).hasAttribute('disabled')).toBe(
       false,
     );
@@ -296,7 +296,7 @@ describe('Scripts page live state', () => {
 
     const services = await screen.findByRole('region', { name: /^Scripts of /u });
     expect(await within(services).findByText(':5005')).toBeDefined();
-    expect(within(services).queryByText(':5005 in use')).toBeNull();
+    expect(within(services).queryByText('in use')).toBeNull();
   });
 
   it('moves with J and K, restarts a running service with R and stops it with X', async () => {

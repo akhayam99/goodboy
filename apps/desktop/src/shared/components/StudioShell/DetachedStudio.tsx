@@ -39,7 +39,7 @@ export const DetachedStudio = ({
           data-studio-band=""
           className={cn('shrink-0', PANE_RHYTHM.firstRow)}
         >
-          <PageColumn className="flex h-full items-center justify-end gap-3">
+          <PageColumn className="flex h-full items-center justify-end gap-tight">
             {headerAccessory}
             {isBandClose ? <StudioCloseButton label={label} onClose={requestClose} /> : null}
           </PageColumn>

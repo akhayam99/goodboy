@@ -118,7 +118,7 @@ export const PlanDrawerFrame = ({ sessionId, model, revision, onClose }: Props) 
     unchanged !== null && unchanged.version === version && !isRevising && pastVersion === null;
 
   const content = (
-    <div data-testid="plan-drawer" className="flex min-h-full min-w-0 flex-col gap-4">
+    <div data-testid="plan-drawer" className="flex min-h-full min-w-0 flex-col gap-default">
       {pastVersion === null ? (
         <>
           <PlanDrawerNotes

@@ -1,6 +1,5 @@
 import { ArchiveRestore } from '@goodboy/ui/icons';
 import { Button, ICON_SIZE } from '@goodboy/ui';
-import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 
 type Props = {
   readonly onRestore: () => void;
@@ -9,11 +8,9 @@ type Props = {
 export const ChatArchivedBanner = ({ onRestore }: Props) => (
   <div
     role="status"
-    className="flex min-w-0 items-center gap-2 rounded-lg bg-subtle px-3 py-2 text-meta text-muted-foreground"
+    className="flex min-w-0 items-center gap-tight text-meta text-muted-foreground"
   >
-    <CONCEPT_ICONS.archive size={ICON_SIZE.row} aria-hidden className="shrink-0" />
-    <span className="shrink-0 text-foreground">Archived</span>
-    <span className="min-w-0 flex-1 truncate">Sending a message restores this chat.</span>
+    <span className="min-w-0 flex-1 truncate">Archived. Sending a message restores it.</span>
     <Button variant="ghost" size="sm" onClick={onRestore}>
       <ArchiveRestore size={ICON_SIZE.row} aria-hidden />
       Restore

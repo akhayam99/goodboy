@@ -14,7 +14,7 @@ const DRAFTED_BY_LABEL = 'Drafted by';
 const DEFAULT_EFFORT: EffortLevel = 'medium';
 
 export const DraftedBy = ({ choice, connectedProviders, onChange }: Props) => (
-  <div className="flex min-w-0 items-center gap-2">
+  <div className="flex min-w-0 items-center gap-tight">
     <span className="text-meta text-muted-foreground">{DRAFTED_BY_LABEL}</span>
     <RoutingPicker
       ariaLabel={DRAFTED_BY_LABEL}

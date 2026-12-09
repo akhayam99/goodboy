@@ -35,19 +35,68 @@ describe('Band', () => {
     expect(within(section).getByText('shipped it')).toBeDefined();
   });
 
-  it('keeps the section eyebrow outside the band and the body inside it', () => {
+  it('keeps the section title outside the band and the body inside it', () => {
+    render(<Band label="Agents">Scout</Band>);
+
+    expect(bandOf('Scout').contains(screen.getByText('Agents'))).toBe(false);
+  });
+
+  it('draws a group flat by default, rows 8 apart on the page background', () => {
     render(<Band label="Agents">Scout</Band>);
 
     const band = bandOf('Scout');
-    expect(band.contains(screen.getByText('Agents'))).toBe(false);
+    expect(band.dataset.variant).toBe('flat');
+    expect(band.className).toContain('gap-tight');
+    expect(band.className).not.toContain('bg-fill');
+    expect(band.className).not.toContain('rounded');
+    expect(band.className).not.toMatch(/\bp-/);
+  });
+
+  it('draws a list as a filled card with no border and no shadow', () => {
+    render(
+      <Band variant="card">
+        <BandRow>Scout</BandRow>
+      </Band>,
+    );
+
+    const band = bandOf('Scout');
+    expect(band.dataset.variant).toBe('card');
     expect(band.className).toContain('bg-fill');
     expect(band.className).toContain('rounded-lg');
-    expect(band.className).toContain('p-1');
+    expect(band.className).toContain('px-default');
+    expect(band.className).not.toContain('border');
+    expect(band.className).not.toContain('shadow');
+  });
+
+  it('never puts a filled card inside a flat band', () => {
+    const { container } = render(
+      <Band label="Agents">
+        <BandRow>Scout</BandRow>
+        <BandRow>Ranger</BandRow>
+      </Band>,
+    );
+
+    const band = bandOf('Scout');
+    expect(band.querySelectorAll('[class*="bg-fill"]')).toHaveLength(0);
+    expect(container.querySelectorAll('[data-band]')).toHaveLength(1);
+  });
+
+  it('throws when a card sits inside a flat band', () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+
+    expect(() =>
+      render(
+        <Band>
+          <Band variant="card">nested</Band>
+        </Band>,
+      ),
+    ).toThrow('A band never sits inside another band');
+    quiet.mockRestore();
   });
 
   it('labels a group on its first row in sentence case, with a faint count', () => {
     render(
-      <Band groupLabel="Explore and plan" groupMeta="3 roles">
+      <Band variant="card" groupLabel="Explore and plan">
         <BandRow>Scout</BandRow>
       </Band>,
     );
@@ -56,31 +105,25 @@ describe('Band', () => {
     const label = within(band).getByText('Explore and plan');
     expect(label.className).toContain('text-meta');
     expect(label.className).not.toContain('uppercase');
-    expect(within(band).getByText('3 roles').className).toContain('text-faint-foreground');
   });
 
   it('pads prose at the content inset instead of the row inset', () => {
-    render(<Band inset="content">shipped it</Band>);
-
-    expect(bandOf('shipped it').className).toContain('p-3');
-  });
-
-  it('labels the section with an eyebrow by default, adding nothing to the outline', () => {
-    render(<Band label="Expected output">commits on the branch</Band>);
-
-    expect(screen.queryByRole('heading')).toBeNull();
-    expect(screen.getByText('Expected output').className).toContain('text-meta');
-  });
-
-  it('promotes the label to a heading when a reading surface asks for one', () => {
     render(
-      <Band label="Outcome" headingSize="page" hint="what the agent produced">
+      <Band variant="card" inset="content">
         shipped it
       </Band>,
     );
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Outcome' })).toBeDefined();
-    expect(screen.getByText('what the agent produced')).toBeDefined();
+    const { className } = bandOf('shipped it');
+    expect(className).toContain('p-default');
+    expect(className).toContain('gap-tight');
+  });
+
+  it('labels the section with a group title, adding nothing to the outline', () => {
+    render(<Band label="Expected output">commits on the branch</Band>);
+
+    expect(screen.queryByRole('heading')).toBeNull();
+    expect(screen.getByText('Expected output').className).toContain('text-heading');
   });
 
   it('names the band as a region only when it is given a name', () => {
@@ -111,15 +154,15 @@ describe('Band', () => {
   it('stacks sibling bands 8px apart and rounds rows concentric to the band', () => {
     render(
       <BandStack className="probe">
-        <Band>
+        <Band variant="card">
           <BandRow isInteractive>Scout</BandRow>
         </Band>
       </BandStack>,
     );
 
     expect(screen.getByText('Scout').className).toContain('rounded-sm');
-    expect(screen.getByText('Scout').className).toContain('hover:bg-hover');
-    expect(bandOf('Scout').parentElement?.className).toContain('gap-2');
+    expect(screen.getByText('Scout').className).toContain('hover:before:bg-hover');
+    expect(bandOf('Scout').parentElement?.className).toContain('gap-tight');
   });
 
   it('stripes even rows on fill and rounds the ends of a striped row', () => {

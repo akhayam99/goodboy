@@ -22,7 +22,7 @@ export const TaskDragLayer = () => {
           data-testid="task-drag-ghost"
           aria-hidden
           style={{ left: drag.x + GHOST_OFFSET_PX, top: drag.y + GHOST_OFFSET_PX }}
-          className="pointer-events-none fixed z-drag flex items-center gap-2"
+          className="pointer-events-none fixed z-drag flex items-center gap-tight"
         >
           <span className={cn('shadow-md', chipClasses({ tone: 'neutral', kind: 'reference' }))}>
             {drag.task.identifier}

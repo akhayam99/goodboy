@@ -15,7 +15,7 @@ type ContentParams = {
 
 const VISIBLE_ROWS = 5;
 
-const ROW = 'flex w-full items-center gap-3 rounded-sm px-2 py-2 text-left text-meta';
+const ROW = 'flex w-full items-center gap-default rounded-sm px-2 py-2 text-left text-meta';
 
 const rowContent = ({ session }: ContentParams): ReactNode => (
   <>
@@ -35,7 +35,7 @@ export const SessionSpendRows = ({ sessions, onSelectSession }: Props) => {
   const visible = isExpanded ? sessions : sessions.slice(0, VISIBLE_ROWS);
   const hidden = sessions.length - visible.length;
   return (
-    <div className="flex flex-col gap-2">
+    <div className="flex flex-col gap-tight">
       <ol className={cn('flex flex-col', STRIPED_LIST)}>
         {visible.map((session) => (
           <li key={session.sessionId}>

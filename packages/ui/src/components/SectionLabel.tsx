@@ -8,14 +8,15 @@ export type SectionLabelProps = {
   readonly label: string;
   readonly count?: ReactNode;
   readonly headingLevel?: 2 | 3;
+  readonly htmlFor?: string;
 };
 
-export const SectionLabel = ({ label, count, headingLevel }: SectionLabelProps) => {
+export const SectionLabel = ({ label, count, headingLevel, htmlFor }: SectionLabelProps) => {
   const Name = headingLevel === undefined ? 'span' : HEADING_TAG[headingLevel];
   return (
-    <span className="flex min-w-0 items-center gap-2">
+    <span className="flex min-w-0 items-center gap-tight">
       <Name data-section-label="" className={cn('min-w-0 truncate text-heading', TEXT_ROLE.label)}>
-        {label}
+        {htmlFor === undefined ? label : <label htmlFor={htmlFor}>{label}</label>}
       </Name>
       {count === undefined ? null : (
         <span className={cn('flex shrink-0 items-baseline text-ui tabular-nums', TEXT_ROLE.hint)}>

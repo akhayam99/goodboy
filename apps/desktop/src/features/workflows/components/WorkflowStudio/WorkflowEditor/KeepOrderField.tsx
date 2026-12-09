@@ -8,17 +8,14 @@ type Props = {
 };
 
 const OPTIONS = [
-  { value: 'adapt', label: 'The Lead may adapt' },
-  { value: 'keep', label: 'Keep this order' },
+  { value: 'adapt', label: 'Lead may adapt' },
+  { value: 'keep', label: 'Fixed' },
 ] as const;
 
 export const KeepOrderField = ({ isOrderKept, isDisabled, onChange }: Props) => (
-  <WorkflowSection
-    label="Keep steps in order"
-    help="The Lead adapts the steps and says why, or keeps them."
-  >
+  <WorkflowSection label="Step order" help="Should the Lead change the order?">
     <SegmentedTabs
-      ariaLabel="Keep steps in order"
+      ariaLabel="Step order"
       size="sm"
       options={OPTIONS}
       value={isOrderKept ? 'keep' : 'adapt'}

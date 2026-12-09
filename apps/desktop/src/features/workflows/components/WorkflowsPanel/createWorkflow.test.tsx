@@ -149,14 +149,17 @@ describe('creating a workflow', () => {
       'First, check',
       'Stop and ask when',
       'Then suggest',
-      'Keep steps in order',
-      'Models',
+      'Step order',
     ]);
     screen.getByLabelText('Use it when');
-    screen.getByText('Same as Every run');
+    addNamedStep();
     expect(
-      screen.getByRole('tab', { name: 'The Lead may adapt' }).getAttribute('aria-selected'),
-    ).toBe('true');
+      screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent),
+    ).toContain('Models');
+    screen.getByText('Run defaults');
+    expect(screen.getByRole('tab', { name: 'Lead may adapt' }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
     expect(screen.queryByRole('group', { name: /Routing for/ })).toBeNull();
   });
 
@@ -199,7 +202,7 @@ describe('creating a workflow', () => {
     fireEvent.change(screen.getByLabelText('Stop and ask when'), {
       target: { value: 'It never fails' },
     });
-    fireEvent.click(screen.getByRole('tab', { name: 'Keep this order' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Fixed' }));
     addNamedStep();
 
     fireEvent.click(createButton());
@@ -311,6 +314,7 @@ describe('creating a workflow', () => {
     });
     openNew();
     typeName(NAME);
+    fireEvent.change(screen.getByLabelText('Use it when'), { target: { value: 'A test fails' } });
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain("Couldn't draft steps. no model answered");
@@ -384,6 +388,7 @@ describe('a draft that changes under a pending request', () => {
     openNew();
     typeName(NAME);
     addNamedStep();
+    fireEvent.change(screen.getByLabelText('Use it when'), { target: { value: 'A test fails' } });
 
     fireEvent.click(createButton());
     expect(screen.getByRole('button', { name: /Draft steps|Redraft steps/ })).toHaveProperty(
@@ -446,7 +451,7 @@ describe('the page of a saved workflow', () => {
     fireEvent.change(screen.getByLabelText('Stop and ask when'), {
       target: { value: 'It fails every time' },
     });
-    fireEvent.click(screen.getByRole('tab', { name: 'Keep this order' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Fixed' }));
 
     await waitFor(() => expect(writes.length).toBeGreaterThan(0), { timeout: 3_000 });
     expect(writes.at(-1)).toMatchObject({
@@ -464,12 +469,10 @@ describe('the page of a saved workflow', () => {
     if (row === null) {
       throw new Error('no Reviewer row');
     }
-    expect(within(row).queryByText(/Same as Every run/)).toBeNull();
-    fireEvent.click(
-      within(row).getByRole('button', { name: /Reset Reviewer to Same as Every run/ }),
-    );
+    expect(within(row).queryByText(/Run defaults/)).toBeNull();
+    fireEvent.click(within(row).getByRole('button', { name: /Reset Reviewer to Run defaults/ }));
 
-    within(row).getByText(/Same as Every run/);
+    within(row).getByText(/Run defaults/);
     await waitFor(() => expect(writes.length).toBeGreaterThan(0), { timeout: 3_000 });
     const step = writes.at(-1)?.steps[0];
     expect(step).not.toHaveProperty('providerOverride');

@@ -107,11 +107,8 @@ describe('the meeting scenes', () => {
     const bar = document.querySelector<HTMLElement>('[data-meeting-bar]');
     expect(bar).not.toBeNull();
     expect(page.contains(bar)).toBe(false);
-    within(bar ?? document.body).getByRole('button', { name: 'Copy as Markdown' });
     within(bar ?? document.body).getByRole('button', { name: 'Regenerate' });
-    within(actions ?? document.body).getByRole('button', { name: 'Delete transcript' });
-    expect(document.querySelector('[data-meeting-side]')).toBeNull();
-    expect(document.querySelector('[data-meeting-ask]')).toBeNull();
+    within(actions ?? document.body).getByRole('button', { name: 'Meeting actions' });
   });
 
   it('opens a meeting on its notes', async () => {

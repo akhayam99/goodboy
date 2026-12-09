@@ -83,20 +83,13 @@ const sectionNames = (): ReadonlyArray<string> =>
   screen
     .getAllByRole('region')
     .map((region) => region.getAttribute('aria-label') ?? '')
-    .filter((name) =>
-      ['Usage', 'Models in the picker', 'Account', 'What works with Claude'].includes(name),
-    );
+    .filter((name) => ['Usage', 'Models', 'Account', 'Permissions'].includes(name));
 
 describe('the provider detail body', () => {
-  it('puts Usage first, then Models in the picker, Account and What works last', () => {
+  it('puts Usage first, then Models, Account and Permissions last', () => {
     renderBody({ info: CLAUDE });
 
-    expect(sectionNames()).toEqual([
-      'Usage',
-      'Models in the picker',
-      'Account',
-      'What works with Claude',
-    ]);
+    expect(sectionNames()).toEqual(['Usage', 'Models', 'Account', 'Permissions']);
   });
 
   it('scrolls to Usage when a link asked for the usage section', () => {
@@ -120,38 +113,17 @@ describe('the provider detail body', () => {
     expect(scrolled.mock.contexts[0]).toBe(document.getElementById('provider-usage'));
   });
 
-  it('keeps the permissions closed until asked, with the count of modes that work fully', () => {
+  it('keeps the permissions closed until asked', () => {
     renderBody({ info: CLAUDE });
 
-    const fold = within(screen.getByRole('region', { name: 'What works with Claude' }));
-    const toggle = fold.getByRole('button', { name: 'What works with Claude' });
+    const fold = within(screen.getByRole('region', { name: 'Permissions' }));
+    const toggle = fold.getByRole('button', { name: 'Permissions' });
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
-    fold.getByText('4 of 6 work fully');
 
     fireEvent.click(toggle);
 
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    fold.getByText('Allow and Deny rules reach Claude as allowed and blocked tools.');
-  });
-
-  it('counts fewer full modes for a provider that does not follow rules', () => {
-    renderBody({ info: infoOf({ id: 'codex', label: 'Codex' }) });
-
-    const fold = within(screen.getByRole('region', { name: 'What works with Codex' }));
-    fold.getByText('1 of 6 work fully');
-  });
-
-  it('reads the plan, the account and the cli version as facts under the title', () => {
-    renderBody({ info: CLAUDE });
-
-    const facts = within(screen.getByRole('list', { name: 'Claude facts' }));
-    expect(facts.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      'Max plan',
-      'mara@harborline.dev',
-      'Claude CLI 2.1.321',
-    ]);
-    screen.getByRole('heading', { level: 1, name: 'Claude' });
-    screen.getByText('Signed in');
+    fold.getByText('Your Allow and Deny rules apply.');
   });
 
   it('turns a provider that is not installed into its setup path', () => {
@@ -159,6 +131,6 @@ describe('the provider detail body', () => {
 
     screen.getByText('Not set up');
     expect(screen.queryByRole('region', { name: 'Usage' })).toBeNull();
-    expect(screen.queryByRole('region', { name: 'What works with Gemini' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Permissions' })).toBeNull();
   });
 });

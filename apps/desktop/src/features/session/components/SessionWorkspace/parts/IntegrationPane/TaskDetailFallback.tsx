@@ -20,7 +20,7 @@ export const TaskDetailFallback = ({ task, providerName, isLoading, error, onRet
       <div
         role="status"
         aria-label={`Loading ${providerName} issue`}
-        className="flex flex-col gap-3"
+        className="flex flex-col gap-default"
       >
         <Skeleton className="h-4 w-2/3 rounded-sm" />
         <Skeleton className="h-3 w-full rounded-sm" />

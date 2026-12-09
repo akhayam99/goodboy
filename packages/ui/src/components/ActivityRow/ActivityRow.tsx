@@ -8,7 +8,6 @@ import {
   ACTIVITY_ROW_TEXT_SIZE,
   ACTIVITY_ROW_TEXT_TONE,
   type ActivityRowDensity,
-  type ActivityRowOrdinalSlot,
   type ActivityRowTextSize,
   type ActivityRowTone,
 } from './activityRowSpec';
@@ -19,7 +18,6 @@ type Props = {
   readonly density: ActivityRowDensity;
   readonly marker?: ReactNode;
   readonly ordinal?: ReactNode;
-  readonly ordinalSlot?: ActivityRowOrdinalSlot;
   readonly glyph?: ReactNode;
   readonly textSize?: ActivityRowTextSize;
   readonly meta?: ReactNode;
@@ -32,7 +30,6 @@ export const ActivityRow = ({
   density,
   marker = null,
   ordinal = null,
-  ordinalSlot = 'narrow',
   glyph = null,
   textSize = 'ui',
   meta = null,
@@ -51,11 +48,7 @@ export const ActivityRow = ({
       {marker === null ? null : <span className={layout.slot}>{marker}</span>}
       {ordinal === null ? null : (
         <span
-          className={cn(
-            layout.slot,
-            ACTIVITY_ROW_ORDINAL[ordinalSlot],
-            'tabular-nums text-faint-foreground',
-          )}
+          className={cn(layout.slot, ACTIVITY_ROW_ORDINAL, 'tabular-nums text-faint-foreground')}
         >
           {ordinal}
         </span>

@@ -23,6 +23,6 @@ export const MissingGithubRemoteEmptyState = ({ compact = false, wrapped = true 
   }
 
   return (
-    <div className={compact ? 'flex justify-center py-5' : 'flex justify-center'}>{panel}</div>
+    <div className={compact ? 'flex justify-center py-inset' : 'flex justify-center'}>{panel}</div>
   );
 };

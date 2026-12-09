@@ -370,7 +370,7 @@ export const RebaseStopPanel = ({ sessionId, worktreePath, controls, actions }: 
         }
         body={job.line}
       >
-        <div className="flex min-w-0 flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-default">
           <RebaseStopBody
             sessionId={sessionId}
             worktreePath={worktreePath}
@@ -379,7 +379,7 @@ export const RebaseStopPanel = ({ sessionId, worktreePath, controls, actions }: 
           />
           <JobBannerReview sessionId={sessionId} mountId={mountId} />
           {failure === null && registry.failure === null ? null : (
-            <div role="alert" className="flex min-w-0 items-center gap-2 text-meta text-danger">
+            <div role="alert" className="flex min-w-0 items-center gap-tight text-meta text-danger">
               <span className="min-w-0 flex-1 break-words">
                 {actions.failureLine ?? registry.failure?.message}
               </span>
@@ -393,7 +393,7 @@ export const RebaseStopPanel = ({ sessionId, worktreePath, controls, actions }: 
             </div>
           )}
           {verbs.length === 0 && job.detail === null ? null : (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-tight">
               {verbs.map((verb) => buttonOf({ verb }))}
               {job.detail === null ? null : <JobBannerDetails detail={job.detail} />}
             </div>

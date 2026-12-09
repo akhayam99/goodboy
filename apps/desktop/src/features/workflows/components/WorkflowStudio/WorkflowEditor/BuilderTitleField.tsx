@@ -86,7 +86,7 @@ export const BuilderTitleField = ({
       </div>
       {isSuggesting ? (
         <p id={TITLE_HINT_ID} className="text-meta text-faint-foreground">
-          Suggested from the goal. Press Tab to keep it, or type to name it yourself.
+          Tab keeps the suggestion.
         </p>
       ) : null}
     </div>

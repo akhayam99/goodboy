@@ -25,9 +25,8 @@ selected agent.
 - Right, on every surface: `ComposerRoutingPicker` (which renders
   `RoutingPicker` with a `budget` prop) and `SendControl`. The model of the
   next turn is picked in the box that sends it, nowhere else on the page.
-- On an agent page, `ComposerToolbar` portals only `PermissionModePicker` into the
-  settings line (`AgentSettingsLine`) through `controlSlots`. On the Lead's page it
-  draws the level chip (`level`), then the limit setting (`LeadLimitSetting`),
+- On an agent page, `ComposerToolbar` draws `PermissionModePicker` in place. On the
+  Lead's page it draws the level chip (`level`), then the limit setting (`LeadLimitSetting`),
   then the permission picker, in place. A helper agent has no level chip and no
   limit: a tree member runs with its role's access and under the Lead's limit.
 

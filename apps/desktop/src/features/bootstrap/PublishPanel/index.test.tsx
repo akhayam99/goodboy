@@ -196,7 +196,7 @@ describe('PublishPanel on GitHub', () => {
     renderPanel();
 
     screen.getByText('Connect GitHub to create a repository.');
-    screen.getByLabelText('Personal API key');
+    screen.getByLabelText('Personal access token');
     expect(screen.queryByLabelText('Repository name')).toBeNull();
   });
 

@@ -13,10 +13,10 @@ export const YourListSection = ({ section, now, workspaceNames }: Props) => (
   <section
     aria-label={section.label}
     data-your-list-section={section.id}
-    className="flex flex-col gap-1"
+    className="flex flex-col gap-tight"
   >
     <SectionLabel label={section.label} count={section.entries.length} headingLevel={2} />
-    <ul className="flex flex-col gap-0.5">
+    <ul className="flex flex-col gap-tight">
       {section.entries.map((entry) => (
         <YourListRow
           key={entry.id}

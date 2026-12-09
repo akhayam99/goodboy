@@ -199,9 +199,9 @@ describe('hide and the Show pills', () => {
       .map((button) => button.textContent);
 
     expect(labels).toEqual([
-      'Show merged this week',
+      'Show merged',
       'Show long running',
-      'Show every run',
+      'Show run defaults',
       'Show workspace setup',
     ]);
     fireEvent.click(screen.getByRole('button', { name: 'Show workspace setup' }));
@@ -216,12 +216,12 @@ describe('hide and the Show pills', () => {
       </ToastProvider>,
     );
 
-    await screen.findByText('Nothing on Home. Choose Customize to show a card.');
+    await screen.findByText('Every card is hidden. Customize brings one back.');
     expect(document.querySelectorAll('[data-home-widget]')).toHaveLength(0);
     expect(screen.queryByRole('button', { name: /^Show / })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Customize' }));
     expect(screen.getAllByRole('button', { name: /^Show / })).toHaveLength(10);
-    expect(screen.queryByRole('button', { name: 'Show next up' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show next meeting' })).toBeNull();
   });
 
   it('drops an id this build does not know and reads the stored order', async () => {

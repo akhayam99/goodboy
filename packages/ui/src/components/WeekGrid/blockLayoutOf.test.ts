@@ -33,6 +33,55 @@ describe('blockLayoutOf', () => {
     expect(layout.more).toEqual([]);
   });
 
+  it('never gives a band a lane, so two meetings keep sharing the width over it', () => {
+    const layout = blockLayoutOf({
+      blocks: [
+        { ...blockOf({ key: 'busy', start: 540, end: 720 }), isBand: true },
+        blockOf({ key: 'a', start: 540, end: 600 }),
+        blockOf({ key: 'b', start: 540, end: 600 }),
+      ],
+      columnWidth: 300,
+      lanesMax: 2,
+    });
+
+    expect(layout.placed.get('busy')).toMatchObject({ left: 2, width: 296, lane: 0, lanes: 1 });
+    expect(layout.placed.get('a')).toMatchObject({ lane: 0, lanes: 2 });
+    expect(layout.placed.get('b')).toMatchObject({ lane: 1, lanes: 2 });
+    expect(layout.placed.get('a')?.width).toBe(layout.placed.get('b')?.width);
+    expect(layout.more).toEqual([]);
+  });
+
+  it('labels a band only where no meeting covers it', () => {
+    const layout = blockLayoutOf({
+      blocks: [
+        { ...blockOf({ key: 'covered', start: 540, end: 660 }), isBand: true },
+        { ...blockOf({ key: 'open', start: 840, end: 900 }), isBand: true },
+        blockOf({ key: 'a', start: 600, end: 630 }),
+      ],
+      columnWidth: 300,
+      lanesMax: 2,
+    });
+
+    expect(layout.placed.get('covered')?.hasLabel).toBe(false);
+    expect(layout.placed.get('open')?.hasLabel).toBe(true);
+  });
+
+  it('names the hidden meeting and its time in the labels of the count chip', () => {
+    const layout = blockLayoutOf({
+      blocks: [
+        { ...blockOf({ key: 'a', start: 540, end: 600 }), title: 'Acme sync', timeLabel: '09:00' },
+        { ...blockOf({ key: 'b', start: 540, end: 600 }), title: 'Harborline', timeLabel: '09:00' },
+        { ...blockOf({ key: 'c', start: 540, end: 600 }), title: 'Cascadia', timeLabel: '09:00' },
+      ],
+      columnWidth: 300,
+      lanesMax: 2,
+    });
+
+    expect(layout.more).toHaveLength(1);
+    expect(layout.more[0]?.keys).toEqual(['c']);
+    expect(layout.more[0]?.label).toBe('Cascadia 09:00');
+  });
+
   it('puts overlapping blocks side by side in equal lanes that never touch', () => {
     const layout = blockLayoutOf({
       blocks: [

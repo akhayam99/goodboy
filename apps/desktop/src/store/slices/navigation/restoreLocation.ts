@@ -5,7 +5,6 @@ import { canonicalLocation } from './canonicalLocation';
 import { currentStack, stackKey } from './currentStack';
 import { replaceTop } from './history';
 import { withKnownMount } from './withKnownMount';
-import { withLatestRun } from './withLatestRun';
 import { withoutRemovedPages } from './withoutRemovedPages';
 import type { GetFn, Location, SetFn } from './types';
 
@@ -49,7 +48,7 @@ export const restoreLocation = (set: SetFn, get: GetFn) => {
     const there = placeStillThere({ get, location: cleaned });
     const kept: Location = {
       ...there,
-      place: withKnownMount({ state, place: withLatestRun({ state, location: there }) }),
+      place: withKnownMount({ state, place: there.place }),
     };
     const canonical = canonicalLocation({ state, request: kept.place });
     const next: Location = {

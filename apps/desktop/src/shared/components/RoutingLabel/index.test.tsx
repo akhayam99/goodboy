@@ -50,14 +50,6 @@ describe('RoutingLabel', () => {
     expect(partOf(container, 'detail')).toBe('High');
   });
 
-  it('puts the provider glyph after the model when the cluster is right aligned', () => {
-    const { container } = render(
-      <RoutingLabel provider="anthropic" model="claude-sonnet-4-5" glyphPlacement="trailing" />,
-    );
-
-    expect(container.querySelector('span')?.lastElementChild?.tagName.toLowerCase()).toBe('svg');
-  });
-
   it('clamps an effort the model does not support', () => {
     render(<RoutingLabel provider="anthropic" model="claude-opus-4-6" effort="xhigh" />);
 

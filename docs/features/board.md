@@ -6,16 +6,16 @@ The Board shows every session of a workspace in lanes by stage, so you see where
 
 Home is the first page of a workspace: what needs you, what runs and how much is left, with the usage of your providers.
 
-Home is where a workspace opens. It is a short page of cards, each a count with the rows behind it. Home holds no number of its own: each one is the number the Board and the badge show. A count that is still loading draws a skeleton, never a zero. The first Home has **Sessions to finish**, **Needs you** and **Tasks**, and **Next up** once a calendar is connected.
+Home is where a workspace opens. It is a short page of cards, each a count with the rows behind it. Home holds no number of its own: each one is the number the Board and the badge show. A count that is still loading draws a skeleton, never a zero. The first Home has **To finish**, **Needs you** and **Tasks**, and **Next meeting** once a calendar is connected.
 
-- **Sessions to finish** counts what isn't done yet and splits it by what needs you, what runs, what is in review and what is open. **Open Board** goes to the list.
+- **To finish** counts what isn't done yet and splits it by what needs you, what runs, what is in review and what is open. **Open Board** goes to the list.
 - **Needs you** lists the sessions that wait on you, the oldest first. A row names the reason and how long it waited. A permission wait says **Allow and continue** and answers in place. The row leaves once the answer went through. Any other row opens the place that needs you.
 - **Running now** lists the sessions that run, with how long each has run. It starts hidden: the **Now** pill in the top bar says the same.
 - **Usage** starts hidden. It shows each window of your connected providers with its meter, its percent and when it resets. Without a connected provider it says so and offers **Connect**.
 - **Spend** starts hidden. It shows today with its change from yesterday, the week, a chart of the seven days and the sessions that cost the most. Without spend it says it fills as agents run.
 - **Tasks** counts the new tasks and splits them by the connected tracker. Without a tracker it offers **Connect**.
-- **Next up** shows the next meeting left today and when it starts. **Join call** shows when the meeting has a call link Goodboy knows. **Open day** opens that day in Calendar. With no meeting left it says so and offers **Open Calendar**.
-- Four more cards start hidden: **Merged this week**, **Long running**, **Every run** and **Workspace setup**. Add any hidden card from **Hidden**. A session counts as long running after a day. **Next up** shows by default once a calendar is connected, after **Needs you**. Without a calendar it stays off Home, out of **Hidden** and out of **⌘K**, and a layout you saved keeps its place for it. A Home with nothing to show says so and points to **Customize**.
+- **Next meeting** shows the next meeting left today and when it starts. **Join call** shows when the meeting has a call link Goodboy knows. **Open day** opens that day in Calendar. With no meeting left it says so and offers **Open Calendar**.
+- Four more cards start hidden: **Merged**, **Long running**, **Every run** and **Workspace setup**. Add any hidden card from **Hidden**. A session counts as long running after a day. **Next meeting** shows by default once a calendar is connected, after **Needs you**. Without a calendar it stays off Home, out of **Hidden** and out of **⌘K**, and a layout you saved keeps its place for it. A Home with every card hidden says so and points to **Customize**. A card shows its count once: as the big number on a small card, as the badge on a larger one.
 
 Home shows its cards as they are. **Customize** in the head turns on the card controls, the tip and **Hidden**, and **Done** turns them off again. With Customize on, hover a card, or tab into it, to hide it with the eye in its corner. The grip next to it opens a menu, as a right click or Shift+F10 does. The menu has **Size**, **Move earlier**, **Move later** and **Hide**. **Undo** in the toast and **⌘Z** bring the card back where it was.
 
@@ -72,11 +72,11 @@ See where each task stands without moving cards around. Five lanes always sit in
 
 A session that waits on you shows once, as a yellow card at the top of **Running**, and in no other lane. One that only waits for a quiet look, such as an approved pull request or an unread reply, stays in **In review** or **Open**.
 
-Each lane is a quiet panel with a dot in its stage color beside its name and count. An empty lane shows one dashed slot. **Filter** sits on the tool row under the **Board** title.
+Each lane is a quiet panel with a dot in its stage color beside its name and count. An empty lane shows one dashed slot. **Filter** sits at the end of the **Board** title row, next to the **?** guide button. A badge on it counts the filters in use, and **Clear filters** inside it shows the hidden sessions again.
 
 **⌥⌘↓** goes to the next session that needs you. If the read of the sessions fails, one line says so above the lanes, with **Retry**.
 
-With no session yet, **No sessions yet** explains that a session holds one goal, its agents and, for code, a branch. The five lanes show muted, with one sentence each. The only **New session** button sits in the first lane.
+With no session yet, **No sessions yet** says a session is one goal, its agents and its branch. Its one button is **New session**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/board-stage-dark.webp">

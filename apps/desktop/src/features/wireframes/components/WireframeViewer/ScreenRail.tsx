@@ -46,7 +46,7 @@ export const ScreenRail = ({ entries, current, onOpen }: Props) => (
             {isScreen && entry.states.length > 0 ? (
               <ul
                 aria-label={`${entry.title} states`}
-                className="flex min-w-0 flex-col gap-0.5 pl-7"
+                className="flex min-w-0 flex-col gap-0.5 pl-6"
               >
                 {entry.states.map((state) => (
                   <li key={state.id}>

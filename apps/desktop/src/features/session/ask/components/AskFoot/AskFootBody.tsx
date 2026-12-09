@@ -18,7 +18,7 @@ export const AskFootBody = ({ session }: Props) => {
     requestAskFocus();
   }, [openAsk, sessionId]);
   return (
-    <div className="flex min-w-0 flex-col gap-2 pb-3 pt-2">
+    <div className="flex min-w-0 flex-col gap-2 pb-tight pt-tight">
       <Button
         variant="secondary"
         size="sm"

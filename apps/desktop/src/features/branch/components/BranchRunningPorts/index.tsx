@@ -26,7 +26,7 @@ export const BranchRunningPorts = ({ session, mount, isActive = true }: Props) =
   }
   const openMonitoring = (): void => navigate({ studio: { kind: 'monitoring', target } });
   return (
-    <span data-branch-ports="" className="inline-flex min-w-0 items-center gap-2">
+    <span data-branch-ports="" className="inline-flex min-w-0 items-center gap-tight">
       <span aria-hidden>·</span>
       <span {...hover.anchorProps} className="inline-flex shrink-0 items-center gap-1">
         <StateDot state="running" label="Running" isLive />
@@ -52,7 +52,7 @@ export const BranchRunningPorts = ({ session, mount, isActive = true }: Props) =
           <span className="text-ui text-foreground">Running on this branch</span>
           <ul className="flex flex-col gap-1">
             {items.map((item) => (
-              <li key={item.key} className="flex min-w-0 items-center gap-2">
+              <li key={item.key} className="flex min-w-0 items-center gap-tight">
                 <PortLinkButton port={item.port} sessionId={session.id} />
                 <TruncatedText className="min-w-0 flex-1 text-foreground">
                   {item.label}

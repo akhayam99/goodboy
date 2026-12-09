@@ -108,7 +108,7 @@ const BoardTileView = ({ rowId }: Props) => {
       onContextMenu={menu.onContextMenu}
       onKeyDown={menu.onKeyDown}
       className={cn(
-        'group/row relative flex min-h-14 min-w-0 items-center gap-3 rounded-md bg-background px-3 py-2',
+        'group/row relative flex min-h-14 min-w-0 items-center gap-tight rounded-md bg-background px-3 py-2',
         ROW_HOVER,
       )}
     >
@@ -121,7 +121,7 @@ const BoardTileView = ({ rowId }: Props) => {
         className="absolute inset-0 h-auto w-auto rounded-md px-0 hover:bg-transparent"
       />
       <span className="pointer-events-none relative flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="flex min-w-0 items-baseline gap-2">
+        <span className="flex min-w-0 items-baseline gap-tight">
           {newRowIds.has(rowId) ? (
             <Tooltip content="New since you last looked">
               <span data-board-new="" className="pointer-events-auto flex shrink-0 self-center">
@@ -156,7 +156,7 @@ const BoardTileView = ({ rowId }: Props) => {
           />
         )}
       </span>
-      <span className="pointer-events-none relative flex min-w-0 shrink-0 items-center gap-3 text-meta">
+      <span className="pointer-events-none relative flex min-w-0 shrink-0 items-center gap-tight text-meta">
         <BoardTileAction rowId={rowId} action={branchRow.action} caution={branchRow.caution} />
         {entry === null ? null : (
           <span data-board-actions="" className={cn(TRAIL_SLOT, 'pointer-events-auto row-actions')}>

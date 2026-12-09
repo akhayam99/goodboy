@@ -29,7 +29,7 @@ export const ReplyPlaceholderInsert = ({ targetLabel, isDisabled, onInsert }: Pr
       dropdown={dropdown}
       role="dialog"
       ariaLabel={title}
-      className="flex flex-col gap-2 p-3"
+      className="flex flex-col gap-tight p-default"
       anchorClassName="inline-flex shrink-0"
       trigger={
         <Button

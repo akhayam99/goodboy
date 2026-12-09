@@ -37,7 +37,7 @@ const TaskPickerRowView = ({ item, optionId, isActive, now, onActivate, onPick }
       onMouseDown={(event) => event.preventDefault()}
       onClick={() => onPick(item)}
       className={cn(
-        'flex w-full min-w-0 shrink-0 cursor-pointer items-start gap-2 rounded-sm px-2 py-1 text-left',
+        'flex w-full min-w-0 shrink-0 cursor-pointer items-start gap-tight rounded-sm px-2 py-1 text-left',
         isActive && 'bg-selected',
       )}
     >
@@ -45,7 +45,7 @@ const TaskPickerRowView = ({ item, optionId, isActive, now, onActivate, onPick }
         <IntegrationGlyph provider={record.provider} size="xs" useBrandColor />
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="flex h-5 min-w-0 items-center gap-2">
+        <span className="flex h-5 min-w-0 items-center gap-tight">
           <span className="shrink-0 text-meta tabular-nums text-muted-foreground">
             {taskKeyOf({ record })}
           </span>

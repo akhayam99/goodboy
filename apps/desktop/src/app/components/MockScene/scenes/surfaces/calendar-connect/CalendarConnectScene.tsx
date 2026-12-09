@@ -88,7 +88,7 @@ type Props = {
 };
 
 const NO_CLICKS: ReadonlyArray<string> = [];
-const OPEN_LINK_FORM: ReadonlyArray<string> = ['Add a calendar link'];
+const OPEN_LINK_FORM: ReadonlyArray<string> = ['Add a link'];
 const OPEN_CALENDARS: ReadonlyArray<string> = ['Calendars'];
 
 const CalendarConnectPage = ({ access, isConnected, labels }: Props) => {

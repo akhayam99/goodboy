@@ -91,17 +91,12 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('what a goal may reach', () => {
-  it('starts on the goal or the workflow, and says what Harborline will do', () => {
+  it('starts on the goal or the workflow', () => {
     render(<MergeReachSection workspaceId={WORKSPACE.id} />);
 
     expect(choice(/^When the goal or the workflow says so/).getAttribute('aria-selected')).toBe(
       'true',
     );
-    expect(
-      screen.getByText(
-        'In Harborline: A pull request merges only when the goal or the workflow says so; otherwise you merge it. A run never releases or deploys on its own.',
-      ),
-    ).toBeDefined();
     expect(screen.queryByRole('tablist', { name: 'Merge method' })).toBeNull();
   });
 
@@ -112,7 +107,6 @@ describe('what a goal may reach', () => {
     await waitFor(async () =>
       expect(JSON.parse((await stored()) ?? '{}')).toEqual({ merging: 'green', method: 'squash' }),
     );
-    screen.getByText(/merges by itself once reviews and checks pass/);
 
     fireEvent.click(screen.getByRole('tab', { name: 'Rebase' }));
     await waitFor(async () =>

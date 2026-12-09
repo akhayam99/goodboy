@@ -62,7 +62,7 @@ export const OverlapCard = ({ mountId, word, facts }: Props) => {
       dropdown={dropdown}
       role="dialog"
       ariaLabel={title}
-      className="gap-3 p-3"
+      className="gap-default p-default"
       anchorClassName="pointer-events-auto inline-flex min-w-0 max-w-full align-baseline"
       trigger={
         <Button

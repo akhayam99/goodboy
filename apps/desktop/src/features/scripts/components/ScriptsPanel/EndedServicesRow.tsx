@@ -8,9 +8,9 @@ export const EndedServicesRow = ({ count, onStart, onDismiss }: Props) => (
     tone="info"
     placement="inline"
     role="status"
-    title={`Start the ${count === 1 ? 'service' : `${count} services`} that ${count === 1 ? 'was' : 'were'} running`}
+    title={count === 1 ? 'Start the service again' : `Start ${count} services again`}
     actions={
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-tight">
         <Button variant="secondary" size="sm" onClick={onStart}>
           Start
         </Button>

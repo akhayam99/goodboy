@@ -41,7 +41,7 @@ export const TaskRow = ({
       menu={menu}
       frameClassName="group"
       dataAttributes={{ 'data-script-key': script.key }}
-      className="flex min-h-8 items-center gap-2 px-2"
+      className="flex min-h-8 items-center gap-tight px-2"
     >
       <span aria-hidden className={SCRIPT_ROW_CELL.glyph}>
         {lastRun?.glyph === 'running' ? <StatusDot tone="info" size="sm" pulsing /> : null}
@@ -57,7 +57,7 @@ export const TaskRow = ({
         ) : null}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="flex min-w-0 items-baseline gap-2">
+        <span className="flex min-w-0 items-baseline gap-tight">
           <span className="min-w-0 truncate text-ui text-foreground">{script.name}</span>
           <Tooltip content={runsInLabel({ script })}>
             <span className="min-w-0 flex-1 truncate text-code text-faint-foreground">

@@ -79,7 +79,7 @@ export const QuickActionsPopover = ({ items, emptyHint, onSelect, onDismiss }: P
             {items.map((item, i) => (
               <li
                 key={item.id}
-                className={`flex cursor-pointer items-center gap-3 px-3 py-2 ${
+                className={`flex cursor-pointer items-center gap-tight px-3 py-2 ${
                   i === activeIndex ? 'bg-muted' : 'hover:bg-hover'
                 }`}
                 onMouseEnter={() => setActiveIndex(i)}

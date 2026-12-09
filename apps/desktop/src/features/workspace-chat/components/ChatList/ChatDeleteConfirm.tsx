@@ -25,7 +25,7 @@ export const ChatDeleteConfirm = ({
     role="danger"
     icon={<CONCEPT_ICONS.delete size={ICON_SIZE.row} aria-hidden />}
     title={`Delete "${title}"?`}
-    description="Its messages are removed from this device. Sessions started from it stay."
+    description="Removes its messages. Sessions stay."
     confirmLabel="Delete chat"
     onConfirm={onDelete}
     onCancel={onCancel}

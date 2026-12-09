@@ -97,18 +97,18 @@ export const ReleaseList = ({
           selected={isCatchUpSelected}
           ariaCurrent={isCatchUpSelected}
           onClick={onSelectCatchUp}
-          className="items-center gap-2 px-3 py-2"
+          className="items-center gap-tight px-3 py-2"
         >
           <History size={ICON_SIZE.row} aria-hidden className="shrink-0 text-primary" />
-          <span className="min-w-0 flex-1 truncate text-body text-foreground">
-            Since {catchUp.fromVersion} · {catchUp.releases.length} releases
+          <span className="min-w-0 flex-1 truncate text-ui text-foreground">
+            Since {catchUp.fromVersion}
           </span>
         </SelectableRow>
       ) : null}
       {groups.map((group) => {
         if (group.isOlder) {
           return (
-            <div key="older" className="flex flex-col gap-0.5">
+            <div key="older" className="flex flex-col gap-tight">
               <button
                 type="button"
                 onClick={() => setIsOlderOpen((isOpen) => !isOpen)}
@@ -120,7 +120,7 @@ export const ReleaseList = ({
                   aria-hidden
                   className={isOlderOpen ? 'rotate-90' : undefined}
                 />
-                {group.label} · {group.releases.length} releases
+                {group.label}
               </button>
               {isOlderOpen
                 ? group.releases.map((release) => (
@@ -138,7 +138,7 @@ export const ReleaseList = ({
           );
         }
         return (
-          <div key={group.label} className="flex flex-col gap-0.5">
+          <div key={group.label} className="flex flex-col gap-tight">
             <Eyebrow label={group.label} className="px-2 py-1" />
             {group.releases.map((release) => (
               <ReleaseRow

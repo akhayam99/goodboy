@@ -160,7 +160,7 @@ export const DrawerFrame = ({
     scroll === 'self' || isHeaderless ? (
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
     ) : (
-      <ScrollFade className="min-h-0 flex-1" viewportClassName="px-4 py-3" fadeSize={24}>
+      <ScrollFade className="min-h-0 flex-1" viewportClassName="p-default" fadeSize={24}>
         {children}
       </ScrollFade>
     );
@@ -238,7 +238,7 @@ export const DrawerFrame = ({
         </>
       )}
       {dock != null ? (
-        <div ref={dockRef} className="shrink-0 px-4 py-3">
+        <div ref={dockRef} className="shrink-0 p-default">
           {dock}
         </div>
       ) : null}

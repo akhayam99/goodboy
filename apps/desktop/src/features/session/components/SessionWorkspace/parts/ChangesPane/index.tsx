@@ -145,7 +145,7 @@ export const ChangesPane = ({ sessionId }: Props) => {
       );
     }
     return (
-      <PageColumn width="full" className="flex min-h-0 flex-1 flex-col gap-3 pb-5">
+      <PageColumn width="full" className="flex min-h-0 flex-1 flex-col gap-default pb-inset">
         {loadError === null ? null : (
           <Notice
             tone="danger"
@@ -160,9 +160,9 @@ export const ChangesPane = ({ sessionId }: Props) => {
             }
           />
         )}
-        <div className="flex min-h-0 flex-1 gap-6">
+        <div className="flex min-h-0 flex-1 gap-default">
           <ScrollFade className="w-72 shrink-0" fadeSize={24} isPageScroller={false}>
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-section">
               {changeTurns.map((turn) => (
                 <TurnGroup
                   key={turn.runId}

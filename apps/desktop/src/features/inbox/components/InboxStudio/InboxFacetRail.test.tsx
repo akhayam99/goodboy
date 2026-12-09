@@ -33,21 +33,10 @@ const NOT_LOADING: Readonly<Record<InboxProvider, boolean>> = {
   bitbucket: false,
 };
 
-const NO_ERRORS: Readonly<Record<InboxProvider, string | null>> = {
-  github: null,
-  gitlab: null,
-  linear: null,
-  jira: null,
-  sentry: null,
-  slack: null,
-  bitbucket: null,
-};
-
 type RenderParams = {
   readonly filters?: InboxFilters;
   readonly connected?: ReadonlyArray<InboxProvider>;
   readonly loading?: Readonly<Record<InboxProvider, boolean>>;
-  readonly errors?: Readonly<Record<InboxProvider, string | null>>;
   readonly onFiltersChange?: (filters: InboxFilters) => void;
   readonly onClearFilters?: () => void;
 };
@@ -56,7 +45,6 @@ const renderRail = ({
   filters = NO_INBOX_FILTERS,
   connected = ['github', 'sentry'],
   loading = NOT_LOADING,
-  errors = NO_ERRORS,
   onFiltersChange = vi.fn(),
   onClearFilters = vi.fn(),
 }: RenderParams = {}) =>
@@ -66,7 +54,6 @@ const renderRail = ({
       counts={COUNTS}
       connected={connected}
       loading={loading}
-      errors={errors}
       onFiltersChange={onFiltersChange}
       onClearFilters={onClearFilters}
     />,
@@ -103,15 +90,9 @@ describe('InboxFacetRail', () => {
     expect(onFiltersChange).toHaveBeenLastCalledWith(NO_INBOX_FILTERS);
   });
 
-  it("says a tool didn't load in place of its count, and pulses while it loads", () => {
-    renderRail({
-      errors: { ...NO_ERRORS, sentry: 'The token was refused (401).' },
-      loading: { ...NOT_LOADING, github: true },
-    });
+  it('pulses while a tool loads', () => {
+    renderRail({ loading: { ...NOT_LOADING, github: true } });
 
-    const sentry = within(section('Source')).getByRole('button', { name: /Sentry/ });
-    expect(within(sentry).getByText("Didn't load")).toBeDefined();
-    expect(within(sentry).queryByText('2')).toBeNull();
     const github = within(section('Source')).getByRole('button', { name: /GitHub/ });
     expect(within(github).getByRole('status', { name: 'Loading' })).toBeDefined();
   });
@@ -133,9 +114,9 @@ describe('InboxFacetRail', () => {
     const groups = within(screen.getByRole('navigation', { name: 'Filter tasks' }))
       .getAllByRole('group')
       .map((group) => group.getAttribute('aria-label'));
-    expect(groups.slice(0, 2)).toEqual(['Source', 'Show']);
-    expect(within(section('Show')).queryByRole('button', { name: /Assigned to me/ })).toBeNull();
-    expect(within(section('Show')).getByRole('button', { name: /Starred/ })).toBeDefined();
+    expect(groups.slice(0, 2)).toEqual(['Source', 'State']);
+    expect(within(section('State')).queryByRole('button', { name: /Assigned to me/ })).toBeNull();
+    expect(within(section('State')).getByRole('button', { name: /Starred/ })).toBeDefined();
     expect(screen.queryByText('Launch or open session')).toBeNull();
   });
 
@@ -151,7 +132,6 @@ describe('InboxFacetRail', () => {
         counts={{ ...COUNTS, project: (id) => (id === 'ledger' ? 4 : 1) }}
         connected={['github', 'sentry']}
         loading={NOT_LOADING}
-        errors={NO_ERRORS}
         projects={projects}
         onFiltersChange={onFiltersChange}
         onClearFilters={vi.fn()}
@@ -176,7 +156,6 @@ describe('InboxFacetRail', () => {
         counts={{ ...COUNTS, project: (id) => (id === 'ledger' ? 3 : 0) }}
         connected={['github', 'sentry']}
         loading={NOT_LOADING}
-        errors={NO_ERRORS}
         projects={projects}
         onFiltersChange={vi.fn()}
         onClearFilters={vi.fn()}
@@ -208,7 +187,6 @@ describe('InboxFacetRail', () => {
         counts={{ ...COUNTS, project: () => 2 }}
         connected={['github', 'sentry']}
         loading={NOT_LOADING}
-        errors={NO_ERRORS}
         projects={projects}
         onFiltersChange={vi.fn()}
         onClearFilters={vi.fn()}
@@ -229,7 +207,6 @@ describe('InboxFacetRail', () => {
         counts={{ ...COUNTS, project: () => 0, hasProjectMapping: false }}
         connected={['linear', 'sentry']}
         loading={NOT_LOADING}
-        errors={NO_ERRORS}
         projects={projects}
         onFiltersChange={vi.fn()}
         onClearFilters={vi.fn()}
@@ -273,7 +250,6 @@ describe('InboxFacetRail', () => {
           counts={{ ...COUNTS, project: () => 2 }}
           connected={connected}
           loading={NOT_LOADING}
-          errors={NO_ERRORS}
           projects={PROJECTS}
           onFiltersChange={onFiltersChange}
           onClearFilters={vi.fn()}

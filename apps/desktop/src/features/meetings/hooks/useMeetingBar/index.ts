@@ -18,7 +18,6 @@ import { useMeetingCall } from '../useMeetingCall';
 type Params = {
   readonly meeting: Meeting;
   readonly minutes: number | null;
-  readonly canCopy: boolean;
 };
 
 type RunParams = {
@@ -40,7 +39,7 @@ type GuardedParams = {
 };
 
 type ActionParams = {
-  readonly key: Exclude<MeetingBarActionKey, 'join' | 'start' | 'open-settings' | 'copy'>;
+  readonly key: Exclude<MeetingBarActionKey, 'join' | 'start' | 'open-settings'>;
   readonly meetingKey: string;
 };
 
@@ -51,7 +50,7 @@ const meetingActionOf = ({ key, meetingKey }: ActionParams): TranscribeAction =>
   return { kind: 'recorder', op: key, meetingKey };
 };
 
-export const useMeetingBar = ({ meeting, minutes, canCopy }: Params): MeetingBar => {
+export const useMeetingBar = ({ meeting, minutes }: Params): MeetingBar => {
   const snapshot = useCallChipRecorderStore((state) => state.snapshot);
   const receivedAt = useCallChipRecorderStore((state) => state.receivedAt);
   const call = useMeetingCall({ meeting });
@@ -86,7 +85,6 @@ export const useMeetingBar = ({ meeting, minutes, canCopy }: Params): MeetingBar
     hasSettings: pane !== null,
     canJoin: call.canJoin,
     isBlocked,
-    canCopy,
     isConsenting: own?.state === 'consenting',
   });
 
@@ -111,9 +109,6 @@ export const useMeetingBar = ({ meeting, minutes, canCopy }: Params): MeetingBar
   };
 
   const run = ({ key }: RunParams): void => {
-    if (key === 'copy') {
-      return;
-    }
     if (key === 'join') {
       join();
       return;

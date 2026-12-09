@@ -7,7 +7,7 @@ type Props = {
 };
 
 export const AgentFillRow = ({ name, fill }: Props) => (
-  <div data-agent-fill={name} className="flex items-center gap-3 rounded-lg px-2 py-2">
+  <div data-agent-fill={name} className="flex items-center gap-tight rounded-lg px-2 py-2">
     <span className="min-w-0 flex-1 truncate">{name}</span>
     {fill === null ? (
       <span className="shrink-0 text-meta text-faint-foreground">Not reported yet</span>

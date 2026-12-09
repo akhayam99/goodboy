@@ -2,7 +2,6 @@ import type {
   ProjectId,
   RunRouteCloseness,
   SessionId,
-  WorkflowAutonomy,
   WorkflowId,
   WorkspaceId,
 } from '@goodboy/types';
@@ -11,7 +10,7 @@ import type { AgentKindRouting } from '../../../features/session/agent-kind';
 
 export type StartKind = 'workflow' | 'auto';
 
-export type StartShape = 'orchestrated' | 'preset' | 'autoAgent';
+export type StartShape = 'preset' | 'autoAgent';
 
 export type DraftBranchChoice = Readonly<{
   projectId: ProjectId;
@@ -27,7 +26,6 @@ export type SessionDraft = {
   readonly startShape: StartShape | null;
   readonly hasChosenStart: boolean;
   readonly presetCloseness: RunRouteCloseness;
-  readonly autonomy: WorkflowAutonomy;
   readonly guidance: string | null;
   readonly pickedIssues: ReadonlyArray<IssueCandidate>;
   readonly workflowGoal: string;
@@ -46,7 +44,6 @@ export const EMPTY_SESSION_DRAFT: SessionDraft = {
   startShape: null,
   hasChosenStart: false,
   presetCloseness: 'adapt',
-  autonomy: 1,
   guidance: null,
   pickedIssues: [],
   workflowGoal: '',

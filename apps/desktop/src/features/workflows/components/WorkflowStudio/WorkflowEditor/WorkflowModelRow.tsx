@@ -36,7 +36,7 @@ export const WorkflowModelRow = ({
   );
   const label = ROLE_LABEL[role];
   const first = roleSetEntries({ preference }).find((entry) => !entry.isGone);
-  const everyRun = `Same as Every run: ${first === undefined ? 'Auto' : first.label}`;
+  const everyRun = `Run defaults: ${first === undefined ? 'Auto' : first.label}`;
   const route: { readonly provider: ProviderId | ''; readonly model: string } =
     pin.kind === 'pinned'
       ? { provider: pin.provider, model: pin.model }
@@ -46,7 +46,7 @@ export const WorkflowModelRow = ({
 
   return (
     <div data-workflow-model={role} className="flex min-w-0 flex-col gap-2">
-      <div className="flex min-h-9 min-w-0 flex-wrap items-center justify-between gap-x-3 gap-y-1">
+      <div className="flex min-h-9 min-w-0 flex-wrap items-center justify-between gap-x-default gap-y-1">
         <span className="min-w-20 text-meta text-foreground">{label}</span>
         <div className="flex min-w-0 items-center gap-2">
           {pin.kind === 'follows' ? (
@@ -78,7 +78,7 @@ export const WorkflowModelRow = ({
               {...actionButtonLookOf({ verb: 'reset', variant: 'ghost' })}
               size="sm"
               disabled={isDisabled}
-              aria-label={`Reset ${label} to Same as Every run`}
+              aria-label={`Reset ${label} to Run defaults`}
               onClick={() => onPin(null)}
             >
               Reset

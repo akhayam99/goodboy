@@ -5,16 +5,15 @@ import { EmptyState, Eyebrow, PaneShell, StudioRailLayout, useStudioRailFold } f
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
 import { StudioShell } from '../../../../shared/components/StudioShell';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
+import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
 import { FilterButton } from '../../../../shared/components/FilterButton';
 import { useAppStore } from '../../../../store';
 import { mapNotificationAction } from '../NotificationToastBridge/mapNotificationAction';
 import { useListKeys } from '../../../../shared/hooks/useListKeys';
-import { groupByDay } from '../../../../shared/utils/groupByDay';
-import { notificationGroupKey, sortNotificationGroupsNewestFirst } from '../../grouping';
+import { notificationGroupKey } from '../../grouping';
 import {
   NO_NOTIFICATION_FILTERS,
   countNotificationFacets,
-  filterNotificationGroups,
   notificationMatches,
   type NotificationFilters,
 } from '../../facets';
@@ -22,6 +21,7 @@ import { NotificationRow } from '../NotificationRow';
 import { NotificationFacetRail } from './NotificationFacetRail';
 import { NotificationsSkeleton } from './NotificationsSkeleton';
 import { NotificationsHeaderActions } from './NotificationsHeaderActions';
+import { visibleDaysOf } from './visibleDaysOf';
 import { revealNotificationGroup } from './revealNotificationGroup';
 import type { NotificationsFacts } from '../../../actions/kinds/notifications';
 
@@ -55,15 +55,10 @@ export const NotificationsStudio = ({ onClose }: Props) => {
     void loadNotifications();
   }, [loadNotifications]);
 
-  const groups = sortNotificationGroupsNewestFirst({ notifications });
-  const visibleGroups = filterNotificationGroups({ groups, filters });
-  const days = groupByDay({
-    items: visibleGroups,
-    timestampOf: (group) => group[0]?.ts ?? '',
-    now: new Date(),
+  const { visibleGroups, days, orderedGroups, visibleKeys } = visibleDaysOf({
+    notifications,
+    filters,
   });
-  const orderedGroups = days.flatMap((entry) => entry.items);
-  const visibleKeys = orderedGroups.map((group) => notificationGroupKey({ group }));
   const counts = countNotificationFacets({
     buckets,
     filters,
@@ -176,6 +171,7 @@ export const NotificationsStudio = ({ onClose }: Props) => {
                   scroll="body"
                   title="Notifications"
                   meta={headerMeta}
+                  guide={<PageGuideButton place="notifications" />}
                   actions={<NotificationsHeaderActions facts={bulkFacts} />}
                   toolbar={
                     fold.isCollapsed ? (
@@ -223,7 +219,7 @@ export const NotificationsStudio = ({ onClose }: Props) => {
                     />
                   )}
                   {days.length > 0 && (
-                    <div className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-default">
                       {days.map((entry) => (
                         <section
                           key={entry.day}
@@ -261,7 +257,7 @@ export const NotificationsStudio = ({ onClose }: Props) => {
                     </div>
                   )}
                   {hasOlder && notifications.length > 0 && (
-                    <div className="flex items-center justify-between gap-3 px-3 text-meta text-muted-foreground">
+                    <div className="flex items-center justify-between gap-tight px-3 text-meta text-muted-foreground">
                       <span className="tabular-nums">
                         Showing {loadedMatching} of {counts.matching}
                       </span>

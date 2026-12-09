@@ -89,10 +89,10 @@ export const ImportPopover = ({ workspaceId, takenNames, renderTrigger = importB
 
   const emptyText =
     importer.groups.length === 0
-      ? 'No other workspaces yet'
+      ? 'Nothing to import'
       : isSettled && visible.length === 0
         ? needle === ''
-          ? 'No workflows to import'
+          ? 'Nothing to import'
           : 'No workflows match that search'
         : null;
 
@@ -104,7 +104,7 @@ export const ImportPopover = ({ workspaceId, takenNames, renderTrigger = importB
       className="flex max-h-[min(32rem,70vh)] flex-col bg-elevated"
       trigger={renderTrigger({ isOpen: dropdown.open, onToggle: onToggleOpen })}
     >
-      <PopoverPin edge="start" className="flex shrink-0 items-center gap-3 p-2">
+      <PopoverPin edge="start" className="flex shrink-0 items-center gap-tight p-2">
         <SearchField
           value={query}
           onChange={setQuery}
@@ -118,9 +118,9 @@ export const ImportPopover = ({ workspaceId, takenNames, renderTrigger = importB
           </span>
         ) : null}
       </PopoverPin>
-      <div className="flex flex-col gap-3 px-2 pb-2">
+      <div className="flex flex-col gap-default px-2 pb-2">
         {emptyText === null ? (
-          <div className="grid grid-cols-1 gap-x-3 gap-y-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-x-default gap-y-tight sm:grid-cols-2">
             {visible.map(({ group, workflows }) => (
               <ImportGroupSection
                 key={group.workspaceId}

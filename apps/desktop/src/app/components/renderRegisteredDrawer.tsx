@@ -72,7 +72,7 @@ export const renderRegisteredDrawer = ({
         <Suspense
           key={drawerKey(drawer)}
           fallback={
-            <p role="status" className="px-4 py-3 text-meta text-muted-foreground">
+            <p role="status" className="px-default py-default text-meta text-muted-foreground">
               Opening the search
             </p>
           }

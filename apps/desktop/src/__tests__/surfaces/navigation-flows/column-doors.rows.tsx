@@ -275,12 +275,14 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'calendar head: Meetings opens the Meetings page',
+    name: 'calendar head: Your list then Meetings opens the Meetings page',
     covers: ['studio:calendarMeeting'],
     door: 'visible',
     open: async () => {
       await click(doorIn('calendar'));
-      await clickButton(/^Meetings$/);
+      await clickButton(/^Your list/);
+      await click(await screen.findByRole('tab', { name: 'Meetings' }));
+      await clickButton('Open Meetings');
     },
     lands: both(
       () => studio('Meetings'),
@@ -338,7 +340,9 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     open: () => click(doorIn('chat')),
     lands: both(
       () => studio('Chat'),
-      () => heading('New chat'),
+      async () => {
+        await screen.findByPlaceholderText(/^Ask about /);
+      },
       () => visible('complementary', 'Chat list'),
     ),
   },
@@ -401,7 +405,9 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     },
     lands: both(
       () => studio('Chat'),
-      () => heading('New chat'),
+      async () => {
+        await screen.findByPlaceholderText(/^Ask about /);
+      },
       async () => expect(useAppStore.getState().appStudio).toEqual({ kind: 'chat', chatId: null }),
     ),
   },

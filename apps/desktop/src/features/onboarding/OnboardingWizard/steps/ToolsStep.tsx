@@ -138,7 +138,7 @@ export const ToolsStep = ({
   };
 
   return (
-    <div className="flex flex-col gap-6" onKeyDown={onKeyDown}>
+    <div className="flex flex-col gap-section" onKeyDown={onKeyDown}>
       <StepHeading
         title="Your tools"
         line="Connect where your code lives and where your tasks come from, so agents can open pull requests and work from issues. Settings has the same page for later."

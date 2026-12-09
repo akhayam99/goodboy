@@ -18,16 +18,12 @@ activity-one-signal
 activity-question
 activity-question-light
 activity-resolves
-activity-row-kit
-activity-row-kit-light
 activity-run
 activity-run-finished
 activity-run-hover
 agent-brief
 agent-brief-question
 agent-running-stop
-agent-tree-lead
-agent-tree-lead-light
 agentlead
 agents-card-1-finished-dark
 agents-card-1-finished-light
@@ -41,6 +37,8 @@ agents-card-3-finished-dark
 agents-card-3-finished-light
 agents-card-3-running-dark
 agents-card-3-running-light
+agents-card-pushed-dark
+agents-card-pushed-light
 archived-work-merged-dark
 archived-work-merged-light
 archived-work-pr-dark
@@ -56,6 +54,8 @@ artifact-wireframe-high
 artifact-wireframe-low
 artifacts-lens-shell
 artifacts-rows
+artifacts-toolbar-dark
+artifacts-toolbar-light
 ask-foot
 ask-foot-light
 ask-pane-answer
@@ -237,6 +237,10 @@ calendar-connect-link
 calendar-connect-pick
 calendar-day
 calendar-empty
+calendar-meeting-notes
+calendar-meeting-transcript
+calendar-notes-list
+calendar-notes-meetings
 calendar-open
 calendar-open-1280-dock
 calendar-open-late
@@ -508,10 +512,6 @@ plan-drawer-follow
 plan-drawer-question
 plan-drawer-revising
 plan-drawer-waiting
-planner-transcript
-planner-transcript-drawer
-planner-transcript-replaced
-planner-transcript-revising
 popover-long-menu
 processes-stopped
 providerhealth
@@ -592,6 +592,8 @@ session-head-folded-lead
 session-head-folded-lead-light
 session-head-folded-overview
 session-head-folded-overview-light
+session-head-lead-meta
+session-head-lead-meta-light
 session-head-overview
 session-head-overview-light
 session-head-runs
@@ -766,7 +768,6 @@ u30-tooltips
 u31-artifacts
 u31-chat-anchoring
 u31-chat-reading
-u31-header
 u31-markdown-blocks
 u31-next-step
 u31-question-card

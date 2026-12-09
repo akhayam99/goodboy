@@ -5,17 +5,17 @@ import type { Agent, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { selectOpenDrawer } from '../../../../store/slices/drawer/selectOpenDrawer';
 import { openReviewCommentHere } from '../../../resolve/openReviewCommentHere';
+import type { CommentRunHead } from '../../../resolve/commentRunHeadsOf';
 import { commentRunOriginLineOf } from '../../commentRunOriginLineOf';
-import { useCommentRunHeads } from '../../hooks/useCommentRunHeads';
 
 type Props = {
   readonly sessionId: SessionId;
   readonly agent: Agent;
+  readonly heads: ReadonlyArray<CommentRunHead>;
 };
 
-export const CommentRunOriginLine = ({ sessionId, agent }: Props) => {
+export const CommentRunOriginLine = ({ sessionId, agent, heads }: Props) => {
   const openDrawer = useAppStore((state) => state.openDrawer);
-  const heads = useCommentRunHeads({ sessionId, agent });
   const line = useMemo(() => commentRunOriginLineOf({ heads }), [heads]);
   const openThreadId = useAppStore((state) => {
     const open = selectOpenDrawer(state);

@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const { state, picker } = vi.hoisted(() => ({
   state: {
@@ -39,6 +39,8 @@ import { ArtifactList } from './index';
 import { revealLabelOf } from '../../../../shared/utils/revealLabelOf';
 
 const SESSION_ID = JSON.parse(JSON.stringify('session-1'));
+
+const FILES_ACTION = 'Import a wireframe or show the folder';
 
 const renderList = (onImported = vi.fn()) => {
   render(
@@ -122,7 +124,7 @@ describe('ArtifactList states', () => {
 });
 
 describe('ArtifactList header row', () => {
-  it('leaves New to the session head once there are artifacts, the folder inside Artifact files', () => {
+  it('leaves New to the session head once there are artifacts, the folder inside the files action', () => {
     render(
       <ArtifactList
         sessionId={SESSION_ID}
@@ -139,11 +141,80 @@ describe('ArtifactList header row', () => {
     expect(tabs.getAttribute('data-size')).toBe('xs');
     expect(screen.queryByTestId('artifact-new')).toBeNull();
     expect(screen.queryByRole('button', { name: revealLabelOf() })).toBeNull();
-    const files = screen.getByRole('button', { name: 'Artifact files' });
+    const files = screen.getByRole('button', { name: FILES_ACTION });
     expect(files.getAttribute('data-size')).toBe('control');
     fireEvent.click(files);
     expect(screen.getByRole('menuitem', { name: revealLabelOf() })).toBeDefined();
     expect(screen.queryByRole('menuitem', { name: /Report/ })).toBeNull();
+  });
+});
+
+const renderFilled = ({ onFilterChange = vi.fn() }: { readonly onFilterChange?: () => void }) =>
+  render(
+    <ArtifactList
+      sessionId={SESSION_ID}
+      rows={[]}
+      counts={{ all: 4, plan: 1, report: 3, wireframe: 0 }}
+      filter="all"
+      onFilterChange={onFilterChange}
+      onOpen={vi.fn()}
+      onImported={vi.fn()}
+    />,
+  );
+
+describe('ArtifactList toolbar', () => {
+  it('puts the filters and the files action in one row, with no title row above it', () => {
+    const { container } = renderFilled({});
+
+    const toolbars = container.querySelectorAll('[data-slot="list-toolbar"]');
+    expect(toolbars).toHaveLength(1);
+    const [toolbar] = Array.from(toolbars);
+    const tabs = screen.getByRole('tablist', { name: 'Artifact kind' });
+    const files = screen.getByRole('button', { name: FILES_ACTION });
+    expect(toolbar?.contains(tabs)).toBe(true);
+    expect(toolbar?.contains(files)).toBe(true);
+    expect(tabs.compareDocumentPosition(files) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(container.querySelector('[data-slot="pane-title-row"]')).toBeNull();
+    expect(container.querySelector('[data-slot="pane-toolbar"]')).toBeNull();
+  });
+
+  it('shares the left edge of the list: the toolbar and the list sit in the same column', () => {
+    const { container } = renderFilled({});
+
+    const toolbar = container.querySelector('[data-slot="list-toolbar"]');
+    const column = screen.getByTestId('artifact-lens-drop');
+    expect(toolbar?.parentElement).toBe(column);
+  });
+
+  it('names the files action for the eye and for the screen reader', () => {
+    vi.useFakeTimers();
+    try {
+      renderFilled({});
+      const files = screen.getByRole('button', { name: FILES_ACTION });
+
+      fireEvent.mouseEnter(files);
+      act(() => {
+        vi.advanceTimersByTime(1_000);
+      });
+      expect(screen.getByRole('tooltip').textContent).toBe(FILES_ACTION);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('shows no count on a filter with zero items and keeps it selectable', () => {
+    const onFilterChange = vi.fn();
+    renderFilled({ onFilterChange });
+
+    const wireframes = screen.getByRole('tab', { name: 'Wireframes' });
+    expect(wireframes.querySelector('[data-muted-count]')).toBeNull();
+    expect(wireframes.hasAttribute('disabled')).toBe(false);
+    expect(
+      screen.getByRole('tab', { name: /^Reports/ }).querySelector('[data-muted-count]')
+        ?.textContent,
+    ).toBe('3');
+    fireEvent.click(wireframes);
+    expect(onFilterChange).toHaveBeenCalledWith('wireframe');
   });
 });
 

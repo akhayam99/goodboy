@@ -18,15 +18,10 @@ const CONFIRM_POPOVER_PATH = 'packages/ui/src/components/ConfirmPopover.tsx';
 const CONFIRM_TAG_NAME = '[A-Za-z]*Confirm';
 const CONFIRM_IMPORT = /import\s+(?:type\s+)?\{[^}]*\b[A-Za-z]*Confirm\b[^}]*\}\s+from/;
 const FLOATING_BELOW = /\babsolute\b[^'"`]*\btop-full\b/;
-const FLOATING_ALLOWED: Readonly<Record<string, string>> = {};
 const CARD_ATTRIBUTES = /\b(?:surface|autoDisarmMs)=/;
 
 type CardParams = {
   readonly text: string;
-};
-
-type PlacementParams = CardParams & {
-  readonly path: string;
 };
 
 const cardTags = ({ text }: CardParams): ReadonlyArray<string> =>
@@ -34,11 +29,11 @@ const cardTags = ({ text }: CardParams): ReadonlyArray<string> =>
 
 const usesConfirm = ({ text }: { readonly text: string }): boolean => CONFIRM_IMPORT.test(text);
 
-const placementProblem = ({ path, text }: PlacementParams): string | null => {
+const placementProblem = ({ text }: CardParams): string | null => {
   if (!usesConfirm({ text })) {
     return null;
   }
-  if (FLOATING_BELOW.test(text) && FLOATING_ALLOWED[path] === undefined) {
+  if (FLOATING_BELOW.test(text)) {
     return 'floats a confirm with absolute top-full; use ConfirmPopover';
   }
   return null;
@@ -90,25 +85,16 @@ describe('confirm placement', () => {
       '</div>',
     ].join('\n');
 
-    expect(placementProblem({ path: 'fixture.tsx', text })).toBe(
+    expect(placementProblem({ text })).toBe(
       'floats a confirm with absolute top-full; use ConfirmPopover',
     );
-  });
-
-  it('keeps the floating allowance only for files that still float a confirm', () => {
-    const sources = productSources();
-    const stale = Object.keys(FLOATING_ALLOWED).filter(
-      (path) => !sources.some((file) => file.path === path && FLOATING_BELOW.test(file.text)),
-    );
-
-    expect(stale).toEqual([]);
   });
 
   it('puts no confirm in a floating layer beside its trigger', () => {
     const offenders = productSources()
       .filter(({ path }) => path !== CONFIRM_POPOVER_PATH)
       .flatMap(({ path, text }) => {
-        const problem = placementProblem({ path, text });
+        const problem = placementProblem({ text });
         return problem === null ? [] : [`${path}: ${problem}`];
       });
 

@@ -1,14 +1,14 @@
 import { both, heading, lens, openPalette, studio, visible, type Row } from './harness';
 
 export const FORMER_NAME_ROWS: ReadonlyArray<Row> = [
-  ...['Runs', 'Run defaults', 'Start as', 'Rules', 'Workflow rules'].map((former): Row => ({
+  ...['Runs', 'Start as', 'Rules', 'Workflow rules'].map((former): Row => ({
     name: `searching ${former} finds the run defaults on Workflows, Every run`,
     covers: ['openSettings', 'scope:workspace'],
     door: 'palette',
     open: () => openPalette(/^Run defaults are in Workflows/, former),
     lands: both(
       () => studio('Workflows'),
-      () => visible('region', 'Initiative'),
+      () => visible('region', 'New runs'),
     ),
   })),
   {

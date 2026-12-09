@@ -6,6 +6,7 @@ import type { HomeFacts } from '../../hooks/useHomeFacts';
 import { useMergedWeek } from '../../hooks/useMergedWeek';
 import { openBoard } from '../../openBoard';
 import { openSessionPlace } from '../../openSessionPlace';
+import { badgeCountOf } from '../../reads/badgeCountOf';
 import { HeroNumber } from '../../WidgetCard/HeroNumber';
 import { MoreLink } from '../../WidgetCard/MoreLink';
 import { WidgetCard } from '../../WidgetCard';
@@ -32,7 +33,7 @@ export const MergedThisWeek = ({ facts, size }: Props) => {
       id="mergedThisWeek"
       title={HOME_WIDGETS.mergedThisWeek.title}
       icon={CONCEPT_ICONS.merge}
-      count={facts.isLoading ? 0 : week.rows.length}
+      count={badgeCountOf({ count: week.rows.length, size, isLoading: facts.isLoading })}
       footer={extra > 0 ? <MoreLink count={extra} onOpen={openBoard} /> : undefined}
     >
       {facts.isLoading ? (

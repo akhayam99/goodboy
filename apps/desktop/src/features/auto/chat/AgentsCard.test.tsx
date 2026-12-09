@@ -8,8 +8,17 @@ vi.mock('@tauri-apps/api/event', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { EMPTY_DURATION_HISTORY } from '@goodboy/core/estimates';
 import type { AutoDelegation } from '@goodboy/db';
-import type { Agent, AgentId, TelemetryRecord } from '@goodboy/types';
+import {
+  brandId,
+  type Agent,
+  type AgentId,
+  type IsoDateTime,
+  type MeasuredTurnSpan,
+  type TelemetryRecord,
+  type WorkspaceId,
+} from '@goodboy/types';
 import { formatUsd } from '@goodboy/ui';
 import { leadSpendOf } from '../../session/timeline/leadSpendOf';
 import { ToastProvider } from '../../../shared/components/Toast';
@@ -20,6 +29,8 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import { ObjectMenuProvider } from '../../actions/components/ObjectMenuProvider';
+import { agentKindPalette } from '../../session/agent-kind';
+import { WorkTimeProvider } from '../../workTreeModel/components/WorkTimeProvider';
 import { aDelegation, aView, FIXTURE_SESSION } from '../testing/autoViewFixtures';
 import { AutoDelegationLines } from './AutoDelegationLines';
 import { AutoTurnCard } from './AutoTurnCard';
@@ -79,24 +90,33 @@ const doneOf = ({ count }: { readonly count: number }): ReadonlyArray<AutoDelega
 type MountParams = {
   readonly delegations: ReadonlyArray<AutoDelegation>;
   readonly onOpenChild?: (agentId: AgentId) => void;
+  readonly spans?: ReadonlyArray<MeasuredTurnSpan>;
 };
 
-const aCard = ({ delegations, onOpenChild = vi.fn() }: MountParams) => {
+const WORKSPACE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
+
+const aCard = ({ delegations, onOpenChild = vi.fn(), spans = [] }: MountParams) => {
   const view = aView({ phase: 'waiting', delegations: [...delegations] });
-  useAppStore.setState({ autoTreeViews: { [FIXTURE_SESSION]: [view] } });
+  useAppStore.setState({
+    autoTreeViews: { [FIXTURE_SESSION]: [view] },
+    sessionTurnSpans: { [FIXTURE_SESSION]: spans },
+    workspaceDurationHistory: { [WORKSPACE]: EMPTY_DURATION_HISTORY },
+  });
   return (
     <ToastProvider>
       <ObjectMenuProvider>
-        <AutoTurnCard view={view} delegations={delegations} agents={[]}>
-          <AutoDelegationLines
-            sessionId={FIXTURE_SESSION}
-            view={view}
-            delegations={delegations}
-            agents={[]}
-            onOpenChild={onOpenChild}
-            onOpenArtifact={vi.fn()}
-          />
-        </AutoTurnCard>
+        <WorkTimeProvider sessionId={FIXTURE_SESSION} workspaceId={WORKSPACE}>
+          <AutoTurnCard view={view} delegations={delegations} agents={[]}>
+            <AutoDelegationLines
+              sessionId={FIXTURE_SESSION}
+              view={view}
+              delegations={delegations}
+              agents={[]}
+              onOpenChild={onOpenChild}
+              onOpenArtifact={vi.fn()}
+            />
+          </AutoTurnCard>
+        </WorkTimeProvider>
       </ObjectMenuProvider>
     </ToastProvider>
   );
@@ -135,14 +155,16 @@ describe('the agents card', () => {
     expect(screen.queryByText(`0 of ${count} done`)).not.toBeNull();
   });
 
-  it('shows the state, the role, the title, and no model on the row', () => {
+  it('shows the role, the title and the state at the end of the row', () => {
     show({ delegations: runningOf({ count: 1 }) });
 
     const row = firstRow();
     expect(within(row).queryByRole('img', { name: 'Running' })).not.toBeNull();
     expect(within(row).queryByText('Implementer')).not.toBeNull();
     expect(within(row).queryByText('work for impl-0')).not.toBeNull();
-    expect(row.textContent).not.toMatch(/Opus|Claude/);
+    const cells = [...(row.querySelector('[data-card-inset]')?.children ?? [])];
+    expect(cells.at(0)?.hasAttribute('data-agents-role')).toBe(true);
+    expect(cells.at(-1)?.getAttribute('data-agents-state')).toBe('running');
   });
 
   it('shows the last summary once the agent is done and counts it in the head', () => {
@@ -392,6 +414,290 @@ describe('the fold of a settled card', () => {
 
     expect(document.querySelectorAll('[data-agents-row]')).toHaveLength(8);
     expect(screen.queryByRole('button', { name: /finished/ })).toBeNull();
+  });
+});
+
+describe('the left edge of a card', () => {
+  const pushedOf = ({ key }: { readonly key: string }): AutoDelegation =>
+    aDelegation({
+      key,
+      role: 'scribe',
+      state: 'settled',
+      outcome: 'completed',
+      settledAt: 1_000,
+      result: {
+        schemaVersion: 1,
+        declared: { completion: 'done', summary: 'Opened nothing.' },
+        verified: {
+          publish: {
+            mode: 'push',
+            state: 'pushed',
+            branch: 'ak/ledger-export',
+            sha: 'abc1234',
+            isConfirmed: true,
+          },
+        },
+      },
+    });
+
+  const insetOf = ({ selector }: { readonly selector: string }): Element | null =>
+    document.querySelector(selector)?.closest('[data-card-inset]') ?? null;
+
+  it('keeps the pushed row inside the inset the agent rows use', () => {
+    show({ delegations: [...runningOf({ count: 1 }), pushedOf({ key: 'ship' })] });
+
+    expect(screen.queryByText('Pushed ak/ledger-export at abc1234')).not.toBeNull();
+    expect(insetOf({ selector: '[data-publish-mark]' })).not.toBeNull();
+    expect(insetOf({ selector: '[data-agents-role]' })).not.toBeNull();
+    expect(insetOf({ selector: '[data-agents-strip] [data-segment]' })).not.toBeNull();
+    expect(insetOf({ selector: '[data-agents-progress]' })).not.toBeNull();
+  });
+
+  it('puts the dot of a pushed row in the cell the agent marks use', () => {
+    show({ delegations: [...runningOf({ count: 1 }), pushedOf({ key: 'ship' })] });
+
+    const cell = document.querySelector('[data-publish-mark]');
+    const mark = document.querySelector('[data-agents-role]');
+    expect(cell?.hasAttribute('data-card-mark-cell')).toBe(true);
+    expect(mark?.hasAttribute('data-card-mark-cell')).toBe(true);
+  });
+
+  it('keeps the reply line on the same inset', () => {
+    const delegations = doneOf({ count: 8 });
+    const view = aView({ phase: 'waiting', delegations: [...delegations] });
+    const reply = {
+      key: 'r1',
+      text: 'Approved plan v1',
+      at: brandId<IsoDateTime>({ value: '2026-12-07T18:42:00.000Z' }),
+    };
+    render(
+      <ToastProvider>
+        <ObjectMenuProvider>
+          <AutoTurnCard view={view} delegations={delegations} agents={[]} replies={[reply]}>
+            <AutoDelegationLines
+              sessionId={FIXTURE_SESSION}
+              view={view}
+              delegations={delegations}
+              agents={[]}
+              onOpenChild={vi.fn()}
+              onOpenArtifact={vi.fn()}
+            />
+          </AutoTurnCard>
+        </ObjectMenuProvider>
+      </ToastProvider>,
+    );
+
+    expect(insetOf({ selector: '[data-card-reply] time' })).not.toBeNull();
+  });
+});
+
+describe('which agent did what', () => {
+  const MINUTE_MS = 60_000;
+
+  type SpanParams = {
+    readonly key: string;
+    readonly provider: MeasuredTurnSpan['provider'];
+    readonly model: string;
+  };
+
+  const spanOf = ({ key, provider, model }: SpanParams): MeasuredTurnSpan => ({
+    agentId: brandId<AgentId>({ value: `agent-${key}` }),
+    parentAgentId: null,
+    agentStatus: null,
+    workflowRunId: null,
+    isOrchestratedRunDone: false,
+    stepRole: 'implementer',
+    provider,
+    model,
+    effort: null,
+    startedAtMs: 0,
+    endedAtMs: 2 * MINUTE_MS,
+    endReason: 'succeeded',
+    costUsd: null,
+    touchedMountIds: null,
+  });
+
+  const done = ({ key, role }: { readonly key: string; readonly role: string }) =>
+    specOf({
+      key,
+      role,
+      state: 'settled',
+      outcome: 'completed',
+      summary: `Finished ${key} in ledger-core.`,
+    });
+
+  const rowOf = ({ key }: { readonly key: string }): HTMLElement => {
+    const row = document.querySelector<HTMLElement>(`[data-agents-row="delegation-${key}"]`);
+    if (row === null) {
+      throw new Error(`The card drew no row for ${key}.`);
+    }
+    return row;
+  };
+
+  const segmentOf = ({ key }: { readonly key: string }): HTMLElement => {
+    const segment = document.querySelector<HTMLElement>(`[data-segment-hit="delegation-${key}"]`);
+    if (segment === null) {
+      throw new Error(`The strip drew no segment for ${key}.`);
+    }
+    return segment;
+  };
+
+  it('gives two roles their own hue and icon, shared by the row and its segment', () => {
+    show({
+      delegations: [
+        done({ key: 'impl', role: 'implementer' }),
+        done({ key: 'fix', role: 'ci-fixer' }),
+      ],
+    });
+
+    const roleCellOf = ({ key }: { readonly key: string }): HTMLElement => {
+      const cell = rowOf({ key }).querySelector<HTMLElement>('[data-agents-role]');
+      if (cell === null) {
+        throw new Error(`The row of ${key} drew no role mark.`);
+      }
+      return cell;
+    };
+    const implCell = roleCellOf({ key: 'impl' });
+    const fixCell = roleCellOf({ key: 'fix' });
+
+    expect(implCell.getAttribute('data-agents-role')).toBe('implementer');
+    expect(fixCell.getAttribute('data-agents-role')).toBe('ci-fixer');
+    expect(agentKindPalette({ kind: 'implementer' }).fg).not.toBe(
+      agentKindPalette({ kind: 'ci-fixer' }).fg,
+    );
+    expect(agentKindPalette({ kind: 'implementer' }).icon).not.toBe(
+      agentKindPalette({ kind: 'ci-fixer' }).icon,
+    );
+    expect(implCell.querySelector('svg')).not.toBeNull();
+    expect(implCell.querySelector('svg')?.outerHTML).not.toBe(
+      fixCell.querySelector('svg')?.outerHTML,
+    );
+    expect(
+      segmentOf({ key: 'impl' }).querySelector('[data-segment]')?.getAttribute('data-hue'),
+    ).toBe(implCell.getAttribute('data-agents-role'));
+    expect(
+      segmentOf({ key: 'fix' }).querySelector('[data-segment]')?.getAttribute('data-hue'),
+    ).toBe(fixCell.getAttribute('data-agents-role'));
+  });
+
+  it('lights the segment of a hovered or focused row, and the row of a hovered segment', () => {
+    show({
+      delegations: [
+        done({ key: 'impl', role: 'implementer' }),
+        done({ key: 'fix', role: 'ci-fixer' }),
+      ],
+    });
+
+    expect(segmentOf({ key: 'impl' }).getAttribute('data-linked')).toBe('false');
+
+    fireEvent.mouseEnter(rowOf({ key: 'impl' }));
+
+    expect(segmentOf({ key: 'impl' }).getAttribute('data-linked')).toBe('true');
+    expect(segmentOf({ key: 'fix' }).getAttribute('data-linked')).toBe('false');
+    expect(rowOf({ key: 'impl' }).getAttribute('data-linked')).toBe('true');
+
+    fireEvent.mouseLeave(rowOf({ key: 'impl' }));
+
+    expect(segmentOf({ key: 'impl' }).getAttribute('data-linked')).toBe('false');
+
+    fireEvent.focus(rowOf({ key: 'fix' }));
+
+    expect(segmentOf({ key: 'fix' }).getAttribute('data-linked')).toBe('true');
+
+    fireEvent.blur(rowOf({ key: 'fix' }));
+    fireEvent.mouseEnter(segmentOf({ key: 'impl' }));
+
+    expect(rowOf({ key: 'impl' }).getAttribute('data-linked')).toBe('true');
+    expect(rowOf({ key: 'fix' }).getAttribute('data-linked')).toBe('false');
+  });
+
+  it('shows the provider and model each agent really ran with, from its run record', () => {
+    show({
+      delegations: [
+        done({ key: 'impl', role: 'implementer' }),
+        done({ key: 'test', role: 'tester' }),
+      ],
+      spans: [
+        spanOf({ key: 'impl', provider: 'codex', model: 'gpt-5.5' }),
+        spanOf({ key: 'test', provider: 'anthropic', model: 'claude-sonnet-5-5' }),
+      ],
+    });
+
+    const modelOf = ({ key }: { readonly key: string }) =>
+      rowOf({ key }).querySelector('[data-agents-model]')?.textContent;
+    expect(modelOf({ key: 'impl' })).toBe('Codex · GPT-5.5');
+    expect(modelOf({ key: 'test' })).toBe('Claude · Sonnet 5.5');
+  });
+
+  it('prefers the run record to the routing, and shows the routing before any run exists', () => {
+    show({
+      delegations: [
+        specOf({ key: 'impl', role: 'implementer', state: 'running' }),
+        aDelegation({
+          key: 'rev',
+          role: 'reviewer',
+          state: 'running',
+          routing: { provider: 'codex', model: 'gpt-5.5' },
+        }),
+      ],
+      spans: [spanOf({ key: 'impl', provider: 'codex', model: 'gpt-5.5' })],
+    });
+
+    const modelOf = ({ key }: { readonly key: string }) =>
+      rowOf({ key }).querySelector('[data-agents-model]')?.textContent;
+    expect(modelOf({ key: 'impl' })).toBe('Codex · GPT-5.5');
+    expect(modelOf({ key: 'rev' })).toBe('Codex · GPT-5.5');
+  });
+
+  it('shows the provider alone when the record has no model', () => {
+    show({
+      delegations: [
+        aDelegation({
+          key: 'impl',
+          role: 'implementer',
+          state: 'running',
+          routing: { provider: 'codex', model: null },
+        }),
+      ],
+    });
+
+    expect(firstRow().querySelector('[data-agents-model]')?.textContent).toBe('Codex');
+  });
+
+  it('shows nothing guessed when no provider is recorded', () => {
+    show({
+      delegations: [
+        aDelegation({
+          key: 'impl',
+          role: 'implementer',
+          state: 'running',
+          routing: { provider: null, model: null },
+        }),
+      ],
+    });
+
+    expect(firstRow().querySelector('[data-agents-model]')?.textContent).toBe('');
+  });
+
+  it('puts a failed agent as its reason on the row and its state at the end', () => {
+    show({
+      delegations: [
+        specOf({
+          key: 'impl',
+          role: 'implementer',
+          state: 'settled',
+          outcome: 'failed',
+          summary: 'github.com not reachable',
+        }),
+      ],
+    });
+
+    const row = firstRow();
+    expect(within(row).queryByText(/^Failed: .*github\.com not reachable/)).not.toBeNull();
+    const end = row.querySelector('[data-agents-state]');
+    expect(end?.getAttribute('data-agents-state')).toBe('failed');
+    expect(end?.textContent).toBe('Failed');
+    expect(end?.nextElementSibling).toBeNull();
   });
 });
 

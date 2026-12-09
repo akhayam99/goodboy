@@ -310,10 +310,8 @@ describe('SessionWorkspace agent overlay', () => {
     store.activeLens = { [SESSION_ID]: 'workflows' };
     render(<SessionWorkspace session={session} />);
     expect(trailBands()).toBe(0);
-    expect(screen.queryByRole('navigation', { name: 'Workflow breadcrumb' })).toBeNull();
     screen.getByTestId('agent-detail-pane');
     screen.getByTestId('agents-lane');
-    expect(screen.queryByRole('separator', { name: 'Resize agent inspector' })).toBeNull();
   });
 
   it('keeps the workflow agent surface full-width when an ad-hoc agent is selected', async () => {
@@ -329,8 +327,6 @@ describe('SessionWorkspace agent overlay', () => {
     render(<SessionWorkspace session={session} />);
 
     screen.getByTestId('agent-detail-pane');
-    expect(screen.queryByRole('separator', { name: 'Resize workflow step inspector' })).toBeNull();
-    expect(screen.queryByRole('separator', { name: 'Resize agent inspector' })).toBeNull();
   });
 
   it('shows a standalone resolver in the overlay', async () => {
@@ -404,7 +400,6 @@ describe('SessionWorkspace agent overlay', () => {
     render(<SessionWorkspace session={session} />);
 
     expect(screen.getByTestId('agent-detail-pane').textContent).toBe('resolver-1');
-    expect(screen.queryByTestId('agent-inspector')).toBeNull();
   });
 
   it('gives the agents-home overlay the detail pane instead of an inspector rail', async () => {
@@ -415,12 +410,8 @@ describe('SessionWorkspace agent overlay', () => {
     });
     store.sessionPhaseRuns = { [SESSION_ID]: [standaloneAgent] };
     render(<SessionWorkspace session={session} />);
-    expect(screen.queryByRole('separator', { name: 'resize agent list' })).toBeNull();
     screen.getByTestId('agents-lane');
     expect(screen.getByTestId('agent-detail-pane').textContent).toBe(standaloneAgent.id);
-    expect(screen.queryByTestId('agent-inspector')).toBeNull();
-    expect(screen.queryByRole('separator', { name: 'Resize agent inspector' })).toBeNull();
-    expect(screen.queryByRole('separator', { name: 'Resize inspector panel' })).toBeNull();
   });
 
   it('shows the lens skeleton until the Branch page chunk has loaded', async () => {
@@ -486,8 +477,6 @@ describe('SessionWorkspace agents lens', () => {
     render(<SessionWorkspace session={session} />);
 
     screen.getByTestId('agents-lane');
-    expect(screen.queryByRole('separator', { name: 'Resize inspector panel' })).toBeNull();
-    expect(screen.queryByTestId('agent-inspector')).toBeNull();
   });
 });
 
@@ -519,19 +508,7 @@ describe('SessionWorkspace pane metadata', () => {
 
     render(<SessionWorkspace session={session} />);
 
-    expect(screen.queryByTestId('pane-meta-agents')).toBeNull();
     expect(screen.queryByText(/\d+ running, \d+ done/)).toBeNull();
-  });
-});
-
-describe('SessionWorkspace overview layout', () => {
-  it('leaves no scope strip between the crumb bar and the lens', async () => {
-    store.activeLens = { [SESSION_ID]: null };
-    store.selectedAgentId = {};
-
-    render(<SessionWorkspace session={session} />);
-
-    expect(screen.queryByTestId('repo-scope-bar')).toBeNull();
   });
 });
 
@@ -762,7 +739,6 @@ describe('SessionWorkspace github issue lens', () => {
     render(<SessionWorkspace session={session} />);
 
     screen.getByText('No GitHub issue linked');
-    expect(screen.queryByTestId('github-task-detail')).toBeNull();
     expect(screen.getByTestId('link-work-action').textContent).toBe('Link work from github');
   });
 

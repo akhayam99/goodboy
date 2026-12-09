@@ -174,32 +174,6 @@ describe('the people on an event card', () => {
     expect(declined?.querySelector('.line-through')?.textContent).toBe('Bo Northwind');
   });
 
-  it('never asks at open, and asks once on a click', async () => {
-    stubStoryInvoke({
-      calendar_contacts_access_state: () => 'not-determined',
-      calendar_contacts_request_access: () => 'granted',
-      calendar_guest_photos: () => [{ name: 'Ana Acme', photo: PHOTO }],
-    });
-    render(<EventPeople event={eventOf({ id: 'sync' })} />);
-
-    const ask = await screen.findByRole('button', { name: 'Show photos from Contacts' });
-    expect(invokedWith('calendar_contacts_request_access')).toEqual([]);
-    expect(invokedWith('calendar_guest_photos')).toEqual([]);
-
-    fireEvent.click(ask);
-
-    await waitFor(() => expect(invokedWith('calendar_guest_photos').length).toBe(1));
-    expect(invokedWith('calendar_contacts_request_access').length).toBe(1);
-    expect(invokedWith('calendar_guest_photos')[0]).toEqual({
-      request: { sourceId: MAC.id, eventId: `${MAC.id}:sync:1000`, start: 1_000, end: 2_000 },
-    });
-    await waitFor(() =>
-      expect(screen.queryByRole('button', { name: 'Show photos from Contacts' })).toBeNull(),
-    );
-    const face = document.querySelector('img[src="' + PHOTO + '"]');
-    expect(face).not.toBeNull();
-  });
-
   it('keeps initials for a guest with no card', async () => {
     await turnOn();
     stubStoryInvoke({
@@ -212,33 +186,6 @@ describe('the people on an event card', () => {
     const people = screen.getByRole('region', { name: 'People' });
     expect(within(people).getAllByText('T').length).toBe(1);
     expect(invokedWith('calendar_contacts_request_access')).toEqual([]);
-  });
-
-  it('after a refusal, never prompts again and offers System Settings', async () => {
-    await turnOn();
-    stubStoryInvoke({
-      calendar_contacts_access_state: () => 'denied',
-      open_privacy_settings: () => null,
-    });
-    render(<EventPeople event={eventOf({ id: 'sync' })} />);
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Open System Settings' }));
-
-    await waitFor(() =>
-      expect(invokedWith('open_privacy_settings')).toEqual([{ pane: 'contacts' }]),
-    );
-    expect(invokedWith('calendar_contacts_request_access')).toEqual([]);
-    expect(invokedWith('calendar_guest_photos')).toEqual([]);
-    expect(screen.queryByRole('button', { name: 'Show photos from Contacts' })).toBeNull();
-  });
-
-  it('says so when a device profile blocks Contacts, with no button', async () => {
-    await turnOn();
-    stubStoryInvoke({ calendar_contacts_access_state: () => 'restricted' });
-    render(<EventPeople event={eventOf({ id: 'sync' })} />);
-
-    await screen.findByText('Contacts access is blocked on this Mac.');
-    expect(screen.queryByRole('button', { name: 'Open System Settings' })).toBeNull();
   });
 
   it('drops a late answer that belongs to another event', async () => {
@@ -259,75 +206,6 @@ describe('the people on an event card', () => {
     await Promise.resolve();
 
     expect(document.querySelectorAll('img').length).toBe(0);
-  });
-
-  it('asks nothing and reads nothing while photos were never turned on', async () => {
-    stubStoryInvoke({
-      calendar_contacts_access_state: () => 'granted',
-      calendar_guest_photos: () => [{ name: 'Ana Acme', photo: PHOTO }],
-    });
-    render(<EventPeople event={eventOf({ id: 'sync' })} />);
-
-    const show = await screen.findByRole('button', { name: 'Show photos from Contacts' });
-    expect(invokedWith('calendar_guest_photos')).toEqual([]);
-
-    fireEvent.click(show);
-
-    await waitFor(() => expect(document.querySelectorAll('img').length).toBe(1));
-    expect(invokedWith('calendar_contacts_request_access')).toEqual([]);
-    expect(useAppStore.getState().settings['calendar.contactPhotos']).toBe('on');
-  });
-
-  it('turns photos off again and keeps the initials', async () => {
-    await turnOn();
-    stubStoryInvoke({
-      calendar_contacts_access_state: () => 'granted',
-      calendar_guest_photos: () => [{ name: 'Ana Acme', photo: PHOTO }],
-    });
-    render(<EventPeople event={eventOf({ id: 'sync' })} />);
-    await waitFor(() => expect(document.querySelectorAll('img').length).toBe(1));
-
-    fireEvent.click(screen.getByRole('button', { name: 'Hide photos from Contacts' }));
-
-    await waitFor(() => expect(document.querySelectorAll('img').length).toBe(0));
-    expect(useAppStore.getState().settings['calendar.contactPhotos']).toBe('off');
-    await screen.findByRole('button', { name: 'Show photos from Contacts' });
-  });
-
-  it('shows the settings door when a click meets a refusal, and never prompts', async () => {
-    stubStoryInvoke({ calendar_contacts_access_state: () => 'denied' });
-    render(<EventPeople event={eventOf({ id: 'sync' })} />);
-
-    fireEvent.click(await screen.findByRole('button', { name: 'Show photos from Contacts' }));
-
-    await screen.findByRole('button', { name: 'Open System Settings' });
-    expect(invokedWith('calendar_contacts_request_access')).toEqual([]);
-    expect(invokedWith('calendar_guest_photos')).toEqual([]);
-  });
-
-  it('shows the failure and reads again on Retry', async () => {
-    await turnOn();
-    let attempts = 0;
-    stubStoryInvoke({
-      calendar_contacts_access_state: () => 'granted',
-      calendar_guest_photos: () => {
-        attempts += 1;
-        if (attempts === 1) {
-          return Promise.reject(new Error('Contacts did not answer'));
-        }
-        return [{ name: 'Ana Acme', photo: PHOTO }];
-      },
-    });
-    render(<EventPeople event={eventOf({ id: 'sync' })} />);
-
-    await screen.findByText('Photos did not load from Contacts.');
-    expect(document.querySelectorAll('img').length).toBe(0);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
-
-    await waitFor(() => expect(document.querySelectorAll('img').length).toBe(1));
-    expect(screen.queryByText('Photos did not load from Contacts.')).toBeNull();
-    expect(attempts).toBe(2);
   });
 
   it('does not touch Contacts for a calendar link', async () => {

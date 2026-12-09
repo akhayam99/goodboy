@@ -246,7 +246,7 @@ describe('BranchesPage', () => {
 
   it('deletes a merged branch at once, lists it as recently deleted and undoes it', async () => {
     renderPage();
-    const list = screen.getByRole('region', { name: 'Branches' });
+    const list = screen.getByRole('region', { name: 'Branch cleanup' });
     fireEvent.click(await within(list).findByRole('button', { name: 'Delete' }));
 
     await screen.findByText('Deleted 1 branch. Each one can be restored for 14 days.');
@@ -270,7 +270,7 @@ describe('BranchesPage', () => {
       }),
     ]);
     renderPage();
-    const list = screen.getByRole('region', { name: 'Branches' });
+    const list = screen.getByRole('region', { name: 'Branch cleanup' });
     await within(list).findByText('goodboy/ledger-close');
     expect(within(list).queryByText('ines/fx-cache-experiment')).toBeNull();
 
@@ -297,7 +297,7 @@ describe('BranchesPage', () => {
       }),
     ]);
     renderPage();
-    const list = screen.getByRole('region', { name: 'Branches' });
+    const list = screen.getByRole('region', { name: 'Branch cleanup' });
     await within(list).findByText('goodboy/ledger-close');
 
     const cells = list.querySelectorAll('[data-cell="action"]');
@@ -309,7 +309,7 @@ describe('BranchesPage', () => {
   it('selects every branch in view with the select all key and clears with Escape', async () => {
     seedBranches([branch(), branch({ name: 'goodboy/rates-cache', sha: 'sha-rates' })]);
     renderPage();
-    const list = screen.getByRole('region', { name: 'Branches' });
+    const list = screen.getByRole('region', { name: 'Branch cleanup' });
     fireEvent.mouseOver(await within(list).findByText('goodboy/rates-cache'));
 
     pressShortcut({ id: 'selection.toggle', target: window });
@@ -360,7 +360,7 @@ describe('BranchesPage', () => {
     renderPage();
     const group = await openRecentlyDeleted();
     await within(group).findByText('goodboy/fee-rounding');
-    const list = screen.getByRole('region', { name: 'Branches' });
+    const list = screen.getByRole('region', { name: 'Branch cleanup' });
     within(list).getByText('Reconcile the ledger close');
 
     const cellsOf = (row: Element) =>

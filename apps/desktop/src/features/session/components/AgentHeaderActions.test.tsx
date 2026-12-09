@@ -60,7 +60,7 @@ afterEach(cleanup);
 
 const renderFor = (agent: Agent, onDeleted = vi.fn()) => {
   seedActionState({ useAppStore, seed: { agents: [agent], mounts: [mountFixture()] } });
-  render(<AgentHeaderActions agent={agent} sessionId={SESSION} allowStop onDeleted={onDeleted} />);
+  render(<AgentHeaderActions agent={agent} sessionId={SESSION} onDeleted={onDeleted} />);
   return { onDeleted };
 };
 
@@ -142,7 +142,7 @@ describe('AgentHeaderActions', () => {
     );
   });
 
-  it('shows Stop only while a turn runs', () => {
+  it('keeps Stop out of the header while a turn runs', () => {
     const agent = agentFixture({ status: 'running' });
     seedActionState({
       useAppStore,
@@ -158,10 +158,7 @@ describe('AgentHeaderActions', () => {
         },
       },
     });
-    render(<AgentHeaderActions agent={agent} sessionId={SESSION} allowStop />);
-    expect(screen.getByRole('button', { name: 'Stop' })).toBeDefined();
-    cleanup();
-    renderFor(agentFixture({ status: 'completed' }));
+    render(<AgentHeaderActions agent={agent} sessionId={SESSION} />);
     expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull();
   });
 

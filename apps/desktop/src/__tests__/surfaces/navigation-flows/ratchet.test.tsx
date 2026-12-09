@@ -64,6 +64,7 @@ const EXEMPT: Readonly<Record<string, string>> = {
   openSessionAgents: 'loads the full agent rows of a session on open, a read, not a page',
   openCommentRunStart:
     'opens the start form inside the comment drawer already on screen, not a page',
+  openMeetingDrawer: 'opens the meeting drawer beside the calendar from an event, not a page',
   openThreadId: 'a field of the comment run start slice, not an action',
   openMountRequest:
     'the registry verb behind the pull request link of the retired Overview mount rows; the worktree level entry opens the page through navigate',

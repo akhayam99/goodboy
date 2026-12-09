@@ -34,7 +34,7 @@ const GUTTER_CLASS: Readonly<Record<number, string>> = {
 };
 
 const LINE_CLASS =
-  'flex gap-4 px-3 before:shrink-0 before:select-none before:text-right before:text-faint-foreground before:content-[counter(source-line)] before:[counter-increment:source-line]';
+  'flex gap-default px-3 before:shrink-0 before:select-none before:text-right before:text-faint-foreground before:content-[counter(source-line)] before:[counter-increment:source-line]';
 
 type TextParams = {
   readonly text: string;
@@ -132,7 +132,7 @@ export const SourceView = ({ text, path, isWrapped, line: targetLine }: Props) =
   );
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-2 px-4 pb-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-tight px-default pb-default">
       {plainReason === null ? null : (
         <p className="text-meta text-muted-foreground">{plainReason}</p>
       )}

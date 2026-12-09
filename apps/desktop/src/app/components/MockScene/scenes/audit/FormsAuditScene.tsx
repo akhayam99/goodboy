@@ -1,11 +1,10 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { PageColumn } from '@goodboy/ui';
-import type { ProjectId, SessionBudget, WorkflowRun } from '@goodboy/types';
+import type { ProjectId, SessionBudget } from '@goodboy/types';
 import { CreatePrPanel } from '../../../../../features/integrations/github/components/PullRequest/CreatePrPanel';
 import { CreateMrForm } from '../../../../../features/integrations/gitlab/MergeRequest/MrDetailPanel/CreateMrForm';
 import { NewWorkspaceForm } from '../../../../../shared/components/NewWorkspaceForm';
 import { StartRun } from '../../../../../features/session/components/StartRun/StartRun';
-import { RunSpendLimitPopover } from '../../../../../features/workflows/components/RunSpendLimitPopover';
 import { SpendLimitEditor } from '../../../../../features/budget/components/SessionSpendPopover/SpendLimitEditor';
 import { ScriptEditor } from '../../../../../features/scripts/components/ScriptEditor';
 import { SavedStepEditor } from '../../../../../features/workflows/components/WorkflowStudio/SavedStepsList/SavedStepEditor';
@@ -27,7 +26,6 @@ const FORM_KEYS = [
   'mr',
   'link',
   'agent',
-  'spend-run',
   'spend-session',
   'script',
   'saved-step',
@@ -48,13 +46,6 @@ const noop = () => undefined;
 
 const LEDGER_ID = 'mock-forms-project-ledger-core' as ProjectId;
 const RELAY_ID = 'mock-forms-project-notify-relay' as ProjectId;
-
-const RUN = {
-  id: 'mock-forms-run-settlement',
-  sessionId: SESSION_ID,
-  spendLimitUsd: 12.5,
-  spendLimitMode: 'pause',
-} as unknown as WorkflowRun;
 
 const LIMIT = { softCapUsd: 20, onExceed: 'pause', warnRatio: 0.8 } as unknown as SessionBudget;
 
@@ -100,14 +91,6 @@ const renderForm = ({ form }: { form: FormKey }): ReactNode => {
         <PageColumn className="flex flex-col gap-6 py-8">
           <div className="flex justify-center">
             <StartRun workspaceId={WORKSPACE_ID} sessionId={SESSION_ID} />
-          </div>
-        </PageColumn>
-      );
-    case 'spend-run':
-      return (
-        <PageColumn className="flex flex-col gap-6 py-8">
-          <div className="flex justify-center">
-            <RunSpendLimitPopover sessionId={SESSION_ID} run={RUN} variant="meta" />
           </div>
         </PageColumn>
       );

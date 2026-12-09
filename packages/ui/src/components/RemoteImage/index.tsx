@@ -30,7 +30,7 @@ type State =
   | { readonly kind: 'failed'; readonly reason: string };
 
 const BLOCK_CLASS =
-  'flex items-start gap-3 rounded-lg border border-dashed border-border-soft bg-elevated px-3 py-3 text-left';
+  'flex items-start gap-tight rounded-lg border border-dashed border-border-soft bg-elevated p-default text-left';
 
 const HOST_CLASS = 'rounded-sm bg-muted px-1 font-mono text-[0.9em] text-foreground';
 

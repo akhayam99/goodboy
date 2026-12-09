@@ -107,7 +107,7 @@ export const BranchSwitchPanel = ({ sessionId, mountId, onDone }: Props) => {
   };
 
   return (
-    <div className="flex w-96 flex-col gap-3 p-4">
+    <div className="flex w-96 flex-col gap-default p-default">
       <div className="flex flex-col gap-0.5">
         <span className="text-heading text-foreground">Switch branch</span>
         <span className="text-meta text-muted-foreground">

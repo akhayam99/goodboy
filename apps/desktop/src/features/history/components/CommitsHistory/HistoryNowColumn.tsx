@@ -40,7 +40,7 @@ export const HistoryNowColumn = ({
   renderRow,
   onKeyDown,
 }: Props) => (
-  <div className="flex min-w-0 flex-col gap-2" onKeyDown={onKeyDown}>
+  <div className="flex min-w-0 flex-col gap-tight" onKeyDown={onKeyDown}>
     <p data-history-count="" data-list-heading="" className="text-meta text-muted-foreground">
       {countNoun({ count: rows.length, one: 'commit' })}
     </p>

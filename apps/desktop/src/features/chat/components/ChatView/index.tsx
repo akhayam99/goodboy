@@ -57,7 +57,6 @@ import { turnStateOf } from './turnStateOf';
 import { waitingForOf } from './waitingForOf';
 import { useTurnEndAnnouncement } from './useTurnEndAnnouncement';
 import type { OpenTranscriptAt } from '../../openTranscriptAt';
-import type { ComposerControlSlots } from '../ChatInput/composerControlSlots';
 import type { ConversationStop } from '../../../../shared/types/conversationStop';
 
 type Props = {
@@ -71,7 +70,6 @@ type Props = {
   readonly briefLabel?: string;
   readonly insertions?: ReadonlyArray<TranscriptInsertion>;
   readonly composerLead?: ReactNode;
-  readonly controlSlots?: ComposerControlSlots;
   readonly mode?: ChatViewMode;
   readonly onOpenTranscript?: OpenTranscriptAt;
   readonly composerStop?: ConversationStop | null;
@@ -91,7 +89,6 @@ export const ChatView = ({
   briefLabel,
   insertions,
   composerLead,
-  controlSlots,
   mode = 'record',
   onOpenTranscript,
   composerStop = null,
@@ -578,7 +575,6 @@ export const ChatView = ({
             stop: composerStop,
             failure: dockFailure,
           }}
-          {...(controlSlots !== undefined && { controlSlots })}
         />
       ) : null}
     </div>

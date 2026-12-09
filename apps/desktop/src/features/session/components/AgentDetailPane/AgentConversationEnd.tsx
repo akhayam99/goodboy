@@ -13,7 +13,7 @@ import { classifyAgent } from '../../agent-kind';
 import { AgentFollowUps } from './AgentFollowUps';
 import { DelegationLines } from './DelegationLines';
 import { useAutoMembership } from '../../../auto/useAutoMembership';
-import { agentFollowUpMoves } from '../../followUpMoves';
+import { followUpKindsOf } from '../../followUpMoves';
 import { selectFollowUpChildren } from './followUpChildren';
 
 type Props = {
@@ -51,9 +51,7 @@ export const AgentConversationEnd = ({ session, agent }: Props) => {
     () =>
       selectFollowUpChildren({
         spawned: children,
-        kinds: agentFollowUpMoves({ sourceKind: kind, isInAutoTree: membership.isMember }).map(
-          (move) => move.kind,
-        ),
+        kinds: followUpKindsOf({ sourceKind: kind, isInAutoTree: membership.isMember }),
       }),
     [children, kind, membership.isMember],
   );
@@ -70,7 +68,7 @@ export const AgentConversationEnd = ({ session, agent }: Props) => {
   const isRecordedOutcome = !outcome.isFromReply && outcome.text !== '' && !hasClosingReply;
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="flex min-w-0 flex-col gap-default">
       <DelegationLines sessionId={session.id} agents={delegated} />
       {isRecordedOutcome ? (
         <Band inset="content" label="Outcome" headingLevel={2}>

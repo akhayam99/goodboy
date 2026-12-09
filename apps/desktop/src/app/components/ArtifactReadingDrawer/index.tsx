@@ -53,7 +53,7 @@ export const ArtifactReadingDrawer = ({ sessionId, artifactId, onClose }: Props)
       <div
         data-testid="artifact-reading-drawer"
         data-artifact-kind={artifact.kind}
-        className="@container flex min-w-0 flex-col gap-4"
+        className="@container flex min-w-0 flex-col gap-default"
       >
         <Suspense fallback={<ArtifactSkeleton />}>
           {artifact.kind === 'report' ? (

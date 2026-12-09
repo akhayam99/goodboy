@@ -97,7 +97,7 @@ describe('the call chip window', () => {
     render(<CallChipWindow />);
     await act(async () => undefined);
 
-    screen.getByText('I hear a call in Zoom');
+    screen.getByText('Call in Zoom');
 
     await emit({ view: LIVE, canClose: false });
     screen.getByText('Harborline weekly sync');

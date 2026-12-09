@@ -21,7 +21,7 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import { SPONSOR_URL } from '../../../shared/lib/productLinks';
-import { clearGuideChapter } from '../../../features/settings/components/GuideStudio/guideChapterRequest';
+import { clearGuideChapter } from '../../../shared/navigation/guideChapterRequest';
 import { StudioFrame } from '../StudioFrame';
 import { HelpStudio } from './index';
 import type { HelpTab } from './helpTabs';
@@ -125,6 +125,6 @@ describe('HelpStudio', () => {
 
     fireEvent.change(search(), { target: { value: 'xylophonemarmot' } });
 
-    expect(screen.getByText(/Nothing in help matches/).textContent).toContain('xylophonemarmot');
+    expect(screen.getByText(/No results for/).textContent).toContain('xylophonemarmot');
   });
 });

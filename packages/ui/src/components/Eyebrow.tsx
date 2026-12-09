@@ -22,7 +22,7 @@ export const Eyebrow = ({
   muted,
   className,
 }: EyebrowProps) => {
-  if (badge) {
+  if (badge === true) {
     const tint = tintClasses(tone);
     return (
       <span
@@ -45,8 +45,8 @@ export const Eyebrow = ({
     <span
       className={cn(
         EYEBROW_CLASS,
-        muted ? TEXT_ROLE.hint : TEXT_ROLE.secondary,
-        icon ? 'inline-flex items-center gap-1' : '',
+        muted === true ? TEXT_ROLE.hint : TEXT_ROLE.secondary,
+        icon == null ? '' : 'inline-flex items-center gap-1',
         className,
       )}
     >

@@ -185,7 +185,7 @@ export const CommitsHistory = ({ sessionId, worktreePath, isReadOnly = false }: 
   });
   const body =
     loadState === 'loading' ? (
-      <div aria-busy="true" className="flex flex-col gap-2">
+      <div aria-busy="true" className="flex flex-col gap-tight">
         {[0, 1, 2].map((index) => (
           <SkeletonRow key={index} label="Loading commits" />
         ))}
@@ -215,12 +215,12 @@ export const CommitsHistory = ({ sessionId, worktreePath, isReadOnly = false }: 
         }
       />
     ) : (
-      <div className="flex flex-col gap-6" onKeyDown={keys.onPageKey}>
+      <div className="flex flex-col gap-section" onKeyDown={keys.onPageKey}>
         <HistoryLiveNotice sessionId={sessionId} mountId={mountId} live={live} />
         {run === null ? null : (
           <HistoryStatusSlot run={run} flow={flow} titleOf={titleOf} hasUpstream={hasUpstream} />
         )}
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-default">
           <div ref={stage.ref} className="grid grid-cols-1 items-start">
             <HistoryNowColumn
               sessionId={sessionId}
@@ -270,7 +270,7 @@ export const CommitsHistory = ({ sessionId, worktreePath, isReadOnly = false }: 
         {isInteractive && !isDone ? <HistoryKeysHint /> : null}
       </TabActions>
       <ScrollFade className="min-h-0 flex-1" fadeSize="h-6">
-        <div className="flex min-w-0 flex-col gap-4 pb-6">{body}</div>
+        <div className="flex min-w-0 flex-col gap-default pb-section">{body}</div>
       </ScrollFade>
     </>
   );
