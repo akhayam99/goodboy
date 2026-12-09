@@ -229,7 +229,7 @@ describe('the meeting drawer', () => {
 
     expect(drawerPayload()).toEqual({ meetingId: acme, fromEventId: null });
     expect(screen.queryByRole('tab')).toBeNull();
-    expect(screen.getByRole('heading', { name: 'Transcript' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Transcript' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Report' })).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Open the meeting page' }));
