@@ -29,6 +29,7 @@ import { stopScriptRun } from '../../../../features/scripts/stopScriptRun';
 import { useCompanionLink } from '../../../../features/companion/hooks/useCompanionLink';
 import { alertSummaryOf } from '../../../../features/monitoring/alertSummaryOf';
 import { monitoringAttentionOf } from '../../../../features/monitoring/monitoringAttentionOf';
+import { openMonitoringPane } from '../../../../features/monitoring/openMonitoringPane';
 import { monitoringSignalOf } from '../../../../features/monitoring/monitoringSignalOf';
 import { useLimitsChips } from '../../../../features/providers/hooks/useLimitsChips';
 import { useIsMainWindow } from '../../../../features/workspace/useIsMainWindow';
@@ -117,9 +118,9 @@ export const NowChip = ({ onOpenScript }: Props) => {
     onOpenScript(run);
   };
 
-  const openMonitoring = () => {
+  const openPorts = () => {
     close();
-    navigate({ studio: { kind: 'monitoring' } });
+    openMonitoringPane();
   };
 
   const stopScript = (run: RunningScript) => {
@@ -223,7 +224,7 @@ export const NowChip = ({ onOpenScript }: Props) => {
             portsInUse={portsInUse}
             attention={attention}
             iphone={iphone}
-            onOpenPorts={openMonitoring}
+            onOpenPorts={openPorts}
             onClose={close}
           />
         ) : null}

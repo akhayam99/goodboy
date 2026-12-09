@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { MonitoringStudio } from '../../../../../features/monitoring/components/MonitoringStudio';
+import { LazyMonitoringDrawer } from '../../../../../features/monitoring/components/MonitoringStudio/LazyMonitoringDrawer';
 import { useAppStore } from '../../../../../store';
 import { useSceneClicks } from '../audit/useSceneClicks';
 import { PageSheet } from '../PageSheet';
@@ -72,7 +72,6 @@ const MonitoringScene = ({ variant }: Props) => {
       monitorHidden: [],
       monitorLearned: {},
     });
-    useAppStore.getState().navigate({ studio: { kind: 'monitoring' } });
     setIsReady(true);
   }, [variant]);
 
@@ -91,7 +90,7 @@ const MonitoringScene = ({ variant }: Props) => {
   return (
     <main className="flex h-screen overflow-hidden bg-background text-foreground">
       <PageSheet>
-        <MonitoringStudio onClose={NOOP} />
+        <LazyMonitoringDrawer onClose={NOOP} />
       </PageSheet>
     </main>
   );

@@ -1,6 +1,6 @@
 import type { MonitorListener } from '@goodboy/core/monitoring';
 import type { TerminalRun } from '../../store/slices/terminal/state';
-import type { TerminalExit } from './terminalActivityOf';
+import type { TerminalExit } from './TerminalExit';
 
 export const RUN_PORT_WAIT_MS = 30_000;
 

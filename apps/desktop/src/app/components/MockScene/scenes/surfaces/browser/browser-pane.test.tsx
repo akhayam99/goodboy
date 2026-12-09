@@ -303,38 +303,15 @@ describe('the browser pane scenes', () => {
     expect(pill.textContent).toContain('index.html');
   });
 
-  it('opens the Browser page with every tab grouped by session and the Browser tool selected', async () => {
+  it('opens the Browser pane with the tab of the session and the Browser tool selected', async () => {
     mount({ id: 'browser-page' });
 
-    const list = await waitFor(() => {
-      const found = document.querySelector<HTMLElement>(
-        '[data-browser-page] nav[aria-label="Browser tabs"]',
-      );
-      if (found === null) {
-        throw new Error('The Browser page draws no tab row yet.');
-      }
-      return found;
-    }, WAIT);
-    await within(list).findByRole('button', { name: 'PR #318' }, WAIT);
-    const groups = Array.from(list.querySelectorAll('[data-browser-group]')).map((group) =>
-      group.getAttribute('data-browser-group'),
-    );
-    expect(groups).toEqual(['pins', 'session', 'session']);
-    within(list).getByRole('button', { name: 'Fix the rounding drift' });
-    expect(screen.queryByRole('navigation', { name: 'Tabs by session' })).toBeNull();
+    const pane = await screen.findByRole('region', { name: 'Browser' }, WAIT);
+    await within(pane).findByRole('button', { name: /^Edit address, Checkout/ }, WAIT);
     expect(
-      within(list)
-        .getByRole('button', { name: /^Edit address, Checkout/ })
-        .getAttribute('aria-current'),
-    ).toBe('page');
-    expect(
-      document.querySelector('[data-testid="pane-toggle-browser"]')?.getAttribute('aria-current'),
-    ).toBe('page');
-    const page = list.closest<HTMLElement>('[data-studio-slot]');
-    if (page === null) {
-      throw new Error('The Browser page sits in no studio slot.');
-    }
-    within(page).getByRole('button', { name: 'Edit address, Checkout, localhost:5173' });
+      document.querySelector('[data-testid="pane-toggle-browser"]')?.getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(document.querySelector('[data-browser-page]')).toBeNull();
   });
 
   it('shows the address being edited, selected, under the pill', async () => {

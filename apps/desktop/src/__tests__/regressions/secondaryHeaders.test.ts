@@ -12,7 +12,6 @@ const SECONDARY_PAGE_FILES: ReadonlyArray<string> = [
   'features/settings/components/GuideStudio/parts/ChapterPage.tsx',
   'features/changelog/components/ChangelogStudio/CatchUpReader.tsx',
   'features/changelog/components/ChangelogStudio/ReleaseReader.tsx',
-  'features/monitoring/components/MonitoringStudio/MonitoringPage.tsx',
   'features/notifications/components/NotificationsStudio/index.tsx',
   'features/impact/components/ImpactStudio/OverviewPanel.tsx',
   'features/impact/components/ImpactStudio/SpendPanel.tsx',

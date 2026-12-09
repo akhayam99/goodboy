@@ -1,22 +1,5 @@
 import type { BrowserTab } from '../../../../store/slices/browser/types';
-import { hostOf } from '../../hostOf';
-import type { BrowserPageGroup, BrowserPaneModel } from '../../types';
-
-type PickParams = {
-  readonly group: BrowserPageGroup;
-  readonly tab: BrowserTab;
-};
-
-type FoldedParams = {
-  readonly folded: ReadonlySet<string>;
-};
-
-export type BrowserStripGroups = {
-  readonly groups: ReadonlyArray<BrowserPageGroup>;
-  readonly onPick: (params: PickParams) => void;
-  readonly folded: ReadonlySet<string>;
-  readonly onFoldedChange: (params: FoldedParams) => void;
-};
+import type { BrowserPaneModel } from '../../types';
 
 export type StripTab = {
   readonly tab: BrowserTab;
@@ -35,42 +18,11 @@ export type StripGroup = {
   readonly tabs: ReadonlyArray<StripTab>;
 };
 
-type Bindings = ReadonlyArray<Readonly<Record<string, string>> | undefined>;
-
 type Params = {
   readonly model: BrowserPaneModel;
-  readonly page?: BrowserStripGroups;
-  readonly bindings: Bindings;
 };
 
-type GroupsParams = {
-  readonly model: BrowserPaneModel;
-  readonly page: BrowserStripGroups;
-  readonly bindings: Bindings;
-};
-
-type ModelParams = {
-  readonly model: BrowserPaneModel;
-};
-
-type ItemsParams = GroupsParams & {
-  readonly group: BrowserPageGroup;
-  readonly index: number;
-};
-
-type LabelParams = ModelParams & {
-  readonly tab: BrowserTab;
-  readonly isHere: boolean;
-};
-
-const labelOf = ({ model, tab, isHere }: LabelParams): string => {
-  if (isHere) {
-    return model.titleOf({ tab });
-  }
-  return tab.title === '' ? hostOf({ url: tab.url }) : tab.title;
-};
-
-const paneGroupsOf = ({ model }: ModelParams): ReadonlyArray<StripGroup> => {
+export const browserStripGroupsOf = ({ model }: Params): ReadonlyArray<StripGroup> => {
   const shownId = model.shown?.tab.id ?? null;
   const pins = model.pins.map((pin): StripTab => ({
     tab: pin,
@@ -94,34 +46,4 @@ const paneGroupsOf = ({ model }: ModelParams): ReadonlyArray<StripGroup> => {
     ...(pins.length > 0 ? [{ key: 'pins', label: pinLabel, isPins: true, tabs: pins }] : []),
     { key: 'session', label: null, isPins: false, tabs },
   ];
-};
-
-const itemsOf = ({ model, page, bindings, group, index }: ItemsParams): ReadonlyArray<StripTab> => {
-  const isHere = group.sessionId === model.sessionId;
-  const shownId = model.shown?.tab.id ?? null;
-  return group.tabs.map((tab) => ({
-    tab,
-    label: labelOf({ model, tab, isHere }),
-    isPin: group.isPins,
-    isAsleep: model.isLiveAsleep({ liveId: bindings[index]?.[tab.id] }),
-    isShown: isHere && tab.id === shownId,
-    onSelect: () => page.onPick({ group, tab }),
-    ...(isHere && !group.isPins && { onClose: () => model.close({ tab }) }),
-  }));
-};
-
-export const browserStripGroupsOf = ({
-  model,
-  page,
-  bindings,
-}: Params): ReadonlyArray<StripGroup> => {
-  if (page === undefined) {
-    return paneGroupsOf({ model });
-  }
-  return page.groups.map((group, index) => ({
-    key: group.key,
-    label: group.label,
-    isPins: group.isPins,
-    tabs: itemsOf({ model, page, bindings, group, index }),
-  }));
 };

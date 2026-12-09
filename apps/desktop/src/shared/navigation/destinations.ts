@@ -21,7 +21,7 @@ export type DestinationId =
   | 'notifications'
   | FootDestinationId;
 
-export type RailDestinationId = 'terminal' | 'browser';
+export type RailDestinationId = 'terminal' | 'browser' | 'monitoring';
 
 export type StudioDestinationId = Exclude<DestinationId, 'home' | 'board'>;
 

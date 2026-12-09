@@ -1,4 +1,7 @@
 import type { useAppOverlays } from '../../../../hooks/useAppOverlays';
+import { toggleBrowserDock } from '../../../../../features/browser/toggleBrowserDock';
+import { openMonitoringPane } from '../../../../../features/monitoring/openMonitoringPane';
+import { toggleTerminalDock } from '../../../../../features/terminal/toggleTerminalDock';
 import { openSettings } from '../../../../../features/settings/openSettings';
 import { dispatchWindowEvent } from '../../../../../shared/lib/dispatchWindowEvent';
 import { useAppStore } from '../../../../../store';
@@ -37,21 +40,13 @@ export const triggerFrameView = ({ view, openers }: TriggerParams): void => {
       openers.openChat();
       return;
     case 'terminal':
-      useAppStore.getState().navigate({
-        studio: { kind: 'terminal', terminalId: null, sessionId: null },
-      });
+      toggleTerminalDock({ isToggle: false });
       return;
     case 'browser':
-      useAppStore.getState().navigate({
-        studio: {
-          kind: 'browser',
-          sessionId: useAppStore.getState().currentSessionId,
-          tabId: null,
-        },
-      });
+      toggleBrowserDock({ isToggle: false });
       return;
     case 'monitoring':
-      openers.openMonitoring();
+      openMonitoringPane();
       return;
     case 'spend':
       useAppStore.getState().navigate({ studio: { kind: 'impact', scope: { kind: 'spend' } } });

@@ -200,6 +200,12 @@ describe('a grid tool belongs to the window', () => {
     expect(state().drawerGrid.widths).toEqual(left.widths);
   });
 
+  it('shows Terminal beside a page', () => {
+    state().openDrawer(TERMINAL);
+    state().navigate({ studio: { kind: 'inbox', focus: null } });
+    expect(selectDrawerPanel(state())).toEqual(TERMINAL);
+  });
+
   it('keeps a terminal running when the session is left', () => {
     const sessionTerminal = brandId<TerminalTabId>({ value: `${S1}::t1` });
     const tab = {
@@ -246,31 +252,6 @@ describe('a grid tool belongs to the window', () => {
     state().navigate({ to: agentPlace({ sessionId: S1, agentId: AGENT }) });
 
     expect(toolKinds().sort()).toEqual(['browser', 'terminal']);
-  });
-
-  it('shows Terminal beside a page, and parks it under its own page', () => {
-    state().openDrawer(TERMINAL);
-
-    state().navigate({ studio: { kind: 'inbox', focus: null } });
-    expect(selectDrawerPanel(state())).toEqual(TERMINAL);
-
-    state().navigate({
-      studio: { kind: 'terminal', terminalId: null, sessionId: null },
-      mode: 'replace',
-    });
-    expect(selectDrawerPanel(state())).toBeNull();
-    expect(state().drawer).toEqual(TERMINAL);
-  });
-
-  it('parks Monitor under the Monitoring page and brings it back when the page closes', () => {
-    state().openDrawer(MONITOR);
-
-    state().navigate({ studio: { kind: 'monitoring' } });
-    expect(selectDrawerPanel(state())).toBeNull();
-    expect(state().drawer).toEqual(MONITOR);
-
-    state().closeStudio();
-    expect(selectDrawerPanel(state())).toEqual(MONITOR);
   });
 
   it('leaves the Board tools of a workspace behind when the window switches workspace', async () => {

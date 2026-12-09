@@ -256,6 +256,16 @@ describe('layouts saved by the previous build', () => {
     expect(state.appStudio).toEqual(IPHONE_SETTINGS_PLACE);
   });
 
+  it.each(['monitoring', 'browser', 'terminal'] as const)(
+    'folds the %s page of an older build to the board',
+    async (kind) => {
+      const state = await restoredFrom({ entry: formerBlobOf({ kind }) });
+
+      expect(state.appStudio).toBeNull();
+      expect(state.currentSessionId).toBeNull();
+    },
+  );
+
   it('moves the retired agents lens of an older build to the lens that replaced it', async () => {
     const entry = formerBlobOf({ kind: 'agents' });
 

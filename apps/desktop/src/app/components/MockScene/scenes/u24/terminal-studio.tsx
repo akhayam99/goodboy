@@ -12,7 +12,7 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import { trackTerminalInput } from '../../../../../features/terminal/commandTracker';
-import { TerminalStudio } from '../../../../../features/terminal/components/TerminalStudio';
+import { LazyTerminalDrawer } from '../../../../../features/terminal/components/LazyTerminalDrawer';
 import type { TerminalTab, TerminalTabId } from '../../../../../shared/types/terminal';
 import { useAppStore } from '../../../../../store';
 import { sceneClock } from '../../sceneClock';
@@ -508,24 +508,10 @@ const clickLabelOf = ({ variant }: Props): ReadonlyArray<string> => {
 
 const TerminalStudioScene = ({ variant }: Props) => {
   const [isReady, setIsReady] = useState(false);
-  const studio = useAppStore((state) => state.appStudio);
 
   useEffect(() => {
     mockSceneIpc(sceneAnswer);
     seed({ hasTerminals: variant !== 'empty', hasEndedWork: variant === 'restored' });
-    useAppStore.getState().navigate({
-      studio: {
-        kind: 'terminal',
-        terminalId:
-          variant === 'empty'
-            ? null
-            : variant === 'restored'
-              ? PAYMENTS_SECOND_TERMINAL
-              : PAYMENTS_TERMINAL,
-        sessionId: SESSION_ID,
-        worktree: variant === 'empty' ? null : `${SESSION_ID}#m:mock-u24-mount-payments`,
-      },
-    });
     setIsReady(true);
   }, [variant]);
 
@@ -561,11 +547,9 @@ const TerminalStudioScene = ({ variant }: Props) => {
   return (
     <main className="flex h-screen overflow-hidden bg-background text-foreground">
       <PageSheet>
-        <TerminalStudio
-          workspaceId={WORKSPACE_ID}
-          terminalId={studio?.kind === 'terminal' ? studio.terminalId : null}
-          sessionId={studio?.kind === 'terminal' ? studio.sessionId : SESSION_ID}
-          worktree={studio?.kind === 'terminal' ? (studio.worktree ?? null) : null}
+        <LazyTerminalDrawer
+          terminalId={variant === 'restored' ? PAYMENTS_SECOND_TERMINAL : PAYMENTS_TERMINAL}
+          sessionId={SESSION_ID}
           onClose={NOOP}
         />
       </PageSheet>

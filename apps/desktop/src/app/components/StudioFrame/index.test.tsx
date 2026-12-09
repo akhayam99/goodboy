@@ -49,9 +49,6 @@ const STUDIO_KINDS: ReadonlyArray<StudioKind> = [
   'changelog',
   'notifications',
   'chat',
-  'terminal',
-  'browser',
-  'monitoring',
   'connections',
   'calendar',
   'yourList',
@@ -154,7 +151,7 @@ describe('StudioFrame', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it.each(['inbox', 'chat', 'workflow', 'terminal', 'impact', 'monitoring'] as const)(
+  it.each(['inbox', 'chat', 'workflow', 'impact'] as const)(
     'draws no band, no title and no Close around the %s door page',
     (kind) => {
       const { container } = render(

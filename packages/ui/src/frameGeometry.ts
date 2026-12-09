@@ -13,8 +13,6 @@ export const SHELL_GUTTER_PX = 12;
 export const FRAME_PAGES = [
   'home',
   'board',
-  'terminal',
-  'browser',
   'overview',
   'activity',
   'branch',
@@ -39,7 +37,6 @@ export const FRAME_PAGES = [
   'artifacts',
   'explore',
   'storage',
-  'monitoring',
   'calendar',
   'yourList',
   'calendarMeeting',
@@ -74,7 +71,6 @@ export const PAGE_FRAME: Readonly<Record<FramePage, FrameType>> = {
   artifacts: 'column',
   explore: 'column',
   storage: 'column',
-  monitoring: 'column',
   plan: 'reader',
   report: 'reader',
   wireframe: 'reader',
@@ -84,8 +80,6 @@ export const PAGE_FRAME: Readonly<Record<FramePage, FrameType>> = {
   calendar: 'stage',
   yourList: 'column',
   calendarMeeting: 'column',
-  terminal: 'stage',
-  browser: 'stage',
   chat: 'split',
   branch: 'split',
   branchChanges: 'split',
@@ -158,7 +152,6 @@ export const PAGE_MEASURE: Readonly<Record<FramePage, PageColumnWidth>> = {
   scripts: 'column',
   explore: 'column',
   storage: 'column',
-  monitoring: 'column',
   plan: 'column',
   report: 'column',
   wireframe: 'column',
@@ -169,8 +162,6 @@ export const PAGE_MEASURE: Readonly<Record<FramePage, PageColumnWidth>> = {
   calendar: 'full',
   yourList: 'column',
   calendarMeeting: 'column',
-  terminal: 'full',
-  browser: 'full',
 };
 
 export const frameGeometryOf = ({ page }: FramePageParams): FrameGeometry => {

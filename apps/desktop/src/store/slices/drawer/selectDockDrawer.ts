@@ -13,7 +13,7 @@ export const selectDockDrawer = ({ state }: Params): OpenDrawer | null => {
     back: state.drawerBack ?? null,
     grid: state.drawerGrid ?? EMPTY_DRAWER_GRID,
   }).dock;
-  if (dock === null || state.appStudio?.kind === dock.kind) {
+  if (dock === null) {
     return null;
   }
   return dock;

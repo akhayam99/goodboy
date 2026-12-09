@@ -16,7 +16,6 @@ import {
   openPalette,
   settle,
   pressBoardKey,
-  openTerminalPage,
 } from './harness';
 
 const doorOf = (name: string): HTMLElement => {
@@ -221,32 +220,6 @@ export const FRAME_ROWS: ReadonlyArray<Row> = [
       await studio('Chat');
       await settle();
       expectOnGrid({ page: 'chat', isStudio: true });
-    },
-  },
-  {
-    name: 'frame: the Terminal page folds its title into the tab row',
-    covers: ['studio:terminal'],
-    door: 'visible',
-    open: async () => {
-      await click(screen.getByTestId('pane-toggle-terminal'));
-      await openTerminalPage();
-    },
-    lands: async () => {
-      await studio('Terminal');
-      const frame = document.querySelector('[data-studio-frame][data-studio-title="Terminal"]');
-      const region = await screen.findByRole('region', { name: 'Terminal' });
-      expect(frame?.contains(region)).toBe(true);
-      expect(region.querySelector('h1, [data-page-header]')).toBeNull();
-    },
-  },
-  {
-    name: 'frame: the Monitoring page sits on the page header inset, Close last',
-    covers: ['palette:Monitoring'],
-    open: () => openPalette(/^Monitoring/, 'Monitoring'),
-    lands: async () => {
-      await studio('Monitoring');
-      await heading('Monitoring');
-      await waitFor(() => expectOnGrid({ page: 'monitoring', isStudio: true }), WAIT);
     },
   },
 ];

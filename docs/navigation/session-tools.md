@@ -76,17 +76,14 @@ React tree of the dock: `useRailToolDrag` still drags a tool into the grid.
 - **Terminal, Browser and Ports open on every page.** In a session Terminal and
   Browser belong to it; Ports always shows the workspace.
 - **Ports** opens `MonitoringDrawer` with `sessionId: null` through
-  `toggleRailTool`; its header has Open full page, and `UNSAVED_DRAWER_KINDS` keeps
+  `toggleRailTool`; and `UNSAVED_DRAWER_KINDS` keeps
   it out of the saved layout.
 - **Terminal and Browser** toggle with `toggleTerminalDock` and `toggleBrowserDock`
   ([terminal.md](terminal.md#terminal-opens-in-the-right-dock)): on a session page on
   the session's terminal or tabs, elsewhere on the workspace's (for Browser, the
-  session the Browser page would pick, with an empty state when there is none).
-- **Open full page** in the dock header grows a tool into its page
-  (`openTerminalOnPage`, `promoteBrowserTab`, a push). Ask's opens its thread in
-  Chat; Scripts has no page of its own yet, so its head has none. While the page is open the
-  dock stays in the store but is not mounted, so Back brings it back on the same tab;
-  Dock on the page moves it back (`dockTerminalPage`, `demoteBrowserTab`).
+  first session that holds a tab, with an empty state when there is none).
+- **No tool has a page.** Terminal, Browser and Ports open only as panes. Ask's head opens its thread in
+  Chat.
 - **Browser** opens a page beside the work (kind `browser`, `features/browser/`):
   the session's tabs and the project pins in a reader tier pane
   ([browser.md](../browser.md#the-pane)).

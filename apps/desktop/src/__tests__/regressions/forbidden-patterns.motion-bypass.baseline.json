@@ -180,7 +180,6 @@
     "apps/desktop/src/shared/components/StudioShell/FramedStudio.tsx": 1,
     "apps/desktop/src/shared/components/Toast/ToastCard.tsx": 2,
     "apps/desktop/src/shared/components/Toast/ToastOverflowChip.tsx": 1,
-    "apps/desktop/src/shared/utils/toolTabClassName.ts": 1,
     "apps/desktop/src/store/slices/turn/integrationsGuard.ts": 1
   }
 }

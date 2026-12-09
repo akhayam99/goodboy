@@ -467,19 +467,4 @@ describe('SessionTools', () => {
       expect(screen.getByRole('toolbar', { name: 'Tools' }).textContent).toBe(RAIL_TEXT);
     },
   );
-
-  it('selects Terminal while its page is open and does nothing on click', () => {
-    useAppStore.setState({
-      appStudio: { kind: 'terminal', terminalId: null, sessionId: null },
-    });
-    render(<SessionTools sessionId={null} />);
-
-    expect(toggle('terminal').getAttribute('aria-current')).toBe('page');
-    expect(
-      toggle('terminal').closest('[data-slot="session-tool"]')?.getAttribute('data-state'),
-    ).toBe('current');
-    fireEvent.click(toggle('terminal'));
-    expect(useAppStore.getState().appStudio?.kind).toBe('terminal');
-    expect(drawerKind()).toBeNull();
-  });
 });

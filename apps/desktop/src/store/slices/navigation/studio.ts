@@ -1,10 +1,8 @@
 import type { ChatId, MeetingId, SessionId } from '@goodboy/types';
-import type { TerminalTabId } from '../../../shared/types/terminal';
 import type { ImpactScope } from '../../../features/impact/lib';
 import type { InboxKind, InboxProvider } from '../../../features/inbox/types';
 import type { SettingsFocus } from '../../../features/settings/settingsFocus';
 import type { ConnectionsFocus } from '../../../features/connections/connectionsFocus';
-import type { MonitoringTarget } from '../../../features/monitoring/monitoringTarget';
 
 export type InboxStudioFocus = {
   readonly provider: InboxProvider | null;
@@ -23,22 +21,10 @@ export type StudioPlace =
   | { readonly kind: 'changelog' }
   | { readonly kind: 'notifications' }
   | { readonly kind: 'connections'; readonly focus?: ConnectionsFocus | null }
-  | { readonly kind: 'monitoring'; readonly target?: MonitoringTarget | null }
   | { readonly kind: 'chat'; readonly chatId: ChatId | null }
   | { readonly kind: 'calendar' }
   | { readonly kind: 'yourList' }
-  | { readonly kind: 'calendarMeeting'; readonly meetingId?: MeetingId | null }
-  | {
-      readonly kind: 'browser';
-      readonly sessionId: SessionId | null;
-      readonly tabId: string | null;
-    }
-  | {
-      readonly kind: 'terminal';
-      readonly terminalId: TerminalTabId | null;
-      readonly sessionId: SessionId | null;
-      readonly worktree?: string | null;
-    };
+  | { readonly kind: 'calendarMeeting'; readonly meetingId?: MeetingId | null };
 
 export type StudioKind = StudioPlace['kind'];
 
@@ -61,19 +47,8 @@ export const studioKey = ({ studio }: KeyParams): string => {
       return 'workflows';
     case 'chat':
       return joined(['chat', studio.chatId]);
-    case 'terminal':
-      return joined(['terminal', studio.sessionId, studio.terminalId]);
-    case 'browser':
-      return joined(['browser', studio.sessionId, studio.tabId]);
     case 'addWorkspace':
       return 'add-workspace';
-    case 'monitoring':
-      return joined([
-        'monitoring',
-        studio.target?.workspaceId,
-        studio.target?.projectId,
-        studio.target?.branch,
-      ]);
     case 'connections':
       return joined([
         'connections',

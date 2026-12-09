@@ -347,8 +347,8 @@ only when your task reaches the case it covers.
     [lifecycle.md](browser/lifecycle.md) and [tab-rows.md](browser/tab-rows.md):
     the host, typed files, tab states and profiles, saved rows.
   - [pane.md](browser/pane.md), [placement.md](browser/placement.md),
-    [page.md](browser/page.md), [doors.md](browser/doors.md) and
-    [keys.md](browser/keys.md): the dock, the native view, the full page,
+    [doors.md](browser/doors.md) and
+    [keys.md](browser/keys.md): the dock, the native view,
     what opens a tab, the keys.
   - [console.md](browser/console.md) and [pick.md](browser/pick.md): the page
     runtime, the console and errors, Select an element.

@@ -5,7 +5,7 @@ import { useAppStore } from '../../../../store';
 import { useTerminalPorts } from '../useTerminalPorts';
 import { dockTerminalIdOf } from '../../dockTerminalIdOf';
 import { dockTerminalsOf, type DockTerminal } from '../../dockTerminalsOf';
-import type { TerminalExit } from '../../terminalActivityOf';
+import type { TerminalExit } from '../../TerminalExit';
 import { showSelectedTerminal } from '../../showSelectedTerminal';
 import { useTerminalStudioModel } from '../useTerminalStudioModel';
 

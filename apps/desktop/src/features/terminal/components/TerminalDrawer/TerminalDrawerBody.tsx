@@ -18,7 +18,6 @@ import { useTerminalStudioModel } from '../../hooks/useTerminalStudioModel';
 import { openSessionFolderTerminal } from '../../openSessionFolderTerminal';
 import { openSessionTerminal } from '../../openSessionTerminal';
 import { openTerminalHere } from '../../openTerminalHere';
-import { openTerminalOnPage } from '../../openTerminalOnPage';
 import { moveTerminalPlace } from '../../moveTerminalPlace';
 import { dockPlaceMoveOf } from '../../../../store/slices/drawer/dockPlaceMoveOf';
 import { elsewhereNoteOf, elsewhereShellsOf } from '../../elsewhereShellsOf';
@@ -181,7 +180,6 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
               elsewhereNote={elsewhereNote}
               onPickTarget={pickTarget}
               onPickSessionFolder={pickSessionFolder}
-              onPickAll={() => openTerminalOnPage({ terminalId: selected.id, sessionId })}
               onPickElsewhere={(shell) => pickElsewhereShell({ shell })}
             />
             {sessionId === null || worktree.path === null ? null : (
@@ -200,7 +198,7 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
             tab={selected}
             handoffSessionId={sessionId}
             canOpenSession={false}
-            onOpenPage={() => openTerminalOnPage({ terminalId: selected.id, sessionId })}
+            isMenuOnly
             {...(placeTo !== null && {
               dockPlace: {
                 label: `Move Terminal to the ${placeTo}`,

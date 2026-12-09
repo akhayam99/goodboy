@@ -1,7 +1,6 @@
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../store';
 import { selectDockDrawer } from '../../store/slices/drawer/selectDockDrawer';
-import { browserStudioPlace } from './browserStudioPlace';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -9,13 +8,6 @@ type Params = {
 
 export const showBrowser = ({ sessionId }: Params): void => {
   const state = useAppStore.getState();
-  const studio = state.appStudio;
-  if (studio?.kind === 'browser') {
-    if (studio.sessionId !== sessionId) {
-      state.navigate({ studio: browserStudioPlace({ sessionId }), mode: 'replace' });
-    }
-    return;
-  }
   const drawer = selectDockDrawer({ state });
   if (drawer?.kind === 'browser' && drawer.sessionId === sessionId) {
     return;

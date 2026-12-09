@@ -520,7 +520,6 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
     .map((facts, index) => ({ ...facts, isPasskeyBlocked: isPasskey && index === 0 }));
   let opened = 0;
   browserToolsDockPref.write({
-    surface: 'pane',
     place: { side: DOCK_SIDE_OF[state] ?? 'bottom', height: 210, width: 360 },
   });
   if (state === 'peek') {

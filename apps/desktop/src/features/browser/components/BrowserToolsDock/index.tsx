@@ -4,7 +4,6 @@ import {
   browserToolsDockPref,
   type BrowserToolsPlace,
   type BrowserToolsSide,
-  type BrowserToolsSurface,
 } from '../../browserToolsDockPref';
 import { consoleCounts } from '../../consoleCounts';
 import type { BrowserTools } from '../../hooks/useBrowserTools';
@@ -17,7 +16,6 @@ import { NetworkTab } from './NetworkTab';
 import { toolsDockBoundsOf } from './toolsDockBoundsOf';
 
 type Props = {
-  readonly surface: BrowserToolsSurface;
   readonly tools: BrowserTools;
   readonly hasTab: boolean;
   readonly model: BrowserPaneModel;
@@ -42,15 +40,7 @@ const RESIZE_LABEL = {
   right: 'Resize the tools width',
 } as const;
 
-export const BrowserToolsDock = ({
-  surface,
-  tools,
-  hasTab,
-  model,
-  title,
-  log,
-  children,
-}: Props) => {
+export const BrowserToolsDock = ({ tools, hasTab, model, title, log, children }: Props) => {
   const isOpen = tools.isOpen && hasTab;
   const tab = tools.tab;
   const onTab = tools.setTab;
@@ -58,9 +48,7 @@ export const BrowserToolsDock = ({
   const isErrorsTabEmpty = tab === 'errors' && counts.errors === 0;
   const shownTab = isErrorsTabEmpty ? 'console' : tab;
   const stage = useRef<HTMLDivElement | null>(null);
-  const [place, setPlace] = useState<BrowserToolsPlace>(() =>
-    browserToolsDockPref.read({ surface }),
-  );
+  const [place, setPlace] = useState<BrowserToolsPlace>(() => browserToolsDockPref.read());
   const [room, setRoom] = useState<Room | null>(null);
   const isNarrow = room !== null && room.width > 0 && room.width < NARROW_ROW_PX;
   const side: BrowserToolsSide = isNarrow ? 'bottom' : place.side;
@@ -100,13 +88,13 @@ export const BrowserToolsDock = ({
   const commit = ({ size: next }: SizeParams): void => {
     const nextPlace = placeWith({ size: next });
     setPlace(nextPlace);
-    browserToolsDockPref.write({ surface, place: nextPlace });
+    browserToolsDockPref.write({ place: nextPlace });
   };
 
   const moveSide = (): void => {
     const nextPlace: BrowserToolsPlace = { ...place, side: isRight ? 'bottom' : 'right' };
     setPlace(nextPlace);
-    browserToolsDockPref.write({ surface, place: nextPlace });
+    browserToolsDockPref.write({ place: nextPlace });
   };
 
   const onSide = isNarrow ? undefined : moveSide;

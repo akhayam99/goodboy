@@ -39,7 +39,6 @@ A branch, an artifact or a run keeps the head and shows crumbs such as **Overvie
 
 The tools rail sits at the right edge of every page and holds **Terminal**, **Browser**, **Scripts**, **Ask** and **Ports**. Hover a tool to see its name and shortcut. A click opens the tool to its left. Tools stay open as you move between pages, and each session keeps its own.
 
-- **Open full page** in a tool's header makes it a page, and **Show beside**, last in the page's first row, puts it back.
 - When you open more tools they share the space, up to four in two columns of two, each in its own card.
 - Drag a tool by its head onto a labeled card to place it above, below, left or right, or to merge it as a tab.
 - **F6** moves between the page and the panels, and **⌘⇧W** closes the one with the focus.

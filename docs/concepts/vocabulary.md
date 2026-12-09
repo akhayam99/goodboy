@@ -248,7 +248,7 @@ A button or menu entry takes its verb from this table, and the old verb stays a
   a project. **Link** stays for tying a ticket to a session or a pull request.
 - **The Guide is one page per chapter**: at most 60 words a point, 7 points a
   chapter and 4,000 words in all, pinned by `guideChapters.test.ts`.
-- **Impact** and **Monitoring** are doors of their own with a header of one
+- **Impact** is a door of its own with a header of one
   title and one meta line; `pageLayout.test.ts` and `secondaryHeaders.test.ts`
   keep every secondary page on that header.
 - Every screen follows the task order: the task, then integrations, then code,

@@ -44,7 +44,7 @@
   band and no Close.
 - **The ⌘K palette is transit** ([palette.md](palette.md)). There is no footer.
 - **The test for a home.** A place you go to and read full width is a place; a tool
-  you open beside your work, in the dock with Open full page, is a rail icon. Chat
+  you open beside your work, in the dock, is a rail icon. Chat
   and Impact are places. Ports is a tool with no dock body yet and an address
   that is a page target per branch, so it waits off the rails.
 - **No Work door, no `work` studio.** A Needs you card on the Board opens its
@@ -78,7 +78,7 @@ menu id, the former names, the scope (`app` or `workspace`), the home (`column`,
   numbers the shortcuts: `place.1` to `place.9` (⌃1 to ⌃9) open Home, Board, Tasks,
   Chat, Calendar, Workflows, Impact, Accounts and Settings, through
   `usePlaceShortcuts`, and `placeShortcutOf` gives a door its chord. Help has no
-  number. On the Terminal page the same keys pick a terminal tab first, and fall
+  number. In the Terminal panel the same keys pick a terminal tab first, and fall
   through to the place when no tab has that number. `destinations.test.ts` checks
   every place has all three.
 - Board answers to Sessions in the palette, its page titled Board. Each session page

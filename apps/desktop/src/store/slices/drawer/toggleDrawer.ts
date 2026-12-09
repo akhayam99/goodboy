@@ -21,8 +21,7 @@ const shownFor = ({ state, request }: ShownParams): OpenDrawer | null => {
 export const toggleDrawer = (get: GetFn) => {
   return (request: DrawerRequest): void => {
     const studio = get().appStudio;
-    const isOnPage =
-      studio !== null && (!isWorkspaceTool({ content: request }) || studio.kind === request.kind);
+    const isOnPage = studio !== null && !isWorkspaceTool({ content: request });
     if (isOnPage) {
       leaveStudio({ get });
     }

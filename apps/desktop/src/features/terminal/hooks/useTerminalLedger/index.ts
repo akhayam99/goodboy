@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { foregroundLabelOf } from '../../foregroundLabelOf';
 import { isBusyTerminal } from '../../isBusyTerminal';
-import type { TerminalExit } from '../../terminalActivityOf';
+import type { TerminalExit } from '../../TerminalExit';
 import { useTerminalLive } from '../useTerminalLive';
 
 type Params = {

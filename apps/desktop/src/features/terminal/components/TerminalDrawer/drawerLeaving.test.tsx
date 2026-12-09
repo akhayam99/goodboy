@@ -157,22 +157,6 @@ describe('leaving the drawer terminal', () => {
     expect(store.getState().terminalTabs[session.id] ?? []).toEqual([]);
   });
 
-  it('moves the same worktree and tab to the Terminal page from Open full page', async () => {
-    openDrawerOn();
-    renderDrawer({ terminalId: TAB.id });
-
-    fireEvent.click(await screen.findByRole('button', { name: 'More on payments-api' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: /Open full page/ }));
-
-    const studio = store.getState().appStudio;
-    expect(studio?.kind).toBe('terminal');
-    expect(studio?.kind === 'terminal' ? studio.terminalId : null).toBe(TAB.id);
-    expect(studio?.kind === 'terminal' ? studio.sessionId : null).toBe(session.id);
-    expect(studio?.kind === 'terminal' ? studio.worktree : null).toBe(
-      `${session.id}#m:${payments.mountId}`,
-    );
-  });
-
   it('says so in place when the mount of its worktree is removed, and keeps the panel open', async () => {
     openDrawerOn();
     renderDrawer({ terminalId: TAB.id });

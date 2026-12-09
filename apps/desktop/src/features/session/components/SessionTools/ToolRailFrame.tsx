@@ -44,7 +44,6 @@ export const ToolRailFrame = ({ sessionId, terminalSignal }: Props) => {
   const detailKind = useAppStore((state) =>
     state.appStudio === null ? (selectDetailDrawer({ state })?.kind ?? null) : null,
   );
-  const pageKind = useAppStore((state) => state.appStudio?.kind ?? null);
   const runningCount = useAppStore((state) => runningTerminalCount({ tabs: state.terminalTabs }));
   const workspaceId = useAppStore((state) => state.currentWorkspaceId);
   const tabCount = useAppStore((state) => selectBrowserTabCount({ state, workspaceId }));
@@ -134,7 +133,6 @@ export const ToolRailFrame = ({ sessionId, terminalSignal }: Props) => {
             key={tool.pane}
             tool={tool}
             isOpen={isOpen}
-            isCurrent={pageKind === tool.pane}
             fact={toolFactOf({
               pane: tool.pane,
               runningCount,

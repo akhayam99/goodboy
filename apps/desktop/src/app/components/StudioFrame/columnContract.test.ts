@@ -152,8 +152,6 @@ const STUDIO_ROOTS: Readonly<Record<StudioKind, ReadonlyArray<string>>> = {
   addWorkspace: ['features/workspace/components/WorkspaceLinkStudio/index.tsx'],
   workflow: ['features/workflows/components/WorkflowsPanel/index.tsx'],
   inbox: ['features/inbox/components/InboxStudio/index.tsx'],
-  terminal: ['features/terminal/components/TerminalStudio/index.tsx'],
-  browser: ['features/browser/components/BrowserStudio/BrowserStudioBody.tsx'],
   impact: [
     'features/impact/components/ImpactStudio/OverviewPanel.tsx',
     'features/impact/components/ImpactStudio/SpendPanel.tsx',
@@ -165,7 +163,6 @@ const STUDIO_ROOTS: Readonly<Record<StudioKind, ReadonlyArray<string>>> = {
   notifications: ['features/notifications/components/NotificationsStudio/index.tsx'],
   chat: ['features/workspace-chat/components/ChatRoom/index.tsx'],
   connections: ['features/connections/components/ConnectionsIndex/index.tsx'],
-  monitoring: ['features/monitoring/components/MonitoringStudio/MonitoringPage.tsx'],
   calendar: ['features/calendar/components/CalendarPage/index.tsx'],
   yourList: ['features/capture/components/YourListPage/index.tsx'],
   calendarMeeting: [
@@ -186,8 +183,6 @@ const FORM_AND_DETAIL_ROOTS: PlaceRoots = {
 const COLUMN_ROOT = /<(PaneShell|PageColumn|PageSkeleton)\b/;
 
 const PAGELESS_STUDIOS: ReadonlySet<string> = new Set(['addWorkspace']);
-
-const FULL_BLEED_PLACES: ReadonlySet<string> = new Set(['studio terminal']);
 
 const SPLIT_DETAIL_FILES: Readonly<Partial<Record<StudioKind, ReadonlyArray<string>>>> = {
   guide: ['features/settings/components/GuideStudio/GuideTab.tsx'],
@@ -330,9 +325,7 @@ describe('content column contract', () => {
     };
     const unrooted = Object.entries(places).flatMap(([place, files]) =>
       files.flatMap((file) =>
-        COLUMN_ROOT.test(read(file)) || CENTRED_ALLOWLIST.has(file) || FULL_BLEED_PLACES.has(place)
-          ? []
-          : [`${place}: ${file}`],
+        COLUMN_ROOT.test(read(file)) || CENTRED_ALLOWLIST.has(file) ? [] : [`${place}: ${file}`],
       ),
     );
 

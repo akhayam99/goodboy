@@ -209,7 +209,6 @@
   "apps/desktop/src/features/session/projectMaterializeBridge.test.ts": 1,
   "apps/desktop/src/features/settings/components/GuideStudio/index.test.tsx": 1,
   "apps/desktop/src/features/settings/components/SettingsStudio/index.test.tsx": 1,
-  "apps/desktop/src/features/terminal/components/TerminalStudio/replay.test.tsx": 1,
   "apps/desktop/src/features/workflows/components/WorkflowsPanel/index.test.tsx": 1,
   "apps/desktop/src/features/workspace-chat/runChatTurn.test.ts": 1,
   "apps/desktop/src/features/worktree/branchCleanup.test.ts": 1,

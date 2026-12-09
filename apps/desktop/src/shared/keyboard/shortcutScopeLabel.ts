@@ -11,7 +11,7 @@ export const SHORTCUT_SCOPE_LABEL: Readonly<Record<ShortcutScope, string>> = {
   composer: 'Where a chat composer is open',
   ask: 'In the Ask panel',
   chatPage: 'On the Chat page',
-  terminalPage: 'On the Terminal page and the terminal drawer',
+  terminalPanel: 'In the Terminal panel',
   workspaces: 'On Workspaces, where no workspace is open',
   find: 'After a search in the view',
   overview: 'On a session overview',
@@ -21,6 +21,6 @@ export const SHORTCUT_SCOPE_LABEL: Readonly<Record<ShortcutScope, string>> = {
   calendarPage: 'On the Calendar page',
   workspace: 'With a workspace open',
   codeSession: 'In a session with a branch',
-  browser: 'In the browser pane and on the Browser page',
+  browser: 'In the Browser panel',
   overlay: 'In a dialog or a preview',
 };

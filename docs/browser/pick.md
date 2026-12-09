@@ -3,8 +3,7 @@
 > **Read this when** you change Select an element. **Not for** the console
 > that shares its runtime ([console.md](console.md)).
 
-Select an element sits in the address row before Console, in the pane and on
-the Browser page, with the `SquareDashedMousePointer` glyph. `browser.pick`
+Select an element sits in the address row before Console, in the pane, with the `SquareDashedMousePointer` glyph. `browser.pick`
 (⌘⇧C) toggles it while a tab is shown, and as a page key it works with focus
 in the page. The session is the shown tab's, and Send keeps you on the page.
 On a workspace tab, outside a session, the button is off and ⌘⇧C does
@@ -102,5 +101,5 @@ with its files and goes again on Retry.
 - `browser/pick.rs` drives the picker and parses its answer;
   `browser/snapshot.rs` crops an element.
 - Tests: `browser::pick::tests`, `browser::snapshot::tests` and the two
-  `pick.test.tsx` (BrowserPane, BrowserStudio) pin the caps, the refusals and
-  the flow in the pane and on the page.
+  `pick.test.tsx` (BrowserPane) pin the caps, the refusals and
+  the flow in the pane.

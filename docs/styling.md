@@ -384,10 +384,8 @@ The columns of a split page (`StudioRailLayout`) start on one row grid: the
 first row is 40px in every column (`data-grid-row="1"`: the rail toggle and the
 page toolbar, drawn with `PANE_RHYTHM.firstRow`, so its controls centre 24px
 down like a title row), the next rows are marked `data-grid-row="2"` and `"3"`
-and never take a top offset or a sibling gap of their own. The Terminal page is the
-model: toggle and folder pill with the Dock and Copy folder path actions on
-row 1, New terminal and the tab strip on row 2, the folder list and the shell
-on row 3. `validate-scenes --only row-start` measures the scenes in
+and never take a top offset or a sibling gap of their own. The panel head is
+the model: one row for the title, the switcher and the head actions. `validate-scenes --only row-start` measures the scenes in
 `validateScenesRowStart.mjs` at 1440 and fails a first row whose center line
 drifts over 1px between columns, a toolbar whose controls share no center line,
 a grid row whose top or bottom differs between columns, and a list heading
@@ -447,7 +445,7 @@ Five rules:
    `StudioDetail`; `StudioFrame` hands it the band through `StudioBandContext`.
    The detail cell of `StudioRailLayout` is a block, not a flex box, so a detail root
    that is not `StudioDetail` takes `h-full`: `flex-1` there does nothing, and an empty
-   child (the Browser page's native view) measures zero high.
+   child (a native view) measures zero high.
 2. **One page rail.** Every split page uses `StudioRailLayout` with `railWidth="standard"`
    (288, resizable 220 to 420). No page draws a second rail column. The one exception is the
    file list of the branch Changes tab: it is portaled into the session frame's left slot
@@ -670,10 +668,7 @@ The slide uses `--duration-base` and `--ease-enter` to arrive,
 `--duration-quick` and `--ease-exit` to leave, and is off under reduced motion.
 A body with no scroller keeps the header in place. The terminal output (xterm)
 owns its own viewport, not a `ScrollFade`, and is never inside a reveal body,
-since any change to its height refits it: the Terminal page draws no title band,
-its tabs, Change folder, the port, Dock and the menu share one 40 row, and only the rail reveals. The Browser page draws no header around a tab: the
-trail and the address row are its back row, so nothing steps aside
-(`pageLayout.test.ts` checks `BrowserPageView` draws no `PageHeader`). The setup wizard keeps its one header row: it holds the way out
+since any change to its height refits it: the Terminal panel head holds its folder, tabs and menu in one row. The setup wizard keeps its one header row: it holds the way out
 (**Close** or **Set up later**) and the step progress, so it is the back row
 and nothing in it steps aside. A page whose back sits in a trail of its own
 (the workflow editor) passes that trail as the `lead`. A

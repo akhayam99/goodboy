@@ -1,31 +1,18 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Plus } from '@goodboy/ui/icons';
 import { IconButton, ScrollFade } from '@goodboy/ui';
-import { useShallow } from 'zustand/react/shallow';
-import { useAppStore } from '../../../../store';
 import { ObjectMenuArea } from '../../../actions/ObjectMenuArea';
 import type { CommandField } from '../../hooks/useCommandField';
-import type { BrowserPageGroup, BrowserPaneModel } from '../../types';
+import type { BrowserPaneModel } from '../../types';
 import { BrowserAddressPill } from './BrowserAddressPill';
 import { BrowserTabChip } from './BrowserTabChip';
-import { BrowserTabGroupLabel } from './BrowserTabGroupLabel';
 import type { BrowserMenuTab } from './browserMenuTabsOf';
-import {
-  browserStripGroupsOf,
-  type BrowserStripGroups,
-  type StripGroup,
-  type StripTab,
-} from './browserStripGroupsOf';
+import { browserStripGroupsOf, type StripGroup, type StripTab } from './browserStripGroupsOf';
 import { browserTabTargetOf } from './browserTabTargetOf';
-
-type FoldedParams = {
-  readonly folded: ReadonlySet<string>;
-};
 
 type Props = {
   readonly model: BrowserPaneModel;
   readonly field: CommandField;
-  readonly page?: BrowserStripGroups;
   readonly isNarrow: boolean;
 };
 
@@ -38,15 +25,9 @@ type GroupNodeParams = {
   readonly hasSeparator: boolean;
 };
 
-type FoldParams = {
-  readonly key: string;
-};
-
 type MenuTabsParams = {
   readonly groups: ReadonlyArray<StripGroup>;
 };
-
-const NO_GROUPS: ReadonlyArray<BrowserPageGroup> = [];
 
 const NO_MENU_TABS: ReadonlyArray<BrowserMenuTab> = [];
 
@@ -65,27 +46,13 @@ const GROUP_DIVIDER = (
   <span role="separator" aria-orientation="vertical" className="h-4 w-px shrink-0 bg-border-soft" />
 );
 
-export const BrowserTabStrip = ({ model, field, page, isNarrow }: Props) => {
-  const [paneFolded, setPaneFolded] = useState<ReadonlySet<string>>(() => new Set());
-  const folded = page?.folded ?? paneFolded;
-  const setFolded = ({ folded: next }: FoldedParams): void => {
-    if (page === undefined) {
-      setPaneFolded(next);
-      return;
-    }
-    page.onFoldedChange({ folded: next });
-  };
+export const BrowserTabStrip = ({ model, field, isNarrow }: Props) => {
   const viewport = useRef<HTMLDivElement | null>(null);
-  const pageGroups = page?.groups ?? NO_GROUPS;
-  const bindings = useAppStore(
-    useShallow((state) => pageGroups.map((group) => state.browserLiveTabs[group.sessionId])),
-  );
   const shownId = model.shown?.tab.id ?? null;
-  const all = browserStripGroupsOf({ model, page, bindings });
+  const all = browserStripGroupsOf({ model });
   const pinGroups = all.filter((group) => group.isPins);
   const tabGroups = all.filter((group) => !group.isPins);
-  const isPaged = page !== undefined;
-  const hasTabs = tabGroups.some((group) => isPaged || group.tabs.length > 0);
+  const hasTabs = tabGroups.some((group) => group.tabs.length > 0);
   const menuTabs = isNarrow ? menuTabsOf({ groups: tabGroups }) : NO_MENU_TABS;
 
   useEffect(() => {
@@ -94,17 +61,6 @@ export const BrowserTabStrip = ({ model, field, page, isNarrow }: Props) => {
       : viewport.current?.querySelector('[data-browser-tab="active"]');
     target?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }, [shownId, field.isFieldShown, field.fieldRef]);
-
-  const toggle = ({ key }: FoldParams): void => {
-    const next = new Set(folded);
-    if (next.has(key)) {
-      next.delete(key);
-      setFolded({ folded: next });
-      return;
-    }
-    next.add(key);
-    setFolded({ folded: next });
-  };
 
   const tabNode = ({ item }: TabNodeParams): ReactNode => {
     return (
@@ -135,10 +91,8 @@ export const BrowserTabStrip = ({ model, field, page, isNarrow }: Props) => {
   };
 
   const groupNode = ({ group, hasSeparator }: GroupNodeParams): ReactNode => {
-    const isFolded = folded.has(group.key);
     const isNarrowDraft = isNarrow && model.shown === null;
-    const isOnlyShown = !isNarrowDraft && (isFolded || (isNarrow && !group.isPins));
-    const canFold = isPaged && !isNarrow && !group.isPins && group.label !== null;
+    const isOnlyShown = !isNarrowDraft && isNarrow && !group.isPins;
     const shownTabs = isOnlyShown ? group.tabs.filter((item) => item.isShown) : group.tabs;
     if (isNarrow && !group.isPins && shownTabs.length === 0) {
       return null;
@@ -152,14 +106,6 @@ export const BrowserTabStrip = ({ model, field, page, isNarrow }: Props) => {
         className="contents"
       >
         {hasSeparator ? GROUP_DIVIDER : null}
-        {canFold && group.label !== null ? (
-          <BrowserTabGroupLabel
-            label={group.label}
-            count={group.tabs.length}
-            isFolded={isFolded}
-            onToggle={() => toggle({ key: group.key })}
-          />
-        ) : null}
         {shownTabs.map((item) => tabNode({ item }))}
       </div>
     );

@@ -8,12 +8,9 @@ import { selectMonitorTakenAt } from '../../../../store/slices/monitoring/select
 import { selectPortRows } from '../../../../store/slices/monitoring/selectPortRows';
 import { filterMonitorItems } from '../../filterMonitorItems';
 import { filterPortRows } from '../../filterPortRows';
-import { isOnTarget } from '../../isOnTarget';
 import type { LeftoverRow } from '../../leftoverRows';
 import type { MonitorItem } from '../../monitorItem';
 import { monitorItemsOf } from '../../monitorItemsOf';
-import type { MonitoringTarget } from '../../monitoringTarget';
-import { portMountOf } from '../../portMountOf';
 import { splitPortRows } from '../../splitPortRows';
 import { startedByGoodboy } from '../../startedByGoodboy';
 import { unmatchedStarted } from '../../unmatchedStarted';
@@ -32,10 +29,8 @@ export type MonitoringModel = {
   readonly hiddenCount: number;
   readonly processOf: (pid: number | null) => MonitorProcess | null;
   readonly query: string;
-  readonly target: MonitoringTarget | null;
   readonly workspaceId: string;
   readonly leftovers: ReadonlyArray<LeftoverRow>;
-  readonly isBranchEmpty: boolean;
 };
 
 const statusOf = ({
@@ -53,10 +48,6 @@ const statusOf = ({
   return isSupported ? 'ready' : 'unsupported';
 };
 
-type RowParams = {
-  readonly row: PortRow;
-};
-
 export const useMonitoringModel = (): MonitoringModel => {
   const snapshot = useAppStore((state) => state.monitorSnapshot);
   const takenAt = useAppStore((state) => selectMonitorTakenAt({ state }));
@@ -72,11 +63,7 @@ export const useMonitoringModel = (): MonitoringModel => {
   const query = useAppStore(
     (state) => (state.monitoringViews[workspaceId] ?? EMPTY_MONITORING_VIEW).query,
   );
-  const target = useAppStore((state) =>
-    state.appStudio?.kind === 'monitoring' ? (state.appStudio.target ?? null) : null,
-  );
-
-  const leftovers = useLeftoverRows({ target });
+  const leftovers = useLeftoverRows();
 
   return useMemo(() => {
     const split = splitPortRows({
@@ -94,19 +81,12 @@ export const useMonitoringModel = (): MonitoringModel => {
     const processOf = (pid: number | null): MonitorProcess | null =>
       pid === null ? null : (processes.get(pid) ?? null);
     const ledgerBySpawn = new Map(ledger.map((entry) => [entry.spawnId, entry]));
-    const isOnPage = ({ row }: RowParams): boolean =>
-      isOnTarget({ mount: portMountOf({ row, ledgerBySpawn, mounts }), target });
     const started = unmatchedStarted({
       started: startedByGoodboy({ snapshot, ledger, projects, mounts }),
       rows,
-    }).filter((row) => isOnTarget({ mount: row.mount, target }));
-    const onPagePinned = split.pinned.filter((row) => isOnPage({ row }));
-    const onPageRows = [
-      ...onPagePinned,
-      ...split.goodboy.filter((row) => isOnPage({ row })),
-      ...split.workspace.filter((row) => isOnPage({ row })),
-      ...split.listening.filter((row) => isOnPage({ row })),
-    ];
+    });
+    const onPagePinned = split.pinned;
+    const onPageRows = [...onPagePinned, ...split.goodboy, ...split.workspace, ...split.listening];
     const items = filterMonitorItems({
       items: monitorItemsOf({ ports: onPageRows, started, processOf, ledgerBySpawn, mounts }),
       query,
@@ -125,14 +105,8 @@ export const useMonitoringModel = (): MonitoringModel => {
       hiddenCount: split.hiddenCount,
       processOf,
       query,
-      target,
       workspaceId,
       leftovers,
-      isBranchEmpty:
-        target !== null &&
-        onPageRows.length === 0 &&
-        started.length === 0 &&
-        leftovers.length === 0,
     };
   }, [
     snapshot,
@@ -147,7 +121,6 @@ export const useMonitoringModel = (): MonitoringModel => {
     mounts,
     workspaceId,
     query,
-    target,
     leftovers,
   ]);
 };

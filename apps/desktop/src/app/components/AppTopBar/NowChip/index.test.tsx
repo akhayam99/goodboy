@@ -220,7 +220,7 @@ describe('NowChip', () => {
       fireEvent.click(within(thisMac).getByRole('button', { name: /1 port in use/ }));
     });
 
-    expect(useAppStore.getState().appStudio).toEqual({ kind: 'monitoring' });
+    expect(useAppStore.getState().drawer?.kind).toBe('monitoring');
     expect(screen.queryByRole('dialog', { name: 'Now' })).toBeNull();
   });
 
@@ -258,7 +258,7 @@ describe('NowChip', () => {
       fireEvent.click(within(thisMac).getByRole('button', { name: /1 process is running hot/ }));
     });
 
-    expect(useAppStore.getState().appStudio).toEqual({ kind: 'monitoring' });
+    expect(useAppStore.getState().drawer?.kind).toBe('monitoring');
   });
 
   it('adds no hot row while no process stayed hot', async () => {

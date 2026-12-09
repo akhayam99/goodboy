@@ -341,31 +341,19 @@ describe('a service row', () => {
 describe('the door', () => {
   it('opens the Browser dock beside a page that covers the session, the page stays', async () => {
     store.getState().navigate({
-      studio: { kind: 'terminal', terminalId: null, sessionId: SESSION_ID },
+      studio: { kind: 'calendar' },
       mode: 'replace',
     });
 
     await openInBrowser({ sessionId: SESSION_ID, url: 'http://localhost:5173' });
 
-    expect(store.getState().appStudio?.kind).toBe('terminal');
+    expect(store.getState().appStudio?.kind).toBe('calendar');
     expect(store.getState().drawer).toEqual({
       kind: 'browser',
       sessionId: SESSION_ID,
       payload: null,
     });
     expect(store.getState().browserActiveTab[SESSION_ID]).toBe('live-1');
-  });
-
-  it('keeps the Browser page on the session when it is the page that is open', async () => {
-    store.getState().navigate({
-      studio: { kind: 'browser', sessionId: SESSION_ID, tabId: null },
-      mode: 'replace',
-    });
-
-    await openInBrowser({ sessionId: SESSION_ID, url: 'http://localhost:5173' });
-
-    expect(store.getState().appStudio?.kind).toBe('browser');
-    expect(store.getState().drawer).toBeNull();
   });
 
   it('ends the New tab draft when it shows the tab that is already active', async () => {

@@ -5,7 +5,7 @@ import type { SessionId } from '@goodboy/types';
 import type { DockTerminal } from '../../dockTerminalsOf';
 import { useAppStore } from '../../../../store';
 import { useHoverCardAnchor } from '../../../../shared/hooks/useHoverCardAnchor';
-import type { TerminalExit } from '../../terminalActivityOf';
+import type { TerminalExit } from '../../TerminalExit';
 import { terminalTabStateOf, terminalTabStateWords } from '../../terminalTabStateOf';
 import { CloseTerminal } from '../TerminalStudio/CloseTerminal';
 import { TerminalRowName } from '../TerminalStudio/TerminalRowName';

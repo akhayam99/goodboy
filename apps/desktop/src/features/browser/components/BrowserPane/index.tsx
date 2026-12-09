@@ -12,9 +12,7 @@ import { useNativePlacement } from '../../hooks/useNativePlacement';
 import { useParkedTab } from '../../hooks/useParkedTab';
 import { consoleCounts } from '../../consoleCounts';
 import { devicePresetOf } from '../../devicePresets';
-import { promoteBrowserTab } from '../../promoteBrowserTab';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
-import { NAMES } from '../../../../shared/utils/names';
 import { BrowserAddressRow } from './BrowserAddressRow';
 import { BrowserToolsDock } from '../BrowserToolsDock';
 import { BrowserNotice } from './BrowserNotice';
@@ -86,10 +84,6 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
       title="Browser"
       icon={CONCEPT_ICONS.browser}
       count={scope}
-      page={{
-        label: NAMES.openFullPage,
-        onOpen: () => promoteBrowserTab({ sessionId, tabId: shownTab?.id ?? null }),
-      }}
       onClose={onClose}
       scroll="self"
     >
@@ -112,7 +106,6 @@ export const BrowserPane = ({ sessionId, onClose }: Props) => {
         <BrowserPasskeyNotice model={model} />
         <BrowserSignInNotice model={model} entries={consoleLog.entries} />
         <BrowserToolsDock
-          surface="pane"
           tools={tools}
           hasTab={shownTab !== null}
           model={model}

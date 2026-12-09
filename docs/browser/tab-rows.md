@@ -22,7 +22,7 @@ Rust writes the table (`browser/tab_rows.rs`), one command per verb:
 `browser_stale_tab_sessions`. Each names its owner and never reads the current
 session. `browser_workspace_tab_rows_list` answers every session's, project's
 and the workspace's own rows of the workspace it names in one read, never
-another workspace's, for the Browser page, the palette and the tool rail.
+another workspace's, for the Browser pane, the palette and the tool rail.
 
 - A save takes the address through the navigation rule, so a row never holds
   an app address, and keeps the first 512 characters of the title. A local

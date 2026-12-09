@@ -7,7 +7,7 @@ type Params = {
 
 export const toggleBrowserDock = ({ isToggle }: Params): void => {
   const state = useAppStore.getState();
-  if (state.currentWorkspaceId === null || state.appStudio?.kind === 'browser') {
+  if (state.currentWorkspaceId === null) {
     return;
   }
   const shown = selectGridTool({ state, kind: 'browser' });

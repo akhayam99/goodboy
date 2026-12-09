@@ -16,7 +16,6 @@ import {
   settle,
   useAppStore,
   visible,
-  openTerminalPage,
   terminalDocked,
 } from './harness';
 
@@ -209,20 +208,6 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'right rail: Terminal grows into its page from the dock, the button selected',
-    covers: ['studio:terminal'],
-    door: 'visible',
-    open: async () => {
-      await click(railTool('terminal'));
-      await openTerminalPage();
-    },
-    lands: both(
-      () => studio('Terminal'),
-      async () => expect(railTool('terminal').getAttribute('aria-current')).toBe('page'),
-      async () => expect(doorIdsInColumn()).not.toContain('terminal'),
-    ),
-  },
-  {
     name: 'right rail: Browser docks beside the place',
     covers: ['rail:browser'],
     door: 'visible',
@@ -234,19 +219,6 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'right rail: Browser grows into its page from the dock, the button selected',
-    covers: ['studio:browser'],
-    door: 'visible',
-    open: async () => {
-      await click(railTool('browser'));
-      await clickButton(/^Open full page$/);
-    },
-    lands: both(
-      () => studio('Browser'),
-      async () => expect(railTool('browser').getAttribute('aria-current')).toBe('page'),
-    ),
-  },
-  {
     name: 'column: impact',
     covers: ['openImpact', 'studio:impact'],
     door: 'visible',
@@ -254,26 +226,6 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     lands: both(
       () => studio('Impact'),
       () => heading('Impact'),
-    ),
-  },
-  {
-    name: 'right rail: Monitoring grows into its page from its panel, lighting no place',
-    covers: ['openMonitoring', 'studio:monitoring'],
-    door: 'visible',
-    open: async () => {
-      await click(railTool('monitoring'));
-      await clickButton(/^Open full page$/);
-    },
-    lands: both(
-      () => studio('Monitoring'),
-      async () =>
-        expect(document.querySelector('[data-shell-rail] [aria-current="page"]')).toBe(null),
-      async () =>
-        expect(
-          Array.from(document.querySelectorAll('[data-top-bar] [aria-current="page"]')).filter(
-            (element) => element.closest('[data-tool-rail]') === null,
-          ),
-        ).toEqual([]),
     ),
   },
   {
@@ -352,10 +304,16 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     lands: () => studio('Accounts'),
   },
   {
-    name: 'palette: Go to Monitoring',
+    name: 'palette: Go to Monitoring opens the Monitoring panel',
     covers: ['palette:Monitoring'],
     open: () => openPalette(/^Monitoring/, 'Monitoring'),
-    lands: () => studio('Monitoring'),
+    lands: both(
+      async () => {
+        await screen.findByRole('region', { name: 'Monitoring' });
+      },
+      async () => expect(useAppStore.getState().drawer?.kind).toBe('monitoring'),
+      async () => expect(useAppStore.getState().appStudio).toBeNull(),
+    ),
   },
   {
     name: 'column: chat',

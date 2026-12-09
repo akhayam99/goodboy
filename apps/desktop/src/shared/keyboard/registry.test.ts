@@ -49,7 +49,7 @@ describe('shortcut registry', () => {
       ask: 'ask.reset',
       overview: 'overview.newHere',
       chatPage: 'chat.newHere',
-      terminalPage: 'terminal.newHere',
+      terminalPanel: 'terminal.newHere',
       workspaces: 'home.newWorkspace',
     });
     expect(SHORTCUTS['ask.reset'].label).toBe('New question');

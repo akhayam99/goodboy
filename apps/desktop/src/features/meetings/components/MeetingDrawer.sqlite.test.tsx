@@ -383,7 +383,7 @@ describe('Open meeting on the Now chip', () => {
       },
     });
     stub({ recorder: snapshotOf({ state: 'recording', meetingKey: acme }) });
-    useAppStore.getState().navigate({ studio: { kind: 'monitoring' } });
+    useAppStore.getState().navigate({ studio: { kind: 'calendar' } });
     render(
       <>
         <ChipRecorderFeed />

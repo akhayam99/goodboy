@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { LedgerRow, MonitorSnapshot } from '@goodboy/core/monitoring';
-import { isOnTarget } from './isOnTarget';
-import type { MonitoringTarget } from './monitoringTarget';
 import type { OwnedMount } from './ownedMountsOf';
 import { startedByGoodboy } from './startedByGoodboy';
 
@@ -50,12 +48,6 @@ const OTHER_REPO = mountOf({
   projectId: 'ledger-core',
   worktreePath: '/mock/worktrees/harborline/ledger-check',
 });
-
-const TARGET: MonitoringTarget = {
-  workspaceId: 'w-harborline',
-  projectId: 'payments-api',
-  branch: BRANCH,
-};
 
 const ledgerOf = ({
   spawnId,
@@ -120,14 +112,6 @@ describe('a terminal process that listens on no port', () => {
     expect(rows.find((row) => row.spawnId === 't1')?.mount).toBe(HARBORLINE);
   });
 
-  it('shows on its own target only, not on the same branch of another workspace or repository', () => {
-    const shown = rows
-      .filter((row) => isOnTarget({ mount: row.mount, target: TARGET }))
-      .map((row) => row.spawnId);
-
-    expect(shown).toEqual(['t1']);
-  });
-
   it('has no owner when the ledger records no path', () => {
     const lost = startedByGoodboy({
       snapshot: SNAPSHOT,
@@ -137,6 +121,5 @@ describe('a terminal process that listens on no port', () => {
     });
 
     expect(lost[0]?.mount).toBeNull();
-    expect(isOnTarget({ mount: lost[0]?.mount ?? null, target: TARGET })).toBe(false);
   });
 });

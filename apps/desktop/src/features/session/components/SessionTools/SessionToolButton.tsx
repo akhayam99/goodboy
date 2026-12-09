@@ -11,7 +11,6 @@ import type { ToolSignal } from './ToolSignal';
 type Props = {
   readonly tool: SessionTool;
   readonly isOpen: boolean;
-  readonly isCurrent?: boolean;
   readonly isDisabled?: boolean;
   readonly fact?: string | null;
   readonly count?: ToolCount | null;
@@ -31,7 +30,6 @@ const LIT_TILE = 'aria-pressed:bg-selected aria-pressed:text-foreground';
 export const SessionToolButton = ({
   tool,
   isOpen,
-  isCurrent = false,
   isDisabled = false,
   fact = null,
   count = null,
@@ -42,12 +40,12 @@ export const SessionToolButton = ({
   onDragStart,
 }: Props) => {
   const name = tool.label;
-  const state = toolStateOf({ isOpen, isCurrent });
+  const state = toolStateOf({ isOpen });
   const named = fact === null ? name : `${name}, ${fact}`;
   const label = signal === null ? named : `${named}, ${signal.note}`;
   const tone = navEntryToneOf({ icon: tool.icon });
-  const isLit = isOpen || isCurrent;
-  const isInert = isCurrent || isDisabled;
+  const isLit = isOpen;
+  const isInert = isDisabled;
   const Icon = tool.icon;
   return (
     <span
@@ -69,7 +67,6 @@ export const SessionToolButton = ({
           size="sm"
           aria-label={label}
           aria-pressed={isLit}
-          aria-current={isCurrent ? 'page' : undefined}
           aria-disabled={isDisabled ? true : undefined}
           tabIndex={tabIndex}
           data-testid={`pane-toggle-${tool.pane}`}

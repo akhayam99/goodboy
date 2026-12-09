@@ -9,7 +9,6 @@ export type ColumnDoorId = Exclude<
   | 'home'
   | 'workflows'
   | 'impact'
-  | 'monitoring'
   | FootDestinationId
   | RailDestinationId
 >;
@@ -19,10 +18,8 @@ export type ColumnPlace =
   | 'home'
   | 'workflows'
   | 'impact'
-  | 'monitoring'
   | 'yourList'
   | 'calendarMeeting'
-  | RailDestinationId
   | 'new'
   | 'settings'
   | 'help'
@@ -63,9 +60,6 @@ const STUDIO_OVER_SESSION: ReadonlySet<ColumnPlace> = new Set<ColumnPlace>([
   'calendarMeeting',
   'connections',
   'workflows',
-  'terminal',
-  'browser',
-  'monitoring',
   'impact',
   'help',
   'notifications',

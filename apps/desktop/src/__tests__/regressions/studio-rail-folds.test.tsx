@@ -42,7 +42,6 @@ const stubNarrowPage = () => {
 };
 
 const CALLERS = [
-  { scene: 'terminal-studio', rail: 'terminals' },
   { scene: 'notifications', rail: 'notification filters' },
   { scene: 'settings-general-pinned', rail: 'settings scopes' },
   { scene: 'chat-room', rail: 'chat list' },

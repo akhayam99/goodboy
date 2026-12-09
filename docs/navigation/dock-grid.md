@@ -49,7 +49,7 @@ kind and sizing, the focus as a key (`page`, `detail` or the tool's kind,
   the grid and writes once at release (`resizeDockRow`, the share under the pair's
   kinds in `drawerGrid.splits`); a write for a pair no longer stacked that way
   changes nothing.
-- A handle drag hides the Browser page under its cover and places it at release
+- A handle drag hides the Browser view under its cover and places it at release
   ([browser.md](../browser.md#the-pane)), and a Terminal sends only its newest size,
   one at a time ([keyboard.md](../features/keyboard.md)).
 
@@ -125,7 +125,7 @@ none: its tabs are the head's.
      The status line (`data-dock-status`) is the one live region and keeps the words for a screen
      reader. Under forced colors the outline is a 2px Highlight border; under reduced transparency the
      surface is opaque (`drop-chip`, `drop-ghost` in `styles.css`, `drop-chip.test.ts`).
-  3. The drag sets `SPLIT_DRAG_ATTRIBUTE` to `move`, so the Browser page hides under
+  3. The drag sets `SPLIT_DRAG_ATTRIBUTE` to `move`, so the Browser view hides under
      its cover.
   4. Esc cancels through the escape stack and puts everything back; pointer up drops through
      `moveDockPanel`, and ⌘Z undoes the move (`app.undo`, silent, no toast).

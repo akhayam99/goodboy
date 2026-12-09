@@ -335,8 +335,7 @@ A new item adds a row and an id, never an event or a listener.
 
 - Every Go page opens through `openDestination`, like the column and the palette.
   Browser toggles the dock (`toggleBrowserDock`), Terminal runs its shortcut, and
-  New Terminal adds a tab in the dock, or on the Terminal page while it is open
-  (`openWorkspaceTerminal` switches the page to it). Doors that need a workspace do
+  New Terminal adds a tab in the dock. Doors that need a workspace do
   nothing without one.
 - `openDestination` does nothing on the page the column already shows as current
   (`selectColumnPlace`), so a Go pick there adds no entry and keeps an open Impact

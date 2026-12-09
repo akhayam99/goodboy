@@ -1,8 +1,6 @@
 import { isRecord } from '@goodboy/types/helpers';
 import { STORAGE_KEYS, persistedPref } from '../../shared/lib/storage-keys';
 
-export type BrowserToolsSurface = 'pane' | 'page';
-
 export type BrowserToolsSide = 'bottom' | 'right';
 
 export type BrowserToolsPlace = {
@@ -11,13 +9,9 @@ export type BrowserToolsPlace = {
   readonly width: number;
 };
 
-type Places = Readonly<Record<BrowserToolsSurface, BrowserToolsPlace>>;
+type Places = { readonly pane: BrowserToolsPlace };
 
-type ReadParams = {
-  readonly surface: BrowserToolsSurface;
-};
-
-type WriteParams = ReadParams & {
+type WriteParams = {
   readonly place: BrowserToolsPlace;
 };
 
@@ -36,7 +30,6 @@ type ParserParams = {
 
 const FIRST_PLACES = {
   pane: { side: 'bottom', height: 210, width: 360 },
-  page: { side: 'right', height: 210, width: 360 },
 } as const satisfies Places;
 
 const dockSizeOf = ({ value }: SizeParams): number | null =>
@@ -64,7 +57,6 @@ const placesParser =
     }
     return {
       pane: dockPlaceOf({ raw: parsed['pane'], fallback: fallback.pane }),
-      page: dockPlaceOf({ raw: parsed['page'], fallback: fallback.page }),
     };
   };
 
@@ -75,7 +67,6 @@ const pref = persistedPref<Places>({
 });
 
 export const browserToolsDockPref = {
-  read: ({ surface }: ReadParams): BrowserToolsPlace => pref.read()[surface],
-  write: ({ surface, place }: WriteParams): void =>
-    pref.write({ ...pref.read(), [surface]: place }),
+  read: (): BrowserToolsPlace => pref.read().pane,
+  write: ({ place }: WriteParams): void => pref.write({ pane: place }),
 };

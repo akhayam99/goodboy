@@ -17,7 +17,7 @@ const TERMINAL = 'terminal';
 export const toggleTerminalDock = ({ isToggle, shouldFocusFirst = false }: Params): void => {
   const state = useAppStore.getState();
   const workspaceId = state.currentWorkspaceId;
-  if (workspaceId === null || state.appStudio?.kind === 'terminal') {
+  if (workspaceId === null) {
     return;
   }
   const shown = selectGridTool({ state, kind: TERMINAL });

@@ -459,12 +459,11 @@ one word under it (Board, Tasks, Workflows, Chat, Calendar, Connect, Impact),
 under New.
 A tool you open beside your work is an icon on the tools rail and opens the
 dock, in the order Terminal, Browser, Scripts, Ports, Ask. Its head names what
-it looks at, the session or the workspace, and Open full page grows it into a
-page (Terminal, Browser, Ports; Ask opens its thread in Chat). Ask is Chat in the
+it looks at, the session or the workspace. No tool has a page of its own;
+Ask opens its thread in Chat. Ask is Chat in the
 panel, one conversation list. Chat and Impact are places. Ports is a tool you
 glance at beside Terminal: Ports on the tools rail (`toggleRailTool`) opens
-`MonitoringDrawer` beside the page, and its Open full page opens the Ports
-page, also reachable from the Go menu and Search or run
+`MonitoringDrawer` beside the page, also reachable from the Go menu and Search or run
 ([docs/navigation/model.md](docs/navigation/model.md)).
 
 You move between sessions from Sessions in the top bar, where each row says

@@ -1,8 +1,8 @@
 # Placing the native view
 
 > **Read this when** you change how a tab's view is shown, hidden or moved over
-> the app page, the overlay rule or the covers. **Not for** which surface owns
-> the view ([page.md](page.md#one-view-one-place)).
+> the app page, the overlay rule or the covers. **Not for** the pane's own
+> controls ([pane.md](pane.md)).
 
 A tab's view is a native webview drawn above the app's DOM, so nothing in the
 DOM can cover it. One loop places it at a placeholder and hides it under any
@@ -84,7 +84,7 @@ cap, and the release place lands before the show, so the page returns at the
 new rect without a reload. The cover goes one frame after the host showed the
 view (`onShown`), and stays if the show fails.
 
-Toasts keep left of the pane and of the Browser page's view (`toastRightOf`),
+Toasts keep left of the pane (`toastRightOf`),
 so they never sit under a view.
 
 ## Under the hood

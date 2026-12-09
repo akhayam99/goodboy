@@ -315,7 +315,7 @@ state is a `StateDot` or a glyph in a 16px column.
   (`{ label: 'Show all', onToggle }`), the quiet fold word right after the
   count, so the total is said once on the label and the foot carries no number;
   an `action` (one visible control,
-  such as the `Open session` arrow on a Terminal page group) sits at the end of
+  such as an `Open session` arrow on a group) sits at the end of
   the heading row; a
   grouped grid (`isGrouped`) spaces its groups 32px apart, never with a divider.
   The label is level 2 (`text-heading`, 14/600, foreground) on a 20px row with

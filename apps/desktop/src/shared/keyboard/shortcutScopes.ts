@@ -9,7 +9,7 @@ export type ShortcutScope =
   | 'composer'
   | 'ask'
   | 'chatPage'
-  | 'terminalPage'
+  | 'terminalPanel'
   | 'workspaces'
   | 'find'
   | 'overview'

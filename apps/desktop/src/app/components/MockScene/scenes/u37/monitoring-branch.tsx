@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { SessionProjectMount } from '@goodboy/types';
-import { MonitoringStudio } from '../../../../../features/monitoring/components/MonitoringStudio';
+import { LazyMonitoringDrawer } from '../../../../../features/monitoring/components/MonitoringStudio/LazyMonitoringDrawer';
 import { useAppStore } from '../../../../../store';
 import { PageSheet } from '../PageSheet';
 import { installSceneDatabase } from '../sceneDatabase';
@@ -16,13 +16,6 @@ import { answerOf } from '../u25/portsAnswer';
 import { PORTS_LEARNED, PORTS_SETTINGS } from '../u25/portsSeed';
 
 const NOOP = () => undefined;
-
-const FIRST_MOUNT = SESSION_MOUNTS[SESSION_ID]?.[0] ?? null;
-
-const MONITORING_TARGET =
-  FIRST_MOUNT === null || FIRST_MOUNT.projectId === null
-    ? null
-    : { workspaceId: WORKSPACE_ID, projectId: FIRST_MOUNT.projectId, branch: FIRST_MOUNT.branch };
 
 const PROJECT_MOUNTS: Readonly<Record<string, ReadonlyArray<SessionProjectMount>>> =
   Object.fromEntries(
@@ -76,7 +69,6 @@ const MonitoringBranchScene = () => {
       monitorHidden: [],
       monitorLearned: PORTS_LEARNED,
     });
-    useAppStore.getState().navigate({ studio: { kind: 'monitoring', target: MONITORING_TARGET } });
     setIsReady(true);
   }, []);
 
@@ -87,7 +79,7 @@ const MonitoringBranchScene = () => {
   return (
     <main className="flex h-screen overflow-hidden bg-background text-foreground">
       <PageSheet>
-        <MonitoringStudio onClose={NOOP} />
+        <LazyMonitoringDrawer onClose={NOOP} />
       </PageSheet>
     </main>
   );

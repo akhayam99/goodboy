@@ -18,8 +18,6 @@ import type { MonitoringModel } from '../../hooks/useMonitoringModel';
 import type { MonitorSort } from '../../monitorItem';
 import { MONITOR_SORT_OPTIONS } from '../../monitorSortOptions';
 import { stoppableItemsOf } from '../../stoppableItemsOf';
-import { monitoringTargetKey } from '../../monitoringTarget';
-import { BranchFilterChip } from './BranchFilterChip';
 import { HiddenFooter } from './HiddenFooter';
 import { isMonitoringEmpty } from './isMonitoringEmpty';
 import { LeftoversList } from './LeftoversList';
@@ -88,11 +86,11 @@ export const MonitoringPane = ({ model, memoryPrefix }: Props) => {
   const isEmpty = isMonitoringEmpty({ model });
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const onScroll = useScrollMemory({
-    memoryKey: `${memoryPrefix}:${model.workspaceId}:${monitoringTargetKey({ target: model.target })}`,
+    memoryKey: `${memoryPrefix}:${model.workspaceId}`,
     isLoaded: isReady,
     viewportRef,
   });
-  const hasBody = isReady && !isEmpty && !model.isBranchEmpty;
+  const hasBody = isReady && !isEmpty;
   const stoppable = stoppableItemsOf({ items: model.items });
   const chosen = stoppable.filter((item) => selected.has(item.pid));
   const selection = useMemo(
@@ -129,7 +127,6 @@ export const MonitoringPane = ({ model, memoryPrefix }: Props) => {
             columns={MONITOR_COLUMNS}
             className={cn('group/select-list gap-section', chosen.length > 0 && 'is-selecting')}
           >
-            {model.target === null ? null : <BranchFilterChip branch={model.target.branch} />}
             {model.status === 'loading' ? <MonitoringSkeleton /> : null}
             {model.status === 'failed' ? (
               <ReadFailedNotice tone="danger" detail={model.error} />
@@ -146,15 +143,6 @@ export const MonitoringPane = ({ model, memoryPrefix }: Props) => {
             ) : null}
             {isReady && model.error !== null ? (
               <ReadFailedNotice tone="danger" detail={model.error} />
-            ) : null}
-            {isReady && model.isBranchEmpty ? (
-              <EmptyState
-                icon={CONCEPT_ICONS.monitoring}
-                tone={CONCEPT_TONE.monitoring}
-                title="Nothing running on this branch"
-                size="page"
-                headingLevel={2}
-              />
             ) : null}
             {isEmpty ? (
               <EmptyState

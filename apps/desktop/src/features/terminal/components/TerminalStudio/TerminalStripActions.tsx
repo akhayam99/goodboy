@@ -14,7 +14,7 @@ type Props = {
   readonly tab: TerminalTab;
   readonly handoffSessionId: SessionId | null;
   readonly canOpenSession?: boolean;
-  readonly onOpenPage?: () => void;
+  readonly isMenuOnly?: boolean;
   readonly dockPlace?: TerminalTabFacts['dockPlace'];
 };
 
@@ -23,7 +23,7 @@ export const TerminalStripActions = ({
   tab,
   handoffSessionId,
   canOpenSession = true,
-  onOpenPage,
+  isMenuOnly = false,
   dockPlace,
 }: Props) => {
   const openSession = useOpenSession();
@@ -35,7 +35,7 @@ export const TerminalStripActions = ({
   });
   const { path } = worktree;
   const sessionId = canOpenSession ? worktree.sessionId : null;
-  if (path === null && sessionId === null && !handoff.canHandOff && onOpenPage === undefined) {
+  if (path === null && sessionId === null && !handoff.canHandOff && dockPlace === undefined) {
     return null;
   }
   const facts: TerminalTabFacts = {
@@ -54,7 +54,6 @@ export const TerminalStripActions = ({
         onSend: handoff.sendLastOutput,
       },
     }),
-    ...(onOpenPage !== undefined && { onOpenPage }),
     ...(dockPlace !== undefined && { dockPlace }),
   };
   const menu = (
@@ -64,7 +63,7 @@ export const TerminalStripActions = ({
       facts={facts}
     />
   );
-  if (onOpenPage !== undefined) {
+  if (isMenuOnly) {
     return menu;
   }
   return <ObjectMenuOrVerb target={{ kind: 'terminalTab', facts }} menu={menu} />;

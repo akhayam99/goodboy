@@ -41,8 +41,6 @@ const DATA_DRIVEN: Readonly<Record<string, string>> = {
   'features/integrations/linear/LinearStateMenu.tsx': 'the states of a Linear team',
   'features/session/components/TaskPlacement/PutOnBranchPopover.tsx':
     'a picker over the branches of the project',
-  'features/terminal/components/TerminalStudio/NewTerminalMenu.tsx':
-    'a picker over the projects and branches that can host a terminal',
   'features/wireframes/components/WireframeViewer/RevisionPicker.tsx':
     'a picker over the revisions of one wireframe',
 };

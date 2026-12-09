@@ -2,7 +2,7 @@
 
 > **Read this when** you are changing how Goodboy opens, places or closes a
 > web page inside a window, what such a page may reach, the browser pane
-> beside a session, the Browser page or a door that opens one (server chips,
+> beside a session or a door that opens one (server chips,
 > links, ⌘K, ⌘L), or what the browser may cost in commits and memory.
 > **Not for** the data disclosure users read (`SECURITY.md`).
 
@@ -38,8 +38,6 @@ Four facts shape everything else:
   find, the page menu, Inspect in Safari and live tabs.
 - [placement.md](browser/placement.md): the placement loop, zoom, overlays and
   covers.
-- [page.md](browser/page.md): the full Browser page and the moves to and from
-  the dock.
 - [doors.md](browser/doors.md): chips, links, the peek, Send to agent, the
   click rule.
 - [keys.md](browser/keys.md): the keymap, keys while a page has focus, ⌘K.
@@ -77,16 +75,6 @@ rule and live tabs ([pane.md](browser/pane.md)); the overlay rule is in
 [placement.md](browser/placement.md). Outside a session it holds the
 workspace's own tabs, which no agent is handed
 ([pane.md](browser/pane.md)).
-
-## The page
-
-The full Browser page groups every session's tabs and owns its route and count
-([page.md](browser/page.md)).
-
-## Moves
-
-A move between dock and page keeps the same webview and never reloads
-([page.md](browser/page.md#moves)).
 
 ## Doors
 

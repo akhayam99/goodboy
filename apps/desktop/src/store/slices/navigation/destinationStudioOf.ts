@@ -23,8 +23,6 @@ export const destinationStudioOf = ({ id, state }: Params): StudioPlace => {
       return { kind: 'connections' };
     case 'impact':
       return { kind: 'impact', scope: null };
-    case 'monitoring':
-      return { kind: 'monitoring' };
     case 'notifications':
       return { kind: 'notifications' };
     case 'settings':

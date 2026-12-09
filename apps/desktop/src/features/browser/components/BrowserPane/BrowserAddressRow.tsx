@@ -14,7 +14,6 @@ import { BrowserFindBar } from './BrowserFindBar';
 import { BrowserLoadLine } from './BrowserLoadLine';
 import { BrowserRunChip } from './BrowserRunChip';
 import { BrowserTabStrip } from './BrowserTabStrip';
-import type { BrowserStripGroups } from './browserStripGroupsOf';
 import { BrowserToolsCapsule } from './BrowserToolsCapsule';
 import { NAMES } from '../../../../shared/utils/names';
 import { DockButton } from '../../../../shared/components/DockButton';
@@ -27,18 +26,10 @@ type Props = {
   readonly isAddressShortcutOn: boolean;
   readonly tools?: BrowserTools;
   readonly pick?: ElementPick;
-  readonly page?: BrowserStripGroups;
   readonly onDock?: () => void;
 };
 
-export const BrowserAddressRow = ({
-  model,
-  isAddressShortcutOn,
-  tools,
-  pick,
-  page,
-  onDock,
-}: Props) => {
+export const BrowserAddressRow = ({ model, isAddressShortcutOn, tools, pick, onDock }: Props) => {
   const canStep = model.shown !== null;
   const field = useCommandField({ model });
   const find = useFindInPage({ model });
@@ -112,7 +103,7 @@ export const BrowserAddressRow = ({
             }}
           />
         )}
-        <BrowserTabStrip model={model} field={field} page={page} isNarrow={isNarrow} />
+        <BrowserTabStrip model={model} field={field} isNarrow={isNarrow} />
         {isNarrow || model.shown === null ? null : (
           <BrowserRunChip sessionId={model.sessionId} address={model.shown.tab.url} />
         )}

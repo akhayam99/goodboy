@@ -60,7 +60,7 @@ describe('closeCurrentLevel', () => {
   });
 
   it('closes a studio that covers the page', () => {
-    store.getState().navigate({ studio: { kind: 'monitoring' } });
+    store.getState().navigate({ studio: { kind: 'calendar' } });
 
     closeCurrentLevel({});
 

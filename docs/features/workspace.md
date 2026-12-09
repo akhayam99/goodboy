@@ -215,7 +215,7 @@ If the two were saved apart, the row names both until you pick one. Each Lead ca
 
 See what runs on this Mac, grouped by session, and stop what you don't need.
 
-**Monitoring** on the right rail opens a panel beside your page, or choose **Open full page** in its header. Its number shows ports in use. It warns when a pinned port is down, a process stayed hot or a port is in use in two worktrees.
+**Monitoring** on the right rail opens a panel beside your page. Its number shows ports in use. It warns when a pinned port is down, a process stayed hot or a port is in use in two worktrees.
 
 #### Groups and rows
 
@@ -273,7 +273,7 @@ This part is for contributors and agents who change the feature.
 - Disk: `monitor_disk` answers through `useMonitorDisk`, refreshed on mount and every 5 minutes. A group with no measure shows none.
 - Stop wait: `scheduleStop` (`store/slices/monitoring/scheduleStop.ts`) records a `PendingStop` in `monitorPendingStops` and arms one timer per pid (`stopTimers.ts`) for `STOP_WAIT_MS` (5000). A second stop of the same pid is ignored.
 - Stop ends: `cancelStop` clears the timer and the entry, and `stopNow` fires it at once. Agent ledger kinds (turn, chat, planner, summary) skip the wait. `monitorLastStop` is set only after the process is gone.
-- Row requests: Force stop and Show command line are window events (`PORT_FORCE_EVENT`, `PORT_COMMAND_EVENT`) that the row listens to through `useRowRequests`. `port.stop.test.ts`, `MonitoringPage.test.tsx` and `MonitoringPane.test.tsx` cover the wait, Cancel, Stop now, the refusal and the group stop.
+- Row requests: Force stop and Show command line are window events (`PORT_FORCE_EVENT`, `PORT_COMMAND_EVENT`) that the row listens to through `useRowRequests`. `port.stop.test.ts`, `MonitoringPane.test.tsx` cover the wait, Cancel, Stop now, the refusal and the group stop.
 - Attention: `monitoringAlertsOf` returns the alerts in the order hot, stuck, memory, conflict, pin down. The thresholds are in `MONITORING_ALERT_THRESHOLDS` (`hotReadings` 36 at 5 seconds, `memoryBytes` 2 GB).
 - Attention readers: `monitoringAttentionOf` feeds the rail and the Now chip from the store, so it never reports stuck. `useMonitoringAlerts` feeds the pane and adds it from the idle counts. `alertSummaryOf` writes the chip line and `alertTextOf` the pane line.
 - Dock fold: next the solver folds one cell at a time into its nearest neighbor (`foldStatesOf`). The order is `dockFoldOrderOf`: least recently focused first, a tool with activity last (`dockBusyKindsOf`: a terminal that needs attention, a pinned port that is down). A fold is derived at render and never written. `dockFoldOrderOf.test.ts` covers the order.

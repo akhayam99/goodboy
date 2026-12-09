@@ -7,7 +7,7 @@
 ## The keymap
 
 Nine entries in `shared/keyboard/browserShortcuts.ts`, all `scope: 'browser'`,
-registered by `useBrowserKeys` while the pane or the Browser page is on
+registered by `useBrowserKeys` while the pane is on
 screen. Elsewhere each chord keeps its other meaning: ⌘L Ask about this
 session, ⌘T a new terminal tab, ⌘W `app.close`, ⌘F Search, ⌘⇧[ and ⌘⇧] the
 sessions.

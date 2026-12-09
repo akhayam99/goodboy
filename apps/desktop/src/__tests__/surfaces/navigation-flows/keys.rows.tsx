@@ -1,3 +1,4 @@
+import { toggleTerminalDock } from '../../../features/terminal/toggleTerminalDock';
 import { selectIsAskOpen } from '../../../store/slices/ask/selectIsAskOpen';
 import { expect } from 'vitest';
 import { StrictMode } from 'react';
@@ -137,11 +138,18 @@ const openBrowserOnTabs = async (ctx: Ctx): Promise<void> => {
   await screen.findByRole('button', { name: 'Edit address, Checkout, acme.example' });
 };
 
+const addSecondTerminal = (): void => {
+  const [tab] = Object.values(useAppStore.getState().terminalTabs).flat();
+  if (tab === undefined) {
+    throw new Error('The Terminal panel has no first tab');
+  }
+  useAppStore.getState().addTerminalTab({ owner: tab.owner, cwd: tab.cwd });
+};
+
 const openTerminalPage = async (): Promise<void> => {
   await focusAnchor();
-  useAppStore.getState().navigate({
-    studio: { kind: 'terminal', terminalId: null, sessionId: null },
-  });
+  toggleTerminalDock({ isToggle: false });
+  await screen.findByRole('region', { name: 'Terminal' });
   await settle();
 };
 
@@ -291,10 +299,9 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
   keyRow({
     id: 'place.1',
     also: PLACE_IDS.slice(1),
-    note: 'each digit opens the place in that rail position, on the terminal page without a tab too',
+    note: 'each digit opens the place in that rail position',
     open: async () => {
-      await openTerminalPage();
-      await screen.findByRole('heading', { name: 'No terminal yet' });
+      await focusAnchor();
     },
     lands: async () => {
       const wanted = ['inbox', 'chat', 'calendar', 'workflow', 'impact', 'connections'] as const;
@@ -1041,10 +1048,9 @@ export const MORE_KEY_ROWS: ReadonlyArray<Row> = [
   }),
   keyRow({
     id: 'terminal.newHere',
-    note: 'on the Terminal page the new chord opens a terminal, not a session',
+    note: 'in the Terminal panel the new chord opens a terminal, not a session',
     open: async () => {
       await openTerminalPage();
-      await screen.findByRole('heading', { name: 'No terminal yet' });
       await pressed('terminal.newHere', document.body);
     },
     lands: async () => waitFor(() => expect(terminalRows().length).toBeGreaterThan(0)),
@@ -1065,17 +1071,16 @@ export const MORE_KEY_ROWS: ReadonlyArray<Row> = [
   }),
   keyRow({
     id: 'terminal.closeTab',
-    note: 'on the Terminal page the close chord closes the selected tab, not the page',
+    note: 'in the Terminal panel the close chord closes the selected tab, not the panel',
     open: async () => {
       await openTerminalPage();
-      await screen.findByRole('heading', { name: 'No terminal yet' });
-      await pressed('terminal.newHere', document.body);
-      await waitFor(() => expect(terminalRows().length).toBe(1));
+      addSecondTerminal();
+      await waitFor(() => expect(terminalRows().length).toBe(2));
       await pressed('terminal.closeTab', document.body);
     },
     lands: async () => {
-      await waitFor(() => expect(terminalRows().length).toBe(0));
-      expect(useAppStore.getState().appStudio?.kind).toBe('terminal');
+      await waitFor(() => expect(terminalRows().length).toBe(1));
+      expect(useAppStore.getState().drawer?.kind).toBe('terminal');
     },
   }),
   keyRow({
@@ -1884,15 +1889,8 @@ const focusSelectedTab = (): HTMLElement => {
 
 const openTwoTerminalTabs = async (): Promise<void> => {
   await openTerminalPage();
-  await screen.findByRole('heading', { name: 'No terminal yet' });
-  await pressed('terminal.newHere', document.body);
   await waitFor(() => expect(terminalRows().length).toBe(1));
-  const first = tabButtons()[0];
-  if (first === undefined) {
-    throw new Error('The first terminal has no tab');
-  }
-  first.focus();
-  await pressed('terminal.newTab', first);
+  addSecondTerminal();
   await waitFor(() => expect(terminalRows().length).toBe(2));
 };
 
@@ -1979,20 +1977,12 @@ export const SESSION_KEY_ROWS: ReadonlyArray<Row> = [
     id: 'terminal.newTab',
     open: async () => {
       await openTerminalPage();
-      await screen.findByRole('heading', { name: 'No terminal yet' });
-      const [newTerminal] = screen
-        .getAllByRole('button', { name: /^New terminal$/ })
-        .filter((button) => button.closest('[data-shell-rail]') === null);
-      if (newTerminal === undefined) {
-        throw new Error('The empty terminal page has no New terminal button');
-      }
-      fireEvent.click(newTerminal);
       await waitFor(() => expect(terminalRows().length).toBeGreaterThan(0));
-      const first = terminalRows()[0]?.querySelector<HTMLElement>('[role="tab"]');
-      expect(first).toBeDefined();
-      requireValue({ value: first }).focus();
       terminalTabCount = terminalRows().length;
-      await pressed('terminal.newTab', requireValue({ value: first }));
+      await pressed(
+        'terminal.newTab',
+        requireValue({ value: document.activeElement ?? undefined }),
+      );
     },
     lands: async () => waitFor(() => expect(terminalRows().length).toBe(terminalTabCount + 1)),
   }),

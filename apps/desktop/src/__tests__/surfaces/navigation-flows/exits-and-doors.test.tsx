@@ -42,7 +42,6 @@ const DOORS: ReadonlyArray<Door> = [
   { name: 'Impact', kind: 'impact', isSidebarPage: true, isRailPlace: false },
   { name: 'Settings', kind: 'settings', isSidebarPage: false, isRailPlace: true },
   { name: 'Chat', kind: 'chat', isSidebarPage: true, isRailPlace: true },
-  { name: 'Monitoring', kind: 'monitoring', isSidebarPage: true, isRailPlace: false },
   { name: 'Accounts', kind: 'connections', isSidebarPage: true, isRailPlace: true },
 ];
 

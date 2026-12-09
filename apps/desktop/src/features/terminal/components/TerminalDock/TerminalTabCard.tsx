@@ -5,7 +5,7 @@ import { HoverCard } from '../../../../shared/components/HoverCard';
 import { terminalRunNoteOf } from '../../terminalRunNoteOf';
 import { terminalTabCardRowsOf, type TerminalCardSubject } from '../../terminalTabCardRowsOf';
 import { terminalTabStateWords, type TerminalTabState } from '../../terminalTabStateOf';
-import type { TerminalExit } from '../../terminalActivityOf';
+import type { TerminalExit } from '../../TerminalExit';
 import { PortLinkButton } from '../../../browser/PortLinkButton';
 
 type Props = {
