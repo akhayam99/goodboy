@@ -1,0 +1,33 @@
+import type { SessionId } from '@goodboy/types';
+import { writeContextSlotQuietly } from '@goodboy/db';
+import { tauriDatabase } from '../../../shared/lib/db';
+import { FIGMA_FRAME_SLOT_KEY } from '../../../features/figmaLink/figmaFrameSlotKey';
+import { mergeSlots, type SetFn } from './types';
+
+type SetParams = {
+  readonly sessionId: SessionId;
+  readonly url: string | null;
+};
+
+type Props = {
+  readonly set: SetFn;
+};
+
+export const setSessionFigmaFrame = ({ set }: Props) => {
+  return async ({ sessionId, url }: SetParams): Promise<void> => {
+    await writeContextSlotQuietly({
+      db: tauriDatabase,
+      sessionId,
+      key: FIGMA_FRAME_SLOT_KEY,
+      value: url,
+    });
+    set((state) => {
+      const existing = state.sessionSlots[sessionId] ?? [];
+      const next =
+        url === null
+          ? existing.filter((slot) => slot.key !== FIGMA_FRAME_SLOT_KEY)
+          : mergeSlots(existing, { key: FIGMA_FRAME_SLOT_KEY, value: url, enabled: true });
+      return { sessionSlots: { ...state.sessionSlots, [sessionId]: next } };
+    });
+  };
+};

@@ -32,9 +32,24 @@ const commandOf = ({ input }: InputParams): string | null => {
   return line.length > MAX_COMMAND ? `${line.slice(0, MAX_COMMAND)}…` : line;
 };
 
+const FIGMA_TOOL = /^mcp__(?:plugin_figma_)?figma__([a-z_]+)$/;
+
+const nodeOf = ({ input }: InputParams): string | null => {
+  if (typeof input !== 'object' || input === null) {
+    return null;
+  }
+  const value: unknown = Reflect.get(input, 'nodeId');
+  return typeof value === 'string' && value !== '' ? value : null;
+};
+
 const baseName = ({ path }: PathParams): string => path.split(/[\\/]/).pop() ?? path;
 
 export const toolActOf = ({ item }: Params): string => {
+  const figmaTool = FIGMA_TOOL.exec(item.toolName)?.[1];
+  if (figmaTool !== undefined) {
+    const node = nodeOf({ input: item.input });
+    return node === null ? `Figma: ${figmaTool}` : `Figma: ${figmaTool} on ${node}`;
+  }
   const kind = toolKind({ toolName: item.toolName });
   const path = toolFilePath({ input: item.input });
   if (kind === 'command') {

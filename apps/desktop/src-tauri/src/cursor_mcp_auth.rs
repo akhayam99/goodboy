@@ -1,0 +1,824 @@
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::time::{Duration, Instant, SystemTime};
+
+use serde::Serialize;
+use serde_json::{Map, Value};
+use sha2::{Digest, Sha256};
+
+const AUTH_FILE: &str = "mcp-auth.json";
+const SEED_FILE: &str = "goodboy-mcp-seed.json";
+const BASE_LIMIT: usize = 83;
+const DIR_LIMIT: usize = 91;
+const HASH_LENGTH: usize = 7;
+const STAMP_KEYS: [&str; 4] = ["saved_at", "issued_at", "obtained_at", "expires_at"];
+const LIST_TIMEOUT: Duration = Duration::from_secs(20);
+
+static GUARD: Mutex<()> = Mutex::new(());
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum CarryReason {
+    MainUnreadable,
+    WorktreeUnreadable,
+    WriteFailed,
+}
+
+pub(crate) struct ProjectDirParams<'a> {
+    pub(crate) data_dir: &'a Path,
+    pub(crate) tmp_dir: &'a Path,
+    pub(crate) cwd: &'a str,
+}
+
+fn slug_of(cwd: &str) -> String {
+    let mut slug = String::new();
+    for ch in cwd.chars() {
+        let mapped = match ch.is_ascii_alphanumeric() {
+            true => ch,
+            false => '-',
+        };
+        if mapped == '-' && slug.ends_with('-') {
+            continue;
+        }
+        slug.push(mapped);
+    }
+    slug.trim_matches('-').to_string()
+}
+
+fn length_of(path: &Path) -> usize {
+    path.to_string_lossy().chars().count()
+}
+
+fn projects_base(data_dir: &Path, tmp_dir: &Path) -> PathBuf {
+    let projects = data_dir.join("projects");
+    if length_of(&projects) <= BASE_LIMIT {
+        return projects;
+    }
+    if length_of(data_dir) <= BASE_LIMIT {
+        return data_dir.to_path_buf();
+    }
+    let in_tmp = tmp_dir.join(".cursor");
+    if length_of(&in_tmp) <= BASE_LIMIT {
+        return in_tmp;
+    }
+    PathBuf::from("/tmp/.cursor")
+}
+
+pub(crate) fn project_dir_of(
+    ProjectDirParams {
+        data_dir,
+        tmp_dir,
+        cwd,
+    }: ProjectDirParams<'_>,
+) -> PathBuf {
+    let full = projects_base(data_dir, tmp_dir).join(slug_of(cwd));
+    let text = full.to_string_lossy().into_owned();
+    if text.chars().count() <= DIR_LIMIT {
+        return full;
+    }
+    let digest = Sha256::digest(text.as_bytes());
+    let hash: String = digest
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect::<String>()
+        .chars()
+        .take(HASH_LENGTH)
+        .collect();
+    let prefix: String = text.chars().take(BASE_LIMIT).collect();
+    PathBuf::from(format!("{prefix}-{hash}"))
+}
+
+fn data_dir() -> Option<PathBuf> {
+    if let Some(path) = std::env::var_os("CURSOR_DATA_DIR") {
+        if !path.is_empty() {
+            return Some(PathBuf::from(path));
+        }
+    }
+    Some(dirs::home_dir()?.join(".cursor"))
+}
+
+type Entries = Map<String, Value>;
+
+fn read_entries(path: &Path) -> Result<Option<Entries>, ()> {
+    let bytes = match fs::read(path) {
+        Ok(bytes) => bytes,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(_) => return Err(()),
+    };
+    let Value::Object(entries) = serde_json::from_slice::<Value>(&bytes).map_err(|_| ())? else {
+        return Err(());
+    };
+    let is_keyed = entries.values().all(|entry| {
+        entry.as_object().is_some_and(|object| {
+            !object.contains_key("access_token") && !object.contains_key("refresh_token")
+        })
+    });
+    if !is_keyed {
+        return Err(());
+    }
+    Ok(Some(entries))
+}
+
+fn tokens_of(entry: &Value) -> Option<&Value> {
+    entry
+        .get("tokens")
+        .filter(|tokens| tokens.as_object().is_some_and(|object| !object.is_empty()))
+}
+
+fn has_client_info(entry: &Value) -> bool {
+    entry.get("clientInfo").is_some_and(|info| !info.is_null())
+}
+
+fn fingerprint_of(tokens: &Value) -> String {
+    let digest = Sha256::digest(tokens.to_string().as_bytes());
+    digest
+        .iter()
+        .take(8)
+        .map(|byte| format!("{byte:02x}"))
+        .collect()
+}
+
+fn stamp_of(tokens: &Value) -> Option<(&'static str, f64)> {
+    STAMP_KEYS.iter().find_map(|key| {
+        tokens
+            .get(*key)
+            .and_then(Value::as_f64)
+            .map(|value| (*key, value))
+    })
+}
+
+fn modified_of(path: &Path) -> Option<SystemTime> {
+    fs::metadata(path).and_then(|meta| meta.modified()).ok()
+}
+
+struct Side<'a> {
+    entry: &'a Value,
+    base: Option<&'a str>,
+    is_changed_by_default: bool,
+    modified: Option<SystemTime>,
+}
+
+fn is_changed(side: &Side<'_>) -> bool {
+    let Some(tokens) = tokens_of(side.entry) else {
+        return false;
+    };
+    match side.base {
+        Some(base) => fingerprint_of(tokens) != base,
+        None => side.is_changed_by_default,
+    }
+}
+
+fn incoming_wins(incoming: &Side<'_>, existing: Option<&Side<'_>>) -> bool {
+    let Some(existing) = existing else {
+        return true;
+    };
+    let Some(incoming_tokens) = tokens_of(incoming.entry) else {
+        return tokens_of(existing.entry).is_none()
+            && !has_client_info(existing.entry)
+            && has_client_info(incoming.entry);
+    };
+    let Some(existing_tokens) = tokens_of(existing.entry) else {
+        return true;
+    };
+    if incoming_tokens == existing_tokens {
+        return false;
+    }
+    if let (Some((incoming_key, incoming_stamp)), Some((existing_key, existing_stamp))) =
+        (stamp_of(incoming_tokens), stamp_of(existing_tokens))
+    {
+        if incoming_key == existing_key && incoming_stamp != existing_stamp {
+            return incoming_stamp > existing_stamp;
+        }
+    }
+    let incoming_changed = is_changed(incoming);
+    let existing_changed = is_changed(existing);
+    if incoming_changed != existing_changed {
+        return incoming_changed;
+    }
+    match (incoming.modified, existing.modified) {
+        (Some(incoming_time), Some(existing_time)) => incoming_time > existing_time,
+        _ => false,
+    }
+}
+
+struct MergeParams<'a> {
+    incoming: &'a Entries,
+    existing: &'a Entries,
+    bases: &'a Map<String, Value>,
+    incoming_modified: Option<SystemTime>,
+    existing_modified: Option<SystemTime>,
+    is_incoming_worktree: bool,
+}
+
+struct Merged {
+    entries: Entries,
+    taken: Vec<String>,
+}
+
+fn merge_entries(params: MergeParams<'_>) -> Merged {
+    let mut entries = params.existing.clone();
+    let mut taken = Vec::new();
+    for (key, entry) in params.incoming {
+        let base = params.bases.get(key).and_then(Value::as_str);
+        let incoming = Side {
+            entry,
+            base,
+            is_changed_by_default: params.is_incoming_worktree,
+            modified: params.incoming_modified,
+        };
+        let existing = params.existing.get(key).map(|entry| Side {
+            entry,
+            base,
+            is_changed_by_default: !params.is_incoming_worktree,
+            modified: params.existing_modified,
+        });
+        if incoming_wins(&incoming, existing.as_ref()) {
+            entries.insert(key.clone(), entry.clone());
+            taken.push(key.clone());
+        }
+    }
+    Merged { entries, taken }
+}
+
+fn read_bases(path: &Path) -> Map<String, Value> {
+    fs::read(path)
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
+        .and_then(|value| match value {
+            Value::Object(map) => Some(map),
+            _ => None,
+        })
+        .unwrap_or_default()
+}
+
+fn write_private(path: &Path, value: &Value) -> Result<(), CarryReason> {
+    let parent = path.parent().ok_or(CarryReason::WriteFailed)?;
+    fs::create_dir_all(parent).map_err(|_| CarryReason::WriteFailed)?;
+    let bytes = serde_json::to_vec_pretty(value).map_err(|_| CarryReason::WriteFailed)?;
+    crate::util::write_atomic_private(path, &bytes).map_err(|_| CarryReason::WriteFailed)
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Carry {
+    main_dir: PathBuf,
+    worktree_dir: PathBuf,
+}
+
+impl Carry {
+    pub(crate) fn new(main_dir: PathBuf, worktree_dir: PathBuf) -> Self {
+        Self {
+            main_dir,
+            worktree_dir,
+        }
+    }
+
+    pub(crate) fn seed(&self) -> Result<usize, CarryReason> {
+        let _held = GUARD
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let main_path = self.main_dir.join(AUTH_FILE);
+        let worktree_path = self.worktree_dir.join(AUTH_FILE);
+        let seed_path = self.worktree_dir.join(SEED_FILE);
+        let main = read_entries(&main_path).map_err(|()| CarryReason::MainUnreadable)?;
+        let Some(main) = main else {
+            return Ok(0);
+        };
+        let existing = read_entries(&worktree_path)
+            .map_err(|()| CarryReason::WorktreeUnreadable)?
+            .unwrap_or_default();
+        let mut bases = read_bases(&seed_path);
+        let merged = merge_entries(MergeParams {
+            incoming: &main,
+            existing: &existing,
+            bases: &bases,
+            incoming_modified: modified_of(&main_path),
+            existing_modified: modified_of(&worktree_path),
+            is_incoming_worktree: false,
+        });
+        if !merged.taken.is_empty() {
+            write_private(&worktree_path, &Value::Object(merged.entries))?;
+        }
+        let mut is_bases_changed = false;
+        for (key, entry) in &main {
+            let Some(tokens) = tokens_of(entry) else {
+                continue;
+            };
+            let fingerprint = Value::String(fingerprint_of(tokens));
+            if bases.get(key) != Some(&fingerprint) {
+                bases.insert(key.clone(), fingerprint);
+                is_bases_changed = true;
+            }
+        }
+        if is_bases_changed {
+            write_private(&seed_path, &Value::Object(bases))?;
+        }
+        Ok(merged.taken.len())
+    }
+
+    pub(crate) fn sync_back(&self) -> Result<usize, CarryReason> {
+        let _held = GUARD
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let main_path = self.main_dir.join(AUTH_FILE);
+        let worktree_path = self.worktree_dir.join(AUTH_FILE);
+        let seed_path = self.worktree_dir.join(SEED_FILE);
+        let worktree =
+            read_entries(&worktree_path).map_err(|()| CarryReason::WorktreeUnreadable)?;
+        let Some(worktree) = worktree else {
+            return Ok(0);
+        };
+        let existing = read_entries(&main_path)
+            .map_err(|()| CarryReason::MainUnreadable)?
+            .unwrap_or_default();
+        let mut bases = read_bases(&seed_path);
+        let merged = merge_entries(MergeParams {
+            incoming: &worktree,
+            existing: &existing,
+            bases: &bases,
+            incoming_modified: modified_of(&worktree_path),
+            existing_modified: modified_of(&main_path),
+            is_incoming_worktree: true,
+        });
+        if merged.taken.is_empty() {
+            return Ok(0);
+        }
+        write_private(&main_path, &Value::Object(merged.entries))?;
+        for key in &merged.taken {
+            let Some(tokens) = worktree.get(key).and_then(tokens_of) else {
+                continue;
+            };
+            bases.insert(key.clone(), Value::String(fingerprint_of(tokens)));
+        }
+        write_private(&seed_path, &Value::Object(bases))?;
+        Ok(merged.taken.len())
+    }
+}
+
+fn is_cursor_agent(binary: &str) -> bool {
+    Path::new(binary)
+        .file_name()
+        .and_then(|value| value.to_str())
+        == Some("cursor-agent")
+}
+
+pub(crate) fn carry_for(binary: &str, working_dir: &str) -> Option<Carry> {
+    if !is_cursor_agent(binary) {
+        return None;
+    }
+    let cwd = fs::canonicalize(working_dir).ok()?;
+    let linked = crate::proc::git_head::linked_repo_of(&cwd)?;
+    let relative = cwd.strip_prefix(&linked.checkout).ok()?;
+    let main_cwd = linked.main.join(relative);
+    let data = data_dir()?;
+    let tmp = std::env::temp_dir();
+    let dir_of = |path: &Path| {
+        project_dir_of(ProjectDirParams {
+            data_dir: &data,
+            tmp_dir: &tmp,
+            cwd: &path.to_string_lossy(),
+        })
+    };
+    Some(Carry::new(dir_of(&main_cwd), dir_of(&cwd)))
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct McpServer {
+    pub name: String,
+    pub state: String,
+    pub is_auth_needed: bool,
+    pub can_login: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct McpStatus {
+    pub servers: Vec<McpServer>,
+    pub reason: Option<&'static str>,
+}
+
+pub(crate) fn parse_mcp_list(text: &str) -> Vec<McpServer> {
+    text.lines()
+        .filter_map(|line| {
+            let (name, state) = line.split_once(": ")?;
+            let name = name.trim();
+            let state = state.trim();
+            if name.is_empty() || state.is_empty() || name.contains(char::is_whitespace) {
+                return None;
+            }
+            let lowered = state.to_lowercase();
+            Some(McpServer {
+                name: name.to_string(),
+                state: state.to_string(),
+                is_auth_needed: lowered.contains("authentication")
+                    || lowered.contains("needs_auth"),
+                can_login: !name.starts_with("plugin-") && !name.starts_with("plugin:"),
+            })
+        })
+        .collect()
+}
+
+pub(crate) fn status_of(repo_path: &str) -> McpStatus {
+    let reason_only = |reason| McpStatus {
+        servers: Vec::new(),
+        reason: Some(reason),
+    };
+    if !Path::new(repo_path).is_dir() {
+        return reason_only("no_folder");
+    }
+    if crate::path_env::which("cursor-agent").is_none() {
+        return reason_only("not_installed");
+    }
+    let mut command = crate::path_env::command("cursor-agent");
+    command.args(["mcp", "list"]).current_dir(repo_path);
+    let Ok(output) = crate::proc::probe::run(command, Instant::now() + LIST_TIMEOUT) else {
+        return reason_only("spawn_failed");
+    };
+    if output.timed_out {
+        return reason_only("timed_out");
+    }
+    if output.code != Some(0) {
+        return reason_only("exited");
+    }
+    McpStatus {
+        servers: parse_mcp_list(&output.stdout),
+        reason: None,
+    }
+}
+
+#[tauri::command]
+pub async fn cursor_mcp_status(repo_path: String) -> McpStatus {
+    tauri::async_runtime::spawn_blocking(move || status_of(&repo_path))
+        .await
+        .unwrap_or_else(|_| McpStatus {
+            servers: Vec::new(),
+            reason: Some("spawn_failed"),
+        })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    static NEXT: AtomicU64 = AtomicU64::new(0);
+
+    fn scratch(label: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!(
+            "goodboy-mcp-auth-{label}-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir_all(&dir).expect("scratch");
+        dir
+    }
+
+    fn dir_of(cwd: &str) -> PathBuf {
+        project_dir_of(ProjectDirParams {
+            data_dir: Path::new("/Users/dev/.cursor"),
+            tmp_dir: Path::new("/tmp"),
+            cwd,
+        })
+    }
+
+    fn name_of(cwd: &str) -> String {
+        dir_of(cwd)
+            .file_name()
+            .and_then(|value| value.to_str())
+            .unwrap_or_default()
+            .to_string()
+    }
+
+    fn write(path: &Path, value: &Value) {
+        fs::create_dir_all(path.parent().expect("parent")).expect("dir");
+        fs::write(path, serde_json::to_vec(value).expect("json")).expect("write");
+    }
+
+    fn read(path: &Path) -> Value {
+        serde_json::from_slice(&fs::read(path).expect("read")).expect("parse")
+    }
+
+    fn entry(access: &str, refresh: &str) -> Value {
+        json!({
+            "tokens": { "access_token": access, "refresh_token": refresh, "token_type": "Bearer" },
+            "clientInfo": { "client_id": format!("client-{refresh}") }
+        })
+    }
+
+    #[test]
+    fn a_short_path_becomes_its_slug() {
+        assert_eq!(
+            dir_of("/Users/dev/code/payments-api"),
+            PathBuf::from("/Users/dev/.cursor/projects/Users-dev-code-payments-api")
+        );
+    }
+
+    #[test]
+    fn dots_underscores_and_runs_of_separators_collapse_to_one_dash() {
+        assert_eq!(
+            name_of("/Users/dev/code/.claude/worktrees/fix_it"),
+            "Users-dev-code-claude-worktrees-fix-it"
+        );
+    }
+
+    #[test]
+    fn a_path_at_the_limit_is_not_hashed() {
+        let name = "a".repeat(DIR_LIMIT - "/Users/dev/.cursor/projects/".len());
+        assert_eq!(name_of(&format!("/{name}")).len(), name.len());
+    }
+
+    #[test]
+    fn a_long_path_keeps_83_characters_then_a_seven_character_hash_of_the_full_path() {
+        let cwd = "/Users/dev/scratch/2752f343-13e6-45e2-ae50-8da02335c0c6-northwind-ledger";
+        let dir = dir_of(cwd).to_string_lossy().into_owned();
+        let full = format!("/Users/dev/.cursor/projects/{}", slug_of(cwd));
+        assert!(full.len() > DIR_LIMIT);
+        let digest = Sha256::digest(full.as_bytes());
+        let hash: String = digest.iter().map(|byte| format!("{byte:02x}")).collect();
+        assert_eq!(
+            dir,
+            format!("{}-{}", &full[..BASE_LIMIT], &hash[..HASH_LENGTH])
+        );
+        assert_eq!(dir.len(), BASE_LIMIT + 1 + HASH_LENGTH);
+    }
+
+    #[test]
+    fn an_observed_truncation_is_reproduced() {
+        let dir = project_dir_of(ProjectDirParams {
+            data_dir: Path::new("/Users/akhayam/.cursor"),
+            tmp_dir: Path::new("/tmp"),
+            cwd: "/Users/akhayam/goodboy/scratch/2752f343-13e6-45e2-ae50-8da02335c0c6",
+        });
+        assert_eq!(
+            dir,
+            PathBuf::from(
+                "/Users/akhayam/.cursor/projects/Users-akhayam-goodboy-scratch-2752f343-13e6-45e2-ae-d165a4b"
+            )
+        );
+    }
+
+    #[test]
+    fn a_dot_directory_inside_a_long_path_leaves_a_double_dash_at_the_cut() {
+        let dir = project_dir_of(ProjectDirParams {
+            data_dir: Path::new("/Users/akhayam/.cursor"),
+            tmp_dir: Path::new("/tmp"),
+            cwd: "/Users/akhayam/nerd/goodboy/goodboy/.claude/worktrees/cursor-u20-long",
+        });
+        let name = dir
+            .file_name()
+            .and_then(|value| value.to_str())
+            .unwrap_or_default();
+        assert!(name.starts_with("Users-akhayam-nerd-goodboy-goodboy-claude-worktrees-"));
+        assert_eq!(
+            name.len(),
+            BASE_LIMIT - "/Users/akhayam/.cursor/projects/".len() + 1 + HASH_LENGTH
+        );
+    }
+
+    #[test]
+    fn a_data_dir_too_long_for_projects_falls_back_like_the_cli() {
+        let medium = format!("/Users/dev/{}", "m".repeat(66));
+        let from_data = project_dir_of(ProjectDirParams {
+            data_dir: Path::new(&medium),
+            tmp_dir: Path::new("/tmp"),
+            cwd: "/x",
+        });
+        assert_eq!(from_data, Path::new(&medium).join("x"));
+        let long = format!("/Users/dev/{}", "l".repeat(90));
+        let from_tmp = project_dir_of(ProjectDirParams {
+            data_dir: Path::new(&long),
+            tmp_dir: Path::new("/tmp"),
+            cwd: "/x",
+        });
+        assert_eq!(from_tmp, PathBuf::from("/tmp/.cursor/x"));
+    }
+
+    #[test]
+    fn parses_server_lines_and_flags_the_ones_that_need_login() {
+        let servers = parse_mcp_list(
+            "figma: requires_authentication\nlinear: ready\nplugin-acme-acme: requires_authentication\nnoise without colon\n",
+        );
+        assert_eq!(servers.len(), 3);
+        assert!(servers[0].is_auth_needed && servers[0].can_login);
+        assert!(!servers[1].is_auth_needed);
+        assert!(servers[2].is_auth_needed && !servers[2].can_login);
+    }
+
+    #[test]
+    fn seed_copies_an_entry_the_worktree_lacks() {
+        let root = scratch("seed-copy");
+        let main = root.join("main");
+        let wt = root.join("wt");
+        write(
+            &main.join(AUTH_FILE),
+            &json!({ "figma": entry("main-access", "main-refresh") }),
+        );
+        let carry = Carry::new(main, wt.clone());
+        assert_eq!(carry.seed(), Ok(1));
+        assert_eq!(
+            read(&wt.join(AUTH_FILE)),
+            json!({ "figma": entry("main-access", "main-refresh") })
+        );
+        assert_eq!(carry.seed(), Ok(0));
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn seed_writes_the_file_private() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = scratch("seed-mode");
+        let main = root.join("main");
+        let wt = root.join("wt");
+        write(&main.join(AUTH_FILE), &json!({ "figma": entry("a", "r") }));
+        Carry::new(main, wt.clone()).seed().expect("seed");
+        let mode = fs::metadata(wt.join(AUTH_FILE))
+            .expect("meta")
+            .permissions()
+            .mode();
+        assert_eq!(mode & 0o777, 0o600);
+        let seed_mode = fs::metadata(wt.join(SEED_FILE))
+            .expect("meta")
+            .permissions()
+            .mode();
+        assert_eq!(seed_mode & 0o777, 0o600);
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn seed_never_clobbers_an_entry_the_worktree_changed_itself() {
+        let root = scratch("seed-keep");
+        let main = root.join("main");
+        let wt = root.join("wt");
+        write(
+            &main.join(AUTH_FILE),
+            &json!({ "figma": entry("a1", "r1") }),
+        );
+        let carry = Carry::new(main.clone(), wt.clone());
+        carry.seed().expect("seed");
+        write(&wt.join(AUTH_FILE), &json!({ "figma": entry("a2", "r2") }));
+        write(
+            &main.join(AUTH_FILE),
+            &json!({ "figma": entry("a1", "r1") }),
+        );
+        assert_eq!(carry.seed(), Ok(0));
+        assert_eq!(
+            read(&wt.join(AUTH_FILE)),
+            json!({ "figma": entry("a2", "r2") })
+        );
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn seed_replaces_an_unchanged_worktree_entry_when_main_rotated() {
+        let root = scratch("seed-rotated");
+        let main = root.join("main");
+        let wt = root.join("wt");
+        write(
+            &main.join(AUTH_FILE),
+            &json!({ "figma": entry("a1", "r1") }),
+        );
+        let carry = Carry::new(main.clone(), wt.clone());
+        carry.seed().expect("seed");
+        write(
+            &main.join(AUTH_FILE),
+            &json!({ "figma": entry("a2", "r2") }),
+        );
+        assert_eq!(carry.seed(), Ok(1));
+        assert_eq!(
+            read(&wt.join(AUTH_FILE)),
+            json!({ "figma": entry("a2", "r2") })
+        );
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn an_explicit_timestamp_beats_everything_else() {
+        let stamped = |access: &str, saved: u64| json!({ "tokens": { "access_token": access, "saved_at": saved } });
+        let root = scratch("seed-stamp");
+        let main = root.join("main");
+        let wt = root.join("wt");
+        write(
+            &main.join(AUTH_FILE),
+            &json!({ "figma": stamped("old", 10) }),
+        );
+        write(&wt.join(AUTH_FILE), &json!({ "figma": stamped("new", 20) }));
+        assert_eq!(Carry::new(main.clone(), wt.clone()).seed(), Ok(0));
+        write(
+            &main.join(AUTH_FILE),
+            &json!({ "figma": stamped("newest", 30) }),
+        );
+        assert_eq!(Carry::new(main, wt.clone()).seed(), Ok(1));
+        assert_eq!(
+            read(&wt.join(AUTH_FILE)),
+            json!({ "figma": stamped("newest", 30) })
+        );
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn seed_keeps_entries_main_does_not_have() {
+        let root = scratch("seed-extra");
+        let main = root.join("main");
+        let wt = root.join("wt");
+        write(&main.join(AUTH_FILE), &json!({ "figma": entry("a", "r") }));
+        write(&wt.join(AUTH_FILE), &json!({ "linear": entry("l", "lr") }));
+        Carry::new(main, wt.clone()).seed().expect("seed");
+        let merged = read(&wt.join(AUTH_FILE));
+        assert_eq!(merged["linear"], entry("l", "lr"));
+        assert_eq!(merged["figma"], entry("a", "r"));
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn seed_without_a_main_file_does_nothing() {
+        let root = scratch("seed-none");
+        let carry = Carry::new(root.join("main"), root.join("wt"));
+        assert_eq!(carry.seed(), Ok(0));
+        assert!(!root.join("wt").exists());
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_broken_worktree_file_is_left_alone() {
+        let root = scratch("seed-broken");
+        let main = root.join("main");
+        let wt = root.join("wt");
+        write(&main.join(AUTH_FILE), &json!({ "figma": entry("a", "r") }));
+        fs::create_dir_all(&wt).expect("dir");
+        fs::write(wt.join(AUTH_FILE), b"{not json").expect("write");
+        assert_eq!(
+            Carry::new(main, wt.clone()).seed(),
+            Err(CarryReason::WorktreeUnreadable)
+        );
+        assert_eq!(fs::read(wt.join(AUTH_FILE)).expect("read"), b"{not json");
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_rotated_refresh_token_goes_back_to_main() {
+        let root = scratch("sync-rotated");
+        let main = root.join("main");
+        let wt = root.join("wt");
+        write(
+            &main.join(AUTH_FILE),
+            &json!({ "figma": entry("a1", "r1") }),
+        );
+        let carry = Carry::new(main.clone(), wt.clone());
+        carry.seed().expect("seed");
+        write(&wt.join(AUTH_FILE), &json!({ "figma": entry("a2", "r2") }));
+        assert_eq!(carry.sync_back(), Ok(1));
+        assert_eq!(
+            read(&main.join(AUTH_FILE)),
+            json!({ "figma": entry("a2", "r2") })
+        );
+        assert_eq!(carry.sync_back(), Ok(0));
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn an_unchanged_worktree_entry_does_not_overwrite_a_newer_main() {
+        let root = scratch("sync-stale");
+        let main = root.join("main");
+        let wt = root.join("wt");
+        write(
+            &main.join(AUTH_FILE),
+            &json!({ "figma": entry("a1", "r1") }),
+        );
+        let carry = Carry::new(main.clone(), wt.clone());
+        carry.seed().expect("seed");
+        write(
+            &main.join(AUTH_FILE),
+            &json!({ "figma": entry("a3", "r3") }),
+        );
+        assert_eq!(carry.sync_back(), Ok(0));
+        assert_eq!(
+            read(&main.join(AUTH_FILE)),
+            json!({ "figma": entry("a3", "r3") })
+        );
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_login_made_in_the_worktree_reaches_main() {
+        let root = scratch("sync-new");
+        let main = root.join("main");
+        let wt = root.join("wt");
+        write(&wt.join(AUTH_FILE), &json!({ "figma": entry("a", "r") }));
+        assert_eq!(Carry::new(main.clone(), wt).sync_back(), Ok(1));
+        assert_eq!(
+            read(&main.join(AUTH_FILE)),
+            json!({ "figma": entry("a", "r") })
+        );
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn carry_for_ignores_other_binaries_and_plain_checkouts() {
+        assert!(carry_for("claude", "/nonexistent").is_none());
+        let root = scratch("carry-plain");
+        fs::create_dir_all(root.join(".git")).expect("git");
+        assert!(carry_for("cursor-agent", &root.to_string_lossy()).is_none());
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+}

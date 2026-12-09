@@ -10,6 +10,7 @@ import {
 import type { LeadDeliveryPart } from '@goodboy/core/auto';
 import { DECISION_FIRST_RULE } from '@goodboy/core/decisionFirstRule';
 import type { ContextSlot, SessionContextItem, TurnEvent } from '@goodboy/types';
+import { figmaFramePromptLine } from '../../../features/figmaLink/figmaFramePromptLine';
 import { contextWindowFor } from '../../../features/session/contextWindowFor';
 import { estimateTokens } from '../../../shared/utils/estimate-tokens';
 
@@ -24,6 +25,7 @@ type PreamblePartsParams = Readonly<{
   slotFilter?: ReadonlyArray<SlotKey>;
   contextItems?: ReadonlyArray<SessionContextItem>;
   isLead?: boolean;
+  figmaFrameUrl?: string | null;
 }>;
 
 export const contextPreambleParts = ({
@@ -31,6 +33,7 @@ export const contextPreambleParts = ({
   slotFilter,
   contextItems = [],
   isLead = false,
+  figmaFrameUrl = null,
 }: PreamblePartsParams): ReadonlyArray<LeadDeliveryPart> => {
   const enabledSlots = sharedSlots.filter((slot) => slot.enabled !== false);
   const filtered =
@@ -44,10 +47,15 @@ export const contextPreambleParts = ({
           ...contextItems.map((item) => `- ${item.title}: ${item.text}`),
         ].join('\n')
       : '';
+  const figma = {
+    name: 'figma',
+    text: figmaFrameUrl === null ? '' : figmaFramePromptLine({ url: figmaFrameUrl }),
+  };
   if (isLead) {
     const hasNotes = filtered.some((slot) => slot.value.trim() !== '');
     return [
       { name: 'shared', text: hasNotes ? leadNotesBlockOf({ slots: filtered }) : '' },
+      figma,
       { name: 'notes', text: roleNotes },
       { name: 'markers', text: CONTEXT_MARKER_HINT },
     ];
@@ -90,6 +98,7 @@ export const contextPreambleParts = ({
       : '';
   return [
     { name: 'shared', text: shared },
+    figma,
     { name: 'notes', text: roleNotes },
     { name: 'markers', text: CONTEXT_MARKER_HINT },
   ];

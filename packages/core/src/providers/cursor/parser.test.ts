@@ -297,3 +297,76 @@ describe('parseCursorStreamLine', () => {
     expect(onUnknown).not.toHaveBeenCalled();
   });
 });
+
+describe('parseCursorStreamLine mcp failures', () => {
+  const notes = (events: ReadonlyArray<TurnEvent>) =>
+    events.flatMap((event) => (event.kind === 'decision_note' ? [event.message] : []));
+
+  beforeEach(() => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  });
+
+  it('names the login command for a server that needs sign-in', () => {
+    const line = JSON.stringify({
+      type: 'tool_call',
+      subtype: 'completed',
+      result: 'figma: needs authentication, no tools exposed',
+    });
+    expect(notes(parse(line))).toEqual([
+      'figma needs sign-in. Run: cd <repo> && cursor-agent mcp login figma',
+    ]);
+  });
+
+  it('says a plugin server cannot be reached by mcp login', () => {
+    const line = JSON.stringify({
+      type: 'tool_call',
+      result: 'plugin-linear-linear: needs authentication',
+    });
+    const [note] = notes(parse(line));
+    expect(note).toContain('cannot reach it');
+    expect(note).toContain('cursor-agent mcp login linear');
+  });
+
+  it('reports a denied tool apart from a sign-in problem', () => {
+    const line = JSON.stringify({
+      type: 'tool_call',
+      subtype: 'completed',
+      tool_call: {
+        mcpToolCall: {
+          args: { providerIdentifier: 'figma', toolName: 'get_screenshot' },
+          result: { rejected: 'rejected by approval' },
+        },
+      },
+    });
+    expect(notes(parse(line))).toEqual([
+      'get_screenshot on figma was not allowed for this role; Goodboy allows only read tools here.',
+    ]);
+  });
+
+  it('reads the cursor refusal line and never says a user rejected it', () => {
+    const line = JSON.stringify({
+      type: 'tool_call',
+      result: 'Tool rejected: User rejected MCP: plugin-figma-figma-create_session',
+    });
+    const [note] = notes(parse(line));
+    expect(note).toBe(
+      'create_session on plugin-figma-figma was not allowed for this role; Goodboy allows only read tools here.',
+    );
+    expect(note).not.toMatch(/user rejected/i);
+  });
+
+  it('stays quiet when the model only talks about authentication', () => {
+    const line = JSON.stringify({
+      type: 'assistant',
+      message: { content: [{ type: 'text', text: 'figma: needs authentication' }] },
+    });
+    expect(notes(parse(line))).toEqual([]);
+  });
+
+  it('notes the same failure once per run', () => {
+    const shared = { ...ctx };
+    const line = JSON.stringify({ type: 'tool_call', result: 'figma: needs authentication' });
+    expect(notes(parseCursorStreamLine(line, shared))).toHaveLength(1);
+    expect(notes(parseCursorStreamLine(line, shared))).toEqual([]);
+  });
+});

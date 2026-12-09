@@ -24,6 +24,8 @@ import {
   PRIOR_TURNS_BUDGET_TOKENS,
 } from './preamble';
 import { handoffNoticeMessage } from './handoffNoticeMessage';
+import { figmaFrameReach } from '../../../features/figmaLink/figmaFrameReach';
+import { FIGMA_FRAME_SLOT_KEY } from '../../../features/figmaLink/figmaFrameSlotKey';
 import { movedProviderOf } from './movedProviderOf';
 import { attachmentAbsolutePathOf } from '../attachments/attachmentAbsolutePathOf';
 import { buildGoalAttachmentsBlock } from './turnHelpers';
@@ -113,11 +115,17 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
     childTurn: ctx.childTurn,
     slots: audience.slots,
   });
+  const linkedFigmaUrl = sharedSlots.find((slot) => slot.key === FIGMA_FRAME_SLOT_KEY)?.value ?? '';
+  const figmaFrameUrl =
+    linkedFigmaUrl !== '' && (await figmaFrameReach({ provider, workingDir: ctx.workingDir }))
+      ? linkedFigmaUrl
+      : null;
   const contextPreamble = joinDeliveryParts({
     parts: contextPreambleParts({
       sharedSlots,
       contextItems: audience.items,
       isLead: confinedRole === AUTO_CONFINED_ROLE,
+      figmaFrameUrl,
       ...(slotFilter !== undefined && { slotFilter }),
     }),
   });

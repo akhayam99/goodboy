@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { isApiProvider } from '@goodboy/core/providers';
+import { PROVIDER_FLAGS, isApiProvider } from '@goodboy/core/providers';
 import type { WorkspaceId } from '@goodboy/types';
 import {
   ErrorStrip,
@@ -16,6 +16,7 @@ import { useProviderTarget } from '../hooks/useProviderTarget';
 import { ProviderConnect } from '../components/ProviderConnect';
 import { AccountGroup } from '../components/ProviderStudio/ProviderPage/AccountGroup';
 import { CliGroup } from '../components/ProviderStudio/ProviderPage/AccountGroup/CliGroup';
+import { McpGroup } from '../components/ProviderStudio/ProviderPage/McpGroup';
 import { ModelsGroup } from '../components/ProviderStudio/ProviderPage/ModelsGroup';
 import { ProviderAttentionNotice } from '../components/ProviderStudio/ProviderPage/ProviderAttentionNotice';
 import { ProviderHealthNotice } from '../components/ProviderStudio/ProviderPage/ProviderHealthNotice';
@@ -45,6 +46,7 @@ export const ProviderDetailBody = ({
   isUsageFocused = false,
   page,
   animationClassName,
+  workspaceId,
 }: Props) => {
   const id = info.id;
   const connectPhase = useAppStore((s) => s.providerConnect[id]?.phase ?? 'idle');
@@ -131,6 +133,9 @@ export const ProviderDetailBody = ({
           isHistoryOpen={isHistoryOpen}
           onCloseHistory={closeHistory}
         />
+      ) : null}
+      {isReady && PROVIDER_FLAGS[id].hasMcpSignIn ? (
+        <McpGroup providerId={id === 'codex' ? 'codex' : 'cursor'} workspaceId={workspaceId} />
       ) : null}
       {isReady ? <PermissionsFold providerId={id} /> : null}
     </PaneShell>

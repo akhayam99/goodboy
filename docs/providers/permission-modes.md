@@ -29,7 +29,7 @@ flags. A mode a CLI can't honor runs as the next stricter one, never a looser on
   would break older CLIs
 - **Allow and deny rules** reach Claude only (`--allowedTools`,
   `--disallowedTools`). An Auto child's launch guard deny rules
-  (`launchGuard.deniedTools`) join the end of `--disallowedTools`, before `mcp__*`.
+  (`launchGuard.deniedTools`) join the end of `--disallowedTools`. A turn with no generated MCP config (a side job) ends it with `mcp__*`.
   Its offline settings (`launchGuard.env`) reach every CLI through the environment
 
 ### opencode
@@ -67,6 +67,77 @@ trusted or absent ([cli-flags.md](cli-flags.md#repository-agent-config)); `--for
 `cursor-agent --help` lists it and the list has no `--force`, `-f`, `--yolo` or
 `--trust`, so an older CLI keeps working. The first version that lists `--trust`
 has not been checked.
+
+## MCP read tools per provider
+
+One table, `MCP_READ_ALLOWLIST`, names the read tools every provider may call
+(Figma `whoami`, `create_session`, `get_metadata`, `get_screenshot`,
+`get_design_context`, `get_variable_defs`, and the Linear `get_*` and `list_*`
+tools). The choice never reads the model or the provider weight.
+
+- **Claude**: every session turn gets a generated MCP config
+  (`mcp_claude_config.rs`) and `--strict-mcp-config`, so only the allowlisted
+  servers load at all and the user's own allow rules for other servers never
+  apply. The config is a private file (mode 0600, in a 0700 folder under the temp
+  directory, one per working folder) holding the Figma entry copied by name from
+  the user's `.claude.json` (the project entry wins over the user entry). Only
+  `type`, `url`, `command` and `args` are copied, never headers or env, and an
+  entry the user does not have is absent. Linear is not in the config: its write
+  tool names are not published, so no deny list can be written for it. The run
+  passes `--allowedTools mcp__figma__<tool>` for each read, and `--disallowedTools`
+  names every Figma write tool (`write_tools` in `mcp_read_allowlist.rs`, from
+  Figma's tool list). A deny wins over Full access too, so writes stay blocked in
+  every mode and Figma reads work in the default mode. Side jobs, summaries and
+  side chats get no config and keep `mcp__*` denied
+- **Cursor**: per-run `Mcp(<server>:<tool>)` rules, below
+- **Codex**: no gate from Goodboy. Codex has `enabled_tools` and
+  `disabled_tools` on a server already defined in `config.toml`, but no per-run
+  allowlist for MCP tools across servers, and a `-c` override for a server that
+  is not defined would leave a table with no command or url. Goodboy sends no
+  MCP flag, so servers the user set up in Codex keep their own approval modes
+- **Gemini, Copilot, opencode**: Goodboy adds no MCP flag. Copilot keeps
+  `--disable-builtin-mcps`. No verified way to deny only the writes of a tool
+  set exists, so the MCP read list does not reach them
+
+## Cursor MCP tools in a headless run
+
+A headless `cursor-agent` run has no prompt, so an MCP tool call outside the
+allow list is denied. With `approvalMode` set to `allowlist` the user's
+`permissions.allow` often holds only `Shell(ls)`.
+
+Every Cursor run starts with its own `CURSOR_CONFIG_DIR`: `cursor-max-mode` with
+Max Mode on, `cursor-run` otherwise, both under the Goodboy cache folder
+(`cursor_config.rs`). It is a copy of the user's `cli-config.json` plus
+`Mcp(<server>:<tool>)` allow rules from one table, `MCP_READ_ALLOWLIST`
+(`mcp_read_allowlist.rs`, shared with Claude):
+
+- Figma: `create_session`, `get_screenshot`, `get_metadata`,
+  `get_design_context`, `get_variable_defs`, `whoami`
+- Linear: `get_*` and `list_*` tools only (issues, comments, projects, teams,
+  users, statuses, labels, cycles, documents)
+- Each entry covers the key in the user's `mcp.json` (`figma`) and the key of the
+  marketplace plugin (`plugin-figma-figma`)
+- No role gets a write tool, and no run passes `--force`. The table does not read
+  the model or the provider; the test refuses a tool that is not a read
+- The user's own `~/.cursor/cli-config.json` is never written
+
+The Linear tool names come from Linear's public MCP tool list, not from a run.
+
+### Two refusals that look alike
+
+`parseCursorStreamLine` adds one `decision_note` per run and failure when a
+stream line (not model text) holds one of two cases:
+
+- Needs sign-in: the note gives `cd <repo> && cursor-agent mcp login <server>`.
+  For a key that starts with `plugin-` the note says `mcp login` cannot reach it
+  and to add the server to the Cursor `mcp.json` under a plain name, then log in
+  to that entry
+- Denied by approval: cursor-agent prints `Tool rejected: User rejected MCP:
+<server>-<tool>`, with no person involved. The note names the tool and the
+  server and says Goodboy allows only read tools here. The server is the part
+  before the last dash, because a tool name has none
+
+The needs sign-in line is matched on its words, not read from a real run.
 
 ## Why Ask first asks after the fact
 

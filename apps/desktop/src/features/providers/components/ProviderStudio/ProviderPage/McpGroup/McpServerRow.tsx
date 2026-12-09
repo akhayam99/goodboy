@@ -1,0 +1,35 @@
+import { BAND_ROW_CLASS, CopyButton, cn } from '@goodboy/ui';
+import { codexMcpLoginCommand } from '../../../../cursorMcp/codexMcpLoginCommand';
+import { cursorMcpLoginCommand } from '../../../../cursorMcp/cursorMcpLoginCommand';
+import type { CursorMcpServer } from '../../../../cursorMcp/cursorMcpStatus';
+import type { McpProviderId } from './McpProviderId';
+
+type Props = {
+  readonly providerId: McpProviderId;
+  readonly repoPath: string;
+  readonly server: CursorMcpServer;
+};
+
+export const McpServerRow = ({ providerId, repoPath, server }: Props) => {
+  const canCopy = server.isAuthNeeded && server.canLogin;
+  return (
+    <div className={cn(BAND_ROW_CLASS, 'gap-default text-meta')}>
+      <span className="w-28 shrink-0 truncate text-muted-foreground">{server.name}</span>
+      <span className="min-w-0 flex-1 truncate text-foreground">
+        {server.isAuthNeeded ? 'Needs sign-in' : 'Ready'}
+      </span>
+      {canCopy ? (
+        <CopyButton
+          value={
+            providerId === 'codex'
+              ? codexMcpLoginCommand({ server: server.name })
+              : cursorMcpLoginCommand({ repoPath, server: server.name })
+          }
+          label={`Copy login command for ${server.name}`}
+        >
+          Copy login command
+        </CopyButton>
+      ) : null}
+    </div>
+  );
+};
