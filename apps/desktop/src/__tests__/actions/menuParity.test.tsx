@@ -90,7 +90,6 @@ const GOTO_LABELS: ReadonlySet<string> = new Set([
   "What's new",
   'New session',
   'Settings',
-  'Connect a provider',
   'Pair your iPhone',
   'Report a bug',
   'Keyboard shortcuts',

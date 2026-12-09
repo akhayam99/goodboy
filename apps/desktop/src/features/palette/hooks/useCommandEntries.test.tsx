@@ -99,22 +99,22 @@ describe('the palette entries of the workspace doors', () => {
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'addWorkspace' });
   });
 
-  it('offers Theme: dark, light and system, each writing its own preference', () => {
+  it('offers one Theme row that opens dark, light and system, each writing its own preference', () => {
     const { result } = renderHook(() => useCommandEntries(), { wrapper });
-    const entryOf = (choice: string) =>
-      result.current.find((entry) => entry.key === `action:theme-${choice}`);
+    const row = result.current.find((entry) => entry.key === 'action:theme');
+    const choices = row?.step?.()?.entries ?? [];
+    const choiceOf = (choice: string) =>
+      choices.find((entry) => entry.key === `action:theme-${choice}`);
 
-    expect(['dark', 'light', 'system'].map((choice) => entryOf(choice)?.label)).toEqual([
-      'Theme: dark',
-      'Theme: light',
-      'Theme: system',
-    ]);
-    entryOf('system')?.run();
+    expect(row?.label).toBe('Theme');
+    expect(result.current.filter((entry) => entry.key.startsWith('action:theme-'))).toEqual([]);
+    expect(choices.map((entry) => entry.label)).toEqual(['Dark', 'Light', 'System']);
+    choiceOf('system')?.run();
     expect(useThemeStore.getState().preference).toBe('system');
-    entryOf('dark')?.run();
+    choiceOf('dark')?.run();
     expect(useThemeStore.getState().preference).toBe('dark');
     expect(result.current.map((entry) => entry.key)).not.toContain('action:toggle-theme');
-    expect(entryOf('dark')?.secondary).toEqual(
+    expect(row?.secondary).toEqual(
       expect.arrayContaining(['Switch to light mode', 'Switch to dark mode']),
     );
   });
@@ -149,9 +149,8 @@ describe('the palette groups', () => {
     expect(kindOf('action:new-chat')).toBe('create');
     expect(kindOf('action:new-terminal')).toBe('create');
     expect(kindOf('action:new-workspace')).toBe('create');
-    expect(kindOf('action:theme-dark')).toBe('action');
-    expect(kindOf('action:theme-light')).toBe('action');
-    expect(kindOf('action:theme-system')).toBe('action');
+    expect(kindOf('action:theme')).toBe('action');
+    expect(kindOf('action:connect-provider')).toBeUndefined();
     expect(kindOf('action:check-updates')).toBe('action');
     expect(kindOf('goto:changelog')).toBe('help');
     expect(kindOf('action:report-issue')).toBe('help');

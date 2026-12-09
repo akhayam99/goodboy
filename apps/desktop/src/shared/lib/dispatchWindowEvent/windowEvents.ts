@@ -14,11 +14,6 @@ export type OpenFolderDetail = {
   readonly path: string;
 };
 
-export type HomeWidgetVerbDetail = {
-  readonly verb: 'hide' | 'show';
-  readonly id: string;
-};
-
 export type WindowEventDetails = {
   readonly 'goodboy:new-session': undefined;
   readonly 'goodboy:reveal-chat': Payload | undefined;
@@ -41,7 +36,6 @@ export type WindowEventDetails = {
   readonly 'goodboy:onboarding-progress': undefined;
   readonly 'goodboy:open-onboarding-wizard': Payload | undefined;
   readonly 'goodboy:needs-you-feedback': Payload;
-  readonly 'goodboy:home-widget-verb': HomeWidgetVerbDetail;
 };
 
 export type WindowEventName = keyof WindowEventDetails;

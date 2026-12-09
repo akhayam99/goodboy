@@ -59,9 +59,26 @@ const doorIdsInColumn = (): ReadonlyArray<string> =>
   ).map((door) => door.getAttribute('data-shell-rail-item') ?? '');
 
 const themeRow = ({ choice }: { readonly choice: ThemePreference }): Row => ({
-  name: `palette: Theme: ${choice} sets the theme`,
-  covers: [`palette:Theme: ${choice}`],
-  open: () => openPalette(new RegExp(`^Theme: ${choice}$`), 'theme'),
+  name: `palette: Theme, ${choice} sets the theme`,
+  covers: ['palette:Theme'],
+  open: async () => {
+    await clickButton(/^Search or run \(/);
+    const input = await screen.findByRole('combobox', { name: /search/i });
+    fireEvent.change(input, { target: { value: 'theme' } });
+    await settle();
+    const rows = await screen.findAllByRole('option', { name: /^Theme/ });
+    const row = rows.find(
+      (candidate) => candidate.getAttribute('aria-description')?.includes('Appearance') !== true,
+    );
+    if (row === undefined) {
+      throw new Error('the palette draws no Theme row');
+    }
+    fireEvent.mouseDown(row);
+    await settle();
+    const option = await screen.findByRole('option', { name: new RegExp(`^${choice}`, 'i') });
+    fireEvent.mouseDown(option);
+    await settle();
+  },
   lands: async () => {
     await waitFor(() => expect(useThemeStore.getState().preference).toBe(choice), WAIT);
   },

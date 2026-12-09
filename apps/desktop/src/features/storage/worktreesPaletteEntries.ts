@@ -30,7 +30,7 @@ export const worktreesPaletteEntries = ({
       key: `action:worktrees:${project.id}`,
       label: `${NAMES.worktrees} in ${project.name}`,
       secondary: ['Remove safe worktrees', NAMES.removeWorktrees, NAMES.newBranch],
-      kind: 'action',
+      kind: 'page',
       group: 'action',
       icon: CONCEPT_ICONS.worktree,
       run: () => open({ sessionId, projectId: project.id }),

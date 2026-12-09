@@ -114,7 +114,7 @@ export const CommandsBody = ({
   const parentActions = useObjectActions({ target: parentTarget, env });
   const levelActions = useObjectActions({ target: level?.target ?? null, env });
   const entries = useCommandEntries();
-  const needsYou = useNeedsYouEntries();
+  const needsYou = useNeedsYouEntries({ isScoped: scopeTarget !== null });
   const askSessionId =
     scopeTarget?.kind === 'session'
       ? scopeTarget.sessionId
@@ -314,7 +314,7 @@ export const CommandsBody = ({
             isScopeSession: scope?.kind === 'session',
             allActions,
             next: activePalette?.next ?? [],
-            needsYou: scope?.kind === 'workspace' ? needsYou : [],
+            needsYou,
             extra,
           })
         : levelListOf({

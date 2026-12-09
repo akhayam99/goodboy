@@ -2370,7 +2370,7 @@ export const SESSION_KEY_ROWS: ReadonlyArray<Row> = [
     id: 'list.dismiss',
     open: async () => {
       await emitTwoNotifications();
-      await openPalette(/^Notifications/);
+      await openPalette(/^Notifications/, 'notifications');
       await visible('button', 'Second alert');
       await pressed('list.next', document.body);
       await pressed('list.dismiss', document.body);

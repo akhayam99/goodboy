@@ -4,7 +4,6 @@ import { recentKeys, type FrecencyState } from './frecency';
 import { isDanger, rankSessionVerbs, type PaletteTier } from './paletteTiers';
 import { rankCandidates } from './rank';
 import type { PaletteEntry, PaletteKind } from './types';
-import { NAMES } from '../../shared/utils/names';
 
 export type CommandRow = {
   readonly item: PaletteEntry;
@@ -77,8 +76,7 @@ const RECENT_KINDS: ReadonlySet<PaletteKind> = new Set<PaletteKind>([
 const EMPTY_SECTION_KINDS: ReadonlyArray<readonly [string, ReadonlySet<PaletteKind>]> = [
   ['Go to', new Set<PaletteKind>(['goto'])],
   ['Create', new Set<PaletteKind>(['create'])],
-  ['App', new Set<PaletteKind>(['action'])],
-  [NAMES.help, new Set<PaletteKind>(['help'])],
+  ['App', new Set<PaletteKind>(['action', 'help'])],
 ];
 
 const NEXT_TITLE = 'Next';

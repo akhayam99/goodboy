@@ -37,18 +37,6 @@ const SESSION_ID = brandedId<SessionId>({ value: 'session-ledger-core' });
 
 const ALL_TOOLS = { linear: true, gitlab: true, jira: true, slack: true } as const;
 
-const PLACE_ROWS_WITHOUT_THEIR_KEY: ReadonlyArray<string> = [
-  'home',
-  'board',
-  'inbox',
-  'chat',
-  'calendar',
-  'workflows',
-  'impact',
-  'connections',
-  'settings',
-];
-
 let useAppStore: StoryStore;
 
 beforeAll(async () => {
@@ -119,7 +107,7 @@ describe('the keys the palette rows show', () => {
     expect(lensRows.filter((row) => row.shortcut === undefined).map((row) => row.key)).toEqual([]);
   });
 
-  it('shows the place key on a Go to row, until the rows are fixed one by one', () => {
+  it('shows the place key on every Go to row of the rail', () => {
     const rows = rowsOf();
     const missing = RAIL_ORDER.flatMap((id) => {
       const expected = placeShortcutOf({ id });
@@ -130,6 +118,6 @@ describe('the keys the palette rows show', () => {
       return row?.shortcut === expected ? [] : [id];
     });
 
-    expect(missing).toEqual(PLACE_ROWS_WITHOUT_THEIR_KEY);
+    expect(missing).toEqual([]);
   });
 });

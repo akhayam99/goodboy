@@ -35,19 +35,18 @@ const build = (query: string) =>
   });
 
 describe('buildCommandList at rest', () => {
-  it('orders Go to, Create, App, Help whatever the entry order', () => {
-    expect(build('').map((section) => section.title)).toEqual(['Go to', 'Create', 'App', 'Help']);
+  it('orders Go to, Create, App whatever the entry order', () => {
+    expect(build('').map((section) => section.title)).toEqual(['Go to', 'Create', 'App']);
   });
 
-  it('keeps a creation out of App and a help out of Go to', () => {
+  it('keeps a creation out of App and folds the helps into App', () => {
     const rows = (title: string) =>
       build('')
         .find((section) => section.title === title)
         ?.rows.map((row) => row.item.key);
 
     expect(rows('Create')).toEqual(['action:new-session']);
-    expect(rows('App')).toEqual(['action:toggle-theme']);
-    expect(rows('Help')).toEqual(['help:guide']);
+    expect(rows('App')).toEqual(['help:guide', 'action:toggle-theme']);
   });
 
   it('lists Guide chapters and Pair an iPhone only once typed', () => {

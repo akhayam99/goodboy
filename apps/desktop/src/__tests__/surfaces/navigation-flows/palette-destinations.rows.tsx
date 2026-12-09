@@ -319,7 +319,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     name: 'palette: Notifications',
     covers: ['navigate', 'studio:notifications', 'palette:Notifications'],
     door: 'palette',
-    open: () => openPalette(/^Notifications/),
+    open: () => openPalette(/^Notifications/, 'notifications'),
     lands: both(
       () => studio('Notifications'),
       () => heading('Notifications'),
@@ -431,10 +431,10 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'palette: Connect a provider',
-    covers: ['navigate', 'studio:connections', 'palette:Connect a provider'],
+    name: 'palette: Accounts',
+    covers: ['navigate', 'studio:connections', 'palette:Accounts'],
     door: 'palette',
-    open: () => openPalette(/^Connect a provider/),
+    open: () => openPalette(/^Accounts/),
     lands: () => studio('Accounts'),
   },
   {

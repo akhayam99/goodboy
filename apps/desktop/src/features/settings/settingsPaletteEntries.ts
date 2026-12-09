@@ -86,11 +86,9 @@ export const settingsPaletteEntries = ({ groups, open }: Params): ReadonlyArray<
     })),
   );
   if (!groups.some((group) => group.scope === 'workspace')) {
-    return [...pages, connectionsEntry, ...rows];
+    return [...rows, connectionsEntry, ...pages];
   }
   return [
-    ...pages,
-    connectionsEntry,
     ...rows,
     flowEntry({
       flow: 'copy',
@@ -104,5 +102,7 @@ export const settingsPaletteEntries = ({ groups, open }: Params): ReadonlyArray<
       icon: CONCEPT_ICONS.refresh,
       open,
     }),
+    connectionsEntry,
+    ...pages,
   ];
 };

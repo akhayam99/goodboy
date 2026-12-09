@@ -57,7 +57,7 @@ One fixed list of sections, ranked by state, empty ones hidden:
    run); **Open Runs**. **Start from** each preset (`startRunFromPresetEntries`) opens
    Start a run with that workflow taken.
 4. **Recent**, this session's agents first, then four fixed groups by `kind`
-   (`EMPTY_SECTION_KINDS` in `commandList.ts`).
+   (`EMPTY_SECTION_KINDS` in `commandList.ts`; the helps sit under App).
 
 The state is the one the column row, the board card and the Now chip show
 (`useSessionStageInfo`): archived, needs you, live, ready to ship (an open pull
@@ -66,12 +66,11 @@ has a recipe of verb ids: unnamed verbs follow in registry order, a Danger verb 
 never in the eight, an archived session shows only restore and copy verbs, and while
 an agent runs **Message {agent}** and **Interrupt {agent}** join.
 
-| Group  | Kind     | Rows                                                                                                                                                      |
-| ------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Go to  | `goto`   | each page destination of `DESTINATIONS` in order (Terminal and Browser open the dock), then the Impact Spend page and Settings; Board answers to Sessions |
-| Create | `create` | New session, New chat, New terminal, New workspace                                                                                                        |
-| App    | `action` | Resume setup (while unfinished in the main window), Theme: dark, light and system, Check for updates, Connect a provider, New question, the column fold   |
-| Help   | `help`   | Guide, What's new, Keyboard shortcuts, Report a bug                                                                                                       |
+| Group  | Kind                | Rows                                                                                                                                                                                                                        |
+| ------ | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Go to  | `goto`              | the rail in its order with its Ctrl+1 to 9 key (`goToEntries`), Settings as the ninth, then Terminal and Browser, which open the dock                                                                                       |
+| Create | `create`            | New session, New chat, New terminal, New workspace                                                                                                                                                                          |
+| App    | `action` and `help` | Resume setup (while unfinished in the main window), one Theme row that opens Dark, Light and System (`themeEntries`), Check for updates, New question, the column fold, Guide, What's new, Keyboard shortcuts, Report a bug |
 
 - New workspace answers to Open a folder and Start a new project (`formerNamesOf` in
   `shared/utils/names.ts`).
@@ -81,10 +80,15 @@ an agent runs **Message {agent}** and **Interrupt {agent}** join.
 - Check for updates opens the Updates band of Settings > Look and alerts and runs the
   check only in a status the menu item checks too; both share `checkForUpdatesNow`
   (`features/updater`).
+- Your list, Notifications and Ports, the panel moves, the repo pulls and the
+  worktree rows are typed only. Connect a provider is gone: Accounts answers to
+  Connect and Providers. Hide widget and Show widget are gone from the
+  palette; the card menu and the right click still do it.
 - The session pages (Open Overview, Questions, Artifacts and the rest) and Impact:
   Spend answer only to typing.
-- **On the Board** the first section is **Needs you**: the sessions the Board door
-  counts (`useNowSessions`), each opening its `attentionPlace`. The bell, the toast
+- **Needs you** is the first section on every page outside a session scope: up to
+  three of the sessions the Board door counts (`useNowSessions`), the current one
+  left out, each opening its `attentionPlace`. The bell, the toast
   and Notifications open through it too: a notification keeps a reason and a mount in
   its stored action (`open-place`, no migration), and a build that does not know the
   kind reads no action.

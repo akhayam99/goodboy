@@ -1,6 +1,7 @@
 import { destinationOf } from '../../shared/navigation/destinationOf';
 import type { FootDestinationId } from '../../shared/navigation/destinations';
 import { openDestination } from '../../shared/navigation/openDestination';
+import { placeShortcutOf } from '../../shared/navigation/placeShortcutOf';
 import { destinationPaletteKeyOf } from './destinationPaletteKeyOf';
 import type { PaletteEntry } from './types';
 
@@ -16,13 +17,14 @@ const FOOT_PLACEMENT = {
 
 export const footDestinationEntryOf = ({ id }: Params): PaletteEntry => {
   const destination = destinationOf({ id });
+  const shortcut = placeShortcutOf({ id }) ?? destination.shortcutId;
   return {
     key: destinationPaletteKeyOf({ id }),
     ...FOOT_PLACEMENT[id],
     label: destination.label,
     ...(destination.aliases.length > 0 && { secondary: destination.aliases }),
     icon: destination.icon,
-    ...(destination.shortcutId !== undefined && { shortcut: destination.shortcutId }),
+    ...(shortcut !== undefined && { shortcut }),
     run: () => openDestination({ id }),
   };
 };

@@ -15,7 +15,6 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { brandId, type WorkspaceId } from '@goodboy/types';
 import { ToastProvider } from '../../../../shared/components/Toast';
-import { dispatchWindowEvent } from '../../../../shared/lib/dispatchWindowEvent';
 import { installFakeResizeObserver } from '../../../../test/fakeResizeObserver';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -66,19 +65,6 @@ const mount = async () => {
   );
   fireEvent.click(await screen.findByRole('button', { name: 'Customize' }));
   await screen.findByRole('button', { name: 'Hide Spend' });
-  return view;
-};
-
-const mountClosed = async () => {
-  const view = render(
-    <ToastProvider>
-      <HomePage workspaceId={WS} />
-    </ToastProvider>,
-  );
-  await waitFor(() => expect(card('spend')).not.toBeNull());
-  await act(async () => {
-    await Promise.resolve();
-  });
   return view;
 };
 
@@ -244,7 +230,7 @@ describe('hide and the Show pills', () => {
   });
 });
 
-describe('menu and palette verbs', () => {
+describe('menu verbs', () => {
   it('hides from the context menu', async () => {
     await mount();
 
@@ -265,77 +251,9 @@ describe('menu and palette verbs', () => {
 
     expect(card('spend')).toBeNull();
   });
-
-  it('hides and shows from the palette verbs', async () => {
-    await mount();
-
-    act(() =>
-      dispatchWindowEvent({
-        name: 'goodboy:home-widget-verb',
-        detail: { verb: 'hide', id: 'spend' },
-      }),
-    );
-    expect(card('spend')).toBeNull();
-    act(() =>
-      dispatchWindowEvent({
-        name: 'goodboy:home-widget-verb',
-        detail: { verb: 'show', id: 'spend' },
-      }),
-    );
-    expect(card('spend')).not.toBeNull();
-  });
-
-  it('hides and shows from the palette verbs with Customize off', async () => {
-    await mountClosed();
-    expect(screen.queryByRole('button', { name: /^Hide / })).toBeNull();
-
-    act(() =>
-      dispatchWindowEvent({
-        name: 'goodboy:home-widget-verb',
-        detail: { verb: 'hide', id: 'spend' },
-      }),
-    );
-    expect(card('spend')).toBeNull();
-    expect(document.querySelector('[data-home-tray]')).toBeNull();
-    await waitFor(() => expect(storySpies.setWorkspaceValue).toHaveBeenCalledTimes(1));
-    expect(writtenIds(0)).not.toContain('spend');
-
-    act(() =>
-      dispatchWindowEvent({
-        name: 'goodboy:home-widget-verb',
-        detail: { verb: 'show', id: 'spend' },
-      }),
-    );
-    expect(card('spend')).not.toBeNull();
-    await waitFor(() => expect(storySpies.setWorkspaceValue).toHaveBeenCalledTimes(2));
-    expect(writtenIds(1)).toContain('spend');
-  });
 });
 
 describe('saving', () => {
-  it('shows the alert and Retry with Customize off when a palette hide fails to save, and Retry writes', async () => {
-    storySpies.setWorkspaceValue.mockRejectedValueOnce(new Error('disk is full'));
-    await mountClosed();
-
-    act(() =>
-      dispatchWindowEvent({
-        name: 'goodboy:home-widget-verb',
-        detail: { verb: 'hide', id: 'spend' },
-      }),
-    );
-
-    await screen.findByRole('alert');
-    screen.getByText("Couldn't save the layout");
-    expect(card('spend')).toBeNull();
-    expect(screen.queryByRole('button', { name: /^Hide / })).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
-
-    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
-    expect(storySpies.setWorkspaceValue).toHaveBeenCalledTimes(2);
-    expect(writtenIds(1)).not.toContain('spend');
-    expect(card('spend')).toBeNull();
-  });
-
   it('keeps the layout you made when the write fails, shows Retry, and Retry writes it', async () => {
     storySpies.setWorkspaceValue.mockRejectedValueOnce(new Error('disk is full'));
     await mount();

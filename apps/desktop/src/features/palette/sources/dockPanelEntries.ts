@@ -109,7 +109,7 @@ export const dockPanelEntries = ({ grid, sessionId }: Params): ReadonlyArray<Pal
   const moves: ReadonlyArray<PaletteEntry> = kinds.map((kind) => ({
     key: `dock-move:${kind}`,
     label: `Move ${PANEL_NAMES[kind]} panel…`,
-    kind: 'action',
+    kind: 'page',
     group: 'action',
     icon: LayoutGrid,
     step: () => moveStepOf({ kind, sessionId }),
@@ -125,7 +125,7 @@ export const dockPanelEntries = ({ grid, sessionId }: Params): ReadonlyArray<Pal
       {
         key: `dock-place:${kind}:${place.to}`,
         label: `Move ${PANEL_NAMES[kind]} to the ${place.to}`,
-        kind: 'action',
+        kind: 'page',
         group: 'action',
         icon: place.to === 'bottom' ? PanelBottom : PanelRight,
         run: () =>
@@ -140,7 +140,7 @@ export const dockPanelEntries = ({ grid, sessionId }: Params): ReadonlyArray<Pal
         {
           key: 'dock-reset',
           label: NAMES.resetPanelLayout,
-          kind: 'action',
+          kind: 'page',
           group: 'action',
           icon: RotateCcw,
           run: () => void useAppStore.getState().resetDockGrid({ sessionId }),

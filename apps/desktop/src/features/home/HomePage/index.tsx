@@ -14,7 +14,6 @@ import { sizesOf } from '../layout/sizesOf';
 import { useFocusAfterGesture } from '../hooks/useFocusAfterGesture';
 import { useHomeEditing } from '../hooks/useHomeEditing';
 import { useHomeLayout } from '../hooks/useHomeLayout';
-import { useHomeWidgetVerbs } from '../hooks/useHomeWidgetVerbs';
 import { StartFirstSession } from '../StartFirstSession';
 import { HomeTipBar } from '../tips/HomeTipBar';
 import { useHomeTip } from '../hooks/useHomeTip';
@@ -59,7 +58,6 @@ export const HomePage = ({ workspaceId }: Props) => {
   const isLongShown = ids.includes('longRunning');
   const isEmpty = !facts.isLoading && !facts.hasSessions;
   const { editing, hide, show } = useHomeEditing({ layout, ids, focusAfter });
-  useHomeWidgetVerbs({ isEnabled: layout.isLoaded, onHide: hide, onShow: show });
   return (
     <PaneShell
       page="home"
