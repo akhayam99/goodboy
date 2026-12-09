@@ -17,7 +17,7 @@ type DbParams = {
 
 const seedWorkspace = async ({ db }: DbParams): Promise<void> => {
   await db.execute(
-    "INSERT INTO workspaces (id, name, slug, created_at, updated_at) VALUES ('harborline', 'Harborline', 'harborline', 1, 1)",
+    `INSERT INTO workspaces (id, name, slug, created_at, updated_at) VALUES ('${HARBORLINE}', 'Harborline', 'harborline', 1, 1)`,
   );
 };
 
@@ -66,7 +66,7 @@ describe('m259 model weights', () => {
     const db = await makeMigratedTestDatabase();
     await seedWorkspace({ db });
     await db.execute(
-      `UPDATE workspaces SET model_weights = '{"anthropic:opus-5.5":"heavy","openai:gpt-5.5":"huge","":"light"}' WHERE id = 'harborline'`,
+      `UPDATE workspaces SET model_weights = '{"anthropic:opus-5.5":"heavy","openai:gpt-5.5":"huge","":"light"}' WHERE id = '${HARBORLINE}'`,
     );
 
     expect((await overridesOf({ db })).modelWeights).toEqual({ 'anthropic:opus-5.5': 'heavy' });
@@ -75,7 +75,7 @@ describe('m259 model weights', () => {
   it('reads damaged stored text as no moved weights', async () => {
     const db = await makeMigratedTestDatabase();
     await seedWorkspace({ db });
-    await db.execute("UPDATE workspaces SET model_weights = 'not json' WHERE id = 'harborline'");
+    await db.execute(`UPDATE workspaces SET model_weights = 'not json' WHERE id = '${HARBORLINE}'`);
 
     expect((await overridesOf({ db })).modelWeights).toBeNull();
   });
