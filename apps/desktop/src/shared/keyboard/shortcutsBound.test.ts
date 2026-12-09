@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
-import { LOCAL_SHORTCUTS } from './localShortcuts';
+import { LOCAL_SHORTCUTS } from './testing/localShortcuts';
 import { SHORTCUTS } from './registry';
 import { bindingsIn } from './testing/bindingsIn';
 import { boundShortcutIds } from './testing/boundShortcutIds';
@@ -34,7 +34,7 @@ describe('every shortcut of the registry has a reader', () => {
 
     expect(
       unbound,
-      'bind the id with useShortcut, or declare who reads it in shared/keyboard/localShortcuts.ts',
+      'bind the id with useShortcut, or declare who reads it in shared/keyboard/testing/localShortcuts.ts',
     ).toEqual([]);
   });
 

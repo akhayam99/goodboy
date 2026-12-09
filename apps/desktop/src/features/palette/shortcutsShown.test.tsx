@@ -14,7 +14,7 @@ import { aSession, aWorkspace } from '@goodboy/types/testing';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { brandedId } from '../history/testing/brandedId';
 import { ToastProvider } from '../../shared/components/Toast';
-import { LOCAL_SHORTCUTS } from '../../shared/keyboard/localShortcuts';
+import { LOCAL_SHORTCUTS } from '../../shared/keyboard/testing/localShortcuts';
 import { SHORTCUTS } from '../../shared/keyboard/registry';
 import { boundShortcutIds } from '../../shared/keyboard/testing/boundShortcutIds';
 import { RAIL_ORDER } from '../../shared/navigation/destinations';

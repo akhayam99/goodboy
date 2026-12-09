@@ -1,4 +1,4 @@
-import type { ShortcutId } from './registry';
+import type { ShortcutId } from '../registry';
 
 type LocalReader = {
   readonly file: string;
