@@ -250,6 +250,8 @@ describe('workflow authoring engine', () => {
     expect(duplicateStep({ steps: named, key: 'missing' })).toBe(named);
   });
 
+  const PICK = { provider: 'anthropic', model: 'opus-5.5', effort: 'high' } as const;
+
   it('drops the saved routing of a step when its weight or effort changes', () => {
     const step: StepDraft = {
       ...blankStepDraft(),
@@ -257,12 +259,16 @@ describe('workflow authoring engine', () => {
       model: 'opus-5.5',
       effort: 'high',
       size: null,
-      routingLock: {
-        pick: { provider: 'anthropic', model: 'opus-5.5', effort: 'high' },
-      } as StepDraft['routingLock'],
+      routingLock: { version: 1, pick: PICK, origin: 'user' },
       routingDecision: {
-        selected: { provider: 'anthropic', model: 'opus-5.5', effort: 'high' },
-      } as StepDraft['routingDecision'],
+        version: 1,
+        proposal: null,
+        selected: PICK,
+        source: 'step_lock',
+        reason: 'pinned',
+        adjustment: 'none',
+        executed: null,
+      },
     };
 
     const weighted = updateStep({ steps: [step], key: step.key, patch: { size: 'small' } })[0];
