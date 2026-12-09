@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { SessionId, WorkspaceId } from '@goodboy/types';
+import { brandId, type SessionId, type WorkspaceId } from '@goodboy/types';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { countContextSlotHistoryForSession, listContextSlotsForSession } from './context-slot';
 import { writeContextSlotQuietly } from './write-context-slot-quietly';
 
-const workspaceId = 'w1' as WorkspaceId;
-const sessionId = 's1' as SessionId;
-const otherSessionId = 's2' as SessionId;
+const workspaceId = brandId<WorkspaceId>({ value: 'w1' });
+const sessionId = brandId<SessionId>({ value: 's1' });
+const otherSessionId = brandId<SessionId>({ value: 's2' });
 
 const seed = async () => {
   const db = await makeMigratedTestDatabase();
