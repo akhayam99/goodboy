@@ -1,7 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { SHORTCUTS } from '../../../../shared/keyboard/registry';
-import { SHORTCUT_COLUMNS, groupWhere, shortcutRows } from './shortcutRows';
+import { SHORTCUT_COLUMNS, groupWhere, shortcutRows, shortcutRowsMatching } from './shortcutRows';
+
+type QueryParams = {
+  readonly query: string;
+};
 
 describe('shortcutRows', () => {
   it('folds the nine workspace digits into one row after the switcher', () => {
@@ -84,6 +88,18 @@ describe('shortcutRows', () => {
     );
     expect(rows.find((row) => row.first === 'session.archive')?.where).toBeNull();
     expect(groupWhere({ group: 'session' })).toBeNull();
+  });
+
+  it('narrows a group to the rows whose label, place or keys match the query', () => {
+    const idsOf = ({ query }: QueryParams): ReadonlyArray<string> =>
+      shortcutRowsMatching({ group: 'session', query }).map((row) => row.first);
+
+    expect(idsOf({ query: 'archive' })).toEqual(['session.archive']);
+    expect(idsOf({ query: '  ' })).toEqual(
+      shortcutRows({ group: 'session' }).map((row) => row.first),
+    );
+    expect(idsOf({ query: 'composer' })).toContain('session.model');
+    expect(idsOf({ query: 'nothing like this' })).toEqual([]);
   });
 
   it('lays every group out exactly once across the columns', () => {

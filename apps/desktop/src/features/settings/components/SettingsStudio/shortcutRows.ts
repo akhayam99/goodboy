@@ -1,6 +1,8 @@
-import { SHORTCUTS } from '../../../../shared/keyboard/registry';
+import { SHORTCUTS, shortcutRangeGlyphs } from '../../../../shared/keyboard/registry';
 import { SHORTCUT_FAMILY_LABEL } from '../../../../shared/keyboard/shortcutFamilyLabel';
 import { SHORTCUT_SCOPE_LABEL } from '../../../../shared/keyboard/shortcutScopeLabel';
+import { SHORTCUT_GROUP_LABEL } from './shortcutGroupLabel';
+import { isShortcutQueryMatch } from './shortcutQuery';
 import type {
   ShortcutEntry,
   ShortcutFamily,
@@ -47,6 +49,32 @@ export const groupWhere = ({ group }: RowsParams): string | null => {
   );
   const [only] = [...places];
   return places.size === 1 ? (only ?? null) : null;
+};
+
+type MatchingParams = {
+  readonly group: ShortcutGroup;
+  readonly query: string;
+};
+
+export const shortcutRowsMatching = ({
+  group,
+  query,
+}: MatchingParams): ReadonlyArray<ShortcutRow> => {
+  const rows = shortcutRows({ group });
+  if (query.trim() === '') {
+    return rows;
+  }
+  return rows.filter((row) =>
+    isShortcutQueryMatch({
+      haystack: [
+        row.label,
+        row.where ?? groupWhere({ group }) ?? '',
+        SHORTCUT_GROUP_LABEL[group],
+        shortcutRangeGlyphs({ first: row.first, last: row.last }),
+      ].join(' '),
+      query,
+    }),
+  );
 };
 
 export const shortcutRows = ({ group }: RowsParams): ReadonlyArray<ShortcutRow> => {

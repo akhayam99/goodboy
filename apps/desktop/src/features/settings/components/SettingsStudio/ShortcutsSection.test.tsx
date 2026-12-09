@@ -70,6 +70,65 @@ describe('the header of the Shortcuts page', () => {
   });
 });
 
+describe('the planes table at the top of the Shortcuts page', () => {
+  it('opens with the five groups of keys, each with example keys from the registry', () => {
+    render(<ShortcutsSection />);
+
+    screen.getByRole('heading', { name: 'How the keys work' });
+    screen.getByText('Do something in the app.');
+    screen.getByText('The bigger or other kind of the same thing.');
+    screen.getByText('Open a page of this session.');
+    screen.getByText('Go to a place.');
+    screen.getByText('Act on the row under you.');
+    expect(screen.getAllByText(shortcutGlyphs('find.view')).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(shortcutGlyphs('search.open')).length).toBeGreaterThan(0);
+  });
+
+  it('follows a changed key in its examples', async () => {
+    useAppStore.setState({
+      settings: { [SETTING_SHORTCUT_OVERRIDES]: '{"lens.workflows":"cmd+alt+KeyJ"}' },
+    });
+    render(<ShortcutsSection />);
+
+    await waitFor(() => expect(shortcutGlyphs('lens.workflows')).toBe('⌘⌥J'));
+    expect(screen.getAllByText('⌘⌥J').length).toBeGreaterThan(0);
+  });
+});
+
+describe('searching the Shortcuts page', () => {
+  const field = (): HTMLElement => screen.getByRole('searchbox', { name: 'Search shortcuts' });
+
+  it('narrows the list to the rows that match and puts the planes table away', () => {
+    render(<ShortcutsSection />);
+
+    fireEvent.change(field(), { target: { value: 'archive' } });
+
+    screen.getByText(SHORTCUTS['session.archive'].label);
+    expect(screen.queryByText(SHORTCUTS['lens.plans'].label)).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'How the keys work' })).toBeNull();
+  });
+
+  it('finds a row by the modifier words of its keys', () => {
+    render(<ShortcutsSection />);
+
+    fireEvent.change(field(), { target: { value: 'cmd shift f' } });
+
+    screen.getByText(SHORTCUTS['search.open'].label);
+  });
+
+  it('says so when nothing matches, and the clear button brings the page back', () => {
+    render(<ShortcutsSection />);
+
+    fireEvent.change(field(), { target: { value: 'zzzz' } });
+    screen.getByText('Nothing matches “zzzz”.');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
+
+    expect(screen.queryByText(/^Nothing matches/)).toBeNull();
+    screen.getByRole('heading', { name: 'How the keys work' });
+  });
+});
+
 describe('rebinding a shortcut on the Shortcuts page', () => {
   it('saves a free chord for the row and every hint follows it', async () => {
     render(<ShortcutsSection />);

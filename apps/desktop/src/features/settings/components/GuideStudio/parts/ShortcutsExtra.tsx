@@ -8,14 +8,11 @@ import { Block } from './Block';
 
 const GUIDE_SHORTCUTS: ReadonlyArray<ShortcutId> = [
   'palette.open',
+  'find.view',
   'session.new',
+  'search.open',
+  'lens.overview',
   'place.2',
-  'workspace.switcher',
-  'nav.back',
-  'nav.forward',
-  'innerColumn.toggle',
-  'settings.open',
-  'settings.shortcuts',
 ];
 
 type Props = Record<never, never>;
