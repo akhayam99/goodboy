@@ -210,7 +210,7 @@ describe('the Ask panel in the dock', () => {
     );
   });
 
-  it('names the session it asks about and opens its conversation in Chat as a page', async () => {
+  it('names the session it asks about and has no full page button', async () => {
     act(() => {
       useAppStore.getState().openAsk({ sessionId: FLOW_SESSION_ID });
       useAppStore.setState({
@@ -226,9 +226,7 @@ describe('the Ask panel in the dock', () => {
 
     const head = pane().querySelector<HTMLElement>('[data-dock-panel-head]');
     expect(head?.textContent).toContain(FLOW_SESSION.goal);
-    fireEvent.click(within(pane()).getByRole('button', { name: 'Open full page' }));
-
-    expect(useAppStore.getState().appStudio).toMatchObject({ kind: 'chat', chatId: THREAD_ID });
+    expect(within(pane()).queryByRole('button', { name: 'Open full page' })).toBeNull();
   });
 
   it('shows nothing for a session that is gone', () => {

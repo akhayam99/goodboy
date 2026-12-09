@@ -285,7 +285,7 @@ describe('the browser address row at a narrow pane width', () => {
     expect(screen.queryByRole('button', { name: 'Page menu' })).toBeNull();
   });
 
-  it('keeps the shown tab and New tab in the row under 560px and lists the other tabs in the page menu', async () => {
+  it('keeps every tab in the row under 560px and lists none of them in the page menu', async () => {
     stubWidths({ rowWidth: 540 });
     seedTabs();
     renderBrowserPane();
@@ -295,23 +295,21 @@ describe('the browser address row at a narrow pane width', () => {
     const row = within(browserRow());
     row.getByRole('button', { name: 'New tab' });
     row.getByRole('button', { name: 'Console' });
-    expect(row.queryByRole('button', { name: /^Tax rates/ })).toBeNull();
+    row.getByRole('button', { name: /^Tax rates/ });
+    row.getByRole('button', { name: /^Ledger entries/ });
     screen.getByRole('button', { name: 'Close' });
     fireEvent.click(row.getByRole('button', { name: 'Page menu' }));
 
     const menu = screen.getByRole('menu', { name: 'Page menu' });
-    const tabs = within(menu).getByRole('group', { name: 'Tabs' });
-    expect(
-      within(tabs)
-        .getAllByRole('menuitem')
-        .map((item) => item.textContent),
-    ).toEqual(['Tax rates', 'Ledger entries']);
-    fireEvent.click(within(tabs).getByRole('menuitem', { name: 'Tax rates' }));
+    expect(within(menu).queryByRole('group', { name: 'Tabs' })).toBeNull();
+    expect(within(menu).queryByRole('menuitem', { name: 'Tax rates' })).toBeNull();
+    fireEvent.keyDown(menu, { key: 'Escape' });
+    fireEvent.click(row.getByRole('button', { name: /^Tax rates/ }));
 
     expect(store.getState().browserActiveTab[SESSION_ID]).toBe('row-1');
   });
 
-  it('keeps every tab chip in the narrow row while a new tab has no address', async () => {
+  it('keeps every tab chip in the narrow row, with or without an address in the field', async () => {
     stubWidths({ rowWidth: 540 });
     seedTabs();
     renderBrowserPane();
@@ -325,7 +323,7 @@ describe('the browser address row at a narrow pane width', () => {
     fireEvent.click(row.getByRole('button', { name: /^Tax rates/ }));
 
     await screen.findByRole('button', { name: /^Edit address, Tax rates/ });
-    expect(row.queryByRole('button', { name: /^Checkout/ })).toBeNull();
+    row.getByRole('button', { name: /^Checkout/ });
   });
 });
 

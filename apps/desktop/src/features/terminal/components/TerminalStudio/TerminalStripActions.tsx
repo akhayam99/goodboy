@@ -15,7 +15,6 @@ type Props = {
   readonly handoffSessionId: SessionId | null;
   readonly canOpenSession?: boolean;
   readonly isMenuOnly?: boolean;
-  readonly dockPlace?: TerminalTabFacts['dockPlace'];
 };
 
 export const TerminalStripActions = ({
@@ -24,7 +23,6 @@ export const TerminalStripActions = ({
   handoffSessionId,
   canOpenSession = true,
   isMenuOnly = false,
-  dockPlace,
 }: Props) => {
   const openSession = useOpenSession();
   const handoff = useTerminalOutputHandoff({
@@ -35,7 +33,7 @@ export const TerminalStripActions = ({
   });
   const { path } = worktree;
   const sessionId = canOpenSession ? worktree.sessionId : null;
-  if (path === null && sessionId === null && !handoff.canHandOff && dockPlace === undefined) {
+  if (path === null && sessionId === null && !handoff.canHandOff) {
     return null;
   }
   const facts: TerminalTabFacts = {
@@ -54,7 +52,6 @@ export const TerminalStripActions = ({
         onSend: handoff.sendLastOutput,
       },
     }),
-    ...(dockPlace !== undefined && { dockPlace }),
   };
   const menu = (
     <TerminalTabMenu

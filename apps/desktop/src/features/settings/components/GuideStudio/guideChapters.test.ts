@@ -346,7 +346,7 @@ describe('the shell chapter', () => {
       'Monitoring',
       'right edge',
       'Desk',
-      'Open full page',
+      'maximize',
     ].forEach((tool) => expect(tools).toContain(tool));
     ['Explore', 'Dock'].forEach((gone) => expect(tools).not.toContain(gone));
   });

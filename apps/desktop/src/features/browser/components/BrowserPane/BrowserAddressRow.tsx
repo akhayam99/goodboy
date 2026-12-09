@@ -15,9 +15,6 @@ import { BrowserLoadLine } from './BrowserLoadLine';
 import { BrowserRunChip } from './BrowserRunChip';
 import { BrowserTabStrip } from './BrowserTabStrip';
 import { BrowserToolsCapsule } from './BrowserToolsCapsule';
-import { NAMES } from '../../../../shared/utils/names';
-import { DockButton } from '../../../../shared/components/DockButton';
-import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
 
 const RELOAD_TOOLTIP = 'Reload. Shift click reloads without cache';
 
@@ -26,10 +23,9 @@ type Props = {
   readonly isAddressShortcutOn: boolean;
   readonly tools?: BrowserTools;
   readonly pick?: ElementPick;
-  readonly onDock?: () => void;
 };
 
-export const BrowserAddressRow = ({ model, isAddressShortcutOn, tools, pick, onDock }: Props) => {
+export const BrowserAddressRow = ({ model, isAddressShortcutOn, tools, pick }: Props) => {
   const canStep = model.shown !== null;
   const field = useCommandField({ model });
   const find = useFindInPage({ model });
@@ -68,52 +64,48 @@ export const BrowserAddressRow = ({ model, isAddressShortcutOn, tools, pick, onD
         data-grid-row="1"
         data-browser-row=""
         data-row-narrow={isNarrow ? '' : undefined}
-        className={cn('relative flex shrink-0 items-center gap-0.5 px-2', PANE_RHYTHM.firstRow)}
+        className={cn('relative flex shrink-0 items-center gap-tight px-2', PANE_RHYTHM.firstRow)}
       >
-        <IconButton
-          icon={ArrowLeft}
-          label="Back"
-          tooltipSide="top"
-          disabled={!canStep || !model.canGoBack}
-          onClick={model.back}
-        />
-        <IconButton
-          icon={ArrowRight}
-          label="Forward"
-          tooltipSide="top"
-          disabled={!canStep || !model.canGoForward}
-          onClick={model.forward}
-        />
-        {model.isLoading ? (
-          <IconButton icon={Square} label="Stop" tooltipSide="top" onClick={model.stop} />
-        ) : (
+        <div className="flex shrink-0 items-center gap-0.5">
           <IconButton
-            icon={RotateCw}
-            label="Reload"
-            tooltip={RELOAD_TOOLTIP}
-            shortcut="view.reload"
+            icon={ArrowLeft}
+            label="Back"
             tooltipSide="top"
-            disabled={!canStep}
-            onClick={(event) => {
-              if (event.shiftKey) {
-                model.reloadFromOrigin();
-                return;
-              }
-              model.reload();
-            }}
+            disabled={!canStep || !model.canGoBack}
+            onClick={model.back}
           />
-        )}
+          <IconButton
+            icon={ArrowRight}
+            label="Forward"
+            tooltipSide="top"
+            disabled={!canStep || !model.canGoForward}
+            onClick={model.forward}
+          />
+          {model.isLoading ? (
+            <IconButton icon={Square} label="Stop" tooltipSide="top" onClick={model.stop} />
+          ) : (
+            <IconButton
+              icon={RotateCw}
+              label="Reload"
+              tooltip={RELOAD_TOOLTIP}
+              shortcut="view.reload"
+              tooltipSide="top"
+              disabled={!canStep}
+              onClick={(event) => {
+                if (event.shiftKey) {
+                  model.reloadFromOrigin();
+                  return;
+                }
+                model.reload();
+              }}
+            />
+          )}
+        </div>
         <BrowserTabStrip model={model} field={field} isNarrow={isNarrow} />
         {isNarrow || model.shown === null ? null : (
           <BrowserRunChip sessionId={model.sessionId} address={model.shown.tab.url} />
         )}
         <BrowserToolsCapsule tools={tools} pick={pick} hasTab={canStep} />
-        {onDock === undefined ? null : (
-          <>
-            <DockButton tooltip={NAMES.showBesideThePage} onDock={onDock} />
-            <PageGuideButton place="browser" />
-          </>
-        )}
         {model.isLoading ? <BrowserLoadLine /> : null}
         {field.isOpen ? <BrowserCommandPanel model={model} field={field} /> : null}
       </div>

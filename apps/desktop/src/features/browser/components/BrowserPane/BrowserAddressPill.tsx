@@ -5,7 +5,6 @@ import { hostOf } from '../../hostOf';
 import type { BrowserPaneModel } from '../../types';
 import { BrowserFavicon } from './BrowserFavicon';
 import { BrowserMoreMenu } from './BrowserMoreMenu';
-import type { BrowserMenuTab } from './browserMenuTabsOf';
 
 const DANGER_BORDER = tintClasses('danger').border;
 
@@ -14,23 +13,14 @@ const ACTIVE_SLOT = 'flex min-w-40 shrink grow basis-auto';
 const PILL_CHROME =
   'h-7 rounded-md border border-border bg-button-secondary shadow-button-secondary';
 
-const NO_TABS: ReadonlyArray<BrowserMenuTab> = [];
-
 type Props = {
   readonly model: BrowserPaneModel;
   readonly field: CommandField;
   readonly isNarrow?: boolean;
-  readonly menuTabs?: ReadonlyArray<BrowserMenuTab>;
   readonly onClose?: () => void;
 };
 
-export const BrowserAddressPill = ({
-  model,
-  field,
-  isNarrow = false,
-  menuTabs = NO_TABS,
-  onClose,
-}: Props) => {
+export const BrowserAddressPill = ({ model, field, isNarrow = false, onClose }: Props) => {
   const title = model.shown === null ? '' : model.titleOf({ tab: model.shown.tab });
   const host = hostOf({ url: model.address });
   const hasError = model.error !== null;
@@ -70,7 +60,7 @@ export const BrowserAddressPill = ({
             ) : null}
           </Button>
         </Tooltip>
-        {model.shown === null ? null : <BrowserMoreMenu model={model} menuTabs={menuTabs} />}
+        {model.shown === null ? null : <BrowserMoreMenu model={model} />}
         {onClose === undefined ? null : (
           <IconButton
             icon={X}

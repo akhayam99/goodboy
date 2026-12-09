@@ -18,8 +18,6 @@ import { useTerminalStudioModel } from '../../hooks/useTerminalStudioModel';
 import { openSessionFolderTerminal } from '../../openSessionFolderTerminal';
 import { openSessionTerminal } from '../../openSessionTerminal';
 import { openTerminalHere } from '../../openTerminalHere';
-import { moveTerminalPlace } from '../../moveTerminalPlace';
-import { dockPlaceMoveOf } from '../../../../store/slices/drawer/dockPlaceMoveOf';
 import { elsewhereNoteOf, elsewhereShellsOf } from '../../elsewhereShellsOf';
 import { openWorkspaceTerminalAt } from '../../openWorkspaceTerminalAt';
 import { pickElsewhereShell } from '../../pickElsewhereShell';
@@ -56,9 +54,6 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
       sessionId !== null && isBranchlessSession({ branch: state.sessionBranches[sessionId] }),
   );
   const reportError = useAppStore((state) => state.reportError);
-  const placeTo = useAppStore(
-    (state) => dockPlaceMoveOf({ grid: state.drawerGrid, kind: 'terminal' })?.to ?? null,
-  );
   useTerminalRunWatch();
   const tracks = useWorktreeTabs({ sessionId, isBranchless });
   const { worktree, selected, groups, busyIds, targets } = model;
@@ -199,12 +194,6 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
             handoffSessionId={sessionId}
             canOpenSession={false}
             isMenuOnly
-            {...(placeTo !== null && {
-              dockPlace: {
-                label: `Move Terminal to the ${placeTo}`,
-                onMove: () => void moveTerminalPlace(),
-              },
-            })}
           />
         }
         onClose={onClose}

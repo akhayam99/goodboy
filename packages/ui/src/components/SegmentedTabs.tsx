@@ -26,6 +26,7 @@ export type SegmentedTabOption<T extends string = string> = {
   readonly accent?: string;
   readonly tone?: Tone;
   readonly handleKey?: string;
+  readonly isIconOnly?: boolean;
   readonly onClose?: () => void;
   readonly node?: (params: SegmentNodeParams) => ReactNode;
 };
@@ -164,10 +165,11 @@ export const SegmentedTabs = <T extends string>({
         }
 
         const close = option.onClose;
+        const isIconOnly = option.isIconOnly === true && mark !== null;
         const tab = (
           <OptionalTooltip
             key={option.value}
-            content={option.tooltip ?? option.hint}
+            content={option.tooltip ?? option.hint ?? (isIconOnly ? option.label : undefined)}
             anchorClassName={fill ? 'w-full' : undefined}
           >
             <button
@@ -175,7 +177,7 @@ export const SegmentedTabs = <T extends string>({
               role="tab"
               id={isOwnedList ? tabIdOf({ value: option.value }) : undefined}
               data-dock-tab={option.handleKey}
-              aria-label={option.ariaLabel}
+              aria-label={option.ariaLabel ?? (isIconOnly ? option.label : undefined)}
               aria-selected={isActive}
               tabIndex={index === focusIndex ? 0 : -1}
               disabled={option.disabled}
@@ -192,11 +194,13 @@ export const SegmentedTabs = <T extends string>({
               )}
             >
               {mark}
-              <span className="min-w-0">
-                <span data-tab-label="" className="block truncate">
-                  {option.label}
+              {isIconOnly ? null : (
+                <span className="min-w-0">
+                  <span data-tab-label="" className="block truncate">
+                    {option.label}
+                  </span>
                 </span>
-              </span>
+              )}
               {tabBadgeOf({ badge: option.badge })}
             </button>
           </OptionalTooltip>

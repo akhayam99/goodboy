@@ -82,8 +82,10 @@ React tree of the dock: `useRailToolDrag` still drags a tool into the grid.
   ([terminal.md](terminal.md#terminal-opens-in-the-right-dock)): on a session page on
   the session's terminal or tabs, elsewhere on the workspace's (for Browser, the
   first session that holds a tab, with an empty state when there is none).
-- **No tool has a page.** Terminal, Browser and Ports open only as panes. Ask's head opens its thread in
-  Chat.
+- **No tool has a page.** Terminal, Browser, Ports, Scripts and Ask open only as panes. A pane is made
+  larger with **Maximize** in its head and put back with **Restore**
+  ([dock-grid.md](dock-grid.md#panel-heads-and-moving-panels)). An Ask thread is listed in Chat; the
+  Ask head has no button for it.
 - **Browser** opens a page beside the work (kind `browser`, `features/browser/`):
   the session's tabs and the project pins in a reader tier pane
   ([browser.md](../browser.md#the-pane)).

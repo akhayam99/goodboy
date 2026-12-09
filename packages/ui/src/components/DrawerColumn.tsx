@@ -1,7 +1,9 @@
 import { DrawerContentContext } from '../drawerContentContext';
+import { DockPanelHostContext } from '../dockPanelHostContext';
+import { yieldedGridOf } from '../yieldedGridOf';
 import { DockIntakeHost } from './DockIntakeHost';
 import { useDrawerColumnWidth } from '../useDrawerColumnWidth';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { solveDock } from '../dockLayout';
 import { useDockFrame } from '../useDockFrame';
 import { pageFocusPropsOf } from '../pageFocusPropsOf';
@@ -28,7 +30,8 @@ export const DrawerColumn = ({
   main,
   drawer,
   drawerKey = 'drawer',
-  dockGrid = null,
+  dockGrid: baseGrid = null,
+  isPageYielded = false,
   detail,
   detailKey = 'detail',
   detailKind = null,
@@ -39,12 +42,29 @@ export const DrawerColumn = ({
   resizeLabel,
   drawerRef,
   sizing = 'side',
-  placement = 'auto',
+  placement: basePlacement = 'auto',
   frame = 'none',
   sheetEdge = 'wrapped',
   isParked = false,
   className,
 }: DrawerColumnProps) => {
+  const {
+    spec: dockGrid,
+    isYielded,
+    isMaximized,
+  } = yieldedGridOf({ spec: baseGrid, isPageYielded });
+  const placement = isYielded ? 'overlay' : basePlacement;
+  const host = useMemo(
+    () => ({
+      bottomKeys: baseGrid?.bottom?.cells.map((cell) => cell.key) ?? [],
+      isYielded,
+      isMaximized,
+      onMove: baseGrid?.onMove,
+      onMaximize: baseGrid?.onMaximize,
+      onRestore: baseGrid?.onRestore,
+    }),
+    [baseGrid, isYielded, isMaximized],
+  );
   const column = useDrawerColumnWidth();
   const edge = useEdgeHost();
   const { asideRef, setAside } = useAsideRef({ drawerRef });
@@ -133,121 +153,129 @@ export const DrawerColumn = ({
       );
 
   return (
-    <DrawerContentContext.Provider
-      value={{ columnWidth: column.width, savedWidth: dock.savedWidth, mode }}
-    >
-      <div
-        ref={column.ref}
-        data-dock-scene=""
-        tabIndex={-1}
-        onKeyDownCapture={(event) => moves.drag.onKeyDown({ event })}
-        className={cn(
-          'relative grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] overflow-hidden focus-visible:outline-none',
-          isSheet && isBesideRail && 'pb-default',
-          className,
-        )}
+    <DockPanelHostContext.Provider value={host}>
+      <DrawerContentContext.Provider
+        value={{ columnWidth: column.width, savedWidth: dock.savedWidth, mode }}
       >
         <div
-          data-container="page"
-          data-drawer-main=""
-          {...pageFocusPropsOf({ dockGrid })}
-          {...(isSheet && { 'data-sheet': sheetState })}
+          ref={column.ref}
+          data-dock-scene=""
+          tabIndex={-1}
+          onKeyDownCapture={(event) => moves.drag.onKeyDown({ event })}
           className={cn(
-            'col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col focus-visible:outline-none',
-            isSheet && 'overflow-hidden bg-background',
-            isSheet && SHEET_CLASSES[sheetState],
-          )}
-        >
-          <DrawerEdgeContext.Provider value={edge.host}>{hostedMain}</DrawerEdgeContext.Provider>
-        </div>
-        {isFloating ? (
-          <DrawerSpacer railWidth={railWidth} className="col-start-2 row-span-2 row-start-1" />
-        ) : null}
-        <aside
-          ref={setAside}
-          aria-label={ariaLabel}
-          data-drawer-mode={isDockShown || isDetailShown ? mode : 'closed'}
-          data-detail-over={isDetailOver && isDetailShown ? '' : undefined}
-          data-drawer-parked={isParked || (isDetailParked && isDetailOpen) ? '' : undefined}
-          data-drawer-exit={isAnyExiting ? '' : undefined}
-          data-drawer-sizing={sizing}
-          data-detail-open={isDetailShown ? '' : undefined}
-          style={asideStyle}
-          className={cn(
-            'flex min-h-0 shrink-0 justify-end',
-            asideFrameClass,
-            'duration-base ease-enter',
+            'relative grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)_auto] overflow-hidden focus-visible:outline-none',
+            isSheet && isBesideRail && 'pb-default',
+            className,
           )}
         >
           <div
+            data-container="page"
+            data-drawer-main=""
+            {...pageFocusPropsOf({ dockGrid })}
+            {...(isSheet && { 'data-sheet': sheetState })}
             className={cn(
-              'flex min-h-0 min-w-0 flex-1',
-              !isFloating && !isSheet && 'py-default',
-              isDetailOverPage && 'relative',
+              'col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col focus-visible:outline-none',
+              isYielded && 'invisible',
+              isSheet && 'overflow-hidden bg-background',
+              isSheet && SHEET_CLASSES[sheetState],
             )}
-            ref={trackRef}
-            style={{ minWidth: isFloating ? asideWidth : 0 }}
           >
-            {detail !== undefined ? (
-              <DrawerDetailGroup
-                groupRef={groupRef}
-                panel={detailPanel}
-                node={detail}
-                panelKey={detailKey}
-                shownWidth={detailPx}
-                width={layout.detail.width}
-                dragMax={layout.detail.dragMax}
-                handleProps={detailWidths.handleProps}
-                resizeLabel={detailResizeLabel}
-                isOpen={isDetailOpen}
-                isParked={isDetailParked}
-                isOverlay={isOverlay || isDetailOverPage}
-                isFloating={isDetailFloating}
-                isOverPage={isDetailOverPage}
-                isInset={!isSheet}
-                mode={isDetailOverPage ? 'overlay' : mode}
-                columnWidth={column.width}
-                savedWidth={detailWidths.width}
-                {...dock.detailFocus}
-              />
-            ) : null}
+            <DrawerEdgeContext.Provider value={edge.host}>{hostedMain}</DrawerEdgeContext.Provider>
+          </div>
+          {isFloating ? (
+            <DrawerSpacer railWidth={railWidth} className="col-start-2 row-span-2 row-start-1" />
+          ) : null}
+          <aside
+            ref={setAside}
+            aria-label={ariaLabel}
+            data-drawer-mode={isDockShown || isDetailShown ? mode : 'closed'}
+            data-detail-over={isDetailOver && isDetailShown ? '' : undefined}
+            data-drawer-parked={isParked || (isDetailParked && isDetailOpen) ? '' : undefined}
+            data-drawer-exit={isAnyExiting ? '' : undefined}
+            data-drawer-sizing={sizing}
+            data-detail-open={isDetailShown ? '' : undefined}
+            style={asideStyle}
+            className={cn(
+              'flex min-h-0 shrink-0 justify-end',
+              asideFrameClass,
+              'duration-base ease-enter',
+            )}
+          >
             <div
               className={cn(
-                'flex w-3 shrink-0 justify-center',
-                isOverlay && 'pointer-events-auto',
-                isContainerIdle && 'hidden',
+                'flex min-h-0 min-w-0 flex-1',
+                !isFloating && !isSheet && 'py-default',
+                isDetailOverPage && 'relative',
               )}
+              ref={trackRef}
+              style={{ minWidth: isFloating ? asideWidth : 0 }}
             >
-              {isDockShown && dock.dockHandle !== null ? (
-                <SplitHandle {...dock.dockHandle} />
-              ) : null}
-            </div>
-            <DrawerDockBox
-              panel={dockPanel}
-              node={
-                <DrawerDockNode
-                  dockGrid={dockGrid}
-                  frame={dock}
-                  drawer={drawer}
-                  isFloating={isFloating}
-                  moves={moves}
+              {detail !== undefined ? (
+                <DrawerDetailGroup
+                  groupRef={groupRef}
+                  panel={detailPanel}
+                  node={detail}
+                  panelKey={detailKey}
+                  shownWidth={detailPx}
+                  width={layout.detail.width}
+                  dragMax={layout.detail.dragMax}
+                  handleProps={detailWidths.handleProps}
+                  resizeLabel={detailResizeLabel}
+                  isOpen={isDetailOpen}
+                  isParked={isDetailParked}
+                  isOverlay={isOverlay || isDetailOverPage}
+                  isFloating={isDetailFloating}
+                  isOverPage={isDetailOverPage}
+                  isInset={!isSheet}
+                  mode={isDetailOverPage ? 'overlay' : mode}
+                  columnWidth={column.width}
+                  savedWidth={detailWidths.width}
+                  {...dock.detailFocus}
                 />
-              }
-              panelKey={dockGrid === null ? drawerKey : dock.gridKey}
-              isOpen={isOpen}
-              isParked={isParked}
-              isOverlay={isOverlay}
-              isFloating={isFloating}
-              isIdle={isContainerIdle}
-              parkedWidth={layout.dock.width}
-              setEdgeHost={edge.setHost}
-              isGrid={dock.grid.isGrid}
-              isFocused={dock.isSingleFocused}
-            />
-          </div>
-        </aside>
-        <DrawerColumnFoot dockGrid={dockGrid} drawer={drawer} moves={moves} rootRef={column.ref} />
-      </div>
-    </DrawerContentContext.Provider>
+              ) : null}
+              <div
+                className={cn(
+                  'flex w-3 shrink-0 justify-center',
+                  isOverlay && 'pointer-events-auto',
+                  isContainerIdle && 'hidden',
+                )}
+              >
+                {isDockShown && dock.dockHandle !== null ? (
+                  <SplitHandle {...dock.dockHandle} />
+                ) : null}
+              </div>
+              <DrawerDockBox
+                panel={dockPanel}
+                node={
+                  <DrawerDockNode
+                    dockGrid={dockGrid}
+                    frame={dock}
+                    drawer={drawer}
+                    isFloating={isFloating}
+                    moves={moves}
+                  />
+                }
+                panelKey={dockGrid === null ? drawerKey : dock.gridKey}
+                isOpen={isOpen}
+                isParked={isParked}
+                isOverlay={isOverlay}
+                isFloating={isFloating}
+                isIdle={isContainerIdle}
+                parkedWidth={layout.dock.width}
+                setEdgeHost={edge.setHost}
+                isGrid={dock.grid.isGrid}
+                isFocused={dock.isSingleFocused}
+              />
+            </div>
+          </aside>
+          <DrawerColumnFoot
+            dockGrid={dockGrid}
+            drawer={drawer}
+            moves={moves}
+            rootRef={column.ref}
+          />
+        </div>
+      </DrawerContentContext.Provider>
+    </DockPanelHostContext.Provider>
   );
 };

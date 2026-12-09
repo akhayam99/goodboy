@@ -1,8 +1,9 @@
-import { SelectableRow, cn } from '@goodboy/ui';
+import { SelectableRow, cn, type TabForm } from '@goodboy/ui';
 import { BrowserFavicon } from './BrowserFavicon';
 
 type Props = {
   readonly label: string;
+  readonly form: TabForm;
   readonly url: string;
   readonly isPin: boolean;
   readonly isAsleep: boolean;
@@ -27,29 +28,34 @@ const hoverOf = ({ label, isPin, isAsleep }: NameParams): string => {
   return isAsleep ? `${named}. ${ASLEEP_NOTE}` : named;
 };
 
-export const BrowserTabChip = ({ label, url, isPin, isAsleep, onSelect }: Props) => (
-  <div
-    data-browser-tab={isPin ? 'pin' : 'tab'}
-    className={cn(
-      'flex h-7 items-center overflow-hidden rounded-md text-ui text-muted-foreground',
-      'hover:bg-hover hover:text-foreground motion-safe:transition-colors',
-      'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus-ring',
-      isPin ? 'w-8 shrink-0' : 'min-w-8 max-w-48 shrink basis-32',
-    )}
-  >
-    <SelectableRow
-      selected={false}
-      ariaLabel={nameOf({ label, isPin, isAsleep })}
-      title={hoverOf({ label, isPin, isAsleep })}
-      tooltipSide="top"
-      onClick={onSelect}
+export const BrowserTabChip = ({ label, form, url, isPin, isAsleep, onSelect }: Props) => {
+  const isIcon = isPin || form !== 'titles';
+  return (
+    <div
+      data-browser-tab={isPin ? 'pin' : 'tab'}
+      data-browser-tab-form={isIcon ? 'icon' : 'title'}
       className={cn(
-        'h-full min-w-0 flex-1 items-center gap-2 text-inherit hover:bg-transparent hover:text-inherit focus-visible:ring-0',
-        isPin ? 'justify-center' : 'px-2',
+        'flex h-7 items-center overflow-hidden rounded-md text-ui text-muted-foreground',
+        'hover:bg-hover hover:text-foreground',
+        'has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus-ring',
+        'motion-safe:transition-[flex-basis,width,background-color,color] motion-safe:duration-(--duration-base) motion-safe:ease-(--ease-enter)',
+        isIcon ? 'w-7 shrink-0 basis-7' : 'min-w-24 max-w-48 shrink basis-32',
       )}
     >
-      <BrowserFavicon url={url} isPin={isPin} isAsleep={isAsleep} />
-      {isPin ? null : <span className="min-w-0 truncate">{label}</span>}
-    </SelectableRow>
-  </div>
-);
+      <SelectableRow
+        selected={false}
+        ariaLabel={nameOf({ label, isPin, isAsleep })}
+        title={hoverOf({ label, isPin, isAsleep })}
+        tooltipSide="top"
+        onClick={onSelect}
+        className={cn(
+          'h-full min-w-0 flex-1 items-center gap-2 text-inherit hover:bg-transparent hover:text-inherit focus-visible:ring-0',
+          isIcon ? 'justify-center' : 'px-2',
+        )}
+      >
+        <BrowserFavicon url={url} isPin={isPin} isAsleep={isAsleep} />
+        {isIcon ? null : <span className="min-w-0 truncate">{label}</span>}
+      </SelectableRow>
+    </div>
+  );
+};

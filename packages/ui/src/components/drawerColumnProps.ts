@@ -10,6 +10,7 @@ export type DrawerColumnProps = {
   readonly drawer?: ReactNode | null;
   readonly drawerKey?: string;
   readonly dockGrid?: DockGridSpec | null;
+  readonly isPageYielded?: boolean;
   readonly detail?: ReactNode | null;
   readonly detailKey?: string;
   readonly detailKind?: string | null;

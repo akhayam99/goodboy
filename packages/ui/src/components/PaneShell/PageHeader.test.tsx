@@ -82,21 +82,21 @@ describe('PageHeader', () => {
   it('adds no top inset under a studio band', () => {
     render(
       <UnderTrailContext.Provider value>
-        <PageHeader page="terminal" title="Terminal" />
+        <PageHeader page="scripts" title="Scripts" />
       </UnderTrailContext.Provider>,
     );
 
-    expect(headerOf('Terminal').className.split(' ')).not.toContain('pt-2');
+    expect(headerOf('Scripts').className.split(' ')).not.toContain('pt-2');
   });
 
   it('ends the title row with the Close the frame hands down', () => {
     render(
       <PaneActionsContext.Provider value={<button type="button">Close</button>}>
-        <PageHeader page="monitoring" title="Monitoring" />
+        <PageHeader page="storage" title="Storage" />
       </PaneActionsContext.Provider>,
     );
 
-    const row = headerOf('Monitoring').querySelector('[data-slot="pane-title-row"]');
+    const row = headerOf('Storage').querySelector('[data-slot="pane-title-row"]');
     expect(row?.contains(screen.getByRole('button', { name: 'Close' }))).toBe(true);
   });
 

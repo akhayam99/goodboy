@@ -334,6 +334,8 @@ export type { ScrollerStyle } from './components/ScrollFade/scrollerStyleContext
 export { PageTabs } from './components/PageTabs';
 export type { PageTabOption } from './components/PageTabs';
 export { SegmentedTabs } from './components/SegmentedTabs';
+export { tabFormOf } from './tabFormOf';
+export type { TabForm } from './tabFormOf';
 export type {
   Props as SegmentedTabsProps,
   SegmentedTabOption,

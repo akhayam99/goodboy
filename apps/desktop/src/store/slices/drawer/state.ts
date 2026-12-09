@@ -255,10 +255,12 @@ export type DrawerSliceState = {
   readonly drawer: OpenDrawer | null;
   readonly drawerBack: OpenDrawer | null;
   readonly drawerGrid: DrawerGrid;
+  readonly maximizedDock?: WorkspaceToolKind | null;
 };
 
 export const drawerInitialState: DrawerSliceState = {
   drawer: null,
   drawerBack: null,
   drawerGrid: EMPTY_DRAWER_GRID,
+  maximizedDock: null,
 };
