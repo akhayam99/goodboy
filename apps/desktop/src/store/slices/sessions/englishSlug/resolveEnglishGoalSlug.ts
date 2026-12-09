@@ -45,7 +45,9 @@ const askEnglishSlug = async ({
   const timeout = new Promise<typeof TIMED_OUT>((resolve) => {
     timeoutId = setTimeout(() => {
       resolve(TIMED_OUT);
-      void Promise.resolve(invokeCommand('summarize_cancel', { runId })).catch(() => undefined);
+      void Promise.resolve(invokeCommand('summarize_cancel', { runId })).catch((error: unknown) =>
+        console.warn(`english branch slug cancel failed: ${formatError(error)}`),
+      );
     }, remainingMs);
   });
   try {
