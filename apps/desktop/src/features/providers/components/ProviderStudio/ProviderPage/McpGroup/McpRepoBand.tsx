@@ -1,4 +1,4 @@
-import { Band, SkeletonRow } from '@goodboy/ui';
+import { Band, EmptyLine, SkeletonRow } from '@goodboy/ui';
 import { McpServerRow } from './McpServerRow';
 import { useCursorMcpStatus } from './useCursorMcpStatus';
 
@@ -8,12 +8,12 @@ type Props = {
 };
 
 const REASON_LINE: Record<string, string> = {
-  not_installed: 'The Cursor CLI is not installed.',
+  not_installed: "The Cursor CLI isn't installed.",
   no_folder: 'The repository folder is missing.',
-  timed_out: 'The server list did not answer in time.',
+  timed_out: "The server list didn't answer in time.",
 };
 
-const FALLBACK_LINE = 'The server list could not be read.';
+const FALLBACK_LINE = "The server list couldn't be read.";
 
 export const McpRepoBand = ({ name, repoPath }: Props) => {
   const { status, isLoading } = useCursorMcpStatus({ repoPath });
@@ -22,19 +22,17 @@ export const McpRepoBand = ({ name, repoPath }: Props) => {
     <Band variant="card" label={`MCP servers in ${name}`} ariaLabel={`MCP servers in ${name}`}>
       {status === null && isLoading ? <SkeletonRow label="Reading servers" /> : null}
       {status?.reason != null ? (
-        <p className="text-meta text-muted-foreground">
-          {REASON_LINE[status.reason] ?? FALLBACK_LINE}
-        </p>
+        <EmptyLine>{REASON_LINE[status.reason] ?? FALLBACK_LINE}</EmptyLine>
       ) : null}
       {status?.reason === null && status.servers.length === 0 ? (
-        <p className="text-meta text-muted-foreground">No servers are set up in Cursor.</p>
+        <EmptyLine>No servers are set up in Cursor.</EmptyLine>
       ) : null}
       {status?.servers.map((server) => (
         <McpServerRow key={server.name} repoPath={repoPath} server={server} />
       ))}
       {hasPlugin ? (
         <p className="text-meta text-muted-foreground">
-          Marketplace plugin servers cannot sign in with mcp login. Add them to your Cursor mcp.json
+          Marketplace plugin servers can't sign in with mcp login. Add them to your Cursor mcp.json
           first.
         </p>
       ) : null}

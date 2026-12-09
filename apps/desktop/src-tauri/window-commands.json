@@ -156,6 +156,7 @@
     "config_export_write",
     "config_import_apply",
     "config_import_preview",
+    "cursor_mcp_status",
     "custom_provider_probe",
     "db_check_openable",
     "db_create_migration_snapshot",

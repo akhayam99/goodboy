@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { isApiProvider } from '@goodboy/core/providers';
+import { PROVIDER_FLAGS, isApiProvider } from '@goodboy/core/providers';
 import type { WorkspaceId } from '@goodboy/types';
 import {
   ErrorStrip,
@@ -134,7 +134,7 @@ export const ProviderDetailBody = ({
           onCloseHistory={closeHistory}
         />
       ) : null}
-      {isReady && id === 'cursor' ? <McpGroup workspaceId={workspaceId} /> : null}
+      {isReady && PROVIDER_FLAGS[id].hasMcpSignIn ? <McpGroup workspaceId={workspaceId} /> : null}
       {isReady ? <PermissionsFold providerId={id} /> : null}
     </PaneShell>
   );
