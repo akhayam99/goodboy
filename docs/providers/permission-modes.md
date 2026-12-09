@@ -100,10 +100,12 @@ stream line (not model text) holds one of two cases:
   For a key that starts with `plugin-` the note says `mcp login` cannot reach it
   and to add the server to the Cursor `mcp.json` under a plain name, then log in
   to that entry
-- Denied by approval: the note names the tool and says Goodboy allows only read
-  tools for this role
+- Denied by approval: cursor-agent prints `Tool rejected: User rejected MCP:
+<server>-<tool>`, with no person involved. The note names the tool and the
+  server and says Goodboy allows only read tools here. The server is the part
+  before the last dash, because a tool name has none
 
-The line shapes are matched on their words, not read from a real denied run.
+The needs sign-in line is matched on its words, not read from a real run.
 
 ## Why Ask first asks after the fact
 

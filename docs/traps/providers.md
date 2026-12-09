@@ -48,7 +48,7 @@ A new server or tool goes into that table with its test, never behind `--force`.
 
 ### A denied Cursor MCP call is not a sign-in failure
 
-Both end a tool call with a refusal, and a lead that guesses says "needs auth" for
+Cursor words a denial as `User rejected MCP: <server>-<tool>` although nobody saw a prompt, so Goodboy shows its own wording. Both end a tool call with a refusal, and a lead that guesses says "needs auth" for
 a denial. `mcpFailureOf` (`packages/core/src/providers/cursor`) tells them apart
 and `mcp login` only works for a key in the Cursor `mcp.json`, never for a
 marketplace `plugin-` key.

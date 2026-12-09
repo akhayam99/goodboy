@@ -8,11 +8,9 @@ const PLUGIN_PREFIX = 'plugin-';
 
 export const mcpFailureNote = ({ failure }: Params): string => {
   if (failure.kind === 'denied') {
-    const tool =
-      failure.tool === null
-        ? 'An MCP tool call'
-        : `The MCP tool ${failure.server === null ? '' : `${failure.server}:`}${failure.tool}`;
-    return `${tool} was denied by approval. Goodboy allows only read tools for this role.`;
+    const place = failure.server === null ? '' : ` on ${failure.server}`;
+    const tool = failure.tool === null ? 'An MCP tool' : `${failure.tool}${place}`;
+    return `${tool} was not allowed for this role; Goodboy allows only read tools here.`;
   }
   if (failure.server.startsWith(PLUGIN_PREFIX)) {
     const plain = failure.server.split('-')[1] ?? 'server';

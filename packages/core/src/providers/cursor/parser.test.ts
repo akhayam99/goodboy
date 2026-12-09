@@ -339,8 +339,20 @@ describe('parseCursorStreamLine mcp failures', () => {
       },
     });
     expect(notes(parse(line))).toEqual([
-      'The MCP tool figma:get_screenshot was denied by approval. Goodboy allows only read tools for this role.',
+      'get_screenshot on figma was not allowed for this role; Goodboy allows only read tools here.',
     ]);
+  });
+
+  it('reads the cursor refusal line and never says a user rejected it', () => {
+    const line = JSON.stringify({
+      type: 'tool_call',
+      result: 'Tool rejected: User rejected MCP: plugin-figma-figma-create_session',
+    });
+    const [note] = notes(parse(line));
+    expect(note).toBe(
+      'create_session on plugin-figma-figma was not allowed for this role; Goodboy allows only read tools here.',
+    );
+    expect(note).not.toMatch(/user rejected/i);
   });
 
   it('stays quiet when the model only talks about authentication', () => {
