@@ -1,8 +1,8 @@
 import type { PortColumns } from './portColumns';
 
-export const PORT_FULL_FROM_PX = 700;
+export const PORT_FULL_FROM_PX = 800;
 
-export const PORT_COMPACT_FROM_PX = 440;
+export const PORT_COMPACT_FROM_PX = 600;
 
 type Params = {
   readonly width: number | null;

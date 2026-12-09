@@ -70,6 +70,10 @@ describe('portListText', () => {
     );
   });
 
+  it('shows the first port and the count of the rest in a one-port cell', () => {
+    expect(portListText({ ports: [7001, 5000, 5000, 9000], max: 1 })).toBe(':5000 +2');
+  });
+
   it('lists every port when they fit', () => {
     expect(portListText({ ports: [5002, 5001], max: 6 })).toBe(':5001 :5002');
   });

@@ -27,24 +27,30 @@ export const PortGroupList = ({
   now,
   renderRow,
   extraRows,
-}: Props) => (
-  <ul className="flex flex-col">
-    {grouped.inUse.map((item) =>
-      item.kind === 'single' ? (
-        renderRow({ row: item.row, isNested: false })
-      ) : (
-        <SharedProcessRow
-          key={item.key}
-          layer={layer}
-          pid={item.pid}
-          rows={item.rows}
-          process={processOf(item.pid)}
-          now={now}
-          renderRow={renderRow}
-        />
-      ),
-    )}
-    {extraRows}
-    {isFreeOpen ? grouped.free.map((row) => renderRow({ row, isNested: false })) : null}
-  </ul>
-);
+}: Props) => {
+  const hasFreeRows = isFreeOpen && grouped.free.length > 0;
+  if (grouped.inUse.length === 0 && extraRows == null && !hasFreeRows) {
+    return null;
+  }
+  return (
+    <ul className="flex flex-col">
+      {grouped.inUse.map((item) =>
+        item.kind === 'single' ? (
+          renderRow({ row: item.row, isNested: false })
+        ) : (
+          <SharedProcessRow
+            key={item.key}
+            layer={layer}
+            pid={item.pid}
+            rows={item.rows}
+            process={processOf(item.pid)}
+            now={now}
+            renderRow={renderRow}
+          />
+        ),
+      )}
+      {extraRows}
+      {hasFreeRows ? grouped.free.map((row) => renderRow({ row, isNested: false })) : null}
+    </ul>
+  );
+};
