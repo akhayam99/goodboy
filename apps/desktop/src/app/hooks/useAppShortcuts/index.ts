@@ -35,6 +35,7 @@ import { useMenuCommands } from '../useMenuCommands';
 import { usePlaceShortcuts } from '../usePlaceShortcuts';
 import { usePageKeys } from '../../../features/browser/hooks/usePageKeys';
 import { closeCurrentLevel } from './closeCurrentLevel';
+import { toggleMaximizeShellPanel } from '../../../shared/shellFocus/toggleMaximizeShellPanel';
 import { closeSlot } from './closeSlot';
 import { stepPanelFocus } from '../../../shared/shellFocus/stepPanelFocus';
 import { goUp } from './goUp';
@@ -242,6 +243,7 @@ export const useAppShortcuts = ({
   useShortcut('panel.focusPrevious', () => stepPanelFocus({ step: -1 }));
   useShortcut('app.close', () => closeCurrentLevel({}));
   useShortcut('slot.close', () => closeSlot({}));
+  useShortcut('dock.maximize', () => toggleMaximizeShellPanel({}));
   usePlaceShortcuts({ openSettings });
   useMenuCommands();
   usePageKeys();

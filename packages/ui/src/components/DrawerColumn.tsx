@@ -47,12 +47,20 @@ export const DrawerColumn = ({
   isParked = false,
   className,
 }: DrawerColumnProps) => {
-  const { spec: dockGrid, isYielded, isMaximized } = yieldedGridOf({ spec: baseGrid });
+  const {
+    spec: dockGrid,
+    isYielded,
+    isMaximized,
+    parked,
+    parkedBottom,
+    coveringBottom,
+  } = yieldedGridOf({ spec: baseGrid });
+  const isCovered = isYielded || coveringBottom !== null;
   const placement = isYielded ? 'overlay' : basePlacement;
   const host = useMemo(
     () => ({
       bottomKeys: baseGrid?.bottom?.cells.map((cell) => cell.key) ?? [],
-      isYielded,
+      isYielded: isYielded || isMaximized,
       isMaximized,
       onMove: baseGrid?.onMove,
       onMaximize: baseGrid?.onMaximize,
@@ -170,7 +178,7 @@ export const DrawerColumn = ({
             {...(isSheet && { 'data-sheet': sheetState })}
             className={cn(
               'col-start-1 row-start-1 flex min-h-0 min-w-0 flex-col focus-visible:outline-none',
-              isYielded && 'invisible',
+              isCovered && 'invisible',
               isSheet && 'overflow-hidden bg-background',
               isSheet && SHEET_CLASSES[sheetState],
             )}
@@ -193,6 +201,7 @@ export const DrawerColumn = ({
             className={cn(
               'flex min-h-0 shrink-0 justify-end',
               asideFrameClass,
+              coveringBottom !== null && 'invisible',
               'duration-base ease-enter',
             )}
           >
@@ -248,6 +257,7 @@ export const DrawerColumn = ({
                     drawer={drawer}
                     isFloating={isFloating}
                     moves={moves}
+                    parked={parked}
                   />
                 }
                 panelKey={dockGrid === null ? drawerKey : dock.gridKey}
@@ -268,6 +278,8 @@ export const DrawerColumn = ({
             drawer={drawer}
             moves={moves}
             rootRef={column.ref}
+            parkedBottom={parkedBottom}
+            coveringBottom={coveringBottom}
           />
         </div>
       </DrawerContentContext.Provider>

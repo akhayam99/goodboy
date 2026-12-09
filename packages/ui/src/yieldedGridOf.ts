@@ -1,5 +1,5 @@
 import { DOCK_GRID_CAP } from './dockGridCap';
-import type { DockGridCell, DockGridSpec } from './dockGridSpec';
+import type { DockBottomSpec, DockGridCell, DockGridSpec } from './dockGridSpec';
 import { DRAWER_TIERS } from './drawerGeometry';
 
 const YIELD_WIDTH_PX = DRAWER_TIERS.tool.max;
@@ -8,11 +8,21 @@ type Params = {
   readonly spec: DockGridSpec | null;
 };
 
+export type ParkedCell = {
+  readonly cell: DockGridCell;
+  readonly isBefore: boolean;
+};
+
 type YieldedGrid = {
   readonly spec: DockGridSpec | null;
   readonly isYielded: boolean;
   readonly isMaximized: boolean;
+  readonly parked: ReadonlyArray<ParkedCell>;
+  readonly parkedBottom: DockBottomSpec | null;
+  readonly coveringBottom: string | null;
 };
+
+const NONE = { parked: [], parkedBottom: null, coveringBottom: null } as const;
 
 type CellParams = {
   readonly cell: DockGridCell;
@@ -64,21 +74,42 @@ const frameOf = ({ spec }: FrameParams) =>
 
 export const yieldedGridOf = ({ spec }: Params): YieldedGrid => {
   if (spec === null) {
-    return { spec, isYielded: false, isMaximized: false };
+    return { spec, isYielded: false, isMaximized: false, ...NONE };
   }
   const maximized = spec.maximized ?? null;
-  const every = [...spec.columns.flat(), ...(spec.bottom?.cells ?? [])];
+  const inColumns = spec.columns.flat();
+  const every = [...inColumns, ...(spec.bottom?.cells ?? [])];
   const target =
-    maximized === null ? undefined : every.find((cell) => hasKey({ cell, key: maximized }));
-  if (target !== undefined) {
+    maximized === null ? undefined : inColumns.find((cell) => hasKey({ cell, key: maximized }));
+  if (target !== undefined && maximized !== null) {
+    const at = inColumns.indexOf(target);
     return {
       spec: { ...frameOf({ spec }), maximized, columns: [[widened({ cell: target })]] },
       isYielded: true,
       isMaximized: true,
+      parked: inColumns.flatMap((cell, index) =>
+        cell === target ? [] : [{ cell, isBefore: index < at }],
+      ),
+      parkedBottom: spec.bottom ?? null,
+      coveringBottom: null,
+    };
+  }
+  const covering =
+    maximized === null
+      ? undefined
+      : (spec.bottom?.cells ?? []).find((cell) => hasKey({ cell, key: maximized }));
+  if (covering !== undefined) {
+    return {
+      spec,
+      isYielded: false,
+      isMaximized: true,
+      parked: [],
+      parkedBottom: null,
+      coveringBottom: covering.key,
     };
   }
   if (spec.isPageYielded !== true || every.length === 0) {
-    return { spec, isYielded: false, isMaximized: false };
+    return { spec, isYielded: false, isMaximized: false, ...NONE };
   }
   const columns = columnsWith({
     columns: spec.columns.map((column) => column.map((cell) => widened({ cell }))),
@@ -93,5 +124,6 @@ export const yieldedGridOf = ({ spec }: Params): YieldedGrid => {
     },
     isYielded: true,
     isMaximized: false,
+    ...NONE,
   };
 };

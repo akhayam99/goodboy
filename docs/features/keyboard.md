@@ -173,6 +173,7 @@ The menu bar keys, the message keys, **Esc**, plain list keys and the digit rows
 - While an agent runs and nothing else is open, **Esc** twice stops it. The first press says "Esc again to stop" beside the Stop button for three seconds. In Chat and Ask, **Esc** twice in the box stops the reply the same way, and **Send** is back. A changed stop key works there too.
 - In a session, **Esc** in a box with text leaves the box and keeps your text. A further **Esc** closes the panel on the right, then does what the back row above the page does. On the Overview it does nothing.
 - **⌘⇧W** closes the panel that has the focus, even with the keyboard in a terminal. With the page focused it closes the panel on the right. Off macOS it is **Ctrl+F4**.
+- **⌘⇧Enter** maximizes the panel that has the focus, and restores it on the next press. It is in the View menu.
 - **Tab** reaches the head of a panel. **Enter** or **Space** lifts it, the arrow keys walk the places in screen order and read each one aloud, **Enter** drops it there and **Esc** cancels. **⇧Enter** on a tab of a cell lifts that tool alone.
 - **F6** moves the focus to the next panel: the page, the detail, then each open tool. **⇧F6** goes back.
 - With two tools open, **⌘K** has **Move Terminal panel…** for each one. It lists only the places that keep the page its room. **Reset panel layout** puts every panel back where it opens, with **Undo** in the toast.

@@ -16,6 +16,12 @@ export const WINDOW_SHORTCUTS = {
     plane: 'session',
     group: 'window',
   },
+  'dock.maximize': {
+    combo: 'cmd+shift+Enter',
+    label: 'Maximize or restore the panel',
+    plane: 'session',
+    group: 'window',
+  },
   'panel.focusNext': {
     combo: 'F6',
     label: 'Focus the next panel',

@@ -30,6 +30,7 @@ import { toggleTerminalDock } from '../../features/terminal/toggleTerminalDock';
 import { focusShellPanel } from './focusShellPanel';
 import { splitShellColumn } from './splitShellColumn';
 import { stepPanelFocus } from './stepPanelFocus';
+import { toggleMaximizeShellPanel } from './toggleMaximizeShellPanel';
 
 const SESSION_ID = brandId<SessionId>({ value: 'session-harborline' });
 
@@ -201,5 +202,25 @@ describe('the frame focus', () => {
     splitShellColumn({ keys: ['terminal', 'browser'], share: 0.4 });
 
     expect(store.getState().drawerGrid).toBe(before);
+  });
+});
+
+describe('the maximize key', () => {
+  it('maximizes the panel in front, then restores on the next press', () => {
+    store.getState().openDrawer(TERMINAL);
+    store.getState().openDrawer(BROWSER);
+    focusShellPanel({ key: 'browser' });
+
+    toggleMaximizeShellPanel({});
+    expect(store.getState().maximizedDock).toBe('browser');
+
+    toggleMaximizeShellPanel({});
+    expect(store.getState().maximizedDock).toBeNull();
+  });
+
+  it('does nothing while no panel has the focus', () => {
+    toggleMaximizeShellPanel({});
+
+    expect(store.getState().maximizedDock ?? null).toBeNull();
   });
 });

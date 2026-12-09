@@ -90,8 +90,10 @@ none: its tabs are the head's.
 - **Maximize and Restore.** **Maximize** gives one panel the whole area of the page and hides the
   others (`maximizedDock`, `maximizeDock`, `restoreDock`): the grid keeps its layout, `yieldedGridOf`
   hands the column one cell as wide as it can be and the column lies over the page as an overlay, with the
-  page hidden behind it, out of the Tab order. **Restore** puts every panel back. Closing the panel, or opening another tool, restores
-  (`useRestoreDockOnChange`). Moving and dragging are off while it is maximized, and nothing is written
+  page hidden behind it, out of the Tab order. No panel unmounts: the others stay in the grid, hidden
+  (`invisible`, out of the Tab order), and a bottom panel keeps its place in the foot and covers the
+  area, so a terminal keeps its shell and a browser its page. **Restore** puts every panel back. Closing the panel, or opening another tool, restores
+  (`useRestoreDockOnChange`). **⌘⇧Enter** (`dock.maximize`, View menu) maximizes the panel with the focus and restores on the next press (`toggleMaximizeShellPanel`). Moving and dragging are off while it is maximized, and nothing is written
   to the saved layout. The motion is the column's own and is drawn once in `packages/ui`.
 - **Tabbed cells.** A tab shows an icon, its name and an x that closes that tool (`SegmentedTabs`
   `onClose`, `DockGridSpec.onClose`); it has no split icon and no menu, and the Terminal keeps its own

@@ -9,6 +9,7 @@ type Params = {
 const APP_CHORD_IDS: ReadonlyArray<ShortcutId> = [
   ...TERMINAL_TAB_IDS,
   'slot.close',
+  'dock.maximize',
   'capture.open',
 ];
 

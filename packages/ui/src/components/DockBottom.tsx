@@ -22,6 +22,8 @@ type Props = {
   readonly rootRef: RefObject<HTMLElement | null>;
   readonly focus: string;
   readonly onFocus: (params: FocusParams) => void;
+  readonly isParked: boolean;
+  readonly coveringKey: string | null;
 };
 
 type FocusParams = {
@@ -41,7 +43,17 @@ const heightClampOf = ({ value, room }: ClampParams): number => {
   return Math.round(Math.max(DOCK_BOTTOM_HEIGHT_PX.min, Math.min(max, value)));
 };
 
-export const DockBottom = ({ spec, cell, moves, rootRef, focus, onFocus }: Props) => {
+export const DockBottom = ({
+  spec,
+  cell,
+  moves,
+  rootRef,
+  focus,
+  onFocus,
+  isParked,
+  coveringKey,
+}: Props) => {
+  const isCovering = coveringKey !== null;
   const { drag, sources } = moves;
   const view = useSyncExternalStore(
     (listener) => drag.store.subscribe({ listener }),
@@ -82,14 +94,19 @@ export const DockBottom = ({ spec, cell, moves, rootRef, focus, onFocus }: Props
       ref={wrapRef}
       data-dock-foot=""
       data-dock-foot-open={isShown ? '' : undefined}
-      style={{ height: isShown ? height + SHELL_GUTTER_PX : 0 }}
+      style={isCovering ? undefined : { height: isShown ? height + SHELL_GUTTER_PX : 0 }}
+      aria-hidden={isParked ? true : undefined}
+      data-dock-foot-parked={isParked ? '' : undefined}
+      data-dock-foot-covering={isCovering ? '' : undefined}
       className={cn(
-        'col-start-1 row-start-2 flex min-w-0 flex-col overflow-hidden',
-        !isDragging && 'motion-safe:transition-[height] motion-safe:duration-quick',
+        'flex min-w-0 flex-col overflow-hidden',
+        isCovering ? 'absolute inset-0 z-30 bg-background' : 'col-start-1 row-start-2',
+        isParked && 'invisible',
+        !isDragging && !isCovering && 'motion-safe:transition-[height] motion-safe:duration-quick',
       )}
     >
       <div className="flex h-3 shrink-0 items-center">
-        {isShown && previewIndex === null && count > 0 ? (
+        {isShown && previewIndex === null && count > 0 && !isCovering ? (
           <SplitHandle
             side="bottom"
             value={height}
@@ -110,7 +127,7 @@ export const DockBottom = ({ spec, cell, moves, rootRef, focus, onFocus }: Props
           />
         ) : null}
       </div>
-      <div className="flex min-h-0 flex-1 gap-default">
+      <div className="relative flex min-h-0 flex-1 gap-default">
         {slots.map((key, at) => {
           if (key === null) {
             return (
@@ -138,6 +155,9 @@ export const DockBottom = ({ spec, cell, moves, rootRef, focus, onFocus }: Props
                 'relative flex min-h-0 min-w-0 flex-1 flex-col overflow-clip rounded-frame border bg-drawer focus-visible:outline-none',
                 isFocused && !isLifted ? 'border-focus-ring' : 'border-frame-edge',
                 isLifted && 'opacity-30',
+                isCovering &&
+                  key !== coveringKey &&
+                  'pointer-events-none invisible absolute inset-0',
               )}
             >
               <DockDragContext.Provider value={sources.get(key) ?? null}>

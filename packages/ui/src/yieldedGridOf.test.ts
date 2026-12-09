@@ -32,6 +32,9 @@ describe('yieldedGridOf', () => {
       spec,
       isYielded: false,
       isMaximized: false,
+      parked: [],
+      parkedBottom: null,
+      coveringBottom: null,
     });
     expect(yieldedGridOf({ spec: null }).spec).toBeNull();
   });
@@ -48,9 +51,27 @@ describe('yieldedGridOf', () => {
     expect(result.spec?.onRestore).toBeDefined();
   });
 
+  it('parks every other cell in its order and keeps the bottom region for the foot', () => {
+    const result = yieldedGridOf({ spec: specOf({ maximized: 'browser' }) });
+
+    expect(result.parked.map((entry) => [entry.cell.key, entry.isBefore])).toEqual([
+      ['terminal', true],
+      ['ask', false],
+    ]);
+    expect(result.parkedBottom?.cells.map((cell) => cell.key)).toEqual(['scripts']);
+    expect(result.coveringBottom).toBeNull();
+  });
+
   it('finds a maximized tool in the region under the page and inside a tabbed cell', () => {
     const under = yieldedGridOf({ spec: specOf({ maximized: 'scripts' }) });
-    expect(under.spec?.columns.flat().map((cell) => cell.key)).toEqual(['scripts']);
+    expect(under.isMaximized).toBe(true);
+    expect(under.isYielded).toBe(false);
+    expect(under.coveringBottom).toBe('scripts');
+    expect(under.spec?.columns.flat().map((cell) => cell.key)).toEqual([
+      'terminal',
+      'browser',
+      'ask',
+    ]);
 
     const tabbed = specOf({
       columns: [
@@ -76,6 +97,9 @@ describe('yieldedGridOf', () => {
       spec,
       isYielded: false,
       isMaximized: false,
+      parked: [],
+      parkedBottom: null,
+      coveringBottom: null,
     });
   });
 

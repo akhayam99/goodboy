@@ -5,6 +5,7 @@ export const MENU_BOUND_IDS: ReadonlyArray<string> = [
   'chat.new',
   'app.close',
   'slot.close',
+  'dock.maximize',
   'search.open',
   'find.view',
   'sessions.toggle',

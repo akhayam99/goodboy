@@ -104,6 +104,11 @@ const EDIT_ROWS: &[Row] = &[
 const VIEW_ROWS: &[Row] = &[
     command("sessions.toggle", "Show or Hide Sessions", Some("cmd+KeyB")),
     command("palette.open", "Search or Run", Some("cmd+KeyK")),
+    command(
+        "dock.maximize",
+        "Maximize or restore the panel",
+        Some("cmd+shift+Enter"),
+    ),
     command("menu.resetPanels", "Reset Panel Layout", None),
     SEPARATOR,
     command("zoom.in", "Zoom In", Some("cmd+Equal")),
@@ -348,6 +353,7 @@ mod tests {
         "BracketLeft",
         "BracketRight",
         "Backquote",
+        "Enter",
     ];
 
     fn is_key_code(code: &str) -> bool {
