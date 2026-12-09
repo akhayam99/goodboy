@@ -79,11 +79,12 @@ export const SessionHoverCardBody = ({ session, isArchived }: Props) => {
         }
       />
       <div className="flex flex-col gap-1">
-        <FactCardState glyph={<StatusMark mark={mark} />} words={stateText} />
+        <FactCardState glyph={<StatusMark mark={mark} />} words={stateText} isGlyphTrailing />
         {livePhrase === null ? null : (
           <FactCardState
             glyph={<StatusDot tone="info" size="sm" />}
             words={<span data-fleet-phrase="">{livePhrase}</span>}
+            isGlyphTrailing
           />
         )}
         {otherLines.map((line) => (
@@ -91,6 +92,7 @@ export const SessionHoverCardBody = ({ session, isArchived }: Props) => {
             key={line.reason}
             glyph={<StatusDot tone={line.tone} size="sm" />}
             words={<span data-attention-line={line.reason}>{line.words}</span>}
+            isGlyphTrailing
           />
         ))}
         {unreadLabel === null ? null : (

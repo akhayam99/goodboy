@@ -91,6 +91,8 @@ const hostFailureKindOf = ({ error }: HostParams): HostFailureKind | null =>
 
 const quietInFlight = new Set<string>();
 
+const pollSequence = new Map<string, number>();
+
 type ComparableParams = {
   readonly entry: unknown;
 };
@@ -114,13 +116,6 @@ const loadMountRequest = async <TEntry extends LoadingEntry, TContext>({
   if (opts?.force !== true && existing?.loading === true) {
     return null;
   }
-  const isCurrent = (): boolean =>
-    mountRevision({ state: get(), sessionId, mountId: mount.id }) === mount.revision;
-  const resolved = adapter.resolveContext({ isCurrent });
-  const context = resolved instanceof Promise ? await resolved : resolved;
-  if (context === null) {
-    return null;
-  }
   const isQuiet = opts?.silent === true && existing !== undefined;
   const quietKey = `${sessionId}:${mount.id}`;
   if (isQuiet) {
@@ -130,6 +125,16 @@ const loadMountRequest = async <TEntry extends LoadingEntry, TContext>({
     quietInFlight.add(quietKey);
   }
   try {
+    const sequence = (pollSequence.get(quietKey) ?? 0) + 1;
+    pollSequence.set(quietKey, sequence);
+    const isCurrent = (): boolean =>
+      mountRevision({ state: get(), sessionId, mountId: mount.id }) === mount.revision &&
+      pollSequence.get(quietKey) === sequence;
+    const resolved = adapter.resolveContext({ isCurrent });
+    const context = resolved instanceof Promise ? await resolved : resolved;
+    if (context === null) {
+      return null;
+    }
     if (!isQuiet) {
       set((state) => adapter.apply({ state, entry: adapter.pendingEntry({ existing, context }) }));
     }
