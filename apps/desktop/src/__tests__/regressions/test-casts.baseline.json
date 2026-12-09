@@ -231,7 +231,6 @@
     "apps/desktop/src/features/integrations/starred/refreshStarredIssues.test.ts": 1,
     "apps/desktop/src/features/palette/components/PaletteOverlay/index.test.tsx": 6,
     "apps/desktop/src/features/plans/components/PlanParts/PlanPartDrawer.test.tsx": 6,
-    "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/index.test.tsx": 16,
     "apps/desktop/src/features/review/openReview.test.ts": 1,
     "apps/desktop/src/features/scripts/components/ScriptsPanel/index.test.tsx": 2,
     "apps/desktop/src/features/search/components/SearchMode/index.test.tsx": 3,
