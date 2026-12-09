@@ -9,7 +9,14 @@ export { DockCellContext } from './dockCellContext';
 export type { DockGridCell, DockGridMove, DockGridSpec, DockGridSplit } from './dockGridSpec';
 export { dockSplitKeyOf } from './dockSplitKeyOf';
 export { useDockIntake } from './useDockIntake';
-export type { DockIntake, DockIntakeDrop, DockIntakeStart } from './dockIntake';
+export { useDetailSource, DETAIL_LIFT_SHORTCUT } from './useDetailSource';
+export type {
+  DetailSource,
+  DetailSourceKeyParams,
+  DetailSourceParams,
+  DetailSourceStartParams,
+} from './useDetailSource';
+export type { DockIntake, DockIntakeDrop, DockIntakeLift, DockIntakeStart } from './dockIntake';
 export { DockIntakeHost } from './components/DockIntakeHost';
 export { dockFoldOrderOf } from './dockFoldOrderOf';
 export type { DockFold, DockFolded } from './useDockFoldReport';
@@ -176,6 +183,8 @@ export type { CardActionProps } from './components/CardAction';
 export { Checkbox } from './components/Checkbox';
 export { SelectionCheckbox } from './components/SelectionCheckbox';
 export type { SelectionCheckboxProps } from './components/SelectionCheckbox';
+export { SelectionMarquee } from './components/SelectionMarquee';
+export type { SelectionMarqueeProps } from './components/SelectionMarquee';
 export { SelectionBar } from './components/SelectionBar';
 export type {
   SelectionBarPlacement,
@@ -401,7 +410,7 @@ export type { DotState, StateDotProps } from './components/StateDot';
 export { ListGrid } from './components/ListGrid/ListGrid';
 export type { ListGridProps } from './components/ListGrid/ListGrid';
 export { ListGridRow } from './components/ListGrid/ListGridRow';
-export type { ListGridRowProps } from './components/ListGrid/ListGridRow';
+export type { ListGridRowProps, ListGridRowSelection } from './components/ListGrid/ListGridRow';
 export { ListGridGroup } from './components/ListGrid/ListGridGroup';
 export type { ListGridGroupProps } from './components/ListGrid/ListGridGroup';
 export { ListGridLine } from './components/ListGrid/ListGridLine';
@@ -482,7 +491,7 @@ export type {
   FindBarProps,
   FindBarStepParams,
 } from './components/FindBar';
-export { ROW_HOVER, ROW_INTERACTIVE } from './rowInteractive';
+export { ROW_HOVER, ROW_INTERACTIVE, ROW_POINTER } from './rowInteractive';
 export { SELECTED_ROW_CLASSES } from './selectedRow';
 export { drawerAsideWidthOf } from './drawerGeometry';
 export { DOCK_BOTTOM_CAP, DOCK_BOTTOM_HEIGHT_PX, DOCK_GRID_CAP } from './dockGridCap';

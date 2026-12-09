@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useObjectMenuTrigger } from '../../../actions/useObjectMenuTrigger';
 import { useWorktreeActionTarget } from './useWorktreeActionTarget';
-import { SelectionCheckbox, Skeleton, Tooltip, cn } from '@goodboy/ui';
+import { ROW_POINTER, SelectionCheckbox, Skeleton, Tooltip, cn } from '@goodboy/ui';
 import type { TerminalTab } from '../../../../shared/types/terminal';
 import {
   isStorageFolderIdle,
@@ -78,8 +78,10 @@ export const WorktreeRow = ({
         data-testid="storage-folder-row"
         data-status={status}
         data-select-id={isSelectable ? folder.path : undefined}
+        data-pointer="row"
         onContextMenu={menu.onContextMenu}
         className={cn(
+          ROW_POINTER,
           'group group/row group/select-row relative flex h-10 items-center gap-tight rounded-sm px-2 text-body hover:bg-hover',
           isRemoving && 'opacity-60',
         )}
@@ -88,7 +90,9 @@ export const WorktreeRow = ({
           <SelectionCheckbox
             checked={isSelected}
             label={`Select ${title}`}
-            onToggle={() => onToggle({ path: folder.path, isOn: !isSelected })}
+            onToggle={(event) =>
+              onToggle({ path: folder.path, isOn: !isSelected, isRange: event.shiftKey })
+            }
             className="absolute left-2 top-2.5"
           />
         ) : null}

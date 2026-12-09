@@ -13,7 +13,7 @@ import type { DockGridMove } from '../dockGridSpec';
 import type { DockGroups } from '../dockLayoutAfterMove';
 import type { DockMoveTarget, DockMoveUnit } from '../dockMoveTarget';
 import { dockBoxShapeOf } from '../dockBoxShapeOf';
-import type { DockIntake, DockIntakeStart } from '../dockIntake';
+import type { DockIntake, DockIntakeLift, DockIntakeStart } from '../dockIntake';
 import { dockOpenZoneOf } from '../dockOpenZoneOf';
 import { dockRectOf } from '../dockRectOf';
 import { dockPaneRectOf } from '../dockPaneRectOf';
@@ -95,6 +95,7 @@ type NoteParams = {
 type LiftParams = DockLiftParams & {
   readonly unit: DockMoveUnit;
   readonly key: string;
+  readonly intake?: DockIntake;
 };
 
 type DockDrag = {
@@ -104,6 +105,7 @@ type DockDrag = {
   readonly note: string;
   readonly start: (params: StartParams) => void;
   readonly startIntake: (params: DockIntakeStart) => void;
+  readonly liftIntake: (params: DockIntakeLift) => void;
   readonly lift: (params: LiftParams) => void;
   readonly onKeyDown: DockDragKeys['onKeyDown'];
 };
@@ -437,11 +439,16 @@ export const useDockDrag = ({
   );
 
   const lift = useCallback(
-    ({ key, unit, element }: LiftParams): void => {
+    ({ key, unit, element, intake }: LiftParams): void => {
       const root = rootRef.current;
-      if (root === null || latest.current.onMove === null || pressRef.current !== null) {
+      if (
+        root === null ||
+        (intake === undefined && latest.current.onMove === null) ||
+        pressRef.current !== null
+      ) {
         return;
       }
+      layoutAtPressRef.current = dockLayoutKeyOf(latest.current);
       const box = dockRectOf({ element });
       const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
       const press = dockPressOf({
@@ -453,6 +460,7 @@ export const useDockDrag = ({
         x: point.x,
         y: point.y,
         isKeyboard: true,
+        ...(intake !== undefined && { intake }),
       });
       activate({ root, press });
       const active = (): DockPress | null => pressRef.current;
@@ -619,6 +627,12 @@ export const useDockDrag = ({
     [start],
   );
 
+  const liftIntake = useCallback(
+    ({ intake, element }: DockIntakeLift): void =>
+      lift({ key: intake.key, unit: 'cell', element, intake }),
+    [lift],
+  );
+
   return {
     liftedKey: lifted?.key ?? null,
     liftedUnit: lifted?.unit ?? 'cell',
@@ -626,6 +640,7 @@ export const useDockDrag = ({
     note,
     start,
     startIntake,
+    liftIntake,
     lift,
     onKeyDown: keys.onKeyDown,
   };

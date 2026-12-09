@@ -148,7 +148,7 @@ none: its tabs are the head's.
   `moveShellPanel` places it; nothing happens once the window left the session the drag started in.
   A click under the 4px threshold stays a click. `dropRailTool.test.ts` and `railDrag.test.tsx`
   cover it, with the `dock-chrome-bottom-terminal` scene.
-- **Cards as a source.** A branch tile on the Overview drags into the grid like a tab (`useDockCardDrag`,
+- **Cards as a source.** A branch tile on the Overview drags into the grid like a tab (`useDetailSource` from `@goodboy/ui`,
   `DockIntakeHost` in `DrawerColumn`). The key is not in the layout yet, so every zone and the foot
   zones run with `isIncoming` and `dockIncomingMove` builds the layout: no swap, a tab joins the cell
   without removing anything, the foot takes one new cell. A tool that is already open becomes one
@@ -157,7 +157,11 @@ none: its tabs are the head's.
   pull request tool (`pull-request`) is one panel per kind like the others, keyed by
   its `mountId`; its tab reads `#number` from `pullRequestTabOf`, with the full title as the tab's
   accessible name and tooltip, and **Files** swaps the body for
-  `FileDiffDrawer` with a `back` control. Run cards are not sources. `dockIncomingMove.test.ts`,
+  `FileDiffDrawer` with a `back` control. The keyboard lifts a card too: `Alt+Enter` on the tile
+  (`DETAIL_LIFT_SHORTCUT`), then the same arrows, Enter and Escape as a panel, with the same
+  announcements; `dockIntakeDrag.test.tsx` covers it. A branch without a pull request opens the same panel
+  as its changes (files and diff, with the read error and a retry); the Terminal stays in the card
+  menu. Run cards are not sources. `dockIncomingMove.test.ts`,
   `dockIntakeDrag.test.tsx`, `openDockTool.test.ts`, the `dock-card-pull-request` scene and
   `dock-card-drop.test.tsx` cover it.
 - **Lifting with the keyboard.** Tab reaches a head (`Move {title}`, a focusable group). Enter or

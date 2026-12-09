@@ -9,6 +9,7 @@ export type ListGridProps = {
   readonly label: string;
   readonly columns: ReadonlyArray<ListGridColumn>;
   readonly isGrouped?: boolean;
+  readonly isSelectable?: boolean;
   readonly children: ReactNode;
   readonly className?: string;
 };
@@ -39,6 +40,7 @@ export const ListGrid = ({
   label,
   columns,
   isGrouped = false,
+  isSelectable = false,
   children,
   className,
 }: ListGridProps) => {
@@ -72,7 +74,7 @@ export const ListGrid = ({
         data-list-grid=""
         onKeyDown={moveFocus}
         style={{
-          gridTemplateColumns: `0px ${listGridTemplate({ columns, hiddenKeys: value.hiddenKeys })} 0px`,
+          gridTemplateColumns: `${isSelectable ? '1.25rem' : '0px'} ${listGridTemplate({ columns, hiddenKeys: value.hiddenKeys })} 0px`,
         }}
         className={cn('grid min-w-0 gap-x-3 text-ui', isGrouped ? 'gap-y-8' : 'gap-y-0', className)}
       >

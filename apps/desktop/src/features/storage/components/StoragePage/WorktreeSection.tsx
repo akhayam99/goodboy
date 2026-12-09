@@ -4,6 +4,7 @@ import {
   ICON_SIZE,
   SectionHeader,
   SegmentedTabs,
+  SelectionMarquee,
   type SegmentedTabOption,
   appScrollIntoView,
 } from '@goodboy/ui';
@@ -14,7 +15,7 @@ import {
 } from '../../../../store/slices/storage/classifyStorageFolder';
 import type { StorageFilter, StorageScope } from '../../../../store/slices/storage/types';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
-import { useSelectionKeys } from '../../../../shared/hooks/useSelectionKeys';
+import { useListSelection } from '../../../../shared/hooks/useListSelection';
 import { groupStorageFolders } from '../../groupStorageFolders';
 import { useStorageSummary } from '../../hooks/useStorageSummary';
 import { BulkRemoveBar } from './BulkRemoveBar';
@@ -57,7 +58,6 @@ export const WorktreeSection = ({ scope }: Props) => {
       : null;
   const { summary, suggestAfterDays, terminals, now } = useStorageSummary({ scope });
   const [filter, setFilter] = useState<StorageFilter>(focus?.filter ?? 'review');
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [isConfirming, setIsConfirming] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
 
@@ -109,54 +109,55 @@ export const WorktreeSection = ({ scope }: Props) => {
     [groups, terminals],
   );
 
+  const selection = useListSelection<string>({
+    orderedIds: selectable,
+    containerRef: sectionRef,
+    isEnabled: filter === 'review',
+    onDelete: () => setIsConfirming(true),
+  });
+  const { clear, selectAll: selectEvery, selectIds, selectRange, toggle } = selection;
+  const selected: ReadonlySet<string> = useMemo(
+    () => new Set(selection.selectedIds),
+    [selection.selectedIds],
+  );
+
+  useEffect(() => {
+    if (!selection.hasSelection) {
+      setIsConfirming(false);
+    }
+  }, [selection.hasSelection]);
+
   const clearSelection = useCallback(() => {
-    setSelected(new Set());
+    clear();
     setIsConfirming(false);
-  }, []);
+  }, [clear]);
 
   const onFilter = (next: StorageFilter) => {
     clearSelection();
     setFilter(next);
   };
 
-  const onToggle = ({ path, isOn }: ToggleFolderParams) => {
+  const onToggle = ({ path, isRange = false }: ToggleFolderParams) => {
     setIsConfirming(false);
-    setSelected((current) => {
-      const next = new Set(current);
-      if (isOn) {
-        next.add(path);
-        return next;
-      }
-      next.delete(path);
-      return next;
-    });
+    if (isRange) {
+      selectRange(path);
+      return;
+    }
+    toggle(path);
   };
 
   const selectAll = useCallback(() => {
     setIsConfirming(false);
-    setSelected(new Set(selectable));
-  }, [selectable]);
-
-  useSelectionKeys({
-    containerRef: sectionRef,
-    hasSelection: selected.size > 0 && filter === 'review',
-    isEnabled: filter === 'review',
-    onToggle: (path) => {
-      if (selectable.includes(path)) {
-        onToggle({ path, isOn: !selected.has(path) });
-      }
-    },
-    onSelectAll: selectAll,
-    onDelete: () => setIsConfirming(true),
-  });
+    selectEvery();
+  }, [selectEvery]);
 
   return (
     <section
       ref={sectionRef}
       id="storage-worktrees"
       aria-label="Worktrees"
-      data-selecting={selected.size > 0}
-      className="group/select-list flex flex-col gap-2"
+      {...selection.containerProps}
+      className="group/select-list relative flex flex-col gap-2"
     >
       <SectionHeader
         label="Worktrees"
@@ -186,7 +187,10 @@ export const WorktreeSection = ({ scope }: Props) => {
               <WorktreeRemoveButton
                 suggested={suggested}
                 onStart={() => {
-                  setSelected(new Set(suggested.map((folder) => folder.path)));
+                  selectIds(
+                    suggested.map((folder) => folder.path),
+                    'replace',
+                  );
                   setIsConfirming(true);
                 }}
               />
@@ -230,6 +234,7 @@ export const WorktreeSection = ({ scope }: Props) => {
           onDone={clearSelection}
         />
       ) : null}
+      <SelectionMarquee rect={selection.lassoRect} />
     </section>
   );
 };

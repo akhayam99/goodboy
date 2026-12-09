@@ -2,12 +2,12 @@ import { BRANCH_TAB_EMPTY_COPY } from './BRANCH_TAB_EMPTY_COPY';
 import { CHECK_STATE, READ_FAILED } from '../../../../store/slices/notifications/errorRecovery';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DeletedBranch, Project, ProjectId } from '@goodboy/types';
-import { Band, SkeletonRow } from '@goodboy/ui';
+import { Band, SelectionMarquee, SkeletonRow } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import type { BranchScanEntry } from '../../../../store/slices/branch-cleanup';
 import { repoDeletesMergedBranches } from '../../../../store/slices/branch-cleanup/repoDeletesMergedBranches';
 import { useToast } from '../../../../shared/components/Toast';
-import { useSelectionKeys } from '../../../../shared/hooks/useSelectionKeys';
+import { useListSelection } from '../../../../shared/hooks/useListSelection';
 import { branchCount, deletedNotice } from '../../branches/branchCopy';
 import type { BranchScope } from '../../branches/branchScope';
 import { classifyBranchScan } from '../../branches/classifyBranchScan';
@@ -39,6 +39,11 @@ type DeleteTarget = {
   readonly alsoOrigin: boolean;
 };
 
+type ToggleKeyParams = {
+  readonly key: string;
+  readonly isRange: boolean;
+};
+
 const keyOf = (projectId: ProjectId, branch: string): string => `${projectId}:${branch}`;
 
 export const BranchesSection = ({ scope }: Props) => {
@@ -50,7 +55,6 @@ export const BranchesSection = ({ scope }: Props) => {
   const reportError = useAppStore((state) => state.reportError);
   const { showToast } = useToast();
   const [tab, setTab] = useState<BranchTab>('safe');
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [isConfirming, setIsConfirming] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [autoDeleting, setAutoDeleting] = useState<ReadonlySet<ProjectId>>(new Set());
@@ -101,6 +105,20 @@ export const BranchesSection = ({ scope }: Props) => {
       entries: group.entries.filter((entry) => matchesBranchTab({ entry, tab })),
     }))
     .filter((group) => group.entries.length > 0 || group.scan?.status === 'failed');
+  const isLoading = projects.some((project) => scans[project.id]?.status === 'loading');
+  const hasScan = projects.some((project) => scans[project.id]?.status === 'ready');
+  const allInView = visibleGroups.flatMap((group) =>
+    group.entries.map((entry) => keyOf(group.project.id, entry.branch.name)),
+  );
+  const sectionRef = useRef<HTMLElement>(null);
+  const onDeleteKey = useRef<() => void>(() => undefined);
+  const selection = useListSelection<string>({
+    orderedIds: allInView,
+    containerRef: sectionRef,
+    onDelete: () => onDeleteKey.current(),
+  });
+  const { clear, selectAll, selectRange, toggle } = selection;
+  const selected: ReadonlySet<string> = new Set(selection.selectedIds);
   const selectedBranches: ReadonlyArray<SelectedBranch> = groups.flatMap((group) =>
     group.entries
       .filter((entry) => selected.has(keyOf(group.project.id, entry.branch.name)))
@@ -114,28 +132,25 @@ export const BranchesSection = ({ scope }: Props) => {
           !autoDeleting.has(group.project.id),
       })),
   );
-  const isLoading = projects.some((project) => scans[project.id]?.status === 'loading');
-  const hasScan = projects.some((project) => scans[project.id]?.status === 'ready');
-  const allInView = visibleGroups.flatMap((group) =>
-    group.entries.map((entry) => keyOf(group.project.id, entry.branch.name)),
-  );
-  const sectionRef = useRef<HTMLElement>(null);
-  const clearSelection = useCallback(() => {
-    setSelected(new Set());
-    setIsConfirming(false);
-  }, []);
 
-  const toggle = (key: string, isOn: boolean) => {
+  const clearSelection = useCallback(() => {
+    clear();
     setIsConfirming(false);
-    setSelected((current) => {
-      const next = new Set(current);
-      if (isOn) {
-        next.add(key);
-        return next;
-      }
-      next.delete(key);
-      return next;
-    });
+  }, [clear]);
+
+  useEffect(() => {
+    if (!selection.hasSelection) {
+      setIsConfirming(false);
+    }
+  }, [selection.hasSelection]);
+
+  const onToggle = ({ key, isRange }: ToggleKeyParams) => {
+    setIsConfirming(false);
+    if (isRange) {
+      selectRange(key);
+      return;
+    }
+    toggle(key);
   };
 
   const undo = async (deleted: ReadonlyArray<DeletedBranch>) => {
@@ -159,7 +174,7 @@ export const BranchesSection = ({ scope }: Props) => {
           alsoOrigin,
         })),
       });
-      setSelected(new Set());
+      clear();
       setIsConfirming(false);
       if (outcome.kept.length > 0) {
         showToast({ kind: 'warning', message: outcome.kept.join(' ') });
@@ -199,30 +214,21 @@ export const BranchesSection = ({ scope }: Props) => {
 
   const hasUnmerged = selectedBranches.some(({ entry }) => !isSafeVerdict(entry.verdict));
 
-  useSelectionKeys({
-    containerRef: sectionRef,
-    hasSelection: selected.size > 0,
-    onToggle: (key) => toggle(key, !selected.has(key)),
-    onSelectAll: () => {
-      setIsConfirming(false);
-      setSelected(new Set(allInView));
-    },
-    onDelete: () => {
-      if (hasUnmerged) {
-        setIsConfirming(true);
-        return;
-      }
-      deleteSelected({ alsoOrigin: false });
-    },
-  });
+  onDeleteKey.current = () => {
+    if (hasUnmerged) {
+      setIsConfirming(true);
+      return;
+    }
+    deleteSelected({ alsoOrigin: false });
+  };
 
   return (
     <section
       ref={sectionRef}
       id="storage-branches"
       aria-label="Branch cleanup"
-      data-selecting={selected.size > 0}
-      className="group/select-list flex flex-col gap-2"
+      {...selection.containerProps}
+      className="group/select-list relative flex flex-col gap-2"
     >
       <BranchesHeader
         tab={tab}
@@ -257,7 +263,7 @@ export const BranchesSection = ({ scope }: Props) => {
                         projectName={group.project.name}
                         isSelected={selected.has(key)}
                         isBusy={isBusy}
-                        onToggle={(isOn) => toggle(key, isOn)}
+                        onToggle={({ isRange }) => onToggle({ key, isRange })}
                         onDelete={() => deleteOne({ group, entry })}
                       />
                     );
@@ -276,12 +282,13 @@ export const BranchesSection = ({ scope }: Props) => {
         onClear={clearSelection}
         onSelectAll={() => {
           setIsConfirming(false);
-          setSelected(new Set(allInView));
+          selectAll();
         }}
         onArm={() => setIsConfirming(true)}
         onCancel={() => setIsConfirming(false)}
         onConfirm={deleteSelected}
       />
+      <SelectionMarquee rect={selection.lassoRect} />
     </section>
   );
 };

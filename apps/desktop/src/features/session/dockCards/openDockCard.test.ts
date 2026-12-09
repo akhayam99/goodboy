@@ -3,15 +3,11 @@
 import { brandId } from '@goodboy/types';
 import { saveSessionDockGrid } from '@goodboy/db';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SessionId } from '@goodboy/types';
+import type { MountId, SessionId } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import { importStore, resetStoryStore, type StoryStore } from '../../../store/storyHarness';
 import { dockGridOwner } from '../../../store/slices/drawer/dockGridWrites';
-import {
-  sessionTerminalOwner,
-  terminalOwnerKey,
-} from '../../../store/slices/terminal/terminalOwner';
-import { openDockCard } from './openDockCard';
+import { isDockCardOpen, openDockCard } from './openDockCard';
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
@@ -26,8 +22,8 @@ vi.mock('../../../shared/lib/db', async () =>
 
 const SESSION_ID = brandId<SessionId>({ value: 'session-harborline' });
 const OTHER_ID = brandId<SessionId>({ value: 'session-northwind' });
-const KEY = terminalOwnerKey({ owner: sessionTerminalOwner({ sessionId: SESSION_ID }) });
-const TOOL = { kind: 'terminal', sessionId: SESSION_ID, cwd: '/repos/ledger-core' } as const;
+const MOUNT_ID = brandId<MountId>({ value: 'mount-ledger-core' });
+const TOOL = { kind: 'pull-request', sessionId: SESSION_ID, mountId: MOUNT_ID } as const;
 const TARGET = { at: 'beside', key: 'browser', side: 'after' } as const;
 
 let store: StoryStore;
@@ -36,52 +32,44 @@ beforeAll(async () => {
   store = await importStore();
 });
 
-const terminalState = () => ({
-  tabs: (store.getState().terminalTabs[KEY] ?? []).map((tab) => tab.id),
-  active: store.getState().activeTerminalTab[KEY],
-});
+const gridKinds = () =>
+  store
+    .getState()
+    .drawerGrid.columns.flat()
+    .map((panel) => panel.kind);
 
-describe('a branch dropped into the dock as a terminal', () => {
+describe('a branch dropped into the dock', () => {
   beforeEach(async () => {
     await resetStoryStore();
     store.setState({ sessions: [aSession({ id: SESSION_ID })], currentSessionId: SESSION_ID });
     dockGridOwner.take({ sessionId: SESSION_ID });
     store.getState().openDrawer({ kind: 'browser', sessionId: null, payload: null });
-    store.getState().addTerminalTab({
-      owner: sessionTerminalOwner({ sessionId: SESSION_ID }),
-      cwd: '/repos/notify-relay',
-    });
   });
 
-  it('opens a new terminal tab only once the dock took it', async () => {
+  it('opens its changes beside the panel it was dropped on', async () => {
+    expect(isDockCardOpen({ tool: TOOL })).toBe(false);
+
     expect(await openDockCard({ tool: TOOL, target: TARGET })).toBe(true);
 
-    const { tabs, active } = terminalState();
-    expect(tabs).toHaveLength(2);
-    expect(active).toBe(tabs[1]);
-    expect(
-      store
-        .getState()
-        .drawerGrid.columns.flat()
-        .map((panel) => panel.kind),
-    ).toContain('terminal');
+    expect(gridKinds()).toContain('pull-request');
+    expect(isDockCardOpen({ tool: TOOL })).toBe(true);
   });
 
-  it('leaves the terminal tabs as they were when the dock write fails', async () => {
-    const before = terminalState();
+  it('leaves the dock as it was when the dock write fails', async () => {
+    const before = gridKinds();
     vi.mocked(saveSessionDockGrid).mockRejectedValueOnce(new Error('database is locked'));
 
     expect(await openDockCard({ tool: TOOL, target: TARGET })).toBe(false);
 
-    expect(terminalState()).toEqual(before);
+    expect(gridKinds()).toEqual(before);
   });
 
-  it('leaves the terminal tabs as they were when the session is no longer current', async () => {
-    const before = terminalState();
+  it('leaves the dock as it was when the session is no longer current', async () => {
+    const before = gridKinds();
     dockGridOwner.take({ sessionId: OTHER_ID });
 
     expect(await openDockCard({ tool: TOOL, target: TARGET })).toBe(false);
 
-    expect(terminalState()).toEqual(before);
+    expect(gridKinds()).toEqual(before);
   });
 });

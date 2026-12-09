@@ -1161,16 +1161,23 @@ body {
 }
 
 @utility drop-chip {
-  background-color: color-mix(in oklab, var(--color-floating) 76%, transparent);
-  backdrop-filter: blur(var(--drop-chip-blur, 14px)) saturate(1.5);
-  @media (prefers-reduced-transparency: reduce) {
-    background-color: var(--color-floating);
-    backdrop-filter: none;
-  }
+  background-color: var(--color-floating);
   @media screen and (forced-colors: active) {
     background-color: Canvas;
-    backdrop-filter: none;
     border: 1px solid CanvasText;
+  }
+}
+
+@utility drop-zone {
+  border-radius: calc(var(--radius-frame) + 4px);
+  border: 1px dashed color-mix(in oklab, var(--color-foreground) 22%, transparent);
+  background-color: color-mix(in oklab, var(--color-foreground) 3%, transparent);
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity var(--duration-slide) var(--ease-enter);
+  }
+  @media screen and (forced-colors: active) {
+    background-color: transparent;
+    border: 1px dashed CanvasText;
   }
 }
 

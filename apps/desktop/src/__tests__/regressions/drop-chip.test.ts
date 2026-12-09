@@ -16,26 +16,35 @@ const utilityBody = (name: string): string => {
 describe('drop-chip', () => {
   const body = utilityBody('drop-chip');
 
-  it('paints floating at 76% over a 14px saturated blur', () => {
-    expect(body).toContain('color-mix(in oklab, var(--color-floating) 76%, transparent)');
-    expect(body).toContain('blur(var(--drop-chip-blur, 14px)) saturate(1.5)');
-  });
-
-  it('falls back to opaque floating with no blur under reduced transparency', () => {
-    expect(body).toMatch(
-      /prefers-reduced-transparency: reduce\) \{\s*background-color: var\(--color-floating\);\s*backdrop-filter: none;/,
-    );
+  it('paints opaque floating, with no blur and no translucent fill', () => {
+    expect(body).toContain('background-color: var(--color-floating);');
+    expect(body).not.toContain('backdrop-filter');
+    expect(body).not.toContain('transparent');
   });
 
   it('draws a hairline under forced colors', () => {
     expect(body).toContain('forced-colors: active');
     expect(body).toContain('CanvasText');
   });
+});
 
-  it('drops the blur and the translucent fill under forced colors', () => {
+describe('drop-zone', () => {
+  const body = utilityBody('drop-zone');
+
+  it('is a dashed hairline over a faint wash, with no blur', () => {
+    expect(body).toContain('1px dashed');
+    expect(body).toContain('var(--color-foreground) 3%');
+    expect(body).not.toContain('backdrop-filter');
+  });
+
+  it('is a dashed CanvasText outline with no fill under forced colors', () => {
     expect(body).toMatch(
-      /forced-colors: active\) \{\s*background-color: Canvas;\s*backdrop-filter: none;/,
+      /forced-colors: active\) \{\s*background-color: transparent;\s*border: 1px dashed CanvasText;/,
     );
+  });
+
+  it('fades only when motion is allowed', () => {
+    expect(body).toMatch(/prefers-reduced-motion: no-preference\) \{\s*transition:/);
   });
 });
 

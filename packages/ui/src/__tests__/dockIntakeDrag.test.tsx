@@ -58,11 +58,16 @@ const Harness = ({ intake, onMove, isSwapped = false }: HarnessProps) => {
       tabIndex={-1}
       onKeyDownCapture={(event) => moves.drag.onKeyDown({ event })}
     >
-      <DockIntakeContext.Provider value={{ start: moves.drag.startIntake }}>
+      <DockIntakeContext.Provider value={moves.intake}>
         <button
           type="button"
           data-testid="card"
           onPointerDown={(event) => moves.drag.startIntake({ event, intake })}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && event.altKey) {
+              moves.intake.lift({ intake, element: event.currentTarget });
+            }
+          }}
         >
           card
         </button>
@@ -216,5 +221,50 @@ describe('dragging a card into the dock', () => {
     pointer({ type: 'pointerup', x: 600, y: 300, isHeld: false });
 
     expect(intake.onDrop).toHaveBeenCalledWith({ target: null });
+  });
+});
+
+describe('lifting a card into the dock with the keyboard', () => {
+  const lift = () => {
+    const card = document.querySelector('[data-testid="card"]');
+    if (card === null) {
+      throw new Error('the card is drawn');
+    }
+    const scene = document.querySelector('[data-dock-scene]') ?? document.body;
+    fireEvent.keyDown(card, { key: 'Enter', altKey: true });
+    return scene;
+  };
+
+  it('says how to move it once lifted, with the same words as a panel', () => {
+    mount({ intake: intakeOf() });
+
+    lift();
+
+    expect(document.body.textContent).toContain(
+      'Pull request lifted. Arrow keys choose a place, Enter drops it, Escape cancels.',
+    );
+  });
+
+  it('hands the card a target when Enter drops it after an arrow key', async () => {
+    const intake = intakeOf();
+    mount({ intake });
+
+    const scene = lift();
+    fireEvent.keyDown(scene, { key: 'ArrowRight' });
+    fireEvent.keyDown(scene, { key: 'Enter' });
+    await nextFrame();
+
+    expect(intake.onDrop).toHaveBeenCalledTimes(1);
+  });
+
+  it('drops nothing and says so when Escape cancels the lift', () => {
+    const intake = intakeOf();
+    mount({ intake });
+
+    const scene = lift();
+    fireEvent.keyDown(scene, { key: 'Escape' });
+
+    expect(intake.onDrop).not.toHaveBeenCalled();
+    expect(document.body.textContent).toContain('Move of Pull request cancelled.');
   });
 });

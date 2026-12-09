@@ -206,6 +206,14 @@ GitHub`, read by the menu row, the bar verb, the button and the palette. The hos
   its state word as the description. Chat rows, Review, Branches and Storage keep
   their checkbox (on chat rows in the state node's place, `StateNode`
   `isCheckboxSlot`). The lasso stays.
+- Storage (branches, worktrees, artifacts), the session Artifacts page and the session Runs
+  page share `useListSelection`: click, Shift click for a range, Command or Control click for
+  one, a plain click while a selection is open, Command A, Esc, and a lasso drag with a
+  `SelectionMarquee`. Their rows carry `data-select-id` and a `SelectionCheckbox` (a
+  `ListGridRow` takes a `selection`), and their bar is `BulkSelectionBar`, which holds the
+  confirm inside it. Rows that a pointer can drag across are `select-none` (`ROW_POINTER`), so
+  a drag never highlights text. Artifacts delete softly with one grouped Undo; Runs only
+  stop.
 - The keys are the registry's `selection` group (`selection.toggle` X,
   `selection.all` ⌘A, `selection.clear` Esc, `selection.delete` Delete), run by
   `useSelectionKeys` only while the pointer or focus is in the list. Esc goes through

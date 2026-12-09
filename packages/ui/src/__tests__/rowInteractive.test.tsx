@@ -4,7 +4,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { FOCUS_RING } from '../focusRing';
 import { InteractiveRow } from '../components/InteractiveRow';
 import { SelectableRow } from '../components/SelectableRow';
-import { ROW_HOVER, ROW_INTERACTIVE } from '../rowInteractive';
+import { ROW_HOVER, ROW_INTERACTIVE, ROW_POINTER } from '../rowInteractive';
 
 afterEach(cleanup);
 
@@ -57,6 +57,11 @@ describe('ROW_INTERACTIVE', () => {
     );
     const open = screen.getByRole('button', { name: 'Open the comment' });
     expect(open.parentElement?.classList.contains('select-none')).toBe(true);
+  });
+
+  it('names the unselectable layer once and keeps it inside the hover layer', () => {
+    expect(tokensOf({ value: ROW_POINTER })).toEqual(['select-none']);
+    expect(tokensOf({ value: ROW_HOVER })).toContain(ROW_POINTER);
   });
 
   it('keeps the hover layer off the overlay button so it never doubles', () => {

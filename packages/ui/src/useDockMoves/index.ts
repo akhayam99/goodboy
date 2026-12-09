@@ -84,7 +84,10 @@ export const useDockMoves = ({
       ),
     [canMove, keyList, startDrag, liftDrag],
   );
-  const { startIntake } = drag;
-  const intake = useMemo(() => ({ start: startIntake }), [startIntake]);
+  const { startIntake, liftIntake } = drag;
+  const intake = useMemo(
+    () => ({ start: startIntake, lift: liftIntake }),
+    [startIntake, liftIntake],
+  );
   return { drag, canMove, sources, intake };
 };

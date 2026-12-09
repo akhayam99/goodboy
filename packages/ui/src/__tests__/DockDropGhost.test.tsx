@@ -91,11 +91,62 @@ describe('the drag overlay', () => {
     expect(chip?.className).toContain('-translate-y-full');
   });
 
-  it('draws no scrim and no dashed card', () => {
+  it('draws no scrim over the page', () => {
     shown(viewOf());
 
     expect(document.querySelector('[data-dock-dim]')).toBeNull();
-    expect(document.querySelector('[class*="border-dashed"]')).toBeNull();
+  });
+
+  it('draws the dock edges as quiet zones from the lift, labelled, with no blur', () => {
+    shown(viewOf());
+
+    const quiet = Array.from(document.querySelectorAll<HTMLElement>('[data-dock-quiet]'));
+    expect(quiet.length).toBeGreaterThan(0);
+    expect(quiet.map((node) => node.dataset.placement)).toEqual(
+      expect.arrayContaining(['left', 'right']),
+    );
+    expect(quiet.every((node) => (node.textContent ?? '') !== '')).toBe(true);
+    expect(document.querySelector('[class*="backdrop-blur"]')).toBeNull();
+  });
+
+  it('lights the hovered edge as the landing and stops drawing it as a quiet zone', () => {
+    const edge = ZONES.find(
+      (candidate) => candidate.scope === 'dock' && candidate.placement === 'right',
+    );
+    shown(
+      viewOf({
+        hoverId: edge?.id ?? null,
+        status: 'Place right of the dock',
+        ghost: { rect: { x: 900, y: 0, width: 300, height: 600 }, folds: [] },
+      }),
+    );
+
+    expect(document.querySelectorAll('[data-dock-ghost]')).toHaveLength(1);
+    expect(document.querySelector('[data-dock-quiet][data-placement="right"]')).toBeNull();
+    expect(document.querySelector('[data-dock-quiet][data-placement="left"]')).not.toBeNull();
+  });
+
+  it('turns the pointer chip into a thumbnail with the sentence inside the landing', () => {
+    const zone = ZONES.find((candidate) => candidate.placement === 'merge');
+    shown(
+      viewOf({
+        hoverId: zone?.id ?? null,
+        status: 'Merge into Terminal as a tab',
+        ghost: { rect: { x: 0, y: 0, width: 400, height: 600 }, folds: [] },
+      }),
+    );
+
+    const thumb = document.querySelector('[data-dock-ghost] [data-dock-thumb]');
+    expect(thumb?.textContent).toContain('Browser');
+    expect(thumb?.textContent).toContain('Merge into Terminal as a tab');
+    expect(document.querySelector('[data-dock-chip]')).toBeNull();
+  });
+
+  it('shows no thumbnail while nothing is hovered', () => {
+    shown(viewOf());
+
+    expect(document.querySelector('[data-dock-thumb]')).toBeNull();
+    expect(document.querySelector('[data-dock-chip]')).not.toBeNull();
   });
 
   it('draws one outline inside the landing slot and no fold chip when nothing folds', () => {

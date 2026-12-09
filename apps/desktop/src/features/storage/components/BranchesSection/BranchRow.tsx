@@ -1,4 +1,4 @@
-import { Chip, SelectionCheckbox, Tooltip, TruncatedText, cn } from '@goodboy/ui';
+import { Chip, ROW_POINTER, SelectionCheckbox, Tooltip, TruncatedText, cn } from '@goodboy/ui';
 import { sessionPlace, useAppStore } from '../../../../store';
 import { formatAge } from '../../../../shared/utils/time/formatAge';
 import { useNow } from '../../../../shared/hooks/useNow';
@@ -11,6 +11,10 @@ import { BRANCH_TABLE_GRID } from '../../branches/branchTableGrid';
 import { unmergedCommits, type ClassifiedBranch } from '../../branches/classifyBranch';
 import { BranchSessionLine } from './BranchSessionLine';
 
+type ToggleParams = {
+  readonly isRange: boolean;
+};
+
 type Props = {
   readonly entry: ClassifiedBranch;
   readonly selectId: string;
@@ -18,7 +22,7 @@ type Props = {
   readonly projectName: string;
   readonly isSelected: boolean;
   readonly isBusy: boolean;
-  readonly onToggle: (isOn: boolean) => void;
+  readonly onToggle: (params: ToggleParams) => void;
   readonly onDelete: () => Promise<void>;
 };
 
@@ -60,13 +64,18 @@ export const BranchRow = ({
   return (
     <li
       data-select-id={selectId}
+      data-pointer="row"
       onContextMenu={menu.onContextMenu}
-      className={cn(BRANCH_TABLE_GRID, 'group/select-row group/row rounded-md px-2 hover:bg-hover')}
+      className={cn(
+        BRANCH_TABLE_GRID,
+        ROW_POINTER,
+        'group/select-row group/row rounded-md px-2 hover:bg-hover',
+      )}
     >
       <span data-cell="select" className="flex items-center">
         <SelectionCheckbox
           checked={isSelected}
-          onToggle={() => onToggle(!isSelected)}
+          onToggle={(event) => onToggle({ isRange: event.shiftKey })}
           label={`Select ${branch.name}`}
           disabled={isBusy}
         />
