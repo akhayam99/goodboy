@@ -492,6 +492,8 @@ export type { SegmentedTabsSize } from './components/SegmentedTabs';
 export { isChordHint } from './components/Kbd';
 export { KeyHint } from './components/KeyHint';
 export type { KeyHintProps } from './components/KeyHint';
+export { KeyFooter } from './components/KeyFooter';
+export type { KeyFooterHint, KeyFooterProps } from './components/KeyFooter';
 export { TOP_BAR_CONTROL } from './topBarControl';
 export { lastFocusedElement } from './useLastFocused';
 export { FLOATING_SURFACE } from './floatingSurface';

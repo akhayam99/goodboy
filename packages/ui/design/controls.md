@@ -284,3 +284,10 @@ holds it. A hint shows only on a control whose shortcut is registered. A control
 that lists a shortcut in its tooltip (the Link work chip) does not repeat it as a
 cap. `Kbd` sets `data-look` and, on a filled button, `data-on-tone`, so a test names the look
 without reading a class.
+
+**Footer of keys.** `KeyFooter` is the one foot of a floating list: 40px tall,
+`px-default`, a `KbdPill` and its word for each key in `text-meta` faint, and an
+optional `status` at the end edge (`role="status"`, truncated). The palette
+(Commands and Search) and the jot popover draw it and nothing else: a surface
+never writes its own row of key chips. A footer has no divider and no fill, and
+it lists only the keys the current row can use.

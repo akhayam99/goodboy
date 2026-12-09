@@ -13,9 +13,14 @@ name.
   draws its own input row (`PaletteInputRow`) and body, the overlay keeps the query
   and scope, ⇥ moves to the next mode with the same text, and `openPalette({ mode,
 query })` opens one. Commands is first, search (⇧⌘F) second.
-- 640px wide (search 720px), a 48px input row, 28px rows, a list capped at 320px
-  that scrolls, a 320px minimum height (`PALETTE_MIN_HEIGHT_PX`), and a key chip with
-  a minimum width so a glyph like Terminal's is never clipped.
+- One look for both modes: 720px wide (full width minus 32px on a narrow window), a
+  56px input row, 32px rows, a section title with 32px above it and 8px below, a
+  list capped at 320px that scrolls and shrinks to its rows, no divider between the
+  input and the list, and no minimum height. A row's shortcut is a key chip
+  (`KbdPill`), and the mode tabs carry theirs.
+- One foot (`KeyFooter` in `packages/ui`), the same chips in Commands and Search: ↵ Run
+  or Open, ⌘↵ the all-choices row, → All actions, ← Back, ⇥ Search or Commands, esc
+  Close. Search adds ↑↓ and ⌫ Widen and shows the index progress at its end.
 
 ## Scope first
 
@@ -135,7 +140,10 @@ about this session` comes first, opening the Ask pane with the query
   path, one per line.
 - A preview pane shows only for a row with facts of its own (a session, an agent, an
   artifact, a blocked verb or one that asks first); a plain command takes the full
-  width, the hint line saying ↵ Run or ↵ Open.
+  width. The foot lists only the keys the picked row can use.
+- **No match.** A query that finds nothing says `Nothing matches “…”.`, then **Ask
+  instead** with the Ask rows, then `Press Tab to search messages, plans and issues.`
+  A prefixed search says only the phrase.
 
 ## Repo rows and New terminal
 

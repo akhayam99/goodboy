@@ -9,7 +9,7 @@ type Props = {
 
 export const ScopeChip = ({ icon: Icon, label, hint }: Props) => (
   <Tooltip content={hint}>
-    <span className="flex h-7 max-w-64 shrink-0 items-center gap-2 rounded-md bg-fill px-2 text-meta text-foreground">
+    <span className="flex h-6 max-w-64 shrink-0 items-center gap-1 rounded-md bg-fill px-2 text-meta text-foreground">
       <Icon size={ICON_SIZE.control} aria-hidden className="shrink-0 text-muted-foreground" />
       <span className="truncate">{label}</span>
     </span>

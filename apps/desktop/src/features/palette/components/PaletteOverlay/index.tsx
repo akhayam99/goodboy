@@ -7,7 +7,6 @@ import type { PaletteModeId } from '../../paletteModeTypes';
 import { focusedPaletteScope } from '../../heldPaletteScope';
 import { resolvePaletteScope } from '../../resolvePaletteScope';
 import type { PaletteScope } from '../../types';
-import { PALETTE_MIN_HEIGHT_PX } from '../CommandsMode/paletteBodyLayout';
 import { ModeSwitch } from './ModeSwitch';
 
 type Props = {
@@ -62,7 +61,7 @@ export const PaletteOverlay = ({ mode = 'commands', initialQuery = '', onClose }
   return (
     <div
       ref={setLayer}
-      className="fixed inset-0 z-command-palette flex items-start justify-center px-4 pt-14"
+      className="fixed inset-0 z-command-palette flex items-start justify-center px-default pt-14"
     >
       <Scrim testId="palette-scrim" onMouseDown={onClose} />
       <PopoverPortalProvider value={layer}>
@@ -70,11 +69,9 @@ export const PaletteOverlay = ({ mode = 'commands', initialQuery = '', onClose }
           role="dialog"
           aria-modal="true"
           aria-label={active.label}
-          style={{ minHeight: PALETTE_MIN_HEIGHT_PX }}
           className={cn(
             FLOATING_SURFACE,
-            'relative flex max-h-[calc(100vh-7rem)] w-full flex-col overflow-hidden motion-safe:animate-studio-in',
-            active.widthClass,
+            'relative flex max-h-[calc(100vh-7rem)] w-full max-w-[720px] flex-col overflow-hidden px-tight motion-safe:animate-studio-in',
           )}
         >
           <Body

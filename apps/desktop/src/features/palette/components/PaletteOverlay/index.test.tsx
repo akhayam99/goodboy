@@ -322,6 +322,71 @@ describe('PaletteOverlay, the commands mode', () => {
   });
 });
 
+describe('PaletteOverlay, one look for both modes', () => {
+  const dialogWidthClassOf = (): ReadonlyArray<string> =>
+    screen
+      .getByRole('dialog')
+      .className.split(' ')
+      .filter((name) => name.startsWith('max-w-'));
+
+  it('keeps one width for Commands and for Search', () => {
+    const { unmount } = render(
+      <ToastProvider>
+        <PaletteOverlay onClose={vi.fn()} />
+      </ToastProvider>,
+    );
+    const commands = dialogWidthClassOf();
+    unmount();
+    render(
+      <ToastProvider>
+        <PaletteOverlay mode="search" onClose={vi.fn()} />
+      </ToastProvider>,
+    );
+
+    expect(commands).toEqual(['max-w-[720px]']);
+    expect(dialogWidthClassOf()).toEqual(commands);
+  });
+
+  it('shows the same footer of keys in both modes, with Close in each', () => {
+    const { input } = openIn(null);
+
+    expect(within(screen.getByRole('list', { name: 'Keys' })).getByText('Close')).toBeDefined();
+    fireEvent.keyDown(input, { key: 'Tab' });
+
+    expect(within(screen.getByRole('list', { name: 'Keys' })).getByText('Close')).toBeDefined();
+    expect(screen.getAllByRole('list', { name: 'Keys' })).toHaveLength(1);
+  });
+
+  it('says what did not match, then offers Ask instead and the Tab to Search', () => {
+    const { input } = openIn(null);
+
+    type(input, 'zzqxjk');
+
+    expect(screen.getByText('Nothing matches “zzqxjk”.')).toBeDefined();
+    expect(screen.getByText('Ask instead')).toBeDefined();
+    expect(optionNames()).toEqual(['Ask in chat']);
+    expect(screen.getByText('Press Tab to search messages, plans and issues.')).toBeDefined();
+  });
+
+  it('says what did not match for a prefixed search that finds nothing', () => {
+    const { input } = openIn(null);
+
+    type(input, '@zzqxjk');
+
+    expect(screen.getByText('Nothing matches “@zzqxjk”.')).toBeDefined();
+    expect(screen.queryByText('Ask instead')).toBeNull();
+    expect(screen.queryByText('Press Tab to search messages, plans and issues.')).toBeNull();
+  });
+
+  it('draws the phrase for no match only when something matched nothing', () => {
+    const { input } = openIn(null);
+
+    type(input, 'pay');
+
+    expect(screen.queryByText(/^Nothing matches/)).toBeNull();
+  });
+});
+
 describe('PaletteOverlay offers only the verbs the object state allows', () => {
   it('offers Restore and Delete on an archived session, never Archive or Review', () => {
     const { input } = openIn(ARCHIVED);

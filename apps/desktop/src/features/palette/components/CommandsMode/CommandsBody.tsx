@@ -71,6 +71,10 @@ type Props = PaletteModeProps & {
 
 const NO_ASKS: ReadonlyArray<PaletteEntry> = [];
 
+const ASK_INSTEAD_TITLE = 'Ask instead';
+
+const SEARCH_TAB_HINT = 'Press Tab to search messages, plans and issues.';
+
 const REGISTRY_LENS_KEYS: ReadonlySet<string> = new Set(['lens:review', 'lens:files']);
 
 const confirmOf = (entry: PaletteEntry): ActionConfirm | null =>
@@ -346,7 +350,7 @@ export const CommandsBody = ({
       levelChoices,
     ],
   );
-  const sections = useMemo(
+  const builtOrdered = useMemo(
     () =>
       sessionOwnFirst({
         scopeKind: scope?.kind ?? null,
@@ -355,16 +359,32 @@ export const CommandsBody = ({
       }),
     [scope?.kind, level, query, builtSections],
   );
-  const rows = useMemo(() => flattenRows(sections), [sections]);
+  const rows = useMemo(() => flattenRows(builtOrdered), [builtOrdered]);
+  const matchText = (level === null ? query : filter).trim();
+  const isNoMatch =
+    matchText !== '' && isScopeLoaded && rows.every((row) => ASK_KEYS.has(row.item.key));
+  const sections = useMemo(
+    () =>
+      isNoMatch
+        ? builtOrdered.map((section, index) =>
+            index === 0 && section.title === null && section.rows.length > 0
+              ? { ...section, title: ASK_INSTEAD_TITLE }
+              : section,
+          )
+        : builtOrdered,
+    [isNoMatch, builtOrdered],
+  );
   const listMaxHeight = useMemo(
     () =>
-      paletteListMaxHeightOf({
-        sections: sections.map((section) => ({
-          hasTitle: section.title !== null,
-          rowCount: section.rows.length,
-        })),
-      }),
-    [sections],
+      isNoMatch || sections.length === 0
+        ? null
+        : paletteListMaxHeightOf({
+            sections: sections.map((section) => ({
+              hasTitle: section.title !== null,
+              rowCount: section.rows.length,
+            })),
+          }),
+    [isNoMatch, sections],
   );
   const rowKeys = useMemo(() => rows.map((row) => row.item.key), [rows]);
   const cursor = useListboxCursor({
@@ -598,7 +618,6 @@ export const CommandsBody = ({
         onChange={level === null ? onQueryChange : setFilter}
         onKeyDown={onKeyDown}
       />
-      <Divider />
       {confirming !== null && pendingConfirm !== null ? (
         <VerbConfirm
           entry={confirming}
@@ -622,9 +641,19 @@ export const CommandsBody = ({
               maxHeight={listMaxHeight}
               sections={sections}
               selectedKey={selected?.item.key ?? null}
-              query={level === null ? query : filter}
               isLoaded={isScopeLoaded}
               gateKey={scopeInfo?.key ?? 'workspace'}
+              noMatch={
+                isNoMatch
+                  ? {
+                      query: matchText,
+                      hint:
+                        level === null && prefix === null && modeSwitch !== null
+                          ? SEARCH_TAB_HINT
+                          : null,
+                    }
+                  : null
+              }
               optionId={optionId}
               onSelect={selectRow}
               onRun={activate}
@@ -634,29 +663,19 @@ export const CommandsBody = ({
                 <Divider orientation="vertical" className="hidden md:block" />
                 <aside
                   aria-label="Preview"
-                  className="hidden w-64 shrink-0 flex-col justify-between gap-default p-default md:flex"
+                  className="hidden w-64 shrink-0 flex-col gap-default p-default md:flex"
                 >
                   <EntryPreview entry={selected.item} subject={subject} />
-                  <PreviewHints
-                    entry={selected.item}
-                    isActionsLevel={level !== null}
-                    allLabel={allChoice?.label ?? null}
-                    hasOtherModes={modeSwitch !== null}
-                  />
                 </aside>
               </>
             )}
           </div>
-          {selected !== null && !layout.previewShown && (
-            <div className="px-3 py-1">
-              <PreviewHints
-                entry={selected.item}
-                isActionsLevel={level !== null}
-                allLabel={allChoice?.label ?? null}
-                hasOtherModes={modeSwitch !== null}
-              />
-            </div>
-          )}
+          <PreviewHints
+            entry={selected?.item ?? null}
+            isActionsLevel={level !== null}
+            allLabel={allChoice?.label ?? null}
+            hasOtherModes={modeSwitch !== null}
+          />
         </div>
       )}
     </>

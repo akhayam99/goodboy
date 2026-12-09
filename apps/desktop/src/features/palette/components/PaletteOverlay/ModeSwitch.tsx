@@ -1,4 +1,4 @@
-import { SegmentedTabs } from '@goodboy/ui';
+import { KbdPill, SegmentedTabs } from '@goodboy/ui';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import type { PaletteMode, PaletteModeId } from '../../paletteModeTypes';
 
@@ -17,9 +17,7 @@ export const ModeSwitch = ({ modes, value, onChange }: Props) => (
     options={modes.map((mode) => ({
       value: mode.id,
       label: mode.label,
-      badge: (
-        <span className="text-chip text-faint-foreground">{shortcutGlyphs(mode.shortcut)}</span>
-      ),
+      badge: <KbdPill aria-hidden>{shortcutGlyphs(mode.shortcut)}</KbdPill>,
     }))}
   />
 );

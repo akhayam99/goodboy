@@ -139,7 +139,7 @@ it takes 15 MB. `readSearchIndexStatus` reads the real size from `dbstat`.
 
 ⇧⌘F (`search.open`, session plane) opens the Search or run overlay in its Search mode,
 the second entry of `PALETTE_MODES` (`features/palette/paletteModes.ts`).
-The overlay shell owns the scrim, the width (720px for search, 640px for Commands), the text and
+The overlay shell owns the scrim, the width (720px for both modes), the text and
 the mode; ⇥ or the mode switch moves between Commands and Search and keeps
 the text. `SearchMode` (`features/search/components/SearchMode`) is the
 mode body: it takes `PaletteModeProps`, draws the shared `PaletteInputRow`

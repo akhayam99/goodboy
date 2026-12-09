@@ -1,8 +1,9 @@
+import { KeyFooter, type KeyFooterHint } from '@goodboy/ui';
 import type { PaletteEntry } from '../../types';
 import { formatCombo } from '../../../../shared/keyboard/registry';
 
 type Props = {
-  readonly entry: PaletteEntry;
+  readonly entry: PaletteEntry | null;
   readonly isActionsLevel: boolean;
   readonly allLabel: string | null;
   readonly hasOtherModes: boolean;
@@ -27,16 +28,17 @@ const enterLabel = (entry: PaletteEntry): string => {
 };
 
 export const PreviewHints = ({ entry, isActionsLevel, allLabel, hasOtherModes }: Props) => {
-  const hints = [
-    `${formatCombo('Enter')} ${enterLabel(entry)}`,
-    ...(allLabel !== null && allLabel !== entry.label
-      ? [`${formatCombo('cmd+Enter')} ${allLabel}`]
+  const hints: ReadonlyArray<KeyFooterHint> = [
+    ...(entry === null ? [] : [{ keys: formatCombo('Enter'), label: enterLabel(entry) }]),
+    ...(entry !== null && allLabel !== null && allLabel !== entry.label
+      ? [{ keys: formatCombo('cmd+Enter'), label: allLabel }]
       : []),
-    ...(!isActionsLevel && entry.target !== undefined && entry.kind !== 'verb'
-      ? ['→ All actions']
+    ...(!isActionsLevel && entry?.target !== undefined && entry.kind !== 'verb'
+      ? [{ keys: '→', label: 'All actions' }]
       : []),
-    ...(isActionsLevel ? ['← Back'] : []),
-    ...(hasOtherModes && !isActionsLevel ? ['⇥ Search'] : []),
+    ...(isActionsLevel ? [{ keys: '←', label: 'Back' }] : []),
+    ...(hasOtherModes && !isActionsLevel ? [{ keys: '⇥', label: 'Search' }] : []),
+    ...(isActionsLevel ? [] : [{ keys: 'esc', label: 'Close' }]),
   ];
-  return <p className="truncate text-meta text-faint-foreground">{hints.join(' · ')}</p>;
+  return <KeyFooter hints={hints} />;
 };
