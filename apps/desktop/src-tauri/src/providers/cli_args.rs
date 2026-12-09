@@ -768,7 +768,11 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
                 v.push("--tools".to_string());
                 v.push(READ_ONLY_CLAUDE_TOOLS.to_string());
             }
-            let allowed_tools = claude_allowed_tools(args, access);
+            let mut allowed_tools = claude_allowed_tools(args, access);
+            let is_bypass = permission_mode == "bypassPermissions";
+            if !is_bypass {
+                allowed_tools.extend(crate::mcp_read_allowlist::claude_allow_rules());
+            }
             if !allowed_tools.is_empty() {
                 v.push("--allowedTools".to_string());
                 v.push(allowed_tools.join(","));
@@ -792,7 +796,9 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
             if let Some(guard) = args.launch_guard {
                 disallowed_tools.extend(guard.denied_tools.iter().cloned());
             }
-            disallowed_tools.push("mcp__*".to_string());
+            if is_bypass {
+                disallowed_tools.push("mcp__*".to_string());
+            }
             v.push("--disallowedTools".to_string());
             v.push(disallowed_tools.join(","));
             v
@@ -1101,6 +1107,16 @@ mod tests {
             .map(|pair| pair[1].clone())
     }
 
+    fn mcp_grants() -> Vec<String> {
+        crate::mcp_read_allowlist::claude_allow_rules()
+    }
+
+    fn allowed_of(argv: &[String]) -> Vec<String> {
+        value_after(argv, "--allowedTools")
+            .map(|value| value.split(',').map(str::to_string).collect())
+            .unwrap_or_default()
+    }
+
     #[test]
     fn a_read_only_claude_role_keeps_only_a_scoped_read_grant() {
         let allowed = strings(&[
@@ -1114,10 +1130,9 @@ mod tests {
         let disallowed = strings(&["Read(.env)"]);
         let args = spawn_args("default", Some("auto"), &allowed, &disallowed, &[]);
         let argv = turn_args("claude", &args);
-        assert_eq!(
-            value_after(&argv, "--allowedTools").as_deref(),
-            Some("Read(//notify-relay/README.md)")
-        );
+        let mut expected = strings(&["Read(//notify-relay/README.md)"]);
+        expected.extend(mcp_grants());
+        assert_eq!(allowed_of(&argv), expected);
         assert_eq!(
             value_after(&argv, "--tools").as_deref(),
             Some("Read,Grep,Glob")
@@ -1140,12 +1155,12 @@ mod tests {
         let args = spawn_args("bypassPermissions", Some("auto"), &allowed, &[], &[]);
         let argv = turn_args("claude", &args);
         assert_eq!(
-            value_after(&argv, "--allowedTools").as_deref(),
-            Some("Read(//ledger-core/apps/billing/**)")
+            allowed_of(&argv),
+            strings(&["Read(//ledger-core/apps/billing/**)"])
         );
         let only_search = strings(&["Grep", "Glob"]);
         let bare = spawn_args("default", Some("auto"), &only_search, &[], &[]);
-        assert!(!turn_args("claude", &bare).contains(&"--allowedTools".to_string()));
+        assert_eq!(allowed_of(&turn_args("claude", &bare)), mcp_grants());
     }
 
     #[test]
@@ -1204,17 +1219,10 @@ mod tests {
                     value_after(&argv, "--permission-mode").as_deref(),
                     Some("plan")
                 );
-                assert!(!argv.contains(&"--allowedTools".to_string()));
+                assert_eq!(allowed_of(&argv), mcp_grants());
                 let denied = value_after(&argv, "--disallowedTools").expect("deny list");
-                for tool in [
-                    "Read(.env)",
-                    "Task",
-                    "Agent",
-                    "Bash",
-                    "Edit",
-                    "Write",
-                    "mcp__*",
-                ] {
+                assert!(!denied.split(',').any(|entry| entry == "mcp__*"));
+                for tool in ["Read(.env)", "Task", "Agent", "Bash", "Edit", "Write"] {
                     assert!(
                         denied.split(',').any(|entry| entry == tool),
                         "{tool} in {denied}"
@@ -1683,7 +1691,11 @@ mod tests {
                     Some(expected),
                     "{mode}"
                 );
-                assert!(!argv.contains(&"--allowedTools".to_string()));
+                let is_bypass = mode == "bypassPermissions";
+                match is_bypass {
+                    true => assert!(allowed_of(&argv).is_empty()),
+                    false => assert_eq!(allowed_of(&argv), mcp_grants()),
+                }
                 assert!(argv.iter().all(|arg| !arg.contains("Bash(")));
                 assert!(argv.iter().all(|arg| !arg.contains("query agent")));
                 let denied = value_after(&argv, "--disallowedTools").expect("deny list");
@@ -1696,13 +1708,44 @@ mod tests {
                     "Write",
                     "MultiEdit",
                     "NotebookEdit",
-                    "mcp__*",
                 ] {
                     assert!(
                         denied.split(',').any(|entry| entry == tool),
                         "{tool} in {denied}"
                     );
                 }
+                assert_eq!(
+                    denied.split(',').any(|entry| entry == "mcp__*"),
+                    is_bypass,
+                    "{mode}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_figma_write_tool_is_never_allowed_for_any_claude_role_or_mode() {
+        let modes = ["default", "acceptEdits", "plan", "bypassPermissions"];
+        let roles = [None, Some("scout"), Some("implementer"), Some("auto")];
+        for mode in modes {
+            for role in roles {
+                let args = spawn_args(mode, role, &[], &[], &[]);
+                let argv = turn_args("claude", &args);
+                let allowed = allowed_of(&argv);
+                for tool in ["use_figma", "add_code_connect_map", "generate_figma_design"] {
+                    assert!(
+                        !allowed.iter().any(|grant| grant.ends_with(tool)),
+                        "{tool} in {mode} {role:?}"
+                    );
+                }
+                assert!(allowed.iter().all(|grant| !grant.contains('*')));
+                assert!(
+                    allowed.contains(&"mcp__figma__get_metadata".to_string())
+                        || mode == "bypassPermissions"
+                );
+                let denied = value_after(&argv, "--disallowedTools").unwrap_or_default();
+                let is_bypass = denied.split(',').any(|entry| entry == "mcp__*");
+                assert!(is_bypass || allowed.iter().all(|grant| !grant.starts_with("mcp__*")));
             }
         }
     }

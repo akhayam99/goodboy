@@ -14,46 +14,8 @@ pub fn source_config_dir() -> Option<PathBuf> {
     Some(dirs::home_dir()?.join(".cursor"))
 }
 
-pub struct McpReadServer {
-    pub servers: &'static [&'static str],
-    pub tools: &'static [&'static str],
-}
-
-pub const MCP_READ_ALLOWLIST: &[McpReadServer] = &[
-    McpReadServer {
-        servers: &["figma", "plugin-figma-figma"],
-        tools: &[
-            "create_session",
-            "get_screenshot",
-            "get_metadata",
-            "get_design_context",
-            "get_variable_defs",
-            "whoami",
-        ],
-    },
-    McpReadServer {
-        servers: &["linear", "plugin-linear-linear"],
-        tools: &[
-            "get_issue",
-            "list_issues",
-            "list_comments",
-            "get_project",
-            "list_projects",
-            "get_team",
-            "list_teams",
-            "get_user",
-            "list_users",
-            "list_issue_statuses",
-            "list_issue_labels",
-            "list_cycles",
-            "get_document",
-            "list_documents",
-        ],
-    },
-];
-
 pub fn mcp_read_rules() -> Vec<String> {
-    MCP_READ_ALLOWLIST
+    crate::mcp_read_allowlist::MCP_READ_ALLOWLIST
         .iter()
         .flat_map(|entry| {
             entry.servers.iter().flat_map(|server| {
@@ -198,27 +160,6 @@ mod tests {
 
         fs::remove_dir_all(source).unwrap();
         fs::remove_dir_all(target).unwrap();
-    }
-
-    #[test]
-    fn the_allowlist_names_read_tools_only() {
-        let write_verbs = [
-            "create", "update", "delete", "save", "add", "send", "post", "remove", "write",
-        ];
-        for rule in mcp_read_rules() {
-            let tool = rule.trim_end_matches(')').rsplit(':').next().unwrap();
-            if tool == "create_session" {
-                continue;
-            }
-            assert!(
-                tool.starts_with("get_") || tool.starts_with("list_") || tool == "whoami",
-                "{rule}"
-            );
-            assert!(
-                !write_verbs.iter().any(|verb| tool.starts_with(verb)),
-                "{rule}"
-            );
-        }
     }
 
     #[test]

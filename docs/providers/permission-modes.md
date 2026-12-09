@@ -29,7 +29,7 @@ flags. A mode a CLI can't honor runs as the next stricter one, never a looser on
   would break older CLIs
 - **Allow and deny rules** reach Claude only (`--allowedTools`,
   `--disallowedTools`). An Auto child's launch guard deny rules
-  (`launchGuard.deniedTools`) join the end of `--disallowedTools`, before `mcp__*`.
+  (`launchGuard.deniedTools`) join the end of `--disallowedTools`. In Full access the list ends with `mcp__*`.
   Its offline settings (`launchGuard.env`) reach every CLI through the environment
 
 ### opencode
@@ -68,6 +68,30 @@ trusted or absent ([cli-flags.md](cli-flags.md#repository-agent-config)); `--for
 `--trust`, so an older CLI keeps working. The first version that lists `--trust`
 has not been checked.
 
+## MCP read tools per provider
+
+One table, `MCP_READ_ALLOWLIST`, names the read tools every provider may call
+(Figma `whoami`, `create_session`, `get_metadata`, `get_screenshot`,
+`get_design_context`, `get_variable_defs`, and the Linear `get_*` and `list_*`
+tools). The choice never reads the model or the provider weight.
+
+- **Claude**: a turn outside Full access passes `--allowedTools
+mcp__<server>__<tool>` for each entry, one exact name each, for every role,
+  read-only roles included. The `mcp__*` deny is gone there, so a write tool is
+  refused only because no rule allows it in a headless run. In Full access the
+  deny stays: a deny wins over an allow, and no rule can allow reads under it, so
+  Figma reads are off in that mode. Side jobs and summaries keep `mcp__*` denied.
+  A plugin server key `plugin-figma-figma` becomes `mcp__plugin_figma_figma__`
+- **Cursor**: per-run `Mcp(<server>:<tool>)` rules, below
+- **Codex**: no gate from Goodboy. Codex has `enabled_tools` and
+  `disabled_tools` on a server already defined in `config.toml`, but no per-run
+  allowlist for MCP tools across servers, and a `-c` override for a server that
+  is not defined would leave a table with no command or url. Goodboy sends no
+  MCP flag, so servers the user set up in Codex keep their own approval modes
+- **Gemini, Copilot, opencode**: Goodboy adds no MCP flag. Copilot keeps
+  `--disable-builtin-mcps`. No verified way to deny only the writes of a tool
+  set exists, so the MCP read list does not reach them
+
 ## Cursor MCP tools in a headless run
 
 A headless `cursor-agent` run has no prompt, so an MCP tool call outside the
@@ -77,7 +101,8 @@ allow list is denied. With `approvalMode` set to `allowlist` the user's
 Every Cursor run starts with its own `CURSOR_CONFIG_DIR`: `cursor-max-mode` with
 Max Mode on, `cursor-run` otherwise, both under the Goodboy cache folder
 (`cursor_config.rs`). It is a copy of the user's `cli-config.json` plus
-`Mcp(<server>:<tool>)` allow rules from one table, `MCP_READ_ALLOWLIST`:
+`Mcp(<server>:<tool>)` allow rules from one table, `MCP_READ_ALLOWLIST`
+(`mcp_read_allowlist.rs`, shared with Claude):
 
 - Figma: `create_session`, `get_screenshot`, `get_metadata`,
   `get_design_context`, `get_variable_defs`, `whoami`

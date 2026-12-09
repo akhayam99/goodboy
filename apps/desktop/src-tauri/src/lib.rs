@@ -55,6 +55,7 @@ mod live_child;
 mod live_work;
 mod local_image;
 mod logging;
+mod mcp_read_allowlist;
 mod meeting_recorder;
 mod meeting_report;
 mod monitor;

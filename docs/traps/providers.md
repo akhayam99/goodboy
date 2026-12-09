@@ -46,6 +46,13 @@ allow rule, and the call looks like a sign-in problem. The rules live in the
 per-run config of `cursor_config.rs` (`MCP_READ_ALLOWLIST`, read tools only).
 A new server or tool goes into that table with its test, never behind `--force`.
 
+### A Claude deny beats an allow, so MCP reads need the deny gone
+
+`--disallowedTools mcp__*` blocks the exact `mcp__figma__get_metadata` allow, so
+`turn_args` drops it outside Full access and allows the reads of
+`mcp_read_allowlist.rs` by name. In Full access the deny stays and Figma reads
+are off. Never add a wildcard allow: the test refuses one.
+
 ### A denied Cursor MCP call is not a sign-in failure
 
 Cursor words a denial as `User rejected MCP: <server>-<tool>` although nobody saw a prompt, so Goodboy shows its own wording. Both end a tool call with a refusal, and a lead that guesses says "needs auth" for
