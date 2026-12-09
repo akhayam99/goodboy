@@ -1,5 +1,6 @@
 import {
   providerStanding,
+  rankedWeightModels,
   recommendedModelForRole,
   resolveRoleRouting,
   resolveWeight,
@@ -14,7 +15,9 @@ import {
   type Step,
 } from '@goodboy/types';
 import { KIND_TO_ROLE, type AgentKind } from '../session/agent-kind';
+import { stepSizeOfWeight } from './engine/stepSizeOfWeight';
 import { stepWeightOf } from './engine/stepWeightOf';
+import { weightOfPin } from './engine/weightOfPin';
 
 type RoutedStep = Pick<
   Step,
@@ -108,10 +111,16 @@ export const resolveStepRouting = ({
     scope === null
       ? undefined
       : { ...scope, defaultProvider: sessionProvider ?? scope.defaultProvider };
+  const pinnedWeight =
+    step == null || step.size != null
+      ? null
+      : weightOfPin({ provider: step.providerOverride, model: step.modelOverride });
+  const size =
+    step?.size ?? (pinnedWeight === null ? null : stepSizeOfWeight({ weight: pinnedWeight }));
   const fallback = resolveRoleRouting({
     role: KIND_TO_ROLE[kind],
     prefs: roleModels,
-    size: step?.size ?? null,
+    size,
     ...(auto !== undefined && { auto }),
   });
   const decided = step?.routingLock?.pick ?? step?.routingDecision?.selected ?? null;
@@ -135,7 +144,6 @@ export const resolveStepRouting = ({
   const hidden = auto?.hidden ?? null;
   const cli = auto ?? null;
   const role = step?.role;
-  const size = step?.size ?? null;
   const roleRouting =
     role != null
       ? resolveRoleRouting({
@@ -177,9 +185,18 @@ export const resolveStepRouting = ({
         });
   const preferredEffort = preference.isOverride ? preference.effort : null;
   const sessionScopedModel = provider === sessionProvider ? sessionModel : null;
+  const pinnedModel =
+    pinnedWeight === null
+      ? null
+      : (rankedWeightModels({
+          provider,
+          weight: pinnedWeight,
+          canUseThinker: false,
+          context: auto ?? { defaultProvider: provider },
+        })[0]?.key ?? null);
   return {
     provider,
-    model: agentModel ?? roleModel ?? sessionScopedModel ?? kindModel,
+    model: agentModel ?? pinnedModel ?? roleModel ?? sessionScopedModel ?? kindModel,
     effort:
       step?.effort ??
       agentEffort ??
