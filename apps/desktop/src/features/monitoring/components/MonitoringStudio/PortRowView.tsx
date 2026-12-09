@@ -61,7 +61,7 @@ export const PortRowView = ({
         )}
         <span
           className={cn(
-            'tabular-nums',
+            'min-w-0 truncate tabular-nums',
             isNested ? 'col-span-2 pl-8 text-muted-foreground' : 'text-foreground',
           )}
         >

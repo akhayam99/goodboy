@@ -10,7 +10,7 @@ type Props = {
   readonly now: number;
 };
 
-const CELL = 'text-right tabular-nums text-muted-foreground';
+const CELL = 'min-w-0 truncate text-right tabular-nums text-muted-foreground';
 
 export const MetricCells = ({ process, now }: Props) => {
   const columns = usePortColumns({});

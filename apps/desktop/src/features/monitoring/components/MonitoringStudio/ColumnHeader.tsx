@@ -15,7 +15,8 @@ export const ColumnHeader = ({}: Props) => {
       data-column-header
       className={cn(
         PORT_GRIDS[columns],
-        'sticky-surface sticky top-0 z-20 min-h-6 text-meta text-faint-foreground',
+        'sticky top-0 z-20 min-h-6 bg-panel-surface text-meta text-faint-foreground',
+        '[[data-under-pinned]_&]:top-[var(--reveal-inset,0px)]',
       )}
     >
       <span />

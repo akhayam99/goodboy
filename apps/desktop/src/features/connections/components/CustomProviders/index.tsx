@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Button, EmptyLine, SectionHeader } from '@goodboy/ui';
-import { Plus } from '@goodboy/ui/icons';
+import { EmptyLine } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { NAMES } from '../../../../shared/utils/names';
+import { CustomSection } from '../CustomSection';
 import { AddCustomProviderForm } from './AddCustomProviderForm';
 import { CustomProviderRow } from './CustomProviderRow';
 
@@ -12,26 +12,15 @@ export const CustomProviders = () => {
   const [isAdding, setIsAdding] = useState(false);
 
   return (
-    <section aria-label={NAMES.customProviders} className="flex flex-col gap-3">
-      <SectionHeader
-        label={NAMES.customProviders}
-        headingLevel={2}
-        meta={
-          <span className="text-meta text-faint-foreground">
-            Any service that answers like the OpenAI API
-          </span>
-        }
-        action={
-          isAdding ? null : (
-            <Button size="sm" variant="quiet" onClick={() => setIsAdding(true)}>
-              <Plus aria-hidden />
-              Add a provider
-            </Button>
-          )
-        }
-      />
+    <CustomSection
+      label={NAMES.customProviders}
+      description="Any service that answers like the OpenAI API"
+      addLabel="Add a provider"
+      isAddHidden={isAdding}
+      onAdd={() => setIsAdding(true)}
+    >
       {providers.length > 0 ? (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col gap-tight">
           {providers.map((provider) => (
             <CustomProviderRow key={provider.id} provider={provider} />
           ))}
@@ -41,6 +30,6 @@ export const CustomProviders = () => {
         <EmptyLine>No provider of your own yet</EmptyLine>
       ) : null}
       {isAdding ? <AddCustomProviderForm onDone={() => setIsAdding(false)} /> : null}
-    </section>
+    </CustomSection>
   );
 };

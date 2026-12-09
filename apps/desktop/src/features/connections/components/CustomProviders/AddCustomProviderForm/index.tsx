@@ -25,7 +25,7 @@ export const AddCustomProviderForm = ({ onDone }: Props) => {
   return (
     <form
       aria-label="Add a provider"
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-default"
       onSubmit={(event) => {
         event.preventDefault();
       }}

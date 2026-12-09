@@ -63,6 +63,7 @@ export const BrowserFindBar = ({ find }: Props) => {
         <IconButton
           icon={ChevronUp}
           label="Previous match"
+          shortcut="find.previous"
           variant="ghost"
           size="xs"
           disabled={isEmpty}
@@ -71,6 +72,7 @@ export const BrowserFindBar = ({ find }: Props) => {
         <IconButton
           icon={ChevronDown}
           label="Next match"
+          shortcut="find.next"
           variant="ghost"
           size="xs"
           disabled={isEmpty}

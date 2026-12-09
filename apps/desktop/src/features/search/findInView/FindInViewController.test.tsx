@@ -82,6 +82,16 @@ describe('find in view', () => {
     expect(pill()).toContain('1 of 1');
   });
 
+  it('leaves Cmd+G alone when no search is running and none was made', async () => {
+    renderView();
+    await flush();
+
+    const isUnclaimed = fireEvent.keyDown(window, { code: 'KeyG', metaKey: true });
+
+    expect(isUnclaimed).toBe(true);
+    expect(useAppStore.getState().viewFind).toBeNull();
+  });
+
   it('stops on Escape and says when the view has no match', async () => {
     renderView();
     act(() => {

@@ -20,7 +20,7 @@ export const homePaletteEntries = ({
       key: `home:hide:${id}`,
       label: `Hide widget: ${HOME_WIDGETS[id].title}`,
       secondary: ['home card remove'],
-      kind: 'action',
+      kind: 'page',
       group: 'action',
       icon: EyeOff,
       run: () =>
@@ -30,7 +30,7 @@ export const homePaletteEntries = ({
     key: `home:show:${id}`,
     label: `Show widget: ${HOME_WIDGETS[id].title}`,
     secondary: ['home card add'],
-    kind: 'action',
+    kind: 'page',
     group: 'action',
     icon: Plus,
     run: () =>

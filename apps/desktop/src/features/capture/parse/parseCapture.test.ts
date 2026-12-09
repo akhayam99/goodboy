@@ -29,6 +29,12 @@ describe('parseCapture english', () => {
     expect(result.struck).toEqual(['tomorrow', '10am']);
   });
 
+  it('keeps the date words in the full text', () => {
+    const result = parse({ text: 'Merge ledger-core in 2 hours' });
+    expect(result.text).toBe('Merge ledger-core');
+    expect(result.fullText).toBe('Merge ledger-core in 2 hours');
+  });
+
   it('reads "tomorrow at 9" and a repo token', () => {
     const result = parse({ text: 'tomorrow at 9 review #payments-api' });
     expect(result.text).toBe('review');

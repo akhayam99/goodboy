@@ -8,7 +8,7 @@ The pen sits right of the search in the top bar. Click it, or press **⌘⇧K** 
 
 Before you save, the line under the box shows what Goodboy will store: the kind, the due time, the meeting after **@** and the repo after **#**. It strikes the date words out of the text. For a reminder, it says **Fires only while the app is open.** For a bare hour such as "alle 5", it tells you whether it read 05:00 or 17:00. If the time has already passed, Goodboy moves it to the next day and the line says so.
 
-- A date or a time makes a **Reminder**. A line that starts with **note:** or **nota:** makes a **Note**. Anything else is a **Todo**. **Tab** changes the kind.
+- A date or a time makes a **Reminder**. A line that starts with **note:** or **nota:** makes a **Note**. Anything else is a **Todo**. **Tab** changes the kind. A Note or a Todo keeps the date words in its text.
 - Dates and times work in English and Italian: today, tomorrow, tonight, a weekday, "at 9:30", "in 2 hours", "domani alle 9", "venerdì", "tra due ore", "fine giornata". A reminder with no time is due tomorrow at 09:00.
 - Until you type, examples sit under the box. Click one to try it.
 - **Recent** lists the five latest lines of the workspace. **Open your list** opens the page.

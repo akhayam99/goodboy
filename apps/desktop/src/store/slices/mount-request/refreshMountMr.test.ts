@@ -342,6 +342,20 @@ describe('refreshSessionMr across mounts', () => {
     expect(mountMrOf(state, M1)?.fetchedAt).not.toBeNull();
   });
 
+  it('drops a request the host no longer lists, and keeps it when the read fails', async () => {
+    const { state, set, get } = harness([mountView({ id: M1, branch: 'ak/part-one' })]);
+    h.mrForBranch.mockResolvedValueOnce(makeMr({ iid: 12, branch: 'ak/part-one' }));
+    await refreshSessionMr(set, get)(SESSION_ID);
+
+    h.mrForBranch.mockRejectedValueOnce(new Error('gitlab is down'));
+    await refreshSessionMr(set, get)(SESSION_ID, { force: true });
+    expect(mountMrOf(state, M1)?.mr?.iid).toBe(12);
+
+    h.mrForBranch.mockResolvedValueOnce(null);
+    await refreshSessionMr(set, get)(SESSION_ID, { force: true });
+    expect(mountMrOf(state, M1)?.mr ?? null).toBeNull();
+  });
+
   it('keeps polling the sibling mount after the other one merged', async () => {
     const { state, set, get } = harness([
       mountView({ id: M1, branch: 'ak/part-one' }),

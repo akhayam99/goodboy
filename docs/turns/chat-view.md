@@ -60,7 +60,8 @@ draws the optional `OutcomeLine`, the text, then the chips with **+N** past 4.
 `TranscriptRows` groups its rows into one `<li data-turn>` per turn
 (`splitTurns`). The parent list owns the 32px turn gap and each turn list the
 16px block gap (`PANE_RHYTHM.transcript`), and a row that draws nothing takes
-no gap (`li:empty` is hidden). A day chip or a New divider opens
+no gap (`li:empty` is hidden). A turn whose rows all draw nothing (an agent
+delivery the page does not show) is hidden too, so it pays no 32px turn gap. A day chip or a New divider opens
 its turn, and the thinking tail joins the last turn.
 
 ## Turn footer

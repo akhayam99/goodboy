@@ -1,4 +1,4 @@
-import { listPrsForBranches, viewPullRequest } from '@goodboy/core/github';
+import { listPrsForBranches, lookupPullRequest } from '@goodboy/core/github';
 import {
   insertSessionEvent,
   listDormantOpenPullRequests,
@@ -15,7 +15,10 @@ import type {
 import { tauriGhRunner } from '../../../features/integrations/github/github';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { runWithLimit } from '../../../shared/utils/runWithLimit';
+import { nowIso } from '../project-mounts/nowIso';
+import { pullRequestFromLink } from './mountGithub';
 import { toMountPullRequestLink } from './mountPrLink';
+import { goneRequestOf } from './verifiedPullRequestOf';
 import { REVIEW_REFRESH_CONCURRENCY } from '../review-source/requestRefreshConcurrency';
 import type { GetFn } from './types';
 
@@ -82,6 +85,26 @@ type BatchParams = {
   readonly batch: DormantBatch;
 };
 
+type StoredParams = {
+  readonly link: DormantPullRequestLink['link'];
+};
+
+const storedPullRequestOf = ({ link }: StoredParams): PullRequestState =>
+  pullRequestFromLink({ link }) ?? {
+    number: link.prNumber,
+    title: `PR #${link.prNumber}`,
+    url: link.url,
+    state: link.state,
+    mergeable: null,
+    checks: null,
+    baseBranch: link.baseBranch ?? '',
+    headBranch: link.headBranch,
+    isDraft: false,
+    reviewDecision: null,
+    body: '',
+    updatedAt: link.lastObservedAt,
+  };
+
 const UNLISTED: ReadonlyMap<string, ReadonlyArray<PullRequestState>> = new Map();
 
 type FindParams = BatchParams & {
@@ -101,12 +124,22 @@ const findPullRequest = async ({
   if (listed !== undefined) {
     return listed;
   }
-  return viewPullRequest({
+  const looked = await lookupPullRequest({
     runner: tauriGhRunner,
     repo: batch.repository,
     number: dormant.link.prNumber,
     opts: { workspaceId, ...(batch.projectId === null ? {} : { projectId: batch.projectId }) },
   }).catch(() => null);
+  if (looked === null) {
+    return null;
+  }
+  if (looked.kind === 'found') {
+    return looked.pr;
+  }
+  return goneRequestOf({
+    pr: storedPullRequestOf({ link: dormant.link }),
+    observedAt: nowIso({}),
+  });
 };
 
 const settleBatch = async ({ workspaceId, batch }: BatchParams): Promise<number> => {

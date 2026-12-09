@@ -135,8 +135,15 @@ describe('the Monitor panel columns', () => {
     expectOneCellPerTrack();
   });
 
-  it('hides Label and Up at 480 and keeps CPU and Memory, with one cell for every track', async () => {
+  it('keeps Port, Opened by and Process at 480, where CPU and Memory would squeeze them', async () => {
     await renderAt({ width: 480 - 18 });
+
+    expect(headerNames()).toEqual(['Port', 'Opened by', 'Process']);
+    expectOneCellPerTrack();
+  });
+
+  it('hides Label and Up at 640 and keeps CPU and Memory, with one cell for every track', async () => {
+    await renderAt({ width: 640 - 18 });
 
     expect(headerNames()).toEqual(['Port', 'Opened by', 'Process', 'CPU', 'Memory']);
     expectOneCellPerTrack();

@@ -108,7 +108,7 @@ export const refreshMountMr = async ({
         loading: true,
         error: null,
       }),
-      load: async ({ context }) => {
+      load: async ({ context, isCurrent }) => {
         const storedLinks = await listMountPullRequestLinks({
           db: tauriDatabase,
           sessionId,
@@ -132,6 +132,7 @@ export const refreshMountMr = async ({
           projectId: mount.projectId,
           storedLinks,
           items: mr === null ? [] : [mr],
+          isCurrent,
           identity: ({ item }) =>
             gitlabRequestIdentity({
               host: context.host,

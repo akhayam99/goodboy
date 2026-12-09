@@ -21,6 +21,29 @@ const ENTRIES: ReadonlyArray<PaletteEntry> = [
   entry({ key: 'action:pair-device', label: 'Pair an iPhone', kind: 'page' }),
 ];
 
+const ASKS: ReadonlyArray<PaletteEntry> = [
+  entry({ key: 'ask:chat', label: 'Ask in Chat', kind: 'action' }),
+];
+
+type BuildParams = {
+  readonly query: string;
+  readonly asks: ReadonlyArray<PaletteEntry>;
+};
+
+const buildWith = ({ query, asks }: BuildParams) =>
+  buildCommandList({
+    query,
+    asks,
+    entries: ENTRIES,
+    scopeVerbs: [],
+    scopeTitle: null,
+    scopeKey: null,
+    parentVerbs: [],
+    parentTitle: null,
+    frecency: EMPTY_FRECENCY,
+    now: 0,
+  });
+
 const build = (query: string) =>
   buildCommandList({
     query,
@@ -56,5 +79,20 @@ describe('buildCommandList at rest', () => {
     expect(atRest).not.toContain('guide:commits');
     expect(atRest).not.toContain('action:pair-device');
     expect(build('commits')[0]?.rows[0]?.item.key).toBe('guide:commits');
+  });
+});
+
+describe('buildCommandList with no match', () => {
+  it('says nothing matches above the Ask rows', () => {
+    const sections = buildWith({ query: 'zzqx', asks: ASKS });
+
+    expect(sections.map((section) => section.title)).toEqual(['Nothing matches “zzqx”.']);
+    expect(sections[0]?.rows.map((row) => row.item.key)).toEqual(['ask:chat']);
+  });
+
+  it('keeps the Ask rows first and Go to after them when something matches', () => {
+    const sections = buildWith({ query: 'tasks', asks: ASKS });
+
+    expect(sections.map((section) => section.title)).toEqual([null, 'Go to']);
   });
 });

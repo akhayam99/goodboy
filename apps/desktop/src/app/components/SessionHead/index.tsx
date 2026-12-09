@@ -31,12 +31,7 @@ export const SessionHead = ({ session }: Props) => {
       <header
         data-session-head=""
         data-head-nav="tabs"
-        className={cn(
-          'flex min-w-0 shrink-0 flex-col',
-          PANE_RHYTHM.head.rows,
-          PANE_RHYTHM.headerInset,
-          'group-data-[head-fold=folded]/head:pt-1',
-        )}
+        className={cn('flex min-w-0 shrink-0 flex-col', PANE_RHYTHM.head.rows)}
       >
         <PaneTitleRow
           title={<OverviewTitle session={session} />}

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ChevronRight } from '@goodboy/ui/icons';
-import { ICON_SIZE, ROW_HOVER, cn } from '@goodboy/ui';
+import { ICON_SIZE, ROW_HOVER, Tooltip, cn } from '@goodboy/ui';
 import type { MonitorProcess, PortRow } from '@goodboy/core/monitoring';
 import { processFoldKey } from '../../../../store/slices/monitoring-view/processFoldKey';
 import { useMonitoringFold } from '../../hooks/useMonitoringFold';
@@ -28,7 +28,7 @@ type Props = {
   readonly renderRow: (params: RenderParams) => ReactNode;
 };
 
-const PORTS_SHOWN = 3;
+const PORTS_SHOWN = 1;
 
 export const SharedProcessRow = ({ layer, pid, rows, process, now, renderRow }: Props) => {
   const { isOpen, toggle } = useMonitoringFold({
@@ -40,7 +40,8 @@ export const SharedProcessRow = ({ layer, pid, rows, process, now, renderRow }: 
     return null;
   }
   const processName = first.processName ?? `Process ${pid}`;
-  const portCount = new Set(rows.map((row) => row.port)).size;
+  const ports = rows.map((row) => row.port);
+  const portCount = new Set(ports).size;
 
   return (
     <li data-shared-pid={pid} className="flex flex-col">
@@ -54,14 +55,16 @@ export const SharedProcessRow = ({ layer, pid, rows, process, now, renderRow }: 
               isOpen && 'rotate-90',
             )}
           />
-          <span
-            className={cn(
-              'min-w-0 truncate tabular-nums text-foreground',
-              isPortColumnShown({ columns, column: 'label' }) && 'col-span-2',
-            )}
-          >
-            {portListText({ ports: rows.map((row) => row.port), max: PORTS_SHOWN })}
-          </span>
+          <Tooltip content={portListText({ ports, max: ports.length })}>
+            <span
+              className={cn(
+                'min-w-0 truncate tabular-nums text-foreground',
+                isPortColumnShown({ columns, column: 'label' }) && 'col-span-2',
+              )}
+            >
+              {portListText({ ports, max: PORTS_SHOWN })}
+            </span>
+          </Tooltip>
           <OwnerCell row={first} />
           <ProcessCell
             name={processName}

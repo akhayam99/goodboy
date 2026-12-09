@@ -201,6 +201,51 @@ describe('Impact settles pull requests no live mount watches', () => {
     expect(outcomes).toMatchObject({ open: 0, merged: 1 });
   });
 
+  it('settles a pull request the host cannot find as closed, never as merged', async () => {
+    await seedWork({ key: 'buried', number: 13, isAttached: false, isArchived: false });
+    stubStoryInvoke({
+      gh_run: (input: GhRunArgs) =>
+        input.args.includes('view')
+          ? {
+              stdout: '',
+              stderr: 'GraphQL: Could not resolve to a PullRequest with the number of 13.',
+              exitCode: 1,
+            }
+          : answerBatch(input),
+    });
+
+    const settled = await useAppStore.getState().refreshDormantPullRequests(WORKSPACE_ID);
+
+    expect(settled).toBe(1);
+    const outcomes = await getPullRequestOutcomes({
+      db: storySqlite(),
+      workspaceId: WORKSPACE_ID,
+      sinceMs: null,
+    });
+    expect(outcomes).toMatchObject({ open: 0, merged: 0, closed: 1 });
+  });
+
+  it('keeps a pull request open when the lookup fails on the network', async () => {
+    await seedWork({ key: 'buried', number: 13, isAttached: false, isArchived: false });
+    stubStoryInvoke({
+      gh_run: () => ({
+        stdout: '',
+        stderr: 'dial tcp: lookup api.github.com: no such host',
+        exitCode: 1,
+      }),
+    });
+
+    const settled = await useAppStore.getState().refreshDormantPullRequests(WORKSPACE_ID);
+
+    expect(settled).toBe(0);
+    const outcomes = await getPullRequestOutcomes({
+      db: storySqlite(),
+      workspaceId: WORKSPACE_ID,
+      sinceMs: null,
+    });
+    expect(outcomes).toMatchObject({ open: 1, merged: 0, closed: 0 });
+  });
+
   it('asks for each pull request by number when the branch page fails', async () => {
     await seedWork({ key: 'buried', number: 13, isAttached: false, isArchived: false });
     stubStoryInvoke({
