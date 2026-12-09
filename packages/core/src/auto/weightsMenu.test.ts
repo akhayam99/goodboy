@@ -77,10 +77,8 @@ describe('the weights menu of a Lead turn', () => {
     expect(menu).not.toContain('Codex is');
   });
 
-  it('tells the Lead that a writer runs on Claude and Codex only', () => {
-    expect(weightsMenuOf({ inputs: inputsOf() })).toContain(
-      'A writer runs on Claude and Codex only.',
-    );
+  it('never ties writing to a provider', () => {
+    expect(weightsMenuOf({ inputs: inputsOf() })).not.toContain('A writer runs on');
   });
 
   it('asks a reviewer and a planner at standard with effort high, so a forgotten effort is not silent', () => {

@@ -221,11 +221,12 @@ export { AUTO_REFUSAL_TEXT, describeAutoRefusal, type RefusalChild } from './ref
 export {
   AUTO_OWN_PROVIDERS,
   AUTO_UNCONFINED_PROVIDERS,
-  AUTO_WRITER_CHILD_PROVIDERS,
+  AUTO_UNCONFINED_WRITER_PROVIDERS,
   autoChildProviders,
   isAutoChildProvider,
   isAutoProviderResuming,
   isAutoOwnProvider,
+  isAutoWriterUnconfined,
 } from './providers';
 
 export {

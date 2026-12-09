@@ -41,7 +41,7 @@ const AUTO_FLOW_RULES = [
 ].join('\n');
 
 const AUTO_NEVER_REFUSE_RULE =
-  'NEVER STOP AT "I CANNOT": a request that needs a role you lack goes to the role that can, and a refusal or a plan gate is a step forward.';
+  'NEVER STOP AT "I CANNOT": a request that needs a role you lack goes to the role that can, and a plan gate is a step forward.';
 
 export const AUTO_DELEGATE_EXAMPLE =
   '<<auto>>{"action":"delegate","requestId":"r1","children":[{"role":"scout","mount":"<mount id>","title":"Find the retry limit","task":"Find where it is set.","reason":"Reading code.","weight":"light"}]}<</auto>>';
@@ -67,7 +67,7 @@ const delegationRules = ({ closer }: DelegationRulesParams): string =>
     FINISH_RULE[closer],
     `- Approve when told: ${AUTO_APPROVE_SHAPE}.`,
     `- Edit a typo: ${AUTO_EDIT_SHAPE}, "old" exact. Past ${LEAD_EDIT_MAX_FILES} files or ${LEAD_EDIT_MAX_LINES} lines: light implementer. Message: repo commit style, scope.`,
-    '- A refusal comes back at your next turn, nothing done: never resend the block.',
+    '- A refusal returns next turn, nothing done: never resend it or say it started; quote its reasons.',
     "- Every message is whole (the last three exchanges with the user and this turn's news); you keep no earlier turn.",
     "- The user sees each result as the agent's card above your reply. Never repeat what an agent said; name it by its title.",
     `- Every agent under WAITING FOR YOUR DECISION needs a decision this turn: continue it, hand its task to another role (\`"replaces":"<id>"\` on a child), release it, answer it, or ask the user with a propose block whose child names it. After ${AUTO_TREE_LIMITS.returnsPerDelegation + 1} returns an agent cannot be continued; a task handed on ${AUTO_TREE_LIMITS.rebriefsPerTask} times goes to the user.`,
