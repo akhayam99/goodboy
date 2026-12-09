@@ -24,7 +24,7 @@ export const LeadModelRow = ({ workspaceId, connectedProviderIds }: Props) => {
     isAutoOnly: true,
     providers: AUTO_OWN_PROVIDERS,
   });
-  const { busy, persistRoleModel } = useDefaultsPersistence({ workspaceId });
+  const { busy: isBusy, persistRoleModel } = useDefaultsPersistence({ workspaceId });
   const offered = connectedProviderIds.filter((id) => AUTO_OWN_PROVIDERS.includes(id));
 
   return (
@@ -50,7 +50,7 @@ export const LeadModelRow = ({ workspaceId, connectedProviderIds }: Props) => {
         overridden={preference !== null}
         onReset={() => persistRoleModel({ role: 'auto', preference: null })}
         resetLabel="Back to Auto"
-        disabled={busy}
+        disabled={isBusy}
         onChange={(route) => {
           if (route.provider === '') {
             persistRoleModel({ role: 'auto', preference: null });

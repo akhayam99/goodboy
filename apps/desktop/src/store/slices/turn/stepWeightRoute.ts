@@ -20,10 +20,15 @@ export type StepWeightRoute =
     }>
   | Readonly<{ kind: 'refused'; message: string }>;
 
+export type RoutedStep = Pick<
+  Step,
+  'role' | 'size' | 'providerOverride' | 'modelOverride' | 'effort'
+>;
+
 type Params = {
   readonly state: AppStore;
   readonly sessionId: SessionId;
-  readonly step: Step;
+  readonly step: RoutedStep;
   readonly decided: WorkflowModelPick | null;
 };
 

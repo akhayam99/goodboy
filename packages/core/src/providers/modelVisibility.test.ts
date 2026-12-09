@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ProviderId } from '@goodboy/types';
+import { PROVIDER_IDS } from '@goodboy/types';
 import { MODEL_CATALOGS } from './catalogs';
 import { defaultHiddenModels } from './weights/defaultHiddenModels';
 import { modelAxes } from './modelAxes';
@@ -21,8 +21,9 @@ describe('model visibility', () => {
   it('hides every version but the newest of each line until the user chooses', () => {
     const hidden = parseHiddenModels(null);
     expect(hidden).toEqual(defaultHiddenModels());
-    for (const [provider, keys] of Object.entries(legacyHiddenModels())) {
-      expect(hidden[provider as ProviderId]).toEqual(expect.arrayContaining([...keys]));
+    const legacy = legacyHiddenModels();
+    for (const provider of PROVIDER_IDS) {
+      expect(hidden[provider]).toEqual(expect.arrayContaining([...(legacy[provider] ?? [])]));
     }
   });
 

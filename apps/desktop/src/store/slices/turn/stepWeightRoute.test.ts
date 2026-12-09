@@ -16,10 +16,7 @@ import type {
   OverrideSettings,
   ProviderId,
   ProviderPolicy,
-  Step,
-  StepId,
   WeightClass,
-  WorkflowId,
   WorkflowModelPick,
 } from '@goodboy/types';
 import { EMPTY_OVERRIDES, aSession, aWorkspace } from '@goodboy/types/testing';
@@ -32,7 +29,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../storyHarness';
-import { stepWeightRoute, type StepWeightRoute } from './stepWeightRoute';
+import { stepWeightRoute, type RoutedStep, type StepWeightRoute } from './stepWeightRoute';
 
 const WORKSPACE = aWorkspace({ name: 'Harborline' });
 const SESSION = aSession({ workspaceId: WORKSPACE.id });
@@ -84,19 +81,13 @@ const seed = ({ policy, overrides = {} }: SeedParams) => {
   });
 };
 
-const step = (patch: Partial<Step>): Step =>
-  ({
-    id: 's-1' as StepId,
-    workflowId: 'wf-1' as WorkflowId,
-    ordinal: 0,
-    name: 'Check ledger-core',
-    role: 'implementer',
-    promptPrefix: 'Check it',
-    ...patch,
-  }) as Step;
+const step = (patch: Partial<RoutedStep>): RoutedStep => ({
+  role: 'implementer',
+  ...patch,
+});
 
 type RouteParams = {
-  readonly step: Step;
+  readonly step: RoutedStep;
   readonly decided?: WorkflowModelPick | null;
 };
 

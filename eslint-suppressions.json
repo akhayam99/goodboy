@@ -3949,42 +3949,12 @@
       "count": 2
     }
   },
-  "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/FallbackRow.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 3
-    }
-  },
-  "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/RoleRow/RoleModelChip.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/RoleRow/RoleModelSet.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 3
-    }
-  },
-  "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/RoleRow/index.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/TaskModelRow/index.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 21
+      "count": 1
     },
     "@typescript-eslint/naming-convention": {
-      "count": 3
-    }
-  },
-  "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/index.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
+      "count": 2
     }
   },
   "apps/desktop/src/features/providers/components/ProviderStudio/DefaultsPanel/useDefaultsPersistence.ts": {
@@ -4064,7 +4034,7 @@
   },
   "apps/desktop/src/features/providers/policyOneHome.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
+      "count": 1
     }
   },
   "apps/desktop/src/features/providers/providerRailStatus.test.ts": {
@@ -5755,7 +5725,7 @@
   },
   "apps/desktop/src/features/workflows/components/WorkflowStudio/SavedStepsList/SavedStepEditor.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
+      "count": 2
     }
   },
   "apps/desktop/src/features/workflows/components/WorkflowStudio/SavedStepsList/SavedStepEditor.tsx": {

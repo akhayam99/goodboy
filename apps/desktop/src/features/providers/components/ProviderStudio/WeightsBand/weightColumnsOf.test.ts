@@ -81,10 +81,9 @@ describe('the weight columns', () => {
   });
 
   it('keeps a variant as its own model under its family', () => {
-    const codexRows = ['heavy', 'standard', 'light'].flatMap((weight) =>
-      columnOf({ weight: weight as WeightClass, providers: ['codex'] }).providers.flatMap(
-        (entry) => entry.current,
-      ),
+    const weights: ReadonlyArray<WeightClass> = ['heavy', 'standard', 'light'];
+    const codexRows = weights.flatMap((weight) =>
+      columnOf({ weight, providers: ['codex'] }).providers.flatMap((entry) => entry.current),
     );
     const names = namesOf({ rows: codexRows });
 

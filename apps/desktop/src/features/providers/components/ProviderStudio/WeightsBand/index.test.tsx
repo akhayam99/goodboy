@@ -15,8 +15,8 @@ vi.mock('../../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import type { ProviderId, ProviderPolicy, WorkspaceId } from '@goodboy/types';
-import { aWorkspace } from '@goodboy/types/testing';
+import type { ProviderId, ProviderPolicy } from '@goodboy/types';
+import { aWorkspace, nextWorkspaceId } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -28,7 +28,7 @@ import { SETTING_HIDDEN_MODELS } from '../../../../settings/settings';
 import type { ProviderDisplayInfo } from '../../../providers';
 import { WeightsBand } from './index';
 
-const WORKSPACE = aWorkspace({ id: 'workspace-harborline' as WorkspaceId, name: 'Harborline' });
+const WORKSPACE = aWorkspace({ id: nextWorkspaceId(), name: 'Harborline' });
 
 const providerInfo = ({ id }: { readonly id: ProviderId }): ProviderDisplayInfo => ({
   id,

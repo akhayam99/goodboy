@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import type { OverrideSettings, WorkspaceId } from '@goodboy/types';
+import type { OverrideSettings } from '@goodboy/types';
+import { nextWorkspaceId } from '@goodboy/types/testing';
 import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { getWorkspaceOverrides } from '../queries/settings-overrides';
 import { seedWorkspaceOverrides } from '../test-helpers/seedWorkspaceOverrides';
 import { migrate } from './runner';
 import { migrations } from './index';
 
-const HARBORLINE = 'harborline' as WorkspaceId;
+const HARBORLINE = nextWorkspaceId();
 
 type Database = Awaited<ReturnType<typeof makeMigratedTestDatabase>>;
 
