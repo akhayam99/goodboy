@@ -85,7 +85,7 @@ export const DockBottom = ({ spec, cell, moves, rootRef, focus, onFocus }: Props
       style={{ height: isShown ? height + SHELL_GUTTER_PX : 0 }}
       className={cn(
         'col-start-1 row-start-2 flex min-w-0 flex-col overflow-hidden',
-        !isDragging && 'motion-safe:transition-[height] motion-safe:duration-150',
+        !isDragging && 'motion-safe:transition-[height] motion-safe:duration-quick',
       )}
     >
       <div className="flex h-3 shrink-0 items-center">
@@ -117,7 +117,7 @@ export const DockBottom = ({ spec, cell, moves, rootRef, focus, onFocus }: Props
               <div
                 key="preview"
                 data-dock-foot-ghost=""
-                className="min-w-0 flex-1 rounded-frame border border-dashed border-primary-edge bg-primary-wash motion-safe:transition-[flex-grow] motion-safe:duration-150"
+                className="min-w-0 flex-1 rounded-frame border border-dashed border-primary-edge bg-primary-wash motion-safe:transition-[flex-grow] motion-safe:duration-quick"
               />
             );
           }

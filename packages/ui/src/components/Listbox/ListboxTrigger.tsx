@@ -114,7 +114,7 @@ export const ListboxTrigger = ({
       size={ICON_SIZE.row}
       aria-hidden
       className={cn(
-        'shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-120',
+        'shrink-0 text-muted-foreground motion-safe:transition-transform motion-safe:duration-quick',
         isOpen && 'rotate-180',
       )}
     />

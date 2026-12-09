@@ -114,7 +114,7 @@ export const CrumbMenuTrigger = ({ segment, menu, isCurrent, isIconOnly }: Props
   ) : (
     <span
       className={cn(
-        'group/crumb flex min-w-0 items-center rounded-sm transition-colors duration-120 ease-out hover:bg-hover',
+        'group/crumb flex min-w-0 items-center rounded-sm transition-colors duration-quick ease-enter hover:bg-hover',
         open && 'bg-hover',
       )}
     >
@@ -157,7 +157,7 @@ export const CrumbMenuTrigger = ({ segment, menu, isCurrent, isIconOnly }: Props
             size={ICON_SIZE.row}
             aria-hidden
             className={cn(
-              'shrink-0 motion-safe:transition-transform motion-safe:duration-150',
+              'shrink-0 motion-safe:transition-transform motion-safe:duration-quick',
               open && 'rotate-90',
             )}
           />

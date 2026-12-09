@@ -257,7 +257,7 @@ export const ReportSheet = ({
                   size={ICON_SIZE.row}
                   aria-hidden
                   className={cn(
-                    'shrink-0 motion-safe:transition-transform motion-safe:duration-120',
+                    'shrink-0 motion-safe:transition-transform motion-safe:duration-quick',
                     isPreviewOpen ? 'rotate-90' : '',
                   )}
                 />

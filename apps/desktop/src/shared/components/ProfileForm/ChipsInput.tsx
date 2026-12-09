@@ -113,7 +113,6 @@ export const ChipsInput = ({
   return (
     <AnchoredPopover
       dropdown={dropdown}
-      className="motion-safe:animate-popover-in"
       bodyClassName="max-h-60"
       anchorClassName="w-full"
       trigger={

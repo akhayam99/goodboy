@@ -26,6 +26,7 @@ export type PopoverProps = {
   readonly tabIndex?: number;
   readonly onKeyDown?: KeyboardEventHandler<HTMLDivElement>;
   readonly onMouseDown?: MouseEventHandler<HTMLDivElement>;
+  readonly isLeaving?: boolean;
 };
 
 const PIN_SLOT = 'flex shrink-0 flex-col empty:hidden';
@@ -42,6 +43,7 @@ export const Popover = ({
   tabIndex,
   onKeyDown,
   onMouseDown,
+  isLeaving = false,
 }: PopoverProps) => {
   const [start, setStart] = useState<HTMLDivElement | null>(null);
   const [end, setEnd] = useState<HTMLDivElement | null>(null);
@@ -55,9 +57,14 @@ export const Popover = ({
       onKeyDown={onKeyDown}
       onMouseDown={onMouseDown}
       style={style}
+      data-state={isLeaving ? 'closing' : 'open'}
+      inert={isLeaving}
       className={cn(
         FLOATING_SURFACE,
         'flex min-h-0 min-w-0 flex-col overflow-hidden text-meta',
+        isLeaving
+          ? 'pointer-events-none motion-safe:animate-popover-out'
+          : 'motion-safe:animate-popover-in',
         className,
       )}
     >

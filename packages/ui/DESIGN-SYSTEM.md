@@ -1386,7 +1386,7 @@ one it is. Transition keyframes (`reveal-fade`, `fade-in`, `history-arrive`,
 `nav-step-in`, `nav-step-in-back`, `pane-in`, `pane-out`, `item-out`, `studio-in`, `studio-out`, `studio-body-in`,
 `layer-in`, `layer-out`, `drawer-fade-out`, `drawer-overlay-in`,
 `drawer-overlay-out`, `drawer-dock-in`, `drawer-dock-out`, `drawer-swap`, `trail-crumb-in`, `crumb-menu-in`, `mark-pop`,
-`popover-in`, `fold-fade-in`, `fold-fade-out`, `wizard-fade-in`,
+`popover-in`, `popover-out`, `fold-fade-in`, `fold-fade-out`, `wizard-fade-in`,
 `wizard-fade-out`, `wizard-step-in`, `wizard-step-out`) move content between
 states and sit outside the meanings.
 `motion-registry.test.ts` fails on a `@keyframes` in `styles.css` that this
@@ -1418,6 +1418,40 @@ Reduced motion swaps in place at the same times.
 `packages/ui/src/motionTimings.ts`; `motion-registry.test.ts` pins each constant
 to its token. A literal duration or `cubic-bezier` in `styles.css` outside the
 token block fails the same test.
+
+**Motion lives in the primitive.** A surface never writes its own transition,
+animation or duration. It uses the primitive that owns the move, and the
+primitive carries the tokens and the `motion-safe` gate, so every caller gets
+the move once and the same everywhere. The utilities are `duration-quick`,
+`duration-base` and `duration-slow` (one per token, usable under `motion-safe:`),
+`ease-enter` and `ease-exit`. Every plain `transition-*` utility already runs on
+`--duration-quick` and `--ease-enter` (`--default-transition-duration` and
+`--default-transition-timing-function` in `@theme`), and every `button`,
+`a[href]`, `summary` and `[role='button' | 'menuitem' | 'tab']` eases its colors
+on the same pair through one `:where` rule in `styles.css`, so a hand-built
+control still hovers like the rest.
+
+| Move                                      | Owner                                   | What it does                                                                                                                                                                                                                                                                                                                     |
+| ----------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A popover or menu opens and closes        | `AnchoredPopover` (through `Popover`)   | `popover-in` on mount; on close it stays mounted for `DURATION_QUICK_MS` in `popover-out`, `inert` and `pointer-events-none`, then unmounts. `Listbox`, `OverflowMenu` and every `useDropdown` caller get it with no class of their own. The context menu panels enter with `popover-in` and are dropped by their host on close. |
+| A surface that must outlive its own close | `usePresence`                           | `isMounted` and `isLeaving` for any surface whose parent drops it on close. It skips the exit under reduced motion or with nothing laid out.                                                                                                                                                                                     |
+| A panel opens its detail                  | `Reveal`, `Collapsible`, `Disclosure`   | `grid-template-rows` 0fr to 1fr in `--duration-base`.                                                                                                                                                                                                                                                                            |
+| A slot grows or shrinks                   | `HeightMotion`                          | height and the cancelled gap in `--duration-base`.                                                                                                                                                                                                                                                                               |
+| A level or a tab swaps                    | `PaneSwap`                              | `pane-in` and `pane-out`, the leaving layer held for `DURATION_QUICK_MS`.                                                                                                                                                                                                                                                        |
+| A drawer or its column opens              | `DrawerColumn`, `DrawerFrame`           | width in `--duration-base`, content fades in `--duration-quick` after one `--delay-step`.                                                                                                                                                                                                                                        |
+| A row enters or leaves a list             | `ListItemMotion`                        | `pane-in` and `item-out` with a row collapse in `--duration-base`.                                                                                                                                                                                                                                                               |
+| A control is hovered or pressed           | `Button`, `IconButton` (`PRESS_MOTION`) | colors ease in `--duration-quick`; pressed scales to 97%.                                                                                                                                                                                                                                                                        |
+
+A new surface gets its motion by being built from one of these. A popover is an
+`AnchoredPopover`, a disclosure is a `Reveal`, a button is a `Button`. A surface
+no primitive covers is a new primitive in `packages/ui`, with its enter, its exit
+and a test of both, never a copy of the classes in a feature.
+`motion-bypass` in `forbidden-patterns.motion-bypass.baseline.json` counts the
+lines of `apps/desktop/src` that write a `transition-*`, `duration-*`,
+`ease-*` or a transition keyframe `animate-*` class by hand. It only falls, a
+new file starts at zero, and the fix for a hit is to move the surface onto its
+primitive. The meaning animations (`animate-soft-pulse`, `animate-arrival-breath`)
+stay allowed.
 
 **Motion tokens.** A width that opens or folds (the session rail, the drawer
 track, the diff file rail) eases in

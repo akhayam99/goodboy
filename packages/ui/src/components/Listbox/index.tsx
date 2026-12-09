@@ -279,7 +279,7 @@ export const Listbox = <T extends ListboxValue>(props: ListboxProps<T>) => {
     <AnchoredPopover
       dropdown={dropdown}
       anchorClassName={cn(isBlock ? 'flex w-full' : 'inline-flex max-w-full', anchorClassName)}
-      className="origin-top motion-safe:animate-popover-in"
+      className="origin-top"
       bodyClassName="max-h-80"
       trigger={
         disabled && disabledReason !== undefined ? (

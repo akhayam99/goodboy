@@ -132,25 +132,26 @@ keeps the counts of the original rules over product source. Its sibling
 counts of the original rules over files they did not scan before (tests, CSS,
 `scripts/`, `website/src`).
 
-| Rule                                         | What it counts                                                    | Baseline |
-| -------------------------------------------- | ----------------------------------------------------------------- | -------- |
-| `param-shape`                                | a function with a positional, bare or inline-object parameter     | own      |
-| `boolean-name`                               | a boolean (optional, nullable, `useState`) without a prefix       | own      |
-| `if-without-braces`                          | an `if` whose body is not a block                                 | own      |
-| `unused-import`                              | an imported name nothing in the file reads                        | own      |
-| `entity-keyed-setting`                       | a `settings` key built with a workspace, project or session id    | own      |
-| `raw-color`                                  | a hex or `oklch(`, `rgb(`, `hsl(` colour in product TS and TSX    | own      |
-| `gap-off-scale`                              | `gap-3` and `gap-6`, with `gap-x`, `gap-y` and variant prefixes   | core     |
-| `padding-off-scale`                          | `p-3`, `py-3`, `pt-3`, `pb-3`, `p-5`, `pb-10` and the like        | core     |
-| `raw-layout-spacing`                         | a raw `gap-2`, `gap-4`, `px-6`, `pb-8`, or a name as a size       | core     |
-| `rust-else`                                  | `} else` in `src-tauri/src` and `src-tauri/examples`              | guards   |
-| `sibling-margin`                             | `m*-` and `ml-auto` classes in TSX and CSS (`mx-auto` is allowed) | guards   |
-| `optical-nudge`                              | a `mt-0.5` or `-mt-px` nudge, counted apart from `sibling-margin` | guards   |
-| `hook-folder`                                | a `useFoo.ts` file outside `useFoo/index.ts`                      | guards   |
-| `props-named-props`                          | a local `type NameProps` in the file of component `Name`          | guards   |
-| `comment`, `em-dash`                         | also in tests, CSS, `scripts/` and `website/src`                  | both     |
-| `em-dash`                                    | U+2013 and U+2014, also in `.md` and `.json` files                | guards   |
-| the original rules (`else-branch`, `any`, …) | also in `website/src`                                             | both     |
+| Rule                                         | What it counts                                                                                     | Baseline |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------- | -------- |
+| `param-shape`                                | a function with a positional, bare or inline-object parameter                                      | own      |
+| `boolean-name`                               | a boolean (optional, nullable, `useState`) without a prefix                                        | own      |
+| `if-without-braces`                          | an `if` whose body is not a block                                                                  | own      |
+| `unused-import`                              | an imported name nothing in the file reads                                                         | own      |
+| `entity-keyed-setting`                       | a `settings` key built with a workspace, project or session id                                     | own      |
+| `raw-color`                                  | a hex or `oklch(`, `rgb(`, `hsl(` colour in product TS and TSX                                     | own      |
+| `motion-bypass`                              | a `transition`, numeric `duration`, stock `ease` or keyframe `animate` class in `apps/desktop/src` | own      |
+| `gap-off-scale`                              | `gap-3` and `gap-6`, with `gap-x`, `gap-y` and variant prefixes                                    | core     |
+| `padding-off-scale`                          | `p-3`, `py-3`, `pt-3`, `pb-3`, `p-5`, `pb-10` and the like                                         | core     |
+| `raw-layout-spacing`                         | a raw `gap-2`, `gap-4`, `px-6`, `pb-8`, or a name as a size                                        | core     |
+| `rust-else`                                  | `} else` in `src-tauri/src` and `src-tauri/examples`                                               | guards   |
+| `sibling-margin`                             | `m*-` and `ml-auto` classes in TSX and CSS (`mx-auto` is allowed)                                  | guards   |
+| `optical-nudge`                              | a `mt-0.5` or `-mt-px` nudge, counted apart from `sibling-margin`                                  | guards   |
+| `hook-folder`                                | a `useFoo.ts` file outside `useFoo/index.ts`                                                       | guards   |
+| `props-named-props`                          | a local `type NameProps` in the file of component `Name`                                           | guards   |
+| `comment`, `em-dash`                         | also in tests, CSS, `scripts/` and `website/src`                                                   | both     |
+| `em-dash`                                    | U+2013 and U+2014, also in `.md` and `.json` files                                                 | guards   |
+| the original rules (`else-branch`, `any`, …) | also in `website/src`                                                                              | both     |
 
 A rule marked `own` reads the syntax tree (`scripts/rules/ast/`, parsed with the
 TypeScript compiler, no type information) and keeps a baseline file of its own:
@@ -163,7 +164,11 @@ syntax tree rule; its hint points at `workspace_values` and `project_values`)
 and `forbidden-patterns.raw-color.baseline.json` (a line rule in
 `scripts/rules/rawColor.mjs`: it reads `apps/desktop/src` and
 `packages/ui/src`, skips the mock scenes, and leaves `styles.css` alone because
-the palette lives there).
+the palette lives there) and `forbidden-patterns.motion-bypass.baseline.json`
+(a line rule in `scripts/rules/motionBypass.mjs`: it reads the class strings of
+`apps/desktop/src`, skips the mock scenes, and counts a surface that writes its
+own motion instead of using the design system primitive that owns it; the
+meaning animations `animate-soft-pulse` and `animate-arrival-breath` stay allowed).
 The prefixes `boolean-name` accepts and the lint accepts are one constant,
 `scripts/rules/ast/booleanPrefixes.mjs`. The two baselines at zero
 (`if-without-braces`, `unused-import`) stay as files: a new hit fails at once.

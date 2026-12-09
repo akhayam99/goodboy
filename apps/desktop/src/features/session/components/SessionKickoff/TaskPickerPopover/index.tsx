@@ -161,7 +161,7 @@ export const TaskPickerPopover = ({
       role="dialog"
       ariaLabel={START_KIND_COPY.pickTask}
       anchorClassName="inline-flex max-w-full"
-      className="origin-top motion-safe:animate-popover-in"
+      className="origin-top"
       bodyClassName="max-h-112"
       trigger={
         <TaskPickerTrigger

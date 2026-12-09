@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
 import { DRAWER_EXIT_MS, DURATION_BASE_MS, DURATION_QUICK_MS } from '@goodboy/ui';
@@ -121,6 +121,56 @@ describe('time is three durations and two curves', () => {
       (line.match(LITERAL_TIME) ?? []).some((time) => !ZERO_TIMES.has(time)),
     );
     expect(offenders).toEqual([]);
+  });
+});
+
+describe('motion lives in the design system', () => {
+  const UI_SRC = join(DESKTOP_SRC, '..', '..', '..', 'packages', 'ui', 'src');
+
+  const sourcesOf = (directory: string): ReadonlyArray<string> =>
+    readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+      const full = join(directory, entry.name);
+      if (entry.isDirectory()) {
+        return entry.name === '__tests__' ? [] : sourcesOf(full);
+      }
+      return /\.tsx?$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name) ? [full] : [];
+    });
+
+  it('names one utility per duration token and one default for every plain transition', () => {
+    for (const name of ['quick', 'base', 'slow']) {
+      expect(CSS).toMatch(
+        new RegExp(
+          `@utility duration-${name} \\{\\s*--tw-duration: var\\(--duration-${name}\\);\\s*transition-duration: var\\(--duration-${name}\\);`,
+        ),
+      );
+    }
+    expect(CSS).toMatch(/--default-transition-duration:\s*var\(--duration-quick\)/);
+    expect(CSS).toMatch(/--default-transition-timing-function:\s*var\(--ease-enter\)/);
+  });
+
+  it('eases every hand-built control through one base rule on the tokens', () => {
+    const start = CSS.indexOf(":where(button, a[href], summary, [role='button']");
+    expect(start).toBeGreaterThan(-1);
+    const block = CSS.slice(start, CSS.indexOf('}', start));
+    expect(block).toContain('transition-duration: var(--duration-quick)');
+    expect(block).toContain('transition-timing-function: var(--ease-enter)');
+  });
+
+  it('defines the popover exit beside its enter', () => {
+    expect(CSS).toMatch(/--animate-popover-out:\s*popover-out\s+var\(--duration-quick\)/);
+    expect(keyframeNames()).toContain('popover-out');
+  });
+
+  it('keeps packages/ui off numeric durations and stock curves, except one highlight hold', () => {
+    const offenders = sourcesOf(UI_SRC).flatMap((file) =>
+      readFileSync(file, 'utf8')
+        .split('\n')
+        .filter((line) => /(?<![\w-])(?:duration-\d|ease-(?:in|out|linear))/.test(line))
+        .map((line) => `${file.slice(UI_SRC.length)}: ${line.trim()}`),
+    );
+    expect(offenders).toEqual([
+      `/components/FieldRow.tsx: const HIGHLIGHT = 'rounded-sm transition-colors duration-500';`,
+    ]);
   });
 });
 

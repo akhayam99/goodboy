@@ -319,6 +319,8 @@
 
   --animate-popover-in: popover-in var(--duration-quick) var(--ease-enter);
 
+  --animate-popover-out: popover-out var(--duration-quick) var(--ease-exit) forwards;
+
   --animate-drop-in: popover-in var(--duration-base) var(--ease-enter);
 
   --animate-studio-in: studio-in var(--duration-slow) var(--ease-enter);
@@ -422,6 +424,9 @@
 
   --ease-enter: cubic-bezier(0.2, 0, 0, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  --default-transition-duration: var(--duration-quick);
+  --default-transition-timing-function: var(--ease-enter);
 
   /* Opaque on purpose: a translucent ring composites toward the surface under it
      and drops below 3:1 on the brighter elevations. */
@@ -743,6 +748,17 @@
     to {
       opacity: 1;
       transform: scale(1);
+    }
+  }
+
+  @keyframes popover-out {
+    from {
+      opacity: 1;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(0.98);
     }
   }
 }
@@ -1270,6 +1286,29 @@ body {
     outline-offset: 1px;
     border-radius: var(--radius-sm);
   }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(button, a[href], summary, [role='button'], [role='menuitem'], [role='tab']) {
+      transition-property: color, background-color, border-color;
+      transition-duration: var(--duration-quick);
+      transition-timing-function: var(--ease-enter);
+    }
+  }
+}
+
+@utility duration-quick {
+  --tw-duration: var(--duration-quick);
+  transition-duration: var(--duration-quick);
+}
+
+@utility duration-base {
+  --tw-duration: var(--duration-base);
+  transition-duration: var(--duration-base);
+}
+
+@utility duration-slow {
+  --tw-duration: var(--duration-slow);
+  transition-duration: var(--duration-slow);
 }
 
 [data-menu-open] {

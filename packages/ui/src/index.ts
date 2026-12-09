@@ -289,6 +289,8 @@ export {
   SKELETON_SHOW_AFTER_MS,
 } from './motionTimings';
 export { canAnimate } from './canAnimate';
+export { usePresence } from './usePresence';
+export type { Presence } from './usePresence';
 export { prefersReducedMotion } from './prefersReducedMotion';
 export { exitSnapshotOf, mountExitSnapshot } from './exitSnapshot';
 export type { ExitSnapshot } from './exitSnapshot';
