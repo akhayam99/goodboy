@@ -51,7 +51,7 @@ const SESSION = aSession({
 
 const ROLE_MODELS: RoleModelPreferences = {
   implementer: { providerId: 'anthropic', model: 'claude-sonnet-5', effort: 'medium' },
-  reviewer: { providerId: 'codex', model: 'gpt-5.6-luna', effort: 'medium' },
+  reviewer: { providerId: 'codex', model: 'gpt-6.2-sol', effort: 'medium' },
 };
 
 const providerInfo = ({ id }: { readonly id: ProviderId }): ProviderDisplayInfo => ({

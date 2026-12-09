@@ -256,7 +256,7 @@ describe('startWorkflowGeneration', () => {
           expectedOutput: 'Review findings',
           routing: {
             provider: 'anthropic',
-            model: 'opus-5',
+            model: 'opus-5.5',
             effort: 'high',
             taskType: 'review',
             difficulty: 'standard',
@@ -298,16 +298,13 @@ describe('startWorkflowGeneration', () => {
 
     const args = savePhaseTemplate.mock.calls[0]![0];
     expect(args.steps[0]).toMatchObject({
-      providerOverride: 'anthropic',
-      modelOverride: 'opus-5',
+      size: 'medium',
       effort: 'high',
       taskProfile: { taskType: 'review', difficulty: 'standard', basis: 'agent' },
     });
-    expect(args.steps[0]?.['routingDecision']).toMatchObject({
-      version: 1,
-      source: 'agent',
-      selected: { provider: 'anthropic', model: 'opus-5', effort: 'high' },
-    });
+    expect(args.steps[0]?.['modelOverride']).toBeUndefined();
+    expect(args.steps[0]?.['providerOverride']).toBeUndefined();
+    expect(args.steps[0]?.['routingDecision']).toBeUndefined();
     expect(args.steps[1]?.['routingDecision']).toBeUndefined();
     expect(args.steps[1]?.['modelOverride']).toBeUndefined();
     expect(formatWorkflowFromNLMock.mock.calls.at(-1)?.[0].input.modelMenu.length).toBeGreaterThan(
@@ -400,7 +397,7 @@ describe('startWorkflowGeneration model metadata', () => {
       'anthropic/opus-5.5 efforts low,medium,high,xhigh,max unassessed ctx 1000k $4/$20',
     );
     expect(prompt).toContain(
-      'anthropic/opus-5 efforts low,medium,high,xhigh,max unassessed ctx 1000k $5/$25',
+      'anthropic/fable-5.2 efforts low,medium,high,xhigh,max unassessed ctx 1000k $8/$40',
     );
     expect(prompt).toContain(
       'codex/gpt-6.2-sol efforts low,medium,high,xhigh,max unassessed ctx 500k $2/$10',
@@ -409,7 +406,7 @@ describe('startWorkflowGeneration model metadata', () => {
     const menuLines = prompt
       .split('\n')
       .filter((line) => line.startsWith('anthropic/') || line.startsWith('codex/'));
-    expect(menuLines).toHaveLength(19);
+    expect(menuLines).toHaveLength(8);
     expect(menuLines.some((line) => line.startsWith('codex/gpt-5.6-sol '))).toBe(false);
     expect(menuLines.some((line) => line.startsWith('anthropic/sonnet-4.5 '))).toBe(false);
     for (const line of menuLines) {
@@ -420,8 +417,7 @@ describe('startWorkflowGeneration model metadata', () => {
     const savedSteps = (savePhaseTemplate.mock.calls[0]![0] as unknown as SavedTemplate).steps;
     expect(savedSteps[0]).toEqual(
       expect.objectContaining({
-        providerOverride: 'codex',
-        modelOverride: 'gpt-6.2-sol',
+        size: 'large',
         effort: 'high',
         taskProfile: { taskType: 'review', difficulty: 'heavy', basis: 'agent' },
       }),

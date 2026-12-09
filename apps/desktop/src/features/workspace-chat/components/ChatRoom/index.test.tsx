@@ -877,7 +877,7 @@ describe('ChatRoom', () => {
     fireEvent.click(screen.getByRole('button', { name: /^Model for this chat: / }));
     const dialog = screen.getByRole('dialog', { name: 'Model for this chat' });
     await act(async () => {
-      fireEvent.click(within(dialog).getByRole('button', { name: 'High' }));
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Medium' }));
     });
 
     expect(store.setChatModel).toHaveBeenCalledTimes(1);
@@ -885,7 +885,7 @@ describe('ChatRoom', () => {
       chatId: CHAT_ID,
       provider: 'anthropic',
       model: 'sonnet-5',
-      effort: 'high',
+      effort: 'medium',
     });
   });
   it('starts a new chat on the workspace default model and effort', () => {

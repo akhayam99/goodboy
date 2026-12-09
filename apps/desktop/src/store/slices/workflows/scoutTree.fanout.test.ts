@@ -638,7 +638,7 @@ const mixedSplitText = [
       area: 'auth',
       query: 'map the session guards',
       provider: 'anthropic',
-      model: 'opus-5',
+      model: 'opus-5.5',
       effort: 'high',
       taskType: 'exploration',
       difficulty: 'heavy',
@@ -648,7 +648,7 @@ const mixedSplitText = [
       area: 'copy',
       query: 'list the settings strings',
       provider: 'anthropic',
-      model: 'haiku-4.5',
+      model: 'haiku-5.5',
       taskType: 'exploration',
       difficulty: 'light',
       modelReason: 'a string sweep needs no depth',
@@ -838,16 +838,16 @@ describe('scout child routing lifecycle', () => {
       {
         agentId: 'child-1',
         provider: 'anthropic',
-        model: 'opus-5',
+        model: 'opus-5.5',
         effort: 'high',
-        args: ['--model', 'claude-opus-5', '--effort', 'high'],
+        args: ['--model', 'claude-opus-5-5', '--effort', 'high'],
       },
       {
         agentId: 'child-2',
         provider: 'anthropic',
-        model: 'haiku-4.5',
-        effort: null,
-        args: ['--model', 'claude-haiku-4-5'],
+        model: 'haiku-5.5',
+        effort: 'medium',
+        args: ['--model', 'claude-haiku-5-5', '--effort', 'medium'],
       },
     ]);
   });
@@ -919,8 +919,8 @@ describe('per-child fan-out routing', () => {
     await advanceScoutTree(set, get)(SID, root.id, mixedSplitText);
 
     expect(hoisted.insertArgs).toHaveLength(2);
-    expect(hoisted.insertArgs[0]?.modelOverride).toBe('opus-5');
-    expect(hoisted.insertArgs[1]?.modelOverride).toBe('haiku-4.5');
+    expect(hoisted.insertArgs[0]?.modelOverride).toBe('opus-5.5');
+    expect(hoisted.insertArgs[1]?.modelOverride).toBe('haiku-5.5');
     const first = hoisted.insertArgs[0]?.routingDecision as {
       readonly selected: { readonly provider: string; readonly model: string };
       readonly source: string;
@@ -937,8 +937,8 @@ describe('per-child fan-out routing', () => {
     await advanceScoutTree(set, get)(SID, mid.id, mixedSplitText);
 
     expect(hoisted.insertArgs).toHaveLength(2);
-    expect(hoisted.insertArgs[0]?.modelOverride).toBe('opus-5');
-    expect(hoisted.insertArgs[1]?.modelOverride).toBe('haiku-4.5');
+    expect(hoisted.insertArgs[0]?.modelOverride).toBe('opus-5.5');
+    expect(hoisted.insertArgs[1]?.modelOverride).toBe('haiku-5.5');
 
     const leaf = scoutAgent({ id: 'leaf' as AgentId, parentAgentId: 'mid' as AgentId });
     const deeper = makeRoutedStore([root, mid, leaf]);

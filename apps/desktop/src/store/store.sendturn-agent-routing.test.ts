@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ProviderDisplayInfo } from '../features/providers/providers';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -1628,7 +1629,7 @@ describe('sendTurn, resolver config (provider pin + effort)', () => {
     expect(runTurnSpy.mock.calls[0]?.[0]?.model).toBe('composer-2.5');
   });
 
-  it('uses a workflow model override for both the transcript and spawn args', async () => {
+  it('runs the picked model, not the model a workflow step pins', async () => {
     setup(useAppStore);
     const workflowRunId = 'workflow-run-1' as never;
     const workflowId = 'workflow-1' as never;
@@ -1706,11 +1707,11 @@ describe('sendTurn, resolver config (provider pin + effort)', () => {
     });
 
     expect(runTurnSpy.mock.calls[0]?.[0]?.provider).toBe('cursor');
-    expect(runTurnSpy.mock.calls[0]?.[0]?.model).toBe('claude-4.6-sonnet-medium');
+    expect(runTurnSpy.mock.calls[0]?.[0]?.model).toBe('composer-2.5');
     const userEvent = (useAppStore.getState().transcripts[AGENT_A] ?? []).find(
       (event) => event.kind === 'user_text',
     );
-    expect(userEvent?.model).toBe('claude-4.6-sonnet-medium');
+    expect(userEvent?.model).toBe('composer-2.5');
   });
 
   it('runs the agent lock, not the step selection the template still carries', async () => {
@@ -1729,6 +1730,14 @@ describe('sendTurn, resolver config (provider pin + effort)', () => {
       },
     };
     useAppStore.setState({
+      providers: [
+        ...useAppStore.getState().providers,
+        ...useAppStore.getState().providers.map((provider): ProviderDisplayInfo => ({
+          ...provider,
+          id: 'codex',
+          binary: 'codex',
+        })),
+      ],
       sessions: [buildWorkflowSession({ workflowRunId, workflowId })],
       sessionPhaseRuns: { [SESSION_ID]: [agent] },
       phaseTemplates: {
@@ -1780,6 +1789,14 @@ describe('sendTurn, resolver config (provider pin + effort)', () => {
       },
     };
     useAppStore.setState({
+      providers: [
+        ...useAppStore.getState().providers,
+        ...useAppStore.getState().providers.map((provider): ProviderDisplayInfo => ({
+          ...provider,
+          id: 'codex',
+          binary: 'codex',
+        })),
+      ],
       sessions: [buildWorkflowSession({ workflowRunId, workflowId })],
       sessionPhaseRuns: { [SESSION_ID]: [agent] },
       phaseTemplates: {
