@@ -65,6 +65,24 @@ orchestrator, except where a task setting names one._
 - A pinned value always shows in the picker, marked **Hidden in the picker**
 - The settings icon next to **Provider** in the picker opens this group
 
+## MCP servers (Cursor)
+
+Cursor's page has one group per repository of the workspace. It runs
+`cursor-agent mcp list` in the repository folder and shows each server as
+`Ready` or `Needs sign-in`, with **Copy login command** for the second
+(`cd <repo> && cursor-agent mcp login <server>`). A server whose key starts with
+`plugin-` has no copy button: `mcp login` only reaches servers in the Cursor
+`mcp.json`, and a note says so.
+
+`cursor-agent` keeps MCP sign-in per working folder, so a fresh agent worktree
+starts signed out. Before every Cursor spawn in a linked worktree
+(`cursor_mcp_auth.rs`) Goodboy copies the repository's server entries into the
+worktree's own store. Each entry is whole (tokens and client), a worktree entry
+that changed since the copy is kept, and the file is private (mode 0600). When
+the run ends, an entry that changed in the worktree goes back to the repository,
+so a rotated refresh token survives. Token values are never logged and never
+leave the machine.
+
 ## Account
 
 - Who is signed in, the plan and when the server confirmed it, and one chip

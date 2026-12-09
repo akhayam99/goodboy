@@ -382,10 +382,11 @@ pub(crate) fn carry_for(binary: &str, working_dir: &str) -> Option<Carry> {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct McpServer {
     pub name: String,
     pub state: String,
-    pub needs_auth: bool,
+    pub is_auth_needed: bool,
     pub can_login: bool,
 }
 
@@ -408,7 +409,8 @@ pub(crate) fn parse_mcp_list(text: &str) -> Vec<McpServer> {
             Some(McpServer {
                 name: name.to_string(),
                 state: state.to_string(),
-                needs_auth: lowered.contains("authentication") || lowered.contains("needs_auth"),
+                is_auth_needed: lowered.contains("authentication")
+                    || lowered.contains("needs_auth"),
                 can_login: !name.starts_with("plugin-") && !name.starts_with("plugin:"),
             })
         })
@@ -597,9 +599,9 @@ mod tests {
             "figma: requires_authentication\nlinear: ready\nplugin-acme-acme: requires_authentication\nnoise without colon\n",
         );
         assert_eq!(servers.len(), 3);
-        assert!(servers[0].needs_auth && servers[0].can_login);
-        assert!(!servers[1].needs_auth);
-        assert!(servers[2].needs_auth && !servers[2].can_login);
+        assert!(servers[0].is_auth_needed && servers[0].can_login);
+        assert!(!servers[1].is_auth_needed);
+        assert!(servers[2].is_auth_needed && !servers[2].can_login);
     }
 
     #[test]

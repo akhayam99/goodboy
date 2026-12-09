@@ -53,6 +53,10 @@ a denial. `mcpFailureOf` (`packages/core/src/providers/cursor`) tells them apart
 and `mcp login` only works for a key in the Cursor `mcp.json`, never for a
 marketplace `plugin-` key.
 
+### Cursor MCP sign-in lives in a folder named after the working directory
+
+`cursor-agent` stores it in `<data dir>/projects/<slug>/mcp-auth.json`. The slug is the real path (symlinks resolved) with every character outside `a-z A-Z 0-9` turned into a dash, runs collapsed and the ends trimmed. When the joined path passes 91 characters it is cut to 83 and gets `-` plus the first 7 hex characters of the SHA-256 of the full path (`project_dir_of` in `cursor_mcp_auth.rs`). A new worktree is a new slug, so `seed` copies the repository's entries before each spawn. The `goodboy-mcp-seed.json` next to the file holds a fingerprint per entry, never a token, to tell a rotated worktree entry from a stale one.
+
 ### A Claude allow rule names a path, never a variable
 
 Claude refuses a Bash command holding a variable, even an allowed one ("A variable in this command can't be checked before it runs"), so a rule names an absolute path, never `$GOODBOY_BIN`. Test a confinement with a command that writes: Claude allows `ls` without a rule.
