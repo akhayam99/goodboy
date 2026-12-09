@@ -55,6 +55,7 @@ export const parseCapture = ({ text, now }: Params): ParsedCapture => {
     return {
       kind: 'note',
       text: fallbackText,
+      fullText: fallbackText,
       dueAt: null,
       isDueMoved: false,
       isDueDefaulted: false,
@@ -80,6 +81,7 @@ export const parseCapture = ({ text, now }: Params): ParsedCapture => {
   return {
     kind,
     text: left === '' ? fallbackText : left,
+    fullText: fallbackText,
     dueAt: due?.dueAt ?? (isDueDefaulted ? tomorrowAtDefault({ now }) : null),
     isDueMoved: due?.isMoved ?? false,
     isDueDefaulted,
