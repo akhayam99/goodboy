@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Button } from '@goodboy/ui';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '../../../../store';
+import { actionIntentOf } from '../../../actions/actionIntentOf';
 import { liveTerminalsByFolder } from '../../../storage/liveTerminalsByFolder';
 import { openStorage } from '../../../storage/openStorage';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
@@ -20,6 +21,8 @@ type Props = {
   readonly facts: HomeFacts;
   readonly size: WidgetSize;
 };
+
+const REVIEW_VERB = 'Review storage';
 
 export const SpaceUsed = ({ facts, size }: Props) => {
   const storage = useAppStore(
@@ -53,8 +56,14 @@ export const SpaceUsed = ({ facts, size }: Props) => {
       icon={CONCEPT_ICONS.storage}
       footer={
         isEmpty || facts.isLoading ? undefined : (
-          <Button size="xs" variant="quiet" isFlush onClick={open}>
-            Review and free
+          <Button
+            size="xs"
+            variant="quiet"
+            intent={actionIntentOf({ verb: REVIEW_VERB })}
+            isFlush
+            onClick={open}
+          >
+            {REVIEW_VERB}
           </Button>
         )
       }

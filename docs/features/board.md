@@ -15,8 +15,8 @@ Home is where a workspace opens, and it shows only while nothing else is open: o
 - **Spend** starts hidden. It shows today with its change from yesterday, the week, a chart of the seven days and the sessions that cost the most. Without spend it says it fills as agents run.
 - **New tasks** lists the newest tasks with their tracker and id, and has an **Errors** filter for the new Sentry errors. A row opens the task. Without a tracker it says so and offers **Connect a tracker**.
 - **Next meetings** lists the next three meetings with their time, and the day when it is not today. **Join call** shows when the meeting has a call link Goodboy knows. A row opens that day in Calendar. Without a calendar it offers **Connect a calendar**. With no meeting in the next days it says so.
-- **Transcripts to finish** lists the recorded meetings that have no report, or whose transcription failed. A row opens the meeting, with **Make report** or **Open**.
-- **Space used** shows what the worktrees of the workspace weigh and how much you can free. **Review and free** opens Storage.
+- **Transcripts to finish** lists the recorded meetings that have no report, or whose transcription failed. A row opens the meeting, with **Write the report** or **Open the transcript**.
+- **Space used** shows what the worktrees of the workspace weigh and how much you can free. **Review storage** opens Storage.
 - **Branches you can clean** counts the branches that are safe to delete and the ones that need a look. **Review** opens Storage.
 - Six cards show by default: **Needs you**, **Next meetings**, **New tasks**, **Transcripts to finish**, **Space used** and **Branches you can clean**. The others start hidden: **Merged**, **Long running**, **To finish**, **Running now**, **Usage** and **Spend**. Add any hidden card from **Hidden**. A session counts as long running after a day. A Home with every card hidden says so and points to **Customize**. A card shows its count once: as the big number on a small card, as the badge on a larger one.
 

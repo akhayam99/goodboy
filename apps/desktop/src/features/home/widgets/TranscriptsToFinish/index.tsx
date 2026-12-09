@@ -1,5 +1,6 @@
 import { Button, StatusMark } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
+import { actionIntentOf } from '../../../actions/actionIntentOf';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { formatDayMonth } from '../../../../shared/utils/time/formatDayMonth';
 import { joinFacts } from '../../../../shared/utils/joinFacts';
@@ -12,6 +13,7 @@ import { rowsFor } from '../../WidgetCard/rowsFor';
 import { WidgetCard } from '../../WidgetCard';
 import { WidgetRow } from '../../WidgetCard/WidgetRow';
 import { WidgetSkeleton } from '../../WidgetCard/WidgetSkeleton';
+import { transcriptVerbOf } from './transcriptVerbOf';
 
 type Props = {
   readonly facts: HomeFacts;
@@ -52,7 +54,7 @@ export const TranscriptsToFinish = ({ facts, size }: Props) => {
         <ul className="flex min-w-0 flex-1 flex-col">
           {result.rows.slice(0, rowsFor({ size })).map((row) => {
             const open = (): void => void viewMeeting({ meetingId: row.meetingId });
-            const verb = row.reason === 'failed' ? 'Open' : 'Make report';
+            const verb = transcriptVerbOf({ reason: row.reason });
             return (
               <WidgetRow
                 key={row.meetingId}
@@ -74,6 +76,7 @@ export const TranscriptsToFinish = ({ facts, size }: Props) => {
                   <Button
                     size="sm"
                     variant="quiet"
+                    intent={actionIntentOf({ verb })}
                     aria-label={`${verb} for ${row.title}`}
                     onClick={open}
                   >
