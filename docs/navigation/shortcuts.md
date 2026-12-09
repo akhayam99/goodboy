@@ -95,6 +95,13 @@ one handles its own key event and never registers it with the dispatcher.
 | Back one crumb in a session, Esc (`nav.crumbUp`)                                                                       | the last rung of the one Esc ladder (`escapeLadder`), named so the Shortcuts page shows it; the scoped Esc keys (`overlay.close`, `selection.clear`, `agent.stop`) answer first, which the registry test allows by name                       |
 | ⇧F10 (`menu.open`)                                                                                                     | opens the context menu of the focused row, matched through `eventMatches`                                                                                                                                                                     |
 
+Every other id is bound with `useShortcut` or `registerShortcut`. An id a control
+reads itself is declared in `shared/keyboard/localShortcuts.ts` with the file
+that reads it and a word that file must still contain. `shortcutsBound.test.ts`
+fails on an id with neither, on a local id that something also binds, and on a
+bound id the registry does not have. `palette/shortcutsShown.test.tsx` fails on a
+palette row that shows a key nothing reads, and on a lens key with no row.
+
 ## A shortcut is taught where it is used
 
 A control that has one shows it: as a pill on hover in dense rows, and as a
