@@ -52,12 +52,12 @@ describe('ModelPickerScene', () => {
     const codex = within(screen.getByRole('dialog', { name: 'Codex routing' }));
     expect(
       within(codex.getByRole('group', { name: 'Version' }))
-        .getByRole('button', { name: 'Hidden in the picker 5.6' })
+        .getByRole('button', { name: '6.2' })
         .getAttribute('aria-pressed'),
     ).toBe('true');
     expect(
       within(codex.getByRole('group', { name: 'Variant' }))
-        .getByRole('button', { name: 'Hidden in the picker Sol' })
+        .getByRole('button', { name: 'Sol' })
         .getAttribute('aria-pressed'),
     ).toBe('true');
   });
@@ -84,7 +84,7 @@ describe('ModelPickerScene', () => {
         .map((button) => button.getAttribute('aria-label')),
     ).toEqual([
       'cursor composer routing: Cursor · Composer 2.5 · Fast',
-      'codex sol routing: Codex · GPT-5.6 Sol · High',
+      'codex sol routing: Codex · GPT-6.2 Sol · High',
       'codex astra routing: Codex · GPT-6 Astra · High',
       'cursor kimi routing: Cursor · Kimi K3 · High',
       'claude opus routing: Claude · Opus 5.5 · High',

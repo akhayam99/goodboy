@@ -55,6 +55,7 @@ Only the newest version of each model line is on, and older versions stay off un
 ### Fixed
 
 - Models with no effort setting no longer offer an effort. <!-- gb area=providers -->
+- A step that pinned a model now runs on a model of the same weight. <!-- gb area=workflows -->
 
 ## Goodboy v0.54.0
 
