@@ -8,6 +8,7 @@ import { UpdateArrivalCard } from '../../../features/updater/components/UpdateAr
 import { useUpdateCardState } from '../../../features/updater/hooks/useUpdateCardState';
 import { UpdateRailMark } from '../../../features/updater/components/UpdateRailMark';
 import { ProfileRow } from './ProfileRow';
+import { ShellTourCard } from './ShellTourCard';
 import { RailDoor } from './RailDoor';
 import { COLUMN_DOORS, type ColumnActions } from './columnDoors';
 import { useDoorSignals } from './useDoorSignals';
@@ -98,6 +99,7 @@ export const ShellLeft = ({ arrangement, workspaceId, actions, placeOverride }: 
           <UpdateRailMark />
         </div>
       ) : null}
+      {isInWorkspace ? <ShellTourCard /> : null}
       <ProfileRow actions={actions} />
     </ShellRail>
   );

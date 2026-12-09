@@ -61,8 +61,14 @@ stops reading the old one. `legacy-state-sunset.test.ts` fails when the
 running version reaches that release while the row is still listed: remove the
 read in the code, then delete the row.
 
-No state shape is listed now. A new row uses the columns State, Old shape,
-New shape written since and Old shape read until (excluded).
+A new row uses the columns State, Old shape, New shape written since and Old
+shape read until (excluded).
+
+| State                                                     | Old shape               | New shape written since                                   | Old shape read until (excluded) |
+| --------------------------------------------------------- | ----------------------- | --------------------------------------------------------- | ------------------------------- |
+| window layout, studio `terminal`, `browser`, `monitoring` | a saved page of a tool  | the tool is a panel and the main cell shows the board     | 0.58.0                          |
+| window layout, studio `workflow`                          | a saved Workflows page  | Settings, workspace page `workflows` (Lead and workflows) | 0.58.0                          |
+| Home layout, card ids `workspaceSetup`, `workflowRules`   | two cards that are gone | the other ids stay, unknown ids are dropped               | 0.58.0                          |
 
 Gone already, listed because their rows or keys stay behind:
 

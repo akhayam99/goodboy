@@ -12,6 +12,8 @@ Move between your places from the rail on the left, in one even column, with set
 - **Home**, **Board**, **Tasks**, **Chat** and **Calendar** are the places you use every day. They hold what waits for you, your sessions, what your tools send you, a quick question and your time.
 - **Lead and workflows** is a Settings page, and **Impact** opens from the workspace menu or from the **Spend** card on Home. Both are quiet places for when you set up or check something.
 - At the foot, after another space, sit **Accounts**, **Settings** and **Help**. When an update is waiting, an **Update** mark sits above **Help**.
+- After an update, a note at the foot of the sidebar says what moved. **Close this note** hides it for good. A new install never shows it.
+- **Reset panel layout**, in Settings under **Look and alerts**, shows the sidebar and puts the panels of the open session back where they started. It leaves sessions, branches and data alone.
 - An amber number on **Board** counts sessions that need you. A dot on **Tasks** marks new tasks.
 - **Help**, the Goodboy dog, opens a small menu with **Guide**, **What's new**, **Keyboard shortcuts** and **Report a bug**. A dot on the dog means there are unread release notes.
 

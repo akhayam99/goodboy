@@ -39,6 +39,14 @@ edits this section first.
 
 Also guarded today:
 
+- **A move is told once.** The sidebar foot shows `ShellTourCard` ("What moved in
+  this update") to a copy whose last seen release is older than 0.57.0. `useShellTour`
+  decides once and stores `shell.tourSeen` as `due` or `seen`; a new install gets
+  `seen` and no card. Closing it writes `seen` and shows the error with **Try again**
+  when the write fails (`ShellTourCard.test.tsx`). **Reset panel layout** in
+  Settings, Look and alerts (`ResetLayoutBand`, `resetShellLayout`) shows the
+  sidebar and resets the dock grid of the open session.
+
 - **One selected sign** and **one door for moves**
   ([model.md](model.md#one-selected-sign)), pinned by
   `__tests__/navigation/oneDoor.test.ts`. A control lights from `isCurrent`, never
