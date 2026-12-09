@@ -124,8 +124,9 @@ after a squash`) and `Commits`. Its id and anchor stay `review-replies`; a searc
 
 ### Lead and workflows
 
-The page is `WorkflowsPanel` (`WORKFLOWS_PAGE_SECTION`, drawn by `SettingsStudio`
-beside Models) with three tabs: Workflows, Run defaults and Saved steps. Every
+The page is `WorkflowsPanel` (`WORKFLOWS_PAGE_SECTION`). Settings does not import
+it: the app layer passes `renderWorkflowsPage` (`app/components/AppOverlayRouter/`)
+to `SettingsStudio`, which draws it beside Models. The panel has three tabs: Workflows, Run defaults and Saved steps. Every
 door to the old Runs page (`general`, `workflow_orchestrator`, a run row) passes
 `isRunDefaultsFocus` (`settingRows.ts`), so `SettingsStudio` selects the Run
 defaults tab, moves to the page and remembers nothing. A searched row rides along

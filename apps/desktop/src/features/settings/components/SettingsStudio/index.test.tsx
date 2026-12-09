@@ -148,10 +148,6 @@ vi.mock('../../../providers/components/ProviderStudio/DefaultsPanel', () => ({
   ),
 }));
 
-vi.mock('../../../workflows/WorkflowsPanel', () => ({
-  WorkflowsPanel: () => <div>Lead and workflows content</div>,
-}));
-
 vi.mock('../../../storage/components/CleanupSection', () => ({ CleanupSection: () => null }));
 
 vi.mock('./WorkspaceScopePanel', () => ({
@@ -172,6 +168,8 @@ import type { SettingsFocus, SettingsScopeChange } from '../../settingsFocus';
 import { shortcutGlyphs, shortcutRangeGlyphs } from '../../../../shared/keyboard/registry';
 import { aWorkspace } from '@goodboy/types/testing';
 
+const renderWorkflowsPage = () => <div>Lead and workflows content</div>;
+
 const HARBORLINE: Workspace = aWorkspace({ name: 'Harborline' });
 
 type WorkspaceFocusParams = {
@@ -182,6 +180,7 @@ type WorkspaceFocusParams = {
 const renderWorkspace = ({ focus, onScopeChange = vi.fn() }: WorkspaceFocusParams) =>
   render(
     <SettingsStudio
+      renderWorkflowsPage={renderWorkflowsPage}
       currentWorkspace={HARBORLINE}
       onScopeChange={onScopeChange}
       focus={focus}
@@ -239,6 +238,7 @@ describe('SettingsStudio', () => {
     };
     const { rerender } = render(
       <SettingsStudio
+        renderWorkflowsPage={renderWorkflowsPage}
         currentWorkspace={workspace}
         onScopeChange={vi.fn()}
         focus={{ scope: 'workspace', section: 'models' }}
@@ -254,6 +254,7 @@ describe('SettingsStudio', () => {
 
     rerender(
       <SettingsStudio
+        renderWorkflowsPage={renderWorkflowsPage}
         currentWorkspace={workspace}
         onScopeChange={vi.fn()}
         focus={{ scope: 'workspace', section: 'summarizer' }}
@@ -320,6 +321,7 @@ describe('SettingsStudio', () => {
   } = {}) =>
     render(
       <SettingsStudio
+        renderWorkflowsPage={renderWorkflowsPage}
         currentWorkspace={null}
         onScopeChange={onScopeChange}
         focus={section === undefined ? { scope: 'app' } : { scope: 'app', section }}
@@ -423,6 +425,7 @@ describe('SettingsStudio', () => {
   it('says why the workspace group is empty, with no row pointing to Connections', () => {
     render(
       <SettingsStudio
+        renderWorkflowsPage={renderWorkflowsPage}
         currentWorkspace={null}
         onScopeChange={vi.fn()}
         focus={{ scope: 'workspace' }}
@@ -445,6 +448,7 @@ describe('SettingsStudio', () => {
 
     rerender(
       <SettingsStudio
+        renderWorkflowsPage={renderWorkflowsPage}
         currentWorkspace={null}
         onScopeChange={vi.fn()}
         focus={{ scope: 'app', section: 'storage' }}
@@ -562,6 +566,7 @@ describe('SettingsStudio', () => {
   const renderHome = (onScopeChange = vi.fn()) =>
     render(
       <SettingsStudio
+        renderWorkflowsPage={renderWorkflowsPage}
         currentWorkspace={null}
         onScopeChange={onScopeChange}
         focus={{ scope: 'home' }}
@@ -660,6 +665,7 @@ describe('SettingsStudio, the page it draws', () => {
   const mountPage = () =>
     render(
       <SettingsStudio
+        renderWorkflowsPage={renderWorkflowsPage}
         currentWorkspace={null}
         onScopeChange={vi.fn()}
         focus={{ scope: 'app' }}
@@ -718,6 +724,7 @@ describe('SettingsStudio, the page it draws', () => {
   it('keeps the chrome rail in the launcher', () => {
     render(
       <SettingsStudio
+        renderWorkflowsPage={renderWorkflowsPage}
         currentWorkspace={null}
         onScopeChange={vi.fn()}
         focus={{ scope: 'app' }}

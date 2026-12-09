@@ -48,6 +48,7 @@ import { SessionDraftPane } from '../../features/session/components/SessionDraft
 import { InboxDetail } from '../../features/inbox/components/InboxStudio/InboxDetail';
 import type { InboxProvider, InboxRecord } from '../../features/inbox/types';
 import { SettingsStudio } from '../../features/settings/components/SettingsStudio';
+import { renderWorkflowsPage } from '../../app/components/AppOverlayRouter/renderWorkflowsPage';
 import { ConnectionsStudio } from '../../features/connections/components/ConnectionsStudio';
 
 const NO_ERRORS: Readonly<Record<InboxProvider, string | null>> = {
@@ -314,6 +315,7 @@ describe('main flows on the real store', () => {
 
     await mountFlow(
       <SettingsStudio
+        renderWorkflowsPage={renderWorkflowsPage}
         currentWorkspace={SETTINGS_WORKSPACE}
         focus={{ scope: 'workspace', section: 'models' }}
         onScopeChange={vi.fn()}

@@ -8,6 +8,7 @@ import type {
 import { SETTINGS_WORKSPACE, seedSettingsBase } from './settingsSeed';
 import { SettingsToastProbe } from './SettingsToastProbe';
 import { StudioFrame } from '../../../StudioFrame';
+import { renderWorkflowsPage } from '../../../AppOverlayRouter/renderWorkflowsPage';
 import { StudioFrame as SceneStudioFrame } from '../StudioFrame';
 import { installSettingsInvokeMocks } from './installSettingsInvokeMocks';
 
@@ -43,6 +44,7 @@ export const SettingsFrame = ({ focus, hasWorkspace = true, seed = noop }: Props
               focus={current}
               onScopeChange={changeScope}
               onClose={noop}
+              renderWorkflowsPage={renderWorkflowsPage}
               railPlacement="page"
             />
           </StudioFrame>

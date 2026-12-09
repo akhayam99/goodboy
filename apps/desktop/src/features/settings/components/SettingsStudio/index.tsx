@@ -15,8 +15,7 @@ import { WorkspaceScopePanel } from './WorkspaceScopePanel';
 import { useSettingsStatus } from '../../hooks/useSettingsStatus';
 import { useIsIphonePaired } from '../../hooks/useIsIphonePaired';
 import { MODELS_PAGE_SECTION } from '../../isModelsPage';
-import { WORKFLOWS_PAGE_SECTION } from '../../workflowsPage';
-import { WorkflowsPanel } from '../../../workflows/WorkflowsPanel';
+import { WORKFLOWS_PAGE_SECTION, type WorkflowsPageRenderer } from '../../workflowsPage';
 import { settingsDirectory, settingsPageKey } from './settingsDirectory';
 import { pageFocusOf, resolveSettingsFocus } from './resolveSettingsFocus';
 import { workspacePageOf } from './workspacePages';
@@ -28,6 +27,7 @@ type Props = {
   readonly focus: SettingsFocus;
   readonly onScopeChange: (params: SettingsScopeChange) => void;
   readonly onClose: () => void;
+  readonly renderWorkflowsPage: WorkflowsPageRenderer;
   readonly railPlacement?: StudioRailPlacement;
 };
 
@@ -57,6 +57,7 @@ export const SettingsStudio = ({
   focus: requestedFocus,
   onScopeChange,
   onClose,
+  renderWorkflowsPage,
   railPlacement = 'chrome',
 }: Props) => {
   const hasWorkspace = currentWorkspace !== null;
@@ -139,7 +140,7 @@ export const SettingsStudio = ({
       workspace !== null &&
       workspacePageOf({ section: focus.section }) === WORKFLOWS_PAGE_SECTION
     ) {
-      return <WorkflowsPanel key={workspace.id} workspaceId={workspace.id} />;
+      return renderWorkflowsPage({ workspaceId: workspace.id });
     }
     if (workspace !== null) {
       return (
