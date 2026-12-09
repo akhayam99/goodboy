@@ -1,8 +1,8 @@
-import { DrawerFrame } from '@goodboy/ui';
+import { DrawerFrame, EmptyLine } from '@goodboy/ui';
 import type { AgentId, SessionId } from '@goodboy/types';
-import { CONCEPT_ICONS } from '../../../../../shared/components/conceptIcons';
-import { LeadAgentsRows } from './LeadAgentsRows';
-import { useLeadAgents } from './useLeadAgents';
+import { CONCEPT_ICONS } from '../../../../../../shared/components/conceptIcons';
+import { LeadAgentsRows } from '../LeadAgentsRows';
+import { useLeadAgents } from '../useLeadAgents';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -21,7 +21,7 @@ export const LeadAgentsDrawer = ({ sessionId, rootAgentId, onClose }: Props) => 
       onClose={onClose}
     >
       {agents.length === 0 ? (
-        <p className="text-meta text-muted-foreground">No agents for now.</p>
+        <EmptyLine>No agents for now.</EmptyLine>
       ) : (
         <LeadAgentsRows sessionId={sessionId} agents={agents} isGrouped />
       )}

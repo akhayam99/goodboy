@@ -2,10 +2,10 @@ import { useState } from 'react';
 import { Trash2 } from '@goodboy/ui/icons';
 import { ICON_SIZE } from '@goodboy/ui';
 import type { ArtifactId, ArtifactStatus, SessionId } from '@goodboy/types';
-import { useAppStore } from '../../../../store';
-import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
-import { BulkSelectionBar } from '../../../../shared/components/BulkSelectionBar';
-import { pluralize } from '../../../../shared/utils/pluralize';
+import { useAppStore } from '../../../../../store';
+import { CHECK_STATE } from '../../../../../store/slices/notifications/errorRecovery';
+import { BulkSelectionBar } from '../../../../../shared/components/BulkSelectionBar';
+import { pluralize } from '../../../../../shared/utils/pluralize';
 
 type Props = {
   readonly sessionId: SessionId;

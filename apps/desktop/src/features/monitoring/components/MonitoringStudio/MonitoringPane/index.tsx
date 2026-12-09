@@ -8,30 +8,30 @@ import {
   cn,
   useScrollMemory,
 } from '@goodboy/ui';
-import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
-import { useNow } from '../../../../shared/hooks/useNow';
-import { useAppStore } from '../../../../store';
-import { useIdleCounts } from '../../hooks/useIdleCounts';
-import { useMonitoringAlerts } from '../../hooks/useMonitoringAlerts';
-import { useMonitorBoard } from '../../hooks/useMonitorBoard';
-import type { MonitoringModel } from '../../hooks/useMonitoringModel';
-import type { MonitorSort } from '../../monitorItem';
-import { MONITOR_SORT_OPTIONS } from '../../monitorSortOptions';
-import { stoppableItemsOf } from '../../stoppableItemsOf';
-import { monitoringTargetKey } from '../../monitoringTarget';
-import { BranchFilterChip } from './BranchFilterChip';
-import { HiddenFooter } from './HiddenFooter';
-import { isMonitoringEmpty } from './isMonitoringEmpty';
-import { LeftoversList } from './LeftoversList';
-import { MONITOR_COLUMNS } from './monitorColumns';
-import { MonitoringSkeleton } from './MonitoringSkeleton';
-import { MonitoringSummary } from './MonitoringSummary';
-import { AttentionLine } from './AttentionLine';
-import { MonitorSelectionContext } from './monitorSelectionContext';
-import { OutsideGroup } from './OutsideGroup';
-import { PinnedSection } from './PinnedSection';
-import { ReadFailedNotice } from './ReadFailedNotice';
-import { SessionGroupView } from './SessionGroupView';
+import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../../shared/components/conceptIcons';
+import { useNow } from '../../../../../shared/hooks/useNow';
+import { useAppStore } from '../../../../../store';
+import { useIdleCounts } from '../../../hooks/useIdleCounts';
+import { useMonitoringAlerts } from '../../../hooks/useMonitoringAlerts';
+import { useMonitorBoard } from '../../../hooks/useMonitorBoard';
+import type { MonitoringModel } from '../../../hooks/useMonitoringModel';
+import type { MonitorSort } from '../../../monitorItem';
+import { MONITOR_SORT_OPTIONS } from '../../../monitorSortOptions';
+import { stoppableItemsOf } from '../../../stoppableItemsOf';
+import { monitoringTargetKey } from '../../../monitoringTarget';
+import { BranchFilterChip } from '../BranchFilterChip';
+import { HiddenFooter } from '../HiddenFooter';
+import { isMonitoringEmpty } from '../isMonitoringEmpty';
+import { LeftoversList } from '../LeftoversList';
+import { MONITOR_COLUMNS } from '../monitorColumns';
+import { MonitoringSkeleton } from '../MonitoringSkeleton';
+import { MonitoringSummary } from '../MonitoringSummary';
+import { AttentionLine } from '../AttentionLine';
+import { MonitorSelectionContext } from '../monitorSelectionContext';
+import { OutsideGroup } from '../OutsideGroup';
+import { PinnedSection } from '../PinnedSection';
+import { ReadFailedNotice } from '../ReadFailedNotice';
+import { SessionGroupView } from '../SessionGroupView';
 
 type Props = {
   readonly model: MonitoringModel;
@@ -139,7 +139,7 @@ export const MonitoringPane = ({ model, memoryPrefix }: Props) => {
                 icon={CONCEPT_ICONS.monitoring}
                 tone={CONCEPT_TONE.monitoring}
                 title="Monitoring needs macOS or Linux."
-                description="Windows is not supported yet."
+                description="Windows isn't supported yet."
                 size="page"
                 headingLevel={2}
               />

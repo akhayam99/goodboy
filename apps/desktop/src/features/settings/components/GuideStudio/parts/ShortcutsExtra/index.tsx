@@ -3,8 +3,8 @@ import {
   SHORTCUTS,
   shortcutGlyphs,
   type ShortcutId,
-} from '../../../../../shared/keyboard/registry';
-import { Block } from './Block';
+} from '../../../../../../shared/keyboard/registry';
+import { Block } from '../Block';
 
 const GUIDE_SHORTCUTS: ReadonlyArray<ShortcutId> = [
   'palette.open',

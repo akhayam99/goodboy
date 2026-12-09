@@ -1,37 +1,37 @@
 // @vitest-environment happy-dom
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('../../../../shared/lib/db', async () =>
-  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+vi.mock('../../../../../shared/lib/db', async () =>
+  (await import('../../../../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
-vi.mock('../../../chat/turn', async () =>
-  (await import('../../../../store/storyHarness')).turnModuleMock(),
+vi.mock('../../../../chat/turn', async () =>
+  (await import('../../../../../store/storyHarness')).turnModuleMock(),
 );
-vi.mock('../../../permissions/permissions', async () =>
-  (await import('../../../../store/storyHarness')).permissionsModuleMock(),
+vi.mock('../../../../permissions/permissions', async () =>
+  (await import('../../../../../store/storyHarness')).permissionsModuleMock(),
 );
-vi.mock('../../../providers/providers', async () =>
-  (await import('../../../../store/storyHarness')).providersModuleMock(),
+vi.mock('../../../../providers/providers', async () =>
+  (await import('../../../../../store/storyHarness')).providersModuleMock(),
 );
-vi.mock('../../../providers/routing', async () =>
-  (await import('../../../../store/storyHarness')).routingModuleMock(),
+vi.mock('../../../../providers/routing', async () =>
+  (await import('../../../../../store/storyHarness')).routingModuleMock(),
 );
-vi.mock('../../../budget/budget', async () =>
-  (await import('../../../../store/storyHarness')).budgetModuleMock(),
+vi.mock('../../../../budget/budget', async () =>
+  (await import('../../../../../store/storyHarness')).budgetModuleMock(),
 );
-vi.mock('../../../workflows/workflows', async () =>
-  (await import('../../../../store/storyHarness')).workflowsModuleMock(),
+vi.mock('../../../../workflows/workflows', async () =>
+  (await import('../../../../../store/storyHarness')).workflowsModuleMock(),
 );
-vi.mock('../../../worktree/worktree', async () =>
-  (await import('../../../../store/storyHarness')).worktreeModuleMock(),
+vi.mock('../../../../worktree/worktree', async () =>
+  (await import('../../../../../store/storyHarness')).worktreeModuleMock(),
 );
-vi.mock('../../../../shared/lib/repo', async () =>
-  (await import('../../../../store/storyHarness')).repoModuleMock(),
+vi.mock('../../../../../shared/lib/repo', async () =>
+  (await import('../../../../../store/storyHarness')).repoModuleMock(),
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -39,8 +39,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { insertArtifact, insertSession, insertWorkspace } from '@goodboy/db';
 import type { AgentId, ArtifactId, SessionId, WorkspaceId } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
-import { ToastProvider } from '../../../../shared/components/Toast';
-import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
+import { ToastProvider } from '../../../../../shared/components/Toast';
+import { ObjectMenuProvider } from '../../../../actions/components/ObjectMenuProvider';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   buildStoryWorkspace,
@@ -50,8 +50,8 @@ import {
   storySqlite,
   stubStoryInvoke,
   type StoryStore,
-} from '../../../../store/storyHarness';
-import { ArtifactStudio } from '../ArtifactStudio';
+} from '../../../../../store/storyHarness';
+import { ArtifactStudio } from '../../ArtifactStudio';
 
 const WORKSPACE_ID = 'workspace-harborline' as WorkspaceId;
 const SESSION_ID = 'session-payments' as SessionId;

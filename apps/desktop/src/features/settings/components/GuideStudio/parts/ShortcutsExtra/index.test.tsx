@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
-vi.mock('../../../../../shared/platform', () => ({ currentPlatform: () => 'darwin' }));
+vi.mock('../../../../../../shared/platform', () => ({ currentPlatform: () => 'darwin' }));
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
-import { SHORTCUTS, shortcutGlyphs } from '../../../../../shared/keyboard/registry';
-import { ShortcutsExtra } from './ShortcutsExtra';
+import { SHORTCUTS, shortcutGlyphs } from '../../../../../../shared/keyboard/registry';
+import { ShortcutsExtra } from './index';
 
 afterEach(cleanup);
 

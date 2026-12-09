@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('../../../../../../shared/lib/db', async () =>
-  (await import('../../../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+vi.mock('../../../../../../../shared/lib/db', async () =>
+  (await import('../../../../../../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -18,9 +18,9 @@ import {
   importStore,
   resetStoryStore,
   type StoryStore,
-} from '../../../../../../store/storyHarness';
-import type { SessionRun } from '../../../../sessionRunsOf';
-import { RunsBulkBar } from './RunsBulkBar';
+} from '../../../../../../../store/storyHarness';
+import type { SessionRun } from '../../../../../sessionRunsOf';
+import { RunsBulkBar } from './index';
 
 const SESSION_ID = 'session-payments' as SessionId;
 

@@ -11,25 +11,25 @@ import type {
   WorkspaceId,
 } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
-import { brandedId } from '../../../history/testing/brandedId';
+import { brandedId } from '../../../../history/testing/brandedId';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
   resetStoryStore,
   stubStoryInvoke,
   type StoryStore,
-} from '../../../../store/storyHarness';
-import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
-import { MonitoringPage } from './MonitoringPage';
+} from '../../../../../store/storyHarness';
+import { ObjectMenuProvider } from '../../../../actions/components/ObjectMenuProvider';
+import { MonitoringPage } from '../MonitoringPage';
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('../../../../shared/lib/db', async () =>
-  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+vi.mock('../../../../../shared/lib/db', async () =>
+  (await import('../../../../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
 
 let useAppStore: StoryStore;
@@ -244,7 +244,7 @@ describe('the Monitoring pane states', () => {
     renderPage();
 
     await screen.findByRole('heading', { name: 'Monitoring needs macOS or Linux.' });
-    screen.getByText('Windows is not supported yet.');
+    screen.getByText("Windows isn't supported yet.");
   });
 
   it('keeps the last list under an error strip with one retry', async () => {

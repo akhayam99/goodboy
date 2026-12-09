@@ -33,7 +33,7 @@ type Props = {
   readonly onFocusReturn?: () => void;
 };
 
-const noop = (): void => undefined;
+const ignoreCancel = (): void => undefined;
 
 export const BulkSelectionBar = ({
   count,
@@ -43,7 +43,7 @@ export const BulkSelectionBar = ({
   onSelectAll,
   confirm = null,
   isBusy = false,
-  onCancel = noop,
+  onCancel = ignoreCancel,
   note,
   hint,
   placement = 'sticky',
