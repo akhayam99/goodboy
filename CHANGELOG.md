@@ -12,6 +12,20 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.55.1
+
+Browser tabs shrink to icons, a deleted pull request leaves review, and session branches are named in English.
+
+### Fixed
+
+- Browser tabs that do not fit shrink to their icons instead of hiding. <!-- gb area=app pr=2754 -->
+- A pull request deleted on the host leaves review instead of staying in it. <!-- gb area=sessions pr=2756 -->
+- Session branches get English names whatever language the goal is in. <!-- gb area=sessions pr=2752 -->
+- The session head keeps even spacing and its details row no longer gets cut. <!-- gb area=sessions pr=2750 -->
+- The ports table keeps its cells apart. <!-- gb area=app pr=2753 -->
+- Custom providers and custom agents sections in Settings are laid out evenly. <!-- gb area=providers pr=2751 -->
+- The command palette keeps its order, says when nothing matches and keeps date words when a note changes type. <!-- gb area=app -->
+
 ## Goodboy v0.55.0
 
 The Lead asks for a heavy, standard or light agent, and Models lists your models by weight.
