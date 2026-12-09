@@ -1,5 +1,4 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ProviderDisplayInfo } from '../features/providers/providers';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -898,15 +897,15 @@ describe('sendTurn, resolver config (provider pin + effort)', () => {
       agentModelOverride: {},
       agentKindOverride: {},
       transcripts: { [AGENT_A]: [] },
-      providers: [
-        {
-          id: 'anthropic',
-          binary: 'claude',
-          connection: 'connected',
-          name: 'Claude',
-          installation: 'installed',
-        } as never,
-      ],
+      providers: ['anthropic', 'codex'].map(
+        (id) =>
+          ({
+            id,
+            binary: id === 'anthropic' ? 'claude' : id,
+            connection: 'connected',
+            installation: 'installed',
+          }) as never,
+      ),
       authResults: {
         anthropic: { state: 'connected', identity: 'test' },
         codex: { state: 'connected', identity: 'test' },
@@ -1730,14 +1729,6 @@ describe('sendTurn, resolver config (provider pin + effort)', () => {
       },
     };
     useAppStore.setState({
-      providers: [
-        ...useAppStore.getState().providers,
-        ...useAppStore.getState().providers.map((provider): ProviderDisplayInfo => ({
-          ...provider,
-          id: 'codex',
-          binary: 'codex',
-        })),
-      ],
       sessions: [buildWorkflowSession({ workflowRunId, workflowId })],
       sessionPhaseRuns: { [SESSION_ID]: [agent] },
       phaseTemplates: {
@@ -1789,14 +1780,6 @@ describe('sendTurn, resolver config (provider pin + effort)', () => {
       },
     };
     useAppStore.setState({
-      providers: [
-        ...useAppStore.getState().providers,
-        ...useAppStore.getState().providers.map((provider): ProviderDisplayInfo => ({
-          ...provider,
-          id: 'codex',
-          binary: 'codex',
-        })),
-      ],
       sessions: [buildWorkflowSession({ workflowRunId, workflowId })],
       sessionPhaseRuns: { [SESSION_ID]: [agent] },
       phaseTemplates: {
