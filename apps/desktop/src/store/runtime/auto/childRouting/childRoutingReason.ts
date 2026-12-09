@@ -33,7 +33,7 @@ type HeadParams = {
   readonly candidate: Candidate;
 };
 
-const headOf = ({ candidate }: HeadParams): string => {
+const reasonHeadOf = ({ candidate }: HeadParams): string => {
   const weight = candidate.weight ?? null;
   const effort = effortWordOf({ effort: candidate.effort });
   return [
@@ -98,7 +98,7 @@ type LineParams = RuleParams & {
 
 const decisionLineOf = ({ candidate, list, ignoredEffort }: LineParams): string =>
   [
-    `${headOf({ candidate })}.`,
+    `${reasonHeadOf({ candidate })}.`,
     placeLineOf({ candidate, list }),
     effortLineOf({ candidate, ignoredEffort }),
   ]

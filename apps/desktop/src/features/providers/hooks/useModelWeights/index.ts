@@ -31,7 +31,7 @@ type WriteParams = ModelParams & {
   readonly weight: WeightClass | null;
 };
 
-const idOf = ({ provider, key }: ModelParams): string => `${provider}:${key}`;
+const weightIdOf = ({ provider, key }: ModelParams): string => `${provider}:${key}`;
 
 const shippedWeightOf = ({ provider, key }: ModelParams): WeightClass | null => {
   const model = MODEL_CATALOGS[provider].find((entry) => entry.key === key);
@@ -58,7 +58,7 @@ export const useModelWeights = ({ workspaceId }: Params) => {
 
   const write = ({ provider, key, weight }: WriteParams) => {
     const current = useAppStore.getState().workspaceOverrides[workspaceId]?.modelWeights ?? {};
-    const id = idOf({ provider, key });
+    const id = weightIdOf({ provider, key });
     const rest = Object.fromEntries(Object.entries(current).filter(([held]) => held !== id));
     const next = weight === null ? rest : { ...rest, [id]: weight };
     return writeWeights({ next: Object.keys(next).length > 0 ? next : null });

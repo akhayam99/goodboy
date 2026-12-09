@@ -22,7 +22,7 @@ type LineParams = {
   readonly weight: string;
 };
 
-const lineOf = ({ menu, weight }: LineParams): string =>
+const weightLineOf = ({ menu, weight }: LineParams): string =>
   menu.split('\n').find((line) => line.startsWith(weight)) ?? '';
 
 describe('the weights menu of a Lead turn', () => {
@@ -34,13 +34,13 @@ describe('the weights menu of a Lead turn', () => {
       .map((line) => line.split(' ')[0]);
 
     expect(weights).toEqual(['heavy', 'standard', 'light']);
-    expect(lineOf({ menu, weight: 'heavy' })).toContain('default effort high');
-    expect(lineOf({ menu, weight: 'standard' })).toContain('default effort medium');
-    expect(lineOf({ menu, weight: 'light' })).toContain('default effort medium');
+    expect(weightLineOf({ menu, weight: 'heavy' })).toContain('default effort high');
+    expect(weightLineOf({ menu, weight: 'standard' })).toContain('default effort medium');
+    expect(weightLineOf({ menu, weight: 'light' })).toContain('default effort medium');
   });
 
   it('names a model of each weight on each provider that can run, with the room it has', () => {
-    const heavy = lineOf({ menu: weightsMenuOf({ inputs: inputsOf() }), weight: 'heavy' });
+    const heavy = weightLineOf({ menu: weightsMenuOf({ inputs: inputsOf() }), weight: 'heavy' });
 
     expect(heavy).toContain('on Claude');
     expect(heavy).toContain('on Codex');
@@ -58,7 +58,7 @@ describe('the weights menu of a Lead turn', () => {
 
   it('says a provider at its limit is out of room and lists no effort for it', () => {
     const menu = weightsMenuOf({ inputs: inputsOf({ over: { coolingDown: ['codex'] } }) });
-    const heavy = lineOf({ menu, weight: 'heavy' });
+    const heavy = weightLineOf({ menu, weight: 'heavy' });
 
     expect(heavy).toContain('Codex is cooling down after a limit.');
     expect(heavy).not.toContain('on Codex');
@@ -67,7 +67,7 @@ describe('the weights menu of a Lead turn', () => {
   it('says so when no model of a weight can run now', () => {
     const menu = weightsMenuOf({ inputs: inputsOf({ over: { connected: [] } }) });
 
-    expect(lineOf({ menu, weight: 'heavy' })).toContain('no model can run now');
+    expect(weightLineOf({ menu, weight: 'heavy' })).toContain('no model can run now');
   });
 
   it('never lists a provider that is not connected', () => {

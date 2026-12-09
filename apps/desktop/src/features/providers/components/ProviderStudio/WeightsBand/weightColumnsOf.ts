@@ -73,15 +73,15 @@ type ColumnParams = Pick<Params, 'standing'> & {
   readonly providers: ReadonlyArray<WeightProvider>;
 };
 
-const nameOf = ({ model }: Pick<RowParams, 'model'>): string => {
+const columnNameOf = ({ model }: Pick<RowParams, 'model'>): string => {
   const { group, checkpoint } = model.presentation;
   return checkpoint == null ? group : `${group} ${checkpoint}`;
 };
 
-const rowOf = ({ model, newest, hidden, weights }: RowParams): WeightRow => ({
+const columnRowOf = ({ model, newest, hidden, weights }: RowParams): WeightRow => ({
   provider: model.provider,
   key: model.key,
-  name: nameOf({ model }),
+  name: columnNameOf({ model }),
   version: model.presentation.version,
   isThinker: catalogDescriptor({ model }).thinkerOnly,
   isOn: !isModelHidden({ provider: model.provider, hidden, key: model.key }),
@@ -102,7 +102,7 @@ const compareRows = ({ left, right }: CompareParams): number => {
   return right.version.localeCompare(left.version, 'en', { numeric: true });
 };
 
-const providerOf = ({
+const columnProviderOf = ({
   provider,
   weight,
   newest,
@@ -111,7 +111,7 @@ const providerOf = ({
 }: ProviderParams): WeightProvider => {
   const catalog: ReadonlyArray<CatalogModel> = MODEL_CATALOGS[provider];
   const rows = catalog
-    .map((model) => rowOf({ model, newest, hidden, weights }))
+    .map((model) => columnRowOf({ model, newest, hidden, weights }))
     .filter((row) => row.weight === weight);
   return {
     provider,
@@ -157,7 +157,13 @@ export const weightColumnsOf = ({
       standing,
       providers: providers
         .map((provider) =>
-          providerOf({ provider, weight, hidden, weights, newest: newestOf.get(provider) ?? [] }),
+          columnProviderOf({
+            provider,
+            weight,
+            hidden,
+            weights,
+            newest: newestOf.get(provider) ?? [],
+          }),
         )
         .filter((entry) => entry.current.length + entry.older.length > 0),
     }),

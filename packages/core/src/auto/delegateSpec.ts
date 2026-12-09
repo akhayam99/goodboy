@@ -106,7 +106,7 @@ type EffortParams = {
 
 type EffortOutcome = Readonly<{ effort: string | null; ignoredEffort?: string }>;
 
-const effortOf = ({ value }: EffortParams): EffortOutcome => {
+const specEffortOf = ({ value }: EffortParams): EffortOutcome => {
   const text = clippedTextOf({ value, max: DELEGATE_FIELD_CHARS });
   if (text === null) {
     return { effort: null };
@@ -230,7 +230,7 @@ const retryChild = ({ raw, slot, retryOf }: RetryChildParams): ChildOutcome => {
       roleReason: null,
       provider: clippedTextOf({ value: raw['provider'], max: DELEGATE_FIELD_CHARS }),
       model: clippedTextOf({ value: raw['model'], max: DELEGATE_FIELD_CHARS }),
-      ...effortOf({ value: raw['effort'] }),
+      ...specEffortOf({ value: raw['effort'] }),
       modelReason: modelReasonOf({ value: raw['modelReason'] }),
       taskType: null,
       difficulty: null,
@@ -321,7 +321,7 @@ const parseChild = ({ raw, slot }: ChildParams): ChildOutcome => {
       roleReason: clippedTextOf({ value: raw['roleReason'], max: DELEGATE_REASON_CHARS }),
       provider: clippedTextOf({ value: raw['provider'], max: DELEGATE_FIELD_CHARS }),
       model: clippedTextOf({ value: raw['model'], max: DELEGATE_FIELD_CHARS }),
-      ...effortOf({ value: raw['effort'] }),
+      ...specEffortOf({ value: raw['effort'] }),
       modelReason: modelReasonOf({ value: raw['modelReason'] }),
       taskType: clippedTextOf({ value: raw['taskType'], max: DELEGATE_FIELD_CHARS }),
       difficulty: clippedTextOf({

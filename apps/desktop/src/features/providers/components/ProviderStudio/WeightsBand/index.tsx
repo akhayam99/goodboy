@@ -6,6 +6,7 @@ import type { ProviderId, WorkspaceId } from '@goodboy/types';
 import { Band, Button, ICON_SIZE } from '@goodboy/ui';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '../../../../../store';
+import { usePendingAction } from '../../../../../shared/hooks/usePendingAction';
 import { useModelWeights } from '../../../hooks/useModelWeights';
 import { useProviderPolicy } from '../../../hooks/useProviderPolicy';
 import { actionButtonLookOf } from '../../../../actions/actionButtonLookOf';
@@ -17,6 +18,8 @@ import { weightColumnsOf, type ProviderStanding } from './weightColumnsOf';
 type Props = {
   readonly workspaceId: WorkspaceId;
 };
+
+const RESET_KEY = 'reset-weights';
 
 const HINT =
   'The Lead asks for a weight, never a model. Goodboy picks a model of that weight that has room. Move a model to change its weight, or switch it off.';
@@ -33,6 +36,7 @@ export const WeightsBand = ({ workspaceId }: Props) => {
   );
   const { rows } = useProviderPolicy({ workspaceId });
   const { weights, hidden, error, move, restore, reset, setOn } = useModelWeights({ workspaceId });
+  const { pendingKeys, run } = usePendingAction({ workspaceId });
 
   const standing = useMemo(
     () =>
@@ -64,7 +68,14 @@ export const WeightsBand = ({ workspaceId }: Props) => {
             <Button
               size="sm"
               {...actionButtonLookOf({ verb: 'modelWeights.reset', variant: 'ghost' })}
-              onClick={() => void reset()}
+              disabled={pendingKeys.has(RESET_KEY)}
+              onClick={() =>
+                void run({
+                  key: RESET_KEY,
+                  failureTitle: 'Could not reset the weights',
+                  task: reset,
+                })
+              }
             >
               <RotateCcw size={ICON_SIZE.row} aria-hidden />
               Reset to shipped weights

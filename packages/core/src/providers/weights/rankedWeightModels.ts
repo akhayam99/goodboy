@@ -39,7 +39,7 @@ type RankParams = {
   readonly ladderKeys: ReadonlyArray<string>;
 };
 
-const rankOf = ({ model, ladderKeys }: RankParams): ReadonlyArray<number> => {
+const weightRankOf = ({ model, ladderKeys }: RankParams): ReadonlyArray<number> => {
   const descriptor = catalogDescriptor({ model });
   const named = ladderKeys.indexOf(model.key);
   return [
@@ -82,7 +82,7 @@ export const rankedWeightModels = ({
         !isModelHidden({ provider, hidden, key: model.key }) &&
         isChoiceUsable({ provider, choice: { key: model.key }, context }),
     )
-    .map((model) => ({ model, rank: rankOf({ model, ladderKeys }) }))
+    .map((model) => ({ model, rank: weightRankOf({ model, ladderKeys }) }))
     .sort((left, right) => compareRanks({ left: left.rank, right: right.rank }))
     .map((entry) => entry.model);
 };

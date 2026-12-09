@@ -30,7 +30,7 @@ type EntryParams = {
   readonly row: Candidate;
 };
 
-const entryOf = ({ row }: EntryParams): string => {
+const weightEntryOf = ({ row }: EntryParams): string => {
   const label =
     catalogModelForId({ provider: row.provider, modelId: row.model })?.label ?? row.model;
   const levels = modelEffortLevels({ model: row.model, provider: row.provider });
@@ -44,7 +44,7 @@ type LineParams = {
   readonly weight: WeightClass;
 };
 
-const lineOf = ({ inputs, weight }: LineParams): string => {
+const weightLineOf = ({ inputs, weight }: LineParams): string => {
   const list = buildCandidates({
     inputs,
     need: { role: MENU_ROLE, size: null, scope: 'helper', weight, effort: null },
@@ -63,7 +63,7 @@ const lineOf = ({ inputs, weight }: LineParams): string => {
   }
   const fallback = defaultEffortForWeight({ weight, provider: first.provider });
   return [
-    `${weight} (default effort ${fallback}): ${runnable.map((row) => entryOf({ row })).join('; ')}.`,
+    `${weight} (default effort ${fallback}): ${runnable.map((row) => weightEntryOf({ row })).join('; ')}.`,
     ...blocked,
   ].join(' ');
 };
@@ -75,5 +75,5 @@ type Params = {
 export const weightsMenuOf = ({ inputs }: Params): string =>
   [
     'WEIGHTS RIGHT NOW. Ask for a weight; the app picks a model of that weight and uses the effort you ask for among the efforts that model offers, or the default of the weight. A writer runs on Claude and Codex only. A reviewer and a planner are standard with effort high; a large diff is heavy.',
-    ...MENU_WEIGHTS.map((weight) => lineOf({ inputs, weight })),
+    ...MENU_WEIGHTS.map((weight) => weightLineOf({ inputs, weight })),
   ].join('\n');

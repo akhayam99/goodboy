@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@goodboy/ui';
-import { useSettingRowAnchor } from '../../../../settings/hooks/useSettingRowAnchor';
+import { useSettingRowAnchor } from '../../../../settings/settingRowAnchor';
 
 type Props = {
   readonly rowKey: string;

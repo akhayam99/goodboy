@@ -63,7 +63,7 @@ type ProviderOfParams = {
   readonly value: string;
 };
 
-const providerOf = ({ value }: ProviderOfParams): ProviderId =>
+const childProviderOf = ({ value }: ProviderOfParams): ProviderId =>
   PROVIDER_IDS.find((candidate) => candidate === value) ?? 'anthropic';
 
 type ScopeParams = {
@@ -132,7 +132,7 @@ const scopeOf = ({ state, request, session, nowMs }: ScopeParams): Scope => {
   });
   return {
     availability,
-    defaultProvider: providerOf({
+    defaultProvider: childProviderOf({
       value: session.providerOverride ?? session.providerPreference.defaultProvider,
     }),
     refusal: ({ weight, offer }: RefusalParams) => ({

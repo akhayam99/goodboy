@@ -19,7 +19,7 @@ type KeyParams = {
 
 type EntriesParams = Pick<Props, 'row' | 'onMove' | 'onReset'>;
 
-const entriesOf = ({ row, onMove, onReset }: EntriesParams): ReadonlyArray<MenuEntry> => {
+const menuEntriesOf = ({ row, onMove, onReset }: EntriesParams): ReadonlyArray<MenuEntry> => {
   const moves = WEIGHT_ORDER.filter((weight) => weight !== row.weight).map((weight): MenuEntry => ({
     kind: 'item',
     key: weight,
@@ -73,7 +73,7 @@ export const WeightModelRow = ({ row, isDisabled, onMove, onReset, onSwitch }: P
       </span>
       <OverflowMenu
         label={`Move ${label}`}
-        entries={entriesOf({ row, onMove, onReset })}
+        entries={menuEntriesOf({ row, onMove, onReset })}
         disabled={isDisabled}
       />
       <Switch
