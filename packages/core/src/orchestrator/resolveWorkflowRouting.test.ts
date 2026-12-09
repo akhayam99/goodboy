@@ -423,7 +423,7 @@ describe('resolveWorkflowRouting effort', () => {
     expect(decision.selected).toEqual({
       provider: 'anthropic',
       model: 'sonnet-5',
-      effort: 'medium',
+      effort: 'high',
     });
   });
 
