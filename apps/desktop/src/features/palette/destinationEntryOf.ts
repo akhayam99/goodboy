@@ -12,11 +12,11 @@ type Params = {
   readonly destination: LensDestination;
 };
 
-type NounParams = {
+type PhraseNameParams = {
   readonly name: string;
 };
 
-const nounOf = ({ name }: NounParams): string =>
+const phraseNameOf = ({ name }: PhraseNameParams): string =>
   name === NAMES.runsRunning ? `${name.charAt(0).toLowerCase()}${name.slice(1)}` : name;
 
 export const destinationEntryOf = ({ sessionId, destination }: Params): PaletteEntry => {
@@ -24,7 +24,7 @@ export const destinationEntryOf = ({ sessionId, destination }: Params): PaletteE
   const verb = isProviderListLens({ lens: destination.lens }) ? 'Link work from' : 'Open';
   return {
     key: `lens:${destination.pane ?? destination.lens ?? 'overview'}`,
-    label: `${verb} ${nounOf({ name })}`,
+    label: `${verb} ${phraseNameOf({ name })}`,
     kind: 'page',
     group: 'action',
     icon: destinationIconOf({ destination }),

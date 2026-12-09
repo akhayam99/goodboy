@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ChevronRight } from '@goodboy/ui/icons';
-import { ICON_SIZE, ROW_HOVER, cn } from '@goodboy/ui';
+import { ICON_SIZE, ROW_HOVER, Tooltip, cn } from '@goodboy/ui';
 import type { MonitorProcess, PortRow } from '@goodboy/core/monitoring';
 import { processFoldKey } from '../../../../store/slices/monitoring-view/processFoldKey';
 import { useMonitoringFold } from '../../hooks/useMonitoringFold';
@@ -55,15 +55,16 @@ export const SharedProcessRow = ({ layer, pid, rows, process, now, renderRow }: 
               isOpen && 'rotate-90',
             )}
           />
-          <span
-            title={portListText({ ports, max: ports.length })}
-            className={cn(
-              'min-w-0 truncate tabular-nums text-foreground',
-              isPortColumnShown({ columns, column: 'label' }) && 'col-span-2',
-            )}
-          >
-            {portListText({ ports, max: PORTS_SHOWN })}
-          </span>
+          <Tooltip content={portListText({ ports, max: ports.length })}>
+            <span
+              className={cn(
+                'min-w-0 truncate tabular-nums text-foreground',
+                isPortColumnShown({ columns, column: 'label' }) && 'col-span-2',
+              )}
+            >
+              {portListText({ ports, max: PORTS_SHOWN })}
+            </span>
+          </Tooltip>
           <OwnerCell row={first} />
           <ProcessCell
             name={processName}

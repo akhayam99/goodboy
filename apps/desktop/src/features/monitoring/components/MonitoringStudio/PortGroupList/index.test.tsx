@@ -3,8 +3,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import type { PortRow } from '@goodboy/core/monitoring';
-import type { GroupedPortRows } from '../../groupPortRows';
-import { PortGroupList } from './PortGroupList';
+import type { GroupedPortRows } from '../../../groupPortRows';
+import { PortGroupList } from '.';
 
 afterEach(cleanup);
 

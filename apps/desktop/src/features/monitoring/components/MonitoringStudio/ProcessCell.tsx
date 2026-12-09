@@ -1,4 +1,4 @@
-import { cn } from '@goodboy/ui';
+import { cn, Tooltip } from '@goodboy/ui';
 import { MiddleText } from '../../../../shared/components/MiddleText';
 import { MIDDLE_TAIL } from '../../middleTail';
 import { processCellTitle } from '../../processCellTitle';
@@ -25,25 +25,26 @@ export const ProcessCell = ({ name, pid, toggleLabel, isOpen, onToggle }: Props)
   );
   if (toggleLabel === undefined || onToggle === undefined) {
     return (
-      <div title={title} className="flex min-w-0 items-center gap-1 overflow-hidden">
-        {content}
-      </div>
+      <Tooltip content={title}>
+        <div className="flex min-w-0 items-center gap-1 overflow-hidden">{content}</div>
+      </Tooltip>
     );
   }
   return (
-    <button
-      type="button"
-      title={title}
-      aria-label={toggleLabel}
-      aria-expanded={isOpen === true}
-      className={cn(
-        'flex min-w-0 items-center gap-1 overflow-hidden text-left focus-visible:outline-none',
-        'after:absolute after:inset-0 after:rounded-md after:content-[""]',
-        'focus-visible:after:ring-2 focus-visible:after:ring-focus-ring',
-      )}
-      onClick={onToggle}
-    >
-      {content}
-    </button>
+    <Tooltip content={title}>
+      <button
+        type="button"
+        aria-label={toggleLabel}
+        aria-expanded={isOpen === true}
+        className={cn(
+          'flex min-w-0 items-center gap-1 overflow-hidden text-left focus-visible:outline-none',
+          'after:absolute after:inset-0 after:rounded-md after:content-[""]',
+          'focus-visible:after:ring-2 focus-visible:after:ring-focus-ring',
+        )}
+        onClick={onToggle}
+      >
+        {content}
+      </button>
+    </Tooltip>
   );
 };
