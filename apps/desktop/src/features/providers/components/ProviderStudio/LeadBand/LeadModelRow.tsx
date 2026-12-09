@@ -39,11 +39,11 @@ export const LeadModelRow = ({ workspaceId, connectedProviderIds }: Props) => {
         connectedProviders={offered}
         provider={preference?.providerId ?? resolution.provider}
         model={preference?.model ?? ''}
-        effort={{ editable: false, value: resolution.effort }}
+        effort={{ editable: false, value: resolution.effort ?? undefined }}
         recommendation={{
           provider: auto.provider,
           model: auto.model,
-          effort: auto.effort,
+          effort: auto.effort ?? undefined,
         }}
         recommendationKind="auto"
         autoTrigger="resolved"
@@ -60,7 +60,7 @@ export const LeadModelRow = ({ workspaceId, connectedProviderIds }: Props) => {
             role: 'auto',
             preference: roleModelSetPreference({
               choices: [{ providerId: route.provider, model: route.model }],
-              effort: auto.effort,
+              effort: auto.effort ?? route.effort,
             }),
           });
         }}

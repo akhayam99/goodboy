@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ProviderId } from '@goodboy/types';
+import type { CatalogModel, ProviderId } from '@goodboy/types';
 import { MODEL_CATALOGS } from '../catalogs';
 import { latestInGroup } from '../latestInGroup';
 import { defaultHiddenModels } from './defaultHiddenModels';
@@ -45,7 +45,8 @@ describe('newestModelKeys', () => {
   it('never turns on a legacy model, and the newest has the highest order of its line', () => {
     for (const provider of LEAD_PROVIDERS) {
       for (const key of newestModelKeys({ provider })) {
-        const model = MODEL_CATALOGS[provider].find((candidate) => candidate.key === key);
+        const catalog: ReadonlyArray<CatalogModel> = MODEL_CATALOGS[provider];
+        const model = catalog.find((candidate) => candidate.key === key);
         expect(model?.legacy, `${provider}:${key}`).not.toBe(true);
         const line = latestInGroup({
           provider,

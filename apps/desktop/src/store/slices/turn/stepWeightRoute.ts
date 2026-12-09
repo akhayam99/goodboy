@@ -63,7 +63,8 @@ export const stepWeightRoute = async ({
     model: step.modelOverride,
     overrides: inputs.modelWeights ?? null,
   });
-  const asked: EffortLevel | null = isEffortLevel(step.effort) ? step.effort : null;
+  const asked: EffortLevel | null =
+    step.effort != null && isEffortLevel(step.effort) ? step.effort : null;
   const resolution = resolveWeight({
     inputs,
     need: { role: step.role ?? 'custom', scope: 'step' },

@@ -80,7 +80,7 @@ const weightedStepRouting = ({ step, role, auto }: WeightedParams): StepRouting 
     inputs: { ...auto, rule: 'order' },
     need: { role, scope: 'step' },
     weight,
-    effort: isEffortLevel(step.effort) ? step.effort : null,
+    effort: step.effort != null && isEffortLevel(step.effort) ? step.effort : null,
   });
   if (resolution.kind === 'refused') {
     return null;

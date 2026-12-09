@@ -22,7 +22,7 @@ describe('model visibility', () => {
     const hidden = parseHiddenModels(null);
     expect(hidden).toEqual(defaultHiddenModels());
     for (const [provider, keys] of Object.entries(legacyHiddenModels())) {
-      expect(hidden[provider as ProviderId]).toEqual(expect.arrayContaining(keys));
+      expect(hidden[provider as ProviderId]).toEqual(expect.arrayContaining([...keys]));
     }
   });
 
