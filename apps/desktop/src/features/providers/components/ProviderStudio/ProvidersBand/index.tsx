@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { PlaceSkeleton } from '../../../../../shared/components/PlaceSkeleton';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../../shared/components/conceptIcons';
 import { useAppStore } from '../../../../../store';
+import { NAMES } from '../../../../../shared/utils/names';
 import { actionButtonLookOf } from '../../../../actions/actionButtonLookOf';
 import { openConnection } from '../../../../connections/openConnection';
 import { SettingRow } from '../../../../settings/settingRow';
@@ -15,8 +16,7 @@ type Props = {
   readonly workspaceId: WorkspaceId;
 };
 
-const HINT =
-  'The Lead takes the first provider in this order that has room. One past 80% of its limit goes after the others.';
+const HINT = 'The Lead takes the first provider here that has room.';
 
 export const ProvidersBand = ({ workspaceId }: Props) => {
   const connected = useAppStore(
@@ -59,7 +59,7 @@ export const ProvidersBand = ({ workspaceId }: Props) => {
           {groups.notConnected.length === 0 ? null : (
             <ProviderFold
               title="Not connected"
-              note="Connect them in Connections"
+              note={`Connect them in ${NAMES.accounts}`}
               providers={groups.notConnected}
               countLabel={`${groups.notConnected.length}`}
               footer={
@@ -68,7 +68,7 @@ export const ProvidersBand = ({ workspaceId }: Props) => {
                   {...actionButtonLookOf({ verb: 'connections.open', variant: 'ghost' })}
                   onClick={() => openConnection({ focus: null })}
                 >
-                  Open Connections
+                  Open {NAMES.accounts}
                 </Button>
               }
             />

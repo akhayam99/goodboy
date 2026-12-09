@@ -21,8 +21,7 @@ type Props = {
 
 const RESET_KEY = 'reset-weights';
 
-const HINT =
-  'The Lead asks for a weight, never a model. Goodboy picks a model of that weight that has room. Move a model to change its weight, or switch it off.';
+const HINT = 'Move a model to change its weight, or switch it off.';
 
 export const WeightsBand = ({ workspaceId }: Props) => {
   const [chosen, setChosen] = useState<ReadonlyArray<ProviderId>>([]);
@@ -72,7 +71,7 @@ export const WeightsBand = ({ workspaceId }: Props) => {
               onClick={() =>
                 void run({
                   key: RESET_KEY,
-                  failureTitle: 'Could not reset the weights',
+                  failureTitle: "Couldn't reset the weights",
                   task: reset,
                 })
               }

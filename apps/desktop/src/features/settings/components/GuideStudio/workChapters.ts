@@ -86,7 +86,7 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Models by weight',
-        desc: 'Heavy, Standard and Light list your models. Move one between them, or turn one off. The Lead asks for a weight and an effort, and Goodboy picks the model.',
+        desc: 'Heavy, Standard and Light list your models. Move one between them, or turn one off. The Lead asks for a weight and an effort, and the app picks the model.',
       },
       {
         term: 'Fallback',

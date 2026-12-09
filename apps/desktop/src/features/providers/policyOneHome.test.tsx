@@ -123,7 +123,7 @@ describe('the Providers group', () => {
     list.getByText('Gemini');
     list.getByText('Copilot');
     expect(list.queryByText('Claude')).toBeNull();
-    screen.getByRole('button', { name: 'Open Connections' });
+    screen.getByRole('button', { name: 'Open Accounts' });
   });
 
   it('writes the new state to the provider pool when a provider is turned off', async () => {

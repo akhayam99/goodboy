@@ -1,5 +1,6 @@
 import { SegmentedTabs } from '@goodboy/ui';
-import type { EffortLevel, ModelWeights, ProviderId, StepSize, WeightClass } from '@goodboy/types';
+import type { EffortLevel, ProviderId, StepSize } from '@goodboy/types';
+import type { ModelWeights, WeightClass } from '@goodboy/types/weights';
 import type { StepDraft } from '../../engine';
 import { effortsOfWeight } from '../../engine/effortsOfWeight';
 import { stepSizeOfWeight } from '../../engine/stepSizeOfWeight';
@@ -78,12 +79,12 @@ export const StepModelFields = ({
         )}
         {source === 'role' ? (
           <p data-testid="step-follows-role" className="text-meta text-muted-foreground">
-            {`Follows the ${ROLE_LABEL[step.role]} role, a ${weight} weight. Goodboy picks the model when the step runs.`}
+            {`Follows the ${ROLE_LABEL[step.role]} role, a ${weight} weight. The model is picked when the step runs.`}
           </p>
         ) : null}
         {source === 'step' ? (
           <p data-testid="step-weight-note" className="text-meta text-muted-foreground">
-            {`Goodboy picks a ${weight} model when the step runs.`}
+            {`A ${weight} model is picked when the step runs.`}
           </p>
         ) : null}
         {source === 'pin' ? (

@@ -133,15 +133,16 @@ describe('Models by weight', () => {
   it('moves a model to another weight and stores it for this workspace', async () => {
     render(<WeightsBand workspaceId={WORKSPACE.id} />);
 
-    fireEvent.click(column({ name: 'Heavy' }).getByRole('button', { name: 'Move Opus 5.5' }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Move to Light' }));
+    fireEvent.click(
+      column({ name: 'Heavy' }).getByRole('button', { name: 'Move Opus 5.5 to Standard' }),
+    );
 
     await waitFor(() =>
       expect(useAppStore.getState().workspaceOverrides[WORKSPACE.id]?.modelWeights).toEqual({
-        'anthropic:opus-5.5': 'light',
+        'anthropic:opus-5.5': 'standard',
       }),
     );
-    column({ name: 'Light' }).getByRole('switch', { name: 'Use Opus 5.5' });
+    column({ name: 'Standard' }).getByRole('switch', { name: 'Use Opus 5.5' });
     expect(column({ name: 'Heavy' }).queryByRole('switch', { name: 'Use Opus 5.5' })).toBeNull();
   });
 
@@ -175,8 +176,11 @@ describe('Models by weight', () => {
     });
     render(<WeightsBand workspaceId={WORKSPACE.id} />);
 
-    fireEvent.click(column({ name: 'Light' }).getByRole('button', { name: 'Move Opus 5.5' }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Back to shipped weight' }));
+    fireEvent.click(
+      column({ name: 'Light' }).getByRole('button', {
+        name: 'Put Opus 5.5 back to its shipped weight',
+      }),
+    );
 
     await waitFor(() =>
       expect(
@@ -253,8 +257,9 @@ describe('Models by weight', () => {
     });
     render(<WeightsBand workspaceId={WORKSPACE.id} />);
 
-    fireEvent.click(column({ name: 'Heavy' }).getByRole('button', { name: 'Move Opus 5.5' }));
-    fireEvent.click(await screen.findByRole('menuitem', { name: 'Move to Light' }));
+    fireEvent.click(
+      column({ name: 'Heavy' }).getByRole('button', { name: 'Move Opus 5.5 to Standard' }),
+    );
 
     await waitFor(() => screen.getByText(/settings file is locked/));
     expect(
