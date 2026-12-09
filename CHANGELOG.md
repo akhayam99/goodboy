@@ -12,6 +12,77 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.56.0
+
+A meeting is one page, the calendar holds busy days, Monitoring replaces Ports, and Cmd+K, find and the new session page get quieter.
+
+This version updates your data in one direction. To go back to 0.55, restore the backup Goodboy made before updating.
+
+### New
+
+#### A heard call shows on the calendar
+<!-- gb area=app -->
+
+A call you transcribe outside the calendar appears at the time it really started and ended. If it overlaps an event, Goodboy attaches it there, and Undo detaches it. Rejoining the same call adds to the same capture, and two captures merge with Undo.
+
+#### One page for a meeting, and questions for its report
+<!-- gb area=app -->
+
+A meeting opens as one page with a report rail and no tabs. Ask the report a question and read the answer in sections that stay with the meeting.
+
+#### Monitoring replaces Ports
+<!-- gb area=app -->
+
+Monitoring shows totals, processes grouped by session, and CPU and disk use per folder. A hot or stuck process shows on the rail, the Now chip and the pane. Stop waits five seconds with Cancel and Stop now, and a group has Stop all.
+
+#### Select several rows, then act once
+<!-- gb area=storage -->
+
+Sweep across rows, Shift-click a range, toggle with Cmd and select all with Cmd A in the storage lists, a session's artifacts and its runs. One bar holds the verb and its confirm in place, and a delete has one Undo.
+
+#### Agents from a chip in the Lead head
+<!-- gb area=agents -->
+
+The Agents chip opens a short list with the working agents first. Show all agents opens the full list in the right rail, grouped In progress and Finished, and the chat keeps its width.
+
+### Improved
+
+#### Cmd+K and find are split and quieter
+<!-- gb area=app -->
+
+The palette has one look, one key footer and a short empty list that follows the rail order. Find is one bar for the page, the terminal and the browser, apart from search. Eight shortcuts are retired, and the shortcuts page shows the key planes with a search.
+
+#### A calmer new session page
+<!-- gb area=sessions -->
+
+Guidance is a Hint chip with a default and a text for this session. The footer has two rows, a workflow shows its steps in the picker and can be cleared, and the model is Auto, Light, Standard or Heavy. Reset sits in the page head.
+
+#### A week grid that fits busy days
+<!-- gb area=app -->
+
+Overlapping events stack, and a plus chip opens the rest in a popover. Blocks, lines and the now line are redrawn, a short block keeps its whole title, and the calendar head has three sections.
+
+#### A quieter jot popover
+<!-- gb area=app -->
+
+Kind is one control beside the field, and the preview shows only when, repo and meeting chips. Recent lists your rows with their kind and time, and the footer shows the keys.
+
+#### Motion lives in the design system
+<!-- gb area=app -->
+
+Popovers, menus and buttons share one enter, exit and press motion, and reduced motion turns it off. Drop zones are quiet and show a small live thumbnail of where a card lands.
+
+#### A pull request panel for a branch with no pull request
+<!-- gb area=review -->
+
+Drop a branch with no pull request on a side of the dock and its files and diff open there, with Back to the changes. The branch head loses Switch branch and its Start, Terminal, Browser and Ports icons.
+
+### Fixed
+
+- Dragging across storage rows no longer highlights text. <!-- gb area=storage -->
+- Monitoring columns no longer overlap, and the head stays off the rows. <!-- gb area=app -->
+- A call heard outside the calendar saves its real start and end, not the auto stop limit. <!-- gb area=app -->
+
 ## Goodboy v0.55.0
 
 The Lead asks for a heavy, standard or light agent, and Models lists your models by weight.
