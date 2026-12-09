@@ -9,9 +9,10 @@ export type HomeWidgetId =
   | 'tasksInbox'
   | 'mergedThisWeek'
   | 'longRunning'
-  | 'workflowRules'
-  | 'workspaceSetup'
-  | 'nextUp';
+  | 'nextUp'
+  | 'transcriptsToFinish'
+  | 'spaceUsed'
+  | 'branchesToClean';
 
 export type WidgetSize = 'S' | 'M' | 'L';
 
@@ -70,7 +71,7 @@ export const HOME_WIDGETS: Readonly<Record<HomeWidgetId, HomeWidgetSpec>> = {
   },
   tasksInbox: {
     id: 'tasksInbox',
-    title: NAMES.tasks,
+    title: 'New tasks',
     spans: {
       S: { cols: 1, rows: 2 },
       M: { cols: 2, rows: 3 },
@@ -96,30 +97,43 @@ export const HOME_WIDGETS: Readonly<Record<HomeWidgetId, HomeWidgetSpec>> = {
     },
     defaultSize: 'M',
   },
-  workflowRules: {
-    id: 'workflowRules',
-    title: NAMES.runDefaults,
-    spans: {
-      S: { cols: 1, rows: 2 },
-      M: { cols: 2, rows: 3 },
-    },
-    defaultSize: 'M',
-  },
-  workspaceSetup: {
-    id: 'workspaceSetup',
-    title: 'Workspace setup',
-    spans: {
-      S: { cols: 1, rows: 2 },
-      M: { cols: 2, rows: 3 },
-    },
-    defaultSize: 'M',
-  },
   nextUp: {
     id: 'nextUp',
-    title: 'Next meeting',
+    title: 'Next meetings',
+    spans: {
+      S: { cols: 1, rows: 2 },
+      M: { cols: 2, rows: 3 },
+      L: { cols: 4, rows: 3 },
+    },
+    defaultSize: 'M',
+  },
+  transcriptsToFinish: {
+    id: 'transcriptsToFinish',
+    title: 'Transcripts to finish',
+    spans: {
+      S: { cols: 1, rows: 2 },
+      M: { cols: 2, rows: 3 },
+      L: { cols: 4, rows: 3 },
+    },
+    defaultSize: 'M',
+  },
+  spaceUsed: {
+    id: 'spaceUsed',
+    title: 'Space used',
     spans: {
       S: { cols: 1, rows: 2 },
       M: { cols: 2, rows: 2 },
+      L: { cols: 4, rows: 2 },
+    },
+    defaultSize: 'M',
+  },
+  branchesToClean: {
+    id: 'branchesToClean',
+    title: 'Branches you can clean',
+    spans: {
+      S: { cols: 1, rows: 2 },
+      M: { cols: 2, rows: 2 },
+      L: { cols: 4, rows: 3 },
     },
     defaultSize: 'M',
   },
@@ -136,19 +150,20 @@ export const HOME_WIDGETS: Readonly<Record<HomeWidgetId, HomeWidgetSpec>> = {
 };
 
 export const DEFAULT_HOME_LAYOUT: ReadonlyArray<HomeWidgetId> = [
-  'sessionsToFinish',
   'needsYou',
+  'nextUp',
   'tasksInbox',
+  'transcriptsToFinish',
+  'spaceUsed',
+  'branchesToClean',
 ];
 
 export const ALL_HOME_WIDGETS: ReadonlyArray<HomeWidgetId> = [
   ...DEFAULT_HOME_LAYOUT,
+  'sessionsToFinish',
   'runningNow',
   'providerLimits',
   'spend',
   'mergedThisWeek',
   'longRunning',
-  'workflowRules',
-  'workspaceSetup',
-  'nextUp',
 ];

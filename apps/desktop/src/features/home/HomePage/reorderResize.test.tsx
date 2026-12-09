@@ -33,7 +33,7 @@ const STORED = serializeHomeLayout({
     { id: 'spend', size: 'M' },
     { id: 'providerLimits', size: 'M' },
     { id: 'tasksInbox', size: 'M' },
-    { id: 'workflowRules', size: 'M' },
+    { id: 'spaceUsed', size: 'M' },
   ],
 });
 
@@ -174,7 +174,7 @@ describe('drag reorder', () => {
 
     expect(slot('tasksInbox').hasAttribute('data-lifted')).toBe(true);
     expect(cellOf('tasksInbox').querySelector('[data-home-placeholder]')).not.toBeNull();
-    expect(order()).toEqual(['tasksInbox', 'spend', 'providerLimits', 'workflowRules']);
+    expect(order()).toEqual(['tasksInbox', 'spend', 'providerLimits', 'spaceUsed']);
     pointerUp();
     await settle();
 
@@ -183,7 +183,7 @@ describe('drag reorder', () => {
       'tasksInbox',
       'spend',
       'providerLimits',
-      'workflowRules',
+      'spaceUsed',
     ]);
     expect(slot('tasksInbox').hasAttribute('data-lifted')).toBe(false);
   });
@@ -197,7 +197,7 @@ describe('drag reorder', () => {
     await settle();
 
     expect(slot('tasksInbox').hasAttribute('data-lifted')).toBe(false);
-    expect(order()).toEqual(['spend', 'providerLimits', 'tasksInbox', 'workflowRules']);
+    expect(order()).toEqual(['spend', 'providerLimits', 'tasksInbox', 'spaceUsed']);
     expect(storySpies.setWorkspaceValue).not.toHaveBeenCalled();
   });
 
@@ -226,7 +226,7 @@ describe('drag reorder', () => {
     pointerUp();
     await settle();
 
-    expect(order()).toEqual(['spend', 'providerLimits', 'tasksInbox', 'workflowRules']);
+    expect(order()).toEqual(['spend', 'providerLimits', 'tasksInbox', 'spaceUsed']);
     expect(slot('tasksInbox').hasAttribute('data-lifted')).toBe(false);
     expect(storySpies.setWorkspaceValue).not.toHaveBeenCalled();
   });
@@ -237,14 +237,14 @@ describe('drag reorder', () => {
     pointerDown({ id: 'tasksInbox', index: 2 });
     pointerMove({ x: centerOf(0).x + 4, y: centerOf(0).y });
     fireEvent.pointerCancel(window, { pointerId: 1 });
-    expect(order()).toEqual(['spend', 'providerLimits', 'tasksInbox', 'workflowRules']);
+    expect(order()).toEqual(['spend', 'providerLimits', 'tasksInbox', 'spaceUsed']);
 
     pointerDown({ id: 'tasksInbox', index: 2 });
     pointerMove({ x: centerOf(0).x + 4, y: centerOf(0).y });
     fireEvent.blur(window);
     await settle();
 
-    expect(order()).toEqual(['spend', 'providerLimits', 'tasksInbox', 'workflowRules']);
+    expect(order()).toEqual(['spend', 'providerLimits', 'tasksInbox', 'spaceUsed']);
     expect(storySpies.setWorkspaceValue).not.toHaveBeenCalled();
   });
 
@@ -253,15 +253,15 @@ describe('drag reorder', () => {
 
     pointerDown({ id: 'tasksInbox', index: 2 });
     pointerMove({ x: centerOf(1).x, y: centerOf(1).y });
-    expect(order()).toEqual(['spend', 'tasksInbox', 'providerLimits', 'workflowRules']);
+    expect(order()).toEqual(['spend', 'tasksInbox', 'providerLimits', 'spaceUsed']);
 
     now += 30;
     pointerMove({ x: centerOf(2).x, y: centerOf(2).y });
-    expect(order()).toEqual(['spend', 'tasksInbox', 'providerLimits', 'workflowRules']);
+    expect(order()).toEqual(['spend', 'tasksInbox', 'providerLimits', 'spaceUsed']);
 
     now += 30;
     pointerMove({ x: centerOf(0).x, y: centerOf(0).y });
-    expect(order()).toEqual(['tasksInbox', 'spend', 'providerLimits', 'workflowRules']);
+    expect(order()).toEqual(['tasksInbox', 'spend', 'providerLimits', 'spaceUsed']);
 
     fireEvent.keyDown(window, { key: 'Escape' });
   });
@@ -271,13 +271,13 @@ describe('drag reorder', () => {
 
     pointerDown({ id: 'tasksInbox', index: 2 });
     pointerMove({ x: centerOf(1).x, y: centerOf(1).y });
-    expect(order()).toEqual(['spend', 'tasksInbox', 'providerLimits', 'workflowRules']);
+    expect(order()).toEqual(['spend', 'tasksInbox', 'providerLimits', 'spaceUsed']);
 
     pointerMove({ x: 700, y: 300 });
     now += 200;
     pointerMove({ x: centerOf(0).x, y: centerOf(0).y });
 
-    expect(order()).toEqual(['tasksInbox', 'spend', 'providerLimits', 'workflowRules']);
+    expect(order()).toEqual(['tasksInbox', 'spend', 'providerLimits', 'spaceUsed']);
     fireEvent.keyDown(window, { key: 'Escape' });
   });
 });
@@ -285,42 +285,42 @@ describe('drag reorder', () => {
 describe('keyboard reorder', () => {
   it('grabs with Space, moves with the arrows, drops with Space, and announces each step', async () => {
     await mount();
-    const grip = screen.getByRole('button', { name: 'Options for Tasks' });
+    const grip = screen.getByRole('button', { name: 'Options for New tasks' });
 
     fireEvent.keyDown(grip, { key: ' ' });
     const live = screen.getByRole('status', { hidden: true });
-    expect(live.textContent).toContain('Grabbed Tasks, position 3 of 4');
+    expect(live.textContent).toContain('Grabbed New tasks, position 3 of 4');
     fireEvent.keyDown(grip, { key: 'ArrowLeft' });
-    expect(order()).toEqual(['spend', 'tasksInbox', 'providerLimits', 'workflowRules']);
-    expect(live.textContent).toBe('Tasks, position 2 of 4.');
+    expect(order()).toEqual(['spend', 'tasksInbox', 'providerLimits', 'spaceUsed']);
+    expect(live.textContent).toBe('New tasks, position 2 of 4.');
     fireEvent.keyDown(grip, { key: 'Home' });
     expect(order()[0]).toBe('tasksInbox');
     fireEvent.keyDown(grip, { key: ' ' });
     await settle();
 
-    expect(live.textContent).toBe('Dropped Tasks at position 1 of 4.');
+    expect(live.textContent).toBe('Dropped New tasks at position 1 of 4.');
     expect(storySpies.setWorkspaceValue).toHaveBeenCalledTimes(1);
     expect(writtenAt(0).widgets.map((widget) => widget.id)).toEqual([
       'tasksInbox',
       'spend',
       'providerLimits',
-      'workflowRules',
+      'spaceUsed',
     ]);
   });
 
   it('restores the order on Escape and writes nothing', async () => {
     await mount();
 
-    const grip = screen.getByRole('button', { name: 'Options for Tasks' });
+    const grip = screen.getByRole('button', { name: 'Options for New tasks' });
     fireEvent.keyDown(grip, { key: ' ' });
     fireEvent.keyDown(grip, { key: 'End' });
     expect(order()[3]).toBe('tasksInbox');
     fireEvent.keyDown(window, { key: 'Escape' });
     await settle();
 
-    expect(order()).toEqual(['spend', 'providerLimits', 'tasksInbox', 'workflowRules']);
+    expect(order()).toEqual(['spend', 'providerLimits', 'tasksInbox', 'spaceUsed']);
     expect(screen.getByRole('status', { hidden: true }).textContent).toBe(
-      'Cancelled. Tasks is back at position 3 of 4.',
+      'Cancelled. New tasks is back at position 3 of 4.',
     );
     expect(storySpies.setWorkspaceValue).not.toHaveBeenCalled();
   });
@@ -331,13 +331,13 @@ describe('keyboard reorder', () => {
     fireEvent.contextMenu(slot('providerLimits'));
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Move later' }));
 
-    expect(order()).toEqual(['spend', 'tasksInbox', 'providerLimits', 'workflowRules']);
+    expect(order()).toEqual(['spend', 'tasksInbox', 'providerLimits', 'spaceUsed']);
     await waitFor(() => expect(storySpies.setWorkspaceValue).toHaveBeenCalledTimes(1));
     await act(async () => {
       await store.getState().undoLastOperation({});
     });
 
-    expect(order()).toEqual(['spend', 'providerLimits', 'tasksInbox', 'workflowRules']);
+    expect(order()).toEqual(['spend', 'providerLimits', 'tasksInbox', 'spaceUsed']);
     await waitFor(() => expect(storySpies.setWorkspaceValue).toHaveBeenCalledTimes(2));
   });
 });
@@ -377,14 +377,14 @@ describe('resize', () => {
   it('offers only the sizes a card has, in the menu, and resizes from it', async () => {
     await mount();
 
-    fireEvent.contextMenu(slot('workflowRules'));
+    fireEvent.contextMenu(slot('tasksInbox'));
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Size' }));
 
     await screen.findByRole('menuitemradio', { name: 'Medium' });
     expect(screen.queryByRole('menuitemradio', { name: 'Large' })).toBeNull();
     fireEvent.click(screen.getByRole('menuitemradio', { name: 'Small' }));
     await waitFor(() => expect(storySpies.setWorkspaceValue).toHaveBeenCalledTimes(1));
-    expect(writtenAt(0).widgets.find((widget) => widget.id === 'workflowRules')?.size).toBe('S');
+    expect(writtenAt(0).widgets.find((widget) => widget.id === 'tasksInbox')?.size).toBe('S');
   });
 
   it('snaps while dragging the corner, and Escape gives the size back and writes nothing', async () => {

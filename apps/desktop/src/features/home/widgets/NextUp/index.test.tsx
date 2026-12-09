@@ -124,19 +124,47 @@ describe('NextUp', () => {
     stubStoryInvoke({ calendar_list_events: () => listed({ items: [] }) });
     mount();
 
-    await screen.findByText('No meeting left today.');
+    await screen.findByText('No meeting in the next days.');
     fireEvent.click(screen.getByRole('button', { name: 'Open Calendar' }));
 
     expect(store.getState().calendarShownDay).toBe(TODAY);
-    expect(screen.queryByRole('button', { name: 'Join call' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Join call for payments-api review' })).toBeNull();
   });
 
-  it('says plainly there is no meeting left today', async () => {
+  it('asks to connect a calendar when none is connected', async () => {
+    mount();
+
+    await screen.findByText('No calendar connected.');
+    screen.getByRole('button', { name: 'Connect a calendar' });
+  });
+
+  it('lists up to three meetings in order, naming the day of a later one', async () => {
+    await connect();
+    stubStoryInvoke({
+      calendar_list_events: () =>
+        listed({
+          items: [
+            REVIEW,
+            eventOf({ id: 'ledger-core sync', startsIn: 120 }),
+            eventOf({ id: 'Acme planning', startsIn: 24 * 60 + 30 }),
+            eventOf({ id: 'Northwind retro', startsIn: 25 * 60 }),
+          ],
+        }),
+    });
+    mount();
+
+    await screen.findByText('payments-api review');
+    screen.getByText('ledger-core sync');
+    screen.getByText('Acme planning');
+    expect(screen.queryByText('Northwind retro')).toBeNull();
+  });
+
+  it('says plainly there is no meeting in the next days', async () => {
     await connect();
     stubStoryInvoke({ calendar_list_events: () => listed({ items: [] }) });
     mount();
 
-    await screen.findByText('No meeting left today.');
+    await screen.findByText('No meeting in the next days.');
   });
 
   it('shows the next meeting and when it starts, with no line about sessions', async () => {
@@ -148,9 +176,9 @@ describe('NextUp', () => {
     mount();
 
     await screen.findByText('payments-api review');
-    screen.getByText('in 25m · 10:25');
+    screen.getByText('10:25');
     expect(screen.queryByText(/need you/)).toBeNull();
-    screen.getByRole('button', { name: 'Join call' });
+    screen.getByRole('button', { name: 'Join call for payments-api review' });
   });
 
   it('joins the call through the call link and opens the day in Calendar', async () => {
@@ -161,14 +189,16 @@ describe('NextUp', () => {
     });
     mount();
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Join call' }));
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Join call for payments-api review' }),
+    );
     await waitFor(() =>
       expect(storySpies.tauriInvoke).toHaveBeenCalledWith('open_url', {
         url: 'https://meet.example/review',
       }),
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open day' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open payments-api review in Calendar' }));
     expect(store.getState().calendarShownDay).toBe(TODAY);
   });
 
@@ -189,8 +219,8 @@ describe('NextUp', () => {
     mount();
 
     await screen.findByText('Acme planning');
-    expect(screen.queryByRole('button', { name: 'Join call' })).toBeNull();
-    screen.getByRole('button', { name: 'Open day' });
+    expect(screen.queryByRole('button', { name: 'Join call for Acme planning' })).toBeNull();
+    screen.getByRole('button', { name: 'Open Acme planning in Calendar' });
   });
 
   it('skips a cancelled meeting and shows the next one that still happens', async () => {
@@ -265,6 +295,6 @@ describe('NextUp', () => {
     });
 
     screen.getByText('payments-api review');
-    expect(screen.queryByText('No meeting left today.')).toBeNull();
+    expect(screen.queryByText('No meeting in the next days.')).toBeNull();
   });
 });

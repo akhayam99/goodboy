@@ -8,6 +8,8 @@ import { listLiveCalendarEvents } from '../../../../../calendar/listLiveCalendar
 
 const RELOAD_EVERY_MS = 5 * 60_000;
 
+const LOOKAHEAD_DAYS = 3;
+
 type Params = {
   readonly today: number;
 };
@@ -60,7 +62,7 @@ export const useNextUpEvents = ({ today }: Params): NextUpEvents => {
       const listed = await listLiveCalendarEvents({
         sources: refs,
         from: today,
-        to: dayStartOf({ at: today, dayOffset: 1 }),
+        to: dayStartOf({ at: today, dayOffset: LOOKAHEAD_DAYS }),
       });
       if (mine !== latestRef.current) {
         return;
@@ -77,7 +79,7 @@ export const useNextUpEvents = ({ today }: Params): NextUpEvents => {
       setLoaded((previous) => (previous.status === 'ready' ? previous : { status: 'failed' }));
       await useAppStore.getState().reportError({
         recovery: CHECK_STATE,
-        title: "Couldn't load your next meeting",
+        title: "Couldn't load your next meetings",
         error,
         coalesceKey: 'home-next-up',
       });

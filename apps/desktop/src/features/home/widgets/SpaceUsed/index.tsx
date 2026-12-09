@@ -1,0 +1,88 @@
+import { useMemo } from 'react';
+import { Button } from '@goodboy/ui';
+import { useShallow } from 'zustand/react/shallow';
+import { useAppStore } from '../../../../store';
+import { liveTerminalsByFolder } from '../../../storage/liveTerminalsByFolder';
+import { openStorage } from '../../../storage/openStorage';
+import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
+import { formatBytes } from '../../../../shared/utils/formatBytes';
+import { suggestAfterDaysOf } from '../../../../store/slices/storage/storageSettings';
+import { HOME_WIDGETS, type WidgetSize } from '../../grid/homeWidgets';
+import type { HomeFacts } from '../../hooks/useHomeFacts';
+import { spaceFactsOf } from '../../reads/spaceFactsOf';
+import { EmptyLine } from '../../WidgetCard/EmptyLine';
+import { FactRow } from '../../WidgetCard/FactRow';
+import { HeroNumber } from '../../WidgetCard/HeroNumber';
+import { WidgetCard } from '../../WidgetCard';
+import { WidgetSkeleton } from '../../WidgetCard/WidgetSkeleton';
+
+type Props = {
+  readonly facts: HomeFacts;
+  readonly size: WidgetSize;
+};
+
+export const SpaceUsed = ({ facts, size }: Props) => {
+  const storage = useAppStore(
+    useShallow((state) => ({
+      folders: state.storageFolders,
+      roots: state.storageRoots,
+      settings: state.settings,
+      tabs: state.terminalTabs,
+      isLoading: state.storageStatsLoading,
+    })),
+  );
+  const space = useMemo(
+    () =>
+      spaceFactsOf({
+        folders: storage.folders,
+        roots: storage.roots,
+        workspaceId: facts.workspaceId,
+        now: Date.now(),
+        suggestAfterDays: suggestAfterDaysOf({ settings: storage.settings }),
+        terminals: liveTerminalsByFolder({ folders: storage.folders, tabs: storage.tabs }),
+      }),
+    [facts.workspaceId, storage],
+  );
+  const isEmpty = storage.folders.length === 0;
+  const open = (): void =>
+    openStorage({ filter: 'review', scope: { kind: 'workspace', id: facts.workspaceId } });
+  return (
+    <WidgetCard
+      id="spaceUsed"
+      title={HOME_WIDGETS.spaceUsed.title}
+      icon={CONCEPT_ICONS.storage}
+      footer={
+        isEmpty || facts.isLoading ? undefined : (
+          <Button size="xs" variant="quiet" isFlush onClick={open}>
+            Review and free
+          </Button>
+        )
+      }
+    >
+      {facts.isLoading || (storage.isLoading && isEmpty) ? (
+        <WidgetSkeleton label="Measuring your workspace" />
+      ) : isEmpty ? (
+        <EmptyLine text="No worktree to measure yet." />
+      ) : size === 'S' ? (
+        <HeroNumber value={formatBytes({ bytes: space.totalBytes })} unit="used" />
+      ) : (
+        <div className="flex min-w-0 flex-1 flex-col justify-center gap-tight">
+          <HeroNumber value={formatBytes({ bytes: space.totalBytes })} unit="in worktrees" />
+          <ul className="flex min-w-0 flex-col">
+            <FactRow
+              label="You can free"
+              value={
+                space.freeableCount === 0
+                  ? 'Nothing right now'
+                  : `${formatBytes({ bytes: space.freeableBytes })} in ${space.freeableCount}`
+              }
+            />
+            {space.unmeasuredCount > 0 ? (
+              <FactRow label="Measuring" value={`${space.unmeasuredCount} left`} />
+            ) : null}
+          </ul>
+        </div>
+      )}
+    </WidgetCard>
+  );
+};

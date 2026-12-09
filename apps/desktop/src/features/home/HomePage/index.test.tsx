@@ -102,14 +102,16 @@ describe('HomePage', () => {
     expect(screen.queryByRole('button', { name: /^Hide / })).toBeNull();
   });
 
-  it('shows Next up only with a connected calendar', () => {
+  it('asks to connect a calendar on Next meetings when none is connected', () => {
     store.setState({ calendarSources: [] });
     mount();
 
-    expect(document.querySelector('[data-home-widget="nextUp"]')).toBeNull();
+    within(
+      document.querySelector<HTMLElement>('[data-home-widget="nextUp"]') ?? document.body,
+    ).getByRole('button', { name: 'Connect a calendar' });
   });
 
-  it('loads the calendar sources itself, so Next up shows in a window that never booted them', async () => {
+  it('loads the calendar sources itself, so Next meetings reads them in a window that never booted them', async () => {
     storySpies.getWorkspaceValue.mockResolvedValue(
       serializeHomeLayout({
         entries: [
@@ -131,18 +133,10 @@ describe('HomePage', () => {
     expect(loadCalendarSources).toHaveBeenCalled();
   });
 
-  it('draws no Next up skeleton while loading when no calendar is connected', () => {
-    store.setState({ calendarSources: [], boardReady: false });
-    mount();
-
-    expect(document.querySelector('[data-home-widget="nextUp"]')).toBeNull();
-  });
-
   it('says so when the saved layout holds only cards that have nothing to show', async () => {
     storySpies.getWorkspaceValue.mockResolvedValue(
-      serializeHomeLayout({ entries: [{ id: 'nextUp', size: 'M' }] }),
+      serializeHomeLayout({ entries: [{ id: 'needsYou', size: 'M' }] }),
     );
-    store.setState({ calendarSources: [] });
     mount();
 
     await screen.findByText('Every card is hidden. Customize brings one back.');
@@ -152,7 +146,7 @@ describe('HomePage', () => {
     store.setState({ boardReady: false });
     mount();
 
-    expect(document.querySelectorAll('[data-home-widget]')).toHaveLength(3);
+    expect(document.querySelectorAll('[data-home-widget]')).toHaveLength(6);
     expect(screen.queryByText('0')).toBeNull();
     expect(screen.queryByRole('region', { name: 'Start your first session' })).toBeNull();
   });

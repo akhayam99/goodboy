@@ -21,67 +21,55 @@ const facts = ({ patch = {} }: PatchParams): HomeFacts => ({
 });
 
 describe('visibleWidgetsOf', () => {
-  it('draws a skeleton for each widget while loading, never a zero', () => {
+  it('draws a skeleton for each default card while loading, never a zero', () => {
     expect(visibleWidgetsOf({ facts: facts({ patch: { isLoading: true } }) })).toEqual([
-      'sessionsToFinish',
       'needsYou',
+      'nextUp',
       'tasksInbox',
+      'transcriptsToFinish',
+      'spaceUsed',
+      'branchesToClean',
     ]);
   });
 
-  it('leaves out an action widget with nothing to say and keeps the tasks', () => {
-    expect(visibleWidgetsOf({ facts: facts({}) })).toEqual(['tasksInbox']);
+  it('leaves out Needs you with nothing to answer and keeps the five that read their own data', () => {
+    expect(visibleWidgetsOf({ facts: facts({}) })).toEqual([
+      'nextUp',
+      'tasksInbox',
+      'transcriptsToFinish',
+      'spaceUsed',
+      'branchesToClean',
+    ]);
   });
 
-  it('brings a widget back in its place when it has something to say', () => {
+  it('brings Needs you back in its place when a session waits for an answer', () => {
     expect(
       visibleWidgetsOf({
         facts: facts({
-          patch: { toFinish: 3, counts: { needsYou: 0, open: 1, running: 2, review: 0 } },
+          patch: { toFinish: 3, counts: { needsYou: 1, open: 1, running: 1, review: 0 } },
         }),
-      }),
-    ).toEqual(['sessionsToFinish', 'tasksInbox']);
+      })[0],
+    ).toBe('needsYou');
   });
 
-  it('shows the opt in cards only when they have something to say, and keeps the two that teach', () => {
+  it('shows the opt in cards only when they have something to say', () => {
     const everything = visibleWidgetsOf({
-      facts: facts({}),
+      facts: facts({
+        patch: { toFinish: 3, counts: { needsYou: 0, open: 1, running: 2, review: 0 } },
+      }),
       layout: ALL_HOME_WIDGETS,
       mergedCount: 2,
       longRunningCount: 1,
     });
     const quiet = visibleWidgetsOf({ facts: facts({}), layout: ALL_HOME_WIDGETS });
 
-    expect(everything).toEqual([
-      'tasksInbox',
-      'providerLimits',
-      'spend',
-      'mergedThisWeek',
-      'longRunning',
-      'workflowRules',
-      'workspaceSetup',
-      'nextUp',
-    ]);
-    expect(quiet).toEqual([
-      'tasksInbox',
-      'providerLimits',
-      'spend',
-      'workflowRules',
-      'workspaceSetup',
-      'nextUp',
-    ]);
-  });
-
-  it('shows Next up only when a calendar is connected, and keeps it in the saved layout', () => {
-    const layout = ['tasksInbox', 'nextUp'] as const;
-
-    expect(visibleWidgetsOf({ facts: facts({}), layout, hasCalendar: true })).toEqual([
-      'tasksInbox',
-      'nextUp',
-    ]);
-    expect(visibleWidgetsOf({ facts: facts({}), layout, hasCalendar: false })).toEqual([
-      'tasksInbox',
-    ]);
-    expect(layout).toEqual(['tasksInbox', 'nextUp']);
+    expect(everything).toContain('mergedThisWeek');
+    expect(everything).toContain('longRunning');
+    expect(everything).toContain('sessionsToFinish');
+    expect(quiet).not.toContain('mergedThisWeek');
+    expect(quiet).not.toContain('longRunning');
+    expect(quiet).not.toContain('sessionsToFinish');
+    expect(quiet).toContain('providerLimits');
+    expect(quiet).toContain('spend');
   });
 });

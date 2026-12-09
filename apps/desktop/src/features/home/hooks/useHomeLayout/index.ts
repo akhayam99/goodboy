@@ -3,7 +3,7 @@ import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { READ_FAILED, CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { HOME_WIDGETS, type HomeWidgetId, type WidgetSize } from '../../grid/homeWidgets';
-import { defaultHomeEntriesOf } from '../../layout/defaultHomeLayout';
+import { DEFAULT_HOME_ENTRIES } from '../../layout/defaultHomeLayout';
 import { hideHomeWidget } from '../../layout/hideHomeWidget';
 import { HOME_LAYOUT_KEY, type HomeLayout } from '../../layout/layoutTypes';
 import { moveHomeWidget } from '../../layout/moveHomeWidget';
@@ -72,12 +72,11 @@ export const useHomeLayout = ({ workspaceId }: Params): HomeLayoutState => {
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sizesRef = useRef(new Map<HomeWidgetId, WidgetSize>());
 
-  const hasCalendar = useAppStore((state) => state.calendarSources.length > 0);
   const stored = parseHomeLayout({ raw });
   const entries =
     draft !== null && draft.workspaceId === workspaceId
       ? draft.entries
-      : (stored ?? defaultHomeEntriesOf({ hasCalendar }));
+      : (stored ?? DEFAULT_HOME_ENTRIES);
   const entriesRef = useRef(entries);
   entriesRef.current = entries;
   const isLoaded = loadedFor === workspaceId;
@@ -318,7 +317,7 @@ export const useHomeLayout = ({ workspaceId }: Params): HomeLayoutState => {
 
   return {
     entries,
-    tray: trayWidgetsOf({ entries, hasCalendar }),
+    tray: trayWidgetsOf({ entries }),
     isLoaded,
     isSaveFailed: failedFor === workspaceId,
     hide,

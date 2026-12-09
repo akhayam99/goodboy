@@ -9,7 +9,7 @@ const BUSY_LAYOUT = JSON.stringify({
     { id: 'nextUp', size: 'M' },
     { id: 'tasksInbox', size: 'L' },
     { id: 'mergedThisWeek', size: 'M' },
-    { id: 'workflowRules', size: 'S' },
+    { id: 'spaceUsed', size: 'S' },
   ],
 });
 
