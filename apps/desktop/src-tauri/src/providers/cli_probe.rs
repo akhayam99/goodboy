@@ -353,10 +353,7 @@ mod tests {
         }
         assert_eq!(ensure_auto_child("cursor-agent", Some("planner")), Ok(()));
         let refusal = ensure_auto_child("cursor-agent", Some("implementer")).expect_err("refused");
-        assert!(
-            refusal.contains("has no worktree confinement"),
-            "{refusal}"
-        );
+        assert!(refusal.contains("has no worktree confinement"), "{refusal}");
         for binary in ["opencode", "openrouter"] {
             let refusal = ensure_auto_child(binary, Some("scout")).expect_err("refused");
             assert!(refusal.contains("no read-only mode there"), "{refusal}");
