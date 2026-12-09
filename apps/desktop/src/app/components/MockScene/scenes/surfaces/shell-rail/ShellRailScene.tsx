@@ -16,7 +16,7 @@ type Tool = {
 const TOOLS: ReadonlyArray<Tool> = [
   { id: 'terminal', label: 'Terminal', icon: CONCEPT_ICONS.terminal },
   { id: 'browser', label: 'Browser', icon: CONCEPT_ICONS.browser },
-  { id: 'monitoring', label: NAMES.ports, icon: CONCEPT_ICONS.monitoring },
+  { id: 'monitoring', label: NAMES.monitoring, icon: CONCEPT_ICONS.monitoring },
 ];
 
 export const ShellRailScene = () => {

@@ -255,7 +255,7 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'right rail: Ports grows into its page from its panel, lighting no place',
+    name: 'right rail: Monitoring grows into its page from its panel, lighting no place',
     covers: ['openMonitoring', 'studio:monitoring'],
     door: 'visible',
     open: async () => {
@@ -263,10 +263,11 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
       await clickButton(/^Open full page$/);
     },
     lands: both(
-      () => studio('Ports'),
+      () => studio('Monitoring'),
       async () =>
         expect(document.querySelector('[data-shell-rail] [aria-current="page"]')).toBe(null),
-      async () => expect(document.querySelector('[data-top-bar] [aria-label^="Ports"]')).toBe(null),
+      async () =>
+        expect(document.querySelector('[data-top-bar] [aria-label^="Monitoring"]')).toBe(null),
     ),
   },
   {
@@ -345,10 +346,10 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     lands: () => studio('Accounts'),
   },
   {
-    name: 'palette: Go to Ports',
-    covers: ['palette:Ports'],
-    open: () => openPalette(/^Ports/, 'Ports'),
-    lands: () => studio('Ports'),
+    name: 'palette: Go to Monitoring',
+    covers: ['palette:Monitoring'],
+    open: () => openPalette(/^Monitoring/, 'Monitoring'),
+    lands: () => studio('Monitoring'),
   },
   {
     name: 'column: chat',

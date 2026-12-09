@@ -5,4 +5,10 @@ type Params = {
 };
 
 export const isMonitoringEmpty = ({ model }: Params): boolean =>
-  model.status === 'ready' && model.query === '' && model.isTrackedEmpty && model.target === null;
+  model.status === 'ready' &&
+  model.query === '' &&
+  model.target === null &&
+  model.items.length === 0 &&
+  model.pinned.length === 0 &&
+  model.leftovers.length === 0 &&
+  model.hiddenCount === 0;

@@ -370,6 +370,25 @@ A session row in the left column carries one mark, a `StatusMark` from `sessionM
 Scenes `c01-grid-list`, `c01-grid-groups`, `c01-grid-dots` and `c01-grid-type`
 show the grid, its groups, every dot and the type specimen.
 
+### Tables that fit
+
+A table whose columns come and go with the room is a `FitColumns`, never a
+list of widths written at the call site. Each column names its `key`, its
+`track` (a CSS track such as `3.5rem` or `minmax(0,1fr)`), its `minPx` and its
+`priority`; `isRequired` keeps a column at any width (the name and the menu).
+`FitColumns` measures its own width and shows the widest series whose minimum
+widths, gaps and edges add up to no more than that width, dropping the lowest
+priority first and keeping the column order. A caller never writes a pixel
+threshold. `FitRow` is one grid row on that template (32px tall by default) and
+`useFitColumns` tells a cell whether its key is shown. The sum of minimums is a
+pure function (`fitColumnsOf`) with a geometry test, because a browser lays out
+what jsdom cannot.
+
+`MiniTrend` is the small line of a series that sits in a cell, with no fill and no
+axis. `RowMarkSwap` shows a row's mark and swaps it for a checkbox on hover,
+focus, or while any row of its `group/select-list` is chosen, so a list gains
+selection without a column of its own.
+
 ### Count badge
 
 `CountBadge` is the one count pill: a 14px tall `text-chip` tabular number on

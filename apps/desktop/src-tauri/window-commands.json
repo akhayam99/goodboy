@@ -317,6 +317,7 @@
     "meeting_recorder_stop",
     "meeting_report_cancel",
     "meeting_report_run",
+    "monitor_disk",
     "monitor_snapshot",
     "monitor_stop",
     "monitor_watched_ports",

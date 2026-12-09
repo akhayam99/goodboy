@@ -38,8 +38,8 @@ export const RAIL_TOOLS: ReadonlyArray<SessionTool> = [
   {
     pane: 'monitoring',
     icon: CONCEPT_ICONS.monitoring,
-    label: NAMES.ports,
-    meaning: 'Ports your sessions are listening on.',
+    label: NAMES.monitoring,
+    meaning: 'What your sessions run: processes, ports, CPU, memory and disk.',
   },
   {
     pane: 'ask',

@@ -1,0 +1,53 @@
+import { cn } from '@goodboy/ui';
+import { formatUptime } from '../../formatUptime';
+import type { MonitorItem } from '../../monitorItem';
+
+type Props = {
+  readonly item: MonitorItem;
+  readonly now: number;
+  readonly isTwoLine: boolean;
+  readonly toggleLabel?: string;
+  readonly isOpen?: boolean;
+  readonly onToggle?: () => void;
+};
+
+export const MonitorItemName = ({ item, now, isTwoLine, toggleLabel, isOpen, onToggle }: Props) => {
+  const ports = item.ports.map((row) => `:${row.port}`).join(' ');
+  const second = [
+    ports,
+    item.startedAt === null ? '' : formatUptime({ startedAt: item.startedAt, now }),
+  ]
+    .filter((text) => text !== '')
+    .join(' · ');
+  const content = (
+    <span className="flex min-w-0 flex-col">
+      <span className="flex min-w-0 items-baseline gap-tight">
+        <span className="min-w-0 truncate text-ui text-foreground">{item.name}</span>
+        {isTwoLine || ports === '' ? null : (
+          <span className="shrink-0 tabular-nums text-faint-foreground">{ports}</span>
+        )}
+      </span>
+      {isTwoLine && second !== '' ? (
+        <span className="min-w-0 truncate tabular-nums text-faint-foreground">{second}</span>
+      ) : null}
+    </span>
+  );
+  if (toggleLabel === undefined || onToggle === undefined) {
+    return <div className="flex min-w-0">{content}</div>;
+  }
+  return (
+    <button
+      type="button"
+      aria-label={toggleLabel}
+      aria-expanded={isOpen === true}
+      className={cn(
+        'flex min-w-0 text-left focus-visible:outline-none',
+        'after:absolute after:inset-0 after:rounded-md after:content-[""]',
+        'focus-visible:after:ring-2 focus-visible:after:ring-focus-ring',
+      )}
+      onClick={onToggle}
+    >
+      {content}
+    </button>
+  );
+};

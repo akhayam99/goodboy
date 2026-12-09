@@ -187,13 +187,13 @@ describe('moving a tool to the bottom with the keyboard', () => {
     await settle();
   };
 
-  it('moves Ports to the bottom from the palette, then back to the right, and Undo returns it', async () => {
+  it('moves Monitoring to the bottom from the palette, then back to the right, and Undo returns it', async () => {
     state().openDrawer({ kind: 'monitoring', sessionId: null, payload: null });
 
-    await runEntry({ label: 'Move Ports to the bottom' });
+    await runEntry({ label: 'Move Monitoring to the bottom' });
     expect(bottomKeys()).toEqual(['monitoring']);
 
-    await runEntry({ label: 'Move Ports to the right' });
+    await runEntry({ label: 'Move Monitoring to the right' });
     expect(bottomKeys()).toEqual([]);
 
     await state().undoLastOperation({});

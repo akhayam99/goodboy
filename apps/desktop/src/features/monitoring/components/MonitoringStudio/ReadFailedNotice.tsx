@@ -22,7 +22,7 @@ export const ReadFailedNotice = ({ tone, detail }: Props) => {
 
   return (
     <ErrorStrip
-      labels={['ports']}
+      labels={['processes']}
       tone={tone}
       error={new Error(detail ?? '')}
       isBusy={isBusy}

@@ -386,7 +386,7 @@ describe('names', () => {
       searchFiles: 'Search files',
       clearFilter: 'Clear filter',
       escAgainToStop: 'Esc again to stop',
-      ports: 'Ports',
+      monitoring: 'Monitoring',
       unlink: 'Unlink',
     });
   });

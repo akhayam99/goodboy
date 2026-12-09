@@ -26,6 +26,8 @@ import { useNowRecording } from './useNowRecording';
 import { attentionPlace } from '../../../../features/session/attentionPlace';
 import { stopScriptRun } from '../../../../features/scripts/stopScriptRun';
 import { useCompanionLink } from '../../../../features/companion/hooks/useCompanionLink';
+import { alertSummaryOf } from '../../../../features/monitoring/alertSummaryOf';
+import { monitoringAttentionOf } from '../../../../features/monitoring/monitoringAttentionOf';
 import { monitoringSignalOf } from '../../../../features/monitoring/monitoringSignalOf';
 import { useLimitsChips } from '../../../../features/providers/hooks/useLimitsChips';
 import { useIsMainWindow } from '../../../../features/workspace/useIsMainWindow';
@@ -71,6 +73,9 @@ export const NowChip = ({ onOpenScript }: Props) => {
   const scripts = useRunningScripts();
   const navigate = useAppStore((state) => state.navigate);
   const portsInUse = useAppStore((state) => monitoringSignalOf({ state })?.inUse ?? null);
+  const attention = useAppStore((state) =>
+    alertSummaryOf({ alerts: monitoringAttentionOf({ state }) }),
+  );
   const { chips, nowMs } = useLimitsChips();
   const { hasNoProvider } = useProvidersConnection();
   const isMainWindow = useIsMainWindow();
@@ -214,6 +219,7 @@ export const NowChip = ({ onOpenScript }: Props) => {
         {hasThisMac ? (
           <NowThisMacGroup
             portsInUse={portsInUse}
+            attention={attention}
             iphone={iphone}
             onOpenPorts={openMonitoring}
             onClose={close}

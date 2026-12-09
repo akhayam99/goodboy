@@ -183,8 +183,8 @@ describe('BranchRunningPorts', () => {
     seed({ snapshot: snapshotOf({ ports: [5173, 4310, 6006] }), ledger: LEDGER });
     const { container } = render(<BranchRunningPorts session={SESSION} mount={MOUNT} />);
 
-    await waitFor(() => screen.getByRole('button', { name: 'Open Ports on this branch' }));
-    expect(screen.getByRole('button', { name: 'Open Ports on this branch' }).textContent).toBe(
+    await waitFor(() => screen.getByRole('button', { name: 'Open Monitoring on this branch' }));
+    expect(screen.getByRole('button', { name: 'Open Monitoring on this branch' }).textContent).toBe(
       '3 running',
     );
     expect(portChips()).toHaveLength(0);
@@ -210,8 +210,8 @@ describe('BranchRunningPorts', () => {
     act(() => useAppStore.setState({ navigate }));
     render(<BranchRunningPorts session={SESSION} mount={MOUNT} />);
 
-    await waitFor(() => screen.getByRole('button', { name: 'Open Ports on this branch' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Open Ports on this branch' }));
+    await waitFor(() => screen.getByRole('button', { name: 'Open Monitoring on this branch' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open Monitoring on this branch' }));
 
     expect(outside).toEqual([]);
     expect(navigate).toHaveBeenCalledWith({

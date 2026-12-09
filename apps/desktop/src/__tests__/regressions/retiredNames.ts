@@ -158,9 +158,9 @@ const SHARED: ReadonlyArray<RetiredName> = [
     use: NAMES.accounts,
   },
   {
-    id: 'monitoring-name',
-    pattern: /^Monitor(?:ing)?$|\b(?:Open|Go to|in) Monitor(?:ing)?\b/,
-    use: NAMES.ports,
+    id: 'ports-name',
+    pattern: /^(?:Ports|Monitor)$|\b(?:Open|Go to|in) (?:Ports|Monitor)\b/,
+    use: NAMES.monitoring,
   },
   { id: 'open-diff', pattern: /\bOpen diff\b/i, use: NAMES.changes },
   { id: 'files-tab', pattern: /\bOpen (?:in )?files\b|\bFiles tab\b/i, use: NAMES.changes },

@@ -26,7 +26,7 @@ describe('the destination list', () => {
       'Your list',
       'Accounts',
       'Impact',
-      'Ports',
+      'Monitoring',
       'Notifications',
       'Terminal',
       'Browser',

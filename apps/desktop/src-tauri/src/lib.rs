@@ -755,6 +755,7 @@ pub fn run() {
             monitor::monitor_snapshot,
             monitor::stop::monitor_stop,
             monitor::watched::monitor_watched_ports,
+            monitor::disk::monitor_disk,
             workflows::workflow_list,
             workflows::workflows_for_session,
             workflows::step_def_list,

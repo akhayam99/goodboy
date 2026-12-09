@@ -224,6 +224,53 @@ describe('NowChip', () => {
     expect(screen.queryByRole('dialog', { name: 'Now' })).toBeNull();
   });
 
+  it('says a process is running hot on its own row under the ports, and opens Monitoring', async () => {
+    seed([RUNNING]);
+    seedPorts();
+    const process = {
+      pid: 77,
+      ppid: 1,
+      pgid: 77,
+      name: 'node',
+      cwd: '/mock/harborline/payments-api',
+      startedAt: 1,
+      birthId: 'b',
+      cpuPercent: 90,
+      cpuInstantPercent: 90,
+      rssBytes: 100,
+      uid: 501,
+      argsMasked: 'node server.js',
+    };
+    useAppStore.setState({
+      monitorSnapshot: {
+        listeners: [{ port: 9000, address: '127.0.0.1', protocol: 'tcp', pid: 77 }],
+        processes: [process],
+        takenAt: 1,
+        isPlatformSupported: true,
+      },
+      monitorHotStreaks: { '77:b': 36 },
+    });
+    render(<NowChip onOpenScript={vi.fn()} />);
+
+    const panel = await open();
+    const thisMac = within(panel).getByRole('list', { name: 'This Mac' });
+    await act(async () => {
+      fireEvent.click(within(thisMac).getByRole('button', { name: /1 process is running hot/ }));
+    });
+
+    expect(useAppStore.getState().appStudio).toEqual({ kind: 'monitoring' });
+  });
+
+  it('adds no hot row while no process stayed hot', async () => {
+    seed([RUNNING]);
+    seedPorts();
+    render(<NowChip onOpenScript={vi.fn()} />);
+
+    const panel = await open();
+
+    expect(within(panel).queryByText(/running hot/)).toBeNull();
+  });
+
   it('keeps Spend out of the pill and the popover: it lives in Impact', async () => {
     seed([RUNNING]);
     seedLimits({ anthropic: limitsOf({ providerId: 'anthropic', used: 0.4 }) });

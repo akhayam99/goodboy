@@ -167,7 +167,8 @@ session hover card after the pointer rests.
   figures has no row. With no provider connected, one **Connect a provider** row
   opens Accounts.
 - The ports row (`NowThisMacGroup`) counts `monitoringSignalOf`, the function of
-  the Ports tool, and opens Ports. It is absent until the first scan.
+  the Monitoring tool, and opens Monitoring. A second row says the worst alert of
+  `monitoringAttentionOf` ("1 process is running hot"). Both are absent until the first scan.
 - The iPhone row (`IphoneEntry`) shows the link state from `useCompanionLink`, and
   opens the iPhone settings. The switch on the iPhone page hides it.
 - Spend is not here: it lives in Impact and in the optional Home card.

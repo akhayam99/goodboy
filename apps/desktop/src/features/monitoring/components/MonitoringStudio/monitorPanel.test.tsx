@@ -78,7 +78,7 @@ describe('the Monitor panel', () => {
   it('lists the same port rows as the Ports page, inside the panel frame', async () => {
     renderPanel();
 
-    const panel = screen.getByRole('region', { name: 'Ports' });
+    const panel = screen.getByRole('region', { name: 'Monitoring' });
     await waitFor(() => expect(panel.querySelector('[data-port-row="5005"]')).not.toBeNull(), {
       timeout: 4000,
     });

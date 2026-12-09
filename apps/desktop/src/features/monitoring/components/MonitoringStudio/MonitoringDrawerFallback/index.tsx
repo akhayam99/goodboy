@@ -8,9 +8,7 @@ type Props = {
 };
 
 export const MonitoringDrawerFallback = ({ onClose }: Props) => (
-  <DrawerFrame isDock title={NAMES.ports} icon={CONCEPT_ICONS.monitoring} onClose={onClose}>
-    <div className="px-2">
-      <MonitoringSkeleton />
-    </div>
+  <DrawerFrame isDock title={NAMES.monitoring} icon={CONCEPT_ICONS.monitoring} onClose={onClose}>
+    <MonitoringSkeleton />
   </DrawerFrame>
 );

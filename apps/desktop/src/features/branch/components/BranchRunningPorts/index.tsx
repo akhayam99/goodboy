@@ -34,7 +34,7 @@ export const BranchRunningPorts = ({ session, mount, isActive = true }: Props) =
           variant="quiet"
           size="xs"
           className="h-4 px-1"
-          aria-label="Open Ports on this branch"
+          aria-label="Open Monitoring on this branch"
           onClick={openMonitoring}
         >
           {`${items.length} running`}

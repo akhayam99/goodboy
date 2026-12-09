@@ -44,21 +44,23 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-describe('useMonitoringModel summary', () => {
-  it('counts every tracked port on the all-ports page', () => {
+describe('useMonitoringModel pages', () => {
+  it('keeps every pinned port on the all-ports page', () => {
     useAppStore.setState({ appStudio: { kind: 'monitoring', target: null } });
 
     const { result } = renderHook(() => useMonitoringModel());
 
-    expect(result.current.summary).toEqual({ inUse: 0, total: 2 });
+    expect(result.current.pinned).toHaveLength(2);
+    expect(result.current.items).toEqual([]);
   });
 
-  it('counts only the ports on the branch page, not the tracked ones elsewhere', () => {
+  it('keeps only the ports on the branch page, not the pinned ones elsewhere', () => {
     useAppStore.setState({ appStudio: { kind: 'monitoring', target: TARGET } });
 
     const { result } = renderHook(() => useMonitoringModel());
 
     expect(result.current.pinned).toEqual([]);
-    expect(result.current.summary).toEqual({ inUse: 0, total: 0 });
+    expect(result.current.items).toEqual([]);
+    expect(result.current.isBranchEmpty).toBe(true);
   });
 });

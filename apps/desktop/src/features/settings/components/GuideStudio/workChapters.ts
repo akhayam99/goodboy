@@ -42,7 +42,7 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
   {
     id: 'monitoring',
     group: 'daily',
-    title: NAMES.ports,
+    title: NAMES.monitoring,
     lead: 'The ports in use, who opened them down to the session, run and branch, and how to stop them, on macOS and Linux.',
     points: [
       {
@@ -51,7 +51,7 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'A pinned port down',
-        desc: 'When a pinned port stops listening, Ports on the right rail names the port when you rest on it.',
+        desc: 'When a pinned port stops listening, Monitoring on the right rail names the port when you rest on it.',
       },
       {
         term: 'Rows',
@@ -71,7 +71,10 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
     ],
     links: [
-      { label: `Open ${NAMES.ports}`, target: { kind: 'studio', studio: { kind: 'monitoring' } } },
+      {
+        label: `Open ${NAMES.monitoring}`,
+        target: { kind: 'studio', studio: { kind: 'monitoring' } },
+      },
     ],
   },
   {

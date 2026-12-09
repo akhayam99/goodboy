@@ -1,6 +1,6 @@
+import { SectionHeader } from '@goodboy/ui';
 import type { MonitorProcess, PortRow } from '@goodboy/core/monitoring';
 import { PinnedRow } from './PinnedRow';
-import { PortListSection } from './PortListSection';
 
 type Props = {
   readonly rows: ReadonlyArray<PortRow>;
@@ -9,20 +9,12 @@ type Props = {
 };
 
 export const PinnedSection = ({ rows, processOf, now }: Props) => (
-  <PortListSection
-    label="Pinned"
-    layer="pinned"
-    rows={rows}
-    processOf={processOf}
-    now={now}
-    renderRow={({ row, isNested }) => (
-      <PinnedRow
-        key={row.key}
-        row={row}
-        process={processOf(row.pid)}
-        now={now}
-        isNested={isNested}
-      />
-    )}
-  />
+  <section aria-label="Pinned" className="flex flex-col gap-tight">
+    <SectionHeader label="Pinned" headingLevel={2} />
+    <ul className="flex flex-col">
+      {rows.map((row) => (
+        <PinnedRow key={row.key} row={row} process={processOf(row.pid)} now={now} />
+      ))}
+    </ul>
+  </section>
 );

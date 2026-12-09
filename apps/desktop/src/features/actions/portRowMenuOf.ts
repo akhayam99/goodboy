@@ -1,14 +1,18 @@
+import { MAX_OVERFLOW_ROWS } from './overflowCutOf';
 import type { ActionListOf } from './types';
 
-const STOP_ROWS: ReadonlyArray<string> = ['port.stop', 'port.forceStop'];
+const STOP_ROWS: ReadonlyArray<string> = ['port.stop'];
 
-const PORT_ROWS: ReadonlyArray<string> = [
+const PRIORITY: ReadonlyArray<string> = [
   'port.openInBrowser',
-  'port.pin',
   'port.editDescription',
   'port.unpin',
+  'port.pin',
+  'port.goToSession',
+  'port.reveal',
   'port.hide',
   'port.copyAddress',
+  'port.showCommand',
 ];
 
 const NO_ROWS: ReadonlyArray<string> = [];
@@ -25,7 +29,8 @@ type PortRowMenu = {
 export const portRowMenuOf = ({ hasStop }: Params): PortRowMenu => ({
   omit: hasStop ? STOP_ROWS : NO_ROWS,
   onlyOf: ({ actions }) => {
-    const canStop = actions.some((action) => action.id === 'port.stop');
-    return hasStop ? PORT_ROWS : [...PORT_ROWS, canStop ? 'port.stop' : 'port.forceStop'];
+    const offered = new Set(actions.map((action) => action.id));
+    const stops = hasStop ? [] : [offered.has('port.stop') ? 'port.stop' : 'port.forceStop'];
+    return [...stops, ...PRIORITY].filter((id) => offered.has(id)).slice(0, MAX_OVERFLOW_ROWS);
   },
 });

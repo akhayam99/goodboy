@@ -18,7 +18,7 @@ export const GUIDE_PAGES = {
   impact: { chapterId: 'impact', name: NAMES.impact },
   scripts: { chapterId: 'shell', name: NAMES.scripts },
   ask: { chapterId: 'chat', name: NAMES.askAgent },
-  monitoring: { chapterId: 'monitoring', name: NAMES.ports },
+  monitoring: { chapterId: 'monitoring', name: NAMES.monitoring },
   notifications: { chapterId: 'settings', name: NAMES.notifications },
   terminal: { chapterId: 'shell', name: NAMES.terminal },
   browser: { chapterId: 'shell', name: NAMES.browser },

@@ -177,13 +177,13 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
   },
   {
     id: 'monitoring',
-    label: NAMES.ports,
+    label: NAMES.monitoring,
     icon: CONCEPT_ICONS.monitoring,
     home: 'palette',
     scope: 'workspace',
-    aliases: ['Go to Ports', ...formerNamesOf(NAMES.ports), 'Go to Monitoring'],
+    aliases: formerNamesOf(NAMES.monitoring),
     group: 'reference',
-    meaning: 'Ports your sessions are listening on.',
+    meaning: 'What your sessions run: processes, ports, CPU, memory and disk.',
   },
   {
     id: 'notifications',

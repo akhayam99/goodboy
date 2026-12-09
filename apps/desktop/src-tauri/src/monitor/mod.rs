@@ -1,5 +1,7 @@
 #![cfg_attr(not(any(target_os = "macos", target_os = "linux")), allow(dead_code))]
 
+mod cpu_instant;
+pub(crate) mod disk;
 mod mask;
 mod parse;
 pub(crate) mod stop;
@@ -40,6 +42,8 @@ pub(crate) struct ProcessInfo {
     pub(crate) started_at: u64,
     pub(crate) birth_id: Option<String>,
     pub(crate) cpu_percent: f64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) cpu_instant_percent: Option<f64>,
     pub(crate) rss_bytes: u64,
     pub(crate) uid: u32,
     pub(crate) args_masked: String,
@@ -97,6 +101,7 @@ fn assemble(
     rows: Vec<parse::RawProcess>,
     mut cwds: HashMap<u32, String>,
     mut args: HashMap<u32, String>,
+    instant: &HashMap<u32, f64>,
     now: u64,
 ) -> Vec<ProcessInfo> {
     rows.into_iter()
@@ -111,6 +116,7 @@ fn assemble(
                 started_at,
                 birth_id: row.birth_id,
                 cpu_percent: row.cpu_percent,
+                cpu_instant_percent: instant.get(&row.pid).copied(),
                 rss_bytes: row.rss_kib.saturating_mul(1024),
                 uid: row.uid,
                 args_masked: mask::mask_args(&args.remove(&row.pid).unwrap_or_default()),
@@ -182,7 +188,10 @@ fn collect(ledger: &[LedgerEntry], ports: &[u16]) -> Result<MonitorSnapshot, Str
     let scope = ledger_scope(ledger, &raw_listeners);
     let table = run_tool(
         "ps",
-        &["-axo", "pid=,ppid=,pgid=,uid=,etime=,%cpu=,rss=,comm="],
+        &[
+            "-axo",
+            "pid=,ppid=,pgid=,uid=,etime=,%cpu=,rss=,time=,comm=",
+        ],
     )?;
     let rows: Vec<parse::RawProcess> = parse::parse_ps_rows(&table)
         .into_iter()
@@ -199,10 +208,11 @@ fn collect(ledger: &[LedgerEntry], ports: &[u16]) -> Result<MonitorSnapshot, Str
     let list = csv(rows.iter().map(|row| row.pid));
     let (cwds, args) = details(&list)?;
     let now = crate::util::now_millis_u64();
+    let instant = cpu_instant::percents(&rows, now);
     let alive: BTreeSet<u32> = rows.iter().map(|row| row.pid).collect();
     Ok(MonitorSnapshot {
         listeners: to_listeners(raw_listeners, &alive),
-        processes: assemble(rows, cwds, args, now),
+        processes: assemble(rows, cwds, args, &instant, now),
         taken_at: now,
         platform_supported: true,
     })
@@ -258,10 +268,11 @@ fn collect(ledger: &[LedgerEntry], ports: &[u16]) -> Result<MonitorSnapshot, Str
         args.insert(pid, linux::read_args(pid));
         rows.push(row);
     }
+    let instant = cpu_instant::percents(&rows, now);
     let alive: BTreeSet<u32> = rows.iter().map(|row| row.pid).collect();
     Ok(MonitorSnapshot {
         listeners: to_listeners(raw_listeners, &alive),
-        processes: assemble(rows, cwds, args, now),
+        processes: assemble(rows, cwds, args, &instant, now),
         taken_at: now,
         platform_supported: true,
     })
@@ -398,6 +409,7 @@ mod linux {
             born_secs: started_secs,
             birth_id: Some(tick_birth_id(boot_secs()?, start_ticks)),
             cpu_percent,
+            cpu_time_secs: cpu_ticks as f64 / ticks as f64,
             rss_kib: rss_pages * page_size() / 1024,
             name,
         })
@@ -504,11 +516,14 @@ mod tests {
             born_secs: 0,
             birth_id: None,
             cpu_percent: 1.5,
+            cpu_time_secs: 2.0,
             rss_kib: 2,
             name: "node".to_string(),
         }];
         let args = HashMap::from([(5, "node --token=abc".to_string())]);
-        let out = assemble(rows, HashMap::new(), args, 100_000);
+        let instant = HashMap::from([(5, 42.0)]);
+        let out = assemble(rows, HashMap::new(), args, &instant, 100_000);
+        assert_eq!(out[0].cpu_instant_percent, Some(42.0));
         assert_eq!(out[0].started_at, 90_000);
         assert_eq!(out[0].rss_bytes, 2048);
         assert_eq!(out[0].args_masked, "node --token=***");
@@ -526,6 +541,7 @@ mod tests {
             born_secs: 1_700,
             birth_id: None,
             cpu_percent: 0.0,
+            cpu_time_secs: 0.0,
             rss_kib: 0,
             name: "node".to_string(),
         };
@@ -566,11 +582,19 @@ mod tests {
             born_secs: 0,
             birth_id: None,
             cpu_percent: 0.0,
+            cpu_time_secs: 0.0,
             rss_kib: 0,
             name: "node".to_string(),
         };
-        let out = assemble(vec![row], HashMap::new(), HashMap::new(), 100_000);
+        let out = assemble(
+            vec![row],
+            HashMap::new(),
+            HashMap::new(),
+            &HashMap::new(),
+            100_000,
+        );
         assert_eq!(out[0].birth_id, None);
+        assert_eq!(out[0].cpu_instant_percent, None);
     }
 
     #[test]
@@ -601,6 +625,7 @@ mod tests {
             born_secs: 0,
             birth_id: None,
             cpu_percent: 0.0,
+            cpu_time_secs: 0.0,
             rss_kib: 0,
             name: "x".to_string(),
         };

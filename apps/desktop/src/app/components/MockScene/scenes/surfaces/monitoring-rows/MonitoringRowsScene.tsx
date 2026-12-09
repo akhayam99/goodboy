@@ -53,10 +53,12 @@ const SETTINGS: Readonly<Record<string, string>> = {
   'monitor.hiddenPorts': JSON.stringify([]),
 };
 
-const HOVER_ROW = '5005';
+const WAITING_PID = 6200;
 
-const HOVER_STYLE = `[data-port-row="${HOVER_ROW}"] { background-image: linear-gradient(var(--color-overlay-hover), var(--color-overlay-hover)); }
-[data-port-row="${HOVER_ROW}"] .row-actions { opacity: 1; }`;
+const HOVER_ROW = '6200';
+
+const HOVER_STYLE = `[data-monitor-row="${HOVER_ROW}"] { background-image: linear-gradient(var(--color-overlay-hover), var(--color-overlay-hover)); }
+[data-monitor-row="${HOVER_ROW}"] .row-actions { opacity: 1; }`;
 
 type AnswerParams = {
   readonly variant: Variant;
@@ -87,7 +89,7 @@ const CLICKS: Readonly<Record<Variant, ReadonlyArray<string>>> = {
   rows: [],
   hover: [],
   menu: ['Actions for :4001'],
-  confirm: ['Stop vite'],
+  confirm: [],
   empty: [],
 };
 
@@ -114,10 +116,21 @@ const MonitoringRowsScene = ({ variant }: Props) => {
       monitorHidden: [],
       monitorLearned: variant === 'empty' ? {} : BUSY_LEARNED,
       monitorStopping: {},
+      monitoringViews: { [WORKSPACE_ID]: { query: '', openFolds: ['outside'] } },
+      monitorPendingStops: {},
+      monitorLastStop: null,
     });
     useAppStore.getState().navigate({ studio: { kind: 'monitoring' } });
     setIsReady(true);
   }, [variant]);
+
+  useEffect(() => {
+    if (!isReady || variant !== 'confirm') {
+      return;
+    }
+    void useAppStore.getState().scheduleStop({ pid: WAITING_PID, spawnId: null, name: 'node' });
+    return () => useAppStore.getState().cancelStop({ pid: WAITING_PID });
+  }, [isReady, variant]);
 
   useSceneClicks({
     isReady,

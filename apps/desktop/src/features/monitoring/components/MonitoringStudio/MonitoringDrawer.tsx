@@ -1,15 +1,12 @@
 import { DockToolRow, DrawerFrame, SearchField } from '@goodboy/ui';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { useMonitorPolling } from '../../../../shared/hooks/useMonitorPolling';
-import { useElementWidth } from '../../../../shared/hooks/useElementWidth';
 import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import { useMonitoringModel } from '../../hooks/useMonitoringModel';
 import { isMonitoringEmpty } from './isMonitoringEmpty';
-import { MonitoringSections } from './MonitoringSections';
+import { MonitoringPane } from './MonitoringPane';
 import { PinPortPopover } from './PinPortPopover';
-import { PortColumnsContext } from './PortColumnsContext';
-import { portColumnsOf } from './portColumnsOf';
 
 type Props = {
   readonly onClose: () => void;
@@ -20,7 +17,6 @@ export const MonitoringDrawer = ({ onClose }: Props) => {
   const model = useMonitoringModel();
   const setMonitoringQuery = useAppStore((state) => state.setMonitoringQuery);
   const navigate = useAppStore((state) => state.navigate);
-  const body = useElementWidth();
   const isReady = model.status === 'ready';
   const isEmpty = isMonitoringEmpty({ model });
   const hasRows = isReady && !isEmpty;
@@ -28,15 +24,15 @@ export const MonitoringDrawer = ({ onClose }: Props) => {
   return (
     <DrawerFrame
       isDock
-      title={NAMES.ports}
+      title={NAMES.monitoring}
       icon={CONCEPT_ICONS.monitoring}
       action={hasRows ? <PinPortPopover isIcon /> : null}
       toolbar={
         hasRows ? (
           <DockToolRow>
             <SearchField
-              ariaLabel={NAMES.searchPorts}
-              placeholder={NAMES.searchPorts}
+              ariaLabel={NAMES.searchMonitoring}
+              placeholder={NAMES.searchMonitoring}
               value={model.query}
               onChange={(query) => setMonitoringQuery({ workspaceId: model.workspaceId, query })}
             />
@@ -50,14 +46,8 @@ export const MonitoringDrawer = ({ onClose }: Props) => {
       onClose={onClose}
       scroll="self"
     >
-      <div
-        ref={body.ref}
-        data-testid="monitoring-panel"
-        className="flex min-h-0 flex-1 flex-col px-2"
-      >
-        <PortColumnsContext.Provider value={portColumnsOf({ width: body.width })}>
-          <MonitoringSections model={model} memoryPrefix="monitoring-panel" />
-        </PortColumnsContext.Provider>
+      <div data-testid="monitoring-panel" className="flex min-h-0 flex-1 flex-col">
+        <MonitoringPane model={model} memoryPrefix="monitoring-panel" />
       </div>
     </DrawerFrame>
   );

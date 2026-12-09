@@ -117,24 +117,16 @@ const readyRow = async (): Promise<HTMLElement> => {
 };
 
 describe('the quiet row', () => {
-  it('holds Stop and the menu in one cell that shows on hover and focus, not at rest', async () => {
+  it('holds Stop and the menu in cells that show on hover and focus, not at rest', async () => {
     stub({ snapshot: NODE_SNAPSHOT });
     const row = await readyRow();
 
-    const cells = row.querySelectorAll('[data-actions-cell]');
-    expect(cells).toHaveLength(1);
-    const reveals = [...(cells[0]?.querySelectorAll('.row-actions') ?? [])].map(
-      (node) => node.className,
-    );
-    expect(reveals).toHaveLength(2);
-    for (const className of reveals) {
-      expect(className).toContain('row-actions');
-    }
+    expect(row.querySelectorAll('.row-actions')).toHaveLength(2);
     expect(within(row).getByRole('button', { name: 'Stop node' })).toBeDefined();
     expect(within(row).getByRole('button', { name: 'Actions for :5005' })).toBeDefined();
   });
 
-  it('keeps the group header to a name and a meta line with its free ports', async () => {
+  it('lists a pinned port nobody listens on as free, in the same rows', async () => {
     useAppStore.setState({
       monitorPinned: [
         { port: 5005, description: 'Ledger web' },
@@ -147,14 +139,8 @@ describe('the quiet row', () => {
     const pinned = screen.getByRole('region', { name: 'Pinned' });
 
     expect(pinned.querySelector('h2')?.textContent).toBe('Pinned');
-    expect(within(pinned).getByRole('button', { name: '1 free: :9000' }).textContent).toBe(
-      '1 free',
-    );
-    expect(hasPortRow(9000)).toBe(false);
-
-    fireEvent.click(within(pinned).getByRole('button', { name: '1 free: :9000' }));
-
-    expect(within(portRow(9000)).getByText('Free')).toBeDefined();
+    expect(within(portRow(9000)).getByText('Mock API free')).toBeDefined();
+    expect(within(portRow(9000)).queryByRole('button', { name: /^Stop/ })).toBeNull();
   });
 
   it('opens the registry menu on right click, with Stop and Force stop in it', async () => {
@@ -175,40 +161,44 @@ describe('the quiet row', () => {
 });
 
 describe('the row keys', () => {
-  it('J puts the focus on the first row, Enter works its control, and the slash finds the search', async () => {
+  it('J puts the focus on the first row and the slash finds the search', async () => {
     stub({ snapshot: NODE_SNAPSHOT });
     const row = await readyRow();
     const user = userEvent.setup();
 
     await user.keyboard('j');
     expect(row.contains(document.activeElement)).toBe(true);
-    await user.keyboard('{Enter}');
-    await screen.findByText('node server.js');
     await user.keyboard('/');
 
-    expect(document.activeElement).toBe(screen.getByRole('searchbox', { name: NAMES.searchPorts }));
+    expect(document.activeElement).toBe(
+      screen.getByRole('searchbox', { name: NAMES.searchMonitoring }),
+    );
   });
 });
 
 describe('Stop from the row', () => {
-  it('asks first and names who loses the port, then stops by pid and refreshes', async () => {
+  const stopNow = async (): Promise<void> => {
+    fireEvent.click(await screen.findByRole('button', { name: 'Stop now' }));
+  };
+
+  it('waits five seconds, then stops by pid when Stop now is chosen', async () => {
     stub({ snapshot: NODE_SNAPSHOT, stop: () => ({ outcome: 'stopped', reason: null }) });
     const row = await readyRow();
 
     fireEvent.click(within(row).getByRole('button', { name: 'Stop node' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Stop node on :5005?' });
 
-    expect(within(dialog).getByText('Anything using it stops too.')).toBeDefined();
+    expect(await screen.findByText(/Stopping node in \d+ s/)).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDefined();
     expect(callsTo('monitor_stop')).toEqual([]);
 
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Stop' }));
+    await stopNow();
 
     await waitFor(() =>
       expect(callsTo('monitor_stop')).toEqual([['monitor_stop', { pid: 4100, force: false }]]),
     );
   });
 
-  it('does not stop anything when the confirm is cancelled', async () => {
+  it('stops nothing and puts the row back when Cancel is chosen', async () => {
     stub({ snapshot: NODE_SNAPSHOT, stop: () => ({ outcome: 'stopped', reason: null }) });
     const row = await readyRow();
 
@@ -216,7 +206,9 @@ describe('Stop from the row', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Cancel' }));
 
     expect(callsTo('monitor_stop')).toEqual([]);
-    expect(within(row).getByRole('button', { name: 'Stop node' })).toBeDefined();
+    expect(screen.queryByText(/Stopping node in/)).toBeNull();
+    expect(within(portRow(5005)).getByRole('button', { name: 'Stop node' })).toBeDefined();
+    expect(useAppStore.getState().monitorPendingStops).toEqual({});
   });
 
   it('shows Stopping while it runs, then Force stop once the process outlived the wait', async () => {
@@ -228,11 +220,10 @@ describe('Stop from the row', () => {
     const row = await readyRow();
 
     fireEvent.click(within(row).getByRole('button', { name: 'Stop node' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Stop' }));
+    await stopNow();
 
-    await waitFor(() => expect(within(row).getByText('Stopping')).toBeDefined());
-    expect(within(row).queryByRole('button', { name: 'Stop node' })).toBeNull();
-    expect(within(row).queryByRole('button', { name: 'Force stop node' })).toBeNull();
+    await waitFor(() => expect(within(portRow(5005)).getByText('Stopping')).toBeDefined());
+    expect(within(portRow(5005)).queryByRole('button', { name: 'Stop node' })).toBeNull();
 
     await act(async () => {
       settle({ outcome: 'still-running', reason: 'The process did not exit in time.' });
@@ -240,30 +231,52 @@ describe('Stop from the row', () => {
     });
 
     await waitFor(() =>
-      expect(within(row).getByRole('button', { name: 'Force stop node' })).toBeDefined(),
+      expect(within(portRow(5005)).getByRole('button', { name: 'Force stop node' })).toBeDefined(),
     );
-    expect(within(row).queryByText('Stopping')).toBeNull();
+    expect(within(portRow(5005)).queryByText('Stopping')).toBeNull();
     expect(useAppStore.getState().monitorStopping).toEqual({ 4100: 'still-running' });
   });
 
-  it('sends force on the second stop and keeps the confirm a danger', async () => {
+  it('opens a force strip on the row and sends force only from its button', async () => {
     stub({
       snapshot: NODE_SNAPSHOT,
       stop: () => ({ outcome: 'still-running', reason: 'The process did not exit in time.' }),
     });
     const row = await readyRow();
     fireEvent.click(within(row).getByRole('button', { name: 'Stop node' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Stop' }));
-    fireEvent.click(await within(row).findByRole('button', { name: 'Force stop node' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Force stop node on :5005?' });
+    await stopNow();
+    fireEvent.click(await within(portRow(5005)).findByRole('button', { name: 'Force stop node' }));
 
-    expect(within(dialog).getByText(/^Ends it at once/)).toBeDefined();
+    const strip = await screen.findByRole('group', { name: 'Force stop node' });
+
+    expect(
+      within(strip).getByText('Force stop ends it at once, without letting it save or clean up.'),
+    ).toBeDefined();
+    expect(callsTo('monitor_stop')).toHaveLength(1);
     stub({ snapshot: NODE_SNAPSHOT, stop: () => ({ outcome: 'stopped', reason: null }) });
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Force stop' }));
+    fireEvent.click(within(strip).getByRole('button', { name: 'Force stop' }));
 
     await waitFor(() =>
       expect(callsTo('monitor_stop').at(-1)).toEqual(['monitor_stop', { pid: 4100, force: true }]),
     );
+    expect(screen.queryByRole('group', { name: 'Force stop node' })).toBeNull();
+  });
+
+  it('closes the force strip and sends nothing on Keep running', async () => {
+    stub({
+      snapshot: NODE_SNAPSHOT,
+      stop: () => ({ outcome: 'still-running', reason: 'The process did not exit in time.' }),
+    });
+    const row = await readyRow();
+    fireEvent.click(within(row).getByRole('button', { name: 'Stop node' }));
+    await stopNow();
+    fireEvent.click(await within(portRow(5005)).findByRole('button', { name: 'Force stop node' }));
+    const strip = await screen.findByRole('group', { name: 'Force stop node' });
+
+    fireEvent.click(within(strip).getByRole('button', { name: 'Keep running' }));
+
+    expect(screen.queryByRole('group', { name: 'Force stop node' })).toBeNull();
+    expect(callsTo('monitor_stop')).toHaveLength(1);
   });
 
   it('keeps the row and reports the refusal when the process cannot be stopped', async () => {
@@ -276,32 +289,32 @@ describe('Stop from the row', () => {
     const row = await readyRow();
 
     fireEvent.click(within(row).getByRole('button', { name: 'Stop node' }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Stop' }));
+    await stopNow();
 
     await waitFor(() =>
       expect(reportError).toHaveBeenCalledWith(
         expect.objectContaining({ title: "Couldn't stop the process" }),
       ),
     );
-    await waitFor(() => expect(within(row).queryByText('Stopping')).toBeNull());
+    await waitFor(() => expect(within(portRow(5005)).queryByText('Stopping')).toBeNull());
 
     expect(hasPortRow(5005)).toBe(true);
-    expect(within(row).getByRole('button', { name: 'Stop node' })).toBeDefined();
+    expect(within(portRow(5005)).getByRole('button', { name: 'Stop node' })).toBeDefined();
     expect(useAppStore.getState().monitorStopping).toEqual({});
   });
 });
 
 describe('the empty page', () => {
-  it('teaches what fills it and offers one Pin a port, with no filter above nothing', async () => {
+  it('teaches what fills it, with no filter above nothing', async () => {
     useAppStore.setState({ monitorPinned: [] });
     stub({ snapshot: EMPTY_SNAPSHOT });
     renderPage();
 
-    const heading = await screen.findByRole('heading', { name: 'No ports in use' });
+    const heading = await screen.findByRole('heading', { name: 'Nothing is running.' });
 
     expect(heading).toBeDefined();
     expect(screen.queryByText('Nothing tracked')).toBeNull();
-    expect(screen.queryByRole('searchbox', { name: 'Search ports' })).toBeNull();
-    expect(screen.getAllByRole('button', { name: 'Pin a port' })).toHaveLength(1);
+    expect(screen.queryByRole('searchbox', { name: NAMES.searchMonitoring })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Pin a port' })).toBeNull();
   });
 });

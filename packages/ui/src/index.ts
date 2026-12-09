@@ -407,6 +407,14 @@ export type { ListGridGroupProps } from './components/ListGrid/ListGridGroup';
 export { ListGridLine } from './components/ListGrid/ListGridLine';
 export type { ListGridLineProps } from './components/ListGrid/ListGridLine';
 export type { ListGridColumn } from './components/ListGrid/listGridTemplate';
+export { FitColumns } from './components/FitColumns/FitColumns';
+export type { FitColumnsProps } from './components/FitColumns/FitColumns';
+export { FitRow } from './components/FitColumns/FitRow';
+export type { FitRowProps } from './components/FitColumns/FitRow';
+export type { FitColumn } from './components/FitColumns/fitColumnsOf';
+export { useFitColumns } from './useFitColumns';
+export { MiniTrend } from './components/MiniTrend';
+export { RowMarkSwap } from './components/RowMarkSwap';
 export { WeekGrid } from './components/WeekGrid';
 export type {
   WeekGridAllDay,

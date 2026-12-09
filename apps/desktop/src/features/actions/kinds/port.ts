@@ -1,22 +1,37 @@
 import {
+  ArrowRight,
   Copy,
   EyeOff,
+  FolderOpen,
   Pin,
   PinOff,
   Square,
   SquareArrowOutUpRight,
   SquarePen,
+  SquareTerminal,
   Zap,
 } from '@goodboy/ui/icons';
+import type { SessionId } from '@goodboy/types';
 import type { HiddenPortSource } from '@goodboy/core/monitoring';
+import { revealInFileManager } from '../../../shared/lib/reveal';
+import { revealLabelOf } from '../../../shared/utils/revealLabelOf';
+import { sessionPlace } from '../../../store/slices/navigation/place';
 import { openWebAction } from '../openWebAction';
 import type { StopProgress } from '../../../store/slices/monitoring/types';
 import type { ActionEnv, ObjectKindDefinition, PortActionTarget } from '../types';
 
 export const PORT_EDIT_EVENT = 'goodboy:port-edit-description';
 
+export const PORT_FORCE_EVENT = 'goodboy:port-force-stop';
+
+export const PORT_COMMAND_EVENT = 'goodboy:port-show-command';
+
 export type PortEditRequest = {
   readonly port: number;
+};
+
+export type PortPidRequest = {
+  readonly pid: number;
 };
 
 export type PortLayer = 'pinned' | HiddenPortSource;
@@ -28,11 +43,26 @@ export type PortHolder = {
   readonly owner: string | null;
 };
 
+export type PortGroupMember = {
+  readonly pid: number;
+  readonly spawnId: string | null;
+  readonly name: string;
+};
+
+export type PortGroup = {
+  readonly key: string;
+  readonly title: string;
+  readonly members: ReadonlyArray<PortGroupMember>;
+};
+
 export type PortFacts = {
   readonly port: number | null;
   readonly layer: PortLayer;
   readonly description: string;
   readonly holder?: PortHolder;
+  readonly folder?: string | null;
+  readonly sessionId?: SessionId | null;
+  readonly group?: PortGroup;
 };
 
 export type PortKindFacts = PortFacts & {
@@ -46,11 +76,6 @@ type FactsParams = {
 type StopParams = {
   readonly facts: PortKindFacts;
   readonly env: ActionEnv;
-  readonly isForced: boolean;
-};
-
-type HolderParams = {
-  readonly holder: PortHolder;
 };
 
 const hasPort = ({ facts }: FactsParams): boolean => facts.port !== null;
@@ -67,33 +92,36 @@ const canStop = ({ facts }: FactsParams): boolean =>
 const stopBlockedReason = ({ facts }: FactsParams): string | null =>
   facts.stopProgress === 'stopping' ? 'Stopping' : null;
 
-const whoLoses = ({ holder }: HolderParams): string =>
-  holder.owner === null ? 'Anything using it stops too.' : `${holder.owner} stops with it.`;
-
 type AddressParams = {
   readonly port: number;
 };
 
 const addressOf = ({ port }: AddressParams): string => `localhost:${port}`;
 
-type WhereParams = {
-  readonly port: number | null;
-};
-
-const whereOf = ({ port }: WhereParams): string => (port === null ? '' : ` on :${port}`);
-
-const stop = async ({ facts, env, isForced }: StopParams): Promise<'done' | 'unchanged'> => {
+const scheduleOf = async ({ facts, env }: StopParams): Promise<'unchanged'> => {
   const holder = facts.holder;
   if (holder === undefined || holder.pid === null) {
     return 'unchanged';
   }
-  const { pid, spawnId } = holder;
-  if (!isForced && spawnId !== null) {
-    await env.getState().stopGoodboyRow({ spawnId });
-    return 'done';
+  await env.getState().scheduleStop({
+    pid: holder.pid,
+    spawnId: holder.spawnId,
+    name: holder.name,
+  });
+  return 'unchanged';
+};
+
+type PidEventParams = {
+  readonly facts: PortKindFacts;
+  readonly event: string;
+};
+
+const requestOnRow = ({ facts, event }: PidEventParams): void => {
+  const pid = facts.holder?.pid ?? null;
+  if (pid === null) {
+    return;
   }
-  const result = await env.getState().stopProcess({ pid, isForced });
-  return result?.outcome === 'stopped' ? 'done' : 'unchanged';
+  window.dispatchEvent(new CustomEvent<PortPidRequest>(event, { detail: { pid } }));
 };
 
 export const PORT_KIND: ObjectKindDefinition<PortActionTarget, PortKindFacts> = {
@@ -102,7 +130,12 @@ export const PORT_KIND: ObjectKindDefinition<PortActionTarget, PortKindFacts> = 
     const pid = target.facts.holder?.pid ?? null;
     return {
       ...target.facts,
-      stopProgress: pid === null ? null : (state.monitorStopping[pid] ?? null),
+      stopProgress:
+        pid === null
+          ? null
+          : state.monitorPendingStops[pid] === undefined
+            ? (state.monitorStopping[pid] ?? null)
+            : 'stopping',
     };
   },
   actions: [
@@ -117,6 +150,50 @@ export const PORT_KIND: ObjectKindDefinition<PortActionTarget, PortKindFacts> = 
           return;
         }
         return openWebAction({ url: `http://${addressOf({ port: facts.port })}`, env });
+      },
+    },
+    {
+      id: 'port.stopAll',
+      label: ({ facts }) =>
+        `Stop all ${facts.group?.members.length ?? 0} ${facts.group?.members.length === 1 ? 'process' : 'processes'}`,
+      icon: Square,
+      group: 'act',
+      when: ({ facts }) => (facts.group?.members.length ?? 0) > 0,
+      run: async ({ facts, env }) => {
+        for (const member of facts.group?.members ?? []) {
+          await env.getState().scheduleStop({
+            pid: member.pid,
+            spawnId: member.spawnId,
+            name: member.name,
+          });
+        }
+        return 'unchanged';
+      },
+    },
+    {
+      id: 'port.reveal',
+      label: () => revealLabelOf(),
+      icon: FolderOpen,
+      group: 'open',
+      when: ({ facts }) => facts.folder != null,
+      run: async ({ facts }) => {
+        if (facts.folder == null) {
+          return;
+        }
+        await revealInFileManager({ path: facts.folder });
+      },
+    },
+    {
+      id: 'port.goToSession',
+      label: 'Go to session',
+      icon: ArrowRight,
+      group: 'open',
+      when: ({ facts }) => facts.sessionId != null,
+      run: ({ facts, env }) => {
+        if (facts.sessionId == null) {
+          return;
+        }
+        env.getState().navigate({ to: sessionPlace({ sessionId: facts.sessionId }) });
       },
     },
     {
@@ -167,42 +244,23 @@ export const PORT_KIND: ObjectKindDefinition<PortActionTarget, PortKindFacts> = 
       icon: Square,
       group: 'act',
       slot: () => 'hover',
-      pendingLabel: () => 'Stopping',
-      doneLabel: () => 'Stopped',
       when: ({ facts }) => canStop({ facts }) && facts.stopProgress !== 'still-running',
       blockedReason: stopBlockedReason,
-      confirm: ({ facts }) =>
-        facts.holder === undefined
-          ? null
-          : {
-              title: `Stop ${facts.holder.name}${whereOf({ port: facts.port })}?`,
-              description: whoLoses({ holder: facts.holder }),
-              confirmLabel: 'Stop',
-              role: 'alert',
-            },
-      run: ({ facts, env }) => stop({ facts, env, isForced: false }),
+      run: ({ facts, env }) => scheduleOf({ facts, env }),
     },
     {
       id: 'port.forceStop',
       label: 'Force stop',
       icon: Zap,
       group: 'act',
-      pendingLabel: () => 'Stopping',
-      doneLabel: () => 'Stopped',
       description: ({ facts }) =>
         facts.stopProgress === 'still-running' ? "It didn't stop on its own" : null,
       when: canStop,
       blockedReason: stopBlockedReason,
-      confirm: ({ facts }) =>
-        facts.holder === undefined
-          ? null
-          : {
-              title: `Force stop ${facts.holder.name}${whereOf({ port: facts.port })}?`,
-              description: `Ends it at once, without letting it save or clean up. ${whoLoses({ holder: facts.holder })}`,
-              confirmLabel: 'Force stop',
-              role: 'danger',
-            },
-      run: ({ facts, env }) => stop({ facts, env, isForced: true }),
+      run: ({ facts }) => {
+        requestOnRow({ facts, event: PORT_FORCE_EVENT });
+        return 'unchanged';
+      },
     },
     {
       id: 'port.hide',
@@ -220,7 +278,7 @@ export const PORT_KIND: ObjectKindDefinition<PortActionTarget, PortKindFacts> = 
     },
     {
       id: 'port.copyAddress',
-      label: 'Copy address',
+      label: 'Copy URL',
       icon: Copy,
       group: 'copy',
       when: isListening,
@@ -228,7 +286,17 @@ export const PORT_KIND: ObjectKindDefinition<PortActionTarget, PortKindFacts> = 
         if (facts.port === null) {
           return;
         }
-        return env.copyText({ text: addressOf({ port: facts.port }) });
+        return env.copyText({ text: `http://${addressOf({ port: facts.port })}` });
+      },
+    },
+    {
+      id: 'port.showCommand',
+      label: 'Show command line',
+      icon: SquareTerminal,
+      group: 'open',
+      when: canStop,
+      run: ({ facts }) => {
+        requestOnRow({ facts, event: PORT_COMMAND_EVENT });
       },
     },
   ],

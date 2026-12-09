@@ -612,7 +612,7 @@ const REGISTRY_TARGETS: ReadonlyArray<readonly [string, ObjectTarget, ReadonlyAr
         holder: { pid: 6200, name: 'node', spawnId: null, owner: 'Terminal · payments-api' },
       },
     },
-    ['Open in browser', 'Pin', 'Stop', 'Force stop', 'Hide', 'Copy address'],
+    ['Open in browser', 'Show command line', 'Pin', 'Stop', 'Force stop', 'Hide', 'Copy URL'],
   ],
   [
     'notification',

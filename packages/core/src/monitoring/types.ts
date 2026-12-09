@@ -14,9 +14,18 @@ export type MonitorProcess = {
   readonly startedAt: number;
   readonly birthId?: string | null;
   readonly cpuPercent: number;
+  readonly cpuInstantPercent?: number | null;
   readonly rssBytes: number;
   readonly uid: number;
   readonly argsMasked: string;
+};
+
+export type DiskState = 'measured' | 'missing' | 'timed-out';
+
+export type DiskUsage = {
+  readonly path: string;
+  readonly bytes: number | null;
+  readonly state: DiskState;
 };
 
 export type MonitorSnapshot = {

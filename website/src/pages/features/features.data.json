@@ -680,8 +680,8 @@
           "shown": true
         },
         {
-          "title": "Ports",
-          "text": "See which ports are taken and by whom, a worktree or a script, terminal or agent Goodboy started, traced back to its session, run and branch. Show one branch from its Branch page. Stop what you started and clear what an earlier run left behind.",
+          "title": "Monitoring",
+          "text": "See what runs on this Mac, grouped by session, with CPU, memory and disk for each worktree. Stop a process after a short wait you can cancel, or force it, and get one line when something runs hot. Show one branch from its Branch page.",
           "group": "Workspaces and folders",
           "also": "monitoring",
           "shown": true
