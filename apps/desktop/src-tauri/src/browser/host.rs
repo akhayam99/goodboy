@@ -297,12 +297,18 @@ fn builder_for<R: Runtime>(
     builder
         .initialization_script_for_all_frames(console::tab_script())
         .on_navigation(move |target| {
-            guard::may_navigate(target, &navigation_origins)
-                || local::may_load(
-                    &navigation_app.state::<BrowserRegistry>(),
-                    &navigation_tab,
-                    target,
-                )
+            if guard::navigation_refusal(target, &navigation_origins).is_none() {
+                return true;
+            }
+            let is_local = local::may_load(
+                &navigation_app.state::<BrowserRegistry>(),
+                &navigation_tab,
+                target,
+            );
+            if is_local {
+                return true;
+            }
+            guard::check_navigation(target, &navigation_origins)
         })
         .on_new_window(move |target, _features| {
             if let Some(target) = guard::popup_target(&target, &origins) {

@@ -27,7 +27,7 @@ Never add a `browse-` label, a `*` pattern, a `windows` list or a `remote` block
 
 Never loosen `browser/guard.rs` to "any scheme but the app's", and never let an address reach a tab without it. Its checks are pure functions, since no headless test loads a page; spike S2's probe stays the manual check after a Tauri bump.
 
-On macOS it also sees iframe loads, and `about:blank` or `about:srcdoc` passes, because it takes its creator's origin and never makes a tab local. On Windows only the top frame is checked (WebView2 reports no frame load to `on_navigation`); `frame-ancestors 'none'` stops pages framing the app, but a frame on another local scheme is untested there and must be before the pane ships on Windows.
+On macOS it also sees iframe loads, and `about:` pages, `blob:` and `data:` pass, because frames and workers of heavy web apps (a blank white page with the title loaded) are built from them; wry gives `on_navigation` no frame flag, so a top-level `data:` jump cannot be told apart and only typed addresses and new tabs (`may_open`) refuse it. On Windows only the top frame is checked (WebView2 reports no frame load to `on_navigation`); `frame-ancestors 'none'` stops pages framing the app, but a frame on another local scheme is untested there and must be before the pane ships on Windows.
 
 ### The placement loop writes nothing on a steady frame
 
