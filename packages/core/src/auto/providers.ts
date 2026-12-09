@@ -1,9 +1,8 @@
 import { PROVIDER_IDS, type ProviderId } from '@goodboy/types';
 import { isAutoWriterRole, type AutoDelegationRole } from './roles';
 
-export const AUTO_WRITER_CHILD_PROVIDERS = [
-  'anthropic',
-  'codex',
+export const AUTO_UNCONFINED_WRITER_PROVIDERS = [
+  'cursor',
 ] as const satisfies ReadonlyArray<ProviderId>;
 
 export const AUTO_UNCONFINED_PROVIDERS = [
@@ -26,8 +25,13 @@ type ChildRoleParams = {
   readonly role: AutoDelegationRole;
 };
 
+export const isAutoWriterUnconfined = ({ provider }: ProviderParams): boolean =>
+  AUTO_UNCONFINED_WRITER_PROVIDERS.some((candidate) => candidate === provider);
+
 export const autoChildProviders = ({ role }: ChildRoleParams): ReadonlyArray<ProviderId> =>
-  isAutoWriterRole({ role }) ? AUTO_WRITER_CHILD_PROVIDERS : AUTO_OWN_PROVIDERS;
+  isAutoWriterRole({ role })
+    ? AUTO_OWN_PROVIDERS.filter((provider) => !isAutoWriterUnconfined({ provider }))
+    : AUTO_OWN_PROVIDERS;
 
 type ChildProviderParams = ProviderParams & ChildRoleParams;
 

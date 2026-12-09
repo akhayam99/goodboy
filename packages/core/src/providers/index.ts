@@ -74,6 +74,7 @@ export {
 } from './limits/constants';
 
 export { providerLoad } from './limits/providerLoad';
+export { providersProvenOpen, type CleanRun } from './limits/providersProvenOpen';
 
 export { providerRoom, type ProviderRoom } from './limits/providerRoom';
 

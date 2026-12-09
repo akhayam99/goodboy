@@ -32,9 +32,10 @@ const poolOf = ({ policy, isInRun = false, role = 'implementer' }: PoolParams) =
   });
 
 describe('allowed providers of an Auto tree', () => {
-  it('offers Claude and Codex to a writing child and never Cursor or Gemini', () => {
-    expect(poolOf({ policy: null })).toEqual(['anthropic', 'codex']);
-    expect(poolOf({ policy: EVERY_PROVIDER })).toEqual(['anthropic', 'codex']);
+  it('offers every confinable provider to a writing child and never Cursor', () => {
+    const writers = ['anthropic', 'codex', 'gemini', 'copilot'];
+    expect(poolOf({ policy: null })).toEqual(writers);
+    expect(poolOf({ policy: EVERY_PROVIDER })).toEqual(writers);
   });
 
   it('offers a reading child every provider Auto runs on that the workspace left on', () => {
@@ -82,7 +83,9 @@ describe('allowed providers of an Auto tree', () => {
     const policy: ProviderPolicy = [
       { id: 'anthropic', state: 'off' },
       { id: 'codex', state: 'off' },
-      { id: 'gemini', state: 'on' },
+      { id: 'gemini', state: 'off' },
+      { id: 'copilot', state: 'off' },
+      { id: 'cursor', state: 'on' },
     ];
 
     expect(poolOf({ policy })).toEqual([]);

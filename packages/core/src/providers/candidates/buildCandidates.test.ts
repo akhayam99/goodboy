@@ -154,6 +154,16 @@ describe('buildCandidates', () => {
     expect(new Set(causesOf({ list: reader, provider: 'cursor' }))).toEqual(new Set([null]));
   });
 
+  it('keeps every other provider the Lead uses for an agent that writes code', () => {
+    const writer = build({
+      inputs: candidateInputsOf({ on: ['anthropic', 'codex', 'gemini', 'copilot'] }),
+      need: IMPLEMENTER,
+    });
+    for (const provider of ['anthropic', 'codex', 'gemini', 'copilot'] as const) {
+      expect(new Set(causesOf({ list: writer, provider }))).toEqual(new Set([null]));
+    }
+  });
+
   it('applies the writer rule to Lead helpers only', () => {
     const list = build({ inputs: candidateInputsOf({}), need: { ...IMPLEMENTER, scope: 'step' } });
     expect(new Set(causesOf({ list, provider: 'cursor' }))).toEqual(new Set([null]));

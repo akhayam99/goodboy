@@ -25,11 +25,14 @@ a write outside the folder is rejected). Three layers hold the line:
    (`ensure_confinement`).
 
 A reading child runs wherever Auto runs, under the same confinement (Cursor
-`--mode plan` included). A writing child runs only on Claude and Codex
-(`AUTO_WRITER_CHILD_PROVIDERS`): a Cursor writer passes `--force` with no flag
-that denies `git push` or `--no-verify`, and the launch guard runs only on Claude
-and Codex. `autoChildProviders` gives the list per role; `routeTurn` and
-`turn_spawn` (`ensure_auto_child`) both refuse a child turn outside it.
+`--mode plan` included). A writing child runs on every provider in `AUTO_OWN_PROVIDERS` that can be
+confined to its worktree. Cursor cannot
+(`AUTO_UNCONFINED_WRITER_PROVIDERS`): its only write mode is `--force`, which has
+no sandbox and no flag that denies `git push` or `--no-verify`, and any other
+mode runs it read only. Whether a role writes belongs to the role, never to a
+provider, a model or a weight. `autoChildProviders` gives the list per role;
+`routeTurn` and `turn_spawn` (`ensure_auto_child`) both refuse a child turn
+outside it, and the launch guard runs on Claude, Codex, Gemini and Copilot.
 
 ## The Lead names a weight and an effort, the app picks
 
@@ -66,7 +69,7 @@ The decision line of a weight pick reads weight, model, provider and effort, the
 why the provider came first, then a word on the effort when it was not asked,
 was lowered or was ignored.
 
-The guards: Off, not connected, out of room, cooling down, a writer on Cursor,
+The guards: Off, not connected, out of room, cooling down, a writer on Cursor (it cannot be confined),
 the writer's family for a review, and a provider where a helper of the same role
 did not start in this tree.
 

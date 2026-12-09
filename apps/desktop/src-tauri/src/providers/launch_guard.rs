@@ -45,10 +45,10 @@ fn is_reserved(name: &str) -> bool {
 
 pub(crate) fn ensure_launch_guard(binary: &str, guard: &LaunchGuardArgs) -> Result<(), String> {
     match Cli::of_binary(binary) {
-        Some(Cli::Claude) | Some(Cli::Codex) => {}
+        Some(Cli::Claude) | Some(Cli::Codex) | Some(Cli::Agy) | Some(Cli::Copilot) => {}
         _ => {
             return Err(format!(
-                "The launch guard of this agent runs only on Claude or Codex, so this turn on {binary} did not start. Ask Auto to continue it."
+                "The launch guard needs an agent that can be confined to a worktree, so this turn on {binary} did not start. Ask Auto to continue it."
             ))
         }
     }
@@ -94,11 +94,13 @@ mod tests {
     }
 
     #[test]
-    fn a_guard_runs_only_on_claude_or_codex() {
+    fn a_guard_runs_only_where_the_agent_is_confined() {
         let guard = guard_with(vec![env("npm_config_offline", "true")]);
         assert_eq!(ensure_launch_guard("claude", &guard), Ok(()));
         assert_eq!(ensure_launch_guard("/usr/local/bin/codex", &guard), Ok(()));
-        for binary in ["cursor-agent", "opencode", "agy", "copilot", "unknown"] {
+        assert_eq!(ensure_launch_guard("agy", &guard), Ok(()));
+        assert_eq!(ensure_launch_guard("copilot", &guard), Ok(()));
+        for binary in ["cursor-agent", "opencode", "unknown"] {
             let refusal = ensure_launch_guard(binary, &guard).expect_err("refused");
             assert!(refusal.contains("did not start"), "{refusal}");
         }
