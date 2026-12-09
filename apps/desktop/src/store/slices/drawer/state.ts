@@ -130,6 +130,10 @@ export type DrawerContent =
       readonly payload: null;
     }
   | {
+      readonly kind: 'lead-agents';
+      readonly payload: { readonly rootAgentId: AgentId };
+    }
+  | {
       readonly kind: 'calendar-event';
       readonly payload: { readonly eventId: string };
     }

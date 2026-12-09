@@ -9,9 +9,10 @@ type Props = {
   readonly sessionId: SessionId;
   readonly agent: Agent;
   readonly now: number;
+  readonly onOpen?: () => void;
 };
 
-export const LeadAgentRow = ({ sessionId, agent, now }: Props) => {
+export const LeadAgentRow = ({ sessionId, agent, now, onOpen }: Props) => {
   const navigate = useAppStore((state) => state.navigate);
   const override = useAppStore((state) => state.agentKindOverride[agent.id] ?? null);
   const turn = useAppStore((state) => state.agentTurnState[agent.id]);
@@ -29,11 +30,13 @@ export const LeadAgentRow = ({ sessionId, agent, now }: Props) => {
     <ListGridRow
       rowKey={agent.id}
       ariaLabel={`Open ${agent.name}, ${role}, ${state.word}`}
-      onSelect={() => navigate({ to: agentPlace({ sessionId, agentId: agent.id }) })}
+      onSelect={() => {
+        navigate({ to: agentPlace({ sessionId, agentId: agent.id }) });
+        onOpen?.();
+      }}
       cells={[
         <StateDot state={state.dot} label={state.word} isLive={state.dot === 'running'} />,
-        role,
-        agent.name,
+        agent.name === '' ? role : agent.name,
         state.word,
         startedAt === null ? '' : formatAge({ from: startedAt, now }),
       ]}

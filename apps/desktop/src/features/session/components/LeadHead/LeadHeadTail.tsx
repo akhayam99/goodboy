@@ -7,6 +7,7 @@ import { leadSpendRowsOf } from '../../glance/leadSpendRowsOf';
 import { useAgentSpend } from '../../hooks/useAgentSpend';
 import { agentHeaderOmitOf } from '../AgentDetailPane/agentHeaderOmitOf';
 import { AgentHeaderActions } from '../AgentHeaderActions';
+import { LeadAgentsChip } from '../LeadPage/LeadAgents/LeadAgentsChip';
 import { LeadReplyLength } from './LeadReplyLength';
 import { LeadSpendChip } from './LeadSpendChip';
 
@@ -24,6 +25,7 @@ export const LeadHeadTail = ({ session, agent, view, stop, onDeleted }: Props) =
   return (
     <>
       {stop === null ? null : <DockStopButton stop={stop} />}
+      <LeadAgentsChip sessionId={session.id} rootAgentId={agent.id} />
       {view === null || view.budget === null ? (
         <SessionLimitSetting sessionId={session.id} chipText={figures.chip} />
       ) : (

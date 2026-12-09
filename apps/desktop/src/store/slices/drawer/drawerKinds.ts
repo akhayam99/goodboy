@@ -59,6 +59,7 @@ export const DRAWER_KINDS = {
   'file-diff': WIDE_READER,
   'identifier-peek': WIDE_READER,
   'lead-notes': READER,
+  'lead-agents': READER,
   'calendar-event': READER,
   'calendar-more': READER,
   'calendar-add': READER,

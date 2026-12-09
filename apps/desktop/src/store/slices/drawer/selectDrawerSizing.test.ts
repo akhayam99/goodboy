@@ -89,6 +89,11 @@ const EVERY_KIND: ReadonlyArray<DrawerRequest> = [
     payload: { source: { kind: 'worktree', worktreePath: '/work/ledger-core' }, path: null },
   },
   { kind: 'lead-notes', sessionId: SESSION_ID, payload: null },
+  {
+    kind: 'lead-agents',
+    sessionId: SESSION_ID,
+    payload: { rootAgentId: brandId<AgentId>({ value: 'agent-lead-root' }) },
+  },
 ];
 
 const sizingOf = (drawer: DrawerRequest): DrawerSizing =>
@@ -156,6 +161,7 @@ const SIZING_BY_KIND: ReadonlyArray<readonly [DrawerRequest['kind'], DrawerSizin
   ['transcript', 'side'],
   ['file-diff', 'reader'],
   ['lead-notes', 'side'],
+  ['lead-agents', 'side'],
 ];
 
 describe('the tier of every drawer', () => {
