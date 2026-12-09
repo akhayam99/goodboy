@@ -54,7 +54,6 @@ export type ColumnActions = {
   readonly openNewChat: () => void;
   readonly openCalendar: () => void;
   readonly openConnections: () => void;
-  readonly openMonitoring: () => void;
   readonly openImpact: () => void;
   readonly openSettings: () => void;
   readonly openChangelog: () => void;
@@ -68,9 +67,6 @@ type OpenDoorParams = {
 
 export const openColumnDoor = ({ id, actions }: OpenDoorParams): void => {
   switch (id) {
-    case 'home':
-      actions.openHome();
-      return;
     case 'board':
       actions.openBoard();
       return;
@@ -80,20 +76,11 @@ export const openColumnDoor = ({ id, actions }: OpenDoorParams): void => {
     case 'chat':
       actions.openChat();
       return;
-    case 'workflows':
-      actions.openWorkflows();
-      return;
     case 'calendar':
       actions.openCalendar();
       return;
     case 'connections':
       actions.openConnections();
-      return;
-    case 'monitoring':
-      actions.openMonitoring();
-      return;
-    case 'impact':
-      actions.openImpact();
       return;
     default: {
       const unreachable: never = id;

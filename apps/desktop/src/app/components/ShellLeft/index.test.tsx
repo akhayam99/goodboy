@@ -50,7 +50,6 @@ const actionsOf = (): ColumnActions => ({
   openNewChat: vi.fn(),
   openConnections: vi.fn(),
   openCalendar: vi.fn(),
-  openMonitoring: vi.fn(),
   openImpact: vi.fn(),
   openSettings: vi.fn(),
   openChangelog: vi.fn(),
@@ -123,13 +122,10 @@ describe('the places rail', () => {
     expect(wordsOf()).toEqual([
       'Harborline',
       'New',
-      'Home',
       'Board',
       'Tasks',
       'Chat',
       'Calendar',
-      'Workflows',
-      'Impact',
       'Accounts',
       'Settings',
       'Help',
@@ -138,7 +134,7 @@ describe('the places rail', () => {
     within(rail()).getByRole('button', { name: 'Accounts' });
   });
 
-  it('keeps every place at one gap, with nothing between Calendar and Workflows, and only the foot pinned apart', () => {
+  it('keeps every place at one gap, with nothing between Calendar and Accounts, and only the foot pinned apart', () => {
     mount({});
     const sequence = Array.from(
       rail().querySelectorAll('[data-shell-rail-item], [data-rail-break]'),
@@ -150,13 +146,10 @@ describe('the places rail', () => {
     expect(sequence).toEqual([
       'workspace',
       'new',
-      'home',
       'board',
       'inbox',
       'chat',
       'calendar',
-      'workflows',
-      'impact',
       'break:setup',
       'connections',
       'settings',
@@ -165,27 +158,8 @@ describe('the places rail', () => {
     expect(rail().querySelector('hr, [role="separator"]')).toBeNull();
   });
 
-  it('mutes the reference group and no other place', () => {
-    mount({});
-    const faint = (id: string): boolean =>
-      (rail().querySelector(`[data-shell-rail-item="${id}"]`)?.className ?? '').includes(
-        'text-faint-foreground',
-      );
-
-    expect(['workflows', 'impact'].map(faint)).toEqual([true, true]);
-    expect(['home', 'board', 'inbox', 'chat', 'calendar', 'connections'].map(faint)).toEqual([
-      false,
-      false,
-      false,
-      false,
-      false,
-      false,
-    ]);
-  });
-
   it.each([
     ['Chat', 'Chat. Ask about the workspace without starting a session.'],
-    ['Workflows', 'Workflows. How agents work: recipes, and what every run starts with.'],
     ['Settings', 'Settings. How Goodboy behaves on this Mac and in this workspace.'],
     ['Help', 'Help. Where to learn the app, see what changed and report a problem.'],
   ])('shows the name and the meaning of %s in its tooltip', (name, expected) => {
@@ -226,7 +200,7 @@ describe('the places rail', () => {
     expect(rail().style.width).toBe('44px');
     expect(wordsOf()).toEqual([]);
     within(rail()).getByRole('button', { name: 'Accounts' });
-    within(rail()).getByRole('button', { name: 'Impact' });
+    within(rail()).getByRole('button', { name: 'Board' });
   });
 
   it('opens every place through its own action, once', () => {
@@ -234,17 +208,14 @@ describe('the places rail', () => {
     const routes: ReadonlyArray<readonly [string, keyof ColumnActions]> = [
       ['Board', 'openBoard'],
       ['Tasks', 'openInbox'],
-      ['Workflows', 'openWorkflows'],
       ['Chat', 'openChat'],
       ['Calendar', 'openCalendar'],
       ['Accounts', 'openConnections'],
-      ['Impact', 'openImpact'],
     ];
 
     routes.forEach(([name]) => fireEvent.click(within(rail()).getByRole('button', { name })));
 
     routes.forEach(([, action]) => expect(actions[action]).toHaveBeenCalledOnce());
-    expect(actions.openMonitoring).not.toHaveBeenCalled();
   });
 
   it('asks for a new session from New and opens Settings from the foot', () => {

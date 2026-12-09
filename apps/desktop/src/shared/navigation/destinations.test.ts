@@ -8,7 +8,7 @@ import { NAMES } from '../utils/names';
 import { COLUMN_DOORS } from '../../app/components/ShellLeft/columnDoors';
 import { LENS_ICON } from '../../features/session/lens-labels';
 import { shortcutRows } from '../../features/settings/components/SettingsStudio/shortcutRows';
-import { DESTINATIONS, HELP_PLACE, RAIL_ORDER } from './destinations';
+import { DESTINATIONS, HELP_PLACE, PLACE_ORDER, RAIL_ORDER } from './destinations';
 import { destinationOf } from './destinationOf';
 import { placeShortcutOf } from './placeShortcutOf';
 
@@ -135,13 +135,14 @@ describe('the destination list', () => {
         ([, id = '']) => id,
       ),
     );
-    const places = RAIL_ORDER.flatMap((id) => (id === 'help' ? [] : [destinationOf({ id })]));
+    const places = PLACE_ORDER.flatMap((id) => (id === 'help' ? [] : [destinationOf({ id })]));
 
     expect(places).toHaveLength(9);
     places.forEach((destination) => {
       const hasDoor =
         COLUMN_DOORS.some((door) => door.id === destination.id) ||
-        (destination.home === 'foot' && destination.id === 'settings');
+        (destination.home === 'foot' && destination.id === 'settings') ||
+        destination.home === 'workspace';
       expect(hasDoor, `${destination.id} has no door`).toBe(true);
       expect(menuIds.has(destination.menuId ?? ''), `${destination.id} has no menu entry`).toBe(
         true,
@@ -155,7 +156,7 @@ describe('the destination list', () => {
   });
 
   it('numbers the place chords in rail order and leaves Help without one', () => {
-    expect(RAIL_ORDER.map((id) => placeShortcutOf({ id }))).toEqual([
+    expect(PLACE_ORDER.map((id) => placeShortcutOf({ id }))).toEqual([
       'place.1',
       'place.2',
       'place.3',
@@ -228,7 +229,7 @@ describe('the destination list', () => {
   });
 
   it('orders the rail Home, Board, Tasks, Chat, Calendar, Workflows, Impact, Accounts, Settings, Help', () => {
-    expect(RAIL_ORDER).toEqual([
+    expect(PLACE_ORDER).toEqual([
       'home',
       'board',
       'inbox',
@@ -243,9 +244,9 @@ describe('the destination list', () => {
   });
 
   it('runs the rail groups every day, reference, set up, each place in the group it declares', () => {
-    const groupOf = (id: (typeof RAIL_ORDER)[number]) =>
+    const groupOf = (id: (typeof PLACE_ORDER)[number]) =>
       id === 'help' ? HELP_PLACE.group : destinationOf({ id }).group;
-    const groups = RAIL_ORDER.map(groupOf);
+    const groups = PLACE_ORDER.map(groupOf);
 
     expect(groups).toEqual([
       'daily',

@@ -27,7 +27,7 @@ export type StudioDestinationId = Exclude<DestinationId, 'home' | 'board'>;
 
 export type PageDestinationId = Exclude<StudioDestinationId, RailDestinationId>;
 
-export type DestinationHome = 'column' | 'rail' | 'palette' | 'topBar' | 'foot';
+export type DestinationHome = 'column' | 'workspace' | 'rail' | 'palette' | 'topBar' | 'foot';
 
 export type DestinationScope = 'app' | 'workspace' | 'session';
 
@@ -58,7 +58,7 @@ export type Destination = PlacedDestination | LooseDestination;
 
 export type RailPlaceId = DestinationId | 'help';
 
-export const RAIL_ORDER = [
+export const PLACE_ORDER = [
   'home',
   'board',
   'inbox',
@@ -69,6 +69,14 @@ export const RAIL_ORDER = [
   'connections',
   'settings',
   'help',
+] as const satisfies ReadonlyArray<RailPlaceId>;
+
+export const RAIL_ORDER = [
+  'board',
+  'inbox',
+  'chat',
+  'calendar',
+  'connections',
 ] as const satisfies ReadonlyArray<RailPlaceId>;
 
 export const HELP_PLACE = {
@@ -84,7 +92,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     label: NAMES.home,
     icon: CONCEPT_ICONS.home,
     menuId: 'menu.home',
-    home: 'column',
+    home: 'workspace',
     scope: 'workspace',
     aliases: ['Go to Home', 'Dashboard'],
     group: 'daily',
@@ -117,7 +125,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     label: NAMES.workflows,
     icon: CONCEPT_ICONS.workflows,
     menuId: 'menu.workflows',
-    home: 'column',
+    home: 'workspace',
     scope: 'workspace',
     aliases: [],
     group: 'reference',
@@ -169,7 +177,7 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     label: NAMES.impact,
     icon: CONCEPT_ICONS.impact,
     menuId: 'menu.impact',
-    home: 'column',
+    home: 'workspace',
     scope: 'workspace',
     aliases: [],
     group: 'reference',

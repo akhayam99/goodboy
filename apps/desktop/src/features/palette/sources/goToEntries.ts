@@ -1,6 +1,6 @@
 import { destinationOf } from '../../../shared/navigation/destinationOf';
 import {
-  RAIL_ORDER,
+  PLACE_ORDER,
   type DestinationId,
   type RailPlaceId,
 } from '../../../shared/navigation/destinations';
@@ -27,7 +27,7 @@ const TYPED_ONLY_IDS = [
   'monitoring',
 ] as const satisfies ReadonlyArray<DestinationId>;
 
-const ORDER: ReadonlyArray<RailPlaceId> = RAIL_ORDER;
+const ORDER: ReadonlyArray<RailPlaceId> = PLACE_ORDER;
 
 type PlaceParams = {
   readonly id: Exclude<RailPlaceId, 'help'>;

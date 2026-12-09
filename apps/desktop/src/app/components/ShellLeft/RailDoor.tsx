@@ -22,9 +22,8 @@ export const RailDoor = ({ door, place, isInSession, signal, actions }: Props) =
     {...(door.shortcutId !== undefined && { shortcut: door.shortcutId })}
     tone={navEntryToneOf({ icon: door.icon })}
     mark={railMarkOf({ id: door.id, signal })}
-    isQuiet={door.group === 'reference'}
     isCurrent={place === door.id}
-    canReselect={isInSession && (door.id === 'home' || door.id === 'board')}
+    canReselect={isInSession && door.id === 'board'}
     onSelect={() => openColumnDoor({ id: door.id, actions })}
   />
 );

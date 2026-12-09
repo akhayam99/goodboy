@@ -4,11 +4,22 @@ import { studioPlaceOf } from './studioPlaceOf';
 
 export type ColumnDoorId = Exclude<
   DestinationId,
-  'notifications' | 'yourList' | FootDestinationId | RailDestinationId
+  | 'notifications'
+  | 'yourList'
+  | 'home'
+  | 'workflows'
+  | 'impact'
+  | 'monitoring'
+  | FootDestinationId
+  | RailDestinationId
 >;
 
 export type ColumnPlace =
   | ColumnDoorId
+  | 'home'
+  | 'workflows'
+  | 'impact'
+  | 'monitoring'
   | 'yourList'
   | 'calendarMeeting'
   | RailDestinationId

@@ -18,6 +18,7 @@ const MENU_LABELS: Readonly<Record<string, string>> = {
 
 const HOME_LABELS: Readonly<Record<DestinationHome, string>> = {
   column: 'column',
+  workspace: 'workspace menu',
   rail: 'right rail',
   palette: 'palette',
   topBar: 'top bar',

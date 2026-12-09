@@ -35,8 +35,6 @@ const SETTINGS_TOOLTIP = `${SETTINGS.label}. ${SETTINGS.meaning ?? ''}`;
 
 const DAILY_DOORS = COLUMN_DOORS.filter((door) => door.group === 'daily');
 
-const REFERENCE_DOORS = COLUMN_DOORS.filter((door) => door.group === 'reference');
-
 const SETUP_DOORS = COLUMN_DOORS.filter((door) => door.group === 'setup');
 
 export const ShellLeft = ({ arrangement, workspaceId, actions, placeOverride }: Props) => {
@@ -71,16 +69,6 @@ export const ShellLeft = ({ arrangement, workspaceId, actions, placeOverride }: 
             onSelect={requestNewSession}
           />
           {DAILY_DOORS.map((door) => (
-            <RailDoor
-              key={door.id}
-              door={door}
-              place={place}
-              isInSession={isInSession}
-              signal={signals[door.id]}
-              actions={actions}
-            />
-          ))}
-          {REFERENCE_DOORS.map((door) => (
             <RailDoor
               key={door.id}
               door={door}

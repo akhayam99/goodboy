@@ -54,7 +54,7 @@ afterEach(async () => {
 
 describe('the Home place scenes', () => {
   it.each(Object.entries(HOME_PLACE_SCENES))(
-    'shows Home as the current door in %s, with its page guide button and no usage or spend card',
+    'shows Home with no rail door in %s, with its page guide button and no usage or spend card',
     async (_id, Scene) => {
       render(
         <ToastProvider>
@@ -63,9 +63,8 @@ describe('the Home place scenes', () => {
       );
 
       await screen.findByRole('heading', { name: 'Home' }, WAIT);
-      const door = screen.getByRole('button', { name: 'Home' });
 
-      expect(door.getAttribute('aria-current')).toBe('page');
+      expect(screen.queryByRole('button', { name: 'Home' })).toBeNull();
       await waitFor(() =>
         expect(document.querySelector('[data-home-widget="sessionsToFinish"]')).not.toBeNull(),
       );

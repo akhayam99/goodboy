@@ -69,7 +69,7 @@ const opensNotificationsDestination = (line: string): boolean =>
   line.includes("id: 'notifications'") && line.includes('destinationAction');
 
 const readsDestinationList = (line: string): boolean =>
-  line.includes('DESTINATIONS') || line.includes('RAIL_ORDER');
+  line.includes('DESTINATIONS') || line.includes('PLACE_ORDER');
 
 const opensDestination = (line: string): boolean =>
   line.includes('openDestination({') || line.includes('runDestination({');
