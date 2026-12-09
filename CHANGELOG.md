@@ -12,6 +12,54 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.57.0
+
+A sidebar with pinned sessions, one light header, a Home that gives way to your tools, and tools that open only as panels.
+
+### New
+
+#### A sidebar for places and pinned sessions
+<!-- gb area=app -->
+
+Board, Tasks, Chat and Calendar sit in a sidebar, with your pinned sessions below. Accounts, Settings and your name sit at the foot, and Help moved into your profile menu. Hide the sidebar from the header, or bring it back with Cmd B.
+
+#### One light header
+<!-- gb area=app -->
+
+The header is one row: back and forward beside search, the pen, provider gauges, notifications, your session tools and one New session button. The gauges stay in view, and a popover shows each provider's use, limit and reset.
+
+#### Tools open only as panels
+<!-- gb area=app -->
+
+Terminal, Browser and Monitoring no longer have a full page. They open on the right or at the bottom, and every panel head has Move, Maximize and Restore. Maximize keeps the other panels running, so a terminal keeps its output.
+
+#### A Home that gives way to your tools
+<!-- gb area=app -->
+
+Home shows when nothing else is open and returns when you close the last tool. It has six cards: Needs you, Next meetings, New tasks, Transcripts to finish, Space used and Branches you can clean. Each one says when it is empty, loading, failed or not connected.
+
+#### Lead and workflows in Settings
+<!-- gb area=workflows -->
+
+Workflows, Run defaults and Saved steps are one page in Settings under this workspace. The composer has a Workflow chip that opens it. Impact opens from the workspace menu or from the Spend card on Home.
+
+### Improved
+
+#### A note about what moved, and a reset
+<!-- gb area=app -->
+
+After you update, a short note in the sidebar says where things went, once. Reset panel layout is in Settings, in the command palette and in the View menu. It shows the sidebar and puts the panels of the open session back where they start.
+
+#### Clear names on Home buttons
+<!-- gb area=app -->
+
+Home buttons now say what they do and to what, such as Open the session, Review branches, Review storage and Write the report.
+
+### Fixed
+
+- A Sentry error now counts as a new task on Home and in the Tasks badge. <!-- gb area=inbox -->
+- A saved layout that cannot be read starts the default layout and says so, instead of failing silently. <!-- gb area=app -->
+
 ## Goodboy v0.56.0
 
 A meeting is one page, the calendar holds busy days, Monitoring replaces Ports, and Cmd+K, find and the new session page get quieter.
