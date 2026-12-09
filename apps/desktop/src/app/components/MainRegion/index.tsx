@@ -6,6 +6,7 @@ import { useAppStore } from '../../../store';
 import { lazyNamed } from '../../../shared/lib/lazyNamed';
 import { onIdle } from '../../../shared/utils/onIdle';
 import { PlaceSkeleton } from '../../../shared/components/PlaceSkeleton';
+import { selectIsBoardShown } from '../../../shared/navigation/selectIsBoardShown';
 import { selectIsHomeShown } from '../../../shared/navigation/selectIsHomeShown';
 import { WorkspaceBoard } from '../../../features/workspace/components/StageBoard/WorkspaceBoard';
 import { SessionFrame } from '../SessionRail/SessionFrame';
@@ -34,16 +35,25 @@ type KeyParams = {
   readonly hasSession: boolean;
   readonly isDraftShown: boolean;
   readonly isHomeShown: boolean;
+  readonly isBoardShown: boolean;
 };
 
-const activeKeyOf = ({ hasSession, isDraftShown, isHomeShown }: KeyParams): string => {
+const activeKeyOf = ({
+  hasSession,
+  isDraftShown,
+  isHomeShown,
+  isBoardShown,
+}: KeyParams): string => {
   if (hasSession) {
     return 'session';
   }
   if (isDraftShown) {
     return 'draft';
   }
-  return isHomeShown ? 'home' : 'board';
+  if (isBoardShown) {
+    return 'board';
+  }
+  return isHomeShown ? 'home' : 'empty';
 };
 
 export const MainRegion = ({
@@ -63,13 +73,20 @@ export const MainRegion = ({
     [],
   );
   const isHomeShown = useAppStore((state) => selectIsHomeShown({ state }));
+  const isBoardShown = useAppStore((state) => selectIsBoardShown({ state }));
   const [frameSession, setFrameSession] = useState(currentSession);
   if (currentSession !== null && currentSession !== frameSession) {
     setFrameSession(currentSession);
   }
-  const activeKey = activeKeyOf({ hasSession: currentSession !== null, isDraftShown, isHomeShown });
+  const activeKey = activeKeyOf({
+    hasSession: currentSession !== null,
+    isDraftShown,
+    isHomeShown,
+    isBoardShown,
+  });
   const layers: ReadonlyArray<PaneLayer> = [
     { key: 'board', content: <WorkspaceBoard workspaceId={workspaceId} /> },
+    { key: 'empty', content: null },
     ...(frameSession === null
       ? []
       : [

@@ -70,6 +70,7 @@ export type DockGridSpec = {
   readonly foldOrder?: ReadonlyArray<string>;
   readonly scope?: string;
   readonly maximized?: string | null;
+  readonly isPageYielded?: boolean;
   readonly onFocus: (params: KeyParams) => void;
   readonly onClose?: (params: KeyParams) => void;
   readonly onResize?: (params: DockGridResize) => void;

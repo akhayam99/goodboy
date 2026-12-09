@@ -30,14 +30,14 @@ export type ColumnPlace =
 type Params = {
   readonly hasSession: boolean;
   readonly isDraftShown: boolean;
-  readonly isHomeShown: boolean;
+  readonly isBoardShown: boolean;
   readonly studio: StudioKind | null;
 };
 
 export const columnPlaceOf = ({
   hasSession,
   isDraftShown,
-  isHomeShown,
+  isBoardShown,
   studio,
 }: Params): ColumnPlace => {
   if (studio !== null) {
@@ -46,10 +46,10 @@ export const columnPlaceOf = ({
   if (isDraftShown) {
     return 'new';
   }
-  if (isHomeShown) {
-    return 'home';
+  if (isBoardShown) {
+    return 'board';
   }
-  return hasSession ? null : 'board';
+  return hasSession ? null : 'home';
 };
 
 const STUDIO_OVER_SESSION: ReadonlySet<ColumnPlace> = new Set<ColumnPlace>([

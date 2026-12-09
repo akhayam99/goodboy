@@ -1,6 +1,6 @@
 import type { AppState } from '../../store/types';
 import { selectIsSessionDraftShown } from '../../store/slices/sessionDraft/selectIsSessionDraftShown';
-import { selectIsHomeShown } from './selectIsHomeShown';
+import { selectIsBoardShown } from './selectIsBoardShown';
 import { columnPlaceOf, type ColumnPlace } from './columnPlace';
 
 type Params = {
@@ -10,7 +10,7 @@ type Params = {
     | 'currentSessionId'
     | 'currentWorkspaceId'
     | 'openSessionDraftWorkspaceId'
-    | 'openHomeWorkspaceId'
+    | 'openBoardWorkspaceId'
   >;
 };
 
@@ -18,6 +18,6 @@ export const selectColumnPlace = ({ state }: Params): ColumnPlace =>
   columnPlaceOf({
     hasSession: state.currentSessionId !== null,
     isDraftShown: selectIsSessionDraftShown({ state }),
-    isHomeShown: selectIsHomeShown({ state }),
+    isBoardShown: selectIsBoardShown({ state }),
     studio: state.appStudio?.kind ?? null,
   });

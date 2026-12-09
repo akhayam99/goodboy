@@ -5,7 +5,7 @@ import type { SessionId } from '@goodboy/types';
 import { aSession, nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
 import { useAppStore, type AppStore } from '../../store';
 import { createNavigationSlice } from '../navigation';
-import { BOARD_PLACE, SESSION_DRAFT_PLACE, sessionPlace } from '../navigation/place';
+import { HOME_PLACE, SESSION_DRAFT_PLACE, sessionPlace } from '../navigation/place';
 import { parentPlace } from '../navigation/parentPlace';
 import { createSessionDraftSlice } from '.';
 import { hasSessionDraftContent } from './hasSessionDraftContent';
@@ -67,7 +67,7 @@ const openFromSession = (store: Store) => {
 };
 
 describe('closing the New session draft', () => {
-  it('has the place you came from as its parent, and the board when there was none', () => {
+  it('has the place you came from as its parent, and Home when there was none', () => {
     const fromSession = makeStore();
     openFromSession(fromSession);
     expect(parentPlace({ state: fromSession.getState(), place: SESSION_DRAFT_PLACE })).toEqual(
@@ -77,7 +77,7 @@ describe('closing the New session draft', () => {
     const fromNowhere = makeStore();
     fromNowhere.getState().openSessionDraft();
     expect(parentPlace({ state: fromNowhere.getState(), place: SESSION_DRAFT_PLACE })).toEqual(
-      BOARD_PLACE,
+      HOME_PLACE,
     );
   });
 
@@ -92,7 +92,7 @@ describe('closing the New session draft', () => {
     expect(store.getState().openSessionDraftWorkspaceId).toBeNull();
   });
 
-  it('lets up() leave the draft for the board when it was the first place', () => {
+  it('lets up() leave the draft for Home when it was the first place', () => {
     const store = makeStore();
     store.getState().openSessionDraft();
 
@@ -161,7 +161,7 @@ describe('closing the New session draft', () => {
     );
   });
 
-  it('discards from a draft opened on the board and lands on the board', () => {
+  it('discards from a draft opened on Home and lands on Home', () => {
     const store = makeStore();
     store.getState().openSessionDraft();
     write({ store });

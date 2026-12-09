@@ -58,10 +58,17 @@ type MountParams = {
   readonly actions?: ColumnActions;
   readonly currentSessionId?: SessionId | null;
   readonly placeOverride?: ColumnPlace;
+  readonly isBoardOpen?: boolean;
 };
 
-const mount = ({ actions = actionsOf(), currentSessionId = null, placeOverride }: MountParams) => {
+const mount = ({
+  actions = actionsOf(),
+  currentSessionId = null,
+  placeOverride,
+  isBoardOpen = false,
+}: MountParams) => {
   seedColumn({ store: useAppStore, sessions: [open], currentSessionId });
+  useAppStore.setState({ openBoardWorkspaceId: isBoardOpen ? harborline.id : null });
   render(
     <ShellLeft
       arrangement={ARRANGEMENT}
@@ -163,7 +170,7 @@ describe('the sidebar', () => {
   });
 
   it('does nothing on a click of the Board while the Board is open', () => {
-    const actions = mount({});
+    const actions = mount({ isBoardOpen: true });
 
     expect(current()).toEqual(['board']);
     fireEvent.click(within(rail()).getByRole('button', { name: 'Board' }));
@@ -176,14 +183,14 @@ describe('the sidebar', () => {
     expect(current()).toEqual(['chat']);
   });
 
-  it('follows the session out: closing it leaves the Board lit', () => {
+  it('follows the session out: closing it leaves Home, so no place is lit', () => {
     mount({ currentSessionId: OPEN_ID });
 
     act(() => {
       useAppStore.setState({ currentSessionId: null });
     });
 
-    expect(current()).toEqual(['board']);
+    expect(current()).toEqual([]);
   });
 
   it('reaches Home, Workflows and Impact from the workspace head', () => {

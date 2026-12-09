@@ -23,6 +23,8 @@ import {
 } from '../../../store/storyHarness';
 import { pressShortcut } from '../../../__tests__/helpers/pressKey';
 import { registerShortcut } from '../../../shared/keyboard/dispatcher';
+import { selectIsBoardShown } from '../../../shared/navigation/selectIsBoardShown';
+import { selectIsHomeShown } from '../../../shared/navigation/selectIsHomeShown';
 import { usePlaceShortcuts } from './index';
 
 const harborline = aWorkspace({ name: 'Harborline', slug: 'harborline' });
@@ -80,12 +82,13 @@ describe('the place chords', () => {
 
     pressShortcut({ id: 'place.1' });
     expect(useAppStore.getState().appStudio).toBeNull();
-    expect(useAppStore.getState().openHomeWorkspaceId).toBe(harborline.id);
+    expect(selectIsHomeShown({ state: useAppStore.getState() })).toBe(true);
 
     pressShortcut({ id: 'place.3' });
     pressShortcut({ id: 'place.2' });
     expect(useAppStore.getState().appStudio).toBeNull();
-    expect(useAppStore.getState().openHomeWorkspaceId).not.toBe(harborline.id);
+    expect(selectIsHomeShown({ state: useAppStore.getState() })).toBe(false);
+    expect(selectIsBoardShown({ state: useAppStore.getState() })).toBe(true);
   });
 
   it('opens Settings on the ninth number through the app, not as a studio', () => {

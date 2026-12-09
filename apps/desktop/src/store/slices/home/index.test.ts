@@ -11,6 +11,8 @@ import {
 import { captureLocation } from '../navigation/captureLocation';
 import { BOARD_PLACE, HOME_PLACE, sessionPlace } from '../navigation/place';
 import { selectIsHomeShown } from '../../../shared/navigation/selectIsHomeShown';
+import { selectIsMainEmpty } from '../../../shared/navigation/selectIsMainEmpty';
+import { selectIsPageYielded } from '../../../shared/navigation/selectIsPageYielded';
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../storyHarness')).tauriCoreModuleMock(),
@@ -42,7 +44,7 @@ beforeEach(async () => {
     setCurrentSession: async (id: SessionId | null) => {
       store.setState({
         currentSessionId: id,
-        openHomeWorkspaceId: id === null ? store.getState().openHomeWorkspaceId : null,
+        openBoardWorkspaceId: id === null ? store.getState().openBoardWorkspaceId : null,
       });
     },
     selectAgent: async () => undefined,
@@ -51,27 +53,26 @@ beforeEach(async () => {
 
 const state = () => store.getState();
 
-describe('Home as a place', () => {
-  it('opens on the workspace of the window and reads back as the home place', () => {
+describe('Home as the empty state', () => {
+  it('shows with nothing open and reads back as the home place', () => {
     state().navigate({ to: HOME_PLACE });
 
-    expect(state().openHomeWorkspaceId).toBe(WS);
+    expect(state().openBoardWorkspaceId).toBeNull();
     expect(selectIsHomeShown({ state: state() })).toBe(true);
     expect(captureLocation({ state: state() }).place).toEqual(HOME_PLACE);
   });
 
-  it('leaves for the Board and for a session, each clearing the home mark', () => {
-    state().navigate({ to: HOME_PLACE });
+  it('gives way to the Board and to a session, each by what is open', () => {
     state().navigate({ to: BOARD_PLACE });
 
-    expect(state().openHomeWorkspaceId).toBeNull();
+    expect(state().openBoardWorkspaceId).toBe(WS);
+    expect(selectIsHomeShown({ state: state() })).toBe(false);
     expect(captureLocation({ state: state() }).place).toEqual(BOARD_PLACE);
 
-    state().navigate({ to: HOME_PLACE });
     state().navigate({ to: sessionPlace({ sessionId: S1 }) });
 
     expect(selectIsHomeShown({ state: state() })).toBe(false);
-    expect(state().openHomeWorkspaceId).toBeNull();
+    expect(state().openBoardWorkspaceId).toBeNull();
   });
 
   it('comes back with Back after a session, and has no parent of its own', () => {
@@ -86,10 +87,40 @@ describe('Home as a place', () => {
     expect(captureLocation({ state: state() }).place).toEqual(HOME_PLACE);
   });
 
-  it('is not shown for another workspace or while a session is open', () => {
+  it('is not shown for another workspace that has none open, or while a session is open', () => {
     state().navigate({ to: HOME_PLACE });
 
-    expect(selectIsHomeShown({ state: { ...state(), currentWorkspaceId: OTHER_WS } })).toBe(false);
     expect(selectIsHomeShown({ state: { ...state(), currentSessionId: S1 } })).toBe(false);
+    expect(selectIsHomeShown({ state: { ...state(), currentWorkspaceId: null } })).toBe(false);
+  });
+
+  it('retreats while a tool is open and returns when the last one closes', () => {
+    state().navigate({ to: HOME_PLACE });
+    const empty = state().drawerGrid;
+    const withTool = {
+      ...state(),
+      drawerGrid: {
+        ...empty,
+        columns: [[{ kind: 'browser' as const, sessionId: null, payload: null }]],
+      },
+    };
+
+    expect(selectIsHomeShown({ state: withTool })).toBe(false);
+    expect(selectIsMainEmpty({ state: withTool })).toBe(true);
+    expect(selectIsPageYielded({ state: withTool })).toBe(true);
+    expect(selectIsPageYielded({ state: state() })).toBe(false);
+    expect(selectIsHomeShown({ state: state() })).toBe(true);
+  });
+
+  it('keeps the page when the Board, a draft or a studio holds the cell', () => {
+    state().navigate({ to: BOARD_PLACE });
+    const empty = state().drawerGrid;
+    const withTool = {
+      ...state(),
+      drawerGrid: { ...empty, bottom: { keys: ['ask'] } },
+    };
+
+    expect(selectIsPageYielded({ state: withTool })).toBe(false);
+    expect(selectIsMainEmpty({ state: withTool })).toBe(false);
   });
 });

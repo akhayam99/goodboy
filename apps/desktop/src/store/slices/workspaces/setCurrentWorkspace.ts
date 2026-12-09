@@ -463,7 +463,6 @@ export const setCurrentWorkspace = (set: SetFn, get: GetFn) => {
         set({
           ...clearedWorkspaceState(),
           currentWorkspaceId: id,
-          openHomeWorkspaceId: id,
           switchingToWorkspaceId: id,
           workspaceSwitchError: null,
         });
@@ -487,7 +486,6 @@ export const setCurrentWorkspace = (set: SetFn, get: GetFn) => {
       set((state) => ({
         ...clearedWorkspaceState(),
         currentWorkspaceId: id,
-        openHomeWorkspaceId: id,
         switchingToWorkspaceId: null,
         workspaceSwitchError: null,
         workspaces: state.workspaces.map((w) =>

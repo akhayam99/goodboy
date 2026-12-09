@@ -98,7 +98,7 @@ export const applyLocation = ({ set, get, location, isRestore }: Params): void =
         back: backAfterPlace({ state, place, drawer: tool }),
       }),
       openSessionDraftWorkspaceId: place.at === 'session-draft' ? get().currentWorkspaceId : null,
-      openHomeWorkspaceId: place.at === 'home' ? get().currentWorkspaceId : null,
+      openBoardWorkspaceId: place.at === 'board' ? get().currentWorkspaceId : null,
     }));
     return;
   }
@@ -123,7 +123,7 @@ export const applyLocation = ({ set, get, location, isRestore }: Params): void =
       back: backAfterPlace({ state, place, drawer }),
     }),
     openSessionDraftWorkspaceId: null,
-    openHomeWorkspaceId: null,
+    openBoardWorkspaceId: null,
   }));
   if (resolved.agentId !== null) {
     void get()

@@ -4,19 +4,27 @@
 
 ## Home
 
-Home is a place of a workspace, the first door of the places rail, above the Board. It is where
-the window lands on launch and whenever a workspace opens (`setCurrentWorkspace` marks it with
-`openHomeWorkspaceId`, `selectIsHomeShown` reads it, `captureLocation` prints it as
-`{ at: 'home' }`). **Reopen the last workspace** restores the saved place instead.
-`HomePage` is the page (`features/home/`), its `MainRegion` layer mounts only while Home is
-shown. What the cards show and where each number comes from is in [features/board.md](../features/board.md#home).
+Home is the empty state of the main cell. It shows when no session, no draft and no Board
+is open and no tool is open (`selectIsHomeShown`, from `selectIsMainEmpty` and
+`selectHasOpenTool`), and it is where a workspace opens. The Board is a place you open: it
+holds `openBoardWorkspaceId` (`selectIsBoardShown`), and `captureLocation` prints the empty
+cell as `{ at: 'home' }` and the Board as `{ at: 'board' }`. **Reopen the last workspace**
+restores the saved place instead. `HomePage` is the page (`features/home/`); its
+`MainRegion` layer mounts only while Home is shown. What the cards show and where each
+number comes from is in [features/board.md](../features/board.md#home).
 
+- **A tool takes the place of Home.** Open Terminal, Browser, Scripts, Ports or Ask on Home and
+  Home goes away: `selectIsPageYielded` is true, `useShellRight` puts it on the grid spec
+  (`isPageYielded`) and `yieldedGridOf` in `packages/ui` gives the open tools the whole area, the
+  tools under the page folded into columns. Close the last tool and Home comes back.
+  Maximize works the same way, with one tool.
+- ⌃1 empties the main cell, so Home appears (`openDestination({ id: 'home' })`); ⌃2 opens the Board.
 - Home has no parent: ⌘↑, ⌘W and Esc do nothing there. The Board keeps the badge;
   Home carries none, so no second number competes with it.
-- The door is `openDestination({ id: 'home' })`. From a session, a studio or the draft it
-  pushes the place, so Back returns to where you were.
+- Closing a session or a studio lands on Home unless the Board was open. From a session, a
+  studio or the draft ⌃1 pushes the place, so Back returns to where you were.
 - A window layout stores Home as the Board (`savedLocationOf`), so the previous build opens
-  every saved place. A layout that already says `home` is read (`windowLayout.ts`).
+  every saved place. A layout that says `home` or `board` is read as it was (`windowLayout.ts`).
 - A workspace with one session no longer opens that session by itself; it opens Home.
 
 ## Workspaces

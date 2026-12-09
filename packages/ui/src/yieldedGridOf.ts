@@ -6,7 +6,6 @@ const YIELD_WIDTH_PX = DRAWER_TIERS.tool.max;
 
 type Params = {
   readonly spec: DockGridSpec | null;
-  readonly isPageYielded: boolean;
 };
 
 type YieldedGrid = {
@@ -63,7 +62,7 @@ const frameOf = ({ spec }: FrameParams) =>
     ...(spec.onRestore !== undefined && { onRestore: spec.onRestore }),
   }) satisfies Partial<DockGridSpec>;
 
-export const yieldedGridOf = ({ spec, isPageYielded }: Params): YieldedGrid => {
+export const yieldedGridOf = ({ spec }: Params): YieldedGrid => {
   if (spec === null) {
     return { spec, isYielded: false, isMaximized: false };
   }
@@ -78,7 +77,7 @@ export const yieldedGridOf = ({ spec, isPageYielded }: Params): YieldedGrid => {
       isMaximized: true,
     };
   }
-  if (!isPageYielded || every.length === 0) {
+  if (spec.isPageYielded !== true || every.length === 0) {
     return { spec, isYielded: false, isMaximized: false };
   }
   const columns = columnsWith({

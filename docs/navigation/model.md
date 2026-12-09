@@ -7,7 +7,7 @@
 ### Where things live
 
 - **Home is where a workspace opens, the board is the list of work. Chat is a destination.**
-  Home is the first door and the landing. A workspace with no session selected shows a
+  Home is the empty state of the main cell and the landing, and it gives way to a tool. The Board is a place you open: a
   board of every session by stage (needs you, running, in review, open, done). Chat, diff, terminal and open in IDE are reached from the cards, never
   landed on; every capability stays one step away.
 - **The Board frame.** The Board is the one list across sessions: no List view, no
@@ -75,7 +75,7 @@ menu id, the former names, the scope (`app` or `workspace`), the home (`column`,
   separator after Notifications. The shortcut sheet keeps registry order, and
   `destinations.test.ts` checks its Navigate group follows the list.
 - A place has three entrances: a door, a Go menu row and a shortcut. `RAIL_ORDER`
-  numbers the shortcuts: `place.1` to `place.9` (⌃1 to ⌃9) open Home, Board, Tasks,
+  numbers the shortcuts: `place.1` to `place.9` (⌃1 to ⌃9) empty the main cell for Home, open the Board, Tasks,
   Chat, Calendar, Workflows, Impact, Accounts and Settings, through
   `usePlaceShortcuts`, and `placeShortcutOf` gives a door its chord. Help has no
   number. In the Terminal panel the same keys pick a terminal tab first, and fall

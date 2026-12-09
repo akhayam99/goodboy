@@ -154,6 +154,7 @@ describe('useGoToBoard', () => {
   });
 
   it('does nothing when the board is already shown', () => {
+    useAppStore.setState({ openBoardWorkspaceId: workspace.id });
     const navigate = vi.fn();
     const closeStudio = vi.fn();
     useAppStore.setState({ navigate, closeStudio });
@@ -168,6 +169,7 @@ describe('useGoToBoard', () => {
     const navigate = vi.fn();
     useAppStore.setState({
       navigate,
+      openBoardWorkspaceId: workspace.id,
       openSessionDraftWorkspaceId: 'workspace-northwind' as typeof workspace.id,
     });
 

@@ -32,7 +32,7 @@ export const HomePlaceScene = ({ theme, layout, isCalendarConnected = false }: P
     seedStudioChrome();
     useAppStore.setState({
       currentSessionId: null,
-      openHomeWorkspaceId: WORKSPACE_ID,
+      openBoardWorkspaceId: null,
     });
     if (isCalendarConnected) {
       void useAppStore.getState().loadCalendarSources();

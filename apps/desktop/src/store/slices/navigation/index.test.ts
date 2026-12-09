@@ -619,7 +619,7 @@ describe('navigation slice', () => {
 
     expect(store.getState().appStudio).toEqual({ kind: 'workflow' });
     expect(store.getState().navigation[WS]?.entries.map((entry) => locationKey(entry))).toEqual([
-      'board',
+      'home',
       `s/${S1}`,
       `s/${S1}+workflows`,
     ]);
@@ -690,7 +690,7 @@ describe('navigation slice', () => {
 
     expect(store.getState().appStudio).toBeNull();
     expect(store.getState().navigation[WS]?.entries.map((entry) => locationKey(entry))).toEqual([
-      'board',
+      'home',
     ]);
   });
 
@@ -699,7 +699,7 @@ describe('navigation slice', () => {
     store.getState().navigate({ studio: SETTINGS_APP });
     store.getState().navigate({ studio: { kind: 'settings', focus: { scope: 'workspace' } } });
     expect(store.getState().navigation[WS]?.entries).toHaveLength(2);
-    expect(keyOf(store)).toBe('board+settings/workspace');
+    expect(keyOf(store)).toBe('home+settings/workspace');
   });
 
   it('closes the studio on a forward move and finds it again on back', () => {

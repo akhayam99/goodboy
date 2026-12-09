@@ -42,7 +42,7 @@ beforeEach(async () => {
     setCurrentSession: async (id: SessionId | null) => {
       store.setState({
         currentSessionId: id,
-        openHomeWorkspaceId: id === null ? store.getState().openHomeWorkspaceId : null,
+        openBoardWorkspaceId: id === null ? store.getState().openBoardWorkspaceId : null,
       });
     },
     selectAgent: async () => undefined,

@@ -1,4 +1,5 @@
 import { toggleTerminalDock } from '../../../features/terminal/toggleTerminalDock';
+import { selectIsPageYielded } from '../../../shared/navigation/selectIsPageYielded';
 import { selectIsAskOpen } from '../../../store/slices/ask/selectIsAskOpen';
 import { expect } from 'vitest';
 import { StrictMode } from 'react';
@@ -2343,7 +2344,7 @@ export const SESSION_KEY_ROWS: ReadonlyArray<Row> = [
   }),
   keyRow({
     id: 'nav.up',
-    note: 'with the Terminal open in the dock goes up to Home, as on the Overview',
+    note: 'with the Terminal open in the dock goes up to Home, which gives the whole area to the Terminal',
     open: async () => {
       await press('terminal.studio')();
       await waitFor(() =>
@@ -2351,7 +2352,13 @@ export const SESSION_KEY_ROWS: ReadonlyArray<Row> = [
       );
       await press('nav.up')();
     },
-    lands: () => heading('Home'),
+    lands: async () => {
+      await waitFor(() => {
+        const state = useAppStore.getState();
+        expect(state.currentSessionId).toBeNull();
+        expect(selectIsPageYielded({ state })).toBe(true);
+      });
+    },
   }),
   ...SELECTION_KEY_ROWS,
 ];

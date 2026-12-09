@@ -219,7 +219,7 @@ describe('the shell shows before the data', () => {
     expect(state.sessions.map((session) => session.id)).toEqual([RELAY_ID]);
     expect(state.boardReady).toBe(true);
     expect(state.currentSessionId).toBeNull();
-    expect(state.openHomeWorkspaceId).toBe(NORTHWIND_ID);
+    expect(state.openBoardWorkspaceId).toBeNull();
   });
 
   it('leaves the skeletons and keeps the error when the switch made during the load fails', async () => {

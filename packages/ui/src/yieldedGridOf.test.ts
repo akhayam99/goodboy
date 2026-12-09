@@ -28,16 +28,16 @@ describe('yieldedGridOf', () => {
   it('changes nothing while the page keeps its room', () => {
     const spec = specOf();
 
-    expect(yieldedGridOf({ spec, isPageYielded: false })).toEqual({
+    expect(yieldedGridOf({ spec })).toEqual({
       spec,
       isYielded: false,
       isMaximized: false,
     });
-    expect(yieldedGridOf({ spec: null, isPageYielded: true }).spec).toBeNull();
+    expect(yieldedGridOf({ spec: null }).spec).toBeNull();
   });
 
   it('keeps only the maximized cell, as wide as it can be, with no moves and no widths', () => {
-    const result = yieldedGridOf({ spec: specOf({ maximized: 'ask' }), isPageYielded: false });
+    const result = yieldedGridOf({ spec: specOf({ maximized: 'ask' }) });
 
     expect(result.isMaximized).toBe(true);
     expect(result.isYielded).toBe(true);
@@ -49,7 +49,7 @@ describe('yieldedGridOf', () => {
   });
 
   it('finds a maximized tool in the region under the page and inside a tabbed cell', () => {
-    const under = yieldedGridOf({ spec: specOf({ maximized: 'scripts' }), isPageYielded: false });
+    const under = yieldedGridOf({ spec: specOf({ maximized: 'scripts' }) });
     expect(under.spec?.columns.flat().map((cell) => cell.key)).toEqual(['scripts']);
 
     const tabbed = specOf({
@@ -63,7 +63,7 @@ describe('yieldedGridOf', () => {
       maximized: 'monitoring',
     });
     expect(
-      yieldedGridOf({ spec: tabbed, isPageYielded: false })
+      yieldedGridOf({ spec: tabbed })
         .spec?.columns.flat()
         .map((cell) => cell.key),
     ).toEqual(['terminal']);
@@ -72,7 +72,7 @@ describe('yieldedGridOf', () => {
   it('ignores a maximized key that is not open', () => {
     const spec = specOf({ maximized: 'monitoring' });
 
-    expect(yieldedGridOf({ spec, isPageYielded: false })).toEqual({
+    expect(yieldedGridOf({ spec })).toEqual({
       spec,
       isYielded: false,
       isMaximized: false,
@@ -80,7 +80,7 @@ describe('yieldedGridOf', () => {
   });
 
   it('gives every open tool the room when the page has nothing to show, under-page tools in a column', () => {
-    const result = yieldedGridOf({ spec: specOf(), isPageYielded: true });
+    const result = yieldedGridOf({ spec: specOf({ isPageYielded: true }) });
 
     expect(result.isYielded).toBe(true);
     expect(result.isMaximized).toBe(false);
@@ -100,7 +100,7 @@ describe('yieldedGridOf', () => {
     });
 
     expect(
-      yieldedGridOf({ spec, isPageYielded: true }).spec?.columns.map((column) =>
+      yieldedGridOf({ spec: { ...spec, isPageYielded: true } }).spec?.columns.map((column) =>
         column.map((cell) => cell.key),
       ),
     ).toEqual([['a', 'scripts'], ['b'], ['c'], ['d', 'e']]);
@@ -109,6 +109,6 @@ describe('yieldedGridOf', () => {
   it('does nothing when no tool is open', () => {
     const spec = specOf({ columns: [], bottom: undefined });
 
-    expect(yieldedGridOf({ spec, isPageYielded: true }).isYielded).toBe(false);
+    expect(yieldedGridOf({ spec: { ...spec, isPageYielded: true } }).isYielded).toBe(false);
   });
 });

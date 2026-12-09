@@ -18,6 +18,7 @@ import { closeShellPanel } from '../../../shared/shellFocus/closeShellPanel';
 import { moveShellPanel } from '../../../shared/shellFocus/moveShellPanel';
 import { maximizeShellPanel } from '../../../shared/shellFocus/maximizeShellPanel';
 import { restoreShellPanel } from '../../../shared/shellFocus/restoreShellPanel';
+import { selectIsPageYielded } from '../../../shared/navigation/selectIsPageYielded';
 import { useRestoreDockOnChange } from '../useRestoreDockOnChange';
 import { resizeShellBottom } from '../../../shared/shellFocus/resizeShellBottom';
 import { announceShellFold } from '../../../shared/shellFocus/announceShellFold';
@@ -94,6 +95,7 @@ export const useShellRight = ({}: Params): ShellRight => {
   const drawer = useAppStore((state) => state.drawer);
   const drawerBack = useAppStore((state) => state.drawerBack);
   const drawerGrid = useAppStore((state) => state.drawerGrid);
+  const isPageYielded = useAppStore((state) => selectIsPageYielded({ state }));
   const maximizedDock = useAppStore((state) => state.maximizedDock ?? null);
   const currentSessionId = useAppStore((state) => state.currentSessionId);
   const appStudio = useAppStore((state) => state.appStudio);
@@ -177,6 +179,7 @@ export const useShellRight = ({}: Params): ShellRight => {
       focus: panelFocusKeyOf({ panels }),
       scope: currentSessionId ?? '',
       maximized: maximizedDock,
+      isPageYielded,
       foldOrder: dockFoldOrderOf({
         keys: panels.layout.flat().map((panel) => panel.kind),
         used: (drawerGrid ?? EMPTY_DRAWER_GRID).used,
@@ -203,6 +206,7 @@ export const useShellRight = ({}: Params): ShellRight => {
     hasAttention,
     isAskBusy,
     maximizedDock,
+    isPageYielded,
     scopeHints,
     pullRequestTabs,
   ]);

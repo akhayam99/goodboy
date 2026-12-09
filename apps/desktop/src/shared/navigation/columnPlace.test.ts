@@ -6,16 +6,19 @@ import { columnPlaceOf, isStudioOverSession, type ColumnPlace } from './columnPl
 describe('columnPlaceOf', () => {
   it('names Board on the board and nothing inside a session, where the session row is the sign', () => {
     expect(
-      columnPlaceOf({ hasSession: false, isDraftShown: false, isHomeShown: false, studio: null }),
+      columnPlaceOf({ hasSession: false, isDraftShown: false, isBoardShown: true, studio: null }),
     ).toBe('board');
     expect(
-      columnPlaceOf({ hasSession: true, isDraftShown: false, isHomeShown: false, studio: null }),
+      columnPlaceOf({ hasSession: false, isDraftShown: false, isBoardShown: false, studio: null }),
+    ).toBe('home');
+    expect(
+      columnPlaceOf({ hasSession: true, isDraftShown: false, isBoardShown: false, studio: null }),
     ).toBeNull();
   });
 
   it('names New session while the draft is open', () => {
     expect(
-      columnPlaceOf({ hasSession: false, isDraftShown: true, isHomeShown: false, studio: null }),
+      columnPlaceOf({ hasSession: false, isDraftShown: true, isBoardShown: false, studio: null }),
     ).toBe('new');
   });
 
@@ -34,7 +37,7 @@ describe('columnPlaceOf', () => {
     ];
     for (const [studio, place] of cases) {
       expect(
-        columnPlaceOf({ hasSession: true, isDraftShown: true, isHomeShown: false, studio }),
+        columnPlaceOf({ hasSession: true, isDraftShown: true, isBoardShown: false, studio }),
       ).toBe(place);
     }
   });
@@ -54,7 +57,7 @@ describe('columnPlaceOf', () => {
     ];
     for (const studio of kinds) {
       expect(
-        columnPlaceOf({ hasSession: true, isDraftShown: false, isHomeShown: false, studio }),
+        columnPlaceOf({ hasSession: true, isDraftShown: false, isBoardShown: false, studio }),
       ).not.toBeNull();
     }
   });

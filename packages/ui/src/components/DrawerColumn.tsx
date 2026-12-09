@@ -31,7 +31,6 @@ export const DrawerColumn = ({
   drawer,
   drawerKey = 'drawer',
   dockGrid: baseGrid = null,
-  isPageYielded = false,
   detail,
   detailKey = 'detail',
   detailKind = null,
@@ -48,11 +47,7 @@ export const DrawerColumn = ({
   isParked = false,
   className,
 }: DrawerColumnProps) => {
-  const {
-    spec: dockGrid,
-    isYielded,
-    isMaximized,
-  } = yieldedGridOf({ spec: baseGrid, isPageYielded });
+  const { spec: dockGrid, isYielded, isMaximized } = yieldedGridOf({ spec: baseGrid });
   const placement = isYielded ? 'overlay' : basePlacement;
   const host = useMemo(
     () => ({

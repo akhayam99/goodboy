@@ -6,7 +6,7 @@ The Board shows every session of a workspace in lanes by stage, so you see where
 
 Home is the first page of a workspace: what needs you, what runs and how much is left, with the usage of your providers.
 
-Home is where a workspace opens. It is a short page of cards, each a count with the rows behind it. Home holds no number of its own: each one is the number the Board and the badge show. A count that is still loading draws a skeleton, never a zero. The first Home has **To finish**, **Needs you** and **Tasks**, and **Next meeting** once a calendar is connected.
+Home is where a workspace opens, and it shows only while nothing else is open: opening a tool, a session or the Board takes its place. It is a short page of cards, each a count with the rows behind it. Home holds no number of its own: each one is the number the Board and the badge show. A count that is still loading draws a skeleton, never a zero. The first Home has **To finish**, **Needs you** and **Tasks**, and **Next meeting** once a calendar is connected.
 
 - **To finish** counts what isn't done yet and splits it by what needs you, what runs, what is in review and what is open. **Open Board** goes to the list.
 - **Needs you** lists the sessions that wait on you, the oldest first. A row names the reason and how long it waited. A permission wait says **Allow and continue** and answers in place. The row leaves once the answer went through. Any other row opens the place that needs you.
