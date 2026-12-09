@@ -53,6 +53,10 @@ A new server or tool goes into that table with its test, never behind `--force`.
 `mcp_read_allowlist.rs` by name. In Full access the deny stays and Figma reads
 are off. Never add a wildcard allow: the test refuses one.
 
+### The Figma link is a context slot row that is not a slot key
+
+`figma_frame` lives in `context_slots` next to the five `SLOT_KEYS`. `serializeSlotsBudgeted` and the drawer read by key, so they never show it. Write it only with `setSessionFigmaFrame`: `upsertSessionSlot` would add history rows that the Context tab counts.
+
 ### A denied Cursor MCP call is not a sign-in failure
 
 Cursor words a denial as `User rejected MCP: <server>-<tool>` although nobody saw a prompt, so Goodboy shows its own wording. Both end a tool call with a refusal, and a lead that guesses says "needs auth" for

@@ -24,6 +24,8 @@ import {
   PRIOR_TURNS_BUDGET_TOKENS,
 } from './preamble';
 import { handoffNoticeMessage } from './handoffNoticeMessage';
+import { canReadFigmaFrame } from '../../../features/figmaLink/canReadFigmaFrame';
+import { FIGMA_FRAME_SLOT_KEY } from '../../../features/figmaLink/figmaFrameSlotKey';
 import { movedProviderOf } from './movedProviderOf';
 import { attachmentAbsolutePathOf } from '../attachments/attachmentAbsolutePathOf';
 import { buildGoalAttachmentsBlock } from './turnHelpers';
@@ -118,6 +120,9 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
       sharedSlots,
       contextItems: audience.items,
       isLead: confinedRole === AUTO_CONFINED_ROLE,
+      figmaFrameUrl: canReadFigmaFrame({ provider })
+        ? (sharedSlots.find((slot) => slot.key === FIGMA_FRAME_SLOT_KEY)?.value ?? null)
+        : null,
       ...(slotFilter !== undefined && { slotFilter }),
     }),
   });

@@ -36,6 +36,15 @@ child), the cluster boundary,
 the goal attachments, the prior turns and the verbosity line, then places the
 guards and the kind prompt per provider.
 
+### The linked Figma frame
+
+A session with a linked frame (`figma_frame` in `context_slots`) gets one line
+after the shared context on a Claude, Cursor or Codex turn (`figmaFramePromptLine`):
+the url, the figma MCP read tools to use, and no writes. Gemini and Copilot turns
+get no line, because Goodboy lets no MCP tool through for them. A Claude turn in
+Full access gets the line but reads stay blocked there
+([permission-modes.md](../providers/permission-modes.md)).
+
 ### History for a provider that keeps none
 
 Claude and the opencode family resume the provider's own session when the

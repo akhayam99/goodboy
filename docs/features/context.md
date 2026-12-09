@@ -80,6 +80,10 @@ An Ask question reads the live work, not only the summary. That means the last t
 
 A plan goes straight to the implementer. It moves from **Ready to run** to **Ran** and shows which agent used it.
 
+**Link a Figma frame.** A session can hold one Figma frame. Click **Link frame** in the session head and paste a figma.com link that has a frame selected. In the in-app browser, open the page menu on a Figma tab and pick **Link this frame to the session**.
+
+The head then shows a chip with a remove button. Agents read the frame through the Figma MCP read tools. A link without a node id, or from another host, is refused and nothing is saved.
+
 ## Under the hood
 
 - Decision marks: `DecisionsSection` renders one list and `markContextRead` clears marks after persistence.
@@ -90,3 +94,4 @@ A plan goes straight to the implementer. It moves from **Ready to run** to **Ran
 - Ask pack: `askLiveOf` gathers the live work and reads checks through `mountRequestOf` on every host. It redacts each tool call before cutting it. `askLiveSection` redacts script output before keeping its tail. It keeps the section under `ASK_LIVE_BUDGET_TOKENS` and runs `redactSecrets` on every line. `buildAskPack` adds it as the Live work section.
 - What Goodboy sends: `sendRowsOf` groups the roles of `ROLE_SLOTS` by their parts and weighs each one with `serializeSlotsBudgeted`, the function the preamble uses, against `PREAMBLE_SLOT_TOTAL_BUDGET`. Its Lead children row takes its parts from `briefSlotsOf`. `SendsSection` draws it with the `ASK_LIVE_BUDGET_TOKENS` row and one `AgentFillRow` per agent from `liveAgentsOf`, filled by `contextFillOf`. The agent usage footer and the turn footer read the same share from `contextShareOf`. `activeUsageOf` feeds it the latest turn of the agent's current provider. `sendRowsOf.test.ts`, `activeUsageOf.test.ts` and `SendsSection/index.test.tsx` prove it.
 - Card head: `ContextCardHead` draws the head row of every Context card, Projects and Linked included, and `ContextExpander` every fold inside a card.
+- Figma link: `parseFigmaFrameUrl` accepts only an https `figma.com` link with a file key and a `node-id`, and keeps just the path and node id. `setSessionFigmaFrame` writes it to the `figma_frame` row of `context_slots` through `writeContextSlotQuietly` (no history row, deleted with the session), and the store changes only after the write succeeded. `contextPreambleParts` adds one `figmaFramePromptLine` for Claude, Cursor and Codex. `useLinkFigmaFrame` serves the head chip (`FigmaFrameChip`) and the browser page menu. `serializeSlotsBudgeted` skips the row, so it never reaches the shared context block.
