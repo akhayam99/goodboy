@@ -9,7 +9,14 @@ const STAR_PATH =
 const CLASS_OF = {
   ghost: 'btn ghost',
   touch: 'btn starButton onlyCoarse',
+  touchGhost: 'btn ghost starButton onlyCoarse',
 } as const;
+
+const LABEL_OF = {
+  ghost: 'Star on GitHub',
+  touch: 'Save on GitHub',
+  touchGhost: 'Save on GitHub',
+} as const satisfies Record<keyof typeof CLASS_OF, string>;
 
 type Props = {
   readonly location: 'hero' | 'install' | 'features' | 'nav_sheet' | 'guide';
@@ -24,7 +31,7 @@ export const StarButton = ({ location, variant }: Props) => (
     {...trackAttributes({ event: 'star_click', params: { cta_location: location } })}
   >
     <BrandMark brand="github" size={18} />
-    Star on GitHub
+    {LABEL_OF[variant]}
     <svg className="starIcon" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">
       <path d={STAR_PATH} />
     </svg>
