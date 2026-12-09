@@ -305,7 +305,7 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
       await focusAnchor();
     },
     lands: async () => {
-      const wanted = ['inbox', 'chat', 'calendar', 'workflow', 'impact', 'connections'] as const;
+      const wanted = ['inbox', 'chat', 'calendar', 'settings', 'impact', 'connections'] as const;
       for (const [index, kind] of wanted.entries()) {
         await pressed(requireValue({ value: PLACE_IDS[index + 2] }), document.body);
         await waitFor(() => expect(useAppStore.getState().appStudio?.kind).toBe(kind));

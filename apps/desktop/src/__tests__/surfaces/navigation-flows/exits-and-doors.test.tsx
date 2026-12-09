@@ -38,7 +38,6 @@ type Door = {
 
 const DOORS: ReadonlyArray<Door> = [
   { name: 'Tasks', kind: 'inbox', isSidebarPage: true, isRailPlace: true },
-  { name: 'Workflows', kind: 'workflow', isSidebarPage: true, isRailPlace: false },
   { name: 'Impact', kind: 'impact', isSidebarPage: true, isRailPlace: false },
   { name: 'Settings', kind: 'settings', isSidebarPage: false, isRailPlace: true },
   { name: 'Chat', kind: 'chat', isSidebarPage: true, isRailPlace: true },
@@ -119,7 +118,7 @@ const openDoor = async ({ door }: { readonly door: Door }) => {
     await openPalette(new RegExp(`^${door.name}`), door.name);
     return;
   }
-  const id = door.kind === 'workflow' ? 'workflows' : door.kind;
+  const id = door.kind;
   const control = document.querySelector<HTMLElement>(
     `[data-shell-rail] [data-shell-rail-item="${id}"]`,
   );
@@ -183,9 +182,6 @@ describe('doors replace the open studio and content links stack', () => {
       door: { name: 'Tasks', kind: 'inbox', isSidebarPage: true, isRailPlace: true },
     });
     const withOneStudio = stack()?.entries.length ?? 0;
-    await openDoor({
-      door: { name: 'Workflows', kind: 'workflow', isSidebarPage: true, isRailPlace: false },
-    });
     await openDoor({
       door: { name: 'Impact', kind: 'impact', isSidebarPage: true, isRailPlace: false },
     });

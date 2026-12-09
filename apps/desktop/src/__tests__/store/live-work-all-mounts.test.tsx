@@ -1,5 +1,6 @@
 import { cleanup, render, renderHook, screen } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { NAMES } from '../../shared/utils/names';
 import type {
   Agent,
   IsoDateTime,
@@ -262,8 +263,12 @@ describe('live work across every mount of a session', () => {
       here: () => here.result.current,
       footer: () => footer.result.current,
       needsYou: () => doors.result.current.board?.count ?? 0,
-      chipLabel: () =>
-        screen.queryByRole('button', { name: /need|running/ })?.getAttribute('aria-label') ?? null,
+      chipLabel: () => {
+        const label =
+          screen.queryByRole('button', { name: /need|running/ })?.getAttribute('aria-label') ??
+          null;
+        return label === NAMES.nothingIsRunning ? null : label;
+      },
     };
   };
 

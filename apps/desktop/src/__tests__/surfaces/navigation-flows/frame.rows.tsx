@@ -5,6 +5,7 @@ import {
   CRUMB_ROWS,
   type Row,
   WAIT,
+  settingsPage,
   studio,
   branchTab,
   click,
@@ -201,14 +202,13 @@ export const FRAME_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'frame: the Workflows page draws no band, its title alone on the column',
-    covers: ['navigate', 'studio:workflow', 'palette:Workflows'],
+    name: 'frame: Lead and workflows opens as a Settings page',
+    covers: ['navigate', 'studio:settings', 'scope:workspace', 'palette:Workflows'],
     door: 'palette',
     open: () => openPalette(/^Workflows$/),
     lands: async () => {
-      await studio('Workflows');
-      await heading('Workflows');
-      await waitFor(() => expectOnGrid({ page: 'workflows', isStudio: true }), WAIT);
+      await settingsPage();
+      await heading('Lead and workflows');
     },
   },
   {

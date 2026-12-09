@@ -1,5 +1,5 @@
 import { expect, vi } from 'vitest';
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { DEFAULT_WORKFLOW_RULES, type ProjectId, type WorkspaceId } from '@goodboy/types';
 import { seedPolicyScene } from '../../../app/components/MockScene/scenes/providerPolicySeed';
 import { STORY_NOW } from '../../../store/storyHarness';
@@ -46,9 +46,10 @@ const openModelsPolicy = async (): Promise<void> => {
 };
 
 const everyRunLeavesThePolicyToModels = async (): Promise<void> => {
+  fireEvent.click(await screen.findByRole('tab', { name: 'Run defaults' }));
   await screen.findByRole('region', { name: 'New runs' });
   expect(screen.queryByRole('region', { name: 'Run models' })).toBeNull();
-  expect(useAppStore.getState().appStudio?.kind).toBe('workflow');
+  expect(useAppStore.getState().appStudio?.kind).toBe('settings');
   expect(screen.queryByRole('button', { name: 'Open Models' })).toBeNull();
   expect(screen.queryByRole('tablist', { name: RULE_LABEL })).toBeNull();
 };
@@ -90,11 +91,11 @@ const INSTALL_COMMAND = 'brew install gh';
 export const POLICY_ROWS: ReadonlyArray<Row> = [
   {
     name: 'policy: the provider order lives in Models and Every run holds no second policy control',
-    covers: ['openSettings', 'studio:workflow', 'palette:Runs', 'settings:models'],
+    covers: ['openSettings', 'studio:settings', 'palette:Runs', 'settings:models'],
     door: 'palette',
     open: async () => {
       await openModelsPolicy();
-      await openPalette(/^Run defaults are in Workflows/, 'run defaults');
+      await openPalette(/^Workspace settings: Lead and workflows/, 'run defaults');
     },
     lands: everyRunLeavesThePolicyToModels,
   },
