@@ -71,7 +71,7 @@ export const PaletteOverlay = ({ mode = 'commands', initialQuery = '', onClose }
           aria-label={active.label}
           className={cn(
             FLOATING_SURFACE,
-            'relative flex max-h-[calc(100vh-7rem)] w-full max-w-[720px] flex-col overflow-hidden px-tight motion-safe:animate-studio-in',
+            'relative flex max-h-[calc(100vh-7rem)] w-full max-w-(--measure) flex-col overflow-hidden px-tight motion-safe:animate-studio-in',
           )}
         >
           <Body

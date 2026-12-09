@@ -34,7 +34,6 @@ const SESSION_ID = brandId<SessionId>({ value: 'mock-session-mount-rows' });
 const POSTINGS_MOUNT = brandId<MountId>({ value: 'mock-mount-ledger-postings' });
 const BRANCH = 'fix/ledger-reconciliation-idempotent-postings';
 const NO_PR_BRANCH = 'fix/ledger-reconciliation-statement-backfill';
-const NO_PR_FOLDER = '~/code/harborline/ledger-core-backfill';
 const PAGE = new DOMRect(0, 0, 900, 700);
 
 let store: StoryStore;
@@ -172,19 +171,14 @@ describe('dragging an overview branch row to the foot of an empty dock', () => {
     expect(document.querySelectorAll('[data-drawer-header]')).toHaveLength(1);
   });
 
-  it('opens a terminal in the branch folder for a branch with no pull request', async () => {
+  it('opens the changes of a branch with no pull request in the pull request panel', async () => {
     render(<MountsScene variant="full" onSeeded={seedPullRequest} />);
 
     await dragToFoot({ from: await handleOf({ branch: NO_PR_BRANCH }) });
 
-    await waitFor(() => expect(store.getState().drawerGrid.bottom?.keys).toEqual(['terminal']));
-    const tabs = Object.values(store.getState().terminalTabs).flat();
-    expect(tabs.map((tab) => tab.cwd)).toEqual([NO_PR_FOLDER]);
-    await waitFor(() =>
-      expect(
-        document.querySelector('[data-dock-bottom-pane="terminal"] [data-drawer-header]'),
-      ).not.toBeNull(),
-    );
+    await waitFor(() => expect(store.getState().drawerGrid.bottom?.keys).toEqual(['pull-request']));
+    expect(document.querySelector('[data-dock-bottom-pane="pull-request"]')).not.toBeNull();
+    expect(Object.values(store.getState().terminalTabs).flat()).toEqual([]);
   });
 
   it('opens nothing when the drag starts on the open button of a row', async () => {

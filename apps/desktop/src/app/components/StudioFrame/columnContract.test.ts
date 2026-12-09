@@ -26,7 +26,6 @@ type Forbidden = {
 const NO_EXCEPTION: ReadonlySet<string> = new Set();
 
 const FIXED_PX_ALLOWLIST: ReadonlySet<string> = new Set([
-  'features/palette/paletteModes.ts',
   'features/onboarding/OnboardingWizard/WizardFrame.tsx',
   'features/workspace/components/WorkspaceLauncher/index.tsx',
 ]);

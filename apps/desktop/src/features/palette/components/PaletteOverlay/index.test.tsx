@@ -343,7 +343,7 @@ describe('PaletteOverlay, one look for both modes', () => {
       </ToastProvider>,
     );
 
-    expect(commands).toEqual(['max-w-[720px]']);
+    expect(commands).toEqual(['max-w-(--measure)']);
     expect(dialogWidthClassOf()).toEqual(commands);
   });
 
