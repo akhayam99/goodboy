@@ -65,7 +65,7 @@ if (cons != null) {
         } catch {
           stack = null;
         }
-        recordCall(level, args, stack);
+        quietly(() => recordCall(level, args, stack));
       }
       return original.apply(this, arguments);
     };
