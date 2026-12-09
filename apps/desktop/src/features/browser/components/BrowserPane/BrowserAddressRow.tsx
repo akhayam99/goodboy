@@ -78,51 +78,53 @@ export const BrowserAddressRow = ({
         data-grid-row="1"
         data-browser-row=""
         data-row-narrow={isNarrow ? '' : undefined}
-        className={cn('relative flex shrink-0 items-center gap-0.5 px-2', PANE_RHYTHM.firstRow)}
+        className={cn('relative flex shrink-0 items-center gap-tight px-2', PANE_RHYTHM.firstRow)}
       >
-        <IconButton
-          icon={ArrowLeft}
-          label="Back"
-          tooltipSide="top"
-          disabled={!canStep || !model.canGoBack}
-          onClick={model.back}
-        />
-        <IconButton
-          icon={ArrowRight}
-          label="Forward"
-          tooltipSide="top"
-          disabled={!canStep || !model.canGoForward}
-          onClick={model.forward}
-        />
-        {model.isLoading ? (
-          <IconButton icon={Square} label="Stop" tooltipSide="top" onClick={model.stop} />
-        ) : (
+        <div className="flex shrink-0 items-center gap-0.5">
           <IconButton
-            icon={RotateCw}
-            label="Reload"
-            tooltip={RELOAD_TOOLTIP}
-            shortcut="view.reload"
+            icon={ArrowLeft}
+            label="Back"
             tooltipSide="top"
-            disabled={!canStep}
-            onClick={(event) => {
-              if (event.shiftKey) {
-                model.reloadFromOrigin();
-                return;
-              }
-              model.reload();
-            }}
+            disabled={!canStep || !model.canGoBack}
+            onClick={model.back}
           />
-        )}
+          <IconButton
+            icon={ArrowRight}
+            label="Forward"
+            tooltipSide="top"
+            disabled={!canStep || !model.canGoForward}
+            onClick={model.forward}
+          />
+          {model.isLoading ? (
+            <IconButton icon={Square} label="Stop" tooltipSide="top" onClick={model.stop} />
+          ) : (
+            <IconButton
+              icon={RotateCw}
+              label="Reload"
+              tooltip={RELOAD_TOOLTIP}
+              shortcut="view.reload"
+              tooltipSide="top"
+              disabled={!canStep}
+              onClick={(event) => {
+                if (event.shiftKey) {
+                  model.reloadFromOrigin();
+                  return;
+                }
+                model.reload();
+              }}
+            />
+          )}
+        </div>
         <BrowserTabStrip model={model} field={field} page={page} isNarrow={isNarrow} />
         {isNarrow || model.shown === null ? null : (
           <BrowserRunChip sessionId={model.sessionId} address={model.shown.tab.url} />
         )}
         <BrowserToolsCapsule tools={tools} pick={pick} hasTab={canStep} />
         {onDock === undefined ? null : (
-          <>
+          <div className="flex shrink-0 items-center gap-0.5">
             <DockButton tooltip={NAMES.showBesideThePage} onDock={onDock} />
             <PageGuideButton place="browser" />
-          </>
+          </div>
         )}
         {model.isLoading ? <BrowserLoadLine /> : null}
         {field.isOpen ? <BrowserCommandPanel model={model} field={field} /> : null}

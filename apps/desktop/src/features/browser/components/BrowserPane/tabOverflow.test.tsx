@@ -127,7 +127,7 @@ describe('the browser tabs in one row', () => {
     expect(document.querySelector('[data-tool-tab-strip]')).toBeNull();
   });
 
-  it('lets the inactive tabs shrink to their icon and keeps the shown one wide', async () => {
+  it('keeps a title on every inactive tab with a floor, and the shown one wide', async () => {
     renderPane();
 
     const tabs = await screen.findByRole('navigation', { name: 'Browser tabs' });
@@ -137,8 +137,8 @@ describe('the browser tabs in one row', () => {
     expect(inactive).toHaveLength(TITLES.length - 1);
     expect(shown).toHaveLength(1);
     for (const chip of inactive) {
-      expect(chip.className.split(/\s+/)).toEqual(expect.arrayContaining(['shrink', 'min-w-8']));
-      expect(chip.className.split(/\s+/)).not.toContain('shrink-0');
+      expect(chip.className.split(/\s+/)).toEqual(expect.arrayContaining(['shrink', 'min-w-24']));
+      expect(chip.className.split(/\s+/)).not.toContain('min-w-8');
     }
     expect(tabs.closest('.overflow-x-auto')).not.toBeNull();
   });

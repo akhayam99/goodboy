@@ -16,7 +16,6 @@ import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { currentPlatform } from '../../../../shared/platform';
 import type { BrowserPaneModel } from '../../types';
 import { browserDevelopRowsOf } from './browserDevelopRowsOf';
-import { browserMenuTabsOf, type BrowserMenuTab } from './browserMenuTabsOf';
 import { browserMoreOffOf } from './browserMoreRows';
 import { browserTabRowsOf } from './browserTabRowsOf';
 import { clearDataRowOf } from './clearDataRowOf';
@@ -25,13 +24,12 @@ import { devicePresetOf } from '../../devicePresets';
 
 type Props = {
   readonly model: BrowserPaneModel;
-  readonly menuTabs: ReadonlyArray<BrowserMenuTab>;
 };
 
 const MENU_LABEL = 'Page menu';
 const PANEL_LABEL = 'Site data';
 
-export const BrowserMoreMenu = ({ model, menuTabs }: Props) => {
+export const BrowserMoreMenu = ({ model }: Props) => {
   const dropdown = useDropdown({
     width: 'min-w-[200px]',
     maxWidth: MENU_MAX_WIDTH,
@@ -64,21 +62,8 @@ export const BrowserMoreMenu = ({ model, menuTabs }: Props) => {
     isWholeStore: currentPlatform() !== 'darwin',
     clear: model.clearData,
   });
-  const tabs: ReadonlyArray<MenuEntry> =
-    menuTabs.length === 0
-      ? []
-      : [
-          {
-            kind: 'group',
-            key: 'tabs',
-            label: 'Tabs',
-            items: browserMenuTabsOf({ tabs: menuTabs }),
-          },
-          { kind: 'separator', key: 'tabs-end' },
-        ];
   const projectName = model.projectName;
   const entries: ReadonlyArray<MenuEntry> = [
-    ...tabs,
     {
       kind: 'item',
       key: 'sendToAgent',
