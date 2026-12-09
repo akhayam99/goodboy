@@ -43,7 +43,7 @@ export const repoEntries = ({
     key: `action:pull-base:${project.id}`,
     label: `Pull ${baseOf(project)} in ${project.name}`,
     secondary: ['Pull', 'Update main', 'Fetch main'],
-    kind: 'action',
+    kind: 'page',
     group: 'action',
     icon: ArrowDownToLine,
     detail: detailOf({ project, statuses }),
@@ -55,9 +55,9 @@ export const repoEntries = ({
   return [
     {
       key: 'action:pull-base:all',
-      label: 'Pull main in all linked repos',
+      label: 'Pull the base branch in all linked repos',
       secondary: ['Pull', 'Update main', 'Fetch main', 'Pull all'],
-      kind: 'action',
+      kind: 'page',
       group: 'action',
       icon: ArrowDownToLine,
       run: () => pull(repos),

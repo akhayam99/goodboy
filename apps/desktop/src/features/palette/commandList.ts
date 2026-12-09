@@ -142,9 +142,12 @@ export const buildCommandList = ({
     if (asks.length === 0) {
       return [{ title: null, rows }];
     }
+    if (rows.length === 0) {
+      return [{ title: `Nothing matches “${parsed.query.trim()}”.`, rows: asks.map(plain) }];
+    }
     return [
       { title: null, rows: asks.map(plain) },
-      ...(rows.length === 0 ? [] : [{ title: JUMP_TO_TITLE, rows }]),
+      { title: JUMP_TO_TITLE, rows },
     ];
   }
   const tiered = ({

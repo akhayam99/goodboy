@@ -289,9 +289,44 @@ describe('the palette pull entries', () => {
 
     const labels = result.current.map((entry) => entry.label);
 
-    expect(labels).toContain('Pull main in all linked repos');
+    expect(labels).toContain('Pull the base branch in all linked repos');
     expect(labels).toContain('Pull main in ledger-core');
     expect(labels).toContain('Pull main in notify-relay');
+  });
+
+  it('keeps the pull rows out of the empty list, found only by typing', () => {
+    useAppStore.setState({
+      projects: [
+        aProject({ workspaceId: WORKSPACE_ID, name: 'ledger-core', baseBranch: 'main' }),
+        aProject({ workspaceId: WORKSPACE_ID, name: 'notify-relay', baseBranch: 'main' }),
+      ],
+    });
+    const { result } = renderHook(() => useCommandEntries(), { wrapper });
+
+    const pulls = result.current.filter((entry) => entry.key.startsWith('action:pull-base'));
+
+    expect(pulls).toHaveLength(3);
+    expect(pulls.every((entry) => entry.kind === 'page')).toBe(true);
+  });
+});
+
+describe('the palette Go to rows', () => {
+  it('follow the order of the rail and show its place chords', () => {
+    const { result } = renderHook(() => useCommandEntries(), { wrapper });
+
+    const places = result.current
+      .filter((entry) => entry.kind === 'goto' && entry.key.startsWith('goto:'))
+      .slice(0, 6)
+      .map((entry) => [entry.label, entry.shortcut]);
+
+    expect(places).toEqual([
+      ['Home', 'place.1'],
+      ['Board', 'place.2'],
+      ['Tasks', 'place.3'],
+      ['Chat', 'place.4'],
+      ['Calendar', 'place.5'],
+      ['Workflows', 'place.6'],
+    ]);
   });
 });
 

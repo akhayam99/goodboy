@@ -1,6 +1,6 @@
 import type { SessionId } from '@goodboy/types';
 import { SHORTCUTS } from '../../shared/keyboard/registry';
-import { formerNamesOf } from '../../shared/utils/names';
+import { NAMES, formerNamesOf } from '../../shared/utils/names';
 import { isProviderListLens } from '../../store/slices/navigation/isProviderListLens';
 import { destinationIconOf } from '../session/destinationIconOf';
 import type { LensDestination } from '../session/lens-destinations';
@@ -12,12 +12,19 @@ type Params = {
   readonly destination: LensDestination;
 };
 
+type NounParams = {
+  readonly name: string;
+};
+
+const nounOf = ({ name }: NounParams): string =>
+  name === NAMES.runsRunning ? `${name.charAt(0).toLowerCase()}${name.slice(1)}` : name;
+
 export const destinationEntryOf = ({ sessionId, destination }: Params): PaletteEntry => {
   const name = SHORTCUTS[destination.shortcut].label;
   const verb = isProviderListLens({ lens: destination.lens }) ? 'Link work from' : 'Open';
   return {
     key: `lens:${destination.pane ?? destination.lens ?? 'overview'}`,
-    label: `${verb} ${name}`,
+    label: `${verb} ${nounOf({ name })}`,
     kind: 'page',
     group: 'action',
     icon: destinationIconOf({ destination }),
