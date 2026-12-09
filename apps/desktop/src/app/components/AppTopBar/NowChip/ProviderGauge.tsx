@@ -15,7 +15,7 @@ type ToneParams = {
   readonly chip: LimitsChip;
 };
 
-const toneOf = ({ chip }: ToneParams): UsageGaugeTone => {
+const gaugeToneOf = ({ chip }: ToneParams): UsageGaugeTone => {
   if (chip.state === 'out') {
     return 'danger';
   }
@@ -41,7 +41,7 @@ export const ProviderGauge = ({ chip, nowMs }: Props) => {
     <UsageGauge
       label={usageRingLabelOf({ chip, nowMs })}
       fraction={chip.state === 'out' ? 1 : chip.usedFraction}
-      tone={toneOf({ chip })}
+      tone={gaugeToneOf({ chip })}
       name={PROVIDER_LABEL[chip.providerId]}
       value={valueOf({ chip })}
       note={back}

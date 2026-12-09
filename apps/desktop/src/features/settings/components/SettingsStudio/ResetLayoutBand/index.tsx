@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Band, Button, FieldError } from '@goodboy/ui';
-import { useAppStore } from '../../../../store';
-import { NAMES } from '../../../../shared/utils/names';
-import { resetShellLayout } from '../../resetShellLayout';
+import { useAppStore } from '../../../../../store';
+import { NAMES } from '../../../../../shared/utils/names';
+import { resetShellLayout } from '../../../resetShellLayout';
 
 const HELP =
   'Shows the sidebar and puts the panels of the open session back where they started. Sessions, branches and data stay as they are.';

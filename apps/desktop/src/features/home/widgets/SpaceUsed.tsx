@@ -1,21 +1,21 @@
 import { useMemo } from 'react';
 import { Button } from '@goodboy/ui';
 import { useShallow } from 'zustand/react/shallow';
-import { useAppStore } from '../../../../store';
-import { actionIntentOf } from '../../../actions/actionIntentOf';
-import { liveTerminalsByFolder } from '../../../storage/liveTerminalsByFolder';
-import { openStorage } from '../../../storage/openStorage';
-import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
-import { formatBytes } from '../../../../shared/utils/formatBytes';
-import { suggestAfterDaysOf } from '../../../../store/slices/storage/storageSettings';
-import { HOME_WIDGETS, type WidgetSize } from '../../grid/homeWidgets';
-import type { HomeFacts } from '../../hooks/useHomeFacts';
-import { spaceFactsOf } from '../../reads/spaceFactsOf';
-import { EmptyLine } from '../../WidgetCard/EmptyLine';
-import { FactRow } from '../../WidgetCard/FactRow';
-import { HeroNumber } from '../../WidgetCard/HeroNumber';
-import { WidgetCard } from '../../WidgetCard';
-import { WidgetSkeleton } from '../../WidgetCard/WidgetSkeleton';
+import { useAppStore } from '../../../store';
+import { actionIntentOf } from '../../actions/actionIntentOf';
+import { liveTerminalsByFolder } from '../../storage/liveTerminalsByFolder';
+import { openStorage } from '../../storage/openStorage';
+import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
+import { formatBytes } from '../../../shared/utils/formatBytes';
+import { suggestAfterDaysOf } from '../../../store/slices/storage/storageSettings';
+import { HOME_WIDGETS, type WidgetSize } from '../grid/homeWidgets';
+import type { HomeFacts } from '../hooks/useHomeFacts';
+import { spaceFactsOf } from '../reads/spaceFactsOf';
+import { EmptyLine } from '../WidgetCard/EmptyLine';
+import { FactRow } from '../WidgetCard/FactRow';
+import { HeroNumber } from '../WidgetCard/HeroNumber';
+import { WidgetCard } from '../WidgetCard';
+import { WidgetSkeleton } from '../WidgetCard/WidgetSkeleton';
 
 type Props = {
   readonly facts: HomeFacts;

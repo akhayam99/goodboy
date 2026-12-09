@@ -107,6 +107,9 @@ const sessionLabels = ({ segments }: SegmentsParams): ReadonlyArray<string> => {
 };
 
 const placeLabels = ({ segments }: SegmentsParams): ReadonlyArray<string> => {
+  if (segments[0] === 'home') {
+    return ['Home'];
+  }
   if (segments[0] === 'board') {
     return ['Board'];
   }

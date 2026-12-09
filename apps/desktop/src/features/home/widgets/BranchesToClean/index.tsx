@@ -38,7 +38,7 @@ export const BranchesToClean = ({ facts, size }: Props) => {
         .map((project) => project.id),
     ),
   );
-  const scans = useAppStore((state) => state.branchScans);
+  const entries = useAppStore(useShallow((state) => projectIds.map((id) => state.branchScans[id])));
   const { pendingKeys, run } = usePendingAction({ workspaceId: facts.workspaceId });
   const projectKey = projectIds.join('/');
   useEffect(() => {
@@ -49,10 +49,15 @@ export const BranchesToClean = ({ facts, size }: Props) => {
       void useAppStore.getState().loadProjectBranches({ projectIds: unscanned });
     }
   }, [projectKey, projectIds]);
-  const result = useMemo(
-    () => branchesToCleanOf({ projectIds, scans, now: Date.now() }),
-    [projectIds, scans],
-  );
+  const result = useMemo(() => {
+    const scans = Object.fromEntries(
+      projectIds.flatMap((id, index) => {
+        const entry = entries[index];
+        return entry === undefined ? [] : [[id, entry] as const];
+      }),
+    );
+    return branchesToCleanOf({ projectIds, scans, now: Date.now() });
+  }, [projectIds, entries]);
   const hasProjects = projectIds.length > 0;
   const open = (): void =>
     openStorage({ filter: 'review', scope: { kind: 'workspace', id: facts.workspaceId } });

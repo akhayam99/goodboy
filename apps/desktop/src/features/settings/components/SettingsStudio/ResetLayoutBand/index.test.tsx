@@ -4,14 +4,16 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { brandId, type SessionId } from '@goodboy/types';
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('@goodboy/db', async () => (await import('../../../../store/storyHarness')).dbModuleMock());
-vi.mock('../../../../shared/lib/db', async () =>
-  (await import('../../../../store/storyHarness')).dbLibModuleMock(),
+vi.mock('@goodboy/db', async () =>
+  (await import('../../../../../store/storyHarness')).dbModuleMock(),
+);
+vi.mock('../../../../../shared/lib/db', async () =>
+  (await import('../../../../../store/storyHarness')).dbLibModuleMock(),
 );
 
 import {
@@ -19,8 +21,8 @@ import {
   importStore,
   resetStoryStore,
   type StoryStore,
-} from '../../../../store/storyHarness';
-import { ResetLayoutBand } from './ResetLayoutBand';
+} from '../../../../../store/storyHarness';
+import { ResetLayoutBand } from '.';
 
 const SESSION = brandId<SessionId>({ value: 'session-ledger-core' });
 

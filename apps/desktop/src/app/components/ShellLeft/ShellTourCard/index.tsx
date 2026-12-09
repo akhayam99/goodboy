@@ -1,5 +1,5 @@
 import { Button, FieldError } from '@goodboy/ui';
-import { useShellTour } from '../../hooks/useShellTour';
+import { useShellTour } from '../../../hooks/useShellTour';
 
 const UNREAD_LINE = "Goodboy couldn't read your saved layout, so it started the default one.";
 

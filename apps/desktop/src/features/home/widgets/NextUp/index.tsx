@@ -28,8 +28,6 @@ const CLOCK_MS = 30_000;
 const MAX_ROWS = 3;
 const JOIN = actionButtonLookOf({ verb: 'Join call', variant: 'primary' });
 
-const openCalendar = (): void => openDestination({ id: 'calendar' });
-
 export const NextUp = ({ facts }: Props) => {
   const now = useNow(CLOCK_MS);
   const today = dayStartOf({ at: now });
@@ -64,7 +62,12 @@ export const NextUp = ({ facts }: Props) => {
         <EmptyLine
           text="No calendar connected."
           action={
-            <Button size="xs" variant="quiet" isFlush onClick={openCalendar}>
+            <Button
+              size="xs"
+              variant="quiet"
+              isFlush
+              onClick={() => openDestination({ id: 'calendar' })}
+            >
               Connect a calendar
             </Button>
           }

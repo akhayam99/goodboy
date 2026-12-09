@@ -1,8 +1,8 @@
 import { ICON_SIZE } from '@goodboy/ui';
-import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
-import { ComposerSettingTrigger } from '../../../../shared/components/ComposerSurface/ComposerSettingTrigger';
-import { LEAD_AND_WORKFLOWS } from '../../../settings/workflowsPage';
-import { openWorkflowsPage } from '../../../settings/openWorkflowsPage';
+import { CONCEPT_ICONS } from '../../../../../shared/components/conceptIcons';
+import { ComposerSettingTrigger } from '../../../../../shared/components/ComposerSurface/ComposerSettingTrigger';
+import { LEAD_AND_WORKFLOWS } from '../../../../settings/workflowsPage';
+import { openWorkflowsPage } from '../../../../settings/openWorkflowsPage';
 
 type Props = {
   readonly isDisabled: boolean;

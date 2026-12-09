@@ -43,7 +43,7 @@ Also guarded today:
   this update") to a copy whose last seen release is older than 0.57.0. `useShellTour`
   decides once and stores `shell.tourSeen` as `due` or `seen`; a new install gets
   `seen` and no card. Closing it writes `seen` and shows the error with **Try again**
-  when the write fails (`ShellTourCard.test.tsx`). When the saved window layout
+  when the write fails (`ShellTourCard/index.test.tsx`). When the saved window layout
   cannot be read, boot starts the default layout and sets `isShellLayoutUnread`;
   the card then shows for that start with one more line, even after it was
   closed (`restoreLaunchLayout.test.ts`). **Reset panel layout** is one action,

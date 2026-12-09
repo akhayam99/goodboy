@@ -19,7 +19,7 @@ type MarkParams = {
   readonly hasDraft: boolean;
 };
 
-const markOf = ({ hasUnseenRelease, hasDraft }: MarkParams): ShellRailMark | null => {
+const profileMarkOf = ({ hasUnseenRelease, hasDraft }: MarkParams): ShellRailMark | null => {
   if (hasUnseenRelease) {
     return { kind: 'dot', name: 'new release notes' };
   }
@@ -49,7 +49,7 @@ export const ProfileRow = ({ actions }: Props) => {
           icon={CircleUser}
           label={name === '' ? NO_NAME : name}
           tooltip="Your name, the guide, what is new and shortcuts"
-          mark={markOf({ hasUnseenRelease, hasDraft })}
+          mark={profileMarkOf({ hasUnseenRelease, hasDraft })}
           hasPopup="dialog"
           isExpanded={dropdown.open}
           onSelect={dropdown.toggle}
