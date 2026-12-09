@@ -24,9 +24,14 @@ import {
   visible,
 } from './harness';
 
-const pressCommand = async (code: string): Promise<void> => {
+const pressSearchEverything = async (): Promise<void> => {
   const isMac = currentPlatform() === 'darwin';
-  fireEvent.keyDown(window, { code, metaKey: isMac, ctrlKey: !isMac });
+  fireEvent.keyDown(window, {
+    code: 'KeyF',
+    metaKey: isMac,
+    ctrlKey: !isMac,
+    shiftKey: true,
+  });
   await settle();
 };
 
@@ -65,7 +70,7 @@ type SearchJumpParams = {
 const searchAndOpen = async ({ ctx, overrides }: SearchJumpParams): Promise<void> => {
   const hit = searchHit({ ctx, overrides: overrides(ctx) });
   useAppStore.setState({ runSearch: async () => [hit] } as never);
-  await pressCommand('KeyF');
+  await pressSearchEverything();
   const input = await screen.findByRole('combobox', { name: 'Search' });
   fireEvent.change(input, { target: { value: 'ledger' } });
   await settle(8);
@@ -233,9 +238,9 @@ export const CREATE_AND_SEARCH_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'search: Cmd+F opens search scoped to the session',
+    name: 'search: Cmd+Shift+F opens search scoped to the session',
     covers: ['search.open'],
-    open: () => pressCommand('KeyF'),
+    open: () => pressSearchEverything(),
     lands: async () => {
       await visible('dialog', 'Search');
       expect(await screen.findByText('In session')).toBeDefined();

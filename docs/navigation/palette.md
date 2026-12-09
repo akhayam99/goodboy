@@ -171,6 +171,8 @@ the candidates, the latest run's mount first. The terminal chord and Ctrl+`open 
 The second mode: a local index over sessions, messages, agents, artifacts,
 decisions, questions, issues, pull requests and branches, with filters and a
 preview. A hit lands in context through the one door, and ⌘G and ⇧⌘G walk the
-matches in that view. ⌘F (`find.view`) finds in the view: a focused terminal keeps it
-for its scrollback, the Browser for its find bar, and anywhere else it opens Search.
+matches in that view, and only while a find bar is open. ⌘F (`find.view`) finds in the
+view and never opens Search: a focused terminal keeps it for its scrollback, the Browser
+for its find bar, and anywhere else it opens the page bar (`openViewFind`). All three are
+one `FindBar` ([keyboard.md](../features/keyboard.md)).
 [search.md](../search.md) owns the index, the landing targets and the find rules.

@@ -6,8 +6,9 @@ export const FindInViewController = () => {
   const viewFind = useAppStore((state) => state.viewFind ?? null);
   const stepViewFind = useAppStore((state) => state.stepViewFind);
 
-  useShortcut('find.next', () => stepViewFind({ delta: 1 }));
-  useShortcut('find.previous', () => stepViewFind({ delta: -1 }));
+  const isFinding = viewFind !== null;
+  useShortcut('find.next', () => stepViewFind({ delta: 1 }), isFinding);
+  useShortcut('find.previous', () => stepViewFind({ delta: -1 }), isFinding);
 
   if (viewFind === null) {
     return null;

@@ -545,7 +545,9 @@ export const seedBrowserPane = ({ state }: SeedParams): void => {
       case 'browser_tab_stop':
         return null;
       case 'browser_find':
-        return { isFound: textOf({ payload, field: 'needle' }) === 'retry' };
+        return textOf({ payload, field: 'needle' }) === 'retry'
+          ? { isFound: true, count: 6, index: 0 }
+          : { isFound: false, count: 0, index: null };
       case 'browser_console_read':
         return consoleReadOf({ state, payload });
       case 'browser_pick':

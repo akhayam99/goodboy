@@ -8,6 +8,8 @@ export type ViewFind = {
   readonly scope: ViewFindScope;
   readonly startedAt: number;
   readonly steps: number;
+  readonly isTyped: boolean;
+  readonly focusSteps: number;
 };
 
 export type SearchIndexState = {

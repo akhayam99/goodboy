@@ -89,6 +89,7 @@ export const useAppShortcuts = ({
   const workspaces = useWorkspaces();
   const currentWorkspace = useCurrentWorkspace();
   const openWorkspace = useAppStore((state) => state.openWorkspace);
+  const openViewFind = useAppStore((state) => state.openViewFind);
   const back = useAppStore((state) => state.back);
   const forward = useAppStore((state) => state.forward);
 
@@ -203,7 +204,7 @@ export const useAppShortcuts = ({
   useShortcut('settings.open', openSettings);
   useShortcut('settings.shortcuts', openShortcutHelp);
   useShortcut('palette.open', () => openPalette());
-  useFindShortcut({ onUnclaimed: () => openPalette({ mode: 'search' }) });
+  useFindShortcut({ onUnclaimed: openViewFind });
   useShortcut('search.open', () => openPalette({ mode: 'search' }));
   useShortcut('session.new', openNewSession);
   useShortcut('chat.new', openNewChat);

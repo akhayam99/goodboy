@@ -134,17 +134,21 @@ The pane never sends text to a search engine.
 
 ## Find in page
 
-⌘F, while the browser is on screen, opens a second 32px row under the address
-row (`useFindInPage`, `BrowserFindBar`). It takes room from the page, so the
-view shrinks instead of sitting under it.
+⌘F, while the browser is on screen, opens the shared `FindBar` (360 wide, 40
+high, `inline` placement) under the address row, aligned right (`useFindInPage`,
+`BrowserFindBar`). A floating bar would sit under the native view, so it takes
+room from the page: the view shrinks instead.
 
 1. Each keystroke clears the selection and calls `browser_find`, which runs
-   `window.find` through `Webview::eval_with_callback` and answers `isFound`.
-2. The bar reads Found or Not found, with no count (`window.find` gives none);
+   `window.find` through `Webview::eval_with_callback` and answers `isFound`,
+   `count` and `index`.
+2. The script counts the matches in the visible text of the page (scripts,
+   styles and templates skipped) and finds the one the selection starts at. The
+   bar reads `2 of 6`, `No match`, or `Found` when the page text gave no count;
    WebKit draws the highlight.
-3. ↩ and ⇧↩ step forward and back, wrapping.
-4. Esc or Done sends an empty needle, which only removes the selection, and
-   closes the bar.
+3. ↩ and ⇧↩, or ⌘G and ⇧⌘G (`findStepKey`), step forward and back, wrapping.
+4. Esc or the close button sends an empty needle, which only removes the
+   selection, and closes the bar.
 
 A failed search, or an asleep tab with no view, reads "Couldn't search this
 page" and keeps the bar. The latest request wins: an answer for an older

@@ -22,6 +22,8 @@ export type BrowserHistoryState = {
 
 export type BrowserFindOutcome = {
   readonly isFound: boolean;
+  readonly count: number;
+  readonly index: number | null;
 };
 
 export type BrowserConsoleKind = 'console' | 'network';
@@ -279,7 +281,7 @@ export type BrowserPaneModel = {
   readonly duplicate: () => void;
   readonly isPasskeyBlocked: boolean;
   readonly dismissPasskey: () => void;
-  readonly find: (params: FindParams) => Promise<boolean>;
+  readonly find: (params: FindParams) => Promise<BrowserFindOutcome>;
   readonly clearFind: () => Promise<void>;
   readonly inspect: () => void;
   readonly devicePreset: DevicePresetId;

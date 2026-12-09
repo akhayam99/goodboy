@@ -392,8 +392,8 @@ describe('the browser pane scenes', () => {
         ),
       WAIT,
     );
-    await waitFor(() => expect(within(bar).getByRole('status').textContent).toBe('Found'), WAIT);
-    within(bar).getByRole('button', { name: 'Done' });
+    await waitFor(() => expect(within(bar).getByRole('status').textContent).toBe('1 of 6'), WAIT);
+    within(bar).getByRole('button', { name: 'Close find' });
   });
 
   it('opens the find bar with a typed word that the page does not have', async () => {
@@ -401,10 +401,7 @@ describe('the browser pane scenes', () => {
 
     const pane = await screen.findByRole('region', { name: 'Browser' }, WAIT);
     const bar = await within(pane).findByRole('search', { name: 'Find in page' }, WAIT);
-    await waitFor(
-      () => expect(within(bar).getByRole('status').textContent).toBe('Not found'),
-      WAIT,
-    );
+    await waitFor(() => expect(within(bar).getByRole('status').textContent).toBe('No match'), WAIT);
   });
 
   it('shows the page loading with a line under the row, Stop, a fetched icon and a Forward that is off', async () => {

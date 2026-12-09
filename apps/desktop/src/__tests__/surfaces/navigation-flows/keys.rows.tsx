@@ -5,7 +5,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { clearMocks } from '@tauri-apps/api/mocks';
 import { ErrorBoundary } from '@goodboy/ui';
 import { vi } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import {
   brandId,
   type AgentId,
@@ -281,8 +281,12 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
   }),
   pressRow({
     id: 'find.view',
-    note: 'with no find bar on the page the chord falls back to Search',
-    lands: () => tab(/^Search/),
+    note: 'with no panel claiming the chord it opens the find bar of the page, with the cursor in it',
+    lands: async () => {
+      const field = await screen.findByRole('textbox', { name: 'Find in view' });
+      await waitFor(() => expect(document.activeElement).toBe(field));
+      expect(screen.queryByRole('tab', { name: /^Search/ })).toBeNull();
+    },
   }),
   keyRow({
     id: 'place.1',
@@ -1754,9 +1758,12 @@ const emitTwoNotifications = async (): Promise<void> => {
   await settle();
 };
 
-const findStatus = (): HTMLElement | null => screen.queryByTestId('find-in-view');
+const findStatus = (): HTMLElement | null => screen.queryByRole('search', { name: 'Find in view' });
 
-const findSummary = (): string => findStatus()?.textContent ?? '';
+const findSummary = (): string => {
+  const bar = findStatus();
+  return bar === null ? '' : (within(bar).queryByRole('status')?.textContent ?? '');
+};
 
 type FindPosition = {
   readonly index: number;
@@ -1768,10 +1775,15 @@ const findPosition = (): FindPosition | null => {
   return match === null ? null : { index: Number(match[1]), total: Number(match[2]) };
 };
 
-let firstFindIndex = 0;
+let firstFind: FindPosition = { index: 0, total: 1 };
 
-const rememberSearch = (text: string): void => {
-  useAppStore.setState({ lastSearchText: text });
+const startFind = async (text: string): Promise<void> => {
+  await focusAnchor();
+  act(() => {
+    useAppStore.getState().startViewFind({ query: text, target: null });
+  });
+  await waitFor(() => expect(findPosition()).not.toBeNull());
+  firstFind = requireValue({ value: findPosition() });
 };
 
 const openDiff = async (): Promise<void> => {
@@ -2243,30 +2255,27 @@ export const SESSION_KEY_ROWS: ReadonlyArray<Row> = [
   }),
   keyRow({
     id: 'find.next',
+    note: 'steps the open find bar, and does nothing while no bar is open',
     open: async () => {
-      rememberSearch('credit');
-      await focusAnchor();
+      await pressed('find.next');
+      expect(findStatus()).toBeNull();
+      await startFind('credit');
       await pressed('find.next');
     },
-    lands: async () => {
-      await waitFor(() => expect(findStatus()).not.toBeNull());
-      expect(findSummary()).toMatch(/“credit”.*1 of \d+/);
-    },
+    lands: async () =>
+      waitFor(() => expect(findPosition()?.index).toBe((firstFind.index % firstFind.total) + 1)),
   }),
   keyRow({
     id: 'find.previous',
     open: async () => {
-      rememberSearch('credit');
-      await focusAnchor();
+      await startFind('credit');
       await pressed('find.next');
-      await waitFor(() => expect(findPosition()).not.toBeNull());
-      const first = requireValue({ value: findPosition() });
-      await pressed('find.next');
-      await waitFor(() => expect(findPosition()?.index).toBe((first.index % first.total) + 1));
-      firstFindIndex = first.index;
+      await waitFor(() =>
+        expect(findPosition()?.index).toBe((firstFind.index % firstFind.total) + 1),
+      );
       await pressed('find.previous');
     },
-    lands: async () => waitFor(() => expect(findPosition()?.index).toBe(firstFindIndex)),
+    lands: async () => waitFor(() => expect(findPosition()?.index).toBe(firstFind.index)),
   }),
   keyRow({
     id: 'list.dismiss',

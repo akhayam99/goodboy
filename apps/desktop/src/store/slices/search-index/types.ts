@@ -21,12 +21,18 @@ type StepViewFindParams = {
   readonly delta: 1 | -1;
 };
 
+type TypeViewFindParams = {
+  readonly query: string;
+};
+
 type RememberSearchParams = {
   readonly text: string;
 };
 
 export type SearchIndexSlice = SearchIndexState & {
   startViewFind(params: StartViewFindParams): void;
+  openViewFind(): void;
+  typeViewFind(params: TypeViewFindParams): void;
   stepViewFind(params: StepViewFindParams): void;
   stopViewFind(): void;
   rememberSearchText(params: RememberSearchParams): void;

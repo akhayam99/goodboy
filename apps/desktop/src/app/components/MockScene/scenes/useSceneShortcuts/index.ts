@@ -1,3 +1,4 @@
+import { useAppStore } from '../../../../../store';
 import { useShortcut } from '../../../../../shared/keyboard/useShortcut';
 import { useFindShortcut } from '../../../../../shared/hooks/useFindShortcut';
 import type { OpenPaletteParams } from '../../../../../features/palette/paletteModeTypes';
@@ -14,7 +15,7 @@ export const useSceneShortcuts = ({ openPalette }: Params): void => {
   useFindShortcut({
     onUnclaimed: () => {
       if (isDirected) {
-        openPalette({ mode: 'search' });
+        useAppStore.getState().openViewFind();
       }
     },
   });

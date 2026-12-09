@@ -466,6 +466,14 @@ export type {
 } from './components/ActivityRow/activityRowSpec';
 export { Kbd } from './components/Kbd';
 export type { KbdLook, KbdProps } from './components/Kbd';
+export { FindBar } from './components/FindBar';
+export type {
+  FindBarChangeParams,
+  FindBarKeyParams,
+  FindBarPlacement,
+  FindBarProps,
+  FindBarStepParams,
+} from './components/FindBar';
 export { ROW_HOVER, ROW_INTERACTIVE } from './rowInteractive';
 export { SELECTED_ROW_CLASSES } from './selectedRow';
 export { drawerAsideWidthOf } from './drawerGeometry';

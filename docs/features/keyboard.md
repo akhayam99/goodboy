@@ -58,7 +58,7 @@ The exit status comes from a small hook a zsh terminal adds when it starts. Your
 | **⌘⇧[** and **⌘⇧]** | Previous and next tab, while a terminal or its tab strip has focus.                                                                          |
 | **⌃1** to **⌃9**    | Select tab N (**Ctrl+Shift+1** to **9** off macOS). On a terminal with tabs a digit past the last tab does nothing. Never sent to the shell. |
 | **F2**              | Rename the focused tab.                                                                                                                      |
-| **⌘F**              | Find in the scrollback.                                                                                                                      |
+| **⌘F**              | Find in the scrollback, with the same bar as a page. It counts the matches.                                                                  |
 
 #### Reload and restart
 
@@ -144,6 +144,13 @@ A line above the list names the shortcut that holds the chord, and refuses three
 - A key with no modifier.
 
 The menu bar keys, the message keys, **Esc**, plain list keys and the digit rows stay as they are. Tooltips and field hints follow a change. The Guide text keeps the default until the next launch.
+
+#### Find in a page
+
+- **⌘F** finds in the page you are on. A small bar opens at the top right with the cursor in it, and the page does not move. **⌘⇧F** searches all of Goodboy instead.
+- The bar says **No match** or how many there are, as in **2 of 6**. **Enter** or **⌘G** goes to the next match, **⇧Enter** or **⇧⌘G** to the previous one, and **Esc** closes the bar. **⌘G** does nothing while no bar is open.
+- The terminal and the Browser open the same bar, with **Find in scrollback** and **Find in this tab** in the field. **⌘F** in the field selects its text again.
+- Opening a hit from Search leaves the same bar on the page with that word in it, and you can edit the word.
 
 #### Fold a column
 
@@ -310,9 +317,9 @@ While the browser is on screen, its keys are the ones every browser uses.
 | **⌘⇧J**             | Open or close the console.                                                                |
 | **⌘⇧C**             | Select an element on the page.                                                            |
 
-Elsewhere these keep their other meaning, so ⌘L stays Ask and ⌘F opens Search. Click into the page and the page keeps the keys. Click the address row or a tab to give them back.
+Elsewhere these keep their other meaning, so ⌘L stays Ask and ⌘F finds in the page you are on. Click into the page and the page keeps the keys. Click the address row or a tab to give them back.
 
-The find bar sits under the address row. It says **Found** or **Not found**. **Enter** goes to the next match and **⇧Enter** to the previous one. **Esc** or **Done** closes the bar.
+The find bar sits under the address row, on the right. It says **No match** or the count, as in **1 of 6**. **Enter** or **⌘G** goes to the next match and **⇧Enter** or **⇧⌘G** to the previous one. **Esc** or the close button closes the bar.
 
 #### Console
 
@@ -345,6 +352,7 @@ Each error shows once, with how many times it happened, when first and when last
 
 This part is for contributors and agents who change the feature.
 
+- Find bar: one `FindBar` primitive in `packages/ui` (pill, field, `findSummaryOf` count, previous, next, close, `popover-in` on mount, three placements: `window`, `pane`, `inline`) serves the page (`FindSession`, state in `store/slices/search-index`: `openViewFind`, `typeViewFind`, `stepViewFind`, `stopViewFind`), the terminal (`TerminalFindBar`) and the Browser (`BrowserFindBar`, `useFindInPage`). `find.view` goes to `useFindShortcut`: a focused terminal keeps it, then the topmost `useFindClaim` (the Browser), else `openViewFind`. `findStepKey` reads `find.next` and `find.previous` in the Browser and terminal fields, and `FindInViewController` registers them only while a page bar is open. `browser_find` returns `isFound`, `count` and `index` from `window.find` and a text count of the visible page (`find.rs`). `findRouting.test.tsx` and `FindInViewController.test.tsx` cover the routing and the bar.
 - Terminal dock: ``⌃` `` (`terminal.studio`) runs `toggleTerminalDock` and passes `shouldFocusFirst`: an open Terminal without the focus gets it, a focused one closes. Off a session page it opens `openWorkspaceTerminal`, a drawer with `sessionId: null`. `openTerminalOnPage` and `dockTerminalPage` move between dock and page, `dockEmptyTerminalPage` docks a terminal from the empty page, and [terminal.md](../navigation/terminal.md) owns the Terminal page.
 - Tools: no shortcut id switches a face: `session.desk` is gone from the registry and the menu, and a saved override for it is dropped (`overrides.test.ts`). `closeCurrentLevel` (⌘W) closes the tool in front before it goes up.
 - Moving a panel: `DockPanelHead` is focusable (`Move {title}`) and lifts through `DockDragSource.onLift`. `useDockDrag.lift` starts the drag, `useDockDragKeys` walks and drops, `dockZoneStepOf` orders the cards, and `DockGrid` keeps the `data-dock-note` live region. `moveShellPanel` focuses the moved head with `focusPanelHead`. `useDockDragKeys.test.ts`, `DockGridKeys.test.tsx` and `shellFocus.test.ts` cover each key.

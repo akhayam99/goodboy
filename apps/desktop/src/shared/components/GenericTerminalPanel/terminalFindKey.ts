@@ -1,4 +1,5 @@
 import { eventMatches } from '../../keyboard/dispatcher';
+import { findStepKey } from '../../keyboard/findStepKey';
 import { SHORTCUTS } from '../../keyboard/registry';
 
 export type TerminalFindKey = 'open' | 'next' | 'previous' | null;
@@ -18,8 +19,5 @@ export const terminalFindKey = ({ event, isOpen }: Params): TerminalFindKey => {
   if (!isOpen) {
     return null;
   }
-  if (eventMatches({ event, entry: SHORTCUTS['find.next'] })) {
-    return 'next';
-  }
-  return eventMatches({ event, entry: SHORTCUTS['find.previous'] }) ? 'previous' : null;
+  return findStepKey({ event });
 };
