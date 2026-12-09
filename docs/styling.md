@@ -635,14 +635,18 @@ header. The session head folds on the same decision instead of sliding: the
 page's outermost region under the head (`RevealRegion` `isUnderHead`) reads
 `HeadFoldContext` from `SessionHeadFrame` and, on each paint, writes
 `data-head-fold` (`folded` or `open`) on the head band (`useHeadFold`). Folded,
-the band hides its `[data-head-folds]` rows and the `pane-meta` line and draws
+the band hides its `[data-head-folds]` rows (the `pane-meta` line is one) and draws
 one 40px row with the current tab as a quiet pill after the title (`FoldedTabPill`, a span, so
 a click on it reaches the band and opens it); `useHeadInset` follows the new height, so the page frame and the
 composer never move, and the room the fold gives back counts in the near-end
 rule above. Keyboard focus in the head, a click on the folded row off its
 buttons, a reset (a tab change) and the page leaving open it. A region behind an
-`inert` layer (a lens kept under an agent page) never writes the fold. The swap is
-instant; rows that come back fade in under `motion-safe` only. Near the end the header stays too: it hides only while a full header
+`inert` layer (a lens kept under an agent page) never writes the fold. The rows
+swap at once and the band height eases between the two sizes (`useHeadFold` animates it,
+clipped only while it moves: the quick token folding, the base token opening, nothing
+under reduced motion); rows that come back fade in under `motion-safe`. The `pane-meta`
+line is `min-h-4`, never a fixed 16px, so a chip in it (the comment run line is a 24px
+button) grows the band instead of being cut. Near the end the header stays too: it hides only while a full header
 height of content is left below where the scroll will land (its position plus
 the wheel or key distance still on its way), since hiding there would shrink
 the range under the scroll and snap the page back. Only the reader moves the header

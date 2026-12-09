@@ -39,7 +39,7 @@ export const PANE_RHYTHM = {
   pinnedUnderBand: 'pb-default',
   headerRow: 'h-8',
   firstRow: 'h-10 pt-2',
-  headerMeta: 'h-4',
+  headerMeta: 'min-h-4',
   header: 'px-inset py-inset',
   body: 'px-inset py-inset',
   stack: 'flex flex-col gap-section',

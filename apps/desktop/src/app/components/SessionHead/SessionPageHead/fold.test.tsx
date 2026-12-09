@@ -354,6 +354,20 @@ describe('the session head fold', () => {
     expect(foldOf()).toBe('open');
   });
 
+  it('marks the meta line as a fold row and lets it grow with a chip instead of cutting it', async () => {
+    await openPage({ place: LEAD, page: <LeadPage /> });
+
+    const meta = nodeOf({ selector: '[data-session-head-band] [data-slot="pane-meta"]' });
+
+    expect(meta.hasAttribute('data-head-folds')).toBe(true);
+    expect(meta.className).toContain('min-h-4');
+    expect(meta.className.split(' ')).not.toContain('h-4');
+    expect(bandOf().className).toContain('data-[head-fold=folded]:[&_[data-head-folds]]:hidden');
+    expect(bandOf().className).toContain(
+      'data-[head-fold=open]:[&_[data-head-folds]]:motion-safe:animate-fade-in',
+    );
+  });
+
   it('puts the session name before the title and folds the trail, meta and tabs on a page head', async () => {
     await openPage({ place: LEAD, page: <LeadPage /> });
     readTo({ top: 900 });

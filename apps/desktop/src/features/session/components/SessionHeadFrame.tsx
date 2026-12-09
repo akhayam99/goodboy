@@ -20,9 +20,7 @@ const NO_CLAIMS: Claims = { page: 0 };
 const HEAD_FOLD = cn(
   'data-[head-fold=folded]:pb-1',
   'data-[head-fold=folded]:[&_[data-head-folds]]:hidden',
-  'data-[head-fold=folded]:[&_[data-slot=pane-meta]]:hidden',
   'data-[head-fold=open]:[&_[data-head-folds]]:motion-safe:animate-fade-in',
-  'data-[head-fold=open]:[&_[data-slot=pane-meta]]:motion-safe:animate-fade-in',
 );
 
 export const SessionHeadFrame = ({ head, children }: Props) => {
