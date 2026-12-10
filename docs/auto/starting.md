@@ -31,6 +31,18 @@ queued in its outbox, so Auto's first turn is a delivery like every later one. A
 start that loses the message says "The Lead didn't start" and keeps no
 half-started turn.
 
+A new Lead is named from what the person wrote. The delivery text opens with the
+artifact ledger, so the title, the generated title and its language read only the
+user rows of the delivery (`userTextOfRows`, passed as `titleSource`). A turn with
+no user row takes the title of the task the session is linked to
+(`titleTextOf`), and names nothing when there is none. An agent already named after the ledger keeps that name:
+only a placeholder name is ever replaced, so the person renames it.
+
+A Lead turn reads the session's mounts before it picks its folder
+(`loadMounts` in `makeStartAutoTurn`, only while the store holds none for the
+session), so a mounted session never runs in scratch. A load that fails refuses the
+turn through the same path as a failed start, and nothing starts in another folder.
+
 A Next card that starts a role ends its more menu with **Discuss with the Lead**
 (`suggestion.talkWithAuto`, `features/actions/kinds/suggestion.ts`): it opens
 **Start a run** with the card as text (`startTalkItThrough`) and starts nothing.

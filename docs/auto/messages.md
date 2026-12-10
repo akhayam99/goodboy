@@ -94,8 +94,20 @@ queue (`store/slices/agentQueue`, used while the root's turn runs).
 - `rowsByDeliveryOf` draws an echo with an `outboxId` only right before the
   delivery event that lists that id in `outboxIds`, so it never jumps above
   earlier rows. A pending or withdrawn echo is never drawn, after a restart too.
+- A claimed row (`claimedMessages`, read from the outbox) is drawn from the moment
+  a Lead turn takes it until its delivery event lands. `usePlacedRows` keeps
+  the echo of a typed message and adds one line, after a restart or for a start
+  with no echo. It never adds a second copy of an echo that exists. A start that
+  is refused gives the row back to the queue, and the usual failure and retry
+  apply.
 - A row dropped for another reason (`droppedMessageIds`) keeps its echo where it
   was written. Events from before the ids have no `outboxId` and stay put.
+
+A Lead started from a task, with nothing typed, opens its chat with one line where
+the message would be: the task's key and title, a click opens the task
+(`leadTaskInsertionOf`, `linkedTaskLineOf`, from `sessionExternalTasks`). It shows only while no
+user row, claimed row or pending row exists, and never for a session with no
+linked task.
 
 A row reads one status word: "Waits for this reply", "Waits for <task of the
 child>" or "Waits for 2 agents" (`pendingMessageLineOf`, `waitingForOf`), or

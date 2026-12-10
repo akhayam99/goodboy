@@ -1,6 +1,6 @@
 import type { SessionId } from '@goodboy/types';
-import { useAppStore } from '../../../../../store';
-import { FIGMA_FRAME_SLOT_KEY } from '../../figmaFrameSlotKey';
+import { useAppStore } from '../../../../../../store';
+import { FIGMA_FRAME_SLOT_KEY } from '../../../../../session/figmaLink/figmaFrameSlotKey';
 
 type Params = {
   readonly sessionId: SessionId;

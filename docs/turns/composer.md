@@ -19,8 +19,12 @@ selected agent.
 ### The action row
 
 - Left: `ComposerPlusMenu` (`+`), where the `$` script prefix is learned, plus
-  Attach files. It reads `CHAT_PREFIXES`, so a new prefix group appears on
-  its own. `~` and `@` are plain text in a chat. Then
+  Attach files and Add Figma design. It reads `CHAT_PREFIXES`, so a new prefix
+  group appears on its own. Add Figma design swaps the list for the link field
+  (`FigmaDesignForm`) inside the same menu and shows only when `figmaSessionId`
+  is passed, so the workspace chat and the new session page have none. The linked
+  design is a `FigmaDesignChip` in `ComposerAttachments`, kept after a send.
+  `~` and `@` are plain text in a chat. Then
   `PermissionModePicker` and the attachment count.
 - Right, on every surface: `ComposerRoutingPicker` (which renders
   `RoutingPicker` with a `budget` prop) and `SendControl`. The model of the

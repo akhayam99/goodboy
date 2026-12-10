@@ -241,6 +241,12 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
     startAutoTurn: makeStartAutoTurn({
       ...deliveredDeps,
       loadAgentPicks: ({ sessionId }) => deps.getState().loadPhaseRunsForSession(sessionId),
+      loadMounts: async ({ sessionId }) => {
+        if (deps.getState().sessionMounts[sessionId] !== undefined) {
+          return;
+        }
+        await deps.loadSessionMounts({ sessionId });
+      },
     }),
     lookupDeliveryRun: deps.lookupDeliveryRun,
     ensureChildAgent: makeEnsureChildAgent({ db: deps.db, refreshAgents: deps.refreshAgents }),

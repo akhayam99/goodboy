@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertWorkspace } from '@goodboy/db';
+import { aProject } from '@goodboy/types/testing';
 import {
   brandId,
   type AgentId,
@@ -180,5 +181,55 @@ describe('sendTurn on sqlite: stored images of a session with a worktree', () =>
     expect(transcript().find((event) => event.kind === 'error')).toMatchObject({
       message: expect.stringContaining('attachment is gone'),
     });
+  });
+});
+
+describe('sendTurn on sqlite: stored images of a session that works in a project folder', () => {
+  const FOLDER = '/tmp/Documents/harborline-notes';
+  const ATTACHMENTS = `${SCRATCH}/.goodboy/attachments`;
+
+  const workInFolder = () => {
+    useAppStore.setState({
+      sessionProjectMounts: { [sessionId]: [] },
+      projects: [
+        aProject({
+          workspaceId: WORKSPACE_ID,
+          name: 'harborline-notes',
+          rootPath: FOLDER,
+          kind: 'folder',
+        }),
+      ],
+    });
+  };
+
+  it('names the absolute path and lets a read-only agent read that attachments folder only', async () => {
+    workInFolder();
+
+    await useAppStore.getState().sendTurn({
+      sessionId,
+      agentId,
+      content: 'The banner overlaps the totals on narrow screens.',
+      storedAttachments: STORED,
+      confinedRole: 'auto',
+    });
+
+    const spawn = storySpies.runTurn.mock.calls[0]?.[0];
+    expect(spawn?.workingDir).toBe(FOLDER);
+    expect(spawn?.prompt).toContain(`${SCRATCH}/${STORED[0]?.relPath}`);
+    expect(spawn?.readRoots).toEqual([ATTACHMENTS]);
+    expect(storySpies.writeAttachment).not.toHaveBeenCalled();
+  });
+
+  it('adds no read root when the images were copied into a mounted worktree', async () => {
+    await useAppStore.getState().sendTurn({
+      sessionId,
+      agentId,
+      content: 'The banner overlaps the totals on narrow screens.',
+      storedAttachments: STORED,
+      confinedRole: 'auto',
+    });
+
+    const spawn = storySpies.runTurn.mock.calls[0]?.[0];
+    expect(spawn?.readRoots ?? []).not.toContain(ATTACHMENTS);
   });
 });

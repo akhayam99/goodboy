@@ -185,15 +185,29 @@ describe('ToastProvider', () => {
     window.removeEventListener('goodboy:open-notifications', opened);
   });
 
-  it('lifts the stack above a mounted composer and drops back when it unmounts', () => {
-    const Composer = () => {
-      const ref = useRef<HTMLDivElement>(null);
-      useToastLift({ ref });
-      return <div ref={ref} data-testid="composer" />;
-    };
-    const rect = vi
-      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
-      .mockReturnValue({ top: window.innerHeight - 140 } as DOMRect);
+  const Composer = () => {
+    const ref = useRef<HTMLDivElement>(null);
+    useToastLift({ ref });
+    return <div ref={ref} data-testid="composer" />;
+  };
+
+  const rectsOf = ({ composer }: { readonly composer: { left: number; right: number } }) =>
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      if (this.dataset['testid'] === 'composer') {
+        return new DOMRect(
+          composer.left,
+          window.innerHeight - 140,
+          composer.right - composer.left,
+          140,
+        );
+      }
+      return new DOMRect(0, 0, 0, 0);
+    });
+
+  it('lifts the stack above a composer under the column and drops back when it unmounts', () => {
+    const rect = rectsOf({ composer: { left: 300, right: window.innerWidth - 16 } });
     const view = render(
       <ToastProvider>
         <Harness />
@@ -201,8 +215,7 @@ describe('ToastProvider', () => {
       </ToastProvider>,
     );
     show({ kind: 'info', message: 'Copied' });
-    const stack = screen.getByRole('status').parentElement;
-    expect(stack?.style.bottom).toBe('148px');
+    expect(screen.getByRole('status').parentElement?.style.bottom).toBe('148px');
     view.rerender(
       <ToastProvider>
         <Harness />
@@ -212,91 +225,109 @@ describe('ToastProvider', () => {
     rect.mockRestore();
   });
 
-  describe('beside a drawer', () => {
-    const DRAWER_WIDTH = 396;
+  it('keeps the stack at the bottom when the composer is not under the column', () => {
+    const rect = rectsOf({ composer: { left: 100, right: 700 } });
+    render(
+      <ToastProvider>
+        <Harness />
+        <Composer />
+      </ToastProvider>,
+    );
+    show({ kind: 'info', message: 'Copied' });
+    expect(screen.getByRole('status').parentElement?.style.bottom).toBe('');
+    rect.mockRestore();
+  });
 
-    const mountBeside = (mode: 'push' | 'overlay') => {
-      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
-        this: HTMLElement,
-      ) {
-        const left = this.hasAttribute('data-drawer-card') ? window.innerWidth - DRAWER_WIDTH : 0;
-        return { left } as DOMRect;
-      });
-      return render(
-        <ToastProvider>
-          <Harness />
-          <aside data-drawer-mode={mode}>
-            <div data-drawer-card="" />
-          </aside>
-        </ToastProvider>,
-      );
-    };
-
+  describe('over the panels of the window', () => {
     afterEach(() => {
       vi.restoreAllMocks();
     });
 
-    it('stops at the left edge of a pushing drawer card, one gutter away', () => {
-      mountBeside('push');
-      show({ kind: 'info', message: 'Copied' });
+    it.each(['push', 'overlay'] as const)(
+      'stays in the corner of the window beside a %s drawer, Terminal included',
+      (mode) => {
+        render(
+          <ToastProvider>
+            <Harness />
+            <aside data-drawer-mode={mode}>
+              <div data-drawer-card="" />
+            </aside>
+          </ToastProvider>,
+        );
+        show({ kind: 'info', message: 'Copied' });
 
-      expect(screen.getByRole('status').parentElement?.style.right).toBe(`${DRAWER_WIDTH + 12}px`);
-    });
-
-    it('stays at the right edge over an overlay drawer', () => {
-      mountBeside('overlay');
-      show({ kind: 'info', message: 'Copied' });
-
-      expect(screen.getByRole('status').parentElement?.style.right).toBe('');
-    });
-
-    it('follows the drawer when it closes', () => {
-      const view = mountBeside('push');
-      show({ kind: 'info', message: 'Copied' });
-      expect(screen.getByRole('status').parentElement?.style.right).toBe(`${DRAWER_WIDTH + 12}px`);
-
-      view.rerender(
-        <ToastProvider>
-          <Harness />
-        </ToastProvider>,
-      );
-      act(() => {
-        window.dispatchEvent(new Event('resize'));
-        vi.advanceTimersByTime(50);
-      });
-
-      expect(screen.getByRole('status').parentElement?.style.right).toBe('');
-    });
+        expect(screen.getByRole('status').parentElement?.style.right).toBe('');
+      },
+    );
   });
 
   describe('beside the browser page view', () => {
-    const VIEW_WIDTH = 720;
-
     afterEach(() => {
       vi.restoreAllMocks();
     });
 
-    it('stops at the left edge of the page view, ahead of a covered pane', () => {
+    type ViewParams = {
+      readonly left: number;
+      readonly top: number;
+      readonly bottom: number;
+    };
+
+    const mountWithView = ({ left, top, bottom }: ViewParams) => {
       vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
         this: HTMLElement,
       ) {
-        const left = this.hasAttribute('data-browser-view') ? window.innerWidth - VIEW_WIDTH : 0;
-        return new DOMRect(left, 0, 0, 0);
+        if (this.hasAttribute('data-browser-view')) {
+          return new DOMRect(left, top, window.innerWidth - left, bottom - top);
+        }
+        return new DOMRect(0, 0, 0, 0);
       });
       render(
         <ToastProvider>
           <Harness />
-          <div data-studio-slot="content">
-            <div data-browser-view="" />
-          </div>
-          <aside data-drawer-mode="push">
-            <div data-drawer-card="" />
-          </aside>
+          <div data-browser-view="" />
         </ToastProvider>,
       );
       show({ kind: 'info', message: 'Copied' });
+    };
 
-      expect(screen.getByRole('status').parentElement?.style.right).toBe(`${VIEW_WIDTH + 12}px`);
+    it('stops left of a side pane view when the whole card fits there, one gutter away', () => {
+      mountWithView({ left: 400, top: 0, bottom: window.innerHeight });
+
+      expect(screen.getByRole('status').parentElement?.style.right).toBe(
+        `${window.innerWidth - 400 + 16}px`,
+      );
+    });
+
+    it('stays in the corner when the native view is not under it', () => {
+      mountWithView({ left: 400, top: 0, bottom: window.innerHeight - 300 });
+
+      expect(screen.getByRole('status').parentElement?.style.right).toBe('');
+    });
+
+    it('goes to the top right over a full page view and shows only the newest card', () => {
+      mountWithView({ left: 64, top: 100, bottom: window.innerHeight });
+      show({ kind: 'info', message: 'Second' });
+      show({ kind: 'info', message: 'Third' });
+
+      const cards = screen.getAllByRole('status');
+      expect(cards).toHaveLength(1);
+      expect(cards[0]?.textContent).toContain('Third');
+      expect(cards[0]?.parentElement?.style.top).toBe('8px');
+    });
+
+    it('brings a waiting card back when the visible one is dismissed', () => {
+      mountWithView({ left: 64, top: 100, bottom: window.innerHeight });
+      show({ kind: 'info', message: 'Second' });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Dismiss notification' }));
+
+      expect(screen.getByRole('status').textContent).toContain('Copied');
+    });
+
+    it('marks the stack as a cover of the view when not even one card fits above it', () => {
+      mountWithView({ left: 64, top: 20, bottom: window.innerHeight });
+
+      expect(screen.getByRole('status').parentElement?.hasAttribute('data-toast-cover')).toBe(true);
     });
   });
 });

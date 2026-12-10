@@ -28,6 +28,7 @@ const harness = ({ send, lookups, loadPicks = async () => undefined }: Script): 
   const clock = { ms: 0 };
   const start = makeStartAutoTurn({
     loadAgentPicks: loadPicks,
+    loadMounts: async () => undefined,
     sendTurn: (input) => {
       inputs.push(input);
       return send(input);

@@ -12,7 +12,8 @@ import {
 import { mergedDismissOf } from './mergedDismissOf';
 import { mergedIdsOf } from './mergedIdsOf';
 import { ToastStack } from './ToastStack';
-import { useToastRight } from './useToastRight';
+import { toastLiftOf } from './toastLiftOf';
+import { useToastPlacement } from './useToastPlacement';
 import {
   ToastContext,
   type PreviewNotificationParams,
@@ -201,7 +202,7 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
   const liftValue = useMemo(() => ({ setLift }), [setLift]);
   const liftValues = Object.values(lifts);
   const bottom = liftValues.length > 0 ? Math.max(...liftValues) : null;
-  const right = useToastRight({ isActive: toasts.length > 0 });
+  const placement = useToastPlacement({ isActive: toasts.length > 0 });
 
   return (
     <ToastContext.Provider value={value}>
@@ -210,7 +211,7 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
         <ToastStack
           toasts={toasts}
           bottom={bottom}
-          right={right}
+          placement={placement}
           onDismiss={dismiss}
           onOpenOverflow={openOverflow}
         />
@@ -237,8 +238,16 @@ export const useToastLift = ({ ref }: { ref: RefObject<HTMLElement | null> }) =>
     }
     const id = crypto.randomUUID();
     const measure = () => {
-      const { top } = el.getBoundingClientRect();
-      setLift({ id, bottom: Math.round(window.innerHeight - top + LIFT_GAP_PX) });
+      const { left, right, top } = el.getBoundingClientRect();
+      setLift({
+        id,
+        bottom: toastLiftOf({
+          viewportWidth: window.innerWidth,
+          viewportHeight: window.innerHeight,
+          composer: { left, right, top },
+          gap: LIFT_GAP_PX,
+        }),
+      });
     };
     measure();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);

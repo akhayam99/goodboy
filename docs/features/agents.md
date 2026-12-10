@@ -294,7 +294,7 @@ A code block in an agent's message has its own header with the language on the l
 
 ### Composer plus menu
 
-Do more from the message box. The **+**, named **Add to message**, opens **Attach files** and **Run a script** (`$`). `$` lists your saved scripts and the `package.json` scripts you pinned.
+Do more from the message box. The **+**, named **Add to message**, opens **Attach files**, **Add Figma design** and **Run a script** (`$`). `$` lists your saved scripts and the `package.json` scripts you pinned.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-composer-menu-dark.webp">
