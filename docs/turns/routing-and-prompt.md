@@ -42,8 +42,10 @@ A session with a linked frame (`figma_frame` in `context_slots`) gets one line
 after the shared context (`figmaFramePromptLine`): the url, the figma MCP read
 tools to use, and no writes. The line is sent only when the run can reach the
 server (`figma_reach`): Claude when the user's `.claude.json` has a `figma`
-entry, Cursor always (its allowlist), Codex when `codex mcp list` shows an
-enabled `figma` server. Any other provider, and a run without the server, gets no
+entry (the worktree's own entry, else the owning repository's, else the user's),
+Cursor when `cursor-agent mcp list` shows a `figma` or `plugin-figma-figma` server
+that is not disabled (a Full access Cursor turn still calls no MCP tool), Codex
+when `codex mcp list` shows an enabled `figma` server. Any other provider, and a run without the server, gets no
 line, so the agent is never told to use tools it does not have.
 
 ### History for a provider that keeps none

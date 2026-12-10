@@ -13,7 +13,7 @@ vi.mock('../../../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import type { Project } from '@goodboy/types';
 import { nextProjectId, nextWorkspaceId } from '@goodboy/types/testing';
 import {
@@ -130,5 +130,43 @@ describe('McpGroup', () => {
     useAppStore.setState({ projects: [repo({ kind: 'folder' })] });
     const { container } = render(<McpGroup providerId="cursor" workspaceId={workspaceId} />);
     expect(container.firstChild).toBeNull();
+  });
+
+  it('refreshes the list after a timeout without remounting', async () => {
+    let calls = 0;
+    stubStoryInvoke({
+      cursor_mcp_status: () => {
+        calls += 1;
+        return calls === 1
+          ? { servers: [], reason: 'timed_out' }
+          : {
+              servers: [{ name: 'figma', state: 'ready', isAuthNeeded: false, canLogin: true }],
+              reason: null,
+            };
+      },
+    });
+    render(<McpGroup providerId="cursor" workspaceId={workspaceId} />);
+
+    await screen.findByText("The server list didn't answer in time.");
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh MCP servers in ledger-core' }));
+
+    await screen.findByText('Ready');
+    expect(screen.queryByText("The server list didn't answer in time.")).toBeNull();
+    expect(calls).toBe(2);
+  });
+
+  it('shows a disabled Codex server as Disabled and not as Ready', async () => {
+    useAppStore.setState({ projects: [] });
+    stubStoryInvoke({
+      codex_mcp_status: {
+        servers: [{ name: 'figma', state: 'disabled', isAuthNeeded: false, canLogin: true }],
+        reason: null,
+      },
+    });
+    render(<McpGroup providerId="codex" workspaceId={workspaceId} />);
+
+    await screen.findByText('Disabled');
+    expect(screen.queryByText('Ready')).toBeNull();
+    expect(screen.queryByRole('button', { name: /Copy login command for/ })).toBeNull();
   });
 });

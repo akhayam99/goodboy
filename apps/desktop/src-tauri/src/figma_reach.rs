@@ -8,7 +8,7 @@ pub async fn figma_reach(provider: String, working_dir: String) -> bool {
 pub(crate) fn reach_of(provider: &str, working_dir: &str) -> bool {
     match provider {
         "anthropic" => crate::mcp_claude_config::has_figma(working_dir),
-        "cursor" => true,
+        "cursor" => has_cursor_figma(working_dir),
         "codex" => crate::codex_mcp::status_of()
             .servers
             .iter()
@@ -17,9 +17,33 @@ pub(crate) fn reach_of(provider: &str, working_dir: &str) -> bool {
     }
 }
 
+fn figma_server_names() -> &'static [&'static str] {
+    crate::mcp_read_allowlist::MCP_READ_ALLOWLIST
+        .iter()
+        .find(|entry| {
+            entry
+                .servers
+                .contains(&crate::mcp_read_allowlist::CLAUDE_FIGMA_SERVER)
+        })
+        .map_or(&[], |entry| entry.servers)
+}
+
+fn is_figma_listed(servers: &[crate::cursor_mcp_auth::McpServer]) -> bool {
+    servers.iter().any(|server| {
+        figma_server_names().contains(&server.name.as_str())
+            && !server.state.to_lowercase().contains("disabled")
+    })
+}
+
+fn has_cursor_figma(working_dir: &str) -> bool {
+    let status = crate::cursor_mcp_auth::status_of(working_dir);
+    status.reason.is_none() && is_figma_listed(&status.servers)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::cursor_mcp_auth::parse_mcp_list;
 
     #[test]
     fn a_provider_with_no_mcp_gate_reaches_nothing() {
@@ -29,7 +53,20 @@ mod tests {
     }
 
     #[test]
-    fn cursor_reaches_figma_through_its_allowlist() {
-        assert!(reach_of("cursor", "/work/ledger-core"));
+    fn cursor_reaches_figma_only_through_a_listed_server_that_is_not_disabled() {
+        assert!(is_figma_listed(&parse_mcp_list(
+            "figma: ready\nlinear: ready\n"
+        )));
+        assert!(is_figma_listed(&parse_mcp_list(
+            "plugin-figma-figma: needs authentication\n"
+        )));
+        assert!(!is_figma_listed(&parse_mcp_list("linear: ready\n")));
+        assert!(!is_figma_listed(&parse_mcp_list("figma: disabled\n")));
+        assert!(!is_figma_listed(&parse_mcp_list("")));
+    }
+
+    #[test]
+    fn cursor_with_no_folder_reaches_nothing() {
+        assert!(!reach_of("cursor", "/work/absent-ledger-core"));
     }
 }

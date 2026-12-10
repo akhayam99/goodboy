@@ -32,6 +32,7 @@ The Cursor and Codex provider pages list your MCP servers as ready or needing a 
 
 - Cursor agents keep your MCP sign-ins when they work in a worktree. <!-- gb area=providers -->
 - Agents get only read tools from MCP servers, Cursor in Full access gets none, and a refused call says so instead of asking to sign in. <!-- gb area=providers -->
+- The MCP server list can be refreshed, shows disabled servers as disabled, and a Figma link that fails to remove says why. <!-- gb area=providers -->
 - Figma and other heavy pages open in the browser instead of staying blank. <!-- gb area=app -->
 
 ## Goodboy v0.55.1

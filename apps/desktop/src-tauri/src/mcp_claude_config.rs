@@ -31,15 +31,42 @@ fn entry_of(servers: Option<&Value>, name: &str) -> Option<Value> {
     }
 }
 
+fn owner_keys_of(working_dir: &str) -> Vec<String> {
+    let Ok(cwd) = fs::canonicalize(working_dir) else {
+        return Vec::new();
+    };
+    let Some(linked) = crate::proc::git_head::linked_repo_of(&cwd) else {
+        return Vec::new();
+    };
+    let mut keys = Vec::new();
+    if let Ok(relative) = cwd.strip_prefix(&linked.checkout) {
+        keys.push(linked.main.join(relative).to_string_lossy().into_owned());
+    }
+    keys.push(linked.main.to_string_lossy().into_owned());
+    keys
+}
+
 pub(crate) fn servers_of(root: &Value, working_dir: &str) -> Map<String, Value> {
     let user = root.get("mcpServers");
-    let project = root
-        .get("projects")
-        .and_then(|projects| projects.get(working_dir))
-        .and_then(|project| project.get("mcpServers"));
+    let projects = root.get("projects");
+    let project_servers = |key: &str| {
+        projects
+            .and_then(|projects| projects.get(key))
+            .and_then(|project| project.get("mcpServers"))
+    };
+    let mut lookup_keys = vec![working_dir.to_string()];
+    for key in owner_keys_of(working_dir) {
+        if !lookup_keys.contains(&key) {
+            lookup_keys.push(key);
+        }
+    }
     let mut found = Map::new();
     for name in claude_server_names() {
-        if let Some(entry) = entry_of(project, name).or_else(|| entry_of(user, name)) {
+        let entry = lookup_keys
+            .iter()
+            .find_map(|key| entry_of(project_servers(key), name))
+            .or_else(|| entry_of(user, name));
+        if let Some(entry) = entry {
             found.insert(name.to_string(), entry);
         }
     }
@@ -170,6 +197,55 @@ mod tests {
         );
         assert_eq!(
             servers_of(&root, "/work/payments-api")["figma"]["url"],
+            "https://user.example.test/mcp"
+        );
+    }
+
+    #[test]
+    fn a_linked_worktree_falls_back_to_the_owning_repo_entry_before_the_user_entry() {
+        let base = scratch();
+        let main = base.join("ledger-core");
+        let admin = main.join(".git/worktrees/fix");
+        fs::create_dir_all(&admin).expect("admin");
+        fs::write(admin.join("commondir"), "../..\n").expect("commondir");
+        let linked = base.join("fix");
+        fs::create_dir_all(&linked).expect("linked");
+        fs::write(
+            linked.join(".git"),
+            format!("gitdir: {}\n", admin.to_string_lossy()),
+        )
+        .expect("pointer");
+        let owner = fs::canonicalize(&main).expect("main");
+        let own_url =
+            |url: &str| json!({ "mcpServers": { "figma": { "type": "http", "url": url } } });
+        let source = source_with(&json!({
+            "mcpServers": { "figma": { "type": "http", "url": "https://user.example.test/mcp" } },
+            "projects": { owner.to_string_lossy(): own_url("https://repo.example.test/mcp") }
+        }));
+        let root = read_root(&source).expect("root");
+        let working = linked.to_string_lossy().into_owned();
+        assert_eq!(
+            servers_of(&root, &working)["figma"]["url"],
+            "https://repo.example.test/mcp"
+        );
+        let with_override = source_with(&json!({
+            "mcpServers": { "figma": { "type": "http", "url": "https://user.example.test/mcp" } },
+            "projects": {
+                owner.to_string_lossy(): own_url("https://repo.example.test/mcp"),
+                working.clone(): own_url("https://worktree.example.test/mcp")
+            }
+        }));
+        let root = read_root(&with_override).expect("root");
+        assert_eq!(
+            servers_of(&root, &working)["figma"]["url"],
+            "https://worktree.example.test/mcp"
+        );
+        let user_only = source_with(&json!({
+            "mcpServers": { "figma": { "type": "http", "url": "https://user.example.test/mcp" } }
+        }));
+        let root = read_root(&user_only).expect("root");
+        assert_eq!(
+            servers_of(&root, &working)["figma"]["url"],
             "https://user.example.test/mcp"
         );
     }

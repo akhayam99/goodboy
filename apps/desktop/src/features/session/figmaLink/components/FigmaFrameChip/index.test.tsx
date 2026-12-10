@@ -82,4 +82,23 @@ describe('FigmaFrameChip', () => {
       expect.objectContaining({ sessionId: SESSION, value: null }),
     );
   });
+
+  it('shows why removing the link failed and lets the person try again', async () => {
+    useAppStore.setState({
+      sessionSlots: { [SESSION]: [{ key: 'figma_frame', value: URL_ONE, enabled: true }] },
+    });
+    storySpies.writeContextSlotQuietly.mockRejectedValueOnce(new Error('the ledger is locked'));
+    render(<FigmaFrameChip sessionId={SESSION} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove the linked Figma frame' }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert.textContent).toContain("Couldn't save the Figma link.");
+    screen.getByTestId('figma-frame-chip');
+    const remove = screen.getByRole('button', { name: 'Remove the linked Figma frame' });
+    expect(remove).toHaveProperty('disabled', false);
+
+    fireEvent.click(remove);
+    await waitFor(() => expect(screen.queryByTestId('figma-frame-chip')).toBeNull());
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
 });

@@ -1,6 +1,6 @@
 import { providerFlags } from '@goodboy/core/providers';
 import type { ProviderId } from '@goodboy/types';
-import { Band, EmptyLine, SkeletonRow } from '@goodboy/ui';
+import { Band, EmptyLine, RefreshIconButton, SkeletonRow } from '@goodboy/ui';
 import { McpServerRow } from './McpServerRow';
 import { useMcpStatus } from './useMcpStatus';
 
@@ -30,10 +30,17 @@ const reasonLine = ({ cliName, reason }: ReasonParams): string =>
 export const McpRepoBand = ({ providerId, label, repoPath }: Props) => {
   const { hasMcpPluginServers, mcpCliName } = providerFlags({ id: providerId });
   const cliName = mcpCliName ?? 'provider';
-  const { status, isLoading } = useMcpStatus({ providerId, repoPath });
+  const { status, isLoading, reload } = useMcpStatus({ providerId, repoPath });
   const hasPlugin = status?.servers.some((server) => !server.canLogin) === true;
   return (
-    <Band variant="card" label={label} ariaLabel={label}>
+    <Band
+      variant="card"
+      label={label}
+      ariaLabel={label}
+      action={
+        <RefreshIconButton label={`Refresh ${label}`} onClick={reload} isLoading={isLoading} />
+      }
+    >
       {status === null && isLoading ? <SkeletonRow label="Reading servers" /> : null}
       {status?.reason != null ? (
         <EmptyLine>{reasonLine({ cliName, reason: status.reason })}</EmptyLine>

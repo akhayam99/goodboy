@@ -4,6 +4,7 @@ import {
   parseAnthropicEnvelopeValue,
   type ParseContext,
 } from '../shared/anthropic-envelope-parser';
+import { mcpDiagnosticText } from './mcpDiagnosticText';
 import { mcpFailureNote } from './mcpFailureNote';
 import { mcpFailureOf } from './mcpFailure';
 import { splitRoutingNotice } from './splitRoutingNotice';
@@ -13,7 +14,6 @@ export type { ParseContext };
 
 const MULTI_REQUEST_TURNS = new WeakSet<ParseContext>();
 const NOTED_MCP_FAILURES = new WeakMap<ParseContext, Set<string>>();
-const MODEL_TEXT_TYPES: ReadonlySet<string> = new Set(['assistant', 'thinking']);
 
 type PayloadTypeParams = {
   readonly value: unknown;
@@ -48,12 +48,13 @@ const singleRequestContext = ({ usage }: SingleRequestParams): ProviderUsage => 
 
 type McpNoteParams = {
   readonly type: string | undefined;
-  readonly text: string;
+  readonly value: unknown;
   readonly ctx: ParseContext;
 };
 
-const mcpNoteEvents = ({ type, text, ctx }: McpNoteParams): ReadonlyArray<TurnEvent> => {
-  if (type !== undefined && MODEL_TEXT_TYPES.has(type)) {
+const mcpNoteEvents = ({ type, value, ctx }: McpNoteParams): ReadonlyArray<TurnEvent> => {
+  const text = mcpDiagnosticText({ type, value });
+  if (text.length === 0) {
     return [];
   }
   const failure = mcpFailureOf({ text });
@@ -102,7 +103,7 @@ export const parseCursorStreamLine = (
       events: parseAnthropicEnvelopeValue({ value: parsed.value, ctx, opts: CURSOR_ENVELOPE }),
       runId: ctx.runId,
     }),
-    ...mcpNoteEvents({ type, text: trimmed, ctx }),
+    ...mcpNoteEvents({ type, value: parsed.value, ctx }),
   ];
   if (type !== 'result') {
     return events;

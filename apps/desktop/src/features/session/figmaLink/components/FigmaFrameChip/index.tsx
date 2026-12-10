@@ -1,5 +1,5 @@
 import { Link2, X } from '@goodboy/ui/icons';
-import { AnchoredPopover, Chip, ICON_SIZE, IconButton, useDropdown } from '@goodboy/ui';
+import { AnchoredPopover, Chip, FieldError, ICON_SIZE, IconButton, useDropdown } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { useSessionFigmaFrame } from '../../hooks/useSessionFigmaFrame';
 import { FigmaFramePasteForm } from './FigmaFramePasteForm';
@@ -12,6 +12,8 @@ type Props = {
 type NodeParams = {
   readonly url: string;
 };
+
+const UNLINK_ERROR_ID = 'figma-frame-unlink-error';
 
 const nodeLabelOf = ({ url }: NodeParams): string => {
   try {
@@ -27,28 +29,31 @@ export const FigmaFrameChip = ({ sessionId }: Props) => {
   const { error, isBusy, link, unlink, clearError } = useLinkFigmaFrame({ sessionId });
   if (url !== null) {
     return (
-      <Chip
-        as="span"
-        kind="reference"
-        tone="neutral"
-        emphasis="subtle"
-        bordered={false}
-        className="min-w-0 max-w-full shrink font-normal"
-        testId="figma-frame-chip"
-        title={url}
-        icon={<Link2 size={ICON_SIZE.row} aria-hidden className="shrink-0" />}
-        label={`Figma frame ${nodeLabelOf({ url })}`}
-        trailing={
-          <IconButton
-            icon={X}
-            size="xs"
-            iconSize={ICON_SIZE.mark}
-            label="Remove the linked Figma frame"
-            disabled={isBusy}
-            onClick={() => void unlink()}
-          />
-        }
-      />
+      <span className="flex min-w-0 max-w-full shrink flex-col gap-tight">
+        <Chip
+          as="span"
+          kind="reference"
+          tone="neutral"
+          emphasis="subtle"
+          bordered={false}
+          className="min-w-0 max-w-full shrink font-normal"
+          testId="figma-frame-chip"
+          title={url}
+          icon={<Link2 size={ICON_SIZE.row} aria-hidden className="shrink-0" />}
+          label={`Figma frame ${nodeLabelOf({ url })}`}
+          trailing={
+            <IconButton
+              icon={X}
+              size="xs"
+              iconSize={ICON_SIZE.mark}
+              label="Remove the linked Figma frame"
+              disabled={isBusy}
+              onClick={() => void unlink()}
+            />
+          }
+        />
+        <FieldError id={UNLINK_ERROR_ID} error={error} />
+      </span>
     );
   }
   return (

@@ -80,7 +80,7 @@ tools). The choice never reads the model or the provider weight.
   servers load at all and the user's own allow rules for other servers never
   apply. The config is a private file (mode 0600, in a 0700 folder under the temp
   directory, one per working folder) holding the Figma entry copied by name from
-  the user's `.claude.json` (the project entry wins over the user entry). Only
+  the user's `.claude.json` (the worktree's entry wins, then the owning repository's entry, then the user entry). Only
   `type`, `url`, `command` and `args` are copied, never headers or env, and an
   entry the user does not have is absent. Linear is not in the config: its write
   tool names are not published, so no deny list can be written for it. The run
@@ -124,7 +124,7 @@ with `cursor_run_config_unavailable`) with these changes:
     marketplace plugin (`plugin-figma-figma`)
 - A deny rule for every Figma tool in `write_tools`, under both keys, in every mode
 - A Full access turn (`--force`) also gets `Mcp(*:*)`, so it calls no MCP tool at
-  all. Read from the 2026.12.04 `cursor-agent` bundle: `shouldBlockMcp` checks the
+  all. Read from the 2026.12.04 `cursor-agent` bundle: the CLI's MCP check reads the
   deny list first, before the approval and before the unrestricted mode that
   `--force` sets, and a deny pattern is `<server>:<tool>` with `*` allowed in
   either part. Linear's write tools are not published, so no deny list can name
@@ -147,8 +147,11 @@ The `--force` deny order is read from the bundle, not exercised in a real turn.
 
 ### Two refusals that look alike
 
-`parseCursorStreamLine` adds one `decision_note` per run and failure when a
-stream line (not model text) holds one of two cases:
+`parseCursorStreamLine` adds one `decision_note` per run and failure when the
+result of an MCP `tool_call` (or a failed `result` or an `error` line) holds one
+of two cases. `mcpDiagnosticText` reads only those fields. The model's text, the
+streamed text, the user prompt, a non-MCP tool and the arguments of a call are
+never read:
 
 - Needs sign-in: the note gives `cd <repo> && cursor-agent mcp login <server>`.
   For a key that starts with `plugin-` the note says `mcp login` cannot reach it

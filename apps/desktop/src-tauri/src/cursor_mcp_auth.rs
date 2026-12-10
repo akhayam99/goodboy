@@ -154,18 +154,14 @@ fn modified_of(path: &Path) -> Option<SystemTime> {
 struct Side<'a> {
     entry: &'a Value,
     base: Option<&'a str>,
-    is_changed_by_default: bool,
     modified: Option<SystemTime>,
 }
 
-fn is_changed(side: &Side<'_>) -> bool {
+fn is_changed(side: &Side<'_>) -> Option<bool> {
     let Some(tokens) = tokens_of(side.entry) else {
-        return false;
+        return Some(false);
     };
-    match side.base {
-        Some(base) => fingerprint_of(tokens) != base,
-        None => side.is_changed_by_default,
-    }
+    side.base.map(|base| fingerprint_of(tokens) != base)
 }
 
 fn incoming_wins(incoming: &Side<'_>, existing: Option<&Side<'_>>) -> bool {
@@ -190,15 +186,21 @@ fn incoming_wins(incoming: &Side<'_>, existing: Option<&Side<'_>>) -> bool {
             return incoming_stamp > existing_stamp;
         }
     }
-    let incoming_changed = is_changed(incoming);
-    let existing_changed = is_changed(existing);
-    if incoming_changed != existing_changed {
-        return incoming_changed;
+    if let (Some(incoming_changed), Some(existing_changed)) =
+        (is_changed(incoming), is_changed(existing))
+    {
+        if incoming_changed != existing_changed {
+            return incoming_changed;
+        }
     }
     match (incoming.modified, existing.modified) {
         (Some(incoming_time), Some(existing_time)) => incoming_time > existing_time,
         _ => false,
     }
+}
+
+fn is_unchanged_seed(side: &Side<'_>) -> bool {
+    is_changed(side) == Some(false) && tokens_of(side.entry).is_some()
 }
 
 struct MergeParams<'a> {
@@ -223,15 +225,16 @@ fn merge_entries(params: MergeParams<'_>) -> Merged {
         let incoming = Side {
             entry,
             base,
-            is_changed_by_default: params.is_incoming_worktree,
             modified: params.incoming_modified,
         };
         let existing = params.existing.get(key).map(|entry| Side {
             entry,
             base,
-            is_changed_by_default: !params.is_incoming_worktree,
             modified: params.existing_modified,
         });
+        if params.is_incoming_worktree && existing.is_none() && is_unchanged_seed(&incoming) {
+            continue;
+        }
         if incoming_wins(&incoming, existing.as_ref()) {
             entries.insert(key.clone(), entry.clone());
             taken.push(key.clone());
@@ -296,7 +299,7 @@ impl Carry {
             is_incoming_worktree: false,
         });
         if !merged.taken.is_empty() {
-            write_private(&worktree_path, &Value::Object(merged.entries))?;
+            write_private(&worktree_path, &Value::Object(merged.entries.clone()))?;
         }
         let mut is_bases_changed = false;
         for (key, entry) in &main {
@@ -304,7 +307,8 @@ impl Carry {
                 continue;
             };
             let fingerprint = Value::String(fingerprint_of(tokens));
-            if bases.get(key) != Some(&fingerprint) {
+            let is_synced = merged.entries.get(key).and_then(tokens_of) == Some(tokens);
+            if bases.get(key) != Some(&fingerprint) && (is_synced || bases.contains_key(key)) {
                 bases.insert(key.clone(), fingerprint);
                 is_bases_changed = true;
             }
@@ -809,6 +813,99 @@ mod tests {
         assert_eq!(
             read(&main.join(AUTH_FILE)),
             json!({ "figma": entry("a", "r") })
+        );
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    fn age(path: &Path, seconds: u64) {
+        let file = fs::OpenOptions::new().write(true).open(path).expect("open");
+        file.set_modified(SystemTime::now() - Duration::from_secs(seconds))
+            .expect("age");
+    }
+
+    #[test]
+    fn an_entry_deleted_from_main_during_a_run_is_not_recreated_from_the_unchanged_seed() {
+        let root = scratch("sync-deleted");
+        let main = root.join("main");
+        let wt = root.join("wt");
+        write(
+            &main.join(AUTH_FILE),
+            &json!({ "figma": entry("a1", "r1"), "linear": entry("a9", "r9") }),
+        );
+        let carry = Carry::new(main.clone(), wt.clone());
+        carry.seed().expect("seed");
+        write(
+            &main.join(AUTH_FILE),
+            &json!({ "linear": entry("a9", "r9") }),
+        );
+        assert_eq!(carry.sync_back(), Ok(0));
+        assert_eq!(
+            read(&main.join(AUTH_FILE)),
+            json!({ "linear": entry("a9", "r9") })
+        );
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn an_entry_rotated_in_the_worktree_still_returns_after_main_dropped_it() {
+        let root = scratch("sync-deleted-rotated");
+        let main = root.join("main");
+        let wt = root.join("wt");
+        write(
+            &main.join(AUTH_FILE),
+            &json!({ "figma": entry("a1", "r1") }),
+        );
+        let carry = Carry::new(main.clone(), wt.clone());
+        carry.seed().expect("seed");
+        write(&wt.join(AUTH_FILE), &json!({ "figma": entry("a2", "r2") }));
+        write(&main.join(AUTH_FILE), &json!({}));
+        assert_eq!(carry.sync_back(), Ok(1));
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn with_no_baseline_a_newer_main_replaces_a_stale_worktree_token() {
+        let root = scratch("seed-unknown-stale");
+        let main = root.join("main");
+        let wt = root.join("wt");
+        write(&wt.join(AUTH_FILE), &json!({ "figma": entry("a1", "r1") }));
+        age(&wt.join(AUTH_FILE), 3600);
+        write(
+            &main.join(AUTH_FILE),
+            &json!({ "figma": entry("a2", "r2") }),
+        );
+        let carry = Carry::new(main.clone(), wt.clone());
+        assert_eq!(carry.seed(), Ok(1));
+        assert_eq!(
+            read(&wt.join(AUTH_FILE)),
+            json!({ "figma": entry("a2", "r2") })
+        );
+        assert_eq!(carry.sync_back(), Ok(0));
+        assert_eq!(
+            read(&main.join(AUTH_FILE)),
+            json!({ "figma": entry("a2", "r2") })
+        );
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn with_no_baseline_a_newer_worktree_token_is_kept_and_unknown_until_it_syncs() {
+        let root = scratch("seed-unknown-fresh");
+        let main = root.join("main");
+        let wt = root.join("wt");
+        write(
+            &main.join(AUTH_FILE),
+            &json!({ "figma": entry("a1", "r1") }),
+        );
+        age(&main.join(AUTH_FILE), 3600);
+        write(&wt.join(AUTH_FILE), &json!({ "figma": entry("a2", "r2") }));
+        let carry = Carry::new(main.clone(), wt.clone());
+        assert_eq!(carry.seed(), Ok(0));
+        assert!(!wt.join(SEED_FILE).exists());
+        assert_eq!(carry.sync_back(), Ok(1));
+        assert_eq!(
+            read(&main.join(AUTH_FILE)),
+            json!({ "figma": entry("a2", "r2") })
         );
         fs::remove_dir_all(root).expect("cleanup");
     }

@@ -11,14 +11,23 @@ type Props = {
   readonly server: CursorMcpServer;
 };
 
+type StateParams = {
+  readonly server: CursorMcpServer;
+};
+
+const stateLabelOf = ({ server }: StateParams): string => {
+  if (server.state.toLowerCase() === 'disabled') {
+    return 'Disabled';
+  }
+  return server.isAuthNeeded ? 'Needs sign-in' : 'Ready';
+};
+
 export const McpServerRow = ({ providerId, repoPath, server }: Props) => {
   const canCopy = server.isAuthNeeded && server.canLogin;
   return (
     <div className={cn(BAND_ROW_CLASS, 'gap-default text-meta')}>
       <span className="w-28 shrink-0 truncate text-muted-foreground">{server.name}</span>
-      <span className="min-w-0 flex-1 truncate text-foreground">
-        {server.isAuthNeeded ? 'Needs sign-in' : 'Ready'}
-      </span>
+      <span className="min-w-0 flex-1 truncate text-foreground">{stateLabelOf({ server })}</span>
       {canCopy ? (
         <CopyButton
           value={

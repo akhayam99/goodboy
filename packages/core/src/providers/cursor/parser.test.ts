@@ -363,6 +363,75 @@ describe('parseCursorStreamLine mcp failures', () => {
     expect(notes(parse(line))).toEqual([]);
   });
 
+  it('reads the refusal of an mcp tool call from its result and its server and tool names only', () => {
+    const line = JSON.stringify({
+      type: 'tool_call',
+      subtype: 'completed',
+      tool_call: {
+        mcpToolCall: {
+          args: { providerIdentifier: 'figma', toolName: 'get_screenshot', note: 'x' },
+          result: 'figma: needs authentication',
+        },
+      },
+    });
+    expect(notes(parse(line))).toEqual([
+      'figma needs sign-in. Run: cd <repo> && cursor-agent mcp login figma',
+    ]);
+  });
+
+  it.each([
+    [
+      'a successful result',
+      {
+        type: 'result',
+        subtype: 'success',
+        is_error: false,
+        result: 'figma: needs authentication',
+      },
+    ],
+    [
+      'a streamed text event',
+      { type: 'stream_event', event: { delta: { text: 'figma: needs authentication' } } },
+    ],
+    [
+      'the user prompt',
+      {
+        type: 'user',
+        message: { content: [{ type: 'text', text: 'figma: needs authentication' }] },
+      },
+    ],
+    [
+      'a tool that is not an mcp call',
+      {
+        type: 'tool_call',
+        subtype: 'completed',
+        tool_call: { readToolCall: { result: 'figma: needs authentication' } },
+      },
+    ],
+    [
+      'the arguments the model wrote for an mcp call',
+      {
+        type: 'tool_call',
+        subtype: 'started',
+        tool_call: { mcpToolCall: { args: { text: 'figma: needs authentication' } } },
+      },
+    ],
+  ])('stays quiet for %s that only quotes the phrase', (_label, payload) => {
+    expect(notes(parse(JSON.stringify(payload)))).toEqual([]);
+  });
+
+  it('still reads a failed result the cli itself wrote', () => {
+    const line = JSON.stringify({
+      type: 'result',
+      subtype: 'error',
+      is_error: true,
+      result: 'figma: needs authentication',
+    });
+    expect(notes(parse(line))).toEqual([
+      'figma needs sign-in. Run: cd <repo> && cursor-agent mcp login figma',
+    ]);
+  });
+
   it('notes the same failure once per run', () => {
     const shared = { ...ctx };
     const line = JSON.stringify({ type: 'tool_call', result: 'figma: needs authentication' });
