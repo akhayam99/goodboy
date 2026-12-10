@@ -107,7 +107,7 @@ export const ToastCard = ({ toast, isCondensed = false, onDismiss }: ToastCardPr
       >
         <div className="flex min-w-0 flex-wrap items-center gap-tight">
           <Mark size={ICON_SIZE.mark} aria-hidden className={cn('shrink-0', tint.icon)} />
-          <p className="min-w-0 flex-1 basis-32 text-ui text-foreground">
+          <p className="min-w-0 flex-1 basis-32 text-ui text-strong text-foreground">
             <TruncatedText lines={hasTitle ? 1 : 2}>{headline}</TruncatedText>
             {toast.count > 1 && (
               <span className="ml-2 text-chip tabular-nums text-muted-foreground">
