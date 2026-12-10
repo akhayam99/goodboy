@@ -161,7 +161,7 @@ export const MonitoringPane = ({ model, memoryPrefix }: Props) => {
                 icon={CONCEPT_ICONS.monitoring}
                 tone={CONCEPT_TONE.monitoring}
                 title="Nothing is running."
-                description="Start a script or open a terminal and it shows up here."
+                description="Start a script or open a terminal."
                 size="page"
                 headingLevel={2}
               />
