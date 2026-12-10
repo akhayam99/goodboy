@@ -1,4 +1,5 @@
 import type { ProviderId, TurnEvent, WorkflowRoutingProposal } from '@goodboy/types';
+import { stripBareBlocksOf } from '../auto/stripBareBlocksOf';
 import type { AgentKindLabel } from '../first-turn-classifier';
 import { parseWorkflowRoutingProposal } from '../orchestrator/parseWorkflowRoutingProposal';
 import { BITBUCKET_THREAD_PREFIX } from '../review-source/bitbucketReviewSource';
@@ -1286,5 +1287,5 @@ export const stripControlMarkers = (rawText: string): string => {
     .replace(CONTROL_STRAY_TAG_RE, '');
   const cut = stripped.lastIndexOf('>') + 1;
   const kept = stripped.slice(0, cut) + stripped.slice(cut).replace(CONTROL_PARTIAL_TAIL_RE, '');
-  return kept.replace(/\n{3,}/g, '\n\n').trim();
+  return stripBareBlocksOf({ text: kept.replace(/\n{3,}/g, '\n\n').trim() });
 };
