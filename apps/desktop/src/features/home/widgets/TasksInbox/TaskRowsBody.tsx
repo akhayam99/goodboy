@@ -4,14 +4,11 @@ import { Button, StatusMark } from '@goodboy/ui';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { integrationLabel } from '../../../../shared/utils/integrationLabel';
 import { openInboxStudio } from '../../../inbox/openInboxStudio';
-import { useInboxRecords } from '../../../inbox/useInboxRecords';
-import { primaryProjectRoot } from '../../../workspace/primaryProjectRoot';
 import type { WidgetSize } from '../../grid/homeWidgets';
 import { taskRowsOf, type TaskRow } from '../../reads/taskRowsOf';
 import { EmptyLine } from '../../WidgetCard/EmptyLine';
 import { rowsFor } from '../../WidgetCard/rowsFor';
 import { WidgetRow } from '../../WidgetCard/WidgetRow';
-import { WidgetSkeleton } from '../../WidgetCard/WidgetSkeleton';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -29,16 +26,9 @@ const openRow = ({ row }: OpenParams): void =>
 
 export const TaskRowsBody = ({ workspaceId, size }: Props) => {
   const [filter, setFilter] = useState<Filter>('all');
-  const rootPath = useAppStore((state) =>
-    primaryProjectRoot({ projects: state.projects, workspaceId }),
-  );
-  const inbox = useInboxRecords({ workspaceId, rootPath: rootPath ?? '' });
-  const newKeys = useAppStore((state) => state.taskNewKeys[workspaceId] ?? EMPTY_ARRAY);
-  const rows = taskRowsOf({ records: inbox.records, newKeys, limit: rowsFor({ size }) });
+  const newRows = useAppStore((state) => state.taskNewRows[workspaceId] ?? EMPTY_ARRAY);
+  const rows = taskRowsOf({ rows: newRows, limit: rowsFor({ size }) });
   const shown = filter === 'errors' ? rows.errorRows : rows.rows;
-  if (inbox.isLoading && rows.total === 0) {
-    return <WidgetSkeleton label="Loading tasks" />;
-  }
   if (rows.total === 0) {
     return <EmptyLine text="Nothing new since you last looked." />;
   }

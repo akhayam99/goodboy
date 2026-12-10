@@ -20,6 +20,7 @@ import { adaptSentryIssues } from '../adapters/sentry';
 import { adaptSlackThreads } from '../adapters/slack';
 import { attachInboxProjects } from '../attachInboxProjects';
 import { isNewTaskCandidate } from '../isNewTaskCandidate';
+import { newTaskRowOf } from '../newTaskRow';
 import { orderInboxRecords } from '../orderInboxRecords';
 import { toolUseCountsOf } from '../toolUseCountsOf';
 import { INBOX_PROVIDERS, type InboxProvider, type InboxRecord } from '../types';
@@ -113,6 +114,7 @@ export const useInboxRecords = ({ workspaceId, rootPath }: Params): Result => {
       records: records.map((record) => ({
         key: record.key,
         isForMe: isNewTaskCandidate({ record, isStarred: false }),
+        row: newTaskRowOf({ record }),
       })),
     });
   }, [noteTaskRecords, workspaceId, records]);

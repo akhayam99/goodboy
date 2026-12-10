@@ -1,4 +1,5 @@
 import type { WorkspaceId } from '@goodboy/types';
+import type { NewTaskRow } from '../../../features/inbox/newTaskRow';
 import { arrivedKeysOf, noteFirstSeen } from '../../../features/inbox/taskArrivals';
 import { readTaskArrivals, writeTaskArrivals } from '../../../features/inbox/taskArrivalsStorage';
 import type { SliceDeps } from '../../slice-types';
@@ -6,6 +7,7 @@ import type { SliceDeps } from '../../slice-types';
 type NotedRecord = {
   readonly key: string;
   readonly isForMe: boolean;
+  readonly row: NewTaskRow;
 };
 
 type Params = {
@@ -18,8 +20,28 @@ type SameKeysParams = {
   readonly right: ReadonlyArray<string>;
 };
 
+type SameRowsParams = {
+  readonly left: ReadonlyArray<NewTaskRow>;
+  readonly right: ReadonlyArray<NewTaskRow>;
+};
+
 const sameKeys = ({ left, right }: SameKeysParams): boolean =>
   left.length === right.length && left.every((key, index) => key === right[index]);
+
+const sameRows = ({ left, right }: SameRowsParams): boolean =>
+  left.length === right.length &&
+  left.every((row, index) => {
+    const other = right[index];
+    return (
+      other !== undefined &&
+      row.key === other.key &&
+      row.title === other.title &&
+      row.identifier === other.identifier &&
+      row.context === other.context &&
+      row.isError === other.isError &&
+      row.isOpenable === other.isOpenable
+    );
+  });
 
 export const noteTaskRecords = ({ set, get }: SliceDeps) => {
   return ({ workspaceId, records }: Params): void => {
@@ -35,9 +57,15 @@ export const noteTaskRecords = ({ set, get }: SliceDeps) => {
       keys: records.filter((record) => record.isForMe).map((record) => record.key),
       since: arrivals.seenAt,
     });
+    const rowByKey = new Map(records.map((record) => [record.key, record.row]));
+    const newRows = newKeys.flatMap((key) => {
+      const row = rowByKey.get(key);
+      return row === undefined ? [] : [row];
+    });
     const hasNewLedger = arrivals !== state.taskArrivals[workspaceId];
     const hasNewKeys = !sameKeys({ left: newKeys, right: state.taskNewKeys[workspaceId] ?? [] });
-    if (!hasNewLedger && !hasNewKeys) {
+    const hasNewRows = !sameRows({ left: newRows, right: state.taskNewRows[workspaceId] ?? [] });
+    if (!hasNewLedger && !hasNewKeys && !hasNewRows) {
       return;
     }
     if (arrivals !== before) {
@@ -46,6 +74,7 @@ export const noteTaskRecords = ({ set, get }: SliceDeps) => {
     set((current) => ({
       taskArrivals: { ...current.taskArrivals, [workspaceId]: arrivals },
       taskNewKeys: { ...current.taskNewKeys, [workspaceId]: newKeys },
+      taskNewRows: { ...current.taskNewRows, [workspaceId]: newRows },
     }));
   };
 };

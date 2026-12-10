@@ -1,20 +1,11 @@
-import type { InboxProvider, InboxRecord } from '../../inbox/types';
+import type { NewTaskRow } from '../../inbox/newTaskRow';
 
 type Params = {
-  readonly records: ReadonlyArray<InboxRecord>;
-  readonly newKeys: ReadonlyArray<string>;
+  readonly rows: ReadonlyArray<NewTaskRow>;
   readonly limit: number;
 };
 
-export type TaskRow = Readonly<{
-  key: string;
-  provider: InboxProvider;
-  identifier: string;
-  title: string;
-  context: string;
-  isError: boolean;
-  isOpenable: boolean;
-}>;
+export type TaskRow = NewTaskRow;
 
 export type TaskRows = Readonly<{
   total: number;
@@ -23,25 +14,13 @@ export type TaskRows = Readonly<{
   errorRows: ReadonlyArray<TaskRow>;
 }>;
 
-export const taskRowsOf = ({ records, newKeys, limit }: Params): TaskRows => {
-  const fresh = new Set(newKeys);
-  const all = records
-    .filter((record) => fresh.has(record.key))
-    .map((record): TaskRow => ({
-      key: record.key,
-      provider: record.provider,
-      identifier: record.identifier,
-      title: record.title,
-      context: record.context,
-      isError: record.kind === 'error',
-      isOpenable: record.url !== '',
-    }));
-  const errors = all.filter((row) => row.isError);
+export const taskRowsOf = ({ rows, limit }: Params): TaskRows => {
+  const errors = rows.filter((row) => row.isError);
   const cap = Math.max(0, limit);
   return {
-    total: all.length,
+    total: rows.length,
     errorCount: errors.length,
-    rows: all.slice(0, cap),
+    rows: rows.slice(0, cap),
     errorRows: errors.slice(0, cap),
   };
 };

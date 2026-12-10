@@ -10,6 +10,7 @@ import { selectIsBoardShown } from '../../../shared/navigation/selectIsBoardShow
 import { selectIsHomeShown } from '../../../shared/navigation/selectIsHomeShown';
 import { WorkspaceBoard } from '../../../features/workspace/components/StageBoard/WorkspaceBoard';
 import { SessionFrame } from '../SessionRail/SessionFrame';
+import { HomeTasksFeed } from './HomeTasksFeed';
 
 const loadDraftPane = () => import('../../../features/session/components/SessionDraftPane');
 const loadWorkSurface = () => import('../KeepAliveWorkSurface');
@@ -107,7 +108,19 @@ export const MainRegion = ({
             ),
           },
         ]),
-    ...(isHomeShown ? [{ key: 'home', content: <HomePage workspaceId={workspaceId} /> }] : []),
+    ...(isHomeShown
+      ? [
+          {
+            key: 'home',
+            content: (
+              <>
+                <HomeTasksFeed workspaceId={workspaceId} />
+                <HomePage workspaceId={workspaceId} />
+              </>
+            ),
+          },
+        ]
+      : []),
     ...(isDraftShown
       ? [
           {
