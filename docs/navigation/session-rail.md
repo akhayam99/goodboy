@@ -350,11 +350,19 @@ it too.
 ### Several sessions on one screen
 
 The main area can hold up to four sessions, laid out as a tree of cells
-(`packages/ui/src/pane/`: `PaneGrid`, `paneTree.ts`, `paneLimits.ts`). The tree
+(`packages/ui/src/pane/`: `paneTree.ts`, `paneRectsOf`, `paneGuttersOf`, `paneLimits.ts`). The tree
 lives per workspace in `workspace_values` (key `shell.stage`, JSON `{ v: 1, tree }`),
 written by compare and swap with one retry and applied only after the write
 succeeded (`store/slices/shellStage`). A single cell is the classic screen and
 stores nothing.
+
+Every session surface is a sibling in one flat list keyed by session id
+(`StageSurfaces`), placed by the rectangle `paneRectsOf` gives it, with the
+separators as siblings (`paneGuttersOf`). The classic screen, several cells,
+maximize and a kept-alive session that is hidden use the same list, so opening
+beside, stacking, swapping, resizing, maximizing, closing and Undo never remount
+a surface: transcript scroll and composer focus stay. A test counts mounts
+through all of them (`StageSurfaces.test.tsx`).
 
 - Limits: 400 px wide and 320 px high at least per cell, three in a row, two in a
   column, four in all. A drop that breaks a limit is refused with a sentence.
@@ -367,7 +375,9 @@ stores nothing.
   **Close pane** are session actions too.
 - Keys: `⌘⌥←` and `⌘⌥→` focus the previous and next cell; `⌘⇧W` and `⌘⇧↵` close
   and maximize the focused cell when focus is inside a cell.
-- Closing a cell does not stop the session and offers Undo for six seconds. Closing
+- Closing a cell does not stop the session and offers Undo for as long as its toast is
+  on screen, a hover included. Undo is refused with a sentence when the panes
+  changed since, so with two closes in a row the latest Undo works first. Closing
   the last cell brings Home back. A deleted session closes its cell with a sentence.
 - Only the focused cell portals its tools to the header
   (`SessionFrame` `isToolsShown`) and registers session shortcuts

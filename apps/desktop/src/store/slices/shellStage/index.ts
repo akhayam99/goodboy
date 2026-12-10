@@ -6,7 +6,7 @@ import { NOTHING_CHANGED } from '../notifications/errorRecovery';
 import { changeShellStage, type StageChange, type StageSettled } from './changeShellStage';
 import { readShellStage } from './readShellStage';
 import { shellStageInitialState } from './state';
-import { STAGE_KEPT_CHANGING } from './stageRefusals';
+import { STAGE_KEPT_CHANGING, STAGE_UNDO_CONFLICT } from './stageRefusals';
 import { stageChanges } from './stageChanges';
 import type { StageRefusal } from './stageRefusal';
 import { goneNoticeOf } from './goneNoticeOf';
@@ -14,8 +14,6 @@ import { stageOutcomeOf } from './stageOutcomeOf';
 import { storeShellStage } from './storeShellStage';
 import { treesAreEqual } from './treesAreEqual';
 import type { ShellStageSlice } from './types';
-
-const UNDO_WINDOW_MS = 6000;
 
 type RunParams = {
   readonly workspaceId: WorkspaceId;
@@ -30,6 +28,7 @@ type RunResult = {
 type UndoParams = {
   readonly workspaceId: WorkspaceId;
   readonly message: string;
+  readonly headline: string;
   readonly settled: StageSettled | null;
 };
 
@@ -68,15 +67,15 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
       },
     });
 
-  const offerUndo = ({ workspaceId, message, settled }: UndoParams): void => {
+  const offerUndo = ({ workspaceId, message, headline, settled }: UndoParams): void => {
     if (settled === null || !settled.isChanged) {
       return;
     }
     const { before, tree: after } = settled;
-    const madeAt = Date.now();
     get().undoable({
+      title: headline,
       message,
-      isCurrent: () => Date.now() - madeAt < UNDO_WINDOW_MS,
+      conflictMessage: STAGE_UNDO_CONFLICT,
       undo: async () => {
         const result = await write({
           workspaceId,
@@ -117,7 +116,12 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
         change: stageChanges.beside({ anchorId, sessionId, side, room, refusal }),
       });
       if (result.settled?.isChanged === true && title !== '') {
-        offerUndo({ workspaceId, message: `${title} opened beside`, settled: result.settled });
+        offerUndo({
+          workspaceId,
+          headline: 'Opened beside',
+          message: title,
+          settled: result.settled,
+        });
       }
       return stageOutcomeOf({ settled: result.settled, refusal });
     },
@@ -137,7 +141,12 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
         failureTitle: "Couldn't swap the sessions",
         change: stageChanges.swap({ first, second, refusal }),
       });
-      offerUndo({ workspaceId, message: `${title} swapped places`, settled: result.settled });
+      offerUndo({
+        workspaceId,
+        headline: 'Swapped places',
+        message: title,
+        settled: result.settled,
+      });
       return stageOutcomeOf({ settled: result.settled, refusal });
     },
     closeStageCell: async ({ workspaceId, sessionId, title }) => {
@@ -147,7 +156,12 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
         failureTitle: "Couldn't close the pane",
         change: stageChanges.close({ sessionId, refusal }),
       });
-      offerUndo({ workspaceId, message: `${title} keeps running`, settled: result.settled });
+      offerUndo({
+        workspaceId,
+        headline: 'Closed the pane',
+        message: `${title} keeps running`,
+        settled: result.settled,
+      });
       return stageOutcomeOf({ settled: result.settled, refusal });
     },
     resizeStage: async ({ workspaceId, path, weights }) => {

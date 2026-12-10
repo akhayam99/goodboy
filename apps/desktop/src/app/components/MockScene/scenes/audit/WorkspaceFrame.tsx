@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { AppShell } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
-import { AppTopBar } from '../../../AppTopBar';
+import { useSceneToolbar } from '../useSceneToolbar';
 import { ShellLeft } from '../../../ShellLeft';
 import { SessionFrame } from '../../../SessionRail/SessionFrame';
 import { SessionWorkspace } from '../../../../../features/session/components/SessionWorkspace';
@@ -19,41 +19,44 @@ type Props = {
 };
 
 export const WorkspaceFrame = ({ session, main, hasRail = true }: Props) => {
+  const toolbar = useSceneToolbar();
   const shellRight = useShellRight({});
   const arrangement = shellArrangement({ hasWorkspace: true });
   const shell = useSceneShell({});
   return (
     <>
-      <AppShell
-        drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
-        drawerSizing={shellRight.dockSizing}
-        dockGrid={shellRight.dockGrid}
-        detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null}
-        {...shellRight.detailFrame}
-        isDrawerParked={shellRight.isDrawerParked}
-        isDetailParked={shellRight.isDetailParked}
-        rightRail={shellRight.rightRail}
-        studio={shell.studio}
-        isDockInStudio={shellRight.isDockInStudio}
-        topBar={<AppTopBar onOpenScript={noop} />}
-        leftRail={
-          <ShellLeft
-            arrangement={arrangement}
-            workspaceId={session.workspaceId}
-            {...(!hasRail && { placeOverride: 'board' })}
-            actions={shell.actions}
-          />
-        }
-        main={
-          hasRail ? (
-            <SessionFrame session={session}>
-              {main ?? <SessionWorkspace session={session} />}
-            </SessionFrame>
-          ) : (
-            main
-          )
-        }
-      />
+      <toolbar.SlotProvider value={toolbar.slot}>
+        <AppShell
+          drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
+          drawerSizing={shellRight.dockSizing}
+          dockGrid={shellRight.dockGrid}
+          detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null}
+          {...shellRight.detailFrame}
+          isDrawerParked={shellRight.isDrawerParked}
+          isDetailParked={shellRight.isDetailParked}
+          rightRail={shellRight.rightRail}
+          studio={shell.studio}
+          isDockInStudio={shellRight.isDockInStudio}
+          topBar={toolbar.topBar}
+          leftRail={
+            <ShellLeft
+              arrangement={arrangement}
+              workspaceId={session.workspaceId}
+              {...(!hasRail && { placeOverride: 'board' })}
+              actions={shell.actions}
+            />
+          }
+          main={
+            hasRail ? (
+              <SessionFrame session={session}>
+                {main ?? <SessionWorkspace session={session} />}
+              </SessionFrame>
+            ) : (
+              main
+            )
+          }
+        />
+      </toolbar.SlotProvider>
       {shell.layers}
     </>
   );

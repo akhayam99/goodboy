@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { insertSession, insertWorkspace } from '@goodboy/db';
 import { paneLeavesOf } from '@goodboy/ui';
 import { brandId, type SessionId, type WorkspaceId } from '@goodboy/types';
+import { STAGE_UNDO_CONFLICT } from './stageRefusals';
 import {
   buildStorySession,
   buildStoryWorkspace,
@@ -135,7 +136,7 @@ describe('the stage of a workspace', () => {
     expect(idsOnStage()).toEqual([]);
   });
 
-  it('closes a cell without stopping the session and undoes within the window', async () => {
+  it('closes a cell without stopping the session and undoes it', async () => {
     await openNotifyBeside();
     await useAppStore.getState().closeStageCell({
       workspaceId: HARBORLINE,
@@ -154,7 +155,7 @@ describe('the stage of a workspace', () => {
     expect(rows).toHaveLength(3);
   });
 
-  it('does not undo a close after the window or after the stage changed', async () => {
+  it('does not undo a close after the stage changed, and says so', async () => {
     await openNotifyBeside();
     await useAppStore.getState().closeStageCell({
       workspaceId: HARBORLINE,
@@ -170,13 +171,13 @@ describe('the stage of a workspace', () => {
     });
     const closeEntryId = useAppStore
       .getState()
-      .undoStack.find((entry) => entry.conflictMessage.includes('no longer'))?.id;
+      .undoStack.find((entry) => entry.conflictMessage === STAGE_UNDO_CONFLICT)?.id;
 
     expect(await useAppStore.getState().undoLastOperation({ id: closeEntryId })).toBe(false);
     expect(idsOnStage()).toEqual([PAYMENTS, LEDGER]);
   });
 
-  it('expires the undo of a close after six seconds', async () => {
+  it('still undoes a close long after, as the toast stays on screen', async () => {
     await openNotifyBeside();
     vi.useFakeTimers({ toFake: ['Date'] });
     try {
@@ -185,13 +186,35 @@ describe('the stage of a workspace', () => {
         sessionId: NOTIFY,
         title: 'Notify relay',
       });
-      vi.setSystemTime(Date.now() + 6500);
+      vi.setSystemTime(Date.now() + 60_000);
 
-      expect(await useAppStore.getState().undoLastOperation({})).toBe(false);
-      expect(idsOnStage()).toEqual([]);
+      expect(await useAppStore.getState().undoLastOperation({})).toBe(true);
+      expect(idsOnStage()).toEqual([LEDGER, NOTIFY]);
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('closes two cells in a row: the latest Undo works first, the older one says to wait', async () => {
+    await openNotifyBeside();
+    await useAppStore.getState().openBesideOnStage({
+      workspaceId: HARBORLINE,
+      anchorId: NOTIFY,
+      sessionId: PAYMENTS,
+      side: 'right',
+      title: 'Payments API',
+    });
+    const close = (sessionId: SessionId) =>
+      useAppStore.getState().closeStageCell({ workspaceId: HARBORLINE, sessionId, title: 'x' });
+    await close(PAYMENTS);
+    const first = useAppStore.getState().undoStack.at(-1)?.id;
+    await close(NOTIFY);
+    const second = useAppStore.getState().undoStack.at(-1)?.id;
+
+    expect(await useAppStore.getState().undoLastOperation({ id: first })).toBe(false);
+    expect(useAppStore.getState().undoNotices.at(-1)?.toast.message).toBe(STAGE_UNDO_CONFLICT);
+    expect(await useAppStore.getState().undoLastOperation({ id: second })).toBe(true);
+    expect(idsOnStage()).toEqual([LEDGER, NOTIFY]);
   });
 
   it('swaps two cells and undoes the swap', async () => {

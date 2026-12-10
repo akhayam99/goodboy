@@ -10,11 +10,10 @@ import { PlaceSkeleton } from '../../../shared/components/PlaceSkeleton';
 import { selectIsBoardShown } from '../../../shared/navigation/selectIsBoardShown';
 import { selectIsHomeShown } from '../../../shared/navigation/selectIsHomeShown';
 import { WorkspaceBoard } from '../../../features/workspace/components/StageBoard/WorkspaceBoard';
-import { SessionFrame } from '../SessionRail/SessionFrame';
 import { HomeTasksFeed } from './HomeTasksFeed';
 import { selectStageSessionIds } from '../../../store/slices/shellStage/selectStageSessionIds';
 import { selectStageTree } from '../../../shared/navigation/selectStageTree';
-import { StageGrid } from './stage/StageGrid';
+import { StageSurfaces } from './stage/StageSurfaces';
 import { StageNotice } from './stage/StageNotice';
 import { useStageDropTarget } from '../../hooks/useStageDropTarget';
 import { useStageFollow } from '../../hooks/useStageFollow';
@@ -89,6 +88,7 @@ export const MainRegion = ({
   const stageIds = useAppStore(useShallow((state) => selectStageSessionIds({ state })));
   const maximizedId = useAppStore((state) => state.shellStageMaximized[workspaceId] ?? null);
   const isStageShown = stageTree !== null && stageIds.length > 1 && maximizedId !== activeId;
+  const surfaceIds = Array.from(new Set([...renderedIds, ...stageIds]));
   const [frameSession, setFrameSession] = useState(currentSession);
   if (currentSession !== null && currentSession !== frameSession) {
     setFrameSession(currentSession);
@@ -102,59 +102,21 @@ export const MainRegion = ({
   const layers: ReadonlyArray<PaneLayer> = [
     { key: 'board', content: <WorkspaceBoard workspaceId={workspaceId} /> },
     { key: 'empty', content: null },
-    ...(isStageShown
-      ? [
+    ...(frameSession === null
+      ? []
+      : [
           {
             key: 'session',
             content: (
-              <div className="relative flex h-full w-full min-w-0">
-                <StageGrid
-                  workspaceId={workspaceId}
-                  tree={stageTree}
-                  focusId={activeId}
-                  renderSurface={({ sessionId }) => (
-                    <Suspense
-                      fallback={
-                        <PlaceSkeleton shape="rows" page="overview" label="Loading the session" />
-                      }
-                    >
-                      <KeepAliveWorkSurface sessionId={sessionId} isActive />
-                    </Suspense>
-                  )}
-                />
-                <div aria-hidden="true" className="pointer-events-none invisible absolute inset-0">
-                  <Suspense fallback={null}>
-                    {renderedIds
-                      .filter((id) => !stageIds.includes(id))
-                      .map((id) => (
-                        <KeepAliveWorkSurface key={id} sessionId={id} isActive={false} />
-                      ))}
-                  </Suspense>
-                </div>
-              </div>
+              <StageSurfaces
+                workspaceId={workspaceId}
+                tree={isStageShown ? stageTree : null}
+                activeId={activeId}
+                ids={surfaceIds}
+              />
             ),
           },
-        ]
-      : frameSession === null
-        ? []
-        : [
-            {
-              key: 'session',
-              content: (
-                <SessionFrame session={frameSession}>
-                  <Suspense
-                    fallback={
-                      <PlaceSkeleton shape="rows" page="overview" label="Loading the session" />
-                    }
-                  >
-                    {renderedIds.map((id) => (
-                      <KeepAliveWorkSurface key={id} sessionId={id} isActive={id === activeId} />
-                    ))}
-                  </Suspense>
-                </SessionFrame>
-              ),
-            },
-          ]),
+        ]),
     ...(isHomeShown
       ? [
           {

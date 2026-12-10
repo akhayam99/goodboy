@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { paneLeavesOf } from '@goodboy/ui';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
 import {
@@ -92,10 +92,10 @@ describe('the stage scenes', () => {
 
   it('draws the preview of a drop on the right edge, and a refusal for the middle', async () => {
     await mount('stage-split-drag');
-    expect(document.querySelector('[data-pane-drop]')).not.toBeNull();
+    await waitFor(() => expect(document.querySelector('[data-pane-drop]')).not.toBeNull());
     cleanup();
     await mount('stage-split-center');
-    expect(document.querySelector('[data-pane-ghost]')).not.toBeNull();
+    await waitFor(() => expect(document.querySelector('[data-pane-ghost]')).not.toBeNull());
   });
 
   it('says why there is no room, and offers Undo after a close', async () => {

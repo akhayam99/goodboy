@@ -4,3 +4,5 @@ export const STAGE_ALREADY_HERE = 'That session is already open here.';
 
 export const STAGE_KEPT_CHANGING =
   'The sessions on screen kept changing while they were saved. Try again.';
+
+export const STAGE_UNDO_CONFLICT = 'The panes changed since. Undo the latest change first.';

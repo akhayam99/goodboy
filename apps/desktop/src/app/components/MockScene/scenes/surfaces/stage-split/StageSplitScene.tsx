@@ -3,83 +3,72 @@ import { paneFitSentenceOf } from '@goodboy/ui';
 import { brandId, type SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../../store';
 import { applyDocumentTheme } from '../../../../../../shared/lib/theme';
-import { StageGrid } from '../../../../MainRegion/stage/StageGrid';
-import { SessionWorkspace } from '../../../../../../features/session/components/SessionWorkspace';
 import { ActivityRunScene } from '../../ActivityRunScene';
 import { SESSION } from '../../activityRunSeed';
+import { cloneSessionSeed } from './cloneSessionSeed';
+import { SceneMainRegion } from './SceneMainRegion';
 import { StageDragPreview } from './StageDragPreview';
-import { treeOfLayout, type StageSplitLayout } from './stageSplitTrees';
+import { STAGE_SIBLING_IDS, treeOfLayout, type StageSplitLayout } from './stageSplitTrees';
 
 type Props = {
   readonly layout: StageSplitLayout;
   readonly theme: 'dark' | 'light';
 };
 
-type MainParams = {
-  readonly session: typeof SESSION;
-};
+const PINNED_IDS = [...STAGE_SIBLING_IDS, 'mock-run-sibling-payout-speed'] as const;
+const CLOSE_UNDO_ID = 'stage-split-close-undo';
 
-type SurfaceParams = {
-  readonly sessionId: SessionId;
-};
+const renderMain = () => <SceneMainRegion />;
 
 export const StageSplitScene = ({ layout, theme }: Props) => {
   useEffect(() => {
     applyDocumentTheme({ theme });
   }, [theme]);
   const seed = useCallback(() => {
+    const workspaceId = SESSION.workspaceId;
+    STAGE_SIBLING_IDS.forEach((id) => {
+      const goal = useAppStore.getState().sessions.find((session) => session.id === id)?.goal;
+      cloneSessionSeed({
+        fromId: SESSION.id,
+        toId: brandId<SessionId>({ value: id }),
+        goal: goal ?? id,
+      });
+    });
     const tree = treeOfLayout({ layout, firstId: SESSION.id });
     const state = useAppStore.getState();
     useAppStore.setState({
       currentSessionId: SESSION.id,
-      shellStage: { ...state.shellStage, [SESSION.workspaceId]: tree },
+      sessionPins: {
+        ...state.sessionPins,
+        [workspaceId]: PINNED_IDS.map((id, index) => ({
+          id: brandId<SessionId>({ value: id }),
+          at: index + 1,
+        })),
+      },
+      shellStage: { ...state.shellStage, [workspaceId]: tree },
       shellStageNotice: {
         ...state.shellStageNotice,
-        [SESSION.workspaceId]:
+        [workspaceId]:
           layout === 'noRoom' || layout === 'narrow'
             ? paneFitSentenceOf({ fit: layout === 'noRoom' ? 'columnFull' : 'narrow' })
             : null,
       },
     });
-    if (layout === 'close') {
+    if (layout === 'close' && !state.undoStack.some((entry) => entry.id === CLOSE_UNDO_ID)) {
       state.undoable({
+        id: CLOSE_UNDO_ID,
+        title: 'Closed the pane',
         message: 'Payout delay notice keeps running',
-        isCurrent: () => true,
         undo: async () => true,
       });
     }
   }, [layout]);
-  const renderMain = useCallback(
-    ({ session }: MainParams) => {
-      const tree = useAppStore.getState().shellStage[session.workspaceId] ?? null;
-      if (tree === null) {
-        return (
-          <div className="relative h-full w-full">
-            <SessionWorkspace session={session} />
-          </div>
-        );
-      }
-      return (
-        <div data-scene-stage="" className="relative h-full w-full">
-          <StageGrid
-            workspaceId={session.workspaceId}
-            tree={tree}
-            focusId={session.id}
-            renderSurface={({ sessionId }: SurfaceParams) => {
-              const found =
-                sessionId === session.id
-                  ? session
-                  : { ...session, id: brandId<SessionId>({ value: sessionId }) };
-              return <SessionWorkspace session={found} />;
-            }}
-          />
-          {layout === 'drag' || layout === 'center' ? (
-            <StageDragPreview isCenter={layout === 'center'} />
-          ) : null}
-        </div>
-      );
-    },
-    [layout],
+  return (
+    <>
+      <ActivityRunScene onSeeded={seed} isPageFollowed renderMain={renderMain} />
+      {layout === 'drag' || layout === 'center' ? (
+        <StageDragPreview isCenter={layout === 'center'} />
+      ) : null}
+    </>
   );
-  return <ActivityRunScene onSeeded={seed} isPageFollowed renderMain={renderMain} />;
 };

@@ -36,7 +36,7 @@ Terminal, Browser and Monitoring no longer have a full page. They open on the ri
 #### Sessions side by side
 <!-- gb area=app -->
 
-Drag a session from the sidebar, the Board or a list to the side of the one you are in, and it opens beside it. Up to four fit. Option Return in the palette and Option-click a sidebar row do the same. Close a pane and Undo brings it back for six seconds.
+Drag a session from the sidebar, the Board or a list to the side of the one you are in, and it opens beside it. Up to four fit. Option Return in the palette and Option-click a sidebar row do the same. Close a pane and Undo brings it back while its toast is on screen.
 
 #### A Home that gives way to your tools
 <!-- gb area=app -->

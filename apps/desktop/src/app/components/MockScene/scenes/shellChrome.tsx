@@ -11,7 +11,7 @@ import type {
 } from '@goodboy/types';
 import { DrawerHost } from '../../DrawerHost';
 import { useShellRight } from '../../../hooks/useShellRight';
-import { AppTopBar } from '../../AppTopBar';
+import { useSceneToolbar } from './useSceneToolbar';
 import { ShellLeft } from '../../ShellLeft';
 import { SessionFrame } from '../../SessionRail/SessionFrame';
 import { SessionHead } from '../../SessionHead';
@@ -102,50 +102,63 @@ type ShellFrameProps = {
   readonly session: Session;
   readonly main: ReactNode;
   readonly hasOwnTrail?: boolean;
+  readonly hasOwnFrame?: boolean;
 };
 
-export const ShellFrame = ({ session, main, hasOwnTrail = false }: ShellFrameProps) => {
+export const ShellFrame = ({
+  session,
+  main,
+  hasOwnTrail = false,
+  hasOwnFrame = false,
+}: ShellFrameProps) => {
+  const toolbar = useSceneToolbar();
   const shellRight = useShellRight({});
   const arrangement = shellArrangement({ hasWorkspace: true });
   const shell = useSceneShell({});
 
   return (
     <ToastProvider>
-      <AppShell
-        studio={shell.studio}
-        topBar={<AppTopBar onOpenScript={noop} />}
-        drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
-        drawerSizing={shellRight.dockSizing}
-        dockGrid={shellRight.dockGrid}
-        detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null}
-        {...shellRight.detailFrame}
-        isDrawerParked={shellRight.isDrawerParked}
-        isDetailParked={shellRight.isDetailParked}
-        isDockInStudio={shellRight.isDockInStudio}
-        rightRail={shellRight.rightRail}
-        leftRail={
-          <ShellLeft
-            arrangement={arrangement}
-            workspaceId={session.workspaceId}
-            actions={shell.actions}
-          />
-        }
-        main={
-          <SessionFrame session={session}>
-            {hasOwnTrail ? (
+      <toolbar.SlotProvider value={toolbar.slot}>
+        <AppShell
+          studio={shell.studio}
+          topBar={toolbar.topBar}
+          drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
+          drawerSizing={shellRight.dockSizing}
+          dockGrid={shellRight.dockGrid}
+          detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null}
+          {...shellRight.detailFrame}
+          isDrawerParked={shellRight.isDrawerParked}
+          isDetailParked={shellRight.isDetailParked}
+          isDockInStudio={shellRight.isDockInStudio}
+          rightRail={shellRight.rightRail}
+          leftRail={
+            <ShellLeft
+              arrangement={arrangement}
+              workspaceId={session.workspaceId}
+              actions={shell.actions}
+            />
+          }
+          main={
+            hasOwnFrame ? (
               main
             ) : (
-              <SessionHeadFrame head={<SessionHead session={session} />}>
-                <UnderTrailContext.Provider value>
-                  <SessionHeadContext.Provider value={null}>
-                    <div className="min-h-0 flex-1">{main}</div>
-                  </SessionHeadContext.Provider>
-                </UnderTrailContext.Provider>
-              </SessionHeadFrame>
-            )}
-          </SessionFrame>
-        }
-      />
+              <SessionFrame session={session}>
+                {hasOwnTrail ? (
+                  main
+                ) : (
+                  <SessionHeadFrame head={<SessionHead session={session} />}>
+                    <UnderTrailContext.Provider value>
+                      <SessionHeadContext.Provider value={null}>
+                        <div className="min-h-0 flex-1">{main}</div>
+                      </SessionHeadContext.Provider>
+                    </UnderTrailContext.Provider>
+                  </SessionHeadFrame>
+                )}
+              </SessionFrame>
+            )
+          }
+        />
+      </toolbar.SlotProvider>
       {shell.layers}
     </ToastProvider>
   );

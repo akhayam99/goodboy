@@ -178,6 +178,7 @@ export const ActivityRunScene = ({
     <ShellFrame
       session={session}
       hasOwnTrail={isPageFollowed}
+      hasOwnFrame={renderMain !== undefined}
       main={
         contextSection !== undefined ? (
           <ContextCardsContext.Provider value={SessionContextCards}>

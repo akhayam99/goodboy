@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
 import { AppShell } from '@goodboy/ui';
-import { AppTopBar } from '../../AppTopBar';
+import { useSceneToolbar } from './useSceneToolbar';
 import { DrawerHost } from '../../DrawerHost';
 import { ShellLeft } from '../../ShellLeft';
 import { ToastProvider } from '../../../../shared/components/Toast';
@@ -69,6 +69,7 @@ type ContentProps = {
 };
 
 const BoardShellSceneContent = ({ isSessionOpen }: ContentProps) => {
+  const toolbar = useSceneToolbar();
   const sessions = useSessions();
   const current = useCurrentSession();
   const currentSession = isDirectedScene() || isSessionOpen ? current : null;
@@ -78,38 +79,40 @@ const BoardShellSceneContent = ({ isSessionOpen }: ContentProps) => {
 
   return (
     <>
-      <AppShell
-        rightRail={shellRight.rightRail}
-        drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
-        drawerSizing={shellRight.dockSizing}
-        dockGrid={shellRight.dockGrid}
-        detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null}
-        {...shellRight.detailFrame}
-        isDrawerParked={shellRight.isDrawerParked}
-        isDetailParked={shellRight.isDetailParked}
-        studio={shell.studio}
-        isDockInStudio={shellRight.isDockInStudio}
-        topBar={<AppTopBar onOpenScript={noop} />}
-        leftRail={
-          <ShellLeft
-            arrangement={arrangement}
-            workspaceId={WORKSPACE_ID}
-            actions={shell.actions}
-            {...(shell.isStudioOpen || currentSession !== null
-              ? {}
-              : { placeOverride: 'board' as const })}
-          />
-        }
-        main={
-          currentSession === null ? (
-            <StageBoard workspaceId={WORKSPACE_ID} sessions={sessions} />
-          ) : (
-            <Suspense fallback={null}>
-              <BoardSessionView session={currentSession} />
-            </Suspense>
-          )
-        }
-      />
+      <toolbar.SlotProvider value={toolbar.slot}>
+        <AppShell
+          rightRail={shellRight.rightRail}
+          drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
+          drawerSizing={shellRight.dockSizing}
+          dockGrid={shellRight.dockGrid}
+          detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null}
+          {...shellRight.detailFrame}
+          isDrawerParked={shellRight.isDrawerParked}
+          isDetailParked={shellRight.isDetailParked}
+          studio={shell.studio}
+          isDockInStudio={shellRight.isDockInStudio}
+          topBar={toolbar.topBar}
+          leftRail={
+            <ShellLeft
+              arrangement={arrangement}
+              workspaceId={WORKSPACE_ID}
+              actions={shell.actions}
+              {...(shell.isStudioOpen || currentSession !== null
+                ? {}
+                : { placeOverride: 'board' as const })}
+            />
+          }
+          main={
+            currentSession === null ? (
+              <StageBoard workspaceId={WORKSPACE_ID} sessions={sessions} />
+            ) : (
+              <Suspense fallback={null}>
+                <BoardSessionView session={currentSession} />
+              </Suspense>
+            )
+          }
+        />
+      </toolbar.SlotProvider>
       {shell.layers}
     </>
   );
