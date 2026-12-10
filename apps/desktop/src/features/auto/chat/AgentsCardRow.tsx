@@ -21,7 +21,6 @@ type Props = {
   readonly card: DelegationCardModel;
   readonly name: string;
   readonly revision: string | null;
-  readonly stepLabel?: string | null;
   readonly estimateKey: EstimateKey | null;
   readonly costText: string | null;
   readonly isEntering: boolean;
@@ -35,7 +34,6 @@ export const AgentsCardRow = ({
   card,
   name,
   revision,
-  stepLabel = null,
   estimateKey,
   costText,
   isEntering,
@@ -72,11 +70,6 @@ export const AgentsCardRow = ({
           radius="lg"
         >
           <AgentsCardInset className="flex items-center gap-2 py-2 text-meta">
-            {stepLabel === null || stepLabel === '' ? null : (
-              <span data-agents-step="" className="shrink-0 tabular-nums text-faint-foreground">
-                {stepLabel}
-              </span>
-            )}
             <AgentsCardRoleMark role={card.role} />
             <span className="w-20 shrink-0 truncate text-muted-foreground">{card.roleLabel}</span>
             <TruncatedText

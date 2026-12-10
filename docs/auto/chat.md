@@ -91,6 +91,8 @@ state right after the title (`AgentStateBadge`, `LeadStateBadge`,
   (`goodboy:open-permission-picker`) opens its popover. The Lead's limit opens
   from the limit setting in the composer footer (`autoLimitOpenEvent`), which is
   always mounted too.
+- A Lead edit card is two lines in one column: the file name first, its folder cut with the full path in a tooltip, the `+n -n` counts and the actions that never shrink, then the short hash, the state word, the summary and the branch (`LeadEditCard`, `leadEditPathOf`). Replies carry no left padding, so text, cards and the trace share one edge.
+- A turn whose rows hold no text and no card of its own draws no footer (`bodylessUsageKeysOf`). A running agent's bar stops at 90 percent until its state is done (`agentRunFractionOf`).
 - The dock and the tail say the sentence, and both read one glance
   (`useConversationGlance`, `conversationAskOf`), so word and sentence never
   disagree.
@@ -200,26 +202,38 @@ plan's agents). The trace numbers nothing itself.
   nothing, and a note the app wrote itself never ends a chain. A continue stays in the
   chain of the agent it continues, at any depth. A single agent ask stays a
   card.
-- The head names it (**Chain** or **Plan v2**) with the facts and a bar, one
-  segment per agent (`TraceBar`). **Done** shows only when the run rests
+- The head names it (**Chain** or **Plan v2**) with the facts, such as "2 agents
+  · 1 done · 1 running". The nodes carry the progress, so the head has no bar.
+  **Done** shows only when the run rests
   (`isAutoTreeAtRestOf`) and every agent is ok or fixed. A plan with no agent
   yet reads "starting" only once it is approved or the level is run
   (`isAutoPlanStartedOf`); while you ask for changes or a revision failed it
   still reads "waiting for approval".
-- Each agent is the agent row (`AgentsCardRow`, [children.md](children.md)) with
-  its step number and its menu. Between two steps, one handoff line (`TraceHandoff`) shows the first
-  note, else the `said`, of the step that finished, `to 3, 4`. It appears once
-  the next step has started. A changed `planChange` is one Lead line.
+- The block is one card (`AutoTrace`) with a header and a vertical rail. The
+  header says **3 agents**, **1 of 3 done** (and **1 failed**), and the total
+  time and cost at the right (`traceCountsOf`, `familyActiveTime`,
+  `spendTextOf`). Each agent is a 28px round node holding its role icon, 8px
+  from its text (`TraceRow`, `TraceNode`). A done agent has a green ring and
+  rail, a running one a filled info node, a waiting one a dashed node with a clock icon (the plan stores no role, so none is guessed), a failed
+  one a danger node, and needs you and stopped use their own tones. The state
+  word at the right always says it, so colour is never the only sign.
+- Line 1 is the role (`text-ui text-strong`, the strongest text of the row), the muted model and the state word with its clock. Line 2
+  is the task and wraps. Line 3 is the result, the reason or the ask, at most two lines, shown only
+  when it exists; an artifact chip under it then shows no second sentence, and
+  with no result the chip's own lead takes its place. A file path shortens to its file name (`shortPathsOf`). A
+  waiting agent says **Waits for Implementer** only when the stored step order
+  has an unfinished earlier step (`traceWaitsForOf`), otherwise **Waiting**.
+  Agents of the same step run side by side and no order is invented.
+- An agent's artifacts hang under its node as chips. A changed `planChange` is one Lead line. No step number shows anywhere in the chat: the rail carries the order. Each row opens its agent ([children.md](children.md)) with a visible focus ring and the same menu.
 - Fold by state (`traceFoldOf`): up to 5 agents all stay open. Past 5, a run of
-  done steps folds into one row with a mini bar, and later waiting steps into
-  another. The last handoff, the running nodes, the next waiting step and a not ok
-  stay open; a not ok folds once a later step finished after it settled. A
-  finished run folds into its head and one row. A row you open stays open in that
-  window only (`useState`, never stored).
+  done steps folds into one row, and later waiting steps into another. The
+  running nodes, the next waiting step and a not ok stay open; a not ok folds
+  once a later step finished after it settled. A finished run folds into one
+  row. A row you open stays open in that window only (`useState`, never
+  stored).
 - The trace sits where its first agent's batch was launched, as the cards do
   (`traceInsertionOf`), and takes the plan approval line of its replies.
-- While an agent runs, the live row of the dock says **Now: step 7 of 10 · 2
-  running** (`traceNowOf`, `autoDockStopOf`) with **Show in chat**
+- While an agent runs, the live row of the dock is the one strip above the composer (`DockLiveLine`). **Open plan** (a settled plan) and **See notes** (notes changed) sit in it as quiet actions before **Show in chat** (`ConversationStop.extras`). Below 32rem of strip width (a container rule, not the window) the three fold into one **More actions** menu; **Stop run** and the state text always stay; when nothing runs, **Notes updated** shows alone (`AutoDockNotes`). A plan that needs approval, a question and the next step keep their own block. It says **Implementer is working, 1 of 3 done**, or **2 agents working, 1 of 10 done** (`traceNowOf`, `autoDockStopOf`) with **Show in chat**
   (`ConversationStop.show`, `scrollToTrace`) beside **Stop run**.
 
 ## The dock

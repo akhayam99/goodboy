@@ -1,12 +1,11 @@
-import { Button, ICON_SIZE } from '@goodboy/ui';
+import { Button, ICON_SIZE, Tooltip, TruncatedText } from '@goodboy/ui';
 import { Pencil } from '@goodboy/ui/icons';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { NAMES } from '../../../../shared/utils/names';
 import { useAppStore } from '../../../../store';
 import { actionIntentOf } from '../../../actions/actionIntentOf';
 import { branchTabPlaceOf } from '../../../branch/branchTabPlaceOf';
-import { TranscriptRowHeader } from '../TranscriptRowHeader';
-import { leadEditLineOf } from '../../../auto/chat/leadEditLineOf';
+import { leadEditPathOf } from './leadEditPathOf';
 import { useUndoLeadEdit, type LeadEditView } from './useUndoLeadEdit';
 
 type Props = {
@@ -35,21 +34,39 @@ export const LeadEditCard = ({ item, sessionId, agentId }: Props) => {
     }
     navigate({ to: branchTabPlaceOf({ sessionId, mountId: item.mountId, tab: 'files' }) });
   };
+  const path = leadEditPathOf({ files: item.files });
+  const verb = item.state === 'undone' ? 'Undone' : 'Edited';
+  const detail = `${item.sha.slice(0, SHORT_SHA_LENGTH)} ${stateWord}: ${item.summary} on ${item.branch}`;
   return (
-    <TranscriptRowHeader
-      tone="neutral"
-      icon={<Pencil size={ICON_SIZE.row} aria-hidden />}
-      eyebrow="Edit"
-      preview={item.state === 'undone' ? `Undone: ${item.summary}` : item.summary}
+    <div
       data-testid="lead-edit-card"
-      meta={
-        <span className="flex items-center gap-2">
-          <span>{`${item.sha.slice(0, SHORT_SHA_LENGTH)} ${stateWord}`}</span>
-          <span>
-            {item.state === 'undone'
-              ? 'The commit was reverted. Nothing was pushed.'
-              : `${leadEditLineOf({ files: item.files })} on ${item.branch}`}
+      data-lead-edit=""
+      className="flex min-w-0 flex-wrap items-center gap-x-tight gap-y-1 text-meta text-muted-foreground"
+    >
+      <span className="flex min-w-0 flex-1 basis-48 items-center gap-tight">
+        <Pencil size={ICON_SIZE.row} aria-hidden className="shrink-0" />
+        <Tooltip content={detail}>
+          <span data-lead-edit-name="" className="shrink-0 text-ui text-foreground">
+            {`${verb} ${path.name}`}
           </span>
+        </Tooltip>
+        {path.folder === '' ? null : (
+          <TruncatedText
+            data-lead-edit-folder=""
+            className="min-w-0 flex-1 text-faint-foreground"
+            tooltip={path.full}
+          >
+            {path.folder}
+          </TruncatedText>
+        )}
+      </span>
+      <span className="flex flex-1 shrink-0 items-center justify-end gap-tight">
+        {item.state === 'pushed' ? <span className="shrink-0">Pushed</span> : null}
+        <span data-diff-stat="" className="flex shrink-0 gap-1 tabular-nums">
+          <span className="text-success">{`+${path.added}`}</span>
+          <span className="text-danger">{`-${path.removed}`}</span>
+        </span>
+        <span data-lead-edit-actions="" className="flex shrink-0 items-center gap-1">
           {canUndo ? (
             <Button
               variant="ghost"
@@ -73,7 +90,7 @@ export const LeadEditCard = ({ item, sessionId, agentId }: Props) => {
             </Button>
           ) : null}
         </span>
-      }
-    />
+      </span>
+    </div>
   );
 };

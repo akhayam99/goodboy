@@ -9,6 +9,7 @@ import {
 import { AUTO_SEED_ROOT } from '@goodboy/db/test-helpers/auto-seeds';
 import { brandId, type ArtifactId } from '@goodboy/types';
 import {
+  autoTurnEnds,
   autoTurnEndsWithBlock,
   makeRuntimeWorld,
   userSays,
@@ -82,6 +83,18 @@ describe('the Lead plan block', () => {
       'Plan v1: 3 steps',
     ]);
     expect(world.state.ports.refreshes.length).toBeGreaterThan(0);
+    expect(await refusalsOf(world)).toHaveLength(0);
+  });
+
+  it('writes the plan when the Lead leaves out the markers and fences the object', async () => {
+    const world = await started();
+
+    await autoTurnEnds({
+      world,
+      text: `Here is the plan.\n\n\`\`\`json\n${JSON.stringify(PLAN)}\n\`\`\``,
+    });
+
+    expect(await planOf(world)).toMatchObject({ title: 'Credit retry', revision: 1 });
     expect(await refusalsOf(world)).toHaveLength(0);
   });
 

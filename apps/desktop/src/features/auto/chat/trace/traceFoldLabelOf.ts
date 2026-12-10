@@ -20,22 +20,13 @@ type CountParams = {
 const traceAgentsWordOf = ({ count }: CountParams): string =>
   count === 1 ? '1 agent' : `${count} agents`;
 
-const stepRangeOf = ({ nodes }: NodesParams): string => {
-  const first = nodes[0]?.step.number ?? 0;
-  const last = nodes[nodes.length - 1]?.step.number ?? first;
-  return first === last ? `Step ${first}` : `Steps ${first} to ${last}`;
-};
-
 const fixedWordOf = ({ nodes, all }: Pick<Params, 'nodes' | 'all'>): string => {
   const failed = nodes.filter((node) => node.state === 'notOk');
   if (failed.length === 0) {
     return '';
   }
-  const fixers = failed.flatMap((node) => {
-    const fixer = traceFixerOf({ node, all });
-    return fixer === null ? [] : [fixer.step.label];
-  });
-  return ` · ${failed.length} not ok, fixed in ${fixers.join(', ')}`;
+  const isFixed = failed.every((node) => traceFixerOf({ node, all }) !== null);
+  return ` · ${failed.length} not ok${isFixed ? ', fixed by a later agent' : ''}`;
 };
 
 const changedWordOf = ({ count }: CountParams): string => {
@@ -47,13 +38,12 @@ const changedWordOf = ({ count }: CountParams): string => {
 
 export const traceFoldLabelOf = ({ foldKind, nodes, all, leadCount }: Params): string => {
   if (foldKind === 'waiting') {
-    const named = nodes.map((node) => `${node.step.label} ${node.title}`).join(', ');
+    const named = nodes.map((node) => node.title).join(', ');
     return `${nodes.length} more waiting: ${named}`;
   }
   const fixed = fixedWordOf({ nodes, all });
   if (foldKind === 'all') {
-    const steps = new Set(nodes.map((node) => node.step.number)).size;
-    return `All ${steps} steps · ${traceAgentsWordOf({ count: nodes.length })}${fixed}${changedWordOf({ count: leadCount })}`;
+    return `All ${traceAgentsWordOf({ count: nodes.length })} done${fixed}${changedWordOf({ count: leadCount })}`;
   }
-  return `${stepRangeOf({ nodes })} done · ${traceAgentsWordOf({ count: nodes.length })}${fixed}`;
+  return `${traceAgentsWordOf({ count: nodes.length })} done${fixed}`;
 };

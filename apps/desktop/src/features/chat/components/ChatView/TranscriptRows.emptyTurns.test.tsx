@@ -187,7 +187,7 @@ describe('a turn with nothing to show', () => {
 
     expect(screen.getByTestId('agents-card').textContent).toBe('folded 2');
     expect(screen.queryByText('Starting the planner in ledger-core.')).toBeNull();
-    expect(footersIn({ container })).toBe(2);
+    expect(footersIn({ container })).toBe(1);
   });
 
   it('draws no model line and no empty row for text that is only a marker', () => {

@@ -14,16 +14,12 @@ type Params = {
 type ItemParams = {
   readonly item: TraceItem;
   readonly all: ReadonlyArray<TraceNode>;
-  readonly lastHandoff: TraceItem | null;
   readonly firstWaiting: number;
 };
 
-const foldKindOf = ({ item, all, lastHandoff, firstWaiting }: ItemParams): TraceFoldKind | null => {
+const foldKindOf = ({ item, all, firstWaiting }: ItemParams): TraceFoldKind | null => {
   if (item.kind === 'lead') {
     return null;
-  }
-  if (item.kind === 'handoff') {
-    return item === lastHandoff ? null : 'done';
   }
   if (traceIsSettledOkOf({ node: item.node, all })) {
     return 'done';
@@ -49,7 +45,6 @@ export const traceFoldOf = ({ items, openFolds, isFinished }: Params): ReadonlyA
       key: 'all',
       foldKind: 'all',
       label: traceFoldLabelOf({ foldKind: 'all', nodes: all, all, leadCount }),
-      bar: all.map((node) => node.state),
       isOpen,
     };
     return isOpen ? [...traceRowsOfItems({ items }), fold] : [fold];
@@ -57,7 +52,6 @@ export const traceFoldOf = ({ items, openFolds, isFinished }: Params): ReadonlyA
   const firstWaiting = Math.min(
     ...all.filter((node) => node.state === 'waiting').map((node) => node.step.number),
   );
-  const lastHandoff = [...items].reverse().find((item) => item.kind === 'handoff') ?? null;
   const rows: TraceRow[] = [];
   let run: TraceItem[] = [];
   let runKind: TraceFoldKind | null = null;
@@ -75,7 +69,6 @@ export const traceFoldOf = ({ items, openFolds, isFinished }: Params): ReadonlyA
       key,
       foldKind: runKind,
       label: traceFoldLabelOf({ foldKind: runKind, nodes, all, leadCount: 0 }),
-      bar: nodes.map((node) => node.state),
       isOpen,
     };
     rows.push(
@@ -89,7 +82,7 @@ export const traceFoldOf = ({ items, openFolds, isFinished }: Params): ReadonlyA
     deferred = [];
   };
   for (const item of items) {
-    const kind = foldKindOf({ item, all, lastHandoff, firstWaiting });
+    const kind = foldKindOf({ item, all, firstWaiting });
     if (kind === null && item.kind === 'lead' && runKind !== null) {
       deferred.push(item);
       everything.push(item);

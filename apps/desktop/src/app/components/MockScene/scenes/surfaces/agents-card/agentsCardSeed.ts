@@ -110,6 +110,30 @@ const FINISHED_STATES: Readonly<Record<AgentsCardCount, ReadonlyArray<StateName>
   10: ['done', 'done', 'done', 'done', 'done', 'done', 'done', 'failed', 'done', 'done'],
 };
 
+const FAILED_STATES: ReadonlyArray<StateName> = ['done', 'done', 'failed'];
+
+const LEAD_STATES: ReadonlyArray<StateName> = ['done', 'running', 'queued'];
+
+const ASKING_STATES: ReadonlyArray<StateName> = ['done', 'asking', 'queued'];
+
+type StatesParams = {
+  readonly count: AgentsCardCount;
+  readonly phase: AgentsCardPhase;
+};
+
+const statesOf = ({ count, phase }: StatesParams): ReadonlyArray<StateName> => {
+  if (phase === 'failed') {
+    return FAILED_STATES;
+  }
+  if (phase === 'lead') {
+    return LEAD_STATES;
+  }
+  if (phase === 'asking') {
+    return ASKING_STATES;
+  }
+  return (phase === 'running' ? RUNNING_STATES : FINISHED_STATES)[count];
+};
+
 type IndexParams = {
   readonly index: number;
 };
@@ -232,7 +256,7 @@ type SceneParams = {
 export const agentsCardSceneOf = ({ count, phase }: SceneParams): AgentsCardScene => {
   const base = autoSceneOf({ state: 'working' });
   const template = base.view.delegations[0];
-  const states = (phase === 'running' ? RUNNING_STATES : FINISHED_STATES)[count];
+  const states = statesOf({ count, phase });
   const isPushed = phase === 'pushed';
   const picks = states.map((state, index) => ({ spec: SPECS[index] ?? SPECS[0], state, index }));
   const delegations =

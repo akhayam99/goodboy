@@ -1,21 +1,25 @@
-import { Button, Chip, ICON_SIZE } from '@goodboy/ui';
+import { Button, Chip, ICON_SIZE, TruncatedText } from '@goodboy/ui';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../shared/components/conceptIcons';
 import type { ArtifactLinkModel } from './artifactLinksOf';
+import { shortPathsOf } from './shortPathsOf';
 
 type Props = {
   readonly link: ArtifactLinkModel;
+  readonly isLeadHidden?: boolean;
   readonly onOpen: (artifactId: string) => void;
 };
 
-export const AutoArtifactRow = ({ link, onOpen }: Props) => (
+export const AutoArtifactRow = ({ link, isLeadHidden = false, onOpen }: Props) => (
   <div data-artifact-row={link.artifactId} className="flex min-w-0 flex-col gap-0.5">
-    <span className="flex min-w-0 items-center gap-2 text-meta">
+    <span className="flex min-w-0 items-center gap-tight text-meta">
       <Chip
         as="button"
         kind="reference"
         tone={CONCEPT_TONE.plans}
         icon={<CONCEPT_ICONS.artifacts size={ICON_SIZE.row} aria-hidden />}
-        label={<span className="min-w-0 truncate">{`${link.kindLabel} · ${link.title}`}</span>}
+        label={
+          <span className="min-w-0 truncate">{`${link.kindLabel} · ${shortPathsOf({ text: link.title })}`}</span>
+        }
         ariaLabel={`Open ${link.kindLabel.toLowerCase()} ${link.title}`}
         testId="artifact-row-chip"
         className="min-w-0 max-w-full"
@@ -38,8 +42,10 @@ export const AutoArtifactRow = ({ link, onOpen }: Props) => (
         </Button>
       )}
     </span>
-    {link.lead === null ? null : (
-      <p className="min-w-0 truncate text-meta text-muted-foreground">{link.lead}</p>
+    {link.lead === null || isLeadHidden ? null : (
+      <TruncatedText as="p" className="min-w-0 text-meta text-muted-foreground" tooltip={link.lead}>
+        {shortPathsOf({ text: link.lead })}
+      </TruncatedText>
     )}
   </div>
 );

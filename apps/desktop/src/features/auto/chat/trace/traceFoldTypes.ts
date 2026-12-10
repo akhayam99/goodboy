@@ -1,4 +1,4 @@
-import type { TraceItem, TraceNodeState } from './traceTypes';
+import type { TraceItem } from './traceTypes';
 
 export type TraceFoldKind = 'done' | 'waiting' | 'all';
 
@@ -7,7 +7,6 @@ export type TraceFoldRow = Readonly<{
   key: string;
   foldKind: TraceFoldKind;
   label: string;
-  bar: ReadonlyArray<TraceNodeState>;
   isOpen: boolean;
 }>;
 

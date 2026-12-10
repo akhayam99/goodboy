@@ -21,6 +21,11 @@ import { composerPlaceholderOf } from '../composerPlaceholderOf';
 import { useAutoTreeActions } from '../useAutoTreeActions';
 import { useCommentRunQuote } from '../../hooks/useCommentRunQuote';
 import { scrollToTrace } from '../trace/scrollToTrace';
+import { SentWorkLine } from '../SentWorkLine';
+import { sentWorkOf } from '../sentWorkOf';
+import { dockPlanOf } from '../../dockPlanOf';
+import { leadNotesNoticeOf } from '../leadNotesNoticeOf';
+import type { ConversationShow } from '../../../../shared/types/conversationStop';
 import { traceInsertionOf } from '../trace/traceInsertionOf';
 import { traceSegmentsOf } from '../trace/traceSegmentsOf';
 import { traceNowOf } from '../trace/traceNowOf';
@@ -107,7 +112,12 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
         onOpenArtifact: openArtifact,
       }),
     );
-    const lines = [...(commentQuote === null ? [] : [commentQuote]), ...traces, ...cards];
+    const sent = sentWorkOf({ view, agents }).map((work): TranscriptInsertion => ({
+      key: work.key,
+      beforeMs: work.beforeMs,
+      node: <SentWorkLine work={work} onOpen={openChild} />,
+    }));
+    const lines = [...(commentQuote === null ? [] : [commentQuote]), ...traces, ...cards, ...sent];
     const tail: TranscriptInsertion = {
       key: `auto-tail-${view.tree.id}`,
       beforeMs: null,
@@ -134,6 +144,31 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
 
   const now = traceNowOf({ segments });
 
+  const summarizerRound = useAppStore((state) => state.summarizerRounds[session.id] ?? null);
+  const dismissedGoal = useAppStore((state) => state.dismissedNewGoals[session.id] ?? null);
+  const hasNotes = leadNotesNoticeOf({ round: summarizerRound, dismissedGoal }).isUpdated;
+  const plan = view === null ? null : dockPlanOf({ view });
+  const extras: ReadonlyArray<ConversationShow> = [
+    ...(plan?.kind === 'settled'
+      ? [
+          {
+            label: 'Open plan',
+            run: () => openArtifact(plan.row.artifact.artifactId),
+          },
+        ]
+      : []),
+    ...(hasNotes
+      ? [
+          {
+            label: 'See notes',
+            run: () =>
+              useAppStore
+                .getState()
+                .openDrawer({ kind: 'lead-notes', sessionId: session.id, payload: null }),
+          },
+        ]
+      : []),
+  ];
   const stop =
     view === null
       ? null
@@ -144,6 +179,7 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
           isStopping: actions.isStopping,
           stop: () => void actions.stop({ view }),
           now,
+          extras,
           showTrace: () => scrollToTrace({ segmentKey: now?.segmentKey ?? '' }),
         });
 
@@ -155,6 +191,7 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
         rootAgent={agent}
         onOpenArtifact={openArtifact}
         actions={actions}
+        isInStrip={stop !== null}
       />
     );
 

@@ -77,6 +77,9 @@ const LEAD_BEFORE: ReadonlyArray<string> = [
 const LEAD_FINAL =
   'Fixed. The totals now round once, at the end, in ledger-core. The notify-relay retry posts once per message, and the payments-api suite passes.';
 
+const LEAD_FAILED =
+  'The totals now round once, at the end, in ledger-core. The CI fixer could not get the payments-api checks green: two retry tests still fail.';
+
 const LEAD_TIMES: ReadonlyArray<string> = ['12:04:10', '12:04:40', '12:05:40', '12:09:30'];
 
 const TOOL_ONLY_RUNS = 4;
@@ -157,7 +160,10 @@ const leadTelemetryOf = ({ phase }: Pick<FactsParams, 'phase'>): ReadonlyArray<T
     : [];
 
 const leadEventsOf = ({ phase }: Pick<FactsParams, 'phase'>): ReadonlyArray<TurnEvent> => {
-  const texts = phase === 'running' ? LEAD_BEFORE : [...LEAD_BEFORE, LEAD_FINAL];
+  const texts =
+    phase === 'running' || phase === 'asking' || phase === 'lead'
+      ? LEAD_BEFORE
+      : [...LEAD_BEFORE, phase === 'failed' ? LEAD_FAILED : LEAD_FINAL];
   const opening: TurnEvent = {
     kind: 'user_text',
     runId: LEAD_RUN,

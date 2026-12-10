@@ -23,7 +23,7 @@ describe('traceNowOf', () => {
       step: 7,
       total: 10,
       runningCount: 2,
-      sentence: 'Now: step 7 of 10 · 2 running',
+      sentence: '2 agents working, 1 of 12 done',
     });
   });
 

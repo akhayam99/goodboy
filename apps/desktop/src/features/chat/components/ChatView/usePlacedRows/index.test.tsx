@@ -52,7 +52,7 @@ const TASK: SessionExternalTask = {
   identifier: 'HBL-412',
   title: 'Retried webhooks post a second credit',
   url: 'https://linear.example/HBL-412',
-  createdAt: new Date(SENT_AT).toISOString() as IsoDateTime,
+  createdAt: brandId<IsoDateTime>({ value: new Date(SENT_AT).toISOString() }),
 };
 
 let useAppStore: StoryStore;
@@ -76,7 +76,7 @@ const echoRow: ConversationRow = {
     text: CLAIMED.text,
     isOperatorEcho: true,
     outboxId: 'outbox-1',
-    at: new Date(SENT_AT).toISOString() as IsoDateTime,
+    at: brandId<IsoDateTime>({ value: new Date(SENT_AT).toISOString() }),
   },
 };
 
@@ -89,7 +89,7 @@ const deliveryRow: ConversationRow = {
     runId: brandId<ProviderRunId>({ value: 'run-1' }),
     text: `Artifacts in this tree\n${CLAIMED.text}`,
     outboxIds: ['outbox-1'],
-    at: new Date(SENT_AT + 1000).toISOString() as IsoDateTime,
+    at: brandId<IsoDateTime>({ value: new Date(SENT_AT + 1000).toISOString() }),
   },
 };
 

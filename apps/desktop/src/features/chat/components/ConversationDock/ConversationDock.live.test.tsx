@@ -46,14 +46,52 @@ describe('DockLiveLine', () => {
   it('offers Show in chat beside Stop when the stop carries it', () => {
     const run = vi.fn();
     const stop = stopOf({
-      sentence: 'Now: step 7 of 10 · 2 running',
+      sentence: '2 agents working, 1 of 10 done',
       show: { label: 'Show in chat', run },
     });
     renderLine({ stop });
 
-    screen.getByText('Now: step 7 of 10 · 2 running');
+    screen.getByText('2 agents working, 1 of 10 done');
     fireEvent.click(screen.getByRole('button', { name: 'Show in chat' }));
     expect(run).toHaveBeenCalledOnce();
+  });
+
+  it('puts See notes and Open plan in the same strip, before Show in chat', () => {
+    const seeNotes = vi.fn();
+    const stop = stopOf({
+      sentence: 'Tester is working, 1 of 3 done',
+      show: { label: 'Show in chat', run: vi.fn() },
+      extras: [
+        { label: 'Open plan', run: vi.fn() },
+        { label: 'See notes', run: seeNotes },
+      ],
+    });
+    renderLine({ stop });
+
+    const labels = screen.getAllByRole('button').map((button) => button.textContent);
+    expect(labels.indexOf('See notes')).toBeLessThan(labels.indexOf('Show in chat'));
+    expect(labels.indexOf('Open plan')).toBeLessThan(labels.indexOf('Show in chat'));
+    fireEvent.click(screen.getByRole('button', { name: 'See notes' }));
+    expect(seeNotes).toHaveBeenCalledOnce();
+  });
+
+  it('keeps Stop run outside the actions that fold into one menu', () => {
+    const stop = stopOf({
+      sentence: 'Tester is working',
+      show: { label: 'Show in chat', run: vi.fn() },
+      extras: [
+        { label: 'Open plan', run: vi.fn() },
+        { label: 'See notes', run: vi.fn() },
+      ],
+    });
+    const { container } = renderLine({ stop });
+
+    const actions = container.querySelector('[data-dock-actions]');
+    const overflow = container.querySelector('[data-dock-overflow]');
+    const stopButton = screen.getByRole('button', { name: stop.label });
+    expect(overflow?.querySelector('button[aria-label="More actions"]')).not.toBeNull();
+    expect(actions?.contains(stopButton)).toBe(false);
+    expect(overflow?.contains(stopButton)).toBe(false);
   });
 
   it('reads the waiting phrase over a thinking phrase', () => {

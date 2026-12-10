@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { AgentId, IsoDateTime, SessionId } from '@goodboy/types';
+import { brandId, type AgentId, type IsoDateTime, type SessionId } from '@goodboy/types';
 import { leadTaskInsertionOf } from '../leadTaskInsertionOf';
 import { placedRowsOf } from '../placedRowsOf';
 import { useAppStore } from '../../../../../store';
@@ -67,7 +67,7 @@ export const usePlacedRows = ({
           ...(message.images.length > 0 && { attachments: message.images }),
           isOperatorEcho: true,
           outboxId: message.rowId,
-          at: new Date(message.createdAt).toISOString() as IsoDateTime,
+          at: brandId<IsoDateTime>({ value: new Date(message.createdAt).toISOString() }),
         },
       }));
     return placedRowsOf({

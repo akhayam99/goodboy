@@ -1,4 +1,5 @@
 import type { ProviderId, TurnEvent, WorkflowRoutingProposal } from '@goodboy/types';
+import { stripBareBlocksOf } from '../auto/stripBareBlocksOf';
 import type { AgentKindLabel } from '../first-turn-classifier';
 import { parseWorkflowRoutingProposal } from '../orchestrator/parseWorkflowRoutingProposal';
 import { BITBUCKET_THREAD_PREFIX } from '../review-source/bitbucketReviewSource';
@@ -1279,12 +1280,11 @@ export const stripControlMarkers = (rawText: string): string => {
   const text = canonicalizeMarkers({ text: rawText });
   CONTROL_BLOCK_STRIP_RE.lastIndex = 0;
   CONTROL_STRAY_TAG_RE.lastIndex = 0;
-  UNSUMMARIZED_STEP_OUTPUT_RE.lastIndex = 0;
   const stripped = stripSelfMarkers(text.replace(CONTROL_BLOCK_STRIP_RE, ''))
     .replace(UNSUMMARIZED_STEP_OUTPUT_RE, '')
     .replace(CONTROL_OPEN_TAIL_RE, '')
     .replace(CONTROL_STRAY_TAG_RE, '');
   const cut = stripped.lastIndexOf('>') + 1;
   const kept = stripped.slice(0, cut) + stripped.slice(cut).replace(CONTROL_PARTIAL_TAIL_RE, '');
-  return kept.replace(/\n{3,}/g, '\n\n').trim();
+  return stripBareBlocksOf({ text: kept.replace(/\n{3,}/g, '\n\n').trim() });
 };

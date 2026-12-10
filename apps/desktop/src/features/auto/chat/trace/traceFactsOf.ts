@@ -1,3 +1,4 @@
+import { traceCountsOf } from './traceCountsOf';
 import { traceIsSettledOkOf } from './traceIsSettledOkOf';
 import type { TraceModel, TraceNode, TraceNodeState } from './traceTypes';
 
@@ -24,8 +25,7 @@ const traceStateCountOf = ({ trace, state }: CountParams): number =>
 
 export const traceFactsOf = ({ trace, isPlanStarted }: Params): string => {
   const agentNodes = trace.nodes.filter((node) => node.delegation !== null);
-  const fixed = agentNodes.filter((node) => isFixed({ trace, node })).length;
-  const done = traceStateCountOf({ trace, state: 'done' }) + fixed;
+  const { done } = traceCountsOf({ trace });
   const running = traceStateCountOf({ trace, state: 'running' });
   const needsYou = traceStateCountOf({ trace, state: 'needsYou' });
   const notOk = traceStateCountOf({ trace, state: 'notOk' });
