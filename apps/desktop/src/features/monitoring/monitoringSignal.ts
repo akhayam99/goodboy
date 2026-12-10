@@ -1,3 +1,4 @@
+import { portsInUseOf } from './portsInUseOf';
 import type { SplitPortRows } from './splitPortRows';
 
 type Params = {
@@ -10,11 +11,7 @@ export type MonitoringSignal = {
 };
 
 export const monitoringSignal = ({ split }: Params): MonitoringSignal => ({
-  inUse: new Set(
-    [...split.pinned, ...split.goodboy]
-      .filter((row) => row.state === 'listening')
-      .map((row) => row.port),
-  ).size,
+  inUse: portsInUseOf({ rows: [...split.pinned, ...split.goodboy] }),
   downPins: [
     ...new Set(split.pinned.filter((row) => row.state === 'free').map((row) => row.port)),
   ].sort((a, b) => a - b),

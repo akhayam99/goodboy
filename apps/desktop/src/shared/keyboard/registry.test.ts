@@ -92,9 +92,6 @@ describe('shortcut registry', () => {
       if (id === 'browser.closeTab' && shadowed === 'app.close') {
         continue;
       }
-      if (id === 'browser.find' && shadowed === 'search.open') {
-        continue;
-      }
       if (entry.combo === 'Escape' && shadowed === 'nav.crumbUp') {
         continue;
       }
@@ -254,6 +251,37 @@ describe('shortcut registry', () => {
     }
   });
 
+  it('keeps the eight retired chords out of the registry, one place for one key', () => {
+    const retired = [
+      'report.open',
+      'app.reload',
+      'session.board',
+      'session.terminal',
+      'lens.linear',
+      'lens.gitlab_issues',
+      'lens.jira_issues',
+      'lens.slack_threads',
+      'browser.find',
+    ];
+    expect(retired.filter((id) => Object.hasOwn(SHORTCUTS, id))).toEqual([]);
+    const combos = entries.map(([, entry]) => entry.combo);
+    for (const gone of ['cmd+KeyI', 'cmd+shift+KeyR', 'cmd+shift+KeyH', 'cmd+alt+KeyT']) {
+      expect(combos, `${gone} is back`).not.toContain(gone);
+    }
+  });
+
+  it('puts Find on the bare command plane and Search everything on the shift plane', () => {
+    platform.current = 'darwin';
+    expect(shortcutGlyphs('find.view')).toBe('⌘F');
+    expect(shortcutGlyphs('search.open')).toBe('⌘⇧F');
+    expect(SHORTCUTS['find.view'].plane).toBe('app');
+    expect(SHORTCUTS['search.open'].plane).toBe('session');
+    platform.current = 'linux';
+    expect(shortcutGlyphs('find.view')).toBe('Ctrl+F');
+    expect(shortcutGlyphs('search.open')).toBe('Ctrl+Shift+F');
+    platform.current = 'darwin';
+  });
+
   it('renders combos as macOS glyphs on darwin', () => {
     platform.current = 'darwin';
 
@@ -306,7 +334,6 @@ describe('shortcut registry', () => {
     platform.current = 'linux';
     expect(shortcutGlyphs('lens.scripts')).toBe('Ctrl+Shift+Alt+S');
     expect(shortcutGlyphs('lens.pr')).toBe('Ctrl+Shift+Alt+1');
-    expect(shortcutGlyphs('session.terminal')).toBe('Ctrl+Shift+Alt+T');
     platform.current = 'darwin';
     expect(shortcutGlyphs('lens.scripts')).toBe('⌘⌥S');
   });

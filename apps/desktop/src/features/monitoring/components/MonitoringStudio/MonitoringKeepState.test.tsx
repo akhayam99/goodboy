@@ -20,6 +20,7 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
+import { NAMES } from '../../../../shared/utils/names';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
 import { MonitoringPage } from './MonitoringPage';
 
@@ -145,6 +146,7 @@ beforeEach(async () => {
     monitor_snapshot: SNAPSHOT,
     process_ledger_list: [],
     monitor_watched_ports: [],
+    monitor_disk: [],
   });
 });
 
@@ -163,6 +165,15 @@ const renderPage = () =>
 const hasPortRow = (port: number): boolean =>
   document.querySelector(`[data-port-row="${port}"]`) !== null;
 
+const hasMonitorRow = (pid: number): boolean =>
+  document.querySelector(`[data-monitor-row="${pid}"]`) !== null;
+
+const openOutside = (): void => {
+  fireEvent.click(screen.getByRole('button', { name: 'Expand Outside Goodboy' }));
+};
+
+const commandLine = () => screen.queryByRole('group', { name: 'Command line' });
+
 const mountPage = async () => {
   const view = renderPage();
   await waitFor(() => expect(hasPortRow(5005)).toBe(true), { timeout: 4000 });
@@ -172,38 +183,38 @@ const mountPage = async () => {
 describe('Monitoring keeps its state when you leave and come back', () => {
   it('keeps the search text', async () => {
     const first = await mountPage();
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Search ports' }), {
+    fireEvent.change(screen.getByRole('searchbox', { name: NAMES.searchMonitoring }), {
       target: { value: '5005' },
     });
     first.unmount();
 
     await mountPage();
 
-    const field = screen.getByRole('searchbox', { name: 'Search ports' });
+    const field = screen.getByRole('searchbox', { name: NAMES.searchMonitoring });
     expect(field).toHaveProperty('value', '5005');
   });
 
-  it('keeps a free ports fold open', async () => {
+  it('keeps the Outside Goodboy fold open', async () => {
     const first = await mountPage();
-    const pinned = screen.getByRole('region', { name: 'Pinned' });
-    fireEvent.click(within(pinned).getByRole('button', { name: '1 free: :9000' }));
-    expect(hasPortRow(9000)).toBe(true);
+    openOutside();
+    expect(hasMonitorRow(4100)).toBe(true);
     first.unmount();
 
     await mountPage();
 
-    expect(hasPortRow(9000)).toBe(true);
+    expect(hasMonitorRow(4100)).toBe(true);
   });
 
   it('keeps an opened command line', async () => {
     const first = await mountPage();
+    openOutside();
     fireEvent.click(screen.getByRole('button', { name: 'Show command line' }));
-    expect(screen.queryByText('node server.js')).not.toBeNull();
+    expect(commandLine()).not.toBeNull();
     first.unmount();
 
     await mountPage();
 
-    expect(screen.queryByText('node server.js')).not.toBeNull();
+    expect(commandLine()).not.toBeNull();
   });
 });
 
@@ -232,6 +243,7 @@ describe('Monitoring filtered by a branch of one workspace', () => {
       monitor_snapshot: TWO_WORKSPACES,
       process_ledger_list: [],
       monitor_watched_ports: [],
+      monitor_disk: [],
     });
     useAppStore.getState().navigate({
       studio: {
@@ -255,8 +267,8 @@ describe('Monitoring filtered by a branch of one workspace', () => {
     useAppStore.getState().amendStudio({ studio: { kind: 'monitoring', target: null } });
     renderPage();
     await waitFor(() => expect(hasPortRow(5005)).toBe(true), { timeout: 4000 });
-    const viewport = screen.getByRole('region', { name: 'Pinned' }).parentElement;
-    if (viewport === null) {
+    const viewport = document.querySelector('[data-fit-columns]')?.parentElement;
+    if (viewport === null || viewport === undefined) {
       throw new Error('The scroll viewport is missing.');
     }
     const scrollTo = (top: number) => {
@@ -292,8 +304,9 @@ describe('a fold belongs to one run of a process', () => {
 
   it('does not open for a new process that reuses the pid', async () => {
     const first = await mountPage();
+    openOutside();
     fireEvent.click(screen.getByRole('button', { name: 'Show command line' }));
-    expect(screen.queryByText('node server.js')).not.toBeNull();
+    expect(commandLine()).not.toBeNull();
     first.unmount();
 
     const reused = withBirthId(`${TAKEN_AT - 500}.000100`);
@@ -301,15 +314,17 @@ describe('a fold belongs to one run of a process', () => {
       monitor_snapshot: reused,
       process_ledger_list: [],
       monitor_watched_ports: [],
+      monitor_disk: [],
     });
     act(() => useAppStore.setState({ monitorSnapshot: reused }));
     await mountPage();
 
-    expect(screen.queryByText('node server.js')).toBeNull();
+    expect(commandLine()).toBeNull();
   });
 
   it('keeps the fold open across successive refreshes of the same live process', async () => {
     const first = await mountPage();
+    openOutside();
     fireEvent.click(screen.getByRole('button', { name: 'Show command line' }));
     first.unmount();
     const folds = () => useAppStore.getState().monitoringViews['w-harborline']?.openFolds ?? [];
@@ -329,17 +344,19 @@ describe('a fold belongs to one run of a process', () => {
         monitor_snapshot: live,
         process_ledger_list: [],
         monitor_watched_ports: [],
+        monitor_disk: [],
       });
       await useAppStore.getState().refreshMonitorSnapshot();
     }
 
     expect(folds()).toEqual(before);
     await mountPage();
-    expect(screen.queryByText('node server.js')).not.toBeNull();
+    expect(commandLine()).not.toBeNull();
   });
 
   it('does not open for a pid reused within the same second', async () => {
     const first = await mountPage();
+    openOutside();
     fireEvent.click(screen.getByRole('button', { name: 'Show command line' }));
     first.unmount();
     const original = SNAPSHOT.processes[0]?.birthId ?? '';
@@ -354,11 +371,12 @@ describe('a fold belongs to one run of a process', () => {
       monitor_snapshot: reused,
       process_ledger_list: [],
       monitor_watched_ports: [],
+      monitor_disk: [],
     });
     act(() => useAppStore.setState({ monitorSnapshot: reused }));
     await mountPage();
 
-    expect(screen.queryByText('node server.js')).toBeNull();
+    expect(commandLine()).toBeNull();
   });
 
   it('keeps the fold open across refreshes when the birth lookup failed', async () => {
@@ -367,9 +385,11 @@ describe('a fold belongs to one run of a process', () => {
       monitor_snapshot: unknown,
       process_ledger_list: [],
       monitor_watched_ports: [],
+      monitor_disk: [],
     });
     act(() => useAppStore.setState({ monitorSnapshot: unknown }));
     const first = await mountPage();
+    openOutside();
     fireEvent.click(screen.getByRole('button', { name: 'Show command line' }));
     first.unmount();
     const folds = () => useAppStore.getState().monitoringViews['w-harborline']?.openFolds ?? [];
@@ -386,17 +406,19 @@ describe('a fold belongs to one run of a process', () => {
         monitor_snapshot: live,
         process_ledger_list: [],
         monitor_watched_ports: [],
+        monitor_disk: [],
       });
       await useAppStore.getState().refreshMonitorSnapshot();
     }
 
     expect(folds()).toEqual(before);
     await mountPage();
-    expect(screen.queryByText('node server.js')).not.toBeNull();
+    expect(commandLine()).not.toBeNull();
   });
 
   it('drops the fold when a full snapshot no longer has the process', async () => {
     const first = await mountPage();
+    openOutside();
     fireEvent.click(screen.getByRole('button', { name: 'Show command line' }));
     first.unmount();
     const folds = () => useAppStore.getState().monitoringViews['w-harborline']?.openFolds ?? [];
@@ -406,6 +428,7 @@ describe('a fold belongs to one run of a process', () => {
       monitor_snapshot: { ...SNAPSHOT, processes: [], listeners: [], takenAt: TAKEN_AT + 1 },
       process_ledger_list: [],
       monitor_watched_ports: [],
+      monitor_disk: [],
     });
     await useAppStore.getState().refreshMonitorSnapshot();
 
@@ -473,6 +496,7 @@ describe('Monitoring on a branch with leftovers, a search miss and shared proces
       monitor_snapshot: snapshot,
       process_ledger_list: ledger,
       monitor_watched_ports: [],
+      monitor_disk: [],
     });
     useAppStore.getState().navigate({
       studio: {
@@ -543,32 +567,17 @@ describe('Monitoring on a branch with leftovers, a search miss and shared proces
     expect(screen.queryByText(NOTHING_RUNNING)).toBeNull();
   });
 
-  it('hides the saved command line once the port becomes a nested row', async () => {
+  it('shows both ports of one shared process in one row', async () => {
     useAppStore.setState({
       monitorPinned: [
         { port: 5005, description: 'Ledger web' },
         { port: 5006, description: 'Ledger admin' },
       ],
     });
-    const single: MonitorSnapshot = {
-      ...SNAPSHOT,
-      processes: SNAPSHOT.processes.map((item) => ({ ...item, birthId: `${TAKEN_AT}.000100` })),
-    };
-    stubStoryInvoke({
-      monitor_snapshot: single,
-      process_ledger_list: [],
-      monitor_watched_ports: [],
-    });
-    act(() => useAppStore.setState({ monitorSnapshot: single }));
-    const first = await mountPage();
-    fireEvent.click(screen.getByRole('button', { name: 'Show command line' }));
-    expect(screen.queryByText('node server.js')).not.toBeNull();
-    first.unmount();
-
     const shared: MonitorSnapshot = {
-      ...single,
+      ...SNAPSHOT,
       listeners: [
-        ...single.listeners,
+        ...SNAPSHOT.listeners,
         { port: 5006, address: '127.0.0.1', protocol: 'tcp', pid: 4100 },
       ],
     };
@@ -576,13 +585,14 @@ describe('Monitoring on a branch with leftovers, a search miss and shared proces
       monitor_snapshot: shared,
       process_ledger_list: [],
       monitor_watched_ports: [],
+      monitor_disk: [],
     });
     act(() => useAppStore.setState({ monitorSnapshot: shared }));
-    renderPage();
-    const toggle = await screen.findByRole('button', { name: /^Show 2 ports of node/ });
-    fireEvent.click(toggle);
+    await mountPage();
+    openOutside();
 
-    expect(document.querySelectorAll('[data-port-row]').length).toBe(2);
-    expect(screen.queryByText('node server.js')).toBeNull();
+    const rows = document.querySelectorAll('[data-monitor-row]');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.textContent).toContain(':5005 :5006');
   });
 });

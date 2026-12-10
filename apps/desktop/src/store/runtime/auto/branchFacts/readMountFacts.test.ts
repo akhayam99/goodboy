@@ -258,6 +258,7 @@ type BriefParams = {
 const briefOf = async ({ state, fixture }: BriefParams): Promise<string> => {
   const readers = makeBranchFactsReaders({
     getState: () => state,
+    baseBranchOf: async () => 'main',
     commitRange: vi.fn(async () => [{ sha: 'abc123def', subject: 'feat: export the ledger' }]),
   });
   const parts = await readBranchFactsOf({ readers, params: paramsOf({ fixture }) });

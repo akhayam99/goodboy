@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useEscapeLayer } from '@goodboy/ui';
 import type { BrowserPaneModel } from '../../types';
 
@@ -22,11 +22,19 @@ type WalkParams = {
 
 export type FindOutcome = 'idle' | 'found' | 'missing' | 'failed';
 
+type Position = {
+  readonly count: number;
+  readonly index: number | null;
+};
+
+const NO_POSITION: Position = { count: 0, index: null };
+
 export type FindInPage = {
-  readonly inputRef: RefObject<HTMLInputElement | null>;
+  readonly focusStep: number;
   readonly isOpen: boolean;
   readonly text: string;
   readonly outcome: FindOutcome;
+  readonly position: Position;
   readonly open: () => void;
   readonly type: (params: TextParams) => void;
   readonly walk: (params: WalkParams) => void;
@@ -37,23 +45,16 @@ export const useFindInPage = ({ model }: Params): FindInPage => {
   const [isOpen, setIsOpen] = useState(false);
   const [text, setText] = useState('');
   const [outcome, setOutcome] = useState<FindOutcome>('idle');
+  const [position, setPosition] = useState<Position>(NO_POSITION);
   const [focusStep, setFocusStep] = useState(0);
-  const inputRef = useRef<HTMLInputElement | null>(null);
   const latestRef = useRef(0);
   const shownId = model.shown?.tab.id ?? null;
 
   useEffect(() => {
     latestRef.current += 1;
     setOutcome('idle');
+    setPosition(NO_POSITION);
   }, [shownId]);
-
-  useEffect(() => {
-    if (!isOpen) {
-      return;
-    }
-    inputRef.current?.focus({ preventScroll: true });
-    inputRef.current?.select();
-  }, [isOpen, focusStep]);
 
   const search = async ({ text: needle, isBackwards, isFresh }: SearchParams): Promise<void> => {
     latestRef.current += 1;
@@ -62,13 +63,15 @@ export const useFindInPage = ({ model }: Params): FindInPage => {
       if (isFresh) {
         await model.clearFind();
       }
-      const isFound = await model.find({ text: needle, isBackwards });
+      const found = await model.find({ text: needle, isBackwards });
       if (request === latestRef.current) {
-        setOutcome(isFound ? 'found' : 'missing');
+        setOutcome(found.isFound ? 'found' : 'missing');
+        setPosition({ count: found.count, index: found.index });
       }
     } catch {
       if (request === latestRef.current) {
         setOutcome('failed');
+        setPosition(NO_POSITION);
       }
     }
   };
@@ -78,16 +81,18 @@ export const useFindInPage = ({ model }: Params): FindInPage => {
     setIsOpen(false);
     setText('');
     setOutcome('idle');
+    setPosition(NO_POSITION);
     model.clearFind().catch((failure: unknown) => model.showError({ error: failure }));
   };
 
   useEscapeLayer(close, isOpen);
 
   return {
-    inputRef,
+    focusStep,
     isOpen,
     text,
     outcome,
+    position,
     open: () => {
       setIsOpen(true);
       setFocusStep((step) => step + 1);
@@ -97,6 +102,7 @@ export const useFindInPage = ({ model }: Params): FindInPage => {
       if (next === '') {
         latestRef.current += 1;
         setOutcome('idle');
+        setPosition(NO_POSITION);
         model.clearFind().catch((failure: unknown) => model.showError({ error: failure }));
         return;
       }

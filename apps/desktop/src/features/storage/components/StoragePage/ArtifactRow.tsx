@@ -1,7 +1,7 @@
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
 import { useState } from 'react';
 import { Trash2 } from '@goodboy/ui/icons';
-import { cn, EmptyLine, ICON_SIZE, SelectionCheckbox } from '@goodboy/ui';
+import { cn, EmptyLine, ICON_SIZE, ROW_POINTER, SelectionCheckbox } from '@goodboy/ui';
 import { AnchoredConfirm } from '../../../../shared/components/AnchoredConfirm';
 import { useAppStore } from '../../../../store';
 import {
@@ -85,7 +85,9 @@ export const ArtifactRow = ({
       <div
         data-testid="storage-artifact-row"
         data-select-id={isDeleting ? undefined : artifact.id}
+        data-pointer="row"
         className={cn(
+          ROW_POINTER,
           'group group/select-row relative flex h-10 items-center gap-tight rounded-sm px-2 text-body hover:bg-hover',
           isDeleting && 'opacity-60',
         )}
@@ -94,7 +96,9 @@ export const ArtifactRow = ({
           <SelectionCheckbox
             checked={isSelected}
             label={`Select ${artifact.title}`}
-            onToggle={() => onToggle({ id: artifact.id, isOn: !isSelected })}
+            onToggle={(event) =>
+              onToggle({ id: artifact.id, isOn: !isSelected, isRange: event.shiftKey })
+            }
             className="absolute left-2 top-2.5"
           />
         )}

@@ -4,6 +4,6 @@ export const SESSION_TOOLS = [
   { label: 'Terminal', Icon: SquareTerminal },
   { label: 'Browser', Icon: Globe },
   { label: 'Scripts', Icon: ListVideo },
-  { label: 'Ports', Icon: Activity },
+  { label: 'Monitoring', Icon: Activity },
   { label: 'Ask', Icon: MessageSquareText },
 ] as const;

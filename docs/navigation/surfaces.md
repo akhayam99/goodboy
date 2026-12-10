@@ -109,7 +109,7 @@ its foot ([shell.md](shell.md#the-rail-foot)).
    `group` and its `meaning` in `destinations.ts`; `RAIL_ORDER` there fixes the order
    and `ShellLeft/columnDoors.ts` reads it.
 4. **Help** at the foot is the Goodboy dog. It opens a small menu: Guide, What's
-   new, Keyboard shortcuts and Report a bug (⌘I still reports a bug)
+   new, Keyboard shortcuts and Report a bug
    (`ShellLeft/HelpMenu.tsx`).
 
 Each item is an 18px icon with its name under it. Its tooltip is the name and the

@@ -9,10 +9,14 @@ import {
 import { cn } from '../../cn';
 import { OptionalTooltip } from '../OptionalTooltip';
 import { ROW_INTERACTIVE } from '../../rowInteractive';
-import { SELECTED_ROW_CLASSES } from '../../selectedRow';
+import { CHECKED_ROW_CLASSES, SELECTED_ROW_CLASSES } from '../../selectedRow';
+import { SelectionCheckbox } from '../SelectionCheckbox';
 import { TEXT_ROLE } from '../../textRoles';
 import { TruncatedText } from '../TruncatedText';
+import { cellListOf } from './cellListOf';
+import { filledHideableKeyOf } from './filledHideableKeyOf';
 import { ListGridColumnsContext } from './ListGridColumnsContext';
+import { spannedOf } from './spannedOf';
 import type { ListGridColumn } from './listGridTemplate';
 
 export type ListGridOverlay = {
@@ -24,9 +28,18 @@ export type ListGridKeyedCells = {
   readonly byKey: Readonly<Record<string, ReactNode>>;
 };
 
+export type ListGridRowSelection = {
+  readonly id: string;
+  readonly label: string;
+  readonly isChecked: boolean;
+  readonly isDisabled?: boolean;
+  readonly onToggle: (event: MouseEvent<HTMLButtonElement>) => void;
+};
+
 export type ListGridRowProps = {
   readonly cells: ReadonlyArray<ReactNode> | ListGridKeyedCells;
-  readonly onSelect?: () => void;
+  readonly onSelect?: (event: MouseEvent<HTMLElement>) => void;
+  readonly selection?: ListGridRowSelection;
   readonly isSelected?: boolean;
   readonly ariaLabel?: string;
   readonly tooltip?: ReactNode;
@@ -72,70 +85,10 @@ const cellClass = ({ column, cell, isFirst }: CellParams) =>
 
 const HEIGHT_CLASS = { 28: 'h-7', 32: 'h-8', stack: 'min-h-12 py-1' } as const;
 
-const isFilledCell = (cell: ReactNode): boolean =>
-  cell !== null && cell !== undefined && cell !== false && cell !== '';
-
-type FilledParams = {
-  readonly cells: ReadonlyArray<ReactNode>;
-  readonly columns: ReadonlyArray<ListGridColumn>;
-};
-
-const filledHideableKeyOf = ({ cells, columns }: FilledParams): string =>
-  columns
-    .flatMap((column, index) =>
-      column.shouldHideWhenEmpty === true && isFilledCell(cells[index]) ? [column.key] : [],
-    )
-    .join('\n');
-
-type CellListParams = {
-  readonly cells: ListGridRowProps['cells'];
-  readonly columns: ReadonlyArray<ListGridColumn>;
-};
-
-const cellListOf = ({ cells, columns }: CellListParams): ReadonlyArray<ReactNode> => {
-  if (!('byKey' in cells)) {
-    return cells;
-  }
-  return columns.map((column) => cells.byKey[column.key] ?? null);
-};
-
-type VisibleCell = {
-  readonly cell: ReactNode;
-  readonly column: ListGridColumn | undefined;
-  readonly index: number;
-};
-
-type SpannedParams = {
-  readonly visible: ReadonlyArray<VisibleCell>;
-};
-
-const spannedOf = ({ visible }: SpannedParams): ReadonlyArray<VisibleCell & { span: number }> => {
-  const spanned: Array<VisibleCell & { span: number }> = [];
-  let position = 0;
-  while (position < visible.length) {
-    const current = visible[position];
-    if (current === undefined) {
-      break;
-    }
-    let span = 1;
-    if (current.column?.canSpanEmpty === true) {
-      while (
-        position + span < visible.length &&
-        !isFilledCell(visible[position + span]?.cell) &&
-        visible[position + span]?.column?.canSpanEmpty !== true
-      ) {
-        span += 1;
-      }
-    }
-    spanned.push({ ...current, span });
-    position += span;
-  }
-  return spanned;
-};
-
 export const ListGridRow = ({
   cells: given,
   onSelect,
+  selection,
   isSelected = false,
   ariaLabel,
   tooltip,
@@ -216,8 +169,17 @@ export const ListGridRow = ({
         ];
   });
   const hasOverlay = overlayNodes.length > 0;
+  const isChecked = selection?.isChecked === true;
   return (
-    <li role={itemRole} data-row="" className="group/grid-row col-span-full grid grid-cols-subgrid">
+    <li
+      role={itemRole}
+      data-row=""
+      data-select-id={selection?.id}
+      className={cn(
+        'group/grid-row col-span-full grid grid-cols-subgrid',
+        selection !== undefined && 'group/select-row',
+      )}
+    >
       <OptionalTooltip content={tooltip}>
         <button
           type="button"
@@ -227,12 +189,15 @@ export const ListGridRow = ({
           data-list-grid-row=""
           data-row-key={rowKey}
           data-selected={isSelected}
+          data-checked={selection === undefined ? undefined : isChecked}
           data-cursor={isCursor ? true : undefined}
           aria-selected={isOption ? isSelected : undefined}
           aria-current={!isOption && isSelected ? 'true' : undefined}
           aria-label={ariaLabel}
           onClick={onSelect}
-          style={hasOverlay ? { gridRow: 1, gridColumn: '1 / -1' } : undefined}
+          style={
+            hasOverlay || selection !== undefined ? { gridRow: 1, gridColumn: '1 / -1' } : undefined
+          }
           onContextMenu={onContextMenu}
           onKeyDown={onKeyDown}
           className={cn(
@@ -240,6 +205,7 @@ export const ListGridRow = ({
             'select-none',
             ROW_INTERACTIVE,
             SELECTED_ROW_CLASSES,
+            CHECKED_ROW_CLASSES,
             isCursor && !isSelected && 'bg-hover',
             hasOverlay && 'group-has-[[data-list-grid-aside]:hover]/grid-row:bg-hover',
           )}
@@ -247,6 +213,16 @@ export const ListGridRow = ({
           {body}
         </button>
       </OptionalTooltip>
+      {selection === undefined ? null : (
+        <span style={{ gridColumn: 1, gridRow: 1 }} className="z-10 flex items-center">
+          <SelectionCheckbox
+            checked={isChecked}
+            label={selection.label}
+            disabled={selection.isDisabled}
+            onToggle={selection.onToggle}
+          />
+        </span>
+      )}
       {overlayNodes}
     </li>
   );

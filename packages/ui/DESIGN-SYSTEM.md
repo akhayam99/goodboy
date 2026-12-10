@@ -370,6 +370,25 @@ A session row in the left column carries one mark, a `StatusMark` from `sessionM
 Scenes `c01-grid-list`, `c01-grid-groups`, `c01-grid-dots` and `c01-grid-type`
 show the grid, its groups, every dot and the type specimen.
 
+### Tables that fit
+
+A table whose columns come and go with the room is a `FitColumns`, never a
+list of widths written at the call site. Each column names its `key`, its
+`track` (a CSS track such as `3.5rem` or `minmax(0,1fr)`), its `minPx` and its
+`priority`; `isRequired` keeps a column at any width (the name and the menu).
+`FitColumns` measures its own width and shows the widest series whose minimum
+widths, gaps and edges add up to no more than that width, dropping the lowest
+priority first and keeping the column order. A caller never writes a pixel
+threshold. `FitRow` is one grid row on that template (32px tall by default) and
+`useFitColumns` tells a cell whether its key is shown. The sum of minimums is a
+pure function (`fitColumnsOf`) with a geometry test, because a browser lays out
+what jsdom cannot.
+
+`MiniTrend` is the small line of a series that sits in a cell, with no fill and no
+axis. `RowMarkSwap` shows a row's mark and swaps it for a checkbox on hover,
+focus, or while any row of its `group/select-list` is chosen, so a list gains
+selection without a column of its own.
+
 ### Count badge
 
 `CountBadge` is the one count pill: a 14px tall `text-chip` tabular number on
@@ -409,42 +428,53 @@ the session Overview draws none: its spend and time sit in one facts line.
 ### Week grid
 
 `WeekGrid` draws one to seven day columns on a real hour axis. The geometry
-tokens live in `calendarGeometry.ts` (`CAL_HOUR_PX` 52, `CAL_GUTTER_PX` 52,
-`CAL_COL_MIN_PX` 112, `CAL_LANE_MIN_PX` 76, `CAL_MORE_PX` 30). The page hands it
+tokens live in `calendarGeometry.ts` (`CAL_HOUR_PX` 64, `CAL_GUTTER_PX` 52,
+`CAL_COL_MIN_PX` 112, `CAL_LANE_MIN_PX` 240, `CAL_BLOCK_MIN_PX` 20, `CAL_MORE_WIDE_PX` 26). The page hands it
 its pixel `width`; a column never gets under the floor because `calendarFitOf`
 drops days first: 7 days from 724px, 5 from 612, 3 from 400, 1 below, and an
 empty weekend at half width or hidden.
 
 The head sticks to the top of the one `ScrollFade`: each day as its weekday in
-`text-meta` and its date in `text-heading`, today's date filled
-`bg-primary-solid`, then an All day strip when a day has one. The gutter carries
-one `text-chip` label per hour and the now time in a `bg-primary` pill with `text-background` (9.3:1 dark, 5.9:1 light), which hides the hour label under it. A day column
-is a named region with a hour line per hour, a `bg-subtle` tint for a weekend
-and a faint primary tint for today. The now line is a 2px `bg-primary` line at the local `z-10`, over every block and under the sticky head, with a background halo, solid
-over every day and with its dot over today; `danger` never marks time.
+`text-meta` and its date in `text-heading` inside a 24px circle, filled
+`bg-primary-solid` for today, then an All day row of 18px full radius pills
+tinted like the blocks. The gutter carries one `text-chip` label per hour and the
+now time in an 18px `bg-primary-solid` chip, which hides the hour label under
+it. A day column is a named region with a faint hour line per hour (42% of
+`border-soft`), no half hour line, a weekend tint (`--cal-weekend`) and a 4.5%
+primary tint for today. The now line is 1px `bg-primary` across every day, full
+over today with its 7px dot and at 30% over the others; it sits behind the
+blocks, so it never crosses the time of a card. `danger` never marks time.
 
-A meeting chip sits at its start and spans its length at 52px an hour, as a tinted
-`bg-background` mix of its identity colour behind a 6px `StatusDot`. It is always
-one line: the title truncates and the start time follows it, and the full text
-(title, range, state) is the tooltip of the chip. A lane under 104px drops the
-time and under 72px the dot. The state is a dot mark with a tooltip, never a
-word. `hasCallLink` draws the link mark at rest, and transcript and report marks
-follow the time; marks drop
-under 60px of lane. `isJoinable` with `onJoin` draws Join on a chip over 42px
-tall and 176px of lane. `phase` and `reply` set the look through `blockLookOf`:
-past is transparent with `muted-foreground` text (never an opacity, so it keeps
-4.5:1), live is a `primary` edge with a pulse and Join, soon a `warning` edge
-with its minutes and Join, waiting a dashed `primary-edge` edge, maybe a dashed
-neutral edge on a light tint, declined and cancelled struck and muted. A block
-with `isBand` (busy and focus time) is a `bg-subtle` band the full width of the
+A meeting block sits at its start and spans its length at 64px an hour. It has
+no border: a flat tint of its identity colour (`--cal-tint`, 30% dark and 21%
+light, `--cal-tint-past` 14% and 11%, `--cal-tint-selected` for the open one)
+over `bg-background`, a 3px bar on the left, and a 1px `bg-background` ring that
+separates stacked blocks. The title is 13/16 at weight 500 and wraps to two
+lines when the block is tall enough; the time sits on its own `text-meta` line
+(tabular, muted) from 44px of height, and follows the title when the block is
+shorter. A block up to 34px tall is one row with no fill, and takes the fill only
+when it overlaps another block or is selected. A lane under 104px drops the
+inline time. The state is a dot mark with a tooltip, never a word. `hasCallLink`
+draws the link mark at rest, and transcript and report marks follow the time;
+marks drop under 60px of lane. `isJoinable` with `onJoin` draws Join on a block
+over 42px tall and 176px of lane. `phase` and `reply` set the look through
+`blockLookOf`: past is the lighter tint with `muted-foreground` text and a bar at
+55% (never an opacity on the block), live is a `primary` tint and bar with a
+pulse and Join, soon a `warning` tint and bar with its minutes and Join, waiting
+and maybe are diagonal stripes in the identity colour with a 1px outline and a
+full bar, declined and cancelled are struck, with no fill and a muted bar. A block
+with `isBand` (busy and focus time) is a neutral band the full width of the
 day behind the meetings: it never takes a lane, it names itself only where no
 meeting covers it, and its tooltip says the rest. `blockLayoutOf` places the
-meetings: blocks that overlap sit side by side (two lanes in Week, four in Day,
-never under 76px a lane), and what does not fit folds into a 30px `+N` chip that
-calls `onMore` and names each hidden meeting in its tooltip. All day events sit
-in one row above the grid: the first of a day shows and the rest fold into a
-`+N` that calls `onMore` with their keys. With `onSelect` each block is a button
-named by its `ariaLabel` that hands back its element, so a card can anchor to it,
+meetings by the `overlap` mode of the fit. In Week blocks that overlap stack: the
+first takes the column, the second sits above it 16px to the right (6px in a
+column under 140px) and ends on the same edge, and it drops up to 24px so the
+title of the first stays whole. Past two, a `+N` pill (26px wide, 20px in a
+narrow column) sits at the top of the pile, 4px from it. In Day blocks sit in
+lanes of at least 240px, four at most, with the same pill for the rest. The pill
+and the all day `+N` are one primitive, `WeekGridMoreButton`: it owns an anchored
+popover of 328px that `renderMore` fills, and closes on a pick. With `onSelect` each block is a button
+named by its `ariaLabel` that hands back its element,
 and `selectedKey` marks the open one. The viewport opens at `scrollToMinute` and
 again when `scrollKey` changes. The Calendar Week and Day views are its one
 reader; scenes `week-grid-dark` and `week-grid-light` show it.
@@ -514,6 +544,7 @@ stylesheet loads, and the exported report embeds the same file as a data URI.
 | `text-body`    | 14/20                | running text; text with no class inherits it from the body                                                                |
 | `text-ui`      | 13/20                | level 4: a row label, a field label, a card title, a control, every line of a list surface that is not its title or prose |
 | `text-meta`    | 12/16                | level 5: a row help, a tooltip, a status, a time, an ordinal, a cost, a count, a second line                              |
+| `text-block`   | 13/16, regular       | the title of a calendar block, on one or two lines                                                                        |
 | `text-chip`    | 11/16, 500           | the label inside a chip, a badge, a key cap, a count pill, a caption under an icon                                        |
 | `text-code`    | mono 12.5/20         | branch, path, command, inline code                                                                                        |
 | `document`     | 15/25                | the report document body (screen and file); a reading exception, not a `--text-*` role                                    |
@@ -1386,7 +1417,7 @@ one it is. Transition keyframes (`reveal-fade`, `fade-in`, `history-arrive`,
 `nav-step-in`, `nav-step-in-back`, `pane-in`, `pane-out`, `item-out`, `studio-in`, `studio-out`, `studio-body-in`,
 `layer-in`, `layer-out`, `drawer-fade-out`, `drawer-overlay-in`,
 `drawer-overlay-out`, `drawer-dock-in`, `drawer-dock-out`, `drawer-swap`, `trail-crumb-in`, `crumb-menu-in`, `mark-pop`,
-`popover-in`, `fold-fade-in`, `fold-fade-out`, `wizard-fade-in`,
+`popover-in`, `popover-out`, `fold-fade-in`, `fold-fade-out`, `wizard-fade-in`,
 `wizard-fade-out`, `wizard-step-in`, `wizard-step-out`) move content between
 states and sit outside the meanings.
 `motion-registry.test.ts` fails on a `@keyframes` in `styles.css` that this
@@ -1418,6 +1449,41 @@ Reduced motion swaps in place at the same times.
 `packages/ui/src/motionTimings.ts`; `motion-registry.test.ts` pins each constant
 to its token. A literal duration or `cubic-bezier` in `styles.css` outside the
 token block fails the same test.
+
+**Motion lives in the primitive.** A surface never writes its own transition,
+animation or duration. It uses the primitive that owns the move, and the
+primitive carries the tokens and the `motion-safe` gate, so every caller gets
+the move once and the same everywhere. The utilities are `duration-quick`,
+`duration-base` and `duration-slow` (one per token, usable under `motion-safe:`),
+`ease-enter` and `ease-exit`. Every plain `transition-*` utility already runs on
+`--duration-quick` and `--ease-enter` (`--default-transition-duration` and
+`--default-transition-timing-function` in `@theme`), and every `button`,
+`a[href]`, `summary` and `[role='button' | 'menuitem' | 'tab']` eases its colors
+on the same pair through one `:where` rule in `styles.css`, so a hand-built
+control still hovers like the rest.
+
+| Move                                      | Owner                                   | What it does                                                                                                                                                                                                                                                                                                                     |
+| ----------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A popover or menu opens and closes        | `AnchoredPopover` (through `Popover`)   | `popover-in` on mount; on close it stays mounted for `DURATION_QUICK_MS` in `popover-out`, `inert` and `pointer-events-none`, then unmounts. `Listbox`, `OverflowMenu` and every `useDropdown` caller get it with no class of their own. The context menu panels enter with `popover-in` and are dropped by their host on close. |
+| A find bar opens                          | `FindBar`                               | `popover-in` on mount, in one of three placements (`window`, `pane`, `inline`); closing drops it at once, since the page under it does not move. The page, the terminal and the Browser all build on it.                                                                                                                         |
+| A surface that must outlive its own close | `usePresence`                           | `isMounted` and `isLeaving` for any surface whose parent drops it on close. It skips the exit under reduced motion or with nothing laid out.                                                                                                                                                                                     |
+| A panel opens its detail                  | `Reveal`, `Collapsible`, `Disclosure`   | `grid-template-rows` 0fr to 1fr in `--duration-base`.                                                                                                                                                                                                                                                                            |
+| A slot grows or shrinks                   | `HeightMotion`                          | height and the cancelled gap in `--duration-base`.                                                                                                                                                                                                                                                                               |
+| A level or a tab swaps                    | `PaneSwap`                              | `pane-in` and `pane-out`, the leaving layer held for `DURATION_QUICK_MS`.                                                                                                                                                                                                                                                        |
+| A drawer or its column opens              | `DrawerColumn`, `DrawerFrame`           | width in `--duration-base`, content fades in `--duration-quick` after one `--delay-step`.                                                                                                                                                                                                                                        |
+| A row enters or leaves a list             | `ListItemMotion`                        | `pane-in` and `item-out` with a row collapse in `--duration-base`.                                                                                                                                                                                                                                                               |
+| A control is hovered or pressed           | `Button`, `IconButton` (`PRESS_MOTION`) | colors ease in `--duration-quick`; pressed scales to 97%.                                                                                                                                                                                                                                                                        |
+
+A new surface gets its motion by being built from one of these. A popover is an
+`AnchoredPopover`, a disclosure is a `Reveal`, a button is a `Button`. A surface
+no primitive covers is a new primitive in `packages/ui`, with its enter, its exit
+and a test of both, never a copy of the classes in a feature.
+`motion-bypass` in `forbidden-patterns.motion-bypass.baseline.json` counts the
+lines of `apps/desktop/src` that write a `transition-*`, `duration-*`,
+`ease-*` or a transition keyframe `animate-*` class by hand. It only falls, a
+new file starts at zero, and the fix for a hit is to move the surface onto its
+primitive. The meaning animations (`animate-soft-pulse`, `animate-arrival-breath`)
+stay allowed.
 
 **Motion tokens.** A width that opens or folds (the session rail, the drawer
 track, the diff file rail) eases in

@@ -1,6 +1,7 @@
 import { deleteReminder, insertReminderEntry } from '@goodboy/db';
 import { ensureMeeting } from '@goodboy/db/meetings';
 import { brandId, type MeetingId, type ReminderEntry, type ReminderId } from '@goodboy/types';
+import { captureSavedMessageOf } from '../../../features/capture/captureSavedMessageOf';
 import { tauriDatabase } from '../../../shared/lib/db';
 import {
   commitAfterConfirm,
@@ -82,8 +83,10 @@ export const addCaptureEntry = ({ set, get }: SliceDeps) => {
     const entry = result.value;
     putCaptureEntry({ set, entry });
     if (isUndoable) {
+      const saved = captureSavedMessageOf({ entry, now: createdAt });
       get().undoable({
-        message: 'Saved to your list',
+        title: saved.title,
+        message: saved.message,
         conflictMessage: 'This line changed. Nothing changed.',
         undo: async () => {
           const isRemoved = await deleteReminder({

@@ -120,7 +120,7 @@ const openTranscript = async (
   });
   await useAppStore.getState().viewMeeting({ meetingId });
   render(<MeetingsHost />);
-  fireEvent.click(await screen.findByRole('tab', { name: 'Transcript' }));
+  await screen.findByRole('heading', { name: 'Transcript' });
   return meetingId;
 };
 

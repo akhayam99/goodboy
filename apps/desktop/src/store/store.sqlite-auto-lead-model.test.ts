@@ -125,6 +125,7 @@ const deliverToLead = async ({ agentId }: LeadTurnParams) => {
     worktreeDiffRange: async () => '',
     worktreeDiffFromMergeBase: async () => '',
     worktreeCommitRange: async () => [],
+    repoDefaultBaseBranch: async () => null,
     worktreeStatus: async () => ({ branch: 'ak/ledger-export' }),
     worktreeRemoteHead: async () => null,
     listLiveRunIds: async () => new Set<string>(),

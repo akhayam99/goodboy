@@ -131,11 +131,142 @@ describe('the meeting row of a call with no event', () => {
     expect(useCallChipTranscribeStore.getState().adhocMeetingKeys).toEqual([]);
   });
 
+  it('writes the real end of the call when the capture stops, not an estimate', async () => {
+    const id = await ensured({ call: HUDDLE, isTracked: true });
+    const [opened] = await storySqlite().select<{ end_at: number }>('SELECT end_at FROM meetings');
+    expect(opened?.end_at).toBe(Math.max(HUDDLE.start, NOW));
+    await storySqlite().execute(
+      `INSERT INTO meeting_captures (id, meeting_id, state, started_at, created_at, updated_at)
+       VALUES ('cap-2', ?, 'stopped', ?, ?, ?)`,
+      [id, NOW, NOW, NOW],
+    );
+
+    await stopped(id);
+
+    const [closed] = await storySqlite().select<{ end_at: number }>('SELECT end_at FROM meetings');
+    expect(closed?.end_at).toBe(NOW);
+  });
+
   it('never touches the row of a calendar event, whatever the stop says', async () => {
     const id = await ensured({ call: SYNC, isTracked: false });
 
     await stopped(id);
 
+    expect(await meetingCount()).toBe(1);
+  });
+});
+
+type RejoinParams = {
+  readonly family: string;
+  readonly episode: number;
+  readonly at: number;
+};
+
+const callOf = ({ family, episode, at }: RejoinParams): ChipCall =>
+  adhocCallOf({
+    family: {
+      family,
+      label: family === 'discord' ? 'Discord' : 'Slack',
+      kind: 'app',
+      phase: 'present',
+      episode,
+      startedAtMs: at,
+      goneAtMs: null,
+      isMeasured: false,
+      canEndByPresence: false,
+      canFollowMute: false,
+    },
+  });
+
+type HeardParams = {
+  readonly id: string;
+  readonly state: 'stopped' | 'recording';
+};
+
+const heard = async ({ id, state }: HeardParams): Promise<void> => {
+  await storySqlite().execute(
+    `INSERT INTO meeting_captures (id, meeting_id, state, started_at, created_at, updated_at)
+     VALUES ('cap-heard', ?, ?, ?, ?, ?)`,
+    [id, state, NOW, NOW, NOW],
+  );
+  await storySqlite().execute(
+    `INSERT INTO meeting_segments
+       (id, capture_id, seq, channel, start_ms, end_ms, text, created_at, updated_at)
+     VALUES ('seg-heard', 'cap-heard', 0, 'call', 0, 1000, 'hello', ?, ?)`,
+    [NOW, NOW],
+  );
+};
+
+const rejoined = async ({ call, at }: { readonly call: ChipCall; readonly at: number }) => {
+  const meeting = await ensureMeetingOfCall({ call, now: at });
+  if (!meeting.isOk) {
+    throw new Error('the meeting row was not made');
+  }
+  return meeting.value.id;
+};
+
+describe('leaving a call and joining it again', () => {
+  const first = callOf({ family: 'discord', episode: 1, at: NOW });
+
+  it('continues the same meeting when the same app comes back within a few minutes', async () => {
+    const id = await ensured({ call: first, isTracked: true });
+    await heard({ id, state: 'stopped' });
+    await stopped(id);
+
+    const again = await rejoined({
+      call: callOf({ family: 'discord', episode: 2, at: NOW + 2 * 60_000 }),
+      at: NOW + 2 * 60_000,
+    });
+
+    expect(again).toBe(id);
+    expect(await meetingCount()).toBe(1);
+  });
+
+  it('keeps a separate meeting once the gap is long', async () => {
+    const id = await ensured({ call: first, isTracked: true });
+    await heard({ id, state: 'stopped' });
+    await stopped(id);
+
+    const later = await rejoined({
+      call: callOf({ family: 'discord', episode: 2, at: NOW + 20 * 60_000 }),
+      at: NOW + 20 * 60_000,
+    });
+
+    expect(later).not.toBe(id);
+    expect(await meetingCount()).toBe(2);
+  });
+
+  it('keeps a separate meeting for another app, even a minute later', async () => {
+    const id = await ensured({ call: first, isTracked: true });
+    await heard({ id, state: 'stopped' });
+    await stopped(id);
+
+    const other = await rejoined({
+      call: callOf({ family: 'slack', episode: 1, at: NOW + 60_000 }),
+      at: NOW + 60_000,
+    });
+
+    expect(other).not.toBe(id);
+  });
+
+  it('never continues a meeting that is still recording', async () => {
+    const id = await ensured({ call: first, isTracked: true });
+    await heard({ id, state: 'recording' });
+    await stopped(id);
+
+    const other = await rejoined({
+      call: callOf({ family: 'discord', episode: 2, at: NOW + 60_000 }),
+      at: NOW + 60_000,
+    });
+
+    expect(other).not.toBe(id);
+  });
+
+  it('returns to the same row when the call is the same calendar event', async () => {
+    const id = await ensured({ call: SYNC, isTracked: false });
+    await heard({ id, state: 'stopped' });
+
+    expect(await rejoined({ call: SYNC, at: NOW + 3 * 60_000 })).toBe(id);
     expect(await meetingCount()).toBe(1);
   });
 });

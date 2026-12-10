@@ -176,7 +176,7 @@ export const STUDIO_META = {
   monitoring: {
     icon: CONCEPT_ICONS.monitoring,
     tone: CONCEPT_TONE.monitoring,
-    title: NAMES.ports,
+    title: NAMES.monitoring,
     close: 'none',
     tier: 'column',
     page: 'monitoring',

@@ -12,6 +12,8 @@ const PAYOUT_SESSION = 'mock-board-session-payout-export' as SessionId;
 
 const ON_BOARD = sceneParam({ key: 'at' }) === 'board';
 
+const QUERY = sceneParam({ key: 'q' }) ?? '';
+
 export const PaletteStateScene = () => {
   const [isReady, setIsReady] = useState(false);
 
@@ -30,7 +32,7 @@ export const PaletteStateScene = () => {
   return (
     <main className="h-screen overflow-hidden bg-background text-foreground">
       <div className={PANE_RHYTHM.body} />
-      <PaletteOverlay onClose={noop} />
+      <PaletteOverlay initialQuery={QUERY} onClose={noop} />
     </main>
   );
 };

@@ -94,11 +94,10 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     id: 'board',
     label: NAMES.board,
     icon: CONCEPT_ICONS.board,
-    menuId: 'session.board',
+    menuId: 'place.2',
     home: 'column',
     scope: 'workspace',
     aliases: ['Sessions', 'Back to board'],
-    shortcutId: 'session.board',
     group: 'daily',
     meaning: 'Every session of this workspace, by stage.',
   },
@@ -178,13 +177,13 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
   },
   {
     id: 'monitoring',
-    label: NAMES.ports,
+    label: NAMES.monitoring,
     icon: CONCEPT_ICONS.monitoring,
     home: 'palette',
     scope: 'workspace',
-    aliases: ['Go to Ports', ...formerNamesOf(NAMES.ports), 'Go to Monitoring'],
+    aliases: formerNamesOf(NAMES.monitoring),
     group: 'reference',
-    meaning: 'Ports your sessions are listening on.',
+    meaning: 'What your sessions run: processes, ports, CPU, memory and disk.',
   },
   {
     id: 'notifications',
@@ -251,18 +250,3 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     meaning: 'What changed in each release.',
   },
 ];
-
-const RAIL_PLACES: ReadonlyArray<RailPlaceId> = RAIL_ORDER;
-
-type PositionParams = {
-  readonly id: DestinationId;
-};
-
-const railPositionOf = ({ id }: PositionParams): number => {
-  const position = RAIL_PLACES.indexOf(id);
-  return position === -1 ? RAIL_PLACES.length : position;
-};
-
-export const DESTINATIONS_IN_RAIL_ORDER: ReadonlyArray<Destination> = [...DESTINATIONS].sort(
-  (a, b) => railPositionOf({ id: a.id }) - railPositionOf({ id: b.id }),
-);

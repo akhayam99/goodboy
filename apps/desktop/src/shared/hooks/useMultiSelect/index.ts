@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 
 type MultiSelectClickEvent = Pick<MouseEvent, 'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey'>;
 
@@ -14,11 +14,27 @@ export type MultiSelect<T extends string> = {
 };
 
 export const useMultiSelect = <T extends string>(orderedIds: ReadonlyArray<T>): MultiSelect<T> => {
-  const [selected, setSelected] = useState<ReadonlyArray<T>>([]);
+  const [stored, setSelected] = useState<ReadonlyArray<T>>([]);
   const anchorRef = useRef<T | null>(null);
   const baseRef = useRef<ReadonlyArray<T>>([]);
   const orderRef = useRef(orderedIds);
   orderRef.current = orderedIds;
+
+  const selected = useMemo(() => {
+    const present = stored.filter((id) => orderedIds.includes(id));
+    return present.length === stored.length ? stored : present;
+  }, [stored, orderedIds]);
+
+  useEffect(() => {
+    setSelected((current) => {
+      const next = current.filter((id) => orderedIds.includes(id));
+      return next.length === current.length ? current : next;
+    });
+    baseRef.current = baseRef.current.filter((id) => orderedIds.includes(id));
+    if (anchorRef.current !== null && !orderedIds.includes(anchorRef.current)) {
+      anchorRef.current = null;
+    }
+  }, [orderedIds]);
 
   const isSelected = useCallback((id: T) => selected.includes(id), [selected]);
 

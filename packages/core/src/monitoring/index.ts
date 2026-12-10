@@ -1,3 +1,6 @@
+export { MONITORING_ALERT_THRESHOLDS } from './alertThresholds';
+export { cpuNowOf, processLoadOf } from './processLoadOf';
+export type { ProcessLoad } from './processLoadOf';
 export { attributePorts } from './attributePorts';
 export { collectLearnedPorts } from './collectLearnedPorts';
 export { findLeftovers } from './findLeftovers';
@@ -6,6 +9,8 @@ export type {
   AttributionProject,
   AttributionSession,
   AttributionWorktree,
+  DiskState,
+  DiskUsage,
   LearnedPorts,
   LedgerKind,
   LedgerRow,

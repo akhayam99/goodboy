@@ -448,8 +448,7 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
       if (shownLiveId === undefined) {
         throw new Error('tab-gone');
       }
-      const outcome = await browserHost.find({ tabId: shownLiveId, needle: text, isBackwards });
-      return outcome.isFound;
+      return browserHost.find({ tabId: shownLiveId, needle: text, isBackwards });
     },
     clearFind: async () => {
       if (shownLiveId === undefined) {

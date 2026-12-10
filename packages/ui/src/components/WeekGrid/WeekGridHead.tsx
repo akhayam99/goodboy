@@ -1,6 +1,7 @@
+import type { ReactNode } from 'react';
 import { cn } from '../../cn';
 import { CAL_GUTTER_PX } from '../../calendarGeometry';
-import type { WeekGridDay, WeekGridMoreParams, WeekGridSelectParams } from './types';
+import type { WeekGridDay, WeekGridMoreRenderParams, WeekGridSelectParams } from './types';
 import { WeekGridAllDayItem } from './WeekGridAllDayItem';
 import { WeekGridAllDayMore } from './WeekGridAllDayMore';
 
@@ -9,12 +10,12 @@ type Props = {
   readonly template: string;
   readonly selectedKey: string | null;
   readonly onSelect: ((params: WeekGridSelectParams) => void) | null;
-  readonly onMore: ((params: WeekGridMoreParams) => void) | null;
+  readonly renderMore: ((params: WeekGridMoreRenderParams) => ReactNode) | null;
 };
 
-const HEAD_EDGE = 'inset 0 -1px 0 var(--color-border-soft)';
+const HEAD_EDGE = 'inset 0 -1px 0 color-mix(in oklch, var(--color-border-soft) 60%, transparent)';
 
-export const WeekGridHead = ({ days, template, selectedKey, onSelect, onMore }: Props) => {
+export const WeekGridHead = ({ days, template, selectedKey, onSelect, renderMore }: Props) => {
   const hasAllDay = days.some((day) => (day.allDay?.length ?? 0) > 0);
   return (
     <div
@@ -29,12 +30,12 @@ export const WeekGridHead = ({ days, template, selectedKey, onSelect, onMore }: 
             key={day.key}
             aria-label={day.label}
             data-today={day.isToday ? '' : undefined}
-            className="flex min-w-0 items-baseline gap-1 truncate border-l border-transparent px-2 pb-2 pt-2"
+            className="flex min-w-0 items-center gap-1 truncate px-2 pb-2 pt-2"
           >
             <span
               className={cn(
                 'text-meta',
-                day.isToday ? 'text-primary' : 'text-muted-foreground',
+                day.isToday ? 'text-foreground' : 'text-muted-foreground',
                 day.isWeekend && !day.isToday && 'text-faint-foreground',
               )}
             >
@@ -42,7 +43,7 @@ export const WeekGridHead = ({ days, template, selectedKey, onSelect, onMore }: 
             </span>
             <span
               className={cn(
-                'rounded-md px-2 text-heading tabular-nums',
+                'flex size-6 shrink-0 items-center justify-center rounded-full text-heading tabular-nums',
                 day.isToday ? 'bg-primary-solid text-on-primary' : 'text-foreground',
               )}
             >
@@ -53,7 +54,7 @@ export const WeekGridHead = ({ days, template, selectedKey, onSelect, onMore }: 
       </div>
       {hasAllDay ? (
         <div className="grid pb-1" style={{ gridTemplateColumns: template }}>
-          <span className="flex items-center justify-end pr-2 text-chip text-faint-foreground">
+          <span className="flex items-center justify-end pr-2 text-chip text-faint-foreground opacity-80">
             All day
           </span>
           {days.map((day) => {
@@ -72,7 +73,7 @@ export const WeekGridHead = ({ days, template, selectedKey, onSelect, onMore }: 
                   />
                 )}
                 {rest.length === 0 ? null : (
-                  <WeekGridAllDayMore dayKey={day.key} items={rest} onMore={onMore} />
+                  <WeekGridAllDayMore dayKey={day.key} items={rest} renderMore={renderMore} />
                 )}
               </ul>
             );

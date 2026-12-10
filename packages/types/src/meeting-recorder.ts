@@ -88,3 +88,13 @@ export type MeetingTranscriptSegment = Readonly<{
   endMs: number;
   text: string;
 }>;
+
+export type MeetingCaptureMove = Readonly<{
+  fromMeetingId: string;
+  toMeetingId: string;
+  moved: ReadonlyArray<Readonly<{ captureId: string; shiftMs: number }>>;
+  targetCaptureIds: ReadonlyArray<string>;
+  targetShiftMs: number;
+  remapped: ReadonlyArray<Readonly<{ fromKey: string; toKey: string }>>;
+  keptKeys: ReadonlyArray<string>;
+}>;

@@ -21,7 +21,7 @@ sessions.
 | ⌘⇧[ and ⌘⇧] | Step `stepTab` order: tabs, then pins, wrapping.                                                                                                                         |
 | ⌘W          | Closes the shown tab through `close`. A pin is never closed and consumes the key; with no tab shown the handler declines (`canDecline`) and `app.close` closes the pane. |
 | ⌘⇧T         | Reopens the newest closed tab.                                                                                                                                           |
-| ⌘F          | Opens the find bar ([pane.md](pane.md#find-in-page)).                                                                                                                    |
+| ⌘F          | Opens the find bar (`find.view`, claimed through `useFindClaim`; [pane.md](pane.md#find-in-page)). ⌘G and ⇧⌘G step its matches while the cursor is in it.                |
 
 ⌘⇧T opens the newest entry of `browserClosedTabs[sessionId]` with `openPage`
 and drops it only once the open succeeded, so a failure leaves it for a retry.

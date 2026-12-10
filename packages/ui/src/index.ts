@@ -9,7 +9,14 @@ export { DockCellContext } from './dockCellContext';
 export type { DockGridCell, DockGridMove, DockGridSpec, DockGridSplit } from './dockGridSpec';
 export { dockSplitKeyOf } from './dockSplitKeyOf';
 export { useDockIntake } from './useDockIntake';
-export type { DockIntake, DockIntakeDrop, DockIntakeStart } from './dockIntake';
+export { useDetailSource, DETAIL_LIFT_SHORTCUT } from './useDetailSource';
+export type {
+  DetailSource,
+  DetailSourceKeyParams,
+  DetailSourceParams,
+  DetailSourceStartParams,
+} from './useDetailSource';
+export type { DockIntake, DockIntakeDrop, DockIntakeLift, DockIntakeStart } from './dockIntake';
 export { DockIntakeHost } from './components/DockIntakeHost';
 export { dockFoldOrderOf } from './dockFoldOrderOf';
 export type { DockFold, DockFolded } from './useDockFoldReport';
@@ -176,6 +183,8 @@ export type { CardActionProps } from './components/CardAction';
 export { Checkbox } from './components/Checkbox';
 export { SelectionCheckbox } from './components/SelectionCheckbox';
 export type { SelectionCheckboxProps } from './components/SelectionCheckbox';
+export { SelectionMarquee } from './components/SelectionMarquee';
+export type { SelectionMarqueeProps } from './components/SelectionMarquee';
 export { SelectionBar } from './components/SelectionBar';
 export type {
   SelectionBarPlacement,
@@ -289,6 +298,8 @@ export {
   SKELETON_SHOW_AFTER_MS,
 } from './motionTimings';
 export { canAnimate } from './canAnimate';
+export { usePresence } from './usePresence';
+export type { Presence } from './usePresence';
 export { prefersReducedMotion } from './prefersReducedMotion';
 export { exitSnapshotOf, mountExitSnapshot } from './exitSnapshot';
 export type { ExitSnapshot } from './exitSnapshot';
@@ -399,12 +410,20 @@ export type { DotState, StateDotProps } from './components/StateDot';
 export { ListGrid } from './components/ListGrid/ListGrid';
 export type { ListGridProps } from './components/ListGrid/ListGrid';
 export { ListGridRow } from './components/ListGrid/ListGridRow';
-export type { ListGridRowProps } from './components/ListGrid/ListGridRow';
+export type { ListGridRowProps, ListGridRowSelection } from './components/ListGrid/ListGridRow';
 export { ListGridGroup } from './components/ListGrid/ListGridGroup';
 export type { ListGridGroupProps } from './components/ListGrid/ListGridGroup';
 export { ListGridLine } from './components/ListGrid/ListGridLine';
 export type { ListGridLineProps } from './components/ListGrid/ListGridLine';
 export type { ListGridColumn } from './components/ListGrid/listGridTemplate';
+export { FitColumns } from './components/FitColumns/FitColumns';
+export type { FitColumnsProps } from './components/FitColumns/FitColumns';
+export { FitRow } from './components/FitColumns/FitRow';
+export type { FitRowProps } from './components/FitColumns/FitRow';
+export type { FitColumn } from './components/FitColumns/fitColumnsOf';
+export { useFitColumns } from './useFitColumns';
+export { MiniTrend } from './components/MiniTrend';
+export { RowMarkSwap } from './components/RowMarkSwap';
 export { WeekGrid } from './components/WeekGrid';
 export type {
   WeekGridAllDay,
@@ -412,7 +431,7 @@ export type {
   WeekGridDay,
   WeekGridJoinParams,
   WeekGridMarksParams,
-  WeekGridMoreParams,
+  WeekGridMoreRenderParams,
   WeekGridPhase,
   WeekGridReply,
   WeekGridSelectParams,
@@ -464,7 +483,15 @@ export type {
 } from './components/ActivityRow/activityRowSpec';
 export { Kbd } from './components/Kbd';
 export type { KbdLook, KbdProps } from './components/Kbd';
-export { ROW_HOVER, ROW_INTERACTIVE } from './rowInteractive';
+export { FindBar } from './components/FindBar';
+export type {
+  FindBarChangeParams,
+  FindBarKeyParams,
+  FindBarPlacement,
+  FindBarProps,
+  FindBarStepParams,
+} from './components/FindBar';
+export { ROW_HOVER, ROW_INTERACTIVE, ROW_POINTER } from './rowInteractive';
 export { SELECTED_ROW_CLASSES } from './selectedRow';
 export { drawerAsideWidthOf } from './drawerGeometry';
 export { DOCK_BOTTOM_CAP, DOCK_BOTTOM_HEIGHT_PX, DOCK_GRID_CAP } from './dockGridCap';
@@ -482,6 +509,8 @@ export type { SegmentedTabsSize } from './components/SegmentedTabs';
 export { isChordHint } from './components/Kbd';
 export { KeyHint } from './components/KeyHint';
 export type { KeyHintProps } from './components/KeyHint';
+export { KeyFooter } from './components/KeyFooter';
+export type { KeyFooterHint, KeyFooterProps } from './components/KeyFooter';
 export { TOP_BAR_CONTROL } from './topBarControl';
 export { lastFocusedElement } from './useLastFocused';
 export { FLOATING_SURFACE } from './floatingSurface';
@@ -515,10 +544,14 @@ export {
   CAL_GUTTER_PX,
   CAL_HOUR_PX,
   CAL_LANE_MIN_PX,
-  CAL_MORE_PX,
   calendarFitOf,
 } from './calendarGeometry';
-export type { CalendarDaysShown, CalendarFit, CalendarSpan } from './calendarGeometry';
+export type {
+  CalendarDaysShown,
+  CalendarFit,
+  CalendarOverlap,
+  CalendarSpan,
+} from './calendarGeometry';
 export { HeaderActions } from './components/HeaderActions';
 
 export { Disclosure } from './components/Disclosure';

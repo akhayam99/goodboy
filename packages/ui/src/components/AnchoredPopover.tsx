@@ -1,8 +1,10 @@
 import type { ReactNode, RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '../cn';
+import { DURATION_QUICK_MS } from '../motionTimings';
 import type { DropdownController } from '../useDropdown';
 import { DropdownBackdrop } from '../useDropdown/DropdownBackdrop';
+import { usePresence } from '../usePresence';
 import { Popover } from './Popover';
 import { useMenuKeys } from './ContextMenu/useMenuKeys';
 
@@ -38,18 +40,24 @@ export const AnchoredPopover = ({
     isOpen: dropdown.open,
     isEnabled: role === 'menu',
   });
+  const { isMounted, isLeaving } = usePresence({
+    isOpen: dropdown.open,
+    elementRef: dropdown.popupRef,
+    exitMs: DURATION_QUICK_MS,
+  });
   return (
     <div ref={dropdown.containerRef} className={cn('relative', anchorClassName)}>
       {trigger}
-      {dropdown.open && children != null
+      {isMounted && children != null
         ? createPortal(
             <div data-dropdown-portal>
-              {hasBackdrop ? <DropdownBackdrop onClose={dropdown.close} /> : null}
+              {hasBackdrop && !isLeaving ? <DropdownBackdrop onClose={dropdown.close} /> : null}
               <Popover
                 innerRef={dropdown.popupRef}
                 role={role}
                 ariaLabel={ariaLabel}
                 tabIndex={tabIndex}
+                isLeaving={isLeaving}
                 onKeyDown={onMenuKeyDown}
                 onMouseDown={dropdown.markPress}
                 style={dropdown.popupStyle}

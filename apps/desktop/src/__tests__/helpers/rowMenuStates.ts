@@ -40,7 +40,6 @@ const BASE_MOUNT: MountFacts = {
   rebaseConflict: null,
   autoBlockedReason: null,
   comments: 0,
-  canStartTurnsHere: false,
   isScribeWriting: false,
   blockers: [],
   editors: [{ binary: 'code', label: 'VS Code' }],
@@ -50,10 +49,6 @@ const mountWith = (overrides: Partial<MountFacts>): MountFacts => ({ ...BASE_MOU
 
 export const MOUNT_ROW_STATES: ReadonlyArray<readonly [string, MountFacts]> = [
   ['PR open, 3 to resolve', mountWith({ comments: 3 })],
-  [
-    'PR open, 3 to resolve, other mount takes replies',
-    mountWith({ comments: 3, canStartTurnsHere: true }),
-  ],
   ['No PR, not pushed', mountWith({ ...NO_PR, ahead: 3, unpushed: 3 })],
   ['No PR, pushed', mountWith({ ...NO_PR, ahead: 3 })],
   ['No PR, behind main', mountWith({ ...NO_PR, ahead: 3, behind: 2 })],
@@ -76,7 +71,7 @@ export const MOUNT_ROW_STATES: ReadonlyArray<readonly [string, MountFacts]> = [
     }),
   ],
   ['PR closed', mountWith({ pr: 'closed' })],
-  ['New branch, no changes', mountWith({ ...NO_PR, ahead: 0, canStartTurnsHere: true })],
+  ['New branch, no changes', mountWith({ ...NO_PR, ahead: 0 })],
   ['Worktree closed, files kept', mountWith({ isClosed: true, worktreePath: null })],
   [
     'Branch gone, restorable',

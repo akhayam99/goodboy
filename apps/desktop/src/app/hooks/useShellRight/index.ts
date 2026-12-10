@@ -18,7 +18,7 @@ import { closeShellPanel } from '../../../shared/shellFocus/closeShellPanel';
 import { moveShellPanel } from '../../../shared/shellFocus/moveShellPanel';
 import { resizeShellBottom } from '../../../shared/shellFocus/resizeShellBottom';
 import { announceShellFold } from '../../../shared/shellFocus/announceShellFold';
-import { monitoringSignalOf } from '../../../features/monitoring/monitoringSignalOf';
+import { monitoringAttentionOf } from '../../../features/monitoring/monitoringAttentionOf';
 import { hasTerminalActivityOf } from './hasTerminalActivityOf';
 import { dockBusyKindsOf } from './dockBusyKindsOf';
 import { dockScopeHintsOf } from './dockScopeHintsOf';
@@ -111,10 +111,7 @@ export const useShellRight = ({}: Params): ShellRight => {
     ),
   );
   const hasTerminalActivity = useAppStore((state) => hasTerminalActivityOf({ state }));
-  const hasDownPin = useAppStore(
-    (state) =>
-      state.monitorSnapshot != null && (monitoringSignalOf({ state })?.downPins.length ?? 0) > 0,
-  );
+  const hasAttention = useAppStore((state) => monitoringAttentionOf({ state }).length > 0);
   const isAskBusy = useAppStore(
     (state) =>
       state.currentSessionId !== null &&
@@ -124,7 +121,7 @@ export const useShellRight = ({}: Params): ShellRight => {
     const panels = shellPanelsOf({
       state: { drawer, drawerBack, drawerGrid, currentSessionId, appStudio },
     });
-    const busy = dockBusyKindsOf({ hasTerminalActivity, hasDownPin, isAskStreaming: isAskBusy });
+    const busy = dockBusyKindsOf({ hasTerminalActivity, hasAttention, isAskStreaming: isAskBusy });
     const cellOf = ({ panel }: CellParams): DockGridCell => {
       const hint = scopeHints[panel.kind];
       const icon =
@@ -196,7 +193,7 @@ export const useShellRight = ({}: Params): ShellRight => {
     currentSessionId,
     appStudio,
     hasTerminalActivity,
-    hasDownPin,
+    hasAttention,
     isAskBusy,
     scopeHints,
     pullRequestTabs,

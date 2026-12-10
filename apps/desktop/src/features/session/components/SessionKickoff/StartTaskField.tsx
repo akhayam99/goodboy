@@ -64,6 +64,7 @@ export const StartTaskField = ({
             {slots.footerStart}
           </>
         }
+        footerSecond={slots.footerSettings}
         model={slots.model}
         actions={slots.actions}
       />

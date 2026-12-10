@@ -5,7 +5,6 @@ import { neighbourOf } from './neighbourOf';
 import { parseHomeLayout } from './parseHomeLayout';
 import { serializeHomeLayout } from './serializeHomeLayout';
 import { showHomeWidget } from './showHomeWidget';
-import { homePaletteEntries } from './homePaletteEntries';
 import { trayWidgetsOf } from './trayWidgetsOf';
 
 const raw = (widgets: ReadonlyArray<unknown>, v = 1): string => JSON.stringify({ v, widgets });
@@ -20,22 +19,11 @@ describe('defaultHomeEntriesOf', () => {
     ).toContain('nextUp');
   });
 
-  it('keeps Next up out of the tray and the palette while no calendar is connected', () => {
+  it('keeps Next up out of the tray while no calendar is connected', () => {
     const entries = defaultHomeEntriesOf({ hasCalendar: false });
-    const saved = [...entries, { id: 'nextUp' as const, size: 'M' as const }];
 
     expect(trayWidgetsOf({ entries, hasCalendar: false })).not.toContain('nextUp');
-    const keys = homePaletteEntries({ entries: saved, hasCalendar: false }).map(
-      (entry) => entry.key,
-    );
-    expect(keys).not.toContain('home:hide:nextUp');
-    expect(keys).not.toContain('home:show:nextUp');
-    expect(homePaletteEntries({ entries, hasCalendar: true }).map((entry) => entry.key)).toContain(
-      'home:show:nextUp',
-    );
-    expect(
-      homePaletteEntries({ entries: saved, hasCalendar: true }).map((entry) => entry.key),
-    ).toContain('home:hide:nextUp');
+    expect(trayWidgetsOf({ entries, hasCalendar: true })).toContain('nextUp');
   });
 
   it('shows Next up right after Needs you once a calendar is connected', () => {

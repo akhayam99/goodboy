@@ -58,6 +58,7 @@ const worldWithPorts = async (patch: Partial<RealAutoPortsDeps> = {}) => {
     worktreeDiffRange: vi.fn(async () => 'diff --git a/src/export.ts b/src/export.ts\n'),
     worktreeDiffFromMergeBase: vi.fn(async () => ''),
     worktreeCommitRange: vi.fn(async () => []),
+    repoDefaultBaseBranch: vi.fn(async () => null),
     worktreeStatus: vi.fn(async () => ({ branch: 'ak/ledger-export' })),
     worktreeRemoteHead: vi.fn(async () => 'remote111'),
     listLiveRunIds: vi.fn(async () => new Set(['run-live'])),

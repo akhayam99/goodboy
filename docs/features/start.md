@@ -10,7 +10,6 @@ Write what you want done and press Start. A Lead runs it: it plans only when the
 
 - On a session's Runs place, the **Start a run** field is the page while it has no run. With runs, Runs lists them and **Start a run** at the top of the list starts one.
 - **Start** in a session's New menu, and ⌘K, open the field. ⌘K also offers **Start from** each preset, which opens the field with that workflow already taken.
-- The branch page header has **Start a run on this branch**. It opens the field on Runs with that branch picked.
 - The last step of setup shows this field too, for a first task the Lead plans.
 
 #### Write the ask
@@ -51,7 +50,7 @@ The run starts on the picked branch and keeps it for good: it stays under that b
 
 Every place you can start from shows the same form. These are the New session page, a session's Runs page (and so the New menu's **Start**), ⌘K and the setup first task. The comment drawer of the Branch page shows it too.
 
-The form is one box. The goal comes first, and one footer sits inside the box. On the left are files, Pick from Tasks on the New session page, the project or branch, the initiative, the limit and guidance. On the right are the model and Start. There is no summary line and no **Change** button. A new session always opens on the Lead. It doesn't reopen on the plan or workflow you used last.
+The form is one box. The goal comes first, and one footer sits inside the box. On the New session page the footer has two rows. The first row says what to work on: files, Pick from Tasks, the projects and the workflow. The second row says how to run it: the initiative, the limit, the hint, the model and Start at the right. A row that runs out of room wraps to the next line and never cuts a label. A session's Runs page keeps one row. There is no summary line and no **Change** button. A new session always opens on the Lead. It doesn't reopen on the plan or workflow you used last.
 
 #### From a comment
 
@@ -68,8 +67,8 @@ The goal comes first. There is no Plan row, no role picker and no pill above the
 
 - After a short pause in typing, a row inside the box offers the saved workflow that fits the text best, with its step count. **Use it** or Tab takes it. Esc or the x hides it for this goal.
 - An offer made for older text never shows on newer text.
-- **Use a workflow** in the **+** menu lists every saved workflow. Setup has no workflow offer.
-- A workflow you took shows as a **Workflow** control in the footer, with its steps, **Keep its steps as written** (on by default) and **Remove the workflow**. Without a workflow the footer shows no such control.
+- **Use a workflow** in the **+** menu lists every saved workflow. Each row shows what the workflow is for and a line such as "3 steps: Scout, Implementer, Tester", so you can read it before you pick. Setup has no workflow offer.
+- A workflow you took shows on the first footer row as a **Workflow** control with its name and a small x that removes it. Its popover shows the description, the steps, **Keep its steps as written** (on by default) and **Remove the workflow**. Without a workflow the footer shows no such control.
 - With the box empty, the Lead may change a step and says why.
 - A line under the box says what the Lead does, or what the picked workflow checks first.
 - Start is off until there is a goal. Its tooltip says why. A comment another run already holds keeps its reason as a line under the box.
@@ -81,20 +80,22 @@ Each setting shows its value only, such as 3, $8.00 or a branch name. The full s
 **Projects** shows on the New session page, **Branch** on a session's Runs page.
 
 - **Initiative** is the level of the run, from 1 to 5 ([Initiative](#initiative)). It also sets how often the session's agents ask before a tool, before the first agent starts.
-- **Guidance** shows on every kind. It starts as the workspace guidance, with a quiet "from Harborline" tag. Once you edit it the tag reads "this run", and "None" when you clear it.
+- **Hint** shows on every kind as an icon and its name, with no text. A dot after the name means a hint is set, whether it comes from the workspace or from you.
 - **Limit** shows the amount, or none. A Lead run pauses at its limit.
 - Reply length is a setting on **Workflows › Every run**. The start form has no control for it.
 
 #### The model
 
-The model for this run sits at the right of the footer, before Start. It reads **Auto** until you pick one, and a pick is for this run only. Its popover ends with the way helpers are shared for a Lead, which follows **Provider priority** in **Settings › This workspace › Models**. The launcher adds no provider choice.
+The model for this run sits at the right of the second footer row, before Start. It offers four choices only: **Auto**, **Light**, **Standard** and **Heavy**. Auto, the start, lets the Lead decide the weight agent by agent. A weight picks the best model of that weight that can run now for the Lead, and a pick is for this run only. The popover says in one line what each weight is for and which model it picked. When no model of a weight can run, the popover says so and names the nearest weight that can. The launcher has no provider or model list.
 
-#### Guidance
+#### Hint
 
 - The popover says who reads it: the Lead and the agents it starts.
-- The chip shows the start of the text, and a tooltip shows all of it.
-- The popover has the text, **Use workspace guidance** and **No guidance**.
-- Switching the workflow keeps the guidance you wrote. A start that fails keeps it, and Retry sends it again.
+- A tooltip on the chip shows the whole text.
+- The popover has two blocks. **Default** shows the workspace text and where it comes from, and you can't edit it there. **For this session** holds the text this run sends, with a tag that reads Same as the default, Custom for this session or Off for this session.
+- **Make this the default** saves your text as the workspace default in one click, and the session follows the default again. If the save fails, your text stays and the popover says so.
+- **Use the default** drops your text. **No hint** starts the run without one.
+- Switching the workflow keeps the hint you wrote. A start that fails keeps it, and Retry sends it again.
 
 #### Limit
 
@@ -216,7 +217,7 @@ Under the task sits [one start form](#one-start-form).
 
 #### Leave the page
 
-**Start blank** sits in the page header, and **Discard** sits next to Start once you wrote something. Esc closes the page and takes you back to where you were. If you wrote something, Esc asks whether to keep the draft or discard it, and keeping it leaves **New session** ready with your text. The text you typed survives a reload too.
+**Start blank** sits in the page header, and **Reset** sits beside it, with a reset icon, once you wrote or picked something. Reset clears the goal, the task, the workflow and the hint, and you stay on the page. Esc closes the page and takes you back to where you were. If you wrote something, Esc asks whether to keep the draft, and keeping it leaves **New session** ready with your text. The text you typed survives a reload too.
 
 ### Start from a task
 
@@ -322,12 +323,12 @@ Overview opening is bounded by `CentralColumn.bigSession.test.tsx`; the responsi
 This part is for contributors and agents who change the feature.
 
 - Start form: `StartForm` draws the box, with `WorkflowSuggestion` inside it and `StartWorkflowControl` in the footer. The box is the door's own `PromptField`, which `StartForm` calls through its `field` function with the footer slots (`StartFieldSlots`: `footerStart`, `model`, `actions`). `StartRun` and `SessionKickoff` (`StartTaskField`) draw the field; `isPlanHidden` drops the offer for setup. A workflow is a taken one, so `startFormKindOfDraft` reads a draft on a workflow shape with no workflow id as Auto. `NewSessionStartForm` feeds it from the session draft and `RunsStartForm` from `useStartRun`. A kind declares the settings it uses in `START_KIND_SETTINGS`, and `startSettingsOf` keeps the order and drops a setting nothing supplies.
-- Footer settings: `startSettingItemsOf` builds the controls in the order of `START_KIND_SETTINGS`, on the kit of `ComposerSetting` (`LevelChip`, `AutoLimitChip`, `RunModelChip`). There is no replies setting. `startFormNoteOf` writes the line under the box: the workflow's first check when it has one. `startReasonOf` is the tooltip of a disabled Start, and the Runs form's blocked reason stays a line under the box.
-- Branch chip: `StartRunBranchChip` sits in the Where slot of `RunsStartForm` and lists the attached mounts through `startRunBranchOptionsOf`. `openStartRun` takes the mount id and `startRunMountOf` reads it from the event. Two projects on one branch name stay apart, and the chip names each as project and branch. `startRunMountIdOf` keeps the id only while that attached mount is in the session. `startRoutedRun` takes that mount as `mountId`, and the first agent records it with its branch and project. A branch the session no longer holds stops the start before any write. `BranchTools` is the branch page door; `startRunDoors.scenes.test.tsx` and `BranchPage/overviewDoors.test.tsx` cover the doors.
+- Footer settings: `startSettingItemsOf` builds the controls in the order of `START_KIND_SETTINGS`, on the kit of `ComposerSetting` (`LevelChip`, `AutoLimitChip`, `RunWeightChip`). There is no replies setting. `startFormNoteOf` writes the line under the box: the workflow's first check when it has one. `startReasonOf` is the tooltip of a disabled Start, and the Runs form's blocked reason stays a line under the box.
+- Branch chip: `StartRunBranchChip` sits in the Where slot of `RunsStartForm` and lists the attached mounts through `startRunBranchOptionsOf`. `openStartRun` takes the mount id and `startRunMountOf` reads it from the event. Two projects on one branch name stay apart, and the chip names each as project and branch. `startRunMountIdOf` keeps the id only while that attached mount is in the session. `startRoutedRun` takes that mount as `mountId`, and the first agent records it with its branch and project. A branch the session no longer holds stops the start before any write. `startRunDoors.scenes.test.tsx` covers the doors.
 - Kind to route: the form holds a `RunAs` (`auto`, `autoAgent` or a workflow) that `runAsRouteOf` turns into the route Start uses. No token in the text is read. `routeLineOf` builds the live "Starts as" line, with no model: the model is in the footer.
 - Workflow suggestion: `runRouteOf` never picks a workflow. `suggestedWorkflowOf` scores the saved ones against the ask, and `useStartRun` hands the best one to both forms. `useWorkflowSuggestion` keys it by the text it was asked for, waits 500 ms and drops it when the text moves on or the id was hidden. `useStartWorkflowOffer` takes it on Tab and hides it through `useEscapeLayer`. A take writes the workflow the control shows, with `adapt` (`StartRunSuggestion.test.tsx`, `StartRun.test.tsx`, `newSession.test.tsx`). The palette's Start from sends the workflow id in the open event (`startRunFromPresetEntries.ts`). The old `runs.defaultShape` keys are not read since 0.41.0 (`docs/versioning.md`, Retired state).
 - Tool mode: `useStartRun` turns the level into a tool mode (`toolModeOfLevel`), and `applyStartEdits` sets it on the session before the first agent starts.
-- Model chip: `RunModelChip` is the one control on every door. It draws on `ComposerSetting` and puts the helpers phrase of `selectProviderRule` (`RUN_MODEL_COPY.helpers`, one phrase per rule) in its foot for a Lead. It fills the `model` slot of the footer; `START_KIND_SETTINGS` has no model key. `SessionKickoff` picks the view once and hands it to `NewSessionStartForm`. `useRunModel` resolves the default of the slot the route lands on and keeps this start's pins by slot. `runModelSlotOf` maps a plan to the `workflow_orchestrator` task and every other start to `auto`.
+- Model chip: `RunWeightChip` is the one control on every door. It draws on `ComposerSetting` with a `SegmentedTabs` of Auto and the three weights (`WEIGHT_CLASSES`). A weight goes through `resolveRunWeight`, which calls `resolveWeight` on the candidate inputs of the workspace and pins the result on the slot. The chip reads the weight back from the pin with `weightOfPin`, so there is no weight state of its own. It fills the `model` slot of the footer; `START_KIND_SETTINGS` has no model key. `SessionKickoff` picks the view once and hands it to `NewSessionStartForm`. `useRunModel` resolves the slot default and keeps this start's pins by slot. `runModelSlotOf` maps a plan to the `workflow_orchestrator` task and every other start to `auto`.
 - Agent page: an agent page keeps its model in `ComposerToolbar` (`ComposerRoutingPicker`).
 - Run from comments: `startRoutedRun` takes `sourceThreadIds` and `sourceMountId`. The Lead starts on that mount with `sourceKind` `comment_run` and the thread ids once each. A plan start with comments, a mount that left the session and a thread a live comment run already holds all throw before any write (`startRoutedRun.test.ts`). The link is described in [concepts.md](../concepts.md).
 - Comment door: `CommentRunStart` draws `StartRun` through the flat `startRun/StartRunFromSources` (so resolve imports no session component) in the comment drawer while the `comment-run-start` slice names that thread as open. `runGoalOf` writes the goal, `commentRunQuoteOf` the word for word quote passed as `findings`, and `commentRunSourcesOf` picks the chips and blocks a comment in a run or a fix. `useStartRun` takes `seedText`, `seedMountId` and `sources`; `onLaunched` clears the draft even when the drawer moved on (`CommentRunStart/index.test.tsx`, scenes `u47-comment-run-compose`).
@@ -345,7 +346,7 @@ This part is for contributors and agents who change the feature.
 - No limit: **No limit** on the chip is for that run only. A start never writes a limit, so the default changes only on Every run.
 - Kind chip: `runKindLineOf` words the chip, and the Runs list reads it too.
 - Level chip: `LevelChip` (`features/auto/level/`) is shared with the Lead's composer (`LevelSetting`). `startSettingItemsOf` draws it on Start and reads the session level, then the workspace default, through `useAutoLevel`. `startRoutedRun` writes the pick with the `changeAutoLevel` store action before the lead starts. It sends the ask as the first message, with the process text of a picked workflow (`workflowNotesOf`). The Lead reads the steps, their briefs, their pinned models and their order from its guide record every turn (`docs/auto.md`, Following a workflow). The route reaches `spawnAgent` as `runRoute`, so the record exists on the first turn.
-- Guidance chip: `StartGuidanceSetting` reads the workspace text through `workspaceGuidanceOf` and the pick from the draft (`SessionDraft.guidance`, `null` until edited) or, on a session's Runs page, from `useStartRun`. `StartGuidanceChip` draws it on `SettingChip`, and `guidanceWordsOf` words the value and its tag. `guidanceShownOf` is the text on screen and `guidanceToSendOf` the text a start sends, so both read one pick.
+- Hint chip: `StartGuidanceSetting` reads the workspace text through `workspaceGuidanceOf` and the pick from the draft (`SessionDraft.guidance`, `null` until edited) or, on a session's Runs page, from `useStartRun`. `StartGuidanceChip` draws it on `ComposerSetting` (its `isMarked` prop is the dot), `hintStateOf` words its label and tag, and `saveWorkspaceGuidance` writes the default behind **Make this the default**. `guidanceShownOf` is the text on screen and `guidanceToSendOf` the text a start sends, so both read one pick.
 - Run guidance: `startRoutedRun` takes `guidance`, and `useStartRun` forwards it. A plan writes it to `rulesSnapshot.standingGuidance`, which the orchestrator reads as its Operator process. `null` keeps the workspace value. `''` starts the run without any.
 - Agent guidance: an agent gets a `**Guidance**` section ahead of its ask. The Lead keeps its text in the `run.guidance` workspace value, which `spawnAgent` writes before the first turn.
 - Auto guidance: `autoSystemPromptOf` adds a guidance block to the system prompt on every turn. `resolveDelegateChild` puts a `**Guidance**` section before the `**Task**` of each child.

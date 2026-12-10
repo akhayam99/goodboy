@@ -63,14 +63,6 @@ export const BROWSER_SHORTCUTS = {
     group: 'session',
     scope: 'browser',
   },
-  'browser.find': {
-    combo: 'cmd+KeyF',
-    offMacCombo: 'ctrl+shift+KeyF',
-    label: 'Find in page',
-    plane: 'app',
-    group: 'session',
-    scope: 'browser',
-  },
   'browser.console': {
     combo: 'cmd+shift+KeyJ',
     offMacCombo: 'ctrl+alt+shift+KeyJ',

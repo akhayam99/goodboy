@@ -56,7 +56,7 @@ describe('the dock chrome scenes', () => {
     const Scene = DOCK_CHROME_SCENES['dock-chrome-monitor'];
     render(<Scene />);
 
-    const search = await screen.findByRole('searchbox', { name: 'Search ports' });
+    const search = await screen.findByRole('searchbox', { name: 'Search processes and ports' });
     expect(search.closest('[data-dock-tool-row]')).not.toBeNull();
     expect(document.querySelectorAll('[data-dock-tool-row]')).toHaveLength(1);
     expect(document.querySelector('[data-drawer-meta]')).toBeNull();

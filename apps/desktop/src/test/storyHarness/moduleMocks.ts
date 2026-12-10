@@ -221,6 +221,7 @@ export const worktreeModuleMock = () => ({
     storySpies.worktreeBranchHolder({ repoPath, branch }),
   worktreeIsAncestor: vi.fn(async () => true),
   worktreeRemoteHead: vi.fn(async () => ''),
+  repoDefaultBaseBranch: vi.fn(async () => null),
   worktreeDiffRange: vi.fn(async () => ''),
   worktreeCommitRange: vi.fn(async () => []),
 });

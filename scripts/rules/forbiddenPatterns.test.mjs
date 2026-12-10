@@ -634,6 +634,50 @@ describe('raw-color', () => {
   });
 });
 
+describe('motion-bypass', () => {
+  const tsx = 'apps/desktop/src/features/x/Row.tsx';
+  const scan = ({ path = tsx, text }) => count({ id: 'motion-bypass', path, text });
+
+  it('counts a transition, a numeric duration, a stock curve and a transition keyframe', () => {
+    assert.equal(scan({ text: 'className="transition"' }), 1);
+    assert.equal(
+      scan({ text: "'motion-safe:transition-[width,opacity] hover:transition-colors'" }),
+      2,
+    );
+    assert.equal(scan({ text: "'motion-safe:duration-200 ease-out'" }), 2);
+    assert.equal(scan({ text: "'motion-safe:animate-popover-in animate-fade-in'" }), 2);
+    assert.equal(scan({ text: "'duration-[250ms] ease-[cubic-bezier(0,0,1,1)]'" }), 2);
+  });
+
+  it('leaves tokens, meaning animations, stopped motion and look-alikes alone', () => {
+    const allowed = [
+      "'motion-safe:duration-quick motion-safe:ease-enter'",
+      "'motion-safe:animate-soft-pulse motion-safe:animate-arrival-breath'",
+      "'transition-none motion-reduce:transition-none'",
+      'onTransitionEnd={() => close()}',
+      "element.addEventListener('transitionend', done);",
+      'const durationMs = 200;',
+    ];
+    assert.deepEqual(
+      allowed.filter((text) => scan({ text }) > 0),
+      [],
+    );
+  });
+
+  it('reads the desktop app only: no mock scene, no package, no test', () => {
+    const text = 'className="transition-colors"';
+    assert.equal(scan({ text }), 1);
+    assert.equal(scan({ path: 'apps/desktop/src/app/components/MockScene/scenes/a.tsx', text }), 0);
+    assert.equal(scan({ path: 'packages/ui/src/components/Row.tsx', text }), 0);
+    assert.equal(scan({ path: 'apps/desktop/src/features/x/Row.test.tsx', text }), 0);
+  });
+
+  it('keeps its counts in a ledger of its own', () => {
+    const file = readSource({ path: tsx, text: 'className="transition"' });
+    assert.equal(ledgerOf({ rule: rule({ id: 'motion-bypass' }), file }), 'rule:motion-bypass');
+  });
+});
+
 describe('shrunkOffenses', () => {
   const baselines = { core: { 'else-branch': { 'a.ts': 3, 'gone.ts': 1, 'same.ts': 2 } } };
 
@@ -758,6 +802,11 @@ const FIXTURES = {
     path: TSX,
     flagged: "const style = { color: '#e5534b' };",
     allowed: "const style = { color: 'var(--color-danger)' };",
+  },
+  'motion-bypass': {
+    path: TSX,
+    flagged: 'className="motion-safe:transition-colors duration-200"',
+    allowed: 'className="hover:bg-hover motion-safe:animate-soft-pulse"',
   },
   'rust-else': { path: 'apps/desktop/src-tauri/src/a.rs', flagged: '} else {', allowed: 'if a {' },
   'sibling-margin': { path: TS, flagged: "'mt-2'", allowed: "'gap-2'" },

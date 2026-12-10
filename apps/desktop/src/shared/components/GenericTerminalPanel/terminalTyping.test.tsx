@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, render } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
+import { pressShortcut } from '../../../__tests__/helpers/pressKey';
+import { useFindShortcut } from '../../hooks/useFindShortcut';
 import { installFakeResizeObserver } from '../../../test/fakeResizeObserver';
 
 type KeyHandler = (event: KeyboardEvent) => boolean;
@@ -76,6 +78,9 @@ vi.mock('@xterm/addon-clipboard', () => ({ ClipboardAddon: class {} }));
 vi.mock('@xterm/addon-unicode11', () => ({ Unicode11Addon: class {} }));
 vi.mock('@xterm/addon-search', () => ({
   SearchAddon: class {
+    clearDecorations() {}
+    findNext() {}
+    findPrevious() {}
     onDidChangeResults() {
       return { dispose() {} };
     }
@@ -83,6 +88,16 @@ vi.mock('@xterm/addon-search', () => ({
 }));
 
 import { GenericTerminalPanel, type TerminalDriver } from './index';
+
+type FindHostProps = {
+  readonly driver: TerminalDriver;
+  readonly onUnclaimed: () => void;
+};
+
+const FindHost = ({ driver, onUnclaimed }: FindHostProps) => {
+  useFindShortcut({ onUnclaimed });
+  return <GenericTerminalPanel terminalId="payments-api::t1" driver={driver} isActive />;
+};
 
 type DriverParams = {
   readonly hasSnapshot?: boolean;
@@ -207,5 +222,40 @@ describe('a terminal that replays its snapshot', () => {
     }
 
     expect(sizes.slice(-2)).toEqual(['80x23', '80x24']);
+  });
+});
+
+describe('Edit > Find in the terminal panel', () => {
+  it('opens the find bar of the focused terminal and never the page one', () => {
+    const { driver } = buildDriver();
+    const onUnclaimed = vi.fn();
+    render(<FindHost driver={driver} onUnclaimed={onUnclaimed} />);
+    const group = screen.getByRole('group', { name: 'Terminal' });
+    const screenArea = document.createElement('div');
+    screenArea.className = 'xterm';
+    const keys = document.createElement('textarea');
+    screenArea.appendChild(keys);
+    group.appendChild(screenArea);
+    keys.focus();
+
+    act(() => {
+      pressShortcut({ id: 'find.view' });
+    });
+
+    screen.getByRole('textbox', { name: 'Find in terminal' });
+    expect(onUnclaimed).not.toHaveBeenCalled();
+  });
+
+  it('leaves the chord to the page when the terminal is not focused', () => {
+    const { driver } = buildDriver();
+    const onUnclaimed = vi.fn();
+    render(<FindHost driver={driver} onUnclaimed={onUnclaimed} />);
+
+    act(() => {
+      pressShortcut({ id: 'find.view' });
+    });
+
+    expect(screen.queryByRole('textbox', { name: 'Find in terminal' })).toBeNull();
+    expect(onUnclaimed).toHaveBeenCalledTimes(1);
   });
 });

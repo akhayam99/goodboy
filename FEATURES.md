@@ -193,7 +193,7 @@ A workspace keeps your folders together, and one session can work across several
 - **Worktrees**: Let agents edit in parallel without touching your checkout.
 - **New worktrees start usable**: A new worktree is a clean checkout, so the folder settings carry what it lacks.
 - **Repo status across folders**: See which repos have something to pull, right next to the workspace switcher.
-- **Ports**: See which ports are taken and by whom.
+- **Monitoring**: See what runs on this Mac, grouped by session, and stop what you don't need.
 
 [More on workspaces and folders](docs/features/workspace.md)
 
@@ -229,12 +229,12 @@ Keep tokens out of what you save, move your setup between machines, and update w
 
 ## Search and navigation
 
-Find any session, message, plan or action, and reach it from the keyboard. The places rail keeps workspace navigation on the left, and **⌘K** and **⌘F** cover the rest.
+Find any session, message, plan or action, and reach it from the keyboard. The places rail keeps workspace navigation on the left, and **⌘K** and **⇧⌘F** cover the rest.
 
 - **Places rail**: Move between your places from the rail on the left, in one even column, with setup at the foot.
 - **Go anywhere**: Reach any screen without the mouse.
 - **Search or run**: Press ⌘K, or click Search or run in the top bar, to act on what you're looking at.
-- **Search**: Find a message, a plan, a decision, an issue or a branch with ⌘F.
+- **Search**: Find a message, a plan, a decision, an issue or a branch with ⇧⌘F.
 
 [More on search and navigation](docs/features/search.md)
 
@@ -272,19 +272,19 @@ Keep your notes, a transcript and a report with the meeting they belong to, on y
 - **The Meetings page**: Meetings lists every meeting that holds notes, a transcript or a report, newest first.
 - **The meeting page**: Open meeting in a calendar event drawer swaps the drawer for the meeting, and the week stays beside it.
 - **Notes**: A note on a meeting is the same note you jot with the pen, so it shows in Your list too.
-- **Transcript**: The Transcript tab shows the lines in the order they were said, with the time in the meeting.
+- **Transcript**: The Transcript section shows the lines in the order they were said, with the time in the meeting.
 - **Copy and delete**: Copy meeting copies the title, the report, the notes and the transcript as text.
 - **Settings**: Settings has a Meetings group with two rows.
 
 [More on meetings](docs/features/meetings.md)
 
-<a id="create-report"></a><a id="long-calls"></a><a id="when-it-fails"></a><a id="actions"></a>
+<a id="write-report"></a><a id="long-calls"></a><a id="when-it-fails"></a><a id="actions"></a>
 
 ## Meeting report
 
 Turn the transcript of a call into a short report, with its decisions and actions, in one request that you start.
 
-- **Create report**: Create report sits in the head of the meeting page and on the card of a meeting that has a transcript.
+- **Write report**: Write report sits at the top of the Report rail on the meeting page.
 - **Long calls**: Goodboy cuts a call longer than one request holds by time, gets an answer for each part and joins the answers in order.
 - **When it fails**: A failed request shows Report failed and the reason, for example that you are signed out or out of quota.
 - **Actions**: Each action in the report can become a todo linked to the meeting, or a session.

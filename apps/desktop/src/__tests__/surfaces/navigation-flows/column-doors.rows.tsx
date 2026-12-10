@@ -59,9 +59,26 @@ const doorIdsInColumn = (): ReadonlyArray<string> =>
   ).map((door) => door.getAttribute('data-shell-rail-item') ?? '');
 
 const themeRow = ({ choice }: { readonly choice: ThemePreference }): Row => ({
-  name: `palette: Theme: ${choice} sets the theme`,
-  covers: [`palette:Theme: ${choice}`],
-  open: () => openPalette(new RegExp(`^Theme: ${choice}$`), 'theme'),
+  name: `palette: Theme, ${choice} sets the theme`,
+  covers: ['palette:Theme'],
+  open: async () => {
+    await clickButton(/^Search or run \(/);
+    const input = await screen.findByRole('combobox', { name: /search/i });
+    fireEvent.change(input, { target: { value: 'theme' } });
+    await settle();
+    const rows = await screen.findAllByRole('option', { name: /^Theme/ });
+    const row = rows.find(
+      (candidate) => candidate.getAttribute('aria-description')?.includes('Appearance') !== true,
+    );
+    if (row === undefined) {
+      throw new Error('the palette draws no Theme row');
+    }
+    fireEvent.mouseDown(row);
+    await settle();
+    const option = await screen.findByRole('option', { name: new RegExp(`^${choice}`, 'i') });
+    fireEvent.mouseDown(option);
+    await settle();
+  },
   lands: async () => {
     await waitFor(() => expect(useThemeStore.getState().preference).toBe(choice), WAIT);
   },
@@ -238,7 +255,7 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: 'right rail: Ports grows into its page from its panel, lighting no place',
+    name: 'right rail: Monitoring grows into its page from its panel, lighting no place',
     covers: ['openMonitoring', 'studio:monitoring'],
     door: 'visible',
     open: async () => {
@@ -246,10 +263,11 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
       await clickButton(/^Open full page$/);
     },
     lands: both(
-      () => studio('Ports'),
+      () => studio('Monitoring'),
       async () =>
         expect(document.querySelector('[data-shell-rail] [aria-current="page"]')).toBe(null),
-      async () => expect(document.querySelector('[data-top-bar] [aria-label^="Ports"]')).toBe(null),
+      async () =>
+        expect(document.querySelector('[data-top-bar] [aria-label^="Monitoring"]')).toBe(null),
     ),
   },
   {
@@ -328,10 +346,10 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     lands: () => studio('Accounts'),
   },
   {
-    name: 'palette: Go to Ports',
-    covers: ['palette:Ports'],
-    open: () => openPalette(/^Ports/, 'Ports'),
-    lands: () => studio('Ports'),
+    name: 'palette: Go to Monitoring',
+    covers: ['palette:Monitoring'],
+    open: () => openPalette(/^Monitoring/, 'Monitoring'),
+    lands: () => studio('Monitoring'),
   },
   {
     name: 'column: chat',
@@ -366,7 +384,7 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     covers: ['navigate'],
     open: async () => {
       expect(doorIn('board').getAttribute('aria-current')).toBe('page');
-      pressShortcut({ id: 'session.board' });
+      pressShortcut({ id: 'place.2' });
       await settle();
     },
     lands: both(

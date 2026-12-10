@@ -4,12 +4,12 @@ import type { RailToolId } from './sessionTools';
 type Params = {
   readonly pane: RailToolId;
   readonly portsInUse: number;
-  readonly hasDownPin: boolean;
+  readonly hasAttention: boolean;
 };
 
-export const toolCountOf = ({ pane, portsInUse, hasDownPin }: Params): ToolCount | null => {
-  if (pane !== 'monitoring' || (portsInUse === 0 && !hasDownPin)) {
+export const toolCountOf = ({ pane, portsInUse, hasAttention }: Params): ToolCount | null => {
+  if (pane !== 'monitoring' || (portsInUse === 0 && !hasAttention)) {
     return null;
   }
-  return { count: portsInUse, tone: hasDownPin ? 'warning' : 'neutral' };
+  return { count: portsInUse, tone: hasAttention ? 'warning' : 'neutral' };
 };

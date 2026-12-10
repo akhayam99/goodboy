@@ -1,10 +1,10 @@
 # The ⌘K palette
 
-> **Read this when** you change the ⌘K palette: its scope chip, the empty list, ranking, prefixes, a verb row or a mode. **Not for** the search index behind ⌘F ([search.md](../search.md)) or the action registry it reads ([context-menus.md](context-menus.md)).
+> **Read this when** you change the ⌘K palette: its scope chip, the empty list, ranking, prefixes, a verb row or a mode. **Not for** the search index behind ⇧⌘F ([search.md](../search.md)) or the action registry it reads ([context-menus.md](context-menus.md)).
 
 The palette is one overlay (`features/palette/`), the accepted exception to no
 modals: transit, not a flow; Escape or a scrim click closes it. The placeholder and
-the top bar pill say **Search or run** (`NAMES.searchOrRun`); **Search** stays ⌘F's
+the top bar pill say **Search or run** (`NAMES.searchOrRun`); **Search** stays ⇧⌘F's
 name.
 
 ## Modes and size
@@ -12,10 +12,15 @@ name.
 - `PALETTE_MODES` (`features/palette/paletteModes.ts`) is the mode slot: each mode
   draws its own input row (`PaletteInputRow`) and body, the overlay keeps the query
   and scope, ⇥ moves to the next mode with the same text, and `openPalette({ mode,
-query })` opens one. Commands is first, search (⌘F) second.
-- 640px wide (search 720px), a 48px input row, 28px rows, a list capped at 320px
-  that scrolls, a 320px minimum height (`PALETTE_MIN_HEIGHT_PX`), and a key chip with
-  a minimum width so a glyph like Terminal's is never clipped.
+query })` opens one. Commands is first, search (⇧⌘F) second.
+- One look for both modes: 720px wide (full width minus 32px on a narrow window), a
+  56px input row, 32px rows, a section title with 32px above it and 8px below, a
+  list capped at 320px that scrolls and shrinks to its rows, no divider between the
+  input and the list, and no minimum height. A row's shortcut is a key chip
+  (`KbdPill`), and the mode tabs carry theirs.
+- One foot (`KeyFooter` in `packages/ui`), the same chips in Commands and Search: ↵ Run
+  or Open, ⌘↵ the all-choices row, → All actions, ← Back, ⇥ Search or Commands, esc
+  Close. Search adds ↑↓ and ⌫ Widen and shows the index progress at its end.
 
 ## Scope first
 
@@ -57,7 +62,7 @@ One fixed list of sections, ranked by state, empty ones hidden:
    run); **Open Runs**. **Start from** each preset (`startRunFromPresetEntries`) opens
    Start a run with that workflow taken.
 4. **Recent**, this session's agents first, then four fixed groups by `kind`
-   (`EMPTY_SECTION_KINDS` in `commandList.ts`).
+   (`EMPTY_SECTION_KINDS` in `commandList.ts`; the helps sit under App).
 
 The state is the one the column row, the board card and the Now chip show
 (`useSessionStageInfo`): archived, needs you, live, ready to ship (an open pull
@@ -66,26 +71,29 @@ has a recipe of verb ids: unnamed verbs follow in registry order, a Danger verb 
 never in the eight, an archived session shows only restore and copy verbs, and while
 an agent runs **Message {agent}** and **Interrupt {agent}** join.
 
-| Group  | Kind     | Rows                                                                                                                                                                                 |
-| ------ | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Go to  | `goto`   | each page destination of `DESTINATIONS` in rail order, with its place chord (Terminal and Browser open the dock), then the Impact Spend page and Settings; Board answers to Sessions |
-| Create | `create` | New session, New chat, New terminal, New workspace                                                                                                                                   |
-| App    | `action` | Resume setup (while unfinished in the main window), Theme: dark, light and system, Check for updates, Connect a provider, New question, the column fold                              |
-| Help   | `help`   | Guide, What's new, Keyboard shortcuts, Report a bug                                                                                                                                  |
+| Group  | Kind                | Rows                                                                                                                                                                                                                        |
+| ------ | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Go to  | `goto`              | the rail in its order with its Ctrl+1 to 9 key (`goToEntries`), Settings as the ninth, then Terminal and Browser, which open the dock                                                                                       |
+| Create | `create`            | New session, New chat, New terminal, New workspace                                                                                                                                                                          |
+| App    | `action` and `help` | Resume setup (while unfinished in the main window), one Theme row that opens Dark, Light and System (`themeEntries`), Check for updates, New question, the column fold, Guide, What's new, Keyboard shortcuts, Report a bug |
 
 - New workspace answers to Open a folder and Start a new project (`formerNamesOf` in
   `shared/utils/names.ts`).
 - Pair an iPhone (and its former names) and one **Guide: {chapter}** per
   `GUIDE_CHAPTERS` row (through `openGuideChapter`, also with the Guide open) are
-  typed only, and so are the panel moves, Show and Hide widget and the pull rows
-  (`kind: 'page'`).
+  typed only.
 - Check for updates opens the Updates band of Settings > Look and alerts and runs the
   check only in a status the menu item checks too; both share `checkForUpdatesNow`
   (`features/updater`).
+- Your list, Notifications and Ports, the panel moves, the repo pulls and the
+  worktree rows are typed only. Connect a provider is gone: Accounts answers to
+  Connect and Providers. Hide widget and Show widget are gone from the
+  palette; the card menu and the right click still do it.
 - The session pages (Open Overview, Questions, Artifacts and the rest) and Impact:
   Spend answer only to typing.
-- **On the Board** the first section is **Needs you**: the sessions the Board door
-  counts (`useNowSessions`), each opening its `attentionPlace`. The bell, the toast
+- **Needs you** is the first section on every page outside a session scope: up to
+  three of the sessions the Board door counts (`useNowSessions`), the current one
+  left out, each opening its `attentionPlace`. The bell, the toast
   and Notifications open through it too: a notification keeps a reason and a mount in
   its stored action (`open-place`, no migration), and a build that does not know the
   kind reads no action.
@@ -110,8 +118,7 @@ settings`) wherever the state ranked them.
   query as its first message. With the session or one of its agents in scope, `Ask
 about this session` comes first, opening the Ask pane with the query
   (`askEntries`). A query that reads like a question (ends with `?` or has four words
-  or more) picks the first Ask row; a shorter one keeps the best match picked. With
-  no match left, the Ask rows sit under the line **Nothing matches “{query}”.**
+  or more) picks the first Ask row; a shorter one keeps the best match picked.
 - **Prefixes**: `@` agents, `#` sessions, `:` workspaces, `$` scripts, `>` actions,
   `?` help.
 
@@ -134,7 +141,10 @@ about this session` comes first, opening the Ask pane with the query
   path, one per line.
 - A preview pane shows only for a row with facts of its own (a session, an agent, an
   artifact, a blocked verb or one that asks first); a plain command takes the full
-  width, the hint line saying ↵ Run or ↵ Open.
+  width. The foot lists only the keys the picked row can use.
+- **No match.** A query that finds nothing says `Nothing matches “…”.`, then **Ask
+  instead** with the Ask rows, then `Press Tab to search messages, plans and issues.`
+  A prefixed search says only the phrase.
 
 ## Repo rows and New terminal
 
@@ -165,10 +175,13 @@ agent's or run's mount); the project's only attached mount; else a second step l
 the candidates, the latest run's mount first. The terminal chord and Ctrl+`open on`selectPlaceMount` before the remembered scope. The Scripts pane lists the same set
 ([session-tools.md](session-tools.md#the-scripts-pane)).
 
-## Search (⌘F)
+## Search (⇧⌘F)
 
 The second mode: a local index over sessions, messages, agents, artifacts,
 decisions, questions, issues, pull requests and branches, with filters and a
 preview. A hit lands in context through the one door, and ⌘G and ⇧⌘G walk the
-matches in that view. A focused terminal keeps ⌘F for its scrollback.
+matches in that view, and only while a find bar is open. ⌘F (`find.view`) finds in the
+view and never opens Search: a focused terminal keeps it for its scrollback, the Browser
+for its find bar, and anywhere else it opens the page bar (`openViewFind`). All three are
+one `FindBar` ([keyboard.md](../features/keyboard.md)).
 [search.md](../search.md) owns the index, the landing targets and the find rules.

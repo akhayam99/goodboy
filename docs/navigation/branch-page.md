@@ -103,9 +103,7 @@ names the repository when the session has several.
    makes it an input in the same 32px row; `Enter` saves to the host, `Esc`
    cancels, a failure is an inline notice with Retry.
 2. **The state chip** (20 high, word and icon, `BranchStateChip`).
-3. **Three icon buttons** (`BranchTools`): **Start a run on this branch** (hidden
-   once merged or closed), **Open a terminal here** and **Open the browser here**.
-4. **One primary and `⋯`**, both 28px, `⋯` last. A blocked primary's reason (`1
+3. **One primary and `⋯`**, both 28px, `⋯` last. A blocked primary's reason (`1
 check still running.` on Merge) reads in the meta line and the tooltip.
 
 The line under the title is the same on every tab: the number and the branch in

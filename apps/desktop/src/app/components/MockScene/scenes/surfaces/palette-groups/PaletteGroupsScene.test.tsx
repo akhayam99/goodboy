@@ -52,17 +52,17 @@ describe('the secondary palette scenes', () => {
     );
   });
 
-  it('u26s-palette-empty groups the list as Go to, Create, App, Help', async () => {
+  it('u26s-palette-empty groups the list as Go to, Create, App', async () => {
     await mount({ id: 'u26s-palette-empty' });
 
     const list = screen.getByRole('listbox', { name: 'Commands' });
     const titles = Array.from(list.querySelectorAll('li[role="presentation"]')).map(
       (item) => item.textContent,
     );
-    expect(titles).toEqual(expect.arrayContaining(['Go to', 'Create', 'App', 'Help']));
+    expect(titles).toEqual(expect.arrayContaining(['Go to', 'Create', 'App']));
     expect(titles.indexOf('Go to')).toBeLessThan(titles.indexOf('Create'));
     expect(titles.indexOf('Create')).toBeLessThan(titles.indexOf('App'));
-    expect(titles.indexOf('App')).toBeLessThan(titles.indexOf('Help'));
+    expect(titles).not.toContain('Help');
   });
 
   it('u26s-palette-pair finds Pair an iPhone by its old words', async () => {

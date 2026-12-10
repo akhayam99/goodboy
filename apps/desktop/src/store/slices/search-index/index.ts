@@ -36,23 +36,52 @@ export const createSearchIndexSlice = ({ set, get }: SliceDeps): SearchIndexSlic
   ...searchIndexInitialState,
   startViewFind: ({ query, target, scope = 'view' }) => {
     set({
-      viewFind: { query, target, scope, startedAt: Date.now(), steps: 0 },
+      viewFind: {
+        query,
+        target,
+        scope,
+        startedAt: Date.now(),
+        steps: 0,
+        isTyped: false,
+        focusSteps: 0,
+      },
+      lastSearchText: query,
+    });
+  },
+  openViewFind: () => {
+    const current = get().viewFind;
+    if (current !== null) {
+      set({ viewFind: { ...current, focusSteps: current.focusSteps + 1 } });
+      return;
+    }
+    set({
+      viewFind: {
+        query: get().lastSearchText,
+        target: null,
+        scope: 'view',
+        startedAt: Date.now(),
+        steps: 0,
+        isTyped: true,
+        focusSteps: 1,
+      },
+    });
+  },
+  typeViewFind: ({ query }) => {
+    const current = get().viewFind;
+    if (current === null) {
+      return;
+    }
+    set({
+      viewFind: { ...current, query, target: null, steps: 0, isTyped: true },
       lastSearchText: query,
     });
   },
   stepViewFind: ({ delta }) => {
     const current = get().viewFind;
-    if (current !== null) {
-      set({ viewFind: { ...current, steps: current.steps + delta } });
+    if (current === null) {
       return;
     }
-    const text = get().lastSearchText;
-    if (text.trim().length === 0) {
-      return;
-    }
-    set({
-      viewFind: { query: text, target: null, scope: 'view', startedAt: Date.now(), steps: 0 },
-    });
+    set({ viewFind: { ...current, steps: current.steps + delta } });
   },
   stopViewFind: () => {
     set({ viewFind: null });

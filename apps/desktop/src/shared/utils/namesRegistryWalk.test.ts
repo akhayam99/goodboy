@@ -60,14 +60,14 @@ describe('one name per concept', () => {
     expect(STUDIO_META.connections.title).toBe(NAMES.accounts);
   });
 
-  it('calls the listening ports Ports, in the place, the tool and the studio', () => {
+  it('calls what runs on this Mac Monitoring, in the place, the tool and the studio', () => {
     const place = DESTINATIONS.find((entry) => entry.id === 'monitoring');
     const tool = RAIL_TOOLS.find((entry) => entry.pane === 'monitoring');
 
-    expect(NAMES.ports).toBe('Ports');
-    expect(place?.label).toBe(NAMES.ports);
-    expect(tool?.label).toBe(NAMES.ports);
-    expect(STUDIO_META.monitoring.title).toBe(NAMES.ports);
+    expect(NAMES.monitoring).toBe('Monitoring');
+    expect(place?.label).toBe(NAMES.monitoring);
+    expect(tool?.label).toBe(NAMES.monitoring);
+    expect(STUDIO_META.monitoring.title).toBe(NAMES.monitoring);
   });
 
   it('calls the Guide and What is new studios Help', () => {
@@ -76,10 +76,10 @@ describe('one name per concept', () => {
 
   it('keeps the old names for the palette and nowhere else', () => {
     expect(formerNamesOf(NAMES.accounts)).toContain('Connections');
-    expect(formerNamesOf(NAMES.ports)).toEqual(expect.arrayContaining(['Monitor', 'Monitoring']));
+    expect(formerNamesOf(NAMES.monitoring)).toEqual(expect.arrayContaining(['Ports', 'Monitor']));
     expect(formerNamesOf(NAMES.review)).toContain('Comments');
     expect(NAME_VALUES.has('Connections')).toBe(false);
-    expect(NAME_VALUES.has('Monitoring')).toBe(false);
+    expect(NAME_VALUES.has('Ports')).toBe(false);
     expect(NAME_VALUES.has('Monitor')).toBe(false);
     expect(NAME_VALUES.has('Comments')).toBe(false);
   });

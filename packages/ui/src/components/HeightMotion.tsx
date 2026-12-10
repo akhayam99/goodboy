@@ -79,7 +79,7 @@ export const HeightMotion = ({ children, className, isOpen = true, parentGapPx =
         marginTop: isOpen && !isEmpty ? undefined : `${-parentGapPx}px`,
       }}
       className={cn(
-        'min-w-0 motion-safe:duration-200 motion-safe:ease-enter',
+        'min-w-0 motion-safe:duration-base motion-safe:ease-enter',
         isEmpty ? 'motion-safe:transition-[height]' : 'motion-safe:transition-[height,margin]',
         (isMoving || isClosed) && 'overflow-hidden',
       )}

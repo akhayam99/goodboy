@@ -13,6 +13,11 @@ type CountParams = {
   readonly count: number;
 };
 
+type RolesParams = {
+  readonly roles: string;
+  readonly count: number;
+};
+
 type CheckParams = {
   readonly name: string;
   readonly check: string;
@@ -30,19 +35,24 @@ export const START_KIND_COPY = {
     checksFirst: ({ name, check }: CheckParams) => `${name} checks first: ${check}`,
   },
   guidance: {
-    label: NAMES.guidance,
-    title: 'Guidance for this run',
+    label: 'Hint',
+    title: 'Hint for this run',
     reader: 'Read by the Lead and the agents it starts.',
-    field: 'Guidance text',
+    field: 'Hint text',
     placeholder: 'Rules this run should follow',
-    useWorkspace: 'Use workspace guidance',
-    none: 'No guidance',
-    noneValue: 'None',
-    thisRun: 'this run',
-    fromWorkspace: ({ name }: NameParams) => `from ${name}`,
-    chainDefault: ({ name }: NameParams) => `From ${name}.`,
-    chainEmpty: ({ name }: NameParams) => `${name} has no guidance.`,
-    chainOwn: ({ name }: NameParams) => `This run only. ${name} keeps its own.`,
+    useDefault: 'Use the default',
+    none: 'No hint',
+    makeDefault: 'Make this the default',
+    defaultBlock: 'Default',
+    sessionBlock: 'For this session',
+    defaultSource: ({ name }: NameParams) => `from ${name}`,
+    defaultEmpty: ({ name }: NameParams) => `None. ${name} has no default hint yet.`,
+    sameAsDefault: 'Same as the default',
+    custom: 'Custom for this session',
+    off: 'Off for this session',
+    isSet: 'set',
+    isNone: 'none',
+    saveFailed: "Couldn't save the default. Try again.",
   },
   goal: NAMES.goal,
   goalPlaceholder: 'Describe the goal, or pick one from Tasks',
@@ -59,7 +69,10 @@ export const START_KIND_COPY = {
   presetSteps: 'Workflow steps',
   keepSteps: 'Keep its steps as written',
   useWorkflow: 'Use a workflow',
+  workflowCalls: ({ roles, count }: RolesParams) =>
+    `${count === 1 ? '1 step' : `${count} steps`}: ${roles}`,
   removeWorkflow: 'Remove the workflow',
+  clearWorkflow: ({ name }: NameParams) => `Remove ${name}`,
   noWorkflows: 'No saved workflows yet. Save a run as a workflow to start from it.',
   suggestion: {
     group: 'Workflow suggestion',
@@ -69,6 +82,7 @@ export const START_KIND_COPY = {
   },
   starting: 'Starting',
   discard: 'Discard',
+  reset: 'Reset',
   goalNeeded: 'Write the goal first.',
   failed: "Couldn't start the run",
   shapes: {

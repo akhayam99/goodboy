@@ -1,25 +1,35 @@
 import type { Ref } from 'react';
-import { EmptyState, Eyebrow, ScrollFade, SkeletonRow, SkeletonSwap } from '@goodboy/ui';
-import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../../shared/components/conceptIcons';
+import { EmptyLine, Eyebrow, ScrollFade, SkeletonRow, SkeletonSwap } from '@goodboy/ui';
 import type { CommandSection } from '../../../commandList';
 import type { PaletteEntry } from '../../../types';
 import { CommandRowView } from '../CommandRowView';
-import { PALETTE_LIST_PAD_PX, PALETTE_SECTION_PX } from '../paletteBodyLayout';
+import {
+  PALETTE_LIST_BOTTOM_PX,
+  PALETTE_LIST_TOP_PX,
+  paletteSectionHeightOf,
+} from '../paletteBodyLayout';
 import { NAMES } from '../../../../../shared/utils/names';
 
 const PALETTE_SKELETON_ROWS = [0, 1, 2];
 
+const SECTION_TITLE_BOX_PX = 24;
+
 type RowParams = { readonly id: string };
+
+type NoMatch = {
+  readonly query: string;
+  readonly hint: string | null;
+};
 
 type Props = {
   readonly listRef: Ref<HTMLUListElement>;
   readonly listboxId: string;
-  readonly maxHeight: number;
+  readonly maxHeight: number | null;
   readonly sections: ReadonlyArray<CommandSection>;
   readonly selectedKey: string | null;
-  readonly query: string;
   readonly isLoaded: boolean;
   readonly gateKey: string;
+  readonly noMatch: NoMatch | null;
   readonly optionId: (params: RowParams) => string;
   readonly onSelect: (params: RowParams) => void;
   readonly onRun: (entry: PaletteEntry) => void;
@@ -31,14 +41,17 @@ export const CommandsList = ({
   maxHeight,
   sections,
   selectedKey,
-  query,
   isLoaded,
   gateKey,
+  noMatch,
   optionId,
   onSelect,
   onRun,
 }: Props) => (
-  <div className="flex min-h-0 min-w-0 flex-1 flex-col" style={{ maxHeight }}>
+  <div
+    className="flex min-h-0 min-w-0 flex-1 flex-col"
+    style={maxHeight === null ? undefined : { maxHeight }}
+  >
     <ScrollFade className="min-h-0 min-w-0 flex-1" fadeFrom="floating">
       <ul
         ref={listRef}
@@ -47,13 +60,19 @@ export const CommandsList = ({
         aria-label={NAMES.commands}
         aria-busy={!isLoaded}
         className="flex flex-col"
-        style={{ padding: PALETTE_LIST_PAD_PX }}
+        style={{ paddingTop: PALETTE_LIST_TOP_PX, paddingBottom: PALETTE_LIST_BOTTOM_PX }}
       >
-        {sections.length === 0 ? (
+        {noMatch === null ? null : (
+          <li role="presentation" className="flex h-8 shrink-0 items-center px-default">
+            <EmptyLine>Nothing matches “{noMatch.query}”.</EmptyLine>
+          </li>
+        )}
+        {sections.length === 0 && noMatch === null ? (
           <li
             role={isLoaded ? 'presentation' : 'option'}
             aria-selected={isLoaded ? undefined : false}
             aria-disabled={isLoaded ? undefined : true}
+            className="px-default"
           >
             <SkeletonSwap
               gateKey={gateKey}
@@ -62,17 +81,7 @@ export const CommandsList = ({
                 <SkeletonRow key={row} label="Loading commands" />
               ))}
             >
-              <EmptyState
-                size="section"
-                icon={CONCEPT_ICONS.search}
-                tone={CONCEPT_TONE.search}
-                title={
-                  query.trim() === ''
-                    ? 'Nothing to do here yet'
-                    : `Nothing matches “${query.trim()}”`
-                }
-                className="justify-center"
-              />
+              <EmptyLine>Nothing to do here yet</EmptyLine>
             </SkeletonSwap>
           </li>
         ) : (
@@ -83,10 +92,12 @@ export const CommandsList = ({
                   <li
                     key={`section:${section.title}`}
                     role="presentation"
-                    className="flex shrink-0 items-end px-2"
-                    style={{ height: PALETTE_SECTION_PX }}
+                    className="flex shrink-0 flex-col justify-end px-default"
+                    style={{ height: paletteSectionHeightOf({ sectionIndex }) }}
                   >
-                    <Eyebrow label={section.title} />
+                    <div style={{ height: SECTION_TITLE_BOX_PX }}>
+                      <Eyebrow label={section.title} muted />
+                    </div>
                   </li>,
                 ]),
             ...section.rows.map((row) => (
@@ -100,6 +111,11 @@ export const CommandsList = ({
               />
             )),
           ])
+        )}
+        {noMatch?.hint == null ? null : (
+          <li role="presentation" className="flex h-8 shrink-0 items-center px-default">
+            <p className="min-w-0 truncate text-meta text-faint-foreground">{noMatch.hint}</p>
+          </li>
         )}
       </ul>
     </ScrollFade>

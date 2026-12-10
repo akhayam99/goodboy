@@ -279,7 +279,7 @@ describe('ScrollFade line edge', () => {
     expect(line.className).toContain('opacity-0');
     expect(line.className).toContain('group-data-[scrolled=true]/edge:opacity-100');
     expect(line.className).toContain('motion-safe:transition-opacity');
-    expect(line.className).toContain('motion-safe:duration-120');
+    expect(line.className).toContain('motion-safe:duration-quick');
   });
 
   it('keeps the viewport the first child so callers that walk the root still find it', () => {

@@ -90,7 +90,6 @@ const mountFacts = (overrides: Partial<MountFacts>): MountFacts => ({
   rebaseConflict: null,
   autoBlockedReason: null,
   comments: 0,
-  canStartTurnsHere: false,
   isScribeWriting: false,
   blockers: [],
   editors: [],

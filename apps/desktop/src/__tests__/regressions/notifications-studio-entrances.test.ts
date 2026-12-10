@@ -11,7 +11,7 @@ const STUDIO_LITERAL = "studio: { kind: 'notifications' }";
 const STUDIO_COMPONENT = 'NotificationsStudio';
 
 const BELL_FILE = 'features/notifications/components/NotificationCenter/index.tsx';
-const PALETTE_FILE = 'features/palette/hooks/useCommandEntries/index.ts';
+const PALETTE_FILE = 'features/palette/sources/goToEntries.ts';
 const MENU_BAR_FILE = 'app/hooks/useMenuCommands/menuActions.ts';
 const OPENER_FILES = [BELL_FILE];
 const NOTIFICATIONS_MENU_ID = 'menu.notifications';
@@ -68,7 +68,8 @@ const mountsStudio = (line: string): boolean => line.includes(`<${STUDIO_COMPONE
 const opensNotificationsDestination = (line: string): boolean =>
   line.includes("id: 'notifications'") && line.includes('destinationAction');
 
-const readsDestinationList = (line: string): boolean => line.includes('DESTINATIONS');
+const readsDestinationList = (line: string): boolean =>
+  line.includes('DESTINATIONS') || line.includes('RAIL_ORDER');
 
 const opensDestination = (line: string): boolean =>
   line.includes('openDestination({') || line.includes('runDestination({');

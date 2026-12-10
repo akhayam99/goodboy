@@ -1,5 +1,14 @@
 import { memo } from 'react';
-import { Button, cn, ROW_HOVER, StatusDot, tintClasses, Tooltip } from '@goodboy/ui';
+import {
+  Button,
+  cn,
+  DETAIL_LIFT_SHORTCUT,
+  ROW_HOVER,
+  StatusDot,
+  tintClasses,
+  Tooltip,
+  useDetailSource,
+} from '@goodboy/ui';
 import { sessionPlace, useAppStore } from '../../../../store';
 import { branchTabPlaceOf } from '../../../branch/branchTabPlaceOf';
 import { TRAIL_SLOT } from '../../../../shared/components/trailingSlot';
@@ -7,8 +16,8 @@ import { useMountRowMenu } from '../../hooks/useMountRowMenu';
 import { MountRowMenuButton } from '../MountRowMenuButton';
 import { boardRowCellsOf } from '../../central/board/boardRowCellsOf';
 import type { ActionCardModel } from '../../central/next/actionCardsOf';
-import { useDockCardDrag } from '../../hooks/useDockCardDrag';
 import type { DockCardTool } from '../../dockCards/dockCardTool';
+import { isDockCardOpen, openDockCard } from '../../dockCards/openDockCard';
 import { useBranchRow } from './useBranchRow';
 import { BoardBranchName } from './BoardBranchName';
 import { BoardTileAction } from './BoardTileAction';
@@ -41,25 +50,22 @@ const BoardTileView = ({ rowId }: Props) => {
     anchorKey: `board-mount-${rowId}`,
   });
   const row = rowById.get(rowId);
-  const cardTool: DockCardTool | null = (() => {
-    if (entry === null) {
-      return null;
-    }
-    if (entry.fact.request !== null) {
-      return { kind: 'pull-request', sessionId: session.id, mountId: entry.fact.mountId };
-    }
-    return entry.fact.mountPath === null
+  const cardTool: DockCardTool | null =
+    entry === null
       ? null
-      : { kind: 'terminal', sessionId: session.id, cwd: entry.fact.mountPath };
-  })();
-  const drag = useDockCardDrag({
+      : { kind: 'pull-request', sessionId: session.id, mountId: entry.fact.mountId };
+  const drag = useDetailSource({
+    detailKey: 'pull-request',
     title:
       entry === null
         ? ''
         : entry.fact.request === null
           ? entry.fact.branch
           : `${entry.fact.request.noun}${entry.fact.request.number} ${entry.fact.branch}`,
-    tool: cardTool,
+    isEnabled: cardTool !== null,
+    isOpen: () => cardTool !== null && isDockCardOpen({ tool: cardTool }),
+    onDrop: ({ target }) =>
+      cardTool === null ? undefined : openDockCard({ tool: cardTool, target }),
   });
   const runningCount = runningByRowId.get(rowId) ?? 0;
   const branchRow = useBranchRow({
@@ -106,7 +112,11 @@ const BoardTileView = ({ rowId }: Props) => {
       data-row={`board-mount-${rowId}`}
       onPointerDown={drag === null ? undefined : (event) => drag.start({ event })}
       onContextMenu={menu.onContextMenu}
-      onKeyDown={menu.onKeyDown}
+      onKeyDown={(event) => {
+        drag?.onKeyDown({ event });
+        menu.onKeyDown(event);
+      }}
+      aria-keyshortcuts={drag === null ? undefined : DETAIL_LIFT_SHORTCUT}
       className={cn(
         'group/row relative flex min-h-14 min-w-0 items-center gap-tight rounded-md bg-background px-3 py-2',
         ROW_HOVER,

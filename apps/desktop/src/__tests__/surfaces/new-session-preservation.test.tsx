@@ -95,9 +95,9 @@ describe('New session draft and the New forms', () => {
     expect(kickoff.queryByRole('button', { name: /^Start (Scout|an agent|an auto)$/ })).toBeNull();
   });
 
-  it('keeps Discard beside Start and asks Keep this draft? on Esc', async () => {
+  it('keeps Reset in the card and asks Keep this draft? on Esc', async () => {
     await mountScene({ name: 'c10-start-orchestrate' });
-    screen.getByRole('button', { name: 'Discard' });
+    screen.getByRole('button', { name: 'Reset' });
 
     fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
     await settle();

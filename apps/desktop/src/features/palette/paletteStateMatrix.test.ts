@@ -442,7 +442,7 @@ describe('the empty palette ranks the session verbs by state', () => {
   it('idle: starting work comes first', () => {
     const screen = emptyScreen({ tier: 'idle' });
 
-    expect(titles(screen)).toEqual(['For this session', 'Go to', 'App', 'Help']);
+    expect(titles(screen)).toEqual(['For this session', 'Go to', 'App']);
     expect(labelsOf(screen, 'For this session')).toEqual([
       'Start…',
       'Link work',
@@ -526,7 +526,7 @@ describe('the empty palette ranks the session verbs by state', () => {
     const screen = emptyScreen({ tier: 'idle' });
 
     expect(labelsOf(screen, 'Go to')).toEqual(['Board']);
-    expect(labelsOf(screen, 'App')).toEqual(['New session']);
+    expect(labelsOf(screen, 'App')).toEqual(['New session', 'Guide']);
     expect(flattenRows(screen).map((entry) => entry.item.label)).not.toContain('Open Agents');
   });
 });
@@ -569,7 +569,7 @@ describe('the empty palette puts Next and Runs around the verbs', () => {
 });
 
 describe('the empty palette on the Board', () => {
-  it('puts the sessions that need you first, then Go to, App and Help', () => {
+  it('puts the sessions that need you first, then Go to and App', () => {
     const needs = [row('needs:one', 'Retry policy for 429s', 'needs')];
     const board = buildCommandList({
       query: '',
@@ -584,7 +584,7 @@ describe('the empty palette on the Board', () => {
       needsYou: needs,
     });
 
-    expect(board.map((section) => section.title)).toEqual(['Needs you', 'Go to', 'App', 'Help']);
+    expect(board.map((section) => section.title)).toEqual(['Needs you', 'Go to', 'App']);
     expect(labelsOf(board, 'Needs you')).toEqual(['Retry policy for 429s']);
   });
 });

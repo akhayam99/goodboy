@@ -3,7 +3,6 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import type { MonitorSnapshot } from '@goodboy/core/monitoring';
-import { aProject } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -69,6 +68,7 @@ beforeEach(async () => {
     monitor_snapshot: SNAPSHOT,
     process_ledger_list: [],
     monitor_watched_ports: [],
+    monitor_disk: [],
   });
   await store.getState().pinPort({ port: 9000, description: 'Mock API' });
   await store.getState().hidePort({ port: 7000, source: 'listening' });
@@ -83,20 +83,16 @@ const portRows = (port: number): ReadonlyArray<Element> => [
   ...document.querySelectorAll(`[data-port-row="${port}"]`),
 ];
 
+const hasMonitorRow = (pid: number): boolean =>
+  document.querySelector(`[data-monitor-row="${pid}"]`) !== null;
+
 const ready = async (): Promise<void> => {
   render(
     <ObjectMenuProvider>
       <MonitoringPage />
     </ObjectMenuProvider>,
   );
-  await waitFor(
-    () => expect(screen.getAllByRole('button', { name: /^\d+ free/ }).length).toBeGreaterThan(0),
-    { timeout: 4000 },
-  );
-  for (const fold of screen.getAllByRole('button', { name: /^\d+ free/ })) {
-    fireEvent.click(fold);
-  }
-  await waitFor(() => expect(portRows(9000)).toHaveLength(1));
+  await waitFor(() => expect(portRows(9000)).toHaveLength(1), { timeout: 4000 });
 };
 
 type PortParams = {
@@ -109,7 +105,7 @@ const openMenu = ({ port }: PortParams): HTMLElement => {
 };
 
 const openListening = (): void => {
-  fireEvent.click(screen.getByRole('button', { name: /^Listening on this Mac/ }));
+  fireEvent.click(screen.getByRole('button', { name: 'Expand Outside Goodboy' }));
 };
 
 describe('pinning and hiding a port that listens on this Mac', () => {
@@ -132,12 +128,12 @@ describe('pinning and hiding a port that listens on this Mac', () => {
     screen.getByText('1 hidden');
 
     fireEvent.click(within(openMenu({ port: 3000 })).getByRole('menuitem', { name: 'Hide' }));
-    await waitFor(() => expect(portRows(3000)).toHaveLength(0));
+    await waitFor(() => expect(hasMonitorRow(5100)).toBe(false));
     screen.getByText('2 hidden');
     expect(store.getState().monitorHidden).toContainEqual({ port: 3000, source: 'listening' });
 
     await act(() => store.getState().undoLastOperation({}));
-    await waitFor(() => expect(portRows(3000)).toHaveLength(1));
+    await waitFor(() => expect(hasMonitorRow(5100)).toBe(true));
     screen.getByText('1 hidden');
   });
 
@@ -147,7 +143,7 @@ describe('pinning and hiding a port that listens on this Mac', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Show hidden ports' }));
 
-    await waitFor(() => expect(portRows(7000)).toHaveLength(1));
+    await waitFor(() => expect(hasMonitorRow(5200)).toBe(true));
     expect(screen.queryByText(/ hidden$/)).toBeNull();
   });
 });
@@ -175,7 +171,7 @@ describe('a pinned port', () => {
     fireEvent.change(input, { target: { value: 'Mock API v2' } });
     fireEvent.keyDown(input, { key: 'Enter' });
 
-    await waitFor(() => screen.getByText('Mock API v2'));
+    await waitFor(() => screen.getByText(/Mock API v2/));
     expect(store.getState().monitorPinned).toContainEqual({
       port: 9000,
       description: 'Mock API v2',
@@ -191,7 +187,7 @@ describe('a pinned port', () => {
     await waitFor(() =>
       expect(screen.queryByRole('textbox', { name: 'Description for :9000' })).toBeNull(),
     );
-    screen.getByText('Mock API v2');
+    screen.getByText(/Mock API v2/);
   });
 
   it('keeps the editor and the draft when the write fails, and saves on the retry', async () => {
@@ -214,7 +210,7 @@ describe('a pinned port', () => {
     act(() => store.setState({ pinPort: realPinPort }));
     fireEvent.keyDown(stillOpen, { key: 'Enter' });
 
-    await waitFor(() => screen.getByText('Mock API v3'));
+    await waitFor(() => screen.getByText(/Mock API v3/));
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
@@ -227,64 +223,6 @@ describe('a pinned port', () => {
 
     await act(() => store.getState().undoLastOperation({}));
     await waitFor(() => expect(portRows(9000)).toHaveLength(1));
-    screen.getByText('Mock API');
-  });
-});
-
-describe('pinning and hiding a port a workspace script declares', () => {
-  const blog = aProject({ name: 'blog', rootPath: '/Users/dev/blog' });
-
-  const readyWithWorkspace = async (): Promise<void> => {
-    stubStoryInvoke({
-      monitor_snapshot: SNAPSHOT,
-      process_ledger_list: [],
-      monitor_watched_ports: [{ port: 5002, label: 'blog', source: 'vite', relDir: '' }],
-    });
-    store.setState({ projects: [blog] });
-    await ready();
-    const region = await screen.findByRole('region', { name: 'From workspace' });
-    if (portRows(5002).length === 0) {
-      for (const fold of within(region).queryAllByRole('button', { name: /^\d+ free/ })) {
-        fireEvent.click(fold);
-      }
-    }
-    await waitFor(() => expect(portRows(5002)).toHaveLength(1));
-  };
-
-  it('offers exactly Pin and Hide', async () => {
-    await readyWithWorkspace();
-
-    expect(
-      within(openMenu({ port: 5002 }))
-        .getAllByRole('menuitem')
-        .map((item) => item.textContent),
-    ).toEqual(['Pin', 'Hide']);
-  });
-
-  it('pins the port with its script name and moves it out of From workspace', async () => {
-    await readyWithWorkspace();
-
-    fireEvent.click(within(openMenu({ port: 5002 })).getByRole('menuitem', { name: 'Pin' }));
-
-    await waitFor(() =>
-      expect(store.getState().monitorPinned).toContainEqual({ port: 5002, description: 'blog' }),
-    );
-    await waitFor(() =>
-      expect(screen.queryByRole('region', { name: 'From workspace' })).toBeNull(),
-    );
-    expect(portRows(5002)).toHaveLength(1);
-  });
-
-  it('hides the port at once and Undo brings it back', async () => {
-    await readyWithWorkspace();
-
-    fireEvent.click(within(openMenu({ port: 5002 })).getByRole('menuitem', { name: 'Hide' }));
-    await waitFor(() => expect(portRows(5002)).toHaveLength(0));
-    expect(store.getState().monitorHidden).toContainEqual({ port: 5002, source: 'workspace' });
-    screen.getByText('2 hidden');
-
-    await act(() => store.getState().undoLastOperation({}));
-    await waitFor(() => expect(portRows(5002)).toHaveLength(1));
-    screen.getByText('1 hidden');
+    screen.getByText(/Mock API/);
   });
 });

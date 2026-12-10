@@ -186,7 +186,7 @@ store. `browser_profile_isolation` tells the pane which case it is in.
 
 `browser_tab_reload_from_origin` calls `reloadFromOrigin` on the WKWebView.
 Windows and Linux have no such call in wry, so it is a plain reload there.
-⇧-click on Reload and ⌘⇧R reach it: `app.reload` goes through
+⇧-click on Reload and the View menu row Reload Goodboy reach it: `goodboy:reload-app` goes through
 `reloadAppOrPage`, which picks the reload surface like ⌘R does and calls its
 `reloadFromOrigin`, else reloads Goodboy.
 

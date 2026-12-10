@@ -50,8 +50,25 @@ export const DockDropGhost = ({ store }: Props) => {
   const isRaised =
     view.y + CHIP_OFFSET_Y_PX + CHIP_HEIGHT_PX > document.documentElement.clientHeight;
   const isFlipped = view.x > document.documentElement.clientWidth - CHIP_FLIP_ROOM_PX;
+  const quiet = view.zones.filter(
+    (zone) => zone.scope === 'dock' && zone.id !== hovered?.id && zone.rect.width > 0,
+  );
   return createPortal(
     <div data-dock-drop="" className="pointer-events-none fixed inset-0 z-drag">
+      {quiet.map((zone) => {
+        const rect = insetOf({ rect: zone.rect });
+        return (
+          <div
+            key={zone.id}
+            data-dock-quiet=""
+            data-placement={zone.placement}
+            style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}
+            className="drop-zone absolute flex items-center justify-center text-meta text-faint-foreground"
+          >
+            {zone.label}
+          </div>
+        );
+      })}
       {shownOutline === null ? null : (
         <div
           data-dock-ghost=""
@@ -61,8 +78,24 @@ export const DockDropGhost = ({ store }: Props) => {
             width: shownOutline.width,
             height: shownOutline.height,
           }}
-          className={cn('drop-ghost absolute', outline === null ? 'opacity-0' : 'opacity-100')}
-        />
+          className={cn(
+            'drop-ghost absolute flex items-center justify-center',
+            outline === null ? 'opacity-0' : 'opacity-100',
+          )}
+        >
+          {outline === null ? null : (
+            <div
+              data-dock-thumb=""
+              className={cn(
+                DROP_CHIP_SURFACE,
+                'flex max-w-[80%] flex-col items-center gap-1 rounded-lg px-3 py-2 text-center',
+              )}
+            >
+              <span className="max-w-full truncate text-ui text-foreground">{view.title}</span>
+              <span className="text-meta text-muted-foreground">{view.status}</span>
+            </div>
+          )}
+        </div>
       )}
       {fold === null || outline === null ? null : (
         <div

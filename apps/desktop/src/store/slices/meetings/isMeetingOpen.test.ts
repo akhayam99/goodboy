@@ -10,7 +10,7 @@ const OTHER = brandId<MeetingId>({ value: 'meeting-harborline' });
 const meetingDrawer: OpenDrawer = {
   kind: 'calendar-meeting',
   sessionId: null,
-  payload: { meetingId: MEETING, tab: 'notes', fromEventId: null },
+  payload: { meetingId: MEETING, fromEventId: null },
 };
 const LIST: AppState['meetingsView'] = { kind: 'list' };
 const browser: OpenDrawer = { kind: 'browser', sessionId: null, payload: null };

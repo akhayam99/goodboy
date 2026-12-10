@@ -360,6 +360,8 @@ describe('m248 capture and meetings', () => {
       'actions_json',
       'created_at',
       'updated_at',
+      'ask',
+      'sections',
     ]);
   });
 

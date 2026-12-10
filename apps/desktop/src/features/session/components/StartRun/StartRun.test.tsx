@@ -478,10 +478,9 @@ describe('StartRun run as', () => {
     renderField({ sessionId: SESSION.id });
     fireEvent.click(screen.getByRole('button', { name: 'Add to message' }));
     fireEvent.click(screen.getByRole('menuitem', { name: /^Use a workflow/ }));
-    expect(screen.getAllByRole('menuitemradio').map((item) => item.textContent)).toEqual([
-      'Fix a layout',
-      'Audit the layout',
-    ]);
+    expect(
+      screen.getAllByRole('menuitemradio').map((item) => item.getAttribute('aria-label')),
+    ).toEqual(['Fix a layout', 'Audit the layout']);
     expect(screen.queryByRole('combobox', { name: 'Role' })).toBeNull();
   });
 
@@ -706,7 +705,13 @@ describe('StartRun attachments', () => {
   });
 });
 
-const modelChip = () => screen.getByRole('button', { name: /^Model: .*, (Auto|pinned)$/ });
+const modelChip = () =>
+  screen.getByRole('button', { name: /^Model: (Auto|Light|Standard|Heavy)$/ });
+
+const pickHeavy = (): void => {
+  fireEvent.click(modelChip());
+  fireEvent.click(screen.getByRole('tab', { name: 'Heavy' }));
+};
 
 const isModelPinned = (): boolean => modelChip().hasAttribute('data-setting-changed');
 
@@ -732,7 +737,7 @@ describe('StartRun model', () => {
     connectProviders();
     renderField({ sessionId: SESSION.id });
 
-    expect(modelChip().getAttribute('aria-label')).toMatch(/, Auto$/);
+    expect(modelChip().getAttribute('aria-label')).toBe('Model: Auto');
     expect(isModelPinned()).toBe(false);
   });
 
@@ -755,15 +760,14 @@ describe('StartRun model', () => {
     renderField({ sessionId: SESSION.id });
     fireEvent.change(field(), { target: { value: QUESTION } });
 
-    fireEvent.click(modelChip());
-    fireEvent.click(screen.getByRole('button', { name: 'Cursor' }));
+    pickHeavy();
     expect(isModelPinned()).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: /^(Start|Retry)/ }));
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({
       kindOverride: 'auto',
-      provider: 'cursor',
+      provider: 'anthropic',
     });
     await waitFor(() => expect(isModelPinned()).toBe(false));
   });
@@ -779,28 +783,26 @@ describe('StartRun model', () => {
     pickKind({ name: 'Preset' });
     fireEvent.change(field(), { target: { value: 'center every member page' } });
 
-    fireEvent.click(modelChip());
-    fireEvent.click(screen.getByRole('button', { name: 'Cursor' }));
+    pickHeavy();
     fireEvent.click(screen.getByRole('button', { name: /^(Start|Retry)/ }));
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({
       kindOverride: 'auto',
-      provider: 'cursor',
+      provider: 'anthropic',
     });
   });
 
-  it('links the picker to its default on Every run, not to Models', () => {
+  it('puts the model back on Auto with the Auto choice', () => {
     connectProviders();
     renderField({ sessionId: SESSION.id });
+    pickHeavy();
+    expect(isModelPinned()).toBe(true);
 
-    fireEvent.click(modelChip());
-    fireEvent.click(screen.getByRole('button', { name: 'Change the default in Every run' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Auto' }));
 
-    expect(useAppStore.getState().appStudio).toMatchObject({
-      kind: 'settings',
-      focus: { scope: 'workspace', section: 'general' },
-    });
+    expect(isModelPinned()).toBe(false);
+    expect(modelChip().getAttribute('aria-label')).toBe('Model: Auto');
   });
 });
 
@@ -817,13 +819,13 @@ describe('StartRun guidance', () => {
     });
   };
 
-  const chip = (): HTMLElement => screen.getByRole('button', { name: /^Guidance:/ });
+  const chip = (): HTMLElement => screen.getByRole('button', { name: /^Hint:/ });
 
   const edit = (text: string): void => {
     fireEvent.click(chip());
     fireEvent.change(
-      within(screen.getByRole('dialog', { name: 'Guidance for this run' })).getByRole('textbox', {
-        name: 'Guidance text',
+      within(screen.getByRole('dialog', { name: 'Hint for this run' })).getByRole('textbox', {
+        name: 'Hint text',
       }),
       { target: { value: text } },
     );
@@ -837,9 +839,7 @@ describe('StartRun guidance', () => {
 
     for (const name of ['Lead', 'Preset']) {
       pickKind({ name });
-      expect(chip().getAttribute('aria-label')).toBe(
-        `Guidance: ${WORKSPACE_GUIDANCE}, from Cascadia`,
-      );
+      expect(chip().getAttribute('aria-label')).toBe('Hint: set, from Cascadia');
     }
   });
 
@@ -871,15 +871,15 @@ describe('StartRun guidance', () => {
     });
   });
 
-  it('sends an empty guidance for No guidance', async () => {
+  it('sends an empty guidance for No hint', async () => {
     withWorkspaceGuidance();
     const spawnAgent = vi.fn<SpawnFn>(async () => AGENT);
     useAppStore.setState({ spawnAgent });
     renderField({ sessionId: SESSION.id });
     fireEvent.click(chip());
-    fireEvent.click(screen.getByRole('button', { name: 'No guidance' }));
+    fireEvent.click(screen.getByRole('button', { name: 'No hint' }));
     fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
-    expect(chip().getAttribute('aria-label')).toBe('Guidance: None, this run');
+    expect(chip().getAttribute('aria-label')).toBe('Hint: none, this run');
 
     ask({ text: QUESTION });
 
@@ -887,18 +887,16 @@ describe('StartRun guidance', () => {
     expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ guidance: '' });
   });
 
-  it('puts the workspace guidance back with Use workspace guidance', () => {
+  it('puts the workspace guidance back with Use the default', () => {
     withWorkspaceGuidance();
     renderField({ sessionId: SESSION.id });
     edit(RUN_GUIDANCE);
 
     fireEvent.click(chip());
-    fireEvent.click(screen.getByRole('button', { name: 'Use workspace guidance' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Use the default' }));
     fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
 
-    expect(chip().getAttribute('aria-label')).toBe(
-      `Guidance: ${WORKSPACE_GUIDANCE}, from Cascadia`,
-    );
+    expect(chip().getAttribute('aria-label')).toBe('Hint: set, from Cascadia');
   });
 
   it('keeps the guidance when you switch kind', () => {
@@ -910,7 +908,7 @@ describe('StartRun guidance', () => {
 
     pickKind({ name: 'Lead' });
 
-    expect(chip().getAttribute('aria-label')).toBe(`Guidance: ${RUN_GUIDANCE}, this run`);
+    expect(chip().getAttribute('aria-label')).toBe('Hint: set, this run');
   });
 
   it('keeps the guidance when the start fails, and Retry sends it again', async () => {
@@ -926,7 +924,7 @@ describe('StartRun guidance', () => {
     ask({ text: QUESTION });
 
     await screen.findByText(/The provider is cooling down/);
-    expect(chip().getAttribute('aria-label')).toBe(`Guidance: ${RUN_GUIDANCE}, this run`);
+    expect(chip().getAttribute('aria-label')).toBe('Hint: set, this run');
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(2));
     expect(spawnAgent.mock.calls[1]?.[1]).toMatchObject({ guidance: RUN_GUIDANCE });
@@ -1083,8 +1081,7 @@ describe('StartRun footer picks', () => {
     fireEvent.click(await screen.findByRole('button', { name: levelNameOf({ level: 3 }) }));
     const menu = within(screen.getByRole('dialog', { name: `${LEVEL_TITLE} level` }));
     fireEvent.click(menu.getByText(LEVEL_COPY[4].name));
-    fireEvent.click(modelChip());
-    fireEvent.click(screen.getByRole('button', { name: 'Cursor' }));
+    pickHeavy();
   };
 
   it('starts the session it names with the initiative and the model picked in the footer', async () => {
@@ -1105,7 +1102,7 @@ describe('StartRun footer picks', () => {
     expect(spawnAgent.mock.calls[0]?.[0]).toBe(SESSION.id);
     expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({
       kindOverride: 'auto',
-      provider: 'cursor',
+      provider: 'anthropic',
     });
     expect(changeAutoLevel).toHaveBeenCalledWith(
       expect.objectContaining({ sessionId: SESSION.id, level: 4 }),
@@ -1132,6 +1129,6 @@ describe('StartRun footer picks', () => {
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(2));
     expect(spawnAgent.mock.calls[1]?.[0]).toBe(SESSION.id);
-    expect(spawnAgent.mock.calls[1]?.[1]).toMatchObject({ provider: 'cursor' });
+    expect(spawnAgent.mock.calls[1]?.[1]).toMatchObject({ provider: 'anthropic' });
   });
 });

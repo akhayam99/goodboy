@@ -81,7 +81,7 @@ describe('stopGoodboyRow', () => {
       },
     });
 
-    await useAppStore.getState().stopGoodboyRow({ spawnId: 'script-10' });
+    await useAppStore.getState().stopGoodboyRow({ spawnId: 'script-10', birthId: null });
 
     expect(callsTo('workspace_script_cancel')).toEqual([
       ['workspace_script_cancel', { runId: 'run-1' }],
@@ -99,9 +99,11 @@ describe('stopGoodboyRow', () => {
     });
     useAppStore.setState({ monitorLedger: [scriptEntry({ pid: 10 })], scriptRuns: {} });
 
-    await useAppStore.getState().stopGoodboyRow({ spawnId: 'script-10' });
+    await useAppStore.getState().stopGoodboyRow({ spawnId: 'script-10', birthId: null });
 
-    expect(callsTo('monitor_stop')).toEqual([['monitor_stop', { pid: 10, force: false }]]);
+    expect(callsTo('monitor_stop')).toEqual([
+      ['monitor_stop', { pid: 10, force: false, birthId: null }],
+    ]);
   });
 });
 
@@ -113,7 +115,7 @@ describe('stopProcess', () => {
       monitor_stop: { outcome: 'still-running', reason: 'The process did not exit in time.' },
     });
 
-    await useAppStore.getState().stopProcess({ pid: 77, isForced: false });
+    await useAppStore.getState().stopProcess({ pid: 77, isForced: false, birthId: null });
 
     expect(useAppStore.getState().monitorStopping).toEqual({ 77: 'still-running' });
   });
@@ -126,9 +128,11 @@ describe('stopProcess', () => {
     });
     useAppStore.setState({ monitorStopping: { 77: 'still-running' } });
 
-    await useAppStore.getState().stopProcess({ pid: 77, isForced: true });
+    await useAppStore.getState().stopProcess({ pid: 77, isForced: true, birthId: null });
 
-    expect(callsTo('monitor_stop')).toEqual([['monitor_stop', { pid: 77, force: true }]]);
+    expect(callsTo('monitor_stop')).toEqual([
+      ['monitor_stop', { pid: 77, force: true, birthId: null }],
+    ]);
     expect(useAppStore.getState().monitorStopping).toEqual({});
   });
 
@@ -141,7 +145,7 @@ describe('stopProcess', () => {
     });
     useAppStore.setState({ reportError });
 
-    await useAppStore.getState().stopProcess({ pid: 1, isForced: false });
+    await useAppStore.getState().stopProcess({ pid: 1, isForced: false, birthId: null });
 
     expect(reportError).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Couldn't stop the process" }),
@@ -156,7 +160,9 @@ describe('stopProcess', () => {
     });
     useAppStore.setState({ reportError });
 
-    const result = await useAppStore.getState().stopProcess({ pid: 5, isForced: false });
+    const result = await useAppStore
+      .getState()
+      .stopProcess({ pid: 5, isForced: false, birthId: null });
 
     expect(result).toBeNull();
     expect(reportError).toHaveBeenCalled();
@@ -164,7 +170,55 @@ describe('stopProcess', () => {
   });
 });
 
+describe('a refused stop whose process was replaced', () => {
+  it('tells the user nothing was stopped and why', async () => {
+    const reportError = vi.fn(async () => undefined);
+    stubStoryInvoke({
+      monitor_snapshot: snapshotOf({ processes: [] }),
+      process_ledger_list: [],
+      monitor_stop: { outcome: 'refused', reason: 'process-replaced' },
+    });
+    useAppStore.setState({ reportError });
+
+    await useAppStore.getState().stopProcess({ pid: 77, isForced: true, birthId: 'born-1' });
+
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({
+        error: expect.objectContaining({
+          message: expect.stringContaining('nothing was stopped'),
+        }),
+      }),
+    );
+    expect(callsTo('monitor_stop')).toEqual([
+      ['monitor_stop', { pid: 77, force: true, birthId: 'born-1' }],
+    ]);
+  });
+});
+
 describe('stopLeftovers', () => {
+  it('sends the birth id each process had in the snapshot before the first stop', async () => {
+    stubStoryInvoke({
+      monitor_snapshot: snapshotOf({ processes: [] }),
+      process_ledger_list: [],
+      monitor_stop: { outcome: 'stopped', reason: null },
+    });
+    useAppStore.setState({
+      monitorSnapshot: snapshotOf({
+        processes: [
+          { ...processOf({ pid: 6101 }), birthId: 'born-a' },
+          { ...processOf({ pid: 6201 }), birthId: 'born-b' },
+        ],
+      }),
+    });
+
+    await useAppStore.getState().stopLeftovers({ pids: [6101, 6201] });
+
+    expect(callsTo('monitor_stop').map(([, payload]) => payload)).toEqual([
+      { pid: 6101, force: false, birthId: 'born-a' },
+      { pid: 6201, force: false, birthId: 'born-b' },
+    ]);
+  });
+
   it('stops every process of the leftovers and counts the stopped ones', async () => {
     stubStoryInvoke({
       monitor_snapshot: snapshotOf({ processes: [] }),
@@ -176,8 +230,8 @@ describe('stopLeftovers', () => {
 
     expect(stopped).toBe(2);
     expect(callsTo('monitor_stop').map(([, payload]) => payload)).toEqual([
-      { pid: 6101, force: false },
-      { pid: 6201, force: false },
+      { pid: 6101, force: false, birthId: null },
+      { pid: 6201, force: false, birthId: null },
     ]);
   });
 });

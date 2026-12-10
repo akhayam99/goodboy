@@ -134,7 +134,7 @@ describe('the places rail', () => {
       'Settings',
       'Help',
     ]);
-    expect(within(rail()).queryByRole('button', { name: /Ports/ })).toBeNull();
+    expect(within(rail()).queryByRole('button', { name: /Monitoring/ })).toBeNull();
     within(rail()).getByRole('button', { name: 'Accounts' });
   });
 

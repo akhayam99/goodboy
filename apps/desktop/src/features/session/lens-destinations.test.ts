@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { lensDestinations, type ConnectedLensTools } from './lens-destinations';
 import { SHORTCUTS, type ShortcutId } from '../../shared/keyboard/registry';
+import { isProviderListLens } from '../../store/slices/navigation/isProviderListLens';
 
 const LENS_SHORTCUT_IDS = Object.keys(SHORTCUTS)
   .filter((id): id is ShortcutId => id in SHORTCUTS)
@@ -54,8 +55,29 @@ describe('lensDestinations', () => {
       isBranchless: false,
       connectedTools: ALL_TOOLS,
     })) {
-      expect(SHORTCUTS[destination.shortcut], destination.shortcut).toBeDefined();
+      if (destination.shortcut !== undefined) {
+        expect(SHORTCUTS[destination.shortcut], destination.shortcut).toBeDefined();
+      }
     }
+  });
+
+  it('names the four provider lists by their label, with no chord', () => {
+    const providers = lensDestinations({ isBranchless: false, connectedTools: ALL_TOOLS }).filter(
+      (destination) => isProviderListLens({ lens: destination.lens }),
+    );
+
+    expect(providers.map((destination) => [destination.lens, destination.label])).toEqual([
+      ['linear', 'Linear'],
+      ['gitlab_issues', 'GitLab issues'],
+      ['jira_issues', 'Jira issues'],
+      ['slack_threads', 'Slack threads'],
+    ]);
+    expect(providers.map((destination) => destination.shortcut)).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
   });
 
   it('lists the Context tab on every session, and none of its former parts', () => {

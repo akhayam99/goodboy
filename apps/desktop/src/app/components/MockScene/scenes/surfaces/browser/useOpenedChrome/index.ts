@@ -75,7 +75,7 @@ const typeInto = ({ field, text }: TypeParams): void => {
 };
 
 const pressFind = (): void => {
-  const parts = platformCombo({ entry: SHORTCUTS['browser.find'] }).split('+');
+  const parts = platformCombo({ entry: SHORTCUTS['find.view'] }).split('+');
   const isMac = currentPlatform() === 'darwin';
   const isModWanted = parts.includes('cmd');
   document.dispatchEvent(

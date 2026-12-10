@@ -41,7 +41,6 @@ import {
 } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import { ToastProvider } from '../../../../shared/components/Toast';
-import { BranchSwitchPanel } from '../../../worktree/BranchSwitchPanel';
 import { NewBranchMountAction } from './ProjectMountRows/NewBranchMountAction';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -283,58 +282,5 @@ describe('a teammate pull request opened from Goodboy', () => {
       'grw-1348-cta',
       'adopted',
     ]);
-  });
-
-  it('is picked from the branch list, continued with its commits and recorded as adopted', async () => {
-    storySpies.ghOpenPrBranches.mockResolvedValue([
-      {
-        number: 9900,
-        title: 'Skip the slot step',
-        headBranch: TEAMMATE,
-        isDraft: false,
-        author: 'pat-harborline',
-      },
-    ]);
-    storySpies.listRemoteBranches.mockResolvedValue([
-      { name: TEAMMATE, author: 'Pat Harborline', sha: 'bbbbbbb2', timestamp: 1, hasLocal: false },
-      {
-        name: 'old-experiment',
-        author: 'Sam Northwind',
-        sha: 'ccccccc3',
-        timestamp: 0,
-        hasLocal: false,
-      },
-    ]);
-    storySpies.changeWorktreeBranch.mockResolvedValueOnce({ adopted: false });
-    await useAppStore.getState().switchMount({
-      sessionId: SESSION_ID,
-      mountId: MOUNT_ID,
-      branch: 'hl/own-work',
-      createNew: true,
-    });
-    expect((await storedMount())?.branch).toBe('hl/own-work');
-    expect((await storedMount())?.branchOrigin).toBe('created');
-    storySpies.changeWorktreeBranch.mockClear();
-    storySpies.changeWorktreeBranch.mockResolvedValue({ adopted: true });
-
-    render(
-      <ToastProvider>
-        <BranchSwitchPanel sessionId={SESSION_ID} mountId={MOUNT_ID} onDone={vi.fn()} />
-      </ToastProvider>,
-    );
-    fireEvent.click(screen.getByRole('tab', { name: /pick existing/i }));
-    fireEvent.click(await screen.findByRole('combobox', { name: 'Branch' }));
-    const option = await screen.findByRole('option', { name: new RegExp(TEAMMATE) });
-    expect(option.textContent).toContain('PR #9900 · pat-harborline');
-    fireEvent.click(option);
-    fireEvent.click(screen.getByRole('button', { name: 'Switch branch' }));
-
-    await waitFor(() =>
-      expect(storySpies.changeWorktreeBranch).toHaveBeenCalledWith(
-        expect.objectContaining({ branch: TEAMMATE, createNew: false }),
-      ),
-    );
-    await waitFor(async () => expect((await storedMount())?.branch).toBe(TEAMMATE));
-    expect((await storedMount())?.branchOrigin).toBe('adopted');
   });
 });

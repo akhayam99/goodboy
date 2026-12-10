@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
-import { ChevronDown, ChevronUp, X } from '@goodboy/ui/icons';
-import { FLOATING_SURFACE, IconButton, cn } from '@goodboy/ui';
+import { useEffect, useState } from 'react';
+import { FindBar, type FindBarKeyParams, type FindBarStepParams } from '@goodboy/ui';
+import { findSummaryOf } from '../../utils/findSummaryOf';
 import { terminalFindKey } from './terminalFindKey';
 
 export type TerminalFindResults = {
@@ -21,21 +20,11 @@ type SummaryParams = {
   readonly results: TerminalFindResults | null;
 };
 
-const findSummary = ({ term, results }: SummaryParams): string => {
+const findStatusOf = ({ term, results }: SummaryParams): string => {
   if (term.length === 0 || results === null) {
     return '';
   }
-  if (results.count === 0) {
-    return 'No match';
-  }
-  if (results.index < 0) {
-    return `${results.count} matches`;
-  }
-  return `${results.index + 1} of ${results.count}`;
-};
-
-type WalkParams = {
-  readonly isForward: boolean;
+  return findSummaryOf({ count: results.count, index: results.index });
 };
 
 type Props = {
@@ -45,16 +34,10 @@ type Props = {
 };
 
 export const TerminalFindBar = ({ controller, step, onClose }: Props) => {
-  const inputRef = useRef<HTMLInputElement | null>(null);
   const [term, setTerm] = useState('');
   const [results, setResults] = useState<TerminalFindResults | null>(null);
 
   useEffect(() => controller.onResults(setResults), [controller]);
-
-  useEffect(() => {
-    inputRef.current?.focus();
-    inputRef.current?.select();
-  }, [step]);
 
   useEffect(() => {
     if (term.length === 0) {
@@ -67,79 +50,48 @@ export const TerminalFindBar = ({ controller, step, onClose }: Props) => {
 
   useEffect(() => () => controller.clear(), [controller]);
 
-  const walk = ({ isForward }: WalkParams) => {
+  const walk = ({ isBackwards }: FindBarStepParams) => {
     if (term.length === 0) {
       return;
     }
-    if (isForward) {
-      controller.findNext(term);
+    if (isBackwards) {
+      controller.findPrevious(term);
       return;
     }
-    controller.findPrevious(term);
+    controller.findNext(term);
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = ({ event }: FindBarKeyParams) => {
     const key = terminalFindKey({ event: event.nativeEvent, isOpen: true });
+    if (key === 'open') {
+      event.preventDefault();
+      event.stopPropagation();
+      event.currentTarget.select();
+      return;
+    }
     if (key === 'next' || key === 'previous') {
       event.preventDefault();
       event.stopPropagation();
-      walk({ isForward: key === 'next' });
-      return;
-    }
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      walk({ isForward: !event.shiftKey });
-      return;
-    }
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      onClose();
+      walk({ isBackwards: key === 'previous' });
     }
   };
 
-  const summary = findSummary({ term, results });
+  const isEmpty = term.length === 0;
 
   return (
-    <div
-      role="search"
-      aria-label="Find in terminal"
-      className={cn(
-        FLOATING_SURFACE,
-        'absolute right-2 top-2 z-10 flex items-center gap-2 py-1 pl-2 pr-1',
-      )}
-    >
-      <input
-        ref={inputRef}
-        type="text"
-        value={term}
-        placeholder="Find in scrollback"
-        aria-label="Find in terminal"
-        spellCheck={false}
-        onChange={(event) => setTerm(event.target.value)}
-        onKeyDown={handleKeyDown}
-        className="w-44 bg-transparent text-meta text-foreground placeholder:text-faint-foreground focus-visible:outline-none"
-      />
-      <span role="status" className="min-w-14 text-meta text-faint-foreground">
-        {summary}
-      </span>
-      <IconButton
-        icon={ChevronUp}
-        label="Previous match"
-        shortcut="find.previous"
-        variant="ghost"
-        disabled={term.length === 0}
-        onClick={() => walk({ isForward: false })}
-      />
-      <IconButton
-        icon={ChevronDown}
-        label="Next match"
-        shortcut="find.next"
-        variant="ghost"
-        disabled={term.length === 0}
-        onClick={() => walk({ isForward: true })}
-      />
-      <IconButton icon={X} label="Close find" variant="ghost" onClick={onClose} />
-    </div>
+    <FindBar
+      label="Find in terminal"
+      placeholder="Find in scrollback"
+      value={term}
+      summary={findStatusOf({ term, results })}
+      isSummaryMuted={results?.count === 0}
+      canStep={!isEmpty}
+      placement="pane"
+      focusStep={step}
+      onChange={({ value }) => setTerm(value)}
+      onStep={walk}
+      onClose={onClose}
+      onKeyDown={handleKeyDown}
+    />
   );
 };

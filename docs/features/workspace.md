@@ -72,7 +72,7 @@ Live branches come first. Merged and closed ones fold into one **finished** line
 
 Click a branch to open its pages: pull request, comments, changes, commits and checks. A branch that is behind shows its **Rebase** line.
 
-The branch menu opens from the dots on the row, a right click or ⇧F10, and holds Rebase, Switch branch, Close branch and the rest.
+The branch menu opens from the dots on the row, a right click or ⇧F10, and holds Rebase, Close branch and the rest.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-worktrees-dark.webp">
@@ -211,36 +211,33 @@ Choose how much a new run in this workspace does on its own, from 1 to 5. **New 
 
 If the two were saved apart, the row names both until you pick one. Each Lead can change its own level from its page. No level merges, releases or deploys.
 
-### Ports
+### Monitoring
 
-See which ports are taken and by whom.
+See what runs on this Mac, grouped by session, and stop what you don't need.
 
-**Ports** on the right rail opens a panel beside your page, or choose **Open full page** in its header. Its number shows ports in use and warns when a pinned port is down. In a narrow panel the table drops its Label and Up columns, and under 600 pixels CPU and Memory too, so no column overlaps another. A cell that does not fit is cut with its full text in the tooltip.
+**Monitoring** on the right rail opens a panel beside your page, or choose **Open full page** in its header. Its number shows ports in use. It warns when a pinned port is down, a process stayed hot or a port is in use in two worktrees.
 
-#### Groups and columns
+#### Groups and rows
 
-The page and panel share four groups.
+A summary on top adds up CPU, memory, ports and disk. **Pinned** ports come next, then one group per session with its branch, CPU, memory and the disk its worktree takes, then **Outside Goodboy**, which starts closed. Sort the groups by CPU, Memory, Newest or Name, from the sort control or a summary cell.
 
-- **Pinned**: ports you pin, with your own description.
-- **Run by Goodboy**.
-- **From workspace**.
-- **Listening on this Mac**.
+A row is one process: its mark, name, up time, CPU, memory and command. The columns that fit stay. A narrow panel drops Up, then Memory, CPU and the command, and Stop moves into the **⋯** menu. Click a name to see its command line. A name or command that does not fit is cut, and its full text shows in a tooltip. Select rows from their mark to stop several at once.
 
-Every group shares the same columns: Port, Label, Opened by, Process, Up, CPU and Memory. A process on many ports is one expandable row that shows its first port and the count of the rest (`:5000 +2`). A group's header carries its count and its free ports (`3 · 2 free`).
-
-A port also open in another worktree shows the warning dot and "+2" after its owner.
-
-**Opened by** names the place as links, and each part opens its page: the session, then the agent and its run, or the branch.
-
-Ports keeps your search text, the folds you opened and the scroll position when you leave and come back. From a branch it opens on that branch only, and a link shows every port again.
+Monitoring keeps your search text, the folds you opened and the scroll position when you leave and come back. From a branch it opens on that branch only, and a link shows every process again.
 
 #### Stopping a process
 
-**Stop** and the **⋯** button sit on each row. A right click opens the same menu: Open in browser, Pin or Edit description, Stop, Force stop, Hide or Unpin, Copy address.
+Stop starts a five second wait. The row says "Stopping node in 5 s" with **Cancel** and, when there is room, **Stop now**. Agent runs stop at once. **Force stop** opens a strip on the row that says it ends the process at once, without letting it save or clean up.
 
-Stop asks first and names who loses the port. A process that doesn't exit in time shows **Force stop** in its place, which asks again. A refused stop leaves the row and reports why.
+A group's **⋯** menu holds **Stop all N processes**, **Reveal worktree folder** and **Go to session**. A right click on a row opens its menu: Open in browser, Show command line, Reveal, Go to session, Pin or Edit description, Hide or Unpin, Copy URL and Stop.
 
-With nothing tracked the page says **No ports in use** and offers **Pin a port**. It works on macOS and Linux.
+A refused stop leaves the row and reports why. After a stop the pane says "Stopped node." for a few seconds.
+
+#### Attention
+
+One line on top names the worst case. It is a process over 80% of a core for three minutes, one over 2 GB of memory, or one that looks stuck. It can also be a pinned port that fell or a port also in use in another worktree. **Show** filters the list to it and **Stop it** stops it. The rail count and the Now chip say the same in one line. Nothing pops up and nothing plays a sound.
+
+With nothing running the page says **Nothing is running.** It works on macOS and Linux.
 
 ### Copy settings from another workspace
 
@@ -267,17 +264,28 @@ This part is for contributors and agents who change the feature.
 - Sessions popover: `SessionsPopover` (`features/workspace/components/SessionsPopover/`) reads the groups of `useSessionOrder`, filters them with `sessionsShownOf`, and registers `sessions.toggle` (⌘B). The pin calls `pinSession` or `unpinSession`; `index.test.tsx` covers a failed write. A row's count is `useSessionMoveCount`, the `needsYouOf` of the Board for that one session. `index.test.tsx` covers each case.
 - Sessions dots: the trigger carries no dot, since Needs you has one source, the Board badge (`useNowSessions().attention`). A row's dot is `switcherDotOf`: `warning` when `attentionCountOf` counts the session and none of its reasons is `danger`, `info` while it runs. `SessionsRow` draws it as a `StatusMark` dot with the state's words as its label, else the row keeps its own mark (`SessionsPopover/index.test.tsx`, `surfaces/session-marks.test.tsx`, `bitbucket-page.rows.tsx`).
 - Sessions card: `SessionsCard` sits beside the popover, anchored to its trigger. It reads `sessionsCardPhase` from `store/slices/sessions-card/`. `hydrateSessionsCard` runs at boot after `hydrateChangelogSeen`. A saved `shell.sessionsCardClosed` gives `closed`. A fresh install, with no seen release, gives `closed` and saves it best effort. Otherwise the phase is `open`. Opening Sessions calls `closeSessionsCard`, which saves through `commitAfterConfirm` and sets `closed` only after the save. A failed save keeps the card and reports the error, and the next open retries, one save at a time. A read that answers after the close never reopens it. A window that regains focus re-reads the setting, so a close saved elsewhere closes this card too. `SessionsPopover/index.test.tsx` and `store/slices/sessions-card/index.test.ts` cover each case.
-- Ports panel: `monitoringDrawerRegistration` renders `LazyMonitoringDrawer`, which loads `MonitoringDrawer` on first open; it shares `MonitoringSections` with `MonitoringPage`. `toggleRailTool` toggles the workspace drawer, and `UNSAVED_DRAWER_KINDS` excludes it from saved layouts. `ToolRailFrame` feeds `toolCountOf` and `portsFactOf` from `monitoringSignalOf`, and the Now pill reads the same function; the left rail has no Ports signal. The Monitor is a side panel (`DRAWER_KINDS`, `place` row, `rowMin` 180). `MonitoringDrawer` measures its body and `portColumnsOf` picks `full`, `compact` or `narrow` columns, handed to every row through `PortColumnsContext`. A scan that answers nothing is an error that keeps the old snapshot (`createMonitorRefresh`). `monitorPanel.test.tsx` and `SessionTools/index.test.tsx` cover the panel and rail.
-- Port columns: `full` starts at 800 pixels and `compact` at 600. Each start is the sum of the minimums in its `PORT_GRIDS` template. A flexible track never shrinks below its minimum. A cell cut by `truncate` keeps its text in a `title`. `ColumnHeader` is opaque (`bg-panel-surface`) and sticks below the pinned head when the scroller reaches under it (`data-under-pinned`). `portGrid.test.ts` checks the sums and `MonitoringPanel.test.tsx` covers 384, 480 and 640.
+- Monitoring panel: `monitoringDrawerRegistration` renders `LazyMonitoringDrawer`, which loads `MonitoringDrawer` on first open. The drawer and `MonitoringPage` both draw `MonitoringPane`.
+- Monitoring drawer: `toggleRailTool` toggles the workspace drawer, and `UNSAVED_DRAWER_KINDS` excludes it from saved layouts. The Monitor is a side panel (`DRAWER_KINDS`, `place` row, `rowMin` 180).
+- Cut cells: `MonitorItemName` and `MonitorItemRow` put the name and the command in a `Tooltip`, never a native `title` (`MonitoringPane/index.test.tsx` covers the name).
+- Monitoring signal: `ToolRailFrame` feeds `toolCountOf` and `portsFactOf` from `monitoringSignalOf` and `monitoringAttentionOf`. The Now chip reads the same two, and the left rail has no Monitoring signal.
+- Fit columns: `FitColumns` (`packages/ui`) keeps the columns of `MONITOR_COLUMNS` whose minimum widths, gaps and edges fit, and drops the lowest priority first. Every row reads the same set through `FitRow` (`MonitoringPanel.test.tsx` covers 900, 520, 440, 380 and 320).
+- Scan errors: a scan that answers nothing is an error that keeps the old snapshot (`createMonitorRefresh`). `MonitoringPane/index.test.tsx` and `SessionTools/index.test.tsx` cover the pane and rail.
+- Groups and totals: `useMonitorBoard` reads `monitorItemsOf` rows through `sessionGroupsOf` and `monitoringTotalsOf`. The CPU and memory history is the 60 reading ring in `monitorHistory`.
+- Disk: `monitor_disk` answers through `useMonitorDisk`, refreshed on mount and every 5 minutes. A group with no measure shows none.
+- Stop wait: `scheduleStop` (`store/slices/monitoring/scheduleStop.ts`) records a `PendingStop` in `monitorPendingStops` and arms one timer per pid (`stopTimers.ts`) for `STOP_WAIT_MS` (5000). A second stop of the same pid is ignored.
+- Stop ends: `cancelStop` clears the timer and the entry, and `stopNow` fires it at once. Agent ledger kinds (turn, chat, planner, summary) skip the wait. `monitorLastStop` is set only after the process is gone.
+- Row requests: Force stop and Show command line are window events (`PORT_FORCE_EVENT`, `PORT_COMMAND_EVENT`) that the row listens to through `useRowRequests`. `port.stop.test.ts`, `MonitoringPage.test.tsx` and `MonitoringPane/index.test.tsx` cover the wait, Cancel, Stop now, the refusal and the group stop.
+- Attention: `monitoringAlertsOf` returns the alerts in the order hot, stuck, memory, conflict, pin down. The thresholds are in `MONITORING_ALERT_THRESHOLDS` (`hotReadings` 36 at 5 seconds, `memoryBytes` 2 GB).
+- Attention readers: `monitoringAttentionOf` feeds the rail and the Now chip from the store, so it never reports stuck. `useMonitoringAlerts` feeds the pane and adds it from the idle counts. `alertSummaryOf` writes the chip line and `alertTextOf` the pane line.
 - Dock fold: next the solver folds one cell at a time into its nearest neighbor (`foldStatesOf`). The order is `dockFoldOrderOf`: least recently focused first, a tool with activity last (`dockBusyKindsOf`: a terminal that needs attention, a pinned port that is down). A fold is derived at render and never written. `dockFoldOrderOf.test.ts` covers the order.
 - Terminal in the dock: `TerminalDrawerBody` has no row of its own: the dock head carries one tab per terminal (`TerminalHeadTabs`), and the `TerminalScopePicker` chip and the Run menu sit at the head's end. The chip's menu lists one place per `mountId` from `worktreeTabsOf`, attached and on disk, and a pick opens through `openSessionTerminal`, which reuses the live shell at that folder. `TerminalDrawer/index.test.tsx` and `worktreeTabsOf.test.ts` cover each case.
 - Command strip: `TerminalCommandSuggestion` keeps the first `run-failing-test` or `next-script` move of the track on screen (`terminalCommandMoveOf`). `commandRunOf` decides run or type, and only then it mounts `TerminalCommandRunner`. Typed text comes from `promptTextOf`: a cd to its folder first, never a return at the end. It writes only to the terminal on screen, and Add to prompt is off while that shell is busy or ended. It runs through the same runner as Next, so Not now has Undo. `TerminalCommandSuggestion/index.test.tsx`, `commandRunOf.test.ts` and `terminalCommandMoveOf.test.ts` cover each case.
 - Dock grid per session: `useWindowLayout` starts `useSessionDockGrid`, which saves the layout of the open session and lays it onto the open tools on entry. The rules and the failure table live in [home-and-drawer.md](../navigation/home-and-drawer.md#the-grid-saved-on-the-session). `watchSessionDockGrid.test.ts` covers each case.
-- Page memory: the `monitoring-view` slice (`store/slices/monitoring-view/`) holds the Ports search text and open folds (`monitoringViews`) and the Terminal Archived fold (`terminalArchivedOpen`). Both are stored per workspace, and every write names its workspace.
+- Page memory: the `monitoring-view` slice (`store/slices/monitoring-view/`) holds the Monitoring search text and open folds (`monitoringViews`) and the Terminal Archived fold (`terminalArchivedOpen`). Both are stored per workspace, and every write names its workspace.
 - Process folds: a fold on a process is keyed `proc:<pid>:<birthId>:...` (`processFoldKey`); `birthId` is the native birth time (macOS seconds and microseconds, Linux boot time and start ticks). `startedAt` stays milliseconds for display. A reused pid starts closed. A failed lookup (another user's process) gives a null `birthId`. The key then uses the pid and the command line. The fold is pruned only when the pid disappears. A full snapshot drops the keys of processes it no longer lists (`pruneProcessFolds`, called from `createMonitorRefresh`).
 - Scroll: `useScrollMemory` keys it `monitoring:<workspace>:<target>`, so the full list and each branch keep their own position.
 - Address: `{ kind: 'monitoring', target: { workspaceId, projectId, branch } }` in `store/slices/navigation/studio.ts`. The same branch name in another workspace or repository never matches.
 - Ledger: every spawn records `agentId`, `runId` (the workflow run), `mountId` and the `branch` read from the worktree HEAD at spawn (`proc/ledger.rs`, `proc/git_head.rs`). Terminals and scripts take `mountId` from the session mount that holds their folder (`ledger::mount_id_in`). In memory only, no table. `process_ledger_list` reads each row at its mount's current folder (`session_worktrees` by `mountId`, else the recorded folder). `branchPath` says where the branch was confirmed on this read. `ledgerMountOf` prefers the recorded mount and branch over the mount's current branch, unless the ledger confirmed that branch outside the mount's current folder.
 - Branch rename: a gone branch follows a rename only through a `Branch: renamed` reflog line that names it (`git_head::renamed_to`), never through HEAD. The line must be dated at or after the process start, from a name not recreated since. It must sit after the reflog line seen at spawn (`git_head::reflog_mark`). The rename chain in that reflog must end at its own name. When no reflog still holds the spawn line (pruned or rewritten), the plain lookup without the spawn line runs instead. Without such a line the recorded name stays. The lookup runs with the ledger unlocked, reads each reflog back to the start only, and is cached until the ref folders change.
-- Opened by: `branchHomeOf` finds the live mount of the same session and project that has the recorded branch checked out, or none, and a removed worktree is never a link. `usePortOwnerChain` resolves names, `ownerChainOf` builds the links, `runTitleOf` is shared with the run page title. Branch page ports: `BranchRunningPorts` sits on the header meta line after the branch facts, `runningHereOf` over `selectPortRows`. The header shows a status dot and `n running`; its hover card (`HoverCard`) lists each port, opened through `PortLinkButton` and `openWebLink`. `useMonitorPolling` takes `isEnabled` (the Branch page passes `isActive`) and every caller joins one shared interval in `joinMonitorPoll`, so Ports and the Branch page never poll twice.
+- Polling: `useMonitorPolling` takes `isEnabled`, and every caller joins one shared interval in `joinMonitorPoll`.
 - Ownership: `ownedMountsOf` merges `sessionMounts` with the hydrated `sessionProjectMounts`, and `selectPortRows` and the page both read it. `mountContaining` maps a process or terminal to the mount whose worktree holds its path (cwd included) and never matches a null path.

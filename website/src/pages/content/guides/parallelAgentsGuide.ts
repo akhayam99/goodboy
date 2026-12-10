@@ -42,13 +42,13 @@ export const PARALLEL_AGENTS_GUIDE = {
       heading: 'What breaks first when agents run in parallel',
       paragraphs: [
         "Shared files break first, and a worktree for each branch fixes that. Two branches that change the same lines still conflict when they merge. Merge in order stops at the first pull request it can't merge and says why. A conflict goes to the Lead, which resolves the rebase.",
-        'Ports come next. Two agents that start a dev server on the same port block each other. The Ports panel lists which ports are taken and by whom, and warns when a port is also open in another worktree.',
+        'Ports come next. Two agents that start a dev server on the same port block each other. The Monitoring panel lists which ports are taken and by whom, and warns when a port is also open in another worktree.',
         "A database or a service is shared too. A worktree isolates files, and Goodboy doesn't copy your database or your services. If your tasks write to a database, point each agent at its own test data.",
         'Reviewing is the next limit. Ten finished branches are ten pull requests to read. The In review lane shows them in one place, and nothing merges until you say so.',
         'Cost comes last and builds quietly. Every session has its own limit, and a limit that only warns caps nothing, so choose Pause when you walk away.',
       ],
       links: [
-        { label: 'Ports', href: `${SITE.doc('workspace')}#ports` },
+        { label: 'Monitoring', href: `${SITE.doc('workspace')}#ports` },
         { label: 'Git worktrees for coding agents', href: SITE.guides.worktrees },
         { label: 'Control coding agent costs', href: SITE.guides.costs },
       ],

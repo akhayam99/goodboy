@@ -3,6 +3,7 @@ import type { IconGlyph } from '../icons';
 import { cn } from '../cn';
 import { DISABLED } from '../disabledStyle';
 import { FOCUS_RING } from '../focusRing';
+import { PRESS_MOTION } from '../pressMotion';
 import { ICON_SIZE, iconWeightOf } from '../iconSize';
 import { tintClasses, type Tone } from '../tint';
 import { Tooltip, type TooltipSide } from './Tooltip';
@@ -78,7 +79,8 @@ export const IconButton = ({
         className={cn(
           'inline-flex shrink-0 items-center justify-center rounded-md',
           ICON_BUTTON_SIZE_CLASSES[size],
-          'text-muted-foreground motion-safe:transition-colors',
+          'text-muted-foreground',
+          PRESS_MOTION,
           variant === 'outline'
             ? 'border border-border-soft hover:border-border hover:bg-hover'
             : 'border border-transparent hover:bg-hover',

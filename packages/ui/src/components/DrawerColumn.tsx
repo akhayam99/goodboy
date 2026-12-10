@@ -176,7 +176,7 @@ export const DrawerColumn = ({
           className={cn(
             'flex min-h-0 shrink-0 justify-end',
             asideFrameClass,
-            'duration-200 ease-enter',
+            'duration-base ease-enter',
           )}
         >
           <div

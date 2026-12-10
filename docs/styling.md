@@ -917,7 +917,7 @@ reaches them without a hover. Every verb is also in the row's registry menu on
 right click and Shift+F10. Write the reveal as `row-actions`, never as
 `opacity-0` with `group-hover:opacity-100`: `no-hover-only-actions.test.ts`
 counts the second form. A status the user must see (Stopping, Force stop) is
-not a verb and sits outside the reveal. `MonitoringStudio/ActionsCell.tsx` is
+not a verb and sits outside the reveal. `MonitoringStudio/MonitorItemActions.tsx` is
 the reference.
 
 In the Projects card of the rail, every trailing element (the card plus, the

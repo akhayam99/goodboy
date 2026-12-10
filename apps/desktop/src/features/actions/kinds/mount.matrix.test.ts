@@ -35,7 +35,6 @@ const facts = (overrides: Partial<MountFacts>): MountFacts => ({
   rebaseConflict: null,
   autoBlockedReason: null,
   comments: 0,
-  canStartTurnsHere: false,
   isScribeWriting: false,
   blockers: [],
   editors: [],
@@ -52,7 +51,7 @@ const TOOLS = [
 const COPIES = ['mount.copyBranch menu', 'mount.copyPath menu'];
 const CLOSE = ['mount.close menu', 'mount.closeKeepFolder menu'];
 const ADD_TASK = 'mount.putTaskOnBranch chip';
-const HISTORY = ['mount.rewriteHistory menu', 'mount.switchBranch chip', ADD_TASK];
+const HISTORY = ['mount.rewriteHistory menu', ADD_TASK];
 const WITH_PR = ['mount.openPullRequest inline', 'mount.openDiff inline'];
 const DIRTY_2 = "2 files have changes that aren't committed. Commit or stash them first.";
 
@@ -127,7 +126,6 @@ const STATES: ReadonlyArray<{
       ...TOOLS,
       `mount.rebase inline (${DIRTY_2})`,
       `mount.rewriteHistory menu (${DIRTY_2})`,
-      'mount.switchBranch chip (The 2 uncommitted changes would follow you. Commit or discard them first.)',
       ADD_TASK,
       ...COPIES,
       ...CLOSE,
@@ -160,7 +158,6 @@ const STATES: ReadonlyArray<{
     expected: [
       'mount.openPullRequest inline',
       ...TOOLS,
-      'mount.switchBranch chip',
       ADD_TASK,
       ...COPIES,
       'mount.cleanUp inline',
@@ -180,16 +177,8 @@ const STATES: ReadonlyArray<{
       requestNumber: null,
       requestProvider: null,
       ahead: 0,
-      canStartTurnsHere: true,
     }),
-    expected: [
-      ...TOOLS,
-      'mount.switchBranch chip',
-      ADD_TASK,
-      'mount.startTurnsHere menu',
-      ...COPIES,
-      ...CLOSE,
-    ],
+    expected: [...TOOLS, ADD_TASK, ...COPIES, ...CLOSE],
   },
   {
     name: 'Worktree closed, files kept',

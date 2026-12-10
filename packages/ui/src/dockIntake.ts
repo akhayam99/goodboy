@@ -17,8 +17,14 @@ export type DockIntakeStart = DockDragStart & {
   readonly intake: DockIntake;
 };
 
+export type DockIntakeLift = {
+  readonly intake: DockIntake;
+  readonly element: HTMLElement;
+};
+
 export type DockIntakeSource = {
   readonly start: (params: DockIntakeStart) => void;
+  readonly lift: (params: DockIntakeLift) => void;
 };
 
 export const DockIntakeContext = createContext<DockIntakeSource | null>(null);

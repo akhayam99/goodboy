@@ -1,8 +1,8 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react';
-import { Button, Checkbox, FieldError, ICON_SIZE, Kbd } from '@goodboy/ui';
-import { CornerDownLeft, Pencil } from '@goodboy/ui/icons';
+import { FieldError, ICON_SIZE, KeyFooter, type KeyFooterHint } from '@goodboy/ui';
+import { Pencil } from '@goodboy/ui/icons';
 import type { WorkspaceId } from '@goodboy/types';
-import { CAPTURE_EXAMPLES } from '../../captureExamples';
+import { CaptureKindControl } from './CaptureKindControl';
 import { CapturePreview } from './CapturePreview';
 import { CaptureRecent } from './CaptureRecent';
 import { useCaptureComposer } from './useCaptureComposer';
@@ -18,6 +18,12 @@ type KeyParams = {
 };
 
 const PLACEHOLDER = 'Jot a todo, a note or a reminder';
+
+const HINTS: ReadonlyArray<KeyFooterHint> = [
+  { keys: '↵', label: 'Save' },
+  { keys: '⇥', label: 'Change kind' },
+  { keys: 'esc', label: 'Close' },
+];
 
 export const CapturePopover = ({ workspaceId, onSaved, onOpenList }: Props) => {
   const composer = useCaptureComposer({ workspaceId, onSaved });
@@ -40,9 +46,9 @@ export const CapturePopover = ({ workspaceId, onSaved, onOpenList }: Props) => {
   };
 
   return (
-    <div data-capture-popover="" className="flex w-full flex-col gap-tight p-default">
-      <div className="flex items-center gap-2">
-        <Pencil size={ICON_SIZE.row} aria-hidden className="shrink-0 text-muted-foreground" />
+    <div data-capture-popover="" className="flex w-full flex-col gap-tight px-tight">
+      <div className="flex h-14 shrink-0 items-center gap-tight px-default">
+        <Pencil size={ICON_SIZE.control} aria-hidden className="shrink-0 text-muted-foreground" />
         <input
           ref={inputRef}
           type="text"
@@ -52,56 +58,24 @@ export const CapturePopover = ({ workspaceId, onSaved, onOpenList }: Props) => {
           placeholder={PLACEHOLDER}
           aria-label={PLACEHOLDER}
           aria-describedby="capture-preview"
-          className="min-w-0 flex-1 bg-transparent text-ui text-foreground outline-none placeholder:text-faint-foreground"
+          spellCheck={false}
+          autoComplete="off"
+          className="h-full min-w-0 flex-1 bg-transparent text-body text-foreground placeholder:text-faint-foreground focus-visible:outline-none!"
         />
+        <CaptureKindControl kind={composer.draft.kind} onChange={composer.setKind} />
       </div>
-      <FieldError id="capture-error" error={composer.error} />
-      <div id="capture-preview">
-        <CapturePreview draft={composer.draft} links={composer.links} now={composer.now} />
-      </div>
-      {composer.text === '' ? (
-        <div className="flex flex-wrap gap-2">
-          {CAPTURE_EXAMPLES.map((example) => (
-            <Button
-              key={example}
-              size="xs"
-              variant="quiet"
-              onClick={() => {
-                composer.setExample(example);
-                inputRef.current?.focus();
-              }}
-            >
-              {example}
-            </Button>
-          ))}
-        </div>
+      <CapturePreview
+        text={composer.text}
+        draft={composer.draft}
+        links={composer.links}
+        now={composer.now}
+        onUnlinkCall={() => composer.setCallLinked(false)}
+      />
+      <FieldError id="capture-error" error={composer.error} className="px-default" />
+      {composer.text.trim() === '' ? (
+        <CaptureRecent workspaceId={workspaceId} now={composer.now} onOpenList={onOpenList} />
       ) : null}
-      {composer.call === null ? null : (
-        <Checkbox
-          checked={composer.isCallLinked}
-          onChange={composer.setCallLinked}
-          label={`Link new lines to ${composer.call.title}`}
-        />
-      )}
-      <CaptureRecent workspaceId={workspaceId} />
-      <div className="flex items-center gap-2 text-meta text-faint-foreground">
-        <Button size="xs" variant="quiet" onClick={onOpenList}>
-          Open your list
-        </Button>
-        <span className="flex-1" />
-        <span className="flex items-center gap-1">
-          <Kbd look="inline" aria-hidden>
-            <CornerDownLeft size={ICON_SIZE.row} aria-hidden />
-          </Kbd>
-          save
-        </span>
-        <span className="flex items-center gap-1">
-          <Kbd look="inline" aria-hidden>
-            Tab
-          </Kbd>
-          change kind
-        </span>
-      </div>
+      <KeyFooter hints={HINTS} />
     </div>
   );
 };

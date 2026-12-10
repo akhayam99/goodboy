@@ -23,14 +23,14 @@ const runOwnStop = async ({ get, route }: OwnStopParams): Promise<void> => {
 };
 
 export const stopGoodboyRow = (set: SetFn, get: GetFn) => {
-  return async ({ spawnId }: StopGoodboyRowParams): Promise<void> => {
+  return async ({ spawnId, birthId }: StopGoodboyRowParams): Promise<void> => {
     const entry = get().monitorLedger.find((row) => row.spawnId === spawnId);
     if (entry === undefined) {
       return;
     }
     const route = goodboyStopRoute({ entry, state: get() });
     if (route.kind === 'process') {
-      await get().stopProcess({ pid: route.pid, isForced: false });
+      await get().stopProcess({ pid: route.pid, isForced: false, birthId });
       return;
     }
     set(settleStopping({ pid: entry.pid, progress: 'stopping' }));

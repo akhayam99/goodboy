@@ -102,7 +102,7 @@ Branch lens only marks one row current (`isOpened`: the mount the Branch page sh
 ### The row menu
 
 One menu per branch row, the mount registry for that worktree (`useMountRowMenu`,
-the Overview tile's verbs): Switch branch…, Link work to this branch, Copy branch
+the Overview tile's verbs): Link work to this branch, Copy branch
 name, Copy path, Open in editor, Close branch and the rest.
 
 - The `⋯` (`MountRowMenuButton`, named `<project> · <branch> actions`), a right click
@@ -110,7 +110,7 @@ name, Copy path, Open in editor, Close branch and the rest.
 - The `⋯` sits in a `row-actions` cell (`data-worktree-actions`): empty at rest on a
   row that is not current, shown on hover, focus and while open, always on the
   current row; the cell keeps its 24px so chips line up.
-- The branch switch and Link work anchors open beside the row (`BranchRowAnchors`).
+- The Link work anchor opens beside the row (`BranchRowAnchors`).
   The per-state rows are in [lens-surfaces.md](lens-surfaces.md#five-rows-in-a-menu).
 
 ## Rebase all

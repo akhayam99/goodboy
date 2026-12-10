@@ -79,7 +79,8 @@ layer only.
   holds a layer while open, so Esc inside a studio closes the popover, keeps the
   studio and gives focus back to the trigger. The image lightbox, a history drag,
   the quick actions popover and the artifact page's back-to-list Esc register the
-  same way.
+  same way. So do the find bar and a list holding a selection: Esc closes a menu
+  above them first.
 - A later layer sits above an earlier one. A layer inside a parked drawer is
   suspended while the studio is open and keeps its place.
 - A focused field may claim Esc first with `preventDefault`, and the stack leaves

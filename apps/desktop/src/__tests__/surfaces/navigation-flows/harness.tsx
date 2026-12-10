@@ -331,7 +331,7 @@ export const settle = async (rounds = 4): Promise<void> => {
 export const pressBoardKey = async (): Promise<void> => {
   const anchor = await screen.findByRole('button', { name: /^Search or run \(/ });
   anchor.focus();
-  pressShortcut({ id: 'session.board' });
+  pressShortcut({ id: 'place.2' });
   await settle();
 };
 

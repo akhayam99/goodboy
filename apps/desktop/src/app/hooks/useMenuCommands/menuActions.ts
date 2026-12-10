@@ -7,6 +7,8 @@ import { openSessionTerminalHere } from '../../../features/terminal/openSessionT
 import { openWorkspaceTerminal } from '../../../features/terminal/openWorkspaceTerminal';
 import { toggleBrowserDock } from '../../../features/browser/toggleBrowserDock';
 import { NAMES } from '../../../shared/utils/names';
+import { dispatchWindowEvent } from '../../../shared/lib/dispatchWindowEvent';
+import { openReportSheet } from '../../../features/bug-report/openReportSheet';
 import { openNewWorkspace } from '../../../features/workspace/openNewWorkspace';
 
 type MenuAction = {
@@ -79,6 +81,11 @@ export const MENU_ACTIONS = {
     run: inWorkspace({ run: () => toggleBrowserDock({ isToggle: true }) }),
   },
   'menu.resetPanels': { label: NAMES.resetPanelLayout, run: resetPanelLayout },
+  'menu.reloadApp': {
+    label: 'Reload Goodboy',
+    run: () => dispatchWindowEvent({ name: 'goodboy:reload-app' }),
+  },
+  'menu.reportBug': { label: 'Report a bug', run: () => openReportSheet() },
   'menu.guide': destinationAction({ id: 'guide', isGuarded: false }),
   'menu.whatsNew': destinationAction({ id: 'whatsNew' }),
 } as const satisfies Readonly<Record<string, MenuAction>>;

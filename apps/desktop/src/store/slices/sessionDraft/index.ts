@@ -3,6 +3,7 @@ import { discardSessionDraft } from './discardSessionDraft';
 import { hydrateSessionDraft } from './hydrateSessionDraft';
 import { openSessionDraft } from './openSessionDraft';
 import { patchSessionDraft } from './patchSessionDraft';
+import { resetSessionDraft } from './resetSessionDraft';
 import { startBlankSession } from './startBlankSession';
 import { startSessionFromDraft } from './startSessionFromDraft';
 import type { SliceDeps } from '../../slice-types';
@@ -13,6 +14,7 @@ export const createSessionDraftSlice = ({ set, get }: SliceDeps) => {
     patchSessionDraft: patchSessionDraft(set, get),
     closeSessionDraft: closeSessionDraft(get),
     discardSessionDraft: discardSessionDraft(set, get),
+    resetSessionDraft: resetSessionDraft({ set }),
     hydrateSessionDraft: hydrateSessionDraft({ set, get }),
     startSessionFromDraft: startSessionFromDraft(set, get),
     startBlankSession: startBlankSession(set, get),

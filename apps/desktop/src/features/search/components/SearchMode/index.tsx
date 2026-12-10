@@ -4,9 +4,8 @@ import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecover
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
-import { Button, ScrollFade, EmptyState } from '@goodboy/ui';
+import { Button, EmptyLine, ScrollFade } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
-import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
 import { openLink } from '../../../open/openLink';
 import { useWorkspaceIssueLookup } from '../../../integrations/hooks/useWorkspaceIssueLookup';
 import { lookupStatuses } from '../../../integrations/issueCode/lookupCopy';
@@ -285,29 +284,23 @@ export const SearchMode = ({
             ))}
           </ul>
           {showEmpty ? (
-            <EmptyState
-              size="section"
-              icon={CONCEPT_ICONS.search}
-              tone={CONCEPT_TONE.search}
-              title={
-                isEmptyQuery
-                  ? `Nothing indexed ${scopeName} yet`
-                  : `Nothing matches “${text.trim()}” ${scopeName}`
-              }
-              description={
-                results.hasFailed
+            <div className="flex flex-col px-default pt-default">
+              <EmptyLine
+                action={
+                  scope.kind === 'all' ? undefined : (
+                    <Button variant="ghost" size="sm" onClick={() => setScope({ kind: 'all' })}>
+                      Search everywhere
+                    </Button>
+                  )
+                }
+              >
+                {results.hasFailed
                   ? "Search couldn't read its index. Try again, or rebuild it in Settings."
-                  : undefined
-              }
-              action={
-                scope.kind === 'all' ? undefined : (
-                  <Button variant="ghost" size="sm" onClick={() => setScope({ kind: 'all' })}>
-                    Search everywhere
-                  </Button>
-                )
-              }
-              className="justify-center"
-            />
+                  : isEmptyQuery
+                    ? `Nothing indexed ${scopeName} yet.`
+                    : `Nothing matches “${text.trim()}” ${scopeName}.`}
+              </EmptyLine>
+            </div>
           ) : null}
         </ScrollFade>
         {selectedHit === null || selectedTarget === null ? null : (

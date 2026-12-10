@@ -1,8 +1,10 @@
 import { hidePort } from './hidePort';
 import { loadWatchedPorts } from './loadWatchedPorts';
 import { pinPort } from './pinPort';
+import { createMonitorDisk } from './createMonitorDisk';
 import { createMonitorRefresh } from './createMonitorRefresh';
 import { recordOrphansSwept } from './recordOrphansSwept';
+import { scheduleStop } from './scheduleStop';
 import { showHiddenPorts } from './showHiddenPorts';
 import { stopGoodboyRow } from './stopGoodboyRow';
 import { stopLeftovers } from './stopLeftovers';
@@ -14,6 +16,8 @@ import type { SliceDeps } from '../../slice-types';
 export const createMonitoringSlice = ({ set, get }: SliceDeps) => {
   return {
     ...createMonitorRefresh({ set, get }),
+    ...createMonitorDisk({ set, get }),
+    ...scheduleStop({ set, get }),
     loadWatchedPorts: loadWatchedPorts(set, get),
     pinPort: pinPort({ set, get }),
     unpinPort: unpinPort({ set, get }),

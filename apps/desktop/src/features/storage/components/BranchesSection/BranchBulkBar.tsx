@@ -1,15 +1,9 @@
 import { useState } from 'react';
-import { TriangleAlert, Trash2 } from '@goodboy/ui/icons';
+import { Trash2 } from '@goodboy/ui/icons';
 import type { ProjectId } from '@goodboy/types';
-import {
-  Checkbox,
-  FLOATING_SURFACE,
-  ICON_SIZE,
-  SelectionBar,
-  SelectionConfirm,
-  cn,
-} from '@goodboy/ui';
+import { Checkbox, FLOATING_SURFACE, ICON_SIZE, cn } from '@goodboy/ui';
 
+import { BulkSelectionBar } from '../../../../shared/components/BulkSelectionBar';
 import { pluralize } from '../../../../shared/utils/pluralize';
 import { branchCount } from '../../branches/branchCopy';
 import {
@@ -73,10 +67,10 @@ export const BranchBulkBar = ({
       : `Delete ${branchCount(count)} and ${pluralize(lostCommits, 'commit')}`;
 
   return (
-    <SelectionBar
-      placement="sticky"
+    <BulkSelectionBar
       count={count}
       total={total}
+      isBusy={isBusy}
       verbs={[
         {
           id: 'delete',
@@ -108,40 +102,33 @@ export const BranchBulkBar = ({
       }
       onClear={onClear}
       onSelectAll={onSelectAll}
-      clearShortcut="selection.clear"
-      selectAllShortcut="selection.all"
-      onDismissConfirm={onCancel}
+      onCancel={onCancel}
       confirm={
-        isConfirming && count > 0 ? (
-          <SelectionConfirm
-            role="danger"
-            icon={<TriangleAlert size={ICON_SIZE.row} aria-hidden />}
-            title={title}
-            description="Kept for 14 days so you can restore one."
-            confirmLabel={confirmLabel}
-            isBusy={isBusy}
-            onConfirm={() => onConfirm({ alsoOrigin: alsoOrigin && originEligible > 0 })}
-            onCancel={onCancel}
-            note={
-              unmerged.length === 0 ? null : (
-                <p className="text-meta text-warning">
-                  {unmerged.length === 1 ? "1 isn't merged" : `${unmerged.length} aren't merged`}:{' '}
-                  {lostCommits === 1 ? '1 commit exists' : `${lostCommits} commits exist`} only in
-                  these branches.
-                </p>
-              )
+        isConfirming
+          ? {
+              title,
+              description: 'Kept for 14 days so you can restore one.',
+              confirmLabel,
+              onConfirm: () => onConfirm({ alsoOrigin: alsoOrigin && originEligible > 0 }),
+              note:
+                unmerged.length === 0 ? null : (
+                  <p className="text-meta text-warning">
+                    {unmerged.length === 1 ? "1 isn't merged" : `${unmerged.length} aren't merged`}:{' '}
+                    {lostCommits === 1 ? '1 commit exists' : `${lostCommits} commits exist`} only in
+                    these branches.
+                  </p>
+                ),
+              children:
+                originEligible === 0 ? null : (
+                  <Checkbox
+                    checked={alsoOrigin}
+                    onChange={setAlsoOrigin}
+                    disabled={isBusy}
+                    label={`Also delete ${originEligible} on origin`}
+                  />
+                ),
             }
-          >
-            {originEligible === 0 ? null : (
-              <Checkbox
-                checked={alsoOrigin}
-                onChange={setAlsoOrigin}
-                disabled={isBusy}
-                label={`Also delete ${originEligible} on origin`}
-              />
-            )}
-          </SelectionConfirm>
-        ) : null
+          : null
       }
     />
   );

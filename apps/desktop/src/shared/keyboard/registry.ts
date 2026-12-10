@@ -62,7 +62,13 @@ export const SHORTCUTS = {
     yieldsToText: true,
   },
   'palette.open': { combo: 'cmd+KeyK', label: 'Search or run', plane: 'app', group: 'general' },
-  'search.open': { combo: 'cmd+KeyF', label: 'Search', plane: 'app', group: 'general' },
+  'find.view': { combo: 'cmd+KeyF', label: 'Find', plane: 'app', group: 'general' },
+  'search.open': {
+    combo: 'cmd+shift+KeyF',
+    label: 'Search everything',
+    plane: 'session',
+    group: 'general',
+  },
   'settings.open': { combo: 'cmd+Comma', label: 'Settings', plane: 'app', group: 'general' },
   'settings.shortcuts': {
     combo: 'cmd+Slash',
@@ -71,20 +77,7 @@ export const SHORTCUTS = {
     group: 'general',
   },
   'session.new': { combo: 'cmd+KeyN', label: 'New session', plane: 'app', group: 'general' },
-  'report.open': {
-    combo: 'cmd+KeyI',
-    offMacCombo: 'ctrl+shift+KeyI',
-    label: 'Report a bug',
-    plane: 'app',
-    group: 'general',
-  },
   'view.reload': { combo: 'cmd+KeyR', label: 'Reload', plane: 'app', group: 'general' },
-  'app.reload': {
-    combo: 'cmd+shift+KeyR',
-    label: 'Reload Goodboy',
-    plane: 'session',
-    group: 'general',
-  },
 
   'workspace.switcher': {
     combo: 'cmd+KeyO',
@@ -200,7 +193,6 @@ export const SHORTCUTS = {
     plane: 'lens',
     group: 'navigate',
   },
-  'session.board': { combo: 'cmd+shift+KeyH', label: 'Board', plane: 'session', group: 'navigate' },
   'terminal.studio': {
     combo: 'ctrl+Backquote',
     label: 'Show or hide Terminal',
@@ -394,13 +386,6 @@ export const SHORTCUTS = {
     family: 'terminal-tab-digit',
     scope: 'terminalPage',
   },
-  'session.terminal': {
-    combo: 'cmd+alt+KeyT',
-    offMacCombo: 'ctrl+shift+alt+KeyT',
-    label: 'Show or hide Terminal',
-    plane: 'lens',
-    group: 'session',
-  },
   'session.spawned': {
     combo: 'cmd+alt+KeyA',
     offMacCombo: 'ctrl+shift+alt+KeyA',
@@ -509,34 +494,6 @@ export const SHORTCUTS = {
     combo: 'cmd+alt+Digit1',
     offMacCombo: 'ctrl+shift+alt+Digit1',
     label: NAMES.pullRequest,
-    plane: 'lens',
-    group: 'views',
-  },
-  'lens.linear': {
-    combo: 'cmd+alt+Digit2',
-    offMacCombo: 'ctrl+shift+alt+Digit2',
-    label: 'Linear',
-    plane: 'lens',
-    group: 'views',
-  },
-  'lens.gitlab_issues': {
-    combo: 'cmd+alt+Digit4',
-    offMacCombo: 'ctrl+shift+alt+Digit4',
-    label: 'GitLab issues',
-    plane: 'lens',
-    group: 'views',
-  },
-  'lens.jira_issues': {
-    combo: 'cmd+alt+Digit5',
-    offMacCombo: 'ctrl+shift+alt+Digit5',
-    label: 'Jira issues',
-    plane: 'lens',
-    group: 'views',
-  },
-  'lens.slack_threads': {
-    combo: 'cmd+alt+Digit6',
-    offMacCombo: 'ctrl+shift+alt+Digit6',
-    label: 'Slack threads',
     plane: 'lens',
     group: 'views',
   },

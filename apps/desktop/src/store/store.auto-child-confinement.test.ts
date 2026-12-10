@@ -706,6 +706,7 @@ describe('every turn on an Auto child runs confined, from the stored delegation'
       worktreeDiffRange: async () => '',
       worktreeDiffFromMergeBase: async () => '',
       worktreeCommitRange: async () => [],
+      repoDefaultBaseBranch: async () => null,
       worktreeStatus: async () => ({ branch: 'nw/settle' }),
       worktreeRemoteHead: async () => 'remote111',
       listLiveRunIds: async () => new Set<string>(),

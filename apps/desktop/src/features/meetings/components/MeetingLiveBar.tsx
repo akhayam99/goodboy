@@ -2,17 +2,14 @@ import { Button, StatusDot } from '@goodboy/ui';
 import { actionButtonLookOf } from '../../actions/actionButtonLookOf';
 import { UnknownLinkConfirm } from '../../calendar/UnknownLinkConfirm';
 import { useMeetingBar } from '../hooks/useMeetingBar';
-import { PrepareReportActions } from '../report/PrepareReportActions';
-import type { PrepareReportView } from '../hooks/usePrepareReport';
 import type { MeetingPageDetail } from '../../../store/slices/meetings/state';
 
 type Props = {
   readonly detail: MeetingPageDetail;
-  readonly prepare: PrepareReportView;
 };
 
-export const MeetingLiveBar = ({ detail, prepare }: Props) => {
-  const { state, lines } = detail;
+export const MeetingLiveBar = ({ detail }: Props) => {
+  const { state } = detail;
   const bar = useMeetingBar({ meeting: state.meeting, minutes: state.transcriptMinutes });
   const { view } = bar;
 
@@ -49,7 +46,6 @@ export const MeetingLiveBar = ({ detail, prepare }: Props) => {
             </Button>
           );
         })}
-        {view.hasReport && lines.length > 0 ? <PrepareReportActions report={prepare} /> : null}
       </div>
       {bar.isLinkAsked && bar.link !== null ? (
         <UnknownLinkConfirm

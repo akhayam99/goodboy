@@ -167,7 +167,8 @@ session hover card after the pointer rests.
   figures has no row. With no provider connected, one **Connect a provider** row
   opens Accounts.
 - The ports row (`NowThisMacGroup`) counts `monitoringSignalOf`, the function of
-  the Ports tool, and opens Ports. It is absent until the first scan.
+  the Monitoring tool, and opens Monitoring. A second row says the worst alert of
+  `monitoringAttentionOf` ("1 process is running hot"). Both are absent until the first scan.
 - The iPhone row (`IphoneEntry`) shows the link state from `useCompanionLink`, and
   opens the iPhone settings. The switch on the iPhone page hides it.
 - Spend is not here: it lives in Impact and in the optional Home card.
@@ -233,8 +234,8 @@ Help (`app/components/ShellLeft/HelpMenu.tsx`, its dog in
 `app/components/ShellLeft/RailSignature/index.tsx`) is the Goodboy dog with the
 word **Help** under it, the last stop of the rail's arrow keys
 (`data-shell-rail-item="help"`). A click opens a menu right of the rail: Guide,
-What's new, Keyboard shortcuts and Report a bug. Report a bug shows its ⌘I chord,
-and the chord reports a bug without the menu.
+What's new, Keyboard shortcuts and Report a bug. Report a bug has no chord:
+it is in the palette too.
 
 - The dog is a 32px `BrandTile`: tile `#0b0b0d`, white dog, radius 0.28 of the
   side, mark 0.76; no ring, plate, border, glow or gradient; never inverted, the
@@ -290,7 +291,7 @@ word **Update** in `primary` on `primary-subtle`. `updateMarkOf`
 
 - Pair an iPhone lives in Settings, iPhone (`openPairDevice` lands on
   `{ scope: 'app', section: 'iphone' }`), and in the palette. Keyboard shortcuts
-  (⌘/), Report a bug (⌘I), the Guide and What's new are in the Help menu, and Help
+  (⌘/), Report a bug, the Guide and What's new are in the Help menu, and Help
   is in the menu bar too ([help.md](help.md)).
 - Every studio keeps a visible door: the flow table in
   `__tests__/surfaces/navigation-flows` gives each row that reaches a studio a
@@ -321,7 +322,7 @@ Minimize, Zoom) or a command with an id, a title-case label and an optional comb
 3. A registry shortcut id (`session.new`, `app.close`, `search.open`) replays its
    combo through the dispatcher, so a scoped owner keeps its place.
 4. Any other id runs its `MENU_ACTIONS` entry (`menuActions.ts`: Check for Updates,
-   New Terminal, New Workspace, the Go doors, Guide, What's New).
+   New Terminal, New Workspace, Reload Goodboy, Report a Bug, the Go doors, Guide, What's New).
 5. An id with neither warns once and does nothing.
 
 A new item adds a row and an id, never an event or a listener.

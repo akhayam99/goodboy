@@ -331,7 +331,7 @@
         },
         {
           "title": "Search",
-          "text": "Find a message, plan, decision, issue or branch with ⌘F, starting in the open session. The index stays on your computer.",
+          "text": "Find a message, plan, decision, issue or branch with ⇧⌘F, starting in the open session. The index stays on your computer.",
           "group": "Search and navigation",
           "also": "search",
           "shown": true
@@ -461,8 +461,8 @@
           "also": "settings"
         },
         {
-          "title": "Create report",
-          "text": "Create report sits on the Report tab and on the card of a meeting that has a transcript.",
+          "title": "Write report",
+          "text": "Write report sits at the top of the Report rail on the meeting page.",
           "group": "Meeting report",
           "also": "create report"
         },
@@ -680,8 +680,8 @@
           "shown": true
         },
         {
-          "title": "Ports",
-          "text": "See which ports are taken and by whom, a worktree or a script, terminal or agent Goodboy started, traced back to its session, run and branch. Show one branch from its Branch page. Stop what you started and clear what an earlier run left behind.",
+          "title": "Monitoring",
+          "text": "See what runs on this Mac, grouped by session, with CPU, memory and disk for each worktree. Stop a process after a short wait you can cancel, or force it, and get one line when something runs hot. Show one branch from its Branch page.",
           "group": "Workspaces and folders",
           "also": "monitoring",
           "shown": true

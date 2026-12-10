@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Trash2 } from '@goodboy/ui/icons';
 import { Button, EmptyLine, ICON_SIZE, SelectionBar, SelectionConfirm } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
+import { useToast } from '../../../../shared/components/Toast';
 import type { StorageArtifact } from '../../../../store/slices/storage/types';
 
 import { formatBytes } from '../../../../shared/utils/formatBytes';
@@ -48,10 +49,12 @@ export const ArtifactBulkDeleteBar = ({
 }: Props) => {
   const deleteStorageArtifacts = useAppStore((state) => state.deleteStorageArtifacts);
   const reportError = useAppStore((state) => state.reportError);
+  const { showToast } = useToast();
   const [isBusy, setIsBusy] = useState(false);
+  const chosen = artifacts.filter((artifact) => selected.has(artifact.id));
   const rule = `Session deleted over ${suggestAfterDays} days ago and not used for ${2 * suggestAfterDays}.`;
 
-  if (selected.size === 0) {
+  if (chosen.length === 0) {
     if (suggested.length === 0) {
       return (
         <EmptyLine className="px-2 text-meta text-faint-foreground">
@@ -77,12 +80,19 @@ export const ArtifactBulkDeleteBar = ({
     );
   }
 
-  const chosen = artifacts.filter((artifact) => selected.has(artifact.id));
-
   const onConfirm = async () => {
     setIsBusy(true);
     try {
-      const outcome = await deleteStorageArtifacts({ ids: chosen.map((artifact) => artifact.id) });
+      const outcome = await deleteStorageArtifacts({
+        ids: chosen.map((artifact) => artifact.id),
+        isSkippingKept: true,
+      });
+      if (outcome.skipped.length > 0) {
+        showToast({
+          kind: 'warning',
+          message: `${pluralize(outcome.skipped.length, 'artifact')} skipped, you chose to keep ${outcome.skipped.length === 1 ? 'it' : 'them'}.`,
+        });
+      }
       const failure = outcome.failed[0];
       if (failure !== undefined) {
         void reportError({
@@ -100,7 +110,7 @@ export const ArtifactBulkDeleteBar = ({
   return (
     <SelectionBar
       placement="sticky"
-      count={selected.size}
+      count={chosen.length}
       total={total}
       verbs={[
         {

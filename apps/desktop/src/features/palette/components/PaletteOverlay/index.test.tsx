@@ -111,7 +111,7 @@ describe('PaletteOverlay, the commands mode', () => {
 
     const chip = scopeChipOf({ label: 'Speed up the payout export for large merchants' });
     expect(tooltipTextOf({ element: chip })).toBe('Backspace removes the scope');
-    expect(screen.getByText('For this session')).toBeDefined();
+    screen.getByText('For this session');
     expect(optionNames()[0]).toBe('Open changes');
     expect(optionNames()[0]).not.toMatch(/^Message /);
     expect(optionNames()[1]).toBe('Message Implementer');
@@ -196,7 +196,7 @@ describe('PaletteOverlay, the commands mode', () => {
     );
     openIn(null);
 
-    expect(screen.getByText('Recent')).toBeDefined();
+    screen.getByText('Recent');
     const names = optionNames();
     const recentAt = names.indexOf('Speed up the payout export for large merchants');
     expect(recentAt).toBeGreaterThanOrEqual(0);
@@ -209,13 +209,13 @@ describe('PaletteOverlay, the commands mode', () => {
 
     fireEvent.keyDown(input, { key: 'ArrowRight' });
 
-    expect(screen.getByPlaceholderText('Filter actions…')).toBeDefined();
-    expect(screen.getByText('Copy and export')).toBeDefined();
-    expect(screen.getByText('Danger')).toBeDefined();
+    screen.getByPlaceholderText('Filter actions…');
+    screen.getByText('Copy and export');
+    screen.getByText('Danger');
     expect(optionNames()).toContain('Archive…');
 
     fireEvent.keyDown(input, { key: 'ArrowLeft' });
-    expect(screen.getByPlaceholderText('Search or run')).toBeDefined();
+    screen.getByPlaceholderText('Search or run');
   });
 
   it('previews the highlighted session with its facts', () => {
@@ -223,7 +223,7 @@ describe('PaletteOverlay, the commands mode', () => {
     type(input, 'pay export');
 
     const preview = screen.getByRole('complementary', { name: 'Preview' });
-    expect(within(preview).getByText('Stage')).toBeDefined();
+    within(preview).getByText('Stage');
     expect(within(preview).queryByText('Spend')).toBeNull();
   });
 
@@ -234,7 +234,7 @@ describe('PaletteOverlay, the commands mode', () => {
     type(input, 'delete');
 
     fireEvent.keyDown(input, { key: 'Enter' });
-    expect(screen.getByText('Delete session?')).toBeDefined();
+    screen.getByText('Delete session?');
     expect(deleteTask).not.toHaveBeenCalled();
 
     fireEvent.keyDown(input, { key: 'Escape' });
@@ -322,6 +322,71 @@ describe('PaletteOverlay, the commands mode', () => {
   });
 });
 
+describe('PaletteOverlay, one look for both modes', () => {
+  const dialogWidthClassOf = (): ReadonlyArray<string> =>
+    screen
+      .getByRole('dialog')
+      .className.split(' ')
+      .filter((name) => name.startsWith('max-w-'));
+
+  it('keeps one width for Commands and for Search', () => {
+    const { unmount } = render(
+      <ToastProvider>
+        <PaletteOverlay onClose={vi.fn()} />
+      </ToastProvider>,
+    );
+    const commands = dialogWidthClassOf();
+    unmount();
+    render(
+      <ToastProvider>
+        <PaletteOverlay mode="search" onClose={vi.fn()} />
+      </ToastProvider>,
+    );
+
+    expect(commands).toEqual(['max-w-(--measure)']);
+    expect(dialogWidthClassOf()).toEqual(commands);
+  });
+
+  it('shows the same footer of keys in both modes, with Close in each', () => {
+    const { input } = openIn(null);
+
+    within(screen.getByRole('list', { name: 'Keys' })).getByText('Close');
+    fireEvent.keyDown(input, { key: 'Tab' });
+
+    within(screen.getByRole('list', { name: 'Keys' })).getByText('Close');
+    expect(screen.getAllByRole('list', { name: 'Keys' })).toHaveLength(1);
+  });
+
+  it('says what did not match, then offers Ask instead and the Tab to Search', () => {
+    const { input } = openIn(null);
+
+    type(input, 'zzqxjk');
+
+    screen.getByText('Nothing matches “zzqxjk”.');
+    screen.getByText('Ask instead');
+    expect(optionNames()).toEqual(['Ask in chat']);
+    screen.getByText('Press Tab to search messages, plans and issues.');
+  });
+
+  it('says what did not match for a prefixed search that finds nothing', () => {
+    const { input } = openIn(null);
+
+    type(input, '@zzqxjk');
+
+    screen.getByText('Nothing matches “@zzqxjk”.');
+    expect(screen.queryByText('Ask instead')).toBeNull();
+    expect(screen.queryByText('Press Tab to search messages, plans and issues.')).toBeNull();
+  });
+
+  it('draws the phrase for no match only when something matched nothing', () => {
+    const { input } = openIn(null);
+
+    type(input, 'pay');
+
+    expect(screen.queryByText(/^Nothing matches/)).toBeNull();
+  });
+});
+
 describe('PaletteOverlay offers only the verbs the object state allows', () => {
   it('offers Restore and Delete on an archived session, never Archive or Review', () => {
     const { input } = openIn(ARCHIVED);
@@ -371,7 +436,7 @@ describe('PaletteOverlay offers only the verbs the object state allows', () => {
       );
     });
     const running = openIn(PAYOUT, IMPLEMENTER);
-    expect(screen.getByText('For this agent')).toBeDefined();
+    screen.getByText('For this agent');
     expect(optionNames()).toContain('Stop');
     cleanup();
 
@@ -397,7 +462,7 @@ describe('PaletteOverlay offers only the verbs the object state allows', () => {
 
     fireEvent.keyDown(input, { key: 'Enter' });
 
-    expect(screen.getByPlaceholderText('Filter actions…')).toBeDefined();
+    screen.getByPlaceholderText('Filter actions…');
     expect(optionNames().length).toBeGreaterThan(0);
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(setAgentConfig).toHaveBeenCalledOnce();
@@ -678,7 +743,7 @@ describe('PaletteOverlay on a focused commit row', () => {
 
     const chip = scopeChipOf({ label: 'Keep trailing-comma rows in the ledger-core importer' });
     expect(tooltipTextOf({ element: chip })).toBe('Backspace removes the scope');
-    expect(screen.getByText('For this commit')).toBeDefined();
+    screen.getByText('For this commit');
     expect(optionNames().slice(0, 7)).toEqual([
       'Reword',
       'Combine, drop message',
@@ -729,7 +794,7 @@ describe('PaletteOverlay on a focused commit row', () => {
     (document.activeElement as HTMLElement).blur();
     openIn(PAYOUT);
 
-    expect(screen.getByText('For this session')).toBeDefined();
+    screen.getByText('For this session');
     release();
   });
 });
@@ -744,7 +809,7 @@ describe('PaletteOverlay, Ask in chat', () => {
     expect(
       screen.getByRole('option', { name: 'Ask in chat' }).getAttribute('aria-description'),
     ).toBe('"pay export"');
-    expect(screen.getByText('Go to')).toBeDefined();
+    screen.getByText('Go to');
   });
 
   it('keeps the best match picked for a name, and Ask in chat picked for a question', () => {

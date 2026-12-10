@@ -6,6 +6,7 @@ import { BOOLEAN_PREFIXES } from './ast/booleanPrefixes.mjs';
 import { ABSOLUTE_POPOVER_RULE } from './absolutePopover.mjs';
 import { DIFF_FONT_SANS_RULE } from './diffFontSans.mjs';
 import { HAND_WRITTEN_AGE_RULE } from './handWrittenAge.mjs';
+import { MOTION_BYPASS_RULE } from './motionBypass.mjs';
 import { paramShapeLines } from './ast/paramShape.mjs';
 import { RAW_COLOR_RULE } from './rawColor.mjs';
 import { SPACING_RULES } from './spacing.mjs';
@@ -469,6 +470,7 @@ export const RULES = [
     hint: 'a value that belongs to one workspace, project or session goes in workspace_values or project_values (or a column), never in a settings key built with its id (docs/file-system.md, Where a preference lives)',
   }),
   RAW_COLOR_RULE,
+  MOTION_BYPASS_RULE,
   lineRule({
     id: 'rust-else',
     kinds: ['rust'],

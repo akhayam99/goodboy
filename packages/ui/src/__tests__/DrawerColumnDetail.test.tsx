@@ -244,7 +244,7 @@ describe('DrawerColumn with a detail panel and a tool dock', () => {
     renderFrame({ dock: null, detail: 'Artifact' });
 
     expect(panel().className).toContain('motion-safe:transition-[width]');
-    expect(panel().className).toContain('duration-200');
+    expect(panel().className).toContain('duration-base');
     expect(group()?.className).toContain('motion-safe:transition-[width]');
     expect(group()?.className).toContain('ease-enter');
   });

@@ -2,17 +2,22 @@ import { Band } from '@goodboy/ui';
 import type { ShortcutGroup } from '../../../../shared/keyboard/registry';
 import { ShortcutRowKeys } from './ShortcutRowKeys';
 import { SHORTCUT_GROUP_LABEL } from './shortcutGroupLabel';
-import { groupWhere, shortcutRows } from './shortcutRows';
+import { groupWhere, shortcutRowsMatching } from './shortcutRows';
 import type { ShortcutRecorder } from './useShortcutRecorder';
 
 type Props = {
   readonly group: ShortcutGroup;
+  readonly query: string;
   readonly overrides: Readonly<Record<string, string>>;
   readonly recorder: ShortcutRecorder;
 };
 
-export const ShortcutGroupSurface = ({ group, overrides, recorder }: Props) => {
+export const ShortcutGroupSurface = ({ group, query, overrides, recorder }: Props) => {
   const sharedWhere = groupWhere({ group });
+  const rows = shortcutRowsMatching({ group, query });
+  if (rows.length === 0) {
+    return null;
+  }
   return (
     <Band
       inset="content"
@@ -21,7 +26,7 @@ export const ShortcutGroupSurface = ({ group, overrides, recorder }: Props) => {
       headingLevel={3}
     >
       <ul className="flex flex-col gap-tight">
-        {shortcutRows({ group }).map((row) => (
+        {rows.map((row) => (
           <li
             key={row.key}
             className="group/shortcut flex items-center justify-between gap-default text-meta"
@@ -38,20 +43,6 @@ export const ShortcutGroupSurface = ({ group, overrides, recorder }: Props) => {
                 isOverridden={Object.hasOwn(overrides, row.first)}
                 recorder={recorder}
               />
-              {row.also === null ? null : (
-                <ShortcutRowKeys
-                  row={{
-                    ...row,
-                    key: row.also,
-                    label: `${row.label}, other keys`,
-                    first: row.also,
-                    last: row.also,
-                    also: null,
-                  }}
-                  isOverridden={Object.hasOwn(overrides, row.also)}
-                  recorder={recorder}
-                />
-              )}
             </span>
           </li>
         ))}

@@ -140,8 +140,100 @@ export const deleteMeeting = async ({ db, meetingId }: ReadParams): Promise<bool
 export const deleteMeetingIfNoCapture = async ({ db, meetingId }: ReadParams): Promise<boolean> => {
   const result = await db.execute(
     `DELETE FROM meetings WHERE id = ?
-       AND NOT EXISTS (SELECT 1 FROM meeting_captures c WHERE c.meeting_id = meetings.id)`,
+       AND NOT EXISTS (SELECT 1 FROM meeting_captures c WHERE c.meeting_id = meetings.id)
+       AND NOT EXISTS (SELECT 1 FROM meeting_reports r WHERE r.meeting_id = meetings.id)
+       AND NOT EXISTS (SELECT 1 FROM reminders n WHERE n.meeting_id = meetings.id)`,
     [meetingId],
+  );
+  return result.rowsAffected > 0;
+};
+
+type EndParams = {
+  readonly db: Database;
+  readonly meetingId: MeetingId;
+  readonly endAt: number;
+  readonly now: number;
+};
+
+export const closeMeetingEnd = async ({
+  db,
+  meetingId,
+  endAt,
+  now,
+}: EndParams): Promise<boolean> => {
+  const result = await db.execute(
+    'UPDATE meetings SET end_at = MAX(start_at, ?), updated_at = ? WHERE id = ?',
+    [endAt, now, meetingId],
+  );
+  return result.rowsAffected > 0;
+};
+
+type RekeyParams = {
+  readonly db: Database;
+  readonly meetingId: MeetingId;
+  readonly to: Pick<
+    Meeting,
+    'sourceId' | 'eventUid' | 'occurrenceDate' | 'titleSnapshot' | 'startAt' | 'endAt'
+  >;
+  readonly now: number;
+};
+
+export type RekeyOutcome =
+  | { readonly status: 'rekeyed'; readonly previous: Meeting }
+  | { readonly status: 'taken' }
+  | { readonly status: 'missing' };
+
+export const rekeyMeeting = async ({
+  db,
+  meetingId,
+  to,
+  now,
+}: RekeyParams): Promise<RekeyOutcome> => {
+  const previous = await readMeeting({ db, meetingId });
+  if (previous === null) {
+    return { status: 'missing' };
+  }
+  const holder = await readMeetingByKey({ db, key: to });
+  if (holder !== null && holder.id !== meetingId) {
+    return { status: 'taken' };
+  }
+  await db.execute(
+    `UPDATE meetings
+     SET source_id = ?, event_uid = ?, occurrence_date = ?, title_snapshot = ?,
+         start_at = ?, end_at = ?, updated_at = ?
+     WHERE id = ?`,
+    [
+      to.sourceId,
+      to.eventUid,
+      to.occurrenceDate,
+      to.titleSnapshot,
+      to.startAt,
+      to.endAt,
+      now,
+      meetingId,
+    ],
+  );
+  return { status: 'rekeyed', previous };
+};
+
+type SpanParams = {
+  readonly db: Database;
+  readonly meetingId: MeetingId;
+  readonly startAt: number;
+  readonly endAt: number;
+  readonly now: number;
+};
+
+export const setMeetingSpan = async ({
+  db,
+  meetingId,
+  startAt,
+  endAt,
+  now,
+}: SpanParams): Promise<boolean> => {
+  const result = await db.execute(
+    'UPDATE meetings SET start_at = ?, end_at = MAX(?, ?), updated_at = ? WHERE id = ?',
+    [startAt, startAt, endAt, now, meetingId],
   );
   return result.rowsAffected > 0;
 };

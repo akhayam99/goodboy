@@ -22,6 +22,7 @@ type Options<T extends string> = {
   readonly onSelect: (ids: ReadonlyArray<T>, mode: 'replace' | 'add') => void;
   readonly requireAlt?: boolean;
   readonly ignoreSelector?: string;
+  readonly rowSelector?: string;
 };
 
 type DragLasso = {
@@ -42,6 +43,7 @@ export const useDragLasso = <T extends string>({
   onSelect,
   requireAlt = false,
   ignoreSelector,
+  rowSelector,
 }: Options<T>): DragLasso => {
   const [rect, setRect] = useState<LassoRect | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -74,7 +76,10 @@ export const useDragLasso = <T extends string>({
       if (ignoreSelector !== undefined && target.closest(ignoreSelector) != null) {
         return;
       }
-      if (!event.altKey && (requireAlt || target.closest(ACTION_SELECTOR) != null)) {
+      const control = target.closest(ACTION_SELECTOR);
+      const isRowControl =
+        control != null && rowSelector !== undefined && control.matches(rowSelector);
+      if (!event.altKey && (requireAlt || (control != null && !isRowControl))) {
         return;
       }
       emittedRef.current = null;
@@ -85,7 +90,7 @@ export const useDragLasso = <T extends string>({
         additive: event.shiftKey || event.altKey,
       };
     },
-    [containerRef, ignoreSelector, requireAlt],
+    [containerRef, ignoreSelector, requireAlt, rowSelector],
   );
 
   useEffect(() => {

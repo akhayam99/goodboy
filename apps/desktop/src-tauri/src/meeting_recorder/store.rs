@@ -1,6 +1,7 @@
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
 
 use super::capture::Channel;
+use super::capture_move::{move_captures, undo_move, MoveReceipt, MoveRequest};
 use super::transcript::echo_text::{dedupe, REACH_MS};
 use super::transcript::{CaptureState, Segment, StoreError, TranscriptStore, Written};
 use crate::util::{now_ms, uuid_v4};
@@ -259,6 +260,16 @@ where
             |row| row.get(0),
         )?;
         Ok(first)
+    }
+
+    fn move_captures(&self, request: &MoveRequest) -> Result<MoveReceipt, StoreError> {
+        let mut conn = (self.open)()?;
+        move_captures(&mut conn, request)
+    }
+
+    fn undo_move(&self, receipt: &MoveReceipt) -> Result<(), StoreError> {
+        let mut conn = (self.open)()?;
+        undo_move(&mut conn, receipt)
     }
 }
 

@@ -3,6 +3,7 @@ import type { Database } from '@goodboy/db';
 import { invokeAgentList } from '../../../features/workflows/workflows';
 import { lookupDeliveryRun, listLiveRunIds } from '../../../features/chat/turn';
 import {
+  repoDefaultBaseBranch,
   worktreeCommitRange,
   worktreeDiffRange,
   worktreeRemoteHead,
@@ -63,6 +64,7 @@ export const makeAutoRuntime = ({
     worktreeDiffRange,
     worktreeDiffFromMergeBase,
     worktreeCommitRange,
+    repoDefaultBaseBranch,
     worktreeStatus: ({ worktreePath }) => worktreeStatus({ worktreePath }),
     worktreeRemoteHead,
     listLiveRunIds,

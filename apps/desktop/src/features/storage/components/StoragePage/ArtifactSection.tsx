@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Band,
   Button,
@@ -6,6 +6,7 @@ import {
   ICON_SIZE,
   SectionHeader,
   SegmentedTabs,
+  SelectionMarquee,
   STRIPED_BLOCK_LIST,
   STRIPED_MIN_ROWS,
   type SegmentedTabOption,
@@ -18,7 +19,7 @@ import {
 import type { ArtifactId } from '@goodboy/types';
 import type { StorageArtifactFilter, StorageScope } from '../../../../store/slices/storage/types';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
-import { useSelectionKeys } from '../../../../shared/hooks/useSelectionKeys';
+import { useListSelection } from '../../../../shared/hooks/useListSelection';
 import { formatBytes } from '../../../../shared/utils/formatBytes';
 import { pluralize } from '../../../../shared/utils/pluralize';
 import { storageOwnerMatchesScope } from '../../storageOwnerMatchesScope';
@@ -45,7 +46,6 @@ export const ArtifactSection = ({ scope }: Props) => {
   const allArtifacts = useAppStore((state) => state.storageArtifacts);
   const { suggestAfterDays, now } = useStorageSummary({ scope });
   const [filter, setFilter] = useState<StorageArtifactFilter>('review');
-  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [isConfirming, setIsConfirming] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
@@ -80,37 +80,45 @@ export const ArtifactSection = ({ scope }: Props) => {
     [byFilter, filter],
   );
 
-  const clearSelection = useCallback(() => {
-    setSelected(new Set());
-    setIsConfirming(false);
-  }, []);
+  const selection = useListSelection<ArtifactId>({
+    orderedIds: shownIds,
+    containerRef: sectionRef,
+    isEnabled: filter === 'review',
+    onDelete: () => setIsConfirming(true),
+  });
+  const { clear, selectAll: selectEvery, selectIds, selectRange, toggle } = selection;
+  const selected: ReadonlySet<string> = useMemo(
+    () => new Set(selection.selectedIds),
+    [selection.selectedIds],
+  );
 
-  const onToggle = useCallback(({ id, isOn }: ToggleArtifactParams) => {
+  useEffect(() => {
+    if (!selection.hasSelection) {
+      setIsConfirming(false);
+    }
+  }, [selection.hasSelection]);
+
+  const clearSelection = useCallback(() => {
+    clear();
     setIsConfirming(false);
-    setSelected((current) => {
-      const next = new Set(current);
-      if (isOn) {
-        next.add(id);
-        return next;
+  }, [clear]);
+
+  const onToggle = useCallback(
+    ({ id, isRange = false }: ToggleArtifactParams) => {
+      setIsConfirming(false);
+      if (isRange) {
+        selectRange(id);
+        return;
       }
-      next.delete(id);
-      return next;
-    });
-  }, []);
+      toggle(id);
+    },
+    [selectRange, toggle],
+  );
 
   const selectAll = useCallback(() => {
     setIsConfirming(false);
-    setSelected(new Set(shownIds));
-  }, [shownIds]);
-
-  useSelectionKeys({
-    containerRef: sectionRef,
-    hasSelection: selected.size > 0 && filter === 'review',
-    isEnabled: filter === 'review',
-    onToggle: (id) => onToggle({ id: id as ArtifactId, isOn: !selected.has(id) }),
-    onSelectAll: selectAll,
-    onDelete: () => setIsConfirming(true),
-  });
+    selectEvery();
+  }, [selectEvery]);
 
   if (artifacts.length === 0) {
     return null;
@@ -136,8 +144,8 @@ export const ArtifactSection = ({ scope }: Props) => {
       ref={sectionRef}
       id="storage-artifacts"
       aria-label="Deleted sessions"
-      data-selecting={selected.size > 0}
-      className="group/select-list flex flex-col gap-tight"
+      {...selection.containerProps}
+      className="group/select-list relative flex flex-col gap-tight"
     >
       <SectionHeader
         label="Deleted sessions"
@@ -204,7 +212,10 @@ export const ArtifactSection = ({ scope }: Props) => {
           total={shownIds.length}
           isConfirming={isConfirming}
           onStart={() => {
-            setSelected(new Set(suggested.map((artifact) => artifact.id)));
+            selectIds(
+              suggested.map((artifact) => artifact.id),
+              'replace',
+            );
             setIsConfirming(true);
           }}
           onArm={() => setIsConfirming(true)}
@@ -214,6 +225,7 @@ export const ArtifactSection = ({ scope }: Props) => {
           onDone={clearSelection}
         />
       ) : null}
+      <SelectionMarquee rect={selection.lassoRect} />
     </section>
   );
 };

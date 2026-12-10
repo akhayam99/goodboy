@@ -1,6 +1,7 @@
 import { purgeOrphanArtifact } from '@goodboy/db';
 import type { ArtifactId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
+import { isStorageArtifactKept } from './classifyStorageArtifact';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { removeArtifactMirror } from '../../../features/artifacts/artifactMirror/artifactMirrorInvoke';
 import type {
@@ -35,8 +36,16 @@ export const deleteStorageArtifacts = (set: SetFn, get: GetFn) => {
       return { storageDeletingArtifacts: next };
     });
 
-  return async ({ ids }: DeleteStorageArtifactsParams): Promise<StorageArtifactDeletion> => {
-    const targets = get().storageArtifacts.filter((artifact) => ids.includes(artifact.id));
+  return async ({
+    ids,
+    isSkippingKept = false,
+  }: DeleteStorageArtifactsParams): Promise<StorageArtifactDeletion> => {
+    const now = Date.now();
+    const found = get().storageArtifacts.filter((artifact) => ids.includes(artifact.id));
+    const skipped = found
+      .filter((artifact) => isSkippingKept && isStorageArtifactKept({ artifact, now }))
+      .map((artifact) => artifact.id);
+    const targets = found.filter((artifact) => !skipped.includes(artifact.id));
     markBusy({ ids: targets.map((artifact) => artifact.id), isBusy: true });
     let deleted = 0;
     const failed: Array<StorageArtifactDeletion['failed'][number]> = [];
@@ -53,6 +62,6 @@ export const deleteStorageArtifacts = (set: SetFn, get: GetFn) => {
         markBusy({ ids: [artifact.id], isBusy: false });
       }
     }
-    return { deleted, failed };
+    return { deleted, skipped, failed };
   };
 };

@@ -258,6 +258,24 @@ fn starting_while_recording_is_refused_and_the_recording_goes_on() {
 }
 
 #[test]
+fn a_capture_move_is_refused_while_either_meeting_records() {
+    let harness = recording();
+    let request = |from: &str, to: &str| crate::meeting_recorder::capture_move::MoveRequest {
+        from_meeting_id: from.to_string(),
+        to_meeting_id: to.to_string(),
+    };
+    assert_eq!(
+        harness.recorder.move_captures(&request(OTHER_KEY, KEY)),
+        Err(RecorderError::Refused("capture_live".to_string()))
+    );
+    assert_eq!(
+        harness.recorder.move_captures(&request(KEY, OTHER_KEY)),
+        Err(RecorderError::Refused("capture_live".to_string()))
+    );
+    assert_eq!(harness.recorder.state().state, RecorderState::Recording);
+}
+
+#[test]
 fn spoken_windows_become_segments_per_channel_with_their_own_times() {
     let harness = recording();
     harness.backend.speak(Channel::Mic, WINDOW * 2);

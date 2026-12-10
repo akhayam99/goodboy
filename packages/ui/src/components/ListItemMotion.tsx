@@ -31,7 +31,7 @@ export const ListItemMotion = ({ phase, children }: Props) => {
       inert={isLeaving}
       className={cn(
         isMoving
-          ? 'grid motion-safe:transition-[grid-template-rows] motion-safe:duration-200 motion-safe:ease-enter'
+          ? 'grid motion-safe:transition-[grid-template-rows] motion-safe:duration-base motion-safe:ease-enter'
           : 'contents',
         isMoving && (isClosed ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]'),
       )}

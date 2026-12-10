@@ -9,6 +9,7 @@ import { invokeCommand } from '../../../shared/lib/invokeCommand';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
 import { pruneProcessFolds } from '../monitoring-view/pruneProcessFolds';
+import { monitorTrendOf } from './monitorTrendOf';
 import { learnedPortsKey } from './settingKeys';
 import { isMonitorDataSame } from './isMonitorDataSame';
 import { mergePortSnapshot } from './mergePortSnapshot';
@@ -87,6 +88,7 @@ export const createMonitorRefresh = ({ set, get }: SliceDeps) => {
           const merged =
             ports === undefined ? snapshot : mergePortSnapshot({ known, narrow: snapshot, ports });
           const held = get();
+          const isFullRead = ports === undefined;
           if (
             held.monitorError === null &&
             isMonitorDataSame({
@@ -94,7 +96,10 @@ export const createMonitorRefresh = ({ set, get }: SliceDeps) => {
               next: { snapshot: merged, ledger },
             })
           ) {
-            set({ monitorCheckedAt: snapshot.takenAt });
+            set((state) => ({
+              monitorCheckedAt: snapshot.takenAt,
+              ...(isFullRead && monitorTrendOf({ state, processes: merged.processes })),
+            }));
             return;
           }
           set((state) => ({
@@ -102,7 +107,8 @@ export const createMonitorRefresh = ({ set, get }: SliceDeps) => {
             monitorLedger: ledger,
             monitorError: null,
             monitorCheckedAt: snapshot.takenAt,
-            ...(ports === undefined && {
+            ...(isFullRead && monitorTrendOf({ state, processes: merged.processes })),
+            ...(isFullRead && {
               monitoringViews: pruneProcessFolds({ views: state.monitoringViews, snapshot }),
             }),
           }));

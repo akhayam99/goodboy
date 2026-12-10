@@ -7,10 +7,10 @@ import { NAMES } from '../../../../shared/utils/names';
 import { useMonitoringModel } from '../../hooks/useMonitoringModel';
 import { useMonitorPolling } from '../../../../shared/hooks/useMonitorPolling';
 import { isMonitoringEmpty } from './isMonitoringEmpty';
-import { MonitoringSections } from './MonitoringSections';
+import { MonitoringPane } from './MonitoringPane';
 import { PinPortPopover } from './PinPortPopover';
 
-const MONITORING_ROW = '[data-port-row], [data-started-row], [data-shared-pid]';
+const MONITORING_ROW = '[data-monitor-row], [data-port-row]';
 
 export const MonitoringPage = () => {
   useMonitorPolling();
@@ -32,15 +32,15 @@ export const MonitoringPage = () => {
     <PaneShell
       page="monitoring"
       scroll="body"
-      title={NAMES.ports}
+      title={NAMES.monitoring}
       actions={hasRows ? <PinPortPopover /> : null}
       guide={<PageGuideButton place="monitoring" />}
       toolbar={
         hasRows ? (
           <SearchField
             inputRef={searchRef}
-            ariaLabel={NAMES.searchPorts}
-            placeholder={NAMES.searchPorts}
+            ariaLabel={NAMES.searchMonitoring}
+            placeholder={NAMES.searchMonitoring}
             value={model.query}
             onChange={(query) => setMonitoringQuery({ workspaceId: model.workspaceId, query })}
             className="w-56"
@@ -49,7 +49,7 @@ export const MonitoringPage = () => {
       }
     >
       <div ref={pageRef} className="contents">
-        <MonitoringSections model={model} memoryPrefix="monitoring" />
+        <MonitoringPane model={model} memoryPrefix="monitoring" />
       </div>
     </PaneShell>
   );

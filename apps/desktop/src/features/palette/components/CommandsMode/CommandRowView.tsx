@@ -1,6 +1,6 @@
 import { PALETTE_ROW_PX } from './paletteBodyLayout';
 import { ChevronRight } from '@goodboy/ui/icons';
-import { cn, ICON_SIZE, KeyHint, StatusMark } from '@goodboy/ui';
+import { cn, ICON_SIZE, KbdPill, StatusMark } from '@goodboy/ui';
 
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import type { CommandRow } from '../../commandList';
@@ -46,7 +46,7 @@ export const CommandRowView = ({ row, id, isSelected, onHover, onRun }: Props) =
       data-selected={isSelected || undefined}
       style={{ height: PALETTE_ROW_PX }}
       className={cn(
-        'flex shrink-0 cursor-pointer items-center gap-2 rounded-sm px-2 text-body',
+        'flex shrink-0 cursor-pointer items-center gap-tight rounded-md px-default text-body',
         isSelected ? 'bg-selected' : 'hover:bg-hover',
       )}
       onMouseMove={onHover}
@@ -75,7 +75,7 @@ export const CommandRowView = ({ row, id, isSelected, onHover, onRun }: Props) =
       </span>
       <span
         className={cn(
-          'flex min-w-0 flex-1 items-baseline gap-2',
+          'flex min-w-0 flex-1 items-baseline gap-tight',
           isBlocked ? 'text-disabled-foreground' : isDanger ? 'text-danger' : 'text-foreground',
         )}
       >
@@ -92,9 +92,7 @@ export const CommandRowView = ({ row, id, isSelected, onHover, onRun }: Props) =
         )}
       </span>
       {item.shortcut !== undefined ? (
-        <span className="flex min-w-11 shrink-0 justify-end">
-          <KeyHint keys={shortcutGlyphs(item.shortcut)} />
-        </span>
+        <KbdPill aria-hidden>{shortcutGlyphs(item.shortcut)}</KbdPill>
       ) : item.tag !== undefined ? (
         <span className="shrink-0 text-meta text-faint-foreground">{item.tag}</span>
       ) : null}

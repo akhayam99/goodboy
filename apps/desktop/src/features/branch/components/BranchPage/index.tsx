@@ -399,7 +399,6 @@ export const BranchPage = ({ session, workingDir, isActive = true }: Props) => {
             <PullRequestHeaderLine pr={pr} host={host} openedAt={openedAt} />
           )
         }
-        running={{ session, mount: identity.mount }}
         controls={controls}
         isPushBusy={isPushBusy}
         isPrimaryYielding={isPrimaryYielding}

@@ -18,7 +18,6 @@ export type PaletteMode = {
   readonly id: PaletteModeId;
   readonly label: string;
   readonly shortcut: ShortcutId;
-  readonly widthClass: string;
   readonly Body: ComponentType<PaletteModeProps>;
 };
 

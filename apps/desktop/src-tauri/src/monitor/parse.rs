@@ -18,6 +18,7 @@ pub(crate) struct RawProcess {
     pub(crate) born_secs: u64,
     pub(crate) birth_id: Option<String>,
     pub(crate) cpu_percent: f64,
+    pub(crate) cpu_time_secs: f64,
     pub(crate) rss_kib: u64,
     pub(crate) name: String,
 }
@@ -98,6 +99,25 @@ pub(crate) fn parse_etime(value: &str) -> Option<u64> {
 }
 
 #[cfg_attr(not(any(target_os = "macos", test)), allow(dead_code))]
+pub(crate) fn parse_cpu_time(value: &str) -> Option<f64> {
+    let (days, clock) = match value.split_once('-') {
+        Some((days, clock)) => (days.parse::<f64>().ok()?, clock),
+        None => (0.0, value),
+    };
+    let parts: Vec<f64> = clock
+        .split(':')
+        .map(|part| part.parse::<f64>().ok())
+        .collect::<Option<Vec<_>>>()?;
+    let [hours, minutes, seconds] = match parts.as_slice() {
+        [seconds] => [0.0, 0.0, *seconds],
+        [minutes, seconds] => [0.0, *minutes, *seconds],
+        [hours, minutes, seconds] => [*hours, *minutes, *seconds],
+        _ => return None,
+    };
+    Some(days * 86_400.0 + hours * 3_600.0 + minutes * 60.0 + seconds)
+}
+
+#[cfg_attr(not(any(target_os = "macos", test)), allow(dead_code))]
 pub(crate) fn parse_ps_rows(text: &str) -> Vec<RawProcess> {
     text.lines().filter_map(parse_ps_row).collect()
 }
@@ -105,8 +125,8 @@ pub(crate) fn parse_ps_rows(text: &str) -> Vec<RawProcess> {
 #[cfg_attr(not(any(target_os = "macos", test)), allow(dead_code))]
 fn parse_ps_row(line: &str) -> Option<RawProcess> {
     let mut rest = line.trim_start();
-    let mut fields = Vec::with_capacity(7);
-    for _ in 0..7 {
+    let mut fields = Vec::with_capacity(8);
+    for _ in 0..8 {
         let end = rest.find(char::is_whitespace)?;
         fields.push(&rest[..end]);
         rest = rest[end..].trim_start();
@@ -125,6 +145,7 @@ fn parse_ps_row(line: &str) -> Option<RawProcess> {
         born_secs: 0,
         birth_id: None,
         cpu_percent: fields[5].parse().ok()?,
+        cpu_time_secs: parse_cpu_time(fields[7])?,
         rss_kib: fields[6].parse().ok()?,
         name: base.to_string(),
     })
@@ -228,9 +249,19 @@ mod tests {
     }
 
     #[test]
+    fn cpu_time_shapes() {
+        assert_eq!(parse_cpu_time("0:03.50"), Some(3.5));
+        assert_eq!(parse_cpu_time("12:34.25"), Some(754.25));
+        assert_eq!(parse_cpu_time("1:02:03"), Some(3723.0));
+        assert_eq!(parse_cpu_time("2-00:00:01"), Some(172_801.0));
+        assert_eq!(parse_cpu_time("x"), None);
+        assert_eq!(parse_cpu_time(""), None);
+    }
+
+    #[test]
     fn ps_rows_keep_names_with_spaces() {
         let text =
-            "  321     1   321   501  01:00  2.5  10240 /Applications/My App/bin/node\n  9 bad\n";
+            "  321     1   321   501  01:00  2.5  10240  0:03.50 /Applications/My App/bin/node\n  9 bad\n";
         let rows = parse_ps_rows(text);
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0].pid, 321);
@@ -238,6 +269,7 @@ mod tests {
         assert_eq!(rows[0].uid, 501);
         assert_eq!(rows[0].elapsed_secs, 60);
         assert_eq!(rows[0].rss_kib, 10240);
+        assert_eq!(rows[0].cpu_time_secs, 3.5);
         assert_eq!(rows[0].name, "node");
     }
 

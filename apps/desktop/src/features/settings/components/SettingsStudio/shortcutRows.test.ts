@@ -1,7 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { SHORTCUTS } from '../../../../shared/keyboard/registry';
-import { SHORTCUT_COLUMNS, groupWhere, shortcutRows } from './shortcutRows';
+import { SHORTCUT_COLUMNS, groupWhere, shortcutRows, shortcutRowsMatching } from './shortcutRows';
+
+type QueryParams = {
+  readonly query: string;
+};
 
 describe('shortcutRows', () => {
   it('folds the nine workspace digits into one row after the switcher', () => {
@@ -12,7 +16,6 @@ describe('shortcutRows', () => {
         first: 'workspace.switcher',
         last: 'workspace.switcher',
         where: 'With a workspace open',
-        also: null,
       },
       {
         key: 'workspace-digit',
@@ -20,7 +23,6 @@ describe('shortcutRows', () => {
         first: 'workspace.1',
         last: 'workspace.9',
         where: null,
-        also: null,
       },
       {
         key: 'home.newWorkspace',
@@ -28,17 +30,16 @@ describe('shortcutRows', () => {
         first: 'home.newWorkspace',
         last: 'home.newWorkspace',
         where: 'On Workspaces, where no workspace is open',
-        also: null,
       },
     ]);
   });
 
-  it('keeps the integration digits as named rows, since each opens a different lens', () => {
+  it('keeps the pull request digit and leaves the provider lists without a key', () => {
     const labels = shortcutRows({ group: 'views' }).map((row) => row.label);
 
     expect(labels).toContain('Pull request');
-    expect(labels).toContain('Linear');
-    expect(labels).toContain('Slack threads');
+    expect(labels).not.toContain('Linear');
+    expect(labels).not.toContain('Slack threads');
   });
 
   it('lists the diff keys under their own group', () => {
@@ -89,6 +90,18 @@ describe('shortcutRows', () => {
     expect(groupWhere({ group: 'session' })).toBeNull();
   });
 
+  it('narrows a group to the rows whose label, place or keys match the query', () => {
+    const idsOf = ({ query }: QueryParams): ReadonlyArray<string> =>
+      shortcutRowsMatching({ group: 'session', query }).map((row) => row.first);
+
+    expect(idsOf({ query: 'archive' })).toEqual(['session.archive']);
+    expect(idsOf({ query: '  ' })).toEqual(
+      shortcutRows({ group: 'session' }).map((row) => row.first),
+    );
+    expect(idsOf({ query: 'composer' })).toContain('session.model');
+    expect(idsOf({ query: 'nothing like this' })).toEqual([]);
+  });
+
   it('lays every group out exactly once across the columns', () => {
     const groups = SHORTCUT_COLUMNS.flat();
     const registered = new Set(Object.values(SHORTCUTS).map((entry) => entry.group));
@@ -97,14 +110,12 @@ describe('shortcutRows', () => {
     expect(new Set(groups)).toEqual(registered);
   });
 
-  it('shows both Terminal keys on one row', () => {
+  it('shows the Terminal key on one row of its own', () => {
     const terminalRows = SHORTCUT_COLUMNS.flat()
       .flatMap((group) => shortcutRows({ group }))
       .filter((row) => row.label === SHORTCUTS['terminal.studio'].label);
 
-    expect(terminalRows.map((row) => [row.first, row.also])).toEqual([
-      ['terminal.studio', 'session.terminal'],
-    ]);
+    expect(terminalRows.map((row) => row.first)).toEqual(['terminal.studio']);
   });
 
   it('shows the nine place chords as one row in Navigate', () => {

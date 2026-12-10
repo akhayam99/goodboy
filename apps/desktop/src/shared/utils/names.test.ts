@@ -99,7 +99,6 @@ describe('names', () => {
       retryPush: 'Retry push',
       newBranch: 'New branch',
       closeBranch: 'Close branch',
-      switchBranch: 'Switch branch',
       rebaseOn: 'Rebase on',
     });
   });
@@ -386,7 +385,7 @@ describe('names', () => {
       searchFiles: 'Search files',
       clearFilter: 'Clear filter',
       escAgainToStop: 'Esc again to stop',
-      ports: 'Ports',
+      monitoring: 'Monitoring',
       unlink: 'Unlink',
     });
   });

@@ -191,23 +191,25 @@ describe('the Meetings page', () => {
     await useAppStore.getState().viewMeeting({ meetingId: sync });
     render(<MeetingsHost />);
 
-    fireEvent.click(await screen.findByRole('tab', { name: 'Transcript' }));
+    await screen.findByRole('heading', { name: 'Transcript' });
 
     expect(await screen.findByText('Ship notify-relay on Friday')).toBeTruthy();
     screen.getByText('Call');
-    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(
+      document.querySelector('[data-meeting-transcript] textarea, [data-meeting-transcript] input'),
+    ).toBeNull();
   });
 
-  it('keeps the bar with Copy and Create report, and Delete, in the page head and nothing else beside the text', async () => {
+  it('keeps the bar with Copy and Write report, and Delete, in the page head and nothing else beside the text', async () => {
     const sync = await openedId({ event: SYNC });
     await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
     await useAppStore.getState().viewMeeting({ meetingId: sync });
     const { container } = render(<MeetingsHost />);
-    await screen.findByRole('tab', { name: 'Notes' });
+    await screen.findByRole('heading', { name: 'Notes' });
 
     expect(container.querySelector('[data-meeting-actions]')).not.toBeNull();
     expect(container.querySelector('[data-meeting-bar="saved"]')).not.toBeNull();
-    screen.getByRole('button', { name: 'Create report' });
+    screen.getByRole('button', { name: 'Write report' });
     fireEvent.click(screen.getByRole('button', { name: 'Meeting actions' }));
     screen.getByRole('menuitem', { name: 'Copy meeting' });
     screen.getByRole('menuitem', { name: 'Delete transcript' });
@@ -215,7 +217,7 @@ describe('the Meetings page', () => {
     expect(screen.queryByText(/^Deleted on /)).toBeNull();
   });
 
-  it('prepares the report from the page head only on a click, with the agent that is shown', async () => {
+  it('writes the report from the rail only on a click, with the agent that is shown', async () => {
     const sync = await openedId({ event: SYNC });
     await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
     useAppStore.setState({ ...connectedAnthropicState() });
@@ -240,26 +242,22 @@ describe('the Meetings page', () => {
     });
     await useAppStore.getState().viewMeeting({ meetingId: sync });
     render(<MeetingsHost />);
-    await screen.findByRole('tab', { name: 'Notes' });
+    await screen.findByRole('heading', { name: 'Notes' });
     const ran = () =>
       storySpies.tauriInvoke.mock.calls.filter(([command]) => command === 'meeting_report_run');
     expect(ran()).toHaveLength(0);
 
-    fireEvent.click(screen.getByRole('button', { name: 'Create report' }));
-    fireEvent.click(
-      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Create report' }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Write report' }));
 
     await waitFor(async () => {
       expect(await readMeetingReport({ db: storySqlite(), meetingId: sync })).not.toBeNull();
     });
     expect(ran()).toHaveLength(1);
     expect(ran()[0]?.[1]).toMatchObject({ args: { providerId: 'anthropic' } });
-    fireEvent.click(screen.getByRole('tab', { name: 'Report' }));
     expect(await screen.findByText(/ship notify-relay on Friday/)).toBeTruthy();
   });
 
-  it('creates with a chip as the hint, then offers Regenerate and Undo back to the first report', async () => {
+  it('creates with a chip as the hint, then writes again and offers Undo back to the first report', async () => {
     const sync = await openedId({ event: SYNC });
     await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
     useAppStore.setState({ ...connectedAnthropicState() });
@@ -278,25 +276,20 @@ describe('the Meetings page', () => {
     stubStoryInvoke({ meeting_report_run: replyOf({ summary: 'The first report.' }) });
     await useAppStore.getState().viewMeeting({ meetingId: sync });
     render(<MeetingsHost />);
-    await screen.findByRole('tab', { name: 'Notes' });
+    await screen.findByRole('heading', { name: 'Notes' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Create report' }));
-    const createDialog = await screen.findByRole('dialog');
-    fireEvent.click(within(createDialog).getByRole('button', { name: 'Shorter' }));
-    fireEvent.click(within(createDialog).getByRole('button', { name: 'Create report' }));
+    fireEvent.click(screen.getByRole('button', { name: 'A short update for the client' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Write report' }));
 
-    await screen.findByRole('button', { name: 'Regenerate' });
+    await screen.findByText('The first report.');
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
     const firstCall = storySpies.tauriInvoke.mock.calls.find(
       ([command]) => command === 'meeting_report_run',
     );
-    expect(JSON.stringify(firstCall)).toContain('Shorter');
+    expect(JSON.stringify(firstCall)).toContain('A short update for the client');
 
     stubStoryInvoke({ meeting_report_run: replyOf({ summary: 'The second report.' }) });
-    fireEvent.click(screen.getByRole('button', { name: 'Regenerate' }));
-    fireEvent.click(
-      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Regenerate' }),
-    );
+    fireEvent.click(screen.getByRole('button', { name: 'Write report' }));
     await screen.findByRole('button', { name: 'Undo' });
     expect((await readMeetingReport({ db: storySqlite(), meetingId: sync }))?.summary).toBe(
       'The second report.',
@@ -312,7 +305,7 @@ describe('the Meetings page', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull());
   });
 
-  it('shows the failure on the Report tab, keeps the report, and Retry report runs the same hint again', async () => {
+  it('shows the failure in the report rail, keeps the report, and Retry report runs the same hint again', async () => {
     const sync = await openedId({ event: SYNC });
     await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
     useAppStore.setState({ ...connectedAnthropicState() });
@@ -327,16 +320,11 @@ describe('the Meetings page', () => {
     });
     await useAppStore.getState().viewMeeting({ meetingId: sync });
     render(<MeetingsHost />);
-    await screen.findByRole('tab', { name: 'Notes' });
+    await screen.findByRole('heading', { name: 'Notes' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Create report' }));
-    fireEvent.click(
-      within(await screen.findByRole('dialog')).getByRole('button', { name: 'More numbers' }),
-    );
-    fireEvent.click(
-      within(screen.getByRole('dialog')).getByRole('button', { name: 'Create report' }),
-    );
-    fireEvent.click(await screen.findByRole('tab', { name: 'Report' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Open questions and risks' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Write report' }));
+    await screen.findByRole('heading', { name: 'Report' });
 
     await screen.findByText(/Credit balance is too low/);
     expect(await readMeetingReport({ db: storySqlite(), meetingId: sync })).toBeNull();
@@ -365,7 +353,7 @@ describe('the Meetings page', () => {
       ([command]) => command === 'meeting_report_run',
     );
     expect(calls).toHaveLength(2);
-    expect(JSON.stringify(calls[1])).toContain('More numbers');
+    expect(JSON.stringify(calls[1])).toContain('Open questions and risks');
   });
 
   it('deletes at once with no confirm, names what stays in the Undo bar, and Undo brings it back', async () => {
@@ -386,7 +374,7 @@ describe('the Meetings page', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
 
-    expect(await screen.findByRole('tab', { name: 'Transcript' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Transcript' })).toBeTruthy();
     expect(screen.queryByText('This meeting was deleted.')).toBeNull();
     expect(await readMeeting({ db: storySqlite(), meetingId: sync })).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Meeting actions' }));
@@ -455,7 +443,7 @@ describe('the Meetings page', () => {
     render(<MeetingsHost />);
 
     await waitFor(() => expect(useAppStore.getState().meetingPage?.meetingId).toBe(sync));
-    expect(await screen.findByRole('tab', { name: 'Notes' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Notes' })).toBeTruthy();
   });
 
   it('shows no Undo for a meeting that another window deleted', async () => {
@@ -463,7 +451,7 @@ describe('the Meetings page', () => {
     await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
     await useAppStore.getState().viewMeeting({ meetingId: sync });
     render(<MeetingsHost />);
-    await screen.findByRole('tab', { name: 'Notes' });
+    await screen.findByRole('heading', { name: 'Notes' });
     await storySqlite().execute('DELETE FROM meetings WHERE id = ?', [sync]);
     act(() => {
       window.dispatchEvent(new Event('focus'));
@@ -478,7 +466,7 @@ describe('the Meetings page', () => {
     await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
     await useAppStore.getState().viewMeeting({ meetingId: sync });
     render(<MeetingsHost />);
-    await screen.findByRole('tab', { name: 'Notes' });
+    await screen.findByRole('heading', { name: 'Notes' });
     await storySqlite().execute('DELETE FROM meetings WHERE id = ?', [sync]);
     act(() => {
       window.dispatchEvent(new Event('focus'));
@@ -495,7 +483,7 @@ describe('the Meetings page', () => {
     await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
     await useAppStore.getState().viewMeeting({ meetingId: sync });
     render(<MeetingsHost />);
-    await screen.findByRole('tab', { name: 'Notes' });
+    await screen.findByRole('heading', { name: 'Notes' });
 
     await storySqlite().execute('DELETE FROM meetings WHERE id = ?', [sync]);
     act(() => {
@@ -543,7 +531,7 @@ describe('the meeting on the calendar card', () => {
     const page = useAppStore.getState().meetingPage;
     expect(drawer?.kind === 'calendar-meeting' ? drawer.payload : null).toEqual({
       meetingId: page?.meetingId,
-      tab: 'report',
+
       fromEventId: REVIEW.id,
     });
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'calendar' });
@@ -579,7 +567,7 @@ describe('the meeting page while it loads', () => {
     const id = await openedId({ event: SYNC });
     useAppStore.getState().showMeeting({ meetingId: id });
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
-    render(<MeetingPage meetingId={id} initialTab="notes" />);
+    render(<MeetingPage meetingId={id} />);
 
     expect(screen.queryByRole('status')).toBeNull();
     act(() => {
@@ -630,7 +618,6 @@ describe('the marks on the week grid', () => {
         events={events}
         selectedId={null}
         onSelect={() => undefined}
-        onMore={() => undefined}
       />,
     );
 

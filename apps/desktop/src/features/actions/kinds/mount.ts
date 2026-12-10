@@ -5,7 +5,6 @@ import {
   GitPullRequestCreate,
   History,
   ListPlus,
-  Play,
   RotateCcw,
   Undo2,
 } from '@goodboy/ui/icons';
@@ -33,10 +32,6 @@ import {
   mountRequestOf,
   sessionMountViews,
 } from '../../../store/slices/project-mounts/mountRowModel';
-import {
-  selectActiveMountId,
-  selectTurnMountCount,
-} from '../../../store/slices/project-mounts/selectors';
 import { isScribeWriting } from '../../../store/slices/scribe/isScribeWriting';
 import { SCRIBE_WRITING_REASON } from '../../../store/slices/scribe/scribeWritingReason';
 import { mountReviewGithub } from '../../review/mountReviewGithub';
@@ -44,7 +39,6 @@ import { eligibleReviewThreadCount } from '../../suggestions/eligibleThreads';
 import { BLOCKER_SENTENCE } from '../../session/components/SessionOverviewPane/ProjectMountRows/detachPlan';
 import { dispatchAfterNavigation } from '../dispatchAfterNavigation';
 import type { ActionDefinition, ObjectKindDefinition, MountActionTarget } from '../types';
-import { countNoun } from '../../../shared/utils/countNoun';
 import { abortRebase, rebaseMount, settleRequest } from './gitRuns';
 import { mountFacts, type MountFacts } from './mountFacts';
 import { pushAction } from './pushAction';
@@ -58,8 +52,6 @@ import { START_HINT_SCOPES } from '../../../store/slices/startHints/startHintSco
 import { VERBS } from '../../../shared/utils/verbs';
 
 type FactsOnly = { readonly facts: MountFacts };
-
-export const MOUNT_SWITCH_BRANCH_EVENT = 'goodboy:mount-switch-branch';
 
 export const MOUNT_PUT_TASK_EVENT = 'goodboy:mount-put-task';
 
@@ -88,9 +80,6 @@ const openRequestOf = ({
 
 const isAsking = ({ facts }: FactsOnly): boolean =>
   facts.rebaseConflict !== null && !facts.rebaseConflict.isWithAuto;
-
-const changes = ({ count }: { readonly count: number }): string =>
-  countNoun({ count, one: 'uncommitted change', many: 'uncommitted changes' });
 
 const statusParams = ({ facts }: FactsOnly) => ({
   worktreePath: facts.worktreePath ?? '',
@@ -169,7 +158,6 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
     id: 'mount.openTerminal',
     ...VERBS.openInTerminal,
     group: 'open',
-    shortcut: 'session.terminal',
     when: isOpen,
     slot: ({ facts }) => (facts.isRebasing || isAsking({ facts }) ? 'notice' : 'menu'),
     run: ({ facts, env }) => {
@@ -334,23 +322,6 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
     run: ({ facts, env }) => env.getState().openRewriteHistory(facts.sessionId, facts.worktreePath),
   },
   {
-    id: 'mount.switchBranch',
-    label: `${NAMES.switchBranch}…`,
-    icon: GitBranch,
-    group: 'act',
-    when: ({ facts }) => isOpen({ facts }) && facts.isRepo && !facts.isRebasing,
-    blockedReason: ({ facts }) =>
-      facts.dirty > 0
-        ? `The ${changes({ count: facts.dirty })} would follow you. Commit or discard them first.`
-        : null,
-    slot: () => 'chip',
-    run: ({ facts }) => {
-      dispatchAfterNavigation({
-        name: mountEventName({ name: MOUNT_SWITCH_BRANCH_EVENT, mountId: facts.mountId }),
-      });
-    },
-  },
-  {
     id: 'mount.putTaskOnBranch',
     slot: () => 'chip',
     label: 'Link work to this branch',
@@ -362,15 +333,6 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
         name: mountEventName({ name: MOUNT_PUT_TASK_EVENT, mountId: facts.mountId }),
       });
     },
-  },
-  {
-    id: 'mount.startTurnsHere',
-    label: 'Make this the working folder',
-    icon: Play,
-    group: 'act',
-    when: ({ facts }) => isOpen({ facts }) && facts.canStartTurnsHere,
-    run: ({ facts, env }) =>
-      env.getState().setSessionActiveMount({ sessionId: facts.sessionId, mountId: facts.mountId }),
   },
   {
     id: 'mount.reopen',
@@ -548,9 +510,6 @@ export const mountFactsFor = ({
             github,
             rows: state.sessionResolveThreads[sessionId] ?? [],
           }),
-    canStartTurnsHere:
-      selectTurnMountCount({ state, sessionId }) > 1 &&
-      selectActiveMountId({ state, sessionId }) !== mountId,
     isScribeWriting: isScribeWriting({ scribeWork: state.scribeWork, mountId }),
     editors: state.detectedEditors.filter((editor) => REFERENCE_EDITORS.has(editor.binary)),
     onlyOnline: readOnlyOnline({ mountId, branch: view.branch }),

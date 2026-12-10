@@ -11,7 +11,7 @@ describe('the monitor while it opens', () => {
   it('keeps its head and shows skeleton rows, never a blank column', () => {
     render(<MonitoringDrawerFallback onClose={() => undefined} />);
 
-    screen.getByText(NAMES.ports);
-    screen.getByRole('status', { name: 'Reading ports' });
+    screen.getByText(NAMES.monitoring);
+    screen.getByRole('status', { name: 'Reading this Mac' });
   });
 });

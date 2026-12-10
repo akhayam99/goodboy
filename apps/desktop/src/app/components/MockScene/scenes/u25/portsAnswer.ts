@@ -13,6 +13,20 @@ export const answerOf = ({ command, payload }: AnswerParams) => {
   if (command === 'process_ledger_list') {
     return PORTS_LEDGER;
   }
+  if (command === 'monitor_disk') {
+    const paths =
+      typeof payload === 'object' &&
+      payload !== null &&
+      'paths' in payload &&
+      Array.isArray(payload.paths)
+        ? payload.paths.map(String)
+        : [];
+    return paths.map((path, index) => ({
+      path,
+      bytes: (1.4 + index * 0.9) * 1024 * 1024 * 1024,
+      state: 'measured',
+    }));
+  }
   if (command === 'monitor_watched_ports') {
     const root =
       typeof payload === 'object' && payload !== null && 'projectRoot' in payload

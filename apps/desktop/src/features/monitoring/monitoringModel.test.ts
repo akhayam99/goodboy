@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import type { MonitorSnapshot, PortRow } from '@goodboy/core/monitoring';
 import { filterPortRows } from './filterPortRows';
 import { formatMemory } from './formatMemory';
-import { portSummary } from './portSummary';
 import { portsOfProcessTree } from './portsOfProcessTree';
 
 type RowParams = {
@@ -51,14 +50,6 @@ describe('filterPortRows', () => {
     ['99999', 0],
   ])('narrows %j to %i row(s)', (query, count) => {
     expect(filterPortRows({ rows, query, projectNameOf })).toHaveLength(count);
-  });
-});
-
-describe('portSummary', () => {
-  it('counts listening rows against all watched rows', () => {
-    const ports = [rowOf({ port: 1 }), rowOf({ port: 2, state: 'free' }), rowOf({ port: 3 })];
-
-    expect(portSummary({ ports })).toEqual({ inUse: 2, total: 3 });
   });
 });
 

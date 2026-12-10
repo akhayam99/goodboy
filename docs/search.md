@@ -1,6 +1,6 @@
 # Search
 
-> **Read this when** you change what ⌘F finds, how the local search index is
+> **Read this when** you change what ⇧⌘F finds, how the local search index is
 > kept, or how a hit lands in its view. **Not for** ⌘K Search or run (see
 > [navigation/model.md](navigation/model.md#the-k-palette)) or code search
 > inside a repository (the editor and the Explore pane).
@@ -137,9 +137,9 @@ it takes 15 MB. `readSearchIndexStatus` reads the real size from `dbstat`.
 
 ## The surface
 
-⌘F (`search.open`, app plane) opens the Search or run overlay in its Search mode,
+⇧⌘F (`search.open`, session plane) opens the Search or run overlay in its Search mode,
 the second entry of `PALETTE_MODES` (`features/palette/paletteModes.ts`).
-The overlay shell owns the scrim, the width (720px for search, 640px for Commands), the text and
+The overlay shell owns the scrim, the width (720px for both modes), the text and
 the mode; ⇥ or the mode switch moves between Commands and Search and keeps
 the text. `SearchMode` (`features/search/components/SearchMode`) is the
 mode body: it takes `PaletteModeProps`, draws the shared `PaletteInputRow`
@@ -203,10 +203,18 @@ way a notification does.
 
 ## Find in the view
 
-After a jump into a transcript or an artifact, the words stay marked and a
-small bar reads "2 of 5". ⌘G (`find.next`) and ⇧⌘G (`find.previous`) walk
-the marks, Escape stops, and leaving the view stops too. With no search
-running, ⌘G walks the last search text in the view you are on.
+⌘F (`find.view`) opens the page bar when no terminal or Browser claims it
+(`openViewFind`): the shared `FindBar` in `window` placement, an editable
+field, the count ("2 of 5" or "No match") and previous, next and close.
+The field starts with the last find text, selected. Each keystroke
+re-reads the view at once (`typeViewFind`, `isTyped`), with no settle wait.
+After a jump into a transcript or an artifact, the words stay marked in the
+same bar, with the word in the field and the hit's own match current
+(`startViewFind`, `isTyped: false`: it polls until the text settles, up to 3
+seconds, and does not take the focus). ⌘G (`find.next`) and ⇧⌘G
+(`find.previous`) walk the marks only while a bar is open; with none open
+they do nothing and the keys are not registered. Escape stops, and leaving
+the view stops too.
 `FindInViewController` marks the text with the CSS Custom Highlight API
 (`::highlight(find-match)` and `find-current` in `styles.css`), so it never
 rewrites the DOM of the view it reads. A view opts in by putting
@@ -216,15 +224,16 @@ out.
 
 ## Find in the terminal
 
-A focused terminal keeps ⌘F for itself: `GenericTerminalPanel` claims the
+A focused terminal keeps ⌘F (`find.view`) for itself: `GenericTerminalPanel` claims the
 chord in `attachCustomKeyEventHandler` before the app dispatcher sees it,
-and opens `TerminalFindBar` over the scrollback through
-`@xterm/addon-search`. Enter and ⌘G walk forward, Shift+Enter and ⇧⌘G walk
-back, Escape closes and gives the terminal its focus back. The matches are
+and opens `TerminalFindBar` (the shared `FindBar`, `pane` placement) over the
+scrollback through `@xterm/addon-search`. Enter and ⌘G walk forward,
+Shift+Enter and ⇧⌘G walk back (`findStepKey`), Escape closes and gives the
+terminal its focus back. The matches are
 amber, read from the opaque amber scale steps in `resolveTerminalFindColors`
 because xterm only parses an opaque decoration color. Terminal output is
 never indexed, so this is the one view global search cannot reach. A focused
-browser tab keeps ⌘F for its own find bar too ([browser.md](browser.md), Find
+browser tab claims ⌘F for its own find bar too (`useFindClaim`, [browser.md](browser.md), Find
 in page).
 
 ## Settings

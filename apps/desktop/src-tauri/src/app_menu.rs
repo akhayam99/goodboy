@@ -83,6 +83,8 @@ const FILE_ROWS: &[Row] = &[
     command("menu.newTerminal", "New Terminal", None),
     command("menu.newWorkspace", "New Workspace…", None),
     SEPARATOR,
+    command("search.open", "Search Everything", Some("cmd+shift+KeyF")),
+    SEPARATOR,
     command("app.close", "Close", Some("cmd+KeyW")),
     command("slot.close", "Close the panel", Some("cmd+shift+KeyW")),
 ];
@@ -96,7 +98,7 @@ const EDIT_ROWS: &[Row] = &[
     native(Native::Paste),
     native(Native::SelectAll),
     SEPARATOR,
-    command("search.open", "Search", Some("cmd+KeyF")),
+    command("find.view", "Find", Some("cmd+KeyF")),
 ];
 
 const VIEW_ROWS: &[Row] = &[
@@ -109,7 +111,7 @@ const VIEW_ROWS: &[Row] = &[
     command("zoom.reset", "Actual Size", Some("cmd+Digit0")),
     SEPARATOR,
     command("view.reload", "Reload", Some("cmd+KeyR")),
-    command("app.reload", "Reload Goodboy", Some("cmd+shift+KeyR")),
+    command("menu.reloadApp", "Reload Goodboy", None),
     native(Native::FullScreen),
 ];
 
@@ -118,7 +120,7 @@ const GO_ROWS: &[Row] = &[
     command("nav.forward", "Forward", Some("cmd+BracketRight")),
     SEPARATOR,
     command("menu.home", "Home", None),
-    command("session.board", "Board", Some("cmd+shift+KeyH")),
+    command("place.2", "Board", Some("ctrl+Digit2")),
     command("menu.tasks", "Tasks", None),
     command("menu.workflows", "Workflows", None),
     command("menu.chat", "Chat", None),
@@ -151,7 +153,7 @@ const HELP_ROWS: &[Row] = &[
         Some("cmd+Slash"),
     ),
     SEPARATOR,
-    command("report.open", "Report a Bug", Some("cmd+KeyI")),
+    command("menu.reportBug", "Report a Bug", None),
 ];
 
 const SECTIONS: &[Section] = &[
@@ -430,7 +432,7 @@ mod tests {
     }
 
     #[test]
-    fn owns_close_report_and_settings_with_their_keys() {
+    fn owns_close_settings_and_search_with_their_keys() {
         let combo_of = |id: &str| {
             commands()
                 .find(|command| command.id == id)
@@ -438,22 +440,33 @@ mod tests {
         };
         assert_eq!(combo_of("app.close"), Some("cmd+KeyW"));
         assert_eq!(combo_of("slot.close"), Some("cmd+shift+KeyW"));
-        assert_eq!(combo_of("report.open"), Some("cmd+KeyI"));
         assert_eq!(combo_of("settings.open"), Some("cmd+Comma"));
+        assert_eq!(combo_of("find.view"), Some("cmd+KeyF"));
+        assert_eq!(combo_of("search.open"), Some("cmd+shift+KeyF"));
+        assert_eq!(combo_of("place.2"), Some("ctrl+Digit2"));
     }
 
     #[test]
-    fn reloads_where_you_are_on_command_r_and_goodboy_on_command_shift_r() {
+    fn reloads_where_you_are_on_command_r_and_goodboy_from_the_menu_only() {
         let row_of = |id: &str| commands().find(|command| command.id == id);
         let view = row_of("view.reload").expect("view.reload row");
-        let app = row_of("app.reload").expect("app.reload row");
+        let app = row_of("menu.reloadApp").expect("menu.reloadApp row");
         assert_eq!((view.label, view.combo), ("Reload", Some("cmd+KeyR")));
-        assert_eq!(
-            (app.label, app.combo),
-            ("Reload Goodboy", Some("cmd+shift+KeyR"))
-        );
+        assert_eq!((app.label, app.combo), ("Reload Goodboy", None));
         assert!(VIEW_ROWS.contains(&Row::Command(view)));
         assert!(VIEW_ROWS.contains(&Row::Command(app)));
+    }
+
+    #[test]
+    fn leaves_the_bug_report_and_the_rare_chords_without_a_key() {
+        let combos: Vec<&str> = commands().filter_map(|command| command.combo).collect();
+        for gone in ["cmd+KeyI", "cmd+shift+KeyR", "cmd+shift+KeyH"] {
+            assert!(!combos.contains(&gone), "{gone} is back in the menu");
+        }
+        let report = commands()
+            .find(|command| command.id == "menu.reportBug")
+            .expect("menu.reportBug row");
+        assert_eq!((report.label, report.combo), ("Report a Bug", None));
     }
 
     #[test]
@@ -557,7 +570,7 @@ mod tests {
                 "nav.back",
                 "nav.forward",
                 "menu.home",
-                "session.board",
+                "place.2",
                 "menu.tasks",
                 "menu.workflows",
                 "menu.chat",

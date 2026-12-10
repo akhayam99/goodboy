@@ -1,15 +1,15 @@
 type Params = {
   readonly hasTerminalActivity: boolean;
-  readonly hasDownPin: boolean;
+  readonly hasAttention: boolean;
   readonly isAskStreaming: boolean;
 };
 
 export const dockBusyKindsOf = ({
   hasTerminalActivity,
-  hasDownPin,
+  hasAttention,
   isAskStreaming,
 }: Params): ReadonlyArray<string> => [
   ...(hasTerminalActivity ? ['terminal'] : []),
-  ...(hasDownPin ? ['monitoring'] : []),
+  ...(hasAttention ? ['monitoring'] : []),
   ...(isAskStreaming ? ['ask'] : []),
 ];

@@ -318,7 +318,7 @@ Working on Goodboy? Start at the [contributor map](./docs/README.md), then read 
 
 The best help is to run Goodboy on your real work and tell us what you find.
 
-- Press **⌘I** in the app when something feels off, or you have an idea
+- Use Report a bug in the app when something feels off, or you have an idea
 - Open an [issue](https://github.com/akhayam99/goodboy/issues)
 - Send a pull request
 - Leave a star if it earns one

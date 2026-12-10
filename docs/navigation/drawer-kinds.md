@@ -45,10 +45,10 @@ taking the artifact back to the list.
 
 ## Calendar drawers
 
-Five kinds have `sessionId` null and no session behind them: `calendar-event`
-(`{ eventId }`), `calendar-more` (`{ keys }`, the meetings a **+N** folds),
+Four kinds have `sessionId` null and no session behind them: `calendar-event`
+(`{ eventId }`),
 `calendar-add` (the form of **Add a calendar**), `calendar-meeting`
-(`{ meetingId, tab, fromEventId }`) and `calendar-notes` (`{ tab }`, `meetings` or
+(`{ meetingId, fromEventId }`) and `calendar-notes` (`{ tab }`, `meetings` or
 `yourList`, the drawer **Notes** in the head toggles). They are side-tier detail
 panels.
 

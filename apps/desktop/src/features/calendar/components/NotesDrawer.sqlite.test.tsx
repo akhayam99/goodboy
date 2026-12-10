@@ -202,7 +202,7 @@ describe('the Notes drawer', () => {
       const open = useAppStore.getState().drawer;
       expect(open?.kind === 'calendar-meeting' ? open.payload : null).toEqual({
         meetingId: stored.value.id,
-        tab: 'report',
+
         fromEventId: null,
       });
     });

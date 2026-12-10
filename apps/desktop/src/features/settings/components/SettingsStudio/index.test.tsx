@@ -478,7 +478,7 @@ describe('SettingsStudio', () => {
     renderApp({ section: 'shortcuts' });
 
     expect(screen.getByRole('heading', { name: 'Keyboard shortcuts' })).toBeDefined();
-    expect(screen.getByText('Search or run')).toBeDefined();
+    expect(screen.getAllByText('Search or run')).toHaveLength(2);
     expect(screen.getByText(shortcutGlyphs('session.spawned'))).toBeDefined();
     expect(screen.getAllByRole('button', { name: /^keyboard shortcuts$/i })).toHaveLength(1);
   });

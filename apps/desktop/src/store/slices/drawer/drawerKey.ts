@@ -46,10 +46,10 @@ export const drawerKey = (content: DrawerContent): string => {
       return `identifier-peek:${content.payload.worktreePath}:${content.payload.word}`;
     case 'lead-notes':
       return 'lead-notes';
+    case 'lead-agents':
+      return `lead-agents:${content.payload.rootAgentId}`;
     case 'calendar-event':
       return `calendar-event:${content.payload.eventId}`;
-    case 'calendar-more':
-      return `calendar-more:${content.payload.keys.join(',')}`;
     case 'calendar-add':
       return 'calendar-add';
     case 'calendar-notes':

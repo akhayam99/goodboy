@@ -1,5 +1,6 @@
 import type {
   CallPresenceSnapshot,
+  MeetingCaptureMove,
   MeetingRecorderSnapshot,
   MeetingSettingsPane,
   MeetingTranscriptSegment,
@@ -16,6 +17,15 @@ type StartParams = TargetParams & {
 
 type SetMicParams = TargetParams & {
   readonly isPaused: boolean;
+};
+
+type MoveParams = {
+  readonly fromMeetingId: string;
+  readonly toMeetingId: string;
+};
+
+type UndoMoveParams = {
+  readonly receipt: MeetingCaptureMove;
 };
 
 type OpenSettingsParams = {
@@ -47,6 +57,12 @@ export const meetingRecorderCommands = {
     invokeCommand<MeetingRecorderSnapshot>('meeting_recorder_resume', { meetingKey }),
   stop: ({ meetingKey }: TargetParams): Promise<MeetingRecorderSnapshot> =>
     invokeCommand<MeetingRecorderSnapshot>('meeting_recorder_stop', { meetingKey }),
+  moveCaptures: ({ fromMeetingId, toMeetingId }: MoveParams): Promise<MeetingCaptureMove> =>
+    invokeCommand<MeetingCaptureMove>('meeting_recorder_move_captures', {
+      request: { fromMeetingId, toMeetingId },
+    }),
+  undoMove: ({ receipt }: UndoMoveParams): Promise<void> =>
+    invokeCommand<void>('meeting_recorder_undo_move', { receipt }),
   openSettings: ({ pane }: OpenSettingsParams): Promise<void> =>
     invokeCommand<void>('open_privacy_settings', { pane }),
 };

@@ -57,8 +57,9 @@ under a 1100px window) at the window's right edge on every workspace screen,
 - Terminal names its running terminals (`Terminal, 2 running`) and Browser its tabs
   (`Browser, 3 tabs`), from `toolFactOf` over `runningTerminalCount` and
   `selectBrowserTabCount`, in the tooltip.
-- Ports shows ports in use as a `CountBadge` (`toolCountOf`, `ToolCountMark`),
-  warning when a pinned port is down; with no port in use a down pin shows a warning
+- Monitoring shows ports in use as a `CountBadge` (`toolCountOf`, `ToolCountMark`),
+  warning when a pinned port is down, a process stayed hot, one uses over 2 GB or a port is in
+  use in two worktrees (`monitoringAttentionOf`); with no port in use a down pin shows a warning
   `StatusDot` instead (`tool-warning`), since a zero badge draws nothing. Count and
   fact come from `monitoringSignalOf`, on the same `monitoringSignal` as the left
   door.

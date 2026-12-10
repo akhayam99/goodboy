@@ -51,7 +51,9 @@ export const OverlayThumb = ({ viewportRef, orientation, isUnderPinned }: Props)
         className={cn(
           'absolute flex motion-safe:transition-opacity',
           horizontal ? 'inset-x-0 bottom-0 h-3 items-end' : 'inset-y-0 end-0 w-3 justify-end',
-          visible ? 'opacity-100 motion-safe:duration-120' : 'opacity-0 motion-safe:duration-300',
+          visible
+            ? 'opacity-100 motion-safe:duration-quick'
+            : 'opacity-0 motion-safe:duration-slow',
         )}
       >
         <span

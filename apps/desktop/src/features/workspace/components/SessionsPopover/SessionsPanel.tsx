@@ -186,7 +186,7 @@ export const SessionsPanel = ({ workspaceId, onClose }: Props) => {
         >
           <BoardIcon size={ICON_SIZE.row} aria-hidden className="shrink-0 text-muted-foreground" />
           <span className="flex-1">Open {NAMES.board}</span>
-          <Kbd>{shortcutGlyphs('session.board')}</Kbd>
+          <Kbd>{shortcutGlyphs('place.2')}</Kbd>
         </SelectableRow>
       </PopoverPin>
     </>

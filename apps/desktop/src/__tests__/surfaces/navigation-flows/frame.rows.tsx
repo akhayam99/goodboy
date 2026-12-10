@@ -240,12 +240,12 @@ export const FRAME_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'frame: the Ports page sits on the page header inset, Close last',
-    covers: ['palette:Ports'],
-    open: () => openPalette(/^Ports/, 'Ports'),
+    name: 'frame: the Monitoring page sits on the page header inset, Close last',
+    covers: ['palette:Monitoring'],
+    open: () => openPalette(/^Monitoring/, 'Monitoring'),
     lands: async () => {
-      await studio('Ports');
-      await heading('Ports');
+      await studio('Monitoring');
+      await heading('Monitoring');
       await waitFor(() => expectOnGrid({ page: 'monitoring', isStudio: true }), WAIT);
     },
   },

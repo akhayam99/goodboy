@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { SHELL_GUTTER_PX, cn, useDropdownDirection } from '@goodboy/ui';
 import { useToast } from '../../../shared/components/Toast';
 import { openLink } from '../../open/openLink';
-import { useShortcut } from '../../../shared/keyboard/useShortcut';
 import { NAMES } from '../../../shared/utils/names';
 import { redactReport } from '../../../shared/utils/redactReport';
 import { useAppStore } from '../../../store';
@@ -125,8 +124,6 @@ export const ReportSheetHost = () => {
       setParts([...lead, ...contextParts({ context })]);
     });
   }, []);
-
-  useShortcut('report.open', () => open(NO_DETAIL));
 
   useEffect(() => {
     const onOpen = (event: Event) => open(detailOf(event));

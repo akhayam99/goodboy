@@ -1,6 +1,5 @@
 import { pullPaletteRepos } from '../../pullPaletteRepos';
 import { destinationEntryOf } from '../../destinationEntryOf';
-import { destinationPaletteKeyOf } from '../../destinationPaletteKeyOf';
 import { footDestinationEntryOf } from '../../footDestinationEntryOf';
 import { useMemo } from 'react';
 import { CircleArrowUp, PanelLeft, Plus, RotateCcw, Smartphone } from '@goodboy/ui/icons';
@@ -16,13 +15,10 @@ import {
   useSessions,
   useWorkspaces,
 } from '../../../../store';
-import { DESTINATIONS_IN_RAIL_ORDER } from '../../../../shared/navigation/destinations';
-import { placeShortcutOf } from '../../../../shared/navigation/placeShortcutOf';
-import { runDestination } from '../../runDestination';
 import { useUnreadSessionIds } from '../../../../shared/hooks/useUnreadSessionIds';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { NAMES, formerNamesOf } from '../../../../shared/utils/names';
-import { switchTheme, type ThemePreference } from '../../../../shared/lib/theme';
+import { switchTheme, useThemeStore } from '../../../../shared/lib/theme';
 import { classifyAgent } from '../../../session/agent-kind';
 import { useLensDestinations } from '../../../session/hooks/useLensDestinations';
 import { requestNewSession } from '../../../session/requestNewSession';
@@ -40,7 +36,6 @@ import {
   settingsPaletteEntries,
 } from '../../../settings/settingsPaletteEntries';
 import { connectionPaletteEntries } from '../../../connections/connectionPaletteEntries';
-import { openConnection } from '../../../connections/openConnection';
 import { guidePaletteEntries } from '../../../settings/guidePaletteEntries';
 import { checkForUpdatesNow } from '../../../updater/checkForUpdatesNow';
 import type { SettingsFocus } from '../../../settings/settingsFocus';
@@ -68,6 +63,8 @@ import { useScriptPins } from '../../../scripts';
 import { scriptPinId } from '../../../scripts/scriptPinId';
 import { paletteScriptRunner } from '../../paletteScriptRunner';
 import { repoEntries } from '../../sources/repoEntries';
+import { goToEntries } from '../../sources/goToEntries';
+import { themeEntries } from '../../sources/themeEntries';
 import { leadEntries } from '../../sources/leadEntries';
 import { useOpenLeadRows } from '../useOpenLeadRows';
 import { openSessionAnywhere } from '../../openSessionAnywhere';
@@ -77,10 +74,7 @@ import { projectById } from '../../../../store/slices/projects/projectIndex';
 import { useShallow } from 'zustand/react/shallow';
 import { openProjectWorktrees } from '../../../storage/openProjectWorktrees';
 import { worktreesPaletteEntries } from '../../../storage/worktreesPaletteEntries';
-import { useHomeEntries } from '../useHomeEntries';
 import { openPairDevice } from '../../../companion/openPairDevice';
-
-const THEME_CHOICES = ['dark', 'light', 'system'] as const satisfies ReadonlyArray<ThemePreference>;
 
 const PAIR_SEPARATOR = '\u0000';
 
@@ -174,7 +168,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
   const isInMainWindow = useIsMainWindow();
   const leadRows = useOpenLeadRows({ workspaceId: currentWorkspace?.id ?? null });
   const canResumeSetup = isInMainWindow && getWizardState() !== 'done';
-  const homeEntries = useHomeEntries();
+  const themePreference = useThemeStore((state) => state.preference);
 
   return useMemo<ReadonlyArray<PaletteEntry>>(() => {
     const now = Date.now();
@@ -270,24 +264,11 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
 
     out.push(...workspaceEntries({ workspaces, projects, open: openWorkspace }));
 
+    out.push(...goToEntries({ hasWorkspace }));
+
     if (hasWorkspace) {
       const workspaceId = currentWorkspace.id;
       out.push(
-        ...DESTINATIONS_IN_RAIL_ORDER.filter((destination) => destination.home !== 'foot').map(
-          (destination): PaletteEntry => {
-            const shortcut = placeShortcutOf({ id: destination.id }) ?? destination.shortcutId;
-            return {
-              key: destinationPaletteKeyOf({ id: destination.id }),
-              label: destination.label,
-              ...(destination.aliases.length > 0 && { secondary: destination.aliases }),
-              kind: 'goto',
-              group: null,
-              icon: destination.icon,
-              ...(shortcut !== undefined && { shortcut }),
-              run: () => runDestination({ id: destination.id }),
-            };
-          },
-        ),
         ...leadEntries({
           rows: leadRows,
           open: ({ sessionId: leadSessionId, agentId }) =>
@@ -389,8 +370,6 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
       });
     }
 
-    out.push(...homeEntries);
-
     if (innerColumn !== null) {
       out.push({
         key: 'action:inner-column',
@@ -405,7 +384,6 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
     }
 
     out.push(
-      footDestinationEntryOf({ id: 'settings' }),
       ...settingsPaletteEntries({ groups: settingsGroups, open: openSettingsDoor }).filter(
         (entry) =>
           entry.key !== 'setting:app:shortcuts' &&
@@ -413,15 +391,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
           (!hasWorkspace || entry.key !== CONNECTIONS_SETTING_KEY),
       ),
       ...connectionPaletteEntries({ providers, hasWorkspace }),
-      ...THEME_CHOICES.map((choice): PaletteEntry => ({
-        key: `action:theme-${choice}`,
-        label: `${NAMES.theme}: ${choice}`,
-        kind: 'action',
-        group: 'action',
-        icon: CONCEPT_ICONS.appearance,
-        secondary: ['appearance', 'color scheme', ...formerNamesOf(NAMES.theme)],
-        run: () => switchTheme({ to: choice }),
-      })),
+      ...themeEntries({ current: themePreference, choose: switchTheme }),
       {
         key: 'action:check-updates',
         label: 'Check for updates',
@@ -430,14 +400,6 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
         icon: CircleArrowUp,
         secondary: ['update upgrade version'],
         run: checkForUpdatesNow,
-      },
-      {
-        key: 'action:connect-provider',
-        label: 'Connect a provider',
-        kind: 'action',
-        group: 'action',
-        icon: CONCEPT_ICONS.providers,
-        run: () => openConnection({ focus: null }),
       },
       {
         key: 'action:pair-device',
@@ -466,7 +428,6 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
         kind: 'help',
         group: 'help',
         icon: CONCEPT_ICONS.reportIssue,
-        shortcut: 'report.open',
         secondary: ['bug report issue feedback crash broken'],
         run: () => openReportSheet(),
       },
@@ -510,6 +471,6 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
     innerColumn,
     canResumeSetup,
     leadRows,
-    homeEntries,
+    themePreference,
   ]);
 };

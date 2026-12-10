@@ -65,7 +65,7 @@ type ToolName = 'terminal' | 'browser' | 'scripts' | 'ask' | 'monitoring';
 
 const toggle = (name: ToolName) => screen.getByTestId(`pane-toggle-${name}`);
 
-const RAIL_TEXT = 'TerminalBrowserScriptsPortsAsk';
+const RAIL_TEXT = 'TerminalBrowserScriptsMonitoringAsk';
 
 const drawerKind = () => useAppStore.getState().drawer?.kind ?? null;
 
@@ -90,7 +90,7 @@ describe('SessionTools', () => {
       'Terminal',
       'Browser',
       'Scripts',
-      'Ports',
+      'Monitoring',
       'Ask',
     ]);
     expect(buttons.every((button) => button.querySelector('svg') !== null)).toBe(true);
@@ -201,9 +201,45 @@ describe('SessionTools', () => {
     expect(badge?.textContent).toBe('1');
     expect(badge?.getAttribute('data-count-badge')).toBe('warning');
     expect(toggle('monitoring').getAttribute('aria-label')).toBe(
-      'Ports, 1 in use, pinned port :5173 is down',
+      'Monitoring, 1 in use, pinned port :5173 is down',
     );
     expect(screen.queryAllByTestId('tool-count')).toHaveLength(1);
+  });
+
+  it('warns on Monitor and says why when a process stayed hot', () => {
+    const process = {
+      pid: 77,
+      ppid: 1,
+      pgid: 77,
+      name: 'node',
+      cwd: '/mock/harborline/payments-api',
+      startedAt: 1,
+      birthId: 'b',
+      cpuPercent: 90,
+      cpuInstantPercent: 90,
+      rssBytes: 100,
+      uid: 501,
+      argsMasked: 'node server.js',
+    };
+    useAppStore.setState({
+      monitorSnapshot: {
+        listeners: [{ port: 9000, address: '127.0.0.1', protocol: 'tcp', pid: 77 }],
+        processes: [process],
+        takenAt: 1,
+        isPlatformSupported: true,
+      },
+      monitorPinned: [{ port: 9000, description: 'Mock API' }],
+      monitorHotStreaks: { '77:b': 36 },
+    });
+    render(<SessionTools sessionId={null} />);
+
+    const badge = toggle('monitoring')
+      .closest('[data-slot="tool-icon"]')
+      ?.querySelector('[data-testid="tool-count"]');
+    expect(badge?.getAttribute('data-count-badge')).toBe('warning');
+    expect(toggle('monitoring').getAttribute('aria-label')).toBe(
+      'Monitoring, 1 in use, 1 process is running hot',
+    );
   });
 
   it('keeps the warning on Monitor when a pinned port is down and no port is in use', () => {
@@ -219,7 +255,7 @@ describe('SessionTools', () => {
       'warning',
     );
     expect(toggle('monitoring').getAttribute('aria-label')).toBe(
-      'Ports, pinned port :5173 is down',
+      'Monitoring, pinned port :5173 is down',
     );
     expect(screen.queryAllByTestId('tool-warning')).toHaveLength(1);
   });
@@ -228,7 +264,7 @@ describe('SessionTools', () => {
     render(<SessionTools sessionId={null} />);
 
     expect(screen.queryByTestId('tool-count')).toBeNull();
-    expect(toggle('monitoring').getAttribute('aria-label')).toBe('Ports');
+    expect(toggle('monitoring').getAttribute('aria-label')).toBe('Monitoring');
   });
 
   it('lays every tool on one grid: icon row over label row, centred on one column', () => {

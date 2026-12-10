@@ -13,7 +13,7 @@ vi.mock('../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
-import type { IntegrationBinding, WorkflowRunId } from '@goodboy/types';
+import type { WorkflowRunId } from '@goodboy/types';
 import { aSession, aWorkspace } from '@goodboy/types/testing';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -24,23 +24,11 @@ import {
 } from '../../../store/storyHarness';
 import { sessionPlace } from '../../../store/slices/navigation/place';
 import { pressShortcut } from '../../../__tests__/helpers/pressKey';
-import { linkIssueEventName } from '../../../features/actions/kinds/session';
 import { useAppShortcuts } from './index';
 
 const workspace = aWorkspace({ name: 'Harborline', slug: 'harborline' });
 const session = aSession({ workspaceId: workspace.id, goal: 'Retry failed webhook deliveries' });
 const RUN_ID: WorkflowRunId = JSON.parse(JSON.stringify('lens-keys-run'));
-
-const linearBinding: IntegrationBinding = {
-  id: JSON.parse(JSON.stringify('lens-keys-linear')),
-  workspaceId: workspace.id,
-  projectId: null,
-  credentialId: JSON.parse(JSON.stringify('lens-keys-credential')),
-  createdAt: session.createdAt,
-  updatedAt: session.updatedAt,
-  provider: 'linear',
-  config: { workspaceUrlKey: 'harborline', viewerUserId: 'harborline', viewerName: 'Harborline' },
-};
 
 let useAppStore: StoryStore;
 
@@ -122,25 +110,6 @@ describe('the lens chords of a session', () => {
 
     pressShortcut({ id: 'lens.files' });
     expect(lensOfSession()).toBeNull();
-  });
-
-  it('opens the issue lens of a tool only when that tool is connected', async () => {
-    const heard = vi.fn();
-    const name = linkIssueEventName({ sessionId: session.id });
-    window.addEventListener(name, heard);
-    render(<Harness />);
-
-    pressShortcut({ id: 'lens.linear' });
-    expect(lensOfSession()).toBeNull();
-    expect(heard).not.toHaveBeenCalled();
-
-    act(() => {
-      useAppStore.setState({ workspaceIntegrations: { [workspace.id]: [linearBinding] } });
-    });
-    pressShortcut({ id: 'lens.linear' });
-    expect(lensOfSession()).toBe('context');
-    await vi.waitFor(() => expect(heard).toHaveBeenCalledTimes(1));
-    window.removeEventListener(name, heard);
   });
 });
 

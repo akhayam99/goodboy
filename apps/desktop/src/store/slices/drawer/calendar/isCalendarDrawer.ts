@@ -6,7 +6,6 @@ type Params = {
 
 export const isCalendarDrawer = ({ entry }: Params): boolean =>
   entry.kind === 'calendar-event' ||
-  entry.kind === 'calendar-more' ||
   entry.kind === 'calendar-add' ||
   entry.kind === 'calendar-meeting' ||
   entry.kind === 'calendar-notes';

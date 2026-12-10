@@ -1,4 +1,4 @@
-import { memo, type MouseEvent, type ReactNode } from 'react';
+import { memo, useContext, type MouseEvent, type ReactNode } from 'react';
 import { ChevronRight } from '@goodboy/ui/icons';
 import {
   Button,
@@ -19,6 +19,7 @@ import { artifactDotOf } from '../../../artifactDotOf';
 import { artifactStateCardOf } from '../../../artifactStateCardOf';
 import { ArtifactKindGlyph } from '../ArtifactKindGlyph';
 import type { ArtifactOpenParams } from '../artifactBranchProps';
+import { ArtifactSelectionContext } from '../ArtifactSelectionContext';
 import { ArtifactRowActions } from '../ArtifactRowActions';
 import { ArtifactRowConfirm } from '../ArtifactRowConfirm';
 import { useArtifactRowFailure } from '../useArtifactRowFailure';
@@ -36,16 +37,19 @@ type Props = {
 
 const CONFIRM_ANCHOR = 'absolute right-0 top-8 size-0';
 
-type TitleClickParams = {
+type ActivateParams = {
   readonly event: MouseEvent<HTMLElement>;
-  readonly onOpen: () => void;
 };
 
-const openFromTitle = ({ event, onOpen }: TitleClickParams): void => {
+type TitleClickParams = ActivateParams & {
+  readonly onActivate: (params: ActivateParams) => void;
+};
+
+const openFromTitle = ({ event, onActivate }: TitleClickParams): void => {
   if (event.target instanceof Element && event.target.closest('button, a') !== null) {
     return;
   }
-  onOpen();
+  onActivate({ event });
 };
 
 const RowComponent = ({
@@ -67,12 +71,20 @@ const RowComponent = ({
   });
   const { menu, controls, hasParts, state, at, atTitle } = model;
   const hasActions = model.restoreAction !== null || model.primary !== null;
+  const selecting = useContext(ArtifactSelectionContext);
+  const isSelectable = selecting !== null && row.target.kind === 'artifact' && !model.isDeleted;
   const open = () => onOpenRow({ row, rowKey });
+  const activate = ({ event }: ActivateParams) => {
+    if (isSelectable && selecting.onRowClick({ id: row.id, event })) {
+      return;
+    }
+    open();
+  };
   const title = (
     <span
       data-artifact-row-title=""
       className="relative flex min-w-0 flex-1 cursor-pointer select-none items-center gap-2"
-      onClick={(event) => openFromTitle({ event, onOpen: open })}
+      onClick={(event) => openFromTitle({ event, onActivate: activate })}
     >
       {hasParts ? (
         <Tooltip content="Parts">
@@ -110,7 +122,17 @@ const RowComponent = ({
       <ListGridRow
         ariaLabel={model.label}
         rowKey={rowKey}
-        onSelect={open}
+        onSelect={(event) => activate({ event })}
+        selection={
+          isSelectable
+            ? {
+                id: row.id,
+                label: `Select ${row.title}`,
+                isChecked: selecting.isChecked(row.id),
+                onToggle: ({ shiftKey: isRange }) => selecting.onToggle({ id: row.id, isRange }),
+              }
+            : undefined
+        }
         onContextMenu={menu.onContextMenu}
         onKeyDown={menu.onKeyDown}
         overlays={[

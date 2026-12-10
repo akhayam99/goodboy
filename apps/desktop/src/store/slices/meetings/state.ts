@@ -1,5 +1,6 @@
 import type { MeetingSnapshot } from '@goodboy/db/meetings';
 import type {
+  MeetingCaptureSpan,
   MeetingId,
   MeetingReport,
   MeetingSpeaker,
@@ -8,18 +9,18 @@ import type {
   ReminderEntry,
 } from '@goodboy/types';
 import type { MeetingState } from '../../../features/meetings/meetingStateOf';
-import type { MeetingTab } from '../../../features/meetings/meetingTab';
 
 export type MeetingsView =
   | { readonly kind: 'closed' }
   | { readonly kind: 'list' }
-  | { readonly kind: 'meeting'; readonly meetingId: MeetingId; readonly tab: MeetingTab };
+  | { readonly kind: 'meeting'; readonly meetingId: MeetingId };
 
 export type MeetingPageDetail = Readonly<{
   state: MeetingState;
   notes: ReadonlyArray<ReminderEntry>;
   lines: ReadonlyArray<MeetingTranscriptLine>;
   speakers: ReadonlyArray<MeetingSpeaker>;
+  captures: ReadonlyArray<MeetingCaptureSpan>;
   report: MeetingReport | null;
 }>;
 

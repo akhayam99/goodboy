@@ -42,7 +42,7 @@ const DOORS: ReadonlyArray<Door> = [
   { name: 'Impact', kind: 'impact', isSidebarPage: true, isRailPlace: true },
   { name: 'Settings', kind: 'settings', isSidebarPage: false, isRailPlace: true },
   { name: 'Chat', kind: 'chat', isSidebarPage: true, isRailPlace: true },
-  { name: 'Ports', kind: 'monitoring', isSidebarPage: true, isRailPlace: false },
+  { name: 'Monitoring', kind: 'monitoring', isSidebarPage: true, isRailPlace: false },
   { name: 'Accounts', kind: 'connections', isSidebarPage: true, isRailPlace: true },
 ];
 
@@ -264,7 +264,7 @@ describe('exactly one door in the frame is marked current', () => {
 const pressBoardKey = async (): Promise<void> => {
   const anchor = await screen.findByRole('button', { name: /^Search or run \(/ });
   anchor.focus();
-  pressShortcut({ id: 'session.board' });
+  pressShortcut({ id: 'place.2' });
   await settle();
 };
 

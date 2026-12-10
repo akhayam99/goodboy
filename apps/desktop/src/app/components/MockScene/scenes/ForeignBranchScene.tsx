@@ -13,7 +13,6 @@ import type {
   WorktreeStatus,
 } from '@goodboy/types';
 import { SessionOverviewPane } from '../../../../features/session/components/SessionOverviewPane';
-import { BranchSwitchPanel } from '../../../../features/worktree/BranchSwitchPanel';
 import { useAppStore } from '../../../../store';
 import { sceneClock } from '../sceneClock';
 import { mockSceneIpc } from './mockSceneIpc';
@@ -230,10 +229,6 @@ const OPEN_PRS = [
   },
 ];
 
-type Props = {
-  readonly state?: 'stranded' | 'picker';
-};
-
 const argOf = ({ args, key }: { readonly args: unknown; readonly key: string }): unknown =>
   typeof args === 'object' && args !== null ? Reflect.get(args, key) : undefined;
 
@@ -269,7 +264,7 @@ const answer = (command: string, args: unknown): unknown => {
   }
 };
 
-export const ForeignBranchScene = ({ state = 'stranded' }: Props) => {
+export const ForeignBranchScene = () => {
   const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
@@ -354,39 +349,13 @@ export const ForeignBranchScene = ({ state = 'stranded' }: Props) => {
     setIsReady(true);
   }, []);
 
-  useEffect(() => {
-    if (!isReady || state !== 'picker') {
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      document.querySelector<HTMLButtonElement>('[role="tab"][aria-selected="false"]')?.click();
-      window.setTimeout(
-        () => document.querySelector<HTMLButtonElement>('[role="combobox"]')?.click(),
-        250,
-      );
-    }, 250);
-    return () => window.clearTimeout(timer);
-  }, [isReady, state]);
-
   if (!isReady) {
     return null;
   }
 
   return (
     <main className="h-screen overflow-hidden bg-background text-foreground">
-      {state === 'picker' ? (
-        <div className="flex h-full items-start justify-center pt-16">
-          <div className="rounded-lg border border-border bg-elevated shadow-lg">
-            <BranchSwitchPanel
-              sessionId={SESSION_ID}
-              mountId={OWN_MOUNT}
-              onDone={() => undefined}
-            />
-          </div>
-        </div>
-      ) : (
-        <SessionOverviewPane session={SESSION} />
-      )}
+      <SessionOverviewPane session={SESSION} />
     </main>
   );
 };

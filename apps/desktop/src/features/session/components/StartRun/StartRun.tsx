@@ -152,7 +152,15 @@ export const StartRun = ({
         isBranchLocked={isFromSources}
         isPlanHidden={isPlanHidden}
         actions={actions === undefined ? null : actions(slot)}
-        field={({ footerStart, model, actions: footerActions, suggestion, plus, onKeyDown }) => (
+        field={({
+          footerStart,
+          footerSettings,
+          model,
+          actions: footerActions,
+          suggestion,
+          plus,
+          onKeyDown,
+        }) => (
           <>
             <PromptField
               kind="message"
@@ -176,7 +184,12 @@ export const StartRun = ({
                 )
               }
               onKeyDown={onKeyDown}
-              footerStart={footerStart}
+              footerStart={
+                <>
+                  {footerStart}
+                  {footerSettings}
+                </>
+              }
               model={model}
               actions={footerActions}
             />

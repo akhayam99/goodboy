@@ -6,14 +6,16 @@ import { projectById } from '../../../../store/slices/projects/projectIndex';
 import { selectOwnedMounts } from '../../../../store/slices/monitoring/selectOwnedMounts';
 import { selectMonitorTakenAt } from '../../../../store/slices/monitoring/selectMonitorTakenAt';
 import { selectPortRows } from '../../../../store/slices/monitoring/selectPortRows';
+import { filterMonitorItems } from '../../filterMonitorItems';
 import { filterPortRows } from '../../filterPortRows';
 import { isOnTarget } from '../../isOnTarget';
 import type { LeftoverRow } from '../../leftoverRows';
+import type { MonitorItem } from '../../monitorItem';
+import { monitorItemsOf } from '../../monitorItemsOf';
 import type { MonitoringTarget } from '../../monitoringTarget';
 import { portMountOf } from '../../portMountOf';
-import { portSummary, type PortSummary } from '../../portSummary';
 import { splitPortRows } from '../../splitPortRows';
-import { startedByGoodboy, type StartedRow } from '../../startedByGoodboy';
+import { startedByGoodboy } from '../../startedByGoodboy';
 import { unmatchedStarted } from '../../unmatchedStarted';
 import { workspacePortSet } from '../../workspacePortSet';
 import { useLeftoverRows } from '../useLeftoverRows';
@@ -24,14 +26,10 @@ export type MonitoringModel = {
   readonly status: MonitoringStatus;
   readonly error: string | null;
   readonly takenAt: number | null;
-  readonly summary: PortSummary;
   readonly pinned: ReadonlyArray<PortRow>;
-  readonly goodboy: ReadonlyArray<PortRow>;
-  readonly workspace: ReadonlyArray<PortRow>;
-  readonly listening: ReadonlyArray<PortRow>;
-  readonly processes: ReadonlyArray<StartedRow>;
+  readonly items: ReadonlyArray<MonitorItem>;
+  readonly allPorts: ReadonlyArray<PortRow>;
   readonly hiddenCount: number;
-  readonly isTrackedEmpty: boolean;
   readonly processOf: (pid: number | null) => MonitorProcess | null;
   readonly query: string;
   readonly target: MonitoringTarget | null;
@@ -93,22 +91,26 @@ export const useMonitoringModel = (): MonitoringModel => {
     for (const process of snapshot?.processes ?? []) {
       processes.set(process.pid, process);
     }
+    const processOf = (pid: number | null): MonitorProcess | null =>
+      pid === null ? null : (processes.get(pid) ?? null);
     const ledgerBySpawn = new Map(ledger.map((entry) => [entry.spawnId, entry]));
     const isOnPage = ({ row }: RowParams): boolean =>
       isOnTarget({ mount: portMountOf({ row, ledgerBySpawn, mounts }), target });
-    const tracked = [...split.pinned, ...split.goodboy, ...split.workspace];
-    const processRows = unmatchedStarted({
+    const started = unmatchedStarted({
       started: startedByGoodboy({ snapshot, ledger, projects, mounts }),
       rows,
     }).filter((row) => isOnTarget({ mount: row.mount, target }));
     const onPagePinned = split.pinned.filter((row) => isOnPage({ row }));
-    const onPageGoodboy = split.goodboy.filter((row) => isOnPage({ row }));
-    const onPageWorkspace = split.workspace.filter((row) => isOnPage({ row }));
-    const onPageListening = split.listening.filter((row) => isOnPage({ row }));
-    const pinnedRows = filterPortRows({ rows: onPagePinned, query, projectNameOf });
-    const goodboyRows = filterPortRows({ rows: onPageGoodboy, query, projectNameOf });
-    const workspaceRows = filterPortRows({ rows: onPageWorkspace, query, projectNameOf });
-    const listeningRows = filterPortRows({ rows: onPageListening, query, projectNameOf });
+    const onPageRows = [
+      ...onPagePinned,
+      ...split.goodboy.filter((row) => isOnPage({ row })),
+      ...split.workspace.filter((row) => isOnPage({ row })),
+      ...split.listening.filter((row) => isOnPage({ row })),
+    ];
+    const items = filterMonitorItems({
+      items: monitorItemsOf({ ports: onPageRows, started, processOf, ledgerBySpawn, mounts }),
+      query,
+    });
     return {
       status: statusOf({
         hasSnapshot: snapshot !== null,
@@ -117,27 +119,19 @@ export const useMonitoringModel = (): MonitoringModel => {
       }),
       error,
       takenAt,
-      summary: portSummary({ ports: [...onPagePinned, ...onPageGoodboy, ...onPageWorkspace] }),
-      pinned: pinnedRows,
-      goodboy: goodboyRows,
-      workspace: workspaceRows,
-      listening: listeningRows,
-      processes: processRows,
+      pinned: filterPortRows({ rows: onPagePinned, query, projectNameOf }),
+      items,
+      allPorts: onPageRows,
       hiddenCount: split.hiddenCount,
-      isTrackedEmpty: tracked.length === 0 && split.hiddenCount === 0,
-      processOf: (pid) => (pid === null ? null : (processes.get(pid) ?? null)),
+      processOf,
       query,
       target,
       workspaceId,
       leftovers,
       isBranchEmpty:
         target !== null &&
-        onPagePinned.length +
-          onPageGoodboy.length +
-          onPageWorkspace.length +
-          onPageListening.length ===
-          0 &&
-        processRows.length === 0 &&
+        onPageRows.length === 0 &&
+        started.length === 0 &&
         leftovers.length === 0,
     };
   }, [

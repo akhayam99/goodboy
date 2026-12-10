@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronUp, X } from '@goodboy/ui/icons';
-import { FLOATING_SURFACE, IconButton, cn, useEscapeLayer, appScrollIntoView } from '@goodboy/ui';
+import { FindBar, appScrollIntoView } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
+import { findSummaryOf } from '../../../shared/utils/findSummaryOf';
 import type { ViewFind, ViewFindScope } from '../../../store/slices/search-index/state';
 import { captureLocation } from '../../../store/slices/navigation/captureLocation';
 import { locationKey } from '../../../store/slices/navigation/locationKey';
@@ -69,18 +69,25 @@ type Props = {
 export const FindSession = ({ viewFind }: Props) => {
   const stepViewFind = useAppStore((state) => state.stepViewFind);
   const stopViewFind = useAppStore((state) => state.stopViewFind);
+  const typeViewFind = useAppStore((state) => state.typeViewFind);
   const placeKey = useAppStore((state) => locationKey(captureLocation({ state })));
   const [resolved, setResolved] = useState<Resolved | null>(null);
   const anchorKey = useRef<string | null>(null);
-  const { query, target, scope, startedAt, steps } = viewFind;
-
-  useEscapeLayer(stopViewFind);
+  const { query, target, scope, startedAt, steps, isTyped, focusSteps } = viewFind;
 
   useEffect(() => {
     let isCancelled = false;
     let lastCount = -1;
     const tick = (): void => {
       if (isCancelled) {
+        return;
+      }
+      if (isTyped) {
+        anchorKey.current = livePlaceKey();
+        setResolved({
+          ranges: query.trim() === '' ? [] : collectRanges({ query, scope }),
+          base: 0,
+        });
         return;
       }
       const ranges = collectRanges({ query, scope });
@@ -99,7 +106,7 @@ export const FindSession = ({ viewFind }: Props) => {
       isCancelled = true;
       clearFindHighlights();
     };
-  }, [query, scope, target, startedAt]);
+  }, [query, scope, target, startedAt, isTyped]);
 
   useEffect(() => {
     if (anchorKey.current !== null && anchorKey.current !== placeKey) {
@@ -120,42 +127,22 @@ export const FindSession = ({ viewFind }: Props) => {
     revealRange({ range });
   }, [resolved, current]);
 
-  if (resolved === null) {
-    return null;
-  }
-
-  const summary = total === 0 ? 'No match in this view' : `${current + 1} of ${total}`;
+  const isIdle = resolved === null || query.trim() === '';
+  const summary = isIdle ? '' : findSummaryOf({ count: total, index: current });
 
   return (
-    <div
-      data-find-skip
-      data-testid="find-in-view"
-      role="status"
-      aria-live="polite"
-      className={cn(
-        FLOATING_SURFACE,
-        'fixed right-4 top-12 z-popover flex items-center gap-2 py-1 pl-3 pr-1 motion-safe:animate-popover-in',
-      )}
-    >
-      <span className="max-w-48 truncate text-meta text-foreground">“{query}”</span>
-      <span className="text-meta text-faint-foreground">{summary}</span>
-      <IconButton
-        icon={ChevronUp}
-        label="Previous match"
-        shortcut="find.previous"
-        variant="ghost"
-        disabled={total < 2}
-        onClick={() => stepViewFind({ delta: -1 })}
-      />
-      <IconButton
-        icon={ChevronDown}
-        label="Next match"
-        shortcut="find.next"
-        variant="ghost"
-        disabled={total < 2}
-        onClick={() => stepViewFind({ delta: 1 })}
-      />
-      <IconButton icon={X} label="Stop finding" variant="ghost" onClick={stopViewFind} />
-    </div>
+    <FindBar
+      label="Find in view"
+      placeholder="Find in this page"
+      value={query}
+      summary={summary}
+      isSummaryMuted={total === 0}
+      canStep={total > 1}
+      placement="window"
+      focusStep={focusSteps > 0 ? focusSteps : null}
+      onChange={({ value }) => typeViewFind({ query: value })}
+      onStep={({ isBackwards }) => stepViewFind({ delta: isBackwards ? -1 : 1 })}
+      onClose={stopViewFind}
+    />
   );
 };

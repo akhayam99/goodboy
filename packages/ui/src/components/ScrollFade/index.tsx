@@ -217,7 +217,7 @@ export const ScrollFade = ({
           className={cn(
             'pointer-events-none absolute inset-x-0 z-10 h-px bg-border-soft opacity-0',
             isUnderPinnedProp ? 'top-[var(--reveal-inset,0px)]' : 'top-0',
-            'motion-safe:transition-opacity motion-safe:duration-120 group-data-[scrolled=true]/edge:opacity-100',
+            'motion-safe:transition-opacity motion-safe:duration-quick group-data-[scrolled=true]/edge:opacity-100',
           )}
         />
       ) : null}

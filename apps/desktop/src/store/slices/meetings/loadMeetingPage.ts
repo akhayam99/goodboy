@@ -1,5 +1,6 @@
 import { listReminderEntriesOfMeeting } from '@goodboy/db';
 import {
+  listMeetingCaptureSpans,
   listMeetingSpeakers,
   listMeetingTextFacts,
   readMeeting,
@@ -38,11 +39,12 @@ export const loadMeetingPage = ({ set, get }: SliceDeps) => {
         }
         return;
       }
-      const [entries, report, lines, speakers, facts] = await Promise.all([
+      const [entries, report, lines, speakers, captures, facts] = await Promise.all([
         listReminderEntriesOfMeeting({ db, meetingId }),
         readMeetingReport({ db, meetingId }),
         readMeetingTranscript({ db, meetingId }),
         listMeetingSpeakers({ db, meetingId }),
+        listMeetingCaptureSpans({ db, meetingId }),
         listMeetingTextFacts({ db }),
       ]);
       if (!isShown()) {
@@ -59,7 +61,7 @@ export const loadMeetingPage = ({ set, get }: SliceDeps) => {
         meetingPage: {
           status: 'ready',
           meetingId,
-          detail: { state, notes, lines, speakers, report },
+          detail: { state, notes, lines, speakers, captures, report },
         },
       });
     } catch (error) {

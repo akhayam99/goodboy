@@ -5,7 +5,7 @@ import { useAppStore } from '../../../store';
 import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import { useNow } from '../../../shared/hooks/useNow';
 import { useNowSessions } from '../../../shared/hooks/useNowSessions';
-import { joinFacts } from '../../../shared/utils/joinFacts';
+import { formatDuration } from '../../../shared/utils/time/formatDuration';
 import { formatClock } from '../../../shared/utils/time/formatClock';
 import { calendarIdentity } from '../../session/timeline/calendarIdentity';
 import { calendarRowsOf } from '../calendarRowsOf';
@@ -28,7 +28,12 @@ const CLOCK_MS = 30_000;
 const whenOf = ({ event }: WhenParams): string =>
   event.isAllDay
     ? 'All day'
-    : `${formatClock({ at: event.start })} to ${formatClock({ at: event.end })}`;
+    : [
+        `${formatClock({ at: event.start })} to ${formatClock({ at: event.end })}`,
+        formatDuration({ durationMs: event.end - event.start }),
+      ]
+        .filter((part) => part !== null)
+        .join(' · ');
 
 export const CalendarEventDrawer = ({ eventId, onClose }: Props) => {
   const now = useNow(CLOCK_MS);
@@ -66,17 +71,23 @@ export const CalendarEventDrawer = ({ eventId, onClose }: Props) => {
     <DrawerFrame
       title={eventTitleOf({ event, kind })}
       icon={CONCEPT_ICONS.calendar}
-      meta={
-        <span className="flex min-w-0 items-center gap-tight">
+      titleContent={
+        <span className="flex min-w-0 items-center gap-tight text-body text-muted-foreground">
           <StatusDot tone="neutral" color={color} size="sm" />
-          <span className="min-w-0 truncate">
-            {joinFacts({ facts: [whenOf({ event }), sourceName] })}
-          </span>
+          <span className="min-w-0 truncate">{sourceName ?? 'Calendar'}</span>
         </span>
       }
       onClose={onClose}
     >
-      <CalendarEventDetail event={event} row={row} roles={roles} needsYou={needsYou} now={now} />
+      <CalendarEventDetail
+        event={event}
+        heading={eventTitleOf({ event, kind })}
+        when={whenOf({ event })}
+        row={row}
+        roles={roles}
+        needsYou={needsYou}
+        now={now}
+      />
     </DrawerFrame>
   );
 };

@@ -309,13 +309,14 @@ export const WeekGridScene = ({ theme }: Props) => (
           toMinute={21 * HOUR}
           width={SCENE_WIDTH_PX}
           lanesMax={2}
+          overlap="stack"
           nowMinute={NOW_MINUTE}
           nowLabel="11:20"
           scrollToMinute={8 * HOUR}
           scrollKey="scene"
           selectedKey="wed-2"
           onSelect={NOOP}
-          onMore={NOOP}
+          renderMore={() => null}
           onJoin={NOOP}
           renderMarks={renderMarks}
         />

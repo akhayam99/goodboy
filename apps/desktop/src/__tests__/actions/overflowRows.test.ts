@@ -341,7 +341,6 @@ describe('a header or row ⋯ holds at most five rows in any one state', () => {
       const rows = rowsDrawn({ actions, omit, onlyOf });
       expectWithinFive({ kinds: ['port'], rows });
       expect(rows).not.toContain('Stop');
-      expect(rows).not.toContain('Force stop');
     });
 
     it.each(PORT_ROW_STATES)('%s, nested without a stop control', (_state, facts) => {
@@ -558,6 +557,7 @@ const CALLER_KINDS: Readonly<Record<string, ReadonlyArray<ObjectTarget['kind']>>
   'features/actions/ExploreFileMenu.tsx': ['exploreFile'],
   'features/actions/IntegrationMenu.tsx': ['integration'],
   'features/actions/NewFormMenuList.tsx': ['newForm'],
+  'features/actions/PortGroupMenu.tsx': ['port'],
   'features/actions/PortRowMenu.tsx': ['port'],
   'features/actions/ProviderMenu.tsx': ['provider'],
   'features/actions/TaskListMenu.tsx': ['taskList'],

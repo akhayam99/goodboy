@@ -47,14 +47,6 @@ const mount = ({ id }: { readonly id: SceneId }): void => {
   );
 };
 
-const portRow = (port: number): HTMLElement => {
-  const row = document.querySelector(`[data-port-row="${port}"]`);
-  if (!(row instanceof HTMLElement)) {
-    throw new Error(`no row for :${port}`);
-  }
-  return row;
-};
-
 describe('the secondary Monitoring scenes', () => {
   it('registers every scene for the capture', () => {
     expect(Object.keys(U26S_MONITORING_SCENES).sort()).toEqual([
@@ -69,24 +61,14 @@ describe('the secondary Monitoring scenes', () => {
     );
   });
 
-  it('u26s-monitoring-rows names each group with its count and free ports', async () => {
+  it('u26s-monitoring-rows shows the pinned ports and the processes in rows', async () => {
     mount({ id: 'u26s-monitoring-rows' });
 
-    await waitFor(
-      () => expect(document.querySelector('[data-port-row="5005"]')).not.toBeNull(),
-      WAIT,
-    );
+    await waitFor(() => expect(document.querySelector('[data-monitor-row]')).not.toBeNull(), WAIT);
     const pinned = screen.getByRole('region', { name: 'Pinned' });
 
-    expect(within(pinned).getByRole('button', { name: '1 free: :9000' })).toBeDefined();
-    expect(
-      within(screen.getByRole('region', { name: 'Run by Goodboy' })).getByText('no port'),
-    ).toBeDefined();
-    expect(
-      within(screen.getByRole('region', { name: 'From workspace' })).getByRole('button', {
-        name: /^5 free: /,
-      }),
-    ).toBeDefined();
+    expect(within(pinned).getByText(/:3000/)).toBeDefined();
+    expect(document.querySelectorAll('[data-monitor-row]').length).toBeGreaterThan(1);
   });
 
   it('u26s-monitoring-menu opens the registry menu of :4001', async () => {
@@ -95,22 +77,19 @@ describe('the secondary Monitoring scenes', () => {
     const menu = await screen.findByRole('menu', { name: 'Actions for :4001' }, WAIT);
 
     expect(within(menu).queryByRole('menuitem', { name: 'Stop' })).toBeNull();
-    expect(within(menu).getByRole('menuitem', { name: 'Copy address' })).toBeDefined();
+    expect(within(menu).getByRole('menuitem', { name: 'Copy URL' })).toBeDefined();
   });
 
-  it('u26s-monitoring-confirm asks before stopping vite and names the port', async () => {
+  it('u26s-monitoring-confirm shows the wait before a process stops, with Cancel', async () => {
     mount({ id: 'u26s-monitoring-confirm' });
 
-    const dialog = await screen.findByRole('dialog', { name: 'Stop vite on :3000?' }, WAIT);
-
-    expect(within(dialog).getByRole('button', { name: 'Cancel' })).toBeDefined();
-    expect(portRow(3000).contains(dialog)).toBe(false);
+    expect(await screen.findByText(/Stopping node in \d+ s/, undefined, WAIT)).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDefined();
   });
 
   it('u26s-monitoring-empty teaches what fills the page', async () => {
     mount({ id: 'u26s-monitoring-empty' });
 
-    expect(await screen.findByRole('heading', { name: 'No ports in use' }, WAIT)).toBeDefined();
-    expect(screen.getAllByRole('button', { name: 'Pin a port' })).toHaveLength(1);
+    expect(await screen.findByRole('heading', { name: 'Nothing is running.' }, WAIT)).toBeDefined();
   });
 });

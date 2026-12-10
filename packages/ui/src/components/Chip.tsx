@@ -1,3 +1,4 @@
+import { ChipRemoveButton } from './ChipRemoveButton';
 import { OptionalTooltip } from './OptionalTooltip';
 import type { FocusEvent, MouseEvent, ReactNode, Ref } from 'react';
 import { cn } from '../cn';
@@ -14,6 +15,8 @@ export type ChipProps = {
   readonly label?: ReactNode;
   readonly icon?: ReactNode;
   readonly trailing?: ReactNode;
+  readonly removeLabel?: string;
+  readonly onRemove?: () => void;
   readonly kind?: ChipKind;
   readonly width?: 'auto' | 'sm' | 'md' | 'lg';
   readonly bordered?: boolean;
@@ -91,6 +94,8 @@ export const Chip = ({
   label,
   icon,
   trailing,
+  removeLabel,
+  onRemove,
   kind,
   width = 'auto',
   bordered = true,
@@ -131,6 +136,9 @@ export const Chip = ({
       {icon}
       {label}
       {trailing}
+      {isButton || onRemove === undefined ? null : (
+        <ChipRemoveButton label={removeLabel ?? 'Remove'} onRemove={onRemove} />
+      )}
     </>
   );
 

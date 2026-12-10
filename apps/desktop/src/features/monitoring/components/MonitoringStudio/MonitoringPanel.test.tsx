@@ -52,8 +52,6 @@ const SNAPSHOT: MonitorSnapshot = {
   isPlatformSupported: true,
 };
 
-const HEADER_NAMES = ['Port', 'Label', 'Opened by', 'Process', 'Up', 'CPU', 'Memory'] as const;
-
 let resizer: ReturnType<typeof installFakeResizeObserver>;
 
 beforeEach(async () => {
@@ -82,7 +80,7 @@ const renderAt = async ({ width }: WidthParams): Promise<void> => {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function rectOf(
     this: Element,
   ) {
-    return this.getAttribute('data-testid') === 'monitoring-panel'
+    return this.hasAttribute('data-fit-columns')
       ? new DOMRect(0, 0, width, 600)
       : new DOMRect(0, 0, 0, 0);
   });
@@ -97,63 +95,67 @@ const renderAt = async ({ width }: WidthParams): Promise<void> => {
   act(() => resizer.resizeAll());
 };
 
-const headerNames = (): ReadonlyArray<string> => {
-  const header = document.querySelector('[data-column-header]');
-  return HEADER_NAMES.filter((name) =>
-    Array.from(header?.children ?? []).some((cell) => cell.textContent === name),
-  );
+const ROW_SELECTOR = '[data-port-row="5005"] [data-fit-row]';
+
+type TracksParams = {
+  readonly template: string;
 };
 
-type ShapeParams = {
-  readonly selector: string;
-};
-
-const shapeOf = ({ selector }: ShapeParams) => {
-  const element = document.querySelector(selector);
-  if (element === null) {
-    throw new Error(`Nothing matches ${selector}`);
+const trackCountOf = ({ template }: TracksParams): number => {
+  let depth = 0;
+  let count = 0;
+  let isInTrack = false;
+  for (const char of template) {
+    if (char === '(') {
+      depth += 1;
+    }
+    if (char === ')') {
+      depth -= 1;
+    }
+    if (char === ' ' && depth === 0) {
+      isInTrack = false;
+      continue;
+    }
+    if (!isInTrack) {
+      count += 1;
+      isInTrack = true;
+    }
   }
-  return {
-    cells: element.children.length,
-    tracks: (/grid-cols-\[([^\]]+)\]/.exec(element.className)?.[1] ?? '').split('_').length,
-  };
+  return count;
 };
 
-const expectOneCellPerTrack = (): void => {
-  const header = shapeOf({ selector: '[data-column-header]' });
-  const row = shapeOf({ selector: '[data-port-row="5005"] > div' });
-  expect(header.cells).toBe(header.tracks);
-  expect(row.cells).toBe(row.tracks);
-  expect(row.tracks).toBe(header.tracks);
+const shapeOfRow = () => {
+  const row = document.querySelector(ROW_SELECTOR);
+  if (row === null) {
+    throw new Error('No row');
+  }
+  const template = (
+    /grid-template-columns:([^;]+);/.exec(row.getAttribute('style') ?? '')?.[1] ?? ''
+  ).trim();
+  return { cells: row.children.length, tracks: trackCountOf({ template }) };
 };
 
-describe('the Monitor panel columns', () => {
-  it('keeps Port, Opened by and Process at 384, with one cell for every track', async () => {
-    await renderAt({ width: 384 - 18 });
+describe('the Monitoring panel columns', () => {
+  it.each([
+    [900, 8],
+    [520, 7],
+    [440, 6],
+    [380, 5],
+    [320, 4],
+  ])('at %i px keeps %i cells, one for every track', async (width, cells) => {
+    await renderAt({ width });
 
-    expect(headerNames()).toEqual(['Port', 'Opened by', 'Process']);
-    expectOneCellPerTrack();
+    const shape = shapeOfRow();
+    expect(shape.cells).toBe(cells);
+    expect(shape.tracks).toBe(cells);
   });
 
-  it('keeps Port, Opened by and Process at 480, where CPU and Memory would squeeze them', async () => {
-    await renderAt({ width: 480 - 18 });
+  it('keeps the name and the menu in every width', async () => {
+    await renderAt({ width: 320 });
 
-    expect(headerNames()).toEqual(['Port', 'Opened by', 'Process']);
-    expectOneCellPerTrack();
-  });
-
-  it('hides Label and Up at 640 and keeps CPU and Memory, with one cell for every track', async () => {
-    await renderAt({ width: 640 - 18 });
-
-    expect(headerNames()).toEqual(['Port', 'Opened by', 'Process', 'CPU', 'Memory']);
-    expectOneCellPerTrack();
-  });
-
-  it('shows every column when the room is wide, as the full page does', async () => {
-    await renderAt({ width: 900 });
-
-    expect(headerNames()).toEqual([...HEADER_NAMES]);
-    expectOneCellPerTrack();
-    screen.getByRole('region', { name: 'Ports' });
+    const row = document.querySelector(ROW_SELECTOR);
+    expect(row?.textContent).toContain(':5005');
+    expect(row?.querySelector('.row-actions')).not.toBeNull();
+    screen.getByRole('region', { name: 'Monitoring' });
   });
 });

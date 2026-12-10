@@ -45,8 +45,8 @@ afterEach(() => {
 
 const BRANCH = 'hl/fix-duplicate-credit';
 
-const hasPortRow = (port: number): boolean =>
-  document.querySelector(`[data-port-row="${port}"]`) !== null;
+const hasMonitorRow = (pid: number): boolean =>
+  document.querySelector(`[data-monitor-row="${pid}"]`) !== null;
 
 const renderScene = () => {
   const Scene = U37_MONITORING_BRANCH_SCENES['u37-monitoring-branch'];
@@ -61,8 +61,8 @@ describe('the u37 monitoring branch scene', () => {
   it('opens Monitoring filtered to the branch of the address', async () => {
     renderScene();
 
-    await waitFor(() => expect(hasPortRow(5173)).toBe(true), { timeout: 4000 });
-    expect(hasPortRow(5005)).toBe(true);
+    await waitFor(() => expect(hasMonitorRow(4300)).toBe(true), { timeout: 4000 });
+    expect(hasMonitorRow(4100)).toBe(true);
     expect(store.getState().appStudio).toMatchObject({
       kind: 'monitoring',
       target: { branch: BRANCH },
@@ -72,15 +72,13 @@ describe('the u37 monitoring branch scene', () => {
 
   it('shows every port again when the chip is cleared', async () => {
     renderScene();
-    await waitFor(() => expect(hasPortRow(5173)).toBe(true), { timeout: 4000 });
+    await waitFor(() => expect(hasMonitorRow(4300)).toBe(true), { timeout: 4000 });
 
-    expect(screen.queryByRole('region', { name: 'Listening on this Mac' })).toBeNull();
+    expect(hasMonitorRow(5101)).toBe(false);
 
     fireEvent.click(screen.getByRole('button', { name: `Show every port, not only ${BRANCH}` }));
 
-    await waitFor(() =>
-      expect(screen.queryByRole('region', { name: 'Listening on this Mac' })).not.toBeNull(),
-    );
+    await waitFor(() => expect(hasMonitorRow(5101)).toBe(true));
     expect(screen.queryByRole('button', { name: /^Show every port/ })).toBeNull();
     expect(store.getState().appStudio).toEqual({ kind: 'monitoring', target: null });
   });

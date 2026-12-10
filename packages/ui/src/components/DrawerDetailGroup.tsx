@@ -10,7 +10,7 @@ import { SplitHandle } from './SplitHandle';
 
 const DETAIL_CONTENT = 'w-[calc(var(--goodboy-detail-panel)-2px)]';
 
-const SLIDE = 'motion-safe:transition-[width] duration-200 ease-enter';
+const SLIDE = 'motion-safe:transition-[width] duration-base ease-enter';
 
 type Props = {
   readonly groupRef: Ref<HTMLDivElement>;

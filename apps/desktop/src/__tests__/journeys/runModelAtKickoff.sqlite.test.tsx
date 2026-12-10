@@ -149,25 +149,27 @@ const open = () => {
   fireEvent.change(screen.getByRole('textbox', { name: 'Goal' }), { target: { value: GOAL } });
 };
 
-const modelChip = () => screen.getByRole('button', { name: /^Model: .*, (Auto|pinned)$/ });
+const modelChip = () =>
+  screen.getByRole('button', { name: /^Model: (Auto|Light|Standard|Heavy)$/ });
 
-const pickCursor = () => {
+const pickHeavy = () => {
   fireEvent.click(modelChip());
-  fireEvent.click(screen.getByRole('button', { name: 'Cursor' }));
+  fireEvent.click(screen.getByRole('tab', { name: 'Heavy' }));
 };
 
 describe('journey: pick the model of a run at the kickoff', () => {
-  it('offers Model with no kind pressed, and starts the Lead on the model picked', async () => {
+  it('offers Model with no kind pressed, and starts the Lead on the weight picked', async () => {
     const { spawnAgent } = spies();
     open();
 
-    pickCursor();
+    pickHeavy();
+    expect(modelChip().hasAttribute('data-setting-changed')).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
 
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({
       kindOverride: 'auto',
-      provider: 'cursor',
+      provider: 'anthropic',
     });
   });
 

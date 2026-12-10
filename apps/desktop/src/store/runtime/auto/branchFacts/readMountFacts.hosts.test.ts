@@ -209,6 +209,7 @@ const bitbucketHost = ({ overrides = {} }: HostParams) =>
 const briefOf = async (): Promise<string> => {
   const readers = makeBranchFactsReaders({
     getState: useAppStore.getState,
+    baseBranchOf: async () => 'main',
     commitRange: vi.fn(async () => [{ sha: 'abc123def', subject: 'feat: export the ledger' }]),
   });
   const parts = await readBranchFactsOf({

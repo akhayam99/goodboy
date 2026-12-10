@@ -411,15 +411,15 @@ describe('New session page', () => {
     );
   });
 
-  it('keeps Start blank in the header and Discard in the actions row once something is written', async () => {
+  it('keeps Start blank in the header and Reset in the card once something is written', async () => {
     await openPage();
 
     screen.getByRole('button', { name: /start blank/i });
-    expect(screen.queryByRole('button', { name: 'Discard' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Reset' })).toBeNull();
 
     fireEvent.change(textBox('Goal'), { target: { value: GOAL } });
 
-    expect(screen.getAllByRole('button', { name: 'Discard' })).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'Reset' })).toHaveLength(1);
   });
 
   it('creates the session and starts one agent with the ask Auto could not place', async () => {
@@ -680,7 +680,7 @@ describe('New session page', () => {
     screen.getByRole('combobox', { name: 'Pick from Tasks' });
   });
 
-  it('asks on Esc with a goal in the form, and Discard clears the draft', async () => {
+  it('asks on Esc with a goal in the form, and Reset clears the draft in place', async () => {
     await openPage();
     await pickKind({ name: /^Preset/ });
     typeGoal(GOAL);
@@ -689,9 +689,10 @@ describe('New session page', () => {
     await settle();
     screen.getByText('Keep this draft?');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Discard' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
     await settle();
-    expect(useAppStore.getState().sessionDrafts[WORKSPACE_ID]).toBeUndefined();
+    expect(useAppStore.getState().sessionDrafts[WORKSPACE_ID]?.workflowGoal ?? '').toBe('');
+    expect(useAppStore.getState().openSessionDraftWorkspaceId).toBe(WORKSPACE_ID);
   });
 });
 
@@ -798,12 +799,51 @@ describe('New session settings row', () => {
     expect(screen.queryByRole('combobox', { name: 'Role' })).toBeNull();
   });
 
+  it('lays the footer out in two rows, what to work on first, then how to run it with Start', async () => {
+    await openPage();
+    await pickKind({ name: /^Preset/ });
+
+    const [workOn, runWith] = Array.from(
+      footerOf().querySelectorAll<HTMLElement>('[data-composer-footer-row]'),
+    );
+    if (workOn === undefined || runWith === undefined) {
+      throw new Error('The footer has two rows.');
+    }
+    const first = within(workOn);
+    first.getByRole('button', { name: 'Add to message' });
+    first.getByRole('button', { name: /^Workflow / });
+    expect(first.queryByRole('button', { name: LEVEL_CHIP })).toBeNull();
+    const second = within(runWith);
+    second.getByRole('button', { name: LEVEL_CHIP });
+    second.getByRole('button', { name: /^Limit: / });
+    second.getByRole('button', { name: /^Hint:/ });
+    second.getByRole('button', { name: /^Model: / });
+    second.getByRole('button', { name: 'Start' });
+  });
+
+  it('offers only Auto and the three weights in the model popover', async () => {
+    await openPage();
+
+    fireEvent.click(within(footerOf()).getByRole('button', { name: 'Model: Auto' }));
+    await settle();
+
+    const popover = within(screen.getByRole('dialog', { name: 'Model for this run' }));
+    expect(popover.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      'Auto',
+      'Light',
+      'Standard',
+      'Heavy',
+    ]);
+    popover.getByText('The Lead decides the weight, agent by agent.');
+    expect(popover.queryByRole('button', { name: 'Cursor' })).toBeNull();
+  });
+
   it('opens a popover from every chip of the row', async () => {
     await openPage();
     await pickKind({ name: /^Preset/ });
 
     const row = within(footerOf());
-    const chips: ReadonlyArray<RegExp> = [LEVEL_CHIP, /^Limit: /, /^Guidance:/];
+    const chips: ReadonlyArray<RegExp> = [LEVEL_CHIP, /^Limit: /, /^Hint:/];
     for (const name of chips) {
       fireEvent.click(row.getByRole('button', { name }));
       await settle();
@@ -867,14 +907,14 @@ describe('New session guidance', () => {
 
   const guidanceChip = (): HTMLElement =>
     within(footerOf()).getByRole('button', {
-      name: /^Guidance:/,
+      name: /^Hint:/,
     });
 
   const editGuidance = async (text: string): Promise<void> => {
     fireEvent.click(guidanceChip());
     await settle();
-    const popover = screen.getByRole('dialog', { name: 'Guidance for this run' });
-    fireEvent.change(within(popover).getByRole('textbox', { name: 'Guidance text' }), {
+    const popover = screen.getByRole('dialog', { name: 'Hint for this run' });
+    fireEvent.change(within(popover).getByRole('textbox', { name: 'Hint text' }), {
       target: { value: text },
     });
     await settle();
@@ -893,9 +933,7 @@ describe('New session guidance', () => {
 
     for (const name of [/^Lead/, /^Preset/]) {
       await pickKind({ name });
-      expect(guidanceChip().getAttribute('aria-label')).toBe(
-        `Guidance: ${WORKSPACE_GUIDANCE}, from Harborline`,
-      );
+      expect(guidanceChip().getAttribute('aria-label')).toBe('Hint: set, from Harborline');
     }
   });
 
@@ -910,7 +948,7 @@ describe('New session guidance', () => {
       await pickKind({ name });
       fireEvent.click(guidanceChip());
       await settle();
-      within(screen.getByRole('dialog', { name: 'Guidance for this run' })).getByText(line);
+      within(screen.getByRole('dialog', { name: 'Hint for this run' })).getByText(line);
       fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
       await settle();
     }
@@ -921,7 +959,7 @@ describe('New session guidance', () => {
     await openPage();
     await pickKind({ name: /^Lead/ });
     await editGuidance(RUN_GUIDANCE);
-    expect(guidanceChip().getAttribute('aria-label')).toBe(`Guidance: ${RUN_GUIDANCE}, this run`);
+    expect(guidanceChip().getAttribute('aria-label')).toBe('Hint: set, this run');
     typeGoal(GOAL);
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
 
@@ -959,17 +997,17 @@ describe('New session guidance', () => {
     });
   });
 
-  it('sends an empty guidance when you press No guidance', async () => {
+  it('sends an empty guidance when you press No hint', async () => {
     withWorkspaceGuidance();
     await openPage();
     await pickKind({ name: /^Preset/ });
     fireEvent.click(guidanceChip());
     await settle();
-    fireEvent.click(screen.getByRole('button', { name: 'No guidance' }));
+    fireEvent.click(screen.getByRole('button', { name: 'No hint' }));
     await settle();
     fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
     await settle();
-    expect(guidanceChip().getAttribute('aria-label')).toBe('Guidance: None, this run');
+    expect(guidanceChip().getAttribute('aria-label')).toBe('Hint: none, this run');
     typeGoal(GOAL);
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
 
@@ -977,20 +1015,89 @@ describe('New session guidance', () => {
     expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ guidance: '' });
   });
 
-  it('puts the workspace guidance back with Use workspace guidance', async () => {
+  it('puts the workspace guidance back with Use the default', async () => {
     withWorkspaceGuidance();
     await openPage();
     await pickKind({ name: /^Lead/ });
     await editGuidance(RUN_GUIDANCE);
     fireEvent.click(guidanceChip());
     await settle();
-    fireEvent.click(screen.getByRole('button', { name: 'Use workspace guidance' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Use the default' }));
     await settle();
 
     expect(useAppStore.getState().sessionDrafts[WORKSPACE_ID]?.guidance).toBeNull();
-    expect(guidanceChip().getAttribute('aria-label')).toBe(
-      `Guidance: ${WORKSPACE_GUIDANCE}, from Harborline`,
-    );
+    expect(guidanceChip().getAttribute('aria-label')).toBe('Hint: set, from Harborline');
+  });
+
+  it('marks the chip with a dot while a hint is set, and not when there is none', async () => {
+    withWorkspaceGuidance();
+    await openPage();
+
+    expect(guidanceChip().querySelector('[data-composer-setting-mark]')).not.toBeNull();
+    expect(guidanceChip().textContent).toBe('Hint');
+
+    fireEvent.click(guidanceChip());
+    await settle();
+    fireEvent.click(screen.getByRole('button', { name: 'No hint' }));
+    await settle();
+    fireEvent.keyDown(document.body, { key: 'Escape', code: 'Escape' });
+    await settle();
+
+    expect(guidanceChip().querySelector('[data-composer-setting-mark]')).toBeNull();
+  });
+
+  it('names the default and this session in two blocks, with the source', async () => {
+    withWorkspaceGuidance();
+    await openPage();
+    await editGuidance(RUN_GUIDANCE);
+
+    fireEvent.click(guidanceChip());
+    await settle();
+
+    const popover = within(screen.getByRole('dialog', { name: 'Hint for this run' }));
+    const defaults = within(popover.getByRole('region', { name: 'Default' }));
+    defaults.getByText('from Harborline');
+    defaults.getByText(WORKSPACE_GUIDANCE);
+    const session = within(popover.getByRole('region', { name: 'For this session' }));
+    session.getByText('Custom for this session');
+  });
+
+  it('makes the hint of this session the default in one click, then follows it', async () => {
+    withWorkspaceGuidance();
+    const patchWorkspaceOverrides = vi.fn<AppStore['patchWorkspaceOverrides']>(async () => {});
+    useAppStore.setState({ patchWorkspaceOverrides });
+    await openPage();
+    await editGuidance(RUN_GUIDANCE);
+    fireEvent.click(guidanceChip());
+    await settle();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Make this the default' }));
+    await settle();
+
+    expect(patchWorkspaceOverrides).toHaveBeenCalledTimes(1);
+    expect(patchWorkspaceOverrides.mock.calls[0]?.[0]).toMatchObject({
+      workspaceId: WORKSPACE_ID,
+      patch: { workflowRules: { standingGuidance: RUN_GUIDANCE } },
+    });
+    expect(useAppStore.getState().sessionDrafts[WORKSPACE_ID]?.guidance).toBeNull();
+  });
+
+  it('keeps the hint of this session and says so when the default fails to save', async () => {
+    withWorkspaceGuidance();
+    const patchWorkspaceOverrides = vi.fn<AppStore['patchWorkspaceOverrides']>(async () => {
+      throw new Error('The settings file is locked');
+    });
+    useAppStore.setState({ patchWorkspaceOverrides });
+    await openPage();
+    await editGuidance(RUN_GUIDANCE);
+    fireEvent.click(guidanceChip());
+    await settle();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Make this the default' }));
+    await settle();
+
+    screen.getByText("Couldn't save the default. Try again.");
+    expect(useAppStore.getState().sessionDrafts[WORKSPACE_ID]?.guidance).toBe(RUN_GUIDANCE);
   });
 
   it('keeps the guidance you wrote when you switch kind', async () => {
@@ -1002,7 +1109,7 @@ describe('New session guidance', () => {
     await pickKind({ name: /^Lead/ });
 
     expect(useAppStore.getState().sessionDrafts[WORKSPACE_ID]?.guidance).toBe(RUN_GUIDANCE);
-    expect(guidanceChip().getAttribute('aria-label')).toBe(`Guidance: ${RUN_GUIDANCE}, this run`);
+    expect(guidanceChip().getAttribute('aria-label')).toBe('Hint: set, this run');
   });
 
   it('keeps the guidance when the start fails, and Retry sends it again', async () => {
@@ -1019,7 +1126,7 @@ describe('New session guidance', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Start' }));
 
     expect(await screen.findByText('The folder is locked by another window')).toBeDefined();
-    expect(guidanceChip().getAttribute('aria-label')).toBe(`Guidance: ${RUN_GUIDANCE}, this run`);
+    expect(guidanceChip().getAttribute('aria-label')).toBe('Hint: set, this run');
     fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(spawnAgent).toHaveBeenCalledTimes(1));
     expect(spawnAgent.mock.calls[0]?.[1]).toMatchObject({ guidance: RUN_GUIDANCE });

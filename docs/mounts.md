@@ -684,8 +684,7 @@ commits` otherwise. Without a record, only a merge commit or a rebase
 
 ## Branches that are not the owner's
 
-The branch pickers (Switch branch `Pick existing`, New branch `Existing
-branch`, New branch for a task) list three groups from `useBranchChoices`:
+The branch pickers (New branch `Existing branch`, New branch for a task) list three groups from `useBranchChoices`:
 `On this Mac` (local branches), `Open pull requests` (open requests of the
 repository, from `gh pr list`, fork heads left out) and `On origin` (remote
 branches nobody has locally, from `worktree_list_remote_branches`). Each entry
@@ -714,8 +713,6 @@ Rust, so it holds for typed names too:
   fresh branch is still cut, so work offline keeps going. The fetch passes `--`
   before the branch name, and the two commands that take a branch from the
   frontend refuse a name that starts with `-`.
-- The switcher also says so under a typed name that is on origin (`That branch
-is already on origin`), with the request number and author.
 - A mount made this way is `branch_origin = 'adopted'`: `worktree_create`
   answers `trackedRemote`, `worktree_change_branch` answers `adopted`, and
   `updateSessionMountBranch` writes the origin with the branch. Only a switch
@@ -755,7 +752,7 @@ Commits, Checks) are the tab strip of the Branch page. Its row menu (the `⋯`, 
 `mount` kind of the action registry (`features/actions/kinds/mount.ts`). The `⋯`
 is an explicit list per state (`features/session/mountRowMenuOf.ts`): an open
 branch has Open pull request, Open (Editor, Terminal, External terminal),
-Switch branch…, Copy (Branch name, Path) and Close branch; a merged one has
+Copy (Branch name, Path) and Close branch; a merged one has
 Open pull request, Open, Copy and Delete local branch…, whose confirm offers
 Close branch instead (`altActionId`), and Close branch is hidden on a merged
 branch (`placement`); a closed one has Reopen, Copy and Unmount. Close branch

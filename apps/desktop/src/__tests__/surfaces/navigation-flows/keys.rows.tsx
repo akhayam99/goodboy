@@ -5,15 +5,12 @@ import { invoke } from '@tauri-apps/api/core';
 import { clearMocks } from '@tauri-apps/api/mocks';
 import { ErrorBoundary } from '@goodboy/ui';
 import { vi } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import {
   brandId,
   type AgentId,
   type ArtifactId,
   type IsoDateTime,
-  type IntegrationBinding,
-  type IntegrationBindingId,
-  type IntegrationCredentialId,
   type ChatId,
   type ChatMessageId,
   type ProviderRunId,
@@ -282,6 +279,15 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
     id: 'search.open',
     lands: () => tab(/^Search/),
   }),
+  pressRow({
+    id: 'find.view',
+    note: 'with no panel claiming the chord it opens the find bar of the page, with the cursor in it',
+    lands: async () => {
+      const field = await screen.findByRole('textbox', { name: 'Find in view' });
+      await waitFor(() => expect(document.activeElement).toBe(field));
+      expect(screen.queryByRole('tab', { name: /^Search/ })).toBeNull();
+    },
+  }),
   keyRow({
     id: 'place.1',
     also: PLACE_IDS.slice(1),
@@ -310,28 +316,26 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
     id: 'settings.shortcuts',
     lands: () => heading('Lists'),
   }),
-  pressRow({
-    id: 'report.open',
-    lands: () => visible('dialog', /report|bug/i),
-  }),
   keyRow({
     id: 'overlay.close',
     open: async () => {
-      await press('report.open')();
+      await focusAnchor();
+      await pickMenuItem({ id: 'menu.reportBug' });
       await visible('dialog', /report|bug/i);
       await pressed('overlay.close', document.body);
     },
     lands: async () => waitFor(() => expect(screen.queryByRole('dialog')).toBeNull()),
   }),
-  keyRow({
-    id: 'app.reload',
-    note: 'reloads Goodboy, the window and all',
+  {
+    name: 'menu: View > Reload Goodboy reloads the window and all, and has no key',
+    covers: ['menu:menu.reloadApp'],
     open: async () => {
       reloads.length = 0;
-      await press('app.reload')();
+      await focusAnchor();
+      await pickMenuItem({ id: 'menu.reloadApp' });
     },
     lands: async () => waitFor(() => expect(reloads).toHaveLength(1)),
-  }),
+  },
   keyRow({
     id: 'zoom.in',
     open: async () => {
@@ -422,10 +426,6 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
         expect(useAppStore.getState().appStudio).toEqual({ kind: 'chat', chatId: null });
       });
     },
-  }),
-  pressRow({
-    id: 'session.board',
-    lands: () => heading('Board'),
   }),
   pressRow({
     id: 'terminal.studio',
@@ -644,13 +644,6 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
     lands: both(lens('workflows'), () => heading('Runs')),
   }),
   pressRow({
-    id: 'session.terminal',
-    lands: async () => {
-      await terminalDocked();
-      expect(useAppStore.getState().drawer?.kind).toBe('terminal');
-    },
-  }),
-  pressRow({
     id: 'lens.pr',
     lands: both(branchTab('pr'), () => heading(/Stop retried webhooks/)),
   }),
@@ -793,11 +786,11 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
     },
   }),
   keyRow({
-    id: 'browser.find',
+    id: 'find.view',
     note: 'with the browser on screen the chord opens its find bar, not workspace search',
     open: async (ctx) => {
       await openBrowserOnTabs(ctx);
-      await press('browser.find')();
+      await press('find.view')();
     },
     lands: async () => {
       await screen.findByRole('search', { name: 'Find in page' });
@@ -926,73 +919,6 @@ const withBranchlessSession = (ctx: Ctx): void => {
   });
 };
 
-const connectTools = (): void => {
-  const state = useAppStore.getState();
-  const workspaceId = brandId<WorkspaceId>({
-    value: requireValue({ value: state.currentWorkspaceId }),
-  });
-  const base = {
-    workspaceId,
-    projectId: null,
-    id: brandId<IntegrationBindingId>({ value: 'keys-binding-harborline' }),
-    credentialId: brandId<IntegrationCredentialId>({ value: 'keys-credential-harborline' }),
-    createdAt: LATEST_ACTIVITY,
-    updatedAt: LATEST_ACTIVITY,
-  };
-  const bindings: ReadonlyArray<IntegrationBinding> = [
-    {
-      ...base,
-      provider: 'linear',
-      config: {
-        workspaceUrlKey: 'harborline',
-        viewerUserId: 'harborline',
-        viewerName: 'Harborline',
-      },
-    },
-    {
-      ...base,
-      provider: 'gitlab',
-      config: { userName: 'Harborline', userId: 'harborline', host: 'https://gitlab.com' },
-    },
-    {
-      ...base,
-      provider: 'jira',
-      config: {
-        siteUrl: 'https://harborline.atlassian.net',
-        email: 'harborline@example.test',
-        projectKey: 'HAR',
-      },
-    },
-    {
-      ...base,
-      provider: 'slack',
-      config: {
-        teamId: 'harborline',
-        teamName: 'Harborline',
-        userId: 'harborline',
-        followedChannels: [],
-        hasSelectedChannels: true,
-        includePrivate: false,
-        agentPolicy: { readFollowed: 'allow', readOthers: 'off', reply: 'ask', react: 'ask' },
-        signature: { agents: true, own: false, text: 'Harborline' },
-      },
-    },
-  ];
-  useAppStore.setState({
-    workspaceIntegrations: {
-      ...state.workspaceIntegrations,
-      [workspaceId]: bindings,
-    },
-  });
-};
-
-const pressConnected =
-  (id: ShortcutId): Row['open'] =>
-  async () => {
-    connectTools();
-    await press(id)();
-  };
-
 export const MORE_KEY_ROWS: ReadonlyArray<Row> = [
   keyRow({
     id: 'app.close',
@@ -1035,16 +961,16 @@ export const MORE_KEY_ROWS: ReadonlyArray<Row> = [
       expect(useAppStore.getState().drawerBack).toBeNull();
     },
   }),
-  keyRow({
-    id: 'report.open',
-    note: 'Help > Report a Bug in the macOS menu bar opens one sheet',
+  {
+    name: 'menu: Help > Report a Bug opens one sheet and has no key',
+    covers: ['menu:menu.reportBug'],
     open: async () => {
-      await pickMenuItem({ id: 'report.open' });
+      await pickMenuItem({ id: 'menu.reportBug' });
     },
     lands: async () => {
       expect(await screen.findAllByRole('dialog', { name: 'Report a bug' })).toHaveLength(1);
     },
-  }),
+  },
   {
     name: 'menu: Go > Browser shows the Browser dock, hides it on a second pick, and opens no page',
     covers: ['menu:menu.browser'],
@@ -1328,26 +1254,6 @@ export const MORE_KEY_ROWS: ReadonlyArray<Row> = [
       await pressed('lens.explore');
     },
     lands: both(changesTab, placeRowIs({ key: PLACE_ROWS.changesMode, value: 'all' })),
-  }),
-  keyRow({
-    id: 'lens.linear',
-    open: pressConnected('lens.linear'),
-    lands: () => visible('dialog', 'Link work'),
-  }),
-  keyRow({
-    id: 'lens.gitlab_issues',
-    open: pressConnected('lens.gitlab_issues'),
-    lands: () => visible('dialog', 'Link work'),
-  }),
-  keyRow({
-    id: 'lens.jira_issues',
-    open: pressConnected('lens.jira_issues'),
-    lands: () => visible('dialog', 'Link work'),
-  }),
-  keyRow({
-    id: 'lens.slack_threads',
-    open: pressConnected('lens.slack_threads'),
-    lands: () => visible('dialog', 'Link work'),
   }),
   keyRow({
     id: 'composer.submit',
@@ -1852,9 +1758,12 @@ const emitTwoNotifications = async (): Promise<void> => {
   await settle();
 };
 
-const findStatus = (): HTMLElement | null => screen.queryByTestId('find-in-view');
+const findStatus = (): HTMLElement | null => screen.queryByRole('search', { name: 'Find in view' });
 
-const findSummary = (): string => findStatus()?.textContent ?? '';
+const findSummary = (): string => {
+  const bar = findStatus();
+  return bar === null ? '' : (within(bar).queryByRole('status')?.textContent ?? '');
+};
 
 type FindPosition = {
   readonly index: number;
@@ -1866,10 +1775,15 @@ const findPosition = (): FindPosition | null => {
   return match === null ? null : { index: Number(match[1]), total: Number(match[2]) };
 };
 
-let firstFindIndex = 0;
+let firstFind: FindPosition = { index: 0, total: 1 };
 
-const rememberSearch = (text: string): void => {
-  useAppStore.setState({ lastSearchText: text });
+const startFind = async (text: string): Promise<void> => {
+  await focusAnchor();
+  act(() => {
+    useAppStore.getState().startViewFind({ query: text, target: null });
+  });
+  await waitFor(() => expect(findPosition()).not.toBeNull());
+  firstFind = requireValue({ value: findPosition() });
 };
 
 const openDiff = async (): Promise<void> => {
@@ -1889,7 +1803,7 @@ const activeTreeFile = async (): Promise<string> =>
 let terminalTabCount = 0;
 
 const openBoardCard = async (): Promise<HTMLElement> => {
-  await press('session.board')();
+  await press('place.2')();
   await heading('Board');
   await settle();
   const card = await waitFor(() => {
@@ -2341,36 +2255,33 @@ export const SESSION_KEY_ROWS: ReadonlyArray<Row> = [
   }),
   keyRow({
     id: 'find.next',
+    note: 'steps the open find bar, and does nothing while no bar is open',
     open: async () => {
-      rememberSearch('credit');
-      await focusAnchor();
+      await pressed('find.next');
+      expect(findStatus()).toBeNull();
+      await startFind('credit');
       await pressed('find.next');
     },
-    lands: async () => {
-      await waitFor(() => expect(findStatus()).not.toBeNull());
-      expect(findSummary()).toMatch(/“credit”.*1 of \d+/);
-    },
+    lands: async () =>
+      waitFor(() => expect(findPosition()?.index).toBe((firstFind.index % firstFind.total) + 1)),
   }),
   keyRow({
     id: 'find.previous',
     open: async () => {
-      rememberSearch('credit');
-      await focusAnchor();
+      await startFind('credit');
       await pressed('find.next');
-      await waitFor(() => expect(findPosition()).not.toBeNull());
-      const first = requireValue({ value: findPosition() });
-      await pressed('find.next');
-      await waitFor(() => expect(findPosition()?.index).toBe((first.index % first.total) + 1));
-      firstFindIndex = first.index;
+      await waitFor(() =>
+        expect(findPosition()?.index).toBe((firstFind.index % firstFind.total) + 1),
+      );
       await pressed('find.previous');
     },
-    lands: async () => waitFor(() => expect(findPosition()?.index).toBe(firstFindIndex)),
+    lands: async () => waitFor(() => expect(findPosition()?.index).toBe(firstFind.index)),
   }),
   keyRow({
     id: 'list.dismiss',
     open: async () => {
       await emitTwoNotifications();
-      await openPalette(/^Notifications/);
+      await openPalette(/^Notifications/, 'notifications');
       await visible('button', 'Second alert');
       await pressed('list.next', document.body);
       await pressed('list.dismiss', document.body);

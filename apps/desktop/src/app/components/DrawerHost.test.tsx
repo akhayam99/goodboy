@@ -308,7 +308,7 @@ const ENTRIES: ReadonlyArray<Entry> = [
   },
   {
     kind: 'monitoring',
-    region: 'Ports',
+    region: 'Monitoring',
     seed: seedSession,
     drawer: { kind: 'monitoring', sessionId: null, payload: null },
   },
@@ -319,14 +319,15 @@ const ENTRIES: ReadonlyArray<Entry> = [
     drawer: { kind: 'lead-notes', sessionId: SESSION, payload: null },
   },
   {
+    kind: 'lead-agents',
+    region: 'Agents',
+    seed: seedSession,
+    drawer: { kind: 'lead-agents', sessionId: SESSION, payload: { rootAgentId: AGENT } },
+  },
+  {
     kind: 'calendar-event',
     region: 'Event',
     drawer: { kind: 'calendar-event', sessionId: null, payload: { eventId: 'gone' } },
-  },
-  {
-    kind: 'calendar-more',
-    region: 'More',
-    drawer: { kind: 'calendar-more', sessionId: null, payload: { keys: [] } },
   },
   {
     kind: 'calendar-add',
@@ -346,7 +347,7 @@ const ENTRIES: ReadonlyArray<Entry> = [
       sessionId: null,
       payload: {
         meetingId: brandId<MeetingId>({ value: 'meeting-acme' }),
-        tab: 'notes',
+
         fromEventId: null,
       },
     },

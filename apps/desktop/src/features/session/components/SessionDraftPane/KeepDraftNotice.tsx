@@ -10,7 +10,7 @@ export const KeepDraftNotice = ({ onKeep }: Props) => (
     placement="floating"
     role="status"
     title="Keep this draft?"
-    body="Your goal and choices wait in New session. Discard draft removes them."
+    body="Your goal and choices wait in New session. Reset clears them."
     actions={
       <Button variant="primary" size="sm" onClick={onKeep}>
         Keep draft

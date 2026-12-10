@@ -3,22 +3,29 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { SKELETON_SHOW_AFTER_MS } from '@goodboy/ui';
+import { Inbox } from '@goodboy/ui/icons';
 import { CommandsList } from '.';
 
 type ListProps = Parameters<typeof CommandsList>[0];
 
 const noop = () => undefined;
 
-const renderList = ({ isLoaded }: { readonly isLoaded: boolean }) => {
+type RenderParams = {
+  readonly isLoaded: boolean;
+  readonly noMatch?: ListProps['noMatch'];
+  readonly sections?: ListProps['sections'];
+};
+
+const renderList = ({ isLoaded, noMatch = null, sections = [] }: RenderParams) => {
   const props: ListProps = {
     listRef: { current: null },
     listboxId: 'commands',
     maxHeight: 320,
-    sections: [],
+    sections,
     selectedKey: null,
-    query: '',
     isLoaded,
     gateKey: 'session:harborline',
+    noMatch,
     optionId: ({ id }) => id,
     onSelect: noop,
     onRun: noop,
@@ -62,5 +69,43 @@ describe('CommandsList load state', () => {
 
     screen.getByText('Nothing to do here yet');
     expect(screen.queryByRole('status', { name: 'Loading commands' })).toBeNull();
+  });
+});
+
+describe('CommandsList no match', () => {
+  const askRow: ListProps['sections'][number]['rows'][number] = {
+    item: {
+      key: 'ask:chat',
+      label: 'Ask in chat',
+      kind: 'action',
+      group: null,
+      icon: Inbox,
+      run: noop,
+    },
+    positions: [],
+  };
+
+  it('says what did not match, then the Ask rows under their title, then the Tab hint', () => {
+    renderList({
+      isLoaded: true,
+      noMatch: { query: 'zzqx', hint: 'Press Tab to search messages, plans and issues.' },
+      sections: [{ title: 'Ask instead', rows: [askRow] }],
+    });
+
+    const lines = screen.getAllByRole('presentation').map((line) => line.textContent);
+    expect(lines).toEqual([
+      'Nothing matches “zzqx”.',
+      'Ask instead',
+      'Press Tab to search messages, plans and issues.',
+    ]);
+    screen.getByRole('option', { name: 'Ask in chat' });
+  });
+
+  it('draws only the phrase when there is no Ask row and no hint', () => {
+    renderList({ isLoaded: true, noMatch: { query: 'zzqx', hint: null } });
+
+    screen.getByText('Nothing matches “zzqx”.');
+    expect(screen.queryByText('Nothing to do here yet')).toBeNull();
+    expect(screen.queryByRole('option')).toBeNull();
   });
 });

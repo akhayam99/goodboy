@@ -1,11 +1,14 @@
 import type { ReactNode } from 'react';
-import { Button, cn } from '@goodboy/ui';
+import { Button, cn, tintClasses } from '@goodboy/ui';
 import { COMPOSER_SETTING_LOOK } from './COMPOSER_SETTING_LOOK';
+
+const MARK_TINT = tintClasses('info');
 
 type Props = {
   readonly name: string;
   readonly isOpen: boolean;
   readonly isChanged?: boolean;
+  readonly isMarked?: boolean;
   readonly isDisabled?: boolean;
   readonly icon?: ReactNode;
   readonly onClick: () => void;
@@ -16,6 +19,7 @@ export const ComposerSettingTrigger = ({
   name,
   isOpen,
   isChanged = false,
+  isMarked = false,
   isDisabled = false,
   icon,
   onClick,
@@ -35,5 +39,12 @@ export const ComposerSettingTrigger = ({
   >
     {icon}
     <span className="min-w-0 truncate">{children}</span>
+    {isMarked ? (
+      <span
+        aria-hidden
+        data-composer-setting-mark=""
+        className={cn('size-1.5 shrink-0 rounded-full', MARK_TINT.dot)}
+      />
+    ) : null}
   </Button>
 );

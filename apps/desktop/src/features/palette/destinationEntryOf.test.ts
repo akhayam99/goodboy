@@ -28,7 +28,7 @@ describe('the lens rows of the palette', () => {
   it('says Link work from for a list of an outside tool', () => {
     const entry = destinationEntryOf({
       sessionId: SESSION_ID,
-      destination: { lens: 'linear', shortcut: 'lens.linear' },
+      destination: { lens: 'linear', label: 'Linear' },
     });
 
     expect(entry.label).toBe('Link work from Linear');

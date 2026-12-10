@@ -79,10 +79,10 @@ const itemOf = ({ entries, label }: LabelParams): MenuItemEntry => {
 };
 
 describe('the branch row ⋯ is an explicit list per state', () => {
-  it('open: the pull request, Open, Switch branch, Copy and Close branch', () => {
+  it('open: the pull request, Open, Copy and Close branch', () => {
     expect(
       labelsOf({ entries: overflowOf({ facts: factsOf({ state: 'PR open, 3 to resolve' }) }) }),
-    ).toEqual(['Open PR #318', 'Open', 'Switch branch…', 'Copy', 'Close branch']);
+    ).toEqual(['Open PR #318', 'Open', 'Copy', 'Close branch']);
   });
 
   it('merged: the pull request, Open, Copy and one verb, Delete local branch', () => {

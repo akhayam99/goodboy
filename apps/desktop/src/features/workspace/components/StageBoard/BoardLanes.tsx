@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, type ReactNode } from 'react';
-import { BOARD_LANE_FADE_PX, cn, PANE_RHYTHM, ScrollFade, tintClasses } from '@goodboy/ui';
+import { BOARD_LANE_FADE_PX, cn, PANE_RHYTHM, ScrollFade, SelectionMarquee } from '@goodboy/ui';
 import type { Session, SessionId } from '@goodboy/types';
 import { EMPTY_ARRAY } from '../../../../store';
 import { useDragLasso } from '../../../../shared/hooks/useDragLasso';
@@ -159,22 +159,7 @@ export const BoardLanes = ({
             {archive}
           </>
         )}
-        {lasso.rect && (
-          <div
-            aria-hidden
-            style={{
-              left: lasso.rect.left,
-              top: lasso.rect.top,
-              width: lasso.rect.width,
-              height: lasso.rect.height,
-            }}
-            className={cn(
-              'pointer-events-none absolute z-10 rounded-sm border',
-              tintClasses('primary').border,
-              tintClasses('primary').bg,
-            )}
-          />
-        )}
+        <SelectionMarquee rect={lasso.rect} />
       </div>
     </ScrollFade>
   );

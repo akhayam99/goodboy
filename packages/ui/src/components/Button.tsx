@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react';
 import { cn } from '../cn';
 import { FOCUS_RING } from '../focusRing';
+import { PRESS_MOTION } from '../pressMotion';
 import { StatusDot } from './StatusDot';
 
 export type ButtonVariant =
@@ -99,8 +100,9 @@ const variantClassesOf = ({ variant, intent }: Pick<ButtonClassParams, 'variant'
 
 export const buttonClasses = ({ variant, size, intent }: ButtonClassParams): string =>
   cn(
-    'inline-flex items-center justify-center whitespace-nowrap rounded-md border border-transparent font-medium motion-safe:transition-colors disabled:pointer-events-none',
+    'inline-flex items-center justify-center whitespace-nowrap rounded-md border border-transparent font-medium disabled:pointer-events-none',
     FOCUS_RING,
+    PRESS_MOTION,
     variantClassesOf({ variant, intent }),
     BUTTON_SIZE_CLASSES[size],
   );

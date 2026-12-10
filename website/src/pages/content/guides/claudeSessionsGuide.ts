@@ -121,9 +121,9 @@ export const CLAUDE_SESSIONS_GUIDE = {
           id: 'ports',
           title: 'Ports you can see',
           paragraphs: [
-            'The Ports panel lists every port in use and which process holds it, and warns when a port is also open in another worktree.',
+            'The Monitoring panel lists every port in use and which process holds it, and warns when a port is also open in another worktree.',
           ],
-          links: [{ label: 'Ports', href: `${SITE.doc('workspace')}#ports` }],
+          links: [{ label: 'Monitoring', href: `${SITE.doc('workspace')}#ports` }],
         },
         {
           id: 'needs-you',

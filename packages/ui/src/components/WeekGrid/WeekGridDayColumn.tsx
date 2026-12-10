@@ -1,13 +1,12 @@
 import { cn } from '../../cn';
-import { CAL_HOUR_PX } from '../../calendarGeometry';
+import { CAL_HOUR_PX, type CalendarOverlap } from '../../calendarGeometry';
 import { blockLayoutOf } from './blockLayoutOf';
-import { StatusDot } from '../StatusDot';
 import type { ReactNode } from 'react';
 import type {
   WeekGridDay,
   WeekGridJoinParams,
   WeekGridMarksParams,
-  WeekGridMoreParams,
+  WeekGridMoreRenderParams,
   WeekGridSelectParams,
 } from './types';
 import { WeekGridBlockItem } from './WeekGridBlockItem';
@@ -21,16 +20,17 @@ type Props = {
   readonly nowMinute: number | null;
   readonly selectedKey: string | null;
   readonly onSelect: ((params: WeekGridSelectParams) => void) | null;
-  readonly onMore: ((params: WeekGridMoreParams) => void) | null;
+  readonly renderMore: ((params: WeekGridMoreRenderParams) => ReactNode) | null;
+  readonly overlap: CalendarOverlap;
   readonly onJoin: ((params: WeekGridJoinParams) => void) | null;
   readonly renderMarks: ((params: WeekGridMarksParams) => ReactNode) | null;
 };
 
 const HOUR_MINUTES = 60;
 
-const NOW_HALO = '0 0 0 1px var(--color-background)';
+const DAY_EDGE = '1px solid color-mix(in oklch, var(--color-border-soft) 35%, transparent)';
 
-const HOUR_LINES = `repeating-linear-gradient(to bottom, var(--color-border-soft) 0, var(--color-border-soft) 1px, transparent 1px, transparent ${CAL_HOUR_PX}px)`;
+const HOUR_LINES = `repeating-linear-gradient(to bottom, color-mix(in oklch, var(--color-border-soft) 42%, transparent) 0, color-mix(in oklch, var(--color-border-soft) 42%, transparent) 1px, transparent 1px, transparent ${CAL_HOUR_PX}px)`;
 
 export const WeekGridDayColumn = ({
   day,
@@ -40,34 +40,43 @@ export const WeekGridDayColumn = ({
   nowMinute,
   selectedKey,
   onSelect,
-  onMore,
+  renderMore,
+  overlap,
   onJoin,
   renderMarks,
 }: Props) => {
-  const layout = blockLayoutOf({ blocks: day.blocks, columnWidth, lanesMax });
+  const layout = blockLayoutOf({ blocks: day.blocks, columnWidth, lanesMax, overlap });
   const nowTop =
-    nowMinute === null || !day.isToday
-      ? null
-      : ((nowMinute - fromMinute) / HOUR_MINUTES) * CAL_HOUR_PX;
+    nowMinute === null ? null : ((nowMinute - fromMinute) / HOUR_MINUTES) * CAL_HOUR_PX;
   return (
     <section
       aria-label={day.label}
       data-week-day={day.key}
       data-today={day.isToday ? '' : undefined}
-      className={cn('relative min-w-0 border-l border-border-soft', day.isWeekend && 'bg-subtle')}
-      style={{ backgroundImage: HOUR_LINES }}
+      className="relative min-w-0"
+      style={{
+        borderLeft: DAY_EDGE,
+        backgroundImage: HOUR_LINES,
+        backgroundColor: day.isToday
+          ? 'color-mix(in oklch, var(--color-primary) 4.5%, transparent)'
+          : day.isWeekend
+            ? 'var(--cal-weekend)'
+            : undefined,
+      }}
     >
       {nowTop === null ? null : (
         <div
           aria-hidden="true"
-          data-week-now="today"
-          className="pointer-events-none absolute inset-x-0 z-10 h-0.5 -translate-y-1/2 bg-primary"
-          style={{ top: nowTop, boxShadow: NOW_HALO }}
+          data-week-now={day.isToday ? 'today' : 'other'}
+          className={cn(
+            'pointer-events-none absolute inset-x-0 z-0 h-px bg-primary',
+            !day.isToday && 'opacity-30',
+          )}
+          style={{ top: nowTop }}
         >
-          <StatusDot
-            tone="primary"
-            className="absolute -left-1 top-1/2 -translate-y-1/2 ring-1 ring-background"
-          />
+          {day.isToday ? (
+            <span className="absolute -left-1 top-1/2 size-[7px] -translate-y-1/2 rounded-full bg-primary" />
+          ) : null}
         </div>
       )}
       <ul className="absolute inset-0 list-none">
@@ -86,20 +95,21 @@ export const WeekGridDayColumn = ({
               onSelect={onSelect}
               onJoin={onJoin}
               marks={renderMarks === null ? null : renderMarks({ blockKey: block.key })}
+              isNow={
+                nowMinute !== null && block.startMinute <= nowMinute && nowMinute < block.endMinute
+              }
             />
           );
         })}
-        {onMore === null
-          ? null
-          : layout.more.map((chip) => (
-              <WeekGridMoreChip
-                key={chip.key}
-                chip={chip}
-                dayKey={day.key}
-                fromMinute={fromMinute}
-                onMore={onMore}
-              />
-            ))}
+        {layout.more.map((chip) => (
+          <WeekGridMoreChip
+            key={chip.key}
+            chip={chip}
+            dayKey={day.key}
+            fromMinute={fromMinute}
+            renderMore={renderMore}
+          />
+        ))}
       </ul>
     </section>
   );

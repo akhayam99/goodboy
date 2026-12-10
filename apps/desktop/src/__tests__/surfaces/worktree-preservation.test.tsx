@@ -211,27 +211,18 @@ describe('Branch page capabilities from the branch tree', () => {
 });
 
 describe('branch actions from the branch row', () => {
-  it('the worktree menu holds Switch branch, Link work to this branch, Copy and Open', async () => {
+  it('the worktree menu holds Link work to this branch, Copy and Open and no branch switch', async () => {
     await mount(SESSION_ROWS_SCENE);
 
     const labels = await worktreeMenu();
 
-    for (const word of [/Switch branch/, /Link work to this branch/, /^Copy$/, /^Open$/]) {
+    for (const word of [/Link work to this branch/, /^Copy$/, /^Open$/]) {
       expect(
         labels.some((label) => word.test(label)),
         String(word),
       ).toBe(true);
     }
-  });
-
-  it('Switch branch opens the switch panel under the row', async () => {
-    await mount(SESSION_ROWS_SCENE);
-
-    await worktreeMenu();
-    fireEvent.click(screen.getByRole('menuitem', { name: /Switch branch/ }));
-    await advance();
-
-    expect(screen.getByRole('dialog', { name: 'Switch branch' })).toBeDefined();
+    expect(labels.some((label) => /Switch branch/.test(label))).toBe(false);
   });
 
   it('Mount a project on the card and New branch on each repo row stay one click away', async () => {

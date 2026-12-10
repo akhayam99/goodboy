@@ -66,7 +66,6 @@ const DIFF_ACTIONS: ReadonlyArray<ActionDefinition<DiffFacts>> = [
     id: 'diff.continueRebase',
     ...VERBS.openInTerminal,
     group: 'open',
-    shortcut: 'session.terminal',
     when: ({ facts }) => facts.isRebasing,
     slot: () => 'primary',
     run: ({ facts, env }) => {
@@ -79,7 +78,6 @@ const DIFF_ACTIONS: ReadonlyArray<ActionDefinition<DiffFacts>> = [
     id: 'diff.openTerminal',
     ...VERBS.openInTerminal,
     group: 'open',
-    shortcut: 'session.terminal',
     when: ({ facts }) => !facts.isRebasing,
     run: ({ facts, env }) => {
       if (facts.worktreePath !== null) {

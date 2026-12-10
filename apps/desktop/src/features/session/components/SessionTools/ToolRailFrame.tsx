@@ -6,6 +6,7 @@ import { useAppStore } from '../../../../store';
 import { selectBrowserTabCount } from '../../../../store/slices/browser/selectBrowserTabCount';
 import { selectDetailDrawer } from '../../../../store/slices/drawer/selectDetailDrawer';
 import { shellPanelsOf } from '../../../../store/slices/drawer/shellPanelsOf';
+import { monitoringAttentionOf } from '../../../monitoring/monitoringAttentionOf';
 import { monitoringSignalOf } from '../../../monitoring/monitoringSignalOf';
 import { runningTerminalCount } from '../../../terminal/runningTerminalCount';
 import { portsFactOf } from './portsFactOf';
@@ -49,12 +50,13 @@ export const ToolRailFrame = ({ sessionId, terminalSignal }: Props) => {
   const workspaceId = useAppStore((state) => state.currentWorkspaceId);
   const tabCount = useAppStore((state) => selectBrowserTabCount({ state, workspaceId }));
   const portsFact = useAppStore((state) =>
-    portsFactOf({ monitoring: monitoringSignalOf({ state }) }),
+    portsFactOf({
+      monitoring: monitoringSignalOf({ state }),
+      alerts: monitoringAttentionOf({ state }),
+    }),
   );
   const portsInUse = useAppStore((state) => monitoringSignalOf({ state })?.inUse ?? 0);
-  const hasDownPin = useAppStore(
-    (state) => (monitoringSignalOf({ state })?.downPins.length ?? 0) > 0,
-  );
+  const hasAttention = useAppStore((state) => monitoringAttentionOf({ state }).length > 0);
   const form = useShellRailForm();
   const drag = useRailToolDrag({ sessionId });
   const tools = RAIL_TOOLS;
@@ -145,7 +147,7 @@ export const ToolRailFrame = ({ sessionId, terminalSignal }: Props) => {
               tabCount,
               portsFact,
             })}
-            count={toolCountOf({ pane: tool.pane, portsInUse, hasDownPin })}
+            count={toolCountOf({ pane: tool.pane, portsInUse, hasAttention })}
             signal={tool.pane === 'terminal' ? terminalSignal : null}
             {...rovingOf({ index })}
             onToggle={() => toggleRailTool({ pane: tool.pane, sessionId })}

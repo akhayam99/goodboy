@@ -17,6 +17,7 @@ import { mountFixture } from '../../../../__tests__/helpers/actionFixtures';
 import { pressShortcut } from '../../../../__tests__/helpers/pressKey';
 import { registerShortcut } from '../../../../shared/keyboard/dispatcher';
 import type { ShortcutId } from '../../../../shared/keyboard/registry';
+import { useFindShortcut } from '../../../../shared/hooks/useFindShortcut';
 import type { BrowserTab, TabOwner } from '../../../../store/slices/browser/types';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import type { BrowserTabFacts } from '../../types';
@@ -144,7 +145,10 @@ const stubHost = () => {
       live = live.filter((facts) => facts.id !== args.tabId);
       return null;
     },
-    browser_find: ({ args }: FindArgs) => ({ isFound: args.needle === 'retry' }),
+    browser_find: ({ args }: FindArgs) =>
+      args.needle === 'retry'
+        ? { isFound: true, count: 6, index: 0 }
+        : { isFound: false, count: 0, index: null },
   });
 };
 
@@ -158,6 +162,11 @@ const callsOf = ({ command }: CommandParams) =>
   storySpies.tauriInvoke.mock.calls
     .filter(([name]) => name === command)
     .map(([, payload]) => argsOf({ payload }));
+
+const FindKey = () => {
+  useFindShortcut({ onUnclaimed: () => undefined });
+  return null;
+};
 
 const press = async ({ id }: PressParams) => {
   await act(async () => {
@@ -184,6 +193,7 @@ const shownId = () => store.getState().browserActiveTab[SESSION_ID];
 const openTwoPages = async () => {
   render(
     <ToastProvider>
+      <FindKey />
       <BrowserPane sessionId={SESSION_ID} onClose={() => undefined} />
     </ToastProvider>,
   );
@@ -348,7 +358,7 @@ const typeFind = async ({ text }: TypeParams) => {
 
 const openFind = async () => {
   await openTwoPages();
-  await press({ id: 'browser.find' });
+  await press({ id: 'find.view' });
   await findField();
 };
 
@@ -360,24 +370,24 @@ describe('find in page', () => {
     expect(findResult().textContent).toBe('');
   });
 
-  it('searches the shown tab as the user types and reads Found', async () => {
+  it('searches the shown tab as the user types and reads the match count', async () => {
     await openFind();
 
     await typeFind({ text: 'retry' });
 
-    await waitFor(() => expect(findResult().textContent).toBe('Found'));
+    await waitFor(() => expect(findResult().textContent).toBe('1 of 6'));
     expect(callsOf({ command: 'browser_find' })).toEqual([
       { tabId: 'live-2', needle: '', isBackwards: false },
       { tabId: 'live-2', needle: 'retry', isBackwards: false },
     ]);
   });
 
-  it('reads Not found when the page has no such text', async () => {
+  it('reads No match when the page has no such text', async () => {
     await openFind();
 
     await typeFind({ text: 'zebra' });
 
-    await waitFor(() => expect(findResult().textContent).toBe('Not found'));
+    await waitFor(() => expect(findResult().textContent).toBe('No match'));
   });
 
   it('steps to the next match on Enter and the previous one on Shift Enter', async () => {
@@ -391,6 +401,20 @@ describe('find in page', () => {
     await act(async () => {
       fireEvent.keyDown(field, { key: 'Enter', shiftKey: true });
     });
+
+    expect(callsOf({ command: 'browser_find' }).slice(-2)).toEqual([
+      { tabId: 'live-2', needle: 'retry', isBackwards: false },
+      { tabId: 'live-2', needle: 'retry', isBackwards: true },
+    ]);
+  });
+
+  it('steps with the next and previous match keys while the cursor is in the bar', async () => {
+    await openFind();
+    await typeFind({ text: 'retry' });
+    await waitFor(async () => expect(document.activeElement).toBe(await findField()));
+
+    await press({ id: 'find.next' });
+    await press({ id: 'find.previous' });
 
     expect(callsOf({ command: 'browser_find' }).slice(-2)).toEqual([
       { tabId: 'live-2', needle: 'retry', isBackwards: false },
@@ -425,12 +449,12 @@ describe('find in page', () => {
     expect(callsOf({ command: 'browser_find' })).toEqual([]);
   });
 
-  it('clears the highlight and closes the bar on Done', async () => {
+  it('clears the highlight and closes the bar on the close button', async () => {
     await openFind();
     await typeFind({ text: 'retry' });
 
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Close find' }));
     });
 
     expect(screen.queryByRole('search', { name: 'Find in page' })).toBeNull();
@@ -460,7 +484,7 @@ describe('find in page', () => {
   it('clears the highlight and the result when the text is emptied', async () => {
     await openFind();
     await typeFind({ text: 'retry' });
-    await waitFor(() => expect(findResult().textContent).toBe('Found'));
+    await waitFor(() => expect(findResult().textContent).toBe('1 of 6'));
 
     await typeFind({ text: '' });
 
@@ -490,7 +514,11 @@ describe('find in page', () => {
 
   it('drops the answer for an older needle that arrives after the latest one', async () => {
     await openFind();
-    let answerLate: (outcome: { isFound: boolean }) => void = () => undefined;
+    let answerLate: (outcome: {
+      isFound: boolean;
+      count: number;
+      index: number | null;
+    }) => void = () => undefined;
     const handler = storySpies.tauriInvoke.getMockImplementation();
     storySpies.tauriInvoke.mockImplementation(async (name?: unknown, args?: unknown) => {
       if (name === 'browser_find' && argsOf({ payload: args }).needle === 'retr') {
@@ -503,18 +531,18 @@ describe('find in page', () => {
 
     await typeFind({ text: 'retr' });
     await typeFind({ text: 'retry' });
-    await waitFor(() => expect(findResult().textContent).toBe('Found'));
+    await waitFor(() => expect(findResult().textContent).toBe('1 of 6'));
     await act(async () => {
-      answerLate({ isFound: false });
+      answerLate({ isFound: false, count: 0, index: null });
     });
 
-    expect(findResult().textContent).toBe('Found');
+    expect(findResult().textContent).toBe('1 of 6');
   });
 
   it('forgets the result when another tab is shown', async () => {
     await openFind();
     await typeFind({ text: 'retry' });
-    await waitFor(() => expect(findResult().textContent).toBe('Found'));
+    await waitFor(() => expect(findResult().textContent).toBe('1 of 6'));
 
     await press({ id: 'browser.prevTab' });
 
@@ -527,7 +555,7 @@ describe('find in page', () => {
       store.getState().closeDrawer();
     });
 
-    await press({ id: 'browser.find' });
+    await press({ id: 'find.view' });
 
     expect(screen.queryByRole('search', { name: 'Find in page' })).toBeNull();
   });

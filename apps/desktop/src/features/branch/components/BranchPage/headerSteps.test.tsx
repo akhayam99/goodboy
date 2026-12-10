@@ -94,7 +94,6 @@ describe('Branch page header', () => {
     expect(header?.querySelectorAll('[role="tablist"]')).toHaveLength(1);
     expect(header?.querySelector('[role="tablist"]')?.getAttribute('data-slot')).toBe('page-tabs');
     expect(header?.querySelectorAll('[data-slot="pane-meta"]')).toHaveLength(1);
-    expect(header?.querySelector('[data-branch-ports]')).toBeNull();
     expect(header?.querySelector('[data-testid="resolve-run-status"]')).toBeNull();
     expect(header?.querySelector('[role="alert"]')).toBeNull();
   });

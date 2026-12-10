@@ -68,7 +68,7 @@ describe('the dock drag scenes', () => {
     const expectOneHead = ({ shown }: { readonly shown: string }) => {
       const cell = cellOf();
       const tabs = Array.from(cell?.querySelectorAll('[role="tab"]') ?? []);
-      expect(tabs.map((tab) => tab.textContent)).toEqual(['Ports', 'Browser']);
+      expect(tabs.map((tab) => tab.textContent)).toEqual(['Monitoring', 'Browser']);
       expect(cell?.querySelectorAll('[data-drawer-header] h2')).toHaveLength(0);
       expect(cell?.querySelectorAll('[data-drawer-header]')).toHaveLength(1);
       expect(cell?.querySelectorAll('[aria-label="Close"]')).toHaveLength(0);
@@ -81,7 +81,7 @@ describe('the dock drag scenes', () => {
       ).toHaveLength(1);
     };
 
-    await waitFor(() => expectOneHead({ shown: 'Ports' }));
+    await waitFor(() => expectOneHead({ shown: 'Monitoring' }));
 
     const browserTab = Array.from(cellOf()?.querySelectorAll('[role="tab"]') ?? []).find(
       (tab) => tab.textContent === 'Browser',

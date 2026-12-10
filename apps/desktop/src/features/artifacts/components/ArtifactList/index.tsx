@@ -1,9 +1,19 @@
 import { useMemo, useRef } from 'react';
-import { Button, EmptyLine, EmptyState, ListGrid, PaneShell, Notice } from '@goodboy/ui';
+import {
+  Button,
+  EmptyLine,
+  EmptyState,
+  ListGrid,
+  PaneShell,
+  Notice,
+  SelectionMarquee,
+} from '@goodboy/ui';
 import type { ArtifactId, SessionId } from '@goodboy/types';
 import { WireframeImportNotice } from '../../../wireframes/components/WireframeImportNotice';
 import { useWireframeImport } from '../../../wireframes/useWireframeImport';
 import { useRowFocusKeys } from '../../../../shared/hooks/useRowFocusKeys';
+import { ArtifactBulkBar } from './ArtifactBulkBar';
+import { ArtifactSelectionContext } from './ArtifactSelectionContext';
 import { useFileDropTarget } from '../../../../shared/hooks/useFileDropTarget';
 import { useAppStore } from '../../../../store';
 import { loadStateOf } from '../../../../shared/lib/loadStateOf';
@@ -24,7 +34,10 @@ import { ArtifactStateGroup } from './ArtifactStateGroup';
 import { ARTIFACTS_GRID_COLUMNS } from './artifactsGridColumns';
 import { ArtifactNewMenu } from './ArtifactNewMenu';
 import { useArtifactParts } from './useArtifactParts';
+import { useArtifactSelection } from './useArtifactSelection';
+import { useBranchGroupFolds } from './useBranchGroupFolds';
 import { useImportReadFailure } from './useImportReadFailure';
+import { visibleBranchRowIdsOf } from '../../visibleBranchRowIdsOf';
 import { NAMES } from '../../../../shared/utils/names';
 
 type Props = {
@@ -90,6 +103,16 @@ export const ArtifactList = ({
   const { openPartsIds, toggleParts } = useArtifactParts();
   const groups = useMemo(() => groupArtifactRows({ rows }), [rows]);
   const isEmptyShown = loadState === 'empty';
+  const folds = useBranchGroupFolds({ view: branch?.view ?? null, returnRowId });
+  const visibleIds = useMemo(
+    () =>
+      branch !== undefined && branch.groupBy === 'branch'
+        ? visibleBranchRowIdsOf({ view: branch.view, openGroups: folds.openGroups })
+        : null,
+    [branch, folds.openGroups],
+  );
+  const { listRef, selection, selectableIds, selecting, selectedArtifactIds } =
+    useArtifactSelection({ rows, rowSelector: ARTIFACT_ROW, visibleIds });
 
   return (
     <PaneShell page="artifacts">
@@ -172,35 +195,55 @@ export const ArtifactList = ({
             {NO_MATCH_LINE[filter]}
           </EmptyLine>
         ) : (
-          <div data-testid="artifact-list" className="min-w-0">
-            <ListGrid label="Artifacts" columns={ARTIFACTS_GRID_COLUMNS} isGrouped>
-              {branch !== undefined && branch.groupBy === 'branch' ? (
-                <ArtifactBranchList
-                  view={branch.view}
-                  returnRowId={returnRowId}
-                  mounts={branch.mounts}
-                  sessionId={sessionId}
-                  openPartsIds={openPartsIds}
-                  onTogglePartsOf={toggleParts}
-                  onOpenRow={onOpen}
-                  onOpenBranch={branch.onOpenBranch}
-                  canOpenBranch={branch.canOpenBranch}
-                />
-              ) : (
-                groups.map((entry) => (
-                  <ArtifactStateGroup
-                    key={entry.group}
-                    group={entry.group}
-                    rows={entry.rows}
+          <ArtifactSelectionContext.Provider value={selecting}>
+            <div
+              ref={listRef}
+              data-testid="artifact-list"
+              {...selection.containerProps}
+              className="group/select-list relative min-w-0"
+            >
+              <ListGrid
+                label="Artifacts"
+                columns={ARTIFACTS_GRID_COLUMNS}
+                isGrouped
+                isSelectable={selectableIds.length > 0}
+              >
+                {branch !== undefined && branch.groupBy === 'branch' ? (
+                  <ArtifactBranchList
+                    view={branch.view}
+                    folds={folds}
+                    mounts={branch.mounts}
                     sessionId={sessionId}
                     openPartsIds={openPartsIds}
                     onTogglePartsOf={toggleParts}
                     onOpenRow={onOpen}
+                    onOpenBranch={branch.onOpenBranch}
+                    canOpenBranch={branch.canOpenBranch}
                   />
-                ))
-              )}
-            </ListGrid>
-          </div>
+                ) : (
+                  groups.map((entry) => (
+                    <ArtifactStateGroup
+                      key={entry.group}
+                      group={entry.group}
+                      rows={entry.rows}
+                      sessionId={sessionId}
+                      openPartsIds={openPartsIds}
+                      onTogglePartsOf={toggleParts}
+                      onOpenRow={onOpen}
+                    />
+                  ))
+                )}
+              </ListGrid>
+              <SelectionMarquee rect={selection.lassoRect} />
+              <ArtifactBulkBar
+                sessionId={sessionId}
+                artifactIds={selectedArtifactIds}
+                total={selectableIds.length}
+                onClear={selection.clear}
+                onSelectAll={selection.selectAll}
+              />
+            </div>
+          </ArtifactSelectionContext.Provider>
         )}
       </div>
     </PaneShell>

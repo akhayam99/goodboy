@@ -30,7 +30,7 @@ const FOLD_ATTRIBUTE = 'data-head-fold';
 const easeOf = ({ head, isFolded }: EaseParams): string => {
   const token = isFolded ? '--ease-exit' : '--ease-enter';
   const value = getComputedStyle(head).getPropertyValue(token).trim();
-  return value === '' ? 'ease-out' : value;
+  return value === '' ? 'ease' : value;
 };
 
 const moveOf = ({ head, from, to, isFolded }: MoveParams): Animation | null => {

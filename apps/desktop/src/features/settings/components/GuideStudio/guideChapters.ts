@@ -170,7 +170,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Places rail',
-        desc: 'The workspace mark, New session, then three groups: Home, Board, Tasks, Chat and Calendar; Workflows and Impact; Accounts, Settings and Help. An amber number on Board says sessions need you; Ports on the right rail says when a pinned port is down.',
+        desc: 'The workspace mark, New session, then three groups: Home, Board, Tasks, Chat and Calendar; Workflows and Impact; Accounts, Settings and Help. An amber number on Board says sessions need you; a dot on the tools at the right edge says when a pinned port is down.',
       },
       {
         term: 'Sessions',
@@ -194,7 +194,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Tools rail',
-        desc: "Terminal, Browser, Scripts, Ports and Ask, at the right edge of every screen. In a session, all five build the Desk beside the overview, and one folds into a neighboring tab when they don't fit. Open full page makes one a page.",
+        desc: "Terminal, Browser, Scripts, Monitoring and Ask, at the right edge of every screen. In a session, all five build the Desk beside the overview, and one folds into a neighboring tab when they don't fit. Open full page makes one a page.",
       },
     ],
     links: [],
@@ -372,7 +372,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Menu bar and reload',
-        desc: `The macOS menu bar carries every key. ${shortcutGlyphs('view.reload')} reloads where you are: the Browser tab when it has the keyboard, else the session. ${shortcutGlyphs('app.reload')} reloads Goodboy.`,
+        desc: `The macOS menu bar carries every key. ${shortcutGlyphs('view.reload')} reloads where you are: the Browser tab when it has the keyboard, else the session. Reload Goodboy in the View menu reloads the whole app.`,
       },
       {
         term: 'Rail and panes',
@@ -380,7 +380,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Terminal',
-        desc: `Control and backtick, or ${shortcutGlyphs('session.terminal')}, show or hide the Terminal dock on any screen. ${shortcutGlyphs('terminal.newTab')} adds a tab while one has focus, and shells survive a reload. A zsh row shows its last command.`,
+        desc: `Control and backtick show or hide the Terminal dock on any screen. ${shortcutGlyphs('terminal.newTab')} adds a tab while one has focus, and shells survive a reload. A zsh row shows its last command.`,
       },
       {
         term: 'Right click',

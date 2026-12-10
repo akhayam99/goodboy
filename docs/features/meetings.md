@@ -12,9 +12,9 @@ The same marks sit on the event in the calendar grid. A block with notes or a tr
 
 ### The meeting page
 
-Open meeting in a calendar event drawer swaps the drawer for the meeting, and the week stays beside it. The meeting has three tabs: **Notes**, **Transcript** and **Report**. It opens on Notes before the call, Transcript during it and Report after it. **Back to event** returns to the event. Open meeting on the call chip or on the Now chip in the top bar lands on the calendar with the meeting open on Transcript.
+Open meeting in a calendar event drawer swaps the drawer for the meeting, and the week stays beside it. The meeting is one page with no tabs. **Notes** and **Transcript** sit on the left and the **Report** sits in a rail on the right. Under 960px the report goes above the transcript. **Back to event** returns to the event. Open meeting on the call chip or on the Now chip in the top bar lands on the calendar with the meeting open.
 
-The expand icon opens the meeting as a page of its own, on the same tab, one level under Calendar. Calendar stays highlighted while you're on it, and **Calendar** and **Meetings** are the first crumbs. Back goes to the meeting you had open before.
+The expand icon opens the meeting as a page of its own, one level under Calendar. Calendar stays highlighted while you're on it, and **Calendar** and **Meetings** are the first crumbs. Back goes to the meeting you had open before.
 
 A meeting is the same one every time you open it from the same event. A meeting can hold notes before any call. Reconnecting the calendar finds it again.
 
@@ -28,7 +28,7 @@ The head of the drawer and of the page holds one bar that follows the call from 
 - While paused, it shows **Continue** and **Stop**.
 - When you left the call, the transcript pauses and the bar offers **Keep going** or **Stop**.
 - While stopping, it shows a dot until the text is saved.
-- Once saved, it shows **Create report** (**Regenerate** once a report exists).
+- Once saved, the Report rail offers **Write report**.
 
 Nothing starts by itself. Capture starts only when you press **Start transcribing**, and the call chip then asks you to tell the others first. While another meeting is transcribed, Start stays off. **Copy meeting** and **Delete transcript** sit in the ⋯ menu of the meeting, last and quiet. The call chip mirrors the same controls while Goodboy is not in front. The event drawer keeps **Join call**.
 
@@ -38,7 +38,15 @@ A note on a meeting is the same note you jot with the pen, so it shows in Your l
 
 ### Transcript
 
-The Transcript tab shows the lines in the order they were said, with the time in the meeting. You are labelled You, and the call is Call, or the name you gave a voice. You can name a voice on its first line. The tab is read only.
+The Transcript section shows the lines in the order they were said, with the time in the meeting. You are labelled You, and the call is Call, or the name you gave a voice. You can name a voice on its first line. It is read only.
+
+When one meeting holds more than one recording, each recording gets its time range. The time between two is written as a gap, such as 4m with no recording.
+
+Leave a call outside the calendar, such as a Discord call, and join the same app within five minutes: Goodboy keeps writing into the same meeting. The lines carry on after the gap. A calendar event always keeps its one meeting.
+
+After a longer gap, or from another app, the new call stays a separate meeting. If the same app ended within the hour before it, the drawer of the newer call asks **Same call as 12:05? Merge**. **Merge** joins it to the earlier one, **Keep separate** drops the question. **Merge into another meeting** in the same drawer moves a transcript into any other heard meeting. Both ways end in a notice with **Undo**.
+
+A merge keeps both time ranges and the gap. A voice that two calls call by different names stays two voices. A meeting that is still recording can't be merged. The notes and todos of the joined call move to the earlier one, and Undo gives them back. The emptied call is removed, unless it has a report or a note.
 
 ### Copy and delete
 
@@ -60,10 +68,13 @@ Settings has a Meetings group with two rows. The first is the speech model, desc
 
 ## Under the hood
 
+- Rejoin and merge: `findRejoinMeeting` (called by `ensureMeetingOfCall`) picks the earlier call through `rejoinMeetingOf`, limits in `rejoinLimits.ts`, the app read from the ad hoc uid by `callFamilyOf`. `mergeSuggestionOf` and `mergeTargetsOf` feed `MeetingMerge`. `mergeCallMeetings` and `undoMergeCallMeetings` (`features/meetings/merge/`) call the Rust commands `meeting_recorder_move_captures` and `meeting_recorder_undo_move`. Then they carry the speaker names (`carrySpeakerNames`) and move the reminder links (`moveMeetingReminders`, put back by `restoreMeetingReminders`). Last they set the span of the target and remove the emptied call (`removeEmptySource`). `deleteMeetingIfNoCapture` is one statement that checks captures, reports and reminders.
+- Merge failure and undo: a failure after the move undoes the move, the links and the added speaker names (`rollbackMerge`). The receipt keeps `isMoveUndone`. A retry then finishes the remaining steps. On undo, `undo_move` also shifts back a capture recorded into the target after the merge. `capture_move.rs` is the one primitive that moves captures: one transaction, offsets rebased to the earliest start, colliding speaker keys renamed, and a receipt for the undo. Tested in `capture_move/tests.rs`, `MeetingMerge.sqlite.test.tsx` and `adhocMeeting.sqlite.test.tsx`.
+
 - The key: `meetingKeyOf` in `apps/desktop/src/features/meetings/meetingKeyOf.ts` reads the source, the event uid and the start of the occurrence. `ensureEventMeeting` in `apps/desktop/src/store/slices/meetings/` stores it once through `ensureMeeting`. The calendar event has no original occurrence date yet, so a moved occurrence starts a new meeting.
 - Marks and chips: `meetingMarksOf` returns at most three marks in a fixed order, and `meetingChipsOf` builds the numbers of the card. `meetingStateOf` is the one view model of a row, the card and the page. `EventMeetingRow` draws the card part inside `CalendarEventDetail`.
 - The route: the studio kind is `calendarMeeting`, a `column` page that renders `MeetingsStudio`, which hosts `MeetingsHost`. Its `meetingId` is `null` for the list. A saved place without it reads as the list. `showMeetingList` and `showMeeting` call `enterMeetingsStudio`, so every opener lands on the page once. History keeps one entry per meeting, and `MeetingsHost` follows the id after Back. `railPlaceOf` keeps the Calendar door lit.
-- The drawer: the kind `calendar-meeting` carries `{ meetingId, tab, fromEventId }` ([drawer-kinds.md](../navigation/drawer-kinds.md#calendar-drawers)). `MeetingDrawer` and `MeetingPage` share `useMeetingDetail` and `MeetingPanel`. `openEventMeeting` opens it only while the event drawer still shows that event, and `meetingTabOf` picks the tab. `openChipMeeting` opens it on the calendar, for the call chip and for `NowChip`. `MeetingDeleted` opens the meetings list on the full page and the `calendar-notes` drawer on Meetings elsewhere. `isMeetingOpen` and the calendar panel read the calendar drawer in `drawer` or `drawerBack` through `calendarEntryOf`.
+- The drawer: the kind `calendar-meeting` carries `{ meetingId, fromEventId }` ([drawer-kinds.md](../navigation/drawer-kinds.md#calendar-drawers)). `MeetingDrawer` and `MeetingPage` share `useMeetingDetail` and `MeetingPanel`, which lays out the notes, the transcript and `ReportRail` and holds the merge notice, `MeetingMerge`. `openEventMeeting` opens it only while the event drawer still shows that event. `openChipMeeting` opens it on the calendar, for the call chip and for `NowChip`. `MeetingDeleted` opens the meetings list on the full page and the `calendar-notes` drawer on Meetings elsewhere. `isMeetingOpen` and the calendar panel read the calendar drawer in `drawer` or `drawerBack` through `calendarEntryOf`.
 - Grid marks: `WeekGrid` takes `renderMarks` and draws what it returns after the time of a block, inside a container query that hides it under 60px. `EventMarks` in `apps/desktop/src/features/meetings/EventMarks.tsx` loads the list and maps `eventMarksOf` onto the blocks. `MeetingGridMarks` keeps the first mark and hides the others under 110px.
 - The slice: `apps/desktop/src/store/slices/meetings/` holds `meetingsView`, `meetingsList`, `meetingsFacts`, `meetingPage` and `meetingUndos`. It is composed in `createCalendarSlice`. `loadMeetingPage` keeps only the latest answer per meeting and sets the page to `deleted` when the row is gone. It drops an answer for a meeting no longer open in the page or the drawer (`isMeetingOpen`). A write names its meeting, applies state only after it succeeded, and reloads the page after.
 - The text: transcript lines and counts come from `packages/db/src/queries/meetingText.ts`, which only reads the tables Rust writes. Deleting a meeting removes captures and segments by cascade, and sets `reminders.meeting_id` to NULL, so notes stay.
