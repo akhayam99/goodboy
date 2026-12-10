@@ -1,0 +1,63 @@
+import { useMemo } from 'react';
+import type { IsoDateTime, SessionId } from '@goodboy/types';
+import { placedRowsOf } from '../placedRowsOf';
+import { useAppStore } from '../../../../../store';
+import type { ConversationRow } from '../../../utils/conversationRows';
+import type { TranscriptInsertion } from '../../../../../shared/types/transcriptInsertion';
+
+type Params = {
+  readonly sessionId: SessionId;
+  readonly given: readonly [ReadonlyArray<ConversationRow>, ReadonlyArray<TranscriptInsertion>];
+};
+
+type EchoedParams = {
+  readonly rows: ReadonlyArray<ConversationRow>;
+};
+
+const echoedOutboxIdsOf = ({ rows }: EchoedParams): ReadonlySet<string> =>
+  new Set(
+    rows.flatMap((row) =>
+      row.kind === 'item' && row.item.kind === 'user_text' && row.item.outboxId !== undefined
+        ? [row.item.outboxId]
+        : [],
+    ),
+  );
+
+export const usePlacedRows = ({ sessionId, given }: Params): ReturnType<typeof placedRowsOf> => {
+  const [rows, insertions] = given;
+  const views = useAppStore((state) => state.autoTreeViews?.[sessionId]);
+  return useMemo(() => {
+    const claimed = (views ?? []).flatMap((view) => view.claimedMessages ?? []);
+    if (claimed.length === 0) {
+      return placedRowsOf({ rows, insertions });
+    }
+    const echoed = echoedOutboxIdsOf({ rows });
+    const added: ConversationRow[] = claimed
+      .filter((message) => !echoed.has(message.rowId) && message.text.trim() !== '')
+      .map((message) => ({
+        kind: 'item',
+        key: `claimed-echo-${message.rowId}`,
+        item: {
+          kind: 'user_text',
+          key: `claimed-echo-${message.rowId}`,
+          text: message.text,
+          ...(message.images.length > 0 && { attachments: message.images }),
+          isOperatorEcho: true,
+          outboxId: message.rowId,
+          at: new Date(message.createdAt).toISOString() as IsoDateTime,
+        },
+      }));
+    return placedRowsOf({
+      rows: [...rows, ...added],
+      insertions: [
+        ...insertions,
+        {
+          key: 'claimed-echoes',
+          beforeMs: null,
+          keptEchoIds: claimed.map((message) => message.rowId),
+          node: null,
+        },
+      ],
+    });
+  }, [views, rows, insertions]);
+};
