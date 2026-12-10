@@ -15,10 +15,11 @@ type Params = {
 
 type ModelParams = Pick<Params, 'providerId' | 'modelKey'>;
 
-const modelOf = ({ providerId, modelKey }: ModelParams): string | null => {
+const chatModelIdOf = ({ providerId, modelKey }: ModelParams): string | null => {
   try {
     return resolveChatModel({ provider: providerId, modelKey }).model;
-  } catch {
+  } catch (error) {
+    console.warn('reading the chat model failed', error);
     return null;
   }
 };
@@ -27,7 +28,7 @@ export const learnFromRefusedChat = ({ get, providerId, modelKey, outcome }: Par
   if (outcome.status !== 'failed') {
     return;
   }
-  const model = modelOf({ providerId, modelKey });
+  const model = chatModelIdOf({ providerId, modelKey });
   if (model === null) {
     return;
   }

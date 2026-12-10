@@ -333,7 +333,7 @@ describe('the title of a new Lead session', () => {
       titleText: '',
       images: [],
     });
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await vi.waitFor(() => expect(storySpies.runTurn).toHaveBeenCalled());
 
     expect(goalOf()).toBe('Reconcile the Harborline ledger export');
     const names = useAppStore.getState().sessionPhaseRuns[sessionId]?.map((run) => run.name);
