@@ -1,4 +1,6 @@
 import {
+  Suspense,
+  lazy,
   useId,
   useState,
   type ChangeEvent,
@@ -8,7 +10,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { cn, SegmentedTabs, Textarea } from '@goodboy/ui';
+import { cn, Textarea } from '@goodboy/ui';
 import {
   ATTACHMENT_LIMIT,
   type PendingAttachment,
@@ -19,13 +21,17 @@ import { ComposerAttachmentCount } from '../ComposerSurface/ComposerAttachmentCo
 import { ComposerAttachments } from '../ComposerSurface/ComposerAttachments';
 import { ComposerFooter } from '../ComposerSurface/ComposerFooter';
 
-import { PromptFieldBody } from './PromptFieldBody';
 import { PromptFieldFiles } from './PromptFieldFiles';
 import { PromptFieldInlineRow } from './PromptFieldInlineRow';
+import { PromptFieldTabBar } from './PromptFieldTabBar';
 import { PromptKeysHint } from './PromptKeysHint';
 import { keyHintsOf, type PromptKeyLabels } from './keyHintsOf';
 import { promptKeyAction, type PromptFieldKind } from './promptKeyAction';
-import { usePromptTabs, type PromptTab } from './usePromptTabs';
+import { usePromptTabs } from './usePromptTabs';
+
+const PromptPreview = lazy(() =>
+  import('./PromptPreview').then((module) => ({ default: module.PromptPreview })),
+);
 
 export type PromptSubmitMode = 'send' | 'now';
 
@@ -79,11 +85,6 @@ type Props = {
   readonly className?: string;
   readonly textClassName?: string;
 };
-
-const TAB_OPTIONS = [
-  { value: 'write', label: 'Write' },
-  { value: 'preview', label: 'Preview' },
-] as const satisfies ReadonlyArray<{ readonly value: PromptTab; readonly label: string }>;
 
 export const PromptField = ({
   kind,
@@ -197,27 +198,18 @@ export const PromptField = ({
   );
 
   const body = (
-    <PromptFieldBody
-      tab={tab}
-      previewText={previewText}
-      previewHeight={previewHeight}
-      bodyRef={bodyRef}
-    >
-      {textarea}
-    </PromptFieldBody>
+    <div ref={bodyRef} className="min-w-0">
+      {tab === 'write' ? (
+        textarea
+      ) : (
+        <Suspense fallback={<div style={{ minHeight: previewHeight }} />}>
+          <PromptPreview text={previewText} minHeight={previewHeight} />
+        </Suspense>
+      )}
+    </div>
   );
 
-  const tabs = hasPreview ? (
-    <div className="flex min-w-0 items-center gap-2 px-2 pt-2">
-      <SegmentedTabs
-        size="xs"
-        ariaLabel="Write or preview"
-        options={TAB_OPTIONS}
-        value={tab}
-        onChange={(next) => switchTab({ next })}
-      />
-    </div>
-  ) : null;
+  const tabs = hasPreview ? <PromptFieldTabBar tab={tab} onSwitch={switchTab} /> : null;
 
   if (!isCard) {
     return (
