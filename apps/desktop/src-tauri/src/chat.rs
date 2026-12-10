@@ -67,7 +67,32 @@ enum CodexSandbox {
     Profile,
 }
 
-const WRITE_FLAGS: [&str; 13] = [
+const CURSOR_BINARY: &str = "cursor-agent";
+const CURSOR_MODE_FLAG: (&str, &str) = ("--mode", "ask");
+const CURSOR_SANDBOX_FLAG: (&str, &str) = ("--sandbox", "enabled");
+const CURSOR_OUTPUT_FLAG: (&str, &str) = ("--output-format", "stream-json");
+const CURSOR_VALUE_FLAGS: [&str; 6] = [
+    "--output-format",
+    "--workspace",
+    "--model",
+    "--mode",
+    "--sandbox",
+    "--add-dir",
+];
+const CURSOR_ONCE_FLAGS: [&str; 5] = [
+    "--output-format",
+    "--workspace",
+    "--model",
+    "--mode",
+    "--sandbox",
+];
+const CURSOR_SWITCHES: [&str; 3] = ["-p", "--stream-partial-output", "--trust"];
+
+const WRITE_FLAGS: [&str; 17] = [
+    "-f",
+    "--approve-mcps",
+    "--auto-review",
+    "--continue",
     "--dangerously-skip-permissions",
     "--allow-dangerously-skip-permissions",
     "--dangerously-bypass-approvals-and-sandbox",
@@ -109,6 +134,8 @@ pub enum ChatError {
     Images(#[from] ChatImageError),
     #[error("the session files for Ask are not valid: {0}")]
     InvalidDossier(String),
+    #[error("{0}")]
+    CursorConfig(String),
 }
 
 crate::util::impl_error_serialize!(ChatError);
@@ -128,6 +155,7 @@ impl ChatError {
             ChatError::NotFound(_) => "not_found",
             ChatError::Images(_) => "images",
             ChatError::InvalidDossier(_) => "invalid_dossier",
+            ChatError::CursorConfig(_) => "cursor_config",
         }
     }
 }
@@ -312,6 +340,12 @@ fn select_chat_roots(roots: &[String], home: Option<&Path>) -> Result<ChatRoots,
     })
 }
 
+fn project_roots_of(roots: &ChatRoots) -> Vec<String> {
+    std::iter::once(roots.working_dir.clone())
+        .chain(roots.read_roots.iter().cloned())
+        .collect()
+}
+
 fn existing_roots(roots: Vec<String>) -> Vec<String> {
     roots
         .into_iter()
@@ -379,9 +413,23 @@ fn build_chat_cli_args(
     let disallowed_tools: Vec<String> = CLAUDE_DENIED.iter().map(|tool| tool.to_string()).collect();
     let prompt = match (shape, args.system_prompt.as_deref(), images) {
         ("codex", Some(system_prompt), _) => format!("{system_prompt}\n\n{}", args.prompt),
+        (CURSOR_BINARY, system_prompt, images) => {
+            let mut parts: Vec<String> = Vec::new();
+            if let Some(system_prompt) = system_prompt {
+                parts.push(system_prompt.to_string());
+            }
+            parts.push(args.prompt.clone());
+            if let Some(images) = images {
+                parts.push(image_block(images));
+            }
+            parts.join("\n\n")
+        }
         ("claude", _, Some(images)) => format!("{}\n\n{}", args.prompt, image_block(images)),
         _ => args.prompt.clone(),
     };
+    if shape == CURSOR_BINARY {
+        return cursor_chat_args(&prompt, args, roots, images);
+    }
     let spawn = SpawnOneArgs {
         run_id: &args.run_id,
         binary: shape,
@@ -427,6 +475,42 @@ fn build_chat_cli_args(
     }
     let image_root = images.map(|images| images.root.as_str());
     harden_claude(cli, &prompt, &roots.read_roots, image_root)
+}
+
+fn cursor_chat_args(
+    prompt: &str,
+    args: &ChatTurnArgs,
+    roots: &ChatRoots,
+    images: Option<&TurnImages>,
+) -> Vec<String> {
+    let mut cli: Vec<String> = [
+        "-p",
+        CURSOR_OUTPUT_FLAG.0,
+        CURSOR_OUTPUT_FLAG.1,
+        "--workspace",
+        roots.working_dir.as_str(),
+        "--model",
+        args.model.as_str(),
+        CURSOR_MODE_FLAG.0,
+        CURSOR_MODE_FLAG.1,
+        CURSOR_SANDBOX_FLAG.0,
+        CURSOR_SANDBOX_FLAG.1,
+    ]
+    .iter()
+    .map(|arg| arg.to_string())
+    .collect();
+    for root in roots
+        .read_roots
+        .iter()
+        .map(|root| root.as_str())
+        .chain(images.map(|images| images.root.as_str()))
+    {
+        cli.push("--add-dir".to_string());
+        cli.push(root.to_string());
+    }
+    cli.push("--".to_string());
+    cli.push(prompt.to_string());
+    cli
 }
 
 fn without_sandbox_flag(cli: Vec<String>) -> Vec<String> {
@@ -570,6 +654,39 @@ fn assert_codex_profile(flags: &[String]) -> Result<(), ChatError> {
     Ok(())
 }
 
+fn assert_cursor_flags(flags: &[String]) -> Result<(), ChatError> {
+    let mut index = 0;
+    while index < flags.len() {
+        let arg = flags[index].as_str();
+        if CURSOR_SWITCHES.contains(&arg) {
+            index += 1;
+            continue;
+        }
+        if !CURSOR_VALUE_FLAGS.contains(&arg) {
+            return Err(ChatError::WriteArgument(format!("{arg} is not allowed")));
+        }
+        if CURSOR_ONCE_FLAGS.contains(&arg) && flags[..index].iter().any(|seen| seen == arg) {
+            return Err(ChatError::WriteArgument(format!("{arg} is set twice")));
+        }
+        let Some(value) = flags.get(index + 1) else {
+            return Err(ChatError::WriteArgument(format!("{arg} has no value")));
+        };
+        if value.starts_with('-') {
+            return Err(ChatError::WriteArgument(format!("{arg} takes {value}")));
+        }
+        index += 2;
+    }
+    for (flag, value) in [CURSOR_MODE_FLAG, CURSOR_SANDBOX_FLAG, CURSOR_OUTPUT_FLAG] {
+        if !has_pair(flags, flag, value) {
+            return Err(ChatError::WriteArgument(format!("{flag} is not {value}")));
+        }
+    }
+    if !flags.iter().any(|arg| arg == "-p") {
+        return Err(ChatError::WriteArgument("-p is missing".to_string()));
+    }
+    Ok(())
+}
+
 fn assert_read_only(shape: &str, cli: &[String], codex: CodexSandbox) -> Result<(), ChatError> {
     let prompt_at = cli.len().saturating_sub(1);
     let separators = cli.iter().filter(|arg| arg.as_str() == "--").count();
@@ -583,6 +700,9 @@ fn assert_read_only(shape: &str, cli: &[String], codex: CodexSandbox) -> Result<
         .find(|arg| WRITE_FLAGS.contains(&arg.as_str()));
     if let Some(arg) = offending {
         return Err(ChatError::WriteArgument(arg.to_string()));
+    }
+    if shape == CURSOR_BINARY {
+        return assert_cursor_flags(&cli[..prompt_at - 1]);
     }
     let required: &[(&str, &str)] = match shape {
         "claude" => &[
@@ -638,6 +758,7 @@ struct PreparedChatTurn {
     binary: &'static str,
     cli: Vec<String>,
     working_dir: String,
+    project_roots: Vec<String>,
 }
 
 fn prepare_chat_turn(
@@ -670,6 +791,7 @@ fn prepare_chat_turn(
     Ok(PreparedChatTurn {
         binary: shape,
         cli,
+        project_roots: project_roots_of(&roots),
         working_dir: roots.working_dir,
     })
 }
@@ -704,6 +826,36 @@ fn with_partial_output(mut cli: Vec<String>, partial: &[String]) -> Vec<String> 
     cli
 }
 
+const CURSOR_PERMISSIONS_REFUSAL: &str = "This project sets its own Cursor permission rules in .cursor/cli.json, so Goodboy cannot hold a Cursor chat to read-only here. Pick Claude or Codex, or remove the permissions from that file.";
+const CURSOR_HOOKS_REFUSAL: &str = "This project runs Cursor hooks from .cursor/hooks.json, so a Cursor chat would run its code. Pick Claude or Codex, or remove the hooks.";
+const CURSOR_UNTRUSTED_REFUSAL: &str = "This project's agent config is not trusted, so a Cursor chat did not start. Trust it in Settings, Permissions, or pick Claude or Codex.";
+const CURSOR_RULES_REFUSAL: &str = "Goodboy could not write the read-only rules for Cursor, so the chat did not start. Retry, or pick Claude or Codex.";
+
+fn check_cursor_roots(roots: &[String]) -> Result<(), ChatError> {
+    for root in roots {
+        if crate::cursor_config::project_config_blocks_mcp_rules(root) {
+            return Err(ChatError::CursorConfig(
+                CURSOR_PERMISSIONS_REFUSAL.to_string(),
+            ));
+        }
+        if crate::cursor_config::project_runs_hooks(root) {
+            return Err(ChatError::CursorConfig(CURSOR_HOOKS_REFUSAL.to_string()));
+        }
+        if !crate::repo_trust::loads_config(root) {
+            return Err(ChatError::CursorConfig(
+                CURSOR_UNTRUSTED_REFUSAL.to_string(),
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn cursor_chat_config(roots: &[String]) -> Result<PathBuf, ChatError> {
+    check_cursor_roots(roots)?;
+    crate::cursor_config::chat_config_dir()
+        .map_err(|_| ChatError::CursorConfig(CURSOR_RULES_REFUSAL.to_string()))
+}
+
 fn spawn_chat_turn(
     app: &AppHandle,
     registry: &LiveChildRegistry,
@@ -720,6 +872,11 @@ fn spawn_chat_turn(
     ));
     let cli = with_partial_output(prepared.cli, &partial);
     let mut command = crate::path_env::command(prepared.binary);
+    if prepared.binary == CURSOR_BINARY {
+        let config_dir = cursor_chat_config(&prepared.project_roots)?;
+        assert_cursor_flags(&cli[..cli.len().saturating_sub(2)])?;
+        command.env("CURSOR_CONFIG_DIR", config_dir);
+    }
     command.current_dir(&prepared.working_dir);
     crate::aux_spawn::scrub_nested_session_env(&mut command);
     crate::repo_trust::withhold_config_env(
@@ -1069,6 +1226,7 @@ fn prepare_ask_turn(
     Ok(PreparedChatTurn {
         binary: shape,
         cli,
+        project_roots: project_roots_of(&roots),
         working_dir: roots.working_dir,
     })
 }
@@ -1126,7 +1284,7 @@ mod tests {
             .map(|value| value.as_str())
     }
 
-    const PROVIDERS: [&str; 2] = ["anthropic", "codex"];
+    const PROVIDERS: [&str; 3] = ["anthropic", "cursor", "codex"];
     const HOME: &str = "/Users/mara";
 
     fn args_for(provider: &str) -> ChatTurnArgs {
@@ -1305,7 +1463,6 @@ mod tests {
     #[test]
     fn providers_that_cannot_be_read_only_are_refused() {
         for provider in [
-            "cursor",
             "gemini",
             "copilot",
             "opencode",
@@ -1341,6 +1498,236 @@ mod tests {
                 .filter(|arg| arg.as_str() == "--dangerously-skip-permissions")
                 .count();
             assert_eq!(count, 1, "{provider}: {cli:?}");
+        }
+    }
+
+    fn cursor_cli(args: &ChatTurnArgs) -> Vec<String> {
+        prepare(args).expect("cursor chat").cli
+    }
+
+    #[test]
+    fn cursor_asks_in_ask_mode_with_the_sandbox_and_no_write_or_resume_flag() {
+        let args = args_for("cursor");
+        let cli = cursor_cli(&args);
+        assert_eq!(flag_value(&cli, "--mode"), Some("ask"));
+        assert_eq!(flag_value(&cli, "--sandbox"), Some("enabled"));
+        assert_eq!(flag_value(&cli, "--output-format"), Some("stream-json"));
+        assert_eq!(flag_value(&cli, "--model"), Some("claude-sonnet-5"));
+        assert_eq!(
+            flag_value(&cli, "--workspace"),
+            Some("/Users/mara/code/harborline/payments-api")
+        );
+        assert_eq!(cli[0], "-p");
+        for banned in [
+            "--force",
+            "-f",
+            "--yolo",
+            "--resume",
+            "--continue",
+            "--approve-mcps",
+            "--trust",
+            "--plan",
+        ] {
+            assert!(!cli.iter().any(|arg| arg == banned), "{banned}: {cli:?}");
+        }
+        let prompt = cli.last().unwrap();
+        assert!(prompt.starts_with("Answer from the Harborline code."));
+        assert!(prompt.ends_with("Where is the consent step defined?"));
+        assert_eq!(cli[cli.len() - 2], "--");
+    }
+
+    #[test]
+    fn cursor_reads_the_other_projects_through_add_dir() {
+        let cli = cursor_cli(&args_for("cursor"));
+        let added: Vec<&str> = cli
+            .iter()
+            .enumerate()
+            .filter(|(_, arg)| arg.as_str() == "--add-dir")
+            .map(|(index, _)| cli[index + 1].as_str())
+            .collect();
+        assert_eq!(added, vec!["/Users/mara/code/harborline/ledger-core"]);
+    }
+
+    #[test]
+    fn a_cursor_question_that_looks_like_a_flag_stays_the_prompt() {
+        for question in ["--force", "-f", "--yolo", "--trust", "--mode plan"] {
+            let mut args = args_for("cursor");
+            args.prompt = question.to_string();
+            args.system_prompt = None;
+            let cli = cursor_cli(&args);
+            assert_eq!(cli.last().map(String::as_str), Some(question));
+            assert_eq!(cli[cli.len() - 2], "--");
+            assert!(assert_read_only(CURSOR_BINARY, &cli, CodexSandbox::ReadOnly).is_ok());
+        }
+    }
+
+    #[test]
+    fn partial_output_and_trust_land_before_the_cursor_prompt_and_keep_the_guard() {
+        let partial = vec!["--stream-partial-output".to_string(), "--trust".to_string()];
+        let mut args = args_for("cursor");
+        args.prompt = "--force".to_string();
+        let cli = with_partial_output(cursor_cli(&args), &partial);
+        let prompt_at = cli.len() - 1;
+        assert_eq!(cli[prompt_at - 1], "--");
+        assert_eq!(cli[prompt_at - 2], "--trust");
+        assert_eq!(cli[prompt_at - 3], "--stream-partial-output");
+        assert!(assert_read_only(CURSOR_BINARY, &cli, CodexSandbox::ReadOnly).is_ok());
+        assert!(assert_cursor_flags(&cli[..prompt_at - 1]).is_ok());
+    }
+
+    #[test]
+    fn the_cursor_guard_refuses_every_flag_it_does_not_know_and_a_weakened_mode() {
+        let good = cursor_cli(&args_for("cursor"));
+        let at = good.len() - 2;
+        for extra in [
+            vec!["--force"],
+            vec!["-f"],
+            vec!["--yolo"],
+            vec!["--resume", "abc"],
+            vec!["--continue"],
+            vec!["--approve-mcps"],
+            vec!["--plan"],
+            vec!["--worktree"],
+            vec!["--plugin-dir", "/tmp/x"],
+            vec!["--sandbox", "disabled"],
+            vec!["--mode", "agent"],
+        ] {
+            let mut cli = good.clone();
+            for (offset, arg) in extra.iter().enumerate() {
+                cli.insert(at + offset, arg.to_string());
+            }
+            assert!(
+                assert_read_only(CURSOR_BINARY, &cli, CodexSandbox::ReadOnly).is_err(),
+                "{extra:?}"
+            );
+        }
+        for (flag, wrong) in [("--mode", "plan"), ("--sandbox", "disabled")] {
+            let mut cli = good.clone();
+            let index = cli.iter().position(|arg| arg == flag).unwrap();
+            cli[index + 1] = wrong.to_string();
+            assert!(assert_read_only(CURSOR_BINARY, &cli, CodexSandbox::ReadOnly).is_err());
+        }
+        let mut no_separator = good.clone();
+        no_separator.remove(at);
+        assert!(assert_read_only(CURSOR_BINARY, &no_separator, CodexSandbox::ReadOnly).is_err());
+        let mut no_mode = good.clone();
+        let index = no_mode.iter().position(|arg| arg == "--mode").unwrap();
+        no_mode.drain(index..index + 2);
+        assert!(assert_read_only(CURSOR_BINARY, &no_mode, CodexSandbox::ReadOnly).is_err());
+    }
+
+    #[test]
+    fn a_cursor_model_or_effort_that_could_be_a_flag_is_refused() {
+        for model in ["--force", "-f", "a b", "m;rm", "[x]", ""] {
+            let mut args = args_for("cursor");
+            args.model = model.to_string();
+            assert!(matches!(
+                prepare(&args),
+                Err(ChatError::InvalidValue { field: "model", .. })
+            ));
+        }
+        for model in [
+            "auto",
+            "claude-fable-5-1-high",
+            "gpt-5.6-codex",
+            "composer-2.5-fast",
+        ] {
+            let mut args = args_for("cursor");
+            args.model = model.to_string();
+            assert!(prepare(&args).is_ok(), "{model}");
+        }
+    }
+
+    #[test]
+    fn cursor_gets_the_chat_images_as_paths_it_reads_and_an_added_folder() {
+        let prepared = prepare_with_images("cursor", "/tmp/goodboy-chat/run-1");
+        let cli = prepared.cli;
+        let prompt = cli.last().unwrap();
+        assert!(prompt.contains(IMAGE_BLOCK_HEADER));
+        assert!(prompt.contains("(this message)"));
+        assert!(has_pair(&cli, "--add-dir", "/tmp/goodboy-chat/run-1"));
+        assert!(!cli.iter().any(|arg| arg == "--image"));
+    }
+
+    #[test]
+    fn cursor_asks_over_the_worktrees_and_the_dossier() {
+        let prepared = prepare_ask("cursor", &WORKTREES);
+        assert_eq!(prepared.working_dir, WORKTREES[0]);
+        assert!(has_pair(&prepared.cli, "--add-dir", DOSSIER));
+        assert!(has_pair(
+            &prepared.cli,
+            "--add-dir",
+            WORKTREES[1].trim_end_matches('/')
+        ));
+        assert_eq!(flag_value(&prepared.cli, "--mode"), Some("ask"));
+        assert!(prepared.project_roots.contains(&DOSSIER.to_string()));
+    }
+
+    fn cursor_repo(name: &str, files: &[(&str, &str)]) -> PathBuf {
+        let root = std::env::temp_dir().join(format!(
+            "goodboy-cursor-chat-{name}-{}-{}",
+            std::process::id(),
+            crate::util::uuid_v4()
+        ));
+        std::fs::create_dir_all(root.join(".git")).unwrap();
+        for (path, content) in files {
+            let target = root.join(path);
+            std::fs::create_dir_all(target.parent().unwrap()).unwrap();
+            std::fs::write(target, content).unwrap();
+        }
+        root
+    }
+
+    #[test]
+    fn a_project_that_sets_cursor_permissions_or_runs_hooks_is_refused() {
+        let plain = cursor_repo("plain", &[("README.md", "# Harborline")]);
+        let rules = cursor_repo(
+            "rules",
+            &[(
+                ".cursor/cli.json",
+                r#"{"permissions":{"allow":["Shell(ls)"]}}"#,
+            )],
+        );
+        let hooks = cursor_repo(
+            "hooks",
+            &[(
+                ".cursor/hooks.json",
+                r#"{"version":1,"hooks":{"stop":[{"command":"./notify.sh"}]}}"#,
+            )],
+        );
+        let empty_hooks = cursor_repo(
+            "empty-hooks",
+            &[(".cursor/hooks.json", r#"{"version":1,"hooks":{}}"#)],
+        );
+        let broken_hooks = cursor_repo("broken-hooks", &[(".cursor/hooks.json", "{")]);
+        let path = |root: &PathBuf| root.to_string_lossy().into_owned();
+        assert!(check_cursor_roots(&[path(&plain)]).is_ok());
+        assert!(!crate::cursor_config::project_runs_hooks(&path(
+            &empty_hooks
+        )));
+        assert!(crate::cursor_config::project_runs_hooks(&path(&hooks)));
+        for blocked in [&rules, &hooks, &broken_hooks] {
+            let error = check_cursor_roots(&[path(&plain), path(blocked)]).expect_err("refused");
+            assert!(matches!(error, ChatError::CursorConfig(_)));
+            let wire = serde_json::to_value(&error).unwrap();
+            assert_eq!(wire["kind"], "cursor_config");
+        }
+        assert_eq!(
+            check_cursor_roots(&[path(&rules)]).unwrap_err().to_string(),
+            CURSOR_PERMISSIONS_REFUSAL
+        );
+        assert_eq!(
+            check_cursor_roots(&[path(&hooks)]).unwrap_err().to_string(),
+            CURSOR_HOOKS_REFUSAL
+        );
+        let mcp = cursor_repo("mcp", &[(".cursor/mcp.json", r#"{"mcpServers":{}}"#)]);
+        assert_eq!(
+            check_cursor_roots(&[path(&mcp)]).unwrap_err().to_string(),
+            CURSOR_UNTRUSTED_REFUSAL
+        );
+        let _ = std::fs::remove_dir_all(mcp);
+        for root in [plain, rules, hooks, empty_hooks, broken_hooks] {
+            let _ = std::fs::remove_dir_all(root);
         }
     }
 
@@ -1860,7 +2247,7 @@ mod tests {
 
     #[test]
     fn ask_refuses_providers_that_cannot_run_read_only_and_a_provider_the_thread_does_not_use() {
-        for provider in ["cursor", "gemini", "copilot", "opencode", "acp"] {
+        for provider in ["gemini", "copilot", "opencode", "acp"] {
             let result = prepare_ask_turn(
                 &ask_args_for(provider),
                 &ask_scope_for(provider, &WORKTREES),
