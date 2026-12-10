@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { IsoDateTime, SessionId } from '@goodboy/types';
+import type { AgentId, IsoDateTime, SessionId } from '@goodboy/types';
 import { leadTaskInsertionOf } from '../leadTaskInsertionOf';
 import { placedRowsOf } from '../placedRowsOf';
 import { useAppStore } from '../../../../../store';
@@ -8,6 +8,7 @@ import type { TranscriptInsertion } from '../../../../../shared/types/transcript
 
 type Params = {
   readonly sessionId: SessionId;
+  readonly agentId: AgentId | null;
   readonly given: readonly [ReadonlyArray<ConversationRow>, ReadonlyArray<TranscriptInsertion>];
 };
 
@@ -31,17 +32,22 @@ const echoedOutboxIdsOf = ({ rows }: EchoedParams): ReadonlySet<string> =>
     ),
   );
 
-export const usePlacedRows = ({ sessionId, given }: Params): ReturnType<typeof placedRowsOf> => {
+export const usePlacedRows = ({
+  sessionId,
+  agentId,
+  given,
+}: Params): ReturnType<typeof placedRowsOf> => {
   const [rows, insertions] = given;
-  const views = useAppStore((state) => state.autoTreeViews?.[sessionId]);
+  const sessionViews = useAppStore((state) => state.autoTreeViews?.[sessionId]);
   const task = useAppStore((state) => state.sessionExternalTasks?.[sessionId]?.[0]);
   return useMemo(() => {
-    const claimed = (views ?? []).flatMap((view) => view.claimedMessages ?? []);
+    const views = (sessionViews ?? []).filter((view) => view.tree.rootAgentId === agentId);
+    const claimed = views.flatMap((view) => view.claimedMessages ?? []);
     if (claimed.length === 0) {
       const isOpenedByTask =
         task !== undefined &&
-        (views ?? []).length > 0 &&
-        (views ?? []).every((view) => view.pendingMessages.length === 0) &&
+        views.length > 0 &&
+        views.every((view) => view.pendingMessages.length === 0) &&
         !rows.some((row) => isHumanRow({ row }));
       return placedRowsOf({
         rows,
@@ -76,5 +82,5 @@ export const usePlacedRows = ({ sessionId, given }: Params): ReturnType<typeof p
         },
       ],
     });
-  }, [views, task, rows, insertions]);
+  }, [agentId, sessionViews, task, rows, insertions]);
 };

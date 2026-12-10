@@ -4,6 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
 import {
   brandId,
+  type AgentId,
   type IsoDateTime,
   type ProviderRunId,
   type SessionId,
@@ -33,6 +34,8 @@ vi.mock('@goodboy/db', async () =>
 );
 
 const SESSION = brandId<SessionId>({ value: 'session-lead' });
+const LEAD = aView({}).tree.rootAgentId;
+const CHILD = brandId<AgentId>({ value: 'agent-tester' });
 const SENT_AT = Date.UTC(2026, 11, 10, 9, 0, 0);
 
 const CLAIMED = {
@@ -95,8 +98,15 @@ const textsOf = (rows: ReadonlyArray<ConversationRow>) =>
     row.kind === 'item' && row.item.kind === 'user_text' ? [row.item.text] : [],
   );
 
-const placed = ({ rows }: { readonly rows: ReadonlyArray<ConversationRow> }) => {
-  const { result } = renderHook(() => usePlacedRows({ sessionId: SESSION, given: [rows, []] }));
+type PlacedParams = {
+  readonly rows: ReadonlyArray<ConversationRow>;
+  readonly agentId?: AgentId;
+};
+
+const placed = ({ rows, agentId = LEAD }: PlacedParams) => {
+  const { result } = renderHook(() =>
+    usePlacedRows({ sessionId: SESSION, agentId, given: [rows, []] }),
+  );
   return result.current;
 };
 
@@ -120,6 +130,18 @@ describe('the message a new Lead was started with', () => {
 
     expect(textsOf(rows)).toEqual([CLAIMED.text]);
     expect(rows.map((row) => row.key)).toEqual(['operator-1', 'auto-delivery-1']);
+  });
+
+  it('adds nothing to the chat of another agent in the session', () => {
+    useAppStore.setState({
+      autoTreeViews: { [SESSION]: [claimedView()] },
+      sessionExternalTasks: { [SESSION]: [TASK] },
+    });
+
+    const result = placed({ rows: [], agentId: CHILD });
+
+    expect(textsOf(result.rows)).toEqual([]);
+    expect(result.insertions).toEqual([]);
   });
 
   it('adds nothing for a session with no claimed message', () => {

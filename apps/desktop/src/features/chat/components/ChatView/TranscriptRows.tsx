@@ -94,7 +94,11 @@ export const TranscriptRows = ({
   newFromKey = null,
   scrollerRef,
 }: Props) => {
-  const { rows, insertions } = usePlacedRows({ sessionId, given: [givenRows, givenInsertions] });
+  const { rows, insertions } = usePlacedRows({
+    sessionId,
+    agentId: selectedAgentId,
+    given: [givenRows, givenInsertions],
+  });
   const bodylessFooters = bodylessUsageKeysOf({ rows, footers: turnFooters });
   const out: ReactNode[] = [];
   const suggestions = mountSuggestionsByRun ?? new Map<ProviderRunId, ReactNode>();
