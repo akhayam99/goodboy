@@ -11,11 +11,11 @@ import {
   type PaneNode,
 } from '@goodboy/ui';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
-import { useAppStore } from '../../../../store';
-import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
-import { sessionTitle } from '../../../../shared/utils/sessionTitle';
-import { stageLabelOf } from './stageLabelOf';
-import { StageSurface } from './StageSurface';
+import { useAppStore } from '../../../../../store';
+import { sessionById } from '../../../../../store/slices/sessions/sessionIndex';
+import { sessionTitle } from '../../../../../shared/utils/sessionTitle';
+import { stageLabelOf } from '../stageLabelOf';
+import { StageSurface } from '../StageSurface';
 
 type Props = {
   readonly workspaceId: WorkspaceId;

@@ -2,6 +2,7 @@ import { useCallback, useEffect } from 'react';
 import { paneFitSentenceOf } from '@goodboy/ui';
 import { brandId, type SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../../../store';
+import { sessionById } from '../../../../../../store/slices/sessions/sessionIndex';
 import { applyDocumentTheme } from '../../../../../../shared/lib/theme';
 import { ActivityRunScene } from '../../ActivityRunScene';
 import { SESSION } from '../../activityRunSeed';
@@ -27,7 +28,7 @@ export const StageSplitScene = ({ layout, theme }: Props) => {
   const seed = useCallback(() => {
     const workspaceId = SESSION.workspaceId;
     STAGE_SIBLING_IDS.forEach((id) => {
-      const goal = useAppStore.getState().sessions.find((session) => session.id === id)?.goal;
+      const goal = sessionById(useAppStore.getState().sessions, id)?.goal;
       cloneSessionSeed({
         fromId: SESSION.id,
         toId: brandId<SessionId>({ value: id }),

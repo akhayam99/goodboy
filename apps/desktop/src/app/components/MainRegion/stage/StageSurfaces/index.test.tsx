@@ -1,15 +1,17 @@
 // @vitest-environment happy-dom
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('../../../../shared/lib/db', async () =>
-  (await import('../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+vi.mock('../../../../../shared/lib/db', async () =>
+  (await import('../../../../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
-vi.mock('../../KeepAliveWorkSurface', async () => (await import('./surfaceProbe')).probeModule());
+vi.mock('../../../KeepAliveWorkSurface', async () =>
+  (await import('./surfaceProbe')).probeModule(),
+);
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, screen } from '@testing-library/react';
@@ -22,10 +24,10 @@ import {
   resetStoryStore,
   stubStoryInvoke,
   type StoryStore,
-} from '../../../../store/storyHarness';
-import { ToastProvider } from '../../../../shared/components/Toast';
-import { WORKSPACE_ID, seedBoardScene } from '../../MockScene/scenes/BoardScene';
-import { StageSurfaces } from './StageSurfaces';
+} from '../../../../../store/storyHarness';
+import { ToastProvider } from '../../../../../shared/components/Toast';
+import { WORKSPACE_ID, seedBoardScene } from '../../../MockScene/scenes/BoardScene';
+import { StageSurfaces } from '.';
 import { probeLog, resetProbeLog } from './surfaceProbe';
 
 const WIDTH = 1200;
