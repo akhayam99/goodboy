@@ -46,7 +46,7 @@ const composer = (
 
 const toastBottom = (): string => {
   fireEvent.click(screen.getByRole('button', { name: 'Toast' }));
-  return screen.getByRole('status').parentElement?.style.bottom ?? '';
+  return screen.getByRole('status').closest<HTMLElement>('[data-toast-stack]')?.style.bottom ?? '';
 };
 
 beforeAll(async () => {

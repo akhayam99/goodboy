@@ -23,6 +23,7 @@ import {
   stubStoryInvoke,
 } from '../../../store/storyHarness';
 import { modelStatusOf } from '../../../features/transcribe/testing/modelStatusOf';
+import { ToastProvider } from '../../../shared/components/Toast';
 import { AwayChipBridges } from '.';
 
 const RECORDING: MeetingRecorderSnapshot = {
@@ -95,7 +96,11 @@ describe('the chip bridges on a surface with no header', () => {
       calendar_chip_show: null,
       calendar_chip_hide: null,
     });
-    render(<AwayChipBridges />);
+    render(
+      <ToastProvider>
+        <AwayChipBridges />
+      </ToastProvider>,
+    );
     await act(async () => undefined);
     await act(async () => undefined);
 

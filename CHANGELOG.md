@@ -14,7 +14,7 @@ onto its own paragraph.
 
 ## Goodboy v0.57.0
 
-A sidebar with pinned sessions, sessions side by side, one light header, a Home that gives way to your tools, tools that open only as panels, and meeting reminders as toasts.
+Sessions side by side, a sidebar with your pins, one light header, tools as panels, a Home that steps aside, and meeting reminders as toasts.
 
 ### New
 
@@ -63,7 +63,7 @@ Home buttons now say what they do and to what, such as Open the session, Review 
 #### Meeting reminders as toasts
 <!-- gb area=app -->
 
-A meeting about to start now shows as a toast while Goodboy is in front, with Join call when it has a link and a plain reminder when it has none. Over another app, the small window moved to the bottom right corner, clear of the Dock. These notices stay below other toasts until you close them, and a reminder you wrote leaves once it is done. Toasts now enter and leave smoothly.
+A meeting about to start shows as a toast while Goodboy is in front, with Join call when it has a link and a plain reminder when it has none. Over another app, the small window sits in the bottom right corner, clear of the Dock. These notices stay below other toasts until you close them. Toasts now enter and leave smoothly.
 
 ### Fixed
 

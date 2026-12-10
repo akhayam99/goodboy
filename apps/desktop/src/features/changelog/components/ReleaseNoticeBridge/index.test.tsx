@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 
 const { installed } = vi.hoisted(() => ({ installed: { version: '0.3.14' as string | null } }));
 
@@ -55,13 +55,13 @@ describe('ReleaseNoticeBridge', () => {
     expect(markChangelogSeen).not.toHaveBeenCalled();
   });
 
-  it('shows one notice after an update and marks the release seen on dismiss', () => {
+  it('shows one notice after an update and marks the release seen on dismiss', async () => {
     seed({ seen: 'v0.3.13' });
     mount();
     expect(screen.getAllByText('Updated to 0.3.14')).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss notification' }));
     expect(markChangelogSeen).toHaveBeenCalledWith({ version: '0.3.14' });
-    expect(screen.queryByText('Updated to 0.3.14')).toBeNull();
+    await waitFor(() => expect(screen.queryByText('Updated to 0.3.14')).toBeNull());
   });
 
   it('focuses the installed release and opens the changelog from its action', () => {
