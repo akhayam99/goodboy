@@ -8,7 +8,7 @@ use objc2::{class, msg_send, sel};
 
 use crate::calendar::eventkit::{retry_while_empty, RawCalendar, RawEvent, RawGuest};
 use crate::calendar::guest_photos::RawPhoto;
-use crate::platform::contacts::thumbnail_matching;
+use crate::platform::contacts::{none_when_thrown, thumbnail_matching};
 use crate::platform::web_site_data::text_of;
 
 #[link(name = "EventKit", kind = "framework")]
@@ -215,10 +215,12 @@ pub(crate) fn guest_photos(identifier: &str, start_ms: i64, to_ms: i64) -> Vec<R
         objects_of(unsafe { msg_send![event, attendees] })
             .into_iter()
             .filter_map(|attendee| {
-                let name = text_of(unsafe { msg_send![attendee, name] })?;
-                let predicate = non_null(unsafe { msg_send![attendee, contactPredicate] })?;
-                let bytes = thumbnail_matching(predicate)?;
-                Some(RawPhoto { name, bytes })
+                none_when_thrown(|| {
+                    let name = text_of(unsafe { msg_send![attendee, name] })?;
+                    let predicate = non_null(unsafe { msg_send![attendee, contactPredicate] })?;
+                    let bytes = thumbnail_matching(predicate)?;
+                    Some(RawPhoto { name, bytes })
+                })
             })
             .collect()
     })

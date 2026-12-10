@@ -1,8 +1,10 @@
 use std::ffi::{c_void, CString};
+use std::panic::AssertUnwindSafe;
 use std::sync::mpsc;
 use std::time::Duration;
 
 use block2::RcBlock;
+use objc2::exception;
 use objc2::rc::{autoreleasepool, Retained};
 use objc2::runtime::{AnyObject, Bool};
 use objc2::{class, msg_send};
@@ -62,6 +64,20 @@ fn bytes_of(data: *mut AnyObject) -> Option<Vec<u8>> {
     Some(unsafe { std::slice::from_raw_parts(start.cast::<u8>(), length) }.to_vec())
 }
 
+pub(crate) fn none_when_thrown<T>(read: impl FnOnce() -> Option<T>) -> Option<T> {
+    exception::catch(AssertUnwindSafe(read))
+        .inspect_err(|_| log::warn!("[contacts] reading a contact threw"))
+        .ok()
+        .flatten()
+}
+
+fn thumbnail_of(contact: *mut AnyObject) -> Option<Vec<u8>> {
+    if contact.is_null() {
+        return None;
+    }
+    bytes_of(unsafe { msg_send![contact, thumbnailImageData] })
+}
+
 pub(crate) fn thumbnail_matching(predicate: *mut AnyObject) -> Option<Vec<u8>> {
     autoreleasepool(|_| {
         let store = new_store()?;
@@ -74,16 +90,40 @@ pub(crate) fn thumbnail_matching(predicate: *mut AnyObject) -> Option<Vec<u8>> {
             return None;
         }
         let count: usize = unsafe { msg_send![found, count] };
-        (0..count).find_map(|index| {
-            let contact: *mut AnyObject = unsafe { msg_send![found, objectAtIndex: index] };
-            if contact.is_null() {
-                return None;
-            }
-            let is_available: bool = unsafe { msg_send![contact, imageDataAvailable] };
-            if !is_available {
-                return None;
-            }
-            bytes_of(unsafe { msg_send![contact, thumbnailImageData] })
-        })
+        (0..count).find_map(|index| thumbnail_of(unsafe { msg_send![found, objectAtIndex: index] }))
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn with_fetched_contact(check: impl FnOnce(*mut AnyObject)) {
+        autoreleasepool(|_| {
+            let full: Retained<AnyObject> = unsafe { msg_send![class!(CNMutableContact), new] };
+            let keys = thumbnail_keys().expect("keys");
+            let fetched: Retained<AnyObject> =
+                unsafe { msg_send![&*full, copyWithPropertyKeys: keys] };
+            check(Retained::as_ptr(&fetched).cast_mut());
+        });
+    }
+
+    #[test]
+    fn a_contact_without_a_photo_is_read_with_only_the_keys_we_fetch() {
+        with_fetched_contact(|contact| {
+            let read = exception::catch(AssertUnwindSafe(|| thumbnail_of(contact)));
+            assert!(matches!(read, Ok(None)));
+        });
+    }
+
+    #[test]
+    fn a_key_that_was_not_fetched_gives_no_photo_instead_of_ending_the_app() {
+        with_fetched_contact(|contact| {
+            let read = none_when_thrown(|| {
+                let is_available: bool = unsafe { msg_send![contact, imageDataAvailable] };
+                Some(is_available)
+            });
+            assert_eq!(read, None);
+        });
+    }
 }
