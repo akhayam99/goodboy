@@ -40,7 +40,7 @@ describe('AskBox', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Write report' }));
 
     expect(prepare).toHaveBeenCalledWith({ hint: 'Focus on the Northwind decisions' });
-    await waitFor(() => expect((field as HTMLTextAreaElement).value).toBe(''));
+    await waitFor(() => expect(field).toHaveProperty('value', ''));
   });
 
   it('keeps the question when the report failed or nothing landed', async () => {
@@ -52,6 +52,6 @@ describe('AskBox', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Write report' }));
 
     await waitFor(() => expect(prepare).toHaveBeenCalledTimes(1));
-    expect((field as HTMLTextAreaElement).value).toBe('Focus on the Northwind decisions');
+    expect(field).toHaveProperty('value', 'Focus on the Northwind decisions');
   });
 });

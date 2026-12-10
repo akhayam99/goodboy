@@ -6,6 +6,10 @@ import { useMultiSelect } from './index';
 
 const IDS = ['a', 'b', 'c', 'd'] as const;
 
+type Id = (typeof IDS)[number];
+
+const ALL_IDS: ReadonlyArray<Id> = IDS;
+
 const click = (
   overrides: Partial<Record<'metaKey' | 'ctrlKey' | 'shiftKey' | 'altKey', boolean>>,
 ) => ({
@@ -120,10 +124,9 @@ describe('useMultiSelect', () => {
   });
 
   it('drops an id that leaves the list and does not bring it back when it returns', () => {
-    type Id = (typeof IDS)[number];
     const { result, rerender } = renderHook(
       ({ ids }: { readonly ids: ReadonlyArray<Id> }) => useMultiSelect<Id>(ids),
-      { initialProps: { ids: [...IDS] as ReadonlyArray<Id> } },
+      { initialProps: { ids: ALL_IDS } },
     );
     act(() => result.current.handleItemClick('a', click({})));
     act(() => result.current.handleItemClick('b', click({ metaKey: true })));
@@ -140,10 +143,9 @@ describe('useMultiSelect', () => {
   });
 
   it('keeps the same selected list while every id is still present', () => {
-    type Id = (typeof IDS)[number];
     const { result, rerender } = renderHook(
       ({ ids }: { readonly ids: ReadonlyArray<Id> }) => useMultiSelect<Id>(ids),
-      { initialProps: { ids: [...IDS] as ReadonlyArray<Id> } },
+      { initialProps: { ids: ALL_IDS } },
     );
     act(() => result.current.handleItemClick('a', click({})));
     const before = result.current.selected;
@@ -154,10 +156,9 @@ describe('useMultiSelect', () => {
   });
 
   it('does not extend a range from an anchor that left the list', () => {
-    type Id = (typeof IDS)[number];
     const { result, rerender } = renderHook(
       ({ ids }: { readonly ids: ReadonlyArray<Id> }) => useMultiSelect<Id>(ids),
-      { initialProps: { ids: [...IDS] as ReadonlyArray<Id> } },
+      { initialProps: { ids: ALL_IDS } },
     );
     act(() => result.current.handleItemClick('a', click({})));
     rerender({ ids: ['b', 'c', 'd'] });
