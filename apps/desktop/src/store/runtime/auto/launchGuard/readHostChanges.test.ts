@@ -41,7 +41,7 @@ const diffOf = async ({ base, isFromMergeBase, diffs, calls }: DiffParams): Prom
 };
 
 const readersOf = ({ hostHead, diffs, calls }: ReadersParams): HostChangeReaders => ({
-  baseBranchOf: () => 'main',
+  baseBranchOf: async () => 'main',
   remoteHeadOf: async () => hostHead,
   diffRange: async ({ base }) => diffOf({ base, isFromMergeBase: false, diffs, calls }),
   diffFromMergeBase: async ({ base }) => diffOf({ base, isFromMergeBase: true, diffs, calls }),
@@ -97,7 +97,7 @@ describe('the files a push would send to the host', () => {
   it('fails when there is no base branch to compare with', async () => {
     const readers: HostChangeReaders = {
       ...readersOf({ hostHead: null, diffs: {}, calls: [] }),
-      baseBranchOf: () => null,
+      baseBranchOf: async () => null,
     };
 
     await expect(readHostChanges({ readers })(PARAMS)).rejects.toThrow(

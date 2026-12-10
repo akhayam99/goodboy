@@ -91,6 +91,7 @@ describe('the commits of a branch since its base', () => {
     const commitRange = vi.fn(async () => [{ sha: 'abc123def', subject: 'feat: export' }]);
     const readers = makeBranchFactsReaders({
       getState: () => stateOf({ baseBranch: 'main' }),
+      baseBranchOf: async () => 'main',
       commitRange,
     });
     expect(await readers.commits(PARAMS)).toEqual([{ sha: 'abc123def', subject: 'feat: export' }]);
@@ -108,6 +109,7 @@ describe('the commits of a branch since its base', () => {
       .mockResolvedValueOnce([{ sha: 'fff000111', subject: 'fix: local' }]);
     const readers = makeBranchFactsReaders({
       getState: () => stateOf({ baseBranch: 'main' }),
+      baseBranchOf: async () => 'main',
       commitRange,
     });
     expect(await readers.commits(PARAMS)).toEqual([{ sha: 'fff000111', subject: 'fix: local' }]);
@@ -122,6 +124,7 @@ describe('the commits of a branch since its base', () => {
     const commitRange = vi.fn();
     const readers = makeBranchFactsReaders({
       getState: () => stateOf({ baseBranch: null }),
+      baseBranchOf: async () => null,
       commitRange,
     });
     await expect(readers.commits(PARAMS)).rejects.toThrow('this mount has no base branch');
@@ -157,6 +160,7 @@ describe('the open review threads of a request', () => {
             }),
           },
         }),
+      baseBranchOf: async () => 'main',
       commitRange: vi.fn(),
     });
     const threads = await readers.threads({ params: PARAMS, request: requestOf('github') });
@@ -179,6 +183,7 @@ describe('the open review threads of a request', () => {
             mountGithub: githubOf({ detail: { prNumber: 99, comments: [] } }),
           },
         }),
+      baseBranchOf: async () => 'main',
       commitRange: vi.fn(),
     });
     await expect(readers.threads({ params: PARAMS, request: requestOf('github') })).rejects.toThrow(
@@ -196,6 +201,7 @@ describe('the open review threads of a request', () => {
             mountGithub: githubOf({ detailError: 'rate limited' }),
           },
         }),
+      baseBranchOf: async () => 'main',
       commitRange: vi.fn(),
     });
     await expect(readers.threads({ params: PARAMS, request: requestOf('github') })).rejects.toThrow(
@@ -223,6 +229,7 @@ describe('the open review threads of a request', () => {
             },
           },
         }),
+      baseBranchOf: async () => 'main',
       commitRange: vi.fn(),
     });
     expect(await readers.threads({ params: PARAMS, request })).toMatchObject([
@@ -250,6 +257,7 @@ describe('the open review threads of a request', () => {
             },
           },
         }),
+      baseBranchOf: async () => 'main',
       commitRange: vi.fn(),
     });
     await expect(readers.threads({ params: PARAMS, request })).rejects.toThrow('rate limited');
