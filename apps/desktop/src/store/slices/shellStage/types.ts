@@ -2,7 +2,7 @@ import type { SessionId, WorkspaceId } from '@goodboy/types';
 import type { PanePath, PaneSide } from '@goodboy/ui';
 import type { ShellStageState } from './state';
 
-export type { SetFn, GetFn } from '../../slice-types';
+export type { SetFn } from '../../slice-types';
 
 export type StageOutcome = {
   readonly isDone: boolean;

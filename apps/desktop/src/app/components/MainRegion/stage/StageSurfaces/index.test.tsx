@@ -10,7 +10,7 @@ vi.mock('../../../../../shared/lib/db', async () =>
   (await import('../../../../../store/storyHarness')).sqliteDbLibModuleMock(),
 );
 vi.mock('../../../KeepAliveWorkSurface', async () =>
-  (await import('./surfaceProbe')).probeModule(),
+  (await import('./testing/surfaceProbe')).probeModule(),
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -28,7 +28,7 @@ import {
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { WORKSPACE_ID, seedBoardScene } from '../../../MockScene/scenes/BoardScene';
 import { StageSurfaces } from '.';
-import { probeLog, resetProbeLog } from './surfaceProbe';
+import { probeLog, resetProbeLog } from './testing/surfaceProbe';
 
 const WIDTH = 1200;
 const HEIGHT = 700;

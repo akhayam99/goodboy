@@ -529,10 +529,6 @@ export const clickBackArrow = async (): Promise<void> => {
   await click(await findBackArrow());
 };
 
-export const clickMenuItem = async (name: RegExp | string): Promise<void> => {
-  await click(await screen.findByRole('menuitem', { name }));
-};
-
 export const terminalDocked = async (): Promise<HTMLElement> =>
   screen.findByRole('region', { name: 'Terminal' }, WAIT);
 
