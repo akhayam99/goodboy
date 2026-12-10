@@ -171,8 +171,7 @@ export const ToastCard = ({
             {hasLine && (
               <TruncatedText
                 as="p"
-                lines={1}
-
+                lines={2}
                 className="min-w-0 shrink grow-[100] basis-40 text-meta text-muted-foreground"
               >
                 {line}

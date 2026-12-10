@@ -30,7 +30,9 @@ export const ToastItemMotion = ({ phase, children }: Props) => {
       aria-hidden={isLeaving ? true : undefined}
       inert={isLeaving}
       className={cn(
-        'grid motion-safe:transition-[grid-template-rows] motion-safe:duration-base motion-safe:ease-enter',
+        'grid',
+        isMoving &&
+          'motion-safe:transition-[grid-template-rows] motion-safe:duration-base motion-safe:ease-enter',
         isMoving && isClosed ? 'grid-rows-[0fr]' : 'grid-rows-[1fr]',
       )}
     >

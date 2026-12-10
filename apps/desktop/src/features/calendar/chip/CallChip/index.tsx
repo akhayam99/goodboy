@@ -150,7 +150,7 @@ export const CallChip = ({ view, now, hasFailed, onAct, canClose, onClose }: Pro
           {canJoinOf({ view }) ? join : null}
         </div>
       ) : null}
-      {view.kind === 'soon' || view.kind === 'after' ? (
+      {(view.kind === 'soon' && view.rows.length > 0) || view.kind === 'after' ? (
         <CallChipRows
           heading={lines.heading}
           rows={view.rows}
