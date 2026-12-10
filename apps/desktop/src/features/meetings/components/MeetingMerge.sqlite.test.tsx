@@ -29,6 +29,8 @@ import {
 } from '../../../store/storyHarness';
 import { formatClock } from '../../../shared/utils/time/formatClock';
 import { useMergeUndoStore } from '../merge/mergeUndoStore';
+import type { MergeOutcome } from '../merge/mergeOutcome';
+import { runUndoMerge } from '../merge/runUndoMerge';
 import { MeetingMerge } from './MeetingMerge';
 
 const EARLIER = brandId<MeetingId>({ value: 'm-earlier' });
@@ -209,5 +211,47 @@ describe('merging the same call back together', () => {
     });
 
     await waitFor(() => expect(moveCalls('meeting_recorder_move_captures')).toBe(1));
+  });
+});
+
+describe('an undo that finishes after a newer merge', () => {
+  const outcomeOf = ({ later }: { readonly later: Meeting }): MergeOutcome => ({
+    receipt: RECEIPT,
+    source: later,
+    target: callOf(EARLIER, 'adhoc:discord:1:1', AT(9, 5), AT(9, 20)),
+    sourceSpeakers: [],
+    addedSpeakerKeys: [],
+    isSourceRemoved: false,
+  });
+
+  it('keeps the newer receipt and stays where it is', async () => {
+    const older = outcomeOf({ later: callOf(LATER, 'adhoc:discord:2:2', AT(9, 40), AT(9, 55)) });
+    const newer = outcomeOf({ later: callOf(LATER, 'adhoc:discord:3:3', AT(10, 0), AT(10, 10)) });
+    const openDrawer = vi.fn();
+    useAppStore.setState({ openDrawer });
+    useMergeUndoStore.setState({ outcome: older });
+    stubStoryInvoke({
+      meeting_recorder_undo_move: async () => {
+        useMergeUndoStore.setState({ outcome: newer });
+        return null;
+      },
+    });
+
+    await runUndoMerge();
+
+    expect(useMergeUndoStore.getState().outcome).toBe(newer);
+    expect(openDrawer).not.toHaveBeenCalled();
+  });
+
+  it('clears the receipt and opens the call when it is still the stored one', async () => {
+    const only = outcomeOf({ later: callOf(LATER, 'adhoc:discord:2:2', AT(9, 40), AT(9, 55)) });
+    const openDrawer = vi.fn();
+    useAppStore.setState({ openDrawer });
+    useMergeUndoStore.setState({ outcome: only });
+
+    await runUndoMerge();
+
+    expect(useMergeUndoStore.getState().outcome).toBeNull();
+    expect(openDrawer).toHaveBeenCalledTimes(1);
   });
 });

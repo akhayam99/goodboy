@@ -11,6 +11,9 @@ export const runUndoMerge = async (): Promise<boolean> => {
   if (!result.isOk) {
     return false;
   }
+  if (useMergeUndoStore.getState().outcome !== outcome) {
+    return true;
+  }
   useMergeUndoStore.setState({ outcome: null });
   useAppStore.getState().openDrawer({
     kind: 'calendar-meeting',
