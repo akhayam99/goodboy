@@ -16,8 +16,8 @@ type EndParams = {
 };
 
 const OBJECT_START_RE = /\{\s*"action"\s*:\s*"([a-z]+)"/g;
-const FENCE_BEFORE_RE = /```[a-zA-Z]*[ \t]*\n?[ \t]*$/;
-const FENCE_AFTER_RE = /^[ \t]*\n?[ \t]*```/;
+const FENCE = '```';
+const FENCE_LANGUAGE_RE = /^[a-zA-Z]*$/;
 const ACTION_PREFIX = '{"action":"';
 
 const objectEndOf = ({ text, from }: EndParams): number | null => {
@@ -62,17 +62,29 @@ type FenceParams = {
   readonly end: number;
 };
 
+type FenceStartParams = {
+  readonly text: string;
+  readonly start: number;
+};
+
+const fenceStartOf = ({ text, start }: FenceStartParams): number => {
+  const head = text.slice(0, start).trimEnd();
+  const fence = head.lastIndexOf(FENCE);
+  if (fence < 0 || !FENCE_LANGUAGE_RE.test(head.slice(fence + FENCE.length))) {
+    return start;
+  }
+  return fence;
+};
+
 const withFenceOf = ({ text, start, end }: FenceParams): BareBlockRange => {
-  const before = FENCE_BEFORE_RE.exec(text.slice(0, start));
-  if (before === null) {
+  const fenceStart = fenceStartOf({ text, start });
+  if (fenceStart === start) {
     return { start, end, isComplete: true };
   }
-  const after = FENCE_AFTER_RE.exec(text.slice(end));
-  return {
-    start: start - before[0].length,
-    end: after === null ? end : end + after[0].length,
-    isComplete: true,
-  };
+  const tail = text.slice(end);
+  const rest = tail.trimStart();
+  const closeEnd = rest.startsWith(FENCE) ? end + (tail.length - rest.length) + FENCE.length : end;
+  return { start: fenceStart, end: closeEnd, isComplete: true };
 };
 
 const partialTailOf = ({ text }: Params): BareBlockRange | null => {
@@ -88,12 +100,7 @@ const partialTailOf = ({ text }: Params): BareBlockRange | null => {
   if (!isPrefix && !isNamePrefix) {
     return null;
   }
-  const before = FENCE_BEFORE_RE.exec(text.slice(0, start));
-  return {
-    start: start - (before === null ? 0 : before[0].length),
-    end: text.length,
-    isComplete: false,
-  };
+  return { start: fenceStartOf({ text, start }), end: text.length, isComplete: false };
 };
 
 export const bareBlockRangesOf = ({ text }: Params): ReadonlyArray<BareBlockRange> => {
@@ -107,9 +114,8 @@ export const bareBlockRangesOf = ({ text }: Params): ReadonlyArray<BareBlockRang
     }
     const end = objectEndOf({ text, from: match.index });
     if (end === null) {
-      const before = FENCE_BEFORE_RE.exec(text.slice(0, match.index));
       ranges.push({
-        start: match.index - (before === null ? 0 : before[0].length),
+        start: fenceStartOf({ text, start: match.index }),
         end: text.length,
         isComplete: false,
       });

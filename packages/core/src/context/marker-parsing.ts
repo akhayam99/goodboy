@@ -1280,7 +1280,6 @@ export const stripControlMarkers = (rawText: string): string => {
   const text = canonicalizeMarkers({ text: rawText });
   CONTROL_BLOCK_STRIP_RE.lastIndex = 0;
   CONTROL_STRAY_TAG_RE.lastIndex = 0;
-  UNSUMMARIZED_STEP_OUTPUT_RE.lastIndex = 0;
   const stripped = stripSelfMarkers(text.replace(CONTROL_BLOCK_STRIP_RE, ''))
     .replace(UNSUMMARIZED_STEP_OUTPUT_RE, '')
     .replace(CONTROL_OPEN_TAIL_RE, '')
