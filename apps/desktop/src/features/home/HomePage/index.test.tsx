@@ -50,6 +50,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   installFakeResizeObserver();
   await resetStoryStore();
+  store.setState({ loadStorage: vi.fn(async () => undefined) });
   store.setState({ currentWorkspaceId: WS, boardReady: true, switchingToWorkspaceId: null });
 });
 
@@ -102,13 +103,13 @@ describe('HomePage', () => {
     expect(screen.queryByRole('button', { name: /^Hide / })).toBeNull();
   });
 
-  it('asks to connect a calendar on Next meetings when none is connected', () => {
+  it('asks to connect a calendar on Next meetings when none is connected', async () => {
     store.setState({ calendarSources: [] });
     mount();
 
-    within(
+    await within(
       document.querySelector<HTMLElement>('[data-home-widget="nextUp"]') ?? document.body,
-    ).getByRole('button', { name: 'Connect a calendar' });
+    ).findByRole('button', { name: 'Connect a calendar' });
   });
 
   it('loads the calendar sources itself, so Next meetings reads them in a window that never booted them', async () => {

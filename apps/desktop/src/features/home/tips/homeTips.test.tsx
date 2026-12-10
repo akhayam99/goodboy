@@ -37,6 +37,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   installFakeResizeObserver();
   await resetStoryStore();
+  store.setState({ loadStorage: vi.fn(async () => undefined) });
   storySpies.getWorkspaceValue.mockResolvedValue(null);
   storySpies.getSetting.mockResolvedValue(null);
   storySpies.setSetting.mockResolvedValue(undefined);

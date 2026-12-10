@@ -50,6 +50,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   installFakeResizeObserver();
   await resetStoryStore();
+  store.setState({ loadStorage: vi.fn(async () => undefined) });
   storySpies.getWorkspaceValue.mockResolvedValue(STORED);
   storySpies.setWorkspaceValue.mockResolvedValue(undefined);
   storySpies.getSetting.mockResolvedValue('1');
@@ -164,6 +165,9 @@ const settle = async () => {
     await new Promise((resolve) => setTimeout(resolve, 400));
   });
 };
+
+const announcement = (): string =>
+  document.querySelector('[aria-live="assertive"]')?.textContent ?? '';
 
 describe('drag reorder', () => {
   it('moves a card over a neighbour, lifts it, and writes the new order once on drop', async () => {
@@ -288,17 +292,16 @@ describe('keyboard reorder', () => {
     const grip = screen.getByRole('button', { name: 'Options for New tasks' });
 
     fireEvent.keyDown(grip, { key: ' ' });
-    const live = screen.getByRole('status', { hidden: true });
-    expect(live.textContent).toContain('Grabbed New tasks, position 3 of 4');
+    expect(announcement()).toContain('Grabbed New tasks, position 3 of 4');
     fireEvent.keyDown(grip, { key: 'ArrowLeft' });
     expect(order()).toEqual(['spend', 'tasksInbox', 'providerLimits', 'spaceUsed']);
-    expect(live.textContent).toBe('New tasks, position 2 of 4.');
+    expect(announcement()).toBe('New tasks, position 2 of 4.');
     fireEvent.keyDown(grip, { key: 'Home' });
     expect(order()[0]).toBe('tasksInbox');
     fireEvent.keyDown(grip, { key: ' ' });
     await settle();
 
-    expect(live.textContent).toBe('Dropped New tasks at position 1 of 4.');
+    expect(announcement()).toBe('Dropped New tasks at position 1 of 4.');
     expect(storySpies.setWorkspaceValue).toHaveBeenCalledTimes(1);
     expect(writtenAt(0).widgets.map((widget) => widget.id)).toEqual([
       'tasksInbox',
@@ -319,9 +322,7 @@ describe('keyboard reorder', () => {
     await settle();
 
     expect(order()).toEqual(['spend', 'providerLimits', 'tasksInbox', 'spaceUsed']);
-    expect(screen.getByRole('status', { hidden: true }).textContent).toBe(
-      'Cancelled. New tasks is back at position 3 of 4.',
-    );
+    expect(announcement()).toBe('Cancelled. New tasks is back at position 3 of 4.');
     expect(storySpies.setWorkspaceValue).not.toHaveBeenCalled();
   });
 
