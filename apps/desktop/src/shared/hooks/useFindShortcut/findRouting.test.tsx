@@ -12,11 +12,19 @@ import { useFindShortcut } from './index';
 type HostProps = {
   readonly onUnclaimed: () => void;
   readonly onClaimed?: () => void;
+  readonly onTerminalFind?: () => void;
 };
 
-const Host = ({ onUnclaimed, onClaimed }: HostProps) => {
+const isInTerminal = (): boolean => document.activeElement?.closest('.xterm') != null;
+
+const Host = ({ onUnclaimed, onClaimed, onTerminalFind }: HostProps) => {
   useFindShortcut({ onUnclaimed });
   useFindClaim({ open: onClaimed ?? (() => undefined), isOn: onClaimed !== undefined });
+  useFindClaim({
+    open: onTerminalFind ?? (() => undefined),
+    isOn: onTerminalFind !== undefined,
+    isFocused: isInTerminal,
+  });
   return <input aria-label="Anywhere" />;
 };
 
@@ -71,5 +79,38 @@ describe('find routing', () => {
     expect(onUnclaimed).not.toHaveBeenCalled();
     expect(onClaimed).not.toHaveBeenCalled();
     screenArea.remove();
+  });
+
+  it('sends Edit > Find to the focused terminal and to nothing else', () => {
+    const onUnclaimed = vi.fn();
+    const onClaimed = vi.fn();
+    const onTerminalFind = vi.fn();
+    render(
+      <Host onUnclaimed={onUnclaimed} onClaimed={onClaimed} onTerminalFind={onTerminalFind} />,
+    );
+    const screenArea = document.createElement('div');
+    screenArea.className = 'xterm';
+    const keys = document.createElement('textarea');
+    screenArea.appendChild(keys);
+    document.body.appendChild(screenArea);
+    keys.focus();
+
+    pressShortcut({ id: 'find.view' });
+
+    expect(onTerminalFind).toHaveBeenCalledTimes(1);
+    expect(onUnclaimed).not.toHaveBeenCalled();
+    expect(onClaimed).not.toHaveBeenCalled();
+    screenArea.remove();
+  });
+
+  it('leaves a terminal that is not focused out of the routing', () => {
+    const onUnclaimed = vi.fn();
+    const onTerminalFind = vi.fn();
+    render(<Host onUnclaimed={onUnclaimed} onTerminalFind={onTerminalFind} />);
+
+    pressShortcut({ id: 'find.view' });
+
+    expect(onTerminalFind).not.toHaveBeenCalled();
+    expect(onUnclaimed).toHaveBeenCalledTimes(1);
   });
 });

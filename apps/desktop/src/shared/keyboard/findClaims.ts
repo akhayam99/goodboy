@@ -1,15 +1,17 @@
 type Claim = {
   readonly open: () => void;
+  readonly isFocused?: () => boolean;
 };
 
 const claims: Array<Claim> = [];
 
 type ClaimParams = {
   readonly open: () => void;
+  readonly isFocused?: () => boolean;
 };
 
-const claim = ({ open }: ClaimParams): (() => void) => {
-  const entry: Claim = { open };
+const claim = ({ open, isFocused }: ClaimParams): (() => void) => {
+  const entry: Claim = { open, isFocused };
   claims.push(entry);
   return () => {
     const index = claims.indexOf(entry);
@@ -19,8 +21,17 @@ const claim = ({ open }: ClaimParams): (() => void) => {
   };
 };
 
+const openFocused = (): boolean => {
+  const focused = [...claims].reverse().find((entry) => entry.isFocused?.() === true);
+  if (focused === undefined) {
+    return false;
+  }
+  focused.open();
+  return true;
+};
+
 const openTopmost = (): boolean => {
-  const top = claims.at(-1);
+  const top = [...claims].reverse().find((entry) => entry.isFocused === undefined);
   if (top === undefined) {
     return false;
   }
@@ -28,4 +39,4 @@ const openTopmost = (): boolean => {
   return true;
 };
 
-export const findClaims = { claim, openTopmost };
+export const findClaims = { claim, openFocused, openTopmost };
