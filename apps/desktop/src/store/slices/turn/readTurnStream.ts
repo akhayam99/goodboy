@@ -14,6 +14,7 @@ import { cursorMaxModeAdvisory } from '../../../shared/lib/cursorMaxModeAdvisory
 import { applyAgentTurnState } from '../sessions/sessionMutators';
 import { toRelPath } from './turnHelpers';
 import { selectWritableMounts } from '../project-mounts/selectors';
+import { attachmentReadRoots } from './attachments/attachmentReadRoots';
 import { buildTurnReadRoots } from './turnWritableRoots';
 import { auditToolCall } from './auditToolCall';
 import { resolveErrorTurnMessage } from './resolveErrorTurnMessage';
@@ -84,13 +85,23 @@ export const readTurnStream = async ({ set, get, ctx, onSpawned }: Params) => {
   if (ctx.hasAdmission) {
     await publishTurnSpawn({ agentId: activeAgentId, runId, nowMs: Date.now() });
   }
-  const readRoots =
+  const mountReadRoots =
     isolatedCopyPath === null
       ? buildTurnReadRoots({
           mounts: selectWritableMounts({ state: get(), sessionId }),
           workingDir,
         })
       : [];
+  const readRoots = Array.from(
+    new Set([
+      ...mountReadRoots,
+      ...attachmentReadRoots({
+        refs: ctx.attachmentRefs,
+        workingDir,
+        isCopiedIntoWorkingDir: ctx.activeMount !== undefined,
+      }),
+    ]),
+  );
   const customRun = providerFlags({ id: provider }).hasCustomEndpoint
     ? customRunOf({ model: spawnModel })
     : null;

@@ -628,6 +628,14 @@ fn build_turn_args(binary: &str, args: &SpawnOneArgs<'_>, is_stdin_allowed: bool
                 v.push("--add-dir".to_string());
                 v.push(root.to_string());
             }
+            if access == Some(RoleAccess::ReadOnly) {
+                for root in args.read_roots {
+                    if !args.writable_roots.contains(root) {
+                        v.push("--add-dir".to_string());
+                        v.push(root.to_string());
+                    }
+                }
+            }
             if let Some(socket_directory) = args.query_socket_directory {
                 v.push("--add-dir".to_string());
                 v.push(socket_directory.to_string());
@@ -1198,6 +1206,21 @@ mod tests {
                 "{role}"
             );
         }
+    }
+
+    #[test]
+    fn a_read_only_copilot_role_gets_an_add_dir_per_read_root_and_a_writer_gets_none() {
+        let reads = strings(&["/scratch/session-harborline/.goodboy/attachments"]);
+        let mut auto = spawn_args("default", Some("auto"), &[], &[], &[]);
+        auto.read_roots = &reads;
+        let argv = turn_args("copilot", &auto);
+        assert_eq!(
+            value_after(&argv, "--add-dir").as_deref(),
+            Some("/scratch/session-harborline/.goodboy/attachments")
+        );
+        let mut writer = spawn_args("acceptEdits", Some("implementer"), &[], &[], &[]);
+        writer.read_roots = &reads;
+        assert!(!turn_args("copilot", &writer).contains(&"--add-dir".to_string()));
     }
 
     #[test]
