@@ -245,11 +245,22 @@ describe('useInboxRecords', () => {
     expect(noteTaskRecords).toHaveBeenCalledWith({
       workspaceId,
       isLoading: false,
+      failed: [],
       records: [
         { key: expect.stringContaining('jira'), isForMe: false, row: expect.any(Object) },
         { key: expect.stringContaining('github'), isForMe: true, row: expect.any(Object) },
       ],
     });
+  });
+
+  it('notes the connected trackers whose read failed, and none that are not connected', () => {
+    h.integrations = { 'workspace-1': [{ provider: 'linear' }, { provider: 'jira' }] };
+    h.linear = { groups: [], loading: false, error: 'offline' };
+    h.sentry = { rows: [], loading: false, error: 'not connected' };
+
+    renderHook(() => useInboxRecords({ workspaceId, rootPath: '/repo' }));
+
+    expect(noteTaskRecords).toHaveBeenCalledWith(expect.objectContaining({ failed: ['linear'] }));
   });
 
   it('notes the open count of each settled tool for the Connections page', () => {

@@ -27,6 +27,7 @@ import { INBOX_PROVIDERS, type InboxProvider, type InboxRecord } from '../types'
 import { useInboxSentryIssues } from '../useInboxSentryIssues';
 
 type Params = { readonly workspaceId: WorkspaceId; readonly rootPath: string };
+type ProviderParams = { readonly provider: InboxProvider };
 type Errors = Readonly<Record<InboxProvider, string | null>>;
 type Loading = Readonly<Record<InboxProvider, boolean>>;
 type Result = {
@@ -126,21 +127,25 @@ export const useInboxRecords = ({ workspaceId, rootPath }: Params): Result => {
     bitbucket: bitbucket.loading,
   } satisfies Loading;
   const isLoading = INBOX_PROVIDERS.some((provider) => loading[provider]);
+  const isTracked = ({ provider }: ProviderParams): boolean =>
+    provider === 'github' ? github.hasRemote === true : has(provider);
+  const failedKey = INBOX_PROVIDERS.filter(
+    (provider) => isTracked({ provider }) && errors[provider] !== null,
+  ).join(' ');
   const noteTaskRecords = useAppStore((state) => state.noteTaskRecords);
   useEffect(() => {
     noteTaskRecords({
       workspaceId,
       isLoading,
+      failed: INBOX_PROVIDERS.filter((provider) => failedKey.split(' ').includes(provider)),
       records: records.map((record) => ({
         key: record.key,
         isForMe: isNewTaskCandidate({ record, isStarred: false }),
         row: newTaskRowOf({ record }),
       })),
     });
-  }, [noteTaskRecords, workspaceId, records, isLoading]);
-  const connected = INBOX_PROVIDERS.filter((provider) =>
-    provider === 'github' ? github.hasRemote === true : has(provider),
-  );
+  }, [noteTaskRecords, workspaceId, records, isLoading, failedKey]);
+  const connected = INBOX_PROVIDERS.filter((provider) => isTracked({ provider }));
   const noteToolUseCounts = useAppStore((state) => state.noteToolUseCounts);
   const settledKey = connected
     .filter((provider) => !loading[provider] && errors[provider] === null)

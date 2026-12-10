@@ -50,6 +50,7 @@ const note = ({ keys }: KeysParams): void => {
     useAppStore.getState().noteTaskRecords({
       workspaceId: WORKSPACE,
       isLoading: false,
+      failed: [],
       records: keys.map((key) => ({
         key,
         isForMe: true,

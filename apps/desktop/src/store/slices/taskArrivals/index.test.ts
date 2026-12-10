@@ -9,6 +9,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { brandId, type WorkspaceId } from '@goodboy/types';
+import type { InboxProvider } from '../../../features/inbox/types';
 import type { NewTaskRow } from '../../../features/inbox/newTaskRow';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -40,6 +41,7 @@ afterEach(() => {
 
 type NoteParams = {
   readonly isLoading?: boolean;
+  readonly failed?: ReadonlyArray<InboxProvider>;
   readonly workspaceId?: WorkspaceId;
   readonly forMe?: ReadonlyArray<string>;
   readonly others?: ReadonlyArray<string>;
@@ -58,12 +60,14 @@ const rowOf = ({ key }: { readonly key: string }): NewTaskRow => ({
 const note = ({
   workspaceId = WORKSPACE,
   isLoading = false,
+  failed = [],
   forMe = [],
   others = [],
 }: NoteParams): void => {
   useAppStore.getState().noteTaskRecords({
     workspaceId,
     isLoading,
+    failed,
     records: [
       ...forMe.map((key) => ({ key, isForMe: true, row: rowOf({ key }) })),
       ...others.map((key) => ({ key, isForMe: false, row: rowOf({ key }) })),
@@ -155,6 +159,25 @@ describe('task arrivals', () => {
     note({ forMe: ['a'] });
 
     expect(useAppStore.getState().taskArrivals).toBe(before);
+  });
+
+  it('keeps the trackers that failed and drops them once they answer', () => {
+    note({ failed: ['linear', 'sentry'] });
+    expect(useAppStore.getState().taskFeedFailed[WORKSPACE]).toEqual(['linear', 'sentry']);
+
+    note({ failed: ['sentry'] });
+    expect(useAppStore.getState().taskFeedFailed[WORKSPACE]).toEqual(['sentry']);
+
+    note({ failed: [] });
+    expect(useAppStore.getState().taskFeedFailed[WORKSPACE]).toEqual([]);
+  });
+
+  it('counts a retry of the feed for its workspace only', () => {
+    useAppStore.getState().retryTaskFeed({ workspaceId: WORKSPACE });
+    useAppStore.getState().retryTaskFeed({ workspaceId: WORKSPACE });
+
+    expect(useAppStore.getState().taskFeedRetries[WORKSPACE]).toBe(2);
+    expect(useAppStore.getState().taskFeedRetries[OTHER]).toBeUndefined();
   });
 
   it('says the feed is loading until it is noted as settled', () => {

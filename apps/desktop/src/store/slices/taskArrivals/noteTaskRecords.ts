@@ -1,4 +1,5 @@
 import type { WorkspaceId } from '@goodboy/types';
+import type { InboxProvider } from '../../../features/inbox/types';
 import type { NewTaskRow } from '../../../features/inbox/newTaskRow';
 import { arrivedKeysOf, noteFirstSeen } from '../../../features/inbox/taskArrivals';
 import { readTaskArrivals, writeTaskArrivals } from '../../../features/inbox/taskArrivalsStorage';
@@ -13,6 +14,7 @@ type NotedRecord = {
 type Params = {
   readonly workspaceId: WorkspaceId;
   readonly isLoading: boolean;
+  readonly failed: ReadonlyArray<InboxProvider>;
   readonly records: ReadonlyArray<NotedRecord>;
 };
 
@@ -45,7 +47,7 @@ const sameRows = ({ left, right }: SameRowsParams): boolean =>
   });
 
 export const noteTaskRecords = ({ set, get }: SliceDeps) => {
-  return ({ workspaceId, isLoading, records }: Params): void => {
+  return ({ workspaceId, isLoading, failed, records }: Params): void => {
     const state = get();
     const before = state.taskArrivals[workspaceId] ?? readTaskArrivals({ workspaceId });
     const arrivals = noteFirstSeen({
@@ -67,7 +69,11 @@ export const noteTaskRecords = ({ set, get }: SliceDeps) => {
     const hasNewKeys = !sameKeys({ left: newKeys, right: state.taskNewKeys[workspaceId] ?? [] });
     const hasNewRows = !sameRows({ left: newRows, right: state.taskNewRows[workspaceId] ?? [] });
     const hasNewLoading = (state.taskFeedLoading[workspaceId] ?? true) !== isLoading;
-    if (!hasNewLedger && !hasNewKeys && !hasNewRows && !hasNewLoading) {
+    const hasNewFailed = !sameKeys({
+      left: failed,
+      right: state.taskFeedFailed[workspaceId] ?? [],
+    });
+    if (!hasNewLedger && !hasNewKeys && !hasNewRows && !hasNewLoading && !hasNewFailed) {
       return;
     }
     if (arrivals !== before) {
@@ -77,6 +83,7 @@ export const noteTaskRecords = ({ set, get }: SliceDeps) => {
       taskArrivals: { ...current.taskArrivals, [workspaceId]: arrivals },
       taskNewKeys: { ...current.taskNewKeys, [workspaceId]: newKeys },
       taskFeedLoading: { ...current.taskFeedLoading, [workspaceId]: isLoading },
+      taskFeedFailed: { ...current.taskFeedFailed, [workspaceId]: failed },
       taskNewRows: { ...current.taskNewRows, [workspaceId]: newRows },
     }));
   };

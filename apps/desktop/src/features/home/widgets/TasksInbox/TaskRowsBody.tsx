@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
 import { Button, StatusMark } from '@goodboy/ui';
 import { EMPTY_ARRAY, useAppStore } from '../../../../store';
@@ -29,10 +29,32 @@ export const TaskRowsBody = ({ workspaceId, size }: Props) => {
   const [filter, setFilter] = useState<Filter>('all');
   const newRows = useAppStore((state) => state.taskNewRows[workspaceId] ?? EMPTY_ARRAY);
   const isLoading = useAppStore((state) => state.taskFeedLoading[workspaceId] ?? true);
+  const failed = useAppStore((state) => state.taskFeedFailed[workspaceId] ?? EMPTY_ARRAY);
+  const retry = useAppStore((state) => state.retryTaskFeed);
   const rows = taskRowsOf({ rows: newRows, limit: rowsFor({ size }) });
-  const shown = filter === 'errors' ? rows.errorRows : rows.rows;
+  const hasNoErrors = rows.errorCount === 0;
+  const shown = filter === 'errors' && !hasNoErrors ? rows.errorRows : rows.rows;
+  useEffect(() => {
+    if (hasNoErrors) {
+      setFilter('all');
+    }
+  }, [hasNoErrors]);
+  const failure =
+    failed.length === 0 ? null : (
+      <EmptyLine
+        text={`Couldn't load ${failed.map((provider) => integrationLabel({ provider })).join(', ')}.`}
+        action={
+          <Button size="xs" variant="quiet" isFlush onClick={() => retry({ workspaceId })}>
+            Retry
+          </Button>
+        }
+      />
+    );
   if (isLoading && rows.total === 0) {
     return <WidgetSkeleton label="Loading tasks" />;
+  }
+  if (rows.total === 0 && failure !== null) {
+    return failure;
   }
   if (rows.total === 0) {
     return <EmptyLine text="Nothing new since you last looked." />;
@@ -75,6 +97,7 @@ export const TaskRowsBody = ({ workspaceId, size }: Props) => {
           ))}
         </ul>
       )}
+      {failure}
     </>
   );
 };
