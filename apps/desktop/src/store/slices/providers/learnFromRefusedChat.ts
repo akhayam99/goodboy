@@ -1,3 +1,4 @@
+import { MODEL_CATALOGS } from '@goodboy/core/providers';
 import type { ModelKey, ProviderId } from '@goodboy/types';
 import type { ChatTurnOutcome } from '../../../features/conversation/chatTurnOutcome';
 import { resolveChatModel } from '../../../features/conversation/resolveChatModel';
@@ -13,23 +14,9 @@ type Params = {
   readonly outcome: ChatTurnOutcome;
 };
 
-type ModelParams = Pick<Params, 'providerId' | 'modelKey'>;
-
-const chatModelIdOf = ({ providerId, modelKey }: ModelParams): string | null => {
-  try {
-    return resolveChatModel({ provider: providerId, modelKey }).model;
-  } catch (error) {
-    console.warn('reading the chat model failed', error);
-    return null;
-  }
-};
-
 export const learnFromRefusedChat = ({ get, providerId, modelKey, outcome }: Params): void => {
-  if (outcome.status !== 'failed') {
-    return;
-  }
-  const model = chatModelIdOf({ providerId, modelKey });
-  if (model === null) {
+  const isKnown = MODEL_CATALOGS[providerId].some((candidate) => candidate.key === modelKey);
+  if (outcome.status !== 'failed' || !isKnown) {
     return;
   }
   const state = get();
@@ -38,7 +25,7 @@ export const learnFromRefusedChat = ({ get, providerId, modelKey, outcome }: Par
     providerId,
     accountId: accountIdOf({ providers: state.providers, providerId }),
     plan: accountPlanOf({ state, providerId }),
-    model,
+    model: resolveChatModel({ provider: providerId, modelKey }).model,
     message: outcome.error,
   });
 };

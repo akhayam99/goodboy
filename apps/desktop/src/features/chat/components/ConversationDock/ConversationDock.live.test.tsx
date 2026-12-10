@@ -75,7 +75,7 @@ describe('DockLiveLine', () => {
     expect(seeNotes).toHaveBeenCalledOnce();
   });
 
-  it('keeps Stop run outside the actions that fold into one menu', () => {
+  it('shows every action once, with Stop run outside their group', () => {
     const stop = stopOf({
       sentence: 'Tester is working',
       show: { label: 'Show in chat', run: vi.fn() },
@@ -87,11 +87,9 @@ describe('DockLiveLine', () => {
     const { container } = renderLine({ stop });
 
     const actions = container.querySelector('[data-dock-actions]');
-    const overflow = container.querySelector('[data-dock-overflow]');
     const stopButton = screen.getByRole('button', { name: stop.label });
-    expect(overflow?.querySelector('button[aria-label="More actions"]')).not.toBeNull();
+    expect(actions?.querySelectorAll('button')).toHaveLength(3);
     expect(actions?.contains(stopButton)).toBe(false);
-    expect(overflow?.contains(stopButton)).toBe(false);
   });
 
   it('reads the waiting phrase over a thinking phrase', () => {
