@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
-import type { SessionId, WorkspaceId } from '@goodboy/types';
+import { brandId, type SessionId, type WorkspaceId } from '@goodboy/types';
 import { aSession } from '@goodboy/types/testing';
 import { useAppStore } from '../../../../store';
 import { useSessionPinsSync } from './index';
@@ -86,8 +86,8 @@ describe('useSessionPinsSync', () => {
   });
 
   it('closes the pane of a session archived while it is on the stage', () => {
-    const ledger = 'session-ledger-core' as SessionId;
-    const notify = 'session-notify-relay' as SessionId;
+    const ledger = brandId<SessionId>({ value: 'session-ledger-core' });
+    const notify = brandId<SessionId>({ value: 'session-notify-relay' });
     const reconcileShellStage = vi.fn(async () => undefined);
     useAppStore.setState({
       reconcileShellStage,
