@@ -3,6 +3,7 @@ import { SectionLabel } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
 import { useMountDiffStats } from '../../../../store';
 import { NAMES } from '../../../../shared/utils/names';
+import { useRegionName } from '../../../../shared/hooks/useRegionName';
 import type { ActionCardModel } from '../../central/next/actionCardsOf';
 import type { ActionCardActions } from '../../central/next/useActionCardActions';
 import type { BoardCards } from '../../central/board/boardCardsOf';
@@ -43,6 +44,7 @@ export const ProjectBlocks = ({
   shownAskIds,
   permissionMount,
 }: Props) => {
+  const regionName = useRegionName({ name: NAMES.projects });
   const cards = session.archivedAt == null ? allCards : NO_CARDS;
   const sessionId = session.id;
   const { board, entryByRowId, settledAtByMountId, runningByRowId, newRowIds, now } = view;
@@ -93,7 +95,7 @@ export const ProjectBlocks = ({
     });
   return (
     <section
-      aria-label={NAMES.projects}
+      aria-label={regionName}
       data-slot="project-blocks"
       className="relative flex min-w-0 flex-col gap-tight"
     >

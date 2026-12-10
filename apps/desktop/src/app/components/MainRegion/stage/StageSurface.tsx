@@ -4,6 +4,7 @@ import { brandId, type SessionId } from '@goodboy/types';
 import { useSessionById } from '../../../../store';
 import { focusStageSession } from '../../../../shared/navigation/focusStageSession';
 import { CellShortcutContext } from '../../../../shared/keyboard/CellShortcutContext';
+import { StageCellNameContext } from '../../../../shared/navigation/StageCellNameContext';
 import { PlaceSkeleton } from '../../../../shared/components/PlaceSkeleton';
 import { SessionFrame } from '../../SessionRail/SessionFrame';
 import { lazyNamed } from '../../../../shared/lib/lazyNamed';
@@ -50,13 +51,15 @@ export const StageSurface = ({ sessionId, isFocused, isVisible, isCell, style, l
       )}
     >
       <CellShortcutContext.Provider value={isFocused}>
-        <SessionFrame session={session} isToolsShown={isFocused}>
-          <Suspense
-            fallback={<PlaceSkeleton shape="rows" page="overview" label="Loading the session" />}
-          >
-            <KeepAliveWorkSurface sessionId={id} isActive={isVisible} />
-          </Suspense>
-        </SessionFrame>
+        <StageCellNameContext.Provider value={isCell ? (label ?? null) : null}>
+          <SessionFrame session={session} isToolsShown={isFocused}>
+            <Suspense
+              fallback={<PlaceSkeleton shape="rows" page="overview" label="Loading the session" />}
+            >
+              <KeepAliveWorkSurface sessionId={id} isActive={isVisible} />
+            </Suspense>
+          </SessionFrame>
+        </StageCellNameContext.Provider>
       </CellShortcutContext.Provider>
     </div>
   );

@@ -1,6 +1,7 @@
 import { SectionLabel } from '@goodboy/ui';
 import type { SessionId } from '@goodboy/types';
 import { NAMES } from '../../../../shared/utils/names';
+import { useRegionName } from '../../../../shared/hooks/useRegionName';
 import type { ActionCardModel } from '../../central/next/actionCardsOf';
 import type { ActionCardActions } from '../../central/next/useActionCardActions';
 import { MoveCard } from '../MoveCard';
@@ -13,12 +14,13 @@ type Props = {
 };
 
 export const NextSection = ({ sessionId, cards, actionsFor, hasFilledMove }: Props) => {
+  const regionName = useRegionName({ name: NAMES.nextSection });
   if (cards.length === 0) {
     return null;
   }
   return (
     <section
-      aria-label={NAMES.nextSection}
+      aria-label={regionName}
       data-overview-section="next"
       className="flex min-w-0 flex-col gap-tight"
     >

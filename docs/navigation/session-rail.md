@@ -380,6 +380,7 @@ through all of them (`StageSurfaces/index.test.tsx`).
   on screen, a hover included. Undo is refused with a sentence when the panes
   changed since, so with two closes in a row the latest Undo works first. Closing
   the last cell brings Home back. An archived or deleted session closes its cell with a sentence.
+- Each cell is a group named after its session and place, and the named sections inside it add that name (`useRegionName`), so two cells never repeat a landmark.
 - Only the focused cell portals its tools to the header
   (`SessionFrame` `isToolsShown`) and registers session shortcuts
   (`CellShortcutContext`). The unread dot of a session on the stage is off while it
