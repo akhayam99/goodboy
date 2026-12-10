@@ -976,7 +976,6 @@
     "apps/desktop/src/shared/components/ProjectLinkList/ProjectLinkCompactRow.tsx": 2,
     "apps/desktop/src/shared/components/ProjectLinkList/ProjectRowEditor.tsx": 1,
     "apps/desktop/src/shared/components/ProjectPicker/index.tsx": 2,
-    "apps/desktop/src/shared/components/PromptField/index.tsx": 1,
     "apps/desktop/src/shared/components/PromptField/PromptDropOverlay.tsx": 2,
     "apps/desktop/src/shared/components/PromptField/PromptFieldInlineRow.tsx": 1,
     "apps/desktop/src/shared/components/PropertyBlock.tsx": 1,

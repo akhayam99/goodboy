@@ -190,7 +190,6 @@
   "apps/desktop/src/features/onboarding/OnboardingWizard/StepTransition.test.tsx": 1,
   "apps/desktop/src/features/onboarding/SetupChecklist/ChecklistBody.test.tsx": 2,
   "apps/desktop/src/features/onboarding/SetupChecklist/StepRow.test.tsx": 1,
-  "apps/desktop/src/features/palette/components/PaletteOverlay/index.test.tsx": 13,
   "apps/desktop/src/features/permissions/components/PermissionModePicker/index.test.tsx": 10,
   "apps/desktop/src/features/permissions/components/PermissionRequestCard/index.test.tsx": 6,
   "apps/desktop/src/features/permissions/components/PermissionsSettings/index.test.tsx": 6,
