@@ -176,13 +176,7 @@ fn the_oldest_records_of_a_repository_fall_away_first() {
             is_trusted: true,
         })
         .collect();
-    let before = lock_or_recover(&ENTRIES).clone();
-    replace_entries(entries);
-    let kept: Vec<String> = lock_or_recover(&ENTRIES)
-        .iter()
-        .map(|entry| entry.digest.clone())
-        .collect();
+    let kept = newest_entries(entries);
     assert_eq!(kept.len(), MAX_ENTRIES_PER_REPO);
-    assert_eq!(kept[0], "digest-3");
-    replace_entries(before);
+    assert_eq!(kept[0].digest, "digest-3");
 }
