@@ -17,7 +17,7 @@ vi.mock('../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { IsoDateTime, ProviderId, ProviderLimits } from '@goodboy/types';
+import { brandId, type IsoDateTime, type ProviderId, type ProviderLimits } from '@goodboy/types';
 import { aWorkspace } from '@goodboy/types/testing';
 import type { ProviderDisplayInfo } from '../providers/providers';
 import {
@@ -63,10 +63,10 @@ const reached = ({ id }: LimitParams): ProviderLimits => ({
       model: null,
       status: 'reached',
       usedFraction: 1,
-      resetsAt: new Date(Date.now() + 3 * 3_600_000).toISOString() as IsoDateTime,
+      resetsAt: brandId<IsoDateTime>({ value: new Date(Date.now() + 3 * 3_600_000).toISOString() }),
     },
   ],
-  observedAt: new Date(Date.now() - 600_000).toISOString() as IsoDateTime,
+  observedAt: brandId<IsoDateTime>({ value: new Date(Date.now() - 600_000).toISOString() }),
 });
 
 let useAppStore: StoryStore;

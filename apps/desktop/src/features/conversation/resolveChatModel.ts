@@ -49,10 +49,8 @@ const flaggedChatModel = ({ provider, modelKey }: FlagParams): ChatModelArgs => 
 
 export const resolveChatModel = ({ provider, modelKey, effort }: Params): ChatModelArgs => {
   const known = MODEL_CATALOGS[provider].find((candidate) => candidate.key === modelKey);
-  switch (known?.provider) {
-    case 'cursor':
-      return cursorChatModel({ model: known, effort });
-    default:
-      return flaggedChatModel({ provider, modelKey });
+  if (known !== undefined && 'combos' in known) {
+    return cursorChatModel({ model: known, effort });
   }
+  return flaggedChatModel({ provider, modelKey });
 };

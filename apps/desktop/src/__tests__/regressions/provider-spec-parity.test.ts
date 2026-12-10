@@ -38,9 +38,10 @@ describe('provider spec parity between Rust and TypeScript', () => {
     }
   });
 
-  it('keeps the read-only chat shape to the two providers whose CLI supports it', () => {
+  it('keeps the read-only chat shape to the three providers whose CLI supports it', () => {
     expect(rustRows().flatMap((row) => (row.hasChatShape ? [row.id] : []))).toEqual([
       'anthropic',
+      'cursor',
       'codex',
     ]);
   });

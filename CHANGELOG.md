@@ -14,15 +14,16 @@ onto its own paragraph.
 
 ## Goodboy v0.56.1
 
-Chat and Ask now run on Cursor, held read-only by rules Goodboy checks before every turn.
+Calendar events open safely again, and Chat and Ask now run on Cursor, read-only.
 
 ### Improved
 
 - Chat and Ask can run on Cursor, read-only, and Cursor is picked when Claude and Codex are at their limit. <!-- gb area=providers -->
-- A project with its own Cursor permissions or hooks is refused for Cursor chat with a clear reason. <!-- gb area=providers -->
+- A project with its own Cursor permissions, hooks or untrusted agent config is left out of a Cursor question. <!-- gb area=providers -->
 
 ### Fixed
 
+- Opening a calendar event no longer closes the app when a guest is in your Contacts. <!-- gb area=calendar -->
 - A Cursor answer that read files before replying shows its text once, with the files it read. <!-- gb area=providers -->
 
 ## Goodboy v0.56.0

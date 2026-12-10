@@ -11,6 +11,18 @@ describe('chatStartError', () => {
     expect(error).toEqual(new Error(CHAT_PROVIDER_REFUSAL));
   });
 
+  it.each([
+    ['cursor_project_rules', /own Cursor permissions/],
+    ['cursor_project_hooks', /own Cursor hooks/],
+    ['cursor_config_untrusted', /trust the agent config/],
+    ['cursor_rules_unwritable', /nothing was sent/],
+  ])('writes a sentence instead of the code %s', (kind, sentence) => {
+    const error = chatStartError({ error: { kind, message: kind } });
+
+    expect(String(error)).toMatch(sentence);
+    expect(String(error)).not.toContain(kind);
+  });
+
   it('leaves every other error as it came', () => {
     const database = { kind: 'database', message: 'database error: locked' };
 

@@ -81,12 +81,15 @@ mode or sandbox flag, and runs again after the helpers add theirs.
 - The CLI rewrites that file with its own defaults (an identity block among
   them) and keeps our `permissions`, so the folder is rewritten each turn.
   Sign-in is not stored there.
-- A project that carries its own `.cursor/cli.json` with `permissions`, or
-  hooks (`.cursor/hooks.json` with entries), refuses the turn with
-  `cursor_project_rules` or `cursor_project_hooks`: the CLI would merge the
-  project's rules over ours. Any other config `repo_trust::loads_config`
-  withholds trust from refuses it with `cursor_config_untrusted`. Every project
-  of the chat is checked, not only the first.
+- A project with its own `.cursor/cli.json` `permissions`, with hooks
+  (`.cursor/hooks.json` with entries) or with agent config that
+  `repo_trust::loads_config` withholds trust from is left out of the question:
+  the CLI would merge its rules over ours. `without_blocked_projects` (Chat) and
+  `without_blocked_worktrees` (Ask) drop the folder and name it in the prompt,
+  so the answer can say it was left out. A chat with no folder left is refused
+  with `cursor_project_rules`, `cursor_project_hooks` or
+  `cursor_config_untrusted`. `chatStartError` turns each code into a sentence.
+  An Ask with no worktree left still reads the staged session files.
 - A prompt starting with a dash stays text: the question follows `--`, and
   `needs_workspace_trust` stops reading flags at it.
 - Cursor chat effort is part of the model slug (`resolveChatModel` maps the key

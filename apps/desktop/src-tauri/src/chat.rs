@@ -853,19 +853,89 @@ fn with_partial_output(mut cli: Vec<String>, partial: &[String]) -> Vec<String> 
     cli
 }
 
-fn check_cursor_roots(roots: &[String]) -> Result<(), ChatError> {
-    for root in roots {
-        if crate::cursor_config::project_config_blocks_mcp_rules(root) {
-            return Err(ChatError::CursorConfig(CursorBlock::ProjectRules));
-        }
-        if crate::cursor_config::project_runs_hooks(root) {
-            return Err(ChatError::CursorConfig(CursorBlock::ProjectHooks));
-        }
-        if !crate::repo_trust::loads_config(root) {
-            return Err(ChatError::CursorConfig(CursorBlock::ConfigUntrusted));
-        }
+fn cursor_block_of(root: &str) -> Option<CursorBlock> {
+    if crate::cursor_config::project_config_blocks_mcp_rules(root) {
+        return Some(CursorBlock::ProjectRules);
     }
-    Ok(())
+    if crate::cursor_config::project_runs_hooks(root) {
+        return Some(CursorBlock::ProjectHooks);
+    }
+    match crate::repo_trust::loads_config(root) {
+        true => None,
+        false => Some(CursorBlock::ConfigUntrusted),
+    }
+}
+
+fn check_cursor_roots(roots: &[String]) -> Result<(), ChatError> {
+    match roots.iter().find_map(|root| cursor_block_of(root)) {
+        Some(block) => Err(ChatError::CursorConfig(block)),
+        None => Ok(()),
+    }
+}
+
+struct CursorRoots {
+    usable: Vec<String>,
+    left_out: Vec<String>,
+    first_block: Option<CursorBlock>,
+}
+
+fn split_cursor_roots(roots: Vec<String>) -> CursorRoots {
+    let mut split = CursorRoots {
+        usable: Vec::new(),
+        left_out: Vec::new(),
+        first_block: None,
+    };
+    for root in roots {
+        let Some(block) = cursor_block_of(&trim_root(&root)) else {
+            split.usable.push(root);
+            continue;
+        };
+        split.first_block.get_or_insert(block);
+        split.left_out.push(root);
+    }
+    split
+}
+
+const LEFT_OUT_HEADER: &str = "Project folders left out of this question, because their own agent config could change the read-only rules. Do not read them. When the question needs one, say that it was left out:";
+
+fn with_left_out(prompt: String, left_out: &[String]) -> String {
+    if left_out.is_empty() {
+        return prompt;
+    }
+    let names: Vec<String> = left_out
+        .iter()
+        .map(|root| format!("- {}", trim_root(root)))
+        .collect();
+    format!("{prompt}\n\n{LEFT_OUT_HEADER}\n{}", names.join("\n"))
+}
+
+fn without_blocked_projects(
+    mut args: ChatTurnArgs,
+    mut scope: ChatScope,
+) -> Result<(ChatTurnArgs, ChatScope), ChatError> {
+    if scope.provider != CURSOR_SHAPE {
+        return Ok((args, scope));
+    }
+    let split = split_cursor_roots(scope.roots);
+    if let (true, Some(block)) = (split.usable.is_empty(), split.first_block) {
+        return Err(ChatError::CursorConfig(block));
+    }
+    args.prompt = with_left_out(args.prompt, &split.left_out);
+    scope.roots = split.usable;
+    Ok((args, scope))
+}
+
+fn without_blocked_worktrees(
+    mut args: AskTurnArgs,
+    mut scope: AskScope,
+) -> (AskTurnArgs, AskScope) {
+    if scope.provider != CURSOR_SHAPE {
+        return (args, scope);
+    }
+    let split = split_cursor_roots(scope.worktrees);
+    args.prompt = with_left_out(args.prompt, &split.left_out);
+    scope.worktrees = split.usable;
+    (args, scope)
 }
 
 fn cursor_chat_config(roots: &[String]) -> Result<PathBuf, ChatError> {
@@ -970,6 +1040,7 @@ fn run_chat_turn(app: &AppHandle, args: ChatTurnArgs) -> Result<String, ChatErro
         provider: scope.provider,
         roots: existing_roots(scope.roots),
     };
+    let (args, scope) = without_blocked_projects(args, scope)?;
     let home: Option<PathBuf> = dirs::home_dir();
     let turn_images = crate::chat_images::prepare_turn_images(
         &args.chat_id,
@@ -1268,6 +1339,7 @@ fn run_ask_turn(app: &AppHandle, args: AskTurnArgs) -> Result<String, ChatError>
         provider: scope.provider,
         worktrees: existing_roots(scope.worktrees),
     };
+    let (args, scope) = without_blocked_worktrees(args, scope);
     let home: Option<PathBuf> = dirs::home_dir();
     let dossier_root = stage_ask_dossier_in(&std::env::temp_dir(), &args.run_id, &args.dossier)?;
     let dossier = dossier_root.to_string_lossy().into_owned();
@@ -1694,6 +1766,49 @@ mod tests {
             std::fs::write(target, content).unwrap();
         }
         root
+    }
+
+    #[test]
+    fn a_blocked_project_is_left_out_of_a_cursor_chat_and_named_in_the_prompt() {
+        let path = |root: &PathBuf| root.to_string_lossy().into_owned();
+        let plain = cursor_repo("kept", &[("README.md", "# Harborline")]);
+        let untrusted = cursor_repo("untrusted", &[(".claude/settings.json", "{}")]);
+        let scope_of = |provider: &str, roots: Vec<String>| ChatScope {
+            provider: provider.to_string(),
+            roots,
+            codex: CodexSandbox::ReadOnly,
+        };
+
+        let both = vec![path(&untrusted), path(&plain)];
+        let (args, scope) =
+            without_blocked_projects(args_for("cursor"), scope_of("cursor", both.clone())).unwrap();
+        assert_eq!(scope.roots, vec![path(&plain)]);
+        assert!(args.prompt.starts_with(&args_for("cursor").prompt));
+        assert!(args.prompt.contains(LEFT_OUT_HEADER));
+        assert!(args.prompt.ends_with(&format!("- {}", path(&untrusted))));
+
+        let (args, scope) =
+            without_blocked_projects(args_for("cursor"), scope_of("cursor", vec![path(&plain)]))
+                .unwrap();
+        assert_eq!(scope.roots, vec![path(&plain)]);
+        assert_eq!(args.prompt, args_for("cursor").prompt);
+
+        assert!(matches!(
+            without_blocked_projects(
+                args_for("cursor"),
+                scope_of("cursor", vec![path(&untrusted)])
+            ),
+            Err(ChatError::CursorConfig(CursorBlock::ConfigUntrusted))
+        ));
+
+        let (args, scope) =
+            without_blocked_projects(args_for("anthropic"), scope_of("anthropic", both.clone()))
+                .unwrap();
+        assert_eq!(scope.roots, both);
+        assert_eq!(args.prompt, args_for("anthropic").prompt);
+        for root in [plain, untrusted] {
+            let _ = std::fs::remove_dir_all(root);
+        }
     }
 
     #[test]

@@ -11,6 +11,7 @@ import { invokeCommand } from '../../../shared/lib/invokeCommand';
 import { resolveChatModel } from '../../conversation/resolveChatModel';
 import type { ChatTurnOutcome } from '../../conversation/chatTurnOutcome';
 import { streamChatTurn } from '../../conversation/streamChatTurn';
+import { chatStartError } from '../../workspace-chat/chatStartError';
 import type { AskDossierFile } from './askHandles';
 
 type AskTurnRequest = {
@@ -71,6 +72,8 @@ export const runAskTurn = async ({
           ...(effort !== null && { effort }),
           dossier: request.dossier,
         },
+      }).catch((error: unknown) => {
+        throw chatStartError({ error });
       }),
   });
 };

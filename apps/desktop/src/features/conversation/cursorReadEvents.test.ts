@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { ParseContext } from '@goodboy/core/providers';
-import type { IsoDateTime, ProviderRunId } from '@goodboy/types';
+import { brandId, type IsoDateTime, type ProviderRunId } from '@goodboy/types';
 import { parseProviderLine } from '../chat/parseProviderLine';
 import { chatReadPaths } from './chatReadPath';
 import { cursorReadEvents } from './cursorReadEvents';
@@ -9,8 +9,8 @@ import { cursorReadEvents } from './cursorReadEvents';
 const WORKING_DIR = '/code/harborline/payments-api';
 
 const ctx: ParseContext = {
-  runId: 'run-cursor-chat' as ProviderRunId,
-  now: () => '2026-12-10T10:00:00.000Z' as IsoDateTime,
+  runId: brandId<ProviderRunId>({ value: 'run-cursor-chat' }),
+  now: () => brandId<IsoDateTime>({ value: '2026-12-10T10:00:00.000Z' }),
 };
 
 const line = (payload: unknown): string => JSON.stringify(payload);
