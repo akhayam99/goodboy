@@ -107,6 +107,10 @@ const sessionFacts: SessionFacts = {
   runningAgentCount: 0,
   hasUnread: false,
   canMarkUnread: false,
+  canOpenBeside: false,
+  isOnStage: false,
+  isMaximized: false,
+  stageMoves: [],
 };
 
 const worktreeFacts: WorktreeFacts = {

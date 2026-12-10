@@ -7,6 +7,7 @@ import {
 } from '../../../features/session/agent-kind';
 import { useAppStore } from '../../store';
 import { agentHasUnread } from './agentHasUnread';
+import { selectIsSessionShown } from '../shellStage/selectIsSessionShown';
 
 const EMPTY_AGENTS: ReadonlyArray<Agent> = [];
 
@@ -78,7 +79,7 @@ export const useSessionHasUnread = (sessionId: SessionId | null): boolean => {
     sessionId ? (s.selectedAgentId[sessionId] ?? null) : null,
   );
   const isCurrentSession = useAppStore(
-    (s) => sessionId !== null && s.currentSessionId === sessionId,
+    (s) => sessionId !== null && selectIsSessionShown({ state: s, sessionId }),
   );
   return useMemo(() => {
     if (!phaseRuns) {

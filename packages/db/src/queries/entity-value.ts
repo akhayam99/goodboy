@@ -12,6 +12,7 @@ export const WORKSPACE_VALUE_KEYS = [
   'terminal.workspaceFolder',
   'sessions.pinned',
   'home.layout',
+  'shell.stage',
   'session.language',
   'calendar.span',
   'reach.merging',

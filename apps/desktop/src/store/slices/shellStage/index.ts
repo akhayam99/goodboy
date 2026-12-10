@@ -1,0 +1,194 @@
+import type { WorkspaceId } from '@goodboy/types';
+import { createLatestOnly } from '../../runtime/state-writes/latestOnly';
+import { createSerialQueue } from '../../runtime/state-writes/serialQueue';
+import type { SliceDeps } from '../../slice-types';
+import { NOTHING_CHANGED } from '../notifications/errorRecovery';
+import { changeShellStage, type StageChange, type StageSettled } from './changeShellStage';
+import { readShellStage } from './readShellStage';
+import { shellStageInitialState } from './state';
+import { STAGE_KEPT_CHANGING } from './stageRefusals';
+import { stageChanges } from './stageChanges';
+import type { StageRefusal } from './stageRefusal';
+import { goneNoticeOf } from './goneNoticeOf';
+import { stageOutcomeOf } from './stageOutcomeOf';
+import { storeShellStage } from './storeShellStage';
+import { treesAreEqual } from './treesAreEqual';
+import type { ShellStageSlice } from './types';
+
+const UNDO_WINDOW_MS = 6000;
+
+type RunParams = {
+  readonly workspaceId: WorkspaceId;
+  readonly change: StageChange;
+  readonly failureTitle: string;
+};
+
+type RunResult = {
+  readonly settled: StageSettled | null;
+};
+
+type UndoParams = {
+  readonly workspaceId: WorkspaceId;
+  readonly message: string;
+  readonly settled: StageSettled | null;
+};
+
+export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice => {
+  const queue = createSerialQueue();
+  const latest = createLatestOnly();
+
+  const write = ({ workspaceId, change, failureTitle }: RunParams): Promise<RunResult> =>
+    queue.run({
+      key: workspaceId,
+      task: async () => {
+        const attemptOnce = async (): Promise<RunResult> => {
+          try {
+            const settled = await changeShellStage({ workspaceId, change });
+            if (settled === null) {
+              throw new Error(STAGE_KEPT_CHANGING);
+            }
+            if (settled.isChanged) {
+              storeShellStage({ set, workspaceId, tree: settled.tree });
+            }
+            return { settled };
+          } catch (error) {
+            await get().reportError({
+              recovery: NOTHING_CHANGED,
+              title: failureTitle,
+              error,
+              workspaceId,
+              retry: async () =>
+                (await write({ workspaceId, change, failureTitle })).settled !== null,
+              retryLabel: 'Try again',
+            });
+            return { settled: null };
+          }
+        };
+        return attemptOnce();
+      },
+    });
+
+  const offerUndo = ({ workspaceId, message, settled }: UndoParams): void => {
+    if (settled === null || !settled.isChanged) {
+      return;
+    }
+    const { before, tree: after } = settled;
+    const madeAt = Date.now();
+    get().undoable({
+      message,
+      isCurrent: () => Date.now() - madeAt < UNDO_WINDOW_MS,
+      undo: async () => {
+        const result = await write({
+          workspaceId,
+          failureTitle: "Couldn't bring the session back",
+          change: ({ tree: current }) =>
+            treesAreEqual({ first: current, second: after }) ? before : undefined,
+        });
+        return result.settled?.isChanged === true;
+      },
+    });
+  };
+
+  return {
+    ...shellStageInitialState,
+    loadShellStage: async ({ workspaceId }) => {
+      await queue.run({
+        key: workspaceId,
+        task: async () => {
+          await latest.run({
+            key: workspaceId,
+            request: () => readShellStage({ workspaceId }),
+            apply: ({ tree, goneCount }) =>
+              storeShellStage({
+                set,
+                workspaceId,
+                tree,
+                ...(goneCount > 0 && { notice: goneNoticeOf({ count: goneCount }) }),
+              }),
+          });
+        },
+      });
+    },
+    openBesideOnStage: async ({ workspaceId, anchorId, sessionId, side, title, room }) => {
+      const refusal: StageRefusal = { sentence: null };
+      const result = await write({
+        workspaceId,
+        failureTitle: "Couldn't open the session beside",
+        change: stageChanges.beside({ anchorId, sessionId, side, room, refusal }),
+      });
+      if (result.settled?.isChanged === true && title !== '') {
+        offerUndo({ workspaceId, message: `${title} opened beside`, settled: result.settled });
+      }
+      return stageOutcomeOf({ settled: result.settled, refusal });
+    },
+    showSessionOnStage: async ({ workspaceId, targetId, sessionId }) => {
+      const refusal: StageRefusal = { sentence: null };
+      const result = await write({
+        workspaceId,
+        failureTitle: "Couldn't show the session here",
+        change: stageChanges.showHere({ targetId, sessionId, refusal }),
+      });
+      return stageOutcomeOf({ settled: result.settled, refusal });
+    },
+    swapOnStage: async ({ workspaceId, first, second, title }) => {
+      const refusal: StageRefusal = { sentence: null };
+      const result = await write({
+        workspaceId,
+        failureTitle: "Couldn't swap the sessions",
+        change: stageChanges.swap({ first, second, refusal }),
+      });
+      offerUndo({ workspaceId, message: `${title} swapped places`, settled: result.settled });
+      return stageOutcomeOf({ settled: result.settled, refusal });
+    },
+    closeStageCell: async ({ workspaceId, sessionId, title }) => {
+      const refusal: StageRefusal = { sentence: null };
+      const result = await write({
+        workspaceId,
+        failureTitle: "Couldn't close the pane",
+        change: stageChanges.close({ sessionId, refusal }),
+      });
+      offerUndo({ workspaceId, message: `${title} keeps running`, settled: result.settled });
+      return stageOutcomeOf({ settled: result.settled, refusal });
+    },
+    resizeStage: async ({ workspaceId, path, weights }) => {
+      const result = await write({
+        workspaceId,
+        failureTitle: "Couldn't save the size of the panes",
+        change: stageChanges.resize({ path, weights }),
+      });
+      return stageOutcomeOf({ settled: result.settled, refusal: { sentence: null } });
+    },
+    moveStageCell: async ({ workspaceId, sessionId, side }) => {
+      const refusal: StageRefusal = { sentence: null };
+      const result = await write({
+        workspaceId,
+        failureTitle: "Couldn't move the pane",
+        change: stageChanges.move({ sessionId, side, refusal }),
+      });
+      return stageOutcomeOf({ settled: result.settled, refusal });
+    },
+    reconcileShellStage: async ({ workspaceId, liveIds }) => {
+      const gone = { count: 0 };
+      const live = new Set<string>(liveIds);
+      const result = await write({
+        workspaceId,
+        failureTitle: "Couldn't update the panes",
+        change: stageChanges.gone({ liveIds: live, gone }),
+      });
+      if (result.settled?.isChanged === true) {
+        set((state) => ({
+          shellStageNotice: {
+            ...state.shellStageNotice,
+            [workspaceId]: goneNoticeOf({ count: gone.count }),
+          },
+        }));
+      }
+    },
+    setStageMaximized: ({ workspaceId, sessionId }) =>
+      set((state) => ({
+        shellStageMaximized: { ...state.shellStageMaximized, [workspaceId]: sessionId },
+      })),
+    clearShellStageNotice: ({ workspaceId }) =>
+      set((state) => ({ shellStageNotice: { ...state.shellStageNotice, [workspaceId]: null } })),
+  };
+};

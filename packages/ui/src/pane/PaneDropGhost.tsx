@@ -63,7 +63,7 @@ export const PaneDropGhost = () => {
         <div
           data-pane-veil=""
           style={styleOf({ rect: view.stage })}
-          className="absolute bg-foreground/5"
+          className="absolute bg-hover"
         />
       )}
       {cell === null
@@ -85,7 +85,7 @@ export const PaneDropGhost = () => {
           style={styleOf({ rect: insetOf({ rect: zone.rect }) })}
           className={cn(
             'absolute flex items-center justify-center',
-            isRefused ? 'drop-zone bg-background/80' : 'drop-ghost',
+            isRefused ? 'drop-zone' : 'drop-ghost',
           )}
         >
           {message === null ? null : (

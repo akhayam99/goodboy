@@ -9,6 +9,7 @@ export type PaneGridProps = {
   readonly onWeights: (params: PaneWeightsParams) => void;
   readonly onCommit: (params: PaneWeightsParams) => void;
   readonly separatorLabel?: string;
+  readonly labelOf?: (params: PaneCellParams) => string;
 };
 
 export const PaneGrid = ({
@@ -18,6 +19,7 @@ export const PaneGrid = ({
   onWeights,
   onCommit,
   separatorLabel = 'Resize the sessions',
+  labelOf,
 }: PaneGridProps) => (
   <div data-pane-grid="" className="flex h-full min-h-0 w-full min-w-0">
     <PaneGridNode
@@ -28,6 +30,7 @@ export const PaneGrid = ({
       onWeights={onWeights}
       onCommit={onCommit}
       separatorLabel={separatorLabel}
+      {...(labelOf !== undefined && { labelOf })}
     />
   </div>
 );

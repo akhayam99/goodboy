@@ -1,7 +1,7 @@
 import { IconButton } from '@goodboy/ui';
 import { X } from '@goodboy/ui/icons';
 import type { SessionId } from '@goodboy/types';
-import { useAppStore } from '../../../store';
+import { closeSessionCell } from '../../../shared/navigation/closeSessionCell';
 import { NAMES } from '../../../shared/utils/names';
 
 type Props = {
@@ -9,7 +9,6 @@ type Props = {
 };
 
 export const SessionCloseButton = ({ sessionId }: Props) => {
-  const closeSession = useAppStore((state) => state.closeSession);
   return (
     <IconButton
       icon={X}
@@ -17,7 +16,7 @@ export const SessionCloseButton = ({ sessionId }: Props) => {
       shortcut="app.close"
       size="xs"
       data-session-close=""
-      onClick={() => closeSession({ sessionId })}
+      onClick={() => closeSessionCell({ sessionId })}
     />
   );
 };

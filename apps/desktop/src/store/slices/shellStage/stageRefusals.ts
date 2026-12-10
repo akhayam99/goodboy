@@ -1,0 +1,6 @@
+export const STAGE_NOT_HERE = 'That session is not on this screen any more.';
+
+export const STAGE_ALREADY_HERE = 'That session is already open here.';
+
+export const STAGE_KEPT_CHANGING =
+  'The sessions on screen kept changing while they were saved. Try again.';

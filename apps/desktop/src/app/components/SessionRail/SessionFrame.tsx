@@ -13,9 +13,10 @@ import { SessionHead } from '../SessionHead';
 type Props = {
   readonly session: Session;
   readonly children: ReactNode;
+  readonly isToolsShown?: boolean;
 };
 
-export const SessionFrame = ({ session, children }: Props) => {
+export const SessionFrame = ({ session, children, isToolsShown = true }: Props) => {
   const isRailInShell = useContext(ShellRailContext);
   return (
     <SessionHeadContext.Provider value={SessionHead}>
@@ -29,7 +30,7 @@ export const SessionFrame = ({ session, children }: Props) => {
             />
           </div>
           <div className="relative h-full min-w-0 flex-1">{children}</div>
-          {isRailInShell ? null : (
+          {isRailInShell || !isToolsShown ? null : (
             <ToolbarPortal>
               <SessionTools key={`tools-${session.id}`} sessionId={session.id} />
             </ToolbarPortal>

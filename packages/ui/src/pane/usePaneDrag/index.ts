@@ -40,7 +40,7 @@ type RequestParams = {
   readonly zone: PaneZone | null;
 };
 
-const requestOf = ({ id, zone }: RequestParams): PaneDropRequest | null =>
+const dropRequestOf = ({ id, zone }: RequestParams): PaneDropRequest | null =>
   zone === null ? null : { id, zone };
 
 export const usePaneDrag = (): PaneDrag => {
@@ -67,7 +67,7 @@ export const usePaneDrag = (): PaneDrag => {
   const show = useCallback(({ press, x, y }: ShowParams) => {
     const target = paneDropRegistry.current();
     const zone = target === null ? null : paneZoneAt({ cells: target.cells(), x, y });
-    const request = requestOf({ id: press.id, zone });
+    const request = dropRequestOf({ id: press.id, zone });
     const judgement = target === null || request === null ? null : target.judge(request);
     paneDragStore.set({
       view: {
@@ -146,7 +146,7 @@ export const usePaneDrag = (): PaneDrag => {
             target === null
               ? null
               : paneZoneAt({ cells: target.cells(), x: up.clientX, y: up.clientY });
-          const request = requestOf({ id: press.id, zone });
+          const request = dropRequestOf({ id: press.id, zone });
           const isAllowed = target !== null && request !== null && target.judge(request).isAllowed;
           finish();
           dockSuppressNextClick();

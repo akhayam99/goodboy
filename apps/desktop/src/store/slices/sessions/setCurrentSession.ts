@@ -18,6 +18,7 @@ import { seedRunRoutingFromSpans } from '../turn/seedRunRoutingFromSpans';
 import { mergeRunHistory } from '../agents/mergeRunHistory';
 import type { GetFn, SetFn } from './types';
 import { sessionById } from './sessionIndex';
+import { selectStageSessionIds } from '../shellStage/selectStageSessionIds';
 import { sessionReads } from '../../runtime/state-writes/sessionReads';
 
 export const setCurrentSession = (set: SetFn, get: GetFn) => {
@@ -31,6 +32,10 @@ export const setCurrentSession = (set: SetFn, get: GetFn) => {
     sessionReads.open();
     const tSwitch = performance.now();
     const stateNow = get();
+    const isFocusMove =
+      id !== null &&
+      stateNow.currentSessionId !== null &&
+      selectStageSessionIds({ state: stateNow }).includes(id);
     const isLight = id !== null && stateNow.lightAgentSessions[id] === true;
     const cached = id
       ? {
@@ -57,8 +62,9 @@ export const setCurrentSession = (set: SetFn, get: GetFn) => {
         sessionLoading: id
           ? { ...state.sessionLoading, [id]: initialLoading }
           : state.sessionLoading,
-        activeLens: id ? { ...state.activeLens, [id]: null } : state.activeLens,
-        selectedAgentId: id ? { ...state.selectedAgentId, [id]: null } : state.selectedAgentId,
+        activeLens: id && !isFocusMove ? { ...state.activeLens, [id]: null } : state.activeLens,
+        selectedAgentId:
+          id && !isFocusMove ? { ...state.selectedAgentId, [id]: null } : state.selectedAgentId,
         openSessionDraftWorkspaceId: id === null ? state.openSessionDraftWorkspaceId : null,
         openBoardWorkspaceId: id === null ? state.openBoardWorkspaceId : null,
         goodboyNamedSessionId:

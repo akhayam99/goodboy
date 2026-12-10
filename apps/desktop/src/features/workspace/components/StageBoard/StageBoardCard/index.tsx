@@ -5,6 +5,7 @@ import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
 import { FOCUS_RING } from '@goodboy/ui';
 import { CardFactsLine } from './CardFactsLine';
 import { CardQuickActions } from './CardQuickActions';
+import { useCardPaneDrag } from './useCardPaneDrag';
 import { useCardHover, type CardHover } from './useCardHover';
 import { sessionCardShell } from '../../../../session/components/sessionCardShell';
 import { stageTrackOf } from '../../../../session/stageTrackOf';
@@ -78,6 +79,7 @@ export const StageBoardCard = memo(function StageBoardCard({
     session,
     isArchived,
   });
+  const paneDragStart = useCardPaneDrag({ id, title: plainTitle, isArchived });
   const { stage, info } = summary;
   const { signal, waitingRun, attentionAction } = useCardSignal({ session, info, isArchived });
   const track = stageTrackOf({ stage, isArchived });
@@ -209,6 +211,7 @@ export const StageBoardCard = memo(function StageBoardCard({
       data-select-id={id}
       data-density={density}
       onContextMenu={menu.onContextMenu}
+      onPointerDown={paneDragStart}
       onMouseEnter={({ currentTarget }) => enterCard({ anchor: currentTarget })}
       onMouseLeave={leaveCard}
       onClick={(event) => {

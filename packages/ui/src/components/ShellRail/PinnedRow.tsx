@@ -59,7 +59,7 @@ export const PinnedRow = ({
     className={cn(
       'h-8 shrink-0 items-center gap-tight px-2 text-ui',
       isGuest && 'italic',
-      isOnStage && !isCurrent && 'bg-foreground/5',
+      isOnStage && !isCurrent && 'bg-hover',
     )}
   >
     <StatusMark mark={mark} {...(markLabel !== undefined && { label: markLabel })} />

@@ -32,6 +32,7 @@ import type { BranchTab } from '../../../store/slices/navigation/types';
 import { providerOfListLens } from '../../../store/slices/navigation/providerOfListLens';
 import { useMouseHistoryButtons } from '../useMouseHistoryButtons';
 import { useMenuCommands } from '../useMenuCommands';
+import { useStageShortcuts } from '../useStageShortcuts';
 import { usePlaceShortcuts } from '../usePlaceShortcuts';
 import { usePageKeys } from '../../../features/browser/hooks/usePageKeys';
 import { closeCurrentLevel } from './closeCurrentLevel';
@@ -245,6 +246,7 @@ export const useAppShortcuts = ({
   useShortcut('slot.close', () => closeSlot({}));
   useShortcut('dock.maximize', () => toggleMaximizeShellPanel({}));
   usePlaceShortcuts({ openSettings });
+  useStageShortcuts();
   useMenuCommands();
   usePageKeys();
 

@@ -34,4 +34,18 @@ export const WINDOW_SHORTCUTS = {
     plane: 'session',
     group: 'window',
   },
+  'stage.focusPrevious': {
+    combo: 'cmd+alt+ArrowLeft',
+    offMacCombo: 'ctrl+shift+alt+ArrowLeft',
+    label: 'Focus the previous session on screen',
+    plane: 'lens',
+    group: 'window',
+  },
+  'stage.focusNext': {
+    combo: 'cmd+alt+ArrowRight',
+    offMacCombo: 'ctrl+shift+alt+ArrowRight',
+    label: 'Focus the next session on screen',
+    plane: 'lens',
+    group: 'window',
+  },
 } as const satisfies Record<string, ShortcutEntry>;

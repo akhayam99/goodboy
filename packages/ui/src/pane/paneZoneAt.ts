@@ -33,7 +33,7 @@ const BAND_RATIO = 0.25;
 const BAND_MIN_PX = 56;
 const BAND_MAX_PX = 160;
 
-const isInside = ({ rect, x, y }: ContainsParams): boolean =>
+const isRectHit = ({ rect, x, y }: ContainsParams): boolean =>
   x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height;
 
 type BandParams = {
@@ -44,11 +44,11 @@ const bandOf = ({ size }: BandParams): number =>
   Math.min(BAND_MAX_PX, Math.max(BAND_MIN_PX, size * BAND_RATIO));
 
 export const paneZoneAt = ({ cells, x, y }: Params): PaneZone | null => {
-  const cell = cells.find((candidate) => isInside({ rect: candidate.rect, x, y }));
+  const cell = cells.find((candidate) => isRectHit({ rect: candidate.rect, x, y }));
   if (cell === undefined) {
     return null;
   }
-  if (cell.headRect !== null && isInside({ rect: cell.headRect, x, y })) {
+  if (cell.headRect !== null && isRectHit({ rect: cell.headRect, x, y })) {
     return { kind: 'swap', targetId: cell.id, rect: cell.rect };
   }
   const { rect } = cell;

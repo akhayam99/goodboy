@@ -23,6 +23,7 @@ type Props = {
   readonly onWeights: (params: PaneWeightsParams) => void;
   readonly onCommit: (params: PaneWeightsParams) => void;
   readonly separatorLabel: string;
+  readonly labelOf?: (params: PaneCellParams) => string;
 };
 
 export const PaneGridNode = ({
@@ -33,6 +34,7 @@ export const PaneGridNode = ({
   onWeights,
   onCommit,
   separatorLabel,
+  labelOf,
 }: Props) => {
   const size = usePaneSize();
   if (node.kind === 'leaf') {
@@ -40,6 +42,8 @@ export const PaneGridNode = ({
     return (
       <div
         data-pane-cell={node.id}
+        role={labelOf === undefined ? undefined : 'group'}
+        aria-label={labelOf?.({ id: node.id })}
         data-pane-focused={isFocused ? '' : undefined}
         className={cn(
           'relative flex min-h-0 min-w-0 flex-col overflow-clip rounded-frame border bg-background',
@@ -83,6 +87,7 @@ export const PaneGridNode = ({
               onWeights={onWeights}
               onCommit={onCommit}
               separatorLabel={separatorLabel}
+              {...(labelOf !== undefined && { labelOf })}
             />
           </div>
         );

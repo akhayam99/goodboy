@@ -6,10 +6,12 @@ import {
   StatusMark,
   Tooltip,
   cn,
+  usePaneDrag,
   type StatusMarkSpec,
 } from '@goodboy/ui';
 import { brandId, type Session, type SessionId } from '@goodboy/types';
 import { NAMES } from '../../../../shared/utils/names';
+import { openSessionBeside } from '../../../../shared/navigation/openSessionBeside';
 import { needsYouText } from '../../../../shared/utils/needsYouText';
 import { SessionRowTitle } from '../SessionRowTitle';
 import { useSessionRowFacts } from '../../hooks/useSessionRowFacts';
@@ -36,7 +38,8 @@ export const SessionsRow = ({
   onOpen,
   onTogglePin,
 }: Props) => {
-  const { summary, node, mark, keys, title } = useSessionRowFacts({ session });
+  const { summary, node, mark, keys, title, plainTitle } = useSessionRowFacts({ session });
+  const drag = usePaneDrag();
   const sessionId = brandId<SessionId>({ value: session.id });
   const phrase = useFleetPhrase({ sessionId });
   const moveCount = useSessionMoveCount({ session, info: summary.info });
@@ -50,7 +53,14 @@ export const SessionsRow = ({
       selected={isActive}
       ariaSelected={isActive}
       tabIndex={-1}
-      onClick={onOpen}
+      onClickEvent={(event) => {
+        if (event.altKey) {
+          void openSessionBeside({ sessionId });
+          return;
+        }
+        onOpen();
+      }}
+      onPointerDown={(event) => drag.start({ event, id: session.id, title: plainTitle })}
       className="h-8 items-center gap-tight px-3 text-ui"
     >
       <StatusMark mark={shown} {...(shown.kind !== 'empty' && { label: node.label })} />
