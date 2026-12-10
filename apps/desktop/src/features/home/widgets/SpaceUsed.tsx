@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Button } from '@goodboy/ui';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '../../../store';
@@ -32,6 +32,8 @@ export const SpaceUsed = ({ facts, size }: Props) => {
       settings: state.settings,
       tabs: state.terminalTabs,
       isLoading: state.storageStatsLoading,
+      error: state.storageStatsError,
+      hasStats: state.storageStats !== null,
     })),
   );
   const space = useMemo(
@@ -47,6 +49,23 @@ export const SpaceUsed = ({ facts, size }: Props) => {
     [facts.workspaceId, storage],
   );
   const isEmpty = storage.folders.length === 0;
+  const isUnmeasured = !storage.hasStats && storage.error === null;
+  useEffect(() => {
+    const state = useAppStore.getState();
+    if (
+      state.storageStats === null &&
+      !state.storageStatsLoading &&
+      state.storageStatsError === null
+    ) {
+      void state.loadStorage().catch(() => undefined);
+    }
+  }, []);
+  const retry = (): void => {
+    void useAppStore
+      .getState()
+      .loadStorage()
+      .catch(() => undefined);
+  };
   const open = (): void =>
     openStorage({ filter: 'review', scope: { kind: 'workspace', id: facts.workspaceId } });
   return (
@@ -68,8 +87,17 @@ export const SpaceUsed = ({ facts, size }: Props) => {
         )
       }
     >
-      {facts.isLoading || (storage.isLoading && isEmpty) ? (
+      {facts.isLoading || isUnmeasured || (storage.isLoading && isEmpty) ? (
         <WidgetSkeleton label="Measuring your workspace" />
+      ) : !storage.hasStats && storage.error !== null ? (
+        <EmptyLine
+          text="Couldn't measure your worktrees."
+          action={
+            <Button size="xs" variant="quiet" isFlush onClick={retry}>
+              Retry
+            </Button>
+          }
+        />
       ) : isEmpty ? (
         <EmptyLine text="No worktree to measure yet." />
       ) : size === 'S' ? (

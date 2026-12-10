@@ -18,6 +18,7 @@ type StorageOtherTools = {
 export type StorageState = {
   readonly storageStats: StorageStats | null;
   readonly storageStatsLoading: boolean;
+  readonly storageStatsError: string | null;
   readonly storageFolders: ReadonlyArray<StorageFolder>;
   readonly storageRoots: ReadonlyArray<StorageRoot>;
   readonly storageSizeCache: StorageSizeCache;
@@ -34,6 +35,7 @@ export type StorageState = {
 export const storageInitialState: StorageState = {
   storageStats: null,
   storageStatsLoading: false,
+  storageStatsError: null,
   storageFolders: [],
   storageRoots: [],
   storageSizeCache: {},

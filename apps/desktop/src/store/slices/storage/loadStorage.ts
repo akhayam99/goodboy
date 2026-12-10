@@ -8,6 +8,7 @@ import {
   listWorktreeRoots,
 } from '@goodboy/db';
 import type { SessionId, WorktreeRoot } from '@goodboy/types';
+import { formatError } from '@goodboy/ui';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { appDataUsage, type AppDataUsage } from '../../../features/storage/storage';
 import {
@@ -65,7 +66,7 @@ export const loadStorage = (set: SetFn, get: GetFn) => {
   return async ({ isForced = false, shouldMeasureAll = true }: LoadParams = {}): Promise<void> => {
     latestLoad += 1;
     const load = latestLoad;
-    set({ storageStatsLoading: true });
+    set({ storageStatsLoading: true, storageStatsError: null });
     try {
       await Promise.all([
         get().loadSetting(STORAGE_SUGGEST_AFTER_KEY),
@@ -132,6 +133,7 @@ export const loadStorage = (set: SetFn, get: GetFn) => {
         storageFolders: folders,
         storageRoots: roots.map(toStorageRoot),
         storageStatsLoading: false,
+        storageStatsError: null,
       });
       if (shouldMeasureAll) {
         void get()
@@ -142,7 +144,9 @@ export const loadStorage = (set: SetFn, get: GetFn) => {
         .loadStorageArtifacts()
         .catch(() => undefined);
     } catch (err) {
-      set({ storageStatsLoading: false });
+      if (load === latestLoad) {
+        set({ storageStatsLoading: false, storageStatsError: formatError(err) });
+      }
       throw err;
     }
   };

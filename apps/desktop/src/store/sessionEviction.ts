@@ -287,6 +287,7 @@ export const NON_SESSION_STATE_KEYS = [
   'workspaceSummary',
   'storageStats',
   'storageStatsLoading',
+  'storageStatsError',
   'storageFolders',
   'storageRoots',
   'storageSizeCache',
