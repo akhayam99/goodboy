@@ -13,7 +13,10 @@ import { CHECKED_ROW_CLASSES, SELECTED_ROW_CLASSES } from '../../selectedRow';
 import { SelectionCheckbox } from '../SelectionCheckbox';
 import { TEXT_ROLE } from '../../textRoles';
 import { TruncatedText } from '../TruncatedText';
+import { cellListOf } from './cellListOf';
+import { filledHideableKeyOf } from './filledHideableKeyOf';
 import { ListGridColumnsContext } from './ListGridColumnsContext';
+import { spannedOf } from './spannedOf';
 import type { ListGridColumn } from './listGridTemplate';
 
 export type ListGridOverlay = {
@@ -81,67 +84,6 @@ const cellClass = ({ column, cell, isFirst }: CellParams) =>
   );
 
 const HEIGHT_CLASS = { 28: 'h-7', 32: 'h-8', stack: 'min-h-12 py-1' } as const;
-
-const isFilledCell = (cell: ReactNode): boolean =>
-  cell !== null && cell !== undefined && cell !== false && cell !== '';
-
-type FilledParams = {
-  readonly cells: ReadonlyArray<ReactNode>;
-  readonly columns: ReadonlyArray<ListGridColumn>;
-};
-
-const filledHideableKeyOf = ({ cells, columns }: FilledParams): string =>
-  columns
-    .flatMap((column, index) =>
-      column.shouldHideWhenEmpty === true && isFilledCell(cells[index]) ? [column.key] : [],
-    )
-    .join('\n');
-
-type CellListParams = {
-  readonly cells: ListGridRowProps['cells'];
-  readonly columns: ReadonlyArray<ListGridColumn>;
-};
-
-const cellListOf = ({ cells, columns }: CellListParams): ReadonlyArray<ReactNode> => {
-  if (!('byKey' in cells)) {
-    return cells;
-  }
-  return columns.map((column) => cells.byKey[column.key] ?? null);
-};
-
-type VisibleCell = {
-  readonly cell: ReactNode;
-  readonly column: ListGridColumn | undefined;
-  readonly index: number;
-};
-
-type SpannedParams = {
-  readonly visible: ReadonlyArray<VisibleCell>;
-};
-
-const spannedOf = ({ visible }: SpannedParams): ReadonlyArray<VisibleCell & { span: number }> => {
-  const spanned: Array<VisibleCell & { span: number }> = [];
-  let position = 0;
-  while (position < visible.length) {
-    const current = visible[position];
-    if (current === undefined) {
-      break;
-    }
-    let span = 1;
-    if (current.column?.canSpanEmpty === true) {
-      while (
-        position + span < visible.length &&
-        !isFilledCell(visible[position + span]?.cell) &&
-        visible[position + span]?.column?.canSpanEmpty !== true
-      ) {
-        span += 1;
-      }
-    }
-    spanned.push({ ...current, span });
-    position += span;
-  }
-  return spanned;
-};
 
 export const ListGridRow = ({
   cells: given,
