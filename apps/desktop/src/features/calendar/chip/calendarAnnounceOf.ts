@@ -7,9 +7,6 @@ type Params = {
 
 export const calendarAnnounceOf = ({ notice }: Params): string => {
   const { call, phase } = notice;
-  if (phase === 'countdown') {
-    return `${call.title} starts in one minute`;
-  }
   if (phase === 'check-link') {
     return `${call.title}: check the link before you open it`;
   }

@@ -9,8 +9,14 @@ type Params = {
 
 export const resetShellLayout = async ({ sessionId }: Params): Promise<void> => {
   const state = useAppStore.getState();
+  const workspaceId = state.currentWorkspaceId;
   await state.saveSetting(SETTING_SIDEBAR_HIDDEN, '0');
-  await state.resetDockGrid({ sessionId });
+  const after = useAppStore.getState();
+  if (after.currentWorkspaceId !== workspaceId) {
+    return;
+  }
+  after.restoreDock();
+  await after.resetDockGrid({ sessionId });
 };
 
 export const resetShellLayoutFromCommand = ({ sessionId }: Params): void => {
