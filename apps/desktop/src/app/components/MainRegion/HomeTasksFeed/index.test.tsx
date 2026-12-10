@@ -1,7 +1,14 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
-import type { IntegrationBinding, WorkspaceId } from '@goodboy/types';
+import {
+  brandId,
+  type IntegrationBinding,
+  type IntegrationBindingId,
+  type IntegrationCredentialId,
+  type IsoDateTime,
+  type WorkspaceId,
+} from '@goodboy/types';
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
@@ -31,7 +38,7 @@ import {
 } from '../../../../store/storyHarness';
 import { HomeTasksFeed } from '.';
 
-const WS = 'ws-harborline' as WorkspaceId;
+const WS = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 
 let store: StoryStore;
 
@@ -55,12 +62,12 @@ describe('HomeTasksFeed', () => {
 
   it('runs the feed for a workspace with a connected tracker', () => {
     const binding: IntegrationBinding = {
-      id: 'binding-github' as IntegrationBinding['id'],
+      id: brandId<IntegrationBindingId>({ value: 'binding-github' }),
       workspaceId: WS,
       projectId: null,
-      credentialId: 'credential-github' as IntegrationBinding['credentialId'],
-      createdAt: '2026-12-01T08:00:00Z' as IntegrationBinding['createdAt'],
-      updatedAt: '2026-12-01T08:00:00Z' as IntegrationBinding['updatedAt'],
+      credentialId: brandId<IntegrationCredentialId>({ value: 'credential-github' }),
+      createdAt: brandId<IsoDateTime>({ value: '2026-12-01T08:00:00Z' }),
+      updatedAt: brandId<IsoDateTime>({ value: '2026-12-01T08:00:00Z' }),
       provider: 'github',
       config: {},
     };
