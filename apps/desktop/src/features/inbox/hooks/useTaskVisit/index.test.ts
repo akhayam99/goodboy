@@ -49,7 +49,20 @@ const note = ({ keys }: KeysParams): void => {
   act(() => {
     useAppStore.getState().noteTaskRecords({
       workspaceId: WORKSPACE,
-      records: keys.map((key) => ({ key, isForMe: true })),
+      isLoading: false,
+      records: keys.map((key) => ({
+        key,
+        isForMe: true,
+        row: {
+          key,
+          provider: 'github',
+          identifier: key,
+          title: `Task ${key}`,
+          context: 'Harborline',
+          isError: false,
+          isOpenable: true,
+        },
+      })),
     });
   });
 };
