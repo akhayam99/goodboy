@@ -18,7 +18,6 @@
     "apps/desktop/src/features/workflows/components/WorkflowStudio/SavedStepsList/SavedStepEditor.tsx": 1,
     "apps/desktop/src/features/workspace/components/WorkspaceSwitcher/index.tsx": 2,
     "apps/desktop/src/shared/components/BlockEditor.tsx": 1,
-    "apps/desktop/src/shared/components/GenericTerminalPanel/TerminalFindBar.tsx": 1,
     "apps/desktop/src/shared/components/ProfileForm/ChipsInput.tsx": 1,
     "apps/desktop/src/shared/components/ProjectLinkList/ProjectDescriptionField.tsx": 1,
     "apps/desktop/src/shared/hooks/useInlineProseEdit/index.ts": 1,

@@ -294,7 +294,6 @@
     "apps/desktop/src/store/slices/workflows/scoutTree.ts": 1,
     "apps/desktop/src/store/slices/workflows/summarizeAgentOutput.ts": 1,
     "apps/desktop/src/store/slices/workspaces/checkReconnectCandidate.ts": 1,
-    "apps/desktop/src/store/slices/worktrees/changeSessionBranch.ts": 1,
     "apps/desktop/src/store/types.ts": 2,
     "apps/desktop/src/test/consoleBaselineReport.ts": 1,
     "apps/desktop/src/test/storyHarness/spies.ts": 2,

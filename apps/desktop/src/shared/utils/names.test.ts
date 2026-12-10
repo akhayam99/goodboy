@@ -99,7 +99,6 @@ describe('names', () => {
       retryPush: 'Retry push',
       newBranch: 'New branch',
       closeBranch: 'Close branch',
-      switchBranch: 'Switch branch',
       rebaseOn: 'Rebase on',
     });
   });

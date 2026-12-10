@@ -295,7 +295,6 @@ export const NAMES = {
   deleteLocalBranches: 'Delete local branches',
   setLimit: 'Set limit',
   restoreBuiltInWorkflows: 'Restore built-in workflows',
-  switchBranch: 'Switch branch',
   rebaseOn: 'Rebase on',
   rebaseOnThem: 'Rebase on their commits',
   newWorkspace: 'New workspace',
