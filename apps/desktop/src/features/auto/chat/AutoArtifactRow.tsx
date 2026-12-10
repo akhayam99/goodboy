@@ -5,10 +5,11 @@ import { shortPathsOf } from './shortPathsOf';
 
 type Props = {
   readonly link: ArtifactLinkModel;
+  readonly isLeadHidden?: boolean;
   readonly onOpen: (artifactId: string) => void;
 };
 
-export const AutoArtifactRow = ({ link, onOpen }: Props) => (
+export const AutoArtifactRow = ({ link, isLeadHidden = false, onOpen }: Props) => (
   <div data-artifact-row={link.artifactId} className="flex min-w-0 flex-col gap-0.5">
     <span className="flex min-w-0 items-center gap-tight text-meta">
       <Chip
@@ -41,7 +42,7 @@ export const AutoArtifactRow = ({ link, onOpen }: Props) => (
         </Button>
       )}
     </span>
-    {link.lead === null ? null : (
+    {link.lead === null || isLeadHidden ? null : (
       <TruncatedText as="p" className="min-w-0 text-meta text-muted-foreground" tooltip={link.lead}>
         {shortPathsOf({ text: link.lead })}
       </TruncatedText>

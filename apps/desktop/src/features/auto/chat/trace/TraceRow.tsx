@@ -1,8 +1,10 @@
-import { useContext, type ReactNode } from 'react';
+import { useContext } from 'react';
 import type { EstimateKey } from '@goodboy/core/estimates';
 import type { AutoDelegation } from '@goodboy/db';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { ICON_SIZE, InteractiveRow, cn } from '@goodboy/ui';
+import { AutoArtifactRow } from '../AutoArtifactRow';
+import type { ArtifactLinkModel } from '../artifactLinksOf';
 import { ObjectMenuArea } from '../../../actions/ObjectMenuArea';
 import { agentKindPalette } from '../../../session/agent-kind';
 import { agentCardOf } from '../agentCardOf';
@@ -28,8 +30,9 @@ type Props = {
   readonly isNotOk: boolean;
   readonly waitText: string;
   readonly estimateKey: EstimateKey | null;
+  readonly artifacts: ReadonlyArray<ArtifactLinkModel>;
   readonly onOpen: (agentId: AgentId) => void;
-  readonly children?: ReactNode;
+  readonly onOpenArtifact: (artifactId: string) => void;
 };
 
 export const TraceRow = ({
@@ -42,8 +45,9 @@ export const TraceRow = ({
   isNotOk,
   waitText,
   estimateKey,
+  artifacts,
   onOpen,
-  children,
+  onOpenArtifact,
 }: Props) => {
   const lines = agentCardOf({ card });
   const rowState = agentRowStateOf({ card });
@@ -126,7 +130,7 @@ export const TraceRow = ({
               {fact === null ? null : (
                 <span
                   data-trace-fact=""
-                  className="min-w-0 break-words text-meta text-muted-foreground"
+                  className="line-clamp-2 min-w-0 break-words text-meta text-muted-foreground"
                 >
                   {shortPathsOf({ text: fact })}
                 </span>
@@ -135,7 +139,15 @@ export const TraceRow = ({
           </InteractiveRow>
         </ObjectMenuArea>
       </div>
-      {children}
+      {artifacts.length === 0 ? null : (
+        <ul aria-label="Artifacts" className="flex min-w-0 flex-col gap-1">
+          {artifacts.map((link) => (
+            <li key={link.artifactId} className="min-w-0">
+              <AutoArtifactRow link={link} isLeadHidden={fact !== null} onOpen={onOpenArtifact} />
+            </li>
+          ))}
+        </ul>
+      )}
     </TraceFrame>
   );
 };

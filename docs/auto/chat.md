@@ -214,12 +214,13 @@ plan's agents). The trace numbers nothing itself.
   time and cost at the right (`traceCountsOf`, `familyActiveTime`,
   `spendTextOf`). Each agent is a 28px round node holding its role icon, 8px
   from its text (`TraceRow`, `TraceNode`). A done agent has a green ring and
-  rail, a running one a filled info node, a waiting one a dashed node, a failed
+  rail, a running one a filled info node, a waiting one a dashed node with a clock icon (the plan stores no role, so none is guessed), a failed
   one a danger node, and needs you and stopped use their own tones. The state
   word at the right always says it, so colour is never the only sign.
 - Line 1 is the role (`text-ui text-strong`, the strongest text of the row), the muted model and the state word with its clock. Line 2
-  is the task and wraps. Line 3 is the result, the reason or the ask, shown only
-  when it exists. A file path shortens to its file name (`shortPathsOf`). A
+  is the task and wraps. Line 3 is the result, the reason or the ask, at most two lines, shown only
+  when it exists; an artifact chip under it then shows no second sentence, and
+  with no result the chip's own lead takes its place. A file path shortens to its file name (`shortPathsOf`). A
   waiting agent says **Waits for Implementer** only when the stored step order
   has an unfinished earlier step (`traceWaitsForOf`), otherwise **Waiting**.
   Agents of the same step run side by side and no order is invented.
@@ -232,7 +233,7 @@ plan's agents). The trace numbers nothing itself.
   stored).
 - The trace sits where its first agent's batch was launched, as the cards do
   (`traceInsertionOf`), and takes the plan approval line of its replies.
-- While an agent runs, the live row of the dock is the one strip above the composer (`DockLiveLine`). **Open plan** (a settled plan) and **See notes** (notes changed) sit in it as quiet actions before **Show in chat** (`ConversationStop.extras`); when nothing runs, **Notes updated** shows alone (`AutoDockNotes`). A plan that needs approval, a question and the next step keep their own block. It says **Implementer is working, 1 of 3 done**, or **2 agents working, 1 of 10 done** (`traceNowOf`, `autoDockStopOf`) with **Show in chat**
+- While an agent runs, the live row of the dock is the one strip above the composer (`DockLiveLine`). **Open plan** (a settled plan) and **See notes** (notes changed) sit in it as quiet actions before **Show in chat** (`ConversationStop.extras`). Below 32rem of strip width (a container rule, not the window) the three fold into one **More actions** menu; **Stop run** and the state text always stay; when nothing runs, **Notes updated** shows alone (`AutoDockNotes`). A plan that needs approval, a question and the next step keep their own block. It says **Implementer is working, 1 of 3 done**, or **2 agents working, 1 of 10 done** (`traceNowOf`, `autoDockStopOf`) with **Show in chat**
   (`ConversationStop.show`, `scrollToTrace`) beside **Stop run**.
 
 ## The dock

@@ -4,7 +4,6 @@ import type { InsertionReply } from '../../../../../shared/types/transcriptInser
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import { WorkTimeContext, familyActiveTime } from '../../../../workTreeModel/workTimeSource';
 import { formatActiveTime } from '../../../../workTreeModel/workTime';
-import { AutoArtifactRow } from '../../AutoArtifactRow';
 import { agentEstimateKeyOf } from '../../agentEstimateKeyOf';
 import { useAgentSpendById } from '../../../../../shared/hooks/useAgentSpendById';
 import { spendTextOf } from '../../../../../shared/utils/spendTextOf';
@@ -142,18 +141,10 @@ export const AutoTrace = ({
               isNotOk={node.state === 'notOk'}
               waitText={waitText}
               estimateKey={agentEstimateKeyOf({ delegation: node.delegation, card: node.card })}
+              artifacts={artifacts}
               onOpen={onOpenChild}
-            >
-              {artifacts.length === 0 ? null : (
-                <ul aria-label="Artifacts" className="flex min-w-0 flex-col gap-1">
-                  {artifacts.map((link) => (
-                    <li key={link.artifactId} className="min-w-0">
-                      <AutoArtifactRow link={link} onOpen={onOpenArtifact} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </TraceRow>
+              onOpenArtifact={onOpenArtifact}
+            />
           );
         })}
       </ol>

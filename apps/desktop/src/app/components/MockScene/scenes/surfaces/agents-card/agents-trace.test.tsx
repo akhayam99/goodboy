@@ -101,6 +101,13 @@ describe('the agents trace scenes', () => {
     expect(container.querySelector('[data-trace-planned="21"]')).not.toBeNull();
     expect(container.querySelector('[data-trace-incoming]')).toBeNull();
     screen.getByRole('button', { name: /Open report Rounding map/ });
+    const artifact = container.querySelector('[data-artifact-row]');
+    expect(artifact?.querySelector('p')).toBeNull();
+    expect(container.querySelectorAll('[data-trace-row] [data-trace-fact]').length).toBeGreaterThan(
+      0,
+    );
+    const planned = container.querySelector('[data-trace-planned="21"] [data-trace-node]');
+    expect(planned?.querySelector('svg')).not.toBeNull();
   });
 
   it.each([

@@ -1,3 +1,5 @@
+import { ICON_SIZE } from '@goodboy/ui';
+import { Clock } from '@goodboy/ui/icons';
 import { TraceFrame } from './TraceFrame';
 import { TraceNode } from './TraceNode';
 import type { TraceNode as TraceNodeModel, TraceRailPosition } from './traceTypes';
@@ -11,7 +13,11 @@ type Props = {
 export const TracePlannedRow = ({ node, position, waitText }: Props) => (
   <TraceFrame
     position={position}
-    mark={<TraceNode state="queued">{null}</TraceNode>}
+    mark={
+      <TraceNode state="queued">
+        <Clock size={ICON_SIZE.row} aria-hidden />
+      </TraceNode>
+    }
     dataAttributes={{ 'data-trace-planned': node.step.label }}
   >
     <div className="flex min-w-0 items-baseline gap-tight">

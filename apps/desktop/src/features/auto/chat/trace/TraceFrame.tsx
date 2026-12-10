@@ -26,6 +26,6 @@ export const TraceFrame = ({ position, mark, isDone = false, dataAttributes, chi
       />
     )}
     <span className="flex h-7 items-center justify-center">{mark}</span>
-    <div className="flex min-w-0 flex-col gap-1">{children}</div>
+    <div className="flex min-w-0 flex-col gap-tight">{children}</div>
   </li>
 );
