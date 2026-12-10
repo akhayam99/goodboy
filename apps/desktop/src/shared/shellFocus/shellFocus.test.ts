@@ -28,6 +28,7 @@ vi.mock('../lib/db', async () => (await import('../../store/storyHarness')).dbLi
 import { closeSlot } from '../../app/hooks/useAppShortcuts/closeSlot';
 import { toggleTerminalDock } from '../../features/terminal/toggleTerminalDock';
 import { focusShellPanel } from './focusShellPanel';
+import { moveKeyboardToCell } from './moveKeyboardToCell';
 import { splitShellColumn } from './splitShellColumn';
 import { stepPanelFocus } from './stepPanelFocus';
 import { toggleMaximizeShellPanel } from './toggleMaximizeShellPanel';
@@ -222,5 +223,83 @@ describe('the maximize key', () => {
     toggleMaximizeShellPanel({});
 
     expect(store.getState().maximizedDock ?? null).toBeNull();
+  });
+});
+
+const OTHER_ID = brandId<SessionId>({ value: 'session-beside' });
+
+const splitStage = (): WorkspaceId => {
+  const workspaceId = brandId<WorkspaceId>({ value: 'workspace-harborline' });
+  store.setState({
+    currentWorkspaceId: workspaceId,
+    sessions: [aSession({ id: SESSION_ID }), aSession({ id: OTHER_ID })],
+    shellStageMaximized: {},
+    shellStage: {
+      [workspaceId]: {
+        kind: 'split',
+        axis: 'row',
+        weights: [0.5, 0.5],
+        children: [
+          { kind: 'leaf', id: SESSION_ID },
+          { kind: 'leaf', id: OTHER_ID },
+        ],
+      },
+    },
+  });
+  return workspaceId;
+};
+
+describe('the sessions side by side and the keyboard', () => {
+  it('maximizes the session in front wherever the cursor is, then restores it', () => {
+    const workspaceId = splitStage();
+
+    toggleMaximizeShellPanel({});
+    expect(store.getState().shellStageMaximized[workspaceId]).toBe(SESSION_ID);
+
+    toggleMaximizeShellPanel({});
+    expect(store.getState().shellStageMaximized[workspaceId] ?? null).toBeNull();
+  });
+
+  it('closes the session in front with cmd shift W, not the drawer beside it', async () => {
+    splitStage();
+    store.getState().openDrawer(PLAN);
+    focusShellPanel({ key: 'page' });
+    const closeStageCell = vi.fn(async () => ({ isDone: true, sentence: null }));
+    const closeDrawer = vi.fn();
+    const closeDrawerEntry = vi.fn();
+    store.setState({ closeStageCell, closeDrawer, closeDrawerEntry });
+
+    closeSlot({});
+
+    await vi.waitFor(() => expect(closeStageCell).toHaveBeenCalledTimes(1));
+    expect(closeStageCell.mock.calls[0]?.[0]).toMatchObject({ sessionId: SESSION_ID });
+    expect(closeDrawer).not.toHaveBeenCalled();
+    expect(closeDrawerEntry).not.toHaveBeenCalled();
+  });
+
+  it('leaves the sessions alone while a tool has the focus', () => {
+    const workspaceId = splitStage();
+    store.getState().openDrawer(TERMINAL);
+    focusShellPanel({ key: 'terminal' });
+
+    toggleMaximizeShellPanel({});
+
+    expect(store.getState().shellStageMaximized[workspaceId] ?? null).toBeNull();
+    expect(store.getState().maximizedDock).toBe('terminal');
+  });
+
+  it('takes the keyboard out of the old cell, and leaves a field outside the cells alone', () => {
+    document.body.innerHTML = `
+      <input id="outside" />
+      <div tabindex="-1" data-pane-cell="${SESSION_ID}"><input id="inside" /></div>
+      <div tabindex="-1" data-pane-cell="${OTHER_ID}"></div>`;
+
+    document.querySelector<HTMLElement>('#inside')?.focus();
+    moveKeyboardToCell({ sessionId: OTHER_ID });
+    expect(document.activeElement?.getAttribute('data-pane-cell')).toBe(OTHER_ID);
+
+    document.querySelector<HTMLElement>('#outside')?.focus();
+    moveKeyboardToCell({ sessionId: SESSION_ID });
+    expect(document.activeElement?.id).toBe('outside');
   });
 });

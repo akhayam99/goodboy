@@ -34,6 +34,7 @@ export const StageSurface = ({ sessionId, isFocused, isVisible, isCell, style, l
       data-pane-focused={isCell && isFocused ? '' : undefined}
       role={isCell ? 'group' : undefined}
       aria-label={isCell ? label : undefined}
+      tabIndex={isCell ? -1 : undefined}
       style={style}
       onPointerDownCapture={() => {
         if (isCell && !isFocused) {
@@ -44,7 +45,7 @@ export const StageSurface = ({ sessionId, isFocused, isVisible, isCell, style, l
         'absolute',
         !isVisible && 'hidden',
         isVisible && !isCell && 'inset-0',
-        isCell && 'overflow-clip rounded-frame border bg-background',
+        isCell && 'overflow-clip rounded-frame border bg-background outline-none',
         isCell && (isFocused ? 'border-focus-ring' : 'border-frame-edge'),
       )}
     >

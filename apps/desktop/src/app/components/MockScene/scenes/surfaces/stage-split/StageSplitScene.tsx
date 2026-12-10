@@ -38,6 +38,7 @@ export const StageSplitScene = ({ layout, theme }: Props) => {
     const tree = treeOfLayout({ layout, firstId: SESSION.id });
     const state = useAppStore.getState();
     useAppStore.setState({
+      navigate: useAppStore.getInitialState().navigate,
       currentSessionId: SESSION.id,
       sessionPins: {
         ...state.sessionPins,
