@@ -4,20 +4,28 @@ import type { TraceRailPosition } from './traceTypes';
 
 type Props = {
   readonly position: TraceRailPosition;
+  readonly mark: ReactNode;
+  readonly isDone?: boolean;
   readonly dataAttributes?: Readonly<Record<`data-${string}`, string>>;
   readonly children: ReactNode;
 };
 
-const RAIL = 'absolute left-5 w-px -translate-x-1/2 bg-border-soft';
-
-export const TraceFrame = ({ position, dataAttributes, children }: Props) => (
-  <li {...dataAttributes} className="relative flex min-w-0 flex-col gap-0.5">
-    {position === 'first' || position === 'only' ? null : (
-      <span aria-hidden data-trace-rail="up" className={cn(RAIL, 'top-0 h-3')} />
-    )}
+export const TraceFrame = ({ position, mark, isDone = false, dataAttributes, children }: Props) => (
+  <li
+    {...dataAttributes}
+    className="relative grid min-w-0 grid-cols-[1.75rem_minmax(0,1fr)] gap-x-tight"
+  >
     {position === 'last' || position === 'only' ? null : (
-      <span aria-hidden data-trace-rail="down" className={cn(RAIL, 'top-5 bottom-0')} />
+      <span
+        aria-hidden
+        data-trace-rail={isDone ? 'done' : 'plain'}
+        className={cn(
+          'absolute top-8 -bottom-4 left-[13px] w-0.5 rounded-full',
+          isDone ? 'bg-success-edge' : 'bg-border-soft',
+        )}
+      />
     )}
-    {children}
+    <span className="flex h-7 items-center justify-center">{mark}</span>
+    <div className="flex min-w-0 flex-col gap-1">{children}</div>
   </li>
 );

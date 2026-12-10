@@ -51,6 +51,10 @@ agents-trace-3-finished-dark
 agents-trace-3-finished-light
 agents-trace-3-running-dark
 agents-trace-3-running-light
+agents-trace-asking-dark
+agents-trace-asking-light
+agents-trace-failed-dark
+agents-trace-failed-light
 agents-trace-owner-dark
 agents-trace-owner-light
 archived-work-merged-dark

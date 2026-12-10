@@ -21,6 +21,8 @@ import { composerPlaceholderOf } from '../composerPlaceholderOf';
 import { useAutoTreeActions } from '../useAutoTreeActions';
 import { useCommentRunQuote } from '../../hooks/useCommentRunQuote';
 import { scrollToTrace } from '../trace/scrollToTrace';
+import { SentWorkLine } from '../SentWorkLine';
+import { sentWorkOf } from '../sentWorkOf';
 import { traceInsertionOf } from '../trace/traceInsertionOf';
 import { traceSegmentsOf } from '../trace/traceSegmentsOf';
 import { traceNowOf } from '../trace/traceNowOf';
@@ -107,7 +109,12 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
         onOpenArtifact: openArtifact,
       }),
     );
-    const lines = [...(commentQuote === null ? [] : [commentQuote]), ...traces, ...cards];
+    const sent = sentWorkOf({ view, agents }).map((work): TranscriptInsertion => ({
+      key: work.key,
+      beforeMs: work.beforeMs,
+      node: <SentWorkLine work={work} onOpen={openChild} />,
+    }));
+    const lines = [...(commentQuote === null ? [] : [commentQuote]), ...traces, ...cards, ...sent];
     const tail: TranscriptInsertion = {
       key: `auto-tail-${view.tree.id}`,
       beforeMs: null,

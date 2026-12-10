@@ -209,35 +209,34 @@ plan's agents). The trace numbers nothing itself.
   yet reads "starting" only once it is approved or the level is run
   (`isAutoPlanStartedOf`); while you ask for changes or a revision failed it
   still reads "waiting for approval".
-- The block is one vertical trace: one node per agent, a thin line joining the
-  nodes, and the node dot carries the state (a running agent pulses through
-  `StateDot`, a step with no agent yet is a hollow dot). Every row, the waiting
-  steps and the Lead line included, sits on the same fixed grid
-  (`FitColumns` over `TRACE_COLUMNS`, drawn by `TraceGridRow`): dot 16, step 28,
-  role 96, line (the rest, 200 at least), model 120, time 112, cost 48 and
-  state word 72. A column that does not fit is dropped by priority (model, then
-  cost, time, role, step, state word), never squeezed. Numbers are tabular. The
-  line (`agentRowLineOf`: the task while it runs, the result once done) is the
-  one `text-ui` text of a row and everything else is `text-meta`. A file path in
-  the line shortens to its file name (`shortPathsOf`) and the tooltip keeps the
-  full text.
-- What an agent produced hangs under its own node (`TraceHang`), indented to the
-  line column: first **from step 19:** and the first note, else the `said`, of
-  the step that finished (`TraceIncomingLine`), then its artifacts as chips. It
-  shows once the agent has started, and a handoff is never its own line. A
-  changed `planChange` is one Lead line. Each row opens its agent
-  (`TraceRow`, [children.md](children.md)) with a visible focus ring and the
+- The block is one card (`AutoTrace`) with a header and a vertical rail. The
+  header says **3 agents**, **1 of 3 done** (and **1 failed**), and the total
+  time and cost at the right (`traceCountsOf`, `familyActiveTime`,
+  `spendTextOf`). Each agent is a 28px round node holding its role icon, 8px
+  from its text (`TraceRow`, `TraceNode`). A done agent has a green ring and
+  rail, a running one a filled info node, a waiting one a dashed node, a failed
+  one a danger node, and needs you and stopped use their own tones. The state
+  word at the right always says it, so colour is never the only sign.
+- Line 1 is the role, the muted model and the state word with its clock. Line 2
+  is the task and wraps. Line 3 is the result, the reason or the ask, shown only
+  when it exists. A file path shortens to its file name (`shortPathsOf`). A
+  waiting agent says **Waits for Implementer** only when the stored step order
+  has an unfinished earlier step (`traceWaitsForOf`), otherwise **Waiting**.
+  Agents of the same step run side by side and no order is invented.
+- What an agent received hangs under its own node: **from step 19:** and the
+  first note, else the `said`, of the step that finished (`TraceIncomingLine`),
+  then its artifacts as chips. A changed `planChange` is one Lead line. Each row
+  opens its agent ([children.md](children.md)) with a visible focus ring and the
   same menu.
 - Fold by state (`traceFoldOf`): up to 5 agents all stay open. Past 5, a run of
-  done steps folds into one row with a mini bar, and later waiting steps into
-  another. The running nodes, the next waiting step and a not ok
-  stay open; a not ok folds once a later step finished after it settled. A
-  finished run folds into its head and one row. A row you open stays open in that
-  window only (`useState`, never stored).
+  done steps folds into one row, and later waiting steps into another. The
+  running nodes, the next waiting step and a not ok stay open; a not ok folds
+  once a later step finished after it settled. A finished run folds into one
+  row. A row you open stays open in that window only (`useState`, never
+  stored).
 - The trace sits where its first agent's batch was launched, as the cards do
   (`traceInsertionOf`), and takes the plan approval line of its replies.
-- While an agent runs, the live row of the dock says **Now: step 7 of 10 · 2
-  running** (`traceNowOf`, `autoDockStopOf`) with **Show in chat**
+- While an agent runs, the live row of the dock is the one strip above the composer. It says **Implementer is working, 1 of 3 done**, or **2 agents working, 1 of 10 done** (`traceNowOf`, `autoDockStopOf`) with **Show in chat**
   (`ConversationStop.show`, `scrollToTrace`) beside **Stop run**.
 
 ## The dock

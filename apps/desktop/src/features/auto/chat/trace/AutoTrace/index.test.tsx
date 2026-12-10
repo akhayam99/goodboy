@@ -80,9 +80,15 @@ type NodesParams = {
 const nodesOf = ({ container }: NodesParams): number =>
   container.querySelectorAll('[data-agents-row]').length;
 
+const stateOf = ({ container, key }: { readonly container: HTMLElement; readonly key: string }) =>
+  container
+    .querySelector(`[data-trace-row="delegation-${key}"]`)
+    ?.querySelector('[data-trace-node]')
+    ?.getAttribute('data-trace-node');
+
 describe('AutoTrace', () => {
-  it('draws three agents open, and shows what the first handed over on the node that received it', () => {
-    renderTrace({
+  it('draws one node per agent, each with the state of its agent, and the header counts', () => {
+    const { container } = renderTrace({
       delegations: [
         aStep({ key: 'a', step: '1', at: 1_000, notes: ['the cause and its line'] }),
         aStep({ key: 'b', step: '2', at: 2_000, state: 'running' }),
@@ -90,29 +96,98 @@ describe('AutoTrace', () => {
       ],
     });
 
-    const block = screen.getByRole('group', { name: 'Chain' });
-    within(block).getByText('from step 1:');
-    within(block).getByText('the cause and its line');
-    expect(within(block).queryByText(/^to 2/)).toBeNull();
-    within(block).getByText('3 agents · 1 done · 1 running · 1 waiting');
+    const block = screen.getByRole('region', { name: 'Chain' });
+    within(block).getByText('3 agents');
+    within(block).getByText('1 of 3 done');
+    expect(stateOf({ container, key: 'a' })).toBe('done');
+    expect(stateOf({ container, key: 'b' })).toBe('running');
+    expect(stateOf({ container, key: 'c' })).toBe('queued');
   });
 
-  it('shows a planned step with no agent yet as a waiting line, and the step number on the row of a running agent', () => {
+  it('shows what the first handed over under the agent that received it', () => {
+    const { container } = renderTrace({
+      delegations: [
+        aStep({ key: 'a', step: '1', at: 1_000, notes: ['the cause'] }),
+        aStep({ key: 'b', step: '2', at: 2_000, state: 'running' }),
+      ],
+    });
+
+    const receiving = container.querySelector('[data-trace-row="delegation-b"]');
+    expect(receiving?.querySelector('[data-trace-incoming]')?.textContent).toBe(
+      'from step 1:the cause',
+    );
+    expect(
+      container
+        .querySelector('[data-trace-row="delegation-a"]')
+        ?.querySelector('[data-trace-incoming]'),
+    ).toBeNull();
+  });
+
+  it('says who a waiting agent waits for from the stored step order, and only Waiting when none is stored', () => {
+    const { container } = renderTrace({
+      delegations: [
+        aStep({ key: 'a', step: '1', at: 1_000, state: 'running' }),
+        aStep({ key: 'b', step: '2', at: 2_000, state: 'accepted' }),
+      ],
+    });
+
+    const waiting = container.querySelector('[data-trace-row="delegation-b"]');
+    expect(waiting?.querySelector('[data-agents-state]')?.textContent).toMatch(/^Waits for \w+/);
+    expect(
+      container
+        .querySelector('[data-trace-row="delegation-a"]')
+        ?.querySelector('[data-agents-state]')?.textContent,
+    ).not.toMatch(/^Waits for/);
+  });
+
+  it('shows two agents of the same step both running and never invents an order between them', () => {
+    const { container } = renderTrace({
+      delegations: [
+        aStep({ key: 'a', step: '1', at: 1_000, state: 'running' }),
+        aStep({ key: 'b', step: '1', at: 1_001, state: 'running' }),
+      ],
+    });
+
+    expect(stateOf({ container, key: 'a' })).toBe('running');
+    expect(stateOf({ container, key: 'b' })).toBe('running');
+  });
+
+  it('counts a failed agent in the header and names it in words, not by colour alone', () => {
+    const { container } = renderTrace({
+      delegations: [
+        aStep({ key: 'a', step: '1', at: 1_000 }),
+        aStep({
+          key: 'bad',
+          step: '2',
+          at: 2_000,
+          verdict: 'not_ok',
+          needs: 'a fix in pricing.ts',
+        }),
+      ],
+    });
+
+    screen.getByText('1 of 2 done, 1 failed');
+    expect(stateOf({ container, key: 'bad' })).toBe('failed');
+    expect(
+      container.querySelector('[data-trace-row="delegation-bad"] [data-agents-state]')?.textContent,
+    ).toContain('Not ok');
+  });
+
+  it('shows a planned step with no agent yet as a dashed node with its wait text', () => {
     const { container } = renderTrace({
       planSteps: [
         { id: '1', title: 'First part' },
         { id: '2', title: 'Second part' },
-        { id: '3', title: 'Third part' },
       ],
-      delegations: [
-        { ...aStep({ key: 'a', step: '1', at: 1_000, state: 'running', planRevision: 1 }) },
-      ],
+      delegations: [aStep({ key: 'a', step: '1', at: 1_000, state: 'running', planRevision: 1 })],
     });
 
-    screen.getByText('Plan v1');
-    expect(container.querySelector('[data-trace-planned="2"]')).not.toBeNull();
-    expect(container.querySelector('[data-trace-planned="3"]')).not.toBeNull();
-    expect(container.querySelectorAll('[data-agents-step]')).toHaveLength(1);
+    const planned = container.querySelector('[data-trace-planned="2"]');
+    expect(planned?.querySelector('[data-trace-node]')?.getAttribute('data-trace-node')).toBe(
+      'queued',
+    );
+    expect(planned?.textContent).toContain('Second part');
+    expect(planned?.textContent).toMatch(/Wait/);
   });
 
   it('folds done steps past five agents and opens them with Show', () => {
@@ -129,38 +204,25 @@ describe('AutoTrace', () => {
     expect(nodesOf({ container })).toBe(3);
   });
 
-  it('keeps a not ok open and opens the agent from its node', () => {
+  it('opens the agent from its node by keyboard-reachable button', () => {
     const onOpenChild = vi.fn();
     const { container } = renderTrace({
       onOpenChild,
       delegations: [
-        ...Array.from({ length: 5 }, (_, i) =>
-          aStep({ key: `d${i}`, step: String(i + 1), at: (i + 1) * 1_000 }),
-        ),
-        aStep({
-          key: 'bad',
-          step: '6',
-          at: 6_000,
-          verdict: 'not_ok',
-          needs: 'a fix in pricing.ts',
-        }),
-        aStep({ key: 'run', step: '7', at: 7_000, state: 'running' }),
+        aStep({ key: 'a', step: '1', at: 1_000 }),
+        aStep({ key: 'run', step: '2', at: 2_000, state: 'running' }),
       ],
     });
 
-    const node = container.querySelector<HTMLElement>('[data-agents-row="delegation-bad"]');
+    const node = container.querySelector<HTMLElement>('[data-agents-row="delegation-a"]');
     if (node === null) {
-      throw new Error('the not ok node was expected');
+      throw new Error('the node was expected');
     }
-    within(node).getByText('6');
-    const open = within(node).getByRole('button', { name: /^Open / });
-    expect(open.getAttribute('aria-label')).toContain('not ok');
-    expect(within(node).queryByRole('button', { name: 'Transcript' })).toBeNull();
-    fireEvent.click(open);
-    expect(onOpenChild).toHaveBeenCalledWith('agent-bad');
+    fireEvent.click(within(node).getByRole('button', { name: /^Open / }));
+    expect(onOpenChild).toHaveBeenCalledWith('agent-a');
   });
 
-  it('folds a finished run into its head and one row, with Done', () => {
+  it('folds a finished run into one row and opens it with Show steps', () => {
     const { container } = renderTrace({
       phase: 'done',
       delegations: Array.from({ length: 7 }, (_, i) =>
@@ -168,20 +230,10 @@ describe('AutoTrace', () => {
       ),
     });
 
-    screen.getByText('Done');
+    screen.getByText('7 of 7 done');
     expect(nodesOf({ container })).toBe(0);
     fireEvent.click(screen.getByRole('button', { name: 'Show steps' }));
     expect(nodesOf({ container })).toBe(7);
-  });
-
-  it('does not say Done between steps while the run still works', () => {
-    renderTrace({
-      delegations: Array.from({ length: 7 }, (_, i) =>
-        aStep({ key: `d${i}`, step: String(i + 1), at: (i + 1) * 1_000 }),
-      ),
-    });
-
-    expect(screen.queryByText('Done')).toBeNull();
   });
 
   it('scrolls to the block of its tree from the dock', () => {
@@ -215,67 +267,7 @@ describe('AutoTrace', () => {
     expect(screen.getAllByText(/work \d/).length).toBe(8);
   });
 
-  it('counts the waiting steps of a plan in its agents', () => {
-    renderTrace({
-      delegations: [
-        aStep({ key: 'a', step: '1', planRevision: 1 }),
-        aStep({ key: 'b', step: '2', planRevision: 1, state: 'running' }),
-      ],
-      planSteps: Array.from({ length: 5 }, (_, n) => ({
-        id: String(n + 1),
-        title: `work ${n + 1}`,
-      })),
-    });
-
-    screen.getByText(/5 agents/);
-  });
-
-  it('puts every row of the block on the same column tracks', () => {
-    const { container } = renderTrace({
-      planSteps: [
-        { id: '1', title: 'First part' },
-        { id: '2', title: 'Second part' },
-        { id: '3', title: 'Third part' },
-      ],
-      delegations: [
-        aStep({ key: 'a', step: '1', at: 1_000, planRevision: 1 }),
-        aStep({ key: 'b', step: '2', at: 2_000, state: 'running', planRevision: 1 }),
-      ],
-    });
-
-    const sequences = Array.from(container.querySelectorAll('[data-fit-row]')).map((row) =>
-      Array.from(row.querySelectorAll('[data-trace-cell]'))
-        .map((cell) => cell.getAttribute('data-trace-cell'))
-        .join(','),
-    );
-    const templates = new Set(
-      Array.from(container.querySelectorAll<HTMLElement>('[data-fit-row]')).map(
-        (row) => row.style.gridTemplateColumns,
-      ),
-    );
-    expect(sequences).toHaveLength(3);
-    expect(new Set(sequences).size).toBe(1);
-    expect(templates.size).toBe(1);
-  });
-
-  it('hangs the handoff under the receiving node, indented to the line column', () => {
-    const { container } = renderTrace({
-      delegations: [
-        aStep({ key: 'a', step: '1', at: 1_000, notes: ['the cause'] }),
-        aStep({ key: 'b', step: '2', at: 2_000, state: 'running' }),
-      ],
-    });
-
-    const receiving = container.querySelector('[data-agents-row="delegation-b"]');
-    const hang = receiving?.parentElement?.querySelector('[data-trace-hang]');
-    expect(hang?.textContent).toBe('from step 1:the cause');
-    expect(hang?.querySelector<HTMLElement>('div')?.style.gridColumn).toBe('4 / -1');
-    expect(container.querySelector('[data-agents-row="delegation-a"]')?.parentElement).not.toBe(
-      hang?.parentElement,
-    );
-  });
-
-  it('shortens a file path in the line to its file name and keeps the full text in the tooltip', () => {
+  it('shortens a file path in the task to its file name', () => {
     const { container } = renderTrace({
       delegations: [
         aStep({
@@ -291,21 +283,5 @@ describe('AutoTrace', () => {
     const row = container.querySelector('[data-agents-row="delegation-a"]');
     expect(row?.textContent).toContain('Rounded totals in round.ts once');
     expect(row?.textContent).not.toContain('packages/ledger-core');
-  });
-
-  it('draws a planned step with a hollow dot on the same grid', () => {
-    const { container } = renderTrace({
-      planSteps: [
-        { id: '1', title: 'First part' },
-        { id: '2', title: 'Second part' },
-      ],
-      delegations: [aStep({ key: 'a', step: '1', at: 1_000, state: 'running', planRevision: 1 })],
-    });
-
-    const planned = container.querySelector('[data-trace-planned="2"]');
-    expect(
-      planned?.querySelector('[data-trace-cell="mark"] [aria-label="Waiting"]'),
-    ).not.toBeNull();
-    expect(planned?.querySelector('[data-trace-cell="line"]')?.textContent).toBe('Second part');
   });
 });

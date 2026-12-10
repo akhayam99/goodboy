@@ -45,7 +45,6 @@ export const traceFoldOf = ({ items, openFolds, isFinished }: Params): ReadonlyA
       key: 'all',
       foldKind: 'all',
       label: traceFoldLabelOf({ foldKind: 'all', nodes: all, all, leadCount }),
-      bar: all.map((node) => node.state),
       isOpen,
     };
     return isOpen ? [...traceRowsOfItems({ items }), fold] : [fold];
@@ -70,7 +69,6 @@ export const traceFoldOf = ({ items, openFolds, isFinished }: Params): ReadonlyA
       key,
       foldKind: runKind,
       label: traceFoldLabelOf({ foldKind: runKind, nodes, all, leadCount: 0 }),
-      bar: nodes.map((node) => node.state),
       isOpen,
     };
     rows.push(

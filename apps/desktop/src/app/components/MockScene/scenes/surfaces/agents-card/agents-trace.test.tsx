@@ -68,8 +68,8 @@ const rowsOf = ({ container }: ContainerParams) => container.querySelectorAll('[
 const THEMES = ['dark', 'light'] as const;
 
 describe('the agents trace scenes', () => {
-  it('registers fourteen scenes, each in dark and light', () => {
-    expect(Object.keys(AGENTS_TRACE_SCENES)).toHaveLength(14);
+  it('registers twenty-two scenes, each in dark and light', () => {
+    expect(Object.keys(AGENTS_TRACE_SCENES)).toHaveLength(22);
     for (const [id, Scene] of Object.entries(AGENTS_TRACE_SCENES)) {
       expect(MOCK_SCENES[id]).toBe(Scene);
       expect(THEMES.some((theme) => id.endsWith(`-${theme}`))).toBe(true);
@@ -84,14 +84,14 @@ describe('the agents trace scenes', () => {
   ] as const)('draws %s as one block with %i agent rows', async (id, count) => {
     const { container } = mount({ id });
 
-    await screen.findByRole('group', { name: /Chain|Plan v1/ }, WAIT);
+    await screen.findByRole('region', { name: /Chain|Plan v1/ }, WAIT);
     expect(rowsOf({ container })).toHaveLength(count);
   });
 
-  it('draws the owner case on one grid, with the handoff hung under the receiving agent', async () => {
+  it('draws the owner case as one card, with the handoff hung under the receiving agent', async () => {
     const { container } = mount({ id: 'agents-trace-owner-dark' });
 
-    await screen.findByRole('group', { name: 'Plan v1' }, WAIT);
+    await screen.findByRole('region', { name: 'Plan v1' }, WAIT);
     const scout = container.querySelector('[data-agents-row][data-state="done"]');
     const implementer = container.querySelector('[data-agents-row][data-state="running"]');
     expect(scout?.textContent).toContain(
@@ -99,12 +99,41 @@ describe('the agents trace scenes', () => {
     );
     expect(scout?.textContent).not.toContain('packages/ledger-core');
     expect(container.querySelector('[data-trace-planned="21"]')).not.toBeNull();
-    const hang = implementer?.parentElement?.querySelector('[data-trace-incoming]');
-    expect(hang?.textContent).toMatch(/^from step 19:/);
-    const cells = [...container.querySelectorAll('[data-fit-row]')].map(
-      (row) => row.childElementCount,
+    expect(implementer?.parentElement?.querySelector('[data-trace-incoming]')?.textContent).toMatch(
+      /^from step 19:/,
     );
-    expect(new Set(cells.filter((count) => count > 0)).size).toBeLessThanOrEqual(2);
     screen.getByRole('button', { name: /Open report Rounding map/ });
+  });
+
+  it.each([
+    'lead-transcript-narrow-dark',
+    'lead-transcript-narrow-light',
+    'lead-transcript-wide-dark',
+    'lead-transcript-wide-light',
+  ] as const)(
+    'draws %s as a Lead chat with trace, sent work, edit row, tool rows and the strip',
+    async (id) => {
+      const { container } = mount({ id });
+
+      await screen.findByRole('region', { name: /Chain|Plan v1/ }, WAIT);
+      screen.getByText('Sent more work to');
+      expect(container.querySelector('[data-lead-edit]')).not.toBeNull();
+      expect(container.querySelector('[data-sent-work]')).not.toBeNull();
+      screen.getByText(/is working, 1 of 3 done/);
+      expect(container.querySelectorAll('[data-trace-node]')).toHaveLength(3);
+    },
+  );
+
+  it.each([
+    ['agents-trace-failed-dark', 'failed'],
+    ['agents-trace-failed-light', 'failed'],
+    ['agents-trace-asking-dark', 'needsYou'],
+    ['agents-trace-asking-light', 'needsYou'],
+  ] as const)('draws %s with a %s node and its state in words', async (id, state) => {
+    const { container } = mount({ id });
+
+    await screen.findByRole('region', { name: /Chain|Plan v1/ }, WAIT);
+    expect(container.querySelector(`[data-trace-node="${state}"]`)).not.toBeNull();
+    expect(container.querySelector(`[data-agents-state="${state}"]`)?.textContent).not.toBe('');
   });
 });

@@ -1,4 +1,4 @@
-import { Button, ICON_SIZE, TruncatedText } from '@goodboy/ui';
+import { Button, ICON_SIZE, Tooltip, TruncatedText } from '@goodboy/ui';
 import { DiffStatText } from '../../../../shared/components/DiffStatText';
 import { Pencil } from '@goodboy/ui/icons';
 import type { AgentId, SessionId } from '@goodboy/types';
@@ -36,26 +36,34 @@ export const LeadEditCard = ({ item, sessionId, agentId }: Props) => {
     navigate({ to: branchTabPlaceOf({ sessionId, mountId: item.mountId, tab: 'files' }) });
   };
   const path = leadEditPathOf({ files: item.files });
-  const summary = item.state === 'undone' ? `Undone: ${item.summary}` : item.summary;
+  const verb = item.state === 'undone' ? 'Undone' : 'Edited';
+  const detail = `${item.sha.slice(0, SHORT_SHA_LENGTH)} ${stateWord}: ${item.summary} on ${item.branch}`;
   return (
-    <div data-testid="lead-edit-card" data-lead-edit="" className="flex min-w-0 flex-col gap-1">
-      <div className="flex min-w-0 items-center gap-tight">
-        <Pencil size={ICON_SIZE.row} aria-hidden className="shrink-0 text-muted-foreground" />
-        <span className="flex min-w-0 flex-1 items-baseline gap-1">
+    <div
+      data-testid="lead-edit-card"
+      data-lead-edit=""
+      className="flex min-w-0 flex-wrap items-center gap-x-tight gap-y-1 text-meta text-muted-foreground"
+    >
+      <span className="flex min-w-0 flex-1 basis-48 items-center gap-tight">
+        <Pencil size={ICON_SIZE.row} aria-hidden className="shrink-0" />
+        <Tooltip content={detail}>
           <span data-lead-edit-name="" className="shrink-0 text-ui text-foreground">
-            {path.name}
+            {`${verb} ${path.name}`}
           </span>
-          {path.folder === '' ? null : (
-            <TruncatedText
-              data-lead-edit-folder=""
-              className="min-w-0 flex-1 text-meta text-faint-foreground"
-              tooltip={path.full}
-            >
-              {path.folder}
-            </TruncatedText>
-          )}
-        </span>
-        <span className="shrink-0 text-meta tabular-nums text-muted-foreground">
+        </Tooltip>
+        {path.folder === '' ? null : (
+          <TruncatedText
+            data-lead-edit-folder=""
+            className="min-w-0 flex-1 text-faint-foreground"
+            tooltip={path.full}
+          >
+            {path.folder}
+          </TruncatedText>
+        )}
+      </span>
+      <span className="flex flex-1 shrink-0 items-center justify-end gap-tight">
+        {item.state === 'pushed' ? <span className="shrink-0">Pushed</span> : null}
+        <span className="shrink-0 tabular-nums">
           <DiffStatText diff={{ additions: path.added, deletions: path.removed }} />
         </span>
         <span data-lead-edit-actions="" className="flex shrink-0 items-center gap-1">
@@ -82,18 +90,7 @@ export const LeadEditCard = ({ item, sessionId, agentId }: Props) => {
             </Button>
           ) : null}
         </span>
-      </div>
-      <div className="flex min-w-0 items-baseline gap-tight pl-6 text-meta text-muted-foreground">
-        <span className="shrink-0">{`${item.sha.slice(0, SHORT_SHA_LENGTH)} ${stateWord}`}</span>
-        <TruncatedText className="min-w-0 flex-1" tooltip={summary}>
-          {summary}
-        </TruncatedText>
-        <TruncatedText className="max-w-1/3 shrink-0 text-faint-foreground" tooltip={item.branch}>
-          {item.state === 'undone'
-            ? 'The commit was reverted. Nothing was pushed.'
-            : `on ${item.branch}`}
-        </TruncatedText>
-      </div>
+      </span>
     </div>
   );
 };

@@ -46,12 +46,12 @@ describe('DockLiveLine', () => {
   it('offers Show in chat beside Stop when the stop carries it', () => {
     const run = vi.fn();
     const stop = stopOf({
-      sentence: 'Now: step 7 of 10 · 2 running',
+      sentence: '2 agents working, 1 of 10 done',
       show: { label: 'Show in chat', run },
     });
     renderLine({ stop });
 
-    screen.getByText('Now: step 7 of 10 · 2 running');
+    screen.getByText('2 agents working, 1 of 10 done');
     fireEvent.click(screen.getByRole('button', { name: 'Show in chat' }));
     expect(run).toHaveBeenCalledOnce();
   });

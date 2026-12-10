@@ -157,7 +157,10 @@ const leadTelemetryOf = ({ phase }: Pick<FactsParams, 'phase'>): ReadonlyArray<T
     : [];
 
 const leadEventsOf = ({ phase }: Pick<FactsParams, 'phase'>): ReadonlyArray<TurnEvent> => {
-  const texts = phase === 'running' ? LEAD_BEFORE : [...LEAD_BEFORE, LEAD_FINAL];
+  const texts =
+    phase === 'running' || phase === 'asking' || phase === 'lead'
+      ? LEAD_BEFORE
+      : [...LEAD_BEFORE, LEAD_FINAL];
   const opening: TurnEvent = {
     kind: 'user_text',
     runId: LEAD_RUN,

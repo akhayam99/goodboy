@@ -20,9 +20,16 @@ type Props = {
   readonly phase: AgentsCardPhase;
   readonly theme: AgentsCardTheme;
   readonly variant?: AgentsCardVariant;
+  readonly width?: number;
 };
 
-export const AgentsCardScene = ({ count, phase, theme, variant = 'card' }: Props) => {
+export const AgentsCardScene = ({
+  count,
+  phase,
+  theme,
+  variant = 'card',
+  width = FRAME_WIDTH,
+}: Props) => {
   const [isReady, setIsReady] = useState(false);
   const scene = agentsCardVariantOf({ count, phase, variant });
   const agent = scene.agents.find((candidate) => candidate.id === AUTO_ROOT_ID) ?? null;
@@ -62,7 +69,7 @@ export const AgentsCardScene = ({ count, phase, theme, variant = 'card' }: Props
     return null;
   }
   return (
-    <div data-shot style={{ width: FRAME_WIDTH, height: FRAME_HEIGHT }}>
+    <div data-shot style={{ width, height: FRAME_HEIGHT }}>
       <div className="flex h-full min-h-0 flex-col bg-background p-4 text-foreground">
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-background ring-1 ring-border-soft">
           <AgentDetailPane

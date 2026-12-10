@@ -18,7 +18,8 @@ The agents the Lead starts now read as one trace, and a plan no longer shows up 
 
 ### Improved
 
-- The agents the Lead starts show as one trace with aligned columns, the handoff under the agent that receives it, and short file names. <!-- gb area=agents -->
+- The agents the Lead starts show as one card with a rail, a node per agent, who each waits for, and short file names. <!-- gb area=agents -->
+- The Lead says when it sent more work to an agent, and the strip above the composer says who is working. <!-- gb area=agents -->
 - A Lead edit keeps its file name, size and actions inside the column, and the Lead's replies share one left edge. <!-- gb area=agents -->
 
 ### Fixed

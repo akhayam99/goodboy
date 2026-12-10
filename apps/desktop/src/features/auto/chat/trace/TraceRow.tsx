@@ -1,21 +1,22 @@
-import { useContext } from 'react';
+import { useContext, type ReactNode } from 'react';
 import type { EstimateKey } from '@goodboy/core/estimates';
 import type { AutoDelegation } from '@goodboy/db';
 import type { AgentId, SessionId } from '@goodboy/types';
-import { InteractiveRow, TruncatedText, cn } from '@goodboy/ui';
+import { ICON_SIZE, InteractiveRow, cn } from '@goodboy/ui';
 import { ObjectMenuArea } from '../../../actions/ObjectMenuArea';
+import { agentKindPalette } from '../../../session/agent-kind';
 import { agentCardOf } from '../agentCardOf';
-import { agentRowLineOf } from '../agentRowLineOf';
 import { agentRowStateOf } from '../agentRowStateOf';
+import { agentStateWordToneOf } from '../agentStateWordToneOf';
 import { AgentsCardLinkContext } from '../AgentsCardLinkContext';
 import { AgentsCardModel } from '../AgentsCardModel';
-import { AgentsCardRoleMark } from '../AgentsCardRoleMark';
 import type { DelegationCardModel } from '../delegationCardOf';
 import { DelegationClock } from '../DelegationClock';
+import { plainTextOf } from '../plainTextOf';
 import { shortPathsOf } from '../shortPathsOf';
-import { TraceGridRow } from './TraceGridRow';
-import { TraceNodeMark } from './TraceNodeMark';
-import { TraceStateWord } from './TraceStateWord';
+import { TraceFrame } from './TraceFrame';
+import { TraceNode } from './TraceNode';
+import type { TraceRailPosition } from './traceTypes';
 
 type Props = {
   readonly sessionId: SessionId;
@@ -23,10 +24,12 @@ type Props = {
   readonly card: DelegationCardModel;
   readonly name: string;
   readonly revision: string | null;
-  readonly stepLabel: string;
+  readonly position: TraceRailPosition;
+  readonly isNotOk: boolean;
+  readonly waitText: string;
   readonly estimateKey: EstimateKey | null;
-  readonly costText: string | null;
   readonly onOpen: (agentId: AgentId) => void;
+  readonly children?: ReactNode;
 };
 
 export const TraceRow = ({
@@ -35,68 +38,102 @@ export const TraceRow = ({
   card,
   name,
   revision,
-  stepLabel,
+  position,
+  isNotOk,
+  waitText,
   estimateKey,
-  costText,
   onOpen,
+  children,
 }: Props) => {
   const lines = agentCardOf({ card });
-  const state = agentRowStateOf({ card });
-  const line = agentRowLineOf({ card, lines, state, name });
+  const rowState = agentRowStateOf({ card });
+  const state = rowState === 'done' && isNotOk ? 'failed' : rowState;
   const { linkedId, link } = useContext(AgentsCardLinkContext);
-  const word = revision ?? card.status.word;
+  const word =
+    state === 'queued'
+      ? waitText
+      : (revision ?? (state !== rowState ? 'Not ok' : card.status.word));
+  const fact =
+    state === 'done' || state === 'failed' || state === 'needsYou' || state === 'stopped'
+      ? plainTextOf({ text: lines.said ?? lines.needs })
+      : null;
+  const Icon = agentKindPalette({ kind: card.role }).icon;
   return (
-    <div
-      data-agents-row={delegation.id}
-      data-state={state}
-      data-linked={linkedId === delegation.id}
-      onMouseEnter={() => link({ id: delegation.id })}
-      onMouseLeave={() => link({ id: null })}
-      onFocus={() => link({ id: delegation.id })}
-      onBlur={() => link({ id: null })}
-      className={cn('min-w-0 rounded-lg data-[linked=true]:bg-hover')}
+    <TraceFrame
+      position={position}
+      isDone={state === 'done'}
+      mark={
+        <TraceNode state={state}>
+          <Icon size={ICON_SIZE.row} aria-hidden />
+        </TraceNode>
+      }
+      dataAttributes={{ 'data-trace-row': delegation.id }}
     >
-      <ObjectMenuArea
-        target={{ kind: 'agent', sessionId, agentId: card.childAgentId }}
-        anchorKey={`auto-child:${delegation.id}`}
+      <div
+        data-agents-row={delegation.id}
+        data-state={state}
+        data-linked={linkedId === delegation.id}
+        onMouseEnter={() => link({ id: delegation.id })}
+        onMouseLeave={() => link({ id: null })}
+        onFocus={() => link({ id: delegation.id })}
+        onBlur={() => link({ id: null })}
+        className="min-w-0 rounded-lg data-[linked=true]:bg-hover"
       >
-        <InteractiveRow
-          label={`Open ${name}, ${lines.verdict?.word ?? card.status.word}`}
-          isSelected={false}
-          onOpen={() => onOpen(card.childAgentId)}
-          radius="lg"
+        <ObjectMenuArea
+          target={{ kind: 'agent', sessionId, agentId: card.childAgentId }}
+          anchorKey={`auto-child:${delegation.id}`}
         >
-          <TraceGridRow
-            cells={{
-              mark: <TraceNodeMark state={state} label={card.status.word} />,
-              step: <span data-agents-step="">{stepLabel}</span>,
-              role: (
-                <>
-                  <AgentsCardRoleMark role={card.role} />
-                  <span className="min-w-0 truncate">{card.roleLabel}</span>
-                </>
-              ),
-              line: (
-                <TruncatedText isFocusable className="block text-ui text-foreground" tooltip={line}>
-                  {shortPathsOf({ text: line })}
-                </TruncatedText>
-              ),
-              model: (
-                <AgentsCardModel agentId={card.childAgentId} card={card} className="block w-full" />
-              ),
-              time: (
-                <DelegationClock
+          <InteractiveRow
+            label={`Open ${name}, ${lines.verdict?.word ?? card.status.word}`}
+            isSelected={false}
+            onOpen={() => onOpen(card.childAgentId)}
+            radius="lg"
+          >
+            <span className="flex min-w-0 flex-col gap-1">
+              <span className="flex min-w-0 items-baseline gap-tight">
+                <span className="shrink-0 text-ui text-foreground">{card.roleLabel}</span>
+                <AgentsCardModel
                   agentId={card.childAgentId}
-                  isLive={card.status.isLive}
-                  estimateKey={estimateKey}
+                  card={card}
+                  className="min-w-0 flex-1 truncate text-meta text-faint-foreground"
                 />
-              ),
-              cost: <span data-agents-cost="">{costText}</span>,
-              state: <TraceStateWord state={state} label={word} />,
-            }}
-          />
-        </InteractiveRow>
-      </ObjectMenuArea>
-    </div>
+                <span
+                  aria-hidden
+                  data-agents-state={state}
+                  className={cn(
+                    'flex shrink-0 items-baseline gap-1 text-meta',
+                    agentStateWordToneOf({ state }),
+                  )}
+                >
+                  {word}
+                  <DelegationClock
+                    agentId={card.childAgentId}
+                    isLive={card.status.isLive}
+                    estimateKey={estimateKey}
+                  />
+                </span>
+              </span>
+              <span
+                className={cn(
+                  'min-w-0 break-words text-ui',
+                  state === 'queued' ? 'text-muted-foreground' : 'text-foreground',
+                )}
+              >
+                {shortPathsOf({ text: name })}
+              </span>
+              {fact === null ? null : (
+                <span
+                  data-trace-fact=""
+                  className="min-w-0 break-words text-meta text-muted-foreground"
+                >
+                  {shortPathsOf({ text: fact })}
+                </span>
+              )}
+            </span>
+          </InteractiveRow>
+        </ObjectMenuArea>
+      </div>
+      {children}
+    </TraceFrame>
   );
 };

@@ -17,7 +17,7 @@ describe('autoDockStopOf', () => {
       total: 10,
       runningCount: 2,
       segmentKey: 'plan-a',
-      sentence: 'Now: step 7 of 10 · 2 running',
+      sentence: '2 agents working, 1 of 10 done',
     };
 
     const stop = autoDockStopOf({

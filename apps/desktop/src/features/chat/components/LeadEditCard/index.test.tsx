@@ -80,10 +80,8 @@ describe('LeadEditCard', () => {
   it('says what changed, where, and offers Undo while it is not pushed', () => {
     draw();
 
-    screen.getByText('docs: fix receive');
-    screen.getByText('README.md');
+    screen.getByText('Edited README.md');
     screen.getByText('+1 -1');
-    screen.getByText('on ak/webhook-docs');
     screen.getByRole('button', { name: 'Undo edit' });
   });
 
@@ -138,7 +136,7 @@ describe('LeadEditCard', () => {
   it('reads a pushed card from the stored event, with no Undo, after a remount', () => {
     draw({ item: { ...APPLIED, state: 'pushed', key: 'lead-edit-a1f3c9e-pushed' } });
 
-    screen.getByText('a1f3c9e Pushed');
+    screen.getByText('Pushed');
     expect(screen.queryByRole('button', { name: 'Undo edit' })).toBeNull();
     screen.getByRole('button', { name: 'Open in Changes' });
   });
@@ -160,7 +158,6 @@ describe('LeadEditCard', () => {
   it('shows the short sha as Committed and opens the existing Changes of that mount', () => {
     draw();
 
-    screen.getByText('a1f3c9e Committed');
     fireEvent.click(screen.getByRole('button', { name: 'Open in Changes' }));
 
     expect(navigate).toHaveBeenCalledTimes(1);
@@ -170,10 +167,8 @@ describe('LeadEditCard', () => {
   it('shows an undone edit with no Undo', () => {
     draw({ item: { ...APPLIED, state: 'undone', key: 'lead-edit-a1f3c9e-undone' } });
 
-    screen.getByText('Undone: docs: fix receive');
-    screen.getByText('The commit was reverted. Nothing was pushed.');
+    screen.getByText('Undone README.md');
     expect(screen.queryByRole('button', { name: 'Undo edit' })).toBeNull();
-    screen.getByText('a1f3c9e Undone');
   });
 
   it('keeps a very long path and branch inside its column: the folder cuts, the actions never shrink', () => {
@@ -192,7 +187,7 @@ describe('LeadEditCard', () => {
     });
 
     const card = container.querySelector('[data-lead-edit]');
-    expect(card?.querySelector('[data-lead-edit-name]')?.textContent).toBe('README.md');
+    expect(card?.querySelector('[data-lead-edit-name]')?.textContent).toBe('Edited README.md');
     expect(card?.querySelector('[data-lead-edit-folder]')?.textContent).toBe(
       'packages/notify-relay/src/webhooks/retry/idempotency/keys/by-message',
     );
