@@ -1,19 +1,24 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { brandId, type WorkspaceId } from '@goodboy/types';
+import {
+  brandId,
+  type IntegrationBinding,
+  type IntegrationBindingId,
+  type IntegrationCredentialId,
+  type IsoDateTime,
+  type WorkspaceId,
+} from '@goodboy/types';
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('@goodboy/db', async () =>
-  (await import('../../../../../store/storyHarness')).dbModuleMock(),
-);
-vi.mock('../../../../../shared/lib/db', async () =>
-  (await import('../../../../../store/storyHarness')).dbLibModuleMock(),
+vi.mock('@goodboy/db', async () => (await import('../../../../store/storyHarness')).dbModuleMock());
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).dbLibModuleMock(),
 );
 
 import {
@@ -21,9 +26,10 @@ import {
   importStore,
   resetStoryStore,
   type StoryStore,
-} from '../../../../../store/storyHarness';
-import type { NewTaskRow } from '../../../../inbox/newTaskRow';
-import { TaskRowsBody } from '.';
+} from '../../../../store/storyHarness';
+import type { NewTaskRow } from '../../../inbox/newTaskRow';
+import type { HomeFacts } from '../../hooks/useHomeFacts';
+import { TasksInbox } from '.';
 
 const WS = brandId<WorkspaceId>({ value: 'ws-harborline' });
 
@@ -43,6 +49,27 @@ const rowOf = ({
   isOpenable: true,
 });
 
+const FACTS: HomeFacts = {
+  isLoading: false,
+  workspaceId: WS,
+  hasSessions: true,
+  needsYou: [],
+  running: [],
+  counts: { needsYou: 0, open: 0, running: 0, review: 0 },
+  toFinish: 0,
+};
+
+const BINDING: IntegrationBinding = {
+  id: brandId<IntegrationBindingId>({ value: 'binding-linear' }),
+  workspaceId: WS,
+  projectId: null,
+  credentialId: brandId<IntegrationCredentialId>({ value: 'credential-linear' }),
+  createdAt: brandId<IsoDateTime>({ value: '2026-12-01T08:00:00Z' }),
+  updatedAt: brandId<IsoDateTime>({ value: '2026-12-01T08:00:00Z' }),
+  provider: 'github',
+  config: {},
+};
+
 let store: StoryStore;
 
 beforeAll(async () => {
@@ -51,15 +78,18 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  store.setState({ taskFeedLoading: { [WS]: false } });
+  store.setState({
+    taskFeedLoading: { [WS]: false },
+    workspaceIntegrations: { [WS]: [BINDING] },
+  });
 });
 
 afterEach(cleanup);
 
-describe('TaskRowsBody', () => {
+describe('TasksInbox rows', () => {
   it('says a tracker failed instead of nothing new, and a retry asks the feed again', () => {
     store.setState({ taskFeedFailed: { [WS]: ['linear'] } });
-    render(<TaskRowsBody workspaceId={WS} size="M" />);
+    render(<TasksInbox facts={FACTS} size="M" />);
 
     screen.getByText("Couldn't load Linear.");
     expect(screen.queryByText('Nothing new since you last looked.')).toBeNull();
@@ -74,14 +104,14 @@ describe('TaskRowsBody', () => {
       taskNewRows: { [WS]: [rowOf({ id: '1', isError: false })] },
       taskFeedFailed: { [WS]: ['sentry', 'jira'] },
     });
-    render(<TaskRowsBody workspaceId={WS} size="M" />);
+    render(<TasksInbox facts={FACTS} size="M" />);
 
     screen.getByText('Ledger task 1');
     screen.getByText("Couldn't load Sentry, Jira.");
   });
 
   it('says nothing new only when every tracker answered', () => {
-    render(<TaskRowsBody workspaceId={WS} size="M" />);
+    render(<TasksInbox facts={FACTS} size="M" />);
 
     screen.getByText('Nothing new since you last looked.');
   });
@@ -92,7 +122,7 @@ describe('TaskRowsBody', () => {
         [WS]: [rowOf({ id: '1', isError: false }), rowOf({ id: '7K1', isError: true })],
       },
     });
-    render(<TaskRowsBody workspaceId={WS} size="M" />);
+    render(<TasksInbox facts={FACTS} size="M" />);
     fireEvent.click(screen.getByRole('button', { name: 'Errors 1' }));
     expect(screen.queryByText('Ledger task 1')).toBeNull();
 
