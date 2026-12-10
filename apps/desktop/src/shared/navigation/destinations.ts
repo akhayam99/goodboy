@@ -250,18 +250,3 @@ export const DESTINATIONS: ReadonlyArray<Destination> = [
     meaning: 'What changed in each release.',
   },
 ];
-
-const RAIL_PLACES: ReadonlyArray<RailPlaceId> = RAIL_ORDER;
-
-type PositionParams = {
-  readonly id: DestinationId;
-};
-
-const railPositionOf = ({ id }: PositionParams): number => {
-  const position = RAIL_PLACES.indexOf(id);
-  return position === -1 ? RAIL_PLACES.length : position;
-};
-
-export const DESTINATIONS_IN_RAIL_ORDER: ReadonlyArray<Destination> = [...DESTINATIONS].sort(
-  (a, b) => railPositionOf({ id: a.id }) - railPositionOf({ id: b.id }),
-);
