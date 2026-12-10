@@ -154,14 +154,14 @@ describe('NowChip', () => {
 
     expect(screen.queryByText('Idle')).toBeNull();
     expect(screen.queryByRole('button', { name: /^\d+ session/ })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Nothing is running' })).toBeDefined();
+    screen.getByRole('button', { name: 'Nothing is running' });
   });
 
   it('leaves needs you to the Sessions switcher: a waiting session with nothing running reads Nothing is running', () => {
     seed([ASKING], [ASKING]);
     render(<NowChip onOpenScript={vi.fn()} />);
 
-    expect(screen.getByRole('button', { name: 'Nothing is running' })).toBeDefined();
+    screen.getByRole('button', { name: 'Nothing is running' });
     expect(screen.queryByText('Needs you')).toBeNull();
   });
 

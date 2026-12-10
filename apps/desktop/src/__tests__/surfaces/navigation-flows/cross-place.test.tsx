@@ -1021,7 +1021,7 @@ describe('moving across every place keeps one frame', () => {
     expect(currentDoors()).toEqual(['board']);
 
     await clickButton('New session');
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'New session' })).toBeDefined());
+    await waitFor(() => screen.getByRole('heading', { name: 'New session' }));
     expectHealthy();
   });
 });

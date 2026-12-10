@@ -381,7 +381,7 @@ describe('AppTopBar', () => {
     hooks.recorder = null;
     renderBar();
     expect(screen.queryByRole('button', { name: /Transcribing/ })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Nothing is running' })).toBeDefined();
+    screen.getByRole('button', { name: 'Nothing is running' });
   });
 
   it('closes the right zone with New session, leaving report and setup to the rail foot', () => {

@@ -1,7 +1,7 @@
 import { Button, FieldError } from '@goodboy/ui';
 import { useShellTour } from '../../../hooks/useShellTour';
 
-const UNREAD_LINE = "Goodboy couldn't read your saved layout, so it started the default one.";
+const UNREAD_LINE = 'Your saved layout could not be read, so the default one started.';
 
 const LINES: ReadonlyArray<string> = [
   'Pinned sessions are in the sidebar.',
@@ -29,7 +29,7 @@ export const ShellTourCard = () => {
       {tour.error === null ? null : <FieldError id="shell-tour-error" error={tour.error} />}
       <div className="flex justify-end">
         <Button size="sm" variant="secondary" onClick={tour.dismiss}>
-          {tour.error === null ? 'Close this note' : 'Try again'}
+          {tour.error === null ? 'Close this note' : 'Retry'}
         </Button>
       </div>
     </section>

@@ -288,7 +288,7 @@ describe('SettingsStudio', () => {
   it('draws the workflows panel on the Lead and workflows page', () => {
     renderWorkspace({ focus: { scope: 'workspace', section: 'workflows' } });
 
-    expect(screen.getByText('Lead and workflows content')).toBeDefined();
+    screen.getByText('Lead and workflows content');
     expect(screen.queryByText('Workspace settings content')).toBeNull();
   });
 

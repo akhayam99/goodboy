@@ -14,7 +14,7 @@ Move between your places from the rail on the left, in one even column, with set
 - At the foot, after another space, sit **Accounts**, **Settings** and **Help**. When an update is waiting, an **Update** mark sits above **Help**.
 - After an update, a note at the foot of the sidebar says what moved. **Close this note** hides it for good. A new install never shows it.
 - **Reset panel layout**, in Settings under **Look and alerts** and in **⌘K**, shows the sidebar and puts the panels of the open session back where they started. It leaves sessions, branches and data alone.
-- If Goodboy cannot read your saved layout, it starts the default one and says so in the note.
+- If your saved layout cannot be read, the default one starts and the note says so.
 - An amber number on **Board** counts sessions that need you. A dot on **Tasks** marks new tasks.
 - **Help**, the Goodboy dog, opens a small menu with **Guide**, **What's new**, **Keyboard shortcuts** and **Report a bug**. A dot on the dog means there are unread release notes.
 

@@ -102,7 +102,7 @@ export const BranchesToClean = ({ facts, size }: Props) => {
                 })
               }
             >
-              Try again
+              Retry
             </Button>
           }
         />

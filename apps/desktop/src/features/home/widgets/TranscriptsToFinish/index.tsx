@@ -42,7 +42,7 @@ export const TranscriptsToFinish = ({ facts, size }: Props) => {
           text="Couldn't read your meetings."
           action={
             <Button size="xs" variant="quiet" isFlush onClick={read.retry}>
-              Try again
+              Retry
             </Button>
           }
         />

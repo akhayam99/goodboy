@@ -4,8 +4,7 @@ import { useAppStore } from '../../../../../store';
 import { NAMES } from '../../../../../shared/utils/names';
 import { resetShellLayout } from '../../../resetShellLayout';
 
-const HELP =
-  'Shows the sidebar and puts the panels of the open session back where they started. Sessions, branches and data stay as they are.';
+const HELP = 'Shows the sidebar and puts the panels back.';
 
 export const ResetLayoutBand = () => {
   const sessionId = useAppStore((state) => state.currentSessionId);

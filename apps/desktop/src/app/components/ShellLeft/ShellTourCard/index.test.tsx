@@ -54,7 +54,7 @@ describe('ShellTourCard', () => {
     render(<ShellTourCard />);
 
     await screen.findByRole('region', { name: 'What moved in this update' });
-    expect(screen.getByText('Pinned sessions are in the sidebar.')).toBeDefined();
+    screen.getByText('Pinned sessions are in the sidebar.');
     expect(store.getState().settings[TOUR]).toBe('due');
 
     fireEvent.click(screen.getByRole('button', { name: 'Close this note' }));
@@ -84,9 +84,7 @@ describe('ShellTourCard', () => {
     store.setState({ isShellLayoutUnread: true });
     render(<ShellTourCard />);
 
-    await screen.findByText(
-      "Goodboy couldn't read your saved layout, so it started the default one.",
-    );
+    await screen.findByText('Your saved layout could not be read, so the default one started.');
 
     fireEvent.click(screen.getByRole('button', { name: 'Close this note' }));
 
@@ -100,7 +98,7 @@ describe('ShellTourCard', () => {
     render(<ShellTourCard />);
 
     await screen.findByRole('region', { name: 'What moved in this update' });
-    screen.getByText("Goodboy couldn't read your saved layout, so it started the default one.");
+    screen.getByText('Your saved layout could not be read, so the default one started.');
   });
 
   it('keeps the card and says so when the answer cannot be saved, then closes on a retry', async () => {
@@ -112,10 +110,10 @@ describe('ShellTourCard', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Close this note' }));
 
     await screen.findByText("Couldn't save that. Try again.");
-    expect(screen.getByRole('region', { name: 'What moved in this update' })).toBeDefined();
+    screen.getByRole('region', { name: 'What moved in this update' });
 
     save.mockResolvedValueOnce(undefined);
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(save).toHaveBeenCalledTimes(2));
     expect(save).toHaveBeenLastCalledWith(TOUR, 'seen');
   });

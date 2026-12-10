@@ -98,7 +98,7 @@ describe('BranchesToClean', () => {
     });
     render(<BranchesToClean facts={FACTS} size="M" />);
 
-    const retry = await screen.findByRole('button', { name: 'Try again' });
+    const retry = await screen.findByRole('button', { name: 'Retry' });
     fireEvent.click(retry);
     fireEvent.click(retry);
 

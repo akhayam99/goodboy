@@ -1,27 +1,38 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-type Hooks = {
-  settings: Record<string, string>;
-  saveSetting: ReturnType<typeof vi.fn>;
-};
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('@goodboy/db', async () => (await import('../../../../store/storyHarness')).dbModuleMock());
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).dbLibModuleMock(),
+);
 
-const hooks = vi.hoisted((): Hooks => ({
-  settings: {},
-  saveSetting: vi.fn(async () => undefined),
-}));
-
-vi.mock('../../../../store', () => ({
-  useAppStore: <T,>(selector: (state: typeof hooks) => T) => selector(hooks),
-}));
-
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  type StoryStore,
+} from '../../../../store/storyHarness';
 import { SETTING_SIDEBAR_HIDDEN } from '../../../../features/settings/settings';
 import { SidebarToggle } from '.';
 
-beforeEach(() => {
-  hooks.settings = {};
-  hooks.saveSetting.mockClear();
+let store: StoryStore;
+const saveSetting = vi.fn(async () => undefined);
+
+beforeAll(async () => {
+  store = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  saveSetting.mockClear();
+  store.setState({ saveSetting });
 });
 
 afterEach(cleanup);
@@ -32,15 +43,15 @@ describe('SidebarToggle', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Hide the sidebar' }));
 
-    expect(hooks.saveSetting).toHaveBeenCalledWith(SETTING_SIDEBAR_HIDDEN, '1');
+    expect(saveSetting).toHaveBeenCalledWith(SETTING_SIDEBAR_HIDDEN, '1');
   });
 
   it('shows the sidebar again from a click while it is hidden', () => {
-    hooks.settings = { [SETTING_SIDEBAR_HIDDEN]: '1' };
+    store.setState({ settings: { [SETTING_SIDEBAR_HIDDEN]: '1' } });
     render(<SidebarToggle />);
 
     fireEvent.click(screen.getByRole('button', { name: 'Show the sidebar' }));
 
-    expect(hooks.saveSetting).toHaveBeenCalledWith(SETTING_SIDEBAR_HIDDEN, '0');
+    expect(saveSetting).toHaveBeenCalledWith(SETTING_SIDEBAR_HIDDEN, '0');
   });
 });
