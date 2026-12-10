@@ -553,7 +553,10 @@ describe('store contract', () => {
         [SETTING_PROFILE_NAME, 'Acme Ops'],
         [SETTING_SHELL_TOUR, 'seen'],
       ]);
-      storySpies.getSettings.mockImplementationOnce(async () => saved);
+      storySpies.getSettings.mockImplementationOnce(
+        async ({ keys }: { readonly keys: ReadonlyArray<string> }) =>
+          new Map([...saved].filter(([key]) => keys.includes(key))),
+      );
       let settingsAtShell: Record<string, string> | null = null;
       const unsubscribe = store.subscribe((state) => {
         if (state.isShellReady && settingsAtShell === null) {
