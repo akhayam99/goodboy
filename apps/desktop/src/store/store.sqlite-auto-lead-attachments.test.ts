@@ -1,0 +1,274 @@
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { insertWorkspace } from '@goodboy/db';
+import { aProject, nextWorkspaceId } from '@goodboy/types/testing';
+import {
+  brandId,
+  type AgentId,
+  type MessageAttachment,
+  type MountId,
+  type ProjectId,
+  type SessionId,
+} from '@goodboy/types';
+import { createRealAutoPorts } from './runtime/auto/createRealAutoPorts';
+import { WORLD_TREE } from './runtime/auto/testing/autoWorld';
+import { summarizerQueues } from './slices/turn/turnHelpers';
+import {
+  buildStoryWorkspace,
+  connectedAnthropicState,
+  emptyTurnStream,
+  importStore,
+  openStorySqlite,
+  resetStoryStore,
+  STORE_IMPORT_TIMEOUT_MS,
+  storySpies,
+  storySqlite,
+  stubStoryInvoke,
+  type StoryStore,
+} from './storyHarness';
+
+vi.mock('@tauri-apps/api/core', async () => (await import('./storyHarness')).tauriCoreModuleMock());
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('./storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../shared/lib/db', async () => (await import('./storyHarness')).sqliteDbLibModuleMock());
+vi.mock('../features/chat/turn', async () => (await import('./storyHarness')).turnModuleMock());
+vi.mock('../features/permissions/permissions', async () =>
+  (await import('./storyHarness')).permissionsModuleMock(),
+);
+vi.mock('../features/providers/providers', async () =>
+  (await import('./storyHarness')).providersModuleMock(),
+);
+vi.mock('../features/budget/budget', async () =>
+  (await import('./storyHarness')).budgetModuleMock(),
+);
+vi.mock('../features/worktree/worktree', async () =>
+  (await import('./storyHarness')).worktreeModuleMock(),
+);
+vi.mock('../shared/lib/repo', async () => (await import('./storyHarness')).repoModuleMock());
+vi.mock('../features/plans/plans', async () => (await import('./storyHarness')).plansModuleMock());
+
+const workspace = buildStoryWorkspace({
+  id: nextWorkspaceId(),
+  name: 'Harborline',
+  slug: 'harborline',
+});
+const SCRATCH = '/tmp/goodboy-root/scratch/harborline';
+const WORKTREE = '/tmp/goodboy-root/worktrees/ledger-core';
+const STORED_PATH = '.goodboy/attachments/attachment-banner-banner.png';
+
+let useAppStore: StoryStore;
+let sessionId: SessionId;
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  await insertWorkspace({ db: await openStorySqlite(), workspace });
+  useAppStore.setState({
+    workspaces: [workspace],
+    currentWorkspaceId: workspace.id,
+    projects: [],
+    sessions: [],
+    archivedSessions: {},
+    ...connectedAnthropicState(),
+  });
+  const budget = await import('../features/budget/budget');
+  vi.mocked(budget.invokeCheckProviderBudget).mockResolvedValue({
+    remainingUsd: null,
+    pct: 0,
+    exceeded: false,
+    overThreshold: false,
+    spentUsd: 0,
+    capUsd: null,
+    thresholdPct: null,
+    windowStartMs: 0,
+    windowEndMs: 0,
+  });
+  storySpies.scratchDirPrepare.mockResolvedValue(SCRATCH);
+  stubStoryInvoke({ workspaces_with_unread: [] });
+  storySpies.cancelTurn.mockResolvedValue(undefined);
+  storySpies.listLiveRunIds.mockResolvedValue(new Set<string>());
+  storySpies.runTurn.mockImplementation(() => emptyTurnStream());
+  const { session } = await useAppStore.getState().createSession({
+    workspaceId: workspace.id,
+    goal: 'Reconcile the Harborline ledger export',
+  });
+  sessionId = session.id;
+});
+
+afterEach(async () => {
+  await vi.waitFor(() => expect(summarizerQueues.size).toBe(0));
+});
+
+const IMAGES: ReadonlyArray<MessageAttachment> = [
+  {
+    id: 'attachment-banner',
+    kind: 'image',
+    fileName: 'banner.png',
+    mimeType: 'image/png',
+    relPath: STORED_PATH,
+    dir: SCRATCH,
+  },
+];
+
+const mountLedgerCore = () => {
+  useAppStore.setState({
+    sessionProjectMounts: {
+      [sessionId]: [
+        {
+          projectId: brandId<ProjectId>({ value: 'project-ledger-core' }),
+          mountName: 'ledger-core',
+          worktreePath: WORKTREE,
+          repoRoot: '/tmp/goodboy-root/repos/ledger-core',
+          branch: 'nw/fix-settlement-replay',
+          mountId: brandId<MountId>({ value: 'mount-ledger-core' }),
+          sessionId,
+          lastWorktreePath: null,
+          baseBranch: null,
+          parallelIndex: 0,
+          isAttached: true,
+          diskState: 'present',
+          revision: 0,
+        },
+      ],
+    },
+  });
+};
+
+const deliver = async ({
+  agentId,
+  deliveryId,
+}: {
+  readonly agentId: AgentId;
+  readonly deliveryId: string;
+}) => {
+  const ports = createRealAutoPorts({
+    db: storySqlite(),
+    getState: useAppStore.getState,
+    sendTurn: (input) => useAppStore.getState().sendTurn(input),
+    cancelTurnConfirmed: (params) => useAppStore.getState().cancelTurnConfirmed(params),
+    loadSessionMounts: async () => [],
+    refreshAgents: async () => undefined,
+    refreshSessionArtifacts: async () => undefined,
+    lookupDeliveryRun: async () => ({ runId: 'run-lead', isLive: true }),
+    worktreeSnapshot: async () => ({ head: 'abc123', entries: [], isPartial: false }),
+    worktreeDiffRange: async () => '',
+    worktreeDiffFromMergeBase: async () => '',
+    worktreeCommitRange: async () => [],
+    repoDefaultBaseBranch: async () => null,
+    worktreeStatus: async () => ({ branch: 'ak/ledger-export' }),
+    worktreeRemoteHead: async () => null,
+    listLiveRunIds: async () => new Set<string>(),
+    isPlanApprovalRequired: () => true,
+    sleep: async () => undefined,
+    nowMs: Date.now,
+    newId: () => crypto.randomUUID(),
+  });
+  storySpies.runTurn.mockClear();
+  await ports.startAutoTurn({
+    treeId: WORLD_TREE,
+    agentId,
+    sessionId,
+    generation: 1,
+    runId: `run-${deliveryId}`,
+    deliveryId,
+    text: 'The banner overlaps the totals.',
+    images: IMAGES,
+    onEnded: () => undefined,
+  });
+  await vi.waitFor(() => expect(storySpies.runTurn).toHaveBeenCalled());
+  return storySpies.runTurn.mock.calls[0]?.[0];
+};
+
+type SpawnLike = {
+  readonly workingDir?: string;
+  readonly prompt?: string;
+  readonly readRoots?: ReadonlyArray<string>;
+};
+
+const namedPath = (spawn: SpawnLike | undefined): string | undefined =>
+  spawn?.prompt
+    ?.split('\n')
+    .find((line) => line.startsWith('- '))
+    ?.slice(2);
+
+const isReadable = (spawn: SpawnLike | undefined): boolean => {
+  const path = namedPath(spawn);
+  const dir = spawn?.workingDir;
+  if (path === undefined || dir === undefined) {
+    return false;
+  }
+  const absolute = path.startsWith('/') ? path : `${dir}/${path}`;
+  return [dir, ...(spawn?.readRoots ?? [])].some((root) => absolute.startsWith(`${root}/`));
+};
+
+describe('the images a Lead turn is given, in a session with a mounted project', () => {
+  it('names a path the Lead can read, on the first message and on the next one', async () => {
+    const agentId = await useAppStore
+      .getState()
+      .spawnAgent(sessionId, { name: 'Lead', kindOverride: 'auto' });
+    mountLedgerCore();
+
+    const first = await deliver({ agentId, deliveryId: 'outbox-1' });
+    expect(first?.confinedRole).toBe('auto');
+    expect(first?.workingDir).toBe(WORKTREE);
+    expect(isReadable(first)).toBe(true);
+
+    const second = await deliver({ agentId, deliveryId: 'outbox-2' });
+    expect(second?.workingDir).toBe(WORKTREE);
+    expect(isReadable(second)).toBe(true);
+  });
+
+  it('copies the image into the mounted worktree and names the copy', async () => {
+    const agentId = await useAppStore
+      .getState()
+      .spawnAgent(sessionId, { name: 'Lead', kindOverride: 'auto' });
+    mountLedgerCore();
+    storySpies.writeAttachment.mockClear();
+
+    const spawn = await deliver({ agentId, deliveryId: 'outbox-3' });
+
+    expect(storySpies.writeAttachment).toHaveBeenCalledWith(
+      expect.objectContaining({ worktreeDir: WORKTREE }),
+    );
+    expect(namedPath(spawn)?.startsWith('/')).toBe(false);
+  });
+
+  it('names a path the Lead can read while no mount is loaded in the store yet', async () => {
+    const agentId = await useAppStore
+      .getState()
+      .spawnAgent(sessionId, { name: 'Lead', kindOverride: 'auto' });
+    useAppStore.setState({ sessionProjectMounts: { [sessionId]: [] }, sessionMounts: {} });
+
+    const spawn = await deliver({ agentId, deliveryId: 'outbox-4' });
+
+    expect(spawn?.workingDir).toBe(SCRATCH);
+    expect(isReadable(spawn)).toBe(true);
+  });
+
+  it('names a path the Lead can read when the workspace folder is its working dir', async () => {
+    const agentId = await useAppStore
+      .getState()
+      .spawnAgent(sessionId, { name: 'Lead', kindOverride: 'auto' });
+    useAppStore.setState({
+      sessionProjectMounts: { [sessionId]: [] },
+      sessionMounts: {},
+      projects: [
+        aProject({
+          workspaceId: workspace.id,
+          name: 'harborline-notes',
+          rootPath: '/tmp/Documents/harborline-notes',
+          kind: 'folder',
+        }),
+      ],
+    });
+
+    const spawn = await deliver({ agentId, deliveryId: 'outbox-5' });
+
+    expect(spawn?.workingDir).toBe('/tmp/Documents/harborline-notes');
+    expect(spawn?.readRoots).toEqual([`${SCRATCH}/.goodboy/attachments`]);
+    expect(isReadable(spawn)).toBe(true);
+  });
+});
