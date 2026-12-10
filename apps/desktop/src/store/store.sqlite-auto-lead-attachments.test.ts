@@ -4,6 +4,7 @@ import { aProject, nextWorkspaceId } from '@goodboy/types/testing';
 import {
   brandId,
   type AgentId,
+  type IsoDateTime,
   type MessageAttachment,
   type MountId,
   type ProjectId,
@@ -129,6 +130,17 @@ const ledgerCoreMount = () => ({
   diskState: 'present' as const,
   revision: 0,
 });
+
+const ledgerCoreView = (): SessionMountView => {
+  const { mountId, ...mount } = ledgerCoreMount();
+  return {
+    ...mount,
+    id: mountId,
+    repoSlug: null,
+    createdAt: brandId<IsoDateTime>({ value: '2026-12-01T09:00:00.000Z' }),
+    updatedAt: brandId<IsoDateTime>({ value: '2026-12-01T09:00:00.000Z' }),
+  };
+};
 
 const mountLedgerCore = () => {
   useAppStore.setState({ sessionProjectMounts: { [sessionId]: [ledgerCoreMount()] } });
@@ -345,7 +357,7 @@ describe('a Lead turn in a session whose mounts are not loaded yet', () => {
     const agentId = await spawnLead();
     unloadMounts();
     const loadSessionMounts = vi.fn(async () => {
-      const view: SessionMountView = ledgerCoreMount();
+      const view = ledgerCoreView();
       useAppStore.setState({ sessionMounts: { [sessionId]: [view] } });
       return [view];
     });
@@ -358,7 +370,7 @@ describe('a Lead turn in a session whose mounts are not loaded yet', () => {
 
   it('does not load them again when the store already holds them', async () => {
     const agentId = await spawnLead();
-    useAppStore.setState({ sessionMounts: { [sessionId]: [ledgerCoreMount()] } });
+    useAppStore.setState({ sessionMounts: { [sessionId]: [ledgerCoreView()] } });
     const loadSessionMounts = vi.fn(async () => []);
 
     const spawn = await deliver({ agentId, deliveryId: 'outbox-load-2', loadSessionMounts });
