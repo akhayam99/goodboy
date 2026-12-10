@@ -47,18 +47,14 @@ describe('a transcript made of two calls', () => {
       />,
     );
 
-    expect(
-      screen.getByText(
-        `${formatClock({ at: START })} to ${formatClock({ at: START + 20 * MINUTE_MS })}`,
-      ),
-    ).toBeTruthy();
-    expect(
-      screen.getByText(
-        `${formatClock({ at: START + 24 * MINUTE_MS })} to ${formatClock({ at: START + 40 * MINUTE_MS })}`,
-      ),
-    ).toBeTruthy();
-    expect(screen.getByText('4m with no recording')).toBeTruthy();
-    expect(screen.getByText('25:00')).toBeTruthy();
+    screen.getByText(
+      `${formatClock({ at: START })} to ${formatClock({ at: START + 20 * MINUTE_MS })}`,
+    );
+    screen.getByText(
+      `${formatClock({ at: START + 24 * MINUTE_MS })} to ${formatClock({ at: START + 40 * MINUTE_MS })}`,
+    );
+    screen.getByText('4m with no recording');
+    screen.getByText('25:00');
   });
 
   it('draws one plain list when only one call was recorded', () => {

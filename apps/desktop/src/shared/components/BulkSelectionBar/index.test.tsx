@@ -40,7 +40,7 @@ describe('BulkSelectionBar', () => {
     const onRun = vi.fn();
     renderBar({ onRun });
 
-    expect(screen.getByText('2 selected')).not.toBeNull();
+    screen.getByText('2 selected');
     fireEvent.click(screen.getByRole('button', { name: 'Delete selected runs' }));
 
     expect(onRun).toHaveBeenCalledTimes(1);
@@ -63,7 +63,7 @@ describe('BulkSelectionBar', () => {
       },
     });
 
-    expect(screen.getByText('Delete 2 artifacts from ledger-core?')).not.toBeNull();
+    screen.getByText('Delete 2 artifacts from ledger-core?');
     expect(onConfirm).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }));
 

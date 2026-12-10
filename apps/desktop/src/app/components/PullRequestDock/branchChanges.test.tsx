@@ -99,15 +99,15 @@ describe('the dock card of a branch without a pull request', () => {
     diffNow = diffOf({ files: [FILE] });
     mountDock();
 
-    expect(screen.getByText('ak/ledger-balance')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Open src/ledger/balance.ts' })).toBeTruthy();
+    screen.getByText('ak/ledger-balance');
+    screen.getByRole('button', { name: 'Open src/ledger/balance.ts' });
     expect(screen.queryByText('No pull request here')).toBeNull();
   });
 
   it('says when the branch has no changed files', () => {
     mountDock();
 
-    expect(screen.getByText('No changed files.')).toBeTruthy();
+    screen.getByText('No changed files.');
   });
 
   it('shows the read error with a retry that reads the files again', () => {

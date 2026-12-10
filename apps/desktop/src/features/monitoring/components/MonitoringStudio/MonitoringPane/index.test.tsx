@@ -176,7 +176,7 @@ describe('the Monitoring pane groups', () => {
     const outside = screen.getByRole('region', { name: 'Outside Goodboy' });
     expect(within(outside).queryByText(/:5007/)).toBeNull();
     fireEvent.click(within(outside).getByRole('button', { name: 'Expand Outside Goodboy' }));
-    expect(within(outside).getByText(/:5007/)).toBeDefined();
+    within(outside).getByText(/:5007/);
   });
 
   it('sorts the groups by memory when the Memory cell is chosen', async () => {
@@ -205,18 +205,16 @@ describe('the Monitoring pane groups', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Collapse Fix refund rounding' }));
 
     expect(document.querySelector('[data-monitor-row="4100"]')).toBeNull();
-    expect(screen.getByRole('button', { name: 'Expand Fix refund rounding' })).toBeDefined();
+    screen.getByRole('button', { name: 'Expand Fix refund rounding' });
   });
 
   it('adds the disk of each worktree once it is measured', async () => {
     await ready();
 
     await waitFor(() =>
-      expect(
-        within(screen.getByRole('region', { name: 'Fix refund rounding' })).getByText(
-          /3\.0 GB on disk/,
-        ),
-      ).toBeDefined(),
+      within(screen.getByRole('region', { name: 'Fix refund rounding' })).getByText(
+        /3\.0 GB on disk/,
+      ),
     );
     expect(screen.getByRole('group', { name: 'Disk' }).textContent).toContain('4.0 GB');
   });
@@ -273,7 +271,7 @@ describe('the Monitoring pane states', () => {
     act(() => useAppStore.setState({ monitorError: 'The read timed out.' }));
 
     await screen.findByRole('alert');
-    expect(screen.getByRole('button', { name: 'Retry' })).toBeDefined();
+    screen.getByRole('button', { name: 'Retry' });
     expect(document.querySelector('[data-monitor-row="4100"]')).not.toBeNull();
   });
 });
@@ -292,11 +290,11 @@ describe('the Monitoring pane stops', () => {
 
     fireEvent.click(within(itemRow(4100)).getByRole('button', { name: 'Stop node' }));
 
-    expect(within(itemRow(4100)).getByText(/Stopping node in \d+ s/)).toBeDefined();
+    within(itemRow(4100)).getByText(/Stopping node in \d+ s/);
     fireEvent.click(within(itemRow(4100)).getByRole('button', { name: 'Cancel' }));
 
     expect(within(itemRow(4100)).queryByText(/Stopping node in/)).toBeNull();
-    expect(within(itemRow(4100)).getByRole('button', { name: 'Stop node' })).toBeDefined();
+    within(itemRow(4100)).getByRole('button', { name: 'Stop node' });
   });
 
   it('stops every process of a group from its menu, each with its own wait', async () => {
@@ -305,7 +303,7 @@ describe('the Monitoring pane stops', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Actions for Fix refund rounding' }));
     fireEvent.click(await screen.findByRole('menuitem', { name: 'Stop all 1 process' }));
 
-    expect(within(itemRow(4100)).getByText(/Stopping node in \d+ s/)).toBeDefined();
+    within(itemRow(4100)).getByText(/Stopping node in \d+ s/);
     expect(within(itemRow(4200)).queryByText(/Stopping node in/)).toBeNull();
   });
 
@@ -316,8 +314,8 @@ describe('the Monitoring pane stops', () => {
     fireEvent.click(within(itemRow(4200)).getByRole('checkbox', { name: 'Select node' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Stop 2' }));
 
-    expect(within(itemRow(4100)).getByText(/Stopping node in \d+ s/)).toBeDefined();
-    expect(within(itemRow(4200)).getByText(/Stopping node in \d+ s/)).toBeDefined();
+    within(itemRow(4100)).getByText(/Stopping node in \d+ s/);
+    within(itemRow(4200)).getByText(/Stopping node in \d+ s/);
     expect(screen.queryByRole('button', { name: 'Stop 2' })).toBeNull();
   });
 
@@ -340,7 +338,7 @@ describe('the Monitoring pane stops', () => {
     });
 
     expect(within(itemRow(4100)).getAllByText('node server-4100.js').length).toBeGreaterThan(0);
-    expect(within(itemRow(4200)).getByRole('group', { name: 'Force stop node' })).toBeDefined();
+    within(itemRow(4200)).getByRole('group', { name: 'Force stop node' });
     expect(within(itemRow(4100)).queryByRole('group', { name: 'Force stop node' })).toBeNull();
   });
 
@@ -395,6 +393,6 @@ describe('the Monitoring pane attention line', () => {
 
     fireEvent.click(await screen.findByRole('button', { name: 'Stop it' }));
 
-    expect(within(itemRow(4100)).getByText(/Stopping node in \d+ s/)).toBeDefined();
+    within(itemRow(4100)).getByText(/Stopping node in \d+ s/);
   });
 });
