@@ -40,6 +40,17 @@ describe('resolveChatModel', () => {
     expect(high.effort).toBe('high');
   });
 
+  it('says when the Cursor model it picked needs Max Mode', () => {
+    const needsMax = MODEL_CATALOGS.cursor.flatMap((model) =>
+      model.provider === 'cursor' && model.combos[0]?.maxMode === true ? [model.key] : [],
+    );
+    expect(needsMax.length).toBeGreaterThan(0);
+    for (const modelKey of needsMax) {
+      expect(resolveChatModel({ provider: 'cursor', modelKey }).isMaxMode, modelKey).toBe(true);
+    }
+    expect(resolveChatModel({ provider: 'cursor', modelKey: 'auto' }).isMaxMode).toBeUndefined();
+  });
+
   it('refuses a Cursor key the catalog does not know', () => {
     expect(() => resolveChatModel({ provider: 'cursor', modelKey: 'nope-9' })).toThrow(
       'unknown model key',

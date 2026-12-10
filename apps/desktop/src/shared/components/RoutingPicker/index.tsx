@@ -42,6 +42,7 @@ export type Props = {
   readonly availability?: 'run' | 'setup';
   readonly presentation?: 'popover' | 'inline';
   readonly isEffortHidden?: boolean;
+  readonly isModeRowHidden?: boolean;
   readonly budget?: ReactNode;
   readonly autoTrigger?: 'word' | 'resolved';
 };
@@ -72,6 +73,7 @@ export const RoutingPicker = ({
   availability = 'run',
   presentation = 'popover',
   isEffortHidden = false,
+  isModeRowHidden = false,
   budget,
   autoTrigger = 'word',
 }: Props) => {
@@ -149,6 +151,7 @@ export const RoutingPicker = ({
       availability={availability}
       isInline={isInline}
       isEffortHidden={isEffortHidden}
+      isModeRowHidden={isModeRowHidden}
       onConnectionInFlightChange={setIsProviderConnectionInFlight}
       focusRequest={focusRequest}
       {...(!isInline && { focusRoot: dropdown.popupRef })}
@@ -193,58 +196,56 @@ export const RoutingPicker = ({
         variant === 'pill' && 'min-w-0',
       )}
       trigger={
-        <>
-          <Tooltip
-            content={
-              disabled
-                ? (disabledTitle ?? summary)
-                : shortcut !== undefined
-                  ? summary
-                  : `${summary}. Click to change.`
-            }
-            shortcut={disabled ? undefined : shortcut}
-            anchorClassName={variant === 'field' ? 'w-full' : 'min-w-0'}
-            isSuppressed={open}
+        <Tooltip
+          content={
+            disabled
+              ? (disabledTitle ?? summary)
+              : shortcut !== undefined
+                ? summary
+                : `${summary}. Click to change.`
+          }
+          shortcut={disabled ? undefined : shortcut}
+          anchorClassName={variant === 'field' ? 'w-full' : 'min-w-0'}
+          isSuppressed={open}
+        >
+          <button
+            type="button"
+            onClick={toggle}
+            disabled={disabled}
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            aria-label={`${ariaLabel != null ? `${ariaLabel}: ` : ''}${summary}${isChanged ? ', not the default' : ''}`}
+            className={cn(
+              variant === 'pill'
+                ? COMPOSER_SETTING_LOOK.trigger
+                : 'flex w-full items-center gap-2 rounded-md border px-2 py-2 text-left text-meta transition-colors',
+              variant === 'field' &&
+                (open
+                  ? cn('border-primary', tintClasses('primary').bgSoft)
+                  : 'border-border-soft bg-subtle hover:border-border hover:bg-hover'),
+              disabled && 'cursor-not-allowed opacity-60',
+            )}
           >
-            <button
-              type="button"
-              onClick={toggle}
-              disabled={disabled}
-              aria-haspopup="dialog"
-              aria-expanded={open}
-              aria-label={`${ariaLabel != null ? `${ariaLabel}: ` : ''}${summary}${isChanged ? ', not the default' : ''}`}
-              className={cn(
-                variant === 'pill'
-                  ? COMPOSER_SETTING_LOOK.trigger
-                  : 'flex w-full items-center gap-2 rounded-md border px-2 py-2 text-left text-meta transition-colors',
-                variant === 'field' &&
-                  (open
-                    ? cn('border-primary', tintClasses('primary').bgSoft)
-                    : 'border-border-soft bg-subtle hover:border-border hover:bg-hover'),
-                disabled && 'cursor-not-allowed opacity-60',
-              )}
-            >
-              <RoutingTriggerContent
-                resolvedAuto={resolvedAuto}
-                isAuto={isAuto}
-                isChanged={isChanged}
-                provider={routing.provider}
-                label={triggerLabel}
-                budget={budget}
+            <RoutingTriggerContent
+              resolvedAuto={resolvedAuto}
+              isAuto={isAuto}
+              isChanged={isChanged}
+              provider={routing.provider}
+              label={triggerLabel}
+              budget={budget}
+            />
+            {variant === 'pill' ? null : (
+              <ChevronDown
+                size={ICON_SIZE.row}
+                aria-hidden
+                className={cn(
+                  'shrink-0 text-muted-foreground transition-transform',
+                  open && 'rotate-180',
+                )}
               />
-              {variant === 'pill' ? null : (
-                <ChevronDown
-                  size={ICON_SIZE.row}
-                  aria-hidden
-                  className={cn(
-                    'shrink-0 text-muted-foreground transition-transform',
-                    open && 'rotate-180',
-                  )}
-                />
-              )}
-            </button>
-          </Tooltip>
-        </>
+            )}
+          </button>
+        </Tooltip>
       }
     >
       {body}

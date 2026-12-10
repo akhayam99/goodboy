@@ -78,6 +78,10 @@ mode or sandbox flag, and runs again after the helpers add theirs.
   files and `id_rsa*`. A deny beats an allow in Cursor. The rules are written
   before every turn and a file that cannot be written refuses the turn with
   `cursor_rules_unwritable`.
+- A model that needs Max Mode runs with `maxMode: true` in a second folder,
+  `cursor-chat-max`, with the same rules, so two chats never share one file with
+  two modes. A chat stores a model key and an effort only, so its picker hides
+  Fast and Thinking (`isModeRowHidden`).
 - The CLI rewrites that file with its own defaults (an identity block among
   them) and keeps our `permissions`, so the folder is rewritten each turn.
   Sign-in is not stored there.

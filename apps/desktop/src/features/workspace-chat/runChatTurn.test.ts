@@ -62,6 +62,21 @@ afterEach(() => {
 });
 
 describe('runChatTurn', () => {
+  it('asks for Max Mode only when the model needs it', async () => {
+    invokeMock.mockImplementation(async () => {
+      emit({ runId: RUN, type: 'end', exit_code: 0, stderr: '' });
+      return RUN;
+    });
+    const quiet = { onText: () => undefined, onRead: () => undefined };
+
+    await runChatTurn({ request: request({ isMaxMode: true }), ...quiet });
+    await runChatTurn({ request: request({}), ...quiet });
+
+    const [withMax, without] = invokeMock.mock.calls.map(([, payload]) => payload.args);
+    expect(withMax.cursorMaxMode).toBe(true);
+    expect(without).not.toHaveProperty('cursorMaxMode');
+  });
+
   it('spawns a chat turn, streams the answer and the files it read', async () => {
     invokeMock.mockImplementation(async () => {
       emit({ runId: 'another-run', type: 'line', line: assistant([{ type: 'text', text: 'no' }]) });

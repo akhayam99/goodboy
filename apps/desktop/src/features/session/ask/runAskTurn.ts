@@ -70,6 +70,7 @@ export const runAskTurn = async ({
           prompt: request.prompt,
           systemPrompt: request.systemPrompt,
           ...(effort !== null && { effort }),
+          ...(resolved.isMaxMode === true && { cursorMaxMode: true }),
           dossier: request.dossier,
         },
       }).catch((error: unknown) => {

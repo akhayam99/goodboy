@@ -3,6 +3,7 @@ import { parseHiddenModels, providersAtLimit } from '@goodboy/core/providers';
 import { useShallow } from 'zustand/react/shallow';
 import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../index';
+import { useProvidersAtLimit } from '../useProvidersAtLimit';
 import { selectWorkspaceResolvedSettings } from '../../slices/overrides/selectResolvedSettings';
 import { useChatDefaultModel } from '../../../shared/hooks/useChatDefaultModel';
 import { SETTING_HIDDEN_MODELS } from '../../../features/settings/settings';
@@ -27,11 +28,7 @@ export const useDefaultChatRouting = ({ workspaceId }: Params) => {
   );
   const rawHidden = useAppStore((state) => state.settings?.[SETTING_HIDDEN_MODELS] ?? null);
   const hidden = useMemo(() => parseHiddenModels(rawHidden), [rawHidden]);
-  const limits = useAppStore((state) => state.providerLimits);
-  const atLimit = useMemo(
-    () => providersAtLimit({ limits: limits ?? {}, nowMs: Date.now() }),
-    [limits],
-  );
+  const atLimit = useProvidersAtLimit();
   const routing = useMemo<ChatRouting>(
     () => defaultChatRouting({ connected, saved, workspaceDefaultProvider, hidden, atLimit }),
     [connected, saved, workspaceDefaultProvider, hidden, atLimit],
@@ -42,7 +39,10 @@ export const useDefaultChatRouting = ({ workspaceId }: Params) => {
       saved: await read(),
       workspaceDefaultProvider,
       hidden,
-      atLimit,
+      atLimit: providersAtLimit({
+        limits: useAppStore.getState().providerLimits ?? {},
+        nowMs: Date.now(),
+      }),
     });
   return { routing, resolve };
 };

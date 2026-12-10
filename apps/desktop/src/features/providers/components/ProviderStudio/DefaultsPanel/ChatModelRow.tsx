@@ -1,5 +1,3 @@
-import { useMemo } from 'react';
-import { providersAtLimit } from '@goodboy/core/providers';
 import { CHAT_PROVIDER_IDS, type ProviderId, type WorkspaceId } from '@goodboy/types';
 import { RoutingPicker } from '../../../../../shared/components/RoutingPicker';
 import { savedRouteEffort } from '../../../../../shared/components/RoutingPicker/savedRouteEffort';
@@ -9,6 +7,7 @@ import { defaultChatRouting } from '../../../../workspace-chat/defaultChatRoutin
 import { useHiddenModels } from '../../../hooks/useHiddenModels';
 import { SettingRow } from '../../../../settings/settingRow';
 import { useAppStore } from '../../../../../store';
+import { useProvidersAtLimit } from '../../../../../store/hooks/useProvidersAtLimit';
 import { selectWorkspaceResolvedSettings } from '../../../../../store/slices/overrides/selectResolvedSettings';
 
 type Props = {
@@ -23,11 +22,7 @@ export const ChatModelRow = ({ workspaceId, connectedProviderIds, disabled }: Pr
     (state) => selectWorkspaceResolvedSettings({ state, workspaceId }).defaultProviderOverride,
   );
   const hidden = useHiddenModels();
-  const limits = useAppStore((state) => state.providerLimits);
-  const atLimit = useMemo(
-    () => providersAtLimit({ limits: limits ?? {}, nowMs: Date.now() }),
-    [limits],
-  );
+  const atLimit = useProvidersAtLimit();
   const automatic = defaultChatRouting({
     connected: connectedProviderIds,
     saved: null,
@@ -57,6 +52,7 @@ export const ChatModelRow = ({ workspaceId, connectedProviderIds, disabled }: Pr
         }}
         recommendationKind="auto"
         autoTrigger="resolved"
+        isModeRowHidden
         overridden={saved !== null}
         onReset={clear}
         resetLabel="Back to Auto"

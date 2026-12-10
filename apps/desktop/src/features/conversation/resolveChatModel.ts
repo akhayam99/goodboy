@@ -16,6 +16,7 @@ type Params = {
 export type ChatModelArgs = {
   readonly model: string;
   readonly effort?: string;
+  readonly isMaxMode?: true;
 };
 
 type CursorParams = {
@@ -30,9 +31,11 @@ const cursorChatModel = ({ model, effort }: CursorParams): ChatModelArgs => {
     model,
     selection: { key: model.key, ...(effort != null && isEffortLevel(effort) && { effort }) },
   });
-  return combo.effort === null
-    ? { model: combo.slug }
-    : { model: combo.slug, effort: combo.effort };
+  return {
+    model: combo.slug,
+    ...(combo.effort !== null && { effort: combo.effort }),
+    ...(combo.maxMode === true && { isMaxMode: true }),
+  };
 };
 
 const flaggedChatModel = ({ provider, modelKey }: FlagParams): ChatModelArgs => {

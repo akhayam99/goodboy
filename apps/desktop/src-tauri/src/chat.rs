@@ -209,6 +209,8 @@ pub struct ChatTurnArgs {
     pub images: bool,
     #[serde(default)]
     pub message_id: Option<String>,
+    #[serde(default)]
+    pub cursor_max_mode: bool,
 }
 
 #[derive(Debug, Serialize, Clone)]
@@ -783,6 +785,7 @@ fn assert_read_only(shape: &str, cli: &[String], codex: CodexSandbox) -> Result<
 
 struct PreparedChatTurn {
     binary: &'static str,
+    is_cursor_max_mode: bool,
     cli: Vec<String>,
     working_dir: String,
     project_roots: Vec<String>,
@@ -817,6 +820,7 @@ fn prepare_chat_turn(
     assert_read_only(shape, &cli, scope.codex)?;
     Ok(PreparedChatTurn {
         binary: binary_of_shape(shape),
+        is_cursor_max_mode: args.cursor_max_mode,
         cli,
         project_roots: project_roots_of(&roots),
         working_dir: roots.working_dir,
@@ -938,9 +942,9 @@ fn without_blocked_worktrees(
     (args, scope)
 }
 
-fn cursor_chat_config(roots: &[String]) -> Result<PathBuf, ChatError> {
+fn cursor_chat_config(roots: &[String], is_max_mode: bool) -> Result<PathBuf, ChatError> {
     check_cursor_roots(roots)?;
-    crate::cursor_config::chat_config_dir()
+    crate::cursor_config::chat_config_dir(is_max_mode)
         .map_err(|_| ChatError::CursorConfig(CursorBlock::RulesUnwritable))
 }
 
@@ -961,7 +965,7 @@ fn spawn_chat_turn(
     let cli = with_partial_output(prepared.cli, &partial);
     let mut command = crate::path_env::command(prepared.binary);
     if prepared.binary == CURSOR_BINARY {
-        let config_dir = cursor_chat_config(&prepared.project_roots)?;
+        let config_dir = cursor_chat_config(&prepared.project_roots, prepared.is_cursor_max_mode)?;
         assert_cursor_flags(&cli[..cli.len().saturating_sub(2)])?;
         command.env("CURSOR_CONFIG_DIR", config_dir);
     }
@@ -1109,6 +1113,8 @@ pub struct AskTurnArgs {
     pub effort: Option<String>,
     #[serde(default)]
     pub dossier: Vec<AskDossierFile>,
+    #[serde(default)]
+    pub cursor_max_mode: bool,
 }
 
 struct AskScope {
@@ -1309,11 +1315,13 @@ fn prepare_ask_turn(
         effort: args.effort.clone(),
         images: false,
         message_id: None,
+        cursor_max_mode: args.cursor_max_mode,
     };
     let cli = build_chat_cli_args(shape, &turn, &roots, None, scope.codex);
     assert_read_only(shape, &cli, scope.codex)?;
     Ok(PreparedChatTurn {
         binary: binary_of_shape(shape),
+        is_cursor_max_mode: args.cursor_max_mode,
         cli,
         project_roots: project_roots_of(&roots),
         working_dir: roots.working_dir,
@@ -1388,6 +1396,7 @@ mod tests {
             effort: Some("medium".to_string()),
             images: false,
             message_id: None,
+            cursor_max_mode: false,
         }
     }
 
@@ -1624,6 +1633,14 @@ mod tests {
         assert!(prompt.starts_with("Answer from the Harborline code."));
         assert!(prompt.ends_with("Where is the consent step defined?"));
         assert_eq!(cli[cli.len() - 2], "--");
+    }
+
+    #[test]
+    fn max_mode_reaches_the_prepared_chat_and_ask_turn() {
+        let mut args = args_for("cursor");
+        assert!(!prepare(&args).unwrap().is_cursor_max_mode);
+        args.cursor_max_mode = true;
+        assert!(prepare(&args).unwrap().is_cursor_max_mode);
     }
 
     #[test]
@@ -2140,6 +2157,7 @@ mod tests {
             prompt: "What needs me?".to_string(),
             system_prompt: Some("Answer about the Fix webhook retries session.".to_string()),
             effort: Some("low".to_string()),
+            cursor_max_mode: false,
             dossier: vec![AskDossierFile {
                 name: "agents/A2.md".to_string(),
                 content: "Implementer transcript tail".to_string(),

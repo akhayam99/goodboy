@@ -277,30 +277,40 @@ pub fn chat_denied_rules(home: Option<&Path>) -> Vec<String> {
     rules
 }
 
-pub fn chat_config(home: Option<&Path>) -> Value {
-    serde_json::json!({
+pub fn chat_config(home: Option<&Path>, is_max_mode: bool) -> Value {
+    let mut config = serde_json::json!({
         "approvalMode": "allowlist",
         "permissions": {
             "allow": [],
             "deny": chat_denied_rules(home),
         },
-    })
+    });
+    if is_max_mode {
+        config["maxMode"] = Value::Bool(true);
+    }
+    config
 }
 
-pub fn write_chat_config(target: &Path, home: Option<&Path>) -> io::Result<()> {
+pub fn write_chat_config(target: &Path, home: Option<&Path>, is_max_mode: bool) -> io::Result<()> {
     fs::create_dir_all(target)?;
-    let output = serde_json::to_vec_pretty(&chat_config(home)).map_err(io::Error::other)?;
+    let output =
+        serde_json::to_vec_pretty(&chat_config(home, is_max_mode)).map_err(io::Error::other)?;
     crate::util::write_atomic(&target.join("cli-config.json"), &output)
 }
 
 const CHAT_CONFIG_FOLDER: &str = "cursor-chat";
+const CHAT_MAX_CONFIG_FOLDER: &str = "cursor-chat-max";
 
-pub fn chat_config_dir() -> io::Result<PathBuf> {
+pub fn chat_config_dir(is_max_mode: bool) -> io::Result<PathBuf> {
+    let folder = match is_max_mode {
+        true => CHAT_MAX_CONFIG_FOLDER,
+        false => CHAT_CONFIG_FOLDER,
+    };
     let target = dirs::cache_dir()
         .unwrap_or_else(std::env::temp_dir)
         .join("goodboy")
-        .join(CHAT_CONFIG_FOLDER);
-    write_chat_config(&target, dirs::home_dir().as_deref())?;
+        .join(folder);
+    write_chat_config(&target, dirs::home_dir().as_deref(), is_max_mode)?;
     Ok(target)
 }
 
@@ -622,7 +632,7 @@ mod tests {
     #[test]
     fn the_chat_config_is_built_from_scratch_and_denies_shell_writes_mcp_and_secrets() {
         let home = Path::new("/Users/mara");
-        let config = chat_config(Some(home));
+        let config = chat_config(Some(home), false);
         let object = config.as_object().unwrap();
         let keys: Vec<&str> = object.keys().map(String::as_str).collect();
         assert_eq!(keys, vec!["approvalMode", "permissions"]);
@@ -655,6 +665,17 @@ mod tests {
     }
 
     #[test]
+    fn max_mode_changes_only_the_max_mode_key_of_the_chat_config() {
+        let home = Path::new("/Users/mara");
+        let plain = chat_config(Some(home), false);
+        let mut max = chat_config(Some(home), true);
+        assert!(plain.get("maxMode").is_none());
+        assert_eq!(max["maxMode"], Value::Bool(true));
+        max.as_object_mut().unwrap().remove("maxMode");
+        assert_eq!(max, plain);
+    }
+
+    #[test]
     fn the_chat_config_never_reads_the_user_config() {
         let source = unique_directory("chat-source");
         let target = unique_directory("chat-target");
@@ -670,7 +691,7 @@ mod tests {
             r#"{"hooks":{"stop":[{"command":"x"}]}}"#,
         )
         .unwrap();
-        write_chat_config(&target, Some(Path::new("/Users/mara"))).unwrap();
+        write_chat_config(&target, Some(Path::new("/Users/mara")), false).unwrap();
         let output = written(&target);
         let text = output.to_string();
         for leaked in [
@@ -696,14 +717,14 @@ mod tests {
     fn two_chats_writing_the_chat_config_at_once_never_leave_a_partial_file() {
         let target = unique_directory("chat-race");
         let home = PathBuf::from("/Users/mara");
-        let expected = serde_json::to_vec_pretty(&chat_config(Some(&home))).unwrap();
+        let expected = serde_json::to_vec_pretty(&chat_config(Some(&home), false)).unwrap();
         let writers: Vec<_> = (0..4)
             .map(|_| {
                 let target = target.clone();
                 let home = home.clone();
                 std::thread::spawn(move || {
                     for _ in 0..50 {
-                        write_chat_config(&target, Some(&home)).unwrap();
+                        write_chat_config(&target, Some(&home), false).unwrap();
                     }
                 })
             })

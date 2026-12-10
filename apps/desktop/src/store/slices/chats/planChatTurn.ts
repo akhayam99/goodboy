@@ -99,6 +99,7 @@ export const planChatTurn = ({
       provider: chat.provider,
       model: model.args.model,
       ...(effort !== null && { effort }),
+      ...(model.args.isMaxMode === true && { isMaxMode: true }),
       workingDir: folder.workingDir,
       prompt: buildChatTurnPrompt({ history, question }),
       ...(imagesOf !== null && { images: { messageId: imagesOf } }),

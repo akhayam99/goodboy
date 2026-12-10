@@ -58,7 +58,7 @@ The app's own summarizer runs do not pass the flag.
   CLI tests check what really spawns
 
 A workspace chat or session Ask on Cursor runs `--mode ask --sandbox enabled` with
-a config built from nothing in its own `cursor-chat` folder, and refuses a project
+a config built from nothing in its own `cursor-chat` folder, and leaves out a project
 with its own permissions or hooks ([workspace-chat](../turns/workspace-chat.md#cursor)).
 Its reads are not confined to the project roots.
 

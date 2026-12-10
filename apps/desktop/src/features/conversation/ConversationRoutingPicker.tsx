@@ -28,6 +28,7 @@ export const ConversationRoutingPicker = ({
     model={chatModelId({ provider: routing.provider, model: routing.model })}
     effort={{ editable: true, value: shownChatEffort(routing) }}
     disabled={false}
+    isModeRowHidden
     onChange={(route) => {
       if (route.provider === '') {
         return;
