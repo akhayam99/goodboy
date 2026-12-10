@@ -43,7 +43,7 @@ Sweep across rows, Shift-click a range, toggle with Cmd and select all with Cmd 
 #### Agents from a chip in the Lead head
 <!-- gb area=agents -->
 
-The Agents chip opens a short list with the working agents first. Show all agents opens the full list in the right rail, grouped In progress and Finished, and the chat keeps its width.
+The Agents chip opens a short list with the working agents first, then the ones that ended last. Each row shows the task of the agent, then its result. Show all agents opens the full list in the right rail, grouped In progress and Finished, and the chat keeps its width.
 
 ### Improved
 
@@ -81,6 +81,7 @@ Drop a branch with no pull request on a side of the dock and its files and diff 
 
 - Dragging across storage rows no longer highlights text. <!-- gb area=storage -->
 - In Storage, an artifact or worktree you choose to keep leaves the selection, so a bulk delete skips it. <!-- gb area=storage -->
+- The Lead can push a new branch from a folder with no base branch set, by using the default branch of the repository. <!-- gb area=agents -->
 - A call heard outside the calendar saves its real start and end, not the auto stop limit. <!-- gb area=app -->
 
 ## Goodboy v0.55.2

@@ -24,6 +24,7 @@ import {
 } from '../../../../../../store/storyHarness';
 import { currentStack } from '../../../../../../store/slices/navigation/currentStack';
 import { selectOpenDrawer } from '../../../../../../store/slices/drawer/selectOpenDrawer';
+import { aDelegation, aView } from '../../../../../auto/testing/autoViewFixtures';
 import { NOW_SESSION } from '../../../../central/now/testing/nowModelOf';
 import { LeadAgentsChip } from '.';
 
@@ -108,6 +109,39 @@ describe('LeadAgentsChip', () => {
     const stack = currentStack(useAppStore.getState());
     expect(stack.entries[stack.index]?.place).toMatchObject({ view: { agentId: GRANDCHILD } });
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  it('names two agents of one role by what each is doing', () => {
+    const scoutOf = ({ key }: { readonly key: string }) =>
+      agentOf({
+        id: brandId<AgentId>({ value: `agent-${key}` }),
+        name: 'Scout',
+        status: 'running',
+        parent: ROOT,
+      });
+    const view = aView({
+      delegations: ['ledger-core', 'payments-api'].map((key) =>
+        aDelegation({ key, role: 'scout', state: 'running' }),
+      ),
+    });
+    seedRun();
+    useAppStore.setState({
+      sessionPhaseRuns: {
+        [NOW_SESSION]: [
+          agentOf({ id: ROOT, name: 'Lead', status: 'running' }),
+          scoutOf({ key: 'ledger-core' }),
+          scoutOf({ key: 'payments-api' }),
+        ],
+      },
+      autoTreeViews: { [NOW_SESSION]: [{ ...view, tree: { ...view.tree, rootAgentId: ROOT } }] },
+    });
+    render(<LeadAgentsChip sessionId={NOW_SESSION} rootAgentId={ROOT} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Agents 2' }));
+
+    screen.getByText('work for ledger-core');
+    screen.getByText('work for payments-api');
+    expect(screen.queryByText('Scout')).toBeNull();
   });
 
   it('keeps the popover short and sends the rest to the full list', async () => {

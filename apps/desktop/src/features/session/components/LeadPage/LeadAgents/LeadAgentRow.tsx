@@ -4,15 +4,17 @@ import { agentPlace, useAppStore, useSessionOpenQuestions } from '../../../../..
 import { formatAge } from '../../../../../shared/utils/time/formatAge';
 import { agentStateOf } from '../../../../workTreeModel/agentStateOf';
 import { agentKindPalette, classifyAgent } from '../../../agent-kind';
+import { leadAgentTimeOf } from './leadAgentTimeOf';
 
 type Props = {
   readonly sessionId: SessionId;
   readonly agent: Agent;
+  readonly title: string | null;
   readonly now: number;
   readonly onOpen?: () => void;
 };
 
-export const LeadAgentRow = ({ sessionId, agent, now, onOpen }: Props) => {
+export const LeadAgentRow = ({ sessionId, agent, title, now, onOpen }: Props) => {
   const navigate = useAppStore((state) => state.navigate);
   const override = useAppStore((state) => state.agentKindOverride[agent.id] ?? null);
   const turn = useAppStore((state) => state.agentTurnState[agent.id]);
@@ -25,20 +27,21 @@ export const LeadAgentRow = ({ sessionId, agent, now, onOpen }: Props) => {
     ),
   });
   const role = agentKindPalette({ kind: classifyAgent({ agent, override }) }).label;
-  const startedAt = agent.startedAt == null ? null : new Date(agent.startedAt).toISOString();
+  const line = title ?? (agent.name === '' ? role : agent.name);
+  const at = leadAgentTimeOf({ agent });
   return (
     <ListGridRow
       rowKey={agent.id}
-      ariaLabel={`Open ${agent.name}, ${role}, ${state.word}`}
+      ariaLabel={`Open ${line}, ${role}, ${state.word}`}
       onSelect={() => {
         navigate({ to: agentPlace({ sessionId, agentId: agent.id }) });
         onOpen?.();
       }}
       cells={[
         <StateDot state={state.dot} label={state.word} isLive={state.dot === 'running'} />,
-        agent.name === '' ? role : agent.name,
+        line,
         state.word,
-        startedAt === null ? '' : formatAge({ from: startedAt, now }),
+        at === null ? '' : formatAge({ from: new Date(at).toISOString(), now }),
       ]}
     />
   );

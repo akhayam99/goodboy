@@ -1,9 +1,15 @@
+import { useMemo } from 'react';
 import { ListGrid, ListGridGroup } from '@goodboy/ui';
 import type { Agent, SessionId } from '@goodboy/types';
+import { useAppStore } from '../../../../../store';
+import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import { useNow } from '../../../../../shared/hooks/useNow';
 import { LeadAgentRow } from './LeadAgentRow';
 import { LEAD_AGENT_COLUMNS } from './leadAgentColumns';
 import { leadAgentGroupsOf } from './leadAgentGroupsOf';
+import { leadAgentTitlesOf } from './leadAgentTitlesOf';
+
+const NO_VIEWS: ReadonlyArray<AutoTreeView> = [];
 
 type Props = {
   readonly sessionId: SessionId;
@@ -14,11 +20,20 @@ type Props = {
 
 export const LeadAgentsRows = ({ sessionId, agents, isGrouped, onOpen }: Props) => {
   const now = useNow(30_000);
+  const views = useAppStore((state) => state.autoTreeViews[sessionId] ?? NO_VIEWS);
+  const titles = useMemo(() => leadAgentTitlesOf({ views, agents }), [views, agents]);
   const groups = leadAgentGroupsOf({ agents });
   const rows = new Map(
     agents.map((agent) => [
       agent.id,
-      <LeadAgentRow key={agent.id} sessionId={sessionId} agent={agent} now={now} onOpen={onOpen} />,
+      <LeadAgentRow
+        key={agent.id}
+        sessionId={sessionId}
+        agent={agent}
+        title={titles.get(agent.id) ?? null}
+        now={now}
+        onOpen={onOpen}
+      />,
     ]),
   );
   if (!isGrouped) {
