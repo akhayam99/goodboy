@@ -16,7 +16,10 @@ import {
   SETTING_HIDDEN_MODELS,
   SETTING_LAST_SESSION_ID,
   SETTING_LAST_WORKSPACE_ID,
+  SETTING_PROFILE_NAME,
   SETTING_REOPEN_LAST,
+  SETTING_SHELL_TOUR,
+  SETTING_SIDEBAR_HIDDEN,
 } from '../../../features/settings/settings';
 import { isLearningsOn } from '../../../features/context/contextSwitches';
 import { isChatImagesOn } from '../chats/isChatImagesOn';
@@ -528,6 +531,9 @@ describe('store contract', () => {
         SETTING_CONTEXT_LEARNINGS,
         SETTING_CHAT_IMAGES,
         SETTING_UNAVAILABLE_MODELS,
+        SETTING_SIDEBAR_HIDDEN,
+        SETTING_PROFILE_NAME,
+        SETTING_SHELL_TOUR,
       ];
       storySpies.getSettings.mockClear();
 
@@ -538,6 +544,32 @@ describe('store contract', () => {
         db: expect.anything(),
         keys: bootKeys,
       });
+    });
+
+    it('restores the hidden sidebar, the profile name and the tour answer from the saved values', async () => {
+      const store = useAppStore;
+      const saved = new Map<string, string>([
+        [SETTING_SIDEBAR_HIDDEN, '1'],
+        [SETTING_PROFILE_NAME, 'Acme Ops'],
+        [SETTING_SHELL_TOUR, 'seen'],
+      ]);
+      storySpies.getSettings.mockImplementationOnce(async () => saved);
+      let settingsAtShell: Record<string, string> | null = null;
+      const unsubscribe = store.subscribe((state) => {
+        if (state.isShellReady && settingsAtShell === null) {
+          settingsAtShell = { ...state.settings };
+        }
+      });
+
+      await store.getState().hydrate();
+      unsubscribe();
+
+      expect(settingsAtShell).toMatchObject({
+        [SETTING_SIDEBAR_HIDDEN]: '1',
+        [SETTING_PROFILE_NAME]: 'Acme Ops',
+        [SETTING_SHELL_TOUR]: 'seen',
+      });
+      expect(store.getState().settings[SETTING_SIDEBAR_HIDDEN]).toBe('1');
     });
 
     it('keeps the learnings and chat image switches off after a restart when they were turned off', async () => {
