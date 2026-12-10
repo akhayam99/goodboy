@@ -32,6 +32,7 @@ export type MonitorHistory = {
 
 export type PendingStop = {
   readonly pid: number;
+  readonly birthId: string | null;
   readonly spawnId: string | null;
   readonly name: string;
   readonly startedAt: number;
@@ -55,11 +56,13 @@ export type PendingStopParams = {
 
 export type StopProcessParams = {
   readonly pid: number;
+  readonly birthId: string | null;
   readonly isForced: boolean;
 };
 
 export type StopGoodboyRowParams = {
   readonly spawnId: string;
+  readonly birthId: string | null;
 };
 
 export type StopLeftoversParams = {

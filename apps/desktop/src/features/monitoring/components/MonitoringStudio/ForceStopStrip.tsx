@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Button } from '@goodboy/ui';
 import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 import { useAppStore } from '../../../../store';
+import { sampledBirthIdOf } from '../../../../store/slices/monitoring/sampledBirthIdOf';
 
 type Props = {
   readonly pid: number;
@@ -10,10 +12,13 @@ type Props = {
 
 export const ForceStopStrip = ({ pid, name, onClose }: Props) => {
   const stopProcess = useAppStore((state) => state.stopProcess);
+  const [birthId] = useState(() =>
+    sampledBirthIdOf({ snapshot: useAppStore.getState().monitorSnapshot, pid }),
+  );
 
   const force = (): void => {
     onClose();
-    void stopProcess({ pid, isForced: true });
+    void stopProcess({ pid, isForced: true, birthId });
   };
 
   return (

@@ -52,6 +52,7 @@ const NODE_SNAPSHOT: MonitorSnapshot = {
       name: 'node',
       cwd: '/mock/harborline/payments-api',
       startedAt: TAKEN_AT - 3_600_000,
+      birthId: 'born-4100',
       cpuPercent: 1.2,
       rssBytes: 212 * 1024 * 1024,
       uid: 501,
@@ -194,7 +195,9 @@ describe('Stop from the row', () => {
     await stopNow();
 
     await waitFor(() =>
-      expect(callsTo('monitor_stop')).toEqual([['monitor_stop', { pid: 4100, force: false }]]),
+      expect(callsTo('monitor_stop')).toEqual([
+        ['monitor_stop', { pid: 4100, force: false, birthId: 'born-4100' }],
+      ]),
     );
   });
 
@@ -257,7 +260,10 @@ describe('Stop from the row', () => {
     fireEvent.click(within(strip).getByRole('button', { name: 'Force stop' }));
 
     await waitFor(() =>
-      expect(callsTo('monitor_stop').at(-1)).toEqual(['monitor_stop', { pid: 4100, force: true }]),
+      expect(callsTo('monitor_stop').at(-1)).toEqual([
+        'monitor_stop',
+        { pid: 4100, force: true, birthId: 'born-4100' },
+      ]),
     );
     expect(screen.queryByRole('group', { name: 'Force stop node' })).toBeNull();
   });
