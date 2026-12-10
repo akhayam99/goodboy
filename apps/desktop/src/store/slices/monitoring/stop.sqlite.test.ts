@@ -182,8 +182,13 @@ describe('a refused stop whose process was replaced', () => {
 
     await useAppStore.getState().stopProcess({ pid: 77, isForced: true, birthId: 'born-1' });
 
-    const report = reportError.mock.calls[0] as unknown as [{ readonly error: Error }];
-    expect(report[0].error.message).toContain('nothing was stopped');
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({
+        error: expect.objectContaining({
+          message: expect.stringContaining('nothing was stopped'),
+        }),
+      }),
+    );
     expect(callsTo('monitor_stop')).toEqual([
       ['monitor_stop', { pid: 77, force: true, birthId: 'born-1' }],
     ]);

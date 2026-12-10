@@ -2,8 +2,8 @@
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import type { PrepareReportView } from '../hooks/usePrepareReport';
-import { AskBox } from './AskBox';
+import type { PrepareReportView } from '../../hooks/usePrepareReport';
+import { AskBox } from '.';
 
 const ROUTE = { provider: 'anthropic', model: 'sonnet', effort: 'medium' } as const;
 

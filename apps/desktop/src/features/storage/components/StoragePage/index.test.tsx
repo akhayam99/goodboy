@@ -577,7 +577,7 @@ describe('StoragePage', () => {
     ];
     view.rerender(<StoragePage />);
 
-    expect(screen.getByRole('toolbar', { name: '1 selected' })).toBeDefined();
+    screen.getByRole('toolbar', { name: '1 selected' });
     fireEvent.click(screen.getByRole('button', { name: 'Delete selected artifacts' }));
     const confirm = within(section).getByRole('group', { name: /Delete 1 artifact/ });
     fireEvent.click(within(confirm).getByRole('button', { name: 'Delete' }));

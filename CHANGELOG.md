@@ -80,6 +80,7 @@ Drop a branch with no pull request on a side of the dock and its files and diff 
 ### Fixed
 
 - Dragging across storage rows no longer highlights text. <!-- gb area=storage -->
+- In Storage, an artifact or worktree you choose to keep leaves the selection, so a bulk delete skips it. <!-- gb area=storage -->
 - A call heard outside the calendar saves its real start and end, not the auto stop limit. <!-- gb area=app -->
 
 ## Goodboy v0.55.2

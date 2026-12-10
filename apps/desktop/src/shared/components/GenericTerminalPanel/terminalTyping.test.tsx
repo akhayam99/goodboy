@@ -242,7 +242,7 @@ describe('Edit > Find in the terminal panel', () => {
       pressShortcut({ id: 'find.view' });
     });
 
-    expect(screen.getByRole('textbox', { name: 'Find in terminal' })).toBeDefined();
+    screen.getByRole('textbox', { name: 'Find in terminal' });
     expect(onUnclaimed).not.toHaveBeenCalled();
   });
 

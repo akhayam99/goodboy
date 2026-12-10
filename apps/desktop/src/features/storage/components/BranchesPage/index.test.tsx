@@ -313,9 +313,9 @@ describe('BranchesPage', () => {
     fireEvent.mouseOver(await within(list).findByText('goodboy/rates-cache'));
 
     pressShortcut({ id: 'selection.toggle', target: window });
-    expect(within(screen.getByRole('toolbar')).getByText('1 selected')).toBeDefined();
+    within(screen.getByRole('toolbar')).getByText('1 selected');
     pressShortcut({ id: 'selection.all', target: window });
-    expect(within(screen.getByRole('toolbar')).getByText('2 selected')).toBeDefined();
+    within(screen.getByRole('toolbar')).getByText('2 selected');
 
     act(() => {
       pressKey({ code: 'Escape', key: 'Escape', target: window });
@@ -331,7 +331,7 @@ describe('BranchesPage', () => {
       await within(list).findByRole('checkbox', { name: 'Select goodboy/ledger-close' }),
     );
     fireEvent.click(within(list).getByRole('checkbox', { name: 'Select goodboy/rates-cache' }));
-    expect(within(screen.getByRole('toolbar')).getByText('2 selected')).toBeDefined();
+    within(screen.getByRole('toolbar')).getByText('2 selected');
 
     seedBranches([
       branch({ mergeState: { kind: 'not-merged', ahead: 2 } }),
@@ -345,7 +345,7 @@ describe('BranchesPage', () => {
     await within(list).findByText('goodboy/rates-cache');
     expect(within(list).queryByText('goodboy/ledger-close')).toBeNull();
     fireEvent.click(within(list).getByRole('checkbox', { name: 'Select goodboy/rates-cache' }));
-    expect(within(screen.getByRole('toolbar')).getByText('1 selected')).toBeDefined();
+    within(screen.getByRole('toolbar')).getByText('1 selected');
   });
 
   it('lays every branch and every deleted branch on the same cells in the same order', async () => {

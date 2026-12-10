@@ -279,7 +279,7 @@
   "apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceProfileSection.test.tsx": 1,
   "apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceProjectsSection.test.tsx": 5,
   "apps/desktop/src/features/settings/components/SettingsStudio/WorkspaceReviewRepliesSection.test.tsx": 2,
-  "apps/desktop/src/features/storage/components/BranchesPage/index.test.tsx": 3,
+  "apps/desktop/src/features/storage/components/BranchesPage/index.test.tsx": 1,
   "apps/desktop/src/features/storage/components/StoragePage/index.test.tsx": 14,
   "apps/desktop/src/features/suggestions/components/SuggestionRow/index.test.tsx": 2,
   "apps/desktop/src/features/terminal/components/TerminalStudio/closeTabShortcut.test.tsx": 1,

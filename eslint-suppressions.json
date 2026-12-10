@@ -16,7 +16,7 @@
   },
   "apps/desktop/src/__tests__/actions/stateMatrix.test.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 30
+      "count": 28
     },
     "@typescript-eslint/naming-convention": {
       "count": 2
@@ -5350,11 +5350,6 @@
       "count": 1
     }
   },
-  "apps/desktop/src/features/storage/components/StoragePage/ArtifactSection.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/features/storage/components/StoragePage/StorageScopePicker.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
@@ -6052,11 +6047,6 @@
   },
   "apps/desktop/src/features/workspace/components/SessionSwitcher/switcherOrder.ts": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/workspace/components/StageBoard/BoardLanes.tsx": {
-    "@typescript-eslint/strict-boolean-expressions": {
       "count": 1
     }
   },
