@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, render, waitFor } from '@testing-library/react';
 import {
   brandId,
   type IntegrationBinding,
@@ -60,7 +60,7 @@ describe('HomeTasksFeed', () => {
     expect(feed.run).not.toHaveBeenCalled();
   });
 
-  it('runs the feed for a workspace with a connected tracker', () => {
+  it('runs the feed for a workspace with a connected tracker', async () => {
     const binding: IntegrationBinding = {
       id: brandId<IntegrationBindingId>({ value: 'binding-github' }),
       workspaceId: WS,
@@ -74,6 +74,6 @@ describe('HomeTasksFeed', () => {
     store.setState({ workspaceIntegrations: { [WS]: [binding] } });
     render(<HomeTasksFeed workspaceId={WS} />);
 
-    expect(feed.run).toHaveBeenCalledWith(WS);
+    await waitFor(() => expect(feed.run).toHaveBeenCalledWith(WS));
   });
 });

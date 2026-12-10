@@ -2,7 +2,6 @@ import { Suspense, useEffect, useRef, useState } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { PaneDropGhost, PaneSwap, type PaneLayer } from '@goodboy/ui';
 import type { Session, SessionId, WorkspaceId } from '@goodboy/types';
-import { HomePage } from '../../../features/home/HomePage';
 import { useAppStore } from '../../../store';
 import { lazyNamed } from '../../../shared/lib/lazyNamed';
 import { onIdle } from '../../../shared/utils/onIdle';
@@ -20,6 +19,12 @@ import { useStageFollow } from '../../hooks/useStageFollow';
 
 const loadDraftPane = () => import('../../../features/session/components/SessionDraftPane');
 const loadWorkSurface = () => import('../KeepAliveWorkSurface');
+const loadHomePage = () => import('../../../features/home/HomePage');
+
+const HomePage = lazyNamed({
+  load: loadHomePage,
+  pick: ({ HomePage }) => HomePage,
+});
 
 const SessionDraftPane = lazyNamed({
   load: loadDraftPane,
@@ -124,7 +129,9 @@ export const MainRegion = ({
             content: (
               <>
                 <HomeTasksFeed workspaceId={workspaceId} />
-                <HomePage workspaceId={workspaceId} />
+                <Suspense fallback={<PlaceSkeleton shape="cards" label="Loading Home" />}>
+                  <HomePage workspaceId={workspaceId} />
+                </Suspense>
               </>
             ),
           },
