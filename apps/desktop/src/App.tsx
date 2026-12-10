@@ -1,9 +1,8 @@
 import { UndoToastBridge } from './app/components/UndoToastBridge';
 import { AnnouncementRegion } from './app/components/AnnouncementRegion';
 import { NeedsYouAnnouncementBridge } from './app/components/NeedsYouAnnouncementBridge';
-import { Fragment, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useState } from 'react';
 import { AppShell } from '@goodboy/ui';
-import type { SessionId } from '@goodboy/types';
 import { AppBootSplash } from './app/components/BootSplash/AppBootSplash';
 import { BootSplashExit } from './app/components/BootSplash/BootSplashExit';
 import { MainRegion } from './app/components/MainRegion';
@@ -25,6 +24,7 @@ import { ShellLeft } from './app/components/ShellLeft';
 import { useSidebarHidden } from './app/hooks/useSidebarHidden';
 import { useColumnActions } from './app/hooks/useColumnActions';
 import { useGoToBoard } from './app/hooks/useGoToBoard';
+import { useKeepAliveSessions } from './app/hooks/useKeepAliveSessions';
 import { useWindowPresence } from './features/workspace/hooks/useWindowPresence';
 import { useViewedOnReturn } from './app/hooks/useViewedOnReturn';
 import { useWindowLayout } from './features/workspace/hooks/useWindowLayout';
@@ -59,8 +59,6 @@ import { DrawerHost } from './app/components/DrawerHost';
 import { useShellRight } from './app/hooks/useShellRight';
 import { selectIsSessionDraftShown } from './store/slices/sessionDraft/selectIsSessionDraftShown';
 
-const KEEP_ALIVE_CAP = 5;
-
 export const App = () => {
   const hydrate = useAppStore((s) => s.hydrate);
   const checkForUpdates = useAppStore((s) => s.checkForUpdates);
@@ -81,7 +79,6 @@ export const App = () => {
   );
   const currentSession = useCurrentSession();
   const isDraftShown = useAppStore((s) => selectIsSessionDraftShown({ state: s }));
-  const [keepAliveIds, setKeepAliveIds] = useState<ReadonlyArray<SessionId>>([]);
   const isWorkspaceLauncherBranch = currentWorkspace === null;
   const arrangement = shellArrangement({ hasWorkspace: currentWorkspace != null });
   const goToBoard = useGoToBoard();
@@ -150,24 +147,6 @@ export const App = () => {
   useAsyncSubscription({ start: startWorktreeWriterBridge });
   useAsyncSubscription({ start: startPrWriteBridge });
 
-  useEffect(() => {
-    setKeepAliveIds([]);
-  }, [currentWorkspace?.id]);
-
-  useEffect(() => {
-    const id = currentSession?.id ?? null;
-    if (id === null) {
-      return;
-    }
-    setKeepAliveIds((prev) => {
-      if (prev[prev.length - 1] === id) {
-        return prev;
-      }
-      const next = [...prev.filter((x) => x !== id), id];
-      return next.length > KEEP_ALIVE_CAP ? next.slice(next.length - KEEP_ALIVE_CAP) : next;
-    });
-  }, [currentSession?.id]);
-
   useAppShortcuts({
     armDeleteConfirm,
     openPalette,
@@ -176,17 +155,10 @@ export const App = () => {
     openShortcutHelp,
   });
 
-  const renderedSessionIds = useMemo<ReadonlyArray<SessionId>>(() => {
-    const cid = currentSession?.id ?? null;
-    if (cid === null || keepAliveIds.includes(cid)) {
-      return keepAliveIds;
-    }
-    const merged = [...keepAliveIds, cid];
-    return merged.length > KEEP_ALIVE_CAP ? merged.slice(merged.length - KEEP_ALIVE_CAP) : merged;
-  }, [keepAliveIds, currentSession?.id]);
-
-  const deferredRenderedIds = useDeferredValue(renderedSessionIds);
-  const deferredActiveId = useDeferredValue(currentSession?.id ?? null);
+  const keepAlive = useKeepAliveSessions({
+    workspaceId: currentWorkspaceId,
+    currentSessionId: currentSession?.id ?? null,
+  });
 
   if (!isShellShown) {
     return <AppBootSplash />;
@@ -254,8 +226,8 @@ export const App = () => {
                 workspaceId={currentWorkspace.id}
                 currentSession={currentSession}
                 isDraftShown={isDraftShown}
-                renderedIds={deferredRenderedIds}
-                activeId={deferredActiveId}
+                renderedIds={keepAlive.renderedIds}
+                activeId={keepAlive.activeId}
               />
             }
             studio={studio}
