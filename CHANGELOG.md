@@ -14,14 +14,14 @@ onto its own paragraph.
 
 ## Goodboy v0.55.2
 
-Agents read Figma frames linked to their session, MCP sign-ins carry into agent worktrees, and Figma opens in the browser.
+Link a Figma frame to a session, carry MCP sign-ins into Cursor worktrees, and open heavier pages in the browser.
 
 ### New
 
 #### Link a Figma frame to a session
 <!-- gb area=sessions -->
 
-**Link frame** in the session head takes a Figma frame link, and **Link this frame to the session** does the same from a Figma tab in the browser. Agents that can reach Figma get the link with their task and read the frame with read-only tools.
+**Link frame** in the session head takes a Figma frame link, and **Link this frame to the session** does the same from a Figma tab in the browser. Agents that can reach Figma get the link with their task, so they can read the frame.
 
 #### See which MCP servers need a sign-in
 <!-- gb area=providers -->
@@ -31,9 +31,10 @@ The Cursor and Codex provider pages list your MCP servers as ready or needing a 
 ### Fixed
 
 - Cursor agents keep your MCP sign-ins when they work in a worktree. <!-- gb area=providers -->
-- Agents get only read tools from MCP servers, Cursor in Full access or in a repository with its own Cursor permissions gets none, and a refused call says so instead of asking to sign in. <!-- gb area=providers -->
+- Goodboy allows Cursor agents only read tools from MCP servers, and a refused call says so instead of asking to sign in. <!-- gb area=providers -->
+- Cursor agents in Full access, or in a repository with its own Cursor permissions, get no copied MCP sign-ins. <!-- gb area=providers -->
 - The MCP server list can be refreshed, shows disabled servers as disabled, and a Figma link that fails to remove says why. <!-- gb area=providers -->
-- Figma and other heavy pages open in the browser instead of staying blank. <!-- gb area=app -->
+- The browser lets pages open blank pop-ups and stops copying large responses, which could leave heavy pages blank. <!-- gb area=app -->
 
 ## Goodboy v0.55.1
 
