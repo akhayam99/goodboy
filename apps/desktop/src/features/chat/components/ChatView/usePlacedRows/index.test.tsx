@@ -18,6 +18,7 @@ import {
 } from '../../../../../store/storyHarness';
 import type { StoryStore } from '../../../../../store/storyHarness';
 import type { ConversationRow } from '../../../utils/conversationRows';
+import type { TranscriptInsertion } from '../../../../../shared/types/transcriptInsertion';
 import { usePlacedRows } from './index';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -98,6 +99,8 @@ const textsOf = (rows: ReadonlyArray<ConversationRow>) =>
     row.kind === 'item' && row.item.kind === 'user_text' ? [row.item.text] : [],
   );
 
+const NO_INSERTIONS: ReadonlyArray<TranscriptInsertion> = [];
+
 type PlacedParams = {
   readonly rows: ReadonlyArray<ConversationRow>;
   readonly agentId?: AgentId;
@@ -105,7 +108,12 @@ type PlacedParams = {
 
 const placed = ({ rows, agentId = LEAD }: PlacedParams) => {
   const { result } = renderHook(() =>
-    usePlacedRows({ sessionId: SESSION, agentId, given: [rows, []] }),
+    usePlacedRows({
+      sessionId: SESSION,
+      selectedAgentId: agentId,
+      given: rows,
+      added: NO_INSERTIONS,
+    }),
   );
   return result.current;
 };

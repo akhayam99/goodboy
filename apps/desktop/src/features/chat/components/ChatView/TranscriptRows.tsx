@@ -70,7 +70,7 @@ type FlushParams = {
 };
 
 export const TranscriptRows = ({
-  rows: givenRows,
+  rows: given,
   oqByTurnOrdinal,
   slackDrafts = [],
   sessionId,
@@ -87,18 +87,14 @@ export const TranscriptRows = ({
   activeRunId,
   turnFooters,
   briefLabel,
-  insertions: givenInsertions = [],
+  insertions: added = [],
   onOpenTranscript,
   isStepsOnly = false,
   errorDock = null,
   newFromKey = null,
   scrollerRef,
 }: Props) => {
-  const { rows, insertions } = usePlacedRows({
-    sessionId,
-    agentId: selectedAgentId,
-    given: [givenRows, givenInsertions],
-  });
+  const { rows, insertions } = usePlacedRows({ sessionId, selectedAgentId, given, added });
   const bodylessFooters = bodylessUsageKeysOf({ rows, footers: turnFooters });
   const out: ReactNode[] = [];
   const suggestions = mountSuggestionsByRun ?? new Map<ProviderRunId, ReactNode>();

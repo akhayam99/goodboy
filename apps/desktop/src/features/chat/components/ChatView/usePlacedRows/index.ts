@@ -8,8 +8,9 @@ import type { TranscriptInsertion } from '../../../../../shared/types/transcript
 
 type Params = {
   readonly sessionId: SessionId;
-  readonly agentId: AgentId | null;
-  readonly given: readonly [ReadonlyArray<ConversationRow>, ReadonlyArray<TranscriptInsertion>];
+  readonly selectedAgentId: AgentId | null;
+  readonly given: ReadonlyArray<ConversationRow>;
+  readonly added: ReadonlyArray<TranscriptInsertion>;
 };
 
 type EchoedParams = {
@@ -34,14 +35,14 @@ const echoedOutboxIdsOf = ({ rows }: EchoedParams): ReadonlySet<string> =>
 
 export const usePlacedRows = ({
   sessionId,
-  agentId,
-  given,
+  selectedAgentId,
+  given: rows,
+  added: insertions,
 }: Params): ReturnType<typeof placedRowsOf> => {
-  const [rows, insertions] = given;
   const sessionViews = useAppStore((state) => state.autoTreeViews?.[sessionId]);
   const task = useAppStore((state) => state.sessionExternalTasks?.[sessionId]?.[0]);
   return useMemo(() => {
-    const views = (sessionViews ?? []).filter((view) => view.tree.rootAgentId === agentId);
+    const views = (sessionViews ?? []).filter((view) => view.tree.rootAgentId === selectedAgentId);
     const claimed = views.flatMap((view) => view.claimedMessages ?? []);
     if (claimed.length === 0) {
       const isOpenedByTask =
@@ -55,7 +56,7 @@ export const usePlacedRows = ({
       });
     }
     const echoed = echoedOutboxIdsOf({ rows });
-    const added: ConversationRow[] = claimed
+    const echoes: ConversationRow[] = claimed
       .filter((message) => !echoed.has(message.rowId) && message.text.trim() !== '')
       .map((message) => ({
         kind: 'item',
@@ -71,7 +72,7 @@ export const usePlacedRows = ({
         },
       }));
     return placedRowsOf({
-      rows: [...rows, ...added],
+      rows: [...rows, ...echoes],
       insertions: [
         ...insertions,
         {
@@ -82,5 +83,5 @@ export const usePlacedRows = ({
         },
       ],
     });
-  }, [agentId, sessionViews, task, rows, insertions]);
+  }, [selectedAgentId, sessionViews, task, rows, insertions]);
 };
