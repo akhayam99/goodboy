@@ -373,29 +373,53 @@ const singleRowMixes = (): ReadonlyArray<Mix> =>
     ),
   );
 
-describe('the upgrade to five levels', () => {
-  it('never grants a Lead, a session or a new run anything its stored setting did not', async () => {
-    const mixes = [...singleRowMixes(), ...sampledMixes()];
-    const gains: Array<Readonly<{ mix: Mix; target: string; gained: ReadonlyArray<string> }>> = [];
-    for (const mix of mixes) {
-      const db = await seededDb({ mix });
-      const session = gainsOf({
-        before: oldGrantsOf({ mix, isSession: true }),
-        after: await newSessionGrantsOf({ db, mix }),
-      });
-      const workspace = gainsOf({
-        before: oldGrantsOf({ mix, isSession: false }),
-        after: await newWorkspaceGrantsOf({ db, mix }),
-      });
-      if (session.length > 0) {
-        gains.push({ mix, target: 'session', gained: session });
-      }
-      if (workspace.length > 0) {
-        gains.push({ mix, target: 'workspace', gained: workspace });
-      }
+type Gain = Readonly<{ mix: Mix; target: string; gained: ReadonlyArray<string> }>;
+
+type GainsParams = {
+  readonly mixes: ReadonlyArray<Mix>;
+};
+
+const gainsAcross = async ({ mixes }: GainsParams): Promise<ReadonlyArray<Gain>> => {
+  const gains: Array<Gain> = [];
+  for (const mix of mixes) {
+    const db = await seededDb({ mix });
+    const session = gainsOf({
+      before: oldGrantsOf({ mix, isSession: true }),
+      after: await newSessionGrantsOf({ db, mix }),
+    });
+    const workspace = gainsOf({
+      before: oldGrantsOf({ mix, isSession: false }),
+      after: await newWorkspaceGrantsOf({ db, mix }),
+    });
+    if (session.length > 0) {
+      gains.push({ mix, target: 'session', gained: session });
     }
-    expect(gains).toEqual([]);
-  });
+    if (workspace.length > 0) {
+      gains.push({ mix, target: 'workspace', gained: workspace });
+    }
+  }
+  return gains;
+};
+
+const MIXES_PER_TEST = 40;
+
+const ALL_MIXES: ReadonlyArray<Mix> = [...singleRowMixes(), ...sampledMixes()];
+
+const MIX_GROUPS = Array.from(
+  { length: Math.ceil(ALL_MIXES.length / MIXES_PER_TEST) },
+  (_, index) => ({
+    group: index + 1,
+    mixes: ALL_MIXES.slice(index * MIXES_PER_TEST, (index + 1) * MIXES_PER_TEST),
+  }),
+);
+
+describe('the upgrade to five levels', () => {
+  it.each(MIX_GROUPS)(
+    'never grants a Lead, a session or a new run anything its stored setting did not, group $group',
+    async ({ mixes }) => {
+      expect(await gainsAcross({ mixes })).toEqual([]);
+    },
+  );
 
   it('keeps the shipped default at 3 and a Lead that ran on its own at 3, never 4', async () => {
     const base: Mix = {
