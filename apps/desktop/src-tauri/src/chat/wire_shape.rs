@@ -36,6 +36,7 @@ fn wire_shape_chat_turn_args() {
         "effort": "high",
         "images": true,
         "messageId": "m1",
+        "cursorMaxMode": true,
     }));
 }
 
@@ -51,5 +52,6 @@ fn wire_shape_ask_turn_args() {
         "systemPrompt": "sp",
         "effort": "high",
         "dossier": [{ "name": "notes.md", "content": "text" }],
+        "cursorMaxMode": true,
     }));
 }

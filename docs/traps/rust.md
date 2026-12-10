@@ -45,6 +45,10 @@ The per-scope configuration stays on the binding, or a shared credential would o
 
 `util::write_atomic` writes a synced temporary file next to the target and renames it over, removing it on failure. Use it for every file a second reader can open during the write: an export, the zsh startup files, the folder version index, and the Cursor Max Mode config two Cursor turns share. A plain `fs::write` truncates first, so the reader sees an empty or half file.
 
+### An Objective-C exception ends the app
+
+A thrown `NSException` is not a Rust panic: no `catch_unwind` and no task join stops it, and the process aborts. A contact throws when you read a property that was not in `keysToFetch`, `imageDataAvailable` included. Read only the keys you fetched, and wrap a read of Contacts in `none_when_thrown` (`platform/contacts.rs`).
+
 ### Rust returns a kind and its numbers, never a sentence
 
 `AuthState.reason` (`AuthReason`), the connection test (`ConnectionOutcome`) and the chat refusal (`not_read_only`) reach the screen through one TypeScript function each: `authReasonSentence`, `outcomeSentenceOf` in `ConnectionTest`, `chatStartError`. A Rust sentence drifts from the app's words, and a typed duration drifts from the command's deadline.

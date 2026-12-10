@@ -1,3 +1,4 @@
+import { providersAtLimit } from '@goodboy/core/providers';
 import type { SessionId } from '@goodboy/types';
 import { defaultChatModel } from '../../../features/conversation/defaultChatModel';
 import type { AppStore } from '../../store';
@@ -23,6 +24,10 @@ export const askRoutingOf = ({ state, sessionId }: Params): AskRouting => {
     return chosen;
   }
   const connected = autoRoutableProviders({ providers: state.providers });
-  const choice = defaultChatModel({ connected, hidden: selectBlockedModels({ state }) });
+  const choice = defaultChatModel({
+    connected,
+    hidden: selectBlockedModels({ state }),
+    atLimit: providersAtLimit({ limits: state.providerLimits ?? {}, nowMs: Date.now() }),
+  });
   return { provider: choice.provider, model: choice.model, effort: ASK_DEFAULT_EFFORT };
 };

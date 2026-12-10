@@ -25,7 +25,7 @@ pub(crate) const PROVIDER_SPECS: [ProviderSpec; 10] = [
         id: "cursor",
         cli: Cli::Cursor,
         binary: "cursor-agent",
-        chat_shape: None,
+        chat_shape: Some("cursor"),
         check_auth: check_cursor_auth,
     },
     ProviderSpec {
@@ -125,13 +125,13 @@ mod tests {
     }
 
     #[test]
-    fn only_claude_and_codex_have_a_read_only_chat_shape() {
+    fn only_claude_cursor_and_codex_have_a_read_only_chat_shape() {
         let shaped: Vec<&str> = PROVIDER_SPECS
             .iter()
             .filter(|spec| spec.chat_shape.is_some())
             .map(|spec| spec.id)
             .collect();
-        assert_eq!(shaped, vec!["anthropic", "codex"]);
+        assert_eq!(shaped, vec!["anthropic", "cursor", "codex"]);
     }
 
     #[test]

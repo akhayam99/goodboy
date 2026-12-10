@@ -1,3 +1,4 @@
+import { providersAtLimit } from '@goodboy/core/providers';
 import type { WorkspaceId } from '@goodboy/types';
 import type { AppStore } from '../../store/store';
 import { selectWorkspaceResolvedSettings } from '../../store/slices/overrides/selectResolvedSettings';
@@ -41,6 +42,7 @@ export const defaultRoutingOfWorkspace = async ({
     connected,
     saved: parseChatDefaultModel({ raw }),
     hidden: selectBlockedModels({ state }),
+    atLimit: providersAtLimit({ limits: state.providerLimits ?? {}, nowMs: Date.now() }),
     workspaceDefaultProvider: selectWorkspaceResolvedSettings({ state, workspaceId })
       .defaultProviderOverride,
   });

@@ -18,10 +18,10 @@ import { toAttachmentInputs } from '../../../attachments/pendingAttachment';
 import { sessionTitle } from '../../../../shared/utils/sessionTitle';
 import { useAppStore } from '../../../../store';
 import type { ChatHandoff } from '../../chatHandoff';
+import { resolveWorkDrafter } from '../../resolveWorkDrafter';
 import { startWorkFromChat } from '../../startWorkFromChat';
 import { openStartRun } from '../../../session/startRun/openStartRun';
 import {
-  parseWorkDrafter,
   serializeWorkDrafter,
   workDrafterSettingKey,
   type WorkDrafterChoice,
@@ -130,7 +130,7 @@ export const TurnIntoWorkPanel = ({
       if (!isCurrent) {
         return;
       }
-      setDrafter(parseWorkDrafter({ raw }) ?? { provider: chat.provider, model: chat.model });
+      setDrafter(resolveWorkDrafter({ raw, chat }));
     };
     void resolve();
     return () => {

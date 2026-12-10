@@ -2,11 +2,9 @@ import { useEffect, useState, type RefObject } from 'react';
 import {
   MODEL_CATALOGS,
   isApiProvider,
-  modelAxes,
   modelIdForSelection,
   remapModelSelection,
   resolveStoredModelSelection,
-  visibleCatalog,
 } from '@goodboy/core/providers';
 import { Button, cn, Divider, FormActions, tintClasses } from '@goodboy/ui';
 import type { CatalogModel, EffortLevel, ModelSelection, ProviderId } from '@goodboy/types';
@@ -26,6 +24,7 @@ import { ProviderGrid } from './ProviderGrid';
 import { RecommendationRow, type RecommendationKind } from './RecommendationRow';
 import { NoConnectedProviders } from './NoConnectedProviders';
 import { ROUTING_PICKER_CONSTANTS } from './constants';
+import { pickerAxesOf } from './pickerAxesOf';
 import { recommendationSummary, recommendedRoutingOf } from './recommendationSummary';
 import { resolvePickerSelection } from './resolvePickerSelection';
 import type { PickedRoute } from './PickedRoute';
@@ -77,6 +76,7 @@ type Props = {
   readonly availability?: 'run' | 'setup';
   readonly isInline?: boolean;
   readonly isEffortHidden?: boolean;
+  readonly isModeRowHidden?: boolean;
   readonly focusRoot?: RefObject<HTMLElement | null>;
   readonly focusRequest?: FocusRequest;
   readonly modelKey?: ShortcutId;
@@ -102,6 +102,7 @@ export const RoutingPickerBody = ({
   availability = 'run',
   isInline = true,
   isEffortHidden = false,
+  isModeRowHidden = false,
   focusRoot,
   focusRequest = { group: 'Model', nonce: 0 },
   modelKey,
@@ -150,17 +151,16 @@ export const RoutingPickerBody = ({
   }
   const hiddenModels = useHiddenModels();
   const hiddenKeys = new Set(hiddenModels[viewProvider] ?? []);
-  const shownCatalog = visibleCatalog({
-    provider: viewProvider,
-    hidden: hiddenModels,
-    currentKey: viewedModel.key,
-  });
-  const fullAxes = modelAxes({
+  const fullAxes = pickerAxesOf({
+    routing: viewedRouting,
     model: viewedModel,
-    selection: viewedRouting.selection,
-    catalog: shownCatalog,
+    hidden: hiddenModels,
   });
-  const axes = isEffortHidden ? { ...fullAxes, effort: null } : fullAxes;
+  const axes = {
+    ...fullAxes,
+    ...(isEffortHidden && { effort: null }),
+    ...(isModeRowHidden && { toggles: [] }),
+  };
   const cursorModels = MODEL_CATALOGS.cursor.map((entry) => entry.key);
   const maxModeModels = useCursorMaxModeModels({ models: cursorModels });
   const hasMaxModeAdvisory = viewProvider === 'cursor' && maxModeModels.has(viewedModel.key);

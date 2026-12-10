@@ -60,6 +60,22 @@ Home buttons now say what they do and to what, such as Open the session, Review 
 - A Sentry error now counts as a new task on Home and in the Tasks badge. <!-- gb area=inbox -->
 - A saved layout that cannot be read starts the default layout and says so, instead of failing silently. <!-- gb area=app -->
 
+## Goodboy v0.56.1
+
+Calendar events open safely again, and Chat and Ask now run on Cursor, read-only.
+
+### Improved
+
+#### Chat and Ask run on Cursor
+<!-- gb area=providers -->
+
+Pick Cursor in Chat or in a session's Ask, read-only. Goodboy picks it for you when Claude and Codex are at their limit. A project with its own Cursor permissions, hooks or untrusted agent config is left out of the question.
+
+### Fixed
+
+- Opening a calendar event no longer closes the app when a guest is in your Contacts. <!-- gb area=app -->
+- A Cursor answer that read files before replying shows its text once, with the files it read. <!-- gb area=providers -->
+
 ## Goodboy v0.56.0
 
 A meeting is one page, the calendar holds busy days, Monitoring replaces Ports, and Cmd+K, find and the new session page get quieter.

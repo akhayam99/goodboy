@@ -11,6 +11,7 @@ import { invokeCommand } from '../../../shared/lib/invokeCommand';
 import { resolveChatModel } from '../../conversation/resolveChatModel';
 import type { ChatTurnOutcome } from '../../conversation/chatTurnOutcome';
 import { streamChatTurn } from '../../conversation/streamChatTurn';
+import { chatStartError } from '../../workspace-chat/chatStartError';
 import type { AskDossierFile } from './askHandles';
 
 type AskTurnRequest = {
@@ -43,7 +44,11 @@ export const runAskTurn = async ({
   onStarted,
   now,
 }: RunAskTurnParams): Promise<ChatTurnOutcome> => {
-  const resolved = resolveChatModel({ provider: request.provider, modelKey: request.model });
+  const resolved = resolveChatModel({
+    provider: request.provider,
+    modelKey: request.model,
+    effort: request.effort,
+  });
   const effort = request.effort ?? resolved.effort ?? null;
   return streamChatTurn({
     runId: request.runId,
@@ -65,8 +70,11 @@ export const runAskTurn = async ({
           prompt: request.prompt,
           systemPrompt: request.systemPrompt,
           ...(effort !== null && { effort }),
+          ...(resolved.isMaxMode === true && { cursorMaxMode: true }),
           dossier: request.dossier,
         },
+      }).catch((error: unknown) => {
+        throw chatStartError({ error });
       }),
   });
 };

@@ -8,6 +8,7 @@ type Params = {
   readonly saved: ChatRouting | null;
   readonly workspaceDefaultProvider?: ProviderId | null;
   readonly hidden?: HiddenModels | null;
+  readonly atLimit?: ReadonlyArray<ProviderId>;
 };
 
 export const defaultChatRouting = ({
@@ -15,9 +16,13 @@ export const defaultChatRouting = ({
   saved,
   workspaceDefaultProvider = null,
   hidden = null,
+  atLimit = [],
 }: Params): ChatRouting => {
   if (saved !== null && connected.includes(saved.provider)) {
     return saved;
   }
-  return { ...defaultChatModel({ connected, workspaceDefaultProvider, hidden }), effort: null };
+  return {
+    ...defaultChatModel({ connected, workspaceDefaultProvider, hidden, atLimit }),
+    effort: null,
+  };
 };

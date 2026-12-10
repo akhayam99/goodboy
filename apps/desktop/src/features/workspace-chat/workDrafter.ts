@@ -1,11 +1,38 @@
-import { MODEL_CATALOGS } from '@goodboy/core/providers';
-import { isChatProvider, isEffortLevel, type EffortLevel, type WorkspaceId } from '@goodboy/types';
+import { MODEL_CATALOGS, providerFlags } from '@goodboy/core/providers';
+import {
+  isChatProvider,
+  isEffortLevel,
+  type EffortLevel,
+  type ProviderId,
+  type WorkspaceId,
+} from '@goodboy/types';
 import { isProviderId } from '@goodboy/types/helpers';
-import type { ChatModelChoice } from '../conversation/defaultChatModel';
+import { defaultChatModel, type ChatModelChoice } from '../conversation/defaultChatModel';
 
 export type WorkDrafterChoice = ChatModelChoice & {
   readonly effort?: EffortLevel;
 };
+
+type DrafterParams = {
+  readonly provider: ProviderId;
+};
+
+export const isDrafterProvider = ({ provider }: DrafterParams): boolean =>
+  isChatProvider(provider) && providerFlags({ id: provider }).canDraftWorkBrief;
+
+type FallbackParams = {
+  readonly chat: { readonly provider: ProviderId; readonly model: string };
+  readonly connected: ReadonlyArray<ProviderId>;
+};
+
+export const fallbackWorkDrafter = ({ chat, connected }: FallbackParams): WorkDrafterChoice =>
+  isDrafterProvider({ provider: chat.provider })
+    ? { provider: chat.provider, model: chat.model }
+    : defaultChatModel({
+        connected: connected
+          .filter(isChatProvider)
+          .filter((provider) => isDrafterProvider({ provider })),
+      });
 
 type KeyParams = {
   readonly workspaceId: WorkspaceId;
@@ -29,7 +56,7 @@ export const parseWorkDrafter = ({ raw }: ParseParams): WorkDrafterChoice | null
     }
     const provider: unknown = Reflect.get(parsed, 'provider');
     const model: unknown = Reflect.get(parsed, 'model');
-    if (!isProviderId(provider) || !isChatProvider(provider) || typeof model !== 'string') {
+    if (!isProviderId(provider) || !isDrafterProvider({ provider }) || typeof model !== 'string') {
       return null;
     }
     const isKnown = MODEL_CATALOGS[provider].some((entry) => entry.key === model);

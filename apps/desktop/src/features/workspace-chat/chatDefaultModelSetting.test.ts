@@ -38,13 +38,23 @@ describe('chatDefaultModelSetting', () => {
     ['not an object', '"sonnet-5"'],
     [
       'a provider chat refuses',
-      JSON.stringify({ provider: 'cursor', model: 'auto', effort: null }),
+      JSON.stringify({ provider: 'opencode', model: 'auto', effort: null }),
     ],
     ['an unknown provider', JSON.stringify({ provider: 'nope', model: 'x', effort: null })],
     ['a model the catalog dropped', JSON.stringify({ provider: 'anthropic', model: 'gone-9' })],
     ['a model that is not a string', JSON.stringify({ provider: 'anthropic', model: 5 })],
   ])('reads %s as no default', (_label, raw) => {
     expect(parseChatDefaultModel({ raw })).toBeNull();
+  });
+
+  it('reads a saved Cursor default', () => {
+    const raw = JSON.stringify({ provider: 'cursor', model: 'auto', effort: null });
+
+    expect(parseChatDefaultModel({ raw })).toEqual({
+      provider: 'cursor',
+      model: 'auto',
+      effort: null,
+    });
   });
 
   it('drops an effort that is not a level', () => {

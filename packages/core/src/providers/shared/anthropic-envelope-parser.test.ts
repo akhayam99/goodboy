@@ -135,6 +135,27 @@ describe('a block that other payloads interrupt', () => {
     expect(textOf(streamed)).toBe('typecheck');
   });
 
+  it('drops the whole message a cursor flushes before a tool call, which carries a call id', () => {
+    const { feed } = makeFeed();
+    const streamed = [
+      feed(assistantText('Checking ', { timestamp_ms: 1 })),
+      feed(assistantText('the consent step.', { timestamp_ms: 2 })),
+      feed(
+        assistantText('Checking the consent step.', {
+          timestamp_ms: 3,
+          model_call_id: 'call-0',
+        }),
+      ),
+    ].flat();
+    expect(textOf(streamed)).toBe('Checking the consent step.');
+    feed({ type: 'tool_call', subtype: 'completed' });
+    const second = [
+      feed(assistantText('Found it.', { timestamp_ms: 4 })),
+      feed(assistantText('Found it.')),
+    ].flat();
+    expect(textOf(second)).toBe('\n\nFound it.');
+  });
+
   it('starts a new cursor block after a tool call', () => {
     const { feed } = makeFeed();
     feed(assistantText('First.', { timestamp_ms: 1 }));

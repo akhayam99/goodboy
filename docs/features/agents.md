@@ -40,7 +40,7 @@ The pane is read only, so it never acts for you. Ask and Chat answer the same wa
 
 ### Images in chat
 
-Paste, drop or attach images in the chat message box, up to 10 per message, in PNG, JPEG, GIF or WebP. The model reads them with your question, on Claude and on Codex. Each image shows as a thumbnail in the message box and in your message, and a click opens it large.
+Paste, drop or attach images in the chat message box, up to 10 per message, in PNG, JPEG, GIF or WebP. The model reads them with your question, on Claude, Codex and Cursor. Each image shows as a thumbnail in the message box and in your message, and a click opens it large.
 
 The images of a message or a hint show as one row of small thumbnails, and what doesn't fit folds into **+N**. The goal keeps every image in view, each with its Remove control. Other files keep their file chip.
 

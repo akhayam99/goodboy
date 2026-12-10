@@ -603,8 +603,8 @@ describe('chats slice', () => {
     const { slice, read } = harness({});
 
     await expect(
-      slice.createChat({ workspaceId: WORKSPACE, provider: 'cursor', model: 'auto' }),
-    ).rejects.toThrow('Chat needs a provider that can run read-only: Claude or Codex');
+      slice.createChat({ workspaceId: WORKSPACE, provider: 'opencode', model: 'auto' }),
+    ).rejects.toThrow('Chat needs a provider that can run read-only: Claude, Codex or Cursor');
     const chatId = await slice.createChat({
       workspaceId: WORKSPACE,
       provider: 'anthropic',
@@ -612,8 +612,32 @@ describe('chats slice', () => {
     });
     await expect(
       slice.setChatModel({ chatId, provider: 'gemini', model: 'gemini-3' }),
-    ).rejects.toThrow('Claude or Codex');
+    ).rejects.toThrow('Claude, Codex or Cursor');
     expect(read().chatsByWorkspace[WORKSPACE]?.[0]?.provider).toBe('anthropic');
+  });
+
+  it('creates a chat on Cursor and switches a chat to it', async () => {
+    const { slice, read } = harness({});
+
+    const chatId = await slice.createChat({
+      workspaceId: WORKSPACE,
+      provider: 'cursor',
+      model: 'auto',
+    });
+    expect(read().chatsByWorkspace[WORKSPACE]?.[0]).toMatchObject({
+      provider: 'cursor',
+      model: 'auto',
+    });
+    const other = await slice.createChat({
+      workspaceId: WORKSPACE,
+      provider: 'anthropic',
+      model: 'sonnet-5',
+    });
+    await slice.setChatModel({ chatId: other, provider: 'cursor', model: 'auto' });
+    expect(read().chatsByWorkspace[WORKSPACE]?.find((chat) => chat.id === other)?.provider).toBe(
+      'cursor',
+    );
+    expect(chatId).not.toBe(other);
   });
 
   it('pins, renames and switches the model of a chat', async () => {

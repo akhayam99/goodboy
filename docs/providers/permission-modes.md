@@ -57,6 +57,11 @@ The app's own summarizer runs do not pass the flag.
   new side job flag goes through that policy, not into `summarize.rs`. The fake
   CLI tests check what really spawns
 
+A workspace chat or session Ask on Cursor runs `--mode ask --sandbox enabled` with
+a config built from nothing in its own `cursor-chat` folder, and leaves out a project
+with its own permissions or hooks ([workspace-chat](../turns/workspace-chat.md#cursor)).
+Its reads are not confined to the project roots.
+
 Since `cursor-agent` 2026.10.22 a headless run stops with "Workspace Trust
 Required" in an untrusted directory unless it gets `--force` or `--trust`. A
 read-only Cursor run (Auto turn, summarizer, chat) gets `--trust`, which

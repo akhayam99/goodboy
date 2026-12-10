@@ -43,7 +43,7 @@ describe('useChatDefaultModel', () => {
   });
 
   it('reads a stale or broken value as no default', () => {
-    store.settings = { [KEY]: JSON.stringify({ provider: 'cursor', model: 'auto' }) };
+    store.settings = { [KEY]: JSON.stringify({ provider: 'gemini', model: 'auto' }) };
 
     const { result } = renderHook(() => useChatDefaultModel({ workspaceId: WORKSPACE }));
 

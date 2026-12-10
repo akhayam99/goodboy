@@ -69,7 +69,7 @@ chrono = { version = "0.4", default-features = false, features = ["clock", "std"
 nix = { version = "0.31", default-features = false, features = ["net"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-objc2 = "0.6"
+objc2 = { version = "0.6", features = ["exception"] }
 block2 = "0.6"
 core-foundation-sys = "0.8"
 

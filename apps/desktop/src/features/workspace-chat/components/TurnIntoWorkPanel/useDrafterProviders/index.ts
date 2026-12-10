@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { useShallow } from 'zustand/react/shallow';
-import { isChatProvider, type ChatSummary, type ProviderId } from '@goodboy/types';
+import type { ChatSummary, ProviderId } from '@goodboy/types';
 import { useAppStore } from '../../../../../store';
-import type { WorkDrafterChoice } from '../../../workDrafter';
+import { isDrafterProvider, type WorkDrafterChoice } from '../../../workDrafter';
 
 type Params = {
   readonly chat: ChatSummary;
@@ -18,8 +18,11 @@ export const useDrafterProviders = ({ chat, drafter }: Params): ReadonlyArray<Pr
     ),
   );
   return useMemo(() => {
-    const offered: ReadonlyArray<ProviderId> = connectedProviders.filter(isChatProvider);
-    const current = drafter?.provider ?? chat.provider;
-    return offered.includes(current) ? offered : [...offered, current];
+    const offered: ReadonlyArray<ProviderId> = connectedProviders.filter((provider) =>
+      isDrafterProvider({ provider }),
+    );
+    const current =
+      drafter?.provider ?? (isDrafterProvider({ provider: chat.provider }) ? chat.provider : null);
+    return current === null || offered.includes(current) ? offered : [...offered, current];
   }, [connectedProviders, drafter?.provider, chat.provider]);
 };

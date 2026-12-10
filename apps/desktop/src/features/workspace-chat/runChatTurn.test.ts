@@ -62,6 +62,21 @@ afterEach(() => {
 });
 
 describe('runChatTurn', () => {
+  it('asks for Max Mode only when the model needs it', async () => {
+    invokeMock.mockImplementation(async () => {
+      emit({ runId: RUN, type: 'end', exit_code: 0, stderr: '' });
+      return RUN;
+    });
+    const quiet = { onText: () => undefined, onRead: () => undefined };
+
+    await runChatTurn({ request: request({ isMaxMode: true }), ...quiet });
+    await runChatTurn({ request: request({}), ...quiet });
+
+    const [withMax, without] = invokeMock.mock.calls.map(([, payload]) => payload.args);
+    expect(withMax.cursorMaxMode).toBe(true);
+    expect(without).not.toHaveProperty('cursorMaxMode');
+  });
+
   it('spawns a chat turn, streams the answer and the files it read', async () => {
     invokeMock.mockImplementation(async () => {
       emit({ runId: 'another-run', type: 'line', line: assistant([{ type: 'text', text: 'no' }]) });
@@ -165,18 +180,18 @@ describe('runChatTurn', () => {
   it('fails with the refusal when the provider cannot be read-only', async () => {
     invokeMock.mockRejectedValue({
       kind: 'not_read_only',
-      message: 'chat cannot run read-only on cursor',
+      message: 'chat cannot run read-only on gemini',
     });
 
     const outcome = await runChatTurn({
-      request: request({ provider: 'cursor' }),
+      request: request({ provider: 'gemini' }),
       onText: () => undefined,
       onRead: () => undefined,
     });
 
     expect(outcome).toEqual({
       status: 'failed',
-      error: 'Chat needs a provider that can run read-only: Claude or Codex',
+      error: 'Chat needs a provider that can run read-only: Claude, Codex or Cursor',
     });
   });
 
