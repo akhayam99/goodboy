@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { brandId, type SessionId } from '@goodboy/types';
-import { useAppStore, useSessionById } from '../../../../store';
+import { useSessionById } from '../../../../store';
+import { focusStageSession } from '../../../../shared/navigation/focusStageSession';
+import { CellShortcutContext } from '../../../../shared/keyboard/CellShortcutContext';
 import { SessionFrame } from '../../SessionRail/SessionFrame';
 
 type Props = {
@@ -12,7 +14,6 @@ type Props = {
 export const StageCell = ({ sessionId, isFocused, children }: Props) => {
   const id = brandId<SessionId>({ value: sessionId });
   const session = useSessionById(id);
-  const focus = useAppStore((state) => state.setCurrentSession);
   if (session === null) {
     return null;
   }
@@ -22,13 +23,15 @@ export const StageCell = ({ sessionId, isFocused, children }: Props) => {
       className="relative flex min-h-0 min-w-0 flex-1"
       onPointerDownCapture={() => {
         if (!isFocused) {
-          void focus(id);
+          focusStageSession({ sessionId: id });
         }
       }}
     >
-      <SessionFrame session={session} isToolsShown={isFocused}>
-        {children}
-      </SessionFrame>
+      <CellShortcutContext.Provider value={isFocused}>
+        <SessionFrame session={session} isToolsShown={isFocused}>
+          {children}
+        </SessionFrame>
+      </CellShortcutContext.Provider>
     </div>
   );
 };

@@ -1,0 +1,96 @@
+import { describe, expect, it } from 'vitest';
+import type { PaneNode } from '@goodboy/ui';
+import { stageJudgementOf } from './stageJudgementOf';
+
+const PAIR: PaneNode = {
+  kind: 'split',
+  axis: 'row',
+  weights: [0.5, 0.5],
+  children: [
+    { kind: 'leaf', id: 'ledger-core' },
+    { kind: 'leaf', id: 'notify-relay' },
+  ],
+};
+
+const RECT = { x: 0, y: 0, width: 100, height: 100 } as const;
+
+const base = {
+  tree: PAIR,
+  anchorId: 'ledger-core',
+  draggedId: 'payments-api',
+  isDraggedKnown: true,
+  width: 1440,
+  height: 900,
+} as const;
+
+describe('what a drop on the stage means', () => {
+  it('opens beside on an edge with room, and says where', () => {
+    const judged = stageJudgementOf({
+      ...base,
+      zone: { kind: 'edge', anchorId: 'notify-relay', side: 'right', rect: RECT },
+    });
+
+    expect(judged).toEqual({ isAllowed: true, label: 'Open right' });
+  });
+
+  it('refuses the middle of a cell and says how to place it', () => {
+    const judged = stageJudgementOf({
+      ...base,
+      zone: { kind: 'center', anchorId: 'ledger-core', rect: RECT },
+    });
+
+    expect(judged.isAllowed).toBe(false);
+  });
+
+  it('refuses a fourth cell in a row at a narrow window', () => {
+    const judged = stageJudgementOf({
+      ...base,
+      width: 1100,
+      zone: { kind: 'edge', anchorId: 'notify-relay', side: 'right', rect: RECT },
+    });
+
+    expect(judged.isAllowed).toBe(false);
+  });
+
+  it('swaps a session already on the stage, and shows one that is not', () => {
+    const onStage = stageJudgementOf({
+      ...base,
+      draggedId: 'notify-relay',
+      zone: { kind: 'swap', targetId: 'ledger-core', rect: RECT },
+    });
+    const other = stageJudgementOf({
+      ...base,
+      zone: { kind: 'swap', targetId: 'ledger-core', rect: RECT },
+    });
+
+    expect(onStage).toEqual({ isAllowed: true, label: 'Swap places' });
+    expect(other).toEqual({ isAllowed: true, label: 'Show here' });
+  });
+
+  it('refuses a session of another workspace and the cell itself', () => {
+    const foreign = stageJudgementOf({
+      ...base,
+      isDraggedKnown: false,
+      zone: { kind: 'edge', anchorId: 'ledger-core', side: 'left', rect: RECT },
+    });
+    const same = stageJudgementOf({
+      ...base,
+      draggedId: 'ledger-core',
+      zone: { kind: 'edge', anchorId: 'ledger-core', side: 'left', rect: RECT },
+    });
+
+    expect(foreign.isAllowed).toBe(false);
+    expect(same.isAllowed).toBe(false);
+  });
+
+  it('lets a drop open the session when nothing is open', () => {
+    const judged = stageJudgementOf({
+      ...base,
+      tree: null,
+      anchorId: null,
+      zone: { kind: 'center', anchorId: 'ledger-core', rect: RECT },
+    });
+
+    expect(judged.isAllowed).toBe(true);
+  });
+});

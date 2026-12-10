@@ -167,6 +167,7 @@ first time `$` is typed.
   project.
 - An empty list says why: no project, no pinned script, or no match.
 - Enter runs the row, opens its output in the right drawer and clears the composer.
+- `⌥↵` on a session row opens it beside the session in front (`openEntryBeside`).
 
 A palette script runs on `resolveScriptMount`, first match wins: the mount the
 caller names; `selectPlaceMount` (the branch page in `diffMountPath`, the selected

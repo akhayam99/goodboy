@@ -74,7 +74,7 @@ The board shows every session of a workspace in lanes by stage, with what waits 
 
 [More on the board](docs/features/board.md)
 
-<a id="session-list"></a><a id="sessions"></a><a id="pin-a-session-to-keep-it-at-the-top"></a><a id="now-chip"></a><a id="now-pill"></a><a id="notifications"></a><a id="open-in-new-window"></a>
+<a id="session-list"></a><a id="sessions"></a><a id="pin-a-session-to-keep-it-at-the-top"></a><a id="open-sessions-side-by-side"></a><a id="now-chip"></a><a id="now-pill"></a><a id="notifications"></a><a id="open-in-new-window"></a>
 
 ## Switch between tasks
 
@@ -82,6 +82,7 @@ Move between the tasks of a workspace without losing your place, and see from an
 
 - **Sessions**: Sessions in the top bar lists the workspace's sessions from any screen, and ⌘B opens and closes it.
 - **Pin a session to keep it at the top**: Keep the sessions you return to at the top of the list.
+- **Open sessions side by side**: Drag a session from the sidebar, the Board or a list to the side of the one you are in, and it opens beside it.
 - **Now pill**: See what's running from any screen.
 - **Notifications**: Catch up in one place.
 

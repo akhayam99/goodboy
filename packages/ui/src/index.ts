@@ -407,6 +407,7 @@ export { PaneDropGhost } from './pane/PaneDropGhost';
 export { usePaneDrag } from './pane/usePaneDrag';
 export type { PaneDrag, PaneDragStartParams } from './pane/usePaneDrag';
 export { paneDropRegistry } from './pane/paneDropTarget';
+export { paneDragStore } from './pane/paneDragStore';
 export type { PaneDropRequest, PaneDropTarget, PaneJudgement } from './pane/paneDropTarget';
 export { paneZoneAt } from './pane/paneZoneAt';
 export type { PaneCellBox, PaneZone } from './pane/paneZoneAt';

@@ -4,6 +4,7 @@ import { sessionPlace, useAppStore } from '../../../../store';
 import { openSessionBeside } from '../../../../shared/navigation/openSessionBeside';
 import { sessionById } from '../../../../store/slices/sessions/sessionIndex';
 import { sessionTitle } from '../../../../shared/utils/sessionTitle';
+import { focusStageSession } from '../../../../shared/navigation/focusStageSession';
 
 type Params = {
   readonly request: PaneDropRequest;
@@ -37,7 +38,7 @@ export const dropOnStage = async ({ request }: Params): Promise<void> => {
   const title = sessionTitle({ session });
   if (isOnStage) {
     await state.swapOnStage({ workspaceId, first: target, second: sessionId, title });
-    await useAppStore.getState().setCurrentSession(sessionId);
+    focusStageSession({ sessionId });
     return;
   }
   if (tree === null) {
@@ -46,6 +47,6 @@ export const dropOnStage = async ({ request }: Params): Promise<void> => {
   }
   const outcome = await state.showSessionOnStage({ workspaceId, targetId: target, sessionId });
   if (outcome.isDone) {
-    await useAppStore.getState().setCurrentSession(sessionId);
+    focusStageSession({ sessionId });
   }
 };

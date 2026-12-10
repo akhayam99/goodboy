@@ -347,6 +347,33 @@ it too.
   a pin from the card menu and `⌘K` while it can move; `movePin` swaps two
   neighbours' `at` through the same compare and swap. Dragging is not built.
 
+### Several sessions on one screen
+
+The main area can hold up to four sessions, laid out as a tree of cells
+(`packages/ui/src/pane/`: `PaneGrid`, `paneTree.ts`, `paneLimits.ts`). The tree
+lives per workspace in `workspace_values` (key `shell.stage`, JSON `{ v: 1, tree }`),
+written by compare and swap with one retry and applied only after the write
+succeeded (`store/slices/shellStage`). A single cell is the classic screen and
+stores nothing.
+
+- Limits: 400 px wide and 320 px high at least per cell, three in a row, two in a
+  column, four in all. A drop that breaks a limit is refused with a sentence.
+- Focus is `currentSessionId`: the focused cell is the leaf with that id. Tools
+  (Terminal, Browser, Scripts, Ports, Ask) stay global edges and follow it.
+- Ways to open a session beside: drag a sidebar row, a Board card or a list row to
+  an edge of a cell (the middle is refused, the head of a cell swaps); **Open
+  beside** in the palette (`⌥↵`) and in every session menu; Option-click on a
+  sidebar row. **Move left, right, to the top, to the bottom**, **Maximize** and
+  **Close pane** are session actions too.
+- Keys: `⌘⌥←` and `⌘⌥→` focus the previous and next cell; `⌘⇧W` and `⌘⇧↵` close
+  and maximize the focused cell when focus is inside a cell.
+- Closing a cell does not stop the session and offers Undo for six seconds. Closing
+  the last cell brings Home back. A deleted session closes its cell with a sentence.
+- Only the focused cell portals its tools to the header
+  (`SessionFrame` `isToolsShown`) and registers session shortcuts
+  (`CellShortcutContext`). Read marks treat every session on the stage as viewed
+  (`selectIsSessionShown`).
+
 ## Board model
 
 - **A branch is a row by its stored mount id, in any state.** A merged branch and a

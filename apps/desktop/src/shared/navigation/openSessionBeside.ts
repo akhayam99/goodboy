@@ -4,6 +4,7 @@ import { sessionPlace, useAppStore } from '../../store';
 import { sessionById } from '../../store/slices/sessions/sessionIndex';
 import type { StageOutcome } from '../../store/slices/shellStage/types';
 import { sessionTitle } from '../utils/sessionTitle';
+import { focusStageSession } from './focusStageSession';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -45,10 +46,12 @@ export const openSessionBeside = async ({
     sessionId,
     side,
     title: sessionTitle({ session }),
-    ...(room === null ? {} : { room: { width: room.width, height: room.height } }),
+    ...(room === null || room.width <= 0 || room.height <= 0
+      ? {}
+      : { room: { width: room.width, height: room.height } }),
   });
   if (outcome.isDone) {
-    await useAppStore.getState().setCurrentSession(sessionId);
+    focusStageSession({ sessionId });
     return outcome;
   }
   if (outcome.sentence !== null) {

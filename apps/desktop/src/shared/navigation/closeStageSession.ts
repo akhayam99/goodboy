@@ -4,6 +4,7 @@ import { useAppStore } from '../../store';
 import { sessionById } from '../../store/slices/sessions/sessionIndex';
 import { sessionTitle } from '../utils/sessionTitle';
 import { selectStageTree } from './selectStageTree';
+import { focusStageSession } from './focusStageSession';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -39,6 +40,6 @@ export const closeStageSession = async ({ sessionId }: Params): Promise<void> =>
   const next = nextOf({ tree, sessionId });
   const outcome = await state.closeStageCell({ workspaceId, sessionId, title });
   if (outcome.isDone && next !== null && useAppStore.getState().currentSessionId === sessionId) {
-    await useAppStore.getState().setCurrentSession(next);
+    focusStageSession({ sessionId: next });
   }
 };

@@ -3,6 +3,7 @@ import { brandId, type SessionId } from '@goodboy/types';
 import { useShortcut } from '../../../shared/keyboard/useShortcut';
 import { useAppStore } from '../../../store';
 import { selectStageTree } from '../../../shared/navigation/selectStageTree';
+import { focusStageSession } from '../../../shared/navigation/focusStageSession';
 
 type StepParams = {
   readonly step: number;
@@ -18,7 +19,7 @@ const stepFocus = ({ step }: StepParams): void => {
   const at = ids.indexOf(state.currentSessionId);
   const next = ids[(at + step + ids.length) % ids.length];
   if (at >= 0 && next !== undefined) {
-    void state.setCurrentSession(brandId<SessionId>({ value: next }));
+    focusStageSession({ sessionId: brandId<SessionId>({ value: next }) });
   }
 };
 

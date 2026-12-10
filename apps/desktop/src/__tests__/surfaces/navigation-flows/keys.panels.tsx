@@ -13,6 +13,47 @@ const focusedPanel = (): string =>
 
 export const PANEL_KEY_ROWS: ReadonlyArray<Row> = [
   {
+    name: 'key stage.focusNext and stage.focusPrevious move the focus between two sessions side by side',
+    covers: ['key:stage.focusNext', 'key:stage.focusPrevious'],
+    open: async ({ sessionId }: Ctx) => {
+      const state = useAppStore.getState();
+      const workspaceId = state.currentWorkspaceId;
+      const other = state.sessions.find((session) => session.id !== sessionId);
+      if (workspaceId === null || other === undefined) {
+        throw new Error('the seeded world has no second session');
+      }
+      useAppStore.setState({
+        shellStage: {
+          ...state.shellStage,
+          [workspaceId]: {
+            kind: 'split',
+            axis: 'row',
+            weights: [0.5, 0.5],
+            children: [
+              { kind: 'leaf', id: sessionId },
+              { kind: 'leaf', id: other.id },
+            ],
+          },
+        },
+      });
+      await settle();
+      await waitFor(
+        () => expect(document.querySelectorAll('[data-pane-cell]')).toHaveLength(2),
+        WAIT,
+      );
+    },
+    lands: async ({ sessionId }: Ctx) => {
+      pressShortcut({ id: 'stage.focusNext' });
+      await waitFor(
+        () => expect(useAppStore.getState().currentSessionId).not.toBe(sessionId),
+        WAIT,
+      );
+
+      pressShortcut({ id: 'stage.focusPrevious' });
+      await waitFor(() => expect(useAppStore.getState().currentSessionId).toBe(sessionId), WAIT);
+    },
+  },
+  {
     name: 'key panel.focusNext steps the focus from the open drawer to the page, panel.focusPrevious steps it back',
     covers: ['key:panel.focusNext', 'key:panel.focusPrevious'],
     open: async ({ sessionId }: Ctx) => {

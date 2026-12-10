@@ -33,6 +33,11 @@ The header is one row: back and forward beside search, the pen, provider gauges,
 
 Terminal, Browser and Monitoring no longer have a full page. They open on the right or at the bottom, and every panel head has Move, Maximize and Restore. Maximize keeps the other panels running, so a terminal keeps its output.
 
+#### Sessions side by side
+<!-- gb area=app -->
+
+Drag a session from the sidebar, the Board or a list to the side of the one you are in, and it opens beside it. Up to four fit. Option Return in the palette and Option-click a sidebar row do the same. Close a pane and Undo brings it back for six seconds.
+
 #### A Home that gives way to your tools
 <!-- gb area=app -->
 
@@ -41,7 +46,7 @@ Home shows when nothing else is open and returns when you close the last tool. A
 #### Lead and workflows in Settings
 <!-- gb area=workflows -->
 
-Workflows, Run defaults and Saved steps are one page in Settings under this workspace. The composer has a Workflow chip that opens it. Impact opens from the workspace menu or from the Spend card on Home.
+Workflows, Run defaults and Saved steps are one page in Settings under this workspace. The composer shows a Workflow chip only when a workflow is taken. Open the page from Settings or the command palette. Impact opens from the workspace menu or from the Spend card on Home.
 
 ### Improved
 
