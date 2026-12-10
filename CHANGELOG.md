@@ -36,7 +36,7 @@ Terminal, Browser and Monitoring no longer have a full page. They open on the ri
 #### A Home that gives way to your tools
 <!-- gb area=app -->
 
-Home shows when nothing else is open and returns when you close the last tool. A new Home has six cards: Needs you, Next meetings, New tasks, Transcripts to finish, Space used and Branches you can clean. Needs you leaves when nothing needs you, and the others say when they are empty, loading, failed or not connected. If you saved your own Home, it keeps your cards. Add the new ones from Hidden, under Customize.
+Home shows when nothing else is open and returns when you close the last tool. A new Home has six cards: Needs you, Next meetings, New tasks, Transcripts to finish, Space used and Branches you can clean. Needs you leaves when nothing needs you. If you saved your own Home, it keeps your cards. Add the new ones from Hidden, under Customize.
 
 #### Lead and workflows in Settings
 <!-- gb area=workflows -->
