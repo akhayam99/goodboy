@@ -29,6 +29,7 @@ import { dockScopeHintsOf } from './dockScopeHintsOf';
 import { dockToolIconOf } from './dockToolIconOf';
 import { dockToolLabelOf } from './dockToolLabelOf';
 import { incomingCellsOf } from './incomingCellsOf';
+import { openKeysOf } from './openKeysOf';
 import { pullRequestTabOf } from './pullRequestTabOf';
 import { pullRequestTabsOf } from './pullRequestTabsOf';
 import { selectDrawerPlacement } from '../../../store/slices/drawer/selectDrawerPlacement';
@@ -212,7 +213,7 @@ export const useShellRight = ({}: Params): ShellRight => {
   ]);
   useRestoreDockOnChange({
     maximized: maximizedDock,
-    open: [...dockGrid.columns.flat(), ...(dockGrid.bottom?.cells ?? [])].map((cell) => cell.key),
+    open: openKeysOf({ dockGrid }),
   });
   return {
     dockGrid,
