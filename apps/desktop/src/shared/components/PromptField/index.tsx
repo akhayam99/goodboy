@@ -1,8 +1,5 @@
 import {
-  Suspense,
-  lazy,
   useId,
-  useRef,
   useState,
   type ChangeEvent,
   type ClipboardEvent,
@@ -22,15 +19,13 @@ import { ComposerAttachmentCount } from '../ComposerSurface/ComposerAttachmentCo
 import { ComposerAttachments } from '../ComposerSurface/ComposerAttachments';
 import { ComposerFooter } from '../ComposerSurface/ComposerFooter';
 
+import { PromptFieldBody } from './PromptFieldBody';
 import { PromptFieldFiles } from './PromptFieldFiles';
 import { PromptFieldInlineRow } from './PromptFieldInlineRow';
 import { PromptKeysHint } from './PromptKeysHint';
 import { keyHintsOf, type PromptKeyLabels } from './keyHintsOf';
 import { promptKeyAction, type PromptFieldKind } from './promptKeyAction';
-
-const PromptPreview = lazy(() =>
-  import('./PromptPreview').then((module) => ({ default: module.PromptPreview })),
-);
+import { usePromptTabs, type PromptTab } from './usePromptTabs';
 
 export type PromptSubmitMode = 'send' | 'now';
 
@@ -46,8 +41,6 @@ export type PromptFieldFiles = {
   readonly accept?: string;
   readonly noun?: string;
 };
-
-type Tab = 'write' | 'preview';
 
 type Props = {
   readonly kind: PromptFieldKind;
@@ -90,7 +83,7 @@ type Props = {
 const TAB_OPTIONS = [
   { value: 'write', label: 'Write' },
   { value: 'preview', label: 'Preview' },
-] as const satisfies ReadonlyArray<{ readonly value: Tab; readonly label: string }>;
+] as const satisfies ReadonlyArray<{ readonly value: PromptTab; readonly label: string }>;
 
 export const PromptField = ({
   kind,
@@ -131,22 +124,13 @@ export const PromptField = ({
 }: Props) => {
   const hintsId = useId();
   const [isFocused, setIsFocused] = useState(false);
-  const [chosenTab, setTab] = useState<Tab>('write');
-  const tab: Tab = hasPreview ? chosenTab : 'write';
-  const [previewText, setPreviewText] = useState('');
-  const [previewHeight, setPreviewHeight] = useState(0);
-  const bodyRef = useRef<HTMLDivElement>(null);
+  const { tab, previewText, previewHeight, bodyRef, switchTab } = usePromptTabs({
+    hasPreview,
+    value,
+  });
   const attachments = files?.attachments ?? [];
   const noun = files?.noun ?? 'files';
   const isCard = variant === 'card';
-
-  const switchTab = (next: Tab) => {
-    if (next === 'preview') {
-      setPreviewText(value);
-      setPreviewHeight(bodyRef.current?.querySelector('textarea')?.offsetHeight ?? 0);
-    }
-    setTab(next);
-  };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     onKeyDown?.(event);
@@ -213,15 +197,14 @@ export const PromptField = ({
   );
 
   const body = (
-    <div ref={bodyRef} className="min-w-0">
-      {tab === 'write' ? (
-        textarea
-      ) : (
-        <Suspense fallback={<div style={{ minHeight: previewHeight }} />}>
-          <PromptPreview text={previewText} minHeight={previewHeight} />
-        </Suspense>
-      )}
-    </div>
+    <PromptFieldBody
+      tab={tab}
+      previewText={previewText}
+      previewHeight={previewHeight}
+      bodyRef={bodyRef}
+    >
+      {textarea}
+    </PromptFieldBody>
   );
 
   const tabs = hasPreview ? (
@@ -231,7 +214,7 @@ export const PromptField = ({
         ariaLabel="Write or preview"
         options={TAB_OPTIONS}
         value={tab}
-        onChange={switchTab}
+        onChange={(next) => switchTab({ next })}
       />
     </div>
   ) : null;

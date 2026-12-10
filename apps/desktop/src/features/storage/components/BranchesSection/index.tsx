@@ -1,10 +1,8 @@
-import { BRANCH_TAB_EMPTY_COPY } from './BRANCH_TAB_EMPTY_COPY';
 import { CHECK_STATE, READ_FAILED } from '../../../../store/slices/notifications/errorRecovery';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { DeletedBranch, Project, ProjectId } from '@goodboy/types';
-import { Band, SelectionMarquee, SkeletonRow } from '@goodboy/ui';
+import type { DeletedBranch, ProjectId } from '@goodboy/types';
+import { SelectionMarquee } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
-import type { BranchScanEntry } from '../../../../store/slices/branch-cleanup';
 import { repoDeletesMergedBranches } from '../../../../store/slices/branch-cleanup/repoDeletesMergedBranches';
 import { useToast } from '../../../../shared/components/Toast';
 import { useListSelection } from '../../../../shared/hooks/useListSelection';
@@ -20,17 +18,13 @@ import {
 } from '../../branches/classifyBranch';
 import { useBranchProjects } from '../../hooks/useBranchProjects';
 import { BranchBulkBar, type SelectedBranch } from './BranchBulkBar';
+import { BranchGroupList } from './BranchGroupList';
+import type { BranchProjectGroup } from './BranchProjectGroup';
+import { branchSelectKey } from './branchSelectKey';
 import { BranchesHeader } from './BranchesHeader';
-import { BranchRow } from './BranchRow';
 
 type Props = {
   readonly scope: BranchScope;
-};
-
-type ProjectGroup = {
-  readonly project: Project;
-  readonly entries: ReadonlyArray<ClassifiedBranch>;
-  readonly scan: BranchScanEntry | undefined;
 };
 
 type DeleteTarget = {
@@ -43,8 +37,6 @@ type ToggleKeyParams = {
   readonly key: string;
   readonly isRange: boolean;
 };
-
-const keyOf = (projectId: ProjectId, branch: string): string => `${projectId}:${branch}`;
 
 export const BranchesSection = ({ scope }: Props) => {
   const projects = useBranchProjects({ scope });
@@ -88,7 +80,7 @@ export const BranchesSection = ({ scope }: Props) => {
     };
   }, [projectKey]);
 
-  const groups: ReadonlyArray<ProjectGroup> = useMemo(
+  const groups: ReadonlyArray<BranchProjectGroup> = useMemo(
     () =>
       projects.map((project) => ({
         project,
@@ -108,7 +100,9 @@ export const BranchesSection = ({ scope }: Props) => {
   const isLoading = projects.some((project) => scans[project.id]?.status === 'loading');
   const hasScan = projects.some((project) => scans[project.id]?.status === 'ready');
   const allInView = visibleGroups.flatMap((group) =>
-    group.entries.map((entry) => keyOf(group.project.id, entry.branch.name)),
+    group.entries.map((entry) =>
+      branchSelectKey({ projectId: group.project.id, branch: entry.branch.name }),
+    ),
   );
   const sectionRef = useRef<HTMLElement>(null);
   const onDeleteKey = useRef<() => void>(() => undefined);
@@ -121,7 +115,9 @@ export const BranchesSection = ({ scope }: Props) => {
   const selected: ReadonlySet<string> = new Set(selection.selectedIds);
   const selectedBranches: ReadonlyArray<SelectedBranch> = groups.flatMap((group) =>
     group.entries
-      .filter((entry) => selected.has(keyOf(group.project.id, entry.branch.name)))
+      .filter((entry) =>
+        selected.has(branchSelectKey({ projectId: group.project.id, branch: entry.branch.name })),
+      )
       .map((entry) => ({
         projectId: group.project.id,
         projectName: group.project.name,
@@ -199,7 +195,7 @@ export const BranchesSection = ({ scope }: Props) => {
     group,
     entry,
   }: {
-    readonly group: ProjectGroup;
+    readonly group: BranchProjectGroup;
     readonly entry: ClassifiedBranch;
   }) => runDelete([{ projectId: group.project.id, entry, alsoOrigin: false }]);
 
@@ -238,42 +234,15 @@ export const BranchesSection = ({ scope }: Props) => {
           setTab(next);
         }}
       />
-      <Band variant="card">
-        {visibleGroups.length === 0 && isLoading ? (
-          <SkeletonRow label="Checking branches" />
-        ) : visibleGroups.length === 0 ? (
-          <p className="px-2 py-2 text-meta text-muted-foreground">{BRANCH_TAB_EMPTY_COPY[tab]}</p>
-        ) : (
-          <div className="flex flex-col">
-            {visibleGroups.map((group) =>
-              group.scan?.status === 'failed' ? (
-                <p key={group.project.id} className="px-2 py-1 text-meta text-danger">
-                  {group.scan.message}
-                </p>
-              ) : (
-                <ul key={group.project.id} className="flex flex-col">
-                  {group.entries.map((entry) => {
-                    const key = keyOf(group.project.id, entry.branch.name);
-                    return (
-                      <BranchRow
-                        key={key}
-                        entry={entry}
-                        selectId={key}
-                        base={group.project.baseBranch ?? 'main'}
-                        projectName={group.project.name}
-                        isSelected={selected.has(key)}
-                        isBusy={isBusy}
-                        onToggle={({ isRange }) => onToggle({ key, isRange })}
-                        onDelete={() => deleteOne({ group, entry })}
-                      />
-                    );
-                  })}
-                </ul>
-              ),
-            )}
-          </div>
-        )}
-      </Band>
+      <BranchGroupList
+        groups={visibleGroups}
+        tab={tab}
+        isLoading={isLoading}
+        isBusy={isBusy}
+        selected={selected}
+        onToggle={onToggle}
+        onDelete={deleteOne}
+      />
       <BranchBulkBar
         selected={selectedBranches}
         total={allInView.length}
