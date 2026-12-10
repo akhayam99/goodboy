@@ -47,28 +47,30 @@ export const UserText = ({
       data-chat-message="user"
       data-reading-region=""
       onContextMenu={menu.onContextMenu}
-      className={`ml-auto flex w-fit min-w-0 ${PANE_RHYTHM.message.user} flex-col gap-2 rounded-lg bg-elevated px-3 py-2 ring-1 ring-border-soft`}
+      className={`ml-auto flex w-fit min-w-0 ${PANE_RHYTHM.message.user} flex-col items-end gap-1`}
     >
-      {atts.length > 0 && (
-        <AttachmentStrip
-          isEnd
-          railLabel="Images in this message"
-          items={atts.map((a) => ({
-            id: a.id,
-            fileName: a.fileName,
-            mimeType: a.mimeType,
-            kind: a.kind,
-            relPath: a.relPath,
-            workingDir: a.dir ?? workingDir,
-          }))}
-        />
-      )}
-      {text.length > 0 && (
-        <ClampedText text={text} className="text-foreground">
-          <Markdown text={text} />
-        </ClampedText>
-      )}
-      {children}
+      <div className="flex min-w-0 flex-col gap-2 rounded-frame bg-muted px-3 py-2">
+        {atts.length > 0 && (
+          <AttachmentStrip
+            isEnd
+            railLabel="Images in this message"
+            items={atts.map((a) => ({
+              id: a.id,
+              fileName: a.fileName,
+              mimeType: a.mimeType,
+              kind: a.kind,
+              relPath: a.relPath,
+              workingDir: a.dir ?? workingDir,
+            }))}
+          />
+        )}
+        {text.length > 0 && (
+          <ClampedText text={text} className="text-foreground">
+            <Markdown text={text} />
+          </ClampedText>
+        )}
+        {children}
+      </div>
       <div className="flex items-center justify-end gap-2">
         <MetaRow
           items={[

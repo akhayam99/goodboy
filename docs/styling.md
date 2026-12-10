@@ -464,17 +464,15 @@ parent: Runs > Create, a run, a form, a studio's detail and its loading state
 all sit on a `PageColumn`, and `columnContract.test.ts`
 walks every studio so a new place cannot sit on the left.
 
-Four width tiers, one rule each:
+Three width tiers, one rule each:
 
-| Tier    | Width                 | Used by                                                                                                                |
-| ------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| measure | `--measure`, 720px    | prose: plan prose, comment and note bodies, a Brief, the chat room (`PANE_RHYTHM.prose`, `PageColumn width="measure"`) |
-| reading | `--reading`, 880px    | an agent conversation: transcript and composer, left aligned in the column (`PageColumn width="reading"`)              |
-| column  | `--column-max`, 960px | the page column, centred: Overview, settings, cards (`PageColumn`)                                                     |
-| full    | the pane, fluid       | work surfaces, from the pane's left edge: the terminal, Tasks lists, the Board (`PageColumn width="full"`)             |
+| Tier    | Width                 | Used by                                                                                                                                                         |
+| ------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| measure | `--measure`, 720px    | prose and conversations: plan prose, comment and note bodies, a Brief, the chat room, an agent conversation (`PANE_RHYTHM.prose`, `PageColumn width="measure"`) |
+| column  | `--column-max`, 960px | the page column, centred: Overview, settings, cards (`PageColumn`)                                                                                              |
+| full    | the pane, fluid       | work surfaces, from the pane's left edge: the terminal, Tasks lists, the Board (`PageColumn width="full"`)                                                      |
 
-The session head takes the column on every session page. The reading tier sits on
-the column's edges and caps each child at 880px, so the transcript shares the head's left edge.
+The session head takes the column on every session page; on an agent conversation it takes the measure, so the transcript shares the head's left edge.
 
 A body that owns its scroll (`scroll="self"`: the agent transcript and its
 composer) puts its own `PageColumn` around the scrolling content and the
@@ -521,14 +519,14 @@ A Session page reads as one centred column: every child, banner, card and
 footer sits on the same edges. Only prose keeps the 720px measure, aligned left
 inside the column. Tables, code and cards take the whole column.
 
-An agent conversation sits in the 880px reading column, with no exception: the
-transcript, the rows above it and its composer share one column left aligned under the
-session head (`PAGE_MEASURE.agent`, the `reading` width) in the space beside the
-tools rail, so a line holds about 115 characters of the 15/24 message text (`text-prose`).
-The chat room keeps the centred 720 `measure`.
-Tables and code scroll inside the column. A user or injected card keeps a fixed
-48px start gap (`PANE_RHYTHM.message.user`) in the agent transcript, Chat, the
-Ask pane and the fix run drawer. The rhythm is set by the parent's gap
+An agent conversation sits in the centred 720px measure, like the chat room, with no
+exception: the transcript, the rows above it and its composer share one column under the
+session head (`PAGE_MEASURE.agent`, the `measure` width).
+Tables and code scroll inside the column. A user message is the only filled surface of a
+transcript: a bubble that hugs its text, no border, at most 36rem and 96px clear of the
+start edge (`PANE_RHYTHM.message.user`), its time and copy button under it, in the agent
+transcript, Chat, the Ask pane and the fix run drawer. A card the system draws, such as the
+agents card, has an outline and no fill, so it never reads as your message. The rhythm is set by the parent's gap
 (`PANE_RHYTHM.transcript`): 32px between turns, 16px between the blocks of a
 turn, 12px between paragraphs of a message. The last line sits 32px above the composer,
 the turn gap (`TRANSCRIPT_FLOOR_PX`, 24, plus the composer's 8px top), and a sent message 40px
