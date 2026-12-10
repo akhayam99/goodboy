@@ -9,7 +9,7 @@ use crate::meeting_recorder::state::RecorderState;
 pub(crate) const CHIP_LABEL: &str = "call-chip";
 pub(crate) const CHIP_WIDTH: f64 = 384.0;
 const MAIN_LABEL: &str = "main";
-const CHIP_TOP_INSET: f64 = 44.0;
+const CHIP_EDGE_INSET: f64 = 16.0;
 const MIN_HEIGHT: f64 = 48.0;
 const MAX_HEIGHT: f64 = 480.0;
 
@@ -26,6 +26,8 @@ pub(crate) struct Screen {
 pub(crate) struct ChipDecision {
     pub key: String,
     pub can_close: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub is_reminder: bool,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -37,9 +39,17 @@ pub(crate) struct DueParams<'a> {
     pub is_main_frontmost: bool,
 }
 
-pub(crate) fn chip_origin(screen: Screen) -> (f64, f64) {
-    let left = screen.x + ((screen.width - CHIP_WIDTH) / 2.0).max(0.0);
-    (left.round(), (screen.y + CHIP_TOP_INSET).round())
+pub(crate) fn chip_origin(screen: Screen, height: f64) -> (f64, f64) {
+    let left = screen.x + (screen.width - CHIP_WIDTH - CHIP_EDGE_INSET).max(0.0);
+    let top = screen.y + (screen.height - chip_height(height) - CHIP_EDGE_INSET).max(0.0);
+    (left.round(), top.round())
+}
+
+pub(crate) fn is_reminder_in_front(
+    decision: Option<&ChipDecision>,
+    is_main_frontmost: bool,
+) -> bool {
+    is_main_frontmost && decision.is_some_and(|decision| decision.is_reminder)
 }
 
 pub(crate) fn chip_height(height: f64) -> f64 {
@@ -120,6 +130,20 @@ fn screen_of(monitor: &Monitor) -> Screen {
     }
 }
 
+pub(crate) fn work_screen_of(monitor: &Monitor) -> Screen {
+    let scale = match monitor.scale_factor() {
+        factor if factor > 0.0 => factor,
+        _ => 1.0,
+    };
+    let area = monitor.work_area();
+    Screen {
+        x: f64::from(area.position.x) / scale,
+        y: f64::from(area.position.y) / scale,
+        width: f64::from(area.size.width) / scale,
+        height: f64::from(area.size.height) / scale,
+    }
+}
+
 fn active_screen(app: &AppHandle) -> Option<Screen> {
     let under_pointer = app
         .cursor_position()
@@ -127,7 +151,7 @@ fn active_screen(app: &AppHandle) -> Option<Screen> {
         .and_then(|point| app.monitor_from_point(point.x, point.y).ok().flatten());
     under_pointer
         .or_else(|| app.primary_monitor().ok().flatten())
-        .map(|monitor| screen_of(&monitor))
+        .map(|monitor| work_screen_of(&monitor))
 }
 
 fn all_screens(app: &AppHandle) -> Vec<Screen> {
@@ -201,8 +225,8 @@ pub(crate) fn show_chip(app: &AppHandle, height: f64) -> Result<bool, CalendarEr
         return Ok(false);
     }
     let default = active_screen(app)
-        .map(chip_origin)
-        .unwrap_or((0.0, CHIP_TOP_INSET));
+        .map(|screen| chip_origin(screen, height))
+        .unwrap_or((0.0, CHIP_EDGE_INSET));
     let fallback = Place {
         x: default.0,
         y: default.1,
@@ -239,6 +263,26 @@ pub(crate) fn show_chip(app: &AppHandle, height: f64) -> Result<bool, CalendarEr
     Ok(true)
 }
 
+fn keep_default_corner(app: &AppHandle, window: &tauri::Window, height: f64) {
+    let Some(book) = app.try_state::<ChipPlace>() else {
+        return;
+    };
+    if book
+        .kept()
+        .is_some_and(|kept| is_on_a_screen(kept, &all_screens(app)))
+    {
+        return;
+    }
+    let Some(screen) = active_screen(app) else {
+        return;
+    };
+    let (x, y) = chip_origin(screen, height);
+    book.ask(Place { x, y });
+    if let Err(error) = window.set_position(tauri::LogicalPosition::new(x, y)) {
+        log::warn!("[calendar] chip_corner_not_kept reason={error}");
+    }
+}
+
 pub(crate) fn resize_chip(app: &AppHandle, height: f64) -> Result<(), CalendarError> {
     let Some(window) = app.get_window(CHIP_LABEL) else {
         return Ok(());
@@ -246,6 +290,7 @@ pub(crate) fn resize_chip(app: &AppHandle, height: f64) -> Result<(), CalendarEr
     window
         .set_size(LogicalSize::new(CHIP_WIDTH, chip_height(height)))
         .map_err(failed)?;
+    keep_default_corner(app, &window, height);
     window.show().map_err(failed)?;
     if let Some(book) = app.try_state::<ChipPlace>() {
         book.settle();
@@ -281,35 +326,94 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_chip_sits_top_center_of_the_screen() {
-        let origin = chip_origin(Screen {
+    fn the_chip_sits_in_the_bottom_right_corner_of_the_screen() {
+        let origin = chip_origin(
+            Screen {
+                x: 0.0,
+                y: 0.0,
+                width: 1440.0,
+                height: 900.0,
+            },
+            120.0,
+        );
+        assert_eq!(origin, (1040.0, 764.0));
+    }
+
+    #[test]
+    fn a_work_area_smaller_than_the_screen_keeps_the_corner_clear_of_the_dock() {
+        let work = Screen {
+            x: 0.0,
+            y: 25.0,
+            width: 1440.0,
+            height: 800.0,
+        };
+        let full = Screen {
             x: 0.0,
             y: 0.0,
             width: 1440.0,
             height: 900.0,
-        });
-        assert_eq!(origin, (528.0, 44.0));
+        };
+        assert_eq!(chip_origin(work, 120.0), (1040.0, 689.0));
+        assert!(chip_origin(work, 120.0).1 < chip_origin(full, 120.0).1);
+        assert!(is_on_a_screen(
+            Place {
+                x: 1040.0,
+                y: 689.0
+            },
+            &[full]
+        ));
+    }
+
+    #[test]
+    fn a_taller_chip_grows_upward_from_the_corner() {
+        let screen = Screen {
+            x: 0.0,
+            y: 0.0,
+            width: 1440.0,
+            height: 900.0,
+        };
+        assert_eq!(chip_origin(screen, 200.0).1, 684.0);
+        assert_eq!(chip_origin(screen, 200.0).0, chip_origin(screen, 120.0).0);
+    }
+
+    #[test]
+    fn a_reminder_gives_way_to_the_toast_only_while_goodboy_is_in_front() {
+        let reminder = ChipDecision {
+            is_reminder: true,
+            ..decision("soon:1000", true)
+        };
+        let offer = decision("offered:acme-sync", true);
+        assert!(is_reminder_in_front(Some(&reminder), true));
+        assert!(!is_reminder_in_front(Some(&reminder), false));
+        assert!(!is_reminder_in_front(Some(&offer), true));
+        assert!(!is_reminder_in_front(None, true));
     }
 
     #[test]
     fn the_chip_follows_a_screen_to_the_left_of_the_main_one() {
-        let origin = chip_origin(Screen {
-            x: -1920.0,
-            y: -120.0,
-            width: 1920.0,
-            height: 1080.0,
-        });
-        assert_eq!(origin, (-1152.0, -76.0));
+        let origin = chip_origin(
+            Screen {
+                x: -1920.0,
+                y: -120.0,
+                width: 1920.0,
+                height: 1080.0,
+            },
+            120.0,
+        );
+        assert_eq!(origin, (-400.0, 824.0));
     }
 
     #[test]
     fn the_chip_stays_on_a_screen_narrower_than_itself() {
-        let origin = chip_origin(Screen {
-            x: 100.0,
-            y: 0.0,
-            width: 300.0,
-            height: 600.0,
-        });
+        let origin = chip_origin(
+            Screen {
+                x: 100.0,
+                y: 0.0,
+                width: 300.0,
+                height: 600.0,
+            },
+            120.0,
+        );
         assert_eq!(origin.0, 100.0);
     }
 
@@ -344,6 +448,7 @@ mod tests {
         ChipDecision {
             key: key.to_string(),
             can_close,
+            is_reminder: false,
         }
     }
 
@@ -475,7 +580,10 @@ mod tests {
             width: 1440.0,
             height: 900.0,
         }];
-        let fallback = Place { x: 528.0, y: 44.0 };
+        let fallback = Place {
+            x: 1040.0,
+            y: 764.0,
+        };
         let kept = Place { x: 100.0, y: 200.0 };
         assert_eq!(chip_spot(Some(kept), &screens, fallback), kept);
         assert_eq!(
@@ -496,6 +604,14 @@ mod tests {
         let wire = serde_json::json!({ "key": "offered:acme-sync", "canClose": true });
         let parsed: ChipDecision = serde_json::from_value(wire.clone()).unwrap();
         assert_eq!(parsed, decision("offered:acme-sync", true));
+        assert_eq!(serde_json::to_value(&parsed).unwrap(), wire);
+    }
+
+    #[test]
+    fn a_reminder_decision_reads_its_flag() {
+        let wire = serde_json::json!({ "key": "soon:1000", "canClose": true, "isReminder": true });
+        let parsed: ChipDecision = serde_json::from_value(wire.clone()).unwrap();
+        assert!(parsed.is_reminder);
         assert_eq!(serde_json::to_value(&parsed).unwrap(), wire);
     }
 

@@ -1426,7 +1426,7 @@ the Tailwind name `animate-pulse` (`--animate-pulse` points at it), so the
 app has one breathing animation, not two: a loading skeleton and a running
 sign share the same period and dip, and the surface they sit on says which
 one it is. Transition keyframes (`reveal-fade`, `fade-in`, `history-arrive`,
-`nav-step-in`, `nav-step-in-back`, `pane-in`, `pane-out`, `item-out`, `studio-in`, `studio-out`, `studio-body-in`,
+`nav-step-in`, `nav-step-in-back`, `pane-in`, `pane-out`, `item-out`, `toast-in`, `toast-fade`, `toast-fade-out`, `studio-in`, `studio-out`, `studio-body-in`,
 `layer-in`, `layer-out`, `drawer-fade-out`, `drawer-overlay-in`,
 `drawer-overlay-out`, `drawer-dock-in`, `drawer-dock-out`, `drawer-swap`, `trail-crumb-in`, `crumb-menu-in`, `mark-pop`,
 `popover-in`, `popover-out`, `fold-fade-in`, `fold-fade-out`, `wizard-fade-in`,
@@ -1484,6 +1484,7 @@ control still hovers like the rest.
 | A level or a tab swaps                    | `PaneSwap`                              | `pane-in` and `pane-out`, the leaving layer held for `DURATION_QUICK_MS`.                                                                                                                                                                                                                                                        |
 | A drawer or its column opens              | `DrawerColumn`, `DrawerFrame`           | width in `--duration-base`, content fades in `--duration-quick` after one `--delay-step`.                                                                                                                                                                                                                                        |
 | A row enters or leaves a list             | `ListItemMotion`                        | `pane-in` and `item-out` with a row collapse in `--duration-base`.                                                                                                                                                                                                                                                               |
+| A toast enters or leaves the stack        | `ToastItemMotion`                       | `toast-in` from the corner in `--duration-slow`; a leaver fades in `item-out` (`--duration-quick`), then its row collapses in `--duration-base`, so the others glide to their new place. Reduced motion fades the card in and out in `--duration-quick` and moves nothing.                                                       |
 | A control is hovered or pressed           | `Button`, `IconButton` (`PRESS_MOTION`) | colors ease in `--duration-quick`; pressed scales to 97%.                                                                                                                                                                                                                                                                        |
 
 A new surface gets its motion by being built from one of these. A popover is an

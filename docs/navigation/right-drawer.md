@@ -278,7 +278,7 @@ aria-label={title}>`), so no drawer repeats its name, and a `DrawerFrame` has no
 
 Toasts sit in the bottom right corner of the window, over a drawer too, and move
 only for a Browser page ([placement.md](../browser/placement.md)). They lift above
-the Ask composer and the transcript reply field (`useToastLift`).
+the Ask composer and the transcript reply field (`useToastLift`). Three toasts at most stay open besides the calendar notices, which sit under them and are never folded into the **more in notifications** chip. An older toast folds behind that chip with its timer paused and comes back when there is room. Reduced motion fades a card and moves nothing. Hover or focus on the stack pauses every timer and shows them all. Esc closes the focused toast (`ToastCard`, `useEscapeLayer`). The stack moves with `ToastItemMotion` in `@goodboy/ui`: a card enters from the corner in `--duration-slow`, leaves in `--duration-quick`, and the others glide in `--duration-base`.
 
 ### Floating surfaces
 

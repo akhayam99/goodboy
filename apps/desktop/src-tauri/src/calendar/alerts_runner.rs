@@ -4,8 +4,10 @@ use std::time::Duration;
 use tauri::{AppHandle, Emitter, Manager};
 
 use super::alerts::{wait_until, AlertBook, ArmedCall};
-use super::alerts_commands::{frame_of, header_in_front, is_held_due, ChipView, CHIP_VIEW_EVENT};
-use super::alerts_window::{hide_chip, is_chip_open, is_indicator_needed, show_chip, CHIP_LABEL};
+use super::alerts_commands::{frame_of, header_in_front, is_held_shown, ChipView, CHIP_VIEW_EVENT};
+use super::alerts_window::{
+    hide_chip, is_chip_open, is_indicator_needed, is_main_frontmost, show_chip, CHIP_LABEL,
+};
 use crate::meeting_recorder::state::RecorderState;
 use crate::meeting_recorder::Recorder;
 use crate::util::now_ms;
@@ -100,7 +102,8 @@ fn keep_chip_alive(app: AppHandle, alerts: CallAlerts) {
             let snapshot = recorder.state();
             let is_open_main = header_in_front(&app, &chip);
             let held = chip.held();
-            let is_due = is_held_due(&held, snapshot.state, is_open_main);
+            let is_due =
+                is_held_shown(&held, snapshot.state, is_open_main, is_main_frontmost(&app));
             let frame = frame_of(&held, snapshot.state, is_open_main);
             let can_close = frame.as_ref().is_some_and(|frame| frame.can_close);
             match tick_of(is_due, is_chip_open(&app), can_close, held.sent_can_close) {

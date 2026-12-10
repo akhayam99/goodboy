@@ -1,17 +1,29 @@
-import { cn } from '@goodboy/ui';
+import { useState, type FocusEvent } from 'react';
+import { cn, ToastItemMotion, useListMotion } from '@goodboy/ui';
 import { ToastCard } from './ToastCard';
 import { ToastOverflowChip } from './ToastOverflowChip';
 import { TOAST_GUTTER_PX, type ToastPlacement } from './toastPlacementOf';
+import { toastRowsOf } from './toastRowsOf';
 import type { ToastItem } from './types';
 
-const MAX_PERSISTED_TOASTS = 3;
+type DismissParams = {
+  readonly id: string;
+};
+
+type OverflowParams = {
+  readonly suppressedIds: ReadonlyArray<string>;
+};
+
+type BlurParams = {
+  readonly event: FocusEvent<HTMLDivElement>;
+};
 
 type ToastStackProps = {
   readonly toasts: ReadonlyArray<ToastItem>;
   readonly bottom: number | null;
   readonly placement: ToastPlacement;
-  readonly onDismiss: (params: { id: string }) => void;
-  readonly onOpenOverflow: (params: { suppressedIds: ReadonlyArray<string> }) => void;
+  readonly onDismiss: (params: DismissParams) => void;
+  readonly onOpenOverflow: (params: OverflowParams) => void;
 };
 
 type StyleParams = Pick<ToastStackProps, 'bottom' | 'placement'>;
@@ -38,37 +50,62 @@ export const ToastStack = ({
   onDismiss,
   onOpenOverflow,
 }: ToastStackProps) => {
-  if (toasts.length === 0) {
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const isHeld = isHovered || isFocused;
+  const isTop = placement.kind === 'top';
+  const rows = toastRowsOf({
+    toasts,
+    isExpanded: isHeld,
+    maxTop: placement.kind === 'top' ? placement.maxCards : null,
+  });
+  const entries = useListMotion({
+    items: rows.visible.map((toast) => ({ key: toast.id, value: toast })),
+    resetKey: 'toasts',
+    shouldKeepPhases: true,
+  });
+
+  const onBlur = ({ event }: BlurParams) => {
+    const next = event.relatedTarget;
+    if (next instanceof Node && event.currentTarget.contains(next)) {
+      return;
+    }
+    setIsFocused(false);
+  };
+
+  if (entries.length === 0 && rows.overflowIds.length === 0) {
     return null;
   }
-  const isTop = placement.kind === 'top';
-  const persisted = toasts.filter((toast) => toast.persist);
-  const overflowCount = isTop ? 0 : Math.max(0, persisted.length - MAX_PERSISTED_TOASTS);
-  const suppressedIds = persisted.slice(0, overflowCount).map((toast) => toast.id);
-  const suppressed = new Set(suppressedIds);
-  const unsuppressed = toasts.filter((toast) => !suppressed.has(toast.id));
-  const visible = placement.kind === 'top' ? unsuppressed.slice(-placement.maxCards) : unsuppressed;
 
   return (
     <div
       data-toast-stack=""
       {...(placement.kind === 'cover' ? { 'data-toast-cover': '' } : {})}
       style={styleOf({ bottom, placement })}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onFocus={() => setIsFocused(true)}
+      onBlur={(event) => onBlur({ event })}
       className={cn(
-        'pointer-events-none fixed right-4 z-toast flex w-[22.5rem] max-w-[calc(100vw-2rem)] flex-col gap-2',
+        'pointer-events-none fixed right-4 z-toast flex w-[22.5rem] max-w-[calc(100vw-2rem)] flex-col gap-tight',
         isTop ? 'top-2' : 'bottom-4',
       )}
     >
-      {overflowCount > 0 && (
-        <ToastOverflowChip count={overflowCount} onOpen={() => onOpenOverflow({ suppressedIds })} />
-      )}
-      {visible.map((toast) => (
-        <ToastCard
-          key={toast.id}
-          toast={toast}
-          isCondensed={placement.kind === 'top' && placement.isCondensed}
-          onDismiss={onDismiss}
+      {rows.overflowIds.length > 0 && (
+        <ToastOverflowChip
+          count={rows.overflowIds.length}
+          onOpen={() => onOpenOverflow({ suppressedIds: rows.overflowIds })}
         />
+      )}
+      {entries.map((entry) => (
+        <ToastItemMotion key={entry.key} phase={entry.phase}>
+          <ToastCard
+            toast={entry.value}
+            isCompact={rows.isCompact && entry.value.isCalendar}
+            isHeld={isHeld}
+            onDismiss={onDismiss}
+          />
+        </ToastItemMotion>
       ))}
     </div>
   );

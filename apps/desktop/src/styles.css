@@ -323,6 +323,8 @@
 
   --animate-item-out: item-out var(--duration-quick) var(--ease-exit) forwards;
 
+  --animate-toast-in: toast-in var(--duration-slow) var(--ease-enter);
+
   --animate-popover-in: popover-in var(--duration-quick) var(--ease-enter);
 
   --animate-popover-out: popover-out var(--duration-quick) var(--ease-exit) forwards;
@@ -723,6 +725,17 @@
     }
     to {
       opacity: 0;
+    }
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translate(0, 0);
     }
   }
 
@@ -1572,6 +1585,35 @@ dialog[open]::backdrop {
   -webkit-background-clip: text;
   color: transparent;
   animation: text-shimmer var(--loop-shimmer) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes toast-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes toast-fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  [data-toast-motion] > div > div {
+    animation: toast-fade var(--duration-quick) var(--ease-enter) !important;
+  }
+
+  [data-toast-motion='leaving'] > div > div,
+  [data-toast-motion='collapsing'] > div > div {
+    animation: toast-fade-out var(--duration-quick) var(--ease-exit) forwards !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

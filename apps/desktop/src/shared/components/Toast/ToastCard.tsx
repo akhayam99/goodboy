@@ -1,25 +1,35 @@
-import { useEffect, useRef, useState, type FocusEvent } from 'react';
-import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from '@goodboy/ui/icons';
+import { useEffect, useRef, useState, type FocusEvent, type MouseEvent } from 'react';
+import { Calendar, CircleAlert, CircleCheck, Info, TriangleAlert, X } from '@goodboy/ui/icons';
 import {
-  Button,
   cn,
   FLOATING_SURFACE,
   ICON_SIZE,
   IconButton,
-  KeyHint,
   tintClasses,
   TruncatedText,
+  useEscapeLayer,
   type NoticeTone,
 } from '@goodboy/ui';
 
+import { joinFacts } from '../../utils/joinFacts';
 import { useIsWindowFocused } from '../../hooks/useIsWindowFocused';
+import { ToastActionButton } from './ToastActionButton';
 import { toastDuration } from './toastTiming';
 import type { ToastItem, ToastKind } from './types';
 
 type ToastCardProps = {
   readonly toast: ToastItem;
-  readonly isCondensed?: boolean;
+  readonly isCompact?: boolean;
+  readonly isHeld?: boolean;
   readonly onDismiss: (params: { id: string }) => void;
+};
+
+type BlurParams = {
+  readonly event: FocusEvent<HTMLDivElement>;
+};
+
+type BodyClickParams = {
+  readonly event: MouseEvent<HTMLDivElement>;
 };
 
 const KIND_TONE = {
@@ -36,22 +46,19 @@ const KIND_ICON = {
   info: Info,
 } as const satisfies Record<ToastKind, unknown>;
 
-const isAssertive = ({ kind }: { kind: ToastKind }): boolean =>
-  kind === 'error' || kind === 'warning';
+const isAssertive = ({ kind }: { kind: ToastKind }): boolean => kind === 'error';
 
-export const ToastCard = ({ toast, isCondensed = false, onDismiss }: ToastCardProps) => {
-  const [isShown, setIsShown] = useState(false);
-  const [isHovered, setIsHovered] = useState(false);
-  const [isFocused, setIsFocused] = useState(false);
+export const ToastCard = ({
+  toast,
+  isCompact = false,
+  isHeld = false,
+  onDismiss,
+}: ToastCardProps) => {
   const duration = toastDuration({ persist: toast.persist, hasAction: toast.action != null });
   const remainingRef = useRef<number | null>(duration);
+  const [hasFocus, setHasFocus] = useState(false);
   const isWindowFocused = useIsWindowFocused();
-  const isPaused = isHovered || isFocused || !isWindowFocused;
-
-  useEffect(() => {
-    const raf = requestAnimationFrame(() => setIsShown(true));
-    return () => cancelAnimationFrame(raf);
-  }, []);
+  const isPaused = isHeld || !isWindowFocused;
 
   useEffect(() => {
     remainingRef.current = duration;
@@ -70,86 +77,109 @@ export const ToastCard = ({ toast, isCondensed = false, onDismiss }: ToastCardPr
     };
   }, [duration, isPaused, toast.id, toast.revision, onDismiss]);
 
-  const onBlur = (event: FocusEvent<HTMLDivElement>) => {
+  const onBlur = ({ event }: BlurParams) => {
     const next = event.relatedTarget;
     if (next instanceof Node && event.currentTarget.contains(next)) {
       return;
     }
-    setIsFocused(false);
+    setHasFocus(false);
+  };
+
+  useEscapeLayer(() => onDismiss({ id: toast.id }), hasFocus);
+
+  const { onOpen } = toast;
+  const onBodyClick = ({ event }: BodyClickParams) => {
+    if (onOpen === undefined || !(event.target instanceof Element)) {
+      return;
+    }
+    if (event.target.closest('button') === null) {
+      onOpen();
+    }
   };
 
   const hasTitle = toast.title !== undefined && toast.title !== '';
-  const hasContext = toast.context !== undefined && toast.context !== '';
-  const { action } = toast;
   const headline = hasTitle ? toast.title : toast.message;
-  const hasMessageInBody = hasTitle && toast.message !== '';
+  const line = joinFacts({ facts: [hasTitle ? toast.message : null, toast.context] });
+  const hasLine = line !== '' && !isCompact;
+  const { action, secondaryAction } = toast;
+  const hasActions = action !== undefined || secondaryAction !== undefined;
+  const dismiss = () => onDismiss({ id: toast.id });
+  const isLive = toast.announce === undefined;
 
-  const Mark = KIND_ICON[toast.kind];
+  const Mark = toast.isCalendar ? Calendar : KIND_ICON[toast.kind];
   const tint = tintClasses(KIND_TONE[toast.kind]);
+  const title = <TruncatedText lines={1}>{headline}</TruncatedText>;
+  const actions = hasActions ? (
+    <div className="flex shrink-0 grow items-center justify-end gap-tight">
+      {secondaryAction === undefined ? null : (
+        <ToastActionButton action={secondaryAction} onDone={dismiss} />
+      )}
+      {action === undefined ? null : <ToastActionButton action={action} onDone={dismiss} />}
+    </div>
+  ) : null;
 
   return (
     <div
-      role={isAssertive({ kind: toast.kind }) ? 'alert' : 'status'}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onFocus={() => setIsFocused(true)}
-      onBlur={onBlur}
+      role={isLive ? (isAssertive({ kind: toast.kind }) ? 'alert' : 'status') : undefined}
+      aria-live={isLive ? (isAssertive({ kind: toast.kind }) ? 'assertive' : 'polite') : undefined}
+      data-toast-id={toast.id}
+      data-toast-calendar={toast.isCalendar ? '' : undefined}
+      onClick={(event) => onBodyClick({ event })}
+      onFocus={() => setHasFocus(true)}
+      onBlur={(event) => onBlur({ event })}
       className={cn(
         'pointer-events-auto relative w-full',
-        'motion-safe:transition-all motion-safe:duration-200',
-        isShown ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0',
+        onOpen !== undefined && 'cursor-pointer',
       )}
     >
+      {isLive ? null : (
+        <span role="status" aria-live="polite" className="sr-only">
+          {toast.announce}
+        </span>
+      )}
       <div
         data-toast-card=""
         data-tone={KIND_TONE[toast.kind]}
-        className={cn(FLOATING_SURFACE, 'flex min-w-0 flex-col gap-1 p-default')}
+        className={cn(
+          FLOATING_SURFACE,
+          'grid min-w-0 grid-cols-[1rem_minmax(0,1fr)_auto] items-center gap-x-tight gap-y-tight p-default',
+        )}
       >
-        <div className="flex min-w-0 flex-wrap items-center gap-tight">
-          <Mark size={ICON_SIZE.mark} aria-hidden className={cn('shrink-0', tint.icon)} />
-          <p className="min-w-0 flex-1 basis-32 text-ui text-strong text-foreground">
-            <TruncatedText lines={hasTitle ? 1 : 2}>{headline}</TruncatedText>
-            {toast.count > 1 && (
-              <span className="ml-2 text-chip tabular-nums text-muted-foreground">
-                ×{toast.count}
-              </span>
-            )}
-          </p>
-          {action === undefined ? null : (
-            <Button
-              size="xs"
-              variant="ghost"
-              onClick={() => {
-                action.onClick();
-                if (action.isKeptOpen !== true) {
-                  onDismiss({ id: toast.id });
-                }
-              }}
-            >
-              {action.label}
-              {action.hint !== undefined && <KeyHint keys={action.hint} />}
-            </Button>
+        <Mark size={ICON_SIZE.mark} aria-hidden className={cn('shrink-0', tint.icon)} />
+        <div className="flex min-w-0 items-baseline gap-tight">
+          <p className="min-w-0 flex-1 text-ui text-strong text-foreground">{title}</p>
+          {isCompact && toast.message !== '' ? (
+            <span className="shrink-0 text-meta tabular-nums text-muted-foreground">
+              {toast.message}
+            </span>
+          ) : null}
+          {toast.count > 1 && (
+            <span className="shrink-0 text-chip tabular-nums text-muted-foreground">
+              ×{toast.count}
+            </span>
           )}
-          <IconButton
-            icon={X}
-            label="Dismiss notification"
-            variant="ghost"
-            iconSize={ICON_SIZE.row}
-            onClick={() => onDismiss({ id: toast.id })}
-          />
         </div>
-        {hasMessageInBody && (
-          <TruncatedText
-            as="p"
-            lines={isCondensed ? 1 : 2}
-            className="break-words text-meta text-muted-foreground"
-          >
-            {toast.message}
-          </TruncatedText>
-        )}
-        {hasContext && !isCondensed && (
-          <p className="truncate text-meta text-faint-foreground">{toast.context}</p>
-        )}
+        <IconButton
+          icon={X}
+          label="Dismiss notification"
+          variant="ghost"
+          iconSize={ICON_SIZE.row}
+          onClick={dismiss}
+        />
+        {hasLine || actions !== null ? (
+          <div className="col-span-2 col-start-2 flex min-w-0 flex-wrap items-center gap-x-tight gap-y-tight">
+            {hasLine && (
+              <TruncatedText
+                as="p"
+                lines={2}
+                className="min-w-0 shrink grow-[100] basis-40 text-meta text-muted-foreground"
+              >
+                {line}
+              </TruncatedText>
+            )}
+            {actions}
+          </div>
+        ) : null}
       </div>
     </div>
   );

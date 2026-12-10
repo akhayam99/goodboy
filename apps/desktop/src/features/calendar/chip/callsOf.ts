@@ -8,12 +8,24 @@ type Params = {
   readonly roles: ReadonlyArray<CalendarRoleEntry>;
   readonly now: number;
   readonly graceMs?: number;
+  readonly isLinkRequired?: boolean;
 };
 
-export const callsOf = ({ events, roles, now, graceMs = 0 }: Params): ReadonlyArray<ChipCall> =>
+export const callsOf = ({
+  events,
+  roles,
+  now,
+  graceMs = 0,
+  isLinkRequired = true,
+}: Params): ReadonlyArray<ChipCall> =>
   eventsWithRoles({ events, roles }).flatMap((event) => {
     const { callLink } = event;
-    if (callLink === null || event.isAllDay || event.isBusyOnly || event.end + graceMs <= now) {
+    if (
+      (isLinkRequired && callLink === null) ||
+      event.isAllDay ||
+      event.isBusyOnly ||
+      event.end + graceMs <= now
+    ) {
       return [];
     }
     if (event.status === 'cancelled') {

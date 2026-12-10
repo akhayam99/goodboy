@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { stillMotion } from '../../../__tests__/helpers/stillMotion';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { ToastProvider, useToast } from './index';
 import type { PreviewNotificationParams } from './toastContext';
@@ -51,6 +52,7 @@ const remove = (ids: ReadonlyArray<string>) => {
 };
 
 beforeEach(() => {
+  stillMotion();
   vi.useFakeTimers();
 });
 
@@ -72,6 +74,12 @@ describe('a toast that carries notification ids', () => {
     expect(screen.getAllByRole('alert')).toHaveLength(1);
     expect(screen.queryByText('×2')).toBeNull();
     remove(['n2']);
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
@@ -100,6 +108,12 @@ describe('a toast that carries notification ids', () => {
 
     remove(['n1']);
 
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
     expect(screen.queryByText('First')).toBeNull();
     screen.getByText('Second');
   });
@@ -122,6 +136,12 @@ describe('a toast that carries notification ids', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss notification' }));
 
     expect(onDismiss).toHaveBeenCalledTimes(1);
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
     expect(screen.queryByRole('alert')).toBeNull();
   });
 

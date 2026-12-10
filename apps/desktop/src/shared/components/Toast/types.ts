@@ -1,3 +1,5 @@
+import type { ButtonIntent, ButtonVariant } from '@goodboy/ui';
+
 export type ToastKind = 'info' | 'warning' | 'error' | 'success';
 
 export type ToastAction = {
@@ -6,6 +8,8 @@ export type ToastAction = {
   readonly onClick: () => void;
   readonly undo?: () => Promise<boolean>;
   readonly isKeptOpen?: boolean;
+  readonly variant?: Extract<ButtonVariant, 'primary' | 'secondary' | 'ghost' | 'quiet'>;
+  readonly intent?: ButtonIntent;
 };
 
 export type ToastItem = {
@@ -18,6 +22,11 @@ export type ToastItem = {
   readonly context?: string;
   readonly persist: boolean;
   readonly action?: ToastAction;
+  readonly secondaryAction?: ToastAction;
+  readonly isCalendar: boolean;
+  readonly announce?: string;
+  readonly onOpen?: () => void;
+  readonly calendarAt?: number;
   readonly onDismiss?: () => void;
   readonly count: number;
   readonly revision: number;
