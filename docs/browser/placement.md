@@ -84,15 +84,33 @@ cap, and the release place lands before the show, so the page returns at the
 new rect without a reload. The cover goes one frame after the host showed the
 view (`onShown`), and stays if the show fails.
 
-Toasts keep left of the pane (`toastRightOf`),
-so they never sit under a view.
+Toasts sit in the bottom right corner of the window, 16px from the right and
+the bottom, over every panel. Only a Browser page's native view paints above
+the page, so `toastPlacementOf` decides from the view and the size of the stack,
+never from where the toasts sit. The size is the tallest one measured since the
+stack opened (`toastHeightsOf`), so a move never changes the next answer:
+
+- No native view under the corner: the corner.
+- A view under it with room for a whole card and both gutters at its left:
+  left of the view.
+- No such room (the Browser fills the page): the top right of the window,
+  above the view's top edge, at full width. Only as many cards as fit there
+  show, the newest first; the others are not mounted, so their timer has not
+  started and nothing is lost. A card with a one-line message is used when only
+  that fits.
+- Not even one card fits above the view: the stack stays in the corner and marks
+  itself `data-toast-cover`, so the overlay watch hides the view under it with
+  its usual cover.
+
+The toasts go back to the corner when the view goes away.
 
 ## Under the hood
 
+- Toast placement: `toastPlacementOf`, `useToastPlacement`, `ToastStack`.
 - `createNativePlacement.ts`, `hooks/useNativePlacement` and
   `createOverlayWatch.ts`.
 - Tests: `createNativePlacement.test.ts`, `createOverlayWatch.test.ts`,
   `splitDragCover.test.ts`,
   `keeps_a_page_live_under_a_drag_cover_and_shows_it_at_the_release_place` in
   `registry.rs`, and `BrowserPane/index.test.tsx`.
-- Scene: `browser-pane-cover`, light and dark.
+- Scenes: `browser-pane-cover`, `toast-compact-browser` (side pane) and `toast-compact-browser-page` (full page), light and dark.

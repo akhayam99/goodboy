@@ -232,7 +232,7 @@ pub fn withhold_config_env(command: &mut Command, binary: &str, dir: Option<&str
     command.env(OPENCODE_DISABLE_PROJECT_CONFIG, "1");
 }
 
-fn replace_entries(entries: Vec<TrustEntry>) {
+fn newest_entries(entries: Vec<TrustEntry>) -> Vec<TrustEntry> {
     let mut kept: Vec<TrustEntry> = Vec::new();
     for entry in entries.into_iter().rev() {
         let count = kept
@@ -244,7 +244,7 @@ fn replace_entries(entries: Vec<TrustEntry>) {
         }
     }
     kept.reverse();
-    *lock_or_recover(&ENTRIES) = kept;
+    kept
 }
 
 pub fn hydrate(conn: &Connection) {
@@ -259,7 +259,7 @@ pub fn hydrate(conn: &Connection) {
         return;
     };
     match serde_json::from_str::<Vec<TrustEntry>>(&raw) {
-        Ok(entries) => replace_entries(entries),
+        Ok(entries) => *lock_or_recover(&ENTRIES) = newest_entries(entries),
         Err(error) => log::warn!("[goodboy] the repository trust records are unreadable: {error}"),
     }
 }

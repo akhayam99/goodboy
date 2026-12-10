@@ -18,13 +18,13 @@ never colors the text, fills the surface or draws a line.
   side rail: a side line on a rounded box is the debt the design system
   retires, and the icon already says the tone. `transcript` is the one
   exception: it keeps a 2px edge at the left of its transparent surface,
-  because there it is a quote rail, not a box. `floating` (toasts) takes the
+  because there it is a quote rail, not a box. `floating` (the keep-draft notice) takes the
   one floating surface, `FLOATING_SURFACE`, like every other level 4 layer.
   `tone-edges-are-inner-lines.test.ts` counts `border-l-2` next to a tone
   class per file, and its allowance only shrinks.
 - **Placement** changes the surface and padding, never the anatomy.
   `transcript` is transparent with no border, `inline` and `banner` sit on
-  `bg-subtle`, `floating` sits on `FLOATING_SURFACE`.
+  `bg-subtle`, `floating` sits on `FLOATING_SURFACE`. Toasts draw their own card and use no `Notice`.
 - **One notice per state, one primary.** A state that already has a notice on
   the screen never gets a second box saying it again.
 - **Title names the action** that failed ("Couldn't load pull requests"). The
@@ -54,9 +54,7 @@ pull request text", with Retry) and the first-lap publish steps. The publish pan
 its children and **Check again** as its action. A page that
 cannot load its list is an `inline` `danger` Notice with `role="alert"`
 (Empty states, state 4), and the startup error screen is the same Notice. The
-sign-in prompt in the chat is `transcript`. Toasts are `floating`: the toast
-card owns only its timer, hover pause and dismiss, and passes its action and a
-ghost dismiss button as the Notice actions. Chat errors in the desktop app go through `formatErrorForHumans`, which
+sign-in prompt in the chat is `transcript`. Toasts are one compact card on `FLOATING_SURFACE`, 12px padding, drawn by `ToastCard` and not by `Notice`: a tone icon and the title on one row with a quiet action and the dismiss button, then the message muted, cut to two lines with the full text in its tooltip. The card owns its timer, hover pause and dismiss. The stack sits in the window's bottom right corner, 16px from each edge, and lifts above a composer only when that composer is under the column. Chat errors in the desktop app go through `formatErrorForHumans`, which
 turns a known provider failure into a sentence and keeps the raw text as the
 detail.
 

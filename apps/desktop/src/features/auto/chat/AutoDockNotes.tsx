@@ -10,18 +10,20 @@ import { leadNotesNoticeOf } from './leadNotesNoticeOf';
 
 type Props = {
   readonly sessionId: SessionId;
+  readonly isUpdatedHidden: boolean;
 };
 
 type StartParams = {
   readonly goal: string;
 };
 
-export const AutoDockNotes = ({ sessionId }: Props) => {
+export const AutoDockNotes = ({ sessionId, isUpdatedHidden }: Props) => {
   const round = useAppStore((state) => state.summarizerRounds[sessionId] ?? null);
   const dismissedGoal = useAppStore((state) => state.dismissedNewGoals[sessionId] ?? null);
   const [isStarting, setIsStarting] = useState(false);
   const notice = leadNotesNoticeOf({ round, dismissedGoal });
-  if (!notice.isUpdated && notice.newGoal === null) {
+  const isUpdatedShown = notice.isUpdated && !isUpdatedHidden;
+  if (!isUpdatedShown && notice.newGoal === null) {
     return null;
   }
   const { newGoal } = notice;
@@ -54,8 +56,8 @@ export const AutoDockNotes = ({ sessionId }: Props) => {
   };
   return (
     <div data-dock-notes="" className="flex min-w-0 flex-col gap-2 text-meta">
-      {!notice.isUpdated ? null : (
-        <div className="flex min-h-7 min-w-0 items-center gap-2">
+      {!isUpdatedShown ? null : (
+        <div className="flex min-h-7 min-w-0 items-center gap-tight text-ui">
           <span role="status" aria-live="polite" className="text-muted-foreground">
             Notes updated
           </span>

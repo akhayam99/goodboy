@@ -12,6 +12,7 @@ export type LoadAgentPicksParams = Readonly<{ sessionId: SessionId }>;
 export type StartAutoTurnDeps = DeliveredTurnDeps &
   Readonly<{
     loadAgentPicks: (params: LoadAgentPicksParams) => Promise<void>;
+    loadMounts: (params: LoadAgentPicksParams) => Promise<void>;
   }>;
 
 export const makeStartAutoTurn =
@@ -23,7 +24,10 @@ export const makeStartAutoTurn =
       deadline = setTimeout(() => resolve('late'), AUTO_TURN_ACCEPT_TIMEOUT_MS);
     });
     const read = await Promise.race([
-      deps.loadAgentPicks({ sessionId: params.sessionId }).then(() => 'read' as const),
+      Promise.all([
+        deps.loadAgentPicks({ sessionId: params.sessionId }),
+        deps.loadMounts({ sessionId: params.sessionId }),
+      ]).then(() => 'read' as const),
       late,
     ]).finally(() => {
       clearTimeout(deadline);
@@ -38,6 +42,7 @@ export const makeStartAutoTurn =
         sessionId: params.sessionId,
         agentId: params.agentId,
         content: params.text,
+        ...(params.titleText !== undefined && { titleSource: params.titleText }),
         ...(params.images !== undefined &&
           params.images.length > 0 && { storedAttachments: params.images }),
         ...(params.rowIds !== undefined && { outboxIds: params.rowIds }),

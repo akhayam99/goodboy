@@ -6,6 +6,7 @@ import type { IsoDateTime, ProviderRunId, Session } from '@goodboy/types';
 import { QUIET_DOCK } from '../ConversationDock/testing/quietDock';
 
 vi.mock('../../../suggestions', () => ({ useSessionSuggestions: () => [] }));
+vi.mock('./hooks/useSessionFigmaFrame', () => ({ useSessionFigmaFrame: () => null }));
 
 const {
   sendTurnMock,
@@ -498,8 +499,7 @@ describe('ChatInput, input wiring', () => {
     const textarea = screen.getByRole('textbox');
     await user.type(textarea, 'hi there');
 
-    const sendButton = screen.getByRole('button', { name: /send/i });
-    await user.click(sendButton);
+    await user.click(screen.getByRole('button', { name: /send/i }));
 
     expect(sendTurnMock).toHaveBeenCalledOnce();
     expect(sendTurnMock).toHaveBeenCalledWith(expect.objectContaining({ content: 'hi there' }));

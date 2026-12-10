@@ -48,3 +48,19 @@ describe('AssistantText with an auto block', () => {
     expect(screen.queryByText(/deleg/)).toBeNull();
   });
 });
+
+describe('AssistantText with a Lead block that has no markers', () => {
+  const PLAN =
+    '{"action":"plan","title":"Ship the ledger export","approach":"Scout, then build","steps":[{"id":"1","title":"Map ledger-core","task":"Read it"}]}';
+
+  it.each([
+    ['a whole reply', PLAN],
+    ['a fenced object', `\`\`\`json\n${PLAN}\n\`\`\``],
+    ['an object after prose', `Plan below.\n\n${PLAN}`],
+    ['an object still streaming', `Plan below.\n\n${PLAN.slice(0, 60)}`],
+  ])('never shows the raw object for %s', (_name, text) => {
+    const { container } = render(<AssistantText text={text} sessionId={null} />);
+
+    expect(container.textContent).not.toMatch(/"action"|"steps"|ledger-core/);
+  });
+});

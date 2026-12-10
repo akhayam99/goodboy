@@ -274,4 +274,25 @@ describe('queuedRowsOf', () => {
 
     expect(row?.content).toBe('rename the guard');
   });
+
+  it('shows answers and an approval in words, never the text written for the Lead', () => {
+    const answers =
+      '<<oq-answers>>\nAnswers to open questions:\n\n- Q: Which export?\n  A: Ledger\n<</oq-answers>>';
+    const approval = {
+      ...message('b', 2_000, 'The user told you in message 12 to approve plan 41 v2.'),
+      joinKey: 'approval:run-1',
+    };
+    const view = aView({
+      phase: 'waiting',
+      pendingMessages: [message('a', 1_000, answers), approval],
+    });
+
+    const rows = queuedRowsOf({ queue: [turn('t1', { content: answers })], view, ...AT_REST });
+
+    expect(rows.map((row) => row.content)).toEqual([
+      'Answer: Ledger',
+      'Plan approved',
+      'Answer: Ledger',
+    ]);
+  });
 });

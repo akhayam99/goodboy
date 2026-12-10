@@ -1,4 +1,5 @@
 import { useCallback, type RefObject } from 'react';
+import { openQuestionAnswerBodyOf } from '@goodboy/core/context';
 import type { AgentId, SessionId } from '@goodboy/types';
 import {
   fromStoredAttachment,
@@ -38,7 +39,7 @@ export const useComposerQueue = ({
 }: Params) => {
   const onEditQueued = useCallback(
     (item: QueuedTurn) => {
-      setValue(item.content);
+      setValue(openQuestionAnswerBodyOf({ text: item.content }));
       setAttachments(item.attachments.map(fromStoredAttachment));
       routing.setSelectedProviderState(item.override?.providerId ?? null);
       routing.setSelectedModelState(item.override?.model ?? item.override?.selection?.key ?? null);

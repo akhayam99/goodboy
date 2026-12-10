@@ -27,6 +27,8 @@ import { loadPreferredLanguage } from '../settings/loadPreferredLanguage';
 import { chatTitleFromQuestion } from '../chats/chatTitleFromQuestion';
 import { sessionById } from '../sessions/sessionIndex';
 import { runRouteOf } from '../../../features/providers/runRouteOf';
+import { accountOf } from '../providers/accountOf';
+import { learnFromRefusedChat } from '../providers/learnFromRefusedChat';
 import { askRoutingOf } from './askRoutingOf';
 import { settleAskRoutingWrite } from './askRoutingWrites';
 import { advanceAskThread } from './askThreadOrder';
@@ -202,6 +204,7 @@ export const sendAskQuestion =
       },
     }));
     const isStopping = (): boolean => get().askStreams[thread.id]?.isStopping === true;
+    const account = accountOf({ state: get(), providerId: routing.provider });
     let outcome: ChatTurnOutcome = STOPPED_BEFORE_LAUNCH;
     try {
       await activeAskBackend.insertMessage({ message: asked });
@@ -268,6 +271,13 @@ export const sendAskQuestion =
     } catch (error) {
       outcome = { status: 'failed', error: formatError(error) };
     }
+    learnFromRefusedChat({
+      get,
+      providerId: routing.provider,
+      modelKey: routing.model,
+      account,
+      outcome,
+    });
     await finishReply({ set, get, threadId: thread.id, messageId: reply.id, outcome });
     return true;
   };

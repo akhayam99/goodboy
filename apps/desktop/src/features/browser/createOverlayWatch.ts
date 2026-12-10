@@ -9,6 +9,7 @@ const COVER_SELECTOR = [
   '[role="tooltip"]',
   '[data-studio-slot]',
   PANEL_OVER_PAGE,
+  '[data-toast-cover]',
 ].join(', ');
 
 const DIALOG_SELECTOR = '[role="dialog"], [role="alertdialog"]';
@@ -75,6 +76,7 @@ export const createOverlayWatch = () => {
       'data-studio-slot',
       'data-panel-over-page',
       'data-rail-over-page',
+      'data-toast-cover',
     ],
   });
 

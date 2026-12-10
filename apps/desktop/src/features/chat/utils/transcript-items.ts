@@ -344,7 +344,11 @@ export const reduceTranscript = (
     switch (event.kind) {
       case 'operator_text':
         hasUserText = true;
-        items.push(operatorTextItemOf({ event, stamp: stampOf() }));
+        items.push(
+          isOpenQuestionAnswerText(event.text)
+            ? { kind: 'oq_answer', key: `oq-answer-${stampOf()}` }
+            : operatorTextItemOf({ event, stamp: stampOf() }),
+        );
         break;
       case 'user_text':
         if (event.deliveredBy === 'auto') {

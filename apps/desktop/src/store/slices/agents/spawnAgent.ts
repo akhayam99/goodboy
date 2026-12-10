@@ -383,6 +383,7 @@ const runSpawn = async ({ set, get, sessionId, session, args }: Params): Promise
       workspaceId: session.workspaceId,
       agentId: inserted.id,
       text: kickoff,
+      userText: humanPrompt ?? kickoff,
       onKickoffAccepted: args.onKickoffAccepted,
     });
     return inserted.id;

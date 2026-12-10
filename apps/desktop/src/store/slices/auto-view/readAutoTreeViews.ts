@@ -28,6 +28,7 @@ import { userImagesOf } from '../../runtime/auto/userImagesOf';
 import { deliveredResultsOf } from './deliveredResultsOf';
 import { hiddenChildIdsOf } from './hiddenChildIdsOf';
 import { presentDelegationsOf } from './presentDelegationsOf';
+import { echoTextOf } from './echoTextOf';
 import { noteTextOf } from './noteTextOf';
 import { askTimesOf } from './askTimesOf';
 import { readMessagesOf } from './readMessagesOf';
@@ -92,6 +93,21 @@ const pendingMessagesOf = ({
       noteText: isUserPayload(row.payload) ? noteTextOf({ payload: row.payload }) : null,
     }));
 
+type ClaimedParams = {
+  readonly tree: AutoTree;
+  readonly claimed: ReadonlyArray<AutoOutboxRow>;
+};
+
+const claimedMessagesOf = ({ tree, claimed }: ClaimedParams): ReadonlyArray<AutoPendingMessage> =>
+  claimed
+    .filter((row) => row.kind === 'user' && row.generation === tree.generation)
+    .map((row) => ({
+      rowId: String(row.id),
+      createdAt: row.createdAt,
+      text: echoTextOf({ payload: row.payload }),
+      images: userImagesOf({ rows: [row] }),
+    }));
+
 const droppedMessageIdsOf = ({ tree, pending }: PendingRefusalParams): ReadonlyArray<string> =>
   pending
     .filter(
@@ -121,6 +137,7 @@ export const readAutoTreeViews = async ({
         spend,
         pending,
         accepted,
+        claimed,
         rootAsk,
         grantAsks,
         snapshots,
@@ -133,6 +150,7 @@ export const readAutoTreeViews = async ({
         readAutoTreeSpend({ db, treeId: tree.id }),
         listAutoOutbox({ db, treeId: tree.id, states: ['pending', 'dropped'] }),
         listAutoOutbox({ db, treeId: tree.id, states: ['accepted'] }),
+        listAutoOutbox({ db, treeId: tree.id, states: ['claimed'] }),
         readFirstUserText({ db, agentId: tree.rootAgentId }),
         listAutoGrantsOfTree({ db, treeId: tree.id }),
         listAutoLaunchSnapshotsOfTree({ db, treeId: tree.id }),
@@ -173,6 +191,7 @@ export const readAutoTreeViews = async ({
                 deviations: guide.deviations,
               },
         pendingMessages: pendingMessagesOf({ tree, pending }),
+        claimedMessages: claimedMessagesOf({ tree, claimed }),
         readMessages: readMessagesOf({ tree, accepted, delegations }),
         askTimes: askTimesOf({ tree, rows: [...pending, ...accepted] }),
         sentChange: sentChangeOf({ tree, rows: [...pending, ...accepted] }),

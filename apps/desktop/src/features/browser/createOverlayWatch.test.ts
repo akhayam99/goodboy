@@ -216,4 +216,13 @@ describe('createOverlayWatch', () => {
 
     expect(coversView()).toBe(false);
   });
+
+  it('covers a view that a toast stack marked as its cover crosses', () => {
+    const stack = document.createElement('div');
+    stack.setAttribute('data-toast-cover', '');
+    giveRect({ element: stack, rect: { x: 800, y: 700, width: 360, height: 100 } });
+    document.body.append(stack);
+
+    expect(coversView()).toBe(true);
+  });
 });

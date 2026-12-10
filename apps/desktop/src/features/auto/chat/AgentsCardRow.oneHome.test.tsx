@@ -73,7 +73,6 @@ const show = ({ onOpen = vi.fn() }: ShowParams = {}) => {
           card={delegationCardOf({ delegation, childAgent: null })}
           name="Post one credit per retry"
           revision={null}
-          stepLabel="2/4"
           estimateKey={null}
           costText={null}
           isEntering={false}

@@ -56,7 +56,7 @@ const shownOf = ({ rows }: ShownParams): ReadonlyArray<string> =>
     if (row.item.kind === 'node') {
       return `node:${row.item.node.step.label}`;
     }
-    return `${row.item.kind}:${row.item.kind === 'handoff' ? row.item.to : row.item.text}`;
+    return `lead:${row.item.text}`;
   });
 
 const chainOf = ({ count, running }: ChainParams) =>
@@ -76,10 +76,10 @@ const hasFold = ({ rows }: ShownParams): boolean =>
   shownOf({ rows }).some((l) => l.startsWith('fold'));
 
 describe('traceFoldOf', () => {
-  it('keeps three agents open, handoff lines included', () => {
+  it('keeps three agents open', () => {
     const rows = rowsOf({ delegations: chainOf({ count: 3, running: 2 }) });
 
-    expect(shownOf({ rows })).toEqual(['node:1', 'handoff:2', 'node:2', 'node:3']);
+    expect(shownOf({ rows })).toEqual(['node:1', 'node:2', 'node:3']);
   });
 
   it('keeps five agents open and folds from six', () => {
@@ -91,7 +91,7 @@ describe('traceFoldOf', () => {
     );
   });
 
-  it('replays the 15 agent plan: folds 1 to 6, keeps the change line, handoff, 7a, 7b, 8 and folds the rest', () => {
+  it('replays the 15 agent plan: folds 1 to 6, keeps the change line, 7a, 7b, 8 and folds the rest', () => {
     const d = ({ key, step, at, ...extra }: PlanStepParams) =>
       aStep({ key, step, at, planRevision: 2, ...extra });
     const delegations = [
@@ -135,13 +135,12 @@ describe('traceFoldOf', () => {
     const rows = rowsOf({ delegations, planSteps });
 
     expect(shownOf({ rows })).toEqual([
-      'fold:Steps 1 to 6 done · 10 agents · 1 not ok, fixed in 6b',
+      'fold:10 agents done · 1 not ok, fixed by a later agent',
       'lead:Plan v2: added 6b and 6c',
-      'handoff:7a, 7b',
       'node:7a',
       'node:7b',
       'node:8',
-      'fold:2 more waiting: 9 work for 9, 10 work for 10',
+      'fold:2 more waiting: work for 9, work for 10',
     ]);
   });
 
@@ -162,7 +161,7 @@ describe('traceFoldOf', () => {
     expect(open).toContain('node:6');
     expect(open).toContain('node:6b');
     expect(unfinished.join('|')).not.toContain('All ');
-    expect(finished).toEqual(['fold:All 6 steps · 7 agents · 1 not ok, fixed in 6b']);
+    expect(finished).toEqual(['fold:All 7 agents done · 1 not ok, fixed by a later agent']);
   });
 
   it('does not fold the whole block between steps while the run is not finished', () => {
@@ -178,8 +177,8 @@ describe('traceFoldOf', () => {
     const key = closed[0]?.kind === 'fold' ? closed[0].key : '';
     const open = rowsOf({ delegations, isFinished: true, openFolds: new Set([key]) });
 
-    expect(shownOf({ rows: closed })).toEqual(['fold:All 8 steps · 8 agents']);
-    expect(open.length).toBe(8 + 7 + 1);
+    expect(shownOf({ rows: closed })).toEqual(['fold:All 8 agents done']);
+    expect(open.length).toBe(8 + 1);
     expect(open[open.length - 1]).toMatchObject({ kind: 'fold', isOpen: true });
   });
 
@@ -195,12 +194,11 @@ describe('traceFoldOf', () => {
     ];
 
     expect(shownOf({ rows: rowsOf({ delegations }) })).toEqual([
-      'fold:Steps 1 to 36 done · 36 agents',
-      'handoff:37, 37b',
+      'fold:36 agents done',
       'node:37',
       'node:37b',
       'node:38',
-      'fold:1 more waiting: 39 work for w2',
+      'fold:1 more waiting: work for w2',
     ]);
   });
 

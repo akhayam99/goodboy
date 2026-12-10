@@ -120,6 +120,7 @@ export type StartAutoTurnParams = Readonly<{
   deliveryId: string;
   rowIds?: ReadonlyArray<string>;
   text: string;
+  titleText?: string;
   images?: ReadonlyArray<MessageAttachment>;
   permissionOnceAllows?: ReadonlyArray<string>;
   onEnded: (ended: AutoTurnEnded) => void;

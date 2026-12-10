@@ -51,9 +51,13 @@ are read-only:
 | Gemini, Copilot | Lose their bypass flags                                                                                                                                                                                                                                                                                              |
 | opencode        | Refused before any probe (`ensure_confinement`): the `plan` agent's shell ask is unchecked                                                                                                                                                                                                                           |
 
-A read-only Claude role also gets `--add-dir` for the session's project folders
-and each project's main checkout (`readRoots`, built by `buildTurnReadRoots`), so
-reading inside your projects never asks. Isolated copies send none.
+A read-only Claude or Copilot role also gets `--add-dir` for the session's project
+folders and each project's main checkout (`readRoots`, built by `buildTurnReadRoots`),
+so reading inside your projects never asks. Isolated copies send none of those.
+
+When a turn names an attachment outside its working folder (a stored image in the
+session's scratch folder, no mount to copy it into), `attachmentReadRoots` adds that
+one attachments folder to `readRoots`, never the rest of the scratch folder.
 
 Auto has no Bash allow rule and never calls Goodboy from inside its turn; its
 decision is the block it ends its reply with. For `implementer`, `tester` and

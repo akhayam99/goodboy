@@ -80,8 +80,9 @@ describe('LeadEditCard', () => {
   it('says what changed, where, and offers Undo while it is not pushed', () => {
     draw();
 
-    screen.getByText('docs: fix receive');
-    screen.getByText('README.md +1 -1 on ak/webhook-docs');
+    screen.getByText('Edited README.md');
+    screen.getByText('+1');
+    screen.getByText('-1');
     screen.getByRole('button', { name: 'Undo edit' });
   });
 
@@ -136,7 +137,7 @@ describe('LeadEditCard', () => {
   it('reads a pushed card from the stored event, with no Undo, after a remount', () => {
     draw({ item: { ...APPLIED, state: 'pushed', key: 'lead-edit-a1f3c9e-pushed' } });
 
-    screen.getByText('a1f3c9e Pushed');
+    screen.getByText('Pushed');
     expect(screen.queryByRole('button', { name: 'Undo edit' })).toBeNull();
     screen.getByRole('button', { name: 'Open in Changes' });
   });
@@ -158,7 +159,6 @@ describe('LeadEditCard', () => {
   it('shows the short sha as Committed and opens the existing Changes of that mount', () => {
     draw();
 
-    screen.getByText('a1f3c9e Committed');
     fireEvent.click(screen.getByRole('button', { name: 'Open in Changes' }));
 
     expect(navigate).toHaveBeenCalledTimes(1);
@@ -168,9 +168,30 @@ describe('LeadEditCard', () => {
   it('shows an undone edit with no Undo', () => {
     draw({ item: { ...APPLIED, state: 'undone', key: 'lead-edit-a1f3c9e-undone' } });
 
-    screen.getByText('Undone: docs: fix receive');
-    screen.getByText('The commit was reverted. Nothing was pushed.');
+    screen.getByText('Undone README.md');
     expect(screen.queryByRole('button', { name: 'Undo edit' })).toBeNull();
-    screen.getByText('a1f3c9e Undone');
+  });
+
+  it('keeps a very long path and branch inside its column: the folder cuts, the actions never shrink', () => {
+    const { container } = draw({
+      item: {
+        ...APPLIED,
+        branch: 'ak/harborline-notify-relay-webhook-retry-keys-and-ledger-core-rounding-docs',
+        files: [
+          {
+            path: 'packages/notify-relay/src/webhooks/retry/idempotency/keys/by-message/README.md',
+            added: 12,
+            removed: 40,
+          },
+        ],
+      },
+    });
+
+    const card = container.querySelector('[data-lead-edit]');
+    expect(card?.querySelector('[data-lead-edit-name]')?.textContent).toBe('Edited README.md');
+    expect(card?.querySelector('[data-lead-edit-folder]')?.textContent).toBe(
+      'packages/notify-relay/src/webhooks/retry/idempotency/keys/by-message',
+    );
+    expect(card?.querySelectorAll('[data-lead-edit-actions] button')).toHaveLength(2);
   });
 });

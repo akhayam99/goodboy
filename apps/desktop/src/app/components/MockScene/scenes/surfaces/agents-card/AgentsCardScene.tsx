@@ -4,8 +4,13 @@ import { applyDocumentTheme } from '../../../../../../shared/lib/theme';
 import { useAppStore } from '../../../../../../store';
 import { seedActivityRunScene } from '../../activityRunSeed';
 import { AUTO_PLAN, AUTO_PLAN_STORED, AUTO_ROOT_ID, AUTO_SESSION } from '../../u24/autoSceneSeed';
-import { agentsCardSceneOf } from './agentsCardSeed';
-import type { AgentsCardCount, AgentsCardPhase, AgentsCardTheme } from './agentsCardTypes';
+import { agentsCardVariantOf } from './agentsCardVariantOf';
+import type {
+  AgentsCardCount,
+  AgentsCardPhase,
+  AgentsCardTheme,
+  AgentsCardVariant,
+} from './agentsCardTypes';
 
 const FRAME_WIDTH = 1100;
 const FRAME_HEIGHT = 720;
@@ -14,16 +19,26 @@ type Props = {
   readonly count: AgentsCardCount;
   readonly phase: AgentsCardPhase;
   readonly theme: AgentsCardTheme;
+  readonly variant?: AgentsCardVariant;
+  readonly width?: number;
+  readonly height?: number;
 };
 
-export const AgentsCardScene = ({ count, phase, theme }: Props) => {
+export const AgentsCardScene = ({
+  count,
+  phase,
+  theme,
+  variant = 'card',
+  width = FRAME_WIDTH,
+  height = FRAME_HEIGHT,
+}: Props) => {
   const [isReady, setIsReady] = useState(false);
-  const scene = agentsCardSceneOf({ count, phase });
+  const scene = agentsCardVariantOf({ count, phase, variant });
   const agent = scene.agents.find((candidate) => candidate.id === AUTO_ROOT_ID) ?? null;
 
   useEffect(() => {
     applyDocumentTheme({ theme });
-    const data = agentsCardSceneOf({ count, phase });
+    const data = agentsCardVariantOf({ count, phase, variant });
     seedActivityRunScene();
     useAppStore.setState({
       sessionPhaseRuns: { [AUTO_SESSION.id]: data.agents },
@@ -50,13 +65,13 @@ export const AgentsCardScene = ({ count, phase, theme }: Props) => {
       drawer: null,
     });
     setIsReady(true);
-  }, [count, phase, theme]);
+  }, [count, phase, theme, variant]);
 
   if (!isReady || agent === null) {
     return null;
   }
   return (
-    <div data-shot style={{ width: FRAME_WIDTH, height: FRAME_HEIGHT }}>
+    <div data-shot className="[&_*]:!animate-none" style={{ width, height }}>
       <div className="flex h-full min-h-0 flex-col bg-background p-4 text-foreground">
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-background ring-1 ring-border-soft">
           <AgentDetailPane
