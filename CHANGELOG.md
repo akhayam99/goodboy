@@ -12,6 +12,35 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.56.2
+
+A Lead chat that shows who does what, Figma designs from the composer, and quieter toasts in the corner of the window.
+
+### Improved
+
+#### The Lead chat shows who does what
+<!-- gb area=agents -->
+
+Agents sit on one line from first to last, each with its role, task, result, time and state. A waiting agent says who it waits for. When the Lead sends more work to an agent, the chat says so. One strip above the composer shows who is working.
+
+#### Add a Figma design from the composer
+<!-- gb area=integrations -->
+
+Open the + menu, pick Add Figma design and paste a frame link. The design shows as a chip above your message and stays linked to the session until you remove it.
+
+#### Toasts in the corner of the window
+<!-- gb area=app -->
+
+Toasts are smaller and sit at the bottom right of the whole window, over the side panels too. They move aside when the Browser covers that corner.
+
+### Fixed
+
+- A new Lead session takes its name from your message, or from the task it started from. <!-- gb area=sessions -->
+- Your first message stays in view while the Lead starts, and a session started from a task opens with that task. <!-- gb area=sessions -->
+- The Lead can open images you attach when no project is mounted. <!-- gb area=agents -->
+- The Lead's plan no longer shows as raw text in the chat. <!-- gb area=agents -->
+- A model your plan does not include is marked after Chat or Ask tries it, with a clear message in Chat. <!-- gb area=providers -->
+
 ## Goodboy v0.56.1
 
 Calendar events open safely again, and Chat and Ask now run on Cursor, read-only.
