@@ -4,5 +4,5 @@ type Params = {
 
 export const goneNoticeOf = ({ count }: Params): string =>
   count === 1
-    ? 'A session was deleted, so its pane closed.'
-    : 'Some sessions were deleted, so their panes closed.';
+    ? 'A session was archived or deleted, so its pane closed.'
+    : 'Some sessions were archived or deleted, so their panes closed.';

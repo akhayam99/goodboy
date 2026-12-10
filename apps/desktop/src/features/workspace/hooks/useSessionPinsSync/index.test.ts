@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, renderHook } from '@testing-library/react';
-import type { WorkspaceId } from '@goodboy/types';
+import type { SessionId, WorkspaceId } from '@goodboy/types';
+import { aSession } from '@goodboy/types/testing';
 import { useAppStore } from '../../../../store';
 import { useSessionPinsSync } from './index';
 
@@ -24,6 +25,10 @@ afterEach(() => {
   useAppStore.setState({
     currentWorkspaceId: original.currentWorkspaceId,
     loadSessionPins: original.loadSessionPins,
+    sessions: original.sessions,
+    archivedSessions: original.archivedSessions,
+    shellStage: original.shellStage,
+    reconcileShellStage: original.reconcileShellStage,
   });
 });
 
@@ -78,5 +83,35 @@ describe('useSessionPinsSync', () => {
     vi.advanceTimersByTime(SETTLED_MS);
 
     expect(loadSessionPins).not.toHaveBeenCalled();
+  });
+
+  it('closes the pane of a session archived while it is on the stage', () => {
+    const ledger = 'session-ledger-core' as SessionId;
+    const notify = 'session-notify-relay' as SessionId;
+    const reconcileShellStage = vi.fn(async () => undefined);
+    useAppStore.setState({
+      reconcileShellStage,
+      sessions: [aSession({ id: ledger, workspaceId: HARBORLINE })],
+      archivedSessions: { [HARBORLINE]: [aSession({ id: notify, workspaceId: HARBORLINE })] },
+      shellStage: {
+        [HARBORLINE]: {
+          kind: 'split',
+          axis: 'row',
+          weights: [0.5, 0.5],
+          children: [
+            { kind: 'leaf', id: ledger },
+            { kind: 'leaf', id: notify },
+          ],
+        },
+      },
+    });
+    renderHook(() => useSessionPinsSync());
+
+    act(() => useAppStore.setState({ sessions: [...useAppStore.getState().sessions] }));
+
+    expect(reconcileShellStage).toHaveBeenCalledWith({
+      workspaceId: HARBORLINE,
+      liveIds: [ledger],
+    });
   });
 });

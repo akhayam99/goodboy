@@ -379,7 +379,7 @@ through all of them (`StageSurfaces/index.test.tsx`).
 - Closing a cell does not stop the session and offers Undo for as long as its toast is
   on screen, a hover included. Undo is refused with a sentence when the panes
   changed since, so with two closes in a row the latest Undo works first. Closing
-  the last cell brings Home back. A deleted session closes its cell with a sentence.
+  the last cell brings Home back. An archived or deleted session closes its cell with a sentence.
 - Only the focused cell portals its tools to the header
   (`SessionFrame` `isToolsShown`) and registers session shortcuts
   (`CellShortcutContext`). The unread dot of a session on the stage is off while it

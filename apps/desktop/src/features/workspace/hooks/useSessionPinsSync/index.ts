@@ -54,12 +54,7 @@ export const useSessionPinsSync = (): void => {
       if (stage === null || stage === undefined || state.sessions.length === 0) {
         return;
       }
-      const known = new Set<string>([
-        ...state.sessions.map((session) => session.id),
-        ...Object.values(state.archivedSessions)
-          .flat()
-          .map((session) => session.id),
-      ]);
+      const known = new Set<string>(state.sessions.map((session) => session.id));
       if (paneLeavesOf({ tree: stage }).some((leaf) => !known.has(leaf.id))) {
         void state.reconcileShellStage({
           workspaceId,

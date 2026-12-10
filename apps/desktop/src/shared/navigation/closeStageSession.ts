@@ -38,8 +38,8 @@ export const closeStageSession = async ({ sessionId }: Params): Promise<void> =>
   }
   const title = sessionTitle({ session: sessionById(state.sessions, sessionId) });
   const next = nextOf({ tree, sessionId });
-  const outcome = await state.closeStageCell({ workspaceId, sessionId, title });
-  if (outcome.isDone && next !== null && useAppStore.getState().currentSessionId === sessionId) {
+  if (next !== null && state.currentSessionId === sessionId) {
     focusStageSession({ sessionId: next });
   }
+  await state.closeStageCell({ workspaceId, sessionId, title });
 };

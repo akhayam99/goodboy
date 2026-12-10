@@ -91,22 +91,32 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
   return {
     ...shellStageInitialState,
     loadShellStage: async ({ workspaceId }) => {
+      const pruned = { count: 0 };
       await queue.run({
         key: workspaceId,
         task: async () => {
           await latest.run({
             key: workspaceId,
             request: () => readShellStage({ workspaceId }),
-            apply: ({ tree, goneCount }) =>
+            apply: ({ tree, goneCount }) => {
+              pruned.count = goneCount;
               storeShellStage({
                 set,
                 workspaceId,
                 tree,
                 ...(goneCount > 0 && { notice: goneNoticeOf({ count: goneCount }) }),
-              }),
+              });
+            },
           });
         },
       });
+      if (pruned.count > 0) {
+        await write({
+          workspaceId,
+          failureTitle: "Couldn't update the panes",
+          change: ({ tree }) => tree,
+        });
+      }
     },
     openBesideOnStage: async ({ workspaceId, anchorId, sessionId, side, title, room }) => {
       const refusal: StageRefusal = { sentence: null };
@@ -156,6 +166,13 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
         failureTitle: "Couldn't close the pane",
         change: stageChanges.close({ sessionId, refusal }),
       });
+      if (result.settled?.isChanged === true) {
+        set((state) =>
+          state.shellStageMaximized[workspaceId] === sessionId
+            ? { shellStageMaximized: { ...state.shellStageMaximized, [workspaceId]: null } }
+            : {},
+        );
+      }
       offerUndo({
         workspaceId,
         headline: 'Closed the pane',

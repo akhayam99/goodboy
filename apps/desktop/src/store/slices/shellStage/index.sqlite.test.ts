@@ -155,6 +155,17 @@ describe('the stage of a workspace', () => {
     expect(rows).toHaveLength(3);
   });
 
+  it('forgets the maximized cell once it is closed', async () => {
+    await openNotifyBeside();
+    useAppStore.getState().setStageMaximized({ workspaceId: HARBORLINE, sessionId: NOTIFY });
+    await useAppStore.getState().closeStageCell({
+      workspaceId: HARBORLINE,
+      sessionId: NOTIFY,
+      title: 'Warn merchants before a payout hold',
+    });
+    expect(useAppStore.getState().shellStageMaximized[HARBORLINE] ?? null).toBeNull();
+  });
+
   it('does not undo a close after the stage changed, and says so', async () => {
     await openNotifyBeside();
     await useAppStore.getState().closeStageCell({
@@ -296,6 +307,10 @@ describe('the stage of a workspace', () => {
 
     await useAppStore.getState().loadShellStage({ workspaceId: HARBORLINE });
     expect(idsOnStage()).toEqual([]);
+    expect(await storedValue()).not.toContain(NOTIFY);
+    useAppStore.setState({ shellStageNotice: {} });
+    await useAppStore.getState().loadShellStage({ workspaceId: HARBORLINE });
+    expect(useAppStore.getState().shellStageNotice[HARBORLINE] ?? null).toBeNull();
 
     await storySqlite().execute('UPDATE sessions SET deleted_at = NULL WHERE id = ?', [NOTIFY]);
     await openNotifyBeside();
@@ -304,7 +319,7 @@ describe('the stage of a workspace', () => {
       .reconcileShellStage({ workspaceId: HARBORLINE, liveIds: [LEDGER] });
     expect(idsOnStage()).toEqual([]);
     expect(useAppStore.getState().shellStageNotice[HARBORLINE]).toBe(
-      'A session was deleted, so its pane closed.',
+      'A session was archived or deleted, so its pane closed.',
     );
   });
 
