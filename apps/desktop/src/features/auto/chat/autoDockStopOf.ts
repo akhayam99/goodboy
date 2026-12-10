@@ -1,7 +1,7 @@
 import type { Agent, TurnState } from '@goodboy/types';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { NAMES } from '../../../shared/utils/names';
-import type { ConversationStop } from '../../../shared/types/conversationStop';
+import type { ConversationShow, ConversationStop } from '../../../shared/types/conversationStop';
 import { autoTreeLive } from '../../live-state/adapters/autoTreeLive';
 import { autoGlanceOf } from '../glance/autoGlanceOf';
 import type { TraceNow } from './trace/traceNowOf';
@@ -14,6 +14,7 @@ type Params = {
   readonly stop: () => void;
   readonly now?: TraceNow | null;
   readonly showTrace?: () => void;
+  readonly extras?: ReadonlyArray<ConversationShow>;
 };
 
 export const autoDockStopOf = ({
@@ -24,6 +25,7 @@ export const autoDockStopOf = ({
   stop,
   now = null,
   showTrace,
+  extras = [],
 }: Params): ConversationStop | null => {
   const facts = autoTreeLive({ view, rootTurn, rootAgent, lastTool: null, project: null });
   const isTreeStopping = isStopping || view.tree.phase === 'stopping';
@@ -40,6 +42,7 @@ export const autoDockStopOf = ({
     phase: isTreeStopping ? 'stopping' : 'idle',
     sentence: isNowShown ? now.sentence : liveSentence,
     stop,
+    ...(extras.length > 0 && { extras }),
     ...(isNowShown &&
       showTrace !== undefined && { show: { label: 'Show in chat', run: showTrace } }),
   };

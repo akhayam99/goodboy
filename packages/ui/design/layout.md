@@ -214,8 +214,7 @@ Terminal keeps only its folder, its More (Open full page included) and Close. Th
 composer, a transcript reply field and a script run's status line. The first
 control takes focus when the drawer opens (the composer of the dock when it has
 one, `Close` otherwise); Esc blurs a non-empty text field first and closes on
-the next press. A toast beside a pushing drawer stops at the container's left edge less the
-12px gutter.
+the next press. Toasts ignore the drawer: they sit in the window's bottom right corner.
 
 **A form opens where you clicked.** One placement rule for every inline form:
 

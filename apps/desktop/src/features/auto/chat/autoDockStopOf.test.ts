@@ -17,7 +17,7 @@ describe('autoDockStopOf', () => {
       total: 10,
       runningCount: 2,
       segmentKey: 'plan-a',
-      sentence: 'Now: step 7 of 10 · 2 running',
+      sentence: '2 agents working, 1 of 10 done',
     };
 
     const stop = autoDockStopOf({
@@ -41,6 +41,25 @@ describe('autoDockStopOf', () => {
     stop?.show?.run();
     expect(showTrace).toHaveBeenCalledOnce();
     expect(quiet?.show).toBeUndefined();
+  });
+
+  it('carries the notes and plan actions into the strip', () => {
+    const view = aView({
+      phase: 'waiting',
+      delegations: [aDelegation({ key: 'impl', role: 'implementer', state: 'running' })],
+    });
+    const run = vi.fn();
+
+    const stop = autoDockStopOf({
+      view,
+      rootTurn: null,
+      rootAgent: ROOT,
+      isStopping: false,
+      stop: vi.fn(),
+      extras: [{ label: 'See notes', run }],
+    });
+
+    expect(stop?.extras?.map((extra) => extra.label)).toEqual(['See notes']);
   });
 
   it('keeps the stop in the live line at the limit, with no running sentence of its own', () => {

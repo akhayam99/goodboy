@@ -4,6 +4,7 @@ import type { ChatMessage, ChatMessageId } from '@goodboy/types';
 
 import { AttributionLine } from '../../../../shared/components/AttributionLine';
 import { answerAttributionOf } from '../../answerAttributionOf';
+import { formatErrorForHumans } from '../../../chat/formatErrorForHumans';
 import { useRevealedMarkdown } from '../../../chat/reveal/useRevealedMarkdown';
 import { ChatReads } from './ChatReads';
 import { ChatTyping } from './ChatTyping';
@@ -17,6 +18,8 @@ type Props = {
 
 const REPLY_ITEM_KEY = 'reply';
 
+const STOPPED_EARLY = 'The reply stopped early.';
+
 const ChatAssistantMessageView = ({ message, workspaceName, onStartWork }: Props) => {
   const isStreaming = message.status === 'streaming';
   const reveal = useRevealedMarkdown({
@@ -29,6 +32,10 @@ const ChatAssistantMessageView = ({ message, workspaceName, onStartWork }: Props
   const hasText = message.content.trim() !== '';
   const attribution = answerAttributionOf({ message });
   if (message.status === 'failed') {
+    const failure = formatErrorForHumans({
+      message: message.error ?? '',
+      providerId: message.provider,
+    });
     return (
       <div data-chat-message="assistant" className="flex flex-col gap-tight">
         {hasText ? <Markdown text={message.content} /> : null}
@@ -37,7 +44,8 @@ const ChatAssistantMessageView = ({ message, workspaceName, onStartWork }: Props
           placement="inline"
           role="alert"
           title="No answer"
-          body={message.error ?? 'The reply stopped early.'}
+          body={failure.body === null || failure.body === '' ? STOPPED_EARLY : failure.body}
+          detail={failure.detail}
         />
       </div>
     );

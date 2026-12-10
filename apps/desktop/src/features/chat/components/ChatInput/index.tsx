@@ -26,8 +26,8 @@ import { focusComposerTextarea } from './focusComposerTextarea';
 import { ComposerGates } from './parts/ComposerGates';
 import { ComposerDispatchError } from './parts/ComposerDispatchError';
 import { ComposerSurface } from '../../../../shared/components/ComposerSurface';
-import { ComposerAttachments } from '../../../../shared/components/ComposerSurface/ComposerAttachments';
 import { PromptField } from '../../../../shared/components/PromptField';
+import { ComposerAttachmentsRow } from './parts/ComposerAttachmentsRow';
 import { ComposerToolbar } from './parts/ComposerToolbar';
 import { ComposerRoutingHint } from './parts/ComposerRoutingHint';
 import { ComposerTray } from './parts/ComposerTray';
@@ -218,7 +218,7 @@ export const ChatInput = ({
             failure={dock?.failure ?? null}
           />
           <ComposerGates sessionId={session.id} agentId={selectedAgentId} routing={routing} />
-          <ComposerAttachments attachments={attachments} onRemove={removeAttachment} />
+          <ComposerAttachmentsRow session={session} files={files} />
           <div className="relative" ref={wrapperRef} data-composer-field="">
             {prefix.popoverOpen ? (
               <QuickActionsPopover

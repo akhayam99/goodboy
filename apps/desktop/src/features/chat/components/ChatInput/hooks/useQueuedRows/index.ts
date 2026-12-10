@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type RefObject } from 'react';
+import { openQuestionAnswerBodyOf } from '@goodboy/core/context';
 import type { MessageAttachment, SessionId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import type { AutoTreeView } from '../../../../../../store/slices/auto-view/state';
@@ -137,7 +138,7 @@ export const useQueuedRows = ({
           if (outcome !== 'withdrawn') {
             return;
           }
-          setValue(message.noteText ?? message.text);
+          setValue(message.noteText ?? openQuestionAnswerBodyOf({ text: message.text }));
           setAttachments(restored);
           focusComposerTextarea(wrapperRef);
         } catch (error) {

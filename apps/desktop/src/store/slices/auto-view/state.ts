@@ -28,6 +28,7 @@ export type AutoTreeView = Readonly<{
   hold?: AutoHold | null;
   guide?: AutoGuideView | null;
   pendingMessages: ReadonlyArray<AutoPendingMessage>;
+  claimedMessages?: ReadonlyArray<AutoPendingMessage>;
   readMessages?: ReadonlyArray<AutoReadMessage>;
   askTimes?: ReadonlyArray<number>;
   sentChange?: AutoSentChange | null;

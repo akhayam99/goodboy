@@ -47,6 +47,11 @@ export {
   type PlanReadinessInput,
   type PlanReadinessResult,
 } from './marker-parsing';
-export { isOpenQuestionAnswerText, wrapOpenQuestionAnswers } from './open-question-helpers';
+export {
+  isOpenQuestionAnswerText,
+  openQuestionAnswerBodyOf,
+  openQuestionAnswerLineOf,
+  wrapOpenQuestionAnswers,
+} from './open-question-helpers';
 export { mergeIntoSlot, removeFromSlot } from './slot-mutations';
 export { extractStuckMarker } from './extractStuckMarker';

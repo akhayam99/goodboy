@@ -237,6 +237,9 @@ and counts cached tokens.
    account is the provider's `identity` at run start (`TurnProgress.accountId`).
    Each entry carries `source` (`refused`, or `unlisted` from a model list), the
    account's `plan` and `checkedAt`
+   A failed workspace Chat or Ask reply learns the same way
+   (`learnFromRefusedChat`), and the Chat reply shows the human sentence from
+   `formatErrorForHumans` with the raw text behind Details
 4. `selectBlockedModels` (`store/slices/providers/`) adds the live entries to the
    Settings `hidden` list, so candidates, `checkPick` and the turn fallback skip
    them. An explicit pin still runs. An entry is live only for the signed-in

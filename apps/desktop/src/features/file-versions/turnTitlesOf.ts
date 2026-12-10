@@ -1,3 +1,4 @@
+import { openQuestionAnswerLineOf } from '@goodboy/core/context';
 import type { TurnEvent } from '@goodboy/types';
 
 type Params = Readonly<{
@@ -13,7 +14,7 @@ export const turnTitlesOf = ({ transcripts }: Params): Readonly<Record<string, s
       if (event.kind !== 'user_text' || titles[event.runId] !== undefined) {
         continue;
       }
-      const line = event.text
+      const line = openQuestionAnswerLineOf({ text: event.text })
         .split('\n')
         .map((part) => part.trim())
         .find((part) => part !== '');

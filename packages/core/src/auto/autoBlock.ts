@@ -11,27 +11,11 @@ import { parseLeadEditSpec, type LeadEditSpec } from './leadEditSpec';
 import { parseLeadPlanBlock, type LeadPlanBlock } from './leadPlanBlock';
 import { parseProposeSpec } from './proposeSpec';
 import { clippedTextOf, isRecord } from '@goodboy/types/helpers';
+import { AUTO_BLOCK_ACTIONS } from './autoBlockActions';
+import { trailingBareBlockOf } from './trailingBareBlockOf';
 
 export const AUTO_BLOCK_OPEN = '<<auto>>';
 export const AUTO_BLOCK_CLOSE = '<</auto>>';
-
-export const AUTO_BLOCK_ACTIONS = [
-  'delegate',
-  'propose',
-  'mount',
-  'answer',
-  'release',
-  'message',
-  'stop',
-  'close',
-  'finish',
-  'approve',
-  'edit',
-  'follow',
-  'hold',
-  'deviate',
-  'plan',
-] as const;
 
 export const AUTO_CLOSE_AS = ['done', 'skipped', 'discarded'] as const;
 
@@ -339,7 +323,10 @@ const deviateOf = ({ fields }: FieldsParams): AutoBlockOutcome => {
 };
 
 export const parseAutoBlock = ({ text }: ParseAutoBlockParams): AutoBlockOutcome => {
-  const slice = lastCompleteSlice({ text }) ?? unclosedSlice({ text });
+  const slice =
+    lastCompleteSlice({ text }) ??
+    unclosedSlice({ text }) ??
+    (text.includes(AUTO_BLOCK_OPEN) ? null : (trailingBareBlockOf({ text })?.json ?? null));
   if (slice === null) {
     return text.includes(AUTO_BLOCK_OPEN)
       ? invalid({ reason: 'the block is not closed and holds no JSON object' })

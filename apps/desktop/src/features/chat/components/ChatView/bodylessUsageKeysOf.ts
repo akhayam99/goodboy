@@ -19,6 +19,9 @@ const isBoundary = ({ row }: RowParams): boolean =>
     row.item.kind === 'auto_delivery' ||
     row.item.kind === 'oq_answer');
 
+const isBodyRow = ({ row }: RowParams): boolean =>
+  row.kind === 'item' && row.item.kind !== 'tool_call' && row.item.kind !== 'file_edit';
+
 const isDone = ({ row }: RowParams): boolean => row.kind === 'item' && row.item.kind === 'done';
 
 export const bodylessUsageKeysOf = ({ rows, footers }: Params): ReadonlySet<string> => {
@@ -44,7 +47,7 @@ export const bodylessUsageKeysOf = ({ rows, footers }: Params): ReadonlySet<stri
       hasBody = hasBody || !isAssistantTextBlank({ text: row.item.text });
       continue;
     }
-    hasBody = true;
+    hasBody = hasBody || isBodyRow({ row });
   }
   return keys;
 };

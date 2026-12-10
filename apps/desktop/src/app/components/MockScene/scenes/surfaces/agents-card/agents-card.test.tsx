@@ -121,7 +121,7 @@ describe('the agents card scenes', () => {
       expect(pushed?.closest('[data-card-inset]')).not.toBeNull();
       expect(pushed?.hasAttribute('data-card-mark-cell')).toBe(true);
       const footers = container.querySelectorAll('button[aria-label="Turn detail"]');
-      expect(footers).toHaveLength(2);
+      expect(footers).toHaveLength(1);
     },
   );
 

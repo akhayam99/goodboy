@@ -25,6 +25,8 @@ import { patchChatMessage } from './patchChatMessage';
 import { patchChatSummary } from './patchChatSummary';
 import { planChatTurn } from './planChatTurn';
 import { saveChatImages } from './saveChatImages';
+import { accountOf } from '../providers/accountOf';
+import { learnFromRefusedChat } from '../providers/learnFromRefusedChat';
 import { runRouteOf } from '../../../features/providers/runRouteOf';
 import type { GetFn, SendChatMessageParams, SetFn } from './types';
 
@@ -175,6 +177,7 @@ export const sendChatMessage =
 
     onAccepted?.();
 
+    const account = accountOf({ state: get(), providerId: chat.provider });
     let outcome: ChatTurnOutcome;
     try {
       await activeChatBackend.insertMessage({ message: asked });
@@ -238,6 +241,13 @@ export const sendChatMessage =
     } catch (error) {
       outcome = { status: 'failed', error: formatError(error) };
     }
+    learnFromRefusedChat({
+      get,
+      providerId: chat.provider,
+      modelKey: chat.model,
+      account,
+      outcome,
+    });
     const status = await finishReply({ set, get, chatId, messageId: reply.id, outcome });
     if (status === 'done') {
       void get().drainChatQueue({ chatId });

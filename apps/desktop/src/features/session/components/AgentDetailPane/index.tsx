@@ -179,7 +179,6 @@ export const AgentDetailPane = ({
           badge={badge}
           actions={actions}
           origin={headOrigin}
-          sessionId={session.id}
         />
       </PageHeadFill>
       <PaneShell

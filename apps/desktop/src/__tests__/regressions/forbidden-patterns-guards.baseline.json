@@ -113,7 +113,6 @@
     "apps/desktop/src/features/search/components/SearchMode/SearchResultRow.tsx": 1,
     "apps/desktop/src/features/session/components/SessionOverviewPane/ProjectMountRows/MountPreflightCard.tsx": 1,
     "apps/desktop/src/features/workspace/components/GoodboyIgnoreCard/index.tsx": 1,
-    "apps/desktop/src/shared/components/Toast/ToastCard.tsx": 1,
     "packages/ui/src/components/Listbox/ListboxOptionRow.tsx": 3,
     "packages/ui/src/components/Notice/index.tsx": 1,
     "packages/ui/src/components/RemoteImage/index.tsx": 1

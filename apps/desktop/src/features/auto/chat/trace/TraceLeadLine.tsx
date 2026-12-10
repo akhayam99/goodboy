@@ -1,14 +1,20 @@
-import { TruncatedText } from '@goodboy/ui';
+import type { ReactNode } from 'react';
+import { TraceFrame } from './TraceFrame';
+import type { TraceRailPosition } from './traceTypes';
+import { MessageSquare } from '@goodboy/ui/icons';
+import { ICON_SIZE } from '@goodboy/ui';
 
 type Props = {
-  readonly text: string;
+  readonly text: ReactNode;
+  readonly position: TraceRailPosition;
 };
 
-export const TraceLeadLine = ({ text }: Props) => (
-  <li data-trace-lead="" className="flex min-w-0 items-center gap-2 pl-8 text-meta">
-    <span className="shrink-0 text-foreground">Lead</span>
-    <TruncatedText className="min-w-0 flex-1 truncate text-muted-foreground" tooltip={text}>
-      {text}
-    </TruncatedText>
-  </li>
+export const TraceLeadLine = ({ text, position }: Props) => (
+  <TraceFrame
+    position={position}
+    mark={<MessageSquare size={ICON_SIZE.row} aria-hidden className="text-faint-foreground" />}
+    dataAttributes={{ 'data-trace-lead': '' }}
+  >
+    <p className="min-w-0 text-ui text-muted-foreground">{text}</p>
+  </TraceFrame>
 );

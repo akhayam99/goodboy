@@ -929,7 +929,6 @@
     "apps/desktop/src/shared/components/Toast/index.tsx": 7,
     "apps/desktop/src/shared/components/Toast/ToastCard.tsx": 3,
     "apps/desktop/src/shared/components/Toast/ToastStack.tsx": 2,
-    "apps/desktop/src/shared/components/Toast/useToastRight/index.ts": 1,
     "apps/desktop/src/shared/components/ToolImageScope/index.tsx": 1,
     "apps/desktop/src/shared/hooks/useAgentOutcome/index.ts": 1,
     "apps/desktop/src/shared/hooks/useCommitLinkInterceptor/index.ts": 1,

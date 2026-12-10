@@ -1,28 +1,13 @@
 import type { AgentCardLines } from './agentCardOf';
 import type { AgentRowState } from './agentRowStateOf';
 import type { DelegationCardModel } from './delegationCardOf';
+import { plainTextOf } from './plainTextOf';
 
 type Params = {
   readonly card: DelegationCardModel;
   readonly lines: AgentCardLines;
   readonly state: AgentRowState;
   readonly name: string;
-};
-
-type TextParams = {
-  readonly text: string | null;
-};
-
-const MARKER = /<<[^>]*>>/g;
-const PAIR = /\b[a-z][a-z_-]*="[^"]*"/g;
-const BLANKS = /\s+/g;
-
-const plainTextOf = ({ text }: TextParams): string | null => {
-  if (text === null) {
-    return null;
-  }
-  const plain = text.replace(MARKER, ' ').replace(PAIR, ' ').replace(BLANKS, ' ').trim();
-  return plain === '' ? null : plain;
 };
 
 type ChecksParams = {

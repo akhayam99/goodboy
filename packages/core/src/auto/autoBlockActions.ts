@@ -1,0 +1,17 @@
+export const AUTO_BLOCK_ACTIONS = [
+  'delegate',
+  'propose',
+  'mount',
+  'answer',
+  'release',
+  'message',
+  'stop',
+  'close',
+  'finish',
+  'approve',
+  'edit',
+  'follow',
+  'hold',
+  'deviate',
+  'plan',
+] as const;

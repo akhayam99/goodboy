@@ -33,7 +33,7 @@ import { NoStepsRow } from './NoStepsRow';
 import { isWorkflowRailRow } from './workflowRailGroup';
 import type { TranscriptInsertion } from '../../../../shared/types/transcriptInsertion';
 import { InsertionRow } from './InsertionRow';
-import { placedRowsOf } from './placedRowsOf';
+import { usePlacedRows } from './usePlacedRows';
 import { bodylessUsageKeysOf } from './bodylessUsageKeysOf';
 import { footerPropsOf } from './footerPropsOf';
 import { dueInsertionsOf } from './dueInsertionsOf';
@@ -70,7 +70,7 @@ type FlushParams = {
 };
 
 export const TranscriptRows = ({
-  rows: givenRows,
+  rows: given,
   oqByTurnOrdinal,
   slackDrafts = [],
   sessionId,
@@ -87,14 +87,14 @@ export const TranscriptRows = ({
   activeRunId,
   turnFooters,
   briefLabel,
-  insertions: givenInsertions = [],
+  insertions: added = [],
   onOpenTranscript,
   isStepsOnly = false,
   errorDock = null,
   newFromKey = null,
   scrollerRef,
 }: Props) => {
-  const { rows, insertions } = placedRowsOf({ rows: givenRows, insertions: givenInsertions });
+  const { rows, insertions } = usePlacedRows({ sessionId, selectedAgentId, given, added });
   const bodylessFooters = bodylessUsageKeysOf({ rows, footers: turnFooters });
   const out: ReactNode[] = [];
   const suggestions = mountSuggestionsByRun ?? new Map<ProviderRunId, ReactNode>();

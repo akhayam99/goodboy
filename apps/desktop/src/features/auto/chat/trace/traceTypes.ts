@@ -39,5 +39,6 @@ export type TraceSegment = Readonly<{
 
 export type TraceItem =
   | Readonly<{ kind: 'node'; key: string; node: TraceNode }>
-  | Readonly<{ kind: 'handoff'; key: string; to: string; text: string }>
   | Readonly<{ kind: 'lead'; key: string; text: string }>;
+
+export type TraceRailPosition = 'first' | 'middle' | 'last' | 'only';
