@@ -436,6 +436,7 @@ export const NON_SESSION_STATE_KEYS = [
   'taskArrivals',
   'taskNewKeys',
   'taskNewRows',
+  'taskFeedLoading',
   'endedWork',
   'planStarts',
   'browserLoads',

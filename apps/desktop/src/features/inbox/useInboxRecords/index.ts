@@ -107,17 +107,6 @@ export const useInboxRecords = ({ workspaceId, rootPath }: Params): Result => {
       }),
     [adapted, projects, sentryLinks, gitlabMrs.host],
   );
-  const noteTaskRecords = useAppStore((state) => state.noteTaskRecords);
-  useEffect(() => {
-    noteTaskRecords({
-      workspaceId,
-      records: records.map((record) => ({
-        key: record.key,
-        isForMe: isNewTaskCandidate({ record, isStarred: false }),
-        row: newTaskRowOf({ record }),
-      })),
-    });
-  }, [noteTaskRecords, workspaceId, records]);
   const errors = {
     github: github.error ?? githubPrs.error,
     gitlab: gitlabIssues.error ?? gitlabMrs.error,
@@ -136,6 +125,19 @@ export const useInboxRecords = ({ workspaceId, rootPath }: Params): Result => {
     slack: slack.isLoading,
     bitbucket: bitbucket.loading,
   } satisfies Loading;
+  const isLoading = INBOX_PROVIDERS.some((provider) => loading[provider]);
+  const noteTaskRecords = useAppStore((state) => state.noteTaskRecords);
+  useEffect(() => {
+    noteTaskRecords({
+      workspaceId,
+      isLoading,
+      records: records.map((record) => ({
+        key: record.key,
+        isForMe: isNewTaskCandidate({ record, isStarred: false }),
+        row: newTaskRowOf({ record }),
+      })),
+    });
+  }, [noteTaskRecords, workspaceId, records, isLoading]);
   const connected = INBOX_PROVIDERS.filter((provider) =>
     provider === 'github' ? github.hasRemote === true : has(provider),
   );
@@ -165,6 +167,6 @@ export const useInboxRecords = ({ workspaceId, rootPath }: Params): Result => {
     projects,
     refetch,
     loading,
-    isLoading: INBOX_PROVIDERS.some((provider) => loading[provider]),
+    isLoading,
   };
 };

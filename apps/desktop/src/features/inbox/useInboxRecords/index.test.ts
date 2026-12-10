@@ -244,6 +244,7 @@ describe('useInboxRecords', () => {
 
     expect(noteTaskRecords).toHaveBeenCalledWith({
       workspaceId,
+      isLoading: false,
       records: [
         { key: expect.stringContaining('jira'), isForMe: false, row: expect.any(Object) },
         { key: expect.stringContaining('github'), isForMe: true, row: expect.any(Object) },

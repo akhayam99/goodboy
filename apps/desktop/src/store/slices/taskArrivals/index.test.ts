@@ -39,6 +39,7 @@ afterEach(() => {
 });
 
 type NoteParams = {
+  readonly isLoading?: boolean;
   readonly workspaceId?: WorkspaceId;
   readonly forMe?: ReadonlyArray<string>;
   readonly others?: ReadonlyArray<string>;
@@ -54,9 +55,15 @@ const rowOf = ({ key }: { readonly key: string }): NewTaskRow => ({
   isOpenable: true,
 });
 
-const note = ({ workspaceId = WORKSPACE, forMe = [], others = [] }: NoteParams): void => {
+const note = ({
+  workspaceId = WORKSPACE,
+  isLoading = false,
+  forMe = [],
+  others = [],
+}: NoteParams): void => {
   useAppStore.getState().noteTaskRecords({
     workspaceId,
+    isLoading,
     records: [
       ...forMe.map((key) => ({ key, isForMe: true, row: rowOf({ key }) })),
       ...others.map((key) => ({ key, isForMe: false, row: rowOf({ key }) })),
@@ -148,5 +155,15 @@ describe('task arrivals', () => {
     note({ forMe: ['a'] });
 
     expect(useAppStore.getState().taskArrivals).toBe(before);
+  });
+
+  it('says the feed is loading until it is noted as settled', () => {
+    expect(useAppStore.getState().taskFeedLoading[WORKSPACE]).toBeUndefined();
+
+    note({ isLoading: true });
+    expect(useAppStore.getState().taskFeedLoading[WORKSPACE]).toBe(true);
+
+    note({ isLoading: false });
+    expect(useAppStore.getState().taskFeedLoading[WORKSPACE]).toBe(false);
   });
 });

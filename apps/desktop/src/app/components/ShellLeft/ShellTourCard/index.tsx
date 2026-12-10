@@ -1,7 +1,7 @@
 import { Button, FieldError } from '@goodboy/ui';
 import { useShellTour } from '../../../hooks/useShellTour';
 
-const UNREAD_LINE = 'Your saved layout could not be read, so the default one started.';
+const UNREAD_LINE = "Your saved layout couldn't be read, so the default one started.";
 
 const LINES: ReadonlyArray<string> = [
   'Pinned sessions are in the sidebar.',

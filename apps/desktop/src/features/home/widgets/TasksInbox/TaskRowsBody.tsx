@@ -9,6 +9,7 @@ import { taskRowsOf, type TaskRow } from '../../reads/taskRowsOf';
 import { EmptyLine } from '../../WidgetCard/EmptyLine';
 import { rowsFor } from '../../WidgetCard/rowsFor';
 import { WidgetRow } from '../../WidgetCard/WidgetRow';
+import { WidgetSkeleton } from '../../WidgetCard/WidgetSkeleton';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -27,8 +28,12 @@ const openRow = ({ row }: OpenParams): void =>
 export const TaskRowsBody = ({ workspaceId, size }: Props) => {
   const [filter, setFilter] = useState<Filter>('all');
   const newRows = useAppStore((state) => state.taskNewRows[workspaceId] ?? EMPTY_ARRAY);
+  const isLoading = useAppStore((state) => state.taskFeedLoading[workspaceId] ?? true);
   const rows = taskRowsOf({ rows: newRows, limit: rowsFor({ size }) });
   const shown = filter === 'errors' ? rows.errorRows : rows.rows;
+  if (isLoading && rows.total === 0) {
+    return <WidgetSkeleton label="Loading tasks" />;
+  }
   if (rows.total === 0) {
     return <EmptyLine text="Nothing new since you last looked." />;
   }

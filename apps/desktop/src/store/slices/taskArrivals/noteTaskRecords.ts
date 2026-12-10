@@ -12,6 +12,7 @@ type NotedRecord = {
 
 type Params = {
   readonly workspaceId: WorkspaceId;
+  readonly isLoading: boolean;
   readonly records: ReadonlyArray<NotedRecord>;
 };
 
@@ -44,7 +45,7 @@ const sameRows = ({ left, right }: SameRowsParams): boolean =>
   });
 
 export const noteTaskRecords = ({ set, get }: SliceDeps) => {
-  return ({ workspaceId, records }: Params): void => {
+  return ({ workspaceId, isLoading, records }: Params): void => {
     const state = get();
     const before = state.taskArrivals[workspaceId] ?? readTaskArrivals({ workspaceId });
     const arrivals = noteFirstSeen({
@@ -65,7 +66,8 @@ export const noteTaskRecords = ({ set, get }: SliceDeps) => {
     const hasNewLedger = arrivals !== state.taskArrivals[workspaceId];
     const hasNewKeys = !sameKeys({ left: newKeys, right: state.taskNewKeys[workspaceId] ?? [] });
     const hasNewRows = !sameRows({ left: newRows, right: state.taskNewRows[workspaceId] ?? [] });
-    if (!hasNewLedger && !hasNewKeys && !hasNewRows) {
+    const hasNewLoading = (state.taskFeedLoading[workspaceId] ?? true) !== isLoading;
+    if (!hasNewLedger && !hasNewKeys && !hasNewRows && !hasNewLoading) {
       return;
     }
     if (arrivals !== before) {
@@ -74,6 +76,7 @@ export const noteTaskRecords = ({ set, get }: SliceDeps) => {
     set((current) => ({
       taskArrivals: { ...current.taskArrivals, [workspaceId]: arrivals },
       taskNewKeys: { ...current.taskNewKeys, [workspaceId]: newKeys },
+      taskFeedLoading: { ...current.taskFeedLoading, [workspaceId]: isLoading },
       taskNewRows: { ...current.taskNewRows, [workspaceId]: newRows },
     }));
   };

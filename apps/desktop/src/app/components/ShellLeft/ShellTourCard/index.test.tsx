@@ -84,7 +84,7 @@ describe('ShellTourCard', () => {
     store.setState({ isShellLayoutUnread: true });
     render(<ShellTourCard />);
 
-    await screen.findByText('Your saved layout could not be read, so the default one started.');
+    await screen.findByText("Your saved layout couldn't be read, so the default one started.");
 
     fireEvent.click(screen.getByRole('button', { name: 'Close this note' }));
 
@@ -98,7 +98,7 @@ describe('ShellTourCard', () => {
     render(<ShellTourCard />);
 
     await screen.findByRole('region', { name: 'What moved in this update' });
-    screen.getByText('Your saved layout could not be read, so the default one started.');
+    screen.getByText("Your saved layout couldn't be read, so the default one started.");
   });
 
   it('keeps the card and says so when the answer cannot be saved, then closes on a retry', async () => {
