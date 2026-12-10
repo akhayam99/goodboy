@@ -47,11 +47,10 @@ export const UserText = ({
       data-chat-message="user"
       data-reading-region=""
       onContextMenu={menu.onContextMenu}
-      className={`ml-auto flex w-fit min-w-0 ${PANE_RHYTHM.message.user} flex-col gap-2 rounded-lg bg-elevated px-3 py-2 ring-1 ring-border-soft`}
+      className={`ml-auto flex w-fit min-w-0 ${PANE_RHYTHM.message.user} flex-col gap-1 rounded-lg bg-elevated px-3 py-2 ring-1 ring-border-soft`}
     >
       {atts.length > 0 && (
         <AttachmentStrip
-          isEnd
           railLabel="Images in this message"
           items={atts.map((a) => ({
             id: a.id,
@@ -69,7 +68,7 @@ export const UserText = ({
         </ClampedText>
       )}
       {children}
-      <div className="flex items-center justify-end gap-2">
+      <div className="flex items-center justify-end gap-1">
         <MetaRow
           items={[
             sentVia !== undefined ? <span key="sent-via">{SENT_VIA_LABEL[sentVia]}</span> : null,

@@ -91,6 +91,8 @@ state right after the title (`AgentStateBadge`, `LeadStateBadge`,
   (`goodboy:open-permission-picker`) opens its popover. The Lead's limit opens
   from the limit setting in the composer footer (`autoLimitOpenEvent`), which is
   always mounted too.
+- A Lead edit card is two lines in one column: the file name first, its folder cut with the full path in a tooltip, the `+n -n` counts and the actions that never shrink, then the short hash, the state word, the summary and the branch (`LeadEditCard`, `leadEditPathOf`). Replies carry no left padding, so text, cards and the trace share one edge.
+- A turn whose rows hold no text and no card of its own draws no footer (`bodylessUsageKeysOf`). A running agent's bar stops at 90 percent until its state is done (`agentRunFractionOf`).
 - The dock and the tail say the sentence, and both read one glance
   (`useConversationGlance`, `conversationAskOf`), so word and sentence never
   disagree.

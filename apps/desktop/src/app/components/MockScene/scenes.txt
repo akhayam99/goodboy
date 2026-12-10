@@ -414,6 +414,10 @@ inbox-source
 inbox-states
 integration-issue-focused
 lead-permission-wait
+lead-transcript-narrow-dark
+lead-transcript-narrow-light
+lead-transcript-wide-dark
+lead-transcript-wide-light
 limit-continue
 link-scope
 linkwork-star

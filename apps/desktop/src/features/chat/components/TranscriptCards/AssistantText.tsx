@@ -65,10 +65,7 @@ export const AssistantText = ({
   return (
     <div
       ref={reveal.rootRef}
-      className={cn(
-        'group/row relative flex flex-col gap-2',
-        isLead ? 'px-3 text-ui' : 'text-prose',
-      )}
+      className={cn('group/row relative flex flex-col gap-2', isLead ? 'text-ui' : 'text-prose')}
       aria-busy={reveal.isRevealing ? true : undefined}
       data-reveal-answer={reveal.isRevealing ? reveal.revealKey : undefined}
       onContextMenu={menu.onContextMenu}

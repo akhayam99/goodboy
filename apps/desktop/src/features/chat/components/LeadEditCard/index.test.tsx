@@ -81,7 +81,9 @@ describe('LeadEditCard', () => {
     draw();
 
     screen.getByText('docs: fix receive');
-    screen.getByText('README.md +1 -1 on ak/webhook-docs');
+    screen.getByText('README.md');
+    screen.getByText('+1 -1');
+    screen.getByText('on ak/webhook-docs');
     screen.getByRole('button', { name: 'Undo edit' });
   });
 
@@ -172,5 +174,28 @@ describe('LeadEditCard', () => {
     screen.getByText('The commit was reverted. Nothing was pushed.');
     expect(screen.queryByRole('button', { name: 'Undo edit' })).toBeNull();
     screen.getByText('a1f3c9e Undone');
+  });
+
+  it('keeps a very long path and branch inside its column: the folder cuts, the actions never shrink', () => {
+    const { container } = draw({
+      item: {
+        ...APPLIED,
+        branch: 'ak/harborline-notify-relay-webhook-retry-keys-and-ledger-core-rounding-docs',
+        files: [
+          {
+            path: 'packages/notify-relay/src/webhooks/retry/idempotency/keys/by-message/README.md',
+            added: 12,
+            removed: 40,
+          },
+        ],
+      },
+    });
+
+    const card = container.querySelector('[data-lead-edit]');
+    expect(card?.querySelector('[data-lead-edit-name]')?.textContent).toBe('README.md');
+    expect(card?.querySelector('[data-lead-edit-folder]')?.textContent).toBe(
+      'packages/notify-relay/src/webhooks/retry/idempotency/keys/by-message',
+    );
+    expect(card?.querySelectorAll('[data-lead-edit-actions] button')).toHaveLength(2);
   });
 });
