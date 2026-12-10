@@ -200,19 +200,35 @@ plan's agents). The trace numbers nothing itself.
   nothing, and a note the app wrote itself never ends a chain. A continue stays in the
   chain of the agent it continues, at any depth. A single agent ask stays a
   card.
-- The head names it (**Chain** or **Plan v2**) with the facts and a bar, one
-  segment per agent (`TraceBar`). **Done** shows only when the run rests
+- The head names it (**Chain** or **Plan v2**) with the facts, such as "2 agents
+  · 1 done · 1 running". The nodes carry the progress, so the head has no bar.
+  **Done** shows only when the run rests
   (`isAutoTreeAtRestOf`) and every agent is ok or fixed. A plan with no agent
   yet reads "starting" only once it is approved or the level is run
   (`isAutoPlanStartedOf`); while you ask for changes or a revision failed it
   still reads "waiting for approval".
-- Each agent is the agent row (`AgentsCardRow`, [children.md](children.md)) with
-  its step number and its menu. Between two steps, one handoff line (`TraceHandoff`) shows the first
-  note, else the `said`, of the step that finished, `to 3, 4`. It appears once
-  the next step has started. A changed `planChange` is one Lead line.
+- The block is one vertical trace: one node per agent, a thin line joining the
+  nodes, and the node dot carries the state (a running agent pulses through
+  `StateDot`, a step with no agent yet is a hollow dot). Every row, the waiting
+  steps and the Lead line included, sits on the same fixed grid
+  (`FitColumns` over `TRACE_COLUMNS`, drawn by `TraceGridRow`): dot 16, step 28,
+  role 96, line (the rest, 200 at least), model 120, time 112, cost 48 and
+  state word 72. A column that does not fit is dropped by priority (model, then
+  cost, time, role, step, state word), never squeezed. Numbers are tabular. The
+  line (`agentRowLineOf`: the task while it runs, the result once done) is the
+  one `text-ui` text of a row and everything else is `text-meta`. A file path in
+  the line shortens to its file name (`shortPathsOf`) and the tooltip keeps the
+  full text.
+- What an agent produced hangs under its own node (`TraceHang`), indented to the
+  line column: first **from step 19:** and the first note, else the `said`, of
+  the step that finished (`TraceIncomingLine`), then its artifacts as chips. It
+  shows once the agent has started, and a handoff is never its own line. A
+  changed `planChange` is one Lead line. Each row opens its agent
+  (`TraceRow`, [children.md](children.md)) with a visible focus ring and the
+  same menu.
 - Fold by state (`traceFoldOf`): up to 5 agents all stay open. Past 5, a run of
   done steps folds into one row with a mini bar, and later waiting steps into
-  another. The last handoff, the running nodes, the next waiting step and a not ok
+  another. The running nodes, the next waiting step and a not ok
   stay open; a not ok folds once a later step finished after it settled. A
   finished run folds into its head and one row. A row you open stays open in that
   window only (`useState`, never stored).

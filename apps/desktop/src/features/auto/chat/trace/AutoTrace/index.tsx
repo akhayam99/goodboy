@@ -1,11 +1,9 @@
 import { useMemo, useState } from 'react';
 import type { AgentId, SessionId } from '@goodboy/types';
-import { Chip } from '@goodboy/ui';
+import { Chip, FitColumns } from '@goodboy/ui';
 import type { InsertionReply } from '../../../../../shared/types/transcriptInsertion';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
 import { AutoArtifactRow } from '../../AutoArtifactRow';
-import { AgentsCardInset } from '../../AgentsCardInset';
-import { AgentsCardRow } from '../../AgentsCardRow';
 import { agentEstimateKeyOf } from '../../agentEstimateKeyOf';
 import { useAgentSpendById } from '../../../../../shared/hooks/useAgentSpendById';
 import { spendTextOf } from '../../../../../shared/utils/spendTextOf';
@@ -17,12 +15,16 @@ import { delegationArtifactsOf } from '../../delegationArtifactsOf';
 import { PublishRunRow } from '../../PublishRunRow';
 import { publishRowsOf } from '../../publishRowsOf';
 import { usePublishAct } from '../../usePublishAct';
-import { TraceBar } from '../TraceBar';
 import type { TraceToggleParams } from '../traceFoldTypes';
 import { TraceFoldLine } from '../TraceFoldLine';
-import { TraceHandoff } from '../TraceHandoff';
+import { TraceFrame } from '../TraceFrame';
+import { TraceHang } from '../TraceHang';
+import { TraceIncomingLine } from '../TraceIncomingLine';
 import { TraceLeadLine } from '../TraceLeadLine';
 import { TracePlannedRow } from '../TracePlannedRow';
+import { TraceRow } from '../TraceRow';
+import { TRACE_COLUMNS } from '../traceColumns';
+import { traceRailPositionOf } from '../traceRailPositionOf';
 import { traceIsSettledOkOf } from '../traceIsSettledOkOf';
 import { traceFactsOf } from '../traceFactsOf';
 import { traceFoldOf } from '../traceFoldOf';
@@ -81,9 +83,9 @@ export const AutoTrace = ({
       aria-label={trace.name}
       data-soft-card=""
       data-auto-trace={segmentKey}
-      className="flex min-w-0 flex-col gap-2"
+      className="flex min-w-0 flex-col gap-tight"
     >
-      <div className="flex min-h-6 min-w-0 items-center gap-2 px-3">
+      <div className="flex min-h-6 min-w-0 items-center gap-tight px-3">
         <span className="text-ui text-foreground">{trace.name}</span>
         <span className="min-w-0 truncate text-meta text-faint-foreground">
           {traceFactsOf({ trace, isPlanStarted })}
@@ -91,66 +93,69 @@ export const AutoTrace = ({
         <span className="flex-1" />
         {isDone ? <Chip tone="success" kind="state" label="Done" /> : null}
       </div>
-      <div className="px-3">
-        <TraceBar
-          states={trace.nodes.map((node) => node.state)}
-          label={traceFactsOf({ trace, isPlanStarted })}
-        />
-      </div>
       {replies.map((reply) => (
         <AutoCardReply key={reply.key} reply={reply} />
       ))}
-      <ol aria-label="Steps" className="flex min-w-0 flex-col gap-1">
-        {rows.map((row) => {
-          if (row.kind === 'fold') {
-            return <TraceFoldLine key={row.key} row={row} onToggle={toggle} />;
-          }
-          const { item } = row;
-          if (item.kind === 'handoff') {
-            return <TraceHandoff key={item.key} to={item.to} text={item.text} />;
-          }
-          if (item.kind === 'lead') {
-            return <TraceLeadLine key={item.key} text={item.text} />;
-          }
-          const { node } = item;
-          if (node.delegation === null || node.card === null) {
+      <FitColumns columns={TRACE_COLUMNS} edgePx={12}>
+        <ol aria-label="Steps" className="flex min-w-0 flex-col">
+          {rows.map((row, index) => {
+            const position = traceRailPositionOf({ index, count: rows.length });
+            if (row.kind === 'fold') {
+              return (
+                <TraceFrame key={row.key} position={position}>
+                  <TraceFoldLine row={row} onToggle={toggle} />
+                </TraceFrame>
+              );
+            }
+            const { item } = row;
+            if (item.kind === 'lead') {
+              return (
+                <TraceFrame key={item.key} position={position}>
+                  <TraceLeadLine text={item.text} />
+                </TraceFrame>
+              );
+            }
+            const { node } = item;
+            if (node.delegation === null || node.card === null) {
+              return (
+                <TraceFrame key={item.key} position={position}>
+                  <TracePlannedRow node={node} />
+                </TraceFrame>
+              );
+            }
+            const artifacts = delegationArtifactsOf({ view, delegationId: node.delegation.id });
             return (
-              <li key={item.key} className="min-w-0">
-                <TracePlannedRow node={node} />
-              </li>
+              <TraceFrame key={item.key} position={position}>
+                <TraceRow
+                  sessionId={sessionId}
+                  delegation={node.delegation}
+                  card={node.card}
+                  name={node.title}
+                  revision={revisionWordOf({ card: node.card })}
+                  stepLabel={node.step.label}
+                  estimateKey={agentEstimateKeyOf({ delegation: node.delegation, card: node.card })}
+                  costText={spendTextOf({ spentUsd: spend.get(node.card.childAgentId) ?? 0 })}
+                  onOpen={onOpenChild}
+                />
+                {item.incoming === null && artifacts.length === 0 ? null : (
+                  <TraceHang>
+                    {item.incoming === null ? null : <TraceIncomingLine incoming={item.incoming} />}
+                    {artifacts.length === 0 ? null : (
+                      <ul aria-label="Artifacts" className="flex min-w-0 flex-col gap-1">
+                        {artifacts.map((link) => (
+                          <li key={link.artifactId} className="min-w-0">
+                            <AutoArtifactRow link={link} onOpen={onOpenArtifact} />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </TraceHang>
+                )}
+              </TraceFrame>
             );
-          }
-          const artifacts = delegationArtifactsOf({ view, delegationId: node.delegation.id });
-          return (
-            <li key={item.key} className="flex min-w-0 flex-col gap-1">
-              <AgentsCardRow
-                sessionId={sessionId}
-                delegation={node.delegation}
-                card={node.card}
-                name={node.title}
-                revision={revisionWordOf({ card: node.card })}
-                stepLabel={node.step.label}
-                estimateKey={agentEstimateKeyOf({ delegation: node.delegation, card: node.card })}
-                costText={spendTextOf({ spentUsd: spend.get(node.card.childAgentId) ?? 0 })}
-                isEntering={false}
-                isSettling={false}
-                onOpen={onOpenChild}
-              />
-              {artifacts.length === 0 ? null : (
-                <AgentsCardInset>
-                  <ul aria-label="Artifacts" className="flex min-w-0 flex-col gap-1">
-                    {artifacts.map((link) => (
-                      <li key={link.artifactId} className="min-w-0">
-                        <AutoArtifactRow link={link} onOpen={onOpenArtifact} />
-                      </li>
-                    ))}
-                  </ul>
-                </AgentsCardInset>
-              )}
-            </li>
-          );
-        })}
-      </ol>
+          })}
+        </ol>
+      </FitColumns>
       {publishRows.length === 0 ? null : (
         <div data-publish-run="">
           <PublishRunRow

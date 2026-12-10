@@ -1,4 +1,5 @@
 import { StateDot, StatusMark, cn, type StatusMarkState } from '@goodboy/ui';
+import { agentStateWordToneOf } from './agentStateWordToneOf';
 import type { AgentRowState } from './agentRowStateOf';
 
 type Props = {
@@ -11,15 +12,6 @@ const MARK_OF: Readonly<Record<'queued' | 'failed' | 'stopped', StatusMarkState>
   queued: 'queued',
   failed: 'failed',
   stopped: 'stopped',
-};
-
-const WORD_TONE: Readonly<Record<AgentRowState, string>> = {
-  running: 'text-foreground',
-  queued: 'text-faint-foreground',
-  needsYou: 'text-warning',
-  done: 'text-faint-foreground',
-  failed: 'text-danger',
-  stopped: 'text-faint-foreground',
 };
 
 type MarkParams = {
@@ -51,7 +43,7 @@ export const AgentsCardState = ({ state, label, isSettling }: Props) => (
     data-agents-state={state}
     className={cn(
       'flex w-20 shrink-0 items-center justify-end gap-1 text-meta',
-      WORD_TONE[state],
+      agentStateWordToneOf({ state }),
       isSettling ? 'motion-safe:animate-mark-pop' : '',
     )}
   >

@@ -12,6 +12,18 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.56.2
+
+The agents the Lead starts now read as one trace, and a plan no longer shows up as raw JSON.
+
+### Improved
+
+- The agents the Lead starts show as one trace with aligned columns, the handoff under the agent that receives it, and short file names. <!-- gb area=agents -->
+
+### Fixed
+
+- A plan from the Lead no longer appears as raw JSON in the chat. <!-- gb area=agents -->
+
 ## Goodboy v0.56.0
 
 A meeting is one page, the calendar holds busy days, Monitoring replaces Ports, and Cmd+K, find and the new session page get quieter.

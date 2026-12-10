@@ -288,6 +288,11 @@ never a prose yes or no question.
 `parseAutoBlock` (`packages/core/src/auto/autoBlock.ts`) reads only the settled
 text of a turn that ended ok: the last complete block, code fences stripped, raw
 line breaks in strings escaped, the last `}` when the close marker is missing.
+A reply with no `<<auto>>` marker at all still counts when it ends with one JSON
+object whose `action` is a block action, bare or in a code fence
+(`trailingBareBlockOf`); prose after the object makes it plain text. The chat
+hides such an object whole or half streamed, never as raw JSON
+(`stripBareBlocksOf` in `stripControlMarkers`).
 
 `store/runtime/auto/applyAutoBlock.ts` runs at the top of `settleAutoTurn`, only
 for the current run of a `deciding` tree that is not stopping. A duplicate

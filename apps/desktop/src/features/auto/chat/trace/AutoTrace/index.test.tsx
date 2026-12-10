@@ -8,6 +8,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../../../store/storyHarness';
+import { installFakeResizeObserver } from '../../../../../test/fakeResizeObserver';
 import { aView, FIXTURE_SESSION } from '../../../testing/autoViewFixtures';
 import { aLeadPlanRow, aStep } from '../../../testing/traceFixtures';
 import { AutoTrace } from '.';
@@ -17,6 +18,7 @@ import { traceSegmentsOf } from '../traceSegmentsOf';
 let useAppStore: StoryStore;
 
 beforeAll(async () => {
+  installFakeResizeObserver();
   useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
@@ -79,7 +81,7 @@ const nodesOf = ({ container }: NodesParams): number =>
   container.querySelectorAll('[data-agents-row]').length;
 
 describe('AutoTrace', () => {
-  it('draws three agents open with the handoff line between them', () => {
+  it('draws three agents open, and shows what the first handed over on the node that received it', () => {
     renderTrace({
       delegations: [
         aStep({ key: 'a', step: '1', at: 1_000, notes: ['the cause and its line'] }),
@@ -89,8 +91,9 @@ describe('AutoTrace', () => {
     });
 
     const block = screen.getByRole('group', { name: 'Chain' });
-    within(block).getByText('to 2');
+    within(block).getByText('from step 1:');
     within(block).getByText('the cause and its line');
+    expect(within(block).queryByText(/^to 2/)).toBeNull();
     within(block).getByText('3 agents · 1 done · 1 running · 1 waiting');
   });
 
@@ -225,5 +228,84 @@ describe('AutoTrace', () => {
     });
 
     screen.getByText(/5 agents/);
+  });
+
+  it('puts every row of the block on the same column tracks', () => {
+    const { container } = renderTrace({
+      planSteps: [
+        { id: '1', title: 'First part' },
+        { id: '2', title: 'Second part' },
+        { id: '3', title: 'Third part' },
+      ],
+      delegations: [
+        aStep({ key: 'a', step: '1', at: 1_000, planRevision: 1 }),
+        aStep({ key: 'b', step: '2', at: 2_000, state: 'running', planRevision: 1 }),
+      ],
+    });
+
+    const sequences = Array.from(container.querySelectorAll('[data-fit-row]')).map((row) =>
+      Array.from(row.querySelectorAll('[data-trace-cell]'))
+        .map((cell) => cell.getAttribute('data-trace-cell'))
+        .join(','),
+    );
+    const templates = new Set(
+      Array.from(container.querySelectorAll<HTMLElement>('[data-fit-row]')).map(
+        (row) => row.style.gridTemplateColumns,
+      ),
+    );
+    expect(sequences).toHaveLength(3);
+    expect(new Set(sequences).size).toBe(1);
+    expect(templates.size).toBe(1);
+  });
+
+  it('hangs the handoff under the receiving node, indented to the line column', () => {
+    const { container } = renderTrace({
+      delegations: [
+        aStep({ key: 'a', step: '1', at: 1_000, notes: ['the cause'] }),
+        aStep({ key: 'b', step: '2', at: 2_000, state: 'running' }),
+      ],
+    });
+
+    const receiving = container.querySelector('[data-agents-row="delegation-b"]');
+    const hang = receiving?.parentElement?.querySelector('[data-trace-hang]');
+    expect(hang?.textContent).toBe('from step 1:the cause');
+    expect(hang?.querySelector<HTMLElement>('div')?.style.gridColumn).toBe('4 / -1');
+    expect(container.querySelector('[data-agents-row="delegation-a"]')?.parentElement).not.toBe(
+      hang?.parentElement,
+    );
+  });
+
+  it('shortens a file path in the line to its file name and keeps the full text in the tooltip', () => {
+    const { container } = renderTrace({
+      delegations: [
+        aStep({
+          key: 'a',
+          step: '1',
+          at: 1_000,
+          said: 'Rounded totals in packages/ledger-core/src/round.ts once',
+        }),
+        aStep({ key: 'b', step: '2', at: 2_000, state: 'running' }),
+      ],
+    });
+
+    const row = container.querySelector('[data-agents-row="delegation-a"]');
+    expect(row?.textContent).toContain('Rounded totals in round.ts once');
+    expect(row?.textContent).not.toContain('packages/ledger-core');
+  });
+
+  it('draws a planned step with a hollow dot on the same grid', () => {
+    const { container } = renderTrace({
+      planSteps: [
+        { id: '1', title: 'First part' },
+        { id: '2', title: 'Second part' },
+      ],
+      delegations: [aStep({ key: 'a', step: '1', at: 1_000, state: 'running', planRevision: 1 })],
+    });
+
+    const planned = container.querySelector('[data-trace-planned="2"]');
+    expect(
+      planned?.querySelector('[data-trace-cell="mark"] [aria-label="Waiting"]'),
+    ).not.toBeNull();
+    expect(planned?.querySelector('[data-trace-cell="line"]')?.textContent).toBe('Second part');
   });
 });

@@ -5,16 +5,10 @@ import type { TraceNodeState } from './traceTypes';
 type Props = {
   readonly states: ReadonlyArray<TraceNodeState>;
   readonly label: string;
-  readonly isMini?: boolean;
 };
 
-export const TraceBar = ({ states, label, isMini = false }: Props) => (
-  <span
-    role="img"
-    aria-label={label}
-    data-trace-bar=""
-    className={cn('flex min-w-0 gap-0.5', isMini ? 'h-1 w-16 shrink-0' : 'h-1 w-full')}
-  >
+export const TraceBar = ({ states, label }: Props) => (
+  <span role="img" aria-label={label} data-trace-bar="" className="flex h-1 w-16 min-w-0 gap-0.5">
     {states.map((state, index) => (
       <i
         key={index}
