@@ -31,6 +31,12 @@ queued in its outbox, so Auto's first turn is a delivery like every later one. A
 start that loses the message says "The Lead didn't start" and keeps no
 half-started turn.
 
+A new Lead is named from what the person wrote. The delivery text opens with the
+artifact ledger, so the title, the generated title and its language read only the
+user rows of the delivery (`userTextOfRows`, passed as `titleSource`). A turn with
+no user row names nothing. An agent already named after the ledger keeps that name:
+only a placeholder name is ever replaced, so the person renames it.
+
 A Next card that starts a role ends its more menu with **Discuss with the Lead**
 (`suggestion.talkWithAuto`, `features/actions/kinds/suggestion.ts`): it opens
 **Start a run** with the card as text (`startTalkItThrough`) and starts nothing.

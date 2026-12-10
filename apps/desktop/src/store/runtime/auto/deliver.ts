@@ -39,6 +39,7 @@ import { chooseDeliveryRows } from './deliveryRows';
 import type { AutoTurnEnded, TurnStartOutcome } from './ports';
 import { userOnceAllowsOf } from '../../slices/permissions/userOnceAllowsOf';
 import { userImagesOf } from './userImagesOf';
+import { userTextOfRows } from './userTextOfRows';
 import type { AgentVerbContext } from './verbContext';
 
 export type DeliverParams = Readonly<{
@@ -363,6 +364,7 @@ export const deliverNext = async ({
       deliveryId: primary.id,
       rowIds: rows.map((row) => String(row.id)),
       text,
+      titleText: userTextOfRows({ rows }),
       images: userImagesOf({ rows }),
       permissionOnceAllows: userOnceAllowsOf({ rows }),
       onEnded,

@@ -137,13 +137,21 @@ const mountLedgerCore = () => {
   });
 };
 
+type DeliverParams = {
+  readonly agentId: AgentId;
+  readonly deliveryId: string;
+  readonly text?: string;
+  readonly titleText?: string;
+  readonly images?: ReadonlyArray<MessageAttachment>;
+};
+
 const deliver = async ({
   agentId,
   deliveryId,
-}: {
-  readonly agentId: AgentId;
-  readonly deliveryId: string;
-}) => {
+  text = 'The banner overlaps the totals.',
+  titleText,
+  images = IMAGES,
+}: DeliverParams) => {
   const ports = createRealAutoPorts({
     db: storySqlite(),
     getState: useAppStore.getState,
@@ -174,8 +182,9 @@ const deliver = async ({
     generation: 1,
     runId: `run-${deliveryId}`,
     deliveryId,
-    text: 'The banner overlaps the totals.',
-    images: IMAGES,
+    text,
+    ...(titleText !== undefined && { titleText }),
+    images,
     onEnded: () => undefined,
   });
   await vi.waitFor(() => expect(storySpies.runTurn).toHaveBeenCalled());
@@ -270,5 +279,50 @@ describe('the images a Lead turn is given, in a session with a mounted project',
     expect(spawn?.workingDir).toBe('/tmp/Documents/harborline-notes');
     expect(spawn?.readRoots).toEqual([`${SCRATCH}/.goodboy/attachments`]);
     expect(isReadable(spawn)).toBe(true);
+  });
+});
+
+const LEDGER_BLOCK = 'Artifacts in this tree\n- plan.md (draft)\n- notes.md (final)\n\n';
+
+const goalOf = () => useAppStore.getState().sessions.find((item) => item.id === sessionId)?.goal;
+
+describe('the title of a new Lead session', () => {
+  it('comes from what the user wrote, not from the block the delivery starts with', async () => {
+    const agentId = await useAppStore
+      .getState()
+      .spawnAgent(sessionId, { name: 'Lead', kindOverride: 'auto' });
+
+    await deliver({
+      agentId,
+      deliveryId: 'outbox-title-1',
+      text: `${LEDGER_BLOCK}Fix the settlement replay in ledger-core`,
+      titleText: 'Fix the settlement replay in ledger-core',
+      images: [],
+    });
+
+    await vi.waitFor(() => expect(goalOf()).not.toBe('Reconcile the Harborline ledger export'));
+    expect(goalOf()).toContain('settlement replay');
+    expect(goalOf()).not.toContain('Artifacts in this tree');
+    const names = useAppStore.getState().sessionPhaseRuns[sessionId]?.map((run) => run.name);
+    expect(names).not.toContain('Artifacts in this tree');
+  });
+
+  it('renames nothing when the Lead turn carries no user text', async () => {
+    const agentId = await useAppStore
+      .getState()
+      .spawnAgent(sessionId, { name: 'Lead', kindOverride: 'auto' });
+
+    await deliver({
+      agentId,
+      deliveryId: 'outbox-title-2',
+      text: `${LEDGER_BLOCK}A delegated run came back.`,
+      titleText: '',
+      images: [],
+    });
+    await new Promise((resolve) => setTimeout(resolve, 50));
+
+    expect(goalOf()).toBe('Reconcile the Harborline ledger export');
+    const names = useAppStore.getState().sessionPhaseRuns[sessionId]?.map((run) => run.name);
+    expect(names).not.toContain('Artifacts in this tree');
   });
 });

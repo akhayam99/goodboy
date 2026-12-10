@@ -309,13 +309,14 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
       runs: get().sessionPhaseRuns[sessionId] ?? [],
       agentKindOverride: get().agentKindOverride,
     }) !== null;
-  if (isFirstTurn && !isChildOfFanOut) {
+  const titleText = ctx.input.titleSource ?? content;
+  if (isFirstTurn && !isChildOfFanOut && titleText.trim() !== '') {
     void applyHeuristicTitle({
       set,
       get,
       sessionId,
       agentId: activeAgentId,
-      prompt: content,
+      prompt: titleText,
       preferredLanguage,
     });
   }
