@@ -29,6 +29,8 @@ import {
 } from '../../../store/storyHarness';
 import { formatClock } from '../../../shared/utils/time/formatClock';
 import { useMergeUndoStore } from '../merge/mergeUndoStore';
+import type { MergeOutcome } from '../merge/mergeOutcome';
+import { runUndoMerge } from '../merge/runUndoMerge';
 import { MeetingMerge } from './MeetingMerge';
 
 const EARLIER = brandId<MeetingId>({ value: 'm-earlier' });
@@ -175,6 +177,91 @@ describe('merging the same call back together', () => {
     expect(useMergeUndoStore.getState().outcome).toBeNull();
   });
 
+  it('carries the notes and todos of the joined call to the earlier one and back on undo', async () => {
+    const workspaceId = useAppStore.getState().currentWorkspaceId;
+    for (const [id, kind] of [
+      ['n1', 'note'],
+      ['t1', 'todo'],
+    ] as const) {
+      await storySqlite().execute(
+        `INSERT INTO reminders (id, workspace_id, text, trigger_kind, kind, body, meeting_id, created_at, updated_at)
+         VALUES (?, ?, 'Send notify-relay summary', 'none', ?, '', ?, 1, 1)`,
+        [id, workspaceId, kind, LATER],
+      );
+    }
+    const linked = () =>
+      storySqlite().select<{ readonly id: string; readonly meeting_id: string | null }>(
+        'SELECT id, meeting_id FROM reminders ORDER BY id',
+      );
+    render(<MeetingMerge meetingId={LATER} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Merge' }));
+    await waitFor(() => expect(useMergeUndoStore.getState().outcome).not.toBeNull());
+
+    expect(await readMeeting({ db: storySqlite(), meetingId: LATER })).toBeNull();
+    expect(await linked()).toEqual([
+      { id: 'n1', meeting_id: EARLIER },
+      { id: 't1', meeting_id: EARLIER },
+    ]);
+
+    cleanup();
+    render(<MeetingMerge meetingId={EARLIER} />);
+    const undoButton = await screen.findByRole('button', { name: 'Undo' });
+    await act(async () => {
+      fireEvent.click(undoButton);
+    });
+
+    await waitFor(async () =>
+      expect(await linked()).toEqual([
+        { id: 'n1', meeting_id: LATER },
+        { id: 't1', meeting_id: LATER },
+      ]),
+    );
+  });
+
+  it('puts the target back as it was when the span cannot be written', async () => {
+    await storySqlite().execute(
+      `CREATE TRIGGER fail_span BEFORE UPDATE ON meetings
+       BEGIN SELECT RAISE(ABORT, 'span refused'); END`,
+    );
+    render(<MeetingMerge meetingId={LATER} />);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Merge' }));
+
+    await waitFor(() => expect(moveCalls('meeting_recorder_undo_move')).toBe(1));
+    expect(await speakerNames(EARLIER)).toEqual(['1=Maya']);
+    expect(await readMeeting({ db: storySqlite(), meetingId: LATER })).not.toBeNull();
+    expect(useMergeUndoStore.getState().outcome).toBeNull();
+  });
+
+  it('finishes the remaining undo steps on a retry without undoing the move twice', async () => {
+    render(<MeetingMerge meetingId={LATER} />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Merge' }));
+    await waitFor(() => expect(useMergeUndoStore.getState().outcome).not.toBeNull());
+    await storySqlite().execute(
+      `CREATE TRIGGER fail_span BEFORE UPDATE ON meetings
+       BEGIN SELECT RAISE(ABORT, 'span refused'); END`,
+    );
+    cleanup();
+    render(<MeetingMerge meetingId={EARLIER} />);
+    const undoButton = await screen.findByRole('button', { name: 'Undo' });
+    await act(async () => {
+      fireEvent.click(undoButton);
+    });
+    await waitFor(() => expect(moveCalls('meeting_recorder_undo_move')).toBe(1));
+    expect(useMergeUndoStore.getState().outcome).not.toBeNull();
+    await storySqlite().execute('DROP TRIGGER fail_span');
+
+    const retryButton = await screen.findByRole('button', { name: 'Undo' });
+    await act(async () => {
+      fireEvent.click(retryButton);
+    });
+
+    await waitFor(() => expect(useMergeUndoStore.getState().outcome).toBeNull());
+    expect(moveCalls('meeting_recorder_undo_move')).toBe(1);
+    const earlier = await readMeeting({ db: storySqlite(), meetingId: EARLIER });
+    expect([earlier?.startAt, earlier?.endAt]).toEqual([AT(9, 5), AT(9, 20)]);
+  });
+
   it('changes nothing when the recorder refuses the move', async () => {
     stubRecorder({ isRefused: true });
     render(<MeetingMerge meetingId={LATER} />);
@@ -209,5 +296,49 @@ describe('merging the same call back together', () => {
     });
 
     await waitFor(() => expect(moveCalls('meeting_recorder_move_captures')).toBe(1));
+  });
+});
+
+describe('an undo that finishes after a newer merge', () => {
+  const outcomeOf = ({ later }: { readonly later: Meeting }): MergeOutcome => ({
+    receipt: RECEIPT,
+    source: later,
+    target: callOf(EARLIER, 'adhoc:discord:1:1', AT(9, 5), AT(9, 20)),
+    sourceSpeakers: [],
+    addedSpeakerKeys: [],
+    movedReminderIds: [],
+    isSourceRemoved: false,
+    isMoveUndone: false,
+  });
+
+  it('keeps the newer receipt and stays where it is', async () => {
+    const older = outcomeOf({ later: callOf(LATER, 'adhoc:discord:2:2', AT(9, 40), AT(9, 55)) });
+    const newer = outcomeOf({ later: callOf(LATER, 'adhoc:discord:3:3', AT(10, 0), AT(10, 10)) });
+    const openDrawer = vi.fn();
+    useAppStore.setState({ openDrawer });
+    useMergeUndoStore.setState({ outcome: older });
+    stubStoryInvoke({
+      meeting_recorder_undo_move: async () => {
+        useMergeUndoStore.setState({ outcome: newer });
+        return null;
+      },
+    });
+
+    await runUndoMerge();
+
+    expect(useMergeUndoStore.getState().outcome).toBe(newer);
+    expect(openDrawer).not.toHaveBeenCalled();
+  });
+
+  it('clears the receipt and opens the call when it is still the stored one', async () => {
+    const only = outcomeOf({ later: callOf(LATER, 'adhoc:discord:2:2', AT(9, 40), AT(9, 55)) });
+    const openDrawer = vi.fn();
+    useAppStore.setState({ openDrawer });
+    useMergeUndoStore.setState({ outcome: only });
+
+    await runUndoMerge();
+
+    expect(useMergeUndoStore.getState().outcome).toBeNull();
+    expect(openDrawer).toHaveBeenCalledTimes(1);
   });
 });

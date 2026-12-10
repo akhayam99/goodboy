@@ -45,7 +45,7 @@ import { seedWorkflowRun } from '../../MockScene/scenes/flow-audit/seeds';
 import { SessionHead } from '..';
 
 const OPEN_HEAD_PX = 100;
-const FOLDED_HEAD_PX = 40;
+const FOLDED_HEAD_PX = 48;
 const VIEW_PX = 600;
 const CONTENT_PX = 4000;
 const END_PX = CONTENT_PX - VIEW_PX;
@@ -352,6 +352,18 @@ describe('the session head fold', () => {
     act(() => pill.click());
 
     expect(foldOf()).toBe('open');
+  });
+
+  it('marks the meta line as a row the fold hides, open and folded', async () => {
+    await openPage({ place: LEAD, page: <LeadPage /> });
+    const meta = nodeOf({ selector: '[data-session-head-band] [data-slot="pane-meta"]' });
+
+    expect(meta.hasAttribute('data-head-folds')).toBe(true);
+
+    readTo({ top: 900 });
+
+    expect(foldOf()).toBe('folded');
+    expect(meta.hasAttribute('data-head-folds')).toBe(true);
   });
 
   it('puts the session name before the title and folds the trail, meta and tabs on a page head', async () => {

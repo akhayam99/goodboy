@@ -1,14 +1,14 @@
 import { useRef, type ReactNode } from 'react';
 import { cn } from '../../cn';
 import { CAL_BLOCK_MIN_PX, CAL_HOUR_PX } from '../../calendarGeometry';
-import { ICON_SIZE } from '../../iconSize';
-import { Activity, Link } from '../../icons';
 import { Button } from '../Button';
 import { OptionalTooltip } from '../OptionalTooltip';
 import { SelectableRow } from '../SelectableRow';
-import { StatusDot } from '../StatusDot';
 import { blockLookOf } from './blockLookOf';
 import { laneBoxOf, type PlacedBlock } from './blockLayoutOf';
+import { WeekGridBlockMarks } from './WeekGridBlockMarks';
+import { WeekGridListenedMark } from './WeekGridListenedMark';
+import { WeekGridStateMark } from './WeekGridStateMark';
 import type { WeekGridBlock, WeekGridJoinParams, WeekGridSelectParams } from './types';
 
 type Props = {
@@ -22,9 +22,6 @@ type Props = {
   readonly isNow: boolean;
 };
 
-const MARKS_CLASSES = 'flex h-4 shrink-0 items-center gap-1 @max-[60px]:hidden';
-const CALL_CLASSES =
-  'flex size-4 shrink-0 items-center justify-center text-muted-foreground @max-[88px]:hidden';
 const JOIN_CLASSES = 'absolute bottom-1 right-1 hidden h-5 @min-[176px]:inline-flex';
 
 const HOUR_MINUTES = 60;
@@ -88,51 +85,22 @@ export const WeekGridBlockItem = ({
   const barImage = isListened
     ? 'repeating-linear-gradient(to bottom, transparent 0, transparent 2px, var(--color-background) 2px, var(--color-background) 4px)'
     : undefined;
-  const listenedMark = isListened ? (
-    <OptionalTooltip content="Heard on this Mac" anchorClassName="shrink-0">
-      <span
-        role="img"
-        aria-label="Heard on this Mac"
-        data-week-block-listened=""
-        className="flex size-4 shrink-0 items-center justify-center text-muted-foreground"
-      >
-        <Activity size={ICON_SIZE.row} aria-hidden />
-      </span>
-    </OptionalTooltip>
-  ) : null;
+  const listenedMark = isListened ? <WeekGridListenedMark /> : null;
   const isLabelShown = place.hasLabel;
   const stateTail = stateLabel === null || isBand ? '' : `, ${stateLabel}`;
   const tooltip = `${block.title}, ${block.rangeLabel ?? block.timeLabel}${stateTail}`;
   const stateMark =
     stateLabel === null || isBand ? null : (
-      <OptionalTooltip content={stateLabel} anchorClassName="shrink-0">
-        <span
-          role="img"
-          aria-label={stateLabel}
-          data-week-block-mark={phase}
-          className={cn('flex size-4 shrink-0 items-center justify-center', look.labelClassName)}
-        >
-          <StatusDot tone="neutral" color="currentColor" size="sm" pulsing={isLive} />
-        </span>
-      </OptionalTooltip>
+      <WeekGridStateMark
+        label={stateLabel}
+        phase={phase}
+        className={look.labelClassName}
+        isLive={isLive}
+      />
     );
   const trailing =
     block.hasCallLink === true || marks !== null ? (
-      <span data-week-block-marks="" className={MARKS_CLASSES}>
-        {block.hasCallLink === true ? (
-          <OptionalTooltip content="Call link" anchorClassName="shrink-0">
-            <span
-              role="img"
-              aria-label="Call link"
-              data-week-block-call=""
-              className={CALL_CLASSES}
-            >
-              <Link size={ICON_SIZE.row} aria-hidden />
-            </span>
-          </OptionalTooltip>
-        ) : null}
-        {marks}
-      </span>
+      <WeekGridBlockMarks hasCallLink={block.hasCallLink === true} marks={marks} />
     ) : null;
   const bar = (
     <span

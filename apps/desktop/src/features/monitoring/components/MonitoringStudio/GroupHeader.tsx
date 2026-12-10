@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { ChevronDown, ChevronRight } from '@goodboy/ui/icons';
-import { FOCUS_RING, ICON_SIZE, cn } from '@goodboy/ui';
+import { ICON_SIZE, SelectableRow } from '@goodboy/ui';
 import { formatCpu } from '../../formatCpu';
 import { formatMemory } from '../../formatMemory';
 
@@ -35,14 +35,11 @@ export const GroupHeader = ({
   ];
   return (
     <div className="flex min-h-10 items-center gap-tight px-2">
-      <button
-        type="button"
-        aria-expanded={isOpen}
-        aria-label={`${isOpen ? 'Collapse' : 'Expand'} ${title}`}
-        className={cn(
-          'flex min-w-0 flex-1 items-center gap-tight rounded-md text-left',
-          FOCUS_RING,
-        )}
+      <SelectableRow
+        selected={false}
+        isExpanded={isOpen}
+        ariaLabel={`${isOpen ? 'Collapse' : 'Expand'} ${title}`}
+        className="min-w-0 flex-1 items-center gap-tight"
         onClick={onToggle}
       >
         <Chevron size={ICON_SIZE.row} aria-hidden className="shrink-0 text-faint-foreground" />
@@ -50,7 +47,7 @@ export const GroupHeader = ({
           <span className="min-w-0 truncate text-ui text-foreground">{title}</span>
           <span className="min-w-0 truncate text-meta text-faint-foreground">{where}</span>
         </span>
-      </button>
+      </SelectableRow>
       <span className="shrink-0 text-meta tabular-nums text-muted-foreground">
         {totals.join(' · ')}
       </span>

@@ -3,6 +3,7 @@ import type { Terminal } from '@xterm/xterm';
 import '@xterm/xterm/css/xterm.css';
 import { RotateCcw } from '@goodboy/ui/icons';
 import { IconButton } from '@goodboy/ui';
+import { useFindClaim } from '../../hooks/useFindClaim';
 import { getAppliedTheme } from '../../lib/theme';
 import { terminalFindOptions } from './terminalFindDecorations';
 import { TerminalFindBar, type TerminalFindController } from './TerminalFindBar';
@@ -154,6 +155,12 @@ export const GenericTerminalPanel = ({
       return () => cancelAnimationFrame(id);
     }
   }, [isActive, readOnly]);
+
+  useFindClaim({
+    open: () => setFindStep((previous) => (previous ?? 0) + 1),
+    isOn: isActive,
+    isFocused: () => containerRef.current?.contains(document.activeElement) === true,
+  });
 
   const findController = useMemo(
     (): TerminalFindController => ({

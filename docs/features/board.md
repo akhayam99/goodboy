@@ -92,6 +92,8 @@ With no session yet, **No sessions yet** says a session is one goal, its agents 
 
 Finished work stays in view. In Sessions, in the top bar, finished sessions sit in a **Done** group after the others, so a merged session is one click from reopening.
 
+A pull request that was deleted or closed on the host leaves **In review** at the next check and reads "closed" on its card, never "draft". A failed check, such as no network, keeps what the card showed and tries again.
+
 A session whose pull request merged or closed leaves the live groups of Sessions at once, unless you wrote after the merge. A session keeps its merged pull request after you delete its branch. The card stays in **Done** with the pull request number.
 
 A branch is finished only when every branch of the session has a merged or closed pull request and no review thread waits on you. A failure or a reply from before the merge stops asking for you. One from after it stays. An open question, a review thread and a failed push keep asking. A failure stays until its own step runs again and completes. Another agent finishing doesn't end it.

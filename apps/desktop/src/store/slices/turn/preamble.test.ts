@@ -21,6 +21,19 @@ describe('buildContextPreamble', () => {
     expect(out).not.toContain('## shared context');
   });
 
+  it('adds one figma line for a linked frame, for a lead turn too, and none without a link', () => {
+    const url = 'https://www.figma.com/design/AcmeFileKey123/Harborline?node-id=12-34';
+    const normal = buildContextPreamble({ sharedSlots: [], figmaFrameUrl: url });
+    const lead = buildContextPreamble({ sharedSlots: [], isLead: true, figmaFrameUrl: url });
+    for (const out of [normal, lead]) {
+      expect(out.split('\n').filter((line) => line.includes('Figma frame is linked'))).toHaveLength(
+        1,
+      );
+      expect(out).toContain(url);
+    }
+    expect(buildContextPreamble({ sharedSlots: [] })).not.toContain('Figma frame');
+  });
+
   it('tells every agent to follow a settling decision instead of asking', () => {
     expect(buildContextPreamble({ sharedSlots: [] })).toContain('follow it and do not ask');
   });

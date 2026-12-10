@@ -94,6 +94,33 @@ fn has_ref(common_dir: &Path, name: &str) -> bool {
         .unwrap_or(false)
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct LinkedRepo {
+    pub(crate) checkout: PathBuf,
+    pub(crate) main: PathBuf,
+}
+
+pub(crate) fn linked_repo_of(path: &Path) -> Option<LinkedRepo> {
+    path.ancestors().find_map(|dir| {
+        let dot_git = dir.join(".git");
+        if !dot_git.exists() {
+            return None;
+        }
+        let dirs = dirs_of_dot_git(dir, &dot_git)?;
+        if dirs.head_dir == dirs.common_dir {
+            return None;
+        }
+        let common = std::fs::canonicalize(&dirs.common_dir).ok()?;
+        if common.file_name()? != ".git" {
+            return None;
+        }
+        Some(LinkedRepo {
+            checkout: dir.to_path_buf(),
+            main: common.parent()?.to_path_buf(),
+        })
+    })
+}
+
 pub(crate) fn has_branch(path: &Path, name: &str) -> bool {
     git_dirs(path).is_some_and(|dirs| has_ref(&dirs.common_dir, name))
 }
@@ -618,6 +645,14 @@ mod tests {
         assert_eq!(branch_at(&linked).as_deref(), Some("nw/ledger-rounding"));
         assert!(has_branch(&linked, "nw/ledger-rounding"));
         assert!(has_branch(&linked, "main"));
+        assert_eq!(
+            linked_repo_of(&linked.join("src")),
+            Some(LinkedRepo {
+                checkout: linked.clone(),
+                main: std::fs::canonicalize(&main).expect("main")
+            })
+        );
+        assert_eq!(linked_repo_of(&main), None);
     }
 
     #[test]

@@ -5,7 +5,7 @@ import {
   type BackgroundPool,
   type BackgroundResult,
 } from '@goodboy/core/providers';
-import type { ProviderId, SessionId, TaskModelPreference } from '@goodboy/types';
+import type { ProviderId, SessionId, TaskModelPreference, WorkspaceId } from '@goodboy/types';
 import { formatError } from '@goodboy/ui';
 import { classifyProviderError } from '../../../features/chat/classifyProviderError';
 import {
@@ -27,6 +27,7 @@ type Params<T> = {
   readonly set: SetFn;
   readonly get: GetFn;
   readonly sessionId: SessionId | null;
+  readonly workspaceId?: WorkspaceId | null;
   readonly first: TaskModelPreference;
   readonly run: (model: TaskModelPreference) => Promise<T>;
   readonly shouldStop?: () => boolean;
@@ -36,16 +37,17 @@ type Params<T> = {
 type PoolParams = {
   readonly get: GetFn;
   readonly sessionId: SessionId | null;
+  readonly workspaceId?: WorkspaceId | null;
 };
 
 const failingProviders = ({ get }: Pick<PoolParams, 'get'>): ReadonlyArray<ProviderId> =>
   providersCoolingDown({ cooldowns: get().helperProviderFailures ?? {}, nowMs: Date.now() });
 
-const poolFor = ({ get, sessionId }: PoolParams): BackgroundPool => {
+const poolFor = ({ get, sessionId, workspaceId = null }: PoolParams): BackgroundPool => {
   const session = sessionId == null ? null : sessionById(get().sessions, sessionId);
   return {
     connectedProviders: autoRoutableProviders({ providers: get().providers }),
-    enabledProviders: liveEnabledProviders({ state: get(), sessionId }) ?? null,
+    enabledProviders: liveEnabledProviders({ state: get(), sessionId, workspaceId }) ?? null,
     coolingDownProviders: [
       ...providersCoolingDown({ cooldowns: get().providerCooldowns, nowMs: Date.now() }),
       ...failingProviders({ get }),
@@ -54,11 +56,19 @@ const poolFor = ({ get, sessionId }: PoolParams): BackgroundPool => {
   };
 };
 
-const startModel = ({ get, sessionId, first }: PoolParams & { first: TaskModelPreference }) => {
+const startModel = ({
+  get,
+  sessionId,
+  workspaceId = null,
+  first,
+}: PoolParams & { first: TaskModelPreference }) => {
   if (!failingProviders({ get }).includes(first.providerId)) {
     return first;
   }
-  return planAlternateTaskModel({ taskModel: first, ...poolFor({ get, sessionId }) }) ?? first;
+  return (
+    planAlternateTaskModel({ taskModel: first, ...poolFor({ get, sessionId, workspaceId }) }) ??
+    first
+  );
 };
 
 const providersFailingTwice = (
@@ -75,17 +85,18 @@ export const runHelperTask = async <T>({
   set,
   get,
   sessionId,
+  workspaceId = null,
   first,
   run,
   shouldStop,
   budgetMs,
 }: Params<T>): Promise<BackgroundResult<T>> => {
   const result = await runWithModelFallback({
-    first: startModel({ get, sessionId, first }),
+    first: startModel({ get, sessionId, workspaceId, first }),
     run,
     classify: (message) => classifyProviderError({ message }).kind,
     describe: formatError,
-    pool: () => poolFor({ get, sessionId }),
+    pool: () => poolFor({ get, sessionId, workspaceId }),
     onFailure: ({ model, error }) => {
       const failure = classifyProviderError({ message: error });
       if (!COOLDOWN_FAILURES.includes(failure.kind)) {

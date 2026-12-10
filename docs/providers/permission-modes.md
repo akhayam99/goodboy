@@ -29,7 +29,7 @@ flags. A mode a CLI can't honor runs as the next stricter one, never a looser on
   would break older CLIs
 - **Allow and deny rules** reach Claude only (`--allowedTools`,
   `--disallowedTools`). An Auto child's launch guard deny rules
-  (`launchGuard.deniedTools`) join the end of `--disallowedTools`, before `mcp__*`.
+  (`launchGuard.deniedTools`) join the end of `--disallowedTools`. A turn with no generated MCP config (a side job) ends it with `mcp__*`.
   Its offline settings (`launchGuard.env`) reach every CLI through the environment
 
 ### opencode
@@ -67,6 +67,120 @@ trusted or absent ([cli-flags.md](cli-flags.md#repository-agent-config)); `--for
 `cursor-agent --help` lists it and the list has no `--force`, `-f`, `--yolo` or
 `--trust`, so an older CLI keeps working. The first version that lists `--trust`
 has not been checked.
+
+## MCP read tools per provider
+
+One table, `MCP_READ_ALLOWLIST`, names the read tools every provider may call
+(Figma `whoami`, `create_session`, `get_metadata`, `get_screenshot`,
+`get_design_context`, `get_variable_defs`, and the Linear `get_*` and `list_*`
+tools). The choice never reads the model or the provider weight.
+
+- **Claude**: every session turn gets a generated MCP config
+  (`mcp_claude_config.rs`) and `--strict-mcp-config`, so only the allowlisted
+  servers load at all and the user's own allow rules for other servers never
+  apply. The config is a private file (mode 0600, in a 0700 folder under the temp
+  directory, one per working folder) holding the Figma entry copied by name from
+  the user's `.claude.json` (the worktree's entry wins, then the owning repository's entry, then the user entry). Only
+  `type`, `url`, `command` and `args` are copied, never headers or env, and an
+  entry the user does not have is absent. Linear is not in the config: its write
+  tool names are not published, so no deny list can be written for it. The run
+  passes `--allowedTools mcp__figma__<tool>` for each read, and `--disallowedTools`
+  names every Figma write tool (`write_tools` in `mcp_read_allowlist.rs`, from
+  Figma's tool list). A deny wins over Full access too, so writes stay blocked in
+  every mode and Figma reads work in the default mode. Side jobs, summaries and
+  side chats get no config and keep `mcp__*` denied
+- **Cursor**: per-run `Mcp(<server>:<tool>)` rules, below
+- **Codex**: no gate from Goodboy. Codex has `enabled_tools` and
+  `disabled_tools` on a server already defined in `config.toml`, but no per-run
+  allowlist for MCP tools across servers, and a `-c` override for a server that
+  is not defined would leave a table with no command or url. Goodboy sends no
+  MCP flag, so servers the user set up in Codex keep their own approval modes
+- **Gemini, Copilot, opencode**: Goodboy adds no MCP flag. Copilot keeps
+  `--disable-builtin-mcps`. No verified way to deny only the writes of a tool
+  set exists, so the MCP read list does not reach them
+
+## Cursor MCP tools in a headless run
+
+A headless `cursor-agent` run has no prompt, so an MCP tool call outside the
+allow list is denied. With `approvalMode` set to `allowlist` the user's
+`permissions.allow` often holds only `Shell(ls)`.
+
+Every Cursor run starts with its own `CURSOR_CONFIG_DIR` under the Goodboy cache
+folder (`cursor_config.rs`): `cursor-run` or `cursor-max-mode`, and the same
+names ending in `-force` for a Full access turn. It is a copy of the user's
+`cli-config.json` (an absent one starts empty, an unreadable one refuses the turn
+with `cursor_run_config_unavailable`) with these changes:
+
+- Every inherited `Mcp(...)` allow rule is dropped, wildcards included, so a write
+  grant the user gave one server never reaches a run. The user's other allow rules
+  and all their deny rules stay
+- `Mcp(<server>:<tool>)` allow rules from one table, `MCP_READ_ALLOWLIST`
+  (`mcp_read_allowlist.rs`, shared with Claude):
+  - Figma: `create_session`, `get_screenshot`, `get_metadata`,
+    `get_design_context`, `get_variable_defs`, `whoami`
+  - Linear: `get_*` and `list_*` tools only (issues, comments, projects, teams,
+    users, statuses, labels, cycles, documents)
+  - Each entry covers the key in the user's `mcp.json` (`figma`) and the key of the
+    marketplace plugin (`plugin-figma-figma`)
+- A deny rule for every Figma tool in `write_tools`, under both keys, in every mode
+- A Full access turn (`--force`) also gets `Mcp(*:*)`, so it calls no MCP tool at
+  all. Read from the 2026.12.04 `cursor-agent` bundle: the CLI's MCP check reads the
+  deny list first, before the approval and before the unrestricted mode that
+  `--force` sets, and a deny pattern is `<server>:<tool>` with `*` allowed in
+  either part. Linear's write tools are not published, so no deny list can name
+  them, and a deny beats an allow, so "every tool except the reads" cannot be
+  written. A Full access Cursor turn therefore loses the Figma and Linear reads
+- `permissions.json` is copied without its `mcpAllowlist` key. A file that is not
+  plain JSON is not copied
+- A repository's own `.cursor/cli.json` is merged over this config by the CLI,
+  and an array there replaces ours, so Goodboy cannot enforce these rules in
+  such a run. `project_config_blocks_mcp_rules` reads every `.cursor/cli.json`
+  from the folder up to the git root (every parent when there is no git root)
+  before the spawn. A file with a `permissions` key, one that is not valid JSON
+  and one that cannot be read all count as "cannot enforce". Goodboy never edits
+  that file and does not pass the hidden `--disable-project-configs` flag
+- No sign-in Goodboy copied stays reachable to a run whose rules it cannot
+  enforce: a Full access turn and a run in such a repository. `Carry::begin`
+  first syncs back any rotated token, then removes from the worktree's
+  `mcp-auth.json` only the entries listed in `goodboy-mcp-origin.json` (the ones
+  `seed` copied) that still match the seed or already sit in the repository.
+  If the sync back fails the turn stops with `cursor_sign_in_*`. An entry the
+  user made in the worktree, and any entry the origin record does not list
+  (a worktree seeded before the record existed), is left alone
+- Two runs in one worktree: while a seeded run is alive, an unenforced run
+  stops with `cursor_sign_in_in_use` instead of stripping the sign-ins under it.
+  While an unenforced run is alive, a later run does not seed. The count lives
+  in the app process, so a second app window is not covered
+- A plain checkout has nothing to withdraw: Cursor reads the user's own sign-ins
+  there, and the rules above are the only gate. An unenforced run in a plain
+  checkout can still use them
+- `figma_reach` is false for Cursor in Full access and in such a repository,
+  so the prompt does not promise Figma
+- Every other mode runs `--mode plan`, where an MCP tool runs only when an allow
+  rule names it, so only the reads above can run
+- The user's own `~/.cursor/cli-config.json` is never written
+
+The Linear tool names come from Linear's public MCP tool list, not from a run.
+The `--force` deny order is read from the bundle, not exercised in a real turn.
+
+### Two refusals that look alike
+
+`parseCursorStreamLine` adds one `decision_note` per run and failure when the
+result of an MCP `tool_call` (or a failed `result` or an `error` line) holds one
+of two cases. `mcpDiagnosticText` reads only those fields. The model's text, the
+streamed text, the user prompt, a non-MCP tool and the arguments of a call are
+never read:
+
+- Needs sign-in: the note gives `cd <repo> && cursor-agent mcp login <server>`.
+  For a key that starts with `plugin-` the note says `mcp login` cannot reach it
+  and to add the server to the Cursor `mcp.json` under a plain name, then log in
+  to that entry
+- Denied by approval: cursor-agent prints `Tool rejected: User rejected MCP:
+<server>-<tool>`, with no person involved. The note names the tool and the
+  server and says Goodboy allows only read tools here. The server is the part
+  before the last dash, because a tool name has none
+
+The needs sign-in line is matched on its words, not read from a real run.
 
 ## Why Ask first asks after the fact
 

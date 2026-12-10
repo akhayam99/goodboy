@@ -251,10 +251,10 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'palette: Pull main in all linked repos pulls every repo and says so',
-    covers: ['palette:Pull main in all linked repos'],
+    name: 'palette: Pull the base branch in all linked repos pulls every repo and says so',
+    covers: ['palette:Pull the base branch in all linked repos'],
     seed: 'pr',
-    open: () => openPalette(/^Pull main in all linked repos/, 'pull main'),
+    open: () => openPalette(/^Pull the base branch in all linked repos/, 'pull the base'),
     lands: async () => {
       expect(await screen.findByText('Updated 3 repos', {}, WAIT)).toBeDefined();
     },

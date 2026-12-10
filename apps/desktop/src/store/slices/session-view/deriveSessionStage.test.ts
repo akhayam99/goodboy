@@ -207,6 +207,33 @@ describe('deriveSessionStage sibling branch mounts', () => {
   });
 });
 
+describe('deriveSessionStage for a pull request the host closed', () => {
+  const draftPr: PullRequestState = {
+    ...mergedPr,
+    number: 9966,
+    state: 'draft',
+    isDraft: true,
+  };
+
+  it('reads a draft request as in review with the draft words', () => {
+    const info = deriveSessionStage({ session, pr: draftPr, ...signals });
+
+    expect(info).toMatchObject({ stage: 'review', reason: 'draft PR #9966' });
+  });
+
+  it('leaves review and never says draft once the request is closed', () => {
+    const info = deriveSessionStage({
+      session,
+      pr: { ...draftPr, state: 'closed', isDraft: false },
+      ...signals,
+    });
+
+    expect(info.stage).not.toBe('review');
+    expect(info.reason).toBe('PR #9966 closed');
+    expect(info.prState).toBe('closed');
+  });
+});
+
 describe('deriveSessionStage error against running', () => {
   const errored: Session = {
     ...session,

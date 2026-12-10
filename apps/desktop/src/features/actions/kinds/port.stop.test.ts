@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { LedgerRow, MonitorSnapshot } from '@goodboy/core/monitoring';
+import type { LedgerRow, MonitorProcess, MonitorSnapshot } from '@goodboy/core/monitoring';
 import { nextSessionId } from '@goodboy/types/testing';
 import {
   importStore,
@@ -41,6 +41,31 @@ const EMPTY_SNAPSHOT: MonitorSnapshot = {
   takenAt: 1,
   isPlatformSupported: true,
 };
+
+type SnapshotParams = {
+  readonly pids: ReadonlyArray<number>;
+  readonly birthId: string;
+};
+
+const snapshotWith = ({ pids, birthId }: SnapshotParams): MonitorSnapshot => ({
+  ...EMPTY_SNAPSHOT,
+  processes: pids.map(
+    (pid) =>
+      ({
+        pid,
+        ppid: 1,
+        pgid: pid,
+        name: 'node',
+        cwd: null,
+        startedAt: 1,
+        birthId,
+        cpuPercent: 0,
+        rssBytes: 0,
+        uid: 501,
+        argsMasked: '',
+      }) satisfies MonitorProcess,
+  ),
+});
 
 const scriptEntry = ({ pid }: { readonly pid: number }): LedgerRow => ({
   spawnId: `script-${pid}`,
@@ -190,7 +215,14 @@ describe('the port kind, live verbs', () => {
   it('blocks Stop while a stop is waiting to run', () => {
     useAppStore.setState({
       monitorPendingStops: {
-        4100: { pid: 4100, spawnId: null, name: 'node', startedAt: 1, endsAt: 5001 },
+        4100: {
+          pid: 4100,
+          birthId: null,
+          spawnId: null,
+          name: 'node',
+          startedAt: 1,
+          endsAt: 5001,
+        },
       },
     });
 
@@ -243,7 +275,9 @@ describe('Stop and Force stop', () => {
 
     await waitOut();
 
-    expect(callsTo('monitor_stop')).toEqual([['monitor_stop', { pid: 4100, force: false }]]);
+    expect(callsTo('monitor_stop')).toEqual([
+      ['monitor_stop', { pid: 4100, force: false, birthId: null }],
+    ]);
     expect(useAppStore.getState().monitorPendingStops).toEqual({});
     expect(useAppStore.getState().monitorStopping).toEqual({});
     expect(useAppStore.getState().monitorLastStop?.name).toBe('node');
@@ -268,7 +302,9 @@ describe('Stop and Force stop', () => {
     await useAppStore.getState().stopNow({ pid: 4100 });
     await waitOut();
 
-    expect(callsTo('monitor_stop')).toEqual([['monitor_stop', { pid: 4100, force: false }]]);
+    expect(callsTo('monitor_stop')).toEqual([
+      ['monitor_stop', { pid: 4100, force: false, birthId: null }],
+    ]);
   });
 
   it('keeps one wait per process when Stop is chosen twice', async () => {
@@ -292,7 +328,9 @@ describe('Stop and Force stop', () => {
     await bound({ facts: OWNED }).run({ actionId: 'port.stop', env: env() });
     await waitOut();
 
-    expect(callsTo('monitor_stop')).toEqual([['monitor_stop', { pid: 6200, force: false }]]);
+    expect(callsTo('monitor_stop')).toEqual([
+      ['monitor_stop', { pid: 6200, force: false, birthId: null }],
+    ]);
   });
 
   it('stops an agent run at once, with no wait', async () => {
@@ -400,8 +438,71 @@ describe('Stop and Force stop', () => {
     await waitOut();
 
     expect(callsTo('monitor_stop').map(([, args]) => args)).toEqual([
-      { pid: 4100, force: false },
-      { pid: 4200, force: false },
+      { pid: 4100, force: false, birthId: null },
+      { pid: 4200, force: false, birthId: null },
+    ]);
+  });
+
+  it('sends the birth id sampled when Stop was chosen, not the one a reused pid has later', async () => {
+    stubStopped();
+    useAppStore.setState({ monitorSnapshot: snapshotWith({ pids: [4100], birthId: 'born-1' }) });
+
+    await bound({ facts: FOREIGN }).run({ actionId: 'port.stop', env: env() });
+    useAppStore.setState({ monitorSnapshot: snapshotWith({ pids: [4100], birthId: 'born-2' }) });
+    await waitOut();
+
+    expect(callsTo('monitor_stop')).toEqual([
+      ['monitor_stop', { pid: 4100, force: false, birthId: 'born-1' }],
+    ]);
+  });
+
+  it('samples the birth id of every member when a group stops', async () => {
+    stubStopped();
+    useAppStore.setState({
+      monitorSnapshot: snapshotWith({ pids: [4100, 4200], birthId: 'born-1' }),
+    });
+    const facts: PortFacts = {
+      port: null,
+      layer: 'goodboy',
+      description: '',
+      group: {
+        key: 'session:1',
+        title: 'Cascadia',
+        members: [
+          { pid: 4100, spawnId: null, name: 'node' },
+          { pid: 4200, spawnId: null, name: 'vite' },
+        ],
+      },
+    };
+
+    await bound({ facts }).run({ actionId: 'port.stopAll', env: env() });
+    useAppStore.setState({ monitorSnapshot: snapshotWith({ pids: [4100, 4200], birthId: 'x' }) });
+    await waitOut();
+
+    expect(callsTo('monitor_stop').map(([, args]) => args)).toEqual([
+      { pid: 4100, force: false, birthId: 'born-1' },
+      { pid: 4200, force: false, birthId: 'born-1' },
+    ]);
+  });
+
+  it('carries the sampled birth id into a Goodboy row that falls back to its process', async () => {
+    stubStoryInvoke({
+      monitor_snapshot: EMPTY_SNAPSHOT,
+      process_ledger_list: [scriptEntry({ pid: 6200 })],
+      monitor_stop: { outcome: 'stopped', reason: null },
+    });
+    useAppStore.setState({
+      monitorLedger: [scriptEntry({ pid: 6200 })],
+      scriptRuns: {},
+      monitorSnapshot: snapshotWith({ pids: [6200], birthId: 'born-9' }),
+    });
+
+    await bound({ facts: OWNED }).run({ actionId: 'port.stop', env: env() });
+    useAppStore.setState({ monitorSnapshot: snapshotWith({ pids: [6200], birthId: 'x' }) });
+    await waitOut();
+
+    expect(callsTo('monitor_stop')).toEqual([
+      ['monitor_stop', { pid: 6200, force: false, birthId: 'born-9' }],
     ]);
   });
 

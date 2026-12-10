@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 
-import { describe, expect, it } from 'vitest';
-import { act, renderHook } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, renderHook } from '@testing-library/react';
+import { registerEscapeLayer } from '@goodboy/ui';
 import { useListSelection } from './index';
 
 const IDS = ['a', 'b', 'c', 'd'] as const;
@@ -82,7 +83,24 @@ describe('useListSelection', () => {
     act(() => result.current.selectAll());
     expect(result.current.selectedIds).toEqual(['a', 'b', 'c', 'd']);
 
-    act(() => result.current.containerProps.onKeyDown(key({ key: 'Escape' })));
+    fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });
+    expect(result.current.hasSelection).toBe(false);
+  });
+
+  it('closes a menu open above the selection first and clears the selection on the next Escape', () => {
+    const { result } = setup();
+    const onCloseMenu = vi.fn();
+
+    act(() => result.current.selectAll());
+    const unregister = registerEscapeLayer(onCloseMenu);
+    fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });
+
+    expect(onCloseMenu).toHaveBeenCalledTimes(1);
+    expect(result.current.selectedIds).toEqual(['a', 'b', 'c', 'd']);
+
+    unregister();
+    fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });
+
     expect(result.current.hasSelection).toBe(false);
   });
 
@@ -101,7 +119,7 @@ describe('useListSelection', () => {
   it('does nothing on Escape when nothing is selected', () => {
     const { result } = setup();
 
-    act(() => result.current.containerProps.onKeyDown(key({ key: 'Escape' })));
+    fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' });
 
     expect(result.current.hasSelection).toBe(false);
   });

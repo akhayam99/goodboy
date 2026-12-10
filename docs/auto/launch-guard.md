@@ -123,7 +123,10 @@ retry. The `readHostChanges` port (`launchGuard/readHostChanges.ts`) lists the
 paths between the host's branch head (`worktreeRemoteHead`) and the commit to
 push, or, when the branch or its head is not local, from the merge base with the
 mount's base (`worktreeDiffFromMergeBase`, a three dot `worktree_diff_range`,
-`origin/<base>` first), and returns the patch. A gated path holds with `so
+`origin/<base>` first), and returns the patch. `baseBranchReaderOf` gives the base
+set on the mount or its project, else the default branch the repository names in
+`origin/HEAD`; with neither, the push holds. The Lead edit port does not use that
+fallback: in your own folder it still refuses when no base is set. A gated path holds with `so
 nothing was pushed`; an unreadable list holds with the error and a retry. The
 pull request path runs the same check (`hostChangeRefusalOf`).
 

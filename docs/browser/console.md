@@ -72,6 +72,19 @@ page's `unhandledrejection` listeners once and a handled one raises none. The
 page does get a new promise object, which a page that compares or subclasses
 it can see.
 
+Heavy web apps stay untouched by the hooks:
+
+- The script reads a `fetch` body only when the answer declares a size of at
+  most 1 million bytes and is not wasm, `octet-stream`, `event-stream`, audio,
+  video, image or font. A `blob:` or `data:` request and a worker scope are
+  not wrapped.
+- `WebSocket` and `EventSource` are proxies of the native constructors, so
+  `instanceof`, `prototype` and the static constants stay the page's own.
+- Every hook runs inside a guard and falls back to the original, so a fault in
+  the script never reaches the page.
+- `console::HOOK_SKIPPED_HOSTS` lists hosts where the whole script returns
+  early. It is empty by default; a host that breaks under the hooks goes there.
+
 ### The app's own noise
 
 Rust drops what the app's injected scripts say (`console::is_app_noise`): a

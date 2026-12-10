@@ -7,9 +7,22 @@ export const runUndoMerge = async (): Promise<boolean> => {
   if (outcome === null) {
     return false;
   }
-  const result = await undoMergeCallMeetings({ outcome });
+  let current = outcome;
+  const result = await undoMergeCallMeetings({
+    outcome,
+    onMoveUndone: () => {
+      const undone = { ...outcome, isMoveUndone: true };
+      if (useMergeUndoStore.getState().outcome === current) {
+        useMergeUndoStore.setState({ outcome: undone });
+      }
+      current = undone;
+    },
+  });
   if (!result.isOk) {
     return false;
+  }
+  if (useMergeUndoStore.getState().outcome !== current) {
+    return true;
   }
   useMergeUndoStore.setState({ outcome: null });
   useAppStore.getState().openDrawer({

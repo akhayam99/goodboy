@@ -139,7 +139,7 @@ beforeEach(() => {
     storageDeletingArtifacts: {},
     markStorageArtifactOpened: vi.fn(async () => undefined),
     keepStorageArtifact: vi.fn(async () => undefined),
-    deleteStorageArtifacts: vi.fn(async () => ({ deleted: 1, failed: [] })),
+    deleteStorageArtifacts: vi.fn(async () => ({ deleted: 1, skipped: [], failed: [] })),
     storageStats: {
       databaseBytes: 187 * 1024 ** 2,
       archivedSessionCount: 41,
@@ -378,6 +378,7 @@ describe('StoragePage', () => {
     expect(state.removeStorageFolders).toHaveBeenCalledWith({
       paths: [safeIdle.path],
       mode: 'safe',
+      isSkippingKept: true,
     });
   });
 
@@ -488,7 +489,10 @@ describe('StoragePage', () => {
     const confirm = within(section).getByRole('group', { name: /Delete 1 artifact/ });
     fireEvent.click(within(confirm).getByRole('button', { name: 'Delete' }));
 
-    expect(state.deleteStorageArtifacts).toHaveBeenCalledWith({ ids: [unusedReport.id] });
+    expect(state.deleteStorageArtifacts).toHaveBeenCalledWith({
+      ids: [unusedReport.id],
+      isSkippingKept: true,
+    });
   });
 
   it('asks in a popover before it prunes archived transcripts', async () => {
@@ -554,6 +558,78 @@ describe('StoragePage', () => {
     fireEvent.click(within(confirm).getByRole('button', { name: 'Delete' }));
 
     expect(state.deleteStorageArtifacts).toHaveBeenCalledWith({ ids: [freshPlan.id] });
+  });
+
+  it('drops a selected artifact that moved to Kept and deletes only what is still listed', () => {
+    const view = render(<StoragePage />);
+    const section = screen.getByRole('region', { name: 'Deleted sessions' });
+    fireEvent.click(
+      within(section).getByRole('checkbox', { name: `Select ${unusedReport.title}` }),
+    );
+    fireEvent.click(
+      within(section).getByRole('checkbox', { name: `Select ${openedReport.title}` }),
+    );
+
+    state.storageArtifacts = [
+      { ...unusedReport, keptAt: NOW, keptUntil: null },
+      openedReport,
+      freshPlan,
+    ];
+    view.rerender(<StoragePage />);
+
+    screen.getByRole('toolbar', { name: '1 selected' });
+    fireEvent.click(screen.getByRole('button', { name: 'Delete selected artifacts' }));
+    const confirm = within(section).getByRole('group', { name: /Delete 1 artifact/ });
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Delete' }));
+
+    expect(state.deleteStorageArtifacts).toHaveBeenCalledWith({
+      ids: [openedReport.id],
+      isSkippingKept: true,
+    });
+  });
+
+  it('does not select an artifact again when it comes back to the review list', () => {
+    const view = render(<StoragePage />);
+    const section = screen.getByRole('region', { name: 'Deleted sessions' });
+    fireEvent.click(
+      within(section).getByRole('checkbox', { name: `Select ${unusedReport.title}` }),
+    );
+    state.storageArtifacts = [
+      { ...unusedReport, keptAt: NOW, keptUntil: null },
+      openedReport,
+      freshPlan,
+    ];
+    view.rerender(<StoragePage />);
+
+    state.storageArtifacts = [unusedReport, openedReport, freshPlan];
+    view.rerender(<StoragePage />);
+
+    expect(screen.queryByRole('toolbar', { name: /selected/ })).toBeNull();
+  });
+
+  it('drops a selected folder that was kept and removes only what is still listed', () => {
+    const view = render(<StoragePage />);
+    fireEvent.click(screen.getByRole('checkbox', { name: `Select ${safeIdle.branch}` }));
+    fireEvent.click(screen.getByRole('checkbox', { name: `Select ${recent.branch}` }));
+
+    state.storageFolders = [
+      { ...safeIdle, keptAt: NOW, keptUntil: null },
+      dirty,
+      untracked,
+      recent,
+    ];
+    view.rerender(<StoragePage />);
+
+    const toolbar = screen.getByRole('toolbar', { name: '1 selected' });
+    fireEvent.click(within(toolbar).getByRole('button', { name: 'Remove selected folders' }));
+    const confirm = screen.getByRole('group', { name: /Remove 1 folder/ });
+    fireEvent.click(within(confirm).getByRole('button', { name: 'Remove' }));
+
+    expect(state.removeStorageFolders).toHaveBeenCalledWith({
+      paths: [recent.path],
+      mode: 'safe',
+      isSkippingKept: true,
+    });
   });
 
   describe('storage scope', () => {

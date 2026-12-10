@@ -166,6 +166,7 @@ const SHARED: ReadonlyArray<RetiredName> = [
   { id: 'files-tab', pattern: /\bOpen (?:in )?files\b|\bFiles tab\b/i, use: NAMES.changes },
   { id: 'comments-diff-view', pattern: /\b[Ii]n the (?:Comments|Diff) view\b/, use: NAMES.review },
   { id: 'rebase-in-the-diff', pattern: /\bRebase in the Diff\b/, use: NAMES.branch },
+  { id: 'switch-branch', pattern: /\bSwitch branch\b/, use: NAMES.newBranch },
   { id: 'in-comments-page', pattern: /\bin Comments\b/, use: NAMES.review },
   { id: 'review-replies', pattern: /\bReview replies\b/, use: NAMES.repliesAndCommits },
   { id: 'defaults-page', pattern: /\b(?:in|then|Open) Defaults\b/, use: NAMES.models },

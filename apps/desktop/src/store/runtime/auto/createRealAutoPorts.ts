@@ -17,6 +17,7 @@ import {
 } from '../../../features/worktree/worktree';
 import { worktreeLeadEditApply } from '../../../features/worktree/worktreeLeadEditApply';
 import type { AppStore } from '../../store';
+import { selectMountBaseBranch } from '../../slices/project-mounts/selectors';
 import type { CancelOutcome } from '../../slices/turn/cancelTurnConfirmed';
 import type { SendTurnInput, SendTurnResult } from '../../slices/turn/types';
 import { waitTurnSettledFor } from '../../slices/turn/turnSettled';
@@ -46,7 +47,7 @@ import { publishScribePullRequest } from './publishScribePullRequest';
 import { turnOnRunAutoMerge } from '../reach/turnOnRunAutoMerge';
 import { pushAutoBranch } from './pushAutoBranch';
 import { restoreAutoBackup } from './restoreAutoBackup';
-import { baseBranchReaderOf } from './launchGuard/baseBranchReaderOf';
+import { baseBranchReaderOf, type DefaultBranchReader } from './launchGuard/baseBranchReaderOf';
 import { readHostChanges, type HostChangeReaders } from './launchGuard/readHostChanges';
 import { readRemoteHead, type BranchOfParams, type RemoteHeadReaders } from './readRemoteHead';
 import { makeStartAutoTurn } from './startAutoTurn';
@@ -74,6 +75,7 @@ export type RealAutoPortsDeps = Readonly<{
   worktreeDiffRange: HostChangeReaders['diffRange'];
   worktreeDiffFromMergeBase: HostChangeReaders['diffFromMergeBase'];
   worktreeCommitRange: MakeBranchFactsReadersParams['commitRange'];
+  repoDefaultBaseBranch: DefaultBranchReader;
   worktreeStatus: (params: BranchOfParams) => Promise<Readonly<{ branch: string | null }>>;
   worktreeRemoteHead: RemoteHeadReaders['remoteHeadOf'];
   listLiveRunIds: () => Promise<ReadonlySet<string>>;
@@ -99,6 +101,10 @@ const pickableOf = ({ view }: PickableOfParams): PickableMount => ({
 });
 
 export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
+  const baseBranchOf = baseBranchReaderOf({
+    getState: deps.getState,
+    defaultBranchOf: deps.repoDefaultBaseBranch,
+  });
   const deliveredDeps = {
     sendTurn: deps.sendTurn,
     lookupDeliveryRun: deps.lookupDeliveryRun,
@@ -192,9 +198,10 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
           baseBranch:
             view.worktreePath === null
               ? null
-              : baseBranchReaderOf({ getState: deps.getState })({
+              : selectMountBaseBranch({
+                  state: deps.getState(),
                   sessionId,
-                  worktreePath: view.worktreePath,
+                  path: view.worktreePath,
                 }),
         };
       },
@@ -244,7 +251,7 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
     readCommittedPatch: deps.worktreeDiffRange,
     readHostChanges: readHostChanges({
       readers: {
-        baseBranchOf: baseBranchReaderOf({ getState: deps.getState }),
+        baseBranchOf,
         remoteHeadOf: deps.worktreeRemoteHead,
         diffRange: deps.worktreeDiffRange,
         diffFromMergeBase: deps.worktreeDiffFromMergeBase,
@@ -262,6 +269,7 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
       readBranchFactsOf({
         readers: makeBranchFactsReaders({
           getState: deps.getState,
+          baseBranchOf,
           commitRange: deps.worktreeCommitRange,
         }),
         params,

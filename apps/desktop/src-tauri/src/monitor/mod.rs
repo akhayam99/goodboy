@@ -416,6 +416,22 @@ mod linux {
     }
 }
 
+#[cfg(target_os = "macos")]
+pub(crate) fn birth_id_of(pid: u32) -> Option<String> {
+    let (secs, micros) = crate::proc::signal::process_birth_of(pid)?;
+    Some(micro_birth_id(secs, micros))
+}
+
+#[cfg(target_os = "linux")]
+pub(crate) fn birth_id_of(pid: u32) -> Option<String> {
+    linux::read_process(pid, crate::util::now_millis_u64())?.birth_id
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "linux")))]
+pub(crate) fn birth_id_of(_pid: u32) -> Option<String> {
+    None
+}
+
 pub(crate) fn snapshot() -> Result<MonitorSnapshot, String> {
     collect(&crate::proc::ledger::global().list(), &[])
 }
@@ -450,7 +466,7 @@ mod tests {
     #[test]
     fn the_monitor_commands_reject_with_a_message_error() {
         rejects_with_message_error(monitor_snapshot(None));
-        rejects_with_message_error(stop::monitor_stop(1, false));
+        rejects_with_message_error(stop::monitor_stop(1, false, None));
         rejects_with_message_error(watched::monitor_watched_ports(String::new()));
     }
 

@@ -4,12 +4,16 @@ import {
   parseAnthropicEnvelopeValue,
   type ParseContext,
 } from '../shared/anthropic-envelope-parser';
+import { mcpDiagnosticText } from './mcpDiagnosticText';
+import { mcpFailureNote } from './mcpFailureNote';
+import { mcpFailureOf } from './mcpFailure';
 import { splitRoutingNotice } from './splitRoutingNotice';
 import { parseJsonAllowingControlChars } from '../shared/parseJsonAllowingControlChars';
 
 export type { ParseContext };
 
 const MULTI_REQUEST_TURNS = new WeakSet<ParseContext>();
+const NOTED_MCP_FAILURES = new WeakMap<ParseContext, Set<string>>();
 
 type PayloadTypeParams = {
   readonly value: unknown;
@@ -42,6 +46,41 @@ const singleRequestContext = ({ usage }: SingleRequestParams): ProviderUsage => 
   };
 };
 
+type McpNoteParams = {
+  readonly type: string | undefined;
+  readonly value: unknown;
+  readonly ctx: ParseContext;
+};
+
+const mcpNoteEvents = ({ type, value, ctx }: McpNoteParams): ReadonlyArray<TurnEvent> => {
+  const text = mcpDiagnosticText({ type, value });
+  if (text.length === 0) {
+    return [];
+  }
+  const failure = mcpFailureOf({ text });
+  if (failure === null) {
+    return [];
+  }
+  const key =
+    failure.kind === 'denied'
+      ? `denied:${failure.server ?? ''}:${failure.tool ?? ''}`
+      : `needs_auth:${failure.server}`;
+  const noted = NOTED_MCP_FAILURES.get(ctx) ?? new Set<string>();
+  if (noted.has(key)) {
+    return [];
+  }
+  noted.add(key);
+  NOTED_MCP_FAILURES.set(ctx, noted);
+  return [
+    {
+      kind: 'decision_note',
+      runId: ctx.runId,
+      message: mcpFailureNote({ failure }),
+      at: ctx.now(),
+    },
+  ];
+};
+
 export const parseCursorStreamLine = (
   line: string,
   ctx: ParseContext,
@@ -59,10 +98,13 @@ export const parseCursorStreamLine = (
   if (type === 'tool_call') {
     MULTI_REQUEST_TURNS.add(ctx);
   }
-  const events = splitRoutingNotice({
-    events: parseAnthropicEnvelopeValue({ value: parsed.value, ctx, opts: CURSOR_ENVELOPE }),
-    runId: ctx.runId,
-  });
+  const events = [
+    ...splitRoutingNotice({
+      events: parseAnthropicEnvelopeValue({ value: parsed.value, ctx, opts: CURSOR_ENVELOPE }),
+      runId: ctx.runId,
+    }),
+    ...mcpNoteEvents({ type, value: parsed.value, ctx }),
+  ];
   if (type !== 'result') {
     return events;
   }

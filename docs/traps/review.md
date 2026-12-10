@@ -22,7 +22,7 @@ Writes go through `PullRequestPort` (`ReviewSource.pullRequest`, built per host 
 - the lifecycle writes (`markPrReady`, `mergePr`, `reopenPr`, `convertPrToDraft`, `closePr`) and their refresh, through `PrWriteOptions`;
 - `requestReview`, `editPr`, the reviewer search (`usePullRequestPort({ mountId })`), the create form's reviewer step and the Scribe settle (`work.mountId`).
 
-`refreshMountPr` keeps the known request when a poll of the same branch and repository answers empty.
+When a poll of the same branch and repository answers empty, `refreshMountPr` asks the host for the known request by number (`verifiedPullRequestOf`, `lookupPullRequest`). A request the host reports as closed or merged takes that state. One the host cannot find (`isPullRequestGone`) becomes closed, never a draft or open one. A network error, a rate limit or bad credentials throw, so the old request stays with the error and the next poll asks again. A request already closed or merged is kept without a second question. `refreshMountRequest` drops the answer of a poll that a newer poll of the same mount overtook.
 
 ### `pullRequestViews` is keyed by session and mount
 

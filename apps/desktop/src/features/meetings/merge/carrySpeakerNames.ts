@@ -1,4 +1,4 @@
-import { listMeetingSpeakers, nameMeetingSpeaker } from '@goodboy/db/meetings';
+import { clearMeetingSpeaker, listMeetingSpeakers, nameMeetingSpeaker } from '@goodboy/db/meetings';
 import {
   brandId,
   type MeetingCaptureMove,
@@ -31,19 +31,26 @@ export const carrySpeakerNames = async ({
     ...receipt.keptKeys.map((key) => ({ from: key, to: key })),
   ].filter((pair) => nameOf.has(pair.from) && !taken.has(pair.to));
   const added: string[] = [];
-  for (const pair of wanted) {
-    await nameMeetingSpeaker({
-      db: tauriDatabase,
-      speaker: {
-        id: brandId<MeetingSpeakerId>({ value: crypto.randomUUID() }),
-        meetingId: targetId,
-        speakerKey: pair.to,
-        name: nameOf.get(pair.from) ?? '',
-        createdAt: now,
-        updatedAt: now,
-      },
-    });
-    added.push(pair.to);
+  try {
+    for (const pair of wanted) {
+      await nameMeetingSpeaker({
+        db: tauriDatabase,
+        speaker: {
+          id: brandId<MeetingSpeakerId>({ value: crypto.randomUUID() }),
+          meetingId: targetId,
+          speakerKey: pair.to,
+          name: nameOf.get(pair.from) ?? '',
+          createdAt: now,
+          updatedAt: now,
+        },
+      });
+      added.push(pair.to);
+    }
+  } catch (error) {
+    for (const speakerKey of added) {
+      await clearMeetingSpeaker({ db: tauriDatabase, meetingId: targetId, speakerKey });
+    }
+    throw error;
   }
   return added;
 };

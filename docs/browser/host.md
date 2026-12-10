@@ -10,11 +10,18 @@ The rule lives in `apps/desktop/src-tauri/src/browser/guard.rs` and runs in
 `on_navigation`, in `on_new_window` and before every command that loads an
 address.
 
-- Only `http` and `https` load, plus a typed local file. `javascript:`,
-  `data:`, `blob:`, `file:` and every other scheme are refused.
-- `about:blank` and `about:srcdoc` always pass: they take their creator's
-  origin, so they never make a tab local. A new tab may start on
-  `about:blank`, never on `about:srcdoc`.
+- A page may load `http`, `https`, `blob:`, `data:` and any `about:` page, so
+  heavy web apps can build frames and workers from them. `javascript:`,
+  `file:` and every other scheme are refused, and so is a `blob:` made by the
+  app's own origin. wry hands `on_navigation` only the address, never whether
+  the frame is the top page, so the rule cannot refuse a top-level `data:`
+  jump alone. A typed address or a new tab goes through `may_open`, which
+  takes only `http`, `https` and `about:blank`.
+- An `about:` page takes its creator's origin, so it never makes a tab local.
+  A new tab may start on `about:blank`, never on `about:srcdoc`.
+- Each refusal logs `[browser] navigation_refused` with a reason code
+  (`scheme`, `app_origin`, `blob_app_origin`), the scheme and the host, never
+  the path or query.
 - The app's own origins are refused even on `http`: `tauri://localhost`,
   `http://tauri.localhost` and `https://tauri.localhost` (Windows), every
   scheme Goodboy or Tauri registers (`tauri`, `ipc`, `asset`, `gbframe`,
@@ -37,7 +44,9 @@ address.
 A popup (`window.open`, a link with a target) never becomes a window. When its
 address passes the rule, it opens as a new hidden tab in the opener's session
 and window, which hears `browser://tab-opened` with the tab's facts
-(`openerId` names the opener). Otherwise nothing opens.
+(`openerId` names the opener). A `window.open('about:blank')` opens a blank
+hidden tab too, but the opener still gets no window back, so a later
+`location` change on it goes nowhere. Otherwise nothing opens.
 
 A session holds at most four hidden popups, those still opening included; past
 that a popup is refused with `too-many-popups` in the log. Showing or closing a

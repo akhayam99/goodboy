@@ -36,4 +36,24 @@ describe('findClaims', () => {
 
     expect(findClaims.openTopmost()).toBe(false);
   });
+
+  it('opens the claim that holds the focus, even under a later unscoped claim', () => {
+    const terminal = vi.fn();
+    const page = vi.fn();
+    let hasFocus = true;
+    const releaseTerminal = findClaims.claim({ open: terminal, isFocused: () => hasFocus });
+    const releasePage = findClaims.claim({ open: page });
+
+    expect(findClaims.openFocused()).toBe(true);
+    expect(terminal).toHaveBeenCalledTimes(1);
+    expect(page).not.toHaveBeenCalled();
+
+    hasFocus = false;
+    expect(findClaims.openFocused()).toBe(false);
+    expect(findClaims.openTopmost()).toBe(true);
+    expect(page).toHaveBeenCalledTimes(1);
+
+    releaseTerminal();
+    releasePage();
+  });
 });

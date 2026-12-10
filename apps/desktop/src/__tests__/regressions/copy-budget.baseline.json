@@ -250,7 +250,6 @@
     "features/workspace/components/WorkspaceLauncher/WorkspaceRow.tsx": 1,
     "features/workspace/components/WorkspaceSwitcher/WorkspaceOpenConfirm.tsx": 1,
     "features/workspace/folderFaceCopy.ts": 2,
-    "features/worktree/BranchSwitchPanel/index.tsx": 1,
     "features/workTreeModel/estimateBasis.ts": 1,
     "shared/components/DeletedSessionTag.tsx": 1,
     "shared/components/FolderGitNotice.tsx": 2,

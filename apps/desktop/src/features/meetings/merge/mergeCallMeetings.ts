@@ -1,4 +1,9 @@
-import { listMeetingSpeakers, readMeeting, setMeetingSpan } from '@goodboy/db/meetings';
+import {
+  listMeetingSpeakers,
+  moveMeetingReminders,
+  readMeeting,
+  setMeetingSpan,
+} from '@goodboy/db/meetings';
 import type { MeetingId } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
 import { useAppStore } from '../../../store';
@@ -10,6 +15,7 @@ import { meetingRecorderCommands } from '../../meeting-recorder/meetingRecorderC
 import { carrySpeakerNames } from './carrySpeakerNames';
 import type { MergeOutcome } from './mergeOutcome';
 import { removeEmptySource } from './removeEmptySource';
+import { rollbackMerge } from './rollbackMerge';
 
 type Params = {
   readonly fromMeetingId: MeetingId;
@@ -40,9 +46,16 @@ export const mergeCallMeetings = ({
         fromMeetingId,
         toMeetingId,
       });
+      let addedSpeakerKeys: ReadonlyArray<string> = [];
+      let movedReminderIds: ReadonlyArray<string> = [];
       try {
         const now = Date.now();
-        const addedSpeakerKeys = await carrySpeakerNames({ receipt, sourceSpeakers, now });
+        addedSpeakerKeys = await carrySpeakerNames({ receipt, sourceSpeakers, now });
+        movedReminderIds = await moveMeetingReminders({
+          db: tauriDatabase,
+          fromMeetingId,
+          toMeetingId,
+        });
         await setMeetingSpan({
           db: tauriDatabase,
           meetingId: toMeetingId,
@@ -51,9 +64,18 @@ export const mergeCallMeetings = ({
           now,
         });
         const isSourceRemoved = await removeEmptySource({ source });
-        return { receipt, source, target, sourceSpeakers, addedSpeakerKeys, isSourceRemoved };
+        return {
+          receipt,
+          source,
+          target,
+          sourceSpeakers,
+          addedSpeakerKeys,
+          movedReminderIds,
+          isSourceRemoved,
+          isMoveUndone: false,
+        };
       } catch (error) {
-        await meetingRecorderCommands.undoMove({ receipt });
+        await rollbackMerge({ receipt, addedSpeakerKeys, movedReminderIds });
         throw error;
       }
     },

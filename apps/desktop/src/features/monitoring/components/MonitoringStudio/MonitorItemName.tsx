@@ -1,4 +1,4 @@
-import { cn } from '@goodboy/ui';
+import { Button, Tooltip } from '@goodboy/ui';
 import { formatUptime } from '../../formatUptime';
 import type { MonitorItem } from '../../monitorItem';
 
@@ -22,7 +22,9 @@ export const MonitorItemName = ({ item, now, isTwoLine, toggleLabel, isOpen, onT
   const content = (
     <span className="flex min-w-0 flex-col">
       <span className="flex min-w-0 items-baseline gap-tight">
-        <span className="min-w-0 truncate text-ui text-foreground">{item.name}</span>
+        <Tooltip content={`${item.name} ${item.pid}`}>
+          <span className="min-w-0 truncate text-ui text-foreground">{item.name}</span>
+        </Tooltip>
         {isTwoLine || ports === '' ? null : (
           <span className="shrink-0 tabular-nums text-faint-foreground">{ports}</span>
         )}
@@ -36,18 +38,19 @@ export const MonitorItemName = ({ item, now, isTwoLine, toggleLabel, isOpen, onT
     return <div className="flex min-w-0">{content}</div>;
   }
   return (
-    <button
-      type="button"
+    <Button
+      variant="ghost"
       aria-label={toggleLabel}
       aria-expanded={isOpen === true}
-      className={cn(
-        'flex min-w-0 text-left focus-visible:outline-none',
+      className={[
+        'h-auto min-w-0 justify-start whitespace-normal rounded-none px-0 text-left font-normal',
+        'hover:bg-transparent focus-visible:ring-0 motion-safe:active:scale-100',
         'after:absolute after:inset-0 after:rounded-md after:content-[""]',
         'focus-visible:after:ring-2 focus-visible:after:ring-focus-ring',
-      )}
+      ].join(' ')}
       onClick={onToggle}
     >
       {content}
-    </button>
+    </Button>
   );
 };

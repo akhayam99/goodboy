@@ -60,6 +60,15 @@ describe('PROVIDER_FLAGS', () => {
     expect(idsWhere((id) => providerFlags({ id }).hasCustomEndpoint)).toEqual(['custom']);
   });
 
+  it('reads MCP servers per repository for cursor and per machine for codex', () => {
+    expect(idsWhere((id) => providerFlags({ id }).isMcpPerRepo)).toEqual(['cursor']);
+    expect(idsWhere((id) => providerFlags({ id }).hasMcpPluginServers)).toEqual(['cursor']);
+    expect(idsWhere((id) => providerFlags({ id }).mcpCliName !== null)).toEqual([
+      'cursor',
+      'codex',
+    ]);
+  });
+
   it('sends a command and arguments from the database for agents you run only', () => {
     expect(idsWhere((id) => providerFlags({ id }).hasAcpAgent)).toEqual(['acp']);
   });

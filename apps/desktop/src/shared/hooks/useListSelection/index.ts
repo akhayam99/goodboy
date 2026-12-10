@@ -6,6 +6,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type RefObject,
 } from 'react';
+import { useEscapeLayer } from '@goodboy/ui';
 import { useDragLasso } from '../useDragLasso';
 import { useMultiSelect } from '../useMultiSelect';
 import { useSelectionKeys } from '../useSelectionKeys';
@@ -124,14 +125,13 @@ export const useListSelection = <T extends string>({
     [hasSelection, selectRange, toggle],
   );
 
+  useEscapeLayer(() => {
+    cursorRef.current = null;
+    clear();
+  }, hasSelection);
+
   const onKeyDown = useCallback(
     (event: SelectionKeyEvent) => {
-      if (event.key === 'Escape' && hasSelection) {
-        event.stopPropagation();
-        cursorRef.current = null;
-        clear();
-        return;
-      }
       const isArrow = event.key === 'ArrowDown' || event.key === 'ArrowUp';
       if (!isArrow || !event.shiftKey || !isEnabled) {
         return;
@@ -155,7 +155,7 @@ export const useListSelection = <T extends string>({
       cursorRef.current = next;
       selectRange(next);
     },
-    [clear, hasSelection, isEnabled, orderedIds, selectRange, selected, toggle],
+    [hasSelection, isEnabled, orderedIds, selectRange, selected, toggle],
   );
 
   return {

@@ -127,7 +127,6 @@
   "apps/desktop/src/features/workspace/components/StageBoard/StageBoardCard/index.test.tsx": 1,
   "apps/desktop/src/features/workspace/components/StageBoard/StageBoardCard/useDynamicActions/index.test.ts": 1,
   "apps/desktop/src/features/workspace/components/WorkspaceSwitcher/index.test.tsx": 1,
-  "apps/desktop/src/features/worktree/BranchSwitchPanel/index.test.tsx": 1,
   "apps/desktop/src/shared/components/ProjectLinkList/ProjectGroups.test.tsx": 1,
   "apps/desktop/src/shared/hooks/useChatDefaultModel/index.test.ts": 1,
   "apps/desktop/src/shared/hooks/useOpenSession/index.test.ts": 1,

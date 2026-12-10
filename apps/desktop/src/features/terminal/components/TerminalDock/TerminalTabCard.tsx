@@ -78,7 +78,7 @@ export const TerminalTabCard = ({
         ))}
         {ports.length === 0 ? null : (
           <div className="contents">
-            <dt className="truncate text-muted-foreground">Ports</dt>
+            <dt className="truncate text-muted-foreground">Listening on</dt>
             <dd className="flex min-w-0 flex-wrap items-center gap-1">
               {ports.map((port) => (
                 <PortLinkButton key={port} port={port} sessionId={sessionId} />

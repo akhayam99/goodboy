@@ -572,5 +572,26 @@
     "count": 3,
     "reason": "the 0.54.0 names pass renames eight labels and retires their old names",
     "release": "0.54.0"
+  },
+  {
+    "rule": "ledger-count",
+    "file": "apps/desktop/src/__tests__/regressions/forbidden-patterns.motion-bypass.baseline.json",
+    "count": 1,
+    "reason": "0.56.0 adds the guard that keeps motion in the design system",
+    "release": "0.56.0"
+  },
+  {
+    "rule": "new",
+    "file": "apps/desktop/src/__tests__/regressions/forbidden-patterns.motion-bypass.baseline.json",
+    "count": 227,
+    "reason": "first measure of the motion guard; the ledger only falls from here",
+    "release": "0.56.0"
+  },
+  {
+    "rule": "names-freeze",
+    "file": "apps/desktop/src/__tests__/regressions/names-freeze.lock.json",
+    "count": 3,
+    "reason": "0.56.0 renames Ports to Monitoring and its search, and retires Switch branch",
+    "release": "0.56.0"
   }
 ]

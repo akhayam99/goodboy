@@ -177,7 +177,7 @@ A pull leaves a checkout on a feature branch where it is. A base branch with unc
 
 **Settings › This Mac › Editor, terminal, git › Git** sets how often it checks (Off, 5, 15 or 30 minutes).
 
-⌘K **Pull main in all linked repos** and **Pull <branch> in <repo>** run the same pull. A toast lists each repo with its branch, and the title counts updated, skipped and failed.
+⌘K **Pull the base branch in all linked repos** and **Pull <branch> in <repo>** run the same pull. A toast lists each repo with its branch, and the title counts updated, skipped and failed.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-repo-status-dark.webp">
@@ -221,7 +221,7 @@ See what runs on this Mac, grouped by session, and stop what you don't need.
 
 A summary on top adds up CPU, memory, ports and disk. **Pinned** ports come next, then one group per session with its branch, CPU, memory and the disk its worktree takes, then **Outside Goodboy**, which starts closed. Sort the groups by CPU, Memory, Newest or Name, from the sort control or a summary cell.
 
-A row is one process: its mark, name, up time, CPU, memory and command. The columns that fit stay. A narrow panel drops Up, then Memory, CPU and the command, and Stop moves into the **⋯** menu. Click a name to see its command line. Select rows from their mark to stop several at once.
+A row is one process: its mark, name, up time, CPU, memory and command. The columns that fit stay. A narrow panel drops Up, then Memory, CPU and the command, and Stop moves into the **⋯** menu. Click a name to see its command line. A name or command that does not fit is cut, and its full text shows in a tooltip. Select rows from their mark to stop several at once.
 
 Monitoring keeps your search text, the folds you opened and the scroll position when you leave and come back. From a branch it opens on that branch only, and a link shows every process again.
 
@@ -266,6 +266,7 @@ This part is for contributors and agents who change the feature.
 - Sessions card: `SessionsCard` sits beside the popover, anchored to its trigger. It reads `sessionsCardPhase` from `store/slices/sessions-card/`. `hydrateSessionsCard` runs at boot after `hydrateChangelogSeen`. A saved `shell.sessionsCardClosed` gives `closed`. A fresh install, with no seen release, gives `closed` and saves it best effort. Otherwise the phase is `open`. Opening Sessions calls `closeSessionsCard`, which saves through `commitAfterConfirm` and sets `closed` only after the save. A failed save keeps the card and reports the error, and the next open retries, one save at a time. A read that answers after the close never reopens it. A window that regains focus re-reads the setting, so a close saved elsewhere closes this card too. `SessionsPopover/index.test.tsx` and `store/slices/sessions-card/index.test.ts` cover each case.
 - Monitoring panel: `monitoringDrawerRegistration` renders `LazyMonitoringDrawer`, which loads `MonitoringDrawer` on first open. The drawer draws `MonitoringPane`.
 - Monitoring drawer: `toggleRailTool` toggles the workspace drawer, and `UNSAVED_DRAWER_KINDS` excludes it from saved layouts. The Monitor is a side panel (`DRAWER_KINDS`, `place` row, `rowMin` 180).
+- Cut cells: `MonitorItemName` and `MonitorItemRow` put the name and the command in a `Tooltip`, never a native `title` (`MonitoringPane/index.test.tsx` covers the name).
 - Monitoring signal: `ToolRailFrame` (the tools in the top bar) feeds `toolCountOf` and `portsFactOf` from `monitoringSignalOf` and `monitoringAttentionOf`. The Now chip reads the same two, and the sidebar has no Monitoring signal.
 - Fit columns: `FitColumns` (`packages/ui`) keeps the columns of `MONITOR_COLUMNS` whose minimum widths, gaps and edges fit, and drops the lowest priority first. Every row reads the same set through `FitRow` (`MonitoringPanel.test.tsx` covers 900, 520, 440, 380 and 320).
 - Scan errors: a scan that answers nothing is an error that keeps the old snapshot (`createMonitorRefresh`). `MonitoringPane/index.test.tsx` and `SessionTools/index.test.tsx` cover the pane and rail.

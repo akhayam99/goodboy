@@ -73,7 +73,14 @@ describe('the hot streaks', () => {
 
 describe('the pending stops', () => {
   it('adds one stop for a pid and removes only that pid', () => {
-    const stop = { pid: 7, spawnId: null, name: 'web dev server', startedAt: 1, endsAt: 6 };
+    const stop = {
+      pid: 7,
+      birthId: null,
+      spawnId: null,
+      name: 'web dev server',
+      startedAt: 1,
+      endsAt: 6,
+    };
     const added = withPendingStop({ stop })({ monitorPendingStops: {} });
     expect(added.monitorPendingStops[7]).toEqual(stop);
     const other = { ...stop, pid: 8 };

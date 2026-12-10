@@ -71,7 +71,7 @@ export const MeetingMerge = ({ meetingId }: Props) => {
           placement="inline"
           role="status"
           title={`Same call as ${formatClock({ at: earlier.startAt })}?`}
-          body="Join this transcript to the earlier one. You can undo it."
+          body="Join this transcript to the earlier one."
           actions={
             <>
               <Button

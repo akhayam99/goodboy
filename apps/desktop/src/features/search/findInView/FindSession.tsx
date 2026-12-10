@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { FindBar, useEscapeLayer, appScrollIntoView } from '@goodboy/ui';
+import { FindBar, appScrollIntoView } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
 import { findSummaryOf } from '../../../shared/utils/findSummaryOf';
 import type { ViewFind, ViewFindScope } from '../../../store/slices/search-index/state';
@@ -74,8 +74,6 @@ export const FindSession = ({ viewFind }: Props) => {
   const [resolved, setResolved] = useState<Resolved | null>(null);
   const anchorKey = useRef<string | null>(null);
   const { query, target, scope, startedAt, steps, isTyped, focusSteps } = viewFind;
-
-  useEscapeLayer(stopViewFind);
 
   useEffect(() => {
     let isCancelled = false;

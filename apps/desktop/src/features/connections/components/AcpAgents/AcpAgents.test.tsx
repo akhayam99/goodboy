@@ -10,7 +10,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { listAcpAgents } from '@goodboy/db/acp-agent';
 import {
@@ -62,11 +62,50 @@ const fill = async () => {
 };
 
 describe('Custom agents', () => {
+  it('keeps one action in the head and offers the known agents in the body, then under the list', async () => {
+    await renderSection();
+    const section = screen.getByRole('region', { name: 'Custom agents' });
+    const head = within(section).getByRole('heading', { name: 'Custom agents' }).closest('div');
+    if (head === null) {
+      throw new Error('no head row');
+    }
+    expect(
+      within(head)
+        .getAllByRole('button')
+        .map((button) => button.textContent),
+    ).toEqual(['Add an agent']);
+    const empty = within(section).getByText('No agent of your own yet');
+    const suggestions = within(section).getByRole('group', { name: 'Agents you can add' });
+    expect(empty.compareDocumentPosition(suggestions) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(
+      0,
+    );
+    within(suggestions).getByText('Add one you use:');
+    expect(
+      within(suggestions)
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual(['Add Grok Build', 'Add Droid', 'Add Kimi Code']);
+
+    await userEvent.click(within(suggestions).getByRole('button', { name: 'Add Droid' }));
+    expect(within(section).queryByRole('group', { name: 'Agents you can add' })).toBeNull();
+    expect(within(section).queryByRole('button', { name: 'Add an agent' })).toBeNull();
+    answer = { kind: 'ok', agentName: 'Droid' };
+    await userEvent.click(screen.getByRole('button', { name: 'Test the agent' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Add agent' }));
+
+    await screen.findByText('droid exec --output-format acp');
+    expect(within(section).queryByText('No agent of your own yet')).toBeNull();
+    const rest = within(section).getByRole('group', { name: 'Agents you can add' });
+    expect(
+      within(rest)
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual(['Add Grok Build', 'Add Kimi Code']);
+  });
+
   it('says what it takes, then tests the agent and adds it with its initial as the mark', async () => {
     await renderSection();
-    screen.getByText(
-      'Any agent that speaks the Agent Client Protocol: its command, arguments and name.',
-    );
+    screen.getByText('Any agent that speaks the Agent Client Protocol');
     screen.getByText('No agent of your own yet');
 
     await fill();

@@ -122,7 +122,7 @@ const expectOnSessionHead = (): void => {
   const head = title.closest<HTMLElement>('[data-session-head]');
   expect(head, 'a session tab draws its title in the session head').not.toBeNull();
   expect(titleRowOf(title)?.parentElement?.parentElement).toBe(head);
-  expect(head?.className.split(' ')).toContain('pt-2');
+  expect(head?.closest('[data-session-head-band]')?.className.split(' ')).toContain('py-tight');
   expect(head?.getAttribute('data-head-nav')).toBe('tabs');
   expect(document.querySelector('[data-slot="page-trail"]')).toBeNull();
 };

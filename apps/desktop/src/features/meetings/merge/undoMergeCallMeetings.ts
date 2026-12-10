@@ -3,6 +3,7 @@ import {
   deleteMeetingIfNoCapture,
   ensureMeeting,
   nameMeetingSpeaker,
+  restoreMeetingReminders,
   setMeetingSpan,
 } from '@goodboy/db/meetings';
 import { brandId, type MeetingId } from '@goodboy/types';
@@ -17,12 +18,23 @@ import type { MergeOutcome } from './mergeOutcome';
 
 type Params = {
   readonly outcome: MergeOutcome;
+  readonly onMoveUndone: () => void;
 };
 
 export const undoMergeCallMeetings = ({
   outcome,
+  onMoveUndone,
 }: Params): Promise<CommitResult<{ readonly sourceId: MeetingId }>> => {
-  const { receipt, source, target, sourceSpeakers, addedSpeakerKeys, isSourceRemoved } = outcome;
+  const {
+    receipt,
+    source,
+    target,
+    sourceSpeakers,
+    addedSpeakerKeys,
+    movedReminderIds,
+    isSourceRemoved,
+    isMoveUndone,
+  } = outcome;
   const targetId = brandId<MeetingId>({ value: receipt.toMeetingId });
   return commitAfterConfirm({
     get: useAppStore.getState,
@@ -32,14 +44,23 @@ export const undoMergeCallMeetings = ({
       if (isSourceRemoved) {
         await ensureMeeting({ db: tauriDatabase, meeting: source });
       }
-      try {
-        await meetingRecorderCommands.undoMove({ receipt });
-      } catch (error) {
-        if (isSourceRemoved) {
-          await deleteMeetingIfNoCapture({ db: tauriDatabase, meetingId: source.id });
+      if (!isMoveUndone) {
+        try {
+          await meetingRecorderCommands.undoMove({ receipt });
+        } catch (error) {
+          if (isSourceRemoved) {
+            await deleteMeetingIfNoCapture({ db: tauriDatabase, meetingId: source.id });
+          }
+          throw error;
         }
-        throw error;
+        onMoveUndone();
       }
+      await restoreMeetingReminders({
+        db: tauriDatabase,
+        fromMeetingId: targetId,
+        toMeetingId: source.id,
+        reminderIds: movedReminderIds,
+      });
       for (const speakerKey of addedSpeakerKeys) {
         await clearMeetingSpeaker({ db: tauriDatabase, meetingId: targetId, speakerKey });
       }

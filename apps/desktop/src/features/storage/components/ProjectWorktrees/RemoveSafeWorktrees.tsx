@@ -41,6 +41,7 @@ export const RemoveSafeWorktrees = ({ safe, safeBytes }: Props) => {
       await removeStorageFolders({
         paths: safe.map((track) => track.folder.path),
         mode: 'safe',
+        isSkippingKept: true,
       });
       setIsConfirming(false);
     } catch (error) {

@@ -1,12 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-} from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { ChevronRight } from '@goodboy/ui/icons';
 import { allActionsEntryOf } from '../../allActionsEntryOf';
 import { Divider } from '@goodboy/ui';
@@ -20,7 +12,6 @@ import {
 } from '../../commandList';
 import { levelListOf } from '../../levelListOf';
 import { ASK_KEYS, askEntries } from '../../sources/askEntries';
-import { choiceEntries } from '../../sources/choiceEntries';
 import { useAppStore } from '../../../../store';
 import { readFrecency, recordPaletteUse } from '../../frecencyStorage';
 import { useBrowserEntries } from '../../hooks/useBrowserEntries';
@@ -28,42 +19,23 @@ import { useCommandEntries } from '../../hooks/useCommandEntries';
 import { useListboxCursor } from '../../../../shared/hooks/useListboxCursor';
 import { useNeedsYouEntries } from '../../hooks/useNeedsYouEntries';
 import type { SessionPalette } from '../../hooks/useSessionPalette';
-import { runObjectAction } from '../../../actions/registry';
-import {
-  ALL_CHOICES_ID,
-  type ActionConfirm,
-  type ObjectTarget,
-  type ResolvedAction,
-} from '../../../actions/types';
+import { ALL_CHOICES_ID, type ActionConfirm, type ObjectTarget } from '../../../actions/types';
 import { useActionEnv } from '../../../actions/useActionEnv';
-import { useObjectActions } from '../../../actions/useObjectActions';
 import type { PaletteModeProps } from '../../paletteModeTypes';
-import { verbEntries, type VerbSelectParams } from '../../sources/verbEntries';
 import { hasOwnPreviewOf, paletteBodyLayoutOf, paletteListMaxHeightOf } from './paletteBodyLayout';
-import { liveAgentVerbs, sessionOwnFirst } from '../../sources/liveAgentEntries';
-import type { PaletteEntry, PaletteStep } from '../../types';
+import { sessionOwnFirst } from '../../sources/liveAgentEntries';
+import type { PaletteEntry } from '../../types';
 import { PaletteInputRow } from '../PaletteOverlay/PaletteInputRow';
 import { ScopeChip } from '../PaletteOverlay/ScopeChip';
+import type { CommandsLevel } from './CommandsLevel';
 import { CommandsList } from './CommandsList';
 import { EntryPreview } from './EntryPreview';
 import { PreviewHints } from './PreviewHints';
 import { sessionIdOfScope } from './sessionIdOfScope';
 import { useIsScopeLoaded } from './useIsScopeLoaded';
+import { useCommandVerbs } from './useCommandVerbs';
 import { useScopeInfo } from './useScopeInfo';
 import { VerbConfirm } from './VerbConfirm';
-
-type Level = {
-  readonly target: ObjectTarget | null;
-  readonly title: string;
-  readonly key: string;
-  readonly choicesOf: ResolvedAction | null;
-  readonly step: PaletteStep | null;
-};
-
-type RunVerbParams = {
-  readonly target: ObjectTarget;
-  readonly actionId: string;
-};
 
 type Props = PaletteModeProps & {
   readonly palette: SessionPalette | null;
@@ -99,14 +71,13 @@ export const CommandsBody = ({
   const listboxId = useId();
   const [frecency] = useState(readFrecency);
   const [now] = useState(() => Date.now());
-  const [level, setLevel] = useState<Level | null>(null);
+  const [level, setLevel] = useState<CommandsLevel | null>(null);
   const [filter, setFilter] = useState('');
   const [confirming, setConfirming] = useState<PaletteEntry | null>(null);
 
   const scopeInfo = useScopeInfo(scope);
   const scopeTarget: ObjectTarget | null =
     scope === null || scope.kind === 'workspace' ? null : scope;
-  const scopeActions = useObjectActions({ target: scopeTarget, env });
   const scopeSessionId = sessionIdOfScope({ scope });
   const parentTarget = useMemo<ObjectTarget | null>(
     () =>
@@ -115,8 +86,6 @@ export const CommandsBody = ({
         : null,
     [scope?.kind, scopeSessionId],
   );
-  const parentActions = useObjectActions({ target: parentTarget, env });
-  const levelActions = useObjectActions({ target: level?.target ?? null, env });
   const entries = useCommandEntries();
   const needsYou = useNeedsYouEntries({ isScoped: scopeTarget !== null });
   const askSessionId =
@@ -129,130 +98,25 @@ export const CommandsBody = ({
   const hasWorkspace = useAppStore((state) => state.currentWorkspaceId !== null);
   const isScopeLoaded = useIsScopeLoaded({ scopeSessionId });
   const activePalette = scopeSessionId === null ? null : palette;
-  const liveTarget = scope?.kind === 'agent' ? null : (activePalette?.liveAgent?.target ?? null);
-  const pullRequestTarget =
-    scope?.kind === 'pullRequest' ? null : (activePalette?.pullRequest ?? null);
-  const taskTarget = activePalette?.task ?? null;
-  const taskActions = useObjectActions({ target: taskTarget, env });
-  const liveActions = useObjectActions({ target: liveTarget, env });
-  const pullRequestActions = useObjectActions({ target: pullRequestTarget, env });
 
-  const runVerb = useCallback(
-    ({ target, actionId }: RunVerbParams) => {
-      void runObjectAction({ target, actionId, env });
-    },
-    [env],
-  );
-
-  const scopeVerbs = useMemo(
-    () =>
-      scopeTarget === null
-        ? []
-        : verbEntries({
-            target: scopeTarget,
-            actions: scopeActions.actions,
-            isScope: true,
-            noun: scopeInfo?.noun ?? '',
-            select: ({ action }: VerbSelectParams) =>
-              runVerb({ target: scopeTarget, actionId: action.id }),
-          }),
-    [scopeTarget, scopeActions.actions, scopeInfo?.noun, runVerb],
-  );
-
-  const parentVerbs = useMemo(() => {
-    if (parentTarget === null) {
-      return [];
-    }
-    const scopeLabels = new Set(scopeVerbs.map((entry) => entry.label));
-    return verbEntries({
-      target: parentTarget,
-      actions: parentActions.actions,
-      isScope: false,
-      noun: parentActions.noun ?? '',
-      select: ({ action }: VerbSelectParams) =>
-        runVerb({ target: parentTarget, actionId: action.id }),
-    }).filter((entry) => !scopeLabels.has(entry.label));
-  }, [parentTarget, parentActions.actions, parentActions.noun, scopeVerbs, runVerb]);
-
-  const levelVerbs = useMemo(() => {
-    const target = level?.target ?? null;
-    return target === null
-      ? []
-      : verbEntries({
-          target,
-          actions: levelActions.actions,
-          isScope: false,
-          noun: levelActions.noun ?? '',
-          select: ({ action }: VerbSelectParams) => runVerb({ target, actionId: action.id }),
-        });
-  }, [level, levelActions.actions, levelActions.noun, runVerb]);
-
-  const levelChoices = useMemo(() => {
-    const target = level?.target ?? null;
-    return level === null || level.choicesOf === null || target === null
-      ? []
-      : choiceEntries({
-          target,
-          action: level.choicesOf,
-          select: ({ choice }) => {
-            void runObjectAction({
-              target,
-              actionId: level.choicesOf?.id ?? '',
-              env,
-              choice,
-            });
-          },
-        });
-  }, [level, env]);
-
-  const liveVerbs = useMemo(
-    () =>
-      liveTarget === null || activePalette?.liveAgent == null
-        ? []
-        : liveAgentVerbs({
-            verbs: verbEntries({
-              target: liveTarget,
-              actions: liveActions.actions,
-              isScope: true,
-              noun: liveActions.noun ?? '',
-              select: ({ action }: VerbSelectParams) =>
-                runVerb({ target: liveTarget, actionId: action.id }),
-            }),
-            name: activePalette.liveAgent.role,
-            title: activePalette.liveAgent.name,
-          }),
-    [liveTarget, liveActions.actions, liveActions.noun, activePalette?.liveAgent, runVerb],
-  );
-
-  const pullRequestVerbs = useMemo(
-    () =>
-      pullRequestTarget === null
-        ? []
-        : verbEntries({
-            target: pullRequestTarget,
-            actions: pullRequestActions.actions,
-            isScope: false,
-            noun: 'pull request',
-            select: ({ action }: VerbSelectParams) =>
-              runVerb({ target: pullRequestTarget, actionId: action.id }),
-          }),
-    [pullRequestTarget, pullRequestActions.actions, runVerb],
-  );
-
-  const taskVerbs = useMemo(
-    () =>
-      taskTarget === null
-        ? []
-        : verbEntries({
-            target: taskTarget,
-            actions: taskActions.actions.filter((action) => action.id === 'task.moveTo'),
-            isScope: false,
-            noun: 'issue',
-            select: ({ action }: VerbSelectParams) =>
-              runVerb({ target: taskTarget, actionId: action.id }),
-          }),
-    [taskTarget, taskActions.actions, runVerb],
-  );
+  const {
+    scopeVerbs,
+    parentVerbs,
+    levelVerbs,
+    levelChoices,
+    liveVerbs,
+    pullRequestVerbs,
+    taskVerbs,
+  } = useCommandVerbs({
+    env,
+    scopeTarget,
+    scopeNoun: scopeInfo?.noun ?? '',
+    parentTarget,
+    level,
+    palette: activePalette,
+    isAgentScope: scope?.kind === 'agent',
+    isPullRequestScope: scope?.kind === 'pullRequest',
+  });
 
   const sessionList = useMemo(
     () => (scope?.kind === 'session' ? [...scopeVerbs, ...liveVerbs] : scopeVerbs),

@@ -367,7 +367,6 @@ first-run
 fix-run
 fix-run-question
 fixcomments-list
-foreign-picker
 foreign-stranded
 forms
 frame

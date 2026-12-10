@@ -1,4 +1,5 @@
 import type { LedgerKind } from '@goodboy/core/monitoring';
+import { sampledBirthIdOf } from './sampledBirthIdOf';
 import { STOP_WAIT_MS, withPendingStop, withoutPendingStop } from './pendingStops';
 import { armStopTimer, clearStopTimer } from './stopTimers';
 import type { SliceDeps } from '../../slice-types';
@@ -10,19 +11,20 @@ type RunParams = {
   readonly get: GetFn;
   readonly set: SetFn;
   readonly pid: number;
+  readonly birthId: string | null;
   readonly spawnId: string | null;
   readonly name: string;
 };
 
-const runStop = async ({ get, set, pid, spawnId, name }: RunParams): Promise<void> => {
+const runStop = async ({ get, set, pid, birthId, spawnId, name }: RunParams): Promise<void> => {
   if (spawnId === null) {
-    const result = await get().stopProcess({ pid, isForced: false });
+    const result = await get().stopProcess({ pid, isForced: false, birthId });
     if (result?.outcome === 'stopped') {
       set({ monitorLastStop: { name, at: Date.now() } });
     }
     return;
   }
-  await get().stopGoodboyRow({ spawnId });
+  await get().stopGoodboyRow({ spawnId, birthId });
   const isGone = !(get().monitorSnapshot?.processes ?? []).some((process) => process.pid === pid);
   if (isGone) {
     set({ monitorLastStop: { name, at: Date.now() } });
@@ -37,7 +39,14 @@ export const scheduleStop = ({ set, get }: SliceDeps) => {
       return;
     }
     set(withoutPendingStop({ pid }));
-    await runStop({ get, set, pid, spawnId: pending.spawnId, name: pending.name });
+    await runStop({
+      get,
+      set,
+      pid,
+      birthId: pending.birthId,
+      spawnId: pending.spawnId,
+      name: pending.name,
+    });
   };
 
   return {
@@ -45,16 +54,17 @@ export const scheduleStop = ({ set, get }: SliceDeps) => {
       if (get().monitorPendingStops[pid] !== undefined) {
         return;
       }
+      const birthId = sampledBirthIdOf({ snapshot: get().monitorSnapshot, pid });
       const entry =
         spawnId === null ? undefined : get().monitorLedger.find((row) => row.spawnId === spawnId);
       if (entry !== undefined && AGENT_KINDS.includes(entry.kind)) {
-        await runStop({ get, set, pid, spawnId, name });
+        await runStop({ get, set, pid, birthId, spawnId, name });
         return;
       }
       const startedAt = Date.now();
       set(
         withPendingStop({
-          stop: { pid, spawnId, name, startedAt, endsAt: startedAt + STOP_WAIT_MS },
+          stop: { pid, birthId, spawnId, name, startedAt, endsAt: startedAt + STOP_WAIT_MS },
         }),
       );
       armStopTimer({ pid, delayMs: STOP_WAIT_MS, fire: () => void fire({ pid }) });

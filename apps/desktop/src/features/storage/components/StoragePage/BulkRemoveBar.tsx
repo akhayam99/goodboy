@@ -45,11 +45,11 @@ export const BulkRemoveBar = ({
   const reportError = useAppStore((state) => state.reportError);
   const [isBusy, setIsBusy] = useState(false);
 
-  if (selected.size === 0) {
+  const chosen = folders.filter((folder) => selected.has(folder.path));
+
+  if (chosen.length === 0) {
     return null;
   }
-
-  const chosen = folders.filter((folder) => selected.has(folder.path));
   const withCommits = chosen.filter((folder) => (folder.facts?.localOnlyCommits ?? 0) > 0).length;
   const commitsClause =
     withCommits === 0 ? '' : `, including ${withCommits} with commits that were never pushed`;
@@ -58,7 +58,11 @@ export const BulkRemoveBar = ({
   const onConfirm = async () => {
     setIsBusy(true);
     try {
-      await removeStorageFolders({ paths: chosen.map((folder) => folder.path), mode: 'safe' });
+      await removeStorageFolders({
+        paths: chosen.map((folder) => folder.path),
+        mode: 'safe',
+        isSkippingKept: true,
+      });
       onDone();
     } catch (error) {
       void reportError({ recovery: CHECK_STATE, title: "Couldn't remove the folders", error });
@@ -70,7 +74,7 @@ export const BulkRemoveBar = ({
   return (
     <SelectionBar
       placement="sticky"
-      count={selected.size}
+      count={chosen.length}
       total={total}
       verbs={[
         {

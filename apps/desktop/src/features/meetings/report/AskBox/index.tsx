@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { Button } from '@goodboy/ui';
-import { HintChips } from '../../../shared/components/HintChips';
-import { ModelControlChip } from '../../../shared/components/ModelControlChip';
-import { PromptField } from '../../../shared/components/PromptField';
-import { usePendingAction } from '../../../shared/hooks/usePendingAction';
-import { hintWithChip } from '../../../shared/utils/hintWithChip';
-import { REPORT_HINT_LIMIT } from '../../../shared/utils/REPORT_HINT_CHIPS';
-import { actionIntentOf } from '../../actions/actionIntentOf';
-import { PROVIDER_LABEL } from '../../providers/providerLabel';
-import { prepareReportDisclosureOf } from '../copy/prepareReportDisclosureOf';
-import type { PrepareReportView } from '../hooks/usePrepareReport';
-import { REPORT_COPY } from './reportCopy';
+import { HintChips } from '../../../../shared/components/HintChips';
+import { ModelControlChip } from '../../../../shared/components/ModelControlChip';
+import { PromptField } from '../../../../shared/components/PromptField';
+import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
+import { hintWithChip } from '../../../../shared/utils/hintWithChip';
+import { REPORT_HINT_LIMIT } from '../../../../shared/utils/REPORT_HINT_CHIPS';
+import { actionIntentOf } from '../../../actions/actionIntentOf';
+import { PROVIDER_LABEL } from '../../../providers/providerLabel';
+import { prepareReportDisclosureOf } from '../../copy/prepareReportDisclosureOf';
+import type { PrepareReportView } from '../../hooks/usePrepareReport';
+import { REPORT_COPY } from '../reportCopy';
 
 type Props = {
   readonly prepare: PrepareReportView;
@@ -20,9 +20,12 @@ export const AskBox = ({ prepare }: Props) => {
   const [ask, setAsk] = useState('');
   const { pendingKeys, run } = usePendingAction();
   const write = (): void => {
-    const sent = ask.trim();
-    setAsk('');
-    void prepare.prepare({ hint: sent });
+    const typed = ask;
+    void prepare.prepare({ hint: typed.trim() }).then((isWritten) => {
+      if (isWritten) {
+        setAsk((current) => (current === typed ? '' : current));
+      }
+    });
   };
   return (
     <div data-report-ask="" className="flex min-w-0 flex-col gap-tight">

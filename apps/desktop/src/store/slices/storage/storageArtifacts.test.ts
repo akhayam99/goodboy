@@ -44,6 +44,7 @@ import { keepStorageArtifact } from './keepStorageArtifact';
 import { loadStorageArtifacts } from './loadStorageArtifacts';
 
 const NOW = 200 * STORAGE_DAY_MS;
+const OTHER_ID = 'report-2' as ArtifactId;
 
 const artifact = (overrides: Partial<StorageArtifact>): StorageArtifact => ({
   id: 'report-1' as ArtifactId,
@@ -165,9 +166,25 @@ describe('storage artifact actions', () => {
     );
   });
 
+  it('skips an artifact that was kept after the choice and deletes the rest', async () => {
+    const kept = artifact({ keptAt: Date.now(), keptUntil: null });
+    const other = artifact({ id: OTHER_ID, folder: 'other' });
+    const { state, set, get } = wire([kept, other]);
+
+    const outcome = await deleteStorageArtifacts(
+      set,
+      get,
+    )({ ids: [kept.id, other.id], isSkippingKept: true });
+
+    expect(outcome.skipped).toEqual([kept.id]);
+    expect(outcome.deleted).toBe(1);
+    expect(removeArtifactMirror).toHaveBeenCalledTimes(1);
+    expect(state.storageArtifacts.map((entry) => entry.id)).toEqual([kept.id]);
+  });
+
   it('deletes the copy on disk before the record and reports a failure per artifact', async () => {
     const good = artifact({});
-    const bad = artifact({ id: 'report-2' as ArtifactId, folder: 'broken' });
+    const bad = artifact({ id: OTHER_ID, folder: 'broken' });
     removeArtifactMirror.mockImplementation(async ({ folder }: { readonly folder: string }) => {
       if (folder === 'broken') {
         throw new Error('the saved copy is not a folder');

@@ -99,6 +99,7 @@ export const PaneTitleRow = ({
     {meta != null && meta !== '' ? (
       <div
         data-slot="pane-meta"
+        data-head-folds=""
         className={cn(
           'min-w-0 truncate text-meta text-muted-foreground empty:hidden',
           PANE_RHYTHM.headerMeta,

@@ -1,4 +1,4 @@
-import { FOCUS_RING, MiniTrend, cn } from '@goodboy/ui';
+import { Button, MiniTrend, cn } from '@goodboy/ui';
 
 type Props = {
   readonly label: string;
@@ -27,14 +27,18 @@ export const SummaryCell = ({ label, value, trend, isActive = false, onSelect }:
     );
   }
   return (
-    <button
-      type="button"
+    <Button
+      variant="ghost"
       aria-pressed={isActive}
       aria-label={`Sort by ${label}`}
-      className={cn(FRAME, FOCUS_RING, isActive && 'border-border-strong')}
+      className={cn(
+        FRAME,
+        'h-auto items-stretch justify-start whitespace-normal font-normal',
+        isActive && 'border-border-strong',
+      )}
       onClick={onSelect}
     >
       {content}
-    </button>
+    </Button>
   );
 };

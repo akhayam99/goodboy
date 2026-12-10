@@ -129,10 +129,11 @@ about this session` comes first, opening the Ask pane with the query
   name (every word a word prefix of its label), dimmed with its reason, Enter doing
   nothing. Confirmed verbs swap the list for an InlineConfirm; Archive runs at once
   with Undo.
-- The registry owns a session's Comments, Changes and Open in terminal, so lens rows
+- The registry owns a session's Review, Changes and Open in terminal, so lens rows
   with those names step aside. Lens rows take their labels from the shortcut
-  registry, which reads `NAMES` (`Overview`, `Comments`, `Changes`, `Pull request`);
-  `Review`, `Files`, `Diff` and `Session` still answer as former names.
+  registry, which reads `NAMES` (`Overview`, `Review`, `Changes`, `Pull request`);
+  `Comments`, `Files`, `Diff` and `Session` still answer as former names. A lens
+  named by a noun that is not a place reads in lowercase: **Open running agents**.
 - **Keys.** ↑↓ move; ↵ runs the row (an object row opens it); → opens an object row's
   verbs grouped Open, Act, Copy and export, Danger; ← or Backspace goes back. A verb
   with choices (Change model) opens them as a level. Copy worktree path copies at

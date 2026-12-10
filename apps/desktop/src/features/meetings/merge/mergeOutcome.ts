@@ -6,5 +6,7 @@ export type MergeOutcome = Readonly<{
   target: Meeting;
   sourceSpeakers: ReadonlyArray<MeetingSpeaker>;
   addedSpeakerKeys: ReadonlyArray<string>;
+  movedReminderIds: ReadonlyArray<string>;
   isSourceRemoved: boolean;
+  isMoveUndone: boolean;
 }>;

@@ -21,6 +21,10 @@ import {
 export const dbModuleMock = (stubs: Readonly<Record<string, unknown>> = {}) =>
   createDbMock({ ...storyDbStubs(), ...stubs });
 
+export const writeContextSlotQuietlyModuleMock = () => ({
+  writeContextSlotQuietly: storySpies.writeContextSlotQuietly,
+});
+
 export const olderRunsExportModuleMock = async () => ({
   ...(await vi.importActual<Record<string, unknown>>('@goodboy/db/older-runs-export')),
   listSessionsWithOlderRuns: olderRunsSpies.listSessionsWithOlderRuns,
@@ -217,6 +221,7 @@ export const worktreeModuleMock = () => ({
     storySpies.worktreeBranchHolder({ repoPath, branch }),
   worktreeIsAncestor: vi.fn(async () => true),
   worktreeRemoteHead: vi.fn(async () => ''),
+  repoDefaultBaseBranch: vi.fn(async () => null),
   worktreeDiffRange: vi.fn(async () => ''),
   worktreeCommitRange: vi.fn(async () => []),
 });

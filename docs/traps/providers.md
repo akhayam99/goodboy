@@ -39,6 +39,45 @@ A session worktree keeps its index, `HEAD` and `rebase-merge` in `<repo>/.git/wo
 
 Never use `--force` for a read-only job: it grants shell and write rights.
 
+### A Cursor MCP call needs an allow rule, not a force flag
+
+A headless Cursor run denies every MCP tool call that has no `Mcp(server:tool)`
+allow rule, and the call looks like a sign-in problem. The rules live in the
+per-run config of `cursor_config.rs` (`MCP_READ_ALLOWLIST`, read tools only).
+A new server or tool goes into that table with its test, never behind `--force`.
+A Full access turn passes `--force`, which allows every MCP tool the user ever
+granted, so its config also denies `Mcp(*:*)` (a deny is checked before `--force`
+and beats every allow). Never add a read tool to a Full access run.
+A repository's `.cursor/cli.json` with a `permissions` key replaces our allow and deny arrays, so
+such a run, like a Full access one, gets the seeded sign-ins withdrawn first
+(`Carry::begin`). Seeding writes `goodboy-mcp-origin.json`: it is how a withdrawal tells a
+copied entry from one the user made. Never seed, or leave seeded, for a run the rules cannot gate.
+
+### A Claude deny beats an allow, so MCP is cut by config and by name
+
+No deny pattern can mean "every MCP tool except these", and a user allow rule
+such as `mcp__github` would reach a read-only role if the blanket deny went away.
+`turn_args` therefore loads only a generated config (`--strict-mcp-config`) and
+denies each Figma write tool by name. A new Figma tool goes into `tools` or
+`write_tools` of `mcp_read_allowlist.rs` the day Figma lists it: an unlisted tool
+is in the config but neither allowed nor denied, and in Full access it would run.
+Never add a wildcard allow, and never copy `headers` or `env` into the config.
+
+### The Figma link is a context slot row that is not a slot key
+
+`figma_frame` lives in `context_slots` next to the five `SLOT_KEYS`. `serializeSlotsBudgeted` and the drawer read by key, so they never show it. Write it only with `setSessionFigmaFrame`: `upsertSessionSlot` would add history rows that the Context tab counts.
+
+### A denied Cursor MCP call is not a sign-in failure
+
+Cursor words a denial as `User rejected MCP: <server>-<tool>` although nobody saw a prompt, so Goodboy shows its own wording. Both end a tool call with a refusal, and a lead that guesses says "needs auth" for
+a denial. `mcpFailureOf` (`packages/core/src/providers/cursor`) tells them apart
+and `mcp login` only works for a key in the Cursor `mcp.json`, never for a
+marketplace `plugin-` key.
+
+### Cursor MCP sign-in lives in a folder named after the working directory
+
+`cursor-agent` stores it in `<data dir>/projects/<slug>/mcp-auth.json`. The slug is the real path (symlinks resolved) with every character outside `a-z A-Z 0-9` turned into a dash, runs collapsed and the ends trimmed. When the joined path passes 91 characters it is cut to 83 and gets `-` plus the first 7 hex characters of the SHA-256 of the full path (`project_dir_of` in `cursor_mcp_auth.rs`). A new worktree is a new slug, so `seed` copies the repository's entries before each spawn. The `goodboy-mcp-seed.json` next to the file holds a fingerprint per entry, never a token, to tell a rotated worktree entry from a stale one. An entry with no fingerprint is unknown, not changed: the newer file wins and no baseline is recorded until the two sides agree. `sync_back` never recreates an entry the user deleted from the repository while the worktree entry still matches its seed.
+
 ### A Claude allow rule names a path, never a variable
 
 Claude refuses a Bash command holding a variable, even an allowed one ("A variable in this command can't be checked before it runs"), so a rule names an absolute path, never `$GOODBOY_BIN`. Test a confinement with a command that writes: Claude allows `ls` without a rule.

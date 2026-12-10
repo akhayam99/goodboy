@@ -7,7 +7,7 @@ import type { RemoteHeadReaders } from '../readRemoteHead';
 export type BaseBranchParams = Pick<ReadHostChangesParams, 'sessionId' | 'worktreePath'>;
 
 export type HostChangeReaders = Readonly<{
-  baseBranchOf: (params: BaseBranchParams) => string | null;
+  baseBranchOf: (params: BaseBranchParams) => Promise<string | null>;
   remoteHeadOf: RemoteHeadReaders['remoteHeadOf'];
   diffRange: (params: DiffRangeParams) => Promise<string>;
   diffFromMergeBase: (params: DiffFromMergeBaseParams) => Promise<string>;
@@ -21,11 +21,12 @@ type FromBaseParams = Params & {
   readonly params: ReadHostChangesParams;
 };
 
-const NO_BASE = 'this mount has no base branch, so the files to push cannot be listed';
+const NO_BASE =
+  'this mount has no base branch, so the files to push cannot be listed. Choose one for the folder in the workspace settings';
 
 const fromBaseOf = async ({ readers, params }: FromBaseParams): Promise<string> => {
   const { sessionId, worktreePath, head } = params;
-  const base = readers.baseBranchOf({ sessionId, worktreePath });
+  const base = await readers.baseBranchOf({ sessionId, worktreePath });
   if (base === null) {
     throw new Error(NO_BASE);
   }

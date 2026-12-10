@@ -12,9 +12,8 @@ import type { ArtifactId, SessionId } from '@goodboy/types';
 import { WireframeImportNotice } from '../../../wireframes/components/WireframeImportNotice';
 import { useWireframeImport } from '../../../wireframes/useWireframeImport';
 import { useRowFocusKeys } from '../../../../shared/hooks/useRowFocusKeys';
-import { useListSelection } from '../../../../shared/hooks/useListSelection';
 import { ArtifactBulkBar } from './ArtifactBulkBar';
-import { ArtifactSelectionContext, type ArtifactSelectionValue } from './ArtifactSelectionContext';
+import { ArtifactSelectionContext } from './ArtifactSelectionContext';
 import { useFileDropTarget } from '../../../../shared/hooks/useFileDropTarget';
 import { useAppStore } from '../../../../store';
 import { loadStateOf } from '../../../../shared/lib/loadStateOf';
@@ -35,7 +34,10 @@ import { ArtifactStateGroup } from './ArtifactStateGroup';
 import { ARTIFACTS_GRID_COLUMNS } from './artifactsGridColumns';
 import { ArtifactNewMenu } from './ArtifactNewMenu';
 import { useArtifactParts } from './useArtifactParts';
+import { useArtifactSelection } from './useArtifactSelection';
+import { useBranchGroupFolds } from './useBranchGroupFolds';
 import { useImportReadFailure } from './useImportReadFailure';
+import { visibleBranchRowIdsOf } from '../../visibleBranchRowIdsOf';
 import { NAMES } from '../../../../shared/utils/names';
 
 type Props = {
@@ -101,29 +103,16 @@ export const ArtifactList = ({
   const { openPartsIds, toggleParts } = useArtifactParts();
   const groups = useMemo(() => groupArtifactRows({ rows }), [rows]);
   const isEmptyShown = loadState === 'empty';
-  const listRef = useRef<HTMLDivElement>(null);
-  const storedRows = useMemo(
-    () => rows.filter((row) => row.target.kind === 'artifact' && row.group !== 'deleted'),
-    [rows],
+  const folds = useBranchGroupFolds({ view: branch?.view ?? null, returnRowId });
+  const visibleIds = useMemo(
+    () =>
+      branch !== undefined && branch.groupBy === 'branch'
+        ? visibleBranchRowIdsOf({ view: branch.view, openGroups: folds.openGroups })
+        : null,
+    [branch, folds.openGroups],
   );
-  const selectableIds = useMemo(() => storedRows.map((row) => row.id), [storedRows]);
-  const selection = useListSelection<string>({
-    orderedIds: selectableIds,
-    containerRef: listRef,
-    rowSelector: ARTIFACT_ROW,
-  });
-  const { toggle, selectRange } = selection;
-  const selecting = useMemo<ArtifactSelectionValue>(
-    () => ({
-      isChecked: selection.isSelected,
-      onRowClick: selection.onRowClick,
-      onToggle: ({ id, isRange }) => (isRange ? selectRange(id) : toggle(id)),
-    }),
-    [selection.isSelected, selection.onRowClick, selectRange, toggle],
-  );
-  const selectedArtifactIds = storedRows.flatMap((row) =>
-    row.target.kind === 'artifact' && selection.isSelected(row.id) ? [row.target.artifactId] : [],
-  );
+  const { listRef, selection, selectableIds, selecting, selectedArtifactIds } =
+    useArtifactSelection({ rows, rowSelector: ARTIFACT_ROW, visibleIds });
 
   return (
     <PaneShell page="artifacts">
@@ -222,7 +211,7 @@ export const ArtifactList = ({
                 {branch !== undefined && branch.groupBy === 'branch' ? (
                   <ArtifactBranchList
                     view={branch.view}
-                    returnRowId={returnRowId}
+                    folds={folds}
                     mounts={branch.mounts}
                     sessionId={sessionId}
                     openPartsIds={openPartsIds}

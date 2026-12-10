@@ -48,11 +48,14 @@ config, and published compose ports.
 
 ## Stopping a process
 
-`monitor_stop(pid, force)` (`monitor/stop.rs`) answers
+`monitor_stop(pid, force, birthId)` (`monitor/stop.rs`) answers
 `{ outcome: "stopped" | "still-running" | "refused", reason }`.
 
 1. It refuses pid 1, this app, the processes that started it, a pid whose uid
    is not the app's and a pid missing from a fresh snapshot.
+   It also refuses, with `process-replaced` or `birth-unknown`, when the birth
+   id it reads for the pid right before signalling is not the `birthId` the
+   caller sampled, or is missing on either side. Nothing is signalled then.
 2. It sends SIGTERM (SIGKILL with `force`) and polls for up to 3 seconds; a
    zombie counts as gone. On Windows the same refusals sit in front of
    `TerminateProcess`.
@@ -114,7 +117,7 @@ five cases worth a look, worst first.
 ## Stopping and attention
 
 `scheduleStop` turns a Stop into a `PendingStop` and one timer per pid
-(`stopTimers.ts`). When the 5 seconds end it calls `stopProcess`, or
+(`stopTimers.ts`). It samples the process birth id from the snapshot when Stop is chosen and keeps it in the `PendingStop`; every stop path (single, group, leftovers, force) sends it. When the 5 seconds end it calls `stopProcess`, or
 `stopGoodboyRow` for a process Goodboy started; `cancelStop` and `stopNow`
 end the wait early, and an agent run (turn, chat, planner, summary) skips it.
 `monitorLastStop` is set only once the process is gone from the next snapshot

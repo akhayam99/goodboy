@@ -149,7 +149,7 @@ describe('artifact bulk bar', () => {
 
     fireEvent.click(boxOf(FIRST));
     fireEvent.click(boxOf(THIRD));
-    expect(screen.getByText('2 selected')).not.toBeNull();
+    screen.getByText('2 selected');
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete selected artifacts' }));
     await waitFor(() => expect(statusOf(FIRST)).toBe('discarded'));
@@ -176,9 +176,9 @@ describe('artifact bulk bar', () => {
       throw new Error('the list shows three rows');
     }
     fireEvent.click(top);
-    expect(screen.getByText('1 selected')).not.toBeNull();
+    screen.getByText('1 selected');
     fireEvent.click(bottom, { shiftKey: true });
-    expect(screen.getByText('3 selected')).not.toBeNull();
+    screen.getByText('3 selected');
 
     fireEvent.keyDown(screen.getByTestId('artifact-list'), { key: 'Escape' });
     await waitFor(() => expect(screen.queryByText('3 selected')).toBeNull());
@@ -191,6 +191,6 @@ describe('artifact bulk bar', () => {
     fireEvent.click(boxOf(FIRST));
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Report ${TITLES[SECOND]}`) }));
 
-    expect(screen.getByText('2 selected')).not.toBeNull();
+    screen.getByText('2 selected');
   });
 });

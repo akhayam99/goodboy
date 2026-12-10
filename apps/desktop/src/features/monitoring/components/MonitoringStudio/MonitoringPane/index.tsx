@@ -5,7 +5,6 @@ import {
   ScrollFade,
   SegmentedTabs,
   SelectionBar,
-  cn,
   useScrollMemory,
 } from '@goodboy/ui';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../../shared/components/conceptIcons';
@@ -125,7 +124,8 @@ export const MonitoringPane = ({ model, memoryPrefix }: Props) => {
         <MonitorSelectionContext.Provider value={selection}>
           <FitColumns
             columns={MONITOR_COLUMNS}
-            className={cn('group/select-list gap-section', chosen.length > 0 && 'is-selecting')}
+            isSelecting={chosen.length > 0}
+            className="group/select-list gap-section"
           >
             {model.status === 'loading' ? <MonitoringSkeleton /> : null}
             {model.status === 'failed' ? (
@@ -149,7 +149,7 @@ export const MonitoringPane = ({ model, memoryPrefix }: Props) => {
                 icon={CONCEPT_ICONS.monitoring}
                 tone={CONCEPT_TONE.monitoring}
                 title="Nothing is running."
-                description="Start a script or open a terminal and it shows up here."
+                description="Start a script or open a terminal."
                 size="page"
                 headingLevel={2}
               />

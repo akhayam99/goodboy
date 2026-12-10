@@ -4,6 +4,17 @@ const MAX_HEADER_NAME = 100;
 const MAX_HEADER_VALUE = 1000;
 const BODY_BUDGET = 2000000;
 const MAX_WAITING = 100;
+const MAX_READ_BYTES = 1000000;
+const UNREAD_TYPES = [
+  'wasm',
+  'octet-stream',
+  'event-stream',
+  'audio/',
+  'video/',
+  'image/',
+  'font/',
+];
+const UNTRACKED_PROTOCOLS = ['blob:', 'data:'];
 const START_SLACK = 2;
 const MAX_START_LAG = 100;
 const LOCAL_PROTOCOL = 'gblocal:';
@@ -25,7 +36,6 @@ const IMAGE_ENDINGS = ['.png', '.jpg', '.jpeg', '.gif', '.webp', '.avif', '.svg'
 const ELEMENT_TYPES = { IMG: 'img', SCRIPT: 'script', LINK: 'style', IFRAME: 'doc' };
 const Decoder = window.TextDecoder;
 const reflect = Reflect;
-const protoOf = Object.setPrototypeOf;
 const assign = Object.assign;
 let requestCount = 0;
 const waiting = [];
@@ -377,6 +387,31 @@ const failRequest = (request) => {
   saveRequest(request, 0, answerOf(now(), null, [], null, null));
 };
 
+const isReadable = (headers, declared) => {
+  if (declared === null || declared > MAX_READ_BYTES) {
+    return false;
+  }
+  const type = headerValueOf(headers, 'content-type').toLowerCase();
+  for (let index = 0; index < UNREAD_TYPES.length; index += 1) {
+    if (type.indexOf(UNREAD_TYPES[index]) !== -1) {
+      return false;
+    }
+  }
+  return true;
+};
+
+const isUntracked = (address) => {
+  const text = toText(address).trim().toLowerCase();
+  for (let index = 0; index < UNTRACKED_PROTOCOLS.length; index += 1) {
+    if (text.indexOf(UNTRACKED_PROTOCOLS[index]) === 0) {
+      return true;
+    }
+  }
+  return false;
+};
+
+const isWorkerScope = typeof window.document === 'undefined';
+
 const readCapped = (response, done) =>
   quietly(() => {
     if (typeof Decoder !== 'function' || typeof response.clone !== 'function') {
@@ -418,7 +453,10 @@ const answerFetch = (request, response) => {
   const responseHeaders = headersOf(response.headers);
   const declared = declaredSizeOf(responseHeaders);
   saveRequest(request, status, answerOf(now(), declared, responseHeaders, null, null));
-  if (!isTextType(headerValueOf(responseHeaders, 'content-type'))) {
+  if (
+    !isTextType(headerValueOf(responseHeaders, 'content-type')) ||
+    !isReadable(responseHeaders, declared)
+  ) {
     return;
   }
   readCapped(response, (body, bytes) =>
@@ -464,13 +502,20 @@ const fetchRequestOf = (input, init) => {
 };
 
 const originalFetch = window.fetch;
-if (typeof originalFetch === 'function') {
+if (typeof originalFetch === 'function' && !isWorkerScope) {
   window.fetch = function (input, init) {
     let request = null;
+    let isSkipped = false;
     quietly(() => {
-      request = fetchRequestOf(input, init);
+      isSkipped = isUntracked(addressOfInput(input));
+      if (!isSkipped) {
+        request = fetchRequestOf(input, init);
+      }
     });
     const answer = originalFetch.apply(this, arguments);
+    if (isSkipped || answer == null || typeof answer.then !== 'function') {
+      return answer;
+    }
     return answer.then(
       (response) => {
         quietly(() => {
@@ -482,7 +527,7 @@ if (typeof originalFetch === 'function') {
       },
       (reason) => {
         if (request !== null) {
-          failRequest(request);
+          quietly(() => failRequest(request));
         }
         throw reason;
       },
@@ -520,7 +565,7 @@ const xhrAnswerOf = (xhr) => {
 };
 
 const Request = window.XMLHttpRequest;
-if (typeof Request === 'function' && Request.prototype != null) {
+if (typeof Request === 'function' && Request.prototype != null && !isWorkerScope) {
   const proto = Request.prototype;
   const open = proto.open;
   const send = proto.send;
@@ -546,10 +591,16 @@ if (typeof Request === 'function' && Request.prototype != null) {
     }
     proto.send = function (body) {
       const xhr = this;
-      const request = requests.get(xhr);
+      let request;
+      quietly(() => {
+        request = requests.get(xhr);
+      });
       if (request !== undefined) {
-        requests.delete(xhr);
+        quietly(() => requests.delete(xhr));
         quietly(() => {
+          if (isUntracked(request.address)) {
+            return;
+          }
           request.start = now();
           awaitPhases(request);
           keepRequestBody(request, body);
@@ -575,17 +626,17 @@ const socketAnswerOf = (counts, phase, code) =>
   });
 
 const wrapConstructor = (Native, watch) => {
-  const Wrapped = function () {
-    if (new.target === undefined) {
-      return Native.apply(this, arguments);
-    }
-    const made = reflect.construct(Native, arguments, new.target);
-    quietly(() => watch(made, arguments[0]));
-    return made;
-  };
-  Wrapped.prototype = Native.prototype;
-  protoOf(Wrapped, Native);
-  return Wrapped;
+  if (typeof Proxy !== 'function') {
+    return Native;
+  }
+  const wrapped = new Proxy(Native, {
+    construct(target, args, newTarget) {
+      const made = reflect.construct(target, args, newTarget === wrapped ? target : newTarget);
+      quietly(() => watch(made, args[0]));
+      return made;
+    },
+  });
+  return wrapped;
 };
 
 const NativeSocket = window.WebSocket;

@@ -8,7 +8,7 @@ type Params = {
 
 export const useFindShortcut = ({ onUnclaimed }: Params): void => {
   useShortcut('find.view', () => {
-    if (isTerminalFocused() || findClaims.openTopmost()) {
+    if (findClaims.openFocused() || isTerminalFocused() || findClaims.openTopmost()) {
       return;
     }
     onUnclaimed();

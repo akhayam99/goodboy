@@ -270,11 +270,7 @@ pub(super) fn undo_move(conn: &mut Connection, receipt: &MoveReceipt) -> Result<
             params![receipt.from_meeting_id, now, moved.capture_id],
         )?;
     }
-    for id in receipt
-        .target_capture_ids
-        .iter()
-        .filter(|id| here.contains(id))
-    {
+    for id in here.iter().filter(|id| !ids.contains(id)) {
         shift_segments(&tx, id, -receipt.target_shift_ms)?;
     }
     tx.commit()?;

@@ -52,6 +52,22 @@ and `apps/desktop/src/store/slices/mount-cleanup/`.
   boundary. A goal with no meaningful word falls back to the plain slug. The
   title written later never renames the branch: it lands during the first turn,
   and a switch then would bump the mount revision under running agents.
+- The default branch name is always English, whatever language the goal is in.
+  Before the branch is cut, a goal that is not clearly English (the cheap local
+  check in `isEnglishGoal`: `detectSessionLanguage` answering `en`, or, when it
+  cannot tell, one common English function word such as "the" or "with") goes to
+  the Agent naming task model, the same helper path that names sessions
+  (`runHelperTask` with `runAuxOneShot`, in `resolveEnglishGoalSlug`), which
+  answers a 3 to 5 word English slug. The answer is accepted only as dashed
+  `a-z0-9` words (`parseEnglishSlug`); a ticket id of the goal stays in front.
+  The call has a 3 second budget: a timeout, an error or an answer that is not a
+  slug leaves the local slug above, so a session never waits longer or fails on
+  this. An English goal makes no call. An explicit slug and the task id part
+  are untouched, and a branch that already exists is never renamed. The answer
+  is kept in memory per goal text (`englishSlugCache`, a failure for 60 seconds
+  only), and `sessionBranchNaming` reads it, so the start preview, the Settings
+  preview and the branch cut agree. `createProjectMount`, `forkMount`, the mount
+  preflight and the Settings Branch name preview ask before they read it.
 - A name an agent asks for (`mount fork`, `mount switch --create`) or the New branch form gives goes through the same
   prefix (project, then workspace, then the default). A name that already
   starts with `<prefix>/` stays as it is, `feat/x` becomes `<prefix>/feat-x`

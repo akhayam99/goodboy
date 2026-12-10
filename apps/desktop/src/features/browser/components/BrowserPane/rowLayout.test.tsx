@@ -323,6 +323,7 @@ describe('the browser address row at a narrow pane width', () => {
     fireEvent.click(row.getByRole('button', { name: /^Tax rates/ }));
 
     await screen.findByRole('button', { name: /^Edit address, Tax rates/ });
+    expect(row.queryByRole('button', { name: /^Tax rates/ })).toBeNull();
     row.getByRole('button', { name: /^Checkout/ });
   });
 });
