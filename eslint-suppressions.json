@@ -6560,9 +6560,6 @@
     }
   },
   "apps/desktop/src/shared/components/Toast/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    },
     "@typescript-eslint/naming-convention": {
       "count": 1
     }
