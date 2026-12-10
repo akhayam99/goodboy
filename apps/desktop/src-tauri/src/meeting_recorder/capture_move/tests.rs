@@ -258,6 +258,26 @@ fn an_undo_refuses_once_a_capture_moved_again() {
 }
 
 #[test]
+fn an_undo_shifts_back_a_capture_recorded_into_the_target_after_the_merge() {
+    let fixture = Fixture::new();
+    two_calls(&fixture);
+    let store = fixture.store();
+    let receipt = store
+        .move_captures(&request(HARBORLINE, NORTHWIND))
+        .unwrap();
+    assert_eq!(receipt.target_shift_ms, 390_000);
+    capture(&fixture, "cap-after", NORTHWIND, 900_000, "stopped");
+    line(&fixture, "cap-after", 0, 890_000, None);
+    store.undo_move(&receipt).unwrap();
+    let after: Vec<i64> = lines_of(&fixture, NORTHWIND)
+        .into_iter()
+        .filter(|(capture, _, _)| capture == "cap-after")
+        .map(|(_, start, _)| start)
+        .collect();
+    assert_eq!(after, [500_000]);
+}
+
+#[test]
 fn an_undo_refuses_while_the_target_records() {
     let fixture = Fixture::new();
     two_calls(&fixture);
