@@ -54,9 +54,7 @@ pull request text", with Retry) and the first-lap publish steps. The publish pan
 its children and **Check again** as its action. A page that
 cannot load its list is an `inline` `danger` Notice with `role="alert"`
 (Empty states, state 4), and the startup error screen is the same Notice. The
-sign-in prompt in the chat is `transcript`. Toasts are `floating`: the toast
-card owns only its timer, hover pause and dismiss, and passes its action and a
-ghost dismiss button as the Notice actions. Chat errors in the desktop app go through `formatErrorForHumans`, which
+sign-in prompt in the chat is `transcript`. Toasts are one compact card on `FLOATING_SURFACE`, 12px padding, drawn by `ToastCard` and not by `Notice`: a tone icon and the title on one row with a quiet action and the dismiss button, then the message muted, cut to two lines with the full text in its tooltip. The card owns its timer, hover pause and dismiss. The stack sits in the window's bottom right corner, 16px from each edge, and lifts above a composer only when that composer is under the column. Chat errors in the desktop app go through `formatErrorForHumans`, which
 turns a known provider failure into a sentence and keeps the raw text as the
 detail.
 

@@ -12,6 +12,7 @@ import {
 import { mergedDismissOf } from './mergedDismissOf';
 import { mergedIdsOf } from './mergedIdsOf';
 import { ToastStack } from './ToastStack';
+import { toastLiftOf } from './toastLiftOf';
 import { useToastRight } from './useToastRight';
 import {
   ToastContext,
@@ -237,8 +238,16 @@ export const useToastLift = ({ ref }: { ref: RefObject<HTMLElement | null> }) =>
     }
     const id = crypto.randomUUID();
     const measure = () => {
-      const { top } = el.getBoundingClientRect();
-      setLift({ id, bottom: Math.round(window.innerHeight - top + LIFT_GAP_PX) });
+      const { left, right, top } = el.getBoundingClientRect();
+      setLift({
+        id,
+        bottom: toastLiftOf({
+          viewportWidth: window.innerWidth,
+          viewportHeight: window.innerHeight,
+          composer: { left, right, top },
+          gap: LIFT_GAP_PX,
+        }),
+      });
     };
     measure();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);

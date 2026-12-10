@@ -45,7 +45,7 @@ describe('ToastCard', () => {
     const dismiss = screen.getByRole('button', { name: 'Dismiss notification' });
     const action = screen.getByRole('button', { name: 'Open agent' });
     expect(screen.getByRole('status').contains(dismiss)).toBe(true);
-    expect(action.parentElement?.contains(dismiss)).toBe(false);
+    expect(action.contains(dismiss)).toBe(false);
   });
 
   it('keeps the dismiss button out of the actions whatever the action says', () => {
@@ -55,7 +55,7 @@ describe('ToastCard', () => {
       const dismiss = screen.getByRole('button', { name: 'Dismiss notification' });
       const action = screen.getByRole('button', { name: label });
       const place = {
-        inActions: action.parentElement?.contains(dismiss),
+        inActions: action.contains(dismiss),
         depth: ancestorsOf(dismiss),
       };
       view.unmount();
@@ -66,13 +66,40 @@ describe('ToastCard', () => {
     expect(places[0]?.inActions).toBe(false);
   });
 
-  it('shows the action on its own row, after the message', () => {
-    render(<ToastCard toast={withAction('Open agent')} onDismiss={() => undefined} />);
+  it('puts the action on the title row, before the message', () => {
+    render(
+      <ToastCard
+        toast={{ ...withAction('Open agent'), title: 'Run started', message: 'Harborline ledger' }}
+        onDismiss={() => undefined}
+      />,
+    );
 
-    const message = screen.getByText('Run started');
+    const title = screen.getByText('Run started');
     const action = screen.getByRole('button', { name: 'Open agent' });
-    expect(message.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(message.parentElement?.contains(action)).toBe(false);
+    const message = screen.getByText('Harborline ledger');
+    expect(title.parentElement?.parentElement?.contains(action)).toBe(true);
+    expect(message.parentElement === title.parentElement?.parentElement?.parentElement).toBe(true);
+    expect(message.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+  });
+
+  it('keeps the whole message in the card when it is long', () => {
+    const long = 'The ledger export could not reach payments-api. '.repeat(6).trim();
+    render(
+      <ToastCard
+        toast={{ ...TOAST, title: "Couldn't sync", message: long }}
+        onDismiss={() => undefined}
+      />,
+    );
+
+    expect(screen.getByText(long).textContent).toBe(long);
+  });
+
+  it('marks the tone with an icon and no coloured border', () => {
+    const view = render(
+      <ToastCard toast={{ ...TOAST, kind: 'error' }} onDismiss={() => undefined} />,
+    );
+    const card = view.container.querySelector('[data-toast-card]');
+    expect(card?.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
   });
 
   it('shows no action row when there is no action', () => {

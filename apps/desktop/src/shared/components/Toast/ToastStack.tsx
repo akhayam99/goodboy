@@ -31,13 +31,14 @@ export const ToastStack = ({
 
   return (
     <div
+      data-toast-stack=""
       style={{
         ...(bottom === null ? {} : { bottom }),
         ...(right === TOAST_GUTTER_PX
           ? {}
           : { right, maxWidth: `calc(100vw - ${right + TOAST_GUTTER_PX}px)` }),
       }}
-      className="pointer-events-none fixed bottom-12 right-3 z-toast flex w-[22.5rem] max-w-[calc(100vw-1.5rem)] flex-col gap-2"
+      className="pointer-events-none fixed bottom-4 right-4 z-toast flex w-[22.5rem] max-w-[calc(100vw-2rem)] flex-col gap-2"
     >
       {overflowCount > 0 && (
         <ToastOverflowChip count={overflowCount} onOpen={() => onOpenOverflow({ suppressedIds })} />

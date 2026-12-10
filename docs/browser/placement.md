@@ -84,15 +84,18 @@ cap, and the release place lands before the show, so the page returns at the
 new rect without a reload. The cover goes one frame after the host showed the
 view (`onShown`), and stays if the show fails.
 
-Toasts keep left of the pane and of the Browser page's view (`toastRightOf`),
-so they never sit under a view.
+Toasts sit in the bottom right corner of the window, 16px from the right and
+the bottom, over every panel. Only a Browser page's native view paints above
+the page, so the toasts move left of a native view while one is under that
+corner, and return to the corner when it is not.
 
 ## Under the hood
 
+- Toast corner: `toastRightOf`, `useToastRight`.
 - `createNativePlacement.ts`, `hooks/useNativePlacement` and
   `createOverlayWatch.ts`.
 - Tests: `createNativePlacement.test.ts`, `createOverlayWatch.test.ts`,
   `splitDragCover.test.ts`,
   `keeps_a_page_live_under_a_drag_cover_and_shows_it_at_the_release_place` in
   `registry.rs`, and `BrowserPane/index.test.tsx`.
-- Scene: `browser-pane-cover`, light and dark.
+- Scenes: `browser-pane-cover`, `toast-compact-browser`, light and dark.
