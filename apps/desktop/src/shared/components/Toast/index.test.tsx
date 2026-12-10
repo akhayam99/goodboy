@@ -270,16 +270,17 @@ describe('ToastProvider', () => {
       readonly left: number;
       readonly top: number;
       readonly bottom: number;
+      readonly stackHeight?: number;
     };
 
-    const mountWithView = ({ left, top, bottom }: ViewParams) => {
+    const mountWithView = ({ left, top, bottom, stackHeight = 0 }: ViewParams) => {
       vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
         this: HTMLElement,
       ) {
         if (this.hasAttribute('data-browser-view')) {
           return new DOMRect(left, top, window.innerWidth - left, bottom - top);
         }
-        return new DOMRect(0, 0, 0, 0);
+        return new DOMRect(0, 0, 0, this.hasAttribute('data-toast-stack') ? stackHeight : 0);
       });
       render(
         <ToastProvider>
@@ -302,6 +303,14 @@ describe('ToastProvider', () => {
       mountWithView({ left: 400, top: 0, bottom: window.innerHeight - 300 });
 
       expect(screen.getByRole('status').parentElement?.style.right).toBe('');
+    });
+
+    it('leaves the corner when the real stack is tall enough to reach the view', () => {
+      mountWithView({ left: 400, top: 0, bottom: window.innerHeight - 300, stackHeight: 320 });
+
+      expect(screen.getByRole('status').parentElement?.style.right).toBe(
+        `${window.innerWidth - 400 + 16}px`,
+      );
     });
 
     it('goes to the top right over a full page view and shows only the newest card', () => {

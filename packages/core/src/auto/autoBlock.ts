@@ -326,7 +326,7 @@ export const parseAutoBlock = ({ text }: ParseAutoBlockParams): AutoBlockOutcome
   const slice =
     lastCompleteSlice({ text }) ??
     unclosedSlice({ text }) ??
-    (text.includes(AUTO_BLOCK_OPEN) ? null : trailingBareBlockOf({ text }));
+    (text.includes(AUTO_BLOCK_OPEN) ? null : (trailingBareBlockOf({ text })?.json ?? null));
   if (slice === null) {
     return text.includes(AUTO_BLOCK_OPEN)
       ? invalid({ reason: 'the block is not closed and holds no JSON object' })

@@ -1,4 +1,4 @@
-import { stripControlMarkers } from '@goodboy/core/context';
+import { openQuestionAnswerLineOf, stripControlMarkers } from '@goodboy/core/context';
 import { listTurnEventEntriesForAgent } from '@goodboy/db';
 import type { TurnEvent } from '@goodboy/types';
 import { tauriDatabase } from '../../../shared/lib/db';
@@ -110,7 +110,7 @@ export const transcriptEntriesOf = ({ events }: EventsParams): ReadonlyArray<Tra
         kind: 'words',
         id: `e${index}`,
         who: 'you',
-        text: event.text,
+        text: openQuestionAnswerLineOf({ text: event.text }),
         at: event.at,
       });
       return;

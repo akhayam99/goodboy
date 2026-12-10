@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { toastPlacementOf, type ToastRect } from './toastPlacementOf';
 
-const WINDOW = { viewportWidth: 1280, viewportHeight: 800 };
+const STACK = { bottom: 16, stackHeight: 100, cardHeight: 100 };
+
+const WINDOW = { viewportWidth: 1280, viewportHeight: 800, ...STACK };
 
 const view = (rect: ToastRect): ToastRect => rect;
 
@@ -49,8 +51,26 @@ describe('toastPlacementOf', () => {
 
   it('uses the cover of the view in a very small window', () => {
     const page = view({ left: 0, right: 420, top: 40, bottom: 300 });
-    expect(toastPlacementOf({ viewportWidth: 420, viewportHeight: 300, views: [page] })).toEqual({
+    expect(
+      toastPlacementOf({ ...STACK, viewportWidth: 420, viewportHeight: 300, views: [page] }),
+    ).toEqual({
       kind: 'cover',
+    });
+  });
+
+  it('moves beside a view that only a taller stack or a raised one reaches', () => {
+    const pane = view({ left: 780, right: 1280, top: 96, bottom: 600 });
+    expect(toastPlacementOf({ ...WINDOW, views: [pane] }).kind).toBe('corner');
+    expect(toastPlacementOf({ ...WINDOW, stackHeight: 316, views: [pane] }).kind).toBe('left');
+    expect(toastPlacementOf({ ...WINDOW, bottom: 140, views: [pane] }).kind).toBe('left');
+  });
+
+  it('counts the cards above the view by their real height', () => {
+    const page = view({ left: 64, right: 1212, top: 260, bottom: 800 });
+    expect(toastPlacementOf({ ...WINDOW, cardHeight: 140, views: [page] })).toEqual({
+      kind: 'top',
+      maxCards: 1,
+      isCondensed: false,
     });
   });
 });

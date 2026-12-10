@@ -1,7 +1,15 @@
-import { useEffect, useState } from 'react';
-import { toastPlacementOf, type ToastPlacement, type ToastRect } from '../toastPlacementOf';
+import { useEffect, useRef, useState } from 'react';
+import { TOAST_BASE_HEIGHTS, toastHeightsOf, type ToastHeights } from '../toastHeightsOf';
+import {
+  TOAST_GUTTER_PX,
+  toastPlacementOf,
+  type ToastPlacement,
+  type ToastRect,
+} from '../toastPlacementOf';
 
 const NATIVE_VIEW = '[data-browser-view]';
+
+const STACK = '[data-toast-stack]';
 
 const CORNER: ToastPlacement = { kind: 'corner' };
 
@@ -14,13 +22,20 @@ const rectOf = ({ element }: RectParams): ToastRect => {
   return { left, right, top, bottom };
 };
 
-const placementNow = (): ToastPlacement => {
+type NowParams = ToastHeights & {
+  readonly bottom: number;
+};
+
+const placementNow = ({ bottom, stackHeight, cardHeight }: NowParams): ToastPlacement => {
   const views = [...document.querySelectorAll(NATIVE_VIEW)]
     .map((element) => rectOf({ element }))
     .filter((rect) => rect.right > rect.left && rect.bottom > rect.top);
   return toastPlacementOf({
     viewportWidth: window.innerWidth,
     viewportHeight: window.innerHeight,
+    bottom,
+    stackHeight,
+    cardHeight,
     views,
   });
 };
@@ -34,13 +49,16 @@ const isSame = ({ a, b }: SameParams): boolean => JSON.stringify(a) === JSON.str
 
 type Params = {
   readonly isActive: boolean;
+  readonly bottom: number | null;
 };
 
-export const useToastPlacement = ({ isActive }: Params): ToastPlacement => {
+export const useToastPlacement = ({ isActive, bottom }: Params): ToastPlacement => {
   const [placement, setPlacement] = useState<ToastPlacement>(CORNER);
+  const heightsRef = useRef(TOAST_BASE_HEIGHTS);
 
   useEffect(() => {
     if (!isActive) {
+      heightsRef.current = TOAST_BASE_HEIGHTS;
       setPlacement(CORNER);
       return;
     }
@@ -49,7 +67,7 @@ export const useToastPlacement = ({ isActive }: Params): ToastPlacement => {
     const resizeObserver =
       typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => schedule());
     const watch = (): void => {
-      const next = new Set(document.querySelectorAll(NATIVE_VIEW));
+      const next = new Set(document.querySelectorAll(`${NATIVE_VIEW}, ${STACK}`));
       for (const element of watched) {
         if (!next.has(element)) {
           resizeObserver?.unobserve(element);
@@ -65,7 +83,11 @@ export const useToastPlacement = ({ isActive }: Params): ToastPlacement => {
     };
     const run = (): void => {
       frame = 0;
-      const next = placementNow();
+      heightsRef.current = toastHeightsOf({
+        stack: document.querySelector(STACK),
+        known: heightsRef.current,
+      });
+      const next = placementNow({ ...heightsRef.current, bottom: bottom ?? TOAST_GUTTER_PX });
       setPlacement((current) => (isSame({ a: current, b: next }) ? current : next));
       watch();
     };
@@ -87,7 +109,7 @@ export const useToastPlacement = ({ isActive }: Params): ToastPlacement => {
       mutations.disconnect();
       window.removeEventListener('resize', schedule);
     };
-  }, [isActive]);
+  }, [isActive, bottom]);
 
   return placement;
 };

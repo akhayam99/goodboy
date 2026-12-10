@@ -57,7 +57,10 @@ export const usePlacedRows = ({
     }
     const echoed = echoedOutboxIdsOf({ rows });
     const echoes: ConversationRow[] = claimed
-      .filter((message) => !echoed.has(message.rowId) && message.text.trim() !== '')
+      .filter(
+        (message) =>
+          !echoed.has(message.rowId) && (message.text.trim() !== '' || message.images.length > 0),
+      )
       .map((message) => ({
         kind: 'item',
         key: `claimed-echo-${message.rowId}`,

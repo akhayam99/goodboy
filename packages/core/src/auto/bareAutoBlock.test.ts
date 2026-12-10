@@ -45,4 +45,22 @@ describe('a Lead block written without markers', () => {
   it('does not parse an object that prose follows', () => {
     expect(parseAutoBlock({ text: `${PLAN}\nThat is the plan.` }).kind).toBe('none');
   });
+
+  it('reads the action wherever it sits in the object', () => {
+    const titled = PLAN.replace('"action":"plan",', '').replace(/\}$/, ',"action":"plan"}');
+    expect(parseAutoBlock({ text: titled }).kind).toBe('block');
+    expect(stripControlMarkers(`Plan below.\n${titled}`)).toBe('Plan below.');
+  });
+
+  it('keeps an object that is an example and not a Lead reply', () => {
+    const example = 'Send {"action":"close","id":123} to the endpoint.';
+    expect(stripControlMarkers(example)).toBe(example);
+    expect(stripControlMarkers(`${PLAN}\nThat is the plan.`)).toContain('"action":"plan"');
+    expect(stripControlMarkers('The body is:\n{"action":"close","id":123}')).toContain('"id":123');
+  });
+
+  it('keeps an example beside a block with markers', () => {
+    const text = `<<auto>>${PLAN}<</auto>>\nThe body is {"action":"finish"}`;
+    expect(stripControlMarkers(text)).toContain('"finish"');
+  });
 });

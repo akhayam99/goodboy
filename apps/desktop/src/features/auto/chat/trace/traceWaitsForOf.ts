@@ -1,3 +1,4 @@
+import { traceIsSettledOkOf } from './traceIsSettledOkOf';
 import type { TraceNode } from './traceTypes';
 
 type Params = {
@@ -10,7 +11,10 @@ export const traceWaitsForOf = ({ node, all }: Params): string | null => {
     return null;
   }
   const earlier = all.filter(
-    (other) => other.isNumbered && other.step.number < node.step.number && other.state !== 'done',
+    (other) =>
+      other.isNumbered &&
+      other.step.number < node.step.number &&
+      !traceIsSettledOkOf({ node: other, all }),
   );
   const last = Math.max(...earlier.map((other) => other.step.number));
   const names = [

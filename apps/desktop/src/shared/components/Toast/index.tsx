@@ -202,7 +202,7 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
   const liftValue = useMemo(() => ({ setLift }), [setLift]);
   const liftValues = Object.values(lifts);
   const bottom = liftValues.length > 0 ? Math.max(...liftValues) : null;
-  const placement = useToastPlacement({ isActive: toasts.length > 0 });
+  const placement = useToastPlacement({ isActive: toasts.length > 0, bottom });
 
   return (
     <ToastContext.Provider value={value}>

@@ -28,6 +28,7 @@ import { userImagesOf } from '../../runtime/auto/userImagesOf';
 import { deliveredResultsOf } from './deliveredResultsOf';
 import { hiddenChildIdsOf } from './hiddenChildIdsOf';
 import { presentDelegationsOf } from './presentDelegationsOf';
+import { echoTextOf } from './echoTextOf';
 import { noteTextOf } from './noteTextOf';
 import { askTimesOf } from './askTimesOf';
 import { readMessagesOf } from './readMessagesOf';
@@ -103,7 +104,7 @@ const claimedMessagesOf = ({ tree, claimed }: ClaimedParams): ReadonlyArray<Auto
     .map((row) => ({
       rowId: String(row.id),
       createdAt: row.createdAt,
-      text: isUserPayload(row.payload) ? row.payload.text : '',
+      text: echoTextOf({ payload: row.payload }),
       images: userImagesOf({ rows: [row] }),
     }));
 

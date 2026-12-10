@@ -52,6 +52,8 @@ export {
   isOpenQuestionAnswerText,
   isReviewThreadId,
   mergeIntoSlot,
+  openQuestionAnswerBodyOf,
+  openQuestionAnswerLineOf,
   removeFromSlot,
   stripControlMarkers,
   wrapOpenQuestionAnswers,

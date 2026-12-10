@@ -963,6 +963,7 @@ describe('spawnAgent for an Auto agent', () => {
       sessionId: SESSION_ID,
       workspaceId: WS_ID,
       text: GOAL,
+      userText: GOAL,
       origin: 'system',
     });
     expect(sendTurn).not.toHaveBeenCalled();

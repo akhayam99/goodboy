@@ -233,7 +233,7 @@ plan's agents). The trace numbers nothing itself.
   stored).
 - The trace sits where its first agent's batch was launched, as the cards do
   (`traceInsertionOf`), and takes the plan approval line of its replies.
-- While an agent runs, the live row of the dock is the one strip above the composer (`DockLiveLine`). **Open plan** (a settled plan) and **See notes** (notes changed) sit in it as quiet actions before **Show in chat** (`ConversationStop.extras`). Below 32rem of strip width (a container rule, not the window) the three fold into one **More actions** menu; **Stop run** and the state text always stay; when nothing runs, **Notes updated** shows alone (`AutoDockNotes`). A plan that needs approval, a question and the next step keep their own block. It says **Implementer is working, 1 of 3 done**, or **2 agents working, 1 of 10 done** (`traceNowOf`, `autoDockStopOf`) with **Show in chat**
+- While an agent runs, the live row of the dock is the one strip above the composer (`DockLiveLine`). **Open plan** (a settled plan) and **See notes** (notes changed) sit in it as quiet actions before **Show in chat** (`ConversationStop.extras`). Below 32rem of strip width (a container rule, not the window) two or more of them take a second line; **Stop run** stays beside the state text; when nothing runs, **Notes updated** shows alone (`AutoDockNotes`). A plan that needs approval, a question and the next step keep their own block. It says **Implementer is working, 1 of 3 done**, or **2 agents working, 1 of 10 done** (`traceNowOf`, `autoDockStopOf`) with **Show in chat**
   (`ConversationStop.show`, `scrollToTrace`) beside **Stop run**.
 
 ## The dock

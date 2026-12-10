@@ -125,6 +125,23 @@ describe('the message a new Lead was started with', () => {
     expect(textsOf(placed({ rows: [] }).rows)).toEqual([CLAIMED.text]);
   });
 
+  it('shows a claimed message that holds only an image', () => {
+    const image = {
+      id: 'image-1',
+      kind: 'image' as const,
+      fileName: 'totals.png',
+      mimeType: 'image/png',
+      relPath: 'totals.png',
+    };
+    useAppStore.setState({
+      autoTreeViews: {
+        [SESSION]: [{ ...aView({}), claimedMessages: [{ ...CLAIMED, text: '', images: [image] }] }],
+      },
+    });
+
+    expect(placed({ rows: [] }).rows.map((row) => row.key)).toEqual(['claimed-echo-outbox-1']);
+  });
+
   it('shows the echo of a typed message once, not a second copy', () => {
     useAppStore.setState({ autoTreeViews: { [SESSION]: [claimedView()] } });
 

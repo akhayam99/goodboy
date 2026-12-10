@@ -86,8 +86,9 @@ view (`onShown`), and stays if the show fails.
 
 Toasts sit in the bottom right corner of the window, 16px from the right and
 the bottom, over every panel. Only a Browser page's native view paints above
-the page, so `toastPlacementOf` decides from the view alone, never from where
-the toasts sit:
+the page, so `toastPlacementOf` decides from the view and the size of the stack,
+never from where the toasts sit. The size is the tallest one measured since the
+stack opened (`toastHeightsOf`), so a move never changes the next answer:
 
 - No native view under the corner: the corner.
 - A view under it with room for a whole card and both gutters at its left:

@@ -1,8 +1,9 @@
+import { openQuestionAnswerLineOf } from '@goodboy/core/context';
 import type { MessageAttachment } from '@goodboy/types';
 import type { AttachmentStripItem } from '../../../attachments/AttachmentStrip';
 import { pendingMessageLineOf } from '../../../auto/chat/pendingMessageOf';
 import type { QueuedRow } from '../../queuedMessages/queuedRow';
-import type { AutoTreeView } from '../../../../store/slices/auto-view/state';
+import type { AutoPendingMessage, AutoTreeView } from '../../../../store/slices/auto-view/state';
 import type { AgentQueuedTurn } from '../../../../store/slices/agentQueue/types';
 import { directRevealAtOf } from './directRevealAtOf';
 import { NAMES } from '../../../../shared/utils/names';
@@ -21,6 +22,10 @@ const AGENT_SENDING_TEXT = 'Sending now';
 const AGENT_HELD_TEXT = 'Not delivered';
 
 const AGENT_STOPPED_TEXT = 'Sends when you Continue';
+
+const APPROVAL_JOIN_PREFIX = 'approval:';
+
+const PLAN_APPROVED_TEXT = 'Plan approved';
 
 type AutoImageParams = {
   readonly image: MessageAttachment;
@@ -63,7 +68,7 @@ const trayLineOf = ({ turn, isAgentStopped }: TrayRowParams): TrayLine => {
 const trayRowOf = ({ turn, isAgentStopped }: TrayRowParams): QueuedRow => ({
   id: turn.id,
   source: 'agent',
-  content: turn.content,
+  content: openQuestionAnswerLineOf({ text: turn.content }),
   images: turn.attachments
     .filter((attachment) => attachment.mimeType.startsWith('image/'))
     .map((attachment): AttachmentStripItem => ({
@@ -101,6 +106,17 @@ type AutoRowsParams = {
   readonly view: AutoTreeView;
 };
 
+type AutoContentParams = {
+  readonly message: AutoPendingMessage;
+};
+
+const autoContentOf = ({ message }: AutoContentParams): string => {
+  if (message.joinKey?.startsWith(APPROVAL_JOIN_PREFIX) === true) {
+    return PLAN_APPROVED_TEXT;
+  }
+  return message.noteText ?? openQuestionAnswerLineOf({ text: message.text });
+};
+
 const autoRowsOf = ({ view }: AutoRowsParams): ReadonlyArray<QueuedRow> => {
   const line = pendingMessageLineOf({ view });
   return [...view.pendingMessages]
@@ -108,7 +124,7 @@ const autoRowsOf = ({ view }: AutoRowsParams): ReadonlyArray<QueuedRow> => {
     .map((message): QueuedRow => ({
       id: message.rowId,
       source: 'auto',
-      content: message.noteText ?? message.text,
+      content: autoContentOf({ message }),
       images: message.images
         .filter((image) => image.kind === 'image')
         .map((image) => autoImageOf({ image })),

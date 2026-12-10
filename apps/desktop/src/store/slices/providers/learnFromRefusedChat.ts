@@ -4,27 +4,31 @@ import type { ChatTurnOutcome } from '../../../features/conversation/chatTurnOut
 import { resolveChatModel } from '../../../features/conversation/resolveChatModel';
 import { learnFromCliRefusal } from '../turn/learnFromCliRefusal';
 import type { GetFn } from '../turn/types';
-import { accountIdOf } from './accountIdOf';
-import { accountPlanOf } from './accountPlanOf';
+import type { ProviderAccount } from './accountOf';
 
 type Params = {
   readonly get: GetFn;
   readonly providerId: ProviderId;
   readonly modelKey: ModelKey;
+  readonly account: ProviderAccount;
   readonly outcome: ChatTurnOutcome;
 };
 
-export const learnFromRefusedChat = ({ get, providerId, modelKey, outcome }: Params): void => {
+export const learnFromRefusedChat = ({
+  get,
+  providerId,
+  modelKey,
+  account,
+  outcome,
+}: Params): void => {
   const isKnown = MODEL_CATALOGS[providerId].some((candidate) => candidate.key === modelKey);
   if (outcome.status !== 'failed' || !isKnown) {
     return;
   }
-  const state = get();
   learnFromCliRefusal({
     get,
     providerId,
-    accountId: accountIdOf({ providers: state.providers, providerId }),
-    plan: accountPlanOf({ state, providerId }),
+    ...account,
     model: resolveChatModel({ provider: providerId, modelKey }).model,
     message: outcome.error,
   });

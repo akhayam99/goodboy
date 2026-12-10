@@ -39,6 +39,7 @@ Toasts are smaller and sit at the bottom right of the whole window, over the sid
 - Your first message stays in view while the Lead starts, and a session started from a task opens with that task. <!-- gb area=sessions -->
 - The Lead can open images you attach when no project is mounted. <!-- gb area=agents -->
 - The Lead's plan no longer shows as raw text in the chat. <!-- gb area=agents -->
+- Answers that wait for an agent read as plain words above the composer. <!-- gb area=agents -->
 - A model your plan does not include is marked after Chat or Ask tries it, with a clear message in Chat. <!-- gb area=providers -->
 
 ## Goodboy v0.56.1

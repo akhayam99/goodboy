@@ -100,6 +100,10 @@ queue (`store/slices/agentQueue`, used while the root's turn runs).
   with no echo. It never adds a second copy of an echo that exists. A start that
   is refused gives the row back to the queue, and the usual failure and retry
   apply.
+- A claimed row shows only words the user wrote (`echoTextOf`). A row the app
+  wrote for the Lead, such as an approval, draws no echo.
+- The queue shows stored answers as `Answer: ...` (`openQuestionAnswerLineOf`) and
+  an approval row as Plan approved, never the text written for the Lead.
 - A row dropped for another reason (`droppedMessageIds`) keeps its echo where it
   was written. Events from before the ids have no `outboxId` and stay put.
 

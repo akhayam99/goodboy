@@ -26,16 +26,24 @@ export type ToastPlacement =
 type Params = {
   readonly viewportWidth: number;
   readonly viewportHeight: number;
+  readonly bottom: number;
+  readonly stackHeight: number;
+  readonly cardHeight: number;
   readonly views: ReadonlyArray<ToastRect>;
 };
 
-type CornerParams = Pick<Params, 'viewportWidth' | 'viewportHeight'>;
+type CornerParams = Omit<Params, 'views' | 'cardHeight'>;
 
-const cornerOf = ({ viewportWidth, viewportHeight }: CornerParams): ToastRect => ({
+const cornerOf = ({
+  viewportWidth,
+  viewportHeight,
+  bottom,
+  stackHeight,
+}: CornerParams): ToastRect => ({
   left: viewportWidth - TOAST_GUTTER_PX - TOAST_WIDTH_PX,
   right: viewportWidth - TOAST_GUTTER_PX,
-  top: viewportHeight - TOAST_GUTTER_PX - TOAST_FULL_HEIGHT_PX,
-  bottom: viewportHeight - TOAST_GUTTER_PX,
+  top: viewportHeight - bottom - stackHeight,
+  bottom: viewportHeight - bottom,
 });
 
 type UnderParams = {
@@ -52,9 +60,12 @@ const isUnder = ({ view, corner }: UnderParams): boolean =>
 export const toastPlacementOf = ({
   viewportWidth,
   viewportHeight,
+  bottom,
+  stackHeight,
+  cardHeight,
   views,
 }: Params): ToastPlacement => {
-  const corner = cornerOf({ viewportWidth, viewportHeight });
+  const corner = cornerOf({ viewportWidth, viewportHeight, bottom, stackHeight });
   const under = views.filter((view) => isUnder({ view, corner }));
   if (under.length === 0) {
     return { kind: 'corner' };
@@ -65,7 +76,7 @@ export const toastPlacementOf = ({
     return { kind: 'left', right: Math.round(viewportWidth - leftEdge) + TOAST_GUTTER_PX };
   }
   const room = Math.min(...under.map((view) => view.top)) - TOAST_TOP_PX - TOAST_GAP_PX;
-  const fullCount = Math.floor((room + TOAST_GAP_PX) / (TOAST_FULL_HEIGHT_PX + TOAST_GAP_PX));
+  const fullCount = Math.floor((room + TOAST_GAP_PX) / (cardHeight + TOAST_GAP_PX));
   if (fullCount >= 1) {
     return { kind: 'top', maxCards: fullCount, isCondensed: false };
   }
