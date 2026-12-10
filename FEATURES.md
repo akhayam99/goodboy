@@ -259,7 +259,7 @@ See your meetings next to your agents. Goodboy only reads your calendar, and nev
 
 - **Your day and your week**: Calendar in the places rail shows your meetings from today onward on an hour axis, with a line at the time now.
 - **Before a call**: Click a meeting to open it in the drawer beside the week, with its time and its source.
-- **The call chip**: A small window opens over every app, five minutes before a meeting with a call link, and offers to transcribe a call Goodboy hears.
+- **The call chip**: Five minutes before a meeting, Goodboy shows a toast in front or a small window over other apps.
 
 [More on calendar](docs/features/calendar.md)
 

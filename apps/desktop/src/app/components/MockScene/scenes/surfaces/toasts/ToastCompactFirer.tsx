@@ -10,7 +10,7 @@ type Props = {
 };
 
 export const ToastCompactFirer = ({ set }: Props) => {
-  const { showToast, previewNotification } = useToast();
+  const { showToast, previewNotification, showCalendarNotice } = useToast();
   const hasFired = useRef(false);
   useEffect(() => {
     if (hasFired.current) {
@@ -60,12 +60,38 @@ export const ToastCompactFirer = ({ set }: Props) => {
       persist: true,
       action: { label: 'Open agent', onClick: noop },
     });
+    showToast({
+      kind: 'warning',
+      title: 'Export is taking longer',
+      message: 'ledger-core is still waiting on Northwind.',
+      persist: true,
+    });
     previewNotification({
       severity: 'error',
       title: 'Push to payments-api failed',
       message: 'The remote rejected the push.',
       persist: true,
+      action: { label: 'Retry', onClick: noop },
     });
-  }, [set, showToast, previewNotification]);
+    const now = Date.now();
+    showCalendarNotice({
+      key: 'meeting:cascadia-standup',
+      at: now + 2 * 60_000,
+      title: 'Cascadia standup',
+      message: '10:30 · in 2m',
+      onDismiss: noop,
+      action: { label: 'Open event', variant: 'secondary', onClick: noop },
+    });
+    showCalendarNotice({
+      key: 'meeting:harborline-sync',
+      at: now + 42_000,
+      title: 'Harborline sync',
+      message: 'in 42s',
+      context: 'meet.google.com',
+      onDismiss: noop,
+      action: { label: 'Join call', variant: 'primary', onClick: noop },
+      secondaryAction: { label: 'Remind me in 5m', variant: 'ghost', onClick: noop },
+    });
+  }, [set, showToast, previewNotification, showCalendarNotice]);
   return null;
 };

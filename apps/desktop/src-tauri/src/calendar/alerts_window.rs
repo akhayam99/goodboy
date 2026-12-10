@@ -569,6 +569,14 @@ mod tests {
     }
 
     #[test]
+    fn a_reminder_decision_reads_its_flag() {
+        let wire = serde_json::json!({ "key": "soon:1000", "canClose": true, "isReminder": true });
+        let parsed: ChipDecision = serde_json::from_value(wire.clone()).unwrap();
+        assert!(parsed.is_reminder);
+        assert_eq!(serde_json::to_value(&parsed).unwrap(), wire);
+    }
+
+    #[test]
     fn the_height_stays_between_one_row_and_a_short_list() {
         assert_eq!(chip_height(20.0), 48.0);
         assert_eq!(chip_height(132.4), 132.0);

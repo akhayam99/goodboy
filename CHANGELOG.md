@@ -55,6 +55,11 @@ After you update, a short note in the sidebar says where things went, once. Rese
 
 Home buttons now say what they do and to what, such as Open the session, Review branches, Review storage and Write the report.
 
+#### Meeting reminders as toasts
+<!-- gb area=app -->
+
+A meeting about to start now shows as a toast while Goodboy is in front, with Join call when it has a link and a plain reminder when it has none. Over another app, the small window moved to the bottom right corner. These notices stay under the other toasts until you close them, and toasts now enter and leave smoothly.
+
 ### Fixed
 
 - A Sentry error now counts as a new task on Home and in the Tasks badge. <!-- gb area=inbox -->
