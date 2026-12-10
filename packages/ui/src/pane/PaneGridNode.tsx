@@ -46,7 +46,7 @@ export const PaneGridNode = ({
         aria-label={labelOf?.({ id: node.id })}
         data-pane-focused={isFocused ? '' : undefined}
         className={cn(
-          'relative flex min-h-0 min-w-0 flex-col overflow-clip rounded-frame border bg-background',
+          'relative flex min-h-0 min-w-0 flex-1 flex-col overflow-clip rounded-frame border bg-background',
           isFocused ? 'border-focus-ring' : 'border-frame-edge',
         )}
       >
