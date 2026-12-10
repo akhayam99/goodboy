@@ -274,18 +274,11 @@ aria-label={title}>`), so no drawer repeats its name, and a `DrawerFrame` has no
 
 ## Toasts and floating surfaces
 
-### A toast never covers a drawer
+### Toasts and drawers
 
-The stack is 360px wide, its dismiss button pinned to the card's top right (a 28px
-target that does not move with the action's width), the action on its own row.
-
-- Beside a pushing drawer its right edge is the drawer card's left edge minus 12px
-  (`toastRightOf({ mode, drawerWidth, hasNativeView })`, measured from
-  `[data-drawer-card]` while a toast shows).
-- Over an overlay drawer it stays at the right edge above it, except over the
-  browser pane, whose page draws above every toast, so the stack keeps left of it
-  ([browser.md](../browser.md#the-pane)).
-- It lifts above the Ask composer and the transcript reply field (`useToastLift`).
+Toasts sit in the bottom right corner of the window, over a drawer too, and move
+only for a Browser page ([placement.md](../browser/placement.md)). They lift above
+the Ask composer and the transcript reply field (`useToastLift`).
 
 ### Floating surfaces
 
