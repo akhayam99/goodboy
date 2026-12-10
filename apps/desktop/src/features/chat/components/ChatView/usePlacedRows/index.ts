@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import type { IsoDateTime, SessionId } from '@goodboy/types';
+import { leadTaskInsertionOf } from '../leadTaskInsertionOf';
 import { placedRowsOf } from '../placedRowsOf';
 import { useAppStore } from '../../../../../store';
 import type { ConversationRow } from '../../../utils/conversationRows';
@@ -14,6 +15,13 @@ type EchoedParams = {
   readonly rows: ReadonlyArray<ConversationRow>;
 };
 
+type RowParams = {
+  readonly row: ConversationRow;
+};
+
+const isHumanRow = ({ row }: RowParams): boolean =>
+  row.kind === 'item' && (row.item.kind === 'user_text' || row.item.kind === 'handoff');
+
 const echoedOutboxIdsOf = ({ rows }: EchoedParams): ReadonlySet<string> =>
   new Set(
     rows.flatMap((row) =>
@@ -26,10 +34,19 @@ const echoedOutboxIdsOf = ({ rows }: EchoedParams): ReadonlySet<string> =>
 export const usePlacedRows = ({ sessionId, given }: Params): ReturnType<typeof placedRowsOf> => {
   const [rows, insertions] = given;
   const views = useAppStore((state) => state.autoTreeViews?.[sessionId]);
+  const task = useAppStore((state) => state.sessionExternalTasks?.[sessionId]?.[0]);
   return useMemo(() => {
     const claimed = (views ?? []).flatMap((view) => view.claimedMessages ?? []);
     if (claimed.length === 0) {
-      return placedRowsOf({ rows, insertions });
+      const isOpenedByTask =
+        task !== undefined &&
+        (views ?? []).length > 0 &&
+        (views ?? []).every((view) => view.pendingMessages.length === 0) &&
+        !rows.some((row) => isHumanRow({ row }));
+      return placedRowsOf({
+        rows,
+        insertions: isOpenedByTask ? [...insertions, leadTaskInsertionOf({ task })] : insertions,
+      });
     }
     const echoed = echoedOutboxIdsOf({ rows });
     const added: ConversationRow[] = claimed
@@ -59,5 +76,5 @@ export const usePlacedRows = ({ sessionId, given }: Params): ReturnType<typeof p
         },
       ],
     });
-  }, [views, rows, insertions]);
+  }, [views, task, rows, insertions]);
 };

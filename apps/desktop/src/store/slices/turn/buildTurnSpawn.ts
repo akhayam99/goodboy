@@ -37,6 +37,7 @@ import type { RoutedTurn } from './routeTurn';
 import type { LeasedTurn } from './leaseTurnWriter';
 import type { StartedTurn } from './startTurnRun';
 import type { BuiltPrompt } from './buildTurnPrompt';
+import { titleTextOf } from './applyHeuristicTitle/titleTextOf';
 
 type Params = Readonly<{
   set: SetFn;
@@ -309,7 +310,11 @@ export const buildTurnSpawn = async ({ set, get, lease, ctx }: Params) => {
       runs: get().sessionPhaseRuns[sessionId] ?? [],
       agentKindOverride: get().agentKindOverride,
     }) !== null;
-  const titleText = ctx.input.titleSource ?? content;
+  const titleText = titleTextOf({
+    titleSource: ctx.input.titleSource,
+    content,
+    taskTitle: get().sessionExternalTasks[sessionId]?.[0]?.title ?? '',
+  });
   if (isFirstTurn && !isChildOfFanOut && titleText.trim() !== '') {
     void applyHeuristicTitle({
       set,

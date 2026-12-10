@@ -2,7 +2,13 @@
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderHook } from '@testing-library/react';
-import { brandId, type IsoDateTime, type ProviderRunId, type SessionId } from '@goodboy/types';
+import {
+  brandId,
+  type IsoDateTime,
+  type ProviderRunId,
+  type SessionId,
+  type SessionExternalTask,
+} from '@goodboy/types';
 import { aView } from '../../../../auto/testing/autoViewFixtures';
 import {
   importStore,
@@ -34,6 +40,16 @@ const CLAIMED = {
   createdAt: SENT_AT,
   text: 'Retry the failed refunds in ledger-core',
   images: [],
+};
+
+const TASK: SessionExternalTask = {
+  sessionId: SESSION,
+  provider: 'linear',
+  externalId: 'issue-1',
+  identifier: 'HBL-412',
+  title: 'Retried webhooks post a second credit',
+  url: 'https://linear.example/HBL-412',
+  createdAt: new Date(SENT_AT).toISOString() as IsoDateTime,
 };
 
 let useAppStore: StoryStore;
@@ -110,5 +126,38 @@ describe('the message a new Lead was started with', () => {
     useAppStore.setState({ autoTreeViews: { [SESSION]: [aView({})] } });
 
     expect(textsOf(placed({ rows: [] }).rows)).toEqual([]);
+  });
+
+  it('opens a Lead started from a task with the task key and title, once', () => {
+    useAppStore.setState({
+      autoTreeViews: { [SESSION]: [aView({})] },
+      sessionExternalTasks: { [SESSION]: [TASK] },
+    });
+
+    const result = placed({ rows: [] });
+
+    expect(result.insertions.map((insertion) => insertion.key)).toEqual([
+      'lead-task-opening-issue-1',
+    ]);
+  });
+
+  it('shows no task line when a message was typed', () => {
+    useAppStore.setState({
+      autoTreeViews: { [SESSION]: [claimedView()] },
+      sessionExternalTasks: { [SESSION]: [TASK] },
+    });
+
+    expect(placed({ rows: [echoRow] }).insertions.map((insertion) => insertion.key)).toEqual([
+      'claimed-echoes',
+    ]);
+  });
+
+  it('shows no task line when the session has no linked task', () => {
+    useAppStore.setState({
+      autoTreeViews: { [SESSION]: [aView({})] },
+      sessionExternalTasks: { [SESSION]: [] },
+    });
+
+    expect(placed({ rows: [] }).insertions).toEqual([]);
   });
 });

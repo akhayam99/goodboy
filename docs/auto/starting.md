@@ -34,7 +34,8 @@ half-started turn.
 A new Lead is named from what the person wrote. The delivery text opens with the
 artifact ledger, so the title, the generated title and its language read only the
 user rows of the delivery (`userTextOfRows`, passed as `titleSource`). A turn with
-no user row names nothing. An agent already named after the ledger keeps that name:
+no user row takes the title of the task the session is linked to
+(`titleTextOf`), and names nothing when there is none. An agent already named after the ledger keeps that name:
 only a placeholder name is ever replaced, so the person renames it.
 
 A Lead turn reads the session's mounts before it picks its folder
