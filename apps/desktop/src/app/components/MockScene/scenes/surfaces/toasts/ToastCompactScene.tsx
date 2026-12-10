@@ -5,7 +5,7 @@ import { U25_B_TERMINAL_DRAWER_SCENES } from '../../u25/b-terminal-drawer';
 import { BrowserPaneScene } from '../browser/BrowserPaneScene';
 import { ToastCompactFirer, type ToastCompactSet } from './ToastCompactFirer';
 
-export type ToastCompactBackdrop = 'plain' | 'terminal' | 'browser';
+export type ToastCompactBackdrop = 'plain' | 'terminal' | 'browser' | 'browser-page';
 
 type Props = {
   readonly set: ToastCompactSet;
@@ -27,7 +27,8 @@ export const ToastCompactScene = ({ set, backdrop, theme }: Props) => {
   return (
     <>
       {backdrop === 'terminal' ? <TerminalBackdrop /> : null}
-      {backdrop === 'browser' ? <BrowserPaneScene state="page" theme={theme} /> : null}
+      {backdrop === 'browser' ? <BrowserPaneScene state="pane" theme={theme} /> : null}
+      {backdrop === 'browser-page' ? <BrowserPaneScene state="page" theme={theme} /> : null}
       {backdrop === 'plain' ? <main className="h-screen bg-background" /> : null}
       <ToastProvider>
         <ToastCompactFirer set={set} />

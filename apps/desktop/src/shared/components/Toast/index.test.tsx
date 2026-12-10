@@ -262,21 +262,22 @@ describe('ToastProvider', () => {
   });
 
   describe('beside the browser page view', () => {
-    const VIEW_WIDTH = 720;
-
     afterEach(() => {
       vi.restoreAllMocks();
     });
 
-    const mountWithView = ({ top, bottom }: { readonly top: number; readonly bottom: number }) => {
+    type ViewParams = {
+      readonly left: number;
+      readonly top: number;
+      readonly bottom: number;
+    };
+
+    const mountWithView = ({ left, top, bottom }: ViewParams) => {
       vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
         this: HTMLElement,
       ) {
         if (this.hasAttribute('data-browser-view')) {
-          return new DOMRect(window.innerWidth - VIEW_WIDTH, top, VIEW_WIDTH, bottom - top);
-        }
-        if (this.hasAttribute('data-toast-stack')) {
-          return new DOMRect(0, window.innerHeight - 120, 360, 104);
+          return new DOMRect(left, top, window.innerWidth - left, bottom - top);
         }
         return new DOMRect(0, 0, 0, 0);
       });
@@ -289,16 +290,44 @@ describe('ToastProvider', () => {
       show({ kind: 'info', message: 'Copied' });
     };
 
-    it('stops left of a native view that is under the corner, one gutter away', () => {
-      mountWithView({ top: 0, bottom: window.innerHeight });
+    it('stops left of a side pane view when the whole card fits there, one gutter away', () => {
+      mountWithView({ left: 400, top: 0, bottom: window.innerHeight });
 
-      expect(screen.getByRole('status').parentElement?.style.right).toBe(`${VIEW_WIDTH + 16}px`);
+      expect(screen.getByRole('status').parentElement?.style.right).toBe(
+        `${window.innerWidth - 400 + 16}px`,
+      );
     });
 
     it('stays in the corner when the native view is not under it', () => {
-      mountWithView({ top: 0, bottom: window.innerHeight - 300 });
+      mountWithView({ left: 400, top: 0, bottom: window.innerHeight - 300 });
 
       expect(screen.getByRole('status').parentElement?.style.right).toBe('');
+    });
+
+    it('goes to the top right over a full page view and shows only the newest card', () => {
+      mountWithView({ left: 64, top: 100, bottom: window.innerHeight });
+      show({ kind: 'info', message: 'Second' });
+      show({ kind: 'info', message: 'Third' });
+
+      const cards = screen.getAllByRole('status');
+      expect(cards).toHaveLength(1);
+      expect(cards[0]?.textContent).toContain('Third');
+      expect(cards[0]?.parentElement?.style.top).toBe('8px');
+    });
+
+    it('brings a waiting card back when the visible one is dismissed', () => {
+      mountWithView({ left: 64, top: 100, bottom: window.innerHeight });
+      show({ kind: 'info', message: 'Second' });
+
+      fireEvent.click(screen.getByRole('button', { name: 'Dismiss notification' }));
+
+      expect(screen.getByRole('status').textContent).toContain('Copied');
+    });
+
+    it('marks the stack as a cover of the view when not even one card fits above it', () => {
+      mountWithView({ left: 64, top: 20, bottom: window.innerHeight });
+
+      expect(screen.getByRole('status').parentElement?.hasAttribute('data-toast-cover')).toBe(true);
     });
   });
 });

@@ -28,4 +28,5 @@ export const TOAST_COMPACT_SCENES: Readonly<Record<string, ComponentType>> = Obj
   ...entry({ id: 'toast-compact-stacked', set: 'stacked', backdrop: 'plain' }),
   ...entry({ id: 'toast-compact-terminal', set: 'action', backdrop: 'terminal' }),
   ...entry({ id: 'toast-compact-browser', set: 'action', backdrop: 'browser' }),
+  ...entry({ id: 'toast-compact-browser-page', set: 'action', backdrop: 'browser-page' }),
 ]);

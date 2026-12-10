@@ -18,6 +18,7 @@ import type { ToastItem, ToastKind } from './types';
 
 type ToastCardProps = {
   readonly toast: ToastItem;
+  readonly isCondensed?: boolean;
   readonly onDismiss: (params: { id: string }) => void;
 };
 
@@ -38,7 +39,7 @@ const KIND_ICON = {
 const isAssertive = ({ kind }: { kind: ToastKind }): boolean =>
   kind === 'error' || kind === 'warning';
 
-export const ToastCard = ({ toast, onDismiss }: ToastCardProps) => {
+export const ToastCard = ({ toast, isCondensed = false, onDismiss }: ToastCardProps) => {
   const [isShown, setIsShown] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
@@ -106,7 +107,7 @@ export const ToastCard = ({ toast, onDismiss }: ToastCardProps) => {
       >
         <div className="flex min-w-0 flex-wrap items-center gap-tight">
           <Mark size={ICON_SIZE.mark} aria-hidden className={cn('shrink-0', tint.icon)} />
-          <p className="min-w-0 flex-1 basis-32 text-heading text-foreground">
+          <p className="min-w-0 flex-1 basis-32 text-ui text-foreground">
             <TruncatedText lines={hasTitle ? 1 : 2}>{headline}</TruncatedText>
             {toast.count > 1 && (
               <span className="ml-2 text-chip tabular-nums text-muted-foreground">
@@ -138,11 +139,17 @@ export const ToastCard = ({ toast, onDismiss }: ToastCardProps) => {
           />
         </div>
         {hasMessageInBody && (
-          <TruncatedText as="p" lines={2} className="break-words text-meta text-muted-foreground">
+          <TruncatedText
+            as="p"
+            lines={isCondensed ? 1 : 2}
+            className="break-words text-meta text-muted-foreground"
+          >
             {toast.message}
           </TruncatedText>
         )}
-        {hasContext && <p className="truncate text-meta text-faint-foreground">{toast.context}</p>}
+        {hasContext && !isCondensed && (
+          <p className="truncate text-meta text-faint-foreground">{toast.context}</p>
+        )}
       </div>
     </div>
   );

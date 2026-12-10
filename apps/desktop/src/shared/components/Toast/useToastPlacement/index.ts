@@ -1,48 +1,55 @@
 import { useEffect, useState } from 'react';
-import { TOAST_GUTTER_PX, toastRightOf, type ToastRect } from '../toastRightOf';
+import { toastPlacementOf, type ToastPlacement, type ToastRect } from '../toastPlacementOf';
 
 const NATIVE_VIEW = '[data-browser-view]';
 
-const STACK = '[data-toast-stack]';
+const CORNER: ToastPlacement = { kind: 'corner' };
 
-const rectOf = (element: Element): ToastRect => {
+type RectParams = {
+  readonly element: Element;
+};
+
+const rectOf = ({ element }: RectParams): ToastRect => {
   const { left, right, top, bottom } = element.getBoundingClientRect();
   return { left, right, top, bottom };
 };
 
-const measureRight = (): number => {
-  const stack = document.querySelector(STACK);
-  if (stack === null) {
-    return TOAST_GUTTER_PX;
-  }
-  const { top, bottom } = rectOf(stack);
+const placementNow = (): ToastPlacement => {
   const views = [...document.querySelectorAll(NATIVE_VIEW)]
-    .map(rectOf)
+    .map((element) => rectOf({ element }))
     .filter((rect) => rect.right > rect.left && rect.bottom > rect.top);
-  return toastRightOf({ viewportWidth: window.innerWidth, stack: { top, bottom }, views });
+  return toastPlacementOf({
+    viewportWidth: window.innerWidth,
+    viewportHeight: window.innerHeight,
+    views,
+  });
 };
+
+type SameParams = {
+  readonly a: ToastPlacement;
+  readonly b: ToastPlacement;
+};
+
+const isSame = ({ a, b }: SameParams): boolean => JSON.stringify(a) === JSON.stringify(b);
 
 type Params = {
   readonly isActive: boolean;
 };
 
-export const useToastRight = ({ isActive }: Params): number => {
-  const [right, setRight] = useState(TOAST_GUTTER_PX);
+export const useToastPlacement = ({ isActive }: Params): ToastPlacement => {
+  const [placement, setPlacement] = useState<ToastPlacement>(CORNER);
 
   useEffect(() => {
     if (!isActive) {
-      setRight(TOAST_GUTTER_PX);
+      setPlacement(CORNER);
       return;
     }
     let frame = 0;
+    const watched = new Set<Element>();
     const resizeObserver =
       typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => schedule());
-    const watched = new Set<Element>();
     const watch = (): void => {
-      const next = new Set([
-        ...document.querySelectorAll(NATIVE_VIEW),
-        ...document.querySelectorAll(STACK),
-      ]);
+      const next = new Set(document.querySelectorAll(NATIVE_VIEW));
       for (const element of watched) {
         if (!next.has(element)) {
           resizeObserver?.unobserve(element);
@@ -56,21 +63,22 @@ export const useToastRight = ({ isActive }: Params): number => {
         }
       }
     };
-    const measure = (): void => {
+    const run = (): void => {
       frame = 0;
-      setRight(measureRight());
+      const next = placementNow();
+      setPlacement((current) => (isSame({ a: current, b: next }) ? current : next));
       watch();
     };
     function schedule(): void {
       if (frame !== 0) {
         return;
       }
-      frame = requestAnimationFrame(measure);
+      frame = requestAnimationFrame(run);
     }
     const mutations = new MutationObserver(schedule);
     mutations.observe(document.body, { childList: true, subtree: true });
     window.addEventListener('resize', schedule);
-    measure();
+    run();
     return () => {
       if (frame !== 0) {
         cancelAnimationFrame(frame);
@@ -81,5 +89,5 @@ export const useToastRight = ({ isActive }: Params): number => {
     };
   }, [isActive]);
 
-  return right;
+  return placement;
 };

@@ -18,13 +18,13 @@ never colors the text, fills the surface or draws a line.
   side rail: a side line on a rounded box is the debt the design system
   retires, and the icon already says the tone. `transcript` is the one
   exception: it keeps a 2px edge at the left of its transparent surface,
-  because there it is a quote rail, not a box. `floating` (toasts) takes the
+  because there it is a quote rail, not a box. `floating` (the keep-draft notice) takes the
   one floating surface, `FLOATING_SURFACE`, like every other level 4 layer.
   `tone-edges-are-inner-lines.test.ts` counts `border-l-2` next to a tone
   class per file, and its allowance only shrinks.
 - **Placement** changes the surface and padding, never the anatomy.
   `transcript` is transparent with no border, `inline` and `banner` sit on
-  `bg-subtle`, `floating` sits on `FLOATING_SURFACE`.
+  `bg-subtle`, `floating` sits on `FLOATING_SURFACE`. Toasts draw their own card and use no `Notice`.
 - **One notice per state, one primary.** A state that already has a notice on
   the screen never gets a second box saying it again.
 - **Title names the action** that failed ("Couldn't load pull requests"). The

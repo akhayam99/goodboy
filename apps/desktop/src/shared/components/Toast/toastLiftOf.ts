@@ -1,4 +1,4 @@
-import { TOAST_GUTTER_PX, TOAST_WIDTH_PX } from './toastRightOf';
+import { TOAST_GUTTER_PX, TOAST_WIDTH_PX } from './toastPlacementOf';
 
 type Params = {
   readonly viewportWidth: number;
