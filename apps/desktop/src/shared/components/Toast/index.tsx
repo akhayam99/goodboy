@@ -42,10 +42,6 @@ const LIFT_GAP_PX = 8;
 
 const OPEN_NOTIFICATIONS_EVENT = 'goodboy:open-notifications';
 
-type DropParams = {
-  readonly ids: ReadonlyArray<string>;
-};
-
 type ToastProviderProps = {
   readonly children: ReactNode;
 };
@@ -165,14 +161,13 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
     [removeToasts],
   );
 
-  const drop = useCallback(
-    ({ ids }: DropParams) => removeToasts({ ids: new Set(ids) }),
-    [removeToasts],
-  );
-
   const openOverflow = useCallback(
     ({ suppressedIds }: { suppressedIds: ReadonlyArray<string> }) => {
-      removeToasts({ ids: new Set(suppressedIds) });
+      const backed = toastsRef.current
+        .filter((toast) => suppressedIds.includes(toast.id))
+        .filter((toast) => toast.notificationIds !== undefined && toast.notificationIds.length > 0)
+        .map((toast) => toast.id);
+      removeToasts({ ids: new Set(backed) });
       window.dispatchEvent(new CustomEvent(OPEN_NOTIFICATIONS_EVENT));
     },
     [removeToasts],
@@ -222,7 +217,6 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
           placement={placement}
           onDismiss={dismiss}
           onOpenOverflow={openOverflow}
-          onDrop={drop}
         />
       </ToastLiftContext.Provider>
     </ToastContext.Provider>

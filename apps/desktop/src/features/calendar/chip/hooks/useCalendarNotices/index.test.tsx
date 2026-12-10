@@ -13,7 +13,7 @@ vi.mock('../../../../../shared/lib/db', async () =>
   (await import('../../../../../store/storyHarness')).dbLibModuleMock(),
 );
 
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -110,13 +110,13 @@ describe('useCalendarNotices', () => {
     expect(screen.getAllByText('Harborline sync')).toHaveLength(1);
   });
 
-  it('keeps the card until its cross is pressed, then forgets the notice', () => {
+  it('keeps the card until its cross is pressed, then forgets the notice', async () => {
     mount();
     alert(callOf('sync'), 'five-minutes');
 
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss notification' }));
 
-    expect(screen.queryByText('Harborline sync')).toBeNull();
+    await waitFor(() => expect(screen.queryByText('Harborline sync')).toBeNull());
     expect(useCallNoticeStore.getState().notices).toEqual([]);
   });
 
@@ -161,6 +161,6 @@ describe('useCalendarNotices', () => {
       (call) => call[0] === 'calendar_alerts_snooze',
     );
     expect(snooze?.[1]).toMatchObject({ eventId: 'sync' });
-    expect(screen.queryByText('Harborline sync')).toBeNull();
+    await waitFor(() => expect(screen.queryByText('Harborline sync')).toBeNull());
   });
 });

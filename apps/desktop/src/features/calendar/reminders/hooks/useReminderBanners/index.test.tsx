@@ -18,7 +18,9 @@ const { isMainWindowMock, showBannerMock } = vi.hoisted(() => ({
 vi.mock('../../../../workspace/window', () => ({ isMainWindow: isMainWindowMock }));
 vi.mock('../../showReminderBanner', () => ({ showReminderBanner: showBannerMock }));
 
-import { act, cleanup, renderHook } from '@testing-library/react';
+import { act, cleanup, renderHook, screen } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { ToastProvider } from '../../../../../shared/components/Toast';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { brandId, type ReminderEntry, type ReminderId, type WorkspaceId } from '@goodboy/types';
 import { importStore, resetStoryStore, type StoryStore } from '../../../../../store/storyHarness';
@@ -120,5 +122,48 @@ describe('reminder banners', () => {
     expect(
       dueCapturesOf({ entries: useAppStore.getState().captureEntries, now: Date.now() }),
     ).toHaveLength(1);
+  });
+
+  describe('as a toast in the main window', () => {
+    const wrapper = ({ children }: { readonly children: ReactNode }) => (
+      <ToastProvider>{children}</ToastProvider>
+    );
+
+    const dueAndShown = async () => {
+      vi.spyOn(document, 'hasFocus').mockReturnValue(true);
+      renderHook(() => useReminderBanners({}), { wrapper });
+      vi.setSystemTime(T0 + 1_000);
+      const entry = { ...dueEntry(), dueAt: Date.now() - 1 };
+      await act(async () => {
+        useAppStore.setState({ captureEntries: [entry] });
+      });
+      await vi.waitFor(() => expect(screen.queryByText('Send the Northwind notes')).not.toBeNull());
+      return entry;
+    };
+
+    it.each([
+      ['done', (entry: ReminderEntry): Array<ReminderEntry> => [{ ...entry, doneAt: Date.now() }]],
+      ['deleted', (): Array<ReminderEntry> => []],
+      [
+        'moved',
+        (entry: ReminderEntry): Array<ReminderEntry> => [
+          { ...entry, dueAt: Date.now() + 3_600_000 },
+        ],
+      ],
+      [
+        'snoozed',
+        (entry: ReminderEntry): Array<ReminderEntry> => [
+          { ...entry, snoozedUntil: Date.now() + 300_000 },
+        ],
+      ],
+    ])('takes the toast away when the reminder is %s elsewhere', async (_name, change) => {
+      const entry = await dueAndShown();
+
+      await act(async () => {
+        useAppStore.setState({ captureEntries: change(entry) });
+      });
+
+      await vi.waitFor(() => expect(screen.queryByText('Send the Northwind notes')).toBeNull());
+    });
   });
 });

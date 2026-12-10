@@ -58,7 +58,7 @@ Home buttons now say what they do and to what, such as Open the session, Review 
 #### Meeting reminders as toasts
 <!-- gb area=app -->
 
-A meeting about to start now shows as a toast while Goodboy is in front, with Join call when it has a link and a plain reminder when it has none. Over another app, the small window moved to the bottom right corner. These notices stay under the other toasts until you close them, and toasts now enter and leave smoothly.
+A meeting about to start now shows as a toast while Goodboy is in front, with Join call when it has a link and a plain reminder when it has none. Over another app, the small window moved to the bottom right corner, clear of the Dock. These notices stay under the other toasts until you close them, and a reminder you wrote leaves once it is done, and toasts now enter and leave smoothly.
 
 ### Fixed
 

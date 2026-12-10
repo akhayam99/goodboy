@@ -75,6 +75,18 @@ const setRows = async ({ rows }: { readonly rows: ReadonlyArray<Notification> })
   });
 };
 
+const settleMotion = async () => {
+  if (!vi.isFakeTimers()) {
+    return;
+  }
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(150);
+  });
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(250);
+  });
+};
+
 describe('a toast linked to its notification rows', () => {
   it('shows one toast for a failure and keeps it with no timeout', async () => {
     vi.useFakeTimers();
@@ -98,6 +110,7 @@ describe('a toast linked to its notification rows', () => {
       await useAppStore.getState().resolveNotifications(['push:a']);
     });
 
+    await settleMotion();
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
@@ -108,6 +121,7 @@ describe('a toast linked to its notification rows', () => {
 
     await setRows({ rows: [{ ...row, read: true }] });
 
+    await settleMotion();
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
@@ -117,6 +131,7 @@ describe('a toast linked to its notification rows', () => {
 
     await setRows({ rows: [] });
 
+    await settleMotion();
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
@@ -127,6 +142,7 @@ describe('a toast linked to its notification rows', () => {
     await setRows({ rows: [failure({ id: 'n2', key: 'push:a' })] });
 
     expect(screen.getAllByRole('alert')).toHaveLength(1);
+    await settleMotion();
     expect(screen.queryByText(/×2/)).toBeNull();
   });
 
@@ -136,6 +152,7 @@ describe('a toast linked to its notification rows', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss notification' }));
 
+    await settleMotion();
     expect(screen.queryByRole('alert')).toBeNull();
     expect(useAppStore.getState().notifications[0]?.read).toBe(false);
     expect(storySpies.markNotificationRead).not.toHaveBeenCalled();
@@ -289,6 +306,7 @@ describe('a success notice', () => {
     await act(async () => {
       vi.advanceTimersByTime(6000);
     });
+    await settleMotion();
     expect(screen.queryByText('Pull request opened')).toBeNull();
     vi.useRealTimers();
   });

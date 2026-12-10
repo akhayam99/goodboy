@@ -56,6 +56,11 @@ const advance = (ms: number) => {
   });
 };
 
+const settle = () => {
+  advance(150);
+  advance(250);
+};
+
 beforeEach(() => {
   stillMotion();
   vi.useFakeTimers();
@@ -74,6 +79,7 @@ describe('ToastProvider', () => {
     advance(4900);
     expect(screen.queryByText('Config exported')).not.toBeNull();
     advance(200);
+    settle();
     expect(screen.queryByText('Config exported')).toBeNull();
   });
 
@@ -87,6 +93,7 @@ describe('ToastProvider', () => {
     advance(9000);
     expect(screen.queryByText('Agent started')).not.toBeNull();
     advance(1100);
+    settle();
     expect(screen.queryByText('Agent started')).toBeNull();
   });
 
@@ -101,6 +108,7 @@ describe('ToastProvider', () => {
     mount();
     show({ kind: 'info', message: 'Copied' });
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss notification' }));
+    settle();
     expect(screen.queryByText('Copied')).toBeNull();
   });
 
@@ -114,6 +122,7 @@ describe('ToastProvider', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Open agent' }));
     expect(onClick).toHaveBeenCalledTimes(1);
+    settle();
     expect(screen.queryByText('Agent started')).toBeNull();
   });
 
@@ -142,6 +151,7 @@ describe('ToastProvider', () => {
     advance(4000);
     expect(screen.queryByText('Too many files')).not.toBeNull();
     advance(1100);
+    settle();
     expect(screen.queryByText('Too many files')).toBeNull();
   });
 
@@ -156,6 +166,7 @@ describe('ToastProvider', () => {
     advance(1900);
     expect(screen.queryByText('Session archived')).not.toBeNull();
     advance(200);
+    settle();
     expect(screen.queryByText('Session archived')).toBeNull();
   });
 
@@ -167,6 +178,7 @@ describe('ToastProvider', () => {
     expect(screen.queryByText('Session archived')).not.toBeNull();
     fireEvent.blur(screen.getByRole('button', { name: 'Dismiss notification' }));
     advance(5100);
+    settle();
     expect(screen.queryByText('Session archived')).toBeNull();
   });
 
@@ -177,12 +189,15 @@ describe('ToastProvider', () => {
     ['one', 'two', 'three', 'four', 'five'].forEach((name) =>
       show({ kind: 'error', message: name, opts: { title: `Failed ${name}`, persist: true } }),
     );
+    settle();
     expect(screen.queryByText('Failed one')).toBeNull();
+    settle();
     expect(screen.queryByText('Failed two')).toBeNull();
     expect(screen.getByText('Failed five')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '+2 more in notifications' }));
     expect(opened).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole('button', { name: /more in notifications/ })).toBeNull();
+    settle();
+    screen.getByRole('button', { name: '+2 more in notifications' });
     expect(screen.getAllByRole('alert')).toHaveLength(3);
     window.removeEventListener('goodboy:open-notifications', opened);
   });
@@ -369,6 +384,7 @@ describe('calendar notices in the provider', () => {
               key: 'meeting:1',
               at: 100,
               title: 'Harborline sync',
+              announce: 'Harborline sync starts at 10:00',
               message: mode === 'update' ? 'in 1 min' : 'in 5 min',
               onDismiss: () => undefined,
             })
@@ -430,6 +446,105 @@ describe('calendar notices in the provider', () => {
     press('calendar');
     press('drop');
 
+    settle();
     expect(screen.queryByText('Harborline sync')).toBeNull();
+  });
+});
+
+describe('a calendar notice as a live region', () => {
+  const Ticker = () => {
+    const { showCalendarNotice } = useToast();
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() =>
+            showCalendarNotice({
+              key: 'meeting:1',
+              at: 100,
+              title: 'Harborline sync',
+              announce: 'Harborline sync starts at 10:00',
+              message: 'in 4m',
+              onDismiss: () => undefined,
+            })
+          }
+        >
+          first
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            showCalendarNotice({
+              key: 'meeting:1',
+              at: 100,
+              title: 'Harborline sync',
+              announce: 'Harborline sync starts at 10:00',
+              message: 'in 41s',
+              onDismiss: () => undefined,
+            })
+          }
+        >
+          tick
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            showCalendarNotice({
+              key: 'meeting:1',
+              at: 100,
+              title: 'Harborline sync',
+              announce: 'Harborline sync starts in one minute',
+              message: 'in 59s',
+              onDismiss: () => undefined,
+              onOpen: opened,
+            })
+          }
+        >
+          minute
+        </button>
+      </>
+    );
+  };
+
+  const opened = vi.fn();
+
+  const press = (name: string) => {
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name }));
+    });
+  };
+
+  it('keeps the ticking text out of the live region and announces only the two moments', () => {
+    render(
+      <ToastProvider>
+        <Ticker />
+      </ToastProvider>,
+    );
+    press('first');
+    const region = screen.getByRole('status');
+    expect(region.textContent).toBe('Harborline sync starts at 10:00');
+
+    press('tick');
+    expect(screen.getByRole('status').textContent).toBe('Harborline sync starts at 10:00');
+    expect(screen.getByText('in 41s').closest('[role="status"]')).toBeNull();
+
+    press('minute');
+    expect(screen.getByRole('status').textContent).toBe('Harborline sync starts in one minute');
+  });
+
+  it('opens from a click on the card body or on its title, once each', () => {
+    opened.mockClear();
+    render(
+      <ToastProvider>
+        <Ticker />
+      </ToastProvider>,
+    );
+    press('minute');
+
+    fireEvent.click(screen.getByText('in 59s'));
+    expect(opened).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByText('Harborline sync'));
+    expect(opened).toHaveBeenCalledTimes(2);
   });
 });

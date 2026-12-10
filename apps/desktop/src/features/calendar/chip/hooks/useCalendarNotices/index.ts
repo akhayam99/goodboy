@@ -11,6 +11,9 @@ import { joinCall } from '../../../joinCall';
 import { openCalendarEvent } from '../../../openCalendarEvent';
 import { applyCallNotice } from '../../applyCallNotice';
 import { applyChipInput } from '../../applyChipInput';
+import { calendarAnnounceOf } from '../../calendarAnnounceOf';
+import { joinNotice } from '../../joinNotice';
+import { openEventNotice } from '../../openEventNotice';
 import { calendarNoticeOf } from '../../calendarNoticeOf';
 import { callChipCommands } from '../../callChipCommands';
 import { useCallChipStore } from '../../callChipStore';
@@ -42,21 +45,6 @@ const dropNotice = ({ call }: CallParams): void => {
   const chip = useCallChipStore.getState().state;
   if (chip.kind !== 'hidden' && chip.call.id === call.id) {
     applyChipInput({ input: { kind: 'hide' }, now: Date.now() });
-  }
-};
-
-const joinNotice = async ({ call, phase }: CallNotice): Promise<void> => {
-  const { link } = call;
-  if (link === null) {
-    return;
-  }
-  if (phase !== 'check-link' && !call.isLinkTrusted) {
-    applyCallNotice({ input: { kind: 'check', callId: call.id } });
-    return;
-  }
-  if (await joinCall({ link })) {
-    applyCallNotice({ input: { kind: 'drop', callId: call.id } });
-    applyChipInput({ input: { kind: 'joined', call }, now: Date.now() });
   }
 };
 
@@ -94,22 +82,26 @@ type ActionsParams = {
 type ActionPair = {
   readonly action: ToastAction;
   readonly secondaryAction?: ToastAction;
+  readonly onOpen?: () => void;
 };
 
 const noticeActionsOf = ({ notice, canJoin, showToast }: ActionsParams): ActionPair => {
   const { call, phase } = notice;
+  const openEvent = () =>
+    reportAsync({
+      title: "Couldn't open the event",
+      work: openEventNotice({ call, open: openCalendarEvent }),
+    });
   if (!canJoin) {
     return {
       action: {
         label: 'Open event',
         variant: OPEN_EVENT.variant,
         intent: OPEN_EVENT.intent,
-        onClick: () =>
-          reportAsync({
-            title: "Couldn't open the event",
-            work: openCalendarEvent({ eventId: call.id }),
-          }),
+        isKeptOpen: true,
+        onClick: openEvent,
       },
+      onOpen: openEvent,
     };
   }
   const isLinkCheck = phase === 'check-link';
@@ -119,8 +111,12 @@ const noticeActionsOf = ({ notice, canJoin, showToast }: ActionsParams): ActionP
       label: isLinkCheck ? 'Open link' : 'Join call',
       variant: look.variant,
       intent: look.intent,
-      isKeptOpen: !isLinkCheck && !call.isLinkTrusted,
-      onClick: () => reportAsync({ title: "Couldn't join the call", work: joinNotice(notice) }),
+      isKeptOpen: true,
+      onClick: () =>
+        reportAsync({
+          title: "Couldn't join the call",
+          work: joinNotice({ notice, join: joinCall }),
+        }),
     },
     ...(isLinkCheck
       ? {}
@@ -178,6 +174,7 @@ export const useCalendarNotices = ({}: Params): void => {
         key: lines.key,
         at: lines.at,
         title: lines.title,
+        announce: calendarAnnounceOf({ notice }),
         message: lines.message,
         context: lines.context,
         ...actions,

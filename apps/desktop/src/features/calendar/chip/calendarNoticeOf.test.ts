@@ -30,7 +30,12 @@ describe('calendarNoticeOf', () => {
     expect(soon.at).toBe(START);
     expect(soon.title).toBe('Harborline sync');
     expect(soon.message).toContain('in 4m');
-    expect(soon.message).toContain('meet.google.com');
+    expect(soon.message).not.toContain('meet.google.com');
+    const unchecked = calendarNoticeOf({
+      notice: { call: callOf({ isLinkTrusted: false }), phase: 'soon' },
+      now: START - 4 * MINUTE,
+    });
+    expect(unchecked.message).toContain('meet.google.com');
     expect(counting.message).toBe('in 30s');
   });
 

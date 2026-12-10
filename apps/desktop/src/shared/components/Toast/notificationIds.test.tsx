@@ -74,6 +74,12 @@ describe('a toast that carries notification ids', () => {
     expect(screen.getAllByRole('alert')).toHaveLength(1);
     expect(screen.queryByText('×2')).toBeNull();
     remove(['n2']);
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
@@ -102,6 +108,12 @@ describe('a toast that carries notification ids', () => {
 
     remove(['n1']);
 
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
     expect(screen.queryByText('First')).toBeNull();
     screen.getByText('Second');
   });
@@ -124,6 +136,12 @@ describe('a toast that carries notification ids', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss notification' }));
 
     expect(onDismiss).toHaveBeenCalledTimes(1);
+    act(() => {
+      vi.advanceTimersByTime(150);
+    });
+    act(() => {
+      vi.advanceTimersByTime(250);
+    });
     expect(screen.queryByRole('alert')).toBeNull();
   });
 

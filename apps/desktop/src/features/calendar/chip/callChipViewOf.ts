@@ -43,6 +43,7 @@ export const callChipViewOf = ({
   }
   const { call } = state;
   const host = call.link === null ? '' : (linkHostOf({ link: call.link }) ?? call.link);
+  const shownHost = call.isLinkTrusted ? '' : host;
   if (state.kind === 'offered') {
     return {
       kind: 'offered',
@@ -56,7 +57,7 @@ export const callChipViewOf = ({
       kind: 'soon',
       title: call.title,
       start: call.start,
-      host,
+      host: shownHost,
       canJoin: call.link !== null,
       rows: waiting,
     };
@@ -67,7 +68,7 @@ export const callChipViewOf = ({
       title: call.title,
       start: call.start,
       end: call.end,
-      host,
+      host: shownHost,
       canJoin: call.link !== null,
       people: call.people,
     };

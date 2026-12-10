@@ -731,7 +731,7 @@
   @keyframes toast-in {
     from {
       opacity: 0;
-      transform: translate(16px, 8px);
+      transform: translateX(16px);
     }
     to {
       opacity: 1;
@@ -1585,6 +1585,35 @@ dialog[open]::backdrop {
   -webkit-background-clip: text;
   color: transparent;
   animation: text-shimmer var(--loop-shimmer) linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes toast-fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes toast-fade-out {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
+  }
+
+  [data-toast-motion] > div > div {
+    animation: toast-fade var(--duration-quick) var(--ease-enter) !important;
+  }
+
+  [data-toast-motion='leaving'] > div > div,
+  [data-toast-motion='collapsing'] > div > div {
+    animation: toast-fade-out var(--duration-quick) var(--ease-exit) forwards !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

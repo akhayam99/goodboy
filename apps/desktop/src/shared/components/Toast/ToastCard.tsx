@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type FocusEvent } from 'react';
-import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from '@goodboy/ui/icons';
+import { useEffect, useRef, useState, type FocusEvent, type MouseEvent } from 'react';
+import { Calendar, CircleAlert, CircleCheck, Info, TriangleAlert, X } from '@goodboy/ui/icons';
 import {
   cn,
   FLOATING_SURFACE,
@@ -24,6 +24,14 @@ type ToastCardProps = {
   readonly onDismiss: (params: { id: string }) => void;
 };
 
+type BlurParams = {
+  readonly event: FocusEvent<HTMLDivElement>;
+};
+
+type BodyClickParams = {
+  readonly event: MouseEvent<HTMLDivElement>;
+};
+
 const KIND_TONE = {
   error: 'danger',
   warning: 'warning',
@@ -37,10 +45,6 @@ const KIND_ICON = {
   success: CircleCheck,
   info: Info,
 } as const satisfies Record<ToastKind, unknown>;
-
-type BlurParams = {
-  readonly event: FocusEvent<HTMLDivElement>;
-};
 
 const isAssertive = ({ kind }: { kind: ToastKind }): boolean => kind === 'error';
 
@@ -83,18 +87,30 @@ export const ToastCard = ({
 
   useEscapeLayer(() => onDismiss({ id: toast.id }), hasFocus);
 
+  const { onOpen } = toast;
+  const onBodyClick = ({ event }: BodyClickParams) => {
+    if (onOpen === undefined || !(event.target instanceof Element)) {
+      return;
+    }
+    if (event.target.closest('button') === null) {
+      onOpen();
+    }
+  };
+
   const hasTitle = toast.title !== undefined && toast.title !== '';
   const headline = hasTitle ? toast.title : toast.message;
   const line = joinFacts({ facts: [hasTitle ? toast.message : null, toast.context] });
-  const hasLine = line !== '';
+  const hasLine = line !== '' && !isCompact;
   const { action, secondaryAction } = toast;
   const hasActions = action !== undefined || secondaryAction !== undefined;
   const dismiss = () => onDismiss({ id: toast.id });
+  const isLive = toast.announce === undefined;
 
-  const Mark = KIND_ICON[toast.kind];
+  const Mark = toast.isCalendar ? Calendar : KIND_ICON[toast.kind];
   const tint = tintClasses(KIND_TONE[toast.kind]);
+  const title = <TruncatedText lines={1}>{headline}</TruncatedText>;
   const actions = hasActions ? (
-    <div className="flex shrink-0 items-center justify-end gap-tight">
+    <div className="flex shrink-0 grow items-center justify-end gap-tight">
       {secondaryAction === undefined ? null : (
         <ToastActionButton action={secondaryAction} onDone={dismiss} />
       )}
@@ -104,60 +120,67 @@ export const ToastCard = ({
 
   return (
     <div
-      role={isAssertive({ kind: toast.kind }) ? 'alert' : 'status'}
-      aria-live={isAssertive({ kind: toast.kind }) ? 'assertive' : 'polite'}
+      role={isLive ? (isAssertive({ kind: toast.kind }) ? 'alert' : 'status') : undefined}
+      aria-live={isLive ? (isAssertive({ kind: toast.kind }) ? 'assertive' : 'polite') : undefined}
       data-toast-id={toast.id}
       data-toast-calendar={toast.isCalendar ? '' : undefined}
+      onClick={(event) => onBodyClick({ event })}
       onFocus={() => setHasFocus(true)}
       onBlur={(event) => onBlur({ event })}
-      className="pointer-events-auto relative w-full"
+      className={cn(
+        'pointer-events-auto relative w-full',
+        onOpen !== undefined && 'cursor-pointer',
+      )}
     >
+      {isLive ? null : (
+        <span role="status" aria-live="polite" className="sr-only">
+          {toast.announce}
+        </span>
+      )}
       <div
         data-toast-card=""
         data-tone={KIND_TONE[toast.kind]}
-        className={cn(FLOATING_SURFACE, 'flex min-w-0 flex-col gap-tight p-default')}
+        className={cn(
+          FLOATING_SURFACE,
+          'grid min-w-0 grid-cols-[1rem_minmax(0,1fr)_auto] items-center gap-x-tight gap-y-tight p-default',
+        )}
       >
-        <div className="flex min-w-0 items-center gap-tight">
-          <Mark size={ICON_SIZE.mark} aria-hidden className={cn('shrink-0', tint.icon)} />
-          <p className="min-w-0 flex-1 text-ui text-strong text-foreground">
-            <TruncatedText lines={1}>{headline}</TruncatedText>
-          </p>
+        <Mark size={ICON_SIZE.mark} aria-hidden className={cn('shrink-0', tint.icon)} />
+        <div className="flex min-w-0 items-baseline gap-tight">
+          <p className="min-w-0 flex-1 text-ui text-strong text-foreground">{title}</p>
+          {isCompact && toast.message !== '' ? (
+            <span className="shrink-0 text-meta tabular-nums text-muted-foreground">
+              {toast.message}
+            </span>
+          ) : null}
           {toast.count > 1 && (
             <span className="shrink-0 text-chip tabular-nums text-muted-foreground">
               ×{toast.count}
             </span>
           )}
-          <IconButton
-            icon={X}
-            label="Dismiss notification"
-            variant="ghost"
-            iconSize={ICON_SIZE.row}
-            onClick={dismiss}
-          />
         </div>
-        {isCompact ? (
-          <div className="flex min-w-0 items-center gap-tight">
+        <IconButton
+          icon={X}
+          label="Dismiss notification"
+          variant="ghost"
+          iconSize={ICON_SIZE.row}
+          onClick={dismiss}
+        />
+        {hasLine || actions !== null ? (
+          <div className="col-span-2 col-start-2 flex min-w-0 flex-wrap items-center gap-x-tight gap-y-tight">
             {hasLine && (
               <TruncatedText
                 as="p"
                 lines={1}
-                className="min-w-0 flex-1 text-meta text-muted-foreground"
+
+                className="min-w-0 shrink grow-[100] basis-40 text-meta text-muted-foreground"
               >
                 {line}
               </TruncatedText>
             )}
             {actions}
           </div>
-        ) : (
-          <>
-            {hasLine && (
-              <TruncatedText as="p" lines={1} className="text-meta text-muted-foreground">
-                {line}
-              </TruncatedText>
-            )}
-            {actions}
-          </>
-        )}
+        ) : null}
       </div>
     </div>
   );

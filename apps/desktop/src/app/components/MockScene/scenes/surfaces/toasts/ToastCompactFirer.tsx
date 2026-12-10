@@ -3,7 +3,8 @@ import { useToast } from '../../../../../../shared/components/Toast';
 
 const noop = () => undefined;
 
-export type ToastCompactSet = 'action' | 'long' | 'error' | 'stacked';
+export type ToastCompactSet =
+  'action' | 'long' | 'error' | 'stacked' | 'calendar-link' | 'reminder' | 'last-minute';
 
 type Props = {
   readonly set: ToastCompactSet;
@@ -17,6 +18,48 @@ export const ToastCompactFirer = ({ set }: Props) => {
       return;
     }
     hasFired.current = true;
+    if (set === 'calendar-link') {
+      showToast({
+        kind: 'info',
+        title: 'Agent started',
+        message: 'An agent is rebasing this branch on main.',
+      });
+      showCalendarNotice({
+        key: 'meeting:harborline-sync',
+        at: Date.now() + 4 * 60_000,
+        title: 'Harborline sync',
+        announce: 'Harborline sync starts at 10:30',
+        message: '10:30 · in 4m',
+        onDismiss: noop,
+        action: { label: 'Join call', variant: 'primary', onClick: noop },
+        secondaryAction: { label: 'Remind me in 5m', variant: 'ghost', onClick: noop },
+      });
+      return;
+    }
+    if (set === 'reminder') {
+      showCalendarNotice({
+        key: 'reminder:northwind-notes',
+        at: Date.now(),
+        title: 'Send the Northwind notes',
+        announce: 'Send the Northwind notes',
+        message: 'Reminder from your list',
+        onDismiss: noop,
+      });
+      return;
+    }
+    if (set === 'last-minute') {
+      showCalendarNotice({
+        key: 'meeting:harborline-sync',
+        at: Date.now() + 42_000,
+        title: 'Harborline sync',
+        announce: 'Harborline sync starts in one minute',
+        message: 'in 42s',
+        onDismiss: noop,
+        action: { label: 'Join call', variant: 'primary', onClick: noop },
+        secondaryAction: { label: 'Remind me in 5m', variant: 'ghost', onClick: noop },
+      });
+      return;
+    }
     if (set === 'action') {
       showToast({
         kind: 'info',
@@ -63,7 +106,7 @@ export const ToastCompactFirer = ({ set }: Props) => {
     showToast({
       kind: 'warning',
       title: 'Export is taking longer',
-      message: 'ledger-core is still waiting on Northwind.',
+      message: 'The ledger-core is still waiting on Northwind.',
       persist: true,
     });
     previewNotification({
@@ -78,6 +121,7 @@ export const ToastCompactFirer = ({ set }: Props) => {
       key: 'meeting:cascadia-standup',
       at: now + 2 * 60_000,
       title: 'Cascadia standup',
+      announce: 'Cascadia standup starts at 10:30',
       message: '10:30 · in 2m',
       onDismiss: noop,
       action: { label: 'Open event', variant: 'secondary', onClick: noop },
@@ -86,6 +130,7 @@ export const ToastCompactFirer = ({ set }: Props) => {
       key: 'meeting:harborline-sync',
       at: now + 42_000,
       title: 'Harborline sync',
+      announce: 'Harborline sync starts in one minute',
       message: 'in 42s',
       context: 'meet.google.com',
       onDismiss: noop,

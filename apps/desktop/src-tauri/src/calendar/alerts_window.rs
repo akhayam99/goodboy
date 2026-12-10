@@ -130,6 +130,20 @@ fn screen_of(monitor: &Monitor) -> Screen {
     }
 }
 
+pub(crate) fn work_screen_of(monitor: &Monitor) -> Screen {
+    let scale = match monitor.scale_factor() {
+        factor if factor > 0.0 => factor,
+        _ => 1.0,
+    };
+    let area = monitor.work_area();
+    Screen {
+        x: f64::from(area.position.x) / scale,
+        y: f64::from(area.position.y) / scale,
+        width: f64::from(area.size.width) / scale,
+        height: f64::from(area.size.height) / scale,
+    }
+}
+
 fn active_screen(app: &AppHandle) -> Option<Screen> {
     let under_pointer = app
         .cursor_position()
@@ -137,7 +151,7 @@ fn active_screen(app: &AppHandle) -> Option<Screen> {
         .and_then(|point| app.monitor_from_point(point.x, point.y).ok().flatten());
     under_pointer
         .or_else(|| app.primary_monitor().ok().flatten())
-        .map(|monitor| screen_of(&monitor))
+        .map(|monitor| work_screen_of(&monitor))
 }
 
 fn all_screens(app: &AppHandle) -> Vec<Screen> {
@@ -323,6 +337,31 @@ mod tests {
             120.0,
         );
         assert_eq!(origin, (1040.0, 764.0));
+    }
+
+    #[test]
+    fn a_work_area_smaller_than_the_screen_keeps_the_corner_clear_of_the_dock() {
+        let work = Screen {
+            x: 0.0,
+            y: 25.0,
+            width: 1440.0,
+            height: 800.0,
+        };
+        let full = Screen {
+            x: 0.0,
+            y: 0.0,
+            width: 1440.0,
+            height: 900.0,
+        };
+        assert_eq!(chip_origin(work, 120.0), (1040.0, 689.0));
+        assert!(chip_origin(work, 120.0).1 < chip_origin(full, 120.0).1);
+        assert!(is_on_a_screen(
+            Place {
+                x: 1040.0,
+                y: 689.0
+            },
+            &[full]
+        ));
     }
 
     #[test]

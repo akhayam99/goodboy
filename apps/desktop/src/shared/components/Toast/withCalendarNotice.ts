@@ -7,7 +7,8 @@ type Params = {
 };
 
 export const withCalendarNotice = ({ toasts, notice }: Params): ReadonlyArray<ToastItem> => {
-  const { key, at, title, message, context, action, secondaryAction, onDismiss } = notice;
+  const { key, at, title, message, context, action, secondaryAction, announce, onOpen, onDismiss } =
+    notice;
   const held = toasts.find((toast) => toast.isCalendar && toast.dedupeKey === key);
   const fresh = {
     dedupeKey: key,
@@ -20,6 +21,8 @@ export const withCalendarNotice = ({ toasts, notice }: Params): ReadonlyArray<To
     context,
     action,
     secondaryAction,
+    announce,
+    onOpen,
     onDismiss,
   };
   if (held === undefined) {
@@ -30,6 +33,7 @@ export const withCalendarNotice = ({ toasts, notice }: Params): ReadonlyArray<To
     held.message === message &&
     held.context === context &&
     held.calendarAt === at &&
+    held.announce === announce &&
     held.action?.label === action?.label &&
     held.secondaryAction?.label === secondaryAction?.label
   ) {

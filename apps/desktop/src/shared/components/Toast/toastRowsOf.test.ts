@@ -33,7 +33,7 @@ describe('toastRowsOf', () => {
     expect(rows.isCompact).toBe(true);
   });
 
-  it('keeps three normal toasts open, folds persisted ones and drops timed ones', () => {
+  it('keeps three normal toasts open and folds every older one, timed or not', () => {
     const rows = toastRowsOf({
       toasts: [
         toast('p1', { persist: true }),
@@ -48,8 +48,7 @@ describe('toastRowsOf', () => {
     });
 
     expect(idsOf(rows.visible)).toEqual(['n1', 'n2', 'n3', 'c']);
-    expect(rows.overflowIds).toEqual(['p1']);
-    expect(rows.droppedIds).toEqual(['t1']);
+    expect(rows.overflowIds).toEqual(['p1', 't1']);
     expect(rows.isCompact).toBe(false);
   });
 

@@ -24,6 +24,8 @@ export type ToastItem = {
   readonly action?: ToastAction;
   readonly secondaryAction?: ToastAction;
   readonly isCalendar: boolean;
+  readonly announce?: string;
+  readonly onOpen?: () => void;
   readonly calendarAt?: number;
   readonly onDismiss?: () => void;
   readonly count: number;

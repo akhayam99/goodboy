@@ -66,11 +66,11 @@ On a Mac, a guest shows the picture from their Contacts card when the photos swi
 
 Five minutes before a meeting, Goodboy shows a toast in front or a small window over other apps.
 
-When Goodboy is the window in front, the notice is a toast in the corner. It names the meeting and the time left, with **Join call** and **Remind me in 5m**. A meeting with no link only reminds you, and **Open event** shows it.
+When Goodboy is the window in front, the notice is a toast in the corner. It names the meeting and the time left, with **Join call** and **Remind me in 5m**. A meeting with no link only reminds you, and **Open event** shows it, also from a click on the card. The call host shows only when the link is new to you and needs a check. If a join or an open fails, the card stays, says why and can try again.
 
-When another app is in front, a small window opens over it instead. It sits in the bottom right corner of the screen you use and has the same card. Both never show for one meeting. The notice moves from one to the other when you switch apps.
+When another app is in front, a small window opens over it instead. It sits in the bottom right corner of the screen you use, above the Dock or the taskbar, and has the same card. Both never show for one meeting. The notice moves from one to the other when you switch apps.
 
-A calendar notice stays until you press its cross or its action, or the meeting ends, is cancelled or moves. It sits under every other toast, and the meeting that starts first sits lowest. At one minute the same card counts down the seconds. Cancelled meetings, declined ones, all day events and those in a hidden or busy only calendar show nothing.
+A calendar notice stays until you press its cross or its action, or the meeting ends, is cancelled or moves. It sits under every other toast, and the meeting that starts first sits lowest. At one minute the same card counts down the seconds, and a screen reader hears only the first show and that minute. Cancelled meetings, declined ones, all day events and those in a hidden or busy only calendar show nothing.
 
 The same window also offers to transcribe a call Goodboy hears, shows the running transcript and asks how it ended. It keeps the place you dragged it to.
 

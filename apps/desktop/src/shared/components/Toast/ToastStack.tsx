@@ -1,4 +1,4 @@
-import { useEffect, useState, type FocusEvent } from 'react';
+import { useState, type FocusEvent } from 'react';
 import { cn, ToastItemMotion, useListMotion } from '@goodboy/ui';
 import { ToastCard } from './ToastCard';
 import { ToastOverflowChip } from './ToastOverflowChip';
@@ -14,10 +14,6 @@ type OverflowParams = {
   readonly suppressedIds: ReadonlyArray<string>;
 };
 
-type DropParams = {
-  readonly ids: ReadonlyArray<string>;
-};
-
 type BlurParams = {
   readonly event: FocusEvent<HTMLDivElement>;
 };
@@ -28,7 +24,6 @@ type ToastStackProps = {
   readonly placement: ToastPlacement;
   readonly onDismiss: (params: DismissParams) => void;
   readonly onOpenOverflow: (params: OverflowParams) => void;
-  readonly onDrop: (params: DropParams) => void;
 };
 
 type StyleParams = Pick<ToastStackProps, 'bottom' | 'placement'>;
@@ -54,7 +49,6 @@ export const ToastStack = ({
   placement,
   onDismiss,
   onOpenOverflow,
-  onDrop,
 }: ToastStackProps) => {
   const [isHovered, setIsHovered] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
@@ -65,17 +59,10 @@ export const ToastStack = ({
     isExpanded: isHeld,
     maxTop: placement.kind === 'top' ? placement.maxCards : null,
   });
-  const droppedKey = rows.droppedIds.join('|');
-
-  useEffect(() => {
-    if (droppedKey !== '') {
-      onDrop({ ids: droppedKey.split('|') });
-    }
-  }, [droppedKey, onDrop]);
-
   const entries = useListMotion({
     items: rows.visible.map((toast) => ({ key: toast.id, value: toast })),
     resetKey: 'toasts',
+    shouldKeepPhases: true,
   });
 
   const onBlur = ({ event }: BlurParams) => {

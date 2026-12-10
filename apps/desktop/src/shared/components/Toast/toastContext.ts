@@ -36,6 +36,8 @@ export type ShowCalendarNoticeParams = {
   readonly context?: string;
   readonly action?: ToastAction;
   readonly secondaryAction?: ToastAction;
+  readonly announce: string;
+  readonly onOpen?: () => void;
   readonly onDismiss: () => void;
 };
 
