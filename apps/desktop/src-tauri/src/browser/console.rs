@@ -37,6 +37,7 @@ const MAX_ID_CHARS: usize = 32;
 
 const RUNTIME: &str = concat!(
     "(() => {\n  if (window.top !== window) {\n    return;\n  }\n",
+    "  if (__GOODBOY_SKIP_HOSTS__.indexOf(window.location.hostname) !== -1) {\n    return;\n  }\n",
     include_str!("page_runtime/prelude.js"),
     include_str!("page_runtime/console.js"),
     include_str!("page_runtime/errors.js"),
@@ -55,6 +56,8 @@ const NOTIFICATION_ACL_PREFIX: &str = "plugin:notification|";
 const NOTIFICATION_WINDOW_PREFIX: &str = "notification.";
 const PAGE_REFUSAL_TEXT: &str = "This page tried to call Goodboy and was refused";
 const READ_NAME_SLOT: &str = "__GOODBOY_CONSOLE_READ__";
+const SKIP_HOSTS_SLOT: &str = "__GOODBOY_SKIP_HOSTS__";
+pub(crate) const HOOK_SKIPPED_HOSTS: &[&str] = &[];
 const READ_TIMEOUT: Duration = Duration::from_secs(1);
 
 static READ_NAME: LazyLock<String> =
@@ -482,7 +485,15 @@ pub(super) fn pick_event_name() -> String {
 }
 
 pub(crate) fn tab_script() -> String {
-    with_passkey_probe(RUNTIME.replace(READ_NAME_SLOT, &READ_NAME))
+    script_skipping(HOOK_SKIPPED_HOSTS)
+}
+
+fn script_skipping(hosts: &[&str]) -> String {
+    let list = serde_json::to_string(hosts).unwrap_or_else(|_| "[]".to_string());
+    let runtime = RUNTIME
+        .replace(READ_NAME_SLOT, &READ_NAME)
+        .replace(SKIP_HOSTS_SLOT, &list);
+    with_passkey_probe(runtime)
 }
 
 pub(crate) fn reader_script(cursor: &Cursor) -> String {
@@ -1164,10 +1175,26 @@ mod tests {
             include_str!("page_runtime/pick.js"),
             include_str!("page_runtime/reader.js"),
         ];
-        let head = "(() => {\n  if (window.top !== window) {\n    return;\n  }\n";
+        let head = "(() => {\n  if (window.top !== window) {\n    return;\n  }\n  if (__GOODBOY_SKIP_HOSTS__.indexOf(window.location.hostname) !== -1) {\n    return;\n  }\n";
         assert_eq!(RUNTIME, format!("{head}{}}})();\n", modules.concat()));
         assert!(RUNTIME.contains(READ_NAME_SLOT));
         assert!(RUNTIME.contains("const PICK_EVENT = READ_EVENT + ':pick';"));
+    }
+
+    #[test]
+    fn the_hook_skip_list_is_empty_by_default() {
+        assert!(HOOK_SKIPPED_HOSTS.is_empty());
+        let script = tab_script();
+        assert!(script.contains("[].indexOf(window.location.hostname)"));
+        assert!(!script.contains(SKIP_HOSTS_SLOT));
+    }
+
+    #[test]
+    fn a_skip_list_reaches_the_script_as_a_json_array() {
+        let script = script_skipping(&["figma.example", "acme.example"]);
+        assert!(script
+            .contains("[\"figma.example\",\"acme.example\"].indexOf(window.location.hostname)"));
+        assert!(!script.contains(SKIP_HOSTS_SLOT));
     }
 
     #[test]
@@ -1245,7 +1272,9 @@ mod tests {
             assert!(!RUNTIME.contains(banned), "the runtime names {banned}");
         }
         assert_eq!(RUNTIME.matches("reflect.construct(").count(), 1);
-        assert!(RUNTIME.contains("reflect.construct(Native, arguments, new.target)"));
+        assert!(RUNTIME.contains(
+            "reflect.construct(target, args, newTarget === wrapped ? target : newTarget)"
+        ));
         let mut assigned = Vec::new();
         let mut rest = RUNTIME;
         while let Some(at) = rest.find("window.") {

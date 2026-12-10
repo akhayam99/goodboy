@@ -31,6 +31,7 @@ export {
   dbLibModuleMock,
   dbBootModuleMock,
   olderRunsExportModuleMock,
+  writeContextSlotQuietlyModuleMock,
   onboardingStoreModuleMock,
   turnModuleMock,
   permissionsModuleMock,

@@ -1,4 +1,4 @@
-import { AppWindow, Bot, ChevronDown, Code, Pin, Trash2 } from '@goodboy/ui/icons';
+import { AppWindow, Bot, ChevronDown, Code, Link2, Pin, Trash2 } from '@goodboy/ui/icons';
 import {
   AnchoredPopover,
   ICON_SIZE,
@@ -73,6 +73,19 @@ export const BrowserMoreMenu = ({ model }: Props) => {
       isDisabled: model.pageSend.isBusy || !model.pageSend.canSend,
       onSelect: model.pageSend.sendShown,
     },
+    ...(model.figmaLink.isShown
+      ? [
+          {
+            kind: 'item' as const,
+            key: 'linkFigmaFrame',
+            label: 'Link this frame to the session',
+            icon: Link2,
+            isDisabled: !model.figmaLink.canLink,
+            hint: model.figmaLink.canLink ? null : 'Select a frame first',
+            onSelect: model.figmaLink.link,
+          },
+        ]
+      : []),
     ...(shown === null || projectName === null
       ? []
       : [

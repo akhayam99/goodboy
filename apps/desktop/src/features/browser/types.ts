@@ -137,6 +137,13 @@ export type BrowserPageText = {
   readonly isCut: boolean;
 };
 
+export type BrowserFigmaLink = {
+  readonly isShown: boolean;
+  readonly canLink: boolean;
+  readonly isBusy: boolean;
+  readonly link: () => void;
+};
+
 export type BrowserPageSend = {
   readonly label: string;
   readonly canSend: boolean;
@@ -285,6 +292,7 @@ export type BrowserPaneModel = {
   readonly devicePreset: DevicePresetId;
   readonly setDevicePreset: (params: DevicePresetParams) => void;
   readonly pageSend: BrowserPageSend;
+  readonly figmaLink: BrowserFigmaLink;
   readonly showError: (params: ErrorParams) => void;
   readonly shownLiveId: string | null;
 };

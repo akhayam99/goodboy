@@ -49,6 +49,8 @@ const todayAt = ({ hour }: { readonly hour: number }): number => {
   return new Date(now.getFullYear(), now.getMonth(), now.getDate(), hour).getTime();
 };
 
+const TODAY_NOON = todayAt({ hour: 12 });
+
 const REVIEW: CalendarEvent = {
   id: 'src-this-mac:review:1',
   sourceId: MAC.id,
@@ -99,6 +101,8 @@ beforeAll(async () => {
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(TODAY_NOON);
   await resetStoryStore();
   const db = await openStorySqlite();
   workspaceId = nextWorkspaceId();
@@ -108,6 +112,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   cleanup();
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 

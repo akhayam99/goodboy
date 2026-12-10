@@ -86,6 +86,7 @@ fn run_agent(script: &str, permission_mode: &str) -> Outcome {
         can_reach_pull_request: false,
         excludes_tmp: false,
         launch_guard: None,
+        claude_mcp_config: None,
     };
     spawn_one(&recorder, &registry.0, &registry.1, &leases.0, args).expect("the agent starts");
     let mut lines = Vec::new();
