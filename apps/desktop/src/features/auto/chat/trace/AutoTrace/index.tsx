@@ -21,7 +21,6 @@ import { TraceHeader } from '../TraceHeader';
 import { traceCountsOf } from '../traceCountsOf';
 import { traceWaitsForOf } from '../traceWaitsForOf';
 import { TraceFoldLine } from '../TraceFoldLine';
-import { TraceIncomingLine } from '../TraceIncomingLine';
 import { TraceLeadLine } from '../TraceLeadLine';
 import { TracePlannedRow } from '../TracePlannedRow';
 import { TraceRow } from '../TraceRow';
@@ -145,7 +144,6 @@ export const AutoTrace = ({
               estimateKey={agentEstimateKeyOf({ delegation: node.delegation, card: node.card })}
               onOpen={onOpenChild}
             >
-              {item.incoming === null ? null : <TraceIncomingLine incoming={item.incoming} />}
               {artifacts.length === 0 ? null : (
                 <ul aria-label="Artifacts" className="flex min-w-0 flex-col gap-1">
                   {artifacts.map((link) => (

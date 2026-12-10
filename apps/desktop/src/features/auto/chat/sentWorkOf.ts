@@ -1,11 +1,12 @@
 import type { AgentId, Agent } from '@goodboy/types';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { delegationContinueOf } from '../delegationContinueOf';
+import { delegationCardOf } from './delegationCardOf';
 import { plainTextOf } from './plainTextOf';
 
 type Params = {
   readonly view: AutoTreeView;
-  readonly agents: ReadonlyArray<Pick<Agent, 'id' | 'name'>>;
+  readonly agents: ReadonlyArray<Agent>;
 };
 
 export type SentWork = Readonly<{
@@ -23,15 +24,15 @@ export const sentWorkOf = ({ view, agents }: Params): ReadonlyArray<SentWork> =>
       return [];
     }
     const task = plainTextOf({ text: given.text });
-    const agent = agents.find((candidate) => candidate.id === delegation.childAgentId);
-    if (task === null || agent === undefined) {
+    const agent = agents.find((candidate) => candidate.id === delegation.childAgentId) ?? null;
+    if (task === null) {
       return [];
     }
     return [
       {
         key: `sent-work-${delegation.id}`,
         agentId: delegation.childAgentId,
-        name: agent.name,
+        name: delegationCardOf({ delegation, childAgent: agent }).roleLabel,
         task,
         beforeMs: delegation.createdAt,
       },

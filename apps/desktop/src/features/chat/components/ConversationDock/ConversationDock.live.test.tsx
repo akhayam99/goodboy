@@ -56,6 +56,25 @@ describe('DockLiveLine', () => {
     expect(run).toHaveBeenCalledOnce();
   });
 
+  it('puts See notes and Open plan in the same strip, before Show in chat', () => {
+    const seeNotes = vi.fn();
+    const stop = stopOf({
+      sentence: 'Tester is working, 1 of 3 done',
+      show: { label: 'Show in chat', run: vi.fn() },
+      extras: [
+        { label: 'Open plan', run: vi.fn() },
+        { label: 'See notes', run: seeNotes },
+      ],
+    });
+    renderLine({ stop });
+
+    const labels = screen.getAllByRole('button').map((button) => button.textContent);
+    expect(labels.indexOf('See notes')).toBeLessThan(labels.indexOf('Show in chat'));
+    expect(labels.indexOf('Open plan')).toBeLessThan(labels.indexOf('Show in chat'));
+    fireEvent.click(screen.getByRole('button', { name: 'See notes' }));
+    expect(seeNotes).toHaveBeenCalledOnce();
+  });
+
   it('reads the waiting phrase over a thinking phrase', () => {
     renderLine({ live: { ...LIVE, phrase: THINKING_PHRASE, waitingFor: 'Tester' } });
 

@@ -24,6 +24,7 @@ type Props = {
   readonly rootAgent: Agent;
   readonly onOpenArtifact: (artifactId: string) => void;
   readonly actions: AutoTreeActions;
+  readonly isInStrip?: boolean;
 };
 
 const AT_REST: ReadonlySet<AutoTreeView['tree']['phase']> = new Set([
@@ -32,7 +33,14 @@ const AT_REST: ReadonlySet<AutoTreeView['tree']['phase']> = new Set([
   'finished',
 ]);
 
-export const AutoDock = ({ sessionId, view, rootAgent, onOpenArtifact, actions }: Props) => {
+export const AutoDock = ({
+  sessionId,
+  view,
+  rootAgent,
+  onOpenArtifact,
+  actions,
+  isInStrip = false,
+}: Props) => {
   const agents = useAppStore((state) => state.sessionPhaseRuns[sessionId] ?? EMPTY_ARRAY);
   const { permissions, questions } = useConversationAsks({ sessionId, agentId: rootAgent.id });
   const [untold, setUntold] = useState<Readonly<Record<string, string>>>({});
@@ -67,7 +75,7 @@ export const AutoDock = ({ sessionId, view, rootAgent, onOpenArtifact, actions }
           sessionId={sessionId}
           dockPlan={plan}
           onOpen={onOpenArtifact}
-          isSettledHidden={AT_REST.has(view.tree.phase)}
+          isSettledHidden={AT_REST.has(view.tree.phase) || isInStrip}
           discardAsk={planDiscardAskOf({ view, row: plan.row })}
         />
       )}
@@ -100,7 +108,7 @@ export const AutoDock = ({ sessionId, view, rootAgent, onOpenArtifact, actions }
           moreCount={asks.moreCount}
         />
       )}
-      <AutoDockNotes sessionId={sessionId} />
+      <AutoDockNotes sessionId={sessionId} isUpdatedHidden={isInStrip} />
       <AutoDockLive sessionId={sessionId} view={view} rootAgent={rootAgent} actions={actions} />
     </div>
   );

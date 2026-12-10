@@ -13,6 +13,7 @@ export type ConversationStop = Readonly<{
   stop: () => void;
   isButtonInHead?: boolean;
   show?: ConversationShow;
+  extras?: ReadonlyArray<ConversationShow>;
 }>;
 
 export type ConversationLive = Readonly<{

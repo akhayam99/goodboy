@@ -88,7 +88,7 @@ describe('the agents trace scenes', () => {
     expect(rowsOf({ container })).toHaveLength(count);
   });
 
-  it('draws the owner case as one card, with the handoff hung under the receiving agent', async () => {
+  it('draws the owner case as one card, with no handoff line repeating the result', async () => {
     const { container } = mount({ id: 'agents-trace-owner-dark' });
 
     await screen.findByRole('region', { name: 'Plan v1' }, WAIT);
@@ -99,9 +99,7 @@ describe('the agents trace scenes', () => {
     );
     expect(scout?.textContent).not.toContain('packages/ledger-core');
     expect(container.querySelector('[data-trace-planned="21"]')).not.toBeNull();
-    expect(implementer?.parentElement?.querySelector('[data-trace-incoming]')?.textContent).toMatch(
-      /^from step 19:/,
-    );
+    expect(container.querySelector('[data-trace-incoming]')).toBeNull();
     screen.getByRole('button', { name: /Open report Rounding map/ });
   });
 

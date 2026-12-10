@@ -22,7 +22,7 @@ export const DockLiveLine = ({ live, stop, isStopArmed }: Props) => {
       data-dock-row=""
       data-dock-live=""
       data-stop-phase={stop.phase}
-      className="flex min-h-7 min-w-0 items-center gap-2 px-3 text-ui"
+      className="flex min-h-7 min-w-0 items-center gap-2 px-3 pb-2 text-ui"
     >
       {sentence === '' ? null : (
         <span
@@ -44,6 +44,11 @@ export const DockLiveLine = ({ live, stop, isStopArmed }: Props) => {
           {NAMES.escAgainToStop}
         </span>
       ) : null}
+      {(stop.extras ?? []).map((extra) => (
+        <Button key={extra.label} variant="quiet" size="xs" onClick={extra.run}>
+          {extra.label}
+        </Button>
+      ))}
       {stop.show === undefined ? null : (
         <Button variant="quiet" size="xs" onClick={stop.show.run}>
           {stop.show.label}

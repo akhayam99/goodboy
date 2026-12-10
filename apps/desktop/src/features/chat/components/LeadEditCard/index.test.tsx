@@ -81,7 +81,8 @@ describe('LeadEditCard', () => {
     draw();
 
     screen.getByText('Edited README.md');
-    screen.getByText('+1 -1');
+    screen.getByText('+1');
+    screen.getByText('-1');
     screen.getByRole('button', { name: 'Undo edit' });
   });
 

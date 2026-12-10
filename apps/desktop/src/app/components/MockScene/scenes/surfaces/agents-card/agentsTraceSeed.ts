@@ -26,11 +26,17 @@ type EnvelopeParams = {
   readonly delegation: AutoDelegation;
   readonly said: string;
   readonly notes: ReadonlyArray<string>;
+  readonly verdict?: 'ok' | 'not_ok';
+  readonly needs?: string;
 };
 
 type PlanParams = {
   readonly steps: ReadonlyArray<Readonly<{ id: string; title: string }>>;
 };
+
+const FAILURE_SAID = 'The payments-api suite failed on two retry tests.';
+
+const FAILURE_NEEDS = 'Fix the retry tests, then run the suite again.';
 
 const NOTES: ReadonlyArray<string> = [
   'Totals round once, at the end. The helper lives in totals.ts.',
@@ -45,7 +51,13 @@ const NOTES: ReadonlyArray<string> = [
   'The payments-api suite passes.',
 ];
 
-const withEnvelopeOf = ({ delegation, said, notes }: EnvelopeParams): AutoDelegation => {
+const withEnvelopeOf = ({
+  delegation,
+  said,
+  notes,
+  verdict = 'ok',
+  needs = '',
+}: EnvelopeParams): AutoDelegation => {
   const result = delegation.result;
   if (result === null || typeof result !== 'object') {
     return delegation;
@@ -56,7 +68,7 @@ const withEnvelopeOf = ({ delegation, said, notes }: EnvelopeParams): AutoDelega
     ...delegation,
     result: {
       ...result,
-      declared: { ...declared, envelope: { verdict: 'ok', said, needs: '', notes } },
+      declared: { ...declared, envelope: { verdict, said, needs, notes } },
     },
   };
 };
@@ -101,6 +113,15 @@ export const agentsTraceSceneOf = ({ count, phase }: ShapeParams): AgentsCardSce
   const isOfPlan = count === 1;
   const delegations = scene.view.delegations.map((delegation, index) => {
     const stamped = stepOf({ delegation, index, isOfPlan });
+    if (delegation.outcome === 'failed') {
+      return withEnvelopeOf({
+        delegation: stamped,
+        said: FAILURE_SAID,
+        notes: [],
+        verdict: 'not_ok',
+        needs: FAILURE_NEEDS,
+      });
+    }
     const note = NOTES[index] ?? NOTES[0] ?? '';
     return withEnvelopeOf({ delegation: stamped, said: note, notes: [note] });
   });

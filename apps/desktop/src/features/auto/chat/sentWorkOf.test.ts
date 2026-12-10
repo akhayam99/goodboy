@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { AutoDelegation } from '@goodboy/db';
+import type { Agent } from '@goodboy/types';
 import { aView } from '../testing/autoViewFixtures';
 import { aStep } from '../testing/traceFixtures';
 import { sentWorkOf } from './sentWorkOf';
@@ -24,7 +25,7 @@ const continuedOf = ({ first, from }: ContinueParams): AutoDelegation => {
 
 describe('sentWorkOf', () => {
   const first = aStep({ key: 'a', step: '1', at: 1_000 });
-  const agents = [{ id: first.childAgentId, name: 'Implementer' }];
+  const agents: ReadonlyArray<Agent> = [];
 
   it('says one line for work the Lead handed to an agent', () => {
     const view = aView({ delegations: [first, continuedOf({ first, from: 'auto' })] });

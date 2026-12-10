@@ -104,25 +104,6 @@ describe('AutoTrace', () => {
     expect(stateOf({ container, key: 'c' })).toBe('queued');
   });
 
-  it('shows what the first handed over under the agent that received it', () => {
-    const { container } = renderTrace({
-      delegations: [
-        aStep({ key: 'a', step: '1', at: 1_000, notes: ['the cause'] }),
-        aStep({ key: 'b', step: '2', at: 2_000, state: 'running' }),
-      ],
-    });
-
-    const receiving = container.querySelector('[data-trace-row="delegation-b"]');
-    expect(receiving?.querySelector('[data-trace-incoming]')?.textContent).toBe(
-      'from step 1:the cause',
-    );
-    expect(
-      container
-        .querySelector('[data-trace-row="delegation-a"]')
-        ?.querySelector('[data-trace-incoming]'),
-    ).toBeNull();
-  });
-
   it('says who a waiting agent waits for from the stored step order, and only Waiting when none is stored', () => {
     const { container } = renderTrace({
       delegations: [

@@ -1,5 +1,4 @@
 import { Button, ICON_SIZE, Tooltip, TruncatedText } from '@goodboy/ui';
-import { DiffStatText } from '../../../../shared/components/DiffStatText';
 import { Pencil } from '@goodboy/ui/icons';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { NAMES } from '../../../../shared/utils/names';
@@ -63,8 +62,9 @@ export const LeadEditCard = ({ item, sessionId, agentId }: Props) => {
       </span>
       <span className="flex flex-1 shrink-0 items-center justify-end gap-tight">
         {item.state === 'pushed' ? <span className="shrink-0">Pushed</span> : null}
-        <span className="shrink-0 tabular-nums">
-          <DiffStatText diff={{ additions: path.added, deletions: path.removed }} />
+        <span data-diff-stat="" className="flex shrink-0 gap-1 tabular-nums">
+          <span className="text-success">{`+${path.added}`}</span>
+          <span className="text-danger">{`-${path.removed}`}</span>
         </span>
         <span data-lead-edit-actions="" className="flex shrink-0 items-center gap-1">
           {canUndo ? (

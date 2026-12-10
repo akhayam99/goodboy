@@ -21,6 +21,7 @@ type Props = {
   readonly theme: AgentsCardTheme;
   readonly variant?: AgentsCardVariant;
   readonly width?: number;
+  readonly height?: number;
 };
 
 export const AgentsCardScene = ({
@@ -29,6 +30,7 @@ export const AgentsCardScene = ({
   theme,
   variant = 'card',
   width = FRAME_WIDTH,
+  height = FRAME_HEIGHT,
 }: Props) => {
   const [isReady, setIsReady] = useState(false);
   const scene = agentsCardVariantOf({ count, phase, variant });
@@ -69,7 +71,7 @@ export const AgentsCardScene = ({
     return null;
   }
   return (
-    <div data-shot style={{ width, height: FRAME_HEIGHT }}>
+    <div data-shot className="[&_*]:!animate-none" style={{ width, height }}>
       <div className="flex h-full min-h-0 flex-col bg-background p-4 text-foreground">
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg bg-background ring-1 ring-border-soft">
           <AgentDetailPane

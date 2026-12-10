@@ -91,7 +91,9 @@ export const TraceRow = ({
           >
             <span className="flex min-w-0 flex-col gap-1">
               <span className="flex min-w-0 items-baseline gap-tight">
-                <span className="shrink-0 text-ui text-foreground">{card.roleLabel}</span>
+                <span className="shrink-0 text-ui text-strong text-foreground">
+                  {card.roleLabel}
+                </span>
                 <AgentsCardModel
                   agentId={card.childAgentId}
                   card={card}

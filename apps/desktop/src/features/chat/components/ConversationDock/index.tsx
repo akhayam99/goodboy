@@ -46,13 +46,13 @@ export const ConversationDock = ({
     <div
       ref={dockRef}
       data-conversation-dock=""
-      className="hidden min-w-0 rounded-t-lg bg-muted has-[[data-dock-row]:not(:empty)]:block has-[[data-dock-row]:not(:empty)]:pb-2"
+      className="hidden min-w-0 rounded-t-lg bg-muted has-[[data-dock-row]:not(:empty)]:block"
     >
       <ScrollFade
         className="max-h-80"
         isPageScroller={false}
         fadeSize="h-6"
-        viewportClassName="flex min-w-0 flex-col gap-0.5 px-3 pt-2"
+        viewportClassName="flex min-w-0 flex-col gap-2 px-3 pt-2 has-[[data-dock-row]:not(:empty)]:pb-2"
       >
         {hasAsks && agentId !== null ? (
           <ConversationDockAsk
