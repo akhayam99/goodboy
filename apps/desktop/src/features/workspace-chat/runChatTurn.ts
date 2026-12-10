@@ -10,6 +10,7 @@ export type ChatTurnRequest = {
   readonly provider: ProviderId;
   readonly model: string;
   readonly effort?: string;
+  readonly isMaxMode?: true;
   readonly workingDir: string;
   readonly prompt: string;
   readonly systemPrompt: string;
@@ -49,6 +50,7 @@ export const runChatTurn = async ({
           prompt: request.prompt,
           systemPrompt: request.systemPrompt,
           ...(request.effort !== undefined && { effort: request.effort }),
+          ...(request.isMaxMode === true && { cursorMaxMode: true }),
           ...(request.images !== undefined && {
             images: true,
             messageId: request.images.messageId,

@@ -118,6 +118,14 @@ With `--include-partial-messages` (Claude) a text arrives as `text_delta` events
 
 `partial_output_args` adds the flag after the probe, so `turn_args` tests stay pure and a fake CLI lists it in its `--help`. `queueTurnEventInsert` merges stored deltas by agent and run and writes the held text before that agent's next event; a path that writes `turn_events` without it reorders text.
 
+### A Cursor chat flushes its text before a tool call with a call id
+
+Before a tool call Cursor writes the whole message so far as a timestamped line that also carries `model_call_id`. It is not a delta, so the shared parser would keep it next to the deltas it repeats and the reply would show its text twice. `anthropic-envelope-parser.ts` counts a line as a delta only when it has a timestamp and no `model_call_id`.
+
+### A Cursor run rewrites its config and reads a prompt after `-p` as a flag
+
+The CLI rewrites `cli-config.json` in `CURSOR_CONFIG_DIR` with its own defaults and an identity block, and keeps `permissions`, so the chat folder is written again before every turn. `-p` is a switch and the prompt is positional: the question goes after `--`, and `needs_workspace_trust` stops reading flags at it, or a question of `--trust` or `--force` would count as a flag.
+
 ## Stopping processes
 
 ### The reap walks the tree, not only the group

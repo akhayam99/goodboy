@@ -20,9 +20,12 @@ export type ChatModelChoice = {
 const CHAT_LINE: Readonly<Record<ChatProviderId, ModelLine>> = {
   anthropic: { group: 'Sonnet' },
   codex: { group: 'GPT', checkpoint: 'Sol' },
+  cursor: { group: 'Auto' },
 };
 
 const PREFERRED_CHAT_PROVIDER: ChatProviderId = 'anthropic';
+
+const CHAT_PROVIDER_ORDER: ReadonlyArray<ChatProviderId> = ['anthropic', 'codex', 'cursor'];
 
 type ProviderParams = {
   readonly provider: ProviderId;
@@ -62,6 +65,7 @@ type Params = {
   readonly connected: ReadonlyArray<ProviderId>;
   readonly workspaceDefaultProvider?: ProviderId | null;
   readonly hidden?: HiddenModels | null;
+  readonly atLimit?: ReadonlyArray<ProviderId>;
 };
 
 const choiceFor = ({ provider, hidden }: ProviderParams): ChatModelChoice | null => {
@@ -83,19 +87,23 @@ export const defaultChatModel = ({
   connected,
   workspaceDefaultProvider = null,
   hidden = null,
+  atLimit = [],
 }: Params): ChatModelChoice => {
-  if (workspaceDefaultProvider !== null && connected.includes(workspaceDefaultProvider)) {
+  if (
+    workspaceDefaultProvider !== null &&
+    connected.includes(workspaceDefaultProvider) &&
+    !atLimit.includes(workspaceDefaultProvider)
+  ) {
     const workspaceChoice = choiceFor({ provider: workspaceDefaultProvider, hidden });
     if (workspaceChoice !== null) {
       return workspaceChoice;
     }
   }
-  const allowed = connected.filter(
-    (candidate) => choiceFor({ provider: candidate, hidden }) !== null,
+  const allowed = CHAT_PROVIDER_ORDER.filter(
+    (candidate) =>
+      connected.includes(candidate) && choiceFor({ provider: candidate, hidden }) !== null,
   );
-  const provider = allowed.includes(PREFERRED_CHAT_PROVIDER)
-    ? PREFERRED_CHAT_PROVIDER
-    : allowed.find((candidate) => isChatProvider(candidate));
+  const provider = allowed.find((candidate) => !atLimit.includes(candidate)) ?? allowed[0];
   if (provider === undefined) {
     return preferredChoice({ hidden });
   }

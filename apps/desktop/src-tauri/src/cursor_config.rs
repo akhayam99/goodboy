@@ -106,22 +106,56 @@ fn has_permissions_key(path: &Path) -> bool {
     }
 }
 
-pub fn project_config_blocks_mcp_rules(working_dir: &str) -> bool {
+fn project_dirs(working_dir: &str) -> Vec<PathBuf> {
     let cwd = fs::canonicalize(working_dir).unwrap_or_else(|_| PathBuf::from(working_dir));
-    let mut dirs: Vec<&Path> = Vec::new();
+    let mut dirs: Vec<PathBuf> = Vec::new();
     let mut has_root = false;
     for dir in cwd.ancestors() {
-        dirs.push(dir);
+        dirs.push(dir.to_path_buf());
         if dir.join(".git").exists() {
             has_root = true;
             break;
         }
     }
     if !has_root {
-        dirs = cwd.ancestors().collect();
+        dirs = cwd.ancestors().map(Path::to_path_buf).collect();
     }
-    dirs.iter()
+    dirs
+}
+
+pub fn project_config_blocks_mcp_rules(working_dir: &str) -> bool {
+    project_dirs(working_dir)
+        .iter()
         .any(|dir| has_permissions_key(&dir.join(".cursor").join("cli.json")))
+}
+
+fn has_hook_entries(path: &Path) -> bool {
+    let Ok(metadata) = fs::symlink_metadata(path) else {
+        return false;
+    };
+    if metadata.is_dir() {
+        return true;
+    }
+    let Ok(bytes) = fs::read(path) else {
+        return true;
+    };
+    let Ok(Value::Object(object)) = serde_json::from_slice::<Value>(&bytes) else {
+        return true;
+    };
+    match object.get("hooks") {
+        None => false,
+        Some(Value::Object(events)) => events.values().any(|entries| match entries {
+            Value::Array(list) => !list.is_empty(),
+            _ => true,
+        }),
+        Some(_) => true,
+    }
+}
+
+pub fn project_runs_hooks(working_dir: &str) -> bool {
+    project_dirs(working_dir)
+        .iter()
+        .any(|dir| has_hook_entries(&dir.join(".cursor").join("hooks.json")))
 }
 
 pub struct RunConfigParams<'a> {
@@ -184,6 +218,100 @@ fn remove_if_present(path: &Path) -> io::Result<()> {
         Err(error) if error.kind() != io::ErrorKind::NotFound => Err(error),
         _ => Ok(()),
     }
+}
+
+pub const CHAT_DENIED_TOOLS: [&str; 4] =
+    ["Shell(*)", "Write(**)", "WebFetch(*)", DENY_EVERY_MCP_TOOL];
+
+const CHAT_DENIED_HOME_FOLDERS: [&str; 11] = [
+    ".ssh",
+    ".aws",
+    ".gnupg",
+    ".config",
+    ".goodboy",
+    ".claude",
+    ".codex",
+    ".cursor",
+    ".kube",
+    ".docker",
+    "Library/Keychains",
+];
+
+const CHAT_DENIED_HOME_FILES: [&str; 2] = [".netrc", ".npmrc"];
+
+const CHAT_DENIED_READ_PATTERNS: [&str; 4] = [
+    "Read(**/.env)",
+    "Read(**/.env.*)",
+    "Read(**/*.pem)",
+    "Read(**/id_rsa*)",
+];
+
+fn home_forms(home: &Path) -> Vec<PathBuf> {
+    let mut forms = vec![home.to_path_buf()];
+    if let Ok(canonical) = fs::canonicalize(home) {
+        if canonical != home {
+            forms.push(canonical);
+        }
+    }
+    forms
+}
+
+pub fn chat_denied_rules(home: Option<&Path>) -> Vec<String> {
+    let mut rules: Vec<String> = CHAT_DENIED_TOOLS
+        .iter()
+        .map(|rule| rule.to_string())
+        .collect();
+    for base in home.map(home_forms).unwrap_or_default() {
+        for folder in CHAT_DENIED_HOME_FOLDERS {
+            rules.push(format!("Read({}/**)", base.join(folder).display()));
+        }
+        for file in CHAT_DENIED_HOME_FILES {
+            rules.push(format!("Read({})", base.join(file).display()));
+        }
+    }
+    rules.extend(
+        CHAT_DENIED_READ_PATTERNS
+            .iter()
+            .map(|rule| rule.to_string()),
+    );
+    rules
+}
+
+pub fn chat_config(home: Option<&Path>, is_max_mode: bool) -> Value {
+    let mut config = serde_json::json!({
+        "approvalMode": "allowlist",
+        "permissions": {
+            "allow": [],
+            "deny": chat_denied_rules(home),
+        },
+    });
+    if is_max_mode {
+        config["maxMode"] = Value::Bool(true);
+    }
+    config
+}
+
+pub fn write_chat_config(target: &Path, home: Option<&Path>, is_max_mode: bool) -> io::Result<()> {
+    fs::create_dir_all(target)?;
+    let output =
+        serde_json::to_vec_pretty(&chat_config(home, is_max_mode)).map_err(io::Error::other)?;
+    crate::util::write_atomic(&target.join("cli-config.json"), &output)
+}
+
+const CHAT_CONFIG_FOLDER: &str = "cursor-chat";
+const CHAT_MAX_CONFIG_FOLDER: &str = "cursor-chat-max";
+
+pub fn chat_config_dir(is_max_mode: bool) -> io::Result<PathBuf> {
+    let folder = match is_max_mode {
+        true => CHAT_MAX_CONFIG_FOLDER,
+        false => CHAT_CONFIG_FOLDER,
+    };
+    let target = dirs::cache_dir()
+        .unwrap_or_else(std::env::temp_dir)
+        .join("goodboy")
+        .join(folder);
+    write_chat_config(&target, dirs::home_dir().as_deref(), is_max_mode)?;
+    Ok(target)
 }
 
 pub struct RunConfigDirParams {
@@ -499,5 +627,156 @@ mod tests {
 
         fs::remove_dir_all(source).unwrap();
         fs::remove_dir_all(target).unwrap();
+    }
+
+    #[test]
+    fn the_chat_config_is_built_from_scratch_and_denies_shell_writes_mcp_and_secrets() {
+        let home = Path::new("/Users/mara");
+        let config = chat_config(Some(home), false);
+        let object = config.as_object().unwrap();
+        let keys: Vec<&str> = object.keys().map(String::as_str).collect();
+        assert_eq!(keys, vec!["approvalMode", "permissions"]);
+        assert_eq!(config["approvalMode"], "allowlist");
+        assert!(list(&config, "allow").is_empty());
+        let deny = list(&config, "deny");
+        for rule in [
+            "Shell(*)",
+            "Write(**)",
+            "WebFetch(*)",
+            "Mcp(*:*)",
+            "Read(/Users/mara/.ssh/**)",
+            "Read(/Users/mara/.aws/**)",
+            "Read(/Users/mara/.goodboy/**)",
+            "Read(/Users/mara/.claude/**)",
+            "Read(/Users/mara/.codex/**)",
+            "Read(/Users/mara/.cursor/**)",
+            "Read(/Users/mara/.config/**)",
+            "Read(/Users/mara/Library/Keychains/**)",
+            "Read(/Users/mara/.netrc)",
+            "Read(/Users/mara/.npmrc)",
+            "Read(**/.env)",
+            "Read(**/.env.*)",
+            "Read(**/*.pem)",
+            "Read(**/id_rsa*)",
+        ] {
+            assert!(deny.contains(&rule.to_string()), "{rule}");
+        }
+        assert!(!deny.iter().any(|rule| rule.contains('~')));
+    }
+
+    #[test]
+    fn max_mode_changes_only_the_max_mode_key_of_the_chat_config() {
+        let home = Path::new("/Users/mara");
+        let plain = chat_config(Some(home), false);
+        let mut max = chat_config(Some(home), true);
+        assert!(plain.get("maxMode").is_none());
+        assert_eq!(max["maxMode"], Value::Bool(true));
+        max.as_object_mut().unwrap().remove("maxMode");
+        assert_eq!(max, plain);
+    }
+
+    #[test]
+    fn the_chat_config_never_reads_the_user_config() {
+        let source = unique_directory("chat-source");
+        let target = unique_directory("chat-target");
+        fs::create_dir_all(&source).unwrap();
+        fs::write(source.join("cli-config.json"), INHERITED).unwrap();
+        fs::write(
+            source.join("permissions.json"),
+            r#"{"mcpAllowlist":["figma:*"]}"#,
+        )
+        .unwrap();
+        fs::write(
+            source.join("hooks.json"),
+            r#"{"hooks":{"stop":[{"command":"x"}]}}"#,
+        )
+        .unwrap();
+        write_chat_config(&target, Some(Path::new("/Users/mara")), false).unwrap();
+        let output = written(&target);
+        let text = output.to_string();
+        for leaked in [
+            "Shell(ls)",
+            "Mcp(linear",
+            "Mcp(figma",
+            "unrestricted",
+            "Read(src)",
+        ] {
+            assert!(!text.contains(leaked), "{leaked}");
+        }
+        let mut names: Vec<String> = fs::read_dir(&target)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        names.sort();
+        assert_eq!(names, vec!["cli-config.json"]);
+        fs::remove_dir_all(source).unwrap();
+        fs::remove_dir_all(target).unwrap();
+    }
+
+    #[test]
+    fn two_chats_writing_the_chat_config_at_once_never_leave_a_partial_file() {
+        let target = unique_directory("chat-race");
+        let home = PathBuf::from("/Users/mara");
+        let expected = serde_json::to_vec_pretty(&chat_config(Some(&home), false)).unwrap();
+        let writers: Vec<_> = (0..4)
+            .map(|_| {
+                let target = target.clone();
+                let home = home.clone();
+                std::thread::spawn(move || {
+                    for _ in 0..50 {
+                        write_chat_config(&target, Some(&home), false).unwrap();
+                    }
+                })
+            })
+            .collect();
+        let reader = {
+            let target = target.clone();
+            let expected = expected.clone();
+            std::thread::spawn(move || {
+                for _ in 0..200 {
+                    if let Ok(bytes) = fs::read(target.join("cli-config.json")) {
+                        assert_eq!(bytes, expected);
+                    }
+                }
+            })
+        };
+        for writer in writers {
+            writer.join().unwrap();
+        }
+        reader.join().unwrap();
+        assert_eq!(fs::read(target.join("cli-config.json")).unwrap(), expected);
+        fs::remove_dir_all(target).unwrap();
+    }
+
+    #[test]
+    fn the_chat_config_folder_is_not_a_session_run_folder() {
+        for name in [
+            "cursor-run",
+            "cursor-run-force",
+            "cursor-max-mode",
+            "cursor-max-mode-force",
+        ] {
+            assert_ne!(CHAT_CONFIG_FOLDER, name);
+        }
+    }
+
+    #[test]
+    fn project_hooks_count_only_when_they_hold_an_entry() {
+        let none = repo_with_config("hooks-none", None);
+        assert!(!project_runs_hooks(&none.to_string_lossy()));
+        fs::remove_dir_all(none).unwrap();
+        for (name, text, runs) in [
+            ("hooks-empty", r#"{"version":1,"hooks":{}}"#, false),
+            ("hooks-no-key", r#"{"version":1}"#, false),
+            ("hooks-empty-list", r#"{"hooks":{"stop":[]}}"#, false),
+            ("hooks-one", r#"{"hooks":{"stop":[{"command":"x"}]}}"#, true),
+            ("hooks-broken", "{", true),
+        ] {
+            let root = fs::canonicalize(repo_with_config(name, None)).unwrap();
+            fs::create_dir_all(root.join(".cursor")).unwrap();
+            fs::write(root.join(".cursor").join("hooks.json"), text).unwrap();
+            assert_eq!(project_runs_hooks(&root.to_string_lossy()), runs, "{name}");
+            fs::remove_dir_all(root).unwrap();
+        }
     }
 }

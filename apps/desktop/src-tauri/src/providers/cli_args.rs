@@ -53,6 +53,9 @@ pub(crate) fn needs_workspace_trust(cli: Cli, argv: &[String]) -> bool {
     let skips_prompt = ["--force", "-f", "--yolo", CURSOR_TRUST_FLAG];
     let mut after_prompt_flag = false;
     for arg in argv {
+        if arg == "--" {
+            break;
+        }
         if after_prompt_flag {
             after_prompt_flag = false;
             continue;
@@ -855,6 +858,16 @@ mod tests {
         }
         let prompt_is_a_flag = strings(&["-p", "--force", "--mode", "plan"]);
         assert!(needs_workspace_trust(Cli::Cursor, &prompt_is_a_flag));
+    }
+
+    #[test]
+    fn a_prompt_after_the_separator_never_counts_as_a_trust_or_force_flag() {
+        for prompt in ["--force", "-f", "--yolo", "--trust"] {
+            let argv = strings(&["-p", "--mode", "ask", "--", prompt]);
+            assert!(needs_workspace_trust(Cli::Cursor, &argv), "{prompt}");
+        }
+        let trusted = strings(&["-p", "--mode", "ask", "--trust", "--", "x"]);
+        assert!(!needs_workspace_trust(Cli::Cursor, &trusted));
     }
 
     #[test]

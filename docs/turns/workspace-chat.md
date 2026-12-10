@@ -10,7 +10,7 @@ worktree. `apps/desktop/src/store/slices/chats/` drives it,
 `apps/desktop/src/features/conversation/streamChatTurn.ts` reads the stream,
 and `apps/desktop/src-tauri/src/chat.rs` spawns the CLI.
 
-## Always read-only, Claude or Codex only
+## Always read-only, Claude, Codex or Cursor only
 
 `chat_turn` reuses the session turn's argument builder but pins the read-only
 shape. The frontend sends only the chat id, provider, model, effort and text.
@@ -57,23 +57,71 @@ can read any file your user can read, though writes and network stay blocked.
 Upgrade Codex, or pick Claude, for a chat that must not look outside its
 folders.
 
+### Cursor
+
+Cursor runs `cursor-agent -p --output-format stream-json --workspace <first
+project> --model <slug> --mode ask --sandbox enabled`, then one `--add-dir`
+per further project and per image root, then `--` and the question. `--mode
+ask` is read-only with no shell. `--stream-partial-output` and `--trust` are
+added by the shared helpers before the `--`, and `--trust` only when the CLI
+lists it and the project config is trusted. The argument check refuses
+`--force`, `-f`, `--yolo`, `--approve-mcps`, `--allow-all` and any second
+mode or sandbox flag, and runs again after the helpers add theirs.
+
+- The run uses `CURSOR_CONFIG_DIR` set to the `cursor-chat` folder under the
+  Goodboy cache folder, apart from the session run folders. Its
+  `cli-config.json` is built from nothing, never copied from the user's:
+  `approvalMode: allowlist`, an empty allow list and deny rules for `Shell(*)`,
+  `Write(**)`, `WebFetch(*)`, `Mcp(*:*)`, the user's secret folders (`.ssh`,
+  `.aws`, `.gnupg`, `.config`, `.goodboy`, `.claude`, `.codex`, `.cursor`,
+  `.kube`, `.docker`, the keychains), `.netrc`, `.npmrc`, `.env` files, `.pem`
+  files and `id_rsa*`. A deny beats an allow in Cursor. The rules are written
+  before every turn and a file that cannot be written refuses the turn with
+  `cursor_rules_unwritable`.
+- A model that needs Max Mode runs with `maxMode: true` in a second folder,
+  `cursor-chat-max`, with the same rules, so two chats never share one file with
+  two modes. A chat stores a model key and an effort only, so its picker hides
+  Fast and Thinking (`isModeRowHidden`).
+- The CLI rewrites that file with its own defaults (an identity block among
+  them) and keeps our `permissions`, so the folder is rewritten each turn.
+  Sign-in is not stored there.
+- A project with its own `.cursor/cli.json` `permissions`, with hooks
+  (`.cursor/hooks.json` with entries) or with agent config that
+  `repo_trust::loads_config` withholds trust from is left out of the question:
+  the CLI would merge its rules over ours. `without_blocked_projects` (Chat) and
+  `without_blocked_worktrees` (Ask) drop the folder and name it in the prompt,
+  so the answer can say it was left out. A chat with no folder left is refused
+  with `cursor_project_rules`, `cursor_project_hooks` or
+  `cursor_config_untrusted`. `chatStartError` turns each code into a sentence.
+  An Ask with no worktree left still reads the staged session files.
+- A prompt starting with a dash stays text: the question follows `--`, and
+  `needs_workspace_trust` stops reading flags at it.
+- Cursor chat effort is part of the model slug (`resolveChatModel` maps the key
+  and effort to the slug), so no effort flag is sent.
+
+What Cursor can still read: allow rules do not confine reads in Cursor, and a
+deny of the whole disk would beat the project allow too. A Cursor chat can
+read any file your user can read outside the denied folders and patterns.
+Writes, shell, MCP and network fetches stay refused. Pick Claude or Codex 0.160.0
+or newer for a chat that must not look outside its folders.
+
 ### Other providers
 
-Cursor, Gemini, Copilot, opencode, OpenRouter and Moonshot are refused with
-"Chat needs a provider that can run read-only: Claude or Codex". An agent you
+Gemini, Copilot, opencode, OpenRouter and Moonshot are refused with
+"Chat needs a provider that can run read-only: Claude, Codex or Cursor". An agent you
 added (provider `acp`) is refused too: the agent runs its own tools and asks
 for a permission only when it chooses to, so no flag Goodboy can check holds
 it to read-only. The picker names each added agent with that reason
 (`ACP_CHAT_REFUSAL`), and `chat.rs` refuses `acp` with `not_read_only`. The column `chats.provider` has no list since m253,
 so a row written with another provider id is kept and reads as a generic agent
 (`providerIdOf`); `CHAT_PROVIDER_IDS` in `@goodboy/types` is the list of
-providers a chat may run on, and lists `anthropic` and `codex`.
+providers a chat may run on, and lists `anthropic`, `codex` and `cursor`.
 
 ## Where it reads
 
 Rust reads the chat's connected projects from the database by chat id. The CLI
 runs in the first project (oldest first), and the others are extra read roots
-for Claude and for Codex 0.160.0 and newer. It never widens to a shared parent
+for Claude, for Codex 0.160.0 and newer and for Cursor (`--add-dir`). It never widens to a shared parent
 folder, and never uses `/`, the home folder or a parent of it.
 
 ## Images
@@ -100,6 +148,8 @@ Per provider:
   paths, the new message's marked "(this message)". `~/.goodboy` stays denied,
   so the agent never reads the store itself.
 - Codex gets the new message's images with `--image`.
+- Cursor gets the root as one more `--add-dir`, and the prompt ends with the
+  image paths like Claude's.
 - Earlier messages name their images in the history text.
 
 Cleanup and display:
@@ -130,7 +180,10 @@ Each turn sends the workspace system prompt and the last turns of the chat as
 text: Goodboy owns the conversation, not the CLI. The files a read tool opened
 are kept on the reply for the "Read N files" trace. Codex reads through shell
 commands, so its trace takes the file arguments of common read commands
-(`chatReadPath.ts`).
+(`chatReadPath.ts`). Cursor's read tool calls arrive as `tool_call` lines
+(`cursorReadEvents.ts`). Cursor flushes the whole message before a tool call
+as a line with a call id, and the shared parser drops it, so a reply shows its
+text once.
 
 ## Storage
 
@@ -154,10 +207,14 @@ The tables are `chats`, `chat_messages`, `chat_session_links` and
 ## Default model for new chats
 
 Without a saved default, a new chat starts on the newest Sonnet when Claude is
-connected, else on the Codex turn default, a GPT Sol, when Codex is
-(`defaultChatModel`, through `latestInGroup`), never above the mid cost tier. A
-connected workspace default provider that can run a chat wins; a Cursor or
-OpenCode default never reaches a chat.
+connected, else on the Codex turn default, a GPT Sol, when Codex is, else on
+Cursor Auto (`defaultChatModel`, through `latestInGroup`), never above the mid
+cost tier. A provider at its limit (`providersAtLimit`) is skipped, and when
+every one is at limit the first connected wins. A connected workspace default
+provider that can run a chat wins unless it is at limit; an OpenCode default
+never reaches a chat. A saved default is kept even at limit. Start work from
+chat never drafts on Cursor (`canDraftWorkBrief`): a Cursor chat drafts on
+Claude or Codex.
 
 A saved default (provider, model, effort) lives per workspace in `settings`
 under `chat.default_model.<workspaceId>` (JSON; an empty string means

@@ -14,6 +14,8 @@ export type ProviderFlags = {
   readonly isMcpPerRepo: boolean;
   readonly hasMcpPluginServers: boolean;
   readonly mcpCliName: string | null;
+  readonly hasReadToolCallLines: boolean;
+  readonly canDraftWorkBrief: boolean;
 };
 
 export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
@@ -29,6 +31,8 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     isMcpPerRepo: false,
     hasMcpPluginServers: false,
     mcpCliName: null,
+    hasReadToolCallLines: false,
+    canDraftWorkBrief: true,
   },
   cursor: {
     binary: 'cursor-agent',
@@ -42,6 +46,8 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     isMcpPerRepo: true,
     hasMcpPluginServers: true,
     mcpCliName: 'Cursor',
+    hasReadToolCallLines: true,
+    canDraftWorkBrief: false,
   },
   codex: {
     binary: 'codex',
@@ -55,6 +61,8 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     isMcpPerRepo: false,
     hasMcpPluginServers: false,
     mcpCliName: 'Codex',
+    hasReadToolCallLines: false,
+    canDraftWorkBrief: true,
   },
   gemini: {
     binary: 'agy',
@@ -68,6 +76,8 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     isMcpPerRepo: false,
     hasMcpPluginServers: false,
     mcpCliName: null,
+    hasReadToolCallLines: false,
+    canDraftWorkBrief: false,
   },
   copilot: {
     binary: 'copilot',
@@ -81,6 +91,8 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     isMcpPerRepo: false,
     hasMcpPluginServers: false,
     mcpCliName: null,
+    hasReadToolCallLines: false,
+    canDraftWorkBrief: false,
   },
   opencode: {
     binary: 'opencode',
@@ -94,6 +106,8 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     isMcpPerRepo: false,
     hasMcpPluginServers: false,
     mcpCliName: null,
+    hasReadToolCallLines: false,
+    canDraftWorkBrief: false,
   },
   openrouter: {
     binary: 'opencode',
@@ -107,6 +121,8 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     isMcpPerRepo: false,
     hasMcpPluginServers: false,
     mcpCliName: null,
+    hasReadToolCallLines: false,
+    canDraftWorkBrief: false,
   },
   moonshot: {
     binary: 'opencode',
@@ -120,6 +136,8 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     isMcpPerRepo: false,
     hasMcpPluginServers: false,
     mcpCliName: null,
+    hasReadToolCallLines: false,
+    canDraftWorkBrief: false,
   },
   custom: {
     binary: 'opencode',
@@ -133,6 +151,8 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     isMcpPerRepo: false,
     hasMcpPluginServers: false,
     mcpCliName: null,
+    hasReadToolCallLines: false,
+    canDraftWorkBrief: false,
   },
   acp: {
     binary: 'goodboy-acp',
@@ -146,6 +166,8 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     isMcpPerRepo: false,
     hasMcpPluginServers: false,
     mcpCliName: null,
+    hasReadToolCallLines: false,
+    canDraftWorkBrief: false,
   },
 };
 

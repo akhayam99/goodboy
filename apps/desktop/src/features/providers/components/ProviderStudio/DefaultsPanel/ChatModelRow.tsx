@@ -7,6 +7,7 @@ import { defaultChatRouting } from '../../../../workspace-chat/defaultChatRoutin
 import { useHiddenModels } from '../../../hooks/useHiddenModels';
 import { SettingRow } from '../../../../settings/settingRow';
 import { useAppStore } from '../../../../../store';
+import { useProvidersAtLimit } from '../../../../../store/hooks/useProvidersAtLimit';
 import { selectWorkspaceResolvedSettings } from '../../../../../store/slices/overrides/selectResolvedSettings';
 
 type Props = {
@@ -21,11 +22,13 @@ export const ChatModelRow = ({ workspaceId, connectedProviderIds, disabled }: Pr
     (state) => selectWorkspaceResolvedSettings({ state, workspaceId }).defaultProviderOverride,
   );
   const hidden = useHiddenModels();
+  const atLimit = useProvidersAtLimit();
   const automatic = defaultChatRouting({
     connected: connectedProviderIds,
     saved: null,
     workspaceDefaultProvider,
     hidden,
+    atLimit,
   });
   const provider = saved?.provider ?? automatic.provider;
   const shownEffort = shownChatEffort(saved ?? automatic);
@@ -49,6 +52,7 @@ export const ChatModelRow = ({ workspaceId, connectedProviderIds, disabled }: Pr
         }}
         recommendationKind="auto"
         autoTrigger="resolved"
+        isModeRowHidden
         overridden={saved !== null}
         onReset={clear}
         resetLabel="Back to Auto"

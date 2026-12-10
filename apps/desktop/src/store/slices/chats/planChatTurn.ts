@@ -48,7 +48,11 @@ const planModel = ({ chat }: ModelPlanParams): ModelPlan => {
   try {
     return {
       kind: 'ready',
-      args: resolveChatModel({ provider: chat.provider, modelKey: chat.model }),
+      args: resolveChatModel({
+        provider: chat.provider,
+        modelKey: chat.model,
+        effort: chat.effort,
+      }),
     };
   } catch (error) {
     return { kind: 'blocked', error: formatError(error) };
@@ -95,6 +99,7 @@ export const planChatTurn = ({
       provider: chat.provider,
       model: model.args.model,
       ...(effort !== null && { effort }),
+      ...(model.args.isMaxMode === true && { isMaxMode: true }),
       workingDir: folder.workingDir,
       prompt: buildChatTurnPrompt({ history, question }),
       ...(imagesOf !== null && { images: { messageId: imagesOf } }),

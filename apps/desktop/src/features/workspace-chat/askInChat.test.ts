@@ -17,7 +17,7 @@ vi.mock('../../shared/lib/db', async () =>
 );
 
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ProviderId } from '@goodboy/types';
+import { brandId, type IsoDateTime, type ProviderId, type ProviderLimits } from '@goodboy/types';
 import { aWorkspace } from '@goodboy/types/testing';
 import type { ProviderDisplayInfo } from '../providers/providers';
 import {
@@ -47,6 +47,26 @@ const providerInfo = ({ id }: ProviderParams): ProviderDisplayInfo => ({
   label: id,
   error: null,
   docsUrl: '',
+});
+
+type LimitParams = {
+  readonly id: 'anthropic' | 'codex';
+};
+
+const reached = ({ id }: LimitParams): ProviderLimits => ({
+  providerId: id,
+  plan: null,
+  status: 'reached',
+  windows: [
+    {
+      kind: 'fiveHour',
+      model: null,
+      status: 'reached',
+      usedFraction: 1,
+      resetsAt: brandId<IsoDateTime>({ value: new Date(Date.now() + 3 * 3_600_000).toISOString() }),
+    },
+  ],
+  observedAt: brandId<IsoDateTime>({ value: new Date(Date.now() - 600_000).toISOString() }),
 });
 
 let useAppStore: StoryStore;
@@ -106,6 +126,35 @@ describe('askInChat', () => {
     await askInChat({ question: 'where is auth?' });
 
     expect(chatsOfWorkspace()).toHaveLength(1);
+    expect(chatsOfWorkspace()[0]?.provider).toBe('anthropic');
+  });
+
+  it('opens the chat on Cursor when Claude and Codex are both at their limit', async () => {
+    useAppStore.setState({
+      providers: [
+        providerInfo({ id: 'anthropic' }),
+        providerInfo({ id: 'codex' }),
+        providerInfo({ id: 'cursor' }),
+      ],
+      providerLimits: { anthropic: reached({ id: 'anthropic' }), codex: reached({ id: 'codex' }) },
+    });
+
+    await askInChat({ question: 'where is auth?' });
+
+    expect(chatsOfWorkspace()[0]?.provider).toBe('cursor');
+  });
+
+  it('keeps the saved default even when its provider is at its limit', async () => {
+    useAppStore.setState({
+      providers: [providerInfo({ id: 'anthropic' }), providerInfo({ id: 'cursor' })],
+      providerLimits: { anthropic: reached({ id: 'anthropic' }) },
+      settings: {
+        [KEY]: JSON.stringify({ provider: 'anthropic', model: 'sonnet-5.5', effort: null }),
+      },
+    });
+
+    await askInChat({ question: 'where is auth?' });
+
     expect(chatsOfWorkspace()[0]?.provider).toBe('anthropic');
   });
 

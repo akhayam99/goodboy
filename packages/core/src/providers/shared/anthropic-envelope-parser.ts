@@ -316,7 +316,7 @@ export const parseAnthropicEnvelopeValue = ({
         message,
         ctx,
         at,
-        isDelta: typeof payload.timestamp_ms === 'number',
+        isDelta: typeof payload.timestamp_ms === 'number' && payload.model_call_id === undefined,
       });
     }
 

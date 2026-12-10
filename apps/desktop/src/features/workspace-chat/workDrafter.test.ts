@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { WorkspaceId } from '@goodboy/types';
-import { parseWorkDrafter, serializeWorkDrafter, workDrafterSettingKey } from './workDrafter';
+import {
+  fallbackWorkDrafter,
+  isDrafterProvider,
+  parseWorkDrafter,
+  serializeWorkDrafter,
+  workDrafterSettingKey,
+} from './workDrafter';
 
 describe('work drafter setting', () => {
   it('keeps one key per workspace', () => {
@@ -28,5 +34,29 @@ describe('work drafter setting', () => {
     expect(parseWorkDrafter({ raw: '{"provider":"cursor","model":"auto"}' })).toBeNull();
     expect(parseWorkDrafter({ raw: '{"provider":"anthropic"}' })).toBeNull();
     expect(parseWorkDrafter({ raw: '[]' })).toBeNull();
+  });
+
+  it('drafts on Claude and Codex, never on Cursor, which cannot run with no tools', () => {
+    expect(isDrafterProvider({ provider: 'anthropic' })).toBe(true);
+    expect(isDrafterProvider({ provider: 'codex' })).toBe(true);
+    expect(isDrafterProvider({ provider: 'cursor' })).toBe(false);
+    expect(isDrafterProvider({ provider: 'opencode' })).toBe(false);
+  });
+
+  it('drafts on the model of the chat when its provider can draft', () => {
+    expect(
+      fallbackWorkDrafter({
+        chat: { provider: 'codex', model: 'gpt-6.1-sol' },
+        connected: ['anthropic', 'codex'],
+      }),
+    ).toEqual({ provider: 'codex', model: 'gpt-6.1-sol' });
+  });
+
+  it('drafts a Cursor chat on a connected provider that can draft', () => {
+    const choice = fallbackWorkDrafter({
+      chat: { provider: 'cursor', model: 'auto' },
+      connected: ['cursor', 'codex'],
+    });
+    expect(choice.provider).toBe('codex');
   });
 });
