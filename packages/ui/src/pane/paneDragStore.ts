@@ -1,0 +1,46 @@
+import type { PaneRect } from './paneTree';
+import type { PaneZone } from './paneZoneAt';
+
+export type PaneDragView = {
+  readonly id: string;
+  readonly title: string;
+  readonly x: number;
+  readonly y: number;
+  readonly stage: PaneRect | null;
+  readonly zone: PaneZone | null;
+  readonly label: string | null;
+  readonly sentence: string | null;
+};
+
+type Listener = () => void;
+
+type SetParams = {
+  readonly view: PaneDragView | null;
+};
+
+type SubscribeParams = {
+  readonly listener: Listener;
+};
+
+export type PaneDragStore = {
+  readonly get: () => PaneDragView | null;
+  readonly set: (params: SetParams) => void;
+  readonly subscribe: (params: SubscribeParams) => () => void;
+};
+
+let current: PaneDragView | null = null;
+const listeners = new Set<Listener>();
+
+export const paneDragStore: PaneDragStore = {
+  get: () => current,
+  set: ({ view }) => {
+    current = view;
+    listeners.forEach((listener) => listener());
+  },
+  subscribe: ({ listener }) => {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  },
+};

@@ -400,6 +400,39 @@ export { appScrollIntoView } from './appScrollIntoView';
 export { appScrollTo } from './appScrollTo';
 export { revealSlideOf } from './revealSlideOf';
 export { forgetScrollMemory } from './forgetScrollMemory';
+export { PaneGrid } from './pane/PaneGrid';
+export type { PaneGridProps } from './pane/PaneGrid';
+export type { PaneCellParams, PaneWeightsParams } from './pane/PaneGridNode';
+export { PaneDropGhost } from './pane/PaneDropGhost';
+export { usePaneDrag } from './pane/usePaneDrag';
+export type { PaneDrag, PaneDragStartParams } from './pane/usePaneDrag';
+export { paneDropRegistry } from './pane/paneDropTarget';
+export type { PaneDropRequest, PaneDropTarget, PaneJudgement } from './pane/paneDropTarget';
+export { paneZoneAt } from './pane/paneZoneAt';
+export type { PaneCellBox, PaneZone } from './pane/paneZoneAt';
+export { paneLeavesOf } from './pane/paneLeavesOf';
+export { paneInsertBeside } from './pane/paneInsertBeside';
+export { paneRemove } from './pane/paneRemove';
+export { paneReplace } from './pane/paneReplace';
+export { paneSwap } from './pane/paneSwap';
+export { paneWithWeights } from './pane/paneWithWeights';
+export { paneNormalized } from './pane/paneNormalized';
+export { paneRectsOf } from './pane/paneRectsOf';
+export type { PaneLeafRect } from './pane/paneRectsOf';
+export { paneFitOf } from './pane/paneFitOf';
+export type { PaneFit } from './pane/paneFitOf';
+export { paneFitSentenceOf } from './pane/paneFitSentenceOf';
+export { paneNeighbourOf } from './pane/paneNeighbourOf';
+export { PANE_LIMITS } from './pane/paneLimits';
+export type {
+  PaneAxis,
+  PaneLeaf,
+  PaneNode,
+  PanePath,
+  PaneRect,
+  PaneSide,
+  PaneSplit,
+} from './pane/paneTree';
 export { PaneSwap } from './components/PaneSwap';
 export type { PaneLayer } from './components/PaneSwap';
 export { useSkeletonGate } from './useSkeletonGate';

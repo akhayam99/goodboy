@@ -1,6 +1,6 @@
 import { OptionalTooltip } from './OptionalTooltip';
 import type { TooltipSide } from './Tooltip';
-import type { AriaAttributes, ReactNode } from 'react';
+import type { AriaAttributes, MouseEvent, PointerEvent, ReactNode } from 'react';
 import { cn } from '../cn';
 import { ROW_INTERACTIVE } from '../rowInteractive';
 import { SELECTED_ROW_CLASSES } from '../selectedRow';
@@ -11,6 +11,8 @@ export type SelectableRowProps = {
   readonly selected: boolean;
   readonly children: ReactNode;
   readonly onClick?: () => void;
+  readonly onClickEvent?: (event: MouseEvent<HTMLButtonElement>) => void;
+  readonly onPointerDown?: (event: PointerEvent<HTMLButtonElement>) => void;
   readonly ariaCurrent?: AriaAttributes['aria-current'];
   readonly ariaLabel?: string;
   readonly title?: string;
@@ -39,6 +41,8 @@ export const SelectableRow = ({
   selected,
   children,
   onClick,
+  onClickEvent,
+  onPointerDown,
   ariaCurrent,
   ariaLabel,
   title,
@@ -73,7 +77,8 @@ export const SelectableRow = ({
         {...dataAttributes}
         data-icon-tone={selected && selectedIconTone !== undefined ? selectedIconTone : undefined}
         tabIndex={tabIndex}
-        onClick={onClick}
+        onClick={onClickEvent ?? onClick}
+        onPointerDown={onPointerDown}
         className={cn(
           ROW_CLASSES,
           selected &&

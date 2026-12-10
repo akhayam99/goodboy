@@ -50,6 +50,18 @@ through `FilterButton` (Tasks included); `filter-triggers.test.ts` allows only
 the two icon-only `xs` triggers (the Board header and the file tree), and
 that list only falls.
 
+**One grid shows several sessions.** `PaneGrid` draws a tree of cells (`PaneNode`: a leaf is a
+session, a split is a row or a column with weights that add up to 1). Between two cells sits a
+`SplitHandle` in an 8px gap, with a 400px minimum width and a 320px minimum height per cell, at
+most three in a row, two in a column and four in all (`PANE_LIMITS`, `paneFitOf`). The pure
+helpers (`paneInsertBeside`, `paneRemove`, `paneSwap`, `paneReplace`, `paneWithWeights`,
+`paneNeighbourOf`) never mutate the tree. A drag from any row starts through `usePaneDrag`, the
+stage registers its cells with `paneDropRegistry`, and `PaneDropGhost` draws the veil, the four
+dashed edge zones, the preview of the half that would open and the chip. An edge splits, a cell
+head swaps, the middle refuses with a sentence (`paneFitSentenceOf` words the other refusals).
+The drag uses the dock's chip surface, escape layer and `SPLIT_DRAG_ATTRIBUTE`, never a second
+engine, and no feature draws its own drop zone.
+
 **One handle sizes every split.** `SplitHandle` is the only resize primitive,
 for columns and for rows. Its `side` names where the panel it sizes sits:
 `left` and `right` make a 6px vertical bar that follows the pointer's x,

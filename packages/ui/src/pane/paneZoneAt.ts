@@ -1,0 +1,73 @@
+import { paneHalfOf } from './paneHalfOf';
+import type { PaneRect, PaneSide } from './paneTree';
+
+export type PaneCellBox = {
+  readonly id: string;
+  readonly rect: PaneRect;
+  readonly headRect: PaneRect | null;
+};
+
+export type PaneZone =
+  | {
+      readonly kind: 'edge';
+      readonly anchorId: string;
+      readonly side: PaneSide;
+      readonly rect: PaneRect;
+    }
+  | { readonly kind: 'swap'; readonly targetId: string; readonly rect: PaneRect }
+  | { readonly kind: 'center'; readonly anchorId: string; readonly rect: PaneRect };
+
+type Params = {
+  readonly cells: ReadonlyArray<PaneCellBox>;
+  readonly x: number;
+  readonly y: number;
+};
+
+type ContainsParams = {
+  readonly rect: PaneRect;
+  readonly x: number;
+  readonly y: number;
+};
+
+const BAND_RATIO = 0.25;
+const BAND_MIN_PX = 56;
+const BAND_MAX_PX = 160;
+
+const isInside = ({ rect, x, y }: ContainsParams): boolean =>
+  x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height;
+
+type BandParams = {
+  readonly size: number;
+};
+
+const bandOf = ({ size }: BandParams): number =>
+  Math.min(BAND_MAX_PX, Math.max(BAND_MIN_PX, size * BAND_RATIO));
+
+export const paneZoneAt = ({ cells, x, y }: Params): PaneZone | null => {
+  const cell = cells.find((candidate) => isInside({ rect: candidate.rect, x, y }));
+  if (cell === undefined) {
+    return null;
+  }
+  if (cell.headRect !== null && isInside({ rect: cell.headRect, x, y })) {
+    return { kind: 'swap', targetId: cell.id, rect: cell.rect };
+  }
+  const { rect } = cell;
+  const bandX = bandOf({ size: rect.width });
+  const bandY = bandOf({ size: rect.height });
+  const reach: ReadonlyArray<{ readonly side: PaneSide; readonly depth: number }> = [
+    { side: 'left', depth: (x - rect.x) / bandX },
+    { side: 'right', depth: (rect.x + rect.width - x) / bandX },
+    { side: 'top', depth: (y - rect.y) / bandY },
+    { side: 'bottom', depth: (rect.y + rect.height - y) / bandY },
+  ];
+  const [nearest] = reach.filter((entry) => entry.depth <= 1).sort((a, b) => a.depth - b.depth);
+  if (nearest === undefined) {
+    return { kind: 'center', anchorId: cell.id, rect };
+  }
+  return {
+    kind: 'edge',
+    anchorId: cell.id,
+    side: nearest.side,
+    rect: paneHalfOf({ rect, side: nearest.side }),
+  };
+};

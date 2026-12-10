@@ -582,7 +582,7 @@ sessions`; the first `Tab` still selects the previous session wherever it sits.
 `ShellRail` and `ShellRailItem` draw the shell's left column. In the `sidebar` form
 (the one the app uses) an item is a 32px row: a 16px icon, its name in `text-ui`
 and one mark at the end. `SidebarSection` heads a group with an `Eyebrow`, and
-`PinnedRow` draws a pinned session as its `StatusMark` and a truncated title. The
+`PinnedRow` draws a pinned session as its `StatusMark` and a truncated title; a session on the stage takes the soft fill and a position glyph (`PinnedPlaceGlyph`: left, right, above or below), an Option click opens it beside and a drag lifts it into the stage. The
 current place takes `aria-current="page"` and the selected row, a tool that is
 open takes `aria-pressed` and the same row, and the lit icon takes the caller's
 tone. An item carries at most one mark at its end: a count, a warning
