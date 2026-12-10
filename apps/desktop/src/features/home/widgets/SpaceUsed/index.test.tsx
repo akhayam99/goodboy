@@ -4,14 +4,14 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { brandId, type WorkspaceId } from '@goodboy/types';
 
 vi.mock('@tauri-apps/api/core', async () =>
-  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
 vi.mock('@tauri-apps/api/event', async () =>
-  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
+  (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
 );
-vi.mock('@goodboy/db', async () => (await import('../../../store/storyHarness')).dbModuleMock());
-vi.mock('../../../shared/lib/db', async () =>
-  (await import('../../../store/storyHarness')).dbLibModuleMock(),
+vi.mock('@goodboy/db', async () => (await import('../../../../store/storyHarness')).dbModuleMock());
+vi.mock('../../../../shared/lib/db', async () =>
+  (await import('../../../../store/storyHarness')).dbLibModuleMock(),
 );
 
 import {
@@ -19,9 +19,9 @@ import {
   importStore,
   resetStoryStore,
   type StoryStore,
-} from '../../../store/storyHarness';
-import type { HomeFacts } from '../hooks/useHomeFacts';
-import { SpaceUsed } from './SpaceUsed';
+} from '../../../../store/storyHarness';
+import type { HomeFacts } from '../../hooks/useHomeFacts';
+import { SpaceUsed } from '.';
 
 const WS = brandId<WorkspaceId>({ value: 'ws-harborline' });
 

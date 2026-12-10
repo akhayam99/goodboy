@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
 import { Button, StatusMark } from '@goodboy/ui';
-import { EMPTY_ARRAY, useAppStore } from '../../../../store';
-import { integrationLabel } from '../../../../shared/utils/integrationLabel';
-import { openInboxStudio } from '../../../inbox/openInboxStudio';
-import type { WidgetSize } from '../../grid/homeWidgets';
-import { taskRowsOf, type TaskRow } from '../../reads/taskRowsOf';
-import { EmptyLine } from '../../WidgetCard/EmptyLine';
-import { rowsFor } from '../../WidgetCard/rowsFor';
-import { WidgetRow } from '../../WidgetCard/WidgetRow';
-import { WidgetSkeleton } from '../../WidgetCard/WidgetSkeleton';
+import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
+import { integrationLabel } from '../../../../../shared/utils/integrationLabel';
+import { openInboxStudio } from '../../../../inbox/openInboxStudio';
+import type { WidgetSize } from '../../../grid/homeWidgets';
+import { taskRowsOf, type TaskRow } from '../../../reads/taskRowsOf';
+import { EmptyLine } from '../../../WidgetCard/EmptyLine';
+import { rowsFor } from '../../../WidgetCard/rowsFor';
+import { WidgetRow } from '../../../WidgetCard/WidgetRow';
+import { WidgetSkeleton } from '../../../WidgetCard/WidgetSkeleton';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
