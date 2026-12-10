@@ -148,6 +148,9 @@ import { PaletteQueryScene } from '../scenes/features/PaletteQueryScene';
 import { PaletteStateScene } from '../scenes/features/PaletteStateScene';
 import { FeaturesReportSheetScene } from '../scenes/features/ReportSheetScene';
 import { FeaturesScriptDrawerScene } from '../scenes/features/ScriptDrawerScene';
+import { FeaturesComposerFigmaChipScene } from '../scenes/features/ComposerFigmaChipScene';
+import { FeaturesComposerFigmaErrorScene } from '../scenes/features/ComposerFigmaErrorScene';
+import { FeaturesComposerFigmaFieldScene } from '../scenes/features/ComposerFigmaFieldScene';
 import { FeaturesComposerMenuScene } from '../scenes/features/ComposerMenuScene';
 import { FeaturesSlackPermissionsScene } from '../scenes/features/SlackPermissionsScene';
 import { WorkspaceProjectsScene } from '../scenes/features/WorkspaceProjectsScene';
@@ -468,6 +471,9 @@ export const BASE_SCENES = {
   'palette-state': PaletteStateScene,
   'features-report-sheet': FeaturesReportSheetScene,
   'features-script-drawer': FeaturesScriptDrawerScene,
+  'features-composer-figma-chip': FeaturesComposerFigmaChipScene,
+  'features-composer-figma-error': FeaturesComposerFigmaErrorScene,
+  'features-composer-figma-field': FeaturesComposerFigmaFieldScene,
   'features-composer-menu': FeaturesComposerMenuScene,
   'slack-permissions': FeaturesSlackPermissionsScene,
   'workspace-projects': WorkspaceProjectsScene,

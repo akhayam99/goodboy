@@ -59,6 +59,7 @@ export const ComposerToolbar = ({
               disabled={isBlocked}
               onAttachFiles={() => fileInputRef.current?.click()}
               onInsertPrefix={onInsertPrefix}
+              figmaSessionId={session.id}
             />
             <input
               ref={fileInputRef}

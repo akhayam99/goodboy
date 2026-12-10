@@ -1,7 +1,10 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SessionId } from '@goodboy/types';
-import { linkFigmaFrame } from '../../linkFigmaFrame';
-import { saveFigmaFrame, type FigmaFrameSaveResult } from '../../saveFigmaFrame';
+import { linkFigmaFrame } from '../../../../../session/figmaLink/linkFigmaFrame';
+import {
+  saveFigmaFrame,
+  type FigmaFrameSaveResult,
+} from '../../../../../session/figmaLink/saveFigmaFrame';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -22,10 +25,22 @@ type Result = {
 export const useLinkFigmaFrame = ({ sessionId }: Params): Result => {
   const [error, setError] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
+  const latestRequest = useRef(0);
+
+  useEffect(() => {
+    latestRequest.current += 1;
+    setError(null);
+    setIsBusy(false);
+  }, [sessionId]);
 
   const settle = useCallback(async (run: () => Promise<FigmaFrameSaveResult>): Promise<boolean> => {
+    latestRequest.current += 1;
+    const request = latestRequest.current;
     setIsBusy(true);
     const result = await run();
+    if (request !== latestRequest.current) {
+      return false;
+    }
     setIsBusy(false);
     setError(result.isSaved ? null : result.message);
     return result.isSaved;

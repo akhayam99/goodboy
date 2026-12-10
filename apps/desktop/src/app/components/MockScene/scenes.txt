@@ -346,6 +346,9 @@ every-run-preferred-language-auto-light
 every-run-preferred-language-italian-dark
 every-run-preferred-language-italian-light
 fact-card
+features-composer-figma-chip
+features-composer-figma-error
+features-composer-figma-field
 features-composer-menu
 features-impact-overview
 features-newer-data

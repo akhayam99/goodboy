@@ -1,4 +1,4 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { PromptAttachmentChip } from '../PromptField/PromptAttachmentChip';
 
 type Attachment = ComponentProps<typeof PromptAttachmentChip>['attachment'];
@@ -6,10 +6,11 @@ type Attachment = ComponentProps<typeof PromptAttachmentChip>['attachment'];
 type Props = {
   readonly attachments: ReadonlyArray<Attachment>;
   readonly onRemove: (id: string) => void;
+  readonly extra?: ReactNode;
 };
 
-export const ComposerAttachments = ({ attachments, onRemove }: Props) => {
-  if (attachments.length === 0) {
+export const ComposerAttachments = ({ attachments, onRemove, extra = null }: Props) => {
+  if (attachments.length === 0 && extra === null) {
     return null;
   }
   return (
@@ -21,6 +22,7 @@ export const ComposerAttachments = ({ attachments, onRemove }: Props) => {
           onRemove={() => onRemove(attachment.id)}
         />
       ))}
+      {extra}
     </div>
   );
 };

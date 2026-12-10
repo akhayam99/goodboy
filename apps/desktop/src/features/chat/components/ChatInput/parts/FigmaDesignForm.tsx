@@ -1,30 +1,28 @@
 import { useState } from 'react';
 import { Button, FieldError, FormActions, Input } from '@goodboy/ui';
+import type { SessionId } from '@goodboy/types';
 import { actionIntentOf } from '../../../../actions/actionIntentOf';
-
-type LinkParams = {
-  readonly text: string;
-};
+import { useLinkFigmaFrame } from '../hooks/useLinkFigmaFrame';
 
 type Props = {
-  readonly error: string | null;
-  readonly isBusy: boolean;
-  readonly onLink: (params: LinkParams) => Promise<boolean>;
-  readonly onClearError: () => void;
+  readonly sessionId: SessionId;
+  readonly onBack: () => void;
   readonly onDone: () => void;
 };
 
-const ERROR_ID = 'figma-frame-error';
-const LABEL = 'Link frame';
+const ERROR_ID = 'figma-design-error';
+const LABEL = 'Link design';
 
-export const FigmaFramePasteForm = ({ error, isBusy, onLink, onClearError, onDone }: Props) => {
+export const FigmaDesignForm = ({ sessionId, onBack, onDone }: Props) => {
   const [text, setText] = useState('');
+  const { error, isBusy, link, clearError } = useLinkFigmaFrame({ sessionId });
   return (
     <form
-      className="flex w-80 flex-col gap-default p-default"
+      className="flex w-full min-w-0 flex-col gap-default p-default"
+      aria-label="Add Figma design"
       onSubmit={(event) => {
         event.preventDefault();
-        void onLink({ text }).then((isLinked) => {
+        void link({ text }).then((isLinked) => {
           if (isLinked) {
             onDone();
           }
@@ -33,6 +31,7 @@ export const FigmaFramePasteForm = ({ error, isBusy, onLink, onClearError, onDon
     >
       <Input
         autoFocus
+        className="min-w-0"
         value={text}
         placeholder="Paste a Figma frame link"
         aria-label="Figma frame link"
@@ -40,13 +39,13 @@ export const FigmaFramePasteForm = ({ error, isBusy, onLink, onClearError, onDon
         aria-describedby={error === null ? undefined : ERROR_ID}
         onChange={(event) => {
           setText(event.target.value);
-          onClearError();
+          clearError();
         }}
       />
       <FieldError id={ERROR_ID} error={error} />
       <FormActions>
-        <Button variant="ghost" size="xs" onClick={onDone}>
-          Cancel
+        <Button variant="ghost" size="xs" onClick={onBack}>
+          Back
         </Button>
         <Button
           type="submit"
