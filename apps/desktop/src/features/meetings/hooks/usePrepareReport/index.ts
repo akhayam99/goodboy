@@ -41,8 +41,8 @@ export type PrepareReportView = Readonly<{
   canUndo: boolean;
   problem: string | null;
   pick: (params: PickParams) => void;
-  prepare: (params: PrepareParams) => Promise<void>;
-  retry: () => Promise<void>;
+  prepare: (params: PrepareParams) => Promise<boolean>;
+  retry: () => Promise<boolean>;
   stop: () => Promise<void>;
   undo: () => Promise<void>;
 }>;
@@ -79,7 +79,7 @@ export const usePrepareReport = ({
     setPinned({ provider: route.provider, model: route.model, effort: route.effort });
   };
 
-  const prepare = async ({ hint }: PrepareParams): Promise<void> => {
+  const prepare = async ({ hint }: PrepareParams): Promise<boolean> => {
     setProblem(null);
     setIsBusy(true);
     setLastHint(hint);
@@ -94,19 +94,20 @@ export const usePrepareReport = ({
       });
       if (!result.isOk) {
         setProblem(`${REPORT_COPY.failedLabel}: ${formatError(result.error)}`);
-        return;
+        return false;
       }
       if (result.value === null) {
-        return;
+        return false;
       }
       setUndoable(report === null ? null : { previous: report, landed: result.value });
       onChange?.();
+      return true;
     } finally {
       setIsBusy(false);
     }
   };
 
-  const retry = (): Promise<void> => prepare({ hint: lastHint });
+  const retry = (): Promise<boolean> => prepare({ hint: lastHint });
 
   const stop = (): Promise<void> => stopMeetingReport({ meetingId });
 
