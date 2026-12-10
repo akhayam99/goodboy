@@ -165,18 +165,18 @@ describe('runChatTurn', () => {
   it('fails with the refusal when the provider cannot be read-only', async () => {
     invokeMock.mockRejectedValue({
       kind: 'not_read_only',
-      message: 'chat cannot run read-only on cursor',
+      message: 'chat cannot run read-only on gemini',
     });
 
     const outcome = await runChatTurn({
-      request: request({ provider: 'cursor' }),
+      request: request({ provider: 'gemini' }),
       onText: () => undefined,
       onRead: () => undefined,
     });
 
     expect(outcome).toEqual({
       status: 'failed',
-      error: 'Chat needs a provider that can run read-only: Claude or Codex',
+      error: 'Chat needs a provider that can run read-only: Claude, Codex or Cursor',
     });
   });
 

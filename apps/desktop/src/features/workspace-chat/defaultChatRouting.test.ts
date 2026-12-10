@@ -26,4 +26,26 @@ describe('defaultChatRouting', () => {
       effort: null,
     });
   });
+
+  it('starts on Cursor when Claude and Codex are at their limit and nothing is saved', () => {
+    expect(
+      defaultChatRouting({
+        connected: ['anthropic', 'codex', 'cursor'],
+        saved: null,
+        atLimit: ['anthropic', 'codex'],
+      }),
+    ).toEqual({ provider: 'cursor', model: 'auto', effort: null });
+  });
+
+  it('keeps a saved model whose provider is at its limit', () => {
+    const saved = { provider: 'anthropic', model: 'sonnet-5.5', effort: null } as const;
+
+    expect(
+      defaultChatRouting({
+        connected: ['anthropic', 'cursor'],
+        saved,
+        atLimit: ['anthropic'],
+      }),
+    ).toEqual(saved);
+  });
 });

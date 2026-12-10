@@ -1,10 +1,11 @@
-import { createJsonLineAssembler, type ParseContext } from '@goodboy/core/providers';
+import { createJsonLineAssembler, providerFlags, type ParseContext } from '@goodboy/core/providers';
 import { formatError } from '@goodboy/ui';
 import type { IsoDateTime, ProviderId, ProviderRunId, ProviderUsage } from '@goodboy/types';
 import { isoNow } from '@goodboy/types/helpers';
 import { createRunEventRouter } from '../chat/createRunEventRouter';
 import { parseProviderLine } from '../chat/parseProviderLine';
 import { chatReadPaths } from './chatReadPath';
+import { cursorReadEvents } from './cursorReadEvents';
 import type { ChatTurnOutcome } from './chatTurnOutcome';
 
 const CHAT_EVENT_NAME = 'chat_event';
@@ -71,7 +72,12 @@ export const streamChatTurn = async ({
   const unparsed: string[] = [];
 
   const handleLine = ({ line }: LineParams) => {
-    const events = parseProviderLine({ provider, line, ctx });
+    const events = [
+      ...parseProviderLine({ provider, line, ctx }),
+      ...(providerFlags({ id: provider }).hasReadToolCallLines
+        ? cursorReadEvents({ line, ctx })
+        : []),
+    ];
     if (events.length === 0 && line.trim() !== '' && !line.trim().startsWith('{')) {
       unparsed.push(line.trim());
     }

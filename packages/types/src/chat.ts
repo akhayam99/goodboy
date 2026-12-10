@@ -20,6 +20,7 @@ export type ChatMessageStatus = (typeof CHAT_MESSAGE_STATUSES)[number];
 export const CHAT_PROVIDER_IDS = [
   'anthropic',
   'codex',
+  'cursor',
 ] as const satisfies ReadonlyArray<ProviderId>;
 
 export type ChatProviderId = (typeof CHAT_PROVIDER_IDS)[number];

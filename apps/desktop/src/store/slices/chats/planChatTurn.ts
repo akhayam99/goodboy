@@ -48,7 +48,11 @@ const planModel = ({ chat }: ModelPlanParams): ModelPlan => {
   try {
     return {
       kind: 'ready',
-      args: resolveChatModel({ provider: chat.provider, modelKey: chat.model }),
+      args: resolveChatModel({
+        provider: chat.provider,
+        modelKey: chat.model,
+        effort: chat.effort,
+      }),
     };
   } catch (error) {
     return { kind: 'blocked', error: formatError(error) };

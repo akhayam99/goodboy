@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
+import { MODEL_CATALOGS } from '@goodboy/core/providers';
 import { resolveChatModel } from './resolveChatModel';
 
 describe('resolveChatModel', () => {
@@ -21,5 +22,40 @@ describe('resolveChatModel', () => {
     expect(() => resolveChatModel({ provider: 'anthropic', modelKey: 'sonnet-0' })).toThrow(
       'unknown model key',
     );
+  });
+
+  it('puts the effort of a Cursor chat in the model id, never in a flag', () => {
+    expect(resolveChatModel({ provider: 'cursor', modelKey: 'auto' })).toEqual({ model: 'auto' });
+    const withEffort = MODEL_CATALOGS.cursor.find(
+      (model) =>
+        model.provider === 'cursor' && new Set(model.combos.map((combo) => combo.effort)).size > 2,
+    );
+    if (withEffort?.provider !== 'cursor') {
+      throw new Error('no cursor model with an effort axis');
+    }
+    const low = resolveChatModel({ provider: 'cursor', modelKey: withEffort.key, effort: 'low' });
+    const high = resolveChatModel({ provider: 'cursor', modelKey: withEffort.key, effort: 'high' });
+    expect(low.model).not.toBe(high.model);
+    expect(low.effort).toBe('low');
+    expect(high.effort).toBe('high');
+  });
+
+  it('refuses a Cursor key the catalog does not know', () => {
+    expect(() => resolveChatModel({ provider: 'cursor', modelKey: 'nope-9' })).toThrow(
+      'unknown model key',
+    );
+  });
+
+  it('only ever hands the CLI a model id the Rust value check accepts', () => {
+    const accepted = /^[A-Za-z0-9._:][A-Za-z0-9._:-]*$/;
+    for (const model of MODEL_CATALOGS.cursor) {
+      if (model.provider !== 'cursor') {
+        continue;
+      }
+      for (const combo of model.combos) {
+        expect(combo.slug, model.key).toMatch(accepted);
+      }
+      expect(resolveChatModel({ provider: 'cursor', modelKey: model.key }).model).toMatch(accepted);
+    }
   });
 });

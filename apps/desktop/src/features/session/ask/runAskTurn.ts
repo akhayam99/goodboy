@@ -43,7 +43,11 @@ export const runAskTurn = async ({
   onStarted,
   now,
 }: RunAskTurnParams): Promise<ChatTurnOutcome> => {
-  const resolved = resolveChatModel({ provider: request.provider, modelKey: request.model });
+  const resolved = resolveChatModel({
+    provider: request.provider,
+    modelKey: request.model,
+    effort: request.effort,
+  });
   const effort = request.effort ?? resolved.effort ?? null;
   return streamChatTurn({
     runId: request.runId,

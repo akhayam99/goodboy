@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { parseHiddenModels } from '@goodboy/core/providers';
+import { parseHiddenModels, providersAtLimit } from '@goodboy/core/providers';
 import { useShallow } from 'zustand/react/shallow';
 import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../index';
@@ -27,11 +27,22 @@ export const useDefaultChatRouting = ({ workspaceId }: Params) => {
   );
   const rawHidden = useAppStore((state) => state.settings?.[SETTING_HIDDEN_MODELS] ?? null);
   const hidden = useMemo(() => parseHiddenModels(rawHidden), [rawHidden]);
+  const limits = useAppStore((state) => state.providerLimits);
+  const atLimit = useMemo(
+    () => providersAtLimit({ limits: limits ?? {}, nowMs: Date.now() }),
+    [limits],
+  );
   const routing = useMemo<ChatRouting>(
-    () => defaultChatRouting({ connected, saved, workspaceDefaultProvider, hidden }),
-    [connected, saved, workspaceDefaultProvider, hidden],
+    () => defaultChatRouting({ connected, saved, workspaceDefaultProvider, hidden, atLimit }),
+    [connected, saved, workspaceDefaultProvider, hidden, atLimit],
   );
   const resolve = async (): Promise<ChatRouting> =>
-    defaultChatRouting({ connected, saved: await read(), workspaceDefaultProvider, hidden });
+    defaultChatRouting({
+      connected,
+      saved: await read(),
+      workspaceDefaultProvider,
+      hidden,
+      atLimit,
+    });
   return { routing, resolve };
 };

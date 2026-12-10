@@ -5,7 +5,7 @@ import { chatStartError } from './chatStartError';
 describe('chatStartError', () => {
   it('writes the refusal sentence for a not_read_only error', () => {
     const error = chatStartError({
-      error: { kind: 'not_read_only', message: 'chat cannot run read-only on cursor' },
+      error: { kind: 'not_read_only', message: 'chat cannot run read-only on gemini' },
     });
 
     expect(error).toEqual(new Error(CHAT_PROVIDER_REFUSAL));

@@ -63,6 +63,11 @@ describe('PROVIDER_FLAGS', () => {
   it('reads MCP servers per repository for cursor and per machine for codex', () => {
     expect(idsWhere((id) => providerFlags({ id }).isMcpPerRepo)).toEqual(['cursor']);
     expect(idsWhere((id) => providerFlags({ id }).hasMcpPluginServers)).toEqual(['cursor']);
+    expect(idsWhere((id) => providerFlags({ id }).hasReadToolCallLines)).toEqual(['cursor']);
+    expect(idsWhere((id) => providerFlags({ id }).canDraftWorkBrief)).toEqual([
+      'anthropic',
+      'codex',
+    ]);
     expect(idsWhere((id) => providerFlags({ id }).mcpCliName !== null)).toEqual([
       'cursor',
       'codex',

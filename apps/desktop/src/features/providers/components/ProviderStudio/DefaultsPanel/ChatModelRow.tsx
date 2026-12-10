@@ -1,3 +1,5 @@
+import { useMemo } from 'react';
+import { providersAtLimit } from '@goodboy/core/providers';
 import { CHAT_PROVIDER_IDS, type ProviderId, type WorkspaceId } from '@goodboy/types';
 import { RoutingPicker } from '../../../../../shared/components/RoutingPicker';
 import { savedRouteEffort } from '../../../../../shared/components/RoutingPicker/savedRouteEffort';
@@ -21,11 +23,17 @@ export const ChatModelRow = ({ workspaceId, connectedProviderIds, disabled }: Pr
     (state) => selectWorkspaceResolvedSettings({ state, workspaceId }).defaultProviderOverride,
   );
   const hidden = useHiddenModels();
+  const limits = useAppStore((state) => state.providerLimits);
+  const atLimit = useMemo(
+    () => providersAtLimit({ limits: limits ?? {}, nowMs: Date.now() }),
+    [limits],
+  );
   const automatic = defaultChatRouting({
     connected: connectedProviderIds,
     saved: null,
     workspaceDefaultProvider,
     hidden,
+    atLimit,
   });
   const provider = saved?.provider ?? automatic.provider;
   const shownEffort = shownChatEffort(saved ?? automatic);
