@@ -27,6 +27,7 @@ import { loadPreferredLanguage } from '../settings/loadPreferredLanguage';
 import { chatTitleFromQuestion } from '../chats/chatTitleFromQuestion';
 import { sessionById } from '../sessions/sessionIndex';
 import { runRouteOf } from '../../../features/providers/runRouteOf';
+import { learnFromRefusedChat } from '../providers/learnFromRefusedChat';
 import { askRoutingOf } from './askRoutingOf';
 import { settleAskRoutingWrite } from './askRoutingWrites';
 import { advanceAskThread } from './askThreadOrder';
@@ -268,6 +269,12 @@ export const sendAskQuestion =
     } catch (error) {
       outcome = { status: 'failed', error: formatError(error) };
     }
+    learnFromRefusedChat({
+      get,
+      providerId: routing.provider,
+      modelKey: routing.model,
+      outcome,
+    });
     await finishReply({ set, get, threadId: thread.id, messageId: reply.id, outcome });
     return true;
   };

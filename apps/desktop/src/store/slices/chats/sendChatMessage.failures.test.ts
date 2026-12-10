@@ -341,4 +341,36 @@ describe('failure modes of one Chat turn', () => {
       'Three times.',
     ]);
   });
+
+  it('F10 a model the CLI refuses for this account is remembered as unavailable', async () => {
+    useAppStore.setState({ projects: [PAYMENTS], workspaces: [HARBORLINE], unavailableModels: [] });
+    await useAppStore.getState().loadChats({ workspaceId: HARBORLINE.id });
+    const chatId = await useAppStore.getState().createChat({
+      workspaceId: HARBORLINE.id,
+      provider: 'codex',
+      model: 'gpt-6.1-sol',
+    });
+    control.respond = async () => ({
+      status: 'failed',
+      error: "The 'gpt-6.1-sol' model is not supported when using Codex with a ChatGPT account.",
+    });
+
+    await useAppStore.getState().sendChatMessage({ chatId, content: 'Why retries?' });
+
+    await vi.waitFor(() =>
+      expect(useAppStore.getState().unavailableModels).toMatchObject([
+        { providerId: 'codex', modelKey: 'gpt-6.1-sol', source: 'refused' },
+      ]),
+    );
+  });
+
+  it('F11 an ordinary provider failure marks no model', async () => {
+    const chatId = await startChat();
+    useAppStore.setState({ unavailableModels: [] });
+    control.respond = async () => ({ status: 'failed', error: 'connection reset by peer' });
+
+    await useAppStore.getState().sendChatMessage({ chatId, content: 'Why retries?' });
+
+    expect(useAppStore.getState().unavailableModels).toEqual([]);
+  });
 });

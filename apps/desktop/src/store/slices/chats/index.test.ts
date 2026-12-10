@@ -81,6 +81,7 @@ const harness = ({ projects, appStudio = null }: HarnessParams) => {
       }),
     ],
     workspaces: [WORKSPACE_ROW],
+    providers: [],
     appStudio,
     settings: {},
   };

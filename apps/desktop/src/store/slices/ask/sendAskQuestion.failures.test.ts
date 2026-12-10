@@ -253,4 +253,33 @@ describe('failure modes of one Ask turn', () => {
     expect(replies[0]?.reads).toEqual([]);
     expect(first?.content).toBe('First answer.');
   });
+
+  it('F10 a model the CLI refuses for this account is remembered as unavailable', async () => {
+    useAppStore.setState({ unavailableModels: [] });
+    useAppStore.getState().setAskRouting({
+      sessionId: SESSION,
+      routing: { provider: 'codex', model: 'gpt-6.1-sol', effort: 'high' },
+    });
+    control.respond = async () => ({
+      status: 'failed',
+      error: "The 'gpt-6.1-sol' model is not supported when using Codex with a ChatGPT account.",
+    });
+
+    await ask('Why do retries double?');
+
+    await vi.waitFor(() =>
+      expect(useAppStore.getState().unavailableModels).toMatchObject([
+        { providerId: 'codex', modelKey: 'gpt-6.1-sol', source: 'refused' },
+      ]),
+    );
+  });
+
+  it('F11 an ordinary provider failure marks no model', async () => {
+    useAppStore.setState({ unavailableModels: [] });
+    control.respond = async () => ({ status: 'failed', error: 'connection reset by peer' });
+
+    await ask('Why do retries double?');
+
+    expect(useAppStore.getState().unavailableModels).toEqual([]);
+  });
 });
