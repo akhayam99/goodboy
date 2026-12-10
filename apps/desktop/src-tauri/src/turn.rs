@@ -252,6 +252,7 @@ pub(crate) struct SpawnOneArgs<'a> {
     pub can_reach_pull_request: bool,
     pub excludes_tmp: bool,
     pub launch_guard: Option<&'a crate::providers::launch_guard::LaunchGuardArgs>,
+    pub claude_mcp_config: Option<&'a str>,
 }
 
 pub(crate) const PUSH_BLOCK_URL: &str = "goodboy-blocked://history-rewriter";
@@ -350,14 +351,35 @@ where
     })
 }
 
-fn max_mode_config_dir_for(binary: &str, cursor_max_mode: bool) -> Option<std::path::PathBuf> {
-    let name = std::path::Path::new(binary)
+const CURSOR_RUN_CONFIG_UNAVAILABLE: &str = "cursor_run_config_unavailable";
+
+fn is_cursor_agent(binary: &str) -> bool {
+    std::path::Path::new(binary)
         .file_name()
-        .and_then(|value| value.to_str());
-    if name != Some("cursor-agent") || !cursor_max_mode {
+        .and_then(|value| value.to_str())
+        == Some("cursor-agent")
+}
+
+struct RunConfigDirForParams<'a> {
+    binary: &'a str,
+    cursor_max_mode: bool,
+    is_force: bool,
+}
+
+fn run_config_dir_for(
+    RunConfigDirForParams {
+        binary,
+        cursor_max_mode,
+        is_force,
+    }: RunConfigDirForParams<'_>,
+) -> Option<std::path::PathBuf> {
+    if !is_cursor_agent(binary) {
         return None;
     }
-    crate::cursor_config::max_mode_config_dir()
+    crate::cursor_config::run_config_dir(crate::cursor_config::RunConfigDirParams {
+        is_max_mode: cursor_max_mode,
+        is_force,
+    })
 }
 
 type SpawnedTurn = (
@@ -437,10 +459,6 @@ fn spawn_one<E: TurnEmitter>(
     let tag = crate::aux_spawn::tag_spawn(&mut command, crate::aux_spawn::SpawnKind::Turn);
     crate::process_group::isolate(&mut command);
 
-    if let Some(directory) = max_mode_config_dir_for(args.binary, args.cursor_max_mode) {
-        command.env("CURSOR_CONFIG_DIR", directory);
-    }
-
     if let (Some(env_name), Some(cred_id)) = (args.api_key_env, args.credential_id) {
         if let Ok(Some(secret)) = crate::secrets::read(&format!("provider_credential.{cred_id}")) {
             command.env(env_name, secret);
@@ -469,6 +487,27 @@ fn spawn_one<E: TurnEmitter>(
 
     let prompt = turn_stdin(args.binary, &args);
     let mut cli_args = turn_args(args.binary, &args);
+    let is_force = cli_args.iter().any(|arg| arg == "--force");
+    let mcp_carry = crate::cursor_mcp_auth::carry_for(args.binary, args.working_dir);
+    let can_enforce_mcp =
+        !is_force && !crate::cursor_config::project_config_blocks_mcp_rules(args.working_dir);
+    let mcp_run = match &mcp_carry {
+        Some(carry) => Some(
+            carry
+                .begin(can_enforce_mcp)
+                .map_err(|reason| TurnError::ConfigWithheld(reason.code().to_string()))?,
+        ),
+        None => None,
+    };
+    if is_cursor_agent(args.binary) {
+        let directory = run_config_dir_for(RunConfigDirForParams {
+            binary: args.binary,
+            cursor_max_mode: args.cursor_max_mode,
+            is_force,
+        })
+        .ok_or_else(|| TurnError::ConfigWithheld(CURSOR_RUN_CONFIG_UNAVAILABLE.to_string()))?;
+        command.env("CURSOR_CONFIG_DIR", directory);
+    }
     crate::providers::cli_probe::ensure_config_withheld(
         args.binary,
         &cli_args,
@@ -597,6 +636,10 @@ fn spawn_one<E: TurnEmitter>(
             }
         });
         let stderr_buf = stderr_handle.join().unwrap_or_default();
+        if let Some(carry) = &mcp_carry {
+            let _ = carry.sync_back();
+        }
+        drop(mcp_run);
         if !is_exiting() {
             let stopped = crate::proc::provider_helpers::without_provider_helpers(
                 exited.stopped,
@@ -725,6 +768,14 @@ fn spawn_turn(app: &AppHandle, args: SpawnArgs) -> Result<String, TurnError> {
         .unwrap_or("default")
         .to_string();
 
+    let claude_mcp_config = match crate::providers::cli_args::Cli::of_binary(binary) {
+        Some(crate::providers::cli_args::Cli::Claude)
+            if args.custom_run.is_none() && args.acp_run.is_none() =>
+        {
+            crate::mcp_claude_config::run_config_for(&args.working_dir)
+        }
+        _ => None,
+    };
     let _spawning = admit_spawn(app, &state, &args)?;
     claim_delivery(&state, &args)?;
     let spawned = spawn_one(
@@ -768,6 +819,7 @@ fn spawn_turn(app: &AppHandle, args: SpawnArgs) -> Result<String, TurnError> {
             can_reach_pull_request: args.can_reach_pull_request,
             excludes_tmp: args.excludes_tmp,
             launch_guard: args.launch_guard.as_ref(),
+            claude_mcp_config: claude_mcp_config.as_deref().and_then(|path| path.to_str()),
         },
     );
     if spawned.is_err() {
@@ -1390,6 +1442,7 @@ mod tests {
             can_reach_pull_request: false,
             excludes_tmp: false,
             launch_guard: None,
+            claude_mcp_config: None,
         };
         assert_eq!(args.run_id, "run-1");
         assert_eq!(args.binary, "echo");
@@ -1434,6 +1487,7 @@ mod tests {
             can_reach_pull_request: false,
             excludes_tmp: false,
             launch_guard: None,
+            claude_mcp_config: None,
         }
     }
 
@@ -2085,9 +2139,15 @@ mod tests {
     }
 
     #[test]
-    fn max_mode_config_dir_is_cursor_only_and_opt_in() {
-        assert!(max_mode_config_dir_for("claude", true).is_none());
-        assert!(max_mode_config_dir_for("/usr/local/bin/cursor-agent", false).is_none());
+    fn run_config_dir_is_cursor_only() {
+        for binary in ["claude", "codex"] {
+            assert!(run_config_dir_for(RunConfigDirForParams {
+                binary,
+                cursor_max_mode: true,
+                is_force: true,
+            })
+            .is_none());
+        }
     }
 
     #[test]

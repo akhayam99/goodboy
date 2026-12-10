@@ -157,7 +157,10 @@ export const useScrollPin = ({ deps, agentId, anchorKey, onRevealOverflow }: Par
 
   const lastTurnOf = useCallback((): HTMLElement | null => {
     const turns = scrollerRef.current?.querySelectorAll<HTMLElement>(TURN_SELECTOR);
-    return turns === undefined || turns.length === 0 ? null : (turns[turns.length - 1] ?? null);
+    if (turns === undefined) {
+      return null;
+    }
+    return [...turns].reverse().find((turn) => getComputedStyle(turn).display !== 'none') ?? null;
   }, []);
 
   const fitTail = useCallback(() => {

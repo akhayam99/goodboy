@@ -43,11 +43,22 @@ every other page action live in the page menu, on the chevron beside the
 address.
 
 - Reload's tooltip names shift click and ⌘⇧R, which reload without cache.
-- Under 560px of row (`NARROW_ROW_PX`, `data-row-narrow`), the strip keeps the
-  pins, the shown tab (icon and title, no host) and New tab. The other tabs
-  lead the page menu as a Tabs list, and the tools dock sits under the page
-  with no side button. While a new tab has no page, there is no page menu, so
-  the strip shows every tab, folded groups included.
+- Under 560px of row (`NARROW_ROW_PX`, `data-row-narrow`), the shown tab drops
+  its host and the tools dock sits under the page with no side button. No tab
+  leaves the strip at any width: the page menu holds no Tabs list.
+- The strip measures its own width (`useElementWidth`, `data-browser-strip`) and
+  `browserTabFormOf` picks one form for every tab. `titles`: each tab has its
+  icon and title, from 96px to 192px. `icons`: each tab is a fixed 28px square
+  with its icon, and its title is the `aria-label` and the tooltip. `scroll`:
+  the same icons, and the strip scrolls sideways under `ScrollFade`. The shown
+  tab, the address, keeps at least 160px, so it keeps its title in every form.
+  Pins are squares in every form. A tab never shows a cut letter.
+- While the field shows, it asks for 288px, so the tabs fall to icons sooner and
+  come back to titles when the field goes. The tabs ease their width in
+  `--duration-base` under `motion-safe`.
+- The row's groups sit `gap-tight` (8) apart: navigation, the strip with New tab,
+  the capsule and the dock buttons. Controls inside a group touch at 2px and
+  keep their size.
 - The page sits flush under the row (`BrowserView`, `data-browser-frame`) with
   no card, border, inset or line: a `border-t` there is a divider the divider
   guard refuses.
@@ -161,9 +172,8 @@ field stops at 200.
 The page menu (`BrowserMoreMenu`, label "Page menu", off rules in
 `browserMoreRows.ts`) opens from the chevron beside the address, a 24px
 `MenuTriggerButton` with `aria-haspopup` and `aria-expanded`. It exists only
-while a tab is shown and the address is not being edited. Under 560px it starts
-with a Tabs list of the other tabs (`browserMenuTabsOf`, a list and not rows
-of the budget). Then five rows: Send to agent
+while a tab is shown and the address is not being edited. It holds five rows:
+Send to agent
 ([doors.md](doors.md#send-to-agent)), Pin to the session's project or Unpin
 (⌘D, absent without a project), Clear browser data (`clearDataRowOf`, an inline
 confirm that picks This site or Everything, off without a web page view; a
@@ -337,7 +347,9 @@ Writes name the session and the tab, and wait for the host.
   the pane and the page.
 - Tests: `components/BrowserPane/index.test.tsx` (page menu rows, pin and
   unpin), `rowLayout.test.tsx` (six fixed controls, the chevron from the
-  keyboard, the narrow row and its Tabs list), `parked.test.tsx` (coming
+  keyboard, the narrow row with every tab), `browserTabFormOf.test.ts` and
+  `tabForm.test.tsx` (titles, icons, scroll by width; no tab in a menu; the
+  field pushing tabs to icons), `parked.test.tsx` (coming
   back), `hostFacts.test.tsx` (load line, history, icons), `keys.test.tsx`
   (find), `addressOf.test.ts` and `browser/find.rs`.
 - Workspace tabs: `features/browser/workspaceBrowser.test.tsx`,

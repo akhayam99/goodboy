@@ -3,13 +3,14 @@ import { Plus } from '@goodboy/ui/icons';
 import { IconButton, ScrollFade } from '@goodboy/ui';
 import { useShallow } from 'zustand/react/shallow';
 import { useAppStore } from '../../../../store';
+import { useElementWidth } from '../../../../shared/hooks/useElementWidth';
 import { ObjectMenuArea } from '../../../actions/ObjectMenuArea';
 import type { CommandField } from '../../hooks/useCommandField';
 import type { BrowserPageGroup, BrowserPaneModel } from '../../types';
 import { BrowserAddressPill } from './BrowserAddressPill';
 import { BrowserTabChip } from './BrowserTabChip';
 import { BrowserTabGroupLabel } from './BrowserTabGroupLabel';
-import type { BrowserMenuTab } from './browserMenuTabsOf';
+import { browserTabFormOf } from './browserTabFormOf';
 import {
   browserStripGroupsOf,
   type BrowserStripGroups,
@@ -42,23 +43,20 @@ type FoldParams = {
   readonly key: string;
 };
 
-type MenuTabsParams = {
+type ChipCountParams = {
   readonly groups: ReadonlyArray<StripGroup>;
+  readonly folded: ReadonlySet<string>;
 };
 
 const NO_GROUPS: ReadonlyArray<BrowserPageGroup> = [];
 
-const NO_MENU_TABS: ReadonlyArray<BrowserMenuTab> = [];
+const NO_FOLDED: ReadonlySet<string> = new Set();
 
-const menuTabsOf = ({ groups }: MenuTabsParams): ReadonlyArray<BrowserMenuTab> =>
-  groups.flatMap((group) =>
-    group.tabs
-      .filter((item) => !item.isShown)
-      .map((item) => ({
-        key: `${group.key}-${item.tab.id}`,
-        label: item.label,
-        onSelect: item.onSelect,
-      })),
+const chipCountOf = ({ groups, folded }: ChipCountParams): number =>
+  groups.reduce(
+    (total, group) =>
+      folded.has(group.key) ? total : total + group.tabs.filter((item) => !item.isShown).length,
+    0,
   );
 
 const GROUP_DIVIDER = (
@@ -76,6 +74,7 @@ export const BrowserTabStrip = ({ model, field, page, isNarrow }: Props) => {
     page.onFoldedChange({ folded: next });
   };
   const viewport = useRef<HTMLDivElement | null>(null);
+  const { ref: stripRef, width: stripWidth } = useElementWidth();
   const pageGroups = page?.groups ?? NO_GROUPS;
   const bindings = useAppStore(
     useShallow((state) => pageGroups.map((group) => state.browserLiveTabs[group.sessionId])),
@@ -86,7 +85,17 @@ export const BrowserTabStrip = ({ model, field, page, isNarrow }: Props) => {
   const tabGroups = all.filter((group) => !group.isPins);
   const isPaged = page !== undefined;
   const hasTabs = tabGroups.some((group) => isPaged || group.tabs.length > 0);
-  const menuTabs = isNarrow ? menuTabsOf({ groups: tabGroups }) : NO_MENU_TABS;
+  const separatorCount = hasTabs
+    ? tabGroups.filter((_, index) => index > 0 || pinGroups.length > 0).length
+    : 0;
+  const labelCount = isPaged ? tabGroups.filter((group) => group.label !== null).length : 0;
+  const form = browserTabFormOf({
+    widthPx: stripWidth,
+    pinCount: chipCountOf({ groups: pinGroups, folded: NO_FOLDED }),
+    tabCount: chipCountOf({ groups: tabGroups, folded }),
+    groupCount: separatorCount + labelCount,
+    isFieldShown: field.isFieldShown,
+  });
 
   useEffect(() => {
     const target = field.isFieldShown
@@ -118,12 +127,12 @@ export const BrowserTabStrip = ({ model, field, page, isNarrow }: Props) => {
             model={model}
             field={field}
             isNarrow={isNarrow}
-            menuTabs={menuTabs}
             onClose={item.onClose}
           />
         ) : (
           <BrowserTabChip
             label={item.label}
+            form={form}
             url={item.tab.url}
             isPin={item.isPin}
             isAsleep={item.isAsleep}
@@ -136,13 +145,8 @@ export const BrowserTabStrip = ({ model, field, page, isNarrow }: Props) => {
 
   const groupNode = ({ group, hasSeparator }: GroupNodeParams): ReactNode => {
     const isFolded = folded.has(group.key);
-    const isNarrowDraft = isNarrow && model.shown === null;
-    const isOnlyShown = !isNarrowDraft && (isFolded || (isNarrow && !group.isPins));
-    const canFold = isPaged && !isNarrow && !group.isPins && group.label !== null;
-    const shownTabs = isOnlyShown ? group.tabs.filter((item) => item.isShown) : group.tabs;
-    if (isNarrow && !group.isPins && shownTabs.length === 0) {
-      return null;
-    }
+    const canFold = isPaged && !group.isPins && group.label !== null;
+    const shownTabs = isFolded ? group.tabs.filter((item) => item.isShown) : group.tabs;
     return (
       <div
         key={group.key}
@@ -166,24 +170,26 @@ export const BrowserTabStrip = ({ model, field, page, isNarrow }: Props) => {
   };
 
   return (
-    <>
-      <ScrollFade
-        orientation="horizontal"
-        viewportRef={viewport}
-        className="h-full min-w-0 flex-1"
-        viewportClassName="flex items-center gap-0.5"
-      >
-        <nav aria-label="Browser tabs" className="contents">
-          {pinGroups.map((group) => groupNode({ group, hasSeparator: false }))}
-          {tabGroups.map((group, index) =>
-            groupNode({
-              group,
-              hasSeparator: hasTabs && ((index > 0 && !isNarrow) || pinGroups.length > 0),
-            }),
-          )}
-          {model.shown === null ? <BrowserAddressPill model={model} field={field} /> : null}
-        </nav>
-      </ScrollFade>
+    <div className="flex h-full min-w-0 flex-1 items-center gap-0.5">
+      <div ref={stripRef} data-browser-strip={form} className="h-full min-w-0 flex-1">
+        <ScrollFade
+          orientation="horizontal"
+          viewportRef={viewport}
+          className="h-full w-full"
+          viewportClassName="flex items-center gap-0.5"
+        >
+          <nav aria-label="Browser tabs" className="contents">
+            {pinGroups.map((group) => groupNode({ group, hasSeparator: false }))}
+            {tabGroups.map((group, index) =>
+              groupNode({
+                group,
+                hasSeparator: hasTabs && (index > 0 || pinGroups.length > 0),
+              }),
+            )}
+            {model.shown === null ? <BrowserAddressPill model={model} field={field} /> : null}
+          </nav>
+        </ScrollFade>
+      </div>
       {model.shown === null ? null : (
         <IconButton
           icon={Plus}
@@ -193,6 +199,6 @@ export const BrowserTabStrip = ({ model, field, page, isNarrow }: Props) => {
           onClick={model.startDraft}
         />
       )}
-    </>
+    </div>
   );
 };

@@ -271,10 +271,10 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 #### The address bar
 
 - The tabs sit in one row with Back, Forward and Reload, and the page sits right under it, edge to edge.
-- Pins come first as square icons. The other tabs show their icon and title, narrow down to the icon when the row fills, then the row scrolls.
+- Pins come first as square icons. The other tabs show their icon and title. When the titles do not fit, every tab becomes a square icon and its name shows on hover. The shown tab keeps its title. When even the icons do not fit, the row scrolls with a fade at its edges. No tab ever hides behind a menu.
+- While you edit the address, the field takes more room and the tabs fall back to icons. They return to their titles when you leave the field.
 - The shown tab is the address bar. It shows the page, not its address: the icon, the title and the host. Click it, or press **⌘L**, to see the full address selected and type a new one. **Esc** puts the title back.
 - At the end of the row sit **Select an element** and **Console**, side by side. Each action has one button.
-- In a pane under 560 pixels wide, the row keeps the pins, the shown tab and New tab. The other tabs are listed at the top of the page menu.
 - Type an address and press **Enter** to open it beside the session, or **⌘Enter** to open it in your browser. A localhost address opens your dev server.
 - Type a word to find a tab of any session, a project pin or a page this session visited. Words are never searched on the web.
 - Type the path of a local page, image or PDF, like `~/harborline/plan.html`, to open it in a tab. Reload reads the file again. The page reads only the files in its folder and the folders under it. A missing file, a folder or another kind of file says why under the address. A link or a page never opens a local file.

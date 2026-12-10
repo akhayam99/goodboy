@@ -5,6 +5,7 @@ import { listBranchNames, worktreeBranchHolder } from '../../../../../worktree/w
 import { useAppStore } from '../../../../../../store';
 import { allocateMountDirName } from '../../../../../../store/slices/project-mounts/allocateMountDirName';
 import { mountPlan } from '../../../../../../store/slices/sessions/mountPlan';
+import { resolveSessionEnglishSlug } from '../../../../../../store/slices/sessions/englishSlug/resolveSessionEnglishSlug';
 import { resolveMountPreflight, type MountPreflight } from './resolveMountPreflight';
 
 export type MountPreflightState = {
@@ -71,6 +72,11 @@ export const useMountPreflight = ({
         mountId: plan.mountId,
         repoPath: project.rootPath,
         parentDir: `${project.rootPath}/.goodboy/worktrees`,
+      }),
+      resolveSessionEnglishSlug({
+        set: useAppStore.setState,
+        get: useAppStore.getState,
+        sessionId,
       }),
     ])
       .then(([scan, dirName]) => {

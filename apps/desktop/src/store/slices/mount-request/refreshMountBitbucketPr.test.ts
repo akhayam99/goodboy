@@ -271,6 +271,20 @@ describe('refreshSessionBitbucketPr across mounts', () => {
     expect(mountPrOf(state, M1)?.fetchedAt).not.toBeNull();
   });
 
+  it('drops a request the host no longer lists, and keeps it when the read fails', async () => {
+    const { state, set, get } = harness([mountView({ id: M1, branch: 'ak/part-one' })]);
+    h.forBranch.mockResolvedValueOnce(makePr({ id: 12, branch: 'ak/part-one' }));
+    await refreshSessionBitbucketPr(set, get)(SESSION_ID);
+
+    h.forBranch.mockRejectedValueOnce(new Error('bitbucket is down'));
+    await refreshSessionBitbucketPr(set, get)(SESSION_ID, { force: true });
+    expect(mountPrOf(state, M1)?.pr?.id).toBe(12);
+
+    h.forBranch.mockResolvedValueOnce(null);
+    await refreshSessionBitbucketPr(set, get)(SESSION_ID, { force: true });
+    expect(mountPrOf(state, M1)?.pr).toBeNull();
+  });
+
   it('keeps polling the sibling mount after the other one merged', async () => {
     const { state, set, get } = harness([
       mountView({ id: M1, branch: 'ak/part-one' }),

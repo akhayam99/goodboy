@@ -135,7 +135,7 @@ export const refreshMountBitbucketPr = async ({
         loading: true,
         error: null,
       }),
-      load: async ({ context }) => {
+      load: async ({ context, isCurrent }) => {
         const repo = context.repo;
         const selected = bitbucketMountOf({ state: get(), mountId })?.selected ?? null;
         const storedLinks = await listMountPullRequestLinks({
@@ -154,6 +154,7 @@ export const refreshMountBitbucketPr = async ({
           projectId: mount.projectId,
           storedLinks,
           items: pr === null ? [] : [pr],
+          isCurrent,
           identity: ({ item }) =>
             bitbucketRequestIdentity({ repo, pullRequestId: item.id, url: item.webUrl }),
           toLink: ({ item, previous }) =>

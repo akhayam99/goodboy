@@ -511,6 +511,7 @@ export const storySpies = {
   ),
   upsertSessionExternalTask: vi.fn(async () => undefined),
   upsertContextSlot: vi.fn(async () => undefined),
+  writeContextSlotQuietly: vi.fn(async () => undefined),
   deleteSession: vi.fn(async () => undefined),
   acquireWorktreeWriter: vi.fn(
     async ({ path }: { readonly path: string; readonly holder?: string }) =>

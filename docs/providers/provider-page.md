@@ -65,6 +65,37 @@ orchestrator, except where a task setting names one._
 - A pinned value always shows in the picker, marked **Hidden in the picker**
 - The settings icon next to **Provider** in the picker opens this group
 
+## MCP servers (Cursor and Codex)
+
+Cursor's page has one group per repository of the workspace. It runs
+`cursor-agent mcp list` in the repository folder and shows each server as
+`Ready` or `Needs sign-in`, with **Copy login command** for the second
+(`cd <repo> && cursor-agent mcp login <server>`). A server whose key starts with
+`plugin-` has no copy button: `mcp login` only reaches servers in the Cursor
+`mcp.json`, and a note says so.
+
+`cursor-agent` keeps MCP sign-in per working folder, so a fresh agent worktree
+starts signed out. Before every Cursor spawn in a linked worktree
+(`cursor_mcp_auth.rs`) Goodboy copies the repository's server entries into the
+worktree's own store. Each entry is whole (tokens and client), a worktree entry
+that changed since the copy is kept, and the file is private (mode 0600). When
+the run ends, an entry that changed in the worktree goes back to the repository,
+so a rotated refresh token survives. Token values are never logged and never
+leave the machine.
+
+Codex's page has one group for the whole machine, because Codex keeps its servers
+in one `config.toml`. It runs `codex mcp list --json`, which only reads the config
+and never starts a server, and shows a remote server whose `auth_status` is
+`not_logged_in` as `Needs sign-in`, with **Copy login command**
+(`codex mcp login <server>`). A stdio server and a signed-in one show `Ready`, a
+disabled one shows neither button nor warning.
+
+Claude has no group. `claude mcp list` health-checks every configured server,
+which starts the user's stdio servers, so it is not a read-only check and Goodboy
+does not run it. Claude shows its own sign-in state in `/mcp` and through
+`claude mcp login`. Gemini and Copilot have no group: Goodboy lets no MCP tool
+through for them.
+
 ## Account
 
 - Who is signed in, the plan and when the server confirmed it, and one chip

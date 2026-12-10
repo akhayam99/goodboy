@@ -27,6 +27,9 @@ import { useOpenedPopups } from '../useOpenedPopups';
 import { useSaveLiveAddresses } from '../useSaveLiveAddresses';
 import { useSendPageToAgent } from '../useSendPageToAgent';
 import { useTabLoad } from '../useTabLoad';
+import { isFigmaAddress } from '../../../session/figmaLink/isFigmaAddress';
+import { parseFigmaFrameUrl } from '../../../session/figmaLink/parseFigmaFrameUrl';
+import { linkFigmaFrame } from '../../../session/figmaLink/linkFigmaFrame';
 import { useDeviceAgent } from '../useDeviceAgent';
 import { useBrowserWorkspaceTabs } from '../../../../shared/hooks/useBrowserWorkspaceTabs';
 import { useTabStates } from '../useTabStates';
@@ -71,6 +74,8 @@ type UrlParams = {
   readonly url: string;
 };
 
+const FIGMA_LINKED_NOTICE = 'Linked this frame to the session.';
+const FIGMA_LINK_FAILED = "Couldn't link the frame to the session.";
 const INSPECT_NOTICE = 'Open the Develop menu in Safari and pick this tab.';
 const NO_TABS: ReadonlyArray<BrowserTab> = [];
 const FALLBACK_BOUNDS = { x: 0, y: 0, width: 1, height: 1 };
@@ -185,6 +190,10 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
       return { liveId, url: factOf({ liveId })?.url ?? tab.url };
     },
   });
+
+  const [isFigmaBusy, setIsFigmaBusy] = useState(false);
+  const isFigmaTab = isFigmaAddress({ url });
+  const figmaFrame = parseFigmaFrameUrl({ text: url });
 
   useSaveLiveAddresses({ sessionId, tabs, live, facts });
   useOpenedPopups({ sessionId });
@@ -460,6 +469,21 @@ export const useBrowserPane = ({ sessionId }: Params): BrowserPaneModel => {
     devicePreset: device.preset,
     setDevicePreset: device.change,
     pageSend,
+    figmaLink: {
+      isShown: isFigmaTab,
+      canLink: figmaFrame.kind === 'ok' && !isFigmaBusy,
+      isBusy: isFigmaBusy,
+      link: () => {
+        setIsFigmaBusy(true);
+        void linkFigmaFrame({ sessionId, text: url }).then((result) => {
+          setIsFigmaBusy(false);
+          setNotice(result.isSaved ? FIGMA_LINKED_NOTICE : null);
+          if (!result.isSaved) {
+            setError(FIGMA_LINK_FAILED);
+          }
+        });
+      },
+    },
     showError: ({ error: failure }) => setError(browserFailureText({ error: failure })),
     shownLiveId:
       shownLiveId === undefined || isLiveAsleep({ liveId: shownLiveId }) ? null : shownLiveId,

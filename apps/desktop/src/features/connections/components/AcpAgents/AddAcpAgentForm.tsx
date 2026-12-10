@@ -17,7 +17,7 @@ export const AddAcpAgentForm = ({ preset, onDone }: Props) => {
   return (
     <form
       aria-label={preset === null ? 'Add an agent' : `Add ${preset.name}`}
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-default"
       onSubmit={(event) => {
         event.preventDefault();
       }}

@@ -222,6 +222,26 @@ describe('the Monitoring pane groups', () => {
   });
 });
 
+describe('the Monitoring pane cut cells', () => {
+  it('gives a cut name its full text in a tooltip and no native title', async () => {
+    await ready();
+    const name = within(itemRow(4100)).getAllByText('node')[0];
+    if (name === undefined) {
+      throw new Error('No name cell');
+    }
+
+    vi.useFakeTimers();
+    fireEvent.mouseEnter(name);
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    vi.useRealTimers();
+
+    expect(screen.getByRole('tooltip').textContent).toBe('node 4100');
+    expect(itemRow(4100).querySelector('[title]')).toBeNull();
+  });
+});
+
 describe('the Monitoring pane summary', () => {
   it('adds up CPU, memory and the ports in use from the same rows', async () => {
     await ready();

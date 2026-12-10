@@ -13,6 +13,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '@testing-library/react';
+import { PANE_RHYTHM } from '@goodboy/ui';
 import {
   brandId,
   type AgentId,
@@ -150,6 +151,8 @@ const mount = ({ items, runs, insertions = [], footers }: MountParams) => {
 const footersIn = ({ container }: { readonly container: HTMLElement }): number =>
   container.querySelectorAll('button[aria-label="Turn detail"]').length;
 
+const EMPTY_TURN_RULE = '[&>li[data-turn]:not(:has(>ul>li:not(:empty)))]:hidden';
+
 const foldingCard: TranscriptInsertion = {
   key: 'agents-card',
   beforeMs: null,
@@ -204,6 +207,36 @@ describe('a turn with nothing to show', () => {
       (row) => row.textContent === '' && row.childElementCount > 0,
     );
     expect(rows).toHaveLength(0);
+  });
+
+  it('hides the turn whose rows all draw nothing, so it pays no turn gap', () => {
+    const deliveryOf = ({ n }: { readonly n: number }): TranscriptItem => ({
+      kind: 'auto_delivery',
+      key: `delivery-${n}`,
+      runId: runOf({ n }),
+      text: 'planner finished in ledger-core',
+      at: atOf({ n }),
+    });
+    const { container } = mount({
+      runs: [1, 2],
+      items: [
+        userOf({ text: 'Ship the Harborline export' }),
+        deliveryOf({ n: 1 }),
+        deliveryOf({ n: 2 }),
+        textOf({ n: 2, text: 'Both planners are done.' }),
+        usageOf({ n: 2 }),
+      ],
+    });
+    const turns = [...container.querySelectorAll('[data-turn]')];
+    const emptyTurns = turns.filter(
+      (turn) => turn.querySelector(':scope > ul > li:not(:empty)') === null,
+    );
+
+    expect(PANE_RHYTHM.transcript.turns).toContain(EMPTY_TURN_RULE);
+    expect(turns).toHaveLength(3);
+    expect(emptyTurns).toHaveLength(1);
+    expect(emptyTurns[0]?.textContent).toBe('');
+    expect(emptyTurns[0]?.nextElementSibling?.textContent).toContain('Both planners are done.');
   });
 
   it('keeps the model line of a turn that has text', () => {

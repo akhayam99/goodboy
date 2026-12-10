@@ -80,8 +80,45 @@ Drop a branch with no pull request on a side of the dock and its files and diff 
 ### Fixed
 
 - Dragging across storage rows no longer highlights text. <!-- gb area=storage -->
-- Monitoring columns no longer overlap, and the head stays off the rows. <!-- gb area=app -->
 - A call heard outside the calendar saves its real start and end, not the auto stop limit. <!-- gb area=app -->
+
+## Goodboy v0.55.2
+
+Link a Figma frame to a session, carry MCP sign-ins into Cursor worktrees, and open heavier pages in the browser.
+
+### New
+
+#### Link a Figma frame to a session
+<!-- gb area=sessions -->
+
+**Link frame** in the session head takes a Figma frame link, and **Link this frame to the session** does the same from a Figma tab in the browser. Agents that can reach Figma get the link with their task, so they can read the frame.
+
+#### See which MCP servers need a sign-in
+<!-- gb area=providers -->
+
+The Cursor and Codex provider pages list your MCP servers as ready or needing a sign-in, with **Copy login command** for each one that needs it.
+
+### Fixed
+
+- Cursor agents keep your MCP sign-ins when they work in a worktree. <!-- gb area=providers -->
+- Goodboy allows Cursor agents only read tools from MCP servers, and a refused call says so instead of asking to sign in. <!-- gb area=providers -->
+- Cursor agents in Full access, or in a repository with its own Cursor permissions, get no copied MCP sign-ins. <!-- gb area=providers -->
+- The MCP server list can be refreshed, shows disabled servers as disabled, and a Figma link that fails to remove says why. <!-- gb area=providers -->
+- The browser lets pages open blank pop-ups and stops copying large responses, which could leave heavy pages blank. <!-- gb area=app -->
+
+## Goodboy v0.55.1
+
+Browser tabs shrink to icons, a deleted pull request leaves review, and session branches are named in English.
+
+### Fixed
+
+- Browser tabs that do not fit shrink to their icons instead of hiding. <!-- gb area=app pr=2754 -->
+- A pull request deleted on the host leaves review instead of staying in it. <!-- gb area=sessions pr=2756 -->
+- Session branches get English names whatever language the goal is in. <!-- gb area=sessions pr=2752 -->
+- The session head keeps even spacing and its details row no longer gets cut. <!-- gb area=sessions pr=2750 -->
+- The ports table keeps its cells apart. <!-- gb area=app pr=2753 -->
+- Custom providers and custom agents sections in Settings are laid out evenly. <!-- gb area=providers pr=2751 -->
+- The command palette keeps its order, says when nothing matches and keeps date words when a note changes type. <!-- gb area=app -->
 
 ## Goodboy v0.55.0
 

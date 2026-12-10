@@ -31,7 +31,7 @@ export const CustomProviderRow = ({ provider }: Props) => {
   };
 
   return (
-    <li className="flex items-center gap-3 rounded-lg border border-border-soft bg-elevated p-3">
+    <li className="flex items-center gap-default rounded-lg border border-border-soft bg-elevated p-tight">
       <span
         aria-hidden
         className="flex size-8 shrink-0 items-center justify-center rounded-md bg-fill text-ui text-muted-foreground"

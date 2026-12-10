@@ -1,4 +1,4 @@
-import { cn } from '@goodboy/ui';
+import { Tooltip, cn } from '@goodboy/ui';
 import { formatUptime } from '../../formatUptime';
 import type { MonitorItem } from '../../monitorItem';
 
@@ -22,7 +22,9 @@ export const MonitorItemName = ({ item, now, isTwoLine, toggleLabel, isOpen, onT
   const content = (
     <span className="flex min-w-0 flex-col">
       <span className="flex min-w-0 items-baseline gap-tight">
-        <span className="min-w-0 truncate text-ui text-foreground">{item.name}</span>
+        <Tooltip content={`${item.name} ${item.pid}`}>
+          <span className="min-w-0 truncate text-ui text-foreground">{item.name}</span>
+        </Tooltip>
         {isTwoLine || ports === '' ? null : (
           <span className="shrink-0 tabular-nums text-faint-foreground">{ports}</span>
         )}

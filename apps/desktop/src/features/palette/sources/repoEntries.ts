@@ -55,7 +55,7 @@ export const repoEntries = ({
   return [
     {
       key: 'action:pull-base:all',
-      label: 'Pull main in all linked repos',
+      label: 'Pull the base branch in all linked repos',
       secondary: ['Pull', 'Update main', 'Fetch main', 'Pull all'],
       kind: 'page',
       group: 'action',

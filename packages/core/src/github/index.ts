@@ -13,9 +13,11 @@ export {
   detectRepoSlug,
   fetchLinkedIssues,
   listPrsForBranch,
+  lookupPullRequest,
   parseLinkedIssuesFromBody,
   resolvePrForBranch,
   viewPullRequest,
+  type PullRequestLookup,
 } from './resolver';
 
 export {

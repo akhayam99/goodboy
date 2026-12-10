@@ -6,6 +6,7 @@ import {
   RowMarkSwap,
   SelectionCheckbox,
   StatusDot,
+  Tooltip,
   cn,
   useFitColumns,
 } from '@goodboy/ui';
@@ -146,9 +147,14 @@ export const MonitorItemRow = ({ item, now, idleCounts }: Props) => {
           <span className={VALUE}>{formatMemory({ bytes: item.memoryBytes })}</span>
         ) : null}
         {fit.shown.has('command') ? (
-          <span className="min-w-0 truncate text-code text-faint-foreground">
-            {item.process?.argsMasked ?? ''}
-          </span>
+          <Tooltip
+            content={item.process?.argsMasked ?? ''}
+            isSuppressed={(item.process?.argsMasked ?? '') === ''}
+          >
+            <span className="min-w-0 truncate text-code text-faint-foreground">
+              {item.process?.argsMasked ?? ''}
+            </span>
+          </Tooltip>
         ) : null}
         <MonitorItemActions target={target} />
       </FitRow>

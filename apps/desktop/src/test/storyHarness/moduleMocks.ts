@@ -21,6 +21,10 @@ import {
 export const dbModuleMock = (stubs: Readonly<Record<string, unknown>> = {}) =>
   createDbMock({ ...storyDbStubs(), ...stubs });
 
+export const writeContextSlotQuietlyModuleMock = () => ({
+  writeContextSlotQuietly: storySpies.writeContextSlotQuietly,
+});
+
 export const olderRunsExportModuleMock = async () => ({
   ...(await vi.importActual<Record<string, unknown>>('@goodboy/db/older-runs-export')),
   listSessionsWithOlderRuns: olderRunsSpies.listSessionsWithOlderRuns,

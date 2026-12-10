@@ -26,7 +26,7 @@ export const captureDraftOf = ({ parsed, kindOverride, now }: Params): CaptureDr
   const dueAt = isTimed ? (parsed.dueAt ?? captureDefaultDueOf({ now })) : null;
   return {
     kind,
-    text: parsed.text,
+    text: isTimed ? parsed.text : parsed.fullText,
     dueAt,
     struck: isTimed ? parsed.struck : [],
     isDueMoved: isTimed && parsed.isDueMoved,

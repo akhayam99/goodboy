@@ -8,7 +8,7 @@ The pen sits right of the search in the top bar. Click it, or press **⌘⇧K** 
 
 The kind sits at the right of the field as a small control. Click it or press **Tab** to move to the next kind. Once you type, chips show the due time, the meeting after **@** and the repo after **#**. A **Saves** line appears only when the stored text differs from what you typed, and it strikes the date words out. For a reminder, the box says **Fires only while the app is open.** For a bare hour such as "alle 5", it tells you whether it read 05:00 or 17:00. If the time has already passed, Goodboy moves it to the next day and the box says so.
 
-- A date or a time makes a **Reminder**. A line that starts with **note:** or **nota:** makes a **Note**. Anything else is a **Todo**. **Tab** changes the kind.
+- A date or a time makes a **Reminder**. A line that starts with **note:** or **nota:** makes a **Note**. Anything else is a **Todo**. **Tab** changes the kind. A Note or a Todo keeps the date words in its text.
 - Dates and times work in English and Italian: today, tomorrow, tonight, a weekday, "at 9:30", "in 2 hours", "domani alle 9", "venerdì", "tra due ore", "fine giornata". A reminder with no time is due tomorrow at 09:00.
 - **Recent** shows only while the field is empty. It lists the five latest lines of the workspace, each with its kind and when it is due, in amber when it is late. **Your list** beside it opens the page, and stays there even when the workspace has no line yet.
 - During a call you joined from Goodboy, new lines link to that meeting and show it as a chip. Its **×** turns the link off.

@@ -11,7 +11,12 @@ const WEB_SCHEMES: &[&str] = &["http", "https"];
 const APP_SCHEMES: &[&str] = &["tauri", "ipc", "asset", FRAME_SCHEME, LOCAL_SCHEME];
 const ABOUT_SCHEME: &str = "about";
 const BLANK_PAGE: &str = "blank";
-const FRAME_PAGES: &[&str] = &[BLANK_PAGE, "srcdoc"];
+const BLOB_SCHEME: &str = "blob";
+const DATA_SCHEME: &str = "data";
+
+pub(crate) const REFUSAL_APP_ORIGIN: &str = "app_origin";
+pub(crate) const REFUSAL_BLOB_APP_ORIGIN: &str = "blob_app_origin";
+pub(crate) const REFUSAL_SCHEME: &str = "scheme";
 const LOOPBACK_NAME: &str = "localhost";
 
 #[derive(Clone, Debug, Default)]
@@ -93,11 +98,48 @@ pub(crate) fn may_open(url: &Url, origins: &AppOrigins) -> bool {
     is_web_address(url, origins) || is_about_page(url, &[BLANK_PAGE])
 }
 
-pub(crate) fn may_navigate(url: &Url, origins: &AppOrigins) -> bool {
-    is_web_address(url, origins) || is_about_page(url, FRAME_PAGES)
+fn is_blob_of_app(url: &Url, origins: &AppOrigins) -> bool {
+    if url.scheme() != BLOB_SCHEME {
+        return false;
+    }
+    match Url::parse(url.path()) {
+        Ok(inner) => origins.is_app_origin(&inner),
+        Err(_) => false,
+    }
+}
+
+pub(crate) fn navigation_refusal(url: &Url, origins: &AppOrigins) -> Option<&'static str> {
+    if origins.is_app_origin(url) {
+        return Some(REFUSAL_APP_ORIGIN);
+    }
+    match url.scheme() {
+        scheme if WEB_SCHEMES.contains(&scheme) => None,
+        ABOUT_SCHEME | DATA_SCHEME => None,
+        BLOB_SCHEME => is_blob_of_app(url, origins).then_some(REFUSAL_BLOB_APP_ORIGIN),
+        _ => Some(REFUSAL_SCHEME),
+    }
+}
+
+pub(crate) fn refusal_note(url: &Url, reason: &str) -> String {
+    format!(
+        "[browser] navigation_refused reason={reason} scheme={} host={}",
+        url.scheme(),
+        host_of(url)
+    )
+}
+
+pub(crate) fn check_navigation(url: &Url, origins: &AppOrigins) -> bool {
+    let Some(reason) = navigation_refusal(url, origins) else {
+        return true;
+    };
+    log::warn!("{}", refusal_note(url, reason));
+    false
 }
 
 pub(crate) fn popup_target(url: &Url, origins: &AppOrigins) -> Option<Url> {
+    if is_about_page(url, &[BLANK_PAGE]) {
+        return Some(url.clone());
+    }
     if !is_web_address(url, origins) {
         return None;
     }
@@ -111,6 +153,10 @@ pub(crate) fn parse_address(address: &str) -> Option<Url> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn may_navigate(url: &Url, origins: &AppOrigins) -> bool {
+        navigation_refusal(url, origins).is_none()
+    }
 
     fn url(address: &str) -> Url {
         Url::parse(address).expect("test address parses")
@@ -241,32 +287,124 @@ mod tests {
     }
 
     #[test]
-    fn refuses_script_data_file_and_blob_addresses() {
+    fn refuses_script_file_and_foreign_scheme_addresses() {
         for address in [
             "javascript:alert(1)",
-            "data:text/html,<script>parent</script>",
             "file:///etc/passwd",
-            "blob:https://example.com/0f1e",
             "ftp://example.com/",
-            "about:settings",
-            "about:blankx",
             "chrome://settings",
         ] {
             assert!(!may_navigate(&url(address), &dev()), "{address}");
+            assert!(!may_open(&url(address), &dev()), "{address}");
+            assert_eq!(popup_target(&url(address), &dev()), None, "{address}");
+            assert_eq!(
+                navigation_refusal(&url(address), &dev()),
+                Some(REFUSAL_SCHEME),
+                "{address}"
+            );
+        }
+    }
+
+    #[test]
+    fn allows_blob_and_data_loads_inside_a_page() {
+        for address in [
+            "blob:https://www.figma.example/0f1e",
+            "blob:null/0f1e",
+            "data:text/html,<p>frame</p>",
+            "data:application/javascript;base64,AAAA",
+        ] {
+            assert!(may_navigate(&url(address), &dev()), "{address}");
+            assert_eq!(navigation_refusal(&url(address), &dev()), None, "{address}");
+        }
+    }
+
+    #[test]
+    fn refuses_a_blob_made_by_the_app() {
+        for address in [
+            "blob:tauri://localhost/0f1e",
+            "blob:http://localhost:1421/0f1e",
+            "blob:http://tauri.localhost/0f1e",
+        ] {
+            assert!(!may_navigate(&url(address), &dev()), "{address}");
+            assert_eq!(
+                navigation_refusal(&url(address), &dev()),
+                Some(REFUSAL_BLOB_APP_ORIGIN),
+                "{address}"
+            );
+        }
+    }
+
+    #[test]
+    fn refuses_data_and_blob_as_a_typed_address_or_a_new_tab() {
+        for address in [
+            "data:text/html,<script>parent</script>",
+            "blob:https://example.com/0f1e",
+            "about:settings",
+            "javascript:alert(1)",
+        ] {
             assert!(!may_open(&url(address), &dev()), "{address}");
             assert_eq!(popup_target(&url(address), &dev()), None, "{address}");
         }
     }
 
     #[test]
-    fn allows_a_blank_or_srcdoc_frame_at_any_time() {
-        for address in ["about:blank", "about:blank#top", "about:srcdoc"] {
+    fn allows_every_about_page_in_a_frame() {
+        for address in [
+            "about:blank",
+            "about:blank#top",
+            "about:srcdoc",
+            "about:settings",
+            "about:blankx",
+        ] {
             assert!(may_navigate(&url(address), &dev()), "{address}");
             assert!(may_navigate(&url(address), &release()), "{address}");
-            assert_eq!(popup_target(&url(address), &dev()), None, "{address}");
         }
         assert!(may_open(&url("about:blank"), &dev()));
         assert!(!may_open(&url("about:srcdoc"), &dev()));
+    }
+
+    #[test]
+    fn names_why_an_app_origin_was_refused() {
+        assert_eq!(
+            navigation_refusal(&url("tauri://localhost/"), &dev()),
+            Some(REFUSAL_APP_ORIGIN)
+        );
+        assert_eq!(
+            navigation_refusal(&url("http://localhost:1421/"), &dev()),
+            Some(REFUSAL_APP_ORIGIN)
+        );
+        assert_eq!(
+            navigation_refusal(&url("tauri://localhost/"), &dev()),
+            Some(REFUSAL_APP_ORIGIN)
+        );
+        assert_eq!(
+            navigation_refusal(&url("https://acme.example/"), &dev()),
+            None
+        );
+    }
+
+    #[test]
+    fn a_refusal_note_holds_the_scheme_and_host_and_nothing_else() {
+        let note = refusal_note(
+            &url("ftp://Northwind.example/ledger-core?token=secret#frag"),
+            REFUSAL_SCHEME,
+        );
+        assert_eq!(
+            note,
+            "[browser] navigation_refused reason=scheme scheme=ftp host=northwind.example"
+        );
+        assert!(!note.contains("secret"));
+        assert!(!note.contains("ledger-core"));
+    }
+
+    #[test]
+    fn opens_a_blank_popup_in_a_tab_but_no_other_about_page() {
+        assert_eq!(
+            popup_target(&url("about:blank"), &dev()),
+            Some(url("about:blank"))
+        );
+        assert_eq!(popup_target(&url("about:srcdoc"), &dev()), None);
+        assert_eq!(popup_target(&url("about:settings"), &dev()), None);
     }
 
     fn walk(origins: &AppOrigins, steps: &[(&str, bool)]) {
@@ -322,15 +460,14 @@ mod tests {
     }
 
     #[test]
-    fn refuses_script_data_blob_and_file_once_a_page_loaded() {
+    fn refuses_script_file_and_app_blob_once_a_page_loaded() {
         walk(
             &dev(),
             &[
                 ("https://example.com/", true),
                 ("javascript:location='tauri://localhost/'", false),
-                ("data:text/html,<script>top</script>", false),
-                ("blob:https://example.com/0f1e", false),
                 ("file:///etc/hosts", false),
+                ("blob:tauri://localhost/0f1e", false),
             ],
         );
     }

@@ -61,6 +61,7 @@ export type CaptureLinks = {
 export type ParsedCapture = {
   readonly kind: CaptureKind;
   readonly text: string;
+  readonly fullText: string;
   readonly dueAt: number | null;
   readonly isDueMoved: boolean;
   readonly isDueDefaulted: boolean;

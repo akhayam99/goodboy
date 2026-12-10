@@ -10,6 +10,10 @@ export type ProviderFlags = {
   readonly canFollowRules: boolean;
   readonly hasCustomEndpoint: boolean;
   readonly hasAcpAgent: boolean;
+  readonly hasMcpSignIn: boolean;
+  readonly isMcpPerRepo: boolean;
+  readonly hasMcpPluginServers: boolean;
+  readonly mcpCliName: string | null;
 };
 
 export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
@@ -21,6 +25,10 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     canFollowRules: true,
     hasCustomEndpoint: false,
     hasAcpAgent: false,
+    hasMcpSignIn: false,
+    isMcpPerRepo: false,
+    hasMcpPluginServers: false,
+    mcpCliName: null,
   },
   cursor: {
     binary: 'cursor-agent',
@@ -30,6 +38,10 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     canFollowRules: false,
     hasCustomEndpoint: false,
     hasAcpAgent: false,
+    hasMcpSignIn: true,
+    isMcpPerRepo: true,
+    hasMcpPluginServers: true,
+    mcpCliName: 'Cursor',
   },
   codex: {
     binary: 'codex',
@@ -39,6 +51,10 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     canFollowRules: false,
     hasCustomEndpoint: false,
     hasAcpAgent: false,
+    hasMcpSignIn: true,
+    isMcpPerRepo: false,
+    hasMcpPluginServers: false,
+    mcpCliName: 'Codex',
   },
   gemini: {
     binary: 'agy',
@@ -48,6 +64,10 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     canFollowRules: false,
     hasCustomEndpoint: false,
     hasAcpAgent: false,
+    hasMcpSignIn: false,
+    isMcpPerRepo: false,
+    hasMcpPluginServers: false,
+    mcpCliName: null,
   },
   copilot: {
     binary: 'copilot',
@@ -57,6 +77,10 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     canFollowRules: false,
     hasCustomEndpoint: false,
     hasAcpAgent: false,
+    hasMcpSignIn: false,
+    isMcpPerRepo: false,
+    hasMcpPluginServers: false,
+    mcpCliName: null,
   },
   opencode: {
     binary: 'opencode',
@@ -66,6 +90,10 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     canFollowRules: false,
     hasCustomEndpoint: false,
     hasAcpAgent: false,
+    hasMcpSignIn: false,
+    isMcpPerRepo: false,
+    hasMcpPluginServers: false,
+    mcpCliName: null,
   },
   openrouter: {
     binary: 'opencode',
@@ -75,6 +103,10 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     canFollowRules: false,
     hasCustomEndpoint: false,
     hasAcpAgent: false,
+    hasMcpSignIn: false,
+    isMcpPerRepo: false,
+    hasMcpPluginServers: false,
+    mcpCliName: null,
   },
   moonshot: {
     binary: 'opencode',
@@ -84,6 +116,10 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     canFollowRules: false,
     hasCustomEndpoint: false,
     hasAcpAgent: false,
+    hasMcpSignIn: false,
+    isMcpPerRepo: false,
+    hasMcpPluginServers: false,
+    mcpCliName: null,
   },
   custom: {
     binary: 'opencode',
@@ -93,6 +129,10 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     canFollowRules: false,
     hasCustomEndpoint: true,
     hasAcpAgent: false,
+    hasMcpSignIn: false,
+    isMcpPerRepo: false,
+    hasMcpPluginServers: false,
+    mcpCliName: null,
   },
   acp: {
     binary: 'goodboy-acp',
@@ -102,6 +142,10 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     canFollowRules: false,
     hasCustomEndpoint: false,
     hasAcpAgent: true,
+    hasMcpSignIn: false,
+    isMcpPerRepo: false,
+    hasMcpPluginServers: false,
+    mcpCliName: null,
   },
 };
 

@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { ACP_PRESETS, type AcpPreset } from '@goodboy/core/providers';
-import { Button, EmptyLine, SectionHeader } from '@goodboy/ui';
-import { Plus } from '@goodboy/ui/icons';
+import { EmptyLine } from '@goodboy/ui';
 import type { AcpAgent } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { NAMES } from '../../../../shared/utils/names';
+import { CustomSection } from '../CustomSection';
 import { AcpAgentRow } from './AcpAgentRow';
+import { AcpPresetSuggestions } from './AcpPresetSuggestions';
 import { AddAcpAgentForm } from './AddAcpAgentForm';
 
 type Adding = { readonly preset: AcpPreset | null } | null;
@@ -25,48 +26,28 @@ export const AcpAgents = () => {
   const isLoaded = useAppStore((state) => state.isAcpAgentsLoaded);
   const [adding, setAdding] = useState<Adding>(null);
   const offered = ACP_PRESETS.filter((preset) => !isPresetAdded({ agents, preset }));
+  const isIdle = adding === null;
 
   return (
-    <section aria-label={NAMES.customAgents} className="flex flex-col gap-3">
-      <SectionHeader
-        label={NAMES.customAgents}
-        headingLevel={2}
-        meta={
-          <span className="text-meta text-faint-foreground">
-            Any agent that speaks the Agent Client Protocol: its command, arguments and name.
-          </span>
-        }
-        action={
-          adding === null ? (
-            <div className="flex items-center gap-2">
-              {offered.map((preset) => (
-                <Button
-                  key={preset.key}
-                  size="sm"
-                  variant="quiet"
-                  onClick={() => setAdding({ preset })}
-                >
-                  <Plus aria-hidden />
-                  {`Add ${preset.name}`}
-                </Button>
-              ))}
-              <Button size="sm" variant="quiet" onClick={() => setAdding({ preset: null })}>
-                <Plus aria-hidden />
-                Add an agent
-              </Button>
-            </div>
-          ) : null
-        }
-      />
+    <CustomSection
+      label={NAMES.customAgents}
+      description="Any agent that speaks the Agent Client Protocol"
+      addLabel="Add an agent"
+      isAddHidden={!isIdle}
+      onAdd={() => setAdding({ preset: null })}
+    >
       {agents.length > 0 ? (
-        <ul className="flex flex-col gap-2">
+        <ul className="flex flex-col gap-tight">
           {agents.map((agent) => (
             <AcpAgentRow key={agent.id} agent={agent} />
           ))}
         </ul>
       ) : null}
-      {isLoaded && agents.length === 0 && adding === null ? (
+      {isLoaded && agents.length === 0 && isIdle ? (
         <EmptyLine>No agent of your own yet</EmptyLine>
+      ) : null}
+      {isLoaded && isIdle && offered.length > 0 ? (
+        <AcpPresetSuggestions presets={offered} onPick={(preset) => setAdding({ preset })} />
       ) : null}
       {adding === null ? null : (
         <AddAcpAgentForm
@@ -75,6 +56,6 @@ export const AcpAgents = () => {
           onDone={() => setAdding(null)}
         />
       )}
-    </section>
+    </CustomSection>
   );
 };
