@@ -3,6 +3,7 @@ import { ChevronDown, ChevronUp, Search, X } from '../icons';
 import { cn } from '../cn';
 import { FLOATING_SURFACE } from '../floatingSurface';
 import { ICON_SIZE } from '../iconSize';
+import { useEscapeLayer } from '../useEscapeLayer';
 import { IconButton } from './IconButton';
 
 export type FindBarPlacement = 'window' | 'pane' | 'inline';
@@ -58,6 +59,8 @@ export const FindBar = ({
 }: FindBarProps) => {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
+  useEscapeLayer(onClose);
+
   useEffect(() => {
     if (focusStep === null) {
       return;
@@ -74,12 +77,6 @@ export const FindBar = ({
     if (event.key === 'Enter') {
       event.preventDefault();
       onStep({ isBackwards: event.shiftKey });
-      return;
-    }
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      onClose();
     }
   };
 
