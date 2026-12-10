@@ -6,25 +6,20 @@ import {
   type DockDragStore,
   type DockDragView,
 } from '../dockDragStore';
-import { dockDropZonesOf, type CanDropParams, type DockDropZone } from '../dockDropZonesOf';
+import type { CanDropParams, DockDropZone } from '../dockDropZonesOf';
 import type { DockGridColumnBox } from '../dockGridColumnBox';
 import { dockFoldedOf, dockGhostOf, type DockGhost } from '../dockGhostOf';
 import type { DockGridMove } from '../dockGridSpec';
 import type { DockGroups } from '../dockLayoutAfterMove';
 import type { DockMoveTarget, DockMoveUnit } from '../dockMoveTarget';
-import { dockBoxShapeOf } from '../dockBoxShapeOf';
 import type { DockIntake, DockIntakeLift, DockIntakeStart } from '../dockIntake';
-import { dockOpenZoneOf } from '../dockOpenZoneOf';
 import { dockRectOf } from '../dockRectOf';
 import { dockPaneRectOf } from '../dockPaneRectOf';
 import { dockIsMerge } from '../dockIsMerge';
-import { dockFoldedByPaneOf } from '../dockFoldedByPaneOf';
-import { dockIsPresentIn } from '../dockIsPresentIn';
 import { dockDropIntake } from '../dockDropIntake';
 import { dockLayoutKeyOf } from '../dockLayoutKeyOf';
-import { dockFootOf } from '../dockFootOf';
-import { dockFootZonesOf } from '../dockFootZonesOf';
-import { dockPaneElementsOf, dockPressOf, type DockPress } from '../dockPressOf';
+import { dockPressOf, type DockPress } from '../dockPressOf';
+import { dockPressZonesOf } from '../dockPressZonesOf';
 import { dockStatusOf } from '../dockStatusOf';
 import { dockZoneAt } from '../dockZoneAt';
 import { registerEscapeLayer } from '../escape';
@@ -353,73 +348,19 @@ export const useDockDrag = ({
 
   const activate = useCallback(
     ({ root, press }: ActivateParams): void => {
-      const dock = gridRef.current;
-      const isOpenIntake = press.intake?.isOpen === true;
-      const shared = {
-        dragKey: press.key,
-        unit: press.unit,
+      const { zones, dock } = dockPressZonesOf({
+        root,
+        grid: gridRef.current,
+        press,
         columns: latest.current.columns,
         groups: latest.current.groups,
         bottom: latest.current.bottom,
+        bottomHeight: latest.current.bottomHeight,
+        boxes: latest.current.boxes,
         canDrop: latest.current.canDrop,
-        isIncoming:
-          press.intake !== null &&
-          !dockIsPresentIn({
-            columns: latest.current.columns,
-            groups: latest.current.groups,
-            bottom: latest.current.bottom,
-            key: press.key,
-          }),
-      };
-      const inDock =
-        dock === null || isOpenIntake
-          ? []
-          : dockDropZonesOf({
-              ...shared,
-              panes: dockPaneElementsOf({ grid: dock }).map((element) => ({
-                key: element.dataset.dockPane ?? '',
-                rect: dockRectOf({ element }),
-              })),
-              dock: dockRectOf({ element: dock }),
-              folded: dockFoldedByPaneOf({
-                folded: dockFoldedOf({
-                  boxes: latest.current.boxes,
-                  groups: latest.current.groups,
-                }),
-              }),
-            }).filter((zone) => {
-              const after = latest.current.boxesOf(zone.layout);
-              return (
-                after === null ||
-                dockBoxShapeOf({ boxes: after }) !== dockBoxShapeOf({ boxes: latest.current.boxes })
-              );
-            });
-      const foot = dockFootOf({ root, height: latest.current.bottomHeight });
-      const atFoot =
-        foot === null || isOpenIntake
-          ? []
-          : dockFootZonesOf({
-              shared,
-              foot,
-              hasDock: dock !== null && latest.current.boxes.length > 0,
-            });
-      const dockBox = dock === null ? null : dockRectOf({ element: dock });
-      pressRef.current = {
-        ...press,
-        isActive: true,
-        zones:
-          isOpenIntake && dockBox !== null
-            ? [
-                dockOpenZoneOf({
-                  key: press.key,
-                  dock: dockBox,
-                  pane: dockPaneRectOf({ grid: dock, key: press.key }),
-                  layout: shared,
-                }),
-              ]
-            : [...inDock, ...atFoot],
-        dock: dockBox,
-      };
+        boxesOf: latest.current.boxesOf,
+      });
+      pressRef.current = { ...press, isActive: true, zones, dock };
       document.body.setAttribute(SPLIT_DRAG_ATTRIBUTE, DRAG_AXIS);
       document.body.style.cursor = 'grabbing';
       document.body.style.userSelect = 'none';
