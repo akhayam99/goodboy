@@ -57,7 +57,7 @@ Deleted branches wait in **Recently deleted** with **Restore**, and you can undo
 
 ### Storage scope
 
-Use the picker in the page header to clean up this workspace, other workspaces, removed ones or all of them. Bulk actions name the scope they act on. A bulk action acts only on the rows you can see ticked: a row that left the list or sits in a folded group is not touched, and Select all skips folded groups.
+Use the picker in the page header to clean up this workspace, other workspaces, removed ones or all of them. Bulk actions name the scope they act on. A bulk action touches only the rows you can see. Select all skips folded groups.
 
 ### Artifacts from deleted sessions
 
