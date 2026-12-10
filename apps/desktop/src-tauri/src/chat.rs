@@ -67,6 +67,7 @@ enum CodexSandbox {
     Profile,
 }
 
+const CURSOR_SHAPE: &str = "cursor";
 const CURSOR_BINARY: &str = "cursor-agent";
 const CURSOR_MODE_FLAG: (&str, &str) = ("--mode", "ask");
 const CURSOR_SANDBOX_FLAG: (&str, &str) = ("--sandbox", "enabled");
@@ -134,8 +135,27 @@ pub enum ChatError {
     Images(#[from] ChatImageError),
     #[error("the session files for Ask are not valid: {0}")]
     InvalidDossier(String),
-    #[error("{0}")]
-    CursorConfig(String),
+    #[error("{}", .0.code())]
+    CursorConfig(CursorBlock),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CursorBlock {
+    ProjectRules,
+    ProjectHooks,
+    ConfigUntrusted,
+    RulesUnwritable,
+}
+
+impl CursorBlock {
+    fn code(self) -> &'static str {
+        match self {
+            CursorBlock::ProjectRules => "cursor_project_rules",
+            CursorBlock::ProjectHooks => "cursor_project_hooks",
+            CursorBlock::ConfigUntrusted => "cursor_config_untrusted",
+            CursorBlock::RulesUnwritable => "cursor_rules_unwritable",
+        }
+    }
 }
 
 crate::util::impl_error_serialize!(ChatError);
@@ -155,7 +175,7 @@ impl ChatError {
             ChatError::NotFound(_) => "not_found",
             ChatError::Images(_) => "images",
             ChatError::InvalidDossier(_) => "invalid_dossier",
-            ChatError::CursorConfig(_) => "cursor_config",
+            ChatError::CursorConfig(block) => block.code(),
         }
     }
 }
@@ -278,6 +298,13 @@ fn cli_shape_for(provider: &str) -> Result<&'static str, ChatError> {
     };
     spec.chat_shape
         .ok_or_else(|| ChatError::NotReadOnly(provider.to_string()))
+}
+
+fn binary_of_shape(shape: &'static str) -> &'static str {
+    match shape {
+        CURSOR_SHAPE => CURSOR_BINARY,
+        other => other,
+    }
 }
 
 fn is_safe_value(value: &str) -> bool {
@@ -413,7 +440,7 @@ fn build_chat_cli_args(
     let disallowed_tools: Vec<String> = CLAUDE_DENIED.iter().map(|tool| tool.to_string()).collect();
     let prompt = match (shape, args.system_prompt.as_deref(), images) {
         ("codex", Some(system_prompt), _) => format!("{system_prompt}\n\n{}", args.prompt),
-        (CURSOR_BINARY, system_prompt, images) => {
+        (CURSOR_SHAPE, system_prompt, images) => {
             let mut parts: Vec<String> = Vec::new();
             if let Some(system_prompt) = system_prompt {
                 parts.push(system_prompt.to_string());
@@ -427,7 +454,7 @@ fn build_chat_cli_args(
         ("claude", _, Some(images)) => format!("{}\n\n{}", args.prompt, image_block(images)),
         _ => args.prompt.clone(),
     };
-    if shape == CURSOR_BINARY {
+    if shape == CURSOR_SHAPE {
         return cursor_chat_args(&prompt, args, roots, images);
     }
     let spawn = SpawnOneArgs {
@@ -701,7 +728,7 @@ fn assert_read_only(shape: &str, cli: &[String], codex: CodexSandbox) -> Result<
     if let Some(arg) = offending {
         return Err(ChatError::WriteArgument(arg.to_string()));
     }
-    if shape == CURSOR_BINARY {
+    if shape == CURSOR_SHAPE {
         return assert_cursor_flags(&cli[..prompt_at - 1]);
     }
     let required: &[(&str, &str)] = match shape {
@@ -789,7 +816,7 @@ fn prepare_chat_turn(
     let cli = build_chat_cli_args(shape, args, &roots, images, scope.codex);
     assert_read_only(shape, &cli, scope.codex)?;
     Ok(PreparedChatTurn {
-        binary: shape,
+        binary: binary_of_shape(shape),
         cli,
         project_roots: project_roots_of(&roots),
         working_dir: roots.working_dir,
@@ -826,25 +853,16 @@ fn with_partial_output(mut cli: Vec<String>, partial: &[String]) -> Vec<String> 
     cli
 }
 
-const CURSOR_PERMISSIONS_REFUSAL: &str = "This project sets its own Cursor permission rules in .cursor/cli.json, so Goodboy cannot hold a Cursor chat to read-only here. Pick Claude or Codex, or remove the permissions from that file.";
-const CURSOR_HOOKS_REFUSAL: &str = "This project runs Cursor hooks from .cursor/hooks.json, so a Cursor chat would run its code. Pick Claude or Codex, or remove the hooks.";
-const CURSOR_UNTRUSTED_REFUSAL: &str = "This project's agent config is not trusted, so a Cursor chat did not start. Trust it in Settings, Permissions, or pick Claude or Codex.";
-const CURSOR_RULES_REFUSAL: &str = "Goodboy could not write the read-only rules for Cursor, so the chat did not start. Retry, or pick Claude or Codex.";
-
 fn check_cursor_roots(roots: &[String]) -> Result<(), ChatError> {
     for root in roots {
         if crate::cursor_config::project_config_blocks_mcp_rules(root) {
-            return Err(ChatError::CursorConfig(
-                CURSOR_PERMISSIONS_REFUSAL.to_string(),
-            ));
+            return Err(ChatError::CursorConfig(CursorBlock::ProjectRules));
         }
         if crate::cursor_config::project_runs_hooks(root) {
-            return Err(ChatError::CursorConfig(CURSOR_HOOKS_REFUSAL.to_string()));
+            return Err(ChatError::CursorConfig(CursorBlock::ProjectHooks));
         }
         if !crate::repo_trust::loads_config(root) {
-            return Err(ChatError::CursorConfig(
-                CURSOR_UNTRUSTED_REFUSAL.to_string(),
-            ));
+            return Err(ChatError::CursorConfig(CursorBlock::ConfigUntrusted));
         }
     }
     Ok(())
@@ -853,7 +871,7 @@ fn check_cursor_roots(roots: &[String]) -> Result<(), ChatError> {
 fn cursor_chat_config(roots: &[String]) -> Result<PathBuf, ChatError> {
     check_cursor_roots(roots)?;
     crate::cursor_config::chat_config_dir()
-        .map_err(|_| ChatError::CursorConfig(CURSOR_RULES_REFUSAL.to_string()))
+        .map_err(|_| ChatError::CursorConfig(CursorBlock::RulesUnwritable))
 }
 
 fn spawn_chat_turn(
@@ -1224,7 +1242,7 @@ fn prepare_ask_turn(
     let cli = build_chat_cli_args(shape, &turn, &roots, None, scope.codex);
     assert_read_only(shape, &cli, scope.codex)?;
     Ok(PreparedChatTurn {
-        binary: shape,
+        binary: binary_of_shape(shape),
         cli,
         project_roots: project_roots_of(&roots),
         working_dir: roots.working_dir,
@@ -1557,7 +1575,7 @@ mod tests {
             let cli = cursor_cli(&args);
             assert_eq!(cli.last().map(String::as_str), Some(question));
             assert_eq!(cli[cli.len() - 2], "--");
-            assert!(assert_read_only(CURSOR_BINARY, &cli, CodexSandbox::ReadOnly).is_ok());
+            assert!(assert_read_only(CURSOR_SHAPE, &cli, CodexSandbox::ReadOnly).is_ok());
         }
     }
 
@@ -1571,7 +1589,7 @@ mod tests {
         assert_eq!(cli[prompt_at - 1], "--");
         assert_eq!(cli[prompt_at - 2], "--trust");
         assert_eq!(cli[prompt_at - 3], "--stream-partial-output");
-        assert!(assert_read_only(CURSOR_BINARY, &cli, CodexSandbox::ReadOnly).is_ok());
+        assert!(assert_read_only(CURSOR_SHAPE, &cli, CodexSandbox::ReadOnly).is_ok());
         assert!(assert_cursor_flags(&cli[..prompt_at - 1]).is_ok());
     }
 
@@ -1597,7 +1615,7 @@ mod tests {
                 cli.insert(at + offset, arg.to_string());
             }
             assert!(
-                assert_read_only(CURSOR_BINARY, &cli, CodexSandbox::ReadOnly).is_err(),
+                assert_read_only(CURSOR_SHAPE, &cli, CodexSandbox::ReadOnly).is_err(),
                 "{extra:?}"
             );
         }
@@ -1605,15 +1623,15 @@ mod tests {
             let mut cli = good.clone();
             let index = cli.iter().position(|arg| arg == flag).unwrap();
             cli[index + 1] = wrong.to_string();
-            assert!(assert_read_only(CURSOR_BINARY, &cli, CodexSandbox::ReadOnly).is_err());
+            assert!(assert_read_only(CURSOR_SHAPE, &cli, CodexSandbox::ReadOnly).is_err());
         }
         let mut no_separator = good.clone();
         no_separator.remove(at);
-        assert!(assert_read_only(CURSOR_BINARY, &no_separator, CodexSandbox::ReadOnly).is_err());
+        assert!(assert_read_only(CURSOR_SHAPE, &no_separator, CodexSandbox::ReadOnly).is_err());
         let mut no_mode = good.clone();
         let index = no_mode.iter().position(|arg| arg == "--mode").unwrap();
         no_mode.drain(index..index + 2);
-        assert!(assert_read_only(CURSOR_BINARY, &no_mode, CodexSandbox::ReadOnly).is_err());
+        assert!(assert_read_only(CURSOR_SHAPE, &no_mode, CodexSandbox::ReadOnly).is_err());
     }
 
     #[test]
@@ -1710,21 +1728,22 @@ mod tests {
             let error = check_cursor_roots(&[path(&plain), path(blocked)]).expect_err("refused");
             assert!(matches!(error, ChatError::CursorConfig(_)));
             let wire = serde_json::to_value(&error).unwrap();
-            assert_eq!(wire["kind"], "cursor_config");
+            assert!(wire["kind"].as_str().unwrap().starts_with("cursor_"));
+            assert_eq!(wire["kind"], wire["message"]);
         }
-        assert_eq!(
-            check_cursor_roots(&[path(&rules)]).unwrap_err().to_string(),
-            CURSOR_PERMISSIONS_REFUSAL
-        );
-        assert_eq!(
-            check_cursor_roots(&[path(&hooks)]).unwrap_err().to_string(),
-            CURSOR_HOOKS_REFUSAL
-        );
+        assert!(matches!(
+            check_cursor_roots(&[path(&rules)]),
+            Err(ChatError::CursorConfig(CursorBlock::ProjectRules))
+        ));
+        assert!(matches!(
+            check_cursor_roots(&[path(&hooks)]),
+            Err(ChatError::CursorConfig(CursorBlock::ProjectHooks))
+        ));
         let mcp = cursor_repo("mcp", &[(".cursor/mcp.json", r#"{"mcpServers":{}}"#)]);
-        assert_eq!(
-            check_cursor_roots(&[path(&mcp)]).unwrap_err().to_string(),
-            CURSOR_UNTRUSTED_REFUSAL
-        );
+        assert!(matches!(
+            check_cursor_roots(&[path(&mcp)]),
+            Err(ChatError::CursorConfig(CursorBlock::ConfigUntrusted))
+        ));
         let _ = std::fs::remove_dir_all(mcp);
         for root in [plain, rules, hooks, empty_hooks, broken_hooks] {
             let _ = std::fs::remove_dir_all(root);

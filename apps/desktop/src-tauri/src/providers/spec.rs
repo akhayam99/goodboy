@@ -25,7 +25,7 @@ pub(crate) const PROVIDER_SPECS: [ProviderSpec; 10] = [
         id: "cursor",
         cli: Cli::Cursor,
         binary: "cursor-agent",
-        chat_shape: Some("cursor-agent"),
+        chat_shape: Some("cursor"),
         check_auth: check_cursor_auth,
     },
     ProviderSpec {
