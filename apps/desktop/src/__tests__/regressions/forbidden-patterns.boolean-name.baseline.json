@@ -184,7 +184,7 @@
     "apps/desktop/src/features/workspace-chat/components/ChatList/ChatListRow.tsx": 5,
     "apps/desktop/src/features/workspace/components/ProjectGitPill/InitGuide.tsx": 1,
     "apps/desktop/src/features/workspace/components/StageBoard/boardLanesOf.ts": 2,
-    "apps/desktop/src/features/workspace/components/StageBoard/StageBoardCard/index.tsx": 6,
+    "apps/desktop/src/features/workspace/components/StageBoard/StageBoardCard/index.tsx": 2,
     "apps/desktop/src/features/workspace/components/StageBoard/StageColumn/index.tsx": 6,
     "apps/desktop/src/features/workspace/components/StageBoard/useBoardSelection/index.ts": 1,
     "apps/desktop/src/features/workspace/components/WorkspaceSwitcher/OtherWorkspaceRow.tsx": 1,

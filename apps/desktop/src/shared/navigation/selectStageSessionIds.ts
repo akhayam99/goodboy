@@ -1,7 +1,7 @@
 import { paneLeavesOf } from '@goodboy/ui';
 import { brandId, type SessionId } from '@goodboy/types';
-import type { AppState } from '../../types';
-import { selectStageTree } from '../../../shared/navigation/selectStageTree';
+import type { AppState } from '../../store/types';
+import { selectStageTree } from './selectStageTree';
 
 type Params = {
   readonly state: Pick<AppState, 'shellStage' | 'currentWorkspaceId' | 'currentSessionId'>;

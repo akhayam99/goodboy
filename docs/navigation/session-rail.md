@@ -362,7 +362,7 @@ separators as siblings (`paneGuttersOf`). The classic screen, several cells,
 maximize and a kept-alive session that is hidden use the same list, so opening
 beside, stacking, swapping, resizing, maximizing, closing and Undo never remount
 a surface: transcript scroll and composer focus stay. A test counts mounts
-through all of them (`StageSurfaces.test.tsx`).
+through all of them (`StageSurfaces/index.test.tsx`).
 
 - Limits: 400 px wide and 320 px high at least per cell, three in a row, two in a
   column, four in all. A drop that breaks a limit is refused with a sentence.
@@ -373,8 +373,9 @@ through all of them (`StageSurfaces.test.tsx`).
   beside** in the palette (`⌥↵`) and in every session menu; Option-click on a
   sidebar row. **Move left, right, to the top, to the bottom**, **Maximize** and
   **Close pane** are session actions too.
-- Keys: `⌘⌥←` and `⌘⌥→` focus the previous and next cell; `⌘⇧W` and `⌘⇧↵` close
-  and maximize the focused cell when focus is inside a cell.
+- Keys: `⌘⌥←` and `⌘⌥→` focus the previous and next cell and move the keyboard
+  with it; `⌘⇧W` and `⌘⇧↵` close and maximize the focused cell, and `⌘⇧↵` again
+  restores, while the page and not a tool has the focus (`isStageFocused`).
 - Closing a cell does not stop the session and offers Undo for as long as its toast is
   on screen, a hover included. Undo is refused with a sentence when the panes
   changed since, so with two closes in a row the latest Undo works first. Closing

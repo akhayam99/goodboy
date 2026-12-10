@@ -1,6 +1,6 @@
 import type { AppState } from '../../store/types';
 import { focusedShellPanelOf } from '../../store/slices/drawer/focusedShellPanelOf';
-import { selectStageSessionIds } from '../../store/slices/shellStage/selectStageSessionIds';
+import { selectStageSessionIds } from '../navigation/selectStageSessionIds';
 
 type Params = {
   readonly state: AppState;

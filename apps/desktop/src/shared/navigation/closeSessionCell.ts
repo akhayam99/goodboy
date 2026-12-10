@@ -1,6 +1,6 @@
 import type { SessionId } from '@goodboy/types';
 import { useAppStore } from '../../store';
-import { selectStageSessionIds } from '../../store/slices/shellStage/selectStageSessionIds';
+import { selectStageSessionIds } from './selectStageSessionIds';
 import { closeStageSession } from './closeStageSession';
 
 type Params = {

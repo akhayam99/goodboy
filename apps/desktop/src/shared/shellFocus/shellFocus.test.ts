@@ -272,7 +272,7 @@ describe('the sessions side by side and the keyboard', () => {
     closeSlot({});
 
     await vi.waitFor(() => expect(closeStageCell).toHaveBeenCalledTimes(1));
-    expect(closeStageCell.mock.calls[0]?.[0]).toMatchObject({ sessionId: SESSION_ID });
+    expect(closeStageCell).toHaveBeenCalledWith(expect.objectContaining({ sessionId: SESSION_ID }));
     expect(closeDrawer).not.toHaveBeenCalled();
     expect(closeDrawerEntry).not.toHaveBeenCalled();
   });

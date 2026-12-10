@@ -16,8 +16,9 @@ export const useSessionPinsSync = (): void => {
     }
     let timer: number | null = null;
     const load = (): void => {
-      void loadSessionPins({ workspaceId }).catch(() => undefined);
-      void loadShellStage({ workspaceId }).catch(() => undefined);
+      void Promise.all([loadSessionPins({ workspaceId }), loadShellStage({ workspaceId })]).catch(
+        () => undefined,
+      );
     };
     const schedule = (): void => {
       if (document.visibilityState !== 'visible') {

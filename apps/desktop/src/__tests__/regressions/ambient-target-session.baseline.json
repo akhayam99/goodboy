@@ -3,7 +3,7 @@
   "apps/desktop/src/store/runtime/models/selectModelContext.ts": 2,
   "apps/desktop/src/store/slices/agents/omitDeletedAgents.ts": 3,
   "apps/desktop/src/store/slices/agents/selectAgent.ts": 3,
-  "apps/desktop/src/store/slices/agents/selectors.ts": 5,
+  "apps/desktop/src/store/slices/agents/selectors.ts": 4,
   "apps/desktop/src/store/slices/agents/spawnAgent.ts": 1,
   "apps/desktop/src/store/slices/drawer/selectOpenDrawer.ts": 1,
   "apps/desktop/src/store/slices/navigation/applyLocation.ts": 2,

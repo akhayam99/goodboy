@@ -16,6 +16,7 @@ import { FactRow } from '../../WidgetCard/FactRow';
 import { HeroNumber } from '../../WidgetCard/HeroNumber';
 import { WidgetCard } from '../../WidgetCard';
 import { WidgetSkeleton } from '../../WidgetCard/WidgetSkeleton';
+import { READ_FAILED } from '../../../../store/slices/notifications/errorRecovery';
 
 type Props = {
   readonly facts: HomeFacts;
@@ -23,6 +24,15 @@ type Props = {
 };
 
 const REVIEW_VERB = 'Review storage';
+
+const measureStorage = (): void => {
+  const state = useAppStore.getState();
+  void state
+    .loadStorage()
+    .catch((error: unknown) =>
+      state.reportError({ recovery: READ_FAILED, title: "Couldn't measure your worktrees", error }),
+    );
+};
 
 export const SpaceUsed = ({ facts, size }: Props) => {
   const storage = useAppStore(
@@ -57,15 +67,9 @@ export const SpaceUsed = ({ facts, size }: Props) => {
       !state.storageStatsLoading &&
       state.storageStatsError === null
     ) {
-      void state.loadStorage().catch(() => undefined);
+      measureStorage();
     }
   }, []);
-  const retry = (): void => {
-    void useAppStore
-      .getState()
-      .loadStorage()
-      .catch(() => undefined);
-  };
   const open = (): void =>
     openStorage({ filter: 'review', scope: { kind: 'workspace', id: facts.workspaceId } });
   return (
@@ -93,7 +97,7 @@ export const SpaceUsed = ({ facts, size }: Props) => {
         <EmptyLine
           text="Couldn't measure your worktrees."
           action={
-            <Button size="xs" variant="quiet" isFlush onClick={retry}>
+            <Button size="xs" variant="quiet" isFlush onClick={measureStorage}>
               Retry
             </Button>
           }

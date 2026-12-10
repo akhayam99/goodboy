@@ -11,7 +11,7 @@ import { selectIsBoardShown } from '../../../shared/navigation/selectIsBoardShow
 import { selectIsHomeShown } from '../../../shared/navigation/selectIsHomeShown';
 import { WorkspaceBoard } from '../../../features/workspace/components/StageBoard/WorkspaceBoard';
 import { HomeTasksFeed } from './HomeTasksFeed';
-import { selectStageSessionIds } from '../../../store/slices/shellStage/selectStageSessionIds';
+import { selectStageSessionIds } from '../../../shared/navigation/selectStageSessionIds';
 import { selectStageTree } from '../../../shared/navigation/selectStageTree';
 import { StageSurfaces } from './stage/StageSurfaces';
 import { StageNotice } from './stage/StageNotice';

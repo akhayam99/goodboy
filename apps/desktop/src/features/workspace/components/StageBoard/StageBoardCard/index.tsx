@@ -27,12 +27,7 @@ import { cardContextOf } from '../cardContextOf';
 import { cardFactsOf } from '../cardFactsOf';
 import { useFleetPhrase } from '../../../hooks/useFleetPhrase';
 
-type CardSelectionEvent = {
-  readonly shiftKey: boolean;
-  readonly metaKey: boolean;
-  readonly ctrlKey: boolean;
-  readonly altKey: boolean;
-};
+type CardSelectionEvent = Pick<MouseEvent, 'shiftKey' | 'metaKey' | 'ctrlKey' | 'altKey'>;
 
 export type StageBoardCardDensity = 'card' | 'row';
 

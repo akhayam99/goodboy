@@ -7,7 +7,7 @@ import {
 } from '../../../features/session/agent-kind';
 import { useAppStore } from '../../store';
 import { agentHasUnread } from './agentHasUnread';
-import { selectIsSessionShown } from '../shellStage/selectIsSessionShown';
+import { selectIsSessionShown } from '../../../shared/navigation/selectIsSessionShown';
 
 const EMPTY_AGENTS: ReadonlyArray<Agent> = [];
 

@@ -1,5 +1,5 @@
 import type { SessionId } from '@goodboy/types';
-import type { AppState } from '../../types';
+import type { AppState } from '../../store/types';
 import { selectStageSessionIds } from './selectStageSessionIds';
 
 type Params = {

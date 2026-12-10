@@ -2,7 +2,7 @@ import { PinnedRow, usePaneDrag, type StatusMarkSpec } from '@goodboy/ui';
 import { brandId, type Session, type SessionId } from '@goodboy/types';
 import { sessionPlace, useAppStore } from '../../../../store';
 import { openSessionBeside } from '../../../../shared/navigation/openSessionBeside';
-import { selectStageSessionIds } from '../../../../store/slices/shellStage/selectStageSessionIds';
+import { selectStageSessionIds } from '../../../../shared/navigation/selectStageSessionIds';
 import { selectStageTree } from '../../../../shared/navigation/selectStageTree';
 import { stagePlaceOf } from '../../../../store/slices/shellStage/stagePlaceOf';
 import { stagePlaceWordsOf } from '../../../../store/slices/shellStage/stagePlaceWordsOf';
