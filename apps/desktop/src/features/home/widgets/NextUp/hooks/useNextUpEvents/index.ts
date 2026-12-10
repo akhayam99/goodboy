@@ -25,6 +25,9 @@ export type NextUpLoaded =
 
 type NextUpEvents = {
   readonly isConnected: boolean;
+  readonly isSourcesReady: boolean;
+  readonly sourcesError: string | null;
+  readonly retrySources: () => void;
   readonly loaded: NextUpLoaded;
   readonly retry: () => void;
 };
@@ -33,22 +36,33 @@ export const useNextUpEvents = ({ today }: Params): NextUpEvents => {
   const [isReady, setIsReady] = useState(false);
   const [loaded, setLoaded] = useState<NextUpLoaded>({ status: 'loading' });
   const sources = useAppStore((state) => state.calendarSources);
+  const sourcesError = useAppStore((state) => state.calendarSourcesError);
   const latestRef = useRef(0);
+  const isLiveRef = useRef(true);
 
-  useEffect(() => {
-    let isLive = true;
+  const loadSources = useCallback((): void => {
     void useAppStore
       .getState()
       .loadCalendarSources()
       .then(() => {
-        if (isLive) {
+        if (isLiveRef.current) {
           setIsReady(true);
         }
       });
-    return () => {
-      isLive = false;
-    };
   }, []);
+
+  useEffect(() => {
+    isLiveRef.current = true;
+    loadSources();
+    return () => {
+      isLiveRef.current = false;
+    };
+  }, [loadSources]);
+
+  const retrySources = useCallback((): void => {
+    setIsReady(false);
+    loadSources();
+  }, [loadSources]);
 
   const load = useCallback(async (): Promise<void> => {
     latestRef.current += 1;
@@ -107,5 +121,12 @@ export const useNextUpEvents = ({ today }: Params): NextUpEvents => {
     void load();
   }, [load]);
 
-  return { isConnected: sources.length > 0, loaded, retry };
+  return {
+    isConnected: sources.length > 0,
+    isSourcesReady: isReady,
+    sourcesError,
+    retrySources,
+    loaded,
+    retry,
+  };
 };

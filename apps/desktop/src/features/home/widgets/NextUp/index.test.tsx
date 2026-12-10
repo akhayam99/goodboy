@@ -138,6 +138,45 @@ describe('NextUp', () => {
     screen.getByRole('button', { name: 'Connect a calendar' });
   });
 
+  it('shows loading, not the connect line, until the calendar sources answer', async () => {
+    let answer: () => void = () => undefined;
+    store.setState({
+      loadCalendarSources: () =>
+        new Promise<void>((resolve) => {
+          answer = resolve;
+        }),
+    });
+    mount();
+
+    screen.getByRole('status', { name: 'Loading your next meetings' });
+    expect(screen.queryByText('No calendar connected.')).toBeNull();
+
+    answer();
+    await screen.findByText('No calendar connected.');
+  });
+
+  it('says the calendars did not load, and a retry reads them again', async () => {
+    const load = vi
+      .fn<() => Promise<void>>()
+      .mockImplementationOnce(async () => {
+        store.setState({ calendarSourcesError: 'database locked' });
+      })
+      .mockImplementationOnce(async () => {
+        store.setState({ calendarSources: [MAC], calendarSourcesError: null });
+      });
+    store.setState({ loadCalendarSources: load });
+    stubStoryInvoke({ calendar_list_events: () => listed({ items: [REVIEW] }) });
+    mount();
+
+    await screen.findByText("Couldn't load your calendars.");
+    expect(screen.queryByText('No calendar connected.')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await screen.findByText('payments-api review');
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
   it('lists up to three meetings in order, naming the day of a later one', async () => {
     await connect();
     stubStoryInvoke({

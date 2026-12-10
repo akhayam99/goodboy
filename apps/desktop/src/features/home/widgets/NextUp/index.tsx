@@ -33,7 +33,8 @@ export const NextUp = ({ facts }: Props) => {
   const today = dayStartOf({ at: now });
   const roles = useAppStore((state) => state.calendarRoles);
   const { pendingKeys, run } = usePendingAction();
-  const { isConnected, loaded, retry } = useNextUpEvents({ today });
+  const { isConnected, isSourcesReady, sourcesError, retrySources, loaded, retry } =
+    useNextUpEvents({ today });
   const meetings = useMemo(
     () =>
       loaded.status === 'ready'
@@ -41,7 +42,9 @@ export const NextUp = ({ facts }: Props) => {
         : [],
     [loaded, roles, now],
   );
-  const isLoading = facts.isLoading || (isConnected && loaded.status === 'loading');
+  const isLoading =
+    facts.isLoading || !isSourcesReady || (isConnected && loaded.status === 'loading');
+  const isSourcesFailed = !isConnected && sourcesError !== null;
   const isFailed = isConnected && loaded.status === 'failed';
   return (
     <WidgetCard
@@ -58,6 +61,15 @@ export const NextUp = ({ facts }: Props) => {
     >
       {isLoading ? (
         <WidgetSkeleton label="Loading your next meetings" />
+      ) : isSourcesFailed ? (
+        <EmptyLine
+          text="Couldn't load your calendars."
+          action={
+            <Button size="xs" variant="quiet" isFlush onClick={retrySources}>
+              Retry
+            </Button>
+          }
+        />
       ) : !isConnected ? (
         <EmptyLine
           text="No calendar connected."
