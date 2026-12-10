@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useAppStore } from '../../../../../store';
 import { BOARD_PLACE } from '../../../../../store/slices/navigation/place';
 import { OPEN_COMMAND_PALETTE_EVENT } from '../../../../onboarding/openCommandPaletteEvent';
+import { openMonitoringPane } from '../../../../monitoring/openMonitoringPane';
 import { requestNewSession } from '../../../../session/requestNewSession';
 import type { GuideTarget } from '../guideTarget';
 
@@ -14,6 +15,9 @@ export const useOpenGuideTarget = (): ((target: GuideTarget) => void) => {
       switch (target.kind) {
         case 'studio':
           navigate({ studio: target.studio });
+          return;
+        case 'ports':
+          openMonitoringPane();
           return;
         case 'board':
           closeStudio();

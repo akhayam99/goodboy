@@ -1,4 +1,5 @@
 import {
+  useCallback,
   useContext,
   useLayoutEffect,
   useRef,
@@ -14,14 +15,19 @@ import { X } from '../icons';
 import type { IconGlyph } from '../icons';
 import { ICON_SIZE } from '../iconSize';
 import { useDockGrip } from '../useDockGrip';
+import { tabFormOf } from '../tabFormOf';
+import { useBoxWidth } from '../useBoxWidth';
 import { useIsNarrow } from '../useIsNarrow';
 import type { DrawerPage } from './DrawerFrame';
+import { DockPanelKeys } from './DockPanelKeys';
 import { DrawerHeadKeys } from './DrawerHeadKeys';
 import { IconButton } from './IconButton';
 import { ScrollFade } from './ScrollFade';
 import { SegmentedTabs } from './SegmentedTabs';
 
 const NARROW_HEAD_PX = 360;
+
+const ADD_SLOT_PX = 36;
 
 type PressParams = {
   readonly event: PointerEvent<HTMLElement>;
@@ -61,6 +67,22 @@ export const DockPanelHead = ({
   const source = useContext(DockDragContext);
   const tabs = useContext(DockTabsContext);
   const strip = useRef<HTMLDivElement | null>(null);
+  const box = useBoxWidth();
+  const boxRef = box.ref;
+  const setStrip = useCallback(
+    (node: HTMLDivElement | null) => {
+      strip.current = node;
+      boxRef(node);
+    },
+    [boxRef],
+  );
+  const tabForm = tabFormOf({
+    widthPx: box.width,
+    pinCount: 0,
+    tabCount: tabs?.options.length ?? 0,
+    groupCount: 0,
+    reservedPx: ADD_SLOT_PX,
+  });
   const claim = tabs?.claim;
   const takeFocus = tabs?.takeFocus;
   const paneKey = tabs?.paneKey;
@@ -164,7 +186,12 @@ export const DockPanelHead = ({
           ) : null}
         </div>
       ) : (
-        <div ref={strip} data-dock-cell-tabs="" className="flex min-w-0 flex-1 items-center">
+        <div
+          ref={setStrip}
+          data-dock-cell-tabs=""
+          data-dock-tab-form={tabForm}
+          className="flex min-w-0 flex-1 items-center"
+        >
           <ScrollFade
             orientation="horizontal"
             className="min-w-0 shrink"
@@ -174,7 +201,12 @@ export const DockPanelHead = ({
               size="xs"
               ariaLabel="Panels"
               value={tabs.shown}
-              options={tabs.options.map((option) => ({ ...option, handleKey: option.value }))}
+              options={tabs.options.map((option) => ({
+                ...option,
+                handleKey: option.value,
+                isIconOnly:
+                  tabForm !== 'titles' && option.icon !== undefined && option.node === undefined,
+              }))}
               onChange={(key) => tabs.onSelect({ key })}
             />
           </ScrollFade>
@@ -184,6 +216,7 @@ export const DockPanelHead = ({
       <div className="flex shrink-0 items-center gap-1">
         {actions}
         {menu}
+        <DockPanelKeys />
         <DrawerHeadKeys page={page} />
         {isClosedByTab ? null : (
           <IconButton icon={X} label="Close" variant="ghost" onClick={onClose} />

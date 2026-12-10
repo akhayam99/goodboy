@@ -1,6 +1,7 @@
 import { expect, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import type { SessionId } from '@goodboy/types';
+import { SETTING_SIDEBAR_HIDDEN } from '../../../features/settings/settings';
 import {
   type Row,
   WAIT,
@@ -280,23 +281,27 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'palette: Workflows',
-    covers: ['navigate', 'studio:workflow', 'palette:Workflows'],
+    covers: ['navigate', 'studio:settings', 'scope:workspace', 'palette:Workflows'],
     door: 'palette',
     open: () => openPalette(/^Workflows$/),
     lands: both(
-      () => studio('Workflows'),
+      () => settingsPage(),
       () => visible('button', 'New workflow'),
     ),
   },
   {
-    name: 'palette: Run defaults are in Workflows',
-    covers: ['openSettings', 'scope:workspace', 'palette:Runs'],
+    name: 'palette: Reset panel layout',
+    covers: ['palette:Reset panel layout'],
     door: 'palette',
-    open: () => openPalette(/^Run defaults are in Workflows/, 'runs'),
-    lands: both(
-      () => studio('Workflows'),
-      () => visible('region', 'New runs'),
-    ),
+    open: async () => {
+      await useAppStore.getState().saveSetting(SETTING_SIDEBAR_HIDDEN, '1');
+      await openPalette(/^Reset panel layout$/);
+    },
+    lands: () =>
+      waitFor(
+        () => expect(useAppStore.getState().settings[SETTING_SIDEBAR_HIDDEN]).toBe('0'),
+        WAIT,
+      ),
   },
   {
     name: 'palette: Impact',

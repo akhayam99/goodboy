@@ -4,7 +4,7 @@ Talk to agents, watch what they do and steer them while they work. You can ask q
 
 ### Workspace chat
 
-Ask about the workspace without starting a session. **Chat**, in the places rail after **Workflows**, reads every project and never changes a file.
+Ask about the workspace without starting a session. **Chat**, in the sidebar after **Tasks**, reads every project and never changes a file.
 
 Your first visit opens a new chat, and if you opened Chat yourself, the message box is ready. An answer appears as it arrives, and it's already there when you open the chat again. Every answer names its model beside the provider's mark.
 
@@ -298,10 +298,10 @@ Do more from the message box. The **+**, named **Add to message**, opens **Attac
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-composer-menu-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-composer-menu-light.webp" alt="The message box of a chat with the plus menu open, listing Attach files, Run a script ($), Start workflow (~) and Ask another agent (@), next to Ask first and the GPT-5.6 Sol model">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/agents-composer-menu-light.webp" alt="The message box of a chat with the plus menu open, listing Attach files, Add Figma design and Run a script ($), next to Edits: Ask first and the GPT-5.6 Sol model">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.57.0</sub>
 
 ### Attach files
 

@@ -4,6 +4,7 @@ import { brandId, type AgentId, type SessionId, type WorkflowRunId } from '@good
 import { isProviderId } from '@goodboy/types/helpers';
 import { connectionFocusOf } from '../../../features/connections/connectionFocusOf';
 import { TOOL_ORDER } from '../../../features/integrations/toolOrder';
+import { WORKFLOWS_PAGE_SECTION } from '../../../features/settings/workflowsPage';
 import { IPHONE_SETTINGS_PLACE } from '../../../features/settings/iphoneSettingsPlace';
 import { CONTEXT_ROWS } from '../contextDrawer/contextRows';
 import type { OpenDrawer } from '../drawer/state';
@@ -50,9 +51,18 @@ const CONTEXT_SECTIONS: ReadonlySet<unknown> = new Set([
 
 const REMOVED_STUDIOS: ReadonlyMap<string, StudioPlace> = new Map<string, StudioPlace>([
   ['companion', IPHONE_SETTINGS_PLACE],
+  [
+    'workflow',
+    { kind: 'settings', focus: { scope: 'workspace', section: WORKFLOWS_PAGE_SECTION } },
+  ],
 ]);
 
-const STUDIOS_NOW_ON_BOARD: ReadonlySet<string> = new Set(['work']);
+const STUDIOS_NOW_ON_BOARD: ReadonlySet<string> = new Set([
+  'work',
+  'monitoring',
+  'browser',
+  'terminal',
+]);
 
 const NO_ROWS: Rows = {};
 

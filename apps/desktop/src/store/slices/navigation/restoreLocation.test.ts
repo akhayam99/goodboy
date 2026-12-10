@@ -110,32 +110,6 @@ describe('the rest of a reload', () => {
     });
   });
 
-  it('comes back to the Browser page on the tab it showed, after the tab was picked on the page', async () => {
-    const before = restoreTestStore();
-    before.getState().navigate({ to: sessionPlace({ sessionId: S1 }) });
-    before
-      .getState()
-      .navigate({ studio: { kind: 'browser', sessionId: S1, tabId: null }, mode: 'replace' });
-    before
-      .getState()
-      .amendStudio({ studio: { kind: 'browser', sessionId: S1, tabId: 'tab-checkout' } });
-    const saved = parseLocation({
-      value: JSON.parse(JSON.stringify(captureWindowLocation({ state: before.getState() }))),
-    });
-
-    const after = restoreTestStore();
-    await after.getState().restoreLocation({ location: saved! });
-
-    expect(after.getState().appStudio).toEqual({
-      kind: 'browser',
-      sessionId: S1,
-      tabId: 'tab-checkout',
-    });
-    before.getState().back();
-    expect(before.getState().appStudio).toBeNull();
-    expect(before.getState().currentSessionId).toBe(S1);
-  });
-
   it.each([{ kind: 'calendar' }, { kind: 'yourList' }, { kind: 'calendarMeeting' }] as const)(
     'comes back to the $kind studio after a reload and Back returns to the page',
     async (studio) => {

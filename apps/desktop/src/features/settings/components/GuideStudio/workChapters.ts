@@ -73,7 +73,7 @@ export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
     links: [
       {
         label: `Open ${NAMES.monitoring}`,
-        target: { kind: 'studio', studio: { kind: 'monitoring' } },
+        target: { kind: 'ports' },
       },
     ],
   },

@@ -1,39 +1,17 @@
 import { useContext } from 'react';
-import type { IconGlyph } from '../../icons';
 import { cn } from '../../cn';
 import { ICON_SIZE } from '../../iconSize';
 import { selectedIconClass } from '../../selectedIcon';
 import { TEXT_ROLE } from '../../textRoles';
-import { tintClasses, type Tone } from '../../tint';
+import { tintClasses } from '../../tint';
 import { CountBadge } from '../CountBadge';
 import { IconButton } from '../IconButton';
 import { StatusDot } from '../StatusDot';
+import { SidebarRow } from './SidebarRow';
+import type { ShellRailItemProps } from './shellRailItemProps';
 import { ShellRailFormContext } from './shellRailFormContext';
 import { ShellRailRing } from './ShellRailRing';
 import type { ShellRailMark } from './shellRailMark';
-
-type Props = {
-  readonly id: string;
-  readonly icon: IconGlyph;
-  readonly label: string;
-  readonly word?: string;
-  readonly mark?: ShellRailMark | null;
-  readonly tone?: Tone;
-  readonly shortcut?: string;
-  readonly tooltip?: string;
-  readonly isExpanded?: boolean;
-  readonly hasPopup?: 'dialog' | 'menu';
-  readonly isBusy?: boolean;
-  readonly isCurrent?: boolean;
-  readonly canReselect?: boolean;
-  readonly isPressed?: boolean;
-  readonly isQuiet?: boolean;
-  readonly isOutlined?: boolean;
-  readonly tint?: Tone;
-  readonly isEdged?: boolean;
-  readonly isBreathing?: boolean;
-  readonly onSelect: () => void;
-};
 
 type MarkParams = {
   readonly mark: ShellRailMark | null;
@@ -65,8 +43,33 @@ export const ShellRailItem = ({
   isEdged = false,
   isBreathing = false,
   onSelect,
-}: Props) => {
+}: ShellRailItemProps) => {
   const form = useContext(ShellRailFormContext);
+  if (form === 'sidebar') {
+    return (
+      <SidebarRow
+        id={id}
+        icon={icon}
+        label={label}
+        word={word}
+        mark={mark}
+        tone={tone}
+        shortcut={shortcut}
+        tooltip={tooltip}
+        isExpanded={isExpanded}
+        hasPopup={hasPopup}
+        isBusy={isBusy}
+        isCurrent={isCurrent}
+        canReselect={canReselect}
+        isPressed={isPressed}
+        isQuiet={isQuiet}
+        tint={tint}
+        isEdged={isEdged}
+        isBreathing={isBreathing}
+        onSelect={onSelect}
+      />
+    );
+  }
   const isLit = isCurrent || isPressed === true;
   const isInert = isCurrent && !canReselect;
   const isFaint = isQuiet && !isLit;

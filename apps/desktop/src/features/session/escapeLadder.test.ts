@@ -130,12 +130,12 @@ describe('the Esc ladder', () => {
       sessionId: SESSION,
       payload: { threadId: 'thread-harborline' },
     });
-    useAppStore.getState().navigate({ studio: { kind: 'workflow' } });
+    useAppStore.getState().navigate({ studio: { kind: 'impact', scope: null } });
 
     escapeLadder({});
 
     expect(useAppStore.getState().drawer?.kind).toBe('conversation');
-    expect(useAppStore.getState().appStudio?.kind).toBe('workflow');
+    expect(useAppStore.getState().appStudio?.kind).toBe('impact');
   });
 
   it('does what the back row does on a list page', () => {

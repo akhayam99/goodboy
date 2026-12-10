@@ -7,7 +7,7 @@ import { WORKSPACE_FEATURES } from '../../../../shared/lib/features';
 import { NAMES } from '../../../../shared/utils/names';
 import { RETIRED_NAMES } from '../../../../__tests__/regressions/retiredNames';
 import { shortcutGlyphs, shortcutRangeGlyphs } from '../../../../shared/keyboard/registry';
-import { RAIL_ORDER } from '../../../../shared/navigation/destinations';
+import { PLACE_ORDER } from '../../../../shared/navigation/destinations';
 import { placeMeaning } from '../../../../shared/navigation/placeMeaning';
 import { COLUMN_DOORS } from '../../../../app/components/ShellLeft/columnDoors';
 import { columnPagesOf } from '../../../session/pageRegistry';
@@ -141,7 +141,7 @@ describe('the place chapters', () => {
   const placeChapters = GUIDE_CHAPTERS.filter((chapter) => chapter.group === 'places');
 
   it('follow the order of the rail, one chapter per place', () => {
-    expect(placeChapters.map((chapter) => chapter.place)).toEqual([...RAIL_ORDER]);
+    expect(placeChapters.map((chapter) => chapter.place)).toEqual([...PLACE_ORDER]);
     GUIDE_CHAPTERS.filter((chapter) => chapter.group !== 'places').forEach((chapter) =>
       expect(chapter.place).toBeUndefined(),
     );
@@ -346,7 +346,7 @@ describe('the shell chapter', () => {
       'Monitoring',
       'right edge',
       'Desk',
-      'Open full page',
+      'maximize',
     ].forEach((tool) => expect(tools).toContain(tool));
     ['Explore', 'Dock'].forEach((gone) => expect(tools).not.toContain(gone));
   });

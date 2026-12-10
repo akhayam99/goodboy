@@ -100,8 +100,6 @@ export const useAppOverlays = ({
 
   const openConnections = useCallback(() => openDestination({ id: 'connections' }), []);
 
-  const openMonitoring = useCallback(() => openDestination({ id: 'monitoring' }), []);
-
   const openImpact = useCallback(() => openDestination({ id: 'impact' }), []);
 
   const openShortcutHelp = useCallback(
@@ -188,7 +186,6 @@ export const useAppOverlays = ({
     openSettings,
     openShortcutHelp,
     openNewChat,
-    openMonitoring,
     openImpact,
     openWorkflows,
     studio,

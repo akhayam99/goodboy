@@ -8,10 +8,10 @@ export const toolbarIndexAfter = ({ key, from, count }: Params): number | null =
   if (count === 0) {
     return null;
   }
-  if (key === 'ArrowDown') {
+  if (key === 'ArrowRight') {
     return (from + 1) % count;
   }
-  if (key === 'ArrowUp') {
+  if (key === 'ArrowLeft') {
     return (from - 1 + count) % count;
   }
   if (key === 'Home') {

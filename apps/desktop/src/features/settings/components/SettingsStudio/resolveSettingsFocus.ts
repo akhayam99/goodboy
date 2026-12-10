@@ -91,8 +91,6 @@ export const resolveSettingsFocus = ({ focus, last, groups }: ResolveParams): Se
     scope: page.scope === 'home' ? 'app' : page.scope,
     section: page.section,
   });
-  const exists = groups.some((group) =>
-    group.pages.some((entry) => entry.key === key && entry.isLink !== true),
-  );
+  const exists = groups.some((group) => group.pages.some((entry) => entry.key === key));
   return exists ? page : GENERAL;
 };

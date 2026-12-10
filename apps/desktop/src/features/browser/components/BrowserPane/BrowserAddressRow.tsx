@@ -14,11 +14,7 @@ import { BrowserFindBar } from './BrowserFindBar';
 import { BrowserLoadLine } from './BrowserLoadLine';
 import { BrowserRunChip } from './BrowserRunChip';
 import { BrowserTabStrip } from './BrowserTabStrip';
-import type { BrowserStripGroups } from './browserStripGroupsOf';
 import { BrowserToolsCapsule } from './BrowserToolsCapsule';
-import { NAMES } from '../../../../shared/utils/names';
-import { DockButton } from '../../../../shared/components/DockButton';
-import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
 
 const RELOAD_TOOLTIP = 'Reload. Shift click reloads without cache';
 
@@ -27,18 +23,9 @@ type Props = {
   readonly isAddressShortcutOn: boolean;
   readonly tools?: BrowserTools;
   readonly pick?: ElementPick;
-  readonly page?: BrowserStripGroups;
-  readonly onDock?: () => void;
 };
 
-export const BrowserAddressRow = ({
-  model,
-  isAddressShortcutOn,
-  tools,
-  pick,
-  page,
-  onDock,
-}: Props) => {
+export const BrowserAddressRow = ({ model, isAddressShortcutOn, tools, pick }: Props) => {
   const canStep = model.shown !== null;
   const field = useCommandField({ model });
   const find = useFindInPage({ model });
@@ -114,17 +101,11 @@ export const BrowserAddressRow = ({
             />
           )}
         </div>
-        <BrowserTabStrip model={model} field={field} page={page} isNarrow={isNarrow} />
+        <BrowserTabStrip model={model} field={field} isNarrow={isNarrow} />
         {isNarrow || model.shown === null ? null : (
           <BrowserRunChip sessionId={model.sessionId} address={model.shown.tab.url} />
         )}
         <BrowserToolsCapsule tools={tools} pick={pick} hasTab={canStep} />
-        {onDock === undefined ? null : (
-          <div className="flex shrink-0 items-center gap-0.5">
-            <DockButton tooltip={NAMES.showBesideThePage} onDock={onDock} />
-            <PageGuideButton place="browser" />
-          </div>
-        )}
         {model.isLoading ? <BrowserLoadLine /> : null}
         {field.isOpen ? <BrowserCommandPanel model={model} field={field} /> : null}
       </div>

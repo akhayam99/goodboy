@@ -76,12 +76,12 @@ describe('journey: the board scene draws the tools rail', () => {
   });
 });
 
-describe('journey: the Terminal and Browser docks beside the tools rail', () => {
+describe('journey: the Terminal and Browser docks with the tools in the header', () => {
   it.each([
     ['panel-frame-terminal', 'terminal'],
     ['panel-frame-browser', 'browser'],
   ] as const)(
-    'draws the %s dock card first and the tools rail after it, on the window edge',
+    'draws the %s dock card first, with the tools in the header and none on the window edge',
     async (name, kind) => {
       await journey.mount({ name });
 
@@ -89,7 +89,8 @@ describe('journey: the Terminal and Browser docks beside the tools rail', () => 
       const container = journey.partOf({ selector: '[data-container="drawer"]' });
       expect(container.children[0]?.hasAttribute('data-drawer-card')).toBe(true);
       expect(container.children[1]?.hasAttribute('data-drawer-edge')).toBe(true);
-      expect(container.children[1]?.contains(toolsRail())).toBe(true);
+      expect(container.children[1]?.childElementCount).toBe(0);
+      expect(container.contains(toolsRail())).toBe(false);
       expect(container.lastElementChild).toBe(container.children[1]);
       expect(
         journey.partOf({ selector: '[aria-label="Side panel"]' }).getAttribute('data-drawer-mode'),

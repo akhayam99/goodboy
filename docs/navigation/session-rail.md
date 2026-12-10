@@ -347,6 +347,47 @@ it too.
   a pin from the card menu and `⌘K` while it can move; `movePin` swaps two
   neighbours' `at` through the same compare and swap. Dragging is not built.
 
+### Several sessions on one screen
+
+The main area can hold up to four sessions, laid out as a tree of cells
+(`packages/ui/src/pane/`: `paneTree.ts`, `paneRectsOf`, `paneGuttersOf`, `paneLimits.ts`). The tree
+lives per workspace in `workspace_values` (key `shell.stage`, JSON `{ v: 1, tree }`),
+written by compare and swap with one retry and applied only after the write
+succeeded (`store/slices/shellStage`). A single cell is the classic screen and
+stores nothing.
+
+Every session surface is a sibling in one flat list keyed by session id
+(`StageSurfaces`), placed by the rectangle `paneRectsOf` gives it, with the
+separators as siblings (`paneGuttersOf`). The classic screen, several cells,
+maximize and a kept-alive session that is hidden use the same list, so opening
+beside, stacking, swapping, resizing, maximizing, closing and Undo never remount
+a surface: transcript scroll and composer focus stay. A test counts mounts
+through all of them (`StageSurfaces/index.test.tsx`).
+
+- Limits: 400 px wide and 320 px high at least per cell, three in a row, two in a
+  column, four in all. A drop that breaks a limit is refused with a sentence.
+- Focus is `currentSessionId`: the focused cell is the leaf with that id. Tools
+  (Terminal, Browser, Scripts, Ports, Ask) stay global edges and follow it.
+- Ways to open a session beside: drag a sidebar row, a Board card or a list row to
+  an edge of a cell (the middle is refused, the head of a cell swaps); **Open
+  beside** in the palette (`⌥↵`) and in every session menu; Option-click on a
+  sidebar row. **Move left, right, to the top, to the bottom**, **Maximize** and
+  **Close pane** are session actions too.
+- Keys: `⌘⌥←` and `⌘⌥→` focus the previous and next cell and move the keyboard
+  with it; `⌘⇧W` and `⌘⇧↵` close and maximize the focused cell, and `⌘⇧↵` again
+  restores, while the page and not a tool has the focus (`isStageFocused`).
+- Closing a cell does not stop the session and offers Undo for as long as its toast is
+  on screen, a hover included. Undo is refused with a sentence when the panes
+  changed since, so with two closes in a row the latest Undo works first. Closing
+  the last cell brings Home back. An archived or deleted session closes its cell with a sentence.
+- Each cell is a group named after its session and place, and the named sections inside it add that name (`useRegionName`), so two cells never repeat a landmark.
+- Only the focused cell portals its tools to the header
+  (`SessionFrame` `isToolsShown`) and registers session shortcuts
+  (`CellShortcutContext`). The unread dot of a session on the stage is off while it
+  is shown (`selectIsSessionShown`). The derived read facts (`viewedAgentIdOf`) still
+  count only the focused cell as viewed, because a wider read would grow the shell
+  budget `stageReadsComparedPerAgentWrite`.
+
 ## Board model
 
 - **A branch is a row by its stored mount id, in any state.** A merged branch and a

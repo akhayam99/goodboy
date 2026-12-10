@@ -45,6 +45,8 @@ import { DRAWER_KINDS } from '../../store/slices/drawer/drawerKinds';
 import { UNSAVED_DRAWER_KINDS } from '../../store/slices/drawer/unsavedDrawerKinds';
 import { IPHONE_SETTINGS_PLACE } from '../../features/settings/iphoneSettingsPlace';
 import { listWindowLayouts } from '../../features/workspace/windowLayout';
+import { DEFAULT_HOME_ENTRIES } from '../../features/home/layout/defaultHomeLayout';
+import { useHomeLayout } from '../../features/home/hooks/useHomeLayout';
 import { useLevelCardFold } from '../../app/components/SessionRail/SessionLevel/useLevelCardFold';
 import { useRailTreeOpen } from '../../app/components/SessionRail/SessionLevel/useRailTreeOpen';
 import { PREVIOUS_BUILD_BLOBS } from './previousBuildBlobs';
@@ -110,7 +112,7 @@ type SavedParams = {
 const savedLayoutOf = async ({ entry }: SavedParams) => {
   const label = `win-${entry.kind}`;
   h.settings.set(`window.layout.${label}`, JSON.stringify({ ...entry.blob, at: Date.now() }));
-  const layouts = await listWindowLayouts({ nowMs: Date.now() });
+  const { layouts } = await listWindowLayouts({ nowMs: Date.now() });
   return layouts.find((layout) => layout.label === label);
 };
 
@@ -256,6 +258,25 @@ describe('layouts saved by the previous build', () => {
     expect(state.appStudio).toEqual(IPHONE_SETTINGS_PLACE);
   });
 
+  it('moves the Workflows page of an older build to Lead and workflows in Settings', async () => {
+    const state = await restoredFrom({ entry: formerBlobOf({ kind: 'workflow' }) });
+
+    expect(state.appStudio).toEqual({
+      kind: 'settings',
+      focus: { scope: 'workspace', section: 'workflows' },
+    });
+  });
+
+  it.each(['monitoring', 'browser', 'terminal'] as const)(
+    'folds the %s page of an older build to the board',
+    async (kind) => {
+      const state = await restoredFrom({ entry: formerBlobOf({ kind }) });
+
+      expect(state.appStudio).toBeNull();
+      expect(state.currentSessionId).toBeNull();
+    },
+  );
+
   it('moves the retired agents lens of an older build to the lens that replaced it', async () => {
     const entry = formerBlobOf({ kind: 'agents' });
 
@@ -288,6 +309,41 @@ describe('layouts saved by the previous build', () => {
       sessionId: null,
       payload: { terminalId: 'terminal-1' },
     });
+  });
+});
+
+describe('the Home saved by the previous build', () => {
+  const OLD_HOME = JSON.stringify({
+    v: 1,
+    widgets: [
+      { id: 'needsYou', size: 'M' },
+      { id: 'workflowRules', size: 'M' },
+      { id: 'workspaceSetup', size: 'S' },
+      { id: 'runningNow', size: 'S' },
+      { id: 'spend', size: 'M' },
+    ],
+  });
+
+  it('boots on the cards it still has, in the saved order and sizes, and drops the two that left', () => {
+    useAppStore.setState({
+      workspaceValues: { [WS]: { 'home.layout': OLD_HOME } },
+    });
+
+    const { result } = renderHook(() => useHomeLayout({ workspaceId: WS }));
+
+    expect(result.current.entries).toEqual([
+      { id: 'needsYou', size: 'M' },
+      { id: 'runningNow', size: 'S' },
+      { id: 'spend', size: 'M' },
+    ]);
+  });
+
+  it('boots on the default cards when the saved Home cannot be read', () => {
+    useAppStore.setState({ workspaceValues: { [WS]: { 'home.layout': '{"v":' } } });
+
+    const { result } = renderHook(() => useHomeLayout({ workspaceId: WS }));
+
+    expect(result.current.entries).toEqual(DEFAULT_HOME_ENTRIES);
   });
 });
 
@@ -392,7 +448,6 @@ describe('the sidebar a 0.39 build saved', () => {
             openNewChat: noop,
             openConnections: noop,
             openCalendar: noop,
-            openMonitoring: noop,
             openImpact: noop,
             openSettings: noop,
             openChangelog: noop,
@@ -410,7 +465,7 @@ describe('the sidebar a 0.39 build saved', () => {
     bootShell();
 
     const rail = screen.getByRole('navigation', { name: 'Places' });
-    expect(rail.style.width).toBe('64px');
+    expect(rail.style.width).toBe('232px');
     screen.getByRole('button', { name: 'Board' });
     const grid = rail.closest('aside')?.parentElement;
     expect(grid?.style.gridTemplateColumns).toBe('auto minmax(0,1fr)');
@@ -425,6 +480,6 @@ describe('the sidebar a 0.39 build saved', () => {
 
     bootShell();
 
-    expect(screen.getByRole('navigation', { name: 'Places' }).style.width).toBe('64px');
+    expect(screen.getByRole('navigation', { name: 'Places' }).style.width).toBe('232px');
   });
 });

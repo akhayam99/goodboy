@@ -1,8 +1,8 @@
 # Placing the native view
 
 > **Read this when** you change how a tab's view is shown, hidden or moved over
-> the app page, the overlay rule or the covers. **Not for** which surface owns
-> the view ([page.md](page.md#one-view-one-place)).
+> the app page, the overlay rule or the covers. **Not for** the pane's own
+> controls ([pane.md](pane.md)).
 
 A tab's view is a native webview drawn above the app's DOM, so nothing in the
 DOM can cover it. One loop places it at a placeholder and hides it under any
@@ -85,7 +85,8 @@ new rect without a reload. The cover goes one frame after the host showed the
 view (`onShown`), and stays if the show fails.
 
 Toasts sit in the bottom right corner of the window, 16px from the right and
-the bottom, over every panel. Only a Browser page's native view paints above
+the bottom, over every panel. Calendar notices sit lowest, nearest the corner;
+the other toasts stack above them, newest nearest. Only a Browser page's native view paints above
 the page, so `toastPlacementOf` decides from the view and the size of the stack,
 never from where the toasts sit. The size is the tallest one measured since the
 stack opened (`toastHeightsOf`), so a move never changes the next answer:
@@ -95,8 +96,8 @@ stack opened (`toastHeightsOf`), so a move never changes the next answer:
   left of the view.
 - No such room (the Browser fills the page): the top right of the window,
   above the view's top edge, at full width. Only as many cards as fit there
-  show, the newest first; the others are not mounted, so their timer has not
-  started and nothing is lost. A card with a one-line message is used when only
+  show, the newest last, calendar notices included; the others are not mounted,
+  so their timer has not started and nothing is lost. A card with a one-line message is used when only
   that fits.
 - Not even one card fits above the view: the stack stays in the corner and marks
   itself `data-toast-cover`, so the overlay watch hides the view under it with

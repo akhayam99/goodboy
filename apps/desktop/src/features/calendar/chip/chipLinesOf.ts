@@ -11,7 +11,6 @@ import { TRANSCRIBE_CHIP_COPY } from './transcribeChipCopy';
 import { TRANSCRIBING_TITLES } from './transcribingTitles';
 
 const NAMED_PEOPLE = 2;
-const NOTHING_WAITS = 'Nothing waits for you. Agents keep working during the call.';
 
 export type ChipLines = Readonly<{
   title: string;
@@ -86,10 +85,7 @@ export const chipLinesOf = ({ view, now }: Params): ChipLines => {
       sub: joinFacts({
         facts: [formatClock({ at: view.start }), untilText({ start: view.start, now }), view.host],
       }),
-      heading:
-        count === 0
-          ? NOTHING_WAITS
-          : joinFacts({ facts: ['Before the call', `${count} need you`] }),
+      heading: count === 0 ? null : joinFacts({ facts: ['Before the call', `${count} need you`] }),
     };
   }
   if (view.kind === 'countdown') {

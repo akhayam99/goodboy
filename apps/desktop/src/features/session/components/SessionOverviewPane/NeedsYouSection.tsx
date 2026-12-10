@@ -3,6 +3,7 @@ import { ICON_SIZE, SectionLabel, tintClasses } from '@goodboy/ui';
 import type { OpenQuestion, SessionId } from '@goodboy/types';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
 import { NAMES } from '../../../../shared/utils/names';
+import { useRegionName } from '../../../../shared/hooks/useRegionName';
 import type { ActionCardModel } from '../../central/next/actionCardsOf';
 import type { ActionCardActions } from '../../central/next/useActionCardActions';
 import { MoveCard } from '../MoveCard';
@@ -29,6 +30,7 @@ export const NeedsYouSection = ({
   actionsFor,
   kickerById,
 }: Props) => {
+  const regionName = useRegionName({ name: NAMES.needsYou });
   const [move] = cards;
   const rowsRef = useRef<HTMLDivElement>(null);
   const hasFrontQuestion = move === undefined && questions.length > 0;
@@ -51,7 +53,7 @@ export const NeedsYouSection = ({
   }
   return (
     <section
-      aria-label={NAMES.needsYou}
+      aria-label={regionName}
       data-overview-section="needs-you"
       className="flex min-w-0 flex-col gap-tight"
     >

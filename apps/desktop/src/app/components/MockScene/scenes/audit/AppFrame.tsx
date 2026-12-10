@@ -1,6 +1,6 @@
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { AppShell } from '@goodboy/ui';
-import { AppTopBar } from '../../../AppTopBar';
+import { useSceneToolbar } from '../useSceneToolbar';
 import { KeepAliveWorkSurface } from '../../../KeepAliveWorkSurface';
 import { ShellLeft } from '../../../ShellLeft';
 import { SessionFrame } from '../../../SessionRail/SessionFrame';
@@ -34,6 +34,7 @@ type Props = {
 };
 
 export const AppFrame = ({ view, hasPane = false, hasDraft = false, center }: Props) => {
+  const toolbar = useSceneToolbar();
   const shellRight = useShellRight({});
   const drawerPlacement = useAppStore(selectDrawerPlacement);
   const currentWorkspace = useCurrentWorkspace();
@@ -62,7 +63,6 @@ export const AppFrame = ({ view, hasPane = false, hasDraft = false, center }: Pr
       openNewChat: overlays.openNewChat,
       openConnections: overlays.openConnections,
       openCalendar: () => openDestination({ id: 'calendar' }),
-      openMonitoring: overlays.openMonitoring,
       openImpact: overlays.openImpact,
       openSettings: overlays.openSettings,
       openChangelog: overlays.openChangelog,
@@ -93,30 +93,32 @@ export const AppFrame = ({ view, hasPane = false, hasDraft = false, center }: Pr
 
   return (
     <>
-      <AppShell
-        topBar={<AppTopBar onOpenScript={noop} />}
-        leftRail={
-          <ShellLeft
-            arrangement={arrangement}
-            workspaceId={currentWorkspace?.id ?? null}
-            actions={actions}
-          />
-        }
-        main={<div className="relative h-full w-full">{main}</div>}
-        studio={overlays.studio}
-        rightRail={shellRight.rightRail}
-        {...(hasPane && {
-          drawer: shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null,
-          detail: shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null,
-          isDrawerParked: shellRight.isDrawerParked,
-          isDetailParked: shellRight.isDetailParked,
-          isDockInStudio: shellRight.isDockInStudio,
-          drawerSizing: shellRight.dockSizing,
-          dockGrid: shellRight.dockGrid,
-          ...shellRight.detailFrame,
-          drawerPlacement,
-        })}
-      />
+      <toolbar.SlotProvider value={toolbar.slot}>
+        <AppShell
+          topBar={toolbar.topBar}
+          leftRail={
+            <ShellLeft
+              arrangement={arrangement}
+              workspaceId={currentWorkspace?.id ?? null}
+              actions={actions}
+            />
+          }
+          main={<div className="relative h-full w-full">{main}</div>}
+          studio={overlays.studio}
+          rightRail={shellRight.rightRail}
+          {...(hasPane && {
+            drawer: shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null,
+            detail: shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null,
+            isDrawerParked: shellRight.isDrawerParked,
+            isDetailParked: shellRight.isDetailParked,
+            isDockInStudio: shellRight.isDockInStudio,
+            drawerSizing: shellRight.dockSizing,
+            dockGrid: shellRight.dockGrid,
+            ...shellRight.detailFrame,
+            drawerPlacement,
+          })}
+        />
+      </toolbar.SlotProvider>
       {overlays.layers}
     </>
   );

@@ -3648,11 +3648,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/features/palette/components/CommandsMode/CommandsBody.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/features/palette/components/CommandsMode/PreviewHints.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
@@ -6068,7 +6063,7 @@
       "count": 1
     },
     "@typescript-eslint/naming-convention": {
-      "count": 8
+      "count": 4
     },
     "@typescript-eslint/strict-boolean-expressions": {
       "count": 2

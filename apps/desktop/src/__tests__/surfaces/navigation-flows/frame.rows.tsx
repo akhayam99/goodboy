@@ -5,6 +5,7 @@ import {
   CRUMB_ROWS,
   type Row,
   WAIT,
+  settingsPage,
   studio,
   branchTab,
   click,
@@ -16,7 +17,6 @@ import {
   openPalette,
   settle,
   pressBoardKey,
-  openTerminalPage,
 } from './harness';
 
 const doorOf = (name: string): HTMLElement => {
@@ -202,14 +202,13 @@ export const FRAME_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'frame: the Workflows page draws no band, its title alone on the column',
-    covers: ['navigate', 'studio:workflow', 'palette:Workflows'],
+    name: 'frame: Lead and workflows opens as a Settings page',
+    covers: ['navigate', 'studio:settings', 'scope:workspace', 'palette:Workflows'],
     door: 'palette',
     open: () => openPalette(/^Workflows$/),
     lands: async () => {
-      await studio('Workflows');
-      await heading('Workflows');
-      await waitFor(() => expectOnGrid({ page: 'workflows', isStudio: true }), WAIT);
+      await settingsPage();
+      await heading('Lead and workflows');
     },
   },
   {
@@ -221,32 +220,6 @@ export const FRAME_ROWS: ReadonlyArray<Row> = [
       await studio('Chat');
       await settle();
       expectOnGrid({ page: 'chat', isStudio: true });
-    },
-  },
-  {
-    name: 'frame: the Terminal page folds its title into the tab row',
-    covers: ['studio:terminal'],
-    door: 'visible',
-    open: async () => {
-      await click(screen.getByTestId('pane-toggle-terminal'));
-      await openTerminalPage();
-    },
-    lands: async () => {
-      await studio('Terminal');
-      const frame = document.querySelector('[data-studio-frame][data-studio-title="Terminal"]');
-      const region = await screen.findByRole('region', { name: 'Terminal' });
-      expect(frame?.contains(region)).toBe(true);
-      expect(region.querySelector('h1, [data-page-header]')).toBeNull();
-    },
-  },
-  {
-    name: 'frame: the Monitoring page sits on the page header inset, Close last',
-    covers: ['palette:Monitoring'],
-    open: () => openPalette(/^Monitoring/, 'Monitoring'),
-    lands: async () => {
-      await studio('Monitoring');
-      await heading('Monitoring');
-      await waitFor(() => expectOnGrid({ page: 'monitoring', isStudio: true }), WAIT);
     },
   },
 ];

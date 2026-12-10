@@ -5,6 +5,7 @@ import { EMPTY_ARRAY, useAppStore } from '../../../../../store';
 import { FOCUS_RING } from '@goodboy/ui';
 import { CardFactsLine } from './CardFactsLine';
 import { CardQuickActions } from './CardQuickActions';
+import { useCardPaneDrag } from './useCardPaneDrag';
 import { useCardHover, type CardHover } from './useCardHover';
 import { sessionCardShell } from '../../../../session/components/sessionCardShell';
 import { stageTrackOf } from '../../../../session/stageTrackOf';
@@ -26,12 +27,7 @@ import { cardContextOf } from '../cardContextOf';
 import { cardFactsOf } from '../cardFactsOf';
 import { useFleetPhrase } from '../../../hooks/useFleetPhrase';
 
-type CardSelectionEvent = {
-  readonly shiftKey: boolean;
-  readonly metaKey: boolean;
-  readonly ctrlKey: boolean;
-  readonly altKey: boolean;
-};
+type CardSelectionEvent = Pick<MouseEvent, 'shiftKey' | 'metaKey' | 'ctrlKey' | 'altKey'>;
 
 export type StageBoardCardDensity = 'card' | 'row';
 
@@ -78,6 +74,7 @@ export const StageBoardCard = memo(function StageBoardCard({
     session,
     isArchived,
   });
+  const paneDragStart = useCardPaneDrag({ id, title: plainTitle, isArchived });
   const { stage, info } = summary;
   const { signal, waitingRun, attentionAction } = useCardSignal({ session, info, isArchived });
   const track = stageTrackOf({ stage, isArchived });
@@ -209,6 +206,7 @@ export const StageBoardCard = memo(function StageBoardCard({
       data-select-id={id}
       data-density={density}
       onContextMenu={menu.onContextMenu}
+      onPointerDown={paneDragStart}
       onMouseEnter={({ currentTarget }) => enterCard({ anchor: currentTarget })}
       onMouseLeave={leaveCard}
       onClick={(event) => {

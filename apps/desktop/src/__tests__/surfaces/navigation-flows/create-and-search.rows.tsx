@@ -11,6 +11,7 @@ import {
   type Ctx,
   type Row,
   WAIT,
+  settingsPage,
   studio,
   branchTab,
   click,
@@ -185,7 +186,7 @@ const SEARCH_JUMPS: ReadonlyArray<{
       const first = workspaceId === null ? undefined : state.phaseTemplates[workspaceId]?.[0];
       return { kind: 'workflow', sessionId: null, refId: first?.id ?? 'workflow-none' };
     },
-    lands: () => studio('Workflows'),
+    lands: () => settingsPage(),
   },
   {
     kind: 'branch',

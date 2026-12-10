@@ -29,7 +29,7 @@ import {
 import { terminalWorktreeKeyIn } from '../../../../store/slices/terminal/terminalWorktree';
 import { changeDirectoryInput } from '../../changeDirectoryInput';
 import { forgetTerminalCommand, lastCommandOf } from '../../commandTracker';
-import type { TerminalExit } from '../../terminalActivityOf';
+import type { TerminalExit } from '../../TerminalExit';
 import { terminalCommandOf } from '../../terminalCommandOf';
 import { restartPrefillOf } from '../../restartPrefillOf';
 import { invokeTerminalWrite } from '../../terminal';

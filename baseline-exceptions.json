@@ -593,5 +593,12 @@
     "count": 3,
     "reason": "0.56.0 renames Ports to Monitoring and its search, and retires Switch branch",
     "release": "0.56.0"
+  },
+  {
+    "rule": "names-freeze",
+    "file": "apps/desktop/src/__tests__/regressions/names-freeze.lock.json",
+    "count": 2,
+    "reason": "0.57.0 retires Show beside, Search locations and Run defaults are in Workflows, which nothing reads after the new navigation",
+    "release": "0.57.0"
   }
 ]

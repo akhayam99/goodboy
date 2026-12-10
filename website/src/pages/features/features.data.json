@@ -291,6 +291,13 @@
           "shown": true
         },
         {
+          "title": "Open sessions side by side",
+          "text": "Drag a session to the side of the one you are in and read both. Up to four fit, and closing a pane has Undo.",
+          "group": "Switch between tasks",
+          "also": "split view",
+          "shown": true
+        },
+        {
           "title": "Now pill",
           "text": "A pill in the top bar counts the sessions and scripts running and shows the limit closest to its cap. Click it to jump to a session or read your usage.",
           "group": "Switch between tasks",

@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Button, EmptyLine, PaneShell, ScrollFade } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
-import { useAppStore } from '../../../store';
 import { NAMES } from '../../../shared/utils/names';
 import { PageGuideButton } from '../../../shared/components/PageGuideButton';
 import { HomeGrid } from '../grid/HomeGrid';
@@ -26,8 +25,9 @@ import { RunningNow } from '../widgets/RunningNow';
 import { SessionsToFinish } from '../widgets/SessionsToFinish';
 import { Spend } from '../widgets/Spend';
 import { TasksInbox } from '../widgets/TasksInbox';
-import { WorkflowRules } from '../widgets/WorkflowRules';
-import { WorkspaceSetup } from '../widgets/WorkspaceSetup';
+import { TranscriptsToFinish } from '../widgets/TranscriptsToFinish';
+import { SpaceUsed } from '../widgets/SpaceUsed';
+import { BranchesToClean } from '../widgets/BranchesToClean';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -36,10 +36,6 @@ type Props = {
 export const HomePage = ({ workspaceId }: Props) => {
   const layout = useHomeLayout({ workspaceId });
   const [isCustomizing, setIsCustomizing] = useState(false);
-  const hasCalendar = useAppStore((state) => state.calendarSources.length > 0);
-  useEffect(() => {
-    void useAppStore.getState().loadCalendarSources();
-  }, []);
   const { tip, failedTipId, dismiss } = useHomeTip();
   const { focusAfter } = useFocusAfterGesture();
   const layoutIds = useMemo(() => layout.entries.map((entry) => entry.id), [layout.entries]);
@@ -53,7 +49,6 @@ export const HomePage = ({ workspaceId }: Props) => {
     layout: layoutIds,
     mergedCount: merged.rows.length,
     longRunningCount: long.length,
-    hasCalendar,
   });
   const isLongShown = ids.includes('longRunning');
   const isEmpty = !facts.isLoading && !facts.hasSessions;
@@ -107,10 +102,12 @@ export const HomePage = ({ workspaceId }: Props) => {
                 return <MergedThisWeek facts={facts} size={size} />;
               case 'longRunning':
                 return <LongRunning facts={facts} size={size} />;
-              case 'workflowRules':
-                return <WorkflowRules facts={facts} size={size} />;
-              case 'workspaceSetup':
-                return <WorkspaceSetup facts={facts} size={size} />;
+              case 'transcriptsToFinish':
+                return <TranscriptsToFinish facts={facts} size={size} />;
+              case 'spaceUsed':
+                return <SpaceUsed facts={facts} size={size} />;
+              case 'branchesToClean':
+                return <BranchesToClean facts={facts} size={size} />;
               case 'nextUp':
                 return <NextUp facts={facts} />;
               default: {

@@ -11,5 +11,5 @@ export const selectDrawerPanel = (
   if (drawer === null || studio === null) {
     return drawer;
   }
-  return isWorkspaceTool({ content: drawer }) && studio.kind !== drawer.kind ? drawer : null;
+  return isWorkspaceTool({ content: drawer }) ? drawer : null;
 };

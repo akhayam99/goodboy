@@ -12,7 +12,7 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { ObjectMenuProvider } from '../../../actions/components/ObjectMenuProvider';
-import { MonitoringPage } from './MonitoringPage';
+import { MonitoringDrawer } from './MonitoringDrawer';
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
@@ -89,7 +89,7 @@ const hasMonitorRow = (pid: number): boolean =>
 const ready = async (): Promise<void> => {
   render(
     <ObjectMenuProvider>
-      <MonitoringPage />
+      <MonitoringDrawer onClose={() => undefined} />
     </ObjectMenuProvider>,
   );
   await waitFor(() => expect(portRows(9000)).toHaveLength(1), { timeout: 4000 });

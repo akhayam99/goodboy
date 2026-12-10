@@ -1,6 +1,7 @@
 import { expect } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import type { SessionId, WorkspaceId } from '@goodboy/types';
+import { brandId, type SessionId, type WorkspaceId } from '@goodboy/types';
+import { openSessionBeside } from '../../../shared/navigation/openSessionBeside';
 import {
   type BridgeArgs,
   type Row,
@@ -27,13 +28,17 @@ export const resetPinsBridge = (): void => {
 
 const PINS_KEY = 'sessions.pinned';
 
+const STAGE_KEY = 'shell.stage';
+
 type SlotParams = {
   readonly workspaceId: unknown;
   readonly key: unknown;
 };
 
 const pinsSlot = ({ workspaceId, key }: SlotParams) =>
-  typeof workspaceId === 'string' && key === PINS_KEY ? workspaceId : null;
+  typeof workspaceId === 'string' && (key === PINS_KEY || key === STAGE_KEY)
+    ? `${key}|${workspaceId}`
+    : null;
 
 const sessionIdsInStore = (): ReadonlyArray<{ readonly id: string }> => {
   const state = useAppStore.getState();
@@ -259,6 +264,24 @@ export const PIN_ROWS: ReadonlyArray<Row> = [
     lands: async () => {
       await expectPinnedOnTop({ sessionId: targetId });
       expect(rowIds().filter((id) => id === targetId)).toHaveLength(1);
+    },
+  },
+  {
+    name: 'opening a session beside puts it on the right of the one in front and gives it the focus',
+    covers: ['openBesideOnStage'],
+    open: async () => {
+      await settle();
+    },
+    lands: async (ctx) => {
+      const other = brandId<SessionId>({ value: otherSessionId(ctx.sessionId) });
+
+      await openSessionBeside({ sessionId: other });
+
+      await waitFor(
+        () => expect(document.querySelectorAll('[data-pane-cell]')).toHaveLength(2),
+        WAIT,
+      );
+      expect(useAppStore.getState().currentSessionId).toBe(other);
     },
   },
 ];

@@ -35,6 +35,7 @@ const MINOR_WORDS: ReadonlySet<string> = new Set([
 const MAC_NAMES: Readonly<Record<string, string>> = {
   'app.close': 'Close',
   'slot.close': SHORTCUTS['slot.close'].label,
+  'dock.maximize': SHORTCUTS['dock.maximize'].label,
   'zoom.reset': 'Actual Size',
   'place.2': 'Board',
 };

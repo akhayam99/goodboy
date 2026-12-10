@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LedgerRow, PortRow } from '@goodboy/core/monitoring';
-import { isOnTarget } from './isOnTarget';
 import { ledgerMountOf } from './ledgerMountOf';
-import type { MonitoringTarget } from './monitoringTarget';
 import type { OwnedMount } from './ownedMountsOf';
 import { portMountOf } from './portMountOf';
 import { startedByGoodboy } from './startedByGoodboy';
@@ -54,16 +52,6 @@ const PORT: PortRow = {
   isWatched: true,
 };
 
-type TargetParams = {
-  readonly branch: string;
-};
-
-const targetOn = ({ branch }: TargetParams): MonitoringTarget => ({
-  workspaceId: 'w-northwind',
-  projectId: 'payments-api',
-  branch,
-});
-
 describe('a process keeps the branch it started on', () => {
   it('stays on its spawn branch after the worktree switches', () => {
     const mount = portMountOf({
@@ -72,8 +60,6 @@ describe('a process keeps the branch it started on', () => {
       mounts: [MOUNT_NOW],
     });
     expect(mount?.branch).toBe(STARTED_ON);
-    expect(isOnTarget({ mount, target: targetOn({ branch: STARTED_ON }) })).toBe(true);
-    expect(isOnTarget({ mount, target: targetOn({ branch: SWITCHED_TO }) })).toBe(false);
   });
 
   it('lists a portless process under its spawn branch too', () => {

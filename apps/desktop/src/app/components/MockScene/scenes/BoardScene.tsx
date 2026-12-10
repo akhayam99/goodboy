@@ -591,6 +591,7 @@ export const seedBoardScene = (): void => {
     workspaces: [WORKSPACE],
     currentWorkspaceId: WORKSPACE_ID,
     currentSessionId: null,
+    openBoardWorkspaceId: WORKSPACE_ID,
     projects: PROJECTS,
     sessions: [...SESSIONS, ...BRAND_EXTRA_SESSIONS],
     archivedSessions: { [WORKSPACE_ID]: ARCHIVED_SESSIONS },

@@ -160,7 +160,10 @@ const ModelsOverApp = ({ policy, openRole, scrollTo, page }: Props) => {
           loadStepLibrary: async () => undefined,
         });
         useAppStore.getState().setWorkflowStudioView('every');
-        useAppStore.getState().navigate({ studio: { kind: 'workflow' }, mode: 'replace' });
+        useAppStore.getState().navigate({
+          studio: { kind: 'settings', focus: { scope: 'workspace', section: 'workflows' } },
+          mode: 'replace',
+        });
         return;
       }
       useAppStore.getState().navigate({

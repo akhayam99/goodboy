@@ -9,7 +9,8 @@ use super::alerts::ArmedCall;
 use super::alerts_runner::CallAlerts;
 use super::alerts_window::{
     can_close_chip, hide_chip, is_chip_due, is_chip_wanted, is_indicator_required,
-    is_main_frontmost, resize_chip, show_chip, ChipDecision, DueParams, CHIP_LABEL,
+    is_main_frontmost, is_reminder_in_front, resize_chip, show_chip, ChipDecision, DueParams,
+    CHIP_LABEL,
 };
 use super::error::CalendarError;
 use crate::meeting_recorder::state::RecorderState;
@@ -125,6 +126,16 @@ pub(crate) fn is_held_due(held: &Held, state: RecorderState, is_main_frontmost: 
         state,
         is_main_frontmost,
     })
+}
+
+pub(crate) fn is_held_shown(
+    held: &Held,
+    state: RecorderState,
+    is_header_front: bool,
+    is_main_front: bool,
+) -> bool {
+    is_held_due(held, state, is_header_front)
+        && !is_reminder_in_front(held.decision.as_ref(), is_main_front)
 }
 
 pub(crate) fn is_hide_allowed(state: RecorderState, is_main_frontmost: bool) -> bool {
@@ -301,7 +312,7 @@ fn sync_chip(
 ) -> Result<(), CalendarError> {
     let held = chip.held();
     let is_frontmost = header_in_front(app, chip);
-    if !is_held_due(&held, state, is_frontmost) {
+    if !is_held_shown(&held, state, is_frontmost, is_main_frontmost(app)) {
         return hide_chip(app);
     }
     let Some(frame) = frame_of(&held, state, is_frontmost) else {
@@ -588,6 +599,7 @@ mod tests {
         Some(ChipDecision {
             key: key.to_string(),
             can_close,
+            is_reminder: false,
         })
     }
 

@@ -22,7 +22,6 @@ import type {
   BrowserErrorOrigin,
   BrowserTabFacts,
 } from '../../types';
-import { BrowserStudio } from '../BrowserStudio';
 import { BrowserPane } from './index';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -68,10 +67,6 @@ type SeqParams = {
 
 type RoomParams = {
   readonly width: number;
-};
-
-type PageParams = {
-  readonly onClose?: () => void;
 };
 
 let store: StoryStore;
@@ -218,18 +213,6 @@ const renderPane = async () => {
     <ToastProvider>
       <textarea aria-label="Message to Implementer" />
       <BrowserPane sessionId={SESSION_ID} onClose={() => undefined} />
-    </ToastProvider>,
-  );
-  await screen.findByRole('button', { name: 'Edit address, Checkout, localhost:5173' });
-};
-
-const renderPage = async ({ onClose = () => undefined }: PageParams) => {
-  store.getState().navigate({
-    studio: { kind: 'browser', sessionId: SESSION_ID, tabId: row.id },
-  });
-  render(
-    <ToastProvider>
-      <BrowserStudio sessionId={SESSION_ID} tabId={row.id} onClose={onClose} />
     </ToastProvider>,
   );
   await screen.findByRole('button', { name: 'Edit address, Checkout, localhost:5173' });
@@ -450,21 +433,6 @@ describe('the Console button', () => {
     expect(storySpies.tauriInvoke.mock.calls.map(([name]) => name)).not.toContain('turn_send');
   });
 
-  it('opens on Errors from the Console button on the full page too', async () => {
-    reader = async () => heard({ entries: [retryOf({ seq: 1 })] });
-    await renderPage({});
-    await waitFor(() => expect(errorsNote()).toBe('1 error'));
-
-    fireEvent.click(consoleButton());
-
-    const region = await screen.findByRole('region', { name: 'Console' });
-    expect(
-      within(region)
-        .getByRole('tab', { name: /Errors/ })
-        .getAttribute('aria-selected'),
-    ).toBe('true');
-  });
-
   it('keeps the tools under the page with no side button while the pane is narrow', async () => {
     localStorage.setItem(
       DOCK_KEY,
@@ -525,51 +493,5 @@ describe('Esc and the tools', () => {
     pressEscape();
 
     expect(tools()).not.toBeNull();
-  });
-
-  it('steps back from a request, then closes the tools, then leaves the page on the full page', async () => {
-    reader = async () =>
-      heard({
-        entries: [
-          {
-            ...lineOf({ seq: 1, level: 'info', text: '/api/cart' }),
-            kind: 'network',
-            method: 'GET',
-            status: 200,
-            network: {
-              id: 'r1',
-              type: 'fetch',
-              start: 0,
-              duration: 42,
-              size: 2048,
-              requestHeaders: [],
-              responseHeaders: [],
-              requestBody: null,
-              responseBody: null,
-              socket: null,
-            },
-          },
-        ],
-      });
-    const onClose = vi.fn();
-    await renderPage({ onClose });
-    fireEvent.click(consoleButton());
-    const region = await screen.findByRole('region', { name: 'Console' });
-    fireEvent.click(within(region).getByRole('tab', { name: /Network/ }));
-    fireEvent.click(await within(region).findByRole('button', { name: 'GET /api/cart, 200' }));
-    within(region).getByRole('region', { name: 'Request' });
-
-    pressEscape();
-    expect(within(region).queryByRole('region', { name: 'Request' })).toBeNull();
-    expect(tools()).not.toBeNull();
-    expect(onClose).not.toHaveBeenCalled();
-
-    act(() => consoleButton().focus());
-    pressEscape();
-    expect(tools()).toBeNull();
-    expect(onClose).not.toHaveBeenCalled();
-
-    pressEscape();
-    await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
   });
 });

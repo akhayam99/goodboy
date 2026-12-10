@@ -62,7 +62,6 @@ const ACTIONS: ColumnActions = {
   openNewChat: noop,
   openConnections: noop,
   openCalendar: noop,
-  openMonitoring: noop,
   openImpact: noop,
   openSettings: noop,
   openChangelog: noop,
@@ -91,15 +90,7 @@ const sessionsDoor = (): HTMLElement => {
   return door;
 };
 
-const markOf = (): Element => {
-  const mark = sessionsDoor()
-    .closest('[data-slot="shell-rail-item"]')
-    ?.querySelector('[data-slot="rail-mark"]');
-  if (mark === null || mark === undefined) {
-    throw new Error('no rail mark on the Board');
-  }
-  return mark;
-};
+const marksOf = (): NodeListOf<Element> => sessionsDoor().querySelectorAll('[data-count-badge]');
 
 describe('the Board on the rail and the Now chip count sessions by their stage', () => {
   it('marks a running session that has a question on the Board door and in the Now chip', () => {
@@ -109,9 +100,9 @@ describe('the Board on the rail and the Now chip count sessions by their stage',
     expect(sessionsDoor().getAttribute('aria-label')).toBe(
       'Board, 1 session needs you: 1 question for you',
     );
-    expect(markOf().childElementCount).toBe(1);
+    expect(marksOf()).toHaveLength(1);
     expect(document.querySelector('[data-now-needs-you]')).toBeNull();
-    expect(screen.queryByRole('button', { name: /running/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^\d+ session/ })).toBeNull();
   });
 
   it('keeps a running session that has a question out of the Now chip: it counts on the Board door', async () => {
@@ -133,6 +124,6 @@ describe('the Board on the rail and the Now chip count sessions by their stage',
     renderShell();
 
     expect(sessionsDoor().getAttribute('aria-label')).toBe('Board');
-    expect(markOf().childElementCount).toBe(0);
+    expect(marksOf()).toHaveLength(0);
   });
 });

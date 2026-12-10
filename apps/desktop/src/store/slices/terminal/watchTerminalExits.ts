@@ -2,7 +2,6 @@ import { forgetTerminalCommand } from '../../../features/terminal/commandTracker
 import { terminalOutputBus } from '../../../features/terminal/outputBus';
 import type { TerminalTab } from '../../../shared/types/terminal';
 import { exitCapture } from './exitCapture';
-import { terminalOwnerKey } from './terminalOwner';
 import type { GetFn } from './types';
 
 type FindParams = {
@@ -39,12 +38,6 @@ export const watchTerminalExits = ({ get }: WatchParams) => {
         }
         forgetTerminalCommand({ terminalId });
         state.closeTerminalTab({ owner: tab.owner, tabId: tab.id });
-        const studio = get().appStudio;
-        if (studio?.kind !== 'terminal' || studio.terminalId !== tab.id) {
-          return;
-        }
-        const next = get().activeTerminalTab[terminalOwnerKey({ owner: tab.owner })] ?? null;
-        get().amendStudio({ studio: { ...studio, terminalId: next } });
       },
     });
   };

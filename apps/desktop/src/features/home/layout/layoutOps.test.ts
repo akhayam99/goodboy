@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_HOME_ENTRIES, defaultHomeEntriesOf } from './defaultHomeLayout';
+import { DEFAULT_HOME_ENTRIES } from './defaultHomeLayout';
 import { hideHomeWidget } from './hideHomeWidget';
 import { neighbourOf } from './neighbourOf';
 import { parseHomeLayout } from './parseHomeLayout';
@@ -9,94 +9,44 @@ import { trayWidgetsOf } from './trayWidgetsOf';
 
 const raw = (widgets: ReadonlyArray<unknown>, v = 1): string => JSON.stringify({ v, widgets });
 
-describe('defaultHomeEntriesOf', () => {
-  it('leaves Next up hidden until a calendar is connected', () => {
-    const ids = defaultHomeEntriesOf({ hasCalendar: false }).map((entry) => entry.id);
-
-    expect(ids).not.toContain('nextUp');
-    expect(
-      trayWidgetsOf({ entries: defaultHomeEntriesOf({ hasCalendar: false }), hasCalendar: true }),
-    ).toContain('nextUp');
+describe('the first Home', () => {
+  it('starts with the six cards that have something to do, Needs you first', () => {
+    expect(DEFAULT_HOME_ENTRIES.map((entry) => entry.id)).toEqual([
+      'needsYou',
+      'nextUp',
+      'tasksInbox',
+      'transcriptsToFinish',
+      'spaceUsed',
+      'branchesToClean',
+    ]);
   });
 
-  it('keeps Next up out of the tray while no calendar is connected', () => {
-    const entries = defaultHomeEntriesOf({ hasCalendar: false });
+  it('keeps the summaries in the tray, never on the first Home', () => {
+    const tray = trayWidgetsOf({ entries: DEFAULT_HOME_ENTRIES });
 
-    expect(trayWidgetsOf({ entries, hasCalendar: false })).not.toContain('nextUp');
-    expect(trayWidgetsOf({ entries, hasCalendar: true })).toContain('nextUp');
-  });
-
-  it('shows Next up right after Needs you once a calendar is connected', () => {
-    const entries = defaultHomeEntriesOf({ hasCalendar: true });
-    const ids = entries.map((entry) => entry.id);
-
-    expect(ids.indexOf('nextUp')).toBe(ids.indexOf('needsYou') + 1);
-    expect(trayWidgetsOf({ entries, hasCalendar: true })).not.toContain('nextUp');
-    expect(ids.filter((id) => id !== 'nextUp')).toEqual(DEFAULT_HOME_ENTRIES.map((e) => e.id));
-  });
-
-  it('starts with Sessions to finish, Needs you, Next up and Tasks for you', () => {
-    const ids = defaultHomeEntriesOf({ hasCalendar: true }).map((entry) => entry.id);
-
-    expect(ids).toEqual(['sessionsToFinish', 'needsYou', 'nextUp', 'tasksInbox']);
-  });
-
-  it('keeps Running now, Usage and Spend in the tray, never on the first Home', () => {
-    const entries = defaultHomeEntriesOf({ hasCalendar: true });
-    const tray = trayWidgetsOf({ entries, hasCalendar: true });
-
-    expect(tray).toEqual(expect.arrayContaining(['runningNow', 'providerLimits', 'spend']));
-    expect(entries.map((entry) => entry.id)).not.toEqual(
-      expect.arrayContaining(['runningNow', 'providerLimits', 'spend']),
-    );
+    expect(tray).toEqual([
+      'sessionsToFinish',
+      'runningNow',
+      'providerLimits',
+      'spend',
+      'mergedThisWeek',
+      'longRunning',
+    ]);
   });
 });
 
-describe('the configuration cards', () => {
-  it('stay out of the first Home and wait in the tray', () => {
-    const entries = defaultHomeEntriesOf({ hasCalendar: true });
-    const ids = entries.map((entry) => entry.id);
-
-    expect(ids).not.toContain('workflowRules');
-    expect(ids).not.toContain('workspaceSetup');
-    expect(trayWidgetsOf({ entries, hasCalendar: true })).toEqual(
-      expect.arrayContaining(['workflowRules', 'workspaceSetup']),
-    );
-  });
-
-  it('stay on a saved Home that holds them', () => {
+describe('a Home saved before the configuration cards left', () => {
+  it('drops the two retired ids and keeps the rest in order', () => {
     const parsed = parseHomeLayout({
       raw: raw([
         { id: 'needsYou', size: 'M' },
         { id: 'workflowRules', size: 'M' },
         { id: 'workspaceSetup', size: 'S' },
+        { id: 'spend', size: 'M' },
       ]),
     });
 
-    expect(parsed?.map((entry) => entry.id)).toEqual([
-      'needsYou',
-      'workflowRules',
-      'workspaceSetup',
-    ]);
-    expect(trayWidgetsOf({ entries: parsed ?? [], hasCalendar: true })).not.toContain(
-      'workflowRules',
-    );
-  });
-});
-
-describe('a saved Home', () => {
-  it('keeps Running now, Usage and Spend as the owner saved them', () => {
-    const saved = [
-      { id: 'sessionsToFinish', size: 'L' },
-      { id: 'runningNow', size: 'M' },
-      { id: 'providerLimits', size: 'S' },
-      { id: 'spend', size: 'M' },
-      { id: 'tasksInbox', size: 'M' },
-    ];
-    const entries = parseHomeLayout({ raw: raw(saved) });
-
-    expect(entries).toEqual(saved);
-    expect(trayWidgetsOf({ entries: entries ?? [], hasCalendar: true })).not.toContain('spend');
+    expect(parsed?.map((entry) => entry.id)).toEqual(['needsYou', 'spend']);
   });
 });
 
@@ -179,19 +129,16 @@ describe('hide and show', () => {
   it('keeps the tray in catalog order', () => {
     const hidden = hideHomeWidget({ entries: DEFAULT_HOME_ENTRIES, id: 'tasksInbox' });
 
-    expect(trayWidgetsOf({ entries: hidden?.entries ?? [], hasCalendar: true })).toEqual([
+    expect(trayWidgetsOf({ entries: hidden?.entries ?? [] })).toEqual([
       'tasksInbox',
+      'sessionsToFinish',
       'runningNow',
       'providerLimits',
       'spend',
       'mergedThisWeek',
       'longRunning',
-      'workflowRules',
-      'workspaceSetup',
-      'nextUp',
     ]);
-    expect(trayWidgetsOf({ entries: [], hasCalendar: true })).toHaveLength(11);
-    expect(trayWidgetsOf({ entries: [], hasCalendar: false })).toHaveLength(10);
+    expect(trayWidgetsOf({ entries: [] })).toHaveLength(12);
   });
 
   it('picks the next card for focus, else the previous, else none', () => {

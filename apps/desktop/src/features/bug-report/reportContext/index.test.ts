@@ -169,6 +169,6 @@ describe('collectReportContext', () => {
 
     expect(context.system).toBe('unknown');
     expect(context.build).toBe('dev');
-    expect(context.screen).toBe('Board');
+    expect(context.screen).toBe('Home');
   });
 });

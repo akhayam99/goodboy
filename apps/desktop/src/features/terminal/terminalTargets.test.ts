@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MountId, ProjectId, SessionId, SessionProjectMount } from '@goodboy/types';
-import { displayCwd, terminalTargets } from './terminalTargets';
+import { terminalTargets } from './terminalTargets';
 import { brandedId } from '../../features/history/testing/brandedId';
 
 const SESSION_ID = brandedId<SessionId>({ value: 'session-ledger' });
@@ -110,29 +110,5 @@ describe('terminalTargets', () => {
     });
 
     expect(targets).toEqual([]);
-  });
-});
-
-describe('displayCwd', () => {
-  it('trims the workspace folder off a project path', () => {
-    expect(
-      displayCwd({ cwd: '/mock/harborline/payments-api', folder: '/mock/harborline', home: null }),
-    ).toBe('payments-api');
-  });
-
-  it('names the folder itself', () => {
-    expect(displayCwd({ cwd: '/mock/harborline/', folder: '/mock/harborline', home: null })).toBe(
-      'harborline',
-    );
-  });
-
-  it('shortens a path under home', () => {
-    expect(
-      displayCwd({ cwd: '/Users/mock/wt/api', folder: '/mock/harborline', home: '/Users/mock' }),
-    ).toBe('~/wt/api');
-  });
-
-  it('is empty without a cwd', () => {
-    expect(displayCwd({ cwd: null, folder: null, home: null })).toBe('');
   });
 });

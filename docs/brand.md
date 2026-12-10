@@ -57,7 +57,7 @@ It never turns into a bare glyph. Empty states inside a workspace and agent
 kinds draw no dog: they use a concept tile (`ConceptTile`), the stage chips or
 the kind chip. `dog-mascot-only-marks-the-brand.test.ts` keeps `DogMascot`
 inside `BrandTile` alone and pins the importers of `BrandTile` to
-`BootBrand.tsx`, `RailSignature/index.tsx`, `WizardHeader.tsx` and
+`BootBrand.tsx`, `WizardHeader.tsx` and
 `WorkspaceLauncher/index.tsx`.
 
 The tile has one shape everywhere except the two exceptions below:

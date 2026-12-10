@@ -61,8 +61,14 @@ stops reading the old one. `legacy-state-sunset.test.ts` fails when the
 running version reaches that release while the row is still listed: remove the
 read in the code, then delete the row.
 
-No state shape is listed now. A new row uses the columns State, Old shape,
-New shape written since and Old shape read until (excluded).
+A new row uses the columns State, Old shape, New shape written since and Old
+shape read until (excluded).
+
+| State                                                     | Old shape               | New shape written since                                   | Old shape read until (excluded) |
+| --------------------------------------------------------- | ----------------------- | --------------------------------------------------------- | ------------------------------- |
+| window layout, studio `terminal`, `browser`, `monitoring` | a saved page of a tool  | the tool is a panel and the main cell shows the board     | 0.58.0                          |
+| window layout, studio `workflow`                          | a saved Workflows page  | Settings, workspace page `workflows` (Lead and workflows) | 0.58.0                          |
+| Home layout, card ids `workspaceSetup`, `workflowRules`   | two cards that are gone | the other ids stay, unknown ids are dropped               | 0.58.0                          |
 
 Gone already, listed because their rows or keys stay behind:
 
@@ -104,7 +110,7 @@ Gone already, listed because their rows or keys stay behind:
   (written by 0.39 and earlier) size and fold nothing since 0.40.0: the places
   rail has no width and no fold. Neither key is deleted, so a return to
   0.39 finds its sidebar as it was. `restore-previous-build.test.ts` boots from
-  a folded sidebar 320 wide and finds the rail at 64px with both keys untouched.
+  a folded sidebar 320 wide and finds the sidebar at 232px with both keys untouched.
 - The Skills feature is removed in 0.31.0, with the `<project-root>/.kay/skills`
   read. Skill files in a project folder are no longer scanned or run. The
   `skills` tables stay in the database so a downgrade still finds them.

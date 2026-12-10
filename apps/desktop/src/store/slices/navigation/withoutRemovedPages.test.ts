@@ -71,6 +71,20 @@ describe('withoutRemovedPages', () => {
     expect(next.place).toEqual(stored.place);
   });
 
+  it('opens Settings, Lead and workflows in place of a stored Workflows page', () => {
+    const stored: Location = JSON.parse(
+      JSON.stringify({ ...storedAt({ lens: 'context' }), studio: { kind: 'workflow' } }),
+    );
+
+    const next = withoutRemovedPages({ location: stored });
+
+    expect(next.studio).toEqual({
+      kind: 'settings',
+      focus: { scope: 'workspace', section: 'workflows' },
+    });
+    expect(next.place).toEqual(stored.place);
+  });
+
   it.each([
     {
       studio: { kind: 'settings', focus: { scope: 'providers', provider: 'codex' } },

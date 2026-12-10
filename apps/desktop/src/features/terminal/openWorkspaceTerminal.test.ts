@@ -96,22 +96,6 @@ describe('openWorkspaceTerminal', () => {
     expect(useAppStore.getState().drawer?.kind).toBe('browser');
   });
 
-  it('shows a new terminal on the Terminal page when it opens there', async () => {
-    const { openWorkspaceTerminal } = await import('./openWorkspaceTerminal');
-    useAppStore.setState({ currentSessionId: null });
-    useAppStore
-      .getState()
-      .navigate({ studio: { kind: 'terminal', terminalId: null, sessionId: null } });
-
-    await openWorkspaceTerminal({ workspaceId: WORKSPACE_ID, isFresh: true });
-
-    const [tab] = Object.values(useAppStore.getState().terminalTabs).flat();
-    const studio = useAppStore.getState().appStudio;
-    expect(studio?.kind === 'terminal' ? studio.terminalId : null).toBe(tab?.id);
-    expect(useAppStore.getState().terminalSelection?.terminalId).toBe(tab?.id);
-    expect(useAppStore.getState().drawer).toBeNull();
-  });
-
   it('makes the reused tab the active one when its folder is opened again', async () => {
     const { openWorkspaceTerminalAt } = await import('./openWorkspaceTerminalAt');
     const { terminalOwnerKey, workspaceTerminalOwner } =

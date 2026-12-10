@@ -4,14 +4,7 @@ import type { SettingsPageScope, SettingsScopeChange } from '../../settingsFocus
 import { APP_SECTIONS, IPHONE_SECTION_ID, appSectionOf, type AppSection } from './appSections';
 import { PERMISSIONS_SECTION_ID } from '../../../permissions/openPermissionSettings';
 import type { RailSubtitles } from './railSubtitles';
-import { NAMES } from '../../../../shared/utils/names';
-import { RUN_DEFAULTS_SECTION } from '../../openRunDefaults';
-import {
-  RUN_DEFAULTS_SEARCH_ALIASES,
-  WORKSPACE_PAGES,
-  workspacePageOf,
-  type WorkspacePage,
-} from './workspacePages';
+import { WORKSPACE_PAGES, workspacePageOf, type WorkspacePage } from './workspacePages';
 
 type Concept = keyof typeof CONCEPT_ICONS;
 
@@ -26,7 +19,6 @@ type SettingsPage = {
   readonly attention: SettingsAttention | null;
   readonly target: SettingsScopeChange;
   readonly isHidden?: boolean;
-  readonly isLink?: boolean;
   readonly searchAliases?: ReadonlyArray<string>;
 };
 
@@ -128,15 +120,6 @@ const appGroup = ({
   })),
 });
 
-const RUN_DEFAULTS_REDIRECT: SettingsPage = {
-  key: `workspace:${RUN_DEFAULTS_SECTION}`,
-  label: NAMES.runDefaultsInWorkflows,
-  attention: null,
-  target: { scope: 'workspace', section: RUN_DEFAULTS_SECTION },
-  isLink: true,
-  searchAliases: RUN_DEFAULTS_SEARCH_ALIASES,
-};
-
 const workspacePagesOf = ({ status }: Pick<Params, 'status'>): ReadonlyArray<SettingsPage> => [
   ...WORKSPACE_PAGES.map((page): SettingsPage => ({
     key: `workspace:${page.id}`,
@@ -145,7 +128,6 @@ const workspacePagesOf = ({ status }: Pick<Params, 'status'>): ReadonlyArray<Set
     target: { scope: 'workspace', section: page.id },
     searchAliases: page.searchAliases,
   })),
-  RUN_DEFAULTS_REDIRECT,
 ];
 
 const workspaceGroup = ({ status, workspaceName }: Params): SettingsGroup => ({

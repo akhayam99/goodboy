@@ -1,4 +1,6 @@
-import { Sparkline, formatUsd } from '@goodboy/ui';
+import { Button, Sparkline, formatUsd } from '@goodboy/ui';
+import { actionIntentOf } from '../../../actions/actionIntentOf';
+import { openImpactStudio } from '../../../impact/openImpactStudio';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { HOME_WIDGETS, type WidgetSize } from '../../grid/homeWidgets';
 import { useDailySpend } from '../../hooks/useDailySpend';
@@ -13,6 +15,8 @@ type Props = {
   readonly facts: HomeFacts;
   readonly size: WidgetSize;
 };
+
+const OPEN_VERB = 'Open Impact';
 
 const SPENDERS_BY_SIZE = { S: 0, M: 2, L: 5 } as const satisfies Record<WidgetSize, number>;
 
@@ -35,7 +39,24 @@ export const Spend = ({ facts, size }: Props) => {
   const topUsd = spend.spenders[0]?.usd ?? 0;
   const today = <HeroNumber value={formatUsd(spend.todayUsd)} unit="today" />;
   return (
-    <WidgetCard id="spend" title={HOME_WIDGETS.spend.title} icon={CONCEPT_ICONS.budget}>
+    <WidgetCard
+      id="spend"
+      title={HOME_WIDGETS.spend.title}
+      icon={CONCEPT_ICONS.budget}
+      footer={
+        facts.isLoading ? undefined : (
+          <Button
+            size="xs"
+            variant="quiet"
+            intent={actionIntentOf({ verb: OPEN_VERB })}
+            isFlush
+            onClick={() => openImpactStudio({})}
+          >
+            {OPEN_VERB}
+          </Button>
+        )
+      }
+    >
       {facts.isLoading ? (
         <WidgetSkeleton label="Loading spend" />
       ) : spend.weekUsd === 0 ? (

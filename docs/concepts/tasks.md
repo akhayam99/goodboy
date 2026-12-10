@@ -20,8 +20,8 @@ and scene ids say `inbox`.
 - A record is new when it was first seen after the look the visit began with
   (`arrivedKeysOf`); the first visit marks nothing. The stamps live in
   `taskArrivalsStorage` (the `taskArrivals` slice), and the sidebar door reads
-  `taskNewKeys`, filled by every `useInboxRecords` caller, so nothing is fetched
-  for it.
+  `taskNewKeys` (and Home `taskNewRows`), filled by every `useInboxRecords`
+  caller, so nothing is fetched for it.
 - `taskGroupsOf` groups by source, by source and status word, by project or not
   at all, largest group first and newest first inside. A status group heads
   with the tool's mark and the status word, and its list is named by both

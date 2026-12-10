@@ -1,4 +1,5 @@
 import type { Session } from '@goodboy/types';
+import { useRegionName } from '../../../../shared/hooks/useRegionName';
 import { LapPublishNotice } from './ProjectMountRows/LapPublishNotice';
 import { MountNotices } from './MountNotices';
 import type { OverviewNoticesView } from './useOverviewNotices';
@@ -9,11 +10,12 @@ type Props = {
 };
 
 export const OverviewNotices = ({ session, view }: Props) => {
+  const regionName = useRegionName({ name: 'Notices' });
   const sessionId = session.id;
 
   return (
     <section
-      aria-label="Notices"
+      aria-label={regionName}
       data-overview-notices=""
       className="flex min-w-0 flex-col gap-tight empty:hidden"
     >

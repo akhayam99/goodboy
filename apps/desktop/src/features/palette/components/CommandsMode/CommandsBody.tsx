@@ -36,6 +36,8 @@ import { useIsScopeLoaded } from './useIsScopeLoaded';
 import { useCommandVerbs } from './useCommandVerbs';
 import { useScopeInfo } from './useScopeInfo';
 import { VerbConfirm } from './VerbConfirm';
+import { canOpenEntryActions } from './canOpenEntryActions';
+import { openEntryBeside } from './openEntryBeside';
 
 type Props = PaletteModeProps & {
   readonly palette: SessionPalette | null;
@@ -51,9 +53,6 @@ const REGISTRY_LENS_KEYS: ReadonlySet<string> = new Set(['lens:review', 'lens:fi
 
 const confirmOf = (entry: PaletteEntry): ActionConfirm | null =>
   entry.confirm ?? entry.action?.confirm ?? null;
-
-const isCaretAtEnd = (input: HTMLInputElement): boolean =>
-  input.selectionStart === input.value.length && input.selectionEnd === input.value.length;
 
 export const CommandsBody = ({
   query,
@@ -388,6 +387,9 @@ export const CommandsBody = ({
           finish(allChoice);
           return;
         }
+        if (event.altKey && openEntryBeside({ entry: selected?.item ?? null, onClose })) {
+          return;
+        }
         if (selected !== null) {
           activate(selected.item);
         }
@@ -406,18 +408,13 @@ export const CommandsBody = ({
         onClose();
         return;
       case 'ArrowRight': {
-        if (level !== null || selected === null) {
-          return;
+        if (
+          selected !== null &&
+          canOpenEntryActions({ level, entry: selected.item, input: event.currentTarget })
+        ) {
+          event.preventDefault();
+          openActions(selected.item);
         }
-        if (!isCaretAtEnd(event.currentTarget)) {
-          return;
-        }
-        const opensLevel = selected.item.level !== undefined;
-        if (!opensLevel && (selected.item.target === undefined || selected.item.kind === 'verb')) {
-          return;
-        }
-        event.preventDefault();
-        openActions(selected.item);
         return;
       }
       case 'ArrowLeft':

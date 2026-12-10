@@ -53,10 +53,10 @@ export const chipDecisionOf = ({ view, now }: Params): ChipDecision | null => {
     return { key: `offered:${view.app}:${view.startedAt}`, canClose: true };
   }
   if (view.kind === 'soon' || view.kind === 'countdown') {
-    return { key: `${view.kind}:${view.start}`, canClose: true };
+    return { key: `${view.kind}:${view.start}`, canClose: true, isReminder: true };
   }
   if (view.kind === 'check-link') {
-    return { key: `check-link:${view.title}`, canClose: true };
+    return { key: `check-link:${view.title}`, canClose: true, isReminder: true };
   }
   return null;
 };

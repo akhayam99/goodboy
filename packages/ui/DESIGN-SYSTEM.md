@@ -315,7 +315,7 @@ state is a `StateDot` or a glyph in a 16px column.
   (`{ label: 'Show all', onToggle }`), the quiet fold word right after the
   count, so the total is said once on the label and the foot carries no number;
   an `action` (one visible control,
-  such as the `Open session` arrow on a Terminal page group) sits at the end of
+  such as an `Open session` arrow on a group) sits at the end of
   the heading row; a
   grouped grid (`isGrouped`) spaces its groups 32px apart, never with a divider.
   The label is level 2 (`text-heading`, 14/600, foreground) on a 20px row with
@@ -670,30 +670,31 @@ Browser address row and tab list, a studio band) uses the same token, so the
 row grid of a page follows from it. `paneRhythm.test.ts` holds the edges, the
 gaps and the first row.
 
-The places rail has one icon column: `ShellRail` centers every item, so New,
-the places and Settings share one axis at either width. The places sit in one column
-at one gap, with no break and never a line: every day, reference (muted) and set up,
-where set up is pinned at the foot.
-An item's tooltip is its name and its one-sentence meaning.
-`places-rail.test.tsx` reads the order and the width in the `r4-column-dark`
-and `r4-column-light` scenes, and with a sidebar fold an older window saved.
+The sidebar is `ShellRail` in its `sidebar` form: one fixed 232px column of rows
+(`SidebarRow`, 32px, the icon, the name, one mark at the end), sectioned by
+`SidebarSection` (an `Eyebrow`, never a line). The places sit at one gap. An item's
+tooltip is its name and its one-sentence meaning. A pinned session is a `PinnedRow`:
+the `StatusMark` of its state and a readable title that truncates; the open one is
+selected, and an unpinned open one is italic as a guest. The rows draw their hover,
+selection and motion once, from `SelectableRow`; a feature never adds a transition
+class to them. `places-rail.test.tsx` reads the order and the width in the
+`r4-column-dark` and `r4-column-light` scenes.
 
-The foot of the rail is Accounts, Settings and Help (each with its word). Help
-is a `ShellRailItem` whose glyph (`RailSignature`) is a 32px `BrandTile` with no ring,
-plate, border, glow or gradient. It opens a menu of Guide, What's new, Keyboard
-shortcuts and Report a bug. It is the same in both themes and never inverted. An
-unread release adds the `unread` `StatusDot` on its corner. The dog sits in the
-item's tile, so it lines up with the icons above; the rail pads its foot by
-`SHELL_RAIL_FOOT_PX` (`SHELL_GUTTER_PX`, the inset under the content sheet, plus
-`SHELL_RAIL_EDGE_PX`), so the tile ends 4px above the sheet's bottom edge, and the
-rail's `gap` spaces it from Settings. An update adds one more `ShellRailItem`
-above Help and never replaces it: `tint="primary"` paints the tile
-`primary-subtle` with `primary` text and word (`danger` on `danger-subtle` when it
-failed), `isEdged` adds a `primary-edge` ring once the update is ready, and the
-`ring` mark draws the download as a fill around the tile with the percent as its
-word. The card it opens goes to the right of the rail through `placeFloating`,
-12px inside the window. `useRailFootEffects` holds the restart-when-idle and the
-onboarding re-read. `rail-foot-*` scenes show the rest state and the six update states.
+The foot of the sidebar is Accounts, Settings, an Update row while one waits, and the
+profile row. The profile row is a `ShellRailItem` with the neutral `CircleUser`
+glyph and the name the user typed, or **Set name**; never initials, never the brand
+mark. It opens a menu with the name field, Guide, What's new, Keyboard shortcuts and
+Report a bug. An unread release adds the `unread` `StatusDot` at its end. The sidebar
+pads its foot by `SHELL_RAIL_FOOT_PX` (`SHELL_GUTTER_PX`, the inset under the
+content sheet, plus `SHELL_RAIL_EDGE_PX`). An update adds one more `ShellRailItem`
+above the profile row and never replaces it: `tint="primary"` paints the row
+`primary-subtle` with `primary` text (`danger` on `danger-subtle` when it failed),
+`isEdged` adds a `primary-edge` ring once the update is ready, and the `ring` mark
+shows the download percent at the row's end. The card it opens goes to the right of
+the sidebar through `placeFloating`, 12px inside the window. `useRailFootEffects`
+holds the restart-when-idle and the onboarding re-read. `rail-foot-*` scenes show
+the rest state and the six update states. The sidebar never resizes and saves no
+width; one top bar toggle hides it.
 
 A stat card holds its label to two lines (`line-clamp-2`), pins the figure to
 the bottom of the card with `mt-auto`, and puts the delta and the hint on their
@@ -1037,6 +1038,17 @@ size and is not an icon here. A row, one line or a menu row, is 24, 28, 32, 36,
 40 or 48px high, and a resized row keeps its hover and focus states
 (`ROW_INTERACTIVE`). `row-heights-on-the-scale.test.ts` fails on a height between
 22 and 48px that is not on that list.
+
+### Usage gauge
+
+`UsageGauge` (`packages/ui/src/components/UsageGauge.tsx`) is the one reading of
+how much of a provider window is used: a 16px ring filled clockwise from the top
+and one `text-chip` number, with the provider name from the `chrome-wide` tier
+of the top bar. The ring and the number stay neutral, turn warning from 80% (the
+`LIMITS_WARNING_FRACTION` of Impact) and danger when the provider is out. The
+caller passes the share, the tone, the name, the number and a label (`role="img"`,
+the tooltip); the arc eases with `--duration-base` and `--ease-enter`, and a
+caller never adds its own transition. A feature never draws its own ring.
 
 ## Gap scale
 
@@ -1414,7 +1426,7 @@ the Tailwind name `animate-pulse` (`--animate-pulse` points at it), so the
 app has one breathing animation, not two: a loading skeleton and a running
 sign share the same period and dip, and the surface they sit on says which
 one it is. Transition keyframes (`reveal-fade`, `fade-in`, `history-arrive`,
-`nav-step-in`, `nav-step-in-back`, `pane-in`, `pane-out`, `item-out`, `studio-in`, `studio-out`, `studio-body-in`,
+`nav-step-in`, `nav-step-in-back`, `pane-in`, `pane-out`, `item-out`, `toast-in`, `toast-fade`, `toast-fade-out`, `studio-in`, `studio-out`, `studio-body-in`,
 `layer-in`, `layer-out`, `drawer-fade-out`, `drawer-overlay-in`,
 `drawer-overlay-out`, `drawer-dock-in`, `drawer-dock-out`, `drawer-swap`, `trail-crumb-in`, `crumb-menu-in`, `mark-pop`,
 `popover-in`, `popover-out`, `fold-fade-in`, `fold-fade-out`, `wizard-fade-in`,
@@ -1472,6 +1484,7 @@ control still hovers like the rest.
 | A level or a tab swaps                    | `PaneSwap`                              | `pane-in` and `pane-out`, the leaving layer held for `DURATION_QUICK_MS`.                                                                                                                                                                                                                                                        |
 | A drawer or its column opens              | `DrawerColumn`, `DrawerFrame`           | width in `--duration-base`, content fades in `--duration-quick` after one `--delay-step`.                                                                                                                                                                                                                                        |
 | A row enters or leaves a list             | `ListItemMotion`                        | `pane-in` and `item-out` with a row collapse in `--duration-base`.                                                                                                                                                                                                                                                               |
+| A toast enters or leaves the stack        | `ToastItemMotion`                       | `toast-in` from the corner in `--duration-slow`; a leaver fades in `item-out` (`--duration-quick`), then its row collapses in `--duration-base`, so the others glide to their new place. Reduced motion fades the card in and out in `--duration-quick` and moves nothing.                                                       |
 | A control is hovered or pressed           | `Button`, `IconButton` (`PRESS_MOTION`) | colors ease in `--duration-quick`; pressed scales to 97%.                                                                                                                                                                                                                                                                        |
 
 A new surface gets its motion by being built from one of these. A popover is an
@@ -1609,10 +1622,9 @@ label loses characters before a count disappears.
 
 **The top bar's left edge belongs to the window.** Its left zone starts at
 `--titlebar-inset`, which clears the macOS traffic lights. `AppTopBar` starts
-with Sessions and Repositories. It holds no sidebar toggle:
-`App.tsx` supplies the places rail through `AppShell.leftRail`, with no fold
-control. `ShellRail` owns its width through `shellRailGeometry`, 64px or 44px
-under 1100px (see [The left column](design/layout.md#the-left-column)).
+with the sidebar toggle and Repositories. `App.tsx` supplies the sidebar through
+`AppShell.leftRail`, with no fold layers. `ShellRail` owns its width through `shellRailGeometry`, 232px for the sidebar
+(see [The left column](design/layout.md#the-left-column)).
 
 **Every dock panel starts with one head.** `DockPanelHead` is 40px (`h-10 px-2 pt-2`):
 title or tab strip, at most two icon actions, a menu, and Close last. The whole head

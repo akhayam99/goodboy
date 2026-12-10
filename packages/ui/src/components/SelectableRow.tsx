@@ -1,6 +1,6 @@
 import { OptionalTooltip } from './OptionalTooltip';
 import type { TooltipSide } from './Tooltip';
-import type { AriaAttributes, ReactNode } from 'react';
+import type { AriaAttributes, MouseEvent, PointerEvent, ReactNode } from 'react';
 import { cn } from '../cn';
 import { ROW_INTERACTIVE } from '../rowInteractive';
 import { SELECTED_ROW_CLASSES } from '../selectedRow';
@@ -11,6 +11,8 @@ export type SelectableRowProps = {
   readonly selected: boolean;
   readonly children: ReactNode;
   readonly onClick?: () => void;
+  readonly onClickEvent?: (event: MouseEvent<HTMLButtonElement>) => void;
+  readonly onPointerDown?: (event: PointerEvent<HTMLButtonElement>) => void;
   readonly ariaCurrent?: AriaAttributes['aria-current'];
   readonly ariaLabel?: string;
   readonly title?: string;
@@ -25,6 +27,8 @@ export type SelectableRowProps = {
   readonly tabIndex?: number;
   readonly className?: string;
   readonly selectedIconTone?: Tone;
+  readonly ariaHasPopup?: 'dialog' | 'menu';
+  readonly dataAttributes?: Readonly<Record<`data-${string}`, string | boolean | undefined>>;
 };
 
 const ROW_CLASSES = cn(
@@ -37,6 +41,8 @@ export const SelectableRow = ({
   selected,
   children,
   onClick,
+  onClickEvent,
+  onPointerDown,
   ariaCurrent,
   ariaLabel,
   title,
@@ -51,6 +57,8 @@ export const SelectableRow = ({
   tabIndex,
   className,
   selectedIconTone,
+  ariaHasPopup,
+  dataAttributes,
 }: SelectableRowProps) => {
   return (
     <OptionalTooltip content={title} shortcut={shortcut} side={tooltipSide}>
@@ -65,9 +73,12 @@ export const SelectableRow = ({
         role={role}
         aria-selected={ariaSelected}
         aria-expanded={isExpanded}
+        aria-haspopup={ariaHasPopup}
+        {...dataAttributes}
         data-icon-tone={selected && selectedIconTone !== undefined ? selectedIconTone : undefined}
         tabIndex={tabIndex}
-        onClick={onClick}
+        onClick={onClickEvent ?? onClick}
+        onPointerDown={onPointerDown}
         className={cn(
           ROW_CLASSES,
           selected &&

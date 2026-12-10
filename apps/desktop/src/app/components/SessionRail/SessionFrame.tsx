@@ -1,7 +1,8 @@
-import { useContext, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
-import { DrawerEdgeContext, ShellRailContext } from '@goodboy/ui';
+import type { ReactNode } from 'react';
+import { useContext } from 'react';
+import { ShellRailContext } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
+import { ToolbarPortal } from '../AppTopBar/HeaderTools/ToolbarPortal';
 import { SessionTools } from '../../../features/session/components/SessionTools';
 import { SessionCostChip } from '../../../features/session/components/SessionOverviewPane/SessionCostChip';
 import { ContextCardsContext } from '../../../features/session/contextCardsContext';
@@ -12,10 +13,10 @@ import { SessionHead } from '../SessionHead';
 type Props = {
   readonly session: Session;
   readonly children: ReactNode;
+  readonly isToolsShown?: boolean;
 };
 
-export const SessionFrame = ({ session, children }: Props) => {
-  const edgeHost = useContext(DrawerEdgeContext);
+export const SessionFrame = ({ session, children, isToolsShown = true }: Props) => {
   const isRailInShell = useContext(ShellRailContext);
   return (
     <SessionHeadContext.Provider value={SessionHead}>
@@ -29,13 +30,10 @@ export const SessionFrame = ({ session, children }: Props) => {
             />
           </div>
           <div className="relative h-full min-w-0 flex-1">{children}</div>
-          {isRailInShell ? null : edgeHost === null ? (
-            <SessionTools key={`tools-${session.id}`} sessionId={session.id} />
-          ) : (
-            createPortal(
-              <SessionTools key={`tools-${session.id}`} sessionId={session.id} />,
-              edgeHost,
-            )
+          {isRailInShell || !isToolsShown ? null : (
+            <ToolbarPortal>
+              <SessionTools key={`tools-${session.id}`} sessionId={session.id} />
+            </ToolbarPortal>
           )}
         </div>
       </ContextCardsContext.Provider>

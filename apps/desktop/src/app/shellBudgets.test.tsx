@@ -10,7 +10,6 @@ vi.mock('@tauri-apps/plugin-dialog', () => ({ open: vi.fn() }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, render, renderHook } from '@testing-library/react';
-import { DrawerEdgeContext } from '@goodboy/ui';
 import { brandId, type Agent, type AgentId, type Session, type SessionId } from '@goodboy/types';
 import { nextSessionId, nextWorkspaceId } from '@goodboy/types/testing';
 import {
@@ -38,6 +37,7 @@ import { BrowserPane } from '../features/browser/components/BrowserPane';
 import { useBrowserPage } from '../features/browser/hooks/useBrowserPage';
 import { selectBrowserTabCount } from '../store/slices/browser/selectBrowserTabCount';
 import type { BrowserTabFacts } from '../features/browser/types';
+import { ToolbarSlotContext } from './components/AppTopBar/HeaderTools/toolbarSlotContext';
 import { ShellToolRail } from './components/ShellToolRail';
 import { SHELL_BUDGETS } from './shellBudgets';
 
@@ -165,7 +165,7 @@ describe('the always-on shell stays inside its budget', () => {
   });
 });
 
-describe('the tool rail with the drawer edge shown stays inside its budget', () => {
+describe('the tools in the header slot stay inside their budget', () => {
   let edge: HTMLDivElement;
 
   beforeEach(() => {
@@ -174,19 +174,19 @@ describe('the tool rail with the drawer edge shown stays inside its budget', () 
     edge = document.createElement('div');
     document.body.append(edge);
     render(
-      <DrawerEdgeContext.Provider value={edge}>
+      <ToolbarSlotContext.Provider value={{ element: edge }}>
         <ShellToolRail />
-      </DrawerEdgeContext.Provider>,
+      </ToolbarSlotContext.Provider>,
     );
   });
 
-  it('mounts the session tools once with the drawer edge shown', () => {
+  it('mounts the session tools once in the header slot', () => {
     expect(document.querySelectorAll('[data-testid="session-tools"]').length).toBe(
       SHELL_BUDGETS.sessionToolsTreesMounted,
     );
   });
 
-  it('draws the one tree in the drawer rail and leaves no seat behind in the page', () => {
+  it('draws the one tree in the header slot and leaves no seat behind in the page', () => {
     expect(edge.querySelectorAll('[data-testid="session-tools"]').length).toBe(1);
     expect(document.querySelectorAll('[data-slot="tool-rail-seat"]').length).toBe(0);
   });

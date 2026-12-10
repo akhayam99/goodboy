@@ -50,7 +50,6 @@ const actionsOf = ({ open }: ActionsParams): ColumnActions => ({
   openNewChat: open,
   openConnections: open,
   openCalendar: open,
-  openMonitoring: open,
   openImpact: open,
   openSettings: open,
   openChangelog: open,

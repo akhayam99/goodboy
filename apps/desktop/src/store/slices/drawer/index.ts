@@ -3,6 +3,7 @@ import { clearDrawer } from './clearDrawer';
 import { closeDrawer } from './closeDrawer';
 import { closeDrawerEntry } from './closeDrawerEntry';
 import { focusDrawerPanel } from './focusDrawerPanel';
+import { maximizeDock } from './dockMaximize/maximizeDock';
 import { moveDockPanel } from './moveDockPanel';
 import { resetDockGrid } from './dockGridMemory/resetDockGrid';
 import { openDockTool } from './openDockTool';
@@ -12,6 +13,7 @@ import { rememberDockGrid } from './dockGridMemory/rememberDockGrid';
 import { resizeDockBottom } from './resizeDockBottom';
 import { resizeDockColumn } from './resizeDockColumn';
 import { resizeDockRow } from './resizeDockRow';
+import { restoreDock } from './dockMaximize/restoreDock';
 import { toggleDrawer } from './toggleDrawer';
 import type { SliceDeps } from '../../slice-types';
 
@@ -28,6 +30,8 @@ export const createDrawerSlice = ({ set, get }: SliceDeps) => {
     resizeDockBottom: resizeDockBottom({ set }),
     resizeDockColumn: resizeDockColumn({ set }),
     resizeDockRow: resizeDockRow({ set }),
+    maximizeDock: maximizeDock({ set }),
+    restoreDock: restoreDock({ set }),
     moveDockPanel: moveDockPanel({ set, get }),
     resetDockGrid: resetDockGrid({ set, get }),
     recallDockGrid: recallDockGrid({ set, get }),

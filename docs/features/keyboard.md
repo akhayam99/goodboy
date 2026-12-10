@@ -16,15 +16,6 @@ Open a real login shell in the workspace folder or any linked worktree.
 - Drag a dock tab to the foot of the page to run it under the page, on any page. The preview shows the final layout before you let go, **Esc** puts everything back and **⌘Z** undoes the move. With the keyboard, focus the tab, press **Enter**, walk the targets with the arrow keys and press **Enter** again.
 - In the dock the header has one scope picker (project, then branch). **+** adds a tab in the current scope.
 
-#### The Terminal page
-
-- **Open full page** in the dock's **⋯** makes the terminal full size, with every terminal of the workspace beside it. **Show beside** puts it back on the same tab, and so does Back.
-- It says **No terminal yet** until you open one.
-- Terminals are grouped by session. One line per worktree shows the project, the branch and a dot while a shell runs a process.
-- The line names the command that runs. When it ends, the line says it passed, or that it failed with its exit code.
-- Each worktree shows its terminals as tabs with a **+** to add one.
-- A session you archive keeps its shells, in an **Archived sessions** group under the live ones. **Close all** asks first.
-
 In a terminal on a Mac, **⌘←** and **⌘→** jump to the start and end of the line. **⌥←** and **⌥→** move by word. **⌘⌫** clears to the start of the line. **⌥⌫** deletes the word before the cursor. Accented letters type and move one column at a time. A shell that sets its own language keeps it.
 
 A terminal stays alive when you switch tabs or move it between the dock and the page. Nothing replays, and a tab you left keeps receiving output. A suggestion, an error or a command that ended with the app shows over the top of the terminal. The terminal never changes size while you type. Text uses JetBrains Mono, which ships with the app. If text still looks broken, turn on **Settings › This Mac › Editor, terminal, git › Built-in terminal › Simple drawing**. It draws text without the graphics card.
@@ -34,7 +25,7 @@ The exit status comes from a small hook a zsh terminal adds when it starts. Your
 #### The tab strip
 
 - **Change folder** is disabled while a command runs. It clears what is typed on the prompt, then types `cd`.
-- The **⋯** menu holds **Send last output**, **Copy worktree path** and **Open session**. In the dock it also holds **Open full page**. A folder with no session has a quiet **Copy folder path** instead.
+- The **⋯** menu holds **Send last output**, **Copy worktree path** and **Open session**. A folder with no session has a quiet **Copy folder path** instead.
 - **Send last output** attaches the end of the tab's scrollback to the session's composer. It is sent only when you send.
 - Selecting text in a terminal shows **Add to message**, which attaches just the selection the same way.
 - Each terminal tab starts with a status dot. Hover a tab to see what runs, the folder, the branch and its ports. A click on a port opens localhost in the session's browser, **⌘-click** in your own. Only TCP ports are detected.
@@ -182,9 +173,11 @@ The menu bar keys, the message keys, **Esc**, plain list keys and the digit rows
 - While an agent runs and nothing else is open, **Esc** twice stops it. The first press says "Esc again to stop" beside the Stop button for three seconds. In Chat and Ask, **Esc** twice in the box stops the reply the same way, and **Send** is back. A changed stop key works there too.
 - In a session, **Esc** in a box with text leaves the box and keeps your text. A further **Esc** closes the panel on the right, then does what the back row above the page does. On the Overview it does nothing.
 - **⌘⇧W** closes the panel that has the focus, even with the keyboard in a terminal. With the page focused it closes the panel on the right. Off macOS it is **Ctrl+F4**.
+- **⌘⇧Enter** maximizes the panel that has the focus, and restores it on the next press. It is in the View menu.
 - **Tab** reaches the head of a panel. **Enter** or **Space** lifts it, the arrow keys walk the places in screen order and read each one aloud, **Enter** drops it there and **Esc** cancels. **⇧Enter** on a tab of a cell lifts that tool alone.
+- **⌘⌥←** and **⌘⌥→** focus the previous and next session when several sessions are open side by side. **⌘⇧W** and **⌘⇧Enter** close and maximize the session pane that has the focus.
 - **F6** moves the focus to the next panel: the page, the detail, then each open tool. **⇧F6** goes back.
-- With two tools open, **⌘K** has **Move Terminal panel…** for each one. It lists only the places that keep the page its room. **Reset panel layout** puts every panel back where it opens, with **Undo** in the toast.
+- With two tools open, **⌘K** has **Move Terminal panel…** for each one. It lists only the places that keep the page its room. **Reset panel layout** is always there. It shows the sidebar and puts every panel back where it opens, with **Undo** in the toast.
 
 #### The Mac menu bar
 
@@ -265,8 +258,6 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 - In a session the browser holds that session's tabs. On the Board, Home, Calendar and every other page it holds the workspace's own tabs, one set per workspace, kept across a restart. Opening a session never closes them, and they are back when you leave it.
 - No agent sees a workspace tab. **Select an element** stays off there, since no Lead takes it.
 - In a narrow window the right rail keeps its icons only, with the names in the tooltips. The Browser then opens over the page, behind a veil. A click on the veil or **⌘⇧W** closes it.
-- **Open full page** makes it full size on the Browser page. Its row holds the pins of each project, the workspace's tabs behind **Workspace**, then every session's tabs behind the session's name. Click a name to fold its tabs, and the name keeps their count. **Show beside**, last in the row, puts it back. The page never reloads, so a half-typed form stays.
-- Pick a tab on the Browser page to show it there. The trail at the top goes back to its session.
 
 #### The address bar
 
@@ -279,7 +270,7 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 - Type a word to find a tab of any session, a project pin or a page this session visited. Words are never searched on the web.
 - Type the path of a local page, image or PDF, like `~/harborline/plan.html`, to open it in a tab. Reload reads the file again. The page reads only the files in its folder and the folders under it. A missing file, a folder or another kind of file says why under the address. A link or a page never opens a local file.
 - While a page loads, Reload becomes **Stop**. A page that never finishes says so after 30 seconds. **Back** and **Forward** turn off when there is nothing behind or ahead.
-- The arrow beside the address opens the page menu: **Add to message**, **Pin** or **Unpin**, **Clear browser data**, This tab and Develop. This tab holds Copy address, Duplicate, Open in your browser and Close tab. Develop holds the widths and, on macOS, **Inspect in Safari** and **Show site data**. **Open full page** sits in the pane's head.
+- The arrow beside the address opens the page menu: **Add to message**, **Pin** or **Unpin**, **Clear browser data**, This tab and Develop. This tab holds Copy address, Duplicate, Open in your browser and Close tab. Develop holds the widths and, on macOS, **Inspect in Safari** and **Show site data**.
 
 #### Clear the cache or a site
 
@@ -306,7 +297,7 @@ Open your dev server, a port or a link beside the session or on a page of its ow
 
 #### Point at part of a page
 
-- **Select an element**, the button before Console in the pane and on the Browser page, or **⌘⇧C** turns the pointer into a crosshair, and the page says "Select an element".
+- **Select an element**, the button before Console in the pane, or **⌘⇧C** turns the pointer into a crosshair, and the page says "Select an element".
 - The part under the pointer gets an outline with its name and size. On your dev server the name is the component.
 - Click it and the message box opens under the address row, addressed to the Lead of the tab's session. **⇧-click** adds more parts, up to four.
 - Type a note, attach files and choose the model, then press **Send** or **Enter**. The Lead gets the parts and the note, and you stay on the page. **Esc** leaves and sends nothing.
@@ -337,7 +328,7 @@ The find bar sits under the address row, on the right. It says **No match** or t
 
 #### Console
 
-**Console** or **⌘⇧J** opens the console in a dock beside the page: below it in the Browser pane, right of it on the Browser page. The same button or key closes it, and so does **Esc** while you are in the dock or on the button. Esc inside the page itself stays with the page. The icon in the dock's head moves it to the other side, and its edge drags to resize it. Each place keeps its own side and size. In a narrow pane the dock always sits below.
+**Console** or **⌘⇧J** opens the console in a dock beside the page: below it in the Browser pane. The same button or key closes it, and so does **Esc** while you are in the dock or on the button. Esc inside the page itself stays with the page. The icon in the dock's head moves it to the other side, and its edge drags to resize it. Each place keeps its own side and size. In a narrow pane the dock always sits below.
 
 **Console** lists what the page logged, with its errors, and **Network** the requests. It starts over at every load. **Clear** empties the list you see, and **Send to** the agent puts the log and the failed requests on the message box as one file you can remove.
 
@@ -367,13 +358,12 @@ Each error shows once, with how many times it happened, when first and when last
 This part is for contributors and agents who change the feature.
 
 - Find bar: one `FindBar` primitive in `packages/ui` (pill, field, `findSummaryOf` count, previous, next, close, `popover-in` on mount, three placements: `window`, `pane`, `inline`) serves three hosts. The page is `FindSession`, with state in `store/slices/search-index`: `openViewFind`, `typeViewFind`, `stepViewFind`, `stopViewFind`. The terminal is `TerminalFindBar`. The Browser is `BrowserFindBar` with `useFindInPage`. `find.view` goes to `useFindShortcut`: a focused terminal keeps it, then the topmost `useFindClaim` (the Browser), else `openViewFind`. `findStepKey` reads `find.next` and `find.previous` in the Browser and terminal fields, and `FindInViewController` registers them only while a page bar is open. `browser_find` returns `isFound`, `count` and `index` from `window.find` and a text count of the visible page (`find.rs`). `findRouting.test.tsx` and `FindInViewController.test.tsx` cover the routing and the bar.
-- Terminal dock: ``⌃` `` (`terminal.studio`) runs `toggleTerminalDock` and passes `shouldFocusFirst`: an open Terminal without the focus gets it, a focused one closes. Off a session page it opens `openWorkspaceTerminal`, a drawer with `sessionId: null`. `openTerminalOnPage` and `dockTerminalPage` move between dock and page, `dockEmptyTerminalPage` docks a terminal from the empty page, and [terminal.md](../navigation/terminal.md) owns the Terminal page.
+- Terminal dock: ``⌃` `` (`terminal.studio`) runs `toggleTerminalDock` and passes `shouldFocusFirst`: an open Terminal without the focus gets it, a focused one closes. Off a session page it opens `openWorkspaceTerminal`, a drawer with `sessionId: null`. [terminal.md](../navigation/terminal.md) owns the Terminal panel.
 - Tools: no shortcut id switches a face: `session.desk` is gone from the registry and the menu, and a saved override for it is dropped (`overrides.test.ts`). `closeCurrentLevel` (⌘W) closes the tool in front before it goes up.
 - Moving a panel: `DockPanelHead` is focusable (`Move {title}`) and lifts through `DockDragSource.onLift`. `useDockDrag.lift` starts the drag, `useDockDragKeys` walks and drops, `dockZoneStepOf` orders the cards, and `DockGrid` keeps the `data-dock-note` live region. `moveShellPanel` focuses the moved head with `focusPanelHead`. `useDockDragKeys.test.ts`, `DockGridKeys.test.tsx` and `shellFocus.test.ts` cover each key.
-- Archived sessions group: `terminalGroups` and `CloseGroupButton` build the group and its **Close all**.
 - Process on a tab: `terminal_list_live` returns `foregroundCommand`, shaped by `foregroundLabelOf`. `terminalCommandOf` is the fallback.
 - Terminal size: one tab has one PTY size, so a tab never shows in two panes. `createTerminalDriver` sends sizes through `createResizeQueue`, one `terminal_resize` at a time. It skips a size the PTY already has. It drops a measure that a newer one replaced while a call ran. A resize that lands before the PTY opens fails with `not_open`, so the fit after the first output sends the size again.
-- Exit status: `terminal_shell_hook.rs` writes zsh startup files under the app data `shell-integration/zsh` and points `ZDOTDIR` there. They source the user's own files. The hook runs under `emulate -L zsh`, appends to `precmd_functions` and `preexec_functions` and survives `setopt nounset`. Preexec keeps the command line, precmd prints `ESC ] 633;D;<code>;<command> BEL`. `terminal_exit_mark.rs` reads the mark, `terminal_list_live` returns `lastExitCode` and `lastExitCommand`, `terminalActivityOf` words the row from them and never from typed keys. The setting is `terminal.exitStatus`, read by Rust when a terminal opens; only `false` turns it off.
+- Exit status: `terminal_shell_hook.rs` writes zsh startup files under the app data `shell-integration/zsh` and points `ZDOTDIR` there. They source the user's own files. The hook runs under `emulate -L zsh`, appends to `precmd_functions` and `preexec_functions` and survives `setopt nounset`. Preexec keeps the command line, precmd prints `ESC ] 633;D;<code>;<command> BEL`. `terminal_exit_mark.rs` reads the mark, `terminal_list_live` returns `lastExitCode` and `lastExitCommand`, the status never comes from typed keys. The setting is `terminal.exitStatus`, read by Rust when a terminal opens; only `false` turns it off.
 - Terminal kept alive: `TerminalPane` passes `isKeptAlive`. `terminalInstanceCache` then keeps one `TerminalInstance` per terminal id. A tab switch moves its host element into the new container. `attach` fits and refreshes the atlas, and no snapshot is read.
 - The instance keeps its output and exit listeners while detached. `TerminalPane` sweeps the cache against `liveTerminalIdsOf` whenever the tabs change, so a closed tab frees its terminal. A panel without `isKeptAlive`, such as the provider login, builds and disposes as before.
 - Terminal overlay: `TerminalPane` draws the open error, the ended command strip and its `lead` in an absolute stack above the panel. The drawer passes its command suggestion as `lead`. None of them changes the row count.
@@ -388,7 +378,7 @@ This part is for contributors and agents who change the feature.
 - Running agents: ⌘⌥A and ⌘⌥W both open Runs (`openToolPane`, `lens.workflows`), which opens the list of runs.
 - Reload where you are: `view.reload` runs `reloadWhereYouAre`, which picks one surface registered with `useReloadSurface` (`pickReloadSurface`). `app.reload` reloads the window. `scopedReload.test.tsx` pins both.
 - Service usage: `serviceUsageCardOf` builds the card with CPU and memory.
-- Browser: the pane is the `browser` drawer kind in `features/browser/`, and [browser.md](../browser.md#the-pane) owns the address rule, the live tabs and the overlay rule. The page is the `browser` studio kind (`BrowserStudio`), and [browser.md](../browser.md#the-page) owns its groups, its route and the view owner rule. `promoteBrowserTab` and `demoteBrowserTab` move a tab between them ([browser.md](../browser.md#moves)).
+- Browser: the pane is the `browser` drawer kind in `features/browser/`, and [browser.md](../browser.md#the-pane) owns the address rule, the live tabs and the overlay rule.
 - Browser doors: [browser.md](../browser.md#doors) owns `openInBrowser`, the click rule, the peek and the `browser.address` scope beside `ask.open`.
 - Add to message: `sendPageToAgent` reads through `browser_page_text` and queues the file for the agent `useHandOutputToAgent` names; [browser.md](../browser.md#doors) owns the rule and `browser.sendToAgent` is the key.
 - Browser console: `useConsoleEntries` pulls `browser_console_read`, and `applyConsoleRead` keeps the latest cursor. `BrowserToolsDock` places the dock, and `browserToolsDockPref` keeps its side and size per surface. `BrowserConsole` draws the console list, and `consoleAttachmentOf` the file. `NetworkTab` draws the request table (`networkRowsOf` filters it, `networkSummaryOf` writes the line under it) and `NetworkDetail` one request; `requestAttachmentOf` writes its file and `isHiddenHeader` keeps sensitive headers out of both. `consoleCounts` owns every count, the red one on Console (`BrowserToolsCapsule`) included, and `useBrowserTools` opens and closes the dock. `errorGroupsOf` groups the errors, `sourceFileOf` maps a frame to a worktree file, `ErrorsTab` draws them and `errorsAttachmentOf` writes the file. [browser.md](../browser.md#console) owns the hook, the read and the caps. `browser.console` is the key.

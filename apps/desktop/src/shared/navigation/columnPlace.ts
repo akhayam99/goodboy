@@ -4,14 +4,21 @@ import { studioPlaceOf } from './studioPlaceOf';
 
 export type ColumnDoorId = Exclude<
   DestinationId,
-  'notifications' | 'yourList' | FootDestinationId | RailDestinationId
+  | 'notifications'
+  | 'yourList'
+  | 'home'
+  | 'workflows'
+  | 'impact'
+  | FootDestinationId
+  | RailDestinationId
 >;
 
 export type ColumnPlace =
   | ColumnDoorId
+  | 'home'
+  | 'impact'
   | 'yourList'
   | 'calendarMeeting'
-  | RailDestinationId
   | 'new'
   | 'settings'
   | 'help'
@@ -22,14 +29,14 @@ export type ColumnPlace =
 type Params = {
   readonly hasSession: boolean;
   readonly isDraftShown: boolean;
-  readonly isHomeShown: boolean;
+  readonly isBoardShown: boolean;
   readonly studio: StudioKind | null;
 };
 
 export const columnPlaceOf = ({
   hasSession,
   isDraftShown,
-  isHomeShown,
+  isBoardShown,
   studio,
 }: Params): ColumnPlace => {
   if (studio !== null) {
@@ -38,10 +45,10 @@ export const columnPlaceOf = ({
   if (isDraftShown) {
     return 'new';
   }
-  if (isHomeShown) {
-    return 'home';
+  if (isBoardShown) {
+    return 'board';
   }
-  return hasSession ? null : 'board';
+  return hasSession ? null : 'home';
 };
 
 const STUDIO_OVER_SESSION: ReadonlySet<ColumnPlace> = new Set<ColumnPlace>([
@@ -51,10 +58,6 @@ const STUDIO_OVER_SESSION: ReadonlySet<ColumnPlace> = new Set<ColumnPlace>([
   'yourList',
   'calendarMeeting',
   'connections',
-  'workflows',
-  'terminal',
-  'browser',
-  'monitoring',
   'impact',
   'help',
   'notifications',

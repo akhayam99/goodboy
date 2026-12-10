@@ -9,6 +9,8 @@ vi.mock('@tauri-apps/api/event', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { brandId, type WorkspaceId } from '@goodboy/types';
+import type { InboxProvider } from '../../../features/inbox/types';
+import type { NewTaskRow } from '../../../features/inbox/newTaskRow';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -38,17 +40,37 @@ afterEach(() => {
 });
 
 type NoteParams = {
+  readonly isLoading?: boolean;
+  readonly failed?: ReadonlyArray<InboxProvider>;
   readonly workspaceId?: WorkspaceId;
   readonly forMe?: ReadonlyArray<string>;
   readonly others?: ReadonlyArray<string>;
 };
 
-const note = ({ workspaceId = WORKSPACE, forMe = [], others = [] }: NoteParams): void => {
+const rowOf = ({ key }: { readonly key: string }): NewTaskRow => ({
+  key,
+  provider: 'github',
+  identifier: key,
+  title: `Task ${key}`,
+  context: 'Harborline',
+  isError: false,
+  isOpenable: true,
+});
+
+const note = ({
+  workspaceId = WORKSPACE,
+  isLoading = false,
+  failed = [],
+  forMe = [],
+  others = [],
+}: NoteParams): void => {
   useAppStore.getState().noteTaskRecords({
     workspaceId,
+    isLoading,
+    failed,
     records: [
-      ...forMe.map((key) => ({ key, isForMe: true })),
-      ...others.map((key) => ({ key, isForMe: false })),
+      ...forMe.map((key) => ({ key, isForMe: true, row: rowOf({ key }) })),
+      ...others.map((key) => ({ key, isForMe: false, row: rowOf({ key }) })),
     ],
   });
 };
@@ -56,8 +78,11 @@ const note = ({ workspaceId = WORKSPACE, forMe = [], others = [] }: NoteParams):
 const newKeys = (workspaceId: WorkspaceId = WORKSPACE): ReadonlyArray<string> =>
   useAppStore.getState().taskNewKeys[workspaceId] ?? [];
 
+const newRows = (workspaceId: WorkspaceId = WORKSPACE): ReadonlyArray<NewTaskRow> =>
+  useAppStore.getState().taskNewRows[workspaceId] ?? [];
+
 const forgetMemory = (): void => {
-  useAppStore.setState({ taskArrivals: {}, taskNewKeys: {} });
+  useAppStore.setState({ taskArrivals: {}, taskNewKeys: {}, taskNewRows: {} });
 };
 
 describe('task arrivals', () => {
@@ -82,6 +107,7 @@ describe('task arrivals', () => {
     });
 
     expect(newKeys()).toEqual(['github:acme/ledger-core#2']);
+    expect(newRows().map((row) => row.title)).toEqual(['Task github:acme/ledger-core#2']);
   });
 
   it('clears the new ones when the page is looked at again', () => {
@@ -95,6 +121,7 @@ describe('task arrivals', () => {
     useAppStore.getState().markTasksSeen({ workspaceId: WORKSPACE });
 
     expect(newKeys()).toEqual([]);
+    expect(newRows()).toEqual([]);
   });
 
   it('keeps the first-seen stamps and the look across a reload', () => {
@@ -132,5 +159,34 @@ describe('task arrivals', () => {
     note({ forMe: ['a'] });
 
     expect(useAppStore.getState().taskArrivals).toBe(before);
+  });
+
+  it('keeps the trackers that failed and drops them once they answer', () => {
+    note({ failed: ['linear', 'sentry'] });
+    expect(useAppStore.getState().taskFeedFailed[WORKSPACE]).toEqual(['linear', 'sentry']);
+
+    note({ failed: ['sentry'] });
+    expect(useAppStore.getState().taskFeedFailed[WORKSPACE]).toEqual(['sentry']);
+
+    note({ failed: [] });
+    expect(useAppStore.getState().taskFeedFailed[WORKSPACE]).toEqual([]);
+  });
+
+  it('counts a retry of the feed for its workspace only', () => {
+    useAppStore.getState().retryTaskFeed({ workspaceId: WORKSPACE });
+    useAppStore.getState().retryTaskFeed({ workspaceId: WORKSPACE });
+
+    expect(useAppStore.getState().taskFeedRetries[WORKSPACE]).toBe(2);
+    expect(useAppStore.getState().taskFeedRetries[OTHER]).toBeUndefined();
+  });
+
+  it('says the feed is loading until it is noted as settled', () => {
+    expect(useAppStore.getState().taskFeedLoading[WORKSPACE]).toBeUndefined();
+
+    note({ isLoading: true });
+    expect(useAppStore.getState().taskFeedLoading[WORKSPACE]).toBe(true);
+
+    note({ isLoading: false });
+    expect(useAppStore.getState().taskFeedLoading[WORKSPACE]).toBe(false);
   });
 });

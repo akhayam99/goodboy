@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, waitFor } from '@testing-library/react';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   importStore,
@@ -43,43 +43,24 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-const BRANCH = 'hl/fix-duplicate-credit';
-
-const hasMonitorRow = (pid: number): boolean =>
-  document.querySelector(`[data-monitor-row="${pid}"]`) !== null;
-
 const renderScene = () => {
   const Scene = U37_MONITORING_BRANCH_SCENES['u37-monitoring-branch'];
   render(<Scene />);
 };
+
+const hasMonitorRow = (pid: number): boolean =>
+  document.querySelector(`[data-monitor-row="${pid}"]`) !== null;
 
 describe('the u37 monitoring branch scene', () => {
   it('registers the scene', () => {
     expect(MOCK_SCENES['u37-monitoring-branch']).toBeDefined();
   });
 
-  it('opens Monitoring filtered to the branch of the address', async () => {
+  it('opens the Monitoring panel with the ports of the workspace', async () => {
     renderScene();
 
     await waitFor(() => expect(hasMonitorRow(4300)).toBe(true), { timeout: 4000 });
     expect(hasMonitorRow(4100)).toBe(true);
-    expect(store.getState().appStudio).toMatchObject({
-      kind: 'monitoring',
-      target: { branch: BRANCH },
-    });
-    screen.getByRole('button', { name: `Show every port, not only ${BRANCH}` });
-  });
-
-  it('shows every port again when the chip is cleared', async () => {
-    renderScene();
-    await waitFor(() => expect(hasMonitorRow(4300)).toBe(true), { timeout: 4000 });
-
-    expect(hasMonitorRow(5101)).toBe(false);
-
-    fireEvent.click(screen.getByRole('button', { name: `Show every port, not only ${BRANCH}` }));
-
-    await waitFor(() => expect(hasMonitorRow(5101)).toBe(true));
-    expect(screen.queryByRole('button', { name: /^Show every port/ })).toBeNull();
-    expect(store.getState().appStudio).toEqual({ kind: 'monitoring', target: null });
+    expect(store.getState().appStudio).toBeNull();
   });
 });

@@ -3,7 +3,7 @@
 > **Read this when** you change the tab script, the console read, the dock,
 > the Errors tab or their files. **Not for** the picker ([pick.md](pick.md)).
 
-The console is a dock beside the page, in the pane and on the Browser page,
+The console is a dock beside the page, in the pane,
 opened by the Console button (`CodeXml`, a pressed toggle that a narrow row
 keeps, never a More row) or `browser.console` (⌘⇧J), which toggles it while a tab is
 shown. Safari's ⌘⌥C is Context
@@ -158,8 +158,7 @@ it while the shown tab has errors lands on Errors.
 - Esc closes the dock only while focus is on the Console button or in the
   dock, and puts focus back on the button. The layer is registered when the
   dock opens and suspended while focus is elsewhere, so a request detail opened
-  later steps back first. On the Browser page the order is request detail,
-  dock, page.
+  later steps back first. The order is request detail, then dock.
 - Esc pressed inside the native page never reaches the app; there the button
   and ⌘⇧J close the dock.
 

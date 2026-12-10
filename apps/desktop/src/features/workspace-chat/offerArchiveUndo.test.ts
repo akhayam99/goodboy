@@ -147,7 +147,7 @@ describe('offerArchiveUndo', () => {
       selectedId: chatIdOf({ key: 'refund' }),
       showToast: vi.fn(),
     });
-    useAppStore.getState().navigate({ studio: { kind: 'monitoring' } });
+    useAppStore.getState().navigate({ studio: { kind: 'calendar' } });
 
     expect(await useAppStore.getState().undoLastOperation()).toBe(true);
 

@@ -49,7 +49,7 @@ kind and sizing, the focus as a key (`page`, `detail` or the tool's kind,
   the grid and writes once at release (`resizeDockRow`, the share under the pair's
   kinds in `drawerGrid.splits`); a write for a pair no longer stacked that way
   changes nothing.
-- A handle drag hides the Browser page under its cover and places it at release
+- A handle drag hides the Browser view under its cover and places it at release
   ([browser.md](../browser.md#the-pane)), and a Terminal sends only its newest size,
   one at a time ([keyboard.md](../features/keyboard.md)).
 
@@ -76,13 +76,25 @@ kind and sizing, the focus as a key (`page`, `detail` or the tool's kind,
 
 Every dock panel opens with the same 40px head (`DockPanelHead` from `@goodboy/ui`,
 drawn by `DrawerFrame` with `isDock`): title or tab strip, at most two actions, a
-menu, Close in the same place, no grip icon. A head that is not a `DockPanelHead`
+menu, **Move to the bottom** or **Move to the right**, **Maximize** or **Restore**, Close in the same
+place, no grip icon. The last three come from the grid, not from the panel (`DockPanelKeys` reads
+`DockPanelHostContext`), so every caller has them. When the tab strip of a merged cell does not fit, every
+tab collapses to its icon with its name as tooltip and label, never behind a menu (`tabFormOf`,
+the same function the Browser's tabs use). A head that is not a `DockPanelHead`
 fails `panel-head.test.ts`. The Browser keeps Back, Forward, Reload and the address
 as its body's first row (`BrowserAddressRow`), the Terminal one tab per shell in its head (`terminal.md`), and Monitor its Pin a port action as
 a pin icon in the head with its summary beside the title and its search as one
 `DockToolRow`. A panel has at most one tool row under its head, and a merged slot adds
 none: its tabs are the head's.
 
+- **Maximize and Restore.** **Maximize** gives one panel the whole area of the page and hides the
+  others (`maximizedDock`, `maximizeDock`, `restoreDock`): the grid keeps its layout, `yieldedGridOf`
+  hands the column one cell as wide as it can be and the column lies over the page as an overlay, with the
+  page hidden behind it, out of the Tab order. No panel unmounts: the others stay in the grid, hidden
+  (`invisible`, out of the Tab order), and a bottom panel keeps its place in the foot and covers the
+  area, so a terminal keeps its shell and a browser its page. **Restore** puts every panel back. Closing the panel, or opening another tool, restores
+  (`useRestoreDockOnChange`). **⌘⇧Enter** (`dock.maximize`, View menu) maximizes the panel with the focus and restores on the next press (`toggleMaximizeShellPanel`). Moving and dragging are off while it is maximized, and nothing is written
+  to the saved layout. The motion is the column's own and is drawn once in `packages/ui`.
 - **Tabbed cells.** A tab shows an icon, its name and an x that closes that tool (`SegmentedTabs`
   `onClose`, `DockGridSpec.onClose`); it has no split icon and no menu, and the Terminal keeps its own
   per-shell tabs. The tab strip takes the title's place (focus follows the
@@ -125,7 +137,7 @@ none: its tabs are the head's.
      The status line (`data-dock-status`) is the one live region and keeps the words for a screen
      reader. Under forced colors the outline is a 2px Highlight border; under reduced transparency the
      surface is opaque (`drop-chip`, `drop-ghost` in `styles.css`, `drop-chip.test.ts`).
-  3. The drag sets `SPLIT_DRAG_ATTRIBUTE` to `move`, so the Browser page hides under
+  3. The drag sets `SPLIT_DRAG_ATTRIBUTE` to `move`, so the Browser view hides under
      its cover.
   4. Esc cancels through the escape stack and puts everything back; pointer up drops through
      `moveDockPanel`, and ⌘Z undoes the move (`app.undo`, silent, no toast).
@@ -140,8 +152,8 @@ none: its tabs are the head's.
   host for bottom cells (`useShellRight`), and a dock with only bottom cells opens no side panel
   (`useDockFrame`). A tool dragged from the foot to an empty dock lands beside the page. ⌘K lists
   `Move {tool} to the bottom` for each open tool beside the page and `Move {tool} to the right` for
-  each one in the region (`dockPlaceMoveOf`, `dockPanelEntries`), and the Terminal's `⋯` menu holds
-  the same move (`terminalTab.moveDockPlace`, `moveTerminalPlace`).
+  each one in the region (`dockPlaceMoveOf`, `dockPanelEntries`), and every panel head has it as one
+  button, **Move to the bottom** or **Move to the right** (`DockPanelKeys`).
 - **The right rail as a source.** Each rail button drags into the dock through the same intake
   (`useRailToolDrag` on `SessionToolButton`, `isOpen: false` so an open tool gets every zone, the foot
   included). The drop runs `dropRailTool`: a closed tool opens as a click would, then
@@ -176,9 +188,9 @@ none: its tabs are the head's.
 - **From the palette**, ⌘K lists `Move Terminal panel…` per tool when two or more
   are open (`dockPanelEntries`), with only the moves that never leave the page worse
   (`dockMovesOf`, asking the mounted grid's `canDrop` through `dockFitProbe`: no new
-  float, no new fold, no detail newly over the page). `Reset panel layout` is in ⌘K
-  while the layout differs from where the tools open (`gridAtRest`), and in View
-  (`menu.resetPanels`).
+  float, no new fold, no detail newly over the page). `Reset panel layout` is always in ⌘K
+  (`resetLayoutEntry`) and in View (`menu.resetPanels`). Both run `resetShellLayout`,
+  which also shows the sidebar and then resets the grid to `gridAtRest`.
 
 ## The grid saved on the session
 

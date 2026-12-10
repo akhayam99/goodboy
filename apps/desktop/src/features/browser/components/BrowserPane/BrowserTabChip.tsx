@@ -1,10 +1,9 @@
-import { SelectableRow, cn } from '@goodboy/ui';
+import { SelectableRow, cn, type TabForm } from '@goodboy/ui';
 import { BrowserFavicon } from './BrowserFavicon';
-import type { BrowserTabForm } from './browserTabFormOf';
 
 type Props = {
   readonly label: string;
-  readonly form: BrowserTabForm;
+  readonly form: TabForm;
   readonly url: string;
   readonly isPin: boolean;
   readonly isAsleep: boolean;

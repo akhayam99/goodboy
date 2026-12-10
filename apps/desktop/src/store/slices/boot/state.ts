@@ -23,6 +23,7 @@ export type BootState = {
   readonly detectedBrowsers: ReadonlyArray<DetectedBrowser>;
   readonly detectedTerminals: ReadonlyArray<DetectedTerminal>;
   readonly boardReady: boolean;
+  readonly isShellLayoutUnread: boolean;
 };
 
 export const bootInitialState: BootState = {
@@ -36,4 +37,5 @@ export const bootInitialState: BootState = {
   detectedBrowsers: [],
   detectedTerminals: [],
   boardReady: true,
+  isShellLayoutUnread: false,
 };

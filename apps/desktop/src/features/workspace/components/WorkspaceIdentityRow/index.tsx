@@ -18,10 +18,17 @@ import { NAMES } from '../../../../shared/utils/names';
 import { folderCountLabel } from '../../folderCountLabel';
 import { WorkspaceSwitcher } from '../WorkspaceSwitcher';
 import { useWorkspaceSwitchState } from './useWorkspaceSwitchState';
+import { WorkspaceDoorRows } from './WorkspaceDoorRows';
 import { WorkspaceTileGlyph } from './WorkspaceTileGlyph';
 import { workspaceMarkOf } from './workspaceMarkOf';
 
-export const WorkspaceIdentityRow = () => {
+type Props = {
+  readonly onOpenHome: () => void;
+  readonly onOpenWorkflows: () => void;
+  readonly onOpenImpact: () => void;
+};
+
+export const WorkspaceIdentityRow = ({ onOpenHome, onOpenWorkflows, onOpenImpact }: Props) => {
   const currentWorkspace = useCurrentWorkspace();
   const subtitle = useAppStore((state) =>
     folderCountLabel({ projects: state.projects, workspaceId: currentWorkspace?.id ?? null }),
@@ -72,6 +79,12 @@ export const WorkspaceIdentityRow = () => {
           />
         }
       >
+        <WorkspaceDoorRows
+          onOpenHome={onOpenHome}
+          onOpenWorkflows={onOpenWorkflows}
+          onOpenImpact={onOpenImpact}
+          onClose={dropdown.close}
+        />
         <WorkspaceSwitcher onClose={dropdown.close} />
       </AnchoredPopover>
       {failure !== null ? (

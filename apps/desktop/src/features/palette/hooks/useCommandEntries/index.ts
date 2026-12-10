@@ -51,6 +51,7 @@ import { artifactEntries } from '../../sources/artifactEntries';
 import { sessionEntries } from '../../sources/sessionEntries';
 import { markAllReadEntries } from '../../sources/markAllReadEntries';
 import { dockPanelEntries } from '../../sources/dockPanelEntries';
+import { resetLayoutEntry } from '../../sources/resetLayoutEntry';
 import { calendarEntries } from '../../sources/calendarEntries';
 import { CALENDAR_SPAN_KEY } from '../../../calendar/calendarSpanKey';
 import { parseCalendarSpan } from '../../../calendar/parseCalendarSpan';
@@ -211,6 +212,7 @@ export const useCommandEntries = (): ReadonlyArray<PaletteEntry> => {
 
     out.push(...markAllReadEntries({ sessionIds: unreadSessionIds, markRead: markSessionsRead }));
     out.push(...dockPanelEntries({ grid: dockGrid, sessionId: dockSessionId }));
+    out.push(resetLayoutEntry({ sessionId: dockSessionId }));
     if (currentWorkspace !== null) {
       const calendarWorkspaceId = currentWorkspace.id;
       out.push(

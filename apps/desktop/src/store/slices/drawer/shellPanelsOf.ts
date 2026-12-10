@@ -1,7 +1,6 @@
 import type { AppState } from '../../types';
 import { bottomPanelsOf } from './dockBottom/bottomPanelsOf';
 import { layoutOf } from './dockTabs/layoutOf';
-import { gridWithout } from './gridWithout';
 import { panelsOf } from './panelsOf';
 import { selectDetailDrawer } from './selectDetailDrawer';
 import { EMPTY_DRAWER_GRID, type DrawerFocus, type DrawerGrid, type OpenDrawer } from './state';
@@ -27,14 +26,7 @@ export const shellPanelsOf = ({ state }: Params): ShellPanels => {
     back: state.drawerBack ?? null,
     grid: state.drawerGrid ?? EMPTY_DRAWER_GRID,
   });
-  const pageKind = state.appStudio?.kind ?? null;
-  const shown = gridWithout({
-    grid: { ...(state.drawerGrid ?? EMPTY_DRAWER_GRID), columns: panels.tools },
-    kinds: panels.tools
-      .flat()
-      .map((panel) => panel.kind)
-      .filter((kind) => kind === pageKind),
-  });
+  const shown = { ...(state.drawerGrid ?? EMPTY_DRAWER_GRID), columns: panels.tools };
   return {
     detail: state.appStudio === null ? selectDetailDrawer({ state }) : null,
     tools: shown.columns,

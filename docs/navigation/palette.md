@@ -151,8 +151,7 @@ about this session` comes first, opening the Ask pane with the query
 - The repo rows (`sources/repoEntries.ts`) pull the linked repos' base branch through
   `checkout_update_base`; each row and toast line names the branch it updates and
   where the checkout stays.
-- New terminal opens a fresh tab in the Terminal dock, or on the Terminal page while
-  it is open; in a session it reads "New terminal in this session" and opens on the
+- New terminal opens a fresh tab in the Terminal dock; in a session it reads "New terminal in this session" and opens on the
   session's folder.
 
 ## Scripts with `$`
@@ -168,6 +167,7 @@ first time `$` is typed.
   project.
 - An empty list says why: no project, no pinned script, or no match.
 - Enter runs the row, opens its output in the right drawer and clears the composer.
+- `⌥↵` on a session row opens it beside the session in front (`openEntryBeside`).
 
 A palette script runs on `resolveScriptMount`, first match wins: the mount the
 caller names; `selectPlaceMount` (the branch page in `diffMountPath`, the selected

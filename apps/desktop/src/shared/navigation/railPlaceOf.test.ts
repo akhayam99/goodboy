@@ -8,7 +8,7 @@ describe('railPlaceOf', () => {
     const place = columnPlaceOf({
       hasSession: true,
       isDraftShown: false,
-      isHomeShown: false,
+      isBoardShown: false,
       studio: null,
     });
 
@@ -23,7 +23,7 @@ describe('railPlaceOf', () => {
         place: columnPlaceOf({
           hasSession: true,
           isDraftShown: false,
-          isHomeShown: false,
+          isBoardShown: false,
           studio: 'chat',
         }),
       }),
@@ -34,7 +34,7 @@ describe('railPlaceOf', () => {
     const place = columnPlaceOf({
       hasSession: false,
       isDraftShown: false,
-      isHomeShown: false,
+      isBoardShown: false,
       studio: 'yourList',
     });
 
@@ -46,7 +46,7 @@ describe('railPlaceOf', () => {
     const place = columnPlaceOf({
       hasSession: false,
       isDraftShown: false,
-      isHomeShown: false,
+      isBoardShown: false,
       studio: 'calendarMeeting',
     });
 

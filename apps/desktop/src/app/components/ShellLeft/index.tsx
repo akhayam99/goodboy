@@ -1,17 +1,14 @@
-import { ShellRail, ShellRailItem, type ShellRailMark } from '@goodboy/ui';
-import { Plus } from '@goodboy/ui/icons';
+import { ShellRail, ShellRailItem, SidebarSection } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
-import { useAppStore } from '../../../store';
-import { selectSessionDraft } from '../../../store/slices/sessionDraft/selectSessionDraft';
-import { hasSessionDraftContent } from '../../../store/slices/sessionDraft/hasSessionDraftContent';
-import { requestNewSession } from '../../../features/session/requestNewSession';
+import { PinnedSessions } from '../../../features/workspace/components/PinnedSessions';
 import { WorkspaceIdentityRow } from '../../../features/workspace/components/WorkspaceIdentityRow';
 import { useColumnPlace } from '../../hooks/useColumnPlace';
 import type { ShellArrangement } from '../../shellArrangement';
 import { UpdateArrivalCard } from '../../../features/updater/components/UpdateArrivalCard';
 import { useUpdateCardState } from '../../../features/updater/hooks/useUpdateCardState';
 import { UpdateRailMark } from '../../../features/updater/components/UpdateRailMark';
-import { HelpMenu } from './HelpMenu';
+import { ProfileRow } from './ProfileRow';
+import { ShellTourCard } from './ShellTourCard';
 import { RailDoor } from './RailDoor';
 import { COLUMN_DOORS, type ColumnActions } from './columnDoors';
 import { useDoorSignals } from './useDoorSignals';
@@ -27,15 +24,11 @@ type Props = {
   readonly placeOverride?: ColumnPlace;
 };
 
-const DRAFT_MARK: ShellRailMark = { kind: 'dot', name: 'draft in progress' };
-
 const SETTINGS = destinationOf({ id: 'settings' });
 
 const SETTINGS_TOOLTIP = `${SETTINGS.label}. ${SETTINGS.meaning ?? ''}`;
 
 const DAILY_DOORS = COLUMN_DOORS.filter((door) => door.group === 'daily');
-
-const REFERENCE_DOORS = COLUMN_DOORS.filter((door) => door.group === 'reference');
 
 const SETUP_DOORS = COLUMN_DOORS.filter((door) => door.group === 'setup');
 
@@ -44,52 +37,34 @@ export const ShellLeft = ({ arrangement, workspaceId, actions, placeOverride }: 
   const columnPlace = placeOverride === undefined ? storePlace : placeOverride;
   const place = railPlaceOf({ place: columnPlace });
   const isInSession = columnPlace === null;
-  const hasDraft = useAppStore((state) =>
-    workspaceId === null
-      ? false
-      : hasSessionDraftContent({ draft: selectSessionDraft({ state, workspaceId }) }),
-  );
-  const isDraftWaiting = hasDraft && place !== 'new';
   const signals = useDoorSignals({});
   const { anchorRef } = useRailFootEffects({});
   const hasUpdate = useUpdateCardState().state !== null;
   const isInWorkspace = arrangement.columnScope === 'workspace';
   return (
-    <ShellRail label="Places">
+    <ShellRail label="Places" form="sidebar">
       {isInWorkspace ? (
         <>
-          <WorkspaceIdentityRow />
-          <ShellRailItem
-            id="new"
-            icon={Plus}
-            label="New session"
-            word="New"
-            shortcut="session.new"
-            mark={isDraftWaiting ? DRAFT_MARK : null}
-            isOutlined
-            isCurrent={place === 'new'}
-            onSelect={requestNewSession}
+          <WorkspaceIdentityRow
+            onOpenHome={actions.openHome}
+            onOpenWorkflows={actions.openWorkflows}
+            onOpenImpact={actions.openImpact}
           />
-          {DAILY_DOORS.map((door) => (
-            <RailDoor
-              key={door.id}
-              door={door}
-              place={place}
-              isInSession={isInSession}
-              signal={signals[door.id]}
-              actions={actions}
-            />
-          ))}
-          {REFERENCE_DOORS.map((door) => (
-            <RailDoor
-              key={door.id}
-              door={door}
-              place={place}
-              isInSession={isInSession}
-              signal={signals[door.id]}
-              actions={actions}
-            />
-          ))}
+          <SidebarSection label="Places">
+            {DAILY_DOORS.map((door) => (
+              <RailDoor
+                key={door.id}
+                door={door}
+                place={place}
+                isInSession={isInSession}
+                signal={signals[door.id]}
+                actions={actions}
+              />
+            ))}
+          </SidebarSection>
+          {workspaceId === null ? null : (
+            <PinnedSessions workspaceId={workspaceId} isInSession={isInSession} />
+          )}
         </>
       ) : null}
       <span aria-hidden data-rail-break="setup" className="min-h-0 flex-1" />
@@ -124,7 +99,8 @@ export const ShellLeft = ({ arrangement, workspaceId, actions, placeOverride }: 
           <UpdateRailMark />
         </div>
       ) : null}
-      <HelpMenu actions={actions} />
+      {isInWorkspace ? <ShellTourCard /> : null}
+      <ProfileRow actions={actions} />
     </ShellRail>
   );
 };

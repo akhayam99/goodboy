@@ -23,28 +23,22 @@ describe('the column doors', () => {
     expect(CONCEPT_ICONS.board).not.toBe(CONCEPT_ICONS.stageRunning);
   });
 
-  it('lists the eight places in rail order, no tool, no Ports and no Work door', () => {
+  it('lists the five places in rail order, with no Home, Workflows, Impact, tool or Ports door', () => {
     expect(COLUMN_DOORS.map((entry) => entry.label)).toEqual([
-      'Home',
       'Board',
       'Tasks',
       'Chat',
       'Calendar',
-      'Workflows',
-      'Impact',
       'Accounts',
     ]);
   });
 
-  it('puts every day first, then reference, then set up', () => {
+  it('puts every day first, then set up', () => {
     expect(COLUMN_DOORS.map((entry) => entry.group)).toEqual([
       'daily',
       'daily',
       'daily',
       'daily',
-      'daily',
-      'reference',
-      'reference',
       'setup',
     ]);
   });
@@ -79,7 +73,6 @@ describe('the column doors', () => {
       openNewChat: vi.fn(),
       openCalendar: vi.fn(),
       openConnections: vi.fn(),
-      openMonitoring: vi.fn(),
       openImpact: vi.fn(),
       openSettings: vi.fn(),
       openChangelog: vi.fn(),
@@ -102,13 +95,10 @@ describe('the column doors', () => {
 
   it('gives each door the place chord of its position in the rail', () => {
     expect(COLUMN_DOORS.map((door) => door.shortcutId)).toEqual([
-      'place.1',
       'place.2',
       'place.3',
       'place.4',
       'place.5',
-      'place.6',
-      'place.7',
       'place.8',
     ]);
   });

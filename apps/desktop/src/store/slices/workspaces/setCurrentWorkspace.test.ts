@@ -279,7 +279,7 @@ describe('setCurrentWorkspace mount hydration', () => {
 
     await setCurrentWorkspace(store.set, store.get)({ id: WORKSPACE_ID });
 
-    expect(store.state.openHomeWorkspaceId).toBe(WORKSPACE_ID);
+    expect(store.state.openBoardWorkspaceId).toBeNull();
     expect(store.state.currentSessionId).toBeNull();
   });
 });

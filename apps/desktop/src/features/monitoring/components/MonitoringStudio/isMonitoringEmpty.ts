@@ -7,7 +7,6 @@ type Params = {
 export const isMonitoringEmpty = ({ model }: Params): boolean =>
   model.status === 'ready' &&
   model.query === '' &&
-  model.target === null &&
   model.items.length === 0 &&
   model.pinned.length === 0 &&
   model.leftovers.length === 0 &&

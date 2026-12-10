@@ -7,8 +7,7 @@
 
 A door names its session and an address, and one function opens it
 (`openInBrowser`). It opens the dock on that session, beside the session view
-or a page over it (the Terminal page); on the Browser page it switches to that
-session. A door with no session, such as a terminal on a plain folder, opens
+or a page over it. A door with no session, such as a terminal on a plain folder, opens
 your browser.
 
 Which tab it shows:

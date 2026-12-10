@@ -4,7 +4,7 @@ A workflow runs several agents in one session, each step with its own role, weig
 
 ### Run a preset
 
-Run a preset from **Use a workflow** in the **+** menu, or take the one **Start a run** offers. The run gets a Lead with the preset as its plan, and its row reads "Lead · plan Fix a layout". You edit a preset's steps, roles and models in the Workflows studio.
+Run a preset from **Use a workflow** in the **+** menu, or take the one **Start a run** offers. The run gets a Lead with the preset as its plan, and its row reads "Lead · plan Fix a layout". You edit a preset's steps, roles and models on the **Lead and workflows** page in Settings. Open it from the workspace menu, from the **Workflow** chip beside the message box of a new session, or with ⌃6.
 
 ### Older runs
 
@@ -41,7 +41,7 @@ On the Board the stopped run is one card, and clicking it opens this choice. Und
 
 ### Preset and Custom
 
-A preset is a ready sequence of steps, each with its role and weight, kept in the Workflows studio. A run started from it follows it as a plan, as above. A run you like can be saved as a preset from its page with **Save as workflow**.
+A preset is a ready sequence of steps, each with its role and weight, kept on the **Lead and workflows** page. A run started from it follows it as a plan, as above. A run you like can be saved as a preset from its page with **Save as workflow**.
 
 ### Built-in workflows
 
@@ -96,7 +96,7 @@ Put a light weight on a scout and a heavy one on the planner. A step follows its
 
 ### Run defaults
 
-Set what every new run starts with on the **Run defaults** tab of Workflows, between **Workflows** and **Saved steps**. These rows live only here. Settings has no Runs page, and its last row, **Run defaults are in Workflows**, opens this tab.
+Set what every new run starts with on the **Run defaults** tab of **Lead and workflows**, between **Workflows** and **Saved steps**. These rows live only here. Settings has no Runs page, and a search for Runs lands on this tab.
 
 - **New runs** holds the **Level**, one level for workflows and the Lead.
 - **Spend limit** holds the **Limit** with **Pause the run** or **Warn only**.
@@ -105,7 +105,7 @@ Set what every new run starts with on the **Run defaults** tab of Workflows, bet
 - **Guidance** is one field for the agents that write code, with **Polish**.
 - **Advanced** stays closed and holds **Parallel agents**. It says so while they are on.
 
-Providers and their priority stay on the **Models** page. A change reaches new runs only. Searching Runs, Run defaults or Start as in Settings finds the link here.
+Providers and their priority stay on the **Models** page. A change reaches new runs only. Searching Runs, Run defaults or Start as in Settings finds this page.
 
 The limit here applies to a run started from a chat prefix or a suggestion, and the run page names it **default**. Every kind starts from this one limit.
 
@@ -155,7 +155,7 @@ From initiative level 3 a new question goes to that agent on its own. At levels 
 
 ### Import workflows
 
-Bring custom workflows over from your other workspaces with **Import** in the Workflows studio. You can undo edits with the **Undo** toast or **⌘Z** outside text fields.
+Bring custom workflows over from your other workspaces with **Import** on the **Lead and workflows** page. You can undo edits with the **Undo** toast or **⌘Z** outside text fields.
 
 ## Under the hood
 

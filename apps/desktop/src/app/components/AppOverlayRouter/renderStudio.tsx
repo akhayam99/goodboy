@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { lazyNamed } from '../../../shared/lib/lazyNamed';
 import type { RenderStudioParams } from './studioParams';
+import { renderWorkflowsPage } from './renderWorkflowsPage';
 
 const SettingsStudio = lazyNamed({
   load: () => import('../../../features/settings/components/SettingsStudio'),
@@ -13,10 +14,6 @@ const HelpStudio = lazyNamed({
 const WorkspaceLinkStudio = lazyNamed({
   load: () => import('../../../features/workspace/components/WorkspaceLinkStudio'),
   pick: ({ WorkspaceLinkStudio }) => WorkspaceLinkStudio,
-});
-const WorkflowStudio = lazyNamed({
-  load: () => import('../../../features/workflows/components/WorkflowStudio'),
-  pick: ({ WorkflowStudio }) => WorkflowStudio,
 });
 const InboxStudio = lazyNamed({
   load: () => import('../../../features/inbox/components/InboxStudio'),
@@ -34,14 +31,6 @@ const ChatStudio = lazyNamed({
   load: () => import('../../../features/workspace-chat/components/ChatStudio'),
   pick: ({ ChatStudio }) => ChatStudio,
 });
-const TerminalStudio = lazyNamed({
-  load: () => import('../../../features/terminal/components/TerminalStudio'),
-  pick: ({ TerminalStudio }) => TerminalStudio,
-});
-const BrowserStudio = lazyNamed({
-  load: () => import('../../../features/browser/components/BrowserStudio'),
-  pick: ({ BrowserStudio }) => BrowserStudio,
-});
 const ConnectionsStudio = lazyNamed({
   load: () => import('../../../features/connections/components/ConnectionsStudio'),
   pick: ({ ConnectionsStudio }) => ConnectionsStudio,
@@ -57,10 +46,6 @@ const YourListStudio = lazyNamed({
 const MeetingsStudio = lazyNamed({
   load: () => import('../../../features/meetings/components/MeetingsStudio'),
   pick: ({ MeetingsStudio }) => MeetingsStudio,
-});
-const MonitoringStudio = lazyNamed({
-  load: () => import('../../../features/monitoring/components/MonitoringStudio'),
-  pick: ({ MonitoringStudio }) => MonitoringStudio,
 });
 
 export const renderStudio = ({
@@ -82,6 +67,7 @@ export const renderStudio = ({
           focus={overlay.focus}
           onScopeChange={onSettingsScopeChange}
           onClose={close}
+          renderWorkflowsPage={renderWorkflowsPage}
           railPlacement={railPlacement}
         />
       );
@@ -89,10 +75,6 @@ export const renderStudio = ({
       return <HelpStudio tab="guide" onClose={close} onOpenScreen={onOpenChangelogScreen} />;
     case 'addWorkspace':
       return <WorkspaceLinkStudio onClose={close} />;
-    case 'workflow':
-      return currentWorkspace === null ? null : (
-        <WorkflowStudio workspaceId={currentWorkspace.id} onClose={close} />
-      );
     case 'inbox':
       return currentWorkspace === null ? null : (
         <InboxStudio
@@ -123,20 +105,6 @@ export const renderStudio = ({
       return currentWorkspace === null ? null : (
         <ChatStudio workspaceId={currentWorkspace.id} chatId={overlay.chatId} onClose={close} />
       );
-    case 'terminal':
-      return currentWorkspace === null ? null : (
-        <TerminalStudio
-          workspaceId={currentWorkspace.id}
-          terminalId={overlay.terminalId}
-          sessionId={overlay.sessionId}
-          worktree={overlay.worktree ?? null}
-          onClose={close}
-        />
-      );
-    case 'browser':
-      return currentWorkspace === null ? null : (
-        <BrowserStudio sessionId={overlay.sessionId} tabId={overlay.tabId} onClose={close} />
-      );
     case 'calendar':
       return currentWorkspace === null ? null : (
         <CalendarStudio workspaceId={currentWorkspace.id} onClose={close} />
@@ -155,8 +123,6 @@ export const renderStudio = ({
           onClose={close}
         />
       );
-    case 'monitoring':
-      return currentWorkspace === null ? null : <MonitoringStudio onClose={close} />;
     default: {
       const unreachable: never = overlay;
       return unreachable;

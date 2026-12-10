@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { IsoDateTime, ProviderRunId, Session, SessionId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import type { ContextDrawerSection } from '../../../../store/slices/drawer/state';
@@ -85,6 +85,10 @@ const SIBLINGS: ReadonlyArray<Session> = [
   }),
 ];
 
+type MainParams = {
+  readonly session: Session;
+};
+
 type Props = {
   readonly contextSection?: ContextDrawerSection;
   readonly isFinished?: boolean;
@@ -94,6 +98,7 @@ type Props = {
   readonly seedRuns?: () => void;
   readonly isLogShown?: boolean;
   readonly goal?: string;
+  readonly renderMain?: (params: MainParams) => ReactNode;
 };
 
 const IDLE_SESSION: Session = {
@@ -110,6 +115,7 @@ export const ActivityRunScene = ({
   seedRuns = seedActivityRunScene,
   isLogShown = false,
   goal,
+  renderMain,
 }: Props) => {
   const [isReady, setIsReady] = useState(false);
 
@@ -172,11 +178,14 @@ export const ActivityRunScene = ({
     <ShellFrame
       session={session}
       hasOwnTrail={isPageFollowed}
+      hasOwnFrame={renderMain !== undefined}
       main={
         contextSection !== undefined ? (
           <ContextCardsContext.Provider value={SessionContextCards}>
             <ContextTab session={session} />
           </ContextCardsContext.Provider>
+        ) : renderMain !== undefined ? (
+          renderMain({ session })
         ) : isPageFollowed ? (
           <div className="relative h-full w-full">
             <SessionWorkspace session={session} />

@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef } from 'react';
+import { CellShortcutContext } from './CellShortcutContext';
 import { registerShortcut, type RegistrationOptions } from './dispatcher';
 import type { ShortcutId } from './registry';
 
@@ -13,13 +14,15 @@ export const useShortcut = (
   const handlerRef = useRef(handler);
   handlerRef.current = handler;
   const { canDecline } = options;
+  const isCellFocused = useContext(CellShortcutContext);
+  const isOn = enabled && isCellFocused;
 
   useEffect(() => {
-    if (!enabled) {
+    if (!isOn) {
       return;
     }
     return registerShortcut(id, (event) => handlerRef.current(event), {
       ...(canDecline === undefined ? {} : { canDecline }),
     });
-  }, [id, enabled, canDecline]);
+  }, [id, isOn, canDecline]);
 };

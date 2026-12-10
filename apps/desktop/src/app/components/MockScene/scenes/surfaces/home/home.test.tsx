@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -53,8 +53,8 @@ afterEach(async () => {
 });
 
 describe('the Home place scenes', () => {
-  it.each(Object.entries(HOME_PLACE_SCENES))(
-    'shows Home as the current door in %s, with its page guide button and no usage or spend card',
+  it.each(Object.entries(HOME_PLACE_SCENES).filter(([id]) => id.startsWith('home-place')))(
+    'shows Home with no rail door in %s, with its page guide button and no usage or spend card',
     async (_id, Scene) => {
       render(
         <ToastProvider>
@@ -63,20 +63,21 @@ describe('the Home place scenes', () => {
       );
 
       await screen.findByRole('heading', { name: 'Home' }, WAIT);
-      const door = screen.getByRole('button', { name: 'Home' });
 
-      expect(door.getAttribute('aria-current')).toBe('page');
+      expect(screen.queryByRole('button', { name: 'Home' })).toBeNull();
       await waitFor(() =>
-        expect(document.querySelector('[data-home-widget="sessionsToFinish"]')).not.toBeNull(),
+        expect(document.querySelector('[data-home-widget="needsYou"]')).not.toBeNull(),
       );
-      expect(document.querySelector('[data-home-widget="needsYou"]')).not.toBeNull();
+      expect(document.querySelector('[data-home-widget="nextUp"]')).not.toBeNull();
+      expect(document.querySelector('[data-home-widget="branchesToClean"]')).not.toBeNull();
+      expect(document.querySelector('[data-home-widget="sessionsToFinish"]')).toBeNull();
       screen.getByRole('button', { name: 'About Home' });
       expect(document.querySelector('[data-home-widget="providerLimits"]')).toBeNull();
       expect(document.querySelector('[data-home-widget="spend"]')).toBeNull();
     },
   );
 
-  it('shows the Next up card with the next meeting when a calendar is connected', async () => {
+  it('shows the Next meetings card with the next meeting when a calendar is connected', async () => {
     render(
       <ToastProvider>
         <HOME_NEXT_UP />
@@ -84,19 +85,18 @@ describe('the Home place scenes', () => {
     );
 
     const card = await waitFor(() => {
-      const found = document.querySelector('[data-home-widget="nextUp"]');
+      const found = document.querySelector<HTMLElement>('[data-home-widget="nextUp"]');
       expect(found?.textContent).toContain('Northwind sync: payments-api rollout');
       return found;
     }, WAIT);
-    expect(card?.textContent).toContain('Next meeting');
-    expect(card?.querySelector('button')?.textContent).toBe('Join call');
+    expect(card?.textContent).toContain('Next meetings');
+    expect(
+      within(card ?? document.body).getAllByRole('button', { name: /^Join call for / }).length,
+    ).toBeGreaterThan(0);
   });
 
   it('counts what needs you once: the hero, the badge and the rows agree', async () => {
-    const [, Scene] = Object.entries(HOME_PLACE_SCENES)[0] ?? [];
-    if (Scene === undefined) {
-      throw new Error('no Home scene');
-    }
+    const Scene = HOME_PLACE_SCENES['home-busy'];
     render(
       <ToastProvider>
         <Scene />
@@ -115,10 +115,7 @@ describe('the Home place scenes', () => {
   });
 
   it('puts every session in the same bucket as the Board', async () => {
-    const [, Scene] = Object.entries(HOME_PLACE_SCENES)[0] ?? [];
-    if (Scene === undefined) {
-      throw new Error('no Home scene');
-    }
+    const Scene = HOME_PLACE_SCENES['home-busy'];
     render(
       <ToastProvider>
         <Scene />
@@ -158,10 +155,8 @@ describe('the Home place scenes', () => {
     );
 
     fireEvent.click(await screen.findByRole('button', { name: 'Customize' }, WAIT));
-    await screen.findByRole('button', { name: 'Show workspace setup' }, WAIT);
-    screen.getByRole('button', { name: 'Show long running' });
+    await screen.findByRole('button', { name: 'Show long running' }, WAIT);
     screen.getByRole('button', { name: 'Show spend' });
-    expect(document.querySelector('[data-home-widget="nextUp"]')).toBeNull();
     const cells = document.querySelectorAll('[data-home-cell]');
     expect(cells.length).toBeGreaterThanOrEqual(4);
     expect(document.querySelectorAll('[data-widget-grip]')).toHaveLength(cells.length);

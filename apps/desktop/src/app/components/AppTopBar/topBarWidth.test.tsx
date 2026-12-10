@@ -42,13 +42,13 @@ const searchPxOf = ({ barPx }: SearchParams): number => {
 };
 
 describe('the pen in the top bar', () => {
-  it('sits right of the search inside the middle column, icon only, 28 px square', () => {
+  it('sits right of the search inside the left group, icon only, 28 px square', () => {
     const bar = sourceOf({ path: 'app/components/AppTopBar/index.tsx' });
     const pen = sourceOf({ path: 'app/components/AppTopBar/PenButton.tsx' });
-    const middle = bar.slice(bar.indexOf('col-start-2'), bar.indexOf('col-start-3'));
+    const left = bar.slice(bar.indexOf('<NavCluster />'), bar.indexOf('flex-1 self-stretch'));
 
-    expect(middle.indexOf('<CommandCenter />')).toBeGreaterThan(-1);
-    expect(middle.indexOf('<PenButton />')).toBeGreaterThan(middle.indexOf('<CommandCenter />'));
+    expect(left.indexOf('<NavCluster />')).toBeLessThan(left.indexOf('<CommandCenter />'));
+    expect(left.indexOf('<PenButton />')).toBeGreaterThan(left.indexOf('<CommandCenter />'));
     expect(TOP_BAR_CONTROL.square).toBe('size-7');
     expect(pen).toContain('TOP_BAR_CONTROL.square');
     expect(pen).toContain('shrink-0');
@@ -67,15 +67,11 @@ describe('the pen in the top bar', () => {
     },
   );
 
-  it.each(BAR_WIDTHS)('keeps the Sessions label drawn at %i px', () => {
-    const trigger = sourceOf({
-      path: 'features/workspace/components/SessionsPopover/SessionsTrigger.tsx',
-    });
-    const label = trigger.slice(trigger.indexOf('<span>Sessions</span>') - 40);
+  it.each(BAR_WIDTHS)('keeps the sidebar toggle a bar square at %i px', () => {
+    const toggle = sourceOf({ path: 'app/components/AppTopBar/SidebarToggle/index.tsx' });
 
-    expect(trigger).toContain('<span>Sessions</span>');
-    expect(label).not.toMatch(/hidden[^\n]*<span>Sessions<\/span>/);
-    expect(trigger).toContain("'shrink-0 gap-1 px-2'");
+    expect(toggle).toContain('TOP_BAR_CONTROL.square');
+    expect(toggle).toContain('aria-pressed');
   });
 
   it.each(BAR_WIDTHS)(
@@ -86,7 +82,7 @@ describe('the pen in the top bar', () => {
         path: 'app/components/AppTopBar/NowChip/NowTranscribingSegment.tsx',
       });
 
-      expect(bar).toContain('grid-cols-[minmax(0,1fr)_auto_minmax(max-content,1fr)]');
+      expect(bar).toContain('shrink-0 items-center justify-end');
       expect(bar).not.toContain('TranscribeControls');
       expect(segment).toContain('<StatusDot');
       expect(segment).toContain('{clock}');
@@ -94,9 +90,34 @@ describe('the pen in the top bar', () => {
     },
   );
 
+  it('keeps the bar to one 40 px row with the five tools and one New session at the right end', () => {
+    const bar = sourceOf({ path: 'app/components/AppTopBar/index.tsx' });
+    const right = bar.slice(bar.indexOf('justify-end'));
+
+    expect(bar).toContain('h-10');
+    expect(right.indexOf('data-header-tools')).toBeGreaterThan(
+      right.indexOf('<NotificationCenter'),
+    );
+    expect(right.indexOf('<NewSessionButton />')).toBeGreaterThan(
+      right.indexOf('data-header-tools'),
+    );
+    expect(bar.match(/<NewSessionButton/g)?.length).toBe(1);
+  });
+
+  it('collapses the five tool captions to icons below the wide tier and shows them from it', () => {
+    const button = sourceOf({
+      path: 'features/session/components/SessionTools/SessionToolButton.tsx',
+    });
+    const caption = button.split('\n').find((line) => line.includes('"hidden text-chip'));
+
+    expect(caption).toContain('@min-chrome-wide/topbar:inline');
+    expect(tierPxOf({ name: 'wide' })).toBeGreaterThan(BAR_WIDTHS[0] ?? 0);
+    expect(tierPxOf({ name: 'wide' })).toBeLessThanOrEqual(BAR_WIDTHS[1] ?? 0);
+  });
+
   it('puts the call in the right zone as a state of the now chip, never a second pill beside the pen', () => {
     const bar = sourceOf({ path: 'app/components/AppTopBar/index.tsx' });
-    const right = bar.slice(bar.indexOf('col-start-3'));
+    const right = bar.slice(bar.indexOf('justify-end'));
 
     expect(right).toContain('<NowChip');
     expect(bar.match(/<PenButton/g)?.length).toBe(1);

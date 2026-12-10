@@ -102,7 +102,6 @@ describe('the dock chrome scenes', () => {
       expect(document.querySelectorAll('[data-terminal-tab]')).toHaveLength(1);
     });
     const region = await screen.findByRole('region', { name: 'Terminal' });
-    fireEvent.click(await within(region).findByRole('button', { name: /^More on / }));
-    await screen.findByRole('menuitem', { name: 'Move Terminal to the right' });
+    await within(region).findByRole('button', { name: 'Move to the right' });
   });
 });

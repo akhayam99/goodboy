@@ -6,19 +6,15 @@
 
 `AppShell` takes the desktop's places rail in `leftRail`. Its grid column is
 `auto`, with no resize handle. `app/components/ShellLeft/` fills it
-with `ShellRail`: the workspace identity (`WorkspaceIdentityRow`), New, the seven places and the foot. The content and signals
+with `ShellRail`: the workspace head (`WorkspaceIdentityRow`), the places, Pinned and the foot. The content and signals
 are owned by [docs/navigation/shell.md](../../../docs/navigation/shell.md) → Surfaces.
 
-`ShellRail` reads `useShellRailForm` and `shellRailGeometry`: 64px with words,
-or 44px with icons and tooltips in a window under 1100px. The rail pads its
-top by `SHELL_RAIL_EDGE_PX` and its foot by `SHELL_RAIL_FOOT_PX`, the shell
+`ShellRail` in its `sidebar` form is 232px wide (`shellRailGeometry`). The sidebar pads
+its top by `SHELL_RAIL_EDGE_PX` and its foot by `SHELL_RAIL_FOOT_PX`, the shell
 gutter `DrawerColumn` keeps under the content sheet plus one rail edge, so the
-last tile ends 4px above the sheet's bottom edge. The brand mark at the foot is the
-glyph of the Help item, so it lines up with the icons above it. `ShellRailItem`
-keeps the full accessible name when a shorter word is shown, and shows its
-`tooltip` in the wide form when it has one. The rail never
-folds, never resizes and saves no width. `App.tsx` supplies neither a top bar
-fold toggle nor a peek overlay.
+last row ends 4px above the sheet's bottom edge. `ShellRailItem` keeps the full
+accessible name when a shorter word is shown. The sidebar never resizes and saves
+no width; `App.tsx` supplies one top bar toggle that hides it and no peek overlay.
 
 A studio is a page in the main slot, inside the content sheet beside the live
 places rail. `StudioFrame` with `placement="content"` draws its band on that
@@ -53,6 +49,18 @@ filters, opening the same facets in a popover. Every filter trigger renders
 through `FilterButton` (Tasks included); `filter-triggers.test.ts` allows only
 the two icon-only `xs` triggers (the Board header and the file tree), and
 that list only falls.
+
+**One grid shows several sessions.** `paneRectsOf` places a tree of cells (`PaneNode`: a leaf is a
+session, a split is a row or a column with weights that add up to 1). Between two cells sits a
+`SplitHandle` in an 8px gap, with a 400px minimum width and a 320px minimum height per cell, at
+most three in a row, two in a column and four in all (`PANE_LIMITS`, `paneFitOf`). The pure
+helpers (`paneInsertBeside`, `paneRemove`, `paneSwap`, `paneReplace`, `paneWithWeights`,
+`paneNeighbourOf`) never mutate the tree. A drag from any row starts through `usePaneDrag`, the
+stage registers its cells with `paneDropRegistry`, and `PaneDropGhost` draws the veil, the four
+dashed edge zones, the preview of the half that would open and the chip. An edge splits, a cell
+head swaps, the middle refuses with a sentence (`paneFitSentenceOf` words the other refusals).
+The drag uses the dock's chip surface, escape layer and `SPLIT_DRAG_ATTRIBUTE`, never a second
+engine, and no feature draws its own drop zone.
 
 **One handle sizes every split.** `SplitHandle` is the only resize primitive,
 for columns and for rows. Its `side` names where the panel it sizes sits:
@@ -207,10 +215,10 @@ then Close. A pane whose title is a control (the terminal scope picker) passes i
 glyph); every utility in the header (copy, open on its page) is a 28px
 icon button in one tone. The head holds at any pane width: the title has no
 minimum and truncates first, and under 360px of row (`NARROW_HEAD_PX`,
-`useIsNarrow`) the pair turn and Open full page fold into one `More on <title>`
+`useIsNarrow`) the pair turn and the head actions fold into one `More on <title>`
 menu, or, when the pane brings its own `menu`, the turn leaves the row (the
 drag and ⌘K still move the pane) and the pane's menu holds the rest. The
-Terminal keeps only its folder, its More (Open full page included) and Close. The `dock` is `px-4 py-3`, the same padding for the Ask
+Terminal keeps only its folder, its More and Close. The `dock` is `px-4 py-3`, the same padding for the Ask
 composer, a transcript reply field and a script run's status line. The first
 control takes focus when the drawer opens (the composer of the dock when it has
 one, `Close` otherwise); Esc blurs a non-empty text field first and closes on

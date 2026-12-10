@@ -142,26 +142,26 @@ const trigger = () => screen.getByRole('button', { name: /running/ });
 
 const open = async () => {
   await act(async () => {
-    fireEvent.click(screen.getByRole('button', { name: /running|Idle/ }));
+    fireEvent.click(screen.getByRole('button', { name: /running|used/ }));
   });
   return screen.getByRole('dialog', { name: 'Now' });
 };
 
 describe('NowChip', () => {
-  it('draws one muted Idle slot, never nothing, when no session runs and no script plays', () => {
+  it('draws a quiet ring and no Idle word when no session runs and no script plays', () => {
     seed([]);
-    const { container } = render(<NowChip onOpenScript={vi.fn()} />);
+    render(<NowChip onOpenScript={vi.fn()} />);
 
-    expect(container.querySelector('[data-now-idle]')?.textContent).toBe('Idle');
-    expect(screen.queryByRole('button', { name: /running/ })).toBeNull();
+    expect(screen.queryByText('Idle')).toBeNull();
+    expect(screen.queryByRole('button', { name: /^\d+ session/ })).toBeNull();
+    screen.getByRole('button', { name: 'Nothing is running' });
   });
 
-  it('leaves needs you to the Sessions switcher: a waiting session with nothing running reads Idle', () => {
+  it('leaves needs you to the Sessions switcher: a waiting session with nothing running reads Nothing is running', () => {
     seed([ASKING], [ASKING]);
-    const { container } = render(<NowChip onOpenScript={vi.fn()} />);
-    const idle = container.querySelector('[data-now-idle]');
+    render(<NowChip onOpenScript={vi.fn()} />);
 
-    expect(idle?.textContent).toBe('Idle');
+    screen.getByRole('button', { name: 'Nothing is running' });
     expect(screen.queryByText('Needs you')).toBeNull();
   });
 
@@ -220,7 +220,7 @@ describe('NowChip', () => {
       fireEvent.click(within(thisMac).getByRole('button', { name: /1 port in use/ }));
     });
 
-    expect(useAppStore.getState().appStudio).toEqual({ kind: 'monitoring' });
+    expect(useAppStore.getState().drawer?.kind).toBe('monitoring');
     expect(screen.queryByRole('dialog', { name: 'Now' })).toBeNull();
   });
 
@@ -258,7 +258,7 @@ describe('NowChip', () => {
       fireEvent.click(within(thisMac).getByRole('button', { name: /1 process is running hot/ }));
     });
 
-    expect(useAppStore.getState().appStudio).toEqual({ kind: 'monitoring' });
+    expect(useAppStore.getState().drawer?.kind).toBe('monitoring');
   });
 
   it('adds no hot row while no process stayed hot', async () => {
@@ -286,9 +286,8 @@ describe('NowChip', () => {
   it('says Nothing is running in the popover of an idle pill, and still lists usage', async () => {
     seed([]);
     seedLimits({ anthropic: limitsOf({ providerId: 'anthropic', used: 0.4 }) });
-    const { container } = render(<NowChip onOpenScript={vi.fn()} />);
+    render(<NowChip onOpenScript={vi.fn()} />);
 
-    expect(container.querySelector('[data-now-idle]')?.textContent).toBe('Idle');
     const panel = await open();
 
     within(panel).getByText('Nothing is running.');
@@ -303,8 +302,8 @@ describe('NowChip', () => {
     });
     const { container } = render(<NowChip onOpenScript={vi.fn()} />);
 
-    const rings = [...container.querySelectorAll('[data-now-limit]')];
-    expect(rings.map((ring) => ring.getAttribute('data-now-limit'))).toEqual([
+    const rings = [...container.querySelectorAll('[data-usage-gauge]')];
+    expect(rings.map((ring) => ring.getAttribute('data-usage-gauge'))).toEqual([
       'anthropic',
       'codex',
     ]);
@@ -322,7 +321,7 @@ describe('NowChip', () => {
     seedLimits({ codex: limitsOf({ providerId: 'codex', used: 0.5 }) });
     const { container } = render(<NowChip onOpenScript={vi.fn()} />);
 
-    const empty = container.querySelector('[data-now-limit="anthropic"]');
+    const empty = container.querySelector('[data-usage-gauge="anthropic"]');
     expect(empty?.getAttribute('data-usage-ring')).toBe('empty');
     expect(empty?.querySelector('[data-usage-arc]')).toBeNull();
     expect(empty?.getAttribute('aria-label')).toBe('Claude no usage yet');
@@ -346,7 +345,7 @@ describe('NowChip', () => {
     useAppStore.setState({ providers: [], providerLimits: {} });
     const { container } = render(<NowChip onOpenScript={vi.fn()} />);
 
-    expect(container.querySelector('[data-now-limit]')).toBeNull();
+    expect(container.querySelector('[data-usage-gauge]')).toBeNull();
     expect(trigger().getAttribute('aria-label')).toBe('1 session running');
   });
 

@@ -15,6 +15,7 @@ import {
   Pin,
   PinOff,
 } from '@goodboy/ui/icons';
+import type { PaneSide } from '@goodboy/ui';
 import type {
   MountId,
   PullRequestHost,
@@ -62,6 +63,8 @@ import { SESSION_BRANCH_ACTIONS } from './sessionBranchActions';
 import { SESSION_ASK_ACTION } from './sessionAskAction';
 import { SESSION_WORKTREE_ACTIONS } from './sessionWorktreeActions';
 import { mergedFactsOf, type MergedFacts } from './mergedMountsOf';
+import { stageFactsOf } from './stageFactsOf';
+import { SESSION_STAGE_ACTIONS } from './sessionStageActions';
 
 export type SessionFacts = MergedFacts & {
   readonly session: Session;
@@ -87,6 +90,10 @@ export type SessionFacts = MergedFacts & {
   readonly runningAgentCount: number;
   readonly hasUnread: boolean;
   readonly canMarkUnread: boolean;
+  readonly canOpenBeside: boolean;
+  readonly isOnStage: boolean;
+  readonly isMaximized: boolean;
+  readonly stageMoves: ReadonlyArray<PaneSide>;
 };
 
 const LINK_ISSUE_EVENT = 'goodboy:link-issue';
@@ -225,6 +232,7 @@ const SESSION_ACTIONS: ReadonlyArray<ActionDefinition<SessionFacts>> = [
     },
   },
   SESSION_ASK_ACTION,
+  ...SESSION_STAGE_ACTIONS,
   {
     id: 'session.pin',
     label: NAMES.pin,
@@ -453,6 +461,11 @@ export const SESSION_KIND: ObjectKindDefinition<SessionActionTarget, SessionFact
       runningAgentCount: liveAgentsOf({ state, sessionId: target.sessionId }).length,
       hasUnread: sessionHasUnread({ state, sessionId: target.sessionId }),
       canMarkUnread: unreadTargetOf({ state, sessionId: target.sessionId }) !== null,
+      ...stageFactsOf({
+        state,
+        sessionId: target.sessionId,
+        isArchived: session.archivedAt != null,
+      }),
     };
   },
   actions: withSessionSubmenus({ definitions: SESSION_ACTIONS }),

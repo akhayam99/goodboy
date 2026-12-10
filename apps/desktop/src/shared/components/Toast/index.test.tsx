@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { stillMotion } from '../../../__tests__/helpers/stillMotion';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { useRef } from 'react';
 import { ToastProvider, useToast, useToastLift, type ToastAction } from './index';
@@ -55,7 +56,13 @@ const advance = (ms: number) => {
   });
 };
 
+const settle = () => {
+  advance(150);
+  advance(250);
+};
+
 beforeEach(() => {
+  stillMotion();
   vi.useFakeTimers();
 });
 
@@ -72,6 +79,7 @@ describe('ToastProvider', () => {
     advance(4900);
     expect(screen.queryByText('Config exported')).not.toBeNull();
     advance(200);
+    settle();
     expect(screen.queryByText('Config exported')).toBeNull();
   });
 
@@ -85,6 +93,7 @@ describe('ToastProvider', () => {
     advance(9000);
     expect(screen.queryByText('Agent started')).not.toBeNull();
     advance(1100);
+    settle();
     expect(screen.queryByText('Agent started')).toBeNull();
   });
 
@@ -99,6 +108,7 @@ describe('ToastProvider', () => {
     mount();
     show({ kind: 'info', message: 'Copied' });
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss notification' }));
+    settle();
     expect(screen.queryByText('Copied')).toBeNull();
   });
 
@@ -112,6 +122,7 @@ describe('ToastProvider', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Open agent' }));
     expect(onClick).toHaveBeenCalledTimes(1);
+    settle();
     expect(screen.queryByText('Agent started')).toBeNull();
   });
 
@@ -126,8 +137,8 @@ describe('ToastProvider', () => {
       expect.stringContaining('Second'),
       expect.stringContaining('third'),
     ]);
-    expect(screen.getAllByRole('alert')).toHaveLength(2);
-    expect(screen.getAllByRole('status')).toHaveLength(1);
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(screen.getAllByRole('status')).toHaveLength(2);
   });
 
   it('coalesces a repeat into one card with a count and restarts its timer', () => {
@@ -140,6 +151,7 @@ describe('ToastProvider', () => {
     advance(4000);
     expect(screen.queryByText('Too many files')).not.toBeNull();
     advance(1100);
+    settle();
     expect(screen.queryByText('Too many files')).toBeNull();
   });
 
@@ -154,6 +166,7 @@ describe('ToastProvider', () => {
     advance(1900);
     expect(screen.queryByText('Session archived')).not.toBeNull();
     advance(200);
+    settle();
     expect(screen.queryByText('Session archived')).toBeNull();
   });
 
@@ -165,6 +178,7 @@ describe('ToastProvider', () => {
     expect(screen.queryByText('Session archived')).not.toBeNull();
     fireEvent.blur(screen.getByRole('button', { name: 'Dismiss notification' }));
     advance(5100);
+    settle();
     expect(screen.queryByText('Session archived')).toBeNull();
   });
 
@@ -175,12 +189,15 @@ describe('ToastProvider', () => {
     ['one', 'two', 'three', 'four', 'five'].forEach((name) =>
       show({ kind: 'error', message: name, opts: { title: `Failed ${name}`, persist: true } }),
     );
+    settle();
     expect(screen.queryByText('Failed one')).toBeNull();
+    settle();
     expect(screen.queryByText('Failed two')).toBeNull();
     expect(screen.getByText('Failed five')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: '+2 more in notifications' }));
     expect(opened).toHaveBeenCalledTimes(1);
-    expect(screen.queryByRole('button', { name: /more in notifications/ })).toBeNull();
+    settle();
+    screen.getByRole('button', { name: '+2 more in notifications' });
     expect(screen.getAllByRole('alert')).toHaveLength(3);
     window.removeEventListener('goodboy:open-notifications', opened);
   });
@@ -215,13 +232,17 @@ describe('ToastProvider', () => {
       </ToastProvider>,
     );
     show({ kind: 'info', message: 'Copied' });
-    expect(screen.getByRole('status').parentElement?.style.bottom).toBe('148px');
+    expect(
+      screen.getByRole('status').closest<HTMLElement>('[data-toast-stack]')?.style.bottom,
+    ).toBe('148px');
     view.rerender(
       <ToastProvider>
         <Harness />
       </ToastProvider>,
     );
-    expect(screen.getByRole('status').parentElement?.style.bottom).toBe('');
+    expect(
+      screen.getByRole('status').closest<HTMLElement>('[data-toast-stack]')?.style.bottom,
+    ).toBe('');
     rect.mockRestore();
   });
 
@@ -234,7 +255,9 @@ describe('ToastProvider', () => {
       </ToastProvider>,
     );
     show({ kind: 'info', message: 'Copied' });
-    expect(screen.getByRole('status').parentElement?.style.bottom).toBe('');
+    expect(
+      screen.getByRole('status').closest<HTMLElement>('[data-toast-stack]')?.style.bottom,
+    ).toBe('');
     rect.mockRestore();
   });
 
@@ -256,7 +279,9 @@ describe('ToastProvider', () => {
         );
         show({ kind: 'info', message: 'Copied' });
 
-        expect(screen.getByRole('status').parentElement?.style.right).toBe('');
+        expect(
+          screen.getByRole('status').closest<HTMLElement>('[data-toast-stack]')?.style.right,
+        ).toBe('');
       },
     );
   });
@@ -294,23 +319,25 @@ describe('ToastProvider', () => {
     it('stops left of a side pane view when the whole card fits there, one gutter away', () => {
       mountWithView({ left: 400, top: 0, bottom: window.innerHeight });
 
-      expect(screen.getByRole('status').parentElement?.style.right).toBe(
-        `${window.innerWidth - 400 + 16}px`,
-      );
+      expect(
+        screen.getByRole('status').closest<HTMLElement>('[data-toast-stack]')?.style.right,
+      ).toBe(`${window.innerWidth - 400 + 16}px`);
     });
 
     it('stays in the corner when the native view is not under it', () => {
       mountWithView({ left: 400, top: 0, bottom: window.innerHeight - 300 });
 
-      expect(screen.getByRole('status').parentElement?.style.right).toBe('');
+      expect(
+        screen.getByRole('status').closest<HTMLElement>('[data-toast-stack]')?.style.right,
+      ).toBe('');
     });
 
     it('leaves the corner when the real stack is tall enough to reach the view', () => {
       mountWithView({ left: 400, top: 0, bottom: window.innerHeight - 300, stackHeight: 320 });
 
-      expect(screen.getByRole('status').parentElement?.style.right).toBe(
-        `${window.innerWidth - 400 + 16}px`,
-      );
+      expect(
+        screen.getByRole('status').closest<HTMLElement>('[data-toast-stack]')?.style.right,
+      ).toBe(`${window.innerWidth - 400 + 16}px`);
     });
 
     it('goes to the top right over a full page view and shows only the newest card', () => {
@@ -321,7 +348,7 @@ describe('ToastProvider', () => {
       const cards = screen.getAllByRole('status');
       expect(cards).toHaveLength(1);
       expect(cards[0]?.textContent).toContain('Third');
-      expect(cards[0]?.parentElement?.style.top).toBe('8px');
+      expect(cards[0]?.closest<HTMLElement>('[data-toast-stack]')?.style.top).toBe('8px');
     });
 
     it('brings a waiting card back when the visible one is dismissed', () => {
@@ -336,7 +363,188 @@ describe('ToastProvider', () => {
     it('marks the stack as a cover of the view when not even one card fits above it', () => {
       mountWithView({ left: 64, top: 20, bottom: window.innerHeight });
 
-      expect(screen.getByRole('status').parentElement?.hasAttribute('data-toast-cover')).toBe(true);
+      expect(
+        screen.getByRole('status').closest('[data-toast-stack]')?.hasAttribute('data-toast-cover'),
+      ).toBe(true);
     });
+  });
+});
+
+describe('calendar notices in the provider', () => {
+  type ProbeProps = { readonly mode: 'show' | 'update' };
+
+  const Probe = ({ mode }: ProbeProps) => {
+    const { showCalendarNotice, removeCalendarNotice, showToast } = useToast();
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() =>
+            showCalendarNotice({
+              key: 'meeting:1',
+              at: 100,
+              title: 'Harborline sync',
+              announce: 'Harborline sync starts at 10:00',
+              message: mode === 'update' ? 'in 1 min' : 'in 5 min',
+              onDismiss: () => undefined,
+            })
+          }
+        >
+          calendar
+        </button>
+        <button type="button" onClick={() => removeCalendarNotice({ key: 'meeting:1' })}>
+          drop
+        </button>
+        <button type="button" onClick={() => showToast({ kind: 'success', message: 'Pushed' })}>
+          normal
+        </button>
+      </>
+    );
+  };
+
+  const press = (name: string) => {
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name }));
+    });
+  };
+
+  it('updates one card in place, never a second, and keeps it without a timer', () => {
+    render(
+      <ToastProvider>
+        <Probe mode="show" />
+      </ToastProvider>,
+    );
+    press('calendar');
+    press('calendar');
+    advance(60000);
+
+    expect(screen.getAllByText('Harborline sync')).toHaveLength(1);
+    expect(screen.queryByRole('button', { name: 'Dismiss notification' })).not.toBeNull();
+  });
+
+  it('stays under a toast that arrives after it', () => {
+    render(
+      <ToastProvider>
+        <Probe mode="show" />
+      </ToastProvider>,
+    );
+    press('calendar');
+    press('normal');
+
+    const ids = [...document.querySelectorAll('[data-toast-id]')].map((node) =>
+      node.hasAttribute('data-toast-calendar'),
+    );
+    expect(ids).toEqual([false, true]);
+  });
+
+  it('removes the card when the notice no longer makes sense', () => {
+    render(
+      <ToastProvider>
+        <Probe mode="show" />
+      </ToastProvider>,
+    );
+    press('calendar');
+    press('drop');
+
+    settle();
+    expect(screen.queryByText('Harborline sync')).toBeNull();
+  });
+});
+
+describe('a calendar notice as a live region', () => {
+  const Ticker = () => {
+    const { showCalendarNotice } = useToast();
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() =>
+            showCalendarNotice({
+              key: 'meeting:1',
+              at: 100,
+              title: 'Harborline sync',
+              announce: 'Harborline sync starts at 10:00',
+              message: 'in 4m',
+              onDismiss: () => undefined,
+            })
+          }
+        >
+          first
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            showCalendarNotice({
+              key: 'meeting:1',
+              at: 100,
+              title: 'Harborline sync',
+              announce: 'Harborline sync starts at 10:00',
+              message: 'in 41s',
+              onDismiss: () => undefined,
+            })
+          }
+        >
+          tick
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            showCalendarNotice({
+              key: 'meeting:1',
+              at: 100,
+              title: 'Harborline sync',
+              announce: 'Harborline sync starts in one minute',
+              message: 'in 59s',
+              onDismiss: () => undefined,
+              onOpen: opened,
+            })
+          }
+        >
+          minute
+        </button>
+      </>
+    );
+  };
+
+  const opened = vi.fn();
+
+  const press = (name: string) => {
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name }));
+    });
+  };
+
+  it('keeps the ticking text out of the live region and announces only the two moments', () => {
+    render(
+      <ToastProvider>
+        <Ticker />
+      </ToastProvider>,
+    );
+    press('first');
+    const region = screen.getByRole('status');
+    expect(region.textContent).toBe('Harborline sync starts at 10:00');
+
+    press('tick');
+    expect(screen.getByRole('status').textContent).toBe('Harborline sync starts at 10:00');
+    expect(screen.getByText('in 41s').closest('[role="status"]')).toBeNull();
+
+    press('minute');
+    expect(screen.getByRole('status').textContent).toBe('Harborline sync starts in one minute');
+  });
+
+  it('opens from a click on the card body or on its title, once each', () => {
+    opened.mockClear();
+    render(
+      <ToastProvider>
+        <Ticker />
+      </ToastProvider>,
+    );
+    press('minute');
+
+    fireEvent.click(screen.getByText('in 59s'));
+    expect(opened).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByText('Harborline sync'));
+    expect(opened).toHaveBeenCalledTimes(2);
   });
 });

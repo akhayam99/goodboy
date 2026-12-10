@@ -60,14 +60,13 @@ describe('one name per concept', () => {
     expect(STUDIO_META.connections.title).toBe(NAMES.accounts);
   });
 
-  it('calls what runs on this Mac Monitoring, in the place, the tool and the studio', () => {
+  it('calls what runs on this Mac Monitoring, in the place and the tool', () => {
     const place = DESTINATIONS.find((entry) => entry.id === 'monitoring');
     const tool = RAIL_TOOLS.find((entry) => entry.pane === 'monitoring');
 
     expect(NAMES.monitoring).toBe('Monitoring');
     expect(place?.label).toBe(NAMES.monitoring);
     expect(tool?.label).toBe(NAMES.monitoring);
-    expect(STUDIO_META.monitoring.title).toBe(NAMES.monitoring);
   });
 
   it('calls the Guide and What is new studios Help', () => {

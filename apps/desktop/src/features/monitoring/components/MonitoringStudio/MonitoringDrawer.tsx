@@ -16,7 +16,6 @@ export const MonitoringDrawer = ({ onClose }: Props) => {
   useMonitorPolling();
   const model = useMonitoringModel();
   const setMonitoringQuery = useAppStore((state) => state.setMonitoringQuery);
-  const navigate = useAppStore((state) => state.navigate);
   const isReady = model.status === 'ready';
   const isEmpty = isMonitoringEmpty({ model });
   const hasRows = isReady && !isEmpty;
@@ -39,10 +38,6 @@ export const MonitoringDrawer = ({ onClose }: Props) => {
           </DockToolRow>
         ) : null
       }
-      page={{
-        label: NAMES.openFullPage,
-        onOpen: () => navigate({ studio: { kind: 'monitoring' } }),
-      }}
       onClose={onClose}
       scroll="self"
     >

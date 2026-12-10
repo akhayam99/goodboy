@@ -22,7 +22,6 @@ import type {
   BrowserRequestFacts,
   BrowserTabFacts,
 } from '../../types';
-import { BrowserStudio } from '../BrowserStudio';
 import { BrowserPane } from './index';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -248,15 +247,11 @@ const openConsole = async () => {
 };
 
 const renderPage = async () => {
-  store.getState().navigate({
-    studio: { kind: 'browser', sessionId: SESSION_ID, tabId: row.id },
-  });
-  render(
-    <ToastProvider>
-      <BrowserStudio sessionId={SESSION_ID} tabId={row.id} onClose={() => undefined} />
-    </ToastProvider>,
+  localStorage.setItem(
+    DOCK_KEY,
+    JSON.stringify({ pane: { side: 'right', height: 210, width: 360 } }),
   );
-  await screen.findByRole('button', { name: 'Edit address, Checkout, localhost:5173' });
+  await renderPane();
 };
 
 const openTools = async () => {
@@ -608,7 +603,7 @@ describe('the browser console', () => {
     within(region).getByRole('separator', { name: 'Resize the tools width' });
   });
 
-  it('moves between below and right, and each surface keeps its own side', async () => {
+  it('moves between below and right, and keeps the side', async () => {
     await renderPane();
     const region = await openTools();
 
@@ -617,18 +612,11 @@ describe('the browser console', () => {
     expect(region.getAttribute('data-tools-side')).toBe('right');
     expect(savedDock()).toEqual({
       pane: { side: 'right', height: 210, width: 360 },
-      page: { side: 'right', height: 210, width: 360 },
     });
 
     fireEvent.click(within(region).getByRole('button', { name: 'Dock under the page' }));
     expect(region.getAttribute('data-tools-side')).toBe('bottom');
     fireEvent.click(within(region).getByRole('button', { name: 'Dock right of the page' }));
-    cleanup();
-
-    await renderPage();
-    const page = await openTools();
-    fireEvent.click(within(page).getByRole('button', { name: 'Dock under the page' }));
-    expect(page.getAttribute('data-tools-side')).toBe('bottom');
     cleanup();
 
     await renderPane();
@@ -646,7 +634,6 @@ describe('the browser console', () => {
     expect(press({ key: 'ArrowUp', times: 20, isShift: true })).toBe(360);
     expect(savedDock()).toEqual({
       pane: { side: 'bottom', height: 360, width: 360 },
-      page: { side: 'right', height: 210, width: 360 },
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Dock right of the page' }));

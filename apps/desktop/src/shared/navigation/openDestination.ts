@@ -1,5 +1,7 @@
 import { BOARD_PLACE, HOME_PLACE, useAppStore } from '../../store';
-import { selectIsHomeShown } from './selectIsHomeShown';
+import { selectIsBoardShown } from './selectIsBoardShown';
+import { selectIsMainEmpty } from './selectIsMainEmpty';
+import { studioKey } from '../../store/slices/navigation/studio';
 import { destinationStudioOf } from '../../store/slices/navigation/destinationStudioOf';
 import { selectIsSessionDraftShown } from '../../store/slices/sessionDraft/selectIsSessionDraftShown';
 import { isStudioOverSession } from './columnPlace';
@@ -13,7 +15,7 @@ type Params = {
 export const openDestination = ({ id }: Params): void => {
   const state = useAppStore.getState();
   if (id === 'home') {
-    if (!selectIsHomeShown({ state }) || state.appStudio !== null) {
+    if (!selectIsMainEmpty({ state }) || state.appStudio !== null) {
       state.navigate({ to: HOME_PLACE, ...(state.appStudio !== null && { mode: 'replace' }) });
     }
     return;
@@ -23,7 +25,7 @@ export const openDestination = ({ id }: Params): void => {
       state.currentSessionId !== null ||
       state.appStudio !== null ||
       selectIsSessionDraftShown({ state }) ||
-      selectIsHomeShown({ state })
+      !selectIsBoardShown({ state })
     ) {
       state.navigate({ to: BOARD_PLACE, ...(state.appStudio !== null && { mode: 'replace' }) });
     }
@@ -33,5 +35,11 @@ export const openDestination = ({ id }: Params): void => {
   if (isStudioOverSession({ place }) && place === id) {
     return;
   }
-  state.navigate({ studio: destinationStudioOf({ id, state }), mode: 'replace' });
+  const studio = destinationStudioOf({ id, state });
+  if (id === 'workflows' && state.appStudio !== null) {
+    if (studioKey({ studio: state.appStudio }) === studioKey({ studio })) {
+      return;
+    }
+  }
+  state.navigate({ studio, mode: 'replace' });
 };

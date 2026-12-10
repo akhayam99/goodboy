@@ -8,6 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import type { ReactNode } from 'react';
+import { selectIsMainEmpty } from '../../shared/navigation/selectIsMainEmpty';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, renderHook } from '@testing-library/react';
 import { aSession, aWorkspace } from '@goodboy/types/testing';
@@ -101,6 +102,9 @@ describe('every Go to row of the palette reaches a place', () => {
       .filter((row) => !DOCK_KEYS.has(row.key))
       .filter((row) => {
         const before = useAppStore.getState();
+        if (row.key === 'goto:home' && selectIsMainEmpty({ state: before })) {
+          return false;
+        }
         row.run();
         return useAppStore.getState() === before;
       });

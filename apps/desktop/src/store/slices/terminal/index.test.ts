@@ -607,24 +607,6 @@ describe('store contract', () => {
       expect(store.getState().terminalTabs[`ws:${WS_ID}`] ?? []).toEqual([]);
     });
 
-    it('moves an open terminal studio to the neighbour of the tab that exited', async () => {
-      const store = useAppStore;
-      await store.getState().reattachTerminalTabs();
-      const first = store.getState().addTerminalTab({ owner: SESSION_OWNER, cwd: null });
-      const second = store.getState().addTerminalTab({ owner: SESSION_OWNER, cwd: null });
-      store
-        .getState()
-        .navigate({ studio: { kind: 'terminal', terminalId: second, sessionId: SESSION_ID } });
-
-      emitTerminalExit({ terminalId: second, exitCode: 0 });
-
-      expect(store.getState().appStudio).toEqual({
-        kind: 'terminal',
-        terminalId: first,
-        sessionId: SESSION_ID,
-      });
-    });
-
     it('names a new terminal shell, then shell 2, within its worktree', async () => {
       const store = useAppStore;
       const first = store

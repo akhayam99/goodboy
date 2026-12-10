@@ -3,6 +3,7 @@ import { isMainWindow } from '../../workspace/window';
 import { CallChipViewSync } from './CallChipViewSync';
 import { useCallChipBridge } from './hooks/useCallChipBridge';
 import { useCallOffer } from './hooks/useCallOffer';
+import { useCalendarNotices } from './hooks/useCalendarNotices';
 import { useCallPresence } from './hooks/useCallPresence';
 import { useChipTranscribe } from './hooks/useChipTranscribe';
 
@@ -12,6 +13,7 @@ export const CallChipBridge = () => {
   const isChipOn = useAwayAlertsStore((state) => state.isCallChipOn);
   useCallPresence({ isOn: isChipOn && isTranscribeOffered });
   useCallOffer({ canOffer: canTranscribe });
+  useCalendarNotices({});
   const isShown = isChipShown || (isMainWindow() && transcribe !== null);
   return isShown ? (
     <CallChipViewSync

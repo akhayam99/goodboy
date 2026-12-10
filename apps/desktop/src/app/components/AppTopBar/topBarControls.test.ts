@@ -10,6 +10,7 @@ const CONTROL_SOURCES: ReadonlyArray<string> = [
   'app/components/AppTopBar/NavCluster/HistoryArrow.tsx',
   'app/components/AppTopBar/CommandCenter.tsx',
   'app/components/AppTopBar/NowChip/NowPill.tsx',
+  'app/components/AppTopBar/NewSessionButton.tsx',
   'features/notifications/components/NotificationCenter/BellButton.tsx',
 ];
 
@@ -41,8 +42,8 @@ describe('every control in the top bar is 28 high with a 6px radius', () => {
     expect(controlClasses.filter((line) => BAR_SIZES.test(line))).toEqual([]);
   });
 
-  it('keeps the bar container at 36 so a 28 control has 4px above and below', () => {
-    expect(sourceOf({ path: 'app/components/AppTopBar/index.tsx' })).toContain('h-9');
+  it('keeps the bar container at 40 so a 28 control has 6px above and below', () => {
+    expect(sourceOf({ path: 'app/components/AppTopBar/index.tsx' })).toContain('h-10');
   });
 
   it('shows a live call in the Now chip as a dot and time, with the word from a 1440 wide bar', () => {

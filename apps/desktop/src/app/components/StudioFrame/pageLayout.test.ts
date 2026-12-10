@@ -28,23 +28,11 @@ const DOOR_PAGES: ReadonlyArray<PageRoot> = [
   { page: 'chat', files: ['features/workspace-chat/components/ChatRoom/ChatHeader.tsx'] },
   { page: 'workflows', files: ['features/workflows/components/WorkflowsPanel/index.tsx'] },
   {
-    page: 'terminal',
-    files: ['features/terminal/components/TerminalStudio/TerminalStudioBody.tsx'],
-  },
-  {
-    page: 'browser',
-    files: ['features/browser/components/BrowserStudio/BrowserPageHeader.tsx'],
-  },
-  {
     page: 'settings',
     files: [
       'features/settings/components/SettingsStudio/AppScopePanel.tsx',
       'features/settings/components/SettingsStudio/WorkspaceScopePanel.tsx',
     ],
-  },
-  {
-    page: 'monitoring',
-    files: ['features/monitoring/components/MonitoringStudio/MonitoringPage.tsx'],
   },
   {
     page: 'connections',
@@ -122,10 +110,7 @@ const PAGE_KIND_MEASURE: Readonly<Record<string, PageColumnWidth>> = {
   inbox: 'column',
   chat: 'measure',
   workflows: 'column',
-  terminal: 'full',
-  browser: 'full',
   settings: 'column',
-  monitoring: 'column',
   calendar: 'full',
   yourList: 'column',
   calendarMeeting: 'column',
@@ -157,18 +142,11 @@ const HEADER_FILES: ReadonlyArray<string> = [
 const REVEAL_ROOT_OF: Readonly<Partial<Record<FramePage, string>>> = {
   board: 'features/workspace/components/StageBoard/SessionsHeader.tsx',
   chat: 'features/workspace-chat/components/ChatRoom/ChatHeader.tsx',
-  terminal: 'features/terminal/components/TerminalStudio/TerminalRail.tsx',
-};
-
-const HEADERLESS_VIEW_OF: Readonly<Partial<Record<FramePage, string>>> = {
-  browser: 'features/browser/components/BrowserStudio/BrowserPageView.tsx',
 };
 
 const SIDE_SCROLLER_FILES: ReadonlyArray<string> = [
   'features/chat/components/ConversationDock/index.tsx',
 ];
-
-const HEADERLESS_PAGES: ReadonlySet<FramePage> = new Set<FramePage>(['terminal']);
 
 const PAGE_PRIMITIVE = /<(PaneShell|PageHeader)\b/;
 
@@ -180,16 +158,12 @@ const SKELETON_BODY_OF: Readonly<Record<keyof typeof STUDIO_META, string>> = {
   settings: 'rows',
   guide: 'prose',
   addWorkspace: 'rows',
-  workflow: 'rows',
   inbox: 'rows',
   impact: 'cards',
   changelog: 'prose',
   notifications: 'rows',
   chat: 'room',
-  terminal: 'terminal',
-  browser: 'rows',
   connections: 'cards',
-  monitoring: 'rows',
   calendar: 'rows',
   yourList: 'rows',
   calendarMeeting: 'rows',
@@ -198,7 +172,6 @@ const SKELETON_BODY_OF: Readonly<Record<keyof typeof STUDIO_META, string>> = {
 const BOARD_SKELETON_PAGES: ReadonlySet<string> = new Set(['board']);
 
 const PAGE_EMPTY_FILES: ReadonlyArray<string> = [
-  'features/terminal/components/TerminalStudio/TerminalDetail.tsx',
   'features/workspace/components/StageBoard/BoardEmpty/index.tsx',
   'features/workspace/components/StageBoard/BlockedBoard/index.tsx',
 ];
@@ -238,9 +211,6 @@ describe('one page layout', () => {
     const drifted = ALL_PAGES.flatMap((root) =>
       root.files.flatMap((file) => {
         const source = read(file);
-        if (HEADERLESS_PAGES.has(root.page)) {
-          return PAGE_PRIMITIVE.test(source) ? [`${root.page}: ${file} draws a header band`] : [];
-        }
         if (!PAGE_PRIMITIVE.test(source)) {
           return [`${root.page}: ${file} mounts no PaneShell or PageHeader`];
         }
@@ -297,10 +267,6 @@ describe('every page steps its header aside while you read', () => {
         }
         const shell = REVEAL_ROOT_OF[root.page];
         if (shell !== undefined && /<RevealRegion\b/.test(read(shell))) {
-          return [];
-        }
-        const view = HEADERLESS_VIEW_OF[root.page];
-        if (view !== undefined && !/<\w*PageHeader\b/.test(read(view))) {
           return [];
         }
         return [`${root.page}: ${file} draws a header that never steps aside`];
@@ -374,7 +340,6 @@ describe('empty states and skeletons on the page inset', () => {
     );
 
     expect(bodies).toEqual(SKELETON_BODY_OF);
-    expect(STUDIO_META.workflow.skeleton.shape).toBe('rows');
     expect(
       Object.values(STUDIO_META).filter(
         (meta) => meta.page !== null && BOARD_SKELETON_PAGES.has(meta.page),

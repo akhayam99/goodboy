@@ -347,6 +347,10 @@ const sessionFacts = ({ ids }: SessionParams): SessionFacts => ({
   runningAgentCount: 0,
   hasUnread: false,
   canMarkUnread: false,
+  canOpenBeside: false,
+  isOnStage: false,
+  isMaximized: false,
+  stageMoves: [],
 });
 
 const sessionCleanUpOf = ({ ids }: SessionParams) =>

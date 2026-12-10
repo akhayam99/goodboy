@@ -16,6 +16,12 @@ export const WINDOW_SHORTCUTS = {
     plane: 'session',
     group: 'window',
   },
+  'dock.maximize': {
+    combo: 'cmd+shift+Enter',
+    label: 'Maximize or restore the panel',
+    plane: 'session',
+    group: 'window',
+  },
   'panel.focusNext': {
     combo: 'F6',
     label: 'Focus the next panel',
@@ -26,6 +32,20 @@ export const WINDOW_SHORTCUTS = {
     combo: 'shift+F6',
     label: 'Focus the previous panel',
     plane: 'session',
+    group: 'window',
+  },
+  'stage.focusPrevious': {
+    combo: 'cmd+alt+ArrowLeft',
+    offMacCombo: 'ctrl+shift+alt+ArrowLeft',
+    label: 'Focus the previous session on screen',
+    plane: 'lens',
+    group: 'window',
+  },
+  'stage.focusNext': {
+    combo: 'cmd+alt+ArrowRight',
+    offMacCombo: 'ctrl+shift+alt+ArrowRight',
+    label: 'Focus the next session on screen',
+    plane: 'lens',
     group: 'window',
   },
 } as const satisfies Record<string, ShortcutEntry>;

@@ -1,0 +1,230 @@
+// @vitest-environment happy-dom
+
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('../../../../../shared/lib/db', async () =>
+  (await import('../../../../../store/storyHarness')).sqliteDbLibModuleMock(),
+);
+vi.mock('../../../KeepAliveWorkSurface', async () =>
+  (await import('./testing/surfaceProbe')).probeModule(),
+);
+
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, render, screen } from '@testing-library/react';
+import { paneRectsOf, type PaneNode } from '@goodboy/ui';
+import type { SessionId } from '@goodboy/types';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  openStorySqlite,
+  resetStoryStore,
+  stubStoryInvoke,
+  type StoryStore,
+} from '../../../../../store/storyHarness';
+import { ToastProvider } from '../../../../../shared/components/Toast';
+import { WORKSPACE_ID, seedBoardScene } from '../../../MockScene/scenes/BoardScene';
+import { StageSurfaces } from '.';
+import { probeLog, resetProbeLog } from './testing/surfaceProbe';
+
+const WIDTH = 1200;
+const HEIGHT = 700;
+
+let useAppStore: StoryStore;
+let ids: ReadonlyArray<SessionId> = [];
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
+
+beforeEach(async () => {
+  await resetStoryStore();
+  await openStorySqlite();
+  stubStoryInvoke({ gh_run: { stdout: '', stderr: '', exitCode: 0 }, worktree_status: null });
+  seedBoardScene();
+  resetProbeLog();
+  ids = useAppStore.getState().sessions.map((session) => session.id);
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe = () => undefined;
+      unobserve = () => undefined;
+      disconnect = () => undefined;
+    },
+  );
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => ({
+    x: 0,
+    y: 0,
+    left: 0,
+    top: 0,
+    right: WIDTH,
+    bottom: HEIGHT,
+    width: WIDTH,
+    height: HEIGHT,
+    toJSON: () => ({}),
+  }));
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
+
+type LeafParams = {
+  readonly id: string;
+};
+
+const leaf = ({ id }: LeafParams): PaneNode => ({ kind: 'leaf', id });
+
+type SplitParams = {
+  readonly axis: 'row' | 'column';
+  readonly children: ReadonlyArray<PaneNode>;
+  readonly weights?: ReadonlyArray<number>;
+};
+
+const split = ({ axis, children, weights }: SplitParams): PaneNode => ({
+  kind: 'split',
+  axis,
+  weights: weights ?? children.map(() => 1 / children.length),
+  children,
+});
+
+const row = (...children: ReadonlyArray<PaneNode>): PaneNode => split({ axis: 'row', children });
+
+const column = (...children: ReadonlyArray<PaneNode>): PaneNode =>
+  split({ axis: 'column', children });
+
+type ViewParams = {
+  readonly tree: PaneNode | null;
+  readonly activeId: SessionId;
+  readonly shown: ReadonlyArray<SessionId>;
+};
+
+const viewOf = ({ tree, activeId, shown }: ViewParams) => (
+  <ToastProvider>
+    <StageSurfaces workspaceId={WORKSPACE_ID} tree={tree} activeId={activeId} ids={shown} />
+  </ToastProvider>
+);
+
+const cellOf = (id: string): HTMLElement => {
+  const found = document.querySelector<HTMLElement>(`[data-pane-cell="${id}"]`);
+  if (found === null) {
+    throw new Error(`no cell for ${id}`);
+  }
+  return found;
+};
+
+const boxOf = (id: string) => {
+  const style = cellOf(id).style;
+  return {
+    x: parseFloat(style.left),
+    y: parseFloat(style.top),
+    width: parseFloat(style.width),
+    height: parseFloat(style.height),
+  };
+};
+
+type TreeParams = {
+  readonly count: number;
+};
+
+const treeOf = ({ count }: TreeParams): PaneNode | null => {
+  const [a = '', b = '', c = '', d = ''] = ids;
+  if (count === 1) {
+    return null;
+  }
+  if (count === 2) {
+    return row(leaf({ id: a }), leaf({ id: b }));
+  }
+  if (count === 3) {
+    return row(leaf({ id: a }), leaf({ id: b }), leaf({ id: c }));
+  }
+  return row(leaf({ id: a }), column(leaf({ id: b }), leaf({ id: c })), leaf({ id: d }));
+};
+
+describe('StageSurfaces geometry', () => {
+  it.each([1, 2, 3, 4])(
+    'gives every cell of %i cells a real box that fills its track',
+    async (count) => {
+      const shown = ids.slice(0, count);
+      const tree = treeOf({ count });
+      const active = shown[0];
+      if (active === undefined) {
+        throw new Error('the board seed needs four sessions');
+      }
+      render(viewOf({ tree, activeId: active, shown }));
+      await screen.findAllByRole('group').catch(() => []);
+
+      const expected = tree === null ? [] : paneRectsOf({ tree, width: WIDTH, height: HEIGHT });
+      expected.forEach((rect) => {
+        const box = boxOf(rect.id);
+        expect(box.width).toBeGreaterThan(0);
+        expect(box.height).toBeGreaterThan(0);
+        expect(box.x).toBeCloseTo(rect.x, 2);
+        expect(box.y).toBeCloseTo(rect.y, 2);
+        expect(box.width).toBeCloseTo(rect.width, 2);
+        expect(box.height).toBeCloseTo(rect.height, 2);
+        expect(box.x + box.width).toBeLessThanOrEqual(WIDTH + 0.001);
+        expect(box.y + box.height).toBeLessThanOrEqual(HEIGHT + 0.001);
+      });
+      const area = expected.reduce((sum, rect) => sum + rect.width * rect.height, 0);
+      expect(expected.length > 0 ? area / (WIDTH * HEIGHT) : 1).toBeGreaterThan(0.9);
+    },
+  );
+});
+
+describe('StageSurfaces mounting', () => {
+  it('keeps every surface mounted through open, stack, swap, resize, maximize, restore, close and undo', async () => {
+    const [a, b, c] = ids;
+    if (a === undefined || b === undefined || c === undefined) {
+      throw new Error('the board seed needs three sessions');
+    }
+    const view = render(viewOf({ tree: null, activeId: a, shown: [a] }));
+    await screen.findByTestId(`probe-${a}`);
+    const scroller = screen.getByTestId(`probe-${a}`);
+    scroller.scrollTop = 120;
+
+    const steps: ReadonlyArray<ViewParams> = [
+      { tree: row(leaf({ id: a }), leaf({ id: b })), activeId: a, shown: [a, b] },
+      { tree: column(leaf({ id: a }), leaf({ id: b })), activeId: a, shown: [a, b] },
+      { tree: column(leaf({ id: b }), leaf({ id: a })), activeId: a, shown: [a, b] },
+      {
+        tree: split({
+          axis: 'column',
+          children: [leaf({ id: b }), leaf({ id: a })],
+          weights: [0.3, 0.7],
+        }),
+        activeId: a,
+        shown: [a, b],
+      },
+      { tree: null, activeId: a, shown: [a, b] },
+      { tree: row(leaf({ id: a }), leaf({ id: b })), activeId: a, shown: [a, b] },
+      {
+        tree: row(leaf({ id: a }), leaf({ id: b }), leaf({ id: c })),
+        activeId: b,
+        shown: [a, b, c],
+      },
+      { tree: null, activeId: a, shown: [a, b, c] },
+      { tree: row(leaf({ id: a }), leaf({ id: b })), activeId: a, shown: [a, b, c] },
+      { tree: null, activeId: a, shown: [a, b, c] },
+    ];
+    for (const step of steps) {
+      await act(async () => {
+        view.rerender(viewOf(step));
+      });
+      expect(screen.getByTestId(`probe-${a}`)).toBe(scroller);
+      expect(scroller.scrollTop).toBe(120);
+    }
+
+    expect(probeLog.mounts[a]).toBe(1);
+    expect(probeLog.unmounts[a] ?? 0).toBe(0);
+    expect(probeLog.mounts[b]).toBe(1);
+    expect(probeLog.mounts[c]).toBe(1);
+    expect(probeLog.unmounts[b] ?? 0).toBe(0);
+    expect(probeLog.unmounts[c] ?? 0).toBe(0);
+  });
+});

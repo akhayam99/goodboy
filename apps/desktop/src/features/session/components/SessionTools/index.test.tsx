@@ -1,6 +1,4 @@
 import { selectIsAskOpen } from '../../../../store/slices/ask/selectIsAskOpen';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 // @vitest-environment happy-dom
 
@@ -30,7 +28,6 @@ import {
 } from '../../../../app/components/MockScene/scenes/activityRunSeed';
 import { SessionTools } from '.';
 import { RAIL_TOOLS } from './sessionTools';
-import { TOOL_RAIL_WIDTH_PX } from '@goodboy/ui';
 
 let useAppStore: StoryStore;
 
@@ -47,19 +44,6 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
 });
-
-type WindowWidthParams = {
-  readonly width: number;
-};
-
-const stubWindowWidth = ({ width }: WindowWidthParams) => {
-  vi.stubGlobal('matchMedia', (query: string) => ({
-    matches: width <= Number.parseFloat(query.replace('(max-width:', '')),
-    media: query,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
-};
 
 type ToolName = 'terminal' | 'browser' | 'scripts' | 'ask' | 'monitoring';
 
@@ -81,10 +65,10 @@ const stateOf = (name: ToolName) =>
   toggle(name).closest('[data-slot="session-tool"]')?.getAttribute('data-state');
 
 describe('SessionTools', () => {
-  it('holds the five tools as labelled icons in a 56px vertical toolbar with no heading', () => {
+  it('holds the five tools as labelled buttons in a horizontal toolbar with no heading', () => {
     render(<SessionTools sessionId={SESSION_ID} />);
     const toolbar = screen.getByRole('toolbar', { name: 'Tools' });
-    expect(toolbar.getAttribute('aria-orientation')).toBe('vertical');
+    expect(toolbar.getAttribute('aria-orientation')).toBe('horizontal');
     const buttons = within(toolbar).getAllByRole('button');
     expect(buttons.map((button) => button.getAttribute('aria-label')?.split(',')[0])).toEqual([
       'Terminal',
@@ -97,10 +81,6 @@ describe('SessionTools', () => {
     expect(within(toolbar).queryByRole('separator')).toBeNull();
     expect(toolbar.firstElementChild?.getAttribute('data-slot')).toBe('session-tool');
     expect(toolbar.textContent).toBe(RAIL_TEXT);
-    expect(TOOL_RAIL_WIDTH_PX.wide).toBe(56);
-    expect(toolbar.style.width).toBe(`${TOOL_RAIL_WIDTH_PX.wide}px`);
-    const source = readFileSync(join(__dirname, 'SessionToolButton.tsx'), 'utf8');
-    expect(source).toContain('[@media(max-height:480px)]:hidden');
   });
 
   it('is the same rail outside a session, every tool ready', () => {
@@ -195,9 +175,7 @@ describe('SessionTools', () => {
     });
     render(<SessionTools sessionId={null} />);
 
-    const badge = toggle('monitoring')
-      .closest('[data-slot="tool-icon"]')
-      ?.querySelector('[data-testid="tool-count"]');
+    const badge = toggle('monitoring').querySelector('[data-testid="tool-count"]');
     expect(badge?.textContent).toBe('1');
     expect(badge?.getAttribute('data-count-badge')).toBe('warning');
     expect(toggle('monitoring').getAttribute('aria-label')).toBe(
@@ -233,9 +211,7 @@ describe('SessionTools', () => {
     });
     render(<SessionTools sessionId={null} />);
 
-    const badge = toggle('monitoring')
-      .closest('[data-slot="tool-icon"]')
-      ?.querySelector('[data-testid="tool-count"]');
+    const badge = toggle('monitoring').querySelector('[data-testid="tool-count"]');
     expect(badge?.getAttribute('data-count-badge')).toBe('warning');
     expect(toggle('monitoring').getAttribute('aria-label')).toBe(
       'Monitoring, 1 in use, 1 process is running hot',
@@ -249,9 +225,9 @@ describe('SessionTools', () => {
     });
     render(<SessionTools sessionId={null} />);
 
-    const icon = toggle('monitoring').closest('[data-slot="tool-icon"]');
-    expect(icon?.querySelector('[data-testid="tool-count"]')).toBeNull();
-    expect(icon?.querySelector('[data-testid="tool-warning"]')?.getAttribute('data-tone')).toBe(
+    const button = toggle('monitoring');
+    expect(button.querySelector('[data-testid="tool-count"]')).toBeNull();
+    expect(button.querySelector('[data-testid="tool-warning"]')?.getAttribute('data-tone')).toBe(
       'warning',
     );
     expect(toggle('monitoring').getAttribute('aria-label')).toBe(
@@ -267,18 +243,15 @@ describe('SessionTools', () => {
     expect(toggle('monitoring').getAttribute('aria-label')).toBe('Monitoring');
   });
 
-  it('lays every tool on one grid: icon row over label row, centred on one column', () => {
+  it('lays every tool in one row: icon, then caption, then count', () => {
     render(<SessionTools sessionId={SESSION_ID} />);
     const tools = Array.from(document.querySelectorAll('[data-slot="session-tool"]'));
     expect(tools).toHaveLength(RAIL_TOOLS.length);
     for (const tool of tools) {
-      expect(tool.className.split(' ')).toEqual(
-        expect.arrayContaining(['grid', 'w-full', 'grid-rows-[auto_auto]', 'justify-items-center']),
-      );
-      expect(Array.from(tool.children).map((child) => child.getAttribute('data-slot'))).toEqual([
-        'tool-icon',
-        'tool-caption',
-      ]);
+      const button = tool.querySelector('button');
+      expect(
+        Array.from(button?.children ?? []).map((child) => child.getAttribute('data-slot')),
+      ).toEqual(['tool-icon', 'tool-caption']);
     }
   });
 
@@ -322,50 +295,22 @@ describe('SessionTools', () => {
     }
   });
 
-  it('names every tool under its icon, secondary when closed', () => {
+  it('names every tool beside its icon', () => {
     render(<SessionTools sessionId={SESSION_ID} />);
     const captions = RAIL_TOOLS.map((tool) =>
-      screen
-        .getByTestId(`pane-toggle-${tool.pane}`)
-        .closest('[data-slot="session-tool"]')
-        ?.querySelector('[data-slot="tool-caption"]'),
+      screen.getByTestId(`pane-toggle-${tool.pane}`).querySelector('[data-slot="tool-caption"]'),
     );
     expect(captions.map((caption) => caption?.textContent)).toEqual(
       RAIL_TOOLS.map((tool) => tool.label),
     );
-    expect(captions.every((caption) => caption?.getAttribute('data-tone') === 'closed')).toBe(true);
   });
 
-  it('keeps every label inside the rail at the 9px caption size', () => {
-    const contentWidth = TOOL_RAIL_WIDTH_PX.wide - 2 * 2;
-    for (const tool of RAIL_TOOLS) {
-      expect(tool.label.length * 0.55 * 9).toBeLessThanOrEqual(contentWidth);
-    }
-  });
-
-  it('turns to icons only, 44 wide, under a 1100px window, the name in the tooltip', () => {
-    stubWindowWidth({ width: 1024 });
+  it('keeps the name of every tool in its tooltip when the caption collapses', () => {
     render(<SessionTools sessionId={SESSION_ID} />);
-    const toolbar = screen.getByRole('toolbar', { name: 'Tools' });
-
-    expect(toolbar.getAttribute('data-tool-rail')).toBe('narrow');
-    expect(toolbar.style.width).toBe(`${TOOL_RAIL_WIDTH_PX.narrow}px`);
-    expect(toolbar.querySelector('[data-slot="tool-caption"]')).toBeNull();
-    expect(toolbar.textContent).toBe('');
     for (const tool of RAIL_TOOLS) {
       const text = tooltipTextOf({ element: screen.getByTestId(`pane-toggle-${tool.pane}`) });
       expect(text).toContain(tool.label);
     }
-  });
-
-  it('keeps the words under the icons from a 1100px window', () => {
-    stubWindowWidth({ width: 1100 });
-    render(<SessionTools sessionId={SESSION_ID} />);
-    const toolbar = screen.getByRole('toolbar', { name: 'Tools' });
-
-    expect(toolbar.getAttribute('data-tool-rail')).toBe('wide');
-    expect(toolbar.style.width).toBe(`${TOOL_RAIL_WIDTH_PX.wide}px`);
-    expect(toolbar.textContent).toBe(RAIL_TEXT);
   });
 
   it('keeps one tab stop and moves it with the arrow keys, Home and End', () => {
@@ -376,13 +321,13 @@ describe('SessionTools', () => {
     act(() => {
       buttons[0]?.focus();
     });
-    fireEvent.keyDown(toolbar, { key: 'ArrowDown' });
+    fireEvent.keyDown(toolbar, { key: 'ArrowRight' });
     expect(document.activeElement).toBe(buttons[1]);
     fireEvent.keyDown(toolbar, { key: 'End' });
     expect(document.activeElement).toBe(buttons[4]);
-    fireEvent.keyDown(toolbar, { key: 'ArrowDown' });
+    fireEvent.keyDown(toolbar, { key: 'ArrowRight' });
     expect(document.activeElement).toBe(buttons[0]);
-    fireEvent.keyDown(toolbar, { key: 'ArrowUp' });
+    fireEvent.keyDown(toolbar, { key: 'ArrowLeft' });
     expect(document.activeElement).toBe(buttons[4]);
     expect(buttons.map((button) => button.tabIndex)).toEqual([-1, -1, -1, -1, 0]);
   });
@@ -470,14 +415,12 @@ describe('SessionTools', () => {
 
     expect(toggle('terminal').getAttribute('aria-label')).toBe('Terminal, 2 running');
     expect(tooltipTextOf({ element: toggle('terminal') })).toContain('2 running');
-    const glyph = toggle('terminal')
-      .closest('[data-slot="tool-icon"]')
-      ?.querySelector('[data-slot="tool-glyph"]');
+    const glyph = toggle('terminal').querySelector('[data-slot="tool-glyph"]');
     expect(glyph?.className.split(' ')).toEqual(
       expect.arrayContaining(['absolute', 'left-1/2', 'top-1/2', 'size-4']),
     );
     expect(glyph?.childElementCount).toBe(0);
-    expect(screen.getByRole('toolbar', { name: 'Tools' }).textContent).toBe(RAIL_TEXT);
+    expect(toggle('terminal').querySelector('[data-testid="tool-count"]')).toBeNull();
   });
 
   it('names the open browser tabs on Browser and draws no number at rest', () => {
@@ -503,11 +446,7 @@ describe('SessionTools', () => {
 
     expect(toggle('browser').getAttribute('aria-label')).toBe('Browser, 4 tabs');
     expect(tooltipTextOf({ element: toggle('browser') })).toContain('4 tabs');
-    expect(
-      toggle('browser')
-        .closest('[data-slot="tool-icon"]')
-        ?.querySelector('[data-slot="tool-glyph"]')?.childElementCount,
-    ).toBe(0);
+    expect(toggle('browser').querySelector('[data-slot="tool-glyph"]')?.childElementCount).toBe(0);
   });
 
   it.each([
@@ -528,19 +467,4 @@ describe('SessionTools', () => {
       expect(screen.getByRole('toolbar', { name: 'Tools' }).textContent).toBe(RAIL_TEXT);
     },
   );
-
-  it('selects Terminal while its page is open and does nothing on click', () => {
-    useAppStore.setState({
-      appStudio: { kind: 'terminal', terminalId: null, sessionId: null },
-    });
-    render(<SessionTools sessionId={null} />);
-
-    expect(toggle('terminal').getAttribute('aria-current')).toBe('page');
-    expect(
-      toggle('terminal').closest('[data-slot="session-tool"]')?.getAttribute('data-state'),
-    ).toBe('current');
-    fireEvent.click(toggle('terminal'));
-    expect(useAppStore.getState().appStudio?.kind).toBe('terminal');
-    expect(drawerKind()).toBeNull();
-  });
 });

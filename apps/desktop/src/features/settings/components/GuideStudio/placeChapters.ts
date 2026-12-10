@@ -1,3 +1,4 @@
+import { WORKFLOWS_PAGE_SECTION } from '../../workflowsPage';
 import type { GuideChapter } from './guideChapters';
 import { placeMeaning } from '../../../../shared/navigation/placeMeaning';
 import { KEY_STORAGE_NOTE } from '../../../../shared/copy/storageNotes';
@@ -173,7 +174,18 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
         desc: 'Each question is a tile in Needs you: pick an answer by its number and press Enter, or write your own. Let an agent decide hands it to an agent.',
       },
     ],
-    links: [{ label: 'Open Workflows', target: { kind: 'studio', studio: { kind: 'workflow' } } }],
+    links: [
+      {
+        label: 'Open Workflows',
+        target: {
+          kind: 'studio',
+          studio: {
+            kind: 'settings',
+            focus: { scope: 'workspace', section: WORKFLOWS_PAGE_SECTION },
+          },
+        },
+      },
+    ],
   },
   {
     id: 'impact',

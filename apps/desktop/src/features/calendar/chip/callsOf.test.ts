@@ -125,3 +125,22 @@ describe('callsOf', () => {
     expect(idsOf({ calls: callsOf({ events, roles, now: NOW }) })).toEqual(['focus', 'work']);
   });
 });
+
+describe('callsOf without a link', () => {
+  it('skips a meeting with no link unless asked to keep it', () => {
+    const event = eventOf({ id: 'plain', callLink: null });
+
+    expect(callsOf({ events: [event], roles: [], now: NOW })).toEqual([]);
+    const kept = callsOf({ events: [event], roles: [], now: NOW, isLinkRequired: false });
+    expect(kept.map((call) => call.link)).toEqual([null]);
+  });
+
+  it('still skips cancelled and all day meetings that have no link', () => {
+    const events = [
+      eventOf({ id: 'a', callLink: null, status: 'cancelled' }),
+      eventOf({ id: 'b', callLink: null, isAllDay: true }),
+    ];
+
+    expect(callsOf({ events, roles: [], now: NOW, isLinkRequired: false })).toEqual([]);
+  });
+});

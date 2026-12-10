@@ -6,8 +6,6 @@ import { scopeLabelOf } from './terminalScope';
 
 const SESSION_FOLDER_KEY = 'session-folder';
 
-const ALL_TERMINALS_KEY = 'all-terminals';
-
 const ELSEWHERE_GROUP = 'Elsewhere';
 
 type Props = {
@@ -19,7 +17,6 @@ type Props = {
   readonly elsewhereNote: string | null;
   readonly onPickTarget: (target: TerminalTarget) => void;
   readonly onPickSessionFolder: () => void;
-  readonly onPickAll: () => void;
   readonly onPickElsewhere: (shell: ElsewhereShell) => void;
 };
 
@@ -34,7 +31,6 @@ export const TerminalScopePicker = ({
   elsewhereNote,
   onPickTarget,
   onPickSessionFolder,
-  onPickAll,
   onPickElsewhere,
 }: Props) => {
   const label = scopeLabelOf({ worktree, isBranchless });
@@ -45,7 +41,6 @@ export const TerminalScopePicker = ({
       ...(busyPaths.has(target.path) && { leading: runningDot }),
     })),
     ...(isBranchless ? [{ value: SESSION_FOLDER_KEY, label: 'Session folder' }] : []),
-    { value: ALL_TERMINALS_KEY, label: 'All terminals' },
     ...elsewhere.map((shell) => ({
       value: shell.key,
       label: shell.label,
@@ -89,10 +84,6 @@ export const TerminalScopePicker = ({
       anchorClassName="max-w-40 min-w-0"
       popupWidth="content"
       onChange={(key) => {
-        if (key === ALL_TERMINALS_KEY) {
-          onPickAll();
-          return;
-        }
         if (key === SESSION_FOLDER_KEY) {
           onPickSessionFolder();
           return;

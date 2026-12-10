@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { LedgerRow, MonitorSnapshot, WatchedPort } from '@goodboy/core/monitoring';
-import { MonitoringStudio } from '../../../../../../features/monitoring/components/MonitoringStudio';
+import { LazyMonitoringDrawer } from '../../../../../../features/monitoring/components/MonitoringStudio/LazyMonitoringDrawer';
 import { useAppStore } from '../../../../../../store';
 import { useSceneClicks } from '../../audit/useSceneClicks';
 import { PageSheet } from '../../PageSheet';
@@ -120,7 +120,6 @@ const MonitoringRowsScene = ({ variant }: Props) => {
       monitorPendingStops: {},
       monitorLastStop: null,
     });
-    useAppStore.getState().navigate({ studio: { kind: 'monitoring' } });
     setIsReady(true);
   }, [variant]);
 
@@ -148,7 +147,7 @@ const MonitoringRowsScene = ({ variant }: Props) => {
     <main className="flex h-screen overflow-hidden bg-background text-foreground">
       {variant === 'hover' ? <style>{HOVER_STYLE}</style> : null}
       <PageSheet>
-        <MonitoringStudio onClose={NOOP} />
+        <LazyMonitoringDrawer onClose={NOOP} />
       </PageSheet>
     </main>
   );

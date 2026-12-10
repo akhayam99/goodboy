@@ -74,7 +74,7 @@ The board shows every session of a workspace in lanes by stage, with what waits 
 
 [More on the board](docs/features/board.md)
 
-<a id="session-list"></a><a id="sessions"></a><a id="pin-a-session-to-keep-it-at-the-top"></a><a id="now-chip"></a><a id="now-pill"></a><a id="notifications"></a><a id="open-in-new-window"></a>
+<a id="session-list"></a><a id="sessions"></a><a id="pin-a-session-to-keep-it-at-the-top"></a><a id="open-sessions-side-by-side"></a><a id="now-chip"></a><a id="now-pill"></a><a id="notifications"></a><a id="open-in-new-window"></a>
 
 ## Switch between tasks
 
@@ -82,6 +82,7 @@ Move between the tasks of a workspace without losing your place, and see from an
 
 - **Sessions**: Sessions in the top bar lists the workspace's sessions from any screen, and ⌘B opens and closes it.
 - **Pin a session to keep it at the top**: Keep the sessions you return to at the top of the list.
+- **Open sessions side by side**: Drag a session from the sidebar, the Board or a list to the side of the one you are in, and it opens beside it.
 - **Now pill**: See what's running from any screen.
 - **Notifications**: Catch up in one place.
 
@@ -121,7 +122,7 @@ A workflow runs several agents in one session, each step with its own role, weig
 
 - **Run a preset**: Run a preset from Use a workflow in the + menu, or take the one Start a run offers.
 - **Older runs**: A run started before runs had a Lead is kept as a note.
-- **Run defaults**: Set what every new run starts with on the Run defaults tab of Workflows, between Workflows and Saved steps.
+- **Run defaults**: Set what every new run starts with on the Run defaults tab of Lead and workflows, between Workflows and Saved steps.
 - **Limit**: Cap what a run or a session can spend, and choose Pause runs or Warn only.
 
 [More on workflows](docs/features/workflows.md)
@@ -259,7 +260,7 @@ See your meetings next to your agents. Goodboy only reads your calendar, and nev
 
 - **Your day and your week**: Calendar in the places rail shows your meetings from today onward on an hour axis, with a line at the time now.
 - **Before a call**: Click a meeting to open it in the drawer beside the week, with its time and its source.
-- **The call chip**: A small window opens over every app, five minutes before a meeting with a call link, and offers to transcribe a call Goodboy hears.
+- **The call chip**: Five minutes before a meeting, Goodboy shows a toast in front or a small window over other apps.
 
 [More on calendar](docs/features/calendar.md)
 

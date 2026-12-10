@@ -15,6 +15,7 @@ import { WorkspaceScopePanel } from './WorkspaceScopePanel';
 import { useSettingsStatus } from '../../hooks/useSettingsStatus';
 import { useIsIphonePaired } from '../../hooks/useIsIphonePaired';
 import { MODELS_PAGE_SECTION } from '../../isModelsPage';
+import { WORKFLOWS_PAGE_SECTION, type WorkflowsPageRenderer } from '../../workflowsPage';
 import { settingsDirectory, settingsPageKey } from './settingsDirectory';
 import { pageFocusOf, resolveSettingsFocus } from './resolveSettingsFocus';
 import { workspacePageOf } from './workspacePages';
@@ -26,6 +27,7 @@ type Props = {
   readonly focus: SettingsFocus;
   readonly onScopeChange: (params: SettingsScopeChange) => void;
   readonly onClose: () => void;
+  readonly renderWorkflowsPage: WorkflowsPageRenderer;
   readonly railPlacement?: StudioRailPlacement;
 };
 
@@ -55,6 +57,7 @@ export const SettingsStudio = ({
   focus: requestedFocus,
   onScopeChange,
   onClose,
+  renderWorkflowsPage,
   railPlacement = 'chrome',
 }: Props) => {
   const hasWorkspace = currentWorkspace !== null;
@@ -70,7 +73,6 @@ export const SettingsStudio = ({
   const rememberFocus = useAppStore((state) => state.rememberSettingsFocus);
   const setWorkflowStudioView = useAppStore((state) => state.setWorkflowStudioView);
   const setEveryRunFocusRow = useAppStore((state) => state.setEveryRunFocusRow);
-  const navigate = useAppStore((state) => state.navigate);
   const focus = resolveSettingsFocus({ focus: requestedFocus, last: lastFocus, groups });
   const isRedirect = !isSamePage({ left: focus, right: requestedFocus });
   const isRunDefaults = hasWorkspace && isRunDefaultsFocus(focus);
@@ -81,7 +83,7 @@ export const SettingsStudio = ({
   const openEveryRun = useEffectEvent(() => {
     setEveryRunFocusRow({ row: focus.row ?? null });
     setWorkflowStudioView('every');
-    navigate({ studio: { kind: 'workflow' }, mode: 'replace' });
+    onScopeChange({ scope: 'workspace', section: WORKFLOWS_PAGE_SECTION });
   });
   const rememberPage = useEffectEvent(() =>
     rememberFocus(pageFocusOf({ scope: availableScope, focus })),
@@ -133,6 +135,12 @@ export const SettingsStudio = ({
           {...(focusSection !== undefined && { focusSection })}
         />
       );
+    }
+    if (
+      workspace !== null &&
+      workspacePageOf({ section: focus.section }) === WORKFLOWS_PAGE_SECTION
+    ) {
+      return renderWorkflowsPage({ workspaceId: workspace.id });
     }
     if (workspace !== null) {
       return (

@@ -1,6 +1,5 @@
 import type { SessionId, SessionProjectMount, Project } from '@goodboy/types';
 import { projectById } from '../../store/slices/projects/projectIndex';
-import { folderName, trimTrailingSeparators } from '../../store/slices/terminal/terminalOwner';
 
 export type TerminalTarget =
   | {
@@ -25,12 +24,6 @@ type TargetsParams = {
   readonly mounts: ReadonlyArray<SessionProjectMount>;
   readonly projects: ReadonlyArray<Pick<Project, 'id' | 'name' | 'rootPath'>>;
   readonly selectedMountPath: string | null;
-};
-
-type CwdParams = {
-  readonly cwd: string | null;
-  readonly folder: string | null;
-  readonly home: string | null;
 };
 
 const WORKSPACE_FOLDER_LABEL = 'Workspace folder';
@@ -79,30 +72,4 @@ export const terminalTargets = ({
     });
   }
   return targets;
-};
-
-export const displayCwd = ({ cwd, folder, home }: CwdParams): string => {
-  if (cwd === null || cwd === '') {
-    return '';
-  }
-  const path = trimTrailingSeparators({ path: cwd });
-  if (folder !== null) {
-    const base = trimTrailingSeparators({ path: folder });
-    if (path === base) {
-      return folderName({ path }) ?? path;
-    }
-    if (path.startsWith(`${base}/`)) {
-      return path.slice(base.length + 1);
-    }
-  }
-  if (home !== null) {
-    const root = trimTrailingSeparators({ path: home });
-    if (path === root) {
-      return '~';
-    }
-    if (path.startsWith(`${root}/`)) {
-      return `~${path.slice(root.length)}`;
-    }
-  }
-  return path;
 };

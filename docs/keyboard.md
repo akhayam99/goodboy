@@ -47,7 +47,7 @@ even when a terminal or a web page has the keyboard.
 
 A key means the new thing of the place you are in. ⌘N is a new session
 (`session.new`), except on the Chat page (`chat.newHere`, a new chat), on the
-Terminal page and the session terminal drawer (`terminal.newHere`, the New
+Terminal panel (`terminal.newHere`, the New
 terminal in picker: type to filter, arrows, Enter opens a tab, Esc closes; ⌘T
 adds a tab in place with no picker), on the session Overview
 (`overview.newHere`, the New menu of runs, agents and write-ups), inside the

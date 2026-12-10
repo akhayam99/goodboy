@@ -38,7 +38,6 @@ const STUDIOS: Readonly<Record<string, object>> = {
   settings: { kind: 'settings', focus: { scope: 'app', section: 'shortcuts' } },
   guide: { kind: 'guide' },
   addWorkspace: { kind: 'addWorkspace' },
-  workflow: { kind: 'workflow' },
   inbox: {
     kind: 'inbox',
     focus: { provider: 'github', kind: 'issue', recordKey: 'payments-api#12', sessionId: null },
@@ -46,13 +45,7 @@ const STUDIOS: Readonly<Record<string, object>> = {
   impact: { kind: 'impact', scope: { kind: 'session', sessionId: SESSION } },
   changelog: { kind: 'changelog' },
   notifications: { kind: 'notifications' },
-  monitoring: {
-    kind: 'monitoring',
-    target: { workspaceId: WS, projectId: 'project-ledger-core', branch: 'main' },
-  },
   chat: { kind: 'chat', chatId: 'chat-northwind' },
-  browser: { kind: 'browser', sessionId: SESSION, tabId: 'tab-checkout' },
-  terminal: { kind: 'terminal', terminalId: 'terminal-1', sessionId: SESSION, worktree: null },
   calendar: { kind: 'calendar' },
   yourList: { kind: 'yourList' },
   calendarMeeting: { kind: 'calendarMeeting' },
@@ -181,6 +174,38 @@ const DRAFT_BLOB: PreviousBuildBlob = {
 };
 
 const FORMER_BLOBS: ReadonlyArray<PreviousBuildBlob> = [
+  {
+    name: 'Monitoring page of an older build',
+    kind: 'monitoring',
+    blob: blobOf({
+      place: BOARD_PLACE,
+      studio: {
+        kind: 'monitoring',
+        target: { workspaceId: WS, projectId: 'project-ledger-core', branch: 'main' },
+      },
+    }),
+  },
+  {
+    name: 'Browser page of an older build',
+    kind: 'browser',
+    blob: blobOf({
+      place: BOARD_PLACE,
+      studio: { kind: 'browser', sessionId: SESSION, tabId: 'tab-checkout' },
+    }),
+  },
+  {
+    name: 'Terminal page of an older build',
+    kind: 'terminal',
+    blob: blobOf({
+      place: BOARD_PLACE,
+      studio: { kind: 'terminal', terminalId: 'terminal-1', sessionId: SESSION, worktree: null },
+    }),
+  },
+  {
+    name: 'Workflows page of an older build',
+    kind: 'workflow',
+    blob: blobOf({ place: BOARD_PLACE, studio: { kind: 'workflow' } }),
+  },
   {
     name: 'companion studio of an older build',
     kind: 'companion',

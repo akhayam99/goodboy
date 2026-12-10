@@ -3,6 +3,7 @@ import { ContrastPreferenceField } from './ContrastPreferenceField';
 import { ThemePreferenceField } from './ThemePreferenceField';
 import { AwayAlertsBand } from './AwayAlertsBand';
 import { MeetingsBand } from './MeetingsBand';
+import { ResetLayoutBand } from './ResetLayoutBand';
 import { UpdatesSection } from './UpdatesSection';
 
 type Props = {
@@ -17,6 +18,8 @@ export const AppGeneralSection = ({ isUpdatesFocused = false }: Props) => (
         <ContrastPreferenceField />
       </div>
     </Band>
+
+    <ResetLayoutBand />
 
     <AwayAlertsBand />
 

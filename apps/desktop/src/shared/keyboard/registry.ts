@@ -289,21 +289,21 @@ export const SHORTCUTS = {
     label: 'Previous terminal tab',
     plane: 'session',
     group: 'session',
-    scope: 'terminalPage',
+    scope: 'terminalPanel',
   },
   'terminal.nextTab': {
     combo: 'cmd+shift+BracketRight',
     label: 'Next terminal tab',
     plane: 'session',
     group: 'session',
-    scope: 'terminalPage',
+    scope: 'terminalPanel',
   },
   'terminal.renameTab': {
     combo: 'F2',
     label: 'Rename the terminal tab',
     plane: 'pane',
     group: 'session',
-    scope: 'terminalPage',
+    scope: 'terminalPanel',
   },
   'terminal.tab1': {
     combo: 'ctrl+Digit1',
@@ -312,7 +312,7 @@ export const SHORTCUTS = {
     plane: 'app',
     group: 'session',
     family: 'terminal-tab-digit',
-    scope: 'terminalPage',
+    scope: 'terminalPanel',
   },
   'terminal.tab2': {
     combo: 'ctrl+Digit2',
@@ -321,7 +321,7 @@ export const SHORTCUTS = {
     plane: 'app',
     group: 'session',
     family: 'terminal-tab-digit',
-    scope: 'terminalPage',
+    scope: 'terminalPanel',
   },
   'terminal.tab3': {
     combo: 'ctrl+Digit3',
@@ -330,7 +330,7 @@ export const SHORTCUTS = {
     plane: 'app',
     group: 'session',
     family: 'terminal-tab-digit',
-    scope: 'terminalPage',
+    scope: 'terminalPanel',
   },
   'terminal.tab4': {
     combo: 'ctrl+Digit4',
@@ -339,7 +339,7 @@ export const SHORTCUTS = {
     plane: 'app',
     group: 'session',
     family: 'terminal-tab-digit',
-    scope: 'terminalPage',
+    scope: 'terminalPanel',
   },
   'terminal.tab5': {
     combo: 'ctrl+Digit5',
@@ -348,7 +348,7 @@ export const SHORTCUTS = {
     plane: 'app',
     group: 'session',
     family: 'terminal-tab-digit',
-    scope: 'terminalPage',
+    scope: 'terminalPanel',
   },
   'terminal.tab6': {
     combo: 'ctrl+Digit6',
@@ -357,7 +357,7 @@ export const SHORTCUTS = {
     plane: 'app',
     group: 'session',
     family: 'terminal-tab-digit',
-    scope: 'terminalPage',
+    scope: 'terminalPanel',
   },
   'terminal.tab7': {
     combo: 'ctrl+Digit7',
@@ -366,7 +366,7 @@ export const SHORTCUTS = {
     plane: 'app',
     group: 'session',
     family: 'terminal-tab-digit',
-    scope: 'terminalPage',
+    scope: 'terminalPanel',
   },
   'terminal.tab8': {
     combo: 'ctrl+Digit8',
@@ -375,7 +375,7 @@ export const SHORTCUTS = {
     plane: 'app',
     group: 'session',
     family: 'terminal-tab-digit',
-    scope: 'terminalPage',
+    scope: 'terminalPanel',
   },
   'terminal.tab9': {
     combo: 'ctrl+Digit9',
@@ -384,7 +384,7 @@ export const SHORTCUTS = {
     plane: 'app',
     group: 'session',
     family: 'terminal-tab-digit',
-    scope: 'terminalPage',
+    scope: 'terminalPanel',
   },
   'session.spawned': {
     combo: 'cmd+alt+KeyA',
@@ -690,7 +690,7 @@ export const SHORTCUTS = {
     label: 'New terminal',
     plane: 'app',
     group: 'general',
-    scope: 'terminalPage',
+    scope: 'terminalPanel',
   },
   'home.newWorkspace': {
     combo: 'cmd+KeyN',
@@ -707,7 +707,7 @@ export const SHORTCUTS = {
     label: 'Close terminal tab',
     plane: 'app',
     group: 'window',
-    scope: 'terminalPage',
+    scope: 'terminalPanel',
   },
   ...BROWSER_SHORTCUTS,
 

@@ -9,7 +9,7 @@ import { newerDatabaseFromError } from '../../../shared/lib/newerDatabase';
 import { hydrateOnboardingFromDb } from '../../../features/onboarding/onboardingSettings';
 import { setWindowTitle, targetWorkspaceFromHash } from '../../../features/workspace/window';
 import { consumeReloadIntent } from '../../../features/workspace/windowView';
-import { restoreLaunchLayout, type LaunchLayout } from './restoreLaunchLayout';
+import { LAYOUT_NOT_READ, restoreLaunchLayout, type LaunchLayout } from './restoreLaunchLayout';
 import { reopenSecondaryWindows } from './reopenSecondaryWindows';
 import { openWorkspaceOrFail } from './openWorkspaceOrFail';
 import { exportOlderRuns } from './exportOlderRuns';
@@ -23,7 +23,10 @@ import {
   SETTING_HIDDEN_MODELS,
   SETTING_LAST_SESSION_ID,
   SETTING_LAST_WORKSPACE_ID,
+  SETTING_PROFILE_NAME,
   SETTING_REOPEN_LAST,
+  SETTING_SHELL_TOUR,
+  SETTING_SIDEBAR_HIDDEN,
 } from '../../../features/settings/settings';
 import { readBackendRunIds, reconcileGhostAgents } from '../sessions/reconcileSessionRuns';
 import { repairErroredSessions } from '../sessions/repairErroredSessions';
@@ -60,6 +63,9 @@ const BOOT_SETTING_KEYS = [
   SETTING_CONTEXT_LEARNINGS,
   SETTING_CHAT_IMAGES,
   SETTING_UNAVAILABLE_MODELS,
+  SETTING_SIDEBAR_HIDDEN,
+  SETTING_PROFILE_NAME,
+  SETTING_SHELL_TOUR,
 ] as const;
 
 const LAUNCH_READ_PHASES = [
@@ -387,8 +393,11 @@ export const hydrate = (set: SetFn, get: GetFn) => {
             workspaces,
             isReopenLast: reopenLast,
             launch,
-          }).catch(() => null);
-          const isLayoutRestored = launchLayout?.isRestored === true;
+          }).catch((): LaunchLayout => LAYOUT_NOT_READ);
+          if (launchLayout.isUnread) {
+            set({ isShellLayoutUnread: true });
+          }
+          const isLayoutRestored = launchLayout.isRestored;
           if (!isLayoutRestored && hashWorkspace) {
             await openWorkspaceOrFail({ set, get, id: hashWorkspace.id, launch });
             void setWindowTitle(hashWorkspace.name);

@@ -15,7 +15,7 @@ const studioSources = (): ReadonlyArray<string> =>
 
 describe('studio flex child', () => {
   it('finds the studios it guards', () => {
-    expect(studioSources()).toContain('features/workflows/components/WorkflowStudio/index.tsx');
+    expect(studioSources()).toContain('features/impact/components/ImpactStudio/index.tsx');
   });
 
   it('never gives a studio div flex-1 without making it a flex or grid container', () => {

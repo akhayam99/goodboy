@@ -8,6 +8,8 @@ import { listLiveCalendarEvents } from '../../../../../calendar/listLiveCalendar
 
 const RELOAD_EVERY_MS = 5 * 60_000;
 
+const LOOKAHEAD_DAYS = 3;
+
 type Params = {
   readonly today: number;
 };
@@ -23,6 +25,9 @@ export type NextUpLoaded =
 
 type NextUpEvents = {
   readonly isConnected: boolean;
+  readonly isSourcesReady: boolean;
+  readonly sourcesError: string | null;
+  readonly retrySources: () => void;
   readonly loaded: NextUpLoaded;
   readonly retry: () => void;
 };
@@ -31,22 +36,33 @@ export const useNextUpEvents = ({ today }: Params): NextUpEvents => {
   const [isReady, setIsReady] = useState(false);
   const [loaded, setLoaded] = useState<NextUpLoaded>({ status: 'loading' });
   const sources = useAppStore((state) => state.calendarSources);
+  const sourcesError = useAppStore((state) => state.calendarSourcesError);
   const latestRef = useRef(0);
+  const isLiveRef = useRef(true);
 
-  useEffect(() => {
-    let isLive = true;
+  const loadSources = useCallback((): void => {
     void useAppStore
       .getState()
       .loadCalendarSources()
       .then(() => {
-        if (isLive) {
+        if (isLiveRef.current) {
           setIsReady(true);
         }
       });
-    return () => {
-      isLive = false;
-    };
   }, []);
+
+  useEffect(() => {
+    isLiveRef.current = true;
+    loadSources();
+    return () => {
+      isLiveRef.current = false;
+    };
+  }, [loadSources]);
+
+  const retrySources = useCallback((): void => {
+    setIsReady(false);
+    loadSources();
+  }, [loadSources]);
 
   const load = useCallback(async (): Promise<void> => {
     latestRef.current += 1;
@@ -60,7 +76,7 @@ export const useNextUpEvents = ({ today }: Params): NextUpEvents => {
       const listed = await listLiveCalendarEvents({
         sources: refs,
         from: today,
-        to: dayStartOf({ at: today, dayOffset: 1 }),
+        to: dayStartOf({ at: today, dayOffset: LOOKAHEAD_DAYS }),
       });
       if (mine !== latestRef.current) {
         return;
@@ -77,7 +93,7 @@ export const useNextUpEvents = ({ today }: Params): NextUpEvents => {
       setLoaded((previous) => (previous.status === 'ready' ? previous : { status: 'failed' }));
       await useAppStore.getState().reportError({
         recovery: CHECK_STATE,
-        title: "Couldn't load your next meeting",
+        title: "Couldn't load your next meetings",
         error,
         coalesceKey: 'home-next-up',
       });
@@ -105,5 +121,12 @@ export const useNextUpEvents = ({ today }: Params): NextUpEvents => {
     void load();
   }, [load]);
 
-  return { isConnected: sources.length > 0, loaded, retry };
+  return {
+    isConnected: sources.length > 0,
+    isSourcesReady: isReady,
+    sourcesError,
+    retrySources,
+    loaded,
+    retry,
+  };
 };

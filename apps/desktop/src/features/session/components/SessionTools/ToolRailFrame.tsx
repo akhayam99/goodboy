@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
 import { useRailToolDrag } from '../../hooks/useRailToolDrag';
 import type { SessionId } from '@goodboy/types';
-import { PANE_RHYTHM, TOOL_RAIL_WIDTH_PX, cn, useShellRailForm } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { selectBrowserTabCount } from '../../../../store/slices/browser/selectBrowserTabCount';
 import { selectDetailDrawer } from '../../../../store/slices/drawer/selectDetailDrawer';
@@ -45,7 +44,6 @@ export const ToolRailFrame = ({ sessionId, terminalSignal }: Props) => {
   const detailKind = useAppStore((state) =>
     state.appStudio === null ? (selectDetailDrawer({ state })?.kind ?? null) : null,
   );
-  const pageKind = useAppStore((state) => state.appStudio?.kind ?? null);
   const runningCount = useAppStore((state) => runningTerminalCount({ tabs: state.terminalTabs }));
   const workspaceId = useAppStore((state) => state.currentWorkspaceId);
   const tabCount = useAppStore((state) => selectBrowserTabCount({ state, workspaceId }));
@@ -57,7 +55,6 @@ export const ToolRailFrame = ({ sessionId, terminalSignal }: Props) => {
   );
   const portsInUse = useAppStore((state) => monitoringSignalOf({ state })?.inUse ?? 0);
   const hasAttention = useAppStore((state) => monitoringAttentionOf({ state }).length > 0);
-  const form = useShellRailForm();
   const drag = useRailToolDrag({ sessionId });
   const tools = RAIL_TOOLS;
   const count = tools.length;
@@ -73,7 +70,7 @@ export const ToolRailFrame = ({ sessionId, terminalSignal }: Props) => {
   activePaneRef.current = tools[activeIndex]?.pane ?? null;
   useLayoutEffect(() => {
     const rail = railRef.current;
-    const isOnDrawerEdge = rail !== null && rail.closest('[data-drawer-edge]') !== null;
+    const isOnDrawerEdge = rail !== null && rail.closest('[data-top-bar]') !== null;
     if (railFocusMemo.hasFocus) {
       railFocusMemo.hasFocus = false;
       rail
@@ -103,12 +100,12 @@ export const ToolRailFrame = ({ sessionId, terminalSignal }: Props) => {
   return (
     <div
       ref={railRef}
-      style={{ width: TOOL_RAIL_WIDTH_PX[form] }}
       role="toolbar"
       aria-label="Tools"
-      aria-orientation="vertical"
+      aria-orientation="horizontal"
       data-testid="session-tools"
-      data-tool-rail={form}
+      data-tool-rail=""
+      data-tauri-drag-region="false"
       onFocus={() => {
         railFocusMemo.isDrawerOpener = false;
       }}
@@ -127,10 +124,7 @@ export const ToolRailFrame = ({ sessionId, terminalSignal }: Props) => {
         setFocusIndex(next);
         event.currentTarget.querySelectorAll<HTMLButtonElement>('button')[next]?.focus();
       }}
-      className={cn(
-        'flex h-full shrink-0 flex-col items-center gap-2 px-0.5 pb-default',
-        PANE_RHYTHM.headerInset,
-      )}
+      className="flex shrink-0 items-center gap-0.5"
     >
       {tools.map((tool, index) => {
         const isOpen = gridKinds.split(' ').includes(tool.pane) || detailKind === tool.pane;
@@ -139,8 +133,6 @@ export const ToolRailFrame = ({ sessionId, terminalSignal }: Props) => {
             key={tool.pane}
             tool={tool}
             isOpen={isOpen}
-            isCurrent={pageKind === tool.pane}
-            isCaptioned={form === 'wide'}
             fact={toolFactOf({
               pane: tool.pane,
               runningCount,

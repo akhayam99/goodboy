@@ -36,12 +36,12 @@ describe('chipLinesOf', () => {
     expect(lines.heading).toBe('Before the call · 2 need you');
   });
 
-  it('says nothing waits when no one needs you before the call', () => {
+  it('has no heading when no one needs you before the call', () => {
     const lines = chipLinesOf({
       view: { kind: 'soon', title: 'Northwind sync', start: START, host: 'zoom.us', rows: [] },
       now: START - 5 * MINUTE,
     });
-    expect(lines.heading).toBe('Nothing waits for you. Agents keep working during the call.');
+    expect(lines.heading).toBeNull();
   });
 
   it('counts down in seconds in the last minute and says Started after', () => {

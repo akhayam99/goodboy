@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { AppShell } from '@goodboy/ui';
 import type { FooterTarget } from '../../../hooks/useAppOverlays/overlayState';
-import { AppTopBar } from '../../AppTopBar';
+import { useSceneToolbar } from './useSceneToolbar';
 import { ShellLeft } from '../../ShellLeft';
 import type { ColumnPlace } from '../../../../shared/navigation/columnPlace';
 import { ToastProvider } from '../../../../shared/components/Toast';
@@ -19,6 +19,7 @@ type StudioFrameProps = {
 };
 
 export const StudioFrame = ({ target, main, columnPlace }: StudioFrameProps) => {
+  const toolbar = useSceneToolbar();
   const workspaceId = useAppStore((state) => state.currentWorkspaceId);
   const isSettingsOpen = useAppStore((state) => state.appStudio?.kind === 'settings');
   const arrangement = shellArrangement({ hasWorkspace: true });
@@ -27,19 +28,21 @@ export const StudioFrame = ({ target, main, columnPlace }: StudioFrameProps) => 
 
   return (
     <ToastProvider>
-      <AppShell
-        topBar={<AppTopBar onOpenScript={noop} />}
-        leftRail={
-          <ShellLeft
-            arrangement={arrangement}
-            workspaceId={workspaceId}
-            actions={shell.actions}
-            {...(isSettingsOpen ? {} : { placeOverride: place })}
-          />
-        }
-        main={main}
-        {...(isSettingsOpen && { studio: shell.studio })}
-      />
+      <toolbar.SlotProvider value={toolbar.slot}>
+        <AppShell
+          topBar={toolbar.topBar}
+          leftRail={
+            <ShellLeft
+              arrangement={arrangement}
+              workspaceId={workspaceId}
+              actions={shell.actions}
+              {...(isSettingsOpen ? {} : { placeOverride: place })}
+            />
+          }
+          main={main}
+          {...(isSettingsOpen && { studio: shell.studio })}
+        />
+      </toolbar.SlotProvider>
       {shell.layers}
     </ToastProvider>
   );

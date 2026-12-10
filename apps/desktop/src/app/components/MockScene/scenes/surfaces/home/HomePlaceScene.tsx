@@ -7,6 +7,7 @@ import { seedPolicyScene } from '../../providerPolicySeed';
 import { installSceneDatabase } from '../../sceneDatabase';
 import { StudioFrame } from '../../StudioFrame';
 import { seedStudioChrome } from '../../shellChrome';
+import { homeSceneAnswerOf } from './homeSceneAnswerOf';
 import { calendarSceneAnswerOf } from '../calendar/calendarSceneSeed';
 
 type Props = {
@@ -25,14 +26,15 @@ export const HomePlaceScene = ({ theme, layout, isCalendarConnected = false }: P
       ...(layout !== undefined && {
         workspaceValues: { [WORKSPACE_ID]: { 'home.layout': layout } },
       }),
-      ...(calendar !== null && { fallback: ({ command, payload }) => calendar(command, payload) }),
+      fallback: ({ command, payload }) =>
+        homeSceneAnswerOf({ command }) ?? calendar?.(command, payload),
     });
     seedBoardScene();
     seedPolicyScene({ workspaceId: WORKSPACE_ID });
     seedStudioChrome();
     useAppStore.setState({
       currentSessionId: null,
-      openHomeWorkspaceId: WORKSPACE_ID,
+      openBoardWorkspaceId: null,
     });
     if (isCalendarConnected) {
       void useAppStore.getState().loadCalendarSources();

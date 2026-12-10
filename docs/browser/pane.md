@@ -18,7 +18,7 @@ Go › Show or Hide Browser toggle it too.
 - A workspace tab is never handed to an agent: Select an element is off
   (`useElementPick`, no Lead), Send to agent finds no agent and the console
   lists no session to send to.
-- It stays open across moves, beside any page but the Browser page, and closes
+- It stays open across moves, beside any page, and closes
   when its session is archived or deleted (`slotAfterSessionGone`).
 - The tool, the X or Esc on the pane closes it; Esc inside the page goes to the
   page. ⌘W closes it when it is the tool in front.
@@ -33,12 +33,12 @@ width comes back when the window grows.
 ## The address row
 
 The one row of the pane (`BrowserAddressRow`, `PANE_RHYTHM.firstRow`), under
-its head (`DockPanelHead`: title, Open full page, Close; the head moves the
+its head (`DockPanelHead`: title and Close; the head moves the
 pane, [dock-grid.md](../navigation/dock-grid.md)). Each action has one
 control. The row holds Back, Forward (always there, off with nothing ahead),
 Reload, the tabs, New tab and a capsule (`BrowserToolsCapsule`) of two icon
 buttons: Select an element ([pick.md](pick.md)) and Console
-([console.md](console.md)). Open full page lives only in the head. Pin and
+([console.md](console.md)). Pin and
 every other page action live in the page menu, on the chevron beside the
 address.
 
@@ -47,7 +47,7 @@ address.
   its host and the tools dock sits under the page with no side button. No tab
   leaves the strip at any width: the page menu holds no Tabs list.
 - The strip measures its own width (`useElementWidth`, `data-browser-strip`) and
-  `browserTabFormOf` picks one form for every tab. `titles`: each tab has its
+  `tabFormOf` from `@goodboy/ui` picks one form for every tab. `titles`: each tab has its
   icon and title, from 96px to 192px. `icons`: each tab is a fixed 28px square
   with its icon, and its title is the `aria-label` and the tooltip. `scroll`:
   the same icons, and the strip scrolls sideways under `ScrollFade`. The shown
@@ -65,7 +65,7 @@ address.
 
 ### The sign-in notice
 
-Under the row, a banner (`BrowserSignInNotice`, also on the full page) says
+Under the row, a banner (`BrowserSignInNotice`) says
 "This browser keeps its own sign-ins for <workspace>" with Open in your browser
 and Dismiss. It appears when the shown tab's console holds a sign-in error
 (`isSignInEntry`: a fetch, XHR or document answered 401 or 403, an answer
@@ -187,7 +187,7 @@ This tab (`browserTabRowsOf`) holds Copy address, Duplicate
 Close tab (off for a pin). Develop (`browserDevelopRowsOf`) holds the width
 presets, on macOS Inspect in Safari, and Show site data where the workspace
 has its own store; its hint names the current preset.
-The menu holds no reload row and no Open full page. While it is open the
+The menu holds no reload row. While it is open the
 native view hides under its cover ([placement.md](placement.md#overlays)).
 
 ### Show site data
@@ -285,7 +285,7 @@ The tabs sit in the address row (`BrowserTabStrip`, one horizontal
 An asleep or closed tab shows its favicon faint and says "Asleep, opens at its
 address and may reload" in its name and tooltip. `useTabStates` reads
 `browser://tab-state`, corrects it on every event and list answer, and keys it
-by engine tab id, so the Browser page marks every session's tabs.
+by engine tab id, so the pane marks every session's tabs.
 
 ### Live tabs
 
@@ -347,7 +347,7 @@ Writes name the session and the tab, and wait for the host.
   the pane and the page.
 - Tests: `components/BrowserPane/index.test.tsx` (page menu rows, pin and
   unpin), `rowLayout.test.tsx` (six fixed controls, the chevron from the
-  keyboard, the narrow row with every tab), `browserTabFormOf.test.ts` and
+  keyboard, the narrow row with every tab), `tabFormOf.test.ts` in `packages/ui` and
   `tabForm.test.tsx` (titles, icons, scroll by width; no tab in a menu; the
   field pushing tabs to icons), `parked.test.tsx` (coming
   back), `hostFacts.test.tsx` (load line, history, icons), `keys.test.tsx`

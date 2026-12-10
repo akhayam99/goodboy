@@ -58,11 +58,11 @@ collide.
 Reload (`view.reload`, ⌘R) reloads where you are: `reloadWhereYouAre` picks one
 surface registered with `useReloadSurface`, first match wins:
 
-1. a surface with a native view (the Browser pane and page) while the window page
+1. a surface with a native view (the Browser pane) while the window page
    has no focus, because the keyboard is in its webview and the key reached the
    page through the menu bar;
 2. the surface that holds the last click or focus;
-3. the main surface on screen (the session, or the Browser page);
+3. the main surface on screen (the session or a studio);
 4. with none, nothing happens.
 
 Reload Goodboy is the only window reload and has no key. It is a View menu row

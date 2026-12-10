@@ -165,7 +165,6 @@ export const seedHeroBrowser = (): void => {
   seedHero({ hasAskRow: true });
   mockSceneIpc((command, payload) => browserIpc({ command, payload }));
   browserToolsDockPref.write({
-    surface: 'pane',
     place: { side: 'bottom', height: 210, width: 360 },
   });
   useAppStore.setState({

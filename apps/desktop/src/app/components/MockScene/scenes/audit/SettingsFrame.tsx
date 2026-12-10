@@ -8,10 +8,17 @@ import type {
 import { SETTINGS_WORKSPACE, seedSettingsBase } from './settingsSeed';
 import { SettingsToastProbe } from './SettingsToastProbe';
 import { StudioFrame } from '../../../StudioFrame';
+import { WorkflowsPanel } from '../../../../../features/workflows/components/WorkflowsPanel';
 import { StudioFrame as SceneStudioFrame } from '../StudioFrame';
 import { installSettingsInvokeMocks } from './installSettingsInvokeMocks';
 
+import type { WorkflowsPageParams } from '../../../../../features/settings/workflowsPage';
+
 const noop = () => undefined;
+
+const renderWorkflowsPanel = ({ workspaceId }: WorkflowsPageParams) => (
+  <WorkflowsPanel key={workspaceId} workspaceId={workspaceId} />
+);
 
 type Props = {
   readonly focus: SettingsFocus;
@@ -43,6 +50,7 @@ export const SettingsFrame = ({ focus, hasWorkspace = true, seed = noop }: Props
               focus={current}
               onScopeChange={changeScope}
               onClose={noop}
+              renderWorkflowsPage={renderWorkflowsPanel}
               railPlacement="page"
             />
           </StudioFrame>

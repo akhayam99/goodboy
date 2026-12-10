@@ -10,8 +10,11 @@ Move between your places from the rail on the left, in one even column, with set
 
 - **New** sits first and opens **New session**. A dot marks a draft waiting there.
 - **Home**, **Board**, **Tasks**, **Chat** and **Calendar** are the places you use every day. They hold what waits for you, your sessions, what your tools send you, a quick question and your time.
-- After a space come **Workflows** and **Impact**, the places you open when you set up or check something. They're quieter.
+- **Lead and workflows** is a Settings page, and **Impact** opens from the workspace menu or from the **Spend** card on Home. Both are quiet places for when you set up or check something.
 - At the foot, after another space, sit **Accounts**, **Settings** and **Help**. When an update is waiting, an **Update** mark sits above **Help**.
+- After an update, a note at the foot of the sidebar says what moved. **Close this note** hides it for good. A new install never shows it.
+- **Reset panel layout**, in Settings under **Look and alerts** and in **⌘K**, shows the sidebar and puts the panels of the open session back where they started. It leaves sessions, branches and data alone.
+- If your saved layout cannot be read, the default one starts and the note says so.
 - An amber number on **Board** counts sessions that need you. A dot on **Tasks** marks new tasks.
 - **Help**, the Goodboy dog, opens a small menu with **Guide**, **What's new**, **Keyboard shortcuts** and **Report a bug**. A dot on the dog means there are unread release notes.
 
@@ -39,7 +42,6 @@ A branch, an artifact or a run keeps the head and shows crumbs such as **Overvie
 
 The tools rail sits at the right edge of every page and holds **Terminal**, **Browser**, **Scripts**, **Ask** and **Ports**. Hover a tool to see its name and shortcut. A click opens the tool to its left. Tools stay open as you move between pages, and each session keeps its own.
 
-- **Open full page** in a tool's header makes it a page, and **Show beside**, last in the page's first row, puts it back.
 - When you open more tools they share the space, up to four in two columns of two, each in its own card.
 - Drag a tool by its head onto a labeled card to place it above, below, left or right, or to merge it as a tab.
 - **F6** moves between the page and the panels, and **⌘⇧W** closes the one with the focus.
@@ -102,6 +104,6 @@ Right click a session, agent, run, artifact, pull request, file or message to se
 - **Places rail signals**: `apps/desktop/src/app/components/ShellLeft/railMarkOf.ts` selects Board's count and Tasks' dot from `apps/desktop/src/app/components/ShellLeft/useDoorSignals/index.ts`. New's draft mark is derived in `apps/desktop/src/app/components/ShellLeft/index.tsx`.
 - **Places rail size**: `apps/desktop/src/App.tsx` supplies the rail to `packages/ui/src/components/AppShell.tsx` without a fold or resize control. `packages/ui/src/components/ShellRail/useShellRailForm/index.ts`, `packages/ui/src/components/ShellRail/shellRailGeometry.ts` and `packages/ui/src/components/ShellRail/ShellRailItem.tsx` own the width breakpoint, words and tooltips.
 
-- **Tools rail and grid**: `apps/desktop/src/app/components/ShellToolRail.tsx` puts the rail on the window edge, and `apps/desktop/src/features/session/components/SessionTools/sessionTools.ts` lists the five tools. `apps/desktop/src/store/slices/drawer/gridAfterOpen.ts` places a new tool, `packages/ui/src/dockLayout.ts` lays out the page, detail, grid and rail, and `apps/desktop/src/features/workspace/hooks/useSessionDockGrid/watchSessionDockGrid.ts` saves and restores the grid per session.
+- **Tools rail and grid**: `apps/desktop/src/app/components/ShellToolRail.tsx` draws the five tools in the top bar through `ToolbarPortal`, and `apps/desktop/src/features/session/components/SessionTools/sessionTools.ts` lists the five tools. `apps/desktop/src/store/slices/drawer/gridAfterOpen.ts` places a new tool, `packages/ui/src/dockLayout.ts` lays out the page, detail, grid and rail, and `apps/desktop/src/features/workspace/hooks/useSessionDockGrid/watchSessionDockGrid.ts` saves and restores the grid per session.
 
 - **Sessions**: `apps/desktop/src/app/components/AppTopBar/index.tsx` mounts `apps/desktop/src/features/workspace/components/SessionsPopover/index.tsx`. Its panel owns title and project filtering, keyboard selection and pin actions.

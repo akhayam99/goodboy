@@ -1,5 +1,7 @@
 import { dismissTopEscapeLayer } from '@goodboy/ui';
 import { isOverlayOpen } from '../../../shared/keyboard/isOverlayOpen';
+import { closeSessionCell } from '../../../shared/navigation/closeSessionCell';
+import { isStageFocused } from '../../../shared/shellFocus/isStageFocused';
 import { useAppStore } from '../../../store';
 import { selectDrawerPanel } from '../../../store/slices/drawer/selectDrawerPanel';
 import { focusedShellPanelOf } from '../../../store/slices/drawer/focusedShellPanelOf';
@@ -12,6 +14,10 @@ export const closeSlot = ({}: Params): void => {
     return;
   }
   const state = useAppStore.getState();
+  if (state.currentSessionId !== null && isStageFocused({ state })) {
+    closeSessionCell({ sessionId: state.currentSessionId });
+    return;
+  }
   const focused = focusedShellPanelOf({ state });
   if (focused !== null) {
     state.closeDrawerEntry({ entry: focused });

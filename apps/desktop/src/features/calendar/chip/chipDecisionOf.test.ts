@@ -223,3 +223,19 @@ describe('chipDecisionOf', () => {
     expect(first?.key).not.toBe(next?.key);
   });
 });
+
+describe('chipDecisionOf reminders', () => {
+  it('marks a meeting reminder so Goodboy can show it as a toast when it is in front', () => {
+    const soon = chipDecisionOf({
+      view: { kind: 'soon', title: 'Harborline sync', start: START, host: '', rows: [] },
+      now: START,
+    });
+    const offered = chipDecisionOf({
+      view: { kind: 'offered', app: 'Zoom', startedAt: START, matchedTitle: null },
+      now: START,
+    });
+
+    expect(soon?.isReminder).toBe(true);
+    expect(offered?.isReminder).not.toBe(true);
+  });
+});

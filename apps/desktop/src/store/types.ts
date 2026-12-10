@@ -120,6 +120,7 @@ import type { SendToLeadState } from './slices/send-to-lead/state';
 import type { ThreadReadsState } from './slices/thread-reads/state';
 import type { SessionViewState } from './slices/session-view/state';
 import type { SessionPinsState } from './slices/session-pins/state';
+import type { ShellStageState } from './slices/shellStage/state';
 import type { RepoDivergenceState } from './slices/repo-divergence/state';
 import type { AutoViewState } from './slices/auto-view/state';
 
@@ -258,6 +259,7 @@ type AppSliceState = ArtifactsState &
   ThreadReadsState &
   SessionViewState &
   SessionPinsState &
+  ShellStageState &
   RepoDivergenceState &
   AutoViewState;
 

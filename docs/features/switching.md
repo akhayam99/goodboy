@@ -32,6 +32,10 @@ Type to narrow by title or project, move with the arrows and press **Enter** to 
 
 Keep the sessions you return to at the top of the list. The pin on a row of the Sessions list, or **Pin session** in the session's action menu, moves the session to a **Pinned** group that ignores sort and filters. **Unpin session** puts it back. Pinned sessions keep their order on the Board.
 
+### Open sessions side by side
+
+Drag a session from the sidebar, the Board or a list to the side of the one you are in, and it opens beside it. Up to four sessions fit, as long as each keeps room to read. Press Option and Return in the palette, or Option-click a sidebar row, to open beside without the mouse. Close a pane and Undo brings it back while its toast is on screen. The session keeps running.
+
 ### Now pill
 
 See what's running from any screen. The pill in the top bar counts the sessions and scripts running, and reads a muted **Idle** when nothing does. Beside the count it shows one ring per provider, filled by how much of the plan is used. It never says what needs you, because the number on **Board** does that.

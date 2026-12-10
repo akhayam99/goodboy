@@ -10,6 +10,7 @@ import { NAMES } from '../../../shared/utils/names';
 import { dispatchWindowEvent } from '../../../shared/lib/dispatchWindowEvent';
 import { openReportSheet } from '../../../features/bug-report/openReportSheet';
 import { openNewWorkspace } from '../../../features/workspace/openNewWorkspace';
+import { resetShellLayoutFromCommand } from '../../../features/settings/resetShellLayout';
 
 type MenuAction = {
   readonly label: string;
@@ -57,8 +58,7 @@ const openNewTerminal = (): void => {
 };
 
 const resetPanelLayout = (): void => {
-  const state = useAppStore.getState();
-  void state.resetDockGrid({ sessionId: state.currentSessionId });
+  resetShellLayoutFromCommand({ sessionId: useAppStore.getState().currentSessionId });
 };
 
 export const MENU_ACTIONS = {

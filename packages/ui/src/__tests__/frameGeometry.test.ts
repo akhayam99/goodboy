@@ -45,8 +45,6 @@ describe('frameGeometryOf', () => {
       'inbox',
       'chat',
       'workflows',
-      'terminal',
-      'monitoring',
       'connections',
       'notifications',
       'guide',
@@ -80,7 +78,7 @@ describe('PAGE_MEASURE', () => {
 
     expect(measureOf('measure')).toEqual(['chat']);
     expect(measureOf('reading')).toEqual(['agent']);
-    expect(measureOf('full')).toEqual(['board', 'terminal', 'browser', 'calendar']);
+    expect(measureOf('full')).toEqual(['board', 'calendar']);
     expect(PAGE_MEASURE.branchChanges).toBe(PAGE_MEASURE.branch);
     expect(PAGE_MEASURE.overview).toBe(PAGE_MEASURE.runs);
     expect(Object.keys(PAGE_MEASURE).sort()).toEqual([...FRAME_PAGES].sort());
@@ -105,8 +103,8 @@ describe('PAGE_FRAME', () => {
     expect(incomplete.board).toBeUndefined();
   });
 
-  it('keeps the stage frame to the Board, the Terminal, the Browser and the Calendar grid', () => {
-    expect(pagesOf({ type: 'stage' })).toEqual(['board', 'terminal', 'browser', 'calendar']);
+  it('keeps the stage frame to the Board and the Calendar grid', () => {
+    expect(pagesOf({ type: 'stage' })).toEqual(['board', 'calendar']);
   });
 
   it('keeps the split frame to the pages with a rail', () => {

@@ -6,7 +6,6 @@
   "apps/desktop/src/features/auto/chat/AutoDockPlanComments.tsx": 1,
   "apps/desktop/src/features/bootstrap/PublishPanel/index.tsx": 1,
   "apps/desktop/src/features/browser/components/BrowserPane/index.tsx": 1,
-  "apps/desktop/src/features/browser/components/BrowserStudio/BrowserPageView.tsx": 1,
   "apps/desktop/src/features/companion/components/IphonePage/PairingCode.tsx": 1,
   "apps/desktop/src/features/diff/components/ChangesPage/DiffBaseBranchRow.tsx": 1,
   "apps/desktop/src/features/diff/components/DiffView/CommentThread.tsx": 1,

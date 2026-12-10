@@ -16,14 +16,13 @@ caller asked for.
 
 ## The Every run tab
 
-The rules are the **Every run** tab of the Workflows studio (`EveryRun`,
-opened by `setWorkflowStudioView('every')`). Settings has no Runs page: its
-workspace rail ends on the link row **Run defaults are in Workflows**, and
-every link to the run defaults (`openRunDefaults`, a search hit, the section id
-`general` or `workflow_orchestrator`) passes `isRunDefaultsFocus` in
-`settingRows.ts` and lands here. Search settings and `⌘K` find the link by its
-earlier names too (Runs, Run defaults, Rules, Workflow rules, Start as;
-`FORMER_NAMES`, `RUN_DEFAULTS_SEARCH_ALIASES` in `workspacePages.ts`). The
+The rules are the **Run defaults** tab of the page **Lead and workflows** in
+Settings (`EveryRun`, opened by `setWorkflowStudioView('every')`). Settings has
+no Runs page: every link to the run defaults (`openRunDefaults`, a search hit,
+the section id `general` or `workflow_orchestrator`) passes `isRunDefaultsFocus`
+in `settingRows.ts`, sets the tab and lands on the page. Search settings and
+`⌘K` find the page by its earlier names too (Runs, Run defaults, Rules,
+Workflow rules, Start as; `WORKFLOWS_SEARCH_ALIASES` in `workspacePages.ts`). The
 all-pages Restore
 defaults and Copy from in the workspace settings menu still carry the run
 defaults and list them as Every run.

@@ -10,6 +10,7 @@ const TOAST: ToastItem = {
   kind: 'warning',
   message: 'Checks are failing on payments-api',
   persist: false,
+  isCalendar: false,
   count: 1,
   revision: 0,
 };

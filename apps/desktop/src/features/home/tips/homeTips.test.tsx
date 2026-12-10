@@ -37,6 +37,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   installFakeResizeObserver();
   await resetStoryStore();
+  store.setState({ loadStorage: vi.fn(async () => undefined) });
   storySpies.getWorkspaceValue.mockResolvedValue(null);
   storySpies.getSetting.mockResolvedValue(null);
   storySpies.setSetting.mockResolvedValue(undefined);
@@ -146,7 +147,7 @@ describe('Home tips', () => {
 
     storySpies.getSetting.mockResolvedValue('1');
     mount();
-    await screen.findByRole('button', { name: 'Hide Tasks' });
+    await screen.findByRole('button', { name: 'Hide New tasks' });
     expect(tipBar()).toBeNull();
   });
 

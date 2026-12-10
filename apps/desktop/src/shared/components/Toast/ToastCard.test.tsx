@@ -10,6 +10,7 @@ const TOAST: ToastItem = {
   kind: 'info',
   message: 'Run started',
   persist: false,
+  isCalendar: false,
   count: 1,
   revision: 0,
 };
@@ -66,20 +67,27 @@ describe('ToastCard', () => {
     expect(places[0]?.inActions).toBe(false);
   });
 
-  it('puts the action on the title row, before the message', () => {
+  it('puts the title first, one line of context, then the actions in one row', () => {
     render(
       <ToastCard
-        toast={{ ...withAction('Open agent'), title: 'Run started', message: 'Harborline ledger' }}
+        toast={{
+          ...withAction('Open agent'),
+          title: 'Run started',
+          message: 'Harborline ledger',
+          context: 'Cascadia',
+          secondaryAction: { label: 'Copy link', onClick: () => undefined },
+        }}
         onDismiss={() => undefined}
       />,
     );
 
     const title = screen.getByText('Run started');
+    const line = screen.getByText('Harborline ledger · Cascadia');
     const action = screen.getByRole('button', { name: 'Open agent' });
-    const message = screen.getByText('Harborline ledger');
-    expect(title.parentElement?.parentElement?.contains(action)).toBe(true);
-    expect(message.parentElement === title.parentElement?.parentElement?.parentElement).toBe(true);
-    expect(message.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_PRECEDING).toBeTruthy();
+    const other = screen.getByRole('button', { name: 'Copy link' });
+    expect(title.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(line.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(action.parentElement).toBe(other.parentElement);
   });
 
   it('keeps the whole message in the card when it is long', () => {
@@ -130,33 +138,46 @@ describe('ToastCard', () => {
 
   it('pauses its timer while hovered or focused and resumes after', () => {
     const onDismiss = vi.fn();
-    render(<ToastCard toast={TOAST} onDismiss={onDismiss} />);
-    const card = screen.getByRole('status');
+    const view = render(<ToastCard toast={TOAST} onDismiss={onDismiss} />);
 
     act(() => {
       vi.advanceTimersByTime(3000);
     });
-    fireEvent.mouseEnter(card);
+    view.rerender(<ToastCard toast={TOAST} isHeld onDismiss={onDismiss} />);
     act(() => {
       vi.advanceTimersByTime(20000);
     });
     expect(onDismiss).not.toHaveBeenCalled();
 
-    fireEvent.mouseLeave(card);
+    view.rerender(<ToastCard toast={TOAST} onDismiss={onDismiss} />);
     act(() => {
       vi.advanceTimersByTime(2100);
     });
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
-  it('uses the alert role for errors and warnings, status otherwise', () => {
+  it('uses the alert role for errors only, status otherwise', () => {
     const view = render(
       <ToastCard toast={{ ...TOAST, kind: 'error' }} onDismiss={() => undefined} />,
     );
     expect(screen.getByRole('alert')).toBeDefined();
     view.unmount();
 
-    render(<ToastCard toast={TOAST} onDismiss={() => undefined} />);
+    const quiet = render(<ToastCard toast={TOAST} onDismiss={() => undefined} />);
     expect(screen.getByRole('status')).toBeDefined();
+    quiet.unmount();
+
+    render(<ToastCard toast={{ ...TOAST, kind: 'warning' }} onDismiss={() => undefined} />);
+    expect(screen.getByRole('status').getAttribute('aria-live')).toBe('polite');
+  });
+
+  it('closes on Escape from the focused card', () => {
+    const onDismiss = vi.fn();
+    render(<ToastCard toast={withAction('Open agent')} onDismiss={onDismiss} />);
+
+    act(() => screen.getByRole('button', { name: 'Open agent' }).focus());
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+
+    expect(onDismiss).toHaveBeenCalledWith({ id: 'toast-1' });
   });
 });

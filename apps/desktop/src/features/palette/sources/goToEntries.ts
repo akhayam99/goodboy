@@ -1,6 +1,6 @@
 import { destinationOf } from '../../../shared/navigation/destinationOf';
 import {
-  RAIL_ORDER,
+  PLACE_ORDER,
   type DestinationId,
   type RailPlaceId,
 } from '../../../shared/navigation/destinations';
@@ -19,15 +19,18 @@ type RowParams = {
   readonly kind: 'goto' | 'page';
 };
 
-const DOCK_IDS = ['terminal', 'browser'] as const satisfies ReadonlyArray<DestinationId>;
+const DOCK_IDS = [
+  'terminal',
+  'browser',
+  'monitoring',
+] as const satisfies ReadonlyArray<DestinationId>;
 
 const TYPED_ONLY_IDS = [
   'yourList',
   'notifications',
-  'monitoring',
 ] as const satisfies ReadonlyArray<DestinationId>;
 
-const ORDER: ReadonlyArray<RailPlaceId> = RAIL_ORDER;
+const ORDER: ReadonlyArray<RailPlaceId> = PLACE_ORDER;
 
 type PlaceParams = {
   readonly id: Exclude<RailPlaceId, 'help'>;

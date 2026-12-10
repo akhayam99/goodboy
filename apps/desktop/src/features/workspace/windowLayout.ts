@@ -167,20 +167,29 @@ export const forgetWindowLayout = async ({ label }: { readonly label: string }):
   await deleteSetting(tauriDatabase, `${WINDOW_LAYOUT_PREFIX}${label}`);
 };
 
+export type WindowLayoutRead = {
+  readonly layouts: ReadonlyArray<WindowLayout>;
+  readonly unreadLabels: ReadonlyArray<string>;
+};
+
 export const listWindowLayouts = async ({
   nowMs,
 }: {
   readonly nowMs: number;
-}): Promise<ReadonlyArray<WindowLayout>> => {
+}): Promise<WindowLayoutRead> => {
   const rows = await listSettingsWithPrefix(tauriDatabase, WINDOW_LAYOUT_PREFIX);
-  return rows.flatMap((row) => {
-    const layout = parseLayout({
-      label: row.key.slice(WINDOW_LAYOUT_PREFIX.length),
-      raw: row.value,
-    });
-    if (layout === null || nowMs - layout.at > MAX_LAYOUT_AGE_MS) {
-      return [];
+  const layouts: Array<WindowLayout> = [];
+  const unreadLabels: Array<string> = [];
+  for (const row of rows) {
+    const label = row.key.slice(WINDOW_LAYOUT_PREFIX.length);
+    const layout = parseLayout({ label, raw: row.value });
+    if (layout === null) {
+      unreadLabels.push(label);
+      continue;
     }
-    return [layout];
-  });
+    if (nowMs - layout.at <= MAX_LAYOUT_AGE_MS) {
+      layouts.push(layout);
+    }
+  }
+  return { layouts, unreadLabels };
 };

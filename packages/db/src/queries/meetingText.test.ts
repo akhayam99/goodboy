@@ -6,6 +6,7 @@ import { makeMigratedTestDatabase } from '../test-helpers/test-db';
 import { deleteMeeting, ensureMeeting } from './meeting';
 import { deleteMeetingWithSnapshot, restoreMeetingSnapshot } from './meetingSnapshot';
 import {
+  listMeetingIdsWithFailedCapture,
   listMeetingIdsWithReport,
   listMeetingNoteCounts,
   listMeetingTextFacts,
@@ -102,6 +103,30 @@ describe('meeting text queries', () => {
 
     const live = await listMeetingTextFacts({ db });
     expect(live[0]).toMatchObject({ isLive: true });
+  });
+
+  it('names the meetings whose capture failed, once each', async () => {
+    const db = await makeMigratedTestDatabase();
+    await seedTranscript({ db });
+
+    expect(await listMeetingIdsWithFailedCapture({ db })).toEqual([]);
+
+    await db.execute("UPDATE meeting_captures SET state = 'failed'");
+    await insertRow({
+      db,
+      table: 'meeting_captures',
+      row: {
+        id: 'cap-2',
+        meeting_id: STANDUP.id,
+        state: 'failed',
+        started_at: 6000,
+        ended_at: 7000,
+        created_at: 6000,
+        updated_at: 7000,
+      },
+    });
+
+    expect(await listMeetingIdsWithFailedCapture({ db })).toEqual([STANDUP.id]);
   });
 
   it('counts the notes of each meeting and names the meetings that hold a report', async () => {

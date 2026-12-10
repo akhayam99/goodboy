@@ -12,6 +12,64 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.57.0
+
+Sessions side by side, a sidebar with your pins, one light header, tools as panels, a Home that steps aside, and meeting reminders as toasts.
+
+### New
+
+#### A sidebar for places and pinned sessions
+<!-- gb area=app -->
+
+Board, Tasks, Chat and Calendar sit in a sidebar, with your pinned sessions below. Accounts, Settings and your name sit at the foot, and Help moved into your profile menu. Hide the sidebar from the header, or bring it back with Cmd B.
+
+#### One light header
+<!-- gb area=app -->
+
+The header is one row: back and forward beside search, the pen, provider gauges, notifications, your session tools and one New session button. The gauges stay in view, and a popover shows each provider's use, limit and reset.
+
+#### Tools open only as panels
+<!-- gb area=app -->
+
+Terminal, Browser and Monitoring no longer have a full page. They open on the right or at the bottom, and every panel head has Move, Maximize and Restore. Maximize keeps the other panels running, so a terminal keeps its output.
+
+#### Sessions side by side
+<!-- gb area=app -->
+
+Drag a session from the sidebar, the Board or a list to the side of the one you are in, and it opens beside it. Up to four fit. Option Return in the palette and Option-click a sidebar row do the same. Close a pane and Undo brings it back while its toast is on screen.
+
+#### A Home that gives way to your tools
+<!-- gb area=app -->
+
+Home shows when nothing else is open and returns when you close the last tool. A new Home has six cards: Needs you, Next meetings, New tasks, Transcripts to finish, Space used and Branches you can clean. Needs you leaves when nothing needs you. If you saved your own Home, it keeps your cards. Add the new ones from Hidden, under Customize.
+
+#### Lead and workflows in Settings
+<!-- gb area=workflows -->
+
+Workflows, Run defaults and Saved steps are one page in Settings under this workspace. The composer shows a Workflow chip only when a workflow is taken. Open the page from Settings or the command palette. Impact opens from the workspace menu or from the Spend card on Home.
+
+### Improved
+
+#### A note about what moved, and a reset
+<!-- gb area=app -->
+
+After you update, a short note in the sidebar says where things went, once. Reset panel layout is in Settings, in the command palette and in the View menu. It shows the sidebar and puts the panels of the open session back where they start.
+
+#### Clear names on Home buttons
+<!-- gb area=app -->
+
+Home buttons now say what they do and to what, such as Open the session, Review branches, Review storage and Write the report.
+
+#### Meeting reminders as toasts
+<!-- gb area=app -->
+
+A meeting about to start shows as a toast while Goodboy is in front, with Join call when it has a link and a plain reminder when it has none. Over another app, the small window sits in the bottom right corner, clear of the Dock. These notices stay below other toasts until you close them. Toasts now enter and leave smoothly.
+
+### Fixed
+
+- A Sentry error now counts as a new task on Home and in the Tasks badge. <!-- gb area=inbox -->
+- A saved layout that cannot be read starts the default layout and says so, instead of failing silently. <!-- gb area=app -->
+
 ## Goodboy v0.56.2
 
 A Lead chat that shows who does what, Figma designs from the composer, and quieter toasts in the corner of the window.

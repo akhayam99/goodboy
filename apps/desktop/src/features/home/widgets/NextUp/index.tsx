@@ -1,19 +1,23 @@
 import { useMemo } from 'react';
-import { Button, TruncatedText } from '@goodboy/ui';
+import { Button } from '@goodboy/ui';
 import { useAppStore } from '../../../../store';
 import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
+import { openDestination } from '../../../../shared/navigation/openDestination';
+import { joinFacts } from '../../../../shared/utils/joinFacts';
+import { dayLabelOf } from '../../../../shared/utils/time/dayLabelOf';
 import { actionButtonLookOf } from '../../../actions/actionButtonLookOf';
 import { dayStartOf } from '../../../calendar/dayStartOf';
 import { joinMeeting } from '../../../calendar/joinMeeting';
 import { HOME_WIDGETS } from '../../grid/homeWidgets';
 import type { HomeFacts } from '../../hooks/useHomeFacts';
+import { nextMeetingsOf } from '../../reads/nextMeetingsOf';
 import { EmptyLine } from '../../WidgetCard/EmptyLine';
 import { WidgetCard } from '../../WidgetCard';
+import { WidgetRow } from '../../WidgetCard/WidgetRow';
 import { WidgetSkeleton } from '../../WidgetCard/WidgetSkeleton';
 import { useNextUpEvents } from './hooks/useNextUpEvents';
-import { nextUpOf } from './nextUpOf';
 import { openCalendarDay } from './openCalendarDay';
 
 type Props = {
@@ -21,68 +25,65 @@ type Props = {
 };
 
 const CLOCK_MS = 30_000;
+const MAX_ROWS = 3;
 const JOIN = actionButtonLookOf({ verb: 'Join call', variant: 'primary' });
-const JOIN_KEY = 'join-call';
 
 export const NextUp = ({ facts }: Props) => {
   const now = useNow(CLOCK_MS);
   const today = dayStartOf({ at: now });
   const roles = useAppStore((state) => state.calendarRoles);
   const { pendingKeys, run } = usePendingAction();
-  const { isConnected, loaded, retry } = useNextUpEvents({ today });
-  const next = useMemo(
-    () => (loaded.status === 'ready' ? nextUpOf({ events: loaded.events, roles, now }) : null),
+  const { isConnected, isSourcesReady, sourcesError, retrySources, loaded, retry } =
+    useNextUpEvents({ today });
+  const meetings = useMemo(
+    () =>
+      loaded.status === 'ready'
+        ? nextMeetingsOf({ events: loaded.events, roles, now, limit: MAX_ROWS })
+        : [],
     [loaded, roles, now],
   );
-  const meeting = next !== null && next.kind === 'meeting' ? next : null;
-  const call = meeting === null ? null : meeting.call;
-  const link = call === null ? null : call.link;
-  const isLoading = facts.isLoading || loaded.status === 'loading';
+  const isLoading =
+    facts.isLoading || !isSourcesReady || (isConnected && loaded.status === 'loading');
+  const isSourcesFailed = !isConnected && sourcesError !== null;
   const isFailed = isConnected && loaded.status === 'failed';
-  const openCalendar = (
-    <Button size="xs" variant="quiet" isFlush onClick={() => openCalendarDay({ day: today })}>
-      Open Calendar
-    </Button>
-  );
-  const footer =
-    meeting === null || isLoading ? undefined : (
-      <div className="flex items-center gap-2">
-        {call === null || link === null ? null : (
-          <Button
-            size="xs"
-            variant={JOIN.variant}
-            intent={JOIN.intent}
-            isBusy={pendingKeys.has(JOIN_KEY)}
-            onClick={() =>
-              void run({
-                key: JOIN_KEY,
-                failureTitle: "Couldn't open the call link",
-                task: () => joinMeeting({ link, call }),
-              })
-            }
-          >
-            Join call
-          </Button>
-        )}
-        <Button
-          size="xs"
-          variant="quiet"
-          isFlush
-          onClick={() => openCalendarDay({ day: meeting.day })}
-        >
-          Open day
-        </Button>
-      </div>
-    );
   return (
     <WidgetCard
       id="nextUp"
       title={HOME_WIDGETS.nextUp.title}
       icon={CONCEPT_ICONS.calendar}
-      footer={footer}
+      footer={
+        isLoading || !isConnected ? undefined : (
+          <Button size="xs" variant="quiet" isFlush onClick={() => openCalendarDay({ day: today })}>
+            Open Calendar
+          </Button>
+        )
+      }
     >
       {isLoading ? (
-        <WidgetSkeleton label="Loading your next meeting" />
+        <WidgetSkeleton label="Loading your next meetings" />
+      ) : isSourcesFailed ? (
+        <EmptyLine
+          text="Couldn't load your calendars."
+          action={
+            <Button size="xs" variant="quiet" isFlush onClick={retrySources}>
+              Retry
+            </Button>
+          }
+        />
+      ) : !isConnected ? (
+        <EmptyLine
+          text="No calendar connected."
+          action={
+            <Button
+              size="xs"
+              variant="quiet"
+              isFlush
+              onClick={() => openDestination({ id: 'calendar' })}
+            >
+              Connect a calendar
+            </Button>
+          }
+        />
       ) : isFailed ? (
         <EmptyLine
           text="Couldn't load your meetings."
@@ -92,22 +93,57 @@ export const NextUp = ({ facts }: Props) => {
             </Button>
           }
         />
-      ) : meeting === null ? (
+      ) : meetings.length === 0 ? (
         <EmptyLine
           text={
             loaded.status === 'ready' && loaded.failedSources > 0
               ? "Some calendars didn't load."
-              : 'No meeting left today.'
+              : 'No meeting in the next days.'
           }
-          action={openCalendar}
         />
       ) : (
-        <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
-          <TruncatedText className="text-ui text-foreground">{meeting.title}</TruncatedText>
-          <span className="truncate text-meta text-muted-foreground tabular-nums">
-            {meeting.when}
-          </span>
-        </div>
+        <ul className="flex min-w-0 flex-1 flex-col">
+          {meetings.map((meeting) => {
+            const call = meeting.call;
+            const link = call === null ? null : call.link;
+            const joinKey = `join-call:${meeting.id}`;
+            return (
+              <WidgetRow
+                key={meeting.id}
+                lead={<span aria-hidden className="size-1 rounded-full bg-muted-foreground" />}
+                title={meeting.title}
+                meta={joinFacts({
+                  facts: [
+                    meeting.isToday ? null : dayLabelOf({ at: meeting.startAt, now }),
+                    meeting.when,
+                  ],
+                })}
+                label={`Open ${meeting.title} in Calendar`}
+                onOpen={() => openCalendarDay({ day: meeting.day })}
+                trailing={
+                  call === null || link === null ? undefined : (
+                    <Button
+                      size="sm"
+                      variant={JOIN.variant}
+                      intent={JOIN.intent}
+                      aria-label={`Join call for ${meeting.title}`}
+                      isBusy={pendingKeys.has(joinKey)}
+                      onClick={() =>
+                        void run({
+                          key: joinKey,
+                          failureTitle: "Couldn't open the call link",
+                          task: () => joinMeeting({ link, call }),
+                        })
+                      }
+                    >
+                      Join
+                    </Button>
+                  )
+                }
+              />
+            );
+          })}
+        </ul>
       )}
     </WidgetCard>
   );

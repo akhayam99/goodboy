@@ -15,4 +15,4 @@ Tell us what broke in one line. Open **Help** at the foot of the places rail and
 
 ## Under the hood
 
-- Report a bug: `apps/desktop/src/app/components/ShellLeft/index.tsx` renders `HelpMenu` in the rail foot, as a rail item with the word Help; its Report a bug entry in `apps/desktop/src/app/components/ShellLeft/HelpMenu.tsx` opens the report sheet.
+- Report a bug: `apps/desktop/src/app/components/ShellLeft/index.tsx` renders `ProfileRow` in the sidebar foot; its Report a bug entry in `apps/desktop/src/app/components/ShellLeft/ProfileMenu.tsx` opens the report sheet.

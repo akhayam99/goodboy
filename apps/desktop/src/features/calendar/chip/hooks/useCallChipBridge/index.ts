@@ -22,6 +22,7 @@ import { showAwayBanner } from '../../../../notifications/away/showAwayBanner';
 import { showCallBanner } from '../../../../notifications/away/showCallBanner';
 import { linkHostOf } from '../../../linkHostOf';
 import { listLiveCalendarEvents } from '../../../listLiveCalendarEvents';
+import { applyCallNotice } from '../../applyCallNotice';
 import { applyChipInput } from '../../applyChipInput';
 import { callChipCommands } from '../../callChipCommands';
 import { callChipEvents } from '../../callChipEvents';
@@ -234,10 +235,18 @@ export const useCallChipBridge = (): CallChipBridge => {
       }
       const live = callsOf({ events: listed, roles, now, graceMs: LIVE_AFTER_END_MS });
       const found = upcomingCallsOf({ live, now });
-      calls.current = new Map(found.map((call) => [call.id, call]));
+      const reminders = upcomingCallsOf({
+        live: callsOf({ events: listed, roles, now, isLinkRequired: false }).filter(
+          (call) => call.link === null,
+        ),
+        now,
+      });
+      const armed = [...found, ...reminders];
+      calls.current = new Map(armed.map((call) => [call.id, call]));
       useCallChipTranscribeStore.setState({ upcoming: found, live });
+      applyCallNotice({ input: { kind: 'keep', calls: armed } });
       await callChipCommands.arm({
-        calls: found.map((call) => ({ eventId: call.id, start: call.start, end: call.end })),
+        calls: armed.map((call) => ({ eventId: call.id, start: call.start, end: call.end })),
       });
     };
     const run = (): void => {
@@ -263,9 +272,13 @@ export const useCallChipBridge = (): CallChipBridge => {
       }
       const now = Date.now();
       if (payload.moment === 'ended') {
+        applyCallNotice({ input: { kind: 'alert', moment: 'ended', call } });
         endCall({ call, workspaceId: workspace.current, now }).catch((error: unknown) =>
           reportChipError({ title: "Couldn't close the call chip", error }),
         );
+        return;
+      }
+      if (call.isDeclined === true) {
         return;
       }
       if (!useAwayAlertsStore.getState().isCallChipOn) {
@@ -276,6 +289,12 @@ export const useCallChipBridge = (): CallChipBridge => {
         return;
       }
       applyChipInput({ input: { kind: 'alert', moment: payload.moment, call }, now });
+      const chip = useCallChipStore.getState().state;
+      const isInCall =
+        chip.kind !== 'hidden' && chip.call.id === call.id && chip.kind === 'in-call';
+      if (!isInCall) {
+        applyCallNotice({ input: { kind: 'alert', moment: payload.moment, call } });
+      }
     };
     const onAction = ({ payload }: ActionParams): void => {
       const action = reducerActionOf({ action: payload });
@@ -287,6 +306,10 @@ export const useCallChipBridge = (): CallChipBridge => {
           reportChipError({ title: "Couldn't open this from the call chip", error }),
         );
         return;
+      }
+      const held = useCallChipStore.getState().state;
+      if (action.kind === 'hide' && held.kind !== 'hidden') {
+        applyCallNotice({ input: { kind: 'drop', callId: held.call.id } });
       }
       applyChipInput({ input: action, now: Date.now() });
     };

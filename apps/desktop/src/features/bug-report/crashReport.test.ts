@@ -41,7 +41,7 @@ describe('captureCrash actions', () => {
 
     await vi.waitFor(() => expect(writes()).toHaveLength(1));
     expect(payloadOf(0)).toMatchObject({
-      crash: { actions: ['screen.board', 'nav.back'] },
+      crash: { actions: ['screen.home', 'nav.back'] },
     });
   });
 });

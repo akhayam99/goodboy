@@ -170,8 +170,8 @@ describe('settingsPaletteEntries', () => {
     },
     ...['Runs', 'Start as', 'Rules', 'Workflow rules', 'Every run'].map((former) => ({
       former,
-      label: 'Run defaults are in Workflows',
-      target: { scope: 'workspace', section: 'general' },
+      label: 'Workspace settings: Lead and workflows',
+      target: { scope: 'workspace', section: 'workflows' },
     })),
     {
       former: 'General',
@@ -201,7 +201,7 @@ describe('settingsPaletteEntries', () => {
   });
 
   it.each(['Run defaults', 'Start as', 'Runs'])(
-    'Search settings answers %s with the run defaults link first',
+    'Search settings answers %s with the Lead and workflows page first',
     (query) => {
       const hits = settingsSearchHits({
         groups: settingsDirectory({ status: QUIET_STATUS, workspaceName: 'Harborline' }),
@@ -209,7 +209,7 @@ describe('settingsPaletteEntries', () => {
         open: vi.fn(),
       });
 
-      expect(hits[0]?.label).toBe('Run defaults are in Workflows');
+      expect(hits[0]?.label).toBe('Lead and workflows');
     },
   );
 

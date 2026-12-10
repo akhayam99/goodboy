@@ -180,7 +180,7 @@ describe('the hover card never sticks', () => {
     openOn('Fix webhook retries');
 
     act(() => {
-      useAppStore.getState().navigate({ studio: { kind: 'monitoring' } });
+      useAppStore.getState().navigate({ studio: { kind: 'calendar' } });
     });
 
     expect(card()).toBeNull();

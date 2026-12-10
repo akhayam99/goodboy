@@ -529,18 +529,8 @@ export const clickBackArrow = async (): Promise<void> => {
   await click(await findBackArrow());
 };
 
-export const clickMenuItem = async (name: RegExp | string): Promise<void> => {
-  await click(await screen.findByRole('menuitem', { name }));
-};
-
 export const terminalDocked = async (): Promise<HTMLElement> =>
   screen.findByRole('region', { name: 'Terminal' }, WAIT);
-
-export const openTerminalPage = async (): Promise<void> => {
-  const region = await terminalDocked();
-  await click(await within(region).findByRole('button', { name: /^More on / }, WAIT));
-  await clickMenuItem(/^Open full page$/);
-};
 
 const LEVEL = '[data-level-layer="session"]';
 
@@ -819,7 +809,7 @@ export const installNavigationHooks = (): void => {
       import('../../../features/scripts/components/SessionScriptsDrawer'),
       import('../../../app/components/HelpStudio'),
       import('../../../features/workspace/components/WorkspaceLinkStudio'),
-      import('../../../features/workflows/components/WorkflowStudio'),
+      import('../../../features/workflows/components/WorkflowsPanel'),
       import('../../../features/inbox/components/InboxStudio'),
       import('../../../features/impact/components/ImpactStudio'),
       import('../../../features/notifications/components/NotificationsStudio'),

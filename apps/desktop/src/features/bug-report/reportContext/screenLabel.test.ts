@@ -6,6 +6,7 @@ const SESSION_ID = '3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b';
 
 describe('screenLabel', () => {
   it.each([
+    ['home', 'Home'],
     ['board', 'Board'],
     ['new', 'New session'],
     [`s/${SESSION_ID}`, 'Session'],

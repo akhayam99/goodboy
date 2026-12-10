@@ -43,6 +43,7 @@ export const callChipViewOf = ({
   }
   const { call } = state;
   const host = call.link === null ? '' : (linkHostOf({ link: call.link }) ?? call.link);
+  const shownHost = call.isLinkTrusted ? '' : host;
   if (state.kind === 'offered') {
     return {
       kind: 'offered',
@@ -52,7 +53,14 @@ export const callChipViewOf = ({
     };
   }
   if (state.kind === 'soon') {
-    return { kind: 'soon', title: call.title, start: call.start, host, rows: waiting };
+    return {
+      kind: 'soon',
+      title: call.title,
+      start: call.start,
+      host: shownHost,
+      canJoin: call.link !== null,
+      rows: waiting,
+    };
   }
   if (state.kind === 'countdown') {
     return {
@@ -60,7 +68,8 @@ export const callChipViewOf = ({
       title: call.title,
       start: call.start,
       end: call.end,
-      host,
+      host: shownHost,
+      canJoin: call.link !== null,
       people: call.people,
     };
   }

@@ -16,14 +16,7 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../../store/storyHarness';
-import type { MonitoringTarget } from '../../monitoringTarget';
 import { useMonitoringModel } from './index';
-
-const TARGET: MonitoringTarget = {
-  workspaceId: 'w-harborline',
-  projectId: 'payments-api',
-  branch: 'hl/fix-duplicate-credit',
-};
 
 let useAppStore: StoryStore;
 
@@ -44,23 +37,11 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-describe('useMonitoringModel pages', () => {
-  it('keeps every pinned port on the all-ports page', () => {
-    useAppStore.setState({ appStudio: { kind: 'monitoring', target: null } });
-
+describe('useMonitoringModel', () => {
+  it('keeps every pinned port', () => {
     const { result } = renderHook(() => useMonitoringModel());
 
     expect(result.current.pinned).toHaveLength(2);
     expect(result.current.items).toEqual([]);
-  });
-
-  it('keeps only the ports on the branch page, not the pinned ones elsewhere', () => {
-    useAppStore.setState({ appStudio: { kind: 'monitoring', target: TARGET } });
-
-    const { result } = renderHook(() => useMonitoringModel());
-
-    expect(result.current.pinned).toEqual([]);
-    expect(result.current.items).toEqual([]);
-    expect(result.current.isBranchEmpty).toBe(true);
   });
 });

@@ -96,25 +96,4 @@ describe('the tab lists of the dock grid', () => {
     ]);
     expect(next.tabs).toEqual(MERGED.tabs);
   });
-
-  it('hands a cell to its next tab while a Studio of the lead is the page', () => {
-    const panels = shellPanelsOf({
-      state: {
-        drawer: null,
-        drawerBack: null,
-        drawerGrid: MERGED,
-        currentSessionId: null,
-        appStudio: { kind: 'terminal', terminalId: null, sessionId: null },
-      },
-    });
-
-    expect(panels.layout.map((column) => column.map((panel) => panel.kind))).toEqual([
-      ['scripts'],
-      ['browser'],
-    ]);
-    expect(panels.tools.flat().map((panel) => panel.kind)).toEqual(['scripts', 'ask', 'browser']);
-    expect(MERGED.tabs).toEqual({
-      terminal: { keys: ['terminal', 'scripts', 'ask'], active: 'scripts' },
-    });
-  });
 });

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
-import { WorkflowStudio } from '../../../../../../features/workflows/components/WorkflowStudio';
+import { WorkflowsPanel } from '../../../../../../features/workflows/components/WorkflowsPanel';
 import { useAppStore } from '../../../../../../store';
 import type { WorkflowRunHistoryLoad } from '../../../../../../store/slices/workflowStudio/types';
 import { useSceneClicks } from '../../audit/useSceneClicks';
@@ -18,8 +18,6 @@ type WorkflowsSceneState =
 type Props = {
   readonly state: WorkflowsSceneState;
 };
-
-const noop = () => undefined;
 
 const CLICK_MS = 250;
 
@@ -60,7 +58,6 @@ const seed = ({ state, workspaceId }: SeedParams): void => {
     workflowStudioView: 'workflows',
     loadPhaseTemplates: async () => undefined,
     loadStepLibrary: async () => undefined,
-    setWorkflowStudioVisible: noop,
     workflowRunHistory: { [workspaceId]: load },
     loadWorkflowRunHistory: async () => {
       useAppStore.setState((current) => ({
@@ -90,5 +87,5 @@ export const WorkflowsScene = ({ state }: Props) => {
     return null;
   }
 
-  return <WorkflowStudio workspaceId={C13_WORKSPACE_ID} onClose={noop} />;
+  return <WorkflowsPanel workspaceId={C13_WORKSPACE_ID} />;
 };

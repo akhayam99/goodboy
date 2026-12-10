@@ -595,8 +595,8 @@ describe('navigation slice', () => {
         focus: { provider: 'linear', kind: null, recordKey: 'NW-214', sessionId: null },
       },
     });
-    store.getState().navigate({ studio: { kind: 'workflow' } });
-    expect(keyOf(store)).toBe(`s/${S1}/branch/pr+workflows`);
+    store.getState().navigate({ studio: { kind: 'impact', scope: null } });
+    expect(keyOf(store)).toBe(`s/${S1}/branch/pr+impact`);
 
     store.getState().back();
     expect(store.getState().appStudio).toEqual({
@@ -615,13 +615,13 @@ describe('navigation slice', () => {
     store.getState().navigate({ to: sessionPlace({ sessionId: S1 }) });
     store.getState().navigate({ studio: { kind: 'inbox', focus: null } });
     store.getState().navigate({ studio: SETTINGS_APP, mode: 'replace' });
-    store.getState().navigate({ studio: { kind: 'workflow' }, mode: 'replace' });
+    store.getState().navigate({ studio: { kind: 'impact', scope: null }, mode: 'replace' });
 
-    expect(store.getState().appStudio).toEqual({ kind: 'workflow' });
+    expect(store.getState().appStudio).toEqual({ kind: 'impact', scope: null });
     expect(store.getState().navigation[WS]?.entries.map((entry) => locationKey(entry))).toEqual([
-      'board',
+      'home',
       `s/${S1}`,
-      `s/${S1}+workflows`,
+      `s/${S1}+impact`,
     ]);
   });
 
@@ -690,7 +690,7 @@ describe('navigation slice', () => {
 
     expect(store.getState().appStudio).toBeNull();
     expect(store.getState().navigation[WS]?.entries.map((entry) => locationKey(entry))).toEqual([
-      'board',
+      'home',
     ]);
   });
 
@@ -699,7 +699,7 @@ describe('navigation slice', () => {
     store.getState().navigate({ studio: SETTINGS_APP });
     store.getState().navigate({ studio: { kind: 'settings', focus: { scope: 'workspace' } } });
     expect(store.getState().navigation[WS]?.entries).toHaveLength(2);
-    expect(keyOf(store)).toBe('board+settings/workspace');
+    expect(keyOf(store)).toBe('home+settings/workspace');
   });
 
   it('closes the studio on a forward move and finds it again on back', () => {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { WorkflowStudio } from '../../../../../features/workflows/components/WorkflowStudio';
+import { WorkflowsPanel } from '../../../../../features/workflows/components/WorkflowsPanel';
 import { applyDocumentTheme } from '../../../../../shared/lib/theme';
 import { useAppStore } from '../../../../../store';
 import {
@@ -9,7 +9,6 @@ import {
   PROVIDERS,
   WORKSPACE,
   WORKSPACE_ID,
-  noop,
 } from '../flow-audit/fixtures';
 
 type Props = {
@@ -46,7 +45,6 @@ export const WorkflowsEveryRunScene = ({ theme, hasPlanRun, preferredLanguage }:
       loadWorkspaceValue: async () => preferredLanguage ?? null,
       loadPhaseTemplates: async () => undefined,
       loadStepLibrary: async () => undefined,
-      setWorkflowStudioVisible: noop,
     });
     setIsReady(true);
   }, [theme, hasPlanRun, preferredLanguage]);
@@ -55,5 +53,5 @@ export const WorkflowsEveryRunScene = ({ theme, hasPlanRun, preferredLanguage }:
     return null;
   }
 
-  return <WorkflowStudio workspaceId={WORKSPACE_ID} onClose={noop} />;
+  return <WorkflowsPanel workspaceId={WORKSPACE_ID} />;
 };

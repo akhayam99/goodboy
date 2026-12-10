@@ -228,6 +228,8 @@ export { FieldRow } from './components/FieldRow';
 export type { FieldRowProps } from './components/FieldRow';
 export { ShellRail } from './components/ShellRail';
 export { ShellRailItem } from './components/ShellRail/ShellRailItem';
+export { SidebarSection } from './components/ShellRail/SidebarSection';
+export { PinnedRow } from './components/ShellRail/PinnedRow';
 export type { ShellRailMark } from './components/ShellRail/shellRailMark';
 export { SHELL_RAIL_POPOVER } from './components/ShellRail/shellRailPopover';
 export { TOOL_RAIL_WIDTH_PX } from './components/ShellRail/shellRailGeometry';
@@ -332,6 +334,8 @@ export type { ScrollerStyle } from './components/ScrollFade/scrollerStyleContext
 export { PageTabs } from './components/PageTabs';
 export type { PageTabOption } from './components/PageTabs';
 export { SegmentedTabs } from './components/SegmentedTabs';
+export { tabFormOf } from './tabFormOf';
+export type { TabForm } from './tabFormOf';
 export type {
   Props as SegmentedTabsProps,
   SegmentedTabOption,
@@ -374,6 +378,8 @@ export { filterOptions } from './components/Listbox/filterOptions';
 export type { FilteredOption, ListboxMatch } from './components/Listbox/filterOptions';
 export { useListboxKeyboard } from './components/Listbox/useListboxKeyboard';
 export { treeIndentPx } from './treeIndent';
+export { UsageGauge } from './components/UsageGauge';
+export type { UsageGaugeProps, UsageGaugeTone } from './components/UsageGauge';
 export { Meter } from './components/Meter';
 export type { MeterProps, MeterSize } from './components/Meter';
 export { METER_TRACK } from './meterTrack';
@@ -387,6 +393,7 @@ export { SkeletonSwap } from './components/SkeletonSwap';
 export { useListMotion } from './useListMotion';
 export type { ListMotionEntry, ListMotionItem, ListMotionPhase } from './useListMotion';
 export { ListItemMotion } from './components/ListItemMotion';
+export { ToastItemMotion } from './components/ToastItemMotion';
 export { HeightMotion } from './components/HeightMotion';
 export { useScrollMemory } from './useScrollMemory';
 export { useHoldAppScroll } from './useHoldAppScroll';
@@ -394,6 +401,41 @@ export { appScrollIntoView } from './appScrollIntoView';
 export { appScrollTo } from './appScrollTo';
 export { revealSlideOf } from './revealSlideOf';
 export { forgetScrollMemory } from './forgetScrollMemory';
+export { usePaneSize } from './pane/usePaneSize';
+export { paneGuttersOf } from './pane/paneGuttersOf';
+export type { PaneGutter } from './pane/paneGuttersOf';
+export { paneWeightsAfterDrag } from './pane/paneWeightsAfterDrag';
+export { PaneDropGhost } from './pane/PaneDropGhost';
+export { usePaneDrag } from './pane/usePaneDrag';
+export type { PaneDrag, PaneDragStartParams } from './pane/usePaneDrag';
+export { paneDropRegistry } from './pane/paneDropTarget';
+export { paneDragStore } from './pane/paneDragStore';
+export type { PaneDropRequest, PaneDropTarget, PaneJudgement } from './pane/paneDropTarget';
+export { paneZoneAt } from './pane/paneZoneAt';
+export type { PaneCellBox, PaneZone } from './pane/paneZoneAt';
+export { paneLeavesOf } from './pane/paneLeavesOf';
+export { paneInsertBeside } from './pane/paneInsertBeside';
+export { paneRemove } from './pane/paneRemove';
+export { paneReplace } from './pane/paneReplace';
+export { paneSwap } from './pane/paneSwap';
+export { paneWithWeights } from './pane/paneWithWeights';
+export { paneNormalized } from './pane/paneNormalized';
+export { paneRectsOf } from './pane/paneRectsOf';
+export type { PaneLeafRect } from './pane/paneRectsOf';
+export { paneFitOf } from './pane/paneFitOf';
+export type { PaneFit } from './pane/paneFitOf';
+export { paneFitSentenceOf } from './pane/paneFitSentenceOf';
+export { paneNeighbourOf } from './pane/paneNeighbourOf';
+export { PANE_LIMITS } from './pane/paneLimits';
+export type {
+  PaneAxis,
+  PaneLeaf,
+  PaneNode,
+  PanePath,
+  PaneRect,
+  PaneSide,
+  PaneSplit,
+} from './pane/paneTree';
 export { PaneSwap } from './components/PaneSwap';
 export type { PaneLayer } from './components/PaneSwap';
 export { useSkeletonGate } from './useSkeletonGate';

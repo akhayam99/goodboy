@@ -77,9 +77,11 @@ import { createSendToLeadSlice } from './slices/send-to-lead';
 import { sendToLeadInitialState } from './slices/send-to-lead/state';
 import { workInitialState } from './slices/work/state';
 import { createSessionPinsSlice } from './slices/session-pins';
+import { createShellStageSlice } from './slices/shellStage';
 import { createRepoDivergenceSlice } from './slices/repo-divergence';
 import { repoDivergenceInitialState } from './slices/repo-divergence/state';
 import { sessionPinsInitialState } from './slices/session-pins/state';
+import { shellStageInitialState } from './slices/shellStage/state';
 import { createSessionFiltersSlice } from './slices/sessionFilters';
 import { createInitialSessionViewState } from './slices/session-view/createInitialSessionViewState';
 import { createTerminalSlice } from './slices/terminal';
@@ -304,6 +306,7 @@ export type AppStore = AppState &
   ReturnType<typeof createSessionViewSlice> &
   ReturnType<typeof createSavedProjectModelsSlice> &
   ReturnType<typeof createSessionPinsSlice> &
+  ReturnType<typeof createShellStageSlice> &
   ReturnType<typeof createRepoDivergenceSlice> &
   ReturnType<typeof createAutoViewSlice> &
   ReturnType<typeof createWorkSlice> &
@@ -378,6 +381,7 @@ const initialState: AppState = {
   ...createInitialSessionViewState({}),
   ...savedProjectModelsInitialState,
   ...sessionPinsInitialState,
+  ...shellStageInitialState,
   ...autoViewInitialState,
   ...workInitialState,
   ...sendToLeadInitialState,
@@ -513,6 +517,7 @@ const appStoreApi = createStore<AppStore>((set, get) => ({
   ...createSessionViewSlice({ set, get }),
   ...createSavedProjectModelsSlice({ set, get }),
   ...createSessionPinsSlice({ set, get }),
+  ...createShellStageSlice({ set, get }),
   ...createRepoDivergenceSlice({ set, get }),
   ...createAutoViewSlice({ set, get }),
   ...createWorkSlice({ set, get }),

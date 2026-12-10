@@ -22,21 +22,6 @@ import { U25_R4_WORKSPACE_SCENES } from '../../app/components/MockScene/scenes/u
 
 const SETTLE_MS = 2_000;
 
-const RAIL_ORDER = [
-  'workspace',
-  'new',
-  'home',
-  'board',
-  'inbox',
-  'chat',
-  'calendar',
-  'workflows',
-  'impact',
-  'connections',
-  'settings',
-  'help',
-] as const;
-
 beforeAll(async () => {
   await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
@@ -90,25 +75,30 @@ const itemsOf = (): ReadonlyArray<string> =>
     (item) => item.getAttribute('data-shell-rail-item') ?? '',
   );
 
-describe('the places rail replaces the sidebar column', () => {
+describe('the sidebar replaces the places rail', () => {
   it.each(['r4-column-dark', 'r4-column-light'] as const)(
-    '%s draws New, the places in three groups, Settings and Help in one 64px rail, with no column, no list and no fold toggle',
+    '%s draws the workspace, the places, Pinned and the foot in one 232px sidebar, with no tile rail',
     async (name) => {
       await mount({ name });
 
-      expect(rail().style.width).toBe('64px');
-      expect(itemsOf()).toEqual(RAIL_ORDER);
+      expect(rail().style.width).toBe('232px');
+      expect(rail().getAttribute('data-shell-rail')).toBe('sidebar');
+      expect(itemsOf()).toEqual(
+        expect.arrayContaining([
+          'workspace',
+          'board',
+          'inbox',
+          'chat',
+          'calendar',
+          'sessions',
+          'connections',
+          'settings',
+          'profile',
+        ]),
+      );
+      expect(itemsOf()).not.toContain('new');
       expect(within(rail()).queryByRole('button', { name: /Monitoring|Terminal/ })).toBeNull();
-      expect(screen.queryByRole('navigation', { name: 'Sidebar' })).toBeNull();
-      expect(document.querySelector('[data-sidebar-toggle]')).toBeNull();
       expect(document.querySelector('[data-fold]')).toBeNull();
     },
   );
-
-  it('keeps the same rail when a 0.39 window had the sidebar folded', async () => {
-    await mount({ name: 'r4-column-dark', search: '?rail=1' });
-
-    expect(rail().style.width).toBe('64px');
-    expect(itemsOf()).toEqual(RAIL_ORDER);
-  });
 });

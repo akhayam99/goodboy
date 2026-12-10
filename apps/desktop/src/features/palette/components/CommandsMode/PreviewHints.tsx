@@ -30,6 +30,9 @@ const enterLabel = (entry: PaletteEntry): string => {
 export const PreviewHints = ({ entry, isActionsLevel, allLabel, hasOtherModes }: Props) => {
   const hints: ReadonlyArray<KeyFooterHint> = [
     ...(entry === null ? [] : [{ keys: formatCombo('Enter'), label: enterLabel(entry) }]),
+    ...(entry?.target?.kind === 'session' && !isActionsLevel
+      ? [{ keys: formatCombo('alt+Enter'), label: 'Open beside' }]
+      : []),
     ...(entry !== null && allLabel !== null && allLabel !== entry.label
       ? [{ keys: formatCombo('cmd+Enter'), label: allLabel }]
       : []),

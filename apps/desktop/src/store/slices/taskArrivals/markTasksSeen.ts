@@ -15,6 +15,7 @@ export const markTasksSeen = ({ set, get }: SliceDeps) => {
     set((current) => ({
       taskArrivals: { ...current.taskArrivals, [workspaceId]: arrivals },
       taskNewKeys: { ...current.taskNewKeys, [workspaceId]: [] },
+      taskNewRows: { ...current.taskNewRows, [workspaceId]: [] },
     }));
   };
 };

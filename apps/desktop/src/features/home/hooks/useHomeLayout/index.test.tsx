@@ -45,6 +45,7 @@ beforeAll(async () => {
 beforeEach(async () => {
   installFakeResizeObserver();
   await resetStoryStore();
+  store.setState({ loadStorage: vi.fn(async () => undefined) });
   storySpies.getWorkspaceValue.mockResolvedValue(SAVED_SIX);
   storySpies.setWorkspaceValue.mockResolvedValue(undefined);
   storySpies.getSetting.mockResolvedValue('1');
@@ -118,7 +119,7 @@ describe('hide and the Show pills', () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 
     fireEvent.click(screen.getByRole('button', { name: 'Hide Spend' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Hide Tasks' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Hide New tasks' }));
     expect(storySpies.setWorkspaceValue).not.toHaveBeenCalled();
     await act(async () => {
       await vi.advanceTimersByTimeAsync(300);
@@ -185,13 +186,15 @@ describe('hide and the Show pills', () => {
       .map((button) => button.textContent);
 
     expect(labels).toEqual([
+      'Show next meetings',
+      'Show transcripts to finish',
+      'Show space used',
+      'Show branches you can clean',
       'Show merged',
       'Show long running',
-      'Show run defaults',
-      'Show workspace setup',
     ]);
-    fireEvent.click(screen.getByRole('button', { name: 'Show workspace setup' }));
-    expect(card('workspaceSetup')).not.toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Show space used' }));
+    expect(card('spaceUsed')).not.toBeNull();
   });
 
   it('says so when every card is hidden, and keeps the tray', async () => {
@@ -206,8 +209,7 @@ describe('hide and the Show pills', () => {
     expect(document.querySelectorAll('[data-home-widget]')).toHaveLength(0);
     expect(screen.queryByRole('button', { name: /^Show / })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Customize' }));
-    expect(screen.getAllByRole('button', { name: /^Show / })).toHaveLength(10);
-    expect(screen.queryByRole('button', { name: 'Show next meeting' })).toBeNull();
+    expect(screen.getAllByRole('button', { name: /^Show / })).toHaveLength(12);
   });
 
   it('drops an id this build does not know and reads the stored order', async () => {

@@ -121,7 +121,6 @@ answer's cost stays in memory for its footer.
 - `listChats` reads every `chats` row of the workspace, `session_id` set or not,
   so each Ask thread is in the Chat list with all its messages. No row is copied
   or rewritten: the read is the whole move, and a second read gives the same list.
-  Open full page in the Ask head opens the thread in Chat.
 - With `VITE_GOODBOY_MOCK=1` the slice runs on an in-memory backend with a
   scripted responder. Its threads and messages are written to the in-memory
   Chat store too (`askThreadsInChat`), so the demo lists an Ask thread in Chat

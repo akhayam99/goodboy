@@ -368,7 +368,7 @@ describe('the palette New terminal entry', () => {
 
   it('keeps the plain label and the Terminal page when a studio covers the session', () => {
     act(() => {
-      useAppStore.getState().navigate({ studio: { kind: 'monitoring' } });
+      useAppStore.getState().navigate({ studio: { kind: 'calendar' } });
     });
 
     expect(newTerminal()?.label).toBe('New terminal');

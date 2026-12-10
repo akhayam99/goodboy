@@ -7,7 +7,7 @@ import { isNoteOnBranch, isUnassignedNote } from '../resolve/notes/noteThread';
 import { openQuestion } from '../session/openQuestion';
 import { searchHitTarget, type SearchHitTarget } from './searchHitTarget';
 import { openInboxStudio } from '../inbox/openInboxStudio';
-import { openWorkflowStudio } from '../workflows/openWorkflowStudio';
+import { openWorkflowsPage } from '../settings/openWorkflowsPage';
 
 type WorkspaceParams = {
   readonly workspaceId: WorkspaceId | null;
@@ -51,7 +51,7 @@ const runTarget = async ({ target }: RunParams): Promise<boolean> => {
       return false;
     }
     useAppStore.getState().setWorkflowStudioFocus({ workflowId: target.workflowId });
-    openWorkflowStudio();
+    openWorkflowsPage();
     return true;
   }
   const store = useAppStore.getState();

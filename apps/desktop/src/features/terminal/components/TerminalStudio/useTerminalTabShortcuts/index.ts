@@ -40,7 +40,7 @@ export const useTerminalTabShortcuts = ({
   };
 
   const pick = ({ position }: PickParams): boolean => {
-    if (tabs.length === 0) {
+    if (tabs.length === 0 || !isInside()) {
       return false;
     }
     const tab = tabs[position];

@@ -75,7 +75,7 @@ const renderPanel = (onClose: () => void = () => undefined) =>
   );
 
 describe('the Monitor panel', () => {
-  it('lists the same port rows as the Ports page, inside the panel frame', async () => {
+  it('lists the port rows inside the panel frame', async () => {
     renderPanel();
 
     const panel = screen.getByRole('region', { name: 'Monitoring' });
@@ -85,12 +85,9 @@ describe('the Monitor panel', () => {
     expect(screen.getByTestId('monitoring-panel').closest('section')).toBe(panel);
   });
 
-  it('opens the full Ports page from its head and closes from its X', async () => {
+  it('closes from its X', async () => {
     const onClose = vi.fn();
     renderPanel(onClose);
-
-    fireEvent.click(screen.getByRole('button', { name: 'Open full page' }));
-    expect(useAppStore.getState().appStudio?.kind).toBe('monitoring');
 
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledTimes(1);

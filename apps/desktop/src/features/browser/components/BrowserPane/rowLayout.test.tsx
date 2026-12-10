@@ -246,7 +246,7 @@ const browserRow = (): HTMLElement => {
 };
 
 describe('the browser address row at a narrow pane width', () => {
-  it('keeps six fixed controls at rest and Open full page in the head only', async () => {
+  it('keeps six fixed controls at rest', async () => {
     stubWidths({ rowWidth: 760 });
     seedTabs();
     renderBrowserPane();
@@ -260,8 +260,6 @@ describe('the browser address row at a narrow pane width', () => {
     expect(row.queryByRole('button', { name: /^(Pin to|Unpin from) / })).toBeNull();
     expect(row.queryByRole('button', { name: /^Show \d+ errors?$/ })).toBeNull();
     expect(row.queryByRole('button', { name: 'More' })).toBeNull();
-    expect(row.queryByRole('button', { name: 'Open full page' })).toBeNull();
-    expect(screen.getAllByRole('button', { name: 'Open full page' })).toHaveLength(1);
     row.getByRole('button', { name: /^Tax rates/ });
   });
 
@@ -299,14 +297,12 @@ describe('the browser address row at a narrow pane width', () => {
     row.getByRole('button', { name: 'Console' });
     row.getByRole('button', { name: /^Tax rates/ });
     row.getByRole('button', { name: /^Ledger entries/ });
-    screen.getByRole('button', { name: 'Open full page' });
     screen.getByRole('button', { name: 'Close' });
     fireEvent.click(row.getByRole('button', { name: 'Page menu' }));
 
     const menu = screen.getByRole('menu', { name: 'Page menu' });
     expect(within(menu).queryByRole('group', { name: 'Tabs' })).toBeNull();
     expect(within(menu).queryByRole('menuitem', { name: 'Tax rates' })).toBeNull();
-    expect(within(menu).queryByRole('menuitem', { name: /Open full page/ })).toBeNull();
     fireEvent.keyDown(menu, { key: 'Escape' });
     fireEvent.click(row.getByRole('button', { name: /^Tax rates/ }));
 

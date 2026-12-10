@@ -9,7 +9,6 @@ const ALLOWED = new Set(['shared/components/BrandTile.tsx']);
 const BRAND_TILE_FILE = 'shared/components/BrandTile.tsx';
 const BRAND_TILE_IMPORTERS = new Set([
   'app/components/BootSplash/BootBrand.tsx',
-  'app/components/ShellLeft/RailSignature/index.tsx',
   'features/onboarding/OnboardingWizard/WizardHeader.tsx',
   'features/workspace/components/WorkspaceLauncher/index.tsx',
 ]);

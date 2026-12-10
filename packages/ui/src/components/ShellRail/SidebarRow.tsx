@@ -1,0 +1,71 @@
+import { cn } from '../../cn';
+import { ICON_SIZE } from '../../iconSize';
+import { selectedIconClass } from '../../selectedIcon';
+import { tintClasses } from '../../tint';
+import { SelectableRow } from '../SelectableRow';
+import { SidebarMark } from './SidebarMark';
+import type { ShellRailItemProps } from './shellRailItemProps';
+
+const isMarkShown = ({ mark }: Pick<ShellRailItemProps, 'mark'>): boolean =>
+  mark != null && (mark.kind !== 'count' || mark.count > 0);
+
+export const SidebarRow = ({
+  id,
+  icon: Icon,
+  label,
+  word = label,
+  mark = null,
+  tone,
+  shortcut,
+  tooltip,
+  isExpanded,
+  hasPopup,
+  isCurrent = false,
+  canReselect = false,
+  isPressed,
+  isQuiet = false,
+  tint,
+  isEdged = false,
+  isBreathing = false,
+  onSelect,
+}: ShellRailItemProps) => {
+  const isLit = isCurrent || isPressed === true;
+  const isInert = isCurrent && !canReselect;
+  const tinted = tint === undefined ? null : tintClasses(tint);
+  const name = mark !== null && isMarkShown({ mark }) ? `${label}, ${mark.name}` : label;
+  return (
+    <SelectableRow
+      selected={isLit}
+      ariaLabel={name}
+      ariaCurrent={isCurrent ? 'page' : undefined}
+      isPressed={isPressed}
+      isExpanded={isExpanded}
+      ariaHasPopup={hasPopup}
+      title={tooltip}
+      shortcut={shortcut}
+      tooltipSide="right"
+      selectedIconTone={tone}
+      dataAttributes={{
+        'data-shell-rail-item': id,
+        'data-tint': tint,
+        'data-edged': isEdged ? '' : undefined,
+      }}
+      {...(!isInert && { onClick: onSelect })}
+      className={cn(
+        'h-8 shrink-0 items-center gap-tight px-2 text-ui',
+        isInert && 'cursor-default',
+        isQuiet && !isLit && 'text-faint-foreground',
+        tinted !== null && !isLit && [tinted.bg, tinted.text],
+        tinted !== null && isEdged && ['ring-1', tinted.ring],
+        isLit && tone !== undefined && selectedIconClass({ tone }),
+        isBreathing && 'motion-safe:animate-arrival-breath',
+      )}
+    >
+      <span className="flex size-5 shrink-0 items-center justify-center">
+        <Icon size={ICON_SIZE.row} aria-hidden />
+      </span>
+      <span className="min-w-0 flex-1 truncate">{word}</span>
+      <SidebarMark mark={mark} />
+    </SelectableRow>
+  );
+};

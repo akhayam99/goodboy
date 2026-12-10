@@ -4,6 +4,7 @@ import { cn } from '../cn';
 import type { DockGridColumnBox } from '../dockGridColumnBox';
 import { dockGridTracksOf } from '../dockGridTracksOf';
 import type { DockGridSpec } from '../dockGridSpec';
+import type { ParkedCell } from '../yieldedGridOf';
 import { DockDragContext } from '../dockDragContext';
 import { dockFoldedSourceOf } from '../dockFoldedSourceOf';
 import { cellTabsOf } from '../dockCellTabsOf';
@@ -25,6 +26,7 @@ type Props = {
   readonly isFocusShown: boolean;
   readonly isFloating: boolean;
   readonly moves: DockMoves;
+  readonly parked?: ReadonlyArray<ParkedCell>;
 };
 
 const SINGLE_TRACK = 'minmax(0,1fr)';
@@ -46,6 +48,7 @@ export const DockGrid = ({
   isFocusShown,
   isFloating,
   moves,
+  parked = [],
 }: Props) => {
   const tracks = dockGridTracksOf({ columns });
   const chosenKeys = Object.fromEntries(
@@ -70,6 +73,23 @@ export const DockGrid = ({
     columns,
   });
   const focus = spec.focus;
+  const parkedPaneOf = ({ cell: parkedCell }: ParkedCell) => (
+    <div
+      key={parkedCell.key}
+      data-dock-parked={parkedCell.key}
+      aria-hidden="true"
+      className="pointer-events-none invisible absolute inset-0 flex min-h-0 min-w-0 flex-col overflow-clip"
+    >
+      {null}
+      <DockDragContext.Provider value={null}>
+        <DockTabsContext.Provider value={null}>
+          <DockCellContext.Provider value={parkedCell.tabs?.active ?? parkedCell.key}>
+            {cell}
+          </DockCellContext.Provider>
+        </DockTabsContext.Provider>
+      </DockDragContext.Provider>
+    </div>
+  );
   const style: CSSProperties = isFramed
     ? { gridTemplateColumns: tracks.columns, gridTemplateRows: tracks.rows }
     : { gridTemplateColumns: SINGLE_TRACK, gridTemplateRows: SINGLE_TRACK };
@@ -79,134 +99,138 @@ export const DockGrid = ({
       data-dock-grid=""
       tabIndex={-1}
       style={style}
-      className="grid min-h-0 min-w-0 flex-1 focus-visible:outline-none"
+      className="relative grid min-h-0 min-w-0 flex-1 focus-visible:outline-none"
     >
-      {columns.flatMap((column, index) => {
-        const handle = handles[index] ?? null;
-        const gutter =
-          index > 0 && isFramed ? (
-            <div
-              key={`gutter-${index}`}
-              data-dock-gutter=""
-              style={{ gridColumn: index * 2, gridRow: '1 / -1' }}
-              className="flex min-h-0 justify-center"
-            >
-              {handle === null ? null : <SplitHandle {...handle} />}
-            </div>
-          ) : null;
-        const panes = column.panes.map((pane, row) => {
-          const cellTabs = cellTabsOf({
-            spec,
-            pane: { key: pane.key, tabs: pane.tabs ?? [] },
-            focus,
-            kept: kept[pane.key],
-          });
-          const { shown, isTabbed } = cellTabs;
-          const isFocused = isFocusShown && spec.focus === shown;
-          const isLifted =
-            drag.liftedKey !== null &&
-            cellTabs.keys.includes(drag.liftedKey) &&
-            (drag.liftedUnit === 'cell' || cellTabs.count === 1);
-          const isAlone = column.panes.length === 1;
-          const foldedSource = canMove
-            ? dockFoldedSourceOf({ shown, start: startDrag, lift: liftDrag })
-            : null;
-          const source = cellTabs.isDerived ? foldedSource : (sources.get(pane.key) ?? null);
-          const tabsOfCell: DockTabs | null = isTabbed
-            ? {
-                paneKey: pane.key,
-                options: cellTabs.options,
-                shown,
-                add: cellTabs.add,
-                onSelect: ({ key }) => {
-                  if (!liveKeys.current.has(key) || !cellTabs.keys.includes(key)) {
+      {[
+        ...parked.filter((entry) => entry.isBefore).map(parkedPaneOf),
+        ...columns.flatMap((column, index) => {
+          const handle = handles[index] ?? null;
+          const gutter =
+            index > 0 && isFramed ? (
+              <div
+                key={`gutter-${index}`}
+                data-dock-gutter=""
+                style={{ gridColumn: index * 2, gridRow: '1 / -1' }}
+                className="flex min-h-0 justify-center"
+              >
+                {handle === null ? null : <SplitHandle {...handle} />}
+              </div>
+            ) : null;
+          const panes = column.panes.map((pane, row) => {
+            const cellTabs = cellTabsOf({
+              spec,
+              pane: { key: pane.key, tabs: pane.tabs ?? [] },
+              focus,
+              kept: kept[pane.key],
+            });
+            const { shown, isTabbed } = cellTabs;
+            const isFocused = isFocusShown && spec.focus === shown;
+            const isLifted =
+              drag.liftedKey !== null &&
+              cellTabs.keys.includes(drag.liftedKey) &&
+              (drag.liftedUnit === 'cell' || cellTabs.count === 1);
+            const isAlone = column.panes.length === 1;
+            const foldedSource = canMove
+              ? dockFoldedSourceOf({ shown, start: startDrag, lift: liftDrag })
+              : null;
+            const source = cellTabs.isDerived ? foldedSource : (sources.get(pane.key) ?? null);
+            const tabsOfCell: DockTabs | null = isTabbed
+              ? {
+                  paneKey: pane.key,
+                  options: cellTabs.options,
+                  shown,
+                  add: cellTabs.add,
+                  onSelect: ({ key }) => {
+                    if (!liveKeys.current.has(key) || !cellTabs.keys.includes(key)) {
+                      return;
+                    }
+                    const active = document.activeElement;
+                    if (
+                      active instanceof Element &&
+                      active.closest('[data-dock-cell-tabs]') !== null
+                    ) {
+                      regainFocus.current = pane.key;
+                    }
+                    spec.onFocus({ key });
+                  },
+                  takeFocus,
+                  claim,
+                }
+              : null;
+            return (
+              <div
+                key={pane.key}
+                data-dock-pane={pane.key}
+                data-dock-focus={shown}
+                data-dock-tab-count={cellTabs.count}
+                data-panel-focused={isFocused ? '' : undefined}
+                data-dock-lifted={isLifted ? '' : undefined}
+                tabIndex={-1}
+                onFocusCapture={(event) => {
+                  if (isInTabStrip({ target: event.target })) {
                     return;
                   }
-                  const active = document.activeElement;
-                  if (
-                    active instanceof Element &&
-                    active.closest('[data-dock-cell-tabs]') !== null
-                  ) {
-                    regainFocus.current = pane.key;
+                  spec.onFocus({ key: shown });
+                }}
+                onPointerDownCapture={(event) => {
+                  if (isInTabStrip({ target: event.target })) {
+                    return;
                   }
-                  spec.onFocus({ key });
-                },
-                takeFocus,
-                claim,
-              }
-            : null;
-          return (
-            <div
-              key={pane.key}
-              data-dock-pane={pane.key}
-              data-dock-focus={shown}
-              data-dock-tab-count={cellTabs.count}
-              data-panel-focused={isFocused ? '' : undefined}
-              data-dock-lifted={isLifted ? '' : undefined}
-              tabIndex={-1}
-              onFocusCapture={(event) => {
-                if (isInTabStrip({ target: event.target })) {
-                  return;
+                  spec.onFocus({ key: shown });
+                }}
+                style={
+                  isFramed
+                    ? { gridColumn: index * 2 + 1, gridRow: isAlone ? '1 / -1' : row * 2 + 1 }
+                    : undefined
                 }
-                spec.onFocus({ key: shown });
-              }}
-              onPointerDownCapture={(event) => {
-                if (isInTabStrip({ target: event.target })) {
-                  return;
-                }
-                spec.onFocus({ key: shown });
-              }}
-              style={
-                isFramed
-                  ? { gridColumn: index * 2 + 1, gridRow: isAlone ? '1 / -1' : row * 2 + 1 }
-                  : undefined
-              }
-              className={cn(
-                'relative flex min-h-0 min-w-0 flex-col overflow-clip focus-visible:outline-none',
-                isFramed && 'rounded-frame border bg-drawer',
-                isFramed && (isFocused && !isLifted ? 'border-focus-ring' : 'border-frame-edge'),
-                isFramed && isFloating && 'shadow-xl',
-                isLifted && 'opacity-30',
-              )}
-            >
-              {tabsOfCell !== null && !headed.has(pane.key) ? (
-                <DockCellTabs
-                  options={tabsOfCell.options}
-                  shown={shown}
-                  onSelect={tabsOfCell.onSelect}
-                />
-              ) : null}
-              <DockDragContext.Provider value={source}>
-                <DockTabsContext.Provider value={tabsOfCell}>
-                  <DockCellContext.Provider value={shown}>{cell}</DockCellContext.Provider>
-                </DockTabsContext.Provider>
-              </DockDragContext.Provider>
-            </div>
-          );
-        });
-        const [top, bottom] = column.panes;
-        const rowHandle =
-          isFramed &&
-          spec.onSplit !== undefined &&
-          top !== undefined &&
-          bottom !== undefined &&
-          storedStacks.has(`${top.key}/${bottom.key}`) ? (
-            <DockRowHandle
-              key={`row-${index}`}
-              gridRef={gridRef}
-              gridColumn={index * 2 + 1}
-              keys={[top.key, bottom.key]}
-              topWeight={top.weight}
-              bottomWeight={bottom.weight}
-              onSplit={spec.onSplit}
-            />
-          ) : null;
-        return [
-          ...(gutter === null ? [] : [gutter]),
-          ...panes,
-          ...(rowHandle === null ? [] : [rowHandle]),
-        ];
-      })}
+                className={cn(
+                  'relative flex min-h-0 min-w-0 flex-col overflow-clip focus-visible:outline-none',
+                  isFramed && 'rounded-frame border bg-drawer',
+                  isFramed && (isFocused && !isLifted ? 'border-focus-ring' : 'border-frame-edge'),
+                  isFramed && isFloating && 'shadow-xl',
+                  isLifted && 'opacity-30',
+                )}
+              >
+                {tabsOfCell !== null && !headed.has(pane.key) ? (
+                  <DockCellTabs
+                    options={tabsOfCell.options}
+                    shown={shown}
+                    onSelect={tabsOfCell.onSelect}
+                  />
+                ) : null}
+                <DockDragContext.Provider value={source}>
+                  <DockTabsContext.Provider value={tabsOfCell}>
+                    <DockCellContext.Provider value={shown}>{cell}</DockCellContext.Provider>
+                  </DockTabsContext.Provider>
+                </DockDragContext.Provider>
+              </div>
+            );
+          });
+          const [top, bottom] = column.panes;
+          const rowHandle =
+            isFramed &&
+            spec.onSplit !== undefined &&
+            top !== undefined &&
+            bottom !== undefined &&
+            storedStacks.has(`${top.key}/${bottom.key}`) ? (
+              <DockRowHandle
+                key={`row-${index}`}
+                gridRef={gridRef}
+                gridColumn={index * 2 + 1}
+                keys={[top.key, bottom.key]}
+                topWeight={top.weight}
+                bottomWeight={bottom.weight}
+                onSplit={spec.onSplit}
+              />
+            ) : null;
+          return [
+            ...(gutter === null ? [] : [gutter]),
+            ...panes,
+            ...(rowHandle === null ? [] : [rowHandle]),
+          ];
+        }),
+        ...parked.filter((entry) => !entry.isBefore).map(parkedPaneOf),
+      ]}
     </div>
   );
 };

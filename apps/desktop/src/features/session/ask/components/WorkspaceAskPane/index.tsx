@@ -5,7 +5,6 @@ import { AgentComposer, type AgentMessage } from '../../../../../shared/componen
 import { CONCEPT_ICONS } from '../../../../../shared/components/conceptIcons';
 import { PageGuideButton } from '../../../../../shared/components/PageGuideButton';
 import { useAppStore } from '../../../../../store';
-import { NAMES } from '../../../../../shared/utils/names';
 import { restoreDraftOnFailedSend } from '../../../../../shared/utils/restoreDraftOnFailedSend';
 import { useToolScope } from '../../../../../shared/hooks/useToolScope';
 import type { ChatRouting } from '../../../../conversation/chatRouting';
@@ -50,11 +49,6 @@ export const WorkspaceAskPane = ({ workspaceId, onClose }: Props) => {
       icon={CONCEPT_ICONS.ask}
       count={scope}
       action={<PageGuideButton place="ask" />}
-      page={{
-        label: NAMES.openFullPage,
-        tooltip: 'Open in Chat',
-        onOpen: () => navigate({ studio: { kind: 'chat', chatId: started } }),
-      }}
       onClose={onClose}
     >
       <div className="flex flex-col gap-default px-2">

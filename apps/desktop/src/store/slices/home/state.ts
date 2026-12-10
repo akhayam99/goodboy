@@ -1,9 +1,9 @@
 import type { WorkspaceId } from '@goodboy/types';
 
 export type HomeState = {
-  readonly openHomeWorkspaceId: WorkspaceId | null;
+  readonly openBoardWorkspaceId: WorkspaceId | null;
 };
 
 export const homeInitialState: HomeState = {
-  openHomeWorkspaceId: null,
+  openBoardWorkspaceId: null,
 };

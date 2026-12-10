@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { WorkflowStudio } from '../../../../../features/workflows/components/WorkflowStudio';
+import { WorkflowsPanel } from '../../../../../features/workflows/components/WorkflowsPanel';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { useAppStore } from '../../../../../store';
 import { SETTINGS_WORKSPACE, seedSettingsBase } from './settingsSeed';
@@ -29,7 +29,7 @@ export const EveryRunFrame = ({ seed = noop }: Props) => {
   }
   return (
     <ToastProvider>
-      <WorkflowStudio workspaceId={SETTINGS_WORKSPACE.id} onClose={noop} />
+      <WorkflowsPanel workspaceId={SETTINGS_WORKSPACE.id} />
     </ToastProvider>
   );
 };

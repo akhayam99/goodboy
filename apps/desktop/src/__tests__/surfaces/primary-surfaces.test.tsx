@@ -37,6 +37,7 @@ import { InboxDetail } from '../../features/inbox/components/InboxStudio/InboxDe
 import type { InboxProvider, InboxRecord } from '../../features/inbox/types';
 import { StageBoard } from '../../features/workspace/components/StageBoard';
 import { SettingsStudio } from '../../features/settings/components/SettingsStudio';
+import { renderWorkflowsPage } from '../../app/components/AppOverlayRouter/renderWorkflowsPage';
 import { SessionDraftPane } from '../../features/session/components/SessionDraftPane';
 import { WorkspaceSwitcher } from '../../features/workspace/components/WorkspaceSwitcher';
 import { ContextDrawer } from '../../features/session/components/ContextDrawer';
@@ -421,6 +422,7 @@ describe('primary surfaces mount on real store selectors', () => {
       await mountSurface({
         ui: (
           <SettingsStudio
+            renderWorkflowsPage={renderWorkflowsPage}
             currentWorkspace={SETTINGS_WORKSPACE}
             focus={focus}
             onScopeChange={() => undefined}

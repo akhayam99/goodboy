@@ -16,6 +16,10 @@ import { resizeShellColumn } from '../../../shared/shellFocus/resizeShellColumn'
 import { splitShellColumn } from '../../../shared/shellFocus/splitShellColumn';
 import { closeShellPanel } from '../../../shared/shellFocus/closeShellPanel';
 import { moveShellPanel } from '../../../shared/shellFocus/moveShellPanel';
+import { maximizeShellPanel } from '../../../shared/shellFocus/maximizeShellPanel';
+import { restoreShellPanel } from '../../../shared/shellFocus/restoreShellPanel';
+import { selectIsPageYielded } from '../../../shared/navigation/selectIsPageYielded';
+import { useRestoreDockOnChange } from '../useRestoreDockOnChange';
 import { resizeShellBottom } from '../../../shared/shellFocus/resizeShellBottom';
 import { announceShellFold } from '../../../shared/shellFocus/announceShellFold';
 import { monitoringAttentionOf } from '../../../features/monitoring/monitoringAttentionOf';
@@ -25,6 +29,7 @@ import { dockScopeHintsOf } from './dockScopeHintsOf';
 import { dockToolIconOf } from './dockToolIconOf';
 import { dockToolLabelOf } from './dockToolLabelOf';
 import { incomingCellsOf } from './incomingCellsOf';
+import { openKeysOf } from './openKeysOf';
 import { pullRequestTabOf } from './pullRequestTabOf';
 import { pullRequestTabsOf } from './pullRequestTabsOf';
 import { selectDrawerPlacement } from '../../../store/slices/drawer/selectDrawerPlacement';
@@ -91,6 +96,8 @@ export const useShellRight = ({}: Params): ShellRight => {
   const drawer = useAppStore((state) => state.drawer);
   const drawerBack = useAppStore((state) => state.drawerBack);
   const drawerGrid = useAppStore((state) => state.drawerGrid);
+  const isPageYielded = useAppStore((state) => selectIsPageYielded({ state }));
+  const maximizedDock = useAppStore((state) => state.maximizedDock ?? null);
   const currentSessionId = useAppStore((state) => state.currentSessionId);
   const appStudio = useAppStore((state) => state.appStudio);
   const scopeHints = useAppStore(
@@ -172,6 +179,8 @@ export const useShellRight = ({}: Params): ShellRight => {
       }),
       focus: panelFocusKeyOf({ panels }),
       scope: currentSessionId ?? '',
+      maximized: maximizedDock,
+      isPageYielded,
       foldOrder: dockFoldOrderOf({
         keys: panels.layout.flat().map((panel) => panel.kind),
         used: (drawerGrid ?? EMPTY_DRAWER_GRID).used,
@@ -183,6 +192,8 @@ export const useShellRight = ({}: Params): ShellRight => {
       onResize: resizeShellColumn,
       onSplit: splitShellColumn,
       onMove: moveShellPanel,
+      onMaximize: maximizeShellPanel,
+      onRestore: restoreShellPanel,
       onFold: ({ opened, folds }) =>
         announceShellFold({ fold: { opened, folds }, labelOf: dockToolLabelOf }),
     };
@@ -195,9 +206,15 @@ export const useShellRight = ({}: Params): ShellRight => {
     hasTerminalActivity,
     hasAttention,
     isAskBusy,
+    maximizedDock,
+    isPageYielded,
     scopeHints,
     pullRequestTabs,
   ]);
+  useRestoreDockOnChange({
+    maximized: maximizedDock,
+    open: openKeysOf({ dockGrid }),
+  });
   return {
     dockGrid,
     placement,

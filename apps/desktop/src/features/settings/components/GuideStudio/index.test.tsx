@@ -182,7 +182,7 @@ describe('HelpStudio on the Guide', () => {
 
     fireEvent.click(chapterButton('Monitoring'));
     fireEvent.click(within(page('Monitoring')).getByRole('button', { name: 'Open Monitoring' }));
-    expect(useAppStore.getState().appStudio).toEqual({ kind: 'monitoring' });
+    expect(useAppStore.getState().drawer?.kind).toBe('monitoring');
 
     fireEvent.click(chapterButton('Accounts'));
     fireEvent.click(within(page('Accounts')).getByRole('button', { name: 'Open Impact, Spend' }));

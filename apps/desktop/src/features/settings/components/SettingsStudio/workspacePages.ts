@@ -4,12 +4,14 @@ import { PERMISSIONS_SECTION_ID } from '../../../permissions/openPermissionSetti
 import { REVIEW_REPLIES_SECTION_ID } from '../../../resolve/replySettingsCopy';
 import { MODELS_PAGE_SECTION, isModelsPage } from '../../isModelsPage';
 import { RUN_DEFAULTS_SECTION } from '../../openRunDefaults';
+import { LEAD_AND_WORKFLOWS, WORKFLOWS_PAGE_SECTION } from '../../workflowsPage';
 
 export type WorkspacePage =
   | 'projects'
   | 'profile'
   | 'general'
   | typeof MODELS_PAGE_SECTION
+  | typeof WORKFLOWS_PAGE_SECTION
   | typeof PERMISSIONS_SECTION_ID
   | 'branches'
   | typeof REVIEW_REPLIES_SECTION_ID;
@@ -26,6 +28,16 @@ type WorkspacePageEntry = {
   readonly concept: keyof typeof CONCEPT_ICONS;
   readonly searchAliases?: ReadonlyArray<string>;
 };
+
+const WORKFLOWS_SEARCH_ALIASES: ReadonlyArray<string> = [
+  NAMES.workflows,
+  NAMES.everyRun,
+  NAMES.runs,
+  ...formerNamesOf(NAMES.runs),
+  'Run defaults',
+  'Saved steps',
+  'Start as',
+];
 
 const ALL_WORKSPACE_PAGES = [
   {
@@ -49,6 +61,12 @@ const ALL_WORKSPACE_PAGES = [
     concept: 'providers',
   },
   {
+    id: WORKFLOWS_PAGE_SECTION,
+    label: LEAD_AND_WORKFLOWS,
+    concept: 'workflows',
+    searchAliases: WORKFLOWS_SEARCH_ALIASES,
+  },
+  {
     id: PERMISSIONS_SECTION_ID,
     label: NAMES.permissions,
     concept: 'approval',
@@ -64,13 +82,6 @@ const ALL_WORKSPACE_PAGES = [
     concept: 'resolve',
   },
 ] as const satisfies ReadonlyArray<WorkspacePageEntry>;
-
-export const RUN_DEFAULTS_SEARCH_ALIASES: ReadonlyArray<string> = [
-  NAMES.runs,
-  NAMES.everyRun,
-  ...formerNamesOf(NAMES.runs),
-  'Start as',
-];
 
 export const WORKSPACE_PAGES: ReadonlyArray<WorkspacePageEntry> = ALL_WORKSPACE_PAGES.filter(
   (entry) => entry.id !== RUN_DEFAULTS_SECTION,
@@ -92,6 +103,7 @@ const SECTION_ALIASES: ReadonlyMap<string, WorkspacePage> = new Map<string, Work
   [TRACK_WITH_GIT_SECTION_ID, 'projects'],
   [LEGACY_DEV_PROJECT_SECTION_ID, 'projects'],
   [FOLDER_OPTIONS_SECTION_ID, 'projects'],
+  [RUN_DEFAULTS_SECTION, WORKFLOWS_PAGE_SECTION],
   ['after-merge', 'branches'],
   ['security-findings', PERMISSIONS_SECTION_ID],
 ]);
@@ -110,15 +122,20 @@ export const workspacePageOf = ({ section }: SectionParams): WorkspacePage => {
 export const workspacePageEntry = ({ page }: { readonly page: WorkspacePage }) =>
   ALL_WORKSPACE_PAGES.find((entry) => entry.id === page) ?? ALL_WORKSPACE_PAGES[0];
 
-export type PlanPage = Exclude<WorkspacePage, typeof MODELS_PAGE_SECTION>;
+export type PlanPage = Exclude<
+  WorkspacePage,
+  typeof MODELS_PAGE_SECTION | typeof WORKFLOWS_PAGE_SECTION
+>;
 
 export const planPageOf = ({ section }: SectionParams): PlanPage => {
   const page = workspacePageOf({ section });
-  return page === MODELS_PAGE_SECTION ? DEFAULT_WORKSPACE_PAGE : page;
+  return page === MODELS_PAGE_SECTION || page === WORKFLOWS_PAGE_SECTION
+    ? DEFAULT_WORKSPACE_PAGE
+    : page;
 };
 
 export const PLAN_PAGES: ReadonlyArray<PlanPage> = ALL_WORKSPACE_PAGES.flatMap((entry) =>
-  entry.id === MODELS_PAGE_SECTION ? [] : [entry.id],
+  entry.id === MODELS_PAGE_SECTION || entry.id === WORKFLOWS_PAGE_SECTION ? [] : [entry.id],
 );
 
 export const planPageLabel = ({ page }: { readonly page: PlanPage }): string =>

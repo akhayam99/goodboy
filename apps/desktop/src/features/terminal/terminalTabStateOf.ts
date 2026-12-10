@@ -1,7 +1,7 @@
 import type { DotState } from '@goodboy/ui';
 import type { TerminalTab } from '../../shared/types/terminal';
 import type { TerminalRun } from '../../store/slices/terminal/state';
-import type { TerminalExit } from './terminalActivityOf';
+import type { TerminalExit } from './TerminalExit';
 
 type Params = {
   readonly tab: TerminalTab;

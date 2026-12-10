@@ -579,23 +579,20 @@ sessions`; the first `Tab` still selects the previous session wherever it sits.
 
 ## Shell rail
 
-`ShellRail` and `ShellRailItem` draw the compact rail of the new shell. An item
-is an 18px icon on a 32px `IconButton` tile, the way the session tool rail
-draws its tools, with one word under it in `text-chip`. The
-current place takes `aria-current="page"` and the selected tile, a tool that is
-open takes `aria-pressed` and the same tile, and the lit icon takes the caller's
-tone. An item carries at most one mark on the glyph's top end corner: a count, a
-warning `CountBadge` for what needs you, or the quiet `unread` dot. The mark's
-words join the item's name (`Board, 3 need you`). The rail is 64px wide; under a
-1100px window it turns 44px wide, icons only, and the word moves into a tooltip
-on the right. A word too long for 64px takes a short `word` (Connections reads
-Connect); the full name stays the accessible name, and a wide item shows a
-tooltip only when it has a shortcut or a short word. `isQuiet` draws a reference
-place (Impact) in the hint tone at rest, and `isOutlined` gives the create item
-(New) an outlined tile, so it reads apart from the places without a divider.
-Arrow up and down, Home and End move focus between the items of one rail. Scene
-`shell-rail` shows both forms and a pressed tool; the places rail itself is
-`ShellLeft`, in `AppShell`'s `leftRail` slot.
+`ShellRail` and `ShellRailItem` draw the shell's left column. In the `sidebar` form
+(the one the app uses) an item is a 32px row: a 16px icon, its name in `text-ui`
+and one mark at the end. `SidebarSection` heads a group with an `Eyebrow`, and
+`PinnedRow` draws a pinned session as its `StatusMark` and a truncated title; a session on the stage takes the soft fill and a position glyph (`PinnedPlaceGlyph`: left, right, above or below), an Option click opens it beside and a drag lifts it into the stage. The
+current place takes `aria-current="page"` and the selected row, a tool that is
+open takes `aria-pressed` and the same row, and the lit icon takes the caller's
+tone. An item carries at most one mark at its end: a count, a warning
+`CountBadge` for what needs you, the quiet `unread` dot, or a download percent. The
+mark's words join the item's name (`Board, 3 need you`). The sidebar is 232px
+wide at every window; its rows keep their name in the row and show a tooltip with
+the meaning and the shortcut. `isQuiet` draws a reference place in the hint tone at
+rest. Arrow up and down, Home and End move focus between the rows of one sidebar.
+The older tile forms (`wide`, `narrow`) stay for the `shell-rail` scene; the
+sidebar itself is `ShellLeft`, in `AppShell`'s `leftRail` slot.
 
 ## Work meta
 

@@ -14,7 +14,6 @@ import {
 import type { BrowserTab } from '../../../../store/slices/browser/types';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import type { BrowserConsoleEntry, BrowserConsoleRead, BrowserTabFacts } from '../../types';
-import { BrowserStudio } from '../BrowserStudio';
 import { BrowserPane } from './index';
 
 vi.mock('@tauri-apps/api/core', async () =>
@@ -103,18 +102,6 @@ const renderPane = async () => {
   await screen.findByRole('button', { name: 'Edit address, Start, localhost:5005' });
 };
 
-const renderPage = async () => {
-  store.getState().navigate({
-    studio: { kind: 'browser', sessionId: SESSION_ID, tabId: row.id },
-  });
-  render(
-    <ToastProvider>
-      <BrowserStudio sessionId={SESSION_ID} tabId={row.id} onClose={() => undefined} />
-    </ToastProvider>,
-  );
-  await screen.findByRole('button', { name: 'Edit address, Start, localhost:5005' });
-};
-
 beforeAll(async () => {
   store = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
@@ -162,12 +149,6 @@ describe('the sign-in notice of the browser', () => {
     await screen.findByText(NOTICE_TITLE);
     screen.getByRole('button', { name: 'Open in your browser' });
     screen.getByRole('button', { name: 'Dismiss' });
-  });
-
-  it('shows the same notice on the full page', async () => {
-    await renderPage();
-
-    await screen.findByText(NOTICE_TITLE);
   });
 
   it('stays silent while the page raises no sign-in error', async () => {

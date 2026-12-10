@@ -34,7 +34,7 @@ export const LOCAL_SHORTCUTS = {
     mentions: 'F10',
   },
   'terminal.newTab': {
-    file: `${DESKTOP}/features/terminal/components/TerminalStudio/TerminalStudioBody.tsx`,
+    file: `${DESKTOP}/features/terminal/components/TerminalDrawer/TerminalDrawerBody.tsx`,
     mentions: 'terminal.newTab',
   },
   'terminal.renameTab': {
