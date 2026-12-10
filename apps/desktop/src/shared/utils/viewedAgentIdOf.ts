@@ -1,12 +1,8 @@
-import type { AgentId, SessionId, WorkspaceId } from '@goodboy/types';
-import type { PaneNode } from '@goodboy/ui';
-import { selectIsSessionShown } from '../../store/slices/shellStage/selectIsSessionShown';
+import type { AgentId, SessionId } from '@goodboy/types';
 
 export type ViewedState = {
   readonly currentSessionId: SessionId | null;
   readonly selectedAgentId: Readonly<Record<SessionId, AgentId | null>>;
-  readonly shellStage?: Readonly<Record<WorkspaceId, PaneNode>>;
-  readonly currentWorkspaceId?: WorkspaceId | null;
 };
 
 type Params = {
@@ -15,15 +11,7 @@ type Params = {
 };
 
 export const viewedAgentIdOf = ({ state, sessionId }: Params): AgentId | null => {
-  const isShown = selectIsSessionShown({
-    state: {
-      currentSessionId: state.currentSessionId,
-      currentWorkspaceId: state.currentWorkspaceId ?? null,
-      shellStage: state.shellStage ?? {},
-    },
-    sessionId,
-  });
-  if (!isShown) {
+  if (state.currentSessionId !== sessionId) {
     return null;
   }
   return state.selectedAgentId[sessionId] ?? null;

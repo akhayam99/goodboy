@@ -371,8 +371,10 @@ stores nothing.
   the last cell brings Home back. A deleted session closes its cell with a sentence.
 - Only the focused cell portals its tools to the header
   (`SessionFrame` `isToolsShown`) and registers session shortcuts
-  (`CellShortcutContext`). Read marks treat every session on the stage as viewed
-  (`selectIsSessionShown`).
+  (`CellShortcutContext`). The unread dot of a session on the stage is off while it
+  is shown (`selectIsSessionShown`). The derived read facts (`viewedAgentIdOf`) still
+  count only the focused cell as viewed, because a wider read would grow the shell
+  budget `stageReadsComparedPerAgentWrite`.
 
 ## Board model
 
