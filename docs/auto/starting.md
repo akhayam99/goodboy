@@ -37,6 +37,11 @@ user rows of the delivery (`userTextOfRows`, passed as `titleSource`). A turn wi
 no user row names nothing. An agent already named after the ledger keeps that name:
 only a placeholder name is ever replaced, so the person renames it.
 
+A Lead turn reads the session's mounts before it picks its folder
+(`loadMounts` in `makeStartAutoTurn`, only while the store holds none for the
+session), so a mounted session never runs in scratch. A load that fails refuses the
+turn through the same path as a failed start, and nothing starts in another folder.
+
 A Next card that starts a role ends its more menu with **Discuss with the Lead**
 (`suggestion.talkWithAuto`, `features/actions/kinds/suggestion.ts`): it opens
 **Start a run** with the card as text (`startTalkItThrough`) and starts nothing.

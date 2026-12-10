@@ -8,6 +8,7 @@ import {
   type MountId,
   type ProjectId,
   type SessionId,
+  type SessionMountView,
 } from '@goodboy/types';
 import { createRealAutoPorts } from './runtime/auto/createRealAutoPorts';
 import { WORLD_TREE } from './runtime/auto/testing/autoWorld';
@@ -113,28 +114,24 @@ const IMAGES: ReadonlyArray<MessageAttachment> = [
   },
 ];
 
+const ledgerCoreMount = () => ({
+  projectId: brandId<ProjectId>({ value: 'project-ledger-core' }),
+  mountName: 'ledger-core',
+  worktreePath: WORKTREE,
+  repoRoot: '/tmp/goodboy-root/repos/ledger-core',
+  branch: 'nw/fix-settlement-replay',
+  mountId: brandId<MountId>({ value: 'mount-ledger-core' }),
+  sessionId,
+  lastWorktreePath: null,
+  baseBranch: null,
+  parallelIndex: 0,
+  isAttached: true,
+  diskState: 'present' as const,
+  revision: 0,
+});
+
 const mountLedgerCore = () => {
-  useAppStore.setState({
-    sessionProjectMounts: {
-      [sessionId]: [
-        {
-          projectId: brandId<ProjectId>({ value: 'project-ledger-core' }),
-          mountName: 'ledger-core',
-          worktreePath: WORKTREE,
-          repoRoot: '/tmp/goodboy-root/repos/ledger-core',
-          branch: 'nw/fix-settlement-replay',
-          mountId: brandId<MountId>({ value: 'mount-ledger-core' }),
-          sessionId,
-          lastWorktreePath: null,
-          baseBranch: null,
-          parallelIndex: 0,
-          isAttached: true,
-          diskState: 'present',
-          revision: 0,
-        },
-      ],
-    },
-  });
+  useAppStore.setState({ sessionProjectMounts: { [sessionId]: [ledgerCoreMount()] } });
 };
 
 type DeliverParams = {
@@ -143,6 +140,7 @@ type DeliverParams = {
   readonly text?: string;
   readonly titleText?: string;
   readonly images?: ReadonlyArray<MessageAttachment>;
+  readonly loadSessionMounts?: () => Promise<ReadonlyArray<SessionMountView>>;
 };
 
 const deliver = async ({
@@ -151,13 +149,14 @@ const deliver = async ({
   text = 'The banner overlaps the totals.',
   titleText,
   images = IMAGES,
+  loadSessionMounts = async () => [],
 }: DeliverParams) => {
   const ports = createRealAutoPorts({
     db: storySqlite(),
     getState: useAppStore.getState,
     sendTurn: (input) => useAppStore.getState().sendTurn(input),
     cancelTurnConfirmed: (params) => useAppStore.getState().cancelTurnConfirmed(params),
-    loadSessionMounts: async () => [],
+    loadSessionMounts,
     refreshAgents: async () => undefined,
     refreshSessionArtifacts: async () => undefined,
     lookupDeliveryRun: async () => ({ runId: 'run-lead', isLive: true }),
@@ -175,7 +174,7 @@ const deliver = async ({
     newId: () => crypto.randomUUID(),
   });
   storySpies.runTurn.mockClear();
-  await ports.startAutoTurn({
+  const outcome = await ports.startAutoTurn({
     treeId: WORLD_TREE,
     agentId,
     sessionId,
@@ -187,6 +186,9 @@ const deliver = async ({
     images,
     onEnded: () => undefined,
   });
+  if (outcome.kind === 'refused') {
+    return outcome;
+  }
   await vi.waitFor(() => expect(storySpies.runTurn).toHaveBeenCalled());
   return storySpies.runTurn.mock.calls[0]?.[0];
 };
@@ -324,5 +326,57 @@ describe('the title of a new Lead session', () => {
     expect(goalOf()).toBe('Reconcile the Harborline ledger export');
     const names = useAppStore.getState().sessionPhaseRuns[sessionId]?.map((run) => run.name);
     expect(names).not.toContain('Artifacts in this tree');
+  });
+});
+
+describe('a Lead turn in a session whose mounts are not loaded yet', () => {
+  const spawnLead = () =>
+    useAppStore.getState().spawnAgent(sessionId, { name: 'Lead', kindOverride: 'auto' });
+
+  const unloadMounts = () => {
+    useAppStore.setState((state) => ({
+      sessionMounts: Object.fromEntries(
+        Object.entries(state.sessionMounts).filter(([key]) => key !== sessionId),
+      ),
+    }));
+  };
+
+  it('loads the mounts first and runs in the mounted worktree, not in scratch', async () => {
+    const agentId = await spawnLead();
+    unloadMounts();
+    const loadSessionMounts = vi.fn(async () => {
+      const view: SessionMountView = ledgerCoreMount();
+      useAppStore.setState({ sessionMounts: { [sessionId]: [view] } });
+      return [view];
+    });
+
+    const spawn = await deliver({ agentId, deliveryId: 'outbox-load-1', loadSessionMounts });
+
+    expect(loadSessionMounts).toHaveBeenCalledTimes(1);
+    expect(spawn).toMatchObject({ workingDir: WORKTREE });
+  });
+
+  it('does not load them again when the store already holds them', async () => {
+    const agentId = await spawnLead();
+    useAppStore.setState({ sessionMounts: { [sessionId]: [ledgerCoreMount()] } });
+    const loadSessionMounts = vi.fn(async () => []);
+
+    const spawn = await deliver({ agentId, deliveryId: 'outbox-load-2', loadSessionMounts });
+
+    expect(loadSessionMounts).not.toHaveBeenCalled();
+    expect(spawn).toMatchObject({ workingDir: WORKTREE });
+  });
+
+  it('refuses the turn and starts nowhere when the mounts cannot be loaded', async () => {
+    const agentId = await spawnLead();
+    unloadMounts();
+    const loadSessionMounts = vi.fn(async (): Promise<ReadonlyArray<SessionMountView>> => {
+      throw new Error('mounts unreadable');
+    });
+
+    await expect(
+      deliver({ agentId, deliveryId: 'outbox-load-3', loadSessionMounts }),
+    ).rejects.toThrow('mounts unreadable');
+    expect(storySpies.runTurn).not.toHaveBeenCalled();
   });
 });
