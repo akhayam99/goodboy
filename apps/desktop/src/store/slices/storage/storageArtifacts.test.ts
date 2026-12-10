@@ -165,6 +165,22 @@ describe('storage artifact actions', () => {
     );
   });
 
+  it('skips an artifact that was kept after the choice and deletes the rest', async () => {
+    const kept = artifact({ keptAt: Date.now(), keptUntil: null });
+    const other = artifact({ id: 'report-2' as ArtifactId, folder: 'other' });
+    const { state, set, get } = wire([kept, other]);
+
+    const outcome = await deleteStorageArtifacts(
+      set,
+      get,
+    )({ ids: [kept.id, other.id], isSkippingKept: true });
+
+    expect(outcome.skipped).toEqual([kept.id]);
+    expect(outcome.deleted).toBe(1);
+    expect(removeArtifactMirror).toHaveBeenCalledTimes(1);
+    expect(state.storageArtifacts.map((entry) => entry.id)).toEqual([kept.id]);
+  });
+
   it('deletes the copy on disk before the record and reports a failure per artifact', async () => {
     const good = artifact({});
     const bad = artifact({ id: 'report-2' as ArtifactId, folder: 'broken' });

@@ -113,7 +113,7 @@ export const BranchesSection = ({ scope }: Props) => {
   });
   const { clear, selectAll, selectRange, toggle } = selection;
   const selected: ReadonlySet<string> = new Set(selection.selectedIds);
-  const selectedBranches: ReadonlyArray<SelectedBranch> = groups.flatMap((group) =>
+  const selectedBranches: ReadonlyArray<SelectedBranch> = visibleGroups.flatMap((group) =>
     group.entries
       .filter((entry) =>
         selected.has(branchSelectKey({ projectId: group.project.id, branch: entry.branch.name })),

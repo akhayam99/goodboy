@@ -323,6 +323,31 @@ describe('BranchesPage', () => {
     expect(screen.queryByRole('toolbar')).toBeNull();
   });
 
+  it('drops a selected branch that a rescan moved to another tab', async () => {
+    seedBranches([branch(), branch({ name: 'goodboy/rates-cache', sha: 'sha-rates' })]);
+    renderPage();
+    const list = screen.getByRole('region', { name: 'Branch cleanup' });
+    fireEvent.click(
+      await within(list).findByRole('checkbox', { name: 'Select goodboy/ledger-close' }),
+    );
+    fireEvent.click(within(list).getByRole('checkbox', { name: 'Select goodboy/rates-cache' }));
+    expect(within(screen.getByRole('toolbar')).getByText('2 selected')).toBeDefined();
+
+    seedBranches([
+      branch({ mergeState: { kind: 'not-merged', ahead: 2 } }),
+      branch({ name: 'goodboy/rates-cache', sha: 'sha-rates' }),
+    ]);
+    await act(async () => {
+      await useAppStore.getState().loadProjectBranches({ projectIds: [LEDGER.id] });
+    });
+
+    await waitFor(() => expect(screen.queryByRole('toolbar')).toBeNull());
+    await within(list).findByText('goodboy/rates-cache');
+    expect(within(list).queryByText('goodboy/ledger-close')).toBeNull();
+    fireEvent.click(within(list).getByRole('checkbox', { name: 'Select goodboy/rates-cache' }));
+    expect(within(screen.getByRole('toolbar')).getByText('1 selected')).toBeDefined();
+  });
+
   it('lays every branch and every deleted branch on the same cells in the same order', async () => {
     const session = aSession({ workspaceId: HARBORLINE.id, goal: 'Reconcile the ledger close' });
     await insertDeletedBranch({

@@ -7,6 +7,7 @@ import type { ArtifactSelectionValue } from '../ArtifactSelectionContext';
 type Params = {
   readonly rows: ReadonlyArray<ArtifactListRow>;
   readonly rowSelector: string;
+  readonly visibleIds: ReadonlySet<string> | null;
 };
 
 type ArtifactSelection = {
@@ -17,11 +18,21 @@ type ArtifactSelection = {
   readonly selectedArtifactIds: ReadonlyArray<ArtifactId>;
 };
 
-export const useArtifactSelection = ({ rows, rowSelector }: Params): ArtifactSelection => {
+export const useArtifactSelection = ({
+  rows,
+  rowSelector,
+  visibleIds,
+}: Params): ArtifactSelection => {
   const listRef = useRef<HTMLDivElement>(null);
   const storedRows = useMemo(
-    () => rows.filter((row) => row.target.kind === 'artifact' && row.group !== 'deleted'),
-    [rows],
+    () =>
+      rows.filter(
+        (row) =>
+          row.target.kind === 'artifact' &&
+          row.group !== 'deleted' &&
+          (visibleIds === null || visibleIds.has(row.id)),
+      ),
+    [rows, visibleIds],
   );
   const selectableIds = useMemo(() => storedRows.map((row) => row.id), [storedRows]);
   const selection = useListSelection<string>({

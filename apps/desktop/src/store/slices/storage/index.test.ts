@@ -278,6 +278,24 @@ describe('removeStorageFolders', () => {
     expect(harness.loadStorage).toHaveBeenCalled();
   });
 
+  it('leaves a folder kept after the choice alone when it is told to skip kept ones', async () => {
+    const kept = { ...orphan, keptAt: Date.now(), keptUntil: null };
+    const harness = makeHarness([kept]);
+    const { set, get } = wire(harness);
+
+    const summary = await removeStorageFolders(
+      set,
+      get,
+    )({ paths: [kept.path], mode: 'safe', isSkippingKept: true });
+
+    expect(summary.removed).toBe(0);
+    expect(summary.kept).toEqual([
+      { kind: 'kept', path: kept.path, reasons: [], message: 'you chose to keep it' },
+    ]);
+    expect(removeWorktreeFolder).not.toHaveBeenCalled();
+    expect(harness.state.storageFolders).toEqual([kept]);
+  });
+
   it('keeps a folder that changed while the cleanup ran and says why', async () => {
     removeWorktreeFolder.mockResolvedValueOnce({
       kind: 'kept',

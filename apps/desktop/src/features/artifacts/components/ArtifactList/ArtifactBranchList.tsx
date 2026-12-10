@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Button } from '@goodboy/ui';
 import type { MountId, SessionId } from '@goodboy/types';
 import { useRevealRow } from '../../../../shared/hooks/useRevealRow';
@@ -9,13 +8,10 @@ import { branchHeadLabelOf, branchHeadMarkOf } from '../../../session/branchHead
 import type { ArtifactOpenParams } from './artifactBranchProps';
 import { ArtifactStateGroup } from './ArtifactStateGroup';
 import { ArtifactWorkGroup } from './ArtifactWorkGroup';
+import type { BranchGroupFolds } from './useBranchGroupFolds';
 
 type OpenBranchParams = {
   readonly mountId: MountId;
-};
-
-type ToggleParams = {
-  readonly key: string;
 };
 
 type RevealParams = {
@@ -25,7 +21,7 @@ type RevealParams = {
 
 type Props = {
   readonly view: ArtifactBranchView;
-  readonly returnRowId: string | null;
+  readonly folds: BranchGroupFolds;
   readonly mounts: ReadonlyArray<MountRowView>;
   readonly sessionId: SessionId;
   readonly openPartsIds: ReadonlySet<string>;
@@ -68,7 +64,7 @@ const headingOf = ({ group, onOpenBranch, canOpenBranch }: HeadingParams) => {
 
 export const ArtifactBranchList = ({
   view,
-  returnRowId,
+  folds,
   mounts,
   sessionId,
   openPartsIds,
@@ -77,31 +73,7 @@ export const ArtifactBranchList = ({
   onOpenBranch,
   canOpenBranch,
 }: Props) => {
-  const [openGroups, setOpenGroups] = useState<ReadonlySet<string>>(
-    () =>
-      new Set(
-        view.groups
-          .filter((group) =>
-            group.items.some(
-              (item) =>
-                artifactBranchRowKeyOf({ groupKey: group.key, rowId: item.row.id }) === returnRowId,
-            ),
-          )
-          .map((group) => group.key),
-      ),
-  );
   const { revealRow } = useRevealRow({ rowAttribute: 'data-row-key' });
-
-  const toggle = ({ key }: ToggleParams) => {
-    setOpenGroups((open) => {
-      const next = new Set(open);
-      if (next.has(key)) {
-        next.delete(key);
-        return next;
-      }
-      return new Set([...open, key]);
-    });
-  };
 
   const reveal = ({ rowId, fromGroupKey }: RevealParams) => {
     const keys = view.groups
@@ -111,7 +83,7 @@ export const ArtifactBranchList = ({
     if (groupKey === undefined || groupKey === fromGroupKey) {
       return;
     }
-    setOpenGroups((open) => new Set([...open, groupKey]));
+    folds.openGroup({ key: groupKey });
     revealRow({ rowKey: artifactBranchRowKeyOf({ groupKey, rowId }) });
   };
 
@@ -123,11 +95,11 @@ export const ArtifactBranchList = ({
           group={group}
           mounts={mounts}
           sessionId={sessionId}
-          isOpen={openGroups.has(group.key)}
+          isOpen={folds.openGroups.has(group.key)}
           openPartsIds={openPartsIds}
           heading={headingOf({ group, onOpenBranch, canOpenBranch })}
           fact={group.head.kind === 'branch' ? group.head.fact : null}
-          onToggle={() => toggle({ key: group.key })}
+          onToggle={() => folds.toggleGroup({ key: group.key })}
           onReveal={reveal}
           onTogglePartsOf={onTogglePartsOf}
           onOpenRow={onOpenRow}

@@ -7,16 +7,30 @@ import type {
 } from './types';
 import { READ_FAILED } from '../notifications/errorRecovery';
 import { announceWorktreesChanged } from './announceWorktreesChanged';
+import { storageFolderBucket } from './classifyStorageFolder';
 import { markStorageRemoving } from './markStorageRemoving';
 import { removeStorageFolder } from './removeStorageFolder';
 
 export const removeStorageFolders = (set: SetFn, get: GetFn) => {
-  return async ({ paths, mode }: RemoveStorageFoldersParams): Promise<StorageRemovalSummary> => {
+  return async ({
+    paths,
+    mode,
+    isSkippingKept = false,
+  }: RemoveStorageFoldersParams): Promise<StorageRemovalSummary> => {
     const outcomes: Array<StorageRemoval> = [];
     const changedRoots: Array<string> = [];
     for (const path of paths) {
       const folder = get().storageFolders.find((candidate) => candidate.path === path);
       if (folder === undefined) {
+        continue;
+      }
+      if (isSkippingKept && storageFolderBucket({ folder, now: Date.now() }) === 'kept') {
+        outcomes.push({
+          kind: 'kept',
+          path,
+          reasons: [],
+          message: 'you chose to keep it',
+        });
         continue;
       }
       markStorageRemoving({ set, path });

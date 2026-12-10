@@ -127,6 +127,7 @@ export type StorageRemovalSummary = {
 export type RemoveStorageFoldersParams = {
   readonly paths: ReadonlyArray<string>;
   readonly mode: WorktreeRemovalMode;
+  readonly isSkippingKept?: boolean;
 };
 
 export type MeasureStorageSizesParams = {
@@ -172,9 +173,11 @@ export type KeepStorageArtifactParams = {
 
 export type DeleteStorageArtifactsParams = {
   readonly ids: ReadonlyArray<ArtifactId>;
+  readonly isSkippingKept?: boolean;
 };
 
 export type StorageArtifactDeletion = {
   readonly deleted: number;
+  readonly skipped: ReadonlyArray<ArtifactId>;
   readonly failed: ReadonlyArray<{ readonly id: ArtifactId; readonly message: string }>;
 };

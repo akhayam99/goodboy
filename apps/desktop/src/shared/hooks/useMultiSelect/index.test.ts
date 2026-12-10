@@ -118,4 +118,52 @@ describe('useMultiSelect', () => {
 
     expect(result.current.selected).toEqual(['c']);
   });
+
+  it('drops an id that leaves the list and does not bring it back when it returns', () => {
+    type Id = (typeof IDS)[number];
+    const { result, rerender } = renderHook(
+      ({ ids }: { readonly ids: ReadonlyArray<Id> }) => useMultiSelect<Id>(ids),
+      { initialProps: { ids: [...IDS] as ReadonlyArray<Id> } },
+    );
+    act(() => result.current.handleItemClick('a', click({})));
+    act(() => result.current.handleItemClick('b', click({ metaKey: true })));
+
+    rerender({ ids: ['b', 'c', 'd'] });
+
+    expect(result.current.selected).toEqual(['b']);
+    expect(result.current.isSelected('a')).toBe(false);
+
+    rerender({ ids: [...IDS] });
+
+    expect(result.current.selected).toEqual(['b']);
+    expect(result.current.isSelected('a')).toBe(false);
+  });
+
+  it('keeps the same selected list while every id is still present', () => {
+    type Id = (typeof IDS)[number];
+    const { result, rerender } = renderHook(
+      ({ ids }: { readonly ids: ReadonlyArray<Id> }) => useMultiSelect<Id>(ids),
+      { initialProps: { ids: [...IDS] as ReadonlyArray<Id> } },
+    );
+    act(() => result.current.handleItemClick('a', click({})));
+    const before = result.current.selected;
+
+    rerender({ ids: [...IDS] });
+
+    expect(result.current.selected).toBe(before);
+  });
+
+  it('does not extend a range from an anchor that left the list', () => {
+    type Id = (typeof IDS)[number];
+    const { result, rerender } = renderHook(
+      ({ ids }: { readonly ids: ReadonlyArray<Id> }) => useMultiSelect<Id>(ids),
+      { initialProps: { ids: [...IDS] as ReadonlyArray<Id> } },
+    );
+    act(() => result.current.handleItemClick('a', click({})));
+    rerender({ ids: ['b', 'c', 'd'] });
+
+    act(() => result.current.handleItemClick('d', click({ shiftKey: true })));
+
+    expect(result.current.selected).toEqual(['d']);
+  });
 });
