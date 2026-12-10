@@ -5,7 +5,6 @@ import {
   ScrollFade,
   SegmentedTabs,
   SelectionBar,
-  cn,
   useScrollMemory,
 } from '@goodboy/ui';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../../shared/components/conceptIcons';
@@ -127,7 +126,8 @@ export const MonitoringPane = ({ model, memoryPrefix }: Props) => {
         <MonitorSelectionContext.Provider value={selection}>
           <FitColumns
             columns={MONITOR_COLUMNS}
-            className={cn('group/select-list gap-section', chosen.length > 0 && 'is-selecting')}
+            isSelecting={chosen.length > 0}
+            className="group/select-list gap-section"
           >
             {model.target === null ? null : <BranchFilterChip branch={model.target.branch} />}
             {model.status === 'loading' ? <MonitoringSkeleton /> : null}

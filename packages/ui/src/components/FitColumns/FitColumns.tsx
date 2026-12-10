@@ -13,6 +13,7 @@ export type FitColumnsProps = {
   readonly gapPx?: number;
   readonly edgePx?: number;
   readonly className?: string;
+  readonly isSelecting?: boolean;
 };
 
 export const FitColumns = ({
@@ -21,6 +22,7 @@ export const FitColumns = ({
   gapPx = DEFAULT_GAP_PX,
   edgePx = DEFAULT_EDGE_PX,
   className,
+  isSelecting,
 }: FitColumnsProps) => {
   const ref = useRef<HTMLDivElement | null>(null);
   const measured = useGridWidth({ ref, isWatched: true });
@@ -37,7 +39,12 @@ export const FitColumns = ({
 
   return (
     <FitColumnsContext.Provider value={value}>
-      <div ref={ref} data-fit-columns className={cn('flex min-w-0 flex-col', className)}>
+      <div
+        ref={ref}
+        data-fit-columns
+        data-selecting={isSelecting}
+        className={cn('flex min-w-0 flex-col', className)}
+      >
         {children}
       </div>
     </FitColumnsContext.Provider>
