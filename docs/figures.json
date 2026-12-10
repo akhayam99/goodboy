@@ -1,6 +1,6 @@
 {
   "features/agents-composer-menu": {
-    "version": "0.40.1",
+    "version": "0.57.0",
     "recipe": "--scene 'features-composer-menu&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/agents-transcript": {
