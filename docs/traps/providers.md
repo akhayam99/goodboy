@@ -48,6 +48,10 @@ A new server or tool goes into that table with its test, never behind `--force`.
 A Full access turn passes `--force`, which allows every MCP tool the user ever
 granted, so its config also denies `Mcp(*:*)` (a deny is checked before `--force`
 and beats every allow). Never add a read tool to a Full access run.
+A repository's `.cursor/cli.json` with a `permissions` key replaces our allow and deny arrays, so
+such a run, like a Full access one, gets the seeded sign-ins withdrawn first
+(`Carry::begin`). Seeding writes `goodboy-mcp-origin.json`: it is how a withdrawal tells a
+copied entry from one the user made. Never seed, or leave seeded, for a run the rules cannot gate.
 
 ### A Claude deny beats an allow, so MCP is cut by config and by name
 

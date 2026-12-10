@@ -117,7 +117,8 @@ export const buildTurnPrompt = async ({ get, ctx }: Params) => {
   });
   const linkedFigmaUrl = sharedSlots.find((slot) => slot.key === FIGMA_FRAME_SLOT_KEY)?.value ?? '';
   const figmaFrameUrl =
-    linkedFigmaUrl !== '' && (await figmaFrameReach({ provider, workingDir: ctx.workingDir }))
+    linkedFigmaUrl !== '' &&
+    (await figmaFrameReach({ provider, workingDir: ctx.workingDir, permissionMode }))
       ? linkedFigmaUrl
       : null;
   const contextPreamble = joinDeliveryParts({

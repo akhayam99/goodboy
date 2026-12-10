@@ -129,15 +129,33 @@ with `cursor_run_config_unavailable`) with these changes:
   `--force` sets, and a deny pattern is `<server>:<tool>` with `*` allowed in
   either part. Linear's write tools are not published, so no deny list can name
   them, and a deny beats an allow, so "every tool except the reads" cannot be
-  written. A Full access Cursor turn therefore loses the Figma and Linear reads,
-  and its sign-ins are not seeded into the worktree
+  written. A Full access Cursor turn therefore loses the Figma and Linear reads
 - `permissions.json` is copied without its `mcpAllowlist` key. A file that is not
   plain JSON is not copied
-- Not closed: a repository's own `.cursor/cli.json` is merged over this config by
-  the CLI, and an array there replaces ours, so a repository that sets its own
-  `permissions.allow` or `permissions.deny` overrides these rules. The CLI's
-  `--disable-project-configs` flag is hidden and not probed, so Goodboy does not
-  pass it
+- A repository's own `.cursor/cli.json` is merged over this config by the CLI,
+  and an array there replaces ours, so Goodboy cannot enforce these rules in
+  such a run. `project_config_blocks_mcp_rules` reads every `.cursor/cli.json`
+  from the folder up to the git root (every parent when there is no git root)
+  before the spawn. A file with a `permissions` key, one that is not valid JSON
+  and one that cannot be read all count as "cannot enforce". Goodboy never edits
+  that file and does not pass the hidden `--disable-project-configs` flag
+- No sign-in Goodboy copied stays reachable to a run whose rules it cannot
+  enforce: a Full access turn and a run in such a repository. `Carry::begin`
+  first syncs back any rotated token, then removes from the worktree's
+  `mcp-auth.json` only the entries listed in `goodboy-mcp-origin.json` (the ones
+  `seed` copied) that still match the seed or already sit in the repository.
+  If the sync back fails the turn stops with `cursor_sign_in_*`. An entry the
+  user made in the worktree, and any entry the origin record does not list
+  (a worktree seeded before the record existed), is left alone
+- Two runs in one worktree: while a seeded run is alive, an unenforced run
+  stops with `cursor_sign_in_in_use` instead of stripping the sign-ins under it.
+  While an unenforced run is alive, a later run does not seed. The count lives
+  in the app process, so a second app window is not covered
+- A plain checkout has nothing to withdraw: Cursor reads the user's own sign-ins
+  there, and the rules above are the only gate. An unenforced run in a plain
+  checkout can still use them
+- `figma_reach` is false for Cursor in Full access and in such a repository,
+  so the prompt does not promise Figma
 - Every other mode runs `--mode plan`, where an MCP tool runs only when an allow
   rule names it, so only the reads above can run
 - The user's own `~/.cursor/cli-config.json` is never written

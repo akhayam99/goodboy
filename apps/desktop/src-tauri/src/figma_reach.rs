@@ -1,14 +1,36 @@
 #[tauri::command]
-pub async fn figma_reach(provider: String, working_dir: String) -> bool {
-    tauri::async_runtime::spawn_blocking(move || reach_of(&provider, &working_dir))
-        .await
-        .unwrap_or(false)
+pub async fn figma_reach(provider: String, working_dir: String, permission_mode: String) -> bool {
+    tauri::async_runtime::spawn_blocking(move || {
+        reach_of(ReachParams {
+            provider: &provider,
+            working_dir: &working_dir,
+            permission_mode: &permission_mode,
+        })
+    })
+    .await
+    .unwrap_or(false)
 }
 
-pub(crate) fn reach_of(provider: &str, working_dir: &str) -> bool {
+pub(crate) struct ReachParams<'a> {
+    pub(crate) provider: &'a str,
+    pub(crate) working_dir: &'a str,
+    pub(crate) permission_mode: &'a str,
+}
+
+pub(crate) fn reach_of(
+    ReachParams {
+        provider,
+        working_dir,
+        permission_mode,
+    }: ReachParams<'_>,
+) -> bool {
     match provider {
         "anthropic" => crate::mcp_claude_config::has_figma(working_dir),
-        "cursor" => has_cursor_figma(working_dir),
+        "cursor" => {
+            permission_mode != "bypassPermissions"
+                && !crate::cursor_config::project_config_blocks_mcp_rules(working_dir)
+                && has_cursor_figma(working_dir)
+        }
         "codex" => crate::codex_mcp::status_of()
             .servers
             .iter()
@@ -45,10 +67,22 @@ mod tests {
     use super::*;
     use crate::cursor_mcp_auth::parse_mcp_list;
 
+    fn reach<'a>(
+        provider: &'a str,
+        working_dir: &'a str,
+        permission_mode: &'a str,
+    ) -> ReachParams<'a> {
+        ReachParams {
+            provider,
+            working_dir,
+            permission_mode,
+        }
+    }
+
     #[test]
     fn a_provider_with_no_mcp_gate_reaches_nothing() {
         for provider in ["gemini", "copilot", "opencode", "custom"] {
-            assert!(!reach_of(provider, "/work/ledger-core"));
+            assert!(!reach_of(reach(provider, "/work/ledger-core", "default")));
         }
     }
 
@@ -67,6 +101,10 @@ mod tests {
 
     #[test]
     fn cursor_with_no_folder_reaches_nothing() {
-        assert!(!reach_of("cursor", "/work/absent-ledger-core"));
+        assert!(!reach_of(reach(
+            "cursor",
+            "/work/absent-ledger-core",
+            "default"
+        )));
     }
 }

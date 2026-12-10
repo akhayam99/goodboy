@@ -90,6 +90,40 @@ fn without_mcp_allowlist(source: &[u8]) -> Option<Vec<u8>> {
     serde_json::to_vec_pretty(&value).ok()
 }
 
+fn has_permissions_key(path: &Path) -> bool {
+    let Ok(metadata) = fs::symlink_metadata(path) else {
+        return false;
+    };
+    if metadata.is_dir() {
+        return true;
+    }
+    let Ok(bytes) = fs::read(path) else {
+        return true;
+    };
+    match serde_json::from_slice::<Value>(&bytes) {
+        Ok(Value::Object(object)) => object.contains_key("permissions"),
+        _ => true,
+    }
+}
+
+pub fn project_config_blocks_mcp_rules(working_dir: &str) -> bool {
+    let cwd = fs::canonicalize(working_dir).unwrap_or_else(|_| PathBuf::from(working_dir));
+    let mut dirs: Vec<&Path> = Vec::new();
+    let mut has_root = false;
+    for dir in cwd.ancestors() {
+        dirs.push(dir);
+        if dir.join(".git").exists() {
+            has_root = true;
+            break;
+        }
+    }
+    if !has_root {
+        dirs = cwd.ancestors().collect();
+    }
+    dirs.iter()
+        .any(|dir| has_permissions_key(&dir.join(".cursor").join("cli.json")))
+}
+
 pub struct RunConfigParams<'a> {
     pub source: &'a Path,
     pub target: &'a Path,
@@ -405,6 +439,48 @@ mod tests {
 
         fs::remove_dir_all(source).unwrap();
         fs::remove_dir_all(target).unwrap();
+    }
+
+    fn repo_with_config(name: &str, config: Option<&str>) -> PathBuf {
+        let root = unique_directory(name);
+        fs::create_dir_all(root.join(".git")).unwrap();
+        fs::create_dir_all(root.join("src")).unwrap();
+        if let Some(text) = config {
+            fs::create_dir_all(root.join(".cursor")).unwrap();
+            fs::write(root.join(".cursor/cli.json"), text).unwrap();
+        }
+        root
+    }
+
+    #[test]
+    fn a_project_config_that_sets_permissions_blocks_the_rules() {
+        let with = repo_with_config("project-with", Some(r#"{"permissions":{"allow":[]}}"#));
+        let without = repo_with_config("project-without", Some(r#"{"theme":"dark"}"#));
+        let corrupt = repo_with_config("project-corrupt", Some("{ nope"));
+        let absent = repo_with_config("project-absent", None);
+
+        assert!(project_config_blocks_mcp_rules(&with.to_string_lossy()));
+        assert!(project_config_blocks_mcp_rules(
+            &with.join("src").to_string_lossy()
+        ));
+        assert!(!project_config_blocks_mcp_rules(&without.to_string_lossy()));
+        assert!(project_config_blocks_mcp_rules(&corrupt.to_string_lossy()));
+        assert!(!project_config_blocks_mcp_rules(&absent.to_string_lossy()));
+
+        for dir in [with, without, corrupt, absent] {
+            fs::remove_dir_all(dir).unwrap();
+        }
+    }
+
+    #[test]
+    fn a_config_above_the_git_root_is_not_read() {
+        let outer = unique_directory("project-outer");
+        let repo = outer.join("ledger-core");
+        fs::create_dir_all(repo.join(".git")).unwrap();
+        fs::create_dir_all(outer.join(".cursor")).unwrap();
+        fs::write(outer.join(".cursor/cli.json"), r#"{"permissions":{}}"#).unwrap();
+        assert!(!project_config_blocks_mcp_rules(&repo.to_string_lossy()));
+        fs::remove_dir_all(outer).unwrap();
     }
 
     #[test]

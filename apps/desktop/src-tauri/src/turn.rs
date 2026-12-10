@@ -489,9 +489,16 @@ fn spawn_one<E: TurnEmitter>(
     let mut cli_args = turn_args(args.binary, &args);
     let is_force = cli_args.iter().any(|arg| arg == "--force");
     let mcp_carry = crate::cursor_mcp_auth::carry_for(args.binary, args.working_dir);
-    if let Some(carry) = mcp_carry.as_ref().filter(|_| !is_force) {
-        let _ = carry.seed();
-    }
+    let can_enforce_mcp =
+        !is_force && !crate::cursor_config::project_config_blocks_mcp_rules(args.working_dir);
+    let mcp_run = match &mcp_carry {
+        Some(carry) => Some(
+            carry
+                .begin(can_enforce_mcp)
+                .map_err(|reason| TurnError::ConfigWithheld(reason.code().to_string()))?,
+        ),
+        None => None,
+    };
     if is_cursor_agent(args.binary) {
         let directory = run_config_dir_for(RunConfigDirForParams {
             binary: args.binary,
@@ -632,6 +639,7 @@ fn spawn_one<E: TurnEmitter>(
         if let Some(carry) = &mcp_carry {
             let _ = carry.sync_back();
         }
+        drop(mcp_run);
         if !is_exiting() {
             let stopped = crate::proc::provider_helpers::without_provider_helpers(
                 exited.stopped,

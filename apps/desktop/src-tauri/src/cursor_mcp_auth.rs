@@ -9,6 +9,7 @@ use sha2::{Digest, Sha256};
 
 const AUTH_FILE: &str = "mcp-auth.json";
 const SEED_FILE: &str = "goodboy-mcp-seed.json";
+const ORIGIN_FILE: &str = "goodboy-mcp-origin.json";
 const BASE_LIMIT: usize = 83;
 const DIR_LIMIT: usize = 91;
 const HASH_LENGTH: usize = 7;
@@ -22,6 +23,52 @@ pub(crate) enum CarryReason {
     MainUnreadable,
     WorktreeUnreadable,
     WriteFailed,
+    SignInInUse,
+}
+
+impl CarryReason {
+    pub(crate) fn code(self) -> &'static str {
+        match self {
+            CarryReason::MainUnreadable => "cursor_sign_in_main_unreadable",
+            CarryReason::WorktreeUnreadable => "cursor_sign_in_worktree_unreadable",
+            CarryReason::WriteFailed => "cursor_sign_in_write_failed",
+            CarryReason::SignInInUse => "cursor_sign_in_in_use",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum RunKind {
+    Seeded,
+    Unenforced,
+}
+
+static LIVE: Mutex<Vec<(PathBuf, RunKind)>> = Mutex::new(Vec::new());
+
+fn live_kinds_in(dir: &Path) -> Vec<RunKind> {
+    LIVE.lock()
+        .unwrap_or_else(|poisoned| poisoned.into_inner())
+        .iter()
+        .filter(|(live_dir, _)| live_dir == dir)
+        .map(|(_, kind)| *kind)
+        .collect()
+}
+
+pub(crate) struct LiveRun {
+    dir: PathBuf,
+    kind: RunKind,
+}
+
+impl Drop for LiveRun {
+    fn drop(&mut self) {
+        let mut live = LIVE.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        if let Some(index) = live
+            .iter()
+            .position(|(dir, kind)| *dir == self.dir && *kind == self.kind)
+        {
+            live.remove(index);
+        }
+    }
 }
 
 pub(crate) struct ProjectDirParams<'a> {
@@ -275,10 +322,7 @@ impl Carry {
         }
     }
 
-    pub(crate) fn seed(&self) -> Result<usize, CarryReason> {
-        let _held = GUARD
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner());
+    fn seed_locked(&self) -> Result<usize, CarryReason> {
         let main_path = self.main_dir.join(AUTH_FILE);
         let worktree_path = self.worktree_dir.join(AUTH_FILE);
         let seed_path = self.worktree_dir.join(SEED_FILE);
@@ -300,6 +344,12 @@ impl Carry {
         });
         if !merged.taken.is_empty() {
             write_private(&worktree_path, &Value::Object(merged.entries.clone()))?;
+            let origin_path = self.worktree_dir.join(ORIGIN_FILE);
+            let mut origin = read_bases(&origin_path);
+            for key in &merged.taken {
+                origin.insert(key.clone(), Value::Bool(true));
+            }
+            write_private(&origin_path, &Value::Object(origin))?;
         }
         let mut is_bases_changed = false;
         for (key, entry) in &main {
@@ -319,10 +369,88 @@ impl Carry {
         Ok(merged.taken.len())
     }
 
+    pub(crate) fn begin(&self, can_enforce_mcp: bool) -> Result<LiveRun, CarryReason> {
+        let _held = GUARD
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let live = live_kinds_in(&self.worktree_dir);
+        let kind = match can_enforce_mcp {
+            true => {
+                if !live.contains(&RunKind::Unenforced) {
+                    let _ = self.seed_locked();
+                }
+                RunKind::Seeded
+            }
+            false => {
+                if live.contains(&RunKind::Seeded) {
+                    return Err(CarryReason::SignInInUse);
+                }
+                self.withdraw_locked()?;
+                RunKind::Unenforced
+            }
+        };
+        LIVE.lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .push((self.worktree_dir.clone(), kind));
+        Ok(LiveRun {
+            dir: self.worktree_dir.clone(),
+            kind,
+        })
+    }
+
+    fn withdraw_locked(&self) -> Result<usize, CarryReason> {
+        let worktree_path = self.worktree_dir.join(AUTH_FILE);
+        let seed_path = self.worktree_dir.join(SEED_FILE);
+        self.sync_back_locked()?;
+        let Some(mut worktree) =
+            read_entries(&worktree_path).map_err(|()| CarryReason::WorktreeUnreadable)?
+        else {
+            return Ok(0);
+        };
+        let main = read_entries(&self.main_dir.join(AUTH_FILE))
+            .map_err(|()| CarryReason::MainUnreadable)?
+            .unwrap_or_default();
+        let mut bases = read_bases(&seed_path);
+        let origin_path = self.worktree_dir.join(ORIGIN_FILE);
+        let mut origin = read_bases(&origin_path);
+        let seeded: Vec<String> = worktree
+            .iter()
+            .filter(|(key, entry)| {
+                if !origin.contains_key(*key) {
+                    return false;
+                }
+                let Some(base) = bases.get(*key).and_then(Value::as_str) else {
+                    return false;
+                };
+                let Some(tokens) = tokens_of(entry) else {
+                    return false;
+                };
+                fingerprint_of(tokens) == base || main.get(*key).and_then(tokens_of) == Some(tokens)
+            })
+            .map(|(key, _)| key.clone())
+            .collect();
+        if seeded.is_empty() {
+            return Ok(0);
+        }
+        for key in &seeded {
+            worktree.remove(key);
+            bases.remove(key);
+            origin.remove(key);
+        }
+        write_private(&worktree_path, &Value::Object(worktree))?;
+        write_private(&seed_path, &Value::Object(bases))?;
+        write_private(&origin_path, &Value::Object(origin))?;
+        Ok(seeded.len())
+    }
+
     pub(crate) fn sync_back(&self) -> Result<usize, CarryReason> {
         let _held = GUARD
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner());
+        self.sync_back_locked()
+    }
+
+    fn sync_back_locked(&self) -> Result<usize, CarryReason> {
         let main_path = self.main_dir.join(AUTH_FILE);
         let worktree_path = self.worktree_dir.join(AUTH_FILE);
         let seed_path = self.worktree_dir.join(SEED_FILE);
@@ -477,6 +605,13 @@ mod tests {
         dir
     }
 
+    fn seed_of(carry: &Carry) -> Result<usize, CarryReason> {
+        let _held = GUARD
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        carry.seed_locked()
+    }
+
     fn dir_of(cwd: &str) -> PathBuf {
         project_dir_of(ProjectDirParams {
             data_dir: Path::new("/Users/dev/.cursor"),
@@ -618,12 +753,12 @@ mod tests {
             &json!({ "figma": entry("main-access", "main-refresh") }),
         );
         let carry = Carry::new(main, wt.clone());
-        assert_eq!(carry.seed(), Ok(1));
+        assert_eq!(seed_of(&carry), Ok(1));
         assert_eq!(
             read(&wt.join(AUTH_FILE)),
             json!({ "figma": entry("main-access", "main-refresh") })
         );
-        assert_eq!(carry.seed(), Ok(0));
+        assert_eq!(seed_of(&carry), Ok(0));
         fs::remove_dir_all(root).expect("cleanup");
     }
 
@@ -635,7 +770,7 @@ mod tests {
         let main = root.join("main");
         let wt = root.join("wt");
         write(&main.join(AUTH_FILE), &json!({ "figma": entry("a", "r") }));
-        Carry::new(main, wt.clone()).seed().expect("seed");
+        seed_of(&Carry::new(main, wt.clone())).expect("seed");
         let mode = fs::metadata(wt.join(AUTH_FILE))
             .expect("meta")
             .permissions()
@@ -659,13 +794,13 @@ mod tests {
             &json!({ "figma": entry("a1", "r1") }),
         );
         let carry = Carry::new(main.clone(), wt.clone());
-        carry.seed().expect("seed");
+        seed_of(&carry).expect("seed");
         write(&wt.join(AUTH_FILE), &json!({ "figma": entry("a2", "r2") }));
         write(
             &main.join(AUTH_FILE),
             &json!({ "figma": entry("a1", "r1") }),
         );
-        assert_eq!(carry.seed(), Ok(0));
+        assert_eq!(seed_of(&carry), Ok(0));
         assert_eq!(
             read(&wt.join(AUTH_FILE)),
             json!({ "figma": entry("a2", "r2") })
@@ -683,12 +818,12 @@ mod tests {
             &json!({ "figma": entry("a1", "r1") }),
         );
         let carry = Carry::new(main.clone(), wt.clone());
-        carry.seed().expect("seed");
+        seed_of(&carry).expect("seed");
         write(
             &main.join(AUTH_FILE),
             &json!({ "figma": entry("a2", "r2") }),
         );
-        assert_eq!(carry.seed(), Ok(1));
+        assert_eq!(seed_of(&carry), Ok(1));
         assert_eq!(
             read(&wt.join(AUTH_FILE)),
             json!({ "figma": entry("a2", "r2") })
@@ -707,12 +842,12 @@ mod tests {
             &json!({ "figma": stamped("old", 10) }),
         );
         write(&wt.join(AUTH_FILE), &json!({ "figma": stamped("new", 20) }));
-        assert_eq!(Carry::new(main.clone(), wt.clone()).seed(), Ok(0));
+        assert_eq!(seed_of(&Carry::new(main.clone(), wt.clone())), Ok(0));
         write(
             &main.join(AUTH_FILE),
             &json!({ "figma": stamped("newest", 30) }),
         );
-        assert_eq!(Carry::new(main, wt.clone()).seed(), Ok(1));
+        assert_eq!(seed_of(&Carry::new(main, wt.clone())), Ok(1));
         assert_eq!(
             read(&wt.join(AUTH_FILE)),
             json!({ "figma": stamped("newest", 30) })
@@ -727,7 +862,7 @@ mod tests {
         let wt = root.join("wt");
         write(&main.join(AUTH_FILE), &json!({ "figma": entry("a", "r") }));
         write(&wt.join(AUTH_FILE), &json!({ "linear": entry("l", "lr") }));
-        Carry::new(main, wt.clone()).seed().expect("seed");
+        seed_of(&Carry::new(main, wt.clone())).expect("seed");
         let merged = read(&wt.join(AUTH_FILE));
         assert_eq!(merged["linear"], entry("l", "lr"));
         assert_eq!(merged["figma"], entry("a", "r"));
@@ -738,7 +873,7 @@ mod tests {
     fn seed_without_a_main_file_does_nothing() {
         let root = scratch("seed-none");
         let carry = Carry::new(root.join("main"), root.join("wt"));
-        assert_eq!(carry.seed(), Ok(0));
+        assert_eq!(seed_of(&carry), Ok(0));
         assert!(!root.join("wt").exists());
         fs::remove_dir_all(root).expect("cleanup");
     }
@@ -752,7 +887,7 @@ mod tests {
         fs::create_dir_all(&wt).expect("dir");
         fs::write(wt.join(AUTH_FILE), b"{not json").expect("write");
         assert_eq!(
-            Carry::new(main, wt.clone()).seed(),
+            seed_of(&Carry::new(main, wt.clone())),
             Err(CarryReason::WorktreeUnreadable)
         );
         assert_eq!(fs::read(wt.join(AUTH_FILE)).expect("read"), b"{not json");
@@ -769,7 +904,7 @@ mod tests {
             &json!({ "figma": entry("a1", "r1") }),
         );
         let carry = Carry::new(main.clone(), wt.clone());
-        carry.seed().expect("seed");
+        seed_of(&carry).expect("seed");
         write(&wt.join(AUTH_FILE), &json!({ "figma": entry("a2", "r2") }));
         assert_eq!(carry.sync_back(), Ok(1));
         assert_eq!(
@@ -790,7 +925,7 @@ mod tests {
             &json!({ "figma": entry("a1", "r1") }),
         );
         let carry = Carry::new(main.clone(), wt.clone());
-        carry.seed().expect("seed");
+        seed_of(&carry).expect("seed");
         write(
             &main.join(AUTH_FILE),
             &json!({ "figma": entry("a3", "r3") }),
@@ -833,7 +968,7 @@ mod tests {
             &json!({ "figma": entry("a1", "r1"), "linear": entry("a9", "r9") }),
         );
         let carry = Carry::new(main.clone(), wt.clone());
-        carry.seed().expect("seed");
+        seed_of(&carry).expect("seed");
         write(
             &main.join(AUTH_FILE),
             &json!({ "linear": entry("a9", "r9") }),
@@ -856,7 +991,7 @@ mod tests {
             &json!({ "figma": entry("a1", "r1") }),
         );
         let carry = Carry::new(main.clone(), wt.clone());
-        carry.seed().expect("seed");
+        seed_of(&carry).expect("seed");
         write(&wt.join(AUTH_FILE), &json!({ "figma": entry("a2", "r2") }));
         write(&main.join(AUTH_FILE), &json!({}));
         assert_eq!(carry.sync_back(), Ok(1));
@@ -875,7 +1010,7 @@ mod tests {
             &json!({ "figma": entry("a2", "r2") }),
         );
         let carry = Carry::new(main.clone(), wt.clone());
-        assert_eq!(carry.seed(), Ok(1));
+        assert_eq!(seed_of(&carry), Ok(1));
         assert_eq!(
             read(&wt.join(AUTH_FILE)),
             json!({ "figma": entry("a2", "r2") })
@@ -900,12 +1035,143 @@ mod tests {
         age(&main.join(AUTH_FILE), 3600);
         write(&wt.join(AUTH_FILE), &json!({ "figma": entry("a2", "r2") }));
         let carry = Carry::new(main.clone(), wt.clone());
-        assert_eq!(carry.seed(), Ok(0));
+        assert_eq!(seed_of(&carry), Ok(0));
         assert!(!wt.join(SEED_FILE).exists());
         assert_eq!(carry.sync_back(), Ok(1));
         assert_eq!(
             read(&main.join(AUTH_FILE)),
             json!({ "figma": entry("a2", "r2") })
+        );
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn an_unenforced_run_withdraws_the_seeded_entries_after_a_seeded_run() {
+        let root = scratch("withdraw-seeded");
+        let main = root.join("main");
+        let wt = root.join("wt");
+        write(
+            &main.join(AUTH_FILE),
+            &json!({ "figma": entry("a1", "r1") }),
+        );
+        let carry = Carry::new(main.clone(), wt.clone());
+        drop(carry.begin(true).expect("seeded run"));
+        assert_eq!(
+            read(&wt.join(AUTH_FILE)),
+            json!({ "figma": entry("a1", "r1") })
+        );
+
+        let run = carry.begin(false).expect("unenforced run");
+        assert_eq!(read(&wt.join(AUTH_FILE)), json!({}));
+        assert!(read(&wt.join(SEED_FILE)).get("figma").is_none());
+        assert_eq!(
+            read(&main.join(AUTH_FILE)),
+            json!({ "figma": entry("a1", "r1") })
+        );
+        drop(run);
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_rotated_token_reaches_main_before_the_entry_is_withdrawn() {
+        let root = scratch("withdraw-rotated");
+        let main = root.join("main");
+        let wt = root.join("wt");
+        write(
+            &main.join(AUTH_FILE),
+            &json!({ "figma": entry("a1", "r1") }),
+        );
+        let carry = Carry::new(main.clone(), wt.clone());
+        drop(carry.begin(true).expect("seeded run"));
+        write(&wt.join(AUTH_FILE), &json!({ "figma": entry("a2", "r2") }));
+
+        let run = carry.begin(false).expect("unenforced run");
+        assert_eq!(
+            read(&main.join(AUTH_FILE)),
+            json!({ "figma": entry("a2", "r2") })
+        );
+        assert_eq!(read(&wt.join(AUTH_FILE)), json!({}));
+        drop(run);
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_failed_sync_back_keeps_the_only_copy_and_stops_the_run() {
+        let root = scratch("withdraw-failed");
+        let main = root.join("main");
+        let wt = root.join("wt");
+        write(
+            &main.join(AUTH_FILE),
+            &json!({ "figma": entry("a1", "r1") }),
+        );
+        let carry = Carry::new(main.clone(), wt.clone());
+        drop(carry.begin(true).expect("seeded run"));
+        write(&wt.join(AUTH_FILE), &json!({ "figma": entry("a2", "r2") }));
+        fs::remove_file(main.join(AUTH_FILE)).expect("remove");
+        fs::create_dir(main.join(AUTH_FILE)).expect("block");
+
+        assert!(carry.begin(false).is_err());
+        assert_eq!(
+            read(&wt.join(AUTH_FILE)),
+            json!({ "figma": entry("a2", "r2") })
+        );
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn an_entry_the_user_made_in_the_worktree_stays() {
+        let root = scratch("withdraw-user");
+        let main = root.join("main");
+        let wt = root.join("wt");
+        write(
+            &main.join(AUTH_FILE),
+            &json!({ "figma": entry("a1", "r1") }),
+        );
+        let carry = Carry::new(main.clone(), wt.clone());
+        drop(carry.begin(true).expect("seeded run"));
+        let mut file = read(&wt.join(AUTH_FILE));
+        file["linear"] = entry("a7", "r7");
+        write(&wt.join(AUTH_FILE), &file);
+        let _ = fs::remove_file(main.join(AUTH_FILE));
+        write(
+            &main.join(AUTH_FILE),
+            &json!({ "figma": entry("a1", "r1") }),
+        );
+
+        drop(carry.begin(false).expect("unenforced run"));
+        let left = read(&wt.join(AUTH_FILE));
+        assert!(left.get("figma").is_none());
+        assert_eq!(left["linear"], entry("a7", "r7"));
+        fs::remove_dir_all(root).expect("cleanup");
+    }
+
+    #[test]
+    fn a_run_in_progress_is_never_stripped_and_an_unenforced_run_blocks_seeding() {
+        let root = scratch("withdraw-live");
+        let main = root.join("main");
+        let wt = root.join("wt");
+        write(
+            &main.join(AUTH_FILE),
+            &json!({ "figma": entry("a1", "r1") }),
+        );
+        let carry = Carry::new(main.clone(), wt.clone());
+        let seeded = carry.begin(true).expect("seeded run");
+        assert_eq!(carry.begin(false).err(), Some(CarryReason::SignInInUse));
+        assert_eq!(
+            read(&wt.join(AUTH_FILE)),
+            json!({ "figma": entry("a1", "r1") })
+        );
+        drop(seeded);
+
+        let unenforced = carry.begin(false).expect("unenforced run");
+        let second = carry.begin(true).expect("second seeded run");
+        assert_eq!(read(&wt.join(AUTH_FILE)), json!({}));
+        drop(second);
+        drop(unenforced);
+        drop(carry.begin(true).expect("seeded again"));
+        assert_eq!(
+            read(&wt.join(AUTH_FILE)),
+            json!({ "figma": entry("a1", "r1") })
         );
         fs::remove_dir_all(root).expect("cleanup");
     }
