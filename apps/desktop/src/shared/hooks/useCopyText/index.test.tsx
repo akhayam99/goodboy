@@ -18,7 +18,13 @@ const setup = ({ writeText }: { readonly writeText: (text: string) => Promise<vo
   const showToast = vi.fn();
   const wrapper = ({ children }: { readonly children: ReactNode }) => (
     <ToastContext.Provider
-      value={{ showToast, previewNotification: vi.fn(), removeNotificationIds: vi.fn() }}
+      value={{
+        showToast,
+        previewNotification: vi.fn(),
+        removeNotificationIds: vi.fn(),
+        showCalendarNotice: vi.fn(),
+        removeCalendarNotice: vi.fn(),
+      }}
     >
       {children}
     </ToastContext.Provider>

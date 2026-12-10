@@ -41,6 +41,13 @@ const TRANSCRIBE = actionButtonLookOf({
   variant: 'secondary',
 });
 const JOINS_ON_TOP: ReadonlySet<ChipView['kind']> = new Set(['soon', 'check-link', 'snoozed']);
+
+type JoinParams = {
+  readonly view: ChipView;
+};
+
+const canJoinOf = ({ view }: JoinParams): boolean =>
+  (view.kind !== 'soon' && view.kind !== 'countdown') || view.canJoin !== false;
 const CANNOT_HIDE: ReadonlySet<ChipView['kind']> = new Set(['notice', 'transcribing', 'saved']);
 
 export const CallChip = ({ view, now, hasFailed, onAct, canClose, onClose }: Props) => {
@@ -96,7 +103,7 @@ export const CallChip = ({ view, now, hasFailed, onAct, canClose, onClose }: Pro
             Return to call
           </Button>
         ) : null}
-        {JOINS_ON_TOP.has(view.kind) ? join : null}
+        {JOINS_ON_TOP.has(view.kind) && canJoinOf({ view }) ? join : null}
         {CANNOT_HIDE.has(view.kind) ? null : (
           <IconButton
             icon={X}
@@ -140,7 +147,7 @@ export const CallChip = ({ view, now, hasFailed, onAct, canClose, onClose }: Pro
           >
             Remind me in 5m
           </Button>
-          {join}
+          {canJoinOf({ view }) ? join : null}
         </div>
       ) : null}
       {view.kind === 'soon' || view.kind === 'after' ? (

@@ -66,6 +66,7 @@ export type ChipEffect =
 export type ChipDecision = Readonly<{
   key: string;
   canClose: boolean;
+  isReminder?: boolean;
 }>;
 
 export type ChipRow = Readonly<{
@@ -82,6 +83,7 @@ export type ChipView =
       title: string;
       start: number;
       host: string;
+      canJoin?: boolean;
       rows: ReadonlyArray<ChipRow>;
     }>
   | Readonly<{
@@ -90,6 +92,7 @@ export type ChipView =
       start: number;
       end: number;
       host: string;
+      canJoin?: boolean;
       people: ReadonlyArray<string>;
     }>
   | Readonly<{ kind: 'check-link'; title: string; host: string }>

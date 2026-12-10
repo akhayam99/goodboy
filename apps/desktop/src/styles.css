@@ -323,6 +323,8 @@
 
   --animate-item-out: item-out var(--duration-quick) var(--ease-exit) forwards;
 
+  --animate-toast-in: toast-in var(--duration-slow) var(--ease-enter);
+
   --animate-popover-in: popover-in var(--duration-quick) var(--ease-enter);
 
   --animate-popover-out: popover-out var(--duration-quick) var(--ease-exit) forwards;
@@ -723,6 +725,17 @@
     }
     to {
       opacity: 0;
+    }
+  }
+
+  @keyframes toast-in {
+    from {
+      opacity: 0;
+      transform: translate(16px, 8px);
+    }
+    to {
+      opacity: 1;
+      transform: translate(0, 0);
     }
   }
 

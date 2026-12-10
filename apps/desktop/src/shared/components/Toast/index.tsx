@@ -9,15 +9,20 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
+import { isSameToast } from './isSameToast';
 import { mergedDismissOf } from './mergedDismissOf';
 import { mergedIdsOf } from './mergedIdsOf';
+import { toastsWithoutIds } from './toastsWithoutIds';
 import { ToastStack } from './ToastStack';
 import { toastLiftOf } from './toastLiftOf';
+import { withCalendarNotice } from './withCalendarNotice';
 import { useToastPlacement } from './useToastPlacement';
 import {
   ToastContext,
   type PreviewNotificationParams,
+  type RemoveCalendarNoticeParams,
   type RemoveNotificationIdsParams,
+  type ShowCalendarNoticeParams,
   type ShowToastParams,
   type ToastContextValue,
 } from './toastContext';
@@ -37,28 +42,12 @@ const LIFT_GAP_PX = 8;
 
 const OPEN_NOTIFICATIONS_EVENT = 'goodboy:open-notifications';
 
-type ToastProviderProps = {
-  readonly children: ReactNode;
+type DropParams = {
+  readonly ids: ReadonlyArray<string>;
 };
 
-const isSameToast = ({
-  a,
-  b,
-}: {
-  a: ToastItem;
-  b: Omit<ToastItem, 'id' | 'count' | 'revision'>;
-}) => {
-  if (a.kind !== b.kind) {
-    return false;
-  }
-  if (
-    a.notificationIds !== undefined &&
-    b.notificationIds !== undefined &&
-    a.dedupeKey !== undefined
-  ) {
-    return a.dedupeKey === b.dedupeKey;
-  }
-  return a.dedupeKey === b.dedupeKey && a.title === b.title && a.message === b.message;
+type ToastProviderProps = {
+  readonly children: ReactNode;
 };
 
 export const ToastProvider = ({ children }: ToastProviderProps) => {
@@ -67,32 +56,51 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
   toastsRef.current = toasts;
   const [lifts, setLifts] = useState<Readonly<Record<string, number>>>({});
 
-  const pushToast = useCallback((next: Omit<ToastItem, 'id' | 'count' | 'revision'>) => {
-    setToasts((prev) => {
-      const match = prev.find((toast) => isSameToast({ a: toast, b: next }));
-      if (match !== undefined) {
-        return prev.map((toast) =>
-          toast.id === match.id
-            ? {
-                ...toast,
-                ...(next.notificationIds === undefined
-                  ? {}
-                  : {
-                      title: next.title,
-                      message: next.message,
-                      context: next.context,
-                      action: next.action,
-                    }),
-                notificationIds: mergedIdsOf({ a: toast.notificationIds, b: next.notificationIds }),
-                onDismiss: mergedDismissOf({ a: toast.onDismiss, b: next.onDismiss }),
-                count: toast.count + 1,
-                revision: toast.revision + 1,
-              }
-            : toast,
-        );
-      }
-      return [...prev, { ...next, id: crypto.randomUUID(), count: 1, revision: 0 }];
-    });
+  const pushToast = useCallback(
+    (next: Omit<ToastItem, 'id' | 'count' | 'revision' | 'isCalendar'>) => {
+      const item = { ...next, isCalendar: false };
+      setToasts((prev) => {
+        const match = prev.find((toast) => isSameToast({ a: toast, b: item }));
+        if (match !== undefined) {
+          return prev.map((toast) =>
+            toast.id === match.id
+              ? {
+                  ...toast,
+                  ...(next.notificationIds === undefined
+                    ? {}
+                    : {
+                        title: next.title,
+                        message: next.message,
+                        context: next.context,
+                        action: next.action,
+                      }),
+                  notificationIds: mergedIdsOf({
+                    a: toast.notificationIds,
+                    b: next.notificationIds,
+                  }),
+                  onDismiss: mergedDismissOf({ a: toast.onDismiss, b: next.onDismiss }),
+                  count: toast.count + 1,
+                  revision: toast.revision + 1,
+                }
+              : toast,
+          );
+        }
+        return [...prev, { ...item, id: crypto.randomUUID(), count: 1, revision: 0 }];
+      });
+    },
+    [],
+  );
+
+  const showCalendarNotice = useCallback((notice: ShowCalendarNoticeParams) => {
+    setToasts((prev) => withCalendarNotice({ toasts: prev, notice }));
+  }, []);
+
+  const removeCalendarNotice = useCallback(({ key }: RemoveCalendarNoticeParams) => {
+    setToasts((prev) =>
+      prev.some((toast) => toast.isCalendar && toast.dedupeKey === key)
+        ? prev.filter((toast) => !(toast.isCalendar && toast.dedupeKey === key))
+        : prev,
+    );
   }, []);
 
   const showToast = useCallback(
@@ -149,28 +157,16 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
       return held !== undefined && held.length > 0 && held.every((id) => ids.has(id));
     });
     dropped.forEach((toast) => toast.onDismiss?.());
-    setToasts((prev) =>
-      prev.flatMap((toast) => {
-        const held = toast.notificationIds;
-        if (held === undefined) {
-          return [toast];
-        }
-        const remaining = held.filter((id) => !ids.has(id));
-        if (remaining.length === held.length) {
-          return [toast];
-        }
-        if (remaining.length === 0) {
-          return [];
-        }
-        return [
-          { ...toast, notificationIds: remaining, count: Math.min(toast.count, remaining.length) },
-        ];
-      }),
-    );
+    setToasts((prev) => toastsWithoutIds({ toasts: prev, ids }));
   }, []);
 
   const dismiss = useCallback(
     ({ id }: { id: string }) => removeToasts({ ids: new Set([id]) }),
+    [removeToasts],
+  );
+
+  const drop = useCallback(
+    ({ ids }: DropParams) => removeToasts({ ids: new Set(ids) }),
     [removeToasts],
   );
 
@@ -196,8 +192,20 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
   }, []);
 
   const value = useMemo(
-    () => ({ showToast, previewNotification, removeNotificationIds }),
-    [showToast, previewNotification, removeNotificationIds],
+    () => ({
+      showToast,
+      previewNotification,
+      removeNotificationIds,
+      showCalendarNotice,
+      removeCalendarNotice,
+    }),
+    [
+      showToast,
+      previewNotification,
+      removeNotificationIds,
+      showCalendarNotice,
+      removeCalendarNotice,
+    ],
   );
   const liftValue = useMemo(() => ({ setLift }), [setLift]);
   const liftValues = Object.values(lifts);
@@ -214,6 +222,7 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
           placement={placement}
           onDismiss={dismiss}
           onOpenOverflow={openOverflow}
+          onDrop={drop}
         />
       </ToastLiftContext.Provider>
     </ToastContext.Provider>

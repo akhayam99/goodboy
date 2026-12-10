@@ -28,6 +28,21 @@ export type PreviewNotificationParams = {
   readonly onDismiss?: () => void;
 };
 
+export type ShowCalendarNoticeParams = {
+  readonly key: string;
+  readonly at: number;
+  readonly title: string;
+  readonly message: string;
+  readonly context?: string;
+  readonly action?: ToastAction;
+  readonly secondaryAction?: ToastAction;
+  readonly onDismiss: () => void;
+};
+
+export type RemoveCalendarNoticeParams = {
+  readonly key: string;
+};
+
 export type RemoveNotificationIdsParams = {
   readonly ids: ReadonlySet<string>;
 };
@@ -36,6 +51,8 @@ export type ToastContextValue = {
   showToast: ShowToast;
   previewNotification: (params: PreviewNotificationParams) => void;
   removeNotificationIds: (params: RemoveNotificationIdsParams) => void;
+  showCalendarNotice: (params: ShowCalendarNoticeParams) => void;
+  removeCalendarNotice: (params: RemoveCalendarNoticeParams) => void;
 };
 
 export const ToastContext = createContext<ToastContextValue | null>(null);

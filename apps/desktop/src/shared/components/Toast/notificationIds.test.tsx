@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { stillMotion } from '../../../__tests__/helpers/stillMotion';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { ToastProvider, useToast } from './index';
 import type { PreviewNotificationParams } from './toastContext';
@@ -51,6 +52,7 @@ const remove = (ids: ReadonlyArray<string>) => {
 };
 
 beforeEach(() => {
+  stillMotion();
   vi.useFakeTimers();
 });
 

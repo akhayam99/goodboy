@@ -393,6 +393,7 @@ export { SkeletonSwap } from './components/SkeletonSwap';
 export { useListMotion } from './useListMotion';
 export type { ListMotionEntry, ListMotionItem, ListMotionPhase } from './useListMotion';
 export { ListItemMotion } from './components/ListItemMotion';
+export { ToastItemMotion } from './components/ToastItemMotion';
 export { HeightMotion } from './components/HeightMotion';
 export { useScrollMemory } from './useScrollMemory';
 export { useHoldAppScroll } from './useHoldAppScroll';

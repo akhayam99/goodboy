@@ -12,6 +12,7 @@ vi.mock('../../../../shared/lib/db', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { stillMotion } from '../../../../__tests__/helpers/stillMotion';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { Notification } from '@goodboy/db';
 import { ToastProvider } from '../../../../shared/components/Toast';
@@ -33,6 +34,7 @@ beforeAll(async () => {
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
+  stillMotion();
   await resetStoryStore();
   vi.clearAllMocks();
 });

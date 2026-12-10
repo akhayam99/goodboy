@@ -67,6 +67,16 @@ describe('CallChip', () => {
     expect(onAct).toHaveBeenLastCalledWith({ action: { kind: 'hide' } });
   });
 
+  it('shows no Join call for a meeting without a link, in either view', () => {
+    renderChip({ view: { ...SOON, canJoin: false } });
+    expect(screen.queryByRole('button', { name: 'Join call' })).toBeNull();
+    cleanup();
+
+    renderChip({ view: { ...COUNTDOWN, canJoin: false } });
+    expect(screen.queryByRole('button', { name: 'Join call' })).toBeNull();
+    screen.getByRole('button', { name: 'Remind me in 5m' });
+  });
+
   it('offers Return to call while in the call and never Join call', () => {
     const onAct = renderChip({
       view: {
