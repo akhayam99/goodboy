@@ -12,6 +12,19 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.56.1
+
+Chat and Ask now run on Cursor, held read-only by rules Goodboy checks before every turn.
+
+### Improved
+
+- Chat and Ask can run on Cursor, read-only, and Cursor is picked when Claude and Codex are at their limit. <!-- gb area=providers -->
+- A project with its own Cursor permissions or hooks is refused for Cursor chat with a clear reason. <!-- gb area=providers -->
+
+### Fixed
+
+- A Cursor answer that read files before replying shows its text once, with the files it read. <!-- gb area=providers -->
+
 ## Goodboy v0.56.0
 
 A meeting is one page, the calendar holds busy days, Monitoring replaces Ports, and Cmd+K, find and the new session page get quieter.

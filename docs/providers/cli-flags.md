@@ -132,7 +132,7 @@ copilot -p <PROMPT> --model <MODEL> -C <DIR> --output-format=json --disable-clie
   `--deny-tool=url` when it has no tools
 - The update is `npm install -g @github/copilot@latest`, because the CLI's npm
   install only reports a newer version
-- No chat shape: the read-only chat refuses Copilot, like Cursor and Gemini
+- No chat shape: the read-only chat refuses Copilot, like Gemini
 
 ### Stream
 
