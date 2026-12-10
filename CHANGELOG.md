@@ -18,12 +18,14 @@ Calendar events open safely again, and Chat and Ask now run on Cursor, read-only
 
 ### Improved
 
-- Chat and Ask can run on Cursor, read-only, and Cursor is picked when Claude and Codex are at their limit. <!-- gb area=providers -->
-- A project with its own Cursor permissions, hooks or untrusted agent config is left out of a Cursor question. <!-- gb area=providers -->
+#### Chat and Ask run on Cursor
+<!-- gb area=providers -->
+
+Pick Cursor in Chat or in a session's Ask, read-only. Goodboy picks it for you when Claude and Codex are at their limit. A project with its own Cursor permissions, hooks or untrusted agent config is left out of the question.
 
 ### Fixed
 
-- Opening a calendar event no longer closes the app when a guest is in your Contacts. <!-- gb area=calendar -->
+- Opening a calendar event no longer closes the app when a guest is in your Contacts. <!-- gb area=app -->
 - A Cursor answer that read files before replying shows its text once, with the files it read. <!-- gb area=providers -->
 
 ## Goodboy v0.56.0
