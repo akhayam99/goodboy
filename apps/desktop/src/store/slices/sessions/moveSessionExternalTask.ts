@@ -121,6 +121,7 @@ export const moveSessionExternalTask = ({ set, get }: Params) => {
           ? `${task.identifier} is on ${place({ projectId: to.projectId ?? task.projectId, branch: to.branch })}`
           : `${task.identifier} is off ${place({ projectId: base.projectId, branch: base.branch ?? '' })}`;
     get().undoable({
+      isSilent: true,
       message,
       conflictMessage: `${task.identifier} changed or was re-linked. Nothing changed.`,
       undo: () =>

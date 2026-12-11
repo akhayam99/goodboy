@@ -46,8 +46,7 @@ export const StageSurface = ({ sessionId, isFocused, isVisible, isCell, style, l
         'absolute',
         !isVisible && 'hidden',
         isVisible && !isCell && 'inset-0',
-        isCell && 'overflow-clip rounded-frame border bg-background outline-none',
-        isCell && (isFocused ? 'border-focus-ring' : 'border-frame-edge'),
+        isCell && 'overflow-clip rounded-frame border border-frame-edge bg-background outline-none',
       )}
     >
       <CellShortcutContext.Provider value={isFocused}>

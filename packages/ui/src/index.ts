@@ -300,6 +300,7 @@ export {
   SKELETON_SHOW_AFTER_MS,
 } from './motionTimings';
 export { canAnimate } from './canAnimate';
+export { flipElements } from './flipElements';
 export { usePresence } from './usePresence';
 export type { Presence } from './usePresence';
 export { prefersReducedMotion } from './prefersReducedMotion';

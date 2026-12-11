@@ -73,6 +73,7 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
     }
     const { before, tree: after } = settled;
     get().undoable({
+      isSilent: true,
       title: headline,
       message,
       conflictMessage: STAGE_UNDO_CONFLICT,

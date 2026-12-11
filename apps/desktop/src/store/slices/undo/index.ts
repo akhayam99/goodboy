@@ -119,8 +119,8 @@ export const createUndoSlice = ({ set, get }: SliceDeps) => {
           }
           return false;
         }
-        if (shouldAnnounce) {
-          announce({ toast: { kind: 'success', message: operation.doneMessage ?? 'Undone.' } });
+        if (shouldAnnounce && operation.doneMessage !== undefined) {
+          announce({ toast: { kind: 'success', message: operation.doneMessage } });
         }
         return true;
       } catch (error) {

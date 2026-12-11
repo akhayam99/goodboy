@@ -67,6 +67,7 @@ export const LeadLimitSetting = ({ session, treeId, facts }: Props) => {
       return failure;
     }
     undoable({
+      isSilent: true,
       message: 'Lead limit changed.',
       conflictMessage: 'The Lead limit changed again, so Undo was skipped.',
       isCurrent: () => capOf() === usd,

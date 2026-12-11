@@ -1,7 +1,6 @@
 import { useCallback } from 'react';
 import { REVIEW_SOURCE_CAPABILITIES } from '@goodboy/core/review-source';
 import type { MountId, SessionId } from '@goodboy/types';
-import { useToast } from '../../../../../shared/components/Toast';
 import { useAppStore } from '../../../../../store';
 import { CreateReviewForm } from '../../../components/CreateReviewForm/CreateReviewForm';
 import type {
@@ -37,7 +36,6 @@ export const CreateMrForm = ({
   onCreated,
 }: Props) => {
   const createMrForSession = useAppStore((state) => state.createMrForSession);
-  const { showToast } = useToast();
   const goal = useAppStore((state) => sessionById(state.sessions, sessionId)?.goal ?? '');
 
   const create = useCallback(
@@ -50,10 +48,9 @@ export const CreateMrForm = ({
         targetBranch: base,
         draft: isDraft,
       });
-      showToast({ kind: 'success', message: 'Merge request opened' });
       return created;
     },
-    [createMrForSession, mountId, sessionId, showToast],
+    [createMrForSession, mountId, sessionId],
   );
 
   return (

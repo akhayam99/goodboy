@@ -23,6 +23,7 @@ export const unpinPort = ({ set, get }: SliceDeps) => {
           return;
         }
         get().undoable({
+          isSilent: true,
           message: `Unpinned :${port}`,
           undo: async () => {
             if (get().monitorPinned.some((pin) => pin.port === port)) {

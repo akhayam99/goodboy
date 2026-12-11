@@ -42,6 +42,7 @@ export const snoozeCapture = ({ set, get }: SliceDeps) => {
       commit: () => {
         replaceCaptureEntry({ set, workspaceId, entryId, patch: { snoozedUntil } });
         get().undoable({
+          isSilent: true,
           message: 'Snoozed',
           conflictMessage: 'This line changed. Nothing changed.',
           undo: async () => {

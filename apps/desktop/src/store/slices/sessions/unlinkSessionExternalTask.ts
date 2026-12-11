@@ -43,6 +43,7 @@ export const unlinkSessionExternalTask = ({ set, get }: Params) => {
       throw new Error('This task changed. Try unlinking it again.');
     }
     const id = get().undoable({
+      isSilent: true,
       message: `Unlinked ${task.identifier}`,
       conflictMessage: `${task.identifier} changed or was re-linked. Nothing changed.`,
       undo: () =>

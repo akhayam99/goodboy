@@ -34,7 +34,7 @@ Keep the sessions you return to at the top of the list. The pin on a row of the 
 
 ### Open sessions side by side
 
-Drag a session from the sidebar, the Board or a list to the side of the one you are in, and it opens beside it. Up to four sessions fit, as long as each keeps room to read. Press Option and Return in the palette, or Option-click a sidebar row, to open beside without the mouse. Close a pane and Undo brings it back while its toast is on screen. The session keeps running.
+Drag a session from the sidebar, the Board or a list to the side of the one you are in, and it opens beside it. Up to four sessions fit, as long as each keeps room to read. Press Option and Return in the palette, or Option-click a sidebar row, to open beside without the mouse. Close a pane and ⌘Z brings it back. The session keeps running. Opening beside, swapping and closing show no toast: the panes already show what changed.
 
 ### Now pill
 

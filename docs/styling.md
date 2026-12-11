@@ -404,8 +404,7 @@ A page root names its kind (`page="overview"`, `page="terminal"`) and
 | Measure | Pages                                                                                                                                                      |
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | column  | Overview, Runs, a run, an Auto run, Artifacts, a plan or report, Questions, the branch pages, Tasks, Workflows, Settings, Monitoring, Notifications, Guide |
-| reading | an agent: transcript and composer, on the column's left edge (its session head takes the column)                                                           |
-| measure | the chat room (header, thread, composer)                                                                                                                   |
+| measure | an agent conversation and the chat room (header, thread, composer)                                                                                         |
 | full    | the Board, the Terminal, the Browser                                                                                                                       |
 
 A loading page draws `PageSkeleton` with the same kind, so its title bar and
@@ -464,17 +463,15 @@ parent: Runs > Create, a run, a form, a studio's detail and its loading state
 all sit on a `PageColumn`, and `columnContract.test.ts`
 walks every studio so a new place cannot sit on the left.
 
-Four width tiers, one rule each:
+Three width tiers, one rule each:
 
-| Tier    | Width                                 | Used by                                                                                                                |
-| ------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| measure | `--measure`, 720px                    | prose: plan prose, comment and note bodies, a Brief, the chat room (`PANE_RHYTHM.prose`, `PageColumn width="measure"`) |
-| reading | the column, each child at `--measure` | an agent conversation: transcript and composer, left aligned under the session head (`PageColumn width="reading"`)     |
-| column  | `--column-max`, 960px                 | the page column, centred: Overview, settings, cards (`PageColumn`)                                                     |
-| full    | the pane, fluid                       | work surfaces, from the pane's left edge: the terminal, Tasks lists, the Board (`PageColumn width="full"`)             |
+| Tier    | Width                 | Used by                                                                                                                                                         |
+| ------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| measure | `--measure`, 720px    | prose and conversations: plan prose, comment and note bodies, a Brief, the chat room, an agent conversation (`PANE_RHYTHM.prose`, `PageColumn width="measure"`) |
+| column  | `--column-max`, 960px | the page column, centred: Overview, settings, cards (`PageColumn`)                                                                                              |
+| full    | the pane, fluid       | work surfaces, from the pane's left edge: the terminal, Tasks lists, the Board (`PageColumn width="full"`)                                                      |
 
-The session head takes the column on every session page. The reading tier sits on
-the column's edges and caps each child at the 720 measure, so the transcript shares the head's left edge.
+The session head takes the column on every session page; on an agent conversation it takes the centred measure, so the transcript shares the head's left edge.
 
 A body that owns its scroll (`scroll="self"`: the agent transcript and its
 composer) puts its own `PageColumn` around the scrolling content and the
@@ -504,7 +501,7 @@ Overview to Review to a chat. `app/components/StudioFrame/columnContract.test.ts
 `max-w-[Nch]`, any `max-w-[Npx]` (Search or run, the onboarding wizard and Workspaces, on one 600px column, are the
 listed exceptions), any `max-w-[Nrem]` of 24rem or more, any `mx-auto` outside
 the Board frame and two centred empty states (centring is `PageColumn`'s job,
-and the test asserts it centres `column`, `reading` and `measure` and not `full`), `PANE_RHYTHM.measure`,
+and the test asserts it centres `column` and `measure` and not `full`), `PANE_RHYTHM.measure`,
 `DIFF_CAPPED_COLUMN_CLASS` and `max-w-xl` to `max-w-7xl` (with a narrow list
 for cards that still use `max-w-xl`), and on a lens the session workspace
 mounts without `PaneShell`, or a root that draws a crumb of its own. The
@@ -521,10 +518,9 @@ A Session page reads as one centred column: every child, banner, card and
 footer sits on the same edges. Only prose keeps the 720px measure, aligned left
 inside the column. Tables, code and cards take the whole column.
 
-An agent conversation sits in the reading column, with no exception: the transcript, the
-rows above it and its composer share one column left aligned under the session head, each
-child at the 720 measure (`PAGE_MEASURE.agent`, the `reading` width). The chat room keeps
-the centred 720 `measure`.
+An agent conversation sits in the centred 720 measure, like the chat room, with no
+exception: the session head, the transcript, the rows above it and its composer share one
+column (`PAGE_MEASURE.agent`, the `measure` width).
 Tables and code scroll inside the column. A user message is the only filled surface of a
 transcript: a bubble that hugs its text, no border, at most 36rem and 96px clear of the
 start edge (`PANE_RHYTHM.message.user`), its time and copy button under it, in the agent

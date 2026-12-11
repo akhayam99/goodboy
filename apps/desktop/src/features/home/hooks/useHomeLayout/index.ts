@@ -174,6 +174,7 @@ export const useHomeLayout = ({ workspaceId }: Params): HomeLayoutState => {
       sizesRef.current.set(id, hidden.size);
       commit({ target, next: hidden.entries });
       useAppStore.getState().undoable({
+        isSilent: true,
         message: `Hidden ${titleOf({ id })}`,
         isCurrent: () => isMountedRef.current && workspaceRef.current === target,
         undo: async () => {

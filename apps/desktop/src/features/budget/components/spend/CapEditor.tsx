@@ -105,6 +105,7 @@ export const CapEditor = ({
       await onRemove();
       setError(null);
       undoable({
+        isSilent: true,
         message: `Removed the ${formatUsd(previous.capUsd)} limit`,
         isCurrent: () => latestRef.current.currentCapUsd === null,
         undo: () => latestRef.current.onSave(previous),
