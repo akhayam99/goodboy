@@ -28,8 +28,7 @@ export type AddTile =
       readonly key: string;
       readonly name: string;
       readonly preset: CustomPreset | null;
-    }
-  | { readonly kind: 'later'; readonly key: string; readonly name: string };
+    };
 
 export type AddGroup = {
   readonly domain: AddDomain;
@@ -76,8 +75,6 @@ type PresetsParams = {
 type BaseParams = {
   readonly value: string;
 };
-
-const LATER_NAMES = ['AWS Bedrock', 'Azure OpenAI', 'Vertex AI'];
 
 const isAcpAdded = ({ agents, preset }: AcpParams): boolean =>
   agents.some(
@@ -142,7 +139,7 @@ export const addTilesOf = ({
     domain: 'cloud',
     label: 'Cloud platforms',
     hint: 'Own adapter, later',
-    tiles: LATER_NAMES.map((name): AddTile => ({ kind: 'later', key: name, name })),
+    tiles: [],
   },
   {
     domain: 'local',

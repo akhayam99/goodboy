@@ -25,18 +25,14 @@ export const AddTile = ({ tile, onAdd }: Props) => (
       </span>
     )}
     <span className="min-w-0 flex-1 truncate text-ui text-foreground">{tile.name}</span>
-    {tile.kind === 'later' ? (
-      <span className="shrink-0 text-meta text-faint-foreground">Later</span>
-    ) : (
-      <Button
-        size="sm"
-        variant="quiet"
-        intent={actionIntentOf({ verb: 'add' })}
-        aria-label={`Add ${tile.name}`}
-        onClick={onAdd}
-      >
-        Add
-      </Button>
-    )}
+    <Button
+      size="sm"
+      variant="quiet"
+      intent={actionIntentOf({ verb: 'add' })}
+      aria-label={`Add ${tile.name}`}
+      onClick={onAdd}
+    >
+      Add
+    </Button>
   </div>
 );

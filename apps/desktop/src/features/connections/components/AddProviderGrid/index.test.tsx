@@ -286,9 +286,8 @@ describe('Add a provider, tiles', () => {
       'Add Custom API',
     ]);
     expect(names('Local models')).toEqual(['Add Ollama', 'Add LM Studio']);
-    const cloud = within(section).getByRole('group', { name: 'Cloud platforms' });
-    expect(within(cloud).queryAllByRole('button')).toHaveLength(0);
-    expect(within(cloud).getAllByText('Later')).toHaveLength(3);
+    expect(within(section).queryByRole('group', { name: 'Cloud platforms' })).toBeNull();
+    expect(within(section).queryByText('Later')).toBeNull();
     expect(screen.queryByRole('tab')).toBeNull();
     expect(screen.queryByRole('radio')).toBeNull();
     expect(screen.queryByText('This Mac')).toBeNull();

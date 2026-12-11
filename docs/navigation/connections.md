@@ -17,7 +17,7 @@ in ⌘K. It is the one home of providers and integrations.
   ready (`connectionsSubtitle`).
 - One tile per provider and integration that is set up, in a fixed order
   (`connectionGroups`), and under them an Add a provider section of compact tiles by domain
-  (Coding agents, Model APIs, Cloud platforms, Local models), each a logo, a name
+  (Coding agents, Model APIs, Cloud platforms, Local models; a group with no addable tile is hidden, and Cloud platforms is empty until a native adapter exists), each a logo, a name
   and Add (`AddProviderGrid`, `addTilesOf`). Add turns a preset tile into its
   setup with Check connection. Integrations keep a Not set up group 32 with the
   verb that sets it up (`ConnectionTile`, `SetupTile`).
