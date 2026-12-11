@@ -12,6 +12,17 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.57.1
+
+A cleaner chat: your messages stand apart from the agents' cards, in a narrower column.
+
+### Improved
+
+#### Your messages stand apart in a chat
+<!-- gb area=sessions -->
+
+Your messages are the only filled bubble in a conversation, with the time and copy under them. Agent cards have an outline instead of a fill, and every reply reads at the same size. The conversation and its composer sit in a narrower column. Each agent in a card shows its role, model and state on one line and its result on the line below.
+
 ## Goodboy v0.57.0
 
 Sessions side by side, a sidebar with your pins, one light header, tools as panels, a Home that steps aside, and meeting reminders as toasts.
