@@ -3,8 +3,10 @@ import { dockSuppressNextClick } from '../../dockSuppressNextClick';
 import { registerEscapeLayer } from '../../escape';
 import { SPLIT_DRAG_ATTRIBUTE } from '../../splitDragAttribute';
 import { paneDragStore } from '../paneDragStore';
+import { paneDragViewOf } from '../paneDragViewOf';
 import { paneDropRegistry, type PaneDropRequest } from '../paneDropTarget';
-import { paneZoneAt, type PaneZone } from '../paneZoneAt';
+import { paneSpotsOf, type PaneSpot } from '../paneSpotsOf';
+import { paneZoneAt, type PaneCellBox, type PaneZone } from '../paneZoneAt';
 
 export type PaneDragStartParams = {
   readonly event: PointerEvent<HTMLElement>;
@@ -26,6 +28,8 @@ type Press = PointParams & {
   readonly title: string;
   readonly pointerId: number | null;
   readonly isActive: boolean;
+  readonly cells: ReadonlyArray<PaneCellBox>;
+  readonly spots: ReadonlyArray<PaneSpot>;
 };
 
 type ShowParams = PointParams & {
@@ -48,7 +52,7 @@ export const usePaneDrag = (): PaneDrag => {
   const escapeRef = useRef<(() => void) | null>(null);
   const pressRef = useRef<Press | null>(null);
 
-  const finish = useCallback(() => {
+  const release = useCallback(() => {
     controllerRef.current?.abort();
     controllerRef.current = null;
     escapeRef.current?.();
@@ -58,28 +62,28 @@ export const usePaneDrag = (): PaneDrag => {
       document.body.style.cursor = '';
       document.body.style.userSelect = '';
     }
+  }, []);
+
+  const finish = useCallback(() => {
+    release();
     pressRef.current = null;
     paneDragStore.set({ view: null });
-  }, []);
+  }, [release]);
 
   useEffect(() => finish, [finish]);
 
   const show = useCallback(({ press, x, y }: ShowParams) => {
-    const target = paneDropRegistry.current();
-    const zone = target === null ? null : paneZoneAt({ cells: target.cells(), x, y });
-    const request = dropRequestOf({ id: press.id, zone });
-    const judgement = target === null || request === null ? null : target.judge(request);
     paneDragStore.set({
-      view: {
+      view: paneDragViewOf({
         id: press.id,
         title: press.title,
         x,
         y,
-        stage: target?.stage() ?? null,
-        zone,
-        label: judgement?.isAllowed === true ? judgement.label : null,
-        sentence: judgement?.isAllowed === false ? judgement.sentence : null,
-      },
+        cells: press.cells,
+        spots: press.spots,
+        target: paneDropRegistry.current(),
+        isDropping: false,
+      }),
     });
   }, []);
 
@@ -96,6 +100,8 @@ export const usePaneDrag = (): PaneDrag => {
         y: event.clientY,
         pointerId: typeof event.pointerId === 'number' ? event.pointerId : null,
         isActive: false,
+        cells: [],
+        spots: [],
       };
       const controller = new AbortController();
       controllerRef.current = controller;
@@ -120,7 +126,15 @@ export const usePaneDrag = (): PaneDrag => {
             } catch {
               window.getSelection()?.removeAllRanges();
             }
-            const active = { ...press, isActive: true };
+            const target = paneDropRegistry.current();
+            const cells = target?.cells() ?? [];
+            const active: Press = {
+              ...press,
+              isActive: true,
+              cells,
+              spots:
+                target === null ? [] : paneSpotsOf({ cells, id: press.id, judge: target.judge }),
+            };
             pressRef.current = active;
             document.body.setAttribute(SPLIT_DRAG_ATTRIBUTE, DRAG_AXIS);
             document.body.style.cursor = 'grabbing';
@@ -145,21 +159,30 @@ export const usePaneDrag = (): PaneDrag => {
           const zone =
             target === null
               ? null
-              : paneZoneAt({ cells: target.cells(), x: up.clientX, y: up.clientY });
+              : paneZoneAt({ cells: press.cells, x: up.clientX, y: up.clientY });
           const request = dropRequestOf({ id: press.id, zone });
           const isAllowed = target !== null && request !== null && target.judge(request).isAllowed;
-          finish();
           dockSuppressNextClick();
-          if (target !== null && request !== null && isAllowed) {
-            target.onDrop(request);
+          if (target === null || request === null || !isAllowed) {
+            finish();
+            return;
           }
+          release();
+          const held = paneDragStore.get();
+          if (held !== null) {
+            paneDragStore.set({ view: { ...held, isDropping: true } });
+          }
+          void Promise.resolve(target.onDrop(request)).then(finish, (error: unknown) => {
+            finish();
+            throw error;
+          });
         },
         options,
       );
       window.addEventListener('pointercancel', finish, options);
       window.addEventListener('blur', finish, { signal: controller.signal });
     },
-    [finish, show],
+    [finish, release, show],
   );
 
   return { start };

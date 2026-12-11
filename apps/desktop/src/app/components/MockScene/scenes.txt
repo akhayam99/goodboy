@@ -648,6 +648,7 @@ shell-rail
 slack-permissions
 space-diff-comment
 space-diff-split
+stage-drag-make-room-dark
 stage-split-center
 stage-split-center-light
 stage-split-close

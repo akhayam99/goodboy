@@ -17,6 +17,8 @@ type Props = {
 };
 
 const PINNED_IDS = [...STAGE_SIBLING_IDS, 'mock-run-sibling-payout-speed'] as const;
+const PLACED_DRAGGED_ID = 'mock-run-sibling-rate-limit';
+const SIDEBAR_DRAGGED_ID = 'mock-run-sibling-payout-speed';
 const CLOSE_UNDO_ID = 'stage-split-close-undo';
 
 const renderMain = () => <SceneMainRegion />;
@@ -69,8 +71,12 @@ export const StageSplitScene = ({ layout, theme }: Props) => {
     <>
       <ActivityRunScene onSeeded={seed} isPageFollowed renderMain={renderMain} />
       {layout === 'drag' || layout === 'center' ? (
-        <StageDragPreview isCenter={layout === 'center'} />
+        <StageDragPreview
+          at={layout === 'center' ? 'middle' : 'edge'}
+          draggedId={PLACED_DRAGGED_ID}
+        />
       ) : null}
+      {layout === 'makeRoom' ? <StageDragPreview at="slot" draggedId={SIDEBAR_DRAGGED_ID} /> : null}
     </>
   );
 };

@@ -22,13 +22,13 @@ type Entry = {
   applied: DropRoomStyle | null;
 };
 
-type ReleaseParams = {
+type PutBackParams = {
   readonly element: HTMLElement;
   readonly entry: Entry;
   readonly isInstant: boolean;
 };
 
-const release = ({ element, entry, isInstant }: ReleaseParams): void => {
+const putBack = ({ element, entry, isInstant }: PutBackParams): void => {
   const { applied } = entry;
   element.style.transform = entry.transform;
   if (applied !== null && element.style.width === applied.width) {
@@ -62,7 +62,7 @@ export const useDropMakeRoom = ({ rooms, find, isInstantRelease }: Params): void
     });
     kept.forEach((entry, element) => {
       if (!wanted.has(element)) {
-        release({ element, entry, isInstant: latest.current.isInstantRelease });
+        putBack({ element, entry, isInstant: latest.current.isInstantRelease });
         kept.delete(element);
       }
     });
@@ -94,7 +94,7 @@ export const useDropMakeRoom = ({ rooms, find, isInstantRelease }: Params): void
     const kept = entries.current;
     return () => {
       kept.forEach((entry, element) => {
-        release({ element, entry, isInstant: latest.current.isInstantRelease });
+        putBack({ element, entry, isInstant: latest.current.isInstantRelease });
       });
       kept.clear();
     };

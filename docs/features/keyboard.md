@@ -175,7 +175,7 @@ The menu bar keys, the message keys, **Esc**, plain list keys and the digit rows
 - **⌘⇧W** closes the panel that has the focus, even with the keyboard in a terminal. With the page focused it closes the panel on the right. Off macOS it is **Ctrl+F4**.
 - **⌘⇧Enter** maximizes the panel that has the focus, and restores it on the next press. It is in the View menu.
 - **Tab** reaches the head of a panel. **Enter** or **Space** lifts it, the arrow keys walk the places in screen order and read each one aloud, **Enter** drops it there and **Esc** cancels. **⇧Enter** on a tab of a cell lifts that tool alone.
-- **⌘⌥←** and **⌘⌥→** focus the previous and next session when several sessions are open side by side. **⌘⇧W** and **⌘⇧Enter** close and maximize the session pane that has the focus.
+- **⌘⌥←** and **⌘⌥→** focus the previous and next session when several sessions are open side by side. **⌘⇧W** and **⌘⇧Enter** close and maximize the session pane that has the focus. Tab to a pane's grip and press an arrow key to swap it with its neighbor on that side.
 - **F6** moves the focus to the next panel: the page, the detail, then each open tool. **⇧F6** goes back.
 - With two tools open, **⌘K** has **Move Terminal panel…** for each one. It lists only the places that keep the page its room. **Reset panel layout** is always there. It shows the sidebar and puts every panel back where it opens, with **Undo** in the toast.
 

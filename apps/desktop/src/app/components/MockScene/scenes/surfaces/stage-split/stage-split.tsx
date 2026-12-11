@@ -12,6 +12,7 @@ export const STAGE_SPLIT_SCENES = {
   'stage-split-drag-light': () => <StageSplitScene layout="drag" theme="light" />,
   'stage-split-center': () => <StageSplitScene layout="center" theme="dark" />,
   'stage-split-center-light': () => <StageSplitScene layout="center" theme="light" />,
+  'stage-drag-make-room-dark': () => <StageSplitScene layout="makeRoom" theme="dark" />,
   'stage-split-no-room': () => <StageSplitScene layout="noRoom" theme="dark" />,
   'stage-split-no-room-light': () => <StageSplitScene layout="noRoom" theme="light" />,
   'stage-split-narrow': () => <StageSplitScene layout="narrow" theme="dark" />,

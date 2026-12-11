@@ -1,18 +1,13 @@
-import { useSyncExternalStore } from 'react';
+import { useCallback, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '../cn';
+import { DropSlot } from '../dropRoom/DropSlot';
+import { useDropMakeRoom } from '../dropRoom/useDropMakeRoom';
 import { DROP_CHIP_SURFACE } from '../dropChipSurface';
 import { paneDragStore } from './paneDragStore';
 import { paneDropRegistry } from './paneDropTarget';
-import { paneHalfOf } from './paneHalfOf';
-import type { PaneRect, PaneSide } from './paneTree';
-
-const SIDES: ReadonlyArray<{ readonly side: PaneSide; readonly name: string }> = [
-  { side: 'left', name: 'Left' },
-  { side: 'right', name: 'Right' },
-  { side: 'top', name: 'Above' },
-  { side: 'bottom', name: 'Below' },
-];
+import { paneRoomsOf } from './paneRoomsOf';
+import type { PaneRect } from './paneTree';
 
 const INSET_PX = 5;
 
@@ -38,25 +33,45 @@ const styleOf = ({ rect }: StyleParams) => ({
   height: rect.height,
 });
 
+type FindParams = {
+  readonly id: string;
+};
+
 export const PaneDropGhost = () => {
   const view = useSyncExternalStore(
     (listener) => paneDragStore.subscribe({ listener }),
     paneDragStore.get,
   );
+  const wasDroppingRef = useRef(false);
+  if (view !== null) {
+    wasDroppingRef.current = view.isDropping;
+  }
+  const find = useCallback(
+    ({ id }: FindParams) => paneDropRegistry.current()?.element({ id }) ?? null,
+    [],
+  );
+  const rooms = paneRoomsOf({ view });
+  useDropMakeRoom({ rooms, find, isInstantRelease: wasDroppingRef.current });
   if (view === null) {
     return null;
   }
   const { zone } = view;
-  const anchorId = zone === null ? null : zone.kind === 'swap' ? zone.targetId : zone.anchorId;
-  const cell =
-    anchorId === null
-      ? null
-      : (paneDropRegistry
-          .current()
-          ?.cells()
-          .find((candidate) => candidate.id === anchorId) ?? null);
   const isRefused = zone !== null && view.label === null;
   const message = view.label ?? view.sentence;
+  const anchorId = zone === null ? null : zone.kind === 'swap' ? zone.targetId : zone.anchorId;
+  const movedIds = new Set(rooms.map((room) => room.id));
+  const landed = view.landing?.find((entry) => entry.id === view.id)?.rect ?? null;
+  const ghostRect = landed ?? zone?.rect ?? null;
+  const spots = view.spots.filter(
+    (spot) =>
+      !movedIds.has(spot.anchorId) &&
+      !(view.landing !== null && spot.anchorId === anchorId) &&
+      !(
+        zone !== null &&
+        spot.anchorId === anchorId &&
+        spot.side === (zone.kind === 'edge' ? zone.side : null)
+      ),
+  );
   return createPortal(
     <div data-pane-drop="" className="pointer-events-none fixed inset-0 z-drag">
       {view.stage === null ? null : (
@@ -66,23 +81,18 @@ export const PaneDropGhost = () => {
           className="absolute bg-hover"
         />
       )}
-      {cell === null
-        ? null
-        : SIDES.map(({ side, name }) => (
-            <div
-              key={side}
-              data-pane-quiet={side}
-              style={styleOf({ rect: insetOf({ rect: paneHalfOf({ rect: cell.rect, side }) }) })}
-              className="drop-zone absolute flex items-center justify-center text-meta text-faint-foreground"
-            >
-              {name}
-            </div>
-          ))}
-      {zone === null ? null : (
+      {spots.map((spot) => (
+        <DropSlot
+          key={`${spot.anchorId}:${spot.side ?? 'swap'}`}
+          rect={spot.rect}
+          side={spot.side}
+        />
+      ))}
+      {zone === null || ghostRect === null ? null : (
         <div
           data-pane-ghost={zone.kind}
           data-pane-refused={isRefused ? '' : undefined}
-          style={styleOf({ rect: insetOf({ rect: zone.rect }) })}
+          style={styleOf({ rect: insetOf({ rect: ghostRect }) })}
           className={cn(
             'absolute flex items-center justify-center',
             isRefused ? 'drop-zone' : 'drop-ghost',

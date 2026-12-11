@@ -1,13 +1,12 @@
 import {
   paneFitOf,
   paneFitSentenceOf,
-  paneInsertBeside,
   paneLeavesOf,
-  paneRemove,
   type PaneJudgement,
   type PaneNode,
   type PaneZone,
 } from '@goodboy/ui';
+import { stageEdgeTreeOf } from './stageEdgeTreeOf';
 import { stageSideNameOf } from './stageSideNameOf';
 
 type Params = {
@@ -19,9 +18,6 @@ type Params = {
   readonly width: number;
   readonly height: number;
 };
-
-const CENTER_SENTENCE =
-  'Two sessions stay apart. Drop on a side to open it beside, or on the head of the other to swap.';
 
 export const stageJudgementOf = ({
   tree,
@@ -45,25 +41,18 @@ export const stageJudgementOf = ({
     }
     return { isAllowed: true, label: isOnStage ? 'Swap places' : 'Show here' };
   }
-  if (zone.kind === 'center') {
-    return { isAllowed: false, sentence: CENTER_SENTENCE };
-  }
   if (zone.anchorId === draggedId) {
     return { isAllowed: false, sentence: 'That session is already open here.' };
   }
-  const base: PaneNode = tree ?? { kind: 'leaf', id: zone.anchorId };
-  const without = paneLeavesOf({ tree: base }).some((leaf) => leaf.id === draggedId)
-    ? paneRemove({ tree: base, id: draggedId })
-    : base;
-  if (without === null) {
-    return { isAllowed: false, sentence: 'That session is already open here.' };
-  }
-  const next = paneInsertBeside({
-    tree: without,
+  const next = stageEdgeTreeOf({
+    tree,
     anchorId: zone.anchorId,
-    id: draggedId,
+    draggedId,
     side: zone.side,
   });
+  if (next === null) {
+    return { isAllowed: false, sentence: 'That session is already open here.' };
+  }
   const fit = paneFitOf({ tree: next, width, height });
   if (fit !== 'fits') {
     return { isAllowed: false, sentence: paneFitSentenceOf({ fit }) };

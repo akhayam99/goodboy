@@ -1,6 +1,6 @@
-import { Suspense, type CSSProperties } from 'react';
-import { cn } from '@goodboy/ui';
-import { brandId, type SessionId } from '@goodboy/types';
+import { Suspense, useState, type CSSProperties } from 'react';
+import { cn, usePaneDrag } from '@goodboy/ui';
+import { brandId, type SessionId, type WorkspaceId } from '@goodboy/types';
 import { useSessionById } from '../../../../store';
 import { focusStageSession } from '../../../../shared/navigation/focusStageSession';
 import { CellShortcutContext } from '../../../../shared/keyboard/CellShortcutContext';
@@ -8,6 +8,9 @@ import { StageCellNameContext } from '../../../../shared/navigation/StageCellNam
 import { PlaceSkeleton } from '../../../../shared/components/PlaceSkeleton';
 import { SessionFrame } from '../../SessionRail/SessionFrame';
 import { lazyNamed } from '../../../../shared/lib/lazyNamed';
+import { sessionTitle } from '../../../../shared/utils/sessionTitle';
+import { StageCellGrip } from './StageCellGrip';
+import { isStageHeadHit } from './isStageHeadHit';
 
 const KeepAliveWorkSurface = lazyNamed({
   load: () => import('../../KeepAliveWorkSurface'),
@@ -15,6 +18,7 @@ const KeepAliveWorkSurface = lazyNamed({
 });
 
 type Props = {
+  readonly workspaceId: WorkspaceId;
   readonly sessionId: string;
   readonly isFocused: boolean;
   readonly isVisible: boolean;
@@ -23,12 +27,23 @@ type Props = {
   readonly label: string | undefined;
 };
 
-export const StageSurface = ({ sessionId, isFocused, isVisible, isCell, style, label }: Props) => {
+export const StageSurface = ({
+  workspaceId,
+  sessionId,
+  isFocused,
+  isVisible,
+  isCell,
+  style,
+  label,
+}: Props) => {
   const id = brandId<SessionId>({ value: sessionId });
   const session = useSessionById(id);
+  const drag = usePaneDrag();
+  const [isHeadOver, setIsHeadOver] = useState(false);
   if (session === null) {
     return null;
   }
+  const title = sessionTitle({ session });
   return (
     <div
       data-pane-cell={isCell ? sessionId : undefined}
@@ -36,7 +51,19 @@ export const StageSurface = ({ sessionId, isFocused, isVisible, isCell, style, l
       role={isCell ? 'group' : undefined}
       aria-label={isCell ? label : undefined}
       tabIndex={isCell ? -1 : undefined}
-      style={style}
+      style={isCell && isHeadOver ? { ...style, cursor: 'grab' } : style}
+      data-pane-solo={!isCell && isVisible ? sessionId : undefined}
+      onPointerDown={(event) => {
+        if (isCell && isStageHeadHit({ event })) {
+          drag.start({ event, id: sessionId, title });
+        }
+      }}
+      onPointerMove={(event) => {
+        if (isCell) {
+          setIsHeadOver(isStageHeadHit({ event }));
+        }
+      }}
+      onPointerLeave={() => setIsHeadOver(false)}
       onPointerDownCapture={() => {
         if (isCell && !isFocused) {
           focusStageSession({ sessionId: id });
@@ -50,6 +77,15 @@ export const StageSurface = ({ sessionId, isFocused, isVisible, isCell, style, l
         isCell && (isFocused ? 'border-focus-ring' : 'border-frame-edge'),
       )}
     >
+      {isCell ? (
+        <StageCellGrip
+          workspaceId={workspaceId}
+          sessionId={id}
+          title={title}
+          isShown={isHeadOver}
+          onDragStart={(event) => drag.start({ event, id: sessionId, title })}
+        />
+      ) : null}
       <CellShortcutContext.Provider value={isFocused}>
         <StageCellNameContext.Provider value={isCell ? (label ?? null) : null}>
           <SessionFrame session={session} isToolsShown={isFocused}>

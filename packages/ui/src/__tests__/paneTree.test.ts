@@ -169,7 +169,7 @@ describe('pane fit', () => {
 
 describe('pane zones', () => {
   const rect = { x: 0, y: 0, width: 800, height: 600 };
-  const cells = [{ id: 'a', rect, headRect: { x: 0, y: 0, width: 800, height: 40 } }];
+  const cells = [{ id: 'a', rect }];
 
   it('finds the right edge', () => {
     const zone = paneZoneAt({ cells, x: 790, y: 300 });
@@ -182,12 +182,24 @@ describe('pane zones', () => {
     expect(zone?.kind === 'edge' && zone.side).toBe('bottom');
   });
 
-  it('refuses the center', () => {
-    expect(paneZoneAt({ cells, x: 400, y: 300 })?.kind).toBe('center');
+  it('finds the top and the left edge, the head included', () => {
+    const top = paneZoneAt({ cells, x: 400, y: 20 });
+    const left = paneZoneAt({ cells, x: 10, y: 300 });
+    expect(top?.kind === 'edge' && top.side).toBe('top');
+    expect(top?.rect.height).toBe(300);
+    expect(left?.kind === 'edge' && left.side).toBe('left');
   });
 
-  it('swaps on the head', () => {
-    expect(paneZoneAt({ cells, x: 400, y: 20 })?.kind).toBe('swap');
+  it('swaps in the middle of the cell', () => {
+    const zone = paneZoneAt({ cells, x: 400, y: 300 });
+    expect(zone?.kind === 'swap' && zone.targetId).toBe('a');
+    expect(zone?.rect).toEqual(rect);
+  });
+
+  it('picks the side whose slot is under the pointer, even deeper than the band', () => {
+    const narrow = [{ id: 'a', rect: { x: 0, y: 0, width: 400, height: 320 } }];
+    const zone = paneZoneAt({ cells: narrow, x: 125, y: 160 });
+    expect(zone?.kind === 'edge' && zone.side).toBe('left');
   });
 
   it('has no zone outside the content', () => {

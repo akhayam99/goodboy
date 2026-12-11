@@ -412,6 +412,7 @@ export { paneDropRegistry } from './pane/paneDropTarget';
 export { paneDragStore } from './pane/paneDragStore';
 export type { PaneDropRequest, PaneDropTarget, PaneJudgement } from './pane/paneDropTarget';
 export { paneZoneAt } from './pane/paneZoneAt';
+export { paneDragViewOf } from './pane/paneDragViewOf';
 export type { PaneCellBox, PaneZone } from './pane/paneZoneAt';
 export { paneLeavesOf } from './pane/paneLeavesOf';
 export { paneInsertBeside } from './pane/paneInsertBeside';
@@ -600,10 +601,3 @@ export { Disclosure } from './components/Disclosure';
 export type { DisclosureProps } from './components/Disclosure';
 
 export { DrawerContentContext } from './drawerContentContext';
-export { DropSlot } from './dropRoom/DropSlot';
-export { dropRoomOf } from './dropRoom/dropRoomOf';
-export type { DropRoom, DropRoomCell } from './dropRoom/dropRoomOf';
-export { dropSlotRectOf } from './dropRoom/dropSlotRectOf';
-export { dropSlotLabelOf } from './dropRoom/dropSlotLabelOf';
-export { DROP_SLOT } from './dropRoom/dropSlotSpec';
-export { useDropMakeRoom } from './dropRoom/useDropMakeRoom';
