@@ -69,38 +69,47 @@ export const AgentsCardRow = ({
           onOpen={() => onOpen(card.childAgentId)}
           radius="lg"
         >
-          <AgentsCardInset className="flex items-center gap-2 py-2 text-meta">
+          <AgentsCardInset className="flex items-start gap-2 py-2 text-meta">
             <AgentsCardRoleMark role={card.role} />
-            <span className="w-20 shrink-0 truncate text-muted-foreground">{card.roleLabel}</span>
-            <TruncatedText
-              isFocusable
-              className="min-w-0 flex-1 truncate text-foreground"
-              tooltip={line}
-            >
-              {line}
-            </TruncatedText>
-            <AgentsCardModel agentId={card.childAgentId} card={card} />
-            {revision === null ? null : (
-              <span className="shrink-0 text-muted-foreground">{revision}</span>
-            )}
-            <span className="flex w-28 shrink-0 justify-end">
-              <DelegationClock
-                agentId={card.childAgentId}
-                isLive={card.status.isLive}
-                estimateKey={estimateKey}
-              />
-            </span>
-            <span
-              data-agents-cost=""
-              className="w-12 shrink-0 text-right text-meta tabular-nums text-faint-foreground"
-            >
-              {costText}
-            </span>
-            <AgentsCardState
-              state={state}
-              label={card.status.word}
-              isSettling={isSettling && isMoving}
-            />
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <div className="flex min-w-0 items-center gap-tight">
+                <span className="shrink-0 truncate text-muted-foreground">{card.roleLabel}</span>
+                <AgentsCardModel
+                  agentId={card.childAgentId}
+                  card={card}
+                  className="w-auto min-w-0 text-faint-foreground"
+                />
+                {revision === null ? null : (
+                  <span className="shrink-0 text-muted-foreground">{revision}</span>
+                )}
+                <span className="flex-1" />
+                <span className="flex shrink-0 justify-end">
+                  <DelegationClock
+                    agentId={card.childAgentId}
+                    isLive={card.status.isLive}
+                    estimateKey={estimateKey}
+                  />
+                </span>
+                <span
+                  data-agents-cost=""
+                  className="shrink-0 text-right text-meta tabular-nums text-faint-foreground"
+                >
+                  {costText}
+                </span>
+                <AgentsCardState
+                  state={state}
+                  label={card.status.word}
+                  isSettling={isSettling && isMoving}
+                />
+              </div>
+              <TruncatedText
+                isFocusable
+                className="min-w-0 truncate text-ui text-foreground"
+                tooltip={line}
+              >
+                {line}
+              </TruncatedText>
+            </div>
           </AgentsCardInset>
         </InteractiveRow>
       </ObjectMenuArea>
