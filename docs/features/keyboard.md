@@ -124,17 +124,11 @@ A tool opened by its key or from the right rail opens in the dock beside the pag
 
 #### Learn the keys
 
-The Keyboard shortcuts page opens with **How the keys work**: five groups, each with one sentence and a few example keys.
+The Keyboard shortcuts page groups the keys by where they work: Everywhere, Go to a page, Sessions, Lists, Terminal, Review and the app window. The groups sit side by side, three columns when the page is wide and fewer when it is narrow. Each row is the action and its keys.
 
-- **⌘** does something in the app.
-- **⌘⇧** is the bigger or other kind of the same thing.
-- **⌘⌥** opens a page of the session.
-- **⌃** goes to a place, on macOS only.
-- A key alone acts on the row under you.
+When the same keys also do something else, the row says so once, for example **Also: Go to Home**.
 
-The field above the list searches by action, place or key. Type `cmd shift f` or the glyphs. The table goes away while you search, and the clear button brings it back.
-
-The Guide teaches six keys first: Search or run, Find, and one for each of the four groups with a modifier.
+The field above the list searches by action or key. Type `cmd shift f` or the glyphs. Groups with no match go away while you search.
 
 #### Change a shortcut
 
@@ -349,7 +343,7 @@ This part is for contributors and agents who change the feature.
 - The setting is `terminal.plainRenderer`, read by `useTerminalRenderer`. Only `true` turns the addon off, live. `LazyGenericTerminalPanel` waits for `loadTerminalFont` before the first panel mounts.
 - Terminal font: `JetBrainsMono-latin-400.woff2` and `-700.woff2` sit in `apps/desktop/src/assets/fonts`, declared in `styles.css`, with the licence beside them and in `THIRD_PARTY_NOTICES.md`. The cursor blinks and an inactive one is an outline.
 - Linux chords: a registry test fails any ⌘⌥ entry without its Ctrl+Shift+Alt chord.
-- Shortcuts page: `ShortcutPlaneTable` draws `SHORTCUT_PLANES` (`shortcutPlanes.ts`), whose examples are registry ids read through `shortcutGlyphs`. `shortcutPlanes.test.ts` fails an example off its plane's modifiers. `shortcutRowsMatching` and `isShortcutQueryMatch` filter the rows, and a modifier word reads as its glyph. The Guide list is `GUIDE_SHORTCUTS` in `ShortcutsExtra`.
+- Shortcuts page: `shortcutDomainOf` gives every registry id one domain, `SHORTCUT_DOMAINS` names them and `shortcutDomainRows` folds the workspace and terminal tab digits into one row each. `alsoOf` lists the other ids that read the same glyphs. `shortcutRowsMatching` and `isShortcutQueryMatch` filter the rows, and a modifier word reads as its glyph. The Guide list is `GUIDE_SHORTCUTS` in `ShortcutsExtra`.
 - Changed shortcuts: the local setting `shortcuts.overrides`, by registry id.
 - One spelling per key: hints read the shortcut registry through the `shortcut` prop or `shortcutGlyphs`.
 - Stop the running agent: the registry id is `agent.stop`. The session composer registers it (`useEscapeStop`); `AgentComposer` (Chat and Ask) reads it in its own field. Both arm through `useEscapeArm`. The field yields to a menu, a popover or a hover surface (`isEscapeTakenAbove`); `keys.rows.tsx` walks the order in Ask.

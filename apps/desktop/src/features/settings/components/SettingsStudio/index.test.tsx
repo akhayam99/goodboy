@@ -492,7 +492,7 @@ describe('SettingsStudio', () => {
     renderApp({ section: 'shortcuts' });
 
     expect(screen.getByRole('heading', { name: 'Keyboard shortcuts' })).toBeDefined();
-    expect(screen.getAllByText('Search or run')).toHaveLength(2);
+    expect(screen.getAllByText('Search or run')).toHaveLength(1);
     expect(screen.getByText(shortcutGlyphs('session.spawned'))).toBeDefined();
     expect(screen.getAllByRole('button', { name: /^keyboard shortcuts$/i })).toHaveLength(1);
   });
@@ -500,14 +500,17 @@ describe('SettingsStudio', () => {
   it('groups shortcuts by task and folds the workspace digits into one row', () => {
     renderApp({ section: 'shortcuts' });
 
-    for (const group of ['General', 'Workspaces', 'Navigate', 'Session', 'Views', 'Window']) {
+    for (const group of [
+      'Everywhere',
+      'Go to a page',
+      'Sessions',
+      'Lists',
+      'Terminal',
+      'Windows',
+    ]) {
       expect(screen.getByRole('heading', { name: group })).toBeDefined();
     }
-    for (const group of ['Review', 'Changes']) {
-      expect(screen.getByRole('heading', { name: group })).toBeDefined();
-    }
-    expect(screen.queryByRole('heading', { name: 'Diff' })).toBeNull();
-    expect(screen.queryByRole('heading', { name: 'Lens' })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Review' })).toBeDefined();
     expect(screen.getByText('Go to workspace 1 to 9')).toBeDefined();
     expect(
       screen.getByText(shortcutRangeGlyphs({ first: 'workspace.1', last: 'workspace.9' })),
