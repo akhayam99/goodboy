@@ -464,15 +464,17 @@ parent: Runs > Create, a run, a form, a studio's detail and its loading state
 all sit on a `PageColumn`, and `columnContract.test.ts`
 walks every studio so a new place cannot sit on the left.
 
-Three width tiers, one rule each:
+Four width tiers, one rule each:
 
-| Tier    | Width                 | Used by                                                                                                                                                         |
-| ------- | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| measure | `--measure`, 720px    | prose and conversations: plan prose, comment and note bodies, a Brief, the chat room, an agent conversation (`PANE_RHYTHM.prose`, `PageColumn width="measure"`) |
-| column  | `--column-max`, 960px | the page column, centred: Overview, settings, cards (`PageColumn`)                                                                                              |
-| full    | the pane, fluid       | work surfaces, from the pane's left edge: the terminal, Tasks lists, the Board (`PageColumn width="full"`)                                                      |
+| Tier    | Width                                 | Used by                                                                                                                |
+| ------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| measure | `--measure`, 720px                    | prose: plan prose, comment and note bodies, a Brief, the chat room (`PANE_RHYTHM.prose`, `PageColumn width="measure"`) |
+| reading | the column, each child at `--measure` | an agent conversation: transcript and composer, left aligned under the session head (`PageColumn width="reading"`)     |
+| column  | `--column-max`, 960px                 | the page column, centred: Overview, settings, cards (`PageColumn`)                                                     |
+| full    | the pane, fluid                       | work surfaces, from the pane's left edge: the terminal, Tasks lists, the Board (`PageColumn width="full"`)             |
 
-The session head takes the column on every session page; on an agent conversation it takes the measure, so the transcript shares the head's left edge.
+The session head takes the column on every session page. The reading tier sits on
+the column's edges and caps each child at the 720 measure, so the transcript shares the head's left edge.
 
 A body that owns its scroll (`scroll="self"`: the agent transcript and its
 composer) puts its own `PageColumn` around the scrolling content and the
@@ -519,9 +521,10 @@ A Session page reads as one centred column: every child, banner, card and
 footer sits on the same edges. Only prose keeps the 720px measure, aligned left
 inside the column. Tables, code and cards take the whole column.
 
-An agent conversation sits in the centred 720px measure, like the chat room, with no
-exception: the transcript, the rows above it and its composer share one column under the
-session head (`PAGE_MEASURE.agent`, the `measure` width).
+An agent conversation sits in the reading column, with no exception: the transcript, the
+rows above it and its composer share one column left aligned under the session head, each
+child at the 720 measure (`PAGE_MEASURE.agent`, the `reading` width). The chat room keeps
+the centred 720 `measure`.
 Tables and code scroll inside the column. A user message is the only filled surface of a
 transcript: a bubble that hugs its text, no border, at most 36rem and 96px clear of the
 start edge (`PANE_RHYTHM.message.user`), its time and copy button under it, in the agent

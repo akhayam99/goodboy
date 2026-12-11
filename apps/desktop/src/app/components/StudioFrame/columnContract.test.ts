@@ -262,6 +262,9 @@ describe('content column contract', () => {
 
     expect(source).toMatch(/column: `mx-auto max-w-\[var\(--column-frame\)\]/);
     expect(source).toMatch(/measure: `mx-auto max-w-\[var\(--measure-frame\)\]/);
+    expect(source).toMatch(
+      /reading: `mx-auto max-w-\[var\(--column-frame\)\] \$\{GUTTER_CLASS\} \*:max-w-\[var\(--measure\)\]`/,
+    );
     expect(source).toMatch(/full: GUTTER_CLASS,/);
     const centred = walk(FEATURES)
       .map(toKey)
@@ -288,13 +291,13 @@ describe('content column contract', () => {
     expect(read('features/workspace-chat/components/ChatComposer/index.tsx')).not.toMatch(/max-w-/);
   });
 
-  it('puts the agent transcript, its composer and the rows above it on the 720 measure column, no exception', () => {
+  it('puts the agent transcript, its composer and the rows above it on the reading column, each child at the 720 measure, no exception', () => {
     const files = [
       'features/chat/components/ChatView/index.tsx',
       'features/chat/components/ChatInput/index.tsx',
     ];
 
-    expect(PAGE_MEASURE.agent).toBe('measure');
+    expect(PAGE_MEASURE.agent).toBe('reading');
     expect(read('features/chat/components/ConversationColumn.tsx')).toMatch(
       /<PageColumn\s+width=\{PAGE_MEASURE\.agent\}/,
     );
