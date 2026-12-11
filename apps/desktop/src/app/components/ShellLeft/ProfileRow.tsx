@@ -1,4 +1,10 @@
-import { AnchoredPopover, SHELL_RAIL_POPOVER, ShellRailItem, useDropdown } from '@goodboy/ui';
+import {
+  AnchoredPopover,
+  Avatar,
+  SHELL_RAIL_POPOVER,
+  ShellRailItem,
+  useDropdown,
+} from '@goodboy/ui';
 import type { ShellRailMark } from '@goodboy/ui';
 import { CircleUser } from '@goodboy/ui/icons';
 import { useAppStore } from '../../../store';
@@ -47,6 +53,7 @@ export const ProfileRow = ({ actions }: Props) => {
         <ShellRailItem
           id="profile"
           icon={CircleUser}
+          leading={<Avatar url={null} alt="" initialsSource={name} initialsCount={2} look="tone" />}
           label={name === '' ? NO_NAME : name}
           tooltip="Your name, the guide, what is new and shortcuts"
           mark={profileMarkOf({ hasUnseenRelease, hasDraft })}

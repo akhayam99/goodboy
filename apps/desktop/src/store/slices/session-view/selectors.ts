@@ -20,6 +20,7 @@ import { attentionCountOf, type AttentionCount } from './attentionCountOf';
 import { cachedStageInfoOf } from './cachedStageInfoOf';
 import { stageInfosOf } from './stageInfosOf';
 import { sessionOrderOf, type SessionOrder } from './sessionOrderOf';
+import { openSessionsOf } from './openSessionsOf';
 
 export const useSessionViewPrefs = (workspaceId: WorkspaceId | null): SessionViewPrefs => {
   const prefs = useAppStore((s) =>
@@ -282,5 +283,22 @@ export const useSessionOrder = ({ workspaceId, sessions }: AttentionParams): Ses
   return useMemo(
     () => sessionOrderOf({ sessions: filteredSessions, pinnedIds, infos, lastTurnBySession }),
     [filteredSessions, pinnedIds, infos, lastTurnBySession],
+  );
+};
+
+type OpenSessionsParams = {
+  readonly workspaceId: WorkspaceId | null;
+  readonly sessions: ReadonlyArray<Session>;
+};
+
+export const useOpenSessions = ({
+  workspaceId,
+  sessions,
+}: OpenSessionsParams): ReadonlyArray<Session> => {
+  const pinnedIds = usePinnedSessionIds({ workspaceId });
+  const lastTurnBySession = useLastTurnBySession(sessions);
+  return useMemo(
+    () => openSessionsOf({ sessions, pinnedIds, lastTurnBySession }),
+    [sessions, pinnedIds, lastTurnBySession],
   );
 };

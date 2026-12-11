@@ -1,6 +1,6 @@
 # The board
 
-The Board shows every session of a workspace in lanes by stage, so you see where each task stands, with what needs you at the top of **Running**. Sessions in the top bar lists the same sessions, so the page stays a board. Open a session and come back: the board is as you left it, with the same scroll and the same cards selected.
+The Board shows every session of a workspace in lanes by stage, so you see where each task stands, with what needs you at the top of **Running**. The sidebar lists the same open sessions, so the page stays a board. Open a session and come back: the board is as you left it, with the same scroll and the same cards selected.
 
 ### Home
 
@@ -90,11 +90,11 @@ With no session yet, **No sessions yet** says a session is one goal, its agents 
 
 ### Done and Archived lanes
 
-Finished work stays in view. In Sessions, in the top bar, finished sessions sit in a **Done** group after the others, so a merged session is one click from reopening.
+Finished work stays in view. The sidebar lists them under the others, newest activity first, so a merged session is one click from reopening.
 
 A pull request that was deleted or closed on the host leaves **In review** at the next check and reads "closed" on its card, never "draft". A failed check, such as no network, keeps what the card showed and tries again.
 
-A session whose pull request merged or closed leaves the live groups of Sessions at once, unless you wrote after the merge. A session keeps its merged pull request after you delete its branch. The card stays in **Done** with the pull request number.
+A session whose pull request merged or closed moves to **Done** at once, unless you wrote after the merge. A session keeps its merged pull request after you delete its branch. The card stays in **Done** with the pull request number.
 
 A branch is finished only when every branch of the session has a merged or closed pull request and no review thread waits on you. A failure or a reply from before the merge stops asking for you. One from after it stays. An open question, a review thread and a failed push keep asking. A failure stays until its own step runs again and completes. Another agent finishing doesn't end it.
 
@@ -121,7 +121,7 @@ The signal is the first of these that applies:
 - the pull request in its state color, which opens the pull request on a click
 - a running dot, with the number of agents at work from two on
 
-While an agent works, a line says what it does, such as "Running pnpm test in payments-api". The hover card, the Now chip and Sessions say the same line. When the signal already names the action that waits on you, such as "1 question for you", the signal itself is the button.
+While an agent works, a line says what it does, such as "Running pnpm test in payments-api". The hover card and the Now chip say the same line. When the signal already names the action that waits on you, such as "1 question for you", the signal itself is the button.
 
 Hover a card, or focus its title with the keyboard, to open the hover card with age, linked issues, agent count, cost, the pin and draft review comments. Esc, a click elsewhere or another page closes it. The card's right-click menu holds the rest of the session's verbs, among them **Mark as unread** and **Mark as read**.
 
@@ -177,7 +177,7 @@ This part is for contributors and agents who change the feature.
 - Facts before the board: `loadWorkspaceFacts` reads the open questions and the Not now choices of every session, one query each. It reads the trees that are not at rest in one query (`listAutoTreesToRecover`), and full views only of the sessions with an Auto agent that hold one. All of it lands with `boardReady`, so no card moves after the first paint. Each fact keeps its own failure: a bad tree drops only that session's views. A failed read sets `workspaceFactsError`, and `BoardFactsFrame` shows it above the lanes with **Retry** (`retryWorkspaceFacts`).
 - Fresh facts: `markAllAgentsSeen({ sessionId, seenUpTo })` stamps the agents finished by `seenUpTo`, the newest finish the log rows show (`renderedUpToOf`). The button waits until the rows are drawn. It writes first, then sets the saved rows and announces `agent-seen`. On a failure it reads the stored rows back with `refreshAgentsSeen` and throws the first error. The loaders of open, answered and dismissed questions, `loadSessionSlackDrafts` and `refreshAgentsSeen` drop a late answer through `createLatestOnly()`. A local write reloads its own list, and a seen or unseen write cancels `seenReads`. `markAgentViewed` in `packages/db` only moves the stored time forward. The kinds and the listener are in `docs/event-bus.md`. `setCurrentSession` calls `loadSessionOpenQuestions` and holds no load of its own.
 - Card signal: `boardSignalOf` reads `attentionWordsOf`, so a new reason needs no second table.
-- Live line: `useFleetPhrase` reads `live_work` for every session in one call that all its readers share. A `work-changed` event or the poll (`FLEET_EVERY_MS`, 15 s) asks for a read while the window shows. `fleetPhraseOf` keeps the newest run's phrase. A phrase stays `FLEET_MIN_MS` (5 s) after it changed, and only the newest waiting one follows. A failed read keeps the last line, and a late answer is dropped. `StageBoardCard`, `SessionHoverCardBody`, the Now chip rows and `SessionsRow` read it.
+- Live line: `useFleetPhrase` reads `live_work` for every session in one call that all its readers share. A `work-changed` event or the poll (`FLEET_EVERY_MS`, 15 s) asks for a read while the window shows. `fleetPhraseOf` keeps the newest run's phrase. A phrase stays `FLEET_MIN_MS` (5 s) after it changed, and only the newest waiting one follows. A failed read keeps the last line, and a late answer is dropped. `StageBoardCard`, `SessionHoverCardBody`, and the Now chip rows read it.
 - Waiting run: `waitingRunOf` names the run `attentionPlace` opens for the same reason, and `leadWaitWordsOf` gives a Lead its words and its button.
 - Lanes: `boardByStageOf` drops every session `attentionCountOf` counts from the lanes and files a quiet attention session under `review` when it has a pull request, else `building` (shown as **Open**). `boardLanesOf` gives five lanes, four with Done over Archived, or four that scroll. `laneColumnsOf` picks the `PANE_RHYTHM` lane tracks for `BoardLanes` and `BoardSkeleton`, and `laneWidthOf` gives the same width in rem to the scrolling tracks (`laneWidthOf.test.ts`). `needsYouPlacement.test.ts` checks that every loud attention reason lands as one Running card and in no other lane, and every quiet one stays a plain card in its own lane.
 - Needs you count: `needsYouOf` counts the sessions with `attentionCountOf`, the count the places rail uses, and turns each loud reason into moves, one per open question. Each session then gets one card with its question count. `pr-approved` stays out and lands in `readyToMergeOf`. It also needs `requestChecksOf` to read `success` (`readyToMergeOf.test.ts`). Tested in `needsYouOf.test.ts`.

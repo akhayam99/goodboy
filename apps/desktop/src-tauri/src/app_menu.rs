@@ -102,7 +102,7 @@ const EDIT_ROWS: &[Row] = &[
 ];
 
 const VIEW_ROWS: &[Row] = &[
-    command("sessions.toggle", "Show or Hide Sessions", Some("cmd+KeyB")),
+    command("sessions.toggle", "Show or Hide the Sidebar", Some("cmd+KeyB")),
     command("palette.open", "Search or Run", Some("cmd+KeyK")),
     command(
         "dock.maximize",

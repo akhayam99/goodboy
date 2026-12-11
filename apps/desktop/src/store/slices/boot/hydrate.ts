@@ -133,9 +133,7 @@ const readBootSettings = async ({
     hydrateOnboardingFromDb(),
     get().hydrateBootstrapPhases(),
     get().hydrateFolderPurposes(),
-    get()
-      .hydrateChangelogSeen()
-      .then(() => get().hydrateSessionsCard()),
+    get().hydrateChangelogSeen(),
     get().hydrateCliRequirements(),
   ]);
   set((state) => {

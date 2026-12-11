@@ -14,7 +14,7 @@ type Props = {
   readonly tooltip?: string;
   readonly ariaLabel?: string;
   readonly isCurrent?: boolean;
-  readonly isGuest?: boolean;
+  readonly kind?: 'pinned' | 'open';
   readonly isOnStage?: boolean;
   readonly place?: PaneSide | null;
   readonly onSelect: () => void;
@@ -30,7 +30,7 @@ export const PinnedRow = ({
   tooltip,
   ariaLabel,
   isCurrent = false,
-  isGuest = false,
+  kind = 'pinned',
   isOnStage = false,
   place = null,
   onSelect,
@@ -45,7 +45,7 @@ export const PinnedRow = ({
     tooltipSide="right"
     dataAttributes={{
       'data-shell-rail-item': id,
-      'data-pinned-row': isGuest ? 'guest' : 'pinned',
+      'data-session-row': kind,
       'data-on-stage': isOnStage,
     }}
     onClickEvent={(event: MouseEvent<HTMLButtonElement>) => {
@@ -58,7 +58,6 @@ export const PinnedRow = ({
     onPointerDown={onDragStart}
     className={cn(
       'h-8 shrink-0 items-center gap-tight px-2 text-ui',
-      isGuest && 'italic',
       isOnStage && !isCurrent && 'bg-hover',
     )}
   >

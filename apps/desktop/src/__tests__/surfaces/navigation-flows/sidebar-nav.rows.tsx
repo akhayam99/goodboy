@@ -28,9 +28,6 @@ const SECOND_MOUNT_ID = 'navigation-mount-sidebar-second' as MountId;
 const SECOND_BRANCH = 'cs/second-sidebar-branch';
 const SECOND_PATH = '/work/cascade-second-sidebar-branch';
 
-const sessionsList = (): HTMLElement | null =>
-  document.querySelector<HTMLElement>('[role="listbox"][aria-label="Sessions"]');
-
 const idOfRow = (row: Element): string => {
   const text = row.textContent ?? '';
   const session = useAppStore
@@ -40,26 +37,8 @@ const idOfRow = (row: Element): string => {
   return session?.id ?? '';
 };
 
-const rowIds = (): ReadonlyArray<string> => {
-  const list = sessionsList();
-  return list === null ? [] : Array.from(list.querySelectorAll('[role="option"]'), idOfRow);
-};
-
-const openSessions = async (): Promise<void> => {
-  if (sessionsList() !== null) {
-    return;
-  }
-  fireEvent.click(screen.getByRole('button', { name: 'Sessions' }));
-  await settle();
-};
-
-const closeSessions = async (): Promise<void> => {
-  if (sessionsList() === null) {
-    return;
-  }
-  fireEvent.click(screen.getByRole('button', { name: 'Sessions' }));
-  await settle();
-};
+const rowIds = (): ReadonlyArray<string> =>
+  Array.from(document.querySelectorAll('nav[data-shell-rail] [data-session-row]'), idOfRow);
 
 const cardOf = (sessionId: string): HTMLElement => {
   const card = document.querySelector<HTMLElement>(`article[data-select-id="${sessionId}"]`);
@@ -69,16 +48,7 @@ const cardOf = (sessionId: string): HTMLElement => {
   return card;
 };
 
-const shownList = (): HTMLElement => {
-  const list = sessionsList();
-  if (list === null) {
-    throw new Error('Sessions is not open');
-  }
-  return list;
-};
-
 const onBoard = async (): Promise<void> => {
-  await closeSessions();
   if (document.querySelector('article[data-select-id]') !== null) {
     return;
   }
@@ -249,7 +219,6 @@ export const SIDEBAR_NAV_ROWS: ReadonlyArray<Row> = [
     },
     lands: async (ctx) => {
       await waitFor(() => expect(pinnedIds()).toEqual([otherId, ctx.sessionId]), WAIT);
-      await openSessions();
       await waitFor(() => expect(rowIds().slice(0, 2)).toEqual([otherId, ctx.sessionId]), WAIT);
     },
   },

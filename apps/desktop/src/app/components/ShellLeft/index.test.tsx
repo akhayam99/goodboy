@@ -13,7 +13,7 @@ vi.mock('../../../shared/lib/db', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { brandId, type SessionId } from '@goodboy/types';
+import { brandId, type Session, type SessionId } from '@goodboy/types';
 import { SETTING_PROFILE_NAME } from '../../../features/settings/settings';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -27,6 +27,7 @@ import {
   sessionOf,
 } from '../../../features/workspace/testing/sessionColumn';
 import { shortcutGlyphs } from '../../../shared/keyboard/registry';
+import { giveSidebarHeight } from '../../../test/giveSidebarHeight';
 import { shellArrangement } from '../../shellArrangement';
 import type { ColumnPlace } from '../../../shared/navigation/columnPlace';
 import type { ColumnActions } from './columnDoors';
@@ -34,11 +35,25 @@ import { ShellLeft } from '.';
 
 let useAppStore: StoryStore;
 
+const SIDEBAR_HEIGHT_PX = 680;
+
 const ARRANGEMENT = shellArrangement({ hasWorkspace: true });
 
 const open = sessionOf({ goal: 'Fix webhook retries', lastOpenedAt: '2026-10-06T09:00:00.000Z' });
 
 const OPEN_ID = brandId<SessionId>({ value: open.id });
+
+const pinned = sessionOf({
+  goal: 'Stop retried webhooks posting twice',
+  updatedAt: '2026-10-05T09:00:00.000Z',
+});
+
+const newer = sessionOf({
+  goal: 'Rotate the processor signing secret',
+  updatedAt: '2026-10-07T09:00:00.000Z',
+});
+
+const PINNED_ID = brandId<SessionId>({ value: pinned.id });
 
 const actionsOf = (): ColumnActions => ({
   openHome: vi.fn(),
@@ -60,6 +75,7 @@ type MountParams = {
   readonly currentSessionId?: SessionId | null;
   readonly placeOverride?: ColumnPlace;
   readonly isBoardOpen?: boolean;
+  readonly sessions?: ReadonlyArray<Session>;
 };
 
 const mount = ({
@@ -67,8 +83,9 @@ const mount = ({
   currentSessionId = null,
   placeOverride,
   isBoardOpen = false,
+  sessions = [open],
 }: MountParams) => {
-  seedColumn({ store: useAppStore, sessions: [open], currentSessionId });
+  seedColumn({ store: useAppStore, sessions, currentSessionId });
   useAppStore.setState({ openBoardWorkspaceId: isBoardOpen ? harborline.id : null });
   render(
     <ShellLeft
@@ -84,7 +101,15 @@ const mount = ({
 const rail = () => screen.getByRole('navigation', { name: 'Places' });
 
 const wordsOf = (): ReadonlyArray<string> =>
-  Array.from(rail().querySelectorAll('button'), (item) => item.getAttribute('aria-label') ?? '');
+  Array.from(
+    rail().querySelectorAll('button:not([data-session-row])'),
+    (item) => item.getAttribute('aria-label') ?? '',
+  );
+
+const sectionOf = (name: string): HTMLElement => within(rail()).getByRole('group', { name });
+
+const titlesIn = (section: HTMLElement): ReadonlyArray<string> =>
+  Array.from(section.querySelectorAll('[data-session-row]'), (row) => row.textContent ?? '');
 
 const itemIds = (): ReadonlyArray<string> =>
   Array.from(
@@ -104,6 +129,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  giveSidebarHeight({ heightPx: SIDEBAR_HEIGHT_PX });
 });
 
 afterEach(() => {
@@ -112,7 +138,7 @@ afterEach(() => {
 });
 
 describe('the sidebar', () => {
-  it('draws the workspace head, New session, the places, Pinned, then Accounts, Settings and the profile', () => {
+  it('draws the workspace head, New session, the places, the sessions, then Accounts, Settings and the profile', () => {
     mount({});
 
     expect(rail().getAttribute('data-shell-rail')).toBe('sidebar');
@@ -124,7 +150,6 @@ describe('the sidebar', () => {
       'Tasks',
       'Chat',
       'Calendar',
-      'Sessions',
       'Accounts',
       'Settings',
       'Set name',
@@ -136,7 +161,17 @@ describe('the sidebar', () => {
     mount({});
 
     within(rail()).getByRole('group', { name: 'Places' });
-    within(rail()).getByRole('group', { name: 'Pinned' });
+    within(rail()).getByRole('group', { name: 'Sessions' });
+  });
+
+  it('has no All sessions row and no Sessions popover trigger', () => {
+    mount({});
+
+    expect(within(rail()).queryByText('All sessions')).toBeNull();
+    expect(within(rail()).queryByRole('button', { name: 'Sessions' })).toBeNull();
+    expect(
+      rail().querySelector('[aria-haspopup="dialog"][data-shell-rail-item="sessions"]'),
+    ).toBeNull();
   });
 
   it('opens every place through its own action, once', () => {
@@ -223,37 +258,178 @@ describe('the sidebar', () => {
   });
 });
 
-describe('the pinned sessions', () => {
-  it('lists the open session as a guest when it is not pinned', () => {
+describe('the pinned and the open sessions', () => {
+  it('lists the open sessions of the workspace under Sessions, newest activity first', () => {
+    mount({ sessions: [open, pinned, newer] });
+
+    expect(titlesIn(sectionOf('Sessions'))).toEqual([
+      'Rotate the processor signing secret',
+      'Stop retried webhooks posting twice',
+      'Fix webhook retries',
+    ]);
+    expect(sectionOf('Sessions').querySelectorAll('[data-session-row="open"]')).toHaveLength(3);
+  });
+
+  it('splits the pinned sessions from the open ones and never repeats a pinned one', () => {
+    useAppStore.setState({ sessionPins: { [harborline.id]: [{ id: PINNED_ID, at: 1 }] } });
+    mount({ sessions: [open, pinned, newer] });
+
+    expect(titlesIn(sectionOf('Pinned'))).toEqual(['Stop retried webhooks posting twice']);
+    expect(sectionOf('Pinned').querySelector('[data-session-row="pinned"]')).not.toBeNull();
+    expect(titlesIn(sectionOf('Sessions'))).toEqual([
+      'Rotate the processor signing secret',
+      'Fix webhook retries',
+    ]);
+  });
+
+  it('draws no Pinned section while nothing is pinned', () => {
+    mount({ sessions: [open] });
+
+    expect(within(rail()).queryByRole('group', { name: 'Pinned' })).toBeNull();
+  });
+
+  it('lists the open session once, lit, in the Sessions section and never as a second guest row', () => {
     mount({ currentSessionId: OPEN_ID });
 
-    const guest = rail().querySelector('[data-pinned-row="guest"]');
-    expect(guest?.textContent).toContain('Fix webhook retries');
+    const rows = rail().querySelectorAll('[data-session-row]');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.getAttribute('data-selected')).toBe('true');
+    expect(rows[0]?.textContent).toContain('Fix webhook retries');
   });
 
   it('lists a pinned session with its readable title', () => {
     useAppStore.setState({ sessionPins: { [harborline.id]: [{ id: OPEN_ID, at: 1 }] } });
     mount({});
 
-    const pinned = rail().querySelector('[data-pinned-row="pinned"]');
-    expect(pinned?.textContent).toContain('Fix webhook retries');
+    const row = sectionOf('Pinned').querySelector('[data-session-row="pinned"]');
+    expect(row?.textContent).toContain('Fix webhook retries');
+  });
+
+  it('keeps the open list in its own scroll region, with the foot outside of it', () => {
+    const many = Array.from({ length: 200 }, (_, index) =>
+      sessionOf({
+        goal: `Harborline task ${index}`,
+        updatedAt: `2026-09-${String((index % 28) + 1).padStart(2, '0')}T09:00:00.000Z`,
+      }),
+    );
+    mount({ sessions: many });
+
+    const scroller = sectionOf('Sessions').querySelector('.mask-fade-y');
+    const drawn = scroller?.querySelectorAll('[data-session-row="open"]').length ?? 0;
+    expect(drawn).toBeGreaterThan(10);
+    expect(drawn).toBeLessThan(60);
+    for (const id of ['connections', 'settings', 'profile']) {
+      const foot = rail().querySelector(`[data-shell-rail-item="${id}"]`);
+      expect(foot).not.toBeNull();
+      expect(scroller?.contains(foot)).toBe(false);
+    }
+    expect(sectionOf('Sessions').getAttribute('data-sidebar-scroll')).toBe('fill');
+  });
+
+  it('draws only the rows in view and brings the others in as the list scrolls', () => {
+    const many = Array.from({ length: 200 }, (_, index) =>
+      sessionOf({
+        goal: `Harborline task ${index}`,
+        updatedAt: new Date(Date.UTC(2026, 0, 1) + index * 60_000).toISOString(),
+      }),
+    );
+    mount({ sessions: many });
+
+    const scroller = sectionOf('Sessions').querySelector<HTMLElement>('.mask-fade-y');
+    expect(scroller).not.toBeNull();
+    if (scroller === null) {
+      return;
+    }
+    expect(titlesIn(scroller)[0]).toBe('Harborline task 199');
+    expect(titlesIn(scroller)).not.toContain('Harborline task 99');
+
+    scroller.scrollTop = 34 * 100;
+    fireEvent.scroll(scroller);
+
+    expect(titlesIn(scroller)).toContain('Harborline task 99');
+    expect(titlesIn(scroller)).not.toContain('Harborline task 199');
+  });
+
+  it('draws no session row while the list has no height to show them in', () => {
+    giveSidebarHeight({ heightPx: 0 });
+    mount({ sessions: [open, pinned, newer] });
+
+    expect(sectionOf('Sessions').querySelectorAll('[data-session-row]')).toHaveLength(0);
+  });
+
+  it('keeps the focused row and the next ones in the list while the arrow keys walk it', () => {
+    const many = Array.from({ length: 80 }, (_, index) =>
+      sessionOf({
+        goal: `Harborline task ${index}`,
+        updatedAt: new Date(Date.UTC(2026, 0, 1) + index * 60_000).toISOString(),
+      }),
+    );
+    mount({ sessions: many });
+
+    let row = sectionOf('Sessions').querySelector<HTMLElement>('[data-session-row]');
+    for (let step = 0; step < 40; step += 1) {
+      expect(row).not.toBeNull();
+      if (row === null) {
+        return;
+      }
+      row.focus();
+      fireEvent.keyDown(row, { key: 'ArrowDown' });
+      row = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    }
+
+    expect(row?.textContent).toBe('Harborline task 39');
+  });
+
+  it('moves the arrow keys across the places, both sections and the foot', () => {
+    useAppStore.setState({ sessionPins: { [harborline.id]: [{ id: PINNED_ID, at: 1 }] } });
+    mount({ sessions: [open, pinned, newer] });
+
+    const ids = Array.from(rail().querySelectorAll<HTMLElement>('[data-shell-rail-item]'));
+    const pinnedRow = sectionOf('Pinned').querySelector<HTMLElement>('[data-session-row]');
+    const first = sectionOf('Sessions').querySelector<HTMLElement>('[data-session-row]');
+    expect(pinnedRow).not.toBeNull();
+    expect(first).not.toBeNull();
+    if (pinnedRow === null || first === null) {
+      return;
+    }
+    pinnedRow.focus();
+    fireEvent.keyDown(pinnedRow, { key: 'ArrowDown' });
+
+    expect(document.activeElement).toBe(first);
+    expect(ids.indexOf(first)).toBe(ids.indexOf(pinnedRow) + 1);
   });
 });
 
 describe('the profile row', () => {
-  it('asks to set a name and draws a neutral glyph, never initials', () => {
+  it('asks to set a name and draws a neutral person glyph while there is no name', () => {
     mount({});
 
     const row = within(rail()).getByRole('button', { name: 'Set name' });
-    expect(row.querySelector('svg')).not.toBeNull();
+    const avatar = row.querySelector('[data-avatar="tone"]');
+    expect(avatar?.querySelector('svg')).not.toBeNull();
+    expect(avatar?.textContent).toBe('');
     expect(row.textContent).toBe('Set name');
   });
 
-  it('shows the name the user saved', () => {
+  it('shows the name the user saved with one initial for a one word name', () => {
     useAppStore.setState({ settings: { [SETTING_PROFILE_NAME]: 'Mara' } });
     mount({});
 
-    within(rail()).getByRole('button', { name: 'Mara' });
+    const row = within(rail()).getByRole('button', { name: 'Mara' });
+    expect(row.querySelector('[data-avatar="tone"]')?.textContent).toBe('M');
+  });
+
+  it('draws two uppercase initials for a two word name, in the same box as the sibling icons', () => {
+    useAppStore.setState({ settings: { [SETTING_PROFILE_NAME]: 'mara chen' } });
+    mount({});
+
+    const row = within(rail()).getByRole('button', { name: 'mara chen' });
+    const avatar = row.querySelector('[data-avatar="tone"]');
+    expect(avatar?.textContent).toBe('MC');
+    expect(avatar?.parentElement?.tagName).toBe(
+      within(rail()).getByRole('button', { name: 'Settings' }).querySelector('svg')?.parentElement
+        ?.tagName,
+    );
   });
 
   it('saves the name typed in its menu', async () => {

@@ -20,8 +20,8 @@ A studio is a page in the main slot, inside the content sheet beside the live
 places rail. `StudioFrame` with `placement="content"` draws its band on that
 sheet. Settings keeps its scopes in a page rail beside its detail.
 
-**Sessions open from the top bar.** `SessionsPopover` holds the searchable
-list, with Pinned first and the remaining sessions grouped by state. A row
+**Sessions open from the sidebar.** `PinnedSessions` and `OpenSessions` list them,
+Pinned first and the open ones below, newest activity first. A row
 opens the session on Overview. Its pages are tabs below the title, replaced
 by crumbs on a detail; Projects and Linked live in Context. The places rail
 keeps Board current while a session is open. The session head and cards are

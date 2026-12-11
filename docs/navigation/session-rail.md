@@ -5,8 +5,8 @@
 ## Session page tabs
 
 There is no session column. The places rail keeps Board current while a session is
-open, and Sessions in the top bar (⌘B) opens the searchable list; a row opens its
-session on Overview.
+open, and the Pinned and Sessions sections of the sidebar list the sessions; a row
+opens its session on Overview.
 
 The session's pages are page tabs under the session title (`SessionPageTabs`, on
 `PageTabs`): Overview, Runs, Artifacts and Context, on every session,
@@ -277,12 +277,13 @@ not load says "Couldn't load this run" with Retry and Back (an `ErrorStrip`), ne
 
 ### A Sessions row
 
-One line: the title and one trailing `StatusMark`.
+One line: one leading `StatusMark` and the readable title (`PinnedSessionRow`, the
+same row in Pinned and in Sessions).
 
-- A linked task's key leads when the goal starts with `[KEY]`: `sessionRowTitle`
-  strips and returns it, and `SessionRowTitle` draws it in muted mono; the title
-  truncates, the key never does. The switcher row and the hover card title do the
-  same; the board card keeps its chip.
+- A linked task's key leads when the goal starts with `[KEY]` in the switcher row
+  and the hover card title: `sessionRowTitle` strips and returns it, and
+  `SessionRowTitle` draws it in muted mono. The sidebar row shows the readable title
+  alone; the board card keeps its chip.
 - The mark says the state by meaning (`sessionMarkOf`, from `useSessionRowFacts`).
   Under needs you it is the winning reason's mark from the one reason table: the
   question glyph, the approval hand, the amber alert, the green check of an
@@ -307,7 +308,7 @@ and the age.
   and opening a page close it; the pointer may move onto it. Only a keyboard move
   of focus opens it, and the board never brings back a card open when it was
   hidden.
-- The Sessions row, the hover card and the board card all read
+- The sidebar row, the hover card and the board card all read
   `useSessionSummary`, so they use the same words.
 
 ### Walking and switching
@@ -331,10 +332,10 @@ and the age.
 ### Pins
 
 **Pin session** and **Unpin session** are session actions on a live session (the
-board card's menu, `⌘K`, every session menu); the pin on a Sessions row toggles
-it too.
+board card's menu, `⌘K`, every session menu).
 
-- Pinned sessions form a **Pinned** group at the top of Sessions and of the
+- Pinned sessions form the **Pinned** section at the top of the sidebar and the
+  **Pinned** group of the
   switcher, oldest pin first. The pin also shows in the Overview title row and as
   a "Pinned" fact on the hover card.
 - Archiving hides a pinned session but keeps its pin, so Restore and Undo bring it

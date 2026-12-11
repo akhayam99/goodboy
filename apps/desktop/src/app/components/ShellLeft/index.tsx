@@ -1,5 +1,6 @@
 import { ShellRail, ShellRailItem, SidebarSection } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
+import { OpenSessions } from '../../../features/workspace/components/OpenSessions';
 import { PinnedSessions } from '../../../features/workspace/components/PinnedSessions';
 import { WorkspaceIdentityRow } from '../../../features/workspace/components/WorkspaceIdentityRow';
 import { useColumnPlace } from '../../hooks/useColumnPlace';
@@ -65,11 +66,16 @@ export const ShellLeft = ({ arrangement, workspaceId, actions, placeOverride }: 
             ))}
           </SidebarSection>
           {workspaceId === null ? null : (
-            <PinnedSessions workspaceId={workspaceId} isInSession={isInSession} />
+            <>
+              <PinnedSessions workspaceId={workspaceId} isInSession={isInSession} />
+              <OpenSessions workspaceId={workspaceId} isInSession={isInSession} />
+            </>
           )}
         </>
       ) : null}
-      <span aria-hidden data-rail-break="setup" className="min-h-0 flex-1" />
+      {isInWorkspace && workspaceId !== null ? null : (
+        <span aria-hidden data-rail-break="setup" className="min-h-0 flex-1" />
+      )}
       {isInWorkspace
         ? SETUP_DOORS.map((door) => (
             <RailDoor

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { IconGlyph } from '../../icons';
 import type { Tone } from '../../tint';
 import type { ShellRailMark } from './shellRailMark';
@@ -5,6 +6,7 @@ import type { ShellRailMark } from './shellRailMark';
 export type ShellRailItemProps = {
   readonly id: string;
   readonly icon: IconGlyph;
+  readonly leading?: ReactNode;
   readonly label: string;
   readonly word?: string;
   readonly mark?: ShellRailMark | null;

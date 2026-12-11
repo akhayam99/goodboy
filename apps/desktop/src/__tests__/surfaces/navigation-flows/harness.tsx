@@ -43,6 +43,9 @@ import { STORAGE_KEYS } from '../../../shared/lib/storage-keys';
 import { openQuestionFor } from '../../../features/workspace/testing/sessionColumn';
 import { NORTHWIND, workspaceRows } from './workspace-switch.fixtures';
 import { onboardingAnswer } from './onboarding.fixtures';
+import { giveSidebarHeight } from '../../../test/giveSidebarHeight';
+
+const SIDEBAR_HEIGHT_PX = 680;
 
 const COMMITS: ReadonlyArray<BranchCommit> = [
   {
@@ -390,6 +393,7 @@ const bootEmpty = async (): Promise<Ctx> => {
 };
 
 export const boot = async ({ seed }: { readonly seed: Seed }): Promise<Ctx> => {
+  giveSidebarHeight({ heightPx: SIDEBAR_HEIGHT_PX });
   isOnEmptyDatabase = false;
   if (seed === 'empty') {
     return bootEmpty();

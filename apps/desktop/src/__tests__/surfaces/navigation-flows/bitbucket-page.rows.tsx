@@ -93,14 +93,16 @@ const goalOf = (ctx: Ctx): string => {
 };
 
 const sessionsMarks = async (ctx: Ctx): Promise<ReadonlyArray<string | null>> => {
-  if (document.querySelector('[role="listbox"][aria-label="Sessions"]') === null) {
-    fireEvent.click(screen.getByRole('button', { name: 'Sessions' }));
-  }
-  const list = await screen.findByRole('listbox', { name: 'Sessions' }, WAIT);
-  const row = within(list)
-    .getAllByRole('option')
-    .find((option) => option.textContent?.startsWith(goalOf(ctx)) === true);
-  return [row?.querySelector('[data-status-mark]')?.getAttribute('data-status-state') ?? null];
+  const row = await waitFor(() => {
+    const found = [...document.querySelectorAll('[data-session-row]')].find(
+      (candidate) => candidate.textContent?.includes(goalOf(ctx)) === true,
+    );
+    if (found === undefined) {
+      throw new Error('the sidebar lists no row for the session yet');
+    }
+    return found;
+  }, WAIT);
+  return [row.querySelector('[data-status-mark]')?.getAttribute('data-status-state') ?? null];
 };
 
 export const BITBUCKET_PAGE_ROWS: ReadonlyArray<Row> = [
@@ -134,7 +136,16 @@ export const BITBUCKET_PAGE_ROWS: ReadonlyArray<Row> = [
       await openCrumb(/^Branch/);
       await branchTab('pr')(ctx);
       await heading(TITLE);
-      await click(await screen.findByRole('button', { name: TITLE }, WAIT));
+      const titleButton = await waitFor(() => {
+        const found = screen
+          .getAllByRole('button', { name: TITLE })
+          .find((candidate) => candidate.closest('[data-shell-rail]') === null);
+        if (found === undefined) {
+          throw new Error('the page has no title button yet');
+        }
+        return found;
+      }, WAIT);
+      await click(titleButton);
       const input = await screen.findByRole('textbox', { name: 'Pull request title' }, WAIT);
       fireEvent.change(input, { target: { value: 'Key the credit guard on the event id' } });
       fireEvent.keyDown(input, { key: 'Enter' });
@@ -155,7 +166,7 @@ export const BITBUCKET_PAGE_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'bitbucket page: a failed status turns the Sessions mark to failed',
+    name: 'bitbucket page: a failed status turns the sidebar mark to failed',
     covers: ['bitbucket-page:marks'],
     seed: 'issue',
     open: async (ctx) => {
@@ -166,7 +177,7 @@ export const BITBUCKET_PAGE_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'bitbucket page: green statuses and an approval mark the Sessions row ready, never failed',
+    name: 'bitbucket page: green statuses and an approval mark the sidebar row ready, never failed',
     covers: ['bitbucket-page:marks'],
     seed: 'issue',
     open: async (ctx) => {

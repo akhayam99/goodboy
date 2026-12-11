@@ -22,7 +22,7 @@ import {
 } from '../../../store/storyHarness';
 import { pressShortcut } from '../../../__tests__/helpers/pressKey';
 import { renderBoard, seedColumn, sessionOf } from '../testing/sessionColumn';
-import { SessionsRow } from './SessionsPopover/SessionsRow';
+import { PinnedSessionRow } from './PinnedSessions/PinnedSessionRow';
 import { SessionSwitcher } from './SessionSwitcher';
 
 let useAppStore: StoryStore;
@@ -80,50 +80,32 @@ const keysIn = (container: HTMLElement) =>
     .queryAllByTestId('session-row-keys')
     .map((node) => node.textContent);
 
-const noop = () => undefined;
-
 const renderRows = () =>
   render(
-    <div role="listbox" aria-label="Sessions">
+    <nav aria-label="Sessions">
       {[linked, plain, unlinkedKey].map((session) => (
-        <SessionsRow
-          key={session.id}
-          session={session}
-          optionId={`sessions-row-${session.id}`}
-          project=""
-          isActive={false}
-          isPinned={false}
-          onOpen={noop}
-          onTogglePin={noop}
-        />
+        <PinnedSessionRow key={session.id} session={session} isCurrent={false} kind="open" />
       ))}
-    </div>,
+    </nav>,
   );
 
-const rowOf = (name: RegExp): HTMLElement => screen.getByRole('option', { name });
+const rowOf = (name: RegExp): HTMLElement => screen.getByRole('button', { name });
 
 const cardOf = (name: RegExp): HTMLElement => screen.getByRole('button', { name });
 
 describe('the ticket key on a session row', () => {
-  it('shows the key before the title on the Sessions row', () => {
+  it('shows the readable title of a linked session on the sidebar row, without a second key', () => {
     seed();
     renderRows();
     const row = rowOf(/Retried webhooks post a second credit/);
-    expect(keysIn(row)).toEqual(['HBL-412']);
-    expect(row.textContent).toBe('HBL-412Retried webhooks post a second credit');
-  });
-
-  it('shows no key on a session without a linked task', () => {
-    seed();
-    renderRows();
-    expect(keysIn(rowOf(/Ledger export speedup/))).toEqual([]);
+    expect(row.textContent).toBe('Retried webhooks post a second credit');
+    expect(keysIn(row)).toEqual([]);
   });
 
   it('keeps a bracketed key that is not a linked task in the title', () => {
     seed();
     renderRows();
     const row = rowOf(/Notify relay backoff/);
-    expect(keysIn(row)).toEqual([]);
     expect(row.textContent).toContain('[HBL-999] Notify relay backoff');
   });
 

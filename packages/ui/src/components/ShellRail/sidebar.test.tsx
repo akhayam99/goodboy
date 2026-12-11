@@ -34,7 +34,7 @@ const renderSidebar = ({ onPinned = vi.fn() }: { readonly onPinned?: () => void 
           title="Open now"
           mark={{ kind: 'empty' }}
           isCurrent
-          isGuest
+          kind="open"
           onSelect={vi.fn()}
         />
       </SidebarSection>
@@ -70,12 +70,40 @@ describe('the sidebar form of the shell rail', () => {
     expect(onPinned).toHaveBeenCalledOnce();
   });
 
-  it('marks the open row as current and the unpinned one as a guest', () => {
+  it('marks the current row and tells a pinned row from an open one', () => {
     renderSidebar({});
 
-    const guest = screen.getByRole('button', { name: /Open now/ });
-    expect(guest.getAttribute('data-pinned-row')).toBe('guest');
-    expect(guest.getAttribute('data-selected')).toBe('true');
+    const open = screen.getByRole('button', { name: /Open now/ });
+    expect(open.getAttribute('data-session-row')).toBe('open');
+    expect(open.getAttribute('data-selected')).toBe('true');
+    expect(
+      screen.getByRole('button', { name: /Fix webhook retries/ }).getAttribute('data-session-row'),
+    ).toBe('pinned');
+  });
+
+  it('keeps a bounded section in its own scroll region and a plain one without', () => {
+    render(
+      <ShellRail label="Places" form="sidebar">
+        <SidebarSection label="Sessions" scroll="fill">
+          <PinnedRow id="session-1" title="One" mark={{ kind: 'empty' }} onSelect={vi.fn()} />
+        </SidebarSection>
+        <SidebarSection label="Pinned" scroll="cap">
+          <PinnedRow id="session-2" title="Two" mark={{ kind: 'empty' }} onSelect={vi.fn()} />
+        </SidebarSection>
+        <SidebarSection label="Places">
+          <PinnedRow id="session-3" title="Three" mark={{ kind: 'empty' }} onSelect={vi.fn()} />
+        </SidebarSection>
+      </ShellRail>,
+    );
+
+    const scrolls = (name: string) =>
+      screen.getByRole('group', { name }).querySelector('.overflow-y-auto');
+    expect(scrolls('Sessions')?.querySelector('[data-shell-rail-item="session-1"]')).not.toBeNull();
+    expect(scrolls('Pinned')?.querySelector('[data-shell-rail-item="session-2"]')).not.toBeNull();
+    expect(scrolls('Places')).toBeNull();
+    expect(
+      screen.getByRole('group', { name: 'Sessions' }).getAttribute('data-sidebar-scroll'),
+    ).toBe('fill');
   });
 
   it('moves between rows with the arrow keys', () => {
