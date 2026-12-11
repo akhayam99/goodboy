@@ -74,35 +74,40 @@ const mount = async ({ name }: MountParams): Promise<void> => {
   expect(screen.queryByText('Something went wrong')).toBeNull();
 };
 
-const foldOf = (): string | null =>
-  document.querySelector('[data-session-head-band]')?.getAttribute('data-head-fold') ?? null;
+const bandOf = (): HTMLElement => {
+  const band = document.querySelector<HTMLElement>('[data-session-head-band]');
+  if (band === null) {
+    throw new Error('no head band');
+  }
+  return band;
+};
 
-const FOLDED: ReadonlyArray<SceneName> = [
-  'session-head-folded-lead',
-  'session-head-folded-lead-light',
-  'session-head-folded-branch',
-  'session-head-folded-branch-light',
+const READ: ReadonlyArray<SceneName> = [
+  'session-head-lead-meta',
+  'session-head-branch',
+  'session-head-branch-light',
 ];
 
-const OPEN: ReadonlyArray<SceneName> = ['session-head-branch', 'session-head-branch-light'];
-
 describe('the session head scenes', () => {
-  it.each(FOLDED)(
-    '%s folds the head to one row',
+  it.each(READ)(
+    '%s keeps the head as it is while the page scrolls',
     async (name) => {
       await mount({ name });
+      const viewport = document.querySelector<HTMLElement>(
+        '[data-session-head-frame] [data-page-scroller]',
+      );
+      const band = bandOf();
+      const before = band.innerHTML;
 
-      await waitFor(() => expect(foldOf()).toBe('folded'), WAIT);
-    },
-    TEST_MS,
-  );
+      viewport?.dispatchEvent(new WheelEvent('wheel', { deltaY: 900, bubbles: true }));
+      if (viewport !== null) {
+        viewport.scrollTop = 900;
+      }
+      viewport?.dispatchEvent(new Event('scroll'));
 
-  it.each(OPEN)(
-    '%s keeps the head open',
-    async (name) => {
-      await mount({ name });
-
-      expect(foldOf()).not.toBe('folded');
+      expect(band.hasAttribute('data-head-fold')).toBe(false);
+      expect(band.getAnimations()).toHaveLength(0);
+      expect(band.innerHTML).toBe(before);
     },
     TEST_MS,
   );

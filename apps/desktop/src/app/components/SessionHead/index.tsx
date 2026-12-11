@@ -4,9 +4,7 @@ import { useAppStore } from '../../../store';
 import { captureLocation } from '../../../store/slices/navigation/captureLocation';
 import { isTabView } from '../../../store/slices/navigation/isTabView';
 import { OverviewTitle } from '../../../features/session/components/SessionOverviewPane/OverviewTitle';
-import { FoldedTabPill } from '../../../shared/components/FoldedTabPill';
 import { SessionPageTabs } from '../SessionPageTabs';
-import { useCurrentPage } from '../SessionPageTabs/useCurrentPage';
 import { SessionHeadActions } from './SessionHeadActions';
 import { SessionPageHead } from './SessionPageHead';
 
@@ -27,7 +25,6 @@ export const SessionHead = ({ session }: Props) => {
     }
     return place.view.agentId !== null && place.view.target === null ? 'conversation' : 'page';
   });
-  const { page } = useCurrentPage({ session });
   if (detail !== 'none') {
     return <SessionPageHead session={session} isConversation={detail === 'conversation'} />;
   }
@@ -41,10 +38,9 @@ export const SessionHead = ({ session }: Props) => {
         <PaneTitleRow
           title={<OverviewTitle session={session} />}
           isHeading
-          badge={page === null ? null : <FoldedTabPill label={page.label} />}
           actions={<SessionHeadActions session={session} isDetail={false} />}
         />
-        <div data-head-folds="" className="flex min-w-0 items-center gap-default">
+        <div className="flex min-w-0 items-center gap-default">
           <div className="flex min-w-0 flex-1 flex-col">
             <SessionPageTabs session={session} />
           </div>

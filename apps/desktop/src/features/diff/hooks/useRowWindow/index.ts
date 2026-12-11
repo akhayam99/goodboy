@@ -10,6 +10,8 @@ export type RowWindowMeasure = {
   readonly viewport: number;
 };
 
+const SCROLL_STEP_PX = 120;
+
 type TrackedRefParams = {
   readonly onElement: (element: HTMLDivElement | null) => void;
 };
@@ -38,7 +40,7 @@ export const useRowWindow = ({ isWindowed }: Params): RowWindowMeasure => {
       return;
     }
     const measure = () => {
-      setScrollTop(element.scrollTop);
+      setScrollTop(Math.floor(element.scrollTop / SCROLL_STEP_PX) * SCROLL_STEP_PX);
       setViewport(element.clientHeight);
     };
     measure();

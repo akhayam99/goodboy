@@ -181,7 +181,6 @@ describe('PaneShell', () => {
     expect(meta.className).toContain('truncate');
     expect(meta.className).toContain('min-h-4');
     expect(meta.className.split(' ')).not.toContain('h-4');
-    expect(meta.hasAttribute('data-head-folds')).toBe(true);
   });
 
   it('renders a banner handed down by the page as the first body block, once', () => {

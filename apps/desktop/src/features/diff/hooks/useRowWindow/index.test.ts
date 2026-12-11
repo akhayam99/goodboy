@@ -26,7 +26,7 @@ describe('the row window of a scroll viewport', () => {
       result.current.viewportRef.current = first;
     });
     scrollTo({ element: first, top: 300 });
-    expect(result.current.scrollTop).toBe(300);
+    expect(result.current.scrollTop).toBe(240);
 
     const second = document.createElement('div');
     act(() => {
@@ -34,9 +34,31 @@ describe('the row window of a scroll viewport', () => {
       result.current.viewportRef.current = second;
     });
     scrollTo({ element: second, top: 1500 });
-    expect(result.current.scrollTop).toBe(1500);
+    expect(result.current.scrollTop).toBe(1440);
 
     scrollTo({ element: first, top: 40 });
-    expect(result.current.scrollTop).toBe(1500);
+    expect(result.current.scrollTop).toBe(1440);
+  });
+
+  it('re-renders once per step of scroll, not once per scroll event', () => {
+    let renders = 0;
+    const { result } = renderHook(() => {
+      renders += 1;
+      return useRowWindow({ isWindowed: true });
+    });
+    const element = document.createElement('div');
+    act(() => {
+      result.current.viewportRef.current = element;
+    });
+    const before = renders;
+
+    for (const top of [1, 20, 60, 100, 119]) {
+      scrollTo({ element, top });
+    }
+
+    expect(renders).toBe(before);
+    scrollTo({ element, top: 125 });
+    expect(renders).toBe(before + 1);
+    expect(result.current.scrollTop).toBe(120);
   });
 });

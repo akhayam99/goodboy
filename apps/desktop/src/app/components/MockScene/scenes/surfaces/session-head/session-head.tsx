@@ -1,7 +1,6 @@
 import type { ComponentType } from 'react';
 import { BoardShellScene } from '../../BoardShellScene';
 import { RunPageScene } from '../run-page/RunPageScene';
-import { FoldedHeadScene } from './FoldedHeadScene';
 import { leadHeadFactsOf } from './leadHeadFactsOf';
 import { sessionHeadSeed } from './sessionHeadSeed';
 
@@ -21,40 +20,10 @@ export const SESSION_HEAD_SCENES = {
   'session-head-context': () => <BoardShellScene afterSeed={CONTEXT} isSessionOpen />,
   'session-head-branch': () => <BoardShellScene afterSeed={BRANCH} isSessionOpen />,
   'session-head-branch-light': () => <BoardShellScene afterSeed={BRANCH_LIGHT} isSessionOpen />,
-  'session-head-folded-lead': () => (
-    <FoldedHeadScene>
-      <RunPageScene state="working" theme="dark" isLead />
-    </FoldedHeadScene>
-  ),
-  'session-head-folded-lead-light': () => (
-    <FoldedHeadScene>
-      <RunPageScene state="working" theme="light" isLead />
-    </FoldedHeadScene>
-  ),
   'session-head-lead-meta': () => (
     <RunPageScene state="working" theme="dark" isLead extend={leadHeadFactsOf} />
   ),
   'session-head-lead-meta-light': () => (
     <RunPageScene state="working" theme="light" isLead extend={leadHeadFactsOf} />
-  ),
-  'session-head-folded-branch': () => (
-    <FoldedHeadScene>
-      <BoardShellScene afterSeed={BRANCH} isSessionOpen />
-    </FoldedHeadScene>
-  ),
-  'session-head-folded-branch-light': () => (
-    <FoldedHeadScene>
-      <BoardShellScene afterSeed={BRANCH_LIGHT} isSessionOpen />
-    </FoldedHeadScene>
-  ),
-  'session-head-folded-overview': () => (
-    <FoldedHeadScene>
-      <BoardShellScene afterSeed={OVERVIEW} isSessionOpen />
-    </FoldedHeadScene>
-  ),
-  'session-head-folded-overview-light': () => (
-    <FoldedHeadScene>
-      <BoardShellScene afterSeed={OVERVIEW_LIGHT} isSessionOpen />
-    </FoldedHeadScene>
   ),
 } satisfies Readonly<Record<string, ComponentType>>;

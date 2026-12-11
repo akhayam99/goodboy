@@ -1,6 +1,5 @@
-import { useContext, useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { cn } from '../cn';
-import { HeadFoldContext } from '../headFoldContext';
 import { useHeaderReveal } from '../useHeaderReveal';
 import { ClaimedScrollerContext } from '../useHeaderReveal/claimedScrollerContext';
 import { HeaderRevealContext } from '../useHeaderReveal/headerRevealContext';
@@ -36,7 +35,6 @@ export const RevealRegion = ({
   const headerRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const pinnedRef = useRef<HTMLDivElement>(null);
-  const headFold = useContext(HeadFoldContext);
   const reveal = useHeaderReveal({
     regionRef,
     headerRef,
@@ -44,7 +42,6 @@ export const RevealRegion = ({
     pinnedRef,
     resetKey,
     hasLanes,
-    fold: isUnderHead ? headFold : null,
   });
 
   return (
