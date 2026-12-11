@@ -22,7 +22,7 @@ The rail holds no session list and never folds. In a window narrower than 1100 p
 
 #### Find a session
 
-Open **Sessions** in the top bar, or press **⌘B**, to find a session by title or project. [Switch between tasks](switching.md#sessions) covers the list.
+Every open session is in the sidebar, and **⌘K** finds a session by title in any workspace. [Switch between tasks](switching.md#sessions) covers the list.
 
 #### Session pages
 
@@ -106,4 +106,4 @@ Right click a session, agent, run, artifact, pull request, file or message to se
 
 - **Tools rail and grid**: `apps/desktop/src/app/components/ShellToolRail.tsx` draws the five tools in the footer bar through `ToolbarPortal`, and `apps/desktop/src/features/session/components/SessionTools/sessionTools.ts` lists the five tools. `apps/desktop/src/store/slices/drawer/gridAfterOpen.ts` places a new tool, `packages/ui/src/dockLayout.ts` lays out the page, detail, grid and rail, and `apps/desktop/src/features/workspace/hooks/useSessionDockGrid/watchSessionDockGrid.ts` saves and restores the grid per session.
 
-- **Sessions**: `apps/desktop/src/app/components/AppTopBar/index.tsx` mounts `apps/desktop/src/features/workspace/components/SessionsPopover/index.tsx`. Its panel owns title and project filtering, keyboard selection and pin actions.
+- **Sessions**: `apps/desktop/src/app/components/ShellLeft/index.tsx` mounts `apps/desktop/src/features/workspace/components/PinnedSessions/index.tsx` and `apps/desktop/src/features/workspace/components/OpenSessions.tsx`. `apps/desktop/src/store/slices/session-view/openSessionsOf.ts` orders the open list.

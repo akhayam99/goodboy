@@ -4,8 +4,8 @@ import { useShortcut } from '../../../../shared/keyboard/useShortcut';
 import { useSidebarHidden } from '../../../hooks/useSidebarHidden';
 
 export const SidebarToggle = () => {
-  const { isHidden, toggle, show } = useSidebarHidden();
-  useShortcut('sessions.toggle', show, isHidden);
+  const { isHidden, toggle } = useSidebarHidden();
+  useShortcut('sessions.toggle', toggle);
   return (
     <IconButton
       icon={isHidden ? PanelLeftOpen : PanelLeftClose}

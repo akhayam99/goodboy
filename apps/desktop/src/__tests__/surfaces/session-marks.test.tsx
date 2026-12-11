@@ -25,7 +25,7 @@ import { seedSessionMarks } from '../../app/components/MockScene/scenes/testing/
 import { ATTENTION_REASON_META, attentionWordsOf } from '../../features/session/session-stage';
 import { attentionMarkOf } from '../../features/session/attentionMarkOf';
 import { needsYouEntries } from '../../features/palette/sources/needsYouEntries';
-import { SessionsRow } from '../../features/workspace/components/SessionsPopover/SessionsRow';
+import { PinnedSessionRow } from '../../features/workspace/components/PinnedSessions/PinnedSessionRow';
 import { SwitcherRow } from '../../features/workspace/components/SessionSwitcher/SwitcherRow';
 import { SessionHoverCardBody } from '../../features/workspace/components/SessionHoverCard/SessionHoverCardBody';
 import { NeedsYouSessionRow } from '../../app/components/AppTopBar/NowChip/NeedsYouSessionRow';
@@ -118,19 +118,11 @@ describe.each(NEEDS_YOU_REASONS)('every surface says %s the same way', (reason) 
   const tone = ATTENTION_REASON_META[reason].tone;
   const mark = tableMarkOf({ reason });
 
-  it('draws the Sessions row with the words of the table, and a yellow dot when it needs you', () => {
+  it('draws the sidebar session row with the words of the table, and a yellow dot when it needs you', () => {
     const { session, info } = waitingFor({ reason });
     const words = attentionWordsOf({ reason, counts: info });
     const { container } = render(
-      <SessionsRow
-        session={session}
-        optionId="sessions-row"
-        project=""
-        isActive={false}
-        isPinned={false}
-        onOpen={noop}
-        onTogglePin={noop}
-      />,
+      <PinnedSessionRow session={session} isCurrent={false} kind="open" />,
     );
 
     expect(wordsOf(container)).toBe(words);
@@ -195,18 +187,10 @@ describe('a session in the merge queue', () => {
     expect(info.stage).not.toBe('attention');
   });
 
-  it('draws the Sessions row with the queue mark and the merge queue words', () => {
+  it('draws the sidebar session row with the queue mark and the merge queue words', () => {
     const { session } = queuedSession();
     const { container } = render(
-      <SessionsRow
-        session={session}
-        optionId="sessions-row"
-        project=""
-        isActive={false}
-        isPinned={false}
-        onOpen={noop}
-        onTogglePin={noop}
-      />,
+      <PinnedSessionRow session={session} isCurrent={false} kind="open" />,
     );
 
     expect(wordsOf(container)).toBe(words);

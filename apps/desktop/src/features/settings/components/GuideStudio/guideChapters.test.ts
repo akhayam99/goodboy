@@ -289,11 +289,11 @@ describe('the shell chapter', () => {
     expect(rail).not.toContain('Monitoring');
   });
 
-  it('says where the sessions went and when the one-time card closes', () => {
+  it('says the sidebar lists the sessions and which key shows it', () => {
     const sessions = pointOf('shell', 'Sessions');
-    expect(sessions).toContain('where they moved');
+    expect(sessions).toContain('Pinned and Sessions');
     expect(sessions).toContain(shortcutGlyphs('sessions.toggle'));
-    expect(sessions).toContain('closes the first time you open Sessions');
+    expect(sessions).not.toContain('moved');
   });
 
   it('lists every page of the session pages by its registry label', () => {

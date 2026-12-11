@@ -106,11 +106,20 @@ it keeps only its foot ([shell.md](shell.md#the-sidebar-foot)).
    `meaning` in `destinations.ts`; `RAIL_ORDER` there fixes the order and
    `ShellLeft/columnDoors.ts` reads it. There is no New row: New session is in the
    top bar.
-3. **Pinned** (`PinnedSessions`): the pinned sessions of the workspace, at most five
-   (`PINNED_SHOWN_LIMIT`), each a `PinnedRow` with its status mark and a readable
-   title. The session you have open and have not pinned stands last as a guest row.
-   The last row is Sessions (`N more`, or `All sessions`), which opens the full list.
-4. **The foot**: Accounts, Settings (⌘,), Update while one waits, and the profile row.
+3. **Pinned** (`PinnedSessions`): the pinned sessions of the workspace, each a
+   `PinnedRow` with its status mark and a readable title. The section is absent while
+   nothing is pinned, and past a bounded height it scrolls (`SidebarSection` with
+   `scroll="cap"`).
+4. **Sessions** (`OpenSessions`): the sessions of the workspace that are not archived
+   and not pinned, newest activity first (`openSessionsOf`), as the same
+   `PinnedSessionRow`, so a click, Option click and drag behave as in Pinned. The
+   session you have open is lit here, and a pinned session is never repeated. This is
+   the one scroll region of the sidebar (`SidebarSection` with `scroll="fill"`, on
+   `ScrollFade`): the foot stays in view. Only the rows in view and a few beside them
+   are drawn (`useRowWindow`, 34px a row), so hundreds of sessions cost the rows you
+   see, and the row you focus stays drawn with the ones around it. The arrow keys move
+   across the places, both sections and the foot. Archived sessions stay on the Board.
+5. **The foot**: Accounts, Settings (⌘,), Update while one waits, and the profile row.
 
 Each row is an icon and its name. Its tooltip is the name and the one-sentence
 `meaning` of the place ("Chat. Ask about the workspace without starting a session.").

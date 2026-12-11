@@ -77,7 +77,7 @@ const itemsOf = (): ReadonlyArray<string> =>
 
 describe('the sidebar replaces the places rail', () => {
   it.each(['r4-column-dark', 'r4-column-light'] as const)(
-    '%s draws the workspace, the places, Pinned and the foot in one 232px sidebar, with no tile rail',
+    '%s draws the workspace, the places, the sessions and the foot in one 232px sidebar, with no tile rail',
     async (name) => {
       await mount({ name });
 
@@ -90,13 +90,14 @@ describe('the sidebar replaces the places rail', () => {
           'inbox',
           'chat',
           'calendar',
-          'sessions',
           'connections',
           'settings',
           'profile',
         ]),
       );
       expect(itemsOf()).not.toContain('new');
+      expect(itemsOf()).not.toContain('sessions');
+      within(rail()).getByRole('group', { name: 'Sessions' });
       expect(within(rail()).queryByRole('button', { name: /Monitoring|Terminal/ })).toBeNull();
       expect(document.querySelector('[data-fold]')).toBeNull();
     },

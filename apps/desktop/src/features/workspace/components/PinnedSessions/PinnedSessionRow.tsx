@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { PinnedRow, usePaneDrag, type StatusMarkSpec } from '@goodboy/ui';
 import { brandId, type Session, type SessionId } from '@goodboy/types';
 import { sessionPlace, useAppStore } from '../../../../store';
@@ -7,15 +8,15 @@ import { selectStageTree } from '../../../../shared/navigation/selectStageTree';
 import { stagePlaceOf } from '../../../../store/slices/shellStage/stagePlaceOf';
 import { stagePlaceWordsOf } from '../../../../store/slices/shellStage/stagePlaceWordsOf';
 import { useSessionRowFacts } from '../../hooks/useSessionRowFacts';
-import { switcherDotOf } from '../SessionsPopover/switcherDotOf';
+import { switcherDotOf } from './switcherDotOf';
 
 type Props = {
   readonly session: Session;
   readonly isCurrent: boolean;
-  readonly isGuest: boolean;
+  readonly kind: 'pinned' | 'open';
 };
 
-export const PinnedSessionRow = ({ session, isCurrent, isGuest }: Props) => {
+const PinnedSessionRowView = ({ session, isCurrent, kind }: Props) => {
   const navigate = useAppStore((state) => state.navigate);
   const drag = usePaneDrag();
   const tree = useAppStore((state) => selectStageTree({ state }));
@@ -36,7 +37,7 @@ export const PinnedSessionRow = ({ session, isCurrent, isGuest }: Props) => {
       tooltip={plainTitle}
       {...(place !== null && { ariaLabel: `${plainTitle}, ${stagePlaceWordsOf({ place })}` })}
       isCurrent={isCurrent}
-      isGuest={isGuest}
+      kind={kind}
       isOnStage={isOnStage}
       place={place}
       onSelect={() => navigate({ to: sessionPlace({ sessionId }) })}
@@ -45,3 +46,5 @@ export const PinnedSessionRow = ({ session, isCurrent, isGuest }: Props) => {
     />
   );
 };
+
+export const PinnedSessionRow = memo(PinnedSessionRowView);

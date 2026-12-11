@@ -6,7 +6,6 @@ import { SETTING_SIDEBAR_HIDDEN } from '../../../features/settings/settings';
 type Hidden = {
   readonly isHidden: boolean;
   readonly toggle: () => void;
-  readonly show: () => void;
 };
 
 type SaveParams = {
@@ -27,6 +26,5 @@ const saveSidebarHidden = ({ value }: SaveParams): void => {
 export const useSidebarHidden = (): Hidden => {
   const isHidden = useAppStore((state) => state.settings[SETTING_SIDEBAR_HIDDEN] === '1');
   const toggle = useCallback(() => saveSidebarHidden({ value: isHidden ? '0' : '1' }), [isHidden]);
-  const show = useCallback(() => saveSidebarHidden({ value: '0' }), []);
-  return { isHidden, toggle, show };
+  return { isHidden, toggle };
 };

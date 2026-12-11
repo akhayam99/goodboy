@@ -3,9 +3,7 @@ import { SidebarSection } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { useCurrentSession, useSessions } from '../../../../store';
 import { usePinnedSessionIds } from '../../../../store/slices/session-pins/selectors';
-import { SessionsPopover } from '../SessionsPopover';
 import { PinnedSessionRow } from './PinnedSessionRow';
-import { pinnedShownOf } from './pinnedShownOf';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -20,21 +18,19 @@ export const PinnedSessions = ({ workspaceId, isInSession }: Props) => {
     () => pinnedIds.flatMap((id) => sessions.filter((session) => session.id === id)),
     [pinnedIds, sessions],
   );
-  const { shown, hiddenCount } = pinnedShownOf({
-    pinned,
-    current: isInSession ? current : null,
-  });
+  if (pinned.length === 0) {
+    return null;
+  }
   return (
-    <SidebarSection label="Pinned">
-      {shown.map((entry) => (
+    <SidebarSection label="Pinned" scroll="cap">
+      {pinned.map((session) => (
         <PinnedSessionRow
-          key={entry.session.id}
-          session={entry.session}
-          isCurrent={isInSession && current?.id === entry.session.id}
-          isGuest={entry.isGuest}
+          key={session.id}
+          session={session}
+          isCurrent={isInSession && current?.id === session.id}
+          kind="pinned"
         />
       ))}
-      <SessionsPopover moreCount={hiddenCount} />
     </SidebarSection>
   );
 };

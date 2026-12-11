@@ -1,6 +1,11 @@
 import { useContext, useEffect, useState } from 'react';
 import { cn } from '../cn';
+import { ICON_SIZE } from '../iconSize';
+import { UserRound } from '../icons';
+import { initialsOf } from '../initialsOf';
 import { personHueOf } from '../personHueOf';
+import { personToneOf } from '../personToneOf';
+import { tintClasses } from '../tint';
 import { RemoteImageAvatarLoaderContext } from './RemoteImage/loaderContext';
 
 type AvatarSize = 'xs' | 'sm' | 'md';
@@ -10,6 +15,8 @@ type Props = {
   readonly alt: string;
   readonly size?: AvatarSize;
   readonly initialsSource?: string;
+  readonly initialsCount?: 1 | 2;
+  readonly look?: 'hue' | 'tone';
 };
 
 type Result = {
@@ -29,7 +36,23 @@ const FALLBACK_TEXT_CLASS: Record<AvatarSize, string> = {
   md: 'text-meta',
 };
 
-export const Avatar = ({ url, alt, size = 'sm', initialsSource = alt }: Props) => {
+const MONOGRAM_CLASS =
+  'inline-flex shrink-0 items-center justify-center rounded-full font-semibold';
+
+const GLYPH_SIZE: Record<AvatarSize, number> = {
+  xs: ICON_SIZE.mark,
+  sm: ICON_SIZE.row,
+  md: ICON_SIZE.control,
+};
+
+export const Avatar = ({
+  url,
+  alt,
+  size = 'sm',
+  initialsSource = alt,
+  initialsCount = 1,
+  look = 'hue',
+}: Props) => {
   const load = useContext(RemoteImageAvatarLoaderContext);
   const [result, setResult] = useState<Result | null>(null);
   const address = url ?? '';
@@ -59,7 +82,27 @@ export const Avatar = ({ url, alt, size = 'sm', initialsSource = alt }: Props) =
   const dataUri = result != null && result.url === address ? result.dataUri : null;
 
   if (dataUri == null) {
-    const initial = initialsSource.slice(0, 1).toUpperCase();
+    const initials = initialsOf({ name: initialsSource, count: initialsCount });
+    if (look === 'tone') {
+      const tinted = tintClasses(
+        initials === '' ? 'neutral' : personToneOf({ name: initialsSource }),
+      );
+      return (
+        <span
+          aria-hidden
+          data-avatar="tone"
+          className={cn(
+            MONOGRAM_CLASS,
+            tinted.bg,
+            tinted.text,
+            dimension,
+            FALLBACK_TEXT_CLASS[size],
+          )}
+        >
+          {initials === '' ? <UserRound size={GLYPH_SIZE[size]} aria-hidden /> : initials}
+        </span>
+      );
+    }
     const hue = personHueOf({ login: initialsSource });
     return (
       <span
@@ -68,13 +111,9 @@ export const Avatar = ({ url, alt, size = 'sm', initialsSource = alt }: Props) =
           backgroundColor: `oklch(0.92 0.04 ${hue})`,
           color: `oklch(0.38 0.09 ${hue})`,
         }}
-        className={cn(
-          'inline-flex shrink-0 items-center justify-center rounded-full font-semibold',
-          dimension,
-          FALLBACK_TEXT_CLASS[size],
-        )}
+        className={cn(MONOGRAM_CLASS, dimension, FALLBACK_TEXT_CLASS[size])}
       >
-        {initial !== '' ? initial : '?'}
+        {initials !== '' ? initials : '?'}
       </span>
     );
   }

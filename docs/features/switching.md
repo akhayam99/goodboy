@@ -4,15 +4,12 @@ Move between the tasks of a workspace without losing your place, and see from an
 
 ### Sessions
 
-**Sessions** in the top bar lists the workspace's sessions from any screen, and **⌘B** opens and closes it.
+The sidebar lists the workspace's sessions on every screen. **Pinned** sessions come first, then **Sessions**: the others, the newest activity first. A session you pinned is not listed twice, and the list scrolls on its own while Settings and your name stay in view. **⌘B** shows or hides the sidebar.
 
-The list starts with a search field, then groups the sessions as **Pinned** first, then **Needs you**, **Running**, **In review** and **Building**.
-
-- A row that needs you has a yellow dot, a running row has a blue one, and a broken row keeps its red mark. **Sessions** itself has no dot, because the number on **Board** is the one place that counts what needs you.
-- Each row counts what waits on you in that session.
-- When an agent is working in a session, the row says what it's doing in place of the project, with the same line as its Board card.
-
-Type to narrow by title or project, move with the arrows and press **Enter** to open a row on its Overview. Click a pin to move a row in or out of **Pinned**. **Open Board** at the foot opens the Board, including the finished sessions.
+- A row that needs you has a yellow dot, a running row has a blue one, and a broken row keeps its red mark. The number on **Board** is the one place that counts what needs you.
+- Click a row to open it on its Overview, Option-click to open it beside the one you are in, or drag it into the stage.
+- Press the arrow keys to move through the places, the pinned sessions, the open ones and the foot.
+- To search by title, press **⌘K**. Archived sessions are on the Board.
 
 #### Keys for places
 
@@ -23,14 +20,14 @@ Type to narrow by title or project, move with the arrows and press **Enter** to 
 
 #### Move between sessions
 
-- **⌘⇧[** and **⌘⇧]** go to the previous and next session, in the order of the list.
+- **⌘⇧[** and **⌘⇧]** go to the previous and next session, pinned first, then by state.
 - **Control+Tab** flips through recent sessions without the list.
 - The funnel in the Board header sorts, groups and filters the sessions of the board.
 - You can pick several sessions and archive, restore or delete them on the Board: see [the board](board.md#bulk-select).
 
 ### Pin a session to keep it at the top
 
-Keep the sessions you return to at the top of the list. The pin on a row of the Sessions list, or **Pin session** in the session's action menu, moves the session to a **Pinned** group that ignores sort and filters. **Unpin session** puts it back. Pinned sessions keep their order on the Board.
+Keep the sessions you return to at the top of the sidebar. **Pin session** in the session's action menu, or in **⌘K**, moves the session to the **Pinned** section of the sidebar, which ignores sort and filters. **Unpin session** puts it back. Pinned sessions keep their order on the Board.
 
 ### Open sessions side by side
 

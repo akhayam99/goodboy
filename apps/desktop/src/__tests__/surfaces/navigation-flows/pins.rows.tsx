@@ -99,8 +99,13 @@ export const pinsBridge = (command: string, args?: BridgeArgs): Promise<unknown>
   return bridge(command, args);
 };
 
-const sessionsList = (): HTMLElement | null =>
-  document.querySelector<HTMLElement>('[role="listbox"][aria-label="Sessions"]');
+const sidebar = (): HTMLElement => {
+  const rail = document.querySelector<HTMLElement>('nav[data-shell-rail]');
+  if (rail === null) {
+    throw new Error('the sidebar is not on screen');
+  }
+  return rail;
+};
 
 const idOfRow = (row: Element): string => {
   const text = row.textContent ?? '';
@@ -111,26 +116,8 @@ const idOfRow = (row: Element): string => {
   return session?.id ?? '';
 };
 
-const rowIds = (): ReadonlyArray<string> => {
-  const list = sessionsList();
-  return list === null ? [] : Array.from(list.querySelectorAll('[role="option"]'), idOfRow);
-};
-
-const openSessions = async (): Promise<void> => {
-  if (sessionsList() !== null) {
-    return;
-  }
-  fireEvent.click(screen.getByRole('button', { name: 'Sessions' }));
-  await settle();
-};
-
-const closeSessions = async (): Promise<void> => {
-  if (sessionsList() === null) {
-    return;
-  }
-  fireEvent.click(screen.getByRole('button', { name: 'Sessions' }));
-  await settle();
-};
+const rowIds = (): ReadonlyArray<string> =>
+  Array.from(sidebar().querySelectorAll('[data-session-row]'), idOfRow);
 
 const cardOf = (sessionId: string): HTMLElement => {
   const card = document.querySelector<HTMLElement>(`article[data-select-id="${sessionId}"]`);
@@ -140,16 +127,7 @@ const cardOf = (sessionId: string): HTMLElement => {
   return card;
 };
 
-const shownList = (): HTMLElement => {
-  const list = sessionsList();
-  if (list === null) {
-    throw new Error('Sessions is not open');
-  }
-  return list;
-};
-
 const onBoard = async (): Promise<void> => {
-  await closeSessions();
   if (document.querySelector('article[data-select-id]') !== null) {
     return;
   }
@@ -187,23 +165,21 @@ const chooseFromRowMenu = async ({
 };
 
 const expectPinnedOnTop = async ({ sessionId }: { readonly sessionId: string }): Promise<void> => {
-  await openSessions();
   await waitFor(() => {
     expect(pinnedIds()).toContain(sessionId);
     expect(rowIds()[0]).toBe(sessionId);
-    within(shownList()).getByText('Pinned');
+    within(sidebar()).getByRole('group', { name: 'Pinned' });
   }, WAIT);
 };
 
 const pinThroughTheStore = async ({ sessionId }: { readonly sessionId: string }): Promise<void> => {
   await useAppStore.getState().pinSession(sessionId as SessionId);
-  await openSessions();
   await waitFor(() => expect(rowIds()[0]).toBe(sessionId), WAIT);
 };
 
 export const PIN_ROWS: ReadonlyArray<Row> = [
   {
-    name: 'pins: Pin session from the card menu moves the session to Pinned at the top of Sessions',
+    name: 'pins: Pin session from the card menu moves the session to Pinned at the top of the sidebar',
     covers: ['row menu: Pin session'],
     open: async (ctx) => {
       const target = otherSessionId(ctx.sessionId);
@@ -227,36 +203,35 @@ export const PIN_ROWS: ReadonlyArray<Row> = [
     lands: async (ctx) => expectPinnedOnTop({ sessionId: ctx.sessionId }),
   },
   {
-    name: 'palette verb: Unpin session moves the session back into the list',
+    name: 'palette verb: Unpin session moves the session back into the open list',
     covers: ['palette:Unpin session'],
     open: async (ctx) => {
-      await openSessions();
+      await settle();
       orderBefore = rowIds();
       await pinThroughTheStore({ sessionId: ctx.sessionId });
-      within(shownList()).getByText('Pinned');
-      await closeSessions();
+      within(sidebar()).getByRole('group', { name: 'Pinned' });
       await openPalette(/^Unpin session$/, 'unpin session');
     },
     lands: async (ctx) => {
       await waitFor(() => expect(pinnedIds()).not.toContain(ctx.sessionId), WAIT);
-      await openSessions();
-      await waitFor(() => expect(within(shownList()).queryByText('Pinned')).toBeNull(), WAIT);
+      await waitFor(
+        () => expect(within(sidebar()).queryByRole('group', { name: 'Pinned' })).toBeNull(),
+        WAIT,
+      );
       expect(rowIds()).toEqual(orderBefore);
     },
   },
   {
-    name: 'pins: archiving a pinned session takes it off the list and Undo brings it back under Pinned',
+    name: 'pins: archiving a pinned session takes it off the sidebar and Undo brings it back under Pinned',
     covers: ['row menu: Archive', 'toast: Undo'],
     open: async (ctx) => {
       const target = otherSessionId(ctx.sessionId);
       await pinThroughTheStore({ sessionId: target });
       isMountlessArchive = true;
       await chooseFromRowMenu({ sessionId: target, label: /^Archive/ });
-      await openSessions();
       await waitFor(() => expect(rowIds()).not.toContain(target), WAIT);
-      expect(within(shownList()).queryByText('Pinned')).toBeNull();
+      expect(within(sidebar()).queryByRole('group', { name: 'Pinned' })).toBeNull();
       expect(pinnedIds()).toContain(target);
-      await closeSessions();
       fireEvent.click(await screen.findByRole('button', { name: 'Undo' }, WAIT));
       await settle();
       targetId = target;

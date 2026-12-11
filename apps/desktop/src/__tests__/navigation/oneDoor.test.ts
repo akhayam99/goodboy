@@ -7,10 +7,11 @@ const SRC = join(__dirname, '..', '..');
 const SCANNED_ROOTS = ['features', 'app', 'shared'];
 const RAIL_ROOT = join(SRC, 'app', 'components', 'ShellLeft');
 const SESSION_RAIL_ROOT = join(SRC, 'app', 'components', 'SessionRail');
-const SESSIONS_ROOT = join(SRC, 'features', 'workspace', 'components', 'SessionsPopover');
+const OPEN_SESSIONS_FILE = join(SRC, 'features', 'workspace', 'components', 'OpenSessions.tsx');
+const PINNED_ROOT = join(SRC, 'features', 'workspace', 'components', 'PinnedSessions');
 const BELL_ROOT = join(SRC, 'features', 'notifications', 'components', 'NotificationCenter');
 const TOP_BAR_ROOT = join(SRC, 'app', 'components', 'AppTopBar');
-const SIGN_ROOTS = [RAIL_ROOT, SESSION_RAIL_ROOT, SESSIONS_ROOT, BELL_ROOT, TOP_BAR_ROOT];
+const SIGN_ROOTS = [RAIL_ROOT, SESSION_RAIL_ROOT, PINNED_ROOT, BELL_ROOT, TOP_BAR_ROOT];
 const SESSION_RAIL_PREFIX = 'app/components/SessionRail/';
 
 const SHOWN_ROWS: ReadonlySet<string> = new Set([
@@ -54,10 +55,12 @@ describe('one selected sign across the navigation surfaces', () => {
     path: pathOf(path),
     source: readFileSync(path, 'utf8'),
   }));
-  const signSources = SIGN_ROOTS.flatMap((root) => walk(root)).map((path) => ({
-    path: pathOf(path),
-    source: readFileSync(path, 'utf8'),
-  }));
+  const signSources = [...SIGN_ROOTS.flatMap((root) => walk(root)), OPEN_SESSIONS_FILE].map(
+    (path) => ({
+      path: pathOf(path),
+      source: readFileSync(path, 'utf8'),
+    }),
+  );
 
   const marksOf = () =>
     signSources.flatMap(({ path, source }) =>

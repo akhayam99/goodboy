@@ -185,7 +185,7 @@ accessible label. The tones keep one meaning:
   slash (`closed`).
 
 A Bitbucket session wears the same marks: its commit statuses and reviewers
-feed the same table. Sessions in the top bar is the one exception to the mark:
+feed the same table. The sidebar session rows are the one exception to the mark:
 a row that needs you draws an amber `dot` and a running row a blue one, while a
 red `failed` mark stays (`switcherDotOf`).
 

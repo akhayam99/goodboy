@@ -182,7 +182,7 @@ export const SHORTCUTS = {
   },
   'sessions.toggle': {
     combo: 'cmd+KeyB',
-    label: 'Show or hide Sessions',
+    label: 'Show or hide the sidebar',
     plane: 'app',
     group: 'navigate',
   },

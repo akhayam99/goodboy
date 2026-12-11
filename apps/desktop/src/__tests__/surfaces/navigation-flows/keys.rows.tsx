@@ -400,7 +400,8 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
   }),
   pressRow({
     id: 'sessions.toggle',
-    lands: () => visible('dialog', 'Sessions'),
+    note: 'hides the sidebar, so its toggle now offers to show it',
+    lands: () => visible('button', 'Show the sidebar'),
   }),
   keyRow({
     id: 'innerColumn.toggle',

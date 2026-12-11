@@ -675,14 +675,19 @@ The sidebar is `ShellRail` in its `sidebar` form: one fixed 232px column of rows
 `SidebarSection` (an `Eyebrow`, never a line). The places sit at one gap. An item's
 tooltip is its name and its one-sentence meaning. A pinned session is a `PinnedRow`:
 the `StatusMark` of its state and a readable title that truncates; the open one is
-selected, and an unpinned open one is italic as a guest. The rows draw their hover,
+selected. The same row lists the open sessions under the Sessions section
+(`kind="open"`). `SidebarSection` takes `scroll="cap"` for a bounded list and
+`scroll="fill"` for the one region that takes the room left, on `ScrollFade`. The rows draw their hover,
 selection and motion once, from `SelectableRow`; a feature never adds a transition
 class to them. `places-rail.test.tsx` reads the order and the width in the
 `r4-column-dark` and `r4-column-light` scenes.
 
 The foot of the sidebar is Accounts, Settings, an Update row while one waits, and the
 profile row. The profile row is a `ShellRailItem` with the neutral `CircleUser`
-glyph and the name the user typed, or **Set name**; never initials, never the brand
+glyph and the name the user typed, or **Set name**; with a name the row's `leading`
+is an `Avatar` in its `tone` look: a round tile with one or two uppercase initials
+and a tone chosen from the name (`initialsOf`, `personToneOf`), the neutral person
+glyph while there is no name; never the brand
 mark. It opens a menu with the name field, Guide, What's new, Keyboard shortcuts and
 Report a bug. An unread release adds the `unread` `StatusDot` at its end. The sidebar
 pads its foot by `SHELL_RAIL_FOOT_PX` (`SHELL_GUTTER_PX`, the inset under the
