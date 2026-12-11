@@ -21,6 +21,7 @@ import { BodyNotice } from './BodyNotice';
 import { CommentComposer } from './CommentComposer';
 import { anchorEnd, spotKey, useFileThreads } from '../../hooks/useFileThreads';
 import { CommentThread } from './CommentThread';
+import { SCROLL_WIDTH_SCOPE } from '../../lib/scrollWidthScope';
 import { DiffRows, type LineSelection, type LineSpot } from './DiffRows';
 import { FileHeader } from './FileHeader';
 import type { DiffBodyState, DiffBodyTarget } from './types';
@@ -247,7 +248,10 @@ const DiffFileView = ({
       return null;
     }
     return (
-      <div className="flex flex-col gap-2 font-sans">
+      <div
+        data-slot="diff-block-text"
+        className="flex min-w-0 flex-col gap-2 whitespace-normal font-sans [overflow-wrap:anywhere]"
+      >
         {renderThreads(list)}
         {isComposerHere && comments !== null && composer?.kind === 'line' ? (
           <CommentComposer
@@ -408,7 +412,9 @@ const DiffFileView = ({
             <ScrollFade
               orientation="horizontal"
               className={cn('min-w-0', drag !== null && 'select-none')}
-              viewportClassName={!wrap && layout === 'unified' ? '' : 'overflow-x-hidden'}
+              viewportClassName={
+                !wrap && layout === 'unified' ? SCROLL_WIDTH_SCOPE : 'overflow-x-hidden'
+              }
             >
               <DiffRows
                 file={file}
