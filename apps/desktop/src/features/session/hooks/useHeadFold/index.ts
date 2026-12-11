@@ -3,6 +3,7 @@ import {
   DURATION_BASE_MS,
   DURATION_QUICK_MS,
   canAnimate,
+  flipElements,
   type HeadFold,
   type HeadFoldParams,
 } from '@goodboy/ui';
@@ -26,6 +27,8 @@ type EaseParams = {
 const FOLDED_HEAD_PX = 48;
 
 const FOLD_ATTRIBUTE = 'data-head-fold';
+
+const FLIP_SELECTOR = '[data-head-flip]';
 
 const easeOf = ({ head, isFolded }: EaseParams): string => {
   const token = isFolded ? '--ease-exit' : '--ease-enter';
@@ -53,10 +56,13 @@ export const useHeadFold = ({ headRef }: Params): HeadFold => {
   const roomRef = useRef(0);
   const openHeightRef = useRef(0);
   const moveRef = useRef<Animation | null>(null);
+  const flipsRef = useRef<ReadonlyArray<Animation>>([]);
   useEffect(
     () => () => {
       moveRef.current?.cancel();
       moveRef.current = null;
+      flipsRef.current.forEach((flip) => flip.cancel());
+      flipsRef.current = [];
     },
     [],
   );
@@ -75,10 +81,17 @@ export const useHeadFold = ({ headRef }: Params): HeadFold => {
       const openHeight = openHeightOf();
       moveRef.current?.cancel();
       moveRef.current = null;
+      flipsRef.current.forEach((flip) => flip.cancel());
       if (isFolded) {
         roomRef.current = Math.max(0, openHeight - FOLDED_HEAD_PX);
       }
-      head.setAttribute(FOLD_ATTRIBUTE, isFolded ? 'folded' : 'open');
+      flipsRef.current = flipElements({
+        root: head,
+        selector: FLIP_SELECTOR,
+        change: () => head.setAttribute(FOLD_ATTRIBUTE, isFolded ? 'folded' : 'open'),
+        duration: DURATION_BASE_MS,
+        easing: easeOf({ head, isFolded }),
+      });
       const to = head.offsetHeight;
       openHeightRef.current = isFolded ? openHeight : to;
       const move = moveOf({ head, from, to, isFolded });

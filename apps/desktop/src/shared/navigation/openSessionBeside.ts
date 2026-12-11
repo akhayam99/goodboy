@@ -1,26 +1,16 @@
 import { paneDropRegistry, type PaneSide } from '@goodboy/ui';
-import type { SessionId, WorkspaceId } from '@goodboy/types';
+import type { SessionId } from '@goodboy/types';
 import { sessionPlace, useAppStore } from '../../store';
 import { sessionById } from '../../store/slices/sessions/sessionIndex';
 import type { StageOutcome } from '../../store/slices/shellStage/types';
 import { sessionTitle } from '../utils/sessionTitle';
 import { focusStageSession } from './focusStageSession';
+import { noteStageRefusal } from './noteStageRefusal';
 
 type Params = {
   readonly sessionId: SessionId;
   readonly side?: PaneSide;
   readonly anchorId?: SessionId;
-};
-
-type NoticeParams = {
-  readonly workspaceId: WorkspaceId;
-  readonly sentence: string;
-};
-
-const noticeOf = ({ workspaceId, sentence }: NoticeParams): void => {
-  useAppStore.setState((state) => ({
-    shellStageNotice: { ...state.shellStageNotice, [workspaceId]: sentence },
-  }));
 };
 
 export const openSessionBeside = async ({
@@ -55,7 +45,7 @@ export const openSessionBeside = async ({
     return outcome;
   }
   if (outcome.sentence !== null) {
-    noticeOf({ workspaceId, sentence: outcome.sentence });
+    noteStageRefusal({ workspaceId, sentence: outcome.sentence });
   }
   return outcome;
 };

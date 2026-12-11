@@ -55,12 +55,16 @@ session, a split is a row or a column with weights that add up to 1). Between tw
 `SplitHandle` in an 8px gap, with a 400px minimum width and a 320px minimum height per cell, at
 most three in a row, two in a column and four in all (`PANE_LIMITS`, `paneFitOf`). The pure
 helpers (`paneInsertBeside`, `paneRemove`, `paneSwap`, `paneReplace`, `paneWithWeights`,
-`paneNeighbourOf`) never mutate the tree. A drag from any row starts through `usePaneDrag`, the
-stage registers its cells with `paneDropRegistry`, and `PaneDropGhost` draws the veil, the four
-dashed edge zones, the preview of the half that would open and the chip. An edge splits, a cell
-head swaps, the middle refuses with a sentence (`paneFitSentenceOf` words the other refusals).
-The drag uses the dock's chip surface, escape layer and `SPLIT_DRAG_ATTRIBUTE`, never a second
-engine, and no feature draws its own drop zone.
+`paneNeighbourOf`) never mutate the tree. A drag from any row, or from the head of a placed cell
+(`StageCellGrip`, a button that also moves it with the arrow keys through `moveStageCell`), starts
+through `usePaneDrag`, the stage registers its cells with `paneDropRegistry`, and `PaneDropGhost`
+draws the veil, one `DropSlot` card per spot the model can honour (four sides and a swap per cell,
+`paneSpotsOf` asks the judge, so a spot that would not fit is not drawn), the landing outline and
+the chip. A side splits (top, bottom, left or right), the middle of a cell swaps, and the
+refusals say why (`paneFitSentenceOf`). The zones are measured once at the lift (`PaneDragView.cells`),
+so the cells that make room never move the hit areas. The drag uses the dock's chip surface,
+escape layer and `SPLIT_DRAG_ATTRIBUTE`, never a second engine, and no feature draws its own drop
+zone or its own make-room move.
 
 **One handle sizes every split.** `SplitHandle` is the only resize primitive,
 for columns and for rows. Its `side` names where the panel it sizes sits:
@@ -598,7 +602,7 @@ row sits right after the last block: inside a popover it is the end of the
 popover's content, inside a dialog the end of the body, in a card the last
 child.
 
-There is no footer bar. A form never pins its actions under the content with a
+There is no footer bar for actions. The one footer is window chrome: `AppFooterBar` holds the five tools at the bottom right, full window width, and nothing else. A form never pins its actions under the content with a
 `Divider`, a `border-t`, a `<footer>`, or `PaneShell` `dock`. There is no `PopoverFooter` and no `Dialog` `footer` slot.
 The `footer-cta-bar` rule in
 `apps/desktop/src/__tests__/regressions/forbidden-patterns.test.ts` counts

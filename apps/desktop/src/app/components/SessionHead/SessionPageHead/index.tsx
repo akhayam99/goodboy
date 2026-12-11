@@ -1,6 +1,6 @@
 import { useContext } from 'react';
 import { ChevronRight } from '@goodboy/ui/icons';
-import { ICON_SIZE, PageColumn, PANE_RHYTHM, cn } from '@goodboy/ui';
+import { ICON_SIZE, PAGE_MEASURE, PageColumn, PANE_RHYTHM, cn } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
 import { OverviewTitle } from '../../../../features/session/components/SessionOverviewPane/OverviewTitle';
 import { SessionCrumbs } from '../../../../features/session/components/SessionCrumbs';
@@ -9,6 +9,7 @@ import { SessionHeadActions } from '../SessionHeadActions';
 
 type Props = {
   readonly session: Session;
+  readonly isConversation: boolean;
 };
 
 const FOLDED = {
@@ -21,10 +22,10 @@ const FOLDED = {
   actions: 'group-data-[head-fold=folded]/head:order-3',
 } as const;
 
-export const SessionPageHead = ({ session }: Props) => {
+export const SessionPageHead = ({ session, isConversation }: Props) => {
   const slots = useContext(SessionHeadSlotsContext);
   return (
-    <PageColumn width="column">
+    <PageColumn width={isConversation ? PAGE_MEASURE.agent : 'column'}>
       <header
         data-session-head=""
         data-head-nav="crumbs"
@@ -38,7 +39,11 @@ export const SessionPageHead = ({ session }: Props) => {
             FOLDED.trail,
           )}
         >
-          <div data-session-trail-crumbs="" className={cn('flex min-w-0 flex-1', FOLDED.crumbs)}>
+          <div
+            data-session-trail-crumbs=""
+            data-head-flip=""
+            className={cn('flex min-w-0 flex-1', FOLDED.crumbs)}
+          >
             <SessionCrumbs
               session={session}
               name={<OverviewTitle session={session} isTrail />}
@@ -51,7 +56,7 @@ export const SessionPageHead = ({ session }: Props) => {
             data-head-fold-separator=""
             className={FOLDED.separator}
           />
-          <div className={cn('flex shrink-0 items-center gap-1', FOLDED.actions)}>
+          <div data-head-flip="" className={cn('flex shrink-0 items-center gap-1', FOLDED.actions)}>
             <SessionHeadActions session={session} isDetail />
           </div>
         </div>
@@ -59,6 +64,7 @@ export const SessionPageHead = ({ session }: Props) => {
           <div
             ref={slots.setPage}
             data-session-head-page=""
+            data-head-flip=""
             className={cn('flex min-w-0 flex-col empty:hidden', FOLDED.page)}
           />
         )}

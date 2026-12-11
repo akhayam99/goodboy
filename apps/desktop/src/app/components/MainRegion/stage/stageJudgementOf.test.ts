@@ -33,15 +33,6 @@ describe('what a drop on the stage means', () => {
     expect(judged).toEqual({ isAllowed: true, label: 'Open right' });
   });
 
-  it('refuses the middle of a cell and says how to place it', () => {
-    const judged = stageJudgementOf({
-      ...base,
-      zone: { kind: 'center', anchorId: 'ledger-core', rect: RECT },
-    });
-
-    expect(judged.isAllowed).toBe(false);
-  });
-
   it('refuses a fourth cell in a row at a narrow window', () => {
     const judged = stageJudgementOf({
       ...base,
@@ -88,7 +79,7 @@ describe('what a drop on the stage means', () => {
       ...base,
       tree: null,
       anchorId: null,
-      zone: { kind: 'center', anchorId: 'ledger-core', rect: RECT },
+      zone: { kind: 'swap', targetId: 'ledger-core', rect: RECT },
     });
 
     expect(judged.isAllowed).toBe(true);

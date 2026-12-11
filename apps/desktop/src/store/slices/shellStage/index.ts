@@ -73,6 +73,7 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
     }
     const { before, tree: after } = settled;
     get().undoable({
+      isSilent: true,
       title: headline,
       message,
       conflictMessage: STAGE_UNDO_CONFLICT,
@@ -196,6 +197,7 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
         failureTitle: "Couldn't move the pane",
         change: stageChanges.move({ sessionId, side, refusal }),
       });
+      offerUndo({ workspaceId, headline: 'Moved the pane', message: '', settled: result.settled });
       return stageOutcomeOf({ settled: result.settled, refusal });
     },
     reconcileShellStage: async ({ workspaceId, liveIds }) => {

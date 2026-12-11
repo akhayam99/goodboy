@@ -28,9 +28,6 @@ export const dropOnStage = async ({ request }: Params): Promise<void> => {
     });
     return;
   }
-  if (zone.kind === 'center') {
-    return;
-  }
   const tree = state.shellStage[workspaceId] ?? null;
   const isOnStage = tree !== null && paneLeavesOf({ tree }).some((leaf) => leaf.id === request.id);
   const target = brandId<SessionId>({ value: zone.targetId });

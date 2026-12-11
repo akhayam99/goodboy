@@ -47,6 +47,7 @@ export const markCaptureDone = ({ set, get }: SliceDeps) => {
     const doneAt = result.value;
     replaceCaptureEntry({ set, workspaceId, entryId, patch: { doneAt } });
     get().undoable({
+      isSilent: true,
       message: 'Marked done',
       conflictMessage: 'This line changed. Nothing changed.',
       undo: async () => {

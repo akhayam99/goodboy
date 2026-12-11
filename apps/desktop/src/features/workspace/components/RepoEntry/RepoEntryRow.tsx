@@ -134,6 +134,7 @@ export const RepoEntryRow = ({
             aria-expanded={isOpen}
             aria-controls={detailId}
             aria-label={project.name}
+            data-repo-nav=""
             onClick={onToggle}
             className={cn(
               'flex min-w-0 flex-1 items-center gap-1 rounded-sm text-left text-ui',

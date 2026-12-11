@@ -10,11 +10,22 @@ export type PaneDropRequest = {
   readonly zone: PaneZone;
 };
 
+export type PaneLanding = {
+  readonly id: string;
+  readonly rect: PaneRect;
+};
+
+type ElementParams = {
+  readonly id: string;
+};
+
 export type PaneDropTarget = {
   readonly cells: () => ReadonlyArray<PaneCellBox>;
   readonly stage: () => PaneRect | null;
   readonly judge: (params: PaneDropRequest) => PaneJudgement;
-  readonly onDrop: (params: PaneDropRequest) => void;
+  readonly landing: (params: PaneDropRequest) => ReadonlyArray<PaneLanding> | null;
+  readonly element: (params: ElementParams) => HTMLElement | null;
+  readonly onDrop: (params: PaneDropRequest) => void | Promise<unknown>;
 };
 
 type RegisterParams = {

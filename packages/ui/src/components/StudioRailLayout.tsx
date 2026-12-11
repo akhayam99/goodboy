@@ -210,6 +210,7 @@ export const StudioRailLayout = ({
               ariaLabel={`Resize ${railLabel.toLowerCase()}`}
               onActivityChange={setActivity}
               shouldDrawEdge={isPage}
+              isEdgeAlwaysShown={isPage}
             />
           </div>
         </aside>

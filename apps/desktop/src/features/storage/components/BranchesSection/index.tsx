@@ -6,7 +6,7 @@ import { useAppStore } from '../../../../store';
 import { repoDeletesMergedBranches } from '../../../../store/slices/branch-cleanup/repoDeletesMergedBranches';
 import { useToast } from '../../../../shared/components/Toast';
 import { useListSelection } from '../../../../shared/hooks/useListSelection';
-import { branchCount, deletedNotice } from '../../branches/branchCopy';
+import { deletedNotice } from '../../branches/branchCopy';
 import type { BranchScope } from '../../branches/branchScope';
 import { classifyBranchScan } from '../../branches/classifyBranchScan';
 import {
@@ -152,7 +152,6 @@ export const BranchesSection = ({ scope }: Props) => {
   const undo = async (deleted: ReadonlyArray<DeletedBranch>) => {
     try {
       await restoreDeletedBranches({ ids: deleted.map((entry) => entry.id) });
-      showToast({ kind: 'success', message: `Restored ${branchCount(deleted.length)}.` });
     } catch (error) {
       void reportError({ recovery: CHECK_STATE, title: "Couldn't restore the branches", error });
     }

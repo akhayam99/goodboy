@@ -193,7 +193,7 @@ A workspace keeps your folders together, and one session can work across several
 - **Workspace with several folders**: Keep your repos together as one workspace, and let one session work across several of them.
 - **Worktrees**: Let agents edit in parallel without touching your checkout.
 - **New worktrees start usable**: A new worktree is a clean checkout, so the folder settings carry what it lacks.
-- **Repo status across folders**: See which repos have something to pull, right next to the workspace switcher.
+- **Repo status across folders**: See which repos have something to pull, in the workspace switcher at the top of the sidebar.
 - **Monitoring**: See what runs on this Mac, grouped by session, and stop what you don't need.
 
 [More on workspaces and folders](docs/features/workspace.md)

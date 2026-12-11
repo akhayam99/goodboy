@@ -54,7 +54,6 @@ export const RecentlyDeletedBranches = ({ scope }: Props) => {
     try {
       await forgetDeletedBranches({ ids: [entry.id] });
       setConfirmId(null);
-      showToast({ kind: 'success', message: `Deleted ${entry.branch} permanently.` });
     } catch (error) {
       void reportError({ recovery: CHECK_STATE, title: "Couldn't delete the branch", error });
     } finally {

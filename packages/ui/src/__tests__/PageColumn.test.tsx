@@ -59,27 +59,8 @@ describe('PageColumn', () => {
     expect(classes).not.toContain('max-w-[var(--column-frame)]');
   });
 
-  it('sits a reading column on the column edges and caps each child at the prose measure', () => {
-    render(
-      <PageColumn width="reading">
-        <p>Transcript</p>
-      </PageColumn>,
-    );
-    const classes = classesOf('Transcript');
-
-    expect(classes).toEqual(
-      expect.arrayContaining([
-        'mx-auto',
-        'w-full',
-        'max-w-[var(--column-frame)]',
-        '*:max-w-[var(--measure)]',
-        'px-inset',
-      ]),
-    );
-  });
-
-  it('centres column, reading and measure, leaves full on the pane edges, one gutter everywhere', () => {
-    const widths: ReadonlyArray<PageColumnWidth> = ['column', 'reading', 'measure', 'full'];
+  it('centres column and measure, leaves full on the pane edges, one gutter everywhere', () => {
+    const widths: ReadonlyArray<PageColumnWidth> = ['column', 'measure', 'full'];
     render(
       <>
         {widths.map((width) => (
@@ -98,7 +79,6 @@ describe('PageColumn', () => {
 
     expect(new Set(gutters)).toEqual(new Set(['@max-[720px]:px-4 px-inset']));
     expect(classesOf('edge column')).toContain('mx-auto');
-    expect(classesOf('edge reading')).toContain('mx-auto');
     expect(classesOf('edge measure')).toContain('mx-auto');
     expect(classesOf('edge full')).not.toContain('mx-auto');
   });

@@ -29,6 +29,7 @@ const viewOf = (hoverId: string | null): DockDragView => ({
   x: 0,
   y: 0,
   zones: ZONES,
+  panes: [],
   hoverId,
   names: {},
   ghost: null,

@@ -21,9 +21,6 @@ export const selectionSummary = ({ picks }: PicksParams): string => {
   return `${picks.length} selected from ${sourceOf({ picks })}`;
 };
 
-export const importedToast = ({ picks }: PicksParams): string =>
-  `Imported ${countNoun({ count: picks.length, one: 'workflow' })} from ${sourceOf({ picks })}`;
-
 type CountParams = {
   readonly workflows: number;
   readonly workspaces: number;

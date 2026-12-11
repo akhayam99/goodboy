@@ -10,11 +10,10 @@ import {
   useDropdown,
 } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
-import { useToast } from '../../../../../shared/components/Toast';
 
 import { useWorkflowImport } from '../../WorkflowsPanel/useWorkflowImport';
 import { ImportGroupSection } from './ImportGroupSection';
-import { catalogCount, importedToast, selectionSummary } from './importCopy';
+import { catalogCount, selectionSummary } from './importCopy';
 import { NAMES } from '../../../../../shared/utils/names';
 
 export type ImportTriggerParams = {
@@ -51,7 +50,6 @@ export const ImportPopover = ({ workspaceId, takenNames, renderTrigger = importB
     width: 'w-[40rem] max-w-[calc(100vw-2rem)]',
   });
   const importer = useWorkflowImport({ workspaceId });
-  const { showToast } = useToast();
   const [query, setQuery] = useState('');
   const needle = query.trim().toLowerCase();
 
@@ -84,7 +82,6 @@ export const ImportPopover = ({ workspaceId, takenNames, renderTrigger = importB
       return;
     }
     dropdown.close();
-    showToast({ kind: 'success', message: importedToast({ picks: imported }) });
   };
 
   const emptyText =

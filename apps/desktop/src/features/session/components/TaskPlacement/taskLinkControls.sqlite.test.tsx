@@ -196,7 +196,7 @@ describe('task link controls', () => {
     expect(screen.queryByRole('button', { name: /^Unlink/ })).toBeNull();
   });
 
-  it('unlinks from the row menu without a confirmation and restores from the toast', async () => {
+  it('unlinks from the row menu without a confirmation or a toast and restores with the keyboard undo', async () => {
     await seed();
     renderRow();
     const menu = openRowMenu();
@@ -205,14 +205,15 @@ describe('task link controls', () => {
     });
     expect(await storedLinks()).toEqual([]);
     expect(screen.queryByRole('dialog')).toBeNull();
-    screen.getByText('Unlinked HBL-412');
+    expect(screen.queryByText('Unlinked HBL-412')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+      await useAppStore.getState().undoLastOperation();
     });
     expect(await storedLinks()).toHaveLength(3);
   });
 
-  it('moves a sole branch placement to the session from Move to and says the task is back', async () => {
+  it('moves a sole branch placement to the session from Move to without a toast', async () => {
     await useAppStore.getState().linkSessionExternalTask(SESSION_ID, TASK);
     renderRow({ task: TASK, branches: [TASK.branch ?? ''] });
     const menu = openRowMenu();
@@ -222,9 +223,10 @@ describe('task link controls', () => {
       fireEvent.click(within(choices).getByRole('menuitemradio', { name: /This session/ }));
     });
     expect(await storedLinks()).toEqual([{ scope: 'session', branch: TASK.branch }]);
-    screen.getByText('HBL-412 is on the session again');
+    expect(screen.queryByText('HBL-412 is on the session again')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+      await useAppStore.getState().undoLastOperation();
     });
     expect(await storedLinks()).toEqual([{ scope: 'branch', branch: TASK.branch }]);
   });
@@ -243,7 +245,12 @@ describe('task link controls', () => {
       fireEvent.click(within(menu).getByRole('menuitem', { name: 'Remove from this branch' }));
     });
     expect(await storedLinks()).toEqual([{ scope: 'branch', branch: 'hl/notify-retry' }]);
-    screen.getByText(`HBL-412 is off payments-api / ${TASK.branch}`);
+    expect(screen.queryByText(`HBL-412 is off payments-api / ${TASK.branch}`)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+    await act(async () => {
+      await useAppStore.getState().undoLastOperation();
+    });
+    expect(await storedLinks()).toHaveLength(2);
   });
 
   it('shows branch placement as a visible action and moves a session task onto that branch', async () => {

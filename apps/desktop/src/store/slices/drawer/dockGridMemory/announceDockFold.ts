@@ -20,6 +20,7 @@ export const announceDockFold = ({ get }: SliceDeps) => {
     }
     const isShown = (): boolean => gridOf().columns.some((column) => column.includes(entry));
     get().undoable({
+      isSilent: true,
       message,
       isCurrent: () => dockGridOwner.read() === sessionId && isShown(),
       undo: async () => {

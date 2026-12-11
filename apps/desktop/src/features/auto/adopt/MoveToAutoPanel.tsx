@@ -73,6 +73,7 @@ export const MoveToAutoPanel = ({ sessionId, agent, onClose }: Props) => {
         navigate({ to: agentPlace({ sessionId, agentId: outcome.autoAgentId }) });
         if (outcome.kind === 'adopted') {
           undoable({
+            isSilent: true,
             showToast,
             title: `The Lead took ${agent.name} from here`,
             message: 'The Lead reads its work and decides what comes next.',

@@ -46,6 +46,7 @@ export const editCapture = ({ set, get }: SliceDeps) => {
           return;
         }
         get().undoable({
+          isSilent: true,
           message: 'Line edited',
           conflictMessage: 'This line changed. Nothing changed.',
           undo: async () => {

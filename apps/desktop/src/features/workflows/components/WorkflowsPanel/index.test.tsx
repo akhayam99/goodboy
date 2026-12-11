@@ -731,8 +731,10 @@ describe('WorkflowsPanel import', () => {
       ['wf-n1', 'Northwind'],
       ['wf-n2', 'Northwind'],
     ]);
-    expect(await screen.findByText('Imported 2 workflows from Northwind')).toBeDefined();
-    expect(screen.queryByRole('dialog', { name: 'Import workflows' })).toBeNull();
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Import workflows' })).toBeNull(),
+    );
+    expect(screen.queryByText('Imported 2 workflows from Northwind')).toBeNull();
   });
 
   it('filters the list with the search field', async () => {

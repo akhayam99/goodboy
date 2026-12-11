@@ -45,6 +45,7 @@ export const useAddFolderHere = ({ workspace }: Params): (() => Promise<void>) =
       }
       const project = result.project;
       undoable({
+        isSilent: true,
         message: `Added ${project.name} to ${workspaceName}`,
         undo: async () => {
           await removeProject({ projectId: project.id });

@@ -125,6 +125,7 @@ export const mountWithUndo = async ({
         }
       : null;
   undoable({
+    isSilent: true,
     message,
     doneMessage: `Unmounted ${project.name}.`,
     showToast,

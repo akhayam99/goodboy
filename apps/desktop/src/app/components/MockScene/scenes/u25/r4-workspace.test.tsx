@@ -105,7 +105,7 @@ describe('the round 4 workspace scenes', () => {
   it('r4-repos-mix lists attention first and folds the 18 up to date', async () => {
     await mount({ name: 'r4-repos-mix' });
 
-    const dialog = screen.getByRole('dialog', { name: 'Repositories' });
+    const dialog = screen.getByRole('region', { name: 'Projects' });
     expect(rowNames({ dialog })).toEqual([
       'payments-api',
       'ledger-core',

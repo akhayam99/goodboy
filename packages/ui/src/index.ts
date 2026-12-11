@@ -180,7 +180,7 @@ export {
 export { CopilotIcon } from './components/CopilotIcon';
 export type { ButtonIntent, ButtonProps, ButtonSize, ButtonVariant } from './components/Button';
 export type { CardActionProps } from './components/CardAction';
-export { Checkbox } from './components/Checkbox';
+export { Checkbox, type CheckboxProps } from './components/Checkbox';
 export { SelectionCheckbox } from './components/SelectionCheckbox';
 export type { SelectionCheckboxProps } from './components/SelectionCheckbox';
 export { SelectionMarquee } from './components/SelectionMarquee';
@@ -194,7 +194,6 @@ export type {
 export { ConfirmGoesStays } from './components/SelectionBar/ConfirmGoesStays';
 export { SelectionConfirm } from './components/SelectionBar/SelectionConfirm';
 export type { SelectionConfirmProps } from './components/SelectionBar/SelectionConfirm';
-export type { CheckboxProps } from './components/Checkbox';
 export { Chip, chipClasses } from './components/Chip';
 export { CountBadge } from './components/CountBadge';
 export { MutedCount } from './components/MutedCount';
@@ -300,6 +299,7 @@ export {
   SKELETON_SHOW_AFTER_MS,
 } from './motionTimings';
 export { canAnimate } from './canAnimate';
+export { flipElements } from './flipElements';
 export { usePresence } from './usePresence';
 export type { Presence } from './usePresence';
 export { prefersReducedMotion } from './prefersReducedMotion';
@@ -412,6 +412,7 @@ export { paneDropRegistry } from './pane/paneDropTarget';
 export { paneDragStore } from './pane/paneDragStore';
 export type { PaneDropRequest, PaneDropTarget, PaneJudgement } from './pane/paneDropTarget';
 export { paneZoneAt } from './pane/paneZoneAt';
+export { paneDragViewOf } from './pane/paneDragViewOf';
 export type { PaneCellBox, PaneZone } from './pane/paneZoneAt';
 export { paneLeavesOf } from './pane/paneLeavesOf';
 export { paneInsertBeside } from './pane/paneInsertBeside';

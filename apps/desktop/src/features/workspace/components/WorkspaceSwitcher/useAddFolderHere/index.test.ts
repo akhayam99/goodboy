@@ -69,7 +69,7 @@ describe('useAddFolderHere', () => {
     expect(addProject).not.toHaveBeenCalled();
   });
 
-  it('adds the picked folder to the named workspace and offers an undo that removes it', async () => {
+  it('adds the picked folder to the named workspace and undoes it with the keyboard undo, no toast', async () => {
     dialog.open.mockResolvedValueOnce('/work/ledger-core');
     const addProject = vi.fn(async () => ({ kind: 'linked' as const, project: LEDGER }));
     const removeProject = vi.fn(async () => undefined);
@@ -82,9 +82,7 @@ describe('useAddFolderHere', () => {
       rootPath: '/work/ledger-core',
     });
     expect(useAppStore.getState().undoStack).toHaveLength(1);
-    expect(useAppStore.getState().undoNotices.at(-1)?.toast.message).toBe(
-      'Added ledger-core to Harborline',
-    );
+    expect(useAppStore.getState().undoNotices).toEqual([]);
     await act(async () => {
       await useAppStore.getState().undoLastOperation({});
     });
@@ -108,9 +106,8 @@ describe('useAddFolderHere', () => {
       workspaceId: HARBORLINE.id,
       rootPath: '/work/design-notes',
     });
-    expect(useAppStore.getState().undoNotices.at(-1)?.toast.message).toBe(
-      'Added design-notes to Harborline',
-    );
+    expect(useAppStore.getState().undoNotices).toEqual([]);
+    expect(useAppStore.getState().undoStack).toHaveLength(1);
   });
 
   it('reports a folder it cannot read and adds nothing', async () => {

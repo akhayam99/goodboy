@@ -60,7 +60,9 @@ const placeLineOf = ({
   if (zone.placement === 'merge') {
     return isSwap ? `Swap with ${name}` : `Merge into ${name} as a tab`;
   }
-  return zone.placement === 'below' ? `${zone.label} ${name}` : `${zone.label} of ${name}`;
+  return zone.placement === 'below' || zone.placement === 'above'
+    ? `${zone.label} ${name}`
+    : `${zone.label} of ${name}`;
 };
 
 export const dockStatusOf = ({ zone, names, isSwap, folds, position }: Params): string => {

@@ -18,6 +18,7 @@ export type SplitHandleProps = {
   readonly ariaLabel: string;
   readonly onActivityChange?: (activity: ResizeActivity) => void;
   readonly shouldDrawEdge?: boolean;
+  readonly isEdgeAlwaysShown?: boolean;
 };
 
 type DragState = {
@@ -119,6 +120,7 @@ export const SplitHandle = ({
   ariaLabel,
   onActivityChange,
   shouldDrawEdge = true,
+  isEdgeAlwaysShown = false,
 }: SplitHandleProps) => {
   const axis = AXIS_OF[side];
   const growth = GROWTH_OF[side];
@@ -254,6 +256,7 @@ export const SplitHandle = ({
           'pointer-events-none absolute bg-primary opacity-0 motion-safe:transition-opacity group-focus-visible:opacity-100',
           shape.edge,
           shouldDrawEdge && 'bg-border group-hover:opacity-100 group-focus-visible:bg-primary',
+          shouldDrawEdge && isEdgeAlwaysShown && 'bg-border-soft opacity-100 group-hover:bg-border',
         )}
       />
     </div>

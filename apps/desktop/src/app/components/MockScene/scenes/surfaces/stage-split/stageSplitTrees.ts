@@ -1,7 +1,7 @@
 import type { PaneNode } from '@goodboy/ui';
 
 export type StageSplitLayout =
-  'side' | 'stacked' | 'three' | 'drag' | 'center' | 'noRoom' | 'narrow' | 'close';
+  'side' | 'stacked' | 'three' | 'drag' | 'center' | 'makeRoom' | 'noRoom' | 'narrow' | 'close';
 
 export const STAGE_SIBLING_IDS = [
   'mock-run-sibling-refunds',

@@ -121,12 +121,15 @@ none: its tabs are the head's.
      segment to the head and the merged tools cannot be switched); a press on a control
      in the head, or in a layer it portals out (a menu, the address suggestions),
      never starts one.
-  2. While dragging, `DockDropGhost` draws one soft outline of the landing slot (`dockGhostOf`) and
-     nothing else: no pill, no label, no menu, the page is not dimmed. The pointer decides the
+  2. While dragging, `DockDropGhost` draws one soft outline of the landing slot (`dockGhostOf`), a
+     `DropSlot` card for every other live place (never a full-height panel), and makes room: the panes
+     the landing overlaps move and shrink aside through `useDropMakeRoom` (`dropRoomOf` over the pane
+     rects taken at the lift), and are put back on Esc or when the pointer moves off. No menu, the page
+     is not dimmed. The pointer decides the
      target (`dockZoneAt`, the highest layer wins): the dock's right edge makes a column of its own
      (a stack under the last cell when the window is too narrow for a column, and the outline
-     shows that stack), the upper half of a panel makes a tab in it, its lower half a stack under
-     it, the foot of the page and the cells of the bottom region.
+     shows that stack), the upper half of a panel makes a tab in it (except the `above` card
+     under its head, which stacks over it), its lower half a stack under it, the foot of the page and the cells of the bottom region.
      A target is live only when the committed layout is a real change and the solver with the real
      widths accepts it (`canDrop` from `useDockGrid`, `dockMoveFits`). The zones are frozen at drag
      start, so the preview never feeds back into the hit areas, and a target takes 80 ms of hover

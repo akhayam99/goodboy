@@ -1,7 +1,12 @@
-import { useRef, useSyncExternalStore } from 'react';
+import { useCallback, useRef, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import type { DockDragStore } from '../dockDragStore';
-import type { DockRect } from '../dockDropZonesOf';
+import type { DockDropZone, DockRect } from '../dockDropZonesOf';
+import { DropSlot } from '../dropRoom/DropSlot';
+import { dropRoomOf, type DropRoom } from '../dropRoom/dropRoomOf';
+import { dropSlotRectOf } from '../dropRoom/dropSlotRectOf';
+import { useDropMakeRoom } from '../dropRoom/useDropMakeRoom';
+import type { PaneSide } from '../pane/paneTree';
 import { dockFoldLineOf } from '../dockStatusOf';
 import { cn } from '../cn';
 import { DROP_CHIP_SURFACE } from '../dropChipSurface';
@@ -31,9 +36,58 @@ const insetOf = ({ rect }: InsetParams): DockRect => ({
   height: Math.max(0, rect.height - OUTLINE_INSET_PX * 2),
 });
 
+type SideParams = {
+  readonly zone: DockDropZone;
+};
+
+const SIDES = {
+  left: 'left',
+  right: 'right',
+  above: 'top',
+  below: 'bottom',
+} as const satisfies Partial<Record<DockDropZone['placement'], PaneSide>>;
+
+const sideOf = ({ zone }: SideParams): PaneSide | null =>
+  zone.placement === 'left' ||
+  zone.placement === 'right' ||
+  zone.placement === 'above' ||
+  zone.placement === 'below'
+    ? SIDES[zone.placement]
+    : null;
+
+const dockSlotRectOf = ({ zone }: SideParams): DockRect | null => {
+  const side = sideOf({ zone });
+  if (side === null || zone.scope === 'foot') {
+    return null;
+  }
+  return zone.placement === 'above' ? zone.rect : dropSlotRectOf({ bounds: zone.rect, side });
+};
+
+type FindParams = {
+  readonly id: string;
+};
+
+const findPane = ({ id }: FindParams): HTMLElement | null =>
+  Array.from(document.querySelectorAll<HTMLElement>('[data-dock-pane]')).find(
+    (element) => element.dataset.dockPane === id,
+  ) ?? null;
+
 export const DockDropGhost = ({ store }: Props) => {
   const view = useSyncExternalStore((listener) => store.subscribe({ listener }), store.get);
   const lastOutline = useRef<DockRect | null>(null);
+  const hoveredZone = view?.zones.find((zone) => zone.id === view.hoverId) ?? null;
+  const hoveredSide = hoveredZone === null ? null : sideOf({ zone: hoveredZone });
+  const landing = view?.ghost?.rect ?? null;
+  const rooms: ReadonlyArray<DropRoom> =
+    view === null || hoveredSide === null || landing === null || hoveredZone?.scope === 'foot'
+      ? []
+      : dropRoomOf({
+          cells: view.panes.map((pane) => ({ id: pane.key, rect: pane.rect })),
+          landing,
+          side: hoveredSide,
+        });
+  const find = useCallback(findPane, []);
+  useDropMakeRoom({ rooms, find, isInstantRelease: view === null, isHandedOff: false });
   if (view === null) {
     lastOutline.current = null;
     return null;
@@ -50,25 +104,17 @@ export const DockDropGhost = ({ store }: Props) => {
   const isRaised =
     view.y + CHIP_OFFSET_Y_PX + CHIP_HEIGHT_PX > document.documentElement.clientHeight;
   const isFlipped = view.x > document.documentElement.clientWidth - CHIP_FLIP_ROOM_PX;
-  const quiet = view.zones.filter(
-    (zone) => zone.scope === 'dock' && zone.id !== hovered?.id && zone.rect.width > 0,
-  );
+  const quiet = view.zones.flatMap((zone) => {
+    const rect = zone.id === hovered?.id ? null : dockSlotRectOf({ zone });
+    return rect === null || rect.width <= 0 || rect.height <= 0
+      ? []
+      : [{ zone, rect, side: sideOf({ zone }) }];
+  });
   return createPortal(
     <div data-dock-drop="" className="pointer-events-none fixed inset-0 z-drag">
-      {quiet.map((zone) => {
-        const rect = insetOf({ rect: zone.rect });
-        return (
-          <div
-            key={zone.id}
-            data-dock-quiet=""
-            data-placement={zone.placement}
-            style={{ left: rect.x, top: rect.y, width: rect.width, height: rect.height }}
-            className="drop-zone absolute flex items-center justify-center text-meta text-faint-foreground"
-          >
-            {zone.label}
-          </div>
-        );
-      })}
+      {quiet.map(({ zone, rect, side }) => (
+        <DropSlot key={zone.id} rect={rect} side={side} />
+      ))}
       {shownOutline === null ? null : (
         <div
           data-dock-ghost=""

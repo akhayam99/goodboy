@@ -65,7 +65,7 @@ between them instead of mixing one surface through opacity.
 
 | step | role     | class           | holds                                                 |
 | ---- | -------- | --------------- | ----------------------------------------------------- |
-| 0    | chrome   | `bg-chrome`     | the app frame: top bar, left column and its rail      |
+| 0    | chrome   | `bg-chrome`     | the app frame: top bar, footer, left column and rail  |
 | 1    | sheet    | `bg-background` | the content sheet, a studio's detail, viewer dialogs  |
 | 2    | panel    | `bg-subtle`     | grouped content on the sheet                          |
 | 3    | inset    | `bg-muted`      | opaque rails, highlighted code rows                   |
@@ -837,7 +837,9 @@ fails on any tsx file that writes `bg-floating` without importing it, bar a
 fixed list that only falls: the inline rename
 field, the `Dialog` surface table and the mock scenes.
 
-**Drop ghost.** A drag in the dock has no label on any target. The pointer decides where the tool lands, and one `drop-ghost` outline (2px primary at 62%, a 5% wash, 14px radius, 5px inside the cell) shows the landing before the drop, moving to the next landing in 150 ms with nothing dimmed. A chip with the tool's name follows the pointer when no landing is under it, on the `drop-chip` utility (`floating` at 76% over `blur(14px) saturate(1.5)`, opaque and unblurred under reduced transparency, a `CanvasText` hairline under forced colors) with `shadow-lg` and `floating-edge`.
+**Drop slots and make room.** Every drag over the stage or the dock draws its other spots as `DropSlot` cards, not panels: 120x56, `rounded-frame`, a dashed `frame-edge` outline on the page color, an arrow toward the side and one word (Left, Right, Top, Bottom or Swap), 16px (`SPACE_PX.default`) inside the edge of the cell they sit in, centered along it (`dropSlotRectOf`). They enter in 120ms (`DURATION_QUICK_MS`) from 96% and fade in, and only a spot the layout model can honour is drawn. The spot under the pointer is not a card: the cells already there move aside to the size the drop will really give them (`dropRoomOf`, or the exact landing rects of the stage tree), and the ghost fills the space they open. `useDropMakeRoom` is the one owner of that move for the stage and the dock: a `transform` plus width and height in `--duration-base` and `--ease-enter`, put back when the pointer leaves, on Esc or when the cell goes, and applied with no transition under reduced motion. No feature writes its own copy of it.
+
+**Drop ghost.** A drag in the dock names no target by label, apart from the slot cards. The pointer decides where the tool lands, and one `drop-ghost` outline (2px primary at 62%, a 5% wash, 14px radius, 5px inside the cell) shows the landing before the drop, moving to the next landing in 150 ms with nothing dimmed. A chip with the tool's name follows the pointer when no landing is under it, on the `drop-chip` utility (`floating` at 76% over `blur(14px) saturate(1.5)`, opaque and unblurred under reduced transparency, a `CanvasText` hairline under forced colors) with `shadow-lg` and `floating-edge`.
 
 **One width scale.** A floating surface is 240px wide when it is a menu (never
 under 200), 320 or 384 when it is a popover, 500 when it is a studio panel (a
@@ -1485,6 +1487,7 @@ control still hovers like the rest.
 | A drawer or its column opens              | `DrawerColumn`, `DrawerFrame`           | width in `--duration-base`, content fades in `--duration-quick` after one `--delay-step`.                                                                                                                                                                                                                                        |
 | A row enters or leaves a list             | `ListItemMotion`                        | `pane-in` and `item-out` with a row collapse in `--duration-base`.                                                                                                                                                                                                                                                               |
 | A toast enters or leaves the stack        | `ToastItemMotion`                       | `toast-in` from the corner in `--duration-slow`; a leaver fades in `item-out` (`--duration-quick`), then its row collapses in `--duration-base`, so the others glide to their new place. Reduced motion fades the card in and out in `--duration-quick` and moves nothing.                                                       |
+| Cells make room for a drop                | `useDropMakeRoom`, `DropSlot`           | `transform`, width and height of the cells that move in `--duration-base`, back on Esc or when the pointer leaves; a slot card fades in from 96% in `--duration-quick`. Reduced motion moves and restores in place.                                                                                                              |
 | A control is hovered or pressed           | `Button`, `IconButton` (`PRESS_MOTION`) | colors ease in `--duration-quick`; pressed scales to 97%.                                                                                                                                                                                                                                                                        |
 
 A new surface gets its motion by being built from one of these. A popover is an
@@ -1622,7 +1625,7 @@ label loses characters before a count disappears.
 
 **The top bar's left edge belongs to the window.** Its left zone starts at
 `--titlebar-inset`, which clears the macOS traffic lights. `AppTopBar` starts
-with the sidebar toggle and Repositories. `App.tsx` supplies the sidebar through
+with the sidebar toggle, then New session while the sidebar is hidden. `App.tsx` supplies the sidebar through
 `AppShell.leftRail`, with no fold layers. `ShellRail` owns its width through `shellRailGeometry`, 232px for the sidebar
 (see [The left column](design/layout.md#the-left-column)).
 

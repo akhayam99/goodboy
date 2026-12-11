@@ -49,6 +49,7 @@ export const StageSurfaces = ({ workspaceId, tree, activeId, ids }: Props) => {
         return (
           <StageSurface
             key={id}
+            workspaceId={workspaceId}
             sessionId={id}
             isFocused={id === activeId}
             isVisible={isCell || (tree === null && id === activeId)}

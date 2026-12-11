@@ -7,7 +7,7 @@ vi.mock('@tauri-apps/api/event', async () =>
   (await import('../../../../store/storyHarness')).tauriEventModuleMock(),
 );
 
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   STORE_IMPORT_TIMEOUT_MS,
@@ -195,13 +195,13 @@ describe('CapEditor, the limit', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('puts the same limit and warning back when the toast says Undo', async () => {
+  it('puts the same limit and warning back when the keyboard undo runs, with no toast', async () => {
     const onRemove = vi.fn(async () => undefined);
     const onSave = vi.fn(async () => undefined);
     const view = renderEditor({ currentCapUsd: 50, currentThresholdPct: 75, onRemove, onSave });
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove limit' }));
-    await waitFor(() => expect(useAppStore.getState().undoNotices).toHaveLength(1));
+    await waitFor(() => expect(useAppStore.getState().undoStack).toHaveLength(1));
     view.rerender(
       <CapEditor
         label="Monthly limit"
@@ -211,10 +211,10 @@ describe('CapEditor, the limit', () => {
         onRemove={onRemove}
       />,
     );
-    const toast = useAppStore.getState().undoNotices[0]?.toast;
-    expect(toast?.message).toBe('Removed the $50.00 limit');
-    expect(toast?.action?.label).toBe('Undo');
-    await toast?.action?.undo?.();
+    expect(useAppStore.getState().undoNotices).toEqual([]);
+    await act(async () => {
+      await useAppStore.getState().undoLastOperation();
+    });
 
     expect(onSave).toHaveBeenCalledWith({ capUsd: 50, thresholdPct: 75 });
   });
@@ -231,7 +231,7 @@ describe('CapEditor, the limit', () => {
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove limit' }));
-    await waitFor(() => expect(useAppStore.getState().undoNotices).toHaveLength(1));
+    await waitFor(() => expect(useAppStore.getState().undoStack).toHaveLength(1));
     view.rerender(
       <CapEditor
         label="Monthly limit"
@@ -241,7 +241,9 @@ describe('CapEditor, the limit', () => {
         onRemove={onRemove}
       />,
     );
-    await useAppStore.getState().undoNotices[0]?.toast.action?.undo?.();
+    await act(async () => {
+      await useAppStore.getState().undoLastOperation();
+    });
 
     expect(staleSave).not.toHaveBeenCalled();
     expect(freshSave).toHaveBeenCalledWith({ capUsd: 50, thresholdPct: 80 });
@@ -253,7 +255,7 @@ describe('CapEditor, the limit', () => {
     const view = renderEditor({ currentCapUsd: 50, currentThresholdPct: 80, onRemove, onSave });
 
     fireEvent.click(screen.getByRole('button', { name: 'Remove limit' }));
-    await waitFor(() => expect(useAppStore.getState().undoNotices).toHaveLength(1));
+    await waitFor(() => expect(useAppStore.getState().undoStack).toHaveLength(1));
     view.rerender(
       <CapEditor
         label="Monthly limit"
@@ -263,8 +265,9 @@ describe('CapEditor, the limit', () => {
         onRemove={onRemove}
       />,
     );
-    const toast = useAppStore.getState().undoNotices[0]?.toast;
-    await toast?.action?.undo?.();
+    await act(async () => {
+      await useAppStore.getState().undoLastOperation();
+    });
 
     expect(onSave).not.toHaveBeenCalled();
   });

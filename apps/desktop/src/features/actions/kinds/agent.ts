@@ -202,6 +202,7 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
       run: async ({ facts, env }) => {
         await env.getState().setAgentDone(facts.sessionId, facts.agent.id);
         env.getState().undoable({
+          isSilent: true,
           showToast: env.showToast,
           title: `${facts.name} closed`,
           message: 'It stops waiting on you. Reopen it any time.',
@@ -250,7 +251,6 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
           agentId: facts.agent.id,
         });
         if (outcome.kind === 'detached') {
-          env.showToast({ kind: 'success', message: `${facts.name} is back in your hands.` });
           return 'done';
         }
         await env.getState().reportError({
@@ -295,6 +295,7 @@ export const AGENT_KIND: ObjectKindDefinition<AgentActionTarget, AgentFacts> = {
         }
         await env.getState().loadAutoTrees({ sessionId: facts.sessionId });
         env.getState().undoable({
+          isSilent: true,
           showToast: env.showToast,
           title: 'Lead finished',
           message: 'Write to the Lead to reopen it.',

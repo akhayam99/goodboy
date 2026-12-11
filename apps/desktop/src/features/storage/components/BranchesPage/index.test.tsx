@@ -241,7 +241,7 @@ describe('BranchesPage', () => {
 
     await waitFor(() => expect(invokes('branch_forget_deleted')).toHaveLength(1));
     await waitFor(async () => expect(await deletedRows()).toEqual([]));
-    expect(await screen.findByText('Deleted goodboy/fee-rounding permanently.')).toBeDefined();
+    expect(screen.queryByText('Deleted goodboy/fee-rounding permanently.')).toBeNull();
   });
 
   it('deletes a merged branch at once, lists it as recently deleted and undoes it', async () => {

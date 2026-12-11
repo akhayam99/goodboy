@@ -1,7 +1,7 @@
 import { useBrowserWorkspaceTabs } from '../../shared/hooks/useBrowserWorkspaceTabs';
 import { SessionTools } from '../../features/session/components/SessionTools';
 import { useAppStore } from '../../store';
-import { ToolbarPortal } from './AppTopBar/HeaderTools/ToolbarPortal';
+import { ToolbarPortal } from './AppFooterBar/FooterTools/ToolbarPortal';
 
 export const ShellToolRail = () => {
   const sessionId = useAppStore((state) =>

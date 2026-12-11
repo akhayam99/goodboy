@@ -16,15 +16,20 @@ type Props = {
 
 export const SessionHead = ({ session }: Props) => {
   const sessionId = session.id;
-  const isDetail = useAppStore((state) => {
+  const detail = useAppStore((state) => {
     const { place } = captureLocation({ state });
-    return (
-      place.at === 'session' && place.sessionId === sessionId && !isTabView({ view: place.view })
-    );
+    if (
+      place.at !== 'session' ||
+      place.sessionId !== sessionId ||
+      isTabView({ view: place.view })
+    ) {
+      return 'none';
+    }
+    return place.view.agentId !== null && place.view.target === null ? 'conversation' : 'page';
   });
   const { page } = useCurrentPage({ session });
-  if (isDetail) {
-    return <SessionPageHead session={session} />;
+  if (detail !== 'none') {
+    return <SessionPageHead session={session} isConversation={detail === 'conversation'} />;
   }
   return (
     <PageColumn width="column">

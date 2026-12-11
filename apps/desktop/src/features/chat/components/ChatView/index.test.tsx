@@ -263,7 +263,7 @@ describe('ChatView', () => {
     const { container } = render(<ChatView session={session} />);
     const content = container.querySelector('[data-scroll-content]');
 
-    expect(PAGE_MEASURE.agent).toBe('reading');
+    expect(PAGE_MEASURE.agent).toBe('measure');
     expect(content?.closest('[data-page-column]')).not.toBeNull();
     expect(content?.parentElement?.querySelectorAll('[data-scroll-content]')).toHaveLength(1);
   });

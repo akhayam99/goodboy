@@ -135,18 +135,18 @@ const mount = async ({ projects, answers, status, extra = {} }: MountParams): Pr
       <RepoEntry workspaceId={WORKSPACE} />
     </ToastProvider>,
   );
+  await act(async () => {
+    await useAppStore.getState().checkRepoDivergence({ workspaceId: WORKSPACE, maxAgeMs: 0 });
+  });
   await waitFor(() => expect(useAppStore.getState().repoCheckInFlight[WORKSPACE]).toBe(false));
 };
 
-const entry = (): HTMLElement => screen.getByRole('button', { name: /^Repositories/ });
-
 const open = async (): Promise<HTMLElement> => {
-  fireEvent.click(entry());
-  const dialog = screen.getByRole('dialog', { name: 'Repositories' });
+  const section = await screen.findByRole('region', { name: 'Projects' });
   await waitFor(() =>
-    expect(within(dialog).queryByRole('status', { name: 'Loading repositories' })).toBeNull(),
+    expect(within(section).queryByRole('status', { name: 'Loading projects' })).toBeNull(),
   );
-  return dialog;
+  return section;
 };
 
 const rowOf = ({ name }: { readonly name: string }): HTMLElement => {
@@ -179,7 +179,7 @@ beforeEach(async () => {
 
 afterEach(cleanup);
 
-describe('the repositories entry in the top bar', () => {
+describe('the projects section of the workspace selector', () => {
   it('shows a dot and how far one repo is behind, and pulls it from its row', async () => {
     await mount({
       projects: [PAYMENTS, LEDGER],
@@ -187,8 +187,6 @@ describe('the repositories entry in the top bar', () => {
       extra: { checkout_update_base: { base: 'main', checkoutBranch: 'main', commitsPulled: 3 } },
     });
 
-    expect(entry().textContent).toBe('3 behind');
-    expect(entry().getAttribute('data-repo-entry')).toBe('info');
     const dialog = await open();
     expect(within(rowOf({ name: 'payments-api' })).getByText('3 behind')).toBeDefined();
     expect(document.querySelector('[data-repo-row="ledger-core"]')).toBeNull();
@@ -217,8 +215,6 @@ describe('the repositories entry in the top bar', () => {
       extra: { checkout_update_base: { base: 'main', checkoutBranch: 'main', commitsPulled: 3 } },
     });
 
-    expect(entry().textContent).toBe('2 repos behind · Diverged');
-    expect(entry().getAttribute('data-repo-entry')).toBe('warning');
     const dialog = await open();
     expect(within(rowOf({ name: 'ledger-core' })).getByText('Diverged ↑1 ↓2')).toBeDefined();
     expect(
@@ -362,12 +358,12 @@ describe('the repositories entry in the top bar', () => {
     );
   });
 
-  it('stays quiet when every repo is up to date', async () => {
+  it('folds every repo into one quiet line when all are up to date', async () => {
     await mount({ projects: [PAYMENTS, LEDGER], answers: {} });
 
-    expect(entry().textContent).toBe('');
-    expect(entry().getAttribute('data-repo-entry')).toBe('quiet');
-    expect(entry().getAttribute('aria-label')).toBe('Repositories');
+    await open();
+    expect(document.querySelectorAll('[data-repo-row]')).toHaveLength(0);
+    expect(document.querySelector('[data-testid="repo-quiet"]')?.textContent).toBe('2 up to date');
   });
 
   it('shows a quiet failure with Retry on its row, and Retry fetches again without the cache', async () => {
@@ -376,7 +372,6 @@ describe('the repositories entry in the top bar', () => {
       answers: { [PAYMENTS.rootPath]: reportOf({ state: 'fetch-failed' }) },
     });
 
-    expect(entry().textContent).toBe('Check failed');
     await open();
     const row = rowOf({ name: 'payments-api' });
     expect(within(row).getByText('Could not resolve host: github.com')).toBeDefined();
@@ -388,7 +383,9 @@ describe('the repositories entry in the top bar', () => {
     });
     fireEvent.click(within(row).getByRole('button', { name: 'Retry the check of payments-api' }));
 
-    await waitFor(() => expect(entry().textContent).toBe('2 behind'));
+    await waitFor(() =>
+      expect(within(rowOf({ name: 'payments-api' })).queryByText('2 behind')).not.toBeNull(),
+    );
     const last = callsOf({ command: 'repo_base_divergence' }).at(-1)?.[1];
     expect(isDivergenceArgs(last) ? last.maxAgeMs : null).toBe(0);
   });
@@ -398,7 +395,7 @@ describe('the repositories entry in the top bar', () => {
 
     const dialog = await open();
     const header = dialog.querySelector<HTMLElement>('[data-repo-header]');
-    expect(header?.textContent).toMatch(/^RepositoriesChecked /);
+    expect(header?.textContent).toMatch(/^ProjectsChecked /);
     expect(
       header === null ? null : within(header).getByRole('button', { name: 'Check now' }),
     ).not.toBeNull();
@@ -450,7 +447,7 @@ describe('the repositories entry in the top bar', () => {
     await act(async () => {
       await Promise.resolve();
     });
-    expect(screen.queryByRole('button', { name: /^Repositories/ })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Projects' })).toBeNull();
   });
 });
 
@@ -519,5 +516,98 @@ describe('the repository detail inside the entry', () => {
       expect(useAppStore.getState().notifications[0]?.body).toContain('editor unavailable'),
     );
     expect(screen.queryByRole('alert')).toBeNull();
+  });
+});
+
+type ManyParams = {
+  readonly count: number;
+};
+
+const manyOf = ({ count }: ManyParams): ReadonlyArray<Project> =>
+  Array.from({ length: count }, (_, index) =>
+    aProject({
+      workspaceId: WORKSPACE,
+      name: `acme-svc-${index}`,
+      kind: 'repo',
+      rootPath: `/work/acme-svc-${index}`,
+      baseBranch: 'main',
+    }),
+  );
+
+describe('the project list at scale', () => {
+  it('shows no filter up to six projects', async () => {
+    await mount({ projects: manyOf({ count: 6 }), answers: {} });
+
+    const section = await open();
+
+    expect(within(section).queryByRole('searchbox', { name: 'Filter projects' })).toBeNull();
+  });
+
+  it('shows a filter past six projects and narrows the list to the matches, attention first', async () => {
+    const projects = manyOf({ count: 8 });
+    await mount({
+      projects,
+      answers: {
+        [projects[5]?.rootPath ?? '']: reportOf({ state: 'behind', behind: 2 }),
+      },
+    });
+
+    const section = await open();
+    const filter = within(section).getByRole('searchbox', { name: 'Filter projects' });
+    expect(Array.from(section.querySelectorAll('[data-repo-row]'))).toHaveLength(1);
+
+    fireEvent.change(filter, { target: { value: 'svc-5' } });
+    expect(
+      Array.from(section.querySelectorAll('[data-repo-row]')).map((row) =>
+        row.getAttribute('data-repo-row'),
+      ),
+    ).toEqual(['acme-svc-5']);
+
+    fireEvent.change(filter, { target: { value: 'svc-' } });
+    const names = Array.from(section.querySelectorAll('[data-repo-row]')).map((row) =>
+      row.getAttribute('data-repo-row'),
+    );
+    expect(names).toHaveLength(8);
+    expect(names[0]).toBe('acme-svc-5');
+  });
+
+  it('says so when no project matches the filter', async () => {
+    await mount({ projects: manyOf({ count: 7 }), answers: {} });
+
+    const section = await open();
+    fireEvent.change(within(section).getByRole('searchbox', { name: 'Filter projects' }), {
+      target: { value: 'zzz' },
+    });
+
+    expect(within(section).queryByText('No project matches')).not.toBeNull();
+  });
+
+  it('moves focus with the arrows from the filter into the rows and back', async () => {
+    const projects = manyOf({ count: 8 });
+    await mount({
+      projects,
+      answers: {
+        [projects[1]?.rootPath ?? '']: reportOf({ state: 'behind', behind: 1 }),
+        [projects[2]?.rootPath ?? '']: reportOf({ state: 'behind', behind: 1 }),
+      },
+    });
+
+    const section = await open();
+    const filter = within(section).getByRole('searchbox', { name: 'Filter projects' });
+    filter.focus();
+
+    fireEvent.keyDown(filter, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(
+      within(rowOf({ name: 'acme-svc-1' })).getByRole('button', { name: 'acme-svc-1' }),
+    );
+
+    fireEvent.keyDown(document.activeElement ?? filter, { key: 'ArrowDown' });
+    expect(document.activeElement).toBe(
+      within(rowOf({ name: 'acme-svc-2' })).getByRole('button', { name: 'acme-svc-2' }),
+    );
+
+    fireEvent.keyDown(document.activeElement ?? filter, { key: 'ArrowUp' });
+    fireEvent.keyDown(document.activeElement ?? filter, { key: 'ArrowUp' });
+    expect(document.activeElement).toBe(filter);
   });
 });

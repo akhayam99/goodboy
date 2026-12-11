@@ -124,8 +124,8 @@ Close the last tool and the page is whole again. The tools stay open as you move
 - The agent or a pull request opens beside them. Drag a branch tile from the Overview into the dock to open it where the pointer lands.
 - A tool never shrinks under its own width. When a new one doesn't fit, the tool you used least folds into a tab of its neighbor. A tool with something going on stays in view. A toast says what folded, with **Undo**. A wider window brings the columns back.
 - Drag a tool from the right rail into the dock or under the page, and back. The moves in ⌘K do the same. Every panel head has **Move to the bottom** or **Move to the right**, and **Maximize** with **Restore**.
-- Drag a tool by its head to place it anywhere in the dock. Small floating labels show only the places that change the layout, and one outline shows where the tool lands.
-- **Place left** and **Place right** sit at the edges of the dock. On the panel under the pointer, **Merge** turns the tool into a tab there, and **Place above** and **Place below** stack it.
+- Drag a tool by its head to place it anywhere in the dock. Small cards show only the places that change the layout, and one outline shows where the tool lands. The panels already there slide aside to make room, and slide back if you let go elsewhere or press Esc.
+- **Place left** and **Place right** sit at the edges of the dock. On the panel under the pointer, **Merge** turns the tool into a tab there, and **Place above** and **Place below** stack it. The **Place above** card sits just under the head, so the head itself still merges.
 - Hold Option over **Merge** to swap the two tools instead. A ghost shows where the tool lands, and a chip names what folds, only when something does.
 - Drag one tab out of a cell by its name to move that tool alone. The empty part of the head moves the whole cell. In a cell the window folded for lack of room, every tab drags the same way and only the one you grab leaves.
 - With the keyboard, Tab reaches a head, **Enter** lifts the tool, the arrows walk the places, **Enter** drops and **Esc** cancels. Each place is read aloud.
@@ -158,15 +158,15 @@ When a session creates a worktree, the overview shows **Worktree payments-api/re
 
 ### Repo status across folders
 
-See which repos have something to pull, right next to the workspace switcher.
+See which repos have something to pull, in the workspace switcher at the top of the sidebar.
 
 Every 5 minutes Goodboy fetches origin for each repo. It compares the local base branch (the folder's base branch, else the remote default branch) with its upstream. Fetching never moves a local branch.
 
-- A repo that is behind puts a dot and **3 behind** on the **Repositories** entry.
+- A repo that is behind adds to a small count on the workspace switcher. Its row in the **Projects** section reads **3 behind**.
 - A repo whose base branch has commits of its own reads **Diverged**. Goodboy only fast-forwards, so you merge or rebase it yourself.
-- When origin can't be reached, the entry reads **Check failed**, with **Retry** on the row, and no toast.
+- When origin can't be reached, its row has **Retry**, and there is no toast.
 
-The entry opens a header row with when origin was last checked, **Pull all** once two or more repos can pull, and a refresh icon. Under it come the repos that need attention.
+Click the workspace switcher to open **Projects**. Its header row says when origin was last checked. It shows **Pull all** once two or more repos can pull, and a refresh icon. From seven repos a filter field sits under it. The list scrolls inside the popover, with the repos that need attention first.
 
 - A behind repo has **Pull**.
 - A diverged repo has the reason in words.
@@ -181,7 +181,7 @@ A pull leaves a checkout on a feature branch where it is. A base branch with unc
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-repo-status-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-repo-status-light.webp" width="740" alt="The Repositories popover opened from the top bar entry 2 repos behind, Diverged: Checked 4m ago with Pull all, payments-api 3 behind and ledger-core 1 behind each with Pull, notify-relay Diverged with the reason in words, risk-models Couldn't reach origin with Retry, and the line 18 up to date">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/workspace-repo-status-light.webp" width="740" alt="The Repositories popover opened from the entry 2 repos behind, Diverged: Checked 4m ago with Pull all, payments-api 3 behind and ledger-core 1 behind each with Pull, notify-relay Diverged with the reason in words, risk-models Couldn't reach origin with Retry, and the line 18 up to date">
 </picture>
 
 <sub>Screenshot from Goodboy 0.40.1</sub>
@@ -267,7 +267,7 @@ This part is for contributors and agents who change the feature.
 - Monitoring panel: `monitoringDrawerRegistration` renders `LazyMonitoringDrawer`, which loads `MonitoringDrawer` on first open. The drawer draws `MonitoringPane`.
 - Monitoring drawer: `toggleRailTool` toggles the workspace drawer, and `UNSAVED_DRAWER_KINDS` excludes it from saved layouts. The Monitor is a side panel (`DRAWER_KINDS`, `place` row, `rowMin` 180).
 - Cut cells: `MonitorItemName` and `MonitorItemRow` put the name and the command in a `Tooltip`, never a native `title` (`MonitoringPane/index.test.tsx` covers the name).
-- Monitoring signal: `ToolRailFrame` (the tools in the top bar) feeds `toolCountOf` and `portsFactOf` from `monitoringSignalOf` and `monitoringAttentionOf`. The Now chip reads the same two, and the sidebar has no Monitoring signal.
+- Monitoring signal: `ToolRailFrame` (the tools in the footer bar) feeds `toolCountOf` and `portsFactOf` from `monitoringSignalOf` and `monitoringAttentionOf`. The Now chip reads the same two, and the sidebar has no Monitoring signal.
 - Fit columns: `FitColumns` (`packages/ui`) keeps the columns of `MONITOR_COLUMNS` whose minimum widths, gaps and edges fit, and drops the lowest priority first. Every row reads the same set through `FitRow` (`MonitoringPanel.test.tsx` covers 900, 520, 440, 380 and 320).
 - Scan errors: a scan that answers nothing is an error that keeps the old snapshot (`createMonitorRefresh`). `MonitoringPane/index.test.tsx` and `SessionTools/index.test.tsx` cover the pane and rail.
 - Groups and totals: `useMonitorBoard` reads `monitorItemsOf` rows through `sessionGroupsOf` and `monitoringTotalsOf`. The CPU and memory history is the 60 reading ring in `monitorHistory`.

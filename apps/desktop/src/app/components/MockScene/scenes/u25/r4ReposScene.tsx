@@ -106,7 +106,9 @@ export const ReposScene = ({ config }: Props) => {
       return;
     }
     const id = window.setTimeout(() => {
-      document.querySelector<HTMLButtonElement>('button[data-repo-entry]')?.click();
+      document
+        .querySelector<HTMLButtonElement>('button[data-shell-rail-item="workspace"]')
+        ?.click();
     }, OPEN_DELAY_MS);
     return () => window.clearTimeout(id);
   }, [config.isOpen, config.kind]);

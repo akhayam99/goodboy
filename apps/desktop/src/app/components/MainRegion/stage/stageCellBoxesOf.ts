@@ -5,8 +5,6 @@ type Params = {
   readonly soloId: string;
 };
 
-const HEAD_PX = 56;
-
 export const stageCellBoxesOf = ({ root, soloId }: Params): ReadonlyArray<PaneCellBox> => {
   const cells = Array.from(root.querySelectorAll<HTMLElement>('[data-pane-cell]'));
   const elements = cells.length > 0 ? cells : [root];
@@ -16,7 +14,6 @@ export const stageCellBoxesOf = ({ root, soloId }: Params): ReadonlyArray<PaneCe
     return {
       id: element.getAttribute('data-pane-cell') ?? soloId,
       rect,
-      headRect: cells.length > 0 ? { ...rect, height: Math.min(HEAD_PX, rect.height) } : null,
     };
   });
 };

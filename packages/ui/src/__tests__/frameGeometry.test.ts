@@ -72,12 +72,11 @@ describe('frameGeometryOf', () => {
 });
 
 describe('PAGE_MEASURE', () => {
-  it('reads the 720 measure only on the chat room, the reading column (the page column, each child at the measure) only on the agent conversation, the full width only on the stage surfaces (the Calendar a grid among them), and the branch Changes tab on the branch column', () => {
+  it('reads the 720 measure only on the conversations (the agent and the chat room), the full width only on the stage surfaces (the Calendar a grid among them), and the branch Changes tab on the branch column', () => {
     const measureOf = (width: PageColumnWidth) =>
       FRAME_PAGES.filter((page) => PAGE_MEASURE[page] === width);
 
-    expect(measureOf('measure')).toEqual(['chat']);
-    expect(measureOf('reading')).toEqual(['agent']);
+    expect(measureOf('measure')).toEqual(['agent', 'chat']);
     expect(measureOf('full')).toEqual(['board', 'calendar']);
     expect(PAGE_MEASURE.branchChanges).toBe(PAGE_MEASURE.branch);
     expect(PAGE_MEASURE.overview).toBe(PAGE_MEASURE.runs);

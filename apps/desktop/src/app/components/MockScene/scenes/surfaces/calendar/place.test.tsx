@@ -6,7 +6,7 @@ vi.mock('@tauri-apps/api/core', async () =>
 vi.mock('@tauri-apps/api/event', () => ({ listen: vi.fn(async () => () => undefined) }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { ToastProvider } from '../../../../../../shared/components/Toast';
 import { UndoToastBridge } from '../../../../UndoToastBridge';
 import {
@@ -356,15 +356,17 @@ describe('the Calendar place scenes', () => {
     expect(useAppStore.getState().appStudio).toEqual({ kind: 'yourList' });
   });
 
-  it('marks a line done on Your list and brings it back from the undo toast', async () => {
+  it('marks a line done on Your list with no toast and brings it back with the keyboard undo', async () => {
     await mountYourList();
 
     const box = await screen.findByRole('checkbox', { name: MERGE }, WAIT);
     fireEvent.click(box);
 
     await waitFor(() => expect(isChecked({ name: DONE })).toBe(true), WAIT);
-    const undo = await screen.findByRole('button', { name: /Undo/ }, WAIT);
-    fireEvent.click(undo);
+    expect(screen.queryByRole('button', { name: /Undo/ })).toBeNull();
+    await act(async () => {
+      await useAppStore.getState().undoLastOperation();
+    });
 
     await waitFor(() => expect(isChecked({ name: MERGE })).toBe(false), WAIT);
   });
