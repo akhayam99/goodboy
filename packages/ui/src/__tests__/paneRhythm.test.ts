@@ -24,8 +24,8 @@ describe('PANE_RHYTHM', () => {
     expect(PANE_RHYTHM.header).toContain(PANE_RHYTHM.inset);
   });
 
-  it('indents a user message by a fixed start gap and leaves assistant messages the full column', () => {
-    expect(PANE_RHYTHM.message.user).toBe('max-w-[calc(100%-3rem)]');
+  it('caps a user bubble at 36rem and 96px clear of the start, and leaves assistant messages the full column', () => {
+    expect(PANE_RHYTHM.message.user).toBe('max-w-[min(36rem,calc(100%-6rem))]');
     expect(Object.keys(PANE_RHYTHM)).not.toContain('proseBlocks');
   });
 
