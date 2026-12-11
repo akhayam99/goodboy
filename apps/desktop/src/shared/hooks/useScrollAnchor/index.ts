@@ -58,9 +58,15 @@ export const useScrollAnchor = ({
     const layoutTop = () => viewportTop() - revealSlideOf({ element: viewport });
     let savedTop = layoutTop();
 
+    let cachedRows: ReadonlyArray<Element> | null = null;
+    const rowsOf = (): ReadonlyArray<Element> => {
+      cachedRows ??= Array.from(viewport.querySelectorAll(rowSelector));
+      return cachedRows;
+    };
+
     const record = () => {
       savedTop = layoutTop();
-      const rows = viewport.querySelectorAll(rowSelector);
+      const rows = rowsOf();
       const top = viewportTop();
       const index = pickAnchor({
         count: rows.length,
@@ -186,7 +192,10 @@ export const useScrollAnchor = ({
         syncRows();
       });
     };
-    const mutate = new MutationObserver(scheduleSync);
+    const mutate = new MutationObserver(() => {
+      cachedRows = null;
+      scheduleSync();
+    });
     mutate.observe(viewport, { childList: true, subtree: true });
 
     const onScroll = () => {
