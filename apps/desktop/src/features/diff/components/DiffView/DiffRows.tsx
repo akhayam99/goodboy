@@ -19,6 +19,7 @@ import {
 } from '../../lib/lineTone';
 import { changedRanges, type CharRange } from '../../lib/intraLineRange';
 import { SyntaxText } from '../SyntaxText';
+import { DiffBlockRow } from './DiffBlockRow';
 import { HunkHeader } from './HunkHeader';
 import { LineGutter } from './LineGutter';
 
@@ -155,22 +156,15 @@ export const DiffRows = ({
       return null;
     }
     return (
-      <div
+      <DiffBlockRow
         key={key}
-        role="row"
-        aria-rowindex={nextIndex()}
-        data-block-side={side}
-        className={cn('grid py-2', isSplit ? SPLIT_COLUMNS : UNIFIED_COLUMNS)}
-      >
-        <div
-          role="gridcell"
-          data-slot="diff-line-block"
-          data-span={isSplit ? 'both' : 'code'}
-          className={cn('min-w-0 pr-3', isSplit ? 'col-[2/-1]' : 'col-start-4')}
-        >
-          {node}
-        </div>
-      </div>
+        node={node}
+        side={side}
+        rowIndex={nextIndex()}
+        isSplit={isSplit}
+        isPinned={!effectiveWrap}
+        columns={isSplit ? SPLIT_COLUMNS : UNIFIED_COLUMNS}
+      />
     );
   };
 

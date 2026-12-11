@@ -21,9 +21,10 @@ import { BodyNotice } from './BodyNotice';
 import { CommentComposer } from './CommentComposer';
 import { anchorEnd, spotKey, useFileThreads } from '../../hooks/useFileThreads';
 import { CommentThread } from './CommentThread';
+import { scrollWidthScope } from '../../lib/scrollWidthScope';
 import { DiffRows, type LineSelection, type LineSpot } from './DiffRows';
 import { FileHeader } from './FileHeader';
-import type { DiffBodyState, DiffBodyTarget } from './types';
+import type { Composer, Drag, DiffBodyState, DiffBodyTarget } from './types';
 import type { DiffComments, DiffFileActions, DiffThread, DiffViewed } from './types';
 
 const INITIAL_VISIBLE_LINES = 1000;
@@ -48,15 +49,6 @@ type Props = {
   readonly focusThreadId: string | null;
   readonly onThreadFocused: () => void;
 };
-
-type Drag = {
-  readonly side: DiffCommentSide;
-  readonly start: number;
-  readonly end: number;
-};
-
-type Composer =
-  { readonly kind: 'line'; readonly anchor: DiffCommentAnchor } | { readonly kind: 'file' };
 
 const rangeLabel = (anchor: DiffCommentAnchor): string =>
   anchor.endLineNumber && anchor.endLineNumber !== anchor.lineNumber
@@ -408,7 +400,7 @@ const DiffFileView = ({
             <ScrollFade
               orientation="horizontal"
               className={cn('min-w-0', drag !== null && 'select-none')}
-              viewportClassName={!wrap && layout === 'unified' ? '' : 'overflow-x-hidden'}
+              viewportClassName={scrollWidthScope({ isWide: !wrap && layout === 'unified' })}
             >
               <DiffRows
                 file={file}
