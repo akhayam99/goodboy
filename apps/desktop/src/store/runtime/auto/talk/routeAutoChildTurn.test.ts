@@ -112,6 +112,8 @@ describe('a message typed to a child Auto started', () => {
       hasFiles: false,
       isBusy: false,
       deliveryId: null,
+      permissionOnceAllows: [],
+      isPermissionAnswer: false,
     });
     expect(onStarted).toHaveBeenCalledOnce();
     expect(appendTurnEvent).toHaveBeenCalledWith(
@@ -120,6 +122,28 @@ describe('a message typed to a child Auto started', () => {
       expect.objectContaining({
         kind: 'operator_text',
         text: 'Also read the notify-relay callers',
+      }),
+    );
+  });
+
+  it('forwards the grants of a permission answer so the retried child can use them', async () => {
+    const port = vi.fn<AutoChildTurnPort>(async () => ({ kind: 'continued' }));
+    registerAutoChildTurnPort({ port });
+    const { get } = harness();
+
+    await routeAutoChildTurn({
+      get,
+      input: {
+        ...inputOf({ agentId: CHILD_AGENT }),
+        rowOrigin: 'permission',
+        permissionOnceAllows: ['Bash(pnpm install)'],
+      },
+    });
+
+    expect(port).toHaveBeenCalledWith(
+      expect.objectContaining({
+        permissionOnceAllows: ['Bash(pnpm install)'],
+        isPermissionAnswer: true,
       }),
     );
   });

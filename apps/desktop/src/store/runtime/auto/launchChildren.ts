@@ -45,6 +45,7 @@ import { queuedStartableOf } from './slots/queuedStartableOf';
 import { readFreeSlots } from './slots/readFreeSlots';
 import { readLiveDelegationIds } from './slots/readLiveDelegationIds';
 import { startQueuedAttempt } from './slots/startQueuedAttempt';
+import { permissionGrantsOf } from './talk/permissionGrantsOf';
 import { readSnapshot } from './readSnapshot';
 import { recheckQueuedRouting } from './childRouting/recheckQueuedRouting';
 import type { AgentVerbContext } from './verbContext';
@@ -284,6 +285,7 @@ const startTurn = async ({
   ) {
     return { kind: 'refused', reason: 'kickoff_failed', message: 'The work was stopped.' };
   }
+  const grants = permissionGrantsOf({ delegation });
   try {
     return await ctx.ports.startChildTurn({
       treeId: tree.id,
@@ -294,6 +296,7 @@ const startTurn = async ({
       sessionId: tree.sessionId,
       role,
       ...routedModelOf({ delegation }),
+      ...(grants.length > 0 && { permissionOnceAllows: grants }),
       text: kickoffTextOf({ delegation, attempt }),
       images: await imagesOf({ ctx, tree, delegation, attempt }),
       mountTarget: target,

@@ -53,6 +53,7 @@ export type PrepareRetryParams = Readonly<{
   batchRebriefs: ReadonlyArray<RebriefLink>;
   isConfirmGated: boolean;
   from?: AutoContinueSource;
+  isPermissionRetry?: boolean;
 }>;
 
 type TextParams = {
@@ -143,6 +144,7 @@ export const prepareRetry = async ({
   batchRebriefs,
   isConfirmGated,
   from = 'auto',
+  isPermissionRetry = false,
 }: PrepareRetryParams): Promise<PreparedRetry> => {
   if (child.retryOf === null) {
     return refuse({ slot, code: 'spec_invalid', message: 'a retry names no earlier agent' });
@@ -185,7 +187,7 @@ export const prepareRetry = async ({
   }
   if (
     !isConfirmGated &&
-    !isPerson &&
+    (!isPerson || isPermissionRetry) &&
     returnCountOf({ delegation: original, delegations: siblings }) >
       AUTO_TREE_LIMITS.returnsPerDelegation
   ) {

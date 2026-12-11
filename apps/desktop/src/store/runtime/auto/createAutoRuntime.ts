@@ -215,8 +215,12 @@ export const createAutoRuntime = ({
       isBusy,
       deliveryId,
       settleWaitMs,
+      permissionOnceAllows,
+      isPermissionAnswer,
     }) => {
       const outcome = await continueChild({
+        ...(permissionOnceAllows === undefined ? {} : { permissionOnceAllows }),
+        ...(isPermissionAnswer === undefined ? {} : { isPermissionAnswer }),
         ctx,
         sleep,
         childAgentId,

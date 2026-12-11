@@ -99,9 +99,18 @@ The same release replayed by the same run (recovery after a crash) applies again
 without a write. `isAutoReturnDecided` is the one check: the delivery, the turn
 settle and the Done word read it.
 
-A turn that leaves a delivered return undecided copies it again
+A turn that leaves a delivered return undecided copies it once more
 (`undecided:<generation>:<row>:<delegation>`, `isRepeat`, kept out of the results
-block) and counts as no progress, so three such turns block the tree.
+block). A repeat is never copied again, so a Lead that answers in prose is woken
+at most twice for one return. Both turns count as no progress.
+
+A person's continue that answers a permission (`isPermissionRetry` in
+`request_json`) is one counted retry: `prepareRetry` applies `returnsPerDelegation`
+to it like to a Lead's `retryOf`, and a wake it causes never resets the no
+progress streak. When such a retry returns with the same outcome and reason as the
+last return the Lead heard in that lineage (`isFoldedReturn`), `joinReady` settles
+it and writes its row as `dropped` (`same_return`), so the Lead is not woken
+again.
 
 Older rows: a return without `returnOf` sits inside its batch row, and
 `returnIdsOfRow` reads its `blocked` results as returns; when that batch was

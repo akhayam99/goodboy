@@ -158,6 +158,8 @@ export const routeAutoChildTurn = async ({
       hasFiles: (input.attachments ?? []).length > 0,
       isBusy: BUSY_TURN_KINDS.has(state.agentTurnState[agentId]?.kind ?? 'idle'),
       deliveryId: input.deliveryId ?? null,
+      permissionOnceAllows: input.permissionOnceAllows ?? [],
+      isPermissionAnswer: input.rowOrigin === 'permission',
     },
   });
   if (result.kind === 'plain') {

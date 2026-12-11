@@ -38,6 +38,12 @@ workspace, project or session, and the most specific rule that fits wins.
   write a rule and resume the same way: a command prefix for Bash, the whole tool
   for an edit, a scoped read of the folder for Read, Grep and Glob
   (`Read(//dir/**)`, the only form a read-only role keeps).
+- On an agent that Auto started, the grant travels with the continue into the
+  retried child's start (`permissionOnceAllows`), and the answer counts as a
+  retry: after `returnsPerDelegation` it is refused and the card stays with the
+  reason. The decision is written once the turn is accepted, so a refused turn
+  leaves the card open. A card of a run that finished, or of an agent a later
+  attempt took over, is closed by the app (`retireAsks`).
 - The words follow the tool (`toolClassOf`): "commands" only for Bash, "edits"
   only for an edit tool, "reads in <folder>" for Read, Grep and Glob, the tool
   name for the rest.

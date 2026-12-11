@@ -9,6 +9,8 @@ export type AutoChildTurnParams = Readonly<{
   hasFiles: boolean;
   isBusy: boolean;
   deliveryId: string | null;
+  permissionOnceAllows: ReadonlyArray<string>;
+  isPermissionAnswer: boolean;
 }>;
 
 export type AutoChildTurnResult =
