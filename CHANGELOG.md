@@ -12,6 +12,33 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.57.4
+
+A sidebar you can resize again, a calmer Settings, and Monitoring numbers that agree.
+
+### Improved
+
+#### Resize the sidebar
+<!-- gb area=app -->
+
+Drag the edge of the sidebar to make it wider or narrower. It keeps your width, and a double click puts it back.
+
+#### Settings without the extra search
+<!-- gb area=settings -->
+
+Find any setting with Search or run. The settings list no longer has its own search field or a heading for this Mac.
+
+#### Content sits like a card
+<!-- gb area=app -->
+
+The main content keeps a small gap on the right, so its corners show where panels can sit side by side.
+
+### Fixed
+
+- Monitoring counts the same ports in the top bar and in its panel, the search filters only the list, and each number says what it covers. <!-- gb area=app -->
+- The divider beside Settings, Chat and other pages runs the full height. <!-- gb area=app -->
+- The terminal folder picker shows the whole name when there is room. <!-- gb area=app -->
+
 ## Goodboy v0.57.3
 
 Every session in the sidebar, a Lead that stops repeating itself, permissions that stick, and a pull request in one step.
