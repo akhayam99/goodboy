@@ -113,8 +113,8 @@ describe('ToastCard', () => {
 
     const title = screen.getByText(long);
     expect(title.tagName).toBe('P');
-    expect(title.className).toContain('truncate');
-    expect(title.className).toContain('min-w-0');
+    expect(title.hasAttribute('data-toast-title')).toBe(true);
+    expect(title.hasAttribute('data-truncated-text')).toBe(true);
   });
 
   it('marks the tone with an icon and no coloured border', () => {
