@@ -92,6 +92,7 @@ const BoardShellSceneContent = ({ isSessionOpen }: ContentProps) => {
           studio={shell.studio}
           isDockInStudio={shellRight.isDockInStudio}
           topBar={toolbar.topBar}
+          footer={toolbar.footer}
           leftRail={
             <ShellLeft
               arrangement={arrangement}

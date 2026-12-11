@@ -178,7 +178,9 @@ panel (Tasks, Chat, Workflows, `data-studio-sheet-owner`) turns the outer
 sheet's border and background off while it is open, and back on as it leaves.
 
 The top bar is drawn outside the window grid. Its centred layout uses two
-equal flexible outer columns around the command center. Page breadcrumbs stay
+equal flexible outer columns around the command center. The footer bar (the
+five tools, bottom right) is the `footer` slot of `AppShell`: full window width
+under the sidebar and the page, `h-9`, on the same `bg-backdrop`. Page breadcrumbs stay
 in the content column of the pane that owns them and do not set the top bar's
 size.
 
@@ -196,7 +198,7 @@ rail alone, 56px wide, 44px and icons only under a 1100px window
 `DRAWER_GUTTER`, the 12px `SHELL_GUTTER_PX`. `DrawerDockBox` draws one rail host
 (`data-drawer-edge`) as the last child of the container. `DrawerColumn` hands
 it to the page through `DrawerEdgeContext`. The session tools no longer portal into
-it: `ToolbarPortal` sends them to the top bar, so the host is empty. The host is the same element
+it: `ToolbarPortal` sends them to the footer bar, so the host is empty. The host is the same element
 closed, pushing, over the page and while a handle drags. The rail stays pinned
 to the window's right edge and the dock opens to its left, with no gap, line or
 radius between them. `DrawerColumn` keeps a 12px bottom inset below the shell
@@ -292,8 +294,7 @@ it an `auto` grid column, so the sidebar's own width (232px)
 sizes the track: no resize handle, no saved width, no fold layers. The
 shell takes no other left column.
 
-The top bar's left zone starts with Sessions, then the workspace identity and
-Repositories. It adds `--titlebar-inset`, which defaults to 0px in
+The top bar's left zone starts with the sidebar toggle. It adds `--titlebar-inset`, which defaults to 0px in
 `styles.css`; on macOS `useTitlebarInset` raises it to 72px so the traffic
 lights, drawn inside the bar by the overlay title bar, never sit on a control,
 and drops it back to 0px in full screen. A window without a top bar (Workspaces)

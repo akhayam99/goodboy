@@ -1,14 +1,16 @@
 # The session tools and the Scripts pane
 
-> **Read this when** you change the tools in the top bar (Terminal, Browser, Scripts, Ports, Ask), a tool's state or signal, or the Scripts pane. **Not for** the terminal itself ([terminal.md](terminal.md)), the drawer geometry ([right-drawer.md](right-drawer.md)), the grid of open tools ([dock-grid.md](dock-grid.md)) or the Browser pane ([browser.md](../browser.md#the-pane)).
+> **Read this when** you change the tools in the footer bar (Terminal, Browser, Scripts, Ports, Ask), a tool's state or signal, or the Scripts pane. **Not for** the terminal itself ([terminal.md](terminal.md)), the drawer geometry ([right-drawer.md](right-drawer.md)), the grid of open tools ([dock-grid.md](dock-grid.md)) or the Browser pane ([browser.md](../browser.md#the-pane)).
 
-## The tools in the top bar
+## The tools in the footer bar
 
-One horizontal toolbar in the right group of the top bar,
+One horizontal toolbar at the bottom right of the window, in the footer bar
+(`AppFooterBar`, the `footer` slot of `AppShell`, full window width),
 `aria-label="Tools"` (`SessionTools`, drawn by `ShellToolRail` and, inside their own
 sheet by Tasks and Chat, by `StudioFrame`). They render through
-`ToolbarPortal` into the slot `data-header-tools` of `AppTopBar`, so they keep the
-React tree of the dock: `useRailToolDrag` still drags a tool into the grid.
+`ToolbarPortal` into the slot `data-footer-tools` of `AppFooterBar`, so they keep the
+React tree of the dock: `useRailToolDrag` still drags a tool into the grid. Their
+tooltips open upward and their captions follow the footer's own `@container/footer`.
 
 - Nothing sits at the window's right edge any more: panels open at the edge of the
   page, and the drawer edge host stays empty ([right-drawer.md](right-drawer.md#the-rail-is-the-anchor)).
@@ -68,7 +70,7 @@ React tree of the dock: `useRailToolDrag` still drags a tool into the grid.
   command.
 - The toolbar has one tab stop: Left, Right, Home and End move
   (`toolbarIndexAfter`).
-- An overlay drawer leaves the tools live, since they sit in the top bar; the page
+- An overlay drawer leaves the tools live, since they sit in the footer bar; the page
   stays live, never inert.
 
 ## Opening the tools

@@ -16,6 +16,9 @@ import {
 } from '../../../../store';
 import { NAMES } from '../../../../shared/utils/names';
 import { folderCountLabel } from '../../folderCountLabel';
+import { useRepoEntries } from '../../hooks/useRepoEntries';
+import { RepoEntry } from '../RepoEntry';
+import { repoEntryFactsOf } from '../RepoEntry/repoEntryFactsOf';
 import { WorkspaceSwitcher } from '../WorkspaceSwitcher';
 import { useWorkspaceSwitchState } from './useWorkspaceSwitchState';
 import { WorkspaceDoorRows } from './WorkspaceDoorRows';
@@ -36,11 +39,13 @@ export const WorkspaceIdentityRow = ({ onOpenHome, onOpenWorkflows, onOpenImpact
   const { switchingToName, failure, retry } = useWorkspaceSwitchState();
   const hasUnreadElsewhere = useHasUnreadElsewhere(currentWorkspace?.id ?? null);
   const elsewhere = useAttentionElsewhere({ currentId: currentWorkspace?.id ?? null });
+  const entries = useRepoEntries({ workspaceId: currentWorkspace?.id ?? null });
+  const behind = repoEntryFactsOf({ entries });
   const dropdown = useDropdown({
     ...SHELL_RAIL_POPOVER,
     width: 'w-96',
     expectedWidth: 340,
-    expectedHeight: 480,
+    expectedHeight: 560,
     openEvent: 'goodboy:open-workspace-switcher',
   });
 
@@ -52,6 +57,7 @@ export const WorkspaceIdentityRow = ({ onOpenHome, onOpenWorkflows, onOpenImpact
     count: elsewhere.count,
     tone: elsewhere.tone,
     hasUnreadElsewhere,
+    behind,
   });
 
   return (
@@ -62,7 +68,7 @@ export const WorkspaceIdentityRow = ({ onOpenHome, onOpenWorkflows, onOpenImpact
         ariaLabel="Switch or open a workspace"
         anchorClassName="w-full"
         hasBackdrop
-        bodyClassName="max-h-96"
+        bodyClassName="max-h-[min(40rem,calc(100vh-2rem))]"
         trigger={
           <ShellRailItem
             id="workspace"
@@ -79,13 +85,20 @@ export const WorkspaceIdentityRow = ({ onOpenHome, onOpenWorkflows, onOpenImpact
           />
         }
       >
-        <WorkspaceDoorRows
-          onOpenHome={onOpenHome}
-          onOpenWorkflows={onOpenWorkflows}
-          onOpenImpact={onOpenImpact}
+        <WorkspaceSwitcher
           onClose={dropdown.close}
+          sections={
+            <>
+              <WorkspaceDoorRows
+                onOpenHome={onOpenHome}
+                onOpenWorkflows={onOpenWorkflows}
+                onOpenImpact={onOpenImpact}
+                onClose={dropdown.close}
+              />
+              <RepoEntry workspaceId={currentWorkspace.id} />
+            </>
+          }
         />
-        <WorkspaceSwitcher onClose={dropdown.close} />
       </AnchoredPopover>
       {failure !== null ? (
         <AnchoredLayer side="right" className={cn(FLOATING_SURFACE, 'px-2 py-1')}>

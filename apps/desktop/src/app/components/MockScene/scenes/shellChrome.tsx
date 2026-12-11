@@ -122,6 +122,7 @@ export const ShellFrame = ({
         <AppShell
           studio={shell.studio}
           topBar={toolbar.topBar}
+          footer={toolbar.footer}
           drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
           drawerSizing={shellRight.dockSizing}
           dockGrid={shellRight.dockGrid}

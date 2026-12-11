@@ -3,7 +3,7 @@ import { cleanup, render } from '@testing-library/react';
 import { useContext } from 'react';
 import { AppShell, DockCellContext, type DockGridSpec } from '@goodboy/ui';
 import { useStudioDrawer } from '../../../shared/hooks/useStudioDrawer';
-import { ToolbarSlotContext } from '../AppTopBar/HeaderTools/toolbarSlotContext';
+import { ToolbarSlotContext } from '../AppFooterBar/FooterTools/toolbarSlotContext';
 import { StudioFrame } from './index';
 
 type ObserverCallback = (entries: ReadonlyArray<{ contentRect: { width: number } }>) => void;

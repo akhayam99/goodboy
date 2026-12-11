@@ -60,7 +60,7 @@ export const SessionToolButton = ({
       <Tooltip
         content={`${label}. ${tool.meaning}`}
         {...(tool.shortcut === undefined ? {} : { shortcut: tool.shortcut })}
-        side="bottom"
+        side="top"
       >
         <Button
           variant="quiet"
@@ -87,7 +87,7 @@ export const SessionToolButton = ({
           <span
             aria-hidden
             data-slot="tool-caption"
-            className="hidden text-chip @min-chrome-wide/topbar:inline"
+            className="hidden text-chip @min-chrome-wide/footer:inline"
           >
             {tool.label}
           </span>

@@ -31,6 +31,7 @@ export const StudioFrame = ({ target, main, columnPlace }: StudioFrameProps) => 
       <toolbar.SlotProvider value={toolbar.slot}>
         <AppShell
           topBar={toolbar.topBar}
+          footer={toolbar.footer}
           leftRail={
             <ShellLeft
               arrangement={arrangement}

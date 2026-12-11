@@ -10,7 +10,7 @@ const CONTROL_SOURCES: ReadonlyArray<string> = [
   'app/components/AppTopBar/NavCluster/HistoryArrow.tsx',
   'app/components/AppTopBar/CommandCenter.tsx',
   'app/components/AppTopBar/NowChip/NowPill.tsx',
-  'app/components/AppTopBar/NewSessionButton.tsx',
+  'app/components/AppTopBar/CompactNewSession.tsx',
   'features/notifications/components/NotificationCenter/BellButton.tsx',
 ];
 

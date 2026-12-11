@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Plus } from '@goodboy/ui/icons';
 import { Button, Divider, EmptyState, ICON_SIZE, Kbd, PopoverPin, SearchField } from '@goodboy/ui';
 import type { Workspace, WorkspaceId } from '@goodboy/types';
@@ -25,6 +25,7 @@ const SEARCH_WORKSPACES = NAMES.searchWorkspaces;
 
 type Props = {
   readonly onClose: () => void;
+  readonly sections?: ReactNode;
 };
 
 type PendingConfirm = {
@@ -37,7 +38,7 @@ type LeaveParams = {
   readonly action: () => void;
 };
 
-export const WorkspaceSwitcher = ({ onClose }: Props) => {
+export const WorkspaceSwitcher = ({ onClose, sections = null }: Props) => {
   const workspaces = useWorkspaces();
   const disconnectedWorkspaces = useDisconnectedWorkspaces();
   const currentWorkspace = useCurrentWorkspace();
@@ -123,11 +124,6 @@ export const WorkspaceSwitcher = ({ onClose }: Props) => {
       cancelConfirm();
       return;
     }
-    if (e.key === 'Escape') {
-      e.preventDefault();
-      onClose();
-      return;
-    }
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setActiveIndex((i) => Math.min(i + 1, filtered.length - 1));
@@ -157,22 +153,7 @@ export const WorkspaceSwitcher = ({ onClose }: Props) => {
 
   return (
     <>
-      <PopoverPin edge="start">
-        <div className="flex p-2">
-          <SearchField
-            inputRef={inputRef}
-            autoFocus
-            value={query}
-            onChange={setQuery}
-            onKeyDown={handleKeyDown}
-            placeholder={SEARCH_WORKSPACES}
-            ariaLabel={SEARCH_WORKSPACES}
-            hint={<Kbd look="inline">{shortcutGlyphs('workspace.switcher')}</Kbd>}
-          />
-        </div>
-        <Divider />
-      </PopoverPin>
-      <div className="flex flex-col gap-1 p-1">
+      <div className="flex flex-col gap-tight p-1">
         {currentWorkspace !== null ? (
           <CurrentWorkspaceRow
             workspace={currentWorkspace}
@@ -183,45 +164,59 @@ export const WorkspaceSwitcher = ({ onClose }: Props) => {
             onOpenSettings={leaveFor({ action: () => openSettings({ scope: 'workspace' }) })}
           />
         ) : null}
-        {isSearching && filtered.length === 0 ? (
-          <EmptyState
-            size="section"
-            icon={CONCEPT_ICONS.workspace}
-            tone={CONCEPT_TONE.workspace}
-            title="No other workspaces match"
+        {sections}
+        <section aria-label="Switch workspace" className="flex flex-col gap-tight">
+          <span className="px-2 text-meta text-muted-foreground">Switch workspace</span>
+          <SearchField
+            inputRef={inputRef}
+            autoFocus
+            value={query}
+            onChange={setQuery}
+            onKeyDown={handleKeyDown}
+            placeholder={SEARCH_WORKSPACES}
+            ariaLabel={SEARCH_WORKSPACES}
+            hint={<Kbd look="inline">{shortcutGlyphs('workspace.switcher')}</Kbd>}
           />
-        ) : (
-          filtered.map((w, i) => (
-            <div key={w.id} className="flex flex-col gap-1">
-              <OtherWorkspaceRow
-                workspace={w}
-                highlighted={i === activeIndex}
-                digitShortcut={query.trim() === '' ? (WORKSPACE_DIGIT_IDS[i] ?? null) : null}
-                onOpen={() => void open(w)}
-                onOpenNewWindow={() => void openNewWindow(w)}
-              />
-              {pendingConfirm?.id === w.id ? (
-                <WorkspaceOpenConfirm
-                  targetName={w.name}
-                  currentName={currentWorkspace?.name ?? 'this workspace'}
-                  running={pendingConfirm.running}
-                  onOpenNewWindow={() => void confirmOpenNewWindow()}
-                  onStopAndOpenHere={() => void confirmStopAndOpenHere()}
-                  onCancel={cancelConfirm}
+          {isSearching && filtered.length === 0 ? (
+            <EmptyState
+              size="section"
+              icon={CONCEPT_ICONS.workspace}
+              tone={CONCEPT_TONE.workspace}
+              title="No other workspaces match"
+            />
+          ) : (
+            filtered.map((w, i) => (
+              <div key={w.id} className="flex flex-col gap-1">
+                <OtherWorkspaceRow
+                  workspace={w}
+                  highlighted={i === activeIndex}
+                  digitShortcut={query.trim() === '' ? (WORKSPACE_DIGIT_IDS[i] ?? null) : null}
+                  onOpen={() => void open(w)}
+                  onOpenNewWindow={() => void openNewWindow(w)}
                 />
-              ) : null}
-            </div>
-          ))
-        )}
-        {query.trim() === ''
-          ? disconnectedWorkspaces.map((workspace) => (
-              <DisconnectedWorkspaceRow
-                key={workspace.id}
-                workspace={workspace}
-                onReconnect={() => void reconnectWorkspaceById(workspace.id)}
-              />
+                {pendingConfirm?.id === w.id ? (
+                  <WorkspaceOpenConfirm
+                    targetName={w.name}
+                    currentName={currentWorkspace?.name ?? 'this workspace'}
+                    running={pendingConfirm.running}
+                    onOpenNewWindow={() => void confirmOpenNewWindow()}
+                    onStopAndOpenHere={() => void confirmStopAndOpenHere()}
+                    onCancel={cancelConfirm}
+                  />
+                ) : null}
+              </div>
             ))
-          : null}
+          )}
+          {query.trim() === ''
+            ? disconnectedWorkspaces.map((workspace) => (
+                <DisconnectedWorkspaceRow
+                  key={workspace.id}
+                  workspace={workspace}
+                  onReconnect={() => void reconnectWorkspaceById(workspace.id)}
+                />
+              ))
+            : null}
+        </section>
       </div>
       <PopoverPin edge="end">
         <Divider />

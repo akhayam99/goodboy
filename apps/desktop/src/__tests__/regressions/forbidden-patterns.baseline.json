@@ -889,7 +889,6 @@
     "apps/desktop/src/features/workspace/components/LocateMovedProjects/LocateMovedProjectRow.tsx": 1,
     "apps/desktop/src/features/workspace/components/ProjectGitPill/InitGuide.tsx": 5,
     "apps/desktop/src/features/workspace/components/ProjectGitPill/ProjectGitDetail.tsx": 3,
-    "apps/desktop/src/features/workspace/components/RepoEntry/RepoEntryPanel.tsx": 1,
     "apps/desktop/src/features/workspace/components/RepoEntry/RepoEntryRow.tsx": 1,
     "apps/desktop/src/features/workspace/components/SessionHoverCard/CountsSkeleton.tsx": 1,
     "apps/desktop/src/features/workspace/components/SessionHoverCard/SessionHoverCardBody.tsx": 1,

@@ -19,8 +19,8 @@
   title starts on the first lane's edge. `boardLanesOf` picks how many lanes fit, and
   `laneWidthOf` is the one lane width, which the Needs you cards read too. A card's
   stage track is `stageTrackOf`, its one signal `boardSignalOf`.
-- Repository state lives on the top bar's Repositories entry (`RepoEntry`), and New
-  session is New on the places rail. The Board door works from every place, the
+- Repository state lives in the Projects section of the workspace selector
+  (`RepoEntry`), and New session is the row under that selector on the places rail. The Board door works from every place, the
   draft included.
 - **An archived session is read only until Restore.** Its Overview header holds
   Restore alone; notices, unassigned comments and Next are not drawn; the composer,
@@ -91,13 +91,12 @@ menu id, the former names, the scope (`app` or `workspace`), the home (`column`,
 A thing that must exist in state A and can exist in state B lives where it must, and
 B gets no second copy.
 
-- Workspace identity is always pinned at the left of the top bar, followed by the
-  Repositories entry (`RepoEntry`): a branch icon alone while nothing needs a pull, a
-  dot and "3 behind" or "Diverged" when a base branch moved on origin, a quiet "Check
-  failed" when origin cannot be reached. Its facts come from `repoEntryFactsOf` (one
-  row per repo that needs a look, drawn by `repoEntryCardOf`) and each row's from
-  `repoRowFactsOf`; the background check is `useRepoDivergenceCheck` over
-  `checkRepoDivergence`.
+- Workspace identity is the selector at the top of the places rail, and repository
+  state is part of it: a quiet count on the selector row while a base branch is
+  behind or diverged on origin, and a Projects section in its popover. The count
+  comes from `repoEntryFactsOf`, each row's facts from `repoRowFactsOf`; the
+  background check is `useRepoDivergenceCheck` over `checkRepoDivergence`, mounted by
+  the selector row.
 - Neither the column nor a studio header repeats the workspace name. A studio
   subtitle is a one-line purpose or the installed version, never the workspace.
 

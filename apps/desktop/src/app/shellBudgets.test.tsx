@@ -37,7 +37,7 @@ import { BrowserPane } from '../features/browser/components/BrowserPane';
 import { useBrowserPage } from '../features/browser/hooks/useBrowserPage';
 import { selectBrowserTabCount } from '../store/slices/browser/selectBrowserTabCount';
 import type { BrowserTabFacts } from '../features/browser/types';
-import { ToolbarSlotContext } from './components/AppTopBar/HeaderTools/toolbarSlotContext';
+import { ToolbarSlotContext } from './components/AppFooterBar/FooterTools/toolbarSlotContext';
 import { ShellToolRail } from './components/ShellToolRail';
 import { SHELL_BUDGETS } from './shellBudgets';
 

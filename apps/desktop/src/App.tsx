@@ -6,8 +6,9 @@ import { AppShell } from '@goodboy/ui';
 import { AppBootSplash } from './app/components/BootSplash/AppBootSplash';
 import { BootSplashExit } from './app/components/BootSplash/BootSplashExit';
 import { MainRegion } from './app/components/MainRegion';
+import { AppFooterBar } from './app/components/AppFooterBar';
 import { AppTopBar } from './app/components/AppTopBar';
-import { ToolbarSlotContext } from './app/components/AppTopBar/HeaderTools/toolbarSlotContext';
+import { ToolbarSlotContext } from './app/components/AppFooterBar/FooterTools/toolbarSlotContext';
 import { FolderGitWatch } from './features/workspace/components/FolderGitWatch';
 import { useAppShortcuts } from './app/hooks/useAppShortcuts';
 import { useAppOverlays } from './app/hooks/useAppOverlays';
@@ -197,12 +198,8 @@ export const App = () => {
         <ReleaseNoticeBridge onOpenChangelog={openChangelog} />
         <ToolbarSlotContext.Provider value={toolbarSlot}>
           <AppShell
-            topBar={
-              <AppTopBar
-                onOpenScript={(run) => void openRunningScript({ run })}
-                onToolbarSlot={setToolbarElement}
-              />
-            }
+            topBar={<AppTopBar onOpenScript={(run) => void openRunningScript({ run })} />}
+            footer={<AppFooterBar onToolbarSlot={setToolbarElement} />}
             leftRail={
               isSidebarHidden ? null : (
                 <ShellLeft
