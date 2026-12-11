@@ -166,7 +166,7 @@
     "apps/desktop/src/shared/components/PromptField/PromptDropOverlay.tsx": 4,
     "apps/desktop/src/shared/components/RoutingPicker/index.tsx": 2,
     "apps/desktop/src/shared/components/RoutingPicker/PickerChip.tsx": 1,
-    "apps/desktop/src/shared/components/RoutingPicker/ProviderGrid.tsx": 2,
+    "apps/desktop/src/shared/components/RoutingPicker/ProviderGrid.tsx": 1,
     "apps/desktop/src/shared/components/RoutingPicker/RecommendationRow.tsx": 1,
     "apps/desktop/src/shared/components/SettingsNavRow.tsx": 1,
     "apps/desktop/src/shared/components/StudioDetail/RecordSections/RecordSectionBlock.tsx": 1,

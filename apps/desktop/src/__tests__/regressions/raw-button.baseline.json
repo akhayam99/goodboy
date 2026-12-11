@@ -154,7 +154,7 @@
   "apps/desktop/src/shared/components/ProjectLinkList/ProjectLinkCompactRow.tsx": 1,
   "apps/desktop/src/shared/components/RoutingPicker/index.tsx": 1,
   "apps/desktop/src/shared/components/RoutingPicker/PickerChip.tsx": 1,
-  "apps/desktop/src/shared/components/RoutingPicker/ProviderGrid.tsx": 2,
+  "apps/desktop/src/shared/components/RoutingPicker/ProviderGrid.tsx": 1,
   "apps/desktop/src/shared/components/RoutingPicker/RecommendationRow.tsx": 1,
   "apps/desktop/src/shared/components/ScribeProposalView/ScribeProposalChip.tsx": 1,
   "apps/desktop/src/shared/components/StudioDetail/RecordProperties/PropertyRow.tsx": 1,
