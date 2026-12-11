@@ -36,10 +36,10 @@ describe('the content is a sheet on the chrome', () => {
     expect(sheet.dataset.sheet).toBe('flush');
   });
 
-  it('draws no resize handle between the places rail and the sheet', () => {
+  it('draws the sidebar handle on the rail edge, and leaves the sheet edge to its own colour', () => {
     render(<AppShell leftRail={<nav aria-label="Places" />} main={<div>content</div>} />);
 
-    expect(screen.queryByRole('separator')).toBeNull();
+    expect(screen.getAllByRole('separator')).toHaveLength(1);
     expect(sheetOf().dataset.leftResize).toBeUndefined();
   });
 

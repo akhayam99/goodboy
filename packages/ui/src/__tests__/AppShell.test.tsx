@@ -263,7 +263,9 @@ describe('AppShell studio in the main slot', () => {
     expect(grid?.style.gridTemplateColumns).toBe('auto minmax(0,1fr)');
     expect(grid?.style.gridTemplateAreas).toBe('"left main" "footer footer"');
     expect(grid?.style.getPropertyValue('--goodboy-sidebar-width')).toBe('232px');
-    expect(screen.getByRole('navigation', { name: 'Places' }).closest('aside')).not.toBeNull();
+    expect(screen.getByRole('navigation', { name: 'Places' }).closest('aside')?.tagName).toBe(
+      'ASIDE',
+    );
   });
 
   it('drags the sidebar handle, clamps the width, saves it and restores it on the next boot', () => {

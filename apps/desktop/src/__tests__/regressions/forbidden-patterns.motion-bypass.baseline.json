@@ -121,7 +121,6 @@
     "apps/desktop/src/features/settings/components/SettingsStudio/FlowSourcePicker.tsx": 1,
     "apps/desktop/src/features/settings/components/SettingsStudio/ReplyTemplateField.tsx": 2,
     "apps/desktop/src/features/settings/components/SettingsStudio/settingsPaneEntry.ts": 1,
-    "apps/desktop/src/features/settings/components/SettingsStudio/SettingsSearchResults/SettingsSearchHitRow.tsx": 1,
     "apps/desktop/src/features/storage/components/BranchesPage/RecentlyDeletedBranches.tsx": 1,
     "apps/desktop/src/features/updater/components/UpdatePill/UpdatePillVisual.tsx": 1,
     "apps/desktop/src/features/wireframes/components/WireframeViewer/WireframeViewerBody.tsx": 1,
