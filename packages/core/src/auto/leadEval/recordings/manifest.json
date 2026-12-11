@@ -3,48 +3,48 @@
     "sha256": "fb35f525e5f80a87d3982a4b99c1dcecbd76d0f350addb2d142da783e199bd15",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
     "date": "2026-12-09",
-    "staleSince": "0.57.2"
+    "staleSince": "0.57.3"
   },
   "typo.3": {
     "sha256": "ddbc76712dea7966d7acde7b00431a9cec1ca7772c1310b3e4957699afa917e2",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
     "date": "2026-12-09",
-    "staleSince": "0.57.2"
+    "staleSince": "0.57.3"
   },
   "small.3": {
     "sha256": "0c023657fc57ba0bd3eaddae1669ba4355445b91fe54384566011d2e3723d1ad",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
     "date": "2026-12-09",
-    "staleSince": "0.57.2"
+    "staleSince": "0.57.3"
   },
   "small.4": {
     "sha256": "e9212a308fbe8ca1c7b3f9ba67987a74e4368ded6b2ecc42caa5175e71a4e19b",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
     "date": "2026-12-09",
-    "staleSince": "0.57.2"
+    "staleSince": "0.57.3"
   },
   "area.3": {
     "sha256": "716a315e4fe3c073d51a62400fd2477d3e14c15c2b4dfa48af6472d937d20d6a",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
     "date": "2026-12-09",
-    "staleSince": "0.57.2"
+    "staleSince": "0.57.3"
   },
   "area.4": {
     "sha256": "685c3a22189a6caf06a169162c3ab024370c491d698e94b8db908a51394ce41f",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
     "date": "2026-12-09",
-    "staleSince": "0.57.2"
+    "staleSince": "0.57.3"
   },
   "chain.3": {
     "sha256": "facba27e353772186eba061ea5a9c5993f1f0575d06762cf22b8c53bc2a595c7",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
     "date": "2026-12-09",
-    "staleSince": "0.57.2"
+    "staleSince": "0.57.3"
   },
   "ordered.3": {
     "sha256": "64973c439a664281ae9a5ee9e7ff16f21faaa217310f34e03b035fa0bfffedf1",
     "model": "claude-sonnet-5-5, one subagent per case, no tools, prompt read from a file",
     "date": "2026-12-09",
-    "staleSince": "0.57.2"
+    "staleSince": "0.57.3"
   }
 }

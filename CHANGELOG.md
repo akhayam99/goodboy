@@ -12,6 +12,49 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.57.3
+
+Every session in the sidebar, a Lead that stops repeating itself, permissions that stick, and a pull request in one step.
+
+### Improved
+
+#### Every open session sits in the sidebar
+<!-- gb area=app -->
+
+Pinned sessions come first, then every open session, newest first, with no separate list to open. Your avatar shows your initials.
+
+#### Open a pull request by asking for it
+<!-- gb area=agents -->
+
+Ask the Lead for a pull request in the chat and it opens in one step, as a draft when you say draft. Without your ask, the proposal still waits for you.
+
+#### A failed push reads in one line
+<!-- gb area=agents -->
+
+A push that fails says why in one line, with the full output under Details.
+
+#### Comments in a diff stay in view
+<!-- gb area=review -->
+
+A comment on a line wraps inside the visible width of the file, even with long lines unwrapped.
+
+### Fixed
+
+#### Allowing a command lets the agent go on
+<!-- gb area=agents -->
+
+Allowing a command now reaches the agent that asked, a message to the Lead no longer turns down another agent's request, and a request for a run that ended disappears.
+
+#### The Lead stops repeating itself
+<!-- gb area=agents -->
+
+The same blocked result reaches the Lead once, retries stop at their limit, and a reply you already read stays in the chat.
+
+#### Smaller fixes
+<!-- gb area=app -->
+
+A long toast title stays inside its card, and the window can no longer grow past the screen.
+
 ## Goodboy v0.57.2
 
 A calmer window: search in the middle, tools at the bottom, sessions you can drag anywhere, and fewer toasts.

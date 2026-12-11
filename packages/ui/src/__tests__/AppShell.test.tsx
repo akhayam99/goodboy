@@ -30,11 +30,11 @@ describe('AppShell', () => {
 
   it('never grows past the box it sits in, so a stale viewport unit cannot push the footer or the stage off screen', () => {
     const { container } = render(<AppShell main={<div>main</div>} />);
-    const backdrop = container.firstElementChild as HTMLElement;
+    const backdrop = container.querySelector('[data-app-backdrop]');
 
-    expect(backdrop.className).toContain('max-h-full');
-    expect(backdrop.className).toContain('max-w-full');
-    expect(backdrop.className).toContain('overflow-clip');
+    expect(backdrop?.className).toContain('max-h-full');
+    expect(backdrop?.className).toContain('max-w-full');
+    expect(backdrop?.className).toContain('overflow-clip');
   });
 
   it('lets the footer size its own track, so a divider never pushes it past the row', () => {

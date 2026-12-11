@@ -1,14 +1,14 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { aSession } from '@goodboy/types/testing';
-import type { IsoDateTime, Session, SessionId } from '@goodboy/types';
+import { brandId, type IsoDateTime, type Session, type SessionId } from '@goodboy/types';
 import { openSessionsOf } from './openSessionsOf';
 
-const at = (iso: string) => iso as IsoDateTime;
+const at = (iso: string) => brandId<IsoDateTime>({ value: iso });
 
 const session = (id: string, updatedAt: string): Session =>
   aSession({
-    id: id as SessionId,
+    id: brandId<SessionId>({ value: id }),
     goal: id,
     createdAt: at('2026-09-01T09:00:00.000Z'),
     updatedAt: at(updatedAt),
@@ -41,7 +41,7 @@ describe('openSessionsOf', () => {
   it('leaves a pinned session out so it is never listed twice', () => {
     const open = openSessionsOf({
       sessions: [older, pinned, newer],
-      pinnedIds: ['pinned' as SessionId],
+      pinnedIds: [brandId<SessionId>({ value: 'pinned' })],
       lastTurnBySession: {},
     });
 
