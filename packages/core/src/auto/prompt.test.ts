@@ -62,6 +62,14 @@ describe('the delegate rules and the model', () => {
   });
 });
 
+describe('the pull request rule', () => {
+  it('sends a pull request to the scribe and never to a shell role', () => {
+    expect(buildAutoSystemPrompt({})).toContain(
+      'Only a scribe opens a pull request, through the app, never a role running `gh` or `git push`.',
+    );
+  });
+});
+
 describe('the block examples', () => {
   it('parse as real blocks, the delegate one with a spec the admission accepts', () => {
     const delegate = parseAutoBlock({ text: AUTO_DELEGATE_EXAMPLE });
