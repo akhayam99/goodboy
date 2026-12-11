@@ -106,7 +106,6 @@
     "apps/desktop/src/features/session/components/ContextDrawer/DecisionRowItem.tsx": 2,
     "apps/desktop/src/features/session/components/sessionCardShell.ts": 1,
     "apps/desktop/src/features/session/components/SessionDraftPane/index.tsx": 1,
-    "apps/desktop/src/features/session/components/SessionHeadFrame.tsx": 1,
     "apps/desktop/src/features/session/components/SessionOverviewPane/GoalTeaser.tsx": 1,
     "apps/desktop/src/features/session/components/SessionOverviewPane/index.tsx": 1,
     "apps/desktop/src/features/session/components/SessionOverviewPane/ProjectMountRows/DetachDetails.tsx": 1,

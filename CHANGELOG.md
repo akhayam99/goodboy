@@ -42,6 +42,7 @@ A comment on a line wraps inside the visible width of the file, even with long l
 
 - Allowing a command now reaches the agent that asked, a message to the Lead no longer turns down another agent's request, and a request for a run that ended disappears. <!-- gb area=agents -->
 - The same blocked result reaches the Lead once, retries stop at their limit, and a reply you already read stays in the chat. <!-- gb area=agents -->
+- The session head stays still while you scroll, and long diffs scroll without stutter. <!-- gb area=review -->
 - A long toast title stays inside its card, and the window can no longer grow past the screen. <!-- gb area=app -->
 
 ## Goodboy v0.57.2

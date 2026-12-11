@@ -13,6 +13,7 @@ import { useSnapToTop } from '../../hooks/useSnapToTop';
 import type { DiffLayoutMode } from '../../hooks/useDiffLayoutMode/diffLayoutMode';
 import type { FileDiff } from '@goodboy/types';
 import { useDiffLayoutMode } from '../../hooks/useDiffLayoutMode';
+import { useActivePathNotice } from '../../hooks/useActivePathNotice';
 import { effectiveDiffLayout } from '../../hooks/useDiffLayoutMode/effectiveDiffLayout';
 import { useElementWidth } from '../../../../shared/hooks/useElementWidth';
 import { useScrollAnchor } from '../../../../shared/hooks/useScrollAnchor';
@@ -103,7 +104,7 @@ export const DiffView = ({
   const layout: DiffLayoutMode = isPeek ? (layoutOverride ?? 'unified') : fit.layout;
   const wrap = isPeek || savedWrap;
   const [mountedCount, setMountedCount] = useState(BATCH_SIZE);
-  const activePathRef = useRef<string | null>(null);
+  const setActivePath = useActivePathNotice({ onActivePathChange });
   const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set());
   const [pendingThreadId, setPendingThreadId] = useState<string | null>(null);
   const clearPendingThread = useCallback(() => setPendingThreadId(null), []);
@@ -116,8 +117,6 @@ export const DiffView = ({
   const lockedPath = useRef<string | null>(null);
   const settleFrame = useRef<number | null>(null);
   const focusFrame = useRef<number | null>(null);
-  const onActivePathChangeRef = useRef(onActivePathChange);
-  onActivePathChangeRef.current = onActivePathChange;
   const registerExpandAllRef = useRef(registerExpandAll);
   registerExpandAllRef.current = registerExpandAll;
   const trackExpandAll = useCallback((path: string, expand: (() => Promise<void>) | null) => {
@@ -164,14 +163,6 @@ export const DiffView = ({
     }
     return map;
   }, [pendingThreadId, shownComments?.threads]);
-
-  const setActivePath = useCallback((path: string) => {
-    if (activePathRef.current === path) {
-      return;
-    }
-    activePathRef.current = path;
-    onActivePathChangeRef.current?.(path);
-  }, []);
 
   const snapToTop = useSnapToTop();
   const cancelSettle = useCallback(() => {
