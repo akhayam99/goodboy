@@ -180,7 +180,7 @@ export {
 export { CopilotIcon } from './components/CopilotIcon';
 export type { ButtonIntent, ButtonProps, ButtonSize, ButtonVariant } from './components/Button';
 export type { CardActionProps } from './components/CardAction';
-export { Checkbox } from './components/Checkbox';
+export { Checkbox, type CheckboxProps } from './components/Checkbox';
 export { SelectionCheckbox } from './components/SelectionCheckbox';
 export type { SelectionCheckboxProps } from './components/SelectionCheckbox';
 export { SelectionMarquee } from './components/SelectionMarquee';
@@ -194,7 +194,6 @@ export type {
 export { ConfirmGoesStays } from './components/SelectionBar/ConfirmGoesStays';
 export { SelectionConfirm } from './components/SelectionBar/SelectionConfirm';
 export type { SelectionConfirmProps } from './components/SelectionBar/SelectionConfirm';
-export type { CheckboxProps } from './components/Checkbox';
 export { Chip, chipClasses } from './components/Chip';
 export { CountBadge } from './components/CountBadge';
 export { MutedCount } from './components/MutedCount';
