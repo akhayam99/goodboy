@@ -120,7 +120,7 @@ describe('the Settings scopes rail on a narrow window', () => {
 });
 
 describe('the Settings scopes rail on a narrow pane', () => {
-  it('folds by itself, keeps Show and Search, and saves nothing', () => {
+  it('folds by itself, keeps Show, and saves nothing', () => {
     mount();
     expect(rail()).not.toBeNull();
 
@@ -128,19 +128,14 @@ describe('the Settings scopes rail on a narrow pane', () => {
 
     expect(rail()).toBeNull();
     screen.getByRole('button', { name: /^Show settings scopes/ });
-    screen.getByRole('button', { name: 'Search settings' });
+    expect(screen.queryByRole('button', { name: 'Search settings' })).toBeNull();
     expect(localStorage.getItem(FOLD_KEY)).toBeNull();
   });
 
-  it('opens on the search field from the folded strip, still saving nothing', () => {
+  it('draws no search field, so the palette stays the one way to search settings', () => {
     mount();
-    resizeTo({ width: 700 });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Search settings' }));
-
-    expect(rail()).not.toBeNull();
-    expect(document.activeElement).toBe(screen.getByRole('searchbox', { name: 'Search settings' }));
-    expect(localStorage.getItem(FOLD_KEY)).toBeNull();
+    expect(screen.queryByRole('searchbox')).toBeNull();
   });
 
   it('folds under 880 like every inner list, and opens over the page from Show', () => {
@@ -151,7 +146,6 @@ describe('the Settings scopes rail on a narrow pane', () => {
     expect(rail()).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /^Show settings scopes/ }));
     expect(rail()?.dataset['railOverPage']).toBe('');
-    screen.getByRole('searchbox', { name: 'Search settings' });
   });
 
   it('docks again once the pane widens', () => {

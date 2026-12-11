@@ -47,8 +47,6 @@ import { resumeSetup } from '../../features/onboarding/onboardingSettings';
 import { SessionDraftPane } from '../../features/session/components/SessionDraftPane';
 import { InboxDetail } from '../../features/inbox/components/InboxStudio/InboxDetail';
 import type { InboxProvider, InboxRecord } from '../../features/inbox/types';
-import { SettingsStudio } from '../../features/settings/components/SettingsStudio';
-import { renderWorkflowsPage } from '../../app/components/AppOverlayRouter/renderWorkflowsPage';
 import { ConnectionsStudio } from '../../features/connections/components/ConnectionsStudio';
 
 const NO_ERRORS: Readonly<Record<InboxProvider, string | null>> = {
@@ -310,28 +308,8 @@ describe('main flows on the real store', () => {
     expectNoRenderLoop();
   });
 
-  it('walks from Search settings to one provider page in Accounts', async () => {
+  it('opens one provider page in Accounts', async () => {
     seedSettingsBase();
-
-    await mountFlow(
-      <SettingsStudio
-        renderWorkflowsPage={renderWorkflowsPage}
-        currentWorkspace={SETTINGS_WORKSPACE}
-        focus={{ scope: 'workspace', section: 'models' }}
-        onScopeChange={vi.fn()}
-        onClose={() => undefined}
-      />,
-    );
-    expect(screen.queryByRole('list', { name: 'Providers settings' })).toBeNull();
-    const rail = screen.getByRole('navigation', { name: 'Settings scopes' });
-    expect(within(rail).queryByRole('button', { name: /Accounts/ })).toBeNull();
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Search settings' }), {
-      target: { value: 'Providers' },
-    });
-    const results = await screen.findByRole('listbox', { name: 'Matching settings' });
-    fireEvent.click(within(results).getByRole('option', { name: 'Go to Accounts' }));
-    expect(useAppStore.getState().appStudio).toEqual({ kind: 'connections', focus: null });
-    cleanup();
 
     await mountFlow(
       <ConnectionsStudio

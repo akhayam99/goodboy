@@ -1,18 +1,17 @@
 # Settings
 
-> **Read this when** you change the Settings studio: its scopes rail, a page, a setting row, Search settings, Restore defaults and Copy from, Storage or the security findings. **Not for** providers and integrations, which live in Connections ([connections.md](connections.md)), or the studio frame ([studios.md](studios.md)).
+> **Read this when** you change the Settings studio: its scopes rail, a page, a setting row, Restore defaults and Copy from, Storage or the security findings. **Not for** providers and integrations, which live in Connections ([connections.md](connections.md)), or the studio frame ([studios.md](studios.md)).
 
 ## A page with its own scopes rail
 
 - The 40px band holds `‹ Back to app` with its Esc hint and no crumb; its segments
   are in [trails.md](trails.md#studio-trails).
 - `SettingsScopesLayout` draws a `StudioRailLayout` named Settings scopes
-  (`placement="page"` beside the column, `chrome` on Workspaces): the fold control and
-  `Search settings` in its first row, the groups or matching settings under it,
-  the page as the detail (`data-settings-detail`).
+  (`placement="page"` beside the column, `chrome` on Workspaces): the fold control in
+  its first row, the groups under it, the page as the detail
+  (`data-settings-detail`).
 - The rail folds like every page rail (`goodboy:studio-rail-folded:settings:v1`)
-  and by itself under 880px of page; the folded strip keeps Show and a Search icon
-  that opens the rail on the field. With no saved choice it starts folded in a
+  and by itself under 880px of page; the folded strip keeps Show. With no saved choice it starts folded in a
   window under 1200px (`foldedByDefaultBelow`); a saved choice always wins.
 - The detail is a container (`detailClassName="@container"`): under 600px a Models
   row drops its description and keeps the model, the effort and the Auto or Pinned
@@ -58,10 +57,8 @@ and search`, `Providers: Claude`, `Workspace settings: Models`) from the same
   list. Every setting row has a key in one registry (`settingRows.ts`: label, help,
   page, band, former names), listed in ⌘K too, tagged `Setting` with "Page · Band";
   ⌘K leaves out Pair an iPhone, already a command.
-- `Search settings` (`settingsSearchHits`, `SettingsSearchResults`) lists matching
-  pages, then rows (label before former name before help), in place of the groups.
-  Arrows move, Return opens, Esc clears (`useSettingsSearch`). No match says `No
-setting matches "x".` and points to ⌘K.
+- Settings has no search field of its own: ⌘K is the one search, and every page and
+  row above is in it.
 - A row pick opens its page on the same entry with `row` in the focus; the row
   scrolls into view and lights for a moment (`useSettingRowAnchor`, fed by
   `SettingRowFocusContext` inside `SettingRow` through its `rowKey`; `FieldRow`

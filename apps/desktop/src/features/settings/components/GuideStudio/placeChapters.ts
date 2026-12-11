@@ -274,7 +274,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
     points: [
       {
         term: 'Settings rail',
-        desc: `Settings, or ${shortcutGlyphs('settings.open')}, opens as a page beside the rail, on the page you used last. Its rail groups This Mac and the workspace; providers and integrations moved to ${NAMES.accounts}. Search settings finds any setting, and a dot marks a page that needs you.`,
+        desc: `Settings, or ${shortcutGlyphs('settings.open')}, opens as a page beside the rail, on the page you used last. Its rail groups This Mac and the workspace; providers and integrations moved to ${NAMES.accounts}. Search or run finds any setting, and a dot marks a page that needs you.`,
       },
       {
         term: 'Copy and restore',

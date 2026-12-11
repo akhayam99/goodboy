@@ -336,7 +336,6 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     lands: both(
       () => visible('complementary', 'Settings scopes'),
       () => visible('button', /^Back to app/),
-      () => visible('searchbox', 'Search settings'),
       async () => {
         expect(document.querySelector('[data-shell-rail]')?.closest('[inert]')).toBe(null);
         expect(doorIn('settings').getAttribute('aria-current')).toBe('page');

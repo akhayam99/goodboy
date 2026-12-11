@@ -7,7 +7,6 @@ import {
   type SettingsStatus,
 } from './components/SettingsStudio/settingsDirectory';
 import { SETTING_ROWS } from './settingRows';
-import { settingsSearchHits } from './settingsSearchHits';
 import {
   CONNECTIONS_SETTING_KEY,
   SETTING_ROW_KEY_PREFIX,
@@ -200,43 +199,38 @@ describe('settingsPaletteEntries', () => {
     expect(open).toHaveBeenCalledWith(target);
   });
 
-  it.each(['Run defaults', 'Start as', 'Runs'])(
-    'Search settings answers %s with the Lead and workflows page first',
-    (query) => {
-      const hits = settingsSearchHits({
-        groups: settingsDirectory({ status: QUIET_STATUS, workspaceName: 'Harborline' }),
-        query,
-        open: vi.fn(),
-      });
+  const entriesOf = () =>
+    settingsPaletteEntries({
+      groups: settingsDirectory({ status: QUIET_STATUS, workspaceName: 'Harborline' }),
+      open: vi.fn(),
+    });
 
-      expect(hits[0]?.label).toBe('Lead and workflows');
+  it.each(['Run defaults', 'Start as', 'Runs'])(
+    'answers %s with the Lead and workflows page',
+    (query) => {
+      const entry = entriesOf().find(
+        (candidate) => candidate.label === 'Workspace settings: Lead and workflows',
+      );
+
+      expect(entry?.secondary).toContain(query);
     },
   );
 
-  it.each([
-    { query: 'advanced', label: 'Editor, terminal, git' },
-    { query: 'Lead model', label: 'Lead model' },
-    { query: 'Models in older plan runs', label: 'Models in older plan runs' },
-  ])('Search settings answers $query with $label', ({ query, label }) => {
-    const open = vi.fn();
-    const hits = settingsSearchHits({
-      groups: settingsDirectory({ status: QUIET_STATUS, workspaceName: 'Harborline' }),
-      query,
-      open,
-    });
-
-    expect(hits.map((hit) => hit.label)).toContain(label);
-  });
+  it.each(['Lead model', 'Models in older plan runs', 'Look for new commits'])(
+    'lists the row %s',
+    (label) => {
+      expect(entriesOf().map((entry) => entry.label)).toContain(label);
+    },
+  );
 
   it('sends the older plan run row to the run defaults door and the model rows to Models', () => {
     const open = vi.fn<(focus: { readonly section?: string }) => void>();
-    const hits = settingsSearchHits({
+    const entries = settingsPaletteEntries({
       groups: settingsDirectory({ status: QUIET_STATUS, workspaceName: 'Harborline' }),
-      query: 'model',
       open,
     });
     for (const label of ['Models in older plan runs', 'Lead model', 'Models by weight']) {
-      hits.find((hit) => hit.label === label)?.run();
+      entries.find((entry) => entry.label === label)?.run();
     }
 
     expect(open.mock.calls.map(([focus]) => focus.section)).toEqual([
@@ -246,28 +240,22 @@ describe('settingsPaletteEntries', () => {
     ]);
   });
 
-  it.each(['Provider priority', 'Skip a provider near its limit', 'Provider order'])(
-    'Search settings still opens Models on %s',
-    (query) => {
-      const open = vi.fn<(focus: { readonly section?: string }) => void>();
-      const hits = settingsSearchHits({
-        groups: settingsDirectory({ status: QUIET_STATUS, workspaceName: 'Harborline' }),
-        query,
-        open,
-      });
-      hits.find((hit) => hit.label === 'Provider order')?.run();
+  it('opens Models on the Provider order row, which still answers to its old names', () => {
+    const open = vi.fn<(focus: { readonly section?: string }) => void>();
+    const entry = settingsPaletteEntries({
+      groups: settingsDirectory({ status: QUIET_STATUS, workspaceName: 'Harborline' }),
+      open,
+    }).find((candidate) => candidate.label === 'Provider order');
+    entry?.run();
 
-      expect(open.mock.calls.map(([focus]) => focus.section)).toEqual(['models']);
-    },
-  );
+    expect(entry?.secondary).toEqual(
+      expect.arrayContaining(['Provider priority', 'Skip a provider near its limit']),
+    );
+    expect(open.mock.calls.map(([focus]) => focus.section)).toEqual(['models']);
+  });
 
-  it('finds Look for new commits, Command status and Rebuild the index on their new pages', () => {
-    const placeOf = (label: string) =>
-      settingsSearchHits({
-        groups: settingsDirectory({ status: QUIET_STATUS, workspaceName: 'Harborline' }),
-        query: label,
-        open: vi.fn(),
-      }).find((hit) => hit.label === label)?.place;
+  it('places Look for new commits, Command status and Rebuild the index on their pages', () => {
+    const placeOf = (label: string) => entriesOf().find((entry) => entry.label === label)?.detail;
 
     expect(placeOf('Look for new commits')).toBe('Editor, terminal, git · Git');
     expect(placeOf('Command status')).toBe('Editor, terminal, git · Built-in terminal');
