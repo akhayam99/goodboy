@@ -53,6 +53,7 @@ const WORKSPACE_ID = 'mock-workspace-harborline' as WorkspaceId;
 const SESSION_ID = 'mock-session-mount-rows' as SessionId;
 const LEDGER_ID = 'mock-project-ledger-core' as ProjectId;
 const RELAY_ID = 'mock-project-notify-relay' as ProjectId;
+const API_ID = 'mock-project-payments-api' as ProjectId;
 const SERIES_ID = 'mock-series-ledger-reconciliation' as PrSeriesId;
 const NOW = clock.iso({ at: '2026-09-07T09:12:00.000Z' });
 
@@ -78,6 +79,11 @@ const LEDGERBOOK_BRANCH = 'fix/ledger-reconciliation-ledgerbook-writes';
 
 const LEDGER_ROOT = '~/code/harborline/ledger-core';
 const RELAY_ROOT = '~/code/harborline/notify-relay';
+const API_ROOT = '~/code/harborline/payments-api';
+const API_CREDIT_BRANCH = 'hl/fix-duplicate-credit';
+const API_LOAD_BRANCH = 'hl/dedupe-load-test';
+const API_CREDIT_MOUNT = mockMountId({ name: 'api-credit' });
+const API_LOAD_MOUNT = mockMountId({ name: 'api-load' });
 
 const OVERRIDES = {
   defaultProviderId: null,
@@ -132,6 +138,17 @@ const PROJECTS: ReadonlyArray<Project> = [
     updatedAt: NOW,
   },
 ];
+
+const API_PROJECT: Project = {
+  id: API_ID,
+  workspaceId: WORKSPACE_ID,
+  name: 'payments-api',
+  rootPath: API_ROOT,
+  kind: 'repo',
+  overrides: OVERRIDES,
+  createdAt: NOW,
+  updatedAt: NOW,
+};
 
 type MountSeed = {
   readonly id: MountId;
@@ -234,6 +251,28 @@ const EXTRA_SEEDS: ReadonlyArray<MountSeed> = [
     repoRoot: RELAY_ROOT,
     worktreePath: `${RELAY_ROOT}-jitter`,
     lastWorktreePath: `${RELAY_ROOT}-jitter`,
+    isAttached: true,
+    parallelIndex: 1,
+  },
+  {
+    id: API_CREDIT_MOUNT,
+    projectId: API_ID,
+    mountName: 'payments-api',
+    branch: API_CREDIT_BRANCH,
+    repoRoot: API_ROOT,
+    worktreePath: `${API_ROOT}-credit`,
+    lastWorktreePath: `${API_ROOT}-credit`,
+    isAttached: true,
+    parallelIndex: 0,
+  },
+  {
+    id: API_LOAD_MOUNT,
+    projectId: API_ID,
+    mountName: 'payments-api',
+    branch: API_LOAD_BRANCH,
+    repoRoot: API_ROOT,
+    worktreePath: `${API_ROOT}-load`,
+    lastWorktreePath: `${API_ROOT}-load`,
     isAttached: true,
     parallelIndex: 1,
   },
@@ -434,6 +473,26 @@ const WORK_SEEDS: ReadonlyArray<WorkSeed> = [
     costUsd: 0.96,
     isPlanPart: false,
   },
+  {
+    key: 'credit',
+    name: 'Key each credit on the event id',
+    kind: 'implementer',
+    mountId: API_CREDIT_MOUNT,
+    fromMinutes: -78,
+    toMinutes: -36,
+    costUsd: 1.48,
+    isPlanPart: false,
+  },
+  {
+    key: 'load',
+    name: 'Replay ten thousand retries',
+    kind: 'tester',
+    mountId: API_LOAD_MOUNT,
+    fromMinutes: -34,
+    toMinutes: -12,
+    costUsd: 0.74,
+    isPlanPart: false,
+  },
 ];
 
 type WorkKeyParams = {
@@ -570,6 +629,33 @@ const SIBLINGS: ReadonlyArray<Session> = [
   sibling('mock-mounts-sibling-audit', 'Add an audit trail to manual ledger adjustments'),
 ];
 
+const MANY_SIBLINGS: ReadonlyArray<Session> = [
+  {
+    ...sibling('mock-mounts-many-credit', 'Stop retried webhooks posting a second credit'),
+    activeProjectId: API_ID,
+    state: {
+      kind: 'running',
+      runId: 'mock-mounts-many-run' as ProviderRunId,
+      startedAt: later(-14),
+    },
+  },
+  {
+    ...sibling('mock-mounts-many-retry-state', 'Show the retry state of a stuck delivery'),
+    activeProjectId: RELAY_ID,
+    state: { kind: 'idle', lastActivityAt: later(-95) },
+  },
+  {
+    ...sibling('mock-mounts-many-payout', 'Warn merchants before a payout hold'),
+    activeProjectId: RELAY_ID,
+    state: { kind: 'idle', lastActivityAt: later(-210) },
+  },
+  {
+    ...sibling('mock-mounts-many-lockfile', 'Bump the lockfile after the security patch'),
+    activeProjectId: API_ID,
+    state: { kind: 'idle', lastActivityAt: later(-1500) },
+  },
+];
+
 type PrParams = {
   readonly number: number;
   readonly title: string;
@@ -647,6 +733,12 @@ const LEDGERBOOK_PR = pullRequest({
   number: 421,
   title: 'Write reconciled entries to the ledgerbook in one transaction',
   headBranch: LEDGERBOOK_BRANCH,
+  state: 'open',
+});
+const API_CREDIT_PR = pullRequest({
+  number: 318,
+  title: 'Stop retried webhooks posting a second credit',
+  headBranch: API_CREDIT_BRANCH,
   state: 'open',
 });
 const RELAY_PR = pullRequest({
@@ -877,22 +969,22 @@ const DEFAULT_VARIANT: MountsVariant =
 
 export const MountsScene = ({ variant = DEFAULT_VARIANT, onSeeded }: Props) => {
   const [isReady, setIsReady] = useState(false);
-  const seeds =
-    variant === 'many' || variant === 'many-open'
-      ? [...MOUNT_SEEDS, ...EXTRA_SEEDS]
-      : variant === 'closed-rows' || variant === 'gone-branch' || variant === 'gone-branch-restore'
-        ? [MOUNT_SEEDS[1], MOUNT_SEEDS[2], MOUNT_SEEDS[3]]
-            .filter((seed) => seed !== undefined)
-            .map((seed) =>
-              seed.id === RELAY_MOUNT ? { ...seed, worktreePath: null, isAttached: false } : seed,
-            )
-        : variant === 'task-split'
-          ? [MOUNT_SEEDS[2]].filter((seed) => seed !== undefined)
-          : variant === 'branch-split'
-            ? [MOUNT_SEEDS[0], MOUNT_SEEDS[1]].filter((seed) => seed !== undefined)
-            : variant === 'blank'
-              ? []
-              : MOUNT_SEEDS;
+  const isMany = variant === 'many' || variant === 'many-open';
+  const seeds = isMany
+    ? [...MOUNT_SEEDS, ...EXTRA_SEEDS]
+    : variant === 'closed-rows' || variant === 'gone-branch' || variant === 'gone-branch-restore'
+      ? [MOUNT_SEEDS[1], MOUNT_SEEDS[2], MOUNT_SEEDS[3]]
+          .filter((seed) => seed !== undefined)
+          .map((seed) =>
+            seed.id === RELAY_MOUNT ? { ...seed, worktreePath: null, isAttached: false } : seed,
+          )
+      : variant === 'task-split'
+        ? [MOUNT_SEEDS[2]].filter((seed) => seed !== undefined)
+        : variant === 'branch-split'
+          ? [MOUNT_SEEDS[0], MOUNT_SEEDS[1]].filter((seed) => seed !== undefined)
+          : variant === 'blank'
+            ? []
+            : MOUNT_SEEDS;
   const views = viewsOf(seeds);
   const projectMounts = toProjectMounts(views);
   const session = sessionOf({ variant });
@@ -903,7 +995,7 @@ export const MountsScene = ({ variant = DEFAULT_VARIANT, onSeeded }: Props) => {
     useAppStore.setState({
       workspaces: [WORKSPACE],
       currentWorkspaceId: WORKSPACE_ID,
-      projects: PROJECTS,
+      projects: isMany ? [...PROJECTS, API_PROJECT] : PROJECTS,
       sessions: [session],
       currentSessionId: SESSION_ID,
       sessionMounts: { [SESSION_ID]: views },
@@ -969,6 +1061,15 @@ export const MountsScene = ({ variant = DEFAULT_VARIANT, onSeeded }: Props) => {
           branch: RELAY_BRANCH,
           repository: 'harborline/notify-relay',
           pr: RELAY_PR,
+        }),
+        ...(isMany && {
+          [API_CREDIT_MOUNT]: mountGithubEntry({
+            mountId: API_CREDIT_MOUNT,
+            projectId: API_ID,
+            branch: API_CREDIT_BRANCH,
+            repository: 'harborline/payments-api',
+            pr: API_CREDIT_PR,
+          }),
         }),
       },
       mountRequests: {},
@@ -1036,6 +1137,7 @@ export const MountsScene = ({ variant = DEFAULT_VARIANT, onSeeded }: Props) => {
         [SESSION_ID]: {
           [LEDGER_ID]: [ROUNDING_PR, POSTINGS_PR],
           [RELAY_ID]: [RELAY_PR],
+          ...(isMany && { [API_ID]: [API_CREDIT_PR] }),
         },
       },
       activeLens: { [SESSION_ID]: null },
@@ -1053,7 +1155,7 @@ export const MountsScene = ({ variant = DEFAULT_VARIANT, onSeeded }: Props) => {
     applyMountViews({ set: useAppStore.setState, sessionId: SESSION_ID, views });
     seedShellChrome({
       session,
-      siblings: SIBLINGS,
+      siblings: isMany ? [...SIBLINGS, ...MANY_SIBLINGS] : SIBLINGS,
       branches: { [SESSION_ID]: POSTINGS_BRANCH },
       telemetryAt: NOW,
       lens: null,
