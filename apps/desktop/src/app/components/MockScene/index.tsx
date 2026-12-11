@@ -11,11 +11,13 @@ import { useReportSheetParam } from './scenes/audit/ReportScenes';
 import { MOCK_SCENES } from './registry';
 import { UnknownScene } from './UnknownScene';
 import { quietSceneRepoCheck } from './scenes/quietSceneRepoCheck';
+import { nameSceneProfile } from './scenes/nameSceneProfile';
 import { DemoDirector } from './demo/DemoDirector';
 import { installDemoIpc } from './demo/director/installDemoIpc';
 import { guardInertFocus } from './demo/director/guardInertFocus';
 
 quietSceneRepoCheck();
+nameSceneProfile();
 
 const DEFAULT_SCENE = import.meta.env.MODE === 'demo' ? 'demo' : 'workspace';
 
