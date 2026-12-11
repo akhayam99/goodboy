@@ -70,7 +70,7 @@ const storedLinks = () =>
     sql: 'SELECT scope, branch, relation FROM session_external_tasks ORDER BY scope, branch',
   });
 
-const lastNotice = () => useAppStore.getState().undoNotices.at(-1)?.toast.message;
+const noticeCount = () => useAppStore.getState().undoNotices.length;
 
 beforeAll(async () => {
   useAppStore = await importStore();
@@ -107,7 +107,7 @@ describe('moveSessionExternalTask', () => {
     expect(await storedLinks()).toEqual([
       { scope: 'branch', branch: 'hl/ledger-rounding', relation: 'part-of' },
     ]);
-    expect(lastNotice()).toBe('HL-204 is on payments-api / hl/ledger-rounding');
+    expect(noticeCount()).toBe(0);
   });
 
   it('gives a branch row the closes relation when the source had none', async () => {
@@ -123,7 +123,7 @@ describe('moveSessionExternalTask', () => {
     expect((await storedLinks())[0]?.relation).toBe('closes');
   });
 
-  it('moves the last branch back to the session and says so', async () => {
+  it('moves the last branch back to the session with no toast', async () => {
     const { linkSessionExternalTask, moveSessionExternalTask } = useAppStore.getState();
     await linkSessionExternalTask(SESSION_ID, BRANCH_A);
 
@@ -136,7 +136,7 @@ describe('moveSessionExternalTask', () => {
     expect(await storedLinks()).toEqual([
       { scope: 'session', branch: 'hl/ledger-rounding', relation: 'closes' },
     ]);
-    expect(lastNotice()).toBe('HL-204 is on the session again');
+    expect(noticeCount()).toBe(0);
   });
 
   it('moves branch A to branch B in one write and one Undo entry', async () => {

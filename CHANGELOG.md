@@ -12,7 +12,7 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
-## Goodboy v0.58.0
+## Goodboy v0.57.2
 
 A calmer window: search in the middle, tools at the bottom, sessions you can drag anywhere, and fewer toasts.
 
