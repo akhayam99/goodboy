@@ -10,7 +10,9 @@ type Props = {
 
 export const PinnedSection = ({ rows, processOf, now }: Props) => (
   <section aria-label="Pinned" className="flex flex-col gap-tight">
-    <SectionHeader label="Pinned" headingLevel={2} />
+    <div className="px-2">
+      <SectionHeader label="Pinned" headingLevel={2} />
+    </div>
     <ul className="flex flex-col">
       {rows.map((row) => (
         <PinnedRow key={row.key} row={row} process={processOf(row.pid)} now={now} />

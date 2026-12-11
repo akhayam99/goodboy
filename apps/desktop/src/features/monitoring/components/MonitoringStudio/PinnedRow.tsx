@@ -18,6 +18,7 @@ import { useObjectMenuTrigger } from '../../../actions/useObjectMenuTrigger';
 import { useMonitoringFold } from '../../hooks/useMonitoringFold';
 import { usePortTarget } from '../../hooks/usePortTarget';
 import { useRowRequests } from '../../hooks/useRowRequests';
+import { PortUnpinControl } from '../../../actions/PortUnpinControl';
 import { MonitorItemActions } from './MonitorItemActions';
 import { CommandLine } from './CommandLine';
 import { ForceStopStrip } from './ForceStopStrip';
@@ -170,7 +171,11 @@ export const PinnedRow = ({ row, process, now }: Props) => {
           </span>
         )}
         <PinnedMetrics process={process} now={now} />
-        <MonitorItemActions target={target} hasStop={!isFree} />
+        <MonitorItemActions
+          target={target}
+          hasStop={!isFree}
+          idleControl={<PortUnpinControl target={target} />}
+        />
       </FitRow>
       {command.isOpen && process !== null ? <CommandLine args={process.argsMasked} /> : null}
       {requests.isForceOpen && process !== null ? (
