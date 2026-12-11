@@ -421,7 +421,7 @@ describe('delivery that failed after the decision was saved', () => {
     expect(outcome.result).toBe('failed');
   });
 
-  it('resumes the agent for a saved permission without recording the decision twice', async () => {
+  it('keeps a permission open when its delivery fails and records the decision once on the retry', async () => {
     seed();
     const input = { command: 'rm -rf node_modules' };
     useAppStore.setState({
@@ -454,7 +454,11 @@ describe('delivery that failed after the decision was saved', () => {
       verdict: 'allow',
     };
     expect((await act({ kind: 'answerPermission', fields })).result).toBe('failed');
-    useAppStore.setState({ agentTurnState: { [AGENT]: { kind: 'idle', lastActivityAt: AT } } });
+    expect(
+      (useAppStore.getState().transcripts[AGENT] ?? []).some(
+        (event) => event.kind === 'permission_decision',
+      ),
+    ).toBe(false);
     expect((await act({ kind: 'answerPermission', fields })).result).toBe('done');
     expect(sendTurn).toHaveBeenCalledTimes(2);
     const decisions = (useAppStore.getState().transcripts[AGENT] ?? []).filter(

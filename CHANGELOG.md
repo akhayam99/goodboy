@@ -40,20 +40,9 @@ A comment on a line wraps inside the visible width of the file, even with long l
 
 ### Fixed
 
-#### Allowing a command lets the agent go on
-<!-- gb area=agents -->
-
-Allowing a command now reaches the agent that asked, a message to the Lead no longer turns down another agent's request, and a request for a run that ended disappears.
-
-#### The Lead stops repeating itself
-<!-- gb area=agents -->
-
-The same blocked result reaches the Lead once, retries stop at their limit, and a reply you already read stays in the chat.
-
-#### Smaller fixes
-<!-- gb area=app -->
-
-A long toast title stays inside its card, and the window can no longer grow past the screen.
+- Allowing a command now reaches the agent that asked, a message to the Lead no longer turns down another agent's request, and a request for a run that ended disappears. <!-- gb area=agents -->
+- The same blocked result reaches the Lead once, retries stop at their limit, and a reply you already read stays in the chat. <!-- gb area=agents -->
+- A long toast title stays inside its card, and the window can no longer grow past the screen. <!-- gb area=app -->
 
 ## Goodboy v0.57.2
 
