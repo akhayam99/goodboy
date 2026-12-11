@@ -157,8 +157,9 @@ the last five of them, and only those newer than the latest scribe whose record
 is `opened`. The latest sentence that asks for or refuses a pull request decides
 (`pullRequestRequestTextOf`): a sentence that only mentions one decides nothing,
 so "don't open a PR. Just summarize the PR changes." still refuses. Only an
-instruction counts (`pullRequestSentencesOf`): a question such as "did you open
-a PR?" or "is the PR ready?" and a how-to such as "explain how to open a PR"
+instruction counts (`pullRequestSentencesOf`), and a polite request such as
+"can you open a PR?" or "puoi aprire una PR?" is one. A question such as "did you
+open a PR?" or "is the PR ready?" and a how-to such as "explain how to open a PR"
 decide nothing, "don't open a PR" turns the row back to ask even when the goal
 asked.
 A scribe that opens the pull request now stores an `opened` record in its

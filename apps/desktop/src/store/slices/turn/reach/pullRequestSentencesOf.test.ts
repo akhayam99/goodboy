@@ -5,18 +5,22 @@ const decisiveOf = (text: string): boolean =>
   pullRequestSentencesOf({ text }).some(({ isDecisive }) => isDecisive);
 
 describe('pullRequestSentencesOf', () => {
-  it.each(['open a PR', 'please open a draft PR', 'apri una PR in bozza'])(
-    'reads an instruction to publish as decisive: %s',
-    (text) => {
-      expect(decisiveOf(text)).toBe(true);
-    },
-  );
+  it.each([
+    'open a PR',
+    'please open a draft PR',
+    'apri una PR in bozza',
+    'Can you open a PR?',
+    'puoi aprire una PR per ledger-core?',
+    'potresti per favore creare la PR',
+  ])('reads an instruction or a polite request to publish as decisive: %s', (text) => {
+    expect(decisiveOf(text)).toBe(true);
+  });
 
   it.each([
     'Did you open a PR?',
     'Explain how to open a PR',
     'How to open a PR for Harborline',
-    'Can you open a PR',
+    'Can you explain how to open a PR?',
     'hai aperto una PR?',
     'spiega come si apre una PR',
     'Is the PR open',
