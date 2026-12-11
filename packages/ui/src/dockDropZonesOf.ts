@@ -1,3 +1,4 @@
+import { dropSlotRectOf } from './dropRoom/dropSlotRectOf';
 import { dockGroupLeadOf } from './dockGroupLeadOf';
 import { dockLayoutAfterMove, type DockLayout } from './dockLayoutAfterMove';
 import type { DockMoveTarget, DockMoveUnit } from './dockMoveTarget';
@@ -9,13 +10,14 @@ export type DockRect = {
   readonly height: number;
 };
 
-export type DockZonePlacement = 'left' | 'right' | 'below' | 'merge' | 'bottom';
+export type DockZonePlacement = 'left' | 'right' | 'above' | 'below' | 'merge' | 'bottom';
 
 export type DockZoneScope = 'dock' | 'panel' | 'foot';
 
 export const DOCK_ZONE_LABELS: Readonly<Record<DockZonePlacement, string>> = {
   left: 'Place left',
   right: 'Place right',
+  above: 'Place above',
   below: 'Place below',
   merge: 'Merge',
   bottom: 'Place at the bottom',
@@ -87,6 +89,7 @@ type DockEdgeParams = {
 
 const DOCK_EDGE_PX = 140;
 const SIDE_PX = 140;
+const DOCK_HEAD_PX = 48;
 
 const LAYER_DOCK = 3;
 const LAYER_SIDE = 2;
@@ -240,6 +243,24 @@ const paneZonesOf = ({
           rect: { x: rect.x, y: rect.y, width: rect.width, height: half },
         },
       });
+  const slot = dropSlotRectOf({
+    bounds: { ...rect, y: rect.y + DOCK_HEAD_PX, height: rect.height - DOCK_HEAD_PX },
+    side: 'top',
+  });
+  const above =
+    slot.width > 0 && slot.height > 0
+      ? dockZoneOf({
+          shared,
+          candidate: {
+            ...full,
+            id: `above:${key}`,
+            target: { at: 'above', key },
+            placement: 'above',
+            layer: LAYER_SIDE,
+            rect: slot,
+          },
+        })
+      : null;
   const below = dockZoneOf({
     shared,
     candidate: {
@@ -277,7 +298,7 @@ const paneZonesOf = ({
         }),
       ]
     : [];
-  return [tear[0] ?? null, merge, below, tear[1] ?? null];
+  return [tear[0] ?? null, merge, above, below, tear[1] ?? null];
 };
 
 export const dockDropZonesOf = ({

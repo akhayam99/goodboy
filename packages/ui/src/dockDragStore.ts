@@ -1,4 +1,5 @@
 import type { DockDropZone } from './dockDropZonesOf';
+import type { DockPanePlace } from './dockPressOf';
 import type { DockGhost } from './dockGhostOf';
 
 export type DockDragPosition = {
@@ -12,6 +13,7 @@ export type DockDragView = {
   readonly x: number;
   readonly y: number;
   readonly zones: ReadonlyArray<DockDropZone>;
+  readonly panes: ReadonlyArray<DockPanePlace>;
   readonly hoverId: string | null;
   readonly names: Readonly<Record<string, string>>;
   readonly ghost: DockGhost | null;

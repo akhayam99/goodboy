@@ -30,6 +30,7 @@ const viewOf = (params: ViewParams = {}): DockDragView => ({
   x: 500,
   y: 300,
   zones: ZONES,
+  panes: [],
   hoverId: null,
   names: { terminal: 'Terminal', browser: 'Browser', monitoring: 'Monitor', scripts: 'Scripts' },
   ghost: null,
@@ -100,9 +101,9 @@ describe('the drag overlay', () => {
   it('draws the dock edges as quiet zones from the lift, labelled, with no blur', () => {
     shown(viewOf());
 
-    const quiet = Array.from(document.querySelectorAll<HTMLElement>('[data-dock-quiet]'));
+    const quiet = Array.from(document.querySelectorAll<HTMLElement>('[data-drop-slot]'));
     expect(quiet.length).toBeGreaterThan(0);
-    expect(quiet.map((node) => node.dataset.placement)).toEqual(
+    expect(quiet.map((node) => node.dataset.dropSlot)).toEqual(
       expect.arrayContaining(['left', 'right']),
     );
     expect(quiet.every((node) => (node.textContent ?? '') !== '')).toBe(true);
@@ -122,8 +123,8 @@ describe('the drag overlay', () => {
     );
 
     expect(document.querySelectorAll('[data-dock-ghost]')).toHaveLength(1);
-    expect(document.querySelector('[data-dock-quiet][data-placement="right"]')).toBeNull();
-    expect(document.querySelector('[data-dock-quiet][data-placement="left"]')).not.toBeNull();
+    expect(document.querySelector('[data-drop-slot="right"]')).toBeNull();
+    expect(document.querySelector('[data-drop-slot="left"]')).not.toBeNull();
   });
 
   it('turns the pointer chip into a thumbnail with the sentence inside the landing', () => {
@@ -219,5 +220,46 @@ describe('the drag overlay', () => {
     render(<DockDropGhost store={store} />);
 
     expect(document.querySelector('[data-dock-drop]')).toBeNull();
+  });
+
+  it('offers a Place above card under the head of each panel and no full-height panel', () => {
+    shown(viewOf());
+
+    const above = document.querySelectorAll<HTMLElement>('[data-drop-slot="top"]');
+    expect(above.length).toBeGreaterThan(0);
+    expect(Array.from(above).every((node) => Number.parseFloat(node.style.height) <= 56)).toBe(
+      true,
+    );
+    expect(
+      Array.from(document.querySelectorAll<HTMLElement>('[data-drop-slot]')).every(
+        (node) => Number.parseFloat(node.style.height) <= 56,
+      ),
+    ).toBe(true);
+  });
+
+  it('opens room for the landing and puts the panel back when the drag ends', () => {
+    const host = document.createElement('div');
+    host.setAttribute('data-dock-pane', 'monitoring');
+    host.style.width = '388px';
+    host.style.height = '600px';
+    document.body.append(host);
+    const store = shown(
+      viewOf({
+        hoverId: 'dock-right',
+        panes: PANES,
+        ghost: { rect: { x: 1012, y: 0, width: 200, height: 600 }, folds: [] },
+      }),
+    );
+
+    expect(host.style.width).toBe('188px');
+    expect(host.style.transform).toBe('translate(0px, 0px)');
+
+    act(() => {
+      store.set({ view: null });
+    });
+
+    expect(host.style.width).toBe('388px');
+    expect(host.style.transform).toBe('');
+    host.remove();
   });
 });

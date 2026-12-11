@@ -124,8 +124,8 @@ Close the last tool and the page is whole again. The tools stay open as you move
 - The agent or a pull request opens beside them. Drag a branch tile from the Overview into the dock to open it where the pointer lands.
 - A tool never shrinks under its own width. When a new one doesn't fit, the tool you used least folds into a tab of its neighbor. A tool with something going on stays in view. A toast says what folded, with **Undo**. A wider window brings the columns back.
 - Drag a tool from the right rail into the dock or under the page, and back. The moves in ⌘K do the same. Every panel head has **Move to the bottom** or **Move to the right**, and **Maximize** with **Restore**.
-- Drag a tool by its head to place it anywhere in the dock. Small floating labels show only the places that change the layout, and one outline shows where the tool lands.
-- **Place left** and **Place right** sit at the edges of the dock. On the panel under the pointer, **Merge** turns the tool into a tab there, and **Place above** and **Place below** stack it.
+- Drag a tool by its head to place it anywhere in the dock. Small cards show only the places that change the layout, and one outline shows where the tool lands. The panels already there slide aside to make room, and slide back if you let go elsewhere or press Esc.
+- **Place left** and **Place right** sit at the edges of the dock. On the panel under the pointer, **Merge** turns the tool into a tab there, and **Place above** and **Place below** stack it. The **Place above** card sits just under the head, so the head itself still merges.
 - Hold Option over **Merge** to swap the two tools instead. A ghost shows where the tool lands, and a chip names what folds, only when something does.
 - Drag one tab out of a cell by its name to move that tool alone. The empty part of the head moves the whole cell. In a cell the window folded for lack of room, every tab drags the same way and only the one you grab leaves.
 - With the keyboard, Tab reaches a head, **Enter** lifts the tool, the arrows walk the places, **Enter** drops and **Esc** cancels. Each place is read aloud.

@@ -272,7 +272,7 @@ describe('dragging a panel by its head', () => {
     expect(onMove).not.toHaveBeenCalled();
 
     fireEvent.keyDown(grid, { key: 'ArrowRight' });
-    expect(statusOf()).toBe('Merge into Browser as a tab, 1 of 3');
+    expect(statusOf()).toBe('Merge into Browser as a tab, 1 of 4');
     fireEvent.keyDown(grid, { key: 'Enter' });
 
     expect(onMove).toHaveBeenCalledWith({

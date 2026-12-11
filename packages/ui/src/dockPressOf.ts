@@ -3,6 +3,11 @@ import type { DockIntake } from './dockIntake';
 import type { DockGroups } from './dockLayoutAfterMove';
 import type { DockMoveUnit } from './dockMoveTarget';
 
+export type DockPanePlace = {
+  readonly key: string;
+  readonly rect: DockRect;
+};
+
 export type DockPress = {
   readonly key: string;
   readonly unit: DockMoveUnit;
@@ -13,6 +18,7 @@ export type DockPress = {
   readonly zones: ReadonlyArray<DockDropZone>;
   readonly names: Readonly<Record<string, string>>;
   readonly dock: DockRect | null;
+  readonly panes: ReadonlyArray<DockPanePlace>;
   readonly title: string;
   readonly isKeyboard: boolean;
   readonly intake: DockIntake | null;
@@ -83,6 +89,7 @@ export const dockPressOf = ({
     zones: [],
     names,
     dock: null,
+    panes: [],
     title:
       intake !== undefined
         ? intake.title
