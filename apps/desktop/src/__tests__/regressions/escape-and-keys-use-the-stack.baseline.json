@@ -8,7 +8,6 @@
     "apps/desktop/src/features/inbox/components/InboxStudio/InboxListHeader.tsx": 1,
     "apps/desktop/src/features/palette/components/CommandsMode/CommandsBody.tsx": 1,
     "apps/desktop/src/features/scripts/components/ScriptEditor/index.tsx": 1,
-    "apps/desktop/src/features/scripts/components/ScriptsPanel/ScriptsFilterInput.tsx": 1,
     "apps/desktop/src/features/search/components/SearchMode/index.tsx": 1,
     "apps/desktop/src/features/session/components/ContextDrawer/AddDecisionRow.tsx": 1,
     "apps/desktop/src/features/session/components/ContextDrawer/DecisionRowItem.tsx": 1,

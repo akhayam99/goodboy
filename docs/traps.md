@@ -224,7 +224,7 @@ The overview is one set of cards with one reader per fact, and it must open fast
 - [A parked drawer is still mounted](traps/ui.md#a-parked-drawer-is-still-mounted)
 - [New drawer actions host](traps/ui.md#new-drawer-actions-host)
 - [A fold is a view, never a write](traps/ui.md#a-fold-is-a-view-never-a-write)
-- [Ask and Scripts are grid cells](traps/ui.md#ask-and-scripts-are-cells-of-the-grid)
+- [Ask is a grid cell](traps/ui.md#ask-is-a-cell-of-the-grid)
 - [Menu bar and web view share Command keys](traps/ui.md#the-menu-bar-and-the-web-view-share-every-command-key)
 - [A right click reads the earlier selection](traps/ui.md#a-right-click-reads-the-selection-held-before-the-press)
 - [The session rail has one current branch](traps/ui.md#the-session-rail-has-one-current-branch)

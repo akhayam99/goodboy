@@ -643,12 +643,6 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
   pressRow({ id: 'lens.files', lands: changesTab }),
   pressRow({ id: 'lens.plans', lands: both(lens('plans'), () => heading('Artifacts')) }),
   pressRow({
-    id: 'lens.scripts',
-    lands: async () => {
-      await waitFor(() => expect(useAppStore.getState().drawer?.kind).toBe('scripts'), WAIT);
-    },
-  }),
-  pressRow({
     id: 'session.spawned',
     lands: both(lens('workflows'), () => heading('Runs')),
   }),
@@ -2331,6 +2325,23 @@ export const SESSION_KEY_ROWS: ReadonlyArray<Row> = [
     note: 'on the Overview opens the Terminal in the dock beside the page',
     open: async () => {
       await press('terminal.studio')();
+    },
+    lands: async () => {
+      await waitFor(() =>
+        expect(
+          useAppStore
+            .getState()
+            .drawerGrid.columns.flat()
+            .map((panel) => panel.kind),
+        ).toContain('terminal'),
+      );
+    },
+  }),
+  keyRow({
+    id: 'terminal.run',
+    note: 'on the Overview opens the Terminal in the dock and asks its Run menu to open',
+    open: async () => {
+      await press('terminal.run')();
     },
     lands: async () => {
       await waitFor(() =>

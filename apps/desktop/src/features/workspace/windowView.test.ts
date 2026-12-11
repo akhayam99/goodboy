@@ -41,7 +41,7 @@ describe('windowView reload intent', () => {
       studio: null,
       focus: {
         drawer: {
-          kind: 'scripts' as const,
+          kind: 'monitoring' as const,
           sessionId: session,
           payload: null,
         },

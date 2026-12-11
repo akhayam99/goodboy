@@ -1333,27 +1333,6 @@ const worktreeTarget = (fields: {
   },
 });
 
-const scriptTarget = (fields: {
-  readonly isSaved: boolean;
-  readonly isRunning: boolean;
-  readonly blocked?: string | null;
-}): ObjectTarget => ({
-  kind: 'script',
-  facts: {
-    name: 'dev',
-    command: 'pnpm --filter @harborline/ledger-core run dev',
-    isRunning: fields.isRunning,
-    runBlockedReason: fields.blocked ?? null,
-    onShowOutput: noop,
-    onRun: noop,
-    onStop: noop,
-    onEdit: fields.isSaved ? noop : null,
-    onDuplicate: fields.isSaved ? noop : null,
-    onSaveAs: fields.isSaved ? null : noop,
-    onDelete: fields.isSaved ? async () => undefined : null,
-  },
-});
-
 const GIT_STATES: ReadonlyArray<readonly [string, ObjectTarget, ReadonlyArray<string>]> = [
   [
     'commit with one below',
@@ -1475,33 +1454,6 @@ const GIT_STATES: ReadonlyArray<readonly [string, ObjectTarget, ReadonlyArray<st
       'worktree.terminalApp',
       'worktree.learn',
       'worktree.copyPath',
-    ],
-  ],
-  [
-    'saved script, idle',
-    scriptTarget({ isSaved: true, isRunning: false }),
-    [
-      'script.output',
-      'script.run',
-      'script.edit',
-      'script.duplicate',
-      'script.copyCommand',
-      'script.delete',
-    ],
-  ],
-  [
-    'package script, running',
-    scriptTarget({ isSaved: false, isRunning: true }),
-    ['script.output', 'script.stop', 'script.saveAs', 'script.copyCommand'],
-  ],
-  [
-    'package script while its project prepares',
-    scriptTarget({ isSaved: false, isRunning: false, blocked: 'ledger-core is still preparing' }),
-    [
-      'script.output',
-      'script.run (ledger-core is still preparing)',
-      'script.saveAs',
-      'script.copyCommand',
     ],
   ],
 ];

@@ -1530,10 +1530,10 @@
           "main": true
         },
         {
-          "title": "Script drawer",
-          "text": "Watch a script's live output in a drawer. Stop it, run it again and copy the output. The Scripts page shows each service with its port, uptime and last line.",
+          "title": "Run a script",
+          "text": "Pin the scripts you use and run them from the terminal. The Run menu groups them by source, shows what is running and how the last run ended, and takes search and keys.",
           "group": "Keyboard and terminal",
-          "also": "script drawer",
+          "also": "run a script",
           "shown": true
         },
         {

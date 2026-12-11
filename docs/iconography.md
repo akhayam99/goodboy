@@ -367,11 +367,9 @@ else, Search or run included, the map's glyph stays.
 
 ## Scripts and Tasks
 
-Script rows carry no category glyph. The row toggle uses `Play` to run and
-`Square` to stop (`features/scripts/components/ScriptRow/RunToggle.tsx`), the
-restart action uses `RefreshCw` (`features/actions/kinds/script.ts`), and its
-"Show output" action draws `ListVideo`, the glyph of `scripts`, and a
-suggested script offers `Pin`.
+A Run menu row carries no category glyph. Its toggle uses `Play` to run and
+`Square` to stop, and its pin uses `Star`
+(`features/terminal/components/TerminalRunMenu/RunMenuRow.tsx`).
 
 Tasks rows lead with the tool's brand glyph, never a kind icon. The kind icons
 live on the Type facets in `InboxFacetRail.tsx`: `issue` `CircleDot`, pull

@@ -91,25 +91,21 @@ const STORED_PLACES: ReadonlyArray<Row> = [
   [
     'the Scripts panel',
     panel({ kind: 'scripts', payload: null }),
-    { lens: 'workflows', drawer: { kind: 'scripts', sessionId: S1, payload: null } },
+    { lens: 'workflows', drawer: null },
   ],
   [
     'a script run',
-    panel({ kind: 'scriptRun', payload: { scriptKey: 'test', mountId: MOUNT, from: 'scripts' } }),
+    panel({ kind: 'scriptRun', payload: { scriptKey: 'test', mountId: MOUNT } }),
     {
       lens: 'workflows',
       drawer: {
         kind: 'scriptRun',
         sessionId: S1,
-        payload: { scriptKey: 'test', mountId: MOUNT, from: 'scripts' },
+        payload: { scriptKey: 'test', mountId: MOUNT },
       },
     },
   ],
-  [
-    'the Scripts page',
-    stored({ lens: 'scripts' }),
-    { lens: null, drawer: { kind: 'scripts', sessionId: S1, payload: null } },
-  ],
+  ['the Scripts page', stored({ lens: 'scripts' }), { lens: null, drawer: null }],
   [
     'the Explore panel',
     panel({ kind: 'explore', payload: null }),

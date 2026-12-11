@@ -2,7 +2,7 @@ import type { MountId } from '@goodboy/types';
 import { useCallback } from 'react';
 import type { TerminalTab, TerminalTabId } from '../../../../../shared/types/terminal';
 import { brandedId } from '../../../../../features/history/testing/brandedId';
-import { togglePane } from '../../../../../features/session/panes/togglePane';
+import { openClusterPane } from './openClusterPane';
 import type { ClusterPane } from '../../../../../features/session/panes/clusterPane';
 import { openPaneOf } from '../../../../../features/session/panes/openPaneOf';
 import { useAppStore } from '../../../../../store';
@@ -76,11 +76,7 @@ const openPane = ({ pane }: PaneParams): void => {
   if (openPaneOf({ state: useAppStore.getState(), sessionId: SESSION_ID }) === pane) {
     return;
   }
-  if (pane === 'scripts') {
-    useAppStore.getState().openDrawer({ kind: 'scripts', sessionId: SESSION_ID, payload: null });
-    return;
-  }
-  togglePane({ sessionId: SESSION_ID, pane });
+  openClusterPane({ pane });
 };
 
 const openTab = ({ tab }: TabSceneParams): void => {
@@ -152,7 +148,7 @@ const openState = ({ state }: SeedParams): void => {
     store.openDrawer({
       kind: 'scriptRun',
       sessionId: SESSION_ID,
-      payload: { scriptKey: 'package:test', mountId: null, from: 'scripts' },
+      payload: { scriptKey: 'package:test', mountId: null },
     });
     return;
   }

@@ -87,8 +87,6 @@
   "apps/desktop/src/features/resolve/components/ReviewFlow/ReviewListRow.tsx": 1,
   "apps/desktop/src/features/scripts/components/RunningScriptRow.tsx": 1,
   "apps/desktop/src/features/scripts/components/ScriptRunDrawer/ScriptCommandDisclosure.tsx": 1,
-  "apps/desktop/src/features/scripts/components/ScriptsPanel/ScriptGroupSection.tsx": 1,
-  "apps/desktop/src/features/scripts/components/ScriptsPanel/ScriptPackageSection.tsx": 1,
   "apps/desktop/src/features/session/components/AgentDetailPane/AgentAnsweringFor.tsx": 1,
   "apps/desktop/src/features/session/components/AgentDetailPane/AgentFollowUpChild.tsx": 1,
   "apps/desktop/src/features/session/components/ContextDrawer/ClosedDecisionRow.tsx": 1,

@@ -204,7 +204,7 @@ describe('next-script', () => {
     });
   });
 
-  it('runs a safe script on the click, in the scripts tool', () => {
+  it('runs a safe script on the click, in the terminal', () => {
     const move = moveOfKind({
       signals: {
         ...withScripts(['db:generate']),
@@ -213,7 +213,7 @@ describe('next-script', () => {
       kind: 'next-script',
     });
     expect(move?.kind === 'next-script' ? move.payload.command.mode : null).toBe('run');
-    expect(move?.place.tool).toBe('scripts');
+    expect(move?.place.tool).toBe('terminal');
   });
 
   it('offers an install for a changed lockfile with the package manager of the project', () => {

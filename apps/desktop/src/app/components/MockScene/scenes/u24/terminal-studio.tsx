@@ -27,6 +27,7 @@ import {
   terminalSnapshotAnswer,
 } from '../terminalSceneOutput';
 import { brandedId } from '../../../../../features/history/testing/brandedId';
+import { RUN_SCRIPT_GROUPS, runSeedOf } from './terminalRunSeed';
 
 const clock = sceneClock({ anchor: '2026-10-10T09:12:00.000Z' });
 const NOW = clock.iso({ at: '2026-10-10T09:12:00.000Z' });
@@ -278,6 +279,9 @@ const snapshotLinesOf = ({ terminalId }: SnapshotLinesParams) => {
 };
 
 const sceneAnswer = (command: string, payload: unknown): unknown => {
+  if (command === 'project_scripts_scan') {
+    return RUN_SCRIPT_GROUPS;
+  }
   if (command === 'terminal_list_live') {
     return BUSY_LEDGER;
   }
@@ -331,11 +335,12 @@ const recordOf = ({ sessionId, projectId, name, worktreePath, branch }: RecordPa
 });
 
 type SeedParams = {
+  readonly hasRun?: boolean;
   readonly hasTerminals: boolean;
   readonly hasEndedWork?: boolean;
 };
 
-const seed = ({ hasTerminals, hasEndedWork = false }: SeedParams): void => {
+const seed = ({ hasTerminals, hasEndedWork = false, hasRun = false }: SeedParams): void => {
   trackTerminalInput({ terminalId: PAYMENTS_TERMINAL, data: 'pnpm dev\r' });
   useAppStore.setState({
     workspaces: [WORKSPACE],
@@ -416,6 +421,16 @@ const seed = ({ hasTerminals, hasEndedWork = false }: SeedParams): void => {
         }),
       ],
     },
+    ...(hasRun
+      ? runSeedOf({
+          worktreePath: PAYMENTS_TREE,
+          projectId: PAYMENTS_ID,
+          terminalId: PAYMENTS_TERMINAL,
+          sessionId: SESSION_ID,
+          startedAt: CREATED_AT,
+          port: DEV_SERVER_PORT,
+        })
+      : {}),
     terminalFolderOverrides: {},
     terminalNames: {},
     terminalTabs: hasTerminals
@@ -480,7 +495,7 @@ const seed = ({ hasTerminals, hasEndedWork = false }: SeedParams): void => {
 
 const NOOP = () => undefined;
 
-type Variant = 'list' | 'newmenu' | 'closeconfirm' | 'empty' | 'restored';
+type Variant = 'list' | 'newmenu' | 'closeconfirm' | 'empty' | 'restored' | 'run';
 
 type Props = {
   readonly variant: Variant;
@@ -494,6 +509,8 @@ const clickLabelOf = ({ variant }: Props): ReadonlyArray<string> => {
   switch (variant) {
     case 'closeconfirm':
       return ['Close dev server'];
+    case 'run':
+      return ['Run'];
     case 'newmenu':
     case 'list':
     case 'empty':
@@ -511,7 +528,11 @@ const TerminalStudioScene = ({ variant }: Props) => {
 
   useEffect(() => {
     mockSceneIpc(sceneAnswer);
-    seed({ hasTerminals: variant !== 'empty', hasEndedWork: variant === 'restored' });
+    seed({
+      hasTerminals: variant !== 'empty',
+      hasEndedWork: variant === 'restored',
+      hasRun: variant === 'run',
+    });
     setIsReady(true);
   }, [variant]);
 
@@ -559,4 +580,5 @@ const TerminalStudioScene = ({ variant }: Props) => {
 
 export const U24_TERMINAL_STUDIO_SCENES = {
   'terminal-studio': () => <TerminalStudioScene variant="list" />,
+  'terminal-run-menu': () => <TerminalStudioScene variant="run" />,
 };

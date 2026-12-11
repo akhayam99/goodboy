@@ -102,7 +102,7 @@ describe('the Esc ladder', () => {
 
   it('leaves the page and the drawer alone while a menu or dialog is open', () => {
     useAppStore.getState().navigate({ to: ISSUE });
-    useAppStore.getState().openDrawer({ kind: 'scripts', sessionId: SESSION, payload: null });
+    useAppStore.getState().openDrawer({ kind: 'monitoring', sessionId: SESSION, payload: null });
     const dialog = document.createElement('div');
     dialog.setAttribute('role', 'dialog');
     document.body.append(dialog);
@@ -115,7 +115,7 @@ describe('the Esc ladder', () => {
 
   it('closes an open drawer before it moves the page', () => {
     useAppStore.getState().navigate({ to: RUNS });
-    useAppStore.getState().openDrawer({ kind: 'scripts', sessionId: SESSION, payload: null });
+    useAppStore.getState().openDrawer({ kind: 'monitoring', sessionId: SESSION, payload: null });
 
     escapeLadder({});
 

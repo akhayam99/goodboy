@@ -75,10 +75,7 @@ const movePlaceOf = ({ suggestion }: SuggestionParams): MovePlace => {
     case 'run-failing-test':
       return placeAt({ tool: 'terminal', mountId: suggestion.payload.mountId });
     case 'next-script':
-      return placeAt({
-        tool: suggestion.payload.command.mode === 'run' ? 'scripts' : 'terminal',
-        mountId: suggestion.payload.mountId,
-      });
+      return placeAt({ tool: 'terminal', mountId: suggestion.payload.mountId });
     default: {
       const exhaustive: never = suggestion;
       return exhaustive;

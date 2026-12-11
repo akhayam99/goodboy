@@ -90,7 +90,7 @@ describe('useChatPrefix, script quick action', () => {
     expect(result.current.quickEmptyHint).toBe('Add a folder to this session to run its scripts.');
   });
 
-  it('points to the Scripts page when a mounted project has no scripts', () => {
+  it('points to the Run menu when a mounted project has no scripts', () => {
     useAppStore.setState({
       sessionProjectMounts: { [SESSION_ID]: [LEDGER_MOUNT] },
       discoveredScripts: { [SESSION_ID]: { '/wt/ledger': [] } },
@@ -98,7 +98,7 @@ describe('useChatPrefix, script quick action', () => {
     const { result } = renderScripts('$');
 
     expect(result.current.quickEmptyHint).toBe(
-      'No scripts in ledger-core. Pin a script from the Scripts page.',
+      'No scripts in ledger-core. Pin a script from the Run menu of the terminal.',
     );
   });
 

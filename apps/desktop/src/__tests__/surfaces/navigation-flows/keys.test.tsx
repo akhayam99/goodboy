@@ -58,7 +58,6 @@ import { screen } from '@testing-library/react';
 import { SHORTCUTS } from '../../../shared/keyboard/registry';
 import { installNavigationHooks, runNavigationRows, type BridgeArgs } from './harness';
 import { reloads, worldDatabase, zoomFactors } from './keys.effects';
-import { SCRIPT_KEY_ROWS } from './keys.scripts';
 import { CALENDAR_KEY_ROWS } from './keys.calendar';
 import { HISTORY_KEY_ROWS } from './keys.history';
 import { PANEL_KEY_ROWS } from './keys.panels';
@@ -90,7 +89,6 @@ const ALL_ROWS = [
   ...KEY_ROWS,
   ...MORE_KEY_ROWS,
   ...SESSION_KEY_ROWS,
-  ...SCRIPT_KEY_ROWS,
   ...CALENDAR_KEY_ROWS,
   ...HISTORY_KEY_ROWS,
   ...PANEL_KEY_ROWS,

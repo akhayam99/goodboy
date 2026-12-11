@@ -21,7 +21,7 @@ const DrawerOverlayNarrowScene = () => {
   useEffect(() => {
     seedActivityRunScene();
     useAppStore.setState({ selectedAgentId: {} });
-    useAppStore.getState().openDrawer({ kind: 'scripts', sessionId: SESSION.id, payload: null });
+    useAppStore.getState().openDrawer({ kind: 'monitoring', sessionId: SESSION.id, payload: null });
     setIsReady(true);
   }, []);
 

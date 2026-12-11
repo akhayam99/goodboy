@@ -23,9 +23,5 @@ export const toggleRailTool = ({ pane, sessionId }: Params): void => {
     state.toggleDrawer({ kind: 'monitoring', sessionId: null, payload: null });
     return;
   }
-  if (pane === 'scripts') {
-    state.toggleDrawer({ kind: 'scripts', sessionId, payload: null });
-    return;
-  }
   state.toggleDrawer({ kind: 'ask', sessionId, payload: null });
 };

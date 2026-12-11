@@ -12,7 +12,6 @@ export type DrawerKindRow = {
   readonly place: DrawerPlace;
   readonly rowMin: number;
   readonly pane: ClusterPane | null;
-  readonly openerPane: ClusterPane | null;
 };
 
 export type DrawerKind = DrawerContent['kind'];
@@ -24,7 +23,6 @@ const TOOL = {
   sizing: 'tool',
   place: 'row',
   rowMin: ROW_MIN_PX,
-  openerPane: null,
 } as const;
 
 const READER = {
@@ -33,20 +31,18 @@ const READER = {
   place: 'row',
   rowMin: ROW_MIN_PX,
   pane: null,
-  openerPane: null,
 } as const;
 
 const WIDE_READER = { ...READER, sizing: 'reader' } as const;
 
 export const DRAWER_KINDS = {
-  scripts: { ...TOOL, pane: 'scripts' },
   terminal: { ...TOOL, place: 'column', rowMin: 200, pane: 'terminal' },
   browser: { ...TOOL, place: 'column', rowMin: 240, pane: 'browser' },
   monitoring: { ...TOOL, pane: 'monitoring' },
   ask: { ...TOOL, rowMin: 260, pane: null },
   'pull-request': { ...TOOL, rowMin: 260, pane: null },
   'explore-file': WIDE_READER,
-  scriptRun: { ...READER, surface: 'tool', openerPane: 'scripts' },
+  scriptRun: { ...READER, surface: 'tool' },
   new: { ...WIDE_READER, surface: 'form' },
   'fix-comments': { ...READER, surface: 'form' },
   artifact: READER,

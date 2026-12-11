@@ -28,10 +28,7 @@ describe('the drawer kind table', () => {
   it('gives every tool a pane and no other surface one, the Ask and the pull request opening from elsewhere', () => {
     for (const [kind, row] of Object.entries(DRAWER_KINDS)) {
       const isPaneTool =
-        row.surface === 'tool' &&
-        row.openerPane === null &&
-        kind !== 'ask' &&
-        kind !== 'pull-request';
+        row.surface === 'tool' && kind !== 'scriptRun' && kind !== 'ask' && kind !== 'pull-request';
       expect(row.pane !== null, kind).toBe(isPaneTool);
     }
   });
@@ -77,17 +74,17 @@ describe('the drawer kind table', () => {
 
 describe('the pane a drawer lights', () => {
   it('lights the tool for a tool drawer', () => {
-    expect(paneOf({ kind: 'scripts', sessionId: SESSION_ID, payload: null })).toBe('scripts');
+    expect(paneOf({ kind: 'monitoring', sessionId: SESSION_ID, payload: null })).toBe('monitoring');
   });
 
-  it('lights the opener only when the child was opened from it', () => {
+  it('lights nothing for the script output drawer', () => {
     expect(
       paneOf({
         kind: 'scriptRun',
         sessionId: SESSION_ID,
-        payload: { scriptKey: 'test', mountId: null, from: 'scripts' },
+        payload: { scriptKey: 'test', mountId: null },
       }),
-    ).toBe('scripts');
+    ).toBeNull();
   });
 
   it('lights nothing for a reader', () => {
@@ -105,7 +102,7 @@ describe('the pane a drawer lights', () => {
       openPaneOf({
         state: {
           drawer: {
-            kind: 'scripts',
+            kind: 'monitoring',
             sessionId: brandId<SessionId>({ value: 'session-2' }),
             payload: null,
           },

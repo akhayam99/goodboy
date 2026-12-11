@@ -663,21 +663,6 @@ export const lens = (lensName: string | null) => async (ctx: Ctx) => {
   );
 };
 
-type PaneName = 'Scripts';
-
-const PANE_KIND: Readonly<Record<PaneName, string>> = {
-  Scripts: 'scripts',
-};
-
-export const pane = (name: PaneName) => async (ctx: Ctx) => {
-  await waitFor(() => {
-    const drawer = useAppStore.getState().drawer;
-    expect(drawer?.kind).toBe(PANE_KIND[name]);
-    expect(drawer?.sessionId).toBe(ctx.sessionId);
-  }, WAIT);
-  await visible('region', name);
-};
-
 type BranchTabName = 'pr' | 'comments' | 'files' | 'commits' | 'checks';
 
 const BRANCH_TAB_LABEL: Readonly<Record<BranchTabName, RegExp>> = {
@@ -806,7 +791,6 @@ export const installNavigationHooks = (): void => {
     useAppStore = await importStore();
     await Promise.all([
       import('../../../features/settings/components/SettingsStudio'),
-      import('../../../features/scripts/components/SessionScriptsDrawer'),
       import('../../../app/components/HelpStudio'),
       import('../../../features/workspace/components/WorkspaceLinkStudio'),
       import('../../../features/workflows/components/WorkflowsPanel'),

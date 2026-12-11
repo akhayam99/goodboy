@@ -63,7 +63,7 @@ describe('journey: the Lead page is the chat', () => {
 });
 
 describe('journey: the board scene draws the tools rail', () => {
-  it('lists the five tools on the rail of the board, all closed', async () => {
+  it('lists the four tools on the rail of the board, all closed', async () => {
     await journey.mount({ name: 'ux39-p10-board' });
 
     screen.getByRole('heading', { name: 'Board' });
@@ -71,7 +71,7 @@ describe('journey: the board scene draws the tools rail', () => {
     const pressed = within(toolsRail())
       .getAllByRole('button')
       .map((button) => button.getAttribute('aria-pressed'));
-    expect(pressed).toEqual(['false', 'false', 'false', 'false', 'false']);
+    expect(pressed).toEqual(['false', 'false', 'false', 'false']);
     expect(dockKind()).toBeNull();
   });
 });

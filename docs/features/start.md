@@ -266,7 +266,7 @@ The other views of a session open from its head and from the keyboard:
 | **Context** tab      | ⌘⌥C |
 | **Running agents**   | ⌘⌥A |
 | Changes on All files | ⌘⌥X |
-| **Scripts**          | ⌘⌥S |
+| **Run menu**         | ⌘⌥S |
 
 **Context** opens on Goal. Its cards share one menu for editing, versions and who reads them.
 

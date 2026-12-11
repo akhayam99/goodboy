@@ -53,7 +53,7 @@ afterEach(cleanup);
 
 describe('WriteFromWorkButton', () => {
   it('empties the slot with its chip when the goal is written on the page', () => {
-    store.getState().openDrawer({ kind: 'scripts', sessionId: SESSION_ID, payload: null });
+    store.getState().openDrawer({ kind: 'monitoring', sessionId: SESSION_ID, payload: null });
     store.getState().openDrawer({
       kind: 'conversation',
       sessionId: SESSION_ID,

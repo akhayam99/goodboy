@@ -30,12 +30,6 @@ export const RAIL_TOOLS: ReadonlyArray<SessionTool> = [
     shortcut: 'browser.address',
   },
   {
-    pane: 'scripts',
-    icon: CONCEPT_ICONS.scripts,
-    label: NAMES.scripts,
-    meaning: 'Scripts this project can run.',
-  },
-  {
     pane: 'monitoring',
     icon: CONCEPT_ICONS.monitoring,
     label: NAMES.monitoring,

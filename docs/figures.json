@@ -103,10 +103,6 @@
     "version": "0.40.1",
     "recipe": "--scene 'brand-slack&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
-  "features/keyboard-script-drawer": {
-    "version": "0.40.1",
-    "recipe": "--scene 'features-script-drawer&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
-  },
   "features/keyboard-shortcuts": {
     "version": "0.40.1",
     "recipe": "--scene 'settings-app&section=shortcuts&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"

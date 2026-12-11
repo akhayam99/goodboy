@@ -122,7 +122,7 @@ describe('session tools rows stay reachable', () => {
     expect(mounts.map((mount) => mount.worktreePath)).toContain(tab?.cwd);
   });
 
-  it('the tools column holds the five tools, no Explore or Agents button', async () => {
+  it('the tools column holds the four tools, no Explore or Agents button', async () => {
     const sessionId = seedSessionWithMounts({ useAppStore });
     await mountSession({ sessionId });
 
@@ -133,24 +133,11 @@ describe('session tools rows stay reachable', () => {
     ).toEqual([
       'pane-toggle-terminal',
       'pane-toggle-browser',
-      'pane-toggle-scripts',
       'pane-toggle-monitoring',
       'pane-toggle-ask',
     ]);
     for (const name of ['Explore', 'Agents']) {
       expect(within(tools()).queryByRole('button', { name })).toBeNull();
     }
-  });
-
-  it('Scripts lens: the palette and the Open scripts toast reach the Scripts panel', async () => {
-    const sessionId = seedSessionWithMounts({ useAppStore });
-    await mountSession({ sessionId });
-
-    act(() => {
-      openToolPane({ sessionId, pane: 'scripts' });
-    });
-    await settle();
-
-    expect(drawerKind()).toBe('scripts');
   });
 });

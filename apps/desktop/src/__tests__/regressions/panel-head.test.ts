@@ -17,7 +17,6 @@ const BASELINE_FILE = 'panel-head.baseline.json';
 const DOCK_PANELS: ReadonlyArray<string> = [
   'apps/desktop/src/features/terminal/components/TerminalDrawer/TerminalDrawerBody.tsx',
   'apps/desktop/src/features/browser/components/BrowserPane/index.tsx',
-  'apps/desktop/src/features/scripts/components/ScriptsPanel/index.tsx',
   'apps/desktop/src/features/session/ask/components/AskPane/AskPaneBody.tsx',
   'apps/desktop/src/features/monitoring/components/MonitoringStudio/MonitoringDrawer.tsx',
 ];

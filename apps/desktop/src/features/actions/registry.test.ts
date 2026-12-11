@@ -34,7 +34,6 @@ import { DIFF_FILE_KIND } from './kinds/diffFile';
 import { EXPLORE_FILE_KIND } from './kinds/exploreFile';
 import { MOUNT_KIND } from './kinds/mount';
 import { MESSAGE_KIND } from './kinds/message';
-import { SCRIPT_KIND } from './kinds/script';
 import { WORKTREE_KIND } from './kinds/worktree';
 import { RECORD_KIND } from './kinds/record';
 import { SESSION_KIND } from './kinds/session';
@@ -69,7 +68,6 @@ const KINDS: ReadonlyArray<readonly [string, ReadonlyArray<AnyDefinition>]> = [
   ['mount', MOUNT_KIND.actions],
   ['project', PROJECT_KIND.actions],
   ['worktree', WORKTREE_KIND.actions],
-  ['script', SCRIPT_KIND.actions],
   ['message', MESSAGE_KIND.actions],
   ['chat', CHAT_KIND.actions],
   ['chats', CHATS_KIND.actions],

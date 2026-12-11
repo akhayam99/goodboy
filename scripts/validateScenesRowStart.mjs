@@ -5,7 +5,6 @@ export const ROW_START_SCENES = [
   'browser-pane',
   'terminal-drawer-session',
   'c03-panes-terminal',
-  'c03-panes-scripts',
   'c05-overview-running',
   'branch-files',
   'changes-files-all',

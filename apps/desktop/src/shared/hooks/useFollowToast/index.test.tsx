@@ -59,7 +59,7 @@ const showFollow = (params: FollowParams) => {
 };
 
 const contextDrawer = (): OpenDrawer => ({
-  kind: 'scripts',
+  kind: 'monitoring',
   sessionId,
   payload: null,
 });

@@ -95,13 +95,6 @@ const renderDrawer = ({ drawer, isReading, closeDrawer, openDrawer }: RenderPara
           sessionId={drawer.sessionId}
           scriptKey={drawer.payload.scriptKey}
           mountId={drawer.payload.mountId}
-          {...(drawer.payload.from === 'scripts' && {
-            back: {
-              label: 'Back to scripts',
-              onBack: () =>
-                openDrawer({ kind: 'scripts', sessionId: drawer.sessionId, payload: null }),
-            },
-          })}
           onClose={closeDrawer}
         />
       );
@@ -154,7 +147,6 @@ const renderDrawer = ({ drawer, isReading, closeDrawer, openDrawer }: RenderPara
     case 'monitoring':
     case 'plan-part':
     case 'pull-request':
-    case 'scripts':
     case 'terminal':
       return renderRegisteredDrawer({ drawer, closeDrawer, openDrawer });
     default: {

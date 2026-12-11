@@ -81,7 +81,6 @@ export type MoveTool =
   | 'mounts'
   | 'branch'
   | 'checks'
-  | 'scripts'
   | 'terminal'
   | 'tracker'
   | 'session';

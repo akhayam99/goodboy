@@ -332,10 +332,10 @@ describe('shortcut registry', () => {
 
   it('spells the Linux view chords with Ctrl, Shift and Alt together', () => {
     platform.current = 'linux';
-    expect(shortcutGlyphs('lens.scripts')).toBe('Ctrl+Shift+Alt+S');
+    expect(shortcutGlyphs('terminal.run')).toBe('Ctrl+Shift+Alt+S');
     expect(shortcutGlyphs('lens.pr')).toBe('Ctrl+Shift+Alt+1');
     platform.current = 'darwin';
-    expect(shortcutGlyphs('lens.scripts')).toBe('⌘⌥S');
+    expect(shortcutGlyphs('terminal.run')).toBe('⌘⌥S');
   });
 
   it('keeps each family contiguous inside one group', () => {

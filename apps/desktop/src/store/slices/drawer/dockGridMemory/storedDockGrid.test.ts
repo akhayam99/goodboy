@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brandId, type MountId, type ProjectId, type SessionId } from '@goodboy/types';
+import { brandId, type MountId, type SessionId } from '@goodboy/types';
 import type { TerminalTabId } from '../../../../shared/types/terminal';
 import { EMPTY_DRAWER_GRID, type DrawerGrid } from '../state';
 import { parseStoredDockGrid, storedDockGridOf } from './storedDockGrid';
@@ -38,8 +38,9 @@ describe('the dock grid as the session stores it', () => {
     );
   });
 
-  it('reads and writes all five tools, Scripts and Ask included', () => {
+  it('reads and writes every tool, Monitoring and Ask included', () => {
     const grid: DrawerGrid = {
+      ...EMPTY_DRAWER_GRID,
       columns: [
         [
           {
@@ -49,37 +50,15 @@ describe('the dock grid as the session stores it', () => {
           },
         ],
         [{ kind: 'browser', sessionId: null, payload: null }],
-        [
-          { kind: 'scripts', sessionId: SESSION, payload: null },
-          { kind: 'monitoring', sessionId: null, payload: null },
-        ],
+        [{ kind: 'monitoring', sessionId: null, payload: null }],
         [{ kind: 'ask', sessionId: SESSION, payload: null }],
       ],
-      used: ['terminal', 'browser', 'scripts', 'monitoring', 'ask'],
+      used: ['terminal', 'browser', 'monitoring', 'ask'],
       focus: { at: 'tool', kind: 'ask' },
       widths: { ask: 480 },
-      splits: { 'scripts/monitoring': 0.4 },
     };
 
     expect(parseStoredDockGrid({ raw: storedDockGridOf({ grid }) })).toEqual(grid);
-  });
-
-  it('keeps the project of a Scripts panel', () => {
-    const grid: DrawerGrid = {
-      ...EMPTY_DRAWER_GRID,
-      columns: [
-        [
-          {
-            kind: 'scripts',
-            sessionId: SESSION,
-            payload: { projectId: brandId<ProjectId>({ value: 'project-payments-api' }) },
-          },
-        ],
-      ],
-      used: ['scripts'],
-    };
-
-    expect(parseStoredDockGrid({ raw: storedDockGridOf({ grid }) })?.columns).toEqual(grid.columns);
   });
 
   it('keeps the pull request panel and its focus in the saved row', () => {
@@ -239,7 +218,7 @@ describe('the dock grid as the session stores it', () => {
   });
 
   it.each([
-    ['a key that is not open', { keys: ['scripts'] }],
+    ['a key that is not open', { keys: ['unknown'] }],
     ['a repeated key', { keys: ['monitoring', 'monitoring'] }],
     ['more cells than the region holds', { keys: ['monitoring', 'browser', 'terminal'] }],
   ])('refuses a bottom with %s', (_name, bottom) => {

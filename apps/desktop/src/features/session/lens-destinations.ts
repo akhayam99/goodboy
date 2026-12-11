@@ -27,7 +27,6 @@ const DESTINATIONS = [
   { lens: 'files', shortcut: 'lens.files' },
   { pane: 'explore', shortcut: 'lens.explore' },
   { lens: 'context', shortcut: 'lens.context' },
-  { pane: 'scripts', shortcut: 'lens.scripts' },
   { lens: 'pr', shortcut: 'lens.pr' },
   { lens: 'linear', label: 'Linear' },
   { lens: 'gitlab_issues', label: 'GitLab issues' },
@@ -59,7 +58,7 @@ const isReachable = ({
   connectedTools,
 }: DestinationParams): boolean => {
   if (destination.pane !== undefined) {
-    return destination.pane !== 'scripts' || !isBranchless;
+    return true;
   }
   const lens = destination.lens ?? null;
   if (lens === null) {

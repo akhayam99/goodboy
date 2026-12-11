@@ -12,7 +12,6 @@ const FAMILIES: Readonly<Record<VerbKey, ReadonlyArray<string>>> = {
     'mount.openTerminal',
     'diff.continueRebase',
     'diff.openTerminal',
-    'script.openInTerminal',
     'session.openWorktreeTerminal',
   ],
   openInExternalTerminal: [
