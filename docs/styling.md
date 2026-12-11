@@ -170,8 +170,8 @@ bottom-left corners take `rounded-frame` (10px) and one uniform 1px
 `frame-edge` border runs along the top, left and bottom (`sheetEdge`
 `wrapped`); with the tool rail there the page rounds all four corners
 (`pushed`). With no left column the sheet has no radius and only a top and
-bottom edge (`flush`). The places rail has no resize handle, so the sheet's
-left edge never changes colour on hover. A studio is drawn
+bottom edge (`flush`). The places rail has a resize handle on its right edge; the handle draws
+the 1px edge on hover and focus. A studio is drawn
 inside this sheet, over the page it replaces (`[data-studio-slot]`, `z-studio`),
 so it keeps the sheet's shape. A studio that draws its own sheets beside a
 panel (Tasks, Chat, Workflows, `data-studio-sheet-owner`) turns the outer
@@ -289,10 +289,12 @@ beside the page.
 `DrawerColumnGrid.test.tsx` pins the order, the widths, the stack, the focus
 border and the turn key.
 
-**The sidebar never folds.** `AppShell` takes it as `leftRail` and gives
-it an `auto` grid column, so the sidebar's own width (232px)
-sizes the track: no resize handle, no saved width, no fold layers. The
-shell takes no other left column.
+**The sidebar never folds, and it resizes.** `AppShell` takes it as `leftRail` and gives
+it an `auto` grid column sized by the `--goodboy-sidebar-width` variable the
+shell sets on the grid (`useResizableWidth`): 232px by default, a drag from 200
+to 400px on the handle on its right edge, a double click back to 232, arrow keys
+in steps of 8. The width is saved under `goodboy:left-sidebar-width:v4`. There
+are no fold layers, and the shell takes no other left column.
 
 The top bar's left zone starts with the sidebar toggle. It adds `--titlebar-inset`, which defaults to 0px in
 `styles.css`; on macOS `useTitlebarInset` raises it to 72px so the traffic

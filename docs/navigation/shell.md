@@ -30,7 +30,7 @@ edits this section first.
 6. **The bottom-left is the app's corner. Target.** Owned by The rail foot.
 7. **A menu shows five rows at most. Target.** Right click menus are exempt: they
    mirror the action catalog.
-8. **The sidebar is one fixed width. Holds.** 232px, no resize and no saved width.
+8. **The sidebar resizes and never folds. Holds.** 232px by default, 200 to 400px by drag, saved.
    One toggle in the top bar hides it (`sidebar.hidden`); an old folded choice
    changes nothing (`regressions/places-rail.test.tsx`).
 9. **The right rail opens the dock on every screen. Holds.** A tool opens beside the

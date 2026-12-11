@@ -142,7 +142,7 @@ describe('the sidebar', () => {
     mount({});
 
     expect(rail().getAttribute('data-shell-rail')).toBe('sidebar');
-    expect(rail().style.width).toBe('232px');
+    expect(rail().style.width).toBe('var(--goodboy-sidebar-width, 232px)');
     expect(wordsOf()).toEqual([
       'Switch workspace: Harborline',
       'New session',

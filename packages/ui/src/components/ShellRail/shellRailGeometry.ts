@@ -14,6 +14,14 @@ export const SHELL_RAIL_WIDTH_PX = {
   sidebar: 232,
 } as const satisfies Record<ShellRailForm, number>;
 
+export const SIDEBAR_WIDTH_MIN_PX = 200;
+
+export const SIDEBAR_WIDTH_MAX_PX = 400;
+
+export const SIDEBAR_WIDTH_STORAGE_KEY = 'goodboy:left-sidebar-width:v4';
+
+export const SIDEBAR_WIDTH_VAR = '--goodboy-sidebar-width';
+
 export const TOOL_RAIL_WIDTH_PX = {
   wide: 56,
   narrow: 44,
