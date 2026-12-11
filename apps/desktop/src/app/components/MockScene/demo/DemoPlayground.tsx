@@ -36,10 +36,6 @@ type ToggleHintsParams = {
   readonly isEnabled: boolean;
 };
 
-type SpotlightParams = {
-  readonly isOn: boolean;
-};
-
 type AnnouncementParams = {
   readonly coach: DemoHints['coach'];
   readonly offscreen: DemoHints['offscreen'];
@@ -232,8 +228,6 @@ export const DemoPlayground = () => {
   useEscapeLayer(hints.dismiss, hints.coach !== undefined || hints.offscreen !== undefined);
 
   const onShown = useCallback(({ key }: ShownParams) => setShownKey(key), []);
-  const [isSpotlit, setIsSpotlit] = useState(false);
-  const onSpotlightChange = useCallback(({ isOn }: SpotlightParams) => setIsSpotlit(isOn), []);
 
   return (
     <div
@@ -244,7 +238,6 @@ export const DemoPlayground = () => {
     >
       <DemoTopBar
         theme={theme}
-        isQuiet={isSpotlit}
         isClosing={isClosing}
         isHintsEnabled={!hints.isHidden}
         isHintDismissed={hints.isDismissed}
@@ -264,7 +257,6 @@ export const DemoPlayground = () => {
           onIntent={onIntent}
           upNextId={upNextId}
           isClosingVisited={hasVisitedClosing}
-          isQuiet={isSpotlit}
         />
         <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 px-4 pb-5 pt-4 xl:pl-2 xl:pr-5">
           <DemoChapterHeader
@@ -305,7 +297,6 @@ export const DemoPlayground = () => {
               reveal={hints.reveal}
               offerRequest={hints.offerRequest}
               onHintReport={hints.onHintReport}
-              onSpotlightChange={onSpotlightChange}
               onHideHint={hints.dismiss}
               onRevealHint={hints.revealHint}
               onOffer={hints.pressOffer}

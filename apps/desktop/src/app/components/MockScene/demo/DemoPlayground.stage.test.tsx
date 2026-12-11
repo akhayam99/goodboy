@@ -243,7 +243,6 @@ describe('demo playground stage states', () => {
     expect(visibleFrame()).toBe(next);
     hint({ frame: next, hintId: chapterOf({ id: 'bring' }).hints[0]?.id ?? '' });
     expect(screen.queryByTestId('demo-coach-mark')).toBeNull();
-    expect(screen.queryByTestId('demo-spotlight')).toBeNull();
     elapse({ ms: 319 });
     expect(screen.queryByTestId('demo-coach-mark')).toBeNull();
     elapse({ ms: 1 });

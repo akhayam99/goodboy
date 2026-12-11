@@ -35,9 +35,6 @@ type AnchorState = {
   readonly chapterId: string;
   readonly hintId: string | null;
   readonly rect: DemoRect | null;
-  readonly focus: DemoRect | null;
-  readonly opened: ReadonlyArray<DemoRect>;
-  readonly chrome: ReadonlyArray<DemoRect>;
   readonly isOffscreen: boolean;
   readonly isClicked: boolean;
   readonly isPressed: boolean;
@@ -49,18 +46,6 @@ type Hold = {
   readonly hintId: string;
   readonly phase: 'show' | 'wait';
 };
-
-const COMPACT_WIDTH_PX = 1280;
-
-type SideParams = {
-  readonly hint: DemoHint;
-};
-
-const isCompactSide = ({ hint }: SideParams): boolean =>
-  hint.compactSide !== undefined && window.innerWidth < COMPACT_WIDTH_PX;
-
-const sideOf = ({ hint }: SideParams): DemoHint['side'] =>
-  isCompactSide({ hint }) ? hint.compactSide : hint.side;
 
 export type OffscreenHint = {
   readonly hintId: string;
@@ -245,9 +230,6 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
         chapterId: chapter.id,
         hintId: report.hintId,
         rect: report.rect,
-        focus: report.focus ?? null,
-        opened: report.opened ?? [],
-        chrome: report.chrome ?? [],
         isOffscreen: report.isOffscreen,
         isClicked: report.isClicked === true,
         isPressed: report.isPressed === true,
@@ -291,17 +273,7 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
     return {
       hintId: activeHint.id,
       copy: recovery?.copy ?? acting?.progressCopy ?? activeHint.copy,
-      side: recovery === undefined ? sideOf({ hint: activeHint }) : recovery.side,
-      isSideLocked:
-        recovery === undefined
-          ? activeHint.isSideLocked === true || isCompactSide({ hint: activeHint })
-          : recovery.side !== undefined,
-      align: recovery === undefined ? activeHint.align : undefined,
       rect: current.rect,
-      focus: current.focus,
-      opened: current.opened,
-      chrome: current.chrome,
-      isDimmed: activeHint.isDimmed !== false,
       pulse,
       isWarning: warning?.hintId === activeHint.id,
       offer:

@@ -3,7 +3,6 @@ import { Button, ICON_SIZE, IconButton, buttonClasses, cn } from '@goodboy/ui';
 import { BrandTile } from '../../../../shared/components/BrandTile';
 import { DEMO_LINKS } from './demoLinks';
 import type { DemoTheme } from './director/demoProtocol';
-import { quietClasses } from './quietClasses';
 
 type HintsParams = {
   readonly isEnabled: boolean;
@@ -11,7 +10,6 @@ type HintsParams = {
 
 type Props = {
   readonly theme: DemoTheme;
-  readonly isQuiet: boolean;
   readonly isClosing: boolean;
   readonly isHintsEnabled: boolean;
   readonly isHintDismissed: boolean;
@@ -25,7 +23,6 @@ const BRAND_TILE_PX = 24;
 
 export const DemoTopBar = ({
   theme,
-  isQuiet,
   isClosing,
   isHintsEnabled,
   isHintDismissed,
@@ -48,10 +45,7 @@ export const DemoTopBar = ({
           <span className="text-heading">Goodboy</span>
         </a>
         <span className="hidden text-meta text-muted-foreground sm:inline">Playground</span>
-        <div
-          data-quiet={isQuiet ? 'true' : 'false'}
-          className={cn('flex min-w-0 items-center gap-3', quietClasses({ isQuiet }))}
-        >
+        <div className="flex min-w-0 items-center gap-3">
           <a
             href={siteHref}
             className={cn(buttonClasses({ variant: 'ghost', size: 'sm' }), 'max-md:hidden')}

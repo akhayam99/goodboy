@@ -626,16 +626,16 @@ describe('demo playground', () => {
     expect(document.activeElement).toBe(before);
   });
 
-  it('shows no hint and no spotlight while the frame holds the next one back', () => {
+  it('shows no hint while the frame holds the next one back', () => {
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
     const first = chapterOf({ id: 'bring' }).hints[0]?.id ?? '';
     hint({ frame, hintId: first });
-    expect(screen.queryByTestId('demo-spotlight')).not.toBeNull();
+    expect(screen.queryByTestId('demo-coach-mark')).not.toBeNull();
     hint({ frame, hintId: null, rect: null });
     expect(screen.queryByRole('note')).toBeNull();
-    expect(screen.queryByTestId('demo-spotlight')).toBeNull();
+    expect(screen.queryByTestId('demo-coach-mark')).toBeNull();
   });
 
   it('shows no hint for a step that is not the next one', () => {
@@ -664,7 +664,7 @@ describe('demo playground', () => {
     );
   });
 
-  it('draws the hint over the stage beside its anchor, without a step count', () => {
+  it('puts the hint in the dock below the stage, without a step count', () => {
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
@@ -672,7 +672,8 @@ describe('demo playground', () => {
     hint({ frame, hintId: first?.id ?? '' });
     const note = screen.getByRole('note');
     expect(note.textContent).toContain(first?.offer?.title ?? first?.copy ?? '');
-    expect(screen.getByTestId('demo-coach-mark').contains(note)).toBe(true);
+    expect(screen.getByTestId('demo-stage').contains(note)).toBe(false);
+    expect(screen.getByTestId('demo-coach-mark').contains(note)).toBe(false);
     expect(within(note).queryByRole('button', { name: 'Skip hint' })).toBeNull();
   });
 
@@ -738,7 +739,6 @@ describe('demo playground', () => {
     expect(screen.queryByRole('note')).not.toBeNull();
     hint({ frame, hintId: second?.id ?? '', isClicked: true, isPressed: true });
     expect(screen.queryByRole('note')).toBeNull();
-    expect(screen.queryByTestId('demo-spotlight')).toBeNull();
     expect(instruction()).toBe(plain(second?.instruction));
   });
 
@@ -773,10 +773,10 @@ describe('demo playground', () => {
       expect(instruction()).toBe(plain(answerStep?.progress));
     });
 
-    it('shows the working pill with the short progress line while the step runs, never a stale slot', () => {
+    it('shows the progress line in the dock while the step runs, never a stale slot', () => {
       const frame = openDirection({ doneCount: 1 });
       hint({ frame, hintId: answerStep?.id ?? '' });
-      expect(screen.queryByTestId('demo-working-pill')).toBeNull();
+      expect(screen.queryByRole('status')).toBeNull();
       hint({
         frame,
         hintId: answerStep?.id ?? '',
@@ -785,13 +785,14 @@ describe('demo playground', () => {
         isClicked: true,
         isPressed: true,
       });
-      const pill = screen.getByTestId('demo-working-pill');
+      const pill = screen.getByTestId('demo-dock');
       expect(pill.getAttribute('role')).toBe('status');
+      expect(screen.getByTestId('demo-stage').contains(pill)).toBe(false);
       expect(pill.textContent).toBe(answerStep?.progressCopy ?? answerStep?.progress);
       expect(screen.queryByTestId('demo-coach-mark')).toBeNull();
-      expect(screen.queryByTestId('demo-hint-slot')).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Show control' })).toBeNull();
       tried({ frame, hintId: answerStep?.id ?? '' });
-      expect(screen.queryByTestId('demo-working-pill')).toBeNull();
+      expect(screen.queryByRole('status')).toBeNull();
     });
 
     it('drops the result of the earlier step as soon as the next control is pressed', () => {
@@ -803,20 +804,23 @@ describe('demo playground', () => {
     });
   });
 
-  it('dims the app around the hinted control and lets the control and its note stay sharp', () => {
+  it('draws one outline on the target and every sentence below the stage', () => {
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    expect(screen.queryByTestId('demo-spotlight')).toBeNull();
+    expect(screen.queryByTestId('demo-coach-mark')).toBeNull();
     hint({ frame, hintId: chapterOf({ id: 'bring' }).hints[0]?.id ?? '' });
-    const spotlight = screen.getByTestId('demo-spotlight');
-    expect(spotlight.getAttribute('aria-hidden')).toBe('true');
-    expect(spotlight.children).toHaveLength(0);
-    expect(spotlight.contains(screen.getByRole('note'))).toBe(false);
-    expect(screen.getByTestId('demo-coach-mark').contains(spotlight)).toBe(true);
+    const stage = screen.getByTestId('demo-stage');
+    const layer = screen.getByTestId('demo-coach-mark');
+    expect(layer.children).toHaveLength(1);
+    expect(layer.firstElementChild?.getAttribute('aria-hidden')).toBe('true');
+    expect(within(stage).queryByRole('note')).toBeNull();
+    expect(within(stage).queryByRole('button')).toBeNull();
+    expect(screen.queryByTestId('demo-spotlight')).toBeNull();
+    expect(stage.contains(screen.getByTestId('demo-dock'))).toBe(false);
   });
 
-  it('does not dim the stage when the hole would cover most of it', () => {
+  it('draws the same single outline when the focus region covers most of the stage', () => {
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
@@ -825,33 +829,17 @@ describe('demo playground', () => {
       hintId: chapterOf({ id: 'bring' }).hints[0]?.id ?? '',
       focus: { x: 0, y: 0, width: 1400, height: 880 },
     });
+    expect(screen.getByTestId('demo-coach-mark').children).toHaveLength(1);
     expect(screen.queryByTestId('demo-spotlight')).toBeNull();
     expect(screen.queryByRole('note')).not.toBeNull();
   });
 
-  it('quiets only the secondary chrome while the spotlight is on', () => {
+  it('leaves the rail and the top bar at full strength while a hint shows', () => {
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    const title = screen.getByRole('heading', { level: 1 });
-    const back = screen.getAllByRole('link', { name: /goodboy-ai.dev/ });
     hint({ frame, hintId: chapterOf({ id: 'bring' }).hints[0]?.id ?? '' });
-    expect(
-      rowOf({ title: 'Set the direction' }).closest('[data-quiet]')?.getAttribute('data-quiet'),
-    ).toBe('true');
-    expect(back.some((link) => link.closest('[data-quiet="true"]') !== null)).toBe(true);
-    for (const element of [
-      title,
-      screen.getByTestId('demo-instruction'),
-      screen.getByRole('note'),
-    ]) {
-      expect(element.closest('[data-quiet="true"]')).toBeNull();
-    }
-    expect(
-      rowOf({ title: 'Bring your work' }).closest('[data-quiet]')?.getAttribute('data-quiet'),
-    ).toBe('false');
-    fireEvent.keyDown(playgroundRoot(), { key: 'Escape' });
-    expect(document.querySelector('[data-quiet="true"]')).toBeNull();
+    expect(document.querySelector('[data-quiet]')).toBeNull();
   });
 
   it('tracks the hints again and drops a stale hint once the frame reloads', () => {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Download } from '@goodboy/ui/icons';
-import { ScrollFade, WORK_NODE_GLYPH_SIZE, cn } from '@goodboy/ui';
+import { ScrollFade, WORK_NODE_GLYPH_SIZE } from '@goodboy/ui';
 import { CLOSING_ID } from './closingId';
 import { CLOSING_TITLE } from './closingTitle';
 import type { DemoChapter } from './demoChapters';
@@ -10,7 +10,6 @@ import { demoRailOf, type DemoRailNode } from './demoRailOf';
 import type { Access } from './hints/groupAccessOf';
 import type { HintTally } from './hints/hintTally';
 import type { Steps } from './hints/stepsOf';
-import { quietClasses } from './quietClasses';
 
 type SelectParams = {
   readonly id: string;
@@ -43,7 +42,6 @@ type Props = {
   readonly onIntent: (params: SelectParams) => void;
   readonly upNextId: string | undefined;
   readonly isClosingVisited: boolean;
-  readonly isQuiet: boolean;
 };
 
 type NodeParams = {
@@ -62,7 +60,6 @@ export const DemoRail = ({
   onIntent,
   upNextId,
   isClosingVisited,
-  isQuiet,
 }: Props) => {
   const active = chapters.find((chapter) => chapter.id === activeId);
   const nodes: ReadonlyArray<DemoRailNode> = [
@@ -88,7 +85,6 @@ export const DemoRail = ({
   };
   const rail = demoRailOf({ nodes });
   const closingRail = rail.railById.get(groupNodeOf({ chapterId: CLOSING_ID }));
-  const isClosingQuiet = isQuiet && upNextId !== CLOSING_ID && activeId !== CLOSING_ID;
   return (
     <div className="hidden w-72 shrink-0 flex-col pb-5 xl:flex">
       <nav
@@ -102,16 +98,11 @@ export const DemoRail = ({
           {chapters.map((chapter, index) => {
             const isActive = chapter.id === activeId;
             const rowRail = rail.railById.get(groupNodeOf({ chapterId: chapter.id }));
-            const isRowQuiet = isQuiet && chapter.id !== upNextId && !isActive;
             if (rowRail === undefined) {
               return null;
             }
             return (
-              <div
-                key={chapter.id}
-                data-quiet={isRowQuiet ? 'true' : 'false'}
-                className={cn('flex flex-col', quietClasses({ isQuiet: isRowQuiet }))}
-              >
+              <div key={chapter.id} className="flex flex-col">
                 <DemoRailGroupRow
                   title={chapter.title}
                   previousTitle={chapters[index - 1]?.title}
@@ -146,10 +137,7 @@ export const DemoRail = ({
               </div>
             );
           })}
-          <div
-            data-quiet={isClosingQuiet ? 'true' : 'false'}
-            className={quietClasses({ isQuiet: isClosingQuiet })}
-          >
+          <div>
             {closingRail === undefined ? null : (
               <DemoRailGroupRow
                 title={CLOSING_TITLE}

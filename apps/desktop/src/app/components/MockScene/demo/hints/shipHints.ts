@@ -46,10 +46,8 @@ export const SHIP_HINTS: ReadonlyArray<DemoHint> = [
     progress: 'The agent is adding the test and drafting a reply to nadia-p.',
     result: "The agent wrote nadia-p's test and drafted a reply for you to review.",
     beat: 0,
-    isDimmed: false,
     isBlocked: isOtherControl,
     anchor: START_FIX,
-    side: 'top',
     revealWhen: ({ root }) => hasElement({ root, selector: START_FIX }),
     doneWhen: hasDraftedReply,
   },
@@ -60,10 +58,8 @@ export const SHIP_HINTS: ReadonlyArray<DemoHint> = [
     instruction: 'Press **Apply fix** to accept the test and the reply.',
     result: "The test is in your branch. nadia-p's thread stays open until you push.",
     beat: 0,
-    isDimmed: false,
     isBlocked: isApplyBlocked,
     anchor: ({ root }) => (hasElement({ root, selector: HEADER_APPLY }) ? HEADER_APPLY : APPLY_FIX),
-    side: 'top',
     revealWhen: ({ root }) =>
       hasElement({ root, selector: HEADER_APPLY }) || hasElement({ root, selector: APPLY_FIX }),
     doneWhen: ({ state, start }) => acceptedOf({ state }) > acceptedOf({ state: start }),
@@ -77,11 +73,8 @@ export const SHIP_HINTS: ReadonlyArray<DemoHint> = [
     progress: 'Goodboy is rebasing your branch on main and keeping a backup.',
     result: 'Your branch now sits on the latest main, and a backup was kept.',
     beat: 0,
-    isDimmed: false,
     isBlocked: isOtherControl,
     anchor: REBASE,
-    side: 'right',
-    isSideLocked: true,
     revealWhen: ({ root }) => hasElement({ root, selector: REBASE }),
     doneWhen: ({ state, start }) =>
       Object.keys(state.historyRuns).length > Object.keys(start.historyRuns).length,
@@ -95,11 +88,8 @@ export const SHIP_HINTS: ReadonlyArray<DemoHint> = [
     progress: "Pushing your branch and posting the reply on nadia-p's thread.",
     result: "Pushed. nadia-p's thread is resolved. Next, free the space you no longer need.",
     beat: 0,
-    isDimmed: false,
     isBlocked: isOtherControl,
     anchor: CONFIRM,
-    side: 'bottom',
-    isSideLocked: true,
     revealWhen: ({ root }) => hasElement({ root, selector: CONFIRM }),
     doneWhen: hasClosedThread,
   },
@@ -112,7 +102,6 @@ export const SHIP_HINTS: ReadonlyArray<DemoHint> = [
     progress: 'Removing the three older Harborline folders. Branches stay.',
     result: 'The three old folders are gone and the space is yours again. Branches stay.',
     beat: 1,
-    isDimmed: false,
     isBlocked: isOtherControl,
     anchor: ({ root }) =>
       hasElement({ root, selector: CONFIRM })
@@ -120,7 +109,6 @@ export const SHIP_HINTS: ReadonlyArray<DemoHint> = [
         : hasElement({ root, selector: STORAGE_REMOVE })
           ? STORAGE_REMOVE
           : null,
-    side: 'top',
     revealWhen: ({ root }) =>
       hasElement({ root, selector: CONFIRM }) || hasElement({ root, selector: STORAGE_REMOVE }),
     doneWhen: ({ state }) => (state.storageOutcome?.removed ?? 0) > 0,
