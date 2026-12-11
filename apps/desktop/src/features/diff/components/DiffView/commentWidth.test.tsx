@@ -101,7 +101,7 @@ describe('an inline comment with the code wrap off', () => {
     fireEvent.change(box, { target: { value: LONG } });
     const cell = box.closest<HTMLElement>('[data-slot="diff-line-block"]');
     expect(cell?.getAttribute('data-pinned')).toBe('true');
-    expect(cell?.firstElementChild?.getAttribute('data-slot')).toBe('diff-block-text');
+    expect(cell?.getAttribute('data-text-wrap')).toBe('always');
   });
 
   it('pins a posted thread the same way', () => {
@@ -109,7 +109,7 @@ describe('an inline comment with the code wrap off', () => {
     turnWrapOff();
     const cell = document.querySelector<HTMLElement>('[data-slot="diff-line-block"]');
     expect(cell?.getAttribute('data-pinned')).toBe('true');
-    expect(cell?.firstElementChild?.getAttribute('data-slot')).toBe('diff-block-text');
+    expect(cell?.getAttribute('data-text-wrap')).toBe('always');
   });
 
   it('keeps the thread in normal flow while the code wraps', () => {

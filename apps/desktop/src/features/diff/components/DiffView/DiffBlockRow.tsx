@@ -26,9 +26,11 @@ export const DiffBlockRow = ({ node, side, rowIndex, isSplit, isPinned, columns 
       data-slot="diff-line-block"
       data-span={isSplit ? 'both' : 'code'}
       data-pinned={isPinned}
-      className={
-        isPinned ? PINNED_CELL : cn('min-w-0 pr-3', isSplit ? 'col-[2/-1]' : 'col-start-4')
-      }
+      data-text-wrap="always"
+      className={cn(
+        '[overflow-wrap:anywhere]',
+        isPinned ? PINNED_CELL : cn('min-w-0 pr-3', isSplit ? 'col-[2/-1]' : 'col-start-4'),
+      )}
     >
       {node}
     </div>
