@@ -244,7 +244,7 @@ describe('running the verbs', () => {
     expect(heard).toEqual([{ agentId: SOURCE }]);
   });
 
-  it('detaches the agent and says it is back', async () => {
+  it('detaches the agent without a toast', async () => {
     let counter = 0;
     await adoptAgent({
       db,
@@ -282,9 +282,7 @@ describe('running the verbs', () => {
 
     expect(outcome).toBe('done');
     expect(await getAdoptionOfAgent({ db, agentId: SOURCE })).toBeNull();
-    expect(env.showToast).toHaveBeenCalledWith(
-      expect.objectContaining({ kind: 'success', message: 'Implementer is back in your hands.' }),
-    );
+    expect(env.showToast).not.toHaveBeenCalled();
   });
 
   it('reports why when the agent cannot be detached and changes nothing', async () => {
