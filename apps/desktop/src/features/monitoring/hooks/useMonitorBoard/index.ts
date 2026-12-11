@@ -24,27 +24,35 @@ export const useMonitorBoard = ({ model, sort }: Params): MonitorBoard => {
   const paths = useMemo(
     () => [
       ...new Set(
-        model.items.flatMap((item) => (item.mount === null ? [] : [item.mount.worktreePath])),
+        model.allItems.flatMap((item) => (item.mount === null ? [] : [item.mount.worktreePath])),
       ),
     ],
-    [model.items],
+    [model.allItems],
   );
   const { diskOf } = useMonitorDisk({ paths });
 
   return useMemo(() => {
     const grouped = sessionGroupsOf({ items: model.items, sessions, projects, diskOf, sort });
-    const known = grouped.groups.flatMap((group) => (group.diskBytes === null ? [] : [group]));
-    const processes = model.items.flatMap((item) => (item.process === null ? [] : [item.process]));
     return {
       ...grouped,
       totals: monitoringTotalsOf({
-        processes,
+        processes: model.processes,
         rows: model.allPorts,
-        diskBytes:
-          known.length === 0 ? null : known.reduce((sum, group) => sum + (group.diskBytes ?? 0), 0),
+        worktreePaths: paths,
+        diskOf,
       }),
       cpuHistory: history.cpu,
       memoryHistory: history.memory,
     };
-  }, [model.items, model.allPorts, sessions, projects, diskOf, sort, history]);
+  }, [
+    model.items,
+    model.processes,
+    model.allPorts,
+    paths,
+    sessions,
+    projects,
+    diskOf,
+    sort,
+    history,
+  ]);
 };

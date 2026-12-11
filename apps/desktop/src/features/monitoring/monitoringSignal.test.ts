@@ -32,9 +32,24 @@ describe('monitoringSignal', () => {
             rowOf({ port: 4300, state: 'listening' }),
             rowOf({ port: 4301, state: 'free' }),
           ],
+          workspace: [],
+          listening: [],
         },
       }),
     ).toEqual({ inUse: 2, downPins: [] });
+  });
+
+  it('counts the listeners on the whole Mac, not only the ones Goodboy started', () => {
+    expect(
+      monitoringSignal({
+        split: {
+          pinned: [],
+          goodboy: [rowOf({ port: 4300, state: 'listening' })],
+          workspace: [rowOf({ port: 5173, state: 'listening' })],
+          listening: [rowOf({ port: 5432, state: 'listening' })],
+        },
+      }).inUse,
+    ).toBe(3);
   });
 
   it('counts a port once when two listeners share it', () => {
@@ -43,6 +58,8 @@ describe('monitoringSignal', () => {
         split: {
           pinned: [rowOf({ port: 4300, state: 'listening' })],
           goodboy: [rowOf({ port: 4300, state: 'listening' })],
+          workspace: [],
+          listening: [],
         },
       }).inUse,
     ).toBe(1);
@@ -59,6 +76,8 @@ describe('monitoringSignal', () => {
             rowOf({ port: 4000, state: 'listening' }),
           ],
           goodboy: [],
+          workspace: [],
+          listening: [],
         },
       }),
     ).toEqual({ inUse: 1, downPins: [5173, 9000] });

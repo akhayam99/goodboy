@@ -11,11 +11,14 @@ import { filterPortRows } from '../../filterPortRows';
 import type { LeftoverRow } from '../../leftoverRows';
 import type { MonitorItem } from '../../monitorItem';
 import { monitorItemsOf } from '../../monitorItemsOf';
+import { portRowsOnMacOf } from '../../portRowsOnMacOf';
 import { splitPortRows } from '../../splitPortRows';
 import { startedByGoodboy } from '../../startedByGoodboy';
 import { unmatchedStarted } from '../../unmatchedStarted';
 import { workspacePortSet } from '../../workspacePortSet';
 import { useLeftoverRows } from '../useLeftoverRows';
+
+const NO_PROCESSES: ReadonlyArray<MonitorProcess> = [];
 
 type MonitoringStatus = 'loading' | 'failed' | 'unsupported' | 'ready';
 
@@ -25,6 +28,8 @@ export type MonitoringModel = {
   readonly takenAt: number | null;
   readonly pinned: ReadonlyArray<PortRow>;
   readonly items: ReadonlyArray<MonitorItem>;
+  readonly allItems: ReadonlyArray<MonitorItem>;
+  readonly processes: ReadonlyArray<MonitorProcess>;
   readonly allPorts: ReadonlyArray<PortRow>;
   readonly hiddenCount: number;
   readonly processOf: (pid: number | null) => MonitorProcess | null;
@@ -86,11 +91,15 @@ export const useMonitoringModel = (): MonitoringModel => {
       rows,
     });
     const onPagePinned = split.pinned;
-    const onPageRows = [...onPagePinned, ...split.goodboy, ...split.workspace, ...split.listening];
-    const items = filterMonitorItems({
-      items: monitorItemsOf({ ports: onPageRows, started, processOf, ledgerBySpawn, mounts }),
-      query,
+    const onPageRows = portRowsOnMacOf({ split });
+    const allItems = monitorItemsOf({
+      ports: onPageRows,
+      started,
+      processOf,
+      ledgerBySpawn,
+      mounts,
     });
+    const items = filterMonitorItems({ items: allItems, query });
     return {
       status: statusOf({
         hasSnapshot: snapshot !== null,
@@ -101,6 +110,8 @@ export const useMonitoringModel = (): MonitoringModel => {
       takenAt,
       pinned: filterPortRows({ rows: onPagePinned, query, projectNameOf }),
       items,
+      allItems,
+      processes: snapshot?.processes ?? NO_PROCESSES,
       allPorts: onPageRows,
       hiddenCount: split.hiddenCount,
       processOf,

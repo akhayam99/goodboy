@@ -21,6 +21,7 @@ import {
 } from '../../../../../store/storyHarness';
 import { ObjectMenuProvider } from '../../../../actions/components/ObjectMenuProvider';
 import { MonitoringDrawer } from '../MonitoringDrawer';
+import { monitoringSignalOf } from '../../../monitoringSignalOf';
 
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../../../../store/storyHarness')).tauriCoreModuleMock(),
@@ -216,7 +217,9 @@ describe('the Monitoring pane groups', () => {
         /3\.0 GB on disk/,
       ),
     );
-    expect(screen.getByRole('group', { name: 'Disk' }).textContent).toContain('4.0 GB');
+    expect(screen.getByRole('group', { name: 'Worktrees on disk' }).textContent).toContain(
+      '4.0 GB',
+    );
   });
 });
 
@@ -246,6 +249,56 @@ describe('the Monitoring pane summary', () => {
 
     expect(screen.getByRole('group', { name: 'Ports in use' }).textContent).toContain('3');
     expect(screen.getByRole('button', { name: 'Sort by CPU' }).textContent).toContain('46.0%');
+    expect(screen.getByRole('button', { name: 'Sort by Memory' }).textContent).toContain('550 MB');
+  });
+});
+
+describe('the Monitoring pane numbers', () => {
+  const cardsOf = (): ReadonlyArray<string> => [
+    screen.getByRole('group', { name: 'Ports in use' }).textContent ?? '',
+    screen.getByRole('button', { name: 'Sort by CPU' }).textContent ?? '',
+    screen.getByRole('button', { name: 'Sort by Memory' }).textContent ?? '',
+    screen.getByRole('group', { name: 'Worktrees on disk' }).textContent ?? '',
+  ];
+
+  it('counts the same ports in the Now chip and in the panel', async () => {
+    await ready();
+
+    const chipPorts = monitoringSignalOf({ state: useAppStore.getState() })?.inUse;
+
+    expect(chipPorts).toBe(3);
+    expect(screen.getByRole('group', { name: 'Ports in use' }).textContent).toContain(
+      String(chipPorts),
+    );
+  });
+
+  it('says what each card covers', async () => {
+    await ready();
+
+    expect(screen.getByRole('group', { name: 'Ports in use' }).textContent).toContain(
+      'On this Mac',
+    );
+    expect(screen.getByRole('button', { name: 'Sort by Memory' }).textContent).toContain(
+      'Servers and runs',
+    );
+  });
+
+  it('leaves the cards unchanged when the search narrows the list', async () => {
+    await ready();
+    await waitFor(() => expect(cardsOf()[3]).toContain('4.0 GB'));
+    const before = cardsOf();
+
+    act(() => {
+      useAppStore.getState().setMonitoringQuery({ workspaceId: WORKSPACE, query: '4300' });
+    });
+
+    expect(document.querySelector('[data-monitor-row="4100"]')).toBeNull();
+    expect(cardsOf()).toEqual(before);
+  });
+
+  it('counts the memory of every watched process, outside Goodboy included', async () => {
+    await ready();
+
     expect(screen.getByRole('button', { name: 'Sort by Memory' }).textContent).toContain('550 MB');
   });
 });

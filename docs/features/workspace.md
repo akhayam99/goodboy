@@ -219,7 +219,7 @@ See what runs on this Mac, grouped by session, and stop what you don't need.
 
 #### Groups and rows
 
-A summary on top adds up CPU, memory, ports and disk. **Pinned** ports come next, then one group per session with its branch, CPU, memory and the disk its worktree takes, then **Outside Goodboy**, which starts closed. Sort the groups by CPU, Memory, Newest or Name, from the sort control or a summary cell.
+A summary on top shows CPU, memory, ports in use and worktrees on disk, each with a caption for its scope. Searching never changes it. **Pinned** ports come next, then one group per session with its branch, CPU, memory and the disk its worktree takes, then **Outside Goodboy**, which starts closed. Sort the groups by CPU, Memory, Newest or Name, from the sort control or a summary cell.
 
 A row is one process: its mark, name, up time, CPU, memory and command. The columns that fit stay. A narrow panel drops Up, then Memory, CPU and the command, and Stop moves into the **⋯** menu. Click a name to see its command line. A name or command that does not fit is cut, and its full text shows in a tooltip. Select rows from their mark to stop several at once.
 

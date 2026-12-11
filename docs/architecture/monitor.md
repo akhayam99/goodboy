@@ -108,8 +108,15 @@ process, the consecutive readings at or above 80% of a core
 (`MONITORING_ALERT_THRESHOLDS`), never numbers in a component.
 
 `monitoringTotalsOf` is the one function that adds CPU, memory, processes, ports
-in use and disk, so the panel head, the group head and the Now chip cannot
-disagree. `monitorItemsOf` makes one item per process and `sessionGroupsOf`
+in use and disk, and each number has one owner: `processLoadOf` (CPU and memory
+of every process in the snapshot, the listeners on this Mac and what Goodboy
+started), `portsInUseOf` over `portRowsOnMacOf` (every unhidden listening port
+on this Mac, which the Now chip counts too) and `diskBytesOf` (the folder sizes
+of all session worktrees, not the disk of the Mac). The search box filters the
+list only, so the summary cards never move with it. Each card carries a quiet
+caption that names its scope.
+
+`monitorItemsOf` makes one item per process and `sessionGroupsOf`
 files the items under the worktree of their session, sorted by the one sort
 (CPU, Memory, New or Name). `monitoringAlertsOf` turns the same items into the
 five cases worth a look, worst first.
