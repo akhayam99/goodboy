@@ -42,7 +42,7 @@ export const AgentsCardState = ({ state, label, isSettling }: Props) => (
   <span
     data-agents-state={state}
     className={cn(
-      'flex w-20 shrink-0 items-center justify-end gap-1 text-meta',
+      'flex shrink-0 items-center justify-end gap-1 text-meta',
       agentStateWordToneOf({ state }),
       isSettling ? 'motion-safe:animate-mark-pop' : '',
     )}

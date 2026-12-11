@@ -58,7 +58,7 @@ export const AutoTurnCard = ({
         role="group"
         data-soft-card=""
         aria-label={head.name}
-        className="flex min-w-0 flex-col gap-2 rounded-lg bg-elevated py-2"
+        className="flex min-w-0 flex-col gap-2 rounded-frame py-2 ring-1 ring-border-soft"
       >
         <AgentsCardInset className="flex min-h-6 items-center gap-2">
           <span className="text-ui text-foreground">{head.name}</span>

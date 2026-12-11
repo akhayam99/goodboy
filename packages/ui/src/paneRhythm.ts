@@ -53,7 +53,7 @@ export const PANE_RHYTHM = {
     blocks: 'flex flex-col gap-default [&>li:empty]:hidden',
   },
   message: {
-    user: 'max-w-[calc(100%-3rem)]',
+    user: 'max-w-[min(36rem,calc(100%-6rem))]',
   },
   hero: 'max-w-[640px]',
   navRail: {

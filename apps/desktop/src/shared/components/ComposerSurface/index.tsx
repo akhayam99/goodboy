@@ -31,7 +31,7 @@ export const ComposerSurface = ({
     data-drop-composer={drop === undefined ? undefined : true}
     data-prompt-field={kind}
     className={cn(
-      '@container/prompt relative flex min-w-0 flex-col rounded-lg border transition-all',
+      '@container/prompt relative flex min-w-0 flex-col rounded-frame border transition-all',
       isJoinedAbove && 'rounded-t-none',
       drop?.isDragging === true
         ? cn(tintClasses('primary').bgSoft, 'border-primary')

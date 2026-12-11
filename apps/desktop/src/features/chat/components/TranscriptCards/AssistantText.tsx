@@ -1,5 +1,5 @@
 import { useContext, useMemo } from 'react';
-import { CopyButton, cn } from '@goodboy/ui';
+import { CopyButton } from '@goodboy/ui';
 import type { AgentId, SessionId } from '@goodboy/types';
 import { parseOutcomeLine, stripOutcomeLine } from '@goodboy/core/auto';
 import {
@@ -65,7 +65,7 @@ export const AssistantText = ({
   return (
     <div
       ref={reveal.rootRef}
-      className={cn('group/row relative flex flex-col gap-2', isLead ? 'text-ui' : 'text-prose')}
+      className="group/row relative flex flex-col gap-2 text-prose"
       aria-busy={reveal.isRevealing ? true : undefined}
       data-reveal-answer={reveal.isRevealing ? reveal.revealKey : undefined}
       onContextMenu={menu.onContextMenu}

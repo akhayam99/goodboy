@@ -155,16 +155,18 @@ describe('the agents card', () => {
     expect(screen.queryByText(`0 of ${count} done`)).not.toBeNull();
   });
 
-  it('shows the role, the title and the state at the end of the row', () => {
+  it('shows the role and the state on the head line, and the title on the line below', () => {
     show({ delegations: runningOf({ count: 1 }) });
 
     const row = firstRow();
     expect(within(row).queryByRole('img', { name: 'Running' })).not.toBeNull();
     expect(within(row).queryByText('Implementer')).not.toBeNull();
-    expect(within(row).queryByText('work for impl-0')).not.toBeNull();
     const cells = [...(row.querySelector('[data-card-inset]')?.children ?? [])];
     expect(cells.at(0)?.hasAttribute('data-agents-role')).toBe(true);
-    expect(cells.at(-1)?.getAttribute('data-agents-state')).toBe('running');
+    const state = row.querySelector('[data-agents-state]');
+    expect(state?.getAttribute('data-agents-state')).toBe('running');
+    expect(state?.parentElement?.lastElementChild).toBe(state);
+    expect(state?.parentElement?.nextElementSibling?.textContent).toContain('work for impl-0');
   });
 
   it('shows the last summary once the agent is done and counts it in the head', () => {

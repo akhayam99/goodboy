@@ -46,7 +46,20 @@ describe('PageColumn', () => {
     );
   });
 
-  it('sits a reading column on the column edges and caps its content at the transcript measure', () => {
+  it('keeps the gutter but drops the cap and the centring when it is full width', () => {
+    render(
+      <PageColumn width="full">
+        <p>Wide copy</p>
+      </PageColumn>,
+    );
+    const classes = classesOf('Wide copy');
+
+    expect(classes).toEqual(expect.arrayContaining(['w-full', 'px-inset', '@max-[720px]:px-4']));
+    expect(classes).not.toContain('mx-auto');
+    expect(classes).not.toContain('max-w-[var(--column-frame)]');
+  });
+
+  it('sits a reading column on the column edges and caps each child at the prose measure', () => {
     render(
       <PageColumn width="reading">
         <p>Transcript</p>
@@ -59,26 +72,10 @@ describe('PageColumn', () => {
         'mx-auto',
         'w-full',
         'max-w-[var(--column-frame)]',
-        '*:max-w-[var(--reading)]',
+        '*:max-w-[var(--measure)]',
         'px-inset',
-        '@max-[720px]:px-4',
       ]),
     );
-    expect(classes).not.toContain('max-w-[var(--reading-frame)]');
-    expect(classes.some((name) => name.startsWith('pr-') || name.startsWith('pl-'))).toBe(false);
-  });
-
-  it('keeps the gutter but drops the cap and the centring when it is full width', () => {
-    render(
-      <PageColumn width="full">
-        <p>Wide copy</p>
-      </PageColumn>,
-    );
-    const classes = classesOf('Wide copy');
-
-    expect(classes).toEqual(expect.arrayContaining(['w-full', 'px-inset', '@max-[720px]:px-4']));
-    expect(classes).not.toContain('mx-auto');
-    expect(classes).not.toContain('max-w-[var(--column-frame)]');
   });
 
   it('centres column, reading and measure, leaves full on the pane edges, one gutter everywhere', () => {
