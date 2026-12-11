@@ -2,6 +2,10 @@ type Params = Readonly<{
   text: string;
 }>;
 
+type SentenceParams = Readonly<{
+  sentence: string;
+}>;
+
 export type PullRequestSentence = Readonly<{
   sentence: string;
   isRefused: boolean;
@@ -15,13 +19,29 @@ const REFUSAL_WORDS = /\b(?:no|not|never|without|don't|dont|do not|skip)\b/i;
 const ACTION_WORDS =
   /\b(?:open|opens|create|raise|make|file|submit|send|publish|apri|aprila|crea|creala|fai|metti)\b/i;
 
-const SENTENCE_BREAKS = /[.!?;\n]/;
+const SENTENCE_BREAKS = /(?<=[.!?;\n])/;
+
+const QUESTION_STARTS =
+  /^\s*(?:did|do(?!\s+not\b)|does|can|could|should|is|are|how|why|what|when|where|will|would|hai|puoi|come|perché|quando|è)(?=\s|$)/i;
+
+const INFORMATION_WORDS = /\b(?:explain|describe|how to|spiega|come si)\b/i;
+
+const isInstructionIn = ({ sentence }: SentenceParams): boolean =>
+  !sentence.trimEnd().endsWith('?') &&
+  !QUESTION_STARTS.test(sentence) &&
+  !INFORMATION_WORDS.test(sentence);
 
 export const pullRequestSentencesOf = ({ text }: Params): ReadonlyArray<PullRequestSentence> =>
   text
     .split(SENTENCE_BREAKS)
+    .map((sentence) => sentence.trim())
     .filter((sentence) => PULL_REQUEST_WORDS.test(sentence))
     .map((sentence) => {
-      const isRefused = REFUSAL_WORDS.test(sentence);
-      return { sentence, isRefused, isDecisive: isRefused || ACTION_WORDS.test(sentence) };
+      const isInstruction = isInstructionIn({ sentence });
+      const isRefused = isInstruction && REFUSAL_WORDS.test(sentence);
+      return {
+        sentence,
+        isRefused,
+        isDecisive: isRefused || (isInstruction && ACTION_WORDS.test(sentence)),
+      };
     });
