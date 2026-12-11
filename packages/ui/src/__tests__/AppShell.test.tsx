@@ -28,6 +28,15 @@ describe('AppShell', () => {
     expect(page?.className).not.toContain('bg-backdrop');
   });
 
+  it('never grows past the box it sits in, so a stale viewport unit cannot push the footer or the stage off screen', () => {
+    const { container } = render(<AppShell main={<div>main</div>} />);
+    const backdrop = container.firstElementChild as HTMLElement;
+
+    expect(backdrop.className).toContain('max-h-full');
+    expect(backdrop.className).toContain('max-w-full');
+    expect(backdrop.className).toContain('overflow-clip');
+  });
+
   it('lets the footer size its own track, so a divider never pushes it past the row', () => {
     render(<AppShell footer={<div>status</div>} main={<div>main</div>} />);
     const grid = screen.getByText('status').closest('[style*="grid-template-rows"]');

@@ -1071,6 +1071,15 @@ body,
 #root {
   height: 100%;
   overflow: hidden;
+}
+
+#root {
+  overflow: clip;
+}
+
+html,
+body,
+#root {
   background: var(--color-background);
   color: var(--color-foreground);
   color-scheme: dark;
