@@ -42,13 +42,14 @@ const searchPxOf = ({ barPx }: SearchParams): number => {
 };
 
 describe('the pen in the top bar', () => {
-  it('sits right of the search inside the left group, icon only, 28 px square', () => {
+  it('sits right of the search inside the centre group, icon only, 28 px square', () => {
     const bar = sourceOf({ path: 'app/components/AppTopBar/index.tsx' });
     const pen = sourceOf({ path: 'app/components/AppTopBar/PenButton.tsx' });
-    const left = bar.slice(bar.indexOf('<NavCluster />'), bar.indexOf('flex-1 self-stretch'));
+    const center = bar.slice(bar.indexOf('data-top-bar-zone="center"'), bar.indexOf('"end"'));
 
-    expect(left.indexOf('<NavCluster />')).toBeLessThan(left.indexOf('<CommandCenter />'));
-    expect(left.indexOf('<PenButton />')).toBeGreaterThan(left.indexOf('<CommandCenter />'));
+    expect(bar).toContain('grid-cols-[minmax(0,1fr)_auto_minmax(max-content,1fr)]');
+    expect(center.indexOf('<NavCluster />')).toBeLessThan(center.indexOf('<CommandCenter />'));
+    expect(center.indexOf('<PenButton />')).toBeGreaterThan(center.indexOf('<CommandCenter />'));
     expect(TOP_BAR_CONTROL.square).toBe('size-7');
     expect(pen).toContain('TOP_BAR_CONTROL.square');
     expect(pen).toContain('shrink-0');
@@ -90,27 +91,27 @@ describe('the pen in the top bar', () => {
     },
   );
 
-  it('keeps the bar to one 40 px row with the five tools and one New session at the right end', () => {
+  it('keeps the bar to one 40 px row with the bell as the last item and no tool slot', () => {
     const bar = sourceOf({ path: 'app/components/AppTopBar/index.tsx' });
-    const right = bar.slice(bar.indexOf('justify-end'));
+    const right = bar.slice(bar.indexOf('data-top-bar-zone="end"'));
 
     expect(bar).toContain('h-10');
-    expect(right.indexOf('data-header-tools')).toBeGreaterThan(
-      right.indexOf('<NotificationCenter'),
+    expect(right.indexOf('<NotificationCenter')).toBeGreaterThan(right.indexOf('<NowChip'));
+    expect(right.indexOf('</div>', right.indexOf('<NotificationCenter'))).toBe(
+      right.indexOf('</div>'),
     );
-    expect(right.indexOf('<NewSessionButton />')).toBeGreaterThan(
-      right.indexOf('data-header-tools'),
-    );
-    expect(bar.match(/<NewSessionButton/g)?.length).toBe(1);
+    expect(bar).not.toContain('data-header-tools');
+    expect(bar).not.toContain('NewSessionButton');
+    expect(bar.match(/<CompactNewSession/g)?.length).toBe(1);
   });
 
-  it('collapses the five tool captions to icons below the wide tier and shows them from it', () => {
+  it('collapses the five tool captions to icons below the wide tier of the footer and shows them from it', () => {
     const button = sourceOf({
       path: 'features/session/components/SessionTools/SessionToolButton.tsx',
     });
     const caption = button.split('\n').find((line) => line.includes('"hidden text-chip'));
 
-    expect(caption).toContain('@min-chrome-wide/topbar:inline');
+    expect(caption).toContain('@min-chrome-wide/footer:inline');
     expect(tierPxOf({ name: 'wide' })).toBeGreaterThan(BAR_WIDTHS[0] ?? 0);
     expect(tierPxOf({ name: 'wide' })).toBeLessThanOrEqual(BAR_WIDTHS[1] ?? 0);
   });

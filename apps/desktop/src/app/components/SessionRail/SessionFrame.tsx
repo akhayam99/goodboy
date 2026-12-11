@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useContext } from 'react';
 import { ShellRailContext } from '@goodboy/ui';
 import type { Session } from '@goodboy/types';
-import { ToolbarPortal } from '../AppTopBar/HeaderTools/ToolbarPortal';
+import { ToolbarPortal } from '../AppFooterBar/FooterTools/ToolbarPortal';
 import { SessionTools } from '../../../features/session/components/SessionTools';
 import { SessionCostChip } from '../../../features/session/components/SessionOverviewPane/SessionCostChip';
 import { ContextCardsContext } from '../../../features/session/contextCardsContext';

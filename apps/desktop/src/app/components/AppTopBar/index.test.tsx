@@ -86,7 +86,7 @@ const { currentWorkspace, hooks, store, noAttention } = vi.hoisted(() => {
       currentSessionId: null,
       appStudio: null,
       sessionDrafts: {},
-      settings: {},
+      settings: {} as Record<string, string>,
       saveSetting: vi.fn(async () => undefined),
       chatStreams: {},
       unreadChatIds: [],
@@ -130,10 +130,6 @@ vi.mock('../../../features/companion/hooks/useCompanionLink', () => ({
   useCompanionLink: () => ({ isShown: false, link: { state: 'none', phone: null }, fault: null }),
 }));
 
-vi.mock('../../../features/workspace/components/RepoEntry', () => ({
-  RepoEntry: () => <span data-testid="repo-entry" />,
-}));
-
 vi.mock('../../../features/workspace/components/FolderGitWatch', () => ({
   FolderGitWatch: () => null,
 }));
@@ -144,6 +140,7 @@ beforeEach(() => {
   hooks.attention = noAttention();
   hooks.recorder = null;
   store.setCurrentSession.mockClear();
+  store.settings = {};
 });
 
 afterEach(cleanup);
@@ -151,6 +148,7 @@ afterEach(cleanup);
 import { AppTopBar } from './index';
 import { OPEN_COMMAND_PALETTE_EVENT } from '../../../features/onboarding/openCommandPaletteEvent';
 import { shortcutGlyphs } from '../../../shared/keyboard/registry';
+import { SETTING_SIDEBAR_HIDDEN } from '../../../features/settings/settings';
 
 const ATTENTION_SESSION = {
   id: 'session-1' as SessionId,
@@ -159,24 +157,79 @@ const ATTENTION_SESSION = {
 
 const renderBar = () => render(<AppTopBar onOpenScript={vi.fn()} />);
 
-const zones = (container: HTMLElement) =>
-  Array.from(container.querySelector('[data-tauri-drag-region]')?.children ?? []);
+type ZoneName = 'start' | 'center' | 'end';
+
+type ZoneParams = {
+  readonly container: HTMLElement;
+  readonly name: ZoneName;
+};
+
+const zoneOf = ({ container, name }: ZoneParams): HTMLElement => {
+  const zone = container.querySelector<HTMLElement>(`[data-top-bar-zone="${name}"]`);
+  if (zone === null) {
+    throw new Error(`no ${name} zone`);
+  }
+  return zone;
+};
+
+const hideSidebar = (): void => {
+  store.settings = { [SETTING_SIDEBAR_HIDDEN]: '1' };
+};
 
 describe('AppTopBar', () => {
-  it('seats the sidebar toggle, search and pen on the left and the live state on the right in one row that drags the window', () => {
+  it('seats the sidebar toggle at the left, the search trio in the centre and the live state at the right, in one row that drags the window', () => {
     const { container } = renderBar();
-    const bar = container.querySelector('[data-tauri-drag-region]');
-    const children = zones(container);
+    const bar = container.querySelector('[data-top-bar]');
+    const start = zoneOf({ container, name: 'start' });
+    const center = zoneOf({ container, name: 'center' });
+    const end = zoneOf({ container, name: 'end' });
 
     expect(bar?.getAttribute('data-tauri-drag-region')).toBe('deep');
-    expect(children).toHaveLength(3);
-    expect(children[0]?.contains(screen.getByRole('button', { name: 'Hide the sidebar' }))).toBe(
-      true,
-    );
+    expect(Array.from(bar?.children ?? []).slice(0, 3)).toEqual([start, center, end]);
+    expect(start.contains(screen.getByRole('button', { name: 'Hide the sidebar' }))).toBe(true);
     expect(screen.queryByRole('button', { name: 'Sessions' })).toBeNull();
     expect(screen.queryByLabelText('Switch workspace: Harborline')).toBeNull();
-    expect(children[0]?.contains(screen.getByRole('button', { name: /^Search/ }))).toBe(true);
-    expect(children[2]?.contains(screen.getByRole('button', { name: 'New session' }))).toBe(true);
+    expect(center.contains(screen.getByRole('button', { name: /^Search/ }))).toBe(true);
+    expect(end.contains(screen.getByTestId('notification-center'))).toBe(true);
+  });
+
+  it('centres history, search and the pen in that order, with the bell last on the right', () => {
+    const { container } = renderBar();
+    const center = zoneOf({ container, name: 'center' });
+    const nav = center.querySelector('[data-nav-cluster]') as HTMLElement;
+    const search = screen.getByRole('button', { name: /^Search/ });
+    const pen = screen.getByRole('button', { name: /^Jot a todo/ });
+    const end = zoneOf({ container, name: 'end' });
+    const bell = screen.getByTestId('notification-center');
+    const after = Node.DOCUMENT_POSITION_FOLLOWING;
+
+    expect(nav.compareDocumentPosition(search) & after).toBeTruthy();
+    expect(search.compareDocumentPosition(pen) & after).toBeTruthy();
+    expect(center.children).toHaveLength(3);
+    expect(end.lastElementChild).toBe(bell);
+  });
+
+  it('keeps the repositories chip, the tools and New session out of the bar while the sidebar shows', () => {
+    const { container } = renderBar();
+
+    expect(screen.queryByRole('button', { name: /^Repositories/ })).toBeNull();
+    expect(container.querySelector('[data-header-tools]')).toBeNull();
+    expect(container.querySelector('[data-footer-tools]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'New session' })).toBeNull();
+  });
+
+  it('offers an icon-only New session after the sidebar toggle once the sidebar is hidden', () => {
+    hideSidebar();
+    const { container } = renderBar();
+    const start = zoneOf({ container, name: 'start' });
+    const create = screen.getByRole('button', { name: 'New session' });
+
+    expect(create.textContent).toBe('');
+    expect(start.contains(create)).toBe(true);
+    expect(
+      screen.getByRole('button', { name: 'Show the sidebar' }).compareDocumentPosition(create) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
   it('puts the command center where the logo was, opening the palette and teaching its chord', () => {
@@ -206,7 +259,7 @@ describe('AppTopBar', () => {
 
   it('clusters Back and Forward by the search and holds no destination, the column does', () => {
     const { container } = renderBar();
-    const center = zones(container)[0] as HTMLElement;
+    const center = zoneOf({ container, name: 'center' });
 
     const cluster = center.querySelector('[data-nav-cluster]') as HTMLElement;
     expect(cluster).not.toBeNull();
@@ -219,25 +272,16 @@ describe('AppTopBar', () => {
     expect(screen.queryByRole('button', { name: /sidebar \(/ })).toBeNull();
   });
 
-  it('seats Now, the bell, the tools slot and New session on the right, with no spend beside them', () => {
+  it('seats Now before the bell on the right, with no spend beside them', () => {
     hooks.groups = [{ key: 'running', sessions: [ATTENTION_SESSION] }];
     const { container } = renderBar();
-    const right = zones(container)[2] as HTMLElement;
+    const right = zoneOf({ container, name: 'end' });
     const now = screen.getByRole('button', { name: /running/ });
     const bell = screen.getByTestId('notification-center');
-    const tools = container.querySelector('[data-header-tools]');
-    const create = screen.getByRole('button', { name: 'New session' });
 
     expect(right.contains(now)).toBe(true);
-    expect(right.lastElementChild).toBe(create);
+    expect(right.lastElementChild).toBe(bell);
     expect(now.compareDocumentPosition(bell) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(tools).not.toBeNull();
-    expect(
-      bell.compareDocumentPosition(tools ?? bell) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(
-      (tools ?? create).compareDocumentPosition(create) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Spend/ })).toBeNull();
     expect(screen.queryByRole('toolbar', { name: 'Provider usage' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Impact' })).toBeNull();
@@ -267,7 +311,7 @@ describe('AppTopBar', () => {
     };
     rerender(<AppTopBar onOpenScript={vi.fn()} />);
 
-    const right = zones(container)[2];
+    const right = zoneOf({ container, name: 'end' });
     const now = screen.getByRole('button', { name: '1 session running' });
     expect(right?.contains(now)).toBe(true);
     expect(container.querySelector('[data-now-needs-you]')).toBeNull();
@@ -303,8 +347,8 @@ describe('AppTopBar', () => {
       countedSessions: [ATTENTION_SESSION, ATTENTION_SESSION],
     };
     const { container } = renderBar();
-    const right = zones(container)[2];
-    const left = zones(container)[0];
+    const right = zoneOf({ container, name: 'end' });
+    const left = zoneOf({ container, name: 'start' });
 
     expect(right?.textContent).not.toContain('Needs you');
     expect(screen.queryByText('Idle')).toBeNull();
@@ -348,7 +392,7 @@ describe('AppTopBar', () => {
       const { container } = renderBar();
       const now = screen.getByRole('button', { name: /^1 session running, Transcribing 12:04$/ });
 
-      expect(zones(container)[2]?.contains(now)).toBe(true);
+      expect(zoneOf({ container, name: 'end' }).contains(now)).toBe(true);
       expect(now.querySelector('[data-now-transcribing]')?.textContent).toContain('12:04');
       expect(screen.getAllByRole('button', { name: /Transcribing/ })).toHaveLength(1);
     },
@@ -384,16 +428,17 @@ describe('AppTopBar', () => {
     screen.getByRole('button', { name: 'Nothing is running' });
   });
 
-  it('closes the right zone with New session, leaving report and setup to the rail foot', () => {
+  it('closes the right zone with the bell, leaving report and setup to the rail foot', () => {
     const { container } = renderBar();
-    const right = zones(container)[2];
+    const right = zoneOf({ container, name: 'end' });
 
-    expect(right?.lastElementChild).toBe(screen.getByRole('button', { name: 'New session' }));
+    expect(right.lastElementChild).toBe(screen.getByTestId('notification-center'));
     expect(screen.queryByRole('button', { name: /report an issue/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /onboarding checklist/i })).toBeNull();
   });
 
-  it('asks for a new session once, from the one New session button', () => {
+  it('asks for a new session once from the compact button', () => {
+    hideSidebar();
     const spy = vi.fn();
     window.addEventListener('goodboy:new-session', spy);
     renderBar();

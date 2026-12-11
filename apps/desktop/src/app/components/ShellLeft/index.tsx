@@ -7,6 +7,7 @@ import type { ShellArrangement } from '../../shellArrangement';
 import { UpdateArrivalCard } from '../../../features/updater/components/UpdateArrivalCard';
 import { useUpdateCardState } from '../../../features/updater/hooks/useUpdateCardState';
 import { UpdateRailMark } from '../../../features/updater/components/UpdateRailMark';
+import { NewSessionRow } from './NewSessionRow';
 import { ProfileRow } from './ProfileRow';
 import { ShellTourCard } from './ShellTourCard';
 import { RailDoor } from './RailDoor';
@@ -50,6 +51,7 @@ export const ShellLeft = ({ arrangement, workspaceId, actions, placeOverride }: 
             onOpenWorkflows={actions.openWorkflows}
             onOpenImpact={actions.openImpact}
           />
+          <NewSessionRow />
           <SidebarSection label="Places">
             {DAILY_DOORS.map((door) => (
               <RailDoor

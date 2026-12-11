@@ -598,7 +598,7 @@ row sits right after the last block: inside a popover it is the end of the
 popover's content, inside a dialog the end of the body, in a card the last
 child.
 
-There is no footer bar. A form never pins its actions under the content with a
+There is no footer bar for actions. The one footer is window chrome: `AppFooterBar` holds the five tools at the bottom right, full window width, and nothing else. A form never pins its actions under the content with a
 `Divider`, a `border-t`, a `<footer>`, or `PaneShell` `dock`. There is no `PopoverFooter` and no `Dialog` `footer` slot.
 The `footer-cta-bar` rule in
 `apps/desktop/src/__tests__/regressions/forbidden-patterns.test.ts` counts

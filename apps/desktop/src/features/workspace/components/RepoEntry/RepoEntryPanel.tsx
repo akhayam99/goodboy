@@ -1,7 +1,16 @@
-import { useState } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { Check, RefreshCw } from '@goodboy/ui/icons';
-import { Button, cn, Disclosure, ICON_SIZE, IconButton, PopoverPin } from '@goodboy/ui';
+import {
+  Button,
+  cn,
+  Disclosure,
+  EmptyLine,
+  ICON_SIZE,
+  IconButton,
+  ScrollFade,
+  SearchField,
+} from '@goodboy/ui';
 import type { BaseDivergence, Project, ProjectId, WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { useToast } from '../../../../shared/components/Toast';
@@ -13,6 +22,7 @@ import { pullBaseSummary } from '../../pullBase/pullBaseSummary';
 import { LazyProjectGitDetail } from '../ProjectGitPill/LazyProjectGitDetail';
 import { RepoEntryRow } from './RepoEntryRow';
 import { repoGroupsOf } from './repoGroupsOf';
+import { repoNavTargetOf } from './repoNavTargetOf';
 import { repoRowFactsOf, type RepoRowFacts } from './repoRowFactsOf';
 import { OPEN_FAILED } from '../../../../store/slices/notifications/errorRecovery';
 
@@ -42,6 +52,13 @@ type ProjectParams = {
   readonly project: Project;
 };
 
+const FILTER_FROM = 6;
+const SHOWN_MAX = 40;
+
+type KeyParams = {
+  readonly event: KeyboardEvent<HTMLElement>;
+};
+
 type StatusLineParams = {
   readonly isChecking: boolean;
   readonly checkedAt: number | undefined;
@@ -60,6 +77,8 @@ const statusLineOf = ({ isChecking, checkedAt }: StatusLineParams): string => {
 export const RepoEntryPanel = ({ workspaceId, entries }: Props) => {
   const [openProjectId, setOpenProjectId] = useState<ProjectId | null>(null);
   const [isQuietOpen, setIsQuietOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const sectionRef = useRef<HTMLElement>(null);
   const isChecking = useAppStore((state) => state.repoCheckInFlight[workspaceId] === true);
   const checkedAt = useAppStore((state) => state.repoCheckedAt[workspaceId]);
   const pulls = useAppStore(
@@ -76,7 +95,15 @@ export const RepoEntryPanel = ({ workspaceId, entries }: Props) => {
     ...entry,
     facts: repoRowFactsOf({ report: entry.report, pull: pulls[index] }),
   }));
-  const groups = repoGroupsOf({ entries: rows });
+  const hasFilter = entries.length > FILTER_FROM;
+  const needle = hasFilter ? query.trim().toLowerCase() : '';
+  const isFiltering = needle !== '';
+  const matches = isFiltering
+    ? rows.filter((row) => row.project.name.toLowerCase().includes(needle))
+    : rows;
+  const groups = repoGroupsOf({ entries: matches });
+  const listed = isFiltering ? [...groups.attention, ...groups.quiet] : groups.attention;
+  const shown = listed.slice(0, SHOWN_MAX);
   const pullable = rows.filter((row) => row.facts.isPullable);
   const isPulling = rows.some((row) => row.facts.isPulling);
 
@@ -115,6 +142,24 @@ export const RepoEntryPanel = ({ workspaceId, entries }: Props) => {
     await openFolder({ path: project.rootPath });
   };
 
+  const onKeyDown = ({ event }: KeyParams): void => {
+    const container = sectionRef.current;
+    if (container === null || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) {
+      return;
+    }
+    const target = repoNavTargetOf({
+      container,
+      active: document.activeElement,
+      step: event.key === 'ArrowDown' ? 1 : -1,
+    });
+    if (target === null) {
+      return;
+    }
+    event.preventDefault();
+    event.stopPropagation();
+    target.focus();
+  };
+
   const rowOf = ({ row }: RowParams) => (
     <RepoEntryRow
       key={row.project.id}
@@ -140,54 +185,75 @@ export const RepoEntryPanel = ({ workspaceId, entries }: Props) => {
   );
 
   return (
-    <>
-      <PopoverPin edge="start">
-        <div data-repo-header="" className="flex h-10 shrink-0 items-center gap-2 px-3">
-          <span className="shrink-0 text-meta text-foreground">Repositories</span>
-          <span className="min-w-0 flex-1 truncate text-meta text-muted-foreground">
-            {statusLineOf({ isChecking, checkedAt })}
-          </span>
-          {pullable.length >= 2 ? (
-            <Button
-              size="sm"
-              variant="primary"
-              disabled={isPulling}
-              onClick={() => void pull({ projectIds: pullable.map((row) => row.project.id) })}
-            >
-              Pull all
-            </Button>
-          ) : null}
-          <IconButton
-            variant="ghost"
-            icon={RefreshCw}
-            iconSize={ICON_SIZE.row}
-            label="Check now"
-            tooltip="Check now"
-            disabled={isChecking}
-            onClick={recheck}
-            className={cn('shrink-0', isChecking && 'spin-border spin-border-info')}
+    <section
+      ref={sectionRef}
+      aria-label="Projects"
+      data-repo-section=""
+      className="flex flex-col gap-tight p-2"
+      onKeyDown={(event) => onKeyDown({ event })}
+    >
+      <div data-repo-header="" className="flex h-7 shrink-0 items-center gap-tight px-1">
+        <span className="shrink-0 text-meta text-foreground">Projects</span>
+        <span className="min-w-0 flex-1 truncate text-meta text-muted-foreground">
+          {statusLineOf({ isChecking, checkedAt })}
+        </span>
+        {pullable.length >= 2 ? (
+          <Button
+            size="xs"
+            variant="primary"
+            disabled={isPulling}
+            onClick={() => void pull({ projectIds: pullable.map((row) => row.project.id) })}
+          >
+            Pull all
+          </Button>
+        ) : null}
+        <IconButton
+          variant="ghost"
+          icon={RefreshCw}
+          iconSize={ICON_SIZE.row}
+          label="Check now"
+          tooltip="Check now"
+          size="xs"
+          disabled={isChecking}
+          onClick={recheck}
+          className={cn('shrink-0', isChecking && 'spin-border spin-border-info')}
+        />
+      </div>
+      {hasFilter ? (
+        <div data-repo-filter="" className="flex">
+          <SearchField
+            value={query}
+            onChange={setQuery}
+            placeholder="Filter projects"
+            ariaLabel="Filter projects"
           />
         </div>
-      </PopoverPin>
-      <div className="flex flex-col gap-1 py-2">
-        {groups.attention.map((row) => rowOf({ row }))}
-        {groups.quietLine === null ? null : (
+      ) : null}
+      <ScrollFade className="max-h-60" viewportClassName="flex flex-col gap-tight">
+        {shown.map((row) => rowOf({ row }))}
+        {listed.length > shown.length ? (
+          <span className="px-2 text-meta text-muted-foreground">
+            {`${listed.length - shown.length} more. Filter the list to find one.`}
+          </span>
+        ) : null}
+        {isFiltering && listed.length === 0 ? <EmptyLine>No project matches</EmptyLine> : null}
+        {isFiltering || groups.quietLine === null ? null : (
           <Disclosure
             testId="repo-quiet"
             isOpen={isQuietOpen}
             onToggle={() => setIsQuietOpen((isOpen) => !isOpen)}
             triggerClassName="h-7 text-meta text-muted-foreground"
             label={
-              <span className="flex min-w-0 items-center gap-1">
+              <span className="flex min-w-0 items-center gap-tight">
                 <Check size={ICON_SIZE.mark} aria-hidden className="shrink-0" />
                 <span className="truncate">{groups.quietLine}</span>
               </span>
             }
           >
-            {groups.quiet.map((row) => rowOf({ row }))}
+            {groups.quiet.slice(0, SHOWN_MAX).map((row) => rowOf({ row }))}
           </Disclosure>
         )}
-      </div>
-    </>
+      </ScrollFade>
+    </section>
   );
 };

@@ -16,7 +16,7 @@ Type to narrow by title or project, move with the arrows and press **Enter** to 
 
 #### Keys for places
 
-- **⌘N** opens New session, at the top of the places rail.
+- **⌘N** opens New session. Its row sits under the workspace switcher at the top of the sidebar, and an icon in the top bar takes its place while the sidebar is hidden.
 - **⌘⇧H** opens the Board.
 - **⌘O** opens the workspace switcher, and **⌘1** to **⌘9** switch workspaces.
 - **⌘,** opens Settings, and Settings and Help sit at the foot of the rail.

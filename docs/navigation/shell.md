@@ -85,14 +85,20 @@ the bell its own popover.
   (`--titlebar-inset`, 0 in full screen and on other systems).
 - The bar is a deep drag region: any spot that is not a control moves the window,
   a double click zooms it, and controls never drag.
-- One row, 40px high: the left group (movement, the command center, the pen,
-  Sessions) and the right group (Now, the bell, the five tools, New session), with
-  a drag strip between them that grows. When the right group outgrows its room the
-  strip shrinks first, then the command center.
+- One row, 40px high, a three column grid (`minmax(0,1fr) auto minmax(max-content,1fr)`) so the
+  centre group sits truly centred on the window: the sidebar toggle at the left (with a compact New
+  session only while the sidebar is hidden), movement, the command center and the
+  pen in the centre, and Now then the bell, last and in the far corner, on the
+  right. The empty space of the two outer columns drags the window. When the right
+  group outgrows its column the grid grows it, never clips it, and the centre moves
+  off true centre; the left column shrinks first.
+- The five tools and the New session row are not in the bar. The tools sit in the
+  footer bar ([session-tools.md](session-tools.md)) and New session sits under the
+  workspace selector in the sidebar.
 - The bar never edits. The bug, the update and the version live at the rail foot;
   the setup checklist is a card on the Board.
 
-### Left: Sessions and Repositories
+### Left: Sessions
 
 The workspace mark sits at the top of the places rail, and the bar holds no
 sidebar toggle.
@@ -115,12 +121,12 @@ sidebar toggle.
   sessions**. Opening Sessions in any way closes it for good: the close is saved
   (`shell.sessionsCardClosed`) before the card goes, so a failed save keeps it. A
   fresh install never shows it (`store/slices/sessions-card/`).
-- **Repositories** is the `RepoEntry` ([model.md](model.md#one-home-per-thing)).
+- Repositories moved into the workspace selector ([below](#workspace-popover-and-theme)).
 
-### Left: movement and the command center
+### Centre: movement and the command center
 
-The movement cluster, the command center and the pen sit together at the left
-edge of the bar, in that order.
+The movement cluster, the command center and the pen sit together in the centre
+of the bar, in that order.
 
 - `Back` and `Forward` (24px icons) name their destination in the label and the
   tooltip (`Back: Comments`, the session on a second line, `Hold to show history`
@@ -144,7 +150,7 @@ edge of the bar, in that order.
   that session's Runs and fills **Start a run** (nothing starts until Start). Back
   returns to the chat because `captureLocation` keeps `appStudio`.
 
-### Right: Now, the bell, the tools and New session
+### Right: Now and the bell
 
 1. **Now**: one button that carries what is live and the provider gauges. It shows
    a dot and "N running" only while something runs, the transcript segment while
@@ -157,14 +163,22 @@ edge of the bar, in that order.
    transcription is a segment of this one button, never a new pill: a red dot and
    `mm:ss` from `useNowRecording`, with the word `Transcribing` only from a 1440
    wide bar. The popover gets a Transcribing group with **Open meeting**.
-2. **The bell**: its unread count drawn like a tab count (one number, capped at 9+,
-   the quiet unread tone, warning when an unread item carries an action). It opens
-   the notification popover and stays pressed while Notifications is open.
-3. **The five tools**: Terminal, Browser, Scripts, Monitoring and Ask, in the slot
-   `data-header-tools` ([session-tools.md](session-tools.md)). Each shows its glyph,
-   its name from `chrome-wide` up, and a count or a dot.
-4. **New session**: the one control that starts a session (⌘N, `session.new`). A
-   waiting draft puts a warning dot on it.
+2. **The bell**: the last item of the bar, in the far top right corner. Its unread
+   count is drawn like a tab count (one number, capped at 9+, the quiet unread tone,
+   warning when an unread item carries an action). It opens the notification popover
+   and stays pressed while Notifications is open.
+
+**New session** is the one control that starts a session (⌘N, `session.new`). It is
+a row under the workspace selector in the sidebar (`NewSessionRow`) with its chord
+shown, and a waiting draft puts a warning dot on it. With the sidebar hidden, an
+icon-only New session (`CompactNewSession`) sits after the sidebar toggle, so the
+action is never lost.
+
+**The footer bar** (`AppFooterBar`, mounted through the `footer` slot of `AppShell`,
+full window width under the sidebar and the page) holds the five tools at its right
+end: Terminal, Browser, Scripts, Monitoring and Ask, in the slot `data-footer-tools`
+([session-tools.md](session-tools.md)). Each shows its glyph, its name from
+`chrome-wide` up, and a count or a dot. It is `h-9`, one row slimmer than the top bar.
 
 There is no storage chip (a control that appears at a threshold breaks the model,
 and "Free 7 GB" read as free disk); "N GB can go" lives on the Storage row of the
@@ -213,25 +227,38 @@ The bar is an `@container/topbar` and degrades on its own width, never the
 viewport, so app zoom acts like a narrow window:
 
 1. Below `chrome-wide` the command center narrows (its `Search or run` label shows
-   from `chrome-labels` up; the workspace name is in its tooltip), the provider
-   names and the tool names drop, and the New session chord hides.
+   from `chrome-labels` up; the workspace name is in its tooltip) and the provider
+   names drop. The footer is its own `@container/footer`: its tool names drop below
+   `chrome-wide` the same way.
 2. Below `chrome-labels` it becomes an icon with ⌘K, and the signal words
    (`running`) drop. Counts, dots and glyphs stay, their tooltips carrying the
    words.
 
 The traffic lights, the movement cluster, the command center, the Now button, the
-bell, the five tools and New session never hide. `chrome-labels` sits below the 1024px minimum
+bell and the five tools never hide. `chrome-labels` sits below the 1024px minimum
 window, so words only drop under zoom.
 
 ### Workspace popover and theme
 
 - **One switcher.** The workspace mark is mounted once; ⌘O opens its one anchored
   popover, and the palette lists workspaces as rows of its own.
-- `Search workspaces` filters by name and folder path. The current workspace sits
-  in its own `This window` row (a check mark, `Current`, and the only gear into
-  Workspace settings) with its folder count (`folderCountLabel`), **Add project**
-  (the folder picker, then an undo toast) and **Manage folders**. The foot holds
-  one **New workspace**, which opens the one form.
+- The popover reads top to bottom: the current workspace in its own row (its
+  folder count (`folderCountLabel`), the only gear into Workspace settings,
+  **Add project** (the folder picker, then an undo toast) and **Manage folders**),
+  the Home, Workflows and Impact doors, the **Projects** section, then **Switch
+  workspace** with `Search workspaces` (name and folder path) over the other
+  workspaces. The foot holds one **New workspace**, which opens the one form.
+- **Projects** (`RepoEntry`, drawn by `RepoEntryPanel`) is where repositories live,
+  not the top bar. The selector row carries a quiet count badge, the number of
+  projects behind or diverged (`repoEntryFactsOf`, `workspaceMarkOf`), only when
+  there is one; another workspace that needs you takes the one mark slot first. The
+  section lists the repos that need attention first, each with its state, **Pull**
+  or **Retry**, plus **Pull all** once two or more can pull and a **Check now**
+  icon. The ones with nothing to pull fold into one line. From 7 projects a
+  `Filter projects` field shows, and the list scrolls in a bounded `ScrollFade`
+  that draws at most 40 rows. The arrows move between the filter and the rows; Escape
+  closes the popover and returns focus to the selector. It is a popover, never a
+  modal.
 - Every other workspace shows one verb, `Open`, replacing the workspace in this
   window; `⌘Enter` opens a new window, and a row open elsewhere says `In another
 window`. Open over running agents asks first, inline under the row: the primary

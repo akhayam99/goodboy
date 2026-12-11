@@ -96,6 +96,7 @@ export const AppFrame = ({ view, hasPane = false, hasDraft = false, center }: Pr
       <toolbar.SlotProvider value={toolbar.slot}>
         <AppShell
           topBar={toolbar.topBar}
+          footer={toolbar.footer}
           leftRail={
             <ShellLeft
               arrangement={arrangement}

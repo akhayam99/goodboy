@@ -88,3 +88,26 @@ describe('the sidebar form of the shell rail', () => {
     expect(document.activeElement?.getAttribute('data-shell-rail-item')).toBe('session-1');
   });
 });
+
+describe('a quiet count mark', () => {
+  it('draws the count in the neutral tone and names it on the row', () => {
+    const { container } = render(
+      <ShellRail label="Places" form="sidebar">
+        <ShellRailItem
+          id="workspace"
+          icon={Inbox}
+          label="Switch workspace: Acme"
+          mark={{ kind: 'count', count: 2, tone: 'neutral', name: '2 projects behind' }}
+          onSelect={vi.fn()}
+        />
+      </ShellRail>,
+    );
+
+    expect(container.querySelector('[data-count-badge]')?.getAttribute('data-count-badge')).toBe(
+      'neutral',
+    );
+    expect(
+      screen.queryByRole('button', { name: 'Switch workspace: Acme, 2 projects behind' }),
+    ).not.toBeNull();
+  });
+});

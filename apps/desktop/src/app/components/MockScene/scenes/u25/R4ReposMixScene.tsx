@@ -105,7 +105,9 @@ export const R4ReposMixScene = () => {
   useEffect(() => {
     seedRepos();
     const id = window.setTimeout(() => {
-      document.querySelector<HTMLButtonElement>('button[data-repo-entry]')?.click();
+      document
+        .querySelector<HTMLButtonElement>('button[data-shell-rail-item="workspace"]')
+        ?.click();
     }, OPEN_DELAY_MS);
     return () => window.clearTimeout(id);
   }, []);

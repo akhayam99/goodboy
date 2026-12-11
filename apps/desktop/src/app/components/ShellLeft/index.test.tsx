@@ -26,6 +26,7 @@ import {
   seedColumn,
   sessionOf,
 } from '../../../features/workspace/testing/sessionColumn';
+import { shortcutGlyphs } from '../../../shared/keyboard/registry';
 import { shellArrangement } from '../../shellArrangement';
 import type { ColumnPlace } from '../../../shared/navigation/columnPlace';
 import type { ColumnActions } from './columnDoors';
@@ -111,13 +112,14 @@ afterEach(() => {
 });
 
 describe('the sidebar', () => {
-  it('draws the workspace head, the places, Pinned, then Accounts, Settings and the profile', () => {
+  it('draws the workspace head, New session, the places, Pinned, then Accounts, Settings and the profile', () => {
     mount({});
 
     expect(rail().getAttribute('data-shell-rail')).toBe('sidebar');
     expect(rail().style.width).toBe('232px');
     expect(wordsOf()).toEqual([
       'Switch workspace: Harborline',
+      'New session',
       'Board',
       'Tasks',
       'Chat',
@@ -127,7 +129,6 @@ describe('the sidebar', () => {
       'Settings',
       'Set name',
     ]);
-    expect(within(rail()).queryByRole('button', { name: /New session/ })).toBeNull();
     expect(within(rail()).queryByRole('button', { name: /Monitoring/ })).toBeNull();
   });
 
@@ -356,5 +357,23 @@ describe('the marks the places carry', () => {
     mount({});
 
     within(rail()).getByRole('button', { name: 'Tasks, 2 new' });
+  });
+});
+
+describe('New session in the sidebar', () => {
+  it('sits right under the workspace selector with its chord, and asks for a new session', () => {
+    const spy = vi.fn();
+    window.addEventListener('goodboy:new-session', spy);
+    mount({});
+
+    const row = within(rail()).getByRole('button', { name: 'New session' });
+    const labels = wordsOf();
+
+    expect(labels.indexOf('New session')).toBe(labels.indexOf('Switch workspace: Harborline') + 1);
+    expect(row.querySelector('kbd')?.textContent).toBe(shortcutGlyphs('session.new'));
+    fireEvent.click(row);
+
+    expect(spy).toHaveBeenCalledOnce();
+    window.removeEventListener('goodboy:new-session', spy);
   });
 });

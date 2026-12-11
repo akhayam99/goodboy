@@ -70,7 +70,7 @@ export const ToolRailFrame = ({ sessionId, terminalSignal }: Props) => {
   activePaneRef.current = tools[activeIndex]?.pane ?? null;
   useLayoutEffect(() => {
     const rail = railRef.current;
-    const isOnDrawerEdge = rail !== null && rail.closest('[data-top-bar]') !== null;
+    const isOnDrawerEdge = rail !== null && rail.closest('[data-footer-bar]') !== null;
     if (railFocusMemo.hasFocus) {
       railFocusMemo.hasFocus = false;
       rail

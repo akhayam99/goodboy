@@ -65,7 +65,7 @@ between them instead of mixing one surface through opacity.
 
 | step | role     | class           | holds                                                 |
 | ---- | -------- | --------------- | ----------------------------------------------------- |
-| 0    | chrome   | `bg-chrome`     | the app frame: top bar, left column and its rail      |
+| 0    | chrome   | `bg-chrome`     | the app frame: top bar, footer, left column and rail  |
 | 1    | sheet    | `bg-background` | the content sheet, a studio's detail, viewer dialogs  |
 | 2    | panel    | `bg-subtle`     | grouped content on the sheet                          |
 | 3    | inset    | `bg-muted`      | opaque rails, highlighted code rows                   |
@@ -1622,7 +1622,7 @@ label loses characters before a count disappears.
 
 **The top bar's left edge belongs to the window.** Its left zone starts at
 `--titlebar-inset`, which clears the macOS traffic lights. `AppTopBar` starts
-with the sidebar toggle and Repositories. `App.tsx` supplies the sidebar through
+with the sidebar toggle, then New session while the sidebar is hidden. `App.tsx` supplies the sidebar through
 `AppShell.leftRail`, with no fold layers. `ShellRail` owns its width through `shellRailGeometry`, 232px for the sidebar
 (see [The left column](design/layout.md#the-left-column)).
 

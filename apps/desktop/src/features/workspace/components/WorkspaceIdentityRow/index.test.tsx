@@ -13,18 +13,27 @@ vi.mock('../../../../shared/lib/db', async () =>
 
 import { act } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { ShellRail } from '@goodboy/ui';
-import { brandId, type ProjectId, type WorkspaceId } from '@goodboy/types';
+import {
+  brandId,
+  type BaseDivergence,
+  type Project,
+  type ProjectId,
+  type WorkspaceId,
+} from '@goodboy/types';
 import {
   STORE_IMPORT_TIMEOUT_MS,
   buildStoryProject,
   buildStoryWorkspace,
   importStore,
   resetStoryStore,
+  storySpies,
+  stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { tooltipTextOf } from '../../../../__tests__/helpers/tooltip';
+import { ToastProvider } from '../../../../shared/components/Toast';
 import { WorkspaceIdentityRow } from './index';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 
@@ -36,8 +45,43 @@ beforeAll(async () => {
   useAppStore = await importStore();
 }, STORE_IMPORT_TIMEOUT_MS);
 
+type ReportParams = {
+  readonly state: BaseDivergence['state'];
+  readonly behind?: number;
+};
+
+const reportOf = ({ state, behind = 0 }: ReportParams): BaseDivergence => ({
+  state,
+  base: 'main',
+  upstream: 'origin/main',
+  ahead: 0,
+  behind,
+  checkoutBranch: 'main',
+  uncommitted: 0,
+  message: null,
+});
+
+const stubGit = (): void => {
+  stubStoryInvoke({
+    project_git_status: {
+      state: 'ready',
+      branch: 'main',
+      headSubject: 'Bump the lockfile',
+      upstreamDistance: { kind: 'known', ahead: 0, behind: 0 },
+      workingTree: { kind: 'known', staged: 0, unstaged: 0, untracked: 0, unmerged: 0, changed: 0 },
+      upstream: 'origin/main',
+      inProgress: null,
+    },
+    repo_identity: null,
+    checkout_update_base: { base: 'main', checkoutBranch: 'main', commitsPulled: 3 },
+    worktree_repo_default_base_branch: 'main',
+    worktree_list_branch_names: ['main'],
+  });
+};
+
 beforeEach(async () => {
   await resetStoryStore();
+  stubGit();
   act(() => {
     useAppStore.setState({
       workspaces: [buildStoryWorkspace({ id: WORKSPACE_ID, name: 'Acme', slug: 'acme' })],
@@ -65,9 +109,15 @@ type RectParams = {
 
 const renderMark = () =>
   render(
-    <ShellRail label="Places" form="wide">
-      <WorkspaceIdentityRow onOpenHome={vi.fn()} onOpenWorkflows={vi.fn()} onOpenImpact={vi.fn()} />
-    </ShellRail>,
+    <ToastProvider>
+      <ShellRail label="Places" form="wide">
+        <WorkspaceIdentityRow
+          onOpenHome={vi.fn()}
+          onOpenWorkflows={vi.fn()}
+          onOpenImpact={vi.fn()}
+        />
+      </ShellRail>
+    </ToastProvider>,
   );
 
 describe('WorkspaceIdentityRow', () => {
@@ -320,6 +370,124 @@ describe('WorkspaceIdentityRow', () => {
       const alert = screen.getByRole('alert');
       expect(screen.getByTestId('clip').contains(alert)).toBe(false);
       expect(alert.closest('[data-anchored-layer]')?.parentElement).toBe(document.body);
+    });
+  });
+
+  describe('the projects in the selector', () => {
+    const projectsOf = ({ count }: { readonly count: number }): ReadonlyArray<Project> =>
+      Array.from({ length: count }, (_, index) =>
+        buildStoryProject({
+          id: `proj-${index}` as ProjectId,
+          workspaceId: WORKSPACE_ID,
+          name: `acme-svc-${index}`,
+          kind: 'repo',
+          baseBranch: 'main',
+          rootPath: `/code/acme-svc-${index}`,
+        }),
+      );
+
+    type SeedParams = {
+      readonly count: number;
+      readonly behind?: ReadonlyArray<number>;
+    };
+
+    const seed = ({ count, behind = [] }: SeedParams) => {
+      const projects = projectsOf({ count });
+      act(() => {
+        useAppStore.setState({
+          projects,
+          repoDivergence: Object.fromEntries(
+            projects.map((project, index) => [
+              project.id,
+              behind.includes(index)
+                ? reportOf({ state: 'behind', behind: 3 })
+                : reportOf({ state: 'up-to-date' }),
+            ]),
+          ),
+        });
+      });
+    };
+
+    const pulls = () =>
+      storySpies.tauriInvoke.mock.calls.filter(([name]) => name === 'checkout_update_base');
+
+    it('draws no badge while every project is up to date', () => {
+      seed({ count: 2 });
+      const { container } = renderMark();
+
+      expect(container.querySelector('[data-count-badge]')).toBeNull();
+      expect(screen.queryByLabelText('Switch workspace: Acme')).not.toBeNull();
+    });
+
+    it('draws a quiet count badge for the projects behind and names it', async () => {
+      seed({ count: 3, behind: [0, 2] });
+      const { container } = renderMark();
+
+      await screen.findByLabelText('Switch workspace: Acme, 2 projects behind');
+      const badge = container.querySelector('[data-count-badge]');
+      expect(badge?.textContent).toBe('2');
+      expect(badge?.getAttribute('data-count-badge')).toBe('neutral');
+    });
+
+    it('lists the projects in the selector popover under the current workspace, before the other workspaces', async () => {
+      seed({ count: 3, behind: [1] });
+      renderMark();
+      await screen.findByLabelText('Switch workspace: Acme, 1 project behind');
+
+      fireEvent.click(screen.getByLabelText('Switch workspace: Acme, 1 project behind'));
+
+      const dialog = screen.getByRole('dialog', { name: 'Switch or open a workspace' });
+      const current = within(dialog).getByRole('region', { name: 'Current workspace: Acme' });
+      const projects = await within(dialog).findByRole('region', { name: 'Projects' });
+      const switchGroup = within(dialog).getByRole('region', { name: 'Switch workspace' });
+      const after = Node.DOCUMENT_POSITION_FOLLOWING;
+      expect(current.compareDocumentPosition(projects) & after).toBeTruthy();
+      expect(projects.compareDocumentPosition(switchGroup) & after).toBeTruthy();
+      expect(within(projects).queryByText('3 behind')).not.toBeNull();
+    });
+
+    it('pulls a project with the same command the row always ran', async () => {
+      seed({ count: 3, behind: [1] });
+      renderMark();
+      fireEvent.click(await screen.findByLabelText('Switch workspace: Acme, 1 project behind'));
+
+      const dialog = screen.getByRole('dialog', { name: 'Switch or open a workspace' });
+      fireEvent.click(
+        await within(dialog).findByRole('button', { name: 'Pull main in acme-svc-1' }),
+      );
+
+      await waitFor(() => expect(pulls()).toHaveLength(1));
+      expect(pulls()[0]?.[1]).toEqual(
+        expect.objectContaining({ checkoutPath: '/code/acme-svc-1', baseBranch: 'main' }),
+      );
+    });
+
+    it('offers a filter only past six projects', async () => {
+      seed({ count: 6 });
+      renderMark();
+      fireEvent.click(screen.getByLabelText('Switch workspace: Acme'));
+      await screen.findByRole('region', { name: 'Projects' });
+      expect(screen.queryByRole('searchbox', { name: 'Filter projects' })).toBeNull();
+
+      cleanup();
+      seed({ count: 7 });
+      renderMark();
+      fireEvent.click(screen.getByLabelText('Switch workspace: Acme'));
+      await screen.findByRole('region', { name: 'Projects' });
+      expect(screen.queryByRole('searchbox', { name: 'Filter projects' })).not.toBeNull();
+    });
+
+    it('closes on Escape and gives the focus back to the selector', async () => {
+      seed({ count: 2, behind: [0] });
+      renderMark();
+      const trigger = await screen.findByLabelText('Switch workspace: Acme, 1 project behind');
+      fireEvent.click(trigger);
+      await screen.findByRole('region', { name: 'Projects' });
+
+      fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
+
+      await waitFor(() => expect(trigger.getAttribute('aria-expanded')).toBe('false'));
+      expect(document.activeElement).toBe(trigger);
     });
   });
 });

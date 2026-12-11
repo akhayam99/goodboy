@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
+import { AppFooterBar } from '../../../AppFooterBar';
 import { AppTopBar } from '../../../AppTopBar';
-import { ToolbarSlotContext } from '../../../AppTopBar/HeaderTools/toolbarSlotContext';
+import { ToolbarSlotContext } from '../../../AppFooterBar/FooterTools/toolbarSlotContext';
 
 const noop = (): void => undefined;
 
@@ -10,6 +11,7 @@ export const useSceneToolbar = () => {
   return {
     slot,
     SlotProvider: ToolbarSlotContext.Provider,
-    topBar: <AppTopBar onOpenScript={noop} onToolbarSlot={setElement} />,
+    topBar: <AppTopBar onOpenScript={noop} />,
+    footer: <AppFooterBar onToolbarSlot={setElement} />,
   };
 };

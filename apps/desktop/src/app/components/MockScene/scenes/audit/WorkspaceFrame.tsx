@@ -38,6 +38,7 @@ export const WorkspaceFrame = ({ session, main, hasRail = true }: Props) => {
           studio={shell.studio}
           isDockInStudio={shellRight.isDockInStudio}
           topBar={toolbar.topBar}
+          footer={toolbar.footer}
           leftRail={
             <ShellLeft
               arrangement={arrangement}
