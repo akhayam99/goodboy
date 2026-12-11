@@ -1,5 +1,7 @@
 import { Play, Square, Star } from '@goodboy/ui/icons';
-import { ICON_SIZE, IconButton, cn } from '@goodboy/ui';
+import { Chip, ICON_SIZE, IconButton, Tooltip, cn } from '@goodboy/ui';
+import type { MouseEvent } from 'react';
+import { ownBrowserClickWord } from '../../../browser/ownBrowserClickWord';
 import { joinFacts } from '../../../../shared/utils/joinFacts';
 import type { RunMenuRow as Row } from '../../runMenuGroupsOf';
 import { RunMenuGlyph } from './RunMenuGlyph';
@@ -12,6 +14,7 @@ type Props = {
   readonly onRun: () => void;
   readonly onStop: () => void;
   readonly onPin: () => void;
+  readonly onOpenPort: (event: MouseEvent<HTMLElement>) => void;
 };
 
 export const RunMenuRow = ({
@@ -22,6 +25,7 @@ export const RunMenuRow = ({
   onRun,
   onStop,
   onPin,
+  onOpenPort,
 }: Props) => {
   const { script, lastRun, isPinned } = row;
   const isRunning = lastRun?.glyph === 'running';
@@ -48,6 +52,26 @@ export const RunMenuRow = ({
           {script.invocation}
         </span>
       </span>
+      {row.port === null ? null : (
+        <Tooltip
+          content={`Open localhost:${row.port} beside the session. ${ownBrowserClickWord()} opens your browser`}
+        >
+          <Chip
+            as="button"
+            kind="id"
+            tone="info"
+            label={`:${row.port}`}
+            ariaLabel={`Open localhost:${row.port}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              onOpenPort(event);
+            }}
+          />
+        </Tooltip>
+      )}
+      {row.port === null && row.expectedPort !== null ? (
+        <Chip kind="id" tone="neutral" label={`:${row.expectedPort}`} />
+      ) : null}
       {meta === '' ? null : (
         <span
           className={cn(

@@ -177,7 +177,7 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
               onPickSessionFolder={pickSessionFolder}
               onPickElsewhere={(shell) => pickElsewhereShell({ shell })}
             />
-            {sessionId === null || worktree.path === null ? null : (
+            {worktree.path === null ? null : (
               <TerminalRunMenu
                 sessionId={sessionId}
                 workspaceId={workspaceId}
