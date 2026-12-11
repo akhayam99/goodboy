@@ -148,7 +148,7 @@ export const DockPanelHead = ({
       onPointerDown={grip.canDrag ? (event) => press({ event }) : undefined}
       onKeyDown={grip.canDrag ? (event) => liftOnKey({ event }) : undefined}
       className={cn(
-        'flex h-10 min-w-0 shrink-0 items-center gap-2 px-2 pt-2',
+        '@container flex h-10 min-w-0 shrink-0 items-center gap-2 px-2 pt-2',
         grip.canDrag &&
           cn(
             'cursor-grab touch-none select-none rounded-frame focus-visible:ring-inset',

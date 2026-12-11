@@ -81,7 +81,7 @@ export const TerminalScopePicker = ({
         </span>
       }
       align="start"
-      anchorClassName="max-w-40 min-w-0"
+      anchorClassName="min-w-0 max-w-[50cqw]"
       popupWidth="content"
       onChange={(key) => {
         if (key === SESSION_FOLDER_KEY) {
