@@ -163,8 +163,9 @@ decide nothing, "don't open a PR" turns the row back to ask even when the goal
 asked.
 A scribe that opens the pull request now stores an `opened` record in its
 result, so a request stops authorizing once its pull request exists. When that
-message names draft or bozza (`isPullRequestDraftIn`), the pull request opens
-as a draft whatever the merge choice is (`readIsPullRequestDraftAsked`, in
+sentence names draft or bozza (`isPullRequestDraftIn`), the pull request opens
+as a draft whatever the merge choice is; with no chat request the goal decides,
+and a chat request that does not say draft overrides a goal that did (`readIsPullRequestDraftAsked`, in
 `scribePublicationOf` and `publishHeldPullRequest`). A held pull request is not
 opened by a later chat message; the Lead asks a scribe again, or the user opens
 it from the card.

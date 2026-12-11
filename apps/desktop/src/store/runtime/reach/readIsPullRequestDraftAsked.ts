@@ -10,9 +10,7 @@ type Params = {
 
 export const readIsPullRequestDraftAsked = ({ db, sessionId }: Params): Promise<boolean> =>
   Promise.all([getSessionById(db, sessionId), readPullRequestRequestText({ db, sessionId })])
-    .then(
-      ([session, content]) =>
-        isPullRequestDraftIn({ text: content }) ||
-        isPullRequestDraftIn({ text: session?.goal ?? '' }),
+    .then(([session, content]) =>
+      isPullRequestDraftIn({ text: content === '' ? (session?.goal ?? '') : content }),
     )
     .catch((): boolean => false);

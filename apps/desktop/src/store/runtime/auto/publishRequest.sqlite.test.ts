@@ -209,6 +209,29 @@ describe('what a scribe does after the request', () => {
     expect(world.state.ports.publications[0]?.isDraft).toBe(false);
   });
 
+  it('lets the latest chat request decide draft over a goal that asked for one', async () => {
+    const world = await worldOf({ reach: { merging: 'green', method: 'squash' } });
+    await world.state.world.db.execute('UPDATE sessions SET goal = ? WHERE id = ?', [
+      'Open a draft PR for the ledger export',
+      AUTO_SEED_SESSION,
+    ]);
+    await says({ world, id: 'outbox-user-2', text: 'Open a PR ready for review' });
+    await runScribe(world);
+
+    expect(world.state.ports.publications[0]?.isDraft).toBe(false);
+  });
+
+  it('falls back to the goal for draft when the chat never asked', async () => {
+    const world = await worldOf({ reach: { merging: 'green', method: 'squash' } });
+    await world.state.world.db.execute('UPDATE sessions SET goal = ? WHERE id = ?', [
+      'Open a draft PR for the ledger export',
+      AUTO_SEED_SESSION,
+    ]);
+    await runScribe(world);
+
+    expect(world.state.ports.publications[0]?.isDraft).toBe(true);
+  });
+
   it('holds the text for the user when nothing asked for a pull request', async () => {
     const world = await worldOf();
     await runScribe(world);
