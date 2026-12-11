@@ -323,10 +323,7 @@ export const deliverNext = async ({
   if (gate !== null) {
     return blockTree({ ctx, tree, reason: blockReasonOf({ gate, primary }) });
   }
-  if (
-    spend?.capUsd === null &&
-    rows.some((row) => isResultsPayload(row.payload) && row.payload.isOverWindow === true)
-  ) {
+  if (rows.some((row) => isResultsPayload(row.payload) && row.payload.isOverWindow === true)) {
     return blockTree({ ctx, tree, reason: AUTO_BLOCK_TEXT.limit_returns });
   }
   if (tree.phase === 'blocked' && !isAutoBudgetBlock({ reason: tree.blockedReason })) {

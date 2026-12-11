@@ -12,6 +12,7 @@ import { rowsByDeliveryOf } from './rowsByDeliveryOf';
 type Params = {
   readonly rows: ReadonlyArray<ConversationRow>;
   readonly insertions: ReadonlyArray<TranscriptInsertion>;
+  readonly shownKeys?: ReadonlySet<string>;
 };
 
 export type PlacedInsertion = TranscriptInsertion & {
@@ -39,10 +40,14 @@ const withoutBlankTextOf = ({ rows }: RowsParams): ReadonlyArray<ConversationRow
       !isAssistantTextBlank({ text: row.item.text }),
   );
 
-export const placedRowsOf = ({ rows, insertions }: Params): Placed => {
+export const placedRowsOf = ({ rows, insertions, shownKeys }: Params): Placed => {
   const delivered = rowsByDeliveryOf({ rows: withoutBlankTextOf({ rows }), insertions });
   const claims = claimedRepliesOf({ rows: delivered, insertions });
-  const lead = claimedLeadLinesOf({ rows: delivered, insertions });
+  const lead = claimedLeadLinesOf({
+    rows: delivered,
+    insertions,
+    ...(shownKeys !== undefined && { shownKeys }),
+  });
   return {
     rows: delivered.filter(
       (row) => !claims.claimedKeys.has(row.key) && !lead.claimedKeys.has(row.key),

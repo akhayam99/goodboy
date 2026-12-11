@@ -213,11 +213,31 @@ export const createAutoBridgeClient = async ({
       }),
     answerAsk: ({ askId, answer }: AskAnswerParams) =>
       ask({ call: { kind: 'answerAsk', askId, answer }, isResult: isAskResult }),
-    childTurn: ({ agentId, sessionId, text, from, hasFiles, isBusy, deliveryId }) =>
+    childTurn: ({
+      agentId,
+      sessionId,
+      text,
+      from,
+      hasFiles,
+      isBusy,
+      deliveryId,
+      permissionOnceAllows,
+      isPermissionAnswer,
+    }) =>
       ask({
         call: {
           kind: 'childTurn',
-          turn: { agentId, sessionId, text, from, hasFiles, isBusy, deliveryId },
+          turn: {
+            agentId,
+            sessionId,
+            text,
+            from,
+            hasFiles,
+            isBusy,
+            deliveryId,
+            permissionOnceAllows,
+            isPermissionAnswer,
+          },
         },
         isResult: isChildTurnResult,
         waitMs: longTimeoutMs,

@@ -82,6 +82,7 @@ export type NewAutoOutbox = Readonly<{
   joinKey: string;
   payload: unknown;
   nowMs: number;
+  droppedReason?: string;
 }>;
 
 type InsertOutboxStatementParams = {
@@ -91,8 +92,8 @@ type InsertOutboxStatementParams = {
 export const insertAutoOutboxStatement = ({
   outbox,
 }: InsertOutboxStatementParams): PlainStatement => ({
-  sql: `INSERT INTO auto_outbox (id, tree_id, generation, kind, join_key, payload_json, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
+  sql: `INSERT INTO auto_outbox (id, tree_id, generation, kind, join_key, payload_json, state, dropped_reason, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT (tree_id, join_key) DO NOTHING`,
   params: [
     outbox.id,
@@ -101,6 +102,8 @@ export const insertAutoOutboxStatement = ({
     outbox.kind,
     outbox.joinKey,
     JSON.stringify(outbox.payload),
+    outbox.droppedReason === undefined ? 'pending' : 'dropped',
+    outbox.droppedReason ?? null,
     outbox.nowMs,
   ],
 });

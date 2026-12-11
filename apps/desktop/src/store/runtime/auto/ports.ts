@@ -177,6 +177,7 @@ export type StartChildTurnParams = Readonly<{
   sessionId: SessionId;
   role: AutoDelegationRole;
   routedModel?: Readonly<{ provider: ProviderId; model: string }>;
+  permissionOnceAllows?: ReadonlyArray<string>;
   text: string;
   images?: ReadonlyArray<MessageAttachment>;
   mountTarget: ChildMountTarget;
@@ -379,6 +380,11 @@ export type QueueChildMessageParams = Readonly<{
   text: string;
 }>;
 
+export type RetireAsksParams = Readonly<{
+  sessionId: SessionId;
+  agentId: AgentId;
+}>;
+
 export type NoteApprovalParams = Readonly<{
   sessionId: SessionId;
   agentId: AgentId;
@@ -423,6 +429,7 @@ export type AutoPorts = Readonly<{
   newId: () => string;
   refreshSessionArtifacts: (params: RefreshSessionArtifactsParams) => Promise<void>;
   noteApproval: (params: NoteApprovalParams) => void;
+  retireAsks: (params: RetireAsksParams) => void;
   applyLeadEdit: (params: ApplyLeadEditParams) => Promise<ApplyLeadEditOutcome>;
   noteLeadEdit: (params: NoteLeadEditParams) => void;
   loadMounts: (params: LoadMountsParams) => Promise<ReadonlyArray<PickableMount>>;

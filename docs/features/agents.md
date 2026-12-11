@@ -237,10 +237,10 @@ Everything that needs you sits in one block joined to the box you type in. The h
 
 #### Writing while a permission waits
 
-A message you send while a permission waits denies it, and your text becomes the reason the agent reads.
+A message you send to an agent that waits on a permission denies that ask, and your text becomes the reason the agent reads.
 
 - The box says so first: **Your message will deny this, with your text as the reason**. Send reads **Send and deny**, and so does Retry on a **Not delivered** row.
-- On a Lead the message goes to the agent that asks. If that agent can't take it, the message comes back to the box with the reason.
+- On a Lead, a message goes to the Lead and never answers the ask of an agent it started. That card stays open, the box says nothing about it and Send stays **Send**. To deny it, use **Deny** on the card, or **Deny and tell it why** in its menu.
 - If the message can't be sent, the ask stays open.
 - A message you queued during the turn waits in the tray while a permission is open, and you can still edit it. It goes on once you answer.
 

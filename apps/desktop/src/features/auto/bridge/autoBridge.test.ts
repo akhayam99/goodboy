@@ -155,6 +155,8 @@ describe('Auto in a window without the runtime', () => {
       hasFiles: true,
       isBusy: false,
       deliveryId: 'queue:message-ledger',
+      permissionOnceAllows: ['Bash(pnpm install)'],
+      isPermissionAnswer: true,
     };
 
     expect(await client.ports.childTurn(turn)).toEqual({ kind: 'continued' });

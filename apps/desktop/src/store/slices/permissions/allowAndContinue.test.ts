@@ -187,6 +187,45 @@ describe('two asks of one agent', () => {
   });
 });
 
+describe('a turn the app refuses', () => {
+  const refuse = () => {
+    useAppStore.setState({
+      sendTurn: async () => ({ blockedOverBudget: true }),
+      transcripts: { [AGENT_ID]: [askOf({ toolUseId: 'tu-1', command: 'pnpm test' })] },
+      agentTurnState: { [AGENT_ID]: { kind: 'blocked', runId: RUN_ID, blockedAt: ASKED_AT } },
+    });
+  };
+
+  it('keeps the ask open when an allow is refused', async () => {
+    refuse();
+
+    await expect(allow({ toolUseId: 'tu-1', command: 'pnpm test' })).rejects.toThrow();
+
+    expect(decisionsOf()).toEqual([]);
+  });
+
+  it('keeps the ask open when a deny is refused', async () => {
+    refuse();
+
+    await expect(
+      useAppStore.getState().denyWithReason({ ...askTarget('tu-1'), reason: 'Not the tests' }),
+    ).rejects.toThrow();
+
+    expect(decisionsOf()).toEqual([]);
+  });
+
+  it('records the decision once the turn went through', async () => {
+    useAppStore.setState({
+      transcripts: { [AGENT_ID]: [askOf({ toolUseId: 'tu-1', command: 'pnpm test' })] },
+      agentTurnState: { [AGENT_ID]: { kind: 'blocked', runId: RUN_ID, blockedAt: ASKED_AT } },
+    });
+
+    await allow({ toolUseId: 'tu-1', command: 'pnpm test' });
+
+    expect(decisionsOf()).toHaveLength(1);
+  });
+});
+
 describe('neverAllowTool', () => {
   it('starts no turn for a lone ask and lets the queue go on', async () => {
     const drainAgentQueue = vi.fn(async () => undefined);

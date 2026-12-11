@@ -113,6 +113,7 @@ const lastAutoText = ({ world }: WorldParams) => world.state.ports.autoTurns.at(
 
 type FillParams = WorldParams & {
   readonly count?: number;
+  readonly prefix?: string;
 };
 
 const dropLimit = ({ world }: WorldParams) =>
@@ -121,6 +122,7 @@ const dropLimit = ({ world }: WorldParams) =>
 const fillReturnWindow = async ({
   world,
   count = AUTO_TREE_LIMITS.returnsPerTreeWindow - 1,
+  prefix = 'return',
 }: FillParams) => {
   const nowMs = world.state.world.clock.now();
   for (let index = 0; index < count; index += 1) {
@@ -131,7 +133,7 @@ const fillReturnWindow = async ({
         treeId: world.treeId,
         generation: 1,
         kind: 'results',
-        joinKey: `return:1:earlier-${index}`,
+        joinKey: `${prefix}:1:earlier-${index}`,
         payload: { kind: 'results', batchId: 'old', results: [], returnOf: `earlier-${index}` },
         nowMs: nowMs - 60_000,
       },
@@ -229,7 +231,7 @@ describe('a returned child reaches Auto once the step settles', () => {
 });
 
 describe('Auto must decide about every return', () => {
-  it('repeats an unanswered return next turn and counts it as a turn without progress', async () => {
+  it('repeats an unanswered return once and counts both turns as without progress', async () => {
     const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     const returned = await childReturns({ world, index: 0 });
 
@@ -241,11 +243,11 @@ describe('Auto must decide about every return', () => {
     expect(lastAutoText({ world })).not.toContain('RESULTS FROM YOUR AGENTS');
 
     await autoTurnEnds({ world, text: 'Still thinking.' });
-    await autoTurnEnds({ world, text: 'Still thinking.' });
 
     const tree = await treeOf({ world });
-    expect(tree.phase).toBe('blocked');
-    expect(tree.blockedReason).toBe(AUTO_BLOCK_TEXT.limit_no_progress);
+    expect(tree.noProgressStreak).toBe(2);
+    expect(world.state.ports.autoTurns).toHaveLength(3);
+    expect(tree.phase).not.toBe('deciding');
   });
 
   it('release marks the return done with the reason and stops the repeat', async () => {
@@ -853,17 +855,25 @@ describe('the caps on returns', () => {
     ).toEqual([]);
   });
 
-  it('lets seven returns in 30 minutes reach the Lead when the run has a limit', async () => {
+  it('pauses a run that has a limit on the sixth return in 30 minutes too', async () => {
     const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
     await fillReturnWindow({ world, count: AUTO_TREE_LIMITS.returnsPerTreeWindow });
 
     await childReturns({ world, index: 0 });
 
     const tree = await treeOf({ world });
-    expect(tree.phase).not.toBe('blocked');
-    expect(tree.blockedReason).toBeNull();
-    expect(world.state.ports.autoTurns).toHaveLength(2);
-    expect(lastAutoText({ world })).toContain('WAITING FOR YOUR DECISION');
+    expect(tree.phase).toBe('blocked');
+    expect(tree.blockedReason).toBe(AUTO_BLOCK_TEXT.limit_returns);
+    expect(world.state.ports.autoTurns).toHaveLength(1);
+  });
+
+  it('counts the repeats of undecided returns toward the same window', async () => {
+    const world = await startWith({ children: [LEDGER, GATED_NOTIFY] });
+    await fillReturnWindow({ world, prefix: 'undecided' });
+
+    await childReturns({ world, index: 0 });
+
+    expect((await treeOf({ world })).blockedReason).toBe(AUTO_BLOCK_TEXT.limit_returns);
   });
 
   it('pauses a run with no limit on the sixth return in 30 minutes and Retry delivers it', async () => {
