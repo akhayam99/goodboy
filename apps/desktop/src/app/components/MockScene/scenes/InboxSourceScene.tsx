@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { mockIPC } from '@tauri-apps/api/mocks';
-import type { ProjectId, ProjectSentryLink } from '@goodboy/types';
+import { brandId, type ProjectId, type ProjectSentryLink } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
 import { adaptLinearIssues } from '../../../../features/inbox/adapters/linear';
 import { adaptSentryIssues } from '../../../../features/inbox/adapters/sentry';
@@ -50,12 +50,16 @@ const NOT_LOADING: Readonly<Record<InboxProvider, boolean>> = {
 
 const LINKS: ReadonlyArray<ProjectSentryLink> = [
   {
-    projectId: 'mock-board-project-payments-api' as ProjectId,
+    projectId: brandId<ProjectId>({ value: 'mock-board-project-payments-api' }),
     sentryProject: 'payments-api',
   } as ProjectSentryLink,
   {
-    projectId: 'mock-board-project-notify-relay' as ProjectId,
+    projectId: brandId<ProjectId>({ value: 'mock-board-project-notify-relay' }),
     sentryProject: 'notify-relay',
+  } as ProjectSentryLink,
+  {
+    projectId: brandId<ProjectId>({ value: 'mock-board-project-ledger-core' }),
+    sentryProject: 'ledger-core',
   } as ProjectSentryLink,
 ];
 
@@ -66,18 +70,31 @@ type SentryParams = {
   readonly title: string;
   readonly culprit: string;
   readonly ago: number;
+  readonly level?: string;
+  readonly count?: string;
+  readonly userCount?: number;
 };
 
-const sentryIssue = ({ id, shortId, slug, title, culprit, ago }: SentryParams): SentryIssue => ({
+const sentryIssue = ({
+  id,
+  shortId,
+  slug,
+  title,
+  culprit,
+  ago,
+  level = 'error',
+  count = '42',
+  userCount = 9,
+}: SentryParams): SentryIssue => ({
   id,
   project: { slug, name: slug } as SentryIssue['project'],
   shortId,
   title,
   culprit,
-  level: 'error',
+  level,
   status: 'unresolved',
-  count: '42',
-  userCount: 9,
+  count,
+  userCount,
   firstSeen: isoAgo(ago + 2 * DAY),
   lastSeen: isoAgo(ago),
   permalink: `https://harborline.sentry.io/issues/${id}/`,
@@ -116,6 +133,42 @@ const SENTRY_ISSUES: ReadonlyArray<SentryIssue> = [
     title: 'KeyError: tenant_id missing from the event',
     culprit: 'route_event',
     ago: 27 * HOUR,
+    level: 'warning',
+    count: '17',
+    userCount: 4,
+  }),
+  sentryIssue({
+    id: '7005',
+    shortId: 'LEDGER-CORE-3QD',
+    slug: 'ledger-core',
+    title: 'LedgerSnapshotMismatch in nightly_reconcile',
+    culprit: 'nightly_reconcile',
+    ago: 3 * HOUR,
+    level: 'fatal',
+    count: '3',
+    userCount: 1,
+  }),
+  sentryIssue({
+    id: '7006',
+    shortId: 'PAYMENTS-API-8B2',
+    slug: 'payments-api',
+    title: 'RateLimitExceeded on POST /v1/credits for one tenant',
+    culprit: 'enforce_tenant_limit',
+    ago: 9 * HOUR,
+    level: 'warning',
+    count: '380',
+    userCount: 2,
+  }),
+  sentryIssue({
+    id: '7007',
+    shortId: 'NOTIFY-RELAY-4D',
+    slug: 'notify-relay',
+    title: 'Slow delivery: 4.2s p95 on the retry queue',
+    culprit: 'retry_queue.drain',
+    ago: 2 * DAY,
+    level: 'info',
+    count: '120',
+    userCount: 0,
   }),
 ];
 
@@ -177,6 +230,22 @@ const LINEAR_ISSUES: ReadonlyArray<LinearIssue> = [
     project: 'Payments',
     ago: 2 * DAY,
   }),
+  linearIssue({
+    id: 'l5',
+    identifier: 'NW-241',
+    title: 'Show a stuck delivery with its last three attempts',
+    team: 'NW',
+    project: 'Platform',
+    ago: 6 * HOUR,
+  }),
+  linearIssue({
+    id: 'l6',
+    identifier: 'ACME-51',
+    title: 'Settlement export off by a few cents',
+    team: 'ACME',
+    project: 'Finance',
+    ago: 3 * DAY,
+  }),
 ];
 
 const DEFAULT_CONNECTED: ReadonlyArray<InboxProvider> = ['github', 'linear', 'sentry'];
@@ -184,6 +253,7 @@ const DEFAULT_CONNECTED: ReadonlyArray<InboxProvider> = ['github', 'linear', 'se
 const PROJECT_BY_SLUG: Readonly<Record<string, ProjectId>> = {
   'payments-api': 'mock-board-project-payments-api' as ProjectId,
   'notify-relay': 'mock-board-project-notify-relay' as ProjectId,
+  'ledger-core': brandId<ProjectId>({ value: 'mock-board-project-ledger-core' }),
 };
 
 const installIpc = (): void => {

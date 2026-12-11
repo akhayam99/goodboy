@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { ArtifactId } from '@goodboy/types';
 import { ArtifactStudio } from '../../../../features/artifacts/components/ArtifactStudio';
+import { ShellFrame, seedShellChrome } from './shellChrome';
+import { shellSiblingsOf } from './shellSiblings';
 import {
   REPORT_ARTIFACT_ID,
+  SESSION,
   SCOUTING_WIREFRAME_RUN_TITLE,
   SESSION_ID,
   WIREFRAME_HIGH_ARTIFACT_ID,
@@ -20,6 +23,19 @@ const ArtifactScene = ({ artifactId, openRunTitle }: Props) => {
 
   useEffect(() => {
     seedArtifactScene({ focusedArtifactId: artifactId });
+    seedShellChrome({
+      session: SESSION,
+      siblings: shellSiblingsOf({
+        workspaceId: SESSION.workspaceId,
+        projectId: SESSION.activeProjectId,
+        idPrefix: 'mock-artifact',
+        now: SESSION.updatedAt,
+        exceptGoal: SESSION.goal,
+      }),
+      branches: {},
+      telemetryAt: SESSION.updatedAt,
+      lens: null,
+    });
     setIsReady(true);
   }, [artifactId]);
 
@@ -44,13 +60,7 @@ const ArtifactScene = ({ artifactId, openRunTitle }: Props) => {
     return null;
   }
 
-  return (
-    <main className="flex h-screen flex-col overflow-hidden bg-background text-foreground">
-      <div className="min-h-0 flex-1">
-        <ArtifactStudio sessionId={SESSION_ID} />
-      </div>
-    </main>
-  );
+  return <ShellFrame session={SESSION} main={<ArtifactStudio sessionId={SESSION_ID} />} />;
 };
 
 export const ArtifactReportScene = () => <ArtifactScene artifactId={REPORT_ARTIFACT_ID} />;
