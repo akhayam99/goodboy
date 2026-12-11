@@ -65,10 +65,10 @@ const press = (init: KeyboardEventInit): void => {
 };
 
 describe('the header of the Shortcuts page', () => {
-  it('teaches one thing: click a key to change it, and right click or ⇧F10 opens a row', () => {
+  it('teaches one thing: click a key to change it', () => {
     render(<ShortcutsSection />);
 
-    screen.getByText('Click a key to change it. On a row, right click or ⇧F10 opens its actions.');
+    screen.getByText('Click a key to change it.');
   });
 });
 

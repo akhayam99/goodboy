@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { EmptyLine, FieldError, SearchField } from '@goodboy/ui';
-import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { useShortcutOverrides } from '../../../../shared/keyboard/overrides/useShortcutOverrides';
 import { ShortcutGroupSurface } from './ShortcutGroupSurface';
 import { SHORTCUT_COLUMNS, shortcutRowsMatching } from './shortcutRows';
@@ -15,9 +14,7 @@ export const ShortcutsSection = () => {
   ).filter((column) => column.length > 0);
   return (
     <div className="flex flex-col gap-default">
-      <p className="text-meta text-muted-foreground">
-        {`Click a key to change it. On a row, right click or ${shortcutGlyphs('menu.open')} opens its actions.`}
-      </p>
+      <p className="text-meta text-muted-foreground">Click a key to change it.</p>
       <SearchField
         value={query}
         onChange={setQuery}
