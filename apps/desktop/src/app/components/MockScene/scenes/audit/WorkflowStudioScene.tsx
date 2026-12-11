@@ -4,7 +4,8 @@ import { WORKFLOW_LIBRARY } from '@goodboy/core/workflows';
 import type { StepId, Workflow, WorkflowId } from '@goodboy/types';
 import { WorkflowsPanel } from '../../../../../features/workflows/components/WorkflowsPanel';
 import { useAppStore } from '../../../../../store';
-import { NOW, OVERRIDES, WORKSPACE_ID } from '../flow-audit/fixtures';
+import { FLOW_SESSION, NOW, OVERRIDES, SESSIONS, WORKSPACE_ID } from '../flow-audit/fixtures';
+import { ShellFrame, seedShellChrome } from '../shellChrome';
 import { seedFlowSession } from '../flow-audit/seeds';
 import { sceneParam, sceneParamList } from './sceneParams';
 import { useSceneClicks } from './useSceneClicks';
@@ -16,6 +17,7 @@ const IS_EMPTY = sceneParam({ key: 'v' }) === 'empty';
 const OPEN_LABELS = sceneParamList({ key: 'open', separator: ',' });
 const IS_CONFIRM_ERROR = sceneParam({ key: 'state' }) === 'confirm-error';
 const SCENE = sceneParam({ key: 'scene' });
+const isShellScene = (): boolean => sceneParam({ key: 'shell' }) === '1';
 const IS_RULES = sceneParam({ key: 'view' }) === 'rules' || SCENE === 'rules-no-limits';
 const HAS_LIMITS = SCENE !== 'rules-no-limits';
 
@@ -119,6 +121,15 @@ export const WorkflowStudioScene = () => {
 
   useEffect(() => {
     seedStudio();
+    if (isShellScene()) {
+      seedShellChrome({
+        session: FLOW_SESSION,
+        siblings: SESSIONS.filter((session) => session.id !== FLOW_SESSION.id),
+        branches: {},
+        telemetryAt: NOW,
+        lens: null,
+      });
+    }
     setIsReady(true);
   }, []);
 
@@ -136,6 +147,16 @@ export const WorkflowStudioScene = () => {
 
   if (IS_RULES) {
     return <EveryRunFrame seed={seedRules} />;
+  }
+
+  if (isShellScene()) {
+    return (
+      <ShellFrame
+        session={FLOW_SESSION}
+        hasOwnFrame
+        main={<WorkflowsPanel workspaceId={WORKSPACE_ID} />}
+      />
+    );
   }
 
   return <WorkflowsPanel workspaceId={WORKSPACE_ID} />;

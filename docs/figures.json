@@ -13,7 +13,7 @@
   },
   "features/agents-workspace-chat": {
     "version": "0.40.1",
-    "recipe": "--scene 'chat-room&brand=1' --window 1500x720 --scale 2 --frozen-at 2026-11-05T16:00:00 --wait 30000"
+    "recipe": "--scene 'chat-room&chat=changes&brand=1' --window 1500x900 --scale 2 --frozen-at 2026-11-05T16:00:00 --wait 30000"
   },
   "features/artifact-compare": {
     "version": "0.40.1",
@@ -33,7 +33,7 @@
   },
   "features/artifact-scouts": {
     "version": "0.40.1",
-    "recipe": "--scene 'artifact-generating&brand=1' --window 1280x330 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'artifact-generating&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/board-card": {
     "version": "0.40.1",
@@ -93,7 +93,7 @@
   },
   "features/inbox-sentry": {
     "version": "0.40.1",
-    "recipe": "--scene 'inbox-source&brand=1' --window 1600x740 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'inbox-source&source=all&brand=1' --window 1600x900 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/inbox-slack-permissions": {
     "version": "0.40.1",
@@ -117,7 +117,7 @@
   },
   "features/overview-session": {
     "version": "0.40.1",
-    "recipe": "--scene 'activity-run&brand=1' --selector main --pad 0 --window 1280x840 --frozen-at 2026-11-05T16:00:00 --wait 8000"
+    "recipe": "--scene 'activity-run&brand=1' --window 1280x840 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/providers-codex-reset": {
     "version": "0.40.1",
@@ -141,7 +141,7 @@
   },
   "features/review-comment-states": {
     "version": "0.40.1",
-    "recipe": "--scene 'comments-groups&brand=1' --selector 'nav[class*=\"select-list\"]' --pad 20 --window 1100x1100 --frozen-at 2026-11-05T16:00:00 --wait 8000"
+    "recipe": "--scene 'comments-groups&brand=1' --window 1280x900 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/review-diff": {
     "version": "0.40.1",
@@ -235,6 +235,10 @@
     "version": "0.40.1",
     "recipe": "--scene 'onboarding&step=workspace&brand=1' --window 1280x860 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
+  "features/start-story-plan": {
+    "version": "0.57.4",
+    "recipe": "--scene 'story-plan&brand=1' --window 1500x900 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+  },
   "features/storage-worktrees": {
     "version": "0.40.1",
     "recipe": "--scene 'settings-app&section=storage&brand=1' --window 1280x800 --clip 330,48,941,467 --wait 8000 --frozen-at 2026-11-05T16:00:00"
@@ -257,15 +261,15 @@
   },
   "features/workflow-studio-steps": {
     "version": "0.40.1",
-    "recipe": "--scene 'workflow-studio&brand=1' --click 'Saved steps' --scroll '[data-studio-overlay]' --window 1280x580 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'workflow-studio&shell=1&brand=1' --click 'Saved steps' --scroll '[data-studio-overlay]' --window 1500x900 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/workspace-branches": {
     "version": "0.40.1",
-    "recipe": "--scene 'mount-mismatch&brand=1' --selector section --pad 24 --window 1100x900 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "recipe": "--scene 'mount-mismatch&brand=1' --window 1280x900 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/workspace-locate": {
     "version": "0.40.1",
-    "recipe": "--scene 'forms&form=locate&brand=1' --window 1280x800 --clip 146,164,984,284 --frozen-at 2026-11-05T16:00:00 --wait 8000"
+    "recipe": "--scene 'forms&form=locate&brand=1' --window 1280x800 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/workspace-repo-status": {
     "version": "0.40.1",
@@ -281,7 +285,7 @@
   },
   "features/workspace-worktrees": {
     "version": "0.40.1",
-    "recipe": "--scene 'mounts&brand=1' --window 1280x900 --frozen-at 2026-11-05T16:00:00 --wait 8000"
+    "recipe": "--scene 'mounts&variant=hl&brand=1' --window 1280x900 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "readme/readme-browser": {
     "version": "0.43.0"

@@ -77,7 +77,7 @@ Read Sentry errors with stack trace, breadcrumbs and tags inside Goodboy, and fi
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-sentry-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-sentry-light.webp" alt="Tasks with 4 Sentry errors listed, and DuplicateChargeError: charge already captured for order open on the right, showing status Unresolved, culprit settle_batch, 42 events, 9 users, Start session and a 2 frame stack trace">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/inbox-sentry-light.webp" alt="Tasks grouped by source, with 7 Sentry errors of mixed severity above 6 Linear issues, and DuplicateChargeError: charge already captured for order open on the right, showing status Unresolved, culprit settle_batch, 42 events, 9 users, Start session and a 2 frame stack trace">
 </picture>
 
 <sub>Screenshot from Goodboy 0.40.1</sub>

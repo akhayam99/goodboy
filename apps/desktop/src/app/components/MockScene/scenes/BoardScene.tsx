@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { brandId } from '@goodboy/types';
 import type {
   SessionExternalTask,
   Agent,
@@ -190,7 +191,7 @@ type OnBranchParams = {
 const onBranch = ({ base, branch }: OnBranchParams): SessionProjectMount => ({
   ...base,
   branch,
-  mountId: `mount-fixture-${base.mountName}-${branch}` as MountId,
+  mountId: brandId<MountId>({ value: `mount-fixture-${base.mountName}-${branch}` }),
 });
 
 const RATE_LIMIT_MOUNT = onBranch({ base: CORE_MOUNT, branch: 'hl/tenant-rate-limits' });
