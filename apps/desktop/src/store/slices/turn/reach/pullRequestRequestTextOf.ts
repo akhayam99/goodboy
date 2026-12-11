@@ -7,4 +7,5 @@ type Params = Readonly<{
 export const pullRequestRequestTextOf = ({ texts }: Params): string =>
   [...texts]
     .reverse()
-    .find((text) => pullRequestSentencesOf({ text }).some(({ isDecisive }) => isDecisive)) ?? '';
+    .flatMap((text) => [...pullRequestSentencesOf({ text })].reverse())
+    .find(({ isDecisive }) => isDecisive)?.sentence ?? '';
