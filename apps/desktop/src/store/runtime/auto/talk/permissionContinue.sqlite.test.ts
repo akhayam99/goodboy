@@ -95,6 +95,23 @@ describe('a permission answer continues the child that asked', () => {
     expect(rows).toHaveLength(AUTO_TREE_LIMITS.returnsPerDelegation + 1);
   });
 
+  it('wakes the Lead when the retried child blocks on a different command', async () => {
+    const world = await blockedChild();
+    const wakes = world.state.ports.autoTurns.length;
+    await allow(world);
+    await world.runtime.settled();
+    const id = world.state.ports.childTurns.at(-1)?.childAgentId ?? '';
+    await childTurnEnds({
+      world,
+      index: world.state.ports.childTurns.length - 1,
+      text: `Could not build.\n<<step-done id="${id}" status="returned" needs="shell">>\nI need to run pnpm build in notify-relay.`,
+    });
+    await world.runtime.settled();
+
+    expect(world.state.ports.autoTurns.length).toBeGreaterThan(wakes);
+    expect(world.state.ports.autoTurns.at(-1)?.text).toContain('pnpm build');
+  });
+
   it('refuses once the tree finished, and closes the ask of that child', async () => {
     const world = await blockedChild();
     await world.state.ctx.db.execute("UPDATE auto_trees SET phase = 'finished'");

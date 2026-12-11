@@ -1,5 +1,6 @@
 import type { AutoAttempt, AutoDelegation, AutoOutboxRow } from '@goodboy/db';
 import { delegationContinueOf } from '../../../../features/auto/delegationContinueOf';
+import { blockerKeyOf } from './blockerKeyOf';
 import { lineageOf } from './lineageOf';
 import { returnOfRow } from './returnOfRow';
 
@@ -8,6 +9,7 @@ type Params = {
   readonly latest: AutoAttempt | null;
   readonly delegations: ReadonlyArray<AutoDelegation>;
   readonly rows: ReadonlyArray<AutoOutboxRow>;
+  readonly envelope: unknown;
 };
 
 const endReasonOf = ({
@@ -15,7 +17,13 @@ const endReasonOf = ({
   latest,
 }: Pick<Params, 'delegation' | 'latest'>): string | null => latest?.endReason ?? delegation.reason;
 
-export const isFoldedReturn = ({ delegation, latest, delegations, rows }: Params): boolean => {
+export const isFoldedReturn = ({
+  delegation,
+  latest,
+  delegations,
+  rows,
+  envelope,
+}: Params): boolean => {
   if (delegation.retryOf === null || delegationContinueOf({ delegation })?.from !== 'user') {
     return false;
   }
@@ -32,6 +40,7 @@ export const isFoldedReturn = ({ delegation, latest, delegations, rows }: Params
   return (
     previous !== undefined &&
     previous.outcome === 'blocked' &&
-    previous.reason === endReasonOf({ delegation, latest })
+    previous.reason === endReasonOf({ delegation, latest }) &&
+    blockerKeyOf({ envelope: previous.result }) === blockerKeyOf({ envelope })
   );
 };

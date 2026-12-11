@@ -107,10 +107,12 @@ at most twice for one return. Both turns count as no progress.
 A person's continue that answers a permission (`isPermissionRetry` in
 `request_json`) is one counted retry: `prepareRetry` applies `returnsPerDelegation`
 to it like to a Lead's `retryOf`, and a wake it causes never resets the no
-progress streak. When such a retry returns with the same outcome and reason as the
-last return the Lead heard in that lineage (`isFoldedReturn`), `joinReady` settles
-it and writes its row as `dropped` (`same_return`), so the Lead is not woken
-again.
+progress streak. When such a retry returns with the same outcome, reason and
+blocker as the last return the Lead heard in that lineage (`isFoldedReturn`),
+`joinReady` settles it and writes its row as `dropped` (`same_return`), so the
+Lead is not woken again. The blocker (`blockerKeyOf`) is what the child asks, its
+need and its open questions: a different command or a new decision after a
+continue is a new return and wakes the Lead.
 
 Older rows: a return without `returnOf` sits inside its batch row, and
 `returnIdsOfRow` reads its `blocked` results as returns; when that batch was

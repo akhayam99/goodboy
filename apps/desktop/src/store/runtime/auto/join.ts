@@ -329,6 +329,7 @@ export const joinReady = async ({ ctx, treeId }: JoinParams): Promise<JoinOutcom
         latest: member.latest,
         delegations: all,
         rows,
+        envelope: envelopeFor({ member, generation: tree.generation }),
       });
       const outcome = await ctx.db.transaction({
         statements: returnStatements({
