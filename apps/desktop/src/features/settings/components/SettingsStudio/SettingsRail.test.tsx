@@ -65,12 +65,13 @@ const mount = ({
 };
 
 describe('SettingsRail', () => {
-  it('names two scopes: This Mac, then the workspace by its name', () => {
+  it('puts a heading only on the workspace scope, named by the workspace, under the Mac pages', () => {
     mount();
 
     const headings = screen.getAllByRole('heading', { level: 2 }).map((node) => node.textContent);
 
-    expect(headings).toEqual(['This Mac', 'Harborline']);
+    expect(headings).toEqual(['Harborline']);
+    screen.getByRole('list', { name: 'This Mac settings' });
   });
 
   it('draws every page row as one line of text', () => {

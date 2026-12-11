@@ -15,7 +15,7 @@ import {
   click,
   clickButton,
   heading,
-  searchSettingsForConnections,
+  paletteToConnections,
   settingsPage,
   settle,
   useAppStore,
@@ -41,7 +41,7 @@ const goToModels = async (): Promise<void> => {
 const goToClaude = async (): Promise<void> => {
   const nav = await screen.findByRole('navigation', { name: 'Settings scopes' });
   expect(within(nav).queryByRole('button', { name: /Accounts/ })).toBeNull();
-  await searchSettingsForConnections();
+  await paletteToConnections();
   await heading('Accounts');
   await click(await screen.findByRole('button', { name: /^Claude, / }));
   await heading('Claude');
@@ -159,7 +159,7 @@ export const SETTINGS_FRAME_ROWS: ReadonlyArray<Row> = [
       expect(document.querySelector('[data-studio-rail="page"]')).not.toBeNull();
       expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
       const rail = screen.getByRole('complementary', { name: 'Settings scopes' });
-      expect(within(rail).getByRole('searchbox', { name: 'Search settings' })).toBeDefined();
+      expect(within(rail).queryByRole('searchbox')).toBeNull();
       const detail = document.querySelector('[data-settings-detail]');
       expect(detail).not.toBeNull();
       expect(within(detail as HTMLElement).queryByRole('navigation')).toBeNull();
@@ -226,7 +226,7 @@ export const SETTINGS_FRAME_ROWS: ReadonlyArray<Row> = [
     },
   },
   {
-    name: 'settings frame: Search settings leads to a provider about to run out, with the notice on its page',
+    name: 'settings frame: the palette leads to a provider about to run out, with the notice on its page',
     covers: ['openSettings', 'studio:connections'],
     door: 'visible',
     open: async () => {

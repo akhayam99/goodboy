@@ -81,7 +81,7 @@ describe('the sidebar replaces the places rail', () => {
     async (name) => {
       await mount({ name });
 
-      expect(rail().style.width).toBe('232px');
+      expect(rail().style.width).toBe('var(--goodboy-sidebar-width, 232px)');
       expect(rail().getAttribute('data-shell-rail')).toBe('sidebar');
       expect(itemsOf()).toEqual(
         expect.arrayContaining([

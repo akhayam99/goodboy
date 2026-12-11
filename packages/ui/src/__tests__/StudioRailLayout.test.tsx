@@ -358,6 +358,13 @@ describe('StudioRailLayout', () => {
     });
   });
 
+  it('draws the resize line above the sticky header a detail page pins at its left edge', () => {
+    renderLayout();
+
+    const wrapper = handle().closest('[data-rail-handle]');
+    expect(wrapper?.className.split(' ')).toContain('z-30');
+  });
+
   it('renders only the detail, with no rail and no handle, when the rail is null', () => {
     renderLayout({ rail: null });
 

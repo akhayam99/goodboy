@@ -6,6 +6,15 @@ import type { DockGridSpec } from '../dockGridSpec';
 import { ShellDockContext } from '../shellDockContext';
 import { ShellRailContext } from '../shellRailContext';
 import { StudioSlotContext } from '../studioSlotContext';
+import { useResizableWidth } from '../useResizableWidth';
+import { SplitHandle } from './SplitHandle';
+import {
+  SIDEBAR_WIDTH_MAX_PX,
+  SIDEBAR_WIDTH_MIN_PX,
+  SIDEBAR_WIDTH_STORAGE_KEY,
+  SIDEBAR_WIDTH_VAR,
+  SHELL_RAIL_WIDTH_PX,
+} from './ShellRail/shellRailGeometry';
 
 export type AppShellProps = {
   readonly topBar?: ReactNode;
@@ -83,8 +92,16 @@ export const AppShell = ({
   const isStudioShown = studio != null;
   const isDockHosted = isStudioShown && isDockInStudio;
 
+  const sidebar = useResizableWidth<HTMLDivElement>({
+    storageKey: SIDEBAR_WIDTH_STORAGE_KEY,
+    defaultWidth: SHELL_RAIL_WIDTH_PX.sidebar,
+    min: SIDEBAR_WIDTH_MIN_PX,
+    max: SIDEBAR_WIDTH_MAX_PX,
+    cssVar: SIDEBAR_WIDTH_VAR,
+  });
   const layout = buildLayout({ hasLeftRail, hasFooter });
   const gridStyle = {
+    ...sidebar.style,
     gridTemplateAreas: layout.templateAreas,
     gridTemplateColumns: layout.templateColumns,
     gridTemplateRows: layout.templateRows,
@@ -97,18 +114,22 @@ export const AppShell = ({
     >
       {topBar != null ? <div className="shrink-0">{topBar}</div> : null}
       <div
+        ref={sidebar.targetRef}
         className={cn('grid min-h-0 w-full flex-1 overflow-hidden text-foreground', className)}
         style={gridStyle}
       >
         {hasLeftRail ? (
-          <aside
-            className="flex min-h-0 min-w-0 flex-col overflow-hidden"
-            style={{ gridArea: 'left' }}
-          >
-            {leftRail}
+          <aside className="relative flex min-h-0 min-w-0 flex-col" style={{ gridArea: 'left' }}>
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">{leftRail}</div>
+            <div className="absolute inset-y-0 -right-1 z-10 flex">
+              <SplitHandle {...sidebar.handleProps} ariaLabel="Resize sidebar" />
+            </div>
           </aside>
         ) : null}
-        <main className="flex min-h-0 min-w-0 flex-col" style={{ gridArea: 'main' }}>
+        <main
+          className={cn('flex min-h-0 min-w-0 flex-col', hasLeftRail && 'pr-tight')}
+          style={{ gridArea: 'main' }}
+        >
           <DrawerColumn
             main={
               <div className="flex min-h-0 min-w-0 flex-1">
@@ -150,6 +171,7 @@ export const AppShell = ({
             isParked={isDrawerParked ?? isStudioShown}
             frame="sheet"
             sheetEdge={hasLeftRail ? 'wrapped' : 'flush'}
+            hasRightInset={hasLeftRail}
             className={STUDIO_SHEET_OWNED}
             ariaLabel="Side panel"
             resizeLabel="Resize side panel"

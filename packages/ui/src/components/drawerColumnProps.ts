@@ -23,6 +23,7 @@ export type DrawerColumnProps = {
   readonly placement?: DrawerPlacement;
   readonly frame?: DrawerColumnFrame;
   readonly sheetEdge?: Exclude<SheetEdge, 'pushed'>;
+  readonly hasRightInset?: boolean;
   readonly isParked?: boolean;
   readonly className?: string;
 };

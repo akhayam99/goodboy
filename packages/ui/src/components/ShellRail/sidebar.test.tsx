@@ -47,7 +47,7 @@ describe('the sidebar form of the shell rail', () => {
 
     const rail = screen.getByRole('navigation', { name: 'Places' });
     expect(rail.getAttribute('data-shell-rail')).toBe('sidebar');
-    expect(rail.style.width).toBe(`${SHELL_RAIL_WIDTH_PX.sidebar}px`);
+    expect(rail.style.width).toBe(`var(--goodboy-sidebar-width, ${SHELL_RAIL_WIDTH_PX.sidebar}px)`);
     const board = within(rail).getByRole('button', { name: 'Board, 3 need you' });
     expect(board.textContent).toContain('Board');
     expect(board.getAttribute('aria-current')).toBe('page');

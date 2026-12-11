@@ -202,7 +202,8 @@ covers, and it lies over the page at `min(saved, main - 16)` only below that
 minimum (`drawerLayoutOf`). The saved width stays and comes back when the
 window grows. Pushing, the drawer is
 its own container beside the page container: both rounded on all four corners
-with `frame-edge`, 8px apart, the drawer 8px from the window's right edge, the
+with `frame-edge`, 8px apart, the drawer 8px from the window's right edge (the
+shell's `pr-tight` inset, the same as the page's own right edge), the
 drawer on `bg-drawer`. Over the page it spends no pixels on an inset: the
 container runs the full height of the sheet, flush with its top, bottom and
 right edges, with `rounded-l-frame`, a left border only and `shadow-xl`. It is
@@ -358,7 +359,7 @@ same `icon`, `hint`, `action` and `headingLevel` slots `SectionHeader` gives).
 A group inside a section names itself on the band's first row (`groupLabel`),
 in sentence case on `text-meta` medium muted. A group of one row drops its label. Rows inside are
 `BandRow`: `rounded-sm` (8 minus 4, concentric) with `bg-hover` when they act.
-Bands of one block stack 8px apart (`BandStack`), sections 24px.
+Bands of one block stack 8px apart (`BandStack`, `gap-tight`), sections 32px (`gap-section`).
 
 Use a band where something is configured in groups: defaults, the provider
 page, settings, a tool's detail, skills. Never on a navigation or selection

@@ -14,7 +14,7 @@ import {
   lens,
   pane,
   openBranchFiles,
-  searchSettingsForConnections,
+  paletteToConnections,
   sessionLevel,
   studio,
   useAppStore,
@@ -74,14 +74,14 @@ export const SETTINGS_AND_MOUNT_ROWS: ReadonlyArray<Row> = [
     lands: () => visible('region', 'Providers'),
   },
   {
-    name: 'settings: no Accounts row in the rail, Search settings opens Accounts',
+    name: 'settings: no Accounts row in the rail, the palette opens Accounts',
     covers: ['openSettings', 'studio:connections'],
     door: 'visible',
     open: async () => {
       await clickButton('Settings');
       const rail = await screen.findByRole('navigation', { name: 'Settings scopes' });
       expect(within(rail).queryByRole('button', { name: /Accounts/ })).toBeNull();
-      await searchSettingsForConnections();
+      await paletteToConnections();
     },
     lands: both(
       () => studio('Accounts'),

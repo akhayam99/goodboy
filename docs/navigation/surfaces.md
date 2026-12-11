@@ -19,8 +19,8 @@ One strip of chrome above, the places rail plus main under it, and no footer.
 - **The strip** is one row with no line under it; the content sheet's edge closes
   it. It renders outside the grid, so no resize, animation or overlay moves it.
 - **The columns** are one grid at saved widths, clamped when read. `AppShell` takes
-  the sidebar as `leftRail` in an `auto` column sized by the sidebar itself (232px),
-  with no handle and no saved width; the top bar toggle drops it. The grid holds the
+  the sidebar as `leftRail` in an `auto` column sized by a saved width (232px by default, a drag from 200 to 400px on its right
+  edge, a double click resets it); the top bar toggle drops it. The grid holds the
   sidebar and the page, nothing else.
 - **The overlay slots sit inside the grid.** A studio draws inside the content
   sheet over the page it replaces (`AppShell`'s `studio`,
@@ -145,7 +145,8 @@ Ports has no row (`home: 'menu'` in `destinations.ts`).
   learned and Goodboy-run ports every 30 seconds (`monitor_snapshot` with a port
   list, merged into the snapshot), only with the window visible and the snapshot
   over 15 seconds old, never beside another scan.
-- **Width.** 232px at every window. It never resizes or saves a width; only the top
+- **Width.** 232px by default at every window. Drag its right edge between 200 and
+  400px, and a double click on the edge resets it. The width is saved; only the top
   bar toggle hides it.
   An older build's sidebar keys are listed in
   [versioning.md](../versioning.md#retired-state).

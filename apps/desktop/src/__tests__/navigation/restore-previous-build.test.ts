@@ -458,18 +458,20 @@ describe('the sidebar a 0.39 build saved', () => {
       }),
     );
 
-  it('boots on the places rail from a folded sidebar 320 wide, and leaves both keys for a return to 0.39', () => {
+  it('boots on the places rail at 232px from a folded sidebar 320 wide, and leaves both keys for a return to 0.39', () => {
     localStorage.setItem(FORMER_KEYS.sidebarCollapsed, '1');
     localStorage.setItem(FORMER_KEYS.sidebarWidth, '320');
 
     bootShell();
 
     const rail = screen.getByRole('navigation', { name: 'Places' });
-    expect(rail.style.width).toBe('232px');
+    expect(rail.style.width).toBe('var(--goodboy-sidebar-width, 232px)');
     screen.getByRole('button', { name: 'Board' });
     const grid = rail.closest('aside')?.parentElement;
     expect(grid?.style.gridTemplateColumns).toBe('auto minmax(0,1fr)');
-    expect(screen.queryByRole('separator', { name: 'Resize left sidebar' })).toBeNull();
+    expect(
+      screen.getByRole('separator', { name: 'Resize sidebar' }).getAttribute('aria-valuenow'),
+    ).toBe('232');
     expect(localStorage.getItem(FORMER_KEYS.sidebarCollapsed)).toBe('1');
     expect(localStorage.getItem(FORMER_KEYS.sidebarWidth)).toBe('320');
   });
@@ -480,6 +482,8 @@ describe('the sidebar a 0.39 build saved', () => {
 
     bootShell();
 
-    expect(screen.getByRole('navigation', { name: 'Places' }).style.width).toBe('232px');
+    expect(screen.getByRole('navigation', { name: 'Places' }).style.width).toBe(
+      'var(--goodboy-sidebar-width, 232px)',
+    );
   });
 });

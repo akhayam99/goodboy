@@ -3,6 +3,7 @@ import { Button, MiniTrend, cn } from '@goodboy/ui';
 type Props = {
   readonly label: string;
   readonly value: string;
+  readonly caption: string;
   readonly trend?: ReadonlyArray<number>;
   readonly isActive?: boolean;
   readonly onSelect?: () => void;
@@ -11,11 +12,19 @@ type Props = {
 const FRAME =
   'flex min-w-0 flex-col gap-tight rounded-lg border border-border-soft bg-subtle p-default text-left';
 
-export const SummaryCell = ({ label, value, trend, isActive = false, onSelect }: Props) => {
+export const SummaryCell = ({
+  label,
+  value,
+  caption,
+  trend,
+  isActive = false,
+  onSelect,
+}: Props) => {
   const content = (
     <>
       <span className="text-meta text-faint-foreground">{label}</span>
       <span className="text-heading tabular-nums text-foreground">{value}</span>
+      <span className="text-meta text-faint-foreground">{caption}</span>
       {trend === undefined ? null : <MiniTrend values={trend} ariaLabel={`${label} trend`} />}
     </>
   );

@@ -163,21 +163,19 @@ Settings opens from the foot of the places rail or with **⌘,**, on the page yo
 
 Its pages sit in their own list at its left, which folds, in two groups named for where they apply. Each page is one thing you came to change.
 
-- **This Mac**, for every workspace, holds Look and alerts, Editor, terminal, git, Keyboard shortcuts, Storage and search and Backup and reset.
+- The first group, with no heading and the same for every workspace, holds Look and alerts, Editor, terminal, git, Keyboard shortcuts, Storage and search and Backup and reset.
 - Your workspace, by its name, holds Projects, About you, **Models**, Permissions, Branches and Replies and commits.
 - The run defaults and the edit mode of new sessions live in Workflows, on Every run. The Lead model and the weights live in **Models**. A direct link to Settings opens them there.
-- The **iPhone** page joins the list once a phone is paired. Until then Search settings and Search or run find it.
+- The **iPhone** page joins the list once a phone is paired. Until then Search or run finds it.
 - The **Now** pill in the top bar lists your iPhone under **This Mac**. Its row says Live, Offline or a pairing problem, and a click opens the iPhone page. A switch on that page hides the row.
 
 #### Find a setting
 
-**Search settings**, at the top of the list, finds any setting by its name, its old name or its help line.
+**Search or run** (**⌘K**) finds any setting by its name, its old name or its help line. Settings has no search field of its own.
 
 - A result names the setting and its page. It opens the page and lights the row for a moment.
-- The arrows move, Return opens and Esc clears.
-- When nothing matches, the list says so and points to **⌘K** for actions like Export.
 - Searching Providers or Integrations finds **Go to Accounts**. Runs, Run defaults or Start as finds the link to Every run.
-- Every page and every setting is also in Search or run (**⌘K**), tagged Setting. A dot marks a page that needs you.
+- Every page and every setting is in Search or run, tagged Setting. A dot marks a page that needs you.
 
 #### Look and alerts
 

@@ -176,10 +176,10 @@ describe('SessionTools', () => {
     render(<SessionTools sessionId={null} />);
 
     const badge = toggle('monitoring').querySelector('[data-testid="tool-count"]');
-    expect(badge?.textContent).toBe('1');
+    expect(badge?.textContent).toBe('2');
     expect(badge?.getAttribute('data-count-badge')).toBe('warning');
     expect(toggle('monitoring').getAttribute('aria-label')).toBe(
-      'Monitoring, 1 in use, pinned port :5173 is down',
+      'Monitoring, 2 in use, pinned port :5173 is down',
     );
     expect(screen.queryAllByTestId('tool-count')).toHaveLength(1);
   });

@@ -652,12 +652,8 @@ export const settingsPage = async (): Promise<void> => {
   expect(document.querySelector('[data-shell-rail] [inert]')).toBeNull();
 };
 
-export const searchSettingsForConnections = async (): Promise<void> => {
-  const field = await screen.findByRole('searchbox', { name: 'Search settings' });
-  fireEvent.change(field, { target: { value: 'Providers' } });
-  await settle();
-  const results = await screen.findByRole('listbox', { name: 'Matching settings' });
-  await click(within(results).getByRole('option', { name: 'Go to Accounts' }));
+export const paletteToConnections = async (): Promise<void> => {
+  await openPalette(/^Accounts/, 'Accounts');
 };
 
 export const lens = (lensName: string | null) => async (ctx: Ctx) => {

@@ -1,8 +1,9 @@
+import { portRowsOnMacOf } from './portRowsOnMacOf';
 import { portsInUseOf } from './portsInUseOf';
 import type { SplitPortRows } from './splitPortRows';
 
 type Params = {
-  readonly split: Pick<SplitPortRows, 'pinned' | 'goodboy'>;
+  readonly split: Pick<SplitPortRows, 'pinned' | 'goodboy' | 'workspace' | 'listening'>;
 };
 
 export type MonitoringSignal = {
@@ -11,7 +12,7 @@ export type MonitoringSignal = {
 };
 
 export const monitoringSignal = ({ split }: Params): MonitoringSignal => ({
-  inUse: portsInUseOf({ rows: [...split.pinned, ...split.goodboy] }),
+  inUse: portsInUseOf({ rows: portRowsOnMacOf({ split }) }),
   downPins: [
     ...new Set(split.pinned.filter((row) => row.state === 'free').map((row) => row.port)),
   ].sort((a, b) => a - b),

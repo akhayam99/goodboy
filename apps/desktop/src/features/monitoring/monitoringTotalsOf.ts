@@ -1,10 +1,13 @@
 import { processLoadOf, type MonitorProcess, type PortRow } from '@goodboy/core/monitoring';
+import { diskBytesOf } from './diskBytesOf';
 import { portsInUseOf } from './portsInUseOf';
+import type { DiskParams } from './sessionGroupsOf';
 
 type Params = {
   readonly processes: ReadonlyArray<MonitorProcess>;
   readonly rows: ReadonlyArray<PortRow>;
-  readonly diskBytes: number | null;
+  readonly worktreePaths: ReadonlyArray<string>;
+  readonly diskOf: (params: DiskParams) => number | null;
 };
 
 export type MonitoringTotals = {
@@ -15,9 +18,14 @@ export type MonitoringTotals = {
   readonly diskBytes: number | null;
 };
 
-export const monitoringTotalsOf = ({ processes, rows, diskBytes }: Params): MonitoringTotals => ({
+export const monitoringTotalsOf = ({
+  processes,
+  rows,
+  worktreePaths,
+  diskOf,
+}: Params): MonitoringTotals => ({
   ...processLoadOf({ processes }),
   processCount: processes.length,
   portsInUse: portsInUseOf({ rows }),
-  diskBytes,
+  diskBytes: diskBytesOf({ paths: worktreePaths, diskOf }),
 });

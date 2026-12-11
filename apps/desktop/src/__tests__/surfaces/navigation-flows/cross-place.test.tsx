@@ -596,7 +596,7 @@ describe('moving across every place keeps one frame', () => {
       ],
       [
         async () => {
-          screen.getByRole('searchbox', { name: 'Search settings' }).focus();
+          screen.getByRole('button', { name: 'Hide settings scopes' }).focus();
           await escape();
         },
         () => door('settings'),
@@ -634,19 +634,14 @@ describe('moving across every place keeps one frame', () => {
     expectHealthy();
   });
 
-  it('finds a setting from the scopes rail search and opens its page in place', async () => {
+  it('finds a setting from the palette and opens its page in place', async () => {
     await boot({ seed: 'pr' });
     await click(door('settings'));
     const entriesBefore =
       useAppStore.getState().navigation[useAppStore.getState().currentWorkspaceId ?? '']?.entries
         .length;
 
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Search settings' }), {
-      target: { value: 'storage' },
-    });
-    await settle();
-    const results = screen.getByRole('listbox', { name: 'Matching settings' });
-    await click(requireValue({ value: within(results).getAllByRole('option')[0] }));
+    await openPalette(/^Settings: Storage and search/, 'storage');
 
     const focus = useAppStore.getState().appStudio;
     expect(focus?.kind).toBe('settings');
@@ -655,12 +650,6 @@ describe('moving across every place keeps one frame', () => {
       useAppStore.getState().navigation[useAppStore.getState().currentWorkspaceId ?? '']?.entries
         .length,
     ).toBe(entriesBefore);
-
-    fireEvent.change(screen.getByRole('searchbox', { name: 'Search settings' }), {
-      target: { value: 'zzzz nothing' },
-    });
-    await settle();
-    screen.getByText(/^No setting matches "zzzz nothing"\./);
   });
 
   it('parks a session drawer under a page, and Esc brings it back with its page', async () => {

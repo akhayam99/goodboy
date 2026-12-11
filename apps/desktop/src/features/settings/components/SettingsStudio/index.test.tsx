@@ -674,50 +674,31 @@ describe('SettingsStudio, the page it draws', () => {
       />,
     );
 
-  it('draws no trail, its own scopes rail and the page, with the fold then the search first', () => {
+  it('draws no trail, its own scopes rail and the page, with no search field', () => {
     mountPage();
 
     expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
     expect(document.querySelector('[data-studio-rail="page"]')).not.toBeNull();
     const rail = screen.getByRole('complementary', { name: 'Settings scopes' });
-    const hide = within(rail).getByRole('button', { name: 'Hide settings scopes' });
-    const search = within(rail).getByRole('searchbox', { name: 'Search settings' });
-    expect(hide.compareDocumentPosition(search) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    within(rail).getByRole('button', { name: 'Hide settings scopes' });
+    expect(screen.queryByRole('searchbox')).toBeNull();
     within(rail).getByRole('button', { name: 'Look and alerts' });
     screen.getByRole('heading', { name: 'Look and alerts' });
     expect(screen.getAllByRole('navigation', { name: 'Settings scopes' })).toHaveLength(1);
   });
 
-  it('lists the matching settings in place of the scopes and clears the search on a pick', () => {
-    state.amendStudio.mockClear();
-    mountPage();
-
-    const search = screen.getByRole('searchbox', { name: 'Search settings' });
-    fireEvent.change(search, { target: { value: 'general' } });
-    const results = screen.getByRole('listbox', { name: 'Matching settings' });
-    expect(screen.queryByRole('navigation', { name: 'Settings scopes' })).toBeNull();
-    within(results)
-      .getAllByRole('option')
-      .slice(0, 1)
-      .forEach((row) => fireEvent.click(row));
-
-    expect(state.amendStudio).toHaveBeenCalledOnce();
-    expect(search).toHaveProperty('value', '');
-    screen.getByRole('navigation', { name: 'Settings scopes' });
-  });
-
-  it('folds the scopes to a strip with Show and Search, and Search opens them on the field', async () => {
+  it('folds the scopes to a strip with Show, and Show opens them again', () => {
     mountPage();
 
     fireEvent.click(screen.getByRole('button', { name: 'Hide settings scopes' }));
     expect(screen.queryByRole('complementary', { name: 'Settings scopes' })).toBeNull();
     expect(localStorage.getItem('goodboy:studio-rail-folded:settings:v1')).toBe('1');
     screen.getByRole('heading', { name: 'Look and alerts' });
+    expect(screen.queryByRole('button', { name: 'Search settings' })).toBeNull();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Search settings' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Show settings scopes/ }));
 
-    const search = await screen.findByRole('searchbox', { name: 'Search settings' });
-    await waitFor(() => expect(document.activeElement).toBe(search));
+    screen.getByRole('complementary', { name: 'Settings scopes' });
     expect(localStorage.getItem('goodboy:studio-rail-folded:settings:v1')).toBe('0');
   });
 

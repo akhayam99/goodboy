@@ -2,7 +2,12 @@ import type { ReactNode } from 'react';
 import { cn } from '../../cn';
 import { moveShellRailFocus } from './moveShellRailFocus';
 import { ShellRailFormContext, type ShellRailForm } from './shellRailFormContext';
-import { SHELL_RAIL_EDGE_PX, SHELL_RAIL_FOOT_PX, SHELL_RAIL_WIDTH_PX } from './shellRailGeometry';
+import {
+  SHELL_RAIL_EDGE_PX,
+  SHELL_RAIL_FOOT_PX,
+  SHELL_RAIL_WIDTH_PX,
+  SIDEBAR_WIDTH_VAR,
+} from './shellRailGeometry';
 import { useShellRailForm } from './useShellRailForm';
 
 type Props = {
@@ -28,7 +33,10 @@ export const ShellRail = ({ label, form, className, children }: Props) => {
           className,
         )}
         style={{
-          width: SHELL_RAIL_WIDTH_PX[shown],
+          width:
+            shown === 'sidebar'
+              ? `var(${SIDEBAR_WIDTH_VAR}, ${SHELL_RAIL_WIDTH_PX.sidebar}px)`
+              : SHELL_RAIL_WIDTH_PX[shown],
           paddingTop: SHELL_RAIL_EDGE_PX,
           paddingBottom: SHELL_RAIL_FOOT_PX,
         }}

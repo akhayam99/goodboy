@@ -60,7 +60,8 @@ describe('monitoringTotalsOf', () => {
         processOf({ pid: 2, cpu: 4, memoryBytes: 500 }),
       ],
       rows: [rowOf({ port: 3000, state: 'listening' }), rowOf({ port: 3001, state: 'listening' })],
-      diskBytes: 4_096,
+      worktreePaths: ['/mock/a', '/mock/b', '/mock/a'],
+      diskOf: ({ path }) => (path === '/mock/a' ? 4_096 : null),
     });
     expect(totals).toEqual({
       cpuPercent: 14,

@@ -930,10 +930,23 @@ which is the one source. `SPACE_PX` in `packages/ui/src/paneRhythm.ts` mirrors
 them for code that does arithmetic, and `cn` knows them, so `cn('gap-2', 'gap-tight')`
 keeps one class. `spacing-tokens.test.ts` compares the three.
 
-A page uses tight, default and section between blocks, and nothing else. A
-heading sits tight (8) on the content it names and section (32) below the
-previous section, so it belongs to what follows. The padding of a body row is
-8 to 12, a card is 16, a page head is the 24 inset with 32 under the title.
+### The spacing rules
+
+Five rules cover every box on a page. Each one names the guard that fails the
+build, or says there is none.
+
+| Rule                                                                                                                                                                                                | Guard                                                                                 |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Space between blocks and inside a surface comes from three named steps: tight (8), default (16) and section (32). Write the name (`gap-tight`, `p-default`, `pb-section`), never the raw number.    | `raw-layout-spacing`, `spacing-tokens.test.ts`, `page-gap-values`                     |
+| No `gap-3` (12px) and no in-between value: 12, 20, 24, 28, 40 and 48 are not steps between siblings. The 12 stays only as the lateral `px-3`, `pl-3` or `pr-3` of a control or a one-line row.      | `gap-off-scale`, `padding-off-scale`, `scale-rules.test.ts`                           |
+| A heading sits tight (8) above the content it names, and section (32) below the previous section, so it belongs to what follows.                                                                    | no guard yet                                                                          |
+| Spacing is checked on both axes. Gaps give the vertical rhythm; edges give the horizontal one: items in a column start on the same left edge, and blocks in a row share their top edge.             | `column-edges.test.ts` for the left edge, no guard yet for the top edge of a row      |
+| The parent's `gap` owns the space between siblings. Padding is only the inner space of a surface (a card 16, a body row 8 to 12, a page head the 24 inset with 32 under the title), never a spacer. | `sibling-margin` for margins and `space-*`, no guard yet for padding used as a spacer |
+
+The names of hairline (2) and inner (4) belong to the inside of one control, and
+the inset (24) is where a page edge sits, so none of them is a step between
+blocks. The window's own side margin follows the same names: the shell's right
+inset and the top bar's side padding are both `tight`.
 
 The 12 is not a gap and not a card padding. It stays only as `px-3`, `pl-3` and
 `pr-3`, the lateral padding of a control or a one-line row. `gap-3`, `gap-5`,

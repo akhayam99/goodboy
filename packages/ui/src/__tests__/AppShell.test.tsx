@@ -229,9 +229,6 @@ describe('AppShell studio in the main slot', () => {
     expect(parkedCard?.className).toContain('invisible');
     expect(parkedCard?.className).toContain('absolute');
     expect(panel.style.width).toBe('0px');
-    expect(document.querySelector('[data-drawer-main]')?.getAttribute('data-sheet')).not.toBe(
-      'pushed',
-    );
     expect(screen.getByRole('textbox', { name: 'decision draft', hidden: true })).toBe(field);
 
     rerender(
@@ -250,8 +247,7 @@ describe('AppShell studio in the main slot', () => {
     expect(field.value).toBe('ship on Friday');
   });
 
-  it('sizes the places rail by its own width, with no resize handle and no saved width', () => {
-    const setItem = vi.spyOn(localStorage, 'setItem');
+  it('sizes the places rail by a width the shell owns, in its own aside', () => {
     render(
       <AppShell
         leftRail={<nav aria-label="Places">places</nav>}
@@ -263,10 +259,103 @@ describe('AppShell studio in the main slot', () => {
     const grid = screen.getByText('main').closest<HTMLElement>('[style*="grid-template-columns"]');
     expect(grid?.style.gridTemplateColumns).toBe('auto minmax(0,1fr)');
     expect(grid?.style.gridTemplateAreas).toBe('"left main" "footer footer"');
-    const places = screen.getByRole('navigation', { name: 'Places' });
-    expect(places.parentElement?.tagName).toBe('ASIDE');
-    expect(screen.queryByRole('separator')).toBeNull();
-    expect(setItem).not.toHaveBeenCalled();
+    expect(grid?.style.getPropertyValue('--goodboy-sidebar-width')).toBe('232px');
+    expect(screen.getByRole('navigation', { name: 'Places' }).closest('aside')?.tagName).toBe(
+      'ASIDE',
+    );
+  });
+
+  it('drags the sidebar handle, clamps the width, saves it and restores it on the next boot', () => {
+    const shell = () => (
+      <AppShell leftRail={<nav aria-label="Places">places</nav>} main={<div>main</div>} />
+    );
+    const { unmount } = render(shell());
+    const handle = screen.getByRole('separator', { name: 'Resize sidebar' });
+    const grid = screen.getByText('main').closest<HTMLElement>('[style*="grid-template-columns"]');
+    expect(handle.getAttribute('aria-valuenow')).toBe('232');
+
+    fireEvent.mouseDown(handle, { button: 0, clientX: 232 });
+    fireEvent.mouseMove(window, { clientX: 300 });
+    expect(grid?.style.getPropertyValue('--goodboy-sidebar-width')).toBe('300px');
+    fireEvent.mouseUp(window);
+
+    expect(handle.getAttribute('aria-valuenow')).toBe('300');
+    expect(localStorage.getItem('goodboy:left-sidebar-width:v4')).toBe('300');
+
+    fireEvent.mouseDown(handle, { button: 0, clientX: 300 });
+    fireEvent.mouseMove(window, { clientX: 900 });
+    fireEvent.mouseUp(window);
+    expect(localStorage.getItem('goodboy:left-sidebar-width:v4')).toBe('400');
+
+    unmount();
+    localStorage.setItem('goodboy:left-sidebar-width:v4', '280');
+    render(shell());
+    expect(
+      screen.getByRole('separator', { name: 'Resize sidebar' }).getAttribute('aria-valuenow'),
+    ).toBe('280');
+  });
+
+  it('resets the sidebar to its default on a double click and ignores the width a 0.39 build saved', () => {
+    localStorage.setItem('goodboy:left-sidebar-width:v3', '320');
+    render(<AppShell leftRail={<nav aria-label="Places">places</nav>} main={<div>main</div>} />);
+    const handle = screen.getByRole('separator', { name: 'Resize sidebar' });
+    expect(handle.getAttribute('aria-valuenow')).toBe('232');
+
+    fireEvent.mouseDown(handle, { button: 0, clientX: 232 });
+    fireEvent.mouseMove(window, { clientX: 340 });
+    fireEvent.mouseUp(window);
+    expect(handle.getAttribute('aria-valuenow')).toBe('340');
+    fireEvent.doubleClick(handle);
+
+    expect(handle.getAttribute('aria-valuenow')).toBe('232');
+    expect(localStorage.getItem('goodboy:left-sidebar-width:v4')).toBe('232');
+    expect(localStorage.getItem('goodboy:left-sidebar-width:v3')).toBe('320');
+  });
+});
+
+describe('AppShell right inset', () => {
+  it('insets the page from the window edge beside the places rail, and rounds the sheet on all four corners', () => {
+    render(<AppShell leftRail={<nav aria-label="Places" />} main={<div>main</div>} />);
+
+    const page = document.querySelector<HTMLElement>('[data-drawer-main]');
+    expect(page?.dataset['sheet']).toBe('pushed');
+    expect(page?.closest('main')?.className.split(' ')).toContain('pr-tight');
+  });
+
+  it('gives a pushed drawer the same inset, with a border and rounded corners on all sides', () => {
+    render(
+      <AppShell
+        leftRail={<nav aria-label="Places" />}
+        main={<div>main</div>}
+        drawer={<div>panel</div>}
+      />,
+    );
+
+    const box = document.querySelector<HTMLElement>('[data-container="drawer"]');
+    expect(box?.className.split(' ')).toContain('rounded-frame');
+    expect(box?.className.split(' ')).toContain('border');
+  });
+
+  it('keeps the footer row across the whole window, outside the inset', () => {
+    render(
+      <AppShell
+        leftRail={<nav aria-label="Places" />}
+        footer={<div>status</div>}
+        main={<div>main</div>}
+      />,
+    );
+
+    const footer = screen.getByText('status').parentElement;
+    expect(footer?.style.gridArea).toBe('footer');
+    expect(footer?.closest('main')).toBeNull();
+  });
+
+  it('draws no inset and a flush sheet when the shell has no places rail', () => {
+    render(<AppShell main={<div>main</div>} />);
+
+    const page = document.querySelector<HTMLElement>('[data-drawer-main]');
+    expect(page?.dataset['sheet']).toBe('flush');
+    expect(page?.closest('main')?.className.split(' ')).not.toContain('pr-tight');
   });
 });
 

@@ -72,7 +72,7 @@ Every link to a provider or a tool, from a notification, an error, the usage
 chips or ⌘K (`connectionPaletteEntries`), opens its page through
 `openConnection`, as a link that stacks. Settings has no providers or tools
 scope (`SettingsStudioScope` is home, app, workspace), and the Settings rail has
-no row to Connections: Search settings answers Providers and Integrations with
+no row to Connections: Search or run answers Providers and Integrations with
 Go to Connections (`settingsPaletteEntries`).
 
 Old links keep working:

@@ -73,7 +73,7 @@ describe('the Settings tree scenes', () => {
       within(rail)
         .getAllByRole('heading', { level: 2 })
         .map((heading) => heading.textContent),
-    ).toEqual(['This Mac', 'Harborline']);
+    ).toEqual(['Harborline']);
     expect(title()).toBe('Look and alerts');
     screen.getByRole('heading', { level: 2, name: 'Appearance' });
     screen.getByRole('heading', { level: 2, name: 'Updates' });

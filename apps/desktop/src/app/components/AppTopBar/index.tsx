@@ -21,7 +21,7 @@ export const AppTopBar = ({ onOpenScript }: Props) => {
       <div
         data-tauri-drag-region="deep"
         data-top-bar=""
-        className="@container/topbar grid h-10 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(max-content,1fr)] items-center gap-tight px-2"
+        className="@container/topbar grid h-10 shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(max-content,1fr)] items-center gap-tight px-tight"
       >
         <div
           data-tauri-drag-region="deep"

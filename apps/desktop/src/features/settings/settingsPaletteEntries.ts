@@ -63,7 +63,7 @@ const rowEntries = ({ groups, open }: Params): ReadonlyArray<PaletteEntry> =>
       icon: CONCEPT_ICONS[group?.concept ?? 'settings'],
       tag: 'Setting',
       detail: settingRowPlace({ row }),
-      secondary: row.formerNames,
+      secondary: [...row.formerNames, row.help, ...(row.band === null ? [] : [row.band])],
       run: () => open({ ...row.page, row: row.key }),
     };
   });
