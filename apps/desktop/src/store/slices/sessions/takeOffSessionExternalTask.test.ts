@@ -76,26 +76,33 @@ beforeEach(async () => {
   useAppStore.setState({ sessionExternalTasks: {} });
 });
 
-const lastNotice = () => useAppStore.getState().undoNotices.at(-1)?.toast.message;
+const noticeCount = () => useAppStore.getState().undoNotices.length;
+
+const undoCount = () => useAppStore.getState().undoStack.length;
 
 describe('takeOffSessionExternalTask', () => {
-  it('says the task is on the session again, never that it was unlinked', async () => {
+  it('puts the task on the session again with no toast and one keyboard undo', async () => {
     const { linkSessionExternalTask, takeOffSessionExternalTask } = useAppStore.getState();
     await linkSessionExternalTask(SESSION_ID, TASK);
+    const before = undoCount();
 
     await takeOffSessionExternalTask({ sessionId: SESSION_ID, task: TASK });
 
-    expect(lastNotice()).toBe('HBL-412 is on the session again');
+    expect(noticeCount()).toBe(0);
+    expect(undoCount()).toBe(before + 1);
   });
 
-  it('says which branch the task left when others remain', async () => {
+  it('takes the task off one branch with no toast when others remain', async () => {
     const { linkSessionExternalTask, takeOffSessionExternalTask } = useAppStore.getState();
     await linkSessionExternalTask(SESSION_ID, TASK);
     await linkSessionExternalTask(SESSION_ID, { ...TASK, branch: 'hl/notify-retry' });
 
+    const before = undoCount();
+
     await takeOffSessionExternalTask({ sessionId: SESSION_ID, task: TASK });
 
-    expect(lastNotice()).toBe('HBL-412 is off hl/ledger-export');
+    expect(noticeCount()).toBe(0);
+    expect(undoCount()).toBe(before + 1);
   });
 
   it('gives the task back to the session when it leaves its last branch', async () => {

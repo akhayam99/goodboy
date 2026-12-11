@@ -11,7 +11,7 @@ vi.mock('../../../shared/lib/db', async () =>
 );
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { insertWorkspace } from '@goodboy/db';
 import {
   brandId,
@@ -150,7 +150,7 @@ describe('the Notes drawer', () => {
     expect(useAppStore.getState().drawer).toBeNull();
   });
 
-  it('checks a line off in place, drops the count with the head, and brings it back on Undo', async () => {
+  it('checks a line off in place, drops the count with the head, and brings it back with the keyboard undo', async () => {
     await addLine({ text: 'Reply to Mara about the sandbox', dueAt: NOW - 60_000 });
     showPage();
     fireEvent.click(await screen.findByRole('button', { name: /^Your list/ }));
@@ -166,7 +166,10 @@ describe('the Notes drawer', () => {
     expect(await headCount()).toBeNull();
     expect(drawerCount()).toBeNull();
 
-    fireEvent.click(await screen.findByRole('button', { name: /Undo/ }));
+    expect(screen.queryByRole('button', { name: /Undo/ })).toBeNull();
+    await act(async () => {
+      await useAppStore.getState().undoLastOperation();
+    });
 
     await within(drawer).findByRole('checkbox', {
       name: 'Mark done: Reply to Mara about the sandbox',

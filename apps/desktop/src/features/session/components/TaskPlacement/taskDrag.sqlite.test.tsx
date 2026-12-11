@@ -170,9 +170,9 @@ describe('dragging a linked task row', () => {
       window.dispatchEvent(new PointerEvent('pointerup', { clientX: 130, clientY: 90 }));
     });
     expect(await storedLinks()).toEqual([{ scope: 'session', branch: 'hl/ledger-rounding' }]);
-    screen.getByText('HL-204 is on the session again');
+    expect(screen.queryByText('HL-204 is on the session again')).toBeNull();
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Undo' }));
+      await useAppStore.getState().undoLastOperation();
     });
     expect(await storedLinks()).toEqual([{ scope: 'branch', branch: 'hl/ledger-rounding' }]);
   });
