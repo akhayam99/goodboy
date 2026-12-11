@@ -163,7 +163,7 @@ Settings opens from the foot of the places rail or with **⌘,**, on the page yo
 
 Its pages sit in their own list at its left, which folds, in two groups named for where they apply. Each page is one thing you came to change.
 
-- **This Mac**, for every workspace, holds Look and alerts, Editor, terminal, git, Keyboard shortcuts, Storage and search and Backup and reset.
+- The first group, with no heading and the same for every workspace, holds Look and alerts, Editor, terminal, git, Keyboard shortcuts, Storage and search and Backup and reset.
 - Your workspace, by its name, holds Projects, About you, **Models**, Permissions, Branches and Replies and commits.
 - The run defaults and the edit mode of new sessions live in Workflows, on Every run. The Lead model and the weights live in **Models**. A direct link to Settings opens them there.
 - The **iPhone** page joins the list once a phone is paired. Until then Search or run finds it.

@@ -6,12 +6,13 @@ import { SettingsRailPageList } from './SettingsRailPageList';
 type Props = {
   readonly group: SettingsGroup;
   readonly pageKey: string | null;
+  readonly hasHeading: boolean;
   readonly onSelect: (params: SettingsScopeChange) => void;
 };
 
-export const SettingsRailPageGroup = ({ group, pageKey, onSelect }: Props) => (
+export const SettingsRailPageGroup = ({ group, pageKey, hasHeading, onSelect }: Props) => (
   <div data-settings-group={group.scope} className="flex flex-col gap-tight">
-    <SettingsRailHeading label={group.label} />
+    {hasHeading ? <SettingsRailHeading label={group.label} /> : null}
     <SettingsRailPageList group={group} pageKey={pageKey} onSelect={onSelect} />
   </div>
 );

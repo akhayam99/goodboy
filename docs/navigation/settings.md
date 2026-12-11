@@ -37,10 +37,11 @@ The door, ⌘, and Search or run land on the page opened last, in memory only
 
 ### The rail is the only index
 
-Two groups named by scope, This Mac (caption every workspace) and the workspace
-name (caption this workspace), from `settingsDirectory`; nothing but settings pages
-sits in it. Without a workspace the workspace group is one line asking you to open
-one.
+Two groups from `settingsDirectory`, This Mac (every workspace) and the workspace
+by its name (this workspace); nothing but settings pages sits in it. The Mac group
+draws no heading, its list is still named This Mac settings; the workspace name is
+the only heading and the one separation between the two. Without a workspace the
+workspace group is a This workspace heading and one line asking you to open one.
 
 - Every row is one 28px line (`SettingsNavRow`): a group row carries its icon, a
   page row is nested one step, and no row has a second line, a

@@ -29,7 +29,12 @@ export const SettingsRail = ({ pageKey, groups, workspaceName, onSelect }: Props
       className={cn('flex flex-col gap-section', PANE_RHYTHM.navRail.body)}
     >
       {app === undefined ? null : (
-        <SettingsRailPageGroup group={app} pageKey={pageKey} onSelect={onSelect} />
+        <SettingsRailPageGroup
+          group={app}
+          pageKey={pageKey}
+          hasHeading={false}
+          onSelect={onSelect}
+        />
       )}
       {workspace === undefined || workspaceName === null ? (
         <SettingsRailPlaceholder
@@ -38,7 +43,7 @@ export const SettingsRail = ({ pageKey, groups, workspaceName, onSelect }: Props
           line="Open a workspace to see its settings."
         />
       ) : (
-        <SettingsRailPageGroup group={workspace} pageKey={pageKey} onSelect={onSelect} />
+        <SettingsRailPageGroup group={workspace} pageKey={pageKey} hasHeading onSelect={onSelect} />
       )}
     </nav>
   );
