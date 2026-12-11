@@ -113,3 +113,7 @@ It frames a `data:` URL that the CSP `frame-src` refuses. Never widen `frame-src
 A view transition repaints the whole window every frame of a 420ms fade: measured, it doubled main-thread work in Chrome and froze WebKit for 500ms on a large diff. That reads as flicker, worst on the busiest pages, so bring back no circular reveal or cross-fade.
 
 A fixed full-window cover (`opacity` only, 100ms in, 200ms out) waits on a WebKit frame-gap check never run: no gap above 50ms on Settings, an Overview of 30 sessions and a 3,000 line diff.
+
+### The window shell caps itself at its box
+
+`AppShell` sizes its root with `h-screen w-screen` and also `max-h-full max-w-full overflow-clip`, and `#root` is `overflow: clip`. Viewport units can go stale for a frame after a webview zoom or a display move, and `overflow: hidden` still scrolls under focus or `scrollIntoView`. Without the cap the shell outgrows the window and the stage lays its cells out against that size. Keep all three.

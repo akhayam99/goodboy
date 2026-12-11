@@ -91,7 +91,10 @@ export const AppShell = ({
   } satisfies CSSProperties;
 
   return (
-    <div data-app-backdrop="" className="flex h-screen w-screen flex-col bg-backdrop">
+    <div
+      data-app-backdrop=""
+      className="flex h-screen max-h-full w-screen max-w-full flex-col overflow-clip bg-backdrop"
+    >
       {topBar != null ? <div className="shrink-0">{topBar}</div> : null}
       <div
         className={cn('grid min-h-0 w-full flex-1 overflow-hidden text-foreground', className)}
