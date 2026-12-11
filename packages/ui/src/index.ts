@@ -600,3 +600,10 @@ export { Disclosure } from './components/Disclosure';
 export type { DisclosureProps } from './components/Disclosure';
 
 export { DrawerContentContext } from './drawerContentContext';
+export { DropSlot } from './dropRoom/DropSlot';
+export { dropRoomOf } from './dropRoom/dropRoomOf';
+export type { DropRoom, DropRoomCell } from './dropRoom/dropRoomOf';
+export { dropSlotRectOf } from './dropRoom/dropSlotRectOf';
+export { dropSlotLabelOf } from './dropRoom/dropSlotLabelOf';
+export { DROP_SLOT } from './dropRoom/dropSlotSpec';
+export { useDropMakeRoom } from './dropRoom/useDropMakeRoom';
