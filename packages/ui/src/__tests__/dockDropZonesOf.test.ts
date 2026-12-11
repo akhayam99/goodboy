@@ -44,8 +44,10 @@ describe('the landings offered while a panel is dragged', () => {
     expect(idsOf(zones)).toEqual([
       'dock-left',
       'merge:terminal',
+      'above:terminal',
       'below:terminal',
       'merge:monitoring',
+      'above:monitoring',
       'below:monitoring',
       'dock-right',
     ]);
@@ -116,7 +118,13 @@ describe('the landings offered while a panel is dragged', () => {
       zonesOf({ columns: THREE, dragKey: 'browser' }).map((zone) => zone.label),
     );
 
-    expect([...labels].sort()).toEqual(['Merge', 'Place below', 'Place left', 'Place right']);
+    expect([...labels].sort()).toEqual([
+      'Merge',
+      'Place above',
+      'Place below',
+      'Place left',
+      'Place right',
+    ]);
   });
 
   it('drops a card whose layout does not fit', () => {
@@ -155,6 +163,31 @@ describe('the hit areas of a panel', () => {
     expect(dockZoneAt({ zones, x: 200, y: 290 })?.id).toBe('merge:terminal');
     expect(dockZoneAt({ zones, x: 200, y: 310 })?.id).toBe('below:terminal');
     expect(dockZoneAt({ zones, x: 200, y: 590 })?.id).toBe('below:terminal');
+  });
+
+  it('stacks above a panel from a card under its head, so the head still merges', () => {
+    const zones = zonesOf({ columns: THREE, dragKey: 'monitoring' });
+    const above = zones.find((zone) => zone.id === 'above:terminal');
+
+    expect(above?.layout.columns).toEqual([['monitoring', 'terminal'], ['browser']]);
+    expect(above?.label).toBe('Place above');
+    expect(above?.rect).toEqual({ x: 140, y: 64, width: 120, height: 56 });
+    expect(dockZoneAt({ zones, x: 200, y: 90 })?.id).toBe('above:terminal');
+    expect(dockZoneAt({ zones, x: 200, y: 20 })?.id).toBe('merge:terminal');
+  });
+
+  it('offers no card above where the layout cannot hold the stack', () => {
+    const zones = dockDropZonesOf({
+      dragKey: 'monitoring',
+      unit: 'cell',
+      columns: THREE,
+      groups: {},
+      panes: PANES,
+      dock: DOCK,
+      canDrop: ({ columns }) => columns.every((column) => column.length === 1),
+    });
+
+    expect(idsOf(zones).some((id) => id.startsWith('above:'))).toBe(false);
   });
 
   it('turns the right edge into a stack under the last cell when a column would not fit', () => {

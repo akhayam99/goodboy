@@ -1,57 +1,55 @@
 import { useEffect } from 'react';
-import { paneDragStore, paneZoneAt } from '@goodboy/ui';
-import { stageCellBoxesOf } from '../../../../MainRegion/stage/stageCellBoxesOf';
-import { stageJudgementOf } from '../../../../MainRegion/stage/stageJudgementOf';
-import { SESSION } from '../../activityRunSeed';
-import { useAppStore } from '../../../../../../store';
-import { selectStageTree } from '../../../../../../shared/navigation/selectStageTree';
+import { paneDragStore, paneDragViewOf, paneDropRegistry } from '@goodboy/ui';
+
+export type StageDragAt = 'edge' | 'middle' | 'slot';
 
 type Props = {
-  readonly isCenter: boolean;
+  readonly at: StageDragAt;
+  readonly draggedId: string;
 };
 
-const DRAGGED_ID = 'mock-run-sibling-rate-limit';
+const TITLE = 'Per-tenant limits on the public API';
 
-export const StageDragPreview = ({ isCenter }: Props) => {
+export const StageDragPreview = ({ at, draggedId }: Props) => {
   useEffect(() => {
     const show = (): boolean => {
-      const root = document.querySelector<HTMLElement>('[data-main-stage]');
-      if (root === null) {
-        return false;
-      }
-      const box = root.getBoundingClientRect();
-      const cells = stageCellBoxesOf({ root, soloId: SESSION.id });
+      const target = paneDropRegistry.current();
+      const cells = target?.cells() ?? [];
       const last = cells.at(-1);
-      if (last === undefined) {
+      if (target === null || last === undefined) {
         return false;
       }
-      const x = isCenter ? last.rect.x + last.rect.width / 2 : last.rect.x + last.rect.width - 24;
-      const y = last.rect.y + last.rect.height / 2;
-      const zone = paneZoneAt({ cells, x, y });
-      const state = useAppStore.getState();
-      const judged =
-        zone === null
-          ? null
-          : stageJudgementOf({
-              tree: selectStageTree({ state }),
-              anchorId: state.currentSessionId,
-              draggedId: DRAGGED_ID,
-              isDraggedKnown: true,
-              zone,
-              width: box.width,
-              height: box.height,
-            });
+      const spot = paneDragViewOf({
+        id: draggedId,
+        title: TITLE,
+        x: 0,
+        y: 0,
+        cells,
+        spots: null,
+        target,
+        isDropping: false,
+      }).spots.find((candidate) => candidate.anchorId === last.id && candidate.side === 'left');
+      const x =
+        at === 'middle'
+          ? last.rect.x + last.rect.width / 2
+          : at === 'slot' && spot !== undefined
+            ? spot.rect.x + spot.rect.width / 2
+            : last.rect.x + last.rect.width - 24;
+      const y =
+        at === 'slot' && spot !== undefined
+          ? spot.rect.y + spot.rect.height / 2
+          : last.rect.y + last.rect.height / 2;
       paneDragStore.set({
-        view: {
-          id: DRAGGED_ID,
-          title: 'Per-tenant limits on the public API',
+        view: paneDragViewOf({
+          id: draggedId,
+          title: TITLE,
           x,
           y,
-          stage: { x: box.x, y: box.y, width: box.width, height: box.height },
-          zone,
-          label: judged?.isAllowed === true ? judged.label : null,
-          sentence: judged?.isAllowed === false ? judged.sentence : null,
-        },
+          cells,
+          spots: null,
+          target,
+          isDropping: false,
+        }),
       });
       return true;
     };
@@ -64,6 +62,6 @@ export const StageDragPreview = ({ isCenter }: Props) => {
       window.clearInterval(timer);
       paneDragStore.set({ view: null });
     };
-  }, [isCenter]);
+  }, [at, draggedId]);
   return null;
 };

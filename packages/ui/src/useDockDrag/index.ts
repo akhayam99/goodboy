@@ -18,7 +18,7 @@ import { dockPaneRectOf } from '../dockPaneRectOf';
 import { dockIsMerge } from '../dockIsMerge';
 import { dockDropIntake } from '../dockDropIntake';
 import { dockLayoutKeyOf } from '../dockLayoutKeyOf';
-import { dockPressOf, type DockPress } from '../dockPressOf';
+import { dockPaneElementsOf, dockPressOf, type DockPress } from '../dockPressOf';
 import { dockPressZonesOf } from '../dockPressZonesOf';
 import { dockStatusOf } from '../dockStatusOf';
 import { dockZoneAt } from '../dockZoneAt';
@@ -252,6 +252,7 @@ export const useDockDrag = ({
         x,
         y,
         zones: press.zones,
+        panes: press.panes,
         hoverId: zone?.id ?? null,
         names: press.names,
         ghost,
@@ -360,7 +361,15 @@ export const useDockDrag = ({
         canDrop: latest.current.canDrop,
         boxesOf: latest.current.boxesOf,
       });
-      pressRef.current = { ...press, isActive: true, zones, dock };
+      const grid = gridRef.current;
+      const panes =
+        grid === null
+          ? []
+          : dockPaneElementsOf({ grid }).map((element) => ({
+              key: element.dataset.dockPane ?? '',
+              rect: dockRectOf({ element }),
+            }));
+      pressRef.current = { ...press, isActive: true, zones, dock, panes };
       document.body.setAttribute(SPLIT_DRAG_ATTRIBUTE, DRAG_AXIS);
       document.body.style.cursor = 'grabbing';
       document.body.style.userSelect = 'none';

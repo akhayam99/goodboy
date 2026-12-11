@@ -38,6 +38,7 @@ const CELLS: Readonly<Record<string, number>> = {
   'stage-split-no-room': 2,
   'stage-split-narrow': 2,
   'stage-split-close': 0,
+  'stage-drag-make-room-dark': 2,
 };
 
 let useAppStore: StoryStore;
@@ -77,7 +78,7 @@ describe('the stage scenes', () => {
     for (const name of NAMES) {
       expect(MOCK_SCENES[name], name).toBeDefined();
     }
-    expect(NAMES).toHaveLength(Object.keys(CELLS).length * 2);
+    expect(NAMES).toHaveLength(Object.keys(CELLS).length * 2 - 1);
   });
 
   it.each(NAMES)('%s seeds its cells and draws them', async (name) => {

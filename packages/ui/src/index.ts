@@ -413,6 +413,7 @@ export { paneDropRegistry } from './pane/paneDropTarget';
 export { paneDragStore } from './pane/paneDragStore';
 export type { PaneDropRequest, PaneDropTarget, PaneJudgement } from './pane/paneDropTarget';
 export { paneZoneAt } from './pane/paneZoneAt';
+export { paneDragViewOf } from './pane/paneDragViewOf';
 export type { PaneCellBox, PaneZone } from './pane/paneZoneAt';
 export { paneLeavesOf } from './pane/paneLeavesOf';
 export { paneInsertBeside } from './pane/paneInsertBeside';

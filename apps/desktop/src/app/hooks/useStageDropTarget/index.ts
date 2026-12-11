@@ -6,6 +6,7 @@ import { selectStageTree } from '../../../shared/navigation/selectStageTree';
 import { dropOnStage } from '../../components/MainRegion/stage/dropOnStage';
 import { stageCellBoxesOf } from '../../components/MainRegion/stage/stageCellBoxesOf';
 import { stageJudgementOf } from '../../components/MainRegion/stage/stageJudgementOf';
+import { stageLandingOf } from '../../components/MainRegion/stage/stageLandingOf';
 
 type Params = {
   readonly rootRef: RefObject<HTMLElement | null>;
@@ -42,9 +43,33 @@ export const useStageDropTarget = ({ rootRef }: Params): void => {
               height: box?.height ?? 0,
             });
           },
-          onDrop: ({ id, zone }) => {
-            void dropOnStage({ request: { id, zone } });
+          landing: ({ id, zone }) => {
+            const state = useAppStore.getState();
+            const surfaces = rootRef.current?.querySelector('[data-stage-surfaces]');
+            const box = surfaces?.getBoundingClientRect();
+            return box === undefined
+              ? null
+              : stageLandingOf({
+                  tree: selectStageTree({ state }),
+                  anchorId: state.currentSessionId,
+                  draggedId: id,
+                  zone,
+                  origin: { x: box.x, y: box.y },
+                  width: box.width,
+                  height: box.height,
+                });
           },
+          element: ({ id }) =>
+            Array.from(
+              rootRef.current?.querySelectorAll<HTMLElement>(
+                '[data-pane-cell], [data-pane-solo]',
+              ) ?? [],
+            ).find(
+              (candidate) =>
+                candidate.getAttribute('data-pane-cell') === id ||
+                candidate.getAttribute('data-pane-solo') === id,
+            ) ?? null,
+          onDrop: ({ id, zone }) => dropOnStage({ request: { id, zone } }),
         },
       }),
     [rootRef],

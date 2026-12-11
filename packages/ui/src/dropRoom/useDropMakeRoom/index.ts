@@ -1,0 +1,102 @@
+import { useEffect, useRef } from 'react';
+import { DURATION_BASE_MS } from '../../motionTimings';
+import { prefersReducedMotion } from '../../prefersReducedMotion';
+import type { DropRoom } from '../dropRoomOf';
+import { dropRoomStyleOf, type DropRoomStyle } from '../dropRoomStyleOf';
+
+type FindParams = {
+  readonly id: string;
+};
+
+type Params = {
+  readonly rooms: ReadonlyArray<DropRoom>;
+  readonly find: (params: FindParams) => HTMLElement | null;
+  readonly isInstantRelease: boolean;
+};
+
+type Entry = {
+  readonly transform: string;
+  readonly width: string;
+  readonly height: string;
+  readonly transition: string;
+  applied: DropRoomStyle | null;
+};
+
+type PutBackParams = {
+  readonly element: HTMLElement;
+  readonly entry: Entry;
+  readonly isInstant: boolean;
+};
+
+const putBack = ({ element, entry, isInstant }: PutBackParams): void => {
+  const { applied } = entry;
+  element.style.transform = entry.transform;
+  if (applied !== null && element.style.width === applied.width) {
+    element.style.width = entry.width;
+  }
+  if (applied !== null && element.style.height === applied.height) {
+    element.style.height = entry.height;
+  }
+  if (isInstant || prefersReducedMotion()) {
+    element.style.transition = entry.transition;
+    return;
+  }
+  window.setTimeout(() => {
+    element.style.transition = entry.transition;
+  }, DURATION_BASE_MS);
+};
+
+export const useDropMakeRoom = ({ rooms, find, isInstantRelease }: Params): void => {
+  const entries = useRef(new Map<HTMLElement, Entry>());
+  const latest = useRef({ isInstantRelease });
+  latest.current = { isInstantRelease };
+
+  useEffect(() => {
+    const kept = entries.current;
+    const wanted = new Map<HTMLElement, DropRoom>();
+    rooms.forEach((room) => {
+      const element = find({ id: room.id });
+      if (element !== null) {
+        wanted.set(element, room);
+      }
+    });
+    kept.forEach((entry, element) => {
+      if (!wanted.has(element)) {
+        putBack({ element, entry, isInstant: latest.current.isInstantRelease });
+        kept.delete(element);
+      }
+    });
+    wanted.forEach((room, element) => {
+      const entry: Entry = kept.get(element) ?? {
+        transform: element.style.transform,
+        width: element.style.width,
+        height: element.style.height,
+        transition: element.style.transition,
+        applied: null,
+      };
+      if (!kept.has(element)) {
+        element.style.transition = 'none';
+        element.style.width = `${room.from.width}px`;
+        element.style.height = `${room.from.height}px`;
+        void element.offsetWidth;
+      }
+      const style = dropRoomStyleOf({ room, isAnimated: !prefersReducedMotion() });
+      element.style.transition = style.transition;
+      element.style.transform = style.transform;
+      element.style.width = style.width;
+      element.style.height = style.height;
+      entry.applied = style;
+      kept.set(element, entry);
+    });
+  }, [rooms, find]);
+
+  useEffect(() => {
+    const kept = entries.current;
+    return () => {
+      kept.forEach((entry, element) => {
+        putBack({ element, entry, isInstant: latest.current.isInstantRelease });
+      });
+      kept.clear();
+    };
+  }, []);
+};
