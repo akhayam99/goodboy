@@ -56,16 +56,6 @@ describe('the window dock scenes', () => {
     }
   });
 
-  it('shows the scripts of every project on the Board, with no session open', async () => {
-    const Scene = WINDOW_DOCK_SCENES['window-dock-board-scripts'];
-    render(<Scene />);
-
-    await screen.findByRole('region', { name: 'payments-api' });
-    screen.getByRole('region', { name: 'notify-relay' });
-    screen.getByRole('region', { name: 'ledger-core' });
-    expect(useAppStore.getState().drawer).toMatchObject({ kind: 'scripts', sessionId: null });
-  });
-
   it('counts the shell of another session under the Terminal on the Board', async () => {
     const Scene = WINDOW_DOCK_SCENES['window-dock-board-terminal'];
     render(<Scene />);

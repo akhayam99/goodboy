@@ -127,6 +127,7 @@ const FOLDED_DRAWER_LENSES: ReadonlyMap<string, string | null> = new Map<string,
   ['spawned', 'workflows'],
   ['session-log', null],
   ['question', null],
+  ['scripts', null],
 ]);
 
 type DrawerBlob = ExpectedBlob & {

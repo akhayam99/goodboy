@@ -17,7 +17,6 @@ export const SHORTCUT_SCOPE_LABEL: Readonly<Record<ShortcutScope, string>> = {
   overview: 'On a session overview',
   row: 'On a focused row',
   activityRow: 'On an activity row',
-  scripts: 'On the Scripts page',
   calendarPage: 'On the Calendar page',
   workspace: 'With a workspace open',
   codeSession: 'In a session with a branch',

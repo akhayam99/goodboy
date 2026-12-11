@@ -22,7 +22,6 @@ import { ObjectMenuProvider } from '../../features/actions/components/ObjectMenu
 import { StageBoardCard } from '../../features/workspace/components/StageBoard/StageBoardCard';
 import type { BoardNavigation } from '../../features/workspace/components/StageBoard/useBoardNavigation';
 import { FileHeader } from '../../features/diff/components/DiffView/FileHeader';
-import { ScriptRow } from '../../features/scripts/components/ScriptRow';
 import { RecordHeader } from '../../shared/components/StudioDetail/RecordHeader';
 import { ArtifactShellHeader } from '../../features/artifacts/components/ArtifactShell/ArtifactShellHeader';
 import { artifactHeaderOmitOf } from '../../features/artifacts/components/ArtifactShell/artifactHeaderOmitOf';
@@ -37,7 +36,6 @@ import { ToastProvider } from '../../shared/components/Toast';
 import { ObjectMenuArea } from '../../features/actions/components/ObjectMenuArea';
 import { ObjectOverflowMenu } from '../../features/actions/components/ObjectOverflowMenu';
 import type { ObjectTarget } from '../../features/actions/types';
-import type { RunnableScript } from '../../features/scripts/buildSessionScripts';
 import {
   AGENT,
   FIXTURE_NOW,
@@ -215,56 +213,6 @@ describe('every ⋯ menu and its right click list the same actions in the same o
     expect(screen.queryByRole('button', { name: /More actions for/ })).toBeNull();
     fireEvent.contextMenu(header);
     expect(menuLabels()).toEqual(['Open in editor', 'Show whole file', 'Copy path']);
-  });
-
-  it('script row', async () => {
-    const script = {
-      key: 'ledger-core:dev',
-      name: 'dev',
-      body: 'vite --port 3000',
-      invocation: 'pnpm run dev',
-      source: 'package.json',
-      category: 'dev',
-      relDir: '',
-      manager: 'pnpm',
-      packageName: 'ledger-core',
-      savedId: null,
-    } as unknown as RunnableScript;
-    withMenus(
-      <ScriptRow
-        script={script}
-        record={null}
-        now={0}
-        isSelected={false}
-        expectedPort={null}
-        portHolder={null}
-        facts={null}
-        blockedReason={null}
-        onOpen={vi.fn()}
-        onRun={vi.fn()}
-        onStop={vi.fn()}
-        target={{
-          kind: 'script',
-          facts: {
-            name: 'dev',
-            command: 'pnpm run dev',
-            isRunning: false,
-            runBlockedReason: null,
-            onShowOutput: vi.fn(),
-            onRun: vi.fn(),
-            onStop: vi.fn(),
-            onEdit: null,
-            onDuplicate: null,
-            onSaveAs: vi.fn(),
-            onDelete: null,
-            pin: { isPinned: false, onToggle: vi.fn() },
-          },
-        }}
-      />,
-    );
-    expect(screen.queryByRole('button', { name: 'More for dev' })).toBeNull();
-    fireEvent.contextMenu(screen.getByRole('button', { name: 'Show dev output' }));
-    expect(menuLabels()).toEqual(['Show output', 'Run', 'Pin', 'Save as script', 'Copy command']);
   });
 
   it('artifact viewer header: the right click lists every action, the ⋯ the same minus what the page already shows, in registry order', async () => {

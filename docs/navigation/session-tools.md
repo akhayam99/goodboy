@@ -1,6 +1,6 @@
-# The session tools and the Scripts pane
+# The session tools and the Run menu
 
-> **Read this when** you change the tools in the footer bar (Terminal, Browser, Scripts, Ports, Ask), a tool's state or signal, or the Scripts pane. **Not for** the terminal itself ([terminal.md](terminal.md)), the drawer geometry ([right-drawer.md](right-drawer.md)), the grid of open tools ([dock-grid.md](dock-grid.md)) or the Browser pane ([browser.md](../browser.md#the-pane)).
+> **Read this when** you change the tools in the footer bar (Terminal, Browser, Ports, Ask), a tool's state or signal, or the Run menu of the terminal. **Not for** the terminal itself ([terminal.md](terminal.md)), the drawer geometry ([right-drawer.md](right-drawer.md)), the grid of open tools ([dock-grid.md](dock-grid.md)) or the Browser pane ([browser.md](../browser.md#the-pane)).
 
 ## The tools in the footer bar
 
@@ -14,9 +14,9 @@ tooltips open upward and their captions follow the footer's own `@container/foot
 
 - Nothing sits at the window's right edge any more: panels open at the edge of the
   page, and the drawer edge host stays empty ([right-drawer.md](right-drawer.md#the-rail-is-the-anchor)).
-- It holds Terminal, Browser, Scripts, Ports and Ask, in that order: what runs on
+- It holds Terminal, Browser, Ports and Ask, in that order: what runs on
   the Mac first, then the question (`RAIL_TOOLS`, each with its pane id, its one
-  sentence `meaning` and optional shortcut), with no heading. All five stay visible on every
+  sentence `meaning` and optional shortcut), with no heading. All four stay visible on every
   workspace page and belong to the window: a tool open on Home stays open in a
   session and back ([dock-grid.md](dock-grid.md#the-grid-saved-on-the-session)). Ask is Chat in
   the panel and shares its list: with no session it asks about the workspace and the
@@ -84,21 +84,20 @@ tooltips open upward and their captions follow the footer's own `@container/foot
   ([terminal.md](terminal.md#terminal-opens-in-the-right-dock)): on a session page on
   the session's terminal or tabs, elsewhere on the workspace's (for Browser, the
   first session that holds a tab, with an empty state when there is none).
-- **No tool has a page.** Terminal, Browser, Ports, Scripts and Ask open only as panes. A pane is made
+- **No tool has a page.** Terminal, Browser, Ports and Ask open only as panes. A pane is made
   larger with **Maximize** in its head and put back with **Restore**
   ([dock-grid.md](dock-grid.md#panel-heads-and-moving-panels)). An Ask thread is listed in Chat; the
   Ask head has no button for it.
 - **Browser** opens a page beside the work (kind `browser`, `features/browser/`):
   the session's tabs and the project pins in a reader tier pane
   ([browser.md](../browser.md#the-pane)).
-- **Scripts and Ask are dock tools.** `toggleRailTool` names the session when there
-  is one; `DrawerHost` renders `ScriptsPanel` and `AskPane` in a `DrawerFrame` grid
-  cell. With no session Scripts lists the scripts of every project of the workspace,
-  grouped by project (`WorkspaceScriptsDrawer`), and `Run` opens a shell on the
-  project folder with the command typed (`runWorkspaceScript`). The Scripts chord
-  (`togglePane`), the palette's Open Scripts, toasts and stored notifications
-  (`open-lens` scripts, through `openToolPane`) open the Scripts panel, never a
-  terminal.
+- **Ask is a dock tool.** `toggleRailTool` names the session when there is one;
+  `DrawerHost` renders `AskPane` in a `DrawerFrame` grid cell.
+- **Scripts have no tool.** They live in the Run menu of the terminal head
+  (`TerminalRunMenu`), opened with its button or with ⌘⌥S (`terminal.run`, through
+  `requestRunMenu`, which also opens the terminal when it is closed). The palette's
+  Run a script (`mount.scripts`) and the stored `open-lens` notification open the
+  Terminal.
 - **Ask** opens the session's Ask panel (`openAsk` and `closeAsk` name the session);
   a second press closes it. It stays while the tabs change. ⌘L (`ask.open`) opens it
   and focuses its box; Close or Esc hides it. Ask keeps its conversation and starts
@@ -127,99 +126,43 @@ tooltips open upward and their captions follow the footer's own `@container/foot
 - **A saved level 2 lands on its page.** A window saved on a run or on the Auto
   level opens that page with no panel (`withoutRemovedPages` drops `sidebar-level`);
   a tool it had open stays. The drawer belongs to the window's store.
-- `withoutRemovedPages` sends a stored `explore` or `scripts` page to the Overview
-  with that pane open, and drops a stored `terminal` page.
+- `withoutRemovedPages` sends a stored `explore` page to the Overview with that pane
+  open, and a stored `scripts` or `terminal` page to the Overview with nothing open.
 
-## The Scripts pane
+## The Run menu
 
-A toolbar (a `Filter scripts` field from nine rows on, which `/` focuses, and an
-icon `New script`) over one list grouped by mount, project plus branch, from
-`useSessionScripts`. The session has no scripts section of its own: `$` launches
-([palette.md](palette.md#scripts-with-)), the Now chip watches.
+One popover on the terminal head (`TerminalRunMenu`, rows from `runMenuGroupsOf`,
+the state from `useRunMenuGroups`). It reads the scripts of the terminal's mount
+through `buildSessionScripts`, so saved and manifest scripts show together.
 
-### Groups and packages
+- Groups: **Pinned** first, in the order of the pins, then one group per source and
+  folder (`package.json`, `Makefile`, `justfile`, `Cargo.toml`, `pyproject.toml`,
+  `composer.json`, **Saved commands**). A script shows once: pinned ones leave their
+  source group.
+- A row shows a state glyph (running, passed, failed), the name, the invocation, and
+  the last result in words (`describeLastRun`). **Run** or **Stop**, and **Pin** or
+  **Unpin**, sit on its right edge. A service that runs shows **Stop**, which sends
+  Ctrl-C to its terminal (`stopTerminalRun`).
+- The search field filters by name and invocation. Keys: Up and Down move, Enter
+  runs, **/** focuses the search, **P** pins, **X** stops, **R** runs. **Run all
+  services** starts the services of the group that are not running. **Save a
+  command** opens the inline `ScriptEditor`.
+- **Run** goes through `startScriptRun`: it opens a shell in the mount's worktree,
+  types the command, and records the run in `recordTerminalScriptRun`. A command
+  typed by hand is recorded too (`typedCommandTrackerOf`).
+- History is the in-memory `terminalRuns` and `scriptRuns`. It resets when the app
+  quits, as the Scripts pane did.
 
-- A project mounted twice is two groups, its saved scripts in both; you pick where a
-  script runs by picking its group. A header collapses its group, kept per workspace
-  (`goodboy:scripts-groups-collapsed:v1:<workspaceId>`). Branch names that share a
-  prefix cut in the middle and keep their last 12 characters (`midTruncate`,
-  `MidTruncate`).
-- **Start all services** sits on the mount header, and its one ghost refresh on the
-  rows' right edge.
-- Inside a group: the project (the header), then Saved (when a script is saved) or
-  a package, then the row.
-- With several manifest packages (a pnpm, yarn or npm workspace, or package.json
-  beside composer.json), Saved is its own `ScriptSavedSection` (`Saved N`) above one
-  `ScriptPackageSection` per package: a `Package` glyph, the manifest name, the
-  folder in mono (none for root), the script count, and an info `N running` badge
-  while something runs. With one package, rows stay flat.
-- Root first, then workspace packages by folder, then composer. The filter matches
-  the package name, the folder and a script's body.
-- Each package section has its own chevron. Beyond six packages they start closed,
-  except the root, one with a script running or run today, and any a live filter
-  matches (a filter always opens its matches). The state you pick is kept per
-  workspace and package (`goodboy:scripts-packages-collapsed:v1:<workspaceId>`).
-
-### Rows
-
-Services first (category `dev`, or a script named `start`, `serve`, `watch` or
-`preview`, by `isService`), then Commands, with no band labels, on one grid. Every
-row is the same `ScriptRow`:
-
-- a category node; the name, its tooltip naming the invocation (`Runs yarn workspace
-@northwind/web run dev`); the script's **body** (`vite --port 3000`, not `yarn run
-dev`, since the invocation made every `dev` row look alike);
-- Source, hidden inside a Saved or package section and shown as
-  `Saved`/`package.json`/`composer.json` only in a flat list;
-- Last run in glyph and word;
-- one right edge: Pin, Run and a `…` menu (saved: Edit, Duplicate, Delete with an
-  inline confirm; manifest: Save as script, Copy command, both with the invocation),
-  visible at rest, with Stop while the script runs.
-
-- A running service shows its last output line, its uptime (CPU and memory in the
-  tooltip, from the monitor snapshot for the run's pid, polled only while the lens is
-  open) and its port as a link once a listener owned by the run exists. An idle one
-  shows its expected port, or `:5005 in use` in warning when another worktree holds
-  it. A task row shows a result glyph, duration and age in gray, and a failure's last
-  line.
-- **Open in terminal** in the row menu runs `openScriptInTerminal` in that mount's
-  worktree with the command prefilled; **Pin**, **Restart** and the rest are on right
-  click.
-- A row click opens its output in the `scriptRun` drawer
-  ([drawer-kinds.md](drawer-kinds.md#script-output)) and selects the row.
-- New script and Edit open the same inline `ScriptEditor` card, at the top of the
-  active mount's group or in place of the row.
-- "Save as script" from a workspace package writes a command that still runs in that
-  package from the project root, where saved scripts run (`workspaceInvocation`:
-  `yarn workspace <pkg> run <name>`, `pnpm --filter <pkg> run <name>`, `npm run
-<name> --workspace <dir>`, `bun run --filter <pkg> <name>`, `composer run-script
-<name> -d <dir>`).
-- Saved scripts of workspace projects not in the session are named in one line
-  under the groups.
-
-### Pins and suggestions
+### Pins
 
 A pin belongs to the project, not the worktree: its id is the source, the folder and
 the name (`scriptPinId`, a saved script by its id), stored as a JSON list in the app
 setting `scripts.pinned.<projectId>` (`toggleScriptPin`, loaded by `loadScriptPins`
-through `useScriptPins`).
+through `useScriptPins`). The palette lists pinned scripts under `$` with the project
+name (`scriptPinEntries`, run through `runPinnedScript`).
 
-- A pinned script shows once: in the `Pinned` strip at the top only when the session
-  has several projects (a click runs it in its group's worktree), else in the rows.
-  The palette lists pinned scripts under `$` with the project name
-  (`scriptPinEntries`, run through `runPinnedScript`).
-- A project with nothing pinned shows a dimmed **Suggested** band (its root `dev`,
-  `build`, `test`, `lint` and `typecheck`, first match each), each row with **Run**
-  and a quiet **Pin**. A Run leaves its result on the row, a running row swaps Run
-  for **Stop** and opens its output, and a row with a result stays after another
-  script is pinned.
-- A project with no pinned or saved script reads `No scripts in <project>` with an
-  inline `Pin a script` (`ScriptPinPicker`, listing its manifest scripts; a pin adds
-  the row) and `New script`, never a trip to Settings.
-- On the workspace Projects page a project's open editor card ends with a `Scripts`
-  field (`ProjectScriptsField`, `Scripts · N pinned`) where the other scripts are
-  pinned. It reads the folder when the card opens (`loadProjectRootScripts`, kept in
-  memory by root path), says `On <base>` and where a pin shows, and lists the scripts
-  with the same pin. A package label shows only with several packages; a project
-  with no package.json or composer.json says so; a failed scan is an inline `Notice`
-  with `Retry`. The row stays 32px with no scripts control.
+On the workspace Projects page a project's open editor card ends with a `Scripts`
+field (`ProjectScriptsField`, `Scripts · N pinned`) where the other scripts are
+pinned. It reads the folder when the card opens (`loadProjectRootScripts`, kept in
+memory by root path), says `On <base>` and where a pin shows, and lists the scripts
+with the same pin. A failed scan is an inline `Notice` with `Retry`.

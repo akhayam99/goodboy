@@ -19,16 +19,16 @@ const scrimOf = (): HTMLElement | null =>
 
 export const DRAWER_ROWS: ReadonlyArray<Row> = [
   {
-    name: 'scripts over a narrow page: the Scripts chord opens it with the page still live, a page click leaves it open, Close closes it and focus leaves the panel',
-    covers: ['key:lens.scripts'],
+    name: 'terminal over a narrow page: the Terminal chord opens it with the page still live, a page click leaves it open, Close closes it and focus leaves the panel',
+    covers: ['key:terminal.studio'],
     open: async () => {
       const tool = await toolButton();
       tool.focus();
       expect(document.activeElement).toBe(tool);
-      pressShortcut({ id: 'lens.scripts' });
+      pressShortcut({ id: 'terminal.studio' });
       await settle();
       await waitFor(() => {
-        expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('scripts');
+        expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('terminal');
         expect(sidePanel().getAttribute('data-drawer-mode')).toBe('overlay');
       }, WAIT);
       expect(scrimOf()).toBeNull();
@@ -37,14 +37,14 @@ export const DRAWER_ROWS: ReadonlyArray<Row> = [
     lands: async () => {
       fireEvent.click(pageUnderDrawer());
       await settle();
-      expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('scripts');
+      expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('terminal');
       const card = sidePanel().querySelector<HTMLElement>('[data-drawer-card]');
       if (card === null) {
-        throw new Error('the scripts card is on screen');
+        throw new Error('the terminal card is on screen');
       }
       const [close] = within(card).getAllByRole('button', { name: 'Close' });
       if (close === undefined) {
-        throw new Error('the scripts card has a Close button');
+        throw new Error('the terminal card has a Close button');
       }
       fireEvent.click(close);
       await settle();

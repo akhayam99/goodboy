@@ -180,7 +180,7 @@ describe('rebinding a shortcut on the Shortcuts page', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('already runs');
-    expect(alert.textContent).toContain(SHORTCUTS['lens.scripts'].label);
+    expect(alert.textContent).toContain(SHORTCUTS['terminal.run'].label);
     expect(savedOverrides()).toBeUndefined();
     expect(shortcutGlyphs('lens.plans')).toBe('⌘⌥P');
     expect(recorderField().getAttribute('aria-invalid')).toBe('true');

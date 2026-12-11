@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brandId, type SessionId } from '@goodboy/types';
+import { brandId, type MountId, type SessionId } from '@goodboy/types';
 import type { TerminalTabId } from '../../../../shared/types/terminal';
 import { gridAfterOpen } from '../gridAfterOpen';
 import { shellPanelsOf } from '../shellPanelsOf';
@@ -18,14 +18,18 @@ const TERMINAL: OpenDrawer = {
 };
 const BROWSER: OpenDrawer = { kind: 'browser', sessionId: null, payload: null };
 const MONITOR: OpenDrawer = { kind: 'monitoring', sessionId: null, payload: null };
-const SCRIPTS: OpenDrawer = { kind: 'scripts', sessionId: SESSION, payload: null };
+const SCRIPTS: OpenDrawer = {
+  kind: 'pull-request',
+  sessionId: SESSION,
+  payload: { mountId: brandId<MountId>({ value: 'mount-1' }) },
+};
 const ASK: OpenDrawer = { kind: 'ask', sessionId: SESSION, payload: null };
 
 const MERGED: DrawerGrid = {
   ...EMPTY_DRAWER_GRID,
   columns: [[TERMINAL, SCRIPTS, ASK], [BROWSER]],
-  used: ['browser', 'terminal', 'scripts', 'ask'],
-  tabs: { terminal: { keys: ['terminal', 'scripts', 'ask'], active: 'scripts' } },
+  used: ['browser', 'terminal', 'pull-request', 'ask'],
+  tabs: { terminal: { keys: ['terminal', 'pull-request', 'ask'], active: 'pull-request' } },
 };
 
 const kindsOf = ({ grid }: { readonly grid: DrawerGrid }) =>
@@ -39,9 +43,9 @@ describe('the tab lists of the dock grid', () => {
       ['terminal'],
       ['browser'],
     ]);
-    expect(layout.hidden.map((panel) => panel.kind)).toEqual(['scripts', 'ask']);
+    expect(layout.hidden.map((panel) => panel.kind)).toEqual(['pull-request', 'ask']);
     expect(tabGroupsOf({ tabs: MERGED.tabs })).toEqual({
-      terminal: ['terminal', 'scripts', 'ask'],
+      terminal: ['terminal', 'pull-request', 'ask'],
     });
   });
 
@@ -50,13 +54,13 @@ describe('the tab lists of the dock grid', () => {
       grid: MERGED,
       layout: {
         columns: [['browser'], ['terminal']],
-        groups: { terminal: ['terminal', 'scripts', 'ask'] },
+        groups: { terminal: ['terminal', 'pull-request', 'ask'] },
       },
       active: null,
     });
 
-    expect(kindsOf({ grid: next })).toEqual([['browser'], ['terminal', 'scripts', 'ask']]);
-    expect(next.tabs?.terminal?.active).toBe('scripts');
+    expect(kindsOf({ grid: next })).toEqual([['browser'], ['terminal', 'pull-request', 'ask']]);
+    expect(next.tabs?.terminal?.active).toBe('pull-request');
   });
 
   it('keeps no tab list for a cell with one tab', () => {
@@ -72,16 +76,20 @@ describe('the tab lists of the dock grid', () => {
   it('closes a member and keeps the rest of the cell', () => {
     const next = gridWithout({ grid: MERGED, kinds: ['ask'] });
 
-    expect(next.tabs).toEqual({ terminal: { keys: ['terminal', 'scripts'], active: 'scripts' } });
+    expect(next.tabs).toEqual({
+      terminal: { keys: ['terminal', 'pull-request'], active: 'pull-request' },
+    });
   });
 
   it('hands the cell to the next tab when the lead closes, and drops a list of one', () => {
     const handed = gridWithout({ grid: MERGED, kinds: ['terminal'] });
     const plain = gridWithout({ grid: handed, kinds: ['ask'] });
 
-    expect(handed.tabs).toEqual({ scripts: { keys: ['scripts', 'ask'], active: 'scripts' } });
+    expect(handed.tabs).toEqual({
+      'pull-request': { keys: ['pull-request', 'ask'], active: 'pull-request' },
+    });
     expect(layoutOf({ columns: handed.columns, tabs: handed.tabs }).columns.flat()[0]?.kind).toBe(
-      'scripts',
+      'pull-request',
     );
     expect(plain.tabs).toBeUndefined();
   });
@@ -90,7 +98,7 @@ describe('the tab lists of the dock grid', () => {
     const next = gridAfterOpen({ grid: MERGED, entry: MONITOR });
 
     expect(kindsOf({ grid: next })).toEqual([
-      ['terminal', 'scripts', 'ask'],
+      ['terminal', 'pull-request', 'ask'],
       ['browser'],
       ['monitoring'],
     ]);

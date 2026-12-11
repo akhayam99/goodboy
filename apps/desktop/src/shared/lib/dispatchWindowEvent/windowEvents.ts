@@ -32,6 +32,7 @@ export type WindowEventDetails = {
   readonly 'goodboy:open-model-picker': undefined;
   readonly 'goodboy:open-effort-picker': undefined;
   readonly 'goodboy:open-permission-picker': undefined;
+  readonly 'goodboy:open-run-menu': undefined;
   readonly 'goodboy:workflow-step-started': Payload;
   readonly 'goodboy:script-ended': Payload;
   readonly 'goodboy:onboarding-progress': undefined;

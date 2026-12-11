@@ -61,12 +61,9 @@ arrow for it. A tool beside a reader stays on screen with it
 - Close keys read `selectDrawerPanel`, null under a studio unless a workspace tool
   shows beside it, and the history entry keeps the drawer. A workspace switch
   empties the slot.
-- Esc, the list keys and the Scripts run and stop keys are suspended inside a parked
-  drawer (`useIsDrawerParked`), so a hidden list never moves or runs a script. After
+- Esc and the list keys are suspended inside a parked
+  drawer (`useIsDrawerParked`), so a hidden list never moves. After
   the trip the drawer's inner step (a plan in Ask) answers first again.
-- A drawer's own key (⌘⌥S) on a page leaves it and every page stacked under it and
-  shows that drawer; it never closes a parked one, and an overlay drawer takes focus
-  back.
 
 ### Closing the top of the slot
 

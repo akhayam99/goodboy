@@ -90,26 +90,6 @@ describe('the rest of a reload', () => {
     expect(store.getState().currentSessionId).toBe(ARCHIVED);
   });
 
-  it('keeps the project the Scripts panel was opened for across a reload', async () => {
-    const PROJECT = brandId<ProjectId>({ value: 'project-ledger-core' });
-    const before = restoreTestStore();
-    before.getState().navigate({ to: sessionPlace({ sessionId: S1 }) });
-    before
-      .getState()
-      .openDrawer({ kind: 'scripts', sessionId: S1, payload: { projectId: PROJECT } });
-    const saved = parseLocation({
-      value: JSON.parse(JSON.stringify(captureWindowLocation({ state: before.getState() }))),
-    });
-
-    const after = restoreTestStore();
-    await after.getState().restoreLocation({ location: saved! });
-
-    expect(after.getState().drawer).toMatchObject({
-      kind: 'scripts',
-      payload: { projectId: PROJECT },
-    });
-  });
-
   it.each([{ kind: 'calendar' }, { kind: 'yourList' }, { kind: 'calendarMeeting' }] as const)(
     'comes back to the $kind studio after a reload and Back returns to the page',
     async (studio) => {

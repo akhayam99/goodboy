@@ -1,11 +1,9 @@
 import type { SessionId } from '@goodboy/types';
-import { useAppStore } from '../../../store';
-import { sessionPlace } from '../../../store/slices/navigation/place';
 import { PLACE_ROWS } from '../../../store/slices/navigation/placeRows';
 import { openLens } from '../openLens';
 import { openPlaceRows } from '../openPlaceRows';
 
-export type ToolPaneDestination = 'explore' | 'scripts' | 'spawned';
+export type ToolPaneDestination = 'explore' | 'spawned';
 
 type Params = {
   readonly sessionId: SessionId;
@@ -20,14 +18,6 @@ export const openToolPane = ({ sessionId, pane }: Params): void => {
     case 'spawned':
       openLens({ sessionId, lens: 'workflows' });
       return;
-    case 'scripts': {
-      const state = useAppStore.getState();
-      if (state.currentSessionId !== sessionId) {
-        state.navigate({ to: sessionPlace({ sessionId }) });
-      }
-      useAppStore.getState().openDrawer({ kind: 'scripts', sessionId, payload: null });
-      return;
-    }
     default: {
       const exhaustive: never = pane;
       return exhaustive;

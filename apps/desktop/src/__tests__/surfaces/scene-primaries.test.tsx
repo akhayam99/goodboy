@@ -35,13 +35,11 @@ const CURATED = [
   'session-states',
   'plan-drawer-waiting',
   'artifact-states',
-  'scripts-lens',
   'session-ask',
   'header-overview-overflow',
   'header-agent',
   'header-artifact-details',
   'header-branch-push-confirm',
-  'header-scripts',
 ] as const;
 
 const ALLOW: Readonly<Record<string, number>> = allowed;

@@ -172,8 +172,8 @@ first time `$` is typed.
 A palette script runs on `resolveScriptMount`, first match wins: the mount the
 caller names; `selectPlaceMount` (the branch page in `diffMountPath`, the selected
 agent's or run's mount); the project's only attached mount; else a second step lists
-the candidates, the latest run's mount first. The terminal chord and Ctrl+`open on`selectPlaceMount` before the remembered scope. The Scripts pane lists the same set
-([session-tools.md](session-tools.md#the-scripts-pane)).
+the candidates, the latest run's mount first. The terminal chord and Ctrl+`open on`selectPlaceMount` before the remembered scope. The Run menu lists the same set
+([session-tools.md](session-tools.md#the-run-menu)).
 
 ## Search (⇧⌘F)
 

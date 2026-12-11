@@ -239,7 +239,7 @@ Find any session, message, plan or action, and reach it from the keyboard. The p
 
 [More on search and navigation](docs/features/search.md)
 
-<a id="terminal"></a><a id="keyboard-shortcuts-back-and-forward"></a><a id="script-drawer"></a><a id="open-in-editor"></a><a id="explore"></a><a id="browser"></a>
+<a id="terminal"></a><a id="keyboard-shortcuts-back-and-forward"></a><a id="run-a-script"></a><a id="open-in-editor"></a><a id="explore"></a><a id="browser"></a>
 
 ## Keyboard and terminal
 

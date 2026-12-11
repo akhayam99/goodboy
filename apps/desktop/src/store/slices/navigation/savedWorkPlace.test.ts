@@ -67,7 +67,7 @@ const storedWork: Location = JSON.parse(
     workspaceId: WS,
     place: sessionPlace({ sessionId: S1 }),
     studio: { kind: 'work', filter: 'needsYou' },
-    focus: { ...EMPTY_FOCUS, drawer: { kind: 'scripts', sessionId: S1, payload: null } },
+    focus: { ...EMPTY_FOCUS, drawer: { kind: 'monitoring', sessionId: S1, payload: null } },
   }),
 );
 

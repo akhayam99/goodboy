@@ -18,21 +18,21 @@ const escapeInSearch = async (): Promise<void> => {
   await settle();
 };
 
-const openScriptsThenPalette = async (): Promise<void> => {
+const openTerminalThenPalette = async (): Promise<void> => {
   const tool = await toolButton();
   tool.focus();
-  pressShortcut({ id: 'lens.scripts' });
+  pressShortcut({ id: 'terminal.studio' });
   await settle();
   await waitFor(() => {
-    expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('scripts');
+    expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('terminal');
   }, WAIT);
   pressShortcut({ id: 'palette.open' });
   await settle();
   await searchInput();
 };
 
-const expectScriptsStillOpen = (): void => {
-  expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('scripts');
+const expectTerminalStillOpen = (): void => {
+  expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('terminal');
   expect(sidePanel().getAttribute('data-drawer-mode')).not.toBe('closed');
 };
 
@@ -44,20 +44,20 @@ const expectPaletteGone = async (): Promise<void> => {
 
 export const LAYERS_ROWS: ReadonlyArray<Row> = [
   {
-    name: 'scripts under the palette: Esc in the search box closes only the palette',
-    covers: ['key:lens.scripts', 'key:palette.open', 'layers:palette-over-ask'],
-    open: openScriptsThenPalette,
+    name: 'terminal under the palette: Esc in the search box closes only the palette',
+    covers: ['key:terminal.studio', 'key:palette.open', 'layers:palette-over-ask'],
+    open: openTerminalThenPalette,
     lands: async () => {
       await escapeInSearch();
       await expectPaletteGone();
-      expectScriptsStillOpen();
+      expectTerminalStillOpen();
     },
   },
   {
-    name: 'scripts under the palette: focus after Esc is on the page body today, not the panel',
+    name: 'terminal under the palette: focus after Esc is on the page body today, not the panel',
     covers: ['layers:palette-focus-return'],
     open: async () => {
-      await openScriptsThenPalette();
+      await openTerminalThenPalette();
       const [option] = await screen.findAllByRole('option', {}, WAIT);
       expect(option).toBeDefined();
       fireEvent.mouseEnter(option ?? document.body);
@@ -66,16 +66,16 @@ export const LAYERS_ROWS: ReadonlyArray<Row> = [
       await expectPaletteGone();
     },
     lands: async () => {
-      expectScriptsStillOpen();
+      expectTerminalStillOpen();
       expect(document.activeElement).toBe(document.body);
       expect(sidePanel().contains(document.activeElement)).toBe(false);
     },
   },
   {
-    name: 'scripts under the palette: a second Esc closes the drawer',
+    name: 'terminal under the palette: a second Esc closes the drawer',
     covers: ['layers:esc-twice'],
     open: async () => {
-      await openScriptsThenPalette();
+      await openTerminalThenPalette();
       await escapeInSearch();
       await expectPaletteGone();
     },

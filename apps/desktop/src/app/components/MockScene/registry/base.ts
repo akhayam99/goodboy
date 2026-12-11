@@ -78,7 +78,6 @@ import { TranscriptScene } from '../scenes/flow-audit/TranscriptScene';
 import { CommandPaletteScene } from '../scenes/flow-audit/CommandPaletteScene';
 import { SearchScene } from '../scenes/search/SearchScene';
 import {
-  ScriptsLensScene,
   ResolveQueueShellScene,
   ResolvePublishBlockedScene,
   ArtifactsLensShellScene,
@@ -145,7 +144,6 @@ import { RepoStatusScene } from '../scenes/features/RepoStatusScene';
 import { PaletteQueryScene } from '../scenes/features/PaletteQueryScene';
 import { PaletteStateScene } from '../scenes/features/PaletteStateScene';
 import { FeaturesReportSheetScene } from '../scenes/features/ReportSheetScene';
-import { FeaturesScriptDrawerScene } from '../scenes/features/ScriptDrawerScene';
 import { FeaturesComposerFigmaChipScene } from '../scenes/features/ComposerFigmaChipScene';
 import { FeaturesComposerFigmaErrorScene } from '../scenes/features/ComposerFigmaErrorScene';
 import { FeaturesComposerFigmaFieldScene } from '../scenes/features/ComposerFigmaFieldScene';
@@ -404,7 +402,6 @@ export const BASE_SCENES = {
   transcript: TranscriptScene,
   'command-palette': CommandPaletteScene,
   search: SearchScene,
-  'scripts-lens': ScriptsLensScene,
   'resolve-queue-shell': ResolveQueueShellScene,
   'resolve-publish-blocked': ResolvePublishBlockedScene,
   'artifacts-lens-shell': ArtifactsLensShellScene,
@@ -466,7 +463,6 @@ export const BASE_SCENES = {
   'palette-query': PaletteQueryScene,
   'palette-state': PaletteStateScene,
   'features-report-sheet': FeaturesReportSheetScene,
-  'features-script-drawer': FeaturesScriptDrawerScene,
   'features-composer-figma-chip': FeaturesComposerFigmaChipScene,
   'features-composer-figma-error': FeaturesComposerFigmaErrorScene,
   'features-composer-figma-field': FeaturesComposerFigmaFieldScene,

@@ -35,5 +35,5 @@ export const scriptEmptyHint = ({ groups, query, isReading }: Params): string =>
   if (isReading) {
     return `Reading scripts in ${projectNames({ groups: ready })}.`;
   }
-  return `No scripts in ${projectNames({ groups: ready })}. Pin a script from the Scripts page.`;
+  return `No scripts in ${projectNames({ groups: ready })}. Pin a script from the Run menu of the terminal.`;
 };

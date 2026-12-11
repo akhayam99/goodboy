@@ -80,7 +80,6 @@
   "apps/desktop/src/features/review/openReview.test.ts": 1,
   "apps/desktop/src/features/review/openReviewThread.test.ts": 1,
   "apps/desktop/src/features/scripts/components/ScriptRunDrawer/index.test.tsx": 1,
-  "apps/desktop/src/features/scripts/components/ScriptsPanel/index.test.tsx": 1,
   "apps/desktop/src/features/scripts/hooks/useRunningScripts/index.test.ts": 1,
   "apps/desktop/src/features/scripts/openRunningScript.test.ts": 1,
   "apps/desktop/src/features/session/components/AgentDetailPane/AgentFollowUps.test.tsx": 2,

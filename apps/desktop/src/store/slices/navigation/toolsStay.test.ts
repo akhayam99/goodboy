@@ -54,7 +54,7 @@ beforeEach(async () => {
 const state = () => store.getState();
 
 const TOOLS: ReadonlyArray<readonly [string, DrawerRequest]> = [
-  ['Scripts', { kind: 'scripts', sessionId: S1, payload: null }],
+  ['Monitoring', { kind: 'monitoring', sessionId: S1, payload: null }],
 ];
 
 describe('a tool stays open through every move', () => {
@@ -86,7 +86,7 @@ describe('a tool stays open through every move', () => {
   it('keeps the tool open on Back and on the Back row to a page that had none', () => {
     state().navigate({ to: sessionPlace({ sessionId: S1, lens: 'workflows' }) });
     state().navigate({ to: agentPlace({ sessionId: S1, agentId: AGENT }) });
-    const tool: DrawerRequest = { kind: 'scripts', sessionId: S1, payload: null };
+    const tool: DrawerRequest = { kind: 'monitoring', sessionId: S1, payload: null };
     state().openDrawer(tool);
     state().back();
     expect(state().drawer).toEqual(tool);
@@ -96,7 +96,7 @@ describe('a tool stays open through every move', () => {
   });
 
   it('closes a reader on a move and brings back the tool in its chip', () => {
-    const explore: DrawerRequest = { kind: 'scripts', sessionId: S1, payload: null };
+    const explore: DrawerRequest = { kind: 'monitoring', sessionId: S1, payload: null };
     state().openDrawer(explore);
     state().openDrawer({ kind: 'conversation', sessionId: S1, payload: { threadId: 't1' } });
 
@@ -107,7 +107,7 @@ describe('a tool stays open through every move', () => {
   });
 
   it('drops a reader from the chip on a move', () => {
-    const explore: DrawerRequest = { kind: 'scripts', sessionId: S1, payload: null };
+    const explore: DrawerRequest = { kind: 'monitoring', sessionId: S1, payload: null };
     state().openDrawer({ kind: 'conversation', sessionId: S1, payload: { threadId: 't1' } });
     state().openDrawer(explore);
 
@@ -118,7 +118,7 @@ describe('a tool stays open through every move', () => {
   });
 
   it('closes the reader and keeps the tool unchanged on another session', () => {
-    state().openDrawer({ kind: 'scripts', sessionId: S1, payload: null });
+    state().openDrawer({ kind: 'monitoring', sessionId: S1, payload: null });
     state().openDrawer({
       kind: 'conversation',
       sessionId: S1,
@@ -127,15 +127,15 @@ describe('a tool stays open through every move', () => {
 
     state().navigate({ to: sessionPlace({ sessionId: S2 }) });
 
-    expect(state().drawer).toEqual({ kind: 'scripts', sessionId: S1, payload: null });
+    expect(state().drawer).toEqual({ kind: 'monitoring', sessionId: S1, payload: null });
     expect(state().drawerBack).toBeNull();
   });
 
   it('carries a tool opened in another session back unchanged', () => {
     state().navigate({ to: sessionPlace({ sessionId: S2 }) });
-    state().openDrawer({ kind: 'scripts', sessionId: S2, payload: null });
+    state().openDrawer({ kind: 'monitoring', sessionId: S2, payload: null });
     state().back();
-    expect(state().drawer).toEqual({ kind: 'scripts', sessionId: S2, payload: null });
+    expect(state().drawer).toEqual({ kind: 'monitoring', sessionId: S2, payload: null });
   });
 });
 
@@ -285,29 +285,29 @@ describe('a grid tool belongs to the window', () => {
   });
 
   it('keeps Scripts and Terminal beside a page in the dock grid', () => {
-    const scripts: DrawerRequest = { kind: 'scripts', sessionId: S1, payload: null };
+    const scripts: DrawerRequest = { kind: 'monitoring', sessionId: S1, payload: null };
     state().openDrawer(TERMINAL);
     state().openDrawer(scripts);
 
     state().navigate({ studio: { kind: 'inbox', focus: null } });
 
     expect(selectDrawerPanel(state())).toEqual(scripts);
-    expect(toolKinds().flat()).toEqual(expect.arrayContaining(['terminal', 'scripts']));
+    expect(toolKinds().flat()).toEqual(expect.arrayContaining(['terminal', 'monitoring']));
   });
 
   it('keeps Terminal and Scripts together on the Board, with Scripts still on its session', () => {
     state().openDrawer(TERMINAL);
-    state().openDrawer({ kind: 'scripts', sessionId: S1, payload: null });
+    state().openDrawer({ kind: 'monitoring', sessionId: S1, payload: null });
 
     state().navigate({ to: BOARD_PLACE });
 
-    expect(toolKinds().flat()).toEqual(expect.arrayContaining(['terminal', 'scripts']));
+    expect(toolKinds().flat()).toEqual(expect.arrayContaining(['terminal', 'monitoring']));
     expect(
       state()
         .drawerGrid.columns.flat()
-        .find((panel) => panel.kind === 'scripts')?.sessionId,
+        .find((panel) => panel.kind === 'monitoring')?.sessionId,
     ).toBe(S1);
     state().back();
-    expect(toolKinds().flat()).toEqual(expect.arrayContaining(['terminal', 'scripts']));
+    expect(toolKinds().flat()).toEqual(expect.arrayContaining(['terminal', 'monitoring']));
   });
 });

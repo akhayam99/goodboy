@@ -240,10 +240,10 @@ const expectCentredColumns = (): void => {
 };
 
 const expectAskInToolColumn = (): void => {
-  const tool = shown('[data-testid="pane-toggle-scripts"]');
+  const tool = shown('[data-testid="pane-toggle-terminal"]');
   expect(
     tool?.closest('[role="toolbar"][aria-label="Tools"]'),
-    'Scripts sits in the session tools column',
+    'Terminal sits in the session tools column',
   ).not.toBeNull();
   expect(tool?.closest('[role="tablist"][aria-label="Session pages"]') ?? null).toBeNull();
   expect(tool?.closest('[data-slot="pane-header"]') ?? null).toBeNull();
@@ -282,7 +282,7 @@ const drawerRequests = (sessionId: SessionId): ReadonlyArray<DrawerRequest> => {
   const plan = state.sessionPlans[sessionId]?.[0];
   const mount = state.sessionProjectMounts[sessionId]?.[0];
   return [
-    { kind: 'scripts', sessionId, payload: null },
+    { kind: 'monitoring', sessionId: null, payload: null },
     {
       kind: 'scriptRun',
       sessionId,
@@ -493,9 +493,11 @@ const sessionLayers = (extra: RailLayers): RailLayers => ({
 });
 
 const openContextDrawer = async (sessionId: SessionId): Promise<void> => {
-  act(() => useAppStore.getState().openDrawer({ kind: 'scripts', sessionId, payload: null }));
+  act(() =>
+    useAppStore.getState().openDrawer({ kind: 'monitoring', sessionId: null, payload: null }),
+  );
   await settle();
-  expect(openDrawerKind()).toBe('scripts');
+  expect(openDrawerKind()).toBe('monitoring');
 };
 
 const openAgentTranscript = async (sessionId: SessionId): Promise<void> => {
@@ -678,38 +680,6 @@ describe('moving across every place keeps one frame', () => {
     expectHealthy();
   });
 
-  it('shows a parked drawer on its key from a page instead of closing it unseen', async () => {
-    const { sessionId } = await boot({ seed: 'pr' });
-
-    await press('lens.scripts');
-    await waitFor(() => expect(sidePanelMode()).not.toBe('closed'));
-    await click(door('inbox'));
-    expect(studio()).toBe('inbox');
-
-    await press('lens.scripts');
-
-    expect(studio()).toBeNull();
-    expect(useAppStore.getState().currentSessionId).toBe(sessionId);
-    expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('scripts');
-    await waitFor(() => expect(sidePanelMode()).not.toBe('closed'));
-    expectHealthy();
-  });
-
-  it('opens a drawer on its key from a page with nothing parked, beside the session', async () => {
-    await boot({ seed: 'pr' });
-
-    await click(door('inbox'));
-    expect(studio()).toBe('inbox');
-    expect(selectOpenDrawer(useAppStore.getState())).toBeNull();
-
-    await press('lens.scripts');
-
-    expect(studio()).toBeNull();
-    expect(selectOpenDrawer(useAppStore.getState())?.kind).toBe('scripts');
-    await waitFor(() => expect(sidePanelMode()).not.toBe('closed'));
-    expectHealthy();
-  });
-
   it('closes the page with ⌘W, never the drawer parked under it, and Back brings the drawer back', async () => {
     const { sessionId } = await boot({ seed: 'pr' });
 
@@ -755,10 +725,12 @@ describe('moving across every place keeps one frame', () => {
         expect(currentPage()).toBe(page);
         if (withDrawer) {
           act(() =>
-            useAppStore.getState().openDrawer({ kind: 'scripts', sessionId, payload: null }),
+            useAppStore
+              .getState()
+              .openDrawer({ kind: 'monitoring', sessionId: null, payload: null }),
           );
           await settle();
-          expect(openDrawerKind(), `${page} opens the drawer`).toBe('scripts');
+          expect(openDrawerKind(), `${page} opens the drawer`).toBe('monitoring');
         }
         expectCentredColumns();
         expectAskInToolColumn();

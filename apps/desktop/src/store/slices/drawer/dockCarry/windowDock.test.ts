@@ -23,7 +23,7 @@ const TERMINAL_ID = brandId<TerminalTabId>({ value: `ws:${WORKSPACE}::t1` });
 
 const PANELS: ReadonlyArray<OpenDrawer> = [
   { kind: 'browser', sessionId: LEDGER, payload: null },
-  { kind: 'scripts', sessionId: LEDGER, payload: null },
+  { kind: 'monitoring', sessionId: LEDGER, payload: null },
   { kind: 'ask', sessionId: LEDGER, payload: null },
   { kind: 'terminal', sessionId: null, payload: { terminalId: TERMINAL_ID } },
 ];
@@ -80,13 +80,13 @@ describe('the tools belong to the window, not to the place', () => {
   it('opens nothing and closes nothing on the way from Home into a session and back', () => {
     const home = gridAfterOpen({
       grid: EMPTY_DRAWER_GRID,
-      entry: { kind: 'scripts', sessionId: null, payload: null },
+      entry: { kind: 'monitoring', sessionId: null, payload: null },
     });
     const inside = enter({ from: null, grid: home, to: NOTIFY }).drawerGrid ?? EMPTY_DRAWER_GRID;
     const out = enter({ from: NOTIFY, grid: inside, to: null }).drawerGrid;
 
-    expect(kindsOf({ grid: inside })).toEqual(['scripts']);
-    expect(kindsOf({ grid: out })).toEqual(['scripts']);
+    expect(kindsOf({ grid: inside })).toEqual(['monitoring']);
+    expect(kindsOf({ grid: out })).toEqual(['monitoring']);
   });
 
   it('keeps the columns, the tab lists and the splits', () => {

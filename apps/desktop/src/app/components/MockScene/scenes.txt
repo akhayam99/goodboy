@@ -211,7 +211,6 @@ c01-tail-paused
 c01-tail-working
 c03-panes-ask
 c03-panes-context
-c03-panes-scripts
 c03-panes-terminal
 c04-session-worktrees
 c04-worktree-files
@@ -372,7 +371,6 @@ features-impact-overview
 features-newer-data
 features-report-sheet
 features-review-push-confirm
-features-script-drawer
 features-write-review
 field-error
 file-actions-header
@@ -403,7 +401,6 @@ header-agent
 header-artifact-details
 header-branch-push-confirm
 header-overview-overflow
-header-scripts
 hero-browser-pick
 hero-diff
 home-busy
@@ -599,10 +596,6 @@ run-page-working
 scribe-proposal-creating
 scribe-proposal-failed
 scribe-proposal-transcript
-script-signals
-scripts-lens
-scripts-live-suggested
-scripts-rows
 search
 session-ask
 session-close-ask
@@ -684,6 +677,7 @@ tasks-rail
 tasks-source-failure
 tasks-source-failure-dark
 terminal-drawer-session
+terminal-run-menu
 terminal-studio
 toast-compact-action
 toast-compact-action-dark
@@ -851,7 +845,6 @@ u34-u32-branch-tabs
 u34-u55-topbar-running
 u36-c19-artifacts-by-branch
 u36-p18-ask-answer
-u36-p18-scripts-suggested
 u36-p18-terminal-head
 u36-p18-tools-column
 u36-p19-changed
@@ -899,7 +892,6 @@ ux39-p11-browser-session
 week-grid-dark
 week-grid-light
 window-dock-board-ask
-window-dock-board-scripts
 window-dock-board-terminal
 work-lead-dependency
 work-lead-plan

@@ -16,7 +16,7 @@ find the same text.
 - **Three surfaces, three jobs.** The top bar is now (what happens, where you are,
   what it costs); the places rail is access (New, Board, Tasks, Workflows, Chat,
   Connect, Impact, and Settings at the foot); the ⌘K palette is transit. The right
-  rail holds the tools (Terminal, Browser, Scripts, Ports, Ask), which open in a
+  rail holds the tools (Terminal, Browser, Ports, Ask), which open in a
   dock beside the page.
 - **One main slot.** The Board, a session, the New session draft and every studio
   are pages in it, one at a time. A studio draws over the page it replaces, and the
@@ -58,7 +58,7 @@ find the same text.
 | [session-rail.md](navigation/session-rail.md)   | the page tabs, the head and title row, crumbs, Esc, switching sessions, the Board model |
 | [projects-card.md](navigation/projects-card.md) | the Projects, Folder and Linked cards, a branch row, Rebase all                         |
 | [lens-surfaces.md](navigation/lens-surfaces.md) | the Overview, Activity, Runs, Questions, Artifacts, an issue, an agent, files           |
-| [session-tools.md](navigation/session-tools.md) | the right rail, a tool's state and signal, the Scripts pane                             |
+| [session-tools.md](navigation/session-tools.md) | the right rail, a tool's state and signal, the Run menu                                 |
 | [terminal.md](navigation/terminal.md)           | the terminal in the dock and the Terminal page                                          |
 
 ### Drawer and dock

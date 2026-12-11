@@ -50,28 +50,6 @@ describe('openLens and openToolPane', () => {
     });
   });
 
-  it('opens the Scripts panel of the session, without leaving the session', () => {
-    state.currentSessionId = SESSION_ID;
-    openToolPane({ sessionId: SESSION_ID, pane: 'scripts' });
-    expect(state.openDrawer).toHaveBeenCalledWith({
-      kind: 'scripts',
-      sessionId: SESSION_ID,
-      payload: null,
-    });
-    expect(state.navigate).not.toHaveBeenCalled();
-  });
-
-  it('goes to the session first when Scripts is asked from elsewhere', () => {
-    state.currentSessionId = null;
-    openToolPane({ sessionId: SESSION_ID, pane: 'scripts' });
-    expect(state.navigate).toHaveBeenCalledWith({ to: sessionPlace({ sessionId: SESSION_ID }) });
-    expect(state.openDrawer).toHaveBeenCalledWith({
-      kind: 'scripts',
-      sessionId: SESSION_ID,
-      payload: null,
-    });
-  });
-
   it('opens the Explore pane as the Changes page with every file, from anywhere', () => {
     state.currentSessionId = null;
     openToolPane({ sessionId: SESSION_ID, pane: 'explore' });

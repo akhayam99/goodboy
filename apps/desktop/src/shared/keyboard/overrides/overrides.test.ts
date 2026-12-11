@@ -30,8 +30,8 @@ describe('conflict detection', () => {
   it('names the shortcut that already holds a chord in the same place', () => {
     expect(findComboConflict({ id: 'lens.plans', combo: 'cmd+alt+KeyS', overrides: {} })).toEqual({
       kind: 'clash',
-      otherId: 'lens.scripts',
-      label: SHORTCUTS['lens.scripts'].label,
+      otherId: 'terminal.run',
+      label: SHORTCUTS['terminal.run'].label,
     });
   });
 
@@ -51,7 +51,7 @@ describe('conflict detection', () => {
   it('treats a global shortcut as present in every place', () => {
     expect(
       findComboConflict({ id: 'terminal.renameTab', combo: 'cmd+alt+KeyS', overrides: {} }),
-    ).toMatchObject({ kind: 'clash', otherId: 'lens.scripts' });
+    ).toMatchObject({ kind: 'clash', otherId: 'terminal.run' });
   });
 
   it('checks the chord a Linux desktop would send too', () => {
@@ -65,22 +65,22 @@ describe('conflict detection', () => {
       findComboConflict({
         id: 'lens.plans',
         combo: 'cmd+alt+KeyS',
-        overrides: { 'lens.scripts': 'cmd+alt+KeyK' },
+        overrides: { 'terminal.run': 'cmd+alt+KeyK' },
       }),
     ).toBeNull();
     expect(
       findComboConflict({
         id: 'lens.plans',
         combo: 'cmd+alt+KeyK',
-        overrides: { 'lens.scripts': 'cmd+alt+KeyK' },
+        overrides: { 'terminal.run': 'cmd+alt+KeyK' },
       }),
-    ).toMatchObject({ kind: 'clash', otherId: 'lens.scripts' });
+    ).toMatchObject({ kind: 'clash', otherId: 'terminal.run' });
   });
 
   it('compares chords whatever order the modifiers were written in', () => {
     expect(
       findComboConflict({ id: 'lens.plans', combo: 'alt+cmd+KeyS', overrides: {} }),
-    ).toMatchObject({ kind: 'clash', otherId: 'lens.scripts' });
+    ).toMatchObject({ kind: 'clash', otherId: 'terminal.run' });
   });
 
   it('refuses a system chord and a key with no chord modifier', () => {
@@ -157,7 +157,7 @@ describe('reading the saved overrides', () => {
       'palette.open': 'cmd+KeyJ',
       'no.such.id': 'cmd+KeyJ',
       'session.desk': 'cmd+shift+KeyJ',
-      'lens.scripts': 'not a chord',
+      'terminal.run': 'not a chord',
       'lens.explore': 7,
     });
 

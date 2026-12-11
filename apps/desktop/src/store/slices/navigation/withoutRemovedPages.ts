@@ -1,6 +1,6 @@
 import { isProviderListLens } from './isProviderListLens';
 import { contextSectionOf } from './contextSectionOf';
-import { brandId, type AgentId, type SessionId, type WorkflowRunId } from '@goodboy/types';
+import { brandId, type AgentId, type WorkflowRunId } from '@goodboy/types';
 import { isProviderId } from '@goodboy/types/helpers';
 import { connectionFocusOf } from '../../../features/connections/connectionFocusOf';
 import { TOOL_ORDER } from '../../../features/integrations/toolOrder';
@@ -40,7 +40,7 @@ const REMOVED_TARGETS: ReadonlySet<string> = new Set([
 
 const REMOVED_DRAWERS: ReadonlySet<string> = new Set(['auto-child', 'run-step']);
 
-const DROPPED_DRAWERS: ReadonlySet<string> = new Set(['ask', 'question']);
+const DROPPED_DRAWERS: ReadonlySet<string> = new Set(['ask', 'question', 'scripts']);
 
 const CONTEXT_SECTIONS: ReadonlySet<unknown> = new Set([
   'goal',
@@ -141,10 +141,9 @@ type LensFold = {
 
 type LensFoldParams = {
   readonly lens: string;
-  readonly sessionId: SessionId;
 };
 
-const foldOfRemovedLens = ({ lens, sessionId }: LensFoldParams): LensFold | null => {
+const foldOfRemovedLens = ({ lens }: LensFoldParams): LensFold | null => {
   const section = contextSectionOf({ lens });
   if (section !== null) {
     return { lens: 'context', pane: null, rows: { [PLACE_ROWS.contextSection]: section } };
@@ -155,10 +154,7 @@ const foldOfRemovedLens = ({ lens, sessionId }: LensFoldParams): LensFold | null
   if (lens === 'explore') {
     return { lens: 'files', pane: null, rows: ALL_FILES };
   }
-  if (lens === 'scripts') {
-    return { lens: null, pane: { kind: 'scripts', sessionId, payload: null }, rows: NO_ROWS };
-  }
-  if (lens === 'terminal') {
+  if (lens === 'scripts' || lens === 'terminal') {
     return { lens: null, pane: null, rows: NO_ROWS };
   }
   return null;
@@ -177,7 +173,7 @@ const withoutRemovedLens = ({ location }: Params): Location => {
   }
   const { view, sessionId } = place;
   const lens = String(view.lens);
-  const fold = foldOfRemovedLens({ lens, sessionId });
+  const fold = foldOfRemovedLens({ lens });
   if (fold !== null) {
     return {
       ...location,

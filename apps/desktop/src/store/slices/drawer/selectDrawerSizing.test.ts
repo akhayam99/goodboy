@@ -76,7 +76,7 @@ const EVERY_KIND: ReadonlyArray<DrawerRequest> = [
   },
   { kind: 'scriptRun', sessionId: SESSION_ID, payload: { scriptKey: 'test', mountId: null } },
   { kind: 'conversation', sessionId: SESSION_ID, payload: { threadId: 'thread-1' } },
-  { kind: 'scripts', sessionId: SESSION_ID, payload: null },
+  { kind: 'monitoring', sessionId: SESSION_ID, payload: null },
   { kind: 'new', sessionId: SESSION_ID, payload: { form: 'report' } },
   {
     kind: 'transcript',
@@ -156,7 +156,7 @@ const SIZING_BY_KIND: ReadonlyArray<readonly [DrawerRequest['kind'], DrawerSizin
   ['plan-part', 'side'],
   ['scriptRun', 'side'],
   ['conversation', 'side'],
-  ['scripts', 'tool'],
+  ['monitoring', 'tool'],
   ['new', 'reader'],
   ['transcript', 'side'],
   ['file-diff', 'reader'],
@@ -205,7 +205,7 @@ describe('the tier of every drawer', () => {
 
 describe('every drawer fits inside its aside at 1280 and 1440', () => {
   it('keeps the transcript in the side tier while Scripts takes the tool tier', () => {
-    const scripts = EVERY_KIND.find((drawer) => drawer.kind === 'scripts');
+    const scripts = EVERY_KIND.find((drawer) => drawer.kind === 'monitoring');
     const transcript = EVERY_KIND.find((drawer) => drawer.kind === 'transcript');
     if (scripts === undefined || transcript === undefined) {
       throw new Error('scripts and transcript requests are listed');

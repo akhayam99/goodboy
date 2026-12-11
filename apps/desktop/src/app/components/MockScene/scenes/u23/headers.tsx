@@ -2,7 +2,6 @@ import { useEffect, type ReactNode } from 'react';
 import { BranchPushScene } from '../BranchPushScene';
 import { MountsScene } from '../MountsScene';
 import { ArtifactReportScene } from '../ArtifactScenes';
-import { ScriptsLensScene } from '../SurfaceAuditScenes';
 import { AgentPageScene } from './AgentPageScene';
 
 const POLL_MS = 150;
@@ -84,5 +83,4 @@ export const U23_HEADERS_SCENES = {
   ),
 
   'header-branch-push-confirm': () => <BranchPushScene />,
-  'header-scripts': () => <ScriptsLensScene />,
 };

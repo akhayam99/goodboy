@@ -43,12 +43,12 @@ const driveColumnWidth = ({ initial }: DriveParams) => {
     });
 };
 
-type RenderParams = { readonly kind?: 'browser' | 'scripts' };
+type RenderParams = { readonly kind?: 'browser' | 'monitoring' };
 
 const renderBrowserPane = ({ kind = 'browser' }: RenderParams = {}) => {
   const { openDrawer } = store.getState();
-  if (kind === 'scripts') {
-    openDrawer({ kind: 'scripts', sessionId: SESSION_ID, payload: null });
+  if (kind === 'monitoring') {
+    openDrawer({ kind: 'monitoring', sessionId: SESSION_ID, payload: null });
   }
   if (kind === 'browser') {
     openDrawer({ kind: 'browser', sessionId: SESSION_ID, payload: null });
@@ -86,7 +86,7 @@ afterEach(() => {
 describe('the tool pane width', () => {
   it('takes a drag past 560 on a wide window for any tool, like the browser', () => {
     driveColumnWidth({ initial: 2600 });
-    renderBrowserPane({ kind: 'scripts' });
+    renderBrowserPane({ kind: 'monitoring' });
 
     expect(selectDrawerSizing(store.getState())).toBe('tool');
     fireEvent.mouseDown(handle(), { button: 0, clientX: 1500 });

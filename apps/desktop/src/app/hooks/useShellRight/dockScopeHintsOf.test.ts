@@ -15,7 +15,7 @@ const SESSIONS = [
 const PANELS: ReadonlyArray<OpenDrawer> = [
   { kind: 'browser', sessionId: LEDGER, payload: null },
   { kind: 'ask', sessionId: NOTIFY, payload: null },
-  { kind: 'scripts', sessionId: null, payload: null },
+  { kind: 'monitoring', sessionId: null, payload: null },
 ];
 
 describe('the hover of a dock tab', () => {

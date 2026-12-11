@@ -284,6 +284,13 @@ export const SHORTCUTS = {
     group: 'session',
     scope: 'terminal',
   },
+  'terminal.run': {
+    combo: 'cmd+alt+KeyS',
+    offMacCombo: 'ctrl+shift+alt+KeyS',
+    label: 'Run a script in the terminal',
+    plane: 'lens',
+    group: 'views',
+  },
   'terminal.prevTab': {
     combo: 'cmd+shift+BracketLeft',
     label: 'Previous terminal tab',
@@ -483,34 +490,12 @@ export const SHORTCUTS = {
     plane: 'lens',
     group: 'views',
   },
-  'lens.scripts': {
-    combo: 'cmd+alt+KeyS',
-    offMacCombo: 'ctrl+shift+alt+KeyS',
-    label: NAMES.scripts,
-    plane: 'lens',
-    group: 'views',
-  },
   'lens.pr': {
     combo: 'cmd+alt+Digit1',
     offMacCombo: 'ctrl+shift+alt+Digit1',
     label: NAMES.pullRequest,
     plane: 'lens',
     group: 'views',
-  },
-
-  'scripts.run': {
-    combo: 'KeyR',
-    label: 'Run or restart the script',
-    plane: 'pane',
-    group: 'session',
-    scope: 'scripts',
-  },
-  'scripts.stop': {
-    combo: 'KeyX',
-    label: 'Stop the script',
-    plane: 'pane',
-    group: 'session',
-    scope: 'scripts',
   },
 
   ...PAGE_SHORTCUTS,

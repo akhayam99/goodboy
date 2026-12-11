@@ -13,7 +13,7 @@ const kindsOf = ({ grid }: { readonly grid: DrawerGrid }): ReadonlyArray<string>
   grid.columns.flat().map((panel) => panel.kind);
 
 const BROWSER: OpenDrawer = { kind: 'browser', sessionId: LEDGER, payload: null };
-const SCRIPTS: OpenDrawer = { kind: 'scripts', sessionId: LEDGER, payload: null };
+const SCRIPTS: OpenDrawer = { kind: 'monitoring', sessionId: LEDGER, payload: null };
 const ASK: OpenDrawer = { kind: 'ask', sessionId: LEDGER, payload: null };
 
 describe('a saved session grid lays out the tools the window already has', () => {
@@ -30,7 +30,7 @@ describe('a saved session grid lays out the tools the window already has', () =>
 
     expect([...kindsOf({ grid: layoutOntoGrid({ live, saved }) })].sort()).toEqual([
       'browser',
-      'scripts',
+      'monitoring',
     ]);
   });
 
@@ -49,7 +49,7 @@ describe('a saved session grid lays out the tools the window already has', () =>
   });
 
   it('keeps the live panels, so they stay bound to where the window is', () => {
-    const home: OpenDrawer = { kind: 'scripts', sessionId: null, payload: null };
+    const home: OpenDrawer = { kind: 'monitoring', sessionId: null, payload: null };
     const live = gridOf({ panels: [home] });
     const saved = gridOf({ panels: [SCRIPTS] });
 

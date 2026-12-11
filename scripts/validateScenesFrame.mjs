@@ -22,7 +22,6 @@ export const FRAME_SCENES = [
   { scene: 'frame&view=guide', rail: FRAME_CTX_RAIL_QUERY },
   { scene: 'frame&view=changelog', rail: FRAME_CTX_RAIL_QUERY },
   { scene: 'drawer-split-plan', rail: FRAME_RAIL_QUERY, isBare: true },
-  { scene: 'scripts-rows', rail: null, isBare: true },
   { scene: 'monitoring-ports', rail: null, isBare: true },
   { scene: 'terminal-studio', rail: null, isBare: true },
   { scene: 'agent-running-stop', rail: null, isBare: true },

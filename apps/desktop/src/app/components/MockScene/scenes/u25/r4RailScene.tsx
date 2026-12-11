@@ -2,7 +2,7 @@ import { useCallback, useEffect } from 'react';
 import { useAppStore } from '../../../../../store';
 import { STORAGE_KEYS } from '../../../../../shared/lib/storage-keys';
 import { openPaneOf } from '../../../../../features/session/panes/openPaneOf';
-import { togglePane } from '../../../../../features/session/panes/togglePane';
+import { openClusterPane } from './openClusterPane';
 import type { ClusterPane } from '../../../../../features/session/panes/clusterPane';
 import { ActivityRunScene } from '../ActivityRunScene';
 import { SESSION_ID } from '../activityRunSeed';
@@ -21,7 +21,7 @@ const CARD_STATES: ReadonlySet<R4RailState> = new Set<R4RailState>([
 ]);
 
 const PANE_OF: Readonly<Partial<Record<R4RailState, ClusterPane>>> = {
-  narrow: 'scripts',
+  narrow: 'monitoring',
 };
 
 type PaneParams = {
@@ -32,11 +32,7 @@ const openPane = ({ pane }: PaneParams): void => {
   if (openPaneOf({ state: useAppStore.getState(), sessionId: SESSION_ID }) === pane) {
     return;
   }
-  if (pane === 'scripts') {
-    useAppStore.getState().openDrawer({ kind: 'scripts', sessionId: SESSION_ID, payload: null });
-    return;
-  }
-  togglePane({ sessionId: SESSION_ID, pane });
+  openClusterPane({ pane });
 };
 
 type Props = {

@@ -62,7 +62,7 @@ export const paletteScriptRunner = ({
               ? `${outcome.result.stderr}.`
               : `Exited with code ${outcome.result.exitCode}.`,
             sessionId,
-            recovery: { action: { kind: 'open-lens', sessionId, lens: 'scripts' } },
+            recovery: CHECK_STATE,
           });
           return;
         }
