@@ -192,8 +192,13 @@ const suggestedScriptsOf = ({ scripts }: SuggestedParams): ReadonlyArray<Runnabl
   });
 };
 
+export type ScriptMount = Pick<
+  SessionProjectMount,
+  'mountId' | 'projectId' | 'mountName' | 'branch' | 'worktreePath'
+>;
+
 type Params = {
-  readonly mounts: ReadonlyArray<SessionProjectMount>;
+  readonly mounts: ReadonlyArray<ScriptMount>;
   readonly projects: ReadonlyArray<Project>;
   readonly saved: ReadonlyArray<ProjectScript>;
   readonly discovered: Readonly<Record<string, ReadonlyArray<ScriptGroup>>> | undefined;

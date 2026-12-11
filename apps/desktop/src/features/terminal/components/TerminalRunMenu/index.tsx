@@ -9,15 +9,18 @@ import {
   useDropdown,
 } from '@goodboy/ui';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
+import type { MouseEvent } from 'react';
 import { dispatchWindowEvent } from '../../../../shared/lib/dispatchWindowEvent';
 import { useAppStore } from '../../../../store';
 import { projectById } from '../../../../store/slices/projects/projectIndex';
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
+import { openWebLink } from '../../../browser/openWebLink';
 import { stopScriptRun } from '../../../scripts/stopScriptRun';
 import type { RunMenuRow } from '../../runMenuGroupsOf';
 import { RUN_MENU_EVENT, consumeRunMenuRequest } from '../../runMenuRequest';
 import { showTerminalTab } from '../../showTerminalTab';
 import { startScriptRun } from '../../startScriptRun';
+import { startWorkspaceScriptRun } from '../../startWorkspaceScriptRun';
 import { stopTerminalRun } from '../../stopTerminalRun';
 import { RunMenuPanel } from './RunMenuPanel';
 import { SaveCommand } from './SaveCommand';
@@ -27,8 +30,16 @@ type RowParams = {
   readonly row: RunMenuRow;
 };
 
+type ScriptParams = {
+  readonly script: RunMenuRow['script'];
+};
+
+type PortParams = RowParams & {
+  readonly event: MouseEvent<HTMLElement>;
+};
+
 type Props = {
-  readonly sessionId: SessionId;
+  readonly sessionId: SessionId | null;
   readonly workspaceId: WorkspaceId;
   readonly worktreePath: string;
   readonly projectName: string;
@@ -45,8 +56,9 @@ export const TerminalRunMenu = ({ sessionId, workspaceId, worktreePath, projectN
   const [isSaving, setIsSaving] = useState(false);
   const projects = useAppStore((state) => state.projects);
   const toggleScriptPin = useAppStore((state) => state.toggleScriptPin);
+  const dismissEndedScripts = useAppStore((state) => state.dismissEndedScripts);
   const reportError = useAppStore((state) => state.reportError);
-  const { group, groups, isReading } = useRunMenuGroups({
+  const { group, groups, endedServices, isAvailable, isReading } = useRunMenuGroups({
     sessionId,
     workspaceId,
     worktreePath,
@@ -72,19 +84,30 @@ export const TerminalRunMenu = ({ sessionId, workspaceId, worktreePath, projectN
     }
   }, [dropdown.open]);
 
-  const run = ({ row }: RowParams): void => {
+  const runScript = ({ script }: ScriptParams): void => {
     if (group === undefined) {
+      return;
+    }
+    if (sessionId === null) {
+      startWorkspaceScriptRun({
+        state: useAppStore.getState(),
+        workspaceId,
+        cwd: worktreePath,
+        script,
+      });
       return;
     }
     startScriptRun({
       state: useAppStore.getState(),
       sessionId,
       cwd: worktreePath,
-      script: row.script,
+      script,
       mountId: group.mountId,
       projectName,
     });
   };
+
+  const run = ({ row }: RowParams): void => runScript({ script: row.script });
 
   const activate = ({ row }: RowParams): void => {
     if (row.terminalId === null) {
@@ -108,6 +131,9 @@ export const TerminalRunMenu = ({ sessionId, workspaceId, worktreePath, projectN
       void stopTerminalRun({ terminalId: row.terminalId });
       return;
     }
+    if (sessionId === null) {
+      return;
+    }
     void stopScriptRun({ sessionId, scriptKey: row.script.key });
   };
 
@@ -116,7 +142,12 @@ export const TerminalRunMenu = ({ sessionId, workspaceId, worktreePath, projectN
       return;
     }
     toggleScriptPin({ projectId: group.projectId, pinId: row.pinId }).catch((error: unknown) =>
-      reportError({ recovery: CHECK_STATE, title: "Couldn't change the pin", error, sessionId }),
+      reportError({
+        recovery: CHECK_STATE,
+        title: "Couldn't change the pin",
+        error,
+        ...(sessionId === null ? {} : { sessionId }),
+      }),
     );
   };
 
@@ -128,6 +159,31 @@ export const TerminalRunMenu = ({ sessionId, workspaceId, worktreePath, projectN
     }
     dropdown.close();
   };
+
+  const dismissEnded = (): void => {
+    if (sessionId !== null) {
+      dismissEndedScripts({ sessionId });
+    }
+  };
+
+  const startEnded = (): void => {
+    for (const ended of endedServices) {
+      runScript({ script: ended.script });
+    }
+    dismissEnded();
+    dropdown.close();
+  };
+
+  const openPort = ({ row, event }: PortParams): void => {
+    const url = row.url ?? (row.port === null ? null : `http://localhost:${row.port}`);
+    if (url !== null) {
+      void openWebLink({ sessionId, url, event });
+    }
+  };
+
+  if (!isAvailable) {
+    return null;
+  }
 
   return (
     <AnchoredPopover
@@ -176,6 +232,10 @@ export const TerminalRunMenu = ({ sessionId, workspaceId, worktreePath, projectN
           }}
           onStop={stop}
           onPin={pin}
+          endedCount={endedServices.length}
+          onStartEnded={startEnded}
+          onDismissEnded={dismissEnded}
+          onOpenPort={openPort}
           onRunAll={runAll}
           onSave={() => setIsSaving(true)}
         />

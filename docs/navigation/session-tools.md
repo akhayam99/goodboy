@@ -143,6 +143,20 @@ through `buildSessionScripts`, so saved and manifest scripts show together.
   the last result in words (`describeLastRun`). **Run** or **Stop**, and **Pin** or
   **Unpin**, sit on its right edge. A service that runs shows **Stop**, which sends
   Ctrl-C to its terminal (`stopTerminalRun`).
+- A running row shows its port as a link (`TerminalRun.url`, opened through
+  `openWebLink`: a click opens it beside the session, a modifier click opens the
+  browser). Without a run, the port a script names shows as plain text
+  (`expectedPort`, from the scanned `monitorScanned`).
+- Past `OPEN_PACKAGE_GROUPS` source groups, the rest start folded
+  (`isCollapsedByDefault`). A search opens them all.
+- Services that were running before a restart show one row at the top
+  (`endedServicesOf`): **Start** runs them and clears the list
+  (`dismissEndedScripts`), **Dismiss** only clears it. It replaces **Run all
+  services** while it shows.
+- With no session the menu reads the folder of the workspace terminal
+  (`projectAtFolder`, `scanProjectScripts`). **Run** opens a workspace terminal tab
+  with the command typed (`startWorkspaceScriptRun`); it records no run, so those
+  rows show no state, port or **Stop**.
 - The search field filters by name and invocation. Keys: Up and Down move, Enter
   runs, **/** focuses the search, **P** pins, **X** stops, **R** runs. **Run all
   services** starts the services of the group that are not running. **Save a

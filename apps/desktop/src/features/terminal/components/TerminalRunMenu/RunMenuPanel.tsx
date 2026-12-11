@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { Play } from '@goodboy/ui/icons';
 import { Button, ICON_SIZE, MidTruncate, SearchField, appScrollIntoView } from '@goodboy/ui';
 import type { RunMenuGroup, RunMenuRow as Row } from '../../runMenuGroupsOf';
-import { RunMenuRow } from './RunMenuRow';
+import { RunMenuGroupView } from './RunMenuGroupView';
+import { toggledWith } from './toggledWith';
 
 type Props = {
   readonly scopeProject: string;
@@ -12,17 +13,30 @@ type Props = {
   readonly query: string;
   readonly runningCount: number;
   readonly canRunAll: boolean;
+  readonly endedCount: number;
   readonly onQueryChange: (query: string) => void;
   readonly onActivate: (params: RowParams) => void;
   readonly onRun: (params: RowParams) => void;
   readonly onStop: (params: RowParams) => void;
   readonly onPin: (params: RowParams) => void;
   readonly onRunAll: () => void;
+  readonly onStartEnded: () => void;
+  readonly onDismissEnded: () => void;
+  readonly onOpenPort: (params: PortParams) => void;
   readonly onSave: () => void;
 };
 
 type RowParams = {
   readonly row: Row;
+};
+
+type PortParams = RowParams & {
+  readonly event: MouseEvent<HTMLElement>;
+};
+
+type CollapsedParams = {
+  readonly group: RunMenuGroup;
+  readonly toggled: ReadonlySet<string>;
 };
 
 type EmptyParams = {
@@ -39,6 +53,16 @@ type StepParams = {
   readonly selected: Row | undefined;
   readonly delta: number;
 };
+
+const isCollapsed = ({ group, toggled }: CollapsedParams): boolean =>
+  group.isCollapsedByDefault !== toggled.has(group.id);
+
+type EndedLabelParams = {
+  readonly count: number;
+};
+
+const endedLabelOf = ({ count }: EndedLabelParams): string =>
+  count === 1 ? 'Start 1 service that was running' : `Start ${count} services that were running`;
 
 const NO_SCRIPTS = 'No scripts in this folder';
 
@@ -65,18 +89,26 @@ export const RunMenuPanel = ({
   query,
   runningCount,
   canRunAll,
+  endedCount,
   onQueryChange,
   onActivate,
   onRun,
   onStop,
   onPin,
   onRunAll,
+  onStartEnded,
+  onDismissEnded,
+  onOpenPort,
   onSave,
 }: Props) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
-  const rows = groups.flatMap((group) => group.rows);
+  const [toggled, setToggled] = useState<ReadonlySet<string>>(() => new Set());
+  const hasRows = groups.some((group) => group.rows.length > 0);
+  const rows = groups
+    .filter((group) => !isCollapsed({ group, toggled }))
+    .flatMap((group) => group.rows);
   const selected = rows.find((row) => row.script.key === selectedKey) ?? rows[0];
 
   useEffect(() => {
@@ -146,6 +178,22 @@ export const RunMenuPanel = ({
           </>
         )}
       </div>
+      {endedCount > 0 ? (
+        <div className="flex items-center justify-between gap-tight">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onStartEnded}
+            className="min-w-0 justify-start"
+          >
+            <Play size={ICON_SIZE.row} aria-hidden />
+            <span className="truncate">{endedLabelOf({ count: endedCount })}</span>
+          </Button>
+          <Button variant="ghost" size="sm" onClick={onDismissEnded}>
+            Dismiss
+          </Button>
+        </div>
+      ) : null}
       <SearchField
         inputRef={searchRef}
         ariaLabel="Find a script"
@@ -154,37 +202,34 @@ export const RunMenuPanel = ({
         onChange={onQueryChange}
         hint={<kbd className="text-meta text-faint-foreground">/</kbd>}
       />
-      {canRunAll ? (
+      {canRunAll && endedCount === 0 ? (
         <Button variant="ghost" size="sm" onClick={onRunAll} className="justify-start">
           <Play size={ICON_SIZE.row} aria-hidden />
           Run all services
         </Button>
       ) : null}
       <div role="listbox" aria-label="Scripts" className="flex flex-col gap-tight">
-        {rows.length === 0 ? (
+        {hasRows ? null : (
           <p className="px-2 py-1 text-meta text-muted-foreground">
             {emptyLabelOf({ isReading, query })}
           </p>
-        ) : null}
+        )}
         {groups.map((group) => (
-          <div key={group.id} role="group" aria-label={group.label} className="flex flex-col">
-            <div className="flex items-center justify-between px-2 py-1 text-meta text-muted-foreground">
-              <span>{group.label}</span>
-              <span className="tabular-nums">{group.rows.length}</span>
-            </div>
-            {group.rows.map((row) => (
-              <RunMenuRow
-                key={row.script.key}
-                row={row}
-                isSelected={row.script.key === selected?.script.key}
-                onSelect={() => setSelectedKey(row.script.key)}
-                onActivate={() => onActivate({ row })}
-                onRun={() => onRun({ row })}
-                onStop={() => onStop({ row })}
-                onPin={() => onPin({ row })}
-              />
-            ))}
-          </div>
+          <RunMenuGroupView
+            key={group.id}
+            group={group}
+            isCollapsed={isCollapsed({ group, toggled })}
+            selectedKey={selected?.script.key}
+            onToggle={() =>
+              setToggled((current) => toggledWith({ toggled: current, id: group.id }))
+            }
+            onSelect={({ row }) => setSelectedKey(row.script.key)}
+            onActivate={onActivate}
+            onRun={onRun}
+            onStop={onStop}
+            onPin={onPin}
+            onOpenPort={onOpenPort}
+          />
         ))}
       </div>
       <div className="flex items-center justify-between">
