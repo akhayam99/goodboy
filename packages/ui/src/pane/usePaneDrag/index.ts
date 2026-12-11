@@ -39,6 +39,10 @@ type ShowParams = PointParams & {
 const DRAG_THRESHOLD_PX = 4;
 const DRAG_AXIS = 'move';
 
+type SettleParams = {
+  readonly isDone: boolean;
+};
+
 type RequestParams = {
   readonly id: string;
   readonly zone: PaneZone | null;
@@ -174,15 +178,18 @@ export const usePaneDrag = (): PaneDrag => {
           if (dropping !== null) {
             paneDragStore.set({ view: dropping });
           }
-          const settle = () => {
+          const settle = ({ isDone }: SettleParams) => {
             if (paneDragStore.get() === dropping) {
-              paneDragStore.set({ view: null });
+              paneDragStore.set({ view: null, isHandedOff: isDone });
             }
           };
-          void Promise.resolve(target.onDrop(request)).then(settle, (error: unknown) => {
-            settle();
-            throw error;
-          });
+          void Promise.resolve(target.onDrop(request)).then(
+            (isDone) => settle({ isDone }),
+            (error: unknown) => {
+              settle({ isDone: false });
+              throw error;
+            },
+          );
         },
         options,
       );

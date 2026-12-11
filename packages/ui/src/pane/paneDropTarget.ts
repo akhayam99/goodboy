@@ -25,7 +25,7 @@ export type PaneDropTarget = {
   readonly judge: (params: PaneDropRequest) => PaneJudgement;
   readonly landing: (params: PaneDropRequest) => ReadonlyArray<PaneLanding> | null;
   readonly element: (params: ElementParams) => HTMLElement | null;
-  readonly onDrop: (params: PaneDropRequest) => void | Promise<unknown>;
+  readonly onDrop: (params: PaneDropRequest) => boolean | Promise<boolean>;
 };
 
 type RegisterParams = {
