@@ -3,10 +3,12 @@ import type {
   TranscriptInsertion,
 } from '../../../../shared/types/transcriptInsertion';
 import type { ConversationRow } from '../../utils/conversationRows';
+import { leadWindowsOf, type LeadWindow } from './leadWindowsOf';
 
 type Params = {
   readonly rows: ReadonlyArray<ConversationRow>;
   readonly insertions: ReadonlyArray<TranscriptInsertion>;
+  readonly shownKeys?: ReadonlySet<string>;
 };
 
 type Claims = Readonly<{
@@ -14,52 +16,13 @@ type Claims = Readonly<{
   linesByInsertion: ReadonlyMap<string, ReadonlyArray<InsertionLeadLine>>;
 }>;
 
-type Window = Readonly<{
-  startMs: number;
-  endMs: number;
-  texts: ReadonlyArray<InsertionLeadLine>;
-}>;
-
-type RowParams = {
-  readonly row: ConversationRow;
-};
+const NO_KEYS: ReadonlySet<string> = new Set();
 
 const NO_CLAIMS: Claims = { claimedKeys: new Set(), linesByInsertion: new Map() };
 
-const humanAtMsOf = ({ row }: RowParams): number | null => {
-  if (row.kind !== 'item') {
-    return null;
-  }
-  const item = row.item;
-  if (item.kind === 'handoff') {
-    return Date.parse(item.at);
-  }
-  return item.kind === 'user_text' && item.isOperatorEcho !== true ? Date.parse(item.at) : null;
-};
-
-const windowsOf = ({ rows }: Pick<Params, 'rows'>): ReadonlyArray<Window> => {
-  const windows: Array<Window> = [];
-  let startMs = Number.NEGATIVE_INFINITY;
-  let texts: Array<InsertionLeadLine> = [];
-  for (const row of rows) {
-    const humanAtMs = humanAtMsOf({ row });
-    if (humanAtMs !== null) {
-      windows.push({ startMs, endMs: humanAtMs, texts });
-      startMs = humanAtMs;
-      texts = [];
-      continue;
-    }
-    if (row.kind === 'item' && row.item.kind === 'assistant_text') {
-      texts.push({ key: row.key, text: row.item.text });
-    }
-  }
-  windows.push({ startMs, endMs: Number.POSITIVE_INFINITY, texts });
-  return windows;
-};
-
 type ClaimerParams = {
   readonly claimers: ReadonlyArray<TranscriptInsertion>;
-  readonly window: Window;
+  readonly window: LeadWindow;
 };
 
 type AtParams = {
@@ -81,20 +44,22 @@ const leadClaimerOf = ({ claimers, window }: ClaimerParams): TranscriptInsertion
   return best;
 };
 
-export const claimedLeadLinesOf = ({ rows, insertions }: Params): Claims => {
+export const claimedLeadLinesOf = ({ rows, insertions, shownKeys = NO_KEYS }: Params): Claims => {
   const claimers = insertions.filter((insertion) => insertion.claimsLead !== undefined);
   if (claimers.length === 0) {
     return NO_CLAIMS;
   }
   const claimedKeys = new Set<string>();
   const linesByInsertion = new Map<string, ReadonlyArray<InsertionLeadLine>>();
-  for (const window of windowsOf({ rows })) {
+  for (const window of leadWindowsOf({ rows })) {
     const owner = leadClaimerOf({ claimers, window });
     const claims = owner?.claimsLead;
     if (owner === null || claims === undefined) {
       continue;
     }
-    const lines = window.texts.slice(0, -1).filter((line) => claims({ text: line.text }));
+    const lines = window.texts
+      .slice(0, -1)
+      .filter((line) => !shownKeys.has(line.key) && claims({ text: line.text }));
     for (const line of lines) {
       claimedKeys.add(line.key);
     }
