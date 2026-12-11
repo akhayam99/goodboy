@@ -12,6 +12,7 @@ const isMarkShown = ({ mark }: Pick<ShellRailItemProps, 'mark'>): boolean =>
 export const SidebarRow = ({
   id,
   icon: Icon,
+  leading,
   label,
   word = label,
   mark = null,
@@ -62,7 +63,7 @@ export const SidebarRow = ({
       )}
     >
       <span className="flex size-5 shrink-0 items-center justify-center">
-        <Icon size={ICON_SIZE.row} aria-hidden />
+        {leading ?? <Icon size={ICON_SIZE.row} aria-hidden />}
       </span>
       <span className="min-w-0 flex-1 truncate">{word}</span>
       <SidebarMark mark={mark} />

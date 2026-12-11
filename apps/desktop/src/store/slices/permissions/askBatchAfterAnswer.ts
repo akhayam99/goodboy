@@ -19,7 +19,7 @@ export const askBatchAfterAnswer = ({
 }: Params): AskBatchAfterAnswer => {
   const { open, answered } = askBatchOf({ events: transcripts[agentId] ?? [] });
   return {
-    isWaiting: open.length > 0,
+    isWaiting: open.some((ask) => ask.toolUseId !== toolUseId),
     held: answered.filter((ask) => ask.toolUseId !== toolUseId),
   };
 };

@@ -2,6 +2,7 @@ import { Button, Notice, StatusDot } from '@goodboy/ui';
 import { NAMES } from '../../../shared/utils/names';
 import { AgentsCardMarkCell } from './AgentsCardMarkCell';
 import type { PublishRow } from './publishRowsOf';
+import { pushFailureReasonOf } from './pushFailureReasonOf';
 
 type Props = {
   readonly row: PublishRow;
@@ -14,13 +15,15 @@ type Props = {
 export const PublishResultLine = ({ row, isBusy, onRetry, onPutBack, onPushNow }: Props) => {
   const { line } = row;
   if (line.state === 'failed') {
+    const failure = pushFailureReasonOf({ text: line.text });
     return (
       <Notice
         tone="danger"
         placement="inline"
         role="alert"
         title={`Couldn't ${row.isForce ? 'force push' : 'push'} ${row.branch}`}
-        body={line.text}
+        body={failure.reason}
+        detail={failure.detail}
         actions={
           line.canRetry ? (
             <Button

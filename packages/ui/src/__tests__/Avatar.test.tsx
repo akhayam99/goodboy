@@ -165,3 +165,53 @@ describe('personHueOf', () => {
     }
   });
 });
+
+describe('Avatar in the tone look', () => {
+  it('draws the two initials of a two word name on a tinted round tile', () => {
+    render(<Avatar url={null} alt="" initialsSource="mara chen" initialsCount={2} look="tone" />);
+
+    const tile = screen.getByText('MC');
+    expect(tile.getAttribute('data-avatar')).toBe('tone');
+    expect(tile.className).toContain('rounded-full');
+    expect(tile.className).toMatch(/bg-\w+-subtle/);
+    expect(tile.getAttribute('style')).toBeNull();
+  });
+
+  it('draws one initial for a one word name', () => {
+    render(<Avatar url={null} alt="" initialsSource="Mara" initialsCount={2} look="tone" />);
+
+    expect(screen.getByText('M').getAttribute('data-avatar')).toBe('tone');
+  });
+
+  it('takes the first and the last word of a longer name', () => {
+    render(
+      <Avatar url={null} alt="" initialsSource="mara van chen" initialsCount={2} look="tone" />,
+    );
+
+    expect(screen.getByText('MC')).toBeTruthy();
+  });
+
+  it('draws a neutral person glyph and no letter when there is no name', () => {
+    const { container } = render(
+      <Avatar url={null} alt="" initialsSource="  " initialsCount={2} look="tone" />,
+    );
+
+    const tile = container.querySelector('[data-avatar="tone"]');
+    expect(tile?.querySelector('svg')).not.toBeNull();
+    expect(tile?.textContent).toBe('');
+    expect(tile?.className).toContain('bg-fill');
+  });
+
+  it('gives one name the same tone every time and ignores case', () => {
+    const toneOf = (name: string) => {
+      const { container, unmount } = render(
+        <Avatar url={null} alt="" initialsSource={name} look="tone" />,
+      );
+      const className = container.querySelector('[data-avatar="tone"]')?.className ?? '';
+      unmount();
+      return className;
+    };
+
+    expect(toneOf('Mara Chen')).toBe(toneOf('mara chen'));
+  });
+});

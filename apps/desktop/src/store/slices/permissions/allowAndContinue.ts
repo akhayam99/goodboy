@@ -38,34 +38,42 @@ export const allowAndContinue = (get: GetFn) => {
     input,
     runId,
   }: Params): Promise<void> => {
-    const now = new Date().toISOString() as IsoDateTime;
-    get().appendTurnEvent(agentId, sessionId, {
-      kind: 'permission_decision',
-      runId,
-      toolUseId,
-      decision: 'allow',
-      scope: 'once',
-      ruleId: null,
-      decidedBy: 'user',
-      at: now,
-    });
-    void recordPermissionDecision({
-      get,
-      sessionId,
-      agentId,
-      runId,
-      toolUseId,
-      toolName,
-      decision: 'allow',
-      ruleId: null,
-      decidedAt: now,
-    });
+    let isAnswered = false;
+    const answer = () => {
+      if (isAnswered) {
+        return;
+      }
+      isAnswered = true;
+      const now = new Date().toISOString() as IsoDateTime;
+      get().appendTurnEvent(agentId, sessionId, {
+        kind: 'permission_decision',
+        runId,
+        toolUseId,
+        decision: 'allow',
+        scope: 'once',
+        ruleId: null,
+        decidedBy: 'user',
+        at: now,
+      });
+      void recordPermissionDecision({
+        get,
+        sessionId,
+        agentId,
+        runId,
+        toolUseId,
+        toolName,
+        decision: 'allow',
+        ruleId: null,
+        decidedAt: now,
+      });
+    };
     const { isWaiting, held } = askBatchAfterAnswer({
       transcripts: get().transcripts,
       agentId,
       toolUseId,
     });
     if (isWaiting) {
+      answer();
       return;
     }
     const files = heldDenialFiles.of({ held });
@@ -76,10 +84,12 @@ export const allowAndContinue = (get: GetFn) => {
         content: withHeldAnswers({ held, prompt: continuePromptOf({ toolName }) }),
         permissionOnceAllows: [...heldOnceAllowsOf({ held }), oncePatternText({ toolName, input })],
         resolvedAsks: NO_RESOLVED_ASKS,
+        onStarted: answer,
         ...(files.length > 0 && { attachments: files }),
         ...permissionRowOf({ held }),
       }),
     });
+    answer();
     heldDenialFiles.forget({ held });
   };
 };

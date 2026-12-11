@@ -20,6 +20,7 @@ import { attemptEnvelope } from './attemptEnvelope';
 import { envelopeOf } from './reviseFailure/landAttemptRevision';
 import { isAutoReturnDecided } from '../../../features/auto/isAutoReturnDecided';
 import { hasUnheardReturn } from './returns/hasUnheardReturn';
+import { isFoldedReturn } from './returns/isFoldedReturn';
 import { isLegacyBlock } from './returns/isLegacyBlock';
 import { returnCountOf } from './returns/returnCountOf';
 import { returnOfRow } from './returns/returnOfRow';
@@ -36,6 +37,8 @@ export type JoinOutcome =
 const ABORT_TREE = 'join_tree';
 const ABORT_SETTLE = 'join_settle';
 const RETURN_JOIN_PREFIX = 'return:';
+const UNDECIDED_JOIN_PREFIX = 'undecided:';
+const FOLDED_REASON = 'same_return';
 
 type Member = Readonly<{
   delegation: AutoDelegation;
@@ -177,6 +180,7 @@ type ReturnStatementsParams = {
   readonly member: Member;
   readonly returns: number;
   readonly isOverWindow: boolean;
+  readonly isFolded: boolean;
 };
 
 const returnStatements = ({
@@ -186,6 +190,7 @@ const returnStatements = ({
   member,
   returns,
   isOverWindow,
+  isFolded,
 }: ReturnStatementsParams): ReadonlyArray<Statement> => {
   const nowMs = ctx.now();
   const { delegation, latest } = member;
@@ -204,6 +209,24 @@ const returnStatements = ({
             abortCode: `${ABORT_SETTLE}:${delegation.id}`,
           }),
         ];
+  const outbox = {
+    id: brandId<AutoOutboxId>({ value: ctx.ports.newId() }),
+    treeId: tree.id,
+    generation: tree.generation,
+    kind: 'results' as const,
+    joinKey: `${RETURN_JOIN_PREFIX}${tree.generation}:${delegation.id}`,
+    payload: {
+      kind: 'results',
+      batchId,
+      results: [envelope],
+      returnOf: delegation.id,
+      returns,
+      ...(isOverWindow && { isOverWindow: true }),
+      ...(isFolded && { isFolded: true }),
+    },
+    nowMs,
+    ...(isFolded && { droppedReason: FOLDED_REASON }),
+  };
   return [
     {
       sql: `SELECT 1 FROM auto_trees WHERE id = ? AND generation = ? AND ${AUTO_OWNER_GUARD_SQL}`,
@@ -216,24 +239,7 @@ const returnStatements = ({
       abortCode: ABORT_TREE,
     },
     ...settle,
-    insertAutoOutboxStatement({
-      outbox: {
-        id: brandId<AutoOutboxId>({ value: ctx.ports.newId() }),
-        treeId: tree.id,
-        generation: tree.generation,
-        kind: 'results',
-        joinKey: `${RETURN_JOIN_PREFIX}${tree.generation}:${delegation.id}`,
-        payload: {
-          kind: 'results',
-          batchId,
-          results: [envelope],
-          returnOf: delegation.id,
-          returns,
-          ...(isOverWindow && { isOverWindow: true }),
-        },
-        nowMs,
-      },
-    }),
+    insertAutoOutboxStatement({ outbox }),
   ];
 };
 
@@ -277,7 +283,10 @@ export const joinReady = async ({ ctx, treeId }: JoinParams): Promise<JoinOutcom
   );
   const windowStart = ctx.now() - AUTO_RETURNS_WINDOW_MS;
   let recentReturns = rows.filter(
-    (row) => row.createdAt >= windowStart && row.joinKey.startsWith(RETURN_JOIN_PREFIX),
+    (row) =>
+      row.createdAt >= windowStart &&
+      row.state !== 'dropped' &&
+      (row.joinKey.startsWith(RETURN_JOIN_PREFIX) || row.joinKey.startsWith(UNDECIDED_JOIN_PREFIX)),
   ).length;
   const joined: string[] = [];
   const soloBatchId = isSoloFinish({ delegations: all, generation: tree.generation })
@@ -315,6 +324,13 @@ export const joinReady = async ({ ctx, treeId }: JoinParams): Promise<JoinOutcom
       ) {
         continue;
       }
+      const isFolded = isFoldedReturn({
+        delegation: member.delegation,
+        latest: member.latest,
+        delegations: all,
+        rows,
+        envelope: envelopeFor({ member, generation: tree.generation }),
+      });
       const outcome = await ctx.db.transaction({
         statements: returnStatements({
           ctx,
@@ -326,6 +342,7 @@ export const joinReady = async ({ ctx, treeId }: JoinParams): Promise<JoinOutcom
             delegations: all,
           }),
           isOverWindow: recentReturns + 1 >= AUTO_TREE_LIMITS.returnsPerTreeWindow,
+          isFolded,
         }),
       });
       if (outcome.status !== 'committed') {
@@ -333,7 +350,7 @@ export const joinReady = async ({ ctx, treeId }: JoinParams): Promise<JoinOutcom
         continue;
       }
       delivered.add(member.delegation.id);
-      recentReturns += 1;
+      recentReturns += isFolded ? 0 : 1;
       joined.push(member.delegation.id);
     }
     const rest = members.filter((member) => !delivered.has(member.delegation.id));

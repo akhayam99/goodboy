@@ -6,6 +6,7 @@ import {
 } from '@goodboy/core/auto';
 import { extractScribeText } from '@goodboy/core/context';
 import type { AutoAttempt, AutoDelegation, AutoTree } from '@goodboy/db';
+import { readIsPullRequestDraftAsked } from '../../reach/readIsPullRequestDraftAsked';
 import { readPublishPermissions } from '../level/readPublishPermissions';
 import type { AgentVerbContext } from '../verbContext';
 import { holdScribePullRequest } from './holdScribePullRequest';
@@ -87,13 +88,17 @@ export const scribePublicationOf = async ({
     };
   }
   const merge = await runMergeOf({ ctx, delegation });
+  const isDraftAsked = await readIsPullRequestDraftAsked({
+    db: ctx.db,
+    sessionId: tree.sessionId,
+  });
   const published = await ctx.ports.publishScribePullRequest({
     sessionId: tree.sessionId,
     mountId,
     agentId: delegation.childAgentId,
     output,
     sha: gate.sha,
-    isDraft: merge.kind === 'off',
+    isDraft: merge.kind === 'off' || isDraftAsked,
   });
   if (published.kind === 'failed') {
     return published;
@@ -109,7 +114,22 @@ export const scribePublicationOf = async ({
   return {
     kind: 'done',
     line: `Pull request #${published.number} is open: ${published.url}${note === null ? '' : ` ${note}`}`,
-    pullRequest: null,
+    pullRequest: {
+      state: 'opened',
+      mountId,
+      grantId: null,
+      textVersion: pullRequestTextVersionOf({
+        attemptId: attempt.id,
+        title: output.prTitle,
+        body: output.prBody,
+      }),
+      title: output.prTitle,
+      body: output.prBody,
+      number: published.number,
+      url: published.url,
+      message: note,
+      startedAt: null,
+    },
     raisedPush: null,
   };
 };

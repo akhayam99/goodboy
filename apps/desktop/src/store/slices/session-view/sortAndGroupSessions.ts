@@ -133,6 +133,17 @@ const byGoal: Compare = (a, b) =>
 const byCreatedDesc: Compare = (a, b) =>
   firstDifference({ results: [compareIso(b.createdAt, a.createdAt), byId(a, b)] });
 
+type ByActivityParams = {
+  readonly sessions: ReadonlyArray<Session>;
+  readonly lastTurnBySession: LastTurnBySession;
+};
+
+export const sessionsByActivityOf = ({
+  sessions,
+  lastTurnBySession,
+}: ByActivityParams): ReadonlyArray<Session> =>
+  [...sessions].sort(byActivityDesc({ lastTurnBySession }));
+
 export const recentlyOpenedFirst = (sessions: ReadonlyArray<Session>): Session[] =>
   [...sessions].sort(byOpenedDesc);
 

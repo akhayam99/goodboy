@@ -40,23 +40,31 @@ export const denyWithReason = (get: GetFn) => {
   }: Params): Promise<void> => {
     const now = brandId<IsoDateTime>({ value: new Date().toISOString() });
     const trimmed = reason.trim();
-    get().appendTurnEvent(
-      agentId,
-      sessionId,
-      askDenialEventOf({ runId, toolUseId, reason: trimmed, at: now }),
-    );
-    void recordPermissionDecision({
-      get,
-      sessionId,
-      agentId,
-      runId,
-      toolUseId,
-      toolName,
-      decision: 'deny',
-      ruleId: null,
-      decidedAt: now,
-    });
+    let isAnswered = false;
+    const answer = () => {
+      if (isAnswered) {
+        return;
+      }
+      isAnswered = true;
+      get().appendTurnEvent(
+        agentId,
+        sessionId,
+        askDenialEventOf({ runId, toolUseId, reason: trimmed, at: now }),
+      );
+      void recordPermissionDecision({
+        get,
+        sessionId,
+        agentId,
+        runId,
+        toolUseId,
+        toolName,
+        decision: 'deny',
+        ruleId: null,
+        decidedAt: now,
+      });
+    };
     if (get().agentTurnState[agentId]?.kind === 'running') {
+      answer();
       heldDenialFiles.hold({ toolUseId, attachments });
       return;
     }
@@ -66,6 +74,7 @@ export const denyWithReason = (get: GetFn) => {
       toolUseId,
     });
     if (isWaiting) {
+      answer();
       heldDenialFiles.hold({ toolUseId, attachments });
       return;
     }
@@ -77,11 +86,13 @@ export const denyWithReason = (get: GetFn) => {
         agentId,
         content: withHeldAnswers({ held, prompt }),
         resolvedAsks: NO_RESOLVED_ASKS,
+        onStarted: answer,
         ...(files.length > 0 && { attachments: files }),
         ...permissionRowOf({ held, reason: trimmed }),
         ...(held.length > 0 && { permissionOnceAllows: heldOnceAllowsOf({ held }) }),
       }),
     });
+    answer();
     heldDenialFiles.forget({ held });
   };
 };

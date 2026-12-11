@@ -55,7 +55,7 @@ export const PaneDropGhost = () => {
     rooms,
     find,
     isInstantRelease: wasDroppingRef.current,
-    isHandedOff: wasDroppingRef.current,
+    isHandedOff: view === null && paneDragStore.isHandedOff(),
   });
   if (view === null) {
     return null;

@@ -279,7 +279,7 @@
         },
         {
           "title": "Sessions",
-          "text": "Sessions in the top bar lists the workspace's sessions from any screen, and ⌘B opens and closes it.",
+          "text": "The sidebar lists the workspace's sessions on every screen.",
           "group": "Switch between tasks",
           "main": true
         },

@@ -325,13 +325,12 @@ const boardCard = (sessionId: SessionId): HTMLElement => {
 };
 
 const openFromSessions = async (sessionId: SessionId): Promise<void> => {
-  await click(screen.getByRole('button', { name: 'Sessions' }));
   const goal = useAppStore.getState().sessions.find((session) => session.id === sessionId)?.goal;
-  const option = within(screen.getByRole('listbox', { name: 'Sessions' }))
-    .getAllByRole('option')
-    .find((candidate) => goal !== undefined && candidate.textContent?.startsWith(goal) === true);
-  expect(option, `no row for ${sessionId} in Sessions`).toBeDefined();
-  await click(requireValue({ value: option }));
+  const row = [...document.querySelectorAll<HTMLElement>('[data-session-row]')].find(
+    (candidate) => goal !== undefined && candidate.textContent?.startsWith(goal) === true,
+  );
+  expect(row, `no row for ${sessionId} in the sidebar`).toBeDefined();
+  await click(requireValue({ value: row }));
 };
 
 const SESSION_TABS = '[role="tablist"][aria-label="Session pages"]';

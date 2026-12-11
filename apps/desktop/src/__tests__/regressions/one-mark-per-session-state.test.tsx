@@ -18,7 +18,7 @@ const REASONS: ReadonlyArray<SessionAttentionReason> = Object.keys(ATTENTION_REA
 
 const READS_MARK = /const \{[^}]*\bmark\b[^}]*\} = useSessionRowFacts\(/;
 
-const ROW = 'features/workspace/components/SessionsPopover/SessionsRow.tsx';
+const ROW = 'features/workspace/components/PinnedSessions/PinnedSessionRow.tsx';
 
 const HOVER_CARD = 'features/workspace/components/SessionHoverCard/SessionHoverCardBody.tsx';
 

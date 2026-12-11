@@ -53,7 +53,7 @@ export const ChatInput = ({
     useAgentSelection({ session, agentId });
   const autoViews = useAutoTreeViews({ sessionId: session.id });
   const { permissions } = useConversationAsks({ sessionId: session.id, agentId: selectedAgentId });
-  const deniedAgentId = isRunning ? null : (permissions[0]?.agentId ?? null);
+  const isDenying = !isRunning && permissions.some((ask) => ask.agentId === selectedAgentId);
 
   const { showToast } = useToast();
 
@@ -128,7 +128,6 @@ export const ChatInput = ({
     session,
     providerDisconnected,
     selectedAgentId,
-    deniedAgentId,
     isRunning,
     value,
     setValue,
@@ -202,7 +201,7 @@ export const ChatInput = ({
             queued={queued}
             suggestions={suggestions}
             canEdit={isEmpty}
-            isDenying={deniedAgentId !== null}
+            isDenying={isDenying}
           />
         )}
         <ComposerSurface surfaceRef={composerRef} drop={{ isDragging }} isJoinedAbove={hasTray}>
@@ -211,7 +210,7 @@ export const ChatInput = ({
             agentId={selectedAgentId}
             lead={dock?.lead}
             hasAsks={dock?.hasAsks === true}
-            isMessageTyped={!isEmpty && deniedAgentId !== null}
+            isMessageTyped={!isEmpty && isDenying}
             live={dock?.live ?? null}
             stop={stop}
             isStopArmed={isArmed}
@@ -257,7 +256,7 @@ export const ChatInput = ({
             onInsertPrefix={insertPrefix}
             isRunning={isRunning}
             canSend={canSend}
-            isDenying={deniedAgentId !== null}
+            isDenying={isDenying}
             sendDisabledTitle={sendDisabledTitle}
             onSend={sendDraft}
             onSendNow={() => void onSendNow()}

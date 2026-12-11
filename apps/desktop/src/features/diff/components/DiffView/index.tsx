@@ -13,6 +13,7 @@ import { useSnapToTop } from '../../hooks/useSnapToTop';
 import type { DiffLayoutMode } from '../../hooks/useDiffLayoutMode/diffLayoutMode';
 import type { FileDiff } from '@goodboy/types';
 import { useDiffLayoutMode } from '../../hooks/useDiffLayoutMode';
+import { useActivePathNotice } from '../../hooks/useActivePathNotice';
 import { effectiveDiffLayout } from '../../hooks/useDiffLayoutMode/effectiveDiffLayout';
 import { useElementWidth } from '../../../../shared/hooks/useElementWidth';
 import { useScrollAnchor } from '../../../../shared/hooks/useScrollAnchor';
@@ -103,7 +104,7 @@ export const DiffView = ({
   const layout: DiffLayoutMode = isPeek ? (layoutOverride ?? 'unified') : fit.layout;
   const wrap = isPeek || savedWrap;
   const [mountedCount, setMountedCount] = useState(BATCH_SIZE);
-  const [activePath, setActivePath] = useState<string | null>(null);
+  const setActivePath = useActivePathNotice({ onActivePathChange });
   const [seen, setSeen] = useState<ReadonlySet<string>>(() => new Set());
   const [pendingThreadId, setPendingThreadId] = useState<string | null>(null);
   const clearPendingThread = useCallback(() => setPendingThreadId(null), []);
@@ -116,8 +117,6 @@ export const DiffView = ({
   const lockedPath = useRef<string | null>(null);
   const settleFrame = useRef<number | null>(null);
   const focusFrame = useRef<number | null>(null);
-  const onActivePathChangeRef = useRef(onActivePathChange);
-  onActivePathChangeRef.current = onActivePathChange;
   const registerExpandAllRef = useRef(registerExpandAll);
   registerExpandAllRef.current = registerExpandAll;
   const trackExpandAll = useCallback((path: string, expand: (() => Promise<void>) | null) => {
@@ -165,12 +164,6 @@ export const DiffView = ({
     return map;
   }, [pendingThreadId, shownComments?.threads]);
 
-  useEffect(() => {
-    if (activePath !== null) {
-      onActivePathChangeRef.current?.(activePath);
-    }
-  }, [activePath]);
-
   const snapToTop = useSnapToTop();
   const cancelSettle = useCallback(() => {
     if (settleFrame.current !== null) {
@@ -201,7 +194,7 @@ export const DiffView = ({
     if (top !== null) {
       setActivePath(top);
     }
-  }, [topFilePath]);
+  }, [setActivePath, topFilePath]);
 
   useLayoutEffect(() => {
     lockedPath.current = null;
@@ -369,7 +362,7 @@ export const DiffView = ({
       };
       settleFrame.current = requestAnimationFrame(tick);
     },
-    [cancelSettle, snapToTop],
+    [cancelSettle, setActivePath, snapToTop],
   );
 
   const scrollToFile = useCallback(

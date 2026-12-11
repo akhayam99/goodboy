@@ -109,8 +109,6 @@ import { SessionStatesScene } from '../scenes/audit/SessionStatesScene';
 import { SessionHoverScene } from '../scenes/sessions/SessionHoverScene';
 import { SessionSwitcherScene } from '../scenes/sessions/SessionSwitcherScene';
 import { SessionsMenuScene } from '../scenes/sessions/SessionsMenuScene';
-import { SessionsCardScene } from '../scenes/sessions/SessionsCardScene';
-import { SessionsPopoverScene } from '../scenes/sessions/SessionsPopoverScene';
 import { FeaturesReviewPushConfirmScene } from '../scenes/features/ReviewPushConfirmScene';
 import { FeaturesWriteReviewScene } from '../scenes/features/WriteReviewScene';
 import { SessionStartScene } from '../scenes/audit/SessionStartScene';
@@ -430,8 +428,6 @@ export const BASE_SCENES = {
   'board-states': BoardStatesScene,
   'session-states': SessionStatesScene,
   'sessions-menu': SessionsMenuScene,
-  'sessions-popover': SessionsPopoverScene,
-  'sessions-card': SessionsCardScene,
   'session-hover': SessionHoverScene,
   'session-switcher': SessionSwitcherScene,
   'session-start': SessionStartScene,

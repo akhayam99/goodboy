@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import type { HeadFold } from '../headFoldContext';
 import type { HeaderReveal } from './headerRevealContext';
 import { revealEngine } from './revealEngine';
 
@@ -10,7 +9,6 @@ type Params = {
   readonly pinnedRef?: RefObject<HTMLElement | null>;
   readonly resetKey: string | null;
   readonly hasLanes?: boolean;
-  readonly fold?: HeadFold | null;
 };
 
 export const useHeaderReveal = ({
@@ -20,10 +18,9 @@ export const useHeaderReveal = ({
   pinnedRef,
   resetKey,
   hasLanes = false,
-  fold = null,
 }: Params): HeaderReveal => {
   const [engine] = useState(() =>
-    revealEngine({ regionRef, headerRef, bodyRef, pinnedRef, hasLanes, fold }),
+    revealEngine({ regionRef, headerRef, bodyRef, pinnedRef, hasLanes }),
   );
   const seenKeyRef = useRef(resetKey);
 

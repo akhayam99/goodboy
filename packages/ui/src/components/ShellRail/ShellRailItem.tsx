@@ -25,6 +25,7 @@ const isMarkShown = ({ mark }: MarkParams): boolean =>
 export const ShellRailItem = ({
   id,
   icon,
+  leading,
   label,
   word = label,
   mark = null,
@@ -50,6 +51,7 @@ export const ShellRailItem = ({
       <SidebarRow
         id={id}
         icon={icon}
+        leading={leading}
         label={label}
         word={word}
         mark={mark}

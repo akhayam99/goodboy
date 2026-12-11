@@ -30,6 +30,7 @@ import {
   type AutoReservationId,
   type AutoTreeId,
 } from '@goodboy/types';
+import { isAutoReturnDecided } from '../../../../features/auto/isAutoReturnDecided';
 import type { AutoContinueSource } from '../../../../features/auto/delegationContinueOf';
 import { textFieldOf } from '../../../../shared/utils/textFieldOf';
 import { admissionStateOf } from '../admission/admissionStateOf';
@@ -52,6 +53,8 @@ export type ContinueChildParams = Readonly<{
   isBusy?: boolean;
   deliveryId?: string;
   settleWaitMs?: number;
+  permissionOnceAllows?: ReadonlyArray<string>;
+  isPermissionAnswer?: boolean;
 }>;
 
 export type ContinueChildOutcome =
@@ -95,6 +98,10 @@ const FILES_MESSAGE =
   'An agent the Lead started takes text in a message, not files yet. Send the text alone.';
 
 const BUSY_MESSAGE = `${AUTO_BLOCK_TEXT.budget} Raise limit, then write to this agent again.`;
+
+const OVER_MESSAGE = 'This run is over, so this request is closed.';
+
+const SUPERSEDED_MESSAGE = 'A later attempt took over from this agent, so this request is closed.';
 
 const RETRY_MESSAGE = 'The Lead could not take your message just now. Send it again.';
 
@@ -229,6 +236,8 @@ export const continueChild = async ({
   isBusy = false,
   deliveryId,
   settleWaitMs = SETTLE_WAIT_MS,
+  permissionOnceAllows = [],
+  isPermissionAnswer = false,
 }: ContinueChildParams): Promise<ContinueChildOutcome> => {
   if (deliveryId !== undefined) {
     const delivered = await deliveredDelegationOf({ ctx, childAgentId, deliveryId });
@@ -249,6 +258,21 @@ export const continueChild = async ({
     return PLAIN;
   }
   const tree = await getAutoTree({ db: ctx.db, treeId: delegation.treeId });
+  if (
+    isPermissionAnswer &&
+    tree !== null &&
+    (tree.stopState !== 'none' || LIVE_PHASES_OFF.includes(tree.phase))
+  ) {
+    ctx.ports.retireAsks({ sessionId: tree.sessionId, agentId: childAgentId });
+    return continueRefused({ code: 'tree_over', message: OVER_MESSAGE });
+  }
+  if (isPermissionAnswer && tree !== null) {
+    const rows = await listAutoDelegations({ db: ctx.db, treeId: tree.id });
+    if (isAutoReturnDecided({ delegation, delegations: rows })) {
+      ctx.ports.retireAsks({ sessionId: tree.sessionId, agentId: childAgentId });
+      return continueRefused({ code: 'superseded', message: SUPERSEDED_MESSAGE });
+    }
+  }
   if (
     tree === null ||
     tree.stopState !== 'none' ||
@@ -288,6 +312,7 @@ export const continueChild = async ({
     batchRebriefs: [],
     isConfirmGated: false,
     from,
+    isPermissionRetry: isPermissionAnswer,
   });
   if (prepared.kind !== 'resolve') {
     const code = prepared.kind === 'refused' ? prepared.refusal.code : 'retry_unavailable';
@@ -396,6 +421,8 @@ export const continueChild = async ({
           request: {
             ...input.request,
             ...(deliveryId !== undefined && { deliveryId }),
+            ...(permissionOnceAllows.length > 0 && { permissionOnceAllows }),
+            ...(isPermissionAnswer && { isPermissionRetry: true }),
             isStartConfirmed: from === 'user',
             capture: { mode: 'new' },
             inputArtifacts: input.inputArtifacts.map((ref) => ({

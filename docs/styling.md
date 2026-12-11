@@ -331,7 +331,7 @@ content scrolls under the title row, the crumbs or tabs and the pinned rows alik
 one opaque `sticky-surface-head`. A page that is not a `PaneShell` starts below the head. The head is compact and breathes through three tokens, never per page: `PANE_RHYTHM.head.trail`
 (the 24px trail row of a detail page: the session name as the first crumb, the crumbs up to the
 parent, New and Close as icons), `PANE_RHYTHM.head.rows` (8px between the trail, the title row
-and the tabs) and `PANE_RHYTHM.head.inset` (8px above and the same 8px below a session head, on the band, open and folded). The
+and the tabs) and `PANE_RHYTHM.head.inset` (8px above and the same 8px below a session head, on the band). The
 page is named once: by its title row, or by the last crumb when the page draws no title row.
 The open head is 96px on the Lead page, 140px on the branch page with its tabs and 92px on the
 Overview; `validate-scenes --only head-height` reads them in both themes and fails a row
@@ -627,20 +627,7 @@ the document scrolls under both. The header's `top` (`--reveal-top`) and the bod
 compositor a frame apart and makes a pinned last line wobble. A page with less
 than 24px left to scroll once the header is gone never hides it, and a hidden
 page that runs out of room brings it back, so a short diff never strands the
-header. The session head folds on the same decision instead of sliding: the
-page's outermost region under the head (`RevealRegion` `isUnderHead`) reads
-`HeadFoldContext` from `SessionHeadFrame` and, on each paint, writes
-`data-head-fold` (`folded` or `open`) on the head band (`useHeadFold`). Folded,
-the band hides its `[data-head-folds]` rows (the `pane-meta` line is one) and draws
-one 48px row with the current tab as a quiet pill after the title (`FoldedTabPill`, a span, so
-a click on it reaches the band and opens it); `useHeadInset` follows the new height, so the page frame and the
-composer never move, and the room the fold gives back counts in the near-end
-rule above. Keyboard focus in the head, a click on the folded row off its
-buttons, a reset (a tab change) and the page leaving open it. A region behind an
-`inert` layer (a lens kept under an agent page) never writes the fold. The rows
-swap at once and the band height eases between the two sizes (`useHeadFold` animates it,
-clipped only while it moves: the quick token folding, the base token opening, nothing
-under reduced motion); rows that come back fade in under `motion-safe`. The `pane-meta`
+header. The session head does not follow this decision: it keeps its open layout while the page scrolls under it. The `pane-meta`
 line is `min-h-4`, never a fixed 16px, so a chip in it (the comment run line is a 24px
 button) grows the band instead of being cut. Near the end the header stays too: it hides only while a full header
 height of content is left below where the scroll will land (its position plus
@@ -690,7 +677,7 @@ pointer, in the `scrollbar-thumb` / `scrollbar-thumb-active` tokens. Under a
 pinned zone (`isUnderPinned`) the track starts at the head's hairline
 (`top: var(--reveal-inset)` plus 4px) and runs the full content height, and the
 thumb length comes from the visible height over the content height, never the
-whole box, so the head costs no vertical space and the track follows the inset
+whole box, so the head costs no vertical space and the track follows the inset.
 when the head folds. It never
 takes width from the content, so a mouse user can see how long a list
 is without scrolling first, and the fade is not the only sign a region scrolls. It shows on scroll or on hover, hides 900ms after the last of either,

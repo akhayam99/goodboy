@@ -55,7 +55,10 @@ const isCall = (value: unknown): value is AutoBridgeCall => {
       (turn['from'] === 'user' || turn['from'] === 'auto-message') &&
       typeof turn['hasFiles'] === 'boolean' &&
       typeof turn['isBusy'] === 'boolean' &&
-      (turn['deliveryId'] === null || isText(turn['deliveryId']))
+      (turn['deliveryId'] === null || isText(turn['deliveryId'])) &&
+      Array.isArray(turn['permissionOnceAllows']) &&
+      turn['permissionOnceAllows'].every(isText) &&
+      typeof turn['isPermissionAnswer'] === 'boolean'
     );
   }
   if (kind === 'decision') {

@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { brandId, type AgentId, type IsoDateTime, type SessionId } from '@goodboy/types';
 import { leadTaskInsertionOf } from '../leadTaskInsertionOf';
+import { lastLeadKeysOf } from '../lastLeadKeysOf';
 import { placedRowsOf } from '../placedRowsOf';
 import { useAppStore } from '../../../../../store';
 import type { ConversationRow } from '../../../utils/conversationRows';
@@ -11,6 +12,11 @@ type Params = {
   readonly selectedAgentId: AgentId | null;
   readonly given: ReadonlyArray<ConversationRow>;
   readonly added: ReadonlyArray<TranscriptInsertion>;
+};
+
+type PlaceParams = {
+  readonly rows: ReadonlyArray<ConversationRow>;
+  readonly insertions: ReadonlyArray<TranscriptInsertion>;
 };
 
 type EchoedParams = {
@@ -41,7 +47,15 @@ export const usePlacedRows = ({
 }: Params): ReturnType<typeof placedRowsOf> => {
   const sessionViews = useAppStore((state) => state.autoTreeViews?.[sessionId]);
   const task = useAppStore((state) => state.sessionExternalTasks?.[sessionId]?.[0]);
+  const shown = useRef<Set<string>>(new Set());
   return useMemo(() => {
+    const place = ({ rows: given, insertions: added }: PlaceParams) => {
+      const placed = placedRowsOf({ rows: given, insertions: added, shownKeys: shown.current });
+      for (const key of lastLeadKeysOf({ rows: given })) {
+        shown.current.add(key);
+      }
+      return placed;
+    };
     const views = (sessionViews ?? []).filter((view) => view.tree.rootAgentId === selectedAgentId);
     const claimed = views.flatMap((view) => view.claimedMessages ?? []);
     if (claimed.length === 0) {
@@ -50,7 +64,7 @@ export const usePlacedRows = ({
         views.length > 0 &&
         views.every((view) => view.pendingMessages.length === 0) &&
         !rows.some((row) => isHumanRow({ row }));
-      return placedRowsOf({
+      return place({
         rows,
         insertions: isOpenedByTask ? [...insertions, leadTaskInsertionOf({ task })] : insertions,
       });
@@ -74,7 +88,7 @@ export const usePlacedRows = ({
           at: brandId<IsoDateTime>({ value: new Date(message.createdAt).toISOString() }),
         },
       }));
-    return placedRowsOf({
+    return place({
       rows: [...rows, ...echoes],
       insertions: [
         ...insertions,

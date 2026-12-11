@@ -237,10 +237,10 @@ Everything that needs you sits in one block joined to the box you type in. The h
 
 #### Writing while a permission waits
 
-A message you send while a permission waits denies it, and your text becomes the reason the agent reads.
+A message you send to an agent that waits on a permission denies that ask, and your text becomes the reason the agent reads.
 
 - The box says so first: **Your message will deny this, with your text as the reason**. Send reads **Send and deny**, and so does Retry on a **Not delivered** row.
-- On a Lead the message goes to the agent that asks. If that agent can't take it, the message comes back to the box with the reason.
+- On a Lead, a message goes to the Lead and never answers the ask of an agent it started. That card stays open, the box says nothing about it and Send stays **Send**. To deny it, use **Deny** on the card, or **Deny and tell it why** in its menu.
 - If the message can't be sent, the ask stays open.
 - A message you queued during the turn waits in the tray while a permission is open, and you can still edit it. It goes on once you answer.
 
@@ -463,7 +463,7 @@ The agent keeps its chat and its files, but you can only read them from then on.
 - **Retry checks** on the card repeats them on the same commit from any window.
 - When you ask the Lead to push, Goodboy pushes the checked commit after the agent finishes and its checks aren't red. The Lead's row says **Pushed**, **Not pushed** with the reason, or **Waiting for you to confirm**. An agent's own page never shows the push.
 - A force push keeps a backup of the online version it replaces. It pushes exactly the commit that was checked and waits for one **Force push** for the whole batch. You answer it on its row in the chat, never in the message box; when the row is out of view, a **Force push waiting** pill takes you to it. The button reads **Pushing** while it works, and it still reads so after a reload or in a second window.
-- Then the row shows each branch in place: pushed, **Not pushed**, or the reason with **Retry push**. **Undo force push** on that row restores the branch on origin first, then here.
+- Then the row shows each branch in place: pushed, **Not pushed**, or the reason with **Retry push**. A failure reads in one line, such as a check that failed before the push, and the full output of git and its hooks waits under **Details**. **Undo force push** on that row restores the branch on origin first, then here.
 - A push that Goodboy lost by closing midway turns into a failure with **Retry push**, once it has been pushing for 100 minutes. A push that ran but whose result couldn't be saved is reported, and Goodboy keeps trying to save the real result until it can. Both show their reason and **Retry push**.
 - **Retry push** appears once, for a failure that can still pass. If the retry is held again, the row stays with the new reason.
 

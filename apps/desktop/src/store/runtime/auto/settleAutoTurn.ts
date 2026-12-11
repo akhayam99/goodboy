@@ -1,4 +1,4 @@
-import { isRefusalPayload, storedUserOriginOf } from '@goodboy/core/auto';
+import { isRefusalPayload, isResultsPayload, storedUserOriginOf } from '@goodboy/core/auto';
 import {
   getAutoTree,
   listAutoDelegations,
@@ -9,8 +9,10 @@ import {
   type AutoPhase,
   type AutoTree,
 } from '@goodboy/db';
+import { retireAsks } from './asks/retireAsks';
 import { applyAutoBlock } from './applyAutoBlock';
 import { isStepRunning, rowsOfSettledStep } from './returns/isStepRunning';
+import { returnIdsOfRow } from './returns/returnIdsOfRow';
 import { readIsLeadClosing } from './level/readIsLeadClosing';
 import { repeatReturnStatements } from './returns/repeatReturnStatements';
 import { requeueStatements } from './requeueStatements';
@@ -95,6 +97,13 @@ type OwnRefusalParams = {
 const isRefusalOfRun = ({ row, runId }: OwnRefusalParams): boolean =>
   row.kind === 'refusal' && isRefusalPayload(row.payload) && row.payload.runId === runId;
 
+type RepeatRowParams = {
+  readonly row: AutoOutboxRow;
+};
+
+const isRepeatRow = ({ row }: RepeatRowParams): boolean =>
+  isResultsPayload(row.payload) && row.payload.isRepeat === true;
+
 type RepeatParams = {
   readonly row: AutoOutboxRow;
   readonly delivered: ReadonlyArray<AutoOutboxRow>;
@@ -168,9 +177,10 @@ const settleOnce = async ({
   if (hasFailed) {
     await ctx.db.transaction({ statements: requeueStatements({ ctx, tree, rows: accepted }) });
   }
-  if (undecided.length > 0) {
+  const unrepeated = undecided.filter(({ row }) => !isRepeatRow({ row }));
+  if (unrepeated.length > 0) {
     await ctx.db.transaction({
-      statements: repeatReturnStatements({ ctx, tree, returns: undecided }),
+      statements: repeatReturnStatements({ ctx, tree, returns: unrepeated }),
     });
   }
   const open = await listOpenAutoDelegations({ db: ctx.db, treeId: tree.id });
@@ -199,7 +209,20 @@ const settleOnce = async ({
         }),
         isClosing,
       });
+  const isPermissionWake =
+    accepted.length > 0 &&
+    accepted.every((row) => {
+      const ids = returnIdsOfRow({ row });
+      return (
+        ids.length > 0 &&
+        ids.every(
+          (id) =>
+            all.find((delegation) => delegation.id === id)?.request['isPermissionRetry'] === true,
+        )
+      );
+    });
   const hasProgress =
+    !isPermissionWake &&
     undecided.length === 0 &&
     (isYield || (ended.exit === 'ok' && !isRefused && ended.assistantText.trim() !== ''));
   const applied = await ctx.scheduler.transition({
@@ -213,6 +236,7 @@ const settleOnce = async ({
     },
   });
   if (applied.kind === 'applied') {
+    await retireAsks({ ctx, tree: { ...tree, phase } });
     return { kind: 'settled', phase };
   }
   return applied.reason === 'stale' ? 'retry' : { kind: 'dropped', reason: 'stale' };

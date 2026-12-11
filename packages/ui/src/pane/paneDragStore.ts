@@ -22,6 +22,7 @@ type Listener = () => void;
 
 type SetParams = {
   readonly view: PaneDragView | null;
+  readonly isHandedOff?: boolean;
 };
 
 type SubscribeParams = {
@@ -30,17 +31,21 @@ type SubscribeParams = {
 
 export type PaneDragStore = {
   readonly get: () => PaneDragView | null;
+  readonly isHandedOff: () => boolean;
   readonly set: (params: SetParams) => void;
   readonly subscribe: (params: SubscribeParams) => () => void;
 };
 
 let current: PaneDragView | null = null;
+let isHandedOffNow = false;
 const listeners = new Set<Listener>();
 
 export const paneDragStore: PaneDragStore = {
   get: () => current,
-  set: ({ view }) => {
+  isHandedOff: () => isHandedOffNow,
+  set: ({ view, isHandedOff = false }) => {
     current = view;
+    isHandedOffNow = isHandedOff;
     listeners.forEach((listener) => listener());
   },
   subscribe: ({ listener }) => {

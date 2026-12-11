@@ -174,11 +174,11 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Sessions',
-        desc: `${shortcutGlyphs('sessions.toggle')} opens Sessions. Type to narrow, Enter opens. A card says where they moved, and closes the first time you open Sessions.`,
+        desc: `The sidebar lists them under Pinned and Sessions, newest activity first. ${shortcutGlyphs('sessions.toggle')} shows or hides the sidebar.`,
       },
       {
         term: 'Pin a session',
-        desc: 'The pin on a row of Sessions keeps it in Pinned on top.',
+        desc: 'Pin session in the session menu keeps it in Pinned on top.',
       },
       {
         term: 'Session pages',
@@ -376,7 +376,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Rail and panes',
-        desc: `${shortcutRangeGlyphs({ first: 'place.1', last: 'place.9' })} opens the places of the rail, in its order, Home to Settings. ${shortcutGlyphs('sessions.toggle')} opens Sessions, ${shortcutGlyphs('innerColumn.toggle')} folds the page column.`,
+        desc: `${shortcutRangeGlyphs({ first: 'place.1', last: 'place.9' })} opens the places of the rail, in its order, Home to Settings. ${shortcutGlyphs('sessions.toggle')} shows or hides the sidebar, ${shortcutGlyphs('innerColumn.toggle')} folds the page column.`,
       },
       {
         term: 'Terminal',

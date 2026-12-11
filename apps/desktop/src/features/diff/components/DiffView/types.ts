@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { DiffCommentAnchor, FileDiff, SessionId } from '@goodboy/types';
+import type { DiffCommentAnchor, DiffCommentSide, FileDiff, SessionId } from '@goodboy/types';
 import type { Tone } from '@goodboy/ui';
 import type { ViewedState } from '../../lib/reviewedFiles';
 
@@ -101,3 +101,12 @@ export type DiffBodies = {
   readonly request: (target: DiffBodyTarget) => void;
   readonly retry: (target: DiffBodyTarget) => void;
 };
+
+export type Drag = {
+  readonly side: DiffCommentSide;
+  readonly start: number;
+  readonly end: number;
+};
+
+export type Composer =
+  { readonly kind: 'line'; readonly anchor: DiffCommentAnchor } | { readonly kind: 'file' };

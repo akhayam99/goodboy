@@ -28,7 +28,6 @@ export { dockFitProbe } from './dockFitProbe';
 export { useDockGrip } from './useDockGrip';
 export { ShellRailContext } from './shellRailContext';
 export { UnderHeadContext } from './underHeadContext';
-export { HeadFoldContext, type HeadFold, type HeadFoldParams } from './headFoldContext';
 export { HEAD_INSET_VAR } from './headInsetVar';
 export { SPLIT_DRAG_ATTRIBUTE } from './splitDragAttribute';
 export { DrawerEdgeContext } from './drawerEdgeContext';
@@ -299,7 +298,6 @@ export {
   SKELETON_SHOW_AFTER_MS,
 } from './motionTimings';
 export { canAnimate } from './canAnimate';
-export { flipElements } from './flipElements';
 export { usePresence } from './usePresence';
 export type { Presence } from './usePresence';
 export { prefersReducedMotion } from './prefersReducedMotion';

@@ -10,7 +10,7 @@ type Params = {
   readonly request: PaneDropRequest;
 };
 
-export const dropOnStage = async ({ request }: Params): Promise<void> => {
+export const dropOnStage = async ({ request }: Params): Promise<boolean> => {
   const state = useAppStore.getState();
   const { zone } = request;
   const sessionId = brandId<SessionId>({ value: request.id });
@@ -18,15 +18,15 @@ export const dropOnStage = async ({ request }: Params): Promise<void> => {
   const anchorId = zone.kind === 'swap' ? zone.targetId : zone.anchorId;
   if (workspaceId === null || anchorId === '' || state.currentSessionId === null) {
     state.navigate({ to: sessionPlace({ sessionId }) });
-    return;
+    return true;
   }
   if (zone.kind === 'edge') {
-    await openSessionBeside({
+    const outcome = await openSessionBeside({
       sessionId,
       side: zone.side,
       anchorId: brandId<SessionId>({ value: zone.anchorId }),
     });
-    return;
+    return outcome.isDone;
   }
   const tree = state.shellStage[workspaceId] ?? null;
   const isOnStage = tree !== null && paneLeavesOf({ tree }).some((leaf) => leaf.id === request.id);
@@ -34,16 +34,24 @@ export const dropOnStage = async ({ request }: Params): Promise<void> => {
   const session = sessionById(state.sessions, sessionId);
   const title = sessionTitle({ session });
   if (isOnStage) {
-    await state.swapOnStage({ workspaceId, first: target, second: sessionId, title });
-    focusStageSession({ sessionId });
-    return;
+    const outcome = await state.swapOnStage({
+      workspaceId,
+      first: target,
+      second: sessionId,
+      title,
+    });
+    if (outcome.isDone) {
+      focusStageSession({ sessionId });
+    }
+    return outcome.isDone;
   }
   if (tree === null) {
     state.navigate({ to: sessionPlace({ sessionId }) });
-    return;
+    return true;
   }
   const outcome = await state.showSessionOnStage({ workspaceId, targetId: target, sessionId });
   if (outcome.isDone) {
     focusStageSession({ sessionId });
   }
+  return outcome.isDone;
 };

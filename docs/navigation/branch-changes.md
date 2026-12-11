@@ -32,7 +32,7 @@ outside a session frame) and hands it to `ChangesPage` (`BranchRailSlotContext`)
 - The tree and the diff share one `useReviewState` (active file, open folders,
   notes, `Viewed`), the keys live in `useDiffKeys`, and
   `features/diff/lib/changeTree.ts` builds the rows. The rail lists rows in a window
-  (`useRowWindow`).
+  (`useRowWindow`, which moves its window once per 120px of scroll, never per scroll event).
 
 ## The tree
 
@@ -211,7 +211,7 @@ File bodies keep `content-visibility` with a height estimated from their rows
 (`bodyEstimatePx`, see docs/traps.md "Diff file body height"), so for a few frames
 the view measures the picked header and snaps it back to the top until heights
 settle. While you read, `useScrollAnchor` keeps the file under you still when a body
-above changes height, standing down during that snap. The picked file stays active
+above changes height, standing down during that snap; it lists the file cards once per DOM change, not on each scroll. The picked file stays active
 until you scroll, so `J` and `K` start from it.
 
 ## File cards

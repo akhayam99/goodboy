@@ -13,8 +13,8 @@ edits this section first.
 
 1. **Left is where you go. Holds.** The places rail
    ([surfaces.md](surfaces.md#the-places-rail)) holds New and the places in one
-   even column (every day, then reference, then set up at the foot), each with its meaning, and no tool. An open session keeps the Board lit, since it is the Board's child. Sessions in
-   the top bar moves between sessions without the Board
+   even column (every day, then reference, then set up at the foot), each with its meaning, and no tool. An open session keeps the Board lit, since it is the Board's child. The Sessions
+   section of the sidebar moves between sessions without the Board
    (`ShellLeft/index.test.tsx`, `regressions/places-rail.test.tsx`).
 2. **Right is what you hold. Holds.** The right rail sits at the sheet's right edge
    on every workspace screen: the session tools on a session page, Terminal and
@@ -98,29 +98,18 @@ the bell its own popover.
 - The bar never edits. The bug, the update and the version live at the rail foot;
   the setup checklist is a card on the Board.
 
-### Left: Sessions
+### Left: the sidebar toggle
 
-The workspace mark sits at the top of the places rail, and the bar holds no
-sidebar toggle.
+The workspace mark sits at the top of the places rail. The bar holds the sidebar
+toggle, and ⌘B (`sessions.toggle`, "Show or hide the sidebar") does the same from
+anywhere (`SidebarToggle`).
 
-- **Sessions** (`SessionsPopover`, ⌘B, `sessions.toggle`) opens a 500px popover by
-  the one placement rule: the 12px shell gutter from every edge, the height capped
-  at the room left, the list scrolling between a fixed search field and a fixed
-  Open Board foot.
-- Its groups are `sessionOrderOf`'s (Pinned, then by state; the Needs you number is
-  `attentionCountOf`). Typing filters by title or project, the arrows and Enter
-  open a row, and the pin calls `pinSession` or `unpinSession`, which leave the
-  row in place when the write fails.
-- A row shows the status mark, the live line or the project, the count of what
-  waits on you (the Board's `needsYouOf`) ([session-rail.md](session-rail.md#a-sessions-row)).
-- The control is the last row of the Pinned section (`SessionsTrigger`): it reads
-  `N more` while pins are hidden and `All sessions` otherwise. With the sidebar
-  hidden, the Sessions key shows the sidebar again (`SidebarToggle`).
-- After an update from a build with a sidebar session list, a one-time card under
-  Sessions (`SessionsCard`, 320px) reads "Your sessions moved here" with **Show
-  sessions**. Opening Sessions in any way closes it for good: the close is saved
-  (`shell.sessionsCardClosed`) before the card goes, so a failed save keeps it. A
-  fresh install never shows it (`store/slices/sessions-card/`).
+- The sessions are in the sidebar itself ([surfaces.md](surfaces.md#the-sidebar)),
+  not in a popover: a **Pinned** section, then a **Sessions** section with the others,
+  newest activity first. Search or run (⌘K) finds a session by title in any
+  workspace, and **Pin session** is in the session's **⋯** menu and in ⌘K.
+- A row shows the status mark and the title, like a pinned row
+  ([session-rail.md](session-rail.md#a-sessions-row)).
 - Repositories moved into the workspace selector ([below](#workspace-popover-and-theme)).
 
 ### Centre: movement and the command center
@@ -135,7 +124,7 @@ of the bar, in that order.
 - The command center opens the palette and shows ⌘K; it never takes typing.
 - Board and Chat are rail places. Board does nothing on the board, closes a studio
   over the board, and in a session goes to the board as a history entry, like ⌘⇧H
-  and Open Board in Sessions (`ShellLeft`).
+  and the Board row of the sidebar (`ShellLeft`).
 - **Chat** opens the `chat` studio on the chat you had open last in this workspace
   (`lastChatByWorkspace`, memory only, `selectChatDoor`), else the most recent by
   activity, else a new chat. After New chat (in `ChatHeader`, or ⌘⇧N) it opens a
@@ -213,7 +202,7 @@ session hover card after the pointer rests.
 - Spend is not here: it lives in Impact and in the optional Home card.
 
 Sessions that need you are not in the Now pill or its panel: the Board door
-carries the count, and the Sessions control carries no dot. Needs you counts three
+carries the count, and the Sessions section has no count of its own. Needs you counts three
 units, and each tooltip names its own: sessions ("2 sessions need you") on the Board
 door, the dock badge and Search or run; questions ("3 questions") in the
 Needs you list of the session Overview; items ("4 items need you") on the Overview card and
@@ -285,7 +274,8 @@ row.
 
 The profile row (`app/components/ShellLeft/ProfileRow.tsx`) is the last stop of the
 arrow keys (`data-shell-rail-item="profile"`). It shows the name the user typed, or
-**Set name** with a neutral person glyph and never initials (`profile.name`). A
+**Set name** with a neutral person glyph (`profile.name`). With a name it draws a round
+avatar with one or two uppercase initials on a calm tone chosen from the name (`Avatar`, `look="tone"`). A
 click opens a small dialog right of the sidebar (`ProfileMenu`): the name field with
 **Save**, then Guide, What's new, Keyboard shortcuts and Report a bug
 (`HelpMenuList`). Report a bug has no chord: it is in the palette too.
@@ -352,7 +342,7 @@ On macOS the app has seven menus:
 | Goodboy | About, Check for Updates, Settings, Services, Hide, Hide Others, Show All, Quit                            |
 | File    | New Session, New Chat, New Terminal, New Workspace, Close, Close the panel                                 |
 | Edit    | the native rows, then Search                                                                               |
-| View    | Show or Hide Sessions, Search or Run, Reset Panel Layout, zoom, Reload, Reload Goodboy, Full Screen        |
+| View    | Show or Hide the Sidebar, Search or Run, Reset Panel Layout, zoom, Reload, Reload Goodboy, Full Screen     |
 | Go      | Back, Forward, the destinations in `DESTINATIONS` order, then Show or Hide Terminal and Browser (the dock) |
 | Window  | the native rows                                                                                            |
 | Help    | Guide, What's New, Keyboard Shortcuts, Report a Bug                                                        |

@@ -5,8 +5,8 @@
 ## Session page tabs
 
 There is no session column. The places rail keeps Board current while a session is
-open, and Sessions in the top bar (⌘B) opens the searchable list; a row opens its
-session on Overview.
+open, and the Pinned and Sessions sections of the sidebar list the sessions; a row
+opens its session on Overview.
 
 The session's pages are page tabs under the session title (`SessionPageTabs`, on
 `PageTabs`): Overview, Runs, Artifacts and Context, on every session,
@@ -28,9 +28,6 @@ with or without a branch, from one list (`pagesOf` in
   (`ContextDrawer` in page mode). `openContextDrawer` navigates to the tab and
   keeps the section, view and highlight in the place's rows (`context.section`,
   `context.view`, `context.highlight`); it opens no drawer.
-- **Folded, the head keeps the current tab.** When the head folds on scroll, the tab row
-  hides and the current page stays as a quiet pill after the title (`FoldedTabPill`, read
-  from `useCurrentPage`, which wraps `currentSignOf`). A click on it opens the head.
 - **A pull request page shows its own tab row** under the crumbs
   ([branch-page.md](branch-page.md)). Never two tab rows.
 - **No fold, no width.** `SessionFrame` keeps the session tools rail and its
@@ -86,13 +83,8 @@ page and overlay: the title row, then the tab strip, whose rule spans the column
   (`HeadSlotsGate`), so a kept page never draws a head.
 - On the Lead page and the agent pages the session name is one click to the
   Overview ([auto/chat.md](../auto/chat.md#the-page)).
-- While you read, the head folds to one 48px row: the session name and a
-  chevron, the page title with its state, its actions, then New and Close. The
-  trail, the details line, the tabs, the tab actions and the branch tools fold
-  away (`data-head-folds`); a running job's banner stays. The Overview keeps its title row and
-  folds its tabs. The head height eases between the two sizes. It folds and opens with the numbers of every page header
-  ([styling.md](../styling.md#a-header-that-steps-aside-while-you-read)), and a
-  click on the folded row, off its buttons, opens it.
+- The head never reacts to scroll: it keeps its open layout while the page under it
+  scrolls, and nothing in it animates its height or moves its parts.
 
 ### The title row
 
@@ -277,12 +269,13 @@ not load says "Couldn't load this run" with Retry and Back (an `ErrorStrip`), ne
 
 ### A Sessions row
 
-One line: the title and one trailing `StatusMark`.
+One line: one leading `StatusMark` and the readable title (`PinnedSessionRow`, the
+same row in Pinned and in Sessions).
 
-- A linked task's key leads when the goal starts with `[KEY]`: `sessionRowTitle`
-  strips and returns it, and `SessionRowTitle` draws it in muted mono; the title
-  truncates, the key never does. The switcher row and the hover card title do the
-  same; the board card keeps its chip.
+- A linked task's key leads when the goal starts with `[KEY]` in the switcher row
+  and the hover card title: `sessionRowTitle` strips and returns it, and
+  `SessionRowTitle` draws it in muted mono. The sidebar row shows the readable title
+  alone; the board card keeps its chip.
 - The mark says the state by meaning (`sessionMarkOf`, from `useSessionRowFacts`).
   Under needs you it is the winning reason's mark from the one reason table: the
   question glyph, the approval hand, the amber alert, the green check of an
@@ -307,7 +300,7 @@ and the age.
   and opening a page close it; the pointer may move onto it. Only a keyboard move
   of focus opens it, and the board never brings back a card open when it was
   hidden.
-- The Sessions row, the hover card and the board card all read
+- The sidebar row, the hover card and the board card all read
   `useSessionSummary`, so they use the same words.
 
 ### Walking and switching
@@ -331,10 +324,10 @@ and the age.
 ### Pins
 
 **Pin session** and **Unpin session** are session actions on a live session (the
-board card's menu, `⌘K`, every session menu); the pin on a Sessions row toggles
-it too.
+board card's menu, `⌘K`, every session menu).
 
-- Pinned sessions form a **Pinned** group at the top of Sessions and of the
+- Pinned sessions form the **Pinned** section at the top of the sidebar and the
+  **Pinned** group of the
   switcher, oldest pin first. The pin also shows in the Overview title row and as
   a "Pinned" fact on the hover card.
 - Archiving hides a pinned session but keeps its pin, so Restore and Undo bring it
@@ -454,7 +447,4 @@ sessions), **Mark all as read**, and **Reset** while anything is off its default
 - `SessionPageHead/index.test.tsx` pins the trail (name first, no crumb equal to
   the title row, New and Close as icons). `validate-scenes --only head-height`
   measures the head heights and the head on the content's left edge.
-- `SessionPageHead/fold.test.tsx` folds and opens the head on the Lead, Branch
-  and Overview pages (24px down, 8px up, the top, focus, a click, a tab change)
-  and keeps the page frame and a pinned chat in place; the `session-head-folded-*`
-  scenes draw it folded.
+- `session-head.test.tsx` (the `session-head-*` scenes) keeps the head as it is while the page scrolls.

@@ -159,7 +159,7 @@ The menu bar keys, the message keys, **Esc**, plain list keys and the digit rows
 
 #### Fold a column
 
-- **⌘B** opens and closes Sessions in the top bar.
+- **⌘B** shows and hides the sidebar, with its sessions.
 - **⌥⌘B** folds the column inside the page you are on. The places rail never folds.
 - That column is the Session pages column, the Chat and Terminal lists, the Guide chapters, the changelog versions, the Settings scopes or the notification filters.
 - Each page remembers it. On a page with no inner column the key does nothing.
@@ -185,7 +185,7 @@ On a Mac the menu bar carries the same keys.
 
 - File: New Session, New Chat, New Terminal, New Workspace, Close (**⌘W**) and Close the panel (**⌘⇧W**).
 - File: Search Everything (**⌘⇧F**). Edit: Find (**⌘F**).
-- View: Show or Hide Sessions (**⌘B**), Search or Run, Reset Panel Layout, zoom, Reload (**⌘R**) and Reload Goodboy.
+- View: Show or Hide the Sidebar (**⌘B**), Search or Run, Reset Panel Layout, zoom, Reload (**⌘R**) and Reload Goodboy.
 - Go: Back and Forward, then Home, Board, Tasks, Workflows, Chat, Calendar, Accounts, Impact and Notifications. After a separator, Show or Hide Terminal and Show or Hide Browser.
 - Help: Guide, What's New, Keyboard Shortcuts and Report a Bug.
 

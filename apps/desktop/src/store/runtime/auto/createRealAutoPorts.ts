@@ -1,3 +1,4 @@
+import { askBatchOf } from '../../../features/permissions/askBatchOf';
 import { pathsOfPatch, type PickableMount } from '@goodboy/core/auto';
 import { readRunCostUsd, readRunLedgerOutcome, type Database } from '@goodboy/db';
 import {
@@ -127,6 +128,9 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
           params.images.length > 0 && { storedAttachments: params.images }),
         origin: 'delegation',
         confinedRole: params.role,
+        ...(params.permissionOnceAllows !== undefined && {
+          permissionOnceAllows: params.permissionOnceAllows,
+        }),
         ...(params.routedModel !== undefined && {
           override: {
             providerId: params.routedModel.provider,
@@ -175,6 +179,22 @@ export const createRealAutoPorts = (deps: RealAutoPortsDeps): AutoPorts => {
   return {
     newId: deps.newId,
     refreshSessionArtifacts: deps.refreshSessionArtifacts,
+    retireAsks: ({ sessionId, agentId }) => {
+      const state = deps.getState();
+      for (const ask of askBatchOf({ events: state.transcripts[agentId] ?? [] }).open) {
+        state.appendTurnEvent(agentId, sessionId, {
+          kind: 'permission_decision',
+          runId: ask.runId,
+          toolUseId: ask.toolUseId,
+          decision: 'deny',
+          scope: 'once',
+          ruleId: null,
+          decidedBy: 'engine',
+          reason: 'The run moved on without this answer.',
+          at: brandId<IsoDateTime>({ value: new Date(deps.nowMs()).toISOString() }),
+        });
+      }
+    },
     noteApproval: ({ sessionId, agentId, runId, message }) => {
       deps.getState().appendTurnEvent(agentId, sessionId, {
         kind: 'decision_note',

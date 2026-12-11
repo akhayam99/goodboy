@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { brandId, type IsoDateTime } from '@goodboy/types';
 import type { TranscriptInsertion } from '../../../../shared/types/transcriptInsertion';
 import type { TranscriptRow } from '../../utils/cluster-operations';
+import { isFoldableLeadText } from '../../../auto/chat/isFoldableLeadText';
 import { claimedLeadLinesOf } from './claimedLeadLinesOf';
 
 const SECOND = 1_000;
@@ -113,5 +114,36 @@ describe('claimedLeadLinesOf', () => {
     });
 
     expect([...claims.claimedKeys]).toEqual(['a1']);
+  });
+
+  it('never folds a reply that was already shown on its own when a newer one arrives', () => {
+    const rows = [
+      user('u1', 0),
+      lead('a1', 'Starting the rebase.'),
+      lead('a2', 'Tests are green on ledger-core.'),
+      lead('a3', 'The rebase landed on payments-api.'),
+    ];
+
+    const claims = claimedLeadLinesOf({
+      rows,
+      insertions: [card('turn-1', 10)],
+      shownKeys: new Set(['a2']),
+    });
+
+    expect([...claims.claimedKeys]).toEqual(['a1']);
+  });
+
+  it('keeps a reply that asks the user to act, even when it is short and not the last', () => {
+    const claims = claimedLeadLinesOf({
+      rows: [
+        user('u1', 0),
+        lead('a1', 'The push was denied, please run it yourself.'),
+        lead('a2', 'Waiting.'),
+        lead('a3', 'Done waiting.'),
+      ],
+      insertions: [{ ...card('turn-1', 10), claimsLead: isFoldableLeadText }],
+    });
+
+    expect([...claims.claimedKeys]).toEqual(['a2']);
   });
 });

@@ -158,9 +158,13 @@ The trace draws the same row ([children.md](children.md)).
   you write stays a bubble.
 - The short messages the Lead writes between its spawns in one turn fold into
   the card as one faint **Lead** line with a count (`AutoCardLead`, a message is
-  short when `isFoldableLeadText` says so: at most 280 characters and no
-  question). The line expands on click and folds again. The Lead's last message
-  of the turn and every longer message or question stay in the chat, whole. The
+  short when `isFoldableLeadText` says so: at most 280 characters, no question
+  and no word of a blocker or a request to you, such as denied, failed, cannot or
+  please). The line expands on click and folds again. The Lead's last message
+  of the turn and every longer message or question stay in the chat, whole. A
+  message that was once the last of its turn and showed on its own never folds
+  later (`usePlacedRows` remembers it, `lastLeadKeysOf`), so a reply you read
+  does not vanish when a newer one arrives. The
   card asks for them with `claimsLead`, and `claimedLeadLinesOf` gives it the
   messages between your two messages, in the same pass as the replies.
 - The text Auto built for its Lead is never drawn.

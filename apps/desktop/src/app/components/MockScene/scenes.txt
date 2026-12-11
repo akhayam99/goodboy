@@ -610,12 +610,6 @@ session-head-artifacts
 session-head-branch
 session-head-branch-light
 session-head-context
-session-head-folded-branch
-session-head-folded-branch-light
-session-head-folded-lead
-session-head-folded-lead-light
-session-head-folded-overview
-session-head-folded-overview-light
 session-head-lead-meta
 session-head-lead-meta-light
 session-head-overview
@@ -629,9 +623,7 @@ session-switcher
 session-tools-order
 session-tools-quiet
 session-tools-signal
-sessions-card
 sessions-menu
-sessions-popover
 settings-app
 settings-general-pinned
 settings-links

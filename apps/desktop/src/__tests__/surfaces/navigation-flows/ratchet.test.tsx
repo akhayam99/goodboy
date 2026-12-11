@@ -86,11 +86,12 @@ const chromeTargets = (): ReadonlyArray<string> =>
       .filter((element) => element.closest('[inert]') === null)
       .filter((element) => element.closest('[data-column-sessions]') === null)
       .filter((element) => element.closest('[data-session-level]') === null)
+      .filter((element) => element.closest('[data-session-row]') === null)
       .map((element) => element.getAttribute('aria-label') ?? element.textContent ?? '');
   });
 
 describe('the frame holds at most 24 chrome targets on a session page', () => {
-  it('counts the top bar, the column outside its sessions list and the trail', async () => {
+  it('counts the top bar, the column outside its session rows and the trail', async () => {
     await boot({ seed: 'pr' });
 
     expect(document.querySelector('[data-shell-rail]')).not.toBeNull();

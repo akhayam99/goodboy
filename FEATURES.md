@@ -80,8 +80,8 @@ The board shows every session of a workspace in lanes by stage, with what waits 
 
 Move between the tasks of a workspace without losing your place, and see from any screen which one needs you.
 
-- **Sessions**: Sessions in the top bar lists the workspace's sessions from any screen, and ⌘B opens and closes it.
-- **Pin a session to keep it at the top**: Keep the sessions you return to at the top of the list.
+- **Sessions**: The sidebar lists the workspace's sessions on every screen.
+- **Pin a session to keep it at the top**: Keep the sessions you return to at the top of the sidebar.
 - **Open sessions side by side**: Drag a session from the sidebar, the Board or a list to the side of the one you are in, and it opens beside it.
 - **Now pill**: See what's running from any screen.
 - **Notifications**: Catch up in one place.

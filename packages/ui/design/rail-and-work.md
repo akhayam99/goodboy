@@ -545,12 +545,9 @@ adds a line with what the agent is doing, such as "Running pnpm test in payments
 Failing checks, changes requested, comments it couldn't fix, approved and unread
 rank below running, because an agent may be working on exactly that.
 
-A Sessions row (`SessionsRow`) is a 32px `SelectableRow` option, in this
-order: the mark; the title in `text-ui`, a ticket key before it in muted
-`text-code` on its baseline (`SessionRowTitle`); what its agent is doing in
-muted `text-meta`, or else the project in `faint-foreground`; a warning
-`CountBadge` of the items that need you; and a pin toggle, quiet at rest and `muted-foreground` while pinned. Its hover wash and focus ring come from
-`ROW_INTERACTIVE` through `SelectableRow`, never a copy.
+A sidebar session row (`PinnedSessionRow`, on `PinnedRow`) is a 32px
+`SelectableRow`: the mark, then the title in `text-ui` that truncates. Its hover
+wash and focus ring come from `ROW_INTERACTIVE` through `SelectableRow`, never a copy.
 
 The hover card is `bg-floating`, `floating-edge`, `shadow-lg`, 320px wide and `p-3`,
 and its title row, state rows and facts line are the `FactCard` parts
