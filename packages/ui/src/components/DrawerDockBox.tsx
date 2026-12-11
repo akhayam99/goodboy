@@ -20,6 +20,7 @@ type Props = {
   readonly setEdgeHost: (node: HTMLDivElement | null) => void;
   readonly isGrid?: boolean;
   readonly isFocused?: boolean;
+  readonly hasRightInset?: boolean;
 };
 
 export const DrawerDockBox = ({
@@ -35,6 +36,7 @@ export const DrawerDockBox = ({
   setEdgeHost,
   isGrid = false,
   isFocused = false,
+  hasRightInset = false,
 }: Props) => {
   const isSlidingIn = isOverlay && isOpen && !isParked && !panel.exit.isResumed;
   return (
@@ -43,7 +45,8 @@ export const DrawerDockBox = ({
       data-panel-focused={isFocused ? '' : undefined}
       data-panel-over-page={isFloating ? '' : undefined}
       className={cn(
-        'relative panel-on-rail flex min-h-0 min-w-0 flex-1 overflow-clip rounded-l-frame border-y border-l',
+        'relative panel-on-rail flex min-h-0 min-w-0 flex-1 overflow-clip',
+        hasRightInset ? 'rounded-frame border' : 'rounded-l-frame border-y border-l',
         isFocused ? 'border-focus-ring' : 'border-frame-edge',
         isGrid ? 'border-0 bg-transparent' : 'bg-drawer',
         isFloating && 'pointer-events-auto',

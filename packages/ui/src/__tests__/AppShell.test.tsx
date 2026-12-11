@@ -229,9 +229,6 @@ describe('AppShell studio in the main slot', () => {
     expect(parkedCard?.className).toContain('invisible');
     expect(parkedCard?.className).toContain('absolute');
     expect(panel.style.width).toBe('0px');
-    expect(document.querySelector('[data-drawer-main]')?.getAttribute('data-sheet')).not.toBe(
-      'pushed',
-    );
     expect(screen.getByRole('textbox', { name: 'decision draft', hidden: true })).toBe(field);
 
     rerender(
@@ -313,6 +310,52 @@ describe('AppShell studio in the main slot', () => {
     expect(handle.getAttribute('aria-valuenow')).toBe('232');
     expect(localStorage.getItem('goodboy:left-sidebar-width:v4')).toBe('232');
     expect(localStorage.getItem('goodboy:left-sidebar-width:v3')).toBe('320');
+  });
+});
+
+describe('AppShell right inset', () => {
+  it('insets the page from the window edge beside the places rail, and rounds the sheet on all four corners', () => {
+    render(<AppShell leftRail={<nav aria-label="Places" />} main={<div>main</div>} />);
+
+    const page = document.querySelector<HTMLElement>('[data-drawer-main]');
+    expect(page?.dataset['sheet']).toBe('pushed');
+    expect(page?.closest('main')?.className.split(' ')).toContain('pr-tight');
+  });
+
+  it('gives a pushed drawer the same inset, with a border and rounded corners on all sides', () => {
+    render(
+      <AppShell
+        leftRail={<nav aria-label="Places" />}
+        main={<div>main</div>}
+        drawer={<div>panel</div>}
+      />,
+    );
+
+    const box = document.querySelector<HTMLElement>('[data-container="drawer"]');
+    expect(box?.className.split(' ')).toContain('rounded-frame');
+    expect(box?.className.split(' ')).toContain('border');
+  });
+
+  it('keeps the footer row across the whole window, outside the inset', () => {
+    render(
+      <AppShell
+        leftRail={<nav aria-label="Places" />}
+        footer={<div>status</div>}
+        main={<div>main</div>}
+      />,
+    );
+
+    const footer = screen.getByText('status').parentElement;
+    expect(footer?.style.gridArea).toBe('footer');
+    expect(footer?.closest('main')).toBeNull();
+  });
+
+  it('draws no inset and a flush sheet when the shell has no places rail', () => {
+    render(<AppShell main={<div>main</div>} />);
+
+    const page = document.querySelector<HTMLElement>('[data-drawer-main]');
+    expect(page?.dataset['sheet']).toBe('flush');
+    expect(page?.closest('main')?.className.split(' ')).not.toContain('pr-tight');
   });
 });
 

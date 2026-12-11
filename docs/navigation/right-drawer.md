@@ -13,11 +13,12 @@ over it when it cannot.
   sheet (`bg-background`, its 1px `frame-edge` border, `data-container="page"`); the
   drawer container is its sibling (`data-container="drawer"`), each with its own
   size, from the same top to the same bottom.
-- With no drawer the page container is the plain sheet, rounded on the left and
-  flush with the window's right edge. Wherever the tool rail is (every page) the
-  page container rounds all four corners (`rounded-frame`) and the drawer container
-  stands 12px to its right (the resize handle in the gap), flush right and rounded on
-  its left corners; the pair keeps a 12px inset above the bottom edge.
+- Beside the places rail the shell keeps an 8px right inset (`pr-tight`), so the page
+  container is a card on all four corners (`rounded-frame`) and never touches the
+  window's right edge. Wherever the tool rail is (every page) the drawer container
+  stands 12px to its right (the resize handle in the gap), inside the same inset and
+  rounded on all four corners with a full border; the pair keeps a 12px inset above
+  the bottom edge.
   `DRAWER_GUTTER` in `packages/ui/src/drawerGeometry.ts` takes `SHELL_GUTTER_PX`.
 - The drawer container is one step quieter than the page (`bg-drawer`, between
   chrome and background in both themes): never louder, never tinted, never a border
@@ -27,7 +28,7 @@ over it when it cannot.
 
 The drawer container holds the dock and the rail on one surface. `DrawerDockBox`
 puts the rail last (`data-drawer-edge`, through `DrawerEdgeContext`), pinned to the
-window's right edge. Closed, the container is the rail alone (`TOOL_RAIL_WIDTH_PX`,
+right inset. Closed, the container is the rail alone (`TOOL_RAIL_WIDTH_PX`,
 [session-tools.md](session-tools.md)). The rail stays still while a panel opens,
 closes or resizes, so its button stays under the pointer.
 

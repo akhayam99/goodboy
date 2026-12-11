@@ -22,11 +22,11 @@ const sheetOf = (): HTMLElement => {
 };
 
 describe('the content is a sheet on the chrome', () => {
-  it('wraps the sheet around the places rail when the rail is shown', () => {
+  it('rounds the sheet on every corner beside the places rail, inside the right inset', () => {
     render(<AppShell leftRail={<nav aria-label="Places" />} main={<div>content</div>} />);
     const sheet = sheetOf();
 
-    expect(sheet.dataset.sheet).toBe('wrapped');
+    expect(sheet.dataset.sheet).toBe('pushed');
   });
 
   it('leaves the sheet flush when nothing wraps it', () => {

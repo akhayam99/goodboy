@@ -164,12 +164,14 @@ columns exist and what each one may do.
 Top bar and left column are one chrome field, and the page container is a
 **sheet** on it (`SHEET_CLASSES` in `packages/ui/src/sheet.ts`, drawn by
 `DrawerColumn` with `frame="sheet"`; `AppShell`'s `main` is the grid cell it
-sits in). A sheet corner rounds only
-where the chrome wraps it on two sides: beside the places rail, the top-left and
-bottom-left corners take `rounded-frame` (10px) and one uniform 1px
-`frame-edge` border runs along the top, left and bottom (`sheetEdge`
-`wrapped`); with the tool rail there the page rounds all four corners
-(`pushed`). With no left column the sheet has no radius and only a top and
+sits in). Beside the places rail the shell keeps a right inset of `tight`
+(8px, `pr-tight` on `main`), the same step as the top bar's side padding, so the
+sheet reads as a card: it rounds all four corners (`rounded-frame`, 10px) with
+one uniform 1px `frame-edge` border (`pushed`, set by `hasRightInset` on
+`DrawerColumn`), and the top bar's usage chip and bell end on that same right
+edge. The footer row spans the window outside the inset. `wrapped` (left corners
+only, no right edge) remains for a studio's detail sheet beside its own rail.
+With no left column the sheet has no radius, no inset and only a top and
 bottom edge (`flush`). The places rail has a resize handle on its right edge; the handle draws
 the 1px edge on hover and focus. A studio is drawn
 inside this sheet, over the page it replaces (`[data-studio-slot]`, `z-studio`),
@@ -189,8 +191,8 @@ plain grid cell and `DrawerColumn` with `frame="sheet"` draws the page
 container (`data-container="page"`, the sheet shape above) and, beside it, the
 drawer container (`data-container="drawer"`). The drawer container holds the
 panel and the tool rail: one surface (`bg-drawer`, one step quieter than
-`bg-background`), flush with the window's right edge, rounded on its two left
-corners (`rounded-l-frame`), with a `frame-edge` border on three sides, 12px from
+`bg-background`), inside the same 8px right inset, rounded on all four
+corners (`rounded-frame`), with a `frame-edge` border on every side, 12px from
 the page container (the resize handle sits in that gap). The page container
 rounds all four corners whenever the rail is there. Closed, the container is the
 rail alone, 56px wide, 44px and icons only under a 1100px window
@@ -200,7 +202,7 @@ rail alone, 56px wide, 44px and icons only under a 1100px window
 it to the page through `DrawerEdgeContext`. The session tools no longer portal into
 it: `ToolbarPortal` sends them to the footer bar, so the host is empty. The host is the same element
 closed, pushing, over the page and while a handle drags. The rail stays pinned
-to the window's right edge and the dock opens to its left, with no gap, line or
+to the right inset and the dock opens to its left, with no gap, line or
 radius between them. `DrawerColumn` keeps a 12px bottom inset below the shell
 containers. The aside is the panel width plus `DRAWER_GUTTER` plus the rail
 (`drawerAsideWidthOf` takes `railWidth`). The pane gives up that width and the centred column slides

@@ -126,7 +126,10 @@ export const AppShell = ({
             </div>
           </aside>
         ) : null}
-        <main className="flex min-h-0 min-w-0 flex-col" style={{ gridArea: 'main' }}>
+        <main
+          className={cn('flex min-h-0 min-w-0 flex-col', hasLeftRail && 'pr-tight')}
+          style={{ gridArea: 'main' }}
+        >
           <DrawerColumn
             main={
               <div className="flex min-h-0 min-w-0 flex-1">
@@ -168,6 +171,7 @@ export const AppShell = ({
             isParked={isDrawerParked ?? isStudioShown}
             frame="sheet"
             sheetEdge={hasLeftRail ? 'wrapped' : 'flush'}
+            hasRightInset={hasLeftRail}
             className={STUDIO_SHEET_OWNED}
             ariaLabel="Side panel"
             resizeLabel="Resize side panel"
