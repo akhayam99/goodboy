@@ -3,8 +3,9 @@ export type AcpPreset = {
   readonly name: string;
   readonly command: string;
   readonly argsText: string;
-  readonly installCommand: string;
-  readonly signInStep: string;
+  readonly installCommand: string | null;
+  readonly signInStep: string | null;
+  readonly sourceUrl: string;
 };
 
 export const ACP_PRESETS: ReadonlyArray<AcpPreset> = [
@@ -15,6 +16,7 @@ export const ACP_PRESETS: ReadonlyArray<AcpPreset> = [
     argsText: 'agent stdio',
     installCommand: 'curl -fsSL https://x.ai/cli/unified/install.sh | bash',
     signInStep: 'grok login in a terminal',
+    sourceUrl: 'https://docs.grok.com/build/cli/headless-scripting',
   },
   {
     key: 'droid',
@@ -23,6 +25,7 @@ export const ACP_PRESETS: ReadonlyArray<AcpPreset> = [
     argsText: 'exec --output-format acp',
     installCommand: 'curl -fsSL https://app.factory.ai/cli | sh',
     signInStep: 'droid in a terminal and type /login',
+    sourceUrl: 'https://docs.factory.com/cli/droid-exec/overview',
   },
   {
     key: 'kimi-code',
@@ -31,5 +34,42 @@ export const ACP_PRESETS: ReadonlyArray<AcpPreset> = [
     argsText: 'acp',
     installCommand: 'npm install -g @moonshot-ai/kimi-code',
     signInStep: 'kimi login in a terminal',
+    sourceUrl: 'https://moonshotai.github.io/kimi-code/en/reference/kimi-acp.html',
+  },
+  {
+    key: 'qwen-code',
+    name: 'Qwen Code',
+    command: 'qwen',
+    argsText: '--acp',
+    installCommand: 'npm install -g @qwen-code/qwen-code',
+    signInStep: null,
+    sourceUrl: 'https://qwenlm.github.io/qwen-code-docs/en/users/integration-zed/',
+  },
+  {
+    key: 'kiro',
+    name: 'Kiro',
+    command: 'kiro-cli',
+    argsText: 'acp',
+    installCommand: null,
+    signInStep: 'kiro-cli login in a terminal',
+    sourceUrl: 'https://kiro.dev/docs/cli/acp/',
+  },
+  {
+    key: 'mistral-vibe',
+    name: 'Mistral Vibe',
+    command: 'vibe-acp',
+    argsText: '',
+    installCommand: null,
+    signInStep: null,
+    sourceUrl: 'https://docs.mistral.ai/vibe/code/use-vibe-in-other-ides',
+  },
+  {
+    key: 'junie',
+    name: 'Junie',
+    command: 'junie',
+    argsText: '--acp true',
+    installCommand: null,
+    signInStep: null,
+    sourceUrl: 'https://junie.jetbrains.com/docs/junie-cli-acp.html',
   },
 ];

@@ -1,4 +1,4 @@
-import { providerFlags } from '@goodboy/core/providers';
+import { providerFlags, type CustomPreset } from '@goodboy/core/providers';
 import { Button, FormActions, Input, Notice } from '@goodboy/ui';
 import { useAppStore } from '../../../../../store';
 import { openConnection } from '../../../../connections/openConnection';
@@ -7,16 +7,18 @@ import { ModelRows } from './ModelRows';
 import { useAddCustomProvider } from './useAddCustomProvider';
 
 type Props = {
+  readonly preset: CustomPreset | null;
   readonly onDone: () => void;
 };
 
-export const AddCustomProviderForm = ({ onDone }: Props) => {
-  const form = useAddCustomProvider({ onDone });
+export const AddCustomProviderForm = ({ preset, onDone }: Props) => {
+  const form = useAddCustomProvider({ preset, onDone });
   const isOpencodeMissing = useAppStore(
     (state) =>
       state.providers.find((provider) => providerFlags({ id: provider.id }).hasCustomEndpoint)
         ?.connection === 'missing',
   );
+  const isKeyless = preset !== null && preset.keyPlaceholder !== null;
   const isBusy = form.phase === 'testing' || form.phase === 'saving';
   const enabledCount = form.drafts.filter((draft) => draft.isEnabled).length;
   const isReady =
@@ -24,7 +26,7 @@ export const AddCustomProviderForm = ({ onDone }: Props) => {
 
   return (
     <form
-      aria-label="Add a provider"
+      aria-label={preset === null ? 'Add a provider' : `Add ${preset.name}`}
       className="flex flex-col gap-default"
       onSubmit={(event) => {
         event.preventDefault();
@@ -66,20 +68,22 @@ export const AddCustomProviderForm = ({ onDone }: Props) => {
           onChange={(event) => form.changeField({ field: 'baseUrl', value: event.target.value })}
         />
       </Field>
-      <Field label="API key" help="Kept on this Mac. Never in logs, never in Copy details.">
-        <Input
-          aria-label="API key"
-          type="password"
-          value={form.apiKey}
-          onChange={(event) => form.changeField({ field: 'apiKey', value: event.target.value })}
-        />
-      </Field>
+      {isKeyless ? null : (
+        <Field label="API key" help="Kept on this Mac. Never in logs, never in Copy details.">
+          <Input
+            aria-label="API key"
+            type="password"
+            value={form.apiKey}
+            onChange={(event) => form.changeField({ field: 'apiKey', value: event.target.value })}
+          />
+        </Field>
+      )}
       {form.phase === 'tested' || form.phase === 'saving' ? (
         <>
           <Notice
             tone="success"
             placement="inline"
-            title={`The key works. ${form.drafts.length} models found.`}
+            title={`Connected. ${form.drafts.length} models found.`}
             body={`${form.testedHost ?? 'The provider'} listed them. Pick the ones agents may use.`}
           />
           <ModelRows drafts={form.drafts} onPatch={form.patchDraft} />
@@ -107,7 +111,7 @@ export const AddCustomProviderForm = ({ onDone }: Props) => {
             disabled={!isReady}
             onClick={() => void form.test()}
           >
-            {form.error === null ? 'Test the key' : 'Retry'}
+            {form.error === null ? 'Check connection' : 'Retry'}
           </Button>
         )}
       </FormActions>

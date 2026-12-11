@@ -73,7 +73,7 @@ export const AddAcpAgentForm = ({ preset, onDone }: Props) => {
             disabled={!isReady}
             onClick={() => void form.test()}
           >
-            {form.error === null ? 'Test the agent' : 'Retry'}
+            {form.error === null ? 'Check connection' : 'Retry'}
           </Button>
         )}
       </FormActions>

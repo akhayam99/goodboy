@@ -22,11 +22,12 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../../store/storyHarness';
-import type { AcpProbeResult } from './probeAcpAgent';
+import type { AcpProbeResult } from '../AcpAgents/probeAcpAgent';
 
 let useAppStore: StoryStore;
 let answer: AcpProbeResult = { kind: 'ok', agentName: null };
 const probed: Array<unknown> = [];
+const customProbed: Array<unknown> = [];
 
 beforeAll(async () => {
   useAppStore = await importStore();
@@ -37,7 +38,13 @@ beforeEach(async () => {
   await openStorySqlite();
   answer = { kind: 'ok', agentName: null };
   probed.length = 0;
+  customProbed.length = 0;
   stubStoryInvoke({
+    custom_provider_probe: (args: Record<string, unknown>) => {
+      customProbed.push(args);
+      return { kind: 'ok', host: 'api.groq.com', models: [{ id: 'harbor-large' }] };
+    },
+    secret_set: null,
     acp_agent_probe: (args: Record<string, unknown>) => {
       probed.push(args);
       return answer;
@@ -50,73 +57,35 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 const renderSection = async () => {
-  const { AcpAgents } = await import('./index');
-  render(<AcpAgents />);
+  const { AddProviderGrid } = await import('./index');
+  const { AcpAgents } = await import('../AcpAgents');
+  render(
+    <>
+      <AcpAgents />
+      <AddProviderGrid setup={[]} />
+    </>,
+  );
 };
 
 const fill = async () => {
-  await userEvent.click(screen.getByRole('button', { name: 'Add an agent' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Add Custom agent' }));
   await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Northwind agent');
   await userEvent.type(screen.getByRole('textbox', { name: 'Command' }), 'notify-relay');
   await userEvent.type(screen.getByRole('textbox', { name: 'Arguments' }), '--stdio');
 };
 
-describe('Custom agents', () => {
-  it('keeps one action in the head and offers the known agents in the body, then under the list', async () => {
-    await renderSection();
-    const section = screen.getByRole('region', { name: 'Custom agents' });
-    const head = within(section).getByRole('heading', { name: 'Custom agents' }).closest('div');
-    if (head === null) {
-      throw new Error('no head row');
-    }
-    expect(
-      within(head)
-        .getAllByRole('button')
-        .map((button) => button.textContent),
-    ).toEqual(['Add an agent']);
-    const empty = within(section).getByText('No agent of your own yet');
-    const suggestions = within(section).getByRole('group', { name: 'Agents you can add' });
-    expect(empty.compareDocumentPosition(suggestions) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(
-      0,
-    );
-    within(suggestions).getByText('Add one you use:');
-    expect(
-      within(suggestions)
-        .getAllByRole('button')
-        .map((button) => button.getAttribute('aria-label')),
-    ).toEqual(['Add Grok Build', 'Add Droid', 'Add Kimi Code']);
-
-    await userEvent.click(within(suggestions).getByRole('button', { name: 'Add Droid' }));
-    expect(within(section).queryByRole('group', { name: 'Agents you can add' })).toBeNull();
-    expect(within(section).queryByRole('button', { name: 'Add an agent' })).toBeNull();
-    answer = { kind: 'ok', agentName: 'Droid' };
-    await userEvent.click(screen.getByRole('button', { name: 'Test the agent' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Add agent' }));
-
-    await screen.findByText('droid exec --output-format acp');
-    expect(within(section).queryByText('No agent of your own yet')).toBeNull();
-    const rest = within(section).getByRole('group', { name: 'Agents you can add' });
-    expect(
-      within(rest)
-        .getAllByRole('button')
-        .map((button) => button.getAttribute('aria-label')),
-    ).toEqual(['Add Grok Build', 'Add Kimi Code']);
-  });
-
+describe('Add a provider, agents', () => {
   it('says what it takes, then tests the agent and adds it with its initial as the mark', async () => {
     await renderSection();
-    screen.getByText('Any agent that speaks the Agent Client Protocol');
-    screen.getByText('No agent of your own yet');
-
     await fill();
-    await userEvent.click(screen.getByRole('button', { name: 'Test the agent' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
     await userEvent.click(await screen.findByRole('button', { name: 'Add agent' }));
 
     await waitFor(() => expect(screen.queryByRole('form', { name: 'Add an agent' })).toBeNull());
     expect(probed).toEqual([{ command: 'notify-relay', args: ['--stdio'] }]);
     screen.getByText('Northwind agent');
     screen.getByText('notify-relay --stdio');
-    screen.getByText('N');
+    within(screen.getByRole('region', { name: 'Custom agents' })).getByText('N');
     expect(await listAcpAgents({ db: storySqlite() })).toHaveLength(1);
   });
 
@@ -125,7 +94,7 @@ describe('Custom agents', () => {
     await renderSection();
     await fill();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Test the agent' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
     await screen.findByText(/never asks before it changes something/);
     expect(screen.queryByRole('button', { name: 'Add agent' })).toBeNull();
     expect(await listAcpAgents({ db: storySqlite() })).toEqual([]);
@@ -140,7 +109,7 @@ describe('Custom agents', () => {
     await fill();
 
     answer = { kind: 'notFound' };
-    await userEvent.click(screen.getByRole('button', { name: 'Test the agent' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
     await screen.findByText(/wasn't found on this Mac/);
 
     answer = { kind: 'notAcp' };
@@ -155,7 +124,7 @@ describe('Custom agents', () => {
   it('keeps the form open and shows the error when the save fails, then removes the agent', async () => {
     await renderSection();
     await fill();
-    await userEvent.click(screen.getByRole('button', { name: 'Test the agent' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
     const original = useAppStore.getState().addAcpAgent;
     useAppStore.setState({
       addAcpAgent: async () => {
@@ -195,7 +164,7 @@ describe('Custom agents', () => {
     );
 
     answer = { kind: 'notFound' };
-    await userEvent.click(screen.getByRole('button', { name: 'Test the agent' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
     await screen.findByText(/Grok Build isn't installed on this Mac/);
     screen.getByText(/curl -fsSL https:\/\/x\.ai\/cli\/unified\/install\.sh \| bash/);
 
@@ -211,7 +180,7 @@ describe('Custom agents', () => {
     await screen.findByText('grok agent stdio');
     expect(probed.at(-1)).toEqual({ command: 'grok', args: ['agent', 'stdio'] });
     expect(screen.queryByRole('button', { name: 'Add Grok Build' })).toBeNull();
-    screen.getByText('G');
+    within(screen.getByRole('region', { name: 'Custom agents' })).getByText('G');
     expect(await listAcpAgents({ db: storySqlite() })).toHaveLength(1);
   });
 
@@ -227,7 +196,7 @@ describe('Custom agents', () => {
     );
 
     answer = { kind: 'notFound' };
-    await userEvent.click(screen.getByRole('button', { name: 'Test the agent' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
     await screen.findByText(/Droid isn't installed on this Mac/);
     screen.getByText(/curl -fsSL https:\/\/app\.factory\.ai\/cli \| sh/);
 
@@ -264,7 +233,7 @@ describe('Custom agents', () => {
     );
 
     answer = { kind: 'notFound' };
-    await userEvent.click(screen.getByRole('button', { name: 'Test the agent' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
     await screen.findByText(/Kimi Code isn't installed on this Mac/);
     screen.getByText(/npm install -g @moonshot-ai\/kimi-code/);
 
@@ -282,7 +251,92 @@ describe('Custom agents', () => {
     await screen.findByText('kimi acp');
     expect(probed.at(-1)).toEqual({ command: 'kimi', args: ['acp'] });
     expect(screen.queryByRole('button', { name: 'Add Kimi Code' })).toBeNull();
-    screen.getByText('K');
+    within(screen.getByRole('region', { name: 'Custom agents' })).getByText('K');
     expect(await listAcpAgents({ db: storySqlite() })).toHaveLength(1);
+  });
+});
+
+describe('Add a provider, tiles', () => {
+  it('groups the tiles by domain and has no switcher or one-per-row list', async () => {
+    await renderSection();
+    const section = screen.getByRole('region', { name: 'Add a provider' });
+    const names = (label: string) =>
+      within(within(section).getByRole('group', { name: label }))
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label'));
+
+    expect(names('Coding agents')).toEqual([
+      'Add Grok Build',
+      'Add Droid',
+      'Add Kimi Code',
+      'Add Qwen Code',
+      'Add Kiro',
+      'Add Mistral Vibe',
+      'Add Junie',
+      'Add Custom agent',
+    ]);
+    expect(names('Model APIs')).toEqual([
+      'Add Groq',
+      'Add DeepSeek',
+      'Add xAI',
+      'Add Together AI',
+      'Add Fireworks',
+      'Add Cerebras',
+      'Add Z.ai GLM',
+      'Add Custom API',
+    ]);
+    expect(names('Local models')).toEqual(['Add Ollama', 'Add LM Studio']);
+    expect(within(section).queryByRole('group', { name: 'Cloud platforms' })).toBeNull();
+    expect(within(section).queryByText('Later')).toBeNull();
+    expect(screen.queryByRole('tab')).toBeNull();
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(screen.queryByText('This Mac')).toBeNull();
+  });
+
+  it('turns a tile into the setup with Check connection, and sets Junie up as an ACP agent', async () => {
+    await renderSection();
+    await userEvent.click(screen.getByRole('button', { name: 'Add Junie' }));
+
+    expect(screen.queryByRole('button', { name: 'Add Junie' })).toBeNull();
+    expect(screen.getByDisplayValue('junie')).toBe(
+      screen.getByRole('textbox', { name: 'Command' }),
+    );
+    expect(screen.getByDisplayValue('--acp true')).toBe(
+      screen.getByRole('textbox', { name: 'Arguments' }),
+    );
+    answer = { kind: 'notFound' };
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText(/Junie isn't installed on this Mac. Install it, then try again/);
+    expect(await listAcpAgents({ db: storySqlite() })).toEqual([]);
+  });
+
+  it('checks a Model API from its tile with its published address, then lists it as a custom provider', async () => {
+    await renderSection();
+    await userEvent.click(screen.getByRole('button', { name: 'Add Groq' }));
+    expect(screen.getByDisplayValue('https://api.groq.com/openai/v1')).toBe(
+      screen.getByRole('textbox', { name: 'Base URL' }),
+    );
+    await userEvent.type(screen.getByLabelText('API key'), 'acme-test-key');
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText('Connected. 1 models found.');
+    expect(customProbed).toEqual([
+      { baseUrl: 'https://api.groq.com/openai/v1', apiKey: 'acme-test-key' },
+    ]);
+    await userEvent.click(screen.getByRole('button', { name: 'Add 1 models' }));
+    await waitFor(() => expect(useAppStore.getState().customProviders).toHaveLength(1));
+    expect(screen.queryByRole('button', { name: 'Add Groq' })).toBeNull();
+  });
+
+  it('asks for no key on a local model and keeps the old state when the check fails', async () => {
+    await renderSection();
+    await userEvent.click(screen.getByRole('button', { name: 'Add Ollama' }));
+    expect(screen.queryByLabelText('API key')).toBeNull();
+    expect(screen.getByDisplayValue('http://localhost:11434/v1')).toBe(
+      screen.getByRole('textbox', { name: 'Base URL' }),
+    );
+    stubStoryInvoke({ custom_provider_probe: { kind: 'unreachable', host: 'localhost:11434' } });
+    await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
+    await screen.findByText("localhost:11434 didn't answer. Nothing was saved.");
+    expect(useAppStore.getState().customProviders).toEqual([]);
   });
 });

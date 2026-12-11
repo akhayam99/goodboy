@@ -62,15 +62,21 @@ While the workspace has an older plan run, the **Older plan runs** band of **Wor
 
 ### Your own provider
 
-Add any service that answers like the OpenAI API, such as a gateway, a hosted model or a local server. Open **Connections**, **Providers**, then **Add a provider**, and give it a name, a base URL and a key. **Test the key** asks the service for its models first. When it refuses, you see its host and status and nothing is saved. Then untick or rename models, and add a price per million tokens if you know it. Without a price, spend says price unknown.
+Add any service that answers like the OpenAI API, such as a gateway, a hosted model or a local server. Open **Connections**, **Providers**. Under **Add a provider**, the tiles are grouped by domain.
+
+Pick a tile such as **Groq**, **Ollama** or **LM Studio** and its address is filled in. Pick **Custom API** to give a name, a base URL and a key. A local model needs no key.
+
+**Check connection** asks the service for its models first. When it refuses, you see its host and status and nothing is saved. Then untick or rename models, and add a price per million tokens if you know it. Without a price, spend says price unknown.
 
 The key stays in your system keychain, and a provider you add stays off for Auto until you turn it on in **Providers**.
 
 ### Custom agents
 
-Run any agent that speaks the Agent Client Protocol. Open **Connections**, **Providers**, then **Add an agent**, and give it a name, a command and its arguments. **Test the agent** starts it once. If it isn't found, isn't an agent, needs a sign in or never asks before it changes something, you see why and nothing is saved.
+Run any agent that speaks the Agent Client Protocol. Open **Connections**, **Providers**. Under **Add a provider**, pick **Custom agent**, then give a name, a command and its arguments.
 
-Under the list, the line **Add one you use** offers **Grok Build**, **Droid** and **Kimi Code**, the ones you haven't added yet. Pick one and the name, the command and the arguments are filled in for you. If the agent isn't installed, or needs a sign in, the message names the step to take and nothing is saved.
+**Check connection** starts the agent once. If it isn't found, isn't an agent, needs a sign in or never asks before it changes something, you see why and nothing is saved.
+
+Under **Coding agents**, the tiles you haven't added yet include **Grok Build**, **Droid**, **Kimi Code**, **Qwen Code**, **Kiro**, **Mistral Vibe** and **Junie**. Pick one and the name, the command and the arguments are filled in. If the agent isn't installed or needs a sign in, the message names the step and nothing is saved.
 
 The agent runs in the safest mode it offers, and your level decides each ask. Spend says price unknown, and the agent stays off for Auto.
 

@@ -1,0 +1,85 @@
+export type CustomPresetDomain = 'api' | 'local';
+
+export type CustomPreset = {
+  readonly key: string;
+  readonly name: string;
+  readonly domain: CustomPresetDomain;
+  readonly baseUrl: string;
+  readonly keyPlaceholder: string | null;
+  readonly sourceUrl: string;
+};
+
+export const CUSTOM_PRESETS: ReadonlyArray<CustomPreset> = [
+  {
+    key: 'groq',
+    name: 'Groq',
+    domain: 'api',
+    baseUrl: 'https://api.groq.com/openai/v1',
+    keyPlaceholder: null,
+    sourceUrl: 'https://console.groq.com/docs/openai',
+  },
+  {
+    key: 'deepseek',
+    name: 'DeepSeek',
+    domain: 'api',
+    baseUrl: 'https://api.deepseek.com',
+    keyPlaceholder: null,
+    sourceUrl: 'https://api-docs.deepseek.com/',
+  },
+  {
+    key: 'xai',
+    name: 'xAI',
+    domain: 'api',
+    baseUrl: 'https://api.x.ai/v1',
+    keyPlaceholder: null,
+    sourceUrl: 'https://docs.grok.com/docs/overview',
+  },
+  {
+    key: 'together',
+    name: 'Together AI',
+    domain: 'api',
+    baseUrl: 'https://api.together.ai/v1',
+    keyPlaceholder: null,
+    sourceUrl: 'https://docs.together.ai/docs/openai-api-compatibility',
+  },
+  {
+    key: 'fireworks',
+    name: 'Fireworks',
+    domain: 'api',
+    baseUrl: 'https://api.fireworks.ai/inference/v1',
+    keyPlaceholder: null,
+    sourceUrl: 'https://docs.fireworks.ai/tools-sdks/openai-compatibility',
+  },
+  {
+    key: 'cerebras',
+    name: 'Cerebras',
+    domain: 'api',
+    baseUrl: 'https://api.cerebras.ai/v1',
+    keyPlaceholder: null,
+    sourceUrl: 'https://inference-docs.cerebras.ai/resources/openai',
+  },
+  {
+    key: 'zai',
+    name: 'Z.ai GLM',
+    domain: 'api',
+    baseUrl: 'https://api.z.ai/api/paas/v4',
+    keyPlaceholder: null,
+    sourceUrl: 'https://docs.z.ai/guides/overview/quick-start',
+  },
+  {
+    key: 'ollama',
+    name: 'Ollama',
+    domain: 'local',
+    baseUrl: 'http://localhost:11434/v1',
+    keyPlaceholder: 'ollama',
+    sourceUrl: 'https://docs.ollama.com/api/openai-compatibility',
+  },
+  {
+    key: 'lm-studio',
+    name: 'LM Studio',
+    domain: 'local',
+    baseUrl: 'http://localhost:1234/v1',
+    keyPlaceholder: 'lm-studio',
+    sourceUrl: 'https://lmstudio.ai/docs/developer/openai-compat',
+  },
+];
