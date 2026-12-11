@@ -37,11 +37,11 @@ Goodboy runs your tasks on the coding agents you already pay for. This page says
 | OpenCode   | Nothing, free models  | OpenCode login         |
 | OpenRouter | An OpenRouter API key | Paste the key          |
 | Moonshot   | A Moonshot API key    | Paste the key          |
-| Your own   | A base URL and a key  | Add a provider         |
+| Your own   | A base URL and a key  | Add Custom API         |
 | Grok Build | Its `grok` command    | Add Grok Build         |
 | Droid      | Its `droid` command   | Add Droid              |
 | Kimi Code  | Its `kimi` command    | Add Kimi Code          |
-| Any agent  | Its command           | Add an agent           |
+| Any agent  | Its command           | Add Custom agent       |
 
 Every provider has a page in **Connections** (**Go to Connections** in ⌘K) that
 shows whether it is installed, which account is signed in, and its **API keys**.

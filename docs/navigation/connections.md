@@ -16,9 +16,11 @@ in ⌘K. It is the one home of providers and integrations.
 - The head is the title and the tabs. It adds a line only when no provider is
   ready (`connectionsSubtitle`).
 - One tile per provider and integration that is set up, in a fixed order
-  (`connectionGroups`), and a Not set up group 32 under them with the verb that
-  sets it up. Both use one tile look and one grid (`ConnectionTile`,
-  `SetupTile`).
+  (`connectionGroups`), and under them an Add a provider section of compact tiles by domain
+  (Coding agents, Model APIs, Cloud platforms, Local models), each a logo, a name
+  and Add (`AddProviderGrid`, `addTilesOf`). Add turns a preset tile into its
+  setup with Check connection. Integrations keep a Not set up group 32 with the
+  verb that sets it up (`ConnectionTile`, `SetupTile`).
 - Health changes a tile's word and border, never its place.
 - The tile word and the word in a provider page's head both come from
   `connectionStateOf`, which takes a tool's word from `toolStateOf`, the same
