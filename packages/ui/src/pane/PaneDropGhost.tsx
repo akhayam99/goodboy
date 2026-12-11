@@ -51,7 +51,12 @@ export const PaneDropGhost = () => {
     [],
   );
   const rooms = paneRoomsOf({ view });
-  useDropMakeRoom({ rooms, find, isInstantRelease: wasDroppingRef.current });
+  useDropMakeRoom({
+    rooms,
+    find,
+    isInstantRelease: wasDroppingRef.current,
+    isHandedOff: wasDroppingRef.current,
+  });
   if (view === null) {
     return null;
   }

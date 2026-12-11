@@ -39,10 +39,12 @@ const BOXES: Readonly<Record<string, DOMRect>> = {
 
 let useAppStore: StoryStore;
 let useStageDropTarget: typeof import('../../../hooks/useStageDropTarget').useStageDropTarget;
+let StageCellGrip: typeof import('./StageCellGrip').StageCellGrip;
 
 beforeAll(async () => {
   useAppStore = await importStore();
   ({ useStageDropTarget } = await import('../../../hooks/useStageDropTarget'));
+  ({ StageCellGrip } = await import('./StageCellGrip'));
 }, STORE_IMPORT_TIMEOUT_MS);
 
 beforeEach(async () => {
@@ -231,5 +233,31 @@ describe('dragging a placed cell on the stage', () => {
     const slots = Array.from(document.querySelectorAll<HTMLElement>('[data-drop-slot]'));
     expect(slots.every((slot) => Number.parseFloat(slot.style.left) > 400)).toBe(true);
     expect(slots.every((slot) => Number.parseFloat(slot.style.width) <= 120)).toBe(true);
+  });
+
+  it('swaps a cell with the arrow keys, ignores the focus shortcuts, and undoes with the keyboard', async () => {
+    const view = render(
+      <StageCellGrip
+        workspaceId={HARBORLINE}
+        sessionId={LEDGER}
+        title="ledger-core"
+        isShown
+        onDragStart={() => undefined}
+      />,
+    );
+    const grip = view.getByRole('button', { name: 'Move ledger-core' });
+
+    await act(async () => {
+      fireEvent.keyDown(grip, { key: 'ArrowRight', metaKey: true, altKey: true });
+    });
+    expect(idsOnStage()).toEqual([LEDGER, NOTIFY, PAYMENTS]);
+
+    fireEvent.keyDown(grip, { key: 'ArrowRight' });
+    await waitFor(() => expect(idsOnStage()).toEqual([NOTIFY, LEDGER, PAYMENTS]));
+
+    await act(async () => {
+      await useAppStore.getState().undoLastOperation();
+    });
+    await waitFor(() => expect(idsOnStage()).toEqual([LEDGER, NOTIFY, PAYMENTS]));
   });
 });

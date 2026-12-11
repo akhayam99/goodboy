@@ -197,6 +197,7 @@ export const createShellStageSlice = ({ set, get }: SliceDeps): ShellStageSlice 
         failureTitle: "Couldn't move the pane",
         change: stageChanges.move({ sessionId, side, refusal }),
       });
+      offerUndo({ workspaceId, headline: 'Moved the pane', message: '', settled: result.settled });
       return stageOutcomeOf({ settled: result.settled, refusal });
     },
     reconcileShellStage: async ({ workspaceId, liveIds }) => {

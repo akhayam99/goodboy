@@ -168,12 +168,19 @@ export const usePaneDrag = (): PaneDrag => {
             return;
           }
           release();
+          pressRef.current = null;
           const held = paneDragStore.get();
-          if (held !== null) {
-            paneDragStore.set({ view: { ...held, isDropping: true } });
+          const dropping = held === null ? null : { ...held, isDropping: true };
+          if (dropping !== null) {
+            paneDragStore.set({ view: dropping });
           }
-          void Promise.resolve(target.onDrop(request)).then(finish, (error: unknown) => {
-            finish();
+          const settle = () => {
+            if (paneDragStore.get() === dropping) {
+              paneDragStore.set({ view: null });
+            }
+          };
+          void Promise.resolve(target.onDrop(request)).then(settle, (error: unknown) => {
+            settle();
             throw error;
           });
         },

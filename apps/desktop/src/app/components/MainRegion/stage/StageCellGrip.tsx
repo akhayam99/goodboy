@@ -27,7 +27,8 @@ export const StageCellGrip = ({ workspaceId, sessionId, title, isShown, onDragSt
         data-pane-grip=""
         onPointerDown={onDragStart}
         onKeyDown={(event) => {
-          const side = stageMoveKeyOf({ key: event.key });
+          const isModified = event.metaKey || event.ctrlKey || event.altKey || event.shiftKey;
+          const side = isModified ? null : stageMoveKeyOf({ key: event.key });
           if (side === null) {
             return;
           }

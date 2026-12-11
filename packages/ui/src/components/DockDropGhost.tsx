@@ -87,7 +87,7 @@ export const DockDropGhost = ({ store }: Props) => {
           side: hoveredSide,
         });
   const find = useCallback(findPane, []);
-  useDropMakeRoom({ rooms, find, isInstantRelease: view === null });
+  useDropMakeRoom({ rooms, find, isInstantRelease: view === null, isHandedOff: false });
   if (view === null) {
     lastOutline.current = null;
     return null;

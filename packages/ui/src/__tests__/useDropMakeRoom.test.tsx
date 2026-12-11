@@ -8,13 +8,14 @@ import { useDropMakeRoom } from '../dropRoom/useDropMakeRoom';
 type HarnessProps = {
   readonly rooms: ReadonlyArray<DropRoom>;
   readonly isInstantRelease: boolean;
+  readonly isHandedOff?: boolean;
 };
 
 const find = ({ id }: { readonly id: string }) =>
   document.querySelector<HTMLElement>(`[data-cell="${id}"]`);
 
-const Harness = ({ rooms, isInstantRelease }: HarnessProps) => {
-  useDropMakeRoom({ rooms, find, isInstantRelease });
+const Harness = ({ rooms, isInstantRelease, isHandedOff = false }: HarnessProps) => {
+  useDropMakeRoom({ rooms, find, isInstantRelease, isHandedOff });
   return (
     <div data-cell="a" style={{ left: 0, top: 0, width: 400, height: 300 }}>
       cell
@@ -71,6 +72,21 @@ describe('useDropMakeRoom', () => {
     }
     view.rerender(<Harness rooms={[]} isInstantRelease />);
     expect(cell?.style.width).toBe('250px');
+  });
+
+  it('keeps the size the layout committed on a drop, even when it equals the preview', () => {
+    const view = render(<Harness rooms={[ROOM]} isInstantRelease isHandedOff />);
+    const cell = document.querySelector<HTMLElement>('[data-cell="a"]');
+    view.rerender(<Harness rooms={[]} isInstantRelease isHandedOff />);
+    expect(cell?.style.transform).toBe('');
+    expect(cell?.style.width).toBe('200px');
+  });
+
+  it('puts the old size back when the drag is cancelled', () => {
+    const view = render(<Harness rooms={[ROOM]} isInstantRelease={false} />);
+    const cell = document.querySelector<HTMLElement>('[data-cell="a"]');
+    view.rerender(<Harness rooms={[]} isInstantRelease={false} />);
+    expect(cell?.style.width).toBe('400px');
   });
 });
 

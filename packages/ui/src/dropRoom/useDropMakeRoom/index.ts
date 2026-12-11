@@ -12,6 +12,7 @@ type Params = {
   readonly rooms: ReadonlyArray<DropRoom>;
   readonly find: (params: FindParams) => HTMLElement | null;
   readonly isInstantRelease: boolean;
+  readonly isHandedOff: boolean;
 };
 
 type Entry = {
@@ -26,10 +27,11 @@ type PutBackParams = {
   readonly element: HTMLElement;
   readonly entry: Entry;
   readonly isInstant: boolean;
+  readonly isHandedOff: boolean;
 };
 
-const putBack = ({ element, entry, isInstant }: PutBackParams): void => {
-  const { applied } = entry;
+const putBack = ({ element, entry, isInstant, isHandedOff }: PutBackParams): void => {
+  const applied = isHandedOff ? null : entry.applied;
   element.style.transform = entry.transform;
   if (applied !== null && element.style.width === applied.width) {
     element.style.width = entry.width;
@@ -46,10 +48,10 @@ const putBack = ({ element, entry, isInstant }: PutBackParams): void => {
   }, DURATION_BASE_MS);
 };
 
-export const useDropMakeRoom = ({ rooms, find, isInstantRelease }: Params): void => {
+export const useDropMakeRoom = ({ rooms, find, isInstantRelease, isHandedOff }: Params): void => {
   const entries = useRef(new Map<HTMLElement, Entry>());
-  const latest = useRef({ isInstantRelease });
-  latest.current = { isInstantRelease };
+  const latest = useRef({ isInstantRelease, isHandedOff });
+  latest.current = { isInstantRelease, isHandedOff };
 
   useEffect(() => {
     const kept = entries.current;
@@ -62,7 +64,12 @@ export const useDropMakeRoom = ({ rooms, find, isInstantRelease }: Params): void
     });
     kept.forEach((entry, element) => {
       if (!wanted.has(element)) {
-        putBack({ element, entry, isInstant: latest.current.isInstantRelease });
+        putBack({
+          element,
+          entry,
+          isInstant: latest.current.isInstantRelease,
+          isHandedOff: latest.current.isHandedOff,
+        });
         kept.delete(element);
       }
     });
@@ -94,7 +101,12 @@ export const useDropMakeRoom = ({ rooms, find, isInstantRelease }: Params): void
     const kept = entries.current;
     return () => {
       kept.forEach((entry, element) => {
-        putBack({ element, entry, isInstant: latest.current.isInstantRelease });
+        putBack({
+          element,
+          entry,
+          isInstant: latest.current.isInstantRelease,
+          isHandedOff: latest.current.isHandedOff,
+        });
       });
       kept.clear();
     };
