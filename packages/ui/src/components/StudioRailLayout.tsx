@@ -204,7 +204,7 @@ export const StudioRailLayout = ({
             </div>
           ) : null}
           {rail}
-          <div className="absolute inset-y-0 -right-1 z-10 flex">
+          <div data-rail-handle="" className="absolute inset-y-0 -right-1 z-30 flex">
             <SplitHandle
               {...resizable.handleProps}
               ariaLabel={`Resize ${railLabel.toLowerCase()}`}
