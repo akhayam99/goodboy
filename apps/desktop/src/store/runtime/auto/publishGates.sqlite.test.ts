@@ -450,7 +450,7 @@ describe('a pull request when its row says Ask', () => {
       prTitle: TITLE,
       prBody: BODY,
     });
-    expect(await pullRequestRecordOf(world)).toBeNull();
+    expect(await pullRequestRecordOf(world)).toMatchObject({ state: 'opened', number: 421 });
     expect(await asksOf(world)).toEqual([]);
   });
 });

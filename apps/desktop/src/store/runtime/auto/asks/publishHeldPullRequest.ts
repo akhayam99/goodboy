@@ -11,6 +11,7 @@ import { formatError } from '@goodboy/ui';
 import type { ScribePublication } from '../ports';
 import { PUSH_LIVE_WINDOW_MS } from '../settledPush/PUSH_LIVE_WINDOW_MS';
 import type { AgentVerbContext } from '../verbContext';
+import { readIsPullRequestDraftAsked } from '../../reach/readIsPullRequestDraftAsked';
 import { bumpTreeStatement } from './bumpTreeStatement';
 import { isStatementsWritten } from './isStatementsWritten';
 import { pullRequestRecordStatement } from './pullRequestRecordStatement';
@@ -94,6 +95,10 @@ const openHeld = async ({
   if (typeof sessionId !== 'string') {
     return { kind: 'failed', message: NO_SESSION };
   }
+  const isDraftAsked = await readIsPullRequestDraftAsked({
+    db: ctx.db,
+    sessionId: brandId<SessionId>({ value: sessionId }),
+  });
   return ctx.ports
     .publishScribePullRequest({
       sessionId: brandId<SessionId>({ value: sessionId }),
@@ -106,7 +111,7 @@ const openHeld = async ({
         changelogEntry: null,
       },
       sha,
-      isDraft: merge.kind === 'off',
+      isDraft: merge.kind === 'off' || isDraftAsked,
     })
     .catch((error: unknown): ScribePublication => ({
       kind: 'failed',
