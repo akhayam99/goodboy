@@ -66,6 +66,20 @@ describe('settingsPaletteEntries', () => {
     expect(open).toHaveBeenCalledWith({ scope: 'workspace', section: 'models' });
   });
 
+  it('answers a row by its help text and its band, as the dropped settings search did', () => {
+    const entry = settingsPaletteEntries({
+      groups: settingsDirectory({ status: QUIET_STATUS, workspaceName: 'Harborline' }),
+      open: vi.fn(),
+    }).find((candidate) => candidate.key === `${SETTING_ROW_KEY_PREFIX}terminal-plain-renderer`);
+
+    expect(entry?.label).toBe('Simple drawing');
+    expect(entry?.secondary).toEqual([
+      'Plain renderer',
+      'Try it if the terminal looks broken.',
+      'Built-in terminal',
+    ]);
+  });
+
   it.each([{ workspaceName: 'Harborline' }, { workspaceName: null }])(
     'answers Providers and Integrations with Go to Accounts ($workspaceName)',
     ({ workspaceName }) => {
