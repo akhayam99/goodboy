@@ -102,6 +102,21 @@ describe('ToastCard', () => {
     expect(screen.getByText(long).textContent).toBe(long);
   });
 
+  it('clips a long title to one line inside the card', () => {
+    const long = 'Pull request created for Add the tax code to the ledger-core intake forms';
+    render(
+      <ToastCard
+        toast={{ ...TOAST, kind: 'success', title: long, message: 'Harborline' }}
+        onDismiss={() => undefined}
+      />,
+    );
+
+    const title = screen.getByText(long);
+    expect(title.tagName).toBe('P');
+    expect(title.className).toContain('truncate');
+    expect(title.className).toContain('min-w-0');
+  });
+
   it('marks the tone with an icon and no coloured border', () => {
     const view = render(
       <ToastCard toast={{ ...TOAST, kind: 'error' }} onDismiss={() => undefined} />,

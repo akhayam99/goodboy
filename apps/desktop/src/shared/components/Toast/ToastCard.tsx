@@ -108,7 +108,6 @@ export const ToastCard = ({
 
   const Mark = toast.isCalendar ? Calendar : KIND_ICON[toast.kind];
   const tint = tintClasses(KIND_TONE[toast.kind]);
-  const title = <TruncatedText lines={1}>{headline}</TruncatedText>;
   const actions = hasActions ? (
     <div className="flex shrink-0 grow items-center justify-end gap-tight">
       {secondaryAction === undefined ? null : (
@@ -147,7 +146,14 @@ export const ToastCard = ({
       >
         <Mark size={ICON_SIZE.mark} aria-hidden className={cn('shrink-0', tint.icon)} />
         <div className="flex min-w-0 items-baseline gap-tight">
-          <p className="min-w-0 flex-1 text-ui text-strong text-foreground">{title}</p>
+          <TruncatedText
+            as="p"
+            lines={1}
+            data-toast-title=""
+            className="min-w-0 flex-1 text-ui text-strong text-foreground"
+          >
+            {headline}
+          </TruncatedText>
           {isCompact && toast.message !== '' ? (
             <span className="shrink-0 text-meta tabular-nums text-muted-foreground">
               {toast.message}
