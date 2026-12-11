@@ -14,7 +14,7 @@ export const ROUTING_PICKER_CONSTANTS = {
     (id): id is ProviderId => id in PROVIDER_CAPABILITIES,
   ),
   emptyModelKeys: new Set<string>(),
-  providerChipGroupClassName: 'flex flex-col gap-1 bg-subtle px-3',
+  providerChipGroupClassName: 'flex items-center gap-1 bg-subtle px-3',
   modelListThreshold: 8,
-  providerGlyphsClassName: 'grid min-w-0 flex-1 grid-cols-2 gap-1 [&>*]:h-7',
+  providerGlyphsClassName: 'flex min-w-0 flex-1 flex-wrap items-center gap-1',
 } satisfies RoutingPickerConstants;

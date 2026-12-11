@@ -10,6 +10,7 @@ type Props = {
   readonly disabled?: boolean;
   readonly title?: string;
   readonly isHiddenInPicker?: boolean;
+  readonly isRoving?: boolean;
   readonly onSelect: () => void;
 };
 
@@ -19,6 +20,7 @@ export const PickerChip = ({
   disabled = false,
   title,
   isHiddenInPicker = false,
+  isRoving = false,
   onSelect,
 }: Props) => (
   <Tooltip
@@ -30,6 +32,7 @@ export const PickerChip = ({
       onClick={onSelect}
       disabled={disabled}
       aria-pressed={active}
+      data-roving={isRoving ? '' : undefined}
       className={cn(
         'inline-flex min-w-0 items-center gap-2 rounded-md px-2 py-1 text-meta transition-colors',
         active
