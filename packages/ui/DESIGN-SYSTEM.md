@@ -1062,13 +1062,13 @@ size and is not an icon here. A row, one line or a menu row, is 24, 28, 32, 36,
 ### Usage gauge
 
 `UsageGauge` (`packages/ui/src/components/UsageGauge.tsx`) is the one reading of
-how much of a provider window is used: a 16px ring filled clockwise from the top
-and one `text-chip` number, with the provider name from the `chrome-wide` tier
-of the top bar. The ring and the number stay neutral, turn warning from 80% (the
-`LIMITS_WARNING_FRACTION` of Impact) and danger when the provider is out. The
-caller passes the share, the tone, the name, the number and a label (`role="img"`,
-the tooltip); the arc eases with `--duration-base` and `--ease-enter`, and a
-caller never adds its own transition. A feature never draws its own ring.
+how much of a provider window is used: a 24px ring filled clockwise from the top
+around the logo it receives as children, with no text. The ring stays neutral,
+turns warning from 80% (the `LIMITS_WARNING_FRACTION` of Impact) and danger when
+the provider is out, drawn as a full ring. A null share draws an empty neutral
+ring. The caller passes the share, the tone and a label (`role="img"`, the
+tooltip); the arc eases with `--duration-base` and `--ease-enter`, and a caller
+never adds its own transition. A feature never draws its own ring.
 
 ## Gap scale
 

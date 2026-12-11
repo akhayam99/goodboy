@@ -1,5 +1,5 @@
 {
-  "apps/desktop/src/app/components/AppTopBar/NowChip/index.tsx": {
+  "apps/desktop/src/app/components/AppTopBar/useTopBarDropdown/index.ts": {
     "top bar right cluster: the end edge stays on the trigger": 1
   },
   "apps/desktop/src/features/actions/components/ObjectOverflowMenu/ObjectOverflowTrigger.tsx": {

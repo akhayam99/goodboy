@@ -61,6 +61,25 @@ export const seedTopbarLimits = ({ count }: LimitsParams): void => {
   });
 };
 
+const MIXED: ReadonlyArray<ProviderSeed> = [
+  { id: 'anthropic', label: 'Claude', binary: 'claude', usedFraction: 0.85 },
+  { id: 'codex', label: 'Codex', binary: 'codex', usedFraction: 1 },
+  { id: 'cursor', label: 'Cursor', binary: 'cursor-agent', usedFraction: 0 },
+  { id: 'copilot', label: 'Copilot', binary: 'copilot', usedFraction: 0 },
+  { id: 'opencode', label: 'OpenCode', binary: 'opencode', usedFraction: 0 },
+];
+
+const REPORTING: ReadonlyArray<ProviderId> = ['anthropic', 'codex'];
+
+export const seedTopbarMixedProviders = (): void => {
+  useAppStore.setState({
+    providers: MIXED.map(providerRow),
+    providerLimits: Object.fromEntries(
+      MIXED.filter((seed) => REPORTING.includes(seed.id)).map((seed) => [seed.id, limitsOf(seed)]),
+    ),
+  });
+};
+
 const unread = ({ id, title }: { readonly id: string; readonly title: string }): Notification => ({
   id,
   ts: new Date().toISOString() as IsoDateTime,

@@ -1,10 +1,11 @@
 import { useEffect, type ComponentType } from 'react';
 import { sceneParam } from '../../audit/sceneParams';
-import { seedTopbarLimits, seedTopbarBell } from './topbarSeed';
+import { seedTopbarLimits, seedTopbarBell, seedTopbarMixedProviders } from './topbarSeed';
 
 type Props = {
   readonly Inner: ComponentType;
   readonly providerCount: number;
+  readonly isMixed?: boolean;
   readonly width?: number;
 };
 
@@ -19,11 +20,14 @@ const framedSourceOf = (): string | null => {
   return `${window.location.pathname}?${params.toString()}`;
 };
 
-export const TopbarStatesScene = ({ Inner, providerCount, width }: Props) => {
+export const TopbarStatesScene = ({ Inner, providerCount, isMixed = false, width }: Props) => {
   useEffect(() => {
     seedTopbarLimits({ count: providerCount });
+    if (isMixed) {
+      seedTopbarMixedProviders();
+    }
     seedTopbarBell();
-  }, [providerCount]);
+  }, [providerCount, isMixed]);
 
   if (width === undefined) {
     return <Inner />;

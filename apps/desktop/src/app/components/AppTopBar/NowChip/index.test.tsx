@@ -142,7 +142,7 @@ const trigger = () => screen.getByRole('button', { name: /running/ });
 
 const open = async () => {
   await act(async () => {
-    fireEvent.click(screen.getByRole('button', { name: /running|used/ }));
+    fireEvent.click(screen.getByRole('button', { name: /running/ }));
   });
   return screen.getByRole('dialog', { name: 'Now' });
 };
@@ -283,101 +283,29 @@ describe('NowChip', () => {
     expect(within(panel).queryByText(/\$/)).toBeNull();
   });
 
-  it('says Nothing is running in the popover of an idle pill, and still lists usage', async () => {
+  it('says Nothing is running in the popover of an idle pill', async () => {
     seed([]);
-    seedLimits({ anthropic: limitsOf({ providerId: 'anthropic', used: 0.4 }) });
     render(<NowChip onOpenScript={vi.fn()} />);
 
     const panel = await open();
 
     within(panel).getByText('Nothing is running.');
-    within(panel).getByRole('list', { name: 'Usage' });
   });
 
-  it('draws one ring per provider with its own fill and an aria-label', () => {
+  it('counts the running sessions and carries no usage, whatever the providers report', async () => {
     seed([RUNNING]);
     seedLimits({
-      anthropic: limitsOf({ providerId: 'anthropic', used: 0.4 }),
-      codex: limitsOf({ providerId: 'codex', used: 0.93 }),
+      anthropic: limitsOf({ providerId: 'anthropic', used: 0.93 }),
+      codex: limitsOf({ providerId: 'codex', used: 0.4 }),
     });
     const { container } = render(<NowChip onOpenScript={vi.fn()} />);
 
-    const rings = [...container.querySelectorAll('[data-usage-gauge]')];
-    expect(rings.map((ring) => ring.getAttribute('data-usage-gauge'))).toEqual([
-      'anthropic',
-      'codex',
-    ]);
-    expect(within(trigger()).getAllByRole('img', { name: /^Claude 40% used/ })).toHaveLength(1);
-    expect(within(trigger()).getAllByRole('img', { name: /^Codex 93% used/ })).toHaveLength(1);
-    const arcs = [...container.querySelectorAll('[data-usage-arc]')];
-    expect(arcs).toHaveLength(2);
-    expect(trigger().getAttribute('aria-label')).toMatch(
-      /^1 session running, Claude 40% used.*, Codex 93% used/,
-    );
-  });
-
-  it('shows an empty ring for a connected provider with no reading', () => {
-    seed([RUNNING]);
-    seedLimits({ codex: limitsOf({ providerId: 'codex', used: 0.5 }) });
-    const { container } = render(<NowChip onOpenScript={vi.fn()} />);
-
-    const empty = container.querySelector('[data-usage-gauge="anthropic"]');
-    expect(empty?.getAttribute('data-usage-ring')).toBe('empty');
-    expect(empty?.querySelector('[data-usage-arc]')).toBeNull();
-    expect(empty?.getAttribute('aria-label')).toBe('Claude no usage yet');
-  });
-
-  it('refills a ring when its provider reports more use', () => {
-    seed([RUNNING]);
-    seedLimits({ anthropic: limitsOf({ providerId: 'anthropic', used: 0.4 }) });
-    render(<NowChip onOpenScript={vi.fn()} />);
-    within(trigger()).getByRole('img', { name: /^Claude 40% used/ });
-
-    act(() => {
-      seedLimits({ anthropic: limitsOf({ providerId: 'anthropic', used: 0.85 }) });
-    });
-
-    within(trigger()).getByRole('img', { name: /^Claude 85% used/ });
-  });
-
-  it('draws no ring when no provider is connected', () => {
-    seed([RUNNING]);
-    useAppStore.setState({ providers: [], providerLimits: {} });
-    const { container } = render(<NowChip onOpenScript={vi.fn()} />);
-
-    expect(container.querySelector('[data-usage-gauge]')).toBeNull();
     expect(trigger().getAttribute('aria-label')).toBe('1 session running');
-  });
-
-  it('lists the usage of every provider that reports one and opens its page from a row', async () => {
-    seed([RUNNING]);
-    seedLimits({
-      anthropic: limitsOf({ providerId: 'anthropic', used: 0.85 }),
-      codex: limitsOf({ providerId: 'codex', used: 0.2 }),
-    });
-    render(<NowChip onOpenScript={vi.fn()} />);
-
+    expect(container.querySelector('[data-usage-gauge]')).toBeNull();
+    expect(screen.queryByText(/%/)).toBeNull();
     const panel = await open();
-    const usage = within(panel).getByRole('list', { name: 'Usage' });
-    expect(within(usage).getAllByRole('listitem')).toHaveLength(2);
-    await act(async () => {
-      fireEvent.click(within(usage).getByRole('button', { name: /^Claude usage, 85%/ }));
-    });
-
-    expect(useAppStore.getState().appStudio).toMatchObject({ kind: 'connections' });
-    expect(screen.queryByRole('dialog', { name: 'Now' })).toBeNull();
-  });
-
-  it('offers to connect a provider when none is connected', async () => {
-    seed([RUNNING]);
-    useAppStore.setState({
-      providers: [providerRow({ id: 'anthropic', connection: 'missing' })],
-    });
-    render(<NowChip onOpenScript={vi.fn()} />);
-
-    const panel = await open();
-
-    within(panel).getByRole('button', { name: /Connect a provider/ });
+    expect(within(panel).queryByRole('list', { name: 'Usage' })).toBeNull();
+    expect(within(panel).queryByText(/Connect a provider/)).toBeNull();
   });
 
   it('shows the iPhone link in This Mac and opens its settings from the row', async () => {

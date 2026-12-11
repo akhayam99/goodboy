@@ -371,7 +371,6 @@
     "apps/desktop/src/app/components/AppTopBar/NowChip/NeedsYouSessionRow.tsx": 1,
     "apps/desktop/src/app/components/AppTopBar/NowChip/NowThisMacGroup.tsx": 1,
     "apps/desktop/src/app/components/AppTopBar/NowChip/NowTranscribingRow.tsx": 1,
-    "apps/desktop/src/app/components/AppTopBar/NowChip/NowUsageGroup.tsx": 1,
     "apps/desktop/src/app/components/BootSplash/NewerDatabaseScreen.tsx": 1,
     "apps/desktop/src/app/components/FixRunTranscriptDrawer/LazyFixRunTranscriptDrawer.tsx": 1,
     "apps/desktop/src/app/components/PullRequestDock/PullRequestDockFiles.tsx": 1,

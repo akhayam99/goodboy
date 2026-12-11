@@ -76,7 +76,7 @@ describe('selectLimitsChips', () => {
     expect(chip?.window?.kind).toBe('weekly');
   });
 
-  it('follows the given order, puts providers without data last and skips api key providers', () => {
+  it('follows the given order, puts providers without data last and keeps every connected provider', () => {
     const chips = selectLimitsChips({
       order: ['cursor', 'codex', 'anthropic', 'gemini', 'opencode'],
       connected: [...ALL_CONNECTED],
@@ -88,14 +88,18 @@ describe('selectLimitsChips', () => {
       ['anthropic', 'waiting'],
       ['cursor', 'none'],
       ['gemini', 'none'],
+      ['opencode', 'none'],
     ]);
   });
 
   it('leaves out a provider that is not connected', () => {
     expect(
-      selectLimitsChips({ order: [], connected: ['codex'], limits: {}, nowMs: NOW_MS }).map(
-        (chip) => chip.providerId,
-      ),
+      selectLimitsChips({
+        order: ['anthropic', 'codex'],
+        connected: ['codex'],
+        limits: {},
+        nowMs: NOW_MS,
+      }).map((chip) => chip.providerId),
     ).toEqual(['codex']);
   });
 

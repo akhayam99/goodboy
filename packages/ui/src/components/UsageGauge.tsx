@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { cn } from '../cn';
 import { Tooltip } from './Tooltip';
 
@@ -7,15 +8,13 @@ export type UsageGaugeProps = {
   readonly label: string;
   readonly fraction: number | null;
   readonly tone: UsageGaugeTone;
-  readonly name: string;
-  readonly value: string;
-  readonly note?: string | null;
+  readonly children: ReactNode;
   readonly isStale?: boolean;
   readonly dataKey?: string;
   readonly className?: string;
 };
 
-const RING_PX = 16;
+const RING_PX = 24;
 const STROKE_PX = 2;
 const RADIUS = (RING_PX - STROKE_PX) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -26,19 +25,11 @@ const ARC_TONE = {
   danger: 'stroke-danger',
 } as const satisfies Record<UsageGaugeTone, string>;
 
-const VALUE_TONE = {
-  neutral: 'text-foreground',
-  warning: 'text-warning',
-  danger: 'text-danger',
-} as const satisfies Record<UsageGaugeTone, string>;
-
 export const UsageGauge = ({
   label,
   fraction,
   tone,
-  name,
-  value,
-  note = null,
+  children,
   isStale = false,
   dataKey,
   className,
@@ -52,14 +43,14 @@ export const UsageGauge = ({
         data-usage-gauge={dataKey}
         data-usage-ring={shown === null ? 'empty' : 'filled'}
         data-tone={tone}
-        className={cn('flex shrink-0 items-center gap-1 text-chip', className)}
+        className={cn('relative flex size-6 shrink-0 items-center justify-center', className)}
       >
         <svg
           aria-hidden
           width={RING_PX}
           height={RING_PX}
           viewBox={`0 0 ${RING_PX} ${RING_PX}`}
-          className="-rotate-90"
+          className="absolute inset-0 -rotate-90"
         >
           <circle
             cx={RING_PX / 2}
@@ -87,13 +78,9 @@ export const UsageGauge = ({
             />
           )}
         </svg>
-        <span className="hidden text-muted-foreground @min-chrome-wide/topbar:inline">{name}</span>
-        <span className={cn('tabular-nums', VALUE_TONE[tone])}>{value}</span>
-        {note === null ? null : (
-          <span className="hidden text-muted-foreground @min-chrome-wide/topbar:inline">
-            {note}
-          </span>
-        )}
+        <span aria-hidden className="relative flex items-center justify-center">
+          {children}
+        </span>
       </span>
     </Tooltip>
   );

@@ -1289,7 +1289,7 @@
       "items": [
         {
           "title": "Usage limits chip",
-          "text": "See how much of your Claude and Codex plans is left before a run stops.",
+          "text": "See how much of each plan is left before a run stops.",
           "group": "Providers, limits and cost",
           "main": true
         },
