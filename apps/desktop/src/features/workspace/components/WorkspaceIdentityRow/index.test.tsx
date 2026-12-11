@@ -377,7 +377,7 @@ describe('WorkspaceIdentityRow', () => {
     const projectsOf = ({ count }: { readonly count: number }): ReadonlyArray<Project> =>
       Array.from({ length: count }, (_, index) =>
         buildStoryProject({
-          id: `proj-${index}` as ProjectId,
+          id: brandId<ProjectId>({ value: `proj-${index}` }),
           workspaceId: WORKSPACE_ID,
           name: `acme-svc-${index}`,
           kind: 'repo',

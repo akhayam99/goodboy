@@ -12,6 +12,37 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.58.0
+
+A calmer window: search in the middle, tools at the bottom, sessions you can drag anywhere, and fewer toasts.
+
+### Improved
+
+#### The top bar keeps only what you look for
+<!-- gb area=app -->
+
+Search, back and forward and the notes pen sit in the middle of the top bar, and notifications sit in the top right corner. Terminal, Browser, Scripts, Monitoring and Ask move to a slim bar at the bottom right. New session sits under the workspace name in the sidebar.
+
+#### Projects live in the workspace menu
+<!-- gb area=app -->
+
+The workspace name shows when projects are behind. Its menu lists the projects with Pull and Pull all, filters them once there are more than six, and switches workspace below.
+
+#### Drag a session to any side
+<!-- gb area=sessions -->
+
+While you drag, the sessions on screen slide aside to open the room where the drop lands, and small cards show the other places: left, right, top, bottom or swap. A session already placed moves by dragging its head.
+
+#### Fewer toasts
+<!-- gb area=app -->
+
+Placing, swapping or closing a pane, moving a panel or a card and other changes you already see show no toast. ⌘Z still undoes them.
+
+#### Conversations sit in the middle
+<!-- gb area=sessions -->
+
+An agent conversation and its head share one centred column. The chat list has a line between it and the chat, and a session head glides into place when it folds.
+
 ## Goodboy v0.57.1
 
 A cleaner chat: your messages stand apart from the agents' cards, in a narrower column.
