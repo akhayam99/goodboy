@@ -84,8 +84,7 @@ describe('the bring your work steps', () => {
     });
   });
 
-  it('keeps the background sharp while the list of tools and the Continue step show', () => {
-    expect(hintOf({ id: 'setup-tools' }).isDimmed).toBe(false);
+  it('frames the wizard column while the list of tools and the Continue step show', () => {
     expect(hintOf({ id: 'setup-tools' }).focus).toBe('[data-testid="wizard-column"]');
   });
 });

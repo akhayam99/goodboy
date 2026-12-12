@@ -100,7 +100,10 @@ const stateSource = `(() => {
   const rectOf = (box) => box === null ? null : { x: Math.round(box.x), y: Math.round(box.y), w: Math.round(box.width), h: Math.round(box.height) };
   const coach = document.querySelector('[data-testid=demo-coach-mark]');
   const ring = coach === null ? null : coach.querySelector('div.ring-2');
-  const callout = coach === null ? null : coach.querySelector('[role=note][aria-label=Hint]');
+  const callout = document.querySelector('[data-testid=demo-dock][role=note]');
+  const stage = document.querySelector('[data-testid=demo-stage]');
+  const stageBox = stage === null ? null : stage.getBoundingClientRect();
+  const guideLayers = stage === null ? [] : [...stage.children].filter((child) => child.tagName !== 'IFRAME' && child.dataset.testid !== 'demo-coach-mark' && child.dataset.testid !== 'demo-stage-loading').map((child) => child.dataset.testid ?? child.tagName.toLowerCase()).concat(coach === null ? [] : [...coach.children].filter((child) => !child.classList.contains('ring-2')).map((child) => child.dataset.testid ?? child.tagName.toLowerCase()));
   const offerButton = callout === null ? null : callout.querySelector('button:not([aria-label])');
   const offerBox = offerButton === null ? null : offerButton.getBoundingClientRect();
   const frame = [...document.querySelectorAll('iframe')].find((item) => item.dataset.shown === 'true' && item.title === 'Goodboy app') ?? null;
@@ -116,11 +119,12 @@ const stateSource = `(() => {
     coachCopy: callout?.querySelector('p')?.textContent ?? null,
     coachTitle: callout?.querySelectorAll('p')[1]?.textContent ?? null,
     offerButton: offerBox === null ? null : rectOf(offerBox),
-    side: callout?.dataset.side ?? null,
+    stage: rectOf(stageBox),
+    guideLayers,
     ring: ring === null ? null : rectOf(ring.getBoundingClientRect()),
     callout: callout === null ? null : rectOf(callout.getBoundingClientRect()),
     chrome,
-    slot: document.querySelector('[data-testid=demo-hint-slot]')?.textContent ?? null,
+    slot: ([...document.querySelectorAll('[data-testid=demo-dock] button')].some((item) => item.textContent.includes('Show control')) ? 'show-control' : null),
     frame: frame === null ? null : { src: frame.getAttribute('src'), rect: rectOf(frameBox) },
   };
 })()`;
@@ -183,7 +187,7 @@ const briefTextSource = `(() => {
 })()`;
 
 const showControlSource = `(() => {
-  const button = [...document.querySelectorAll('[data-testid=demo-hint-slot] button')].find((item) => item.textContent.includes('Show control'));
+  const button = [...document.querySelectorAll('[data-testid=demo-dock] button')].find((item) => item.textContent.includes('Show control'));
   if (button === undefined) {
     return null;
   }
@@ -319,13 +323,12 @@ const walkStep = async ({ page, chapter, hint, index, shoot, brief }) => {
   const settled = await page.settle({ hint, isShown });
   entry.isSettled = settled.isSettled;
   entry.usedFallback = settled.click !== null;
-  const { ring, callout, chrome } = settled.state;
+  const { ring, callout } = settled.state;
   const center = { x: ring.x + ring.w / 2, y: ring.y + ring.h / 2 };
   entry.target = settled.target;
-  entry.calloutCoversTarget = isMeeting({ left: callout, right: ring });
-  entry.calloutCoversChrome = chrome.some(
-    (rect) => !isMeeting({ left: rect, right: ring }) && isMeeting({ left: callout, right: rect }),
-  );
+  entry.guideLayers = settled.state.guideLayers;
+  entry.dockCoversApp =
+    settled.state.stage !== null && callout !== null && isMeeting({ left: callout, right: settled.state.stage });
   await shoot({ kind: 'coach' });
   if (hint.offer !== null && settled.state.offerButton !== null) {
     const { x, y, w, h } = settled.state.offerButton;

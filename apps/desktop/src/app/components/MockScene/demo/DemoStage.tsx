@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@goodboy/ui';
 import { useStageBox } from './useStageBox';
 import { stageFitOf } from './stageFitOf';
-import { isHoleTooBig } from './hints/isHoleTooBig';
 import { DemoStageLoading } from './DemoStageLoading';
 import {
   DEMO_PROTOCOL,
@@ -14,8 +13,7 @@ import { readDemoReport } from './director/readDemoReport';
 import { readDemoHintReport } from './director/readDemoHintReport';
 import { readDemoThemeMessage } from './director/readDemoThemeMessage';
 import { DemoCoachMark, type CoachMark } from './DemoCoachMark';
-import { DemoHintSlot } from './DemoHintSlot';
-import { DemoWorkingPill } from './DemoWorkingPill';
+import { DemoDock } from './DemoDock';
 import type { FrameCommand, FrameReportParams, StageFrame } from './useBeatPlayer';
 import type {
   HintOfferRequest,
@@ -46,10 +44,6 @@ type ThemeParams = {
   readonly theme: DemoTheme;
 };
 
-type SpotlightParams = {
-  readonly isOn: boolean;
-};
-
 type Props = {
   readonly theme: DemoTheme;
   readonly onThemeChange: (params: ThemeParams) => void;
@@ -66,11 +60,11 @@ type Props = {
   readonly reveal: HintReveal | undefined;
   readonly offerRequest: HintOfferRequest | undefined;
   readonly onHintReport: (params: HintReportParams) => void;
-  readonly onSpotlightChange: (params: SpotlightParams) => void;
   readonly onHideHint: () => void;
   readonly onRevealHint: () => void;
   readonly onOffer: () => void;
   readonly working: string | undefined;
+  readonly instruction: string | undefined;
 };
 
 type FocusTargetParams = {
@@ -125,11 +119,11 @@ export const DemoStage = ({
   reveal,
   offerRequest,
   onHintReport,
-  onSpotlightChange,
   onHideHint,
   onRevealHint,
   onOffer,
   working,
+  instruction,
 }: Props) => {
   const { ref, box, hasRoom } = useStageBox();
   const activeFit = stageFitOf({ box });
@@ -139,17 +133,6 @@ export const DemoStage = ({
   const [fadingKey, setFadingKey] = useState<string | undefined>(undefined);
   const isLanded = shownKey === activeFrame.key && fadingKey === undefined;
   const landedCoach = isLanded ? coach : undefined;
-  const isSpotlit =
-    landedCoach !== undefined &&
-    landedCoach.isDimmed &&
-    !isHoleTooBig({
-      anchor: landedCoach.rect,
-      focus: landedCoach.focus,
-      bounds: { width: activeFit.width, height: activeFit.height },
-    });
-  useEffect(() => {
-    onSpotlightChange({ isOn: isSpotlit });
-  }, [isSpotlit, onSpotlightChange]);
   const elements = useRef(new Map<string, HTMLIFrameElement>());
   const sent = useRef(new Map<string, SentCommand>());
   const hintsSent = useRef(new Map<string, string>());
@@ -460,60 +443,58 @@ export const DemoStage = ({
   }, [frames]);
 
   return (
-    <div ref={ref} className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center">
-      {hasRoom ? (
-        <div
-          data-testid="demo-stage"
-          className="relative overflow-hidden rounded-lg border border-frame-edge bg-background shadow-md"
-          style={{ width: box.width, height: box.height }}
-        >
-          {mountedKeys.has(currentKey) ? null : <DemoStageLoading />}
-          {landedCoach === undefined ? null : (
-            <DemoCoachMark
-              coach={landedCoach}
-              scale={activeFit.scale}
-              bounds={{ width: box.width, height: box.height }}
-              isSpotlit={isSpotlit}
-              onHide={onHideHint}
-              onOffer={onOffer}
-            />
-          )}
-          {offscreen !== undefined && isLanded ? (
-            <DemoHintSlot hint={offscreen} onReveal={onRevealHint} onHide={onHideHint} />
-          ) : null}
-          {working !== undefined && coach === undefined && isLanded ? (
-            <DemoWorkingPill copy={working} />
-          ) : null}
-          {frames.map((frame) => {
-            const isVisible = frame.key === visibleKey && shownKey !== undefined;
-            const isFading = frame.key === fadingKey;
-            const isInert = !isVisible && !isFading && frame.key !== currentKey;
-            const fit = stageFitOf({ box });
-            return (
-              <iframe
-                key={frame.key}
-                ref={bindFrame({ key: frame.key })}
-                title={isVisible ? 'Goodboy app' : 'Goodboy app, next step'}
-                src={frame.src}
-                tabIndex={isVisible ? 0 : -1}
-                aria-hidden={isVisible ? undefined : true}
-                inert={isInert}
-                data-shown={frame.key === visibleKey ? 'true' : 'false'}
-                onLoad={(event) => watch({ key: frame.key, frame: event.currentTarget })}
-                className={cn(
-                  'absolute left-0 top-0 origin-top-left border-0',
-                  isVisible
-                    ? 'z-10 opacity-100 motion-safe:transition-opacity motion-safe:duration-300'
-                    : 'pointer-events-none',
-                  isFading ? 'z-0 opacity-100' : '',
-                  !isVisible && !isFading ? 'opacity-0' : '',
-                )}
-                style={{ width: fit.width, height: fit.height, transform: `scale(${fit.scale})` }}
-              />
-            );
-          })}
-        </div>
-      ) : null}
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-2">
+      <div ref={ref} className="relative flex min-h-0 min-w-0 flex-1 items-center justify-center">
+        {hasRoom ? (
+          <div
+            data-testid="demo-stage"
+            className="relative overflow-hidden rounded-lg border border-frame-edge bg-background shadow-md"
+            style={{ width: box.width, height: box.height }}
+          >
+            {mountedKeys.has(currentKey) ? null : <DemoStageLoading />}
+            {landedCoach === undefined ? null : (
+              <DemoCoachMark coach={landedCoach} scale={activeFit.scale} />
+            )}
+            {frames.map((frame) => {
+              const isVisible = frame.key === visibleKey && shownKey !== undefined;
+              const isFading = frame.key === fadingKey;
+              const isInert = !isVisible && !isFading && frame.key !== currentKey;
+              const fit = stageFitOf({ box });
+              return (
+                <iframe
+                  key={frame.key}
+                  ref={bindFrame({ key: frame.key })}
+                  title={isVisible ? 'Goodboy app' : 'Goodboy app, next step'}
+                  src={frame.src}
+                  tabIndex={isVisible ? 0 : -1}
+                  aria-hidden={isVisible ? undefined : true}
+                  inert={isInert}
+                  data-shown={frame.key === visibleKey ? 'true' : 'false'}
+                  onLoad={(event) => watch({ key: frame.key, frame: event.currentTarget })}
+                  className={cn(
+                    'absolute left-0 top-0 origin-top-left border-0',
+                    isVisible
+                      ? 'z-10 opacity-100 motion-safe:transition-opacity motion-safe:duration-300'
+                      : 'pointer-events-none',
+                    isFading ? 'z-0 opacity-100' : '',
+                    !isVisible && !isFading ? 'opacity-0' : '',
+                  )}
+                  style={{ width: fit.width, height: fit.height, transform: `scale(${fit.scale})` }}
+                />
+              );
+            })}
+          </div>
+        ) : null}
+      </div>
+      <DemoDock
+        coach={landedCoach}
+        offscreen={isLanded ? offscreen : undefined}
+        working={isLanded && coach === undefined ? working : undefined}
+        instruction={isLanded ? instruction : undefined}
+        onHide={onHideHint}
+        onOffer={onOffer}
+        onReveal={onRevealHint}
+      />
     </div>
   );
 };

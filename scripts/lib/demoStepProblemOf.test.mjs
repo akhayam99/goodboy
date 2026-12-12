@@ -6,8 +6,8 @@ const STEP = {
   group: 'Review and ship',
   resultMs: 420,
   headerAfter: 'Storage freed',
-  calloutCoversTarget: false,
-  calloutCoversChrome: false,
+  guideLayers: [],
+  dockCoversApp: false,
 };
 
 describe('demoStepProblemOf', () => {
@@ -64,10 +64,17 @@ describe('demoStepProblemOf', () => {
     );
   });
 
-  it('fails a step whose callout covers its target', () => {
+  it('fails a step whose dock covers the app', () => {
     assert.equal(
-      demoStepProblemOf({ entry: { ...STEP, calloutCoversTarget: true } }),
-      'callout covers its target or the app chrome',
+      demoStepProblemOf({ entry: { ...STEP, dockCoversApp: true } }),
+      'dock covers app pixels',
+    );
+  });
+
+  it('fails a step that draws any guide layer inside the app frame', () => {
+    assert.equal(
+      demoStepProblemOf({ entry: { ...STEP, guideLayers: ['demo-spotlight'] } }),
+      'guide layer drawn inside the app frame: demo-spotlight',
     );
   });
 });

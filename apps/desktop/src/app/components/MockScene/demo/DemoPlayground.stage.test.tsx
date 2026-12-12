@@ -208,12 +208,22 @@ const rowOf = ({ title }: RowParams): HTMLButtonElement => {
   return row;
 };
 
-const stepStates = (): ReadonlyArray<string | null> =>
-  Array.from(railOf().querySelectorAll('ol[aria-label="Steps in this group"] li')).map((step) =>
-    step.getAttribute('data-state'),
-  );
+const stepStates = (): ReadonlyArray<string | null> => {
+  const active = groupRows().find((entry) => entry.getAttribute('data-selected') === 'true');
+  const tally = /(\d+) of (\d+)/.exec(active?.textContent ?? '');
+  if (tally === null) {
+    return [];
+  }
+  const done = Number(tally[1]);
+  return Array.from({ length: Number(tally[2]) }, (_, index) => {
+    if (index < done) {
+      return 'done';
+    }
+    return index === done ? 'current' : 'todo';
+  });
+};
 
-const instruction = (): string => screen.getByTestId('demo-instruction').textContent ?? '';
+const instruction = (): string => screen.getByTestId('demo-dock').textContent ?? '';
 
 beforeEach(() => {
   window.sessionStorage.clear();
@@ -243,7 +253,6 @@ describe('demo playground stage states', () => {
     expect(visibleFrame()).toBe(next);
     hint({ frame: next, hintId: chapterOf({ id: 'bring' }).hints[0]?.id ?? '' });
     expect(screen.queryByTestId('demo-coach-mark')).toBeNull();
-    expect(screen.queryByTestId('demo-spotlight')).toBeNull();
     elapse({ ms: 319 });
     expect(screen.queryByTestId('demo-coach-mark')).toBeNull();
     elapse({ ms: 1 });

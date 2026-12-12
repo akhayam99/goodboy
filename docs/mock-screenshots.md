@@ -358,7 +358,7 @@ Acme docs; `none` up to Workspace, `repo` after it), and
 step: one action the visitor does in the app. A group (`demoChapters.ts`, names
 and one line in `demoGroups.ts`, which the phone page reads too) is an ordered
 list of steps and a list of frames. A step is a hint (`hints/demoHintTypes.ts`):
-`label` for the rail, `copy` for the coach mark, `instruction` for the header,
+`label` for the walk log, `copy` for the dock note, `instruction` for the dock,
 `result` for the line that follows the action, `beat` for the frame it lives in,
 an anchor, and two checks. A frame (`DemoBeat`) is another scene loaded in an
 iframe of the same server (`?scene=<id>&<params>&theme=<dark|light>`), so every
@@ -367,9 +367,8 @@ leaves it and the app fills the stage: a frame's viewport is the stage box
 divided by a scale that is the one of a 1280 by 800 app fitted to the box and
 never above 1 (`appSize.ts`, `stageFitOf.ts`, measured by `useStageBox`), so the
 app is never zoomed: a bigger stage shows more room, not bigger type. Every
-group uses the same scale. The stage has no inset and sits on
-the same grid as the top of the rail, with narrow gutters, so the app is a bit
-bigger only because its box is.
+group uses the same scale. With no rail the stage takes the whole width, so the
+scale is set by the height.
 `#<group id>` in the URL opens a group the visitor may open, and anything else
 opens Bring your work (`defaultGroupId.ts`); a hash that names a locked
 group is rewritten in place (`replaceState`) to the first open group, a page
@@ -381,33 +380,21 @@ one it opens, later the one already on screen). Every
 group the visitor picks adds a history entry (`pushState` in `useChapterHash`),
 so Back moves to the group before and never leaves the site.
 
-The rail is one vertical spine drawn with the app's own primitives: rows go
-through `layoutTimelineRail`, drawn by `TimelineRail` in a `SpawnedRailCell`,
-with `WorkNode` markers, the same ones as the Spawned panel (`demoRailOf.ts`,
-`DemoRail.tsx`, `DemoRailGroupRow.tsx`, `DemoRailStep.tsx`). Every row is the
-activity log's row: a quiet node (`look="quiet"`) on the spine and an
-`ActivityRow` beside it, so the site draws the same rows as the app. Each group
-is a heading on the spine with its number in the ordinal column, its title and
-one right cell (`ActivityMeta`): a quiet "n of m" count, the lock, or Up next.
-The open group lists its steps under it, indented on an elbow: a done step is a
-bare check with its task still in the foreground, the step in progress is the
-live marker, the steps after it are dashed and muted. A step is never a button: the path only moves forward. The
-rail is the only place that shows the position: the header and the coach mark
-carry no dots and no "Step n of m" (the compact switcher, which replaces the
-rail on narrow windows, shows "Step n of m" as its one counter and no group
-count). Get Goodboy closes the same spine.
+The top bar holds the position: four ticks (`DemoTicks`, a `tick` word per
+group in `demoGroups.ts`: Hand off, Decide, Steer, Ship), then Hide hints,
+Restart and the theme switch. There is no rail, no chapter title and no footer
+navigation around the app: the page is the top bar, the stage and the dock. A
+done tick carries a check, the open one is selected, a locked one is muted. Each
+tick names its group and its "n of m" count to a screen reader, and a hidden
+`h1` carries the group title. Get Goodboy joins the ticks as a fifth tick once
+every group is done. Keys still move between groups (`useDemoKeys`).
 
 The path is sequential (`hints/groupAccessOf.ts`). A group is `done` once all its
 steps are, `locked` while a group before it is not done, and `open` otherwise;
 the first group is open from the start. A locked
-group row is muted and `aria-disabled`: it stays in the tab order, a click does
-nothing and it preloads nothing. On hover or focus it names the group to finish
-first, "Finish <previous group> first." (`unlockHintOf.ts`, the same words as
-the compact switcher). The rail holds its tooltips back until the pointer moves
-after the open group changed (`data-settled`), so a row that slides under a
-resting pointer when the step list opens stays quiet. A done group stays open to
-replay: its row keeps its check, says "Replay this chapter" on hover or focus,
-and a press on it (or the arrow keys, the compact Previous, or Back) resets that
+tick is muted and `aria-disabled`: a click does nothing and it preloads nothing.
+A done group stays open to
+replay: its tick keeps its check, and a press on it (or the arrow keys, or Back) resets that
 group only and plays it again in a fresh frame (`onReplay`); the groups after it
 that are not done lock again until it is done. A hash that names a locked group
 opens the first open group. Get Goodboy is locked until every group is done.
@@ -417,8 +404,8 @@ credited (`isDone` of `stepsOf`, the same tick as the last result line), the
 header keeps that step's result and the frame stays live with nothing over it;
 after the step's dwell (`dwellOf`, 2 seconds today) the playground opens the
 next group that is not done, or Get Goodboy, the way Next does: the hash gets a
-history entry, the rail row is selected and the focus goes back to the
-playground. There is no card and no click. A press on the rail during the dwell
+history entry, the tick is selected and the focus goes back to the
+playground. There is no card and no click. A press on a tick during the dwell
 wins: the timer is dropped. Under reduced motion the swap has no fade, the same
 as any frame swap. Inert frames never take the focus: a directed frame refuses
 a programmatic `focus()` while its iframe is `inert` (`guardInertFocus.ts`,
@@ -426,18 +413,11 @@ installed with the demo IPC), so a preloaded frame that boots cannot blur the
 field the visitor is typing in. A frame that still grabs the focus while it
 boots (Chrome lets even an inert or preloaded one do it, with no `focusin` on
 the playground) is caught on the window `blur`: the stage gives the focus back
-to the playground. While a step runs after its press, `DemoWorkingPill`
-(`role="status"`, bottom left of the stage, a pulsing dot and the step's
-`progressCopy`, else its `progress`) stands in for the lifted coach, and the
-Show control slot is held back. The coach, the slot and the pill wait for the
+to the playground. While a step runs after its press, the dock shows the step's `progressCopy`, else its `progress`, as a
+`role="status"` line below the frame, and the Show control note is held back. The outline and the dock wait for the
 320ms crossfade of a frame swap to end, so a hint never lands on the frame
 that is fading out.
-"Up next" (`data-up-next="ready"`, a solid ring and a soft glow for three cycles,
-then rest) appears only on the group after the open one, and only once the open
-group has every step done; before that nothing glows. Restart clears every
-group and goes back to the first step of Bring your work. The rail is hidden below the
-`xl` breakpoint (1280px), so a laptop window gives the stage its width; `DemoCompactNav` then shows the group switcher (Next group is
-disabled while the next group is locked) and the current step. The top bar's
+Restart clears every group and goes back to the first step of Bring your work. The top bar's
 left side holds the logo and a goodboy-ai.dev link back to the website (both
 carry the current `?theme=`). The download lives only on the Get Goodboy
 screen (`DemoClosing`) and follows the visitor's system (`currentPlatform`,
@@ -447,7 +427,7 @@ that Windows is on the way and no button. Its link carries the current
 phone page uses, sits beside it, with a ghost Replay the demo that restarts
 from Bring your work. Above them the screen recaps the four groups, one
 quiet done `WorkNode` (a bare check) and the group's `outro` (`demoGroups.ts`) per row. While Get
-Goodboy is open the top bar drops Hide hints and Show hint, and its rail node
+Goodboy is open the top bar drops Hide hints and Show hint, and its tick
 turns done once visited (until Restart). A hint the visitor dismissed shows a Show hint
 button in the top bar. The stage keeps the frames it preloads `inert`, and
 takes the focus back if one gets it, so the wrapper keys work on a fresh load.
@@ -544,7 +524,7 @@ notice through the undo toast bridge instead (`demoExitNotices.ts`). A timeline'
 
 Bring your work is `story-bring` (`StoryBringScene.tsx`, `useStoryBring/`, `landOnTasks.ts`, `storyBringIpc.ts`). It opens as the real setup wizard, the one of the `onboarding` scene, seeded by `seedWizardScene` with Claude signed in, Codex not signed in and no workspace, with GitHub signed in only in the global status (`useStoryBring`), so its first steps are Sign in on Codex, Continue, Create (the folder is chosen by the scene when Workspace opens and the picker answers Harborline), Connect Linear or Jira (First session offers it because the workspace itself has no issue source yet; Your tools shows GitHub and GitHub Issues Ready from its first paint, and `connectStoryTools.ts` binds GitLab once the step has settled, so no tool reads Connect that Tasks lists later), Connect on Linear, Paste example key and Continue on Your tools. Linear uses the product's own `LinearConnectSteps` in the tools step, with no `InstantToolConnectContext` shortcut. Paste example key is a step with an `offer` (`hints/demoHintTypes.ts`): the coach card shows Demo, Paste the example key and one Paste example key button, which the shell turns into an `offer` command (`demoProtocol.ts`, `readDemoOfferCommand.ts`, `createHintEngine.ts`); the frame runs `pasteExampleKey.ts`, which types `STORY_EXAMPLE_KEY` into the real key field in pieces, about a second, so the visitor sees the key go in, and the product's own debounced check runs `linear_validate_connection`. `storyBringIpc.ts` answers it after 900 ms with dana@harborline.dev on the harborline workspace and refuses any other key with the real error. The tools row then reads Ready, the wizard's word for connected. A coach that carries an `offer` stays up after the field is pressed.
 
-Continue on Your tools never opens First session, so no agent starts from the setup. `useStoryBring` catches that press (Enter and Set up later too) before the wizard sees it and runs `landOnTasks.ts` under the still opaque wizard: the wizard's action overrides go back to the store's own, `seedStoryWorld` (stage `tasks`) seeds Harborline with GitLab, Sentry, Slack and Linear connected (`storyBindings.ts`), `installStoryFlow` installs the story's simulations, and `AppFrame` mounts on the Tasks view. The scene waits until all `STORY_TASK_COUNT` rows are loaded, with no time limit (a slow source keeps the wizard up), and only then presses the wizard's own Set up later, so the wizard fades (`studio-out`, the only motion `WIZARD_MOTION` lets through) onto a finished list of eleven items from five tools, never a blank or half-filled frame. If the wizard closes any other way the scene lands at once. `storyBringIpc.ts` is the scene's only answer to the demo boundary: the setup commands of `setupSceneAnswer.ts` until the landing, the story's own answers after it. The Tasks step of the hint is revealed only when the wizard is gone, and its hole is the whole wizard column, not dimmed, so the connected list is never blurred. Tasks is the product's own page fed by the scene's provider answers (`storyTasks.ts`: three Linear issues, GitHub payments-api #318 and ledger-core #96, GitLab notify-relay !44 and !41, Sentry PAY-API-7K1 and LED-CORE-3QD, a #payments and a #releases Slack thread); `storyWorld.ts` seeds the arrivals so the Sentry error and the #payments thread carry the new mark, and the view preference to all tasks. The pane of HBL-412 has the real Start session button, which picks the issue and opens the real New session page with the brief drafted from the issue; Start then runs the `installStoryDirection.ts` simulation and the session opens on its Overview, where Needs you holds the planner's question. Start session targets the pane only while HBL-412 is the open task; otherwise (another task opened, or Escape closed the pane) its way back is the HBL-412 row (`recoveryAnchor`). A coach that carries an `offer` stays up after the field is pressed. `storyWorld.ts` also resets this workspace's saved kind and source filters. A scene can fail a command on purpose through `demoIpcRejection` (`demo/director/demoIpcRejection.ts`): the demo boundary passes that error to the caller instead of falling back, which is how a wrong Linear key shows the real error. The Tasks pane has no Related items, so HBL-412 does not link to the Sentry error.
+Continue on Your tools never opens First session, so no agent starts from the setup. `useStoryBring` catches that press (Enter and Set up later too) before the wizard sees it and runs `landOnTasks.ts` under the still opaque wizard: the wizard's action overrides go back to the store's own, `seedStoryWorld` (stage `tasks`) seeds Harborline with GitLab, Sentry, Slack and Linear connected (`storyBindings.ts`), `installStoryFlow` installs the story's simulations, and `AppFrame` mounts on the Tasks view. The scene waits until all `STORY_TASK_COUNT` rows are loaded, with no time limit (a slow source keeps the wizard up), and only then presses the wizard's own Set up later, so the wizard fades (`studio-out`, the only motion `WIZARD_MOTION` lets through) onto a finished list of eleven items from five tools, never a blank or half-filled frame. If the wizard closes any other way the scene lands at once. `storyBringIpc.ts` is the scene's only answer to the demo boundary: the setup commands of `setupSceneAnswer.ts` until the landing, the story's own answers after it. The Tasks step of the hint is revealed only when the wizard is gone, and its outline is the whole wizard column. Tasks is the product's own page fed by the scene's provider answers (`storyTasks.ts`: three Linear issues, GitHub payments-api #318 and ledger-core #96, GitLab notify-relay !44 and !41, Sentry PAY-API-7K1 and LED-CORE-3QD, a #payments and a #releases Slack thread); `storyWorld.ts` seeds the arrivals so the Sentry error and the #payments thread carry the new mark, and the view preference to all tasks. The pane of HBL-412 has the real Start session button, which picks the issue and opens the real New session page with the brief drafted from the issue; Start then runs the `installStoryDirection.ts` simulation and the session opens on its Overview, where Needs you holds the planner's question. Start session targets the pane only while HBL-412 is the open task; otherwise (another task opened, or Escape closed the pane) its way back is the HBL-412 row (`recoveryAnchor`). A coach that carries an `offer` stays up after the field is pressed. `storyWorld.ts` also resets this workspace's saved kind and source filters. A scene can fail a command on purpose through `demoIpcRejection` (`demo/director/demoIpcRejection.ts`): the demo boundary passes that error to the caller instead of falling back, which is how a wrong Linear key shows the real error. The Tasks pane has no Related items, so HBL-412 does not link to the Sentry error.
 
 Set the direction is `story-direction` (`StorySessionScene.tsx` with the `asking` stage): the same session already at the planner's question, which is where the Start of the previous group ends. In the playground that Start plays instead of landing there. `installStoryDirection.ts` swaps `openSessionDraft` so the brief the product drafted from the issue is cleared and written back in steps (`storyBriefCues.ts`: title at 1300ms, the sentences up to 3100ms; the product shows no drafting state, so the box stays empty with its own Start disabled until the first text, and pressing Start early stops the writing). It swaps `startSessionFromDraft` for a local one that seeds only the shell (`seedStoryShell` in `storyWorld.ts`: the session, its mounts and the Lead holding the brief) and plays `storyStartCues.ts`: the Lead thinks, its text streams, the Planner joins the tree, the view follows it, it thinks, runs its search, explains, and the open question is written last, about 8.5 seconds after Start. In that same cue `showOverview.ts` moves a visitor who is still on the Planner to the session Overview, because a question takes its answer only on its tile in Needs you (`directionHints.ts` points at that tile, and the Planner page reads it with an Answer button). `seedStoryAsking` stays the instant seed of the `story-direction` scene and opens on the Overview too. It also swaps `answerOpenQuestions` for `createStoryAnswer.ts`: the answer starts the handoff (`limitsHandoffCues.ts`: Claude hits its limit, the decision note records the move, Codex runs a read and returns the plan as an artifact), and the plan lands in the session once the reply ends (`registerStoryPlan.ts`).
 
@@ -579,7 +559,7 @@ the session, opens it and streams a short reply, and a timeline that has its
 own spawn (Auto) keeps it for its session.
 
 A group carries an ordered list of hints (`demo/hints/`, typed in
-`demoHintTypes.ts`), and each one is a step: an id, a `label` (the rail), the
+`demoHintTypes.ts`), and each one is a step: an id, a `label` (the walk log), the
 `copy` (the coach mark), the `instruction` (the header), the `result` (what the
 header says once it is done), the `beat` (the frame it needs), an anchor, a
 preferred side and two checks, reveal when and done when. The anchor is a
@@ -610,7 +590,7 @@ A step whose control is gone once it is passed (the question after Answer, the
 composer after Add comment) also holds its reveal and done checks on the store,
 so a visitor who went ahead with Hide hints on, or answered another way, still
 gets it credited. A hint may name a way back, `recoveryAnchor` and `recovery`
-(`copy`, `instruction`, optional `side`, in `hints/demoHintTypes.ts`): the engine
+(`copy`, `instruction`, in `hints/demoHintTypes.ts`): the engine
 tries the step's own anchor, then the way back, and reports `isRecovering` on
 the anchor report when it used the second; a press on the way back never counts
 as the step's press. While recovering, `useDemoHints` shows `recovery.copy` in
@@ -623,25 +603,14 @@ counts only a press of that control, so reopening the plan from the row never
 shows the step's progress line.
 Reports carry the frame's generation and the stage drops any from an older
 generation or another frame. A frame that reports `ready` again (it reloaded)
-loses its note, and the stage sends it `play` and `hints` again. The stage
-draws one note beside the anchor through the stage scale, a 2px outline and a
-callout on the side of the lit region with the most room, inside the stage
-(`hints/placeCallout.ts`; it takes `previousSide`, and while that side still
-has room and covers neither the target nor an opened rect the callout keeps it,
-so a hint never flips side after it lands; `DemoCoachMark` remembers the side
-per hint; otherwise the hint's side only breaks a tie, unless the hint
-sets `isSideLocked`: the side is kept while it fits and does not cover the
-control, as the plan and question steps do so the callout never sits on the text
-they talk about; a hint with `align: 'end'` lines the callout up with the far
-end of its control, as the question step does so the callout above the wide
-answer row clears the question); only the callout takes clicks. The callout touches the 4px outline with a 6px gap and never
-overlaps the control or the rects the last press opened (`opened` on the anchor
-report, `avoid` in `placeCallout`). It never covers the app rails either: the
-anchor report carries `chrome`, the boxes of `[data-shell-rail]` and
-`[data-tool-rail]` (`director/chromeRectsOf.ts`), and `placeCallout` slides the
-callout along its side until it clears them, unless its control sits in that
-rail; `hints/coachPlacement.test.ts` measures the
-callout against the target for every hint of every group. The note goes away as
+loses its note, and the stage sends it `play` and `hints` again. The guide
+never draws a sentence inside the app frame. The stage draws one 2px outline on
+the target through the stage scale (`DemoCoachMark`, the only layer inside the
+stage, never taking a click) and the sentence sits in a dock below the frame
+(`DemoDock`, a fixed 64px slot so the frame never resizes when a sentence comes
+or goes). The dock holds the hint copy, the offer button, the dismiss button, the
+Show control button for an offscreen hint, or the working line while a step runs.
+There is no tip, no blur, no halo and no pill over the app. The dock note goes away as
 soon as the visitor presses that control (`isPressed`, the press on the very
 element the hint anchors; a click that only focuses the composer keeps it), so
 it never covers what the control opens; a step with two presses names the
@@ -653,8 +622,8 @@ the page, so a step that points back at an earlier control lights it again. A
 pressed control that leaves the page keeps the press until the step is done or
 its way back is lit, so the note of a step whose press swaps the screen (Create
 workspace, Start fix) is never drawn again over the next screen; the working
-pill or the held result in the header carries the wait. A control
-scrolled out of view gets a note at the bottom of the stage with Show control,
+dock or the held result in the header carries the wait. A control
+scrolled out of view gets a note in the dock with Show control,
 which sends `reveal` so the frame scrolls it into view once. The coach X and
 Escape dismiss only the open hint (`dismiss` in `useDemoHints`; the next step
 shows as usual) and H or Show hint in the top bar brings it back. The frame
@@ -667,7 +636,7 @@ for drawers and confirms. Only Hide hints and Show hints in the top
 bar turn every hint off, and the choice is kept in the tab. There is no Skip, as
 a step the visitor did not do would break the story after it.
 
-The header line (`hints/headerInstruction.ts`) is always what to do now: the
+The dock line (`hints/headerInstruction.ts`), shown when no note is open, is always what to do now: the
 step's `instruction`; once the step is done, its `result` for at least 2
 seconds (`RESULT_DWELL_MS` in `hints/resultDwellMs.ts`; a hint may set its own
 `dwellMs`, read through `hints/dwellOf.ts`, and none does today; its optional
@@ -680,7 +649,7 @@ The one hold between beats is Push to the Storage beat, at the
 default 2 seconds, bridged by its result, which names the next step. Every step
 that waits on a script (the answer, the plan revision, the approval, Start fix,
 the rebase, the push and the removal) carries `progressCopy` and `progress`, so
-the working pill and the header name the work (`hints/visitorCopy.test.ts`).
+the dock and the header name the work (`hints/visitorCopy.test.ts`).
 The line never goes back to a
 description of the scene, and it never says a step is done before its result is
 visible. The frame shown changes after the result was held, and only if the
@@ -711,16 +680,16 @@ then run `pnpm demo:walk --out-dir <folder>` (`scripts/demo-walk.mjs`). It
 presses every step's control in headless Chrome, as a visitor would, and saves a
 coach and a result picture per step plus `walk-<size>-<theme>.json`. Before each
 press it re-reads the control until the ring holds still and the control is
-enabled, presses the button of the callout on a step with an `offer`, and waits
+enabled, presses the button of the dock on a step with an `offer`, and waits
 for the brief field to hold the story's full brief before Start. A step fails
 when its coach never shows, its ring never holds still on a usable control, its
 result never shows, its group's last step never moves on to the next group, or
-the callout covers its control or an app rail. When the point at the ring centre
+a guide layer is drawn inside the app frame, or the dock covers any of the frame. When the point at the ring centre
 is not a control, the walker presses the smallest control inside the same
 anchored block, counts that press, and fails the step unless it is the plan
 replay step, which is the one block anchor
 (`scripts/lib/demoStepProblemOf.mjs`). The summary line prints the fallback
-count: one on a green walk, for `plan-mark`. `--window 1000x628` gives the compact nav, `--theme
+count: one on a green walk, for `plan-mark`. `--theme
 light` the light theme, and `--only fix-start,fix-push` keeps the pictures of
 those steps while it still walks every step before them. `--stop-after
 fix-push` ends the walk after that step, with no closing picture, `--clip
@@ -729,30 +698,19 @@ fix-push` ends the walk after that step, with no closing picture, `--clip
 http://localhost:5251` walks a dev server on another port, such as the one of
 an older tag. The exit code is 1 when a step failed.
 
-While a hint points at something on screen, the stage dims and lightly blurs
-everything except the context of the step (`DemoSpotlight`): one `bg-surround`
-layer at 50 percent with `backdrop-blur-xs`, cut by a single rounded SVG mask,
-so there is no seam. The hole is the control plus its region, padded by 8px
-(`hints/holeOf.ts`), drawn inside the coach layer, never taking a click, faded
-in only when `canAnimate` allows. The frame reports the region as `focus` on
-the anchor report. A hint names it with an optional `focus` selector, resolved
-as `anchor.closest(focus)`; without one `director/focusRegionOf.ts` takes the
-nearest ancestor that is a form, section, list item, dialog, group or bordered
-and rounded surface, then, failing that, the nearest wide short band (a page
-header or toolbar), as long as it is bigger than the control and under 60
-percent of the screen. No region means the control alone. The callout is placed
-beside the hole, not the control, so it never covers what is lit, and it is
-never dimmed. A control below the fold or cut by an edge is scrolled to the
-centre of its pane once per hint (`scrolled` in `createHintEngine`) before it
-is lit, and the report follows scroll and resize, so the hole stays aligned.
-A hint with no visible anchor (a control that could not be
-scrolled in) never dims, and offers Show control. The frame reports `isClicked`
-once the visitor pressed the control, and the spotlight and the note lift then,
-and on Escape or when the step is done. While it is on, only the secondary
-chrome recedes to 65 percent (`quietClasses`, `data-quiet`): the rail rows other
-than the open group and the next one, the version chip and the link back to the
-site. The group title, its instruction, Up next and the coach
-mark stay at full strength, and hover or focus brings a quiet row back.
+While a hint points at something on screen, only the outline marks it: nothing
+dims, blurs or recedes, and the top bar and the app keep full strength.
+The frame reports the region as `focus` on the anchor report. A hint names it
+with an optional `focus` selector, resolved as `anchor.closest(focus)`; without
+one `director/focusRegionOf.ts` takes the nearest ancestor that is a form,
+section, list item, dialog, group or bordered and rounded surface. A control
+below the fold or cut by an edge is scrolled to the centre of its pane once per
+hint (`scrolled` in `createHintEngine`) before it is lit, and the report follows
+scroll and resize, so the outline stays aligned. A hint with no visible anchor
+(a control that could not be scrolled in) shows no outline and offers Show
+control in the dock. The frame reports `isClicked` once the visitor pressed the
+control, and the outline and the note lift then, and on Escape or when the step
+is done.
 A step is done only once its result has been shown. The result stays in the
 header line, never in front of the next coach: when a step is done,
 `createHintEngine` reports the next hint in the same pass, so its coach shows as
@@ -765,18 +723,15 @@ and a pointer that stopped does not hold it. A reset never waits.
 `director/createResultTracker.ts`
 finds the result: what appeared in the 450ms after a trusted press (a popover
 portal whose wrapper has no height counts through its visible children), kept
-until the visitor presses somewhere else or it closes. The next hint's hole is
-the control, its region and the open result (`director/unionOf.ts`); when that
-covers more than 60 percent of the stage (`hints/isHoleTooBig.ts`) the hint
-shows without a spotlight instead of dimming the result. The engine never
+until the visitor presses somewhere else or it closes. The engine never
 scrolls to the next control while a result is open; Show control still does.
 
 No fast click can skip a step. While hints are on, the frame stops a trusted
 click, Enter or Space on the control of a later step (the anchor of a hint after
 the active one, text fields apart) and reports `blocked` for the active hint. The
 stage then shows its coach again, even if it was dismissed, with a short pulse
-(`pulse` in `CoachMark`), and for 2.4 seconds the callout adds "Follow the
-outlined control first." under its copy while the ring flashes once. The
+(`pulse` in `CoachMark`), and for 2.4 seconds the dock adds "Follow the
+outlined control first." under its copy while the ring blinks once. The
 warning and its expiry live in `useDemoHints` (`isWarning` in `CoachMark`), not
 in the coach, so a dismissed hint that comes back on the click still says it,
 and a warning that expired while the coach was gone never shows again. Enter
@@ -790,7 +745,7 @@ a press, the demo frame ignores a programmatic `focus()` on the composer for
 3 seconds unless the press was inside the composer, so the opened view keeps
 focus (the real app focuses the composer on opening a helper; that stays in the
 app and is refused only in the demo frame).
-A group switch answers at once: the rail row is selected, and `DemoStageLoading`
+A group switch answers at once: the tick is selected, and `DemoStageLoading`
 covers the stage until the new frame reports ready, whether it is the first one
 or a switch. It says "Loading the demo"; a beat has no label of its own.
 The frame the next step needs is loaded in advance (`preloadBeat` in

@@ -5,13 +5,10 @@ import { CLOSING_TITLE } from './closingTitle';
 import { DEMO_CHAPTERS } from './demoChapters';
 import { DEFAULT_GROUP_ID } from './defaultGroupId';
 import { DemoTopBar } from './DemoTopBar';
-import { DemoRail } from './DemoRail';
-import { DemoChapterHeader } from './DemoChapterHeader';
 import { DemoClosing } from './DemoClosing';
 import { closingCopyOf } from './closingCopyOf';
 import { currentPlatform } from '../../../../shared/platform';
 import { DemoStage, type ShortcutRequest } from './DemoStage';
-import { DemoCompactNav } from './DemoCompactNav';
 import { useBeatPlayer } from './useBeatPlayer';
 import { useChapterHash } from './useChapterHash';
 import { useDemoKeys, type FrameShortcutParams } from './useDemoKeys';
@@ -34,10 +31,6 @@ type ShownParams = {
 
 type ToggleHintsParams = {
   readonly isEnabled: boolean;
-};
-
-type SpotlightParams = {
-  readonly isOn: boolean;
 };
 
 type AnnouncementParams = {
@@ -95,7 +88,6 @@ export const DemoPlayground = () => {
   const previousId = RAIL_IDS[railIndex - 1];
   const nextId = RAIL_IDS[railIndex + 1];
   const nextChapter = isClosing ? undefined : DEMO_CHAPTERS[chapterIndex + 1];
-  const nextTitle = nextId === CLOSING_ID ? CLOSING_TITLE : nextChapter?.title;
   const [intentId, setIntentId] = useState<string | undefined>(undefined);
   const intentChapter =
     intentId === undefined || intentId === chapter.id
@@ -104,8 +96,6 @@ export const DemoPlayground = () => {
 
   const hints = useDemoHints({ chapter, progressControls });
   const isGroupDone = !isClosing && hints.isDone;
-  const isNextOpen = nextId !== undefined && accessOf({ id: nextId }) === 'open';
-  const upNextId = isGroupDone && isNextOpen ? nextId : undefined;
 
   const isNextWarm = !isClosing && (hints.activeIndex >= 1 || hints.isDone);
   const preloadBeat =
@@ -232,8 +222,20 @@ export const DemoPlayground = () => {
   useEscapeLayer(hints.dismiss, hints.coach !== undefined || hints.offscreen !== undefined);
 
   const onShown = useCallback(({ key }: ShownParams) => setShownKey(key), []);
-  const [isSpotlit, setIsSpotlit] = useState(false);
-  const onSpotlightChange = useCallback(({ isOn }: SpotlightParams) => setIsSpotlit(isOn), []);
+
+  const tickAccessOf = ({ id }: ChapterParams) => {
+    const access = accessOf({ id });
+    return id === CLOSING_ID && access === 'open' && hasVisitedClosing ? 'done' : access;
+  };
+  const instruction = isClosing
+    ? undefined
+    : headerInstruction({
+        held: hints.held,
+        acting: hints.acting,
+        active: hints.activeHint,
+        last: lastHint,
+        isRecovering: hints.isRecovering,
+      });
 
   return (
     <div
@@ -244,7 +246,12 @@ export const DemoPlayground = () => {
     >
       <DemoTopBar
         theme={theme}
-        isQuiet={isSpotlit}
+        chapters={DEMO_CHAPTERS}
+        progress={progressControls.progress}
+        activeId={chapterId}
+        accessOf={tickAccessOf}
+        onSelect={onSelectGroup}
+        onIntent={onIntent}
         isClosing={isClosing}
         isHintsEnabled={!hints.isHidden}
         isHintDismissed={hints.isDismissed}
@@ -253,84 +260,46 @@ export const DemoPlayground = () => {
         onRestart={onRestart}
         onToggleTheme={swapTheme}
       />
-      <div className="flex min-h-0 flex-1">
-        <DemoRail
-          chapters={DEMO_CHAPTERS}
-          activeId={chapterId}
-          access={access}
-          steps={hints}
-          tallyOf={hints.tallyOf}
-          onSelect={onSelectGroup}
-          onIntent={onIntent}
-          upNextId={upNextId}
-          isClosingVisited={hasVisitedClosing}
-          isQuiet={isSpotlit}
-        />
-        <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 px-4 pb-5 pt-4 xl:pl-2 xl:pr-5">
-          <DemoChapterHeader
-            title={isClosing ? CLOSING_TITLE : chapter.title}
-            instruction={
-              isClosing
-                ? closingCopy.instruction
-                : headerInstruction({
-                    held: hints.held,
-                    acting: hints.acting,
-                    active: hints.activeHint,
-                    last: lastHint,
-                    isRecovering: hints.isRecovering,
-                  })
-            }
+      <main className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 px-4 pb-4">
+        <h1 className="sr-only">{isClosing ? CLOSING_TITLE : chapter.title}</h1>
+        {isClosing ? (
+          <DemoClosing
+            copy={closingCopy}
+            theme={theme}
+            groups={DEMO_CHAPTERS}
+            onRestart={onRestart}
           />
-          {isClosing ? (
-            <DemoClosing
-              copy={closingCopy}
-              theme={theme}
-              groups={DEMO_CHAPTERS}
-              onRestart={onRestart}
-            />
-          ) : (
-            <DemoStage
-              theme={theme}
-              onThemeChange={chooseTheme}
-              shortcut={shortcut}
-              frame={player.frame}
-              preloadFrame={player.preloadFrame}
-              command={player.command}
-              onShown={onShown}
-              onReport={player.report}
-              onFocusLost={focusFrame}
-              hintTrack={hints.track}
-              coach={hints.coach}
-              offscreen={hints.acting === undefined ? hints.offscreen : undefined}
-              reveal={hints.reveal}
-              offerRequest={hints.offerRequest}
-              onHintReport={hints.onHintReport}
-              onSpotlightChange={onSpotlightChange}
-              onHideHint={hints.dismiss}
-              onRevealHint={hints.revealHint}
-              onOffer={hints.pressOffer}
-              working={hints.acting?.progressCopy ?? hints.acting?.progress}
-            />
-          )}
-          <p className="sr-only" aria-live="polite">
-            {hintAnnouncement({
-              coach: hints.coach,
-              offscreen: hints.offscreen,
-            })}
-          </p>
-          <DemoCompactNav
-            title={isClosing ? CLOSING_TITLE : chapter.title}
-            chapter={isClosing ? undefined : chapter}
-            steps={hints}
-            hasPrevious={previousId !== undefined}
-            onPrevious={onPrevious}
-            nextTitle={nextTitle}
-            isNextReady={upNextId !== undefined}
-            isNextLocked={isNextLocked}
-            onNext={onNext}
+        ) : (
+          <DemoStage
+            theme={theme}
+            onThemeChange={chooseTheme}
+            shortcut={shortcut}
+            frame={player.frame}
+            preloadFrame={player.preloadFrame}
+            command={player.command}
+            onShown={onShown}
+            onReport={player.report}
+            onFocusLost={focusFrame}
+            hintTrack={hints.track}
+            coach={hints.coach}
+            offscreen={hints.acting === undefined ? hints.offscreen : undefined}
+            reveal={hints.reveal}
+            offerRequest={hints.offerRequest}
+            onHintReport={hints.onHintReport}
+            onHideHint={hints.dismiss}
+            onRevealHint={hints.revealHint}
+            onOffer={hints.pressOffer}
+            working={hints.acting?.progressCopy ?? hints.acting?.progress}
+            instruction={instruction}
           />
-        </main>
-      </div>
+        )}
+        <p className="sr-only" aria-live="polite">
+          {hintAnnouncement({
+            coach: hints.coach,
+            offscreen: hints.offscreen,
+          })}
+        </p>
+      </main>
     </div>
   );
 };

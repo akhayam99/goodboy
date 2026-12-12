@@ -98,7 +98,6 @@ const isOffTarget =
 const REOPEN = {
   copy: 'Reopen HBL-412',
   instruction: 'Press HBL-412 to open it again and go on.',
-  side: 'right',
 } as const satisfies DemoHint['recovery'];
 
 const startSessionAnchorOf = ({ root }: RootParams): string | null =>
@@ -181,8 +180,6 @@ export const BRING_HINTS: ReadonlyArray<DemoHint> = [
     beat: 0,
     anchor: KEY_FIELD,
     focus: WIZARD_COLUMN,
-    side: 'right',
-    compactSide: 'top',
     isBlocked: isOffPath,
     offer: {
       eyebrow: 'Demo',
@@ -203,7 +200,6 @@ export const BRING_HINTS: ReadonlyArray<DemoHint> = [
     beat: 0,
     anchor: TOOLS_CONTINUE,
     focus: WIZARD_COLUMN,
-    isDimmed: false,
     isBlocked: isOffTarget({ allowed: TOOLS_CONTINUE }),
     revealWhen: ({ root, state }) =>
       hasLinear({ state }) && hasElement({ root, selector: TOOLS_CONTINUE }),
@@ -218,7 +214,6 @@ export const BRING_HINTS: ReadonlyArray<DemoHint> = [
     result: 'HBL-412 is open, with the description of the duplicate credit.',
     beat: 0,
     anchor: TASK_ROW,
-    side: 'right',
     isBlocked: isOffPath,
     revealWhen: ({ root }) =>
       !hasElement({ root, selector: WIZARD }) && hasElement({ root, selector: TASK_ROW }),
@@ -248,9 +243,7 @@ export const BRING_HINTS: ReadonlyArray<DemoHint> = [
     progress: 'The Lead reads HBL-412, hands it to a planner, and the planner reads the code.',
     result: 'Work started. The Lead hands it to a planner, which has one question first.',
     beat: 0,
-    isDimmed: false,
     anchor: START,
-    side: 'top',
     isBlocked: isOffPath,
     revealWhen: ({ root }) => hasElement({ root, selector: START }),
     doneWhen: hasStartedAndAsked,

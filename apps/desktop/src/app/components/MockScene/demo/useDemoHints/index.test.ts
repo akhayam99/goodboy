@@ -61,8 +61,6 @@ describe('the demo hints on a way back', () => {
     expect(result.current.coach).toMatchObject({
       hintId: 'plan-comment',
       copy: 'Reopen the plan',
-      side: 'left',
-      isSideLocked: true,
     });
     report({ isRecovering: false });
     expect(result.current.isRecovering).toBe(false);

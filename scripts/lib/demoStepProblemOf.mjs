@@ -16,8 +16,11 @@ export const demoStepProblemOf = ({ entry }) => {
   if (entry.advanceMs !== undefined && entry.advanceMs < 0) {
     return `group never moved on; hash: ${entry.advancedTo}`;
   }
-  if (entry.calloutCoversTarget || entry.calloutCoversChrome) {
-    return 'callout covers its target or the app chrome';
+  if (entry.guideLayers !== undefined && entry.guideLayers.length > 0) {
+    return `guide layer drawn inside the app frame: ${entry.guideLayers.join(', ')}`;
+  }
+  if (entry.dockCoversApp === true) {
+    return 'dock covers app pixels';
   }
   return undefined;
 };

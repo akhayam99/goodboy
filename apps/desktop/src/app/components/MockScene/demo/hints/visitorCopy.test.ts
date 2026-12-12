@@ -61,8 +61,4 @@ describe('the step copy', () => {
       "Pushed. nadia-p's thread is resolved. Next, free the space you no longer need.",
     );
   });
-
-  it('puts the storage callout above the selection bar', () => {
-    expect(hints.find((hint) => hint.id === 'storage-remove')?.side).toBe('top');
-  });
 });

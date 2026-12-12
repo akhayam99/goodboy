@@ -36,12 +36,8 @@ export const DIRECTION_HINTS: ReadonlyArray<DemoHint> = [
       'In **Needs you**, select **Return the original credit** so a retry succeeds without another credit.',
     result: 'Your answer is picked. The planner waits until you send it.',
     beat: 0,
-    isDimmed: false,
     isBlocked: isOtherControl,
     anchor: OPTION,
-    side: 'top',
-    isSideLocked: true,
-    align: 'end',
     revealWhen: ({ root, state }) =>
       hasElement({ root, selector: OPTION }) || hasAnswered({ state }),
     doneWhen: ({ root, state }) => isOptionChecked({ root }) || hasAnswered({ state }),
@@ -55,10 +51,8 @@ export const DIRECTION_HINTS: ReadonlyArray<DemoHint> = [
     progress: 'Claude hit its limit. Codex is carrying on with the same task and writing the plan.',
     result: 'Claude hit its limit, so Codex picked up the same task and wrote the plan.',
     beat: 0,
-    isDimmed: false,
     isBlocked: isOtherControl,
     anchor: ANSWER,
-    side: 'top',
     revealWhen: ({ root, state }) =>
       (hasElement({ root, selector: ANSWER }) && isOptionChecked({ root })) ||
       hasAnswered({ state }),
