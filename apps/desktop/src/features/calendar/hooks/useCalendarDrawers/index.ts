@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useAppStore } from '../../../../store';
 import { adhocMeetingIdOf, ADHOC_KEY_PREFIX } from '../../adhocEventOf';
 import { brandId, type MeetingId } from '@goodboy/types';
@@ -37,7 +37,19 @@ export const useCalendarDrawers = (): CalendarDrawers => {
 
   const isNotesOpen = useAppStore((state) => calendarEntryOf({ state })?.kind === 'calendar-notes');
 
-  useEffect(() => closeCalendarDrawers, []);
+  const isMountedRef = useRef(false);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+      queueMicrotask(() => {
+        if (!isMountedRef.current) {
+          closeCalendarDrawers();
+        }
+      });
+    };
+  }, []);
 
   const openEvent = useCallback(({ id }: EventParams) => {
     const { openDrawer, closeDrawerEntry, openMeetingDrawer } = useAppStore.getState();

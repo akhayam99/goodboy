@@ -22,6 +22,7 @@ A status row sits under the title of the drawer and in the head of the page. It 
 
 - Before the call, it says Not transcribing and shows **Join call** and **Start transcribing**.
 - With no call link in the event, it shows **Start transcribing** only.
+- With no transcript, the Report tab says Nothing to report on until a call is transcribed, and the Transcript tab says No transcript yet.
 - When the mic is off or denied, it shows the reason, **Open System Settings** and **Retry**.
 - While live, it shows the time, **Mute mic**, **Pause** and **Stop**.
 - While your mic is paused, it shows **Unmute mic** and **Stop**.
@@ -85,3 +86,4 @@ Settings has a Meetings group with two rows. The first is the speech model, desc
 - Settings: `MeetingsBand/index.tsx` in `apps/desktop/src/features/settings/components/SettingsStudio/` holds two rows. `MeetingsTranscriptsRow.tsx` beside it counts transcripts from `meetingsFacts` and minutes from `meetingsList`, and holds Delete all transcripts. `ModelSettingsRow` draws the speech model from [transcription](transcription.md).
 - Tests: `apps/desktop/src/store/slices/meetings/index.sqlite.test.ts`, `apps/desktop/src/features/meetings/components/meetings.sqlite.test.tsx` and `MeetingDrawer.sqlite.test.tsx` beside it run on the real store.
 - The transcript: `transcriptFindOf` filters lines by text or speaker and `transcriptTurnsOf` joins a run of the same speaker. `TranscriptTurn` carries `content-visibility: auto`, so no list library is added.
+- The scenes: `calendar-meeting-report`, `calendar-meeting-failed`, `calendar-meeting-notes` and `calendar-meeting-transcript` in `CalendarScene.tsx` open the drawer on one tab each. `useCalendarDrawers` closes the calendar drawers on a real unmount only, so a strict mode remount keeps the drawer.

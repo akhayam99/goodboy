@@ -5,7 +5,7 @@ export const REPORT_COPY = {
   undoFailedLabel: "Couldn't undo the report",
   changedElsewhereLine: 'The report changed in another window, so nothing was undone.',
   noAgentLine: "That agent isn't connected. Connect it or pick another.",
-  noTranscriptLine: 'There is no transcript to report on.',
+  noTranscriptLine: 'Nothing to report on until a call is transcribed.',
   noWorkspaceLine: 'Open a workspace first.',
   timedOutLine: 'The provider took too long to answer.',
   invalidLine: 'The reply was not a report we can read.',
