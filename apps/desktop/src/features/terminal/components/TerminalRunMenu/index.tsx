@@ -253,7 +253,7 @@ export const TerminalRunMenu = ({ sessionId, workspaceId, worktreePath, projectN
           isReading={isReading}
           query={query}
           runningCount={rows.filter((row) => row.lastRun?.glyph === 'running').length}
-          canRunAll={query.trim() === '' && services.length > 1}
+          canRunAll={sessionId !== null && query.trim() === '' && services.length > 1}
           onQueryChange={setQuery}
           onActivate={activate}
           onRun={({ row }) => {

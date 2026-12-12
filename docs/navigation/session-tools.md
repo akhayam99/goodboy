@@ -156,7 +156,9 @@ through `buildSessionScripts`, so saved and manifest scripts show together.
 - With no session the menu reads the folder of the workspace terminal
   (`projectAtFolder`, `scanProjectScripts`). **Run** opens a workspace terminal tab
   with the command typed (`startWorkspaceScriptRun`); it records no run, so those
-  rows show no state, port or **Stop**.
+  rows show no state, port or **Stop**. **Run all services** is not offered there
+  (`canRunAll` needs a session): with no run to record, each press would open more
+  tabs and nothing could stop them.
 - The search field filters by name and invocation. Keys: Up and Down move, Enter
   runs, **/** focuses the search, **P** pins, **X** stops, **R** runs. **Run all
   services** starts the services of the group that are not running. **Save a
