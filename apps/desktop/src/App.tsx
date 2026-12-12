@@ -57,7 +57,7 @@ import { useUpdaterPolling } from './features/updater/hooks/useUpdaterPolling';
 import { useAsyncSubscription } from './app/hooks/useAsyncSubscription';
 import { shellArrangement } from './app/shellArrangement';
 import { DrawerHost } from './app/components/DrawerHost';
-import { HelpPanel } from './features/help/HelpPanel';
+import { LazyHelpPanel } from './features/help/LazyHelpPanel';
 import { useShellRight } from './app/hooks/useShellRight';
 import { selectIsSessionDraftShown } from './store/slices/sessionDraft/selectIsSessionDraftShown';
 
@@ -218,7 +218,7 @@ export const App = () => {
             isDrawerParked={shellRight.isDrawerParked}
             isDetailParked={shellRight.isDetailParked}
             rightRail={shellRight.rightRail}
-            help={isHelpOpen ? <HelpPanel /> : null}
+            help={isHelpOpen ? <LazyHelpPanel /> : null}
             main={
               <MainRegion
                 workspaceId={currentWorkspace.id}
