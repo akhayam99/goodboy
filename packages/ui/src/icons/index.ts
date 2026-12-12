@@ -195,6 +195,7 @@ export { PlayOutline as PlayCircle } from './generated/PlayOutline';
 export { Plug } from './generated/Plug';
 export { Add as Plus } from './generated/Add';
 export { Quotes as Quote } from './generated/Quotes';
+export { RainDrop } from './generated/RainDrop';
 export { Redo as Redo2 } from './generated/Redo';
 export { Renew as RefreshCw } from './generated/Renew';
 export { Reply } from './generated/Reply';

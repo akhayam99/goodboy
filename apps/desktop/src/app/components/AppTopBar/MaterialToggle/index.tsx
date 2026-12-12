@@ -1,4 +1,4 @@
-import { Layers } from '@goodboy/ui/icons';
+import { RainDrop } from '@goodboy/ui/icons';
 import { IconButton, cn } from '@goodboy/ui';
 import { switchMaterial, useAppliedMaterial } from '../../../../shared/lib/material';
 
@@ -7,7 +7,7 @@ export const MaterialToggle = () => {
   const label = isGlass ? 'Make surfaces solid' : 'Make surfaces translucent';
   return (
     <IconButton
-      icon={Layers}
+      icon={RainDrop}
       label={label}
       tooltip={label}
       size="sm"
