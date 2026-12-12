@@ -20,7 +20,7 @@ export const DEMO_CHAPTERS: readonly [DemoChapter, ...ReadonlyArray<DemoChapter>
   {
     ...DEMO_GROUPS.bring,
     hints: BRING_HINTS,
-    beats: [{ scene: 'story-bring' }],
+    beats: [{ scene: 'story-start' }],
   },
   {
     ...DEMO_GROUPS.direction,
@@ -37,6 +37,6 @@ export const DEMO_CHAPTERS: readonly [DemoChapter, ...ReadonlyArray<DemoChapter>
   {
     ...DEMO_GROUPS.ship,
     hints: SHIP_HINTS,
-    beats: [{ scene: 'story-review' }, { scene: 'demo-storage' }],
+    beats: [{ scene: 'story-review' }],
   },
 ];

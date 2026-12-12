@@ -50,13 +50,6 @@ describe('demoStepProblemOf', () => {
     );
   });
 
-  it('passes the plan replay step that presses a fallback control by design', () => {
-    assert.equal(
-      demoStepProblemOf({ entry: { ...STEP, id: 'plan-mark', isSettled: true, usedFallback: true } }),
-      undefined,
-    );
-  });
-
   it('fails a step whose brief never reached its full text', () => {
     assert.equal(
       demoStepProblemOf({ entry: { ...STEP, hasBrief: false } }),

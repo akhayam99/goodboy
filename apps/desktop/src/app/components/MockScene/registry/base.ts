@@ -175,6 +175,7 @@ import { StoryBringScene } from '../scenes/story/StoryBringScene';
 import { StoryDirectionScene } from '../scenes/story/StoryDirectionScene';
 import { StoryPlanScene } from '../scenes/story/StoryPlanScene';
 import { StoryReviewScene } from '../scenes/story/StoryReviewScene';
+import { StoryStartScene } from '../scenes/story/StoryStartScene';
 import { DemoStorageScene } from '../scenes/demo/DemoStorageScene';
 import { BrandSecurityFindingsScene } from '../scenes/brand/SecurityFindingsScene';
 import { BrandToolsScene } from '../scenes/brand/ToolsScene';
@@ -496,6 +497,7 @@ export const BASE_SCENES = {
   'story-direction': StoryDirectionScene,
   'story-plan': StoryPlanScene,
   'story-review': StoryReviewScene,
+  'story-start': StoryStartScene,
   'demo-storage': DemoStorageScene,
   'brand-security-findings': BrandSecurityFindingsScene,
   'brand-tools': BrandToolsScene,

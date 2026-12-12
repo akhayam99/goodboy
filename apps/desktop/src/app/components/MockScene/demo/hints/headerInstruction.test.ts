@@ -85,7 +85,7 @@ describe('the header line', () => {
   });
 
   it('points back at the plan when its drawer was closed', () => {
-    const comment = GUIDE_HINTS.find((hint) => hint.id === 'plan-comment');
+    const comment = GUIDE_HINTS.find((hint) => hint.id === 'plan-send');
     if (comment === undefined) {
       throw new Error('missing guide fixture');
     }

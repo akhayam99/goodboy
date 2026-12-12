@@ -8,7 +8,6 @@ import { appendTurnEvents } from './appendTurnEvents';
 import { APPROVAL_PREFIX } from './approvalPrefix';
 import type { DirectorStore } from './directorTypes';
 import { installDemoWorld } from './installDemoWorld';
-import { installPlanCommentPrefill } from './installPlanCommentPrefill';
 import { installPlanReview } from './installPlanReview';
 import { scheduleCues } from './scheduleCues';
 import { startAgentTurn } from './startAgentTurn';
@@ -28,7 +27,6 @@ const runOf = ({ label }: RunParams): ProviderRunId =>
 
 export const installStoryPlan = ({ store }: Params): void => {
   installDemoWorld({ store });
-  installPlanCommentPrefill({ store });
   installPlanReview({ store });
   const simulatedSend = store.getState().sendTurn;
   const sendTurn = (async (input) => {

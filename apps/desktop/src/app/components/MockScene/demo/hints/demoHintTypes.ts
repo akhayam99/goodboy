@@ -50,7 +50,6 @@ export type DemoHint = {
   readonly recovery?: HintRecovery;
   readonly press?: string;
   readonly offer?: HintOffer;
-  readonly focus?: HintAnchor;
   readonly dwellMs?: number;
   readonly settle?: (params: SettleParams) => void;
   readonly isBlocked?: (params: BlockParams) => boolean;

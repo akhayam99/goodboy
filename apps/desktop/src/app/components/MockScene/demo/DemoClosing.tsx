@@ -37,6 +37,7 @@ export const DemoClosing = ({ copy, theme, groups, onRestart }: Props) => (
         </li>
       ))}
     </ol>
+    <p className="max-w-lg text-center text-body text-muted-foreground">{copy.setup}</p>
     <div className="flex flex-wrap items-center justify-center gap-3">
       {copy.download === undefined ? (
         <p role="note" className="text-body text-muted-foreground">
