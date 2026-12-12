@@ -1,4 +1,4 @@
-import { formatCombo } from '../../../../shared/keyboard/registry';
+import { formatCombo } from '../../../../shared/keyboard/formatCombo';
 import type { ComboConflict } from '../../../../shared/keyboard/overrides/findComboConflict';
 
 type Params = {
@@ -9,7 +9,7 @@ type Params = {
 const TAIL = 'Press other keys, or Esc to cancel.';
 
 export const recorderMessage = ({ combo, conflict }: Params): string => {
-  const keys = formatCombo(combo);
+  const keys = formatCombo({ combo });
   switch (conflict.kind) {
     case 'needsModifier':
       return `Hold a modifier key with the key you press. ${TAIL}`;

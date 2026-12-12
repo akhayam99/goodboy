@@ -1,10 +1,10 @@
-import type { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
-import { NAMES, formerNamesOf } from '../../../../shared/utils/names';
-import { PERMISSIONS_SECTION_ID } from '../../../permissions/openPermissionSettings';
-import { REVIEW_REPLIES_SECTION_ID } from '../../../resolve/replySettingsCopy';
-import { MODELS_PAGE_SECTION, isModelsPage } from '../../isModelsPage';
-import { RUN_DEFAULTS_SECTION } from '../../openRunDefaults';
-import { LEAD_AND_WORKFLOWS, WORKFLOWS_PAGE_SECTION } from '../../workflowsPage';
+import type { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
+import { NAMES, formerNamesOf } from '../../../shared/utils/names';
+import { PERMISSIONS_SECTION_ID } from '../../permissions/openPermissionSettings';
+import { REVIEW_REPLIES_SECTION_ID } from '../../resolve/replySettingsCopy';
+import { MODELS_PAGE_SECTION, isModelsPage } from '../isModelsPage';
+import { RUN_DEFAULTS_SECTION } from '../openRunDefaults';
+import { LEAD_AND_WORKFLOWS, WORKFLOWS_PAGE_SECTION } from '../workflowsPage';
 
 export type WorkspacePage =
   | 'projects'

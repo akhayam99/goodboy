@@ -9,7 +9,7 @@ import {
   WhatsNewTab,
   type ReleaseRequest,
 } from '../../../features/changelog/components/ChangelogStudio/WhatsNewTab';
-import { GUIDE_CHAPTERS } from '../../../features/settings/components/GuideStudio/guideChapters';
+import { GUIDE_CHAPTERS } from '../../../features/settings/guide/guideChapters';
 import { onGuideChapterRequest } from '../../../shared/navigation/guideChapterRequest';
 import {
   GuideTab,

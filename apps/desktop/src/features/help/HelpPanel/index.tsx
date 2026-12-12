@@ -5,7 +5,7 @@ import { RailSearch } from '../../../shared/components/RailSearch';
 import { GUIDE_PAGES } from '../../../shared/navigation/guidePages';
 import { selectColumnPlace } from '../../../shared/navigation/selectColumnPlace';
 import { useAppStore } from '../../../store';
-import { resolveGuideChapter } from '../../settings/components/GuideStudio/resolveGuideChapter';
+import { resolveGuideChapter } from '../../settings/guide/resolveGuideChapter';
 import { helpPageOf } from '../helpPageOf';
 import { HelpFoot } from './HelpFoot';
 import { HelpPageBody } from './HelpPageBody';

@@ -275,7 +275,7 @@ color when the integration is connected, muted when it is not. `providers`
 ## Settings
 
 Every Settings page names its concept: `APP_SECTIONS` in
-`features/settings/components/SettingsStudio/appSections.ts` for This Mac,
+`features/settings/pages/appSections.ts` for This Mac,
 `WORKSPACE_PAGES` in `workspacePages.ts` beside it for the workspace. The
 Settings rail draws no glyph. A setting in Search or run draws the glyph of its
 group: `settings` (`Settings`) for This Mac, `workspace` (`LayoutGrid`) for the

@@ -2,31 +2,20 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
-import { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
-import { WORKSPACE_FEATURES } from '../../../../shared/lib/features';
-import { NAMES } from '../../../../shared/utils/names';
-import { RETIRED_NAMES } from '../../../../__tests__/regressions/retiredNames';
-import { shortcutGlyphs, shortcutRangeGlyphs } from '../../../../shared/keyboard/registry';
-import { PLACE_ORDER } from '../../../../shared/navigation/destinations';
-import { placeMeaning } from '../../../../shared/navigation/placeMeaning';
-import { COLUMN_DOORS } from '../../../../app/components/ShellLeft/columnDoors';
-import { columnPagesOf } from '../../../session/pageRegistry';
-import { NEW_DRAWER_FORMS } from '../../../session/newDrawerForms';
+import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
+import { WORKSPACE_FEATURES } from '../../../shared/lib/features';
+import { NAMES } from '../../../shared/utils/names';
+import { RETIRED_NAMES } from '../../../__tests__/regressions/retiredNames';
+import { shortcutGlyphs, shortcutRangeGlyphs } from '../../../shared/keyboard/registry';
+import { PLACE_ORDER } from '../../../shared/navigation/destinations';
+import { placeMeaning } from '../../../shared/navigation/placeMeaning';
+import { COLUMN_DOORS } from '../../../app/components/ShellLeft/columnDoors';
+import { columnPagesOf } from '../../session/pageRegistry';
+import { NEW_DRAWER_FORMS } from '../../session/newDrawerForms';
 import { GUIDE_CHAPTERS, GUIDE_GROUP_LABEL, GUIDE_GROUP_ORDER } from './guideChapters';
 import { resolveGuideChapter } from './resolveGuideChapter';
 
-const CONCEPTS_DOC = join(
-  __dirname,
-  '..',
-  '..',
-  '..',
-  '..',
-  '..',
-  '..',
-  '..',
-  'docs',
-  'concepts.md',
-);
+const CONCEPTS_DOC = join(__dirname, '..', '..', '..', '..', '..', '..', 'docs', 'concepts.md');
 
 const wordsIn = (text: string): number => text.split(/\s+/).filter((word) => word !== '').length;
 

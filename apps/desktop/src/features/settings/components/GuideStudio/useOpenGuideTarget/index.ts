@@ -4,7 +4,7 @@ import { BOARD_PLACE } from '../../../../../store/slices/navigation/place';
 import { OPEN_COMMAND_PALETTE_EVENT } from '../../../../onboarding/openCommandPaletteEvent';
 import { openMonitoringPane } from '../../../../monitoring/openMonitoringPane';
 import { requestNewSession } from '../../../../session/requestNewSession';
-import type { GuideTarget } from '../guideTarget';
+import type { GuideTarget } from '../../../guide/guideTarget';
 
 export const useOpenGuideTarget = (): ((target: GuideTarget) => void) => {
   const closeStudio = useAppStore((state) => state.closeStudio);

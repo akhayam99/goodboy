@@ -25,7 +25,7 @@ export const ProfileRow = () => {
     <AnchoredPopover
       dropdown={dropdown}
       role="dialog"
-      ariaLabel="Profile"
+      ariaLabel="About you"
       anchorClassName="w-full"
       trigger={
         <ShellRailItem

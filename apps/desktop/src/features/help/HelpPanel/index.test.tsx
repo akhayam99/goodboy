@@ -21,7 +21,6 @@ import {
   stubStoryInvoke,
   type StoryStore,
 } from '../../../store/storyHarness';
-import { useAppStore as useLiveStore } from '../../../store';
 import { useAppShortcuts } from '../../../app/hooks/useAppShortcuts';
 import { ProfileRow } from '../../../app/components/ShellLeft/ProfileRow';
 import { PageGuideButton } from '../PageGuideButton';
@@ -35,7 +34,7 @@ const workspace = aWorkspace({ name: 'Harborline', slug: 'harborline' });
 let useAppStore: StoryStore;
 
 const Host = () => {
-  const isHelpOpen = useLiveStore((state) => state.isHelpOpen);
+  const isHelpOpen = useAppStore((state) => state.isHelpOpen);
   useAppShortcuts({
     armDeleteConfirm: () => undefined,
     openPalette: () => undefined,

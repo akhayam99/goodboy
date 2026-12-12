@@ -1,4 +1,4 @@
-import type { StudioPlace } from '../../../../store/slices/navigation/studio';
+import type { StudioPlace } from '../../../store/slices/navigation/studio';
 
 export type GuideTarget =
   | { readonly kind: 'studio'; readonly studio: StudioPlace }

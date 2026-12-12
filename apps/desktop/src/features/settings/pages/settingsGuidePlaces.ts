@@ -1,4 +1,4 @@
-import type { GuidePageId } from '../../../../shared/navigation/guidePages';
+import type { GuidePageId } from '../../../shared/navigation/guidePages';
 import type { AppSection } from './appSections';
 import type { PlanPage } from './workspacePages';
 

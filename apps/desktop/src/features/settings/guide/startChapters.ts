@@ -1,6 +1,6 @@
 import type { GuideChapter } from './guideChapters';
-import { NAMES } from '../../../../shared/utils/names';
-import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
+import { NAMES } from '../../../shared/utils/names';
+import { shortcutGlyphs } from '../../../shared/keyboard/registry';
 
 export const START_CHAPTERS: ReadonlyArray<GuideChapter> = [
   {

@@ -1,5 +1,5 @@
-import { GUIDE_CHAPTERS } from '../settings/components/GuideStudio/guideChapters';
-import { searchChapters } from '../settings/components/GuideStudio/searchChapters';
+import { GUIDE_CHAPTERS } from '../settings/guide/guideChapters';
+import { searchChapters } from '../settings/guide/searchChapters';
 
 type Params = {
   readonly query: string;

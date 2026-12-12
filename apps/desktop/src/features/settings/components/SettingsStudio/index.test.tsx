@@ -10,6 +10,9 @@ const { scrollIntoViewMock, state, toastMock } = vi.hoisted(() => {
   return {
     scrollIntoViewMock: vi.fn(),
     state: {
+      bugReportDraft: { issueType: 'bug', title: '', description: '' },
+      changelogSeenVersion: null as string | null,
+      changelogSeenHydrated: true,
       companionStatus: null,
       companionPhones: [],
       companionReadMisses: 0,
@@ -163,7 +166,7 @@ vi.mock('../../../onboarding/onboardingSettings', () => ({
 }));
 
 import { SettingsStudio } from './index';
-import { APP_SECTIONS } from './appSections';
+import { APP_SECTIONS } from '../../pages/appSections';
 import type { SettingsFocus, SettingsScopeChange } from '../../settingsFocus';
 import { shortcutGlyphs, shortcutRangeGlyphs } from '../../../../shared/keyboard/registry';
 import { aWorkspace } from '@goodboy/types/testing';

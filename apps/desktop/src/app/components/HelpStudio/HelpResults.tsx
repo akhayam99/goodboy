@@ -1,5 +1,5 @@
 import { Button, EmptyLine, SelectableRow } from '@goodboy/ui';
-import { queryWordsOf } from '../../../features/settings/components/GuideStudio/queryWordsOf';
+import { queryWordsOf } from '../../../features/settings/guide/queryWordsOf';
 import { HitLabel } from '../../../features/settings/components/GuideStudio/parts/HitLabel';
 import { HELP_HIT_GROUP, type HelpHit } from './searchHelp';
 

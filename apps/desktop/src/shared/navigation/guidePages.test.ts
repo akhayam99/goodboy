@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { GUIDE_CHAPTERS } from '../../features/settings/components/GuideStudio/guideChapters';
+import { GUIDE_CHAPTERS } from '../../features/settings/guide/guideChapters';
 import { GUIDE_PAGES } from './guidePages';
 
 describe('the page guide map', () => {

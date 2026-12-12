@@ -1,4 +1,4 @@
-import type { GuideExtra } from '../guideChapters';
+import type { GuideExtra } from '../../../guide/guideChapters';
 import { LegendSection } from './LegendSection';
 import { ListensExtra } from './ListensExtra';
 import { ShortcutsExtra } from './ShortcutsExtra';

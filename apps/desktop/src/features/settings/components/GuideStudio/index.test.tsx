@@ -14,7 +14,7 @@ import {
   type StoryStore,
 } from '../../../../store/storyHarness';
 import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
-import { GUIDE_CHAPTERS, GUIDE_GROUP_LABEL } from './guideChapters';
+import { GUIDE_CHAPTERS, GUIDE_GROUP_LABEL } from '../../guide/guideChapters';
 import {
   clearGuideChapter,
   peekGuideChapter,

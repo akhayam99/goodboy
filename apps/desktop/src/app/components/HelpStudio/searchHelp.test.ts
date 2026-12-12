@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { ReleaseEntry } from '../../../features/changelog/parseChangelog';
-import { GUIDE_CHAPTERS } from '../../../features/settings/components/GuideStudio/guideChapters';
+import { GUIDE_CHAPTERS } from '../../../features/settings/guide/guideChapters';
 import { searchHelp } from './searchHelp';
 
 type ReleaseParams = {

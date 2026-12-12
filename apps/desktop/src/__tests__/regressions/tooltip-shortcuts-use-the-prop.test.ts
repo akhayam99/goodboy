@@ -10,7 +10,7 @@ const HAND_WRITTEN_CHORD = /\((?:⌘|⌃|⌥|⇧|[Ee]sc\)|[Ee]nter\)|[Rr]eturn\)
 const MODIFIER_GLYPH = /[⌘⌃⌥⇧]/;
 
 const GLYPH_OWNERS: ReadonlyArray<string> = [
-  'apps/desktop/src/shared/keyboard/registry.ts',
+  'apps/desktop/src/shared/keyboard/formatCombo.ts',
   'packages/ui/src/components/Kbd.tsx',
 ];
 

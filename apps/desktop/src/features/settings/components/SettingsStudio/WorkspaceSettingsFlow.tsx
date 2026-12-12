@@ -16,7 +16,7 @@ import type { WorkspaceSettingsWrite } from '../../workspaceSettings/snapshot';
 import { loadFlowSources, type FlowSource } from '../../workspaceSettings/sources';
 import { FlowPlanPreview } from './FlowPlanPreview';
 import { FlowSourcePicker } from './FlowSourcePicker';
-import { workspacePageEntry } from './workspacePages';
+import { workspacePageEntry } from '../../pages/workspacePages';
 import { NAMES } from '../../../../shared/utils/names';
 
 export type FlowMode = 'copy' | 'restore';
