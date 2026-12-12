@@ -231,6 +231,7 @@ const seedSession = ({
             ? scene.view.delegations.map((delegation) => ({
                 ...delegation,
                 state: 'paused' as const,
+                createdAt: Date.parse(at) + 1,
               }))
             : [],
           artifacts: [],

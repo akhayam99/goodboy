@@ -9,6 +9,7 @@ import { APPROVAL_PREFIX } from './approvalPrefix';
 import type { DirectorStore } from './directorTypes';
 import { installDemoWorld } from './installDemoWorld';
 import { installPlanReview } from './installPlanReview';
+import { patchAutoView } from './patchAutoView';
 import { scheduleCues } from './scheduleCues';
 import { startAgentTurn } from './startAgentTurn';
 import { capCues } from './capCues';
@@ -39,6 +40,11 @@ export const installStoryPlan = ({ store }: Params): void => {
       const at = nowIso({});
       const event: TurnEvent = { kind: 'user_text', runId: rootRun, text: input.content, at };
       appendTurnEvents({ store, agentId: STORY_ROOT_ID, events: [event] });
+      patchAutoView({
+        store,
+        sessionId: STORY_SESSION_ID,
+        patch: ({ view }) => ({ ...view, askTimes: [...(view.askTimes ?? []), Date.parse(at)] }),
+      });
       startAgentTurn({
         store,
         sessionId: STORY_SESSION_ID,
