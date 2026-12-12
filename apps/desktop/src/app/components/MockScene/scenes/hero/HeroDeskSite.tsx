@@ -1,5 +1,16 @@
-const SITE_TOKENS =
-  '[--site-canvas:#0a1120] [--site-surface:#0f192d] [--site-raised:#14213a] [--site-line:#1e2c47] [--site-line-strong:#2a3c5f] [--site-text:#e8eef8] [--site-text-muted:#93a4c2] [--site-text-faint:#62759a] [--site-accent:#34d3b5] [--site-accent-ink:#03241e] [--site-accent-wash:#0f3a3a]';
+const SITE_TOKENS = [
+  '[--site-canvas:color-mix(in_oklch,var(--color-primary-wash)_70%,black)]',
+  '[--site-surface:var(--color-primary-wash)]',
+  '[--site-raised:var(--color-primary-subtle)]',
+  '[--site-line:color-mix(in_oklch,var(--color-primary-edge)_35%,var(--color-primary-wash))]',
+  '[--site-line-strong:color-mix(in_oklch,var(--color-primary-edge)_60%,var(--color-primary-wash))]',
+  '[--site-text:var(--color-foreground)]',
+  '[--site-text-muted:color-mix(in_oklch,var(--color-primary)_45%,var(--color-muted-foreground))]',
+  '[--site-text-faint:color-mix(in_oklch,var(--color-primary-edge)_75%,var(--color-muted-foreground))]',
+  '[--site-accent:var(--color-info)]',
+  '[--site-accent-ink:color-mix(in_oklch,var(--color-info-wash)_60%,black)]',
+  '[--site-accent-wash:var(--color-info-subtle)]',
+].join(' ');
 
 const NAV = ['Products', 'Pricing', 'Docs', 'Support'];
 
@@ -24,7 +35,7 @@ export const HeroDeskSite = () => (
     data-hero-desk-site=""
     className={`${SITE_TOKENS} absolute inset-0 flex flex-col overflow-hidden bg-[var(--site-canvas)] text-[var(--site-text)]`}
   >
-    <header className="flex h-14 shrink-0 items-center justify-between border-b border-[var(--site-line)] px-inset">
+    <header className="flex h-14 shrink-0 items-center justify-between bg-[var(--site-surface)] px-inset">
       <div className="flex items-center gap-tight">
         <span className="grid size-6 place-items-center rounded-md bg-[var(--site-accent)] text-chip text-[var(--site-accent-ink)]">
           H
@@ -75,7 +86,7 @@ export const HeroDeskSite = () => (
             </div>
           ))}
         </div>
-        <div className="flex flex-col gap-default rounded-xl border border-[var(--site-line)] bg-[var(--site-surface)] p-default">
+        <div className="flex flex-col gap-default rounded-lg border border-[var(--site-line)] bg-[var(--site-surface)] p-default">
           <div className="flex flex-col gap-tight">
             <span className="text-meta text-[var(--site-text-muted)]">Email</span>
             <span className="flex h-9 items-center rounded-lg border border-[var(--site-line-strong)] bg-[var(--site-canvas)] px-3 text-ui">
@@ -97,7 +108,7 @@ export const HeroDeskSite = () => (
           </span>
         </div>
       </section>
-      <aside className="flex flex-col gap-default self-start rounded-xl border border-[var(--site-line)] bg-[var(--site-surface)] p-default">
+      <aside className="flex flex-col gap-default self-start rounded-lg border border-[var(--site-line)] bg-[var(--site-surface)] p-default">
         <span className="text-ui text-strong">Order summary</span>
         {ITEMS.map((item) => (
           <div key={item.name} className="flex items-start gap-tight">
@@ -111,7 +122,7 @@ export const HeroDeskSite = () => (
             <span className="text-ui">{item.price}</span>
           </div>
         ))}
-        <div className="flex flex-col gap-tight border-t border-[var(--site-line)] pt-tight">
+        <div className="flex flex-col gap-tight">
           {TOTALS.map((line) => (
             <div
               key={line.label}
