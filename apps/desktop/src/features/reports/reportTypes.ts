@@ -2,6 +2,12 @@ export const REPORT_TYPES = ['session-summary', 'change-summary'] as const;
 
 export type ReportType = (typeof REPORT_TYPES)[number];
 
+export type ReportScoutEvidence = Readonly<{
+  names: ReadonlyArray<string>;
+  section: string | null;
+  note: string | null;
+}>;
+
 export const REPORT_TYPE_LABEL: Record<ReportType, string> = {
   'session-summary': 'Session summary',
   'change-summary': 'Local change report',

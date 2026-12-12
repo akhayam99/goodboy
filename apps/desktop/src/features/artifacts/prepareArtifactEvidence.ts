@@ -1,9 +1,8 @@
 import { runsForWorkflowRun } from '@goodboy/core/workflows';
 import type { AgentId, IsoDateTime, MountId, Session, WorkflowRunId } from '@goodboy/types';
 import type { AppStore } from '../../store/store';
-import type { ReportScoutEvidence } from '../reports/buildReportContext';
 import { collectReportDiffEvidence } from '../reports/collectReportDiffEvidence';
-import type { ReportType } from '../reports/reportTypes';
+import type { ReportScoutEvidence, ReportType } from '../reports/reportTypes';
 import type { DesignEvidence } from '../wireframes/collectDesignProfile';
 import { collectWireframeDesignProfile } from '../wireframes/collectWireframeDesignProfile';
 import { describeDesignProfile } from '../wireframes/describeDesignProfile';
