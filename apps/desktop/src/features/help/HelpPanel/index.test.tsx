@@ -24,7 +24,7 @@ import {
 import { useAppStore as useLiveStore } from '../../../store';
 import { useAppShortcuts } from '../../../app/hooks/useAppShortcuts';
 import { ProfileRow } from '../../../app/components/ShellLeft/ProfileRow';
-import { PageGuideButton } from '../../../shared/components/PageGuideButton';
+import { PageGuideButton } from '../PageGuideButton';
 import { SHORTCUTS } from '../../../shared/keyboard/registry';
 import { pressShortcut } from '../../../__tests__/helpers/pressKey';
 import { pageKeysOf } from '../pageKeysOf';
@@ -155,6 +155,49 @@ describe('the Help door', () => {
     expect(chapters.getAllByRole('button').length).toBeGreaterThan(0);
   });
 
+  it('marks the ? button while release notes are unseen', () => {
+    useAppStore.setState({ changelogSeenHydrated: true, changelogSeenVersion: '0.0.1' });
+    render(<Host />);
+
+    const button = screen.getByRole('button', { name: 'Help, new release notes' });
+    expect(button.getAttribute('data-mark')).toBe('dot');
+  });
+
+  it('marks the ? button while a bug report draft is saved', () => {
+    useAppStore.setState({
+      bugReportDraft: { ...useAppStore.getState().bugReportDraft, title: 'Retries loop' },
+    });
+    render(<Host />);
+
+    const button = screen.getByRole('button', { name: 'Help, draft saved' });
+    expect(button.getAttribute('data-mark')).toBe('dot');
+  });
+
+  it('leaves the ? button unmarked with nothing to say', () => {
+    render(<Host />);
+
+    const button = screen.getByRole('button', { name: 'Help' });
+    expect(button.hasAttribute('data-mark')).toBe(false);
+  });
+
+  it('marks the panel rows only while their reason holds', () => {
+    render(<Host />);
+    fireEvent.click(screen.getByRole('button', { name: 'Help' }));
+    screen.getByRole('button', { name: "What's new" });
+    screen.getByRole('button', { name: 'Report a bug' });
+
+    cleanup();
+    useAppStore.setState({
+      changelogSeenHydrated: true,
+      changelogSeenVersion: '0.0.1',
+      bugReportDraft: { ...useAppStore.getState().bugReportDraft, title: 'Retries loop' },
+    });
+    render(<Host />);
+
+    screen.getByRole('button', { name: "What's new, new release notes" });
+    screen.getByRole('button', { name: 'Report a bug, draft saved' });
+  });
+
   it('leaves no help entry point in the profile menu', () => {
     render(<ProfileRow />);
 
@@ -162,5 +205,16 @@ describe('the Help door', () => {
 
     expect(screen.queryByRole('menuitem')).toBeNull();
     expect(screen.queryByRole('button', { name: /^About / })).toBeNull();
+  });
+
+  it('puts no mark on the profile row', () => {
+    useAppStore.setState({
+      changelogSeenHydrated: true,
+      changelogSeenVersion: '0.0.1',
+      bugReportDraft: { ...useAppStore.getState().bugReportDraft, title: 'Retries loop' },
+    });
+    render(<ProfileRow />);
+
+    screen.getByRole('button', { name: 'Set name' });
   });
 });

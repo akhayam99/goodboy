@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import type { Workspace } from '@goodboy/types';
 import { PageTabs, PaneShell, RefreshIconButton, ScrollFade, useScrollMemory } from '@goodboy/ui';
-import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
+import { PageGuideButton } from '../../../../features/help/PageGuideButton';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { integrationLabel } from '../../../../shared/utils/integrationLabel';
 import { NAMES } from '../../../../shared/utils/names';

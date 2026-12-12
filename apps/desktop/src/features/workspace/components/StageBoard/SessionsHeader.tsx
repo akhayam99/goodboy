@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { PageHeader, RevealRegion } from '@goodboy/ui';
 import type { Session, WorkspaceId } from '@goodboy/types';
 import { NAMES } from '../../../../shared/utils/names';
-import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
+import { PageGuideButton } from '../../../../features/help/PageGuideButton';
 import { SessionFilterPopover } from './SessionFilterPopover';
 
 type Props = {

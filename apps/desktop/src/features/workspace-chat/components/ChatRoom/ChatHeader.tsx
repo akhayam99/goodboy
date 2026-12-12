@@ -3,7 +3,7 @@ import { IconButton, PageHeader, RevealRegion, TruncatedText } from '@goodboy/ui
 import { Plus } from '@goodboy/ui/icons';
 import type { ChatSummary, SessionId } from '@goodboy/types';
 import type { ChatSessions } from '../../hooks/useChatSessions';
-import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
+import { PageGuideButton } from '../../../../features/help/PageGuideButton';
 import { ChatHeaderMenu } from './ChatHeaderMenu';
 import { ChatSessionsChip } from './ChatSessionsChip';
 

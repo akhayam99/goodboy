@@ -20,7 +20,7 @@ import { stepShownDay } from '../../stepShownDay';
 import { CalendarBody } from './CalendarBody';
 import { CalendarSourcesButton } from './CalendarSourcesButton';
 import { CalendarToolbar } from './CalendarToolbar';
-import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
+import { PageGuideButton } from '../../../../features/help/PageGuideButton';
 
 type Props = {
   readonly workspaceId: WorkspaceId;

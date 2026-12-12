@@ -1,5 +1,5 @@
 import { Button, Notice, PaneShell } from '@goodboy/ui';
-import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
+import { PageGuideButton } from '../../../../features/help/PageGuideButton';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { NAMES } from '../../../../shared/utils/names';
 import type { BridgeStatus } from '../../bridge';

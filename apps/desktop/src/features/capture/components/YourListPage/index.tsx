@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { EmptyLine, PaneShell, SegmentedTabs } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { useAppStore } from '../../../../store';
-import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
+import { PageGuideButton } from '../../../../features/help/PageGuideButton';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
 import { NAMES } from '../../../../shared/utils/names';

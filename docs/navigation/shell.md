@@ -284,10 +284,7 @@ avatar with one or two uppercase initials on a calm tone chosen from the name (`
 click opens a small dialog right of the sidebar (`ProfileMenu`): the name field with
 **Save**. Help has its own door, the "?" in a page head ([help.md](help.md)).
 
-- While the installed release has unread notes, a small dot sits on the row and
-  the name becomes "Set name, new release notes" (`useHasUnseenRelease`,
-  [release.md](../release.md)). While a bug report is half written the name reads
-  "Set name, draft saved", with the draft dot.
+- The row carries no mark. The dots for unread release notes and a saved bug report draft sit on the "?" button and on the matching Help panel links ([help.md](help.md)).
 - The report sheet opens beside the **Report a bug** button of the Help panel
   when it is on screen, and centred otherwise (`ReportSheetHost`, `data-report-bug`).
 - The sidebar shows no version line: it is in the Update card, Settings and What's

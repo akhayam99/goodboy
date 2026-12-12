@@ -10,6 +10,10 @@ The panel holds a search over the Guide chapters (`Search help`), a lead for the
 page you are on and its keys read from the registry (`helpPageOf`, `pageKeysOf`),
 three points to read next, and four links: Open the full guide, What's new, All
 shortcuts and Report a bug. The profile menu holds only the name field.
+The "?" button carries one dot (`IconButton` `mark="dot"`, `useHelpMark`) while release
+notes are unseen or a bug report draft is saved, and its name says why ("Help, new
+release notes", "Help, draft saved"). Inside the panel the What's new link shows a dot
+for unseen release notes and Report a bug for a saved draft.
 
 **Help the page** (`app/components/HelpStudio`) has two tabs, Guide and
 What's new, and one search (`RailSearch`, "Search help") over both: a result
