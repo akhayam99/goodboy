@@ -101,46 +101,40 @@ behind the window, unless the glass material is on.
 
 **Glass material.** The top bar switch next to the theme puts
 `data-material="glass"` on the root (off by default, kept in local storage like
-the theme). The material lives in tokens and five utilities inside the
+the theme). The material lives in tokens and four utilities inside the
 primitives, never at a call site, and it never changes a size, a padding or a
-border width: it only paints.
+border width: it only paints. Glass sits on the controls and the layers that
+float over content. Content itself stays opaque: the page, lanes, cards and
+the frame keep their solid fills, so nothing tints, bands or patches.
 
-- `bg-backdrop` paints `--material-chrome`, chrome at 50%, over
-  `--material-underlay`, two soft tints on the surround, so the top bar, the
-  left column and the footer read as one tinted pane.
-- `material-sheet` is the main pane and the drawer sheet: the page surface at
-  72%, so the tint carries under the content. Lanes, cards and muted fills
-  (`subtle`, `muted`, `elevated`) turn translucent with it through one knob,
-  `--material-pane` (76% in dark, 66% in light). A page head
-  that reveals (`RevealRegion`) drops its fill while the page sits at the top,
-  so it reads as the sheet, and takes its usual frost back once content runs
-  under it (`data-reveal-scrolled`, set by the reveal engine).
 - `material-floating` is the fill of `FLOATING_SURFACE` (menus, tooltips,
   toasts) and of the floating `Dialog`: floating at 80% over a 28px blur with
-  1.8 saturation, so it frosts what it covers.
+  1.8 saturation, so it frosts the content it covers.
 - `material-lens` makes a filled or outlined button, an outlined icon button
   and the active segment read as a lens: a light line on top, a faint caustic
   at the bottom, a soft inner glow and a gloss that fades by the middle, with
   the 1px border turned into light where `--material-light-angle` hits. A
-  press deepens the glow. One delegated pointer listener (`followPointer` in
-  `material.ts`) moves a small highlight on the control under the pointer
-  through `--material-x` and `--material-y`. `material-lens-quiet` gives ghost
-  and quiet buttons the same lens only while hovered, open or pressed, and
-  never on a flush button (`data-flush`).
+  press deepens the glow and blooms the control to `--material-bloom` (1.04);
+  on release it springs back on `--ease-spring` in `--duration-spring`. One
+  delegated pointer listener (`followPointer` in `material.ts`) moves a small
+  highlight on the control under the pointer through `--material-x` and
+  `--material-y`. `material-lens-quiet` gives ghost and quiet buttons the same
+  lens and bloom only while hovered, open or pressed, and never on a flush
+  button (`data-flush`).
 - `material-rim` gives chips, stat cards and selected rows a half-pixel inner
   highlight, and `material-well` sinks the segmented track and the switch
-  track.
+  track. A rounded lane, card or panel (`subtle`, `muted`, `elevated`) takes
+  `--material-pane-rim`, a lit top edge, with no change to its fill.
 
 Glass also brightens `frame-edge` and `floating-edge` and gives the elevation
 shadows the same half-pixel highlight. A disabled control keeps its plain
-border. Every text token stays at 4.5:1 on the floating material, on the frame,
-on the sheet and on a lane or card over the sheet, over both tints
-(`glass-material-contrast.test.ts`). With
-reduced transparency, reduced motion or forced colors everything falls back to
-the opaque fills with no blur and no pointer light. The engine in the macOS
-window cannot bend what is behind a surface, so the material relies on frost,
-light and edges rather than refraction; real see-through to the desktop needs a
-transparent window with a native effect behind it.
+border. Every text token stays at 4.5:1 on the floating material over every
+surface it can cover, and the glass blocks never redefine a content token
+(`glass-material-contrast.test.ts`). With reduced transparency, reduced motion
+or forced colors everything falls back to the opaque fills with no blur, no
+bloom and no pointer light. The engine in the macOS window cannot bend or show
+what is behind the window, so a see-through top bar and left column need a
+transparent window with the native vibrancy effect behind it.
 
 `drawer` sits beside the page surface, not on the ladder: a right drawer is its
 own container next to the sheet and is painted one step quieter than
@@ -1557,7 +1551,9 @@ Reduced motion swaps in place at the same times.
 `--duration-base` (200ms: a width, a drawer, a level, a swap) and
 `--duration-slow` (280ms: a studio opening), and one of `--ease-enter`
 (`cubic-bezier(0.2, 0, 0, 1)`: what arrives) and `--ease-exit`
-(`cubic-bezier(0.4, 0, 1, 1)`: what leaves). A stagger is `--delay-step`
+(`cubic-bezier(0.4, 0, 1, 1)`: what leaves). The glass press is the one
+spring: `--ease-spring`, a `linear()` curve that overshoots and settles, over
+`--duration-spring` (520ms), only on the release of a lens control. A stagger is `--delay-step`
 (60ms). Four values sit outside the scale on purpose: the three loop periods
 `--loop-pulse`, `--loop-spin` and `--loop-shimmer`, and `--hold-history-arrive`
 (the 1.4s fade of a landed history row). The fold and level timers are

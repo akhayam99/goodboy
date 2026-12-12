@@ -189,7 +189,7 @@ export const AppShell = ({
               aria-label="Help"
               data-container="help"
               className={cn(
-                'flex min-h-0 w-96 shrink-0 flex-col overflow-hidden material-sheet',
+                'flex min-h-0 w-96 shrink-0 flex-col overflow-hidden bg-background',
                 SHEET_CLASSES.pushed,
               )}
             >

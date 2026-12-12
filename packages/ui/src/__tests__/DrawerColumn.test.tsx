@@ -658,7 +658,7 @@ describe('DrawerColumn as two containers', () => {
     stubColumnWidth(2000);
     const pushed = renderSized('reader', 'sheet');
     expect(containers(pushed.container).drawer?.className).toContain('bg-drawer');
-    expect(containers(pushed.container).page?.className).toContain('material-sheet');
+    expect(containers(pushed.container).page?.className).toContain('bg-background');
     pushed.unmount();
 
     stubColumnWidth(900);

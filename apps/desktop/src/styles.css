@@ -410,6 +410,7 @@
   --duration-slide: 150ms;
   --duration-base: 200ms;
   --duration-slow: 280ms;
+  --duration-spring: 520ms;
   --delay-step: 60ms;
   --hold-history-arrive: 1400ms;
   --loop-pulse: 2.8s;
@@ -418,6 +419,33 @@
 
   --ease-enter: cubic-bezier(0.2, 0, 0, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-spring: linear(
+    0,
+    0.106,
+    0.353,
+    0.644,
+    0.906,
+    1.097,
+    1.204,
+    1.234,
+    1.207,
+    1.148,
+    1.081,
+    1.02,
+    0.976,
+    0.952,
+    0.945,
+    0.952,
+    0.966,
+    0.982,
+    0.996,
+    1.006,
+    1.011,
+    1.013,
+    1.011,
+    1.008,
+    1
+  );
 
   --default-transition-duration: var(--duration-quick);
   --default-transition-timing-function: var(--ease-enter);
@@ -1028,20 +1056,12 @@ html[data-theme='light'][data-contrast='more'] {
 
 html[data-material='glass'] {
   --material-light-angle: 145deg;
+  --material-bloom: 1.04;
   --material-blur: blur(28px) saturate(1.8) brightness(1.04);
   --material-floating: color-mix(in oklab, var(--color-floating) 80%, transparent);
-  --material-pane: 76%;
-  --color-subtle: color-mix(in oklab, oklch(0.218 0.006 264) var(--material-pane), transparent);
-  --color-muted: color-mix(in oklab, oklch(0.243 0.007 264) var(--material-pane), transparent);
-  --color-elevated: color-mix(in oklab, oklch(0.27 0.008 264) var(--material-pane), transparent);
-  --material-chrome: color-mix(in oklab, var(--color-chrome) 50%, transparent);
-  --material-sheet: color-mix(in oklab, var(--color-background) 72%, transparent);
-  --material-tint: oklch(0.37 0.11 262);
-  --material-tint-far: oklch(0.34 0.075 200);
-  --material-underlay:
-    radial-gradient(140% 110% at 0% 0%, var(--material-tint), transparent 75%),
-    radial-gradient(110% 100% at 100% 100%, var(--material-tint-far), transparent 75%),
-    var(--color-surround);
+  --material-pane-rim:
+    inset 0 0.5px 0 0 oklch(1 0 0 / 0.16), inset 0 0 0 0.5px oklch(1 0 0 / 0.04),
+    inset 0 48px 64px -48px oklch(1 0 0 / 0.07);
   --material-rim:
     inset 0.5px 0.5px 0 0 oklch(1 0 0 / 0.14), inset -0.5px -0.5px 0 0 oklch(1 0 0 / 0.05);
   --material-well: inset 0 0.5px 1.5px 0 oklch(0 0 0 / 0.35);
@@ -1085,19 +1105,9 @@ html[data-material='glass'] {
 html[data-theme='light'][data-material='glass'] {
   --material-blur: blur(28px) saturate(1.8) brightness(1.03);
   --material-floating: color-mix(in oklab, var(--color-floating) 80%, transparent);
-  --material-pane: 66%;
-  --color-subtle: color-mix(in oklab, oklch(0.968 0.003 264) var(--material-pane), transparent);
-  --color-muted: color-mix(in oklab, oklch(0.951 0.003 264) var(--material-pane), transparent);
-  --color-elevated: color-mix(in oklab, oklch(1 0 0) var(--material-pane), transparent);
+  --material-pane-rim:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.9), inset 0 56px 72px -56px oklch(1 0 0 / 0.45);
   --color-segment-active: oklch(1 0 0 / 0.8);
-  --material-chrome: color-mix(in oklab, var(--color-chrome) 50%, transparent);
-  --material-sheet: color-mix(in oklab, var(--color-background) 72%, transparent);
-  --material-tint: oklch(0.88 0.07 262);
-  --material-tint-far: oklch(0.9 0.06 200);
-  --material-underlay:
-    radial-gradient(140% 110% at 0% 0%, var(--material-tint), transparent 75%),
-    radial-gradient(110% 100% at 100% 100%, var(--material-tint-far), transparent 75%),
-    var(--color-surround);
   --material-rim:
     inset 0.5px 0.5px 0 0 oklch(1 0 0 / 0.7), inset -0.5px -0.5px 0 0 oklch(1 0 0 / 0.3);
   --material-well: inset 0 0.5px 1.5px 0 oklch(0.25 0.03 264 / 0.12);
@@ -1139,8 +1149,31 @@ html[data-theme='light'][data-material='glass'] {
     inset -0.5px -0.5px 0 0 oklch(1 0 0 / 0.4);
 }
 
-html[data-material='glass'] [data-slot='reveal-region']:not([data-reveal-scrolled]) {
-  --material-sticky: transparent;
+html[data-material='glass']
+  :is(.bg-elevated, .bg-subtle, .bg-muted):is(.rounded-lg, .rounded-xl, .rounded-frame) {
+  --tw-inset-shadow: var(--material-pane-rim, 0 0 #0000);
+  box-shadow:
+    var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+    var(--tw-shadow, 0 0 #0000);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html[data-material='glass'] :is(.material-lens, .material-lens-quiet) {
+    transition-property: color, background-color, border-color, box-shadow, scale;
+    transition-duration:
+      var(--duration-quick), var(--duration-quick), var(--duration-quick), var(--duration-quick),
+      var(--duration-spring);
+    transition-timing-function:
+      var(--ease-enter), var(--ease-enter), var(--ease-enter), var(--ease-enter), var(--ease-spring);
+  }
+
+  html[data-material='glass']
+    :is(.material-lens, .material-lens-quiet:not([data-flush])):active:not(:disabled) {
+    scale: var(--material-bloom);
+    transition-duration: var(--duration-quick);
+    transition-timing-function: var(--ease-enter);
+  }
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-reduced-motion: reduce) {
@@ -1148,10 +1181,7 @@ html[data-material='glass'] [data-slot='reveal-region']:not([data-reveal-scrolle
   html[data-theme='light'][data-material='glass'] {
     --material-blur: none;
     --material-floating: var(--color-floating);
-    --material-chrome: var(--color-chrome);
-    --material-underlay: var(--color-chrome);
-    --material-sheet: var(--color-background);
-    --material-pane: 100%;
+    --material-pane-rim: 0 0 #0000;
     --material-glow: transparent;
     --material-sheen: transparent;
     --material-gloss: none;
@@ -1165,10 +1195,7 @@ html[data-material='glass'] [data-slot='reveal-region']:not([data-reveal-scrolle
     --material-blur: none;
     --material-edge: none;
     --material-floating: var(--color-floating);
-    --material-chrome: var(--color-chrome);
-    --material-underlay: var(--color-chrome);
-    --material-sheet: var(--color-background);
-    --material-pane: 100%;
+    --material-pane-rim: 0 0 #0000;
     --material-glow: transparent;
     --material-sheen: transparent;
     --material-gloss: none;
@@ -1217,15 +1244,6 @@ html[data-theme='light'] #root {
   color-scheme: light;
 }
 
-html[data-material='glass'] {
-  background: var(--material-underlay);
-}
-
-html[data-material='glass'] body,
-html[data-material='glass'] #root {
-  background: transparent;
-}
-
 @media print {
   html,
   body,
@@ -1271,11 +1289,7 @@ body {
 }
 
 @utility bg-backdrop {
-  background-color: var(--material-chrome, var(--color-chrome));
-}
-
-@utility material-sheet {
-  background-color: var(--material-sheet, var(--color-background));
+  background-color: var(--color-chrome);
 }
 
 @utility material-rim {
@@ -1408,10 +1422,7 @@ body {
 }
 
 @utility sticky-surface {
-  background-color: var(
-    --material-sticky,
-    color-mix(in oklab, var(--color-background) 80%, transparent)
-  );
+  background-color: color-mix(in oklab, var(--color-background) 80%, transparent);
   backdrop-filter: blur(12px) saturate(1.4);
   @media (prefers-reduced-transparency: reduce) {
     background-color: var(--color-background);
@@ -1470,14 +1481,11 @@ body {
 }
 
 @utility sticky-surface-head {
-  background-color: var(--material-sticky, var(--color-background));
+  background-color: var(--color-background);
 }
 
 @utility sticky-surface-subtle {
-  background-color: var(
-    --material-sticky,
-    color-mix(in oklab, var(--color-subtle) 90%, transparent)
-  );
+  background-color: color-mix(in oklab, var(--color-subtle) 90%, transparent);
   backdrop-filter: blur(3px) saturate(1.2);
   @media (prefers-reduced-transparency: reduce) {
     background-color: var(--color-subtle);
@@ -1486,10 +1494,7 @@ body {
 }
 
 @utility sticky-surface-panel {
-  background-color: var(
-    --material-sticky,
-    color-mix(in oklab, var(--panel-surface, var(--color-subtle)) 90%, transparent)
-  );
+  background-color: color-mix(in oklab, var(--panel-surface, var(--color-subtle)) 90%, transparent);
   backdrop-filter: blur(3px) saturate(1.2);
   @media (prefers-reduced-transparency: reduce) {
     background-color: var(--panel-surface, var(--color-subtle));

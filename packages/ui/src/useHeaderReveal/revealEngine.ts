@@ -6,8 +6,6 @@ import { REVEALS_BY_REGION } from './revealsByRegion';
 import type { HeaderRevealState } from './headerRevealState';
 import { scrollIntent } from './scrollIntent';
 
-const AT_TOP_PX = 1;
-
 type Params = {
   readonly regionRef: RefObject<HTMLElement | null>;
   readonly headerRef: RefObject<HTMLElement | null>;
@@ -28,10 +26,6 @@ type ViewportParams = {
 
 type EvaluateParams = ViewportParams & {
   readonly isUserScroll: boolean;
-};
-
-type TopParams = {
-  readonly top: number;
 };
 
 type ScrollerParams = {
@@ -76,13 +70,6 @@ export const revealEngine = ({
   let settleGeneration = 0;
   let observer: ResizeObserver | null = null;
   let drag: Drag | null = null;
-  const markScrolled = ({ top }: TopParams) => {
-    const region = regionRef.current;
-    if (region === null) {
-      return;
-    }
-    region.toggleAttribute('data-reveal-scrolled', top > AT_TOP_PX);
-  };
   const paint = () => {
     const region = regionRef.current;
     if (region === null) {
@@ -187,7 +174,6 @@ export const revealEngine = ({
     const top = clampedTopOf({ viewport });
     const before = lastTop;
     lastTop = top;
-    markScrolled({ top });
     if (!isSliding || drag !== null) {
       return;
     }
@@ -207,7 +193,6 @@ export const revealEngine = ({
     drag = null;
     const top = clampedTopOf({ viewport });
     lastTop = top;
-    markScrolled({ top });
     if (top === startTop) {
       intent.onTrackPress({ viewport });
       return;
@@ -223,7 +208,6 @@ export const revealEngine = ({
     claim = scroller;
     forget();
     lastTop = scroller.viewport.scrollTop;
-    markScrolled({ top: lastTop });
     state = { isShown: true, anchor: scroller.viewport.scrollTop };
   };
 
@@ -235,7 +219,6 @@ export const revealEngine = ({
     forget();
     const { viewport } = scroller;
     lastTop = clampedTopOf({ viewport });
-    markScrolled({ top: lastTop });
     state = { isShown: state.isShown, anchor: lastTop };
     if (isSliding && isLive({ viewport })) {
       evaluate({ viewport, isUserScroll: false });

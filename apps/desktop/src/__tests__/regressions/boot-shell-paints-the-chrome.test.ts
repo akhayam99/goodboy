@@ -36,7 +36,7 @@ describe('boot shell', () => {
     expect(html).not.toMatch(/gradient/);
     expect(styles).not.toMatch(/--app-backdrop/);
     expect(styles).toMatch(
-      /@utility bg-backdrop \{\s*background-color: var\(--material-chrome, var\(--color-chrome\)\);\s*\}/,
+      /@utility bg-backdrop \{\s*background-color: var\(--color-chrome\);\s*\}/,
     );
     expect(styles).toMatch(
       /@utility bg-backdrop-cover \{\s*background-color: var\(--color-chrome\);\s*\}/,
