@@ -21,7 +21,7 @@ import { ContextMenu, POPOVER_WIDTH_PX, SHELL_GUTTER_PX } from '@goodboy/ui';
 import { ToastProvider } from '../../shared/components/Toast';
 import { ObjectMenuProvider } from '../../features/actions/components/ObjectMenuProvider';
 import { aDelegation, FIXTURE_SESSION } from '../../features/auto/testing/autoViewFixtures';
-import { AgentsCardRow } from '../../features/auto/chat/AgentsCardRow';
+import { AgentRow } from '../../features/auto/chat/AgentRow';
 import { delegationCardOf } from '../../features/auto/chat/delegationCardOf';
 import { FilterButton } from '../../shared/components/FilterButton';
 import { RoutingPicker } from '../../shared/components/RoutingPicker';
@@ -228,17 +228,19 @@ describe('a cut title in a row is reachable by hover and by keyboard', () => {
     render(
       <ToastProvider>
         <ObjectMenuProvider>
-          <AgentsCardRow
+          <AgentRow
             sessionId={FIXTURE_SESSION}
             delegation={delegation}
             card={card}
             name={LONG_TITLE}
             revision={null}
+            position="only"
+            isNotOk={false}
+            waitText="Waiting"
             estimateKey={null}
-            costText={null}
-            isEntering={false}
-            isSettling={false}
+            artifacts={[]}
             onOpen={onOpen}
+            onOpenArtifact={vi.fn()}
           />
         </ObjectMenuProvider>
       </ToastProvider>,

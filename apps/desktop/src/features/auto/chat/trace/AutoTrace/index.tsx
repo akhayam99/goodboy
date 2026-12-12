@@ -1,28 +1,28 @@
-import { useContext, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { AgentId, SessionId } from '@goodboy/types';
 import type { InsertionReply } from '../../../../../shared/types/transcriptInsertion';
 import type { AutoTreeView } from '../../../../../store/slices/auto-view/state';
-import { WorkTimeContext, familyActiveTime } from '../../../../workTreeModel/workTimeSource';
-import { formatActiveTime } from '../../../../workTreeModel/workTime';
 import { agentEstimateKeyOf } from '../../agentEstimateKeyOf';
-import { useAgentSpendById } from '../../../../../shared/hooks/useAgentSpendById';
-import { spendTextOf } from '../../../../../shared/utils/spendTextOf';
 import { isAutoPlanStartedOf } from '../../../isAutoPlanStartedOf';
 import { isAutoTreeAtRestOf } from '../../isAutoTreeAtRestOf';
 import { revisionWordOf } from '../../revisionWordOf';
 import { AutoCardReply } from '../../AutoCardReply';
 import { delegationArtifactsOf } from '../../delegationArtifactsOf';
+import { AgentRow } from '../../AgentRow';
+import { AgentRowFrame } from '../../AgentRowFrame';
+import { AgentsCardFrame } from '../../AgentsCardFrame';
+import { AgentsCardHeader } from '../../AgentsCardHeader';
+import { AgentsCardProviders } from '../../AgentsCardProviders';
 import { PublishRunRow } from '../../PublishRunRow';
 import { publishRowsOf } from '../../publishRowsOf';
+import { useAgentsTotal } from '../../hooks/useAgentsTotal';
 import { usePublishAct } from '../../usePublishAct';
 import type { TraceToggleParams } from '../traceFoldTypes';
-import { TraceHeader } from '../TraceHeader';
 import { traceCountsOf } from '../traceCountsOf';
 import { traceWaitsForOf } from '../traceWaitsForOf';
 import { TraceFoldLine } from '../TraceFoldLine';
 import { TraceLeadLine } from '../TraceLeadLine';
 import { TracePlannedRow } from '../TracePlannedRow';
-import { TraceRow } from '../TraceRow';
 import { traceRailPositionOf } from '../traceRailPositionOf';
 import { traceFactsOf } from '../traceFactsOf';
 import { traceFoldOf } from '../traceFoldOf';
@@ -52,8 +52,6 @@ export const AutoTrace = ({
 }: Props) => {
   const [openFolds, setOpenFolds] = useState<ReadonlySet<string>>(new Set());
   const publishing = usePublishAct();
-  const spend = useAgentSpendById({ sessionId });
-  const source = useContext(WorkTimeContext);
   const items = useMemo(() => traceItemsOf({ nodes: trace.nodes }), [trace]);
   const isFinished = isAutoTreeAtRestOf({ view });
   const isPlanStarted = isAutoPlanStartedOf({ view });
@@ -78,13 +76,7 @@ export const AutoTrace = ({
   const agentIds = trace.nodes.flatMap((node) =>
     node.card === null ? [] : [node.card.childAgentId],
   );
-  const totalCost = spendTextOf({
-    spentUsd: agentIds.reduce((sum, id) => sum + (spend.get(id) ?? 0), 0),
-  });
-  const totalTime =
-    source === null || agentIds.length === 0
-      ? null
-      : formatActiveTime({ ms: familyActiveTime({ agentIds, source }).activeMs });
+  const total = useAgentsTotal({ sessionId, agentIds });
   const isAwaitingApproval = trace.nodes.every((node) => node.delegation === null);
   const countsText = isAwaitingApproval
     ? traceFactsOf({ trace, isPlanStarted })
@@ -95,18 +87,16 @@ export const AutoTrace = ({
         .filter((part): part is string => part !== null)
         .join(', ');
   return (
-    <section
-      aria-label={trace.name}
-      data-soft-card=""
-      data-auto-trace={segmentKey}
-      className="flex min-w-0 flex-col gap-default rounded-lg border border-border-soft p-4"
-    >
-      <TraceHeader
+    <AgentsCardFrame label={trace.name} dataAttributes={{ 'data-auto-trace': segmentKey }}>
+      <AgentsCardHeader
         name={counts.total === 1 ? '1 agent' : `${counts.total} agents`}
         counts={countsText}
-        total={[totalTime === '' ? null : totalTime, totalCost]
-          .filter((part) => part !== null && part !== '')
-          .join(' · ')}
+        total={total}
+        providers={
+          <AgentsCardProviders
+            cards={trace.nodes.flatMap((node) => (node.card === null ? [] : [node.card]))}
+          />
+        }
       />
       {replies.map((reply) => (
         <AutoCardReply key={reply.key} reply={reply} />
@@ -130,7 +120,7 @@ export const AutoTrace = ({
           }
           const artifacts = delegationArtifactsOf({ view, delegationId: node.delegation.id });
           return (
-            <TraceRow
+            <AgentRow
               key={item.key}
               sessionId={sessionId}
               delegation={node.delegation}
@@ -147,18 +137,18 @@ export const AutoTrace = ({
             />
           );
         })}
+        {publishRows.length === 0 ? null : (
+          <AgentRowFrame position="only" mark={null} dataAttributes={{ 'data-publish-run': '' }}>
+            <PublishRunRow
+              rows={publishRows}
+              busyIds={publishing.busyIds}
+              onAct={({ act, delegationIds }) =>
+                void publishing.act({ act, delegationIds, sessionId })
+              }
+            />
+          </AgentRowFrame>
+        )}
       </ol>
-      {publishRows.length === 0 ? null : (
-        <div data-publish-run="">
-          <PublishRunRow
-            rows={publishRows}
-            busyIds={publishing.busyIds}
-            onAct={({ act, delegationIds }) =>
-              void publishing.act({ act, delegationIds, sessionId })
-            }
-          />
-        </div>
-      )}
-    </section>
+    </AgentsCardFrame>
   );
 };

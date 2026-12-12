@@ -1,9 +1,11 @@
-import type { AgentId, MeasuredTurnSpan } from '@goodboy/types';
+import type { AgentId, MeasuredTurnSpan, ProviderId } from '@goodboy/types';
 import { modelLineOf, type ModelLine } from '../../providers/modelLine/modelLineOf';
 import { PROVIDER_LABEL } from '../../providers/providerLabel';
 import type { DelegationCardModel } from './delegationCardOf';
 
 export type AgentModel = Readonly<{
+  provider: ProviderId;
+  label: string;
   text: string;
   detail: string;
 }>;
@@ -38,8 +40,9 @@ const modelTextOf = ({ line }: LineParams): AgentModel | null => {
   const provider = PROVIDER_LABEL[line.provider];
   const text =
     line.rawId === null && line.name !== provider ? `${provider} · ${line.name}` : provider;
+  const label = line.rawId === null && line.name !== provider ? line.name : provider;
   const detail = [text, line.effort].filter((part) => part !== null && part !== '').join(' · ');
-  return { text, detail };
+  return { provider: line.provider, label, text, detail };
 };
 
 export const agentModelOf = ({ agentId, card, spans }: Params): AgentModel | null => {

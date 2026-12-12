@@ -1,6 +1,5 @@
 import { Button, Notice, StatusDot } from '@goodboy/ui';
 import { NAMES } from '../../../shared/utils/names';
-import { AgentsCardMarkCell } from './AgentsCardMarkCell';
 import type { PublishRow } from './publishRowsOf';
 import { pushFailureReasonOf } from './pushFailureReasonOf';
 
@@ -44,9 +43,9 @@ export const PublishResultLine = ({ row, isBusy, onRetry, onPutBack, onPushNow }
   return (
     <div className="flex min-w-0 items-center gap-3 text-meta text-foreground">
       <p role="status" className="flex min-w-0 flex-1 items-center gap-2">
-        <AgentsCardMarkCell dataAttributes={{ 'data-publish-mark': '' }}>
+        <span data-publish-mark="" className="inline-flex shrink-0 items-center">
           <StatusDot tone={line.tone} size="sm" pulsing={isPushing} />
-        </AgentsCardMarkCell>
+        </span>
         <span className="min-w-0 truncate">{line.text}</span>
       </p>
       {line.state === 'declined' && !row.isForce ? (

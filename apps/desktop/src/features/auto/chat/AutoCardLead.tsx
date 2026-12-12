@@ -17,7 +17,6 @@ export const AutoCardLead = ({ lines }: Props) => {
       testId="card-lead"
       isOpen={isOpen}
       onToggle={() => setIsOpen((was) => !was)}
-      className="px-1"
       triggerClassName="w-full text-meta text-faint-foreground"
       label={
         <>

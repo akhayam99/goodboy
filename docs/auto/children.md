@@ -15,7 +15,7 @@ reload draws the same lines. One Lead turn is one list, and a turn ends at your
 next message. An agent shows once, in its latest state (`turnAgentsOf`).
 
 - A settled line is bare: role chip, the task Auto gave and **Open**.
-- A line in flight (`AgentsCardRow`) adds the state word in its meaning's colour
+- A line in flight (`AgentRow`) adds the state word in its meaning's colour
   (`AUTO_STATE_TONE`) and the active work time.
 - A revision reads "revising v2", then "v2 ready".
 - A child that waits for an OK carries the **Next step** card
@@ -85,8 +85,8 @@ stays. **Retry** after the child left reloads the trees, sends nothing and says
 ## What the agents reported
 
 One result has one place: its row on the turn card (`AutoDelegationLines`,
-`AgentsCardRow`), the same row the trace draws. The row reads one line, taken by
-`agentRowLineOf` from the envelope the child sent back (`declared.envelope`:
+`AgentRow`), the same row the trace draws. The row reads one line, taken by
+`agentRowFactOf` from the envelope the child sent back (`declared.envelope`:
 verdict, said, needs, notes), read by `storedEnvelopeOf` and worded by
 `verdictWordOf`, the same two the Lead's report uses: what it said when it is
 done, the reason when it failed, stopped or needs you, else its name. In a

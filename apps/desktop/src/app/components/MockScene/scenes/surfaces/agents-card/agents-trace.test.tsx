@@ -103,10 +103,10 @@ describe('the agents trace scenes', () => {
     screen.getByRole('button', { name: /Open report Rounding map/ });
     const artifact = container.querySelector('[data-artifact-row]');
     expect(artifact?.querySelector('p')).toBeNull();
-    expect(container.querySelectorAll('[data-trace-row] [data-trace-fact]').length).toBeGreaterThan(
-      0,
-    );
-    const planned = container.querySelector('[data-trace-planned="21"] [data-trace-node]');
+    expect(
+      container.querySelectorAll('[data-agent-frame] [data-agent-fact]').length,
+    ).toBeGreaterThan(0);
+    const planned = container.querySelector('[data-trace-planned="21"] [data-agent-node]');
     expect(planned?.querySelector('svg')).not.toBeNull();
   });
 
@@ -125,7 +125,7 @@ describe('the agents trace scenes', () => {
       expect(container.querySelector('[data-lead-edit]')).not.toBeNull();
       expect(container.querySelector('[data-sent-work]')).not.toBeNull();
       screen.getByText(/is working, 1 of 3 done/);
-      expect(container.querySelectorAll('[data-trace-node]')).toHaveLength(3);
+      expect(container.querySelectorAll('[data-agent-node]')).toHaveLength(3);
     },
   );
 
@@ -138,7 +138,7 @@ describe('the agents trace scenes', () => {
     const { container } = mount({ id });
 
     await screen.findByRole('region', { name: /Chain|Plan v1/ }, WAIT);
-    expect(container.querySelector(`[data-trace-node="${state}"]`)).not.toBeNull();
+    expect(container.querySelector(`[data-agent-node="${state}"]`)).not.toBeNull();
     expect(container.querySelector(`[data-agents-state="${state}"]`)?.textContent).not.toBe('');
   });
 });

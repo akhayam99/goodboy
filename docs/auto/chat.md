@@ -100,49 +100,48 @@ state right after the title (`AgentStateBadge`, `LeadStateBadge`,
 ### Cards
 
 Every agent the Lead starts in one turn is one agents card (`AutoTurnCard`, head
-`autoCardHeadOf`): the noun of its work (**Plan**, **Build**, **Review**), the
-agent count, `agentsCardProgressOf` (**2 of 3 done**) and the word of the
-loudest child. Under the head, `AgentsCardStrip` draws one segment per agent
-in the hue of its role (the `agentKindPalette` entry, the same hue and icon the
-role has in Agents and roles, a neutral one for an unknown role). Done is
-solid. Running is solid up to its time over the expected time
-(`agentRunFractionOf`, the estimate the row clock shows) and the same hue
-translucent after it; with no estimate the whole segment is translucent and
-pulses. Queued is a thin translucent segment. Failed stays red and needs you
-amber, whatever the role. Hovering a segment lights its row and hovering or
-focusing a row lights its segment (`AgentsCardLinkContext`, held by the card).
-Reduced motion draws no growth transition. Then one row each
-(`AgentsCardRow`, rows from `agentRowsOf`, one state from `agentRowStateOf`).
-The trace draws the same row ([children.md](children.md)).
+`autoCardHeadOf`). It shares its frame (`AgentsCardFrame`), its head
+(`AgentsCardHeader`) and its row (`AgentRow`, `AgentRowFrame`, `AgentRowNode`)
+with the trace below, so the two cannot drift. The head says the noun of the
+work (**Plan**, **Build**, **Review**), the agent count with
+`agentsCardProgressOf` (**3 agents · 2 of 3 done**), the provider glyphs of the
+agents, once each (`AgentsCardProviders`), the active time and cost of the card
+(`useAgentsTotal`) and, when several agents run, the word of the loudest child.
+There is no strip: progress lives on each agent's node.
 
-- A row reads, in one line and fixed columns: the icon of the role in the role
-  hue (`AgentsCardRoleMark`), the role, one line, the provider and model, the
-  time, the cost and the state at the end (`AgentsCardState`: a breathing dot
-  and **Running** while it runs, **Done** in faint text, a cross and **Failed**,
-  a stop mark, an amber dot when it needs you). The time and the cost are two
-  right-aligned tabular columns so the numbers line up from row to row. The
-  line is the title while it runs and the last summary once done; a failed,
-  stopped or blocked row reads **Failed: reason** (`agentRowLineOf`): the words
-  the agent gave, else what it needs, else the checks that failed, else the
-  title with the state at the end. Raw step tags never show. A row opens its
-  agent, and keeps its menu.
-- The provider and model (`AgentsCardModel`, `agentModelOf`) read the agent's
-  last measured turn span, the record of what ran, and only before any run
-  exists the routing stored on the delegation. It reads **Codex · GPT-5.5**; a
-  record with no model shows the provider alone, and one with no provider shows
-  nothing. Nothing is guessed from the role.
-- Every line of the card sits on one left edge: the head, the strip, the reply,
-  the rows, the artifact chips and the **Pushed** rows sit in `AgentsCardInset`,
-  and the dot of a **Pushed** row sits in the same cell as the role icon of a
-  row (`AgentsCardMarkCell`), so dots, icons and text line up from row to row.
+- Each row is a 28px round node with the role icon, then the text column
+  (`AgentRow`, rows from `agentRowsOf`, one state from `agentRowStateOf`). Line 1
+  is the role, the provider glyph and the model muted (`AgentsCardModel`,
+  `agentModelOf`), then the state word, the clock and the cost. Line 2 is the
+  task and line 3 the result, the reason or the ask (`agentRowFactOf`, at most
+  two lines). A row opens its agent and keeps its menu, and the cost stays empty
+  until it is at least a cent.
+- The ring (`agentRingOf`, the `Ring` primitive of `packages/ui`) replaces the
+  border of the node: a running agent with an estimate fills it with its time over
+  the expected time (`agentRunFractionOf`, the number the clock shows, never past
+  90%); a running agent with no estimate turns a short arc, still under reduced
+  motion; needs you is a full warning ring and failed a full danger ring. A done,
+  stopped or waiting agent keeps the plain node.
+- The provider and model read the agent's last measured turn span, the record of
+  what ran, and only before any run exists the routing stored on the delegation.
+  A record with no model shows the provider alone, and one with no provider
+  shows nothing. Nothing is guessed from the role.
+- The rail joins only agents that are connected: an agent drawn right after the
+  one it retries or fixes (`retryOf`) hangs on the same rail (`agentRailsOf`).
+  Unrelated agents have no rail between them.
+- Hovering or focusing a row lights it (`AgentsCardLinkContext`, held by the
+  card). The light is a rounded surface inside the card's padding and never
+  touches its border.
+- The artifacts of an agent hang under its text, quiet: a chip with the kind and
+  the title, and its source line in faint text under it (`AutoArtifactRow`).
+  The **Pushed** lines and the push ask sit in the same text column
+  (`PublishRunRow`).
 - The time is the active clock (`DelegationClock`). While the agent runs and
   the workspace has history for its role and model, it reads **1m 40s of ≈ 4m**
   (`workEstimateFor`, key from `agentEstimateKeyOf`); with no history it is the
-  plain clock, never a guess, and a settled row keeps its final time. The cost
-  is the agent's spend (`useAgentSpendById`) and stays empty until it is at
-  least a cent.
+  plain clock, never a guess, and a settled row keeps its final time.
 - A row that appears after the card was first drawn fades in (`animate-fade-in`),
-  and the mark of an agent that settles pops in (`mark-pop`). `useRowArrivals`
+  and the node of an agent that settles pops in (`mark-pop`). `useRowArrivals`
   remembers the rows of the first draw, so nothing moves on load. Under reduced
   motion the rows draw no class that animates.
 - A settled card with more than six rows folds its done rows behind **Show n
@@ -213,15 +212,15 @@ plan's agents). The trace numbers nothing itself.
   yet reads "starting" only once it is approved or the level is run
   (`isAutoPlanStartedOf`); while you ask for changes or a revision failed it
   still reads "waiting for approval".
-- The block is one card (`AutoTrace`) with a header and a vertical rail. The
+- The block is one card (`AutoTrace`) with a header and a vertical rail, drawn
+  with the same frame, head and row as the agents card above. The
   header says **3 agents**, **1 of 3 done** (and **1 failed**), and the total
-  time and cost at the right (`traceCountsOf`, `familyActiveTime`,
-  `spendTextOf`). Each agent is a 28px round node holding its role icon, 8px
-  from its text (`TraceRow`, `TraceNode`). A done agent has a green ring and
-  rail, a running one a filled info node, a waiting one a dashed node with a clock icon (the plan stores no role, so none is guessed), a failed
-  one a danger node, and needs you and stopped use their own tones. The state
+  time and cost at the right (`traceCountsOf`, `useAgentsTotal`). Each agent is a 28px round node holding its
+  role icon, 8px from its text (`AgentRow`, `AgentRowNode`). A done agent has a green border and
+  rail, a running one its progress ring, a waiting one a dashed node with a clock icon (the plan stores no role, so none is guessed), a failed
+  one a full danger ring, and needs you a full warning ring; stopped uses its own tone. The state
   word at the right always says it, so colour is never the only sign.
-- Line 1 is the role (`text-ui text-strong`, the strongest text of the row), the muted model and the state word with its clock. Line 2
+- Line 1 is the role (`text-ui text-strong`, the strongest text of the row), the muted provider glyph and model and the state word with its clock. Line 2
   is the task and wraps. Line 3 is the result, the reason or the ask, at most two lines, shown only
   when it exists; an artifact chip under it then shows no second sentence, and
   with no result the chip's own lead takes its place. A file path shortens to its file name (`shortPathsOf`). A

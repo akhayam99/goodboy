@@ -20,7 +20,7 @@ import {
   type StoryStore,
 } from '../../../store/storyHarness';
 import { aDelegation, FIXTURE_SESSION } from '../testing/autoViewFixtures';
-import { AgentsCardRow } from './AgentsCardRow';
+import { AgentRow } from './AgentRow';
 import { delegationCardOf } from './delegationCardOf';
 
 let useAppStore: StoryStore;
@@ -67,17 +67,19 @@ const show = ({ onOpen = vi.fn() }: ShowParams = {}) => {
   render(
     <ToastProvider>
       <ObjectMenuProvider>
-        <AgentsCardRow
+        <AgentRow
           sessionId={FIXTURE_SESSION}
           delegation={delegation}
           card={delegationCardOf({ delegation, childAgent: null })}
           name="Post one credit per retry"
           revision={null}
+          position="only"
+          isNotOk={false}
+          waitText="Waiting"
           estimateKey={null}
-          costText={null}
-          isEntering={false}
-          isSettling={false}
+          artifacts={[]}
           onOpen={onOpen}
+          onOpenArtifact={vi.fn()}
         />
       </ObjectMenuProvider>
     </ToastProvider>,

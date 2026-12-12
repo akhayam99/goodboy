@@ -82,9 +82,9 @@ const nodesOf = ({ container }: NodesParams): number =>
 
 const stateOf = ({ container, key }: { readonly container: HTMLElement; readonly key: string }) =>
   container
-    .querySelector(`[data-trace-row="delegation-${key}"]`)
-    ?.querySelector('[data-trace-node]')
-    ?.getAttribute('data-trace-node');
+    .querySelector(`[data-agent-frame="delegation-${key}"]`)
+    ?.querySelector('[data-agent-node]')
+    ?.getAttribute('data-agent-node');
 
 describe('AutoTrace', () => {
   it('draws one node per agent, each with the state of its agent, and the header counts', () => {
@@ -112,11 +112,11 @@ describe('AutoTrace', () => {
       ],
     });
 
-    const waiting = container.querySelector('[data-trace-row="delegation-b"]');
+    const waiting = container.querySelector('[data-agent-frame="delegation-b"]');
     expect(waiting?.querySelector('[data-agents-state]')?.textContent).toMatch(/^Waits for \w+/);
     expect(
       container
-        .querySelector('[data-trace-row="delegation-a"]')
+        .querySelector('[data-agent-frame="delegation-a"]')
         ?.querySelector('[data-agents-state]')?.textContent,
     ).not.toMatch(/^Waits for/);
   });
@@ -150,7 +150,8 @@ describe('AutoTrace', () => {
     screen.getByText('1 of 2 done, 1 failed');
     expect(stateOf({ container, key: 'bad' })).toBe('failed');
     expect(
-      container.querySelector('[data-trace-row="delegation-bad"] [data-agents-state]')?.textContent,
+      container.querySelector('[data-agent-frame="delegation-bad"] [data-agents-state]')
+        ?.textContent,
     ).toContain('Not ok');
   });
 
@@ -164,7 +165,7 @@ describe('AutoTrace', () => {
     });
 
     const planned = container.querySelector('[data-trace-planned="2"]');
-    expect(planned?.querySelector('[data-trace-node]')?.getAttribute('data-trace-node')).toBe(
+    expect(planned?.querySelector('[data-agent-node]')?.getAttribute('data-agent-node')).toBe(
       'queued',
     );
     expect(planned?.textContent).toContain('Second part');

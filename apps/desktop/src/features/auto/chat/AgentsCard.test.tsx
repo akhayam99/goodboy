@@ -8,7 +8,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { EMPTY_DURATION_HISTORY } from '@goodboy/core/estimates';
+import { EMPTY_DURATION_HISTORY, type DurationHistory } from '@goodboy/core/estimates';
 import type { AutoDelegation } from '@goodboy/db';
 import {
   brandId,
@@ -91,22 +91,33 @@ type MountParams = {
   readonly delegations: ReadonlyArray<AutoDelegation>;
   readonly onOpenChild?: (agentId: AgentId) => void;
   readonly spans?: ReadonlyArray<MeasuredTurnSpan>;
+  readonly history?: DurationHistory;
 };
 
 const WORKSPACE = brandId<WorkspaceId>({ value: 'workspace-harborline' });
 
-const aCard = ({ delegations, onOpenChild = vi.fn(), spans = [] }: MountParams) => {
+const aCard = ({
+  delegations,
+  onOpenChild = vi.fn(),
+  spans = [],
+  history = EMPTY_DURATION_HISTORY,
+}: MountParams) => {
   const view = aView({ phase: 'waiting', delegations: [...delegations] });
   useAppStore.setState({
     autoTreeViews: { [FIXTURE_SESSION]: [view] },
     sessionTurnSpans: { [FIXTURE_SESSION]: spans },
-    workspaceDurationHistory: { [WORKSPACE]: EMPTY_DURATION_HISTORY },
+    workspaceDurationHistory: { [WORKSPACE]: history },
   });
   return (
     <ToastProvider>
       <ObjectMenuProvider>
         <WorkTimeProvider sessionId={FIXTURE_SESSION} workspaceId={WORKSPACE}>
-          <AutoTurnCard view={view} delegations={delegations} agents={[]}>
+          <AutoTurnCard
+            sessionId={FIXTURE_SESSION}
+            view={view}
+            delegations={delegations}
+            agents={[]}
+          >
             <AutoDelegationLines
               sessionId={FIXTURE_SESSION}
               view={view}
@@ -125,7 +136,7 @@ const aCard = ({ delegations, onOpenChild = vi.fn(), spans = [] }: MountParams) 
 const show = (params: MountParams) => render(aCard(params));
 
 const firstRow = (): HTMLElement => {
-  const row = document.querySelector<HTMLElement>('[data-agents-row]');
+  const row = document.querySelector<HTMLElement>('[data-agent-frame]');
   if (row === null) {
     throw new Error('The card drew no row.');
   }
@@ -151,7 +162,7 @@ describe('the agents card', () => {
 
     expect(screen.getAllByRole('group', { name: 'Build' })).toHaveLength(1);
     expect(document.querySelectorAll('[data-agents-row]')).toHaveLength(count);
-    expect(document.querySelectorAll('[data-segment]')).toHaveLength(count);
+    expect(document.querySelectorAll('[data-agents-strip]')).toHaveLength(0);
     expect(screen.queryByText(`0 of ${count} done`)).not.toBeNull();
   });
 
@@ -159,13 +170,11 @@ describe('the agents card', () => {
     show({ delegations: runningOf({ count: 1 }) });
 
     const row = firstRow();
-    expect(within(row).queryByRole('img', { name: 'Running' })).not.toBeNull();
+    expect(within(row).queryByText('Running')).not.toBeNull();
     expect(within(row).queryByText('Implementer')).not.toBeNull();
-    const cells = [...(row.querySelector('[data-card-inset]')?.children ?? [])];
-    expect(cells.at(0)?.hasAttribute('data-agents-role')).toBe(true);
+    expect(row.querySelector('[data-agent-node]')?.getAttribute('data-agent-node')).toBe('running');
     const state = row.querySelector('[data-agents-state]');
     expect(state?.getAttribute('data-agents-state')).toBe('running');
-    expect(state?.parentElement?.lastElementChild).toBe(state);
     expect(state?.parentElement?.nextElementSibling?.textContent).toContain('work for impl-0');
   });
 
@@ -185,10 +194,10 @@ describe('the agents card', () => {
 
     expect(screen.queryByText('Totals now round once. 4 files, checks pass.')).not.toBeNull();
     expect(screen.queryByText('1 of 2 done')).not.toBeNull();
-    const segments = [...document.querySelectorAll('[data-segment]')].map((node) =>
-      node.getAttribute('data-segment'),
+    const rings = [...document.querySelectorAll('[data-agent-frame]')].map(
+      (row) => row.querySelector('[data-ring]')?.getAttribute('data-ring') ?? 'none',
     );
-    expect(segments).toEqual(['done', 'running']);
+    expect(rings).toEqual(['none', 'indeterminate']);
   });
 
   it('opens the agent from its row', () => {
@@ -217,7 +226,7 @@ describe('the agents card', () => {
       ],
     });
 
-    expect(screen.queryByText(/^Failed: .*github\.com not reachable/)).not.toBeNull();
+    expect(screen.queryByText(/github\.com not reachable/)).not.toBeNull();
     expect(document.querySelector('[data-agents-row]')?.getAttribute('data-state')).toBe('failed');
   });
 
@@ -229,7 +238,7 @@ describe('the agents card', () => {
     });
 
     const row = firstRow();
-    expect(within(row).queryByRole('img', { name: 'Failed' })).not.toBeNull();
+    expect(row.querySelector('[data-agents-state]')?.textContent).toBe('Failed');
     expect(within(row).queryByText('work for impl')).not.toBeNull();
   });
 });
@@ -271,7 +280,7 @@ describe('the facts of a row', () => {
   it('keeps the cost slot empty when the agent spent nothing yet', () => {
     show({ delegations: runningOf({ count: 1 }) });
 
-    expect(firstRow().querySelector('[data-agents-cost]')?.textContent).toBe('');
+    expect(firstRow().querySelector('[data-agents-cost]')).toBeNull();
   });
 
   it('never prints a raw tag in the line of a row', () => {
@@ -288,7 +297,7 @@ describe('the facts of a row', () => {
     });
 
     expect(firstRow().textContent).not.toMatch(/verdict|<<|not_ok/);
-    expect(screen.queryByText(/^Failed: Lint still red/)).not.toBeNull();
+    expect(screen.queryByText(/^Lint still red/)).not.toBeNull();
   });
 
   it('names the failed check when the agent gave no words', () => {
@@ -309,7 +318,7 @@ describe('the facts of a row', () => {
       ],
     });
 
-    expect(screen.queryByText('Failed: lint failed')).not.toBeNull();
+    expect(screen.queryByText('lint failed')).not.toBeNull();
   });
 });
 
@@ -325,7 +334,13 @@ describe('the Lead line of a card', () => {
     render(
       <ToastProvider>
         <ObjectMenuProvider>
-          <AutoTurnCard view={view} delegations={delegations} agents={[]} leadLines={lines}>
+          <AutoTurnCard
+            sessionId={FIXTURE_SESSION}
+            view={view}
+            delegations={delegations}
+            agents={[]}
+            leadLines={lines}
+          >
             <span />
           </AutoTurnCard>
         </ObjectMenuProvider>
@@ -442,29 +457,26 @@ describe('the left edge of a card', () => {
       },
     });
 
-  const insetOf = ({ selector }: { readonly selector: string }): Element | null =>
-    document.querySelector(selector)?.closest('[data-card-inset]') ?? null;
-
-  it('keeps the pushed row inside the inset the agent rows use', () => {
+  it('draws the head and every row inside one frame, with the rows in one list', () => {
     show({ delegations: [...runningOf({ count: 1 }), pushedOf({ key: 'ship' })] });
 
     expect(screen.queryByText('Pushed ak/ledger-export at abc1234')).not.toBeNull();
-    expect(insetOf({ selector: '[data-publish-mark]' })).not.toBeNull();
-    expect(insetOf({ selector: '[data-agents-role]' })).not.toBeNull();
-    expect(insetOf({ selector: '[data-agents-strip] [data-segment]' })).not.toBeNull();
-    expect(insetOf({ selector: '[data-agents-progress]' })).not.toBeNull();
+    const frame = screen.getByRole('group', { name: 'Build' });
+    expect(frame.querySelector('header')).not.toBeNull();
+    expect(frame.querySelectorAll('ol[aria-label="Delegations"] > li').length).toBeGreaterThan(1);
   });
 
-  it('puts the dot of a pushed row in the cell the agent marks use', () => {
+  it('puts a pushed row in the text column of the agent rows, not under the node column', () => {
     show({ delegations: [...runningOf({ count: 1 }), pushedOf({ key: 'ship' })] });
 
-    const cell = document.querySelector('[data-publish-mark]');
-    const mark = document.querySelector('[data-agents-role]');
-    expect(cell?.hasAttribute('data-card-mark-cell')).toBe(true);
-    expect(mark?.hasAttribute('data-card-mark-cell')).toBe(true);
+    const pushed = document.querySelector('[data-publish-mark]');
+    const frame = pushed?.closest('[data-publish-run]');
+    expect(frame).not.toBeNull();
+    expect(frame?.querySelector('[data-agent-node]')).toBeNull();
+    expect(frame?.parentElement?.getAttribute('aria-label')).toBe('Delegations');
   });
 
-  it('keeps the reply line on the same inset', () => {
+  it('keeps the reply line inside the card frame', () => {
     const delegations = doneOf({ count: 8 });
     const view = aView({ phase: 'waiting', delegations: [...delegations] });
     const reply = {
@@ -475,7 +487,13 @@ describe('the left edge of a card', () => {
     render(
       <ToastProvider>
         <ObjectMenuProvider>
-          <AutoTurnCard view={view} delegations={delegations} agents={[]} replies={[reply]}>
+          <AutoTurnCard
+            sessionId={FIXTURE_SESSION}
+            view={view}
+            delegations={delegations}
+            agents={[]}
+            replies={[reply]}
+          >
             <AutoDelegationLines
               sessionId={FIXTURE_SESSION}
               view={view}
@@ -489,7 +507,8 @@ describe('the left edge of a card', () => {
       </ToastProvider>,
     );
 
-    expect(insetOf({ selector: '[data-card-reply] time' })).not.toBeNull();
+    const card = screen.getByRole('group', { name: 'Build' });
+    expect(card.querySelector('[data-card-reply] time')).not.toBeNull();
   });
 });
 
@@ -529,22 +548,14 @@ describe('which agent did what', () => {
     });
 
   const rowOf = ({ key }: { readonly key: string }): HTMLElement => {
-    const row = document.querySelector<HTMLElement>(`[data-agents-row="delegation-${key}"]`);
+    const row = document.querySelector<HTMLElement>(`[data-agent-frame="delegation-${key}"]`);
     if (row === null) {
       throw new Error(`The card drew no row for ${key}.`);
     }
     return row;
   };
 
-  const segmentOf = ({ key }: { readonly key: string }): HTMLElement => {
-    const segment = document.querySelector<HTMLElement>(`[data-segment-hit="delegation-${key}"]`);
-    if (segment === null) {
-      throw new Error(`The strip drew no segment for ${key}.`);
-    }
-    return segment;
-  };
-
-  it('gives two roles their own hue and icon, shared by the row and its segment', () => {
+  it('gives two roles their own icon', () => {
     show({
       delegations: [
         done({ key: 'impl', role: 'implementer' }),
@@ -553,7 +564,7 @@ describe('which agent did what', () => {
     });
 
     const roleCellOf = ({ key }: { readonly key: string }): HTMLElement => {
-      const cell = rowOf({ key }).querySelector<HTMLElement>('[data-agents-role]');
+      const cell = rowOf({ key }).querySelector<HTMLElement>('[data-agent-node]');
       if (cell === null) {
         throw new Error(`The row of ${key} drew no role mark.`);
       }
@@ -562,11 +573,6 @@ describe('which agent did what', () => {
     const implCell = roleCellOf({ key: 'impl' });
     const fixCell = roleCellOf({ key: 'fix' });
 
-    expect(implCell.getAttribute('data-agents-role')).toBe('implementer');
-    expect(fixCell.getAttribute('data-agents-role')).toBe('ci-fixer');
-    expect(agentKindPalette({ kind: 'implementer' }).fg).not.toBe(
-      agentKindPalette({ kind: 'ci-fixer' }).fg,
-    );
     expect(agentKindPalette({ kind: 'implementer' }).icon).not.toBe(
       agentKindPalette({ kind: 'ci-fixer' }).icon,
     );
@@ -574,15 +580,17 @@ describe('which agent did what', () => {
     expect(implCell.querySelector('svg')?.outerHTML).not.toBe(
       fixCell.querySelector('svg')?.outerHTML,
     );
-    expect(
-      segmentOf({ key: 'impl' }).querySelector('[data-segment]')?.getAttribute('data-hue'),
-    ).toBe(implCell.getAttribute('data-agents-role'));
-    expect(
-      segmentOf({ key: 'fix' }).querySelector('[data-segment]')?.getAttribute('data-hue'),
-    ).toBe(fixCell.getAttribute('data-agents-role'));
   });
 
-  it('lights the segment of a hovered or focused row, and the row of a hovered segment', () => {
+  const lightOf = ({ key }: { readonly key: string }): HTMLElement => {
+    const inner = rowOf({ key }).querySelector<HTMLElement>('[data-agents-row]');
+    if (inner === null) {
+      throw new Error(`The row of ${key} drew no light.`);
+    }
+    return inner;
+  };
+
+  it('lights the row that is hovered or focused, and no other', () => {
     show({
       delegations: [
         done({ key: 'impl', role: 'implementer' }),
@@ -590,27 +598,20 @@ describe('which agent did what', () => {
       ],
     });
 
-    expect(segmentOf({ key: 'impl' }).getAttribute('data-linked')).toBe('false');
+    expect(lightOf({ key: 'impl' }).getAttribute('data-linked')).toBe('false');
 
-    fireEvent.mouseEnter(rowOf({ key: 'impl' }));
+    fireEvent.mouseEnter(lightOf({ key: 'impl' }));
 
-    expect(segmentOf({ key: 'impl' }).getAttribute('data-linked')).toBe('true');
-    expect(segmentOf({ key: 'fix' }).getAttribute('data-linked')).toBe('false');
-    expect(rowOf({ key: 'impl' }).getAttribute('data-linked')).toBe('true');
+    expect(lightOf({ key: 'impl' }).getAttribute('data-linked')).toBe('true');
+    expect(lightOf({ key: 'fix' }).getAttribute('data-linked')).toBe('false');
 
-    fireEvent.mouseLeave(rowOf({ key: 'impl' }));
+    fireEvent.mouseLeave(lightOf({ key: 'impl' }));
 
-    expect(segmentOf({ key: 'impl' }).getAttribute('data-linked')).toBe('false');
+    expect(lightOf({ key: 'impl' }).getAttribute('data-linked')).toBe('false');
 
-    fireEvent.focus(rowOf({ key: 'fix' }));
+    fireEvent.focus(lightOf({ key: 'fix' }));
 
-    expect(segmentOf({ key: 'fix' }).getAttribute('data-linked')).toBe('true');
-
-    fireEvent.blur(rowOf({ key: 'fix' }));
-    fireEvent.mouseEnter(segmentOf({ key: 'impl' }));
-
-    expect(rowOf({ key: 'impl' }).getAttribute('data-linked')).toBe('true');
-    expect(rowOf({ key: 'fix' }).getAttribute('data-linked')).toBe('false');
+    expect(lightOf({ key: 'fix' }).getAttribute('data-linked')).toBe('true');
   });
 
   it('shows the provider and model each agent really ran with, from its run record', () => {
@@ -627,8 +628,8 @@ describe('which agent did what', () => {
 
     const modelOf = ({ key }: { readonly key: string }) =>
       rowOf({ key }).querySelector('[data-agents-model]')?.textContent;
-    expect(modelOf({ key: 'impl' })).toBe('Codex · GPT-5.5');
-    expect(modelOf({ key: 'test' })).toBe('Claude · Sonnet 5.5');
+    expect(modelOf({ key: 'impl' })).toBe('GPT-5.5');
+    expect(modelOf({ key: 'test' })).toBe('Sonnet 5.5');
   });
 
   it('prefers the run record to the routing, and shows the routing before any run exists', () => {
@@ -647,8 +648,8 @@ describe('which agent did what', () => {
 
     const modelOf = ({ key }: { readonly key: string }) =>
       rowOf({ key }).querySelector('[data-agents-model]')?.textContent;
-    expect(modelOf({ key: 'impl' })).toBe('Codex · GPT-5.5');
-    expect(modelOf({ key: 'rev' })).toBe('Codex · GPT-5.5');
+    expect(modelOf({ key: 'impl' })).toBe('GPT-5.5');
+    expect(modelOf({ key: 'rev' })).toBe('GPT-5.5');
   });
 
   it('shows the provider alone when the record has no model', () => {
@@ -695,7 +696,7 @@ describe('which agent did what', () => {
     });
 
     const row = firstRow();
-    expect(within(row).queryByText(/^Failed: .*github\.com not reachable/)).not.toBeNull();
+    expect(within(row).queryByText(/github\.com not reachable/)).not.toBeNull();
     const end = row.querySelector('[data-agents-state]');
     expect(end?.getAttribute('data-agents-state')).toBe('failed');
     expect(end?.textContent).toBe('Failed');
@@ -741,5 +742,181 @@ describe('the motion of the card', () => {
 
     expect(document.querySelector('[class*="animate-fade-in"]')).toBeNull();
     expect(document.querySelector('[class*="animate-mark-pop"]')).toBeNull();
+  });
+});
+
+describe('the ring around the role icon of a row', () => {
+  const MINUTE_MS = 60_000;
+  const CIRCUMFERENCE = 2 * Math.PI * 13;
+  const ROUTING = { provider: 'anthropic', model: 'claude-sonnet-5-5' } as const;
+
+  const ringOf = (): HTMLElement | null =>
+    document.querySelector<HTMLElement>('[data-agent-frame] [data-ring]');
+
+  const historyOf = (): DurationHistory => ({
+    ...EMPTY_DURATION_HISTORY,
+    steps: [4, 6, 8, 10, 12].map((minutes) => ({
+      role: 'implementer',
+      provider: ROUTING.provider,
+      model: ROUTING.model,
+      effort: null,
+      activeMs: minutes * MINUTE_MS,
+      costUsd: 1,
+      endedAtMs: Date.now(),
+    })),
+    orchestratedRuns: [],
+  });
+
+  const spanOf = (): MeasuredTurnSpan => ({
+    agentId: brandId<AgentId>({ value: 'agent-impl' }),
+    parentAgentId: null,
+    agentStatus: null,
+    workflowRunId: null,
+    isOrchestratedRunDone: false,
+    stepRole: 'implementer',
+    provider: ROUTING.provider,
+    model: ROUTING.model,
+    effort: null,
+    startedAtMs: Date.now() - 20 * MINUTE_MS,
+    endedAtMs: Date.now() - 18 * MINUTE_MS,
+    endReason: 'succeeded',
+    costUsd: null,
+    touchedMountIds: null,
+  });
+
+  it('fills a determinate ring with the share of the expected time a running agent used', () => {
+    show({
+      delegations: [
+        aDelegation({ key: 'impl', role: 'implementer', state: 'running', routing: ROUTING }),
+      ],
+      spans: [spanOf()],
+      history: historyOf(),
+    });
+
+    const ring = ringOf();
+    const share = Number(
+      ring?.querySelector('[data-ring-arc]')?.getAttribute('stroke-dasharray')?.split(' ')[0],
+    );
+    expect(ring?.getAttribute('data-ring')).toBe('determinate');
+    expect(ring?.getAttribute('data-tone')).toBe('neutral');
+    expect(share).toBeGreaterThan(0);
+    expect(share).toBeLessThan(CIRCUMFERENCE);
+  });
+
+  it('turns a short arc when a running agent has no estimate', () => {
+    show({ delegations: runningOf({ count: 1 }) });
+
+    expect(ringOf()?.getAttribute('data-ring')).toBe('indeterminate');
+  });
+
+  it('draws a full warning ring when the agent needs you', () => {
+    show({ delegations: [aDelegation({ key: 'impl', role: 'implementer', state: 'paused' })] });
+
+    expect(document.querySelector('[data-agents-row]')?.getAttribute('data-state')).toBe(
+      'needsYou',
+    );
+    expect(ringOf()?.getAttribute('data-tone')).toBe('warning');
+    expect(ringOf()?.querySelector('[data-ring-arc]')?.getAttribute('stroke-dasharray')).toBe(
+      `${CIRCUMFERENCE} ${CIRCUMFERENCE}`,
+    );
+  });
+
+  it('draws a full danger ring when the agent failed', () => {
+    show({
+      delegations: [
+        specOf({ key: 'impl', role: 'implementer', state: 'settled', outcome: 'failed' }),
+      ],
+    });
+
+    expect(ringOf()?.getAttribute('data-tone')).toBe('danger');
+    expect(ringOf()?.querySelector('[data-ring-arc]')?.getAttribute('stroke-dasharray')).toBe(
+      `${CIRCUMFERENCE} ${CIRCUMFERENCE}`,
+    );
+  });
+
+  it('draws no ring around a done, stopped or queued agent', () => {
+    show({
+      delegations: [
+        ...doneOf({ count: 1 }),
+        specOf({ key: 'stop', role: 'tester', state: 'settled', outcome: 'stopped' }),
+        aDelegation({ key: 'wait', role: 'reviewer', state: 'accepted' }),
+      ],
+    });
+
+    expect(document.querySelectorAll('[data-agents-row]')).toHaveLength(3);
+    expect(ringOf()).toBeNull();
+  });
+
+  it('keeps the arc of an agent with no estimate still under reduced motion', () => {
+    stubReducedMotion({ isReduced: true });
+    show({ delegations: runningOf({ count: 1 }) });
+
+    expect(ringOf()?.querySelector('[data-ring-arc]')).not.toBeNull();
+    expect(ringOf()?.querySelector('animateTransform')).toBeNull();
+  });
+});
+
+describe('the providers of the card head', () => {
+  it('shows each provider once, as a glyph next to the agent count', () => {
+    show({
+      delegations: [
+        aDelegation({
+          key: 'a',
+          role: 'implementer',
+          state: 'running',
+          routing: { provider: 'codex', model: 'gpt-5.5' },
+        }),
+        aDelegation({
+          key: 'b',
+          role: 'reviewer',
+          state: 'running',
+          routing: { provider: 'codex', model: 'gpt-5.5' },
+        }),
+        aDelegation({
+          key: 'c',
+          role: 'tester',
+          state: 'running',
+          routing: { provider: 'anthropic', model: 'claude-sonnet-5-5' },
+        }),
+      ],
+    });
+
+    const providers = [...document.querySelectorAll('[data-agents-providers] [data-provider]')].map(
+      (node) => node.getAttribute('data-provider'),
+    );
+    expect(providers).toEqual(['codex', 'anthropic']);
+  });
+
+  it('draws no providers when no agent has one recorded', () => {
+    show({
+      delegations: [
+        aDelegation({
+          key: 'a',
+          role: 'implementer',
+          state: 'running',
+          routing: { provider: null, model: null },
+        }),
+      ],
+    });
+
+    expect(document.querySelector('[data-agents-providers]')).toBeNull();
+  });
+
+  it('puts the glyph of the provider before the model on its row', () => {
+    show({
+      delegations: [
+        aDelegation({
+          key: 'a',
+          role: 'implementer',
+          state: 'running',
+          routing: { provider: 'codex', model: 'gpt-5.5' },
+        }),
+      ],
+    });
+
+    const group = firstRow().querySelector('[data-agents-provider]');
+    expect(group?.getAttribute('data-agents-provider')).toBe('codex');
+    expect(group?.querySelector('svg')).not.toBeNull();
+    expect(group?.lastElementChild?.hasAttribute('data-agents-model')).toBe(true);
   });
 });

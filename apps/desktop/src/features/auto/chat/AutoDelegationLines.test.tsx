@@ -71,7 +71,7 @@ describe('AutoDelegationLines', () => {
     expect(within(line).getByText('Implementer')).toBeDefined();
     expect(within(line).getByText('work for impl')).toBeDefined();
     expect(within(line).queryByText(/Reserved up to/)).toBeNull();
-    within(line).getByRole('img', { name: 'Running' });
+    within(line).getByText('Running');
     fireEvent.click(within(line).getByRole('button', { name: /^Open / }));
     expect(onOpenChild).toHaveBeenCalledWith('agent-impl');
   });

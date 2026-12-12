@@ -26,7 +26,7 @@ describe('UsageGauge', () => {
       </UsageGauge>,
     );
 
-    const arc = container.querySelector('[data-usage-arc]');
+    const arc = container.querySelector('[data-ring-arc]');
     expect(arc?.getAttribute('stroke-dasharray')).toBe(`${0.5 * CIRCUMFERENCE} ${CIRCUMFERENCE}`);
   });
 
@@ -37,7 +37,7 @@ describe('UsageGauge', () => {
       </UsageGauge>,
     );
 
-    expect(container.querySelector('[data-usage-arc]')).toBeNull();
+    expect(container.querySelector('[data-ring-arc]')).toBeNull();
     expect(screen.getByRole('img').getAttribute('data-usage-ring')).toBe('empty');
   });
 
@@ -48,7 +48,7 @@ describe('UsageGauge', () => {
       </UsageGauge>,
     );
 
-    expect(container.querySelector('[data-usage-arc]')?.getAttribute('stroke-dasharray')).toBe(
+    expect(container.querySelector('[data-ring-arc]')?.getAttribute('stroke-dasharray')).toBe(
       `${CIRCUMFERENCE} ${CIRCUMFERENCE}`,
     );
   });
