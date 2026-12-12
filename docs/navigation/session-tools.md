@@ -161,6 +161,11 @@ through `buildSessionScripts`, so saved and manifest scripts show together.
   runs, **/** focuses the search, **P** pins, **X** stops, **R** runs. **Run all
   services** starts the services of the group that are not running. **Save a
   command** opens the inline `ScriptEditor`.
+- A saved command carries a `⋯` (`RunMenuRowMenu`) with **Edit command**, which
+  opens the same editor on its name and body (`saveScript` with its id), and **Delete
+  command**, which asks first. The row leaves the list only after `deleteScript`
+  succeeded; a failure keeps the row and shows a toast with **Retry** that deletes
+  the same command of the same workspace. Manifest scripts have no `⋯`.
 - **Run** goes through `startScriptRun`: it opens a shell in the mount's worktree,
   types the command, and records the run in `recordTerminalScriptRun`. A command
   typed by hand is recorded too (`typedCommandTrackerOf`).

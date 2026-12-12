@@ -19,6 +19,8 @@ type Props = {
   readonly onRun: (params: RowParams) => void;
   readonly onStop: (params: RowParams) => void;
   readonly onPin: (params: RowParams) => void;
+  readonly onEdit: (params: RowParams) => void;
+  readonly onDelete: (params: RowParams) => void;
   readonly onRunAll: () => void;
   readonly onStartEnded: () => void;
   readonly onDismissEnded: () => void;
@@ -95,6 +97,8 @@ export const RunMenuPanel = ({
   onRun,
   onStop,
   onPin,
+  onEdit,
+  onDelete,
   onRunAll,
   onStartEnded,
   onDismissEnded,
@@ -228,6 +232,8 @@ export const RunMenuPanel = ({
             onRun={onRun}
             onStop={onStop}
             onPin={onPin}
+            onEdit={onEdit}
+            onDelete={onDelete}
             onOpenPort={onOpenPort}
           />
         ))}

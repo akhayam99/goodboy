@@ -1,5 +1,11 @@
 // @vitest-environment happy-dom
 
+const scriptDb = vi.hoisted(() => ({
+  list: vi.fn(),
+  upsert: vi.fn(),
+  remove: vi.fn(),
+}));
+
 vi.mock('@tauri-apps/api/core', async () =>
   (await import('../../../../store/storyHarness')).tauriCoreModuleMock(),
 );
@@ -10,6 +16,9 @@ vi.mock('@goodboy/db', async () =>
   (await import('../../../../store/storyHarness')).dbModuleMock({
     listNudgeEvents: async () => [],
     listArtifactComments: async () => [],
+    listProjectScripts: scriptDb.list,
+    upsertProjectScript: scriptDb.upsert,
+    deleteProjectScript: scriptDb.remove,
   }),
 );
 vi.mock('../../../../shared/platform', () => ({ currentPlatform: () => 'darwin' }));
@@ -21,7 +30,7 @@ vi.mock('../../../../shared/components/GenericTerminalPanel/LazyGenericTerminalP
 }));
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import {
   brandId,
   type IsoDateTime,
@@ -91,6 +100,9 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
+  scriptDb.list.mockReset().mockResolvedValue([savedScript]);
+  scriptDb.upsert.mockReset().mockResolvedValue(undefined);
+  scriptDb.remove.mockReset().mockResolvedValue(undefined);
   stubStoryInvoke({
     terminal_open: null,
     terminal_write: null,
@@ -257,5 +269,69 @@ describe('the Run menu', () => {
     });
 
     expect(await screen.findAllByRole('dialog', { name: 'Run a script' })).toHaveLength(1);
+  });
+});
+
+describe('the saved commands of the Run menu', () => {
+  const openRowMenu = async () => {
+    await openMenu();
+    fireEvent.click(screen.getByRole('button', { name: 'More actions for copy env' }));
+  };
+
+  it('offers Edit and Delete on a saved command and on nothing else', async () => {
+    await openMenu();
+
+    expect(screen.getAllByRole('button', { name: /^More actions for / })).toHaveLength(1);
+    expect(screen.getByRole('button', { name: 'More actions for copy env' })).toBeDefined();
+  });
+
+  it('edits a saved command in place and keeps its id', async () => {
+    await openRowMenu();
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Edit command/ }));
+
+    const editor = await screen.findByRole('region', { name: 'Edit a command' });
+    const name = within(editor).getByRole('textbox', { name: 'Script name' });
+    expect((name as HTMLInputElement).value).toBe('copy env');
+    fireEvent.change(name, { target: { value: 'copy env file' } });
+    fireEvent.click(within(editor).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(scriptDb.upsert).toHaveBeenCalledTimes(1));
+    expect(scriptDb.upsert.mock.calls[0]?.[0]).toMatchObject({
+      script: { id: savedScript.id, projectId: paymentsApi.id, name: 'copy env file' },
+    });
+  });
+
+  it('deletes a saved command after the confirm and drops its row', async () => {
+    await openRowMenu();
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Delete command/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete command' }));
+
+    await waitFor(() => expect(scriptDb.remove).toHaveBeenCalledTimes(1));
+    expect(scriptDb.remove.mock.calls[0]?.[0]).toMatchObject({ scriptId: savedScript.id });
+    await waitFor(() => expect(store.getState().projectScripts[harborline.id]).toEqual([]));
+  });
+
+  it('keeps the command and says so when the delete fails', async () => {
+    scriptDb.remove.mockRejectedValueOnce(new Error('database is locked'));
+    await openRowMenu();
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Delete command/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete command' }));
+
+    expect(await screen.findByText("Couldn't delete copy env")).toBeDefined();
+    expect(store.getState().projectScripts[harborline.id]).toEqual([savedScript]);
+  });
+
+  it('deletes on Retry once the write works again', async () => {
+    scriptDb.remove.mockRejectedValueOnce(new Error('database is locked'));
+    await openRowMenu();
+    fireEvent.click(await screen.findByRole('menuitem', { name: /Delete command/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Delete command' }));
+    await screen.findByText("Couldn't delete copy env");
+
+    fireEvent.click(screen.getByRole('button', { name: 'Retry' }));
+
+    await waitFor(() => expect(scriptDb.remove).toHaveBeenCalledTimes(2));
+    expect(scriptDb.remove.mock.calls[1]?.[0]).toMatchObject({ scriptId: savedScript.id });
+    await waitFor(() => expect(store.getState().projectScripts[harborline.id]).toEqual([]));
   });
 });

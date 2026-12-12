@@ -5,6 +5,7 @@ import { ownBrowserClickWord } from '../../../browser/ownBrowserClickWord';
 import { joinFacts } from '../../../../shared/utils/joinFacts';
 import type { RunMenuRow as Row } from '../../runMenuGroupsOf';
 import { RunMenuGlyph } from './RunMenuGlyph';
+import { RunMenuRowMenu } from './RunMenuRowMenu';
 
 type Props = {
   readonly row: Row;
@@ -14,6 +15,8 @@ type Props = {
   readonly onRun: () => void;
   readonly onStop: () => void;
   readonly onPin: () => void;
+  readonly onEdit: () => void;
+  readonly onDelete: () => void;
   readonly onOpenPort: (event: MouseEvent<HTMLElement>) => void;
 };
 
@@ -25,6 +28,8 @@ export const RunMenuRow = ({
   onRun,
   onStop,
   onPin,
+  onEdit,
+  onDelete,
   onOpenPort,
 }: Props) => {
   const { script, lastRun, isPinned } = row;
@@ -104,6 +109,9 @@ export const RunMenuRow = ({
           aria-pressed={isPinned}
           onClick={onPin}
         />
+        {script.kind === 'saved' && script.savedId !== null ? (
+          <RunMenuRowMenu name={script.name} onEdit={onEdit} onDelete={onDelete} />
+        ) : null}
       </span>
     </div>
   );

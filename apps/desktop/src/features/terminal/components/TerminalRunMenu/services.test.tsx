@@ -262,12 +262,14 @@ describe('the Run menu without a session', () => {
 
   it('draws nothing for a folder that is no project of the workspace', () => {
     render(
-      <TerminalRunMenu
-        sessionId={null}
-        workspaceId={harborline.id}
-        worktreePath="/elsewhere"
-        projectName={paymentsApi.name}
-      />,
+      <ToastProvider>
+        <TerminalRunMenu
+          sessionId={null}
+          workspaceId={harborline.id}
+          worktreePath="/elsewhere"
+          projectName={paymentsApi.name}
+        />
+      </ToastProvider>,
     );
 
     expect(screen.queryByRole('button', { name: 'Run a script' })).toBeNull();

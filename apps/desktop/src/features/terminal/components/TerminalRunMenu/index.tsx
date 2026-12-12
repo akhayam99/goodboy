@@ -6,11 +6,13 @@ import {
   ICON_SIZE,
   POPOVER_WIDTH_CLASS,
   POPOVER_WIDTH_PX,
+  formatError,
   useDropdown,
 } from '@goodboy/ui';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import type { MouseEvent } from 'react';
 import { dispatchWindowEvent } from '../../../../shared/lib/dispatchWindowEvent';
+import { useToast } from '../../../../shared/components/Toast';
 import { useAppStore } from '../../../../store';
 import { projectById } from '../../../../store/slices/projects/projectIndex';
 import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecovery';
@@ -23,7 +25,7 @@ import { startScriptRun } from '../../startScriptRun';
 import { startWorkspaceScriptRun } from '../../startWorkspaceScriptRun';
 import { stopTerminalRun } from '../../stopTerminalRun';
 import { RunMenuPanel } from './RunMenuPanel';
-import { SaveCommand } from './SaveCommand';
+import { SaveCommand, type CommandDraft } from './SaveCommand';
 import { useRunMenuGroups } from './useRunMenuGroups';
 
 type RowParams = {
@@ -53,7 +55,9 @@ export const TerminalRunMenu = ({ sessionId, workspaceId, worktreePath, projectN
     openEvent: RUN_MENU_EVENT,
   });
   const [query, setQuery] = useState('');
-  const [isSaving, setIsSaving] = useState(false);
+  const [editing, setEditing] = useState<CommandDraft | null>(null);
+  const deleteScript = useAppStore((state) => state.deleteScript);
+  const { showToast } = useToast();
   const projects = useAppStore((state) => state.projects);
   const toggleScriptPin = useAppStore((state) => state.toggleScriptPin);
   const dismissEndedScripts = useAppStore((state) => state.dismissEndedScripts);
@@ -80,7 +84,7 @@ export const TerminalRunMenu = ({ sessionId, workspaceId, worktreePath, projectN
   useEffect(() => {
     if (!dropdown.open) {
       setQuery('');
-      setIsSaving(false);
+      setEditing(null);
     }
   }, [dropdown.open]);
 
@@ -151,6 +155,29 @@ export const TerminalRunMenu = ({ sessionId, workspaceId, worktreePath, projectN
     );
   };
 
+  const edit = ({ row }: RowParams): void => {
+    const { savedId, name, body } = row.script;
+    if (savedId !== null) {
+      setEditing({ id: savedId, name, body });
+    }
+  };
+
+  const remove = ({ row }: RowParams): void => {
+    const { savedId, name } = row.script;
+    if (savedId === null) {
+      return;
+    }
+    deleteScript(savedId, workspaceId).catch((failure: unknown) =>
+      showToast({
+        kind: 'warning',
+        title: `Couldn't delete ${name}`,
+        message: `${formatError(failure)} The command is still saved.`,
+        persist: true,
+        action: { label: 'Retry', onClick: () => remove({ row }) },
+      }),
+    );
+  };
+
   const runAll = (): void => {
     for (const row of services) {
       if (row.lastRun?.glyph !== 'running') {
@@ -206,13 +233,14 @@ export const TerminalRunMenu = ({ sessionId, workspaceId, worktreePath, projectN
         </Button>
       }
     >
-      {isSaving && project !== undefined ? (
+      {editing !== null && project !== undefined ? (
         <div className="p-default">
           <SaveCommand
             workspaceId={workspaceId}
             project={project}
-            onSaved={() => setIsSaving(false)}
-            onCancel={() => setIsSaving(false)}
+            draft={editing}
+            onSaved={() => setEditing(null)}
+            onCancel={() => setEditing(null)}
           />
         </div>
       ) : (
@@ -232,12 +260,14 @@ export const TerminalRunMenu = ({ sessionId, workspaceId, worktreePath, projectN
           }}
           onStop={stop}
           onPin={pin}
+          onEdit={edit}
+          onDelete={remove}
           endedCount={endedServices.length}
           onStartEnded={startEnded}
           onDismissEnded={dismissEnded}
           onOpenPort={openPort}
           onRunAll={runAll}
-          onSave={() => setIsSaving(true)}
+          onSave={() => setEditing({ id: null, name: '', body: '' })}
         />
       )}
     </AnchoredPopover>
