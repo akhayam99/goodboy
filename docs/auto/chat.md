@@ -103,9 +103,9 @@ Every agent the Lead starts in one turn is one agents card (`AutoTurnCard`, head
 `autoCardHeadOf`). It shares its frame (`AgentsCardFrame`), its head
 (`AgentsCardHeader`) and its row (`AgentRow`, `AgentRowFrame`, `AgentRowNode`)
 with the trace below, so the two cannot drift. The head says the noun of the
-work (**Plan**, **Build**, **Review**), the agent count with
-`agentsCardProgressOf` (**3 agents · 2 of 3 done**), the provider glyphs of the
-agents, once each (`AgentsCardProviders`), the active time and cost of the card
+work (**Plan**, **Build**, **Review**), the agent count, the provider glyphs of
+the agents, once each (`AgentsCardProviders`), then the progress with
+`agentsCardProgressOf` (**3 agents**, glyphs, **2 of 3 done**), the active time and cost of the card
 (`useAgentsTotal`) and, when several agents run, the word of the loudest child.
 There is no strip: progress lives on each agent's node.
 
@@ -115,7 +115,9 @@ There is no strip: progress lives on each agent's node.
   `agentModelOf`), then the state word, the clock and the cost. Line 2 is the
   task and line 3 the result, the reason or the ask (`agentRowFactOf`, at most
   two lines). A row opens its agent and keeps its menu, and the cost stays empty
-  until it is at least a cent.
+  until it is at least a cent. One soft surface with 8px inside covers the whole
+  row, node included, inset from the card border; hover and the linked row paint
+  it once.
 - The ring (`agentRingOf`, the `Ring` primitive of `packages/ui`) replaces the
   border of the node: a running agent with an estimate fills it with its time over
   the expected time (`agentRunFractionOf`, the number the clock shows, never past

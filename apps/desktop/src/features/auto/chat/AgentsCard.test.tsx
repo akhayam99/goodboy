@@ -590,6 +590,22 @@ describe('which agent did what', () => {
     return inner;
   };
 
+  it('draws one press surface per agent that holds the role mark and the text', () => {
+    show({
+      delegations: [
+        done({ key: 'impl', role: 'implementer' }),
+        done({ key: 'fix', role: 'ci-fixer' }),
+      ],
+    });
+
+    const surfaces = rowOf({ key: 'impl' }).querySelectorAll('[data-row]');
+    expect(surfaces).toHaveLength(1);
+    const surface = surfaces[0];
+    expect(surface?.querySelector('[data-agent-node]')).not.toBeNull();
+    expect(surface?.querySelector('[data-agents-state]')).not.toBeNull();
+    expect(surface?.querySelectorAll('button[aria-label^="Open "]')).toHaveLength(1);
+  });
+
   it('lights the row that is hovered or focused, and no other', () => {
     show({
       delegations: [
