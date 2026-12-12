@@ -17,9 +17,7 @@ describe('COPILOT_CATALOG', () => {
         'claude-fable-5.1',
         'claude-haiku-4.5',
         'claude-haiku-5.5',
-        'claude-opus-4.8',
         'claude-opus-5.5',
-        'claude-sonnet-4.6',
         'claude-sonnet-5',
         'claude-sonnet-5.5',
         'gemini-3.8-flash',
@@ -36,8 +34,6 @@ describe('COPILOT_CATALOG', () => {
         'gpt-6.2-astra',
         'gpt-6.2-sol',
         'grok-4.5',
-        'grok-4.6',
-        'grok-4.7',
         'kimi-k3',
       ].sort(),
     );

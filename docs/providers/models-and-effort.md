@@ -153,10 +153,9 @@ high: the CLI accepts `xhigh` and `max` but publishes no per-model list. Haiku
 the one limit read from a real run. The Sol models are `mid`, at the price of
 Sonnet 5.5. GitHub's plan table leaves them, GPT-6.2 Astra, GPT-6 Astra and Opus
 5.5 out of Copilot Pro, so GPT-6.1 Terra shares the Sol weight and comes first in
-the array: it is the `mid` tier pick. Sonnet 4.6 and Opus 4.8 are `legacy`:
-GitHub retired them and only annual plans keep them. A `minCliVersion` is the
-changelog release that added the model; Grok 4.6 and 4.7 carry none because the
-changelog names no first release.
+the array: it is the `mid` tier pick. A model GitHub retired is not added. A
+`minCliVersion` is the changelog release that added the model, and a model whose
+first release the changelog does not name stays out (Grok 4.6 and 4.7).
 
 ## Prices
 

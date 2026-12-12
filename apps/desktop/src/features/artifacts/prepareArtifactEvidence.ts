@@ -1,10 +1,9 @@
 import { runsForWorkflowRun } from '@goodboy/core/workflows';
 import type { AgentId, IsoDateTime, MountId, Session, WorkflowRunId } from '@goodboy/types';
 import type { AppStore } from '../../store/store';
-import { buildReportContext, type ReportScoutEvidence } from '../reports/buildReportContext';
+import type { ReportScoutEvidence } from '../reports/buildReportContext';
 import { collectReportDiffEvidence } from '../reports/collectReportDiffEvidence';
 import type { ReportType } from '../reports/reportTypes';
-import { buildWireframeContext } from '../wireframes/buildWireframeContext';
 import type { DesignEvidence } from '../wireframes/collectDesignProfile';
 import { collectWireframeDesignProfile } from '../wireframes/collectWireframeDesignProfile';
 import { describeDesignProfile } from '../wireframes/describeDesignProfile';
@@ -64,6 +63,7 @@ export const prepareArtifactEvidence = async ({
   const goal = sessionGoalText({ slots, session });
   if (choice.kind === 'report') {
     const diff = await collectReportDiffEvidence({ state, sessionId, mountIds });
+    const { buildReportContext } = await import('../reports/buildReportContext');
     const context = buildReportContext({
       reportType: choice.reportType,
       brief,
@@ -110,6 +110,7 @@ export const prepareArtifactEvidence = async ({
     choice.fidelity === 'high'
       ? await collectWireframeDesignProfile({ state, sessionId, mountIds })
       : { source: 'none' };
+  const { buildWireframeContext } = await import('../wireframes/buildWireframeContext');
   const context = buildWireframeContext({
     fidelity: choice.fidelity,
     target: choice.target,

@@ -18,10 +18,10 @@ describe('newestModelKeys', () => {
     const newest = LEAD_PROVIDERS.map((provider) => newestModelKeys({ provider }).length);
     const total = LEAD_PROVIDERS.map((provider) => MODEL_CATALOGS[provider].length);
     expect(newest).toEqual([4, 4, 21, 3, 15]);
-    expect(total).toEqual([13, 12, 34, 6, 27]);
+    expect(total).toEqual([13, 12, 34, 6, 23]);
     const on = newest.reduce((sum, count) => sum + count, 0);
     const all = total.reduce((sum, count) => sum + count, 0);
-    expect([on, all - on]).toEqual([47, 45]);
+    expect([on, all - on]).toEqual([47, 41]);
   });
 
   it('names Fable 5.2, Opus 5.5, Sonnet 5.5 and Haiku 5.5 on Claude, and no older version', () => {
