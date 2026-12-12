@@ -184,7 +184,7 @@ export const WorkflowsPanel = ({ workspaceId }: Props) => {
         scroll="body"
         title={LEAD_AND_WORKFLOWS}
         actions={actions}
-        guide={<PageGuideButton place="workflows" />}
+        guide={<PageGuideButton />}
         tabs={tabs}
       >
         {list}

@@ -8,6 +8,7 @@ import { ShellRailContext } from '../shellRailContext';
 import { StudioSlotContext } from '../studioSlotContext';
 import { useResizableWidth } from '../useResizableWidth';
 import { SplitHandle } from './SplitHandle';
+import { SHEET_CLASSES } from '../sheet';
 import {
   SIDEBAR_WIDTH_MAX_PX,
   SIDEBAR_WIDTH_MIN_PX,
@@ -32,6 +33,7 @@ export type AppShellProps = {
   readonly studio?: ReactNode;
   readonly isDockInStudio?: boolean;
   readonly rightRail?: ReactNode;
+  readonly help?: ReactNode;
   readonly isDrawerParked?: boolean;
   readonly className?: string;
 };
@@ -84,12 +86,14 @@ export const AppShell = ({
   studio,
   isDockInStudio = false,
   rightRail,
+  help,
   isDrawerParked,
   className,
 }: AppShellProps) => {
   const hasFooter = footer != null;
   const hasLeftRail = leftRail != null;
   const isStudioShown = studio != null;
+  const isHelpShown = help != null;
   const isDockHosted = isStudioShown && isDockInStudio;
 
   const sidebar = useResizableWidth<HTMLDivElement>({
@@ -127,7 +131,11 @@ export const AppShell = ({
           </aside>
         ) : null}
         <main
-          className={cn('flex min-h-0 min-w-0 flex-col', hasLeftRail && 'pr-tight')}
+          className={cn(
+            'flex min-h-0 min-w-0 flex-row',
+            isHelpShown && 'gap-tight',
+            hasLeftRail && 'pr-tight',
+          )}
           style={{ gridArea: 'main' }}
         >
           <DrawerColumn
@@ -171,11 +179,23 @@ export const AppShell = ({
             isParked={isDrawerParked ?? isStudioShown}
             frame="sheet"
             sheetEdge={hasLeftRail ? 'wrapped' : 'flush'}
-            hasRightInset={hasLeftRail}
+            hasRightInset={hasLeftRail || isHelpShown}
             className={STUDIO_SHEET_OWNED}
             ariaLabel="Side panel"
             resizeLabel="Resize side panel"
           />
+          {isHelpShown ? (
+            <aside
+              aria-label="Help"
+              data-container="help"
+              className={cn(
+                'flex min-h-0 w-96 shrink-0 flex-col overflow-hidden bg-background',
+                SHEET_CLASSES.pushed,
+              )}
+            >
+              {help}
+            </aside>
+          ) : null}
         </main>
         {hasFooter ? (
           <div className="shrink-0" style={{ gridArea: 'footer' }}>

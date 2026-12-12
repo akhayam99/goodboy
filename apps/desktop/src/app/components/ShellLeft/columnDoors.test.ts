@@ -76,7 +76,6 @@ describe('the column doors', () => {
       openImpact: vi.fn(),
       openSettings: vi.fn(),
       openChangelog: vi.fn(),
-      openGuide: vi.fn(),
     };
     openColumnDoor({ id: 'calendar', actions });
 

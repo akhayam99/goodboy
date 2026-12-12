@@ -452,7 +452,6 @@ describe('the sidebar a 0.39 build saved', () => {
             openImpact: noop,
             openSettings: noop,
             openChangelog: noop,
-            openGuide: noop,
           },
         }),
         main: createElement('div'),

@@ -401,6 +401,8 @@ header-agent
 header-artifact-details
 header-branch-push-confirm
 header-overview-overflow
+help-panel-open
+help-shortcuts-wide
 hero-browser-pick
 hero-diff
 home-busy

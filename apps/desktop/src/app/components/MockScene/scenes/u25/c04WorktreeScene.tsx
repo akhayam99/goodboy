@@ -39,7 +39,6 @@ const ACTIONS: ColumnActions = {
   openImpact: noop,
   openSettings: noop,
   openChangelog: noop,
-  openGuide: noop,
 };
 
 const LEDGER_PROJECT_ID = brandedId<ProjectId>({ value: 'mock-c04-project-ledger-core' });

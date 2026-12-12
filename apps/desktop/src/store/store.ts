@@ -158,6 +158,8 @@ import { updaterInitialState } from './slices/updater/state';
 import { createChangelogSlice } from './slices/changelog';
 import { changelogInitialState } from './slices/changelog/state';
 import { createBugReportDraftSlice } from './slices/bugReportDraft';
+import { createHelpSlice } from './slices/help';
+import { helpInitialState } from './slices/help/state';
 import { createSessionDraftSlice } from './slices/sessionDraft';
 import { createContextDrawerSlice } from './slices/contextDrawer';
 import { contextDrawerInitialState } from './slices/contextDrawer/state';
@@ -268,6 +270,7 @@ export type AppStore = AppState &
   ReturnType<typeof createUpdaterSlice> &
   ReturnType<typeof createChangelogSlice> &
   ReturnType<typeof createBugReportDraftSlice> &
+  ReturnType<typeof createHelpSlice> &
   ReturnType<typeof createSessionDraftSlice> &
   ReturnType<typeof createContextDrawerSlice> &
   ReturnType<typeof createContextItemsSlice> &
@@ -356,6 +359,7 @@ const initialState: AppState = {
   ...updaterInitialState,
   ...changelogInitialState,
   ...bugReportDraftInitialState,
+  ...helpInitialState,
   ...sessionDraftInitialState,
   ...homeInitialState,
   ...contextDrawerInitialState,
@@ -584,6 +588,7 @@ const appStoreApi = createStore<AppStore>((set, get) => ({
   ...createUpdaterSlice({ set, get }),
   ...createChangelogSlice({ set, get }),
   ...createBugReportDraftSlice({ set, get }),
+  ...createHelpSlice({ set, get }),
   ...createSessionDraftSlice({ set, get }),
   ...createContextDrawerSlice({ set, get }),
   ...createContextItemsSlice({ set, get }),

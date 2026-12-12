@@ -39,7 +39,7 @@ export const SessionsHeader = ({
               onClearFilters={onClearFilters}
             />
           }
-          guide={<PageGuideButton place="board" />}
+          guide={<PageGuideButton />}
         />
       ) : null
     }

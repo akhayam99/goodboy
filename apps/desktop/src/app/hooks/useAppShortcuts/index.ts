@@ -192,6 +192,7 @@ export const useAppShortcuts = ({
 
   useShortcut('settings.open', openSettings);
   useShortcut('settings.shortcuts', openShortcutHelp);
+  useShortcut('help.toggle', () => useAppStore.getState().toggleHelp());
   useShortcut('palette.open', () => openPalette());
   useFindShortcut({ onUnclaimed: openViewFind });
   useShortcut('search.open', () => openPalette({ mode: 'search' }));

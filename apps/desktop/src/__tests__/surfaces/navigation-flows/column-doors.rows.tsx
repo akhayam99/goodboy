@@ -49,6 +49,11 @@ const doorIn = (name: string): HTMLElement => {
   return door as HTMLElement;
 };
 
+const openHelpPanel = async (): Promise<void> => {
+  await click(doorIn('board'));
+  await clickButton(/^Help/);
+};
+
 const DOOR_ORDER: ReadonlyArray<string> = ['board', 'inbox', 'chat', 'connections'];
 
 const railTool = (name: 'terminal' | 'browser' | 'monitoring'): HTMLElement => {
@@ -411,12 +416,12 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
     ),
   },
   {
-    name: "rail: the profile row opens a menu with What's new",
+    name: "help: the Help panel opens What's new",
     covers: ['openChangelog', 'studio:changelog'],
     door: 'visible',
     open: async () => {
-      await click(doorIn('profile'));
-      await click(await screen.findByRole('menuitem', { name: /^What's new/ }));
+      await openHelpPanel();
+      await clickButton(/^What's new/);
     },
     lands: both(
       () => studio('Help'),
@@ -438,27 +443,27 @@ export const COLUMN_DOOR_ROWS: ReadonlyArray<Row> = [
   },
   {
     name: 'palette: the Guide opens from the palette',
-    covers: ['openGuide', 'studio:guide'],
+    covers: ['studio:guide'],
     door: 'palette',
     open: () => openPalette(/^Guide/),
     lands: () => studio('Help'),
   },
   {
-    name: 'rail: the profile row opens a menu with the Guide',
-    covers: ['openGuide', 'studio:guide'],
+    name: 'help: the Help panel opens the full Guide',
+    covers: ['studio:guide'],
     door: 'visible',
     open: async () => {
-      await click(doorIn('profile'));
-      await click(await screen.findByRole('menuitem', { name: /^Guide/ }));
+      await openHelpPanel();
+      await clickButton(/^Open the full guide/);
     },
     lands: () => studio('Help'),
   },
   {
-    name: 'column: Report a bug in the profile menu opens the sheet',
+    name: 'column: Report a bug in the Help panel opens the sheet',
     covers: ['column:report'],
     open: async () => {
-      await click(doorIn('profile'));
-      await click(await screen.findByRole('menuitem', { name: /^Report a bug/ }));
+      await openHelpPanel();
+      await clickButton(/^Report a bug/);
     },
     lands: () => visible('dialog', 'Report a bug'),
   },

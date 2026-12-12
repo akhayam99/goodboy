@@ -30,7 +30,7 @@ export const DefaultsPanel = ({ workspaceId, scopeLabel = null }: Props) => {
       scroll="body"
       animationClassName={SETTINGS_PANE_ENTRY}
       title={NAMES.models}
-      guide={<PageGuideButton place="settingsModels" />}
+      guide={<PageGuideButton />}
       meta={scopeLabel ?? undefined}
     >
       <SavedModelsNotice workspaceId={workspaceId} />

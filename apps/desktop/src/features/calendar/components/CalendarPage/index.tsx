@@ -108,7 +108,7 @@ export const CalendarPage = ({ workspaceId }: Props) => {
           }
         />
       }
-      guide={<PageGuideButton place="calendar" />}
+      guide={<PageGuideButton />}
     >
       <div data-calendar-page="" className="relative flex min-h-0 min-w-0 flex-1 flex-col">
         <PageColumn width="full" className="flex min-h-0 flex-1 flex-col pb-default">

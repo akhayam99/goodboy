@@ -171,7 +171,7 @@ export const NotificationsStudio = ({ onClose }: Props) => {
                   scroll="body"
                   title="Notifications"
                   meta={headerMeta}
-                  guide={<PageGuideButton place="notifications" />}
+                  guide={<PageGuideButton />}
                   actions={<NotificationsHeaderActions facts={bulkFacts} />}
                   toolbar={
                     fold.isCollapsed ? (

@@ -53,7 +53,6 @@ const actionsOf = ({ open }: ActionsParams): ColumnActions => ({
   openImpact: open,
   openSettings: open,
   openChangelog: open,
-  openGuide: open,
 });
 
 const ACTIONS = actionsOf({ open: noop });

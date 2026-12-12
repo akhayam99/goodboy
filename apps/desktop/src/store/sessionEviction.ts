@@ -361,6 +361,7 @@ export const NON_SESSION_STATE_KEYS = [
   'changelogFocusVersion',
   'changelogUpcoming',
   'bugReportDraft',
+  'isHelpOpen',
   'sessionDrafts',
   'openSessionDraftWorkspaceId',
   'openBoardWorkspaceId',

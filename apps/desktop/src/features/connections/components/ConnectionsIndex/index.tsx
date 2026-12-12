@@ -95,7 +95,7 @@ export const ConnectionsIndex = ({ workspace, tab, onTabChange }: Props) => {
           error={error ?? checkError}
         />
       }
-      guide={<PageGuideButton place="connections" />}
+      guide={<PageGuideButton />}
       tabs={
         <PageTabs
           ariaLabel={`${NAMES.accounts} sections`}

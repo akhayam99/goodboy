@@ -67,7 +67,6 @@ const actionsOf = (): ColumnActions => ({
   openImpact: vi.fn(),
   openSettings: vi.fn(),
   openChangelog: vi.fn(),
-  openGuide: vi.fn(),
 });
 
 type MountParams = {
@@ -446,38 +445,13 @@ describe('the profile row', () => {
     expect(useAppStore.getState().settings[SETTING_PROFILE_NAME]).toBe('Mara');
   });
 
-  it('opens the Guide and the changelog from the same menu', () => {
-    const actions = mount({});
-
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Set name' }));
-    fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: /Guide/ }));
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Set name' }));
-    fireEvent.click(within(screen.getByRole('menu')).getByRole('menuitem', { name: /What's new/ }));
-
-    expect(actions.openGuide).toHaveBeenCalledOnce();
-    expect(actions.openChangelog).toHaveBeenCalledOnce();
-  });
-
-  it('opens the shortcuts page and the report sheet from the same menu', () => {
+  it('holds the name field and no help links in its menu', () => {
     mount({});
-    const onReport = vi.fn();
-    window.addEventListener('goodboy:open-report-sheet', onReport);
 
     fireEvent.click(within(rail()).getByRole('button', { name: 'Set name' }));
-    fireEvent.click(
-      within(screen.getByRole('menu')).getByRole('menuitem', { name: /Keyboard shortcuts/ }),
-    );
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Set name' }));
-    fireEvent.click(
-      within(screen.getByRole('menu')).getByRole('menuitem', { name: /Report a bug/ }),
-    );
 
-    window.removeEventListener('goodboy:open-report-sheet', onReport);
-    expect(useAppStore.getState().appStudio).toMatchObject({
-      kind: 'settings',
-      focus: { scope: 'app', section: 'shortcuts' },
-    });
-    expect(onReport).toHaveBeenCalledOnce();
+    screen.getByRole('textbox', { name: 'Your name' });
+    expect(screen.queryByRole('menuitem')).toBeNull();
   });
 
   it('puts a dot on the row while the installed release has unread notes', () => {

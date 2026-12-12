@@ -63,7 +63,7 @@ export const HomePage = ({ workspaceId }: Props) => {
           {isCustomizing ? 'Done' : 'Customize'}
         </Button>
       }
-      guide={<PageGuideButton place="home" />}
+      guide={<PageGuideButton />}
     >
       <ScrollFade viewportClassName="flex flex-col gap-default pb-section">
         {isEmpty ? <StartFirstSession /> : null}

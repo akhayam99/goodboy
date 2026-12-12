@@ -126,7 +126,7 @@ export const IphonePage = ({ animationClassName, onStopFailed }: Props) => {
       title={NAMES.iphone}
       meta={metaOf({ status, isShowingCode })}
       actions={actions}
-      guide={<PageGuideButton place="settingsIphone" />}
+      guide={<PageGuideButton />}
     >
       {notices}
       {isShowingCode ? (

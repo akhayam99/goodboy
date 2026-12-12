@@ -15,7 +15,6 @@ import {
   resetStoryStore,
   type StoryStore,
 } from '../../../store/storyHarness';
-import { clearGuideChapter, peekGuideChapter } from '../../navigation/guideChapterRequest';
 import { PageGuideButton } from '.';
 
 let useAppStore: StoryStore;
@@ -26,18 +25,21 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   await resetStoryStore();
-  clearGuideChapter();
 });
 
 afterEach(cleanup);
 
 describe('the page guide button', () => {
-  it('names its page and opens the chapter about it', () => {
-    render(<PageGuideButton place="inbox" />);
+  it('toggles the Help panel and reports whether it is open', () => {
+    render(<PageGuideButton />);
+    const button = screen.getByRole('button', { name: 'Help' });
+    expect(button.getAttribute('aria-expanded')).toBe('false');
 
-    fireEvent.click(screen.getByRole('button', { name: 'About Tasks' }));
+    fireEvent.click(button);
+    expect(useAppStore.getState().isHelpOpen).toBe(true);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
 
-    expect(peekGuideChapter()).toBe('tasks');
-    expect(useAppStore.getState().appStudio).toEqual({ kind: 'guide' });
+    fireEvent.click(button);
+    expect(useAppStore.getState().isHelpOpen).toBe(false);
   });
 });
