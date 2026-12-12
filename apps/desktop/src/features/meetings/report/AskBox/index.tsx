@@ -1,10 +1,8 @@
 import { useState } from 'react';
 import { Button, FieldError } from '@goodboy/ui';
-import { HintChips } from '../../../../shared/components/HintChips';
 import { ModelControlChip } from '../../../../shared/components/ModelControlChip';
 import { PromptField } from '../../../../shared/components/PromptField';
 import { usePendingAction } from '../../../../shared/hooks/usePendingAction';
-import { hintWithChip } from '../../../../shared/utils/hintWithChip';
 import { REPORT_HINT_LIMIT } from '../../../../shared/utils/REPORT_HINT_CHIPS';
 import { actionIntentOf } from '../../../actions/actionIntentOf';
 import type { PrepareReportView } from '../../hooks/usePrepareReport';
@@ -43,16 +41,6 @@ export const AskBox = ({ prepare, isQuiet = false, onWritten }: Props) => {
         isSubmitBlocked={prepare.isBusy || prepare.words === 0}
         onChange={setAsk}
         onSubmit={write}
-        suggestion={
-          <div className="px-3 pb-2">
-            <HintChips
-              chips={REPORT_COPY.askExamples}
-              onPick={(chip) =>
-                setAsk((was) => hintWithChip({ hint: was, chip }).slice(0, REPORT_HINT_LIMIT))
-              }
-            />
-          </div>
-        }
         model={
           <ModelControlChip
             connectedProviders={prepare.connectedProviders}

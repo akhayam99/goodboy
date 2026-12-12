@@ -21,12 +21,7 @@ export const REPORT_COPY = {
   actionsLabel: 'Actions',
   sentLabel: 'What is sent',
   askLabel: 'What should the report cover?',
-  askPlaceholder: 'Ask for the report you need',
-  askExamples: [
-    'Decisions and who owns what',
-    'A short update for the client',
-    'Open questions and risks',
-  ],
+  askPlaceholder: 'Ask for the report you need, or leave it empty for a summary',
   writeLabel: 'Write report',
   writingLabel: 'Writing report',
   stopLabel: 'Stop',

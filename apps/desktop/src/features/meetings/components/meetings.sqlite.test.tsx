@@ -301,7 +301,9 @@ describe('the Meetings page', () => {
     render(<MeetingsHost />);
     await screen.findByRole('heading', { name: 'Notes' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'A short update for the client' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'What should the report cover?' }), {
+      target: { value: 'A short update for the client' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Write report' }));
 
     await screen.findByText('The first report.');
@@ -347,7 +349,9 @@ describe('the Meetings page', () => {
     render(<MeetingsHost />);
     await screen.findByRole('heading', { name: 'Notes' });
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open questions and risks' }));
+    fireEvent.change(screen.getByRole('textbox', { name: 'What should the report cover?' }), {
+      target: { value: 'Open questions and risks' },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Write report' }));
 
     await screen.findByText(/Credit balance is too low/);
