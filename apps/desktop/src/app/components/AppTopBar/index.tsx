@@ -43,14 +43,14 @@ export const AppTopBar = ({ onOpenScript }: Props) => {
         <div
           data-tauri-drag-region="deep"
           data-top-bar-zone="end"
-          className="flex shrink-0 items-center justify-end gap-default self-stretch"
+          className="flex shrink-0 items-center justify-end gap-tight self-stretch"
         >
           <div data-top-bar-group="status" className="flex shrink-0 items-center gap-tight">
             <NeedsYouFeedback />
             <NowChip onOpenScript={onOpenScript} />
             <ProvidersChip />
           </div>
-          <div data-top-bar-group="controls" className="flex shrink-0 items-center gap-tight">
+          <div data-top-bar-group="controls" className="flex shrink-0 items-center gap-1">
             <ThemeToggle />
             <NotificationCenter isCurrent={place === 'notifications'} />
           </div>
