@@ -1,5 +1,5 @@
 .hero {
-  padding-block: 40px 56px;
+  padding-block: 24px 32px;
 }
 
 .heroCopy {
@@ -51,7 +51,7 @@
 }
 
 .heroFrame {
-  margin-top: 24px;
+  margin-top: 16px;
 }
 
 .rise {

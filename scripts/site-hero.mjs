@@ -9,11 +9,11 @@ const ROOT_DIRECTORY = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_DIRECTORY = resolve(ROOT_DIRECTORY, 'website/public/hero');
 
 const THEMES = ['dark'];
-const WIDTH = 1680;
-const HEIGHT = 800;
+const WIDTH = 1560;
+const HEIGHT = 750;
 const SCALE = 4;
 const SETTLE_MS = 12000;
-const SITE_CROP_HEIGHT = 800;
+const SITE_CROP_HEIGHT = 750;
 const SITE_WIDTHS = [400, 800, 1208, 2000, 2416, 3624];
 const SITE_SCENE = 'hero-chat&brand=1';
 const APP = process.argv[2]?.startsWith('http') === true ? process.argv[2] : DEFAULT_SHOT_URL;
@@ -92,7 +92,7 @@ const webp = ({ input, output, width, cropHeight }) => {
       ? []
       : ['-crop', '0', '0', String(WIDTH * SCALE), String(cropHeight * SCALE)];
   const resize = width === undefined ? [] : ['-resize', String(width), '0'];
-  execFileSync('cwebp', ['-quiet', '-q', '82', '-m', '6', ...crop, ...resize, input, '-o', output]);
+  execFileSync('cwebp', ['-quiet', '-q', '90', '-m', '6', ...crop, ...resize, input, '-o', output]);
 };
 
 const capture = async ({ theme, workDirectory, scene, width, height, scale, name }) => {
