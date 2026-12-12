@@ -5,6 +5,9 @@ export type Material = 'solid' | 'glass';
 
 const ATTRIBUTE = 'data-material';
 const LIT_SURFACE = '.material-lens';
+const BLOOM_SURFACE = '.material-lens, .material-lens-quiet';
+const BLOOM_MAX = 0.04;
+const BLOOM_PX = 6;
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 type MaterialOfParams = {
@@ -107,6 +110,21 @@ export const followPointer = ({ target, clientX, clientY }: PointerParams): void
   litSurface = surface;
 };
 
+type PressParams = Pick<PointerEvent, 'target'>;
+
+export const sizeBloom = ({ target }: PressParams): void => {
+  const surface = target instanceof Element ? target.closest(BLOOM_SURFACE) : null;
+  if (!(surface instanceof HTMLElement)) {
+    return;
+  }
+  const { width } = surface.getBoundingClientRect();
+  if (width <= 0) {
+    return;
+  }
+  const growth = Math.floor(Math.min(BLOOM_MAX, BLOOM_PX / width) * 10000) / 10000;
+  surface.style.setProperty('--material-bloom', String(1 + growth));
+};
+
 type StorageParams = Pick<StorageEvent, 'key' | 'newValue'>;
 
 const onStorage = ({ key, newValue }: StorageParams): void => {
@@ -121,7 +139,9 @@ export const bootstrapMaterial = (): (() => void) => {
   window.addEventListener('storage', onStorage);
   document.addEventListener('pointermove', followPointer, { passive: true });
   document.addEventListener('pointerleave', dimLight);
+  document.addEventListener('pointerdown', sizeBloom, { passive: true, capture: true });
   return () => {
+    document.removeEventListener('pointerdown', sizeBloom, { capture: true });
     window.removeEventListener('storage', onStorage);
     document.removeEventListener('pointermove', followPointer);
     document.removeEventListener('pointerleave', dimLight);

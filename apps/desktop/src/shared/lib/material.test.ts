@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { applyDocumentMaterial, followPointer } from './material';
+import { applyDocumentMaterial, followPointer, sizeBloom } from './material';
 
 type Reduced = { readonly isReduced: boolean };
 
@@ -87,5 +87,29 @@ describe('the light that follows the pointer on glass controls', () => {
 
     followPointer({ target: button, clientX: 12, clientY: 12 });
     expect(lightOf({ button })).toEqual(['', '']);
+  });
+});
+
+describe('the press bloom', () => {
+  type WidthParams = { readonly width: number };
+
+  const pressedAt = ({ width }: WidthParams) => {
+    const row = document.createElement('button');
+    row.className = 'material-lens-quiet';
+    document.body.append(row);
+    vi.spyOn(row, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, width, 32));
+    sizeBloom({ target: row });
+    return Number(row.style.getPropertyValue('--material-bloom'));
+  };
+
+  it('grows a small control by four percent', () => {
+    expect(pressedAt({ width: 80 })).toBeCloseTo(1.04);
+  });
+
+  it('grows a wide row by a few pixels only, so it never spills out of its container', () => {
+    const width = 1100;
+    const bloom = pressedAt({ width });
+
+    expect((bloom - 1) * width).toBeLessThanOrEqual(6);
   });
 });

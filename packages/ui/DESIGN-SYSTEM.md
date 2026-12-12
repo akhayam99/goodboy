@@ -114,8 +114,10 @@ the frame keep their solid fills, so nothing tints, bands or patches.
   and the active segment read as a lens: a light line on top, a faint caustic
   at the bottom, a soft inner glow and a gloss that fades by the middle, with
   the 1px border turned into light where `--material-light-angle` hits. A
-  press deepens the glow and blooms the control to `--material-bloom` (1.04);
-  on release it springs back on `--ease-spring` in `--duration-spring`. One
+  press deepens the glow and blooms the control by 4%, never more than 6px
+  across, so a wide row stays inside its container (`sizeBloom` in `material.ts`
+  sets `--material-bloom` for the pressed control); on release it springs back
+  on `--ease-spring` in `--duration-spring`. One
   delegated pointer listener (`followPointer` in `material.ts`) moves a small
   highlight on the control under the pointer through `--material-x` and
   `--material-y`. `material-lens-quiet` gives ghost and quiet buttons the same
