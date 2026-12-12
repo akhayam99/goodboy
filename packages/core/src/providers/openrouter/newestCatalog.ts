@@ -1,4 +1,5 @@
 import type { EffortLevel, OpenRouterModel } from '@goodboy/types';
+import { OPENROUTER_ALL_EFFORTS as EFFORTS } from './allEfforts';
 
 const FIVE_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] satisfies ReadonlyArray<EffortLevel>;
 const FOUR_EFFORTS = ['low', 'medium', 'high', 'xhigh'] satisfies ReadonlyArray<EffortLevel>;
@@ -6,6 +7,23 @@ const THREE_EFFORTS = ['low', 'medium', 'high'] satisfies ReadonlyArray<EffortLe
 const SPARSE_EFFORTS = ['low', 'high', 'max'] satisfies ReadonlyArray<EffortLevel>;
 
 export const OPENROUTER_NEWEST_CATALOG = [
+  {
+    key: 'haiku-5.5',
+    label: 'Claude Haiku 5.5',
+    tier: 'cheap',
+    contextWindow: 1_000_000,
+    presentation: {
+      family: 'claude',
+      group: 'Haiku',
+      version: '5.5',
+      order: 57,
+      costTier: 'cheap',
+    },
+    provider: 'openrouter',
+    cliId: 'openrouter/anthropic/claude-haiku-5.5',
+    efforts: EFFORTS,
+    defaultEffort: 'medium',
+  },
   {
     key: 'fable-5.2',
     label: 'Claude Fable 5.2',

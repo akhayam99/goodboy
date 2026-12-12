@@ -702,23 +702,6 @@ export const OPENROUTER_CATALOG = [
     defaultEffort: 'medium',
   },
   {
-    key: 'haiku-5.5',
-    label: 'Claude Haiku 5.5',
-    tier: 'cheap',
-    contextWindow: 1_000_000,
-    presentation: {
-      family: 'claude',
-      group: 'Haiku',
-      version: '5.5',
-      order: 57,
-      costTier: 'cheap',
-    },
-    provider: 'openrouter',
-    cliId: 'openrouter/anthropic/claude-haiku-5.5',
-    efforts: EFFORTS,
-    defaultEffort: 'medium',
-  },
-  {
     key: 'gpt-6-sol',
     label: 'GPT-6 Sol',
     tier: 'turn',
