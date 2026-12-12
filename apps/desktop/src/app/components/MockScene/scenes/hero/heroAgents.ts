@@ -259,6 +259,7 @@ export const heroChatOf = (): HeroChat => {
         status: 'completed',
         completedAt: at({ time: '12:18:30' }),
         lastFinishedAt: at({ time: '12:18:30' }),
+        runId: LEAD_REPLY_RUN,
         branch: HERO_BRANCH,
         modelOverride: 'claude-opus-5-5',
       },
