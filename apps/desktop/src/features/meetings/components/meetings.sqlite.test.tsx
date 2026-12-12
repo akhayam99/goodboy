@@ -200,15 +200,15 @@ describe('the Meetings page', () => {
     ).toBeNull();
   });
 
-  it('keeps the bar with Copy and Write report, and Delete, in the page head and nothing else beside the text', async () => {
+  it('keeps Copy and Delete in the page head menu and draws no Saved line', async () => {
     const sync = await openedId({ event: SYNC });
     await seedTranscript({ meetingId: sync, endedDaysAgo: 2 });
     await useAppStore.getState().viewMeeting({ meetingId: sync });
     const { container } = render(<MeetingsHost />);
     await screen.findByRole('heading', { name: 'Notes' });
 
-    expect(container.querySelector('[data-meeting-actions]')).not.toBeNull();
-    expect(container.querySelector('[data-meeting-bar="saved"]')).not.toBeNull();
+    expect(container.querySelector('[data-meeting-bar]')).toBeNull();
+    expect(screen.queryByText(/^Saved/)).toBeNull();
     screen.getByRole('button', { name: 'Write report' });
     fireEvent.click(screen.getByRole('button', { name: 'Meeting actions' }));
     screen.getByRole('menuitem', { name: 'Copy meeting' });
@@ -419,7 +419,7 @@ describe('the Meetings page', () => {
     expect(screen.queryByText(/Deleted 0 minutes/)).toBeNull();
   });
 
-  it('offers no Delete on a meeting that is being transcribed and says where to Stop', async () => {
+  it('blocks Delete on a meeting that is being transcribed and says where to Stop', async () => {
     const sync = await openedId({ event: SYNC });
     await seedTranscript({ meetingId: sync, endedDaysAgo: 0 });
     await storySqlite().execute(
@@ -429,8 +429,13 @@ describe('the Meetings page', () => {
     await useAppStore.getState().viewMeeting({ meetingId: sync });
     render(<MeetingsHost />);
 
-    await screen.findByText('Stop the transcript first.');
-    expect(screen.queryByRole('button', { name: 'Delete transcript' })).toBeNull();
+    fireEvent.click(await screen.findByRole('button', { name: 'Meeting actions' }));
+    const item = await screen.findByRole('menuitem', { name: 'Delete transcript' });
+
+    expect(item.getAttribute('aria-description')).toBe('Stop the transcript first.');
+    fireEvent.click(item);
+    await act(async () => undefined);
+    expect(useAppStore.getState().meetingPage?.status).toBe('ready');
   });
 
   it('loads the page of a meeting again when a drawer left another meeting in the slot', async () => {

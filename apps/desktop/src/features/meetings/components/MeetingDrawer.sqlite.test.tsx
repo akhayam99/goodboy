@@ -144,6 +144,7 @@ const stub = ({ recorder }: StubParams): void => {
     calendar_list_events: { items: [ACME, NORTHWIND], failedSources: [] },
     calendar_chip_act: null,
     transcribe_model_status: () => modelStatusOf({ state: 'ready' }),
+    transcribe_set_language: 'auto',
   });
 };
 
@@ -308,6 +309,29 @@ describe('the meeting drawer', () => {
         .map((call) => call[1]),
     ).toEqual([{ action: { kind: 'recorder', op: 'stop', meetingKey: acme } }]);
     screen.getByText(SPOKEN);
+  });
+
+  it('holds Copy, Merge and Delete in the head menu and draws no actions row after the transcript', async () => {
+    const northwind = await meetingOf({ event: NORTHWIND });
+    const acme = await meetingOf({ event: ACME });
+    await seedTranscript({ meetingId: northwind });
+    await seedTranscript({ meetingId: acme });
+    useAppStore.getState().navigate({ studio: { kind: 'calendar' } });
+    const { container } = render(<DrawerHost slot="detail" />);
+
+    await act(() =>
+      useAppStore.getState().openMeetingDrawer({ meetingId: northwind, fromEventId: null }),
+    );
+    const head = container.querySelector<HTMLElement>('[data-drawer-header]');
+    const trigger = await screen.findByRole('button', { name: 'Meeting actions' });
+
+    expect(head?.contains(trigger)).toBe(true);
+    expect(container.querySelector('[data-meeting-actions]')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Merge into another meeting' })).toBeNull();
+    fireEvent.click(trigger);
+    screen.getByRole('menuitem', { name: 'Copy meeting' });
+    screen.getByRole('menuitem', { name: 'Merge into another meeting' });
+    screen.getByRole('menuitem', { name: 'Delete transcript' });
   });
 
   it('deletes the transcript of the meeting it shows and brings it back on Undo', async () => {

@@ -116,6 +116,7 @@ const mount = async ({ link, recorder, isOtherMeeting = false, chipAct }: MountP
     open_privacy_settings: null,
     open_url: null,
     transcribe_model_status: () => modelStatusOf({ state: 'ready' }),
+    transcribe_set_language: 'auto',
   });
   render(
     <>
@@ -341,7 +342,7 @@ describe('the live bar in the meeting head', () => {
     screen.getByRole('button', { name: 'Start transcribing' });
   });
 
-  it('leaves the report to the rail once the transcript is saved', async () => {
+  it('draws no status row once the transcript is saved', async () => {
     await mount({ link: LINK, recorder: null });
     const db = storySqlite();
     await db.execute(
@@ -354,11 +355,12 @@ describe('the live bar in the meeting head', () => {
        VALUES (?, ?, 1, 'call', 0, 600000, 'Ship notify-relay on Friday', 1, 1)`,
       ['seg-1', 'cap-1'],
     );
-    const bar = await barOf('saved');
+    await open();
 
-    expect(bar.textContent).toContain('Saved, 10 min');
+    await screen.findByText(/10 min transcript/);
+    expect(document.querySelector('[data-meeting-bar]')).toBeNull();
+    expect(screen.queryByText(/^Saved/)).toBeNull();
     expect(screen.queryByRole('button', { name: 'Copy meeting' })).toBeNull();
-    expect(within(bar).queryByRole('button', { name: 'Write report' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Start transcribing' })).toBeNull();
   });
 });

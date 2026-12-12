@@ -13,6 +13,10 @@ export const MeetingLiveBar = ({ detail }: Props) => {
   const bar = useMeetingBar({ meeting: state.meeting, minutes: state.transcriptMinutes });
   const { view } = bar;
 
+  if (view.moment === 'saved') {
+    return null;
+  }
+
   return (
     <div
       data-meeting-bar={view.moment}

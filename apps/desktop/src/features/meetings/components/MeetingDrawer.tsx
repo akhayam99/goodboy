@@ -52,16 +52,24 @@ export const MeetingDrawer = ({ meetingId, fromEventId, notice, onClose }: Props
                 }),
             }
       }
-      toolbar={detail === null ? undefined : <MeetingLiveBar detail={detail} />}
+      menu={
+        detail === null ? undefined : (
+          <MeetingActions
+            detail={detail}
+            onDelete={() => void deleteMeetingWithUndo({ meetingId, minutes })}
+          />
+        )
+      }
       onClose={onClose}
     >
-      <div data-meeting-drawer={meetingId} className="flex min-w-0 flex-col gap-section p-default">
+      <div data-meeting-drawer={meetingId} className="flex min-w-0 flex-col gap-section">
         <header className="flex min-w-0 flex-col gap-tight">
           <h2 className="text-title text-foreground">{meeting?.titleSnapshot ?? 'Meeting'}</h2>
           {meta === undefined ? null : (
             <p className="text-body tabular-nums text-muted-foreground">{meta}</p>
           )}
         </header>
+        {detail === null ? null : <MeetingLiveBar detail={detail} />}
         {meeting === null && !isDeleted ? (
           <SkeletonText lines={3} label="Opening the meeting" />
         ) : null}
@@ -72,12 +80,6 @@ export const MeetingDrawer = ({ meetingId, fromEventId, notice, onClose }: Props
           isDeleted={isDeleted}
           prepare={prepare}
         />
-        {detail === null ? null : (
-          <MeetingActions
-            detail={detail}
-            onDelete={() => void deleteMeetingWithUndo({ meetingId, minutes })}
-          />
-        )}
       </div>
     </DrawerFrame>
   );
