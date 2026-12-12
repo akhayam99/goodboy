@@ -579,6 +579,7 @@ const CALLER_KINDS: Readonly<Record<string, ReadonlyArray<ObjectTarget['kind']>>
   'features/session/components/AgentHeaderActions.tsx': ['agent'],
   'features/session/components/ContextDrawer/SlotSourceActions.tsx': ['contextSlot'],
   'features/session/components/MountRowMenuButton.tsx': ['mount'],
+  'features/terminal/components/TerminalRunMenu/RunMenuRowMenu.tsx': ['savedCommand'],
   'features/session/components/SessionOverviewPane/OverviewTicket.tsx': ['task'],
   'features/storage/components/StoragePage/WorktreeRowActions.tsx': ['worktree'],
   'features/workspace-chat/components/ChatRoom/ChatHeaderMenu.tsx': ['chat'],

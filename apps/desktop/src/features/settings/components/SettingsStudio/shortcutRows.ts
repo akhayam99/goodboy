@@ -70,7 +70,7 @@ const alsoOf = ({ id, ignored }: AlsoParams): ReadonlyArray<string> =>
       shortcutGlyphs(other) === shortcutGlyphs(id),
   ).map((other) => SHORTCUTS[other].label);
 
-const rowsOf = ({ ids }: IdsParams): ReadonlyArray<ShortcutRow> =>
+const shortcutRowsOfIds = ({ ids }: IdsParams): ReadonlyArray<ShortcutRow> =>
   ids.flatMap((id, index): ReadonlyArray<ShortcutRow> => {
     const family = familyOf({ id });
     if (family === undefined || !FOLDED_FAMILIES.includes(family)) {
@@ -101,10 +101,10 @@ const rowsOf = ({ ids }: IdsParams): ReadonlyArray<ShortcutRow> =>
   });
 
 export const shortcutRows = ({ group }: GroupParams): ReadonlyArray<ShortcutRow> =>
-  rowsOf({ ids: SHORTCUT_IDS.filter((id) => SHORTCUTS[id].group === group) });
+  shortcutRowsOfIds({ ids: SHORTCUT_IDS.filter((id) => SHORTCUTS[id].group === group) });
 
 export const shortcutDomainRows = ({ domain }: DomainParams): ReadonlyArray<ShortcutRow> =>
-  rowsOf({ ids: SHORTCUT_IDS.filter((id) => shortcutDomainOf({ id }) === domain) });
+  shortcutRowsOfIds({ ids: SHORTCUT_IDS.filter((id) => shortcutDomainOf({ id }) === domain) });
 
 export const shortcutRowsMatching = ({
   domain,

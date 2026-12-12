@@ -29,6 +29,7 @@ const { store, summarize } = vi.hoisted(() => ({
     }),
   ),
   store: {
+    bugReportDraft: { issueType: 'bug', title: '', description: '' },
     workspaces: [{ id: 'ws-harborline', name: 'Harborline' }],
     projects: PROJECTS,
     sessions: [] as ReadonlyArray<unknown>,

@@ -49,6 +49,7 @@ import { ACTION_CARD_KIND } from './kinds/actionCard';
 import { CAPTURE_LINE_KIND } from './kinds/captureLine';
 import { REMINDER_KIND } from './kinds/reminder';
 import { MEETING_KIND } from './kinds/meeting';
+import { SAVED_COMMAND_KIND } from './kinds/savedCommand';
 import { REPORT_ACTION_KIND } from './kinds/reportAction';
 import type {
   ActionDefinition,
@@ -225,6 +226,8 @@ export const bindTarget = ({ state, target }: TargetParams): BoundObject | null 
       return bind({ definition: REMINDER_KIND, state, target });
     case 'meeting':
       return bind({ definition: MEETING_KIND, state, target });
+    case 'savedCommand':
+      return bind({ definition: SAVED_COMMAND_KIND, state, target });
     case 'reportAction':
       return bind({ definition: REPORT_ACTION_KIND, state, target });
     default: {

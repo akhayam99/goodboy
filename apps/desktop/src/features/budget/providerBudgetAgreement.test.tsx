@@ -11,6 +11,7 @@ import {
 const { state, rust } = vi.hoisted(() => ({
   rust: { status: null as ProviderBudgetStatus | null, rules: [] as ReadonlyArray<unknown> },
   state: {
+    bugReportDraft: { issueType: 'bug', title: '', description: '' },
     currentSessionId: 'session-1',
     sessions: [{ id: 'session-1', goal: 'build the feature' }] as ReadonlyArray<{
       id: string;

@@ -562,6 +562,13 @@ export type MeetingActionTarget = {
   readonly onDelete: () => void;
 };
 
+export type SavedCommandActionTarget = {
+  readonly kind: 'savedCommand';
+  readonly name: string;
+  readonly onEdit: () => void;
+  readonly onDelete: () => void;
+};
+
 export type ReportActionTarget = {
   readonly kind: 'reportAction';
   readonly onAddTodo: () => void;
@@ -624,6 +631,7 @@ export type ObjectTarget =
   | ReminderActionTarget
   | CaptureLineActionTarget
   | MeetingActionTarget
+  | SavedCommandActionTarget
   | ReportActionTarget;
 
 export type ObjectMenuTrigger = {

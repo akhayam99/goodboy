@@ -6,6 +6,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 const { invokeMock, state } = vi.hoisted(() => ({
   invokeMock: vi.fn(async (_cmd: string, _args?: unknown): Promise<unknown> => undefined),
   state: {
+    bugReportDraft: { issueType: 'bug', title: '', description: '' },
     phaseTemplates: {} as Record<string, ReadonlyArray<unknown>>,
     stepLibrary: {} as Record<string, ReadonlyArray<unknown>>,
     providers: [] as ReadonlyArray<unknown>,

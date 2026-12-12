@@ -69,7 +69,7 @@ export const HeightMotion = ({ children, className, isOpen = true, parentGapPx =
     lastHeightRef.current = next;
     setIsMoving(true);
     setHeight(next);
-  });
+  }, [children, className, isOpen, isMoving, height]);
 
   useEffect(() => {
     if (!isMoving) {

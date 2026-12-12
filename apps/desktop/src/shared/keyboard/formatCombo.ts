@@ -32,12 +32,12 @@ export const formatCombo = ({ combo }: Params): string => {
   if (shifted !== undefined) {
     return shifted;
   }
-  const onMac = currentPlatform() === 'darwin';
-  const glyphs = onMac ? MAC_GLYPH : KEY_LABEL;
+  const isMac = currentPlatform() === 'darwin';
+  const glyphs = isMac ? MAC_GLYPH : KEY_LABEL;
   return combo
     .split('+')
     .map((part, index, parts) =>
       index === parts.length - 1 ? codeGlyph({ code: part, glyphs }) : (glyphs[part] ?? part),
     )
-    .join(onMac ? '' : '+');
+    .join(isMac ? '' : '+');
 };

@@ -292,7 +292,7 @@ describe('the saved commands of the Run menu', () => {
 
     const editor = await screen.findByRole('region', { name: 'Edit a command' });
     const name = within(editor).getByRole('textbox', { name: 'Script name' });
-    expect((name as HTMLInputElement).value).toBe('copy env');
+    expect(name).toHaveProperty('value', 'copy env');
     fireEvent.change(name, { target: { value: 'copy env file' } });
     fireEvent.click(within(editor).getByRole('button', { name: 'Save' }));
 

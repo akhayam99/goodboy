@@ -259,13 +259,10 @@ describe('layouts saved by the previous build', () => {
     expect(state.appStudio).toEqual(IPHONE_SETTINGS_PLACE);
   });
 
-  it('moves the Workflows page of an older build to Lead and workflows in Settings', async () => {
+  it('closes the Workflows page of an older build, which this release no longer knows', async () => {
     const state = await restoredFrom({ entry: formerBlobOf({ kind: 'workflow' }) });
 
-    expect(state.appStudio).toEqual({
-      kind: 'settings',
-      focus: { scope: 'workspace', section: 'workflows' },
-    });
+    expect(state.appStudio).toBeNull();
   });
 
   it.each(['monitoring', 'browser', 'terminal'] as const)(

@@ -6,6 +6,7 @@ import type { ChatId, ChatSummary, IsoDateTime, WorkspaceId } from '@goodboy/typ
 
 const { store } = vi.hoisted(() => ({
   store: {
+    bugReportDraft: { issueType: 'bug', title: '', description: '' },
     workspaces: [{ id: 'ws-harborline', name: 'Harborline' }],
     projects: [{ id: 'project-payments', workspaceId: 'ws-harborline', name: 'payments-api' }],
     sessions: [] as ReadonlyArray<unknown>,
