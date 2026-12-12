@@ -215,6 +215,27 @@ describe('the drag overlay', () => {
     expect(document.querySelector('[data-dock-zone-label]')).toBeNull();
   });
 
+  it('draws one Bottom card when the right edge lands where the last panel bottom lands', () => {
+    const zones = dockDropZonesOf({
+      dragKey: 'browser',
+      unit: 'cell',
+      columns: [['terminal'], ['browser'], ['monitoring']],
+      groups: {},
+      panes: PANES,
+      dock: { x: 0, y: 0, width: 1212, height: 600 },
+      canDrop: ({ columns }) => columns.at(-1)?.[0] === 'monitoring',
+    });
+    shown(viewOf({ zones }));
+
+    const bottoms = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-drop-slot="bottom"]'),
+    ).filter((slot) => Number.parseFloat(slot.style.left) >= 824);
+    expect(zones.filter((zone) => zone.placement === 'below' && zone.rect.x >= 824)).toHaveLength(
+      2,
+    );
+    expect(bottoms).toHaveLength(1);
+  });
+
   it('draws nothing when no drag is running', () => {
     const store = createDockDragStore();
     render(<DockDropGhost store={store} />);

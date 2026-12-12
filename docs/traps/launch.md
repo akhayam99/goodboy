@@ -16,6 +16,8 @@ The native window, the `index.html` shell and React paint before the splash, all
 
 `AppOverlayRouter` mounts the wizard in two layouts, and the first session swaps layout right after Start, so a new host could read the saved state before the `done` write and reopen setup. `useOnboardingWizard` records the first open or close in `WIZARD_WINDOW_DECISION` (`OnboardingWizard/wizardWindowDecision.ts`); after that, only an explicit open event opens it. The hook test "keeps a second host closed" pins it.
 
+Both branches of `App.tsx` wrap the `layers` fragment in the same providers, in the same order, so creating the first workspace keeps the open wizard mounted on its step. A provider added to only one branch remounts it, and the wizard closes after Create workspace; the onboarding navigation rows fail.
+
 ## Reads at launch
 
 ### The launch reads once and hands the answers down
@@ -53,7 +55,7 @@ Code that may read a heavy field of an unopened session (a turn, a workflow adva
 
 ### Some drawers load on first open
 
-Many drawers, panels, forms and lenses load their code on first open so the first load stays under `bundle-budget.json`: the session surface (`KeepAliveWorkSurface`) and the new session page (`SessionDraftPane`) from `MainRegion`, each behind its own `Suspense` with a `PlaceSkeleton`, and warmed in the first idle slot by `onIdle`, which `MainRegion` cancels when it unmounts, the `Lazy*` drawers (`LazyTerminalDrawer` and the like, one status line while loading), the drawers registered with `lazyNamed` inside a `Suspense`, panels such as `WritePanel`, `PublishPanel` and `ReportStudio` (`SkeletonRows` while loading), and the Context, Activity, Files, Questions and tracker lenses from `SessionLensPane` (a lens skeleton). The Impact agents query loads from `@goodboy/db/turn-role-insight` inside `readTurnRoleInsight`, so the `@goodboy/db` root exports only types.
+Many drawers, panels, forms and lenses load their code on first open so the first load stays under `bundle-budget.json`: the session surface (`KeepAliveWorkSurface`) and the new session page (`SessionDraftPane`) from `MainRegion`, each behind its own `Suspense` with a `PlaceSkeleton`, and warmed in the first idle slot by `onIdle`, which `MainRegion` cancels when it unmounts, the `Lazy*` drawers (`LazyTerminalDrawer` and the like, one status line while loading), the drawers registered with `lazyNamed` inside a `Suspense`, panels such as `WritePanel`, `PublishPanel` and `ReportStudio` (`SkeletonRows` while loading), the Context, Activity, Files, Questions and tracker lenses from `SessionLensPane` (a lens skeleton), and the reference chips of an answer from `MarkdownReferenceProvider` (the plain label while loading). `prepareArtifactEvidence` imports `buildReportContext` and `buildWireframeContext` when a report or wireframe starts. The Impact agents query loads from `@goodboy/db/turn-role-insight` inside `readTurnRoleInsight`, so the `@goodboy/db` root exports only types.
 
 A test that renders one and queries at once fails on a loaded runner. Await a `findBy` query (`vi.waitFor` under fake timers; `findByTestId('context-tab')` for Context), or import the module in `beforeAll` as `InboxStudio/index.test.tsx` does. Under fake timers always import it in `beforeAll`: the first dynamic import is transformed in real time, which a fake clock never reaches.
 

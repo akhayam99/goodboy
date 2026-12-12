@@ -57,7 +57,7 @@ describe('EFFORT_LADDER', () => {
     expect(keys.filter((key) => key.endsWith('-terra'))).toEqual([]);
     expect(AUTO_RUNG_CHOICES.codex.standard[0]).toEqual({ key: 'gpt-6.2-sol', effort: 'medium' });
     expect(AUTO_RUNG_CHOICES.codex.hard[0]).toEqual({ key: 'gpt-6.2-sol', effort: 'high' });
-    expect(AUTO_RUNG_CHOICES.codex.top[0]).toEqual({ key: 'gpt-6.2-astra', effort: 'high' });
+    expect(AUTO_RUNG_CHOICES.codex.top[0]).toEqual({ key: 'gpt-6.3-astra', effort: 'high' });
   });
 });
 

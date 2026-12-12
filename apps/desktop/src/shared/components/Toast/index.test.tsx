@@ -208,14 +208,18 @@ describe('ToastProvider', () => {
     return <div ref={ref} data-testid="composer" />;
   };
 
-  const rectsOf = ({ composer }: { readonly composer: { left: number; right: number } }) =>
+  type ComposerParams = {
+    readonly composer: { readonly left: number; readonly right: number; readonly top?: number };
+  };
+
+  const rectsOf = ({ composer }: ComposerParams) =>
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
       this: HTMLElement,
     ) {
       if (this.dataset['testid'] === 'composer') {
         return new DOMRect(
           composer.left,
-          window.innerHeight - 140,
+          composer.top ?? window.innerHeight - 140,
           composer.right - composer.left,
           140,
         );
@@ -240,6 +244,21 @@ describe('ToastProvider', () => {
         <Harness />
       </ToastProvider>,
     );
+    expect(
+      screen.getByRole('status').closest<HTMLElement>('[data-toast-stack]')?.style.bottom,
+    ).toBe('');
+    rect.mockRestore();
+  });
+
+  it('keeps the stack at the bottom when the composer is measured in the top half', () => {
+    const rect = rectsOf({ composer: { left: 300, right: window.innerWidth - 16, top: 40 } });
+    render(
+      <ToastProvider>
+        <Harness />
+        <Composer />
+      </ToastProvider>,
+    );
+    show({ kind: 'info', message: 'Copied' });
     expect(
       screen.getByRole('status').closest<HTMLElement>('[data-toast-stack]')?.style.bottom,
     ).toBe('');
@@ -322,6 +341,54 @@ describe('ToastProvider', () => {
       expect(
         screen.getByRole('status').closest<HTMLElement>('[data-toast-stack]')?.style.right,
       ).toBe(`${window.innerWidth - 400 + 16}px`);
+    });
+
+    it('stays in the corner when a cover is drawn inside the view', () => {
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        if (this.hasAttribute('data-browser-view')) {
+          return new DOMRect(400, 0, window.innerWidth - 400, window.innerHeight);
+        }
+        return new DOMRect(0, 0, 0, 0);
+      });
+      render(
+        <ToastProvider>
+          <Harness />
+          <div data-browser-view="">
+            <div data-browser-cover="panel" />
+          </div>
+        </ToastProvider>,
+      );
+      show({ kind: 'info', message: 'Copied' });
+
+      expect(
+        screen.getByRole('status').closest<HTMLElement>('[data-toast-stack]')?.style.right,
+      ).toBe('');
+    });
+
+    it('stays in the corner when the view sits in a hidden branch', () => {
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        if (this.hasAttribute('data-browser-view')) {
+          return new DOMRect(400, 0, window.innerWidth - 400, window.innerHeight);
+        }
+        return new DOMRect(0, 0, 0, 0);
+      });
+      render(
+        <ToastProvider>
+          <Harness />
+          <div aria-hidden="true">
+            <div data-browser-view="" />
+          </div>
+        </ToastProvider>,
+      );
+      show({ kind: 'info', message: 'Copied' });
+
+      expect(
+        screen.getByRole('status').closest<HTMLElement>('[data-toast-stack]')?.style.right,
+      ).toBe('');
     });
 
     it('stays in the corner when the native view is not under it', () => {

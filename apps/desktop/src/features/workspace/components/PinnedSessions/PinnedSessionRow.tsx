@@ -23,7 +23,9 @@ const PinnedSessionRowView = ({ session, isCurrent, kind }: Props) => {
   const isOnStage = useAppStore((state) =>
     selectStageSessionIds({ state }).includes(brandId<SessionId>({ value: session.id })),
   );
-  const { summary, node, mark, plainTitle } = useSessionRowFacts({ session });
+  const { summary, node, mark, plainTitle, keys } = useSessionRowFacts({ session });
+  const keyText = keys.join(' ');
+  const label = keyText === '' ? plainTitle : `${keyText} ${plainTitle}`;
   const dot = switcherDotOf({ id: session.id, info: summary.info });
   const shown: StatusMarkSpec = dot === null ? mark : { kind: 'dot', tone: dot };
   const sessionId = brandId<SessionId>({ value: session.id });
@@ -31,18 +33,29 @@ const PinnedSessionRowView = ({ session, isCurrent, kind }: Props) => {
   return (
     <PinnedRow
       id={`session-${session.id}`}
-      title={plainTitle}
+      title={
+        keyText === '' ? (
+          plainTitle
+        ) : (
+          <>
+            <span data-session-row-keys="" className="text-code text-muted-foreground">
+              {keyText}
+            </span>{' '}
+            {plainTitle}
+          </>
+        )
+      }
       mark={shown}
       {...(shown.kind !== 'empty' && { markLabel: node.label })}
-      tooltip={plainTitle}
-      {...(place !== null && { ariaLabel: `${plainTitle}, ${stagePlaceWordsOf({ place })}` })}
+      tooltip={label}
+      {...(place !== null && { ariaLabel: `${label}, ${stagePlaceWordsOf({ place })}` })}
       isCurrent={isCurrent}
       kind={kind}
       isOnStage={isOnStage}
       place={place}
       onSelect={() => navigate({ to: sessionPlace({ sessionId }) })}
       onSelectBeside={() => void openSessionBeside({ sessionId })}
-      onDragStart={(event) => drag.start({ event, id: session.id, title: plainTitle })}
+      onDragStart={(event) => drag.start({ event, id: session.id, title: label })}
     />
   );
 };

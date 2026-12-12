@@ -51,8 +51,7 @@ const EVERY_KIND = [
 
 describe('the report sections', () => {
   it('draws every section of the kit under its own heading', () => {
-    const report = reportOf({ sections: EVERY_KIND });
-    render(<ReportSections meetingId={MEETING} report={report} sections={EVERY_KIND} />);
+    render(<ReportSections meetingId={MEETING} sections={EVERY_KIND} />);
 
     for (const title of [
       'Summary',
@@ -69,7 +68,6 @@ describe('the report sections', () => {
     screen.getByText('Harborline moves the cutover to Thursday.');
     screen.getByText('Who signs off the cutover?');
     screen.getByText('payments-api is ready');
-    screen.getByText('You asked: A short update for the client');
     within(document.querySelector('[data-report-section="risks"]') ?? document.body).getByText(
       'high',
     );

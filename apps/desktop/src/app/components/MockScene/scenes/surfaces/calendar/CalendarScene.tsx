@@ -20,10 +20,23 @@ type Props = {
   readonly width?: number;
   readonly isDockOpen?: boolean;
   readonly isMeetingOpen?: boolean;
+  readonly meetingTab?: MeetingSceneTab;
+  readonly isReportFailed?: boolean;
   readonly notesTab?: CalendarNotesTab;
 };
 
 const CLICK_MS = 300;
+
+export type MeetingSceneTab = 'report' | 'notes' | 'transcript';
+
+const MEETING_TAB_LABELS = {
+  report: [],
+  notes: ['Notes'],
+  transcript: ['Transcript'],
+} as const satisfies Record<MeetingSceneTab, ReadonlyArray<string>>;
+
+const FAILED_REPORT_CLICKS: ReadonlyArray<string> = ['Write again', 'Write report'];
+const NO_CLICKS: ReadonlyArray<string> = [];
 
 type Click = {
   readonly labels: ReadonlyArray<string>;
@@ -45,6 +58,8 @@ export const CalendarScene = ({
   width,
   isDockOpen = false,
   isMeetingOpen = false,
+  meetingTab = 'report',
+  isReportFailed = false,
   notesTab,
 }: Props) => {
   const [isReady, setIsReady] = useState(false);
@@ -82,6 +97,22 @@ export const CalendarScene = ({
     labels: CLICKS[variant].labels,
     selector: CLICKS[variant].selector,
     match: 'contains',
+    intervalMs: CLICK_MS,
+  });
+
+  useSceneClicks({
+    isReady: isReady && isMeetingOpen,
+    labels: MEETING_TAB_LABELS[meetingTab],
+    selector: '[role="tab"]',
+    match: 'prefix',
+    intervalMs: CLICK_MS,
+  });
+
+  useSceneClicks({
+    isReady: isReady && isMeetingOpen,
+    labels: isReportFailed ? FAILED_REPORT_CLICKS : NO_CLICKS,
+    selector: 'button',
+    match: 'prefix',
     intervalMs: CLICK_MS,
   });
 

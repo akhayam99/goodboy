@@ -4,13 +4,13 @@ Turn the transcript of a call into a short report, with its decisions and action
 
 ### Write report
 
-**Write report** sits at the top of the Report rail on the meeting page. Home never offers it. The report never starts on its own. Type what you need in the box, or press one of three examples: **Decisions and who owns what**, **A short update for the client**, **Open questions and risks**. Leave the box empty for a summary, decisions and actions.
+**Write report** sits in the Report tab of the meeting. Home never offers it. The report never starts on its own. One card holds the box, the agent picker and the button. Type what you need, or leave the box empty for a summary, decisions and actions.
 
-Under the box a line says **Nothing is sent until you press Write report**. It adds how many words go out and that a copy may remain in the history of your provider. Next to **Write report** you pick the agent, with the same picker the start forms use. The choice lasts until you leave the page. **Show what is sent** opens the exact text.
+Under the card one line says **Nothing is sent until you ask for the report**. It adds how many words go out and that a copy may remain in the history of your provider. **Show what is sent** opens the exact text. The agent is picked with the same picker the start forms use, and the choice lasts until you leave the page.
 
-The report follows your question. It is built from a closed kit of sections: summary, decisions, actions, owners, open questions, client update, timeline and risks. The page writes them one under the other, each under its own heading, and an action keeps **Add todo**. Under the sections, **You asked** repeats your question.
+The report follows your question. It is built from a closed kit of sections: summary, decisions, actions, owners, open questions, client update, timeline and risks. The page writes them one under the other, each under its own heading, and an action keeps **Add todo**.
 
-Write again and the new report replaces the old one in place. While it writes, a skeleton shows and **Write report** reads **Stop**, which keeps the old report. When the new one lands, **Undo** brings the one before back. Undo lasts until the next write or until you leave the page.
+Once a report exists it comes first. One row above it says who made it and when, repeats your question, and holds **Copy report**, **Write again** and **Undo**. **Write again** opens the card again. While it writes, a skeleton shows and the button reads **Stop**, which keeps the old report. When the new one lands, **Undo** brings the one before back. Undo lasts until the next write or until you leave the page.
 
 A report written before this kit keeps its summary, decisions and actions. You can read it as it was, and a new one written beside it replaces it.
 
@@ -26,7 +26,7 @@ Goodboy cuts a call longer than one request holds by time, gets an answer for ea
 
 ### When it fails
 
-A failed request shows **Report failed** and the reason, for example that you are signed out or out of quota. **Retry report** runs again with the same hint. An answer that isn't a report is refused, and nothing partial is shown. The old report stays until a new one lands. If you delete the meeting while a report is running, the late answer is dropped.
+A failed request shows its reason under the card, for example that you are signed out or out of quota. The button reads **Retry report** and your question stays in the box. The earlier report is kept, and a line says so. An answer that isn't a report is refused, and nothing partial is shown. While the meeting is open no toast repeats the reason. A report that fails after you left the meeting raises one unread notification. If you delete the meeting while a report is running, the late answer is dropped.
 
 ### Actions
 
@@ -44,4 +44,7 @@ Each action in the report can become a todo linked to the meeting, or a session.
 - The hint field: `ReportHintPopover` in `shared/components/`, shared with the session report.
 - The actions: `addMeetingActionTodo` writes a `todo` reminder with the `meeting_id`; `startMeetingActionSession` calls `createSession` with the action line as the goal and `autoRun` off.
 - Tests: `prepareMeetingReport.sqlite.test.ts` runs on the real store; `report.test.ts` covers the parts, the merge, the reply reader and the quoting.
-- The rail: `ReportRail` in `features/meetings/components/` draws `AskBox`, then `ReportSections` for a report whose `sections_json` reads through `reportSectionsOfReport`. A row it cannot read falls back to `ReportTab`, the old three part design. `reportSectionRowsOf` turns each section into rows and is the one place that knows the shape of every kind.
+- The rail: `ReportRail` in `features/meetings/components/` draws `ReportMeta` first when a report exists, then `AskBox` with `ReportDisclosure` while you ask, then `ReportSections` for a report whose `sections_json` reads through `reportSectionsOfReport`. A row it cannot read falls back to `ReportTab`, the old three part design. `reportSectionRowsOf` turns each section into rows and is the one place that knows the shape of every kind.
+- The card: `AskBox` is a `PromptField` of kind `document`. `usePrepareReport` keeps `hasWriteFailed` so the reason shows under the card and the button reads `Retry report`. `useIsCallLive` makes the button secondary while a call is live, so the status row holds the only filled button.
+- The failure: `prepareMeetingReport` reports a failure through `reportError` with `isRead` set while `isMeetingOpen` is true, so no toast covers the view. Closed, the notification stays unread.
+- The copy: `reportMarkdownOf` is the one function behind **Copy report**.

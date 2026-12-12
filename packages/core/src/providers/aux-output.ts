@@ -108,8 +108,16 @@ const isFailedEnvelope = (payload: Record<string, unknown>): boolean => {
   return subtype !== null && subtype !== 'success';
 };
 
-const failureMessage = (payload: Record<string, unknown>): string =>
-  asString(payload['error']) ?? asString(payload['subtype']) ?? 'provider reported an error';
+const failureMessage = (payload: Record<string, unknown>): string => {
+  const result = asString(payload['result'])?.trim() ?? '';
+  const subtype = asString(payload['subtype']);
+  return (
+    asString(payload['error']) ??
+    (subtype === null || subtype === 'success' ? null : subtype) ??
+    (result === '' ? null : result) ??
+    'provider reported an error'
+  );
+};
 
 const extractAnthropicEnvelope = (trimmed: string): AuxOutput => {
   let parsed: unknown = null;

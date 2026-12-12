@@ -9,6 +9,7 @@ struct Capture {
     meeting_key: String,
     started_at_ms: i64,
     state: CaptureState,
+    language: String,
     segments: Vec<Segment>,
 }
 
@@ -32,6 +33,14 @@ impl MemoryTranscript {
             .collect()
     }
 
+    pub(crate) fn languages(&self, meeting_key: &str) -> Vec<String> {
+        self.locked()
+            .iter()
+            .filter(|capture| capture.meeting_key == meeting_key)
+            .map(|capture| capture.language.clone())
+            .collect()
+    }
+
     pub(crate) fn states(&self, meeting_key: &str) -> Vec<CaptureState> {
         self.locked()
             .iter()
@@ -50,6 +59,7 @@ impl TranscriptStore for MemoryTranscript {
             meeting_key: meeting_key.to_string(),
             started_at_ms: at_ms,
             state: CaptureState::Recording,
+            language: String::new(),
             segments: Vec::new(),
         });
         Ok(id)
@@ -66,6 +76,20 @@ impl TranscriptStore for MemoryTranscript {
             return Ok(Written::Dropped);
         };
         capture.state = state;
+        Ok(Written::Done)
+    }
+
+    fn set_language(
+        &self,
+        capture_id: &str,
+        language: &str,
+        _at_ms: i64,
+    ) -> Result<Written, StoreError> {
+        let mut captures = self.locked();
+        let Some(capture) = captures.iter_mut().find(|capture| capture.id == capture_id) else {
+            return Ok(Written::Dropped);
+        };
+        capture.language = language.to_string();
         Ok(Written::Done)
     }
 

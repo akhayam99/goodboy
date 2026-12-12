@@ -33,6 +33,7 @@ pub(crate) struct WhisperEngine {
     speaker: Option<ModelManager>,
     launcher: Arc<dyn HelperLauncher>,
     language: Mutex<String>,
+    heard_language: Mutex<Option<String>>,
     helper: Mutex<Option<Running>>,
     can_hear_room: bool,
 }
@@ -68,6 +69,7 @@ impl WhisperEngine {
             speaker: None,
             launcher,
             language: Mutex::new(AUTO_LANGUAGE.to_string()),
+            heard_language: Mutex::new(None),
             helper: Mutex::new(None),
             can_hear_room: ROOM_MEASURED,
         }
@@ -187,6 +189,10 @@ impl TranscriptionEngine for WhisperEngine {
         self.model.is_ready() && self.launcher.is_present()
     }
 
+    fn take_language(&self) -> Option<String> {
+        lock(&self.heard_language).take()
+    }
+
     fn transcribe(&self, window: &AudioWindow) -> Result<Vec<Utterance>, EngineError> {
         if !self.is_ready() {
             return Err(EngineError::NotReady);
@@ -203,7 +209,12 @@ impl TranscriptionEngine for WhisperEngine {
             };
             self.sync_speaker(running);
             match running.link.transcribe(window, &language) {
-                Ok(reply) => return Ok(utterances_of(reply.utterances)),
+                Ok(reply) => {
+                    if reply.language.is_some() {
+                        *lock(&self.heard_language) = reply.language;
+                    }
+                    return Ok(utterances_of(reply.utterances));
+                }
                 Err(LinkError::Gone(message)) => {
                     *slot = None;
                     last = EngineError::Failed(format!("{STOPPED}: {message}"));

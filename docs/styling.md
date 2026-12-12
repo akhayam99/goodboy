@@ -333,7 +333,7 @@ banner that arrives lays out with its inset in the same frame) and on every resi
 (`relative`, `-top` and a height of 100% plus the inset, the same reach-under a
 `ScrollFade` uses, never a margin) and its `RevealRegion` pads the pinned overlay by it, so
 content scrolls under the title row, the crumbs or tabs and the pinned rows alike, behind
-one opaque `sticky-surface-head`. A page that is not a `PaneShell` starts below the head. The head is compact and breathes through three tokens, never per page: `PANE_RHYTHM.head.trail`
+one opaque `sticky-surface-head`. `RevealRegion` clips only on the vertical axis, so the title row's actions, nudged 8px right to put the last glyph on the content edge, are never cut. A page that is not a `PaneShell` starts below the head. The head is compact and breathes through three tokens, never per page: `PANE_RHYTHM.head.trail`
 (the 24px trail row of a detail page: the session name as the first crumb, the crumbs up to the
 parent, New and Close as icons), `PANE_RHYTHM.head.rows` (8px between the trail, the title row
 and the tabs) and `PANE_RHYTHM.head.inset` (8px above and the same 8px below a session head, on the band). The

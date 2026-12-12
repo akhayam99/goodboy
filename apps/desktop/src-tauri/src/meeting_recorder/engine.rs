@@ -27,6 +27,10 @@ pub(crate) trait TranscriptionEngine: Send + Sync {
     fn transcribe(&self, window: &AudioWindow) -> Result<Vec<Utterance>, EngineError>;
 
     fn call_ended(&self, _meeting_key: &str) {}
+
+    fn take_language(&self) -> Option<String> {
+        None
+    }
 }
 
 pub(crate) struct UnavailableEngine;
@@ -61,6 +65,7 @@ pub(crate) mod fake {
         is_ready: bool,
         calls: AtomicUsize,
         ended: Mutex<Vec<String>>,
+        language: Mutex<Option<String>>,
         said: Mutex<Vec<(Channel, String)>>,
         windows: Mutex<Vec<AudioWindow>>,
     }
@@ -72,6 +77,7 @@ pub(crate) mod fake {
                 is_ready: true,
                 calls: AtomicUsize::new(0),
                 ended: Mutex::new(Vec::new()),
+                language: Mutex::new(None),
                 said: Mutex::new(Vec::new()),
                 windows: Mutex::new(Vec::new()),
             }
@@ -83,6 +89,7 @@ pub(crate) mod fake {
                 is_ready: false,
                 calls: AtomicUsize::new(0),
                 ended: Mutex::new(Vec::new()),
+                language: Mutex::new(None),
                 said: Mutex::new(Vec::new()),
                 windows: Mutex::new(Vec::new()),
             }
@@ -93,6 +100,10 @@ pub(crate) mod fake {
                 .lock()
                 .expect("lock")
                 .push((channel, text.to_string()));
+        }
+
+        pub(crate) fn hears(&self, language: &str) {
+            *self.language.lock().expect("lock") = Some(language.to_string());
         }
 
         pub(crate) fn behave(&self, behavior: Behavior) {
@@ -163,6 +174,10 @@ pub(crate) mod fake {
                 )),
                 Behavior::Panic => panic!("the engine crashed"),
             }
+        }
+
+        fn take_language(&self) -> Option<String> {
+            self.language.lock().expect("lock").take()
         }
 
         fn call_ended(&self, meeting_key: &str) {

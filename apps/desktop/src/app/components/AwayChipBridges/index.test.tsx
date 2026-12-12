@@ -92,6 +92,7 @@ describe('the chip bridges on a surface with no header', () => {
     stubStoryInvoke({
       meeting_recorder_state: RECORDING,
       transcribe_model_status: () => modelStatusOf({ state: 'ready' }),
+      transcribe_set_language: 'auto',
       calendar_alerts_arm: 0,
       calendar_chip_show: null,
       calendar_chip_hide: null,

@@ -419,11 +419,11 @@ describe('WorkspaceIdentityRow', () => {
       expect(screen.queryByLabelText('Switch workspace: Acme')).not.toBeNull();
     });
 
-    it('draws a quiet count badge for the projects behind and names it', async () => {
+    it('draws a quiet count for the projects behind and names it', async () => {
       seed({ count: 3, behind: [0, 2] });
       const { container } = renderMark();
 
-      await screen.findByLabelText('Switch workspace: Acme, 2 projects behind');
+      await screen.findByLabelText('Switch workspace: Acme, 2 projects to pull');
       const badge = container.querySelector('[data-count-badge]');
       expect(badge?.textContent).toBe('2');
       expect(badge?.getAttribute('data-count-badge')).toBe('neutral');
@@ -432,9 +432,9 @@ describe('WorkspaceIdentityRow', () => {
     it('lists the projects in the selector popover under the current workspace, before the other workspaces', async () => {
       seed({ count: 3, behind: [1] });
       renderMark();
-      await screen.findByLabelText('Switch workspace: Acme, 1 project behind');
+      await screen.findByLabelText('Switch workspace: Acme, 1 project to pull');
 
-      fireEvent.click(screen.getByLabelText('Switch workspace: Acme, 1 project behind'));
+      fireEvent.click(screen.getByLabelText('Switch workspace: Acme, 1 project to pull'));
 
       const dialog = screen.getByRole('dialog', { name: 'Switch or open a workspace' });
       const current = within(dialog).getByRole('region', { name: 'Current workspace: Acme' });
@@ -449,7 +449,7 @@ describe('WorkspaceIdentityRow', () => {
     it('pulls a project with the same command the row always ran', async () => {
       seed({ count: 3, behind: [1] });
       renderMark();
-      fireEvent.click(await screen.findByLabelText('Switch workspace: Acme, 1 project behind'));
+      fireEvent.click(await screen.findByLabelText('Switch workspace: Acme, 1 project to pull'));
 
       const dialog = screen.getByRole('dialog', { name: 'Switch or open a workspace' });
       fireEvent.click(
@@ -480,7 +480,7 @@ describe('WorkspaceIdentityRow', () => {
     it('closes on Escape and gives the focus back to the selector', async () => {
       seed({ count: 2, behind: [0] });
       renderMark();
-      const trigger = await screen.findByLabelText('Switch workspace: Acme, 1 project behind');
+      const trigger = await screen.findByLabelText('Switch workspace: Acme, 1 project to pull');
       fireEvent.click(trigger);
       await screen.findByRole('region', { name: 'Projects' });
 

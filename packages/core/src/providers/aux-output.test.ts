@@ -135,6 +135,23 @@ describe('extractAuxOutput, cursor stream-json', () => {
     expect(out.errorMessage).toBe('You have hit your usage limit');
   });
 
+  it('reads the result text of a failed claude envelope whose subtype says success', () => {
+    const stdout =
+      '{"type":"result","subtype":"success","is_error":true,"result":"Prompt is too long"}';
+    const out = extractAuxOutput({ providerId: 'anthropic', stdout });
+
+    expect(out.isError).toBe(true);
+    expect(out.errorMessage).toBe('Prompt is too long');
+  });
+
+  it('never names success as the error of a failed claude envelope without text', () => {
+    const stdout = '{"type":"result","subtype":"success","is_error":true,"result":""}';
+    const out = extractAuxOutput({ providerId: 'anthropic', stdout });
+
+    expect(out.isError).toBe(true);
+    expect(out.errorMessage).toBe('provider reported an error');
+  });
+
   it('passes plain stdout through untouched', () => {
     const out = extractAuxOutput({ providerId: 'cursor', stdout: 'Implemented auth flow.' });
 

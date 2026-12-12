@@ -1,5 +1,5 @@
 import type { ProviderName } from '@goodboy/types';
-import { CLAUDE_PRICES } from './claude/cost';
+import { claudePriceOf } from './claude/cost';
 import { CODEX_PRICES } from './codex/cost';
 import { MODEL_CATALOGS } from './catalogs';
 import { GEMINI_PRICES } from './gemini/cost';
@@ -14,7 +14,7 @@ type Params = {
 export const costCoverage = ({ provider, model }: Params): CostCoverage => {
   switch (provider) {
     case 'anthropic': {
-      const price = CLAUDE_PRICES[model];
+      const price = claudePriceOf({ model });
       if (price == null) {
         return 'approximate';
       }

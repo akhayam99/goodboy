@@ -10,9 +10,9 @@ with `ShellRail`: the workspace head (`WorkspaceIdentityRow`), the places, Pinne
 are owned by [docs/navigation/shell.md](../../../docs/navigation/shell.md) → Surfaces.
 
 `ShellRail` in its `sidebar` form is 232px wide (`shellRailGeometry`). The sidebar pads
-its top by `SHELL_RAIL_EDGE_PX` and its foot by `SHELL_RAIL_FOOT_PX`, the shell
-gutter `DrawerColumn` keeps under the content sheet plus one rail edge, so the
-last row ends 4px above the sheet's bottom edge. `ShellRailItem` keeps the full
+its top by `SHELL_RAIL_EDGE_PX` and has no foot padding (`SHELL_RAIL_FOOT_PX` is
+0), so the last row ends on the sheet's bottom edge, the way the last control of
+the top bar ends on the sheet's right edge. `ShellRailItem` keeps the full
 accessible name when a shorter word is shown. The sidebar never resizes and saves
 no width; `App.tsx` supplies one top bar toggle that hides it and no peek overlay.
 

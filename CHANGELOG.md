@@ -12,6 +12,51 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.58.1
+
+A meeting drawer in three tabs, chips for what an answer cites, a light and dark switch, and newer models.
+
+### New
+
+#### Switch light and dark from the top bar
+<!-- gb area=app -->
+
+A sun or moon button next to the bell switches the theme in one click.
+
+#### Chips for what an answer cites
+<!-- gb area=sessions -->
+
+When an answer names an agent, a file or a pull request, it shows as a chip. Click an agent to read its transcript, or a file to open it at the cited line.
+
+#### Choose the transcription language
+<!-- gb area=settings -->
+
+Pick Auto, Italian, English, Spanish, French or German for meeting transcripts in Settings. On Auto, the transcript settles on a language only once someone speaks clearly.
+
+#### Newer models
+<!-- gb area=providers -->
+
+GPT-6.3 Astra runs on Codex and OpenRouter, and GLM-5.4 on OpenRouter. Copilot adds Sonnet 5, Fable 5 and 5.1, GPT-6 Sol, GPT-5.6 Sol and Luna, Gemini 4 Argon, Kimi K3 and Grok 4.5.
+
+### Improved
+
+#### A meeting drawer in three tabs
+<!-- gb area=app -->
+
+Report, Notes and Transcript each get a tab, and every meeting action sits in the drawer head. Ask for the report you need in one box. If it fails, the reason shows under the box and your question stays. Find words in the transcript, where each speaker is named once per turn.
+
+### Fixed
+
+- Sidebar rows show the linked task key before the title again. <!-- gb area=app -->
+- Sidebar counts show a dot with the number beside it, and projects to pull show as a chip with a pull arrow. <!-- gb area=app -->
+- The help button in a page head is shown whole. <!-- gb area=app -->
+- Spend for Claude models reads the right price for every model name. <!-- gb area=providers -->
+- A failed report shows why it failed. <!-- gb area=app -->
+- Transcripts drop filler lines made up over silence. <!-- gb area=app -->
+- Toasts stay in place when a browser panel is covered or hidden. <!-- gb area=app -->
+- Dragging a panel shows one drop card per place. <!-- gb area=app -->
+- Chips inside an answer keep a gap between lines. <!-- gb area=sessions -->
+
 ## Goodboy v0.58.0
 
 Your providers at a glance, a Run menu in every terminal, one place for help, clearer agent cards, and a calmer demo.

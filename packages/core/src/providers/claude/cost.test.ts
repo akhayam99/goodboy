@@ -132,6 +132,19 @@ describe('computeCostUsd', () => {
     expect(computeCostUsd({ usage: partial, model: 'claude-sonnet-5' })).toBeCloseTo(0.2);
   });
 
+  it.each([
+    ['sonnet-5.5', 'claude-sonnet-5-5'],
+    ['opus-5.5', 'claude-opus-5-5'],
+    ['claude-opus-5-5[1m]', 'claude-opus-5-5'],
+    ['anthropic/claude-sonnet-5-5', 'claude-sonnet-5-5'],
+    ['claude-haiku-5-5-20261001', 'claude-haiku-5-5'],
+  ])('prices the short or dressed id %s as %s, not as the fallback', (alias, canonical) => {
+    expect(computeCostUsd({ usage, model: alias })).toBeCloseTo(
+      computeCostUsd({ usage, model: canonical }),
+    );
+    expect(priceFor(alias)).toBe(priceFor(canonical));
+  });
+
   it('sonnet-4-5 is priced as sonnet', () => {
     expect(computeCostUsd({ usage, model: 'claude-sonnet-4-5' })).toBeCloseTo(3 + 15);
   });

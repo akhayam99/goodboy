@@ -40,6 +40,7 @@ export type PrepareReportView = Readonly<{
   isBusy: boolean;
   canUndo: boolean;
   problem: string | null;
+  hasWriteFailed: boolean;
   pick: (params: PickParams) => void;
   prepare: (params: PrepareParams) => Promise<boolean>;
   retry: () => Promise<boolean>;
@@ -56,6 +57,7 @@ export const usePrepareReport = ({
   const [pinned, setPinned] = useState<ReportRoute | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [hasWriteFailed, setHasWriteFailed] = useState(false);
   const [undoable, setUndoable] = useState<Undoable | null>(null);
   const [lastHint, setLastHint] = useState('');
   const prepareMeetingReport = useAppStore((state) => state.prepareMeetingReport);
@@ -81,6 +83,7 @@ export const usePrepareReport = ({
 
   const prepare = async ({ hint }: PrepareParams): Promise<boolean> => {
     setProblem(null);
+    setHasWriteFailed(false);
     setIsBusy(true);
     setLastHint(hint);
     try {
@@ -94,6 +97,7 @@ export const usePrepareReport = ({
       });
       if (!result.isOk) {
         setProblem(`${REPORT_COPY.failedLabel}: ${formatError(result.error)}`);
+        setHasWriteFailed(true);
         return false;
       }
       if (result.value === null) {
@@ -144,6 +148,7 @@ export const usePrepareReport = ({
     isBusy,
     canUndo: undoable !== null,
     problem,
+    hasWriteFailed,
     pick,
     prepare,
     retry,

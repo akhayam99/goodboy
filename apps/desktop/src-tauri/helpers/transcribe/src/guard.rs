@@ -2,8 +2,27 @@ use std::collections::HashMap;
 
 use crate::protocol::Channel;
 
-const NO_SPEECH_LIMIT: f32 = 0.6;
+pub const NO_SPEECH_LIMIT: f32 = 0.6;
 const SHORT_WORDS: usize = 4;
+const STOCK_PHRASES: [&str; 9] = [
+    "thank you",
+    "thanks for watching",
+    "thank you for watching",
+    "music",
+    "musica",
+    "grazie per la visione",
+    "sottotitoli e revisione a cura di qtss",
+    "sottotitoli creati dalla comunita di amara org",
+    "sottotitoli a cura di qtss",
+];
+const STOCK_PREFIXES: [&str; 2] = ["subtitles by", "sottotitoli"];
+
+fn is_stock_phrase(words: &str) -> bool {
+    STOCK_PHRASES.contains(&words)
+        || STOCK_PREFIXES
+            .iter()
+            .any(|prefix| words.starts_with(prefix))
+}
 
 #[derive(Default)]
 pub struct Guard {
@@ -44,6 +63,9 @@ impl Guard {
         if words.is_empty() {
             return None;
         }
+        if is_stock_phrase(&words) {
+            return None;
+        }
         let is_short = words.split(' ').count() <= SHORT_WORDS;
         if is_short && no_speech > NO_SPEECH_LIMIT {
             return None;
@@ -66,6 +88,29 @@ mod tests {
         assert_eq!(guard.admit(Channel::Mic, "[BLANK_AUDIO]", 0.0), None);
         assert_eq!(guard.admit(Channel::Mic, " (musica) ", 0.0), None);
         assert_eq!(guard.admit(Channel::Mic, "* ♪ *", 0.0), None);
+    }
+
+    #[test]
+    fn a_stock_whisper_phrase_alone_is_dropped_in_any_case() {
+        let mut guard = Guard::default();
+        for text in [
+            "Thank you.",
+            "THANK YOU",
+            "Thanks for watching!",
+            "*music*",
+            "Musica",
+            "Subtitles by the Amara.org community",
+            "Sottotitoli e revisione a cura di QTSS",
+        ] {
+            assert_eq!(guard.admit(Channel::Mic, text, 0.0), None, "{text}");
+        }
+    }
+
+    #[test]
+    fn a_stock_phrase_inside_a_real_sentence_is_kept() {
+        let mut guard = Guard::default();
+        let text = "thank you for the Harborline numbers";
+        assert!(guard.admit(Channel::Mic, text, 0.0).is_some());
     }
 
     #[test]

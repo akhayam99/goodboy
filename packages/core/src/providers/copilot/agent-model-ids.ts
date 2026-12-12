@@ -13,4 +13,13 @@ export const COPILOT_AGENT_MODEL_IDS = [
   'gpt-5.3-codex',
   'gemini-3.8-flash',
   'gemini-4-hydrogen',
+  'claude-sonnet-5',
+  'gpt-5.6-luna',
+  'gpt-5.6-sol',
+  'gpt-6-sol',
+  'gemini-4-argon',
+  'claude-fable-5',
+  'claude-fable-5.1',
+  'kimi-k3',
+  'grok-4.5',
 ] satisfies ReadonlyArray<string>;

@@ -88,8 +88,9 @@ the bell its own popover.
 - One row, 40px high, a three column grid (`minmax(0,1fr) auto minmax(max-content,1fr)`) so the
   centre group sits truly centred on the window: the sidebar toggle at the left (with a compact New
   session only while the sidebar is hidden), movement, the command center and the
-  pen in the centre, and Now then the bell, last and in the far corner, on the
-  right. The empty space of the two outer columns drags the window. When the right
+  pen in the centre, and on the right the status chips (Now, Providers) then,
+  8px apart, the theme switch and the bell, 4px apart, the bell last and in the
+  far corner. The empty space of the two outer columns drags the window. When the right
   group outgrows its column the grid grows it, never clips it, and the centre moves
   off true centre; the left column shrinks first.
 - The five tools and the New session row are not in the bar. The tools sit in the
@@ -151,8 +152,10 @@ of the bar, in that order.
    transcription is a segment of this one button, never a new pill: a red dot and
    `mm:ss` from `useNowRecording`, with the word `Transcribing` only from a 1440
    wide bar. The popover gets a Transcribing group with **Open meeting**.
-2. **Providers**: one button of provider logos, `ProvidersChip`, left of the bell.
-3. **The bell**: the last item of the bar, in the far top right corner. Its unread
+2. **Providers**: one button of provider logos, `ProvidersChip`, the last status chip.
+3. **Theme switch**: a sun or moon `IconButton` (`ThemeToggle`) that flips the
+   applied theme between light and dark; Settings keeps the System choice.
+4. **The bell**: the last item of the bar, in the far top right corner. Its unread
    count is drawn like a tab count (one number, capped at 9+, the quiet unread tone,
    warning when an unread item carries an action). It opens the notification popover
    and stays pressed while Notifications is open.
@@ -243,9 +246,9 @@ window, so words only drop under zoom.
   workspace** with `Search workspaces` (name and folder path) over the other
   workspaces. The foot holds one **New workspace**, which opens the one form.
 - **Projects** (`RepoEntry`, drawn by `RepoEntryPanel`) is where repositories live,
-  not the top bar. The selector row carries a quiet count badge, the number of
-  projects behind or diverged (`repoEntryFactsOf`, `workspaceMarkOf`), only when
-  there is one; another workspace that needs you takes the one mark slot first. The
+  not the top bar. The selector row carries a quiet chip, a pull arrow and the
+  number of projects behind or diverged, named "N projects to pull"
+  (`repoEntryFactsOf`, `workspaceMarkOf`), only when there is one; another workspace that needs you takes the one mark slot first. The
   section lists the repos that need attention first, each with its state, **Pull**
   or **Retry**, plus **Pull all** once two or more can pull and a **Check now**
   icon. The ones with nothing to pull fold into one line. From 7 projects a

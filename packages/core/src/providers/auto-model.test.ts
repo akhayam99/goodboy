@@ -63,7 +63,7 @@ describe('autoModelForRole', () => {
     it('picks the expensive codex model for a high-tier role', () => {
       expect(autoModelForRole({ role: 'planner', providers: ['codex'], size: 'large' })).toEqual({
         provider: 'codex',
-        model: 'gpt-6.2-astra',
+        model: 'gpt-6.3-astra',
       });
     });
 

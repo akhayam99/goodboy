@@ -48,13 +48,11 @@ const EVENT: CalendarEvent = {
 };
 
 const IN_ORDER = [
-  '00:00 Mic zero',
-  '00:06 Call six',
-  '00:15 Mic fifteen',
-  '00:15 Call fifteen',
-  '00:27 Mic twenty seven',
-  '00:30 Mic thirty',
-  '00:02 Resumed two',
+  'You: 00:00 Mic zero',
+  'Speaker A: 00:06 Call six',
+  'You: 00:15 Mic fifteen',
+  'Speaker A: 00:15 Call fifteen',
+  'You: 00:27 Mic twenty seven | 00:30 Mic thirty | 00:02 Resumed two',
 ];
 
 const IN_ORDER_MARKDOWN = [
@@ -108,10 +106,14 @@ const openTranscript = async (): Promise<void> => {
 };
 
 const rowsOf = (container: HTMLElement): ReadonlyArray<string> =>
-  Array.from(container.querySelectorAll('[data-meeting-transcript] > li')).map(
-    (row) =>
-      `${row.firstElementChild?.textContent ?? ''} ${row.querySelector('.text-foreground')?.textContent ?? ''}`,
-  );
+  Array.from(container.querySelectorAll('[data-transcript-turn]')).map((turn) => {
+    const rows = Array.from(turn.querySelectorAll('ul > li')).map(
+      (row) =>
+        `${row.firstElementChild?.textContent ?? ''} ${row.lastElementChild?.textContent ?? ''}`,
+    );
+    const label = (turn.firstElementChild?.textContent ?? '').replace(/automatic$/, '');
+    return `${label}: ${rows.join(' | ')}`;
+  });
 
 beforeAll(async () => {
   useAppStore = await importStore();
@@ -135,7 +137,7 @@ afterEach(() => {
 });
 
 describe('transcript order across the two channels', () => {
-  it('shows the Transcript tab in time order, You before Call on a tie, a resumed capture last', async () => {
+  it('shows the speaker once per turn, in time order, You before Call on a tie, a resumed capture last', async () => {
     await openTranscript();
     const { container } = render(<MeetingsHost />);
     await screen.findByRole('heading', { name: 'Transcript' });

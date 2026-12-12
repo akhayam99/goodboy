@@ -6,6 +6,10 @@ import { RUN_DEFAULTS_SECTION } from './openRunDefaults';
 import type { WorkspaceSettingField } from './pageKeys';
 import type { SettingsPageScope, SettingsStudioScope } from './settingsFocus';
 import { CALL_CHIP_HELP, CALL_CHIP_LABEL } from './callChipHelp';
+import {
+  TRANSCRIPTION_LANGUAGE_HELP,
+  TRANSCRIPTION_LANGUAGE_LABEL,
+} from './transcriptionLanguageHelp';
 import { fieldDef } from './workspaceSettings/fields';
 
 export type SettingRowPage = {
@@ -103,6 +107,13 @@ export const SETTING_ROWS: ReadonlyArray<SettingRow> = [
     page: GENERAL,
     band: 'Meetings',
     formerNames: ['Show the call chip'],
+  }),
+  row({
+    key: 'transcribe-language',
+    label: TRANSCRIPTION_LANGUAGE_LABEL,
+    help: TRANSCRIPTION_LANGUAGE_HELP,
+    page: GENERAL,
+    band: 'Meetings',
   }),
   row({
     key: 'open-editor',

@@ -556,10 +556,24 @@ export type CaptureLineActionTarget = {
   readonly entryId: ReminderId;
 };
 
+export type MeetingMergeChoice = {
+  readonly id: string;
+  readonly label: string;
+};
+
+export type MeetingMergeParams = {
+  readonly targetId: string;
+};
+
 export type MeetingActionTarget = {
   readonly kind: 'meeting';
+  readonly canCopy: boolean;
+  readonly canDelete: boolean;
+  readonly isTranscribing: boolean;
+  readonly mergeChoices: ReadonlyArray<MeetingMergeChoice>;
   readonly markdownOf: () => string;
   readonly onDelete: () => void;
+  readonly onMerge: (params: MeetingMergeParams) => void;
 };
 
 export type SavedCommandActionTarget = {

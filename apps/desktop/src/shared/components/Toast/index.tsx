@@ -1,20 +1,10 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-  type RefObject,
-} from 'react';
+import { useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 import { isSameToast } from './isSameToast';
 import { mergedDismissOf } from './mergedDismissOf';
 import { mergedIdsOf } from './mergedIdsOf';
 import { toastsWithoutIds } from './toastsWithoutIds';
 import { ToastStack } from './ToastStack';
-import { toastLiftOf } from './toastLiftOf';
+import { ToastLiftContext, type SetLiftParams } from './toastLiftContext';
 import { withCalendarNotice } from './withCalendarNotice';
 import { useToastPlacement } from './useToastPlacement';
 import {
@@ -28,17 +18,11 @@ import {
 } from './toastContext';
 import type { ToastAction, ToastItem } from './types';
 
+export { useToastLift } from './useToastLift';
+
 export type { ToastAction, ToastItem } from './types';
 
 export type { PreviewNotificationParams, ShowToast } from './toastContext';
-
-type ToastLiftValue = {
-  setLift: (params: { id: string; bottom: number | null }) => void;
-};
-
-const ToastLiftContext = createContext<ToastLiftValue | null>(null);
-
-const LIFT_GAP_PX = 8;
 
 const OPEN_NOTIFICATIONS_EVENT = 'goodboy:open-notifications';
 
@@ -173,7 +157,7 @@ export const ToastProvider = ({ children }: ToastProviderProps) => {
     [removeToasts],
   );
 
-  const setLift = useCallback(({ id, bottom }: { id: string; bottom: number | null }) => {
+  const setLift = useCallback(({ id, bottom }: SetLiftParams) => {
     setLifts((prev) => {
       if (bottom === null) {
         const { [id]: _removed, ...rest } = prev;
@@ -229,37 +213,4 @@ export const useToast = (): ToastContextValue => {
     throw new Error('useToast must be used inside ToastProvider');
   }
   return ctx;
-};
-
-export const useToastLift = ({ ref }: { ref: RefObject<HTMLElement | null> }) => {
-  const lift = useContext(ToastLiftContext);
-  const setLift = lift?.setLift;
-  useEffect(() => {
-    const el = ref.current;
-    if (setLift === undefined || el === null) {
-      return;
-    }
-    const id = crypto.randomUUID();
-    const measure = () => {
-      const { left, right, top } = el.getBoundingClientRect();
-      setLift({
-        id,
-        bottom: toastLiftOf({
-          viewportWidth: window.innerWidth,
-          viewportHeight: window.innerHeight,
-          composer: { left, right, top },
-          gap: LIFT_GAP_PX,
-        }),
-      });
-    };
-    measure();
-    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
-    observer?.observe(el);
-    window.addEventListener('resize', measure);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener('resize', measure);
-      setLift({ id, bottom: null });
-    };
-  }, [ref, setLift]);
 };

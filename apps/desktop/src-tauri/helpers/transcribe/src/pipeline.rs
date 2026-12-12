@@ -1,7 +1,8 @@
 use std::collections::HashMap;
 
 use crate::echo::EchoGate;
-use crate::guard::Guard;
+use crate::guard::{Guard, NO_SPEECH_LIMIT};
+use crate::language_lock::{locked_language, Observation, KEPT_OBSERVATIONS};
 use crate::protocol::{Channel, Utterance};
 use crate::vad::{frame_levels, speech_spans, Span};
 
@@ -26,6 +27,7 @@ pub struct DecodedSegment {
 #[derive(Debug, Clone, PartialEq)]
 pub struct Decoded {
     pub language: Option<String>,
+    pub language_probability: f32,
     pub segments: Vec<DecodedSegment>,
 }
 
@@ -44,6 +46,7 @@ pub struct Pipeline<D: Decoder> {
     gate: EchoGate,
     guard: Guard,
     locked_language: Option<String>,
+    observations: Vec<Observation>,
     last_start: HashMap<Channel, u64>,
 }
 
@@ -54,6 +57,7 @@ impl<D: Decoder> Pipeline<D> {
             gate: EchoGate::default(),
             guard: Guard::default(),
             locked_language: None,
+            observations: Vec::new(),
             last_start: HashMap::new(),
         }
     }
@@ -67,6 +71,7 @@ impl<D: Decoder> Pipeline<D> {
             self.gate.reset();
             self.guard.reset();
             self.locked_language = None;
+            self.observations.clear();
             self.last_start.clear();
         }
         self.last_start.insert(channel, start_ms);
@@ -100,11 +105,12 @@ impl<D: Decoder> Pipeline<D> {
         let from = span.start_sample();
         let to = span.end_sample(window.samples.len());
         let decoded = self.decoder.decode(&window.samples[from..to], language)?;
-        if language == AUTO_LANGUAGE && self.locked_language.is_none() {
-            self.locked_language = decoded.language.clone();
-        }
         let offset = span.start_ms();
-        Ok(decoded
+        let is_heard = decoded
+            .segments
+            .iter()
+            .any(|segment| segment.no_speech <= NO_SPEECH_LIMIT);
+        let utterances: Vec<Utterance> = decoded
             .segments
             .into_iter()
             .filter_map(|segment| {
@@ -117,7 +123,23 @@ impl<D: Decoder> Pipeline<D> {
                     text,
                 })
             })
-            .collect())
+            .collect();
+        if language == AUTO_LANGUAGE && self.locked_language.is_none() {
+            self.observe(Observation {
+                language: decoded.language,
+                probability: decoded.language_probability,
+                is_speech: is_heard && !utterances.is_empty(),
+            });
+        }
+        Ok(utterances)
+    }
+
+    fn observe(&mut self, observation: Observation) {
+        self.observations.push(observation);
+        if self.observations.len() > KEPT_OBSERVATIONS {
+            self.observations.remove(0);
+        }
+        self.locked_language = locked_language(&self.observations);
     }
 
     pub fn run(&mut self, window: Window) -> Result<Output, String> {
@@ -135,8 +157,12 @@ impl<D: Decoder> Pipeline<D> {
             let language = self.language_for(&window.language);
             utterances.extend(self.decode_span(&window, &span, &language)?);
         }
+        let language = match window.language.as_str() {
+            AUTO_LANGUAGE => self.locked_language.clone(),
+            chosen => Some(chosen.to_string()),
+        };
         Ok(Output {
-            language: self.locked_language.clone(),
+            language,
             utterances,
         })
     }
@@ -149,6 +175,7 @@ pub mod fake {
     pub struct ScriptedDecoder {
         pub calls: Vec<(usize, String)>,
         pub detected: Option<String>,
+        pub probability: f32,
         pub text: String,
         pub no_speech: f32,
     }
@@ -158,6 +185,7 @@ pub mod fake {
             ScriptedDecoder {
                 calls: Vec::new(),
                 detected: Some("it".to_string()),
+                probability: 0.95,
                 text: text.to_string(),
                 no_speech: 0.0,
             }
@@ -169,6 +197,7 @@ pub mod fake {
             self.calls.push((samples.len(), language.to_string()));
             Ok(Decoded {
                 language: self.detected.clone(),
+                language_probability: self.probability,
                 segments: vec![DecodedSegment {
                     start_ms: 0,
                     end_ms: (samples.len() as u64 * 1_000) / 16_000,
@@ -282,6 +311,68 @@ mod tests {
             .map(|(_, language)| language.as_str())
             .collect();
         assert_eq!(languages, ["auto", "it"]);
+        assert_eq!(output.language.as_deref(), Some("it"));
+    }
+
+    #[test]
+    fn a_doubtful_first_span_does_not_lock_the_language() {
+        let mut pipeline = Pipeline::new(ScriptedDecoder::saying("Harborline update"));
+        pipeline.decoder.detected = Some("en".to_string());
+        pipeline.decoder.probability = 0.3;
+        pipeline
+            .run(window(Channel::Mic, 0, "auto", speech_window()))
+            .expect("first");
+        pipeline.decoder.text = "ciao a tutti da Northwind".to_string();
+        pipeline.decoder.detected = Some("it".to_string());
+        pipeline.decoder.probability = 0.92;
+        let second = pipeline
+            .run(window(Channel::Mic, 30_000, "auto", speech_window()))
+            .expect("second");
+        pipeline.decoder.text = "il ledger-core e pronto".to_string();
+        pipeline
+            .run(window(Channel::Mic, 60_000, "auto", speech_window()))
+            .expect("third");
+        let languages: Vec<&str> = pipeline
+            .decoder
+            .calls
+            .iter()
+            .map(|(_, language)| language.as_str())
+            .collect();
+        assert_eq!(languages, ["auto", "auto", "it"]);
+        assert_eq!(second.language.as_deref(), Some("it"));
+    }
+
+    #[test]
+    fn a_hallucinated_line_on_noise_does_not_lock_english() {
+        let mut pipeline = Pipeline::new(ScriptedDecoder::saying("Thank you."));
+        pipeline.decoder.detected = Some("en".to_string());
+        pipeline.decoder.probability = 0.99;
+        let first = pipeline
+            .run(window(Channel::Mic, 0, "auto", speech_window()))
+            .expect("first");
+        assert!(first.utterances.is_empty());
+        assert_eq!(first.language, None);
+    }
+
+    #[test]
+    fn a_span_the_model_doubts_does_not_lock_even_when_sure_of_the_language() {
+        let mut pipeline =
+            Pipeline::new(ScriptedDecoder::saying("some long noisy line here today"));
+        pipeline.decoder.detected = Some("en".to_string());
+        pipeline.decoder.probability = 0.99;
+        pipeline.decoder.no_speech = 0.9;
+        let output = pipeline
+            .run(window(Channel::Mic, 0, "auto", speech_window()))
+            .expect("run");
+        assert_eq!(output.language, None);
+    }
+
+    #[test]
+    fn an_explicit_language_is_reported_back() {
+        let mut pipeline = Pipeline::new(ScriptedDecoder::saying("ciao"));
+        let output = pipeline
+            .run(window(Channel::Mic, 0, "it", speech_window()))
+            .expect("run");
         assert_eq!(output.language.as_deref(), Some("it"));
     }
 

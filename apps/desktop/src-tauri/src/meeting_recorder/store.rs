@@ -145,6 +145,23 @@ where
         Ok(Written::Done)
     }
 
+    fn set_language(
+        &self,
+        capture_id: &str,
+        language: &str,
+        at_ms: i64,
+    ) -> Result<Written, StoreError> {
+        let conn = (self.open)()?;
+        let changed = conn.execute(
+            "UPDATE meeting_captures SET language = ?1, updated_at = ?2 WHERE id = ?3",
+            params![language, at_ms, capture_id],
+        )?;
+        if changed == 0 {
+            return Ok(Written::Dropped);
+        }
+        Ok(Written::Done)
+    }
+
     fn append(&self, capture_id: &str, segments: Vec<Segment>) -> Result<Written, StoreError> {
         let mut conn = (self.open)()?;
         let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;

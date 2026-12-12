@@ -122,7 +122,8 @@ none: its tabs are the head's.
      in the head, or in a layer it portals out (a menu, the address suggestions),
      never starts one.
   2. While dragging, `DockDropGhost` draws one soft outline of the landing slot (`dockGhostOf`), a
-     `DropSlot` card for every other live place (never a full-height panel), and makes room: the panes
+     `DropSlot` card for every other live place (never a full-height panel, and one card per landing:
+     two targets with the same result share one card), and makes room: the panes
      the landing overlaps move and shrink aside through `useDropMakeRoom` (`dropRoomOf` over the pane
      rects taken at the lift), and are put back on Esc or when the pointer moves off. No menu, the page
      is not dimmed. The pointer decides the

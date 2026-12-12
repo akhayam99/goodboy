@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { Button, FieldError, Textarea } from '@goodboy/ui';
 import type { MeetingId } from '@goodboy/types';
 import { useAppStore } from '../../../store';
+import { isSubmitChord } from '../../../shared/keyboard/isSubmitChord';
 
 type Props = {
   readonly meetingId: MeetingId;
@@ -34,8 +35,10 @@ export const MeetingNoteForm = ({ meetingId }: Props) => {
     }
   };
 
+  const isEmpty = text.trim() === '';
+
   return (
-    <div className="flex min-w-0 flex-col gap-tight">
+    <div data-meeting-note-form="" className="flex min-w-0 flex-col gap-tight">
       <Textarea
         aria-label="New note"
         aria-describedby={problem === null ? undefined : errorId}
@@ -44,19 +47,27 @@ export const MeetingNoteForm = ({ meetingId }: Props) => {
         minRows={2}
         value={text}
         onChange={(event) => setText(event.target.value)}
+        onKeyDown={(event) => {
+          if (isSubmitChord(event.nativeEvent) && !isEmpty && !isSaving) {
+            event.preventDefault();
+            void save();
+          }
+        }}
       />
-      <div className="flex items-center gap-tight">
-        <Button
-          size="sm"
-          isBusy={isSaving}
-          busyLabel="Saving note"
-          disabled={text.trim() === ''}
-          onClick={() => void save()}
-        >
-          Save note
-        </Button>
-        <FieldError id={errorId} error={problem} />
-      </div>
+      {isEmpty ? null : (
+        <div className="flex items-center">
+          <Button
+            size="sm"
+            variant="secondary"
+            isBusy={isSaving}
+            busyLabel="Saving note"
+            onClick={() => void save()}
+          >
+            Save note
+          </Button>
+        </div>
+      )}
+      <FieldError id={errorId} error={problem} />
     </div>
   );
 };

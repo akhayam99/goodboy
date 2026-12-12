@@ -48,7 +48,7 @@ export const RevealRegion = ({
     <div
       ref={regionRef}
       data-slot="reveal-region"
-      className="group/reveal relative flex min-h-0 min-w-0 flex-1 flex-col overflow-clip"
+      className="group/reveal relative flex min-h-0 min-w-0 flex-1 flex-col overflow-x-visible overflow-y-clip"
     >
       <HeaderRevealContext.Provider value={null}>
         {pinned === undefined && !isUnderHead ? null : (

@@ -94,6 +94,19 @@ text and hides a marker still streaming. When the answer ends,
 (`[[agent:<id>|Implementer]]`) before the message is saved, so chips work after
 a restart without the pack.
 
+A stable reference is `[[kind:id|label]]`, with kind one of `agent`, `file`
+(`path#line`), `doc`, `plan`, `pr`, `question` or `comment`. One reader,
+`readStableReference` in `packages/ui`, decodes it for Ask (`decodeAskHandle`)
+and for `Markdown`, so the two never drift. Outside Ask, `Markdown` turns the
+reference into a chip through `MarkdownReferenceContext`, which the app shell
+provides (`MarkdownReferenceProvider`): an agent opens its transcript in the
+right drawer, a file opens the file reader at its line, a plan or doc opens
+the artifact reader, and a pr, question or comment goes where an Ask chip goes
+(`openAskHandle`). A reference the session cannot resolve stays a quiet chip
+without a button. Without a provider, or for an unknown kind, only the label
+shows. Inside code the brackets stay literal, and a reference still streaming
+is hidden until it closes.
+
 ## Reveal and Stop
 
 `sendAskQuestion` marks the reply live by message id on each delta and flushes

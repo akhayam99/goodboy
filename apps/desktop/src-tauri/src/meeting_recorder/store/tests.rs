@@ -596,3 +596,20 @@ fn the_typescript_queries_read_what_the_store_wrote() {
         ]]
     );
 }
+
+#[test]
+fn a_capture_keeps_the_language_it_was_given() {
+    let fixture = Fixture::new();
+    let store = fixture.store();
+    let id = store.open(HARBORLINE, 1).unwrap();
+    assert_eq!(store.set_language(&id, "it", 9), Ok(Written::Done));
+    let rows = fixture.rows(
+        "SELECT language, updated_at FROM meeting_captures WHERE id = ?1",
+        &[&id],
+    );
+    assert_eq!(
+        rows,
+        vec![vec![Value::Text("it".to_string()), Value::Integer(9)]]
+    );
+    assert_eq!(store.set_language("gone", "en", 9), Ok(Written::Dropped));
+}

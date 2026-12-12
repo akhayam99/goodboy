@@ -4,6 +4,7 @@ import { useAppStore } from '../../../../../store';
 import { ModelSettingsRow } from '../../../../transcribe/ModelSettingsRow';
 import { CallPromptRow } from './CallPromptRow';
 import { MeetingsTranscriptsRow } from './MeetingsTranscriptsRow';
+import { TranscriptionLanguageRow } from './TranscriptionLanguageRow';
 
 export const MeetingsBand = () => {
   const loadMeetings = useAppStore((state) => state.loadMeetings);
@@ -17,6 +18,7 @@ export const MeetingsBand = () => {
       <div className="flex flex-col">
         <CallPromptRow />
         <ModelSettingsRow />
+        <TranscriptionLanguageRow />
         <MeetingsTranscriptsRow />
       </div>
     </Band>

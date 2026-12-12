@@ -42,7 +42,12 @@ import type { ScriptRunRecord } from '../scripts/scripts';
 import { buildWireframeIndex } from '../wireframes/wireframeIndex';
 import { buildReportOutline } from './reportOutline';
 import { reportSourceName } from './reportSourceName';
-import { REPORT_TYPE_HINT, REPORT_TYPE_LABEL, type ReportType } from './reportTypes';
+import {
+  REPORT_TYPE_HINT,
+  REPORT_TYPE_LABEL,
+  type ReportScoutEvidence,
+  type ReportType,
+} from './reportTypes';
 
 export const REPORT_CONTEXT_LIMITS = {
   agents: 12,
@@ -84,12 +89,6 @@ export type ReportDiffEvidence = Readonly<{
   additions: number;
   deletions: number;
   paths: ReadonlyArray<string>;
-}>;
-
-export type ReportScoutEvidence = Readonly<{
-  names: ReadonlyArray<string>;
-  section: string | null;
-  note: string | null;
 }>;
 
 export type ReportContextParams = Readonly<{
