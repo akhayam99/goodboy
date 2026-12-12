@@ -1,6 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { APP_VERSION } from '../../../../../shared/lib/appVersion';
-import { BoardShellScene } from '../BoardShellScene';
+import { useAppStore } from '../../../../../store';
+import { AppFrame } from '../audit/AppFrame';
+import { seedFrame } from '../audit/frameSeed';
 import { mockSceneIpc } from '../mockSceneIpc';
 
 const CLICK_DELAY_MS = 250;
@@ -8,6 +10,7 @@ const CLICK_DELAY_MS = 250;
 const PLATFORM = { os: 'macos', osVersion: '15.5', arch: 'aarch64', buildSha: '3f9c2ab' };
 
 const BugReportBesideIconScene = () => {
+  const [isReady, setIsReady] = useState(false);
   useEffect(() => {
     mockSceneIpc((command) => {
       if (command === 'plugin:app|version') {
@@ -18,29 +21,28 @@ const BugReportBesideIconScene = () => {
       }
       return command === 'app_platform' ? PLATFORM : null;
     });
+    seedFrame({ context: 'board' });
+    useAppStore.setState({ isHelpOpen: true });
+    setIsReady(true);
   }, []);
   useEffect(() => {
+    if (!isReady) {
+      return;
+    }
     const timer = window.setInterval(() => {
-      const help = document.querySelector<HTMLElement>('[data-shell-rail-item="profile"]');
-      if (help === null) {
-        return;
-      }
-      if (help.getAttribute('aria-expanded') !== 'true') {
-        help.click();
-        return;
-      }
-      const report = Array.from(document.querySelectorAll<HTMLElement>('[role="menuitem"]')).find(
-        (item) => item.textContent?.startsWith('Report a bug') === true,
-      );
-      if (report === undefined) {
+      const report = document.querySelector<HTMLElement>('[data-report-bug]');
+      if (report === null) {
         return;
       }
       report.click();
       window.clearInterval(timer);
     }, CLICK_DELAY_MS);
     return () => window.clearInterval(timer);
-  }, []);
-  return <BoardShellScene />;
+  }, [isReady]);
+  if (!isReady) {
+    return null;
+  }
+  return <AppFrame view="board" />;
 };
 
 export const U25_R4_REPORT_SCENES = {

@@ -324,6 +324,13 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
     id: 'settings.shortcuts',
     lands: () => heading('Lists'),
   }),
+  pressRow({
+    id: 'help.toggle',
+    note: 'opens the Help panel',
+    lands: async () => {
+      await waitFor(() => expect(screen.getByRole('region', { name: /^Help/ })).toBeDefined());
+    },
+  }),
   keyRow({
     id: 'overlay.close',
     open: async () => {

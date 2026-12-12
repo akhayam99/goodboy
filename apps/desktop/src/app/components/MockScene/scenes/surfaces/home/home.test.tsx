@@ -71,7 +71,7 @@ describe('the Home place scenes', () => {
       expect(document.querySelector('[data-home-widget="nextUp"]')).not.toBeNull();
       expect(document.querySelector('[data-home-widget="branchesToClean"]')).not.toBeNull();
       expect(document.querySelector('[data-home-widget="sessionsToFinish"]')).toBeNull();
-      screen.getByRole('button', { name: 'About Home' });
+      screen.getByRole('button', { name: 'Help' });
       expect(document.querySelector('[data-home-widget="providerLimits"]')).toBeNull();
       expect(document.querySelector('[data-home-widget="spend"]')).toBeNull();
     },

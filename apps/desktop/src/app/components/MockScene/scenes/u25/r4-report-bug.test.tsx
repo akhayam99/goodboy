@@ -61,7 +61,7 @@ describe('the round 4 report scene', () => {
     expect(MOCK_SCENES['r4-report-bug']).toBe(U25_R4_REPORT_SCENES['r4-report-bug']);
   });
 
-  it('r4-report-bug opens the report beside the bug icon in the foot', async () => {
+  it('r4-report-bug opens the report beside the Report a bug button of the Help panel', async () => {
     await mount();
 
     const sheet = screen.getByRole('dialog', { name: 'Report a bug' });
