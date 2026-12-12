@@ -3,11 +3,11 @@ import { selectSessionDraft } from '../../../../../store/slices/sessionDraft/sel
 import type { AppStore } from '../../../../../store/store';
 import { STORY_PLANNER_ID, STORY_ROOT_ID, seedStoryShell } from '../../scenes/story/storyWorld';
 import { capCues } from './capCues';
-import { createStoryAnswer } from './createStoryAnswer';
 import { demoRuns } from './demoRunRegistry';
 import type { DirectorStore } from './directorTypes';
 import { installDemoWorld } from './installDemoWorld';
 import { installPlanReview } from './installPlanReview';
+import { installStoryAnswer } from './installStoryAnswer';
 import { scheduleCues } from './scheduleCues';
 import { storyBriefCues } from './storyBriefCues';
 import { storyStartCues } from './storyStartCues';
@@ -74,6 +74,6 @@ export const installStoryDirection = ({ store }: Params): void => {
   store.setState({
     openSessionDraft,
     startSessionFromDraft,
-    answerOpenQuestions: createStoryAnswer({ store }),
   });
+  installStoryAnswer({ store });
 };
