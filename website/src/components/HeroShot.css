@@ -1,7 +1,0 @@
-.heroShotImage {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-radius: var(--r-shot);
-  box-shadow: var(--mk-win-shadow);
-}
