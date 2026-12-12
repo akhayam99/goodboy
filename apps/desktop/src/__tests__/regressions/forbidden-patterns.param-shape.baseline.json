@@ -912,7 +912,7 @@
     "apps/desktop/src/shared/components/RoutingPicker/routingSummary.ts": 1,
     "apps/desktop/src/shared/components/SourceView/index.tsx": 1,
     "apps/desktop/src/shared/components/StudioShell/index.tsx": 1,
-    "apps/desktop/src/shared/components/Toast/index.tsx": 6,
+    "apps/desktop/src/shared/components/Toast/index.tsx": 3,
     "apps/desktop/src/shared/components/Toast/ToastCard.tsx": 2,
     "apps/desktop/src/shared/components/ToolImageScope/index.tsx": 1,
     "apps/desktop/src/shared/hooks/useAgentOutcome/index.ts": 1,
