@@ -1,10 +1,7 @@
 import {
-  type AgentId,
   brandId,
   type IsoDateTime,
   type MountId,
-  type OpenQuestion,
-  type OpenQuestionId,
   type ProviderBudgetStatus,
   type ProviderRunId,
   type Session,
@@ -13,19 +10,24 @@ import {
   type SessionProjectMount,
   type WorktreeStatus,
 } from '@goodboy/types';
+import type { PaneNode } from '@goodboy/ui';
 import { SETTING_PROFILE_NAME } from '../../../../../features/settings/settings';
 import { useAppStore } from '../../../../../store';
 import { sceneClock } from '../../sceneClock';
-import { seedActivityRunScene } from '../activityRunSeed';
+import { SESSION, seedActivityRunScene } from '../activityRunSeed';
 import { CTX_STATUS } from '../brand/contextBranch';
 import { seedBrandLimits } from '../brand/limitsSeed';
 import { mockSceneIpc } from '../mockSceneIpc';
 import { seedShellChrome } from '../shellChrome';
+import { cloneSessionSeed } from '../surfaces/stage-split/cloneSessionSeed';
 import { AUTO_ROOT_ID, AUTO_SESSION } from '../u24/autoSceneSeed';
 import { HERO_BRANCH, heroChatOf } from './heroAgents';
-import { HERO_DIFF_PATCH, HERO_SHARED_PATH } from './heroDiffPatch';
 
 export const HERO_SESSION_ID = AUTO_SESSION.id;
+
+const HERO_OVERVIEW_SESSION_ID = brandId<SessionId>({
+  value: 'mock-hero-session-duplicate-credit',
+});
 
 const clock = sceneClock({ anchor: '2026-10-13T12:21:00.000Z' });
 
@@ -35,19 +37,16 @@ type AtParams = {
 
 const at = ({ time }: AtParams): IsoDateTime => clock.iso({ at: `2026-10-13T${time}:00.000Z` });
 
-const HERO_KEY = 'HBL-412';
+const HERO_KEY = 'HBL-415';
+const HERO_TITLE = 'Speed up the payout export for large merchants';
 const API_PATH = '/w/harborline/payments-api';
 const API_MOUNT_ID = brandId<MountId>({ value: 'mock-hero-mount-payments-api' });
 
 const HERO_SESSION: Session = {
   ...AUTO_SESSION,
-  goal: `[${HERO_KEY}] Stop retried webhooks posting a second credit`,
+  goal: `[${HERO_KEY}] ${HERO_TITLE}`,
   workflowRuns: [],
-  state: {
-    kind: 'running',
-    runId: brandId<ProviderRunId>({ value: 'mock-hero-run-lead' }),
-    startedAt: at({ time: '12:04' }),
-  },
+  state: { kind: 'idle', lastActivityAt: at({ time: '12:18' }) },
 };
 
 type SiblingSpec = Readonly<{
@@ -59,12 +58,6 @@ type SiblingSpec = Readonly<{
 
 const SIBLINGS: ReadonlyArray<SiblingSpec> = [
   {
-    key: 'payout-export',
-    goal: '[HBL-415] Speed up the payout export for large merchants',
-    branch: 'hl/faster-payout-export',
-    isRunning: true,
-  },
-  {
     key: 'status-page',
     goal: 'Add a delivery status page to notify-relay',
     branch: 'hl/delivery-status-page',
@@ -72,14 +65,8 @@ const SIBLINGS: ReadonlyArray<SiblingSpec> = [
   },
   {
     key: 'rounding',
-    goal: '[HBL-398] Round ledger-core totals once, at the end',
-    branch: 'hl/round-once',
-    isRunning: false,
-  },
-  {
-    key: 'acme-sdk',
-    goal: 'Move payments-api to the new Acme SDK',
-    branch: 'hl/acme-sdk-v4',
+    goal: 'Round ledger totals once in ledger-core',
+    branch: 'hl/round-totals-once',
     isRunning: false,
   },
 ];
@@ -113,13 +100,30 @@ const siblingOf = ({ spec }: SiblingParams): Session => ({
     : { kind: 'idle', lastActivityAt: at({ time: '10:15' }) },
 });
 
+const MERGED_WORKTREE_PATH = '~/code/harborline/payments-api/.goodboy/worktrees/gb-7k2q9x';
+
+const MERGED_PR = 311;
+
+const BANNER_AGENT_ID = 'mock-run-agent-console-banner';
+
+const CONSOLE_MOUNT_ID = brandId<MountId>({ value: 'mock-run-mount-console' });
+
+const OVERVIEW_GOAL =
+  'Key every credit on the processor event id, so a retried Northwind webhook posts once.';
+
+type PathParams = {
+  readonly path: string;
+};
+
+const OVERVIEW_SESSION: Session = { ...SESSION, id: HERO_OVERVIEW_SESSION_ID };
+
 const HERO_TASK: SessionExternalTask = {
   sessionId: HERO_SESSION_ID,
   provider: 'linear',
-  externalId: 'mock-hero-linear-412',
+  externalId: 'mock-hero-linear-415',
   identifier: HERO_KEY,
-  url: 'https://example.invalid/harborline/issue/HBL-412',
-  title: 'Stop retried webhooks posting a second credit',
+  url: `https://example.invalid/harborline/issue/${HERO_KEY}`,
+  title: HERO_TITLE,
   createdAt: at({ time: '11:52' }),
 };
 
@@ -144,34 +148,8 @@ const STATUS: WorktreeStatus = {
   branch: HERO_BRANCH,
   mainDistance: { kind: 'known', ahead: 3, behind: 0 },
   upstreamDistance: { kind: 'known', ahead: 0, behind: 0 },
-  workingTree: { kind: 'known', staged: 0, unstaged: 2, untracked: 0, unmerged: 0, changed: 2 },
+  workingTree: { kind: 'known', staged: 0, unstaged: 0, untracked: 0, unmerged: 0, changed: 0 },
   inProgress: null,
-};
-
-const EXPORT_SPEC = SIBLINGS[0];
-
-const exportQuestionsOf = (): Readonly<Record<string, ReadonlyArray<OpenQuestion>>> => {
-  if (EXPORT_SPEC === undefined) {
-    return {};
-  }
-  const sessionId = sessionIdOf({ spec: EXPORT_SPEC });
-  return {
-    [sessionId]: [
-      {
-        id: brandId<OpenQuestionId>({ value: 'mock-hero-question-export' }),
-        sessionId,
-        createdByAgentId: brandId<AgentId>({ value: 'mock-hero-agent-export' }),
-        text: 'Stream the export as CSV, or keep the zip for merchants over 50,000 rows?',
-        suggestedAnswers: ['Stream as CSV', 'Keep the zip'],
-        recommendedAnswer: 'Stream as CSV',
-        selectMode: 'one',
-        isBlocking: true,
-        userAnswer: null,
-        status: 'open',
-        createdAt: at({ time: '12:12' }),
-      },
-    ],
-  };
 };
 
 const CLAUDE_USED = [0.38, 0.52];
@@ -213,60 +191,75 @@ const OPEN_BUDGET: ProviderBudgetStatus = {
 
 type IpcParams = {
   readonly command: string;
+  readonly args: unknown;
 };
 
-const heroIpc = ({ command }: IpcParams): unknown => {
+const isHeroWorktree = ({ args }: Pick<IpcParams, 'args'>): boolean =>
+  typeof args === 'object' &&
+  args !== null &&
+  'worktreePath' in args &&
+  args.worktreePath === API_PATH;
+
+const heroIpc = ({ command, args }: IpcParams): unknown => {
   if (command === 'check_provider_budget') {
     return OPEN_BUDGET;
   }
   if (command === 'worktree_status') {
-    return STATUS;
-  }
-  if (command === 'worktree_diff') {
-    return HERO_DIFF_PATCH;
+    return isHeroWorktree({ args }) ? STATUS : null;
   }
   if (command === 'worktree_changed_files') {
-    return { paths: [], entries: [], numstat: '', additions: 11, deletions: 6 };
+    return { paths: [], entries: [], numstat: '', additions: 41, deletions: 18 };
   }
   return null;
 };
 
-const openDiff = (): void => {
-  useAppStore.getState().openDrawer({
-    kind: 'file-diff',
-    sessionId: HERO_SESSION_ID,
-    payload: { source: { kind: 'worktree', worktreePath: API_PATH }, path: HERO_SHARED_PATH },
-  });
+const HERO_STAGE: PaneNode = {
+  kind: 'split',
+  axis: 'row',
+  weights: [0.57, 0.43],
+  children: [
+    { kind: 'leaf', id: HERO_SESSION_ID },
+    { kind: 'leaf', id: HERO_OVERVIEW_SESSION_ID },
+  ],
 };
 
 export const seedHero = (): void => {
   const chat = heroChatOf();
   seedActivityRunScene();
-  mockSceneIpc((command) => heroIpc({ command }));
-  const siblings = [...SIBLINGS, ...PINNED].map((spec) => siblingOf({ spec }));
+  cloneSessionSeed({ fromId: SESSION.id, toId: HERO_OVERVIEW_SESSION_ID, goal: OVERVIEW_GOAL });
+  mockSceneIpc((command, args) => heroIpc({ command, args }));
+  const specs = [...SIBLINGS, ...PINNED];
   seedShellChrome({
     session: HERO_SESSION,
-    siblings,
+    siblings: [OVERVIEW_SESSION, ...specs.map((spec) => siblingOf({ spec }))],
     branches: {
       [HERO_SESSION_ID]: HERO_BRANCH,
-      ...Object.fromEntries(
-        [...SIBLINGS, ...PINNED].map((spec) => [sessionIdOf({ spec }), spec.branch]),
-      ),
+      ...Object.fromEntries(specs.map((spec) => [sessionIdOf({ spec }), spec.branch])),
     },
     telemetryAt: at({ time: '12:19' }),
     lens: null,
   });
   const state = useAppStore.getState();
+  const workspaceId = HERO_SESSION.workspaceId;
+  const overviewId = HERO_OVERVIEW_SESSION_ID;
+  const isKept = ({ path }: PathParams): boolean => path !== MERGED_WORKTREE_PATH;
   useAppStore.setState({
+    navigate: useAppStore.getInitialState().navigate,
     settings: { ...state.settings, [SETTING_PROFILE_NAME]: 'Sam Rivera' },
     sessionPins: {
       ...state.sessionPins,
-      [HERO_SESSION.workspaceId]: PINNED.map((spec, index) => ({
-        id: sessionIdOf({ spec }),
-        at: index + 1,
-      })),
+      [workspaceId]: PINNED.map((spec, index) => ({ id: sessionIdOf({ spec }), at: index + 1 })),
     },
-    sessionPhaseRuns: { [HERO_SESSION_ID]: chat.agents },
+    shellStage: { ...state.shellStage, [workspaceId]: HERO_STAGE },
+    shellStageNotice: { ...state.shellStageNotice, [workspaceId]: null },
+    activeLens: { [HERO_SESSION_ID]: null, [overviewId]: null },
+    sessionPhaseRuns: {
+      ...state.sessionPhaseRuns,
+      [HERO_SESSION_ID]: chat.agents,
+      [overviewId]: (state.sessionPhaseRuns[overviewId] ?? []).map((agent) =>
+        agent.id === BANNER_AGENT_ID ? { ...agent, mountId: CONSOLE_MOUNT_ID } : agent,
+      ),
+    },
     agentKindOverride: { [AUTO_ROOT_ID]: 'auto' },
     agentProviderOverride: { [AUTO_ROOT_ID]: 'anthropic' },
     agentModelOverride: { [AUTO_ROOT_ID]: 'opus-5.5' },
@@ -274,27 +267,52 @@ export const seedHero = (): void => {
     autoTreeViews: { [HERO_SESSION_ID]: [chat.view] },
     loadAutoTrees: async () => undefined,
     selectedAgentId: { [HERO_SESSION_ID]: AUTO_ROOT_ID },
-    agentTurnState: { [AUTO_ROOT_ID]: chat.rootTurn, ...chat.childTurns },
+    agentTurnState: { [AUTO_ROOT_ID]: chat.rootTurn },
     transcripts: { [AUTO_ROOT_ID]: chat.events },
     loadAgentTranscript: async () => undefined,
-    sessionTelemetry: { [HERO_SESSION_ID]: chat.telemetry },
-    sessionTurnSpans: { [HERO_SESSION_ID]: chat.spans },
+    sessionTelemetry: { ...state.sessionTelemetry, [HERO_SESSION_ID]: chat.telemetry },
+    sessionTurnSpans: { ...state.sessionTurnSpans, [HERO_SESSION_ID]: chat.spans },
     loadSessionTurnSpans: async () => undefined,
     loadWorkspaceDurationHistory: async () => undefined,
     loadSessionMounts: async () => [],
     loadPhaseRunsForSession: async () => undefined,
-    sessionProjectMounts: { [HERO_SESSION_ID]: [API_MOUNT] },
-    sessionActiveMount: { [HERO_SESSION_ID]: API_MOUNT_ID },
-    sessionWorktrees: { [HERO_SESSION_ID]: [API_PATH] },
-    sessionExternalTasks: { [HERO_SESSION_ID]: [HERO_TASK] },
-    sessionPlans: { [HERO_SESSION_ID]: [] },
-    sessionArtifacts: { [HERO_SESSION_ID]: [] },
-    sessionOpenQuestions: { [HERO_SESSION_ID]: [], ...exportQuestionsOf() },
-    sessionAnsweredQuestions: { [HERO_SESSION_ID]: [] },
-    sessionEvents: { [HERO_SESSION_ID]: [] },
+    sessionProjectMounts: {
+      ...state.sessionProjectMounts,
+      [HERO_SESSION_ID]: [API_MOUNT],
+      [overviewId]: (state.sessionProjectMounts[overviewId] ?? []).filter((mount) =>
+        isKept({ path: mount.worktreePath }),
+      ),
+    },
+    sessionWorktreeRecords: {
+      ...state.sessionWorktreeRecords,
+      [overviewId]: (state.sessionWorktreeRecords?.[overviewId] ?? []).filter((record) =>
+        isKept({ path: record.worktreePath }),
+      ),
+    },
+    sessionProjectPrs: {
+      ...state.sessionProjectPrs,
+      [overviewId]: Object.fromEntries(
+        Object.entries(state.sessionProjectPrs[overviewId] ?? {}).map(([projectId, prs]) => [
+          projectId,
+          prs.filter((pr) => pr.number !== MERGED_PR),
+        ]),
+      ),
+    },
+    sessionActiveMount: { ...state.sessionActiveMount, [HERO_SESSION_ID]: API_MOUNT_ID },
+    sessionWorktrees: {
+      ...state.sessionWorktrees,
+      [HERO_SESSION_ID]: [API_PATH],
+      [overviewId]: (state.sessionWorktrees[overviewId] ?? []).filter((path) => isKept({ path })),
+    },
+    sessionExternalTasks: { ...state.sessionExternalTasks, [HERO_SESSION_ID]: [HERO_TASK] },
+    sessionPlans: { ...state.sessionPlans, [HERO_SESSION_ID]: [] },
+    sessionArtifacts: { ...state.sessionArtifacts, [HERO_SESSION_ID]: [] },
+    sessionOpenQuestions: { [HERO_SESSION_ID]: [], [overviewId]: [] },
+    sessionAnsweredQuestions: { ...state.sessionAnsweredQuestions, [HERO_SESSION_ID]: [] },
+    sessionEvents: { ...state.sessionEvents, [HERO_SESSION_ID]: [] },
+    summarizerRounds: {},
     drawer: null,
   });
   seedBrandLimits();
   calmClaudeLimits();
-  openDiff();
 };

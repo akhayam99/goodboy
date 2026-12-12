@@ -1,5 +1,5 @@
 const WIDTH = 1208;
-const HEIGHT = 576;
+const HEIGHT = 581;
 const WIDTHS = [400, 800, 1208, 2000, 2416, 3624];
 
 export const HERO_SOURCE = {

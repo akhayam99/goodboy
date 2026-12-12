@@ -7,7 +7,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import {
   importStore,
@@ -60,29 +60,33 @@ describe('the hero scene', () => {
     expect(Object.keys(HERO_SCENES)).toEqual(['hero-chat']);
   });
 
-  it('shows the agents card with two agents still running and one done', async () => {
+  it('shows the agents card with all three agents done', async () => {
     const { container } = show();
 
-    await screen.findByText('1 of 3 done', undefined, WAIT);
+    await screen.findByText('3 of 3 done', undefined, WAIT);
     const rows = Array.from(container.querySelectorAll<HTMLElement>('[data-agents-row]'));
 
     expect(rows).toHaveLength(3);
-    expect(rows.filter((row) => within(row).queryByText('Running') !== null)).toHaveLength(2);
-    expect(within(rows[0] ?? container).getByText('Done')).toBeInstanceOf(HTMLElement);
-    expect(screen.getByText('Key every credit on the processor event id')).toBeInstanceOf(
-      HTMLElement,
-    );
+    expect(rows.map((row) => row.getAttribute('data-state'))).toEqual(['done', 'done', 'done']);
+    expect(screen.queryByRole('button', { name: 'Stop run' })).toBeNull();
+    expect(
+      screen.getByText('Rows stream in pages of 5,000. The timing test runs in 6 s.'),
+    ).toBeInstanceOf(HTMLElement);
   });
 
-  it('opens the diff of the file the Implementer is changing on the right', async () => {
+  it('opens a second session beside the chat on its overview with its goal', async () => {
     show();
-    const drawer = await screen.findByRole('region', { name: 'postCredit.ts' }, WAIT);
 
-    expect(await within(drawer).findByText('event.processorEventId')).toBeInstanceOf(HTMLElement);
-    expect(storySpies.tauriInvoke).toHaveBeenCalledWith('worktree_diff', {
-      worktreePath: '/w/harborline/payments-api',
-      baseBranch: 'main',
-    });
+    expect(
+      await screen.findByText(
+        'Key every credit on the processor event id, so a retried Northwind webhook posts once.',
+        undefined,
+        WAIT,
+      ),
+    ).toBeInstanceOf(HTMLElement);
+    expect(
+      screen.getByText('Speed up the payout export, with a test and a review.'),
+    ).toBeInstanceOf(HTMLElement);
   });
 
   it('names the user at the foot of the sidebar', async () => {

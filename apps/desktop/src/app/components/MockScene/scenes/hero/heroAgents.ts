@@ -33,7 +33,6 @@ type HeroAgentSpec = Readonly<{
   effort: string;
   task: string;
   summary: string;
-  isRunning: boolean;
   startedAt: string;
   endedAt: string;
   costUsd: number;
@@ -46,9 +45,8 @@ const HERO_AGENTS: ReadonlyArray<HeroAgentSpec> = [
     provider: 'anthropic',
     model: 'claude-haiku-5-5',
     effort: 'medium',
-    task: 'Replay a Northwind webhook twice in payments-api',
-    summary: 'Added 6 replay tests. They fail on main, as expected.',
-    isRunning: false,
+    task: 'Time the payout export for a 60,000 row merchant',
+    summary: 'Added a timing test. Main takes 94 s for 60,000 rows.',
     startedAt: '12:04:24',
     endedAt: '12:07:41',
     costUsd: 0.18,
@@ -59,11 +57,10 @@ const HERO_AGENTS: ReadonlyArray<HeroAgentSpec> = [
     provider: 'anthropic',
     model: 'claude-sonnet-5-5',
     effort: 'high',
-    task: 'Key every credit on the processor event id',
-    summary: '',
-    isRunning: true,
-    startedAt: '12:11:40',
-    endedAt: '12:20:00',
+    task: 'Stream payout rows into the export',
+    summary: 'Rows stream in pages of 5,000. The timing test runs in 6 s.',
+    startedAt: '12:08:02',
+    endedAt: '12:14:36',
     costUsd: 0.46,
   },
   {
@@ -72,31 +69,25 @@ const HERO_AGENTS: ReadonlyArray<HeroAgentSpec> = [
     provider: 'codex',
     model: 'gpt-5.5',
     effort: 'high',
-    task: 'Review the dedupe check in postCredit.ts',
-    summary: '',
-    isRunning: true,
-    startedAt: '12:15:10',
-    endedAt: '12:20:00',
+    task: 'Review the streamed export in payments-api',
+    summary: 'The stream closes cleanly on error. No changes asked.',
+    startedAt: '12:14:50',
+    endedAt: '12:18:12',
     costUsd: 0.21,
   },
 ];
 
-export const HERO_BRANCH = 'hl/fix-duplicate-credit';
+export const HERO_BRANCH = 'hl/faster-payout-export';
 
 const LEAD_RUN = brandId<ProviderRunId>({ value: 'mock-hero-run-lead' });
 const LEAD_REPLY_RUN = brandId<ProviderRunId>({ value: 'mock-hero-run-lead-reply' });
 const DELIVERY_RUN = brandId<ProviderRunId>({ value: 'mock-hero-run-delivery' });
 
-const HERO_OPENING =
-  'Retried Northwind webhooks post a second credit. Key credits on the processor event id, add replay tests and get a review before I push.';
+const HERO_OPENING = 'Speed up the payout export, with a test and a review.';
 
-const HERO_PLAN_REPLY =
-  'Three agents: the Tester writes replay tests first, the Implementer turns them green.';
+const HERO_DELIVERY = 'Reviewer: the stream closes cleanly on error. No changes asked.';
 
-const HERO_DELIVERY = 'Tester: added 6 replay tests. They fail on main, as expected.';
-
-const HERO_LATEST_REPLY =
-  'Replay tests were red on main; 5 of 6 pass now. I push once the Reviewer signs off.';
+const HERO_LATEST_REPLY = '60,000 rows now export in 6 s, down from 94 s. Ready to push.';
 
 type KeyParams = {
   readonly key: string;
@@ -123,30 +114,36 @@ const delegationOf = ({ spec, index, template }: DelegationParams): AutoDelegati
   firstAttemptId: brandId({ value: `mock-hero-attempt-${spec.key}` }),
   slot: index,
   role: spec.role,
-  request: { task: spec.task, reason: 'Part of the HBL-412 duplicate credit fix.' },
+  request: {
+    task: spec.task,
+    reason: 'Part of the HBL-415 payout export speedup.',
+    step: String(index + 1),
+  },
   routing: {
     provider: spec.provider,
     model: spec.model,
     effort: spec.effort,
     reason: 'chosen for the role',
   },
-  state: spec.isRunning ? 'running' : 'settled',
-  outcome: spec.isRunning ? null : 'completed',
-  result: spec.isRunning
-    ? null
-    : {
-        schemaVersion: 1,
-        declared: { completion: 'done', summary: spec.summary },
-        verified: { changedFiles: [], checks: [] },
-        artifacts: [],
-        openQuestions: [],
-        reason: null,
-      },
+  state: 'settled',
+  outcome: 'completed',
+  result: {
+    schemaVersion: 1,
+    declared: {
+      completion: 'done',
+      summary: spec.summary,
+      envelope: { verdict: 'ok', said: spec.summary, needs: '', notes: [spec.summary] },
+    },
+    verified: { changedFiles: [], checks: [] },
+    artifacts: [],
+    openQuestions: [],
+    reason: null,
+  },
   isStopping: false,
   reviseOf: null,
   baseRevision: null,
   createdAt: ms({ time: spec.startedAt }),
-  settledAt: spec.isRunning ? null : ms({ time: spec.endedAt }),
+  settledAt: ms({ time: spec.endedAt }),
 });
 
 type SpecParams = {
@@ -159,14 +156,12 @@ const agentOf = ({ spec, index }: SpecParams): Agent => ({
   sessionId: AUTO_SESSION.id,
   ordinal: index + 1,
   name: spec.task,
-  status: spec.isRunning ? 'running' : 'completed',
+  status: 'completed',
   kind: spec.role,
   startedAt: at({ time: spec.startedAt }),
   runId: runOf({ key: spec.key }),
-  ...(!spec.isRunning && {
-    completedAt: at({ time: spec.endedAt }),
-    lastFinishedAt: at({ time: spec.endedAt }),
-  }),
+  completedAt: at({ time: spec.endedAt }),
+  lastFinishedAt: at({ time: spec.endedAt }),
   parentAgentId: AUTO_ROOT_ID,
   providerOverride: spec.provider,
   modelOverride: spec.model,
@@ -204,7 +199,7 @@ const spanOf = ({ spec }: Pick<SpecParams, 'spec'>): MeasuredTurnSpan => ({
   parentAgentId: AUTO_ROOT_ID,
   agentStatus: 'completed',
   workflowRunId: null,
-  isOrchestratedRunDone: false,
+  isOrchestratedRunDone: true,
   stepRole: spec.role,
   provider: spec.provider,
   model: spec.model,
@@ -218,19 +213,18 @@ const spanOf = ({ spec }: Pick<SpecParams, 'spec'>): MeasuredTurnSpan => ({
 
 const LEAD_EVENTS: ReadonlyArray<TurnEvent> = [
   { kind: 'user_text', runId: LEAD_RUN, text: HERO_OPENING, at: at({ time: '12:04:00' }) },
-  { kind: 'assistant_text', runId: LEAD_RUN, delta: HERO_PLAN_REPLY, at: at({ time: '12:04:10' }) },
   {
     kind: 'user_text',
     runId: DELIVERY_RUN,
     text: HERO_DELIVERY,
     deliveredBy: 'auto',
-    at: at({ time: '12:19:20' }),
+    at: at({ time: '12:18:20' }),
   },
   {
     kind: 'assistant_text',
     runId: LEAD_REPLY_RUN,
     delta: HERO_LATEST_REPLY,
-    at: at({ time: '12:19:30' }),
+    at: at({ time: '12:18:30' }),
   },
 ];
 
@@ -239,13 +233,12 @@ type HeroChat = Readonly<{
   agents: ReadonlyArray<Agent>;
   events: ReadonlyArray<TurnEvent>;
   rootTurn: TurnState;
-  childTurns: Readonly<Record<string, TurnState>>;
   telemetry: ReadonlyArray<TelemetryRecord>;
   spans: ReadonlyArray<MeasuredTurnSpan>;
 }>;
 
 export const heroChatOf = (): HeroChat => {
-  const base = autoSceneOf({ state: 'working' });
+  const base = autoSceneOf({ state: 'done' });
   const template = base.view.delegations[0];
   const root = base.agents.find((agent) => agent.id === AUTO_ROOT_ID);
   if (template === undefined || root === undefined) {
@@ -262,26 +255,18 @@ export const heroChatOf = (): HeroChat => {
     agents: [
       {
         ...root,
-        name: 'Dedupe webhook credits',
-        status: 'running',
+        name: 'Stream the payout export',
+        status: 'completed',
+        completedAt: at({ time: '12:18:30' }),
+        lastFinishedAt: at({ time: '12:18:30' }),
         branch: HERO_BRANCH,
         modelOverride: 'claude-opus-5-5',
       },
       ...children,
     ],
     events: LEAD_EVENTS,
-    rootTurn: { kind: 'idle', lastActivityAt: at({ time: '12:19:30' }) },
-    childTurns: Object.fromEntries(
-      HERO_AGENTS.filter((spec) => spec.isRunning).map((spec): [string, TurnState] => [
-        idOf({ key: spec.key }),
-        {
-          kind: 'running',
-          runId: runOf({ key: spec.key }),
-          startedAt: at({ time: spec.startedAt }),
-        },
-      ]),
-    ),
+    rootTurn: { kind: 'idle', lastActivityAt: at({ time: '12:18:30' }) },
     telemetry: [...HERO_AGENTS.map((spec) => telemetryOf({ spec })), LEAD_TELEMETRY],
-    spans: HERO_AGENTS.filter((spec) => !spec.isRunning).map((spec) => spanOf({ spec })),
+    spans: HERO_AGENTS.map((spec) => spanOf({ spec })),
   };
 };

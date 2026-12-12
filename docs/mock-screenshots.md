@@ -877,14 +877,20 @@ light `.webp` pairs. The website's hero picture is the one capture on the
 site; every other product view there is a React mock. `pnpm site:hero` shoots
 it from the desktop mock dev server (`http://localhost:5230`, or the URL
 passed as its first argument), in the dark theme only, the one the site shows.
-The site picture is the `hero-chat` scene in `scenes/hero/`: the Harborline
-session HBL-412 open on its chat with the Lead, an agents card with the Tester
-done and the Implementer and Reviewer still running, the Lead's reply under it,
-and the diff of the ledger file the Implementer changes open on the right. It is shot at 1680x800 and
-scale 4 and writes `website/public/hero/hero-dark-{400,800,1208,2000,2416,3624}.webp`
-at webp quality 82, each resampled once from the same capture. The site draws
-it 1208 wide, so `website/src/lib/HERO_SOURCE.ts` keeps 1208x576; a new
-window size changes both numbers there.
+The site picture is the `hero-chat` scene in `scenes/hero/`: two Harborline
+sessions open side by side on the stage (`shellStage`, the same split as
+dragging a session beside another). On the left, HBL-415 is open on its chat
+with the Lead: the user's ask, the agents card with the Tester, the Implementer
+and the Reviewer all done, and the Lead's reply that the work is ready to push.
+On the right, the HBL-412 session is open on its Overview with its goal, cost,
+agent time and projects. It is shot in a 1560x750 window: 750 px is the least
+height that keeps the ask, the whole agents card and the reply above the
+composer, and the 2.08 ratio keeps the home hero inside its 1100 px budget, so
+the site's 1208 px draws the app's type at about 77 percent of its real size. The capture is at scale 4 and writes
+`website/public/hero/hero-dark-{400,800,1208,2000,2416,3624}.webp` at webp
+quality 90, each resampled once from the same capture. The site draws it 1208
+wide, so `website/src/lib/HERO_SOURCE.ts` keeps 1208x581; a new window size
+changes both numbers there.
 
 The scenes listed in `FRAME_SCENES` (`scripts/validateScenesFrame.mjs`) are also measured by the scene job at three window widths, so changing their layout can fail the frame probe: [testing.md](./testing.md) → Frame probe.
 
