@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
 import { DemoDock } from './DemoDock';
 import type { CoachMark } from './DemoCoachMark';
 
@@ -19,17 +19,15 @@ type ViewParams = {
   readonly coach?: CoachMark;
   readonly working?: string;
   readonly instruction?: string;
-  readonly onOffer?: () => void;
 };
 
-const view = ({ coach: mark, working, instruction, onOffer = () => {} }: ViewParams) => (
+const view = ({ coach: mark, working, instruction }: ViewParams) => (
   <DemoDock
     coach={mark}
     offscreen={undefined}
     working={working}
     instruction={instruction}
     onHide={() => {}}
-    onOffer={onOffer}
     onReveal={() => {}}
   />
 );
@@ -46,34 +44,6 @@ describe('the demo dock', () => {
     expect(screen.getByText(WARNING).textContent).toBe(WARNING);
     rerender(view({ coach: { ...coach, pulse: 1 } }));
     expect(screen.queryByText(WARNING)).toBeNull();
-  });
-
-  it('offers one demo button and presses it once per click', () => {
-    const onOffer = vi.fn();
-    render(
-      view({
-        coach: {
-          ...coach,
-          offer: {
-            eyebrow: 'Demo',
-            title: 'Paste the example key',
-            note: 'A demo key, it only works here',
-            label: 'Paste example key',
-          },
-        },
-        onOffer,
-      }),
-    );
-    expect(screen.getByText('Demo').textContent).toBe('Demo');
-    expect(screen.getByText('Paste the example key').textContent).toBe('Paste the example key');
-    expect(screen.queryByText('Open the plan')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Paste example key' }));
-    expect(onOffer).toHaveBeenCalledTimes(1);
-  });
-
-  it('shows no demo button on a plain step', () => {
-    render(view({ coach }));
-    expect(screen.queryByRole('button', { name: 'Paste example key' })).toBeNull();
   });
 
   it('shows the working sentence as a status when no hint is open', () => {

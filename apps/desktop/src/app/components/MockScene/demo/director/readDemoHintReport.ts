@@ -73,15 +73,18 @@ export const readDemoHintReport = ({ data }: Params): DemoHintReport | null => {
   const isClicked: unknown = Reflect.get(envelope.data, 'isClicked');
   const isPressed: unknown = Reflect.get(envelope.data, 'isPressed');
   const isRecovering: unknown = Reflect.get(envelope.data, 'isRecovering');
+  const isChaining: unknown = Reflect.get(envelope.data, 'isChaining');
   const hasValidHint = hintValue === null || hintId !== null;
   const hasValidClick = isClicked === undefined || typeof isClicked === 'boolean';
   const hasValidPress = isPressed === undefined || typeof isPressed === 'boolean';
   const hasValidRecovery = isRecovering === undefined || typeof isRecovering === 'boolean';
+  const hasValidChain = isChaining === undefined || typeof isChaining === 'boolean';
   if (
     !hasValidHint ||
     !hasValidClick ||
     !hasValidPress ||
     !hasValidRecovery ||
+    !hasValidChain ||
     rect === undefined ||
     typeof isOffscreen !== 'boolean'
   ) {
@@ -96,5 +99,6 @@ export const readDemoHintReport = ({ data }: Params): DemoHintReport | null => {
     ...(isClicked === undefined ? {} : { isClicked }),
     ...(isPressed === undefined ? {} : { isPressed }),
     ...(isRecovering === undefined ? {} : { isRecovering }),
+    ...(isChaining === undefined ? {} : { isChaining }),
   };
 };

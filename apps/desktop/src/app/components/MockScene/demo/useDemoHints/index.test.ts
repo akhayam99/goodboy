@@ -5,7 +5,7 @@ import { act, renderHook } from '@testing-library/react';
 import { DEMO_CHAPTERS } from '../demoChapters';
 import { DEMO_PROTOCOL } from '../director/demoProtocol';
 import type { HintProgress } from '../hints/hintProgressTypes';
-import { useDemoHints } from '.';
+import { useDemoHints, type DemoHints } from '.';
 
 const guideOf = () => {
   const guide = DEMO_CHAPTERS.find((chapter) =>
@@ -68,28 +68,43 @@ describe('the demo hints on a way back', () => {
   });
 });
 
-describe('the demo hints on a step with an offer', () => {
-  it('keeps the coach and its button after the visitor pressed the highlighted field', () => {
+type ChainReportParams = {
+  readonly result: { readonly current: DemoHints };
+  readonly isChaining: boolean;
+};
+
+describe('the demo hints on a step that chains a second press', () => {
+  const report = ({ result, isChaining }: ChainReportParams) =>
+    act(() => {
+      result.current.onHintReport({
+        key: 'bring',
+        report: {
+          channel: DEMO_PROTOCOL.channel,
+          version: DEMO_PROTOCOL.version,
+          generation: 0,
+          type: 'anchor',
+          hintId: 'chained',
+          rect: { x: 10, y: 20, width: 40, height: 24 },
+          isOffscreen: false,
+          isClicked: true,
+          isChaining,
+        },
+      });
+    });
+
+  it('narrates the chained press, then the work, and never claims work before the press', () => {
     const first = DEMO_CHAPTERS[0];
-    if (first === undefined) {
-      throw new Error('no first chapter');
-    }
-    const base = first.hints[0];
-    if (base === undefined) {
+    const base = first?.hints[0];
+    if (first === undefined || base === undefined) {
       throw new Error('no first hint');
     }
-    const offered = {
+    const chained = {
       ...base,
-      id: 'offered',
-      offer: {
-        eyebrow: 'Demo',
-        title: 'Paste the example key',
-        note: 'A demo key, it only works here',
-        label: 'Paste example key',
-        run: () => undefined,
-      },
+      id: 'chained',
+      progressCopy: 'The Lead is handing it over',
+      chain: { selector: '#draft', copy: 'Goodboy fills the brief', delayMs: 800 },
     };
-    const chapter = { ...first, hints: [offered] };
+    const chapter = { ...first, hints: [chained] };
     const progress: HintProgress = {};
     const { result } = renderHook(() =>
       useDemoHints({
@@ -103,22 +118,14 @@ describe('the demo hints on a step with an offer', () => {
         },
       }),
     );
-    act(() => {
-      result.current.onHintReport({
-        key: 'bring',
-        report: {
-          channel: DEMO_PROTOCOL.channel,
-          version: DEMO_PROTOCOL.version,
-          generation: 0,
-          type: 'anchor',
-          hintId: 'offered',
-          rect: { x: 10, y: 20, width: 40, height: 24 },
-          isOffscreen: false,
-          isClicked: true,
-          isPressed: true,
-        },
-      });
-    });
-    expect(result.current.coach?.offer?.label).toBe('Paste example key');
+
+    report({ result, isChaining: true });
+
+    expect(result.current.coach?.copy).toBe('Goodboy fills the brief');
+    expect(result.current.working).toBe('Goodboy fills the brief');
+
+    report({ result, isChaining: false });
+
+    expect(result.current.working).toBe('The Lead is handing it over');
   });
 });

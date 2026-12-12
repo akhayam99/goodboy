@@ -2,6 +2,7 @@ import { nowIso } from '../../../../../store/slices/project-mounts/nowIso';
 import { selectSessionDraft } from '../../../../../store/slices/sessionDraft/selectSessionDraft';
 import type { AppStore } from '../../../../../store/store';
 import { STORY_PLANNER_ID, STORY_ROOT_ID, seedStoryShell } from '../../scenes/story/storyWorld';
+import { capCues } from './capCues';
 import { createStoryAnswer } from './createStoryAnswer';
 import { demoRuns } from './demoRunRegistry';
 import type { DirectorStore } from './directorTypes';
@@ -64,7 +65,7 @@ export const installStoryDirection = ({ store }: Params): void => {
     const cancelStart = scheduleCues({
       store,
       now: () => nowIso({}),
-      cues: storyStartCues(),
+      cues: capCues({ cues: storyStartCues() }),
       agentId: STORY_ROOT_ID,
     });
     demoRuns.track({ agentId: STORY_PLANNER_ID, cancel: cancelStart });

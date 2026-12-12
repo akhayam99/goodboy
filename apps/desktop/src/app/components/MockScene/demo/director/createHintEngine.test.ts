@@ -256,6 +256,37 @@ describe('the hint engine', () => {
     engine.dispose();
   });
 
+  it('presses the chained control on its own after the visitor pressed the first one', async () => {
+    document.body.innerHTML = `${BUTTONS}<button type="button" id="second">Second</button>`;
+    const pressed = vi.fn();
+    document.querySelector('#second')?.addEventListener('click', pressed);
+    const { engine, reports } = engineFor({
+      hints: [
+        step({
+          id: 'open',
+          doneWhen: () => false,
+          chain: { selector: '#second', copy: 'Second one', delayMs: 800 },
+        }),
+      ],
+    });
+    engine.setTrack({ chapterId: 'test', settledIds: [] });
+    await frame();
+    expect(reports.at(-1)).toMatchObject({ hintId: 'open', isChaining: false });
+
+    click({ selector: '#open' });
+    await frame();
+
+    expect(reports.at(-1)).toMatchObject({ hintId: 'open', isChaining: true });
+    expect(pressed).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(900);
+
+    expect(pressed).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(2000);
+    expect(pressed).toHaveBeenCalledTimes(1);
+    engine.dispose();
+  });
+
   it('says the visitor clicked the lit control, so the shell can lift the spotlight', async () => {
     document.body.innerHTML = BUTTONS;
     const { engine, reports } = engineFor({

@@ -34,7 +34,6 @@ type SetTrackParams = {
 export type HintEngine = {
   readonly setTrack: (params: SetTrackParams) => void;
   readonly reveal: (params: RevealParams) => void;
-  readonly offer: (params: RevealParams) => void;
   readonly reset: () => void;
   readonly dispose: () => void;
 };
@@ -221,6 +220,8 @@ export const createHintEngine = ({
   const clicked = new Set<string>();
   const clickedElements = new Map<string, Element>();
   const spent = new Set<string>();
+  const chained = new Set<string>();
+  let chainTimer: number | null = null;
   let settling: ReadonlyArray<DemoHint> = [];
   const scrolled = new Set<string>();
   const baselines = new Map<string, AppStore>();
@@ -412,6 +413,26 @@ export const createHintEngine = ({
       spent.delete(hintId);
     }
     const isClicked = hintId !== null && clicked.has(hintId);
+    const chain = current?.hint.chain;
+    const isChaining =
+      hintId !== null &&
+      chain !== undefined &&
+      isClicked &&
+      !chained.has(hintId) &&
+      root.querySelector(chain.selector) !== null;
+    if (isChaining && chainTimer === null) {
+      chainTimer = view.setTimeout(() => {
+        chainTimer = null;
+        const target = root.querySelector(chain.selector);
+        const isReady =
+          target instanceof HTMLElement && target.getAttribute('aria-disabled') !== 'true';
+        if (isReady && !(target instanceof HTMLButtonElement && target.disabled)) {
+          chained.add(hintId);
+          target.click();
+        }
+        schedule();
+      }, chain.delayMs);
+    }
     const isPressed =
       hintId !== null &&
       (spent.has(hintId) || (element !== null && clickedElements.get(hintId) === element));
@@ -427,6 +448,7 @@ export const createHintEngine = ({
       isClicked,
       isPressed,
       isRecovering,
+      isChaining,
     });
     if (signature === lastSignature) {
       return;
@@ -468,6 +490,7 @@ export const createHintEngine = ({
         isClicked,
         isPressed,
         isRecovering,
+        isChaining,
       },
     });
   };
@@ -603,16 +626,17 @@ export const createHintEngine = ({
       anchor?.scrollIntoView({ block: 'center', inline: 'nearest' });
       schedule();
     },
-    offer: ({ hintId }) => {
-      hints.find((entry) => entry.id === hintId)?.offer?.run({ root });
-      schedule();
-    },
     reset: () => {
       done.clear();
       armed.clear();
       clicked.clear();
       clickedElements.clear();
       spent.clear();
+      chained.clear();
+      if (chainTimer !== null) {
+        view.clearTimeout(chainTimer);
+        chainTimer = null;
+      }
       settling = [];
       scrolled.clear();
       baselines.clear();
@@ -637,6 +661,9 @@ export const createHintEngine = ({
       }
       if (pollTimer !== null) {
         view.clearTimeout(pollTimer);
+      }
+      if (chainTimer !== null) {
+        view.clearTimeout(chainTimer);
       }
       results.dispose();
       unsubscribe();

@@ -11,6 +11,7 @@ import { installDemoWorld } from './installDemoWorld';
 import { installPlanReview } from './installPlanReview';
 import { scheduleCues } from './scheduleCues';
 import { startAgentTurn } from './startAgentTurn';
+import { capCues } from './capCues';
 import { storyRevisionCues } from './storyRevisionCues';
 import { storyWorkCues } from './storyWorkCues';
 
@@ -51,7 +52,7 @@ export const installStoryPlan = ({ store }: Params): void => {
       input.onStarted?.();
       scheduleCues({
         store,
-        cues: storyWorkCues({ rootRun }),
+        cues: capCues({ cues: storyWorkCues({ rootRun }) }),
         now: () => nowIso({}),
         agentId: STORY_ROOT_ID,
       });
@@ -64,19 +65,21 @@ export const installStoryPlan = ({ store }: Params): void => {
         store,
         agentId: STORY_PLANNER_ID,
         now: () => nowIso({}),
-        cues: storyRevisionCues({
-          sessionId: input.sessionId,
-          agentId: STORY_PLANNER_ID,
-          text: input.content,
-          runId,
-          onDone: () =>
-            input.onSettled?.({
-              runId,
-              assistantText: STORY_PLANNER.revision,
-              hasFailed: false,
-              wasCancelled: false,
-              filesTouched: [],
-            }),
+        cues: capCues({
+          cues: storyRevisionCues({
+            sessionId: input.sessionId,
+            agentId: STORY_PLANNER_ID,
+            text: input.content,
+            runId,
+            onDone: () =>
+              input.onSettled?.({
+                runId,
+                assistantText: STORY_PLANNER.revision,
+                hasFailed: false,
+                wasCancelled: false,
+                filesTouched: [],
+              }),
+          }),
         }),
       });
       return { blockedOverBudget: false };

@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, act, within } from '@testing-library/react';
 import { Tooltip } from '../components/Tooltip';
+import { tooltipFocusMute } from '../tooltipFocusMute';
 import { registerEscapeLayer } from '../escape';
 import { registerShortcutGlyphs } from '../shortcutGlyphs';
 
@@ -365,6 +366,22 @@ describe('Tooltip, dismissal and suppression', () => {
     );
 
     focusByKeyboard(screen.getByRole('button'));
+
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
+
+  it('does not open on a focus handed back while focus tooltips are muted', () => {
+    vi.useFakeTimers();
+    render(
+      <Tooltip content="tip">
+        <button type="button">btn</button>
+      </Tooltip>,
+    );
+
+    vi.setSystemTime(0);
+    tooltipFocusMute.mute();
+    focusByKeyboard(screen.getByRole('button'));
+    vi.advanceTimersByTime(1000);
 
     expect(screen.queryByRole('tooltip')).toBeNull();
   });

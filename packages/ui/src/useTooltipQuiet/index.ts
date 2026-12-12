@@ -1,5 +1,6 @@
 import { useContext, type RefObject } from 'react';
 import { hoverSurfaces } from '../hoverSurfaceStore';
+import { tooltipFocusMute } from '../tooltipFocusMute';
 import { TooltipTriggerContext } from '../tooltipTriggerContext';
 import { useHoverSurfaceCount } from '../useHoverSurfaceCount';
 
@@ -22,6 +23,6 @@ export const useTooltipQuiet = ({ isSuppressed, anchorRef }: Params): Quiet => {
   return {
     isNested,
     isQuiet: isSuppressed || isNested || (surfaceCount > 0 && isCovered()),
-    isQuietNow: () => isSuppressed || isNested || isCovered(),
+    isQuietNow: () => isSuppressed || isNested || isCovered() || tooltipFocusMute.isMuted(),
   };
 };

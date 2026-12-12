@@ -53,18 +53,18 @@ export const CentralColumn = ({ session }: Props) => {
       )}
       {isArchived ? null : <UnassignedNotes sessionId={sessionId} />}
       {isEmpty ? <EmptySessionStart session={session} /> : null}
-      <HeightMotion isOpen={hasNeedsYou} parentGapPx={SPACE_PX.section}>
-        <NeedsYouSection
-          sessionId={sessionId}
-          cards={moves.needsYou}
-          questions={looseQuestions}
-          permission={permission}
-          actionsFor={actionsFor}
-          kickerById={kickerById}
-        />
-      </HeightMotion>
-      <HeightMotion isOpen={isNowShown} parentGapPx={SPACE_PX.section}>
-        <NowSection sessionId={sessionId} model={now} />
+      <HeightMotion isOpen={hasNeedsYou || isNowShown} parentGapPx={SPACE_PX.section}>
+        <div data-overview-lead="" className={PANE_RHYTHM.stack}>
+          <NeedsYouSection
+            sessionId={sessionId}
+            cards={moves.needsYou}
+            questions={looseQuestions}
+            permission={permission}
+            actionsFor={actionsFor}
+            kickerById={kickerById}
+          />
+          <NowSection sessionId={sessionId} model={now} />
+        </div>
       </HeightMotion>
       <NextSection
         sessionId={sessionId}
@@ -86,7 +86,9 @@ export const CentralColumn = ({ session }: Props) => {
         />
       )}
       {isArchived || isEmpty ? null : <FolderCard sessionId={sessionId} />}
-      {isEmpty ? null : <OverviewLog session={session} />}
+      <HeightMotion isOpen={!isEmpty} parentGapPx={SPACE_PX.section}>
+        {isEmpty ? null : <OverviewLog session={session} />}
+      </HeightMotion>
       {isArchived || isEmpty ? null : <AskFoot session={session} />}
     </div>
   );

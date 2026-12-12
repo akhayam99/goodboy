@@ -613,7 +613,7 @@ describe('demo playground', () => {
     const first = chapterOf({ id: 'guide' }).hints[0];
     hint({ frame, hintId: first?.id ?? '' });
     const note = screen.getByRole('note');
-    expect(note.textContent).toContain(first?.offer?.title ?? first?.copy ?? '');
+    expect(note.textContent).toContain(first?.copy ?? '');
     expect(screen.getByTestId('demo-stage').contains(note)).toBe(false);
     expect(screen.getByTestId('demo-coach-mark').contains(note)).toBe(false);
     expect(within(note).queryByRole('button', { name: 'Skip hint' })).toBeNull();
