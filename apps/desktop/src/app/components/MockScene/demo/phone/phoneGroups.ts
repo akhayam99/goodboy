@@ -1,10 +1,18 @@
-import { GitPullRequest, Network, Plug, SquareTerminal, type IconGlyph } from '@goodboy/ui/icons';
+import {
+  GitPullRequest,
+  Network,
+  Plug,
+  Send,
+  SquareTerminal,
+  type IconGlyph,
+} from '@goodboy/ui/icons';
 import { DEMO_GROUPS } from '../demoGroups';
 
 type GroupId = keyof typeof DEMO_GROUPS;
 
 const GROUP_ICON = {
-  bring: Plug,
+  setup: Plug,
+  bring: Send,
   direction: SquareTerminal,
   guide: Network,
   ship: GitPullRequest,

@@ -370,7 +370,7 @@ app is never zoomed: a bigger stage shows more room, not bigger type. Every
 group uses the same scale. With no rail the stage takes the whole width, so the
 scale is set by the height.
 `#<group id>` in the URL opens a group the visitor may open, and anything else
-opens Hand off (`defaultGroupId.ts`); a hash that names a locked
+opens Set up (`defaultGroupId.ts`); a hash that names a locked
 group is rewritten in place (`replaceState`) to the first open group, a page
 load on a finished group is rewritten in place to the group where the story
 stands (the first open one, or Get Goodboy once every group is done,
@@ -380,14 +380,17 @@ one it opens, later the one already on screen). Every
 group the visitor picks adds a history entry (`pushState` in `useChapterHash`),
 so Back moves to the group before and never leaves the site.
 
-The top bar holds the position: four ticks (`DemoTicks`, a `tick` word per
-group in `demoGroups.ts`: Hand off, Decide, Steer, Ship), then Hide hints,
+The top bar holds the position: five ticks (`DemoTicks`, a `tick` word per
+group in `demoGroups.ts`: Set up, Hand off, Decide, Steer, Ship), then Hide hints,
 Restart and the theme switch. There is no rail, no chapter title and no footer
 navigation around the app: the page is the top bar, the stage and the dock. A
 done tick carries a check, the open one is selected, a locked one is muted. Each
 tick names its group and its "n of m" count to a screen reader, and a hidden
-`h1` carries the group title. Get Goodboy joins the ticks as a fifth tick once
-every group is done. Keys still move between groups (`useDemoKeys`).
+`h1` carries the group title. Get Goodboy joins the ticks as a sixth tick once
+every group is done. A tick label never wraps. Below 1280 px the goodboy-ai.dev
+link leaves the top bar, and below 1024 px the Playground word goes and Show
+hint, Hide hints and Restart keep only their icon (`DemoTopBar`), so every tick
+and Get fit from 768 px up. Keys still move between groups (`useDemoKeys`).
 
 The path is sequential (`hints/groupAccessOf.ts`). A group is `done` once all its
 steps are, `locked` while a group before it is not done, and `open` otherwise;
@@ -420,7 +423,7 @@ to the playground. While a step runs after its press, the dock shows the step's 
 `role="status"` line below the frame, and the Show control note is held back. The outline and the dock wait for the
 320ms crossfade of a frame swap to end, so a hint never lands on the frame
 that is fading out.
-Restart clears every group and goes back to the first step of Hand off. The top bar's
+Restart clears every group and goes back to the first step of Set up. The top bar's
 left side holds the logo and a goodboy-ai.dev link back to the website (both
 carry the current `?theme=`). The download lives only on the Get Goodboy
 screen (`DemoClosing`) and follows the visitor's system (`currentPlatform`,
@@ -428,8 +431,8 @@ screen (`DemoClosing`) and follows the visitor's system (`currentPlatform`,
 that Windows is on the way and no button. Its link carries the current
 `?theme=` (`downloadHrefOf.ts`), and a ghost Star on GitHub link, the one the
 phone page uses, sits beside it, with a ghost Replay the demo that restarts
-from Hand off. Above them the screen recaps the four groups, one
-quiet done `WorkNode` (a bare check) and the group's `outro` (`demoGroups.ts`) per row, then one line on the setup the demo skips (`closingCopyOf`). While Get
+from Set up. Above them the screen recaps the five groups, one
+quiet done `WorkNode` (a bare check) and the group's `outro` (`demoGroups.ts`) per row. While Get
 Goodboy is open the top bar drops Hide hints and Show hint, and its tick
 turns done once visited (until Restart). A hint the visitor dismissed shows a Show hint
 button in the top bar. The stage keeps the frames it preloads `inert`, and
@@ -455,7 +458,8 @@ Every beat frame carries `&director=1`. Without that param a scene stays as
 static as before, so screenshots and the a11y suite never see a director. With
 it, `MockScene` mounts `demo/DemoDirector`, which waits for fonts and two
 painted frames, then builds the scene's timeline from the seeded store
-(`demo/director/demoTimelines.ts`: `story-direction`, `story-plan`,
+(`demo/director/demoTimelines.ts`: `story-bring` and `story-start` share
+`storyStartTimeline`, then `story-direction`, `story-plan`,
 `story-review` and `demo-storage`; any other scene gets an empty one). A timeline rewinds the
 seeded state in `prepare` and replays it as cues `{ atMs, apply }` against the
 real `useAppStore`, on a playback clock that leaves pauses out. A played flow
@@ -523,9 +527,11 @@ accepts writes, answers a few list and status commands, and parks every other
 read until a scene handler can answer it, so a seeded store is never wiped and
 nothing throws. Commands that would leave the mock world (`git_push`, GitHub
 writes, links, editor and Finder opens, chat replies) show a calm Demo playground
-notice through the undo toast bridge instead (`demoExitNotices.ts`). A timeline's `setup` swaps the store actions a flow needs for local simulations that change the real store only as their simulated step lands. The demo tells one story, HBL-412 (retried webhooks post a second credit), in four groups and eight presses, one tick each for Hand off (Start), Decide (Answer), Steer (Review plan, Send to planner, Approve) and Ship (Start fix, Apply fix, Force push); the copy of every step is in `demo/hints/`, the story's own text in `scenes/story/storyContent.ts`.
+notice through the undo toast bridge instead (`demoExitNotices.ts`). A timeline's `setup` swaps the store actions a flow needs for local simulations that change the real store only as their simulated step lands. The demo tells one story, HBL-412 (retried webhooks post a second credit), in five groups and eleven presses, one tick each for Set up (Sign in, Create, Connect), Hand off (Start), Decide (Answer), Steer (Review plan, Send to planner, Approve) and Ship (Start fix, Apply fix, Force push); the copy of every step is in `demo/hints/`, the story's own text in `scenes/story/storyContent.ts`.
 
-Hand off is `story-start` (`StoryStartScene.tsx`, `useStoryStart/`, `landOnTasks.ts`): the setup is a starting state, not a step. The scene runs `landOnTasks.ts` at once, so `seedStoryWorld` (stage `tasks`) seeds Harborline with Claude, Codex, GitLab, Sentry, Slack and Linear connected (`storyBindings.ts`), `installStoryFlow` installs the story's simulations, and the Tasks studio opens on HBL-412 through its record key, so the pane with the real Start button is already open. Tasks is the product's own page fed by the scene's provider answers (`storyIpc.ts`, `storyTasks.ts`: three Linear issues, GitHub payments-api #318 and ledger-core #96, GitLab notify-relay !44 and !41, Sentry PAY-API-7K1 and LED-CORE-3QD, a #payments and a #releases Slack thread); `storyWorld.ts` seeds the arrivals so the Sentry error and the #payments thread carry the new mark, the view preference to all tasks, and resets this workspace's saved kind and source filters. The one step, Start, is one press: Start on the pane of HBL-412 opens the real New session page with the brief drafted from the issue, the dock says "Goodboy fills the brief from HBL-412" and the engine presses the Start of that page itself after 800ms (`chain` in `bringHints.ts`, run by `createHintEngine.ts`; the report carries `isChaining` while it waits), which runs the `installStoryDirection.ts` simulation; the session opens on its Overview, where Needs you holds the planner's question. Start targets the pane only while HBL-412 is the open task; otherwise (another task opened, or Escape closed the pane) its way back is the HBL-412 row (`recoveryAnchor`). The setup walk of the wizard is no longer a group. Its scene, `story-bring` (`StoryBringScene.tsx`, `useStoryBring/`, `storyBringIpc.ts`), stays reachable by link: the real setup wizard seeded by `seedWizardScene` with Claude signed in, Codex not signed in and no workspace, which lands on the same Tasks page when the visitor continues from Your tools. A scene can fail a command on purpose through `demoIpcRejection` (`demo/director/demoIpcRejection.ts`): the demo boundary passes that error to the caller instead of falling back, which is how a wrong Linear key shows the real error. The Tasks pane has no Related items, so HBL-412 does not link to the Sentry error.
+Set up is `story-bring` (`StoryBringScene.tsx`, `useStoryBring/`, `storyBringIpc.ts`, `hints/setupHints.ts`): the real setup wizard seeded by `seedWizardScene` with Claude signed in, Codex not signed in and no workspace. It takes three presses. Sign in on Codex adds the second agent, and the engine presses Continue itself after 800ms (`chain`). Create workspace makes Harborline from payments-api, ledger-core and notify-relay (the scene picks the folder when Workspace opens), and the engine presses Connect Linear or Jira on First session after 900ms, so Your tools opens with GitHub and GitHub Issues Ready. Connect on Linear opens the product's own `LinearConnectSteps`; the scene then types `STORY_EXAMPLE_KEY` into the real key field in pieces (`typeExampleKey.ts`), the product's own debounced check runs `linear_validate_connection`, `storyBringIpc.ts` answers it after 900 ms with dana@harborline.dev on the harborline workspace (any other key gets the real error), and 700ms after Linear reads Ready the scene lands on Tasks by itself. The step shows its progress line ("Goodboy checks the demo key with Linear") until the wizard is gone. Landing runs `landOnTasks.ts` under the still opaque wizard, waits until all `STORY_TASK_COUNT` rows are in, then fades the wizard onto the list with HBL-412 open, the same picture Hand off opens on, so the hand over to the next group shows no jump. Hand off is not a continuation: it loads its own frame.
+
+Hand off is `story-start` (`StoryStartScene.tsx`, `useStoryStart/`, `landOnTasks.ts`): it opens where Set up lands. The scene runs `landOnTasks.ts` at once, so `seedStoryWorld` (stage `tasks`) seeds Harborline with Claude, Codex, GitLab, Sentry, Slack and Linear connected (`storyBindings.ts`), `installStoryFlow` installs the story's simulations, and the Tasks studio opens on HBL-412 through its record key, so the pane with the real Start button is already open. Tasks is the product's own page fed by the scene's provider answers (`storyIpc.ts`, `storyTasks.ts`: three Linear issues, GitHub payments-api #318 and ledger-core #96, GitLab notify-relay !44 and !41, Sentry PAY-API-7K1 and LED-CORE-3QD, a #payments and a #releases Slack thread); `storyWorld.ts` seeds the arrivals so the Sentry error and the #payments thread carry the new mark, the view preference to all tasks, and resets this workspace's saved kind and source filters. The one step, Start, is one press: Start on the pane of HBL-412 opens the real New session page with the brief drafted from the issue, the dock says "Goodboy fills the brief from HBL-412" and the engine presses the Start of that page itself after 800ms (`chain` in `bringHints.ts`, run by `createHintEngine.ts`; the report carries `isChaining` while it waits), which runs the `installStoryDirection.ts` simulation; the session opens on its Overview, where Needs you holds the planner's question. Start targets the pane only while HBL-412 is the open task; otherwise (another task opened, or Escape closed the pane) its way back is the HBL-412 row (`recoveryAnchor`). A scene can fail a command on purpose through `demoIpcRejection` (`demo/director/demoIpcRejection.ts`): the demo boundary passes that error to the caller instead of falling back, which is how a wrong Linear key shows the real error. The Tasks pane has no Related items, so HBL-412 does not link to the Sentry error.
 
 Set the direction is `story-direction` (`StorySessionScene.tsx` with the `asking` stage): the same session already at the planner's question, which is where the Start of the previous group ends. In the playground that Start plays instead of landing there. `installStoryDirection.ts` swaps `openSessionDraft` so the brief the product drafted from the issue is cleared and written back in steps (`storyBriefCues.ts`: title at 100ms, the sentences up to 600ms and the draft ready at 700ms; the product shows no drafting state, so the box stays empty with its own Start disabled until the first text, and pressing Start early stops the writing). It swaps `startSessionFromDraft` for a local one that seeds only the shell (`seedStoryShell` in `storyWorld.ts`: the session, its mounts and the Lead holding the brief) and plays `storyStartCues.ts`: the Lead thinks, its text streams, the Planner joins the tree (its delegation takes the handoff time as `createdAt`, so its card sits after the brief and never lands above it), the view follows it, it thinks, runs its search, explains, and the open question is written last. The Lead and the Planner belong to the payments-api branch (`castAutoScene.ts`), so the board shows their work on that branch and never opens a Not on a branch group that vanishes when they stop, and the Planner settles 300ms before the question lands and the session Overview opens, so the running count in the top bar changes in a frame of its own. Every cue list of the story runs through `capCues.ts`, so no wait is longer than 3 seconds (`WAIT_CAP_MS`): the start, the answer hand off, the Auto run and the plan revision keep their order and run faster, and the dock names what is happening meanwhile. In that same cue `showOverview.ts` moves a visitor who is still on the Planner to the session Overview, because a question takes its answer only on its tile in Needs you (`directionHints.ts` points at that tile, and the Planner page reads it with an Answer button). The cue that writes the question also picks its recommended answer (`pickStoryAnswer` in `storyWorld.ts`, the product's own answer draft), so the only Decide press is Answer. `seedStoryAsking` stays the instant seed of the `story-direction` scene and opens on the Overview too, with the same answer picked. It also swaps `answerOpenQuestions` for `createStoryAnswer.ts`: the answer starts the handoff (`limitsHandoffCues.ts`: Claude hits its limit, the decision note records the move, Codex runs a read and returns the plan as an artifact), and the plan lands in the session once the reply ends (`registerStoryPlan.ts`).
 
@@ -533,7 +539,7 @@ Guide the work is `story-plan`: the same session after the handoff (`applyStoryA
 
 Review and ship starts on `story-review` (`StoryReviewScene.tsx`, `storyReviewSeed.ts`): the real Branch page of the resolve seed cut down to one comment from nadia-p on a pull request dana-r opened, with the real fix drawer open on it. `installStoryReview.ts` runs the resolve simulation (`installResolveActions.ts`, `resolveFixCues.ts`), opens the comment drawer the moment the fix starts, so it swaps in with the fix drawer closing and nothing opens late, and closes it on Apply fix and, in the same move, records the clean applied rebase run, refreshes `worktree_status` and opens the real Force push confirmation (`openStoryPushConfirm.ts`), so the Branch page lands already reading Rebased on main with the branch Diverged from origin and no longer behind main, and no banner is inserted above the title while the visitor reads. `worktree_status` answers by phase (`storyReviewGit.ts`): three behind main, then rebased and diverged from origin. `rebaseBranch` stays swapped for a visitor who presses Rebase on main first: it waits 1.5 seconds (`waitDemoMs.ts`, cancelled by the run scope), then records the same run; `pushBranch` waits 1.5 seconds under the product's Pushing state, lands the push, publishes the drafted reply and closes the accepted threads one by one, 300ms apart. The storage cleanup is no longer a step of the story: `demo-storage` (`scenes/demo/DemoStorageScene.tsx`) stays reachable by link, the real Storage page with the three safe folders of older archived Harborline branches and the story's own folder in use; `installStorageActions.ts` opens the removal confirmation and swaps `removeStorageFolders` for a timed local removal that drops the three folders and sets the outcome notice.
 
-A hint can name the controls its step does not want pressed (`isBlocked`): the guard stops a click, Enter or Space on them, so one press moves a step. `isOtherControl` spares any control that carries a `data-demo-anchor`; the Hand off step blocks every control and every Tasks row (`isAnyControl` and `role="option"`) except the step's own target, so no other tool, task or setting can end the group early. A step with a `progress` line shows it in the header between its press and its result. The scene hides the Run started and Session started toasts of a directed frame, so a toast never sits under a coach mark. `&theme=dark`
+A hint can name the controls its step does not want pressed (`isBlocked`): the guard stops a click, Enter or Space on them, so one press moves a step. `isOtherControl` spares any control that carries a `data-demo-anchor`; the Set up and Hand off steps block every control and every Tasks row (`isAnyControl` and `role="option"`) except the step's own target, so no other tool, task or setting can end the group early. A step with a `progress` line shows it in the header between its press and its result. The scene hides the Run started and Session started toasts of a directed frame, so a toast never sits under a coach mark. `&theme=dark`
 now forces dark the same way `&theme=light` forces light, so a frame never
 follows a stored preference.
 
@@ -684,7 +690,7 @@ press it re-reads the control until the ring holds still and the control is
 enabled, and after the one press of Hand off (`bring-start`) it waits for the
 New session draft to hold the story's full brief, which the chain below
 presses on its own. It reads the dock (`[data-testid=demo-dock]`), the ring
-inside `demo-coach-mark` and the four ticks (`nav[aria-label="Playground
+inside `demo-coach-mark` and the five ticks (`nav[aria-label="Playground
 groups"]`), and it watches layout shift and long tasks in every frame with a
 `PerformanceObserver` installed before the page loads. A step fails
 when its coach never shows, its ring never holds still on a usable control, its
@@ -783,7 +789,7 @@ retried webhook that posts a second credit and names HBL-412, the issue the
 next group starts from), and `OnboardingScene` shows that session in the app
 shell once the wizard closes. The Linear issues the wizard lists are Harborline's
 (HBL-412 first, from `scenes/story/storyIssues.ts`). The `story-bring` frame
-reuses the wizard, ends on the Tasks page instead of its
+reuses the wizard, ends on the Tasks page with HBL-412 open instead of its
 first session, keeps the app frame `visibility: hidden` under the wizard until every task row is in (`isListed` of `useStoryBring`), so no source group lands above another one in a layout shift the visitor never sees, and Start session of the Tasks pane opens the real New session page;
 the standalone `onboarding` scene still starts the same sample Scout on the issue
 (`openSessionDraft` in `seedWizardScene`). A directed `OnboardingScene` reopens the wizard on its

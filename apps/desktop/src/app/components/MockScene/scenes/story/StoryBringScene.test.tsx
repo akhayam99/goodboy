@@ -26,6 +26,7 @@ import {
 import { BRAND_WORKSPACE_ID } from '../brand/canon';
 import { demoRuns } from '../../demo/director/demoRunRegistry';
 import { STORY_EXAMPLE_KEY, STORY_TASK_COUNT } from './storyTasks';
+import { storyBringAnswer } from './storyBringIpc';
 
 const OPEN_BUDGET = {
   remainingUsd: null,
@@ -115,6 +116,7 @@ const press = async ({ selector, until }: PressParams): Promise<void> => {
 
 const WIZARD = '[aria-label="Goodboy setup"]';
 const KEY_FIELD = '#linear-api-key';
+const HBL_ROW = '[role="option"][aria-label^="HBL-412 "]';
 
 const hasLinear = (): boolean =>
   Object.values(store.getState().workspaceIntegrations)
@@ -142,9 +144,18 @@ const walkToTheKeyField = async (): Promise<void> => {
   });
 };
 
-const pasteTheKey = (): void => {
-  fireEvent.change(anchorOf({ selector: KEY_FIELD }), { target: { value: STORY_EXAMPLE_KEY } });
+type CheckParams = {
+  readonly token: string;
 };
+
+const checkKey = ({ token }: CheckParams): Promise<unknown> =>
+  Promise.resolve().then(() =>
+    storyBringAnswer({
+      command: 'linear_validate_connection',
+      payload: { token },
+      isLanded: false,
+    }),
+  );
 
 describe('the setup scene', () => {
   it('opens the setup on the agents step with Codex waiting and no workspace yet', async () => {
@@ -173,10 +184,13 @@ describe('the setup scene', () => {
     expect(Array.from(new Set(names))).toEqual(['payments-api', 'ledger-core', 'notify-relay']);
   }, 40000);
 
-  it('connects Linear inside the setup through the real check once the example key is in', async () => {
+  it('types the example key after Connect and connects Linear through the real check', async () => {
     await walkToTheKeyField();
     expect(hasLinear()).toBe(false);
-    pasteTheKey();
+    await waitFor(
+      () => expect(anchorOf({ selector: KEY_FIELD }).getAttribute('value') ?? '').not.toBe(''),
+      { timeout: 5000 },
+    );
     await waitFor(() => expect(hasLinear()).toBe(true), { timeout: 12000 });
     const binding = Object.values(store.getState().workspaceIntegrations)
       .flat()
@@ -185,28 +199,25 @@ describe('the setup scene', () => {
       workspaceUrlKey: 'harborline',
       viewerName: 'Dana R.',
     });
-    expect(anchorOf({ selector: WIZARD }).getAttribute('data-step')).toBe('tools');
   }, 60000);
 
   it('refuses any other key with the real error', async () => {
-    await walkToTheKeyField();
-    fireEvent.change(anchorOf({ selector: KEY_FIELD }), {
-      target: { value: 'lin_api_not_the_example_key' },
+    await expect(checkKey({ token: 'lin_api_not_the_example_key' })).rejects.toBeDefined();
+    await expect(checkKey({ token: STORY_EXAMPLE_KEY })).resolves.toMatchObject({
+      name: 'Dana R.',
     });
-    expect(await screen.findByRole('alert', {}, { timeout: 12000 })).toBeDefined();
-    expect(hasLinear()).toBe(false);
-  }, 60000);
+  }, 10000);
 
-  it('lands on Tasks with every source and no agent started when Continue is pressed', async () => {
+  it('lands on Tasks by itself once Linear is ready, with HBL-412 open and no agent started', async () => {
     const workspaceId = BRAND_WORKSPACE_ID;
     writeInboxFilters({ workspaceId, kind: 'thread', source: 'slack' });
     await walkToTheKeyField();
-    pasteTheKey();
     await waitFor(() => expect(hasLinear()).toBe(true), { timeout: 12000 });
-    expect(document.querySelector('[role="option"]')).toBeNull();
-    await press({ selector: '[data-step="tools"] [data-demo-anchor="setup-continue"]' });
     await waitFor(() => expect(labels()).toHaveLength(STORY_TASK_COUNT), { timeout: 20000 });
     await waitFor(() => expect(document.querySelector(WIZARD)).toBeNull(), { timeout: 10000 });
+    await waitFor(() =>
+      expect(anchorOf({ selector: HBL_ROW }).getAttribute('aria-selected')).toBe('true'),
+    );
     expect(labels()[0]).toContain('HBL-412 Retried webhooks post a second credit, Todo, Urgent');
     expect(labels().filter((label) => label.startsWith('HBL-'))).toHaveLength(3);
     expect(screen.getAllByRole('img', { name: 'New' })).toHaveLength(2);
@@ -237,9 +248,7 @@ describe('the setup scene', () => {
       return answer;
     });
     await walkToTheKeyField();
-    pasteTheKey();
     await waitFor(() => expect(hasLinear()).toBe(true), { timeout: 12000 });
-    await press({ selector: '[data-step="tools"] [data-demo-anchor="setup-continue"]' });
     await waitFor(() => expect(store.getState().currentWorkspaceId).toBe(BRAND_WORKSPACE_ID), {
       timeout: 10000,
     });

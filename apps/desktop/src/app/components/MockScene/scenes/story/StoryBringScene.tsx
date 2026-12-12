@@ -20,7 +20,7 @@ export const StoryBringScene = () => {
           style={{ display: 'contents', visibility: isListed ? 'visible' : 'hidden' }}
         >
           <NewSessionBridge />
-          <AppFrame view="inbox" hasPane hasDraft />
+          <AppFrame view="story-start" hasPane hasDraft />
         </div>
       ) : null}
       <OnboardingWizard />

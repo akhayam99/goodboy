@@ -69,7 +69,7 @@ export const DemoTicks = ({
                 onPointerEnter={isLocked ? undefined : () => onIntent({ id: tick.id })}
                 onFocus={isLocked ? undefined : () => onIntent({ id: tick.id })}
                 className={cn(
-                  'flex h-8 items-center gap-1 rounded-md px-2 text-ui',
+                  'flex h-8 items-center gap-1 whitespace-nowrap rounded-md px-2 text-ui',
                   isLocked
                     ? cn('cursor-default text-faint-foreground', FOCUS_RING)
                     : ROW_INTERACTIVE,

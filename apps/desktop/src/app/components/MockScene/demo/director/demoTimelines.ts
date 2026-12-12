@@ -7,6 +7,7 @@ import { storyStartTimeline } from './storyStartTimeline';
 
 export const DEMO_TIMELINES: ReadonlyMap<string, (params: TimelineParams) => DemoTimeline | null> =
   new Map([
+    ['story-bring', storyStartTimeline],
     ['story-start', storyStartTimeline],
     ['story-direction', storyDirectionTimeline],
     ['story-plan', storyPlanTimeline],

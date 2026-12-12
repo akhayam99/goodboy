@@ -7,8 +7,11 @@ import { DemoPlayground } from './DemoPlayground';
 import { DEMO_CHAPTERS } from './demoChapters';
 import { DEMO_PROTOCOL, type DemoRect, type DemoReportType } from './director/demoProtocol';
 import { HINT_PROGRESS_KEY } from './hints/hintProgressKey';
+import { DEFAULT_GROUP_ID } from './defaultGroupId';
 import { dwellOf } from './hints/dwellOf';
 import { RESULT_DWELL_MS } from './hints/resultDwellMs';
+
+const SETUP_ID = DEFAULT_GROUP_ID;
 
 const visibleFrame = (): HTMLIFrameElement => {
   const frame = document.querySelector<HTMLIFrameElement>('iframe[data-shown="true"]');
@@ -168,7 +171,9 @@ const idsOf = ({ id }: ChapterParams): ReadonlyArray<string> =>
 const seedProgress = ({ ids }: DoneParams) => {
   window.sessionStorage.setItem(
     HINT_PROGRESS_KEY,
-    JSON.stringify(Object.fromEntries(ids.map((id) => [id, { tried: idsOf({ id }), epoch: 0 }]))),
+    JSON.stringify(
+      Object.fromEntries([SETUP_ID, ...ids].map((id) => [id, { tried: idsOf({ id }), epoch: 0 }])),
+    ),
   );
 };
 
@@ -224,6 +229,7 @@ const instruction = (): string => screen.getByTestId('demo-dock').textContent ??
 
 beforeEach(() => {
   window.sessionStorage.clear();
+  seedProgress({ ids: [] });
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(STAGE_BOX);
   window.history.replaceState(null, '', '/?scene=demo');
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
