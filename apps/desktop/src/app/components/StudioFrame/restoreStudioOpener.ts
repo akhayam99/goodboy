@@ -1,3 +1,4 @@
+import { tooltipFocusMute } from '@goodboy/ui';
 import type { StudioKind } from '../../../store';
 import { studioPlaceOf } from '../../../shared/navigation/studioPlaceOf';
 
@@ -29,5 +30,6 @@ export const restoreStudioOpener = ({ opener, kind }: Params): void => {
   if (!isFocusable(target)) {
     return;
   }
+  tooltipFocusMute.mute();
   target.focus();
 };

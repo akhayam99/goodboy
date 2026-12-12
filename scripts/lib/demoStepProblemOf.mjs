@@ -1,3 +1,6 @@
+export const LAYOUT_SHIFT_LIMIT = 0.05;
+export const LONG_TASK_LIMIT_MS = 200;
+
 export const demoStepProblemOf = ({ entry }) => {
   if (entry.hasBrief === false) {
     return 'brief never reached its full text';
@@ -19,6 +22,12 @@ export const demoStepProblemOf = ({ entry }) => {
   }
   if (entry.dockCoversApp === true) {
     return 'dock covers app pixels';
+  }
+  if (entry.layoutShift !== undefined && entry.layoutShift > LAYOUT_SHIFT_LIMIT) {
+    return `layout shifted ${entry.layoutShift} (limit ${LAYOUT_SHIFT_LIMIT})`;
+  }
+  if (entry.longTaskMs !== undefined && entry.longTaskMs > LONG_TASK_LIMIT_MS) {
+    return `long task of ${entry.longTaskMs} ms (limit ${LONG_TASK_LIMIT_MS} ms)`;
   }
   return undefined;
 };

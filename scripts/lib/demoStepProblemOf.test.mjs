@@ -45,7 +45,9 @@ describe('demoStepProblemOf', () => {
 
   it('fails a step that pressed a fallback control', () => {
     assert.equal(
-      demoStepProblemOf({ entry: { ...STEP, id: 'story-answer', isSettled: true, usedFallback: true } }),
+      demoStepProblemOf({
+        entry: { ...STEP, id: 'story-answer', isSettled: true, usedFallback: true },
+      }),
       'ring centre is not a control; pressed another control inside the ring',
     );
   });
@@ -68,6 +70,27 @@ describe('demoStepProblemOf', () => {
     assert.equal(
       demoStepProblemOf({ entry: { ...STEP, guideLayers: ['demo-spotlight'] } }),
       'guide layer drawn inside the app frame: demo-spotlight',
+    );
+  });
+
+  it('passes a step that stays under the layout shift and long task limits', () => {
+    assert.equal(
+      demoStepProblemOf({ entry: { ...STEP, layoutShift: 0.05, longTaskMs: 200 } }),
+      undefined,
+    );
+  });
+
+  it('fails a step whose layout shifted over 0.05', () => {
+    assert.equal(
+      demoStepProblemOf({ entry: { ...STEP, layoutShift: 0.14, longTaskMs: 0 } }),
+      'layout shifted 0.14 (limit 0.05)',
+    );
+  });
+
+  it('fails a step with a long task over 200 ms', () => {
+    assert.equal(
+      demoStepProblemOf({ entry: { ...STEP, layoutShift: 0, longTaskMs: 310 } }),
+      'long task of 310 ms (limit 200 ms)',
     );
   });
 });

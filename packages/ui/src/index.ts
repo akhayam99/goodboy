@@ -486,6 +486,7 @@ export type { ToneBarDensity } from './components/ToneBar';
 export { StarToggle } from './components/StarToggle';
 export { OptionalTooltip } from './components/OptionalTooltip';
 export { Tooltip } from './components/Tooltip';
+export { tooltipFocusMute } from './tooltipFocusMute';
 export { REST_HOVER_REST_MS, holdRestHovers, useRestHover } from './useRestHover';
 export type { RestHover } from './useRestHover';
 export { FactCard } from './components/FactCard';

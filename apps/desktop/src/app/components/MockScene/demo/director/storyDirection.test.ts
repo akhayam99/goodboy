@@ -28,6 +28,7 @@ import {
 } from '../../scenes/story/storyWorld';
 import { selectSessionDraft } from '../../../../../store/slices/sessionDraft/selectSessionDraft';
 import { AUTO_STORY } from './autoStory';
+import { WAIT_CAP_MS } from './capCues';
 import { demoRuns } from './demoRunRegistry';
 import { installStoryDirection } from './installStoryDirection';
 
@@ -54,6 +55,19 @@ afterEach(() => {
 });
 
 let elapsed = 0;
+
+const START_SPAN_MS = 8500;
+const ANSWER_SPAN_MS = 5300;
+
+type ScaleParams = {
+  readonly rawMs: number;
+};
+
+const startAt = ({ rawMs }: ScaleParams): number =>
+  Math.round((rawMs * WAIT_CAP_MS) / START_SPAN_MS);
+
+const answerAt = ({ rawMs }: ScaleParams): number =>
+  Math.round((rawMs * WAIT_CAP_MS) / ANSWER_SPAN_MS);
 
 type PlayToParams = {
   readonly ms: number;
@@ -105,9 +119,9 @@ const turnKind = ({ agentId }: AgentParams) => store.getState().agentTurnState[a
 describe('starting the story workflow', () => {
   it('drops the rest of the start when the Planner is stopped', async () => {
     await startSession();
-    playTo({ ms: 3000 });
+    playTo({ ms: startAt({ rawMs: 3000 }) });
     demoRuns.stop({ agentId: STORY_PLANNER_ID });
-    playTo({ ms: 12000 });
+    playTo({ ms: startAt({ rawMs: 12000 }) });
     expect(openQuestions()).toHaveLength(0);
   });
 
@@ -129,44 +143,44 @@ describe('starting the story workflow', () => {
 
   it('plays the Lead, hands off to the Planner and asks the question last', async () => {
     await startSession();
-    playTo({ ms: 400 });
+    playTo({ ms: startAt({ rawMs: 400 }) });
     expect(turnKind({ agentId: STORY_ROOT_ID })).toBe('running');
     expect(textOf({ events: rootEvents() })).toBe('');
-    playTo({ ms: 1600 });
+    playTo({ ms: startAt({ rawMs: 1600 }) });
     expect(textOf({ events: rootEvents() })).toContain('This touches payments-api');
-    playTo({ ms: 2900 });
+    playTo({ ms: startAt({ rawMs: 2900 }) });
     expect(textOf({ events: rootEvents() })).toBe(AUTO_STORY.first);
     expect(agentNames()).toEqual(['Lead']);
-    playTo({ ms: 3000 });
+    playTo({ ms: startAt({ rawMs: 3000 }) });
     expect(agentNames()).toEqual(['Lead', 'Planner']);
     expect(plannerDelegation()?.state).toBe('starting');
     expect(turnKind({ agentId: STORY_ROOT_ID })).toBe('idle');
     expect(plannerEvents()).toHaveLength(0);
-    playTo({ ms: 3400 });
+    playTo({ ms: startAt({ rawMs: 3400 }) });
     expect(plannerEvents().map((event) => event.kind)).toEqual(['user_text']);
     expect(turnKind({ agentId: STORY_PLANNER_ID })).toBe('running');
     expect(store.getState().selectedAgentId[STORY_SESSION_ID]).toBe(STORY_PLANNER_ID);
     expect(plannerDelegation()?.state).toBe('running');
-    playTo({ ms: 4500 });
+    playTo({ ms: startAt({ rawMs: 4500 }) });
     expect(plannerEvents().map((event) => event.kind)).toEqual(['user_text']);
-    playTo({ ms: 4600 });
+    playTo({ ms: startAt({ rawMs: 4600 }) });
     expect(plannerEvents().at(-1)).toMatchObject({
       kind: 'tool_call_start',
       input: { command: STORY_PLANNER.command },
     });
-    playTo({ ms: 5400 });
+    playTo({ ms: startAt({ rawMs: 5400 }) });
     expect(plannerEvents().at(-1)).toMatchObject({
       kind: 'tool_call_end',
       output: STORY_PLANNER.output,
     });
-    playTo({ ms: 6200 });
+    playTo({ ms: startAt({ rawMs: 6200 }) });
     expect(textOf({ events: plannerEvents() }).length).toBeGreaterThan(0);
     expect(textOf({ events: plannerEvents() })).not.toBe(STORY_PLANNER.intro);
     expect(openQuestions()).toHaveLength(0);
     expect(turnKind({ agentId: STORY_PLANNER_ID })).toBe('running');
-    playTo({ ms: 8499 });
+    playTo({ ms: startAt({ rawMs: 8500 }) - 1 });
     expect(openQuestions()).toHaveLength(0);
-    playTo({ ms: 8500 });
+    playTo({ ms: startAt({ rawMs: 8500 }) });
     expect(textOf({ events: plannerEvents() })).toBe(STORY_PLANNER.intro);
     const asked = openQuestions();
     expect(asked).toHaveLength(1);
@@ -186,9 +200,9 @@ describe('starting the story workflow', () => {
 
   it('lands on the session Overview when the question is asked, so it is answered on its tile', async () => {
     await startSession();
-    playTo({ ms: 8499 });
+    playTo({ ms: startAt({ rawMs: 8500 }) - 1 });
     expect(store.getState().selectedAgentId[STORY_SESSION_ID]).toBe(STORY_PLANNER_ID);
-    playTo({ ms: 8500 });
+    playTo({ ms: startAt({ rawMs: 8500 }) });
     expect(openQuestions()).toHaveLength(1);
     expect(store.getState().currentSessionId).toBe(STORY_SESSION_ID);
     expect(store.getState().selectedAgentId[STORY_SESSION_ID]).toBeNull();
@@ -197,29 +211,29 @@ describe('starting the story workflow', () => {
 
   it('brings a visitor on another run to the Overview when the question is asked', async () => {
     await startSession();
-    playTo({ ms: 3400 });
+    playTo({ ms: startAt({ rawMs: 3400 }) });
     store.getState().navigate({
       to: agentPlace({ sessionId: STORY_SESSION_ID, agentId: STORY_ROOT_ID }),
     });
-    playTo({ ms: 8500 });
+    playTo({ ms: startAt({ rawMs: 8500 }) });
     expect(openQuestions()).toHaveLength(1);
     expect(store.getState().selectedAgentId[STORY_SESSION_ID]).toBeNull();
   });
 
   it('leaves a visitor who left the session where they are when the question is asked', async () => {
     await startSession();
-    playTo({ ms: 3400 });
+    playTo({ ms: startAt({ rawMs: 3400 }) });
     store.getState().navigate({ to: { at: 'home' } });
-    playTo({ ms: 8500 });
+    playTo({ ms: startAt({ rawMs: 8500 }) });
     expect(openQuestions()).toHaveLength(1);
     expect(store.getState().currentSessionId).not.toBe(STORY_SESSION_ID);
   });
 
   it('stops playing when the visitor leaves the run', async () => {
     await startSession();
-    playTo({ ms: 1000 });
+    playTo({ ms: startAt({ rawMs: 1000 }) });
     demoRuns.cancelAll();
-    playTo({ ms: 9000 });
+    playTo({ ms: startAt({ rawMs: 9000 }) });
     expect(agentNames()).toEqual(['Lead']);
     expect(openQuestions()).toHaveLength(0);
   });
@@ -248,21 +262,21 @@ describe('writing the brief of the draft', () => {
   it('opens with an empty box, then fills it in step by step until the brief is complete', () => {
     openWithBrief();
     expect(goalOf()).toBe('');
-    playTo({ ms: 1299 });
+    playTo({ ms: 99 });
     expect(goalOf()).toBe('');
-    playTo({ ms: 1300 });
+    playTo({ ms: 100 });
     expect(STORY_BRIEF.startsWith(goalOf())).toBe(true);
     expect(goalOf().length).toBeGreaterThan(0);
-    playTo({ ms: 2200 });
+    playTo({ ms: 400 });
     expect(goalOf().length).toBeGreaterThan(STORY_BRIEF.split('\n')[0]?.length ?? 0);
     expect(goalOf()).not.toBe(STORY_BRIEF);
-    playTo({ ms: 3400 });
+    playTo({ ms: 700 });
     expect(goalOf()).toBe(STORY_BRIEF);
   });
 
   it('stops writing once the visitor presses Start', async () => {
     openWithBrief();
-    playTo({ ms: 2200 });
+    playTo({ ms: 400 });
     const partial = goalOf();
     await startSession();
     playTo({ ms: 5000 });
@@ -277,7 +291,7 @@ describe('answering the planner question', () => {
 
   const answer = async ({ choice = STORY_QUESTION.recommended }: AnswerParams = {}) => {
     await startSession();
-    playTo({ ms: 8500 });
+    playTo({ ms: startAt({ rawMs: 8500 }) });
     const [question] = store.getState().sessionOpenQuestions[STORY_SESSION_ID] ?? [];
     if (question === undefined) {
       throw new Error('no question');
@@ -320,10 +334,10 @@ describe('answering the planner question', () => {
   it('moves the planner from Claude to Codex when Claude is at its limit', async () => {
     await answer();
     expect(plannerEvents().some((event) => event.kind === 'decision_note')).toBe(false);
-    vi.advanceTimersByTime(1000);
+    vi.advanceTimersByTime(answerAt({ rawMs: 1200 }) - 1);
     expect(plannerEvents().some((event) => event.kind === 'decision_note')).toBe(false);
     expect(store.getState().agentTurnState[STORY_PLANNER_ID]?.kind).toBe('running');
-    vi.advanceTimersByTime(200);
+    vi.advanceTimersByTime(2);
     expect(plannerEvents().some((event) => event.kind === 'decision_note')).toBe(true);
     const planner = (store.getState().sessionPhaseRuns[STORY_SESSION_ID] ?? []).find(
       (agent) => agent.id === STORY_PLANNER_ID,

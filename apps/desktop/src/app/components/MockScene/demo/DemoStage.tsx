@@ -15,13 +15,7 @@ import { readDemoThemeMessage } from './director/readDemoThemeMessage';
 import { DemoCoachMark, type CoachMark } from './DemoCoachMark';
 import { DemoDock } from './DemoDock';
 import type { FrameCommand, FrameReportParams, StageFrame } from './useBeatPlayer';
-import type {
-  HintOfferRequest,
-  HintReportParams,
-  HintReveal,
-  HintTrack,
-  OffscreenHint,
-} from './useDemoHints';
+import type { HintReportParams, HintReveal, HintTrack, OffscreenHint } from './useDemoHints';
 
 const SILENT_LIMIT_MS = 20000;
 const FADE_MS = 320;
@@ -58,11 +52,9 @@ type Props = {
   readonly coach: CoachMark | undefined;
   readonly offscreen: OffscreenHint | undefined;
   readonly reveal: HintReveal | undefined;
-  readonly offerRequest: HintOfferRequest | undefined;
   readonly onHintReport: (params: HintReportParams) => void;
   readonly onHideHint: () => void;
   readonly onRevealHint: () => void;
-  readonly onOffer: () => void;
   readonly working: string | undefined;
   readonly instruction: string | undefined;
 };
@@ -117,11 +109,9 @@ export const DemoStage = ({
   coach,
   offscreen,
   reveal,
-  offerRequest,
   onHintReport,
   onHideHint,
   onRevealHint,
-  onOffer,
   working,
   instruction,
 }: Props) => {
@@ -138,7 +128,6 @@ export const DemoStage = ({
   const hintsSent = useRef(new Map<string, string>());
   const themeSent = useRef(new Map<string, DemoTheme>());
   const revealSent = useRef(0);
-  const offerSent = useRef(0);
   const shortcutSeen = useRef(0);
   const pendingShortcut = useRef<PendingShortcut | null>(null);
   const [loadEpoch, setLoadEpoch] = useState(0);
@@ -363,22 +352,6 @@ export const DemoStage = ({
     postToFrame({ frame: element, message: { generation, type: 'reveal', hintId: reveal.hintId } });
   }, [reveal, currentKey]);
 
-  useEffect(() => {
-    if (offerRequest === undefined || offerRequest.count === offerSent.current) {
-      return;
-    }
-    const element = elements.current.get(currentKey);
-    const generation = sent.current.get(currentKey)?.generation;
-    if (element === undefined || generation === undefined) {
-      return;
-    }
-    offerSent.current = offerRequest.count;
-    postToFrame({
-      frame: element,
-      message: { generation, type: 'offer', hintId: offerRequest.hintId },
-    });
-  }, [offerRequest, currentKey]);
-
   const visibleKey = shownKey ?? currentKey;
   const visibleKeyRef = useRef(visibleKey);
   visibleKeyRef.current = visibleKey;
@@ -492,7 +465,6 @@ export const DemoStage = ({
         working={isLanded && coach === undefined ? working : undefined}
         instruction={isLanded ? instruction : undefined}
         onHide={onHideHint}
-        onOffer={onOffer}
         onReveal={onRevealHint}
       />
     </div>

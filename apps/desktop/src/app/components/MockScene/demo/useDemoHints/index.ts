@@ -34,6 +34,7 @@ type AnchorState = {
   readonly isClicked: boolean;
   readonly isPressed: boolean;
   readonly isRecovering: boolean;
+  readonly isChaining: boolean;
 };
 
 type Hold = {
@@ -45,11 +46,6 @@ type Hold = {
 export type OffscreenHint = {
   readonly hintId: string;
   readonly copy: string;
-};
-
-export type HintOfferRequest = {
-  readonly hintId: string;
-  readonly count: number;
 };
 
 export type HintReveal = {
@@ -67,7 +63,7 @@ export type DemoHints = Steps & {
   readonly beatIndex: number;
   readonly nextBeatIndex: number | undefined;
   readonly reveal: HintReveal | undefined;
-  readonly offerRequest: HintOfferRequest | undefined;
+  readonly working: string | undefined;
   readonly isHidden: boolean;
   readonly isDismissed: boolean;
   readonly isRecovering: boolean;
@@ -76,7 +72,6 @@ export type DemoHints = Steps & {
   readonly dismiss: () => void;
   readonly show: () => void;
   readonly revealHint: () => void;
-  readonly pressOffer: () => void;
   readonly reset: () => void;
   readonly restart: () => void;
 };
@@ -99,7 +94,6 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
   const { isEnabled, setEnabled } = useHintsEnabled();
   const [anchor, setAnchor] = useState<AnchorState | null>(null);
   const [reveal, setReveal] = useState<HintReveal | undefined>(undefined);
-  const [offerRequest, setOfferRequest] = useState<HintOfferRequest | undefined>(undefined);
   const [hold, setHold] = useState<Hold | null>(null);
   const [actingId, setActingId] = useState<string | null>(null);
   const [dismissedIds, setDismissedIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -227,6 +221,7 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
         isClicked: report.isClicked === true,
         isPressed: report.isPressed === true,
         isRecovering: report.isRecovering === true,
+        isChaining: report.isChaining === true,
       });
     },
     [hints, chapter.id, markTried],
@@ -256,30 +251,25 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
   const isOpen = activeHint !== undefined && isActive && isEnabled && !isDismissed;
   const recovery = isActive && current.isRecovering ? activeHint?.recovery : undefined;
 
+  const chainCopy = current?.isChaining === true ? activeHint?.chain?.copy : undefined;
+  const working =
+    acting === undefined ? undefined : (chainCopy ?? acting.progressCopy ?? acting.progress);
+
   const coach = useMemo((): CoachMark | undefined => {
     if (!isOpen || activeHint === undefined || current === null || current.rect === null) {
       return undefined;
     }
-    if (current.isPressed && activeHint.offer === undefined) {
+    if (current.isPressed) {
       return undefined;
     }
     return {
       hintId: activeHint.id,
-      copy: recovery?.copy ?? acting?.progressCopy ?? activeHint.copy,
+      copy: recovery?.copy ?? chainCopy ?? acting?.progressCopy ?? activeHint.copy,
       rect: current.rect,
       pulse,
       isWarning: warning?.hintId === activeHint.id,
-      offer:
-        recovery === undefined && activeHint.offer !== undefined
-          ? {
-              eyebrow: activeHint.offer.eyebrow,
-              title: activeHint.offer.title,
-              note: activeHint.offer.note,
-              label: activeHint.offer.label,
-            }
-          : undefined,
     };
-  }, [isOpen, activeHint, acting, recovery, current, pulse, warning]);
+  }, [isOpen, activeHint, acting, recovery, current, pulse, warning, chainCopy]);
 
   const offscreen = useMemo((): OffscreenHint | undefined => {
     if (!isOpen || activeHint === undefined || current === null || !current.isOffscreen) {
@@ -308,14 +298,6 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
       return;
     }
     setReveal((previous) => ({ hintId: activeHint.id, count: (previous?.count ?? 0) + 1 }));
-  }, [activeHint]);
-
-  const pressOffer = useCallback(() => {
-    if (activeHint?.offer === undefined) {
-      return;
-    }
-    const { id } = activeHint;
-    setOfferRequest((previous) => ({ hintId: id, count: (previous?.count ?? 0) + 1 }));
   }, [activeHint]);
 
   const reset = useCallback(() => {
@@ -347,7 +329,7 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
     beatIndex,
     nextBeatIndex,
     reveal,
-    offerRequest,
+    working,
     isHidden: !isEnabled,
     isDismissed,
     isRecovering: recovery !== undefined,
@@ -356,7 +338,6 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
     dismiss,
     show,
     revealHint,
-    pressOffer,
     reset,
     restart,
   };

@@ -6,6 +6,7 @@ import type { DirectorStore } from './directorTypes';
 import { createSimulatedAnswer } from './createSimulatedAnswer';
 import { patchDelegationState } from './patchDelegationState';
 import { scheduleCues } from './scheduleCues';
+import { capCues } from './capCues';
 import { storyAnswerCues } from './storyAnswerCues';
 
 type Params = {
@@ -29,7 +30,9 @@ export const createStoryAnswer = ({ store }: Params): AppStore['answerOpenQuesti
       store,
       agentId,
       now: () => nowIso({}),
-      cues: storyAnswerCues({ sessionId: input.sessionId, agentId, text: input.content, answer }),
+      cues: capCues({
+        cues: storyAnswerCues({ sessionId: input.sessionId, agentId, text: input.content, answer }),
+      }),
     });
     return { blockedOverBudget: false };
   }) satisfies AppStore['sendTurn'];
