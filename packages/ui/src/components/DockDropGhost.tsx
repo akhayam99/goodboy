@@ -104,11 +104,18 @@ export const DockDropGhost = ({ store }: Props) => {
   const isRaised =
     view.y + CHIP_OFFSET_Y_PX + CHIP_HEIGHT_PX > document.documentElement.clientHeight;
   const isFlipped = view.x > document.documentElement.clientWidth - CHIP_FLIP_ROOM_PX;
+  const drawn = new Set(hovered === null ? [] : [JSON.stringify(hovered.layout)]);
   const quiet = view.zones.flatMap((zone) => {
     const rect = zone.id === hovered?.id ? null : dockSlotRectOf({ zone });
-    return rect === null || rect.width <= 0 || rect.height <= 0
-      ? []
-      : [{ zone, rect, side: sideOf({ zone }) }];
+    if (rect === null || rect.width <= 0 || rect.height <= 0) {
+      return [];
+    }
+    const shape = JSON.stringify(zone.layout);
+    if (drawn.has(shape)) {
+      return [];
+    }
+    drawn.add(shape);
+    return [{ zone, rect, side: sideOf({ zone }) }];
   });
   return createPortal(
     <div data-dock-drop="" className="pointer-events-none fixed inset-0 z-drag">
