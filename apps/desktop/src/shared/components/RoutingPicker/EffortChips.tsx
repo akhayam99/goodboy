@@ -10,6 +10,18 @@ type Props = {
   readonly onPick: (level: EffortLevel) => void;
 };
 
+type TitleParams = {
+  readonly canEdit: boolean;
+  readonly isAvailable: boolean;
+};
+
+const titleOf = ({ canEdit, isAvailable }: TitleParams): string | undefined => {
+  if (canEdit === false) {
+    return 'Tuning is fixed in this context';
+  }
+  return isAvailable ? undefined : 'Not available for this model';
+};
+
 export const EffortChips = ({ axis, value, canEdit, onPick }: Props) => (
   <div
     role="group"
@@ -17,14 +29,14 @@ export const EffortChips = ({ axis, value, canEdit, onPick }: Props) => (
     onKeyDown={(event) => moveWithArrows({ event, orientation: 'horizontal' })}
     className="flex flex-1 flex-wrap justify-end gap-1 rounded-lg bg-background p-1"
   >
-    {axis.levels.map(({ level }) => (
+    {axis.levels.map(({ level, available: isAvailable }) => (
       <PickerChip
         key={level}
         label={EFFORT_LABEL[level]}
         active={value === level}
-        disabled={canEdit === false}
+        disabled={canEdit === false || !isAvailable}
         isRoving
-        title={canEdit === false ? 'Tuning is fixed in this context' : undefined}
+        title={titleOf({ canEdit, isAvailable })}
         onSelect={() => onPick(level)}
       />
     ))}

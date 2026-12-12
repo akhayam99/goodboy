@@ -243,7 +243,9 @@ export const RoutingPickerBody = ({
         <PickerKeysHead
           keys={[
             { label: 'Model', id: modelKey },
-            ...(visibleEffortOf({ axes }) == null ? [] : [{ label: 'Effort', id: effortKey }]),
+            ...(visibleEffortOf({ axes, activeLevel: viewedRouting.effort }) == null
+              ? []
+              : [{ label: 'Effort', id: effortKey }]),
           ]}
         />
       ) : null}
