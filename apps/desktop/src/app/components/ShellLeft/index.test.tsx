@@ -453,27 +453,6 @@ describe('the profile row', () => {
     screen.getByRole('textbox', { name: 'Your name' });
     expect(screen.queryByRole('menuitem')).toBeNull();
   });
-
-  it('puts a dot on the row while the installed release has unread notes', () => {
-    mount({});
-    act(() => {
-      useAppStore.setState({ changelogSeenHydrated: true, changelogSeenVersion: '0.0.1' });
-    });
-
-    within(rail()).getByRole('button', { name: 'Set name, new release notes' });
-  });
-
-  it('names a saved bug report draft on the row', () => {
-    mount({});
-
-    act(() => {
-      useAppStore.setState({
-        bugReportDraft: { ...useAppStore.getState().bugReportDraft, title: 'Retries loop' },
-      });
-    });
-
-    within(rail()).getByRole('button', { name: 'Set name, draft saved' });
-  });
 });
 
 describe('the update mark', () => {

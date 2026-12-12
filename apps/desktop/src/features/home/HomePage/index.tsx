@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Button, EmptyLine, PaneShell, ScrollFade } from '@goodboy/ui';
 import type { WorkspaceId } from '@goodboy/types';
 import { NAMES } from '../../../shared/utils/names';
-import { PageGuideButton } from '../../../shared/components/PageGuideButton';
+import { PageGuideButton } from '../../../features/help/PageGuideButton';
 import { HomeGrid } from '../grid/HomeGrid';
 import { visibleWidgetsOf } from '../grid/visibleWidgetsOf';
 import { useHomeFacts } from '../hooks/useHomeFacts';

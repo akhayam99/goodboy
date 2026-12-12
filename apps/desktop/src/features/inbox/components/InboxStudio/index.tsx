@@ -4,7 +4,7 @@ import { openIntegration } from '../../../integrations/openIntegration';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { inlineMarkdownText, useEscapeLayer, PaneShell, appScrollIntoView } from '@goodboy/ui';
 import { NAMES } from '../../../../shared/utils/names';
-import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
+import { PageGuideButton } from '../../../../features/help/PageGuideButton';
 import type { SessionId, WorkspaceId } from '@goodboy/types';
 import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../../shared/components/conceptIcons';
 import { StudioShell } from '../../../../shared/components/StudioShell';

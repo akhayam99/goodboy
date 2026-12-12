@@ -28,7 +28,7 @@ import { OverviewPanel } from './OverviewPanel';
 import { SpendPanel } from './SpendPanel';
 import { SpendRecordTrail } from './SpendRecordTrail';
 import { dispatchWindowEvent } from '../../../../shared/lib/dispatchWindowEvent';
-import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
+import { PageGuideButton } from '../../../../features/help/PageGuideButton';
 
 type Props = {
   readonly workspaceId: WorkspaceId;

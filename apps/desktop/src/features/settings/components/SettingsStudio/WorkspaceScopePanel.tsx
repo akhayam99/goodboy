@@ -3,7 +3,7 @@ import type { WorkspaceId } from '@goodboy/types';
 import { OverflowMenu, PaneShell, type MenuEntry } from '@goodboy/ui';
 import { Copy, RotateCcw } from '@goodboy/ui/icons';
 import { useAppStore } from '../../../../store';
-import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
+import { PageGuideButton } from '../../../../features/help/PageGuideButton';
 import { pluralize } from '../../../../shared/utils/pluralize';
 import { pageKeys } from '../../pageKeys';
 import { usePageChangedCount } from '../../hooks/usePageChangedCount';

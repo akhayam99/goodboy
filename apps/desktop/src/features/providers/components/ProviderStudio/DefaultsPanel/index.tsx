@@ -1,4 +1,4 @@
-import { PageGuideButton } from '../../../../../shared/components/PageGuideButton';
+import { PageGuideButton } from '../../../../../features/help/PageGuideButton';
 import type { WorkspaceId } from '@goodboy/types';
 import { PaneShell } from '@goodboy/ui';
 import { useShallow } from 'zustand/react/shallow';

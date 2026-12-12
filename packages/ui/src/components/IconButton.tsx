@@ -6,6 +6,7 @@ import { FOCUS_RING } from '../focusRing';
 import { PRESS_MOTION } from '../pressMotion';
 import { ICON_SIZE, iconWeightOf } from '../iconSize';
 import { tintClasses, type Tone } from '../tint';
+import { StatusDot } from './StatusDot';
 import { Tooltip, type TooltipSide } from './Tooltip';
 
 export type IconButtonSize = 'xs' | 'sm' | 'md';
@@ -21,6 +22,7 @@ export type IconButtonProps = Omit<ComponentProps<'button'>, 'type' | 'children'
   iconSize?: number;
   busy?: boolean;
   tone?: Tone;
+  mark?: 'dot';
   variant?: 'outline' | 'ghost';
   type?: 'button' | 'submit' | 'reset';
 };
@@ -56,6 +58,7 @@ export const IconButton = ({
   iconSize,
   busy = false,
   tone = 'neutral',
+  mark,
   variant = 'ghost',
   type = 'button',
   disabled = false,
@@ -75,9 +78,10 @@ export const IconButton = ({
         aria-busy={busy ? true : undefined}
         disabled={disabled || busy}
         data-size={size}
+        data-mark={mark}
         data-variant={variant}
         className={cn(
-          'inline-flex shrink-0 items-center justify-center rounded-md',
+          'relative inline-flex shrink-0 items-center justify-center rounded-md',
           ICON_BUTTON_SIZE_CLASSES[size],
           'text-muted-foreground',
           PRESS_MOTION,
@@ -98,6 +102,9 @@ export const IconButton = ({
           aria-hidden
           className={cn('shrink-0', busy && 'motion-safe:animate-soft-pulse')}
         />
+        {mark === 'dot' ? (
+          <StatusDot tone="unread" size="sm" className="absolute right-1 top-1" />
+        ) : null}
       </button>
     </Tooltip>
   );

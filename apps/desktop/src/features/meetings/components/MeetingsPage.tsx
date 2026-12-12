@@ -1,6 +1,6 @@
 import { EmptyLine, PaneShell } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
-import { PageGuideButton } from '../../../shared/components/PageGuideButton';
+import { PageGuideButton } from '../../../features/help/PageGuideButton';
 import { StudioDetail } from '../../../shared/components/StudioShell/StudioDetail';
 import { NAMES } from '../../../shared/utils/names';
 import { useMeetingsLoad } from '../hooks/useMeetingsLoad';
