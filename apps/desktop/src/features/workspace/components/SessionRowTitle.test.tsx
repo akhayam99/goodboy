@@ -94,12 +94,11 @@ const rowOf = (name: RegExp): HTMLElement => screen.getByRole('button', { name }
 const cardOf = (name: RegExp): HTMLElement => screen.getByRole('button', { name });
 
 describe('the ticket key on a session row', () => {
-  it('shows the readable title of a linked session on the sidebar row, without a second key', () => {
+  it('leads the sidebar row with the linked task key once, then the readable title', () => {
     seed();
     renderRows();
     const row = rowOf(/Retried webhooks post a second credit/);
-    expect(row.textContent).toBe('Retried webhooks post a second credit');
-    expect(keysIn(row)).toEqual([]);
+    expect(row.textContent).toBe('HBL-412 Retried webhooks post a second credit');
   });
 
   it('keeps a bracketed key that is not a linked task in the title', () => {

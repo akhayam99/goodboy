@@ -30,7 +30,7 @@ describe('repoEntryFactsOf', () => {
     });
 
     expect(facts.behindCount).toBe(2);
-    expect(facts.name).toBe('2 projects behind');
+    expect(facts.name).toBe('2 projects to pull');
   });
 
   it('says the singular for one project', () => {
@@ -38,7 +38,7 @@ describe('repoEntryFactsOf', () => {
       entries: [{ report: reportOf({ state: 'behind', behind: 1 }) }],
     });
 
-    expect(facts.name).toBe('1 project behind');
+    expect(facts.name).toBe('1 project to pull');
   });
 
   it('counts nothing before any report arrived', () => {
