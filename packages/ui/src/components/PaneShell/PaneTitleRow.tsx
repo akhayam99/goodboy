@@ -64,7 +64,7 @@ export const PaneTitleRow = ({
       )}
     >
       {badge != null ? (
-        <div className="flex min-w-0 flex-1 items-center gap-tight">
+        <div className="flex min-w-0 items-center gap-tight">
           {titleNodeOf({
             title,
             className: cn('min-w-0 text-title text-foreground', isWrapping ? WRAP : 'truncate'),
@@ -76,16 +76,13 @@ export const PaneTitleRow = ({
       ) : (
         titleNodeOf({
           title,
-          className: cn(
-            'min-w-0 flex-1 text-title text-foreground',
-            isWrapping ? WRAP : 'truncate',
-          ),
+          className: cn('min-w-0 text-title text-foreground', isWrapping ? WRAP : 'truncate'),
           testId: titleTestId,
           isHeading,
         })
       )}
       {actions != null || guide != null ? (
-        <div className="flex shrink-0 translate-x-2 items-center justify-end gap-tight">
+        <div className="flex min-w-max shrink-0 grow basis-0 translate-x-2 items-center justify-end gap-tight">
           {actions}
           {guide}
         </div>

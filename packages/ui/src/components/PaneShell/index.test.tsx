@@ -154,6 +154,22 @@ describe('PaneShell', () => {
     expect((open.parentElement as HTMLElement).className).toContain('shrink-0');
   });
 
+  it('lets the actions slot take the free space, so its left edge stays put when an action goes away', () => {
+    const { container } = render(
+      <PaneShell title="hl/fix-duplicate-credit" actions={<button type="button">Push</button>}>
+        <p>Body copy</p>
+      </PaneShell>,
+    );
+
+    const heading = screen.getByRole('heading', { level: 1 });
+    const slot = screen.getByRole('button', { name: 'Push' }).parentElement;
+    expect(container.querySelector('[data-slot="pane-title-row"]')?.contains(slot)).toBe(true);
+    expect(slot?.className.split(' ')).toEqual(
+      expect.arrayContaining(['grow', 'basis-0', 'shrink-0', 'min-w-max', 'justify-end']),
+    );
+    expect(heading.className.split(' ')).not.toContain('flex-1');
+  });
+
   it('keeps the title as the first thing in the row, with no glyph before it', () => {
     const { container } = render(
       <PaneShell title="Linear">
