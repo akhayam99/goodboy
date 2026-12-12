@@ -6,7 +6,7 @@ Turn the transcript of a call into a short report, with its decisions and action
 
 **Write report** sits in the Report tab of the meeting. Home never offers it. The report never starts on its own. One card holds the box, three examples, the agent picker and the button. Type what you need, or press one of the examples: **Decisions and who owns what**, **A short update for the client**, **Open questions and risks**. Leave the box empty for a summary, decisions and actions.
 
-Under the card one line says **Nothing is sent until you press Write report**. It adds how many words go out and that a copy may remain in the history of your provider. **Show what is sent** opens the exact text. The agent is picked with the same picker the start forms use, and the choice lasts until you leave the page.
+Under the card one line says **Nothing is sent until you ask for the report**. It adds how many words go out and that a copy may remain in the history of your provider. **Show what is sent** opens the exact text. The agent is picked with the same picker the start forms use, and the choice lasts until you leave the page.
 
 The report follows your question. It is built from a closed kit of sections: summary, decisions, actions, owners, open questions, client update, timeline and risks. The page writes them one under the other, each under its own heading, and an action keeps **Add todo**.
 

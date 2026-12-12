@@ -35,7 +35,7 @@ export const REPORT_COPY = {
   writeAgainLabel: 'Write again',
   copyReportLabel: 'Copy report',
   keptLine: 'Your earlier report is kept.',
-  nothingSentLine: 'Nothing is sent until you press Write report.',
+  nothingSentLine: 'Nothing is sent until you ask for the report.',
   askedLabel: 'You asked',
   sectionTitles: {
     summary: 'Summary',
