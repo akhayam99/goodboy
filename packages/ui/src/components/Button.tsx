@@ -47,7 +47,7 @@ export const BUTTON_SIZE_CLASSES = {
 } as const satisfies Record<ButtonSize, string>;
 
 export const BUTTON_FLUSH_CLASS =
-  'relative isolate px-0 before:absolute before:-inset-x-2 before:inset-y-0 before:-z-10 before:rounded-md hover:bg-transparent hover:before:bg-hover';
+  'relative isolate px-0 before:absolute before:-inset-x-2 before:inset-y-0 before:-z-10 before:rounded-md hover:bg-none hover:bg-transparent hover:before:bg-hover';
 
 export const BUTTON_INTENT_CLASSES = {
   caution: {
