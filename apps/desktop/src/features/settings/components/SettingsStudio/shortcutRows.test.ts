@@ -72,6 +72,17 @@ describe('shortcutRows', () => {
     expect(row?.also).toEqual([]);
   });
 
+  it('files the keys that work from anywhere under Everywhere, not under the terminal', () => {
+    const firstOf = ({ domain }: { readonly domain: 'everywhere' | 'terminal' }) =>
+      shortcutDomainRows({ domain }).map((row) => row.first);
+
+    expect(firstOf({ domain: 'everywhere' })).toEqual(
+      expect.arrayContaining(['terminal.run', 'terminal.studio']),
+    );
+    expect(firstOf({ domain: 'terminal' })).not.toContain('terminal.run');
+    expect(firstOf({ domain: 'terminal' })).not.toContain('terminal.studio');
+  });
+
   it('leaves a combo nobody else uses without an also line', () => {
     const row = shortcutDomainRows({ domain: 'everywhere' }).find(
       (entry) => entry.first === 'palette.open',
