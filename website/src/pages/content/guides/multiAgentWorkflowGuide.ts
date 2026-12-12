@@ -137,7 +137,7 @@ export const MULTI_AGENT_WORKFLOW_GUIDE = {
           id: 'initiative-and-limits',
           title: 'Initiative and limits',
           paragraphs: [
-            'One initiative level from 1 to 5 sets how far a run goes on its own, from Asks often to Free to act. No level merges: a run reaches at most a pull request. A limit on the run or the session pauses it when the spend is reached.',
+            'One initiative level from 1 to 5 sets how far a run goes on its own, from Asks often to Free to act. No level merges: a run reaches at most a pull request. A limit on the run or the session pauses work when the spend is reached, unless it is set to Warn only.',
           ],
           links: [
             { label: 'Initiative', href: `${SITE.doc('start')}#initiative` },

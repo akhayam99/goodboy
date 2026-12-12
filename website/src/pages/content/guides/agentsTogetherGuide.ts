@@ -115,7 +115,7 @@ export const AGENTS_TOGETHER_GUIDE = {
           id: 'order-and-fallback',
           title: 'An order and a fallback',
           paragraphs: [
-            'In Settings › This workspace › Models you set each provider to On, Backup only or Off, in the order you want. When a provider hits its limit and another is connected, the turn moves there and the chat records where it went.',
+            'In Settings › This workspace › Models you set each provider to On, Backup only or Off, in the order you want. When a provider hits its limit, the turn can move to another eligible provider, and the chat records where it went.',
           ],
           links: [
             {
@@ -140,7 +140,7 @@ export const AGENTS_TOGETHER_GUIDE = {
           id: 'what-carries-over',
           title: 'Context that carries over',
           paragraphs: [
-            "The goal, the decisions and the running summary belong to the session, so any agent reads them. A model that doesn't keep the conversation gets the earlier turns as a short brief of at most 8,000 estimated tokens.",
+            "The goal, the decisions and the running summary belong to the session, and each agent gets the part its role needs: an agent the Lead starts gets the goal and its brief. A model that doesn't keep the conversation gets the earlier turns as a short brief of at most 8,000 estimated tokens.",
           ],
           links: [{ label: 'Shared context', href: SITE.doc('context') }],
         },
