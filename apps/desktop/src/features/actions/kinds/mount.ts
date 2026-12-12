@@ -197,7 +197,9 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
     when: isOpen,
     run: ({ facts }) => {
       if (facts.worktreePath !== null) {
-        requestRunMenu({ target: { sessionId: facts.sessionId, worktreePath: facts.worktreePath } });
+        requestRunMenu({
+          target: { sessionId: facts.sessionId, worktreePath: facts.worktreePath },
+        });
       }
     },
   },

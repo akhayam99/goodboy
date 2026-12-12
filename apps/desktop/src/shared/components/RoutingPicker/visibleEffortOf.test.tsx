@@ -54,7 +54,7 @@ describe('the effort chips', () => {
 
     const low = screen.getByRole('button', { name: 'Low' });
     expect(low.getAttribute('aria-pressed')).toBe('true');
-    expect((low as HTMLButtonElement).disabled).toBe(true);
+    expect(low).toHaveProperty('disabled', true);
     fireEvent.click(low);
     expect(onPick).not.toHaveBeenCalled();
 

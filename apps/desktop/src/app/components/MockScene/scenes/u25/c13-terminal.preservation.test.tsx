@@ -19,6 +19,7 @@ import {
   resetStoryStore,
 } from '../../../../../store/storyHarness';
 import { clearSceneInvoke } from '../../../../../test/sceneInvoke';
+import { ToastProvider } from '../../../../../shared/components/Toast';
 import { U25_C13_TERMINAL_SCENES } from './c13-terminal';
 
 beforeAll(async () => {
@@ -39,7 +40,11 @@ const settle = (ms = 150): Promise<void> =>
 
 const renderTerminal = async (): Promise<void> => {
   const Scene = U25_C13_TERMINAL_SCENES['c13-terminal'];
-  render(<Scene />);
+  render(
+    <ToastProvider>
+      <Scene />
+    </ToastProvider>,
+  );
   await screen.findByRole('region', { name: 'Terminal' }, { timeout: 5000 });
   await settle(400);
 };

@@ -964,7 +964,7 @@ describe('PaletteOverlay on a focused issue', () => {
 
     expect(optionNames()).toEqual([
       'payments-api · hl/fix-duplicate-credit',
-      'ledger-core · hl/reconcile-settlement-export',
+      'notify-relay · hl/surface-retry-state',
     ]);
     fireEvent.keyDown(input, { key: 'Enter' });
     await vi.waitFor(() => expect(moveSessionExternalTask).toHaveBeenCalledOnce());

@@ -6,12 +6,13 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 
 const { scrollIntoViewMock, state, toastMock } = vi.hoisted(() => {
   const noMeetingsList = (): ReadonlyArray<unknown> | null => null;
+  const noSeenVersion = (): string | null => null;
   const noMeetingsFacts = (): ReadonlyArray<unknown> => [];
   return {
     scrollIntoViewMock: vi.fn(),
     state: {
       bugReportDraft: { issueType: 'bug', title: '', description: '' },
-      changelogSeenVersion: null as string | null,
+      changelogSeenVersion: noSeenVersion(),
       changelogSeenHydrated: true,
       companionStatus: null,
       companionPhones: [],
