@@ -109,11 +109,12 @@ border width: it only paints.
   `--material-underlay`, two soft tints on the surround, so the top bar, the
   left column and the footer read as one tinted pane.
 - `material-sheet` is the main pane and the drawer sheet: the page surface at
-  88% in dark and 86% in light, so the tint carries under the content without
-  costing contrast.
-- `material-floating` is the fill of `FLOATING_SURFACE` and of the floating
-  `Dialog`: floating at 82% in dark and 85% in light over a 24px blur with 1.7
-  saturation, so a menu frosts what it covers.
+  72%, so the tint carries under the content. Lanes, cards and muted fills
+  (`subtle`, `muted`, `elevated`) turn translucent with it through one knob,
+  `--material-pane` (76% in dark, 66% in light).
+- `material-floating` is the fill of `FLOATING_SURFACE` (menus, tooltips,
+  toasts) and of the floating `Dialog`: floating at 80% over a 28px blur with
+  1.8 saturation, so it frosts what it covers.
 - `material-edge` turns the 1px border of a filled or outlined button, an
   outlined icon button and the active segment into light: brighter where
   `--material-light-angle` hits, fading across the corners. One delegated
@@ -125,8 +126,9 @@ border width: it only paints.
 
 Glass also brightens `frame-edge` and `floating-edge` and gives the elevation
 shadows the same half-pixel highlight. A disabled control keeps its plain
-border. Every text token stays at 4.5:1 on the floating material, on the frame
-and on the sheet over both tints (`glass-material-contrast.test.ts`). With
+border. Every text token stays at 4.5:1 on the floating material, on the frame,
+on the sheet and on a lane or card over the sheet, over both tints
+(`glass-material-contrast.test.ts`). With
 reduced transparency, reduced motion or forced colors everything falls back to
 the opaque fills with no blur and no pointer light. The engine in the macOS
 window cannot bend what is behind a surface, so the material relies on frost,

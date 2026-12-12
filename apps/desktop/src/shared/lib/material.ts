@@ -35,7 +35,7 @@ const writeStored = ({ material }: MaterialParams): void => {
 
 const listeners = new Set<() => void>();
 
-const notify = (): void => {
+const announceMaterial = (): void => {
   listeners.forEach((listener) => listener());
 };
 
@@ -69,11 +69,11 @@ export const applyDocumentMaterial = ({ material }: MaterialParams): void => {
   if (material === 'solid') {
     root.removeAttribute(ATTRIBUTE);
     dimLight();
-    notify();
+    announceMaterial();
     return;
   }
   root.setAttribute(ATTRIBUTE, 'glass');
-  notify();
+  announceMaterial();
 };
 
 type SwitchMaterialParams = {

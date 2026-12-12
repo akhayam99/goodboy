@@ -1028,10 +1028,14 @@ html[data-theme='light'][data-contrast='more'] {
 
 html[data-material='glass'] {
   --material-light-angle: 145deg;
-  --material-blur: blur(24px) saturate(1.7) brightness(1.04);
-  --material-floating: color-mix(in oklab, var(--color-floating) 82%, transparent);
+  --material-blur: blur(28px) saturate(1.8) brightness(1.04);
+  --material-floating: color-mix(in oklab, var(--color-floating) 80%, transparent);
+  --material-pane: 76%;
+  --color-subtle: color-mix(in oklab, oklch(0.218 0.006 264) var(--material-pane), transparent);
+  --color-muted: color-mix(in oklab, oklch(0.243 0.007 264) var(--material-pane), transparent);
+  --color-elevated: color-mix(in oklab, oklch(0.27 0.008 264) var(--material-pane), transparent);
   --material-chrome: color-mix(in oklab, var(--color-chrome) 50%, transparent);
-  --material-sheet: color-mix(in oklab, var(--color-background) 88%, transparent);
+  --material-sheet: color-mix(in oklab, var(--color-background) 72%, transparent);
   --material-tint: oklch(0.37 0.11 262);
   --material-tint-far: oklch(0.34 0.075 200);
   --material-underlay:
@@ -1066,10 +1070,15 @@ html[data-material='glass'] {
 }
 
 html[data-theme='light'][data-material='glass'] {
-  --material-blur: blur(24px) saturate(1.7) brightness(1.03);
-  --material-floating: color-mix(in oklab, var(--color-floating) 85%, transparent);
+  --material-blur: blur(28px) saturate(1.8) brightness(1.03);
+  --material-floating: color-mix(in oklab, var(--color-floating) 80%, transparent);
+  --material-pane: 66%;
+  --color-subtle: color-mix(in oklab, oklch(0.968 0.003 264) var(--material-pane), transparent);
+  --color-muted: color-mix(in oklab, oklch(0.951 0.003 264) var(--material-pane), transparent);
+  --color-elevated: color-mix(in oklab, oklch(1 0 0) var(--material-pane), transparent);
+  --color-segment-active: oklch(1 0 0 / 0.8);
   --material-chrome: color-mix(in oklab, var(--color-chrome) 50%, transparent);
-  --material-sheet: color-mix(in oklab, var(--color-background) 86%, transparent);
+  --material-sheet: color-mix(in oklab, var(--color-background) 72%, transparent);
   --material-tint: oklch(0.88 0.07 262);
   --material-tint-far: oklch(0.9 0.06 200);
   --material-underlay:
@@ -1112,6 +1121,7 @@ html[data-theme='light'][data-material='glass'] {
     --material-chrome: var(--color-chrome);
     --material-underlay: var(--color-chrome);
     --material-sheet: var(--color-background);
+    --material-pane: 100%;
     --material-glow: transparent;
     --material-sheen: transparent;
   }
@@ -1126,6 +1136,7 @@ html[data-theme='light'][data-material='glass'] {
     --material-chrome: var(--color-chrome);
     --material-underlay: var(--color-chrome);
     --material-sheet: var(--color-background);
+    --material-pane: 100%;
     --material-glow: transparent;
     --material-sheen: transparent;
   }

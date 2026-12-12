@@ -62,6 +62,11 @@ const mixAlphaOf = ({ theme, surface }: MixParams): number =>
     })[1],
   ) / 100;
 
+const PANES = ['subtle', 'muted', 'elevated'] as const;
+
+const paneAlphaOf = ({ theme }: ThemeParams): number =>
+  Number(declarationOf({ theme, pattern: /--material-pane: ([\d.]+)%;/ })[1]) / 100;
+
 type TintParams = ThemeParams & { readonly name: 'tint' | 'tint-far' };
 
 const tintOf = ({ theme, name }: TintParams): Rgb => {
@@ -135,6 +140,34 @@ describe('the glass material keeps text readable', () => {
     },
   );
 
+  it.each(THEME_NAMES)(
+    '%s: every text token on a lane or a card over the glass sheet stays at AA',
+    (theme) => {
+      const sheet = tokenOf({ theme, name: 'background' }).rgb;
+      const sheetAlpha = mixAlphaOf({ theme, surface: 'sheet' });
+      const bases = [
+        tintOf({ theme, name: 'tint' }),
+        tintOf({ theme, name: 'tint-far' }),
+        tokenOf({ theme, name: 'surround' }).rgb,
+      ];
+      const failures = PANES.flatMap((pane) =>
+        bases.flatMap((base, index) =>
+          unreadableOn({
+            theme,
+            where: `${pane} on the sheet over base ${index}`,
+            surface: over({
+              top: tokenOf({ theme, name: pane }).rgb,
+              base: over({ top: sheet, base, alpha: sheetAlpha }),
+              alpha: paneAlphaOf({ theme }),
+            }),
+          }),
+        ),
+      );
+
+      expect(failures).toEqual([]);
+    },
+  );
+
   it('turns opaque when the system asks for less transparency or less motion', () => {
     const fallback = CSS.slice(
       CSS.indexOf(
@@ -147,5 +180,6 @@ describe('the glass material keeps text readable', () => {
     expect(block).toContain('--material-floating: var(--color-floating);');
     expect(block).toContain('--material-chrome: var(--color-chrome);');
     expect(block).toContain('--material-sheet: var(--color-background);');
+    expect(block).toContain('--material-pane: 100%;');
   });
 });
