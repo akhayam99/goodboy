@@ -4,7 +4,7 @@ import { STORAGE_KEYS } from './storage-keys';
 export type Material = 'solid' | 'glass';
 
 const ATTRIBUTE = 'data-material';
-const LIT_SURFACE = '.material-edge';
+const LIT_SURFACE = '.material-lens';
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 type MaterialOfParams = {

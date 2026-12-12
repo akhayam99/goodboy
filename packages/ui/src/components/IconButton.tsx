@@ -86,8 +86,8 @@ export const IconButton = ({
           'text-muted-foreground',
           PRESS_MOTION,
           variant === 'outline'
-            ? 'material-edge border border-border-soft hover:border-border hover:bg-hover'
-            : 'border border-transparent hover:bg-hover',
+            ? 'material-lens border border-border-soft hover:border-border hover:bg-hover'
+            : 'material-lens-quiet border border-transparent hover:bg-hover',
           'hover:text-foreground disabled:hover:bg-transparent',
           FOCUS_RING,
           tone !== 'neutral' && toneClasses(tone, variant),

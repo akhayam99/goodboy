@@ -15,7 +15,7 @@ type LightParams = { readonly button: HTMLElement };
 
 const surfaceAt = ({ left, top }: SurfaceParams) => {
   const button = document.createElement('button');
-  button.className = 'material-edge';
+  button.className = 'material-lens';
   const label = document.createElement('span');
   button.append(label);
   document.body.append(button);

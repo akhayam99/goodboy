@@ -115,11 +115,15 @@ border width: it only paints.
 - `material-floating` is the fill of `FLOATING_SURFACE` (menus, tooltips,
   toasts) and of the floating `Dialog`: floating at 80% over a 28px blur with
   1.8 saturation, so it frosts what it covers.
-- `material-edge` turns the 1px border of a filled or outlined button, an
-  outlined icon button and the active segment into light: brighter where
-  `--material-light-angle` hits, fading across the corners. One delegated
-  pointer listener (`followPointer` in `material.ts`) moves a small highlight
-  on the control under the pointer through `--material-x` and `--material-y`.
+- `material-lens` makes a filled or outlined button, an outlined icon button
+  and the active segment read as a lens: a light line on top, a faint caustic
+  at the bottom, a soft inner glow and a gloss that fades by the middle, with
+  the 1px border turned into light where `--material-light-angle` hits. A
+  press deepens the glow. One delegated pointer listener (`followPointer` in
+  `material.ts`) moves a small highlight on the control under the pointer
+  through `--material-x` and `--material-y`. `material-lens-quiet` gives ghost
+  and quiet buttons the same lens only while hovered, open or pressed, and
+  never on a flush button (`data-flush`).
 - `material-rim` gives chips, stat cards and selected rows a half-pixel inner
   highlight, and `material-well` sinks the segmented track and the switch
   track.

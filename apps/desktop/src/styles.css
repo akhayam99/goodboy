@@ -1053,7 +1053,20 @@ html[data-material='glass'] {
     oklch(1 0 0 / 0.07)
   );
   --material-glow: oklch(1 0 0 / 0.32);
-  --material-sheen: oklch(1 0 0 / 0.05);
+  --material-sheen: oklch(1 0 0 / 0.06);
+  --material-gloss: linear-gradient(
+    180deg,
+    oklch(1 0 0 / 0.12),
+    oklch(1 0 0 / 0) 55%,
+    oklch(1 0 0 / 0) 70%,
+    oklch(1 0 0 / 0.05)
+  );
+  --material-lens:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.2), inset 0 -1px 0 0 oklch(1 0 0 / 0.07),
+    inset 0 0 6px 0 oklch(1 0 0 / 0.05), inset 0 10px 14px -10px oklch(1 0 0 / 0.1);
+  --material-lens-press:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.26), inset 0 -1px 0 0 oklch(1 0 0 / 0.12),
+    inset 0 0 10px 0 oklch(1 0 0 / 0.1), inset 0 10px 14px -10px oklch(1 0 0 / 0.14);
   --color-floating-edge: oklch(1 0 0 / 0.14);
   --color-frame-edge: oklch(1 0 0 / 0.12);
   --elevation-sm:
@@ -1096,7 +1109,20 @@ html[data-theme='light'][data-material='glass'] {
     oklch(1 0 0 / 0.4)
   );
   --material-glow: oklch(1 0 0 / 0.9);
-  --material-sheen: oklch(1 0 0 / 0.14);
+  --material-sheen: oklch(1 0 0 / 0.16);
+  --material-gloss: linear-gradient(
+    180deg,
+    oklch(1 0 0 / 0.3),
+    oklch(1 0 0 / 0) 55%,
+    oklch(1 0 0 / 0) 70%,
+    oklch(1 0 0 / 0.16)
+  );
+  --material-lens:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.6), inset 0 -1px 0 0 oklch(1 0 0 / 0.3),
+    inset 0 0 6px 0 oklch(1 0 0 / 0.3), inset 0 -8px 12px -10px oklch(0.25 0.03 264 / 0.06);
+  --material-lens-press:
+    inset 0 1px 0 0 oklch(1 0 0 / 0.75), inset 0 -1px 0 0 oklch(1 0 0 / 0.45),
+    inset 0 0 10px 0 oklch(1 0 0 / 0.45), inset 0 -8px 12px -10px oklch(0.25 0.03 264 / 0.08);
   --color-floating-edge: oklch(1 0 0 / 0.7);
   --color-frame-edge: oklch(0.215 0.012 264 / 0.12);
   --color-button-secondary: oklch(1 0 0 / 0.7);
@@ -1124,6 +1150,8 @@ html[data-theme='light'][data-material='glass'] {
     --material-pane: 100%;
     --material-glow: transparent;
     --material-sheen: transparent;
+    --material-gloss: none;
+    --material-lens-press: var(--material-lens);
   }
 }
 
@@ -1139,6 +1167,8 @@ html[data-theme='light'][data-material='glass'] {
     --material-pane: 100%;
     --material-glow: transparent;
     --material-sheen: transparent;
+    --material-gloss: none;
+    --material-lens-press: var(--material-lens);
   }
 }
 
@@ -1255,7 +1285,20 @@ body {
   }
 }
 
-@utility material-edge {
+@utility material-lens {
+  :where(html[data-material='glass']) & {
+    --tw-inset-shadow: var(--material-lens, 0 0 #0000);
+    box-shadow:
+      var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000),
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+      var(--tw-shadow, 0 0 #0000);
+  }
+  :where(html[data-material='glass']) &:active:not(:disabled) {
+    --tw-inset-shadow: var(--material-lens-press, 0 0 #0000);
+  }
+  :where(html[data-material='glass']) &:disabled {
+    --tw-inset-shadow: 0 0 #0000;
+  }
   :where(html[data-material='glass']) &:not(:disabled)::before,
   :where(html[data-material='glass']) &:not(:disabled)::after {
     content: '';
@@ -1265,11 +1308,13 @@ body {
   }
   :where(html[data-material='glass']) &:not(:disabled)::before {
     inset: 0;
-    background: radial-gradient(
-      circle 72px at var(--material-x, -200px) var(--material-y, -200px),
-      var(--material-sheen),
-      transparent
-    );
+    background:
+      radial-gradient(
+        circle 72px at var(--material-x, -200px) var(--material-y, -200px),
+        var(--material-sheen),
+        transparent
+      ),
+      var(--material-gloss, none);
   }
   :where(html[data-material='glass']) &:not(:disabled)::after {
     inset: -1px;
@@ -1285,6 +1330,20 @@ body {
     mask-clip: content-box, border-box;
     mask-composite: exclude;
     -webkit-mask-composite: xor;
+  }
+}
+
+@utility material-lens-quiet {
+  :where(html[data-material='glass'])
+    &:not(:disabled, [data-flush]):is(:hover, [aria-expanded='true'], [data-state='open']) {
+    --tw-inset-shadow: var(--material-lens, 0 0 #0000);
+    box-shadow:
+      var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000),
+      var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+      var(--tw-shadow, 0 0 #0000);
+  }
+  :where(html[data-material='glass']) &:not(:disabled, [data-flush]):active {
+    --tw-inset-shadow: var(--material-lens-press, 0 0 #0000);
   }
 }
 
