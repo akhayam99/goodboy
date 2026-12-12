@@ -1076,17 +1076,18 @@ html[data-material='glass'] {
   --material-sheen: oklch(1 0 0 / 0.06);
   --material-gloss: linear-gradient(
     180deg,
-    oklch(1 0 0 / 0.12),
-    oklch(1 0 0 / 0) 55%,
-    oklch(1 0 0 / 0) 70%,
-    oklch(1 0 0 / 0.05)
+    oklch(1 0 0 / 0.07),
+    oklch(1 0 0 / 0) 50%,
+    oklch(1 0 0 / 0) 75%,
+    oklch(1 0 0 / 0.03)
   );
   --material-lens:
-    inset 0 1px 0 0 oklch(1 0 0 / 0.2), inset 0 -1px 0 0 oklch(1 0 0 / 0.07),
-    inset 0 0 6px 0 oklch(1 0 0 / 0.05), inset 0 10px 14px -10px oklch(1 0 0 / 0.1);
+    inset 0 0.5px 0 0 oklch(1 0 0 / 0.22), inset 0 -0.5px 0 0 oklch(1 0 0 / 0.06),
+    inset 0 0 8px 0 oklch(1 0 0 / 0.03);
   --material-lens-press:
     inset 0 1px 0 0 oklch(1 0 0 / 0.26), inset 0 -1px 0 0 oklch(1 0 0 / 0.12),
     inset 0 0 10px 0 oklch(1 0 0 / 0.1), inset 0 10px 14px -10px oklch(1 0 0 / 0.14);
+  --color-button-secondary: oklch(1 0 0 / 0.07);
   --color-floating-edge: oklch(1 0 0 / 0.14);
   --color-frame-edge: oklch(1 0 0 / 0.12);
   --elevation-sm:
@@ -1362,6 +1363,12 @@ body {
   }
   :where(html[data-material='glass']) &:not(:disabled, [data-flush]):active {
     --tw-inset-shadow: var(--material-lens-press, 0 0 #0000);
+  }
+}
+
+@utility material-tint {
+  :where(html[data-material='glass']) &:not(:hover, :disabled) {
+    background-color: color-mix(in oklab, currentColor 10%, transparent);
   }
 }
 

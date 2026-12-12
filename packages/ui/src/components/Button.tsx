@@ -54,17 +54,17 @@ export const BUTTON_INTENT_CLASSES = {
     filled:
       'material-lens bg-warning-solid text-on-warning hover:bg-warning-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
     outline:
-      'bg-transparent text-warning border-warning-edge hover:bg-warning-subtle disabled:border-border disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
+      'material-lens material-tint bg-transparent text-warning border-warning-edge hover:bg-warning-subtle disabled:border-border disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
     quiet:
-      'border-0 text-warning hover:bg-warning-subtle disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
+      'material-lens-quiet border-0 text-warning hover:bg-warning-subtle disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
   },
   destructive: {
     filled:
       'material-lens bg-danger-solid text-on-danger hover:bg-danger-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
     outline:
-      'bg-transparent text-danger border-danger-edge hover:bg-danger-subtle disabled:border-border disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
+      'material-lens material-tint bg-transparent text-danger border-danger-edge hover:bg-danger-subtle disabled:border-border disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
     quiet:
-      'border-0 text-danger hover:bg-danger-subtle disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
+      'material-lens-quiet border-0 text-danger hover:bg-danger-subtle disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
   },
 } as const satisfies Record<ToneIntent, Record<ToneLook, string>>;
 

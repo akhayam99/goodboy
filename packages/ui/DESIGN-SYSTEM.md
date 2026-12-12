@@ -101,7 +101,7 @@ behind the window, unless the glass material is on.
 
 **Glass material.** The top bar switch next to the theme puts
 `data-material="glass"` on the root (off by default, kept in local storage like
-the theme). The material lives in tokens and four utilities inside the
+the theme). The material lives in tokens and five utilities inside the
 primitives, never at a call site, and it never changes a size, a padding or a
 border width: it only paints. Glass sits on the controls and the layers that
 float over content. Content itself stays opaque: the page, lanes, cards and
@@ -121,6 +121,10 @@ the frame keep their solid fills, so nothing tints, bands or patches.
   `--material-y`. `material-lens-quiet` gives ghost and quiet buttons the same
   lens and bloom only while hovered, open or pressed, and never on a flush
   button (`data-flush`).
+- In glass the secondary button fill is white at 7% in dark, so it reads as
+  clear glass rather than grey paint. `material-tint` fills a caution or
+  destructive outline button with its own tone at 10% (from `currentColor`),
+  so it reads as tinted glass; hover and disabled keep their usual fills.
 - `material-rim` gives chips, stat cards and selected rows a half-pixel inner
   highlight, and `material-well` sinks the segmented track and the switch
   track. A rounded lane, card or panel (`subtle`, `muted`, `elevated`) takes
