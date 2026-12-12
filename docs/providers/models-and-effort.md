@@ -64,6 +64,10 @@ the anthropic catalog is `providers/claude/catalog.ts`.
 - `gpt-6.2-sol` is the newest `mid` model. Its `minCliVersion: '0.171.0'`, shared
   with `gpt-6.2-astra`, makes Auto keep GPT-6.1 Sol and GPT-6 Astra on an older
   CLI
+- `gpt-6.3-astra` is the newest `expensive` model. Its `minCliVersion: '0.177.3'`
+  is the first CLI whose changelog names it, so a CLI below that keeps GPT-6.2
+  Astra. Its Codex default effort is `low` like the other Astra models; OpenAI
+  publishes none. OpenRouter lists it too, at 1,050,000 tokens
 - `gpt-6.1-terra` needs 0.159.0. `gpt-6-luna` is the `cheap` newest Luna,
   `gpt-5.6-sol`, `gpt-5.6-terra` and `gpt-5.5` are `legacy` (hidden until shown).
   Codex took GPT-5.6 Sol off its picker on December 2, 2026, so a CLI too old

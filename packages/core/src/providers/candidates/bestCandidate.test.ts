@@ -154,7 +154,7 @@ describe('bestCandidate', () => {
     const pick = best({ inputs, need: { ...IMPLEMENTER, size: null, weight: 'heavy' } });
     expect([pick?.provider, pick?.model, pick?.weight, pick?.isLighter]).toEqual([
       'codex',
-      'gpt-6.2-astra',
+      'gpt-6.3-astra',
       'heavy',
       false,
     ]);

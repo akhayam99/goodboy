@@ -583,6 +583,23 @@ export const OPENROUTER_CATALOG = [
     defaultEffort: 'medium',
   },
   {
+    key: 'glm-5.4',
+    label: 'GLM-5.4',
+    tier: 'cheap',
+    contextWindow: 1_048_576,
+    presentation: {
+      family: 'other',
+      group: 'GLM',
+      version: '5.4',
+      order: 24,
+      costTier: 'cheap',
+    },
+    provider: 'openrouter',
+    cliId: 'openrouter/z-ai/glm-5.4',
+    efforts: ['low', 'high', 'max'],
+    defaultEffort: 'high',
+  },
+  {
     key: 'glm-5.3',
     label: 'GLM-5.3',
     tier: 'cheap',

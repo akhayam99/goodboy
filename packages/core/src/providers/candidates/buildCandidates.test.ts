@@ -361,7 +361,7 @@ describe('buildCandidates', () => {
       list.rows.map((row) => [row.provider, row.model, row.effort, row.weight, row.rung]),
     ).toEqual([
       ['anthropic', 'opus-5.5', 'high', 'heavy', null],
-      ['codex', 'gpt-6.2-astra', 'high', 'heavy', null],
+      ['codex', 'gpt-6.3-astra', 'high', 'heavy', null],
     ]);
     expect(list.rows.every((row) => row.isLighter === false)).toBe(true);
   });
