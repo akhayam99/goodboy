@@ -3,7 +3,7 @@ import { HERO_SOURCE } from '../lib/HERO_SOURCE';
 import { MockStage } from '../mocks/MockStage';
 
 const ALT =
-  'Goodboy with the Harborline session Stop retried webhooks posting a second credit open on its Overview, which states the goal, the cost and the agent time. Under Needs you, an agent asks whether to spread retries over the full interval or cap the jitter at 20 percent, with capping recommended. The sidebar lists two more running sessions. Beside the Overview, the diff of postCredit.ts shows the credit now keyed on the processor event id.';
+  'Goodboy with the Harborline session HBL-412, Stop retried webhooks posting a second credit, open on its chat with the Lead. The user asks to key credits on the processor event id, add replay tests and get a review. An agents card shows three agents: the Tester on Claude Haiku 5.5 is done, the Implementer on Claude Sonnet 5.5 and the Reviewer on Codex are still running. The Lead replies that 5 of 6 replay tests pass and it pushes once the Reviewer signs off. Beside the chat, the diff of postCredit.ts shows the credit now keyed on the processor event id.';
 
 export const HeroShot = () => (
   <MockStage className="heroShot" label="Goodboy, the app" isHero>
