@@ -17,7 +17,7 @@ export const AgentsCardHeader = ({
   providers = null,
   status = null,
 }: Props) => (
-  <div className="flex min-w-0 items-center gap-tight p-tight">
+  <div data-agents-card-head className="flex min-w-0 items-center gap-tight p-tight">
     <span className="text-ui text-strong text-foreground">{name}</span>
     {meta === '' ? null : <span className="shrink-0 text-meta text-faint-foreground">{meta}</span>}
     {providers}

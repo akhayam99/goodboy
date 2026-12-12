@@ -462,7 +462,7 @@ describe('the left edge of a card', () => {
 
     expect(screen.queryByText('Pushed ak/ledger-export at abc1234')).not.toBeNull();
     const frame = screen.getByRole('group', { name: 'Build' });
-    expect(frame.querySelector('header')).not.toBeNull();
+    expect(frame.querySelector('[data-agents-card-head]')).not.toBeNull();
     expect(frame.querySelectorAll('ol[aria-label="Delegations"] > li').length).toBeGreaterThan(1);
   });
 
