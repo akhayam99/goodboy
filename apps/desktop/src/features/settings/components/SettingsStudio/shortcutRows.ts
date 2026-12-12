@@ -57,17 +57,16 @@ type AlsoParams = IdParams & {
   readonly ignored: ReadonlyArray<ShortcutId>;
 };
 
-const familyOf = ({ id }: IdParams): ShortcutFamily | undefined => {
-  const entry: ShortcutEntry = SHORTCUTS[id];
-  return entry.family;
-};
+const entryOf = ({ id }: IdParams): ShortcutEntry => SHORTCUTS[id];
+
+const familyOf = ({ id }: IdParams): ShortcutFamily | undefined => entryOf({ id }).family;
 
 const alsoOf = ({ id, ignored }: AlsoParams): ReadonlyArray<string> =>
   SHORTCUT_IDS.filter(
     (other) =>
       !ignored.includes(other) &&
-      SHORTCUTS[other].plane === SHORTCUTS[id].plane &&
-      SHORTCUTS[other].scope === SHORTCUTS[id].scope &&
+      entryOf({ id: other }).plane === entryOf({ id }).plane &&
+      entryOf({ id: other }).scope === entryOf({ id }).scope &&
       shortcutGlyphs(other) === shortcutGlyphs(id),
   ).map((other) => SHORTCUTS[other].label);
 
