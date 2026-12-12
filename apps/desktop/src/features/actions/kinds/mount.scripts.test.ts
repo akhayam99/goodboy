@@ -1,14 +1,37 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { MountId, ProjectId, SessionId } from '@goodboy/types';
-import { useAppStore } from '../../../store';
-import type { ActionEnv } from '../types';
-import { MOUNT_KIND } from './mount';
-import type { MountFacts } from './mountFacts';
+
+vi.mock('@tauri-apps/api/core', async () =>
+  (await import('../../../store/storyHarness')).tauriCoreModuleMock(),
+);
+vi.mock('@tauri-apps/api/event', async () =>
+  (await import('../../../store/storyHarness')).tauriEventModuleMock(),
+);
+vi.mock('@goodboy/db', async () => (await import('../../../store/storyHarness')).dbModuleMock());
+vi.mock('../../../shared/lib/db', async () =>
+  (await import('../../../store/storyHarness')).dbLibModuleMock(),
+);
 
 const { requestRunMenu } = vi.hoisted(() => ({ requestRunMenu: vi.fn() }));
 
 vi.mock('../../terminal/runMenuRequest', () => ({ requestRunMenu }));
+
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { brandId, type MountId, type ProjectId, type SessionId } from '@goodboy/types';
+import {
+  STORE_IMPORT_TIMEOUT_MS,
+  importStore,
+  resetStoryStore,
+  type StoryStore,
+} from '../../../store/storyHarness';
+import type { ActionEnv } from '../types';
+import { MOUNT_KIND } from './mount';
+import type { MountFacts } from './mountFacts';
+
+let useAppStore: StoryStore;
+
+beforeAll(async () => {
+  useAppStore = await importStore();
+}, STORE_IMPORT_TIMEOUT_MS);
 
 const env: ActionEnv = {
   getState: () => useAppStore.getState(),
@@ -20,9 +43,9 @@ const env: ActionEnv = {
 };
 
 const facts: MountFacts = {
-  sessionId: 'session-harborline' as SessionId,
-  mountId: 'mount-payments' as MountId,
-  projectId: 'project-payments' as ProjectId,
+  sessionId: brandId<SessionId>({ value: 'session-harborline' }),
+  mountId: brandId<MountId>({ value: 'mount-payments' }),
+  projectId: brandId<ProjectId>({ value: 'project-payments' }),
   label: 'hl/fix-duplicate-credit',
   branch: 'hl/fix-duplicate-credit',
   baseBranch: 'main',
@@ -55,7 +78,8 @@ const facts: MountFacts = {
 
 const definition = MOUNT_KIND.actions.find((action) => action.id === 'mount.scripts');
 
-beforeEach(() => {
+beforeEach(async () => {
+  await resetStoryStore();
   requestRunMenu.mockClear();
 });
 

@@ -1,5 +1,6 @@
 import { fireEvent } from '@testing-library/react';
 import { currentPlatform } from '../../shared/platform';
+import { typedKeyOf } from '../../shared/keyboard/typedKeyOf';
 import {
   SHORTCUTS,
   platformCombo,
@@ -83,8 +84,7 @@ export const pressShortcut = ({ id, target }: PressShortcutParams): KeyboardEven
   const parts = combo.split('+');
   const onMac = currentPlatform() === 'darwin';
   const wantsMod = parts.includes('cmd');
-  const entry: ShortcutEntry = SHORTCUTS[id];
-  const typed = entry.key;
+  const typed = typedKeyOf({ entry: SHORTCUTS[id] });
   return pressKey({
     code: parts[parts.length - 1] ?? '',
     ...(typed !== undefined && { key: typed }),

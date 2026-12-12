@@ -15,7 +15,7 @@ type TitleParams = {
   readonly isAvailable: boolean;
 };
 
-const titleOf = ({ canEdit, isAvailable }: TitleParams): string | undefined => {
+const effortTitleOf = ({ canEdit, isAvailable }: TitleParams): string | undefined => {
   if (canEdit === false) {
     return 'Tuning is fixed in this context';
   }
@@ -36,7 +36,7 @@ export const EffortChips = ({ axis, value, canEdit, onPick }: Props) => (
         active={value === level}
         disabled={canEdit === false || !isAvailable}
         isRoving
-        title={titleOf({ canEdit, isAvailable })}
+        title={effortTitleOf({ canEdit, isAvailable })}
         onSelect={() => onPick(level)}
       />
     ))}

@@ -279,7 +279,7 @@ describe('Run all services', () => {
     await openRunMenu({ sessionId: null, worktreePath: paymentsApi.rootPath });
     await screen.findAllByRole('option', { name: 'test' });
 
-    expect(screen.getByRole('option', { name: 'dev api' })).toBeDefined();
+    screen.getByRole('option', { name: 'dev api' });
     expect(screen.queryByRole('button', { name: 'Run all services' })).toBeNull();
   });
 });

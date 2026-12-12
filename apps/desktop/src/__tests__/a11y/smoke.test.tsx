@@ -12,8 +12,14 @@ const storeSeed = vi.hoisted(() => ({ current: {} as Record<string, unknown> }))
 
 vi.mock('../../store', async () => {
   const { sliceInitialStates } = await import('../../test/storyHarness/sliceStates');
+  const { emptyBugReportDraft } = await import('../../store/slices/bugReportDraft/state');
   const buildState = () => ({
     ...sliceInitialStates(),
+    bugReportDraft: emptyBugReportDraft,
+    changelogSeenVersion: null,
+    changelogSeenHydrated: false,
+    isHelpOpen: false,
+    toggleHelp: vi.fn(),
     notifications: [],
     notificationCounts: [],
     budgetAlerts: [],

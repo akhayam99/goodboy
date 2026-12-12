@@ -283,7 +283,7 @@ describe('the saved commands of the Run menu', () => {
     await openMenu();
 
     expect(screen.getAllByRole('button', { name: /^More actions for / })).toHaveLength(1);
-    expect(screen.getByRole('button', { name: 'More actions for copy env' })).toBeDefined();
+    screen.getByRole('button', { name: 'More actions for copy env' });
   });
 
   it('edits a saved command in place and keeps its id', async () => {

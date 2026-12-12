@@ -2,6 +2,7 @@ import { currentPlatform } from '../platform';
 import { recordShortcut } from '../utils/actionRing';
 import { isTerminalFocused } from './isTerminalFocused';
 import { isTextEntryTarget, isTypingTarget } from './isTypingTarget';
+import { typedKeyOf } from './typedKeyOf';
 import { SHORTCUTS, platformCombo, type ShortcutEntry, type ShortcutId } from './registry';
 
 type Parsed = {
@@ -37,8 +38,9 @@ const isDefaultCombo = ({ entry }: EntryParams): boolean =>
   (currentPlatform() === 'darwin' ? entry.combo : (entry.offMacCombo ?? entry.combo));
 
 export const eventMatches = ({ event, entry }: MatchParams): boolean => {
-  if (entry.key !== undefined && isDefaultCombo({ entry }) && event.key.length === 1) {
-    return event.key === entry.key && !event.metaKey && !event.ctrlKey && !event.altKey;
+  const typedKey = typedKeyOf({ entry });
+  if (typedKey !== undefined && isDefaultCombo({ entry }) && event.key.length === 1) {
+    return event.key === typedKey && !event.metaKey && !event.ctrlKey && !event.altKey;
   }
   const parsed = parseCombo(platformCombo({ entry }));
   const onMac = currentPlatform() === 'darwin';
