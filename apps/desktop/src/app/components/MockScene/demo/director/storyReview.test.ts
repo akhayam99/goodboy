@@ -106,12 +106,14 @@ describe('the review checkpoint', () => {
       humanPrompt: 'Fix this review comment.',
     });
     expect(entryOf()?.thread.stage).toBe('working');
-    vi.advanceTimersByTime(5000);
-    expect(entryOf()?.thread).toMatchObject({ stage: 'proposed', replyDraft: STORY_REVIEW.reply });
     expect(store.getState().drawer).toMatchObject({
       kind: 'conversation',
       payload: { threadId: STORY_REVIEW_THREAD },
     });
+    const opened = store.getState().drawer;
+    vi.advanceTimersByTime(5000);
+    expect(entryOf()?.thread).toMatchObject({ stage: 'proposed', replyDraft: STORY_REVIEW.reply });
+    expect(store.getState().drawer).toBe(opened);
   });
 
   it('applies the fix locally and leaves the host thread open', async () => {

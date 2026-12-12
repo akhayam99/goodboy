@@ -26,9 +26,9 @@ type StateParams = {
   readonly state: AppStore;
 };
 
-const isDraftedOf = ({ state }: StateParams): boolean =>
+const isWorkingOf = ({ state }: StateParams): boolean =>
   (state.sessionResolveQueueItems[STORY_REVIEW_SESSION_ID] ?? []).some(
-    (entry) => entry.thread.stage === 'proposed' && (entry.thread.replyDraft ?? '') !== '',
+    (entry) => entry.thread.stage === 'working',
   );
 
 const acceptedCountOf = ({ state }: StateParams): number =>
@@ -84,7 +84,7 @@ export const installStoryReview = ({ store }: Params): void => {
   }) satisfies AppStore['pushBranch'];
   store.setState({ rebaseBranch, pushBranch });
   store.subscribe((state, previous) => {
-    if (isDraftedOf({ state }) && !isDraftedOf({ state: previous })) {
+    if (isWorkingOf({ state }) && !isWorkingOf({ state: previous })) {
       state.openDrawer({
         kind: 'conversation',
         sessionId: STORY_REVIEW_SESSION_ID,
