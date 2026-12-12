@@ -260,8 +260,8 @@ table row) it has in the area file. Check the page fails when they drift.
 ## Product views
 
 The hero is the one screenshot on the page, a real app capture of the
-`hero-browser-pick` mock scene: the session Overview beside the built-in browser
-picking an element, with a terminal under it, kept
+`hero-diff` mock scene: the session Overview with a question under Needs you,
+beside the diff of the file a pull request changes, kept
 in `website/public/hero/`. Every other product
 view is a React mock, built from the same tokens as the page, so it is sharp at
 any zoom and ships no raster file.

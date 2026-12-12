@@ -3,7 +3,7 @@ import { HERO_SOURCE } from '../lib/HERO_SOURCE';
 import { MockStage } from '../mocks/MockStage';
 
 const ALT =
-  'Goodboy with the Harborline session Stop retried webhooks posting a second credit open on its Overview. Projects lists notify-relay, where pull request 61 asks you a question and pull request 57 is in review, and payments-api, where pull request 318 is ready to merge while a load test runs. Activity shows agents on Sonnet 5.5, GPT-6.2 Sol and Kimi K3. Beside it, the built-in browser shows the Harborline checkout with the Pay button picked and the request Show the pending refund badge next to the total ready to send to a new Lead, above a terminal running the dev server.';
+  'Goodboy with the Harborline session Stop retried webhooks posting a second credit open on its Overview, which states the goal, the cost and the agent time. Under Needs you, an agent asks whether to spread retries over the full interval or cap the jitter at 20 percent, with capping recommended. The sidebar lists two more running sessions. Beside the Overview, the diff of postCredit.ts shows the credit now keyed on the processor event id.';
 
 export const HeroShot = () => (
   <MockStage className="heroShot" label="Goodboy, the app" isHero>

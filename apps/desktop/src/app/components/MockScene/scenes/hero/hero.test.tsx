@@ -41,12 +41,8 @@ afterEach(() => {
   cleanup();
 });
 
-type ShowParams = {
-  readonly id?: string;
-};
-
-const show = async ({ id = 'hero-diff' }: ShowParams = {}) => {
-  const Scene = HERO_SCENES[id];
+const show = async () => {
+  const Scene = HERO_SCENES['hero-diff'];
   if (Scene === undefined) {
     throw new Error('Unknown hero scene');
   }
@@ -59,8 +55,18 @@ const show = async ({ id = 'hero-diff' }: ShowParams = {}) => {
 };
 
 describe('the hero scene', () => {
-  it('registers the diff hero and the live agents hero', () => {
-    expect(Object.keys(HERO_SCENES)).toEqual(['hero-diff', 'hero-browser-pick']);
+  it('registers the diff hero', () => {
+    expect(Object.keys(HERO_SCENES)).toEqual(['hero-diff']);
+  });
+
+  it('asks the jitter question under Needs you', async () => {
+    await show();
+
+    expect(
+      await screen.findByText(
+        'Spread retries over the full interval, or cap the jitter at 20 percent?',
+      ),
+    ).toBeInstanceOf(HTMLElement);
   });
 
   it('opens the Overview with three branches in two projects', async () => {

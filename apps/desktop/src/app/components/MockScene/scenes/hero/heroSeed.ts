@@ -58,8 +58,7 @@ const API_BRANCH = 'hl/fix-duplicate-credit';
 const REPLAY_BRANCH = 'hl/dedupe-load-test';
 const RELAY_BRANCH = 'hl/surface-retry-state';
 
-export const HERO_API_PATH = '/w/harborline/payments-api';
-const API_PATH = HERO_API_PATH;
+const API_PATH = '/w/harborline/payments-api';
 
 const EXPORT_SESSION_ID = brandId<SessionId>({ value: 'mock-hero-session-payout-export' });
 const EXPORT_MOUNT_ID = brandId<MountId>({ value: 'mock-hero-mount-payout-export' });
@@ -559,12 +558,12 @@ const calmClaudeLimits = (): void => {
   });
 };
 
-export type IpcParams = {
+type IpcParams = {
   readonly command: string;
   readonly payload: unknown;
 };
 
-export const heroIpc = ({ command, payload }: IpcParams): unknown => {
+const heroIpc = ({ command, payload }: IpcParams): unknown => {
   if (command === 'overlap_read') {
     return LIVE_MOUNTS;
   }
@@ -582,13 +581,8 @@ export const heroIpc = ({ command, payload }: IpcParams): unknown => {
   return null;
 };
 
-type SeedParams = {
-  readonly hasAskRow?: boolean;
-};
-
-export const seedHero = ({ hasAskRow = false }: SeedParams = {}): void => {
-  const mounts = hasAskRow ? [...MOUNTS, JITTER_MOUNT] : MOUNTS;
-  const started = hasAskRow ? STARTED : STARTED.filter((spec) => spec.key !== JITTER_KEY);
+export const seedHero = (): void => {
+  const mounts = [...MOUNTS, JITTER_MOUNT];
   seedActivityRunScene();
   const template = useAppStore.getState().projects[0];
   if (template === undefined) {
@@ -601,10 +595,10 @@ export const seedHero = ({ hasAskRow = false }: SeedParams = {}): void => {
   mockSceneIpc((command, payload) => heroIpc({ command, payload }));
   seedShellChrome({
     session: HERO_SESSION,
-    siblings: hasAskRow ? [EXPORT_RUNNING_SESSION, STATUS_SESSION] : [EXPORT_SESSION],
+    siblings: [EXPORT_RUNNING_SESSION, STATUS_SESSION],
     branches: {
       [EXPORT_SESSION_ID]: 'hl/faster-payout-export',
-      ...(hasAskRow ? { [STATUS_SESSION_ID]: 'hl/delivery-status-page' } : {}),
+      [STATUS_SESSION_ID]: 'hl/delivery-status-page',
     },
     telemetryAt: at({ time: '15:50' }),
     lens: null,
@@ -632,10 +626,10 @@ export const seedHero = ({ hasAskRow = false }: SeedParams = {}): void => {
         createdAt: ms({ time: '14:50' }),
       })),
     },
-    sessionPhaseRuns: { [SESSION_ID]: started.map((spec) => agentOf({ spec })) },
+    sessionPhaseRuns: { [SESSION_ID]: STARTED.map((spec) => agentOf({ spec })) },
     sessionWorkflows: { [SESSION_ID]: [] },
     sessionEvents: { [SESSION_ID]: [] },
-    sessionOpenQuestions: { [SESSION_ID]: hasAskRow ? [JITTER_QUESTION] : [] },
+    sessionOpenQuestions: { [SESSION_ID]: [JITTER_QUESTION] },
     sessionAnsweredQuestions: { [SESSION_ID]: [] },
     sessionDismissedQuestions: { [SESSION_ID]: [] },
     sessionArtifacts: { [SESSION_ID]: [] },
@@ -655,12 +649,12 @@ export const seedHero = ({ hasAskRow = false }: SeedParams = {}): void => {
               startedAt: at({ time: RUNNING.startedAt }),
             },
           },
-    sessionTurnSpans: { [SESSION_ID]: started.map((spec) => spanOf({ spec })) },
+    sessionTurnSpans: { [SESSION_ID]: STARTED.map((spec) => spanOf({ spec })) },
     sessionGithub: { [SESSION_ID]: API_GITHUB },
     mountGithub: {
       [API_MOUNT_ID]: API_GITHUB,
       [RELAY_MOUNT_ID]: RELAY_GITHUB,
-      ...(hasAskRow ? { [JITTER_MOUNT_ID]: JITTER_GITHUB } : {}),
+      [JITTER_MOUNT_ID]: JITTER_GITHUB,
     },
     mountRequests: {},
     sessionProjectPrs: {},
