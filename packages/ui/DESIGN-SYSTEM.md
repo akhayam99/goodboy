@@ -690,8 +690,8 @@ and a tone chosen from the name (`initialsOf`, `personToneOf`), the neutral pers
 glyph while there is no name; never the brand
 mark. It opens a menu with the name field, Guide, What's new, Keyboard shortcuts and
 Report a bug. An unread release adds the `unread` `StatusDot` at its end. The sidebar
-pads its foot by `SHELL_RAIL_FOOT_PX` (`SHELL_GUTTER_PX`, the inset under the
-content sheet, plus `SHELL_RAIL_EDGE_PX`). An update adds one more `ShellRailItem`
+has no foot padding (`SHELL_RAIL_FOOT_PX` is 0), so the profile row ends on the
+content sheet's bottom edge. An update adds one more `ShellRailItem`
 above the profile row and never replaces it: `tint="primary"` paints the row
 `primary-subtle` with `primary` text (`danger` on `danger-subtle` when it failed),
 `isEdged` adds a `primary-edge` ring once the update is ready, and the `ring` mark
