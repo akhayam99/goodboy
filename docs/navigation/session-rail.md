@@ -272,10 +272,10 @@ not load says "Couldn't load this run" with Retry and Back (an `ErrorStrip`), ne
 One line: one leading `StatusMark` and the readable title (`PinnedSessionRow`, the
 same row in Pinned and in Sessions).
 
-- A linked task's key leads when the goal starts with `[KEY]` in the switcher row
-  and the hover card title: `sessionRowTitle` strips and returns it, and
-  `SessionRowTitle` draws it in muted mono. The sidebar row shows the readable title
-  alone; the board card keeps its chip.
+- A linked task's key leads when the goal starts with `[KEY]` in the sidebar row,
+  the switcher row and the hover card title: `sessionRowTitle` strips and returns
+  it, and the row draws it in muted mono before the title, in its tooltip and its
+  accessible name too; the board card keeps its chip.
 - The mark says the state by meaning (`sessionMarkOf`, from `useSessionRowFacts`).
   Under needs you it is the winning reason's mark from the one reason table: the
   question glyph, the approval hand, the amber alert, the green check of an
