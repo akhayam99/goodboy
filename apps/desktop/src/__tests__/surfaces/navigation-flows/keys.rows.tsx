@@ -2359,6 +2359,10 @@ export const SESSION_KEY_ROWS: ReadonlyArray<Row> = [
             .map((panel) => panel.kind),
         ).toContain('terminal'),
       );
+      await waitFor(
+        () => expect(screen.getByRole('dialog', { name: 'Run a script' })).toBeDefined(),
+        WAIT,
+      );
     },
   }),
   keyRow({
