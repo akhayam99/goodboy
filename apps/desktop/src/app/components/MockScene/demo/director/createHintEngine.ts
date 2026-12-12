@@ -3,10 +3,7 @@ import type { DemoHint, HintProbe } from '../hints/demoHintTypes';
 import { dwellOf } from '../hints/dwellOf';
 import { DEMO_PROTOCOL, type DemoHintReport, type DemoRect } from './demoProtocol';
 import type { DirectorStore } from './directorTypes';
-import { chromeRectsOf } from './chromeRectsOf';
 import { createResultTracker } from './createResultTracker';
-import { focusRegionOf } from './focusRegionOf';
-import { unionOf } from './unionOf';
 
 type ReportParams = {
   readonly report: DemoHintReport;
@@ -62,16 +59,6 @@ type Anchor = {
   readonly isRecovering: boolean;
 };
 
-type RegionParams = {
-  readonly hint: DemoHint;
-  readonly probe: HintProbe;
-  readonly anchor: Element;
-};
-
-type RegionElementParams = {
-  readonly region: Element | null;
-};
-
 type DwellParams = {
   readonly hint: DemoHint;
 };
@@ -82,7 +69,6 @@ type StateParams = {
 
 type ElementParams = {
   readonly element: Element | null;
-  readonly region: Element | null;
   readonly isRecovering: boolean;
 };
 
@@ -149,7 +135,6 @@ const isMoving = ({ root, element }: MovingParams): boolean => {
 type Placement = {
   readonly element: Element | null;
   readonly rect: DemoRect | null;
-  readonly focus: DemoRect | null;
   readonly isOffscreen: boolean;
   readonly isCut: boolean;
   readonly isRecovering: boolean;
@@ -163,7 +148,6 @@ type Current = {
 const MISSING: Placement = {
   element: null,
   rect: null,
-  focus: null,
   isOffscreen: false,
   isCut: false,
   isRecovering: false,
@@ -290,32 +274,7 @@ export const createHintEngine = ({
     return { element: back, isRecovering: back !== null };
   };
 
-  const regionOf = ({ hint, probe, anchor }: RegionParams): Element | null => {
-    const selector = typeof hint.focus === 'function' ? hint.focus(probe) : (hint.focus ?? null);
-    const named = selector === null ? null : anchor.closest(selector);
-    if (named !== null) {
-      return named;
-    }
-    return focusRegionOf({ anchor, view });
-  };
-
-  const focusOf = ({ region }: RegionElementParams): DemoRect | null => {
-    if (region === null) {
-      return null;
-    }
-    const box = region.getBoundingClientRect();
-    const visible = visibleBoxOf({ element: region, view });
-    return rectOfBox({
-      box: {
-        top: Math.max(box.top, visible.top),
-        left: Math.max(box.left, visible.left),
-        bottom: Math.min(box.bottom, visible.bottom),
-        right: Math.min(box.right, visible.right),
-      },
-    });
-  };
-
-  const placementOf = ({ element, region, isRecovering }: ElementParams): Placement => {
+  const placementOf = ({ element, isRecovering }: ElementParams): Placement => {
     if (element === null) {
       return MISSING;
     }
@@ -332,7 +291,7 @@ export const createHintEngine = ({
       centerY >= visible.top &&
       centerY <= visible.bottom;
     if (!isShown) {
-      return { element, rect: null, focus: null, isOffscreen: true, isCut: false, isRecovering };
+      return { element, rect: null, isOffscreen: true, isCut: false, isRecovering };
     }
     const isCut =
       box.top < visible.top - CUT_TOLERANCE ||
@@ -342,7 +301,6 @@ export const createHintEngine = ({
     return {
       element,
       rect: rectOfBox({ box }),
-      focus: focusOf({ region }),
       isOffscreen: false,
       isCut,
       isRecovering,
@@ -358,7 +316,6 @@ export const createHintEngine = ({
     const place = (): Placement =>
       placementOf({
         element: anchor,
-        region: anchor === null ? null : regionOf({ hint, probe, anchor }),
         isRecovering,
       });
     const placement = place();
@@ -438,11 +395,6 @@ export const createHintEngine = ({
     }
     const current = currentOf({ state });
     const rect = current?.placement.rect ?? null;
-    const resultRects = current === undefined ? [] : results.rects();
-    const focus =
-      rect === null || resultRects.length === 0
-        ? (current?.placement.focus ?? null)
-        : unionOf({ rects: [current?.placement.focus ?? rect, ...resultRects] });
     const isOffscreen = current?.placement.isOffscreen ?? false;
     const isRecovering = current?.placement.isRecovering ?? false;
     const hintId = current?.hint.id ?? null;
@@ -468,14 +420,9 @@ export const createHintEngine = ({
       stableFrames = 0;
       arrivingId = null;
     }
-    const opened = rect === null ? [] : resultRects;
-    const chrome = rect === null ? [] : chromeRectsOf({ root });
     const signature = JSON.stringify({
       hintId,
       rect,
-      focus,
-      opened,
-      chrome,
       isOffscreen,
       isClicked,
       isPressed,
@@ -517,9 +464,6 @@ export const createHintEngine = ({
         type: 'anchor',
         hintId,
         rect,
-        focus,
-        opened,
-        chrome,
         isOffscreen,
         isClicked,
         isPressed,

@@ -11,10 +11,7 @@ type StateParams = {
 const START_FIX = '[data-demo-anchor="resolve-start"]';
 const APPLY_FIX = 'button[data-review-verb="reviewComment.accept"]';
 const HEADER_APPLY = 'button[data-branch-primary="step.apply"]';
-const REBASE =
-  'button[data-branch-primary="diff.rebase"], button[data-branch-secondary="diff.rebase"]';
 const CONFIRM = 'button[data-confirm-action="true"]';
-const STORAGE_REMOVE = '[data-demo-anchor="storage-remove"]';
 
 const isApplyBlocked = ({ target }: BlockParams): boolean =>
   target.closest(HEADER_APPLY) === null &&
@@ -56,7 +53,7 @@ export const SHIP_HINTS: ReadonlyArray<DemoHint> = [
     label: 'Apply review fix',
     copy: 'Apply the reviewed fix',
     instruction: 'Press **Apply fix** to accept the test and the reply.',
-    result: "The test is in your branch. nadia-p's thread stays open until you push.",
+    result: 'The test is in your branch, now rebasing on main with a backup.',
     beat: 0,
     isBlocked: isApplyBlocked,
     anchor: ({ root }) => (hasElement({ root, selector: HEADER_APPLY }) ? HEADER_APPLY : APPLY_FIX),
@@ -65,52 +62,17 @@ export const SHIP_HINTS: ReadonlyArray<DemoHint> = [
     doneWhen: ({ state, start }) => acceptedOf({ state }) > acceptedOf({ state: start }),
   },
   {
-    id: 'fix-rebase',
-    label: 'Rebase on main',
-    copy: 'Rebase your branch on the latest main',
-    progressCopy: 'Rebasing on main',
-    instruction: "Press **Rebase on main** to bring main's newer commits under your branch.",
-    progress: 'Goodboy is rebasing your branch on main and keeping a backup.',
-    result: 'Your branch now sits on the latest main, and a backup was kept.',
-    beat: 0,
-    isBlocked: isOtherControl,
-    anchor: REBASE,
-    revealWhen: ({ root }) => hasElement({ root, selector: REBASE }),
-    doneWhen: ({ state, start }) =>
-      Object.keys(state.historyRuns).length > Object.keys(start.historyRuns).length,
-  },
-  {
     id: 'fix-push',
     label: 'Push reviewed fix',
     copy: 'Confirm the push',
     progressCopy: 'Pushing and resolving the thread',
-    instruction: 'Press **Force push** to publish the rebased branch with your fix.',
+    instruction: 'Press **Force push** to publish your fix, rebased on main with a backup kept.',
     progress: "Pushing your branch and posting the reply on nadia-p's thread.",
-    result: "Pushed. nadia-p's thread is resolved. Next, free the space you no longer need.",
+    result: "The branch is pushed and nadia-p's thread is resolved.",
     beat: 0,
     isBlocked: isOtherControl,
     anchor: CONFIRM,
     revealWhen: ({ root }) => hasElement({ root, selector: CONFIRM }),
     doneWhen: hasClosedThread,
-  },
-  {
-    id: 'storage-remove',
-    label: 'Free old folders',
-    copy: 'Remove the old folders',
-    progressCopy: 'Removing the folders',
-    instruction: 'Press **Remove** to free the three older Harborline folders.',
-    progress: 'Removing the three older Harborline folders. Branches stay.',
-    result: 'The three old folders are gone and the space is yours again. Branches stay.',
-    beat: 1,
-    isBlocked: isOtherControl,
-    anchor: ({ root }) =>
-      hasElement({ root, selector: CONFIRM })
-        ? CONFIRM
-        : hasElement({ root, selector: STORAGE_REMOVE })
-          ? STORAGE_REMOVE
-          : null,
-    revealWhen: ({ root }) =>
-      hasElement({ root, selector: CONFIRM }) || hasElement({ root, selector: STORAGE_REMOVE }),
-    doneWhen: ({ state }) => (state.storageOutcome?.removed ?? 0) > 0,
   },
 ];

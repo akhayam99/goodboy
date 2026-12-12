@@ -11,6 +11,7 @@ import { addDemoOverlay } from './addDemoOverlay';
 import type { DirectorStore } from './directorTypes';
 import { installResolveActions } from './installResolveActions';
 import { openStoryPushConfirm } from './openStoryPushConfirm';
+import { startStoryRebase } from './startStoryRebase';
 import { storyRebasedRunOf, storyStatusOf, type StoryGitPhase } from './storyReviewGit';
 import { waitDemoMs } from './waitDemoMs';
 
@@ -100,6 +101,7 @@ export const installStoryReview = ({ store }: Params): void => {
           tab: 'comments',
         }),
       });
+      startStoryRebase();
     }
   });
 };

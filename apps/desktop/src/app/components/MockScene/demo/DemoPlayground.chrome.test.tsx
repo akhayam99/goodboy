@@ -86,6 +86,12 @@ const seedDone = ({ ids }: DoneParams) => {
   );
 };
 
+const warmNext = ({ frame }: { readonly frame: HTMLIFrameElement }) => {
+  ready({ frame });
+  const guide = DEMO_CHAPTERS.find((chapter) => chapter.id === 'guide');
+  send({ frame, data: { generation: 0, type: 'tried', hintId: guide?.hints[0]?.id ?? '' } });
+};
+
 const ALL_IDS = DEMO_CHAPTERS.map((chapter) => chapter.id);
 
 beforeEach(() => {
@@ -177,7 +183,7 @@ describe('demo playground chrome', () => {
     render(<DemoPlayground />);
     fireEvent.click(screen.getByRole('button', { name: 'Replay the demo' }));
     expect(window.location.hash).toBe('#bring');
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Bring your work');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Hand off the work');
     const rail = screen.getByRole('navigation', { name: 'Playground groups' });
     const rows = Array.from(rail.querySelectorAll('button[data-access]'));
     expect(rows.map((row) => row.getAttribute('data-access'))).toEqual([
@@ -404,7 +410,7 @@ describe('demo playground chrome', () => {
     fireEvent.keyDown(rootOf(), { key: 'k', code: 'KeyK', metaKey: isMac, ctrlKey: !isMac });
     fireEvent.click(
       within(screen.getByRole('navigation', { name: 'Playground groups' })).getByRole('button', {
-        name: /^Bring your work/,
+        name: /^Hand off the work/,
       }),
     );
     const frames = Array.from(document.querySelectorAll('iframe')).filter(
@@ -435,11 +441,11 @@ describe('demo playground chrome', () => {
   });
 
   it('keeps the preloaded frame out of the focus order and takes focus back from it', () => {
-    seedDone({ ids: ['bring', 'direction', 'guide'] });
-    window.history.replaceState(null, '', '/?scene=demo#ship');
+    seedDone({ ids: ['bring', 'direction'] });
+    window.history.replaceState(null, '', '/?scene=demo#guide');
     render(<DemoPlayground />);
     const shown = visibleFrame();
-    ready({ frame: shown });
+    warmNext({ frame: shown });
     const preloaded = document.querySelector<HTMLIFrameElement>('iframe[data-shown="false"]');
     if (preloaded === null) {
       throw new Error('no preloaded frame');
@@ -454,10 +460,10 @@ describe('demo playground chrome', () => {
   });
 
   it('takes focus back from a frame that grabs it while it boots, seen as the window blur', () => {
-    seedDone({ ids: ['bring', 'direction', 'guide'] });
-    window.history.replaceState(null, '', '/?scene=demo#ship');
+    seedDone({ ids: ['bring', 'direction'] });
+    window.history.replaceState(null, '', '/?scene=demo#guide');
     render(<DemoPlayground />);
-    ready({ frame: visibleFrame() });
+    warmNext({ frame: visibleFrame() });
     const preloaded = document.querySelector<HTMLIFrameElement>('iframe[data-shown="false"]');
     if (preloaded === null) {
       throw new Error('no preloaded frame');
@@ -472,8 +478,8 @@ describe('demo playground chrome', () => {
   });
 
   it('leaves focus on the shown frame when the visitor works inside it', () => {
-    seedDone({ ids: ['bring', 'direction', 'guide'] });
-    window.history.replaceState(null, '', '/?scene=demo#ship');
+    seedDone({ ids: ['bring', 'direction'] });
+    window.history.replaceState(null, '', '/?scene=demo#guide');
     render(<DemoPlayground />);
     const shown = visibleFrame();
     ready({ frame: shown });

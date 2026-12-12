@@ -66,7 +66,6 @@ type HintParams = {
   readonly frame: HTMLIFrameElement;
   readonly hintId: string | null;
   readonly rect?: DemoRect | null;
-  readonly focus?: DemoRect | null;
   readonly isOffscreen?: boolean;
   readonly isClicked?: boolean;
   readonly isPressed?: boolean;
@@ -78,7 +77,6 @@ const hint = ({
   frame,
   hintId,
   rect = { x: 900, y: 700, width: 28, height: 28 },
-  focus = null,
   isOffscreen = false,
   isClicked = false,
   isPressed = false,
@@ -95,7 +93,6 @@ const hint = ({
           type: 'anchor',
           hintId,
           rect,
-          focus,
           isOffscreen,
           isClicked,
           isPressed,
@@ -164,6 +161,11 @@ const seedProgress = ({ ids }: DoneParams) => {
     HINT_PROGRESS_KEY,
     JSON.stringify(Object.fromEntries(ids.map((id) => [id, { tried: idsOf({ id }), epoch: 0 }]))),
   );
+};
+
+const openSteer = () => {
+  seedProgress({ ids: ['bring', 'direction'] });
+  window.history.replaceState(null, '', '/?scene=demo#guide');
 };
 
 const playgroundRoot = (): HTMLElement => {
@@ -251,8 +253,8 @@ describe('demo playground', () => {
 
   it('opens the first group on a fresh visit, with the other groups held back', () => {
     render(<DemoPlayground />);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Bring your work');
-    expect(visibleFrame().getAttribute('src')).toContain('scene=story-bring');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Hand off the work');
+    expect(visibleFrame().getAttribute('src')).toContain('scene=story-start');
     expect(visibleFrame().getAttribute('src')).toContain('theme=dark');
     expect(stepStates()[0]).toBe('current');
     expect(groupRows().map((row) => row.getAttribute('data-access'))).toEqual([
@@ -277,12 +279,12 @@ describe('demo playground', () => {
   it('falls back to the first group when the hash names a group that is still locked', () => {
     window.history.replaceState(null, '', '/?scene=demo#ship');
     render(<DemoPlayground />);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Bring your work');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Hand off the work');
     expect(window.location.hash).toBe('#bring');
     window.history.replaceState(null, '', '/?scene=demo#get');
     cleanup();
     render(<DemoPlayground />);
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Bring your work');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Hand off the work');
     expect(window.location.hash).toBe('#bring');
   });
 
@@ -297,12 +299,13 @@ describe('demo playground', () => {
   });
 
   it('shows every group title with its count kept quiet', () => {
+    openSteer();
     render(<DemoPlayground />);
     for (const group of Object.values(DEMO_GROUPS)) {
       expect(rowOf({ title: group.title }).textContent).toContain(group.title);
     }
-    expect(rowOf({ title: DEMO_GROUPS.bring.title }).textContent).toContain(
-      `0 of ${chapterOf({ id: 'bring' }).hints.length}`,
+    expect(rowOf({ title: DEMO_GROUPS.guide.title }).textContent).toContain(
+      `0 of ${chapterOf({ id: 'guide' }).hints.length}`,
     );
   });
 
@@ -310,8 +313,8 @@ describe('demo playground', () => {
     seedProgress({ ids: ['bring'] });
     window.history.replaceState(null, '', '/?scene=demo#direction');
     render(<DemoPlayground />);
-    fireEvent.click(rowOf({ title: 'Bring your work' }));
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Bring your work');
+    fireEvent.click(rowOf({ title: 'Hand off the work' }));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Hand off the work');
     expect(window.location.hash).toBe('#bring');
   });
 
@@ -416,10 +419,11 @@ describe('demo playground', () => {
   });
 
   it('drops a hint from a stale generation, from another window or for an unknown step', () => {
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    const first = chapterOf({ id: 'bring' }).hints[0]?.id ?? '';
+    const first = chapterOf({ id: 'guide' }).hints[0]?.id ?? '';
     hint({ frame, hintId: first, generation: 3 });
     hint({ frame, hintId: first, source: window });
     hint({ frame, hintId: 'not-a-hint' });
@@ -427,10 +431,11 @@ describe('demo playground', () => {
   });
 
   it('shows the position once, on the rail, and not in the header or the coach', () => {
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    const { hints } = chapterOf({ id: 'bring' });
+    const { hints } = chapterOf({ id: 'guide' });
     for (const [index, entry] of hints.entries()) {
       hint({ frame, hintId: entry.id });
       expect(screen.getByRole('note').textContent).not.toMatch(/\bstep \d+ of\b/i);
@@ -445,25 +450,27 @@ describe('demo playground', () => {
   });
 
   it('credits the steps strictly in order and ignores one that is not next', () => {
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    const { hints } = chapterOf({ id: 'bring' });
+    const { hints } = chapterOf({ id: 'guide' });
     tried({ frame, hintId: hints[2]?.id ?? '' });
     expect(stepStates().filter((state) => state === 'done')).toHaveLength(0);
     tried({ frame, hintId: hints[0]?.id ?? '' });
     tried({ frame, hintId: hints[0]?.id ?? '' });
     expect(stepStates().filter((state) => state === 'done')).toHaveLength(1);
-    expect(JSON.parse(window.sessionStorage.getItem(HINT_PROGRESS_KEY) ?? '{}')).toEqual({
-      bring: { tried: [hints[0]?.id], epoch: 0 },
+    expect(JSON.parse(window.sessionStorage.getItem(HINT_PROGRESS_KEY) ?? '{}')).toMatchObject({
+      guide: { tried: [hints[0]?.id], epoch: 0 },
     });
   });
 
   it('credits two steps the frame finishes in the same tick, one after the other', () => {
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    const { hints } = chapterOf({ id: 'bring' });
+    const { hints } = chapterOf({ id: 'guide' });
     act(() => {
       for (const entry of [hints[0], hints[1]]) {
         window.dispatchEvent(
@@ -481,16 +488,17 @@ describe('demo playground', () => {
         );
       }
     });
-    expect(JSON.parse(window.sessionStorage.getItem(HINT_PROGRESS_KEY) ?? '{}')).toEqual({
-      bring: { tried: [hints[0]?.id, hints[1]?.id], epoch: 0 },
+    expect(JSON.parse(window.sessionStorage.getItem(HINT_PROGRESS_KEY) ?? '{}')).toMatchObject({
+      guide: { tried: [hints[0]?.id, hints[1]?.id], epoch: 0 },
     });
   });
 
   it('shows the instruction, then the result for the dwell, then the next instruction', () => {
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    const { hints } = chapterOf({ id: 'bring' });
+    const { hints } = chapterOf({ id: 'guide' });
     const [first, second] = hints;
     expect(instruction()).toBe(plain(first?.instruction));
     hint({ frame, hintId: first?.id ?? '' });
@@ -529,84 +537,12 @@ describe('demo playground', () => {
     expect(instruction()).not.toContain('Done.');
   });
 
-  it('changes the scene only when a step that lives in another scene becomes the next one', () => {
-    seedProgress({ ids: ['bring', 'direction', 'guide'] });
-    window.history.replaceState(null, '', '/?scene=demo#ship');
-    render(<DemoPlayground />);
-    const { hints, beats } = chapterOf({ id: 'ship' });
-    const crossing = hints.findIndex(
-      (entry, index) => index > 0 && entry.beat !== (hints[index - 1]?.beat ?? 0),
-    );
-    expect(crossing).toBeGreaterThan(0);
-    const frame = visibleFrame();
-    report({ frame, type: 'ready' });
-    for (const entry of hints.slice(0, crossing - 1)) {
-      tried({ frame, hintId: entry.id });
-      elapse({ ms: dwellOf({ hint: entry }) });
-    }
-    const before = visibleFrame();
-    expect(before.getAttribute('src')).toContain(
-      `scene=${beats[hints[crossing - 1]?.beat ?? 0]?.scene ?? ''}`,
-    );
-    tried({ frame: before, hintId: hints[crossing - 1]?.id ?? '' });
-    expect(visibleFrame()).toBe(before);
-    const crossed = hints[crossing - 1];
-    if (crossed === undefined) {
-      throw new Error('no crossing hint');
-    }
-    elapse({ ms: dwellOf({ hint: crossed }) });
-    const next = frameOf({ scene: beats[hints[crossing]?.beat ?? 0]?.scene ?? '' });
-    report({ frame: next, type: 'ready' });
-    expect(visibleFrame()).toBe(next);
-  });
-
-  it('shows the coach of the step in the next scene once the stage switches to it', () => {
-    seedProgress({ ids: ['bring', 'direction', 'guide'] });
-    window.history.replaceState(null, '', '/?scene=demo#ship');
-    render(<DemoPlayground />);
-    const { hints, beats } = chapterOf({ id: 'ship' });
-    const crossing = hints.findIndex(
-      (entry, index) => index > 0 && entry.beat !== (hints[index - 1]?.beat ?? 0),
-    );
-    const crossed = hints[crossing - 1];
-    const crossingHint = hints[crossing];
-    if (crossed === undefined || crossingHint === undefined) {
-      throw new Error('no crossing hint');
-    }
-    const first = visibleFrame();
-    report({ frame: first, type: 'ready' });
-    const next = frameOf({ scene: beats[crossingHint.beat]?.scene ?? '' });
-    report({ frame: next, type: 'ready' });
-    for (const entry of hints.slice(0, crossing)) {
-      hint({ frame: first, hintId: entry.id });
-      tried({ frame: first, hintId: entry.id });
-      hint({
-        frame: first,
-        hintId: crossingHint.id,
-        rect: { x: 10, y: 10, width: 20, height: 20 },
-      });
-      elapse({ ms: dwellOf({ hint: entry }) });
-    }
-    const post = vi.spyOn(next.contentWindow ?? window, 'postMessage');
-    elapse({ ms: RESULT_DWELL_MS });
-    expect(visibleFrame()).toBe(next);
-    expect(screen.queryByRole('note')).toBeNull();
-    hint({ frame: first, hintId: crossingHint.id });
-    expect(screen.queryByRole('note')).toBeNull();
-    report({ frame: next, type: 'ready' });
-    const tracks = post.mock.calls.filter(
-      ([message]) => typeof message === 'object' && message !== null && message.type === 'hints',
-    );
-    expect(tracks.length).toBeGreaterThan(0);
-    hint({ frame: next, hintId: crossingHint.id });
-    expect(screen.getByRole('note').textContent).toContain(crossingHint.copy);
-  });
-
   it('keeps the result line until the next control is on screen', () => {
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    const [first, second] = chapterOf({ id: 'bring' }).hints;
+    const [first, second] = chapterOf({ id: 'guide' }).hints;
     hint({ frame, hintId: first?.id ?? '' });
     tried({ frame, hintId: first?.id ?? '' });
     hint({ frame, hintId: null, rect: null });
@@ -617,21 +553,23 @@ describe('demo playground', () => {
   });
 
   it('never moves focus when a hint opens or hides', () => {
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
     const before = document.activeElement;
-    hint({ frame, hintId: chapterOf({ id: 'bring' }).hints[0]?.id ?? '' });
+    hint({ frame, hintId: chapterOf({ id: 'guide' }).hints[0]?.id ?? '' });
     expect(document.activeElement).toBe(before);
     fireEvent.keyDown(playgroundRoot(), { key: 'Escape' });
     expect(document.activeElement).toBe(before);
   });
 
   it('shows no hint while the frame holds the next one back', () => {
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    const first = chapterOf({ id: 'bring' }).hints[0]?.id ?? '';
+    const first = chapterOf({ id: 'guide' }).hints[0]?.id ?? '';
     hint({ frame, hintId: first });
     expect(screen.queryByTestId('demo-coach-mark')).not.toBeNull();
     hint({ frame, hintId: null, rect: null });
@@ -640,19 +578,21 @@ describe('demo playground', () => {
   });
 
   it('shows no hint for a step that is not the next one', () => {
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    hint({ frame, hintId: chapterOf({ id: 'bring' }).hints[3]?.id ?? '' });
+    hint({ frame, hintId: chapterOf({ id: 'guide' }).hints[2]?.id ?? '' });
     expect(screen.queryByRole('note')).toBeNull();
   });
 
   it('offers Show control for a hint whose control is scrolled away, without a way to skip it', () => {
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     const post = vi.spyOn(frame.contentWindow ?? window, 'postMessage');
     report({ frame, type: 'ready' });
-    const first = chapterOf({ id: 'bring' }).hints[0];
+    const first = chapterOf({ id: 'guide' }).hints[0];
     hint({ frame, hintId: first?.id ?? '', rect: null, isOffscreen: true });
     expect(screen.queryByTestId('demo-coach-mark')).toBeNull();
     const slot = screen.getByRole('note', { name: 'Hint' });
@@ -666,10 +606,11 @@ describe('demo playground', () => {
   });
 
   it('puts the hint in the dock below the stage, without a step count', () => {
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    const first = chapterOf({ id: 'bring' }).hints[0];
+    const first = chapterOf({ id: 'guide' }).hints[0];
     hint({ frame, hintId: first?.id ?? '' });
     const note = screen.getByRole('note');
     expect(note.textContent).toContain(first?.offer?.title ?? first?.copy ?? '');
@@ -678,86 +619,45 @@ describe('demo playground', () => {
     expect(within(note).queryByRole('button', { name: 'Skip hint' })).toBeNull();
   });
 
-  type KeyStepParams = {
-    readonly frame: HTMLIFrameElement;
-  };
-
-  const reachKeyStep = ({ frame }: KeyStepParams) => {
-    const hints = chapterOf({ id: 'bring' }).hints;
-    const index = hints.findIndex((entry) => entry.offer !== undefined);
-    for (const earlier of hints.slice(0, index)) {
-      tried({ frame, hintId: earlier.id });
-      elapse({ ms: dwellOf({ hint: earlier }) });
-    }
-    return hints[index];
-  };
-
-  it('lets the visitor press the demo button of the key step once per click', () => {
-    render(<DemoPlayground />);
-    const frame = visibleFrame();
-    const post = vi.spyOn(frame.contentWindow ?? window, 'postMessage');
-    report({ frame, type: 'ready' });
-    const first = reachKeyStep({ frame });
-    hint({ frame, hintId: first?.id ?? '' });
-    fireEvent.click(screen.getByRole('button', { name: 'Paste example key' }));
-    expect(post).toHaveBeenLastCalledWith(
-      expect.objectContaining({ type: 'offer', hintId: first?.id, generation: 0 }),
-      window.location.origin,
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Paste example key' }));
-    expect(post.mock.calls.filter(([message]) => message?.type === 'offer')).toHaveLength(2);
-  });
-
   it('keeps the coach when the visitor clicks a control that opens nothing new, as the composer', () => {
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    const first = chapterOf({ id: 'bring' }).hints[0]?.id ?? '';
+    const first = chapterOf({ id: 'guide' }).hints[0]?.id ?? '';
     hint({ frame, hintId: first, isClicked: true });
     expect(screen.queryByRole('note')).not.toBeNull();
   });
 
-  it('keeps the coach of a step with an offer when the visitor presses its field', () => {
-    render(<DemoPlayground />);
-    const frame = visibleFrame();
-    report({ frame, type: 'ready' });
-    const keyHint = reachKeyStep({ frame });
-    const first = keyHint?.id ?? '';
-    hint({ frame, hintId: first });
-    hint({ frame, hintId: first, isClicked: true, isPressed: true });
-    screen.getByRole('button', { name: 'Paste example key' });
-    expect(screen.getByRole('note').textContent).toContain(keyHint?.offer?.title ?? '');
-  });
-
   it('lifts the coach once the visitor presses the control, so it never covers what opens', () => {
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    const [firstHint, second] = chapterOf({ id: 'bring' }).hints;
+    const [firstHint, second] = chapterOf({ id: 'guide' }).hints;
     tried({ frame, hintId: firstHint?.id ?? '' });
     elapse({ ms: firstHint === undefined ? RESULT_DWELL_MS : dwellOf({ hint: firstHint }) });
     hint({ frame, hintId: second?.id ?? '' });
     expect(screen.queryByRole('note')).not.toBeNull();
     hint({ frame, hintId: second?.id ?? '', isClicked: true, isPressed: true });
     expect(screen.queryByRole('note')).toBeNull();
-    expect(instruction()).toBe(plain(second?.instruction));
+    expect(instruction()).toBe(plain(second?.progressCopy ?? second?.instruction));
   });
 
   describe('while the pressed step is running', () => {
-    const answerStep = chapterOf({ id: 'direction' }).hints.at(-1);
-    const choose = chapterOf({ id: 'direction' }).hints.at(-2);
+    const answerStep = chapterOf({ id: 'guide' }).hints[1];
+    const choose = chapterOf({ id: 'guide' }).hints[0];
 
     type OpenParams = {
       readonly doneCount: number;
     };
 
     const openDirection = ({ doneCount }: OpenParams) => {
-      seedProgress({ ids: ['bring'] });
-      window.history.replaceState(null, '', '/?scene=demo#direction');
+      openSteer();
       render(<DemoPlayground />);
       const frame = visibleFrame();
       report({ frame, type: 'ready' });
-      for (const entry of chapterOf({ id: 'direction' }).hints.slice(0, doneCount)) {
+      for (const entry of chapterOf({ id: 'guide' }).hints.slice(0, doneCount)) {
         tried({ frame, hintId: entry.id });
         elapse({ ms: dwellOf({ hint: entry }) });
       }
@@ -806,11 +706,12 @@ describe('demo playground', () => {
   });
 
   it('draws one outline on the target and every sentence below the stage', () => {
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
     expect(screen.queryByTestId('demo-coach-mark')).toBeNull();
-    hint({ frame, hintId: chapterOf({ id: 'bring' }).hints[0]?.id ?? '' });
+    hint({ frame, hintId: chapterOf({ id: 'guide' }).hints[0]?.id ?? '' });
     const stage = screen.getByTestId('demo-stage');
     const layer = screen.getByTestId('demo-coach-mark');
     expect(layer.children).toHaveLength(1);
@@ -821,34 +722,22 @@ describe('demo playground', () => {
     expect(stage.contains(screen.getByTestId('demo-dock'))).toBe(false);
   });
 
-  it('draws the same single outline when the focus region covers most of the stage', () => {
-    render(<DemoPlayground />);
-    const frame = visibleFrame();
-    report({ frame, type: 'ready' });
-    hint({
-      frame,
-      hintId: chapterOf({ id: 'bring' }).hints[0]?.id ?? '',
-      focus: { x: 0, y: 0, width: 1400, height: 880 },
-    });
-    expect(screen.getByTestId('demo-coach-mark').children).toHaveLength(1);
-    expect(screen.queryByTestId('demo-spotlight')).toBeNull();
-    expect(screen.queryByRole('note')).not.toBeNull();
-  });
-
   it('leaves the rail and the top bar at full strength while a hint shows', () => {
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    hint({ frame, hintId: chapterOf({ id: 'bring' }).hints[0]?.id ?? '' });
+    hint({ frame, hintId: chapterOf({ id: 'guide' }).hints[0]?.id ?? '' });
     expect(document.querySelector('[data-quiet]')).toBeNull();
   });
 
   it('tracks the hints again and drops a stale hint once the frame reloads', () => {
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     const post = vi.spyOn(frame.contentWindow ?? window, 'postMessage');
     report({ frame, type: 'ready' });
-    hint({ frame, hintId: chapterOf({ id: 'bring' }).hints[0]?.id ?? '' });
+    hint({ frame, hintId: chapterOf({ id: 'guide' }).hints[0]?.id ?? '' });
     expect(screen.queryByRole('note')).not.toBeNull();
     report({ frame, type: 'ready' });
     expect(screen.queryByRole('note')).toBeNull();
@@ -871,24 +760,26 @@ describe('demo playground', () => {
   });
 
   it('dismisses only the open hint with Escape, leaves the hints on and brings it back with H', () => {
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    hint({ frame, hintId: chapterOf({ id: 'bring' }).hints[0]?.id ?? '' });
+    hint({ frame, hintId: chapterOf({ id: 'guide' }).hints[0]?.id ?? '' });
     fireEvent.keyDown(playgroundRoot(), { key: 'Escape' });
     expect(screen.queryByRole('note')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Show hints' })).toBeNull();
     within(topBar()).getByRole('button', { name: 'Hide hints' });
-    expect(instruction()).toBe(plain(chapterOf({ id: 'bring' }).hints[0]?.instruction));
+    expect(instruction()).toBe(plain(chapterOf({ id: 'guide' }).hints[0]?.instruction));
     fireEvent.keyDown(playgroundRoot(), { key: 'h' });
     expect(screen.queryByRole('note')).not.toBeNull();
   });
 
   it('dismisses only the open hint with the coach X and shows the next one', () => {
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    const [first, second] = chapterOf({ id: 'bring' }).hints;
+    const [first, second] = chapterOf({ id: 'guide' }).hints;
     hint({ frame, hintId: first?.id ?? '' });
     fireEvent.click(within(screen.getByRole('note')).getByRole('button', { name: 'Dismiss hint' }));
     expect(screen.queryByRole('note')).toBeNull();
@@ -901,10 +792,11 @@ describe('demo playground', () => {
   });
 
   it('offers Show hint in the top bar while the open hint is dismissed and brings it back', () => {
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    hint({ frame, hintId: chapterOf({ id: 'bring' }).hints[0]?.id ?? '' });
+    hint({ frame, hintId: chapterOf({ id: 'guide' }).hints[0]?.id ?? '' });
     expect(within(topBar()).queryByRole('button', { name: 'Show hint' })).toBeNull();
     fireEvent.click(within(screen.getByRole('note')).getByRole('button', { name: 'Dismiss hint' }));
     expect(screen.queryByRole('note')).toBeNull();
@@ -915,15 +807,17 @@ describe('demo playground', () => {
   });
 
   it('turns the hints off and back on from the wrapper and keeps that in the tab', () => {
+    openSteer();
     const view = render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    const first = chapterOf({ id: 'bring' }).hints[0]?.id ?? '';
+    const first = chapterOf({ id: 'guide' }).hints[0]?.id ?? '';
     hint({ frame, hintId: first });
     screen.getByRole('note');
     fireEvent.click(within(topBar()).getByRole('button', { name: 'Hide hints' }));
     expect(screen.queryByRole('note')).toBeNull();
     view.unmount();
+    openSteer();
     render(<DemoPlayground />);
     report({ frame: visibleFrame(), type: 'ready' });
     hint({ frame: visibleFrame(), hintId: first });
@@ -933,22 +827,25 @@ describe('demo playground', () => {
   });
 
   it('keeps progress in the tab and never in the shared storage', () => {
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    tried({ frame, hintId: chapterOf({ id: 'bring' }).hints[0]?.id ?? '' });
+    tried({ frame, hintId: chapterOf({ id: 'guide' }).hints[0]?.id ?? '' });
     expect(window.sessionStorage.getItem(HINT_PROGRESS_KEY)).not.toBeNull();
     expect(window.localStorage.getItem(HINT_PROGRESS_KEY)).toBeNull();
   });
 
   it('starts a new tab with nothing done', () => {
+    openSteer();
     const view = render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    tried({ frame, hintId: chapterOf({ id: 'bring' }).hints[0]?.id ?? '' });
+    tried({ frame, hintId: chapterOf({ id: 'guide' }).hints[0]?.id ?? '' });
     expect(stepStates().filter((state) => state === 'done')).toHaveLength(1);
     view.unmount();
     window.sessionStorage.clear();
+    openSteer();
     render(<DemoPlayground />);
     expect(stepStates().filter((state) => state === 'done')).toHaveLength(0);
   });
@@ -960,10 +857,11 @@ describe('demo playground', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('blocked');
     });
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    tried({ frame, hintId: chapterOf({ id: 'bring' }).hints[0]?.id ?? '' });
+    tried({ frame, hintId: chapterOf({ id: 'guide' }).hints[0]?.id ?? '' });
     expect(stepStates().filter((state) => state === 'done')).toHaveLength(1);
   });
 
@@ -971,47 +869,37 @@ describe('demo playground', () => {
     window.sessionStorage.setItem(
       HINT_PROGRESS_KEY,
       JSON.stringify({
-        direction: { tried: idsOf({ id: 'direction' }).slice(0, 1), epoch: 3 },
         bring: { tried: idsOf({ id: 'bring' }), epoch: 0 },
+        direction: { tried: idsOf({ id: 'direction' }), epoch: 0 },
+        guide: { tried: idsOf({ id: 'guide' }).slice(0, 1), epoch: 3 },
       }),
     );
-    window.history.replaceState(null, '', '/?scene=demo#direction');
+    window.history.replaceState(null, '', '/?scene=demo#guide');
     render(<DemoPlayground />);
     expect(stepStates().filter((state) => state === 'done')).toHaveLength(0);
-    expect(rowOf({ title: 'Bring your work' }).textContent).toContain(
+    expect(rowOf({ title: 'Hand off the work' }).textContent).toContain(
       `${chapterOf({ id: 'bring' }).hints.length} of ${chapterOf({ id: 'bring' }).hints.length}`,
     );
     expect(JSON.parse(window.sessionStorage.getItem(HINT_PROGRESS_KEY) ?? '{}')).toEqual({
-      direction: { tried: [], epoch: 3 },
       bring: { tried: idsOf({ id: 'bring' }), epoch: 0 },
+      direction: { tried: idsOf({ id: 'direction' }), epoch: 0 },
+      guide: { tried: [], epoch: 3 },
     });
   });
 
-  it('drops the progress of the first group when the page reloads in the middle of it', () => {
-    const { hints } = chapterOf({ id: 'bring' });
-    window.sessionStorage.setItem(
-      HINT_PROGRESS_KEY,
-      JSON.stringify({ bring: { tried: [hints[0]?.id], epoch: 0 } }),
-    );
-    render(<DemoPlayground />);
-    expect(stepStates().filter((state) => state === 'done')).toHaveLength(0);
-    expect(stepStates()[0]).toBe('current');
-  });
-
   it('resets only this group on replay', () => {
-    seedProgress({ ids: ['bring'] });
-    window.history.replaceState(null, '', '/?scene=demo#direction');
+    openSteer();
     render(<DemoPlayground />);
     const frame = visibleFrame();
     report({ frame, type: 'ready' });
-    for (const entry of chapterOf({ id: 'direction' }).hints.slice(0, 2)) {
+    for (const entry of chapterOf({ id: 'guide' }).hints.slice(0, 2)) {
       tried({ frame, hintId: entry.id });
     }
     expect(stepStates().filter((state) => state === 'done')).toHaveLength(2);
     fireEvent.keyDown(playgroundRoot(), { key: 'r' });
     expect(stepStates().filter((state) => state === 'done')).toHaveLength(0);
-    expect(rowOf({ title: 'Bring your work' }).textContent).toContain(
-      `${chapterOf({ id: 'bring' }).hints.length} of ${chapterOf({ id: 'bring' }).hints.length}`,
+    expect(rowOf({ title: 'Guide the work' }).textContent).toContain(
+      `0 of ${chapterOf({ id: 'guide' }).hints.length}`,
     );
   });
 
@@ -1020,12 +908,12 @@ describe('demo playground', () => {
     window.history.replaceState(null, '', '/?scene=demo#guide');
     render(<DemoPlayground />);
     fireEvent.click(screen.getByRole('button', { name: 'Restart' }));
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Bring your work');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Hand off the work');
     expect(window.location.hash).toBe('#bring');
     expect(stepStates()[0]).toBe('current');
     expect(stepStates().filter((state) => state === 'done')).toHaveLength(0);
     expect(rowOf({ title: 'Guide the work' }).getAttribute('data-access')).toBe('locked');
-    expect(rowOf({ title: 'Bring your work' }).textContent).toContain(
+    expect(rowOf({ title: 'Hand off the work' }).textContent).toContain(
       `0 of ${chapterOf({ id: 'bring' }).hints.length}`,
     );
   });

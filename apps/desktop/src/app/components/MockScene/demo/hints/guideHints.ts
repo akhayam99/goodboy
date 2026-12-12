@@ -5,7 +5,6 @@ import { STORY_ROOT_ID, STORY_SESSION_ID } from '../../scenes/story/storyWorld';
 import type { BlockParams, DemoHint } from './demoHintTypes';
 import { hasElement } from './hasElement';
 import { isOtherControl } from './isOtherControl';
-import { replayAnchorOf } from './replayAnchorOf';
 import { reviewPlanAnchorOf } from './reviewPlanAnchorOf';
 
 type StateParams = {
@@ -21,14 +20,7 @@ type OwnParams = {
   readonly own: string;
 };
 
-type ProbeParams = {
-  readonly state: AppStore;
-  readonly isAnchorClicked: boolean;
-};
-
 const PLAN_OPEN = 'button[data-testid="plan-row-open"]';
-const COMPOSER = '[data-testid="plan-comment-composer"]';
-const ADD_COMMENT = `${COMPOSER} button[data-variant="primary"]`;
 const SEND = '[data-testid="plan-bar-send"]';
 const APPROVE = '[data-testid="auto-plan-toolbar"] button[data-variant="primary"]';
 
@@ -45,14 +37,7 @@ const approvalsOf = ({ state }: StateParams): number =>
     (event) => event.kind === 'user_text' && event.text.startsWith(APPROVAL_PREFIX),
   ).length;
 
-const hasCommented = ({ state }: StateParams): boolean => commentsOf({ state }).length > 0;
-
 const isPlanOpen = ({ state }: StateParams): boolean => state.drawer?.kind === 'artifact-document';
-
-const hasAttached = ({ state, isAnchorClicked }: ProbeParams): boolean =>
-  isAnchorClicked ||
-  commentsOf({ state }).some((comment) => comment.status !== 'draft') ||
-  (draftsOf({ state }) > 0 && isPlanOpen({ state }));
 
 const hasCoordinated = ({ state }: StateParams): boolean => {
   const delegations = (state.autoTreeViews[STORY_SESSION_ID] ?? []).flatMap(
@@ -70,11 +55,8 @@ const hasCoordinated = ({ state }: StateParams): boolean => {
 const reopenOf = ({ root }: RootParams): string | null =>
   hasElement({ root, selector: PLAN_OPEN }) ? PLAN_OPEN : reviewPlanAnchorOf({ root });
 
-const recoveryOf = ({ root }: RootParams): string | null =>
-  replayAnchorOf({ root }) ?? reopenOf({ root });
-
 const anchorOrRecovery = ({ root, own }: OwnParams): string | null =>
-  hasElement({ root, selector: own }) ? own : recoveryOf({ root });
+  hasElement({ root, selector: own }) ? own : reopenOf({ root });
 
 const PLAN_RECOVERY = {
   copy: 'Reopen the plan',
@@ -96,47 +78,15 @@ export const GUIDE_HINTS: ReadonlyArray<DemoHint> = [
     isBlocked: isOtherControl,
     anchor: ({ root }) => reviewPlanAnchorOf({ root }),
     revealWhen: ({ root, state }) =>
-      reviewPlanAnchorOf({ root }) !== null || isPlanOpen({ state }) || hasCommented({ state }),
-    doneWhen: ({ state }) => isPlanOpen({ state }) || hasCommented({ state }),
-  },
-  {
-    id: 'plan-mark',
-    label: 'Mark the test',
-    copy: 'Comment on the test line',
-    instruction: 'Press **Comment** on the test paragraph to point out a missing case.',
-    result: 'Your comment is started, with the missing retry case already written in.',
-    beat: 0,
-    isBlocked: isOtherThanPlanRow,
-    anchor: ({ root }) => replayAnchorOf({ root }),
-    recoveryAnchor: ({ root }) => reopenOf({ root }),
-    recovery: PLAN_RECOVERY,
-    revealWhen: ({ root, state }) => recoveryOf({ root }) !== null || hasCommented({ state }),
-    doneWhen: ({ root, state }) =>
-      hasElement({ root, selector: COMPOSER }) || hasCommented({ state }),
-  },
-  {
-    id: 'plan-comment',
-    label: 'Add concurrent retries',
-    copy: 'Add the prepared comment',
-    instruction: 'Press **Add comment** to attach it to that line of the plan.',
-    result: 'Your comment is attached to the test line, ready to send.',
-    beat: 0,
-    isBlocked: isOtherThanPlanRow,
-    press: ADD_COMMENT,
-    anchor: ({ root }) =>
-      hasElement({ root, selector: ADD_COMMENT }) ? ADD_COMMENT : replayAnchorOf({ root }),
-    recoveryAnchor: ({ root }) => reopenOf({ root }),
-    recovery: PLAN_RECOVERY,
-    revealWhen: ({ root, state }) =>
-      anchorOrRecovery({ root, own: ADD_COMMENT }) !== null || hasCommented({ state }),
-    doneWhen: hasAttached,
+      reviewPlanAnchorOf({ root }) !== null || isPlanOpen({ state }) || addressedOf({ state }) > 0,
+    doneWhen: ({ state }) => isPlanOpen({ state }) || addressedOf({ state }) > 0,
   },
   {
     id: 'plan-send',
     label: 'Send to planner',
     copy: 'Send your comment',
     progressCopy: 'Codex is revising the plan',
-    instruction: 'Press **Send to planner** to ask Codex to update the plan.',
+    instruction: 'Press **Send to planner** to send the comment on the test line to Codex.',
     progress: 'Codex is updating the plan with the simultaneous-retry test.',
     result: 'Your comment is in plan v2, marked **Addressed**.',
     beat: 0,
@@ -147,7 +97,7 @@ export const GUIDE_HINTS: ReadonlyArray<DemoHint> = [
     recovery: PLAN_RECOVERY,
     revealWhen: ({ root, state }) =>
       hasElement({ root, selector: SEND }) ||
-      (draftsOf({ state }) > 0 && recoveryOf({ root }) !== null) ||
+      (draftsOf({ state }) > 0 && reopenOf({ root }) !== null) ||
       addressedOf({ state }) > 0,
     doneWhen: ({ state }) => addressedOf({ state }) > 0,
   },

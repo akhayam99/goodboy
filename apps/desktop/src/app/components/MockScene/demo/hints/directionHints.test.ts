@@ -50,20 +50,15 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-type QuestionParams = {
-  readonly isChecked: boolean;
-};
-
-const tileBodyOf = ({ isChecked }: QuestionParams): string => `
+const TILE_BODY = `
   <div data-oq-anchor>
-    <button type="button" role="radio" aria-checked="${isChecked}" aria-label="${STORY_QUESTION.recommended}">${STORY_QUESTION.recommended}</button>
+    <button type="button" role="radio" aria-checked="true" aria-label="${STORY_QUESTION.recommended}">${STORY_QUESTION.recommended}</button>
     <button type="button" role="radio" aria-checked="false" aria-label="Reject it with a 409">Reject it with a 409</button>
     <button type="button" data-demo-anchor="question-answer">Answer</button>
   </div>
 `;
 
-const questionOf = ({ isChecked }: QuestionParams): string =>
-  `<div data-needs-you-question="question-1">${tileBodyOf({ isChecked })}</div>`;
+const QUESTION = `<div data-needs-you-question="question-1">${TILE_BODY}</div>`;
 
 type RunParams = {
   readonly settledIds: ReadonlyArray<string>;
@@ -124,36 +119,32 @@ const answerWith = async ({ answer }: AnswerParams): Promise<void> => {
 
 describe('the direction chapter when the question is answered another way', () => {
   it.each(STORY_QUESTION.options)(
-    'completes the choose and answer steps when the answer is %s',
+    'completes the answer step when the answer is %s',
     async (answer) => {
       await answerWith({ answer });
       const { engine, tried, lit } = run({ settledIds: [] });
       settle();
-      expect(tried()).toEqual(['story-choose', 'story-answer']);
+      expect(tried()).toEqual(['story-answer']);
       expect(lit()).toBeNull();
       engine.dispose();
     },
   );
-
-  it('keeps the choose step open until the recommended answer is picked or the question is answered', async () => {
-    await startSession();
-    document.body.innerHTML = questionOf({ isChecked: false });
-    const { engine, tried, lit } = run({ settledIds: [] });
-    settle();
-    expect(lit()).toBe('story-choose');
-    expect(tried()).toEqual([]);
-    document.body.innerHTML = questionOf({ isChecked: true });
-    settle();
-    expect(tried()).toEqual(['story-choose']);
-    expect(lit()).toBe('story-answer');
-    engine.dispose();
-  });
 });
 
 describe('the direction chapter points at the question tile only', () => {
+  it('lights the Answer button of the tile as soon as it shows', async () => {
+    await startSession();
+    document.body.innerHTML = QUESTION;
+    const { engine, lit, tried } = run({ settledIds: [] });
+    settle();
+    expect(lit()).toBe('story-answer');
+    expect(tried()).toEqual([]);
+    engine.dispose();
+  });
+
   it('stays dark on an answer box that is not the tile in Needs you', async () => {
     await startSession();
-    document.body.innerHTML = tileBodyOf({ isChecked: false });
+    document.body.innerHTML = TILE_BODY;
     const { engine, lit, tried } = run({ settledIds: [] });
     settle();
     expect(lit()).toBeNull();
@@ -162,18 +153,14 @@ describe('the direction chapter points at the question tile only', () => {
   });
 
   it('asks for the answer on the tile in the words of the app', () => {
-    const choose = DIRECTION_HINTS.find((hint) => hint.id === 'story-choose');
     const answer = DIRECTION_HINTS.find((hint) => hint.id === 'story-answer');
-    expect(choose?.instruction).toContain('**Needs you**');
-    expect(choose?.instruction).toContain('**Return the original credit**');
     expect(answer?.instruction).toContain('**Answer**');
   });
 });
 
-describe('the step copy', () => {
-  it('asks for the recommended answer in one short line', () => {
-    const choose = DIRECTION_HINTS.find((hint) => hint.id === 'story-choose');
-    expect(choose?.copy).toBe('Pick the recommended answer');
+describe('the chapter has one press', () => {
+  it('holds only the answer step', () => {
+    expect(DIRECTION_HINTS.map((hint) => hint.id)).toEqual(['story-answer']);
   });
 
   it('lets the hand-off end the chapter without a long hold', () => {

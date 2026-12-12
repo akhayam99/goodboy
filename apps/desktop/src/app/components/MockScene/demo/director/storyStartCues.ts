@@ -6,6 +6,7 @@ import {
   STORY_ROOT_ID,
   STORY_ROOT_RUN,
   STORY_SESSION_ID,
+  pickStoryAnswer,
   storyQuestionOf,
 } from '../../scenes/story/storyWorld';
 import { autoSceneOf } from '../../scenes/u24/autoSceneSeed';
@@ -170,6 +171,7 @@ export const storyStartCues = (): ReadonlyArray<DemoCue> => {
             [STORY_SESSION_ID]: [storyQuestionOf({ at })],
           },
         }));
+        pickStoryAnswer();
         showOverview({ store });
       },
     },

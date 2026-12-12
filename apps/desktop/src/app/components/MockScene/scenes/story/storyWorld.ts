@@ -14,6 +14,7 @@ import {
   type SessionProjectMount,
   type TurnEvent,
 } from '@goodboy/types';
+import { useOpenQuestions } from '../../../../../features/context/components/QuestionsTab/useOpenQuestions';
 import { agentPlace, sessionPlace, useAppStore } from '../../../../../store';
 import { nowIso } from '../../../../../store/slices/project-mounts/nowIso';
 import { castAutoScene } from '../../demo/director/castAutoScene';
@@ -271,7 +272,12 @@ const seedSession = ({
   return session;
 };
 
+export const pickStoryAnswer = (): void => {
+  useOpenQuestions.getState().toggleSuggestion(QUESTION_ID, STORY_QUESTION.recommended, 'one');
+};
+
 export const seedStoryAsking = (): Session | null => {
+  pickStoryAnswer();
   const at = nowIso({});
   const scene = castAutoScene({ scene: autoSceneOf({ state: 'delegating' }) });
   return seedSession({

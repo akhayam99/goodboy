@@ -66,14 +66,6 @@ const sendComment = async () => {
   if (plan === undefined) {
     throw new Error('no plan');
   }
-  const id = await store.getState().addArtifactComment({
-    sessionId: STORY_SESSION_ID,
-    artifactId: STORY_PLAN_ID,
-    revision: 1,
-    anchor: { kind: 'block', order: 4, text: STORY_PLAN.replayParagraph },
-    body: STORY_COMMENT,
-  });
-  expect(id).not.toBeNull();
   await store.getState().sendArtifactComments({ sessionId: STORY_SESSION_ID, plan });
 };
 
@@ -81,6 +73,16 @@ describe('sending the plan comment to the planner', () => {
   it('starts from plan v1 without the simultaneous retries test', () => {
     expect(planOf()?.bodyMd).toBe(storyPlanBodyOf({ revision: 1 }));
     expect(planOf()?.bodyMd).not.toContain('concurrent retries');
+  });
+
+  it('lands with the comment already written as a draft on the test paragraph', () => {
+    expect(commentsOf()).toHaveLength(1);
+    expect(commentsOf()[0]).toMatchObject({
+      artifactId: STORY_PLAN_ID,
+      body: STORY_COMMENT,
+      status: 'draft',
+      anchor: { kind: 'block', text: STORY_PLAN.replayParagraph },
+    });
   });
 
   it('keeps the comment a draft until the planner has answered', async () => {
