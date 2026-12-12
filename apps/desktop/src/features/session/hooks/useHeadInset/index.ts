@@ -17,11 +17,21 @@ export const useHeadInset = ({ columnRef, headRef }: Params): void => {
       column.style.setProperty(HEAD_INSET_VAR, `${head.offsetHeight}px`);
     };
     write();
+    const mutations = new MutationObserver(write);
+    mutations.observe(head, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributes: true,
+    });
     if (typeof ResizeObserver === 'undefined') {
-      return;
+      return () => mutations.disconnect();
     }
-    const observer = new ResizeObserver(write);
-    observer.observe(head);
-    return () => observer.disconnect();
+    const resizes = new ResizeObserver(write);
+    resizes.observe(head);
+    return () => {
+      mutations.disconnect();
+      resizes.disconnect();
+    };
   }, [columnRef, headRef]);
 };

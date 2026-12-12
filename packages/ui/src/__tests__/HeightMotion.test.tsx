@@ -92,7 +92,7 @@ describe('HeightMotion', () => {
     view.rerender(slot({ isOpen: true }));
 
     expect(wrapper().dataset.heightMotion).toBe('moving');
-    expect(wrapper().style.height).toBe('0px');
+    expect(wrapper().style.height).toBe(`${ROW_PX}px`);
     expect(wrapper().style.marginTop).toBe('');
 
     resizeAll();
@@ -116,7 +116,7 @@ describe('HeightMotion', () => {
     view.rerender(slot({ isOpen: false }));
 
     expect(wrapper().dataset.heightMotion).toBe('moving');
-    expect(wrapper().style.height).toBe(`${ROW_PX}px`);
+    expect(wrapper().style.height).toBe('0px');
     expect(wrapper().style.marginTop).toBe('-32px');
     expect(wrapper().hasAttribute('aria-hidden')).toBe(false);
 
@@ -139,5 +139,15 @@ describe('HeightMotion', () => {
     expect(wrapper().dataset.heightMotion).toBe('rest');
     expect(wrapper().style.height).toBe(`${ROW_PX}px`);
     expect(wrapper().style.marginTop).toBe('');
+  });
+
+  it('writes the grown height and the cancelled gap in the same commit, never the gap first', () => {
+    const view = render(slot({ isOpen: false }));
+    resizeAll();
+
+    view.rerender(slot({ isOpen: true }));
+
+    expect(wrapper().style.marginTop).toBe('');
+    expect(wrapper().style.height).toBe(`${ROW_PX}px`);
   });
 });
