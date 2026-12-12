@@ -175,8 +175,10 @@ export const App = () => {
         <AnnouncementRegion />
         <NeedsYouAnnouncementBridge />
         <ObjectMenuProvider>
-          <ShellBridges />
-          <Fragment key="layers">{layers}</Fragment>
+          <MarkdownReferenceProvider>
+            <ShellBridges />
+            <Fragment key="layers">{layers}</Fragment>
+          </MarkdownReferenceProvider>
         </ObjectMenuProvider>
         {splashExit}
       </ToastProvider>

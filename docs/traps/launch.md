@@ -16,6 +16,8 @@ The native window, the `index.html` shell and React paint before the splash, all
 
 `AppOverlayRouter` mounts the wizard in two layouts, and the first session swaps layout right after Start, so a new host could read the saved state before the `done` write and reopen setup. `useOnboardingWizard` records the first open or close in `WIZARD_WINDOW_DECISION` (`OnboardingWizard/wizardWindowDecision.ts`); after that, only an explicit open event opens it. The hook test "keeps a second host closed" pins it.
 
+Both branches of `App.tsx` wrap the `layers` fragment in the same providers, in the same order, so creating the first workspace keeps the open wizard mounted on its step. A provider added to only one branch remounts it, and the wizard closes after Create workspace; the onboarding navigation rows fail.
+
 ## Reads at launch
 
 ### The launch reads once and hands the answers down
