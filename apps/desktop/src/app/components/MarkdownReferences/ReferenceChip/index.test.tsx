@@ -84,20 +84,20 @@ const renderAnswer = (text: string) =>
   );
 
 describe('a reference chip in a chat answer', () => {
-  it('opens the agent transcript in the right drawer', () => {
+  it('opens the agent transcript in the right drawer', async () => {
     renderAnswer('Ask [[agent:agent-scout|Scout]] about it');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open Scout' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Scout' }));
 
     const drawer = selectOpenDrawer(useAppStore.getState());
     expect(drawer?.kind).toBe('transcript');
     expect(drawer?.sessionId).toBe(SESSION);
   });
 
-  it('opens the file reader at the cited line', () => {
+  it('opens the file reader at the cited line', async () => {
     renderAnswer('See [[file:src/webhook.ts#88|webhook.ts:88]]');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Open webhook.ts:88' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Open webhook.ts:88' }));
 
     const drawer = selectOpenDrawer(useAppStore.getState());
     expect(drawer?.kind).toBe('explore-file');
@@ -107,10 +107,11 @@ describe('a reference chip in a chat answer', () => {
     );
   });
 
-  it('shows an agent that is not in this session as a quiet chip without a button', () => {
+  it('shows an agent that is not in this session as a quiet chip without a button', async () => {
     renderAnswer('Ask [[agent:agent-gone|Archivist]]');
 
-    screen.getByText('Archivist');
+    expect(await screen.findByTestId('ask-chip')).not.toBeNull();
+    expect(screen.queryByText('Archivist')).not.toBeNull();
     expect(screen.queryByRole('button')).toBeNull();
   });
 });
