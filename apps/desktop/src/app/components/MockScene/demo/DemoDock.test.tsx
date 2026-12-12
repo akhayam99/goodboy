@@ -18,14 +18,16 @@ const coach: CoachMark = {
 type ViewParams = {
   readonly coach?: CoachMark;
   readonly working?: string;
+  readonly instruction?: string;
   readonly onOffer?: () => void;
 };
 
-const view = ({ coach: mark, working, onOffer = () => {} }: ViewParams) => (
+const view = ({ coach: mark, working, instruction, onOffer = () => {} }: ViewParams) => (
   <DemoDock
     coach={mark}
     offscreen={undefined}
     working={working}
+    instruction={instruction}
     onHide={() => {}}
     onOffer={onOffer}
     onReveal={() => {}}
@@ -78,6 +80,11 @@ describe('the demo dock', () => {
     render(view({ working: 'Claude is writing the plan' }));
     expect(screen.getByRole('status').textContent).toBe('Claude is writing the plan');
     expect(screen.queryByRole('note')).toBeNull();
+  });
+
+  it('shows the instruction as the one sentence when no hint is open', () => {
+    render(view({ instruction: 'Press **Start session**.' }));
+    expect(screen.getByTestId('demo-instruction').textContent).toBe('Press Start session.');
   });
 
   it('holds nothing when no hint is open and nothing is running', () => {

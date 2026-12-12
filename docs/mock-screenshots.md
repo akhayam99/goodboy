@@ -358,7 +358,7 @@ Acme docs; `none` up to Workspace, `repo` after it), and
 step: one action the visitor does in the app. A group (`demoChapters.ts`, names
 and one line in `demoGroups.ts`, which the phone page reads too) is an ordered
 list of steps and a list of frames. A step is a hint (`hints/demoHintTypes.ts`):
-`label` for the rail, `copy` for the coach mark, `instruction` for the header,
+`label` for the walk log, `copy` for the dock note, `instruction` for the dock,
 `result` for the line that follows the action, `beat` for the frame it lives in,
 an anchor, and two checks. A frame (`DemoBeat`) is another scene loaded in an
 iframe of the same server (`?scene=<id>&<params>&theme=<dark|light>`), so every
@@ -367,9 +367,8 @@ leaves it and the app fills the stage: a frame's viewport is the stage box
 divided by a scale that is the one of a 1280 by 800 app fitted to the box and
 never above 1 (`appSize.ts`, `stageFitOf.ts`, measured by `useStageBox`), so the
 app is never zoomed: a bigger stage shows more room, not bigger type. Every
-group uses the same scale. The stage has no inset and sits on
-the same grid as the top of the rail, with narrow gutters, so the app is a bit
-bigger only because its box is.
+group uses the same scale. With no rail the stage takes the whole width, so the
+scale is set by the height.
 `#<group id>` in the URL opens a group the visitor may open, and anything else
 opens Bring your work (`defaultGroupId.ts`); a hash that names a locked
 group is rewritten in place (`replaceState`) to the first open group, a page
@@ -381,33 +380,21 @@ one it opens, later the one already on screen). Every
 group the visitor picks adds a history entry (`pushState` in `useChapterHash`),
 so Back moves to the group before and never leaves the site.
 
-The rail is one vertical spine drawn with the app's own primitives: rows go
-through `layoutTimelineRail`, drawn by `TimelineRail` in a `SpawnedRailCell`,
-with `WorkNode` markers, the same ones as the Spawned panel (`demoRailOf.ts`,
-`DemoRail.tsx`, `DemoRailGroupRow.tsx`, `DemoRailStep.tsx`). Every row is the
-activity log's row: a quiet node (`look="quiet"`) on the spine and an
-`ActivityRow` beside it, so the site draws the same rows as the app. Each group
-is a heading on the spine with its number in the ordinal column, its title and
-one right cell (`ActivityMeta`): a quiet "n of m" count, the lock, or Up next.
-The open group lists its steps under it, indented on an elbow: a done step is a
-bare check with its task still in the foreground, the step in progress is the
-live marker, the steps after it are dashed and muted. A step is never a button: the path only moves forward. The
-rail is the only place that shows the position: the header and the coach mark
-carry no dots and no "Step n of m" (the compact switcher, which replaces the
-rail on narrow windows, shows "Step n of m" as its one counter and no group
-count). Get Goodboy closes the same spine.
+The top bar holds the position: four ticks (`DemoTicks`, a `tick` word per
+group in `demoGroups.ts`: Hand off, Decide, Steer, Ship), then Hide hints,
+Restart and the theme switch. There is no rail, no chapter title and no footer
+navigation around the app: the page is the top bar, the stage and the dock. A
+done tick carries a check, the open one is selected, a locked one is muted. Each
+tick names its group and its "n of m" count to a screen reader, and a hidden
+`h1` carries the group title. Get Goodboy joins the ticks as a fifth tick once
+every group is done. Keys still move between groups (`useDemoKeys`).
 
 The path is sequential (`hints/groupAccessOf.ts`). A group is `done` once all its
 steps are, `locked` while a group before it is not done, and `open` otherwise;
 the first group is open from the start. A locked
-group row is muted and `aria-disabled`: it stays in the tab order, a click does
-nothing and it preloads nothing. On hover or focus it names the group to finish
-first, "Finish <previous group> first." (`unlockHintOf.ts`, the same words as
-the compact switcher). The rail holds its tooltips back until the pointer moves
-after the open group changed (`data-settled`), so a row that slides under a
-resting pointer when the step list opens stays quiet. A done group stays open to
-replay: its row keeps its check, says "Replay this chapter" on hover or focus,
-and a press on it (or the arrow keys, the compact Previous, or Back) resets that
+tick is muted and `aria-disabled`: a click does nothing and it preloads nothing.
+A done group stays open to
+replay: its tick keeps its check, and a press on it (or the arrow keys, or Back) resets that
 group only and plays it again in a fresh frame (`onReplay`); the groups after it
 that are not done lock again until it is done. A hash that names a locked group
 opens the first open group. Get Goodboy is locked until every group is done.
@@ -417,8 +404,8 @@ credited (`isDone` of `stepsOf`, the same tick as the last result line), the
 header keeps that step's result and the frame stays live with nothing over it;
 after the step's dwell (`dwellOf`, 2 seconds today) the playground opens the
 next group that is not done, or Get Goodboy, the way Next does: the hash gets a
-history entry, the rail row is selected and the focus goes back to the
-playground. There is no card and no click. A press on the rail during the dwell
+history entry, the tick is selected and the focus goes back to the
+playground. There is no card and no click. A press on a tick during the dwell
 wins: the timer is dropped. Under reduced motion the swap has no fade, the same
 as any frame swap. Inert frames never take the focus: a directed frame refuses
 a programmatic `focus()` while its iframe is `inert` (`guardInertFocus.ts`,
@@ -430,12 +417,7 @@ to the playground. While a step runs after its press, the dock shows the step's 
 `role="status"` line below the frame, and the Show control note is held back. The outline and the dock wait for the
 320ms crossfade of a frame swap to end, so a hint never lands on the frame
 that is fading out.
-"Up next" (`data-up-next="ready"`, a solid ring and a soft glow for three cycles,
-then rest) appears only on the group after the open one, and only once the open
-group has every step done; before that nothing glows. Restart clears every
-group and goes back to the first step of Bring your work. The rail is hidden below the
-`xl` breakpoint (1280px), so a laptop window gives the stage its width; `DemoCompactNav` then shows the group switcher (Next group is
-disabled while the next group is locked) and the current step. The top bar's
+Restart clears every group and goes back to the first step of Bring your work. The top bar's
 left side holds the logo and a goodboy-ai.dev link back to the website (both
 carry the current `?theme=`). The download lives only on the Get Goodboy
 screen (`DemoClosing`) and follows the visitor's system (`currentPlatform`,
@@ -445,7 +427,7 @@ that Windows is on the way and no button. Its link carries the current
 phone page uses, sits beside it, with a ghost Replay the demo that restarts
 from Bring your work. Above them the screen recaps the four groups, one
 quiet done `WorkNode` (a bare check) and the group's `outro` (`demoGroups.ts`) per row. While Get
-Goodboy is open the top bar drops Hide hints and Show hint, and its rail node
+Goodboy is open the top bar drops Hide hints and Show hint, and its tick
 turns done once visited (until Restart). A hint the visitor dismissed shows a Show hint
 button in the top bar. The stage keeps the frames it preloads `inert`, and
 takes the focus back if one gets it, so the wrapper keys work on a fresh load.
@@ -577,7 +559,7 @@ the session, opens it and streams a short reply, and a timeline that has its
 own spawn (Auto) keeps it for its session.
 
 A group carries an ordered list of hints (`demo/hints/`, typed in
-`demoHintTypes.ts`), and each one is a step: an id, a `label` (the rail), the
+`demoHintTypes.ts`), and each one is a step: an id, a `label` (the walk log), the
 `copy` (the coach mark), the `instruction` (the header), the `result` (what the
 header says once it is done), the `beat` (the frame it needs), an anchor, a
 preferred side and two checks, reveal when and done when. The anchor is a
@@ -654,7 +636,7 @@ for drawers and confirms. Only Hide hints and Show hints in the top
 bar turn every hint off, and the choice is kept in the tab. There is no Skip, as
 a step the visitor did not do would break the story after it.
 
-The header line (`hints/headerInstruction.ts`) is always what to do now: the
+The dock line (`hints/headerInstruction.ts`), shown when no note is open, is always what to do now: the
 step's `instruction`; once the step is done, its `result` for at least 2
 seconds (`RESULT_DWELL_MS` in `hints/resultDwellMs.ts`; a hint may set its own
 `dwellMs`, read through `hints/dwellOf.ts`, and none does today; its optional
@@ -707,7 +689,7 @@ is not a control, the walker presses the smallest control inside the same
 anchored block, counts that press, and fails the step unless it is the plan
 replay step, which is the one block anchor
 (`scripts/lib/demoStepProblemOf.mjs`). The summary line prints the fallback
-count: one on a green walk, for `plan-mark`. `--window 1000x628` gives the compact nav, `--theme
+count: one on a green walk, for `plan-mark`. `--theme
 light` the light theme, and `--only fix-start,fix-push` keeps the pictures of
 those steps while it still walks every step before them. `--stop-after
 fix-push` ends the walk after that step, with no closing picture, `--clip
@@ -717,7 +699,7 @@ http://localhost:5251` walks a dev server on another port, such as the one of
 an older tag. The exit code is 1 when a step failed.
 
 While a hint points at something on screen, only the outline marks it: nothing
-dims, blurs or recedes, and the rail, the top bar and the app keep full strength.
+dims, blurs or recedes, and the top bar and the app keep full strength.
 The frame reports the region as `focus` on the anchor report. A hint names it
 with an optional `focus` selector, resolved as `anchor.closest(focus)`; without
 one `director/focusRegionOf.ts` takes the nearest ancestor that is a form,
@@ -763,7 +745,7 @@ a press, the demo frame ignores a programmatic `focus()` on the composer for
 3 seconds unless the press was inside the composer, so the opened view keeps
 focus (the real app focuses the composer on opening a helper; that stays in the
 app and is refused only in the demo frame).
-A group switch answers at once: the rail row is selected, and `DemoStageLoading`
+A group switch answers at once: the tick is selected, and `DemoStageLoading`
 covers the stage until the new frame reports ready, whether it is the first one
 or a switch. It says "Loading the demo"; a beat has no label of its own.
 The frame the next step needs is loaded in advance (`preloadBeat` in

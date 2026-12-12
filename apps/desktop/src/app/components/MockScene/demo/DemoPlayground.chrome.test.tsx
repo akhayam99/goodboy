@@ -185,7 +185,6 @@ describe('demo playground chrome', () => {
       'locked',
       'locked',
       'locked',
-      'locked',
     ]);
   });
 
@@ -219,7 +218,6 @@ describe('demo playground chrome', () => {
       'done',
       'done',
       'open',
-      'locked',
     ]);
   });
 
@@ -262,7 +260,25 @@ describe('demo playground chrome', () => {
     ).toBe('https://goodboy-ai.dev/?theme=light#install');
   });
 
-  it('keeps the Get Goodboy row out of the group count and below the groups', () => {
+  it('draws no rail, no chapter title and no footer navigation around the stage', () => {
+    render(<DemoPlayground />);
+    expect(screen.queryByRole('list', { name: 'Steps in this group' })).toBeNull();
+    expect(screen.queryByRole('navigation', { name: 'Playground navigation' })).toBeNull();
+    expect(screen.getAllByRole('navigation')).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 1 }).className).toContain('sr-only');
+  });
+
+  it('shows only the four moments until the story has reached Get Goodboy', () => {
+    render(<DemoPlayground />);
+    const rail = screen.getByRole('navigation', { name: 'Playground groups' });
+    const rows = Array.from(rail.querySelectorAll('button[data-access]'));
+    expect(rows).toHaveLength(DEMO_CHAPTERS.length);
+    expect(rows.map((row) => row.textContent)).not.toContain('Get Goodboy');
+  });
+
+  it('keeps the Get Goodboy tick out of the group count and after the moments', () => {
+    seedDone({ ids: ALL_IDS });
+    window.history.replaceState(null, '', '/?scene=demo#ship');
     render(<DemoPlayground />);
     const rail = screen.getByRole('navigation', { name: 'Playground groups' });
     const rows = Array.from(rail.querySelectorAll('button[data-access]'));

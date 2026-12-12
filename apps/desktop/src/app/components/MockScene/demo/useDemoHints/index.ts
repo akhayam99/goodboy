@@ -4,7 +4,6 @@ import type { CoachMark } from '../DemoCoachMark';
 import type { DemoHintReport, DemoRect } from '../director/demoProtocol';
 import type { DemoHint } from '../hints/demoHintTypes';
 import type { HintProgress } from '../hints/hintProgressTypes';
-import { hintTally, type HintTally } from '../hints/hintTally';
 import { dwellOf } from '../hints/dwellOf';
 import { RESULT_DWELL_MS } from '../hints/resultDwellMs';
 import { stepsOf, type Steps } from '../hints/stepsOf';
@@ -25,10 +24,6 @@ export type HintTrack = {
 export type HintReportParams = {
   readonly key: string;
   readonly report: DemoHintReport;
-};
-
-type TallyParams = {
-  readonly chapter: DemoChapter;
 };
 
 type AnchorState = {
@@ -73,11 +68,9 @@ export type DemoHints = Steps & {
   readonly nextBeatIndex: number | undefined;
   readonly reveal: HintReveal | undefined;
   readonly offerRequest: HintOfferRequest | undefined;
-  readonly tally: HintTally;
   readonly isHidden: boolean;
   readonly isDismissed: boolean;
   readonly isRecovering: boolean;
-  readonly tallyOf: (params: TallyParams) => HintTally;
   readonly onHintReport: (params: HintReportParams) => void;
   readonly hide: () => void;
   readonly dismiss: () => void;
@@ -343,11 +336,6 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
     setWarning(null);
   }, [resetAllProgress]);
 
-  const tallyOf = useCallback(
-    ({ chapter: target }: TallyParams) => hintTally({ chapter: target, progress }),
-    [progress],
-  );
-
   return {
     ...steps,
     progress,
@@ -360,11 +348,9 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
     nextBeatIndex,
     reveal,
     offerRequest,
-    tally: hintTally({ chapter, progress }),
     isHidden: !isEnabled,
     isDismissed,
     isRecovering: recovery !== undefined,
-    tallyOf,
     onHintReport,
     hide,
     dismiss,

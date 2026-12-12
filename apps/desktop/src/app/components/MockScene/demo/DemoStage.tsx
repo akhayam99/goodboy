@@ -64,6 +64,7 @@ type Props = {
   readonly onRevealHint: () => void;
   readonly onOffer: () => void;
   readonly working: string | undefined;
+  readonly instruction: string | undefined;
 };
 
 type FocusTargetParams = {
@@ -122,6 +123,7 @@ export const DemoStage = ({
   onRevealHint,
   onOffer,
   working,
+  instruction,
 }: Props) => {
   const { ref, box, hasRoom } = useStageBox();
   const activeFit = stageFitOf({ box });
@@ -488,6 +490,7 @@ export const DemoStage = ({
         coach={landedCoach}
         offscreen={isLanded ? offscreen : undefined}
         working={isLanded && coach === undefined ? working : undefined}
+        instruction={isLanded ? instruction : undefined}
         onHide={onHideHint}
         onOffer={onOffer}
         onReveal={onRevealHint}

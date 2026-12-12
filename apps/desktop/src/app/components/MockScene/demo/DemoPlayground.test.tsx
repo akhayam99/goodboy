@@ -199,12 +199,22 @@ const rowOf = ({ title }: RowParams): HTMLButtonElement => {
   return row;
 };
 
-const stepStates = (): ReadonlyArray<string | null> =>
-  Array.from(railOf().querySelectorAll('ol[aria-label="Steps in this group"] li')).map((step) =>
-    step.getAttribute('data-state'),
-  );
+const stepStates = (): ReadonlyArray<string | null> => {
+  const active = groupRows().find((entry) => entry.getAttribute('data-selected') === 'true');
+  const tally = /(\d+) of (\d+)/.exec(active?.textContent ?? '');
+  if (tally === null) {
+    return [];
+  }
+  const done = Number(tally[1]);
+  return Array.from({ length: Number(tally[2]) }, (_, index) => {
+    if (index < done) {
+      return 'done';
+    }
+    return index === done ? 'current' : 'todo';
+  });
+};
 
-const instruction = (): string => screen.getByTestId('demo-instruction').textContent ?? '';
+const instruction = (): string => screen.getByTestId('demo-dock').textContent ?? '';
 
 beforeEach(() => {
   window.sessionStorage.clear();
@@ -228,10 +238,9 @@ describe('demo playground', () => {
   it('keeps the rail on the same groups as the phone page', () => {
     render(<DemoPlayground />);
     expect(DEMO_CHAPTERS.map((chapter) => chapter.id)).toEqual(Object.keys(DEMO_GROUPS));
-    expect(groupRows().map((row) => row.querySelector('.truncate')?.textContent)).toEqual([
-      ...Object.values(DEMO_GROUPS).map((group) => group.title),
-      'Get Goodboy',
-    ]);
+    expect(groupRows().map((row) => row.querySelector('span[aria-hidden]')?.textContent)).toEqual(
+      Object.values(DEMO_GROUPS).map((group) => group.tick),
+    );
   });
 
   it('loads no app frame while the stage has no room', () => {
@@ -240,22 +249,14 @@ describe('demo playground', () => {
     expect(document.querySelectorAll('iframe')).toHaveLength(0);
   });
 
-  it('opens the first group on a fresh visit, with its steps listed and the other groups held back', () => {
+  it('opens the first group on a fresh visit, with the other groups held back', () => {
     render(<DemoPlayground />);
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Bring your work');
     expect(visibleFrame().getAttribute('src')).toContain('scene=story-bring');
     expect(visibleFrame().getAttribute('src')).toContain('theme=dark');
-    const steps = within(railOf()).getByRole('list', { name: 'Steps in this group' });
-    expect(
-      Array.from(steps.querySelectorAll('li')).map((step) => step.getAttribute('aria-label')),
-    ).toEqual(
-      chapterOf({ id: 'bring' }).hints.map(
-        (entry, index) => `${entry.label}, ${index === 0 ? 'now' : 'next'}`,
-      ),
-    );
+    expect(stepStates()[0]).toBe('current');
     expect(groupRows().map((row) => row.getAttribute('data-access'))).toEqual([
       'open',
-      'locked',
       'locked',
       'locked',
       'locked',
@@ -493,7 +494,7 @@ describe('demo playground', () => {
     const [first, second] = hints;
     expect(instruction()).toBe(plain(first?.instruction));
     hint({ frame, hintId: first?.id ?? '' });
-    expect(instruction()).toBe(plain(first?.instruction));
+    expect(instruction()).toBe(plain(first?.copy));
     tried({ frame, hintId: first?.id ?? '' });
     expect(instruction()).toBe(plain(first?.result));
     elapse({ ms: RESULT_DWELL_MS - 100 });
@@ -502,7 +503,7 @@ describe('demo playground', () => {
     elapse({ ms: 200 });
     expect(instruction()).toBe(plain(first?.result));
     hint({ frame, hintId: second?.id ?? '' });
-    expect(instruction()).toBe(plain(second?.instruction));
+    expect(instruction()).toBe(plain(second?.copy));
   });
 
   it('keeps the last result in the header until the next group opens by itself', () => {
@@ -612,7 +613,7 @@ describe('demo playground', () => {
     elapse({ ms: RESULT_DWELL_MS + 5000 });
     expect(instruction()).toBe(plain(first?.result));
     hint({ frame, hintId: second?.id ?? '' });
-    expect(instruction()).toBe(plain(second?.instruction));
+    expect(instruction()).toBe(plain(second?.copy));
   });
 
   it('never moves focus when a hint opens or hides', () => {
@@ -725,7 +726,7 @@ describe('demo playground', () => {
     hint({ frame, hintId: first });
     hint({ frame, hintId: first, isClicked: true, isPressed: true });
     screen.getByRole('button', { name: 'Paste example key' });
-    expect(instruction()).toBe(plain(keyHint?.instruction));
+    expect(screen.getByRole('note').textContent).toContain(keyHint?.offer?.title ?? '');
   });
 
   it('lifts the coach once the visitor presses the control, so it never covers what opens', () => {
@@ -766,11 +767,11 @@ describe('demo playground', () => {
     it('says what the work is doing once the visitor has pressed the control', () => {
       const frame = openDirection({ doneCount: 1 });
       hint({ frame, hintId: answerStep?.id ?? '' });
-      expect(instruction()).toBe(plain(answerStep?.instruction));
+      expect(instruction()).toBe(plain(answerStep?.copy));
       hint({ frame, hintId: answerStep?.id ?? '', isClicked: true, isPressed: true });
-      expect(instruction()).toBe(plain(answerStep?.progress));
+      expect(instruction()).toBe(plain(answerStep?.progressCopy ?? answerStep?.progress));
       hint({ frame, hintId: null, rect: null });
-      expect(instruction()).toBe(plain(answerStep?.progress));
+      expect(instruction()).toBe(plain(answerStep?.progressCopy ?? answerStep?.progress));
     });
 
     it('shows the progress line in the dock while the step runs, never a stale slot', () => {
@@ -800,7 +801,7 @@ describe('demo playground', () => {
       tried({ frame, hintId: choose?.id ?? '' });
       expect(instruction()).toBe(plain(choose?.result));
       hint({ frame, hintId: answerStep?.id ?? '', isClicked: true, isPressed: true });
-      expect(instruction()).toBe(plain(answerStep?.progress));
+      expect(instruction()).toBe(plain(answerStep?.progressCopy ?? answerStep?.progress));
     });
   });
 

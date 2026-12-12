@@ -3,13 +3,27 @@ import { Button, ICON_SIZE, IconButton, buttonClasses, cn } from '@goodboy/ui';
 import { BrandTile } from '../../../../shared/components/BrandTile';
 import { DEMO_LINKS } from './demoLinks';
 import type { DemoTheme } from './director/demoProtocol';
+import { DemoTicks } from './DemoTicks';
+import type { DemoChapter } from './demoChapters';
+import type { HintProgress } from './hints/hintProgressTypes';
+import type { GroupAccess } from './hints/groupAccessOf';
 
 type HintsParams = {
   readonly isEnabled: boolean;
 };
 
+type IdParams = {
+  readonly id: string;
+};
+
 type Props = {
   readonly theme: DemoTheme;
+  readonly chapters: ReadonlyArray<DemoChapter>;
+  readonly progress: HintProgress;
+  readonly activeId: string;
+  readonly accessOf: (params: IdParams) => GroupAccess;
+  readonly onSelect: (params: IdParams) => void;
+  readonly onIntent: (params: IdParams) => void;
   readonly isClosing: boolean;
   readonly isHintsEnabled: boolean;
   readonly isHintDismissed: boolean;
@@ -23,6 +37,12 @@ const BRAND_TILE_PX = 24;
 
 export const DemoTopBar = ({
   theme,
+  chapters,
+  progress,
+  activeId,
+  accessOf,
+  onSelect,
+  onIntent,
   isClosing,
   isHintsEnabled,
   isHintDismissed,
@@ -55,6 +75,14 @@ export const DemoTopBar = ({
           </a>
         </div>
       </div>
+      <DemoTicks
+        chapters={chapters}
+        progress={progress}
+        activeId={activeId}
+        accessOf={accessOf}
+        onSelect={onSelect}
+        onIntent={onIntent}
+      />
       <div className="flex shrink-0 items-center gap-2">
         {!isClosing && isHintsEnabled && isHintDismissed ? (
           <Button variant="secondary" size="sm" onClick={onShowHint}>

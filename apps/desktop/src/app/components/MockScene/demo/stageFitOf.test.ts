@@ -42,6 +42,10 @@ describe('stageFitOf', () => {
     expect(stageFitOf({ box: { width: 1124, height: 650 } }).scale).toBeCloseTo(0.8125);
   });
 
+  it('is set by the height once no rail takes the width', () => {
+    expect(stageFitOf({ box: { width: 1408, height: 760 } }).scale).toBeCloseTo(0.95);
+  });
+
   it('never scales above one', () => {
     expect(stageFitOf({ box: { width: 4000, height: 3000 } }).scale).toBe(1);
   });
