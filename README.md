@@ -13,7 +13,8 @@ Run them side by side and let Goodboy pick the right model and effort for every 
 
 [Live demo](https://demo.goodboy-ai.dev) &nbsp;&bull;&nbsp; [Features](#what-it-does) &nbsp;&bull;&nbsp; [Documentation](#documentation) &nbsp;&bull;&nbsp; [Changelog](./CHANGELOG.md)
 
-Free, no account, and no server of ours in the middle. See [Your data](./SECURITY.md#your-data).
+One goal in, a reviewed branch out. Free, and no account.<br>
+Goodboy pushes nothing until you say so. The app has no servers of ours. See [Your data](./SECURITY.md#your-data).
 
 [![Stars](https://img.shields.io/github/stars/akhayam99/goodboy?style=flat&logo=github&label=stars&color=0e9aa4)](https://github.com/akhayam99/goodboy/stargazers)
 [![Release](https://img.shields.io/github/v/release/akhayam99/goodboy?style=flat&label=release&color=0e9aa4)](https://github.com/akhayam99/goodboy/releases/latest)

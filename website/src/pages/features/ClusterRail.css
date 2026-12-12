@@ -61,8 +61,8 @@
 
 @media (max-width: 600px) {
   .ftRail {
-    margin: 0 -20px;
-    padding: 8px 20px;
+    margin: 0 calc(-1 * var(--shell-pad));
+    padding: 8px var(--shell-pad);
   }
 }
 

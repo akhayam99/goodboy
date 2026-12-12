@@ -92,11 +92,11 @@
   .ftCluster .cardRow {
     display: flex;
     gap: 24px;
-    margin-inline: -24px;
-    padding-inline: 24px;
+    margin-inline: calc(-1 * var(--shell-pad));
+    padding-inline: var(--shell-pad);
     overflow-x: auto;
     overscroll-behavior-x: contain;
-    scroll-padding-inline: 24px;
+    scroll-padding-inline: var(--shell-pad);
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
   }
@@ -132,13 +132,6 @@
   }
 }
 
-@media (max-width: 600px) {
-  .ftCluster .cardRow {
-    margin-inline: -20px;
-    padding-inline: 20px;
-    scroll-padding-inline: 20px;
-  }
-}
 
 @media (min-width: 760px) {
   .ftClusterHead .chapterTitle {

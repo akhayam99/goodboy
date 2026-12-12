@@ -168,14 +168,15 @@ code {
 }
 
 .shell {
+  --shell-pad: 20px;
   max-width: 1264px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 var(--shell-pad);
 }
 
 @media (min-width: 760px) {
   .shell {
-    padding: 0 32px;
+    --shell-pad: 32px;
   }
 }
 
