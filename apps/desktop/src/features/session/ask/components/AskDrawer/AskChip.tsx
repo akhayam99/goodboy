@@ -41,6 +41,7 @@ export const AskChip = ({ sessionId, handle, onOpen }: Props) => {
       as={onOpen === null ? 'span' : 'button'}
       tone="neutral"
       testId="ask-chip"
+      className="h-5 align-middle"
       {...(onOpen === null ? {} : { ariaLabel: `Open ${handle.label}` })}
       icon={isFile ? null : glyph}
       label={isFile ? <span className="font-mono text-info">{handle.label}</span> : handle.label}
