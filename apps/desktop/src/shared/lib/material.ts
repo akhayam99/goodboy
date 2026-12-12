@@ -4,6 +4,8 @@ import { STORAGE_KEYS } from './storage-keys';
 export type Material = 'solid' | 'glass';
 
 const ATTRIBUTE = 'data-material';
+const LIT_SURFACE = '.material-edge';
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 type MaterialOfParams = {
   readonly raw: string | null;
@@ -48,6 +50,17 @@ export const useAppliedMaterial = (): Material =>
     };
   }, getAppliedMaterial);
 
+let litSurface: HTMLElement | null = null;
+
+const dimLight = (): void => {
+  if (litSurface === null) {
+    return;
+  }
+  litSurface.style.removeProperty('--material-x');
+  litSurface.style.removeProperty('--material-y');
+  litSurface = null;
+};
+
 export const applyDocumentMaterial = ({ material }: MaterialParams): void => {
   if (getAppliedMaterial() === material) {
     return;
@@ -55,6 +68,7 @@ export const applyDocumentMaterial = ({ material }: MaterialParams): void => {
   const root = document.documentElement;
   if (material === 'solid') {
     root.removeAttribute(ATTRIBUTE);
+    dimLight();
     notify();
     return;
   }
@@ -71,6 +85,28 @@ export const switchMaterial = ({ to }: SwitchMaterialParams): void => {
   applyDocumentMaterial({ material: to });
 };
 
+const isMotionReduced = (): boolean =>
+  typeof window.matchMedia === 'function' && window.matchMedia(REDUCED_MOTION_QUERY).matches;
+
+type PointerParams = Pick<PointerEvent, 'target' | 'clientX' | 'clientY'>;
+
+export const followPointer = ({ target, clientX, clientY }: PointerParams): void => {
+  const surface = target instanceof Element ? target.closest(LIT_SURFACE) : null;
+  const canLight =
+    surface instanceof HTMLElement && getAppliedMaterial() === 'glass' && !isMotionReduced();
+  if (!canLight) {
+    dimLight();
+    return;
+  }
+  if (surface !== litSurface) {
+    dimLight();
+  }
+  const box = surface.getBoundingClientRect();
+  surface.style.setProperty('--material-x', `${clientX - box.left}px`);
+  surface.style.setProperty('--material-y', `${clientY - box.top}px`);
+  litSurface = surface;
+};
+
 type StorageParams = Pick<StorageEvent, 'key' | 'newValue'>;
 
 const onStorage = ({ key, newValue }: StorageParams): void => {
@@ -83,7 +119,12 @@ const onStorage = ({ key, newValue }: StorageParams): void => {
 export const bootstrapMaterial = (): (() => void) => {
   applyDocumentMaterial({ material: readStored() });
   window.addEventListener('storage', onStorage);
+  document.addEventListener('pointermove', followPointer, { passive: true });
+  document.addEventListener('pointerleave', dimLight);
   return () => {
     window.removeEventListener('storage', onStorage);
+    document.removeEventListener('pointermove', followPointer);
+    document.removeEventListener('pointerleave', dimLight);
+    dimLight();
   };
 };

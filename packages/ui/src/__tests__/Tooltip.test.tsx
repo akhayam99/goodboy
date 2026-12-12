@@ -62,7 +62,7 @@ describe('Tooltip', () => {
       vi.advanceTimersByTime(400);
     });
     const tip = screen.getByRole('tooltip');
-    expect(tip.className).toContain('bg-floating');
+    expect(tip.className).toContain('material-floating');
     expect(tip.className).toContain('shadow-lg');
     expect(tip.className).toContain('whitespace-pre-line');
     expect(tip.className).not.toContain('bg-elevated');
@@ -662,7 +662,7 @@ describe('Tooltip label surface', () => {
       </Tooltip>,
     );
     const classes = screen.getByRole('tooltip').className;
-    expect(classes).toContain('bg-floating');
+    expect(classes).toContain('material-floating');
     expect(classes).toContain('border-border-soft');
     expect(classes).toContain('text-foreground');
     expect(classes).toContain('max-w-70');

@@ -1027,42 +1027,81 @@ html[data-theme='light'][data-contrast='more'] {
 }
 
 html[data-material='glass'] {
-  --material-blur: blur(28px) saturate(1.8);
+  --material-light-angle: 145deg;
+  --material-blur: blur(24px) saturate(1.7) brightness(1.04);
   --material-floating: color-mix(in oklab, var(--color-floating) 82%, transparent);
   --material-chrome: color-mix(in oklab, var(--color-chrome) 50%, transparent);
+  --material-sheet: color-mix(in oklab, var(--color-background) 88%, transparent);
   --material-tint: oklch(0.37 0.11 262);
   --material-tint-far: oklch(0.34 0.075 200);
   --material-underlay:
     radial-gradient(140% 110% at 0% 0%, var(--material-tint), transparent 75%),
     radial-gradient(110% 100% at 100% 100%, var(--material-tint-far), transparent 75%),
     var(--color-surround);
-  --color-floating-edge: oklch(1 0 0 / 0.16);
-  --color-frame-edge: oklch(1 0 0 / 0.13);
+  --material-rim:
+    inset 0.5px 0.5px 0 0 oklch(1 0 0 / 0.14), inset -0.5px -0.5px 0 0 oklch(1 0 0 / 0.05);
+  --material-well: inset 0 0.5px 1.5px 0 oklch(0 0 0 / 0.35);
+  --material-edge: linear-gradient(
+    var(--material-light-angle),
+    oklch(1 0 0 / 0.2),
+    oklch(1 0 0 / 0.04) 40%,
+    oklch(1 0 0 / 0) 60%,
+    oklch(1 0 0 / 0.07)
+  );
+  --material-glow: oklch(1 0 0 / 0.32);
+  --material-sheen: oklch(1 0 0 / 0.05);
+  --color-floating-edge: oklch(1 0 0 / 0.14);
+  --color-frame-edge: oklch(1 0 0 / 0.12);
+  --elevation-sm:
+    0 1px 2px 0 oklch(0 0 0 / 0.32), inset 0.5px 0.5px 0 0 oklch(1 0 0 / 0.1),
+    inset -0.5px -0.5px 0 0 oklch(1 0 0 / 0.04);
   --elevation-lg:
     0 0 0 1px oklch(0 0 0 / 0.28), 0 8px 16px -6px oklch(0 0 0 / 0.4),
-    0 24px 56px -12px oklch(0 0 0 / 0.6), inset 0 1px 0 0 oklch(1 0 0 / 0.14);
+    0 24px 56px -12px oklch(0 0 0 / 0.6), inset 0.5px 0.5px 0 0 oklch(1 0 0 / 0.16),
+    inset -0.5px -0.5px 0 0 oklch(1 0 0 / 0.06);
   --elevation-xl:
     0 0 0 1px oklch(0 0 0 / 0.3), 0 12px 24px -8px oklch(0 0 0 / 0.44),
-    0 40px 80px -16px oklch(0 0 0 / 0.64), inset 0 1px 0 0 oklch(1 0 0 / 0.14);
+    0 40px 80px -16px oklch(0 0 0 / 0.64), inset 0.5px 0.5px 0 0 oklch(1 0 0 / 0.16),
+    inset -0.5px -0.5px 0 0 oklch(1 0 0 / 0.06);
 }
 
 html[data-theme='light'][data-material='glass'] {
+  --material-blur: blur(24px) saturate(1.7) brightness(1.03);
   --material-floating: color-mix(in oklab, var(--color-floating) 85%, transparent);
   --material-chrome: color-mix(in oklab, var(--color-chrome) 50%, transparent);
+  --material-sheet: color-mix(in oklab, var(--color-background) 86%, transparent);
   --material-tint: oklch(0.88 0.07 262);
   --material-tint-far: oklch(0.9 0.06 200);
   --material-underlay:
     radial-gradient(140% 110% at 0% 0%, var(--material-tint), transparent 75%),
     radial-gradient(110% 100% at 100% 100%, var(--material-tint-far), transparent 75%),
     var(--color-surround);
+  --material-rim:
+    inset 0.5px 0.5px 0 0 oklch(1 0 0 / 0.7), inset -0.5px -0.5px 0 0 oklch(1 0 0 / 0.3);
+  --material-well: inset 0 0.5px 1.5px 0 oklch(0.25 0.03 264 / 0.12);
+  --material-edge: linear-gradient(
+    var(--material-light-angle),
+    oklch(1 0 0 / 0.6),
+    oklch(1 0 0 / 0.16) 40%,
+    oklch(1 0 0 / 0) 60%,
+    oklch(1 0 0 / 0.4)
+  );
+  --material-glow: oklch(1 0 0 / 0.9);
+  --material-sheen: oklch(1 0 0 / 0.14);
   --color-floating-edge: oklch(1 0 0 / 0.7);
   --color-frame-edge: oklch(0.215 0.012 264 / 0.12);
+  --color-button-secondary: oklch(1 0 0 / 0.7);
+  --elevation-sm:
+    0 1px 2px 0 oklch(0.25 0.03 264 / 0.08), 0 1px 3px 0 oklch(0.25 0.03 264 / 0.08),
+    inset 0.5px 0.5px 0 0 oklch(1 0 0 / 0.9);
   --elevation-lg:
     0 0 0 1px oklch(0.25 0.03 264 / 0.1), 0 2px 6px -1px oklch(0.25 0.03 264 / 0.08),
-    0 16px 36px -8px oklch(0.25 0.03 264 / 0.18), inset 0 1px 0 0 oklch(1 0 0 / 0.9);
+    0 16px 36px -8px oklch(0.25 0.03 264 / 0.18), inset 0.5px 0.5px 0 0 oklch(1 0 0 / 0.9),
+    inset -0.5px -0.5px 0 0 oklch(1 0 0 / 0.4);
   --elevation-xl:
     0 0 0 1px oklch(0.25 0.03 264 / 0.1), 0 8px 18px -6px oklch(0.25 0.03 264 / 0.1),
-    0 32px 64px -14px oklch(0.25 0.03 264 / 0.22), inset 0 1px 0 0 oklch(1 0 0 / 0.9);
+    0 32px 64px -14px oklch(0.25 0.03 264 / 0.22), inset 0.5px 0.5px 0 0 oklch(1 0 0 / 0.9),
+    inset -0.5px -0.5px 0 0 oklch(1 0 0 / 0.4);
 }
 
 @media (prefers-reduced-transparency: reduce), (prefers-reduced-motion: reduce) {
@@ -1072,6 +1111,9 @@ html[data-theme='light'][data-material='glass'] {
     --material-floating: var(--color-floating);
     --material-chrome: var(--color-chrome);
     --material-underlay: var(--color-chrome);
+    --material-sheet: var(--color-background);
+    --material-glow: transparent;
+    --material-sheen: transparent;
   }
 }
 
@@ -1079,9 +1121,13 @@ html[data-theme='light'][data-material='glass'] {
   html[data-material='glass'],
   html[data-theme='light'][data-material='glass'] {
     --material-blur: none;
+    --material-edge: none;
     --material-floating: var(--color-floating);
     --material-chrome: var(--color-chrome);
     --material-underlay: var(--color-chrome);
+    --material-sheet: var(--color-background);
+    --material-glow: transparent;
+    --material-sheen: transparent;
   }
 }
 
@@ -1181,6 +1227,62 @@ body {
 
 @utility bg-backdrop {
   background-color: var(--material-chrome, var(--color-chrome));
+}
+
+@utility material-sheet {
+  background-color: var(--material-sheet, var(--color-background));
+}
+
+@utility material-rim {
+  --tw-inset-shadow: var(--material-rim, 0 0 #0000);
+  box-shadow:
+    var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+    var(--tw-shadow, 0 0 #0000);
+  &:disabled {
+    --tw-inset-shadow: 0 0 #0000;
+  }
+}
+
+@utility material-edge {
+  :where(html[data-material='glass']) &:not(:disabled)::before,
+  :where(html[data-material='glass']) &:not(:disabled)::after {
+    content: '';
+    position: absolute;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  :where(html[data-material='glass']) &:not(:disabled)::before {
+    inset: 0;
+    background: radial-gradient(
+      circle 72px at var(--material-x, -200px) var(--material-y, -200px),
+      var(--material-sheen),
+      transparent
+    );
+  }
+  :where(html[data-material='glass']) &:not(:disabled)::after {
+    inset: -1px;
+    padding: 1px;
+    background:
+      radial-gradient(
+        circle 56px at var(--material-x, -200px) var(--material-y, -200px),
+        var(--material-glow),
+        transparent
+      ),
+      var(--material-edge, none);
+    mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+    mask-clip: content-box, border-box;
+    mask-composite: exclude;
+    -webkit-mask-composite: xor;
+  }
+}
+
+@utility material-well {
+  --tw-inset-shadow: var(--material-well, 0 0 #0000);
+  box-shadow:
+    var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000),
+    var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000),
+    var(--tw-shadow, 0 0 #0000);
 }
 
 @utility material-floating {

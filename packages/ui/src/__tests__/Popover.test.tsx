@@ -97,7 +97,7 @@ describe('Popover', () => {
       </Popover>,
     );
 
-    expect(screen.getByRole('menu').className).toContain('bg-floating');
+    expect(screen.getByRole('menu').className).toContain('material-floating');
   });
 
   it('pins a search above the scroller and a row below it', () => {

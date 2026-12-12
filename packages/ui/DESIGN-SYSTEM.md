@@ -101,22 +101,37 @@ behind the window, unless the glass material is on.
 
 **Glass material.** The top bar switch next to the theme puts
 `data-material="glass"` on the root (off by default, kept in local storage like
-the theme). The material lives in tokens and two utilities, never per call
-site. `bg-backdrop` paints `--material-chrome`, chrome at 50%, over
-`--material-underlay`, two soft tints (`--material-tint`, `--material-tint-far`)
-on the surround, so the top bar, the left column and the footer read as one
-tinted pane. `material-floating` is the fill of `FLOATING_SURFACE` and of the
-floating `Dialog`: floating at 82% in dark and 85% in light, with a 28px blur and
-1.8 saturation behind it, so a menu over cards frosts them. The sheet, panels,
-cards and drawers stay opaque: they hold what you read. Glass brightens
-`frame-edge` and `floating-edge` and gives `shadow-lg` and `shadow-xl` a top
-highlight, so every edge catches light. Every text token stays at 4.5:1 on the
-floating material over the page, a panel, a card and a filled primary button,
-and on the frame over both tints (`glass-material-contrast.test.ts`). With
-reduced transparency, reduced motion or forced colors the material falls back
-to the opaque chrome and floating fills with no blur. Without native window
-vibrancy the underlay is painted by the page; real see-through to the desktop
-needs a transparent window with a native effect behind it.
+the theme). The material lives in tokens and five utilities inside the
+primitives, never at a call site, and it never changes a size, a padding or a
+border width: it only paints.
+
+- `bg-backdrop` paints `--material-chrome`, chrome at 50%, over
+  `--material-underlay`, two soft tints on the surround, so the top bar, the
+  left column and the footer read as one tinted pane.
+- `material-sheet` is the main pane and the drawer sheet: the page surface at
+  88% in dark and 86% in light, so the tint carries under the content without
+  costing contrast.
+- `material-floating` is the fill of `FLOATING_SURFACE` and of the floating
+  `Dialog`: floating at 82% in dark and 85% in light over a 24px blur with 1.7
+  saturation, so a menu frosts what it covers.
+- `material-edge` turns the 1px border of a filled or outlined button, an
+  outlined icon button and the active segment into light: brighter where
+  `--material-light-angle` hits, fading across the corners. One delegated
+  pointer listener (`followPointer` in `material.ts`) moves a small highlight
+  on the control under the pointer through `--material-x` and `--material-y`.
+- `material-rim` gives chips, stat cards and selected rows a half-pixel inner
+  highlight, and `material-well` sinks the segmented track and the switch
+  track.
+
+Glass also brightens `frame-edge` and `floating-edge` and gives the elevation
+shadows the same half-pixel highlight. A disabled control keeps its plain
+border. Every text token stays at 4.5:1 on the floating material, on the frame
+and on the sheet over both tints (`glass-material-contrast.test.ts`). With
+reduced transparency, reduced motion or forced colors everything falls back to
+the opaque fills with no blur and no pointer light. The engine in the macOS
+window cannot bend what is behind a surface, so the material relies on frost,
+light and edges rather than refraction; real see-through to the desktop needs a
+transparent window with a native effect behind it.
 
 `drawer` sits beside the page surface, not on the ladder: a right drawer is its
 own container next to the sheet and is painted one step quieter than

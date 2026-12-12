@@ -38,7 +38,7 @@ export const Switch = ({
   >
     <span
       className={cn(
-        'relative h-4 w-7 shrink-0 rounded-full transition-colors',
+        'material-well relative h-4 w-7 shrink-0 rounded-full transition-colors',
         disabled !== true && checked && 'bg-primary',
         disabled !== true && !checked && 'bg-idle',
         disabled === true && checked && 'bg-disabled-foreground',

@@ -24,15 +24,15 @@ export type ButtonProps = Omit<ComponentProps<'button'>, 'type'> & {
 
 export const BUTTON_VARIANT_CLASSES = {
   primary:
-    'bg-primary-solid text-on-primary hover:bg-primary-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
+    'material-edge bg-primary-solid text-on-primary hover:bg-primary-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
   secondary:
-    'bg-button-secondary text-foreground shadow-button-secondary hover:bg-hover border-border disabled:bg-fill disabled:text-disabled-foreground disabled:shadow-none',
+    'material-edge bg-button-secondary text-foreground shadow-button-secondary hover:bg-hover border-border disabled:bg-fill disabled:text-disabled-foreground disabled:shadow-none',
   ghost:
     'border-0 text-foreground hover:bg-hover disabled:bg-transparent disabled:text-disabled-foreground',
   quiet:
     'border-0 text-muted-foreground hover:bg-hover hover:text-foreground disabled:bg-transparent disabled:text-disabled-foreground',
   danger:
-    'bg-danger-solid text-on-danger hover:bg-danger-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
+    'material-edge bg-danger-solid text-on-danger hover:bg-danger-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
   'ghost-danger':
     'border-0 text-danger hover:bg-danger-subtle disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
   setting:
@@ -52,7 +52,7 @@ export const BUTTON_FLUSH_CLASS =
 export const BUTTON_INTENT_CLASSES = {
   caution: {
     filled:
-      'bg-warning-solid text-on-warning hover:bg-warning-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
+      'material-edge bg-warning-solid text-on-warning hover:bg-warning-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
     outline:
       'bg-transparent text-warning border-warning-edge hover:bg-warning-subtle disabled:border-border disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
     quiet:
@@ -60,7 +60,7 @@ export const BUTTON_INTENT_CLASSES = {
   },
   destructive: {
     filled:
-      'bg-danger-solid text-on-danger hover:bg-danger-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
+      'material-edge bg-danger-solid text-on-danger hover:bg-danger-solid-hover disabled:bg-fill disabled:text-disabled-foreground [&_svg]:text-current',
     outline:
       'bg-transparent text-danger border-danger-edge hover:bg-danger-subtle disabled:border-border disabled:bg-transparent disabled:text-disabled-foreground [&_svg]:text-current',
     quiet:
@@ -100,7 +100,7 @@ const variantClassesOf = ({ variant, intent }: Pick<ButtonClassParams, 'variant'
 
 export const buttonClasses = ({ variant, size, intent }: ButtonClassParams): string =>
   cn(
-    'inline-flex items-center justify-center whitespace-nowrap rounded-md border border-transparent font-medium disabled:pointer-events-none',
+    'relative inline-flex items-center justify-center whitespace-nowrap rounded-md border border-transparent font-medium disabled:pointer-events-none',
     FOCUS_RING,
     PRESS_MOTION,
     variantClassesOf({ variant, intent }),
