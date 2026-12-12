@@ -1031,6 +1031,8 @@ html[data-material='glass'] {
   --material-blur: blur(28px) saturate(1.8) brightness(1.04);
   --material-floating: color-mix(in oklab, var(--color-floating) 80%, transparent);
   --material-pane: 76%;
+  --material-sticky: transparent;
+  --material-sticky-blur: blur(24px) saturate(1.6);
   --color-subtle: color-mix(in oklab, oklch(0.218 0.006 264) var(--material-pane), transparent);
   --color-muted: color-mix(in oklab, oklch(0.243 0.007 264) var(--material-pane), transparent);
   --color-elevated: color-mix(in oklab, oklch(0.27 0.008 264) var(--material-pane), transparent);
@@ -1148,6 +1150,8 @@ html[data-theme='light'][data-material='glass'] {
     --material-underlay: var(--color-chrome);
     --material-sheet: var(--color-background);
     --material-pane: 100%;
+    --material-sticky: initial;
+    --material-sticky-blur: initial;
     --material-glow: transparent;
     --material-sheen: transparent;
     --material-gloss: none;
@@ -1165,6 +1169,8 @@ html[data-theme='light'][data-material='glass'] {
     --material-underlay: var(--color-chrome);
     --material-sheet: var(--color-background);
     --material-pane: 100%;
+    --material-sticky: initial;
+    --material-sticky-blur: initial;
     --material-glow: transparent;
     --material-sheen: transparent;
     --material-gloss: none;
@@ -1404,8 +1410,11 @@ body {
 }
 
 @utility sticky-surface {
-  background-color: color-mix(in oklab, var(--color-background) 80%, transparent);
-  backdrop-filter: blur(12px) saturate(1.4);
+  background-color: var(
+    --material-sticky,
+    color-mix(in oklab, var(--color-background) 80%, transparent)
+  );
+  backdrop-filter: var(--material-sticky-blur, blur(12px) saturate(1.4));
   @media (prefers-reduced-transparency: reduce) {
     background-color: var(--color-background);
     backdrop-filter: none;
@@ -1463,12 +1472,16 @@ body {
 }
 
 @utility sticky-surface-head {
-  background-color: var(--color-background);
+  background-color: var(--material-sticky, var(--color-background));
+  backdrop-filter: var(--material-sticky-blur, none);
 }
 
 @utility sticky-surface-subtle {
-  background-color: color-mix(in oklab, var(--color-subtle) 90%, transparent);
-  backdrop-filter: blur(3px) saturate(1.2);
+  background-color: var(
+    --material-sticky,
+    color-mix(in oklab, var(--color-subtle) 90%, transparent)
+  );
+  backdrop-filter: var(--material-sticky-blur, blur(3px) saturate(1.2));
   @media (prefers-reduced-transparency: reduce) {
     background-color: var(--color-subtle);
     backdrop-filter: none;
@@ -1476,8 +1489,11 @@ body {
 }
 
 @utility sticky-surface-panel {
-  background-color: color-mix(in oklab, var(--panel-surface, var(--color-subtle)) 90%, transparent);
-  backdrop-filter: blur(3px) saturate(1.2);
+  background-color: var(
+    --material-sticky,
+    color-mix(in oklab, var(--panel-surface, var(--color-subtle)) 90%, transparent)
+  );
+  backdrop-filter: var(--material-sticky-blur, blur(3px) saturate(1.2));
   @media (prefers-reduced-transparency: reduce) {
     background-color: var(--panel-surface, var(--color-subtle));
     backdrop-filter: none;

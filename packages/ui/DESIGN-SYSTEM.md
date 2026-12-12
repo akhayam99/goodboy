@@ -111,7 +111,10 @@ border width: it only paints.
 - `material-sheet` is the main pane and the drawer sheet: the page surface at
   72%, so the tint carries under the content. Lanes, cards and muted fills
   (`subtle`, `muted`, `elevated`) turn translucent with it through one knob,
-  `--material-pane` (76% in dark, 66% in light).
+  `--material-pane` (76% in dark, 66% in light). Sticky heads
+  (`sticky-surface` and its kin) drop their own fill on glass and keep only
+  the frost, so a head reads as the sheet at rest and frosts what scrolls
+  under it.
 - `material-floating` is the fill of `FLOATING_SURFACE` (menus, tooltips,
   toasts) and of the floating `Dialog`: floating at 80% over a 28px blur with
   1.8 saturation, so it frosts what it covers.
