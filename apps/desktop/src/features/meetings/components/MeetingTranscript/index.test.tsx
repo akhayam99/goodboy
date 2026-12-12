@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { brandId, type Meeting, type MeetingId, type MeetingTranscriptLine } from '@goodboy/types';
 import { formatClock } from '../../../../shared/utils/time/formatClock';
 import { MeetingTranscript } from '.';
@@ -69,5 +69,75 @@ describe('a transcript made of two calls', () => {
     );
 
     expect(container.querySelector('[data-transcript-run]')).toBeNull();
+  });
+});
+
+describe('finding in a transcript', () => {
+  const TWO_CALLS = {
+    lines: [
+      lineOf('a', 0, 'Ship notify-relay on Friday'),
+      lineOf('b', 1_000, 'Harborline needs the ledger-core numbers'),
+      lineOf('c', 25 * MINUTE_MS, 'Friday works for Northwind'),
+    ],
+    captures: [
+      { startedAt: START, endedAt: START + 20 * MINUTE_MS },
+      { startedAt: START + 24 * MINUTE_MS, endedAt: START + 40 * MINUTE_MS },
+    ],
+  };
+
+  it('keeps only the lines that match, across every call', () => {
+    render(
+      <MeetingTranscript
+        meeting={MEETING}
+        lines={TWO_CALLS.lines}
+        speakers={[]}
+        captures={TWO_CALLS.captures}
+        invitees={[]}
+      />,
+    );
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Find in the transcript' }), {
+      target: { value: 'friday' },
+    });
+
+    screen.getByText('Ship notify-relay on Friday');
+    screen.getByText('Friday works for Northwind');
+    expect(screen.queryByText('Harborline needs the ledger-core numbers')).toBeNull();
+  });
+
+  it('says so when no line matches, and brings every line back when cleared', () => {
+    render(
+      <MeetingTranscript
+        meeting={MEETING}
+        lines={TWO_CALLS.lines}
+        speakers={[]}
+        captures={[{ startedAt: START, endedAt: START + 40 * MINUTE_MS }]}
+        invitees={[]}
+      />,
+    );
+    const field = screen.getByRole('searchbox', { name: 'Find in the transcript' });
+
+    fireEvent.change(field, { target: { value: 'payments-api' } });
+
+    screen.getByText('No line says "payments-api".');
+    expect(screen.queryByText('Ship notify-relay on Friday')).toBeNull();
+    fireEvent.change(field, { target: { value: '' } });
+    screen.getByText('Ship notify-relay on Friday');
+    screen.getByText('Harborline needs the ledger-core numbers');
+  });
+
+  it('writes one speaker for a run of lines and leaves each turn to be drawn lazily', () => {
+    const { container } = render(
+      <MeetingTranscript
+        meeting={MEETING}
+        lines={TWO_CALLS.lines.slice(0, 2)}
+        speakers={[]}
+        captures={[{ startedAt: START, endedAt: START + 20 * MINUTE_MS }]}
+        invitees={[]}
+      />,
+    );
+
+    expect(screen.getAllByText('Call')).toHaveLength(1);
+    expect(container.querySelectorAll('[data-transcript-turn]')).toHaveLength(1);
   });
 });

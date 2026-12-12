@@ -10,6 +10,7 @@ import { ProvidersChip } from './ProvidersChip';
 import { NavCluster } from './NavCluster';
 import { PenButton } from './PenButton';
 import { SidebarToggle } from './SidebarToggle';
+import { ThemeToggle } from './ThemeToggle';
 
 type Props = {
   readonly onOpenScript: (run: RunningScript) => void;
@@ -44,10 +45,15 @@ export const AppTopBar = ({ onOpenScript }: Props) => {
           data-top-bar-zone="end"
           className="flex shrink-0 items-center justify-end gap-tight self-stretch"
         >
-          <NeedsYouFeedback />
-          <NowChip onOpenScript={onOpenScript} />
-          <ProvidersChip />
-          <NotificationCenter isCurrent={place === 'notifications'} />
+          <div data-top-bar-group="status" className="flex shrink-0 items-center gap-tight">
+            <NeedsYouFeedback />
+            <NowChip onOpenScript={onOpenScript} />
+            <ProvidersChip />
+          </div>
+          <div data-top-bar-group="controls" className="flex shrink-0 items-center gap-1">
+            <ThemeToggle />
+            <NotificationCenter isCurrent={place === 'notifications'} />
+          </div>
         </div>
       </div>
       <HostReachabilityLine />

@@ -31,6 +31,7 @@ import { formatClock } from '../../../shared/utils/time/formatClock';
 import { useMergeUndoStore } from '../merge/mergeUndoStore';
 import type { MergeOutcome } from '../merge/mergeOutcome';
 import { runUndoMerge } from '../merge/runUndoMerge';
+import { DrawerHost } from '../../../app/components/DrawerHost';
 import { MeetingMerge } from './MeetingMerge';
 
 const EARLIER = brandId<MeetingId>({ value: 'm-earlier' });
@@ -285,10 +286,15 @@ describe('merging the same call back together', () => {
   });
 
   it('offers a manual merge into any other heard meeting', async () => {
-    render(<MeetingMerge meetingId={EARLIER} />);
+    useAppStore.getState().navigate({ studio: { kind: 'calendar' } });
+    render(<DrawerHost slot="detail" />);
+    await act(() =>
+      useAppStore.getState().openMeetingDrawer({ meetingId: EARLIER, fromEventId: null }),
+    );
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Merge into another meeting' }));
-    const item = await screen.findByRole('menuitem', {
+    fireEvent.click(await screen.findByRole('button', { name: 'Meeting actions' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Merge into another meeting' }));
+    const item = await screen.findByRole('menuitemradio', {
       name: new RegExp(`Discord call, ${formatClock({ at: AT(9, 40) })}`),
     });
     await act(async () => {

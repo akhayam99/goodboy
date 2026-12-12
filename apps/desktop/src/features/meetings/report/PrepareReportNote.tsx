@@ -1,12 +1,10 @@
 import { useState } from 'react';
-import { Button, FieldError, ScrollFade } from '@goodboy/ui';
+import { Button, FieldError } from '@goodboy/ui';
 import type { MeetingSpeaker, MeetingTranscriptLine } from '@goodboy/types';
 import { usePendingAction } from '../../../shared/hooks/usePendingAction';
 import { PREPARE_REPORT_COPY } from '../copy/prepareReportCopy';
-import { speakerNamesOf } from '../transcriptOf';
-import { REPORT_COPY } from './reportCopy';
-import { reportPayloadOf } from './reportPayloadOf';
 import type { PrepareReportView } from '../hooks/usePrepareReport';
+import { SentPayload } from './SentPayload';
 
 type Props = {
   readonly report: PrepareReportView;
@@ -27,16 +25,7 @@ export const PrepareReportNote = ({ report, lines, speakers }: Props) => {
       >
         {isShowing ? PREPARE_REPORT_COPY.hideSentLabel : PREPARE_REPORT_COPY.showSentLabel}
       </Button>
-      {isShowing ? (
-        <ScrollFade className="max-h-64" viewportClassName="min-w-0">
-          <pre
-            aria-label={REPORT_COPY.sentLabel}
-            className="min-w-0 whitespace-pre-wrap text-meta text-foreground"
-          >
-            {reportPayloadOf({ lines, names: speakerNamesOf({ speakers }) })}
-          </pre>
-        </ScrollFade>
-      ) : null}
+      {isShowing ? <SentPayload lines={lines} speakers={speakers} /> : null}
       <FieldError id="prepare-report-problem" error={report.problem} />
       {report.problem === null || report.isBusy ? null : (
         <Button

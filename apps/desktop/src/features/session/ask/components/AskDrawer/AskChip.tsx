@@ -10,7 +10,7 @@ import type { AskHandle, AskTarget } from '../../askHandles';
 type Props = {
   readonly sessionId: SessionId;
   readonly handle: AskHandle;
-  readonly onOpen: (handle: AskHandle) => void;
+  readonly onOpen: ((handle: AskHandle) => void) | null;
 };
 
 const GLYPH: Readonly<Record<AskTarget['kind'], IconGlyph>> = {
@@ -38,13 +38,13 @@ export const AskChip = ({ sessionId, handle, onOpen }: Props) => {
   return (
     <Chip
       kind="reference"
-      as="button"
+      as={onOpen === null ? 'span' : 'button'}
       tone="neutral"
       testId="ask-chip"
-      ariaLabel={`Open ${handle.label}`}
+      {...(onOpen === null ? {} : { ariaLabel: `Open ${handle.label}` })}
       icon={isFile ? null : glyph}
       label={isFile ? <span className="font-mono text-info">{handle.label}</span> : handle.label}
-      onClick={() => onOpen(handle)}
+      {...(onOpen === null ? {} : { onClick: () => onOpen(handle) })}
     />
   );
 };

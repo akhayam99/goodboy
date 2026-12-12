@@ -91,7 +91,7 @@ describe('the meeting scenes', () => {
     expect(page.closest('[data-slot="pane-body"]')).not.toBeNull();
   });
 
-  it('puts the meeting page in the body of its page, with its bar and actions in the page head', async () => {
+  it('puts the meeting page in the body of its page, with its actions in the page head and no bar once it is saved', async () => {
     mount({ id: 'meeting-transcript' });
 
     const page = await waitFor(() => {
@@ -101,14 +101,10 @@ describe('the meeting scenes', () => {
       return found ?? document.body;
     }, WAIT);
     expect(page.closest('[data-slot="pane-body"]')).not.toBeNull();
-    const actions = document.querySelector<HTMLElement>('[data-meeting-actions]');
-    expect(actions).not.toBeNull();
-    expect(page.contains(actions)).toBe(false);
-    const bar = document.querySelector<HTMLElement>('[data-meeting-bar]');
-    expect(bar).not.toBeNull();
-    expect(page.contains(bar)).toBe(false);
-    screen.getByRole('button', { name: 'Write report' });
-    within(actions ?? document.body).getByRole('button', { name: 'Meeting actions' });
+    const menu = screen.getByRole('button', { name: 'Meeting actions' });
+    expect(page.contains(menu)).toBe(false);
+    expect(document.querySelector('[data-meeting-bar]')).toBeNull();
+    screen.getByRole('button', { name: 'Write again' });
   });
 
   it('opens a meeting with notes, transcript and report on one page', async () => {
@@ -141,7 +137,7 @@ describe('the meeting scenes', () => {
     screen.getByRole('heading', { name: 'Decisions' });
     screen.getByRole('heading', { name: 'Actions' });
     screen.getByRole('heading', { name: 'Open questions' });
-    screen.getByText('You asked: Decisions, who owns what, and what is still open');
+    screen.getByText(/You asked: Decisions, who owns what, and what is still open/);
     screen.getByText('Ship the payments-api rollout on Thursday morning.');
     screen.getByText('Confirm the ledger-core numbers');
   });

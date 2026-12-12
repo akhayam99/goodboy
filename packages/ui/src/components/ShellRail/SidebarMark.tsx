@@ -1,4 +1,7 @@
-import { CountBadge } from '../CountBadge';
+import { cn } from '../../cn';
+import { countTextOf } from '../../countTextOf';
+import { ICON_SIZE } from '../../iconSize';
+import { tintClasses } from '../../tint';
 import { StatusDot } from '../StatusDot';
 import type { ShellRailMark } from './shellRailMark';
 
@@ -11,7 +14,37 @@ export const SidebarMark = ({ mark }: Props) => {
     return null;
   }
   if (mark.kind === 'count') {
-    return <CountBadge count={mark.count} tone={mark.tone ?? 'warning'} isAnnounced={false} />;
+    if (mark.count <= 0) {
+      return null;
+    }
+    const tone = mark.tone ?? 'warning';
+    const Icon = mark.icon;
+    if (Icon !== undefined) {
+      return (
+        <span
+          aria-hidden
+          data-count-badge={tone}
+          data-count-chip=""
+          className="inline-flex h-5 shrink-0 items-center gap-0.5 rounded-md border border-border-soft px-1 text-chip tabular-nums text-muted-foreground"
+        >
+          <Icon size={ICON_SIZE.row} aria-hidden />
+          {countTextOf({ count: mark.count })}
+        </span>
+      );
+    }
+    return (
+      <span
+        aria-hidden
+        data-count-badge={tone}
+        className={cn(
+          'inline-flex shrink-0 items-center gap-1 text-chip tabular-nums',
+          tone === 'neutral' ? 'text-muted-foreground' : tintClasses(tone).text,
+        )}
+      >
+        <StatusDot tone={tone} size="sm" />
+        {countTextOf({ count: mark.count })}
+      </span>
+    );
   }
   if (mark.kind === 'dot') {
     return <StatusDot tone="unread" size="sm" className="shrink-0" />;

@@ -78,8 +78,23 @@ const FALLBACK: ModelPrice = CLAUDE_PRICES['claude-sonnet-4-6']!;
 
 const ONE_HOUR_CACHE_WRITE_FACTOR = 2;
 
+const DATE_SUFFIX = /-\d{8}$/;
+
+type KeyParams = {
+  readonly model: string;
+};
+
+const priceKeyOf = ({ model }: KeyParams): string => {
+  const bracket = model.indexOf('[');
+  const bare = (bracket === -1 ? model : model.slice(0, bracket)).trim().toLowerCase();
+  const slash = bare.lastIndexOf('/');
+  const named = (slash === -1 ? bare : bare.slice(slash + 1)).replaceAll('.', '-');
+  const undated = named.replace(DATE_SUFFIX, '');
+  return undated.startsWith('claude-') ? undated : `claude-${undated}`;
+};
+
 export const priceFor = (model: string): ModelPrice => {
-  return CLAUDE_PRICES[model] ?? FALLBACK;
+  return CLAUDE_PRICES[model] ?? CLAUDE_PRICES[priceKeyOf({ model })] ?? FALLBACK;
 };
 
 type Params = {

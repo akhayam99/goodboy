@@ -1,4 +1,5 @@
 import type { ShellRailMark } from '@goodboy/ui';
+import { ArrowDownToLine } from '@goodboy/ui/icons';
 import { needYouWords } from '../../needYouWords';
 import type { RepoEntryFacts } from '../RepoEntry/repoEntryFactsOf';
 
@@ -26,7 +27,13 @@ export const workspaceMarkOf = ({
     };
   }
   if (behind.behindCount > 0) {
-    return { kind: 'count', count: behind.behindCount, tone: 'neutral', name: behind.name };
+    return {
+      kind: 'count',
+      count: behind.behindCount,
+      tone: 'neutral',
+      icon: ArrowDownToLine,
+      name: behind.name,
+    };
   }
   return hasUnreadElsewhere ? UNREAD_MARK : null;
 };

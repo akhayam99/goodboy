@@ -54,7 +54,7 @@ The drawer of a meeting opens with the name of its calendar, then the title larg
 
 ### Before a call
 
-Click a meeting to open it in the drawer beside the week, with its time and its source. The week keeps its first day and its scroll. A narrow page shows fewer days while the drawer is open. The **+N** chip opens the hidden meetings in the same drawer. A click on one replaces the list with that meeting. Esc or Close shuts the drawer and puts focus back on the meeting. Back reopens it. **Open meeting** in the drawer swaps it for the meeting, with Notes, Transcript and Report, and [meetings](meetings.md) says more.
+Click a meeting to open it in the drawer beside the week, with its time and its source. The week keeps its first day and its scroll. A narrow page shows fewer days while the drawer is open. The **+N** chip opens the hidden meetings in the same drawer. A click on one replaces the list with that meeting. Esc or Close shuts the drawer and puts focus back on the meeting. Back reopens it. **Open meeting** in the drawer swaps it for the meeting, with the tabs Report, Notes and Transcript, and [meetings](meetings.md) says more.
 
 **Join call** opens the call in the app that owns the link, and **Copy link** copies it. A link from a host Goodboy doesn't know shows that host first and opens only after one more click.
 
