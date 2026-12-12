@@ -156,11 +156,23 @@ through `buildSessionScripts`, so saved and manifest scripts show together.
 - With no session the menu reads the folder of the workspace terminal
   (`projectAtFolder`, `scanProjectScripts`). **Run** opens a workspace terminal tab
   with the command typed (`startWorkspaceScriptRun`); it records no run, so those
-  rows show no state, port or **Stop**.
+  rows show no state, port or **Stop**. **Run all services** is not offered there
+  (`canRunAll` needs a session): with no run to record, each press would open more
+  tabs and nothing could stop them.
 - The search field filters by name and invocation. Keys: Up and Down move, Enter
   runs, **/** focuses the search, **P** pins, **X** stops, **R** runs. **Run all
   services** starts the services of the group that are not running. **Save a
   command** opens the inline `ScriptEditor`.
+- The **Run a script** action of a worktree names its session and folder
+  (`requestRunMenu({ target })`): it opens the terminal for that worktree and the menu
+  of that terminal opens, never the one of another worktree. The key (⌘⌥S) names no
+  target and opens the menu of the terminal on screen. A request that no terminal
+  served is dropped after `RUN_MENU_PENDING_MS`, so the menu never opens later on its own.
+- A saved command carries a `⋯` (`RunMenuRowMenu`) with **Edit command**, which
+  opens the same editor on its name and body (`saveScript` with its id), and **Delete
+  command**, which asks first. The row leaves the list only after `deleteScript`
+  succeeded; a failure keeps the row and shows a toast with **Retry** that deletes
+  the same command of the same workspace. Manifest scripts have no `⋯`.
 - **Run** goes through `startScriptRun`: it opens a shell in the mount's worktree,
   types the command, and records the run in `recordTerminalScriptRun`. A command
   typed by hand is recorded too (`typedCommandTrackerOf`).

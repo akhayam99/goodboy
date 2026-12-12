@@ -164,6 +164,18 @@ describe('reading the saved overrides', () => {
     expect(parseShortcutOverrides({ raw })).toEqual({ 'lens.plans': 'cmd+alt+shift+KeyJ' });
   });
 
+  it('moves a chord saved for the removed Scripts lens to the Run menu key', () => {
+    const raw = JSON.stringify({ 'lens.scripts': 'cmd+alt+KeyU' });
+
+    expect(parseShortcutOverrides({ raw })).toEqual({ 'terminal.run': 'cmd+alt+KeyU' });
+  });
+
+  it('keeps a chord already saved for the Run menu key over the old one', () => {
+    const raw = JSON.stringify({ 'lens.scripts': 'cmd+alt+KeyU', 'terminal.run': 'cmd+alt+KeyI' });
+
+    expect(parseShortcutOverrides({ raw })).toEqual({ 'terminal.run': 'cmd+alt+KeyI' });
+  });
+
   it('falls back to no overrides on a missing or broken value', () => {
     expect(parseShortcutOverrides({ raw: undefined })).toEqual({});
     expect(parseShortcutOverrides({ raw: '{' })).toEqual({});

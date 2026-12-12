@@ -68,16 +68,15 @@ ended ok and closed with `done`.
    waited while the head moved reads `tree_moved` and runs nothing.
 2. `runAutoChecks` refuses a dirty tree (`tree_dirty`) and runs the scripts one
    by one through the `listChecks` and `runCheck` ports, which reuse the Scripts
-   runner (the runs show on the Scripts page). Exit 0 is `pass`, a positive code
+   runner (the runs show in the Run menu of the terminal). Exit 0 is `pass`, a positive code
    `fail`, a run that could not start `unknown`.
 3. It reads the snapshot again; a different head or any change reads
    `tree_moved` and drops the results.
 
 A script past the timeout is cancelled and reads `timed_out` only once its
 process ended. One still alive 30 seconds after the stop marks its worktree, and
-every check there reads `unknown` until it ends (the user can force it from the
-Scripts page). Runs on one worktree path share a keyed queue, the settle's and
-the rerun's alike.
+every check there reads `unknown` until it ends. Runs on one worktree path share a
+keyed queue, the settle's and the rerun's alike.
 
 **Retry checks** (`rerunChecks`, forwarded to the main window with a 30 minute
 wait) reruns against the recorded `commit`, offered only when `canRerunChecks`

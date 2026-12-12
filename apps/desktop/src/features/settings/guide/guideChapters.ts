@@ -194,7 +194,7 @@ export const GUIDE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Tools rail',
-        desc: "Terminal, Browser, Scripts, Monitoring and Ask, at the right edge of every screen. In a session, all five build the Desk beside the overview, and one folds into a neighboring tab when they don't fit. Each panel head can move it to the bottom, maximize it and close it.",
+        desc: "Terminal, Browser, Monitoring and Ask, at the right edge of every screen. In a session, all four build the Desk beside the overview, and one folds into a neighboring tab when they don't fit. Each panel head can move it to the bottom, maximize it and close it.",
       },
     ],
     links: [],

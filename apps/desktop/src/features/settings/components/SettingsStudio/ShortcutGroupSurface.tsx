@@ -19,7 +19,7 @@ export const ShortcutGroupSurface = ({ domain, query, overrides, recorder }: Pro
     return null;
   }
   return (
-    <Band inset="content" label={entry.label} hint={entry.hint} headingLevel={3}>
+    <Band inset="content" label={entry.label} hint={entry.hint} headingLevel={2}>
       <ul className="flex flex-col gap-tight">
         {rows.map((row) => (
           <li

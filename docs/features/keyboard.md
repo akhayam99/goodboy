@@ -203,7 +203,7 @@ Pin the scripts you use and run them from the terminal.
 - Type to search the name or the command. The arrows move, Enter runs, **/** goes back to the search, **P** pins and **X** stops.
 - A running service shows its port as a link, for example **:5173**. Click it to open the page beside the session, or ⌘-click to open your browser. A service that is not running shows the port its script names.
 - A long list of packages shows the first few open and the rest folded. Click a package to open it. Searching opens them all.
-- After a restart, the top of the menu offers **Start 2 services that were running**, with **Dismiss**. **Run all services** starts every service of the list that is not running. **Save a command** adds one of your own.
+- After a restart, the top of the menu offers **Start 2 services that were running**, with **Dismiss**. **Run all services** shows only in a session, with no search typed and more than one service among the pinned and saved scripts, and starts those that are not running. **Save a command** adds one of your own.
 - With no session, the dock terminal of a workspace folder has the same menu. A script opens a new terminal tab in that folder with the command typed and ready.
 - A script runs in a terminal on the branch you are on, with its output there. A script you type by hand shows in the menu too.
 - A script that ends while you are in another session raises a toast, "Check posting drift failed in ledger-core", with **Open output**.

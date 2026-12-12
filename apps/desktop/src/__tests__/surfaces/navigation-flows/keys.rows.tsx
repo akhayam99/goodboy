@@ -324,6 +324,13 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
     id: 'settings.shortcuts',
     lands: () => heading('Lists'),
   }),
+  pressRow({
+    id: 'help.toggle',
+    note: 'opens the Help panel',
+    lands: async () => {
+      await waitFor(() => expect(screen.getByRole('region', { name: /^Help/ })).toBeDefined());
+    },
+  }),
   keyRow({
     id: 'overlay.close',
     open: async () => {
@@ -2351,6 +2358,10 @@ export const SESSION_KEY_ROWS: ReadonlyArray<Row> = [
             .drawerGrid.columns.flat()
             .map((panel) => panel.kind),
         ).toContain('terminal'),
+      );
+      await waitFor(
+        () => expect(screen.getByRole('dialog', { name: 'Run a script' })).toBeDefined(),
+        WAIT,
       );
     },
   }),

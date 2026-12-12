@@ -248,6 +248,42 @@ describe('the Run menu packages', () => {
   });
 });
 
+describe('Run all services', () => {
+  const seedTwoServices = () => {
+    store.setState({
+      projectScripts: {
+        [harborline.id]: [
+          {
+            id: brandId<ProjectScriptId>({ value: 'saved-api' }),
+            projectId: paymentsApi.id,
+            name: 'dev api',
+            body: 'pnpm dev --filter api',
+            sortOrder: 0,
+            createdAt: brandId<IsoDateTime>({ value: '2026-10-01T09:00:00.000Z' }),
+            updatedAt: brandId<IsoDateTime>({ value: '2026-10-01T09:00:00.000Z' }),
+          },
+        ],
+      },
+    });
+  };
+
+  it('is offered in a session that has more than one service', async () => {
+    seedTwoServices();
+    await openSessionMenu();
+
+    expect(await screen.findByRole('button', { name: 'Run all services' })).toBeDefined();
+  });
+
+  it('is not offered without a session, which records no run to show or stop', async () => {
+    seedTwoServices();
+    await openRunMenu({ sessionId: null, worktreePath: paymentsApi.rootPath });
+    await screen.findAllByRole('option', { name: 'test' });
+
+    screen.getByRole('option', { name: 'dev api' });
+    expect(screen.queryByRole('button', { name: 'Run all services' })).toBeNull();
+  });
+});
+
 describe('the Run menu without a session', () => {
   it('runs a script of the workspace folder in the workspace terminal', async () => {
     await openRunMenu({ sessionId: null, worktreePath: paymentsApi.rootPath });
@@ -262,12 +298,14 @@ describe('the Run menu without a session', () => {
 
   it('draws nothing for a folder that is no project of the workspace', () => {
     render(
-      <TerminalRunMenu
-        sessionId={null}
-        workspaceId={harborline.id}
-        worktreePath="/elsewhere"
-        projectName={paymentsApi.name}
-      />,
+      <ToastProvider>
+        <TerminalRunMenu
+          sessionId={null}
+          workspaceId={harborline.id}
+          worktreePath="/elsewhere"
+          projectName={paymentsApi.name}
+        />
+      </ToastProvider>,
     );
 
     expect(screen.queryByRole('button', { name: 'Run a script' })).toBeNull();

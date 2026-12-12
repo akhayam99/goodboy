@@ -8,7 +8,10 @@ type Params = {
 
 export const shortcutDomainOf = ({ id }: Params): ShortcutDomain => {
   const entry: ShortcutEntry = SHORTCUTS[id];
-  if (id.startsWith('terminal.')) {
+  if (id === 'terminal.run') {
+    return 'everywhere';
+  }
+  if (id.startsWith('terminal.') && entry.scope !== undefined) {
     return 'terminal';
   }
   if (entry.family === 'place-digit') {

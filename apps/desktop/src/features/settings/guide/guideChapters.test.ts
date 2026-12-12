@@ -325,19 +325,12 @@ describe('the shell chapter', () => {
     expect(branchPage).not.toContain('steps into');
   });
 
-  it('names the five tools of the rail at the right edge of every screen', () => {
+  it('names the four tools of the rail at the right edge of every screen', () => {
     const tools = pointOf('shell', 'Tools rail');
-    [
-      'Terminal',
-      'Browser',
-      'Scripts',
-      'Ask',
-      'Monitoring',
-      'right edge',
-      'Desk',
-      'maximize',
-    ].forEach((tool) => expect(tools).toContain(tool));
-    ['Explore', 'Dock'].forEach((gone) => expect(tools).not.toContain(gone));
+    ['Terminal', 'Browser', 'Ask', 'Monitoring', 'right edge', 'Desk', 'maximize'].forEach((tool) =>
+      expect(tools).toContain(tool),
+    );
+    ['Explore', 'Dock', 'Scripts'].forEach((gone) => expect(tools).not.toContain(gone));
   });
 });
 

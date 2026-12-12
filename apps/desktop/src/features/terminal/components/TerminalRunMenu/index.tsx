@@ -17,7 +17,7 @@ import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecover
 import { openWebLink } from '../../../browser/openWebLink';
 import { stopScriptRun } from '../../../scripts/stopScriptRun';
 import type { RunMenuRow } from '../../runMenuGroupsOf';
-import { RUN_MENU_EVENT, consumeRunMenuRequest } from '../../runMenuRequest';
+import { RUN_MENU_EVENT, consumeRunMenuRequest, registerRunMenu } from '../../runMenuRequest';
 import { showTerminalTab } from '../../showTerminalTab';
 import { startScriptRun } from '../../startScriptRun';
 import { startWorkspaceScriptRun } from '../../startWorkspaceScriptRun';
@@ -25,6 +25,7 @@ import { stopTerminalRun } from '../../stopTerminalRun';
 import { RunMenuPanel } from './RunMenuPanel';
 import { SaveCommand } from './SaveCommand';
 import { useRunMenuGroups } from './useRunMenuGroups';
+import { useSavedCommands } from './useSavedCommands';
 
 type RowParams = {
   readonly row: RunMenuRow;
@@ -53,7 +54,8 @@ export const TerminalRunMenu = ({ sessionId, workspaceId, worktreePath, projectN
     openEvent: RUN_MENU_EVENT,
   });
   const [query, setQuery] = useState('');
-  const [isSaving, setIsSaving] = useState(false);
+  const commands = useSavedCommands({ workspaceId });
+  const { stop: stopCommands } = commands;
   const projects = useAppStore((state) => state.projects);
   const toggleScriptPin = useAppStore((state) => state.toggleScriptPin);
   const dismissEndedScripts = useAppStore((state) => state.dismissEndedScripts);
@@ -72,17 +74,19 @@ export const TerminalRunMenu = ({ sessionId, workspaceId, worktreePath, projectN
   );
 
   useEffect(() => {
-    if (consumeRunMenuRequest()) {
+    const unregister = registerRunMenu({ sessionId, worktreePath });
+    if (consumeRunMenuRequest({ sessionId, worktreePath })) {
       dispatchWindowEvent({ name: RUN_MENU_EVENT });
     }
-  }, []);
+    return unregister;
+  }, [sessionId, worktreePath]);
 
   useEffect(() => {
     if (!dropdown.open) {
       setQuery('');
-      setIsSaving(false);
+      stopCommands();
     }
-  }, [dropdown.open]);
+  }, [dropdown.open, stopCommands]);
 
   const runScript = ({ script }: ScriptParams): void => {
     if (group === undefined) {
@@ -206,13 +210,14 @@ export const TerminalRunMenu = ({ sessionId, workspaceId, worktreePath, projectN
         </Button>
       }
     >
-      {isSaving && project !== undefined ? (
+      {commands.draft !== null && project !== undefined ? (
         <div className="p-default">
           <SaveCommand
             workspaceId={workspaceId}
             project={project}
-            onSaved={() => setIsSaving(false)}
-            onCancel={() => setIsSaving(false)}
+            draft={commands.draft}
+            onSaved={commands.stop}
+            onCancel={commands.stop}
           />
         </div>
       ) : (
@@ -223,7 +228,7 @@ export const TerminalRunMenu = ({ sessionId, workspaceId, worktreePath, projectN
           isReading={isReading}
           query={query}
           runningCount={rows.filter((row) => row.lastRun?.glyph === 'running').length}
-          canRunAll={query.trim() === '' && services.length > 1}
+          canRunAll={sessionId !== null && query.trim() === '' && services.length > 1}
           onQueryChange={setQuery}
           onActivate={activate}
           onRun={({ row }) => {
@@ -232,12 +237,14 @@ export const TerminalRunMenu = ({ sessionId, workspaceId, worktreePath, projectN
           }}
           onStop={stop}
           onPin={pin}
+          onEdit={commands.edit}
+          onDelete={commands.remove}
           endedCount={endedServices.length}
           onStartEnded={startEnded}
           onDismissEnded={dismissEnded}
           onOpenPort={openPort}
           onRunAll={runAll}
-          onSave={() => setIsSaving(true)}
+          onSave={commands.startNew}
         />
       )}
     </AnchoredPopover>

@@ -195,8 +195,10 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
     icon: CONCEPT_ICONS.scripts,
     group: 'open',
     when: isOpen,
-    run: () => {
-      requestRunMenu();
+    run: ({ facts }) => {
+      if (facts.worktreePath !== null) {
+        requestRunMenu({ target: { sessionId: facts.sessionId, worktreePath: facts.worktreePath } });
+      }
     },
   },
   {

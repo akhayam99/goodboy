@@ -22,6 +22,8 @@ type Props = {
   readonly onRun: (params: RowParams) => void;
   readonly onStop: (params: RowParams) => void;
   readonly onPin: (params: RowParams) => void;
+  readonly onEdit: (params: RowParams) => void;
+  readonly onDelete: (params: RowParams) => void;
   readonly onOpenPort: (params: PortParams) => void;
 };
 
@@ -35,6 +37,8 @@ export const RunMenuGroupView = ({
   onRun,
   onStop,
   onPin,
+  onEdit,
+  onDelete,
   onOpenPort,
 }: Props) => {
   const Chevron = isCollapsed ? ChevronRight : ChevronDown;
@@ -65,6 +69,8 @@ export const RunMenuGroupView = ({
               onRun={() => onRun({ row })}
               onStop={() => onStop({ row })}
               onPin={() => onPin({ row })}
+              onEdit={() => onEdit({ row })}
+              onDelete={() => onDelete({ row })}
               onOpenPort={(event) => onOpenPort({ row, event })}
             />
           ))}

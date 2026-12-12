@@ -42,7 +42,7 @@ export const AxesSection = ({
 }: Props) => {
   const toggleRowLabel = 'Modes';
   const variantAxis = axes.variant;
-  const effortAxis = visibleEffortOf({ axes });
+  const effortAxis = visibleEffortOf({ axes, activeLevel: effortValue });
   const activeVersion =
     axes.version?.options.find((option) => option.id === axes.version?.activeId)?.label ?? null;
   return (
