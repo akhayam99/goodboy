@@ -11,6 +11,10 @@
   margin-bottom: 16px;
 }
 
+.heroCopy .display {
+  max-width: none;
+}
+
 .heroCopy .lead {
   margin-top: 16px;
   max-width: 620px;

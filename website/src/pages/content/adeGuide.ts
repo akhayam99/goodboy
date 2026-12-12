@@ -33,7 +33,7 @@ export const ADE_GUIDE = {
   updated: '2026-12-06',
   title: 'What is an agentic development environment (ADE)?',
   definition:
-    'An agentic development environment (ADE) is where you run several coding agents at once and stay in charge of the work. Each agent works on its own branch in an isolated copy of the code, shares context with the others and hands you a diff to review before anything merges. An IDE helps you write code, and an ADE helps you direct the agents that write it.',
+    'An agentic development environment (ADE), also called an agent development environment, is where you run several coding agents at once and stay in charge of the work. Each agent works on its own branch in an isolated copy of the code, shares context with the others and hands you a diff to review before anything merges. An IDE helps you write code, and an ADE helps you direct the agents that write it.',
   compare: {
     heading: 'ADE, IDE and terminal agents',
     intro: 'Each row is a question to put to any tool that calls itself an ADE.',
@@ -180,6 +180,12 @@ export const ADE_GUIDE = {
         question: 'Is an ADE the same as an agentic IDE?',
         answer:
           'The names overlap, and no standard says where one ends. Judge the tool by the six questions above and not by its label: parallel runs, isolation, handoff, review, cost control and which agents it runs.',
+      },
+      {
+        question:
+          'Is an agent development environment the same as an agentic development environment?',
+        answer:
+          "Yes. They're two names for the same thing, and both shorten to ADE. It's where you run several coding agents at once and review their work before it merges.",
       },
       {
         question: 'What is the difference between an orchestrator and an ADE?',

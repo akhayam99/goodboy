@@ -127,7 +127,7 @@ export const WORKTREES_GUIDE = {
         'Merges are shared too. Two branches that change the same lines still conflict when they merge, even from separate worktrees.',
       ],
       links: [
-        { label: 'Monitoring', href: `${SITE.doc('workspace')}#ports` },
+        { label: 'Monitoring', href: `${SITE.doc('workspace')}#monitoring` },
         { label: 'Worktree folders', href: `${SITE.doc('storage')}#worktree-folders` },
       ],
     },

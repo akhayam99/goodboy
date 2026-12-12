@@ -478,7 +478,7 @@ Rules that run on every page:
 - Every image that renders has loaded; an image hidden by the theme is skipped.
 - Chapters alternate tones, and no two neighbours share one. Each chapter has
   at most one eyebrow; the tour has none, its tabs do that job. An eyebrow is a `FEATURES.md` group name verbatim, or one of the
-  page eyebrows listed in the script (the hero's "Free agentic development environment, built in public", "Install" and "All features").
+  page eyebrows listed in the script (the hero's "Your subscription, our harness", "Install" and "All features").
 - On `/`, the first heading of each section sits on the shell's left edge,
   within 1 px, unless it is centred. On both pages, a card's title and caption
   share the card's left edge.

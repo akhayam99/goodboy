@@ -6,14 +6,14 @@ import type { Guide } from '../Guide';
 export const PARALLEL_AGENTS_GUIDE = {
   path: SITE.guides.parallel,
   published: '2026-11-25',
-  updated: '2026-12-06',
-  title: 'How to run multiple coding agents in parallel',
+  updated: '2026-12-12',
+  title: 'Parallel coding agents: how to run several at once',
   navLabel: GUIDE_NAV.parallel,
   description:
     'Run multiple coding agents in parallel without collisions: a session for each goal, a git worktree for each branch, and one board for what waits on you.',
   summary: 'One session for each goal, a stage board for all of them and cards that wait on you.',
   definition:
-    'To run multiple coding agents in parallel, give each goal its own agent, branch and folder, and watch all of them on one board. Goodboy runs the coding agents already on your computer, starts a session for each goal, keeps their files apart and puts a card in front of you when an agent needs an answer.',
+    'Parallel coding agents work on several goals at once, each with its own agent, branch and folder, and you watch all of them on one board. Goodboy runs the coding agents already on your computer, starts a session for each goal, keeps their files apart and puts a card in front of you when an agent needs an answer.',
   sections: [
     {
       id: 'three-needs',
@@ -48,7 +48,7 @@ export const PARALLEL_AGENTS_GUIDE = {
         'Cost comes last and builds quietly. Every session has its own limit, and a limit that only warns caps nothing, so choose Pause when you walk away.',
       ],
       links: [
-        { label: 'Monitoring', href: `${SITE.doc('workspace')}#ports` },
+        { label: 'Monitoring', href: `${SITE.doc('workspace')}#monitoring` },
         { label: 'Git worktrees for coding agents', href: SITE.guides.worktrees },
         { label: 'Control coding agent costs', href: SITE.guides.costs },
       ],

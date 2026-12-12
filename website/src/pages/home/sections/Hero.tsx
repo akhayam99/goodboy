@@ -22,18 +22,14 @@ export const Hero = () => {
     <section className="hero" aria-labelledby="hero-title">
       <div className="shell">
         <div className="heroCopy">
-          <Eyebrow
-            text="Free agentic development environment for macOS and Linux"
-            kind="page"
-            className="rise"
-          />
+          <Eyebrow text="Your subscription, our harness" kind="page" className="rise" />
           <h1 id="hero-title" className="display rise" style={rise(1)}>
-            <span className="heroLine">Your subscription</span>{' '}
-            <span className="heroLine">Our harness</span>
+            <span className="heroLine">The agentic development environment</span>{' '}
+            <span className="heroLine">for your coding agents</span>
           </h1>
           <p className="lead rise" style={rise(2)}>
-            Run your coding agents side by side and let Goodboy pick the right model and effort for
-            every step.
+            Free on macOS and Linux. Run them side by side and let Goodboy pick the right model and
+            effort for every step.
           </p>
           <div className="ctaRow onlyFine rise" style={rise(3)}>
             <DownloadLink

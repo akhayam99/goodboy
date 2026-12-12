@@ -123,7 +123,7 @@ export const CLAUDE_SESSIONS_GUIDE = {
           paragraphs: [
             'The Monitoring panel lists every port in use and which process holds it, and warns when a port is also open in another worktree.',
           ],
-          links: [{ label: 'Monitoring', href: `${SITE.doc('workspace')}#ports` }],
+          links: [{ label: 'Monitoring', href: `${SITE.doc('workspace')}#monitoring` }],
         },
         {
           id: 'needs-you',

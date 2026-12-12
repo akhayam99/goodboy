@@ -36,8 +36,12 @@ const COLUMNS: readonly Column[] = [
   {
     title: 'Guides',
     links: [
-      { label: GUIDE_NAV.worktrees, href: SITE.guides.worktrees },
       { label: GUIDE_NAV.parallel, href: SITE.guides.parallel },
+      { label: GUIDE_NAV.worktrees, href: SITE.guides.worktrees },
+      { label: GUIDE_NAV.handoff, href: SITE.guides.handoff },
+      { label: GUIDE_NAV.workflow, href: SITE.guides.workflow },
+      { label: 'Manage agent sessions', href: SITE.guides.sessions },
+      { label: GUIDE_NAV.claudeSessions, href: SITE.guides.claudeSessions },
       { label: GUIDE_NAV.review, href: SITE.guides.review },
       { label: GUIDE_NAV.costs, href: SITE.guides.costs },
       { label: GUIDE_NAV.glossary, href: SITE.guides.glossary },
