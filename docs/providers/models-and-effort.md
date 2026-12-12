@@ -164,6 +164,9 @@ shares the Sol weight and comes first in the array: it is the `mid` tier pick.
   vendor's. Every Haiku 5.5 combo on Cursor needs Max Mode, which Cursor keeps
   only on legacy plans
 - Gemini 4 Carbon carries on Cursor the same post launch rate as on Gemini
+- Claude's `priceFor` reads a short or dressed id (`sonnet-5.5`, a `[1m]` tail, a
+  date tail, an `anthropic/` prefix) as the full `claude-*` key before it falls
+  back to the Sonnet 4.6 rate, so an alias never bills at the wrong model's rate
 
 ### Cache writes
 
