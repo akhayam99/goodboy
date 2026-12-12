@@ -262,6 +262,9 @@ account`
 - A Claude `result` with `is_error: true` is a turn error even when its subtype
   says success (`anthropic-envelope-parser.ts`), so the refusal never clears the
   entry as an accepted run
+- A one-shot call (reports, summaries) reads that error's text from `error`, then a
+  real error subtype, then `result` (`aux-output.ts`), so the user sees the
+  provider's reason and never the word `success`
 
 Cursor is the one CLI that lists the account's models. **Test connection**
 (`provider_test_connection`, `test_connection.rs`) returns the ids of
