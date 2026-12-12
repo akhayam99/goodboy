@@ -220,7 +220,7 @@ describe('keys that submit come from the registry', () => {
 
   it('prints no submit hint by hand', () => {
     const handmade = sources()
-      .filter(([, text]) => /formatCombo\('cmd\+Enter'\)/.test(text))
+      .filter(([, text]) => /formatCombo\(\{ combo: 'cmd\+Enter' \}\)/.test(text))
       .map(([path]) => path);
 
     expect(handmade).toEqual([
