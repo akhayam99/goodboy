@@ -7,7 +7,7 @@ vi.mock('@tauri-apps/api/event', async () =>
 );
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import {
   importStore,
@@ -41,44 +41,57 @@ afterEach(() => {
   cleanup();
 });
 
-type ShowParams = {
-  readonly id?: string;
-};
+const WAIT = { timeout: 15_000 };
 
-const show = async ({ id = 'hero-diff' }: ShowParams = {}) => {
-  const Scene = HERO_SCENES[id];
+const show = () => {
+  const Scene = HERO_SCENES['hero-chat'];
   if (Scene === undefined) {
     throw new Error('Unknown hero scene');
   }
-  render(
+  return render(
     <ToastProvider>
       <Scene />
     </ToastProvider>,
   );
-  return screen.findByRole('region', { name: 'Projects' });
 };
 
 describe('the hero scene', () => {
-  it('registers the diff hero and the live agents hero', () => {
-    expect(Object.keys(HERO_SCENES)).toEqual(['hero-diff', 'hero-browser-pick']);
+  it('registers the one chat hero', () => {
+    expect(Object.keys(HERO_SCENES)).toEqual(['hero-chat']);
   });
 
-  it('opens the Overview with three branches in two projects', async () => {
-    const projects = await show();
+  it('shows the agents card with all three agents done', async () => {
+    const { container } = show();
 
-    expect(within(projects).getByText('hl/fix-duplicate-credit')).toBeInstanceOf(HTMLElement);
-    expect(within(projects).getByText('hl/dedupe-load-test')).toBeInstanceOf(HTMLElement);
-    expect(within(projects).getByText('hl/surface-retry-state')).toBeInstanceOf(HTMLElement);
+    await screen.findByText('3 of 3 done', undefined, WAIT);
+    const rows = Array.from(container.querySelectorAll<HTMLElement>('[data-agents-row]'));
+
+    expect(rows).toHaveLength(3);
+    expect(rows.map((row) => row.getAttribute('data-state'))).toEqual(['done', 'done', 'done']);
+    expect(screen.queryByRole('button', { name: 'Stop run' })).toBeNull();
+    expect(
+      screen.getByText('Rows stream in pages of 5,000. The timing test runs in 6 s.'),
+    ).toBeInstanceOf(HTMLElement);
   });
 
-  it('opens the diff of the file #318 shares with HBL-415 on the right', async () => {
-    await show();
-    const drawer = await screen.findByRole('region', { name: 'postCredit.ts' });
+  it('opens a second session beside the chat on its overview with its goal', async () => {
+    show();
 
-    expect(await within(drawer).findByText('event.processorEventId')).toBeInstanceOf(HTMLElement);
-    expect(storySpies.tauriInvoke).toHaveBeenCalledWith('worktree_diff', {
-      worktreePath: '/w/harborline/payments-api',
-      baseBranch: 'main',
-    });
+    expect(
+      await screen.findByText(
+        'Key every credit on the processor event id, so a retried Northwind webhook posts once.',
+        undefined,
+        WAIT,
+      ),
+    ).toBeInstanceOf(HTMLElement);
+    expect(
+      screen.getByText('Speed up the payout export, with a test and a review.'),
+    ).toBeInstanceOf(HTMLElement);
+  });
+
+  it('names the user at the foot of the sidebar', async () => {
+    show();
+
+    expect(await screen.findByText('Sam Rivera', undefined, WAIT)).toBeInstanceOf(HTMLElement);
   });
 });

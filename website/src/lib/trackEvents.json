@@ -13,8 +13,5 @@
   },
   "copy_install_command": {
     "install_method": ["brew"]
-  },
-  "send_to_computer": {
-    "cta_location": ["hero", "install"]
   }
 }

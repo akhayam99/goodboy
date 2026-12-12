@@ -260,9 +260,9 @@ table row) it has in the area file. Check the page fails when they drift.
 ## Product views
 
 The hero is the one screenshot on the page, a real app capture of the
-`hero-browser-pick` mock scene: the session Overview beside the built-in browser
-picking an element, with a terminal under it, kept
-in `website/public/hero/`. Every other product
+`hero-chat` mock scene: two sessions open side by side, one on its chat with
+the Lead and an agents card with every agent done, the other on its Overview,
+kept in `website/public/hero/`. Every other product
 view is a React mock, built from the same tokens as the page, so it is sharp at
 any zoom and ships no raster file.
 
@@ -286,7 +286,7 @@ any zoom and ships no raster file.
   `<link rel="preload" as="image" fetchpriority="high">` with the `srcset` and
   `sizes` of the `img` from `website/src/lib/HERO_SOURCE.ts`, so the `img`
   reuses the request. The capture is the
-  whole 1680 by 740 px window, so the hero stays inside its 1100 px section budget.
+  whole 1560 by 750 px window, so the hero stays inside its 1100 px section budget.
 - On `/` and `/features` the only other images are brand assets, see
   [docs/brand.md](../docs/brand.md). The `/docs` pages show the guide's own
   screenshots.
@@ -348,9 +348,9 @@ A change to what the site collects changes those two pages in the same commit.
 
 ## Tracking events
 
-Five actions carry an event, and no link text, class or menu is read. The spec is
+Four actions carry an event, and no link text, class or menu is read. The spec is
 `website/src/lib/trackEvents.json`: `download_click` (`platform`, `package`,
-`cta_location`, `app_version`), `star_click`, `demo_click` and `send_to_computer`
+`cta_location`, `app_version`), `star_click` and `demo_click`
 (`cta_location`) and `copy_install_command` (`install_method`). A component
 declares its action with `trackAttributes` from `website/src/lib/trackAttributes.ts`, which writes
 `data-track` and one `data-track-<parameter>` attribute per parameter, and
@@ -368,7 +368,7 @@ without one.
 
 The Tag Manager container (`GTM-5NM3VX7Q`) mirrors the spec with two tags. The
 Google tag loads Google Analytics on every page. One Google Analytics event tag
-fires on one custom event trigger whose regex lists the five event names, sends
+fires on one custom event trigger whose regex lists the four event names, sends
 the `dataLayer` event name as the Google Analytics event name, and maps each
 spec parameter through its own Data Layer Variable (`DLV - <parameter>`). Google
 Analytics holds one event scoped custom dimension per parameter, and
@@ -403,13 +403,8 @@ All in `website/src/components/`, each with its own CSS file.
 - `NavMenu`, the sheet that holds the nav links on a phone.
 - `StarButton`, every GitHub star link to `SITE.repo`, with a star and no
   count. The `ghost` variant says Star on GitHub and sits next to the download in
-  the hero and at the end of a guide. On touch devices the `touch` variant (filled)
-  and the `touchGhost` variant (outlined, under `SendToComputer`) say Save on GitHub.
-- `SendToComputer`, the phone button that sends `SEND_TO_COMPUTER_URL`
-  (`SITE.origin` with a phone share campaign) to the visitor's computer: the
-  share sheet when `navigator.share` exists, else the clipboard
-  (`src/lib/sendLink.ts`). A cancelled share changes nothing; a failed
-  copy shows the link.
+  the hero and at the end of a guide. On touch devices the filled `touch` variant
+  says Save on GitHub and is the one button of the hero and the install block.
 - `BrandIcons`, the provider marks, in their brand colours with the names in
   tier 3. Each hex is sourced and recorded in `brandIcons.source.json`.
 
@@ -426,9 +421,16 @@ links and in the phone sheet alike.
 A touch device is told by pointer, `(hover: none) and (pointer: coarse)`, never
 by width. `.onlyFine` hides an element on touch and `.onlyCoarse` hides it with
 a mouse, both in `src/styles/base.css`. On touch the hero download buttons and the
-install block give way to `SendToComputer` and `StarButton`. A phone has no
+install block give way to one filled `StarButton`, and the hero keeps its
+Explore the features link. A phone has no
 `[data-download]` element, and every button, `.btn` and nav link is 44 px tall
 or more.
+
+Below 600 px the footer stacks Product, Docs and Community in the first column
+and gives Guides the second, and a wrapped footer label keeps a 22 px line. The
+column of a doc, guide or release page (`.prose` in `ContentPage.css`) breaks a
+long token, so the page never scrolls sideways; only a table or a code block
+scrolls inside its own box.
 
 ## Downloads
 
@@ -478,7 +480,7 @@ Rules that run on every page:
 - Every image that renders has loaded; an image hidden by the theme is skipped.
 - Chapters alternate tones, and no two neighbours share one. Each chapter has
   at most one eyebrow; the tour has none, its tabs do that job. An eyebrow is a `FEATURES.md` group name verbatim, or one of the
-  page eyebrows listed in the script (the hero's "Free agentic development environment, built in public", "Install" and "All features").
+  page eyebrows listed in the script (the hero's "Your subscription, our harness", "Install" and "All features").
 - On `/`, the first heading of each section sits on the shell's left edge,
   within 1 px, unless it is centred. On both pages, a card's title and caption
   share the card's left edge.

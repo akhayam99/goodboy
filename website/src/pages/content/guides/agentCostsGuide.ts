@@ -5,105 +5,147 @@ import type { Guide } from '../Guide';
 export const AGENT_COSTS_GUIDE = {
   path: SITE.guides.costs,
   published: '2026-11-25',
-  updated: '2026-12-04',
+  updated: '2026-12-12',
   title: 'How to control the cost of coding agents',
   navLabel: GUIDE_NAV.costs,
   description:
     'Keep coding agent spend under control with a limit on each run and session, a choice between pausing and warning, and a monthly cap on each provider.',
   summary: 'Limits on runs and sessions, pause or warn, and a monthly cap for each provider.',
   definition:
-    'To control what coding agents cost, put a limit on every run and session, a monthly cap on every provider, and watch the spend while the agents work. Goodboy pauses a run at its limit or only warns, as you choose, and warns before a provider reaches its cap.',
+    'To control what coding agents cost, put a limit on every run and session, a monthly cap on every provider, and watch the spend while the agents work.',
   sections: [
     {
-      id: 'three-levels',
-      heading: 'Three places to set a limit',
+      id: 'why-costs-run',
+      heading: 'Why agent costs get away from you',
       paragraphs: [
-        'You can cap spend in three places: one limit for a run, one for a session and one for each provider each month.',
-        'The smallest limit pauses the Lead. If a session limit is lower than the Lead limit, it lowers the Lead limit, and the chip says which one wins.',
+        'An agent spends with every turn, and it keeps going while you sleep. One that loops on a failing test keeps spending until something stops it.',
+        'Running several agents at once multiplies this. The bill grows quietly, and you usually see it only at the end of the month.',
       ],
     },
     {
-      id: 'run-limit',
-      heading: 'Set a limit on a run',
-      paragraphs: [
-        'The start form of a Lead or a preset run has a Limit chip, and One agent has none. Its popover offers $5, $10 and $25 beside the default, plus Other amount and No limit. The run gets exactly the amount the chip shows, and No limit means no limit, even when the workspace has a default.',
-        'You set the default for every new run once per workspace, on the Every run tab of Workflows. A running conversation shows its limit under the title, and you can raise, change or remove it there, with Undo.',
-        'When a Lead reaches its limit, it stops with The run reached its limit and offers Raise limit.',
-      ],
-      links: [
-        { label: 'One start form', href: `${SITE.doc('start')}#one-start-form` },
-        { label: 'Run defaults', href: `${SITE.doc('workflows')}#run-defaults` },
-        { label: 'Limit', href: `${SITE.doc('workflows')}#limit` },
-        { label: 'Lead', href: `${SITE.doc('agents')}#lead` },
+      id: 'three-levels',
+      heading: 'Three places to set a limit',
+      paragraphs: ['Each level catches a different problem, so use all three.'],
+      items: [
+        {
+          id: 'level-run',
+          title: 'A limit on each run',
+          paragraphs: [
+            'It stops one task that goes wrong. This is the limit that protects you overnight.',
+          ],
+          links: [],
+        },
+        {
+          id: 'level-session',
+          title: 'A limit on each session',
+          paragraphs: ['It caps everything spent on one goal, across all the runs it takes.'],
+          links: [],
+        },
+        {
+          id: 'level-month',
+          title: 'A monthly cap on each provider',
+          paragraphs: [
+            'It guards the total on one account. It warns you before the month runs out, but it is too coarse to stop a single run.',
+          ],
+          links: [],
+        },
       ],
     },
     {
       id: 'pause-or-warn',
       heading: 'Pause or warn',
       paragraphs: [
-        'A limit does one of two things, and you choose which. Pause runs stops the run at the limit. Warn only keeps the run going and tells you.',
-        'Only a limit that pauses caps a Lead run of the session. A limit that only warns caps nothing, so choose it on purpose.',
-        'You can enter cents, such as 2.50.',
-      ],
-      links: [{ label: 'Limit', href: `${SITE.doc('workflows')}#limit` }],
-    },
-    {
-      id: 'monthly-cap',
-      heading: 'Cap each provider for the month',
-      paragraphs: [
-        'In Spend, open a provider and enter a monthly cap and the share of it where Goodboy warns you. Past that share, the next turn goes to another provider with room. Spend that reaches the cap counts as over it.',
-        'The month follows your local calendar. A session limit and a workflow limit trip at the same point, and the session warns at 80 percent.',
-      ],
-      links: [
-        {
-          label: 'Monthly cap and budget alert',
-          href: `${SITE.doc('providers')}#monthly-cap-and-budget-alert`,
-        },
-        {
-          label: 'Fallback when a limit is hit',
-          href: `${SITE.doc('providers')}#fallback-when-a-limit-is-hit`,
-        },
-      ],
-    },
-    {
-      id: 'see-spend',
-      heading: 'See the spend while it happens',
-      paragraphs: [
-        'The cost in the top bar opens Spend. Impact shows what Goodboy got done and what it cost over 7 days, 30 days or all time. Agents shows which roles did the work, on which models and at which effort.',
-        'A chip in the top bar shows how much of your Claude and Codex plans is left, as the tighter of the 5-hour window and the week. Copilot bills in premium requests, so its turns show that count instead of a cost.',
-        'The cost on screen is an estimate. Goodboy works it out on your machine from provider prices.',
-      ],
-      links: [
-        { label: 'Impact', href: `${SITE.doc('providers')}#impact` },
-        {
-          label: 'Usage limits chip',
-          href: `${SITE.doc('providers')}#usage-limits-chip`,
-        },
+        'A limit does one of two things when it is reached. It pauses the work, or it only warns you and lets the work go on.',
+        "A limit that only warns caps nothing. Use it on purpose, for work you're watching, and choose pause for anything you leave alone.",
       ],
     },
     {
       id: 'monthly-cap-runaway',
       heading: "Why a monthly cap doesn't stop a runaway session",
       paragraphs: [
-        "A monthly cap is a total. It counts spend after it happens, so one session that loops can use a large part of the month before the cap warns you. A cap on a provider also can't tell one runaway from many fine sessions on the same account.",
-        "In Goodboy the monthly cap warns you at the share you set, and past that share the next turn goes to another provider with room. It guards the month, but it doesn't stop a single run.",
-        'To stop a run, set the limit on the run or the session to Pause runs. A limit that only warns keeps the run going and caps nothing. A workspace that never set a limit starts every new Lead or preset run on $5 and pauses there. One agent starts with no limit, so set one yourself or use a Lead before you leave.',
+        'A monthly cap is a total that counts spend after it happens. One session that loops can use a large part of the month before the cap warns you.',
+        "A cap on a provider also can't tell one runaway from many healthy sessions on the same account. To stop a run, put a limit that pauses on the run itself.",
       ],
-      links: [
-        { label: 'Limit', href: `${SITE.doc('workflows')}#limit` },
+    },
+    {
+      id: 'before-you-leave',
+      heading: 'Before you leave agents running',
+      paragraphs: ['Run through this list with any agent and any provider.'],
+      steps: [
+        { text: 'Set a limit on each run that pauses the work when it is reached.' },
+        { text: 'Set a limit on the session if the goal will take several runs.' },
+        { text: 'Check that each provider has a monthly cap with a warning below it.' },
         {
-          label: 'Monthly cap and budget alert',
-          href: `${SITE.doc('providers')}#monthly-cap-and-budget-alert`,
+          text: 'Look at the spend so far. If one run already spent more than the task is worth, stop it now.',
         },
       ],
     },
     {
-      id: 'runaways',
-      heading: 'Catch a run that goes in circles',
+      id: 'in-goodboy',
+      heading: 'How Goodboy keeps the spend bounded',
       paragraphs: [
-        'A few health checks stop a Lead, and each one says why on the page. One of them stops the Lead when agents come back to it six times in 30 minutes with no limit set.',
+        'Goodboy runs the agents you already pay for, so the bill stays with each provider. The limits below are yours, set inside the app.',
       ],
-      links: [{ label: 'Lead', href: `${SITE.doc('agents')}#lead` }],
+      items: [
+        {
+          id: 'run-limit',
+          title: 'A Limit chip on every run',
+          paragraphs: [
+            'The start form of a Lead or a preset run has a Limit chip with $5, $10 and $25 beside the default, plus Other amount and No limit. The run gets exactly the amount the chip shows. A workspace that never set a default starts every run on $5 and pauses there.',
+            'You set the default once per workspace in Workflows › Every run. A running conversation shows its limit under the title, where you can raise, change or remove it, with Undo.',
+          ],
+          links: [
+            { label: 'One start form', href: `${SITE.doc('start')}#one-start-form` },
+            { label: 'Run defaults', href: `${SITE.doc('workflows')}#run-defaults` },
+            { label: 'Limit', href: `${SITE.doc('workflows')}#limit` },
+          ],
+        },
+        {
+          id: 'pause-runs',
+          title: 'Pause runs or Warn only',
+          paragraphs: [
+            'Pause runs stops the run at the limit and offers Raise limit. Warn only keeps it going and tells you. The smallest limit wins: a session limit below the Lead limit lowers it, and the chip says which one applies.',
+          ],
+          links: [{ label: 'Lead', href: `${SITE.doc('agents')}#lead` }],
+        },
+        {
+          id: 'monthly-cap',
+          title: 'A monthly cap with a fallback',
+          paragraphs: [
+            'In Spend, open a provider and enter a monthly cap and the share of it where you want a warning. Past that share, the next turn goes to another provider with room. The month follows your local calendar.',
+          ],
+          links: [
+            {
+              label: 'Monthly cap and budget alert',
+              href: `${SITE.doc('providers')}#monthly-cap-and-budget-alert`,
+            },
+            {
+              label: 'Fallback when a limit is hit',
+              href: `${SITE.doc('providers')}#fallback-when-a-limit-is-hit`,
+            },
+          ],
+        },
+        {
+          id: 'see-spend',
+          title: 'The spend while it happens',
+          paragraphs: [
+            'The cost in the top bar opens Spend. Impact shows what got done and what it cost, and Agents shows which roles did the work on which models. A chip shows how much of your Claude and Codex plans is left, and Copilot turns show premium requests instead of a cost.',
+            'Every cost is an estimate, worked out on your machine from provider prices.',
+          ],
+          links: [
+            { label: 'Impact', href: `${SITE.doc('providers')}#impact` },
+            { label: 'Usage limits chip', href: `${SITE.doc('providers')}#usage-limits-chip` },
+          ],
+        },
+        {
+          id: 'runaways',
+          title: 'A stop for runs that go in circles',
+          paragraphs: [
+            'A few health checks stop a Lead and say why on the page. One stops it when agents come back to it six times in 30 minutes with no limit set.',
+          ],
+          links: [{ label: 'Lead', href: `${SITE.doc('agents')}#lead` }],
+        },
+      ],
     },
   ],
   faq: {
@@ -112,7 +154,7 @@ export const AGENT_COSTS_GUIDE = {
       {
         question: 'How do I stop a coding agent that loops overnight?',
         answer:
-          'Before you leave, set a limit on the run and choose Pause runs, so the run stops at the limit. A run that stops at its limit offers Raise limit. With no limit, a Lead stops when agents come back to it six times in 30 minutes, and that stop offers Retry. Either way the session shows Needs you in the morning.',
+          'Set a limit on the run that pauses it before you leave. In Goodboy a paused run offers Raise limit, and the session shows Needs you in the morning.',
       },
       {
         question: 'What happens when a run reaches its limit?',
@@ -122,7 +164,7 @@ export const AGENT_COSTS_GUIDE = {
       {
         question: 'Does Goodboy bill me for the agents?',
         answer:
-          'No. Goodboy runs the agents you already pay for, so the bill stays with each provider. The limits and caps here are yours, set inside Goodboy.',
+          'No. Goodboy runs the agents you already pay for, so the bill stays with each provider.',
       },
       {
         question: 'Is the cost on screen exact?',

@@ -33,7 +33,7 @@ export const STATIC_PAGES = {
     path: SITE.ade,
     title: guideTitle({ title: ADE_GUIDE.title }),
     description:
-      'What an agentic development environment (ADE) is, how it differs from an IDE or a terminal agent, what it has to do, and how Goodboy does each part.',
+      'What an agentic development environment (ADE) is, why some call it an agent development environment, how it differs from an IDE and what it has to do.',
     ogType: 'article',
     kind: 'guide',
     crumbs: [HOME, { name: 'Agentic development environment', path: SITE.ade }],

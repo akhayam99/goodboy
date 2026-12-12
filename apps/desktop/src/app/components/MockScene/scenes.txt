@@ -404,8 +404,7 @@ header-artifact-details
 header-branch-push-confirm
 header-overview-overflow
 header-scripts
-hero-browser-pick
-hero-diff
+hero-chat
 home-busy
 home-busy-light
 home-next-up

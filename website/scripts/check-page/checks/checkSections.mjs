@@ -1,5 +1,5 @@
 const PAGE_EYEBROWS = [
-  'Free agentic development environment for macOS and Linux',
+  'Your subscription, our harness',
   'Install',
   'All features',
 ];

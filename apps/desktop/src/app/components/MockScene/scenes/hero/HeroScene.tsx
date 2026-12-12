@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { SessionWorkspace } from '../../../../../features/session/components/SessionWorkspace';
 import { useAppStore } from '../../../../../store';
 import { sessionById } from '../../../../../store/slices/sessions/sessionIndex';
 import { ShellFrame } from '../shellChrome';
+import { SceneMainRegion } from '../surfaces/stage-split/SceneMainRegion';
 import { HERO_SESSION_ID, seedHero } from './heroSeed';
 
 export const HeroScene = () => {
@@ -15,15 +15,5 @@ export const HeroScene = () => {
   if (!isReady || session === null) {
     return null;
   }
-  return (
-    <ShellFrame
-      session={session}
-      hasOwnTrail
-      main={
-        <div className="relative h-full w-full">
-          <SessionWorkspace session={session} />
-        </div>
-      }
-    />
-  );
+  return <ShellFrame session={session} hasOwnFrame main={<SceneMainRegion />} />;
 };

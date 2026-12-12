@@ -4,7 +4,6 @@ import { DownloadLink } from '../../../components/DownloadLink';
 import { Eyebrow } from '../../../components/Eyebrow';
 import { HeroShot } from '../../../components/HeroShot';
 import { ProviderLine } from '../../../components/ProviderLine';
-import { SendToComputer } from '../../../components/SendToComputer';
 import { StarButton } from '../../../components/StarButton';
 import { useDownloads } from '../../../hooks/useDownloads';
 import { SITE } from '../../../lib/site';
@@ -22,18 +21,14 @@ export const Hero = () => {
     <section className="hero" aria-labelledby="hero-title">
       <div className="shell">
         <div className="heroCopy">
-          <Eyebrow
-            text="Free agentic development environment for macOS and Linux"
-            kind="page"
-            className="rise"
-          />
+          <Eyebrow text="Your subscription, our harness" kind="page" className="rise" />
           <h1 id="hero-title" className="display rise" style={rise(1)}>
-            <span className="heroLine">Your subscription</span>{' '}
-            <span className="heroLine">Our harness</span>
+            <span className="heroLine">The agentic development environment</span>{' '}
+            <span className="heroLine">for your coding agents</span>
           </h1>
           <p className="lead rise" style={rise(2)}>
-            Run your coding agents side by side and let Goodboy pick the right model and effort for
-            every step.
+            Run them side by side and let Goodboy pick the right model and effort for every step.
+            Free on macOS and Linux.
           </p>
           <div className="ctaRow onlyFine rise" style={rise(3)}>
             <DownloadLink
@@ -59,8 +54,7 @@ export const Hero = () => {
             ) : null}
           </div>
           <div className="ctaRow onlyCoarse rise" style={rise(3)}>
-            <SendToComputer location="hero" />
-            <StarButton location="hero" variant="touchGhost" />
+            <StarButton location="hero" variant="touch" />
             <a className="heroFeatures" href={SITE.features}>
               Explore the features
               <span aria-hidden="true">→</span>
