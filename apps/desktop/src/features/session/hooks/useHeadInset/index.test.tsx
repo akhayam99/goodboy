@@ -70,6 +70,20 @@ describe('useHeadInset', () => {
     expect(column?.style.getPropertyValue(HEAD_INSET_VAR)).toBe('128px');
   });
 
+  it('follows a change inside the head before any observer callback, in the same task', async () => {
+    vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+    sizeHead({ px: 92 });
+    const { container } = renderFrame();
+    const head = container.querySelector('[data-session-head-band]');
+    const column = head?.parentElement ?? null;
+
+    sizeHead({ px: 208 });
+    head?.appendChild(document.createElement('div'));
+    await Promise.resolve();
+
+    expect(column?.style.getPropertyValue(HEAD_INSET_VAR)).toBe('208px');
+  });
+
   it('puts the page under the head, never the head under itself', () => {
     vi.stubGlobal('ResizeObserver', FakeResizeObserver);
     renderFrame();

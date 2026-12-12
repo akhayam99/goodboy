@@ -327,7 +327,8 @@ slot on its left (`data-session-lead`), which holds the file list of the branch 
 fills the slots: `HeadSlotsGate` gives a kept lens layer that is hidden (under an agent page, or
 an earlier tab) no slot, so a run page under a step page never adds its name or controls. The head sits above
 the page (`data-session-head-band`, `z-40`), and `useHeadInset` writes its height as
-`--head-inset` on the column; the page's outermost `RevealPane` (it reads
+`--head-inset` on the column, on mount, on every change inside the head (a mutation observer, so a
+banner that arrives lays out with its inset in the same frame) and on every resize; the page's outermost `RevealPane` (it reads
 `UnderHeadContext`, which it clears for everything inside it) reaches up by that inset
 (`relative`, `-top` and a height of 100% plus the inset, the same reach-under a
 `ScrollFade` uses, never a margin) and its `RevealRegion` pads the pinned overlay by it, so
