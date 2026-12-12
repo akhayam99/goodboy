@@ -35,5 +35,9 @@ describe('provider presets', () => {
     expect(junie?.command).toBe('junie');
     expect(junie?.argsText).toBe('--acp true');
     expect(junie?.sourceUrl).toBe('https://junie.jetbrains.com/docs/junie-cli-acp.html');
+    expect(junie?.installCommand).toBe('curl -fsSL https://junie.jetbrains.com/install.sh | bash');
+    expect(junie?.signInStep).toBe(
+      'junie in a terminal and choose Continue with JetBrains account',
+    );
   });
 });

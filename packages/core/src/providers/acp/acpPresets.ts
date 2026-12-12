@@ -68,8 +68,8 @@ export const ACP_PRESETS: ReadonlyArray<AcpPreset> = [
     name: 'Junie',
     command: 'junie',
     argsText: '--acp true',
-    installCommand: null,
-    signInStep: null,
+    installCommand: 'curl -fsSL https://junie.jetbrains.com/install.sh | bash',
+    signInStep: 'junie in a terminal and choose Continue with JetBrains account',
     sourceUrl: 'https://junie.jetbrains.com/docs/junie-cli-acp.html',
   },
 ];

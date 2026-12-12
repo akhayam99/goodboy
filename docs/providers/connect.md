@@ -143,7 +143,7 @@ Grok Build is off for Auto until you turn it on in **Provider order**.
 
 ## Junie, Qwen Code, Kiro and Mistral Vibe
 
-These are agents you run, so the steps above apply. **Add Junie** fills in `junie` with `--acp true`, **Add Qwen Code** `qwen --acp`, **Add Kiro** `kiro-cli acp` and **Add Mistral Vibe** `vibe-acp`. Install and sign in to each in its own tool first. Qwen Code installs with `npm install -g @qwen-code/qwen-code`, and Kiro signs in with `kiro-cli login`. Each picks its own model; Goodboy does not list its models.
+These are agents you run, so the steps above apply. **Add Junie** fills in `junie` with `--acp true`, **Add Qwen Code** `qwen --acp`, **Add Kiro** `kiro-cli acp` and **Add Mistral Vibe** `vibe-acp`. Install and sign in to each in its own tool first. Junie installs with `curl -fsSL https://junie.jetbrains.com/install.sh | bash` and signs in from `junie`, with **Continue with JetBrains account**. Qwen Code installs with `npm install -g @qwen-code/qwen-code`, and Kiro signs in with `kiro-cli login`. Each picks its own model; Goodboy does not list its models.
 
 ## Preset sources
 

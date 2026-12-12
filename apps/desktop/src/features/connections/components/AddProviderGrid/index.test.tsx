@@ -306,7 +306,9 @@ describe('Add a provider, tiles', () => {
     );
     answer = { kind: 'notFound' };
     await userEvent.click(screen.getByRole('button', { name: 'Check connection' }));
-    await screen.findByText(/Junie isn't installed on this Mac. Install it, then try again/);
+    await screen.findByText(
+      "Junie isn't installed on this Mac. Install it with curl -fsSL https://junie.jetbrains.com/install.sh | bash, then try again. Nothing was saved.",
+    );
     expect(await listAcpAgents({ db: storySqlite() })).toEqual([]);
   });
 
