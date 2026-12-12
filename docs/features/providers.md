@@ -89,7 +89,7 @@ Pick a model with the reason next to it. The picker leads with **Auto** and what
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-model-picker-light.webp" alt="The model picker open: Auto with what it resolves to now, then Provider icons, Model chips Haiku, Sonnet, Opus and Fable, Version 4.6, 5 and 5.5, and Effort from Low to Max">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.58.0</sub>
 
 ### Impact
 

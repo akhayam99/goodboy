@@ -190,7 +190,7 @@ On a Mac the menu bar carries the same keys.
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/keyboard-shortcuts-light.webp" alt="The Keyboard shortcuts page in Settings, every shortcut in the groups General, Workspaces, Views and Lists, with Search or run on ⌘K, Find on ⌘F, Search everything on ⌘⇧F and a ⌘⌥ key for each view from Overview to Pull request">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.58.0</sub>
 
 ### Run a script
 

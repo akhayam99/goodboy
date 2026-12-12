@@ -4,8 +4,8 @@
     "recipe": "--scene 'features-composer-menu&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/agents-transcript": {
-    "version": "0.40.1",
-    "recipe": "--scene 'c06-agent-transcript&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "version": "0.58.0",
+    "recipe": "--scene 'c06-agent-transcript&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00 --wait 30000"
   },
   "features/agents-what-received": {
     "version": "0.40.1",
@@ -104,8 +104,8 @@
     "recipe": "--scene 'brand-slack&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/keyboard-shortcuts": {
-    "version": "0.40.1",
-    "recipe": "--scene 'settings-app&section=shortcuts&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "version": "0.58.0",
+    "recipe": "--scene 'settings-app&section=shortcuts&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00 --wait 30000"
   },
   "features/overview-activity": {
     "version": "0.40.1",
@@ -128,8 +128,8 @@
     "recipe": "--scene 'shell&brand=1' --hover 'button[aria-label*=\"Claude\"]' --window 1680x300 --clip 1318,0,362,204 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/providers-model-picker": {
-    "version": "0.40.1",
-    "recipe": "--scene 'settings-providers&brand=1' --click Auto --window 1280x700 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "version": "0.58.0",
+    "recipe": "--scene 'settings-providers&brand=1' --click Auto --window 1280x700 --wait 8000 --frozen-at 2026-11-05T16:00:00 --wait 30000"
   },
   "features/providers-monthly-cap": {
     "version": "0.40.1",
@@ -204,8 +204,8 @@
     "recipe": "--scene 'settings-workspace&section=profile&brand=1' --window 1280x700 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/setup-agents": {
-    "version": "0.40.1",
-    "recipe": "--scene 'onboarding&step=agents&brand=1' --window 1280x780 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "version": "0.58.0",
+    "recipe": "--scene 'onboarding&step=agents&brand=1' --window 1280x780 --wait 8000 --frozen-at 2026-11-05T16:00:00 --wait 30000"
   },
   "features/setup-cli-update": {
     "version": "0.40.1",
@@ -224,8 +224,8 @@
     "recipe": "--scene 'settings-providers&provider=codex&brand=1' --click 'What works with' --hover nav --clip 180,749,986,276 --window 1280x1100 --frozen-at 2026-11-05T16:00:00 --wait 8000"
   },
   "features/setup-provider-page": {
-    "version": "0.40.1",
-    "recipe": "--scene 'settings-providers&provider=anthropic&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "version": "0.58.0",
+    "recipe": "--scene 'settings-providers&provider=anthropic&brand=1' --window 1280x800 --wait 8000 --frozen-at 2026-11-05T16:00:00 --wait 30000"
   },
   "features/setup-workspace": {
     "version": "0.40.1",
