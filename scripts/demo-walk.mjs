@@ -13,7 +13,8 @@ const ADVANCE_WAIT_MS = 10_000;
 const EVALUATE_WAIT_MS = 15_000;
 const SETTLE_WAIT_MS = 12_000;
 const ANCHOR_FALLBACK_MS = 3_000;
-const BRIEF_WAIT_MS = 20_000;
+const BRIEF_WAIT_MS = 6_000;
+const BRIEF_POLL_MS = 40;
 const BRIEF_STEP = 'bring-start';
 const STORY_CONTENT_MODULE = '/src/app/components/MockScene/scenes/story/storyContent.ts';
 const LOAD_ATTEMPTS = 4;
@@ -104,8 +105,7 @@ const stateSource = `(() => {
   const stage = document.querySelector('[data-testid=demo-stage]');
   const stageBox = stage === null ? null : stage.getBoundingClientRect();
   const guideLayers = stage === null ? [] : [...stage.children].filter((child) => child.tagName !== 'IFRAME' && child.dataset.testid !== 'demo-coach-mark' && child.dataset.testid !== 'demo-stage-loading').map((child) => child.dataset.testid ?? child.tagName.toLowerCase()).concat(coach === null ? [] : [...coach.children].filter((child) => !child.classList.contains('ring-2')).map((child) => child.dataset.testid ?? child.tagName.toLowerCase()));
-  const offerButton = callout === null ? null : callout.querySelector('button:not([aria-label])');
-  const offerBox = offerButton === null ? null : offerButton.getBoundingClientRect();
+  const ticks = [...document.querySelectorAll('nav[aria-label="Playground groups"] button')].map((item) => ({ label: item.textContent.trim(), isCurrent: item.dataset.selected === 'true', access: item.dataset.access ?? null }));
   const frame = [...document.querySelectorAll('iframe')].find((item) => item.dataset.shown === 'true' && item.title === 'Goodboy app') ?? null;
   const frameBox = frame === null ? null : frame.getBoundingClientRect();
   const scale = frame === null || frame.offsetWidth === 0 ? 1 : frameBox.width / frame.offsetWidth;
@@ -117,8 +117,7 @@ const stateSource = `(() => {
     hash: location.hash,
     header: document.querySelector('[data-testid=demo-instruction]')?.textContent ?? null,
     coachCopy: callout?.querySelector('p')?.textContent ?? null,
-    coachTitle: callout?.querySelectorAll('p')[1]?.textContent ?? null,
-    offerButton: offerBox === null ? null : rectOf(offerBox),
+    ticks,
     stage: rectOf(stageBox),
     guideLayers,
     ring: ring === null ? null : rectOf(ring.getBoundingClientRect()),
@@ -186,6 +185,35 @@ const briefTextSource = `(() => {
   return field === null ? null : field.value;
 })()`;
 
+const perfInstallSource = `(() => {
+  try {
+    const top = window.top;
+    top.__walkPerf = top.__walkPerf || { shift: 0, longs: [] };
+    const watch = (type, onEntry) => {
+      try {
+        new PerformanceObserver((list) => list.getEntries().forEach(onEntry)).observe({ type, buffered: true });
+      } catch {}
+    };
+    watch('layout-shift', (entry) => {
+      if (entry.hadRecentInput !== true) {
+        top.__walkPerf.shift += entry.value;
+      }
+    });
+    watch('longtask', (entry) => top.__walkPerf.longs.push(Math.round(entry.duration)));
+  } catch {}
+})();`;
+
+const perfTakeSource = `(() => {
+  const perf = window.__walkPerf;
+  if (perf === undefined) {
+    return null;
+  }
+  const taken = { shift: Math.round(perf.shift * 1000) / 1000, longTaskMs: Math.max(0, ...perf.longs) };
+  perf.shift = 0;
+  perf.longs = [];
+  return taken;
+})()`;
+
 const showControlSource = `(() => {
   const button = [...document.querySelectorAll('[data-testid=demo-dock] button')].find((item) => item.textContent.includes('Show control'));
   if (button === undefined) {
@@ -237,7 +265,7 @@ const createPage = ({ send }) => {
       if ((await evaluate({ expression: briefTextSource })) === brief) {
         return true;
       }
-      await sleep(100);
+      await sleep(BRIEF_POLL_MS);
     }
     return false;
   };
@@ -258,18 +286,10 @@ const createPage = ({ send }) => {
         await sleep(100);
         continue;
       }
-      const { ring, offerButton } = state;
+      const { ring } = state;
       const center = { x: ring.x + ring.w / 2, y: ring.y + ring.h / 2 };
       const isStill = sameRing({ left: previous, right: ring });
       previous = ring;
-      if (hint.offer !== null) {
-        latest = { state, target: null, click: null, isSettled: false };
-        if (isStill && offerButton !== null) {
-          return { ...latest, isSettled: true };
-        }
-        await sleep(150);
-        continue;
-      }
       const target = await evaluate({ expression: targetSource(center) });
       latest = { state, target, click: null, isSettled: false };
       if (isStill && target?.isControl === true && target.isDisabled === false) {
@@ -298,10 +318,9 @@ const createPage = ({ send }) => {
 
 const walkStep = async ({ page, chapter, hint, index, shoot, brief }) => {
   const entry = { group: chapter.title, id: hint.id, copy: hint.copy };
+  await page.evaluate({ expression: perfTakeSource });
   const isShown = ({ state }) =>
-    (hint.offer === null ? state.coachCopy === hint.copy : state.coachTitle === hint.offer.title) &&
-    state.ring !== null &&
-    state.callout !== null;
+    state.coachCopy === hint.copy && state.ring !== null && state.callout !== null;
   let shown = await page.waitFor({ isDone: isShown, ms: COACH_WAIT_MS });
   if (shown.ms < 0 && shown.state?.slot) {
     const slot = await page.evaluate({ expression: showControlSource });
@@ -317,9 +336,6 @@ const walkStep = async ({ page, chapter, hint, index, shoot, brief }) => {
     return { ...entry, problem: 'coach never showed' };
   }
   await sleep(500);
-  if (hint.id === BRIEF_STEP) {
-    entry.hasBrief = await page.waitForBrief({ brief });
-  }
   const settled = await page.settle({ hint, isShown });
   entry.isSettled = settled.isSettled;
   entry.usedFallback = settled.click !== null;
@@ -328,13 +344,13 @@ const walkStep = async ({ page, chapter, hint, index, shoot, brief }) => {
   entry.target = settled.target;
   entry.guideLayers = settled.state.guideLayers;
   entry.dockCoversApp =
-    settled.state.stage !== null && callout !== null && isMeeting({ left: callout, right: settled.state.stage });
+    settled.state.stage !== null &&
+    callout !== null &&
+    isMeeting({ left: callout, right: settled.state.stage });
   await shoot({ kind: 'coach' });
-  if (hint.offer !== null && settled.state.offerButton !== null) {
-    const { x, y, w, h } = settled.state.offerButton;
-    await page.click({ x: x + w / 2, y: y + h / 2 });
-  } else {
-    await page.click(settled.click ?? center);
+  await page.click(settled.click ?? center);
+  if (hint.id === BRIEF_STEP) {
+    entry.hasBrief = await page.waitForBrief({ brief });
   }
   const isLast = index === chapter.hints.length - 1;
   const result = hint.result.replace(/\*\*/g, '');
@@ -346,6 +362,9 @@ const walkStep = async ({ page, chapter, hint, index, shoot, brief }) => {
   entry.resultMs = done.ms;
   entry.headerAfter = done.state?.header ?? null;
   await sleep(300);
+  const perf = await page.evaluate({ expression: perfTakeSource });
+  entry.layoutShift = perf?.shift ?? 0;
+  entry.longTaskMs = perf?.longTaskMs ?? 0;
   await shoot({ kind: 'result' });
   if (isLast) {
     const moved = await page.waitFor({
@@ -377,6 +396,7 @@ const main = async () => {
   const { send, errors } = chrome;
   await send('Runtime.enable');
   await send('Page.enable');
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: perfInstallSource });
   await send('Emulation.setDeviceMetricsOverride', {
     width,
     height,
@@ -389,7 +409,7 @@ const main = async () => {
     await send('Page.navigate', { url: `${base}/?scene=demo&theme=${theme}` });
     await sleep(4000);
     chapters = await page.evaluate({
-      expression: `import('${CHAPTERS_MODULE}').then((module) => module.DEMO_CHAPTERS.map((chapter) => ({ id: chapter.id, title: chapter.title, hints: chapter.hints.map((hint) => ({ id: hint.id, copy: hint.copy, result: hint.result, offer: hint.offer === undefined ? null : { title: hint.offer.title, label: hint.offer.label } })) })))`,
+      expression: `import('${CHAPTERS_MODULE}').then((module) => module.DEMO_CHAPTERS.map((chapter) => ({ id: chapter.id, title: chapter.title, hints: chapter.hints.map((hint) => ({ id: hint.id, copy: hint.copy, result: hint.result })) })))`,
     });
   }
   if (!Array.isArray(chapters)) {
