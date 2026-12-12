@@ -15,6 +15,7 @@ import { placeFloating, type FloatingCoords, type FloatingSide } from '../placeF
 import { glyphsOfShortcut } from '../shortcutGlyphs';
 import { TooltipTriggerContext } from '../tooltipTriggerContext';
 import { useTooltipDelay } from '../useTooltipDelay';
+import { tooltipFocusMute } from '../tooltipFocusMute';
 import { useTooltipQuiet } from '../useTooltipQuiet';
 import { TooltipBubble } from './TooltipBubble';
 
@@ -144,7 +145,7 @@ export const Tooltip = ({
   };
 
   const focus = (target: EventTarget) => {
-    if (isRestRequired) {
+    if (isRestRequired || tooltipFocusMute.isMuted()) {
       return;
     }
     if (isPointerDownRef.current) {

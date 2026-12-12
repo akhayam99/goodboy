@@ -386,6 +386,24 @@ describe('Tooltip, dismissal and suppression', () => {
     expect(screen.queryByRole('tooltip')).toBeNull();
   });
 
+  it('still opens on a pointer that arrives while focus tooltips are muted', () => {
+    vi.useFakeTimers();
+    render(
+      <Tooltip content="tip">
+        <button type="button">btn</button>
+      </Tooltip>,
+    );
+
+    vi.setSystemTime(0);
+    tooltipFocusMute.mute();
+    fireEvent.mouseEnter(screen.getByRole('button'));
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+
+    expect(screen.getByRole('tooltip')).toBeTruthy();
+  });
+
   it('opens with no delay when another tooltip closed less than 300ms ago', () => {
     vi.useFakeTimers();
     render(

@@ -9,7 +9,7 @@ export type ShortcutDomainEntry = {
 
 export const SHORTCUT_DOMAINS: ReadonlyArray<ShortcutDomainEntry> = [
   { domain: 'everywhere', label: 'Everywhere', hint: 'Works on every page' },
-  { domain: 'pages', label: 'Go to a page', hint: 'Hold Control and press a number' },
+  { domain: 'pages', label: 'Go to a page', hint: 'One key for each page' },
   { domain: 'sessions', label: 'Sessions', hint: 'On a session' },
   { domain: 'lists', label: 'Lists', hint: 'In a list or the calendar' },
   { domain: 'terminal', label: 'Terminal', hint: 'When the terminal has focus' },
