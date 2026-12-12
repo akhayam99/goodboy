@@ -12,7 +12,7 @@ Click the logos to open **Providers**, which lists each provider with its window
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-limits-chip-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-limits-chip-light.webp" width="442" alt="The top bar with the Claude limits chip at 100% and its card open: Claude max, Claude is out. Back today 18:20, 5-hour window 100% used, Weekly 84% used, and Updated 2m ago. Click for details">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-limits-chip-light.webp" width="442" alt="The top bar with the Claude provider ring full and the Providers card open: Claude max, Claude is out. Back today 18:20, 5-hour window 100% used, Weekly 84% used, and Updated 2m ago. Click for details">
 </picture>
 
 <sub>Screenshot from Goodboy 0.40.1</sub>

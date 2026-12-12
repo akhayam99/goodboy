@@ -305,7 +305,7 @@ A danger zone takes `danger` (`TriangleAlert`).
 | `openExternal` | `SquareArrowOutUpRight` | neutral | Open on the code host                                                               |
 | `terminal`     | `SquareTerminal`        | neutral | Open a terminal                                                                     |
 | `editor`       | `SquareCode`            | neutral | Open in editor                                                                      |
-| `scripts`      | `ListVideo`             | info    | Open scripts                                                                        |
+| `scripts`      | `ListVideo`             | info    | Run a script                                                                        |
 | `more`         | `Ellipsis`              | neutral | Overflow menu trigger, the only overflow glyph (28 square in a header, 24 in a row) |
 | `search`       | `SearchX`               | info    | Empty search result                                                                 |
 | `addComment`   | `MessageSquarePlus`     | info    | Start a comment on a plan, a diff or a pull request                                 |

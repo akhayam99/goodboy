@@ -108,7 +108,7 @@ teal accent. On the dark theme the black tile sits close to the charcoal rail
 (1.09:1) and the white dog carries the mark, on purpose: no lighter variant and
 no outline to rescue it. The top bar and the sidebar draw no mark. Where it
 sits and what it opens (the Help panel) is
-[navigation/shell.md → The rail foot](./navigation/shell.md#the-rail-foot).
+[navigation/shell.md → The sidebar foot](./navigation/shell.md#the-sidebar-foot).
 
 The setup header and Workspaces are not working chrome: they sit alone on the
 background, where the tile reads as the app icon, and they keep the same tile.

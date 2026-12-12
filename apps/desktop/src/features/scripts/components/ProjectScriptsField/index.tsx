@@ -80,7 +80,7 @@ export const ProjectScriptsField = ({ project }: Props) => {
       {count > 0 ? (
         <>
           <p className="text-meta text-faint-foreground">
-            On {base}. Pinned scripts show on a session&apos;s Scripts page and under $ in the
+            On {base}. Pinned scripts show first in the Run menu of a session and under $ in the
             palette. Auto runs the scripts used as checks after an agent changes code.
           </p>
           {groups.map((group) => (

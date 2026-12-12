@@ -1,6 +1,6 @@
 # Help: the Guide and What's new
 
-> **Read this when** you change the Help page, the Guide, its chapters and the links that open one, or the What's new reader. **Not for** the Help item that holds the Guide and What's new ([shell.md](shell.md#the-rail-foot)) or release notes themselves ([release.md](../release.md)).
+> **Read this when** you change the Help page, the Guide, its chapters and the links that open one, or the What's new reader. **Not for** the sidebar foot ([shell.md](shell.md#the-sidebar-foot)) or release notes themselves ([release.md](../release.md)).
 
 **The Help panel** is the one door. A "?" in a page head (`PageGuideButton`) and the **?**
 key (`help.toggle`, ignored in a text field and in the terminal) open and close a

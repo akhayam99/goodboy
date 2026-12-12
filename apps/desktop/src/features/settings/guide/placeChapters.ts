@@ -49,7 +49,7 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: 'Now pill',
-        desc: 'Counts running sessions and scripts from any screen, with the tightest provider limit beside it. A click lists them. Sessions that need you put an amber number on Board in the rail.',
+        desc: 'Counts running sessions and scripts from any screen. A click lists them. Sessions that need you put an amber number on Board in the rail.',
       },
     ],
     links: [{ label: 'Open board', target: { kind: 'board' } }],
@@ -328,11 +328,11 @@ export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
       },
       {
         term: NAMES.whatsNew,
-        desc: 'Release notes, in the Help menu beside the Guide. After an update, one page covers the releases you skipped.',
+        desc: 'Release notes, in the Help panel beside the Guide. After an update, one page covers the releases you skipped.',
       },
       {
         term: 'Report a bug',
-        desc: `In the Help menu or from the palette. It opens Report a bug, and What gets sent shows exactly what leaves.`,
+        desc: `In the Help panel or from the palette. It opens Report a bug, and What gets sent shows exactly what leaves.`,
       },
     ],
     links: [
