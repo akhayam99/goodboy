@@ -10,6 +10,9 @@ const { scrollIntoViewMock, state, toastMock } = vi.hoisted(() => {
   return {
     scrollIntoViewMock: vi.fn(),
     state: {
+      bugReportDraft: { issueType: 'bug', title: '', description: '' },
+      changelogSeenVersion: null as string | null,
+      changelogSeenHydrated: true,
       companionStatus: null,
       companionPhones: [],
       companionReadMisses: 0,
