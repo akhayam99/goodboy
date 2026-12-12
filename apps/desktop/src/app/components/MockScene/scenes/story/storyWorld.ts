@@ -3,7 +3,6 @@ import {
   type Agent,
   type AgentId,
   type IsoDateTime,
-  type MountId,
   type OpenQuestion,
   type OpenQuestionId,
   type Project,
@@ -23,6 +22,7 @@ import { writeInboxFilters } from '../../../../../features/inbox/kindFilterStora
 import { writeTaskListView } from '../../../../../features/inbox/taskListViewStorage';
 import { storyBindingsOf } from './storyBindings';
 import { storyKnownTaskKeys } from './storyTasks';
+import { storyMountIdOf } from './storyMountIdOf';
 import { seedActivityRunScene } from '../activityRunSeed';
 import {
   AUTO_PLAN_ID,
@@ -79,7 +79,7 @@ type MountParams = {
 };
 
 const mountOf = ({ project, branch }: MountParams): SessionProjectMount => ({
-  mountId: brandId<MountId>({ value: `demo-story-mount-${project.name}` }),
+  mountId: storyMountIdOf({ name: project.name }),
   projectId: project.id,
   mountName: project.name,
   worktreePath: `${project.rootPath}-${branch.split('/').at(-1) ?? 'work'}`,

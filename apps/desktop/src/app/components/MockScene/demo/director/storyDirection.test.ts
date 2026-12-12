@@ -209,6 +209,35 @@ describe('starting the story workflow', () => {
     expect(store.getState().activeLens[STORY_SESSION_ID] ?? null).toBeNull();
   });
 
+  it('settles the planner a beat before the Overview opens, so the running count never moves with the page', async () => {
+    await startSession();
+    playTo({ ms: startAt({ rawMs: 8500 - 300 }) });
+    expect(turnKind({ agentId: STORY_PLANNER_ID })).toBe('idle');
+    expect(openQuestions()).toHaveLength(0);
+    expect(store.getState().selectedAgentId[STORY_SESSION_ID]).toBe(STORY_PLANNER_ID);
+    playTo({ ms: startAt({ rawMs: 8500 }) });
+    expect(openQuestions()).toHaveLength(1);
+    expect(store.getState().selectedAgentId[STORY_SESSION_ID]).toBeNull();
+  });
+
+  it('keeps the Lead and the planner on the payments-api branch, so no group for work off a branch ever shows', async () => {
+    await startSession();
+    playTo({ ms: startAt({ rawMs: 3400 }) });
+    const owned = (store.getState().sessionPhaseRuns[STORY_SESSION_ID] ?? []).filter(
+      (agent) => agent.id === STORY_ROOT_ID || agent.id === STORY_PLANNER_ID,
+    );
+    expect(owned).toHaveLength(2);
+    const mounts = store.getState().sessionProjectMounts[STORY_SESSION_ID] ?? [];
+    const payments = mounts.find((mount) => mount.mountName === 'payments-api');
+    expect(payments).toBeDefined();
+    expect(owned.map((agent) => agent.mountId)).toEqual([payments?.mountId, payments?.mountId]);
+    expect(
+      (store.getState().autoTreeViews[STORY_SESSION_ID] ?? []).map(
+        (view) => view.tree.primaryMountId,
+      ),
+    ).toEqual([payments?.mountId]);
+  });
+
   it('brings a visitor on another run to the Overview when the question is asked', async () => {
     await startSession();
     playTo({ ms: startAt({ rawMs: 3400 }) });
