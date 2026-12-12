@@ -5,7 +5,8 @@ const { platform } = vi.hoisted(() => ({ platform: { current: 'darwin' as 'darwi
 
 vi.mock('../platform', () => ({ currentPlatform: () => platform.current }));
 
-import { SHORTCUTS, formatCombo, shortcutGlyphs, shortcutRangeGlyphs } from './registry';
+import { formatCombo } from './formatCombo';
+import { SHORTCUTS, shortcutGlyphs, shortcutRangeGlyphs } from './registry';
 import type { ShortcutEntry } from './registry';
 import { RESERVED_COMBOS } from './overrides/reservedCombos';
 
@@ -271,8 +272,8 @@ describe('shortcut registry', () => {
     expect(shortcutGlyphs('session.delete')).toBe('⌘⇧⌫');
     expect(shortcutGlyphs('session.spawned')).toBe('⌘⌥A');
     expect(shortcutGlyphs('workspace.1')).toBe('⌘1');
-    expect(formatCombo('cmd+BracketLeft')).toBe('⌘[');
-    expect(formatCombo('cmd+Enter')).toBe('⌘↵');
+    expect(formatCombo({ combo: 'cmd+BracketLeft' })).toBe('⌘[');
+    expect(formatCombo({ combo: 'cmd+Enter' })).toBe('⌘↵');
   });
 
   it('renders combos as named ctrl keys off darwin', () => {
@@ -282,15 +283,15 @@ describe('shortcut registry', () => {
     expect(shortcutGlyphs('session.delete')).toBe('Ctrl+Shift+Backspace');
     expect(shortcutGlyphs('session.spawned')).toBe('Ctrl+Shift+Alt+A');
     expect(shortcutGlyphs('workspace.1')).toBe('Ctrl+1');
-    expect(formatCombo('cmd+BracketLeft')).toBe('Ctrl+[');
-    expect(formatCombo('cmd+Enter')).toBe('Ctrl+Enter');
+    expect(formatCombo({ combo: 'cmd+BracketLeft' })).toBe('Ctrl+[');
+    expect(formatCombo({ combo: 'cmd+Enter' })).toBe('Ctrl+Enter');
   });
 
   it('never shows the command glyph off darwin', () => {
     platform.current = 'linux';
 
     for (const [id, entry] of entries) {
-      expect(formatCombo(entry.combo), `${id} still renders a macOS glyph`).not.toMatch(
+      expect(formatCombo({ combo: entry.combo }), `${id} still renders a macOS glyph`).not.toMatch(
         /[⌘⌥⇧⌃⌫⎋↵␣]/,
       );
     }

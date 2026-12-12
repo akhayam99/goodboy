@@ -1,6 +1,7 @@
 import { currentPlatform } from '../platform';
 import { codeGlyph } from './codeGlyph';
-import { KEY_LABEL, SHORTCUTS, platformCombo, type ShortcutId } from './registry';
+import { KEY_LABEL } from './keyLabel';
+import { SHORTCUTS, platformCombo, type ShortcutId } from './registry';
 
 const MAC_MODIFIER_WORD: Record<string, string> = {
   cmd: 'Command',

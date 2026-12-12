@@ -1,7 +1,8 @@
 import { useId, type FormEvent, type KeyboardEvent } from 'react';
 import type { WorkspaceId } from '@goodboy/types';
 import { Button, FormActions, KeyHint, FOCUS_RING, cn } from '@goodboy/ui';
-import { formatCombo, shortcutGlyphs } from '../../keyboard/registry';
+import { formatCombo } from '../../keyboard/formatCombo';
+import { shortcutGlyphs } from '../../keyboard/registry';
 import { isSubmitChord } from '../../keyboard/isSubmitChord';
 import { folderName } from '../../../store/slices/terminal/terminalOwner';
 import { pluralize } from '../../utils/pluralize';
@@ -140,7 +141,7 @@ export const NewWorkspaceForm = ({
       data-demo-anchor="setup-choose-folder"
     >
       Choose folder
-      <KeyHint keys={formatCombo(CHOOSE_COMBO)} isOnTone />
+      <KeyHint keys={formatCombo({ combo: CHOOSE_COMBO })} isOnTone />
     </Button>
   );
 

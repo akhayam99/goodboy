@@ -9,7 +9,7 @@ import {
   Trash2,
   Undo2,
 } from '@goodboy/ui/icons';
-import { formatCombo } from '../../../shared/keyboard/registry';
+import { formatCombo } from '../../../shared/keyboard/formatCombo';
 import type { CommitActionTarget, ObjectKindDefinition } from '../types';
 
 export type CommitFacts = {
@@ -87,7 +87,7 @@ export const COMMIT_KIND: ObjectKindDefinition<CommitActionTarget, CommitFacts> 
       label: 'Move up',
       icon: ArrowUp,
       group: 'act',
-      description: () => `Move it one place newer · ${formatCombo('alt+ArrowUp')}`,
+      description: () => `Move it one place newer · ${formatCombo({ combo: 'alt+ArrowUp' })}`,
       when: isStanding,
       run: ({ facts }) => facts.onMove('newer'),
     },
@@ -96,7 +96,7 @@ export const COMMIT_KIND: ObjectKindDefinition<CommitActionTarget, CommitFacts> 
       label: 'Move down',
       icon: ArrowDown,
       group: 'act',
-      description: () => `Move it one place older · ${formatCombo('alt+ArrowDown')}`,
+      description: () => `Move it one place older · ${formatCombo({ combo: 'alt+ArrowDown' })}`,
       when: isStanding,
       run: ({ facts }) => facts.onMove('older'),
     },
