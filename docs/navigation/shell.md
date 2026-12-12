@@ -155,7 +155,11 @@ of the bar, in that order.
 2. **Providers**: one button of provider logos, `ProvidersChip`, the last status chip.
 3. **Theme switch**: a sun or moon `IconButton` (`ThemeToggle`) that flips the
    applied theme between light and dark; Settings keeps the System choice.
-4. **The bell**: the last item of the bar, in the far top right corner. Its unread
+4. **Material switch**: a layers `IconButton` (`MaterialToggle`) right after the
+   theme switch. It turns the glass material on and off (`switchMaterial`,
+   `data-material="glass"` on the root, kept in local storage and followed by
+   other windows) and stays highlighted while glass is on. Off by default.
+5. **The bell**: the last item of the bar, in the far top right corner. Its unread
    count is drawn like a tab count (one number, capped at 9+, the quiet unread tone,
    warning when an unread item carries an action). It opens the notification popover
    and stays pressed while Notifications is open.

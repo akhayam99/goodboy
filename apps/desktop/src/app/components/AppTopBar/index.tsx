@@ -4,6 +4,7 @@ import { useColumnPlace } from '../../hooks/useColumnPlace';
 import { CommandCenter } from './CommandCenter';
 import { CompactNewSession } from './CompactNewSession';
 import { HostReachabilityLine } from './HostReachabilityLine';
+import { MaterialToggle } from './MaterialToggle';
 import { NeedsYouFeedback } from './NeedsYouFeedback';
 import { NowChip } from './NowChip';
 import { ProvidersChip } from './ProvidersChip';
@@ -52,6 +53,7 @@ export const AppTopBar = ({ onOpenScript }: Props) => {
           </div>
           <div data-top-bar-group="controls" className="flex shrink-0 items-center gap-1">
             <ThemeToggle />
+            <MaterialToggle />
             <NotificationCenter isCurrent={place === 'notifications'} />
           </div>
         </div>

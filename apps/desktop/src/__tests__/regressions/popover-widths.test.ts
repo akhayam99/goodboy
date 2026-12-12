@@ -20,7 +20,7 @@ const NAMED_PX: Readonly<Record<string, number>> = {
   xl: 576,
 };
 
-const SURFACE_LINE = /bg-floating|FLOATING_SURFACE|z-popover/;
+const SURFACE_LINE = /bg-floating|material-floating|FLOATING_SURFACE|z-popover/;
 const DROPDOWN_WIDTH = /useDropdown\(\{[^}]*?\bwidth:\s*'([^']+)'/g;
 const WIDTH_CONSTANT = /\bconst\s+[A-Z_]*(?:PANEL|MENU|CARD|POPOVER)_WIDTH\s*=\s*(\d+)/g;
 const WIDTH_CLASS =

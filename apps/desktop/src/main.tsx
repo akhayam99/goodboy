@@ -16,6 +16,7 @@ import { NAMES } from './shared/utils/names';
 import { MOCK_ENABLED } from './shared/lib/mockMode';
 import { schemaGate } from './shared/lib/schemaGate';
 import { bootstrapContrast } from './shared/lib/contrast';
+import { bootstrapMaterial } from './shared/lib/material';
 import { bootstrapTheme } from './shared/lib/theme';
 import { loadAvatarImage, loadRemoteImage } from './shared/lib/remoteImage';
 import { requestOpenLink } from './shared/lib/requestOpenLink';
@@ -32,6 +33,7 @@ import './styles.css';
 
 bootstrapTheme();
 bootstrapContrast();
+bootstrapMaterial();
 installCrashCapture();
 
 const MockEntry =

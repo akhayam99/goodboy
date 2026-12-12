@@ -66,7 +66,7 @@ describe('Notice', () => {
       <Notice tone="success" placement="floating" title="Merged #418" />,
     );
     const root = container.firstElementChild;
-    expect(root?.className).toContain('bg-floating');
+    expect(root?.className).toContain('material-floating');
     expect(root?.className).toContain('shadow-lg');
     expect(screen.queryByTestId('tone-bar')).toBeNull();
   });
