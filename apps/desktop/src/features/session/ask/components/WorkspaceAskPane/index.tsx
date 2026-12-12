@@ -48,7 +48,7 @@ export const WorkspaceAskPane = ({ workspaceId, onClose }: Props) => {
       title="Ask"
       icon={CONCEPT_ICONS.ask}
       count={scope}
-      action={<PageGuideButton place="ask" />}
+      action={<PageGuideButton />}
       onClose={onClose}
     >
       <div className="flex flex-col gap-default px-2">

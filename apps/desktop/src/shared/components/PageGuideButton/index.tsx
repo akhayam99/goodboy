@@ -1,21 +1,19 @@
 import { CircleHelp } from '@goodboy/ui/icons';
 import { IconButton } from '@goodboy/ui';
-import { GUIDE_PAGES, type GuidePageId } from '../../navigation/guidePages';
-import { openGuideChapter } from '../../navigation/openGuideChapter';
+import { useAppStore } from '../../../store';
 
-type Props = {
-  readonly place: GuidePageId;
-};
-
-export const PageGuideButton = ({ place }: Props) => {
-  const { chapterId, name } = GUIDE_PAGES[place];
+export const PageGuideButton = () => {
+  const isOpen = useAppStore((state) => state.isHelpOpen);
+  const toggleHelp = useAppStore((state) => state.toggleHelp);
   return (
     <IconButton
       icon={CircleHelp}
-      label={`About ${name}`}
+      label="Help"
+      shortcut="help.toggle"
+      aria-expanded={isOpen}
       size="sm"
       variant="ghost"
-      onClick={() => openGuideChapter({ id: chapterId })}
+      onClick={toggleHelp}
     />
   );
 };

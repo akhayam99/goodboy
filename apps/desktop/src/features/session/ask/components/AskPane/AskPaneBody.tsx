@@ -170,7 +170,7 @@ export const AskPaneBody = ({ session, onClose }: Props) => {
         disabled={isAnyStreaming || turns.length === 0}
         onClick={reset}
       />
-      <PageGuideButton place="ask" />
+      <PageGuideButton />
     </>
   );
 

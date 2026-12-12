@@ -18,6 +18,7 @@ import {
   useSessions,
 } from '../../../../../store';
 import { DrawerHost } from '../../../DrawerHost';
+import { HelpPanel } from '../../../../../features/help/HelpPanel';
 import { useShellRight } from '../../../../hooks/useShellRight';
 import { selectDrawerPlacement } from '../../../../../store/slices/drawer/selectDrawerPlacement';
 import { triggerFrameView } from './frameViews';
@@ -37,6 +38,7 @@ export const AppFrame = ({ view, hasPane = false, hasDraft = false, center }: Pr
   const toolbar = useSceneToolbar();
   const shellRight = useShellRight({});
   const drawerPlacement = useAppStore(selectDrawerPlacement);
+  const isHelpOpen = useAppStore((state) => state.isHelpOpen);
   const currentWorkspace = useCurrentWorkspace();
   const currentSession = useCurrentSession();
   const sessions = useSessions();
@@ -66,7 +68,6 @@ export const AppFrame = ({ view, hasPane = false, hasDraft = false, center }: Pr
       openImpact: overlays.openImpact,
       openSettings: overlays.openSettings,
       openChangelog: overlays.openChangelog,
-      openGuide: overlays.openGuide,
     }),
     [goToBoard, overlays],
   );
@@ -107,6 +108,7 @@ export const AppFrame = ({ view, hasPane = false, hasDraft = false, center }: Pr
           main={<div className="relative h-full w-full">{main}</div>}
           studio={overlays.studio}
           rightRail={shellRight.rightRail}
+          help={isHelpOpen ? <HelpPanel /> : null}
           {...(hasPane && {
             drawer: shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null,
             detail: shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null,

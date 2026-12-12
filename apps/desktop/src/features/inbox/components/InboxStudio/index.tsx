@@ -497,7 +497,7 @@ export const InboxStudio = ({
       headerRhythm="section"
       badge={<TasksCountChip records={inScope} newKeys={newKeys} />}
       actions={<TaskListMenu facts={menuFacts} />}
-      guide={<PageGuideButton place="inbox" />}
+      guide={<PageGuideButton />}
       toolbar={
         <InboxListHeader
           query={query}

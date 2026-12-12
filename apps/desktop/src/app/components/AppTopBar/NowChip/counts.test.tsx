@@ -65,7 +65,6 @@ const ACTIONS: ColumnActions = {
   openImpact: noop,
   openSettings: noop,
   openChangelog: noop,
-  openGuide: noop,
 };
 
 const renderShell = () =>

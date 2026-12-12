@@ -94,7 +94,7 @@ export const ImpactStudio = ({ workspaceId, initialScope, onScopeChange, onClose
         size="xs"
       />
     ),
-    guide: <PageGuideButton place="impact" />,
+    guide: <PageGuideButton />,
     toolbar: null,
     tabs: <ImpactTabs value={impactTabOf({ scope })} onChange={selectTab} />,
   };

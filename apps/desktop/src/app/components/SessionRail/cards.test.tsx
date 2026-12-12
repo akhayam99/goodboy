@@ -72,7 +72,6 @@ const actions = (): ColumnActions => ({
   openImpact: vi.fn(),
   openSettings: vi.fn(),
   openChangelog: vi.fn(),
-  openGuide: vi.fn(),
 });
 
 const open = sessionOf({ goal: 'Stop retried webhooks', lastOpenedAt: '2026-10-06T09:00:00.000Z' });

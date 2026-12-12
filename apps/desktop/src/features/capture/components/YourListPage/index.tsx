@@ -61,7 +61,7 @@ export const YourListPage = ({ workspaceId }: Props) => {
         page="yourList"
         title={NAMES.yourList}
         meta={SUBTITLE}
-        guide={<PageGuideButton place="yourList" />}
+        guide={<PageGuideButton />}
         toolbar={
           <SegmentedTabs<Scope>
             size="xs"

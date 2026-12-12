@@ -282,15 +282,14 @@ arrow keys (`data-shell-rail-item="profile"`). It shows the name the user typed,
 **Set name** with a neutral person glyph (`profile.name`). With a name it draws a round
 avatar with one or two uppercase initials on a calm tone chosen from the name (`Avatar`, `look="tone"`). A
 click opens a small dialog right of the sidebar (`ProfileMenu`): the name field with
-**Save**, then Guide, What's new, Keyboard shortcuts and Report a bug
-(`HelpMenuList`). Report a bug has no chord: it is in the palette too.
+**Save**. Help has its own door, the "?" in a page head ([help.md](help.md)).
 
 - While the installed release has unread notes, a small dot sits on the row and
   the name becomes "Set name, new release notes" (`useHasUnseenRelease`,
   [release.md](../release.md)). While a bug report is half written the name reads
   "Set name, draft saved", with the draft dot.
-- The report sheet opens beside the row when it is on screen
-  (`ReportSheetHost`).
+- The report sheet opens beside the **Report a bug** button of the Help panel
+  when it is on screen, and centred otherwise (`ReportSheetHost`, `data-report-bug`).
 - The sidebar shows no version line: it is in the Update card, Settings and What's
   new.
 - A GitLab or Bitbucket reachability line (`HostReachabilityLine`) under the top
@@ -331,7 +330,7 @@ word **Update** in `primary` on `primary-subtle`. `updateMarkOf`
 
 - Pair an iPhone lives in Settings, iPhone (`openPairDevice` lands on
   `{ scope: 'app', section: 'iphone' }`), and in the palette. Keyboard shortcuts
-  (⌘/), Report a bug, the Guide and What's new are in the Help menu, and Help
+  (⌘/), Report a bug, the Guide and What's new are in the Help panel, and Help
   is in the menu bar too ([help.md](help.md)).
 - Every studio keeps a visible door: the flow table in
   `__tests__/surfaces/navigation-flows` gives each row that reaches a studio a

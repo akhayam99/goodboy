@@ -76,6 +76,13 @@ export const SHORTCUTS = {
     plane: 'app',
     group: 'general',
   },
+  'help.toggle': {
+    combo: 'shift+Slash',
+    label: 'Help',
+    plane: 'session',
+    group: 'general',
+    yieldsToText: true,
+  },
   'session.new': { combo: 'cmd+KeyN', label: 'New session', plane: 'app', group: 'general' },
   'view.reload': { combo: 'cmd+KeyR', label: 'Reload', plane: 'app', group: 'general' },
 
@@ -703,9 +710,11 @@ export const SHORTCUTS = {
 
 export type ShortcutId = keyof typeof SHORTCUTS;
 
-export const WORKSPACE_DIGIT_IDS: ReadonlyArray<ShortcutId> = (
-  Object.keys(SHORTCUTS) as ReadonlyArray<ShortcutId>
-).filter((id) => (SHORTCUTS[id] as ShortcutEntry).family === 'workspace-digit');
+export const SHORTCUT_IDS = Object.keys(SHORTCUTS) as ReadonlyArray<ShortcutId>;
+
+export const WORKSPACE_DIGIT_IDS: ReadonlyArray<ShortcutId> = SHORTCUT_IDS.filter(
+  (id) => (SHORTCUTS[id] as ShortcutEntry).family === 'workspace-digit',
+);
 
 export const TERMINAL_TAB_IDS = [
   'terminal.prevTab',
@@ -765,7 +774,15 @@ export const KEY_LABEL: Record<string, string> = {
   ArrowRight: 'Right',
 };
 
+const SHIFTED_GLYPH: Record<string, string> = {
+  'shift+Slash': '?',
+};
+
 export const formatCombo = (combo: string): string => {
+  const shifted = SHIFTED_GLYPH[combo];
+  if (shifted !== undefined) {
+    return shifted;
+  }
   const onMac = currentPlatform() === 'darwin';
   const glyphs = onMac ? MAC_GLYPH : KEY_LABEL;
   return combo

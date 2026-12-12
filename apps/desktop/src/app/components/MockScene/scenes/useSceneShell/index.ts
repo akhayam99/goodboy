@@ -41,7 +41,6 @@ export const useSceneShell = ({}: Params): SceneShell => {
       openImpact: overlays.openImpact,
       openSettings: overlays.openSettings,
       openChangelog: overlays.openChangelog,
-      openGuide: overlays.openGuide,
     }),
     [goToBoard, overlays],
   );

@@ -4,7 +4,7 @@ Run Goodboy on the work you already have. When something feels off, or you have 
 
 ### Report a bug
 
-Tell us what broke in one line. Open **Help** at the foot of the places rail and choose **Report a bug**, or find it in the command palette. **What gets sent** shows exactly what leaves, with secrets, paths and emails stripped. A fact Goodboy can't read, such as the version or the system, shows no chip and is left out. After a crash, the next launch offers to report it. If GitHub doesn't take the report, the same text opens as a new issue in your browser.
+Tell us what broke in one line. Open **Help** with the **?** in a page head and choose **Report a bug**, or find it in the command palette. **What gets sent** shows exactly what leaves, with secrets, paths and emails stripped. A fact Goodboy can't read, such as the version or the system, shows no chip and is left out. After a crash, the next launch offers to report it. If GitHub doesn't take the report, the same text opens as a new issue in your browser.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/support-report-bug-dark.webp">
@@ -15,4 +15,4 @@ Tell us what broke in one line. Open **Help** at the foot of the places rail and
 
 ## Under the hood
 
-- Report a bug: `apps/desktop/src/app/components/ShellLeft/index.tsx` renders `ProfileRow` in the sidebar foot; its Report a bug entry in `apps/desktop/src/app/components/ShellLeft/ProfileMenu.tsx` opens the report sheet.
+- Report a bug: `apps/desktop/src/app/components/ShellLeft/index.tsx` renders `ProfileRow` in the sidebar foot; the Report a bug button of the Help panel in `apps/desktop/src/features/help/HelpPanel/HelpFoot.tsx` opens the report sheet.

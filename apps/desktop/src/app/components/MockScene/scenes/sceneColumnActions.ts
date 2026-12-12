@@ -14,5 +14,4 @@ export const SCENE_COLUMN_ACTIONS: ColumnActions = {
   openImpact: noop,
   openSettings: noop,
   openChangelog: noop,
-  openGuide: noop,
 };

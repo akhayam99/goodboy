@@ -128,6 +128,8 @@ The Keyboard shortcuts page groups the keys by where they work: Everywhere, Go t
 
 When the same keys also do something else, the row says so once, for example **Also: Go to Home**.
 
+**?** opens and closes Help from any page, unless the cursor is in a text field or the terminal. Help lists the keys of the page you are on and links to **All shortcuts**.
+
 The field above the list searches by action or key. Type `cmd shift f` or the glyphs. Groups with no match go away while you search.
 
 #### Change a shortcut
@@ -346,6 +348,7 @@ This part is for contributors and agents who change the feature.
 - The setting is `terminal.plainRenderer`, read by `useTerminalRenderer`. Only `true` turns the addon off, live. `LazyGenericTerminalPanel` waits for `loadTerminalFont` before the first panel mounts.
 - Terminal font: `JetBrainsMono-latin-400.woff2` and `-700.woff2` sit in `apps/desktop/src/assets/fonts`, declared in `styles.css`, with the licence beside them and in `THIRD_PARTY_NOTICES.md`. The cursor blinks and an inactive one is an outline.
 - Linux chords: a registry test fails any ⌘⌥ entry without its Ctrl+Shift+Alt chord.
+- Help key: `help.toggle` (`shift+Slash`, `yieldsToText`) is bound in `useAppShortcuts` and shows under Everywhere. `formatCombo` draws it as **?**. `pageKeysOf` in `features/help` picks the entries of the scopes that belong to the current page.
 - Shortcuts page: `shortcutDomainOf` gives every registry id one domain, `SHORTCUT_DOMAINS` names them and `shortcutDomainRows` folds the workspace and terminal tab digits into one row each. `alsoOf` lists the other ids that read the same glyphs. `shortcutRowsMatching` and `isShortcutQueryMatch` filter the rows, and a modifier word reads as its glyph. The Guide list is `GUIDE_SHORTCUTS` in `ShortcutsExtra`.
 - Changed shortcuts: the local setting `shortcuts.overrides`, by registry id.
 - One spelling per key: hints read the shortcut registry through the `shortcut` prop or `shortcutGlyphs`.

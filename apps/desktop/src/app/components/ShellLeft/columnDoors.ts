@@ -57,7 +57,6 @@ export type ColumnActions = {
   readonly openImpact: () => void;
   readonly openSettings: () => void;
   readonly openChangelog: () => void;
-  readonly openGuide: () => void;
 };
 
 type OpenDoorParams = {
