@@ -404,6 +404,7 @@ header-overview-overflow
 help-panel-open
 help-shortcuts-wide
 hero-chat
+hero-desk
 home-busy
 home-busy-light
 home-next-up
