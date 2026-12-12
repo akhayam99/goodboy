@@ -15,18 +15,7 @@ import { NEW_DRAWER_FORMS } from '../../session/newDrawerForms';
 import { GUIDE_CHAPTERS, GUIDE_GROUP_LABEL, GUIDE_GROUP_ORDER } from './guideChapters';
 import { resolveGuideChapter } from './resolveGuideChapter';
 
-const CONCEPTS_DOC = join(
-  __dirname,
-  '..',
-  '..',
-  '..',
-  '..',
-  '..',
-  '..',
-  '..',
-  'docs',
-  'concepts.md',
-);
+const CONCEPTS_DOC = join(__dirname, '..', '..', '..', '..', '..', '..', 'docs', 'concepts.md');
 
 const wordsIn = (text: string): number => text.split(/\s+/).filter((word) => word !== '').length;
 
