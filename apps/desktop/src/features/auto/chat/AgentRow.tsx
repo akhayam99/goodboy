@@ -88,86 +88,88 @@ export const AgentRow = ({
         </AgentRowNode>
       }
       dataAttributes={{ 'data-agent-frame': delegation.id }}
-    >
-      <div
-        data-agents-row={delegation.id}
-        data-state={state}
-        data-linked={linkedId === delegation.id}
-        onMouseEnter={() => link({ id: delegation.id })}
-        onMouseLeave={() => link({ id: null })}
-        onFocus={() => link({ id: delegation.id })}
-        onBlur={() => link({ id: null })}
-        className={cn(
-          'min-w-0 rounded-lg data-[linked=true]:bg-hover',
-          isEntering && isMoving ? 'motion-safe:animate-fade-in' : '',
-        )}
-      >
-        <ObjectMenuArea
-          target={{ kind: 'agent', sessionId, agentId: card.childAgentId }}
-          anchorKey={`auto-child:${delegation.id}`}
+      surface={({ content }) => (
+        <div
+          data-agents-row={delegation.id}
+          data-state={state}
+          data-linked={linkedId === delegation.id}
+          onMouseEnter={() => link({ id: delegation.id })}
+          onMouseLeave={() => link({ id: null })}
+          onFocus={() => link({ id: delegation.id })}
+          onBlur={() => link({ id: null })}
+          className={cn(
+            'group/agent min-w-0',
+            isEntering && isMoving ? 'motion-safe:animate-fade-in' : '',
+          )}
         >
-          <InteractiveRow
-            label={`Open ${name}, ${lines.verdict?.word ?? card.status.word}`}
-            isSelected={false}
-            onOpen={() => onOpen(card.childAgentId)}
-            radius="lg"
+          <ObjectMenuArea
+            target={{ kind: 'agent', sessionId, agentId: card.childAgentId }}
+            anchorKey={`auto-child:${delegation.id}`}
           >
-            <span className="flex min-w-0 flex-col gap-1">
-              <span className="flex min-w-0 items-baseline gap-tight">
-                <span className="shrink-0 text-ui text-strong text-foreground">
-                  {card.roleLabel}
-                </span>
-                <AgentsCardModel
-                  agentId={card.childAgentId}
-                  card={card}
-                  className="min-w-0 flex-1 truncate text-meta text-faint-foreground"
-                />
-                <span
-                  aria-hidden
-                  data-agents-state={state}
-                  className={cn(
-                    'flex shrink-0 items-baseline gap-1 text-meta',
-                    agentStateWordToneOf({ state }),
-                  )}
-                >
-                  {word}
-                  <DelegationClock
-                    agentId={card.childAgentId}
-                    isLive={card.status.isLive}
-                    estimateKey={estimateKey}
-                  />
-                </span>
-                {costText === null || costText === '' ? null : (
-                  <span
-                    data-agents-cost=""
-                    className="shrink-0 text-meta tabular-nums text-faint-foreground"
-                  >
-                    {costText}
-                  </span>
-                )}
-              </span>
-              <TruncatedText
-                isFocusable
-                tooltip={title}
-                className={cn(
-                  'min-w-0 truncate text-ui',
-                  state === 'queued' ? 'text-muted-foreground' : 'text-foreground',
-                )}
-              >
-                {title}
-              </TruncatedText>
-              {fact === null ? null : (
-                <span
-                  data-agent-fact=""
-                  className="line-clamp-2 min-w-0 break-words text-meta text-muted-foreground"
-                >
-                  {shortPathsOf({ text: fact })}
-                </span>
-              )}
+            <InteractiveRow
+              label={`Open ${name}, ${lines.verdict?.word ?? card.status.word}`}
+              isSelected={false}
+              onOpen={() => onOpen(card.childAgentId)}
+              radius="lg"
+              frameClassName="group-data-[linked=true]/agent:bg-hover"
+            >
+              {content}
+            </InteractiveRow>
+          </ObjectMenuArea>
+        </div>
+      )}
+    >
+      <span className="flex min-w-0 flex-col gap-1">
+        <span className="flex min-w-0 items-baseline gap-tight">
+          <span className="shrink-0 text-ui text-strong text-foreground">{card.roleLabel}</span>
+          <AgentsCardModel
+            agentId={card.childAgentId}
+            card={card}
+            className="min-w-0 flex-1 truncate text-meta text-faint-foreground"
+          />
+          <span
+            aria-hidden
+            data-agents-state={state}
+            className={cn(
+              'flex shrink-0 items-baseline gap-1 text-meta',
+              agentStateWordToneOf({ state }),
+            )}
+          >
+            {word}
+            <DelegationClock
+              agentId={card.childAgentId}
+              isLive={card.status.isLive}
+              estimateKey={estimateKey}
+            />
+          </span>
+          {costText === null || costText === '' ? null : (
+            <span
+              data-agents-cost=""
+              className="shrink-0 text-meta tabular-nums text-faint-foreground"
+            >
+              {costText}
             </span>
-          </InteractiveRow>
-        </ObjectMenuArea>
-      </div>
+          )}
+        </span>
+        <TruncatedText
+          isFocusable
+          tooltip={title}
+          className={cn(
+            'min-w-0 truncate text-ui',
+            state === 'queued' ? 'text-muted-foreground' : 'text-foreground',
+          )}
+        >
+          {title}
+        </TruncatedText>
+        {fact === null ? null : (
+          <span
+            data-agent-fact=""
+            className="line-clamp-2 min-w-0 break-words text-meta text-muted-foreground"
+          >
+            {shortPathsOf({ text: fact })}
+          </span>
+        )}
+      </span>
       {artifacts.length === 0 ? null : (
         <ul aria-label="Artifacts" className="flex min-w-0 flex-col gap-1">
           {artifacts.map((link) => (

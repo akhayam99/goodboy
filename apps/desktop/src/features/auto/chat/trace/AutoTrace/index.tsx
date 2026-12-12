@@ -101,7 +101,7 @@ export const AutoTrace = ({
       {replies.map((reply) => (
         <AutoCardReply key={reply.key} reply={reply} />
       ))}
-      <ol aria-label="Steps" className="flex min-w-0 flex-col gap-default">
+      <ol aria-label="Steps" className="flex min-w-0 flex-col">
         {rows.map((row, index) => {
           const position = traceRailPositionOf({ index, count: rows.length });
           if (row.kind === 'fold') {

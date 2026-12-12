@@ -45,7 +45,7 @@ export const AutoDelegationLines = ({
   const shown = rows.filter((_, index) => fold.isFolded[index] !== true || isExpanded);
   const rails = agentRailsOf({ delegations: shown.map((row) => row.delegation) });
   return (
-    <ol aria-label="Delegations" className="flex min-w-0 flex-col gap-default">
+    <ol aria-label="Delegations" className="flex min-w-0 flex-col">
       {fold.foldedCount === 0 ? null : (
         <AgentRowFrame position="only" mark={null} dataAttributes={{ 'data-agents-fold': '' }}>
           <div className="flex">

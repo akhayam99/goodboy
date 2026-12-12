@@ -17,11 +17,11 @@ export const AgentsCardHeader = ({
   providers = null,
   status = null,
 }: Props) => (
-  <header className="flex min-w-0 items-center gap-tight">
+  <header className="flex min-w-0 items-center gap-tight p-tight">
     <span className="text-ui text-strong text-foreground">{name}</span>
     {meta === '' ? null : <span className="shrink-0 text-meta text-faint-foreground">{meta}</span>}
-    <span className="min-w-0 truncate text-meta text-muted-foreground">{counts}</span>
     {providers}
+    <span className="min-w-0 truncate text-meta text-muted-foreground">{counts}</span>
     <span className="flex-1" />
     <span className="shrink-0 text-meta tabular-nums text-muted-foreground">{total}</span>
     {status}

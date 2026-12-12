@@ -78,7 +78,11 @@ export const AutoTurnCard = ({
         {replies.map((reply) => (
           <AutoCardReply key={reply.key} reply={reply} />
         ))}
-        {leadLines.length === 0 ? null : <AutoCardLead lines={leadLines} />}
+        {leadLines.length === 0 ? null : (
+          <div className="min-w-0 p-tight">
+            <AutoCardLead lines={leadLines} />
+          </div>
+        )}
         {children}
       </AgentsCardFrame>
     </AgentsCardLinkContext.Provider>
