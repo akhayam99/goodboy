@@ -691,6 +691,8 @@ when its coach never shows, its ring never holds still on a usable control, its
 result never shows, its group's last step never moves on to the next group,
 a guide layer is drawn inside the app frame, the dock covers any of the frame,
 its layout shifted by more than 0.05 or one task ran longer than 200 ms
+(a shift in the 500 ms after a press does not count, as the browser rules for
+layout shift say)
 (`scripts/lib/demoStepProblemOf.mjs` holds the limits). When the point at the
 ring centre is not a control, the walker presses the smallest control inside the
 same anchored block and fails the step. A step that fails on layout shift prints its five largest sources

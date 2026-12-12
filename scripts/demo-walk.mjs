@@ -206,8 +206,16 @@ const perfInstallSource = `(() => {
         new PerformanceObserver((list) => list.getEntries().forEach(onEntry)).observe({ type, buffered: true });
       } catch {}
     };
+    const INPUT_WINDOW_MS = 500;
+    window.addEventListener('pointerdown', () => {
+      top.__walkPerf.inputAt = Math.round(performance.timeOrigin + performance.now());
+    }, true);
+    const isAfterInput = (at) => {
+      const inputAt = top.__walkPerf.inputAt;
+      return typeof inputAt === 'number' && at >= inputAt && at - inputAt <= INPUT_WINDOW_MS;
+    };
     watch('layout-shift', (entry) => {
-      if (entry.hadRecentInput !== true) {
+      if (entry.hadRecentInput !== true && !isAfterInput(Math.round(performance.timeOrigin + entry.startTime))) {
         top.__walkPerf.shift += entry.value;
         top.__walkPerf.sources.push({
           value: Math.round(entry.value * 1000) / 1000,
