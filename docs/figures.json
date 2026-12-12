@@ -232,8 +232,8 @@
     "recipe": "--scene 'onboarding&step=workspace&brand=1' --window 1280x860 --wait 8000 --frozen-at 2026-11-05T16:00:00"
   },
   "features/start-story-plan": {
-    "version": "0.57.4",
-    "recipe": "--scene 'story-plan&brand=1' --window 1500x900 --wait 8000 --frozen-at 2026-11-05T16:00:00"
+    "version": "0.58.0",
+    "recipe": "--scene 'story-plan&brand=1' --window 1500x900 --wait 8000 --frozen-at 2026-11-05T16:00:00 --wait 30000"
   },
   "features/storage-worktrees": {
     "version": "0.40.1",

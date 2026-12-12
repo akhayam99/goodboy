@@ -248,12 +248,12 @@
     "height": 2340
   },
   "features/providers-limits-chip-dark.webp": {
-    "width": 1326,
-    "height": 852
+    "width": 1470,
+    "height": 1740
   },
   "features/providers-limits-chip-light.webp": {
-    "width": 1326,
-    "height": 852
+    "width": 1470,
+    "height": 1740
   },
   "features/providers-model-picker-dark.webp": {
     "width": 4080,
@@ -463,6 +463,14 @@
     "width": 4080,
     "height": 2820
   },
+  "features/start-story-plan-dark.webp": {
+    "width": 4740,
+    "height": 2940
+  },
+  "features/start-story-plan-light.webp": {
+    "width": 4740,
+    "height": 2940
+  },
   "features/storage-worktrees-dark.webp": {
     "width": 3063,
     "height": 1641
@@ -472,12 +480,12 @@
     "height": 1641
   },
   "features/support-report-bug-dark.webp": {
-    "width": 1962,
-    "height": 954
+    "width": 4080,
+    "height": 2640
   },
   "features/support-report-bug-light.webp": {
-    "width": 1962,
-    "height": 954
+    "width": 4080,
+    "height": 2640
   },
   "features/switch-notifications-dark.webp": {
     "width": 4080,
