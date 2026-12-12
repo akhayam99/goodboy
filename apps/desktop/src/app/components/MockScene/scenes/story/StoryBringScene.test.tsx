@@ -250,8 +250,10 @@ describe('the setup scene', () => {
     });
     expect(document.querySelector(WIZARD)).not.toBeNull();
     expect(document.querySelectorAll('[role="option"]').length).toBeLessThan(STORY_TASK_COUNT);
+    expect(anchorOf({ selector: '[data-slot="story-app"]' }).style.visibility).toBe('hidden');
     await waitFor(() => expect(labels()).toHaveLength(STORY_TASK_COUNT), { timeout: 20000 });
     await waitFor(() => expect(document.querySelector(WIZARD)).toBeNull(), { timeout: 10000 });
+    expect(anchorOf({ selector: '[data-slot="story-app"]' }).style.visibility).toBe('visible');
   }, 90000);
 
   it('lands on Tasks when the visitor leaves the setup with Set up later', async () => {

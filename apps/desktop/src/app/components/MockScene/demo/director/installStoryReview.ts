@@ -11,7 +11,6 @@ import { addDemoOverlay } from './addDemoOverlay';
 import type { DirectorStore } from './directorTypes';
 import { installResolveActions } from './installResolveActions';
 import { openStoryPushConfirm } from './openStoryPushConfirm';
-import { startStoryRebase } from './startStoryRebase';
 import { storyRebasedRunOf, storyStatusOf, type StoryGitPhase } from './storyReviewGit';
 import { waitDemoMs } from './waitDemoMs';
 
@@ -52,10 +51,7 @@ export const installStoryReview = ({ store }: Params): void => {
   for (const delayMs of REFRESH_DELAYS_MS) {
     window.setTimeout(refresh, delayMs);
   }
-  const rebaseBranch = (async () => {
-    if (!(await waitDemoMs({ ms: GIT_WORK_MS }))) {
-      return 'stopped';
-    }
+  const recordRebase = (): void => {
     phase = 'rebased';
     store.setState((current) => ({
       historyRuns: {
@@ -66,6 +62,12 @@ export const installStoryReview = ({ store }: Params): void => {
         }),
       },
     }));
+  };
+  const rebaseBranch = (async () => {
+    if (!(await waitDemoMs({ ms: GIT_WORK_MS }))) {
+      return 'stopped';
+    }
+    recordRebase();
     openStoryPushConfirm();
     return 'rebased';
   }) satisfies AppStore['rebaseBranch'];
@@ -94,6 +96,8 @@ export const installStoryReview = ({ store }: Params): void => {
     const accepted = acceptedCountOf({ state });
     if (accepted > acceptedCountOf({ state: previous })) {
       state.closeDrawer();
+      recordRebase();
+      refresh();
       state.navigate({
         to: branchPlace({
           sessionId: STORY_REVIEW_SESSION_ID,
@@ -101,7 +105,7 @@ export const installStoryReview = ({ store }: Params): void => {
           tab: 'comments',
         }),
       });
-      startStoryRebase();
+      openStoryPushConfirm();
     }
   });
 };
