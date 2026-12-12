@@ -1,17 +1,21 @@
 import type { AutoDelegation } from '@goodboy/db';
 import type { Agent } from '@goodboy/types';
 import {
+  AUTO_ROOT_ID,
   IMPLEMENTER_ID,
   PLANNER_ID,
   TESTER_ID,
   type AutoSceneData,
 } from '../../scenes/u24/autoSceneSeed';
 import { STORY_RUN } from '../../scenes/story/storyContent';
+import { storyMountIdOf } from '../../scenes/story/storyMountIdOf';
 import { AUTO_STORY } from './autoStory';
 
 type Params = {
   readonly scene: AutoSceneData;
 };
+
+const PAYMENTS_MOUNT_ID = storyMountIdOf({ name: 'payments-api' });
 
 type TaskParams = {
   readonly delegation: AutoDelegation;
@@ -106,14 +110,21 @@ const delegationsOf = ({ delegations }: DelegationsParams) =>
 
 export const castAutoScene = ({ scene }: Params): AutoSceneData => ({
   ...scene,
-  view: { ...scene.view, delegations: delegationsOf({ delegations: scene.view.delegations }) },
+  view: {
+    ...scene.view,
+    tree: { ...scene.view.tree, primaryMountId: PAYMENTS_MOUNT_ID },
+    delegations: delegationsOf({ delegations: scene.view.delegations }),
+  },
   agents: scene.agents.flatMap((agent): ReadonlyArray<Agent> => {
     if (agent.kind === 'reviewer') {
       return [];
     }
+    if (agent.id === AUTO_ROOT_ID) {
+      return [{ ...agent, mountId: PAYMENTS_MOUNT_ID }];
+    }
     if (agent.id === PLANNER_ID) {
       const { parentAgentId: _parent, ...planner } = agent;
-      return [planner];
+      return [{ ...planner, mountId: PAYMENTS_MOUNT_ID }];
     }
     if (agent.id === IMPLEMENTER_ID) {
       return [{ ...agent, providerOverride: 'codex', modelOverride: 'gpt-5.6-sol' }];

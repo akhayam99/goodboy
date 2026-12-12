@@ -34,6 +34,7 @@ const PLANNER_THINK_MS = 1200;
 const TOOL_MS = 800;
 const INTRO_GAP_MS = 100;
 const QUESTION_GAP_MS = 1200;
+const SETTLE_GAP_MS = 300;
 
 const PLANNER_MODEL = { provider: 'anthropic', model: 'claude-opus-5-5' } as const;
 
@@ -145,7 +146,7 @@ export const storyStartCues = (): ReadonlyArray<DemoCue> => {
       text: STORY_PLANNER.intro,
     }),
     {
-      atMs: questionAt,
+      atMs: questionAt - SETTLE_GAP_MS,
       apply: ({ store, at }) => {
         appendTurnEvents({
           store,
@@ -165,6 +166,11 @@ export const storyStartCues = (): ReadonlyArray<DemoCue> => {
           childAgentId: STORY_PLANNER_ID,
           state: 'paused',
         });
+      },
+    },
+    {
+      atMs: questionAt,
+      apply: ({ store, at }) => {
         store.setState((current) => ({
           sessionOpenQuestions: {
             ...current.sessionOpenQuestions,
