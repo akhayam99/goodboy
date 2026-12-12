@@ -5,7 +5,7 @@ import type { Guide } from '../Guide';
 export const REVIEW_AGENT_PR_GUIDE = {
   path: SITE.guides.reviewPrs,
   published: '2026-12-04',
-  updated: '2026-12-04',
+  updated: '2026-12-12',
   title: 'How to review AI-generated pull requests: a checklist',
   navLabel: GUIDE_NAV.reviewPrs,
   description:
@@ -28,19 +28,14 @@ export const REVIEW_AGENT_PR_GUIDE = {
       id: 'plan-and-decisions',
       heading: 'Read the plan and decisions before the diff',
       paragraphs: [
-        'You supervised this agent, so you have more than the diff. You have the goal, the plan you approved and the decisions you made along the way. Read them first and review the code as a check of that plan.',
-        'In Goodboy the Context tab of the session holds the goal, the decisions with the reason behind each, and the running summary. If you want a second agent to review with the same brief, Copy context gives you all three in one paste.',
-      ],
-      links: [
-        { label: 'Decisions', href: `${SITE.doc('context')}#decisions` },
-        { label: 'Context handoff between coding agents', href: SITE.guides.handoff },
+        'You supervised this agent, so you have more than the diff: the goal, the plan you approved and the decisions you made along the way. Read them first, then review the code as a check of that plan.',
       ],
     },
     {
       id: 'failure-modes',
       heading: 'Six failures to look for',
       paragraphs: [
-        'These come up again and again in agent code. A quick read of the diff misses most of them, because the code looks fluent.',
+        'These come up again and again in agent code. A quick read misses most of them, because the code looks fluent.',
       ],
       items: [
         {
@@ -79,7 +74,7 @@ export const REVIEW_AGENT_PR_GUIDE = {
           id: 'scope-creep',
           title: 'Changes outside the goal',
           paragraphs: [
-            'A renamed helper, a reformatted file or a bumped dependency in an otherwise small diff. Each one is harmless alone and expensive to review inside a larger pull request.',
+            'Look for a renamed helper, a reformatted file or a bumped dependency in an otherwise small diff. Each is harmless alone and expensive to review inside a larger pull request.',
           ],
           links: [],
         },
@@ -98,24 +93,7 @@ export const REVIEW_AGENT_PR_GUIDE = {
       heading: "Don't trust a green build",
       paragraphs: [
         "A passing check says the tests that exist passed. It says nothing about tests the agent never wrote, or checks that didn't run.",
-        "Open the Checks tab and read the failing and skipped groups, not only the count. Then ask whether the agent ran its checks at all. When a Goodboy fix run couldn't, it says Checks were skipped with the reason, but other runs can stay quiet, so silence isn't proof that anything ran.",
-        "Run the change yourself when it touches something a test can't see, such as a screen or a script.",
-      ],
-      links: [
-        { label: 'Checks', href: `${SITE.doc('review')}#checks-tab` },
-        { label: 'Skipped checks', href: `${SITE.doc('review')}#skipped-checks` },
-      ],
-    },
-    {
-      id: 'comments-to-commits',
-      heading: 'Turn review comments into commits',
-      paragraphs: [
-        "Once you've left comments, someone has to apply them, and retyping each one as a prompt is slow.",
-        'On the Branch page you check the comments and press Fix, and one agent works through them in its own copy of the branch. Each comment ends as a fix, a reply or a question, and you accept, edit or skip each result. Nothing leaves your machine until you push once.',
-      ],
-      links: [
-        { label: 'Fix pull request review comments with AI', href: SITE.guides.review },
-        { label: 'Resolve', href: `${SITE.doc('review')}#resolve` },
+        "Read the failing and skipped groups, not only the count, and ask whether the agent ran its checks at all. Silence isn't proof that anything ran. Run the change yourself when it touches something a test can't see, such as a screen or a script.",
       ],
     },
     {
@@ -130,10 +108,25 @@ export const REVIEW_AGENT_PR_GUIDE = {
         { text: 'It follows the plan you approved and the decisions on record.' },
         { text: 'Every new import and library call exists and does what the code assumes.' },
         { text: 'New tests fail when you break the code on purpose.' },
-        { text: 'Existing tests, lint config and CI files were not loosened.' },
+        { text: "Existing tests, lint config and CI files weren't loosened." },
         { text: 'New entry points have the same permission checks as the old ones.' },
         { text: 'Checks ran, none were skipped, and the failing group is empty.' },
-        { text: 'You ran what a test cannot see.' },
+        { text: "You ran what a test can't see." },
+      ],
+    },
+    {
+      id: 'comments-to-commits',
+      heading: 'Review with Goodboy and turn comments into commits',
+      paragraphs: [
+        'The Context tab of a Goodboy session holds the goal, each decision with its reason and the running summary. Copy context hands all three to a second agent that reviews with the same brief.',
+        'On the Branch page, the Checks tab shows the failing and skipped groups, and a fix run that skipped its checks says so with the reason.',
+        'Once you leave comments, check them and press Fix. One agent works through them in its own copy of the branch and ends each with a fix, a reply or a question. You accept, edit or skip each result, and nothing leaves your machine until you push.',
+      ],
+      links: [
+        { label: 'Decisions', href: `${SITE.doc('context')}#decisions` },
+        { label: 'Checks', href: `${SITE.doc('review')}#checks-tab` },
+        { label: 'Skipped checks', href: `${SITE.doc('review')}#skipped-checks` },
+        { label: 'Fix pull request review comments with AI', href: SITE.guides.review },
       ],
     },
   ],
@@ -148,7 +141,7 @@ export const REVIEW_AGENT_PR_GUIDE = {
       {
         question: "Should I let an agent review another agent's pull request?",
         answer:
-          "It's a useful first pass if the reviewer is a fresh session that hasn't seen how the code was written, ideally on a different model. It doesn't replace your read, because you hold the goal and the decisions. In Goodboy you can pin a model to the Review step.",
+          "It's a useful first pass if the reviewer is a fresh session that hasn't seen how the code was written, ideally on a different model. It doesn't replace your read, because you hold the goal and the decisions.",
       },
       {
         question: 'How big should an agent pull request be?',
