@@ -126,7 +126,7 @@ A tool opened by its key or from the right rail opens in the dock beside the pag
 
 The Keyboard shortcuts page groups the keys by where they work: Everywhere, Go to a page, Sessions, Lists, Terminal, Review and the app window. The groups sit side by side, three columns when the page is wide and fewer when it is narrow. Each row is the action and its keys.
 
-When the same keys also do something else, the row says so once, for example **Also: Go to Home**.
+When a change gives two actions the same keys in the same place, each row says so once under its name, for example **Also: Runs**. Keys that act in another place, such as the terminal tab digits, stay quiet.
 
 **?** opens and closes Help from any page, unless the cursor is in a text field or the terminal. Help lists the keys of the page you are on and links to **All shortcuts**.
 

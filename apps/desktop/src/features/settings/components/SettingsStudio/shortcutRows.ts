@@ -64,7 +64,11 @@ const familyOf = ({ id }: IdParams): ShortcutFamily | undefined => {
 
 const alsoOf = ({ id, ignored }: AlsoParams): ReadonlyArray<string> =>
   SHORTCUT_IDS.filter(
-    (other) => !ignored.includes(other) && shortcutGlyphs(other) === shortcutGlyphs(id),
+    (other) =>
+      !ignored.includes(other) &&
+      SHORTCUTS[other].plane === SHORTCUTS[id].plane &&
+      SHORTCUTS[other].scope === SHORTCUTS[id].scope &&
+      shortcutGlyphs(other) === shortcutGlyphs(id),
   ).map((other) => SHORTCUTS[other].label);
 
 const rowsOf = ({ ids }: IdsParams): ReadonlyArray<ShortcutRow> =>

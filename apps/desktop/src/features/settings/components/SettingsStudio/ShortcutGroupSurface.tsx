@@ -26,12 +26,14 @@ export const ShortcutGroupSurface = ({ domain, query, overrides, recorder }: Pro
             key={row.key}
             className="group/shortcut flex items-center justify-between gap-default text-meta"
           >
-            <span className="min-w-0 flex-1 truncate text-muted-foreground">{row.label}</span>
-            {row.also.length > 0 ? (
-              <TruncatedText className="min-w-0 text-faint-foreground">
-                {`Also: ${row.also.join(', ')}`}
-              </TruncatedText>
-            ) : null}
+            <span className="flex min-w-0 flex-1 flex-col">
+              <TruncatedText className="text-muted-foreground">{row.label}</TruncatedText>
+              {row.also.length > 0 ? (
+                <TruncatedText className="text-faint-foreground">
+                  {`Also: ${row.also.join(', ')}`}
+                </TruncatedText>
+              ) : null}
+            </span>
             <span className="flex shrink-0 items-center gap-tight">
               <ShortcutRowKeys
                 row={row}

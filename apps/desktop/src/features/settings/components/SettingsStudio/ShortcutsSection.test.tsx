@@ -92,10 +92,21 @@ describe('the layout of the Shortcuts page', () => {
     expect(screen.queryByRole('heading', { name: 'How the keys work' })).toBeNull();
   });
 
-  it('says once on a row what else the same keys do', () => {
+  it('shows no also line while every combo does one thing in its place', () => {
     render(<ShortcutsSection />);
 
-    expect(screen.getAllByText(/^Also: /).length).toBeGreaterThan(0);
+    expect(screen.queryAllByText(/^Also: /)).toHaveLength(0);
+  });
+
+  it('says once on a row what else the same keys do when a change makes two keys collide', async () => {
+    useAppStore.setState({
+      settings: { [SETTING_SHORTCUT_OVERRIDES]: '{"lens.workflows":"cmd+alt+KeyB"}' },
+    });
+    render(<ShortcutsSection />);
+
+    await waitFor(() =>
+      expect(screen.getAllByText('Also: Show or hide the inner column').length).toBe(1),
+    );
   });
 
   it('follows a changed key on its row', async () => {

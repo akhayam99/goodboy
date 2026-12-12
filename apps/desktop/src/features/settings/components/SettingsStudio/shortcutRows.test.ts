@@ -56,21 +56,20 @@ describe('shortcutRows', () => {
     expect(ids).toEqual(expect.arrayContaining(['review.next', 'diff.fileDown']));
   });
 
-  it('says once on a row what else its combo does', () => {
+  it('keeps quiet when the same keys act in another place, like a new chat in the chat', () => {
     const row = shortcutDomainRows({ domain: 'sessions' }).find(
       (entry) => entry.first === 'session.new' || entry.first === 'overview.newHere',
     );
 
-    expect(row?.also).toContain(SHORTCUTS['chat.newHere'].label);
-    expect(row?.also).not.toContain(row?.label);
+    expect(row?.also).toEqual([]);
   });
 
-  it('says on the terminal tab digits that the same keys go to a place', () => {
+  it('keeps quiet on the terminal tab digits, which only act inside the terminal', () => {
     const row = shortcutDomainRows({ domain: 'terminal' }).find(
       (entry) => entry.key === 'terminal-tab-digit',
     );
 
-    expect(row?.also).toContain(SHORTCUTS['place.1'].label);
+    expect(row?.also).toEqual([]);
   });
 
   it('leaves a combo nobody else uses without an also line', () => {
