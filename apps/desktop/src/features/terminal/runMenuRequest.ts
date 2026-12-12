@@ -45,7 +45,11 @@ const clearPending = (): void => {
   }
 };
 
-const setPending = ({ next }: { readonly next: Pending }): void => {
+type SetPendingParams = {
+  readonly next: Pending;
+};
+
+const setPending = ({ next }: SetPendingParams): void => {
   clearPending();
   pending = next;
   pendingTimer = setTimeout(clearPending, RUN_MENU_PENDING_MS);
