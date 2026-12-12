@@ -26,7 +26,7 @@ Each provider you use shows a ring in the top bar that fills as you spend its wi
 #### Run scripts from the terminal
 <!-- gb area=scripts -->
 
-The Run menu in the terminal lists your package scripts by folder, your pinned and saved commands, and what is running, with its port as a link. It works with no session open too, and offers to start again the services that were running before.
+The Run menu in the terminal lists your package scripts by folder, your pinned and saved commands, and what is running, with its port as a link. Edit or delete a saved command from its row. It works with no session open too, and offers to start again the services that were running before.
 
 #### One place for help
 <!-- gb area=app -->
@@ -36,7 +36,7 @@ Press `?` or the help button for a panel on the right: search the guides, see th
 #### Add providers from ready tiles
 <!-- gb area=providers -->
 
-Add a provider by picking its tile, grouped by kind. Junie, Together AI and other agents and APIs come with their command or address already filled in.
+Add a provider by picking its tile, grouped by kind. Junie, Together AI and other agents and APIs come with their command or address already filled in, and a missing agent shows how to install it and sign in.
 
 ### Improved
 
