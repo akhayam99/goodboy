@@ -35,21 +35,6 @@ describe('the first Home', () => {
   });
 });
 
-describe('a Home saved before the configuration cards left', () => {
-  it('drops the two retired ids and keeps the rest in order', () => {
-    const parsed = parseHomeLayout({
-      raw: raw([
-        { id: 'needsYou', size: 'M' },
-        { id: 'workflowRules', size: 'M' },
-        { id: 'workspaceSetup', size: 'S' },
-        { id: 'spend', size: 'M' },
-      ]),
-    });
-
-    expect(parsed?.map((entry) => entry.id)).toEqual(['needsYou', 'spend']);
-  });
-});
-
 describe('parseHomeLayout', () => {
   it('reads nothing as no layout', () => {
     expect(parseHomeLayout({ raw: null })).toBeNull();

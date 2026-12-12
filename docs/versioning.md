@@ -64,14 +64,16 @@ read in the code, then delete the row.
 A new row uses the columns State, Old shape, New shape written since and Old
 shape read until (excluded).
 
-| State                                                     | Old shape               | New shape written since                                   | Old shape read until (excluded) |
-| --------------------------------------------------------- | ----------------------- | --------------------------------------------------------- | ------------------------------- |
-| window layout, studio `terminal`, `browser`, `monitoring` | a saved page of a tool  | the tool is a panel and the main cell shows the board     | 0.58.0                          |
-| window layout, studio `workflow`                          | a saved Workflows page  | Settings, workspace page `workflows` (Lead and workflows) | 0.58.0                          |
-| Home layout, card ids `workspaceSetup`, `workflowRules`   | two cards that are gone | the other ids stay, unknown ids are dropped               | 0.58.0                          |
+| State | Old shape | New shape written since | Old shape read until (excluded) |
+| ----- | --------- | ----------------------- | ------------------------------- |
 
 Gone already, listed because their rows or keys stay behind:
 
+- A saved window layout whose studio is `terminal`, `browser` or `monitoring` (a page of a tool,
+  written until 0.57.x) is not read since 0.58.0, and neither is one whose studio is `workflow`
+  (the old Workflows page). Open the tool as a panel, and find the Lead and workflows page in Settings.
+- The Home layout card ids `workspaceSetup` and `workflowRules` (two cards that are gone, written
+  until 0.57.x) are not read since 0.58.0. A saved Home still drops any id it does not know.
 - A stored session dock grid of version 2 (no bottom region, written until 0.50.x) is
   not read since 0.53.0. That session opens with the default layout, and the row
   stays in the database.
