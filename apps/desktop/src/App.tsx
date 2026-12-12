@@ -57,6 +57,7 @@ import { useUpdaterPolling } from './features/updater/hooks/useUpdaterPolling';
 import { useAsyncSubscription } from './app/hooks/useAsyncSubscription';
 import { shellArrangement } from './app/shellArrangement';
 import { DrawerHost } from './app/components/DrawerHost';
+import { LazyHelpPanel } from './features/help/LazyHelpPanel';
 import { useShellRight } from './app/hooks/useShellRight';
 import { selectIsSessionDraftShown } from './store/slices/sessionDraft/selectIsSessionDraftShown';
 
@@ -66,6 +67,7 @@ export const App = () => {
   const hydrated = useAppStore((s) => s.hydrated);
   const isShellShown = useAppStore((s) => s.isShellReady && s.bootPhase !== 'error');
   const shellRight = useShellRight({});
+  const isHelpOpen = useAppStore((s) => s.isHelpOpen);
   const [isSplashGone, setIsSplashGone] = useState(false);
   const [toolbarElement, setToolbarElement] = useState<HTMLElement | null>(null);
   const toolbarSlot = useMemo(() => ({ element: toolbarElement }), [toolbarElement]);
@@ -87,7 +89,6 @@ export const App = () => {
     armDeleteConfirm,
     openChangelog,
     openChat,
-    openGuide,
     openInbox,
     openPalette,
     openSettings,
@@ -112,7 +113,6 @@ export const App = () => {
     openImpact,
     openSettings,
     openChangelog,
-    openGuide,
   });
 
   useEffect(() => {
@@ -218,6 +218,7 @@ export const App = () => {
             isDrawerParked={shellRight.isDrawerParked}
             isDetailParked={shellRight.isDetailParked}
             rightRail={shellRight.rightRail}
+            help={isHelpOpen ? <LazyHelpPanel /> : null}
             main={
               <MainRegion
                 workspaceId={currentWorkspace.id}

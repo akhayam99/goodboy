@@ -174,7 +174,7 @@ What one agent learns, the next one reads. The goal, decisions and a running sum
 
 Watch how much of each plan is left, keep work moving when a provider runs out, and see what it all costs. Goodboy shows limits in the top bar and spend in one place, so you decide where work goes before a limit stops it.
 
-- **Usage limits chip**: See how much of your Claude and Codex plans is left before a run stops.
+- **Usage limits chip**: See how much of each plan is left before a run stops.
 - **Fallback when a limit is hit**: Keep a task moving when a provider runs out.
 - **Your own provider**: Add any service that answers like the OpenAI API, such as a gateway, a hosted model or a local server.
 - **Custom agents**: Run any agent that speaks the Agent Client Protocol.
@@ -239,7 +239,7 @@ Find any session, message, plan or action, and reach it from the keyboard. The p
 
 [More on search and navigation](docs/features/search.md)
 
-<a id="terminal"></a><a id="keyboard-shortcuts-back-and-forward"></a><a id="script-drawer"></a><a id="open-in-editor"></a><a id="explore"></a><a id="browser"></a>
+<a id="terminal"></a><a id="keyboard-shortcuts-back-and-forward"></a><a id="run-a-script"></a><a id="open-in-editor"></a><a id="explore"></a><a id="browser"></a>
 
 ## Keyboard and terminal
 

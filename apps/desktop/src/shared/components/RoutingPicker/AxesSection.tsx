@@ -4,8 +4,10 @@ import { EFFORT_LABEL } from '../../../features/chat/utils/chat-constants';
 import { AxisRow } from './AxisRow';
 import { CliGateLine } from '../../../features/providers/components/CliGateLine';
 import { EffortChips } from './EffortChips';
-import { ModelList } from './ModelList';
-import { ROUTING_PICKER_CONSTANTS } from './constants';
+import { ModelRows } from './ModelRows';
+import { SubChoice } from './SubChoice';
+import { pickModelOption } from './pickModelOption';
+import { visibleEffortOf } from './visibleEffortOf';
 import { PickerChip } from './PickerChip';
 
 type Props = {
@@ -39,55 +41,52 @@ export const AxesSection = ({
   onToggle,
 }: Props) => {
   const toggleRowLabel = 'Modes';
-  const selectionAxes = [axes.model, axes.version, axes.checkpoint].filter((axis) => axis != null);
   const variantAxis = axes.variant;
+  const effortAxis = visibleEffortOf({ axes, activeLevel: effortValue });
+  const activeVersion =
+    axes.version?.options.find((option) => option.id === axes.version?.activeId)?.label ?? null;
   return (
     <section aria-label="Model options" className="flex flex-col gap-default p-default">
-      {selectionAxes.map((axis) => (
-        <AxisRow key={axis.label} label={axis.label}>
-          {axis.options.length > ROUTING_PICKER_CONSTANTS.modelListThreshold ? (
-            <ModelList axis={axis} hiddenKeys={hiddenKeys} onSelect={onModel} />
-          ) : (
-            <div
-              role="group"
-              aria-label={axis.label}
-              className="flex flex-wrap justify-end gap-1 rounded-lg bg-background p-1"
-            >
-              {axis.options.map((option) => (
-                <PickerChip
-                  key={option.id}
-                  label={option.label}
-                  active={option.id === axis.activeId}
-                  isHiddenInPicker={hiddenKeys?.has(option.modelKey) ?? false}
-                  onSelect={() => onModel(option.modelKey)}
-                />
-              ))}
-            </div>
-          )}
-        </AxisRow>
-      ))}
-      {variantAxis != null && (
-        <AxisRow label={variantAxis.label}>
-          <div
-            role="group"
-            aria-label={variantAxis.label}
-            className="flex flex-wrap justify-end gap-1 rounded-lg bg-background p-1"
-          >
-            {variantAxis.options.map((option) => (
-              <PickerChip
-                key={option.id}
-                label={option.label}
-                active={option.id === variantAxis.activeId}
-                onSelect={() => onVariant(option.id)}
+      <ModelRows
+        axis={axes.model}
+        activeVersion={activeVersion}
+        hiddenKeys={hiddenKeys}
+        activeDetail={
+          <>
+            {axes.version != null && (
+              <SubChoice
+                label={axes.version.label}
+                options={axes.version.options}
+                activeId={axes.version.activeId}
+                hiddenKeys={hiddenKeys}
+                onSelect={({ option }) => pickModelOption({ option, onModel })}
               />
-            ))}
-          </div>
-        </AxisRow>
-      )}
-      {axes.effort != null && (
-        <AxisRow label={axes.effort.label}>
+            )}
+            {axes.checkpoint != null && (
+              <SubChoice
+                label={axes.checkpoint.label}
+                options={axes.checkpoint.options}
+                activeId={axes.checkpoint.activeId}
+                hiddenKeys={hiddenKeys}
+                onSelect={({ option }) => pickModelOption({ option, onModel })}
+              />
+            )}
+            {variantAxis != null && (
+              <SubChoice
+                label={variantAxis.label}
+                options={variantAxis.options}
+                activeId={variantAxis.activeId}
+                onSelect={({ option }) => onVariant(option.id)}
+              />
+            )}
+          </>
+        }
+        onSelect={onModel}
+      />
+      {effortAxis != null && (
+        <AxisRow label={effortAxis.label}>
           <EffortChips
-            axis={axes.effort}
+            axis={effortAxis}
             value={effortValue}
             canEdit={canEditEffort}
             onPick={onEffort}

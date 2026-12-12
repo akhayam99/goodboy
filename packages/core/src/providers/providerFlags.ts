@@ -16,6 +16,7 @@ export type ProviderFlags = {
   readonly mcpCliName: string | null;
   readonly hasReadToolCallLines: boolean;
   readonly canDraftWorkBrief: boolean;
+  readonly hasBrandLogo: boolean;
 };
 
 export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
@@ -33,6 +34,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     mcpCliName: null,
     hasReadToolCallLines: false,
     canDraftWorkBrief: true,
+    hasBrandLogo: true,
   },
   cursor: {
     binary: 'cursor-agent',
@@ -48,6 +50,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     mcpCliName: 'Cursor',
     hasReadToolCallLines: true,
     canDraftWorkBrief: false,
+    hasBrandLogo: true,
   },
   codex: {
     binary: 'codex',
@@ -63,6 +66,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     mcpCliName: 'Codex',
     hasReadToolCallLines: false,
     canDraftWorkBrief: true,
+    hasBrandLogo: true,
   },
   gemini: {
     binary: 'agy',
@@ -78,6 +82,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     mcpCliName: null,
     hasReadToolCallLines: false,
     canDraftWorkBrief: false,
+    hasBrandLogo: true,
   },
   copilot: {
     binary: 'copilot',
@@ -93,6 +98,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     mcpCliName: null,
     hasReadToolCallLines: false,
     canDraftWorkBrief: false,
+    hasBrandLogo: true,
   },
   opencode: {
     binary: 'opencode',
@@ -108,6 +114,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     mcpCliName: null,
     hasReadToolCallLines: false,
     canDraftWorkBrief: false,
+    hasBrandLogo: true,
   },
   openrouter: {
     binary: 'opencode',
@@ -123,6 +130,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     mcpCliName: null,
     hasReadToolCallLines: false,
     canDraftWorkBrief: false,
+    hasBrandLogo: true,
   },
   moonshot: {
     binary: 'opencode',
@@ -138,6 +146,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     mcpCliName: null,
     hasReadToolCallLines: false,
     canDraftWorkBrief: false,
+    hasBrandLogo: true,
   },
   custom: {
     binary: 'opencode',
@@ -153,6 +162,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     mcpCliName: null,
     hasReadToolCallLines: false,
     canDraftWorkBrief: false,
+    hasBrandLogo: false,
   },
   acp: {
     binary: 'goodboy-acp',
@@ -168,6 +178,7 @@ export const PROVIDER_FLAGS: Readonly<Record<ProviderId, ProviderFlags>> = {
     mcpCliName: null,
     hasReadToolCallLines: false,
     canDraftWorkBrief: false,
+    hasBrandLogo: false,
   },
 };
 

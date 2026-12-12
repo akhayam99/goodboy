@@ -6,6 +6,7 @@ import { CompactNewSession } from './CompactNewSession';
 import { HostReachabilityLine } from './HostReachabilityLine';
 import { NeedsYouFeedback } from './NeedsYouFeedback';
 import { NowChip } from './NowChip';
+import { ProvidersChip } from './ProvidersChip';
 import { NavCluster } from './NavCluster';
 import { PenButton } from './PenButton';
 import { SidebarToggle } from './SidebarToggle';
@@ -45,6 +46,7 @@ export const AppTopBar = ({ onOpenScript }: Props) => {
         >
           <NeedsYouFeedback />
           <NowChip onOpenScript={onOpenScript} />
+          <ProvidersChip />
           <NotificationCenter isCurrent={place === 'notifications'} />
         </div>
       </div>

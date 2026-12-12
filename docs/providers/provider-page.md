@@ -6,7 +6,7 @@
 > how the standing is worked out ([sign-in-checks.md](sign-in-checks.md)).
 
 A provider tile in **Connections** opens its page under the trail
-`Connections > Claude` (Esc goes back up). A provider in the Not set up row opens
+`Connections > Claude` (Esc goes back up). A built-in provider's Add tile opens
 on its install or sign in step. Settings has no provider pages.
 
 ## Layout

@@ -1,1 +1,1 @@
-export type ClusterPane = 'terminal' | 'scripts' | 'browser' | 'monitoring';
+export type ClusterPane = 'terminal' | 'browser' | 'monitoring';

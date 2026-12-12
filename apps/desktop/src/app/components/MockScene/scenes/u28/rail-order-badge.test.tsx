@@ -60,7 +60,7 @@ describe('rail order and badge scenes', () => {
     }
   });
 
-  it('session-tools-order reads the terminal, the browser, scripts, ask and monitoring, with no heading above them', () => {
+  it('session-tools-order reads the terminal, the browser, monitoring and ask, with no heading above them', () => {
     mount({ name: 'session-tools-order' });
 
     const toolbar = screen.getByRole('toolbar', { name: 'Tools' });
@@ -68,8 +68,8 @@ describe('rail order and badge scenes', () => {
       within(toolbar)
         .getAllByRole('button')
         .map((button) => button.getAttribute('aria-label')),
-    ).toEqual(['Terminal', 'Browser', 'Scripts', 'Monitoring', 'Ask']);
-    expect(toolbar.textContent).toBe('TerminalBrowserScriptsMonitoringAsk');
+    ).toEqual(['Terminal', 'Browser', 'Monitoring', 'Ask']);
+    expect(toolbar.textContent).toBe('TerminalBrowserMonitoringAsk');
     expect(within(toolbar).queryByRole('separator')).toBeNull();
   });
 
@@ -77,7 +77,7 @@ describe('rail order and badge scenes', () => {
     mount({ name: 'session-tools-quiet' });
 
     const toolbar = await screen.findByRole('toolbar', { name: 'Tools' });
-    expect(toolbar.textContent).toBe('TerminalBrowserScriptsMonitoringAsk');
+    expect(toolbar.textContent).toBe('TerminalBrowserMonitoringAsk');
     expect(toolbar.querySelector('[data-signal]')).toBeNull();
     expect(
       within(toolbar)
@@ -98,7 +98,7 @@ describe('rail order and badge scenes', () => {
     expect(screen.getByTestId('pane-toggle-terminal').getAttribute('aria-label')).toBe(
       'Terminal, 1 running, pnpm test retry finished after 42s',
     );
-    expect(toolbar.textContent).toBe('TerminalBrowserScriptsMonitoringAsk');
+    expect(toolbar.textContent).toBe('TerminalBrowserMonitoringAsk');
   });
 
   it.each(Object.keys(U28_RAIL_ORDER_BADGE_SCENES))(

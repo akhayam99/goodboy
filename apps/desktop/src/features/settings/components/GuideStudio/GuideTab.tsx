@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { StudioRailLayout, useStudioRailFold } from '@goodboy/ui';
 import { StudioDetail } from '../../../../shared/components/StudioShell/StudioDetail';
-import { GUIDE_CHAPTERS } from './guideChapters';
+import { GUIDE_CHAPTERS } from '../../guide/guideChapters';
 import {
   clearGuideChapter,
   onGuideChapterRequest,
@@ -9,7 +9,7 @@ import {
 } from '../../../../shared/navigation/guideChapterRequest';
 import { ChapterPage, type GuideFlash } from './parts/ChapterPage';
 import { GuideRail } from './parts/GuideRail';
-import { resolveGuideChapter } from './resolveGuideChapter';
+import { resolveGuideChapter } from '../../guide/resolveGuideChapter';
 import { useOpenGuideTarget } from './useOpenGuideTarget';
 
 export type GuideFocus = {

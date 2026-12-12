@@ -46,3 +46,25 @@ it('u34-u55-topbar-running counts what runs in the top bar and never what needs 
   expect(document.querySelector('[data-top-bar] [data-now-needs-you]')).toBeNull();
   expect(screen.queryByText(/need you/)).toBeNull();
 });
+
+it('u86-topbar-providers draws a ring for every connected provider, the ones with no usage included', async () => {
+  const Scene = U34_TOPBAR_CHIPS_SCENES['u86-topbar-providers'];
+  render(
+    <ToastProvider>
+      <Scene />
+    </ToastProvider>,
+  );
+
+  await waitFor(() =>
+    expect(
+      [...document.querySelectorAll('[data-top-bar] [data-usage-gauge]')].map((ring) =>
+        ring.getAttribute('data-usage-gauge'),
+      ),
+    ).toEqual(['anthropic', 'codex', 'cursor', 'copilot', 'opencode']),
+  );
+  expect(
+    document
+      .querySelector('[data-top-bar] [data-usage-gauge="cursor"]')
+      ?.getAttribute('data-usage-ring'),
+  ).toBe('empty');
+});

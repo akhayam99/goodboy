@@ -154,12 +154,6 @@ const ENTRIES: ReadonlyArray<Entry> = [
     },
   },
   {
-    kind: 'scripts',
-    region: 'Scripts',
-    seed: seedSession,
-    drawer: { kind: 'scripts', sessionId: SESSION, payload: null },
-  },
-  {
     kind: 'file-diff',
     region: 'Commit a1b2c3d',
     seed: seedSession,

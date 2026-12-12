@@ -13,7 +13,8 @@ const ADVANCE_WAIT_MS = 10_000;
 const EVALUATE_WAIT_MS = 15_000;
 const SETTLE_WAIT_MS = 12_000;
 const ANCHOR_FALLBACK_MS = 3_000;
-const BRIEF_WAIT_MS = 20_000;
+const BRIEF_WAIT_MS = 6_000;
+const BRIEF_POLL_MS = 40;
 const BRIEF_STEP = 'bring-start';
 const STORY_CONTENT_MODULE = '/src/app/components/MockScene/scenes/story/storyContent.ts';
 const LOAD_ATTEMPTS = 4;
@@ -100,9 +101,11 @@ const stateSource = `(() => {
   const rectOf = (box) => box === null ? null : { x: Math.round(box.x), y: Math.round(box.y), w: Math.round(box.width), h: Math.round(box.height) };
   const coach = document.querySelector('[data-testid=demo-coach-mark]');
   const ring = coach === null ? null : coach.querySelector('div.ring-2');
-  const callout = coach === null ? null : coach.querySelector('[role=note][aria-label=Hint]');
-  const offerButton = callout === null ? null : callout.querySelector('button:not([aria-label])');
-  const offerBox = offerButton === null ? null : offerButton.getBoundingClientRect();
+  const callout = document.querySelector('[data-testid=demo-dock][role=note]');
+  const stage = document.querySelector('[data-testid=demo-stage]');
+  const stageBox = stage === null ? null : stage.getBoundingClientRect();
+  const guideLayers = stage === null ? [] : [...stage.children].filter((child) => child.tagName !== 'IFRAME' && child.dataset.testid !== 'demo-coach-mark' && child.dataset.testid !== 'demo-stage-loading').map((child) => child.dataset.testid ?? child.tagName.toLowerCase()).concat(coach === null ? [] : [...coach.children].filter((child) => !child.classList.contains('ring-2')).map((child) => child.dataset.testid ?? child.tagName.toLowerCase()));
+  const ticks = [...document.querySelectorAll('nav[aria-label="Playground groups"] button')].map((item) => ({ label: item.textContent.trim(), isCurrent: item.dataset.selected === 'true', access: item.dataset.access ?? null }));
   const frame = [...document.querySelectorAll('iframe')].find((item) => item.dataset.shown === 'true' && item.title === 'Goodboy app') ?? null;
   const frameBox = frame === null ? null : frame.getBoundingClientRect();
   const scale = frame === null || frame.offsetWidth === 0 ? 1 : frameBox.width / frame.offsetWidth;
@@ -114,13 +117,13 @@ const stateSource = `(() => {
     hash: location.hash,
     header: document.querySelector('[data-testid=demo-instruction]')?.textContent ?? null,
     coachCopy: callout?.querySelector('p')?.textContent ?? null,
-    coachTitle: callout?.querySelectorAll('p')[1]?.textContent ?? null,
-    offerButton: offerBox === null ? null : rectOf(offerBox),
-    side: callout?.dataset.side ?? null,
+    ticks,
+    stage: rectOf(stageBox),
+    guideLayers,
     ring: ring === null ? null : rectOf(ring.getBoundingClientRect()),
     callout: callout === null ? null : rectOf(callout.getBoundingClientRect()),
     chrome,
-    slot: document.querySelector('[data-testid=demo-hint-slot]')?.textContent ?? null,
+    slot: ([...document.querySelectorAll('[data-testid=demo-dock] button')].some((item) => item.textContent.includes('Show control')) ? 'show-control' : null),
     frame: frame === null ? null : { src: frame.getAttribute('src'), rect: rectOf(frameBox) },
   };
 })()`;
@@ -182,14 +185,85 @@ const briefTextSource = `(() => {
   return field === null ? null : field.value;
 })()`;
 
+const perfInstallSource = `(() => {
+  try {
+    const top = window.top;
+    top.__walkPerf = top.__walkPerf || { shift: 0, longs: [], sources: [] };
+    const describe = (node) => {
+      if (node === null || node === undefined || node.nodeType !== 1) {
+        return null;
+      }
+      const parts = [];
+      for (let item = node; item !== null && item.nodeType === 1 && parts.length < 4; item = item.parentElement) {
+        const marks = ['data-testid', 'data-demo-anchor', 'data-slot', 'aria-label', 'role'].map((name) => item.getAttribute(name) === null ? '' : '[' + name + '=' + item.getAttribute(name) + ']').join('');
+        parts.push(item.tagName.toLowerCase() + marks + (marks === '' ? '.' + String(item.className).split(' ').slice(0, 3).join('.') : ''));
+      }
+      return parts.join(' < ');
+    };
+    const rectOf = (rect) => ({ x: Math.round(rect.x), y: Math.round(rect.y), w: Math.round(rect.width), h: Math.round(rect.height) });
+    const watch = (type, onEntry) => {
+      try {
+        new PerformanceObserver((list) => list.getEntries().forEach(onEntry)).observe({ type, buffered: true });
+      } catch {}
+    };
+    const INPUT_WINDOW_MS = 500;
+    window.addEventListener('pointerdown', () => {
+      top.__walkPerf.inputAt = Math.round(performance.timeOrigin + performance.now());
+    }, true);
+    const isAfterInput = (at) => {
+      const inputAt = top.__walkPerf.inputAt;
+      return typeof inputAt === 'number' && at >= inputAt && at - inputAt <= INPUT_WINDOW_MS;
+    };
+    watch('layout-shift', (entry) => {
+      if (entry.hadRecentInput !== true && !isAfterInput(Math.round(performance.timeOrigin + entry.startTime))) {
+        top.__walkPerf.shift += entry.value;
+        top.__walkPerf.sources.push({
+          value: Math.round(entry.value * 1000) / 1000,
+          at: Math.round(performance.timeOrigin + entry.startTime),
+          isTop: window === top,
+          nodes: (entry.sources || []).map((source) => ({ node: describe(source.node), from: rectOf(source.previousRect), to: rectOf(source.currentRect) })),
+        });
+      }
+    });
+    watch('longtask', (entry) => top.__walkPerf.longs.push(Math.round(entry.duration)));
+  } catch {}
+})();`;
+
+const perfTakeSource = `(() => {
+  const perf = window.__walkPerf;
+  if (perf === undefined) {
+    return null;
+  }
+  const taken = { shift: Math.round(perf.shift * 1000) / 1000, longTaskMs: Math.max(0, ...perf.longs), sources: perf.sources.sort((left, right) => right.value - left.value).slice(0, 8) };
+  perf.shift = 0;
+  perf.longs = [];
+  perf.sources = [];
+  return taken;
+})()`;
+
 const showControlSource = `(() => {
-  const button = [...document.querySelectorAll('[data-testid=demo-hint-slot] button')].find((item) => item.textContent.includes('Show control'));
+  const button = [...document.querySelectorAll('[data-testid=demo-dock] button')].find((item) => item.textContent.includes('Show control'));
   if (button === undefined) {
     return null;
   }
   const box = button.getBoundingClientRect();
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 })()`;
+
+const INPUT_WINDOW_MS = 500;
+
+const shiftLinesOf = ({ entry }) =>
+  (entry.shiftSources ?? []).slice(0, 5).map((source) => {
+    const moved = source.nodes
+      .slice(0, 2)
+      .map((item) => `${item.node} ${JSON.stringify(item.from)} -> ${JSON.stringify(item.to)}`)
+      .join(' ;; ');
+    const timing =
+      source.afterClickMs >= 0 && source.afterClickMs <= INPUT_WINDOW_MS
+        ? `${source.afterClickMs} ms after the press`
+        : `${source.afterClickMs} ms from the press`;
+    return `    ${source.value} (${timing}) ${moved}`;
+  });
 
 const isMeeting = ({ left, right }) =>
   left.x < right.x + right.w &&
@@ -198,6 +272,7 @@ const isMeeting = ({ left, right }) =>
   left.y + left.h > right.y;
 
 const createPage = ({ send }) => {
+  const trace = [];
   const evaluate = async ({ expression }) => {
     const response = await Promise.race([
       send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }),
@@ -218,8 +293,15 @@ const createPage = ({ send }) => {
   const waitFor = async ({ isDone, ms }) => {
     const start = Date.now();
     let state = null;
+    trace.length = 0;
     while (Date.now() - start < ms) {
       state = await evaluate({ expression: stateSource });
+      if (state !== null) {
+        const mark = `${state.header ?? '-'} | ${state.coachCopy ?? '-'}`;
+        if (trace.at(-1)?.mark !== mark) {
+          trace.push({ ms: Date.now() - start, mark });
+        }
+      }
       if (state !== null && isDone({ state })) {
         return { state, ms: Date.now() - start };
       }
@@ -233,7 +315,7 @@ const createPage = ({ send }) => {
       if ((await evaluate({ expression: briefTextSource })) === brief) {
         return true;
       }
-      await sleep(100);
+      await sleep(BRIEF_POLL_MS);
     }
     return false;
   };
@@ -254,18 +336,10 @@ const createPage = ({ send }) => {
         await sleep(100);
         continue;
       }
-      const { ring, offerButton } = state;
+      const { ring } = state;
       const center = { x: ring.x + ring.w / 2, y: ring.y + ring.h / 2 };
       const isStill = sameRing({ left: previous, right: ring });
       previous = ring;
-      if (hint.offer !== null) {
-        latest = { state, target: null, click: null, isSettled: false };
-        if (isStill && offerButton !== null) {
-          return { ...latest, isSettled: true };
-        }
-        await sleep(150);
-        continue;
-      }
       const target = await evaluate({ expression: targetSource(center) });
       latest = { state, target, click: null, isSettled: false };
       if (isStill && target?.isControl === true && target.isDisabled === false) {
@@ -289,15 +363,14 @@ const createPage = ({ send }) => {
     const state = latest.state ?? (await evaluate({ expression: stateSource }));
     return { ...latest, state };
   };
-  return { evaluate, click, waitFor, waitForBrief, settle };
+  return { evaluate, click, waitFor, waitForBrief, settle, trace };
 };
 
 const walkStep = async ({ page, chapter, hint, index, shoot, brief }) => {
   const entry = { group: chapter.title, id: hint.id, copy: hint.copy };
+  await page.evaluate({ expression: perfTakeSource });
   const isShown = ({ state }) =>
-    (hint.offer === null ? state.coachCopy === hint.copy : state.coachTitle === hint.offer.title) &&
-    state.ring !== null &&
-    state.callout !== null;
+    state.coachCopy === hint.copy && state.ring !== null && state.callout !== null;
   let shown = await page.waitFor({ isDone: isShown, ms: COACH_WAIT_MS });
   if (shown.ms < 0 && shown.state?.slot) {
     const slot = await page.evaluate({ expression: showControlSource });
@@ -313,25 +386,22 @@ const walkStep = async ({ page, chapter, hint, index, shoot, brief }) => {
     return { ...entry, problem: 'coach never showed' };
   }
   await sleep(500);
-  if (hint.id === BRIEF_STEP) {
-    entry.hasBrief = await page.waitForBrief({ brief });
-  }
   const settled = await page.settle({ hint, isShown });
   entry.isSettled = settled.isSettled;
   entry.usedFallback = settled.click !== null;
-  const { ring, callout, chrome } = settled.state;
+  const { ring, callout } = settled.state;
   const center = { x: ring.x + ring.w / 2, y: ring.y + ring.h / 2 };
   entry.target = settled.target;
-  entry.calloutCoversTarget = isMeeting({ left: callout, right: ring });
-  entry.calloutCoversChrome = chrome.some(
-    (rect) => !isMeeting({ left: rect, right: ring }) && isMeeting({ left: callout, right: rect }),
-  );
+  entry.guideLayers = settled.state.guideLayers;
+  entry.dockCoversApp =
+    settled.state.stage !== null &&
+    callout !== null &&
+    isMeeting({ left: callout, right: settled.state.stage });
   await shoot({ kind: 'coach' });
-  if (hint.offer !== null && settled.state.offerButton !== null) {
-    const { x, y, w, h } = settled.state.offerButton;
-    await page.click({ x: x + w / 2, y: y + h / 2 });
-  } else {
-    await page.click(settled.click ?? center);
+  await page.click(settled.click ?? center);
+  entry.clickAt = Math.round((await page.evaluate({ expression: 'performance.timeOrigin + performance.now()' })) ?? -1);
+  if (hint.id === BRIEF_STEP) {
+    entry.hasBrief = await page.waitForBrief({ brief });
   }
   const isLast = index === chapter.hints.length - 1;
   const result = hint.result.replace(/\*\*/g, '');
@@ -341,8 +411,16 @@ const walkStep = async ({ page, chapter, hint, index, shoot, brief }) => {
     ms: RESULT_WAIT_MS,
   });
   entry.resultMs = done.ms;
+  entry.resultTrace = [...page.trace];
   entry.headerAfter = done.state?.header ?? null;
   await sleep(300);
+  const perf = await page.evaluate({ expression: perfTakeSource });
+  entry.layoutShift = perf?.shift ?? 0;
+  entry.longTaskMs = perf?.longTaskMs ?? 0;
+  entry.shiftSources = (perf?.sources ?? []).map((source) => ({
+    ...source,
+    afterClickMs: source.at - entry.clickAt,
+  }));
   await shoot({ kind: 'result' });
   if (isLast) {
     const moved = await page.waitFor({
@@ -374,6 +452,7 @@ const main = async () => {
   const { send, errors } = chrome;
   await send('Runtime.enable');
   await send('Page.enable');
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: perfInstallSource });
   await send('Emulation.setDeviceMetricsOverride', {
     width,
     height,
@@ -386,7 +465,7 @@ const main = async () => {
     await send('Page.navigate', { url: `${base}/?scene=demo&theme=${theme}` });
     await sleep(4000);
     chapters = await page.evaluate({
-      expression: `import('${CHAPTERS_MODULE}').then((module) => module.DEMO_CHAPTERS.map((chapter) => ({ id: chapter.id, title: chapter.title, hints: chapter.hints.map((hint) => ({ id: hint.id, copy: hint.copy, result: hint.result, offer: hint.offer === undefined ? null : { title: hint.offer.title, label: hint.offer.label } })) })))`,
+      expression: `import('${CHAPTERS_MODULE}').then((module) => module.DEMO_CHAPTERS.map((chapter) => ({ id: chapter.id, title: chapter.title, hints: chapter.hints.map((hint) => ({ id: hint.id, copy: hint.copy, result: hint.result })) })))`,
     });
   }
   if (!Array.isArray(chapters)) {
@@ -436,6 +515,11 @@ const main = async () => {
       console.log(
         `${number} ${hint.id} ${entry.problem === undefined ? 'ok' : `failed: ${entry.problem}`}`,
       );
+      if (entry.layoutShift > 0.05) {
+        const lines = shiftLinesOf({ entry });
+        writeFileSync(join(outDir, `${number}-${hint.id}-shifts-${tag}.txt`), `${lines.join('\n')}\n`);
+        console.log(lines.join('\n'));
+      }
       if (entry.coachMs < 0) {
         chrome.close();
         process.exit(1);

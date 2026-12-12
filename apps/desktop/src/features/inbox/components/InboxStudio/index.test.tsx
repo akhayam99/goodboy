@@ -73,8 +73,19 @@ vi.mock('../../../../store', () => ({
         readonly workspaces: ReadonlyArray<never>;
         readonly sessions: ReadonlyArray<never>;
         readonly sessionExternalTasks: Readonly<Record<string, never>>;
+        readonly bugReportDraft: {
+          readonly issueType: string;
+          readonly title: string;
+          readonly description: string;
+        };
       }) => T,
-    ) => selector({ workspaces: [], sessions: [], sessionExternalTasks: {} }),
+    ) =>
+      selector({
+        workspaces: [],
+        sessions: [],
+        sessionExternalTasks: {},
+        bugReportDraft: { issueType: 'bug', title: '', description: '' },
+      }),
     { getState: () => ({ navigate: h.navigate }) },
   ),
 }));

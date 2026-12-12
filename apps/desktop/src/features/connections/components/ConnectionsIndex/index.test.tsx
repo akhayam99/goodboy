@@ -157,7 +157,7 @@ beforeEach(async () => {
 afterEach(cleanup);
 
 describe('ConnectionsIndex', () => {
-  it('shows a tile per set up connection and a Not set up row under each group', async () => {
+  it('shows a tile per set up provider, the rest as Add tiles by domain, and Not set up for tools', async () => {
     seed({ hasKey: true });
     renderAccounts({ workspace: WORKSPACE });
 
@@ -166,8 +166,11 @@ describe('ConnectionsIndex', () => {
     const providers = screen.getByRole('region', { name: 'Providers' });
     expect(within(providers).queryByText('This Mac, every workspace')).toBeNull();
     within(providers).getByRole('button', { name: 'Claude, Signed in' });
-    const providerSetup = within(providers).getByRole('group', { name: 'Not set up' });
-    within(providerSetup).getByRole('button', { name: 'Gemini, Install CLI' });
+    expect(within(providers).queryByRole('group', { name: 'Not set up' })).toBeNull();
+    const add = screen.getByRole('region', { name: 'Add a provider' });
+    within(within(add).getByRole('group', { name: 'Coding agents' })).getByRole('button', {
+      name: 'Add Gemini',
+    });
     expect(screen.queryByRole('region', { name: 'Integrations' })).toBeNull();
     openTab({ name: 'Integrations' });
     const tools = screen.getByRole('region', { name: 'Integrations' });
@@ -179,6 +182,24 @@ describe('ConnectionsIndex', () => {
     expect(
       within(within(tools).getByRole('group', { name: 'Not set up' })).getAllByRole('button'),
     ).toHaveLength(5);
+  });
+
+  it('keeps every detail of a connected provider card and its click', async () => {
+    seed({ hasKey: true });
+    renderAccounts({ workspace: WORKSPACE });
+
+    await screen.findByRole('button', { name: 'Claude, Signed in' });
+    const tile = document.querySelector<HTMLElement>(
+      '[data-connection-tile="anthropic"]',
+    )?.parentElement;
+    if (tile === null || tile === undefined) {
+      throw new Error('no Claude tile');
+    }
+    within(tile).getByText('Claude');
+    within(tile).getByText('Signed in');
+    within(tile).getByText('mara.quint@harborline.dev');
+    within(tile).getByText(/^\d+ of \d+ models in the picker$/);
+    within(tile).getByText('No usage reported yet');
   });
 
   it('turns the word and the door reason red when the key is missing, without moving the tile', async () => {
@@ -322,7 +343,7 @@ describe('ConnectionsIndex', () => {
     seed({ hasKey: true });
     renderAccounts({ workspace: WORKSPACE });
 
-    fireEvent.click(await screen.findByRole('button', { name: 'Gemini, Install CLI' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Add Gemini' }));
 
     expect(useAppStore.getState().appStudio).toEqual({
       kind: 'connections',
@@ -363,7 +384,7 @@ describe('ConnectionsIndex', () => {
     renderAccounts({ workspace: WORKSPACE });
 
     await screen.findByRole('heading', { name: 'Accounts' });
-    screen.getByRole('button', { name: 'About Accounts' });
+    screen.getByRole('button', { name: 'Help' });
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'Providers',
       'Calendar',

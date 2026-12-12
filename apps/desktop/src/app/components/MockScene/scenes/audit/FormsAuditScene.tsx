@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { PageColumn } from '@goodboy/ui';
-import type { ProjectId, SessionBudget } from '@goodboy/types';
+import { brandId, type ProjectId, type SessionBudget } from '@goodboy/types';
 import { CreatePrPanel } from '../../../../../features/integrations/github/components/PullRequest/CreatePrPanel';
 import { CreateMrForm } from '../../../../../features/integrations/gitlab/MergeRequest/MrDetailPanel/CreateMrForm';
 import { NewWorkspaceForm } from '../../../../../shared/components/NewWorkspaceForm';
@@ -17,6 +17,7 @@ import { SESSION, SESSION_ID, WORKSPACE_ID, seedResolveScene } from '../resolveS
 import { sceneParam, sceneParamList } from './sceneParams';
 import { useSceneClicks } from './useSceneClicks';
 import { sceneClock } from '../../sceneClock';
+import { shellSiblingsOf } from '../shellSiblings';
 
 const clock = sceneClock({ anchor: '2026-09-27T10:00:00.000Z' });
 const NOW = clock.iso({ at: '2026-09-27T10:00:00.000Z' });
@@ -46,6 +47,7 @@ const noop = () => undefined;
 
 const LEDGER_ID = 'mock-forms-project-ledger-core' as ProjectId;
 const RELAY_ID = 'mock-forms-project-notify-relay' as ProjectId;
+const API_ID = brandId<ProjectId>({ value: 'mock-forms-project-payments-api' });
 
 const LIMIT = { softCapUsd: 20, onExceed: 'pause', warnRatio: 0.8 } as unknown as SessionBudget;
 
@@ -63,6 +65,13 @@ const PROJECTS = [
     name: 'notify-relay',
     kind: 'repo',
     rootPath: '~/code/harborline/notify-relay',
+  },
+  {
+    id: API_ID,
+    workspaceId: WORKSPACE_ID,
+    name: 'payments-api',
+    kind: 'repo',
+    rootPath: '~/code/harborline/payments-api',
   },
 ] as unknown as ReadonlyArray<ReturnType<typeof useAppStore.getState>['projects'][number]>;
 
@@ -169,7 +178,15 @@ export const FormsAuditScene = () => {
     seedResolveScene({ expandedThreadId: null });
     seedShellChrome({
       session: SESSION,
-      siblings: [],
+      siblings:
+        FORM === 'locate'
+          ? shellSiblingsOf({
+              workspaceId: WORKSPACE_ID,
+              projectId: LEDGER_ID,
+              idPrefix: 'mock-forms',
+              now: NOW,
+            })
+          : [],
       branches: { [SESSION_ID]: 'hl/fix-duplicate-credit' },
       telemetryAt: NOW,
       lens: null,
@@ -189,6 +206,26 @@ export const FormsAuditScene = () => {
           verdict: 'same_repository',
           identity: null,
           isSelected: true,
+          status: 'ready',
+        },
+        {
+          projectId: RELAY_ID,
+          name: 'notify-relay',
+          fromRoot: '~/code/notify-relay',
+          toRoot: '~/code/harborline/notify-relay',
+          verdict: 'same_repository',
+          identity: null,
+          isSelected: true,
+          status: 'ready',
+        },
+        {
+          projectId: API_ID,
+          name: 'payments-api',
+          fromRoot: '~/code/payments-api',
+          toRoot: '~/code/harborline/payments-api',
+          verdict: 'same_name_unconfirmed',
+          identity: null,
+          isSelected: false,
           status: 'ready',
         },
       ],

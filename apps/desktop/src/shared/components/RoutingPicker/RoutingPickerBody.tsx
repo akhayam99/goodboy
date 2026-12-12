@@ -19,7 +19,6 @@ import { DefaultFooter } from './DefaultFooter';
 import { PickerKeysHead } from './PickerKeysHead';
 import type { ShortcutId } from '../../keyboard/registry';
 import type { FocusRequest } from './FocusRequest';
-import { PickerSection } from './PickerSection';
 import { ProviderGrid } from './ProviderGrid';
 import { RecommendationRow, type RecommendationKind } from './RecommendationRow';
 import { NoConnectedProviders } from './NoConnectedProviders';
@@ -31,6 +30,7 @@ import type { PickedRoute } from './PickedRoute';
 import { resolveRouting, type Recommendation } from './resolveRouting';
 import { selectionForModel } from './selectionForModel';
 import { useCursorMaxModeModels } from './useCursorMaxModeModels';
+import { visibleEffortOf } from './visibleEffortOf';
 import { useFocusPickedChip } from './useFocusPickedChip';
 
 type PickProviderParams = {
@@ -243,7 +243,7 @@ export const RoutingPickerBody = ({
         <PickerKeysHead
           keys={[
             { label: 'Model', id: modelKey },
-            ...(axes.effort == null ? [] : [{ label: 'Effort', id: effortKey }]),
+            ...(visibleEffortOf({ axes }) == null ? [] : [{ label: 'Effort', id: effortKey }]),
           ]}
         />
       ) : null}
@@ -286,12 +286,7 @@ export const RoutingPickerBody = ({
           {separator}
         </>
       )}
-      <PickerSection
-        label="Provider"
-        {...(!isApiProvider({ id: viewProvider }) && {
-          action: <ModelVisibilityLink provider={viewProvider} onNavigate={onClose} />,
-        })}
-      >
+      <div className="py-2">
         {connectedProviders.length === 0 && availability === 'run' ? (
           <NoConnectedProviders onNavigate={onClose} />
         ) : (
@@ -301,6 +296,9 @@ export const RoutingPickerBody = ({
             secondaryProvider={isViewingAuto ? (recommendedProvider ?? null) : null}
             showDisconnected={availability === 'setup'}
             onNavigateProviders={onClose}
+            {...(!isApiProvider({ id: viewProvider }) && {
+              trailing: <ModelVisibilityLink provider={viewProvider} onNavigate={onClose} />,
+            })}
             onSelect={(id) => {
               const isConnected = connectedProviders.includes(id);
               setViewProvider(id);
@@ -323,7 +321,7 @@ export const RoutingPickerBody = ({
             }}
           />
         )}
-      </PickerSection>
+      </div>
       {standingNote !== null ? (
         <p
           role="note"

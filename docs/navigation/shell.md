@@ -141,18 +141,18 @@ of the bar, in that order.
 
 ### Right: Now and the bell
 
-1. **Now**: one button that carries what is live and the provider gauges. It shows
-   a dot and "N running" only while something runs, the transcript segment while
-   one is recording, and one gauge per provider (`UsageGauge`, drawn by
-   `ProviderGauge`): a ring filled by the used share and one number. At rest it
-   draws a faint ring and no word. Running and scripts come from
+1. **Now**: one button that carries what is live. It shows a dot and "N running"
+   only while something runs, and the transcript segment while one is recording.
+   At rest it draws a faint ring and no word. Running and scripts come from
    `deriveSessionStage` through `useNowSessions`, so a running session that needs
    you does not count as running; scripts add to the same number. The tooltip
-   names the unit ("2 sessions running, 1 script running, Codex 93% used"). A live
+   names the unit ("2 sessions running, 1 script running"). It carries no usage:
+   the providers have their own button beside it. A live
    transcription is a segment of this one button, never a new pill: a red dot and
    `mm:ss` from `useNowRecording`, with the word `Transcribing` only from a 1440
    wide bar. The popover gets a Transcribing group with **Open meeting**.
-2. **The bell**: the last item of the bar, in the far top right corner. Its unread
+2. **Providers**: one button of provider logos, `ProvidersChip`, left of the bell.
+3. **The bell**: the last item of the bar, in the far top right corner. Its unread
    count is drawn like a tab count (one number, capped at 9+, the quiet unread tone,
    warning when an unread item carries an action). It opens the notification popover
    and stays pressed while Notifications is open.
@@ -173,27 +173,32 @@ There is no storage chip (a control that appears at a threshold breaks the model
 and "Free 7 GB" read as free disk); "N GB can go" lives on the Storage row of the
 Settings rail. The bar holds no Impact, Monitoring, Spend, Limits or iPhone icon.
 
-**The gauges** (`NowChip/index.tsx` mounts `NowPill` as the trigger) show the two
-busiest providers by `gaugeChipsOf`, in the provider order, and "+N" for the
-rest, which stay in the popover. `ProviderGauge` hands the `UsageGauge` primitive
-of `packages/ui` its share, its tone from `windowTone` (neutral, warning from the
-80% of `LIMITS_WARNING_FRACTION`, danger when the provider is out), its name and
-its number ("42%", "out until Mon"). A provider with no reading keeps an empty
-faint ring. Each gauge has a tooltip and an `aria-label` from `usageRingLabelOf`
-("Codex 93% used, resets 14:30"). From `chrome-wide` up the provider name shows;
-below it the gauge keeps the ring and the number.
+**The provider rings** (`ProvidersChip`) draw one logo for every connected
+provider, in the provider order, and no text. `useLimitsChips` reads
+`selectLimitsChips`, which keeps every connected provider and gives one that
+reports no limits the state `none`. `gaugeChipsOf` keeps six rings, a provider
+that is out first, and "+N" for the rest, which stay in the popover.
+`ProviderGauge` hands the `UsageGauge` primitive of `packages/ui` its share and its
+tone from `windowTone` (neutral, warning from the 80% of `LIMITS_WARNING_FRACTION`,
+danger when the provider is out, drawn as a full ring). A provider that reports no
+usage keeps an empty neutral ring and the tooltip "Doesn't share usage". A
+provider with no brand logo (`hasBrandLogo` in `PROVIDER_FLAGS`) shows its
+initial through `ProviderMark`. Each ring has a tooltip and an `aria-label` from
+`usageRingLabelOf` ("Codex 93% used, resets 14:30").
 
-**The Now popover** groups running, scripts, usage per provider, and This Mac
+The Providers popover lists only providers. A `ProviderRow` is the logo, the name,
+the plan, and the status ("Out until Mon 00:34", "Doesn't share usage"), then one line per
+window from `usageWindowFactsOf`: label, percent and reset. A row opens that
+provider's page in Accounts (`openProviderUsage`), and **Open Accounts** opens the
+list. With no provider connected the button is one **Connect a provider** icon.
+It holds no session, port or memory: those stay in Now and in Monitoring.
+
+**The Now popover** groups running, scripts, and This Mac
 (ports in use and the iPhone link). It says "Nothing is running." when nothing
 runs, and draws no other empty group. A script row moves to its session and
 opens that run's output in the right drawer; a running session row opens the
 session hover card after the pointer rests.
 
-- A Usage row (`NowUsageGroup`) is the provider glyph, one bar of its tighter
-  window and its figures ("85% · resets 18:49", "out until 17:59"). A click opens
-  that provider's page in Accounts (`openProviderUsage`). A provider with no
-  figures has no row. With no provider connected, one **Connect a provider** row
-  opens Accounts.
 - The ports row (`NowThisMacGroup`) counts `monitoringSignalOf`, the function of
   the Monitoring tool, and opens Monitoring. A second row says the worst alert of
   `monitoringAttentionOf` ("1 process is running hot"). Both are absent until the first scan.
@@ -277,15 +282,11 @@ arrow keys (`data-shell-rail-item="profile"`). It shows the name the user typed,
 **Set name** with a neutral person glyph (`profile.name`). With a name it draws a round
 avatar with one or two uppercase initials on a calm tone chosen from the name (`Avatar`, `look="tone"`). A
 click opens a small dialog right of the sidebar (`ProfileMenu`): the name field with
-**Save**, then Guide, What's new, Keyboard shortcuts and Report a bug
-(`HelpMenuList`). Report a bug has no chord: it is in the palette too.
+**Save**. Help has its own door, the "?" in a page head ([help.md](help.md)).
 
-- While the installed release has unread notes, a small dot sits on the row and
-  the name becomes "Set name, new release notes" (`useHasUnseenRelease`,
-  [release.md](../release.md)). While a bug report is half written the name reads
-  "Set name, draft saved", with the draft dot.
-- The report sheet opens beside the row when it is on screen
-  (`ReportSheetHost`).
+- The row carries no mark. The dots for unread release notes and a saved bug report draft sit on the "?" button and on the matching Help panel links ([help.md](help.md)).
+- The report sheet opens beside the **Report a bug** button of the Help panel
+  when it is on screen, and centred otherwise (`ReportSheetHost`, `data-report-bug`).
 - The sidebar shows no version line: it is in the Update card, Settings and What's
   new.
 - A GitLab or Bitbucket reachability line (`HostReachabilityLine`) under the top
@@ -326,7 +327,7 @@ word **Update** in `primary` on `primary-subtle`. `updateMarkOf`
 
 - Pair an iPhone lives in Settings, iPhone (`openPairDevice` lands on
   `{ scope: 'app', section: 'iphone' }`), and in the palette. Keyboard shortcuts
-  (⌘/), Report a bug, the Guide and What's new are in the Help menu, and Help
+  (⌘/), Report a bug, the Guide and What's new are in the Help panel, and Help
   is in the menu bar too ([help.md](help.md)).
 - Every studio keeps a visible door: the flow table in
   `__tests__/surfaces/navigation-flows` gives each row that reaches a studio a

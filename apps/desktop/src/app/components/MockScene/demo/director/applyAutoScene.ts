@@ -68,12 +68,29 @@ export const storySceneViewOf = ({ scene, revision }: SceneParams): AutoSceneDat
   })),
 });
 
+type StampParams = {
+  readonly scene: AutoSceneData['view']['delegations'];
+  readonly kept: AutoSceneData['view']['delegations'];
+  readonly at: IsoDateTime;
+};
+
+export const stampDelegations = ({ scene, kept, at }: StampParams) =>
+  scene.map((delegation) => {
+    const earlier = kept.find((entry) => entry.childAgentId === delegation.childAgentId);
+    return {
+      ...delegation,
+      createdAt: earlier?.createdAt ?? Date.parse(at),
+      settledAt: delegation.settledAt === null ? null : Date.parse(at),
+    };
+  });
+
 export const applyAutoScene = ({ store, state, at, implementerRunId, revision }: Params): void => {
   const scene = castAutoScene({ scene: autoSceneOf({ state }) });
   const isImplementing = scene.agents.some(
     (agent) => agent.id === IMPLEMENTER_ID && agent.status === 'running',
   );
   const turn = helperTurnOf({ isRunning: isImplementing, at, runId: implementerRunId });
+  const view = storySceneViewOf({ scene, revision });
   store.setState((current) => ({
     sessionPhaseRuns: {
       ...current.sessionPhaseRuns,
@@ -92,7 +109,17 @@ export const applyAutoScene = ({ store, state, at, implementerRunId, revision }:
     },
     autoTreeViews: {
       ...current.autoTreeViews,
-      [STORY_SESSION_ID]: [storySceneViewOf({ scene, revision })],
+      [STORY_SESSION_ID]: [
+        {
+          ...view,
+          askTimes: current.autoTreeViews?.[STORY_SESSION_ID]?.[0]?.askTimes ?? view.askTimes,
+          delegations: stampDelegations({
+            scene: view.delegations,
+            kept: current.autoTreeViews?.[STORY_SESSION_ID]?.[0]?.delegations ?? [],
+            at,
+          }),
+        },
+      ],
     },
     agentTurnState: {
       ...current.agentTurnState,

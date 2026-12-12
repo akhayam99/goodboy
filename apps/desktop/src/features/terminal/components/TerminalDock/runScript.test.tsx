@@ -192,8 +192,8 @@ const runDev = async () => {
     payload: { terminalId: tabId },
   });
   renderDock({ terminalId: tabId });
-  fireEvent.click(await screen.findByRole('combobox', { name: 'Run a script' }));
-  fireEvent.click(await screen.findByRole('option', { name: 'Run dev' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Run a script' }));
+  fireEvent.click(await screen.findByRole('option', { name: 'dev' }));
   const runs = Object.entries(store.getState().terminalRuns);
   return runs[0];
 };

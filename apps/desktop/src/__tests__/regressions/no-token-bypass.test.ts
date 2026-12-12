@@ -125,10 +125,7 @@ const RULES = [
   {
     pattern: /(?<![\w-])bg-surround(?![\w-])/,
     hit: 'className="bg-surround"',
-    allow: [
-      'apps/desktop/src/app/components/MockScene/demo/DemoPlayground.tsx',
-      'apps/desktop/src/app/components/MockScene/demo/DemoSpotlight.tsx',
-    ],
+    allow: ['apps/desktop/src/app/components/MockScene/demo/DemoPlayground.tsx'],
     why: 'the surround is the demo page around the app frame, darker than any app surface so the frame reads as a window',
   },
   {

@@ -8,13 +8,6 @@ import type {
 import { LIMITS_STALE_MS } from './constants';
 import { windowStatus } from './providerLimitsStatus';
 
-export const LIMITS_CHIP_PROVIDERS: ReadonlyArray<ProviderId> = [
-  'anthropic',
-  'codex',
-  'gemini',
-  'cursor',
-];
-
 export const PROVIDERS_REPORTING_LIMITS: ReadonlyArray<ProviderId> = ['anthropic', 'codex'];
 
 export type LimitsChipState = 'normal' | 'warning' | 'out' | 'stale' | 'reset' | 'waiting' | 'none';
@@ -148,9 +141,7 @@ export const selectLimitsChips = ({
   limits,
   nowMs,
 }: Params): ReadonlyArray<LimitsChip> => {
-  const ordered = [...new Set([...order, ...LIMITS_CHIP_PROVIDERS])].filter(
-    (providerId) => LIMITS_CHIP_PROVIDERS.includes(providerId) && connected.includes(providerId),
-  );
+  const ordered = [...new Set(order)].filter((providerId) => connected.includes(providerId));
   const chips = ordered.map((providerId) =>
     limitsChipOf({ providerId, limits: limits[providerId], nowMs }),
   );

@@ -44,14 +44,13 @@ const seedMerged = (): void => {
   const store = useAppStore.getState();
   store.rememberTerminalScope({ sessionId: SESSION_ID, cwd: PAYMENTS });
   store.openDrawer({ kind: 'terminal', sessionId: SESSION_ID, payload: { terminalId: SHELL } });
-  store.openDrawer({ kind: 'scripts', sessionId: SESSION_ID, payload: null });
   store.openDrawer({ kind: 'monitoring', sessionId: null, payload: null });
   useAppStore.setState((state) => ({
     drawerGrid: gridWithLayout({
       grid: state.drawerGrid,
       layout: {
         columns: [['terminal']],
-        groups: { terminal: ['terminal', 'scripts', 'monitoring'] },
+        groups: { terminal: ['terminal', 'monitoring'] },
       },
       active: 'terminal',
     }),

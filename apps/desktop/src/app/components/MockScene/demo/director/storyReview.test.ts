@@ -43,6 +43,7 @@ beforeEach(async () => {
   });
   seedStoryReview();
   installStoryReview({ store });
+  store.setState({ historyRuns: {} });
 });
 
 afterEach(() => {
@@ -106,12 +107,14 @@ describe('the review checkpoint', () => {
       humanPrompt: 'Fix this review comment.',
     });
     expect(entryOf()?.thread.stage).toBe('working');
-    vi.advanceTimersByTime(5000);
-    expect(entryOf()?.thread).toMatchObject({ stage: 'proposed', replyDraft: STORY_REVIEW.reply });
     expect(store.getState().drawer).toMatchObject({
       kind: 'conversation',
       payload: { threadId: STORY_REVIEW_THREAD },
     });
+    const opened = store.getState().drawer;
+    vi.advanceTimersByTime(5000);
+    expect(entryOf()?.thread).toMatchObject({ stage: 'proposed', replyDraft: STORY_REVIEW.reply });
+    expect(store.getState().drawer).toBe(opened);
   });
 
   it('applies the fix locally and leaves the host thread open', async () => {
@@ -130,8 +133,18 @@ describe('rebasing and pushing the reviewed fix', () => {
       mountId: STORY_REVIEW_MOUNT_ID,
     });
 
-  it('works on the rebase for 1.5 s, then records a run that still sits ahead of origin', async () => {
+  it('records the rebased run in the move that applies the fix, so the page lands with it', async () => {
+    expect(store.getState().historyRuns[STORY_REVIEW_MOUNT_ID]).toBeUndefined();
     await fixAndApply();
+    expect(store.getState().historyRuns[STORY_REVIEW_MOUNT_ID]).toMatchObject({
+      origin: 'rebase',
+      phase: 'applied',
+      stop: null,
+    });
+    expect(store.getState().drawer).toBeNull();
+  });
+
+  it('works on the rebase for 1.5 s, then records a run that still sits ahead of origin', async () => {
     expect(store.getState().historyRuns[STORY_REVIEW_MOUNT_ID]).toBeUndefined();
     const pending = rebase();
     await vi.advanceTimersByTimeAsync(1499);
@@ -148,7 +161,6 @@ describe('rebasing and pushing the reviewed fix', () => {
   });
 
   it('drops the rebase when the demo restarts while it works', async () => {
-    await fixAndApply();
     const pending = rebase();
     await vi.advanceTimersByTimeAsync(700);
     demoRuns.cancelAll();

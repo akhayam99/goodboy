@@ -2,7 +2,7 @@ import { NAMES } from '../../../../shared/utils/names';
 import { countNoun } from '../../../../shared/utils/countNoun';
 import { useEffect } from 'react';
 import type { SessionAttentionReason, SessionId } from '@goodboy/types';
-import { AnchoredPopover, Divider, PopoverPin, useDropdown } from '@goodboy/ui';
+import { AnchoredPopover, Divider, PopoverPin } from '@goodboy/ui';
 import { useAppStore, useCurrentWorkspace } from '../../../../store';
 import { useNowSessions } from '../../../../shared/hooks/useNowSessions';
 import { RunningScriptRow } from '../../../../features/scripts/components/RunningScriptRow';
@@ -17,13 +17,11 @@ import { openChipMeeting } from '../../../../features/calendar/chip/openChipMeet
 import { NeedsYouSessionRow } from './NeedsYouSessionRow';
 import { NowGroup } from './NowGroup';
 import { NowIdleNote } from './NowIdleNote';
-import { gaugeChipsOf } from './gaugeChipsOf';
 import { NowPill } from './NowPill';
 import { NowThisMacGroup } from './NowThisMacGroup';
 import { NowTranscribingRow } from './NowTranscribingRow';
-import { NowUsageGroup } from './NowUsageGroup';
-import { usageRingLabelOf } from './usageRingLabelOf';
 import { useNowRecording } from './useNowRecording';
+import { useTopBarDropdown } from '../useTopBarDropdown';
 import { attentionPlace } from '../../../../features/session/attentionPlace';
 import { stopScriptRun } from '../../../../features/scripts/stopScriptRun';
 import { useCompanionLink } from '../../../../features/companion/hooks/useCompanionLink';
@@ -31,9 +29,7 @@ import { alertSummaryOf } from '../../../../features/monitoring/alertSummaryOf';
 import { monitoringAttentionOf } from '../../../../features/monitoring/monitoringAttentionOf';
 import { openMonitoringPane } from '../../../../features/monitoring/openMonitoringPane';
 import { monitoringSignalOf } from '../../../../features/monitoring/monitoringSignalOf';
-import { useLimitsChips } from '../../../../features/providers/hooks/useLimitsChips';
 import { useIsMainWindow } from '../../../../features/workspace/useIsMainWindow';
-import { useProvidersConnection } from '../../../hooks/useProvidersConnection';
 
 type Props = {
   readonly onOpenScript: (run: RunningScript) => void;
@@ -48,24 +44,19 @@ type CountLabelParams = {
   readonly running: number;
   readonly scripts: number;
   readonly transcribing: string | null;
-  readonly limits: ReadonlyArray<string>;
 };
 
 type OpenMeetingParams = {
   readonly meetingKey: string;
 };
 
-const PANEL_WIDTH = 360;
-const PANEL_MAX_HEIGHT = 480;
-
-const chipLabel = ({ running, scripts, transcribing, limits }: CountLabelParams): string => {
+const chipLabel = ({ running, scripts, transcribing }: CountLabelParams): string => {
   const activity = [
     running > 0 ? `${countNoun({ count: running, one: 'session' })} running` : '',
     scripts > 0 ? `${countNoun({ count: scripts, one: 'script' })} running` : '',
     transcribing === null ? '' : `Transcribing ${transcribing}`,
   ].filter((part) => part !== '');
-  const parts = [...activity, ...limits];
-  return parts.length > 0 ? parts.join(', ') : NAMES.nothingIsRunning;
+  return activity.length > 0 ? activity.join(', ') : NAMES.nothingIsRunning;
 };
 
 export const NowChip = ({ onOpenScript }: Props) => {
@@ -77,16 +68,9 @@ export const NowChip = ({ onOpenScript }: Props) => {
   const attention = useAppStore((state) =>
     alertSummaryOf({ alerts: monitoringAttentionOf({ state }) }),
   );
-  const { chips, nowMs } = useLimitsChips();
-  const { hasNoProvider } = useProvidersConnection();
   const isMainWindow = useIsMainWindow();
   const iphone = useCompanionLink({ isEnabled: isMainWindow });
-  const dropdown = useDropdown({
-    align: 'end',
-    width: 'w-90',
-    expectedWidth: PANEL_WIDTH,
-    expectedHeight: PANEL_MAX_HEIGHT,
-  });
+  const dropdown = useTopBarDropdown();
   const { open: isOpen, close, toggle } = dropdown;
   const recording = useNowRecording();
   const now = useNow(1_000, isOpen && scripts.length > 0);
@@ -102,10 +86,6 @@ export const NowChip = ({ onOpenScript }: Props) => {
 
   const active = running.length + scripts.length;
   const total = active + (recording.isRecording ? 1 : 0);
-  const rings = chips.filter((chip) => chip.state !== 'none');
-  const gauges = gaugeChipsOf({ chips });
-  const usageChips = chips.filter((chip) => chip.state !== 'none' && chip.state !== 'waiting');
-  const hasUsage = usageChips.length > 0 || hasNoProvider;
   const hasThisMac = portsInUse !== null || iphone.isShown;
 
   const selectSession = ({ sessionId, reason }: SelectParams) => {
@@ -136,11 +116,6 @@ export const NowChip = ({ onOpenScript }: Props) => {
     running: running.length,
     scripts: scripts.length,
     transcribing: recording.clock,
-    limits: rings
-      .filter(
-        (chip) => chip.state === 'out' || chip.state === 'reset' || chip.usedFraction !== null,
-      )
-      .map((chip) => usageRingLabelOf({ chip, nowMs })),
   });
 
   return (
@@ -155,12 +130,9 @@ export const NowChip = ({ onOpenScript }: Props) => {
           label={label}
           isOpen={isOpen}
           active={active}
-          isEmpty={total === 0 && gauges.shown.length === 0}
+          isEmpty={total === 0}
           transcribingClock={recording.clock}
           isTranscribing={recording.isRunning}
-          gauges={gauges.shown}
-          hiddenGaugeCount={gauges.hiddenCount}
-          nowMs={nowMs}
           onToggle={toggle}
         />
       }
@@ -211,14 +183,6 @@ export const NowChip = ({ onOpenScript }: Props) => {
           </NowGroup>
         ) : null}
         {total === 0 ? <NowIdleNote /> : null}
-        {hasUsage ? (
-          <NowUsageGroup
-            chips={usageChips}
-            nowMs={nowMs}
-            hasNoProvider={hasNoProvider}
-            onClose={close}
-          />
-        ) : null}
         {hasThisMac ? (
           <NowThisMacGroup
             portsInUse={portsInUse}

@@ -12,7 +12,6 @@
   "apps/desktop/src/features/providers/components/ProviderStudio/ProviderBindingsSection.tsx": 1,
   "apps/desktop/src/features/providers/hooks/useModelScope/index.ts": 4,
   "apps/desktop/src/features/scripts/hooks/useRunningScripts/index.ts": 2,
-  "apps/desktop/src/features/scripts/hooks/useScriptLive/index.ts": 2,
   "apps/desktop/src/features/scripts/hooks/useScriptPins/index.ts": 1,
   "apps/desktop/src/features/session/hooks/useJobActivity/index.ts": 2,
   "apps/desktop/src/features/storage/components/BranchesSection/index.tsx": 1,

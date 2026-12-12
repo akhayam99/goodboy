@@ -6,6 +6,7 @@ import {
   STORY_ROOT_ID,
   STORY_ROOT_RUN,
   STORY_SESSION_ID,
+  pickStoryAnswer,
   storyQuestionOf,
 } from '../../scenes/story/storyWorld';
 import { autoSceneOf } from '../../scenes/u24/autoSceneSeed';
@@ -33,6 +34,7 @@ const PLANNER_THINK_MS = 1200;
 const TOOL_MS = 800;
 const INTRO_GAP_MS = 100;
 const QUESTION_GAP_MS = 1200;
+const SETTLE_GAP_MS = 300;
 
 const PLANNER_MODEL = { provider: 'anthropic', model: 'claude-opus-5-5' } as const;
 
@@ -92,7 +94,13 @@ export const storyStartCues = (): ReadonlyArray<DemoCue> => {
         patchAutoView({
           store,
           sessionId: STORY_SESSION_ID,
-          patch: ({ view }) => ({ ...view, delegations }),
+          patch: ({ view }) => ({
+            ...view,
+            delegations: delegations.map((delegation) => ({
+              ...delegation,
+              createdAt: Date.parse(at),
+            })),
+          }),
         });
       },
     },
@@ -144,7 +152,7 @@ export const storyStartCues = (): ReadonlyArray<DemoCue> => {
       text: STORY_PLANNER.intro,
     }),
     {
-      atMs: questionAt,
+      atMs: questionAt - SETTLE_GAP_MS,
       apply: ({ store, at }) => {
         appendTurnEvents({
           store,
@@ -164,12 +172,18 @@ export const storyStartCues = (): ReadonlyArray<DemoCue> => {
           childAgentId: STORY_PLANNER_ID,
           state: 'paused',
         });
+      },
+    },
+    {
+      atMs: questionAt,
+      apply: ({ store, at }) => {
         store.setState((current) => ({
           sessionOpenQuestions: {
             ...current.sessionOpenQuestions,
             [STORY_SESSION_ID]: [storyQuestionOf({ at })],
           },
         }));
+        pickStoryAnswer();
         showOverview({ store });
       },
     },

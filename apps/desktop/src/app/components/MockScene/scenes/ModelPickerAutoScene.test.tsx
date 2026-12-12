@@ -34,12 +34,11 @@ describe('ModelPickerAutoScene', () => {
     expect(row.querySelector('.truncate')).toBeNull();
   });
 
-  it('shows the provider strip with Add whole', () => {
+  it('shows the provider strip as icons with Add as an icon button', () => {
     const popover = openPopover();
 
     const add = popover.getByRole('button', { name: 'Add provider' });
-    expect(add.textContent).toBe('Add');
-    expect(add.querySelector('.truncate')).toBeNull();
+    expect(add.textContent).toBe('');
     expect(popover.getByRole('button', { name: /^Auto, now / }).getAttribute('aria-pressed')).toBe(
       'true',
     );

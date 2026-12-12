@@ -1,8 +1,21 @@
 # Help: the Guide and What's new
 
-> **Read this when** you change the Help page, the Guide, its chapters and the links that open one, or the What's new reader. **Not for** the Help item that holds the Guide and What's new ([shell.md](shell.md#the-rail-foot)) or release notes themselves ([release.md](../release.md)).
+> **Read this when** you change the Help page, the Guide, its chapters and the links that open one, or the What's new reader. **Not for** the sidebar foot ([shell.md](shell.md#the-sidebar-foot)) or release notes themselves ([release.md](../release.md)).
 
-**Help** is one page (`app/components/HelpStudio`) with two tabs, Guide and
+**The Help panel** is the one door. A "?" in a page head (`PageGuideButton`) and the **?**
+key (`help.toggle`, ignored in a text field and in the terminal) open and close a
+panel on the right (`features/help/HelpPanel`), beside the page, as its own framed
+column in `AppShell` (`help`). Its open state is `isHelpOpen` (`store/slices/help`).
+The panel holds a search over the Guide chapters (`Search help`), a lead for the
+page you are on and its keys read from the registry (`helpPageOf`, `pageKeysOf`),
+three points to read next, and four links: Open the full guide, What's new, All
+shortcuts and Report a bug. The profile menu holds only the name field.
+The "?" button carries one dot (`IconButton` `mark="dot"`, `useHelpMark`) while release
+notes are unseen or a bug report draft is saved, and its name says why ("Help, new
+release notes", "Help, draft saved"). Inside the panel the What's new link shows a dot
+for unseen release notes and Report a bug for a saved draft.
+
+**Help the page** (`app/components/HelpStudio`) has two tabs, Guide and
 What's new, and one search (`RailSearch`, "Search help") over both: a result
 opens its tab and its chapter or release.
 
@@ -30,8 +43,8 @@ opens its tab and its chapter or release.
   with its `place` and a lead that is the place meaning
   (`shared/navigation/placeMeaning.ts` reads `destinations.ts`). `placeChapters.ts`
   holds them, and `guideChapters.test.ts` pins the order and the lead. Each place
-  page opens its chapter from the "?" in its head (`PageGuideButton`, mapped in
-  `guidePages.ts`). The chapter ids `updates` and `providers` keep
+  page opens the Help panel from the "?" in its head (`PageGuideButton`), and the
+  panel reads the page's chapter from `guidePages.ts`. The chapter ids `updates` and `providers` keep
   working: `updates` is an alias of `help` in `resolveGuideChapter.ts`.
 - The chapter "Listens" holds one table of prefixes (`PrefixTable`, read from
   `quick-actions/grammar.ts`). The chapter "Rail, Sessions and session pages"

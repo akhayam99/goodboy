@@ -103,8 +103,8 @@ To disconnect, remove the key. Goodboy keeps a key while a workspace uses it.
 **What you need:** a service that answers like the OpenAI API (a gateway, a hosted model or a local server), its base URL and a key. It runs on top of OpenCode.
 
 1. Install OpenCode if the form says it is missing, then open **Connections**, **Providers**
-2. Under **Your providers**, click **Add a provider**. Give it a name, the base URL and the key
-3. Click **Test the key**. Goodboy asks `{base URL}/models` with the key. The address must be https, or http on localhost. A refusal shows the status and the host only, and nothing is saved
+2. Under **Add a provider**, click the tile of a service (**Groq**, **DeepSeek**, **xAI**, **Together AI**, **Fireworks**, **Cerebras**, **Z.ai GLM**, **Ollama**, **LM Studio**) and its name and address are filled in, or click **Custom API** and give a name and the base URL. Paste the key, except for a local model, which needs none
+3. Click **Check connection**. Goodboy asks `{base URL}/models` with the key. The address must be https, or http on localhost. A refusal shows the status and the host only, and nothing is saved
 4. Untick the models you do not want, rename them and, if you know them, give a price per million tokens. Without a price, spend says **price unknown**, never $0
 5. Click **Add n models**
 
@@ -116,9 +116,9 @@ A provider you add is off for Auto until you turn it on in **Provider order**.
 
 **What you need:** a program that speaks the Agent Client Protocol over stdio, and the command that starts it.
 
-1. Open **Connections**, **Providers**. Under **Agents you run**, click **Add an agent**
+1. Open **Connections**, **Providers**. Under **Add a provider**, click **Custom agent**, or the tile of an agent such as **Junie**
 2. Give it a name, the command and its arguments. Put only the program in **Command**; quote an argument that has spaces
-3. Click **Test the agent**. Goodboy starts it once, asks it to open a session and reads the modes it offers. It is refused, and nothing is saved, when the command is not found, the program is not an agent, it needs you to sign in first, or it offers modes but none of them asks before changing something
+3. Click **Check connection**. Goodboy starts it once, asks it to open a session and reads the modes it offers. It is refused, and nothing is saved, when the command is not found, the program is not an agent, it needs you to sign in first, or it offers modes but none of them asks before changing something
 4. Click **Add agent**
 
 The database keeps the name, the command and the arguments in `acp_agents`; no key is stored. Sign in to the agent in its own tool first. Remove the agent to take it out of the picker. A running turn is stopped, not resumed, when the agent exits.
@@ -127,19 +127,44 @@ An agent you add is off for Auto until you turn it on in **Provider order**.
 
 ## Grok Build
 
-**What you need:** the `grok` command and a Grok sign-in. It is an agent you run, so the steps above apply, and **Add Grok Build** fills in the name `Grok Build`, the command `grok` and the arguments `agent stdio`. Install it first with `curl -fsSL https://x.ai/cli/unified/install.sh | bash` and sign in with `grok login` (`grok login --device-auth` over SSH). **Test the agent** names whichever of the two is missing. Grok Build picks its own model, set in its own tool (its `-m` flag or `~/.grok/config.toml`); Goodboy does not list its models.
+**What you need:** the `grok` command and a Grok sign-in. It is an agent you run, so the steps above apply, and **Add Grok Build** fills in the name `Grok Build`, the command `grok` and the arguments `agent stdio`. Install it first with `curl -fsSL https://x.ai/cli/unified/install.sh | bash` and sign in with `grok login` (`grok login --device-auth` over SSH). **Check connection** names whichever of the two is missing. Grok Build picks its own model, set in its own tool (its `-m` flag or `~/.grok/config.toml`); Goodboy does not list its models.
 
 ## Droid
 
-**What you need:** the `droid` command and a Factory sign-in. It is an agent you run, so the steps above apply, and **Add Droid** fills in the name `Droid`, the command `droid` and the arguments `exec --output-format acp`. Install it first with `curl -fsSL https://app.factory.ai/cli | sh`, then run `droid` in a terminal and type `/login` to finish its browser sign-in. **Test the agent** names whichever of the two is missing. Droid picks its own model, set in its own tool; Goodboy does not list its models.
+**What you need:** the `droid` command and a Factory sign-in. It is an agent you run, so the steps above apply, and **Add Droid** fills in the name `Droid`, the command `droid` and the arguments `exec --output-format acp`. Install it first with `curl -fsSL https://app.factory.ai/cli | sh`, then run `droid` in a terminal and type `/login` to finish its browser sign-in. **Check connection** names whichever of the two is missing. Droid picks its own model, set in its own tool; Goodboy does not list its models.
 
 ## Kimi Code
 
-**What you need:** the `kimi` command and a Kimi Code sign-in. It is an agent you run, so the steps above apply, and **Add Kimi Code** fills in the name `Kimi Code`, the command `kimi` and the argument `acp`. Install it first with `npm install -g @moonshot-ai/kimi-code` and sign in with `kimi login`. **Test the agent** names whichever of the two is missing. Kimi Code picks its own model, its default from its own config; Goodboy does not list its models.
+**What you need:** the `kimi` command and a Kimi Code sign-in. It is an agent you run, so the steps above apply, and **Add Kimi Code** fills in the name `Kimi Code`, the command `kimi` and the argument `acp`. Install it first with `npm install -g @moonshot-ai/kimi-code` and sign in with `kimi login`. **Check connection** names whichever of the two is missing. Kimi Code picks its own model, its default from its own config; Goodboy does not list its models.
 
 Moonshot with a key stays a separate provider, under **OpenRouter and Moonshot**.
 
 Grok Build is off for Auto until you turn it on in **Provider order**.
+
+## Junie, Qwen Code, Kiro and Mistral Vibe
+
+These are agents you run, so the steps above apply. **Add Junie** fills in `junie` with `--acp true`, **Add Qwen Code** `qwen --acp`, **Add Kiro** `kiro-cli acp` and **Add Mistral Vibe** `vibe-acp`. Install and sign in to each in its own tool first. Junie installs with `curl -fsSL https://junie.jetbrains.com/install.sh | bash` and signs in from `junie`, with **Continue with JetBrains account**. Qwen Code installs with `npm install -g @qwen-code/qwen-code`, and Kiro signs in with `kiro-cli login`. Each picks its own model; Goodboy does not list its models.
+
+## Preset sources
+
+A preset ships only an address or a launch command its provider publishes. `CUSTOM_PRESETS` (`packages/core/src/providers/custom/customPresets.ts`) and `ACP_PRESETS` keep the `sourceUrl` of each, and a test fails on a preset without one.
+
+- Groq `https://api.groq.com/openai/v1`: https://console.groq.com/docs/openai
+- DeepSeek `https://api.deepseek.com`: https://api-docs.deepseek.com/
+- xAI `https://api.x.ai/v1`: https://docs.grok.com/docs/overview
+- Together AI `https://api.together.ai/v1`: https://docs.together.ai/docs/openai-api-compatibility
+- Fireworks `https://api.fireworks.ai/inference/v1`: https://docs.fireworks.ai/tools-sdks/openai-compatibility
+- Cerebras `https://api.cerebras.ai/v1`: https://inference-docs.cerebras.ai/resources/openai
+- Z.ai GLM `https://api.z.ai/api/paas/v4`: https://docs.z.ai/guides/overview/quick-start
+- Ollama `http://localhost:11434/v1`: https://docs.ollama.com/api/openai-compatibility
+- LM Studio `http://localhost:1234/v1`: https://lmstudio.ai/docs/developer/openai-compat
+- Junie `junie --acp true`: https://junie.jetbrains.com/docs/junie-cli-acp.html
+- Qwen Code `qwen --acp`: https://qwenlm.github.io/qwen-code-docs/en/users/integration-zed/
+- Kiro `kiro-cli acp`: https://kiro.dev/docs/cli/acp/
+- Mistral Vibe `vibe-acp`: https://docs.mistral.ai/vibe/code/use-vibe-in-other-ides
+- Grok Build, Droid, Kimi Code: the pages in each `sourceUrl`
+
+Not added, because no page we could read states the address or command: Mistral API, Qwen API (its address depends on your workspace), Goose, Cline and Amp. The local server presets send a placeholder key that Ollama ignores; the LM Studio placeholder is not stated in its page.
 
 ## API keys per workspace
 
@@ -176,11 +201,12 @@ pays for every turn.
   Settings, Open with, when it can take a command: iTerm does, Warp and Ghostty do
   not) runs the command in your own terminal, and the hint shows it with **Copy
   command**. Goodboy notices when it finishes
-- **How close am I to a limit?** The Now pill in the top bar shows a bar for
-  the provider closest to its cap, using its tightest window, and its percent
-  past 70%. It turns amber from 80%, red and full when used up, and fades when
-  old. Click it for every provider's usage with its reset time, and click a row
-  for that provider's page. A provider with no figures has no row
+- **How close am I to a limit?** The provider rings in the top bar draw one logo
+  for every connected provider, each with a ring for its tightest window. A ring
+  turns amber from 80%, red and full when used up, and fades when old. Click them
+  for a row per connected provider with its windows and reset times, and click a
+  row for that provider's page. A provider that shares no usage keeps a row that
+  says "Doesn't share usage"
 - **Rate limit reached**: every turn, session summaries too, counts against your
   plan. Wait for the reset (about 5 hours on Claude Max), or let the fallback order
   send the next turn elsewhere

@@ -1,22 +1,25 @@
 import type { ProviderPlatform } from '@goodboy/types';
 
 export type ClosingCopy = {
-  readonly instruction: string;
   readonly download: string | undefined;
+  readonly setup: string;
 };
+
+const SETUP =
+  'Setting up takes one pass: sign in your agents, create a workspace and connect Linear.';
 
 const COPY = {
   darwin: {
-    instruction: 'Press **Download for macOS** to get Goodboy.',
     download: 'Download for macOS',
+    setup: SETUP,
   },
   linux: {
-    instruction: 'Press **Download for Linux** to get Goodboy.',
     download: 'Download for Linux',
+    setup: SETUP,
   },
   win32: {
-    instruction: 'Goodboy runs on macOS and Linux today.',
     download: undefined,
+    setup: SETUP,
   },
 } as const satisfies Record<ProviderPlatform, ClosingCopy>;
 

@@ -3,7 +3,7 @@ import type { AppStore } from '../../../store/store';
 import { normalizeWorkspaceProfile } from '../../../shared/utils/normalizeWorkspaceProfile';
 import { editPostedReplyKey } from '../../resolve/editPostedReplySetting';
 import { isWorkspaceOwnedOverride, pageKeys, type WorkspaceSettingField } from '../pageKeys';
-import { PLAN_PAGES, type PlanPage } from '../components/SettingsStudio/workspacePages';
+import { PLAN_PAGES, type PlanPage } from '../pages/workspacePages';
 import { effectiveValue, fieldDef, isChanged, sameValue } from './fields';
 import {
   mergeWrites,

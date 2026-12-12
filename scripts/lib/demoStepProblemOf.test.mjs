@@ -6,8 +6,8 @@ const STEP = {
   group: 'Review and ship',
   resultMs: 420,
   headerAfter: 'Storage freed',
-  calloutCoversTarget: false,
-  calloutCoversChrome: false,
+  guideLayers: [],
+  dockCoversApp: false,
 };
 
 describe('demoStepProblemOf', () => {
@@ -45,15 +45,10 @@ describe('demoStepProblemOf', () => {
 
   it('fails a step that pressed a fallback control', () => {
     assert.equal(
-      demoStepProblemOf({ entry: { ...STEP, id: 'story-answer', isSettled: true, usedFallback: true } }),
+      demoStepProblemOf({
+        entry: { ...STEP, id: 'story-answer', isSettled: true, usedFallback: true },
+      }),
       'ring centre is not a control; pressed another control inside the ring',
-    );
-  });
-
-  it('passes the plan replay step that presses a fallback control by design', () => {
-    assert.equal(
-      demoStepProblemOf({ entry: { ...STEP, id: 'plan-mark', isSettled: true, usedFallback: true } }),
-      undefined,
     );
   });
 
@@ -64,10 +59,38 @@ describe('demoStepProblemOf', () => {
     );
   });
 
-  it('fails a step whose callout covers its target', () => {
+  it('fails a step whose dock covers the app', () => {
     assert.equal(
-      demoStepProblemOf({ entry: { ...STEP, calloutCoversTarget: true } }),
-      'callout covers its target or the app chrome',
+      demoStepProblemOf({ entry: { ...STEP, dockCoversApp: true } }),
+      'dock covers app pixels',
+    );
+  });
+
+  it('fails a step that draws any guide layer inside the app frame', () => {
+    assert.equal(
+      demoStepProblemOf({ entry: { ...STEP, guideLayers: ['demo-spotlight'] } }),
+      'guide layer drawn inside the app frame: demo-spotlight',
+    );
+  });
+
+  it('passes a step that stays under the layout shift and long task limits', () => {
+    assert.equal(
+      demoStepProblemOf({ entry: { ...STEP, layoutShift: 0.05, longTaskMs: 200 } }),
+      undefined,
+    );
+  });
+
+  it('fails a step whose layout shifted over 0.05', () => {
+    assert.equal(
+      demoStepProblemOf({ entry: { ...STEP, layoutShift: 0.14, longTaskMs: 0 } }),
+      'layout shifted 0.14 (limit 0.05)',
+    );
+  });
+
+  it('fails a step with a long task over 200 ms', () => {
+    assert.equal(
+      demoStepProblemOf({ entry: { ...STEP, layoutShift: 0, longTaskMs: 310 } }),
+      'long task of 310 ms (limit 200 ms)',
     );
   });
 });

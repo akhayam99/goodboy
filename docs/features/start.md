@@ -6,6 +6,13 @@ Begin from an issue, a workflow or a question. Everything starts as one draft, a
 
 Write what you want done and press Start. A Lead runs it: it plans only when the work has parts, then starts the agents it needs.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/start-story-plan-dark.webp">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/start-story-plan-light.webp" alt="A new run in Goodboy with the Lead's plan open, split into parts, each part with its own agent, beside the session list">
+</picture>
+
+<sub>Screenshot from Goodboy 0.58.0</sub>
+
 #### Where the field is
 
 - On a session's Runs place, the **Start a run** field is the page while it has no run. With runs, Runs lists them and **Start a run** at the top of the list starts one.
@@ -266,7 +273,7 @@ The other views of a session open from its head and from the keyboard:
 | **Context** tab      | ⌘⌥C |
 | **Running agents**   | ⌘⌥A |
 | Changes on All files | ⌘⌥X |
-| **Scripts**          | ⌘⌥S |
+| **Run menu**         | ⌘⌥S |
 
 **Context** opens on Goal. Its cards share one menu for editing, versions and who reads them.
 

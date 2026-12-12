@@ -1,7 +1,9 @@
+import type { ReactNode } from 'react';
 import { Plus } from '@goodboy/ui/icons';
 import type { ProviderId } from '@goodboy/types';
-import { cn, ICON_SIZE, Tooltip } from '@goodboy/ui';
+import { cn, IconButton, ICON_SIZE, Tooltip } from '@goodboy/ui';
 import { PROVIDER_LABEL } from '../../../features/providers/providerLabel';
+import { moveWithArrows } from './moveWithArrows';
 import { ProviderGlyph } from './ProviderGlyph';
 import { ROUTING_PICKER_CONSTANTS } from './constants';
 import { openConnection } from '../../../features/connections/openConnection';
@@ -12,6 +14,7 @@ type Props = {
   readonly secondaryProvider?: ProviderId | null;
   readonly disableDisconnected?: boolean;
   readonly showDisconnected?: boolean;
+  readonly trailing?: ReactNode;
   readonly onSelect: (provider: ProviderId) => void;
   readonly onNavigateProviders?: () => void;
 };
@@ -22,11 +25,17 @@ export const ProviderGrid = ({
   secondaryProvider = null,
   disableDisconnected = false,
   showDisconnected = false,
+  trailing,
   onSelect,
   onNavigateProviders,
 }: Props) => (
   <div className={ROUTING_PICKER_CONSTANTS.providerChipGroupClassName}>
-    <div className={ROUTING_PICKER_CONSTANTS.providerGlyphsClassName}>
+    <div
+      role="group"
+      aria-label="Provider"
+      onKeyDown={(event) => moveWithArrows({ event, orientation: 'horizontal' })}
+      className={ROUTING_PICKER_CONSTANTS.providerGlyphsClassName}
+    >
       {ROUTING_PICKER_CONSTANTS.providers
         .filter(
           (id) =>
@@ -50,10 +59,11 @@ export const ProviderGrid = ({
                 aria-label={PROVIDER_LABEL[id]}
                 aria-pressed={isActive}
                 disabled={isDisabled}
+                data-roving=""
                 onClick={() => onSelect(id)}
                 className={cn(
-                  'relative inline-flex size-full min-w-0 items-center gap-2 rounded-md px-2 text-left text-meta text-muted-foreground transition-colors hover:bg-background hover:text-foreground',
-                  isActive && 'bg-background text-foreground shadow-sm',
+                  'relative inline-flex shrink-0 items-center justify-center rounded-md p-tight text-muted-foreground transition-colors hover:bg-hover hover:text-foreground',
+                  isActive && 'bg-selected text-foreground',
                   isSecondary && 'text-foreground ring-1 ring-inset ring-border-soft',
                   isDisabled && 'cursor-not-allowed',
                 )}
@@ -61,7 +71,6 @@ export const ProviderGrid = ({
                 <span className={cn('shrink-0', !isConnected && 'opacity-35')}>
                   <ProviderGlyph id={id} size={ICON_SIZE.control} />
                 </span>
-                <span className="min-w-0 truncate">{PROVIDER_LABEL[id]}</span>
                 {!isConnected ? (
                   <span
                     className="absolute right-1 top-1 size-1.5 rounded-full bg-warning ring-1 ring-subtle"
@@ -74,20 +83,16 @@ export const ProviderGrid = ({
         })}
     </div>
     {onNavigateProviders != null && (
-      <Tooltip content="Add provider" anchorClassName="h-7 shrink-0 self-start">
-        <button
-          type="button"
-          aria-label="Add provider"
-          onClick={() => {
-            onNavigateProviders();
-            openConnection({ focus: null });
-          }}
-          className="inline-flex h-full shrink-0 items-center justify-center gap-1 rounded-md px-2 text-chip font-medium text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
-        >
-          <Plus size={ICON_SIZE.control} aria-hidden className="shrink-0" />
-          <span>Add</span>
-        </button>
-      </Tooltip>
+      <IconButton
+        icon={Plus}
+        label="Add provider"
+        iconSize={ICON_SIZE.control}
+        onClick={() => {
+          onNavigateProviders();
+          openConnection({ focus: null });
+        }}
+      />
     )}
+    {trailing}
   </div>
 );

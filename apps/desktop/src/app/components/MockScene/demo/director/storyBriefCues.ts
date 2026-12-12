@@ -2,10 +2,10 @@ import type { WorkspaceId } from '@goodboy/types';
 import type { DemoCue } from './directorTypes';
 import { TEXT_SENTENCE_MS } from './textCuesEndMs';
 
-const TITLE_AT_MS = 1300;
-const BODY_AT_MS = 1900;
-const BODY_SPAN_MS = 1200;
-const READY_AT_MS = 3400;
+const TITLE_AT_MS = 100;
+const BODY_AT_MS = 200;
+const BODY_SPAN_MS = 400;
+const READY_AT_MS = 700;
 
 type Params = {
   readonly workspaceId: WorkspaceId;

@@ -15,7 +15,6 @@ export type ShortcutScope =
   | 'overview'
   | 'row'
   | 'activityRow'
-  | 'scripts'
   | 'calendarPage'
   | 'workspace'
   | 'codeSession'

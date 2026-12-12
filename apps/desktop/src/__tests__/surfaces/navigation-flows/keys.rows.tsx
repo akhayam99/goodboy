@@ -324,6 +324,13 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
     id: 'settings.shortcuts',
     lands: () => heading('Lists'),
   }),
+  pressRow({
+    id: 'help.toggle',
+    note: 'opens the Help panel',
+    lands: async () => {
+      await waitFor(() => expect(screen.getByRole('region', { name: /^Help/ })).toBeDefined());
+    },
+  }),
   keyRow({
     id: 'overlay.close',
     open: async () => {
@@ -642,12 +649,6 @@ export const KEY_ROWS: ReadonlyArray<Row> = [
   pressRow({ id: 'lens.review', lands: branchTab('comments') }),
   pressRow({ id: 'lens.files', lands: changesTab }),
   pressRow({ id: 'lens.plans', lands: both(lens('plans'), () => heading('Artifacts')) }),
-  pressRow({
-    id: 'lens.scripts',
-    lands: async () => {
-      await waitFor(() => expect(useAppStore.getState().drawer?.kind).toBe('scripts'), WAIT);
-    },
-  }),
   pressRow({
     id: 'session.spawned',
     lands: both(lens('workflows'), () => heading('Runs')),
@@ -2340,6 +2341,27 @@ export const SESSION_KEY_ROWS: ReadonlyArray<Row> = [
             .drawerGrid.columns.flat()
             .map((panel) => panel.kind),
         ).toContain('terminal'),
+      );
+    },
+  }),
+  keyRow({
+    id: 'terminal.run',
+    note: 'on the Overview opens the Terminal in the dock and asks its Run menu to open',
+    open: async () => {
+      await press('terminal.run')();
+    },
+    lands: async () => {
+      await waitFor(() =>
+        expect(
+          useAppStore
+            .getState()
+            .drawerGrid.columns.flat()
+            .map((panel) => panel.kind),
+        ).toContain('terminal'),
+      );
+      await waitFor(
+        () => expect(screen.getByRole('dialog', { name: 'Run a script' })).toBeDefined(),
+        WAIT,
       );
     },
   }),

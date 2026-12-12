@@ -1,5 +1,4 @@
 {
-  "apps/desktop/src/app/components/AppTopBar/LimitsStrip/LimitsBars.tsx": 1,
   "apps/desktop/src/app/components/BootSplash/BootProgress.tsx": 1,
   "apps/desktop/src/features/budget/components/SessionSpendPopover/AgentSpendList.tsx": 1,
   "apps/desktop/src/features/budget/components/spend/SpendBar.tsx": 1,

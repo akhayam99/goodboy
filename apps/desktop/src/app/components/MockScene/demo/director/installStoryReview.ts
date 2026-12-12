@@ -25,9 +25,9 @@ type StateParams = {
   readonly state: AppStore;
 };
 
-const isDraftedOf = ({ state }: StateParams): boolean =>
+const isWorkingOf = ({ state }: StateParams): boolean =>
   (state.sessionResolveQueueItems[STORY_REVIEW_SESSION_ID] ?? []).some(
-    (entry) => entry.thread.stage === 'proposed' && (entry.thread.replyDraft ?? '') !== '',
+    (entry) => entry.thread.stage === 'working',
   );
 
 const acceptedCountOf = ({ state }: StateParams): number =>
@@ -51,10 +51,7 @@ export const installStoryReview = ({ store }: Params): void => {
   for (const delayMs of REFRESH_DELAYS_MS) {
     window.setTimeout(refresh, delayMs);
   }
-  const rebaseBranch = (async () => {
-    if (!(await waitDemoMs({ ms: GIT_WORK_MS }))) {
-      return 'stopped';
-    }
+  const recordRebase = (): void => {
     phase = 'rebased';
     store.setState((current) => ({
       historyRuns: {
@@ -65,6 +62,12 @@ export const installStoryReview = ({ store }: Params): void => {
         }),
       },
     }));
+  };
+  const rebaseBranch = (async () => {
+    if (!(await waitDemoMs({ ms: GIT_WORK_MS }))) {
+      return 'stopped';
+    }
+    recordRebase();
     openStoryPushConfirm();
     return 'rebased';
   }) satisfies AppStore['rebaseBranch'];
@@ -83,7 +86,7 @@ export const installStoryReview = ({ store }: Params): void => {
   }) satisfies AppStore['pushBranch'];
   store.setState({ rebaseBranch, pushBranch });
   store.subscribe((state, previous) => {
-    if (isDraftedOf({ state }) && !isDraftedOf({ state: previous })) {
+    if (isWorkingOf({ state }) && !isWorkingOf({ state: previous })) {
       state.openDrawer({
         kind: 'conversation',
         sessionId: STORY_REVIEW_SESSION_ID,
@@ -93,6 +96,8 @@ export const installStoryReview = ({ store }: Params): void => {
     const accepted = acceptedCountOf({ state });
     if (accepted > acceptedCountOf({ state: previous })) {
       state.closeDrawer();
+      recordRebase();
+      refresh();
       state.navigate({
         to: branchPlace({
           sessionId: STORY_REVIEW_SESSION_ID,
@@ -100,6 +105,7 @@ export const installStoryReview = ({ store }: Params): void => {
           tab: 'comments',
         }),
       });
+      openStoryPushConfirm();
     }
   });
 };

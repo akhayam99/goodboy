@@ -41,7 +41,7 @@ The last step is **Write your first task**: the same **Start a run** field a ses
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-agents-light.webp" alt="The first setup screen, the Agents step under the heading Welcome to Goodboy, with the steps Agents, Workspace and First session and Set up later along the top: Claude Ready and marked Default with Claude Code 2.1.280 and its account, Codex Not signed in with Sign in, Cursor and Copilot Not installed with Install, Gemini Not installed with Set up, the Use an API key instead row, the line 1 ready, checks again when you come back, and Continue">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.58.0</sub>
 
 ### Your first workspace
 
@@ -101,7 +101,7 @@ Each provider has its own page in **Accounts** with its usage first, then the mo
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/setup-provider-page-light.webp" alt="The Claude page in Connect: a warning that Claude is about to run out, Usage with a 5-hour window at 85% used and a Weekly bar at 48% used, Models in the picker showing Haiku, Sonnet, Opus and Fable, and the Account group">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.58.0</sub>
 
 ### Update the provider CLI
 

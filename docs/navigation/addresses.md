@@ -60,8 +60,7 @@ Every move goes through `navigate({ to, mode })`, `back()`, `forward()`, `up()` 
 - **A reload keeps a session it can still show**, archived ones included
   (`selectSessionById` in `restoreLocation`). A workspace load empties the archived
   list, so when the saved session is not open `restoreLocation` awaits
-  `loadArchivedSessions` first. The Scripts drawer carries its project in its
-  payload, so a reload keeps that scope.
+  `loadArchivedSessions` first.
 
 ## Aliases live in `canonicalLocation`
 
@@ -190,7 +189,7 @@ a place needs without a new stored kind.
 | The old Ask drawer                                               | the same page with no drawer (`DROPPED_DRAWERS`); ⌘L opens the Ask pane    |
 | An address of the old Agents drawer or Agents page               | Runs, which opens the list of runs                                         |
 | Runs with no run open                                            | the list of runs, else the Start a run field                               |
-| Scripts panel, a script run                                      | unchanged, the Scripts drawer                                              |
+| An address of the old Scripts drawer                             | the page it sat on with no drawer (`DROPPED_DRAWERS`); a script run stays  |
 | An address of the old Explore drawer or page                     | the Changes tab, `changes.mode` = `all`                                    |
 | A file opened from the old Explore tree                          | the Changes tab on that file, `changes.mode` = `all`                       |
 | A file opened from a link, a reading panel                       | unchanged                                                                  |

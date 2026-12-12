@@ -256,6 +256,37 @@ describe('the hint engine', () => {
     engine.dispose();
   });
 
+  it('presses the chained control on its own after the visitor pressed the first one', async () => {
+    document.body.innerHTML = `${BUTTONS}<button type="button" id="second">Second</button>`;
+    const pressed = vi.fn();
+    document.querySelector('#second')?.addEventListener('click', pressed);
+    const { engine, reports } = engineFor({
+      hints: [
+        step({
+          id: 'open',
+          doneWhen: () => false,
+          chain: { selector: '#second', copy: 'Second one', delayMs: 800 },
+        }),
+      ],
+    });
+    engine.setTrack({ chapterId: 'test', settledIds: [] });
+    await frame();
+    expect(reports.at(-1)).toMatchObject({ hintId: 'open', isChaining: false });
+
+    click({ selector: '#open' });
+    await frame();
+
+    expect(reports.at(-1)).toMatchObject({ hintId: 'open', isChaining: true });
+    expect(pressed).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(900);
+
+    expect(pressed).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(2000);
+    expect(pressed).toHaveBeenCalledTimes(1);
+    engine.dispose();
+  });
+
   it('says the visitor clicked the lit control, so the shell can lift the spotlight', async () => {
     document.body.innerHTML = BUTTONS;
     const { engine, reports } = engineFor({
@@ -627,7 +658,7 @@ describe('the hint engine', () => {
     });
   });
 
-  describe('focus region', () => {
+  describe('placement', () => {
     const probeHint = (overrides: Partial<DemoHint>): DemoHint =>
       step({ id: 'go', doneWhen: () => false, ...overrides });
 
@@ -647,63 +678,13 @@ describe('the hint engine', () => {
     const lastAnchor = (reports: ReadonlyArray<DemoHintReport>) =>
       reports.filter((report) => report.type === 'anchor').at(-1);
 
-    it('reports the region the hint names, found from the control outward', async () => {
-      document.body.innerHTML = `
-        <section data-box="40,40,700,500">
-          <div id="inner" data-box="60,80,400,200">
-            <button id="go" data-box="100,100,40,24"></button>
-          </div>
-        </section>
-      `;
-      boxed();
-      const { engine, reports } = engineFor({ hints: [probeHint({ focus: '#inner' })] });
-      engine.setTrack({ chapterId: 'test', settledIds: [] });
-      await frame();
-      expect(lastAnchor(reports)).toMatchObject({
-        hintId: 'go',
-        rect: { x: 100, y: 100, width: 40, height: 24 },
-        focus: { x: 60, y: 80, width: 400, height: 200 },
-      });
-      engine.dispose();
-    });
-
-    it('falls back to the nearest container that holds more than the control', async () => {
-      document.body.innerHTML = `
-        <section data-box="40,40,600,300">
-          <span data-box="100,100,40,24"><button id="go" data-box="100,100,40,24"></button></span>
-        </section>
-      `;
-      boxed();
-      const { engine, reports } = engineFor({ hints: [probeHint({})] });
-      engine.setTrack({ chapterId: 'test', settledIds: [] });
-      await frame();
-      expect(lastAnchor(reports)).toMatchObject({
-        focus: { x: 40, y: 40, width: 600, height: 300 },
-      });
-      engine.dispose();
-    });
-
-    it('reports no region when the only container is most of the screen', async () => {
-      document.body.innerHTML = `
-        <section data-box="0,0,1000,760">
-          <button id="go" data-box="100,100,40,24"></button>
-        </section>
-      `;
-      boxed();
-      const { engine, reports } = engineFor({ hints: [probeHint({})] });
-      engine.setTrack({ chapterId: 'test', settledIds: [] });
-      await frame();
-      expect(lastAnchor(reports)).toMatchObject({ hintId: 'go', focus: null });
-      engine.dispose();
-    });
-
     it('reports nothing to light for a hint whose control is not on the page', async () => {
       document.body.innerHTML = '<section data-box="0,0,300,300"></section>';
       boxed();
       const { engine, reports } = engineFor({ hints: [probeHint({})] });
       engine.setTrack({ chapterId: 'test', settledIds: [] });
       await frame();
-      expect(lastAnchor(reports)).toMatchObject({ hintId: null, rect: null, focus: null });
+      expect(lastAnchor(reports)).toMatchObject({ hintId: null, rect: null });
       engine.dispose();
     });
 

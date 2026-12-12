@@ -1,12 +1,9 @@
-import type { DemoRect } from './demoProtocol';
-
 type Params = {
   readonly view: Window;
   readonly onChange: () => void;
 };
 
 export type ResultTracker = {
-  readonly rects: () => ReadonlyArray<DemoRect>;
   readonly isOpen: () => boolean;
   readonly isHovered: () => boolean;
   readonly reset: () => void;
@@ -220,25 +217,6 @@ export const createResultTracker = ({ view, onChange }: Params): ResultTracker =
   });
 
   return {
-    rects: () =>
-      live().flatMap((element) => {
-        const box = boxOf({ element });
-        const left = Math.max(0, box.left);
-        const top = Math.max(0, box.top);
-        const right = Math.min(view.innerWidth, box.right);
-        const bottom = Math.min(view.innerHeight, box.bottom);
-        if (right <= left || bottom <= top) {
-          return [];
-        }
-        return [
-          {
-            x: Math.round(left),
-            y: Math.round(top),
-            width: Math.round(right - left),
-            height: Math.round(bottom - top),
-          },
-        ];
-      }),
     isOpen: () => live().length > 0,
     isHovered: () => isOverResult(),
     reset: () => {

@@ -19,26 +19,15 @@ export type HintCheck = (probe: HintProbe) => boolean;
 
 type HintAnchor = string | ((probe: HintProbe) => string | null);
 
-export type HintSide = 'top' | 'bottom' | 'left' | 'right';
-
-type OfferRunParams = {
-  readonly root: Document;
+type HintChain = {
+  readonly selector: string;
+  readonly copy: string;
+  readonly delayMs: number;
 };
-
-export type HintOffer = {
-  readonly eyebrow: string;
-  readonly title: string;
-  readonly note: string;
-  readonly label: string;
-  readonly run: (params: OfferRunParams) => void;
-};
-
-export type HintAlign = 'center' | 'end';
 
 type HintRecovery = {
   readonly copy: string;
   readonly instruction: string;
-  readonly side?: HintSide;
 };
 
 export type DemoHint = {
@@ -54,14 +43,8 @@ export type DemoHint = {
   readonly recoveryAnchor?: HintAnchor;
   readonly recovery?: HintRecovery;
   readonly press?: string;
-  readonly offer?: HintOffer;
-  readonly focus?: HintAnchor;
-  readonly side?: HintSide;
-  readonly compactSide?: HintSide;
-  readonly isSideLocked?: boolean;
-  readonly align?: HintAlign;
+  readonly chain?: HintChain;
   readonly dwellMs?: number;
-  readonly isDimmed?: boolean;
   readonly settle?: (params: SettleParams) => void;
   readonly isBlocked?: (params: BlockParams) => boolean;
   readonly revealWhen: HintCheck;

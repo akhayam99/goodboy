@@ -197,7 +197,7 @@ other in the detail (`selectDetailDrawer`, its session only).
 
 - An open replaces only the panel of its class (`slotAfterOpen`); each X closes only
   itself (`closeDrawerEntry`); a rail button toggles only its own panel
-  (`toggleDrawer`, `toggleTerminalDock`, `toggleBrowserDock`, `togglePane`).
+  (`toggleDrawer`, `toggleTerminalDock`, `toggleBrowserDock`).
 - Escape and ⌘⇧W close the newer of the two.
 - `DrawerHost` renders one slot (`slot="dock"` or `slot="detail"`; with no slot, the
   top of the store, for scenes), or the grid cell its `DockCellContext` names.

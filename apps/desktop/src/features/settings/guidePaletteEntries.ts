@@ -1,6 +1,6 @@
 import { CONCEPT_ICONS } from '../../shared/components/conceptIcons';
 import type { PaletteEntry } from '../palette/types';
-import { GUIDE_CHAPTERS } from './components/GuideStudio/guideChapters';
+import { GUIDE_CHAPTERS } from './guide/guideChapters';
 import { openGuideChapter } from '../../shared/navigation/openGuideChapter';
 
 export const guidePaletteEntries = (): ReadonlyArray<PaletteEntry> =>

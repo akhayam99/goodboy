@@ -1,4 +1,4 @@
-import { brandId, type MountId, type ProjectId, type SessionId } from '@goodboy/types';
+import { brandId, type MountId, type SessionId } from '@goodboy/types';
 import { isRecord } from '@goodboy/types/helpers';
 import { STORED_DOCK_GRID_VERSION } from './STORED_DOCK_GRID_VERSION';
 import { DOCK_BOTTOM_CAP, DOCK_BOTTOM_HEIGHT_PX, DOCK_GRID_CAP } from '@goodboy/ui';
@@ -60,16 +60,6 @@ const storedEntryOf = ({ kind, sessionId, payload }: EntryParams): OpenDrawer | 
     return sessionId === null
       ? { kind, sessionId, payload: { terminalId } }
       : { kind, sessionId, payload: { terminalId } };
-  }
-  if (kind === 'scripts') {
-    if (sessionId === null) {
-      return null;
-    }
-    if (isRecord(payload) && typeof payload.projectId === 'string' && payload.projectId !== '') {
-      const projectId = brandId<ProjectId>({ value: payload.projectId });
-      return { kind, sessionId, payload: { projectId } };
-    }
-    return payload === null ? { kind, sessionId, payload } : null;
   }
   if (kind === 'pull-request') {
     if (sessionId === null || !isRecord(payload) || typeof payload.mountId !== 'string') {

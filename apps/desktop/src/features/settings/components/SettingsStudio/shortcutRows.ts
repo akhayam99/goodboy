@@ -1,7 +1,11 @@
-import { SHORTCUTS, shortcutRangeGlyphs } from '../../../../shared/keyboard/registry';
+import {
+  SHORTCUTS,
+  shortcutGlyphs,
+  shortcutRangeGlyphs,
+} from '../../../../shared/keyboard/registry';
 import { SHORTCUT_FAMILY_LABEL } from '../../../../shared/keyboard/shortcutFamilyLabel';
-import { SHORTCUT_SCOPE_LABEL } from '../../../../shared/keyboard/shortcutScopeLabel';
-import { SHORTCUT_GROUP_LABEL } from './shortcutGroupLabel';
+import { shortcutDomainOf } from './shortcutDomainOf';
+import { SHORTCUT_DOMAINS } from './shortcutDomains';
 import { isShortcutQueryMatch } from './shortcutQuery';
 import type {
   ShortcutEntry,
@@ -9,91 +13,79 @@ import type {
   ShortcutGroup,
   ShortcutId,
 } from '../../../../shared/keyboard/registry';
+import type { ShortcutDomain } from './shortcutDomains';
 
 export type ShortcutRow = {
   readonly key: string;
   readonly label: string;
   readonly first: ShortcutId;
   readonly last: ShortcutId;
-  readonly where: string | null;
+  readonly also: ReadonlyArray<string>;
 };
 
-export const SHORTCUT_COLUMNS: ReadonlyArray<ReadonlyArray<ShortcutGroup>> = [
-  ['general', 'workspaces', 'navigate', 'session'],
-  ['views', 'lists', 'selection', 'review', 'diff', 'window'],
+export const SHORTCUT_COLUMNS: ReadonlyArray<ReadonlyArray<ShortcutDomain>> = [
+  ['everywhere', 'lists'],
+  ['pages', 'sessions'],
+  ['terminal', 'review', 'windows'],
 ];
 
 const SHORTCUT_IDS = Object.keys(SHORTCUTS) as ReadonlyArray<ShortcutId>;
 
-type FamilyParams = {
+const FOLDED_FAMILIES: ReadonlyArray<ShortcutFamily> = ['workspace-digit', 'terminal-tab-digit'];
+
+type IdParams = {
   readonly id: ShortcutId;
 };
 
-type RowsParams = {
+type IdsParams = {
+  readonly ids: ReadonlyArray<ShortcutId>;
+};
+
+type DomainParams = {
+  readonly domain: ShortcutDomain;
+};
+
+type GroupParams = {
   readonly group: ShortcutGroup;
 };
 
-const familyOf = ({ id }: FamilyParams): ShortcutFamily | undefined => {
-  const entry: ShortcutEntry = SHORTCUTS[id];
-  return entry.family;
-};
-
-const whereOf = ({ id }: FamilyParams): string | null => {
-  const entry: ShortcutEntry = SHORTCUTS[id];
-  return entry.scope === undefined ? null : SHORTCUT_SCOPE_LABEL[entry.scope];
-};
-
-export const groupWhere = ({ group }: RowsParams): string | null => {
-  const places = new Set(
-    SHORTCUT_IDS.filter((id) => SHORTCUTS[id].group === group).map((id) => whereOf({ id })),
-  );
-  const [only] = [...places];
-  return places.size === 1 ? (only ?? null) : null;
-};
-
-type MatchingParams = {
-  readonly group: ShortcutGroup;
+type MatchingParams = DomainParams & {
   readonly query: string;
 };
 
-export const shortcutRowsMatching = ({
-  group,
-  query,
-}: MatchingParams): ReadonlyArray<ShortcutRow> => {
-  const rows = shortcutRows({ group });
-  if (query.trim() === '') {
-    return rows;
-  }
-  return rows.filter((row) =>
-    isShortcutQueryMatch({
-      haystack: [
-        row.label,
-        row.where ?? groupWhere({ group }) ?? '',
-        SHORTCUT_GROUP_LABEL[group],
-        shortcutRangeGlyphs({ first: row.first, last: row.last }),
-      ].join(' '),
-      query,
-    }),
-  );
+type AlsoParams = IdParams & {
+  readonly ignored: ReadonlyArray<ShortcutId>;
 };
 
-export const shortcutRows = ({ group }: RowsParams): ReadonlyArray<ShortcutRow> => {
-  const ids = SHORTCUT_IDS.filter((id) => SHORTCUTS[id].group === group);
-  return ids.flatMap((id, index): ReadonlyArray<ShortcutRow> => {
+const rowEntryOf = ({ id }: IdParams): ShortcutEntry => SHORTCUTS[id];
+
+const familyOf = ({ id }: IdParams): ShortcutFamily | undefined => rowEntryOf({ id }).family;
+
+const alsoOf = ({ id, ignored }: AlsoParams): ReadonlyArray<string> =>
+  SHORTCUT_IDS.filter(
+    (other) =>
+      !ignored.includes(other) &&
+      rowEntryOf({ id: other }).plane === rowEntryOf({ id }).plane &&
+      rowEntryOf({ id: other }).scope === rowEntryOf({ id }).scope &&
+      shortcutGlyphs(other) === shortcutGlyphs(id),
+  ).map((other) => SHORTCUTS[other].label);
+
+const shortcutRowsOfIds = ({ ids }: IdsParams): ReadonlyArray<ShortcutRow> =>
+  ids.flatMap((id, index): ReadonlyArray<ShortcutRow> => {
     const family = familyOf({ id });
-    if (family == null) {
+    if (family === undefined || !FOLDED_FAMILIES.includes(family)) {
       return [
         {
           key: id,
           label: SHORTCUTS[id].label,
           first: id,
           last: id,
-          where: whereOf({ id }),
+          also: alsoOf({ id, ignored: [id] }),
         },
       ];
     }
     const previous = ids[index - 1];
-    if (previous != null && familyOf({ id: previous }) === family) {
+    if (previous !== undefined && familyOf({ id: previous }) === family) {
       return [];
     }
     const members = ids.filter((member) => familyOf({ id: member }) === family);
@@ -103,8 +95,34 @@ export const shortcutRows = ({ group }: RowsParams): ReadonlyArray<ShortcutRow> 
         label: SHORTCUT_FAMILY_LABEL[family],
         first: id,
         last: members.at(-1) ?? id,
-        where: null,
+        also: alsoOf({ id, ignored: members }),
       },
     ];
   });
+
+export const shortcutRows = ({ group }: GroupParams): ReadonlyArray<ShortcutRow> =>
+  shortcutRowsOfIds({ ids: SHORTCUT_IDS.filter((id) => SHORTCUTS[id].group === group) });
+
+export const shortcutDomainRows = ({ domain }: DomainParams): ReadonlyArray<ShortcutRow> =>
+  shortcutRowsOfIds({ ids: SHORTCUT_IDS.filter((id) => shortcutDomainOf({ id }) === domain) });
+
+export const shortcutRowsMatching = ({
+  domain,
+  query,
+}: MatchingParams): ReadonlyArray<ShortcutRow> => {
+  const rows = shortcutDomainRows({ domain });
+  if (query.trim() === '') {
+    return rows;
+  }
+  const domainLabel = SHORTCUT_DOMAINS.find((entry) => entry.domain === domain)?.label ?? '';
+  return rows.filter((row) =>
+    isShortcutQueryMatch({
+      haystack: [
+        row.label,
+        domainLabel,
+        shortcutRangeGlyphs({ first: row.first, last: row.last }),
+      ].join(' '),
+      query,
+    }),
+  );
 };

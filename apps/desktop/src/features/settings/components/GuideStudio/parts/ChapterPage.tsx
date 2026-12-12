@@ -1,6 +1,6 @@
 import { PANE_RHYTHM, PaneShell, cn } from '@goodboy/ui';
-import type { GuideChapter } from '../guideChapters';
-import type { GuideTarget } from '../guideTarget';
+import type { GuideChapter } from '../../../guide/guideChapters';
+import type { GuideTarget } from '../../../guide/guideTarget';
 import { ChapterExtra } from './ChapterExtra';
 import { ChapterLinks } from './ChapterLinks';
 import { ChapterPager } from './ChapterPager';

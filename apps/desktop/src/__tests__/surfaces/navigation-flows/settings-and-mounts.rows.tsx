@@ -1,6 +1,6 @@
 import { expect } from 'vitest';
 import { screen, within } from '@testing-library/react';
-import { APP_SECTIONS } from '../../../features/settings/components/SettingsStudio/appSections';
+import { APP_SECTIONS } from '../../../features/settings/pages/appSections';
 import {
   type Row,
   WAIT,
@@ -12,7 +12,6 @@ import {
   openWorktreeMenu,
   heading,
   lens,
-  pane,
   openBranchFiles,
   paletteToConnections,
   sessionLevel,
@@ -87,15 +86,6 @@ export const SETTINGS_AND_MOUNT_ROWS: ReadonlyArray<Row> = [
       () => studio('Accounts'),
       () => heading('Accounts'),
     ),
-  },
-  {
-    name: 'mount row menu: scripts',
-    covers: ['openDrawer', 'lens:scripts'],
-    open: async () => {
-      await openWorktreeMenu();
-      await click(await screen.findByRole('menuitem', { name: /^Open scripts/ }));
-    },
-    lands: pane('Scripts'),
   },
   {
     name: 'mount row menu: terminal',

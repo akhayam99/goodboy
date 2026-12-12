@@ -30,8 +30,7 @@ const GUIDE_OVERVIEW = join(
   'src',
   'features',
   'settings',
-  'components',
-  'GuideStudio',
+  'guide',
   'startChapters.ts',
 );
 

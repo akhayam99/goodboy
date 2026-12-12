@@ -19,9 +19,7 @@ const WAITS_ON_A_SCRIPT = [
   'plan-send',
   'plan-approve',
   'fix-start',
-  'fix-rebase',
   'fix-push',
-  'storage-remove',
 ] as const;
 
 const hints = DEMO_CHAPTERS.flatMap((chapter) => chapter.hints);
@@ -55,14 +53,22 @@ describe('the step copy', () => {
     }
   });
 
-  it('bridges the push to the storage beat', () => {
-    const push = hints.find((hint) => hint.id === 'fix-push');
-    expect(push?.result).toBe(
-      "Pushed. nadia-p's thread is resolved. Next, free the space you no longer need.",
-    );
-  });
-
-  it('puts the storage callout above the selection bar', () => {
-    expect(hints.find((hint) => hint.id === 'storage-remove')?.side).toBe('top');
+  it('holds eight presses, spread over the four ticks', () => {
+    expect(hints.map((hint) => hint.id)).toEqual([
+      'bring-start',
+      'story-answer',
+      'plan-open',
+      'plan-send',
+      'plan-approve',
+      'fix-start',
+      'fix-apply',
+      'fix-push',
+    ]);
+    expect(DEMO_CHAPTERS.map((chapter) => [chapter.tick, chapter.hints.length])).toEqual([
+      ['Hand off', 1],
+      ['Decide', 1],
+      ['Steer', 3],
+      ['Ship', 3],
+    ]);
   });
 });

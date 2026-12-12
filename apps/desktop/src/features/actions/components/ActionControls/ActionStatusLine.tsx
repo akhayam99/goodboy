@@ -25,6 +25,10 @@ const failureTitleOf = ({ controls }: Pick<Props, 'controls'>): string => {
   return failure.actionId.endsWith('push') ? 'Push failed' : "Couldn't finish";
 };
 
+const isDoneLineReserved = ({ controls }: Pick<Props, 'controls'>): boolean =>
+  controls.pendingId !== null &&
+  controls.actions.some((action) => action.id === controls.pendingId && action.doneLabel !== null);
+
 const lineRunOf = ({
   controls,
 }: Pick<Props, 'controls'>): Pick<ActionRun, 'phase' | 'message'> | null => {
@@ -33,6 +37,9 @@ const lineRunOf = ({
   }
   if (controls.outcome !== null) {
     return { phase: 'done', message: controls.outcome.message };
+  }
+  if (isDoneLineReserved({ controls })) {
+    return { phase: 'pending', message: null };
   }
   return null;
 };
@@ -84,6 +91,7 @@ export const ActionStatusLine = ({
         failureHint={failureHint}
         failureDetail={failureDetail}
         canRetry={canRetry}
+        isReservingDone
       />
     </div>
   );

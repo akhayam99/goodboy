@@ -11,7 +11,7 @@ import { mapAgentAction } from './mapAgentAction';
 import { mapRecoveryAction } from './mapRecoveryAction';
 import { attentionPlaceLabelOf } from '../../../session/attentionPlaceLabel';
 import { mapOpenPlaceAction } from './mapOpenPlaceAction';
-import { openToolPane } from '../../../session/panes/openToolPane';
+import { openSessionShell } from '../../../terminal/openSessionShell';
 import { mapRetryAction } from './mapRetryAction';
 
 type Params = {
@@ -141,11 +141,15 @@ export const mapNotificationAction = ({
     };
   }
   if (action.kind === 'open-lens') {
-    const { sessionId, lens } = action;
+    const { sessionId } = action;
+    const lens: string = action.lens;
+    if (lens !== 'scripts' && lens !== 'terminal') {
+      return undefined;
+    }
     return {
-      label: 'Show output',
+      label: 'Open Terminal',
       onClick: () => {
-        openToolPane({ sessionId, pane: lens });
+        openSessionShell({ sessionId });
       },
     };
   }

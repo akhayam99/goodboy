@@ -275,7 +275,7 @@ color when the integration is connected, muted when it is not. `providers`
 ## Settings
 
 Every Settings page names its concept: `APP_SECTIONS` in
-`features/settings/components/SettingsStudio/appSections.ts` for This Mac,
+`features/settings/pages/appSections.ts` for This Mac,
 `WORKSPACE_PAGES` in `workspacePages.ts` beside it for the workspace. The
 Settings rail draws no glyph. A setting in Search or run draws the glyph of its
 group: `settings` (`Settings`) for This Mac, `workspace` (`LayoutGrid`) for the
@@ -305,7 +305,7 @@ A danger zone takes `danger` (`TriangleAlert`).
 | `openExternal` | `SquareArrowOutUpRight` | neutral | Open on the code host                                                               |
 | `terminal`     | `SquareTerminal`        | neutral | Open a terminal                                                                     |
 | `editor`       | `SquareCode`            | neutral | Open in editor                                                                      |
-| `scripts`      | `ListVideo`             | info    | Open scripts                                                                        |
+| `scripts`      | `ListVideo`             | info    | Run a script                                                                        |
 | `more`         | `Ellipsis`              | neutral | Overflow menu trigger, the only overflow glyph (28 square in a header, 24 in a row) |
 | `search`       | `SearchX`               | info    | Empty search result                                                                 |
 | `addComment`   | `MessageSquarePlus`     | info    | Start a comment on a plan, a diff or a pull request                                 |
@@ -367,11 +367,9 @@ else, Search or run included, the map's glyph stays.
 
 ## Scripts and Tasks
 
-Script rows carry no category glyph. The row toggle uses `Play` to run and
-`Square` to stop (`features/scripts/components/ScriptRow/RunToggle.tsx`), the
-restart action uses `RefreshCw` (`features/actions/kinds/script.ts`), and its
-"Show output" action draws `ListVideo`, the glyph of `scripts`, and a
-suggested script offers `Pin`.
+A Run menu row carries no category glyph. Its toggle uses `Play` to run and
+`Square` to stop, and its pin uses `Star`
+(`features/terminal/components/TerminalRunMenu/RunMenuRow.tsx`).
 
 Tasks rows lead with the tool's brand glyph, never a kind icon. The kind icons
 live on the Type facets in `InboxFacetRail.tsx`: `issue` `CircleDot`, pull

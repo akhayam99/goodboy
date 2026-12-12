@@ -13,7 +13,7 @@ import { existsSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { APP_SECTIONS } from '../../../features/settings/components/SettingsStudio/appSections';
+import { APP_SECTIONS } from '../../../features/settings/pages/appSections';
 import { ALL_ROWS, ROW_FILES, ROW_SUFFIX, STUDIO_KINDS } from './allRows';
 import {
   type BridgeArgs,

@@ -461,12 +461,8 @@ describe('RoutingPicker', () => {
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: /routing/i }));
-    const providerRow = screen
-      .getByRole('button', { name: 'Cursor' })
-      .closest('div')?.parentElement;
-    expect(providerRow?.querySelectorAll('svg')).toHaveLength(
-      baseProps.connectedProviders.length + 1,
-    );
+    const providerRow = screen.getByRole('group', { name: 'Provider' });
+    expect(providerRow.querySelectorAll('svg')).toHaveLength(baseProps.connectedProviders.length);
   });
 
   it('reports the picked model and keeps the popover open', () => {
@@ -716,7 +712,7 @@ describe('RoutingPicker', () => {
     expect(screen.getByText('Effort adjusted from Low to High.')).toBeDefined();
   });
 
-  it('keeps unavailable Cursor effort cells disabled with an explanation', () => {
+  it('shows only the Cursor effort levels the current toggles can reach', () => {
     render(
       <RoutingPicker
         {...baseProps}
@@ -726,14 +722,10 @@ describe('RoutingPicker', () => {
       />,
     );
     fireEvent.click(screen.getByRole('button', { name: /routing/i }));
-    const high = screen.getByRole('button', { name: 'High' });
-    expect(high.hasAttribute('disabled')).toBe(true);
-    expect(tooltipTextOf({ element: high })).toBe(
-      'High is unavailable for this model with the current toggles',
-    );
-    expect(
-      within(screen.getByRole('group', { name: 'Effort' })).getAllByRole('button'),
-    ).toHaveLength(5);
+    expect(screen.queryByRole('button', { name: 'High' })).toBeNull();
+    const levels = within(screen.getByRole('group', { name: 'Effort' })).getAllByRole('button');
+    expect(levels.length).toBeGreaterThan(0);
+    expect(levels.every((button) => !button.hasAttribute('disabled'))).toBe(true);
   });
 
   it('reshapes tuning labels for every provider that carries an effort axis', () => {
@@ -828,11 +820,10 @@ describe('RoutingPicker', () => {
     render(<RoutingPicker {...baseProps} />);
     fireEvent.click(screen.getByRole('button', { name: /routing/i }));
     const models = screen.getByRole('group', { name: 'Model' });
-    expect(
-      within(models)
-        .getAllByRole('button')
-        .map((button) => button.textContent),
-    ).toEqual(['Haiku', 'Sonnet', 'Opus', 'Fable']);
+    for (const family of ['Haiku', 'Sonnet', 'Opus', 'Fable']) {
+      expect(within(models).queryByRole('button', { name: family })).not.toBeNull();
+    }
+    expect(within(models).queryByRole('group', { name: 'Version' })).not.toBeNull();
     fireEvent.click(within(models).getByRole('button', { name: 'Opus' }));
     expect(
       within(screen.getByRole('group', { name: 'Version' }))
@@ -863,22 +854,6 @@ describe('RoutingPicker', () => {
     expect(within(models).queryByText('Claude')).toBeNull();
     expect(within(models).getByRole('button', { name: 'Opus' })).toBeDefined();
     expect(within(models).getByRole('button', { name: 'Auto' })).toBeDefined();
-  });
-
-  it('aligns every model axis to the end of its row', () => {
-    render(<RoutingPicker {...baseProps} provider="codex" model="gpt-5.6-terra" />);
-    fireEvent.click(screen.getByRole('button', { name: /routing/i }));
-    const model = screen.getByRole('group', { name: 'Model' });
-    const version = screen.getByRole('group', { name: 'Version' });
-    const effort = screen.getByRole('group', { name: 'Effort' });
-    expect(
-      [model, version, effort].every((group) => group?.className.includes('justify-end')),
-    ).toBe(true);
-    expect(
-      [model, version, effort].every((group) =>
-        group?.parentElement?.className.includes('justify-end'),
-      ),
-    ).toBe(true);
   });
 
   it('offers only connected providers', () => {

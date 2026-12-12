@@ -4,7 +4,7 @@ import { STORY_SESSION_ID } from '../../scenes/story/storyWorld';
 import { autoSceneOf } from '../../scenes/u24/autoSceneSeed';
 import { addAgent } from './addAgent';
 import { appendTurnEvents } from './appendTurnEvents';
-import { storySceneViewOf } from './applyAutoScene';
+import { stampDelegations, storySceneViewOf } from './applyAutoScene';
 import { castAutoScene } from './castAutoScene';
 import { followAgent } from './followAgent';
 import type { DemoCue } from './directorTypes';
@@ -89,7 +89,10 @@ export const storyHelperCues = ({
             sessionId: STORY_SESSION_ID,
             patch: ({ view }) => ({
               ...view,
-              delegations: upsertOf({ delegations: view.delegations, next: running }),
+              delegations: upsertOf({
+                delegations: view.delegations,
+                next: stampDelegations({ scene: [running], kept: [], at })[0] ?? running,
+              }),
             }),
           });
         }
@@ -129,7 +132,11 @@ export const storyHelperCues = ({
             sessionId: STORY_SESSION_ID,
             patch: ({ view }) => ({
               ...view,
-              delegations: upsertOf({ delegations: view.delegations, next: settled }),
+              delegations: upsertOf({
+                delegations: view.delegations,
+                next:
+                  stampDelegations({ scene: [settled], kept: view.delegations, at })[0] ?? settled,
+              }),
             }),
           });
         }

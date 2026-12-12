@@ -1,4 +1,4 @@
-import { PageGuideButton } from '../../../../../shared/components/PageGuideButton';
+import { PageGuideButton } from '../../../../../features/help/PageGuideButton';
 import type { WorkspaceId } from '@goodboy/types';
 import { PaneShell } from '@goodboy/ui';
 import { useShallow } from 'zustand/react/shallow';
@@ -30,7 +30,7 @@ export const DefaultsPanel = ({ workspaceId, scopeLabel = null }: Props) => {
       scroll="body"
       animationClassName={SETTINGS_PANE_ENTRY}
       title={NAMES.models}
-      guide={<PageGuideButton place="settingsModels" />}
+      guide={<PageGuideButton />}
       meta={scopeLabel ?? undefined}
     >
       <SavedModelsNotice workspaceId={workspaceId} />

@@ -1,6 +1,6 @@
 import { EmptyLine, PaneShell } from '@goodboy/ui';
 import { useAppStore } from '../../../store';
-import { PageGuideButton } from '../../../shared/components/PageGuideButton';
+import { PageGuideButton } from '../../../features/help/PageGuideButton';
 import { StudioDetail } from '../../../shared/components/StudioShell/StudioDetail';
 import { NAMES } from '../../../shared/utils/names';
 import { useMeetingsLoad } from '../hooks/useMeetingsLoad';
@@ -21,7 +21,7 @@ export const MeetingsPage = () => {
         page="calendarMeeting"
         title={NAMES.meetings}
         meta={SUBTITLE}
-        guide={<PageGuideButton place="meetings" />}
+        guide={<PageGuideButton />}
       >
         <div data-meetings-page="" className="flex min-w-0 flex-col gap-default">
           {isLoaded && list.length === 0 ? <EmptyLine>{EMPTY_LINE}</EmptyLine> : null}

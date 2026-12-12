@@ -20,7 +20,6 @@ import type { CommitFacts } from './kinds/commit';
 import type { DiffFileFacts } from './kinds/diffFile';
 import type { ExploreFileFacts } from './kinds/exploreFile';
 import type { WorktreeFacts } from './kinds/worktree';
-import type { ScriptFacts } from './kinds/script';
 import type { ChatFacts } from './kinds/chat';
 import type { ChatsFacts } from './kinds/chats';
 import type { PortFacts } from './kinds/port';
@@ -381,11 +380,6 @@ export type WorktreeActionTarget = {
   readonly facts: WorktreeFacts;
 };
 
-export type ScriptActionTarget = {
-  readonly kind: 'script';
-  readonly facts: ScriptFacts;
-};
-
 export type MessageActionTarget = {
   readonly kind: 'message';
   readonly text: string;
@@ -568,6 +562,13 @@ export type MeetingActionTarget = {
   readonly onDelete: () => void;
 };
 
+export type SavedCommandActionTarget = {
+  readonly kind: 'savedCommand';
+  readonly name: string;
+  readonly onEdit: () => void;
+  readonly onDelete: () => void;
+};
+
 export type ReportActionTarget = {
   readonly kind: 'reportAction';
   readonly onAddTodo: () => void;
@@ -597,7 +598,6 @@ export type ObjectTarget =
   | MountActionTarget
   | ProjectActionTarget
   | WorktreeActionTarget
-  | ScriptActionTarget
   | MessageActionTarget
   | ChatActionTarget
   | ChatsActionTarget
@@ -631,6 +631,7 @@ export type ObjectTarget =
   | ReminderActionTarget
   | CaptureLineActionTarget
   | MeetingActionTarget
+  | SavedCommandActionTarget
   | ReportActionTarget;
 
 export type ObjectMenuTrigger = {

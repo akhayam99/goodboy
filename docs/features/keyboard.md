@@ -1,6 +1,6 @@
 # Keyboard and terminal
 
-Drive Goodboy from the keyboard, run a shell in the session's worktree, and open the code in your own editor. Scripts, files and terminals sit next to the session, so you rarely leave the app to check on them.
+Drive Goodboy from the keyboard, run a shell in the session's worktree, and open the code in your own editor. Files and terminals sit next to the session, so you rarely leave the app to check on them.
 
 ### Terminal
 
@@ -32,7 +32,7 @@ The exit status comes from a small hook a zsh terminal adds when it starts. Your
 
 #### Run a script
 
-- **Run** at the end of the dock head lists the scripts of the folder, one **Run** each. Picking one opens a new tab and starts the script.
+- **Run** at the end of the dock head opens the Run menu: the scripts of the folder in groups, each with its state. Picking one opens a new tab and starts the script ([Run a script](#run-a-script)).
 - The first port the script opens shows in the browser beside the session, once per run. The browser names where it came from, for example **from dev in payments-api**. If a browser tab is already on that port, nothing opens.
 - If the script opens no port within 30 seconds, the tab's dot asks for you and its hover says so. A script that exits with an error shows its exit code and the last lines of output.
 
@@ -105,8 +105,8 @@ Keys on this page are the Mac keys. On Linux, ⌘ reads as Ctrl, and a few chord
 
 #### Keys in a list
 
-- **J** and **↓** go to the next row, **K** and **↑** to the one before, **Enter** opens the row in focus. This holds in Tasks, Notifications, Scripts, Chat, Runs, Artifacts, Workflows, Terminal and Monitoring. The Board takes **J** and **K** beside its arrows.
-- **/** goes to the search of a list that has one: Tasks, Scripts, Chat, Ports and the archived chats.
+- **J** and **↓** go to the next row, **K** and **↑** to the one before, **Enter** opens the row in focus. This holds in Tasks, Notifications, Chat, Runs, Artifacts, Workflows, Terminal and Monitoring. The Board takes **J** and **K** beside its arrows.
+- **/** goes to the search of a list that has one: Tasks, the Run menu, Chat, Ports and the archived chats.
 - The letters type in a field and in a terminal, and wait while a dialog or a panel is open over the list.
 
 #### Keys on a move
@@ -124,17 +124,13 @@ A tool opened by its key or from the right rail opens in the dock beside the pag
 
 #### Learn the keys
 
-The Keyboard shortcuts page opens with **How the keys work**: five groups, each with one sentence and a few example keys.
+The Keyboard shortcuts page groups the keys by where they work: Everywhere, Go to a page, Sessions, Lists, Terminal, Review and the app window. The groups sit side by side, three columns when the page is wide and fewer when it is narrow. Each row is the action and its keys.
 
-- **⌘** does something in the app.
-- **⌘⇧** is the bigger or other kind of the same thing.
-- **⌘⌥** opens a page of the session.
-- **⌃** goes to a place, on macOS only.
-- A key alone acts on the row under you.
+When a change gives two actions the same keys in the same place, each row says so once under its name, for example **Also: Runs**. Keys that act in another place, such as the terminal tab digits, stay quiet.
 
-The field above the list searches by action, place or key. Type `cmd shift f` or the glyphs. The table goes away while you search, and the clear button brings it back.
+**?** opens and closes Help from any page, unless the cursor is in a text field or the terminal. Help lists the keys of the page you are on and links to **All shortcuts**.
 
-The Guide teaches six keys first: Search or run, Find, and one for each of the four groups with a modifier.
+The field above the list searches by action or key. Type `cmd shift f` or the glyphs. Groups with no match go away while you search.
 
 #### Change a shortcut
 
@@ -194,42 +190,23 @@ On a Mac the menu bar carries the same keys.
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/keyboard-shortcuts-light.webp" alt="The Keyboard shortcuts page in Settings, every shortcut in the groups General, Workspaces, Views and Lists, with Search or run on ⌘K, Find on ⌘F, Search everything on ⌘⇧F and a ⌘⌥ key for each view from Overview to Pull request">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.58.0</sub>
 
-### Script drawer
+### Run a script
 
-Pin the scripts you use and run them from the session.
+Pin the scripts you use and run them from the terminal.
 
-#### Find and run a script
-
-- Open the Scripts pane from **Scripts** on the right rail, or with ⌘⌥S.
-- Scripts are listed per branch, headed by the project and the branch they run on. Services (dev servers and watchers) come first, then the scripts that run and end.
-- Each row shows the script's name and its command. A click on a row opens its output.
-- The row's one control is **Run** or **Stop**. **Pin**, **Restart**, **Open in Terminal** and the rest live in the right click menu.
-- A script runs on the branch you are on: the branch page, or the agent or run you opened. **Open in Terminal** opens a terminal in that branch's worktree with the command typed in, not run.
-- From ⌘K, a script runs at once when its project has one branch in the session. With more than one and no branch on screen, a second step asks **Run Replay settlement batch on which branch?**.
-
-#### Services
-
-- A running service shows its dot and uptime. Its port opens beside the session on a click, and in your own browser on **⌘-click**.
-- **Run** on a Service starts it in place and leaves the list as it is.
-- A project with more than one Service has **Start all services** on its header. It starts the ones that aren't running.
-- When Goodboy quits with services running, the first Scripts view after the next launch has one row, **Start the 2 services that were running**, with **Start** and **Dismiss**.
-
-#### Commands
-
-- **Run** on a Command shows its live output in place of the list, with **Run again**, **Copy output**, **Add to message** and **Back to scripts**.
-- **Add to message** attaches the log to the session's composer without sending it. The log is titled with the script, the exit code and the worktree.
-- A running script takes no input. Its pane says **Output only. Stop ends it.**
-- A running script puts a dot on **Scripts**. A run that failed puts a red one there until you open its output.
+- Open the Run menu from **Run** in the terminal's head, or with ⌘⌥S. The key opens the terminal first when it is closed.
+- Scripts are grouped by where they come from: **Pinned** first, then `package.json`, `Makefile`, `justfile` and the other manifests, then **Saved commands**.
+- Each row shows the script's name, its command and its state: running, passed or failed, with the time of the last run.
+- **Run** or **Stop** and **Pin** or **Unpin** sit on the right of each row. Stop ends a running service with Ctrl-C.
+- Type to search the name or the command. The arrows move, Enter runs, **/** goes back to the search, **P** pins and **X** stops.
+- A running service shows its port as a link, for example **:5173**. Click it to open the page beside the session, or ⌘-click to open your browser. A service that is not running shows the port its script names.
+- A long list of packages shows the first few open and the rest folded. Click a package to open it. Searching opens them all.
+- After a restart, the top of the menu offers **Start 2 services that were running**, with **Dismiss**. **Run all services** shows only in a session, with no search typed and more than one service among the pinned and saved scripts, and starts those that are not running. **Save a command** adds one of your own.
+- With no session, the dock terminal of a workspace folder has the same menu. A script opens a new terminal tab in that folder with the command typed and ready.
+- A script runs in a terminal on the branch you are on, with its output there. A script you type by hand shows in the menu too.
 - A script that ends while you are in another session raises a toast, "Check posting drift failed in ledger-core", with **Open output**.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/keyboard-script-drawer-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/keyboard-script-drawer-light.webp" alt="The Scripts pane grouped by project, and the Check posting drift output open on the right: Failed after 12s in ledger-core on nw/fix-settlement-replay, the failing vitest output, Run again, Exit 1 and Copy output">
-</picture>
-
-<sub>Screenshot from Goodboy 0.40.1</sub>
 
 ### Open in editor
 
@@ -371,13 +348,13 @@ This part is for contributors and agents who change the feature.
 - The setting is `terminal.plainRenderer`, read by `useTerminalRenderer`. Only `true` turns the addon off, live. `LazyGenericTerminalPanel` waits for `loadTerminalFont` before the first panel mounts.
 - Terminal font: `JetBrainsMono-latin-400.woff2` and `-700.woff2` sit in `apps/desktop/src/assets/fonts`, declared in `styles.css`, with the licence beside them and in `THIRD_PARTY_NOTICES.md`. The cursor blinks and an inactive one is an outline.
 - Linux chords: a registry test fails any ⌘⌥ entry without its Ctrl+Shift+Alt chord.
-- Shortcuts page: `ShortcutPlaneTable` draws `SHORTCUT_PLANES` (`shortcutPlanes.ts`), whose examples are registry ids read through `shortcutGlyphs`. `shortcutPlanes.test.ts` fails an example off its plane's modifiers. `shortcutRowsMatching` and `isShortcutQueryMatch` filter the rows, and a modifier word reads as its glyph. The Guide list is `GUIDE_SHORTCUTS` in `ShortcutsExtra`.
+- Help key: `help.toggle` (`shift+Slash`, `yieldsToText`) is bound in `useAppShortcuts` and shows under Everywhere. `formatCombo` draws it as **?**. `pageKeysOf` in `features/help` picks the entries of the scopes that belong to the current page.
+- Shortcuts page: `shortcutDomainOf` gives every registry id one domain, `SHORTCUT_DOMAINS` names them and `shortcutDomainRows` folds the workspace and terminal tab digits into one row each. `alsoOf` lists the other ids that read the same glyphs. `shortcutRowsMatching` and `isShortcutQueryMatch` filter the rows, and a modifier word reads as its glyph. The Guide list is `GUIDE_SHORTCUTS` in `ShortcutsExtra`.
 - Changed shortcuts: the local setting `shortcuts.overrides`, by registry id.
 - One spelling per key: hints read the shortcut registry through the `shortcut` prop or `shortcutGlyphs`.
 - Stop the running agent: the registry id is `agent.stop`. The session composer registers it (`useEscapeStop`); `AgentComposer` (Chat and Ask) reads it in its own field. Both arm through `useEscapeArm`. The field yields to a menu, a popover or a hover surface (`isEscapeTakenAbove`); `keys.rows.tsx` walks the order in Ask.
 - Running agents: ⌘⌥A and ⌘⌥W both open Runs (`openToolPane`, `lens.workflows`), which opens the list of runs.
 - Reload where you are: `view.reload` runs `reloadWhereYouAre`, which picks one surface registered with `useReloadSurface` (`pickReloadSurface`). `app.reload` reloads the window. `scopedReload.test.tsx` pins both.
-- Service usage: `serviceUsageCardOf` builds the card with CPU and memory.
 - Browser: the pane is the `browser` drawer kind in `features/browser/`, and [browser.md](../browser.md#the-pane) owns the address rule, the live tabs and the overlay rule.
 - Browser doors: [browser.md](../browser.md#doors) owns `openInBrowser`, the click rule, the peek and the `browser.address` scope beside `ask.open`.
 - Add to message: `sendPageToAgent` reads through `browser_page_text` and queues the file for the agent `useHandOutputToAgent` names; [browser.md](../browser.md#doors) owns the rule and `browser.sendToAgent` is the key.
@@ -385,9 +362,9 @@ This part is for contributors and agents who change the feature.
 - Pick an element: `useElementPick` drives `browser_pick` (`page_runtime/pick.js`), `PickToLeadField` draws the message box. `pickedAttachmentsOf` builds the `elementAttachmentOf` files with the `browser_element_snapshot` picture. `sendToLead` or `startNewLead` delivers them and `BrowserLeadLine` shows the answer. [browser.md](../browser.md#pick-an-element) owns the runtime, the read and the caps. `browser.pick` is the key; `pick.test.tsx` covers the flow.
 - Files: the Changes page switches between **Changed** and **All files** (`useChangesMode`); the file chord opens it on All files.
 
-- Context entry: `togglePane` and `openContextDrawer` default to Goal; `withoutRemovedPages` restores former Context addresses beside Overview.
+- Context entry: `openContextDrawer` defaults to Goal; `withoutRemovedPages` restores former Context addresses beside Overview.
 
 - Places rail: `apps/desktop/src/App.tsx` supplies `AppShell.leftRail` without a fold control; `apps/desktop/src/app/components/ShellLeft/index.tsx` keeps it visible beside the page.
 - Move keys: `useMoveKeys` runs on the Overview column. Enter is `list.open` and clicks the `data-move-verb` button of `data-move-primary`, and declines when it is disabled. S is `move.notNow` and calls the `onNotNow` of the card's menu target, with its Undo. J and K reuse `useRowFocusKeys` on `data-move-verb`. Both keys wait unless `isOverviewShown`. The `list` scope entries live in `listShortcuts.ts`.
-- List keys: `useListKeys` follows a selected row (Tasks, Notifications, Scripts). `useRowFocusKeys` moves the focus between the rows of a list with no selected row (Chat, Runs, Artifacts, Workflows, Terminal, Monitoring). `useSearchKey` takes **/** alone for a field. The Board reads the same registry entries inside `useBoardArrowKeys`.
+- List keys: `useListKeys` follows a selected row (Tasks, Notifications). `useRowFocusKeys` moves the focus between the rows of a list with no selected row (Chat, Runs, Artifacts, Workflows, Terminal, Monitoring). The Board reads the same registry entries inside `useBoardArrowKeys`.
 - The pen shortcut: `capture.open` lives in `CAPTURE_SHORTCUTS` in `apps/desktop/src/shared/keyboard/captureShortcuts.ts`, merged by `pageShortcuts.ts`. `PenButton` binds it with `useShortcut`. `PAGE_KEY_IDS` carries it out of a browser page and `isTerminalAppChord` out of a terminal. `captureShortcuts.test.ts` pins the combos.

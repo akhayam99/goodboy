@@ -14,7 +14,7 @@ const BROWSER: OpenDrawer = { kind: 'browser', sessionId: null, payload: null };
 
 const SESSION = brandId<SessionId>({ value: 'session-ledger-core' });
 
-const SCRIPTS: OpenDrawer = { kind: 'scripts', sessionId: SESSION, payload: null };
+const SCRIPTS: OpenDrawer = { kind: 'monitoring', sessionId: SESSION, payload: null };
 
 const MONITOR: OpenDrawer = { kind: 'monitoring', sessionId: null, payload: null };
 
@@ -60,10 +60,10 @@ describe('the moves a panel has', () => {
     const tabbed: DrawerGrid = {
       ...EMPTY_DRAWER_GRID,
       columns: [[TERMINAL, SCRIPTS], [BROWSER]],
-      tabs: { terminal: { keys: ['terminal', 'scripts'], active: 'terminal' } },
+      tabs: { terminal: { keys: ['terminal', 'monitoring'], active: 'terminal' } },
     };
 
-    const targets = dockMovesOf({ grid: tabbed, kind: 'scripts', fits: () => true }).map(
+    const targets = dockMovesOf({ grid: tabbed, kind: 'monitoring', fits: () => true }).map(
       (move) => move.target,
     );
 
@@ -77,7 +77,7 @@ describe('the moves a panel has', () => {
     expect(targets).not.toContainEqual({ at: 'tab', key: 'terminal' });
   });
 
-  it.each(['terminal', 'browser', 'scripts', 'monitoring', 'ask'] as const)(
+  it.each(['terminal', 'browser', 'monitoring', 'ask'] as const)(
     'offers the %s panel moves that name a panel of the grid',
     (kind) => {
       const moves = dockMovesOf({ grid: FIVE, kind, fits: () => true });

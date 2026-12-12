@@ -1,17 +1,16 @@
 import { isProviderListLens } from './isProviderListLens';
 import { contextSectionOf } from './contextSectionOf';
-import { brandId, type AgentId, type SessionId, type WorkflowRunId } from '@goodboy/types';
+import { brandId, type AgentId, type WorkflowRunId } from '@goodboy/types';
 import { isProviderId } from '@goodboy/types/helpers';
 import { connectionFocusOf } from '../../../features/connections/connectionFocusOf';
 import { TOOL_ORDER } from '../../../features/integrations/toolOrder';
-import { WORKFLOWS_PAGE_SECTION } from '../../../features/settings/workflowsPage';
 import { IPHONE_SETTINGS_PLACE } from '../../../features/settings/iphoneSettingsPlace';
 import { CONTEXT_ROWS } from '../contextDrawer/contextRows';
 import type { OpenDrawer } from '../drawer/state';
 import { LENS_KINDS, type LensKind } from '../session-view/types';
 import { BOARD_PLACE, sessionPlace } from './place';
 import { PLACE_ROWS } from './placeRows';
-import type { StudioPlace } from './studio';
+import type { StudioKind, StudioPlace } from './studio';
 import type { Focus, Location, Place, SessionTarget } from './types';
 
 type Params = {
@@ -40,7 +39,7 @@ const REMOVED_TARGETS: ReadonlySet<string> = new Set([
 
 const REMOVED_DRAWERS: ReadonlySet<string> = new Set(['auto-child', 'run-step']);
 
-const DROPPED_DRAWERS: ReadonlySet<string> = new Set(['ask', 'question']);
+const DROPPED_DRAWERS: ReadonlySet<string> = new Set(['ask', 'question', 'scripts']);
 
 const CONTEXT_SECTIONS: ReadonlySet<unknown> = new Set([
   'goal',
@@ -51,18 +50,26 @@ const CONTEXT_SECTIONS: ReadonlySet<unknown> = new Set([
 
 const REMOVED_STUDIOS: ReadonlyMap<string, StudioPlace> = new Map<string, StudioPlace>([
   ['companion', IPHONE_SETTINGS_PLACE],
-  [
-    'workflow',
-    { kind: 'settings', focus: { scope: 'workspace', section: WORKFLOWS_PAGE_SECTION } },
-  ],
 ]);
 
-const STUDIOS_NOW_ON_BOARD: ReadonlySet<string> = new Set([
-  'work',
-  'monitoring',
-  'browser',
-  'terminal',
-]);
+const STUDIOS_NOW_ON_BOARD: ReadonlySet<string> = new Set(['work']);
+
+const KNOWN_STUDIOS = {
+  settings: true,
+  guide: true,
+  addWorkspace: true,
+  inbox: true,
+  impact: true,
+  changelog: true,
+  notifications: true,
+  connections: true,
+  chat: true,
+  calendar: true,
+  yourList: true,
+  calendarMeeting: true,
+} satisfies Record<StudioKind, true>;
+
+const KNOWN_STUDIO_KINDS: ReadonlySet<string> = new Set(Object.keys(KNOWN_STUDIOS));
 
 const NO_ROWS: Rows = {};
 
@@ -107,7 +114,15 @@ const studioStillThere = ({ studio }: StudioParams): StudioPlace | null => {
   if (studio === null) {
     return null;
   }
-  return REMOVED_STUDIOS.get(String(studio.kind)) ?? connectionsOfSettings({ studio });
+  const kind = String(studio.kind);
+  const moved = REMOVED_STUDIOS.get(kind);
+  if (moved !== undefined) {
+    return moved;
+  }
+  if (!KNOWN_STUDIO_KINDS.has(kind)) {
+    return null;
+  }
+  return connectionsOfSettings({ studio });
 };
 
 const withoutRemovedStudio = ({ location }: Params): Location => {
@@ -141,10 +156,9 @@ type LensFold = {
 
 type LensFoldParams = {
   readonly lens: string;
-  readonly sessionId: SessionId;
 };
 
-const foldOfRemovedLens = ({ lens, sessionId }: LensFoldParams): LensFold | null => {
+const foldOfRemovedLens = ({ lens }: LensFoldParams): LensFold | null => {
   const section = contextSectionOf({ lens });
   if (section !== null) {
     return { lens: 'context', pane: null, rows: { [PLACE_ROWS.contextSection]: section } };
@@ -155,10 +169,7 @@ const foldOfRemovedLens = ({ lens, sessionId }: LensFoldParams): LensFold | null
   if (lens === 'explore') {
     return { lens: 'files', pane: null, rows: ALL_FILES };
   }
-  if (lens === 'scripts') {
-    return { lens: null, pane: { kind: 'scripts', sessionId, payload: null }, rows: NO_ROWS };
-  }
-  if (lens === 'terminal') {
+  if (lens === 'scripts' || lens === 'terminal') {
     return { lens: null, pane: null, rows: NO_ROWS };
   }
   return null;
@@ -177,7 +188,7 @@ const withoutRemovedLens = ({ location }: Params): Location => {
   }
   const { view, sessionId } = place;
   const lens = String(view.lens);
-  const fold = foldOfRemovedLens({ lens, sessionId });
+  const fold = foldOfRemovedLens({ lens });
   if (fold !== null) {
     return {
       ...location,

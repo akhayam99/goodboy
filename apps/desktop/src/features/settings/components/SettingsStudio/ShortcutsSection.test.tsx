@@ -27,6 +27,8 @@ import { setShortcutOverrides } from '../../../../shared/keyboard/overrides/setS
 import { SHORTCUTS, shortcutGlyphs } from '../../../../shared/keyboard/registry';
 import { SETTING_SHORTCUT_OVERRIDES } from '../../settings';
 import { ShortcutsSection } from './ShortcutsSection';
+import { SHORTCUT_DOMAINS } from './shortcutDomains';
+import { SHORTCUT_COLUMNS } from './shortcutRows';
 
 let useAppStore: StoryStore;
 
@@ -63,28 +65,51 @@ const press = (init: KeyboardEventInit): void => {
 };
 
 describe('the header of the Shortcuts page', () => {
-  it('teaches one thing: click a key to change it, and right click or ⇧F10 opens a row', () => {
+  it('teaches one thing: click a key to change it', () => {
     render(<ShortcutsSection />);
 
-    screen.getByText('Click a key to change it. On a row, right click or ⇧F10 opens its actions.');
+    screen.getByText('Click a key to change it.');
   });
 });
 
-describe('the planes table at the top of the Shortcuts page', () => {
-  it('opens with the five groups of keys, each with example keys from the registry', () => {
+describe('the layout of the Shortcuts page', () => {
+  it('draws one group per domain, side by side in columns', () => {
     render(<ShortcutsSection />);
 
-    screen.getByRole('heading', { name: 'How the keys work' });
-    screen.getByText('Do something in the app.');
-    screen.getByText('The bigger or other kind of the same thing.');
-    screen.getByText('Open a page of this session.');
-    screen.getByText('Go to a place.');
-    screen.getByText('Act on the row under you.');
-    expect(screen.getAllByText(shortcutGlyphs('find.view')).length).toBeGreaterThan(0);
-    expect(screen.getAllByText(shortcutGlyphs('search.open')).length).toBeGreaterThan(0);
+    for (const { label } of SHORTCUT_DOMAINS) {
+      screen.getByRole('heading', { name: label });
+    }
+    const list = document.getElementById('keyboard-shortcuts-list');
+    expect(list?.children).toHaveLength(SHORTCUT_COLUMNS.length);
   });
 
-  it('follows a changed key in its examples', async () => {
+  it('has no switcher and no table of planes', () => {
+    render(<ShortcutsSection />);
+
+    expect(screen.queryByRole('tab')).toBeNull();
+    expect(screen.queryByText('Shared keys')).toBeNull();
+    expect(screen.queryByText('On this page')).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'How the keys work' })).toBeNull();
+  });
+
+  it('shows no also line while every combo does one thing in its place', () => {
+    render(<ShortcutsSection />);
+
+    expect(screen.queryAllByText(/^Also: /)).toHaveLength(0);
+  });
+
+  it('says once on a row what else the same keys do when a change makes two keys collide', async () => {
+    useAppStore.setState({
+      settings: { [SETTING_SHORTCUT_OVERRIDES]: '{"lens.workflows":"cmd+alt+KeyB"}' },
+    });
+    render(<ShortcutsSection />);
+
+    await waitFor(() =>
+      expect(screen.getAllByText('Also: Show or hide the inner column').length).toBe(1),
+    );
+  });
+
+  it('follows a changed key on its row', async () => {
     useAppStore.setState({
       settings: { [SETTING_SHORTCUT_OVERRIDES]: '{"lens.workflows":"cmd+alt+KeyJ"}' },
     });
@@ -98,14 +123,13 @@ describe('the planes table at the top of the Shortcuts page', () => {
 describe('searching the Shortcuts page', () => {
   const field = (): HTMLElement => screen.getByRole('searchbox', { name: 'Search shortcuts' });
 
-  it('narrows the list to the rows that match and puts the planes table away', () => {
+  it('narrows the list to the rows that match', () => {
     render(<ShortcutsSection />);
 
     fireEvent.change(field(), { target: { value: 'archive' } });
 
     screen.getByText(SHORTCUTS['session.archive'].label);
     expect(screen.queryByText(SHORTCUTS['lens.plans'].label)).toBeNull();
-    expect(screen.queryByRole('heading', { name: 'How the keys work' })).toBeNull();
   });
 
   it('finds a row by the modifier words of its keys', () => {
@@ -125,7 +149,7 @@ describe('searching the Shortcuts page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Clear search' }));
 
     expect(screen.queryByText(/^Nothing matches/)).toBeNull();
-    screen.getByRole('heading', { name: 'How the keys work' });
+    screen.getByRole('heading', { name: 'Everywhere' });
   });
 });
 
@@ -180,7 +204,7 @@ describe('rebinding a shortcut on the Shortcuts page', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toContain('already runs');
-    expect(alert.textContent).toContain(SHORTCUTS['lens.scripts'].label);
+    expect(alert.textContent).toContain(SHORTCUTS['terminal.run'].label);
     expect(savedOverrides()).toBeUndefined();
     expect(shortcutGlyphs('lens.plans')).toBe('⌘⌥P');
     expect(recorderField().getAttribute('aria-invalid')).toBe('true');

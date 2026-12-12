@@ -39,11 +39,11 @@ describe('withoutRemovedPages', () => {
     expect(next.focus.returnRows).toEqual({ [PLACE_ROWS.changesMode]: 'all' });
   });
 
-  it('lands a stored scripts page on the overview with the Scripts pane open', () => {
+  it('lands a stored scripts page on the overview with nothing open', () => {
     const next = withoutRemovedPages({ location: storedAt({ lens: 'scripts' }) });
 
     expect(next.place).toMatchObject({ at: 'session', view: { lens: null } });
-    expect(next.focus.drawer).toEqual({ kind: 'scripts', sessionId: SESSION_ID, payload: null });
+    expect(next.focus.drawer).toBeNull();
   });
 
   it('lands a stored Questions page on the Overview, where Needs you holds the open ones', () => {
@@ -71,17 +71,14 @@ describe('withoutRemovedPages', () => {
     expect(next.place).toEqual(stored.place);
   });
 
-  it('opens Settings, Lead and workflows in place of a stored Workflows page', () => {
+  it('closes a stored studio this release no longer knows and keeps the page under it', () => {
     const stored: Location = JSON.parse(
-      JSON.stringify({ ...storedAt({ lens: 'context' }), studio: { kind: 'workflow' } }),
+      JSON.stringify({ ...storedAt({ lens: 'context' }), studio: { kind: 'terminal' } }),
     );
 
     const next = withoutRemovedPages({ location: stored });
 
-    expect(next.studio).toEqual({
-      kind: 'settings',
-      focus: { scope: 'workspace', section: 'workflows' },
-    });
+    expect(next.studio).toBeNull();
     expect(next.place).toEqual(stored.place);
   });
 
@@ -198,7 +195,7 @@ describe('withoutRemovedPages', () => {
 
   it('keeps a live drawer open on its page', () => {
     const drawer: Location['focus']['drawer'] = {
-      kind: 'scripts',
+      kind: 'monitoring',
       sessionId: SESSION_ID,
       payload: null,
     };
@@ -289,7 +286,7 @@ describe('withoutRemovedPages, the retired level 2 of the session rail', () => {
   });
 
   it('keeps the tool a stored run had open', () => {
-    const drawer = { kind: 'scripts', sessionId: SESSION_ID, payload: null };
+    const drawer = { kind: 'monitoring', sessionId: SESSION_ID, payload: null };
     const next = withoutRemovedPages({
       location: storedLevel({
         lens: 'workflows',

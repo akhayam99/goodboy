@@ -11,7 +11,7 @@
   },
   "apps/desktop/src/__tests__/actions/menuParity.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 11
+      "count": 9
     }
   },
   "apps/desktop/src/__tests__/actions/stateMatrix.test.ts": {
@@ -392,11 +392,6 @@
       "count": 2
     }
   },
-  "apps/desktop/src/app/components/AppTopBar/LimitsStrip/LimitsBars.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
   "apps/desktop/src/app/components/AppTopBar/NavCluster/HistoryArrow.tsx": {
     "@typescript-eslint/naming-convention": {
       "count": 1
@@ -557,7 +552,7 @@
   },
   "apps/desktop/src/app/components/MockScene/scenes/InboxSourceScene.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 8
+      "count": 7
     }
   },
   "apps/desktop/src/app/components/MockScene/scenes/ModelPickerScenes.tsx": {
@@ -600,7 +595,7 @@
   },
   "apps/desktop/src/app/components/MockScene/scenes/SurfaceAuditScenes.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
-      "count": 12
+      "count": 8
     }
   },
   "apps/desktop/src/app/components/MockScene/scenes/TranscriptMountScene.tsx": {
@@ -904,11 +899,6 @@
     },
     "@typescript-eslint/naming-convention": {
       "count": 1
-    }
-  },
-  "apps/desktop/src/app/components/MockScene/scenes/features/ScriptDrawerScene.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
     }
   },
   "apps/desktop/src/app/components/MockScene/scenes/features/WorkspaceProjectsScene.tsx": {
@@ -4420,11 +4410,6 @@
       "count": 4
     }
   },
-  "apps/desktop/src/features/scripts/components/ScriptRow/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/features/scripts/components/ScriptRunDrawer/RunButton.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 1
@@ -4438,36 +4423,6 @@
   "apps/desktop/src/features/scripts/components/ScriptRunDrawer/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 3
-    }
-  },
-  "apps/desktop/src/features/scripts/components/ScriptsPanel/index.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 13
-    }
-  },
-  "apps/desktop/src/features/scripts/components/ScriptsPanel/pins.test.tsx": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/features/scripts/filterScriptGroups.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 2
-    }
-  },
-  "apps/desktop/src/features/scripts/groupScriptsByPackage.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
-    }
-  },
-  "apps/desktop/src/features/scripts/groupsCollapsedStorage.test.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 3
-    }
-  },
-  "apps/desktop/src/features/scripts/groupsCollapsedStorage.ts": {
-    "@typescript-eslint/consistent-type-assertions": {
-      "count": 1
     }
   },
   "apps/desktop/src/features/scripts/hooks/useRunningScripts/index.test.ts": {
@@ -6453,11 +6408,6 @@
       "count": 3
     }
   },
-  "apps/desktop/src/shared/components/RoutingPicker/EffortChips.tsx": {
-    "@typescript-eslint/naming-convention": {
-      "count": 1
-    }
-  },
   "apps/desktop/src/shared/components/RoutingPicker/PickerChip.tsx": {
     "@typescript-eslint/naming-convention": {
       "count": 4
@@ -6484,9 +6434,6 @@
   "apps/desktop/src/shared/components/RoutingPicker/index.test.tsx": {
     "@typescript-eslint/consistent-type-assertions": {
       "count": 11
-    },
-    "@typescript-eslint/strict-boolean-expressions": {
-      "count": 1
     }
   },
   "apps/desktop/src/shared/components/RoutingPicker/index.tsx": {
@@ -6762,7 +6709,7 @@
       "count": 2
     },
     "@typescript-eslint/naming-convention": {
-      "count": 2
+      "count": 1
     }
   },
   "apps/desktop/src/shared/keyboard/useShortcut.ts": {

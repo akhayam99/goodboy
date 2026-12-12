@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { brandId } from '@goodboy/types';
 import type {
   Agent,
   AgentId,
@@ -53,6 +54,7 @@ const WORKSPACE_ID = 'mock-workspace-harborline' as WorkspaceId;
 const SESSION_ID = 'mock-session-mount-rows' as SessionId;
 const LEDGER_ID = 'mock-project-ledger-core' as ProjectId;
 const RELAY_ID = 'mock-project-notify-relay' as ProjectId;
+const API_ID = brandId<ProjectId>({ value: 'mock-project-payments-api' });
 const SERIES_ID = 'mock-series-ledger-reconciliation' as PrSeriesId;
 const NOW = clock.iso({ at: '2026-09-07T09:12:00.000Z' });
 
@@ -78,6 +80,19 @@ const LEDGERBOOK_BRANCH = 'fix/ledger-reconciliation-ledgerbook-writes';
 
 const LEDGER_ROOT = '~/code/harborline/ledger-core';
 const RELAY_ROOT = '~/code/harborline/notify-relay';
+const API_ROOT = '~/code/harborline/payments-api';
+const API_CREDIT_BRANCH = 'hl/fix-duplicate-credit';
+const API_LOAD_BRANCH = 'hl/dedupe-load-test';
+const API_CREDIT_MOUNT = mockMountId({ name: 'api-credit' });
+const API_LOAD_MOUNT = mockMountId({ name: 'api-load' });
+const HL_RECONCILE_MOUNT = mockMountId({ name: 'hl-reconcile' });
+const HL_ROUNDING_MOUNT = mockMountId({ name: 'hl-rounding' });
+const HL_RETRY_MOUNT = mockMountId({ name: 'hl-retry-state' });
+const HL_HOLD_MOUNT = mockMountId({ name: 'hl-payout-hold' });
+const HL_RECONCILE_BRANCH = 'hl/reconcile-settlement-export';
+const HL_ROUNDING_BRANCH = 'hl/settlement-rounding';
+const HL_RETRY_BRANCH = 'hl/surface-retry-state';
+const HL_HOLD_BRANCH = 'hl/payout-hold-warning';
 
 const OVERRIDES = {
   defaultProviderId: null,
@@ -132,6 +147,17 @@ const PROJECTS: ReadonlyArray<Project> = [
     updatedAt: NOW,
   },
 ];
+
+const API_PROJECT: Project = {
+  id: API_ID,
+  workspaceId: WORKSPACE_ID,
+  name: 'payments-api',
+  rootPath: API_ROOT,
+  kind: 'repo',
+  overrides: OVERRIDES,
+  createdAt: NOW,
+  updatedAt: NOW,
+};
 
 type MountSeed = {
   readonly id: MountId;
@@ -237,6 +263,97 @@ const EXTRA_SEEDS: ReadonlyArray<MountSeed> = [
     isAttached: true,
     parallelIndex: 1,
   },
+  {
+    id: API_CREDIT_MOUNT,
+    projectId: API_ID,
+    mountName: 'payments-api',
+    branch: API_CREDIT_BRANCH,
+    repoRoot: API_ROOT,
+    worktreePath: `${API_ROOT}-credit`,
+    lastWorktreePath: `${API_ROOT}-credit`,
+    isAttached: true,
+    parallelIndex: 0,
+  },
+  {
+    id: API_LOAD_MOUNT,
+    projectId: API_ID,
+    mountName: 'payments-api',
+    branch: API_LOAD_BRANCH,
+    repoRoot: API_ROOT,
+    worktreePath: `${API_ROOT}-load`,
+    lastWorktreePath: `${API_ROOT}-load`,
+    isAttached: true,
+    parallelIndex: 1,
+  },
+];
+
+const HL_SEEDS: ReadonlyArray<MountSeed> = [
+  {
+    id: API_CREDIT_MOUNT,
+    projectId: API_ID,
+    mountName: 'payments-api',
+    branch: API_CREDIT_BRANCH,
+    repoRoot: API_ROOT,
+    worktreePath: `${API_ROOT}-credit`,
+    lastWorktreePath: `${API_ROOT}-credit`,
+    isAttached: true,
+    parallelIndex: 0,
+  },
+  {
+    id: API_LOAD_MOUNT,
+    projectId: API_ID,
+    mountName: 'payments-api',
+    branch: API_LOAD_BRANCH,
+    repoRoot: API_ROOT,
+    worktreePath: `${API_ROOT}-load`,
+    lastWorktreePath: `${API_ROOT}-load`,
+    isAttached: true,
+    parallelIndex: 1,
+  },
+  {
+    id: HL_RETRY_MOUNT,
+    projectId: RELAY_ID,
+    mountName: 'notify-relay',
+    branch: HL_RETRY_BRANCH,
+    repoRoot: RELAY_ROOT,
+    worktreePath: `${RELAY_ROOT}-retry-state`,
+    lastWorktreePath: `${RELAY_ROOT}-retry-state`,
+    isAttached: true,
+    parallelIndex: 0,
+  },
+  {
+    id: HL_HOLD_MOUNT,
+    projectId: RELAY_ID,
+    mountName: 'notify-relay',
+    branch: HL_HOLD_BRANCH,
+    repoRoot: RELAY_ROOT,
+    worktreePath: null,
+    lastWorktreePath: `${RELAY_ROOT}-payout-hold`,
+    isAttached: false,
+    parallelIndex: 1,
+  },
+  {
+    id: HL_RECONCILE_MOUNT,
+    projectId: LEDGER_ID,
+    mountName: 'ledger-core',
+    branch: HL_RECONCILE_BRANCH,
+    repoRoot: LEDGER_ROOT,
+    worktreePath: `${LEDGER_ROOT}-reconcile`,
+    lastWorktreePath: `${LEDGER_ROOT}-reconcile`,
+    isAttached: true,
+    parallelIndex: 0,
+  },
+  {
+    id: HL_ROUNDING_MOUNT,
+    projectId: LEDGER_ID,
+    mountName: 'ledger-core',
+    branch: HL_ROUNDING_BRANCH,
+    repoRoot: LEDGER_ROOT,
+    worktreePath: `${LEDGER_ROOT}-rounding`,
+    lastWorktreePath: `${LEDGER_ROOT}-rounding`,
+    isAttached: true,
+    parallelIndex: 1,
+  },
 ];
 
 type MountsVariant =
@@ -254,7 +371,8 @@ type MountsVariant =
   | 'unassigned-notes'
   | 'blank'
   | 'archived'
-  | 'linked-title';
+  | 'linked-title'
+  | 'hl';
 
 const UNASSIGNED_NOTES: ReadonlyArray<DiffComment> = [
   {
@@ -434,6 +552,56 @@ const WORK_SEEDS: ReadonlyArray<WorkSeed> = [
     costUsd: 0.96,
     isPlanPart: false,
   },
+  {
+    key: 'credit',
+    name: 'Key each credit on the event id',
+    kind: 'implementer',
+    mountId: API_CREDIT_MOUNT,
+    fromMinutes: -78,
+    toMinutes: -36,
+    costUsd: 1.48,
+    isPlanPart: false,
+  },
+  {
+    key: 'hl-retry',
+    name: 'Show each retry on the deliveries screen',
+    kind: 'implementer',
+    mountId: HL_RETRY_MOUNT,
+    fromMinutes: -70,
+    toMinutes: -41,
+    costUsd: 1.12,
+    isPlanPart: false,
+  },
+  {
+    key: 'hl-reconcile',
+    name: 'Reconcile the settlement export against the snapshot',
+    kind: 'implementer',
+    mountId: HL_RECONCILE_MOUNT,
+    fromMinutes: -150,
+    toMinutes: -96,
+    costUsd: 2.41,
+    isPlanPart: false,
+  },
+  {
+    key: 'hl-rounding',
+    name: 'Round once at the settlement total',
+    kind: 'implementer',
+    mountId: HL_ROUNDING_MOUNT,
+    fromMinutes: -60,
+    toMinutes: -30,
+    costUsd: 0.88,
+    isPlanPart: false,
+  },
+  {
+    key: 'load',
+    name: 'Replay ten thousand retries',
+    kind: 'tester',
+    mountId: API_LOAD_MOUNT,
+    fromMinutes: -34,
+    toMinutes: -12,
+    costUsd: 0.74,
+    isPlanPart: false,
+  },
 ];
 
 type WorkKeyParams = {
@@ -570,6 +738,33 @@ const SIBLINGS: ReadonlyArray<Session> = [
   sibling('mock-mounts-sibling-audit', 'Add an audit trail to manual ledger adjustments'),
 ];
 
+const MANY_SIBLINGS: ReadonlyArray<Session> = [
+  {
+    ...sibling('mock-mounts-many-credit', 'Stop retried webhooks posting a second credit'),
+    activeProjectId: API_ID,
+    state: {
+      kind: 'running',
+      runId: brandId<ProviderRunId>({ value: 'mock-mounts-many-run' }),
+      startedAt: later(-14),
+    },
+  },
+  {
+    ...sibling('mock-mounts-many-retry-state', 'Show the retry state of a stuck delivery'),
+    activeProjectId: RELAY_ID,
+    state: { kind: 'idle', lastActivityAt: later(-95) },
+  },
+  {
+    ...sibling('mock-mounts-many-payout', 'Warn merchants before a payout hold'),
+    activeProjectId: RELAY_ID,
+    state: { kind: 'idle', lastActivityAt: later(-210) },
+  },
+  {
+    ...sibling('mock-mounts-many-lockfile', 'Bump the lockfile after the security patch'),
+    activeProjectId: API_ID,
+    state: { kind: 'idle', lastActivityAt: later(-1500) },
+  },
+];
+
 type PrParams = {
   readonly number: number;
   readonly title: string;
@@ -649,6 +844,27 @@ const LEDGERBOOK_PR = pullRequest({
   headBranch: LEDGERBOOK_BRANCH,
   state: 'open',
 });
+const API_CREDIT_PR = pullRequest({
+  number: 318,
+  title: 'Stop retried webhooks posting a second credit',
+  headBranch: API_CREDIT_BRANCH,
+  state: 'open',
+});
+const HL_RETRY_PR = pullRequest({
+  number: 57,
+  title: 'Show the retry state of a stuck delivery',
+  headBranch: HL_RETRY_BRANCH,
+  state: 'open',
+});
+const HL_RECONCILE_PR = {
+  ...pullRequest({
+    number: 90,
+    title: 'Reconcile the settlement export against the ledger snapshot',
+    headBranch: HL_RECONCILE_BRANCH,
+    state: 'open',
+  }),
+  isDraft: true,
+};
 const RELAY_PR = pullRequest({
   number: 96,
   title: 'Back off webhook delivery when the relay is rate limited',
@@ -866,19 +1082,36 @@ const sessionOf = ({ variant }: SessionParams): Session => {
   if (variant === 'gone-branch' || variant === 'gone-branch-restore') {
     return { ...SESSION, workflowRuns: [STARTED_RUN] };
   }
+  if (variant === 'hl') {
+    return {
+      ...SESSION,
+      goal: 'Stop retried webhooks posting a second credit and show support each retry',
+      activeProjectId: API_ID,
+    };
+  }
   return SESSION;
 };
 
-const DEFAULT_VARIANT: MountsVariant =
-  sceneParam({ key: 'scene' }) === 'rail-ticket-ids' ||
-  sceneParam({ key: 'variant' }) === 'task-split'
+const defaultVariantOf = (): MountsVariant => {
+  if (sceneParam({ key: 'variant' }) === 'hl') {
+    return 'hl';
+  }
+  return sceneParam({ key: 'scene' }) === 'rail-ticket-ids' ||
+    sceneParam({ key: 'variant' }) === 'task-split'
     ? 'task-split'
     : 'mounts';
+};
+
+const DEFAULT_VARIANT: MountsVariant = defaultVariantOf();
 
 export const MountsScene = ({ variant = DEFAULT_VARIANT, onSeeded }: Props) => {
   const [isReady, setIsReady] = useState(false);
-  const seeds =
-    variant === 'many' || variant === 'many-open'
+  const isMany = variant === 'many' || variant === 'many-open';
+  const isHl = variant === 'hl';
+  const hasApi = isMany || isHl;
+  const seeds = isHl
+    ? HL_SEEDS
+    : isMany
       ? [...MOUNT_SEEDS, ...EXTRA_SEEDS]
       : variant === 'closed-rows' || variant === 'gone-branch' || variant === 'gone-branch-restore'
         ? [MOUNT_SEEDS[1], MOUNT_SEEDS[2], MOUNT_SEEDS[3]]
@@ -903,7 +1136,7 @@ export const MountsScene = ({ variant = DEFAULT_VARIANT, onSeeded }: Props) => {
     useAppStore.setState({
       workspaces: [WORKSPACE],
       currentWorkspaceId: WORKSPACE_ID,
-      projects: PROJECTS,
+      projects: hasApi ? [...PROJECTS, API_PROJECT] : PROJECTS,
       sessions: [session],
       currentSessionId: SESSION_ID,
       sessionMounts: { [SESSION_ID]: views },
@@ -918,9 +1151,10 @@ export const MountsScene = ({ variant = DEFAULT_VARIANT, onSeeded }: Props) => {
         discardDiffComments: async () => undefined,
       }),
       sessionActiveMount: {
-        [SESSION_ID]: variant === 'task-split' ? BACKFILL_MOUNT : POSTINGS_MOUNT,
+        [SESSION_ID]:
+          variant === 'task-split' ? BACKFILL_MOUNT : isHl ? API_CREDIT_MOUNT : POSTINGS_MOUNT,
       },
-      sessionActiveProject: { [SESSION_ID]: LEDGER_ID },
+      sessionActiveProject: { [SESSION_ID]: isHl ? API_ID : LEDGER_ID },
       mountBranchObservations: { [SESSION_ID]: [] },
       mountBranchGone:
         variant === 'gone-branch' || variant === 'gone-branch-restore'
@@ -933,7 +1167,7 @@ export const MountsScene = ({ variant = DEFAULT_VARIANT, onSeeded }: Props) => {
       checkMountBranchGone: async () =>
         variant === 'gone-branch' || variant === 'gone-branch-restore',
       mountCleanupProposals: { [SESSION_ID]: [] },
-      prSeries: { [SESSION_ID]: variant === 'blank' ? [] : [SERIES] },
+      prSeries: { [SESSION_ID]: variant === 'blank' || isHl ? [] : [SERIES] },
       mountGithub: {
         [ROUNDING_MOUNT]: mountGithubEntry({
           mountId: ROUNDING_MOUNT,
@@ -970,6 +1204,31 @@ export const MountsScene = ({ variant = DEFAULT_VARIANT, onSeeded }: Props) => {
           repository: 'harborline/notify-relay',
           pr: RELAY_PR,
         }),
+        ...(hasApi && {
+          [API_CREDIT_MOUNT]: mountGithubEntry({
+            mountId: API_CREDIT_MOUNT,
+            projectId: API_ID,
+            branch: API_CREDIT_BRANCH,
+            repository: 'harborline/payments-api',
+            pr: API_CREDIT_PR,
+          }),
+        }),
+        ...(isHl && {
+          [HL_RETRY_MOUNT]: mountGithubEntry({
+            mountId: HL_RETRY_MOUNT,
+            projectId: RELAY_ID,
+            branch: HL_RETRY_BRANCH,
+            repository: 'harborline/notify-relay',
+            pr: HL_RETRY_PR,
+          }),
+          [HL_RECONCILE_MOUNT]: mountGithubEntry({
+            mountId: HL_RECONCILE_MOUNT,
+            projectId: LEDGER_ID,
+            branch: HL_RECONCILE_BRANCH,
+            repository: 'harborline/ledger-core',
+            pr: HL_RECONCILE_PR,
+          }),
+        }),
       },
       mountRequests: {},
       sessionSlots: {
@@ -996,12 +1255,12 @@ export const MountsScene = ({ variant = DEFAULT_VARIANT, onSeeded }: Props) => {
         },
       },
       sessionPhaseRuns: { [SESSION_ID]: workAgents },
-      sessionPlans: { [SESSION_ID]: variant === 'blank' ? [] : PLANS },
-      planConsumptions: { [PLAN_ID]: variant === 'blank' ? [] : PLAN_CONSUMPTIONS },
+      sessionPlans: { [SESSION_ID]: variant === 'blank' || isHl ? [] : PLANS },
+      planConsumptions: { [PLAN_ID]: variant === 'blank' || isHl ? [] : PLAN_CONSUMPTIONS },
       sessionWorkflows: { [SESSION_ID]: [] },
       phaseTemplates: { [WORKSPACE_ID]: [] },
       sessionTelemetry: { [SESSION_ID]: workTelemetryOf({ agents: workAgents }) },
-      sessionEvents: { [SESSION_ID]: variant === 'blank' ? [] : SESSION_EVENTS },
+      sessionEvents: { [SESSION_ID]: variant === 'blank' || isHl ? [] : SESSION_EVENTS },
       loadSessionEvents: async () => undefined,
       sessionExternalTasks: {
         [SESSION_ID]:
@@ -1031,11 +1290,12 @@ export const MountsScene = ({ variant = DEFAULT_VARIANT, onSeeded }: Props) => {
                   ...(variant === 'branch-tasks' ? BRANCH_TASKS : []),
                 ],
       },
-      sessionGithub: { [SESSION_ID]: { ...EMPTY_GITHUB, pr: POSTINGS_PR } },
+      sessionGithub: { [SESSION_ID]: { ...EMPTY_GITHUB, pr: isHl ? API_CREDIT_PR : POSTINGS_PR } },
       sessionProjectPrs: {
         [SESSION_ID]: {
-          [LEDGER_ID]: [ROUNDING_PR, POSTINGS_PR],
-          [RELAY_ID]: [RELAY_PR],
+          [LEDGER_ID]: isHl ? [HL_RECONCILE_PR] : [ROUNDING_PR, POSTINGS_PR],
+          [RELAY_ID]: isHl ? [HL_RETRY_PR] : [RELAY_PR],
+          ...(hasApi && { [API_ID]: [API_CREDIT_PR] }),
         },
       },
       activeLens: { [SESSION_ID]: null },
@@ -1053,8 +1313,8 @@ export const MountsScene = ({ variant = DEFAULT_VARIANT, onSeeded }: Props) => {
     applyMountViews({ set: useAppStore.setState, sessionId: SESSION_ID, views });
     seedShellChrome({
       session,
-      siblings: SIBLINGS,
-      branches: { [SESSION_ID]: POSTINGS_BRANCH },
+      siblings: hasApi ? [...SIBLINGS, ...MANY_SIBLINGS] : SIBLINGS,
+      branches: { [SESSION_ID]: isHl ? API_CREDIT_BRANCH : POSTINGS_BRANCH },
       telemetryAt: NOW,
       lens: null,
     });

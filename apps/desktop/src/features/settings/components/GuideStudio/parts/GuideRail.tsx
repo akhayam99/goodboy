@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Eyebrow, ScrollFade, SelectableRow } from '@goodboy/ui';
-import { GUIDE_CHAPTERS, GUIDE_GROUP_LABEL, GUIDE_GROUP_ORDER } from '../guideChapters';
+import { GUIDE_CHAPTERS, GUIDE_GROUP_LABEL, GUIDE_GROUP_ORDER } from '../../../guide/guideChapters';
 
 type Props = {
   readonly chapterId: string;

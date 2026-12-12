@@ -23,7 +23,6 @@ const PROVIDER_SUBSETS: ReadonlySet<string> = new Set([
   'apps/desktop/src/store/slices/turn/planRestartResume.ts#NATIVE_RESUME_PROVIDERS',
   'packages/core/src/auto/providers.ts#AUTO_UNCONFINED_PROVIDERS',
   'packages/core/src/providers/autoRouting/defaults.ts#CURATED_PROVIDERS',
-  'packages/core/src/providers/limits/selectLimitsChips.ts#LIMITS_CHIP_PROVIDERS',
 ]);
 
 type WalkParams = { readonly directory: string };

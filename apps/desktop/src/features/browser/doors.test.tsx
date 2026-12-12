@@ -30,8 +30,6 @@ import { openUrl } from '../../shared/lib/editor';
 import { ToastProvider } from '../../shared/components/Toast';
 import type { BrowserTab, TabOwner } from '../../store/slices/browser/types';
 import { PortLinkButton } from './PortLinkButton';
-import type { RunnableScript } from '../scripts/buildSessionScripts';
-import { ScriptRow } from '../scripts/components/ScriptRow';
 import { useBrowserEntries } from '../palette/hooks/useBrowserEntries';
 import { browserOpenEntries } from '../palette/sources/browserOpenEntries';
 import { browserTabEntries } from '../palette/sources/browserTabEntries';
@@ -82,34 +80,6 @@ type LinkParams = {
   readonly href: string;
   readonly sessionId: SessionId | null;
   readonly onClick?: MouseEventHandler<HTMLAnchorElement>;
-};
-
-const DEV: RunnableScript = {
-  key: 'manifest-dev',
-  kind: 'manifest',
-  name: 'dev',
-  body: 'vite --port 5005',
-  invocation: 'pnpm run dev',
-  manager: 'pnpm',
-  source: 'package-json',
-  packageName: 'payments-api',
-  relDir: '',
-  category: 'dev',
-  savedId: null,
-};
-
-const SCRIPT_FACTS = {
-  name: 'dev',
-  command: 'pnpm run dev',
-  isRunning: true,
-  runBlockedReason: null,
-  onShowOutput: vi.fn(),
-  onRun: vi.fn(),
-  onStop: vi.fn(),
-  onEdit: null,
-  onDuplicate: null,
-  onSaveAs: null,
-  onDelete: null,
 };
 
 let store: StoryStore;
@@ -300,41 +270,6 @@ describe('a port button', () => {
 
     await waitFor(() => expect(outside).toEqual(['http://localhost:4310']));
     expect(callsOf({ command: 'browser_tab_open' })).toEqual([]);
-  });
-});
-
-describe('a service row', () => {
-  it('opens its live port beside the session the row sits in', async () => {
-    render(
-      <div data-browser-session={SESSION_ID}>
-        <ScriptRow
-          script={DEV}
-          record={{ status: 'pending', result: null, runId: 'run-dev', startedAt: 1 }}
-          now={2}
-          isSelected={false}
-          blockedReason={null}
-          expectedPort={5005}
-          portHolder={null}
-          facts={{ pid: 4242, ports: [5005], cpuPercent: 1, rssBytes: 1 }}
-          target={{ kind: 'script', facts: SCRIPT_FACTS }}
-          onOpen={vi.fn()}
-          onRun={vi.fn()}
-          onStop={vi.fn()}
-        />
-      </div>,
-    );
-
-    fireEvent.click(screen.getByRole('button', { name: 'Open localhost:5005' }));
-
-    await waitFor(() =>
-      expect(callsOf({ command: 'browser_tab_open' })).toEqual([
-        expect.objectContaining({ sessionId: SESSION_ID, url: 'http://localhost:5005' }),
-      ]),
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Open localhost:5005' }), {
-      metaKey: true,
-    });
-    await waitFor(() => expect(outside).toEqual(['http://localhost:5005']));
   });
 });
 

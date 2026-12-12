@@ -1,7 +1,5 @@
-import type { LimitsChip } from '@goodboy/core/providers';
 import { Button, cn, StatusDot, Tooltip, TOP_BAR_CONTROL } from '@goodboy/ui';
 import { NowTranscribingSegment } from './NowTranscribingSegment';
-import { ProviderGauge } from './ProviderGauge';
 
 type Props = {
   readonly label: string;
@@ -10,9 +8,6 @@ type Props = {
   readonly isEmpty: boolean;
   readonly transcribingClock: string | null;
   readonly isTranscribing: boolean;
-  readonly gauges: ReadonlyArray<LimitsChip>;
-  readonly hiddenGaugeCount: number;
-  readonly nowMs: number;
   readonly onToggle: () => void;
 };
 
@@ -25,9 +20,6 @@ export const NowPill = ({
   isEmpty,
   transcribingClock,
   isTranscribing,
-  gauges,
-  hiddenGaugeCount,
-  nowMs,
   onToggle,
 }: Props) => (
   <Tooltip content={label} isSuppressed={isOpen}>
@@ -57,12 +49,6 @@ export const NowPill = ({
         </span>
       ) : null}
       {isEmpty ? <StatusDot tone="neutral" size="sm" isRing /> : null}
-      {gauges.map((chip) => (
-        <ProviderGauge key={chip.providerId} chip={chip} nowMs={nowMs} />
-      ))}
-      {hiddenGaugeCount > 0 ? (
-        <span className="text-chip tabular-nums text-muted-foreground">{`+${hiddenGaugeCount}`}</span>
-      ) : null}
     </Button>
   </Tooltip>
 );

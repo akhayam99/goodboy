@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import type { CustomPreset } from '@goodboy/core/providers';
 import { useAppStore } from '../../../../../../store';
 import { probeCustomProvider } from '../../probeCustomProvider';
 import { probeFailureMessage } from '../../probeFailureMessage';
@@ -7,6 +8,7 @@ import { draftsFromIds, modelsOfDrafts, type DraftModel } from '../draftModels';
 export type FormPhase = 'idle' | 'testing' | 'tested' | 'saving';
 
 type Params = {
+  readonly preset: CustomPreset | null;
   readonly onDone: () => void;
 };
 
@@ -20,11 +22,11 @@ type FieldParams = {
   readonly value: string;
 };
 
-export const useAddCustomProvider = ({ onDone }: Params) => {
+export const useAddCustomProvider = ({ preset, onDone }: Params) => {
   const addCustomProvider = useAppStore((state) => state.addCustomProvider);
-  const [name, setName] = useState('');
-  const [baseUrl, setBaseUrl] = useState('');
-  const [apiKey, setApiKey] = useState('');
+  const [name, setName] = useState(preset?.name ?? '');
+  const [baseUrl, setBaseUrl] = useState(preset?.baseUrl ?? '');
+  const [apiKey, setApiKey] = useState(preset?.keyPlaceholder ?? '');
   const [phase, setPhase] = useState<FormPhase>('idle');
   const [drafts, setDrafts] = useState<ReadonlyArray<DraftModel>>([]);
   const [error, setError] = useState<string | null>(null);

@@ -38,7 +38,6 @@ const PANEL_NAMES: Readonly<Record<WorkspaceToolKind, string>> = {
   terminal: NAMES.terminal,
   browser: NAMES.browser,
   monitoring: NAMES.monitoring,
-  scripts: NAMES.scripts,
   ask: 'Ask',
   'pull-request': 'Pull request',
 };

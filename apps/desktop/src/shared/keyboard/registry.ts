@@ -2,7 +2,7 @@ import { registerShortcutGlyphs } from '@goodboy/ui';
 import { currentPlatform } from '../platform';
 import { NAMES } from '../utils/names';
 import { BROWSER_SHORTCUTS } from './browserShortcuts';
-import { codeGlyph } from './codeGlyph';
+import { formatCombo } from './formatCombo';
 import { PAGE_SHORTCUTS } from './pageShortcuts';
 import { COMPOSER_SHORTCUTS } from './composerShortcuts';
 import { PLACE_SHORTCUTS } from './placeShortcuts';
@@ -75,6 +75,13 @@ export const SHORTCUTS = {
     label: 'Keyboard shortcuts',
     plane: 'app',
     group: 'general',
+  },
+  'help.toggle': {
+    combo: 'shift+Slash',
+    label: 'Help',
+    plane: 'session',
+    group: 'general',
+    yieldsToText: true,
   },
   'session.new': { combo: 'cmd+KeyN', label: 'New session', plane: 'app', group: 'general' },
   'view.reload': { combo: 'cmd+KeyR', label: 'Reload', plane: 'app', group: 'general' },
@@ -284,6 +291,13 @@ export const SHORTCUTS = {
     group: 'session',
     scope: 'terminal',
   },
+  'terminal.run': {
+    combo: 'cmd+alt+KeyS',
+    offMacCombo: 'ctrl+shift+alt+KeyS',
+    label: 'Run a script in the terminal',
+    plane: 'lens',
+    group: 'views',
+  },
   'terminal.prevTab': {
     combo: 'cmd+shift+BracketLeft',
     label: 'Previous terminal tab',
@@ -483,34 +497,12 @@ export const SHORTCUTS = {
     plane: 'lens',
     group: 'views',
   },
-  'lens.scripts': {
-    combo: 'cmd+alt+KeyS',
-    offMacCombo: 'ctrl+shift+alt+KeyS',
-    label: NAMES.scripts,
-    plane: 'lens',
-    group: 'views',
-  },
   'lens.pr': {
     combo: 'cmd+alt+Digit1',
     offMacCombo: 'ctrl+shift+alt+Digit1',
     label: NAMES.pullRequest,
     plane: 'lens',
     group: 'views',
-  },
-
-  'scripts.run': {
-    combo: 'KeyR',
-    label: 'Run or restart the script',
-    plane: 'pane',
-    group: 'session',
-    scope: 'scripts',
-  },
-  'scripts.stop': {
-    combo: 'KeyX',
-    label: 'Stop the script',
-    plane: 'pane',
-    group: 'session',
-    scope: 'scripts',
   },
 
   ...PAGE_SHORTCUTS,
@@ -718,9 +710,11 @@ export const SHORTCUTS = {
 
 export type ShortcutId = keyof typeof SHORTCUTS;
 
-export const WORKSPACE_DIGIT_IDS: ReadonlyArray<ShortcutId> = (
-  Object.keys(SHORTCUTS) as ReadonlyArray<ShortcutId>
-).filter((id) => (SHORTCUTS[id] as ShortcutEntry).family === 'workspace-digit');
+export const SHORTCUT_IDS = Object.keys(SHORTCUTS) as ReadonlyArray<ShortcutId>;
+
+export const WORKSPACE_DIGIT_IDS: ReadonlyArray<ShortcutId> = SHORTCUT_IDS.filter(
+  (id) => (SHORTCUTS[id] as ShortcutEntry).family === 'workspace-digit',
+);
 
 export const TERMINAL_TAB_IDS = [
   'terminal.prevTab',
@@ -735,61 +729,6 @@ export const TERMINAL_TAB_IDS = [
   'terminal.tab8',
   'terminal.tab9',
 ] as const satisfies ReadonlyArray<ShortcutId>;
-
-const PUNCTUATION: Record<string, string> = {
-  Comma: ',',
-  Period: '.',
-  Slash: '/',
-  Minus: '-',
-  Equal: '=',
-  BracketLeft: '[',
-  BracketRight: ']',
-  Backquote: '`',
-};
-
-const MAC_GLYPH: Record<string, string> = {
-  ...PUNCTUATION,
-  cmd: '⌘',
-  shift: '⇧',
-  alt: '⌥',
-  ctrl: '⌃',
-  Backspace: '⌫',
-  Escape: '⎋',
-  Enter: '↵',
-  Space: '␣',
-  ArrowDown: '↓',
-  ArrowUp: '↑',
-  ArrowLeft: '←',
-  ArrowRight: '→',
-};
-
-export const KEY_LABEL: Record<string, string> = {
-  ...PUNCTUATION,
-  cmd: 'Ctrl',
-  shift: 'Shift',
-  alt: 'Alt',
-  ctrl: 'Ctrl',
-  Backspace: 'Backspace',
-  Delete: 'Delete',
-  Escape: 'Esc',
-  Enter: 'Enter',
-  Space: 'Space',
-  ArrowDown: 'Down',
-  ArrowUp: 'Up',
-  ArrowLeft: 'Left',
-  ArrowRight: 'Right',
-};
-
-export const formatCombo = (combo: string): string => {
-  const onMac = currentPlatform() === 'darwin';
-  const glyphs = onMac ? MAC_GLYPH : KEY_LABEL;
-  return combo
-    .split('+')
-    .map((part, index, parts) =>
-      index === parts.length - 1 ? codeGlyph({ code: part, glyphs }) : (glyphs[part] ?? part),
-    )
-    .join(onMac ? '' : '+');
-};
 
 type EntryParams = {
   readonly entry: ShortcutEntry;
@@ -807,7 +746,7 @@ export const platformCombo = ({ entry }: EntryParams): string => {
 };
 
 export const shortcutGlyphs = (id: ShortcutId): string =>
-  formatCombo(platformCombo({ entry: SHORTCUTS[id] }));
+  formatCombo({ combo: platformCombo({ entry: SHORTCUTS[id] }) });
 
 type RangeParams = {
   readonly first: ShortcutId;

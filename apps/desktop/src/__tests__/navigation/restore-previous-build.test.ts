@@ -65,6 +65,7 @@ const RETIRED_DRAWER_KINDS: ReadonlyArray<string> = [
   'context',
   'explore',
   'question',
+  'scripts',
   'session-log',
   'spawned',
 ];
@@ -258,13 +259,10 @@ describe('layouts saved by the previous build', () => {
     expect(state.appStudio).toEqual(IPHONE_SETTINGS_PLACE);
   });
 
-  it('moves the Workflows page of an older build to Lead and workflows in Settings', async () => {
+  it('closes the Workflows page of an older build, which this release no longer knows', async () => {
     const state = await restoredFrom({ entry: formerBlobOf({ kind: 'workflow' }) });
 
-    expect(state.appStudio).toEqual({
-      kind: 'settings',
-      focus: { scope: 'workspace', section: 'workflows' },
-    });
+    expect(state.appStudio).toBeNull();
   });
 
   it.each(['monitoring', 'browser', 'terminal'] as const)(
@@ -451,7 +449,6 @@ describe('the sidebar a 0.39 build saved', () => {
             openImpact: noop,
             openSettings: noop,
             openChangelog: noop,
-            openGuide: noop,
           },
         }),
         main: createElement('div'),

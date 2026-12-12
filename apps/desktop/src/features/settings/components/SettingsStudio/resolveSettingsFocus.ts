@@ -1,7 +1,7 @@
 import type { SettingsFocus, SettingsPageScope, SettingsStudioScope } from '../../settingsFocus';
 import { MODELS_PAGE_SECTION, isModelsPage } from '../../isModelsPage';
 import { PERMISSIONS_SECTION_ID } from '../../../permissions/openPermissionSettings';
-import { appSectionOf } from './appSections';
+import { appSectionOf } from '../../pages/appSections';
 import { settingsPageKey, type SettingsGroup } from './settingsDirectory';
 
 const GENERAL: SettingsFocus = { scope: 'app', section: 'general' };

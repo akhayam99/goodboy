@@ -28,7 +28,7 @@ from its role: Resolve from `resolver`, Explore from `scout`.
 
 ## Auto and Suggested
 
-The row above the provider chips is one component with two meanings.
+The row above the provider icons is one component with two meanings.
 
 - **Configuring surfaces** (Models, the workflow builder, the Studio) call it
   **Auto**. Saving Auto means "follow the ladder", not a model. The closed
@@ -63,11 +63,14 @@ shows the first two. A composer pick is a per message override of the agent's de
 so the footer names that default with its effort. Reply length is not a model choice: it
 lives in the Lead's **⋯** menu and in a workflow step's own field, never in this popover.
 
-Every provider is a button with its mark and its name. An axis with more than
-`ROUTING_PICKER_CONSTANTS.modelListThreshold` options (Cursor, OpenRouter) is a
-`ModelList`: a search field over a list that stops at a fixed height and scrolls. Versions
-stay under their model, so a model with five versions is one row; the Version axis shows
-the versions of the picked model only.
+Every provider is an icon button in one row. Its name is the accessible name and the
+tooltip, never visible text. The row ends with an add button and, for a CLI provider,
+the settings icon. The arrow keys move along the provider row, down the model rows
+and across the effort levels, and each arrow picks what it lands on. A model axis with more
+than `ROUTING_PICKER_CONSTANTS.modelListThreshold` options (Cursor, OpenRouter) gets a
+search field above its rows. Models are rows. The picked row shows its version and,
+under it, its Version, Checkpoint and Variant chips. A model with five versions is
+one row; the Version chips show the versions of the picked model only.
 
 ## Models in the picker
 
@@ -110,10 +113,10 @@ picker refuses to learn those differences. One provider-aware layer,
 `modelAxes`, turns them all into a single shape (the axes), and every surface
 renders that shape.
 
-- **An axis the model does not have is left out. An axis the current selection
-  cannot reach stays mounted and disabled.** The ladder must not jump around as
-  the user toggles things.
-- **Every control here is a chip**, never a `select`.
+- **An axis the model does not have is left out, and so is an effort level the
+  current selection cannot reach.** The picker never shows a disabled level
+  (`visibleEffortOf`). An effort row with no reachable level is left out.
+- **Every choice here is a row or a chip**, never a `select`.
 - **One effort control exists in the app.** A second one anywhere is a bug.
 - A tuning idea that is not a ladder, a variant list or a toggle gets added to
   the axes shape and renders for everyone. It is never special-cased in a mount.
@@ -135,11 +138,9 @@ one ([providers.md](providers.md#models-and-effort)). The axis stays in the shap
 for a provider that ships a real variant list. A variant list is a tuning choice
 inside one billable model, never a set of models that bill differently.
 
-A present axis stays mounted when the current selection makes some or all of
-its choices unreachable. Those choices render disabled. A partly reachable
-effort ladder keeps every level visible and disables only the chips that are
-not available. This keeps the ladder's height, reading order and keyboard
-order steady while the user changes a selection higher up.
+An effort level the current selection cannot reach is not drawn. The levels
+that remain are all pickable. The only disabled effort row is one a caller
+fixed on purpose (`canEdit` false).
 
 ## Selection to spawn
 
@@ -213,10 +214,11 @@ These were tried, or shipped and reverted. Do not bring them back:
 
 - A flat searchable model list. It lost the version ladder, the cost signal and
   the tuning context.
-- A native `select` for variants or effort. Every control here is a chip.
+- A native `select` for variants or effort. Every control here is a row or a chip.
 - Provider or family bands above the model rows. Removed on purpose: the user
   already knows which provider they selected.
 - Deriving family, version or cost from the model id with a regex. Authored
   `presentation` replaces that.
-- Hiding levels the current toggle combination cannot reach, instead of
-  disabling them.
+- Disabled effort levels. A level the current toggles cannot reach is left out
+  of the row, not shown greyed.
+- Provider names written beside the provider marks. The name is the tooltip.

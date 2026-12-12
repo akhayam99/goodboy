@@ -6,12 +6,26 @@ type Params = {
   readonly preset: AcpPreset | null;
 };
 
+type PresetParams = {
+  readonly preset: AcpPreset;
+};
+
+const installStepOf = ({ preset }: PresetParams): string =>
+  preset.installCommand === null
+    ? 'Install it, then try again.'
+    : `Install it with ${preset.installCommand}, then try again.`;
+
+const signInStepOf = ({ preset }: PresetParams): string =>
+  preset.signInStep === null
+    ? 'Sign in in a terminal, then try again.'
+    : `Run ${preset.signInStep}, then try again.`;
+
 export const acpProbeMessage = ({ result, preset }: Params): string => {
   switch (result.kind) {
     case 'notFound':
       return preset === null
         ? "That command wasn't found on this Mac. Nothing was saved."
-        : `${preset.name} isn't installed on this Mac. Install it with ${preset.installCommand}, then try again. Nothing was saved.`;
+        : `${preset.name} isn't installed on this Mac. ${installStepOf({ preset })} Nothing was saved.`;
     case 'notAcp':
       return "It started, but it doesn't speak the Agent Client Protocol. Nothing was saved.";
     case 'neverAsks':
@@ -19,7 +33,7 @@ export const acpProbeMessage = ({ result, preset }: Params): string => {
     case 'authRequired':
       return preset === null
         ? `It needs you to sign in first: ${result.message}. Nothing was saved.`
-        : `${preset.name} needs you to sign in first. Run ${preset.signInStep}, then try again. Nothing was saved.`;
+        : `${preset.name} needs you to sign in first. ${signInStepOf({ preset })} Nothing was saved.`;
     case 'failed':
       return `It failed to start a session: ${result.message}. Nothing was saved.`;
     default: {

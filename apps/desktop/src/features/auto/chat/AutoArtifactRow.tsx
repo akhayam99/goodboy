@@ -1,5 +1,5 @@
 import { Button, Chip, ICON_SIZE, TruncatedText } from '@goodboy/ui';
-import { CONCEPT_ICONS, CONCEPT_TONE } from '../../../shared/components/conceptIcons';
+import { CONCEPT_ICONS } from '../../../shared/components/conceptIcons';
 import type { ArtifactLinkModel } from './artifactLinksOf';
 import { shortPathsOf } from './shortPathsOf';
 
@@ -15,7 +15,9 @@ export const AutoArtifactRow = ({ link, isLeadHidden = false, onOpen }: Props) =
       <Chip
         as="button"
         kind="reference"
-        tone={CONCEPT_TONE.plans}
+        tone="neutral"
+        bordered={false}
+        emphasis="subtle"
         icon={<CONCEPT_ICONS.artifacts size={ICON_SIZE.row} aria-hidden />}
         label={
           <span className="min-w-0 truncate">{`${link.kindLabel} · ${shortPathsOf({ text: link.title })}`}</span>
@@ -43,7 +45,7 @@ export const AutoArtifactRow = ({ link, isLeadHidden = false, onOpen }: Props) =
       )}
     </span>
     {link.lead === null || isLeadHidden ? null : (
-      <TruncatedText as="p" className="min-w-0 text-meta text-muted-foreground" tooltip={link.lead}>
+      <TruncatedText as="p" className="min-w-0 text-meta text-faint-foreground" tooltip={link.lead}>
         {shortPathsOf({ text: link.lead })}
       </TruncatedText>
     )}

@@ -68,6 +68,7 @@ describe('PROVIDER_FLAGS', () => {
       'anthropic',
       'codex',
     ]);
+    expect(idsWhere((id) => !providerFlags({ id }).hasBrandLogo)).toEqual(['custom', 'acp']);
     expect(idsWhere((id) => providerFlags({ id }).mcpCliName !== null)).toEqual([
       'cursor',
       'codex',

@@ -38,7 +38,7 @@ export type HandOutputToAgent = {
 
 const ASK_AGENT_LABEL = NAMES.addToMessage;
 
-export const NO_OUTPUT_REASON = 'No output yet';
+const NO_OUTPUT_REASON = 'No output yet';
 
 export const useHandOutputToAgent = ({
   sessionId,

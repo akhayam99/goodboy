@@ -883,7 +883,6 @@ describe('the frame probe scene list', () => {
     assert.equal(new Set(ids).size, ids.length);
     assert.ok(ids.length >= 22 && ids.length <= 34);
     for (const scene of [
-      'scripts-rows',
       'monitoring-ports',
       'terminal-studio',
       'agent-running-stop',

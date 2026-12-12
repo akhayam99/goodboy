@@ -1,10 +1,10 @@
 {
-  "apps/desktop/src/__tests__/actions/stateMatrix.test.ts": 1712,
+  "apps/desktop/src/__tests__/actions/stateMatrix.test.ts": 1665,
   "apps/desktop/src/features/chat/components/ChatInput/index.test.tsx": 1125,
   "apps/desktop/src/features/companion/commandExecutor.commands.test.ts": 1107,
   "apps/desktop/src/features/session/timeline/buildTimelineStream/index.test.ts": 1471,
   "apps/desktop/src/features/workTreeModel/railGeometry.test.ts": 1031,
-  "apps/desktop/src/shared/components/RoutingPicker/index.test.tsx": 1068,
+  "apps/desktop/src/shared/components/RoutingPicker/index.test.tsx": 1044,
   "apps/desktop/src/store/slices/artifacts/artifactScoutRun.test.ts": 1107,
   "apps/desktop/src/store/slices/history/index.test.ts": 1678,
   "apps/desktop/src/store/slices/resolve/candidateIntegration.test.ts": 1593,

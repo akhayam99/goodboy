@@ -1,12 +1,4 @@
-import type {
-  AgentId,
-  ArtifactId,
-  FileDiff,
-  MeetingId,
-  MountId,
-  ProjectId,
-  SessionId,
-} from '@goodboy/types';
+import type { AgentId, ArtifactId, FileDiff, MeetingId, MountId, SessionId } from '@goodboy/types';
 import type { ExploreEntry } from '../../../features/explore/explore';
 import type { TerminalTabId } from '../../../shared/types/terminal';
 
@@ -60,12 +52,7 @@ export type DrawerContent =
       readonly payload: {
         readonly scriptKey: string;
         readonly mountId: MountId | null;
-        readonly from?: 'scripts';
       };
-    }
-  | {
-      readonly kind: 'scripts';
-      readonly payload: { readonly projectId: ProjectId } | null;
     }
   | {
       readonly kind: 'conversation';
@@ -176,14 +163,12 @@ export type FileDiffSource =
   | { readonly kind: 'worktree'; readonly worktreePath: string }
   | { readonly kind: 'commit'; readonly repo: string; readonly sha: string };
 
-export type WorkspaceToolKind =
-  'terminal' | 'browser' | 'monitoring' | 'scripts' | 'ask' | 'pull-request';
+export type WorkspaceToolKind = 'terminal' | 'browser' | 'monitoring' | 'ask' | 'pull-request';
 
 export const WORKSPACE_TOOL_KINDS: ReadonlyArray<WorkspaceToolKind> = [
   'terminal',
   'browser',
   'monitoring',
-  'scripts',
   'ask',
   'pull-request',
 ];

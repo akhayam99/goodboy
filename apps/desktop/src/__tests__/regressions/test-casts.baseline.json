@@ -1,6 +1,5 @@
 {
   "double-cast": {
-    "apps/desktop/src/__tests__/actions/menuParity.test.tsx": 1,
     "apps/desktop/src/__tests__/mount-operations.persistence.test.ts": 1,
     "apps/desktop/src/__tests__/store/permission-scope-cta.test.ts": 4,
     "apps/desktop/src/__tests__/surfaces/main-flows.test.tsx": 3,
@@ -232,7 +231,6 @@
     "apps/desktop/src/features/palette/components/PaletteOverlay/index.test.tsx": 6,
     "apps/desktop/src/features/plans/components/PlanParts/PlanPartDrawer.test.tsx": 6,
     "apps/desktop/src/features/review/openReview.test.ts": 1,
-    "apps/desktop/src/features/scripts/components/ScriptsPanel/index.test.tsx": 2,
     "apps/desktop/src/features/search/components/SearchMode/index.test.tsx": 3,
     "apps/desktop/src/features/session/components/AgentDetailPane/agentNowState.test.ts": 2,
     "apps/desktop/src/features/session/components/SessionWorkspace/parts/QuestionsPane.test.tsx": 1,

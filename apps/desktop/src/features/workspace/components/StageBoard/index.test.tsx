@@ -16,6 +16,7 @@ import { aProject, aSession, aWorkspace } from '@goodboy/types/testing';
 
 const { state, gitStatuses, groups } = vi.hoisted(() => ({
   state: {
+    bugReportDraft: { issueType: 'bug', title: '', description: '' },
     boardReady: true,
     archivedSessions: {} as Record<string, ReadonlyArray<Session>>,
     loadArchivedSessions: vi.fn(),

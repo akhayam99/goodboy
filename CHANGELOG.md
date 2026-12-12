@@ -12,6 +12,61 @@ file is in `.prettierignore`: the meta comment sits on the line right below
 each entry's heading, with no blank line, and a formatter would push it down
 onto its own paragraph.
 
+## Goodboy v0.58.0
+
+Your providers at a glance, a Run menu in every terminal, one place for help, clearer agent cards, and a calmer demo.
+
+### New
+
+#### Provider usage in the top bar
+<!-- gb area=providers -->
+
+Each provider you use shows a ring in the top bar that fills as you spend its window. Click it to see each window and when it resets.
+
+#### Run scripts from the terminal
+<!-- gb area=scripts -->
+
+The Run menu in the terminal lists your package scripts by folder, your pinned and saved commands, and what is running, with its port as a link. Edit or delete a saved command from its row. It works with no session open too, and offers to start again the services that were running before.
+
+#### One place for help
+<!-- gb area=app -->
+
+Press `?` or the help button for a panel on the right: search the guides, see the keys for the page you are on, and open what is new or report a bug.
+
+#### Add providers from ready tiles
+<!-- gb area=providers -->
+
+Add a provider by picking its tile, grouped by kind. Junie, Together AI and other agents and APIs come with their command or address already filled in, and a missing agent shows how to install it and sign in.
+
+### Improved
+
+#### Agent cards you read at a glance
+<!-- gb area=agents -->
+
+Each agent in the Lead's card sits on its own row with its provider's icon. A ring around the role icon fills as the agent works toward its estimate, and turns amber when it needs you. What it made sits under the agent that made it.
+
+#### A model picker grouped by family
+<!-- gb area=providers -->
+
+The model picker groups each provider's models by family and shows providers as a row of icons, so the list stays short.
+
+#### Shortcuts grouped by what they do
+<!-- gb area=settings -->
+
+The keyboard shortcuts page shows its keys in groups on up to three columns. Search by name or by keys, and a row says so when two keys collide.
+
+#### A shorter, calmer demo
+<!-- gb area=app -->
+
+The playground walks eight steps under four ticks, starts on a real task, and draws one outline on the control to press with a single sentence below.
+
+### Fixed
+
+- The page bottom stays still when a panel opens beside it. <!-- gb area=app -->
+- Open in editor also finds PyCharm, GoLand, RustRover, PhpStorm, Rider, CLion and RubyMine, at the right line. <!-- gb area=app -->
+- The free reset row on a provider page has its padding back. <!-- gb area=providers -->
+- A pinned port that is down can be unpinned from its own row. <!-- gb area=app -->
+
 ## Goodboy v0.57.4
 
 A sidebar you can resize again, a calmer Settings, and Monitoring numbers that agree.

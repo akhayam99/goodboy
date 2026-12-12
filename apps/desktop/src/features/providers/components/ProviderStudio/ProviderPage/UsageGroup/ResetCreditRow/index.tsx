@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { resetAdvice } from '@goodboy/core/providers';
-import { BAND_ROW_CLASS, Button, cn, ICON_SIZE } from '@goodboy/ui';
+import { Button, ICON_SIZE } from '@goodboy/ui';
 import { Gift } from '@goodboy/ui/icons';
 import { useAppStore } from '../../../../../../../store';
 
@@ -83,7 +83,7 @@ export const ResetCreditRow = ({ nowMs }: Props) => {
     <>
       {notice}
       {count > 0 ? (
-        <div className={cn(BAND_ROW_CLASS, 'gap-default bg-selected text-meta')}>
+        <div className="flex min-h-10 items-center gap-default rounded-sm bg-selected px-2 py-2 text-meta">
           <Gift size={ICON_SIZE.control} aria-hidden className="shrink-0 text-primary" />
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="text-foreground">{countLabel({ count })}</span>

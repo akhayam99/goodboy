@@ -1,8 +1,7 @@
 import { useRef } from 'react';
 import type { Workspace } from '@goodboy/types';
 import { PageTabs, PaneShell, RefreshIconButton, ScrollFade, useScrollMemory } from '@goodboy/ui';
-import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
-import { ProviderGlyph } from '../../../../shared/components/RoutingPicker/ProviderGlyph';
+import { PageGuideButton } from '../../../../features/help/PageGuideButton';
 import { useNow } from '../../../../shared/hooks/useNow';
 import { integrationLabel } from '../../../../shared/utils/integrationLabel';
 import { NAMES } from '../../../../shared/utils/names';
@@ -14,12 +13,12 @@ import { useConnectionGroups } from '../../hooks/useConnectionGroups';
 import { useConnectionsRefresh } from '../../hooks/useConnectionsRefresh';
 import { useToolChecks } from '../../hooks/useToolChecks';
 import { connectionsSubtitle } from '../../model/connectionsSubtitle';
-import { providerSetupVerb } from '../../model/providerSetupVerb';
 import { openConnection } from '../../openConnection';
 import { ConnectionsSection } from './ConnectionsSection';
 import { IntegrationTile } from './IntegrationTile';
 import { ProviderTile } from './ProviderTile';
 import { AcpAgents } from '../AcpAgents';
+import { AddProviderGrid } from '../AddProviderGrid';
 import { CustomProviders } from '../CustomProviders';
 import { SetupTile } from './SetupTile';
 import { ToolGlyph } from './ToolGlyph';
@@ -56,31 +55,6 @@ export const ConnectionsIndex = ({ workspace, tab, onTabChange }: Props) => {
       onOpen={() => openConnection({ focus: { kind: 'provider', provider: id } })}
     />
   ));
-  const providerSetup = groups.providers.setup.flatMap((id) => {
-    const provider = providers.find((candidate) => candidate.id === id);
-    const verb = provider === undefined ? null : providerSetupVerb({ provider });
-    if (provider === undefined || verb === null) {
-      return [];
-    }
-    return [
-      <SetupTile
-        key={id}
-        id={id}
-        glyph={<ProviderGlyph id={id} />}
-        name={provider.label}
-        verb={verb}
-        onOpen={() =>
-          openConnection({
-            focus: {
-              kind: 'provider',
-              provider: id,
-              action: provider.connection === 'missing' ? 'install' : 'login',
-            },
-          })
-        }
-      />,
-    ];
-  });
   const tools = groups.tools;
   const toolTiles =
     workspaceId === null || tools === null
@@ -121,7 +95,7 @@ export const ConnectionsIndex = ({ workspace, tab, onTabChange }: Props) => {
           error={error ?? checkError}
         />
       }
-      guide={<PageGuideButton place="connections" />}
+      guide={<PageGuideButton />}
       tabs={
         <PageTabs
           ariaLabel={`${NAMES.accounts} sections`}
@@ -142,11 +116,12 @@ export const ConnectionsIndex = ({ workspace, tab, onTabChange }: Props) => {
               id="providers"
               label={NAMES.providers}
               tiles={providerTiles}
-              setup={providerSetup}
+              setup={[]}
               empty={null}
             />
             <CustomProviders />
             <AcpAgents />
+            <AddProviderGrid setup={groups.providers.setup} />
           </>
         ) : null}
         {tab === 'calendar' ? <CalendarAccounts /> : null}

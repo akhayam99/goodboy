@@ -45,11 +45,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-type ToolName = 'terminal' | 'browser' | 'scripts' | 'ask' | 'monitoring';
+type ToolName = 'terminal' | 'browser' | 'ask' | 'monitoring';
 
 const toggle = (name: ToolName) => screen.getByTestId(`pane-toggle-${name}`);
 
-const RAIL_TEXT = 'TerminalBrowserScriptsMonitoringAsk';
+const RAIL_TEXT = 'TerminalBrowserMonitoringAsk';
 
 const drawerKind = () => useAppStore.getState().drawer?.kind ?? null;
 
@@ -65,7 +65,7 @@ const stateOf = (name: ToolName) =>
   toggle(name).closest('[data-slot="session-tool"]')?.getAttribute('data-state');
 
 describe('SessionTools', () => {
-  it('holds the five tools as labelled buttons in a horizontal toolbar with no heading', () => {
+  it('holds the four tools as labelled buttons in a horizontal toolbar with no heading', () => {
     render(<SessionTools sessionId={SESSION_ID} />);
     const toolbar = screen.getByRole('toolbar', { name: 'Tools' });
     expect(toolbar.getAttribute('aria-orientation')).toBe('horizontal');
@@ -73,7 +73,6 @@ describe('SessionTools', () => {
     expect(buttons.map((button) => button.getAttribute('aria-label')?.split(',')[0])).toEqual([
       'Terminal',
       'Browser',
-      'Scripts',
       'Monitoring',
       'Ask',
     ]);
@@ -93,40 +92,23 @@ describe('SessionTools', () => {
     ).toEqual([
       'pane-toggle-terminal',
       'pane-toggle-browser',
-      'pane-toggle-scripts',
       'pane-toggle-monitoring',
       'pane-toggle-ask',
     ]);
-    expect(toggle('scripts').getAttribute('aria-disabled')).toBeNull();
     expect(toggle('ask').getAttribute('aria-disabled')).toBeNull();
     expect(toggle('monitoring').getAttribute('aria-disabled')).toBeNull();
     fireEvent.click(toggle('ask'));
     expect(useAppStore.getState().drawer).toMatchObject({ kind: 'ask', sessionId: null });
   });
 
-  it('opens Scripts with no session and closes it on a second press', () => {
+  it('opens Monitoring with no session and closes it on a second press', () => {
     render(<SessionTools sessionId={null} />);
 
-    fireEvent.click(toggle('scripts'));
-    expect(useAppStore.getState().drawer).toMatchObject({ kind: 'scripts', sessionId: null });
+    fireEvent.click(toggle('monitoring'));
+    expect(useAppStore.getState().drawer).toMatchObject({ kind: 'monitoring', sessionId: null });
 
-    fireEvent.click(toggle('scripts'));
+    fireEvent.click(toggle('monitoring'));
     expect(drawerKind()).toBeNull();
-  });
-
-  it('opens the scripts panel for its session and closes it on a second press', () => {
-    render(<SessionTools sessionId={SESSION_ID} />);
-
-    fireEvent.click(toggle('scripts'));
-    expect(useAppStore.getState().drawer).toMatchObject({
-      kind: 'scripts',
-      sessionId: SESSION_ID,
-    });
-    expect(stateOf('scripts')).toBe('pressed');
-
-    fireEvent.click(toggle('scripts'));
-    expect(drawerKind()).toBeNull();
-    expect(stateOf('scripts')).toBe('rest');
   });
 
   it('opens the Ask panel of its session in the dock, lights the door, and closes it on a second press', () => {
@@ -269,7 +251,6 @@ describe('SessionTools', () => {
     expect(RAIL_TOOLS.map((tool) => [tool.pane, tool.shortcut])).toEqual([
       ['terminal', 'terminal.studio'],
       ['browser', 'browser.address'],
-      ['scripts', undefined],
       ['monitoring', undefined],
       ['ask', 'ask.open'],
     ]);
@@ -317,19 +298,19 @@ describe('SessionTools', () => {
     render(<SessionTools sessionId={SESSION_ID} />);
     const toolbar = screen.getByRole('toolbar', { name: 'Tools' });
     const buttons = within(toolbar).getAllByRole('button');
-    expect(buttons.map((button) => button.tabIndex)).toEqual([0, -1, -1, -1, -1]);
+    expect(buttons.map((button) => button.tabIndex)).toEqual([0, -1, -1, -1]);
     act(() => {
       buttons[0]?.focus();
     });
     fireEvent.keyDown(toolbar, { key: 'ArrowRight' });
     expect(document.activeElement).toBe(buttons[1]);
     fireEvent.keyDown(toolbar, { key: 'End' });
-    expect(document.activeElement).toBe(buttons[4]);
+    expect(document.activeElement).toBe(buttons[3]);
     fireEvent.keyDown(toolbar, { key: 'ArrowRight' });
     expect(document.activeElement).toBe(buttons[0]);
     fireEvent.keyDown(toolbar, { key: 'ArrowLeft' });
-    expect(document.activeElement).toBe(buttons[4]);
-    expect(buttons.map((button) => button.tabIndex)).toEqual([-1, -1, -1, -1, 0]);
+    expect(document.activeElement).toBe(buttons[3]);
+    expect(buttons.map((button) => button.tabIndex)).toEqual([-1, -1, -1, 0]);
   });
 
   it('presses the tool in the slot and closes it when pressed again', () => {

@@ -37,7 +37,7 @@ import {
   finishWizard,
   hydrateOnboardingFromDb,
 } from '../../onboarding/onboardingSettings';
-import { GUIDE_CHAPTERS } from '../../settings/components/GuideStudio/guideChapters';
+import { GUIDE_CHAPTERS } from '../../settings/guide/guideChapters';
 import { peekGuideChapter } from '../../../shared/navigation/guideChapterRequest';
 import { useThemeStore } from '../../../shared/lib/theme';
 import { useCommandEntries } from './useCommandEntries';

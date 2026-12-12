@@ -8,11 +8,6 @@ type Params = {
   readonly location: Location;
 };
 
-type PaneParams = {
-  readonly lens: string;
-  readonly sessionId: SessionId;
-};
-
 type StudioParams = {
   readonly studio: StudioPlace | null;
 };
@@ -177,16 +172,6 @@ const sessionPlace = ({
   view: { lens: lens === 'orchestrated' ? 'workflows' : lens, agentId, target },
 });
 
-const paneOfLens = ({ lens, sessionId }: PaneParams): OpenDrawer | null => {
-  if (contextSectionOf({ lens }) !== null || lens === 'explore') {
-    return null;
-  }
-  if (lens === 'scripts') {
-    return { kind: 'scripts', sessionId, payload: null };
-  }
-  return null;
-};
-
 const studioStillThere = ({ studio }: StudioParams): StudioPlace | null => {
   if (studio === null) {
     return null;
@@ -240,11 +225,10 @@ const withoutRemovedLens = ({ location }: Params): Location => {
   if (nextLens === view.lens && target === view.target) {
     return location;
   }
-  const pane = hasRemovedLens ? paneOfLens({ lens, sessionId: place.sessionId }) : null;
   return {
     ...location,
     place: { ...place, view: { ...view, lens: nextLens, target } },
-    focus: { ...location.focus, drawer: location.focus.drawer ?? pane },
+    focus: location.focus,
   };
 };
 

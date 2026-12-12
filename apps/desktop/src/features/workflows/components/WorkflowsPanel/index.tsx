@@ -5,7 +5,7 @@ import { EMPTY_ARRAY, useAppStore } from '../../../../store';
 import { historyRunPlaceOf } from '../../historyRunLinkOf';
 import { useStudioDrawer } from '../../../../shared/hooks/useStudioDrawer';
 import { LEAD_AND_WORKFLOWS } from '../../../settings/workflowsPage';
-import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
+import { PageGuideButton } from '../../../../features/help/PageGuideButton';
 import { useWorkflowRunHistory } from '../../hooks/useWorkflowRunHistory';
 import { WorkflowHistoryPane } from '../WorkflowHistoryPane';
 import { primaryProjectRoot } from '../../../workspace/primaryProjectRoot';
@@ -184,7 +184,7 @@ export const WorkflowsPanel = ({ workspaceId }: Props) => {
         scroll="body"
         title={LEAD_AND_WORKFLOWS}
         actions={actions}
-        guide={<PageGuideButton place="workflows" />}
+        guide={<PageGuideButton />}
         tabs={tabs}
       >
         {list}

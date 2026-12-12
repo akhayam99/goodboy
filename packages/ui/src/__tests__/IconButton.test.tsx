@@ -25,6 +25,18 @@ const hover = (button: HTMLElement): void => {
 describe('IconButton', () => {
   afterEach(cleanup);
 
+  it('draws a dot only when asked for one', () => {
+    const { rerender } = render(<IconButton icon={RefreshCw} label="Refresh issues" mark="dot" />);
+    expect(screen.getByRole('button', { name: 'Refresh issues' }).getAttribute('data-mark')).toBe(
+      'dot',
+    );
+
+    rerender(<IconButton icon={RefreshCw} label="Refresh issues" />);
+    expect(screen.getByRole('button', { name: 'Refresh issues' }).hasAttribute('data-mark')).toBe(
+      false,
+    );
+  });
+
   it('names itself for assistive tech and leaves the native tooltip alone', () => {
     render(<IconButton icon={RefreshCw} label="Refresh issues" />);
     const button = screen.getByRole('button', { name: 'Refresh issues' });

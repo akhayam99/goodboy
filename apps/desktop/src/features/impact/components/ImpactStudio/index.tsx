@@ -28,7 +28,7 @@ import { OverviewPanel } from './OverviewPanel';
 import { SpendPanel } from './SpendPanel';
 import { SpendRecordTrail } from './SpendRecordTrail';
 import { dispatchWindowEvent } from '../../../../shared/lib/dispatchWindowEvent';
-import { PageGuideButton } from '../../../../shared/components/PageGuideButton';
+import { PageGuideButton } from '../../../../features/help/PageGuideButton';
 
 type Props = {
   readonly workspaceId: WorkspaceId;
@@ -94,7 +94,7 @@ export const ImpactStudio = ({ workspaceId, initialScope, onScopeChange, onClose
         size="xs"
       />
     ),
-    guide: <PageGuideButton place="impact" />,
+    guide: <PageGuideButton />,
     toolbar: null,
     tabs: <ImpactTabs value={impactTabOf({ scope })} onChange={selectTab} />,
   };

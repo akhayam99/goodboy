@@ -235,13 +235,13 @@ describe('the dock grid saved on the session', () => {
   });
 
   it('lays out Scripts and Ask in their own cells', async () => {
-    const scripts: DrawerRequest = { kind: 'scripts', sessionId: S1, payload: null };
+    const scripts: DrawerRequest = { kind: 'monitoring', sessionId: S1, payload: null };
     const ask: DrawerRequest = { kind: 'ask', sessionId: S1, payload: null };
     saveRow({
       sessionId: S1,
       grid: {
         columns: [[BROWSER], [TERMINAL], [scripts, ask]],
-        used: ['browser', 'terminal', 'scripts', 'ask'],
+        used: ['browser', 'terminal', 'monitoring', 'ask'],
         focus: { at: 'tool', kind: 'ask' },
         widths: {},
         splits: {},
@@ -252,7 +252,7 @@ describe('the dock grid saved on the session', () => {
 
     await goTo({ sessionId: S1 });
 
-    expect(toolKinds()).toEqual([['browser'], ['terminal'], ['scripts', 'ask']]);
+    expect(toolKinds()).toEqual([['browser'], ['terminal'], ['monitoring', 'ask']]);
   });
 
   it('shows the default layout and says so once when the row does not parse', async () => {
@@ -681,7 +681,7 @@ describe('moving a panel and resetting the layout', () => {
     ).toBeUndefined();
   });
 
-  it.each(['scripts', 'ask'] as const)(
+  it.each(['monitoring', 'ask'] as const)(
     'moves the %s panel and saves the grid on the session the move named',
     async (kind) => {
       await openPair();

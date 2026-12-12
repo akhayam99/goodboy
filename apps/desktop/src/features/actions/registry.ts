@@ -36,7 +36,6 @@ import { MESSAGE_KIND } from './kinds/message';
 import { MOUNT_KIND } from './kinds/mount';
 import { PROJECT_KIND } from './kinds/project';
 import { RECORD_KIND } from './kinds/record';
-import { SCRIPT_KIND } from './kinds/script';
 import { WORKTREE_KIND } from './kinds/worktree';
 import { SESSION_KIND } from './kinds/session';
 import { DONE_LANE_KIND } from './kinds/doneLane';
@@ -50,6 +49,7 @@ import { ACTION_CARD_KIND } from './kinds/actionCard';
 import { CAPTURE_LINE_KIND } from './kinds/captureLine';
 import { REMINDER_KIND } from './kinds/reminder';
 import { MEETING_KIND } from './kinds/meeting';
+import { SAVED_COMMAND_KIND } from './kinds/savedCommand';
 import { REPORT_ACTION_KIND } from './kinds/reportAction';
 import type {
   ActionDefinition,
@@ -160,8 +160,6 @@ export const bindTarget = ({ state, target }: TargetParams): BoundObject | null 
       return bind({ definition: PROJECT_KIND, state, target });
     case 'worktree':
       return bind({ definition: WORKTREE_KIND, state, target });
-    case 'script':
-      return bind({ definition: SCRIPT_KIND, state, target });
     case 'message':
       return bind({ definition: MESSAGE_KIND, state, target });
     case 'chat':
@@ -228,6 +226,8 @@ export const bindTarget = ({ state, target }: TargetParams): BoundObject | null 
       return bind({ definition: REMINDER_KIND, state, target });
     case 'meeting':
       return bind({ definition: MEETING_KIND, state, target });
+    case 'savedCommand':
+      return bind({ definition: SAVED_COMMAND_KIND, state, target });
     case 'reportAction':
       return bind({ definition: REPORT_ACTION_KIND, state, target });
     default: {

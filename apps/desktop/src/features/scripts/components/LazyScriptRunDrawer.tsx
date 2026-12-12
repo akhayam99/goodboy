@@ -9,7 +9,7 @@ const Drawer = lazyNamed({
 
 type Props = ComponentProps<typeof Drawer>;
 
-export const LazyScriptRunDrawer = ({ sessionId, scriptKey, mountId, back, onClose }: Props) => (
+export const LazyScriptRunDrawer = ({ sessionId, scriptKey, mountId, onClose }: Props) => (
   <Suspense
     fallback={
       <p role="status" className="px-default py-tight text-meta text-muted-foreground">
@@ -17,12 +17,6 @@ export const LazyScriptRunDrawer = ({ sessionId, scriptKey, mountId, back, onClo
       </p>
     }
   >
-    <Drawer
-      sessionId={sessionId}
-      scriptKey={scriptKey}
-      mountId={mountId}
-      {...(back !== undefined && { back })}
-      onClose={onClose}
-    />
+    <Drawer sessionId={sessionId} scriptKey={scriptKey} mountId={mountId} onClose={onClose} />
   </Suspense>
 );

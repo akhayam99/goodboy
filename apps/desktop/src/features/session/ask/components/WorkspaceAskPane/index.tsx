@@ -3,7 +3,7 @@ import { Button, DrawerFrame } from '@goodboy/ui';
 import type { ChatId, WorkspaceId } from '@goodboy/types';
 import { AgentComposer, type AgentMessage } from '../../../../../shared/components/AgentComposer';
 import { CONCEPT_ICONS } from '../../../../../shared/components/conceptIcons';
-import { PageGuideButton } from '../../../../../shared/components/PageGuideButton';
+import { PageGuideButton } from '../../../../../features/help/PageGuideButton';
 import { useAppStore } from '../../../../../store';
 import { restoreDraftOnFailedSend } from '../../../../../shared/utils/restoreDraftOnFailedSend';
 import { useToolScope } from '../../../../../shared/hooks/useToolScope';
@@ -48,7 +48,7 @@ export const WorkspaceAskPane = ({ workspaceId, onClose }: Props) => {
       title="Ask"
       icon={CONCEPT_ICONS.ask}
       count={scope}
-      action={<PageGuideButton place="ask" />}
+      action={<PageGuideButton />}
       onClose={onClose}
     >
       <div className="flex flex-col gap-default px-2">

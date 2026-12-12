@@ -5,8 +5,8 @@ const { platform } = vi.hoisted(() => ({ platform: { current: 'darwin' as 'darwi
 
 vi.mock('../platform', () => ({ currentPlatform: () => platform.current }));
 
-import { SHORTCUTS, formatCombo, shortcutGlyphs, shortcutRangeGlyphs } from './registry';
-import { SHORTCUT_SCOPE_LABEL } from './shortcutScopeLabel';
+import { formatCombo } from './formatCombo';
+import { SHORTCUTS, shortcutGlyphs, shortcutRangeGlyphs } from './registry';
 import type { ShortcutEntry } from './registry';
 import { RESERVED_COMBOS } from './overrides/reservedCombos';
 
@@ -107,14 +107,6 @@ describe('shortcut registry', () => {
     }
   });
 
-  it('names a place for every scope in the page captions', () => {
-    for (const [id, entry] of entries) {
-      if (entry.scope !== undefined) {
-        expect(SHORTCUT_SCOPE_LABEL[entry.scope], `${id} has no caption`).not.toBe('');
-      }
-    }
-  });
-
   it('puts every list key in the lists group, on the list scope', () => {
     const list = entries.filter(([id]) => id.startsWith('list.'));
     expect(list.length).toBeGreaterThan(0);
@@ -190,18 +182,9 @@ describe('shortcut registry', () => {
     expect(shortcutGlyphs('lens.files')).toBe('⌘⌥F');
   });
 
-  it('scopes the review and diff keys to the Review and Changes tabs', () => {
-    expect(SHORTCUT_SCOPE_LABEL.review).toBe('On the Review tab');
-    expect(SHORTCUT_SCOPE_LABEL.diff).toBe('On the Changes tab');
-    expect(SHORTCUT_SCOPE_LABEL.pullRequest).toBe('On the Pull request tab');
-  });
-
   it('retires no label that still names Diff as a page', () => {
     const labels = entries.map(([, entry]) => entry.label);
     expect(labels.filter((label) => /^Diff$/.test(label))).toEqual([]);
-    expect(
-      Object.values(SHORTCUT_SCOPE_LABEL).filter((label) => /Review view|Diff view/.test(label)),
-    ).toEqual([]);
   });
 
   it('gives the comments tab exactly one chord', () => {
@@ -289,8 +272,8 @@ describe('shortcut registry', () => {
     expect(shortcutGlyphs('session.delete')).toBe('⌘⇧⌫');
     expect(shortcutGlyphs('session.spawned')).toBe('⌘⌥A');
     expect(shortcutGlyphs('workspace.1')).toBe('⌘1');
-    expect(formatCombo('cmd+BracketLeft')).toBe('⌘[');
-    expect(formatCombo('cmd+Enter')).toBe('⌘↵');
+    expect(formatCombo({ combo: 'cmd+BracketLeft' })).toBe('⌘[');
+    expect(formatCombo({ combo: 'cmd+Enter' })).toBe('⌘↵');
   });
 
   it('renders combos as named ctrl keys off darwin', () => {
@@ -300,15 +283,15 @@ describe('shortcut registry', () => {
     expect(shortcutGlyphs('session.delete')).toBe('Ctrl+Shift+Backspace');
     expect(shortcutGlyphs('session.spawned')).toBe('Ctrl+Shift+Alt+A');
     expect(shortcutGlyphs('workspace.1')).toBe('Ctrl+1');
-    expect(formatCombo('cmd+BracketLeft')).toBe('Ctrl+[');
-    expect(formatCombo('cmd+Enter')).toBe('Ctrl+Enter');
+    expect(formatCombo({ combo: 'cmd+BracketLeft' })).toBe('Ctrl+[');
+    expect(formatCombo({ combo: 'cmd+Enter' })).toBe('Ctrl+Enter');
   });
 
   it('never shows the command glyph off darwin', () => {
     platform.current = 'linux';
 
     for (const [id, entry] of entries) {
-      expect(formatCombo(entry.combo), `${id} still renders a macOS glyph`).not.toMatch(
+      expect(formatCombo({ combo: entry.combo }), `${id} still renders a macOS glyph`).not.toMatch(
         /[⌘⌥⇧⌃⌫⎋↵␣]/,
       );
     }
@@ -332,10 +315,10 @@ describe('shortcut registry', () => {
 
   it('spells the Linux view chords with Ctrl, Shift and Alt together', () => {
     platform.current = 'linux';
-    expect(shortcutGlyphs('lens.scripts')).toBe('Ctrl+Shift+Alt+S');
+    expect(shortcutGlyphs('terminal.run')).toBe('Ctrl+Shift+Alt+S');
     expect(shortcutGlyphs('lens.pr')).toBe('Ctrl+Shift+Alt+1');
     platform.current = 'darwin';
-    expect(shortcutGlyphs('lens.scripts')).toBe('⌘⌥S');
+    expect(shortcutGlyphs('terminal.run')).toBe('⌘⌥S');
   });
 
   it('keeps each family contiguous inside one group', () => {

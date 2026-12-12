@@ -96,35 +96,35 @@ const BRANCH_PAGE = `
 `;
 
 describe('the ship hints on the real branch page', () => {
-  it('lights Rebase on the branch header primary button', async () => {
+  it('lights Force push on the confirmation that follows the rebase', async () => {
+    document.body.innerHTML =
+      '<button type="button" data-confirm-action="true">Force push</button>';
+    const { engine, lastAnchor } = start({ settledIds: ['fix-start', 'fix-apply'] });
+    await elapse();
+    expect(lastAnchor()).toMatchObject({ hintId: 'fix-push' });
+    engine.dispose();
+  });
+
+  it('stays dark on the Rebase button, which the demo presses itself', async () => {
     document.body.innerHTML =
       '<button type="button" data-branch-primary="diff.rebase">Rebase on main</button>';
     const { engine, lastAnchor } = start({ settledIds: ['fix-start', 'fix-apply'] });
     await elapse();
-    expect(lastAnchor()).toMatchObject({ hintId: 'fix-rebase', rect: { y: HEADER_RECT.y } });
+    expect(lastAnchor()).toBeUndefined();
     engine.dispose();
   });
 
-  it('lights Rebase when the header offers it as the secondary action', async () => {
-    document.body.innerHTML =
-      '<button type="button" data-branch-secondary="diff.rebase">Rebase on main</button>';
-    const { engine, lastAnchor } = start({ settledIds: ['fix-start', 'fix-apply'] });
-    await elapse();
-    expect(lastAnchor()).toMatchObject({ hintId: 'fix-rebase' });
-    engine.dispose();
-  });
-
-  it('lets the visitor press Rebase and blocks every other control meanwhile', async () => {
+  it('lets the visitor press Force push and blocks every other control meanwhile', async () => {
     document.body.innerHTML = `
-      <button type="button" data-branch-primary="diff.rebase">Rebase on main</button>
+      <button type="button" data-confirm-action="true">Force push</button>
       <button type="button" id="other">Other</button>
     `;
     const { engine, blocked } = start({ settledIds: ['fix-start', 'fix-apply'] });
     await elapse();
-    expect(visitorClick({ selector: '[data-branch-primary]' })).toBe(false);
+    expect(visitorClick({ selector: '[data-confirm-action]' })).toBe(false);
     expect(visitorClick({ selector: '#other' })).toBe(true);
     await elapse();
-    expect(blocked()).toEqual(['fix-rebase']);
+    expect(blocked()).toEqual(['fix-push']);
     engine.dispose();
   });
 

@@ -16,7 +16,8 @@ the content sheet over the page it replaces.
   `studioMeta.ts`).
 - On close, `StudioFrame` gives focus back to what opened the studio, or to its
   door when that is gone (Search or run), unless focus already sits outside the
-  studio (`restoreStudioOpener`).
+  studio (`restoreStudioOpener`). That focus is handed back quietly: it mutes
+  focus tooltips for 150 ms (`tooltipFocusMute`), so no tooltip opens on the door.
 - On Workspaces, which has no column, the app studios take the whole window: Settings
   (its corner gear, ⌘, or ⌘/ for shortcuts) and the guide. Search or run opens
   there too.

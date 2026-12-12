@@ -1,6 +1,6 @@
 import { Button } from '@goodboy/ui';
 
-import type { GuideLink, GuideTarget } from '../guideTarget';
+import type { GuideLink, GuideTarget } from '../../../guide/guideTarget';
 
 type Props = {
   readonly links: ReadonlyArray<GuideLink>;

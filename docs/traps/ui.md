@@ -18,7 +18,7 @@ The drawer belongs to the history entry, so `navigate` closes it unless it is a 
 A drawer parked under a studio stays in `state.drawer` and mounted (`DrawerHost` and the shell read `selectOpenDrawer`; `DrawerColumn` hides it with `isParked`). A workspace tool under its own page is not mounted (`useShellRight`), so its shortcuts never answer twice.
 
 - A close path reads `selectDrawerPanel` (null under a studio unless a workspace tool shows beside it). `selectOpenDrawer` answers what the session holds, so closing through it closes a drawer nobody sees.
-- A toggle (`togglePane`, `toggleDrawer`) leaves every stacked page first (`leaveStudio`; one `closeStudio` only steps back once), then shows the drawer, and never closes one on a page.
+- A toggle (`toggleTerminalDock`, `toggleDrawer`) leaves every stacked page first (`leaveStudio`; one `closeStudio` only steps back once), then shows the drawer, and never closes one on a page.
 - The parked aside leaves the flow, so the hidden session widens under the page, narrows on return, and its transcript re-wraps.
 
 Escape layers in a parked drawer are suspended, not removed (`DrawerParkedContext`, read by `useEscapeLayer`), so Esc reaches the page and, after the trip, an inner step such as a plan in Ask answers before the frame. `DrawerParkedContext` wraps only the drawer, never `main`, so a frame in a page keeps its Escape.
@@ -31,9 +31,9 @@ Start sits in a sticky host at the end of the body (`actionsHost` in `NewDrawerB
 
 When the dock has no room, the solver turns a cell into a tab of its neighbor at render time, from the window width and `dockFoldOrderOf`. Nothing reaches `drawerGrid` or `session_dock_grids`, so a smaller window never rearranges the saved layout; writing the fold would lose it on the first laptop that leaves its monitor. The one nearby write is the toast's **Undo**, which closes the panel just opened (`announceDockFold`). A tab torn out of a folded cell is the one case where a fold feeds a write: the move names that one tab and re-solves, it never writes the fold the user saw, and the other folded tabs stay a view.
 
-### Ask and Scripts are cells of the grid
+### Ask is a cell of the grid
 
-Like Terminal, Browser and Monitor, so a version 2 layout row holds up to five kinds (`storedDockGridOf`). Version 1 rows still read, but a version 1 build cannot read version 2; an unparseable row leaves the default layout and says so once per session (`unreadableDockGrids`). The Ask state has no store key of its own: `selectIsAskOpen` reads the grid, and `openAsk` and `closeAsk` write it for the session they name.
+Like Terminal, Browser and Monitor, so a version 2 layout row holds up to four kinds (`storedDockGridOf`). Version 1 rows still read, but a version 1 build cannot read version 2; an unparseable row leaves the default layout and says so once per session (`unreadableDockGrids`). The Ask state has no store key of its own: `selectIsAskOpen` reads the grid, and `openAsk` and `closeAsk` write it for the session they name.
 
 ## The session rail
 

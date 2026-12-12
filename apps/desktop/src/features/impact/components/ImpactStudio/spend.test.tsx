@@ -21,6 +21,7 @@ const { state, mocks } = vi.hoisted(() => {
   return {
     mocks: { useImpactMetrics: vi.fn() },
     state: {
+      bugReportDraft: { issueType: 'bug', title: '', description: '' },
       currentSessionId: 'session-1',
       sessions,
       sessionTelemetry,

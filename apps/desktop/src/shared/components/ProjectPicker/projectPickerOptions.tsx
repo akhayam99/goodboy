@@ -2,7 +2,7 @@ import type { ListboxOption } from '@goodboy/ui';
 import type { Project, ProjectId } from '@goodboy/types';
 import { projectGlyph } from '../conceptIcons';
 import { ICON_SIZE } from '@goodboy/ui';
-import { formatCombo } from '../../keyboard/registry';
+import { formatCombo } from '../../keyboard/formatCombo';
 import type { ProjectMatch } from './projectMatch';
 import { projectPickerGroups } from './projectPickerGroups';
 
@@ -55,7 +55,7 @@ const optionOf = ({ project, group, match, stars }: OptionParams): ListboxOption
       star: {
         isStarred,
         label: `${isStarred ? 'Unstar' : 'Star'} ${project.name}`,
-        tooltip: `${isStarred ? 'Unstar' : 'Keep it on top'} (${formatCombo('cmd+KeyS')})`,
+        tooltip: `${isStarred ? 'Unstar' : 'Keep it on top'} (${formatCombo({ combo: 'cmd+KeyS' })})`,
         isBusy: stars.pendingIds.includes(project.id),
         onToggle: () => stars.toggle({ project }),
       },

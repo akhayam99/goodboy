@@ -1,6 +1,7 @@
 import { expect, vi } from 'vitest';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import type { SessionId } from '@goodboy/types';
+import type { SessionId, SessionMountView } from '@goodboy/types';
+import { STORY_NOW } from '../../../store/storyHarness';
 import { SETTING_SIDEBAR_HIDDEN } from '../../../features/settings/settings';
 import {
   type Row,
@@ -33,17 +34,61 @@ const openDiffHistory = async (): Promise<void> => {
   await click(await screen.findByRole('menuitem', { name: /^Edit commits/ }));
 };
 
-const keepLedgerMount = (): void => {
+type LedgerMountParams = {
+  readonly isOnlyMount: boolean;
+};
+
+const giveLedgerMount = ({ isOnlyMount }: LedgerMountParams): void => {
   const state = useAppStore.getState();
   const sessionId = state.currentSessionId;
   if (sessionId === null) {
     return;
   }
-  const ledger = (state.sessionProjectMounts[sessionId] ?? []).filter((mount) =>
-    String(mount.mountId).endsWith('ledger-core'),
-  );
+  const ledger = Object.values(state.sessionProjectMounts)
+    .flat()
+    .find(
+      (mount) =>
+        mount.mountName === 'ledger-core' && mount.branch === 'hl/reconcile-settlement-export',
+    );
+  if (ledger === undefined) {
+    throw new Error('The board seed has no ledger-core mount');
+  }
+  const own = state.sessionProjectMounts[sessionId] ?? [];
+  const kept = isOnlyMount ? [] : own.filter((mount) => mount.mountId !== ledger.mountId);
+  const view: SessionMountView = {
+    id: ledger.mountId,
+    sessionId,
+    projectId: ledger.projectId,
+    worktreePath: ledger.worktreePath,
+    lastWorktreePath: ledger.lastWorktreePath,
+    branch: ledger.branch,
+    baseBranch: ledger.baseBranch,
+    parallelIndex: ledger.parallelIndex,
+    mountName: ledger.mountName,
+    repoSlug: null,
+    repoRoot: ledger.repoRoot,
+    isAttached: true,
+    diskState: 'present',
+    revision: ledger.revision,
+    createdAt: STORY_NOW,
+    updatedAt: STORY_NOW,
+  };
+  const entry = state.mountGithub[ledger.mountId];
   useAppStore.setState({
-    sessionProjectMounts: { ...state.sessionProjectMounts, [sessionId]: ledger },
+    sessionProjectMounts: {
+      ...state.sessionProjectMounts,
+      [sessionId]: [...kept, ledger],
+    },
+    sessionMounts: {
+      ...state.sessionMounts,
+      [sessionId]: [
+        ...(state.sessionMounts[sessionId] ?? []).filter((mount) => mount.id !== ledger.mountId),
+        view,
+      ],
+    },
+    ...(entry !== undefined && {
+      mountGithub: { ...state.mountGithub, [ledger.mountId]: { ...entry, pr: null, prs: [] } },
+    }),
   });
 };
 
@@ -174,6 +219,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     seed: 'pr',
     door: 'palette',
     open: async () => {
+      giveLedgerMount({ isOnlyMount: false });
       await openPalette(/^Open in Terminal/);
       const [choice] = await screen.findAllByRole('option', { name: /ledger-core/ });
       if (choice === undefined) {
@@ -206,7 +252,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     open: async () => {
       pushed = vi.fn(async () => ({ ok: true }));
       useAppStore.setState({ pushBranch: pushed } as never);
-      keepLedgerMount();
+      giveLedgerMount({ isOnlyMount: true });
       await openPalette(/^Push the branch/);
     },
     lands: () => waitFor(() => expect(pushed).toHaveBeenCalledTimes(1), WAIT),
@@ -220,6 +266,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
       opened = vi.fn(async () => undefined);
       asked = vi.fn(async () => 'scribe-key');
       useAppStore.setState({ createPrForSession: opened, requestScribe: asked } as never);
+      giveLedgerMount({ isOnlyMount: true });
       await openPalette(/^Open a pull request for hl\/reconcile-settlement-export/);
     },
     lands: async () => {
@@ -242,7 +289,7 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
     open: async () => {
       spawned = vi.fn(async () => undefined);
       useAppStore.setState({ spawnAgent: spawned } as never);
-      keepLedgerMount();
+      giveLedgerMount({ isOnlyMount: true });
       await openPalette(/^Review the changes/);
     },
     lands: async () => {
@@ -505,7 +552,10 @@ export const PALETTE_DESTINATION_ROWS: ReadonlyArray<Row> = [
   ...(['payments-api', 'ledger-core'] as const).map((project): Row => ({
     name: `palette verb: Worktrees in ${project} opens that project's worktrees`,
     covers: [`palette:Worktrees in ${project}`],
-    open: () => openPalette(new RegExp(`^Worktrees in ${project}`), `worktrees in ${project}`),
+    open: async () => {
+      giveLedgerMount({ isOnlyMount: false });
+      await openPalette(new RegExp(`^Worktrees in ${project}`), `worktrees in ${project}`);
+    },
     lands: async () =>
       expect(await screen.findByText(`Worktrees in ${project}`, {}, WAIT)).toBeDefined(),
   })),

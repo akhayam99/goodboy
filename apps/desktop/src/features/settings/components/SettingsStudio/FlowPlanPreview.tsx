@@ -3,7 +3,7 @@ import { Checkbox, Chip, EmptyLine, IconButton } from '@goodboy/ui';
 import { pluralize } from '../../../../shared/utils/pluralize';
 import type { PagePlan, PlanItem } from '../../workspaceSettings/plan';
 import type { FlowMode } from './WorkspaceSettingsFlow';
-import { planPageLabel } from './workspacePages';
+import { planPageLabel } from '../../pages/workspacePages';
 
 const STAYS = 'Stays: folders, accounts, permission history.';
 

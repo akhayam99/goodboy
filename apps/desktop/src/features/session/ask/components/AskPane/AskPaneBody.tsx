@@ -3,7 +3,7 @@ import {
   NOTHING_CHANGED,
 } from '../../../../../store/slices/notifications/errorRecovery';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { PageGuideButton } from '../../../../../shared/components/PageGuideButton';
+import { PageGuideButton } from '../../../../../features/help/PageGuideButton';
 import { NAMES } from '../../../../../shared/utils/names';
 import { useAskFollow } from '../../hooks/useAskFollow';
 import { RotateCcw } from '@goodboy/ui/icons';
@@ -170,7 +170,7 @@ export const AskPaneBody = ({ session, onClose }: Props) => {
         disabled={isAnyStreaming || turns.length === 0}
         onClick={reset}
       />
-      <PageGuideButton place="ask" />
+      <PageGuideButton />
     </>
   );
 

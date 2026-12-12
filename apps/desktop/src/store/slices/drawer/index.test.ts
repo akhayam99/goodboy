@@ -13,7 +13,7 @@ const SESSION_ID = brandId<SessionId>({ value: 'session-1' });
 const OTHER_SESSION_ID = brandId<SessionId>({ value: 'session-2' });
 
 const GOAL_HISTORY: DrawerRequest = {
-  kind: 'scripts',
+  kind: 'monitoring',
   sessionId: SESSION_ID,
   payload: null,
 };
@@ -89,7 +89,7 @@ describe('drawer slice', () => {
     expect(selectOpenDrawer(h.get())?.kind).toBe('explore-file');
 
     h.slice.toggleDrawer(GOAL_HISTORY);
-    expect(selectOpenDrawer(h.get())?.kind).toBe('scripts');
+    expect(selectOpenDrawer(h.get())?.kind).toBe('monitoring');
 
     h.slice.toggleDrawer(GOAL_HISTORY);
     expect(selectOpenDrawer(h.get())?.kind).toBe('explore-file');

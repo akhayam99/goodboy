@@ -4,7 +4,6 @@ import type { CoachMark } from '../DemoCoachMark';
 import type { DemoHintReport, DemoRect } from '../director/demoProtocol';
 import type { DemoHint } from '../hints/demoHintTypes';
 import type { HintProgress } from '../hints/hintProgressTypes';
-import { hintTally, type HintTally } from '../hints/hintTally';
 import { dwellOf } from '../hints/dwellOf';
 import { RESULT_DWELL_MS } from '../hints/resultDwellMs';
 import { stepsOf, type Steps } from '../hints/stepsOf';
@@ -27,21 +26,15 @@ export type HintReportParams = {
   readonly report: DemoHintReport;
 };
 
-type TallyParams = {
-  readonly chapter: DemoChapter;
-};
-
 type AnchorState = {
   readonly chapterId: string;
   readonly hintId: string | null;
   readonly rect: DemoRect | null;
-  readonly focus: DemoRect | null;
-  readonly opened: ReadonlyArray<DemoRect>;
-  readonly chrome: ReadonlyArray<DemoRect>;
   readonly isOffscreen: boolean;
   readonly isClicked: boolean;
   readonly isPressed: boolean;
   readonly isRecovering: boolean;
+  readonly isChaining: boolean;
 };
 
 type Hold = {
@@ -50,26 +43,9 @@ type Hold = {
   readonly phase: 'show' | 'wait';
 };
 
-const COMPACT_WIDTH_PX = 1280;
-
-type SideParams = {
-  readonly hint: DemoHint;
-};
-
-const isCompactSide = ({ hint }: SideParams): boolean =>
-  hint.compactSide !== undefined && window.innerWidth < COMPACT_WIDTH_PX;
-
-const sideOf = ({ hint }: SideParams): DemoHint['side'] =>
-  isCompactSide({ hint }) ? hint.compactSide : hint.side;
-
 export type OffscreenHint = {
   readonly hintId: string;
   readonly copy: string;
-};
-
-export type HintOfferRequest = {
-  readonly hintId: string;
-  readonly count: number;
 };
 
 export type HintReveal = {
@@ -87,18 +63,15 @@ export type DemoHints = Steps & {
   readonly beatIndex: number;
   readonly nextBeatIndex: number | undefined;
   readonly reveal: HintReveal | undefined;
-  readonly offerRequest: HintOfferRequest | undefined;
-  readonly tally: HintTally;
+  readonly working: string | undefined;
   readonly isHidden: boolean;
   readonly isDismissed: boolean;
   readonly isRecovering: boolean;
-  readonly tallyOf: (params: TallyParams) => HintTally;
   readonly onHintReport: (params: HintReportParams) => void;
   readonly hide: () => void;
   readonly dismiss: () => void;
   readonly show: () => void;
   readonly revealHint: () => void;
-  readonly pressOffer: () => void;
   readonly reset: () => void;
   readonly restart: () => void;
 };
@@ -121,7 +94,6 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
   const { isEnabled, setEnabled } = useHintsEnabled();
   const [anchor, setAnchor] = useState<AnchorState | null>(null);
   const [reveal, setReveal] = useState<HintReveal | undefined>(undefined);
-  const [offerRequest, setOfferRequest] = useState<HintOfferRequest | undefined>(undefined);
   const [hold, setHold] = useState<Hold | null>(null);
   const [actingId, setActingId] = useState<string | null>(null);
   const [dismissedIds, setDismissedIds] = useState<ReadonlySet<string>>(() => new Set());
@@ -245,13 +217,11 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
         chapterId: chapter.id,
         hintId: report.hintId,
         rect: report.rect,
-        focus: report.focus ?? null,
-        opened: report.opened ?? [],
-        chrome: report.chrome ?? [],
         isOffscreen: report.isOffscreen,
         isClicked: report.isClicked === true,
         isPressed: report.isPressed === true,
         isRecovering: report.isRecovering === true,
+        isChaining: report.isChaining === true,
       });
     },
     [hints, chapter.id, markTried],
@@ -278,43 +248,28 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
   const current = anchor !== null && anchor.chapterId === chapter.id ? anchor : null;
   const isActive = current !== null && current.hintId === activeHint?.id;
   const isDismissed = activeHint !== undefined && dismissedIds.has(activeHint.id);
-  const isOpen = activeHint !== undefined && isActive && isEnabled && !isDismissed;
+  const isOpen = activeHint !== undefined && isActive && isEnabled && !isDismissed && !isFrameHeld;
   const recovery = isActive && current.isRecovering ? activeHint?.recovery : undefined;
+
+  const chainCopy = current?.isChaining === true ? activeHint?.chain?.copy : undefined;
+  const working =
+    acting === undefined ? undefined : (chainCopy ?? acting.progressCopy ?? acting.progress);
 
   const coach = useMemo((): CoachMark | undefined => {
     if (!isOpen || activeHint === undefined || current === null || current.rect === null) {
       return undefined;
     }
-    if (current.isPressed && activeHint.offer === undefined) {
+    if (current.isPressed) {
       return undefined;
     }
     return {
       hintId: activeHint.id,
-      copy: recovery?.copy ?? acting?.progressCopy ?? activeHint.copy,
-      side: recovery === undefined ? sideOf({ hint: activeHint }) : recovery.side,
-      isSideLocked:
-        recovery === undefined
-          ? activeHint.isSideLocked === true || isCompactSide({ hint: activeHint })
-          : recovery.side !== undefined,
-      align: recovery === undefined ? activeHint.align : undefined,
+      copy: recovery?.copy ?? chainCopy ?? acting?.progressCopy ?? activeHint.copy,
       rect: current.rect,
-      focus: current.focus,
-      opened: current.opened,
-      chrome: current.chrome,
-      isDimmed: activeHint.isDimmed !== false,
       pulse,
       isWarning: warning?.hintId === activeHint.id,
-      offer:
-        recovery === undefined && activeHint.offer !== undefined
-          ? {
-              eyebrow: activeHint.offer.eyebrow,
-              title: activeHint.offer.title,
-              note: activeHint.offer.note,
-              label: activeHint.offer.label,
-            }
-          : undefined,
     };
-  }, [isOpen, activeHint, acting, recovery, current, pulse, warning]);
+  }, [isOpen, activeHint, acting, recovery, current, pulse, warning, chainCopy]);
 
   const offscreen = useMemo((): OffscreenHint | undefined => {
     if (!isOpen || activeHint === undefined || current === null || !current.isOffscreen) {
@@ -345,14 +300,6 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
     setReveal((previous) => ({ hintId: activeHint.id, count: (previous?.count ?? 0) + 1 }));
   }, [activeHint]);
 
-  const pressOffer = useCallback(() => {
-    if (activeHint?.offer === undefined) {
-      return;
-    }
-    const { id } = activeHint;
-    setOfferRequest((previous) => ({ hintId: id, count: (previous?.count ?? 0) + 1 }));
-  }, [activeHint]);
-
   const reset = useCallback(() => {
     resetProgress({ chapterId: chapter.id });
     setAnchor(null);
@@ -371,11 +318,6 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
     setWarning(null);
   }, [resetAllProgress]);
 
-  const tallyOf = useCallback(
-    ({ chapter: target }: TallyParams) => hintTally({ chapter: target, progress }),
-    [progress],
-  );
-
   return {
     ...steps,
     progress,
@@ -387,18 +329,15 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
     beatIndex,
     nextBeatIndex,
     reveal,
-    offerRequest,
-    tally: hintTally({ chapter, progress }),
+    working,
     isHidden: !isEnabled,
     isDismissed,
     isRecovering: recovery !== undefined,
-    tallyOf,
     onHintReport,
     hide,
     dismiss,
     show,
     revealHint,
-    pressOffer,
     reset,
     restart,
   };

@@ -1,7 +1,8 @@
 import { Button } from '@goodboy/ui';
 import { DeliveryActions } from '../../../../../shared/components/DeliveryActions';
 import { SendStopControl } from '../../../../../shared/components/SendStopControl';
-import { formatCombo, shortcutGlyphs } from '../../../../../shared/keyboard/registry';
+import { formatCombo } from '../../../../../shared/keyboard/formatCombo';
+import { shortcutGlyphs } from '../../../../../shared/keyboard/registry';
 import { NAMES } from '../../../../../shared/utils/names';
 
 type Props = {
@@ -28,7 +29,7 @@ export const SendControl = ({
         readNowLabel="Send now"
         readNowHint="Stop and read this now"
         queueHint="Waits for the reply"
-        queueKeys={formatCombo('Enter')}
+        queueKeys={formatCombo({ combo: 'Enter' })}
         readNowKeys={shortcutGlyphs('composer.submit')}
         onQueue={onSend}
         onReadNow={onSendNow}

@@ -6,14 +6,16 @@ Watch how much of each plan is left, keep work moving when a provider runs out, 
 
 ### Usage limits chip
 
-See how much of your Claude and Codex plans is left before a run stops. The **Now** pill in the top bar shows the provider closest to its cap. One bar draws the tighter of the 5-hour window and the week, and its percent shows once it passes 70%. Click the pill to read every provider's usage with its reset time. A row opens that provider's page in **Accounts**. A provider's own page names its plan and who is signed in once, under **Account**. A provider that shares no usage has no **Usage** group.
+See how much of each plan is left before a run stops. The top bar shows one logo for every connected provider, each inside a ring that fills as the plan is used. A full red ring means that provider is out. A grey ring with no fill means the provider doesn't share its usage. After six providers a **+N** keeps the rest.
+
+Click the logos to open **Providers**, which lists each provider with its windows, the percent used and when each resets. A row opens that provider's page in **Accounts**, and **Open Accounts** opens the list. The **Now** pill beside the logos only counts what is running. A provider's own page names its plan and who is signed in once, under **Account**. A provider that shares no usage has no **Usage** group.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-limits-chip-dark.webp">
-  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-limits-chip-light.webp" width="442" alt="The top bar with the Claude limits chip at 100% and its card open: Claude max, Claude is out. Back today 18:20, 5-hour window 100% used, Weekly 84% used, and Updated 2m ago. Click for details">
+  <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-limits-chip-light.webp" width="490" alt="The top bar with a ring per provider and the Providers card open: Claude Max weekly 85% used with its reset, Codex Max out until its reset at 100%, and Cursor, Copilot and OpenCode, which don't share usage">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.58.0</sub>
 
 ### Use reset
 
@@ -60,15 +62,21 @@ While the workspace has an older plan run, the **Older plan runs** band of **Wor
 
 ### Your own provider
 
-Add any service that answers like the OpenAI API, such as a gateway, a hosted model or a local server. Open **Connections**, **Providers**, then **Add a provider**, and give it a name, a base URL and a key. **Test the key** asks the service for its models first. When it refuses, you see its host and status and nothing is saved. Then untick or rename models, and add a price per million tokens if you know it. Without a price, spend says price unknown.
+Add any service that answers like the OpenAI API, such as a gateway, a hosted model or a local server. Open **Connections**, **Providers**. Under **Add a provider**, the tiles are grouped by domain.
+
+Pick a tile such as **Groq**, **Ollama** or **LM Studio** and its address is filled in. Pick **Custom API** to give a name, a base URL and a key. A local model needs no key.
+
+**Check connection** asks the service for its models first. When it refuses, you see its host and status and nothing is saved. Then untick or rename models, and add a price per million tokens if you know it. Without a price, spend says price unknown.
 
 The key stays in your system keychain, and a provider you add stays off for Auto until you turn it on in **Providers**.
 
 ### Custom agents
 
-Run any agent that speaks the Agent Client Protocol. Open **Connections**, **Providers**, then **Add an agent**, and give it a name, a command and its arguments. **Test the agent** starts it once. If it isn't found, isn't an agent, needs a sign in or never asks before it changes something, you see why and nothing is saved.
+Run any agent that speaks the Agent Client Protocol. Open **Connections**, **Providers**. Under **Add a provider**, pick **Custom agent**, then give a name, a command and its arguments.
 
-Under the list, the line **Add one you use** offers **Grok Build**, **Droid** and **Kimi Code**, the ones you haven't added yet. Pick one and the name, the command and the arguments are filled in for you. If the agent isn't installed, or needs a sign in, the message names the step to take and nothing is saved.
+**Check connection** starts the agent once. If it isn't found, isn't an agent, needs a sign in or never asks before it changes something, you see why and nothing is saved.
+
+Under **Coding agents**, the tiles you haven't added yet include **Grok Build**, **Droid**, **Kimi Code**, **Qwen Code**, **Kiro**, **Mistral Vibe** and **Junie**. Pick one and the name, the command and the arguments are filled in. If the agent isn't installed or needs a sign in, the message names the step and nothing is saved.
 
 The agent runs in the safest mode it offers, and your level decides each ask. Spend says price unknown, and the agent stays off for Auto.
 
@@ -81,7 +89,7 @@ Pick a model with the reason next to it. The picker leads with **Auto** and what
   <img src="https://raw.githubusercontent.com/akhayam99/goodboy-media/main/features/providers-model-picker-light.webp" alt="The model picker open: Auto with what it resolves to now, then Provider icons, Model chips Haiku, Sonnet, Opus and Fable, Version 4.6, 5 and 5.5, and Effort from Low to Max">
 </picture>
 
-<sub>Screenshot from Goodboy 0.40.1</sub>
+<sub>Screenshot from Goodboy 0.58.0</sub>
 
 ### Impact
 

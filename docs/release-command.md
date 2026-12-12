@@ -341,7 +341,7 @@ Each unit PR does this for its own change; the release only checks it.
 
 The Guide (Help in the menu bar, Search or run) explains Goodboy chapter by
 chapter, in the order a task lives. Its text is in
-`apps/desktop/src/features/settings/components/GuideStudio/guideChapters.ts`,
+`apps/desktop/src/features/settings/guide/guideChapters.ts`,
 and `placeChapters.ts` beside it for the place chapters, which follow the rail.
 
 - For each app-facing PR in the release notes, find the chapter it touches.

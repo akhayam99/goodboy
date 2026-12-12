@@ -24,7 +24,6 @@
   "plans -> actions": 1,
   "resolve -> actions": 9,
   "review -> actions": 4,
-  "scripts -> actions": 2,
   "search -> actions": 2,
   "session -> actions": 12,
   "session -> auto": 7,

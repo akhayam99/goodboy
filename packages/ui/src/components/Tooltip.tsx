@@ -82,7 +82,7 @@ export const Tooltip = ({
   const hasContent =
     content !== undefined && content !== null && content !== false && content !== '';
   const anchorRef = useRef<HTMLElement>(null);
-  const { isNested, isQuiet, isQuietNow } = useTooltipQuiet({ isSuppressed, anchorRef });
+  const { isNested, isQuiet, isQuietNow, isMuted } = useTooltipQuiet({ isSuppressed, anchorRef });
   const visible = (isHovered || isOpen) && !isQuiet && hasContent;
   const isRestRequired = restDelayMs !== undefined;
   const [coords, setCoords] = useState<FloatingCoords | null>(null);
@@ -144,7 +144,7 @@ export const Tooltip = ({
   };
 
   const focus = (target: EventTarget) => {
-    if (isRestRequired) {
+    if (isRestRequired || isMuted()) {
       return;
     }
     if (isPointerDownRef.current) {

@@ -17,10 +17,9 @@ import { doorMountPath } from '../../../store/slices/navigation/doorMountPath';
 import { foldedLensOf } from '../../../store/slices/navigation/foldedLensOf';
 import { branchTabOf } from '../../../store/slices/session-view/branchTabOf';
 import { requestNewSession } from '../../../features/session/requestNewSession';
+import { requestRunMenu } from '../../../features/terminal/runMenuRequest';
 import { toggleTerminalDock } from '../../../features/terminal/toggleTerminalDock';
 import { openLens } from '../../../features/session/openLens';
-import { togglePane } from '../../../features/session/panes/togglePane';
-import type { ClusterPane } from '../../../features/session/panes/clusterPane';
 import { isLensReachable } from '../../../features/session/isLensReachable';
 import { isBranchTabAvailable } from '../../../features/branch/branchTabs';
 import type { OpenPaletteParams } from '../../../features/palette/paletteModeTypes';
@@ -61,10 +60,6 @@ type LensParams = {
 
 type PlaceParams = {
   readonly pane: ToolPaneDestination;
-};
-
-type PaneParams = {
-  readonly pane: ClusterPane;
 };
 
 const OBJECT_PAGE_LENSES: ReadonlySet<LensKind> = new Set<LensKind>([
@@ -118,14 +113,6 @@ export const useAppShortcuts = ({
       return;
     }
     openToolPane({ sessionId, pane });
-  }, []);
-
-  const toggleCurrentPane = useCallback(({ pane }: PaneParams) => {
-    const sessionId = useAppStore.getState().currentSessionId;
-    if (sessionId == null) {
-      return;
-    }
-    togglePane({ sessionId, pane });
   }, []);
 
   const goToLens = useCallback(({ kind }: LensParams) => {
@@ -205,6 +192,7 @@ export const useAppShortcuts = ({
 
   useShortcut('settings.open', openSettings);
   useShortcut('settings.shortcuts', openShortcutHelp);
+  useShortcut('help.toggle', () => useAppStore.getState().toggleHelp());
   useShortcut('palette.open', () => openPalette());
   useFindShortcut({ onUnclaimed: openViewFind });
   useShortcut('search.open', () => openPalette({ mode: 'search' }));
@@ -237,6 +225,7 @@ export const useAppShortcuts = ({
   useShortcut('session.permissions', openPermissionPicker);
   useShortcut('session.prev', () => navigateSession({ delta: -1 }));
   useShortcut('session.next', () => navigateSession({ delta: 1 }));
+  useShortcut('terminal.run', () => requestRunMenu({}));
   useShortcut('terminal.studio', () =>
     toggleTerminalDock({ isToggle: true, shouldFocusFirst: true }),
   );
@@ -257,7 +246,6 @@ export const useAppShortcuts = ({
   useShortcut('lens.files', () => goToLens({ kind: 'files' }));
   useShortcut('lens.explore', () => openCurrentPlace({ pane: 'explore' }));
   useShortcut('lens.plans', () => goToLens({ kind: 'plans' }));
-  useShortcut('lens.scripts', () => toggleCurrentPane({ pane: 'scripts' }));
   useShortcut('session.spawned', () => openCurrentPlace({ pane: 'spawned' }));
   useShortcut('lens.pr', () => goToLens({ kind: 'pr' }));
 };

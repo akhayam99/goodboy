@@ -24,7 +24,7 @@ import { pickElsewhereShell } from '../../pickElsewhereShell';
 import type { TerminalTarget } from '../../terminalTargets';
 import { allWorktrees } from '../../terminalWorktrees';
 import { TerminalPane } from '../TerminalStudio/TerminalPane';
-import { TerminalRunMenu } from '../TerminalStudio/TerminalRunMenu';
+import { TerminalRunMenu } from '../TerminalRunMenu';
 import { TerminalStripActions } from '../TerminalStudio/TerminalStripActions';
 import { TerminalDockHead } from '../TerminalDock/TerminalDockHead';
 import { TerminalCloseArmContext } from '../TerminalDock/terminalCloseArmContext';
@@ -177,7 +177,7 @@ export const TerminalDrawerBody = ({ workspaceId, sessionId, worktreeKey, onClos
               onPickSessionFolder={pickSessionFolder}
               onPickElsewhere={(shell) => pickElsewhereShell({ shell })}
             />
-            {sessionId === null || worktree.path === null ? null : (
+            {worktree.path === null ? null : (
               <TerminalRunMenu
                 sessionId={sessionId}
                 workspaceId={workspaceId}

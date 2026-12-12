@@ -214,6 +214,15 @@ describe('a pinned port', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  it('unpins a port that is down from the button on its own row', async () => {
+    await ready();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Unpin :9000' }));
+
+    await waitFor(() => expect(portRows(9000)).toHaveLength(0));
+    expect(store.getState().monitorPinned).toEqual([]);
+  });
+
   it('unpins at once and Undo pins it back with its description', async () => {
     await ready();
 

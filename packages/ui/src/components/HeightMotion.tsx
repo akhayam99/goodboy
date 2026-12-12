@@ -57,6 +57,20 @@ export const HeightMotion = ({ children, className, isOpen = true, parentGapPx =
     return () => observer.disconnect();
   }, []);
 
+  useLayoutEffect(() => {
+    const inner = innerRef.current;
+    if (inner === null || lastHeightRef.current === null) {
+      return;
+    }
+    const next = inner.getBoundingClientRect().height;
+    if (lastHeightRef.current === next) {
+      return;
+    }
+    lastHeightRef.current = next;
+    setIsMoving(true);
+    setHeight(next);
+  }, [children, className, isOpen, isMoving, height]);
+
   useEffect(() => {
     if (!isMoving) {
       return;

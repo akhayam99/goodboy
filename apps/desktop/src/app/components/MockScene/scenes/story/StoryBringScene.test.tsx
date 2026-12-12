@@ -18,7 +18,6 @@ import {
 } from '../../../../../store/storyHarness';
 import { ToastProvider } from '../../../../../shared/components/Toast';
 import { clearSceneInvoke, sceneInvoke } from '../../../../../test/sceneInvoke';
-import { BRING_HINTS } from '../../demo/hints/bringHints';
 import { StoryBringScene } from './StoryBringScene';
 import {
   readInboxFilters,
@@ -26,7 +25,7 @@ import {
 } from '../../../../../features/inbox/kindFilterStorage';
 import { BRAND_WORKSPACE_ID } from '../brand/canon';
 import { demoRuns } from '../../demo/director/demoRunRegistry';
-import { STORY_TASK_COUNT } from './storyTasks';
+import { STORY_EXAMPLE_KEY, STORY_TASK_COUNT } from './storyTasks';
 
 const OPEN_BUDGET = {
   remainingUsd: null,
@@ -144,11 +143,10 @@ const walkToTheKeyField = async (): Promise<void> => {
 };
 
 const pasteTheKey = (): void => {
-  const offer = BRING_HINTS.find((hint) => hint.id === 'bring-connect')?.offer;
-  act(() => offer?.run({ root: document }));
+  fireEvent.change(anchorOf({ selector: KEY_FIELD }), { target: { value: STORY_EXAMPLE_KEY } });
 };
 
-describe('the bring your work scene', () => {
+describe('the setup scene', () => {
   it('opens the setup on the agents step with Codex waiting and no workspace yet', async () => {
     await mount();
     const dialog = await found({ selector: WIZARD });
@@ -252,8 +250,10 @@ describe('the bring your work scene', () => {
     });
     expect(document.querySelector(WIZARD)).not.toBeNull();
     expect(document.querySelectorAll('[role="option"]').length).toBeLessThan(STORY_TASK_COUNT);
+    expect(anchorOf({ selector: '[data-slot="story-app"]' }).style.visibility).toBe('hidden');
     await waitFor(() => expect(labels()).toHaveLength(STORY_TASK_COUNT), { timeout: 20000 });
     await waitFor(() => expect(document.querySelector(WIZARD)).toBeNull(), { timeout: 10000 });
+    expect(anchorOf({ selector: '[data-slot="story-app"]' }).style.visibility).toBe('visible');
   }, 90000);
 
   it('lands on Tasks when the visitor leaves the setup with Set up later', async () => {

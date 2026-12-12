@@ -19,7 +19,7 @@ import { openFolderAction } from '../openFolderAction';
 import { openInConfiguredTerminal } from '../../../shared/lib/terminalApp';
 import { NAMES } from '../../../shared/utils/names';
 import { openExplorePane } from '../../explore/openExplorePane';
-import { openScriptsPane } from '../../scripts/openScriptsPane';
+import { requestRunMenu } from '../../terminal/runMenuRequest';
 import { MOUNT_OVERLAP_CARD_ACTION } from './mountOverlapCardAction';
 import { liveMounts } from '../../overlap/liveMounts';
 import { overlapGroupOf } from '../../overlap/overlapGroupOf';
@@ -191,16 +191,16 @@ const MOUNT_ACTIONS: ReadonlyArray<ActionDefinition<MountFacts>> = [
   },
   {
     id: 'mount.scripts',
-    label: 'Open scripts',
+    label: 'Run a script',
     icon: CONCEPT_ICONS.scripts,
     group: 'open',
     when: isOpen,
-    run: ({ facts, env }) => {
-      openScriptsPane({
-        state: env.getState(),
-        sessionId: facts.sessionId,
-        projectId: facts.projectId,
-      });
+    run: ({ facts }) => {
+      if (facts.worktreePath !== null) {
+        requestRunMenu({
+          target: { sessionId: facts.sessionId, worktreePath: facts.worktreePath },
+        });
+      }
     },
   },
   {

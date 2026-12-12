@@ -41,7 +41,7 @@ import {
 } from '../../../../store/storyHarness';
 import { ToastProvider } from '../../../../shared/components/Toast';
 import { NAMES } from '../../../../shared/utils/names';
-import { PLAN_PAGES, planPageLabel } from './workspacePages';
+import { PLAN_PAGES, planPageLabel } from '../../pages/workspacePages';
 import { WorkspaceScopePanel } from './WorkspaceScopePanel';
 import { EveryRun } from '../../../workflows/components/EveryRun';
 

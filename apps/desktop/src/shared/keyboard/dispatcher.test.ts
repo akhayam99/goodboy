@@ -461,3 +461,67 @@ describe('contextual history undo', () => {
     expect(app).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('shortcut dispatcher with a shortcut matched on its typed character', () => {
+  beforeEach(() => {
+    platform.current = 'darwin';
+  });
+
+  it('fires help on the question mark of a US layout', () => {
+    const onHelp = vi.fn();
+    bind('help.toggle', onHelp);
+
+    press({ key: '?', code: 'Slash', shiftKey: true });
+
+    expect(onHelp).toHaveBeenCalledOnce();
+  });
+
+  it('fires help on the question mark of an ISO layout, which sits on another key', () => {
+    const onHelp = vi.fn();
+    bind('help.toggle', onHelp);
+
+    press({ key: '?', code: 'Minus', shiftKey: true });
+
+    expect(onHelp).toHaveBeenCalledOnce();
+  });
+
+  it('does not fire help on a key that types another character', () => {
+    const onHelp = vi.fn();
+    bind('help.toggle', onHelp);
+
+    press({ key: '_', code: 'Slash', shiftKey: true });
+    press({ key: '/', code: 'Slash' });
+
+    expect(onHelp).not.toHaveBeenCalled();
+  });
+
+  it('still yields to a text field', () => {
+    const onHelp = vi.fn();
+    bind('help.toggle', onHelp);
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+    input.focus();
+
+    typeInto({ target: input, init: { key: '?', code: 'Minus', shiftKey: true } });
+
+    expect(onHelp).not.toHaveBeenCalled();
+  });
+
+  it('falls back to the physical code when the layout reports no character', () => {
+    const onHelp = vi.fn();
+    bind('help.toggle', onHelp);
+
+    press({ key: 'Unidentified', code: 'Slash', shiftKey: true });
+
+    expect(onHelp).toHaveBeenCalledOnce();
+  });
+
+  it('does not fire help with the command key held', () => {
+    const onHelp = vi.fn();
+    bind('help.toggle', onHelp);
+
+    press({ key: '?', code: 'Slash', shiftKey: true, metaKey: true });
+
+    expect(onHelp).not.toHaveBeenCalled();
+  });
+});

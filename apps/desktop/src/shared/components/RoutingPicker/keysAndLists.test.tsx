@@ -123,11 +123,57 @@ describe('RoutingPicker keys, default footer and long lists', () => {
     expect(list.textContent).toContain('Nothing matches');
   });
 
-  it('writes each provider as a word beside its mark', () => {
+  it('shows each provider as a mark with a name and no visible text', () => {
     render(<RoutingPicker {...baseProps} />);
     fireEvent.click(screen.getByRole('button', { name: /routing/i }));
     const providerButton = screen.getByRole('button', { name: 'Cursor' });
-    expect(providerButton.textContent).toBe('Cursor');
+    expect(providerButton.textContent).toBe('');
     expect(providerButton.querySelector('svg')).not.toBeNull();
+  });
+
+  it('groups versions and variants under the picked family', () => {
+    render(<RoutingPicker {...baseProps} provider="codex" model="gpt-5.6-terra" />);
+    fireEvent.click(screen.getByRole('button', { name: /routing/i }));
+    const model = screen.getByRole('group', { name: 'Model' });
+    expect(within(model).queryByRole('group', { name: 'Version' })).not.toBeNull();
+    expect(within(model).queryByRole('group', { name: 'Variant' })).not.toBeNull();
+    expect(screen.queryByRole('group', { name: 'Effort' })).not.toBeNull();
+  });
+
+  it('hides the effort row for a model without effort', () => {
+    render(<RoutingPicker {...baseProps} provider="anthropic" model="claude-haiku-4-5" />);
+    fireEvent.click(screen.getByRole('button', { name: /routing/i }));
+    expect(screen.queryByRole('group', { name: 'Effort' })).toBeNull();
+  });
+
+  it('moves the model with the arrow keys', () => {
+    const onChange = vi.fn();
+    render(<RoutingPicker {...baseProps} onChange={onChange} />);
+    fireEvent.click(screen.getByRole('button', { name: /routing/i }));
+    const sonnet = screen.getByRole('button', { name: 'Sonnet' });
+    sonnet.focus();
+    fireEvent.keyDown(sonnet, { key: 'ArrowDown' });
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ provider: 'anthropic' }));
+    expect(screen.getByRole('button', { name: 'Opus' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('moves the effort with the arrow keys', () => {
+    render(<RoutingPicker {...baseProps} effort={{ editable: true, value: 'medium' }} />);
+    fireEvent.click(screen.getByRole('button', { name: /routing/i }));
+    const medium = screen.getByRole('button', { name: 'Medium' });
+    medium.focus();
+    fireEvent.keyDown(medium, { key: 'ArrowRight' });
+    expect(screen.getByRole('button', { name: 'Medium' }).getAttribute('aria-pressed')).toBe(
+      'false',
+    );
+  });
+
+  it('moves the provider with the arrow keys', () => {
+    render(<RoutingPicker {...baseProps} />);
+    fireEvent.click(screen.getByRole('button', { name: /routing/i }));
+    const claude = screen.getByRole('button', { name: 'Claude' });
+    claude.focus();
+    fireEvent.keyDown(claude, { key: 'ArrowRight' });
+    expect(claude.getAttribute('aria-pressed')).toBe('false');
   });
 });

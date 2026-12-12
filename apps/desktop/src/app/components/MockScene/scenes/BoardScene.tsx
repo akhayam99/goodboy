@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { brandId } from '@goodboy/types';
 import type {
   SessionExternalTask,
   Agent,
@@ -182,6 +183,29 @@ const LONG_MOUNT = mount({
   repoRoot: '~/code/harborline/ledger-core',
 });
 
+type OnBranchParams = {
+  readonly base: SessionProjectMount;
+  readonly branch: string;
+};
+
+const onBranch = ({ base, branch }: OnBranchParams): SessionProjectMount => ({
+  ...base,
+  branch,
+  mountId: brandId<MountId>({ value: `mount-fixture-${base.mountName}-${branch}` }),
+});
+
+const RATE_LIMIT_MOUNT = onBranch({ base: CORE_MOUNT, branch: 'hl/tenant-rate-limits' });
+const SECRET_MOUNT = onBranch({ base: CORE_MOUNT, branch: 'hl/rotate-signing-secret' });
+const LOCKFILE_MOUNT = onBranch({ base: CORE_MOUNT, branch: 'chore/lockfile-security-bump' });
+const MACROS_MOUNT = onBranch({ base: CORE_MOUNT, branch: 'hl/refund-macros' });
+const NOTICE_MOUNT = onBranch({ base: CONSOLE_MOUNT, branch: 'hl/payout-delay-notice' });
+const RETRY_STATE_MOUNT = onBranch({ base: CONSOLE_MOUNT, branch: 'hl/surface-retry-state' });
+const CRON_MOUNT = onBranch({ base: CONSOLE_MOUNT, branch: 'chore/retire-export-cron' });
+const NIGHTLY_MOUNT = onBranch({ base: LONG_MOUNT, branch: 'hl/nightly-reconcile' });
+const STREAM_MOUNT = onBranch({ base: LONG_MOUNT, branch: 'hl/payout-export-stream' });
+const ROUNDING_MOUNT = onBranch({ base: LONG_MOUNT, branch: 'hl/settlement-rounding' });
+const FLAKY_MOUNT = onBranch({ base: LONG_MOUNT, branch: 'hl/stabilize-export-test' });
+
 type PrParams = {
   readonly number: number;
   readonly title: string;
@@ -229,6 +253,90 @@ const githubEntry = (pr: PullRequestState | null) => ({
   fetchedAt: isoAgo(HOUR),
   pr,
 });
+
+type MountEntryParams = {
+  readonly mount: SessionProjectMount;
+  readonly pr: PullRequestState | null;
+};
+
+const mountEntryOf = ({ mount, pr }: MountEntryParams) => ({
+  ...githubEntry(pr),
+  pr,
+  mountId: mount.mountId,
+  projectId: mount.projectId,
+  revision: 1,
+  repository: `harborline/${mount.mountName}`,
+  host: 'github.com',
+  branch: mount.branch,
+  prs: pr === null ? [] : [pr],
+  links: [],
+});
+
+const MOUNT_PRS: ReadonlyArray<MountEntryParams> = [
+  { mount: RATE_LIMIT_MOUNT, pr: null },
+  { mount: SECRET_MOUNT, pr: null },
+  { mount: NOTICE_MOUNT, pr: null },
+  { mount: NIGHTLY_MOUNT, pr: null },
+  { mount: STREAM_MOUNT, pr: null },
+  { mount: CONSOLE_MOUNT, pr: null },
+  { mount: ROUNDING_MOUNT, pr: null },
+  {
+    mount: CORE_MOUNT,
+    pr: pullRequest({
+      number: 318,
+      title: 'Stop retried webhooks posting a second credit',
+      headBranch: CORE_MOUNT.branch,
+      state: 'open',
+    }),
+  },
+  {
+    mount: RETRY_STATE_MOUNT,
+    pr: pullRequest({
+      number: 57,
+      title: 'Show the retry state of a stuck delivery',
+      headBranch: RETRY_STATE_MOUNT.branch,
+      state: 'open',
+    }),
+  },
+  {
+    mount: LONG_MOUNT,
+    pr: pullRequest({
+      number: 90,
+      title: 'Reconcile the settlement export against the ledger snapshot',
+      headBranch: LONG_MOUNT.branch,
+      state: 'open',
+      isDraft: true,
+      checks: 'pending',
+    }),
+  },
+  {
+    mount: LOCKFILE_MOUNT,
+    pr: pullRequest({
+      number: 198,
+      title: 'Bump the lockfile after the security patch',
+      headBranch: LOCKFILE_MOUNT.branch,
+      state: 'merged',
+    }),
+  },
+  {
+    mount: CRON_MOUNT,
+    pr: pullRequest({
+      number: 205,
+      title: 'Retire the legacy export cron job',
+      headBranch: CRON_MOUNT.branch,
+      state: 'closed',
+    }),
+  },
+  { mount: MACROS_MOUNT, pr: null },
+  { mount: FLAKY_MOUNT, pr: null },
+];
+
+type MountGithubParams = {
+  readonly prs: ReadonlyArray<MountEntryParams>;
+};
+
+const mountGithubOf = ({ prs }: MountGithubParams) =>
+  Object.fromEntries(prs.map(({ mount, pr }) => [mount.mountId, mountEntryOf({ mount, pr })]));
 
 const BUILDING_RATE_LIMIT = 'mock-board-session-rate-limit' as SessionId;
 const BUILDING_ONBOARDING = 'mock-board-session-onboarding-copy' as SessionId;
@@ -296,7 +404,7 @@ const SESSIONS: ReadonlyArray<Session> = [
     ],
     autoRun: true,
     titleUserEdited: true,
-    activeProjectId: CORE_ID,
+    activeProjectId: LONG_ID,
     createdAt: isoAgo(30 * MINUTE),
     updatedAt: isoAgo(25 * MINUTE),
   },
@@ -341,7 +449,7 @@ const SESSIONS: ReadonlyArray<Session> = [
     workflowRuns: [],
     autoRun: false,
     titleUserEdited: true,
-    activeProjectId: CONSOLE_ID,
+    activeProjectId: CORE_ID,
     createdAt: isoAgo(6 * HOUR + 30 * MINUTE),
     updatedAt: isoAgo(6 * HOUR),
   },
@@ -598,20 +706,21 @@ export const seedBoardScene = (): void => {
     boardReady: true,
     projectGitStatus: GIT_STATUSES,
     sessionProjectMounts: {
-      [BUILDING_RATE_LIMIT]: [CORE_MOUNT],
-      [BUILDING_SECRET]: [CORE_MOUNT],
-      [RUNNING_EXPORT]: [LONG_MOUNT],
-      [BUILDING_ONBOARDING]: [CONSOLE_MOUNT],
-      [RUNNING_CHECKOUT_RETRY]: [LONG_MOUNT],
+      [BUILDING_RATE_LIMIT]: [RATE_LIMIT_MOUNT],
+      [BUILDING_SECRET]: [SECRET_MOUNT],
+      [RUNNING_EXPORT]: [STREAM_MOUNT],
+      [BUILDING_ONBOARDING]: [NOTICE_MOUNT],
+      [RUNNING_CHECKOUT_RETRY]: [NIGHTLY_MOUNT],
       [ATTENTION_BACKOFF]: [CONSOLE_MOUNT],
-      [ATTENTION_ERROR]: [LONG_MOUNT],
-      [REVIEW_PAGINATION]: [CORE_MOUNT, LONG_MOUNT],
+      [ATTENTION_ERROR]: [ROUNDING_MOUNT],
+      [REVIEW_PAGINATION]: [CORE_MOUNT, RETRY_STATE_MOUNT],
       [REVIEW_RECONCILIATION]: [LONG_MOUNT],
-      [DONE_LOCKFILE]: [CORE_MOUNT],
-      [DONE_CRON]: [CONSOLE_MOUNT],
-      [ARCHIVED_MACROS]: [CORE_MOUNT],
-      [ARCHIVED_FLAKY_TEST]: [LONG_MOUNT],
+      [DONE_LOCKFILE]: [LOCKFILE_MOUNT],
+      [DONE_CRON]: [CRON_MOUNT],
+      [ARCHIVED_MACROS]: [MACROS_MOUNT],
+      [ARCHIVED_FLAKY_TEST]: [FLAKY_MOUNT],
     },
+    mountGithub: mountGithubOf({ prs: MOUNT_PRS }),
     sessionGithub: {
       [BUILDING_RATE_LIMIT]: githubEntry(null),
       [BUILDING_SECRET]: githubEntry(null),

@@ -15,7 +15,6 @@ import { planPartDrawerRegistration } from '../../features/plans/planPartDrawerR
 import { terminalDrawerRegistration } from '../../features/terminal/terminalDrawerRegistration';
 import { pullRequestDrawerRegistration } from './PullRequestDock/pullRequestDrawerRegistration';
 import { askDrawerRegistration } from '../../features/session/ask/askDrawerRegistration';
-import { scriptsDrawerRegistration } from '../../features/scripts/scriptsDrawerRegistration';
 
 const IdentifierPeekSource = lazyNamed({
   load: () => import('./IdentifierPeekSource'),
@@ -42,7 +41,6 @@ type RegisteredDrawer = Extract<
       | 'monitoring'
       | 'plan-part'
       | 'pull-request'
-      | 'scripts'
       | 'terminal';
   }
 >;
@@ -103,8 +101,6 @@ export const renderRegisteredDrawer = ({
       return planPartDrawerRegistration.render({ drawer, closeDrawer, openDrawer });
     case 'pull-request':
       return pullRequestDrawerRegistration.render({ drawer, closeDrawer, openDrawer });
-    case 'scripts':
-      return scriptsDrawerRegistration.render({ drawer, closeDrawer, openDrawer });
     case 'terminal':
       return terminalDrawerRegistration.render({ drawer, closeDrawer, openDrawer });
     default: {

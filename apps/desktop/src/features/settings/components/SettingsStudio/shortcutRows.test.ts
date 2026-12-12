@@ -1,128 +1,123 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { SHORTCUTS } from '../../../../shared/keyboard/registry';
-import { SHORTCUT_COLUMNS, groupWhere, shortcutRows, shortcutRowsMatching } from './shortcutRows';
+import type { ShortcutEntry, ShortcutId } from '../../../../shared/keyboard/registry';
+import { SHORTCUT_DOMAINS } from './shortcutDomains';
+import {
+  SHORTCUT_COLUMNS,
+  shortcutDomainRows,
+  shortcutRows,
+  shortcutRowsMatching,
+} from './shortcutRows';
+
+type IdParams = {
+  readonly id: ShortcutId;
+};
+
+const familyOf = ({ id }: IdParams): string | undefined => {
+  const entry: ShortcutEntry = SHORTCUTS[id];
+  return entry.family;
+};
+
+const familyIdsOf = ({ id }: IdParams): ReadonlyArray<string> =>
+  Object.entries(SHORTCUTS)
+    .filter(([, entry]: [string, ShortcutEntry]) => entry.family === familyOf({ id }))
+    .map(([key]) => key);
 
 type QueryParams = {
   readonly query: string;
 };
 
 describe('shortcutRows', () => {
-  it('folds the nine workspace digits into one row after the switcher', () => {
-    expect(shortcutRows({ group: 'workspaces' })).toEqual([
-      {
-        key: 'workspace.switcher',
-        label: 'Switch workspace',
-        first: 'workspace.switcher',
-        last: 'workspace.switcher',
-        where: 'With a workspace open',
-      },
-      {
-        key: 'workspace-digit',
-        label: 'Go to workspace 1 to 9',
-        first: 'workspace.1',
-        last: 'workspace.9',
-        where: null,
-      },
-      {
-        key: 'home.newWorkspace',
-        label: 'New workspace',
-        first: 'home.newWorkspace',
-        last: 'home.newWorkspace',
-        where: 'On Workspaces, where no workspace is open',
-      },
-    ]);
+  it('folds the nine workspace digits into one row', () => {
+    const rows = shortcutDomainRows({ domain: 'everywhere' });
+    const row = rows.find((entry) => entry.key === 'workspace-digit');
+
+    expect(row?.first).toBe('workspace.1');
+    expect(row?.last).toBe('workspace.9');
+    expect(row?.label).toBe('Go to workspace 1 to 9');
   });
 
-  it('keeps the pull request digit and leaves the provider lists without a key', () => {
-    const labels = shortcutRows({ group: 'views' }).map((row) => row.label);
-
-    expect(labels).toContain('Pull request');
-    expect(labels).not.toContain('Linear');
-    expect(labels).not.toContain('Slack threads');
-  });
-
-  it('lists the diff keys under their own group', () => {
-    expect(shortcutRows({ group: 'diff' }).map((row) => row.first)).toEqual([
-      'diff.fileDown',
-      'diff.fileUp',
-      'diff.closeFolder',
-      'diff.openFolder',
-      'diff.markViewed',
-      'diff.nextUnviewed',
-      'diff.focusTree',
-      'diff.focusFilter',
-    ]);
-  });
-
-  it('puts the list keys on their own group with one shared place', () => {
-    expect(shortcutRows({ group: 'lists' }).map((row) => row.first)).toEqual([
-      'list.next',
-      'list.previous',
-      'list.open',
-      'list.openInTool',
-      'list.reply',
-      'list.star',
-      'list.dismiss',
-      'list.search',
-    ]);
-    expect(groupWhere({ group: 'lists' })).toBe('In the Tasks and Notifications lists');
-  });
-
-  it('lists the selection keys under their own group with one shared place', () => {
-    expect(shortcutRows({ group: 'selection' }).map((row) => row.first)).toEqual([
-      'selection.toggle',
-      'selection.all',
-      'selection.clear',
-      'selection.delete',
-    ]);
-    expect(groupWhere({ group: 'selection' })).toBe('In a list with checkboxes');
-  });
-
-  it('says where a conditional key works, on its row', () => {
-    const rows = shortcutRows({ group: 'session' });
-
-    expect(rows.find((row) => row.first === 'terminal.newTab')?.where).toBe('In the terminal');
-    expect(rows.find((row) => row.first === 'session.model')?.where).toBe(
-      'Where a chat composer is open',
+  it('lists the nine places one by one under Go to a page', () => {
+    expect(shortcutDomainRows({ domain: 'pages' }).map((row) => row.first)).toEqual(
+      Object.keys(SHORTCUTS).filter((id) => id.startsWith('place.')),
     );
-    expect(rows.find((row) => row.first === 'session.archive')?.where).toBeNull();
-    expect(groupWhere({ group: 'session' })).toBeNull();
   });
 
-  it('narrows a group to the rows whose label, place or keys match the query', () => {
+  it('keeps the list keys with the selection and calendar keys', () => {
+    const ids = shortcutDomainRows({ domain: 'lists' }).map((row) => row.first);
+
+    expect(ids).toEqual(expect.arrayContaining(['list.next', 'selection.all', 'calendar.today']));
+  });
+
+  it('puts the diff keys with the review keys', () => {
+    const ids = shortcutDomainRows({ domain: 'review' }).map((row) => row.first);
+
+    expect(ids).toEqual(expect.arrayContaining(['review.next', 'diff.fileDown']));
+  });
+
+  it('keeps quiet when the same keys act in another place, like a new chat in the chat', () => {
+    const row = shortcutDomainRows({ domain: 'sessions' }).find(
+      (entry) => entry.first === 'session.new' || entry.first === 'overview.newHere',
+    );
+
+    expect(row?.also).toEqual([]);
+  });
+
+  it('keeps quiet on the terminal tab digits, which only act inside the terminal', () => {
+    const row = shortcutDomainRows({ domain: 'terminal' }).find(
+      (entry) => entry.key === 'terminal-tab-digit',
+    );
+
+    expect(row?.also).toEqual([]);
+  });
+
+  it('files the keys that work from anywhere under Everywhere, not under the terminal', () => {
+    const firstOf = ({ domain }: { readonly domain: 'everywhere' | 'terminal' }) =>
+      shortcutDomainRows({ domain }).map((row) => row.first);
+
+    expect(firstOf({ domain: 'everywhere' })).toEqual(
+      expect.arrayContaining(['terminal.run', 'terminal.studio']),
+    );
+    expect(firstOf({ domain: 'terminal' })).not.toContain('terminal.run');
+    expect(firstOf({ domain: 'terminal' })).not.toContain('terminal.studio');
+  });
+
+  it('leaves a combo nobody else uses without an also line', () => {
+    const row = shortcutDomainRows({ domain: 'everywhere' }).find(
+      (entry) => entry.first === 'palette.open',
+    );
+
+    expect(row?.also).toEqual([]);
+  });
+
+  it('narrows a domain to the rows whose label or keys match the query', () => {
     const idsOf = ({ query }: QueryParams): ReadonlyArray<string> =>
-      shortcutRowsMatching({ group: 'session', query }).map((row) => row.first);
+      shortcutRowsMatching({ domain: 'sessions', query }).map((row) => row.first);
 
     expect(idsOf({ query: 'archive' })).toEqual(['session.archive']);
     expect(idsOf({ query: '  ' })).toEqual(
-      shortcutRows({ group: 'session' }).map((row) => row.first),
+      shortcutDomainRows({ domain: 'sessions' }).map((row) => row.first),
     );
-    expect(idsOf({ query: 'composer' })).toContain('session.model');
     expect(idsOf({ query: 'nothing like this' })).toEqual([]);
   });
 
-  it('lays every group out exactly once across the columns', () => {
-    const groups = SHORTCUT_COLUMNS.flat();
-    const registered = new Set(Object.values(SHORTCUTS).map((entry) => entry.group));
+  it('lays every domain out exactly once across the columns', () => {
+    const domains = SHORTCUT_COLUMNS.flat();
 
-    expect(new Set(groups).size).toBe(groups.length);
-    expect(new Set(groups)).toEqual(registered);
+    expect(new Set(domains).size).toBe(domains.length);
+    expect(new Set(domains)).toEqual(new Set(SHORTCUT_DOMAINS.map((entry) => entry.domain)));
   });
 
-  it('shows the Terminal key on one row of its own', () => {
-    const terminalRows = SHORTCUT_COLUMNS.flat()
-      .flatMap((group) => shortcutRows({ group }))
-      .filter((row) => row.label === SHORTCUTS['terminal.studio'].label);
+  it('shows every registry action exactly once', () => {
+    const shown = SHORTCUT_DOMAINS.flatMap(({ domain }) => shortcutDomainRows({ domain })).flatMap(
+      (row) => (row.first === row.last ? [row.first] : familyIdsOf({ id: row.first })),
+    );
 
-    expect(terminalRows.map((row) => row.first)).toEqual(['terminal.studio']);
+    expect([...shown].sort()).toEqual([...Object.keys(SHORTCUTS)].sort());
   });
 
-  it('shows the nine place chords as one row in Navigate', () => {
-    const row = shortcutRows({ group: 'navigate' }).find((entry) => entry.key === 'place-digit');
-
-    expect(row?.first).toBe('place.1');
-    expect(row?.last).toBe('place.9');
-    expect(row?.label).toBe('Go to place 1 to 9, in rail order');
+  it('still lists a group by its own keys for the guide', () => {
+    expect(shortcutRows({ group: 'lists' }).map((row) => row.first)).toContain('list.next');
   });
 });

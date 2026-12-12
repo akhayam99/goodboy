@@ -75,10 +75,9 @@ describe('the story direction scene as the hints see it', () => {
   it('holds the question tile with its recommended option and its Answer button', async () => {
     await mount({ Scene: StoryDirectionScene });
     await waitFor(
-      () => expect(document.querySelector(selectorOf({ id: 'story-choose' }))).not.toBeNull(),
+      () => expect(document.querySelector(selectorOf({ id: 'story-answer' }))).not.toBeNull(),
       WAIT,
     );
-    expect(document.querySelector(selectorOf({ id: 'story-answer' }))).not.toBeNull();
     expect(
       document.querySelector('[data-needs-you-rows] [data-needs-you-question]'),
     ).not.toBeNull();

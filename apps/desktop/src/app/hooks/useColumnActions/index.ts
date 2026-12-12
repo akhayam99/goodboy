@@ -18,7 +18,6 @@ export const useColumnActions = ({
   openImpact,
   openSettings,
   openChangelog,
-  openGuide,
 }: Params): ColumnActions =>
   useMemo(
     () => ({
@@ -33,7 +32,6 @@ export const useColumnActions = ({
       openImpact,
       openSettings,
       openChangelog,
-      openGuide,
     }),
     [
       openBoard,
@@ -44,6 +42,5 @@ export const useColumnActions = ({
       openImpact,
       openSettings,
       openChangelog,
-      openGuide,
     ],
   );

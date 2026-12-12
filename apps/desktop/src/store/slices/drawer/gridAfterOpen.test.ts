@@ -1,5 +1,5 @@
 import { brandId } from '@goodboy/types';
-import type { AgentId, SessionId } from '@goodboy/types';
+import type { AgentId, MountId, SessionId } from '@goodboy/types';
 import { describe, expect, it } from 'vitest';
 import type { TerminalTabId } from '../../../shared/types/terminal';
 import { gridAfterOpen } from './gridAfterOpen';
@@ -16,7 +16,11 @@ const TERMINAL: OpenDrawer = {
 
 const BROWSER: OpenDrawer = { kind: 'browser', sessionId: null, payload: null };
 
-const SCRIPTS: OpenDrawer = { kind: 'scripts', sessionId: SESSION_ID, payload: null };
+const SCRIPTS: OpenDrawer = {
+  kind: 'pull-request',
+  sessionId: SESSION_ID,
+  payload: { mountId: brandId<MountId>({ value: 'mount-1' }) },
+};
 
 const MONITORING: OpenDrawer = { kind: 'monitoring', sessionId: null, payload: null };
 
@@ -47,13 +51,13 @@ describe('the natural place of each kind', () => {
   it('stacks the row kinds in one tool column', () => {
     const grid = opened({ entries: [SCRIPTS, MONITORING] });
 
-    expect(kindsOf({ grid })).toEqual([['scripts', 'monitoring']]);
+    expect(kindsOf({ grid })).toEqual([['pull-request', 'monitoring']]);
   });
 
   it('keeps the tool column beside the Terminal, and the Browser takes a column of its own', () => {
     const grid = opened({ entries: [SCRIPTS, TERMINAL, MONITORING, BROWSER] });
 
-    expect(kindsOf({ grid })).toEqual([['scripts', 'monitoring'], ['terminal'], ['browser']]);
+    expect(kindsOf({ grid })).toEqual([['pull-request', 'monitoring'], ['terminal'], ['browser']]);
   });
 
   it('holds all five tools in four columns', () => {
@@ -62,10 +66,10 @@ describe('the natural place of each kind', () => {
     expect(kindsOf({ grid })).toEqual([
       ['terminal'],
       ['browser'],
-      ['scripts', 'monitoring'],
+      ['pull-request', 'monitoring'],
       ['ask'],
     ]);
-    expect(grid.used).toEqual(['terminal', 'browser', 'scripts', 'monitoring', 'ask']);
+    expect(grid.used).toEqual(['terminal', 'browser', 'pull-request', 'monitoring', 'ask']);
   });
 
   it('keeps a row kind off a column that holds a Terminal or a Browser while a column is free', () => {
@@ -80,7 +84,7 @@ describe('the natural place of each kind', () => {
     expect(kindsOf({ grid })).toEqual([
       ['browser'],
       ['terminal'],
-      ['scripts', 'monitoring'],
+      ['pull-request', 'monitoring'],
       ['ask', 'conversation'],
     ]);
   });
@@ -97,13 +101,13 @@ describe('the dock grid', () => {
   it('opens a row kind in its own column while a column is free', () => {
     const grid = opened({ entries: [TERMINAL, BROWSER, SCRIPTS] });
 
-    expect(kindsOf({ grid })).toEqual([['terminal'], ['browser'], ['scripts']]);
+    expect(kindsOf({ grid })).toEqual([['terminal'], ['browser'], ['pull-request']]);
   });
 
   it('opens the next row kind under the one before it', () => {
     const grid = opened({ entries: [BROWSER, TERMINAL, SCRIPTS, MONITORING] });
 
-    expect(kindsOf({ grid })).toEqual([['browser'], ['terminal'], ['scripts', 'monitoring']]);
+    expect(kindsOf({ grid })).toEqual([['browser'], ['terminal'], ['pull-request', 'monitoring']]);
   });
 
   const FULL: ReadonlyArray<OpenDrawer> = [
@@ -169,7 +173,7 @@ describe('the dock grid', () => {
       kinds: ['browser'],
     });
 
-    expect(kindsOf({ grid })).toEqual([['terminal'], ['scripts']]);
-    expect(grid.used).toEqual(['terminal', 'scripts']);
+    expect(kindsOf({ grid })).toEqual([['terminal'], ['pull-request']]);
+    expect(grid.used).toEqual(['terminal', 'pull-request']);
   });
 });

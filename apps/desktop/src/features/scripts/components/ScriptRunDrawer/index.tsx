@@ -1,6 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { Square, SquareTerminal } from '@goodboy/ui/icons';
-import { Button, DrawerFrame, ICON_SIZE, type DrawerBack } from '@goodboy/ui';
+import { Button, DrawerFrame, ICON_SIZE } from '@goodboy/ui';
 import type { MountId, SessionId } from '@goodboy/types';
 
 import { useAppStore } from '../../../../store';
@@ -25,11 +25,10 @@ type Props = {
   readonly sessionId: SessionId;
   readonly scriptKey: string;
   readonly mountId: MountId | null;
-  readonly back?: DrawerBack;
   readonly onClose: () => void;
 };
 
-export const ScriptRunDrawer = ({ sessionId, scriptKey, mountId, back, onClose }: Props) => {
+export const ScriptRunDrawer = ({ sessionId, scriptKey, mountId, onClose }: Props) => {
   const workspaceId = useAppStore(
     (state) => sessionById(state.sessions, sessionId)?.workspaceId ?? null,
   );
@@ -128,7 +127,6 @@ export const ScriptRunDrawer = ({ sessionId, scriptKey, mountId, back, onClose }
       icon={SquareTerminal}
       iconClassName="text-faint-foreground"
       action={action}
-      {...(back !== undefined && { back })}
       onClose={onClose}
     >
       <div className="flex h-full min-h-0 flex-col gap-tight">

@@ -3,7 +3,6 @@ import {
   type Agent,
   type AgentId,
   type IsoDateTime,
-  type MountId,
   type OpenQuestion,
   type OpenQuestionId,
   type Project,
@@ -14,6 +13,7 @@ import {
   type SessionProjectMount,
   type TurnEvent,
 } from '@goodboy/types';
+import { useOpenQuestions } from '../../../../../features/context/components/QuestionsTab/useOpenQuestions';
 import { agentPlace, sessionPlace, useAppStore } from '../../../../../store';
 import { nowIso } from '../../../../../store/slices/project-mounts/nowIso';
 import { castAutoScene } from '../../demo/director/castAutoScene';
@@ -22,6 +22,7 @@ import { writeInboxFilters } from '../../../../../features/inbox/kindFilterStora
 import { writeTaskListView } from '../../../../../features/inbox/taskListViewStorage';
 import { storyBindingsOf } from './storyBindings';
 import { storyKnownTaskKeys } from './storyTasks';
+import { storyMountIdOf } from './storyMountIdOf';
 import { seedActivityRunScene } from '../activityRunSeed';
 import {
   AUTO_PLAN_ID,
@@ -78,7 +79,7 @@ type MountParams = {
 };
 
 const mountOf = ({ project, branch }: MountParams): SessionProjectMount => ({
-  mountId: brandId<MountId>({ value: `demo-story-mount-${project.name}` }),
+  mountId: storyMountIdOf({ name: project.name }),
   projectId: project.id,
   mountName: project.name,
   worktreePath: `${project.rootPath}-${branch.split('/').at(-1) ?? 'work'}`,
@@ -230,6 +231,7 @@ const seedSession = ({
             ? scene.view.delegations.map((delegation) => ({
                 ...delegation,
                 state: 'paused' as const,
+                createdAt: Date.parse(at) + 1,
               }))
             : [],
           artifacts: [],
@@ -271,7 +273,12 @@ const seedSession = ({
   return session;
 };
 
+export const pickStoryAnswer = (): void => {
+  useOpenQuestions.getState().toggleSuggestion(QUESTION_ID, STORY_QUESTION.recommended, 'one');
+};
+
 export const seedStoryAsking = (): Session | null => {
+  pickStoryAnswer();
   const at = nowIso({});
   const scene = castAutoScene({ scene: autoSceneOf({ state: 'delegating' }) });
   return seedSession({

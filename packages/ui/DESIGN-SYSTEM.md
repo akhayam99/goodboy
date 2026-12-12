@@ -817,7 +817,7 @@ The label tooltip is `FLOATING_SURFACE` with the `md` radius and a soft border: 
 
 **Git and review cards.** A check row opens a card with its name, the result as the state and the time it took, and a footnote that says where the click leads (the log, the checks page or the Debugger); it never shows the address. A history mark that takes in, folds into or renames a commit opens a card with a row per taken commit, or the new name, and the plain reason in the footnote; a mark with no extra fact stays a one line label. The plan line's conflict mark opens a row per conflicting file when there are two or more, and no tooltip for one file because the line already names it. A diff file header shows the file name as the title with its status, folder and rename source as rows, and an artifact state badge shows its label, the detail as the state and the reason in the footnote. A footnote wraps onto a second line instead of cutting. Each builds its `FactCardSpec` in a pure function next to the component (`checkCardOf`, `historyMarkCardOf`, `conflictCardOf`, `fileCardOf`, `artifactStateCardOf`).
 
-**Rail, chat and session cards.** The routing label and the routing model block open a Routing card with Provider, Model, Effort and, when the run left the plan, the plan sentence in the footnote; `routingLabelModel` returns that `card` and no joined `tooltip` string. A pinned session in the icon rail opens the real session hover card after a 500 ms rest, in its facts-only form. A chat's session mark lists one row per linked session with its stage (`chatSessionCardOf`). The Ask answer footer opens a card with Cost and Read (`askReplyDetail` returns rows, and no card when it has none). A running service's CPU and memory are two rows (`serviceUsageCardOf`). The work time cell gets Running, Active, Usually or Most finish within, a Cost row and the basis in the footnote, with "Longer than usual" as the state; `WorkTime` carries `facts` and `footnote` beside the `detail` sentence other chips read. The timeline clock opens Started and Finished rows (`clockSpanCardOf`) and keeps the one line "At 09:00" label for rows that are neither an agent nor a run.
+**Rail, chat and session cards.** The routing label and the routing model block open a Routing card with Provider, Model, Effort and, when the run left the plan, the plan sentence in the footnote; `routingLabelModel` returns that `card` and no joined `tooltip` string. A pinned session in the icon rail opens the real session hover card after a 500 ms rest, in its facts-only form. A chat's session mark lists one row per linked session with its stage (`chatSessionCardOf`). The Ask answer footer opens a card with Cost and Read (`askReplyDetail` returns rows, and no card when it has none). The work time cell gets Running, Active, Usually or Most finish within, a Cost row and the basis in the footnote, with "Longer than usual" as the state; `WorkTime` carries `facts` and `footnote` beside the `detail` sentence other chips read. The timeline clock opens Started and Finished rows (`clockSpanCardOf`) and keeps the one line "At 09:00" label for rows that are neither an agent nor a run.
 
 **Tooltip kinds guard.** `tooltip-kinds` counts, per file, a `Tooltip` or `OptionalTooltip` whose `content` is JSX (inline or a variable declared in the file), a `content` that joins facts (`·`, `joinFacts(`, `.join(`), a `content` that greys its text (`text-faint-foreground`, `text-muted-foreground`), and `variant="card"`. It is a plain ban with no baseline: any count fails the test, with the kind to use in the message. A `Tooltip` has no `variant`, so a hand built card has no primitive to hide in. Two facts on one label go on two lines (`\n`, the label keeps line breaks) or into a `FactCard`. `floating-surface-is-one-constant` covers the label `Tooltip` and `FactCard` too: both paint `FLOATING_SURFACE` and neither sets a `bg-floating` fill (the `FactCard` parts set no fill or shadow at all).
 
@@ -1059,16 +1059,28 @@ size and is not an icon here. A row, one line or a menu row, is 24, 28, 32, 36,
 (`ROW_INTERACTIVE`). `row-heights-on-the-scale.test.ts` fails on a height between
 22 and 48px that is not on that list.
 
+### Ring
+
+`Ring` (`packages/ui/src/components/Ring.tsx`) is the one progress ring: a track
+and a clockwise arc from the top around the children it receives, 24px by
+default and any `size` for a bigger mark. It has three modes. A `fraction` from
+0 to 1 draws a determinate arc that eases with `--duration-base` and
+`--ease-enter`. `isIndeterminate` draws a quarter arc that turns once per
+`--loop-spin` and stays still under reduced motion. A null `fraction` draws the
+track alone. The `tone` is neutral, warning or danger. A feature never draws its
+own ring: the usage gauge, the agent nodes of the agents card and the trace use
+this one.
+
 ### Usage gauge
 
 `UsageGauge` (`packages/ui/src/components/UsageGauge.tsx`) is the one reading of
-how much of a provider window is used: a 16px ring filled clockwise from the top
-and one `text-chip` number, with the provider name from the `chrome-wide` tier
-of the top bar. The ring and the number stay neutral, turn warning from 80% (the
-`LIMITS_WARNING_FRACTION` of Impact) and danger when the provider is out. The
-caller passes the share, the tone, the name, the number and a label (`role="img"`,
-the tooltip); the arc eases with `--duration-base` and `--ease-enter`, and a
-caller never adds its own transition. A feature never draws its own ring.
+how much of a provider window is used: a `Ring` around the logo it receives as
+children, with no text. The ring stays neutral,
+turns warning from 80% (the `LIMITS_WARNING_FRACTION` of Impact) and danger when
+the provider is out, drawn as a full ring. A null share draws an empty neutral
+ring. The caller passes the share, the tone and a label (`role="img"`, the
+tooltip); the arc's easing belongs to `Ring`, and a caller
+never adds its own transition. A feature never draws its own ring.
 
 ## Gap scale
 

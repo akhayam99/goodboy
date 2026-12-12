@@ -1,5 +1,5 @@
 import { FOCUS_RING, cn } from '@goodboy/ui';
-import type { GuideChapter } from '../guideChapters';
+import type { GuideChapter } from '../../../guide/guideChapters';
 
 type Props = {
   readonly previous: GuideChapter | null;

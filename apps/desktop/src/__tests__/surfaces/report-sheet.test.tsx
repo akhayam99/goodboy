@@ -101,23 +101,7 @@ import { ReportSheetHost } from '../../features/bug-report/components/ReportShee
 import { useMenuCommands } from '../../app/hooks/useMenuCommands';
 import { openReportSheet } from '../../features/bug-report/openReportSheet';
 import { LastCrashBridge } from '../../features/bug-report/components/LastCrashBridge';
-import { ProfileRow } from '../../app/components/ShellLeft/ProfileRow';
-import type { ColumnActions } from '../../app/components/ShellLeft/columnDoors';
-
-const helpActions = (): ColumnActions => ({
-  openHome: vi.fn(),
-  openBoard: vi.fn(),
-  openInbox: vi.fn(),
-  openChat: vi.fn(),
-  openWorkflows: vi.fn(),
-  openNewChat: vi.fn(),
-  openCalendar: vi.fn(),
-  openConnections: vi.fn(),
-  openImpact: vi.fn(),
-  openSettings: vi.fn(),
-  openChangelog: vi.fn(),
-  openGuide: vi.fn(),
-});
+import { HelpFoot } from '../../features/help/HelpPanel/HelpFoot';
 
 const MAC_AGENT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15';
 
@@ -211,12 +195,11 @@ describe('report sheet on the real store', () => {
   it('opens beside the bug icon when the icon is on screen, centred otherwise', async () => {
     const { unmount } = render(
       <ToastProvider>
-        <ProfileRow actions={helpActions()} />
+        <HelpFoot chapterId="overview" />
         <ReportSheetHost />
       </ToastProvider>,
     );
-    fireEvent.click(screen.getByRole('button', { name: 'Set name' }));
-    fireEvent.click(screen.getByRole('menuitem', { name: /Report a bug/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Report a bug/ }));
     const beside = await screen.findByRole('dialog', { name: 'Report a bug' });
     expect(beside.closest('[data-report-placement]')?.getAttribute('data-report-placement')).toBe(
       'beside-trigger',

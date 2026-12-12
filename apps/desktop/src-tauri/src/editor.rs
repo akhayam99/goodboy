@@ -11,6 +11,13 @@ const KNOWN_EDITORS: &[(&str, &str)] = &[
     ("cursor", "Cursor"),
     ("webstorm", "WebStorm"),
     ("idea", "IntelliJ IDEA"),
+    ("pycharm", "PyCharm"),
+    ("goland", "GoLand"),
+    ("rustrover", "RustRover"),
+    ("phpstorm", "PhpStorm"),
+    ("rider", "Rider"),
+    ("clion", "CLion"),
+    ("rubymine", "RubyMine"),
     ("zed", "Zed"),
     ("subl", "Sublime Text"),
     ("vim", "Vim"),
@@ -133,6 +140,13 @@ const EDITOR_LINE_STYLES: &[(&str, LineStyle)] = &[
     ("subl", LineStyle::ColonSuffix),
     ("webstorm", LineStyle::LineFlag),
     ("idea", LineStyle::LineFlag),
+    ("pycharm", LineStyle::LineFlag),
+    ("goland", LineStyle::LineFlag),
+    ("rustrover", LineStyle::LineFlag),
+    ("phpstorm", LineStyle::LineFlag),
+    ("rider", LineStyle::LineFlag),
+    ("clion", LineStyle::LineFlag),
+    ("rubymine", LineStyle::LineFlag),
     ("vim", LineStyle::PathOnly),
     ("nvim", LineStyle::PathOnly),
 ];
@@ -813,7 +827,17 @@ mod tests {
 
     #[test]
     fn a_jetbrains_editor_takes_line_and_column_flags() {
-        for binary in ["webstorm", "idea"] {
+        for binary in [
+            "webstorm",
+            "idea",
+            "pycharm",
+            "goland",
+            "rustrover",
+            "phpstorm",
+            "rider",
+            "clion",
+            "rubymine",
+        ] {
             assert_eq!(
                 file_args(binary, ROOT, FILE, Some(42), Some(13)),
                 vec!["--line", "42", "--column", "13", FILE]

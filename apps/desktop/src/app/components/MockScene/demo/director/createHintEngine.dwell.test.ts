@@ -142,40 +142,6 @@ describe('the hint engine dwell', () => {
     engine.dispose();
   });
 
-  it('lights the result the last step opened together with the next control', async () => {
-    const { engine, last } = start();
-    await elapse({ ms: 40 });
-    visitorClick({ selector: '#first' });
-    openPopover();
-    await elapse({ ms: 1200 });
-    const report = last();
-    expect(report).toMatchObject({ hintId: 'second' });
-    const focus = report?.type === 'anchor' ? report.focus : null;
-    expect(focus?.x).toBeLessThanOrEqual(POPOVER.x);
-    expect(focus?.y).toBeLessThanOrEqual(POPOVER.y);
-    expect((focus?.x ?? 0) + (focus?.width ?? 0)).toBeGreaterThanOrEqual(POPOVER.right);
-    expect((focus?.y ?? 0) + (focus?.height ?? 0)).toBeGreaterThanOrEqual(POPOVER.bottom);
-    engine.dispose();
-  });
-
-  it('lights a popover whose portal wrapper has no height of its own', async () => {
-    const { engine, last } = start();
-    await elapse({ ms: 40 });
-    visitorClick({ selector: '#first' });
-    const wrapper = document.createElement('div');
-    wrapper.id = 'wrapper';
-    const popover = document.createElement('div');
-    popover.id = 'popover';
-    wrapper.append(popover);
-    document.body.append(wrapper);
-    await elapse({ ms: 3200 });
-    const report = last();
-    const focus = report?.type === 'anchor' ? report.focus : null;
-    expect(report).toMatchObject({ hintId: 'second' });
-    expect(focus?.width).toBeGreaterThanOrEqual(POPOVER.right - CONTROL.x);
-    engine.dispose();
-  });
-
   it('keeps the next hint lit while the pointer rests on the result', async () => {
     const { engine, last } = start();
     await elapse({ ms: 40 });
