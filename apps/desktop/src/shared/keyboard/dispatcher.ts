@@ -28,7 +28,18 @@ type MatchParams = {
   readonly entry: ShortcutEntry;
 };
 
+type EntryParams = {
+  readonly entry: ShortcutEntry;
+};
+
+const isDefaultCombo = ({ entry }: EntryParams): boolean =>
+  platformCombo({ entry }) ===
+  (currentPlatform() === 'darwin' ? entry.combo : (entry.offMacCombo ?? entry.combo));
+
 export const eventMatches = ({ event, entry }: MatchParams): boolean => {
+  if (entry.key !== undefined && isDefaultCombo({ entry }) && event.key.length === 1) {
+    return event.key === entry.key && !event.metaKey && !event.ctrlKey && !event.altKey;
+  }
   const parsed = parseCombo(platformCombo({ entry }));
   const onMac = currentPlatform() === 'darwin';
   const wantsMeta = onMac ? parsed.meta : false;

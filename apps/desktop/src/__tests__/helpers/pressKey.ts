@@ -1,6 +1,11 @@
 import { fireEvent } from '@testing-library/react';
 import { currentPlatform } from '../../shared/platform';
-import { SHORTCUTS, platformCombo, type ShortcutId } from '../../shared/keyboard/registry';
+import {
+  SHORTCUTS,
+  platformCombo,
+  type ShortcutEntry,
+  type ShortcutId,
+} from '../../shared/keyboard/registry';
 
 const KEY_OF_CODE: Readonly<Record<string, string>> = {
   Enter: 'Enter',
@@ -78,8 +83,11 @@ export const pressShortcut = ({ id, target }: PressShortcutParams): KeyboardEven
   const parts = combo.split('+');
   const onMac = currentPlatform() === 'darwin';
   const wantsMod = parts.includes('cmd');
+  const entry: ShortcutEntry = SHORTCUTS[id];
+  const typed = entry.key;
   return pressKey({
     code: parts[parts.length - 1] ?? '',
+    ...(typed !== undefined && { key: typed }),
     meta: onMac && wantsMod,
     ctrl: parts.includes('ctrl') || (!onMac && wantsMod),
     shift: parts.includes('shift'),

@@ -35,6 +35,7 @@ export type ShortcutEntry = {
   readonly family?: ShortcutFamily;
   readonly scope?: ShortcutScope;
   readonly yieldsToText?: boolean;
+  readonly key?: string;
 };
 
 export const SHORTCUTS = {
@@ -78,6 +79,7 @@ export const SHORTCUTS = {
   },
   'help.toggle': {
     combo: 'shift+Slash',
+    key: '?',
     label: 'Help',
     plane: 'session',
     group: 'general',
