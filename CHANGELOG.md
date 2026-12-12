@@ -14,7 +14,7 @@ onto its own paragraph.
 
 ## Goodboy v0.58.0
 
-Your providers at a glance, a Run menu in every terminal, one place for help, and a calmer demo.
+Your providers at a glance, a Run menu in every terminal, one place for help, clearer agent cards, and a calmer demo.
 
 ### New
 
@@ -39,6 +39,11 @@ Press `?` or the help button for a panel on the right: search the guides, see th
 Add a provider by picking its tile, grouped by kind. Junie, Together AI and other agents and APIs come with their command or address already filled in, and a missing agent shows how to install it and sign in.
 
 ### Improved
+
+#### Agent cards you read at a glance
+<!-- gb area=agents -->
+
+Each agent in the Lead's card sits on its own row with its provider's icon. A ring around the role icon fills as the agent works toward its estimate, and turns amber when it needs you. What it made sits under the agent that made it.
 
 #### A model picker grouped by family
 <!-- gb area=providers -->
