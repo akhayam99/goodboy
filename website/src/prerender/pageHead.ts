@@ -1,4 +1,5 @@
-import { HERO_SOURCE } from '../lib/HERO_SOURCE';
+import { captureSources } from '../lib/captureSources';
+import { HOME_HERO } from '../lib/HOME_HERO';
 import { SITE } from '../lib/site';
 import { escapeHtml } from './escapeHtml';
 import { jsonLd } from './jsonLd';
@@ -9,6 +10,7 @@ import { pageTypeScript } from './pageTypeScript';
 const OG_IMAGE = `${SITE.origin}/og-image.png?v=5`;
 const OG_IMAGE_ALT =
   'The Goodboy card, a free desktop ADE built in public, says Stop re-explaining yourself above the coding agents and tools it works with';
+const HERO_SOURCES = captureSources({ capture: HOME_HERO });
 const AUTHOR = 'Amin Khayam';
 const X_HANDLE = '@GoodboyWorks';
 
@@ -32,7 +34,7 @@ export const pageHead = ({ page }: Params) => {
   return [
     pageTypeScript({ value: pageType({ kind: page.kind }) }),
     page.kind === 'home'
-      ? `<link rel="preload" as="image" href="${HERO_SOURCE.src}" imagesrcset="${HERO_SOURCE.srcSet}" imagesizes="${HERO_SOURCE.sizes}" fetchpriority="high" />`
+      ? `<link rel="preload" as="image" href="${HERO_SOURCES.src}" imagesrcset="${HERO_SOURCES.srcSet}" imagesizes="${HERO_SOURCES.sizes}" fetchpriority="high" />`
       : null,
     `<title>${escapeHtml(page.title)}</title>`,
     named({ key: 'description', value: page.description }),

@@ -1,4 +1,4 @@
-import { STAGE_GRADIENT_TOKEN } from '../constants.mjs';
+import { GRADIENT_TOKENS } from '../constants.mjs';
 
 export const checkEveryPage = ({ fail, probe, rules, viewport, budget }) => {
   const pageCap = budget.heightByViewport?.[viewport.name];
@@ -8,13 +8,9 @@ export const checkEveryPage = ({ fail, probe, rules, viewport, budget }) => {
   if (probe.scrollWidth > probe.clientWidth) {
     fail(`horizontal overflow, ${probe.scrollWidth} px wide in ${probe.clientWidth}`);
   }
-  const pageHeight = probe.height - probe.scrollFilmExtra;
-  if (pageCap !== undefined && pageHeight > pageCap) {
-    fail(`page is ${pageHeight} px tall with each scroll film counted as one screen, the budget is ${pageCap}`);
+  if (pageCap !== undefined && probe.height > pageCap) {
+    fail(`page is ${probe.height} px tall, the budget is ${pageCap}`);
   }
-  probe.scrollFilmStages.forEach((height) =>
-    fail(`a scroll film stage is ${height} px tall, taller than the viewport`),
-  );
   if (viewport.isDesktop === true) {
     rules.sectionHeights
       .filter(
@@ -31,7 +27,7 @@ export const checkEveryPage = ({ fail, probe, rules, viewport, budget }) => {
   }
   probe.shadowed.forEach((name) => fail(`a shadow on ${name}`));
   probe.paintedGradients.forEach((name) =>
-    fail(`a gradient other than ${STAGE_GRADIENT_TOKEN} paints ${name}`),
+    fail(`a gradient other than ${GRADIENT_TOKENS.join(' or ')} paints ${name}`),
   );
   probe.tablists.forEach((tablist) => {
     if (tablist.selected !== 1) {

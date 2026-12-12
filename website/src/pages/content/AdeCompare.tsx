@@ -20,9 +20,9 @@ export const AdeCompare = () => (
           {ADE_GUIDE.compare.rows.map((row) => (
             <tr key={row.label}>
               <th scope="row">{row.label}</th>
-              <td>{row.ide}</td>
-              <td>{row.terminal}</td>
-              <td>{row.ade}</td>
+              <td data-label={ADE_GUIDE.compare.columns[0]}>{row.ide}</td>
+              <td data-label={ADE_GUIDE.compare.columns[1]}>{row.terminal}</td>
+              <td data-label={ADE_GUIDE.compare.columns[2]}>{row.ade}</td>
             </tr>
           ))}
         </tbody>

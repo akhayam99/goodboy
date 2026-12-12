@@ -1,0 +1,12 @@
+.tour {
+  display: grid;
+  gap: 96px;
+  padding-top: 96px;
+}
+
+@media (min-width: 760px) {
+  .tour {
+    gap: 128px;
+    padding-top: 160px;
+  }
+}

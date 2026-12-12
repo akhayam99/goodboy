@@ -10,10 +10,10 @@ import { checkSections } from './checkSections.mjs';
 import { checkTouch } from './checkTouch.mjs';
 
 const PAGE_BUDGETS = {
-  home: { heightByViewport: { desktop: 6000, phone: 7400 }, sectionMaxPx: 1100 },
+  home: { heightByViewport: { desktop: 11000, phone: 9000 }, sectionMaxPx: 1400 },
   features: {
-    heightByViewport: { desktop: 8400, phone: 11500 },
-    clusterMaxByViewport: { desktop: 900, phone: 1300 },
+    heightByViewport: { desktop: 9800, phone: 12500 },
+    clusterMaxByViewport: { desktop: 900, phone: 1400 },
   },
 };
 
@@ -41,7 +41,7 @@ export const checkRun = ({
   checkLinks({ ...shared, clusterIds, isMarketing });
   checkTouch({ ...shared, page, touch, isMarketing });
   if (isMarketing) {
-    checkMarketing(shared);
+    checkMarketing({ ...shared, page });
   }
   if (page === 'features') {
     checkFeatures({ ...shared, budget });

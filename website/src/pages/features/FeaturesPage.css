@@ -1,40 +1,37 @@
 .ftPage {
   display: grid;
   gap: 48px;
-  padding: 80px 0 88px;
+  padding: 56px 0 96px;
 }
 
 .ftHeadLinks {
   gap: 12px 24px;
-  margin-top: 28px;
+  margin-top: 32px;
 }
 
 .ftBody {
   display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: 40px;
-  align-items: start;
+  gap: 48px;
+  min-width: 0;
 }
 
 .ftClusters {
   display: grid;
-  gap: 72px;
+  gap: 96px;
   min-width: 0;
 }
 
-@media (max-width: 900px) {
-  .ftBody {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-  }
-  .ftClusters {
-    gap: 56px;
-  }
-}
-
-@media (max-width: 600px) {
+@media (min-width: 760px) {
   .ftPage {
-    gap: 32px;
-    padding: 56px 0 72px;
+    gap: 64px;
+    padding: 96px 0 160px;
+  }
+
+  .ftBody {
+    gap: 64px;
+  }
+
+  .ftClusters {
+    gap: 160px;
   }
 }

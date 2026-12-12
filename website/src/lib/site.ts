@@ -40,6 +40,7 @@ export const SITE = {
   changelogSource: `${BLOB}/CHANGELOG.md`,
   releaseTag: (version: string) => `${REPO}/releases/tag/v${version}`,
   security: `${BLOB}/SECURITY.md`,
+  license: `${BLOB}/LICENSE.md`,
   privacy: '/privacy',
   cookies: '/cookies',
   controller: { name: 'Amin Khayam', email: 'privacy@goodboy-ai.dev' },

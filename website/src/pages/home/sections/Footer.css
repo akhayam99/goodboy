@@ -100,12 +100,14 @@
 }
 
 .footerLegalLinks a,
+.footerCopy a,
 .footerSocial a {
   color: var(--t3);
   transition: color 0.16s ease-out;
 }
 
 .footerLegalLinks a:hover,
+.footerCopy a:hover,
 .footerSocial a:hover {
   color: var(--t1);
   transition: none;
@@ -128,6 +130,11 @@
   .footerColumn a,
   .footerLegalLinks a {
     display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .footerCopy a {
+    display: inline-flex;
     align-items: center;
     min-height: 44px;
   }

@@ -1,0 +1,75 @@
+.contentPage,
+.featuresPage {
+  --link-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E");
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.contentPage .display,
+.featuresPage .display {
+  max-width: 820px;
+  font: 500 40px/44px var(--display);
+  letter-spacing: -0.03em;
+}
+
+.contentPage .statement .eyebrow,
+.featuresPage .statement .eyebrow {
+  margin-bottom: 16px;
+}
+
+.contentPage .statement .lead,
+.featuresPage .statement .lead {
+  max-width: 600px;
+  margin-top: 16px;
+  font: 400 18px/28px var(--sans);
+  letter-spacing: 0;
+}
+
+.contentPage .refLink,
+.featuresPage .refLink,
+.prose .guideLinks a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 500 15px/20px var(--sans);
+  letter-spacing: 0;
+  color: var(--t2);
+  text-decoration: none;
+  transition: color 0.16s;
+}
+
+.contentPage .refLink::after,
+.featuresPage .refLink::after,
+.prose .guideLinks a::after {
+  content: '';
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  -webkit-mask: var(--link-arrow) center / contain no-repeat;
+  mask: var(--link-arrow) center / contain no-repeat;
+  transition: transform 0.2s var(--ease-out);
+}
+
+.contentPage .refLink:hover,
+.featuresPage .refLink:hover,
+.prose .guideLinks a:hover {
+  color: var(--t1);
+}
+
+.contentPage .refLink:hover::after,
+.featuresPage .refLink:hover::after,
+.prose .guideLinks a:hover::after {
+  transform: translateX(3px);
+}
+
+@media (min-width: 760px) {
+  .contentPage .display,
+  .featuresPage .display {
+    font: 500 56px/60px var(--display);
+  }
+
+  .contentPage .statement .lead,
+  .featuresPage .statement .lead {
+    font: 400 20px/30px var(--sans);
+  }
+}

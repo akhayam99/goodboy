@@ -11,6 +11,7 @@ import { StorageMock } from '../../mocks/StorageMock';
 import { TwoWaysBars } from '../../mocks/TwoWaysBars';
 import { WorkflowRunMock } from '../../mocks/WorkflowRunMock';
 import { SITE } from '../../lib/site';
+import { splitLead } from '../content/splitLead';
 
 export type MockKey =
   'session' | 'board' | 'handoff' | 'workflow' | 'diff' | 'inbox' | 'bars' | 'askcode' | 'storage';
@@ -57,6 +58,7 @@ const MOCKS: Readonly<Record<MockKey, () => ReactNode>> = {
 
 export const Cluster = ({ cluster }: Props) => {
   const headingId = `${cluster.id}-title`;
+  const lead = splitLead({ text: cluster.lead });
   const cards = cluster.items
     .filter((item) => item.main === true)
     .map((item) => ({ key: item.title, title: item.title, caption: item.text }));
@@ -72,8 +74,13 @@ export const Cluster = ({ cluster }: Props) => {
             {cluster.title}
           </h2>
           <p className="lead" data-reveal="">
-            {cluster.lead}
+            {lead.lead}
           </p>
+          {lead.more === '' ? null : (
+            <p className="ftMore" data-reveal="">
+              {lead.more}
+            </p>
+          )}
         </header>
         {cluster.mocks.length === 0 ? null : (
           <div className="ftMocks">

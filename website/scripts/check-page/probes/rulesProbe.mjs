@@ -35,19 +35,16 @@ export const buildRulesProbe = ({ clusterIds }) => `(() => {
   };
   const shown = (selector) => [...document.querySelectorAll(selector)].filter(isShown);
   const overlaps = (a, b, tolerance) => !(a.right <= b.left + tolerance || a.left >= b.right - tolerance || a.bottom <= b.top + tolerance || a.top >= b.bottom - tolerance);
-  const sections = shown('main > section').filter((node) => !node.hasAttribute('data-scroll-film'));
-  const toned = shown('main section[data-tone]');
-  const heroMock = document.querySelector('[data-hero-mock]');
+  const sections = shown('main > section');
+  const heroMock = document.querySelector('[data-hero-capture]');
   const heroBox = heroMock === null ? null : heroMock.getBoundingClientRect();
-  const worksWith = document.querySelector('[data-works-with]');
-  const worksBox = worksWith === null ? null : worksWith.getBoundingClientRect();
   const copyRepeats = shown('.eyebrow').flatMap((eyebrow) => {
     const scope = eyebrow.closest('.statement, section');
     const heading = scope === null ? null : scope.querySelector('h1, h2');
     if (heading === null) {
       return [];
     }
-    const lead = scope.querySelector('.lead');
+    const lead = scope.querySelector('.lead, .homeLead');
     const parts = [
       ['eyebrow', eyebrow.textContent],
       ['heading', heading.textContent],
@@ -66,27 +63,13 @@ export const buildRulesProbe = ({ clusterIds }) => `(() => {
       .filter((node) => clusterIds.includes(node.id))
       .map((node) => ({ name: node.id, height: Math.round(node.getBoundingClientRect().height) })),
     rasters: [...document.querySelectorAll('main img, main picture')]
-      .filter((node) => !node.hasAttribute('data-hero-shot'))
+      .filter((node) => node.closest('.capture') === null)
       .filter((node) => node.tagName === 'PICTURE' || !isSvgSource(node))
       .map((node) => describe(node) + ' ' + (node.getAttribute('src') ?? '')),
     heroMock: heroBox === null ? null : {
       top: heroBox.top + window.scrollY,
       bottom: heroBox.bottom + window.scrollY,
     },
-    worksWith: worksBox === null ? null : {
-      top: worksBox.top + window.scrollY,
-      bottom: worksBox.bottom + window.scrollY,
-    },
-    crowded: toned
-      .map((node) => ({ name: describe(node), count: shown('.eyebrow').filter((eyebrow) => node.contains(eyebrow)).length }))
-      .filter((entry) => entry.count > 1)
-      .map((entry) => entry.name + ' shows ' + entry.count + ' eyebrows'),
-    sameTone: toned
-      .filter((node) => {
-        const previous = node.previousElementSibling;
-        return previous !== null && previous.matches('section[data-tone]') && isShown(previous) && previous.dataset.tone === node.dataset.tone;
-      })
-      .map((node) => describe(node.previousElementSibling) + ' and ' + describe(node) + ' share the tone ' + node.dataset.tone),
     headingEdges: sections.flatMap((section) => {
       const shell = section.querySelector('.shell');
       if (shell === null) {
@@ -145,7 +128,7 @@ export const buildRulesProbe = ({ clusterIds }) => `(() => {
         href: node.getAttribute('href'),
         isAllowed: node.classList.contains('refLink') || node.closest('footer') !== null,
       })),
-    longSentences: [...document.querySelectorAll('.lead, .cardRowCaption, .tourCopy')].flatMap((node) =>
+    longSentences: [...document.querySelectorAll('.lead, .homeLead, .cardRowCaption')].flatMap((node) =>
       sentences(node.textContent)
         .filter((sentence) => wordCount(sentence) > ${MAX_SENTENCE_WORDS})
         .map((sentence) => wordCount(sentence) + ' words in ' + describe(node) + ': "' + sentence.slice(0, 48) + '"'),

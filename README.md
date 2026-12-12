@@ -1,16 +1,19 @@
 <div align="center">
 
-<a href="https://goodboy-ai.dev"><img src="./docs/readme/readme-banner.webp" width="100%" alt="Goodboy, give every task a structure to work in. The board of a Harborline workspace, with sessions in Building, Running and In review."></a>
+<a href="https://goodboy-ai.dev"><img src="./docs/readme/readme-hero-dark.webp" width="100%" alt="A Harborline session on top, its dev server running in the terminal below, and the checkout page open in the browser on the right"></a>
 
 <br>
 
-One goal in, a reviewed branch out.
+# Goodboy
 
-Goodboy pushes nothing until you say so. The app has no servers of ours. See [Your data](./SECURITY.md#your-data).
+**The agentic development environment for your coding agents.**<br>
+Run them side by side and let Goodboy pick the right model and effort for every step.
 
 **Download for** [**macOS**](https://github.com/akhayam99/goodboy/releases/latest) &nbsp;&bull;&nbsp; [**Linux**](https://github.com/akhayam99/goodboy/releases/latest)
 
-[Live demo](https://demo.goodboy-ai.dev) &nbsp;&bull;&nbsp; [Features](#features) &nbsp;&bull;&nbsp; [Documentation](#documentation) &nbsp;&bull;&nbsp; [Changelog](./CHANGELOG.md)
+[Live demo](https://demo.goodboy-ai.dev) &nbsp;&bull;&nbsp; [Features](#what-it-does) &nbsp;&bull;&nbsp; [Documentation](#documentation) &nbsp;&bull;&nbsp; [Changelog](./CHANGELOG.md)
+
+Free, no account, and no server of ours in the middle. See [Your data](./SECURITY.md#your-data).
 
 [![Stars](https://img.shields.io/github/stars/akhayam99/goodboy?style=flat&logo=github&label=stars&color=0e9aa4)](https://github.com/akhayam99/goodboy/stargazers)
 [![Release](https://img.shields.io/github/v/release/akhayam99/goodboy?style=flat&label=release&color=0e9aa4)](https://github.com/akhayam99/goodboy/releases/latest)
@@ -19,220 +22,60 @@ Goodboy pushes nothing until you say so. The app has no servers of ours. See [Yo
 
 <br>
 
-## From task to pull request
+## What it does
 
-<table>
-<tr>
-<td width="44%" valign="middle">
+### Agents and tools
 
-### Tasks
+Goodboy connects the coding agents you already pay for, Claude Code, Codex, Cursor, Gemini and many more, on your own plans or on local models. It also connects GitHub, GitLab, Bitbucket, Jira, Linear, Sentry and Slack, so your issues, errors and threads sit beside the agents. [Docs →](./docs/providers.md)
 
-Issues, pull requests, errors and threads from the tools you connect sit in one list. Start a session from any of them, and Goodboy links the issue and writes its goal in for you.
+### Workspace
 
-[Docs →](./docs/features/inbox.md#tasks)
+A workspace holds one repo or a folder of several, and one session can work across them. Star the ones you use most and switch from the sidebar. [Docs →](./docs/features/workspace.md#workspace-with-several-folders)
 
-</td>
-<td width="56%">
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-tasks-dark.webp">
-  <img src="./docs/readme/readme-tasks-light.webp" alt="Tasks with Linear, GitHub and GitLab issues, and HBL-412 open beside them with its status, priority and Start" width="100%">
-</picture>
-
-</td>
-</tr>
-<tr>
-<td width="44%" valign="middle">
+<img src="./docs/readme/readme-workspace-dark.webp" width="100%" alt="The Harborline workspace settings with ledger-core open: its description for the agents, base branch, folder and pinned scripts">
 
 ### The Lead
 
-A **Lead** reads the code, sizes the work and hands each part to a helper agent. A small change goes to one agent, with no plan or review. Each helper runs on the provider and model that fit its job, and its page lists the candidates it weighed. The Lead only stops to ask you where your permission rows tell it to.
+The Lead splits each task and runs a team of agents on it. Each task gets a plan and parallel agents, each in its own git worktree: one builds, one tests, one reviews. [Docs →](./docs/features/agents.md#lead)
 
-[Docs →](./docs/features/agents.md#lead)
+<img src="./docs/readme/readme-team-dark.webp" width="100%" alt="A Tester, an Implementer and a Reviewer finished the payout export, beside the session's projects payments-api and notify-relay">
 
-</td>
-<td width="56%">
+### Models by weight
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-lead-dark.webp">
-  <img src="./docs/readme/readme-lead-light.webp" alt="The Lead sends a planner first, then a build of two agents: the implementer done, the tester running" width="100%">
-</picture>
+The Lead weighs every step and sends it to the model that fits. Hard design goes to heavy models and small edits to light ones, so your plan lasts longer. [Docs →](./docs/features/providers.md#models-by-weight)
 
-</td>
-</tr>
-<tr>
-<td width="44%" valign="middle">
+<img src="./docs/readme/readme-weight-dark.webp" width="100%" alt="Models by weight: heavy, standard and light, each with its Claude and Codex models">
 
-### Questions
+### Session report
 
-When an agent needs a decision, it asks once, with the options and the one it recommends. Questions that wait on you sit on top of the board, and **Let an agent decide** hands the choice back.
+When the agents finish, the session report says what was done, why, and what changed. [Docs →](./docs/features/artifacts.md#report-as-a-document)
 
-[Docs →](./docs/features/board.md#needs-you)
+<img src="./docs/readme/readme-report-dark.webp" width="100%" alt="A session report: retried webhooks no longer double credit">
 
-</td>
-<td width="56%">
+### Review
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-questions-dark.webp">
-  <img src="./docs/readme/readme-questions-light.webp" alt="The planner asks what a repeated webhook should return, with four options, Return the original credit recommended" width="100%">
-</picture>
+The agents answer every review comment with a fix in the same pull request. Each comment shows its proposed change, and the reply goes back to the pull request when you post it. [Docs →](./docs/features/review.md#resolve)
 
-</td>
-</tr>
-<tr>
-<td width="44%" valign="middle">
+<img src="./docs/readme/readme-review-dark.webp" width="100%" alt="Eight review comments on pull request 318, four already fixed">
 
-### Plans
+### Meetings
 
-When the Lead asks you after the plan or at every step, a planner reads the code and writes the plan first. Comment on a line, and the next version tells you what it did with your comment.
+Every call in your calendar keeps its transcript, and Goodboy writes the report you ask for. [Docs →](./docs/features/meetings.md#the-meetings-page)
 
-[Docs →](./docs/features/artifacts.md#comment-on-a-plan)
-
-</td>
-<td width="56%">
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-plan-dark.webp">
-  <img src="./docs/readme/readme-plan-light.webp" alt="A plan comment marked Addressed, and the concurrent retries test the planner added for it" width="100%">
-</picture>
-
-</td>
-</tr>
-<tr>
-<td width="44%" valign="middle">
-
-### Providers and limits
-
-Goodboy runs the coding agents you already pay for. When one hits its usage limit, the work moves to the next one without losing what it knew.
-
-[Docs →](./docs/features/providers.md#fallback-when-a-limit-is-hit)
-
-</td>
-<td width="56%">
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-limits-dark.webp">
-  <img src="./docs/readme/readme-limits-light.webp" alt="The planner hits the Anthropic usage limit, retries on Codex and writes the plan around your answer" width="100%">
-</picture>
-
-</td>
-</tr>
-<tr>
-<td width="44%" valign="middle">
-
-### Projects
-
-One session can work across several repositories, each on its own branch and pull request. The overview shows where every branch stands, and **Merge in order** lands them one after the other.
-
-[Docs →](./docs/features/workspace.md#workspace-with-several-folders)
-
-</td>
-<td width="56%">
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-projects-dark.webp">
-  <img src="./docs/readme/readme-projects-light.webp" alt="A session overview: Merge in order for two parts, then ledger-core with its branches and pull requests #418 and #421" width="100%">
-</picture>
-
-</td>
-</tr>
-<tr>
-<td width="44%" valign="middle">
-
-### Pull requests
-
-Every pull request has a page with its state, checks, reviewers and comments, so you can see at a glance why it isn't ready to merge. **Fix checks** sends an agent after a red check, and **Fix** turns the review comments you pick into commits in its own copy of the branch.
-
-Nothing leaves your machine until you push, on GitHub, GitLab or Bitbucket.
-
-[Docs →](./docs/features/review.md)
-
-</td>
-<td width="56%">
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-prs-dark.webp">
-  <img src="./docs/readme/readme-prs-light.webp" alt="Pull request #318 on its Conversation tab: not ready to merge, with 1 check failing, changes requested by omar-t and 3 commits behind main" width="100%">
-</picture>
-
-</td>
-</tr>
-</table>
+<img src="./docs/readme/readme-meetings-dark.webp" width="100%" alt="The calendar week with the Northwind sync open: transcript saved, report summary and decisions">
 
 <br>
 
-## Built-in tools
+## More in the app
 
-<table>
-<tr>
-<td width="44%" valign="middle">
-
-### Browser
-
-Open your dev server, a port or a link beside the session. Press **⌘⇧C** and click the part of the page you want changed. The agent gets its HTML, its styles and a picture, and on your dev server also the file and line.
-
-[Docs →](./docs/features/keyboard.md#point-at-part-of-a-page)
-
-</td>
-<td width="56%">
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-browser-dark.webp">
-  <img src="./docs/readme/readme-browser-light.webp" alt="The browser beside a session, with the PayButton component picked from src/checkout/PayButton.tsx line 42 and What should change?" width="100%">
-</picture>
-
-</td>
-</tr>
-<tr>
-<td width="44%" valign="middle">
-
-### Ports
-
-**Ports** shows which ports are taken and by whom. It lists the agents Goodboy runs, your workspace servers and everything else listening on this Mac, with CPU and memory.
-
-[Docs →](./docs/features/workspace.md#ports)
-
-</td>
-<td width="56%">
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-ports-dark.webp">
-  <img src="./docs/readme/readme-ports-light.webp" alt="Ports: two agents run by Goodboy, the web server on port 5005 from the workspace, and what else listens on this Mac" width="100%">
-</picture>
-
-</td>
-</tr>
-<tr>
-<td width="44%" valign="middle">
-
-### Storage
-
-The worktrees of finished sessions add up. Goodboy lists each folder with its size and removes the safe ones only when you say so. **Undo** puts them back.
-
-[Docs →](./docs/features/storage.md#worktree-folders)
-
-</td>
-<td width="56%">
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./docs/readme/readme-storage-dark.webp">
-  <img src="./docs/readme/readme-storage-light.webp" alt="Storage and search: 4.6 GB in Harborline, three worktrees safe to remove and Remove 3 folders in Harborline, 3.4 GB" width="100%">
-</picture>
-
-</td>
-</tr>
-</table>
-
-<br>
-
-## Features
-
-- **[Board](./docs/features/board.md)**: every session in five lanes, from **Open** to **Done**, with what waits on you on top
-- **[Shared context](./docs/features/context.md)**: the goal, decisions and a running summary travel with the session, so a new agent starts informed
-- **[Chat](./docs/features/agents.md#workspace-chat)**: ask about your repos without starting a session, then start work from the answer
-- **[Workflows](./docs/features/workflows.md)**: save the steps of a run, each with its role, model and effort
-- **[Cost and limits](./docs/features/providers.md)**: set a monthly cap per provider, and see what Goodboy got done and what it cost in **Impact**
-- **[Terminal and keyboard](./docs/features/keyboard.md)**: a real login shell in any worktree, and a shortcut for every move
+- **[Browser](./docs/features/keyboard.md#point-at-part-of-a-page)**: open your dev server beside the session, press **⌘⇧C** and click the part of the page you want changed
+- **[Monitoring](./docs/features/workspace.md#monitoring)**: see what runs on this Mac, grouped by session, and stop what you don't need
+- **[Storage](./docs/features/storage.md#worktree-folders)**: free old worktrees, removed only when you say so, with **Undo**
+- **[Workflows](./docs/features/workflows.md)**: save the steps you repeat, each with its role, model and effort
+- **[Usage limits](./docs/features/providers.md#usage-limits-chip)**: see what each plan has left before a run stops
+- **[Worktrees](./docs/features/workspace.md#worktrees)**: one branch per session, kept apart from your checkout
+- **[Terminal](./docs/features/keyboard.md#terminal)**: a real login shell next to the session
+- **[Ask](./docs/features/agents.md#ask-in-a-session)**: ask where any session stands, without leaving it
 
 The [feature guide](./FEATURES.md) covers every area, and [goodboy-ai.dev](https://goodboy-ai.dev) tells the same story in a minute.
 
