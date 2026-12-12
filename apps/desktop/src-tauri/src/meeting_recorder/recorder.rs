@@ -217,6 +217,15 @@ impl Shared {
         }
     }
 
+    fn record_language(&self, capture_id: &str) {
+        let Some(language) = self.engine.take_language() else {
+            return;
+        };
+        if let Err(error) = self.store.set_language(capture_id, &language, self.now()) {
+            log::warn!("[meeting_recorder] language_unsaved reason={error:?}");
+        }
+    }
+
     fn abandon(&self, capture_id: &str) {
         if let Err(error) = self.store.abandon(capture_id) {
             log::warn!("[meeting_recorder] empty_capture_kept reason={error:?}");
@@ -566,6 +575,7 @@ impl Recorder {
         let opened_at = shared.now();
         let base_ms = shared.base_of(meeting_key, opened_at);
         let capture_id = shared.store.open(meeting_key, opened_at)?;
+        shared.engine.take_language();
         let worker = shared.spawn_worker(&capture_id, base_ms);
         shared.mic_gate.set_closed(false);
         let started = shared.start_channels(&worker.tx);
@@ -809,6 +819,7 @@ impl Recorder {
         }
         if was_live {
             if let Some(capture_id) = &capture_id {
+                shared.record_language(capture_id);
                 shared.mark(capture_id, CaptureState::Stopped);
             }
             shared.lock().machine.finish_stop()?;

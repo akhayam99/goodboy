@@ -39,19 +39,21 @@ describe('OPENROUTER_MODELS', () => {
       'kimi-k2.7-code',
       'kimi-k2.6',
       'kimi-k2.5',
+      'glm-5.4',
       'glm-5.3',
       'glm-5.2',
       'glm-5.1',
       'grok-4.6',
       'grok-4.5',
       'grok-4.3',
-      'haiku-5.5',
       'gpt-6-sol',
       'gpt-6-luna',
       'gemini-4-argon',
       'gemini-3.5-flash-lite',
+      'haiku-5.5',
       'fable-5.2',
       'gpt-6.2-astra',
+      'gpt-6.3-astra',
       'gpt-6.2-sol',
       'gpt-6.1-terra',
       'gemini-4-neon',
@@ -71,7 +73,7 @@ describe('OPENROUTER_MODELS', () => {
     const withoutMedium = OPENROUTER_MODELS.filter(
       (model) => model.effort?.includes('medium') !== true,
     ).map((model) => model.id);
-    expect(withoutMedium).toEqual(['kimi-k3.1-pro']);
+    expect(withoutMedium).toEqual(['glm-5.4', 'kimi-k3.1-pro']);
   });
 
   it('moves the mid and thinker tier picks to the newest models', () => {

@@ -1,6 +1,7 @@
 import { memo, type ComponentType, type ReactNode } from 'react';
 import { ctxTagLabel } from './ctxTagStyle';
 import { freshenNode, type FreshTail } from './freshenNode';
+import { MarkdownReference } from './MarkdownReference';
 import { parseInline, type InlineNode } from './parseInline';
 
 type InlineCodeProps = {
@@ -55,6 +56,8 @@ const renderNodes = ({ nodes, keyPrefix, codeAs: CodeAs }: RenderParams): ReactN
         );
       case 'link':
         return renderNodes({ nodes: node.children, keyPrefix: key, codeAs: CodeAs });
+      case 'reference':
+        return <MarkdownReference key={key} reference={node.reference} />;
       case 'image':
         return node.alt;
       case 'video':

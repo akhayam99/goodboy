@@ -49,13 +49,17 @@ const tiersOf = ({ provider }: { readonly provider: ProviderId }): Tiers => {
     switch (model.provider) {
       case 'anthropic':
       case 'gemini':
-      case 'copilot':
       case 'opencode':
       case 'openrouter':
       case 'moonshot':
       case 'custom':
       case 'acp':
         set({ into: real, key: model.cliId, descriptor });
+        break;
+      case 'copilot':
+        if (model.cliId !== model.key) {
+          set({ into: real, key: model.cliId, descriptor });
+        }
         break;
       case 'codex':
         for (const variant of model.variants) {

@@ -64,6 +64,10 @@ the anthropic catalog is `providers/claude/catalog.ts`.
 - `gpt-6.2-sol` is the newest `mid` model. Its `minCliVersion: '0.171.0'`, shared
   with `gpt-6.2-astra`, makes Auto keep GPT-6.1 Sol and GPT-6 Astra on an older
   CLI
+- `gpt-6.3-astra` is the newest `expensive` model. Its `minCliVersion: '0.177.3'`
+  is the first CLI whose changelog names it, so a CLI below that keeps GPT-6.2
+  Astra. Its Codex default effort is `low` like the other Astra models; OpenAI
+  publishes none. OpenRouter lists it too, at 1,050,000 tokens
 - `gpt-6.1-terra` needs 0.159.0. `gpt-6-luna` is the `cheap` newest Luna,
   `gpt-5.6-sol`, `gpt-5.6-terra` and `gpt-5.5` are `legacy` (hidden until shown).
   Codex took GPT-5.6 Sol off its picker on December 2, 2026, so a CLI too old
@@ -135,17 +139,23 @@ family.
 
 ### Copilot models
 
-Copilot lists `auto` (the default) and ids from the CLI reference's supported
-models table that GitHub's supported models page also lists. Keys are short names
-(`sonnet-5.5`), so one `WEIGHT_BY_KEY` row serves every provider; `cliId` is what
-the CLI gets. Only models the supported models page marks as configurable
-reasoning (Sonnet 5.5, Opus 5.5, Haiku 5.5, the GPT models and Codex 5.3) carry
-efforts, and only low, medium and high: the CLI accepts `xhigh` and `max` but
-publishes no per-model list. Haiku 4.5, the two Gemini models and `auto` get no
-effort flag. Every window is 200k, the one limit read from a real run. The Sol
-models are `mid`, at the price of Sonnet 5.5. GitHub's plan table leaves them,
-GPT-6.2 Astra, GPT-6 Astra and Opus 5.5 out of Copilot Pro, so GPT-6.1 Terra
-shares the Sol weight and comes first in the array: it is the `mid` tier pick.
+Copilot lists `auto` (the default) and ids that GitHub's supported models page
+lists and that a Copilot CLI source names exactly: the CLI reference's supported
+models table, a changelog line, or the model list `copilot help config` prints
+for `model`. Keys are short names (`sonnet-5.5`), so one `WEIGHT_BY_KEY` row
+serves every provider; `cliId` is what the CLI gets. A page model with no
+citable CLI id stays out until a CLI source names it (GPT-6.3 Astra, Fable 5.2,
+Gemini 4 Carbon and Neon, MAI Code 2 and MAI Code 2 Flash). Only models the
+supported models page marks as configurable reasoning (the Claude, GPT and Kimi
+models and Codex 5.3, but not Haiku 4.5) carry efforts, and only low, medium and
+high: the CLI accepts `xhigh` and `max` but publishes no per-model list. Haiku
+4.5, the Gemini models, Grok and `auto` get no effort flag. Every window is 200k,
+the one limit read from a real run. The Sol models are `mid`, at the price of
+Sonnet 5.5. GitHub's plan table leaves them, GPT-6.2 Astra, GPT-6 Astra and Opus
+5.5 out of Copilot Pro, so GPT-6.1 Terra shares the Sol weight and comes first in
+the array: it is the `mid` tier pick. A model GitHub retired is not added. A
+`minCliVersion` is the changelog release that added the model, and a model whose
+first release the changelog does not name stays out (Grok 4.6 and 4.7).
 
 ## Prices
 
@@ -164,6 +174,11 @@ shares the Sol weight and comes first in the array: it is the `mid` tier pick.
   vendor's. Every Haiku 5.5 combo on Cursor needs Max Mode, which Cursor keeps
   only on legacy plans
 - Gemini 4 Carbon carries on Cursor the same post launch rate as on Gemini
+- Claude's `priceFor` reads a short or dressed id (`sonnet-5.5`, a `[1m]` tail, a
+  date tail, an `anthropic/` prefix) as the full `claude-*` key before it falls
+  back to the Sonnet 4.6 rate, so an alias never bills at the wrong model's rate.
+  `costCoverage` reads the same key (`claudePriceOf`), so a priced alias counts
+  as measured
 
 ### Cache writes
 
@@ -259,6 +274,9 @@ account`
 - A Claude `result` with `is_error: true` is a turn error even when its subtype
   says success (`anthropic-envelope-parser.ts`), so the refusal never clears the
   entry as an accepted run
+- A one-shot call (reports, summaries) reads that error's text from `error`, then a
+  real error subtype, then `result` (`aux-output.ts`), so the user sees the
+  provider's reason and never the word `success`
 
 Cursor is the one CLI that lists the account's models. **Test connection**
 (`provider_test_connection`, `test_connection.rs`) returns the ids of

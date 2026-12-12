@@ -206,7 +206,7 @@ describe('AppTopBar', () => {
     expect(nav.compareDocumentPosition(search) & after).toBeTruthy();
     expect(search.compareDocumentPosition(pen) & after).toBeTruthy();
     expect(center.children).toHaveLength(3);
-    expect(end.lastElementChild).toBe(bell);
+    expect(end.lastElementChild?.lastElementChild).toBe(bell);
   });
 
   it('keeps the repositories chip, the tools and New session out of the bar while the sidebar shows', () => {
@@ -280,19 +280,31 @@ describe('AppTopBar', () => {
     const bell = screen.getByTestId('notification-center');
 
     expect(right.contains(now)).toBe(true);
-    expect(right.lastElementChild).toBe(bell);
+    expect(right.lastElementChild?.lastElementChild).toBe(bell);
     expect(now.compareDocumentPosition(bell) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Spend/ })).toBeNull();
     expect(screen.queryByRole('toolbar', { name: 'Provider usage' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Impact' })).toBeNull();
   });
 
-  it('reads Search or run beside the palette chord and holds no theme switch', () => {
+  it('reads Search or run beside the palette chord', () => {
     renderBar();
 
     const center = screen.getByRole('button', { name: /^Search or run \(/ });
     expect(center.textContent).toContain('Search or run');
-    expect(screen.queryByRole('button', { name: /theme/i })).toBeNull();
+  });
+
+  it('pairs the theme switch with the bell after the status chips', () => {
+    const { container } = renderBar();
+    const right = zoneOf({ container, name: 'end' });
+    const theme = screen.getByRole('button', { name: /^Switch to (light|dark) theme$/ });
+    const bell = screen.getByTestId('notification-center');
+    const controls = right.lastElementChild;
+
+    expect(right.firstElementChild?.getAttribute('data-top-bar-group')).toBe('status');
+    expect(controls?.getAttribute('data-top-bar-group')).toBe('controls');
+    expect(controls?.firstElementChild?.contains(theme)).toBe(true);
+    expect(controls?.lastElementChild).toBe(bell);
   });
 
   it('keeps needs you out of the Now chip, which counts only what runs', () => {
@@ -432,7 +444,9 @@ describe('AppTopBar', () => {
     const { container } = renderBar();
     const right = zoneOf({ container, name: 'end' });
 
-    expect(right.lastElementChild).toBe(screen.getByTestId('notification-center'));
+    expect(right.lastElementChild?.lastElementChild).toBe(
+      screen.getByTestId('notification-center'),
+    );
     expect(screen.queryByRole('button', { name: /report an issue/i })).toBeNull();
     expect(screen.queryByRole('button', { name: /onboarding checklist/i })).toBeNull();
   });

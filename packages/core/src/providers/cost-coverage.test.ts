@@ -17,6 +17,11 @@ describe('costCoverage', () => {
     expect(costCoverage({ provider: 'anthropic', model: 'claude-fable-5' })).toBe('measured');
   });
 
+  it('reports anthropic as measured for a short or decorated id of a priced model', () => {
+    expect(costCoverage({ provider: 'anthropic', model: 'sonnet-5.5' })).toBe('measured');
+    expect(costCoverage({ provider: 'anthropic', model: 'opus-5.5[1m]' })).toBe('measured');
+  });
+
   it('reports anthropic as approximate for a model priced only by the sonnet fallback', () => {
     expect(costCoverage({ provider: 'anthropic', model: 'some-future-model' })).toBe('approximate');
     expect(computeCostUsd({ usage, model: 'some-future-model' })).toBeCloseTo(

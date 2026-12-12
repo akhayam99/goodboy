@@ -84,6 +84,13 @@ pub(crate) trait TranscriptStore: Send + Sync {
 
     fn abandon(&self, capture_id: &str) -> Result<(), StoreError>;
 
+    fn set_language(
+        &self,
+        capture_id: &str,
+        language: &str,
+        at_ms: i64,
+    ) -> Result<Written, StoreError>;
+
     fn segments(&self, meeting_key: &str) -> Result<Vec<Segment>, StoreError>;
 
     fn count(&self, meeting_key: &str) -> Result<usize, StoreError>;

@@ -1,22 +1,16 @@
 import { SectionLabel } from '@goodboy/ui';
-import type { MeetingId, MeetingReport, MeetingReportSection } from '@goodboy/types';
-import { formatDayMonth } from '../../../../shared/utils/time/formatDayMonth';
+import type { MeetingId, MeetingReportSection } from '@goodboy/types';
 import { ReportActionRow } from '../ReportActionRow';
 import { REPORT_COPY } from '../reportCopy';
-import { reportProviderLabelOf } from '../reportProviderLabelOf';
 import { reportSectionRowsOf } from '../reportSectionRowsOf';
 
 type Props = {
   readonly meetingId: MeetingId;
-  readonly report: MeetingReport;
   readonly sections: ReadonlyArray<MeetingReportSection>;
 };
 
-export const ReportSections = ({ meetingId, report, sections }: Props) => (
+export const ReportSections = ({ meetingId, sections }: Props) => (
   <div data-report-sections="" className="flex min-w-0 flex-col gap-section">
-    {report.ask === '' ? null : (
-      <p className="text-meta text-muted-foreground">{`${REPORT_COPY.askedLabel}: ${report.ask}`}</p>
-    )}
     {sections.map((section, index) => (
       <section
         key={`${section.kind}-${index}`}
@@ -64,8 +58,5 @@ export const ReportSections = ({ meetingId, report, sections }: Props) => (
         ) : null}
       </section>
     ))}
-    <p className="text-meta text-faint-foreground">
-      {`Made by ${reportProviderLabelOf({ provider: report.provider })}, ${formatDayMonth({ at: report.updatedAt })}`}
-    </p>
   </div>
 );

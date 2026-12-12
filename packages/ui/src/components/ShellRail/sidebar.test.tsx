@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Inbox } from '../../icons';
+import { ArrowDownToLine, Inbox } from '../../icons';
 import { PinnedRow } from './PinnedRow';
 import { ShellRailItem } from './ShellRailItem';
 import { SidebarSection } from './SidebarSection';
@@ -136,6 +136,51 @@ describe('a quiet count mark', () => {
     );
     expect(
       screen.queryByRole('button', { name: 'Switch workspace: Acme, 2 projects behind' }),
+    ).not.toBeNull();
+  });
+
+  it('draws a count as a tone dot with the number beside it, never inside', () => {
+    const { container } = render(
+      <ShellRail label="Places" form="sidebar">
+        <ShellRailItem
+          id="board"
+          icon={Inbox}
+          label="Board"
+          mark={{ kind: 'count', count: 3, tone: 'warning', name: '3 need you' }}
+          onSelect={vi.fn()}
+        />
+      </ShellRail>,
+    );
+
+    const mark = container.querySelector('[data-count-badge]');
+    expect(mark?.textContent).toBe('3');
+    expect(mark?.firstElementChild?.textContent).toBe('');
+  });
+
+  it('draws a count with an icon as a chip holding the icon and the number', () => {
+    const { container } = render(
+      <ShellRail label="Places" form="sidebar">
+        <ShellRailItem
+          id="workspace"
+          icon={Inbox}
+          label="Switch workspace: Acme"
+          mark={{
+            kind: 'count',
+            count: 7,
+            tone: 'neutral',
+            icon: ArrowDownToLine,
+            name: '7 projects to pull',
+          }}
+          onSelect={vi.fn()}
+        />
+      </ShellRail>,
+    );
+
+    const chip = container.querySelector('[data-count-chip]');
+    expect(chip?.textContent).toBe('7');
+    expect(chip?.querySelector('svg')).not.toBeNull();
+    expect(
+      screen.queryByRole('button', { name: 'Switch workspace: Acme, 7 projects to pull' }),
     ).not.toBeNull();
   });
 });

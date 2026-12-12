@@ -19,6 +19,6 @@ export const repoEntryFactsOf = ({ entries }: Params): RepoEntryFacts => {
   ).length;
   return {
     behindCount,
-    name: behindCount === 1 ? '1 project behind' : `${behindCount} projects behind`,
+    name: behindCount === 1 ? '1 project to pull' : `${behindCount} projects to pull`,
   };
 };

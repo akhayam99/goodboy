@@ -1,8 +1,12 @@
-import { SectionLabel, SkeletonText } from '@goodboy/ui';
+import { useState } from 'react';
+import { FieldError, SkeletonText } from '@goodboy/ui';
 import type { MeetingPageDetail } from '../../../store/slices/meetings/state';
+import { useIsCallLive } from '../hooks/useIsCallLive';
 import type { PrepareReportView } from '../hooks/usePrepareReport';
 import { AskBox } from '../report/AskBox';
-import { PrepareReportNote } from '../report/PrepareReportNote';
+import { ReportDisclosure } from '../report/ReportDisclosure';
+import { REPORT_COPY } from '../report/reportCopy';
+import { ReportMeta } from '../report/ReportMeta';
 import { ReportSections } from '../report/ReportSections';
 import { ReportTab } from '../report/ReportTab';
 import { reportSectionsOfReport } from '../report/reportSectionsOfReport';
@@ -15,26 +19,50 @@ type Props = {
 export const ReportRail = ({ detail, prepare }: Props) => {
   const { report, lines, speakers } = detail;
   const meetingId = detail.state.meeting.id;
+  const [isWritingAgain, setIsWritingAgain] = useState(false);
+  const isCallLive = useIsCallLive({ meetingId });
   const sections = report === null ? null : reportSectionsOfReport({ report });
+  const isFailed = prepare.hasWriteFailed && !prepare.isBusy;
+  const isAsking = lines.length > 0 && (report === null || isWritingAgain || isFailed);
+  const isReportShown = report !== null && !prepare.isBusy;
   return (
     <aside
       aria-label="Report"
       data-meeting-report-rail=""
-      className="flex min-w-0 flex-col gap-default @[960px]:sticky @[960px]:top-0"
+      className="flex min-w-0 flex-col gap-default"
     >
-      <SectionLabel label="Report" headingLevel={2} />
-      {lines.length === 0 ? null : (
+      {report === null ? null : (
+        <ReportMeta
+          report={report}
+          prepare={prepare}
+          isAsking={isAsking}
+          onWriteAgain={() => setIsWritingAgain(true)}
+        />
+      )}
+      {isAsking ? (
         <>
-          <AskBox prepare={prepare} />
-          <PrepareReportNote report={prepare} lines={lines} speakers={speakers} />
+          <AskBox
+            prepare={prepare}
+            isQuiet={isCallLive}
+            onWritten={() => setIsWritingAgain(false)}
+          />
+          <ReportDisclosure prepare={prepare} lines={lines} speakers={speakers} />
         </>
-      )}
+      ) : null}
       {prepare.isBusy ? <SkeletonText lines={4} label="Writing the report" /> : null}
-      {report === null || prepare.isBusy ? null : sections === null ? (
+      <FieldError
+        id="report-undo-problem"
+        error={prepare.hasWriteFailed || prepare.isBusy ? null : prepare.problem}
+      />
+      {isReportShown && isFailed ? (
+        <p className="text-meta text-muted-foreground">{REPORT_COPY.keptLine}</p>
+      ) : null}
+      {isReportShown && sections === null ? (
         <ReportTab meetingId={meetingId} report={report} />
-      ) : (
-        <ReportSections meetingId={meetingId} report={report} sections={sections} />
-      )}
+      ) : null}
+      {isReportShown && sections !== null ? (
+        <ReportSections meetingId={meetingId} sections={sections} />
+      ) : null}
     </aside>
   );
 };

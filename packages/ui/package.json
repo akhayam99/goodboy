@@ -8,6 +8,10 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./markdown-references": {
+      "types": "./src/markdownReferences.ts",
+      "default": "./src/markdownReferences.ts"
+    },
     "./icons": {
       "types": "./src/icons/index.ts",
       "default": "./src/icons/index.ts"

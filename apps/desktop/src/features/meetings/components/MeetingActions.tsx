@@ -1,8 +1,11 @@
-import { useState } from 'react';
-import { Button, copyToClipboard } from '@goodboy/ui';
+import { useMemo } from 'react';
 import { ObjectOverflowMenu } from '../../actions/ObjectOverflowMenu';
-import { MEETING_STOP_FIRST_LINE } from '../../../store/slices/meetings/meetingsErrors';
+import type { MeetingMergeChoice, MeetingMergeParams } from '../../actions/types';
+import { useAppStore } from '../../../store';
 import type { MeetingPageDetail } from '../../../store/slices/meetings/state';
+import { formatClock } from '../../../shared/utils/time/formatClock';
+import { mergeTargetsOf } from '../merge/mergeTargetsOf';
+import { runMerge } from '../merge/runMerge';
 import { meetingMarkdownOf } from '../meetingMarkdownOf';
 import { speakerNamesOf } from '../transcriptOf';
 
@@ -13,54 +16,53 @@ type Props = {
 
 export const MeetingActions = ({ detail, onDelete }: Props) => {
   const { state, notes, lines, speakers, report } = detail;
-  const [isCopied, setIsCopied] = useState(false);
+  const states = useAppStore((current) => current.meetingsList);
+  const targets = useMemo(
+    () => (states === null ? [] : mergeTargetsOf({ meeting: state.meeting, states })),
+    [state.meeting, states],
+  );
+  const mergeChoices = useMemo(
+    (): ReadonlyArray<MeetingMergeChoice> =>
+      targets.map((target) => ({
+        id: target.id,
+        label: `${target.titleSnapshot}, ${formatClock({ at: target.startAt })}`,
+      })),
+    [targets],
+  );
   const canDelete = state.transcriptMinutes !== null || state.hasReport;
   const canCopy = canDelete || state.noteCount > 0;
-  const copyLabel = isCopied ? 'Copied' : 'Copy meeting';
 
-  const copy = async (): Promise<void> => {
-    await copyToClipboard({
-      text: meetingMarkdownOf({
-        meeting: state.meeting,
-        notes,
-        lines,
-        names: speakerNamesOf({ speakers }),
-        report,
-      }),
-    });
-    setIsCopied(true);
+  const onMerge = ({ targetId }: MeetingMergeParams): void => {
+    const into = targets.find((target) => target.id === targetId);
+    if (into === undefined) {
+      return;
+    }
+    void runMerge({ from: state.meeting, into });
   };
 
+  if (!canCopy && mergeChoices.length === 0) {
+    return null;
+  }
   return (
-    <div
-      data-meeting-actions=""
-      className="flex min-w-0 flex-wrap items-center justify-end gap-tight"
-    >
-      {canDelete && state.isTranscribing ? (
-        <span className="text-meta text-faint-foreground">{MEETING_STOP_FIRST_LINE}</span>
-      ) : null}
-      {canDelete && !state.isTranscribing ? (
-        <ObjectOverflowMenu
-          label="Meeting actions"
-          target={{
-            kind: 'meeting',
-            markdownOf: () =>
-              meetingMarkdownOf({
-                meeting: state.meeting,
-                notes,
-                lines,
-                names: speakerNamesOf({ speakers }),
-                report,
-              }),
-            onDelete,
-          }}
-        />
-      ) : null}
-      {!canDelete && canCopy ? (
-        <Button size="sm" variant="quiet" onClick={() => void copy()}>
-          {copyLabel}
-        </Button>
-      ) : null}
-    </div>
+    <ObjectOverflowMenu
+      label="Meeting actions"
+      target={{
+        kind: 'meeting',
+        canCopy,
+        canDelete,
+        isTranscribing: state.isTranscribing,
+        mergeChoices,
+        markdownOf: () =>
+          meetingMarkdownOf({
+            meeting: state.meeting,
+            notes,
+            lines,
+            names: speakerNamesOf({ speakers }),
+            report,
+          }),
+        onDelete,
+        onMerge,
+      }}
+    />
   );
 };

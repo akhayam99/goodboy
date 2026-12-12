@@ -23,6 +23,12 @@ export const CODEX_PRICES: Readonly<Record<string, ModelPrice>> = {
     cachedInputPerMtok: 1,
     aboveLevel: aboveLevel({ inputPerMtok: 20, outputPerMtok: 75, cachedInputPerMtok: 2 }),
   },
+  'gpt-6.3-astra': {
+    inputPerMtok: 8,
+    outputPerMtok: 40,
+    cachedInputPerMtok: 0.4,
+    aboveLevel: aboveLevel({ inputPerMtok: 16, outputPerMtok: 60, cachedInputPerMtok: 0.8 }),
+  },
   'gpt-6.2-astra': {
     inputPerMtok: 8,
     outputPerMtok: 40,

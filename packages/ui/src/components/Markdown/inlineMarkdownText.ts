@@ -26,6 +26,8 @@ const nodeText = ({ node, shouldStripUnmatchedMarkers }: NodeTextParams): string
       return node.value;
     case 'chip':
       return node.label ?? ctxTagLabel({ tag: node.tag });
+    case 'reference':
+      return node.reference.label;
     case 'image':
       return node.alt;
     case 'video':

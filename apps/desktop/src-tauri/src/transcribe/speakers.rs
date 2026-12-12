@@ -118,6 +118,10 @@ impl TranscriptionEngine for CallTurns {
         self.engine.transcribe(window)
     }
 
+    fn take_language(&self) -> Option<String> {
+        self.engine.take_language()
+    }
+
     fn call_ended(&self, meeting_key: &str) {
         self.engine.call_ended(meeting_key);
         let finisher = Arc::clone(&self.finisher);

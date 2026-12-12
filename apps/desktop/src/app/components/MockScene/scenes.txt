@@ -254,7 +254,9 @@ calendar-connect-link
 calendar-connect-pick
 calendar-day
 calendar-empty
+calendar-meeting-failed
 calendar-meeting-notes
+calendar-meeting-report
 calendar-meeting-transcript
 calendar-notes-list
 calendar-notes-meetings
@@ -820,6 +822,7 @@ u31-artifacts
 u31-chat-anchoring
 u31-chat-reading
 u31-markdown-blocks
+u31-markdown-references
 u31-next-step
 u31-question-card
 u31-questions

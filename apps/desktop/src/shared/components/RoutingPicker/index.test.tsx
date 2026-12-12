@@ -591,7 +591,7 @@ describe('RoutingPicker', () => {
     fireEvent.click(screen.getByRole('button', { name: /routing/i }));
     const versions = within(screen.getByRole('group', { name: 'Version' }));
     const shown = versions.getAllByRole('button').map((button) => button.textContent);
-    expect(shown.join(' ')).toBe('5.5 5.6 6 6.1 6.2');
+    expect(shown.join(' ')).toBe('5.5 5.6 6 6.1 6.2 6.3');
     expect(versions.getByRole('button', { name: '5.6' }).getAttribute('aria-pressed')).toBe('true');
     const variants = within(screen.getByRole('group', { name: 'Variant' }));
     expect(variants.getAllByRole('button').map((button) => button.textContent)).toEqual([

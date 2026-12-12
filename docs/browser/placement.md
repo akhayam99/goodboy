@@ -91,7 +91,9 @@ the page, so `toastPlacementOf` decides from the view and the size of the stack,
 never from where the toasts sit. The size is the tallest one measured since the
 stack opened (`toastHeightsOf`), so a move never changes the next answer:
 
-- No native view under the corner: the corner.
+- No native view under the corner: the corner. A view that holds a cover
+  (`data-browser-cover`) or sits in a hidden branch is not a native surface and
+  does not count.
 - A view under it with room for a whole card and both gutters at its left:
   left of the view.
 - No such room (the Browser fills the page): the top right of the window,
@@ -104,6 +106,10 @@ stack opened (`toastHeightsOf`), so a move never changes the next answer:
   its usual cover.
 
 The toasts go back to the corner when the view goes away.
+
+A composer under the toast column lifts the stack (`toastLiftOf`), but only a
+composer in the lower half of the window with a real height. A composer measured
+off screen or empty never lifts the stack.
 
 ## Under the hood
 

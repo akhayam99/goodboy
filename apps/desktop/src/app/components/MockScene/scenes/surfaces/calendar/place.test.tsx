@@ -112,7 +112,9 @@ describe('the Calendar place scenes', () => {
       'calendar-busy',
       'calendar-day',
       'calendar-empty',
+      'calendar-meeting-failed',
       'calendar-meeting-notes',
+      'calendar-meeting-report',
       'calendar-meeting-transcript',
       'calendar-notes-list',
       'calendar-notes-meetings',
@@ -131,23 +133,66 @@ describe('the Calendar place scenes', () => {
     expect(MOCK_SCENES['calendar-day']).toBe(CALENDAR_PLACE_SCENES['calendar-day']);
   });
 
-  it.each(['calendar-meeting-notes', 'calendar-meeting-transcript'] as const)(
-    '%s shows the one page meeting drawer beside the week',
-    async (id) => {
-      mount({ id });
+  it('calendar-meeting-report shows the drawer on its Report tab with the report first', async () => {
+    mount({ id: 'calendar-meeting-report' });
 
-      const drawer = await screen.findByRole(
-        'region',
-        { name: /^Northwind sync: payments-api rollout/ },
-        WAIT,
-      );
-      expect(within(drawer).queryByRole('tab')).toBeNull();
-      within(drawer).getByRole('heading', { name: 'Notes' });
-      within(drawer).getByRole('heading', { name: 'Transcript' });
-      within(drawer).getByRole('button', { name: 'Open the meeting page' });
-      await grid({ name: 'Week' });
-    },
-  );
+    const drawer = await screen.findByRole(
+      'region',
+      { name: /^Northwind sync: payments-api rollout/ },
+      WAIT,
+    );
+    expect(within(drawer).getByRole('tab', { name: 'Report' }).getAttribute('aria-selected')).toBe(
+      'true',
+    );
+    await within(drawer).findByRole('button', { name: 'Copy report' }, WAIT);
+    within(drawer).getByRole('button', { name: 'Write again' });
+    within(drawer).getByRole('button', { name: 'Open the meeting page' });
+    await grid({ name: 'Week' });
+  });
+
+  it('calendar-meeting-notes opens the Notes tab with its count', async () => {
+    mount({ id: 'calendar-meeting-notes' });
+
+    const drawer = await screen.findByRole(
+      'region',
+      { name: /^Northwind sync: payments-api rollout/ },
+      WAIT,
+    );
+    await waitFor(
+      () =>
+        expect(
+          within(drawer)
+            .getByRole('tab', { name: /^Notes/ })
+            .getAttribute('aria-selected'),
+        ).toBe('true'),
+      WAIT,
+    );
+    await within(drawer).findByText('Dov wants the migration merged before the cutover.', {}, WAIT);
+  });
+
+  it('calendar-meeting-transcript opens the Transcript tab with the find field', async () => {
+    mount({ id: 'calendar-meeting-transcript' });
+
+    const drawer = await screen.findByRole(
+      'region',
+      { name: /^Northwind sync: payments-api rollout/ },
+      WAIT,
+    );
+    await within(drawer).findByRole('searchbox', { name: 'Find in the transcript' }, WAIT);
+  });
+
+  it('calendar-meeting-failed shows the reason under the card and keeps the report', async () => {
+    mount({ id: 'calendar-meeting-failed' });
+
+    const drawer = await screen.findByRole(
+      'region',
+      { name: /^Northwind sync: payments-api rollout/ },
+      WAIT,
+    );
+    await within(drawer).findByText(/That agent isn't connected/, {}, WAIT);
+    within(drawer).getByRole('button', { name: 'Retry report' });
+    within(drawer).getByText('Your earlier report is kept.');
+  });
 
   it('calendar-notes-list shows Your list in the Notes drawer with the head count', async () => {
     mount({ id: 'calendar-notes-list' });

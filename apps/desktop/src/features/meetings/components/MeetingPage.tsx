@@ -46,6 +46,7 @@ export const MeetingPage = ({ meetingId }: Props) => {
           detail={detail}
           isDeleted={isDeleted}
           prepare={prepare}
+          layout="columns"
         />
       </PaneShell>
     </StudioDetail>

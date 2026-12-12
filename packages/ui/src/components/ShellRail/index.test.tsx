@@ -159,11 +159,12 @@ describe('ShellRail', () => {
   });
 
   it.each<ShellRailForm>(['wide', 'narrow'])(
-    'lifts the foot one rail edge above the content sheet bottom, %s',
+    'ends the last row on the content sheet bottom edge, %s',
     (form) => {
       renderRail({ form });
       expect(railOf().style.paddingTop).toBe(`${SHELL_RAIL_EDGE_PX}px`);
-      expect(railOf().style.paddingBottom).toBe(`${SHELL_RAIL_FOOT_PX}px`);
+      expect(SHELL_RAIL_FOOT_PX).toBe(0);
+      expect(railOf().style.paddingBottom).toBe('0px');
     },
   );
 

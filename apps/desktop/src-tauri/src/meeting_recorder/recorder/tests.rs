@@ -1612,3 +1612,19 @@ fn quitting_keeps_the_mic_gate_closed_until_the_capture_has_stopped() {
     assert!(!harness.recorder.state().is_mic_paused);
     assert_closed_at_every_stop(&states);
 }
+
+#[test]
+fn stopping_a_call_writes_the_language_the_engine_heard_on_the_capture() {
+    let harness = recording();
+    harness.engine.hears("it");
+    harness.backend.speak(Channel::System, WINDOW + 600);
+    harness.recorder.stop(KEY).expect("stops");
+    assert_eq!(harness.store.languages(KEY), ["it"]);
+}
+
+#[test]
+fn a_call_the_engine_never_placed_keeps_the_language_empty() {
+    let harness = recording();
+    harness.recorder.stop(KEY).expect("stops");
+    assert_eq!(harness.store.languages(KEY), [""]);
+}

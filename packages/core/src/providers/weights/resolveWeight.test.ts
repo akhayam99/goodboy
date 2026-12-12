@@ -56,7 +56,7 @@ describe('resolveWeight', () => {
     expect(resolved).toMatchObject({
       kind: 'picked',
       provider: 'codex',
-      model: 'gpt-6.2-astra',
+      model: 'gpt-6.3-astra',
       weight: 'heavy',
     });
   });
@@ -271,6 +271,6 @@ describe('rankedWeightModels', () => {
         (model) => model.key,
       ),
     );
-    expect(lists).toEqual([['gpt-6.2-astra'], ['gpt-6.2-sol', 'gpt-6.1-terra'], ['gpt-6-luna']]);
+    expect(lists).toEqual([['gpt-6.3-astra'], ['gpt-6.2-sol', 'gpt-6.1-terra'], ['gpt-6-luna']]);
   });
 });

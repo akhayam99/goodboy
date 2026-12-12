@@ -9,6 +9,10 @@ import {
 
 const NATIVE_VIEW = '[data-browser-view]';
 
+const COVER = '[data-browser-cover]';
+
+const HIDDEN_BRANCH = '[hidden], [inert], [aria-hidden="true"]';
+
 const STACK = '[data-toast-stack]';
 
 const CORNER: ToastPlacement = { kind: 'corner' };
@@ -22,12 +26,20 @@ const rectOf = ({ element }: RectParams): ToastRect => {
   return { left, right, top, bottom };
 };
 
+type ElementParams = {
+  readonly element: Element;
+};
+
+const isNativeSurface = ({ element }: ElementParams): boolean =>
+  element.querySelector(COVER) === null && element.closest(HIDDEN_BRANCH) === null;
+
 type NowParams = ToastHeights & {
   readonly bottom: number;
 };
 
 const placementNow = ({ bottom, stackHeight, cardHeight }: NowParams): ToastPlacement => {
   const views = [...document.querySelectorAll(NATIVE_VIEW)]
+    .filter((element) => isNativeSurface({ element }))
     .map((element) => rectOf({ element }))
     .filter((rect) => rect.right > rect.left && rect.bottom > rect.top);
   return toastPlacementOf({

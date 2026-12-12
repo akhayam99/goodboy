@@ -1,4 +1,3 @@
-import { EmptyLine } from '@goodboy/ui';
 import type { MeetingId, ReminderEntry } from '@goodboy/types';
 import { formatDateTime } from '../../../shared/utils/time/formatDateTime';
 import { MeetingNoteForm } from './MeetingNoteForm';
@@ -11,7 +10,6 @@ type Props = {
 export const MeetingNotes = ({ meetingId, notes }: Props) => (
   <div data-meeting-notes="" className="flex min-w-0 flex-col gap-default">
     <MeetingNoteForm meetingId={meetingId} />
-    {notes.length === 0 ? <EmptyLine>No notes yet.</EmptyLine> : null}
     {notes.length > 0 ? (
       <ul className="flex flex-col gap-tight">
         {notes.map((note) => (

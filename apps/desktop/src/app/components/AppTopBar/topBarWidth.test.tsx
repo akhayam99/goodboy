@@ -97,9 +97,9 @@ describe('the pen in the top bar', () => {
 
     expect(bar).toContain('h-10');
     expect(right.indexOf('<NotificationCenter')).toBeGreaterThan(right.indexOf('<NowChip'));
-    expect(right.indexOf('</div>', right.indexOf('<NotificationCenter'))).toBe(
-      right.indexOf('</div>'),
-    );
+    expect(
+      right.slice(right.indexOf('<NotificationCenter')).match(/^[^\n]*\n\s*<\/div>\n\s*<\/div>/),
+    ).not.toBeNull();
     expect(bar).not.toContain('data-header-tools');
     expect(bar).not.toContain('NewSessionButton');
     expect(bar.match(/<CompactNewSession/g)?.length).toBe(1);

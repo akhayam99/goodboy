@@ -520,7 +520,7 @@ describe('New session page', () => {
 
     fireEvent.keyDown(textBox('Goal'), { key: 'Escape' });
 
-    expect(offerOf()).toBeNull();
+    await waitFor(() => expect(offerOf()).toBeNull());
     expect(isAuto()).toBe(true);
     expect(useAppStore.getState().sessionDrafts[WORKSPACE_ID]?.workflowId ?? null).toBeNull();
     fireEvent.click(startButton());

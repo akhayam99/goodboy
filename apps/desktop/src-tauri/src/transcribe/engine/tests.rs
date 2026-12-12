@@ -665,3 +665,12 @@ fn a_helper_that_died_before_the_turns_reports_a_failure_and_is_restarted_later(
     assert_eq!(texts(rig.engine.transcribe(&window())), ["b"]);
     assert_eq!(rig.seen.launches.load(Ordering::SeqCst), 2);
 }
+
+#[test]
+fn the_language_the_helper_reports_is_handed_over_once() {
+    let rig = rig(vec![script(vec![Ok(heard("ciao"))])]);
+    assert_eq!(rig.engine.take_language(), None);
+    rig.engine.transcribe(&window()).expect("utterances");
+    assert_eq!(rig.engine.take_language().as_deref(), Some("it"));
+    assert_eq!(rig.engine.take_language(), None);
+}
