@@ -71,6 +71,17 @@ describe('withoutRemovedPages', () => {
     expect(next.place).toEqual(stored.place);
   });
 
+  it('closes a stored studio this release no longer knows and keeps the page under it', () => {
+    const stored: Location = JSON.parse(
+      JSON.stringify({ ...storedAt({ lens: 'context' }), studio: { kind: 'terminal' } }),
+    );
+
+    const next = withoutRemovedPages({ location: stored });
+
+    expect(next.studio).toBeNull();
+    expect(next.place).toEqual(stored.place);
+  });
+
   it.each([
     {
       studio: { kind: 'settings', focus: { scope: 'providers', provider: 'codex' } },

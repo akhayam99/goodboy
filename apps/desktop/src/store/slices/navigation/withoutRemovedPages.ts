@@ -10,7 +10,7 @@ import type { OpenDrawer } from '../drawer/state';
 import { LENS_KINDS, type LensKind } from '../session-view/types';
 import { BOARD_PLACE, sessionPlace } from './place';
 import { PLACE_ROWS } from './placeRows';
-import type { StudioPlace } from './studio';
+import type { StudioKind, StudioPlace } from './studio';
 import type { Focus, Location, Place, SessionTarget } from './types';
 
 type Params = {
@@ -53,6 +53,23 @@ const REMOVED_STUDIOS: ReadonlyMap<string, StudioPlace> = new Map<string, Studio
 ]);
 
 const STUDIOS_NOW_ON_BOARD: ReadonlySet<string> = new Set(['work']);
+
+const KNOWN_STUDIOS = {
+  settings: true,
+  guide: true,
+  addWorkspace: true,
+  inbox: true,
+  impact: true,
+  changelog: true,
+  notifications: true,
+  connections: true,
+  chat: true,
+  calendar: true,
+  yourList: true,
+  calendarMeeting: true,
+} satisfies Record<StudioKind, true>;
+
+const KNOWN_STUDIO_KINDS: ReadonlySet<string> = new Set(Object.keys(KNOWN_STUDIOS));
 
 const NO_ROWS: Rows = {};
 
@@ -97,7 +114,15 @@ const studioStillThere = ({ studio }: StudioParams): StudioPlace | null => {
   if (studio === null) {
     return null;
   }
-  return REMOVED_STUDIOS.get(String(studio.kind)) ?? connectionsOfSettings({ studio });
+  const kind = String(studio.kind);
+  const moved = REMOVED_STUDIOS.get(kind);
+  if (moved !== undefined) {
+    return moved;
+  }
+  if (!KNOWN_STUDIO_KINDS.has(kind)) {
+    return null;
+  }
+  return connectionsOfSettings({ studio });
 };
 
 const withoutRemovedStudio = ({ location }: Params): Location => {
