@@ -70,7 +70,7 @@ describe('sticky-surface-head', () => {
   const body = utilityBody('sticky-surface-head');
 
   it('is the opaque sheet: no blur, no alpha, no shadow, so nothing reads through the head', () => {
-    expect(body).toContain('background-color: var(--color-background);');
+    expect(body).toContain('background-color: var(--material-sticky, var(--color-background));');
     expect(body).not.toMatch(/backdrop-filter|color-mix|transparent|shadow|gradient/);
   });
 });

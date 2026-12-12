@@ -193,6 +193,31 @@ const lanesOf = (): Lanes => {
   return { region, body, engine, short, review, done, releases };
 };
 
+describe('revealEngine marks when content runs under the head', () => {
+  it('marks the region once the page leaves the top and clears it back at the top', () => {
+    const { region, body, engine } = pageOf();
+    const scroller = scrollerOf({ body });
+    engine.reveal.register(scroller);
+    expect(region.hasAttribute('data-reveal-scrolled')).toBe(false);
+
+    userScroll({ viewport: scroller.viewport, top: 40 });
+    expect(region.hasAttribute('data-reveal-scrolled')).toBe(true);
+
+    appScroll({ viewport: scroller.viewport, top: 0 });
+    expect(region.hasAttribute('data-reveal-scrolled')).toBe(false);
+  });
+
+  it('marks a page that registers already scrolled', () => {
+    const { region, body, engine } = pageOf();
+    const scroller = scrollerOf({ body });
+    scroller.viewport.scrollTop = 300;
+
+    engine.reveal.register(scroller);
+
+    expect(region.hasAttribute('data-reveal-scrolled')).toBe(true);
+  });
+});
+
 describe('revealEngine with lanes', () => {
   it('hides on the lane the reader scrolls and shows on a scroll up in another lane', () => {
     const { region, review, done } = lanesOf();

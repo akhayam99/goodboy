@@ -181,6 +181,5 @@ describe('the glass material keeps text readable', () => {
     expect(block).toContain('--material-chrome: var(--color-chrome);');
     expect(block).toContain('--material-sheet: var(--color-background);');
     expect(block).toContain('--material-pane: 100%;');
-    expect(block).toContain('--material-sticky: initial;');
   });
 });
