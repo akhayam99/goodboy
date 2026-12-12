@@ -1,10 +1,15 @@
 import type { Tone } from '@goodboy/ui';
 import type { CONCEPT_ICONS } from '../../../../shared/components/conceptIcons';
 import type { SettingsPageScope, SettingsScopeChange } from '../../settingsFocus';
-import { APP_SECTIONS, IPHONE_SECTION_ID, appSectionOf, type AppSection } from './appSections';
+import {
+  APP_SECTIONS,
+  IPHONE_SECTION_ID,
+  appSectionOf,
+  type AppSection,
+} from '../../pages/appSections';
 import { PERMISSIONS_SECTION_ID } from '../../../permissions/openPermissionSettings';
 import type { RailSubtitles } from './railSubtitles';
-import { WORKSPACE_PAGES, workspacePageOf, type WorkspacePage } from './workspacePages';
+import { WORKSPACE_PAGES, workspacePageOf, type WorkspacePage } from '../../pages/workspacePages';
 
 type Concept = keyof typeof CONCEPT_ICONS;
 

@@ -1,6 +1,6 @@
 import { NAMES } from '../../shared/utils/names';
-import { APP_SECTIONS, appSectionOf } from './components/SettingsStudio/appSections';
-import { workspacePageEntry, workspacePageOf } from './components/SettingsStudio/workspacePages';
+import { APP_SECTIONS, appSectionOf } from './pages/appSections';
+import { workspacePageEntry, workspacePageOf } from './pages/workspacePages';
 import { isModelsPage } from './isModelsPage';
 import type { SettingRow } from './settingRows';
 

@@ -11,7 +11,7 @@ import { projectsCountLine } from './projectsCountLine';
 import { SETTINGS_PANE_ENTRY } from './settingsPaneEntry';
 import { WorkspacePageBody } from './WorkspacePageBody';
 import { WorkspaceSettingsFlow, type FlowMode } from './WorkspaceSettingsFlow';
-import { planPageOf, workspacePageEntry, type PlanPage } from './workspacePages';
+import { planPageOf, workspacePageEntry, type PlanPage } from '../../pages/workspacePages';
 
 type Props = {
   readonly workspaceId: WorkspaceId;

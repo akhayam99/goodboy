@@ -1,11 +1,8 @@
 import { NAMES } from '../../../shared/utils/names';
 import { searchReleases } from '../../../features/changelog/searchReleases';
 import type { ReleaseEntry } from '../../../features/changelog/parseChangelog';
-import type { GuideChapter } from '../../../features/settings/components/GuideStudio/guideChapters';
-import {
-  searchChapters,
-  type GuideHit,
-} from '../../../features/settings/components/GuideStudio/searchChapters';
+import type { GuideChapter } from '../../../features/settings/guide/guideChapters';
+import { searchChapters, type GuideHit } from '../../../features/settings/guide/searchChapters';
 import type { HelpTab } from './helpTabs';
 import { rankGuideHits } from './rankGuideHits';
 

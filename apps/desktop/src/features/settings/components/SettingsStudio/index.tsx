@@ -9,7 +9,7 @@ import { useAppStore } from '../../../../store';
 import { AppScopePanel } from './AppScopePanel';
 import { SettingsScopesLayout } from './SettingsScopesLayout';
 import { settingsScopeAvailable } from './settingsScopes';
-import { UPDATES_SECTION_ID, appSectionOf } from './appSections';
+import { UPDATES_SECTION_ID, appSectionOf } from '../../pages/appSections';
 import type { SettingsFocus, SettingsPageScope, SettingsScopeChange } from '../../settingsFocus';
 import { WorkspaceScopePanel } from './WorkspaceScopePanel';
 import { useSettingsStatus } from '../../hooks/useSettingsStatus';
@@ -18,7 +18,7 @@ import { MODELS_PAGE_SECTION } from '../../isModelsPage';
 import { WORKFLOWS_PAGE_SECTION, type WorkflowsPageRenderer } from '../../workflowsPage';
 import { settingsDirectory, settingsPageKey } from './settingsDirectory';
 import { pageFocusOf, resolveSettingsFocus } from './resolveSettingsFocus';
-import { workspacePageOf } from './workspacePages';
+import { workspacePageOf } from '../../pages/workspacePages';
 import { SettingRowFocusContext } from '../../settingRowFocusContext';
 import { isRunDefaultsFocus } from '../../settingRows';
 

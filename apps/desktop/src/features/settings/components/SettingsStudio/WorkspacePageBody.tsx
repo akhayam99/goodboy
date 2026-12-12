@@ -11,7 +11,11 @@ import { WorkspaceProjectsSection } from './WorkspaceProjectsSection';
 import { WorkspaceReviewRepliesSection } from './WorkspaceReviewRepliesSection';
 import { WorkspaceNameBand } from './WorkspaceNameBand';
 import { WorkspaceDisconnectBand } from './WorkspaceDisconnectBand';
-import { isFolderOptionsSection, isTrackWithGitSection, type PlanPage } from './workspacePages';
+import {
+  isFolderOptionsSection,
+  isTrackWithGitSection,
+  type PlanPage,
+} from '../../pages/workspacePages';
 
 type Props = {
   readonly workspaceId: WorkspaceId;

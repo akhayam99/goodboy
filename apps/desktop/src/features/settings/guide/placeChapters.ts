@@ -1,9 +1,9 @@
-import { WORKFLOWS_PAGE_SECTION } from '../../workflowsPage';
+import { WORKFLOWS_PAGE_SECTION } from '../workflowsPage';
 import type { GuideChapter } from './guideChapters';
-import { placeMeaning } from '../../../../shared/navigation/placeMeaning';
-import { KEY_STORAGE_NOTE } from '../../../../shared/copy/storageNotes';
-import { NAMES } from '../../../../shared/utils/names';
-import { shortcutGlyphs } from '../../../../shared/keyboard/registry';
+import { placeMeaning } from '../../../shared/navigation/placeMeaning';
+import { KEY_STORAGE_NOTE } from '../../../shared/copy/storageNotes';
+import { NAMES } from '../../../shared/utils/names';
+import { shortcutGlyphs } from '../../../shared/keyboard/registry';
 
 export const PLACE_CHAPTERS: ReadonlyArray<GuideChapter> = [
   {

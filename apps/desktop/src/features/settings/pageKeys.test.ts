@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_WORKFLOW_RULES, type OverrideSettings, type WorkflowRules } from '@goodboy/types';
 import { EMPTY_OVERRIDES } from '@goodboy/types/testing';
 import { FIELD_PAGE, isWorkspaceOwnedOverride, pageKeys } from './pageKeys';
-import { PLAN_PAGES, WORKSPACE_PAGES } from './components/SettingsStudio/workspacePages';
+import { PLAN_PAGES, WORKSPACE_PAGES } from './pages/workspacePages';
 import { fieldDef } from './workspaceSettings/fields';
 import { copyPlan, restorePlan, type PlanScope } from './workspaceSettings/plan';
 import type { WorkspaceSettingsSnapshot } from './workspaceSettings/snapshot';

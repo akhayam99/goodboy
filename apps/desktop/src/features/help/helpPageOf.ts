@@ -3,12 +3,12 @@ import type { GuidePageId } from '../../shared/navigation/guidePages';
 import type { StudioPlace } from '../../store/slices/navigation/studio';
 import { MODELS_PAGE_SECTION } from '../settings/isModelsPage';
 import { WORKFLOWS_PAGE_SECTION } from '../settings/workflowsPage';
-import { appSectionOf } from '../settings/components/SettingsStudio/appSections';
+import { appSectionOf } from '../settings/pages/appSections';
 import {
   APP_SECTION_GUIDE_PLACES,
   WORKSPACE_PAGE_GUIDE_PLACES,
-} from '../settings/components/SettingsStudio/settingsGuidePlaces';
-import { planPageOf, workspacePageOf } from '../settings/components/SettingsStudio/workspacePages';
+} from '../settings/pages/settingsGuidePlaces';
+import { planPageOf, workspacePageOf } from '../settings/pages/workspacePages';
 
 type Params = {
   readonly place: ColumnPlace;

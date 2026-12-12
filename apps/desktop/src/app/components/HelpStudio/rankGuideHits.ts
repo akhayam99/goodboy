@@ -1,5 +1,5 @@
-import type { GuideHit } from '../../../features/settings/components/GuideStudio/searchChapters';
-import { queryWordsOf } from '../../../features/settings/components/GuideStudio/queryWordsOf';
+import type { GuideHit } from '../../../features/settings/guide/searchChapters';
+import { queryWordsOf } from '../../../features/settings/guide/queryWordsOf';
 
 type ScoreParams = {
   readonly hit: GuideHit;

@@ -2,9 +2,9 @@ import type { GuideLink } from './guideTarget';
 import { PLACE_CHAPTERS } from './placeChapters';
 import { START_CHAPTERS } from './startChapters';
 import { WORK_CHAPTERS } from './workChapters';
-import type { RailPlaceId } from '../../../../shared/navigation/destinations';
-import { NAMES } from '../../../../shared/utils/names';
-import { shortcutGlyphs, shortcutRangeGlyphs } from '../../../../shared/keyboard/registry';
+import type { RailPlaceId } from '../../../shared/navigation/destinations';
+import { NAMES } from '../../../shared/utils/names';
+import { shortcutGlyphs, shortcutRangeGlyphs } from '../../../shared/keyboard/registry';
 
 export type GuideGroup = 'start' | 'places' | 'daily' | 'housekeeping' | 'reference';
 

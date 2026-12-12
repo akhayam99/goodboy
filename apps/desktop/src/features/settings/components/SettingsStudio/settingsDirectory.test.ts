@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { appSectionOf } from './appSections';
+import { appSectionOf } from '../../pages/appSections';
 import { settingsDirectory, settingsPageKey, type SettingsStatus } from './settingsDirectory';
-import { planPageOf, workspacePageOf } from './workspacePages';
+import { planPageOf, workspacePageOf } from '../../pages/workspacePages';
 
 const MAX_ROW_CHARACTERS = 24;
 

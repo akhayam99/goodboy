@@ -166,7 +166,7 @@ vi.mock('../../../onboarding/onboardingSettings', () => ({
 }));
 
 import { SettingsStudio } from './index';
-import { APP_SECTIONS } from './appSections';
+import { APP_SECTIONS } from '../../pages/appSections';
 import type { SettingsFocus, SettingsScopeChange } from '../../settingsFocus';
 import { shortcutGlyphs, shortcutRangeGlyphs } from '../../../../shared/keyboard/registry';
 import { aWorkspace } from '@goodboy/types/testing';

@@ -22,7 +22,7 @@ import { canonicalWorkflowRules, workflowRulesSummary } from '../../workflows/wo
 import { FIELD_PAGE, type WorkspaceSettingField } from '../pageKeys';
 import { DEFAULT_BRANCH_PREFIX } from '../settings';
 import { VERBOSITY_LABEL, VERBOSITY_LEVELS } from '../verbosity';
-import type { PlanPage } from '../components/SettingsStudio/workspacePages';
+import type { PlanPage } from '../pages/workspacePages';
 import type { WorkspaceSettingsSnapshot, WorkspaceSettingsWrite } from './snapshot';
 
 export type FieldValue = string | boolean | ReadonlyArray<string>;

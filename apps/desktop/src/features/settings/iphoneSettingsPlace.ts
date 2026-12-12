@@ -1,4 +1,4 @@
-import type { AppSection } from './components/SettingsStudio/appSections';
+import type { AppSection } from './pages/appSections';
 import type { StudioPlace } from '../../store/slices/navigation/studio';
 
 const IPHONE_SECTION: AppSection = 'iphone';

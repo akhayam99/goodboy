@@ -1,6 +1,6 @@
 import { expect } from 'vitest';
 import { screen, within } from '@testing-library/react';
-import { APP_SECTIONS } from '../../../features/settings/components/SettingsStudio/appSections';
+import { APP_SECTIONS } from '../../../features/settings/pages/appSections';
 import {
   type Row,
   WAIT,

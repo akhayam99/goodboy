@@ -1,6 +1,6 @@
 import type { ColumnPlace } from '../../../shared/navigation/columnPlace';
 import { GUIDE_PAGES, type GuidePageId } from '../../../shared/navigation/guidePages';
-import { resolveGuideChapter } from '../../settings/components/GuideStudio/resolveGuideChapter';
+import { resolveGuideChapter } from '../../settings/guide/resolveGuideChapter';
 import { pageKeysOf } from '../pageKeysOf';
 import { HelpChapterRow } from './HelpChapterRow';
 import { HelpKeys } from './HelpKeys';

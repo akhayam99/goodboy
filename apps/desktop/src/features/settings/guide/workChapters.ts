@@ -1,5 +1,5 @@
 import type { GuideChapter } from './guideChapters';
-import { NAMES } from '../../../../shared/utils/names';
+import { NAMES } from '../../../shared/utils/names';
 
 export const WORK_CHAPTERS: ReadonlyArray<GuideChapter> = [
   {

@@ -2,7 +2,7 @@ import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecover
 import type { ReactNode } from 'react';
 import { PaneShell } from '@goodboy/ui';
 import { PageGuideButton } from '../../../../features/help/PageGuideButton';
-import { APP_SECTIONS, type AppSection } from './appSections';
+import { APP_SECTIONS, type AppSection } from '../../pages/appSections';
 import { BackupPage } from '../../../backup/components/BackupPage';
 import { iphoneSettingsPage } from '../../../companion/iphoneSettingsPage';
 import { useAppStore } from '../../../../store';
