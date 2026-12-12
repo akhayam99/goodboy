@@ -37,6 +37,12 @@ vi.mock('../../openNotificationSession', () => ({
   openNotificationSession: openNotificationSessionSpy,
 }));
 
+const openSessionShellSpy = vi.hoisted(() => vi.fn());
+
+vi.mock('../../../terminal/openSessionShell', () => ({
+  openSessionShell: openSessionShellSpy,
+}));
+
 import { mapNotificationAction } from './mapNotificationAction';
 
 const retrySummarizerSpy = vi.fn();
@@ -200,6 +206,26 @@ describe('mapNotificationAction', () => {
     const action: NotificationAction = { kind: 'open-activity', sessionId: SESSION_ID };
 
     expect(mapAction(action, buildStore())?.label).toBe('Open session');
+  });
+
+  it('open-lens: opens the terminal of the session that ran the script', () => {
+    const action: NotificationAction = {
+      kind: 'open-lens',
+      sessionId: SESSION_ID,
+      lens: 'scripts',
+    };
+
+    const toastAction = mapAction(action, buildStore());
+    toastAction?.onClick();
+
+    expect(toastAction?.label).toBe('Open Terminal');
+    expect(openSessionShellSpy).toHaveBeenCalledWith({ sessionId: SESSION_ID });
+  });
+
+  it('open-lens: offers nothing for a lens that is not the terminal', () => {
+    const stored = JSON.parse('{"kind":"open-lens","sessionId":"session-1","lens":"plans"}');
+
+    expect(mapAction(stored, buildStore())).toBeUndefined();
   });
 
   it('open-agent: returns action with Open agent label', () => {

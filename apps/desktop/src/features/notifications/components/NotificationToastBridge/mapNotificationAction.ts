@@ -11,7 +11,7 @@ import { mapAgentAction } from './mapAgentAction';
 import { mapRecoveryAction } from './mapRecoveryAction';
 import { attentionPlaceLabelOf } from '../../../session/attentionPlaceLabel';
 import { mapOpenPlaceAction } from './mapOpenPlaceAction';
-import { toggleTerminalDock } from '../../../terminal/toggleTerminalDock';
+import { openSessionShell } from '../../../terminal/openSessionShell';
 import { mapRetryAction } from './mapRetryAction';
 
 type Params = {
@@ -141,10 +141,15 @@ export const mapNotificationAction = ({
     };
   }
   if (action.kind === 'open-lens') {
+    const { sessionId } = action;
+    const lens: string = action.lens;
+    if (lens !== 'scripts' && lens !== 'terminal') {
+      return undefined;
+    }
     return {
       label: 'Open Terminal',
       onClick: () => {
-        toggleTerminalDock({ isToggle: false });
+        openSessionShell({ sessionId });
       },
     };
   }
