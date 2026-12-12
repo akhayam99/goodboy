@@ -225,7 +225,7 @@ export const useAppShortcuts = ({
   useShortcut('session.permissions', openPermissionPicker);
   useShortcut('session.prev', () => navigateSession({ delta: -1 }));
   useShortcut('session.next', () => navigateSession({ delta: 1 }));
-  useShortcut('terminal.run', requestRunMenu);
+  useShortcut('terminal.run', () => requestRunMenu({}));
   useShortcut('terminal.studio', () =>
     toggleTerminalDock({ isToggle: true, shouldFocusFirst: true }),
   );

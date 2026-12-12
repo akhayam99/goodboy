@@ -19,7 +19,7 @@ import { CHECK_STATE } from '../../../../store/slices/notifications/errorRecover
 import { openWebLink } from '../../../browser/openWebLink';
 import { stopScriptRun } from '../../../scripts/stopScriptRun';
 import type { RunMenuRow } from '../../runMenuGroupsOf';
-import { RUN_MENU_EVENT, consumeRunMenuRequest } from '../../runMenuRequest';
+import { RUN_MENU_EVENT, consumeRunMenuRequest, registerRunMenu } from '../../runMenuRequest';
 import { showTerminalTab } from '../../showTerminalTab';
 import { startScriptRun } from '../../startScriptRun';
 import { startWorkspaceScriptRun } from '../../startWorkspaceScriptRun';
@@ -76,10 +76,12 @@ export const TerminalRunMenu = ({ sessionId, workspaceId, worktreePath, projectN
   );
 
   useEffect(() => {
-    if (consumeRunMenuRequest()) {
+    const unregister = registerRunMenu({ sessionId, worktreePath });
+    if (consumeRunMenuRequest({ sessionId, worktreePath })) {
       dispatchWindowEvent({ name: RUN_MENU_EVENT });
     }
-  }, []);
+    return unregister;
+  }, [sessionId, worktreePath]);
 
   useEffect(() => {
     if (!dropdown.open) {

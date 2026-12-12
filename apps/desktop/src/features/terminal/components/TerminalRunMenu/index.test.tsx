@@ -56,6 +56,7 @@ import {
 import { discoveredScriptId } from '../../../scripts/scripts';
 import { scriptPinId } from '../../../scripts/scriptPinId';
 import { scriptPinsKey } from '../../../scripts/scriptPinsKey';
+import { RUN_MENU_PENDING_MS, requestRunMenu } from '../../runMenuRequest';
 import { TerminalRunMenu } from '.';
 
 const session = sessionOf({ goal: 'Retry the webhook' });
@@ -333,5 +334,74 @@ describe('the saved commands of the Run menu', () => {
     await waitFor(() => expect(scriptDb.remove).toHaveBeenCalledTimes(2));
     expect(scriptDb.remove.mock.calls[1]?.[0]).toMatchObject({ scriptId: savedScript.id });
     await waitFor(() => expect(store.getState().projectScripts[harborline.id]).toEqual([]));
+  });
+});
+
+describe('a request for the Run menu of one mount', () => {
+  const OTHER = '/worktrees/payments-api-other';
+
+  const renderAt = ({ worktreePath }: { readonly worktreePath: string }) =>
+    render(
+      <ToastProvider>
+        <TerminalRunMenu
+          sessionId={session.id}
+          workspaceId={harborline.id}
+          worktreePath={worktreePath}
+          projectName={paymentsApi.name}
+        />
+      </ToastProvider>,
+    );
+
+  it('opens the menu of the terminal that shows that mount', async () => {
+    renderAt({ worktreePath: payments.worktreePath });
+
+    await act(async () => {
+      requestRunMenu({ target: { sessionId: session.id, worktreePath: payments.worktreePath } });
+    });
+
+    expect(await screen.findAllByRole('dialog', { name: 'Run a script' })).toHaveLength(1);
+  });
+
+  it('asks the store for that mount terminal and leaves the menu of another mount closed', async () => {
+    const openMountTerminal = vi.fn();
+    store.setState({ openMountTerminal });
+    renderAt({ worktreePath: payments.worktreePath });
+
+    await act(async () => {
+      requestRunMenu({ target: { sessionId: session.id, worktreePath: OTHER } });
+    });
+
+    expect(openMountTerminal).toHaveBeenCalledWith(session.id, OTHER);
+    expect(screen.queryByRole('dialog', { name: 'Run a script' })).toBeNull();
+  });
+
+  it('opens the menu of that mount once its terminal mounts', async () => {
+    await act(async () => {
+      requestRunMenu({ target: { sessionId: session.id, worktreePath: payments.worktreePath } });
+    });
+
+    renderAt({ worktreePath: OTHER });
+    expect(screen.queryByRole('dialog', { name: 'Run a script' })).toBeNull();
+    cleanup();
+    renderAt({ worktreePath: payments.worktreePath });
+
+    expect(await screen.findAllByRole('dialog', { name: 'Run a script' })).toHaveLength(1);
+  });
+
+  it('forgets a request that no terminal served, so the menu does not pop open later', async () => {
+    vi.useFakeTimers();
+    try {
+      await act(async () => {
+        requestRunMenu({ target: { sessionId: session.id, worktreePath: payments.worktreePath } });
+        await vi.advanceTimersByTimeAsync(RUN_MENU_PENDING_MS + 1);
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+
+    renderAt({ worktreePath: payments.worktreePath });
+    await act(async () => undefined);
+
+    expect(screen.queryByRole('dialog', { name: 'Run a script' })).toBeNull();
   });
 });

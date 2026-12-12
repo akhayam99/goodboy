@@ -161,6 +161,11 @@ through `buildSessionScripts`, so saved and manifest scripts show together.
   runs, **/** focuses the search, **P** pins, **X** stops, **R** runs. **Run all
   services** starts the services of the group that are not running. **Save a
   command** opens the inline `ScriptEditor`.
+- The **Run a script** action of a worktree names its session and folder
+  (`requestRunMenu({ target })`): it opens the terminal for that worktree and the menu
+  of that terminal opens, never the one of another worktree. The key (⌘⌥S) names no
+  target and opens the menu of the terminal on screen. A request that no terminal
+  served is dropped after `RUN_MENU_PENDING_MS`, so the menu never opens later on its own.
 - A saved command carries a `⋯` (`RunMenuRowMenu`) with **Edit command**, which
   opens the same editor on its name and body (`saveScript` with its id), and **Delete
   command**, which asks first. The row leaves the list only after `deleteScript`
