@@ -93,8 +93,11 @@ const priceKeyOf = ({ model }: KeyParams): string => {
   return undated.startsWith('claude-') ? undated : `claude-${undated}`;
 };
 
+export const claudePriceOf = ({ model }: KeyParams): ModelPrice | null =>
+  CLAUDE_PRICES[model] ?? CLAUDE_PRICES[priceKeyOf({ model })] ?? null;
+
 export const priceFor = (model: string): ModelPrice => {
-  return CLAUDE_PRICES[model] ?? CLAUDE_PRICES[priceKeyOf({ model })] ?? FALLBACK;
+  return claudePriceOf({ model }) ?? FALLBACK;
 };
 
 type Params = {

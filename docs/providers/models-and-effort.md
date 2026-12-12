@@ -176,7 +176,9 @@ first release the changelog does not name stays out (Grok 4.6 and 4.7).
 - Gemini 4 Carbon carries on Cursor the same post launch rate as on Gemini
 - Claude's `priceFor` reads a short or dressed id (`sonnet-5.5`, a `[1m]` tail, a
   date tail, an `anthropic/` prefix) as the full `claude-*` key before it falls
-  back to the Sonnet 4.6 rate, so an alias never bills at the wrong model's rate
+  back to the Sonnet 4.6 rate, so an alias never bills at the wrong model's rate.
+  `costCoverage` reads the same key (`claudePriceOf`), so a priced alias counts
+  as measured
 
 ### Cache writes
 
