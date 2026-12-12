@@ -129,3 +129,51 @@ describe('the demo hints on a step that chains a second press', () => {
     expect(result.current.working).toBe('The Lead is handing it over');
   });
 });
+
+describe('the demo hints on the result of a step whose next control is already on screen', () => {
+  it('shows the result line instead of a coach until the result has been read', () => {
+    const chapter = guideOf();
+    const progress: HintProgress = {
+      [chapter.id]: { tried: ['plan-open'], epoch: 0 },
+    };
+    const { result } = renderHook(() =>
+      useDemoHints({
+        chapter,
+        progressControls: {
+          progress,
+          markTried: () => undefined,
+          reset: () => undefined,
+          settle: () => undefined,
+          resetAll: () => undefined,
+        },
+      }),
+    );
+    const envelope = {
+      channel: DEMO_PROTOCOL.channel,
+      version: DEMO_PROTOCOL.version,
+      generation: 0,
+    };
+    act(() => {
+      result.current.onHintReport({
+        key: 'guide',
+        report: {
+          ...envelope,
+          type: 'anchor',
+          hintId: 'plan-send',
+          rect: { x: 10, y: 20, width: 40, height: 24 },
+          isOffscreen: false,
+        },
+      });
+    });
+    expect(result.current.coach).toMatchObject({ copy: 'Send your comment' });
+    act(() => {
+      result.current.onHintReport({
+        key: 'guide',
+        report: { ...envelope, type: 'tried', hintId: 'plan-send' },
+      });
+    });
+    expect(result.current.held?.id).toBe('plan-send');
+    expect(result.current.coach).toBeUndefined();
+    expect(result.current.offscreen).toBeUndefined();
+  });
+});

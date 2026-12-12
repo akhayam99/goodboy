@@ -401,7 +401,10 @@ opens the first open group. Get Goodboy is locked until every group is done.
 
 A group moves on by itself (`useAutoAdvance`). The moment its last step is
 credited (`isDone` of `stepsOf`, the same tick as the last result line), the
-header keeps that step's result and the frame stays live with nothing over it;
+header keeps that step's result and the frame stays live with nothing over it
+(the coach and the ring of the next step stay hidden while the result is held,
+even when the next control is already on screen, so the result line is always
+read before the next hint draws);
 after the step's dwell (`dwellOf`, 2 seconds today) the playground opens the
 next group that is not done, or Get Goodboy, the way Next does: the hash gets a
 history entry, the tick is selected and the focus goes back to the
@@ -690,7 +693,11 @@ a guide layer is drawn inside the app frame, the dock covers any of the frame,
 its layout shifted by more than 0.05 or one task ran longer than 200 ms
 (`scripts/lib/demoStepProblemOf.mjs` holds the limits). When the point at the
 ring centre is not a control, the walker presses the smallest control inside the
-same anchored block and fails the step. The summary line prints the fallback
+same anchored block and fails the step. A step that fails on layout shift prints its five largest sources
+(node, previous and current rect, and the milliseconds from the press) and saves
+them in `<n>-<step>-shifts-<size>-<theme>.txt`; `walk-<size>-<theme>.json` keeps
+the top eight per step in `shiftSources`, and `resultTrace` keeps the header and
+coach copy over time. A shift counts whether or not it follows a press. The summary line prints the fallback
 count, which is zero on a green walk. `--theme
 light` the light theme, and `--only fix-start,fix-push` keeps the pictures of
 those steps while it still walks every step before them. `--stop-after

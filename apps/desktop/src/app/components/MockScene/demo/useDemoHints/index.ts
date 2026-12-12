@@ -248,7 +248,7 @@ export const useDemoHints = ({ chapter, progressControls }: Params): DemoHints =
   const current = anchor !== null && anchor.chapterId === chapter.id ? anchor : null;
   const isActive = current !== null && current.hintId === activeHint?.id;
   const isDismissed = activeHint !== undefined && dismissedIds.has(activeHint.id);
-  const isOpen = activeHint !== undefined && isActive && isEnabled && !isDismissed;
+  const isOpen = activeHint !== undefined && isActive && isEnabled && !isDismissed && !isFrameHeld;
   const recovery = isActive && current.isRecovering ? activeHint?.recovery : undefined;
 
   const chainCopy = current?.isChaining === true ? activeHint?.chain?.copy : undefined;

@@ -188,7 +188,19 @@ const briefTextSource = `(() => {
 const perfInstallSource = `(() => {
   try {
     const top = window.top;
-    top.__walkPerf = top.__walkPerf || { shift: 0, longs: [] };
+    top.__walkPerf = top.__walkPerf || { shift: 0, longs: [], sources: [] };
+    const describe = (node) => {
+      if (node === null || node === undefined || node.nodeType !== 1) {
+        return null;
+      }
+      const parts = [];
+      for (let item = node; item !== null && item.nodeType === 1 && parts.length < 4; item = item.parentElement) {
+        const marks = ['data-testid', 'data-demo-anchor', 'data-slot', 'aria-label', 'role'].map((name) => item.getAttribute(name) === null ? '' : '[' + name + '=' + item.getAttribute(name) + ']').join('');
+        parts.push(item.tagName.toLowerCase() + marks + (marks === '' ? '.' + String(item.className).split(' ').slice(0, 3).join('.') : ''));
+      }
+      return parts.join(' < ');
+    };
+    const rectOf = (rect) => ({ x: Math.round(rect.x), y: Math.round(rect.y), w: Math.round(rect.width), h: Math.round(rect.height) });
     const watch = (type, onEntry) => {
       try {
         new PerformanceObserver((list) => list.getEntries().forEach(onEntry)).observe({ type, buffered: true });
@@ -197,6 +209,12 @@ const perfInstallSource = `(() => {
     watch('layout-shift', (entry) => {
       if (entry.hadRecentInput !== true) {
         top.__walkPerf.shift += entry.value;
+        top.__walkPerf.sources.push({
+          value: Math.round(entry.value * 1000) / 1000,
+          at: Math.round(performance.timeOrigin + entry.startTime),
+          isTop: window === top,
+          nodes: (entry.sources || []).map((source) => ({ node: describe(source.node), from: rectOf(source.previousRect), to: rectOf(source.currentRect) })),
+        });
       }
     });
     watch('longtask', (entry) => top.__walkPerf.longs.push(Math.round(entry.duration)));
@@ -208,9 +226,10 @@ const perfTakeSource = `(() => {
   if (perf === undefined) {
     return null;
   }
-  const taken = { shift: Math.round(perf.shift * 1000) / 1000, longTaskMs: Math.max(0, ...perf.longs) };
+  const taken = { shift: Math.round(perf.shift * 1000) / 1000, longTaskMs: Math.max(0, ...perf.longs), sources: perf.sources.sort((left, right) => right.value - left.value).slice(0, 8) };
   perf.shift = 0;
   perf.longs = [];
+  perf.sources = [];
   return taken;
 })()`;
 
@@ -223,6 +242,21 @@ const showControlSource = `(() => {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 })()`;
 
+const INPUT_WINDOW_MS = 500;
+
+const shiftLinesOf = ({ entry }) =>
+  (entry.shiftSources ?? []).slice(0, 5).map((source) => {
+    const moved = source.nodes
+      .slice(0, 2)
+      .map((item) => `${item.node} ${JSON.stringify(item.from)} -> ${JSON.stringify(item.to)}`)
+      .join(' ;; ');
+    const timing =
+      source.afterClickMs >= 0 && source.afterClickMs <= INPUT_WINDOW_MS
+        ? `${source.afterClickMs} ms after the press`
+        : `${source.afterClickMs} ms from the press`;
+    return `    ${source.value} (${timing}) ${moved}`;
+  });
+
 const isMeeting = ({ left, right }) =>
   left.x < right.x + right.w &&
   left.x + left.w > right.x &&
@@ -230,6 +264,7 @@ const isMeeting = ({ left, right }) =>
   left.y + left.h > right.y;
 
 const createPage = ({ send }) => {
+  const trace = [];
   const evaluate = async ({ expression }) => {
     const response = await Promise.race([
       send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }),
@@ -250,8 +285,15 @@ const createPage = ({ send }) => {
   const waitFor = async ({ isDone, ms }) => {
     const start = Date.now();
     let state = null;
+    trace.length = 0;
     while (Date.now() - start < ms) {
       state = await evaluate({ expression: stateSource });
+      if (state !== null) {
+        const mark = `${state.header ?? '-'} | ${state.coachCopy ?? '-'}`;
+        if (trace.at(-1)?.mark !== mark) {
+          trace.push({ ms: Date.now() - start, mark });
+        }
+      }
       if (state !== null && isDone({ state })) {
         return { state, ms: Date.now() - start };
       }
@@ -313,7 +355,7 @@ const createPage = ({ send }) => {
     const state = latest.state ?? (await evaluate({ expression: stateSource }));
     return { ...latest, state };
   };
-  return { evaluate, click, waitFor, waitForBrief, settle };
+  return { evaluate, click, waitFor, waitForBrief, settle, trace };
 };
 
 const walkStep = async ({ page, chapter, hint, index, shoot, brief }) => {
@@ -349,6 +391,7 @@ const walkStep = async ({ page, chapter, hint, index, shoot, brief }) => {
     isMeeting({ left: callout, right: settled.state.stage });
   await shoot({ kind: 'coach' });
   await page.click(settled.click ?? center);
+  entry.clickAt = Math.round((await page.evaluate({ expression: 'performance.timeOrigin + performance.now()' })) ?? -1);
   if (hint.id === BRIEF_STEP) {
     entry.hasBrief = await page.waitForBrief({ brief });
   }
@@ -360,11 +403,16 @@ const walkStep = async ({ page, chapter, hint, index, shoot, brief }) => {
     ms: RESULT_WAIT_MS,
   });
   entry.resultMs = done.ms;
+  entry.resultTrace = [...page.trace];
   entry.headerAfter = done.state?.header ?? null;
   await sleep(300);
   const perf = await page.evaluate({ expression: perfTakeSource });
   entry.layoutShift = perf?.shift ?? 0;
   entry.longTaskMs = perf?.longTaskMs ?? 0;
+  entry.shiftSources = (perf?.sources ?? []).map((source) => ({
+    ...source,
+    afterClickMs: source.at - entry.clickAt,
+  }));
   await shoot({ kind: 'result' });
   if (isLast) {
     const moved = await page.waitFor({
@@ -459,6 +507,11 @@ const main = async () => {
       console.log(
         `${number} ${hint.id} ${entry.problem === undefined ? 'ok' : `failed: ${entry.problem}`}`,
       );
+      if (entry.layoutShift > 0.05) {
+        const lines = shiftLinesOf({ entry });
+        writeFileSync(join(outDir, `${number}-${hint.id}-shifts-${tag}.txt`), `${lines.join('\n')}\n`);
+        console.log(lines.join('\n'));
+      }
       if (entry.coachMs < 0) {
         chrome.close();
         process.exit(1);
