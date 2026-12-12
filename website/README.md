@@ -260,9 +260,9 @@ table row) it has in the area file. Check the page fails when they drift.
 ## Product views
 
 The hero is the one screenshot on the page, a real app capture of the
-`hero-browser-pick` mock scene: the session Overview beside the built-in browser
-picking an element, with a terminal under it, kept
-in `website/public/hero/`. Every other product
+`hero-chat` mock scene: a session open on its chat with the Lead, an agents
+card with two agents still running, beside the diff of the file the
+Implementer changes, kept in `website/public/hero/`. Every other product
 view is a React mock, built from the same tokens as the page, so it is sharp at
 any zoom and ships no raster file.
 
@@ -286,7 +286,7 @@ any zoom and ships no raster file.
   `<link rel="preload" as="image" fetchpriority="high">` with the `srcset` and
   `sizes` of the `img` from `website/src/lib/HERO_SOURCE.ts`, so the `img`
   reuses the request. The capture is the
-  whole 1680 by 740 px window, so the hero stays inside its 1100 px section budget.
+  whole 1680 by 800 px window, so the hero stays inside its 1100 px section budget.
 - On `/` and `/features` the only other images are brand assets, see
   [docs/brand.md](../docs/brand.md). The `/docs` pages show the guide's own
   screenshots.

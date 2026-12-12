@@ -41,44 +41,53 @@ afterEach(() => {
   cleanup();
 });
 
-type ShowParams = {
-  readonly id?: string;
-};
+const WAIT = { timeout: 15_000 };
 
-const show = async ({ id = 'hero-diff' }: ShowParams = {}) => {
-  const Scene = HERO_SCENES[id];
+const show = () => {
+  const Scene = HERO_SCENES['hero-chat'];
   if (Scene === undefined) {
     throw new Error('Unknown hero scene');
   }
-  render(
+  return render(
     <ToastProvider>
       <Scene />
     </ToastProvider>,
   );
-  return screen.findByRole('region', { name: 'Projects' });
 };
 
 describe('the hero scene', () => {
-  it('registers the diff hero and the live agents hero', () => {
-    expect(Object.keys(HERO_SCENES)).toEqual(['hero-diff', 'hero-browser-pick']);
+  it('registers the one chat hero', () => {
+    expect(Object.keys(HERO_SCENES)).toEqual(['hero-chat']);
   });
 
-  it('opens the Overview with three branches in two projects', async () => {
-    const projects = await show();
+  it('shows the agents card with two agents still running and one done', async () => {
+    const { container } = show();
 
-    expect(within(projects).getByText('hl/fix-duplicate-credit')).toBeInstanceOf(HTMLElement);
-    expect(within(projects).getByText('hl/dedupe-load-test')).toBeInstanceOf(HTMLElement);
-    expect(within(projects).getByText('hl/surface-retry-state')).toBeInstanceOf(HTMLElement);
+    await screen.findByText('1 of 3 done', undefined, WAIT);
+    const rows = Array.from(container.querySelectorAll<HTMLElement>('[data-agents-row]'));
+
+    expect(rows).toHaveLength(3);
+    expect(rows.filter((row) => within(row).queryByText('Running') !== null)).toHaveLength(2);
+    expect(within(rows[0] ?? container).getByText('Done')).toBeInstanceOf(HTMLElement);
+    expect(screen.getByText('Key every credit on the processor event id')).toBeInstanceOf(
+      HTMLElement,
+    );
   });
 
-  it('opens the diff of the file #318 shares with HBL-415 on the right', async () => {
-    await show();
-    const drawer = await screen.findByRole('region', { name: 'postCredit.ts' });
+  it('opens the diff of the file the Implementer is changing on the right', async () => {
+    show();
+    const drawer = await screen.findByRole('region', { name: 'postCredit.ts' }, WAIT);
 
     expect(await within(drawer).findByText('event.processorEventId')).toBeInstanceOf(HTMLElement);
     expect(storySpies.tauriInvoke).toHaveBeenCalledWith('worktree_diff', {
       worktreePath: '/w/harborline/payments-api',
       baseBranch: 'main',
     });
+  });
+
+  it('names the user at the foot of the sidebar', async () => {
+    show();
+
+    expect(await screen.findByText('Sam Rivera', undefined, WAIT)).toBeInstanceOf(HTMLElement);
   });
 });
