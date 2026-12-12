@@ -1,3 +1,4 @@
+import { readStableReference, type StableReference } from '@goodboy/ui/markdown-references';
 import type { AgentId, ArtifactId, OpenQuestionId } from '@goodboy/types';
 
 export type AskTarget =
@@ -20,8 +21,6 @@ export type AskDossierFile = {
 };
 
 const FILE_REFERENCE = /^([A-Za-z0-9_.\-/]+\.[A-Za-z0-9]+)(?::(\d+))?$/;
-
-const STABLE_REFERENCE = /^(agent|question|comment|pr|plan|doc|file):([^|]+)\|(.+)$/;
 
 type TextParams = {
   readonly text: string;
@@ -68,13 +67,7 @@ const safeLabel = (label: string): string => label.replace(/[[\]|\n]/g, ' ').tri
 export const encodeAskHandle = (handle: AskHandle): string =>
   `[[${targetRef(handle.target)}|${safeLabel(handle.label)}]]`;
 
-const targetOf = ({
-  kind,
-  id,
-}: {
-  readonly kind: string;
-  readonly id: string;
-}): AskTarget | null => {
+const targetOf = ({ kind, id }: StableReference): AskTarget | null => {
   switch (kind) {
     case 'agent':
       return { kind: 'agent', agentId: id as AgentId };
@@ -93,16 +86,33 @@ const targetOf = ({
       const [path = '', line] = id.split('#');
       return { kind: 'file', path, line: line === undefined ? null : Number(line) };
     }
-    default:
-      return null;
+    default: {
+      const exhaustive: never = kind;
+      return exhaustive;
+    }
   }
 };
 
+type ReferenceParams = {
+  readonly reference: StableReference;
+};
+
+export const askHandleOfReference = ({ reference }: ReferenceParams): AskHandle | null => {
+  const target = targetOf(reference);
+  return target === null
+    ? null
+    : {
+        key: `${reference.kind}:${reference.id}|${reference.label}`,
+        label: reference.label,
+        target,
+      };
+};
+
 export const decodeAskHandle = ({ text }: TextParams): AskHandle | null => {
-  const match = STABLE_REFERENCE.exec(text.trim());
-  if (match === null) {
+  const reference = readStableReference({ text });
+  if (reference === null) {
     return null;
   }
-  const target = targetOf({ kind: match[1] ?? '', id: match[2] ?? '' });
-  return target === null ? null : { key: text.trim(), label: match[3] ?? '', target };
+  const handle = askHandleOfReference({ reference });
+  return handle === null ? null : { ...handle, key: text.trim() };
 };

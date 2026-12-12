@@ -1,9 +1,11 @@
 import { readHtmlMedia } from './htmlShapes';
+import { readStableReference, referenceLabelOf, type StableReference } from './stableReference';
 
 export type InlineNode =
   | { readonly kind: 'text'; readonly value: string }
   | { readonly kind: 'code'; readonly value: string }
   | { readonly kind: 'chip'; readonly tag: string; readonly label: string | null }
+  | { readonly kind: 'reference'; readonly reference: StableReference }
   | { readonly kind: 'strong'; readonly children: ReadonlyArray<InlineNode> }
   | { readonly kind: 'em'; readonly children: ReadonlyArray<InlineNode> }
   | { readonly kind: 'del'; readonly children: ReadonlyArray<InlineNode> }
@@ -20,6 +22,8 @@ const CTX_TAG_RE = /^([a-zA-Z][a-zA-Z0-9_-]*)(?::[^\S\n]*([^<>\n]{1,48}?))?[^\S\
 const CTX_CODE_RE = /^<<([a-zA-Z][a-zA-Z0-9_-]*)>>$/;
 const EM_BOUNDARY_RE = /\s|[(\[{,.!?]/;
 const SAFE_LINK_RE = /^https?:/i;
+const REFERENCE_INNER_RE = /^[^\]\n]{1,200}$/;
+const REFERENCE_OPEN_TAIL_RE = /^\[\[[a-z]*(?::[^\]\n]*)?\]?$/;
 const ESCAPABLE_RE = /^[!-/:-@[-`{-~]$/;
 
 const BARE_LINK_START_RE = /^https?:\/\/[^\s<>"'`]/i;
@@ -171,6 +175,29 @@ export const parseInline = ({ text, isInLink = false }: Params): ReadonlyArray<I
             url: text.slice(closeBracket + 2, closeParen).trim(),
           });
           i = closeParen + 1;
+          continue;
+        }
+      }
+    }
+
+    if (ch === '[' && text[i + 1] === '[') {
+      const close = text.indexOf(']]', i + 2);
+      if (close === -1 && REFERENCE_OPEN_TAIL_RE.test(text.slice(i))) {
+        break;
+      }
+      const inner = close === -1 ? '' : text.slice(i + 2, close);
+      if (close > i && REFERENCE_INNER_RE.test(inner)) {
+        const reference = readStableReference({ text: inner });
+        const label = referenceLabelOf({ text: inner });
+        if (reference !== null) {
+          flush();
+          out.push({ kind: 'reference', reference });
+          i = close + 2;
+          continue;
+        }
+        if (label !== null) {
+          buf += label;
+          i = close + 2;
           continue;
         }
       }
