@@ -4,7 +4,6 @@ import { DownloadLink } from '../../../components/DownloadLink';
 import { Eyebrow } from '../../../components/Eyebrow';
 import { HeroShot } from '../../../components/HeroShot';
 import { ProviderLine } from '../../../components/ProviderLine';
-import { SendToComputer } from '../../../components/SendToComputer';
 import { StarButton } from '../../../components/StarButton';
 import { useDownloads } from '../../../hooks/useDownloads';
 import { SITE } from '../../../lib/site';
@@ -55,8 +54,7 @@ export const Hero = () => {
             ) : null}
           </div>
           <div className="ctaRow onlyCoarse rise" style={rise(3)}>
-            <SendToComputer location="hero" />
-            <StarButton location="hero" variant="touchGhost" />
+            <StarButton location="hero" variant="touch" />
             <a className="heroFeatures" href={SITE.features}>
               Explore the features
               <span aria-hidden="true">→</span>

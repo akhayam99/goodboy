@@ -348,9 +348,9 @@ A change to what the site collects changes those two pages in the same commit.
 
 ## Tracking events
 
-Five actions carry an event, and no link text, class or menu is read. The spec is
+Four actions carry an event, and no link text, class or menu is read. The spec is
 `website/src/lib/trackEvents.json`: `download_click` (`platform`, `package`,
-`cta_location`, `app_version`), `star_click`, `demo_click` and `send_to_computer`
+`cta_location`, `app_version`), `star_click` and `demo_click`
 (`cta_location`) and `copy_install_command` (`install_method`). A component
 declares its action with `trackAttributes` from `website/src/lib/trackAttributes.ts`, which writes
 `data-track` and one `data-track-<parameter>` attribute per parameter, and
@@ -368,7 +368,7 @@ without one.
 
 The Tag Manager container (`GTM-5NM3VX7Q`) mirrors the spec with two tags. The
 Google tag loads Google Analytics on every page. One Google Analytics event tag
-fires on one custom event trigger whose regex lists the five event names, sends
+fires on one custom event trigger whose regex lists the four event names, sends
 the `dataLayer` event name as the Google Analytics event name, and maps each
 spec parameter through its own Data Layer Variable (`DLV - <parameter>`). Google
 Analytics holds one event scoped custom dimension per parameter, and
@@ -403,13 +403,8 @@ All in `website/src/components/`, each with its own CSS file.
 - `NavMenu`, the sheet that holds the nav links on a phone.
 - `StarButton`, every GitHub star link to `SITE.repo`, with a star and no
   count. The `ghost` variant says Star on GitHub and sits next to the download in
-  the hero and at the end of a guide. On touch devices the `touch` variant (filled)
-  and the `touchGhost` variant (outlined, under `SendToComputer`) say Save on GitHub.
-- `SendToComputer`, the phone button that sends `SEND_TO_COMPUTER_URL`
-  (`SITE.origin` with a phone share campaign) to the visitor's computer: the
-  share sheet when `navigator.share` exists, else the clipboard
-  (`src/lib/sendLink.ts`). A cancelled share changes nothing; a failed
-  copy shows the link.
+  the hero and at the end of a guide. On touch devices the filled `touch` variant
+  says Save on GitHub and is the one button of the hero and the install block.
 - `BrandIcons`, the provider marks, in their brand colours with the names in
   tier 3. Each hex is sourced and recorded in `brandIcons.source.json`.
 
@@ -426,9 +421,16 @@ links and in the phone sheet alike.
 A touch device is told by pointer, `(hover: none) and (pointer: coarse)`, never
 by width. `.onlyFine` hides an element on touch and `.onlyCoarse` hides it with
 a mouse, both in `src/styles/base.css`. On touch the hero download buttons and the
-install block give way to `SendToComputer` and `StarButton`. A phone has no
+install block give way to one filled `StarButton`, and the hero keeps its
+Explore the features link. A phone has no
 `[data-download]` element, and every button, `.btn` and nav link is 44 px tall
 or more.
+
+Below 600 px the footer stacks Product, Docs and Community in the first column
+and gives Guides the second, and a wrapped footer label keeps a 22 px line. The
+column of a doc, guide or release page (`.prose` in `ContentPage.css`) breaks a
+long token, so the page never scrolls sideways; only a table or a code block
+scrolls inside its own box.
 
 ## Downloads
 

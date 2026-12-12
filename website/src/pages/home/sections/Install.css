@@ -39,10 +39,6 @@
   max-width: none;
 }
 
-.installActions .sendToComputer {
-  max-width: none;
-}
-
 .installBrew {
   display: flex;
   align-items: center;
