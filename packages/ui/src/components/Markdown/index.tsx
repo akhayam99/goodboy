@@ -8,6 +8,8 @@ import { AttachmentMedia } from './AttachmentMedia';
 import { DetailsBlock } from './DetailsBlock';
 import { renderImage } from './renderImage';
 import { ctxStyleForTag, ctxTagLabel } from './ctxTagStyle';
+import { InlineLink } from './InlineLink';
+import { MarkdownReference } from './MarkdownReference';
 import { parseInline, type InlineNode } from './parseInline';
 import { type Block, type KitEntry, type TaskState } from './parseMarkdown';
 import { parseStableMarkdown, type BlockCache } from './parseStableMarkdown';
@@ -66,6 +68,9 @@ const renderInlineNodes = ({ nodes, keyPrefix, variant }: InlineRenderParams): R
         </span>
       );
     }
+    if (node.kind === 'reference') {
+      return <MarkdownReference key={key} reference={node.reference} />;
+    }
     if (node.kind === 'strong') {
       return (
         <strong key={key} className="font-semibold">
@@ -94,15 +99,9 @@ const renderInlineNodes = ({ nodes, keyPrefix, variant }: InlineRenderParams): R
       return <VideoPoster key={key} url={node.url} />;
     }
     return (
-      <a
-        key={key}
-        href={node.url}
-        target="_blank"
-        rel="noreferrer noopener"
-        className="text-primary underline-offset-2 hover:underline"
-      >
+      <InlineLink key={key} url={node.url}>
         {renderInlineNodes({ nodes: node.children, keyPrefix: `${key}-l`, variant })}
-      </a>
+      </InlineLink>
     );
   });
 

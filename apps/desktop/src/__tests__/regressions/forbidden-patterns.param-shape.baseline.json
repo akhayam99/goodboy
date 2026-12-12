@@ -630,7 +630,7 @@
     "apps/desktop/src/features/session/agent-kind.ts": 1,
     "apps/desktop/src/features/session/agentThreadIds.ts": 1,
     "apps/desktop/src/features/session/ask/askButtons.ts": 1,
-    "apps/desktop/src/features/session/ask/askHandles.ts": 4,
+    "apps/desktop/src/features/session/ask/askHandles.ts": 3,
     "apps/desktop/src/features/session/ask/askRightNow.ts": 3,
     "apps/desktop/src/features/session/ask/buildAskPack.ts": 13,
     "apps/desktop/src/features/session/ask/collectAskPackInput.ts": 6,

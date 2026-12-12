@@ -820,6 +820,7 @@ u31-artifacts
 u31-chat-anchoring
 u31-chat-reading
 u31-markdown-blocks
+u31-markdown-references
 u31-next-step
 u31-question-card
 u31-questions

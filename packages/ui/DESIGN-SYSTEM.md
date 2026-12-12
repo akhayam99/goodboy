@@ -729,6 +729,8 @@ document pane's section label is an eyebrow even when the body under it is
 prose, because `DESIGN.md` compresses chrome without limit and never the
 artifact.
 
+**Markdown references.** A stable reference `[[kind:id|label]]` (grammar in `docs/turns/session-ask.md`, reader `readStableReference`) is an inline `reference` node. `Markdown` and `InlineMarkdown` render it through `MarkdownReferenceContext`, which the app provides: the ui package knows no drawer. Without a provider, or for an unknown kind, it prints the label alone, and never the brackets.
+
 **Markdown blocks.** `Markdown` lays a body out in sections: a heading is 8px
 above its text, the blocks of a body are 12px apart and sections 24px apart, so
 a heading belongs to the text after it. `h1` to `h3` take `text-heading`. A fenced block is `CodeBlockFrame`, one `bg-muted` surface with a

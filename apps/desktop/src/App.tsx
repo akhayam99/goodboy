@@ -14,6 +14,7 @@ import { useAppShortcuts } from './app/hooks/useAppShortcuts';
 import { useAppOverlays } from './app/hooks/useAppOverlays';
 import { ToastProvider } from './shared/components/Toast';
 import { ObjectMenuProvider } from './features/actions/components/ObjectMenuProvider';
+import { MarkdownReferenceProvider } from './app/components/MarkdownReferences/MarkdownReferenceProvider';
 import { ShellBridges } from './app/components/ShellBridges';
 import { useHeaderPresence } from './features/calendar/chip/hooks/useHeaderPresence';
 import { ScriptEndToastBridge } from './features/scripts/components/ScriptEndToastBridge';
@@ -188,51 +189,53 @@ export const App = () => {
       <AnnouncementRegion />
       <NeedsYouAnnouncementBridge />
       <ObjectMenuProvider>
-        <ShellBridges />
-        <ScriptEndToastBridge />
-        <NewSessionBridge />
-        <SessionArchiveBridge />
-        <SessionRefreshBridge />
-        <RowActionsCueBridge />
-        <FolderGitWatch workspaceId={currentWorkspace.id} />
-        <ReleaseNoticeBridge onOpenChangelog={openChangelog} />
-        <ToolbarSlotContext.Provider value={toolbarSlot}>
-          <AppShell
-            topBar={<AppTopBar onOpenScript={(run) => void openRunningScript({ run })} />}
-            footer={<AppFooterBar onToolbarSlot={setToolbarElement} />}
-            leftRail={
-              isSidebarHidden ? null : (
-                <ShellLeft
-                  arrangement={arrangement}
-                  workspaceId={currentWorkspaceId}
-                  actions={columnActions}
+        <MarkdownReferenceProvider>
+          <ShellBridges />
+          <ScriptEndToastBridge />
+          <NewSessionBridge />
+          <SessionArchiveBridge />
+          <SessionRefreshBridge />
+          <RowActionsCueBridge />
+          <FolderGitWatch workspaceId={currentWorkspace.id} />
+          <ReleaseNoticeBridge onOpenChangelog={openChangelog} />
+          <ToolbarSlotContext.Provider value={toolbarSlot}>
+            <AppShell
+              topBar={<AppTopBar onOpenScript={(run) => void openRunningScript({ run })} />}
+              footer={<AppFooterBar onToolbarSlot={setToolbarElement} />}
+              leftRail={
+                isSidebarHidden ? null : (
+                  <ShellLeft
+                    arrangement={arrangement}
+                    workspaceId={currentWorkspaceId}
+                    actions={columnActions}
+                  />
+                )
+              }
+              drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
+              drawerSizing={shellRight.dockSizing}
+              dockGrid={shellRight.dockGrid}
+              detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null}
+              {...shellRight.detailFrame}
+              drawerPlacement={shellRight.placement}
+              isDrawerParked={shellRight.isDrawerParked}
+              isDetailParked={shellRight.isDetailParked}
+              rightRail={shellRight.rightRail}
+              help={isHelpOpen ? <LazyHelpPanel /> : null}
+              main={
+                <MainRegion
+                  workspaceId={currentWorkspace.id}
+                  currentSession={currentSession}
+                  isDraftShown={isDraftShown}
+                  renderedIds={keepAlive.renderedIds}
+                  activeId={keepAlive.activeId}
                 />
-              )
-            }
-            drawer={shellRight.isDrawerMounted ? <DrawerHost slot="dock" /> : null}
-            drawerSizing={shellRight.dockSizing}
-            dockGrid={shellRight.dockGrid}
-            detail={shellRight.isDetailMounted ? <DrawerHost slot="detail" /> : null}
-            {...shellRight.detailFrame}
-            drawerPlacement={shellRight.placement}
-            isDrawerParked={shellRight.isDrawerParked}
-            isDetailParked={shellRight.isDetailParked}
-            rightRail={shellRight.rightRail}
-            help={isHelpOpen ? <LazyHelpPanel /> : null}
-            main={
-              <MainRegion
-                workspaceId={currentWorkspace.id}
-                currentSession={currentSession}
-                isDraftShown={isDraftShown}
-                renderedIds={keepAlive.renderedIds}
-                activeId={keepAlive.activeId}
-              />
-            }
-            studio={studio}
-            isDockInStudio={shellRight.isDockInStudio}
-          />
-        </ToolbarSlotContext.Provider>
-        <Fragment key="layers">{layers}</Fragment>
+              }
+              studio={studio}
+              isDockInStudio={shellRight.isDockInStudio}
+            />
+          </ToolbarSlotContext.Provider>
+          <Fragment key="layers">{layers}</Fragment>
+        </MarkdownReferenceProvider>
       </ObjectMenuProvider>
       {splashExit}
     </ToastProvider>
