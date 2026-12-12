@@ -5,11 +5,11 @@ import { Button } from '@goodboy/ui';
 import type { AutoTreeView } from '../../../store/slices/auto-view/state';
 import { useAgentSpendById } from '../../../shared/hooks/useAgentSpendById';
 import { spendTextOf } from '../../../shared/utils/spendTextOf';
-import { AgentsCardRow } from './AgentsCardRow';
-import { AgentsCardInset } from './AgentsCardInset';
+import { AgentRow } from './AgentRow';
+import { AgentRowFrame } from './AgentRowFrame';
+import { agentRailsOf } from './agentRailsOf';
 import { agentRowsOf } from './agentRowsOf';
 import { agentsCardFoldOf } from './agentsCardFoldOf';
-import { AutoArtifactRow } from './AutoArtifactRow';
 import { delegationArtifactsOf } from './delegationArtifactsOf';
 import { publishRowsOf } from './publishRowsOf';
 import { PublishRunRow } from './PublishRunRow';
@@ -42,67 +42,55 @@ export const AutoDelegationLines = ({
   });
   const fold = agentsCardFoldOf({ states: rows.map((row) => row.state) });
   const publishRows = publishRowsOf({ delegations });
+  const shown = rows.filter((_, index) => fold.isFolded[index] !== true || isExpanded);
+  const rails = agentRailsOf({ delegations: shown.map((row) => row.delegation) });
   return (
-    <ul aria-label="Delegations" className="flex min-w-0 flex-col gap-1">
+    <ol aria-label="Delegations" className="flex min-w-0 flex-col gap-default">
       {fold.foldedCount === 0 ? null : (
-        <li data-agents-fold="" className="flex px-1">
-          <Button
-            variant="quiet"
-            size="xs"
-            aria-expanded={isExpanded}
-            onClick={() => setIsExpanded((was) => !was)}
-          >
-            {isExpanded ? 'Hide finished' : `Show ${fold.foldedCount} finished`}
-          </Button>
-        </li>
+        <AgentRowFrame position="only" mark={null} dataAttributes={{ 'data-agents-fold': '' }}>
+          <div className="flex">
+            <Button
+              variant="quiet"
+              size="xs"
+              aria-expanded={isExpanded}
+              onClick={() => setIsExpanded((was) => !was)}
+            >
+              {isExpanded ? 'Hide finished' : `Show ${fold.foldedCount} finished`}
+            </Button>
+          </div>
+        </AgentRowFrame>
       )}
-      {rows.map((row, index) => {
-        if (fold.isFolded[index] === true && !isExpanded) {
-          return null;
-        }
-        const delegation = row.delegation;
-        const artifacts = delegationArtifactsOf({ view, delegationId: delegation.id });
-        return (
-          <li key={delegation.id} data-delegation={delegation.id} className="flex flex-col gap-2">
-            <AgentsCardRow
-              sessionId={sessionId}
-              delegation={delegation}
-              card={row.card}
-              name={row.name}
-              revision={row.revision}
-              estimateKey={row.estimateKey}
-              costText={spendTextOf({ spentUsd: spend.get(row.card.childAgentId) ?? 0 })}
-              isEntering={!arrivals.presentIds.has(delegation.id)}
-              isSettling={row.state === 'done' && !arrivals.settledIds.has(delegation.id)}
-              onOpen={onOpenChild}
-            />
-            {artifacts.length === 0 ? null : (
-              <AgentsCardInset>
-                <ul aria-label="Artifacts" className="flex min-w-0 flex-col gap-1">
-                  {artifacts.map((link) => (
-                    <li key={link.artifactId} className="min-w-0">
-                      <AutoArtifactRow link={link} onOpen={onOpenArtifact} />
-                    </li>
-                  ))}
-                </ul>
-              </AgentsCardInset>
-            )}
-          </li>
-        );
-      })}
+      {shown.map((row, index) => (
+        <AgentRow
+          key={row.delegation.id}
+          sessionId={sessionId}
+          delegation={row.delegation}
+          card={row.card}
+          name={row.name}
+          revision={row.revision}
+          position={rails[index] ?? 'only'}
+          isNotOk={false}
+          waitText="Waiting"
+          estimateKey={row.estimateKey}
+          artifacts={delegationArtifactsOf({ view, delegationId: row.delegation.id })}
+          costText={spendTextOf({ spentUsd: spend.get(row.card.childAgentId) ?? 0 })}
+          isEntering={!arrivals.presentIds.has(row.delegation.id)}
+          isSettling={row.state === 'done' && !arrivals.settledIds.has(row.delegation.id)}
+          onOpen={onOpenChild}
+          onOpenArtifact={onOpenArtifact}
+        />
+      ))}
       {publishRows.length === 0 ? null : (
-        <li data-publish-run="">
-          <AgentsCardInset>
-            <PublishRunRow
-              rows={publishRows}
-              busyIds={publishing.busyIds}
-              onAct={({ act, delegationIds }) =>
-                void publishing.act({ act, delegationIds, sessionId })
-              }
-            />
-          </AgentsCardInset>
-        </li>
+        <AgentRowFrame position="only" mark={null} dataAttributes={{ 'data-publish-run': '' }}>
+          <PublishRunRow
+            rows={publishRows}
+            busyIds={publishing.busyIds}
+            onAct={({ act, delegationIds }) =>
+              void publishing.act({ act, delegationIds, sessionId })
+            }
+          />
+        </AgentRowFrame>
       )}
-    </ul>
+    </ol>
   );
 };

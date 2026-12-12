@@ -1,5 +1,5 @@
 import { Button } from '@goodboy/ui';
-import { TraceFrame } from './TraceFrame';
+import { AgentRowFrame } from '../AgentRowFrame';
 import type { TraceFoldRow, TraceToggleParams } from './traceFoldTypes';
 import { traceFoldWordOf } from './traceFoldWordOf';
 import type { TraceRailPosition } from './traceTypes';
@@ -11,7 +11,7 @@ type Props = {
 };
 
 export const TraceFoldLine = ({ row, position, onToggle }: Props) => (
-  <TraceFrame position={position} mark={null} dataAttributes={{ 'data-trace-fold': row.key }}>
+  <AgentRowFrame position={position} mark={null} dataAttributes={{ 'data-trace-fold': row.key }}>
     <div className="flex min-w-0 items-baseline gap-tight">
       <span className="min-w-0 flex-1 text-meta text-muted-foreground">{row.label}</span>
       <Button
@@ -23,5 +23,5 @@ export const TraceFoldLine = ({ row, position, onToggle }: Props) => (
         {traceFoldWordOf({ row })}
       </Button>
     </div>
-  </TraceFrame>
+  </AgentRowFrame>
 );

@@ -170,7 +170,7 @@ describe('ProvidersChip', () => {
       const ring = ringOf({ container, id });
       expect(ring?.getAttribute('data-usage-ring')).toBe('empty');
       expect(ring?.getAttribute('data-tone')).toBe('neutral');
-      expect(ring?.querySelector('[data-usage-arc]')).toBeNull();
+      expect(ring?.querySelector('[data-ring-arc]')).toBeNull();
       expect(ring?.getAttribute('aria-label')).toMatch(/doesn't share usage$/);
     }
   });
@@ -200,7 +200,7 @@ describe('ProvidersChip', () => {
     const out = ringOf({ container, id: 'codex' });
     expect(out?.getAttribute('data-tone')).toBe('danger');
     expect(out?.getAttribute('aria-label')).toMatch(/^Codex out until/);
-    expect(out?.querySelector('[data-usage-arc]')?.getAttribute('stroke-dasharray')).toMatch(
+    expect(out?.querySelector('[data-ring-arc]')?.getAttribute('stroke-dasharray')).toMatch(
       /^(\S+) \1$/,
     );
     expect(ringOf({ container, id: 'anthropic' })?.getAttribute('data-tone')).toBe('neutral');

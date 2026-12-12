@@ -82,6 +82,7 @@ export const useAutoChat = ({ session, agent }: Params): AutoChat => {
       node: ({ replies, leadLines }) => (
         <AutoWorkTime session={session}>
           <AutoTurnCard
+            sessionId={session.id}
             view={view}
             delegations={batch.delegations}
             agents={agents}

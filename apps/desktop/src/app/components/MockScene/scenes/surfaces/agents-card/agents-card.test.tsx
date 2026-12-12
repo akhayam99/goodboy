@@ -106,20 +106,19 @@ describe('the agents card scenes', () => {
     await screen.findByText('9 of 10 done', undefined, WAIT);
     expect(rowsOf({ container })).toHaveLength(1);
     expect(rowsOf({ container })[0]?.getAttribute('data-state')).toBe('failed');
-    expect(screen.queryByText(/^Failed: github\.com not reachable/)).not.toBeNull();
+    expect(screen.queryByText(/github\.com not reachable/)).not.toBeNull();
     screen.getByRole('button', { name: 'Show 9 finished' });
   });
 
   it.each(THEMES)(
-    'draws the pushed rows on the card edge and no empty model line in %s',
+    'draws the pushed rows in the text column and no empty model line in %s',
     async (theme) => {
       const { container } = mount({ id: `agents-card-pushed-${theme}` });
 
       await screen.findByText('Pushed ak/ledger-export at 460f4c2', undefined, WAIT);
       expect(screen.queryByText('Pushed ak/notify-relay-retry at a2440c4')).not.toBeNull();
       const pushed = container.querySelector('[data-publish-run] [data-publish-mark]');
-      expect(pushed?.closest('[data-card-inset]')).not.toBeNull();
-      expect(pushed?.hasAttribute('data-card-mark-cell')).toBe(true);
+      expect(pushed?.closest('[data-publish-run]')?.querySelector('[data-agent-node]')).toBeNull();
       const footers = container.querySelectorAll('button[aria-label="Turn detail"]');
       expect(footers).toHaveLength(1);
     },
@@ -130,22 +129,16 @@ describe('the agents card scenes', () => {
 
     await screen.findByText('1 of 3 done', undefined, WAIT);
     expect(container.querySelector('[data-agents-row][data-state="needsYou"]')).not.toBeNull();
-    expect(container.querySelector('[data-segment="running"]')).not.toBeNull();
+    expect(container.querySelector('[data-agent-node="needsYou"] [data-ring]')).not.toBeNull();
   });
 
-  it('hues each strip segment by role and fills the running ones to their share', async () => {
+  it('rings the running agent and draws no strip', async () => {
     const { container } = mount({ id: 'agents-card-3-running-dark' });
 
     await screen.findByText('1 of 3 done', undefined, WAIT);
-    const roles = [...container.querySelectorAll('[data-segment]')].map((node) =>
-      node.getAttribute('data-role'),
-    );
-    expect(roles).toEqual(['implementer', 'tester', 'ci-fixer']);
-    const running = container.querySelector('[data-segment="running"]');
-    expect(running?.getAttribute('data-hue')).toBe('tester');
-    expect(running?.querySelector('[data-segment-base]')?.getAttribute('data-translucent')).toBe(
-      'true',
-    );
+    expect(container.querySelector('[data-agents-strip]')).toBeNull();
+    expect(container.querySelector('[data-agent-node="running"] [data-ring]')).not.toBeNull();
+    expect(container.querySelector('[data-agent-node="done"] [data-ring]')).toBeNull();
   });
 
   it('names the provider and model of each row, from the run record', async () => {
@@ -155,7 +148,7 @@ describe('the agents card scenes', () => {
     const models = [...container.querySelectorAll('[data-agents-model]')].map(
       (node) => node.textContent,
     );
-    expect(models).toEqual(['Codex · GPT-5.5', 'Claude · Sonnet 5.5', 'Codex · GPT-5.5']);
+    expect(models).toEqual(['GPT-5.5', 'Sonnet 5.5', 'GPT-5.5']);
   });
 
   it('shows the provider alone for a record with no model', async () => {
@@ -166,7 +159,7 @@ describe('the agents card scenes', () => {
       [...container.querySelectorAll('[data-agents-model]')].map((node) => node.textContent),
     );
     expect(models.has('Claude')).toBe(true);
-    expect(models.has('Claude · Opus 5.5')).toBe(true);
+    expect(models.has('Opus 5.5')).toBe(true);
   });
 
   it('shows a cost on each row that has spent', async () => {

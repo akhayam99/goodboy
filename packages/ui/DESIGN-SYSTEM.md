@@ -1059,15 +1059,27 @@ size and is not an icon here. A row, one line or a menu row, is 24, 28, 32, 36,
 (`ROW_INTERACTIVE`). `row-heights-on-the-scale.test.ts` fails on a height between
 22 and 48px that is not on that list.
 
+### Ring
+
+`Ring` (`packages/ui/src/components/Ring.tsx`) is the one progress ring: a track
+and a clockwise arc from the top around the children it receives, 24px by
+default and any `size` for a bigger mark. It has three modes. A `fraction` from
+0 to 1 draws a determinate arc that eases with `--duration-base` and
+`--ease-enter`. `isIndeterminate` draws a quarter arc that turns once per
+`--loop-spin` and stays still under reduced motion. A null `fraction` draws the
+track alone. The `tone` is neutral, warning or danger. A feature never draws its
+own ring: the usage gauge, the agent nodes of the agents card and the trace use
+this one.
+
 ### Usage gauge
 
 `UsageGauge` (`packages/ui/src/components/UsageGauge.tsx`) is the one reading of
-how much of a provider window is used: a 24px ring filled clockwise from the top
-around the logo it receives as children, with no text. The ring stays neutral,
+how much of a provider window is used: a `Ring` around the logo it receives as
+children, with no text. The ring stays neutral,
 turns warning from 80% (the `LIMITS_WARNING_FRACTION` of Impact) and danger when
 the provider is out, drawn as a full ring. A null share draws an empty neutral
 ring. The caller passes the share, the tone and a label (`role="img"`, the
-tooltip); the arc eases with `--duration-base` and `--ease-enter`, and a caller
+tooltip); the arc's easing belongs to `Ring`, and a caller
 never adds its own transition. A feature never draws its own ring.
 
 ## Gap scale
